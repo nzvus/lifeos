@@ -25,7 +25,7 @@ describe("a pasto's cost uses the pack named on its line (his Q-53 (a))", () => 
     name: "Riso",
     brand: "Lidl",
     unit: "g",
-    // the marca's price: 20 cents per 100 g
+    // the brand's price: 20 cents per 100 g
     per100: { kcal: "350", protein: "7", carbs: "78", fat: "1", cents: "20" },
     uses: 0,
     lastQty: null,
@@ -78,7 +78,7 @@ describe("each marca read against the best of the others (VIS-113)", () => {
   });
 });
 
-// Q-410 (a), FD-96: the Elenco reads a saved pasto after each riga's preset stati (totals = parts)
+// Q-410 (a), FD-96: the Library reads a saved meal after each line's preset preps (totals = parts)
 describe("a pasto read after its righe's preset stati (Q-410 (a), FD-96)", () => {
   const potatoes: FoodChoice = {
     key: "p",
@@ -118,7 +118,7 @@ describe("a pasto read after its righe's preset stati (Q-410 (a), FD-96)", () =>
     expect(moved).toBeGreaterThan(0);
     expect(grams(kept, "fiber")).toBeCloseTo(grams(raw, "fiber") + moved, 3);
     expect(raw.foods![0]!.kcal - kept.foods![0]!.kcal).toBeCloseTo(2 * moved, 3);
-    // the pick a riga has by itself changes nothing; one the chain refuses is left out
+    // the pick a line has by itself changes nothing; one the chain refuses is left out
     expect(box(["parteEdibile"])).toEqual(raw);
     expect(box(["inFrigo"])).toEqual(raw);
   });

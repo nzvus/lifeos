@@ -27,7 +27,7 @@ describe("the RIR a new working serie starts on (Q-423 (a), TR-32)", () => {
   it("follows what he stepped on the serie before, before the page reads it back", () => {
     expect(carriedRir("e", [set(0, 2)], { "e:0": 0 })).toBe(0);
     expect(carriedRir("e", [set(0, 2)], { "e:0": null })).toBeNull();
-    // another esercizio's serie in the same place is not his
+    // another exercise's set in the same place is not his
     expect(carriedRir("e", [set(0, 2)], { "other:0": 0 })).toBe(2);
   });
   it("is drawn on the serie tapped done; a warm-up has none", () => {

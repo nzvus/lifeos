@@ -1,8 +1,8 @@
 "use client";
 /**
- * The voce drawn before the server answers (Q-265 (a), PAT-60 «a pick → the voce is on the rail
+ * The entry drawn before the server answers (Q-265 (a), PAT-60 «a pick → the voce is on the rail
  * at once»; his W-57: «veloce, istantaneo, senza attese»). A pick puts the thing's own closed box
- * on the rail at its minute; the server's voce takes its place when the page comes back with it;
+ * on the rail at its minute; the server's entry takes its place when the page comes back with it;
  * a refusal takes it away. Before it the rail waited for the write and the page's read
  * (618–712 ms locally on his 3 Dec, proposal §12). Kept in the page, read by the add and the rail.
  */
@@ -17,13 +17,13 @@ import {
 import { F, useToast, type BoxEntry } from "@lifeos/kit";
 
 export type PendingEntry = {
-  /** Its own key until the server gives the voce's id. */
+  /** Its own key until the server gives the entry's id. */
   tmp: string;
   id?: string;
   day: string;
   /** The spot's minute; null: now on today, no hour on a day gone. */
   minute: number | null;
-  /** The voce's closed line; `byHour`: its role (sub) is the hour's (a pasto, Q-269 (a)). */
+  /** The entry's closed line; `byHour`: its role (sub) is the hour's (a meal, Q-269 (a)). */
   entry: BoxEntry & { byHour?: boolean };
 };
 
@@ -35,7 +35,7 @@ type Store = {
   drop: (ids: readonly string[]) => void;
   /** The page's toast: a pick's «Annulla» outlives the add that made it («×» shuts the add). */
   say: (text: string, undo?: () => unknown) => void;
-  /** The voce whose box opens when the rail draws it (a stima just made, Q-277 (a)). */
+  /** The entry whose box opens when the rail draws it (an estimate just made, Q-277 (a)). */
   opened: string | null;
   open: (id: string | null) => void;
 };
@@ -82,13 +82,13 @@ export function PendingEntries({ children }: { children: ReactNode }) {
   );
 }
 
-/** The page's pending voci; null outside a page that keeps them (the add then just waits). */
+/** The page's pending entries; null outside a page that keeps them (the add then just waits). */
 export const usePending = () => useContext(Ctx);
 
 /**
- * The pending voci of a day as the rail's rows: at their minute (none: now, or untimed on a day
- * gone), fatto up to now and previsto later (MOD-15), never one the server's rows already hold.
- * On a day to come (`toCome`) it is previsto, with or without a minute, as the server will save
+ * The pending entries of a day as the rail's rows: at their minute (none: now, or untimed on a day
+ * gone), done up to now and planned later (MOD-15), never one the server's rows already hold.
+ * On a day to come (`toCome`) it is planned, with or without a minute, as the server will save
  * it (Q-440 (a)): its rail has its ring from the tap (Q-439 (a), D3).
  */
 export function pendingRows(
@@ -96,7 +96,7 @@ export function pendingRows(
   day: string,
   now: number | null,
   have: ReadonlySet<string>,
-  /** The role of a minute (the meal roles' bounds), for a voce whose role is the hour's. */
+  /** The role of a minute (the meal roles' bounds), for an entry whose role is the hour's. */
   roleAt: (minute: number) => string = () => "",
   toCome = false,
 ): {

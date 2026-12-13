@@ -26,11 +26,11 @@ export type RestS = { low: number; high: number };
 /** The pausa after a warm-up set (TR-12, Q-353 (a)): his median held in this band, its floor
  * when he has fewer than 5 of his own. */
 export const WARMUP_REST = { low: 60, high: 120 } as const;
-/** The band of a working pausa (TR-63, Q-352 (a); Singer 2024, ACSM 2026): one for every esercizio. */
+/** The band of a working pausa (TR-63, Q-352 (a); Singer 2024, ACSM 2026): one for every exercise. */
 export const REST_BAND = { low: 60, high: 180 } as const;
 
 export type RestVerdict = "short" | "in" | "long";
-/** TR-63: a measured working rest is corta under 60 s, nella fascia to 3 min, lunga over. */
+/** TR-63: a measured working rest is «corta» under 60 s, «nella fascia» to 3 min, «lunga» over. */
 export function restVerdict(
   seconds: number,
   band: { low: number; high: number } = REST_BAND,
@@ -40,7 +40,7 @@ export function restVerdict(
 
 /**
  * TR-63's pace marks (Q-354 (a), Q-445 (a); Schoenfeld 2015: similar growth from 0,5 to 8 s a rep
- * with serie to failure, worse over 10 s — few studies). The fixed band holds his usual (W-162).
+ * with set to failure, worse over 10 s — few studies). The fixed band holds his usual (W-162).
  */
 export const PACE = {
   fastSPerRep: 0.5,
@@ -51,17 +51,17 @@ export const PACE = {
 } as const;
 export type PaceVerdict = "too_fast" | "slow" | "fast";
 /**
- * A serie's pace (TR-63). Against the fixed band first, whatever his usual: troppo veloce under
- * 0,5 s a rep, lenta over 10 s. Inside it, più veloce del solito under 70 % of his median seconds
- * a rep on that esercizio (`usual`; one side's on a one-side esercizio); slower than usual gets
- * no mark. «Usual» is his last 20 serie that were inside the band (Q-442 (a), Q-445 (a)), from 5
+ * A set's pace (TR-63). Against the fixed band first, whatever his usual: «troppo veloce» under
+ * 0,5 s a rep, «lenta» over 10 s. Inside it, «più veloce del solito» under 70 % of his median seconds
+ * a rep on that exercise (`usual`; one side's on a one-side exercise); slower than usual gets
+ * no mark. «Usual» is his last 20 set that were inside the band (Q-442 (a), Q-445 (a)), from 5
  * of them: it follows a change of clock or of habit, and a habit outside the band never becomes
  * the measure.
  */
 export function paceVerdict(p: {
   seconds: number;
   reps: number;
-  /** His past seconds a rep on this esercizio (this side's, when it has sides), oldest first. */
+  /** His past seconds a rep on this exercise (this side's, when it has sides), oldest first. */
   usual: readonly number[];
 }): PaceVerdict | null {
   if (!(p.seconds > 0) || !(p.reps > 0)) return null;

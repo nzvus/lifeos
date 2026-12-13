@@ -6,7 +6,7 @@
  *      v1's accepted check-ins hold the numbers, with that day's shift
  *      (carbs take it, v1 ADR-0044); an automatic week (core/energy) holds
  *      E4's expenditure, the trend weight and the weight goal's deficit, and
- *      the food goals in force (Obiettivi: deficit, protein and fat per kg,
+ *      the food goals in force (Goals: deficit, protein and fat per kg,
  *      core/goals `foodParams`; MOD-42, FD-20…22, PL-61) turn them into
  *      numbers (`dynamicTargets`);
  *   3. else none.

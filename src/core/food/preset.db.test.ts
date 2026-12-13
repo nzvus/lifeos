@@ -17,8 +17,8 @@ import { createRecipe, setRecipeFood, setRecipeFoodBrand } from "./recipes";
 const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };
 const today = "2026-12-02"; // a Wednesday
 
-// Q-410 (a): a preset stato lives on the saved pasto's own riga; a pasto put on a day starts
-// each riga as eaten after it (FD-96), by a tap and by the Piano alike (MOD-23: only its own line)
+// Q-410 (a): a preset prep lives on the saved meal's own line; a meal put on a day starts
+// each line as eaten after it (FD-96), by a tap and by the Piano alike (MOD-23: only its own line)
 describe("a preset stato on a saved pasto's riga (Q-410 (a), FD-96, MOD-23)", () => {
   let db: Db;
   let close: () => Promise<void>;
@@ -74,14 +74,14 @@ describe("a preset stato on a saved pasto's riga (Q-410 (a), FD-96, MOD-23)", ()
     close = t.close;
     a = ownerFromVerifiedSession(await createTestUser(t.db, "a@example.test"));
     b = ownerFromVerifiedSession(await createTestUser(t.db, "b@example.test"));
-    // carote: a peel (80 % eaten), a gruppo that takes a cottura
+    // carrots: a peel (80 % eaten), a group that takes a cottura
     carrots = await item("food", "Carote");
     await num(carrots, "kcal", "40");
     await num(carrots, "edible", "80");
     await text(carrots, "group", "veg");
     lidl = await item("product", "Lidl", carrots);
     await num(lidl, "kcal", "42");
-    // patate: starch, so keeping them cooked moves some of it to fibre
+    // potatoes: starch, so keeping them cooked moves some of it to fibre
     potatoes = await item("food", "Patate");
     await num(potatoes, "kcal", "80");
     await num(potatoes, "carbs", "18");
@@ -101,7 +101,7 @@ describe("a preset stato on a saved pasto's riga (Q-410 (a), FD-96, MOD-23)", ()
     expect(await defaultsOf(pure, carrots)).toEqual({
       stati: ["parteEdibile", "lessato"],
     });
-    // its marca changed after: the preset stays on the line
+    // its brand changed after: the preset stays on the line
     expect(await setRecipeFoodBrand(db, a, pure, carrots, lidl)).toBe(true);
     expect(await defaultsOf(pure, carrots)).toEqual({
       stati: ["parteEdibile", "lessato"],
@@ -132,7 +132,7 @@ describe("a preset stato on a saved pasto's riga (Q-410 (a), FD-96, MOD-23)", ()
       await setRecipeFoodPreps(db, a, today, pure, potatoes, ["lessato", "alForno"]),
     ).toBe(false);
     expect(await defaultsOf(pure, potatoes)).toEqual({});
-    // the line as it is named: the cibo alone is no line of this pasto now
+    // the line as it is named: the food alone is no line of this meal now
     expect(await setRecipeFoodPreps(db, a, today, pure, carrots, ["lessato"])).toBe(
       false,
     );
@@ -153,7 +153,7 @@ describe("a preset stato on a saved pasto's riga (Q-410 (a), FD-96, MOD-23)", ()
       false,
     );
     expect(await defaultsOf(pure, potatoes)).toEqual({});
-    // the figlio reads the genitore's preset, as it reads its marca
+    // the child reads the parent's preset, as it reads its brand
     const choices = await readFoodChoices(db, a, today);
     const f = (await readRecipeChoices(db, a, today, choices)).find(
       (r) => r.recipeId === child,
@@ -183,7 +183,7 @@ describe("a preset stato on a saved pasto's riga (Q-410 (a), FD-96, MOD-23)", ()
     // a change that is none (0 g): refused, the link untouched
     expect(await setRecipeFood(db, a, child, oats, 0)).toBe(false);
     expect(await lines()).toEqual([[base, 1]]);
-    // his tap on a stato of the genitore's riga: saved, and the genitore's foods are its own
+    // his tap on a prep of the parent's line: saved, and the parent's foods are its own
     expect(await setRecipeFoodPreps(db, a, today, child, oats, ["lessato"])).toBe(true);
     expect(await lines()).toEqual(
       [
@@ -192,7 +192,7 @@ describe("a preset stato on a saved pasto's riga (Q-410 (a), FD-96, MOD-23)", ()
       ].sort(),
     );
     expect(await defaultsOf(child, oats)).toEqual({ stati: ["lessato"] });
-    // in the genitore's place and order: nothing moves on his screen
+    // in the parent's place and order: nothing moves on his screen
     expect(
       (
         await db
@@ -202,10 +202,10 @@ describe("a preset stato on a saved pasto's riga (Q-410 (a), FD-96, MOD-23)", ()
           .orderBy(s.catalogParts.position)
       ).map((p) => p.partItemId),
     ).toEqual([oats, milk]);
-    // and the riga is taken out, as any of its own
+    // and the line is taken out, as any of its own
     expect(await setRecipeFood(db, a, child, milk, null)).toBe(true);
     expect(await lines()).toEqual([[oats, 50]]);
-    // the archived genitore keeps its own foods
+    // the archived parent keeps its own foods
     expect(
       (await db.select().from(s.catalogParts).where(eq(s.catalogParts.itemId, base)))
         .length,
@@ -217,17 +217,17 @@ describe("a preset stato on a saved pasto's riga (Q-410 (a), FD-96, MOD-23)", ()
       await setRecipeFoodPreps(db, a, today, pure, potatoes, ["lessato", "inFrigo"]),
     ).toBe(true);
     const [c, p] = await tapped(pure);
-    // carote: each stato a number of the riga, the share it keeps said
+    // carrots: each prep a number of the line, the share it keeps said
     expect(Number(c!.values["stato.lessato"])).toBe(1);
     expect(Number(c!.values["stato.parteEdibile"])).toBe(80);
     expect(Number(c!.values["kcal"])).toBeCloseTo(42 * 0.8, 4);
-    // patate, cooked then kept cold: starch to fibre, 2 kcal a gram less
+    // potatoes, cooked then kept cold: starch to fibre, 2 kcal a gram less
     expect(Number(p!.values["stato.inFrigo"])).toBe(1);
     const moved = 18 - Number(p!.values["carbs"]);
     expect(moved).toBeGreaterThan(0);
     expect(Number(p!.values["fibre"])).toBeCloseTo(2 + moved, 3);
     expect(Number(p!.values["kcal"])).toBeCloseTo(80 - 2 * moved, 3);
-    // the pick a riga has by itself is no preset: the key goes, the riga as before the stati
+    // the pick a line has by itself is no preset: the key goes, the line as before the preps
     expect(await setRecipeFoodPreps(db, a, today, pure, potatoes, [])).toBe(true);
     expect(await defaultsOf(pure, potatoes)).toEqual({});
     expect(
@@ -242,7 +242,7 @@ describe("a preset stato on a saved pasto's riga (Q-410 (a), FD-96, MOD-23)", ()
     ).toEqual([]);
     expect(Number(c2!.values["kcal"])).toBeCloseTo(42 * 0.8, 4);
     expect(Number(p2!.values["carbs"])).toBe(18);
-    // the day's riga logged before is its own: the pasto changed, it did not (ADR-0007)
+    // the day's line logged before is its own: the meal changed, it did not (ADR-0007)
     expect(Number(c!.values["stato.lessato"])).toBe(1);
   });
 

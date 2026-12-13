@@ -16,7 +16,7 @@ export type DayClock = {
 
 /**
  * One formatter per zone, built once: building it is what costs (about 27 µs, against 1 µs to
- * use it), and Oggi asks the local time 21.000 times a load on his data (W-183, speed). A
+ * use it), and Today asks the local time 21.000 times a load on his data (W-183, speed). A
  * formatter holds no state between calls, so the answer is the same.
  */
 const formatters = new Map<string, Intl.DateTimeFormat>();
@@ -39,7 +39,7 @@ function formatterOf(timeZone: string): Intl.DateTimeFormat {
 
 /**
  * The answers given, by zone and instant: the local time of an instant in a zone never changes
- * (the same formatter, no state), and Oggi asks 8.400 times a load for 734 instants (the
+ * (the same formatter, no state), and Today asks 8.400 times a load for 734 instants (the
  * nights, once for each day of the week and each score; counted on his 12 Dec, task 5b). The
  * answer is frozen: every caller gets the same object.
  */

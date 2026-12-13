@@ -148,11 +148,11 @@ describe("what an open box shows", () => {
     );
     expect(plain(d.lines[0])).toEqual({
       label: "Gnocchi",
-      // the cibo open in the Elenco, from its tile (his §241 (g), §369; PAT-105)
+      // the food open in the Library, from its tile (his §241 (g), §369; PAT-105)
       href: "/cibo/elenco?vista=cibi&apri=g",
       value: "300 g · 450 kcal",
       // typed in place on the timeline (his §261): its line, the amount as shown, its unit
-      // and its cibo, marca and pack: the «marca · confezione» drop-down (Q-238 (a))
+      // and its food, brand and pack: the «marca · confezione» drop-down (Q-238 (a))
       edit: {
         id: d.lines[0]!.edit!.id,
         amount: 300,

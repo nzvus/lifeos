@@ -1,11 +1,11 @@
 /**
- * A pasto's own sections on the generic ObjectPage (PAT-30; change 2026-11-07-food-meal), from
+ * A meal's own sections on the generic ObjectPage (PAT-30; change 2026-11-07-food-meal), from
  * `core/food`. First the meal's box, the one the day draws for a meal (PAT-30 as modified by the
- * change five-places, target.md B1): voto with its criteria, where its energy comes from, and
- * behind its doors every nutrient, its cibi (each a row that opens its cibo) and what it costs —
+ * change five-places, target.md B1): score with its criteria, where its energy comes from, and
+ * behind its doors every nutrient, its foods (each a row that opens its food) and what it costs —
  * open at first, alone on its page. Under it «Registra» (the one primary) and «Cambia i cibi»
  * (its Composer, PAT-62). «Parti da» and Archivia are the page's verbs (PAT-16, PAT-19); no
- * «Famiglia» since the varianti became figli (his 27 Nov §333, R-333).
+ * «Famiglia» since the varianti became children (his 27 Nov §333, R-333).
  */
 import { F, MealBox } from "@lifeos/kit";
 import { ownerClock } from "@/app/_server/clock";

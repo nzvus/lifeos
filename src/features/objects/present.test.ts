@@ -61,8 +61,8 @@ describe("the verbs of an object's page (PAT-16, PAT-17, PAT-18)", () => {
       "restore",
       "delete",
     ]);
-    // A type without variants never offers «Variante», whatever its form says; a cibo no
-    // «Parti da» either: its marche's «+» does it (his §217).
+    // A type without variants never offers «Variante», whatever its form says; a food no
+    // «Parti da» either: its brands's «+» does it (his §217).
     expect(pageVerbs(catalogType("food")!, ["startFrom", "variant"], false)).toEqual([
       "archive",
       "restore",

@@ -1,9 +1,9 @@
 "use client";
 /**
- * A sessione as the gym draws it, read only (W-129 (24): «Andrebbe tutto conformato sia nella
+ * A session as the gym draws it, read only (W-129 (24): «Andrebbe tutto conformato sia nella
  * sessione live, sia nella timeline, sia nell elenco. Sia per esercizi che per sessioni»; Q-422 (a)):
- * the gym's own chips and card (`liveChips`, `gymCard`, `restPlan`) for the Elenco's boxes — an
- * esercizio's picked sessione (one part, no chips), a scheda's (every esercizio a chip). No serie
+ * the gym's own chips and card (`liveChips`, `gymCard`, `restPlan`) for the Library's boxes — an
+ * exercise's picked session (one part, no chips), a routine's (every exercise a chip). No set
  * is changed here: that is the day's (`set-fix.ts`).
  */
 import { useState } from "react";
@@ -15,14 +15,14 @@ import { liveChips, restPlan } from "./gym-k";
 
 const W = training.gym;
 
-/** What a box needs of a sessione to draw the gym's ground (`readSessionViews`). */
+/** What a box needs of a session to draw the gym's ground (`readSessionViews`). */
 export type GroundView = {
   cube: CubeData;
   serie: Record<string, SetPart>;
   pauses: { warmupRestS: number; transitionS: number };
 };
 
-/** The esercizi's chips of a ground: the one shown lit, a tap shows another (the day's too). */
+/** The exercises's chips of a ground: the one shown lit, a tap shows another (the day's too). */
 export function groundChips(
   cube: CubeData,
   all: readonly SetPart[],
@@ -43,7 +43,7 @@ export function groundChips(
   };
 }
 
-/** The ground of a read sessione: `at` the esercizio shown, `pick` another by its chip. */
+/** The ground of a read session: `at` the exercise shown, `pick` another by its chip. */
 export function readGround(
   v: GroundView,
   title: string,
@@ -64,8 +64,8 @@ export function readGround(
       exercises: all,
       title,
       lit: -1,
-      // an esercizio alone (its own box): no change of esercizio before its first serie —
-      // that wait is the sessione's, said where its other esercizi are (Q-435 (a))
+      // an exercise alone (its own box): no change of exercise before its first set —
+      // that wait is the session's, said where its other exercises are (Q-435 (a))
       rest:
         all.length > 1
           ? restPlan({ done: x.sets }, x.restS, v.pauses, undefined)
@@ -76,7 +76,7 @@ export function readGround(
   };
 }
 
-/** The same, keeping which esercizio is shown. */
+/** The same, keeping which exercise is shown. */
 export function useReadGround(
   v: GroundView | null | undefined,
   title: string,

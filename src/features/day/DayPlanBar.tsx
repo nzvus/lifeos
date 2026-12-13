@@ -1,6 +1,6 @@
 "use client";
 /**
- * The day's ciclo in Oggi's header (the cycle as the line under the title): what changes this
+ * The day's ciclo in Today's header (the cycle as the line under the title): what changes this
  * day only (PL-43). The button opens a panel: each ciclo's step skipped, or back. Day models
  * and «Cambia la giornata» are gone (PL-61, MOD-32; change 2026-11-07-piano).
  */

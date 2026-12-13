@@ -1,4 +1,4 @@
-// MOD-23, ADR-0065: a pasto holding another pasto as a line offers that pasto's foods × k.
+// MOD-23, ADR-0065: a meal holding another meal as a line offers that meal's foods × k.
 import { afterAll, beforeAll, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
@@ -98,7 +98,7 @@ it("a found link stepped is stored first: the same foods, the parent as a line (
   const risotto = await item("recipe", "Risotto");
   await part(risotto, 0, rice, "80");
   await part(risotto, 1, oil, "10");
-  // a pasto with the risotto's foods plus peas, each its own line: the link is only found
+  // a meal with the risotto's foods plus peas, each its own line: the link is only found
   const peas = await item("recipe", "Risotto ai piselli");
   await part(peas, 0, rice, "80");
   await part(peas, 1, oil, "10");
@@ -180,10 +180,10 @@ it("a pasto's food takes another of its marche, its quantity kept; a twin line t
   expect(await setRecipeFoodBrand(db, a, porridge, oats + ":" + quaker, quaker)).toBe(
     false,
   ); // the same
-  expect(await setRecipeFoodBrand(db, a, porridge, oats, quaker)).toBe(false); // no line without marca now
+  expect(await setRecipeFoodBrand(db, a, porridge, oats, quaker)).toBe(false); // no line without brand now
   expect(await setRecipeFoodBrand(db, a, porridge, oats + ":" + quaker, other)).toBe(
     false,
-  ); // not its marca
+  ); // not its brand
   expect(await setRecipeFoodBrand(db, a, big, porridge, null)).toBe(false); // a parent, not a food
 
   const of = async (id: string) => {
@@ -196,7 +196,7 @@ it("a pasto's food takes another of its marche, its quantity kept; a twin line t
     );
   };
   expect(await of(porridge)).toEqual({ [oats + ":" + quaker]: 50 });
-  // a line without marca added, then moved onto Quaker: one line, both quantities
+  // a line without brand added, then moved onto Quaker: one line, both quantities
   await part(porridge, 1, oats, "30");
   expect(await of(porridge)).toEqual({ [oats + ":" + quaker]: 50, [oats]: 30 });
   expect(await setRecipeFoodBrand(db, a, porridge, oats, quaker)).toBe(true);
@@ -224,7 +224,7 @@ it("a pasto's line names a pack of its marca; another marca's pack never (his Q-
   await part(bowl, 0, rice, "80");
 
   expect(await setRecipeFoodBrand(db, a, bowl, rice, lidl, other)).toBe(false); // Coop's pack
-  expect(await setRecipeFoodBrand(db, a, bowl, rice, null, big)).toBe(false); // a pack needs its marca
+  expect(await setRecipeFoodBrand(db, a, bowl, rice, null, big)).toBe(false); // a pack needs its brand
   expect(await setRecipeFoodBrand(db, a, bowl, rice, lidl, big)).toBe(true);
   expect(await setRecipeFoodBrand(db, a, bowl, rice + ":" + lidl, lidl, big)).toBe(false); // the same
   const parts = async () => {
@@ -236,7 +236,7 @@ it("a pasto's line names a pack of its marca; another marca's pack never (his Q-
   expect(await parts()).toEqual([
     { key: rice + ":" + lidl, quantity: "80.00", format: big },
   ]);
-  // the marca alone again: the pack goes
+  // the brand alone again: the pack goes
   expect(await setRecipeFoodBrand(db, a, bowl, rice + ":" + lidl, lidl, null)).toBe(true);
   expect(await parts()).toEqual([{ key: rice + ":" + lidl, quantity: "80.00" }]);
 });

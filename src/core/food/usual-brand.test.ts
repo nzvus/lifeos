@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { usualBrand, type PackUse } from "./usual-brand";
 
-// Q-302 (a), PAT-111: a new line starts on the marca · confezione he uses most
+// Q-302 (a), PAT-111: a new line starts on the brand · confezione he uses most
 describe("the marca · confezione a new line starts on (Q-302 (a), PAT-111)", () => {
   const m = (product: string | null, uses: number, all = uses) => ({
     key: product ? "oats:" + product : "oats",

@@ -49,10 +49,10 @@ describe("a riga's marca · confezione, one builder for the day and the Elenco (
       "800 g · Lidl",
     ]);
     expect(mine[2]!.tint).toBe("var(--muted)");
-    // another riga of the same cibo is not offered it
+    // another line of the same food is not offered it
     const other = brandOptions(day, brandPick("m1", "k1"), "g");
     expect(other.map((x) => x.label)).toEqual(["Nessuna marca", "500 g · Lidl"]);
-    // a marca that went: its name on its own riga
+    // a brand that went: its name on its own line
     expect(brandOptions(day, brandPick("m9", null), "g").at(-1)!.label).toBe("Ferrero");
   });
   it("a pick goes to its value and back", () => {

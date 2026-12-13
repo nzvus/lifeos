@@ -1,5 +1,5 @@
 /**
- * Andamento (flows.md §1, V-06), first part: «Il periodo», the last 7, 30
+ * Progress (flows.md §1, V-06), first part: «Il periodo», the last 7, 30
  * or 90 days (`?giorni=`) up to `?fino=YYYY-MM-DD` (today when missing), or a
  * calendar month (`?mese=YYYY-MM`), moved through with the kit's RangeNav
  * (the board: presets and the month with the period highlighted): the day's Nutrients
@@ -118,7 +118,7 @@ export default async function ProgressPage({
       ),
     ).then((weeks) => weeks.at(-1) ?? null),
   ]);
-  // the cibi, for «Valore per euro»'s reference as Oggi reads it (his Q-55 (a), §325)
+  // the foods, for «Valore per euro»'s reference as Today reads it (his Q-55 (a), §325)
   const choices = await readFoodChoices(db, owner, today);
   const [targets, estimates, micros, weighings, goals, nights, profile] =
     await Promise.all([
@@ -130,7 +130,7 @@ export default async function ProgressPage({
         undefined,
         weekCostsReader(db, owner, today),
       ),
-      // the period's lines' estimates and every cibo's, in one read
+      // the period's lines' estimates and every food's, in one read
       readFoodEstimates(
         db,
         owner,
@@ -147,7 +147,7 @@ export default async function ProgressPage({
   const series = weighings
     .map((w) => ({ day: w.day, kg: w.n }))
     .sort((a, b) => a.day.localeCompare(b.day));
-  // Each day as Oggi presents and scores it (features/day), from the rows already read.
+  // Each day as Today presents and scores it (features/day), from the rows already read.
   const boxes = presentWeek({
     days: loaded,
     targets,
@@ -181,7 +181,7 @@ export default async function ProgressPage({
     pick: (d: (typeof loaded)[number]) => (BoxEntry["score"] | undefined)[],
   ) => averageScore(loaded.flatMap(pick));
   const itemsOf = (d: (typeof loaded)[number]) => [...d.timed, ...d.untimed];
-  // each day's reference against its own targets, as Oggi judges that day (one per week's targets)
+  // each day's reference against its own targets, as Today judges that day (one per week's targets)
   const refs = new Map<string, number | undefined>();
   const valueRefFor = (t: Parameters<typeof valueRefOf>[2]) => {
     const k = JSON.stringify(t);
@@ -315,7 +315,7 @@ export default async function ProgressPage({
               Soldi ›
             </a>
           )}
-          {/* Legami (correlations) only once its pairs can exist: 21 days of check-ins
+          {/* Links (correlations) only once its pairs can exist: 21 days of check-ins
               (PRD-02; product.md §4 «correlations: not now»). Qualità lives in «Come
               valutiamo» (his 15 Nov «yc»). */}
           {checkins >= LINKS_MIN_DAYS && (

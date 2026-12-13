@@ -1,6 +1,6 @@
 /**
  * core/catalog/merge.ts — «Unisci» (capture.md §4, data-repair R5): two items
- * of one catalog that are the same thing (Run and Corsa) become one. Every
+ * of one catalog that are the same thing (Run and Run) become one. Every
  * reference to the one that goes moves to the one kept (what was logged, the
  * routines and cycles, day models, other items pointing at it), so its history
  * continues on the kept one. The kept one takes the values it lacked and the

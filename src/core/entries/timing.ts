@@ -2,9 +2,9 @@
  * The time decides the state (MOD-15 as amended; reframe §11, §14; his 15 and 20 Nov: «ogni cosa
  * che si mette in un orario successivo a tot minuti è obbligatoriamente pianificato, qualcosa che
  * si mette prima o adesso è sempre già fatto»). Two settings in `settings.prefs.timing`: the
- * slack that still counts as «adesso» (20 minutes by default), and what a previsto becomes once
- * its day is over without being done: still previsto until he ticks or deletes it («da
- * confermare», the default), or fatto at its time («confermato»). It no longer turns saltato by
+ * slack that still counts as «adesso» (20 minutes by default), and what a planned becomes once
+ * its day is over without being done: still planned until he ticks or deletes it («da
+ * confermare», the default), or done at its time («confermato»). It no longer turns skipped by
  * itself (his 5 Dec W-139, Q-406 (a)): a stored «skipped» choice reads as the default. Pure.
  */
 export const PAST_PLANNED = ["unconfirmed", "confirmed"] as const;
@@ -32,9 +32,9 @@ export function timingOf(prefs: Record<string, unknown> | null | undefined): Tim
 type Status = "planned" | "done" | "skipped";
 
 /**
- * The state a voce he typed takes from its time: after now + the slack it is previsto, at now or
- * before it is fatto — whatever was tapped. Saltato is an act and is kept; a voce with no time
- * keeps what was asked (a day after today is previsto by `checkEntry`).
+ * The state an entry he typed takes from its time: after now + the slack it is planned, at now or
+ * before it is done — whatever was tapped. Skipped is an act and is kept; an entry with no time
+ * keeps what was asked (a day after today is planned by `checkEntry`).
  */
 export function stateAt(
   status: Status,
@@ -47,8 +47,8 @@ export function stateAt(
 }
 
 /**
- * What a previsto shows once its day is over and it was never done (reframe §11; Q-406 (a)): still
- * previsto («da confermare»), or fatto at its planned time («confermato»). Derived when the
+ * What a planned shows once its day is over and it was never done (reframe §11; Q-406 (a)): still
+ * planned («da confermare»), or done at its planned time («confermato»). Derived when the
  * day is read, never stored: changing the setting changes the past days too.
  */
 export function pastState(
@@ -76,9 +76,9 @@ function minuteIn(now: Date, timeZone: string): number {
 }
 
 /**
- * The same rule for a form still open (the composer's preview): is a voce on `day` at «HH:MM»
+ * The same rule for a form still open (the composer's preview): is an entry on `day` at «HH:MM»
  * still to come? Minutes count from the logical day's start (the boundary), so 01:30 belongs to
- * the end of the day it closes. No time on today: fatto, as `stateAt` keeps what was asked.
+ * the end of the day it closes. No time on today: done, as `stateAt` keeps what was asked.
  */
 export function plannedAt(
   day: string,

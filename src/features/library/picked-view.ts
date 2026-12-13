@@ -1,7 +1,7 @@
 "use client";
 /**
- * A box's view read when it opens or one of its sessioni is picked (W-10: never for the whole
- * Elenco) — an esercizio's and a scheda's alike (W-129 (24)): once per open and pick, a late
+ * A box's view read when it opens or one of its sessions is picked (W-10: never for the whole
+ * Library) — an exercise's and a routine's alike (W-129 (24)): once per open and pick, a late
  * answer dropped.
  */
 import { useEffect, useState } from "react";
@@ -9,11 +9,11 @@ import { useEffect, useState } from "react";
 export function usePickedView<V>(
   read: ((sessionId?: string) => Promise<V | null>) | undefined,
   o: {
-    /** The sessione picked at first; none: the server's own first. */
+    /** The session picked at first; none: the server's own first. */
     first?: string | null;
-    /** Read only with a sessione picked (an esercizio never done has none). */
+    /** Read only with a session picked (an exercise never done has none). */
     needsPick?: boolean;
-    /** A new pick keeps the old view until its own comes (its sessioni's row stays). */
+    /** A new pick keeps the old view until its own comes (its sessions's row stays). */
     keep?: boolean;
   } = {},
 ) {
@@ -31,7 +31,7 @@ export function usePickedView<V>(
   }, [open, picked]);
   const pick = (k: string) => {
     setPicked(k);
-    // never the last pick's ground and voto under this one
+    // never the last pick's ground and score under this one
     if (!o.keep) setView(null);
   };
   return { open, setOpen, picked, pick, view };

@@ -18,7 +18,7 @@ import { routineExtra } from "./routine-extra";
 export type Extra = {
   /** Said under the title, after the type's name. */
   meta?: string;
-  /** Under its values: their summary (a food's voto, a pasto's porzione and «Registra»). */
+  /** Under its values: their summary (a food's score, a meal's porzione and «Registra»). */
   summary?: React.ReactNode;
   parts?: { title: string; node: React.ReactNode }[];
   progress?: React.ReactNode;
@@ -37,7 +37,7 @@ export type Build = (
 
 const TYPE_WORD = Object.fromEntries(tracker.types);
 
-/** A tracker (core/kinds/user): what it is, its shape, its fields, its Andamento. */
+/** A tracker (core/kinds/user): what it is, its shape, its fields, its Progress. */
 const trackerExtra: Build = async (db, owner, id) => {
   const k = await readUserKind(db, owner, id);
   if (!k) return null;

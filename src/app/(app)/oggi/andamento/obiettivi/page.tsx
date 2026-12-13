@@ -1,5 +1,5 @@
 /**
- * Obiettivi (V-09; the board Goals): the goals in force, each a row as the
+ * Goals (V-09; the board Goals): the goals in force, each a row as the
  * board draws it (features/progress/goal-rows): the weight to reach (now →
  * target, by when, the pace it needs and the one of the last weeks, the
  * arrival, how far along, what today asks), a per-day count (this week's

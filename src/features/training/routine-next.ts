@@ -1,15 +1,15 @@
 /**
- * A scheda's next sessione, not written anywhere (W-129 (24), Q-435 (a): «a scheda's box shows a
- * sessione done, not what it will ask next time» fixed): the voce `startSession` would make today,
- * as a day item with no serie — so the one reader of a sessione (`readSessionViews`,
- * `drawnAsScheda`) proposes its serie from his history, as the gym does when it opens. Pure.
+ * A routine's next session, not written anywhere (W-129 (24), Q-435 (a): «a scheda's box shows a
+ * sessione done, not what it will ask next time» fixed): the entry `startSession` would make today,
+ * as a day item with no set — so the one reader of a session (`readSessionViews`,
+ * `drawnAsScheda`) proposes its set from his history, as the gym does when it opens. Pure.
  */
 import type { DayItem } from "@/core/day/timeline";
 import { kindRegistry } from "@/core/kinds/registry";
 
-/** The key of «la prossima» in a scheda's row of sessioni; never a sessione's id. */
+/** The key of «la prossima» in a routine's row of sessions; never a session's id. */
 export const NEXT = "next";
-/** No voce has it: the history's «all but this sessione» leaves nothing out. */
+/** No entry has it: the history's «all but this sessione» leaves nothing out. */
 const NO_ID = "00000000-0000-4000-8000-000000000000";
 
 const bare = (

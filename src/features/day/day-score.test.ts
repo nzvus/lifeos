@@ -237,10 +237,10 @@ describe("the day's protein spread (FD-54)", () => {
       meal("b", "30", "planned"),
       meal("c", "30", "planned"),
     ];
-    // one pasto eaten: no number yet; with the two previsti, three full pasti
+    // one meal eaten: no number yet; with the two planned, three full meals
     expect(proteinSpreadPart(items, null)).toBeNull();
     expect(proteinSpreadPart(items, null, true)).toBe(1);
-    // a saltato never counts
+    // a skipped never counts
     expect(
       proteinSpreadPart([meal("a", "30"), meal("b", "30", "skipped")], null, true),
     ).toBeNull();

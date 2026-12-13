@@ -1,7 +1,7 @@
 /**
  * The replay's seeds (change 2026-12-13-names-folders, task 1): the addresses a crawl cannot reach
- * by links — Oggi opens things in place — taken from his export: every day with a voce, every
- * catalog thing's page and its box open in the Elenco, every sessione, one voce page per kind.
+ * by links — Today opens things in place — taken from his export: every day with an entry, every
+ * catalog thing's page and its box open in the Library, every session, one entry page per kind.
  * Written once per export and reused by every run, so the list never depends on the code under test.
  *
  *   npx tsx scripts/replay/seeds.ts <export.json> > seeds.json

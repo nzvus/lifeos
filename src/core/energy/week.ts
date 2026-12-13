@@ -51,7 +51,7 @@ export type WeekEnergy = {
   loggedDays: number;
   /**
    * What the priors say a day costs, the mean of the window's last 7 days, kcal
-   * (Andamento → Energia: the estimates next to what was learnt).
+   * (Progress → Energy: the estimates next to what was learnt).
    */
   priors: { bmr: number; everyday: number; steps: number; training: number; tef: number };
 };

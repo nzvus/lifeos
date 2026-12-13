@@ -1,6 +1,6 @@
 "use client";
 /**
- * Palestra's verbs on an esercizio that change the session (ACT-15, TR-35): «Salta» and
+ * Gym's verbs on an exercise that change the session (ACT-15, TR-35): «Salta» and
  * «Cambia» (another exercise in its place), each told in the kit's toast with «Annulla»
  * (PAT-74). Split from Gym.tsx.
  */
@@ -38,14 +38,14 @@ export function usePoi(p: {
     return true;
   };
 
-  /** «Togli» the esercizio with its serie (Q-417 (a)): «Annulla» puts it back whole. */
+  /** «Togli» the exercise with its set (Q-417 (a)): «Annulla» puts it back whole. */
   const drop = async (e: GymExercise): Promise<boolean> => {
     if (!(await p.actions.drop(e.entryId, true))) return false;
     p.say(W.dropped(e.name), () => p.actions.drop(e.entryId, false));
     return true;
   };
 
-  /** «Togli» a serie: «Annulla» saves it again in its place, with its numbers and its times. */
+  /** «Togli» a set: «Annulla» saves it again in its place, with its numbers and its times. */
   const take = async (e: GymExercise, d: DoneSet): Promise<boolean> => {
     if (!(await p.actions.untick(e.entryId, d.position))) return false;
     p.say(W.taken(e.name), () =>

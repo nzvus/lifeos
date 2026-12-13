@@ -2,13 +2,13 @@
 /**
  * MacroRings — the four macros as four square tiles, a ring in each (W-46, his 2 Dec: Q-208 E with
  * his changes, round 5b approved by his «yc» on Q-209 (a); VIS-50, VIS-52). In each: the ring its
- * parts (kinds, or foods / pasti, each lit as the voto's bars, 2,5 px apart), the range a thin green
+ * parts (kinds, or foods / meals, each lit as the score's bars, 2,5 px apart), the range a thin green
  * arc outside, the macro's icon large and translucent behind, the number on it in its zone's
  * colour, the tile lit from the top in that colour (brighter, the number glowing, when reached);
  * under each a thin tile with its range. `lit`: one part picked, the rest dimmed. In a box
  * (Q-213 (a)): a tile tapped picks its macro (`onPick`, its kinds open under), held edits its
  * number where it is (`editor`, PAT-13); a hold that starts on the red arc edits that limit
- * (zuccheri, saturi; `limitEditor`, W-52 (1), Q-239 (a): every value edited where it is drawn).
+ * (sugars, saturi; `limitEditor`, W-52 (1), Q-239 (a): every value edited where it is drawn).
  */
 import { useRef, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { ICONS } from "./icons.generated";
@@ -63,7 +63,7 @@ function Ico({
   );
 }
 
-/** Each part's light: deeper inside, brighter outside (the voto's bars, `Score.tsx` Grads). */
+/** Each part's light: deeper inside, brighter outside (the score's bars, `Score.tsx` Grads). */
 function Lights({ r, id, c, R }: { r: Ring; id: string; c: number; R: number }) {
   return (
     <defs>
@@ -190,7 +190,7 @@ export function MacroRings({
   only = null,
 }: {
   data: NutrientsData;
-  /** The parts: the macro's kinds, or the foods (a box's ingredienti, the day's pasti). */
+  /** The parts: the macro's kinds, or the foods (a box's ingredients, the day's meals). */
   by?: "kinds" | "foods";
   /** A part picked (a kind's or a food's key): it stays lit, the rest dimmed. */
   lit?: string | null;
@@ -199,11 +199,11 @@ export function MacroRings({
   /** In a box: the macro picked (its kinds open under), and a tap on a tile picks it. */
   picked?: string | null;
   onPick?: (key: string) => void;
-  /** In a box, the misure he edits (a cibo's, a marca's per 100): a tile held edits its number. */
+  /** In a box, the measures he edits (a food's, a brand's per 100): a tile held edits its number. */
   editor?: (key: string) => RingEditor;
-  /** In a box, the limit riding a ring (zuccheri, saturi per 100): held from its red arc. */
+  /** In a box, the limit riding a ring (sugars, saturi per 100): held from its red arc. */
   limitEditor?: (key: "sugars" | "sat") => RingEditor;
-  /** The tiles lit beside the voto (its criterion picked, his §189): the others dimmed. */
+  /** The tiles lit beside the score (its criterion picked, his §189): the others dimmed. */
   only?: string[] | null;
 }) {
   const [ref, W] = useWidth(300);
@@ -351,7 +351,7 @@ export function MacroRings({
                           stroke={`url(#${gid}${j})`}
                           strokeWidth={SW}
                         />
-                        {/* still to eat: the previsto's hatch over it (VIS-22, Q-242 (a)) */}
+                        {/* still to eat: the planned's hatch over it (VIS-22, Q-242 (a)) */}
                         {q.planned && (
                           <path
                             className="k-ring-part hatch"

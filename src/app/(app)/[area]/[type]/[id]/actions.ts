@@ -17,7 +17,7 @@ type Simple = "archive" | "restore" | "trash" | "delete";
 
 export type VerbAnswer =
   | { ok: true; undo: Undo | null }
-  /** `detail`: only the pasto holding an archived thing (Q-466 (a)), his own word. */
+  /** `detail`: only the meal holding an archived thing (Q-466 (a)), his own word. */
   | { ok: false; refused: string; offer?: string; detail?: string };
 
 export async function objectVerb(

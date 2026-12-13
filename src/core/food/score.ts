@@ -17,7 +17,7 @@
  *   value    nutrients per € (his Q-55 (a), 26 Nov): each density nutrient's share of the
  *            day's need (capped at 1) that the meal brings, summed, per euro it costs (its
  *            lines' `cents` per 100); full at `valueRef`, the 80th percentile of his own priced
- *            cibi (the caller's). Left out when lines with a price make < 80 % of the energy,
+ *            foods (the caller's). Left out when lines with a price make < 80 % of the energy,
  *            when density is not known, or without a reference.
  *   portion  «porzione» (FD-55, MOD-64): its kcal and macros against its share of the
  *            day's ranges; the caller's (`core/food/portion.ts`), null for a thing alone.

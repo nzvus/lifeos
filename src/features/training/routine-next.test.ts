@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { NEXT, nextSession } from "./routine-next";
 import { drawnAsCube, drawnAsRoutine } from "./session-score";
 
-/** A scheda's box also shows what it will ask next time (Q-435 (a), W-129 (24)). */
+/** A routine's box also shows what it will ask next time (Q-435 (a), W-129 (24)). */
 describe("a scheda's next sessione (Q-435, W-129 (24))", () => {
   const routine = {
     id: "r1",
@@ -19,7 +19,7 @@ describe("a scheda's next sessione (Q-435, W-129 (24))", () => {
     expect(s.item).toMatchObject({ id: "r1", name: "Pull" });
     expect(s.children.map((c) => c.item?.id)).toEqual(["a", "b"]);
     expect(s.children.every((c) => c.sets.length === 0)).toBe(true);
-    // every serie proposed and dashed, no voto (`readSessionViews`)
+    // every set proposed and dashed, no score (`readSessionViews`)
     expect(drawnAsRoutine(s)).toBe(true);
     expect(drawnAsCube(s)).toBe(false);
   });

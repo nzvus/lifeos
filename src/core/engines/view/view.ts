@@ -44,7 +44,7 @@ export type MeasureInput = {
   color?: string;
   /** References of the day or the session; an object alone (`own`) is never judged by them. */
   refs?: { target?: number; zones?: Zone[]; max?: number };
-  /** Parts that add up to it (composition, a voto's criteria) or members judged alone. */
+  /** Parts that add up to it (composition, a score's criteria) or members judged alone. */
   parts?: Part[];
   partsAdd?: boolean;
   /** Over a period: one value per day. */
@@ -87,7 +87,7 @@ export type View =
     }
   /** A score at a glance: mark + number + word (Judge, VIS-43). */
   | { piece: "chip"; level: Level; name: string; score: number }
-  /** Yes / no in a day: the voce's own shape, previsto · fatto · saltato (VIS-22), no bar. */
+  /** Yes / no in a day: the entry's own shape, planned · done · skipped (VIS-22), no bar. */
   | { piece: "state"; level: Level; name: string; state: DayState; color: string }
   /**
    * Yes / no over a period: a cell a day (a week in a row, a month as a calendar), or a goal's

@@ -1,12 +1,12 @@
 "use client";
 /**
- * The head of the cibi or the pasti in the Elenco (VIS-110, his §226–§233, K2; kit `ListHead`):
+ * The head of the foods or the meals in the Library (VIS-110, his §226–§233, K2; kit `ListHead`):
  * the search, then «+», which makes what the search holds — never at the list's end. Made, the
- * list opens its own box, where every value is changed in place (PAT-13). A cibo: a likely
+ * list opens its own box, where every value is changed in place (PAT-13). A food: a likely
  * duplicate is said once; digits, or the camera tile, ask the barcode under the row, whose Open
- * Food Facts hit «Crea da qui» makes the cibo from its label. A pasto: its name, then its first
- * cibo in the search window under the row (as «+ genitore»), made with 100 g — never an empty
- * pasto, which no list shows. Undo: its box's «Elimina».
+ * Food Facts hit «Crea da qui» makes the food from its label. A meal: its name, then its first
+ * food in the search window under the row (as «+ genitore»), made with 100 g — never an empty
+ * meal, which no list shows. Undo: its box's «Elimina».
  */
 import { useState } from "react";
 import { Glyph, ListHead } from "@lifeos/kit";
@@ -36,7 +36,7 @@ export function MakeInPlace({
   onQuery: (q: string) => void;
   /** The search's placeholder. */
   search: string;
-  /** What a pasto's first cibo is picked from: the add's cibi, read when it opens (PAT-109). */
+  /** What a meal's first food is picked from: the add's foods, read when it opens (PAT-109). */
   readFoods?: ReadLines | undefined;
   /** Made: the list shows its own box, open. */
   onMade: (name: string) => void;
@@ -53,7 +53,7 @@ export function MakeInPlace({
         query={query}
         onQuery={onQuery}
         words={{ search, add: W.pasto, name: W.mealName }}
-        // its name kept, then its first cibo in the search's window under the row (as «+ genitore»)
+        // its name kept, then its first food in the search's window under the row (as «+ genitore»)
         onMake={async (name) => {
           setMealName(name);
           return false;

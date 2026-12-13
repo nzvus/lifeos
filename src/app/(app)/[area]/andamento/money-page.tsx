@@ -2,8 +2,8 @@
  * «Soldi» (V-11, the board Money): a month (`?mese=YYYY-MM`, this one when
  * missing) — spent and earned, the pace against the month before at the
  * same day, spending by category (a sub-category in its parent), then the
- * movements day by day with each day's total. ⊕ → Spesa adds one.
- * It is Soldi · Andamento itself (map D, architecture.md §10: `/soldi/andamento`).
+ * movements day by day with each day's total. ⊕ → Shopping adds one.
+ * It is Money · Progress itself (map D, architecture.md §10: `/soldi/andamento`).
  */
 import { addDays, AreaFilter, Box, F, List, PageHeader } from "@lifeos/kit";
 import { ownerClock } from "@/app/_server/clock";

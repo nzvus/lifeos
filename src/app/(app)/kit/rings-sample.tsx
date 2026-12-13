@@ -4,7 +4,7 @@ import { MEAL_SAMPLE, RINGS_SAMPLE } from "./samples";
 
 /**
  * The four macros as ring tiles (W-46, VIS-50): by kinds, a part picked, no zones by foods; then
- * the band at the top: the day card's voto and eaten bar (`PartsBand`, Q-481 (a)).
+ * the band at the top: the day card's score and eaten bar (`PartsBand`, Q-481 (a)).
  */
 export function RingsSample() {
   return (
@@ -20,7 +20,7 @@ export function RingsSample() {
       <section className="k-section g2" id="banda" aria-label="La banda di un intero">
         <h2>La banda di un intero</h2>
         {/* Clipped in a frame: in the gallery it never sticks over the other pieces. */}
-        {/* Q-481 (a): the voto, then the eaten bar */}
+        {/* Q-481 (a): the score, then the eaten bar */}
         <div className="k-bandframe">
           <PartsBand
             energy={ENERGY}

@@ -31,14 +31,14 @@ function mealContents(i: DayItem): string {
 }
 
 /**
- * Where a meal's name goes when its box is open (his §160, §210; W-50 (1)): its pasto, or the one
- * cibo it is, open in the Elenco by id (`inElenco`: a line keeps the name it was logged with);
- * else the name searched in the pasti, as before. On his 30 Nov export: 75 meals are one cibo
- * with no pasto (14 named otherwise than their cibo), 16 a pasto of one line; every item of a
- * kind of food lines is a pasto (259 meals, 4 batches).
+ * Where a meal's name goes when its box is open (his §160, §210; W-50 (1)): its meal, or the one
+ * food it is, open in the Library by id (`inElenco`: a line keeps the name it was logged with);
+ * else the name searched in the meals, as before. On his 30 Nov export: 75 meals are one food
+ * with no meal (14 named otherwise than their food), 16 a meal of one line; every item of a
+ * kind of food lines is a meal (259 meals, 4 batches).
  */
 export function mealHref(i: DayItem): { nameHref?: string } {
-  // a kind of food lines (the registry's `composite.lines`, MOD-02): its item is a pasto
+  // a kind of food lines (the registry's `composite.lines`, MOD-02): its item is a meal
   if (!(i.kind.composite && "lines" in i.kind.composite)) return {};
   if (i.item) return { nameHref: inLibrary("pasti", i.item.id) };
   const only = i.lines.length === 1 ? i.lines[0]! : null;
@@ -100,7 +100,7 @@ function value(i: DayItem): string {
     case "batch": {
       const servings = typeof v["servings"] === "string" ? v["servings"] : null;
       const kcal = lineTotals(i.lines, servings)["kcal"];
-      // a stima's amount is a placeholder (100 g of its totals): its kcal or nothing (FD-92)
+      // an estimate's amount is a placeholder (100 g of its totals): its kcal or nothing (FD-92)
       if (typedEstimate(v, i.lines))
         return kcal === undefined ? "" : F.n(Number(kcal), 0);
       // Something with no energy (coffee, creatine, water) says how much, not "0".
@@ -276,8 +276,8 @@ export function present(i: DayItem): BoxEntry {
     pills,
     members,
     ...mealHref(i),
-    // A sessione's gym mode, for its rail key «Inizia» · «Riprendi» (`entry-acts` `railKey`); no
-    // other voce has a page from the day: its box draws no link (PlanBox; his §130, §178; W-122).
+    // A session's gym mode, for its rail key «Inizia» · «Riprendi» (`entry-acts` `railKey`); no
+    // other entry has a page from the day: its box draws no link (PlanBox; his §130, §178; W-122).
     ...(i.kind.key === "session"
       ? { href: "/corpo/sessione/" + i.id, hrefLabel: "Apri in palestra " + title(i) }
       : {}),

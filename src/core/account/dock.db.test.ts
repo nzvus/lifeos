@@ -24,7 +24,7 @@ describe("the dock he edits (PAT-99)", () => {
   it("pins are ids, once each, at most the dock's length", () => {
     expect(cleanPins(null)).toEqual([]);
     expect(cleanPins([id(1), "x", 3, id(1), id(2)])).toEqual([id(1), id(2)]);
-    // the passi and the water are things of the dock too (his 29 Nov)
+    // the steps and the water are things of the dock too (his 29 Nov)
     expect(cleanPins(["water", id(1), "steps", "kcal"])).toEqual([
       "water",
       id(1),

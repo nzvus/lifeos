@@ -1,8 +1,8 @@
 /**
- * core/catalog/archived.ts — the archived things of some catalogs, for the Elenco's «Disusati»
+ * core/catalog/archived.ts — the archived things of some catalogs, for the Library's «Disusati»
  * (Q-465 (D1), MOD-20; his W-163 (6) «Gli elementi archiviati sono irraggiungibili»): each its
  * id, catalog, name and how many times the days used it. Read apart from the lists' choices,
- * which drop the archived and also feed the add: an archived thing is reached in the Elenco
+ * which drop the archived and also feed the add: an archived thing is reached in the Library
  * only, never offered to log. A thing merged into another («Unisci») is left out: it lives on
  * in the one kept, its name an alias there — restored, it would be a twin. One statement
  * (PRD-31: on Neon every read is a trip).
@@ -29,7 +29,7 @@ export async function readArchived(
       id: catalogItems.id,
       catalog: catalogItems.catalog,
       name: catalogItems.name,
-      // its days: the voci naming it, live, and the righe naming it
+      // its days: the entries naming it, live, and the lines naming it
       uses: sql<number>`(select count(*) from ${entries} where ${entries.userId} = ${me}
         and ${entries.itemId} = ${outer} and ${entries.deletedAt} is null)
         + (select count(*) from ${entryLines} where ${entryLines.userId} = ${me}

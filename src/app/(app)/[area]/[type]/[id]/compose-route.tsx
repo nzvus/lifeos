@@ -1,6 +1,6 @@
 /**
  * `/{area}/{type}/{id}/componi` (PAT-04, PAT-62): a type with lines composed again in its
- * Composer (a pasto's cibi, a scheda's exercises, a ciclo's steps), found by its word in the
+ * Composer (a meal's foods, a routine's exercises, a ciclo's steps), found by its word in the
  * registry. Mounted by `[area]/[type]/[id]/componi` and again by `oggi/[type]/[id]/componi`
  * (the `oggi` folder wins over `[area]`).
  */

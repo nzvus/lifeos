@@ -1,5 +1,5 @@
 /**
- * core/pantry/index.ts — the Dispensa's repository (dossiers/pantry.md):
+ * core/pantry/index.ts — the Pantry's repository (dossiers/pantry.md):
  * purchases (`purchase` entries «of» a food, product or format, with the
  * total they brought in), counts (`stock_count` «of» a food) and the meals
  * already logged, gathered per food for `stock.ts`. Products and formats

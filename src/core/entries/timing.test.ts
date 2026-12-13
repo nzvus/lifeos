@@ -25,7 +25,7 @@ describe("the time decides the state (MOD-15)", () => {
     );
     expect(pastState("planned", "2026-11-20", "2026-11-20", "confirmed")).toBe("planned");
     expect(pastState("done", "2026-11-19", "2026-11-20", "unconfirmed")).toBe("done");
-    // it never turns saltato by itself; a stored «skipped» choice reads as the default (Q-406 (a))
+    // it never turns skipped by itself; a stored «skipped» choice reads as the default (Q-406 (a))
     expect(pastState("skipped", "2026-11-19", "2026-11-20", "unconfirmed")).toBe(
       "skipped",
     );

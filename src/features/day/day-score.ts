@@ -92,14 +92,14 @@ export function habitsPart(items: readonly DayItem[], now: number | null): numbe
  * Protein spread (E7 DAY v2; Areta 2013): the day's eaten meals with at least
  * 0.3 g/kg of protein (25 g without a weight) — three or more full, two
  * two-thirds, one a third; none with fewer than two meals eaten. A day still going counts
- * its previsti too (FD-34; Q-482 (a), W-142).
+ * its planned too (FD-34; Q-482 (a), W-142).
  */
 export function proteinSpreadPart(
   items: readonly DayItem[],
   weightKg: number | null,
   ongoing = false,
 ): number | null {
-  // A role's entries (four of «Cena») are one meal, as Oggi groups them.
+  // A role's entries (four of «Cena») are one meal, as Today groups them.
   const meals = new Map<string, number>();
   for (const m of items) {
     if (m.kind.key !== "meal") continue;
@@ -229,7 +229,7 @@ export function withMeans(out: Map<IsoDate, Present>): Map<IsoDate, Present> {
 /**
  * Each day's score, the days up to today, from its box's data, its night and
  * its plan. `ctx` is the viewed day's; each day gets its own date and, for
- * today, the minute now. The week strip reads their values; Andamento the
+ * today, the minute now. The week strip reads their values; Progress the
  * whole scores (the period's mean, its parts).
  */
 export type ScoresIn = {
@@ -282,7 +282,7 @@ export function dayScores(p: ScoresIn): Scores {
 /** The week strip's bars: each day's score value. */
 export function weekScores(
   p: ScoresIn,
-  /** Already computed (Oggi gives the same to `weekBars`). */
+  /** Already computed (Today gives the same to `weekBars`). */
   scores: Scores = dayScores(p),
 ): Record<IsoDate, number> {
   return Object.fromEntries([...scores].map(([d, s]) => [d, s.value!]));

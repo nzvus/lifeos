@@ -1,6 +1,6 @@
 /**
- * core/catalog/uses.ts — how often a catalog thing was logged as a voce's own item (a pasto
- * salvato in a meal, a scheda in a session, a percorso in a trip): one read gives its uses from
+ * core/catalog/uses.ts — how often a catalog thing was logged as an entry's own item (a meal
+ * saved in a meal, a routine in a session, a route in a trip): one read gives its uses from
  * a day on, as the lists count them, and its whole life — every use ever, the newest's day —
  * for MOD-20's «disusato». Owned by the owner.
  */
@@ -28,14 +28,14 @@ export const recentDays = (today: IsoDate) =>
     string[] | null
   >`array_agg(distinct ${entries.day}::text) filter (where ${entries.day} >= ${preferredFrom(today)})`;
 
-/** Per item, the voci of `kind` that name it; `done`: only those he did (not a previsto). */
+/** Per item, the entries of `kind` that name it; `done`: only those he did (not a planned). */
 export function readItemUses(
   db: Db,
   owner: Owner,
   kind: string,
   ids: readonly string[],
   since: IsoDate,
-  /** `today`: the preferito's days are read too; `done` false: his previsti count. */
+  /** `today`: the preferito's days are read too; `done` false: his planned count. */
   opts: { today?: IsoDate; done?: boolean } = {},
 ): Promise<ItemUses[]> {
   const done = opts.done ?? true;

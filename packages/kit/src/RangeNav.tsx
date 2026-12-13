@@ -1,8 +1,8 @@
 /**
- * DateNav, range mode (kit.md §3; the boards' Andamento): a swipe on the
+ * DateNav, range mode (kit.md §3; the boards' Progress): a swipe on the
  * period goes to the one before or after (no ‹ ›, ledger UI-76), «↩ fino a
- * oggi» when the period does not end today, its dates as the title, the presets (7 · 30 · 90 giorni
- * · Mese) and the month of its last day with the period highlighted; a day
+ * oggi» when the period does not end today, its dates as the title, the presets (7 · 30 · 90 days
+ * · Month) and the month of its last day with the period highlighted; a day
  * opens its page. Links, not state: every period is its own page, so a
  * server page renders it. Scores (0–100) colour the dots when given.
  */

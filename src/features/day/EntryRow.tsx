@@ -1,6 +1,6 @@
 "use client";
 /**
- * One entry on the day (V-01 rows): its Box, a previsto's key a ring on its rail (PAT-15); swiped
+ * One entry on the day (V-01 rows): its Box, a planned's key a ring on its rail (PAT-15); swiped
  * left past a third of its width, or Delete pressed on it, it goes to the trash. The gesture locks
  * to the axis it starts on, so the page still scrolls. What happens next (the server, the toast's
  * Undo) is the day's: this component only says which.
@@ -62,7 +62,7 @@ export type RowIntent = "done" | "skipped" | "planned" | "remove";
 
 const REMOVE_AT = 0.35;
 
-/** A stima's misure, as its toast names them (Q-277 (a)). */
+/** An estimate's measures, as its toast names them (Q-277 (a)). */
 const ESTIMATE_WORDS: Record<string, string> = {
   kcal: "Kcal",
   protein: "Proteine",
@@ -108,37 +108,37 @@ export function EntryRow({
     details?: Details | null;
     /** A session in progress: «Riprendi» instead of «Fatto» and «Salta». */
     running?: boolean;
-    /** A previsto's ritmo or blocco: the first tile of its action row, opening it (PAT-97). */
+    /** A planned's ritmo or blocco: the first tile of its action row, opening it (PAT-97). */
     origin?: { t: string; href: string } | null;
     /** A session: begun in gym mode («Inizia»), never ticked done with no set. */
     session?: boolean;
     /** A meal or intake: its multiplier ("1" when none); −/+ when open. */
     servings?: string | null;
     /**
-     * Its value's tile grown (an assunzione's dose §273, a weigh-in §277): open, its Andamento
-     * under the head; the head's tile is its `gauge` shut. The pasto's box (Q-33, §8.4).
+     * Its value's tile grown (an intake's dose §273, a weigh-in §277): open, its Progress
+     * under the head; the head's tile is its `gauge` shut. The meal's box (Q-33, §8.4).
      */
     grown?: ProgressData | null;
-    /** Its members as tiles under the voto (a session's exercises, §283). */
+    /** Its members as tiles under the score (a session's exercises, §283). */
     grownFacts?: Fact[];
-    /** An activity's cube in place of the Andamento (PAT-106, §285). */
+    /** An activity's cube in place of the Progress (PAT-106, §285). */
     cube?: CubeData | null;
-    /** Its esercizi's serie by the cube's part key: a done one changed on the cube (W-129 (23)). */
+    /** Its exercises's set by the cube's part key: a done one changed on the cube (W-129 (23)). */
     serie?: Record<string, SetPart>;
-    /** Its pausa after a warm-up and its change of esercizio, as the gym's card draws them. */
+    /** Its pausa after a warm-up and its change of exercise, as the gym's card draws them. */
     pauses?: { warmupRestS: number; transitionS: number };
-    /** A reach over time, its goal a band, in place of the Andamento (Q-183 (a)). */
+    /** A reach over time, its goal a band, in place of the Progress (Q-183 (a)). */
     trend?: TrendData | null;
-    /** A pasto's lines' cibo voti, by line id (Q-184 (a), VIS-43). */
+    /** A meal's lines' food scores, by line id (Q-184 (a), VIS-43). */
     lineScores?: Record<string, NonNullable<BoxEntry["score"]>>;
     /** «The advised» hours for each clock it opens (Q-503 (a), Q-505 (A); `advised.ts`). */
     advised?: EntryAdvised | undefined;
   };
   status: Status;
   rail?: boolean;
-  /** A voce the Piano proposes, not saved yet (Q-439 (a)): nothing to delete. */
+  /** An entry the Piano proposes, not saved yet (Q-439 (a)): nothing to delete. */
   proposed?: boolean;
-  /** Open when first drawn: a stima just made in the add (Q-277 (a)). */
+  /** Open when first drawn: an estimate just made in the add (Q-277 (a)). */
   startOpen?: boolean;
   mode?: "compact" | "times";
   onRail?: () => void;
@@ -147,18 +147,18 @@ export function EntryRow({
   onServings?: (servings: string) => void;
   /**
    * Its time changed from the rail (his §244): a tap on the rail's time opens the clock under the
-   * voce; «HH:MM», or null for none; saved by the day.
+   * entry; «HH:MM», or null for none; saved by the day.
    */
   onTime?: (time: string | null) => void;
   /**
-   * One end of its span changed on its open box (a sonno's bed or wake, Q-387 (a)): a tap on
-   * that time opens the rail's clock under the voce; «HH:MM», saved by the day.
+   * One end of its span changed on its open box (a sleep's bed or wake, Q-387 (a)): a tap on
+   * that time opens the rail's clock under the entry; «HH:MM», saved by the day.
    */
   onEnd?: (end: "start" | "end", time: string) => void;
   /** His hours for the time its clock opens on, read then (Q-493 C3): 24 shares, or none. */
   onBand?: (which: ClockFor) => Promise<number[] | null>;
   /**
-   * An ingredient's amount typed in the open box (his §261, as in the Elenco): its line, its name,
+   * An ingredient's amount typed in the open box (his §261, as in the Library): its line, its name,
    * the line's new quantity (the typed amount ÷ porzioni) and the amount as shown; saved by the day.
    */
   onLine?: (lineId: string, name: string, quantity: number, shown: string) => void;
@@ -170,41 +170,41 @@ export function EntryRow({
     label: string,
     value: string | boolean | null,
   ) => Promise<string | null>;
-  /** Its nota typed in its band (Q-387 (a)): a refusal, or null. */
+  /** Its note typed in its band (Q-387 (a)): a refusal, or null. */
   onNote?: (note: string) => Promise<string | null>;
-  /** A cibo added from the open box's search, a line taken out by a swipe (his §261). */
+  /** A food added from the open box's search, a line taken out by a swipe (his §261). */
   onAddLine?: (key: string, name: string) => void;
   onRemoveLine?: (lineId: string, name: string) => void;
   /**
-   * The cibi a riga is added from: each with its closed box, ranked «Adesso» here (PAT-109,
-   * PAT-42) — the add's own rows, so a pasto's righe add as Oggi's head does (S5).
+   * The foods a line is added from: each with its closed box, ranked «Adesso» here (PAT-109,
+   * PAT-42) — the add's own rows, so a meal's lines add as Today's head does (S5).
    */
   cibi?: readonly (Pick<Thing, "key" | "id" | "name" | "type" | "uses" | "disused"> & {
     entry: BoxEntry;
   })[];
-  /** The minute its cibi are ranked for: its own time; none, now. */
+  /** The minute its foods are ranked for: its own time; none, now. */
   rankAt?: number;
-  /** Each cibo's marche and packs; a line on another (Q-238 (a)): answers a refusal, or null. */
+  /** Each food's brands and packs; a line on another (Q-238 (a)): answers a refusal, or null. */
   brands?: Brands;
   onBrand?: OnBrand;
-  /** A done serie's numbers changed on its cube (W-129 (23)), and the words of a refusal. */
+  /** A done set's numbers changed on its cube (W-129 (23)), and the words of a refusal. */
   serie?: SetActions;
   onSetFail?: (error: string) => void;
 }) {
-  // a finished sessione drawn as the gym draws it, its serie changed in place (W-129 (23))
+  // a finished session drawn as the gym draws it, its set changed in place (W-129 (23))
   const ground = useSessionGround({
     cube: entry.cube,
     serie: entry.serie,
     pauses: entry.pauses,
     title: entry.title,
-    // only a fatto sessione is changed here; one in corso is the gym's (Q-435 (a))
+    // only a done session is changed here; one in corso is the gym's (Q-435 (a))
     actions: status === "done" ? set : undefined,
     failed: (t) => onSetFail?.(t),
   });
-  // the search that adds a cibo to this voce, opened from the table's first row (his §261)
+  // the search that adds a food to this entry, opened from the table's first row (his §261)
   const [adding, setAdding] = useState(false);
-  // a line's «marca · confezione» drop-down, the Elenco's own (his §311, Q-53 (a); Q-238 (a)):
-  // «product|pack», none for «Nessuna marca»; only this voce's line changes
+  // a line's «marca · confezione» drop-down, the Library's own (his §311, Q-53 (a); Q-238 (a)):
+  // «product|pack», none for «Nessuna marca»; only this entry's line changes
   const brandChoice = (l: Details["lines"][number]): Partial<IngredientRow> => {
     const e = l.edit;
     const b = e?.item ? brands[e.item] : undefined;
@@ -213,8 +213,8 @@ export function EntryRow({
     const foodItem = e.item;
     const value = brandPick(e.product, e.pack);
     const key = (p: string | null) => (p ? foodItem + ":" + p : foodItem);
-    // Q-292 (a): only marca · confezione, each the Elenco's own tile; one builder with a saved
-    // pasto's riga in the Elenco (W-146)
+    // Q-292 (a): only brand · confezione, each the Library's own tile; one builder with a saved
+    // meal's line in the Library (W-146)
     const options = brandOptions({ ...b, marche: ms }, value, e.unit);
     return {
       meta:
@@ -223,7 +223,7 @@ export function EntryRow({
         label: food.meal.ingredients.brand(l.label),
         value,
         options,
-        // a tap saves the riga as eaten after its stati, on the marca it has (Q-332 (a))
+        // a tap saves the line as eaten after its preps, on the brand it has (Q-332 (a))
         ...(b?.stati
           ? {
               stati: prepsRow(e.id, l.label, b.stati, e.stati, (on, said) =>
@@ -235,15 +235,15 @@ export function EntryRow({
         save: (v) => {
           const to = brandOf(v);
           const label = options.find((o) => o.value === v)?.label ?? "";
-          // its stati go with it to the new marca
+          // its preps go with it to the new brand
           return onBrand(e.id, l.label, key(to.product), to.pack, e.stati ?? null, label);
         },
       },
     };
   };
-  // each riga's stati: shown at once, saved by a tap (Q-332 (a))
+  // each line's preps: shown at once, saved by a tap (Q-332 (a))
   const prepsRow = usePrepsRows();
-  // the clock under the voce: the rail's time or one end of its span (Q-387 (a))
+  // the clock under the entry: the rail's time or one end of its span (Q-387 (a))
   const { clockOf, setClock, toggle, grown, clockAt, band } = useEntryClock(
     entry.grown,
     entry.time ?? null,
@@ -251,7 +251,7 @@ export function EntryRow({
     onBand,
   );
   // the rail, the same on both boxes: its mode, and a tap on its time opens the clock (VIS-60)
-  // a previsto's one key, on its rail and on a slide to the right (PAT-15)
+  // a planned's one key, on its rail and on a slide to the right (PAT-15)
   const rkey = railKey(entry, status, onIntent);
   const flip = () => onIntent(status === "done" ? "planned" : "done");
   const railing = {
@@ -288,7 +288,7 @@ export function EntryRow({
     width.current = e.currentTarget.offsetWidth || 1;
   };
   const move = (e: PointerEvent<HTMLDivElement>) => {
-    // a previsto slides to the right too: its rail's key (PAT-15)
+    // a planned slides to the right too: its rail's key (PAT-15)
     const x = dragShift(drag.current, e, !!rkey);
     if (x !== null) setDx(proposed ? Math.max(0, x) : x);
   };
@@ -301,10 +301,10 @@ export function EntryRow({
   };
 
   const type = entryType(entry.type);
-  // what every voce has (OBJ-79), each its own tile (VIS-111): stima, origine, contesto; its
-  // nota a band
+  // what every entry has (OBJ-79), each its own tile (VIS-111): estimate, origine, context; its
+  // note a band
   const about = entry.details?.voce;
-  // its nota: on a voce whose box does its old page's work (Q-387 (a)) a key in the actions row,
+  // its note: on an entry whose box does its old page's work (Q-387 (a)) a key in the actions row,
   // typed there (PAT-13 R9, Q-392 (a); his W-134), even empty; elsewhere, written, a band to
   // read; never when it is the title (a faccenda's); open, the meta that only says it again goes
   // (rule 03)
@@ -324,7 +324,7 @@ export function EntryRow({
     ...(entry.details?.stats ?? [])
       .filter((x) => x.key !== "cost")
       .map((x) => ({
-        // his own tracker's values go under the bare voce's one slot
+        // his own tracker's values go under the bare entry's one slot
         slot:
           type === ENTRY
             ? "field"
@@ -339,7 +339,7 @@ export function EntryRow({
               edit: {
                 value: x.num,
                 save: (n: number) => onField(x.key, x.label, n),
-                // a stima just made: its kcal is the field to type first (Q-277 (a))
+                // an estimate just made: its kcal is the field to type first (Q-277 (a))
                 ...(startOpen && x.key === "stima:kcal" && Number.isNaN(x.num)
                   ? { open: true }
                   : {}),
@@ -384,7 +384,7 @@ export function EntryRow({
       slot: grownField(type)?.slot ?? f.key,
     })),
   ];
-  // a cucinato's righe behind their door, read only (ATT-70)
+  // a cucinato's lines behind their door, read only (ATT-70)
   const lines = hands(type)["lines"] === "rows" ? (entry.details?.lines ?? []) : [];
 
   // Opened, the meal's actions row (PAT-101, ACT-03, ACT-49): the porzioni once, as a stepper,
@@ -423,9 +423,9 @@ export function EntryRow({
         ]),
   ];
   const [open, setOpen] = useState(false);
-  // a voce just added starts open: the page scrolls until its last row, the amount, is 8 px
+  // an entry just added starts open: the page scrolls until its last row, the amount, is 8 px
   // above the dock (his W-119, Q-382 (a)); already in sight, nothing moves. Drawn first as the
-  // pick's short line, it grows when the server's voce comes: checked again as it grows, 3 s
+  // pick's short line, it grows when the server's entry comes: checked again as it grows, 3 s
   const self = useRef<HTMLDivElement>(null);
   const opensAt = useRef(startOpen);
   useEffect(() => {
@@ -493,18 +493,18 @@ export function EntryRow({
           {entry.l0 ? (
             // A meal: the one box of every place (PAT-30); the day adds its porzioni and «Elimina».
             <MealBox
-              // the Elenco's box (his §205): its dish is the title, its moment and a tick in a
+              // the Library's box (his §205): its dish is the title, its moment and a tick in a
               // band over it when open, its moment's icon first when shut
               entry={asMeal(shown, entry.l0.kcal?.v)}
               band={{
                 label: shown.title,
                 done: status === "done",
                 tick: status === "done" ? STATUS_LABEL.planned : STATUS_LABEL.done,
-                // a previsto's key is the ring on its rail, said once (Q-404 (a), rule 03)
+                // a planned's key is the ring on its rail, said once (Q-404 (a), rule 03)
                 ...(rkey ? {} : { onTick: flip }),
               }}
               data={entry.l0}
-              // its stima, origine, contesto as every voce's tiles, its nota a band (ATT-144)
+              // its estimate, origine, context as every entry's tiles, its note a band (ATT-144)
               {...mealPlan("meal", {
                 details: entry.details ?? null,
                 stepper: true,
@@ -514,7 +514,7 @@ export function EntryRow({
                   : {}),
               })}
               factsLabel={shown.title}
-              // a stima's numbers typed in its misure (FD-92, Q-277 (a)): its one riga's
+              // an estimate's numbers typed in its measures (FD-92, Q-277 (a)): its one line's
               {...(onField && facts.some((f) => f.slot === "label")
                 ? {
                     save: (k: string, n: number) =>
@@ -525,12 +525,12 @@ export function EntryRow({
                       ),
                   }
                 : {})}
-              // shut, the Elenco's row: its mini voto with the number over it, the kcal with its unit
+              // shut, the Library's row: its mini score with the number over it, the kcal with its unit
               density="row"
               {...railing}
               actions={actions}
-              // the same box as the Elenco's (his §199): the misure linked to the voto, its
-              // ingredients as the second half — read only here until a voce's lines change in
+              // the same box as the Library's (his §199): the measures linked to the score, its
+              // ingredients as the second half — read only here until an entry's lines change in
               // place (ADR-0007)
               sources={CRITERION_SOURCES}
               {...(() => {
@@ -557,18 +557,18 @@ export function EntryRow({
                         rows={entry.details.lines.map((l, i) => ({
                           key: l.edit?.id ?? l.label + ":" + i,
                           name: l.label,
-                          // only the amount: its kcal and price are in the misure and the cost
+                          // only the amount: its kcal and price are in the measures and the cost
                           amount: l.value.split(" · ")[0] ?? l.value,
                           value: l.edit?.amount ?? 0,
                           unit: l.edit?.unit ?? "",
                           shares: [],
-                          // its cibo's small voto, as the Elenco's shut row (Q-184 (a))
+                          // its food's small score, as the Library's shut row (Q-184 (a))
                           ...(l.edit && entry.lineScores?.[l.edit.id]
                             ? { score: entry.lineScores[l.edit.id] }
                             : {}),
-                          // typed in place, as in the Elenco (his §261): only this voce changes
+                          // typed in place, as in the Library (his §261): only this entry changes
                           editable: !!(l.edit && onLine && !l.edit.stima),
-                          // its «marca · confezione», changed in place as in the Elenco (Q-238 (a))
+                          // its «marca · confezione», changed in place as in the Library (Q-238 (a))
                           ...brandChoice(l),
                           ...(l.href ? { href: l.href } : {}),
                           ...(l.cents !== undefined &&
@@ -629,18 +629,18 @@ export function EntryRow({
                 : {})}
             />
           ) : (
-            // Every other voce, the dose's grammar (his §272–§273; Q-33 (a), target.md §8.4;
+            // Every other entry, the dose's grammar (his §272–§273; Q-33 (a), target.md §8.4;
             // PAT-108, types-left §4): one line shut, its value's tile the instrument when it
             // has one; open, the same line, the tile grown under it, its other values and what
-            // every voce has as tiles, one actions row with the tick — no sentence, no page.
+            // every entry has as tiles, one actions row with the tick — no sentence, no page.
             <PlanBox
               // open, the head drops a value a tile below says and edits: said once (rule 03;
-              // his 1 Dec, the passi's «8.000» twice)
+              // his 1 Dec, the steps's «8.000» twice)
               entry={
                 open &&
                 shown.value &&
                 (facts.some((f) => f.shown === shown.value && "edit" in f) ||
-                  // a stima's kcal: its tile below says it and takes it (rule 03)
+                  // an estimate's kcal: its tile below says it and takes it (rule 03)
                   facts.some((f) => f.slot === "label"))
                   ? { ...shown, value: "", ...(noteSaid ? { meta: "" } : {}) }
                   : open && noteSaid
@@ -697,7 +697,7 @@ export function EntryRow({
                         ]
                       : [],
                 ...(facts.length > 0 ? { facts } : {}),
-                // a diario's title is its nota: said once (rule 3)
+                // a diario's title is its note: said once (rule 3)
                 ...(noteBand
                   ? {
                       bands: [
@@ -714,7 +714,7 @@ export function EntryRow({
               actions={[
                 ...actions,
                 ...noteAct(about?.note ?? "", editsNote ? onNote : undefined),
-                // a fatto's way back; a previsto's key is on its rail, a sessione's too (Q-405 (a))
+                // a done's way back; a planned's key is on its rail, a session's too (Q-405 (a))
                 ...(rkey ? [] : [null]).map(() => ({
                   key: "tick",
                   label: status === "done" ? STATUS_LABEL.planned : STATUS_LABEL.done,
@@ -757,7 +757,7 @@ export function EntryRow({
   );
 }
 
-/** A day's meal as the Elenco's box (his §205): its dish the title, the moment goes to the band. */
+/** A day's meal as the Library's box (his §205): its dish the title, the moment goes to the band. */
 function asMeal<
   T extends { title: string; meta?: string; value?: string; nameHref?: string },
 >(e: T, kcal?: number): T {
@@ -765,8 +765,8 @@ function asMeal<
   const value = kcal !== undefined ? { value: F.num(Math.round(kcal), "kcal") } : {};
   if (!dish) return { ...e, ...value };
   const { meta: _meta, ...rest } = e;
-  // open, its name goes to its pasto or its one cibo, by id (`mealHref`, W-50 (1)); else the
-  // name searched in the pasti (his §160, §210)
+  // open, its name goes to its meal or its one food, by id (`mealHref`, W-50 (1)); else the
+  // name searched in the meals (his §160, §210)
   const nameHref =
     e.nameHref ?? "/cibo/elenco?vista=pasti&cerca=" + encodeURIComponent(dish);
   return { ...rest, title: dish, nameHref, ...value } as T;

@@ -1,8 +1,8 @@
 /**
- * An esercizio's own sections on the generic ObjectPage (PAT-30; change
+ * An exercise's own sections on the generic ObjectPage (PAT-30; change
  * 2026-11-07-exercise-scheda), from its specialisation `core/training` (model.md §8): its trend
  * and best e1RM as «Andamento» (TR-21, TR-24), its sessions newest first with their work sets,
- * the schede that use it («Usato in»). Name and guide are its fields, edited in place.
+ * the routines that use it («Usato in»). Name and guide are its fields, edited in place.
  */
 import { Box, F, List } from "@lifeos/kit";
 import { ownerClock } from "@/app/_server/clock";

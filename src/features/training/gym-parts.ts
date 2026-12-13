@@ -1,5 +1,5 @@
 /**
- * Palestra's small parts (PAT-63), pure: the set kept on the phone across a reload, the rest
+ * Gym's small parts (PAT-63), pure: the set kept on the phone across a reload, the rest
  * rebuilt from the last saved set, where to go after a set (TR-12).
  */
 import type { DoneSet, GymExercise } from "./Gym";

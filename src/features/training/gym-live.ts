@@ -1,5 +1,5 @@
 /**
- * Palestra, the sessione live (PAT-63, TR-07; Q-101 (a)): the set that comes now, a saved
+ * Gym, the session live (PAT-63, TR-07; Q-101 (a)): the set that comes now, a saved
  * set as the form sends it, the cube's part keys. Pure: the clock and the taps are `Gym.tsx`'s.
  */
 import type { SetInput } from "@/core/training/write";
@@ -44,10 +44,10 @@ export function nextSet(x: GymExercise, skipWarm = false): NextSet {
 }
 
 /**
- * The next working serie as the serie just done says it (Q-429 (a), W-129 (15), (30)): its reps
- * less the reps he usually loses from one serie to the next, at the load of the serie before.
- * Null: no working serie done yet, a serie a tempo, or the plan moves to another load — then
- * the plan is all there is. Replayed on his 10 Dec export (115 serie): it misses by 0,66 reps
+ * The next working set as the set just done says it (Q-429 (a), W-129 (15), (30)): its reps
+ * less the reps he usually loses from one set to the next, at the load of the set before.
+ * Null: no working set done yet, a set a tempo, or the plan moves to another load — then
+ * the plan is all there is. Replayed on his 10 Dec export (115 set): it misses by 0,66 reps
  * against the plan's 1,03.
  */
 export function forecastReps(x: GymExercise): number | null {
@@ -59,8 +59,8 @@ export function forecastReps(x: GymExercise): number | null {
   return Math.max(1, Math.round(before.reps - x.dropReps));
 }
 
-/** The plan of the working serie the keys are on, for its colour (Q-432 (a)); none on a
- * warm-up or a serie a tempo. */
+/** The plan of the working set the keys are on, for its colour (Q-432 (a)); none on a
+ * warm-up or a set a tempo. */
 export const planAim = (next: NextSet | null) =>
   next && !next.warmup && next.reps !== null
     ? { reps: next.reps, load: next.loadKg }

@@ -49,7 +49,7 @@ describe("pastProgressions (MOD-43, TR-30)", () => {
   });
 });
 
-// A5, his §141 and 27 Nov: an esercizio's own voto in each session, the session's criteria on it
+// A5, his §141 and 27 Nov: an exercise's own score in each session, the session's criteria on it
 describe("exerciseVoti (A5; Q-57 (a))", () => {
   const advise = (_: string, h: readonly HistorySession[]) =>
     adviseExercise({
@@ -80,7 +80,7 @@ describe("exerciseVoti (A5; Q-57 (a))", () => {
   });
 });
 
-// VIS-115, Q-182 (a): a sessione's time chart, its scheda's sessions, this one last
+// VIS-115, Q-182 (a): a session's time chart, its routine's sessions, this one last
 describe("sessionTrend (VIS-115; Q-182 (a))", () => {
   const advise = (_: string, h: readonly HistorySession[]) =>
     adviseExercise({
@@ -93,7 +93,7 @@ describe("sessionTrend (VIS-115; Q-182 (a))", () => {
   const past = new Map(
     h.map((x, i) => [
       x.sessionId,
-      // the second is another scheda's: left out
+      // the second is another routine's: left out
       { day: x.day, routine: i === 1 ? "push" : "pull", work: 3 },
     ]),
   );
@@ -121,7 +121,7 @@ describe("sessionTrend (VIS-115; Q-182 (a))", () => {
     expect(t.days).toEqual(["2026-11-01", "2026-11-08"]);
     expect(t.volume).toEqual([3, 3]);
     expect(t.voto).toHaveLength(2);
-    // one past sessione alone is one point: no chart
+    // one past session alone is one point: no chart
     const one = new Map([...past].slice(0, 1));
     expect(
       sessionTrend({ ...by, past: one }, "pull", advise, {} as never, {

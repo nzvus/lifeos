@@ -14,7 +14,7 @@ export type ProposedSet = {
   durationS: number | null;
 };
 
-/** The serie he set for today (Q-379 (a)): the proposed ones cut from the end, or the last one
+/** The set he set for today (Q-379 (a)): the proposed ones cut from the end, or the last one
  * repeated; never fewer than those done, never none. null: the proposed ones. Pure. */
 export function sizeSets<T>(proposed: readonly T[], n: number | null, done = 0): T[] {
   if (n === null || !Number.isInteger(n)) return [...proposed];

@@ -1,8 +1,8 @@
 /**
- * A previsto says where it comes from (PAT-97), as the first tile of its action row, opening it
+ * A planned says where it comes from (PAT-97), as the first tile of its action row, opening it
  * (five-places §32; Q-180 (a)): the ciclo's step that holds its blocco («PPLCR · Legs»), else its
- * blocco. Put by hand, it says nothing (his 1 Dec «scritta fantasma»). Null for a voce that is not
- * a previsto, or has no origin.
+ * blocco. Put by hand, it says nothing (his 1 Dec «scritta fantasma»). Null for an entry that is not
+ * a planned, or has no origin.
  */
 import type { IsoDate } from "@/core/engines/time";
 import { plan } from "@/i18n/plan";

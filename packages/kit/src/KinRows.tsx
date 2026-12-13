@@ -31,7 +31,7 @@ export type KinChip = {
     onSet?: (k: number) => void;
   };
   /**
-   * Not kin yet, offered (his Q-193 (a)): drawn dashed as a previsto (VIS-22), a tap links it —
+   * Not kin yet, offered (his Q-193 (a)): drawn dashed as a planned (VIS-22), a tap links it —
    * never linked by itself.
    */
   offer?: { label: string; onTake: () => void };

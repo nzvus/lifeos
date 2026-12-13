@@ -32,7 +32,7 @@ describe("a food's editor", () => {
   let a: Owner;
   let b: Owner;
   let oats: string;
-  /** The page's choices, as every reader of a cibo's values takes them (ADR-0068). */
+  /** The page's choices, as every reader of a food's values takes them (ADR-0068). */
   const mine = () => readFoodChoices(db, a, "2026-10-17");
   beforeAll(async () => {
     const t = await createTestDb();
@@ -104,7 +104,7 @@ describe("a food's editor", () => {
     expect(
       (await readEstimateSources(db, a, [m.id], await mine())).get(m.id)?.["vitD"],
     ).toBe("typed");
-    // the cibo stores none of its own, and reads its marche's (ADR-0068, W-188)
+    // the food stores none of its own, and reads its brands's (ADR-0068, W-188)
     expect(
       (await readFoodEstimates(db, a, [oats], await mine())).get(oats)?.["vitD"],
     ).toBe("1.5000");
@@ -133,13 +133,13 @@ describe("a food's editor", () => {
         "stato.lessato.vitC"
       ],
     ).toBe("60.0000");
-    // the cibo's name rides with its estimates, for a study's own factors (Q-449 (a))
+    // the food's name rides with its estimates, for a study's own factors (Q-449 (a))
     expect(
       (await readFoodEstimates(db, a, [oats], await mine())).get(oats)?.["@name"],
     ).toBeTruthy();
     const m = await createProduct(db, a, oats, "Coop", {});
     if (typeof m !== "object") throw new Error("not made");
-    // a marca's stati are its cibo's
+    // a brand's preps are its food's
     expect(await setEstimate(db, a, m.id, "stato.lessato.vitC", "60")).toBe("gone");
     expect(await setEstimate(db, a, oats, "stato.lessato.vitC", "0")).toBe("field");
     expect(await setEstimate(db, a, oats, "stato.lessato.kcal", "50")).toBe("field");

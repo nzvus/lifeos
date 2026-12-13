@@ -1,13 +1,13 @@
 "use client";
 /**
- * Voto (VIS-113, VIS-114; PAT-51, PAT-52, VIS-43, VIS-102, VIS-107) — one element for every
- * voto: cibo, pasto, esercizio, sessione, the day (his 30 Nov «se riformuliamo l'elemento del
+ * Score (VIS-113, VIS-114; PAT-51, PAT-52, VIS-43, VIS-102, VIS-107) — one element for every
+ * score: food, meal, exercise, session, the day (his 30 Nov «se riformuliamo l'elemento del
  * voto, va riformulato ovunque»; W-41, Q-155…Q-175, the look of round 17).
  *
  * Shut: the bars strip (width = weight, height = score) and the number tile, filled from the
  * bottom by a wave to its percentage. A tap opens it: the chart on top — the fan from 5
  * criteria (angle = weight, reach = score), else the bars — on one zoom of the scale for every
- * voto (0–40 the inner quarter, 40–70 the next 30 %, 70–100 the outer 45 %); under it a side
+ * score (0–40 the inner quarter, 40–70 the next 30 %, 70–100 the outer 45 %); under it a side
  * column (fan · the number · bars) as tall as the criteria's grid, the grid at its right, by
  * points lost, scrolling past 5 rows. A tap on a row, a wedge or a bar rings it, dims the rest
  * and opens its «Come valutiamo» tile in place; the number shuts it again.
@@ -18,7 +18,7 @@ import { useWidth } from "./width";
 import { ScoreAsk } from "./ScoreAsk";
 import { F, MET as MET100, PART as PART100 } from "./format";
 
-/** The fasce on 0–1, the scale every score here is on. */
+/** The bands on 0–1, the scale every score here is on. */
 const MET = MET100 / 100;
 const PART = PART100 / 100;
 
@@ -52,15 +52,15 @@ export type CriteriaData = {
   missing: string[];
   /** Its «Come valutiamo» page, the model's criteria and their sources. */
   how?: string;
-  /** Another voto of the same thing to read it against (VIS-113: hatched where higher). */
+  /** Another score of the same thing to read it against (VIS-113: hatched where higher). */
   compare?: { label: string; value: number; scores: Record<string, number> };
 };
 
-/** How the criteria read beside the misure (his §181, §189, §191). */
+/** How the criteria read beside the measures (his §181, §189, §191). */
 export type CriteriaFilter = {
   /** The criteria lit (the rest dimmed); null: all. */
   lit: string[] | null;
-  /** Kept for the misure's link: the criteria a misura picked feeds, most weight first. */
+  /** Kept for the measures's link: the criteria a measure picked feeds, most weight first. */
   wide: string[];
   /** The criterion picked: ringed, its «Come valutiamo» tile open. */
   picked: string | null;
@@ -87,7 +87,7 @@ export const zoom = (s: number) =>
 /**
  * How far the open chart reaches (his 1 Dec: «quando il fan ha un diametro più piccolo viene un
  * po' più zoomato»): to the 70 when nothing — no criterion, no comparison — passes it, else to
- * 100. The fasce keep their places on the zoom (Q-173); only the empty top is cut.
+ * 100. The bands keep their places on the zoom (Q-173); only the empty top is cut.
  */
 const topOf = (parts: { score: number; k: string }[], c?: CriteriaData["compare"]) =>
   zoom(
@@ -186,7 +186,7 @@ function Grads({
   );
 }
 
-/** The fan (VIS-113): angle = weight, reach = score on the zoom; the fasce faint behind. */
+/** The fan (VIS-113): angle = weight, reach = score on the zoom; the bands faint behind. */
 function Fan({
   parts,
   picked,
@@ -429,7 +429,7 @@ export function ScoreBars({
 /** The number tile, filled from the bottom by a wave to its percentage (Q-175). */
 /**
  * What the hatch and the red edge mean, and against what (VIS-113, VIS-112): the cube's key
- * tiles spread over the width — better, worse (only those drawn), then the other named once with its voto (rule 03).
+ * tiles spread over the width — better, worse (only those drawn), then the other named once with its score (rule 03).
  */
 function CompareKey({
   parts,
@@ -501,7 +501,7 @@ export function Score({
 }: {
   data: CriteriaData;
   planned?: boolean;
-  /** The pasto's link with its misure (PlanBox); none: the voto keeps its own pick. */
+  /** The meal's link with its measures (PlanBox); none: the score keeps its own pick. */
   filter?: CriteriaFilter;
   /** Open at first (the gallery's photo). */
   initialOpen?: boolean;
@@ -509,13 +509,13 @@ export function Score({
   initialPick?: string | null;
   initialView?: "fan" | "bars";
   /**
-   * Its list alone, always open (an esercizio, VIS-115; his Q-169 «quel grafico lo sostituisce
+   * Its list alone, always open (an exercise, VIS-115; his Q-169 «quel grafico lo sostituisce
    * alle barre?» → yes): the thing's time chart stands where fan and bars would; here only the
    * number with its wave, as tall as the list, and the criteria.
    */
   list?: boolean;
-  /** Shut by the caller, which draws its own shut form (the live head's voto tile, PAT-63):
-   * the voto's own shut tap calls it instead. */
+  /** Shut by the caller, which draws its own shut form (the live head's score tile, PAT-63):
+   * the score's own shut tap calls it instead. */
   onShut?: () => void;
 }) {
   const [open, setOpen] = useState(initialOpen);

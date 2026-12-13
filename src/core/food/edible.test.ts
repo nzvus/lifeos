@@ -87,7 +87,7 @@ describe("every line made from a choice is as weighed (FD-09)", () => {
       carbs_intrinsic: "6.93",
       edible: "77",
     });
-    // its marca's own vitamin, the cibo's share
+    // its brand's own vitamin, the food's share
     expect(lineEstimates({ itemId: "c", productId: "m" }, est)?.["vitC"]).toBe("38.5");
     // its own box: per 100 g eaten
     expect(lineEstimates({ itemId: "c" }, est, true)?.["vitC"]).toBe("48.8");

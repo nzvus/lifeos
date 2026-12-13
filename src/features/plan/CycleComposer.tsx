@@ -2,8 +2,8 @@
 /**
  * A ciclo's steps composed (PAT-62 + «+ Riposo», Q-16 (a); PL-30): its steps in order on the
  * kit's `Composer` without quantities («Su» / «Giù» / «Togli»); under the lines the search of
- * his blocchi «nel ciclo» and his schede (Q-18 (a): a scheda becomes such a blocco when saved)
- * and a fixed «+ Riposo» that adds an empty step. The same scheda may come back
+ * his blocchi «nel ciclo» and his routines (Q-18 (a): a routine becomes such a blocco when saved)
+ * and a fixed «+ Riposo» that adds an empty step. The same routine may come back
  * (Full body A, B, A): each line has its own key — a kept step its id, a new one `new.N.<what>`.
  * «Annulla» + «Salva». A refused save comes back with the lines as they were and its words.
  */

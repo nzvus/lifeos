@@ -1,6 +1,6 @@
 /**
  * core/energy/day.ts — one day priced piece by piece (dossiers/energy-day.md
- * §5): E4a's day prior plus what each session cost, so Oggi can show a
+ * §5): E4a's day prior plus what each session cost, so Today can show a
  * session's burn on its row and the day's on its box. `weekEnergy` runs the
  * same pricing over its 56 days. Pure: `read.ts` brings the rows.
  *   time on one's feet  hours (feet.ts): the day's own, an old level read as
@@ -53,14 +53,14 @@ export type PricedSession = {
   tail: Range;
 };
 
-/** A stretch on foot that details the day's readings (BD-43): a tragitto, a session's run or walk. */
+/** A stretch on foot that details the day's readings (BD-43): a trip, a session's run or walk. */
 export type FootSpan = {
   id: string;
   from: "trip" | "session";
   start: Date | null;
   end: Date | null;
   steps: number;
-  /** What it cost above rest, when priced here (a tragitto); a session's is in its own cost. */
+  /** What it cost above rest, when priced here (a trip); a session's is in its own cost. */
   burn: Range | null;
 };
 
@@ -84,7 +84,7 @@ export type PricedDay = {
   feet: Feet;
   sessions: PricedSession[];
   steps: DaySteps;
-  /** Each pasto eaten, its hour and its digerire (Q-190): placed after it by `hours.ts`. */
+  /** Each meal eaten, its hour and its digest (Q-190): placed after it by `hours.ts`. */
   meals: { at: Date | null; tef: Range }[];
   /** The sleeps filed on the day and the next (last night, tonight): `hours.ts` clips them. */
   sleeps: { start: Date; end: Date }[];
@@ -181,7 +181,7 @@ const stepsOnFoot = (metres: number, minutes: number, heightCm: number) =>
     : metres / (STRIDE_OF_HEIGHT * (heightCm / 100));
 
 /**
- * The pace given to a tragitto's part on foot when the trip also rides (bus, train, car, mixed):
+ * The pace given to a trip's part on foot when the trip also rides (bus, train, car, mixed):
  * its own minutes are not known. 80 m/min ≈ 4,8 km/h, the usual walking speed of adults
  * (Bohannon & Andrews 2011), inside the ACSM walking equation's 50–100 m/min.
  */
@@ -190,7 +190,7 @@ const WHOLLY_ON_FOOT = new Set(["walk", "run"]);
 
 /**
  * The day's steps (BD-40, BD-43; count-of-day `tables.md` R1–R6): the readings, the spans on
- * foot that detail them — a tragitto's metres on foot, a session's runs and walks with a
+ * foot that detail them — a trip's metres on foot, a session's runs and walks with a
  * distance — and the total: the last reading, or the spans' when they hold more. Never summed.
  */
 export function daySteps(
@@ -313,7 +313,7 @@ function usualSteps(
   return steps > 0 ? { steps, perHour: Math.round(perHour) } : null;
 }
 
-/** The day's spans on foot — a sessione's runs and walks, a tragitto's part on foot — each once. */
+/** The day's spans on foot — a session's runs and walks, a trip's part on foot — each once. */
 function footSpans(
   rows: Pick<EnergyRows, "sessions" | "trips">,
   day: IsoDate,
@@ -364,7 +364,7 @@ export function priceDay(
     body: DayBody;
     yesterdayTails: readonly Range[];
     eatenKcal: number | null;
-    /** The day's pasti: digerire by each one's macros (Q-190); without them, a share of the kcal. */
+    /** The day's meals: digest by each one's macros (Q-190); without them, a share of the kcal. */
     meals?: EnergyRows["meals"];
   },
 ): PricedDay {

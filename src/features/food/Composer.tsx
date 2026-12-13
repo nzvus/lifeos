@@ -2,10 +2,10 @@
 /**
  * The meal composer (V-04; the board «Cena — compositore»). On top the meal
  * as it reads on the day («Pranzo · 13:13», the day, eaten or planned, the
- * kcal so far) and three tabs: Ingredienti (the foods as boxes: drawing,
- * kcal, protein, a stepper, «Togli»; the search under them), Pasti (the
- * saved meals, most used first) and Stima (typed totals). Then the meal
- * «come sarà» with its score as it is built (E7 FOOD, the same as Oggi's),
+ * kcal so far) and three tabs: Ingredients (the foods as boxes: drawing,
+ * kcal, protein, a stepper, «Togli»; the search under them), Meals (the
+ * saved meals, most used first) and Estimate (typed totals). Then the meal
+ * «come sarà» with its score as it is built (E7 FOOD, the same as Today's),
  * the saved meals that fit the block, what closes its protein gap, the day
  * with it, «Quando»; at the bottom the servings and «Salva» («Salva
  * prevista» when planned). The search has the barcode next to it. Behaviour, from the first part: a sub-page with the meal's foods,
@@ -258,7 +258,7 @@ function Draft({
   const [servings, setServings] = useState(state.values["servings"] ?? "1");
   const [saveAs, setSaveAs] = useState(state.values["saveAs"] === "yes");
   const [estimate, setEstimate] = useState(state.values["estimate"] === "yes");
-  // The tab: Ingredienti or Pasti (Stima is `estimate`).
+  // The tab: Ingredients or Meals (Estimate is `estimate`).
   const [tab, setTab] = useState<"foods" | "meals">("foods");
   const [typed, setTyped] = useState<Partial<Record<EstimateField, string>>>(() =>
     Object.fromEntries(ESTIMATE_FIELDS.map((f) => [f, state.values["est." + f] ?? ""])),
@@ -295,7 +295,7 @@ function Draft({
           by,
         )["kcal"] ?? null)
       : null;
-  // The meal's score as it is built (E7 FOOD; Oggi scores the logged meal the same way).
+  // The meal's score as it is built (E7 FOOD; Today scores the logged meal the same way).
   const score = estimate || !refs ? undefined : composerScore(lines, by, servings, refs);
   const scanHref = "/cibo/cibo/nuovo?torna=" + encodeURIComponent(backHref);
   const lineKcal = (c: FoodChoice | undefined, q: string) =>

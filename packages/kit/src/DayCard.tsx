@@ -1,19 +1,19 @@
 "use client";
 /**
  * Q-479 (b), 12 Dec (W-99, W-142): the app's ground, no sky behind; the first row is the verdict —
- * the voto's number, the balance on the consumo (`BalanceTile`), the weather small; the hours shut
+ * the score's number, the balance on the use (`BalanceTile`), the weather small; the hours shut
  * to their head until tapped (over Q-240 (a)); a ring's range in its bar once picked; the micros
  * in order dimmed. The lines below are the order under that row. Round 2 (Q-480 (a)): the
  * legend is the last row.
  *
  * DayCard — the day's card without levels (W-47 task 4; his round 3 «Togli i layer, semplicemente
  * cosa tocchi si espande, come nelle schede del pasto»; delta VIS-70 for this card). Round 6's
- * order: the head (the day's icon, its title, the weather tile with its sun, VIS-75); the voto;
- * the two energy bars (eaten · consumo, PRD-23), tapped they switch pasti ↔ macro; the hours open
+ * order: the head (the day's icon, its title, the weather tile with its sun, VIS-75); the score;
+ * the two energy bars (eaten · use, PRD-23), tapped they switch meals ↔ macro; the hours open
  * under them (MOD-63, MOD-65; his Q-240 (a)) (his 2 Dec: the «La settimana in Andamento · Ricalcola» row
  * over them removed); the rings (VIS-50), a ring
  * tapped grows into its bar and lights its macro in the energy bars and the hours; the small
- * facts (sonno, creatina, the goal, the cost), with the micros' skyline before them (task 7). The sky and the weather's clouds stay
+ * facts (sleep, creatine, the goal, the cost), with the micros' skyline before them (task 7). The sky and the weather's clouds stay
  * behind the whole card (VIS-61, VIS-75). Each tap grows in place; nothing opens a page.
  */
 import { useState } from "react";
@@ -51,7 +51,7 @@ export function DayCard({ d }: { d: DayCardData }) {
   const [byMacro, setByMacro] = useState(false);
   const macro = pick ?? (byMacro ? "all" : null);
   const [hoursShut, setHoursShut] = useState(true);
-  // the head's number opens the voto under it: a new key so the voto starts in that state
+  // the head's number opens the score under it: a new key so the score starts in that state
   const [score, setScore] = useState({ open: false, n: 0 });
   const wx = d.weather;
   return (

@@ -3,7 +3,7 @@
  * FactRow (PAT-30, PAT-13; his §217–§218: «quando selezioni una nuova marca, poi devi poter
  * modificare i suoi dati, e per farlo devi mostrarli»): a thing's other values as one sideways row
  * of tiles in its box — its name small above, its value — each one he can change edited where it
- * is (`MisuraNumber`). The kit knows no type (PAT-81): labels, values and saves from the caller.
+ * is (`MeasureNumber`). The kit knows no type (PAT-81): labels, values and saves from the caller.
  *
  * One way to change a value (PAT-13 R3, R4, R6; Q-391 (B) «La cella», his «yc» 5 Dec): a tile he
  * can change is `.k-editable` — a small corner in its own colour, nothing else; a tap on it
@@ -36,7 +36,7 @@ export type Fact = {
     save: (value: number) => Promise<string | null>;
     /** Decimals the field starts with (default 1; a factor: 2). */
     digits?: number;
-    /** Already a field: the number to type first (a stima just made, Q-277 (a)). */
+    /** Already a field: the number to type first (an estimate just made, Q-277 (a)). */
     open?: boolean;
   };
   /**
@@ -302,8 +302,8 @@ function Choices({ fact: f, onShut }: { fact: Fact; onShut: () => void }) {
 /**
  * A choice shown as words (Q-51 (a)). Up to four states (`cycles`, W-124): a tap saves the next
  * one, the hold is `onHold`'s. More: `onOpen` shows its choices where the caller puts them — a
- * fact's tile on its tap (`tap`, R6: its row of choices, R5), an ingredient's marca on its hold
- * (`face` its words' class; the list under its riga, PAT-111).
+ * fact's tile on its tap (`tap`, R6: its row of choices, R5), an ingredient's brand on its hold
+ * (`face` its words' class; the list under its line, PAT-111).
  */
 export function ChoiceHold({
   label,

@@ -495,7 +495,7 @@ describe("data repair PL-30: a step's scheda becomes a blocco «nel ciclo» (Q-1
 
   it("each scheda once, named as it (« (ciclo)» on a taken name), the steps point at it; an exercise stays; twice = once", async () => {
     // His shape: PPLCR with Push, Pull, Legs, Cardio, Rest; Push twice in another ciclo; a
-    // paused ciclo's scheda stays a scheda (it becomes a blocco when he saves its steps).
+    // paused ciclo's routine stays a routine (it becomes a blocco when he saves its steps).
     const cycle = await item("cycle", "PPLCR");
     const paused = await item("cycle", "Full body");
     await t.db
@@ -533,11 +533,11 @@ describe("data repair PL-30: a step's scheda becomes a blocco «nel ciclo» (Q-1
     expect(bLegs.items).toEqual([{ itemId: legs, quantity: null }]);
     const after = new Map((await held()) as [string, string][]);
     expect(after.get(s1)).toBe(bPush.id);
-    expect(after.get(s4)).toBe(bPush.id); // one blocco for the same scheda
+    expect(after.get(s4)).toBe(bPush.id); // one blocco for the same routine
     expect(after.get(s2)).toBe(bLegs.id);
     expect(after.get(s5)).toBe(squat); // an exercise stays
     expect(after.has(s3)).toBe(false); // the rest holds nothing
-    expect(after.get(s6)).toBe(fullBody); // a paused ciclo's scheda stays
+    expect(after.get(s6)).toBe(fullBody); // a paused ciclo's routine stays
     expect(blocks.has("Full body A")).toBe(false);
     const before = await held();
     const count = (await t.db.select().from(s.catalogItems)).length;

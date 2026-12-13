@@ -1,7 +1,7 @@
 /**
- * An area's Piano, Elenco or Andamento (map D, first slice): its title, the four
+ * An area's Piano, Library or Progress (map D, first slice): its title, the four
  * tabs, the rows of what it holds today (features/area-index.ts) or its empty
- * state, the bar; an Andamento adds the person's own trackers of the area (by
+ * state, the bar; a Progress adds the person's own trackers of the area (by
  * their kind's domain). Server component.
  */
 import { notFound } from "next/navigation";

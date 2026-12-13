@@ -1,7 +1,7 @@
 /**
  * core/day/hours.ts — his hours for a thing, the band behind the one clock (Q-493 C3, VIS-86;
  * W-133 «range di fasce orarie… più probabili»): how often he did it at each hour of the day,
- * over the last 90 days. A voce's band is its own thing's (the same pasto, the same cibo) when
+ * over the last 90 days. An entry's band is its own thing's (the same meal, the same food) when
  * he did it at least 5 times, else its kind's. Counted in SQL by hour (Neon bills the bytes: 24
  * rows at most come back), read when the clock opens, never with the page (the reads ceiling).
  */
@@ -26,8 +26,8 @@ export function bandOf(rows: readonly { hour: number; n: number }[]): Band | nul
 }
 
 /**
- * The band for one voce's time: `which` "time" or "start" reads the hours it began, "end" the
- * hours it ended (a night's wake). Only his own done voci, not deleted, in the 90 days to `today`.
+ * The band for one entry's time: `which` "time" or "start" reads the hours it began, "end" the
+ * hours it ended (a night's wake). Only his own done entries, not deleted, in the 90 days to `today`.
  */
 export async function readEntryBand(
   db: Db,
@@ -69,7 +69,7 @@ export async function readEntryBand(
 }
 
 /**
- * The day's start (Profilo «La giornata inizia alle»): the share of his nights he was asleep at
+ * The day's start (Profile «La giornata inizia alle»): the share of his nights he was asleep at
  * each hour — where the day's line can fall without cutting a night. `kinds`: the sleep kinds.
  */
 export async function readAsleepBand(

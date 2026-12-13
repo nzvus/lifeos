@@ -1,5 +1,5 @@
 /**
- * app/_server/weather.ts — a day's weather and air for Oggi's chips (E11):
+ * app/_server/weather.ts — a day's weather and air for Today's chips (E11):
  * Open-Meteo, no key, fetched by the server and kept by Next for an hour
  * (the same request on another page reads the cache), nothing stored in
  * the database. Only days Open-Meteo answers for (92 days back, 15 ahead);

@@ -44,7 +44,7 @@ describe("PartsBand (PAT-102; his §146, §150; Q-481 (a): the voto and the eate
     expect(html.match(/k-mbar-piece k-ebar/g)).toHaveLength(1);
     expect(html).toContain("Mangiato");
     expect(html.match(/k-voto-num/g)).toHaveLength(1);
-    // no voto: the bar alone
+    // no score: the bar alone
     expect(
       renderToStaticMarkup(<PartsBand energy={energy} anchor="x" label="g" startShown />),
     ).not.toContain("k-voto");
@@ -63,7 +63,7 @@ describe("PartsBand (PAT-102; his §146, §150; Q-481 (a): the voto and the eate
     );
     expect(eaten.match(/k-mbar-part dim/g)).toHaveLength(1);
     expect(html.match(/k-mbar-part dim/g)).toHaveLength(1);
-    // a voce in view that is no pasto of the bar: nothing dimmed
+    // an entry in view that is no meal of the bar: nothing dimmed
     expect(renderToStaticMarkup(<EnergyBars d={energy} lit="altro" />)).not.toContain(
       " dim",
     );

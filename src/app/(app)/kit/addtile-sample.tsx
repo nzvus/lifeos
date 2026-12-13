@@ -50,7 +50,7 @@ const RESULTS: AddResult[] = ENTRIES.map(([id, type, entry]) => ({
   id,
   type,
   name: entry.title,
-  // the add's row is the Elenco's shut row (PAT-110 the rows): the kit's one `ShutBox`
+  // the add's row is the Library's shut row (PAT-110 the rows): the kit's one `ShutBox`
   node: <ShutBox entry={entry} />,
 }));
 const noop = () => {};

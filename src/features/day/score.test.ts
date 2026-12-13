@@ -98,7 +98,7 @@ const est = new Map([
   ],
 ]);
 
-// Q-184 (a), VIS-43: each ingrediente row its cibo's voto, the Elenco's own number for it
+// Q-184 (a), VIS-43: each ingredient row its food's score, the Library's own number for it
 describe("lineScores (Q-184 (a))", () => {
   const micros = microTargets({ sex: "male", age: 24 });
   it("each line its cibo's voto per 100 kcal, by line id — the same as foodScore", () => {
@@ -535,7 +535,7 @@ describe("a night is its instrument (§280; ATT-31…33, VIS-111)", () => {
 
 describe("«Valore per euro»'s reference, one for every place (his Q-55 (a), §325)", () => {
   const micros = microTargets({ sex: "male", age: 24 });
-  // the same cibo at five prices: the dearer, the less value per euro
+  // the same food at five prices: the dearer, the less value per euro
   const priced = (cents: string, id = "f1") => ({
     foodId: id,
     productId: null,
@@ -563,7 +563,7 @@ describe("«Valore per euro»'s reference, one for every place (his Q-55 (a), §
     ).toBe(ref);
   });
   it("a marca's own estimates over its cibo's", () => {
-    // the marca sits at the percentile (200 cents): its richer iron moves the reference
+    // the brand sits at the percentile (200 cents): its richer iron moves the reference
     const withBrand = [
       ...["100", "300", "400", "500"].map((c) => priced(c)),
       { ...priced("200"), productId: "p1" },

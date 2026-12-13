@@ -1,7 +1,7 @@
 /**
  * features/training/session-score.ts — one session's score (E7 «Training
  * session»: progression, volume, effort, rests) built the same way for the
- * gym and for the session's box on Oggi and Corpo (ledger TRAIN-36: «la
+ * gym and for the session's box on Today and Body (ledger TRAIN-36: «la
  * palestra non sembra averne»). An exercise is scored against what E6
  * proposed for it from the sessions before (`adviseExercise`), one set
  * fewer on a tired day, with the rests measured between its working sets.
@@ -46,7 +46,7 @@ export function scoredExercise(
 ): { proposed: Advice["proposed"]; scored: ScoredExercise } {
   // Readiness 1–2 (v1 ADR-0049): the same load, one set fewer.
   const fewer = tired && a.proposed.length > 1 ? a.proposed.slice(0, -1) : a.proposed;
-  // the serie he set for today win over both (Q-379 (a))
+  // the set he set for today win over both (Q-379 (a))
   const set = Number(c.values["sets"] ?? NaN);
   const proposed = sizeSets(
     fewer,
@@ -146,7 +146,7 @@ export async function readSessionScores(
 
 type BoxScore = NonNullable<ReturnType<typeof sessionBox>["score"]>;
 
-/** What the gym proposes for an esercizio from its sessions before (E6), as every reader asks. */
+/** What the gym proposes for an exercise from its sessions before (E6), as every reader asks. */
 const adviser =
   (
     byId: ReadonlyMap<string, Awaited<ReturnType<typeof readExercises>>[number]>,
@@ -165,23 +165,23 @@ const adviser =
     });
   };
 
-/** A session as its box draws it: its voto and its cube. */
+/** A session as its box draws it: its score and its cube. */
 export type SessionView = {
   score: BoxScore | null;
   cube: CubeData;
   trend: SessionTrend | null;
-  /** A scheda of the day's expected minutes, as the gym counts the time left (Q-407 (a)). */
+  /** A routine of the day's expected minutes, as the gym counts the time left (Q-407 (a)). */
   minutes: number | null;
-  /** Its esercizi's serie by the cube's part key, changed on the day (W-129 (23), ACT-13). */
+  /** Its exercises's set by the cube's part key, changed on the day (W-129 (23), ACT-13). */
   serie: Record<string, SetPart>;
-  /** The pausa after a warm-up and the change of esercizio (the gym card's bars). */
+  /** The pausa after a warm-up and the change of exercise (the gym card's bars). */
   pauses: ReturnType<typeof pausesOf>;
 };
 
 const isSession = (s: DayItem) => s.kind.key === "session";
 
 /**
- * Which sessions get their voto and cube: a finished one, and one in progress (begun, not ended —
+ * Which sessions get their score and cube: a finished one, and one in progress (begun, not ended —
  * «in corso · Riprendi», write.ts) — his 25 Nov: «quando interrompi la sessione gym per poi
  * riprendere, la tile è ancora della vecchia versione» (R-291 (a)). Either holds a working set.
  */
@@ -195,8 +195,8 @@ export function drawnAsCube(s: DayItem): boolean {
 }
 
 /**
- * A sessione not fatto with no working serie yet (put by the Piano, or begun and left): open, it
- * is the fatto box's own chart with every proposed serie dashed — its scheda of the day (PAT-106;
+ * A session not done with no working set yet (put by the Piano, or begun and left): open, it
+ * is the done box's own chart with every proposed set dashed — its routine of the day (PAT-106;
  * his W-139 «la scheda vera del giorno», Q-407 (a)).
  */
 export function drawnAsRoutine(s: DayItem): boolean {
@@ -206,7 +206,7 @@ export function drawnAsRoutine(s: DayItem): boolean {
 }
 
 /**
- * A day's finished sessions as their boxes draw them, from one read of their history: the voto
+ * A day's finished sessions as their boxes draw them, from one read of their history: the score
  * and the cube (PAT-106; his §284) — session id → both.
  */
 export async function readSessionViews(
@@ -246,7 +246,7 @@ async function sessionViewsOf(
     // Every exercise, as the gym counts them (a skipped one lowers the volume).
     const proposed: ProposedSet[][] = [];
     const advise = adviser(byId, timing, rack);
-    // each esercizio as the gym's clock counts it: the time a scheda of the day will take
+    // each exercise as the gym's clock counts it: the time a routine of the day will take
     const todo: Parameters<typeof secondsLeft>[0][number][] = [];
     const scored = s.children.map((c) => {
       const a = advise(
@@ -293,12 +293,12 @@ async function sessionViewsOf(
         byId,
         rack,
         advise,
-        // a finished one's charts as the gym draws them: its esercizi's sessions with this one,
-        // each judged (`readExerciseJudged`'s way, one read of its own esercizi)
+        // a finished one's charts as the gym draws them: its exercises's sessions with this one,
+        // each judged (`readExerciseJudged`'s way, one read of its own exercises)
         s.status === "done" ? await judgedWith(db, owner, s, byId, rack, weights) : null,
       ),
       pauses: pausesOf(timing),
-      // its scheda's sessions over time, from the same read (Q-182 (a))
+      // its routine's sessions over time, from the same read (Q-182 (a))
       minutes: drawnAsRoutine(s) ? Math.round(secondsLeft(todo, timing) / 60) : null,
       trend: sessionTrend(history, s.item?.id ?? null, advise, weights, {
         day: s.day,
@@ -310,8 +310,8 @@ async function sessionViewsOf(
   return out;
 }
 
-/** Each esercizio's serie by its cube part's key (`session-cube.ts`), with its load's step. */
-/** A sessione's esercizi over time with it, each session judged: the gym card's time chart. */
+/** Each exercise's set by its cube part's key (`session-cube.ts`), with its load's step. */
+/** A session's exercises over time with it, each session judged: the gym card's time chart. */
 async function judgedWith(
   db: Db,
   owner: Owner,
@@ -364,7 +364,7 @@ function setOf(
           },
           unilateral: e?.unilateral ?? false,
           skipped: c.status === "skipped",
-          // its time chart as the gym's card draws it: with this sessione, each voto
+          // its time chart as the gym's card draws it: with this session, each score
           trend: exerciseTrend(
             (judged?.history.byExercise.get(id) ?? h).map((x) => {
               const sets = x.sets.filter((t) => !t.warmup);
@@ -387,7 +387,7 @@ function setOf(
 }
 
 /**
- * One esercizio in one of its past sessions, as the session's criteria read it: what the gym
+ * One exercise in one of its past sessions, as the session's criteria read it: what the gym
  * would have proposed from the sessions before, what was done, its rests and costanza. Pure.
  */
 function scoredAt(
@@ -428,16 +428,16 @@ function scoredAt(
   };
 }
 
-/** A sessione's time chart (VIS-115; Q-182 (a), his «yc» 1 Dec). */
+/** A session's time chart (VIS-115; Q-182 (a), his «yc» 1 Dec). */
 export type SessionTrend = { days: string[]; volume: number[]; voto: (number | null)[] };
 export const SESSION_TREND_DAYS = 90;
 
 /**
- * A sessione's time chart (VIS-115, Q-182 (a)): its scheda's sessions in the 90 days up to it,
- * each with its Volume (its working sets, every esercizio of it; TR-25) and its Voto — scored on
- * the esercizi it shares with this one (the history holds those), the readiness not kept (as
- * `exerciseVoti`). This one last, its own — once it holds a working serie: before, it has no
- * point (a scheda of the day is not a sessione of zero, Q-407 (a)). Null without a scheda or
+ * A session's time chart (VIS-115, Q-182 (a)): its routine's sessions in the 90 days up to it,
+ * each with its Volume (its working sets, every exercise of it; TR-25) and its Score — scored on
+ * the exercises it shares with this one (the history holds those), the readiness not kept (as
+ * `exerciseVoti`). This one last, its own — once it holds a working set: before, it has no
+ * point (a routine of the day is not a session of zero, Q-407 (a)). Null without a routine or
  * under two points. Pure.
  */
 export function sessionTrend(
@@ -483,11 +483,11 @@ export function sessionTrend(
 }
 
 /**
- * Each esercizio's own voto in each of its sessions (A5, his §141; Q-57 (a), his 27 Nov «da li
+ * Each exercise's own score in each of its sessions (A5, his §141; Q-57 (a), his 27 Nov «da li
  * devi prendere voti e tutto»): the session's criteria — progressione, volume, sforzo, recuperi —
  * counted on it alone, against what the gym would have proposed from the sessions before (as
  * `pastProgressions`). Newest first. Not the tired day's one set fewer: the readiness is the
- * session's, not in the history (named in proposal §332). One read for the whole Elenco. Pure.
+ * session's, not in the history (named in proposal §332). One read for the whole Library. Pure.
  */
 export function exerciseScores(
   byExercise: ReadonlyMap<string, readonly HistorySession[]>,
@@ -511,8 +511,8 @@ export function exerciseScores(
   return out;
 }
 
-/** Every esercizio's voti by session (`exerciseVoti`) from one read of its history, for the
- * Elenco: its box shut shows the last one, open each session's (his 27 Nov). */
+/** Every exercise's scores by session (`exerciseVoti`) from one read of its history, for the
+ * Library: its box shut shows the last one, open each session's (his 27 Nov). */
 export async function readExerciseScores(
   db: Db,
   owner: Owner,
@@ -524,7 +524,7 @@ export async function readExerciseScores(
   return (await readExerciseJudged(db, owner, catalog, today, weights, rack)).voti;
 }
 
-/** The same read, with the history it judged (the add on Oggi: each esercizio's sessions are
+/** The same read, with the history it judged (the add on Today: each exercise's sessions are
  * its uses for «Adesso», Q-296 (a)): one read for both. */
 export async function readExerciseJudged(
   db: Db,

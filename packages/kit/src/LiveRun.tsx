@@ -2,8 +2,8 @@
 /**
  * A live activity's screen, round K (PAT-63; his W-107…W-113, 5 Dec, «mi piace»; photos
  * `LIFEOS/review/2026-12-05/study/FK1-360.png`, `FK2-360.png`, `FK4-360.png`). One level, no box:
- * - `LiveHead`: the row's voto tile (the shut-row voto of every box, his §234) beside the
- *   `LiveStrip`, all 44 high; a tap on the voto takes it out of the head and opens it below.
+ * - `LiveHead`: the row's score tile (the shut-row score of every box, his §234) beside the
+ *   `LiveStrip`, all 44 high; a tap on the score takes it out of the head and opens it below.
  * - `LiveChips`: the parts in one sideways row that fades at its edge, the add at its head; each
  *   chip its name over a mark per step — a warm-up small, a done one filled in its judged colour,
  *   one to do a ring; a part left out faint and hatched. A hold shows its verbs in the row's place.
@@ -48,9 +48,9 @@ export function LiveHead({
   scoreLabel: scoreLabel,
   children,
 }: {
-  /** The thing's name alone, a tile at the far left, the voto after it (W-116: «Pull»). */
+  /** The thing's name alone, a tile at the far left, the score after it (W-116: «Pull»). */
   name?: string | undefined;
-  /** The voto so far; none: the strip alone. */
+  /** The score so far; none: the strip alone. */
   score?: CriteriaData | undefined;
   /** «Il voto: aprilo». */
   scoreLabel: string;
@@ -291,9 +291,9 @@ export type LiveBar = {
   /** The last time's own number (its reps), for its section inside the bar (W-129 (29)). */
   was?: string;
   /** For the round on Q-428 (a), Q-429 (a) (W-161: no new number on a bar) — carried as
-   * marks, never numbers (Q-432 (a)): a done serie reached his most reps at its load (a star);
-   * `reach`: the serie the keys are on would reach it (the star's outline); `keyed`: that
-   * serie judged as it would be against the plan, when under it (its number in that colour). */
+   * marks, never numbers (Q-432 (a)): a done set reached his most reps at its load (a star);
+   * `reach`: the set the keys are on would reach it (the star's outline); `keyed`: that
+   * set judged as it would be against the plan, when under it (its number in that colour). */
   reached?: boolean;
   reach?: boolean;
   keyed?: Judged;

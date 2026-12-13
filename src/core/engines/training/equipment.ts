@@ -1,5 +1,5 @@
 /**
- * What an esercizio is, as the registry declares it (MOD-01; target.md §7.4, his «ap yc» of
+ * What an exercise is, as the registry declares it (MOD-01; target.md §7.4, his «ap yc» of
  * 17 Nov): its equipment, how its sides work, the muscles it can train, and the load step
  * that follows from them (TR-02). Pure.
  */
@@ -21,7 +21,7 @@ export type Equipment = (typeof EQUIPMENT)[number];
 export const SIDES = ["both", "one_at_a_time", "per_side"] as const;
 export type Sides = (typeof SIDES)[number];
 
-/** The muscle groups an esercizio names, main first (TR-03, TR-25); his data uses these. */
+/** The muscle groups an exercise names, main first (TR-03, TR-25); his data uses these. */
 export const MUSCLES = [
   "chest",
   "front_delts",

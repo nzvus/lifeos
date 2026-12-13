@@ -1,5 +1,5 @@
 /**
- * One side of a serie done a side at a time, changed where it is (TR-13, PAT-13): a pair is
+ * One side of a set done a side at a time, changed where it is (TR-13, PAT-13): a pair is
  * two rows, sx then dx, and each keeps its own count — its reps, or its seconds a tempo.
  */
 import { and, eq } from "drizzle-orm";
@@ -10,7 +10,7 @@ import { hasTwin } from "./pair";
 import { liveEntry } from "./write";
 
 /** Sets one side's count on its own row, the other side and the times untouched. False when
- * the serie at `position` is no pair of this owner's in a live esercizio, or the count is no
+ * the set at `position` is no pair of this owner's in a live exercise, or the count is no
  * whole number of 1–999. */
 export async function changeSide(
   db: Db,

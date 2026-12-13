@@ -1,6 +1,6 @@
 "use server";
 /**
- * Oggi's «Salta» (PL-43): one ciclo's step skipped this day only, or back. The session's owner,
+ * Today's «Salta» (PL-43): one ciclo's step skipped this day only, or back. The session's owner,
  * the arguments checked, then core/plans (`ownedBy` there). «Cambia la giornata» and «Salva
  * come modello» went with the day models (PL-44, PL-61; change 2026-11-07-piano).
  */

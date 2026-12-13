@@ -1,6 +1,6 @@
 /**
  * What a day's food costs (dossiers/costs.md §6) and the days before it as a trend (the day card's
- * cost grown, his Q-241 (a), 2 Dec: «del costo la stessa identica cosa» — its andamento over time).
+ * cost grown, his Q-241 (a), 2 Dec: «del costo la stessa identica cosa» — its progress over time).
  * Eaten apart from planned, always «≈»; a day with nothing priced is a gap, never a zero.
  */
 import { F, type TrendData } from "@lifeos/kit";
@@ -9,7 +9,7 @@ import { isEaten } from "@/core/kinds";
 import { entryCost, sumCosts, type Cost } from "@/core/food/cost";
 import type { IsoDate } from "@/core/engines/time";
 
-/** The cost of the day's eaten voci with one of `status`. */
+/** The cost of the day's eaten entries with one of `status`. */
 export function foodCost(items: readonly DayItem[], ...status: string[]): Cost {
   return sumCosts(
     items

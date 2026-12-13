@@ -1,5 +1,5 @@
 /**
- * A scheda's forms (PAT-04, PAT-62; change 2026-11-07-exercise-scheda): `/corpo/scheda/nuovo`
+ * A routine's forms (PAT-04, PAT-62; change 2026-11-07-exercise-scheda): `/corpo/scheda/nuovo`
  * («Parti da…» with `?da=<scheda>`) and `/corpo/scheda/<id>/componi`, both the kit `Composer`
  * without quantities over his exercises.
  */

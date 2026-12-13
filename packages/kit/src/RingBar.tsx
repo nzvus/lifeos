@@ -1,7 +1,7 @@
 "use client";
 /**
  * RingBar — a macro ring tapped grows into its bar (W-47 round 3, his 2 Dec «quando tocchi i macro
- * cambia sia la barra su che i grafici giù»; VIS-50, VIS-52): the pasti as parts in the ring's own
+ * cambia sia la barra su che i grafici giù»; VIS-50, VIS-52): the meals as parts in the ring's own
  * colours, the zones ruler under it, the icon and grams at its end — the macro bar's look
  * (`BarPiece`). Its range is the ring's tile just above it: not twice (rule 03).
  */

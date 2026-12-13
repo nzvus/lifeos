@@ -58,7 +58,7 @@ describe("the «assunzioni» by the day (PAT-99: the dock's guesses and Q-96's u
     await take(a, "2026-11-01", coffee);
     await take(a, "2026-11-02", coffee);
     await take(a, "2026-11-02", creatine);
-    // none of these count: a previsto, a deleted one, a pasto, a day before `since`, another user's
+    // none of these count: a planned, a deleted one, a meal, a day before `since`, another user's
     await take(a, "2026-11-02", creatine, { status: "planned" });
     await take(a, "2026-11-02", creatine, { gone: true });
     await take(a, "2026-11-02", creatine, { kind: "meal" });

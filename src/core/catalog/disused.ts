@@ -3,7 +3,7 @@
  * pochissimo e o molto tempo fa», Q-300 (a)): a catalog thing he hardly uses, computed on read,
  * never written — so it comes back by itself the day he logs it. Never used and made 30 days
  * ago or more, or used at most twice and not in the last 60 days. Kept whatever its use: an
- * ingredient of a live pasto salvato (his W-65), one of his preferiti. Pure and type-blind.
+ * ingredient of a live meal saved (his W-65), one of his preferiti. Pure and type-blind.
  *
  * Its twin, «preferito» by use (his W-78: «sostanzialmente sono lo stesso ma all'opposto»;
  * Q-313 (a)): the five things of a type he logged on the most days of the last 28, two days
@@ -12,7 +12,7 @@
 import { addDays, daysBetween, type IsoDate } from "../engines/time";
 
 /**
- * The numbers of both, his to set in Impostazioni (his W-78: «I loro settaggi devono essere
+ * The numbers of both, his to set in Settings (his W-78: «I loro settaggi devono essere
  * configurabili dalle impostazioni»; Q-315 (a)), kept in `settings.prefs.use`. Unset, these:
  * Q-313 (a)'s five in 28 days, Q-300 (a)'s 30 days never used · twice at most, not in 60 days.
  */
@@ -172,7 +172,7 @@ export function preferredIds(
   );
 }
 
-/** Several lives as one (a cibo with its marche): the uses added, the newest use, the oldest made. */
+/** Several lives as one (a food with its brands): the uses added, the newest use, the oldest made. */
 export function lifeOf(lives: readonly Life[]): Life | undefined {
   const [first, ...rest] = lives;
   if (!first) return undefined;

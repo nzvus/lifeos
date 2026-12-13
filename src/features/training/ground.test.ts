@@ -32,7 +32,7 @@ const set = (entryId: string): SetPart => ({
 });
 const pauses = { warmupRestS: 45, transitionS: 90 };
 
-/** One look for a sessione and an esercizio, in the Elenco too (W-129 (24), Q-422 (a)). */
+/** One look for a session and an exercise, in the Library too (W-129 (24), Q-422 (a)). */
 describe("a read sessione as the gym draws it (W-129 (24), PAT-63)", () => {
   it("an esercizio's own sessione is the gym's card alone: one part, no chips", () => {
     const g = readGround(
@@ -43,7 +43,7 @@ describe("a read sessione as the gym draws it (W-129 (24), PAT-63)", () => {
     )!;
     expect(g.chips).toBeUndefined();
     expect(g.card.serie!.bars.length).toBeGreaterThan(0);
-    // read only: no serie lit, no tiles to change one
+    // read only: no set lit, no tiles to change one
     expect(g.card.serie!.lit).toBe(-1);
     expect(g.steps).toBeUndefined();
   });
@@ -85,7 +85,7 @@ describe("a read sessione as the gym draws it (W-129 (24), PAT-63)", () => {
     expect(g.chips!.lit).toBe("b:1");
     g.chips!.pick("a:0");
     expect(picked).toEqual([0]);
-    // past the end (a sessione picked with fewer esercizi): its last one
+    // past the end (a session picked with fewer exercises): its last one
     expect(readGround(v, "Pull", 7, () => {})!.chips!.lit).toBe("b:1");
   });
 

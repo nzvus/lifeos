@@ -1,9 +1,9 @@
 "use client";
 /**
  * The dock in the gallery (PAT-99): a day with everything still to do (each chip its drawing and
- * amount, the water two glasses: Q-385 (a)), the passi's count tapped (a field where it was,
- * W-123), a day with only the passi left, and the edit in place (Q-98 (a)): the strip as its
- * own edit, what is outside and the passi's step above it.
+ * amount, the water two glasses: Q-385 (a)), the steps's count tapped (a field where it was,
+ * W-123), a day with only the steps left, and the edit in place (Q-98 (a)): the strip as its
+ * own edit, what is outside and the steps's step above it.
  */
 import { useState } from "react";
 import { Dock, F, type DockChip, type DockEdit, type DockThing } from "@lifeos/kit";
@@ -68,7 +68,7 @@ const WORDS: DockEdit["words"] = {
   put: (name) => "Metti " + name,
 };
 
-/** The edit as the gallery holds it: a row, the passi's step, every tap working. */
+/** The edit as the gallery holds it: a row, the steps's step, every tap working. */
 function useEdit(open: boolean): DockEdit {
   const [on, setOn] = useState(open);
   const [row, setRow] = useState(["c", "k", "p", "w"]);

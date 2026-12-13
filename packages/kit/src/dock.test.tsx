@@ -80,7 +80,7 @@ describe("Dock (PAT-99: what is still worth a tap today, no fixed place; his 29 
     expect(html).not.toContain("k-dockn");
   });
 
-  // the passi with no reading yet
+  // the steps with no reading yet
   const noValue: DockChip = { ...chips[1]! };
   delete noValue.value;
 

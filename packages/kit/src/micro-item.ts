@@ -7,9 +7,9 @@ export type MicroItem = {
   key?: string;
   name: string;
   v: number;
-  /** What the previsti still bring (FD-34): drawn hatched over `v`, judged with it (W-142). */
+  /** What the planned still bring (FD-34): drawn hatched over `v`, judged with it (W-142). */
   planned?: number;
-  /** Less is better (caffeina, taurina: FD-65): drawn as a limit, as sale is (W-143). */
+  /** Less is better (caffeine, taurina: FD-65): drawn as a limit, as sale is (W-143). */
   limit?: boolean;
   t: number | null;
   unit: string;
@@ -17,8 +17,8 @@ export type MicroItem = {
   zones?: HeatZone[];
   /** Where its number comes from («CREA», «tuo»). */
   origin?: string;
-  /** Some righe lack it: a floor, «≥», judged only once met (Q-283 (a)). */
+  /** Some lines lack it: a floor, «≥», judged only once met (Q-283 (a)). */
   atLeast?: boolean;
-  /** Not stored on a cibo's own box: drawn «—», typed in place like any other (R-311, W-165, W-171). */
+  /** Not stored on a food's own box: drawn «—», typed in place like any other (R-311, W-165, W-171). */
   unknown?: boolean;
 };

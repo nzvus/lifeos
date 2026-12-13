@@ -1,8 +1,8 @@
 /**
- * `/oggi/elenco`, the bar's Elenco from Oggi. The index of every catalog («Tutto») is gone (his
- * W-07, and 29 Nov, W-21: «la pagina "Tutto" è deprecata e va rimossa»): the Elenco is an
+ * `/oggi/elenco`, the bar's Library from Today. The index of every catalog («Tutto») is gone (his
+ * W-07, and 29 Nov, W-21: «la pagina "Tutto" è deprecata e va rimossa»): the Library is an
  * area's (PAT-43), so this address opens the area he last had open (`ELENCO_COOKIE`, written by
- * the page itself), else Cibo. The old `?vista=cibi|pasti|esercizi` still lands on its list.
+ * the page itself), else Food. The old `?vista=cibi|pasti|esercizi` still lands on its list.
  */
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";

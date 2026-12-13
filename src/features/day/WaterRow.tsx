@@ -35,7 +35,7 @@ export type Water = {
   setTime?: (id: string, minute: number | null) => Promise<number | null | undefined>;
   /** A drink removed, back («Annulla»). */
   restore?: (id: string) => Promise<boolean>;
-  /** His hours for a drink's clock, read when it opens (as a voce's, W-133). */
+  /** His hours for a drink's clock, read when it opens (as an entry's, W-133). */
   band?: (id: string, which: "time") => Promise<number[] | null>;
 };
 
@@ -148,7 +148,7 @@ export function useDrinkSteps(
       : {}),
     ...(clockId === d.id && water?.setTime ? { opened: clockOf(d, water.setTime) } : {}),
   }));
-  // the voce's own clock (PAT-101's «ora»), without «Senza orario»: a drink keeps its time
+  // the entry's own clock (PAT-101's «ora»), without «Senza orario»: a drink keeps its time
   function clockOf(d: Water["drinks"][number], setTime: NonNullable<Water["setTime"]>) {
     const at = /^\d\d:\d\d$/.test(d.time) ? d.time : null;
     return (
@@ -217,10 +217,10 @@ export function WaterRow({
   const { say, toast } = useToast();
   const { busy, steps } = useWaterSteps(water.add, water.remove, say);
   const stepped = useDrinkSteps(water.drinks, water.setMl, water, say);
-  // The pasto's box (his §272–§276; target §8.4 (2)): one line shut, its value's tile filled to
+  // The meal's box (his §272–§276; target §8.4 (2)): one line shut, its value's tile filled to
   // the day's need; open, the same line, the week's glasses grown under it (with a need), the
-  // voto, each drink, and +250 · +500 in the one actions row (the dock keeps them one tap away
-  // shut). A drink opened: its time opens the voce's clock, its 🗑 ends the row (Q-511 (a)).
+  // score, each drink, and +250 · +500 in the one actions row (the dock keeps them one tap away
+  // shut). A drink opened: its time opens the entry's clock, its 🗑 ends the row (Q-511 (a)).
   return (
     <>
       <PlanBox

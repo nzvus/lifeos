@@ -1,13 +1,13 @@
 "use client";
 /**
- * StatoTiles — a riga's stati, under its marca · confezione tiles (change 2026-12-04-stato §3b,
- * his W-71): one sideways row, never wrapping (VIS-110); a tap sets or clears a stato, one per
+ * StatoTiles — a line's preps, under its brand · confezione tiles (change 2026-12-04-stato §3b,
+ * his W-71): one sideways row, never wrapping (VIS-110); a tap sets or clears a prep, one per
  * group. Round 3 (his W-84 on look F «tutto», changed): no start tile — no cottura picked is the
  * start as bought, which stays data; every tile alike, no bars. Each tile: its drawing faint behind
  * the word (`Glyph` `stato`), the ground filled to what is kept of the thing it changes most, the
- * border and the voto in the voto's band (W-83 (1)). What a stato changes is said in words, in its
+ * border and the score in the score's band (W-83 (1)). What a prep changes is said in words, in its
  * «cos'è» under the row, when a tap sets it (Q-319 (a): one look for every explained thing).
- * More than three (a riga's cotture, a cibo's): squares that share the row, only the drawing — never
+ * More than three (a line's cookings, a food's): squares that share the row, only the drawing — never
  * a row that scrolls; the one last tapped is open, its name on it (his W-147; Q-413 (A)): a tap on a
  * square that is off sets it and opens it, on one that is on only opens it, a second tap clears it.
  * Off is faint, on whole (Q-415 N1, his W-148) — but in a lens, where nothing is picked.
@@ -35,21 +35,21 @@ export type PrepOption = {
   key: string;
   label: string;
   group: string;
-  /** Its drawing's key (`ICONS.stati`): the stato, or the parte edibile's refuse. */
+  /** Its drawing's key (`ICONS.stati`): the prep, or the part edibile's refuse. */
   drawing: string;
   touches: readonly PrepTouch[];
-  /** The cibo's voto after a tap on it: the whole pick (W-83 (1), stato §22). */
+  /** The food's score after a tap on it: the whole pick (W-83 (1), stato §22). */
   voto?: number;
   /** Not takeable yet (Q-343 (a)): dimmed; a tap shows only its «cos'è», which says what comes first. */
   off?: boolean;
   /** The start as bought (W-141 M2): on, never tapped off — a tap shows only its «cos'è». */
   locked?: boolean;
-  /** No source has a number for it on this cibo (Q-416 (a)): no fill; it changes nothing. */
+  /** No source has a number for it on this food (Q-416 (a)): no fill; it changes nothing. */
   nodata?: boolean;
-  /** A hold on it (a tap keeps its job, `useHold`): the caller's — off for this cibo, on again. */
+  /** A hold on it (a tap keeps its job, `useHold`): the caller's — off for this food, on again. */
   onHold?: () => void;
   /**
-   * Held, the row turns into these chips, in place (how a cibo is bought, on its lock: his W-165
+   * Held, the row turns into these chips, in place (how a food is bought, on its lock: his W-165
    * «tenendo premuto», W-166 «i chip con le icone»): a tap sets one on or off, more can be on.
    */
   chips?: {
@@ -60,7 +60,7 @@ export type PrepOption = {
   };
   /** No drawing and no name of its own (a start that has no tile: only its lock). */
   bare?: boolean;
-  /** Its «cos'è»: what it is, what it changes on this cibo (a sentence, the app's words), the source. */
+  /** Its «cos'è»: what it is, what it changes on this food (a sentence, the app's words), the source. */
   /** `how`: where it is judged, the tile's «?» (W-116). */
   about?: { what: string; touches: string; source?: string; how?: string };
 };
@@ -77,20 +77,20 @@ export function PrepTiles({
   /** What the row is («Stato di Patate»), for screen readers. */
   label: string;
   options: readonly PrepOption[];
-  /** The stati on. */
+  /** The preps on. */
   value: readonly string[];
   onToggle: (key: string) => void;
-  /** The part it is of (the riga's key): its factors go to the box's micro columns (Q-334 A). */
+  /** The part it is of (the line's key): its factors go to the box's micro columns (Q-334 A). */
   part?: string;
-  /** Its factors shown in the box's micro columns without a riga (a cibo's own box, Q-336 (a)). */
+  /** Its factors shown in the box's micro columns without a line (a food's own box, Q-336 (a)). */
   columns?: boolean;
-  /** A lens (a cibo's own box): each stato only looked at, none picked — none faint. */
+  /** A lens (a food's own box): each prep only looked at, none picked — none faint. */
   lens?: boolean;
 }) {
-  // its riga, lit, gives the box its factors (`IngredientTable`, Q-334 A): the sentence goes
+  // its line, lit, gives the box its factors (`IngredientTable`, Q-334 A): the sentence goes
   const light = usePartLight();
   const published = columns ?? !!(part && light?.setFactors);
-  // the stato last set by a tap: its «cos'è» shows under the row while it is on
+  // the prep last set by a tap: its «cos'è» shows under the row while it is on
   const [said, setSaid] = useState<string | null>(null);
   const shown = options.find(
     (o) => o.key === said && (o.off || o.locked || value.includes(o.key)),
@@ -166,7 +166,7 @@ export function PrepTiles({
       </div>
       {shown?.about && (
         <InfoTile
-          // a tap outside shuts its words, the stato stays picked (Q-472 (b))
+          // a tap outside shuts its words, the prep stays picked (Q-472 (b))
           shut={{ run: () => setSaid(null), keep: rowBefore() }}
           title={shown.label}
           // the box's micro columns say what it changes beside each micro: the sentence only
@@ -188,7 +188,7 @@ export function PrepTiles({
   );
 }
 
-/** One stato's tile: a tap is the row's, a hold the caller's (`useHold`: a tap keeps its job). */
+/** One prep's tile: a tap is the row's, a hold the caller's (`useHold`: a tap keeps its job). */
 function PrepTile({
   o,
   on,
@@ -218,7 +218,7 @@ function PrepTile({
         (open ? " open" : "")
       }
       aria-pressed={on}
-      // a square shows no name, its voto is the border's colour: both said in words
+      // a square shows no name, its score is the border's colour: both said in words
       aria-label={o.label + (o.voto !== undefined ? ", voto " + o.voto : "")}
       // the kit's one disabled look (dimmed, no fill); a tap still says why
       aria-disabled={o.off || undefined}
@@ -256,8 +256,8 @@ function PrepTile({
 const NOT_MICRO = new Set(["all", "weight", "resistant", "resistantKept"]);
 
 /**
- * What the stati on keep of each micro, together (the product of their shares), his own over it;
- * the band when one stato alone changes it. Pure.
+ * What the preps on keep of each micro, together (the product of their shares), his own over it;
+ * the band when one prep alone changes it. Pure.
  */
 export function factorsBy(
   options: readonly PrepOption[],

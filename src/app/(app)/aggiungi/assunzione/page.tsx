@@ -1,5 +1,5 @@
 /**
- * ⊕ → «Assunzione» (FOOD-44, ADR-0060): caffè, creatina, integratori — each one
+ * ⊕ → «Assunzione» (FOOD-44, ADR-0060): caffè, creatine, integratori — each one
  * tap at its dose, most used first; a mix (a coffee with milk) still goes
  * through the composer; «+ Nuova assunzione» makes a new one.
  */

@@ -1,4 +1,4 @@
-// PAT-15 (his 5 Dec, W-137, W-138): a previsto has no «Fatto · Salta» row; its one key is on its rail.
+// PAT-15 (his 5 Dec, W-137, W-138): a planned has no «Fatto · Salta» row; its one key is on its rail.
 import { describe, expect, it } from "vitest";
 import { railKey } from "./entry-acts";
 

@@ -13,13 +13,13 @@ const config: NextConfig = {
   agentRules: false,
   // The dev badge sits on the NavBar's first place on a phone: off.
   devIndicators: false,
-  // Map D (ADR-0059): the old places are Oggi's tabs now; links and bookmarks keep working.
+  // Map D (ADR-0059): the old places are Today's tabs now; links and bookmarks keep working.
   async redirects() {
     return [
       { source: "/piano", destination: "/oggi/piano", permanent: false },
       { source: "/andamento", destination: "/oggi/andamento", permanent: false },
       { source: "/libreria", destination: "/oggi/elenco", permanent: false },
-      // Map D slice 2 (architecture.md §10): Andamento's pages in their place; a tracker by
+      // Map D slice 2 (architecture.md §10): Progress's pages in their place; a tracker by
       // its area is `app/(app)/andamento/[tracker]` (it needs the kind's domain).
       ...["obiettivi", "qualita", "come-valutiamo"].map((p) => ({
         source: `/andamento/${p}/:rest*`,
@@ -32,7 +32,7 @@ const config: NextConfig = {
         permanent: false,
       },
       { source: "/andamento/soldi", destination: "/soldi/andamento", permanent: false },
-      // Change 2026-11-06-tracker: his trackers are a section of Oggi · Elenco.
+      // Change 2026-11-06-tracker: his trackers are a section of Today · Library.
       { source: "/profilo/tipi", destination: "/oggi/elenco#tracker", permanent: false },
       {
         source: "/impostazioni/tipi",

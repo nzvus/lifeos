@@ -1,6 +1,6 @@
 /**
  * A thing's members as a small row that scrolls sideways (his 20 Nov, proposal §129–§130; VIS-40):
- * a cibo's marche instead of «1 prodotto». With `onPick` it is a choice — one chip is on, a tap
+ * a food's brands instead of «1 prodotto». With `onPick` it is a choice — one chip is on, a tap
  * puts another on and the box redraws with it; without, the chips only name. No written label
  * (his «non mi piace "marche" scritto così… niente, meglio pure»): it is the row's aria-label.
  * Never wraps; the edge with more fades, as the doors' row does. The kit knows no type (PAT-81).

@@ -1,12 +1,12 @@
 /**
  * core/plans/write-day.ts — the Piano written into today (PL-40, MOD-33; Q-17 (a), change
  * 2026-11-07-piano): on the first read of a day as today, each blocco that falls on it and the
- * day does not cover yet becomes a previsto voce carrying its `block_id` (source «template»):
- * a pasto as a meal with the pasto's foods and the blocco's servings, a scheda as a planned
- * session, a type as a voce of that type with its defaults (an activity's category), at the
- * time `dayBlocks` gives it. Never twice: a blocco with a voce on the day — even trashed («Togli»)
+ * day does not cover yet becomes a planned entry carrying its `block_id` (source «template»):
+ * a meal as a meal with the meal's foods and the blocco's servings, a routine as a planned
+ * session, a type as an entry of that type with its defaults (an activity's category), at the
+ * time `dayBlocks` gives it. Never twice: a blocco with an entry on the day — even trashed («Togli»)
  * — is not written again (the unique index on day + blocco holds it too). What cannot be written
- * (a percorso, a saved estimate, a type whose required fields have no default, a ciclo's step
+ * (a route, a saved estimate, a type whose required fields have no default, a ciclo's step
  * until its blocchi exist, Q-18) stays a computed row. Days to come and past days are never
  * written (PL-41, DT-03).
  */
@@ -32,7 +32,7 @@ import {
 
 const UNIQUE_VIOLATION = "23505";
 
-/** The day's live top-level voci as the Piano reads them (written ones with their blocco). */
+/** The day's live top-level entries as the Piano reads them (written ones with their blocco). */
 async function readDayEntries(
   db: Db,
   owner: Owner,
@@ -69,7 +69,7 @@ async function readDayEntries(
   }));
 }
 
-/** The previsti written today (how many); 0 when nothing was due or all is covered. */
+/** The planned written today (how many); 0 when nothing was due or all is covered. */
 export async function writeDayPlan(
   db: Db,
   owner: Owner,
@@ -80,7 +80,7 @@ export async function writeDayPlan(
     readDayEntries(db, owner, day, clock),
     readPlanInput(db, owner, day, clock),
   ]);
-  // An activity voce of today with its category covers a blocco of that category: read them.
+  // An activity entry of today with its category covers a blocco of that category: read them.
   const withCategory = await categories(db, owner, dayEntries);
   const planned = dayBlocks({
     day,
@@ -93,8 +93,8 @@ export async function writeDayPlan(
   }).filter((p) => p.block !== null);
   if (planned.length === 0) return 0;
   const registry = kindRegistry(await readUserKinds(db, owner));
-  // How an object's voce is made, from its catalog type (MOD-14 `savedFrom`): a pasto's with
-  // its lines, a scheda's as a plain session; another object (a percorso) is not written.
+  // How an object's entry is made, from its catalog type (MOD-14 `savedFrom`): a meal's with
+  // its lines, a routine's as a plain session; another object (a route) is not written.
   const madeOf = (itemId: string) => {
     const it = input.items.get(itemId);
     return it ? (typeOfItem(it.catalog)?.savedFrom?.parts ?? null) : null;
@@ -103,8 +103,8 @@ export async function writeDayPlan(
   const choices = needsFood ? await readFoodChoices(db, owner, day) : [];
   const recipes = needsFood ? await readRecipeChoices(db, owner, day, choices) : [];
   const byKey = new Map(choices.map((c) => [c.key, c]));
-  // a pasto's righe as a tap writes them (`logThing`): on the pack each ingredient names, else
-  // his usual marca · confezione (Q-302 (a)), as eaten after its preset stati (Q-410 (a))
+  // a meal's lines as a tap writes them (`logThing`): on the pack each ingredient names, else
+  // his usual brand · confezione (Q-302 (a)), as eaten after its preset preps (Q-410 (a))
   const lines = new Map<string, NonNullable<CheckedEntry["lines"]>>();
   for (const p of planned) {
     const r = p.itemId ? recipes.find((x) => x.recipeId === p.itemId) : undefined;
@@ -138,7 +138,7 @@ export async function writeDayPlan(
   return n;
 }
 
-/** What one planned blocco is written as, or null when it cannot be a voce by itself. */
+/** What one planned blocco is written as, or null when it cannot be an entry by itself. */
 function entryOf(
   p: PlannedBlock,
   kind: Kind,
@@ -149,8 +149,8 @@ function entryOf(
 ): CheckedEntry | null {
   const b = p.block!;
   const made = p.itemId ? madeOf(p.itemId) : null;
-  // A blocco of an object makes a voce of that object's kind; one with no such voce (a
-  // percorso) is not written by itself.
+  // A blocco of an object makes an entry of that object's kind; one with no such entry (a
+  // route) is not written by itself.
   if (p.itemId && made === null) return null;
   const lines = p.itemId && made === "lines" ? linesOf(p.itemId) : undefined;
   if (lines === null) return null;
@@ -183,7 +183,7 @@ function entryOf(
   };
 }
 
-/** The voci's activity categories (one narrow read), for a type blocco with a category. */
+/** The entries's activity categories (one narrow read), for a type blocco with a category. */
 async function categories(
   db: Db,
   owner: Owner,

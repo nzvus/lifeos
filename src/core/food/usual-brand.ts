@@ -1,10 +1,10 @@
 /**
- * core/food/usual-brand.ts — the marca · confezione a new line of a cibo starts on (Q-302 (a);
+ * core/food/usual-brand.ts — the brand · confezione a new line of a food starts on (Q-302 (a);
  * his W-65: «deve essere impossibile poter utilizzare degli ingredienti senza selezionare di
- * default almeno una confezione e quindi una marca»): the marca he used most — in the days the
- * app counts uses in, then ever, then the first made (§130) — and that marca's pack by the same
- * rule. A cibo with no marca stays on itself; «Nessuna marca» is never where a line starts
- * (PAT-111), only where he puts it. What he picked — a line's marca, a pasto's — is kept: only
+ * default almeno una confezione e quindi una marca»): the brand he used most — in the days the
+ * app counts uses in, then ever, then the first made (§130) — and that brand's pack by the same
+ * rule. A food with no brand stays on itself; «Nessuna marca» is never where a line starts
+ * (PAT-111), only where he puts it. What he picked — a line's brand, a meal's — is kept: only
  * the part he did not name is filled.
  */
 import { and, isNotNull, sql } from "drizzle-orm";
@@ -47,8 +47,8 @@ function mostUsed<T>(xs: readonly T[], use: (x: T) => PackUse): T | undefined {
 }
 
 /**
- * Where a new line of `food` starts: its choice key and pack. With `product`, that marca is his
- * pick and only its pack is chosen. Null: the cibo has no marca (or not that one).
+ * Where a new line of `food` starts: its choice key and pack. With `product`, that brand is his
+ * pick and only its pack is chosen. Null: the food has no brand (or not that one).
  */
 export function usualBrand(
   food: string,
@@ -70,7 +70,7 @@ export function usualBrand(
   return { key: m.key, product: m.productId, format: pack?.id ?? null };
 }
 
-/** Each pack's lines in his meals and assunzioni, as `readFoodChoices` counts a marca's. */
+/** Each pack's lines in his meals and intakes, as `readFoodChoices` counts a brand's. */
 export async function readPackUses(
   db: Db,
   owner: Owner,
@@ -94,7 +94,7 @@ export async function readPackUses(
   );
 }
 
-/** The marca · confezione a pasto's new ingredient starts on: `usualBrand`, read for one cibo. */
+/** The brand · confezione a meal's new ingredient starts on: `usualBrand`, read for one food. */
 export async function readUsualBrand(
   db: Db,
   owner: Owner,
@@ -111,14 +111,14 @@ export async function readUsualBrand(
 }
 
 /**
- * New lines, each on its cibo's usual marca · confezione where it names none: a line of a bare
- * cibo gets both, a line on a marca its pack; a line that names its pack (a pasto's ingredient)
+ * New lines, each on its food's usual brand · confezione where it names none: a line of a bare
+ * food gets both, a line on a brand its pack; a line that names its pack (a meal's ingredient)
  * keeps it. The snapshot is that choice's on `day` (ADR-0007), as a line moved by hand carries
- * it (`lineOnBrand`): the marca's values as weighed, the pack's own label and price over them.
- * A line with no cibo (a stima), or whose cibo has no marca, is left as it is.
- * `stati`, by line (Q-410 (a)): a saved pasto's riga's preset — its snapshot is then as eaten
- * after them, each a number of the riga (FD-96), on the marca and pack it landed on; a preset
- * the chain no longer allows on its cibo is left out: the riga as weighed.
+ * it (`lineOnBrand`): the brand's values as weighed, the pack's own label and price over them.
+ * A line with no food (an estimate), or whose food has no brand, is left as it is.
+ * `stati`, by line (Q-410 (a)): a saved meal's line's preset — its snapshot is then as eaten
+ * after them, each a number of the line (FD-96), on the brand and pack it landed on; a preset
+ * the chain no longer allows on its food is left out: the line as weighed.
  */
 export async function onUsualBrand(
   db: Db,
@@ -155,7 +155,7 @@ export async function onUsualBrand(
   return lines.map((l, i) => {
     const x = on[i];
     const pick = preps?.[i];
-    // where it landed, else the choice it names (a cibo with no marca still takes its stati)
+    // where it landed, else the choice it names (a food with no brand still takes its preps)
     const c =
       x?.c ??
       (pick && l.itemId

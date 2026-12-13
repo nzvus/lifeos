@@ -1,7 +1,7 @@
 /**
- * core/food/moment-read.ts — how many times he ate each saved pasto in the moment «prima di una
- * sessione» (FD-51, Q-181 (a)): the Elenco names a moment only for a thing used in it. One
- * grouped query, a row per pasto used so (Neon bills the bytes).
+ * core/food/moment-read.ts — how many times he ate each saved meal in the moment «prima di una
+ * sessione» (FD-51, Q-181 (a)): the Library names a moment only for a thing used in it. One
+ * grouped query, a row per meal used so (Neon bills the bytes).
  */
 import { and, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";

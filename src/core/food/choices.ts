@@ -52,7 +52,7 @@ export type FoodChoice = {
   /** Null only for an already logged line whose food was never known. */
   foodId: string | null;
   productId: string | null;
-  /** A marca whose price is its own (typed on it, or from its packs' purchases), not its cibo's. */
+  /** A brand whose price is its own (typed on it, or from its packs' purchases), not its food's. */
   ownPrice?: true;
   name: string;
   /** The product's name (its brand), when the choice is a product. */
@@ -61,8 +61,8 @@ export type FoodChoice = {
   /** Per 100 g (or ml) eaten, as its label or source gives them: what its box shows and edits. */
   per100: Record<string, string>;
   /**
-   * Its «parte edibile» in % (FD-09): the share eaten of what he weighs, a marca's own over its
-   * cibo's; absent = all of it. A line's values are `weighed(c)`, never `per100` alone.
+   * Its «parte edibile» in % (FD-09): the share eaten of what he weighs, a brand's own over its
+   * food's; absent = all of it. A line's values are `weighed(c)`, never `per100` alone.
    */
   edible?: string;
   /** The food's estimates per 100 ("fat_mufa", "vitD"): kinds' shares and micros. */
@@ -79,7 +79,7 @@ export type FoodChoice = {
   drawing?: Record<string, string>;
   /** An «assunzione» (FOOD-44): what one tap logs; only on the food's own choice. */
   intake?: IntakeOf;
-  /** Its own factors per stato (Q-331 (a), FD-95 folded): only on the food's own choice. */
+  /** Its own factors per prep (Q-331 (a), FD-95 folded): only on the food's own choice. */
   own?: OwnFactors;
   /** A food with brands, no brand chosen (ADR-0060): its values are their weighted mean. */
   brands?: {
@@ -105,12 +105,12 @@ export const usualQty = (c: FoodChoice, role?: MealRole | null): Standard | null
     ctx: role ?? null,
   });
 
-/** What a cibo he never used starts from: the type's default (MOD-51's last step). */
+/** What a food he never used starts from: the type's default (MOD-51's last step). */
 export const NEW_LINE_GRAMS = 100;
 
 /**
- * The grams a pasto's new riga starts from when he typed none (MOD-51, PAT-107; W-153 (1)): the
- * «Di solito» of the choice picked (`food` or `food:product`), else of its cibo, else the default.
+ * The grams a meal's new line starts from when he typed none (MOD-51, PAT-107; W-153 (1)): the
+ * «Di solito» of the choice picked (`food` or `food:product`), else of its food, else the default.
  */
 export const newLineQty = (choices: FoodChoice[], key: string): number => {
   const of = (k: string | undefined) => {
@@ -140,7 +140,7 @@ export type ValueRow = {
   num: string | null;
   text: string | null;
   bool?: boolean | null;
-  /** Only for a cibo's own factors (`stato.*`). */
+  /** Only for a food's own factors (`stato.*`). */
   source?: string | null;
 };
 export type UseRow = {
@@ -273,7 +273,7 @@ export function foodChoices(
       ...(dose(f.id) ? { set: dose(f.id)! } : {}),
       ...(own.has(f.id) ? { own: own.get(f.id)! } : {}),
     });
-    // An assunzione's dose: his own, else his usual (MOD-51), no longer the last one alone.
+    // An intake's dose: his own, else his usual (MOD-51), no longer the last one alone.
     const usual = out[at] ? usualQty(out[at]) : null;
     const intake = intakeOf({
       // per dose as weighed (FD-09)
@@ -304,11 +304,11 @@ export function foodChoices(
               { [PRICE_FIELD]: prices.get(f.id + ":" + p.id) ?? typed.get(p.id)! }
             : {}),
         },
-        // its own share eaten over its cibo's (FD-09, FD-01)
+        // its own share eaten over its food's (FD-09, FD-01)
         ...(edible.has(p.id) || edible.has(f.id)
           ? { edible: edible.get(p.id) ?? edible.get(f.id)! }
           : {}),
-        // its own kinds over its cibo's (his §224: a value typed on a marca stays on it)
+        // its own kinds over its food's (his §224: a value typed on a brand stays on it)
         ...(kinds.has(f.id) || kinds.has(p.id)
           ? { estimates: { ...kinds.get(f.id), ...kinds.get(p.id) } }
           : {}),
@@ -408,7 +408,7 @@ export type RecipeChoice = {
     key: string;
     quantity: string;
     format?: string;
-    /** Its preset stati (Q-410 (a)): a day's riga starts as eaten after them. */
+    /** Its preset preps (Q-410 (a)): a day's line starts as eaten after them. */
     stati?: string[];
   }[];
   uses: number;
@@ -486,8 +486,8 @@ export function recipeChoices(
 }
 
 /**
- * What the stati's chain reads of a choice (FD-96): its gruppo and share (a marca's own over its
- * cibo's), how the cibo is bought — said by its name, else «crudo» — and the cibo's own factors.
+ * What the preps's chain reads of a choice (FD-96): its group and share (a brand's own over its
+ * food's), how the food is bought — said by its name, else «crudo» — and the food's own factors.
  */
 export function prepsFood(
   c: Pick<FoodChoice, "name" | "drawing" | "edible">,
@@ -500,7 +500,7 @@ export function prepsFood(
 } {
   const group = c.drawing?.["group"] ?? food?.drawing?.["group"];
   const name = food?.name ?? c.name;
-  // his own on the cibo, else its name's (W-141 M2)
+  // his own on the food, else its name's (W-141 M2)
   const start = startOf(name, (food ?? c).drawing?.[START_FIELD]);
   return {
     group,
@@ -512,11 +512,11 @@ export function prepsFood(
 }
 
 /**
- * A pasto's choices as its righe are eaten (pure; Q-410 (a): «the pasto's voto and values in the
+ * A meal's choices as its lines are eaten (pure; Q-410 (a): «the pasto's voto and values in the
  * Elenco read after them»): each part with a preset reads its choice per 100 g as eaten after its
- * stati — the share inside, so no parte edibile left to apply, each stato a number as on a day's
- * riga (`lineEstimates` then reads its micros after them). The other choices as they are; a
- * preset the chain no longer allows is left out, as when the pasto is logged. Totals = parts.
+ * preps — the share inside, so no part edibile left to apply, each prep a number as on a day's
+ * line (`lineEstimates` then reads its micros after them). The other choices as they are; a
+ * preset the chain no longer allows is left out, as when the meal is logged. Totals = parts.
  */
 export function presetChoices(
   parts: RecipeChoice["parts"],

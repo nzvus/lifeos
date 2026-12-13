@@ -1,7 +1,7 @@
 /**
  * «Possibili doppioni» (ADR-0060 slice f, dossiers/objects.md §6; his pick 3
  * Nov: the agent proposes each, he ticks): foods that are a brand of another
- * or the same thing twice (no pasto as a variant since R-333). Every
+ * or the same thing twice (no meal as a variant since R-333). Every
  * answer keeps what was logged (ADR-0007); «Sono diversi» is remembered.
  */
 import { notFound } from "next/navigation";

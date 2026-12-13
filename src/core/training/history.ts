@@ -42,7 +42,7 @@ export type TrainingHistory = {
   byExercise: Map<string, HistorySession[]>;
   /** Each session's exercises in order, each its sets in order: the person's timing. */
   sessions: TimedSet[][][];
-  /** Each past session's scheda and working sets (all its esercizi): a sessione's time chart
+  /** Each past session's routine and working sets (all its exercises): a session's time chart
    * (VIS-115, Q-182 (a)). */
   past: Map<string, { day: IsoDate; routine: string | null; work: number }>;
 };
@@ -81,7 +81,7 @@ export async function readTrainingHistory(
   db: Db,
   owner: Owner,
   exerciseIds: readonly string[],
-  /** The session left out (the one being judged); null: none (the Elenco's voti). */
+  /** The session left out (the one being judged); null: none (the Library's scores). */
   except: string | null,
   day: IsoDate,
 ): Promise<TrainingHistory> {
@@ -169,7 +169,7 @@ export async function readTrainingHistory(
           eq(catalogValues.field, "muscleGroups"),
         ),
       ),
-    // each session's scheda (its time chart, Q-182 (a))
+    // each session's routine (its time chart, Q-182 (a))
     db
       .select({ id: entries.id, itemId: entries.itemId })
       .from(entries)
@@ -189,7 +189,7 @@ export async function readTrainingHistory(
       day: c.day,
       position: pos.get(c.id) ?? 1000 + i,
     }));
-  // a pair sx · dx is one serie, from sx's start to dx's end (TR-13)
+  // a pair sx · dx is one set, from sx's start to dx's end (TR-13)
   const rowsOf = new Map<string, typeof sets>();
   for (const s of sets) rowsOf.set(s.entryId, [...(rowsOf.get(s.entryId) ?? []), s]);
   const setsOf = new Map<string, HistorySet[]>();

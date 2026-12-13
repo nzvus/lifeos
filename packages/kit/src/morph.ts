@@ -1,5 +1,5 @@
 "use client";
-/** The one morph clock (VIS-90): `DayHours`' ritmo ↔ saldo; at once under reduced motion. */
+/** The one morph clock (VIS-90): `DayHours`' ritmo ↔ balance; at once under reduced motion. */
 import { useEffect, useRef, useState } from "react";
 
 /** `--t-box` in ms (kit.css). */

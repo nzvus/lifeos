@@ -1,5 +1,5 @@
 /**
- * A tracker page (V-06, the board Tracker) in its area's Andamento (map D,
+ * A tracker page (V-06, the board Tracker) in its area's Progress (map D,
  * architecture.md §10): `/corpo/andamento/peso`, `sonno`, `passi`,
  * `/cibo/andamento/acqua`, or a kind of the person's own by its key in its domain's area
  * (another area redirects there) — the period (`?giorni=` 7, 30 or 90, 30 when missing, up

@@ -4,7 +4,7 @@ import type { PrepsOf } from "@/features/box/preps-row";
 import type { BarcodeAnswer, CodeOffer } from "@/features/library/code-band";
 import type { FoodView } from "@/features/library/library";
 /**
- * A catalog object's verbs (PAT-16…24, MOD-20), shared by its page and by its box in the Elenco
+ * A catalog object's verbs (PAT-16…24, MOD-20), shared by its page and by its box in the Library
  * (PAT-101): «Parti da» opens the type's form from it, «Unisci» its sheet, the rest
  * run through `core/verbs` and answer with a toast and «Annulla» (PAT-21, PAT-74).
  */
@@ -25,20 +25,20 @@ import type { Removed } from "@/core/food/remove";
 import { common } from "@/i18n/common";
 import { objects } from "@/i18n/objects";
 
-/** An esercizio's picked session as its box draws it (W-129 (24)): the server's answer. */
+/** An exercise's picked session as its box draws it (W-129 (24)): the server's answer. */
 export type ExerciseView = {
   /** The day of the session it shows. */
   day: string;
-  /** That session's voto, as the gym judges it (`readExerciseVoti`, one truth with the row's). */
+  /** That session's score, as the gym judges it (`readExerciseVoti`, one truth with the row's). */
   voto: BoxEntry["score"] | null;
-  /** That sessione as the gym draws it, cut to the esercizio (W-129 (24)); null with no cube. */
+  /** That session as the gym draws it, cut to the exercise (W-129 (24)); null with no cube. */
   ground: GroundView | null;
 };
 
-/** A scheda's box read on open (W-129 (24)): its sessioni, and the picked one as the gym draws it. */
+/** A routine's box read on open (W-129 (24)): its sessions, and the picked one as the gym draws it. */
 export type RoutineView = {
   sessions: { id: string; day: string }[];
-  /** The sessione shown: the picked one, else its last. */
+  /** The session shown: the picked one, else its last. */
   on: string;
   ground: GroundView | null;
   voto: BoxEntry["score"] | null;
@@ -62,56 +62,56 @@ export type VerbServer = {
     key: string,
     value: string | number | boolean | null,
   ) => Promise<Answer>;
-  /** An esercizio's box read on open: its last session's cube cut to it and its voto (§331). */
+  /** An exercise's box read on open: its last session's cube cut to it and its score (§331). */
   exercise?: {
     view: (exerciseId: string, sessionId?: string) => Promise<ExerciseView | null>;
   };
-  /** A scheda's box read on open: its sessioni, the picked one's ground (W-129 (24)). */
+  /** A routine's box read on open: its sessions, the picked one's ground (W-129 (24)). */
   routine?: {
     view: (routineId: string, sessionId?: string) => Promise<RoutineView | null>;
   };
-  /** A cibo's box read on open: its nutrients, «Usato in», doubts, its marche's (W-10). */
+  /** A food's box read on open: its nutrients, «Usato in», doubts, its brands's (W-10). */
   food?: {
     view: (foodId: string) => Promise<FoodView | null>;
-    /** The cibi a pasto's «+ ingrediente» offers, read when it opens (PAT-109, `LineAdd`). */
+    /** The foods a meal's «+ ingrediente» offers, read when it opens (PAT-109, `LineAdd`). */
     lines?: () => Promise<{ cibi: LineFood[]; rankAt: number }>;
   };
   /** Its name changed in place: a box's title held (his §241 (e)), with its undo. */
   rename?: (type: string, id: string, name: string) => Promise<Answer>;
-  /** Kinship between pasti (MOD-23, PAT-103): where the Elenco draws it. */
+  /** Kinship between meals (MOD-23, PAT-103): where the Library draws it. */
   kin?: {
     step: (childId: string, parentId: string, k: number) => Promise<boolean>;
     addParent: (childId: string, parentId: string) => Promise<boolean>;
     addChild: (parentId: string) => Promise<string | null>;
-    /** A stored genitore let go, its foods the pasto's own (W-28, Q-117 (a)). */
+    /** A stored parent let go, its foods the meal's own (W-28, Q-117 (a)). */
     detach?: (childId: string, parentId: string) => Promise<boolean>;
-    /** The genitore offered within ±10 %, linked (Q-193 (a)). */
+    /** The parent offered within ±10 %, linked (Q-193 (a)). */
     linkNear?: (childId: string, parentId: string) => Promise<boolean>;
-    /** A food's grams set, added, or taken out (null) in the pasto's box (§169). */
+    /** A food's grams set, added, or taken out (null) in the meal's box (§169). */
     food: (
       mealId: string,
       key: string,
       quantity: number | null | "usual",
     ) => Promise<boolean>;
-    /** A food's marca changed in the pasto's box, null = none (his §311, Q-51 (a)). */
+    /** A food's brand changed in the meal's box, null = none (his §311, Q-51 (a)). */
     brand?: (
       mealId: string,
       key: string,
       product: string | null,
       format?: string | null,
     ) => Promise<boolean>;
-    /** A riga's preset stati set in the pasto's box, the pick's keys (Q-410 (a)); false: refused. */
+    /** A line's preset preps set in the meal's box, the pick's keys (Q-410 (a)); false: refused. */
     stati?: (mealId: string, key: string, preps: readonly string[]) => Promise<boolean>;
-    /** Each of the pasto's cibi with its stati, by cibo, read when its righe open (W-10). */
+    /** Each of the meal's foods with its preps, by food, read when its lines open (W-10). */
     prepsOf?: (mealId: string) => Promise<Record<string, PrepsOf>>;
   };
-  /** A cibo's marche from its box (his §197): «+» makes one from the most used (`fromId`). */
-  /** A thing logged now from its box (a pasto salvato's «Registra», PAT-60); «Annulla» removes it. */
+  /** A food's brands from its box (his §197): «+» makes one from the most used (`fromId`). */
+  /** A thing logged now from its box (a meal saved's «Registra», PAT-60); «Annulla» removes it. */
   log?: {
     now: (key: string) => Promise<{ id: string } | { refused: string }>;
     remove: (id: string) => Promise<boolean>;
   };
-  /** A cibo or a pasto made in place in the Elenco (his §226–§228, K2): its name, or why not. */
+  /** A food or a meal made in place in the Library (his §226–§228, K2): its name, or why not. */
   make?: {
     cibo: (
       name: string,
@@ -127,7 +127,7 @@ export type VerbServer = {
   };
   brand?: {
     add: (foodId: string, name: string, fromId: string | null) => Promise<string | null>;
-    /** A marca's packs in its box (his §221): one added, or one's size changed. */
+    /** A brand's packs in its box (his §221): one added, or one's size changed. */
     addPack: (
       productId: string,
       size: number,
@@ -139,9 +139,9 @@ export type VerbServer = {
       formatId: string,
       euros: number,
     ) => Promise<{ refused: string } | { before: number | null }>;
-    /** A barcode asked in the band, and the marca Open Food Facts gives for it (his §226). */
+    /** A barcode asked in the band, and the brand Open Food Facts gives for it (his §226). */
     lookup: (code: string) => Promise<BarcodeAnswer>;
-    /** «Conferma» on the preview: written, the fields in `keep` left the cibo's (Q-464 (P1)). */
+    /** «Conferma» on the preview: written, the fields in `keep` left the food's (Q-464 (P1)). */
     fromCode: (
       foodId: string,
       code: string,
@@ -149,7 +149,7 @@ export type VerbServer = {
     ) => Promise<{ ok: boolean; say: string }>;
     /** The box as the code would leave it, nothing written (Q-464 (P1)). */
     offer?: (foodId: string, code: string, keep: string[]) => Promise<CodeOffer>;
-    /** The bin of a held marca or confezione (Q-463 (M1), MOD-20); `back` is its «Annulla». */
+    /** The bin of a held brand or confezione (Q-463 (M1), MOD-20); `back` is its «Annulla». */
     bin?: {
       brand: (productId: string) => Promise<Removed | { refused: string }>;
       pack: (formatId: string) => Promise<Removed | { refused: string }>;
@@ -354,7 +354,7 @@ export function useObjectVerbs(server: VerbServer) {
     ? async (
         itemId: string,
         field: string,
-        // null: the value taken away (a stato turned on again for the cibo, W-141 M3)
+        // null: the value taken away (a prep turned on again for the food, W-141 M3)
         value: number | null,
       ): Promise<string | null> => {
         const b = server.brand!;
@@ -369,8 +369,8 @@ export function useObjectVerbs(server: VerbServer) {
     : undefined;
 
   /**
-   * The bin of a held marca or confezione (Q-463 (M1)): one toast says what happened to it —
-   * deleted, or archived when a riga or a price names it (MOD-20) — with «Annulla».
+   * The bin of a held brand or confezione (Q-463 (M1)): one toast says what happened to it —
+   * deleted, or archived when a line or a price names it (MOD-20) — with «Annulla».
    */
   const bins = server.brand?.bin;
   const bin = bins

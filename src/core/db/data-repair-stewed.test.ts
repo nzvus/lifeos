@@ -117,9 +117,9 @@ describe("data repair FD-96, Q-451 (a): «Lessato» in a ragù or a porridge bec
       await line(await entry(pure), potatoes, L),
       // a chain: cooked, kept, warmed
       await line(await entry(pure), carrots, { ...L, "stato.inFrigo": "1" }),
-      // another pasto, not on his list
+      // another meal, not on his list
       await line(await entry(gnocchiAlTuna), onion, L),
-      // in the Cestino
+      // in the Trash
       await line(await entry(ragu, true), carrots, L),
     ];
     const other = await line(await entry(ragu), carrots, { "stato.alForno": "1" });

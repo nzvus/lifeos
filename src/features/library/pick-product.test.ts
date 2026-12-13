@@ -1,4 +1,4 @@
-// PAT-30 (his 20 Nov, proposal §130): a cibo's box shows one marca, picked by use, then voto, then
+// PAT-30 (his 20 Nov, proposal §130): a food's box shows one brand, picked by use, then score, then
 // the first made.
 import { describe, expect, it } from "vitest";
 import { pickProduct, type Product } from "./library";

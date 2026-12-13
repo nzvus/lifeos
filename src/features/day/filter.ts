@@ -1,5 +1,5 @@
 /**
- * features/day/filter.ts — Oggi's facets (find.md §4, find.json `entries`):
+ * features/day/filter.ts — Today's facets (find.md §4, find.json `entries`):
  * domain and state. Facets come from the day's items with their counts; a
  * facet with one value says nothing and is not offered. Several values of
  * one facet widen (or), two facets narrow (and); nothing chosen is all.

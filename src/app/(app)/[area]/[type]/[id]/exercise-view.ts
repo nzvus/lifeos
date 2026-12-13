@@ -1,9 +1,9 @@
 "use server";
 /**
- * An esercizio's box, read when it opens (his 27 Nov: «tutti i grafici che abbiamo fatto della
+ * An exercise's box, read when it opens (his 27 Nov: «tutti i grafici che abbiamo fatto della
  * palestra? dovrebbero apparire qui, da li devi prendere voti e tutto»): the session picked
- * in its row as the gym draws it, cut to it (`readSessionViews`' serie; W-129 (24), Q-422 (a)). Its voto
- * is the row's (`readExerciseVoti`, one truth). Read on open, never for the whole Elenco (W-10).
+ * in its row as the gym draws it, cut to it (`readSessionViews`' set; W-129 (24), Q-422 (a)). Its score
+ * is the row's (`readExerciseVoti`, one truth). Read on open, never for the whole Library (W-10).
  */
 import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
@@ -32,7 +32,7 @@ export async function exerciseView(
   if (!read) return null;
   const [views, scores] = await Promise.all([
     readSessionViews(db, owner, [read.item], known),
-    // the whole catalog, as the row's: its timing is learned from every esercizio (one truth)
+    // the whole catalog, as the row's: its timing is learned from every exercise (one truth)
     readExercises(db, owner).then((all) =>
       readExerciseScores(
         db,
@@ -54,7 +54,7 @@ export async function exerciseView(
   return {
     day: read.item.day,
     voto: score,
-    // the same sessione as the gym draws it (W-129 (24)): its one part's serie
+    // the same session as the gym draws it (W-129 (24)): its one part's set
     ground:
       cube && key && part ? { cube, serie: { [key]: part }, pauses: v.pauses } : null,
   };

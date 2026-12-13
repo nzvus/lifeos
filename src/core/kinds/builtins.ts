@@ -4,8 +4,8 @@
  * `entry_values` (core/convert/facts.ts), so a converted day reads with no
  * mapping. Kinds the converter does not produce yet are added with the
  * slice that enters them (water, activity, reading, nap come with the day).
- * `away: true` (Q-85 (a), counted on his 27 Nov export): cucinato 4 voci, uscita 2, attività,
- * lettura, faccenda, spesa and scorta 0 in two months — kept, offered nowhere.
+ * `away: true` (Q-85 (a), counted on his 27 Nov export): cucinato 4 entries, uscita 2, attività,
+ * lettura, faccenda, shopping and scorta 0 in two months — kept, offered nowhere.
  */
 import { MEAL_SESSION } from "../engines/time";
 import { ADVISED } from "./advised";
@@ -132,7 +132,7 @@ export const BUILTIN_KINDS: readonly KindInput[] = [
     fields: [
       { key: "position", type: "integer", min: 0 },
       { key: "restS", type: "duration", unit: "s", min: 0 },
-      // the serie he set for today, when not the proposed ones (Q-379 (a)); the voto counts them
+      // the set he set for today, when not the proposed ones (Q-379 (a)); the score counts them
       { key: "sets", type: "integer", min: 1, max: 10 },
     ],
   },
@@ -332,7 +332,7 @@ export const BUILTIN_KINDS: readonly KindInput[] = [
     entry: "form",
     fields: [
       { key: "packages", type: "number", min: 0 },
-      // What it brought in, in the food's unit (packages × the format's size): the Dispensa's «in».
+      // What it brought in, in the food's unit (packages × the format's size): the Pantry's «in».
       { key: "quantity", type: "number", min: 0 },
       { key: "priceCents", type: "integer", unit: "cents", min: 0 },
       { key: "shop", type: "text" },

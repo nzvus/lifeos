@@ -1,4 +1,4 @@
-/** V-01, Oggi · Diario (screens.md, ADR-0059): every area's day; the logic is `../day-page`. */
+/** V-01, Today · Diario (screens.md, ADR-0059): every area's day; the logic is `../day-page`. */
 import { DayPage } from "../day-page";
 
 export default function TodayPage(props: {

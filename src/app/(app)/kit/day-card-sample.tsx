@@ -11,8 +11,8 @@ import { RINGS_SAMPLE } from "./samples";
 
 /**
  * The day's card pieces (W-47 round 6; PRD-23, MOD-65, VIS-64, VIS-70, VIS-75): the two energy
- * bars, by pasto and with a macro picked; a ring grown into its bar; the hours of a day still
- * going; sonno and creatina small; the weather tile with its sun. Fixed numbers, his day's shape.
+ * bars, by meal and with a macro picked; a ring grown into its bar; the hours of a day still
+ * going; sleep and creatine small; the weather tile with its sun. Fixed numbers, his day's shape.
  */
 export const ENERGY: EnergyData = {
   pasti: [
@@ -274,7 +274,7 @@ export function DayCardSample() {
           score: null,
           energy: ENERGY,
           hours: HOURS,
-          // zuccheri past their limit, saturi under it: the red arcs (Q-243 (a))
+          // sugars past their limit, saturi under it: the red arcs (Q-243 (a))
           nutrients: {
             ...RINGS_SAMPLE,
             limits: [
@@ -283,7 +283,7 @@ export function DayCardSample() {
               // sale: a limit, first in the micros' row, its line a lid (Q-480 (a))
               { key: "salt", v: 2.4, planned: 1.5, t: 5, mean: 5.6 },
             ],
-            // a previsto hatched over the fatto, and caffeina as a limit (Q-480 (a))
+            // a planned hatched over the done, and caffeine as a limit (Q-480 (a))
             micros: {
               summary: "2 su 3 coperti · stime",
               groups: [

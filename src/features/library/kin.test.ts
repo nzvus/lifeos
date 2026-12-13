@@ -105,7 +105,7 @@ describe("ingredientLines (his §172: a food once, its parents' shares and its o
     });
     const milk = lines.find((l) => l.f.key === "milk")!;
     expect(milk.parents).toEqual([
-      // with the genitore's id and whether it is a stored line (W-28: a stored one is let go)
+      // with the parent's id and whether it is a stored line (W-28: a stored one is let go)
       { tone: 0, q: 200, id: "a", stored: false },
       { tone: 1, q: 100, id: "b", stored: false },
     ]);

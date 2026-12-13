@@ -40,13 +40,13 @@ describe("a pasto's uses before a sessione (FD-51)", () => {
         ...(kind === "meal" ? { itemId: meal!.id } : {}),
         ...more,
       });
-    // 20 minutes before a sessione fatta
+    // 20 minutes before a session fatta
     await put("meal", "2026-12-01", "07:00");
     await put("session", "2026-12-01", "07:20");
     // 90 minutes before a prevista: still the moment
     await put("meal", "2026-12-02", "07:00");
     await put("session", "2026-12-02", "08:30", { status: "planned" });
-    // 91 minutes before; after a sessione; before a saltata; a deleted sessione: none counts
+    // 91 minutes before; after a session; before a saltata; a deleted session: none counts
     await put("meal", "2026-12-03", "07:00");
     await put("session", "2026-12-03", "08:31");
     await put("meal", "2026-12-04", "09:00");
@@ -55,7 +55,7 @@ describe("a pasto's uses before a sessione (FD-51)", () => {
     await put("session", "2026-12-05", "07:20", { status: "skipped" });
     await put("meal", "2026-12-06", "07:00");
     await put("session", "2026-12-06", "07:20", { deletedAt: new Date() });
-    // two sessioni after one pasto: one use
+    // two sessions after one meal: one use
     await put("meal", "2026-12-07", "07:00");
     await put("session", "2026-12-07", "07:20");
     await put("session", "2026-12-07", "08:00");

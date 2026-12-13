@@ -4,7 +4,7 @@
  * by fatty acid, fibre by type. The amounts are the lines' own (their
  * snapshot, ADR-0007); the catalog's estimates only give the shares within
  * each macro, so the kinds of a macro always add up to its total. A line
- * whose food has no estimate for a macro counts as "none" (senza stima).
+ * whose food has no estimate for a macro counts as "none" («senza stima»).
  * For fibre, a food with no grams but v1's list of its fibre types
  * (`fibreTypes`, "insoluble,pectin") splits its fibre evenly among them: a
  * rougher estimate than grams, better than none.
@@ -35,15 +35,15 @@ export const KINDS: Record<Macro, readonly string[]> = {
 export const MACROS = Object.keys(KINDS) as Macro[];
 
 /**
- * A line's estimates per 100 g as weighed (kinds, micros, compounds): its marca's own for each field it has,
- * else its cibo's — a marca stores only its differences (PAT-17); his 26 Nov: a «cotte» marca
+ * A line's estimates per 100 g as weighed (kinds, micros, compounds): its brand's own for each field it has,
+ * else its food's — a brand stores only its differences (PAT-17); his 26 Nov: a «cotte» brand
  * «così che considero meno vitamine» (R-312). Pure.
  */
 export function lineEstimates(
   l: {
     itemId: string | null;
     productId?: string | null;
-    /** The riga's snapshot: its saved stati (Q-332 (a)) apply to what is read from its cibo. */
+    /** The line's snapshot: its saved preps (Q-332 (a)) apply to what is read from its food. */
     values?: Readonly<Record<string, string>>;
   },
   estimates: ReadonlyMap<string, Record<string, string>>,
@@ -52,10 +52,10 @@ export function lineEstimates(
   const food = l.itemId ? estimates.get(l.itemId) : undefined;
   const brand = l.productId ? estimates.get(l.productId) : undefined;
   const est = brand ? { ...food, ...brand } : food;
-  // per 100 g as weighed: its «parte edibile» (FD-09), resolved like any field, marca over cibo;
+  // per 100 g as weighed: its «parte edibile» (FD-09), resolved like any field, brand over food;
   // «eaten»: per 100 g eaten, as its own box shows and edits them
   if (!est || eaten) return est;
-  // a riga with its stati: as eaten after them — the share it keeps, the micros each keeps; the
+  // a line with its preps: as eaten after them — the share it keeps, the micros each keeps; the
   // resistant starch is in its snapshot's fibre, split here by the kinds' shares
   if (l.values && hasLinePreps(l.values))
     return applyPreps(
@@ -64,7 +64,7 @@ export function lineEstimates(
       prepsOfLine(
         l.values,
         est["group"],
-        // a study's factors for this very food under his own (Q-449 (a)); the name is the cibo's
+        // a study's factors for this very food under his own (Q-449 (a)); the name is the food's
         ownOver(
           measuredFor(
             food?.[NAME_FIELD],

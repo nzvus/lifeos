@@ -13,7 +13,7 @@ import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
 import { lineOnBrand } from "./catalog";
 
-// Q-238 (a): a timeline line on another marca and pack of its cibo, that voce only (ADR-0007)
+// Q-238 (a): a timeline line on another brand and pack of its food, that entry only (ADR-0007)
 describe("a logged line moved to a marca and a pack (Q-238 (a))", () => {
   let db: Db;
   let close: () => Promise<void>;
@@ -65,7 +65,7 @@ describe("a logged line moved to a marca and a pack (Q-238 (a))", () => {
     expect(Number(to?.per100["kcal"])).toBe(372);
     expect(Number(to?.per100["protein"])).toBe(14);
     expect(Number(to?.per100["cents"])).toBe(22);
-    // a pack named without its marca, or one of another marca, is refused
+    // a pack named without its brand, or one of another brand, is refused
     expect(await lineOnBrand(db, a, "2026-11-30", oats, pack)).toBeNull();
     expect(await lineOnBrand(db, b, "2026-11-30", oats + ":" + lidl, pack)).toBeNull();
   });
@@ -105,29 +105,29 @@ describe("a logged line moved to a marca and a pack (Q-238 (a))", () => {
     expect(await setEntryLineBrand(db, a, id, lineId, was!)).toBeTruthy();
     expect(await line()).toMatchObject({ productId: null, formatId: null });
     expect(Number((await line()).values["protein"])).toBe(13);
-    // another cibo is not a marca of this line
+    // another food is not a brand of this line
     expect(
       await setEntryLineBrand(db, a, id, lineId, { ...to, itemId: lidl }),
     ).toBeUndefined();
   });
 
-  // Q-332 (a), Q-331 (a): a riga keeps its stati as numbers, its values as eaten after them; the
-  // cibo's own factors (FD-95 folded) win over its gruppo's
+  // Q-332 (a), Q-331 (a): a line keeps its preps as numbers, its values as eaten after them; the
+  // food's own factors (FD-95 folded) win over its group's
   it("FD-96 with its stati: values as eaten, each stato a number, the cibo's own factors first", async () => {
     const key = oats + ":" + lidl;
-    // «Fiocchi d'avena» reads «secco» by its name: lessato applies; no gruppo yet, so none offered
+    // «Fiocchi d'avena» reads «secco» by its name: boiled applies; no group yet, so none offered
     expect(await lineOnBrand(db, a, "2026-11-30", key, pack, ["lessato"])).toBeNull();
     await db
       .insert(s.catalogValues)
       .values({ userId: a.id, itemId: oats, field: "group", text: "grains_whole" });
     const to = (await lineOnBrand(db, a, "2026-11-30", key, pack, ["lessato"]))!;
     expect(to).toMatchObject({ itemId: oats, productId: lidl, formatId: pack });
-    // the pack's label stays (14 g protein: a cottura moves no macro); the stato a number
+    // the pack's label stays (14 g protein: a cottura moves no macro); the prep a number
     expect(Number(to.per100["protein"])).toBe(14);
     expect(to.per100["stato.lessato"]).toBe("1");
     // the impossible refused: a conservazione with no cottura before it
     expect(await lineOnBrand(db, a, "2026-11-30", key, pack, ["inFrigo"])).toBeNull();
-    // no stati asked: as weighed, as before them
+    // no preps asked: as weighed, as before them
     const raw = (await lineOnBrand(db, a, "2026-11-30", key, pack))!;
     expect(raw.per100["stato.lessato"]).toBeUndefined();
   });

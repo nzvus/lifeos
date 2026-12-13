@@ -166,12 +166,12 @@ function caffeineNotes(
 }
 
 /**
- * An assunzione's dose as its instrument (his §272–§273; Q-33 (a), target.md §8.4 (1); ATT-64,
+ * An intake's dose as its instrument (his §272–§273; Q-33 (a), target.md §8.4 (1); ATT-64,
  * FD-65, FOOD-40): shut, the dose's tile filled to what matters today — creatine's stores, the
- * day's caffeine against 400 mg; open, that fill grown below as its Andamento — the stores' tank
+ * day's caffeine against 400 mg; open, that fill grown below as its Progress — the stores' tank
  * with their 14 days, the caffeine in the body through the day to bedtime. The box then says
  * nothing else: no meta line, no pills, no «Composti» (each fact once, §272 (1)).
- * Only for a voce with no energy (a meal's compounds stay its pills).
+ * Only for an entry with no energy (a meal's compounds stay its pills).
  */
 export type IntakeDose = { gauge: NonNullable<BoxEntry["gauge"]>; at: ProgressData };
 

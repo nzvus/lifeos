@@ -1,5 +1,5 @@
 /**
- * ContextLine (PAT-33, MOD-53): what surrounded a voce — the relations in their declared windows
+ * ContextLine (PAT-33, MOD-53): what surrounded an entry — the relations in their declared windows
  * («5 h 30 di sonno · caffè 40 min fa») — as one line beside it, never inside its number. The
  * caller says each part in words (through `F`); an empty context draws nothing.
  */

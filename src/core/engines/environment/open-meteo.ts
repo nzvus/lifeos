@@ -205,7 +205,7 @@ export type DayChips = {
   daylightH: number | null;
 };
 
-/** What Oggi's chips say about a day, from its hours and sunrise/sunset. */
+/** What Today's chips say about a day, from its hours and sunrise/sunset. */
 export function dayChips(
   day: IsoDate,
   hours: readonly WeatherHour[],

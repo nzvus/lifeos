@@ -1,8 +1,8 @@
 /**
- * An esercizio's time chart (VIS-115; his Q-169 «quel grafico lo sostituisce alle barre?», Q-172
- * (a)): its sessions in the 90 days up to its newest, each with its Forza (the best e1RM, TR-21),
+ * An exercise's time chart (VIS-115; his Q-169 «quel grafico lo sostituisce alle barre?», Q-172
+ * (a)): its sessions in the 90 days up to its newest, each with its Strength (the best e1RM, TR-21),
  * its Volume (working sets of it in the 7 days ending that day, TR-25: sets per week, never
- * tonnage) and its Voto (that session's, one truth with the row's). Pure.
+ * tonnage) and its Score (that session's, one truth with the row's). Pure.
  */
 import type { TrendData } from "@lifeos/kit";
 import type { ExerciseSession } from "@/core/training";
@@ -21,7 +21,7 @@ export const TREND_DAYS = 90;
 export function exerciseTrend(
   /** Its sessions as the log reads them (any order; warm-ups already left out). */
   log: readonly ExerciseSession[],
-  /** Each session's voto, by its sessione's id. */
+  /** Each session's score, by its session's id. */
   scores: ReadonlyMap<string, number | null>,
 ): ExerciseTrend | null {
   const all = [...log].sort((a, b) => a.day.localeCompare(b.day));
@@ -44,8 +44,8 @@ export function exerciseTrend(
   };
 }
 
-/** Its time chart's data with its words (VIS-115): Forza · Volume (dashed) · Voto; its icon the
- * esercizio's own (Q-250 (a)). */
+/** Its time chart's data with its words (VIS-115): Strength · Volume (dashed) · Score; its icon the
+ * exercise's own (Q-250 (a)). */
 export function trendData(t: ExerciseTrend, glyph: TrendData["glyph"]): TrendData {
   const w = training.exercise.box.chart;
   return {

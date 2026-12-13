@@ -1,10 +1,10 @@
 /**
- * What the add offers on Oggi, read with the page (Q-265 (a), his W-57: «veloce, istantaneo,
+ * What the add offers on Today, read with the page (Q-265 (a), his W-57: «veloce, istantaneo,
  * senza attese»; before it the add read its rows on open, `add-view.ts`): every thing he can
- * add — his cibi, assunzioni, pasti salvati, percorsi and the kinds logged by themselves —
+ * add — his foods, intakes, meals saved, routes and the kinds logged by themselves —
  * with its uses in the 28 days before today, for «Adesso» ranked on the phone (`rankNow`), and
- * its closed box's line with what one tap logs (MOD-51, PAT-107). His schede and esercizi too
- * (Q-296 (a), his W-61): each the Elenco's row, ranked with the rest; a tap starts the session.
+ * its closed box's line with what one tap logs (MOD-51, PAT-107). His routines and exercises too
+ * (Q-296 (a), his W-61): each the Library's row, ranked with the rest; a tap starts the session.
  * Server only.
  */
 import type { Rack } from "@/core/engines/training";
@@ -66,13 +66,13 @@ export async function readAddThings(
   day: IsoDate,
   choices: readonly FoodChoice[],
   pins: readonly string[],
-  /** What the day page read to judge its righe: each cibo and pasto judged as in the Elenco
+  /** What the day page read to judge its lines: each food and meal judged as in the Library
    *  (Q-291 (a), round: no read of its own). */
   judge?: MealRefs,
 ): Promise<{ things: AddThing[]; pins: string[]; rankAt: number }> {
   const ctx = await addContext(db, owner, day);
   // not computed again while nothing it reads was written (DT-63): every input that is not
-  // a read is named here — the day and today, his cibi, the judge's refs, his pins and
+  // a read is named here — the day and today, his foods, the judge's refs, his pins and
   // settings; «Adesso»'s minute is the phone's (`rankAt`), outside
   const { kinds, clock, today, use, rack } = ctx;
   const things = await kept(
@@ -101,8 +101,8 @@ async function readThingsOf(
   },
   { kinds, clock, today, use, rack }: Awaited<ReturnType<typeof addContext>>,
 ): Promise<AddThing[]> {
-  // read to today: today's voci give a kind's newest number, never «Adesso»'s days (the replay)
-  // the two costly halves are kept apart from the uses (DT-63, task 5b): a voce added today
+  // read to today: today's entries give a kind's newest number, never «Adesso»'s days (the replay)
+  // the two costly halves are kept apart from the uses (DT-63, task 5b): an entry added today
   // (a water tap) changes `readUses`' answer alone, so neither is computed again
   const [food, routes, read, train] = await Promise.all([
     kept(db, owner, "addFood", { today, choices: at.choices, judge: at.judge }, () =>
@@ -115,14 +115,14 @@ async function readThingsOf(
     ),
   ]);
   const { recipes } = food;
-  // a scheda's uses are its sessions (`readUses`); an esercizio's, the sessions it was done in
+  // a routine's uses are its sessions (`readUses`); an exercise's, the sessions it was done in
   const uses = [...read, ...exerciseUses(train.history, today, clock.timeZone)].filter(
     (u) => u.day < today,
   );
-  // a cibo itself, not one of its marche
+  // a food itself, not one of its brands
   const foods = at.choices.filter((c) => c.foodId && c.key === c.foodId);
-  // a day to come (Q-440 (a)): a count read now (passi) is not offered, and a scheda or an
-  // esercizio is saved previsto by the pick, the gym not started
+  // a day to come (Q-440 (a)): a count read now (steps) is not offered, and a routine or an
+  // exercise is saved planned by the pick, the gym not started
   const toCome = at.day > today;
   const alone = kinds.filter(
     (k) => !k.composite && !k.child && !(toCome && k.fields.some((f) => f.running)),
@@ -137,8 +137,8 @@ async function readThingsOf(
       value:
         r.durationMin !== null ? F.num(r.durationMin, "min") : (MODE_WORDS[r.mode] ?? ""),
     });
-  // the Elenco's rows (`Routines`, the esercizi's `row`): a scheda says what a tap starts, an
-  // esercizio only its voto, its last session's (his 27 Nov: no number of its own)
+  // the Library's rows (`Routines`, the exercises's `row`): a routine says what a tap starts, an
+  // exercise only its score, its last session's (his 27 Nov: no number of its own)
   for (const r of train.routines)
     entries.set("item:" + r.id, {
       fam: "train",
@@ -159,7 +159,7 @@ async function readThingsOf(
     });
   }
   // what he hardly uses, set apart under «Disusati» (MOD-20, Q-300 (a)); nothing written
-  // — every type of the Elenco, the gym's and his percorsi too (his W-78)
+  // — every type of the Library, the gym's and his routes too (his W-78)
   const away = new Set([
     ...disusedFood(at.choices, recipes, today, at.pins, use),
     ...disusedTraining(train.exercises, train.routines, today, at.pins, use),
@@ -230,14 +230,14 @@ async function readThingsOf(
   );
   return things.map((t) => ({
     ...t,
-    // a preferito's star, a disusato's dimmed row, as in the Elenco (Q-314 (a))
+    // a preferito's star, a disusato's dimmed row, as in the Library (Q-314 (a))
     entry: { ...entries.get(t.key)!, ...thingMark(t, common.list.mark) },
     ...(entryParts.has(t.key) ? { voce: entryParts.get(t.key)! } : {}),
     // a kind's other words, searched with its name (Q-271 (a))
     ...((aliasesOf.get(t.key)?.length ?? 0) > 0
       ? { aliases: aliasesOf.get(t.key)! }
       : {}),
-    // a scheda or an esercizio starts its session: nothing drawn on the rail before
+    // a routine or an exercise starts its session: nothing drawn on the rail before
     ...(starts.has(t.key) && !toCome ? { starts: true as const } : {}),
     ahead:
       !starts.has(t.key) &&
@@ -246,11 +246,11 @@ async function readThingsOf(
 }
 
 /**
- * His cibi and pasti salvati as the add's rows: each one's closed box (its voto and strip as
- * the Elenco's, what one tap logs) and the voce a tap draws. Reads his pasti; nothing of the
- * day's voci, so a voce added does not compute it again (DT-63). Each row is kept by what it
- * reads (task 5c): a cibo by itself and the judge, a pasto by its own cibi — a riga's grams
- * moved changes one cibo's uses, and only its row and its pasti's are computed again.
+ * His foods and meals saved as the add's rows: each one's closed box (its score and strip as
+ * the Library's, what one tap logs) and the entry a tap draws. Reads his meals; nothing of the
+ * day's entries, so an entry added does not compute it again (DT-63). Each row is kept by what it
+ * reads (task 5c): a food by itself and the judge, a meal by its own foods — a line's grams
+ * moved changes one food's uses, and only its row and its meals's are computed again.
  */
 async function readFoodEntries(
   db: Db,
@@ -268,7 +268,7 @@ async function readFoodEntries(
       kept(db, owner, "addCibo", { c, j }, async () => foodRow(c, j), size),
     ),
     ...recipes.map((r) => {
-      // what its row looks up: each part's choice and, for a marca, its cibo's (presetChoices)
+      // what its row looks up: each part's choice and, for a brand, its food's (presetChoices)
       const own = [
         ...new Set(r.parts.flatMap((p) => [p.key, by.get(p.key)?.foodId ?? p.key])),
       ].flatMap((k) => (by.has(k) ? [by.get(k)!] : []));
@@ -296,8 +296,8 @@ type FoodRow = [
   { entry: AddThing["entry"]; voce?: NonNullable<AddThing["voce"]> },
 ];
 
-/** What one tap writes says its kcal, as the voce will (Q-269 (a)); the box drawn at the tap
- *  is the voce's own: its kind's glyph, its role from the hour where the registry says so. */
+/** What one tap writes says its kcal, as the entry will (Q-269 (a)); the box drawn at the tap
+ *  is the entry's own: its kind's glyph, its role from the hour where the registry says so. */
 function eaten(
   id: string,
   title: string,
@@ -327,7 +327,7 @@ function eaten(
   };
 }
 
-/** A cibo's row: the Elenco's voto per 100 kcal and its strip per 100 g eaten (Q-291 (a)). */
+/** A food's row: the Library's score per 100 kcal and its strip per 100 g eaten (Q-291 (a)). */
 function foodRow(c: FoodChoice, j: MealRefs | undefined): FoodRow {
   const usual = usualQty(c);
   const est = j && estimatesOf(c, j);
@@ -342,7 +342,7 @@ function foodRow(c: FoodChoice, j: MealRefs | undefined): FoodRow {
         j.valueRef,
       )
     : undefined;
-  // shut, the Elenco's strip per 100 g eaten (library-data `judge`: its label's values, no share)
+  // shut, the Library's strip per 100 g eaten (library-data `judge`: its label's values, no share)
   const strip = (() => {
     if (!j || c.intake) return undefined;
     const own = { ...c };
@@ -381,7 +381,7 @@ function foodRow(c: FoodChoice, j: MealRefs | undefined): FoodRow {
   ];
 }
 
-/** A pasto's row: its MealBox's voto and strip, what one tap logs; `own` its cibi alone. */
+/** A meal's row: its MealBox's score and strip, what one tap logs; `own` its foods alone. */
 function mealRow(
   r: RecipeChoice,
   own: readonly FoodChoice[],
@@ -389,7 +389,7 @@ function mealRow(
 ): FoodRow {
   const box = j ? mealBox(r, new Map(own.map((c) => [c.key, c])), j) : undefined;
   const score = box?.score;
-  // shut, the pasto's strip as its MealBox draws it
+  // shut, the meal's strip as its MealBox draws it
   const strip = box ? energyStrip(box.data) : [];
   const tap = eaten(r.recipeId, r.name, own, [r]);
   return [
@@ -409,8 +409,8 @@ function mealRow(
 }
 
 /**
- * His schede and esercizi (Q-296 (a)): the Elenco's reads — the esercizi, the schede with
- * their esercizi, and each esercizio's sessions judged (its voto shut, `readExerciseJudged`).
+ * His routines and exercises (Q-296 (a)): the Library's reads — the exercises, the routines with
+ * their exercises, and each exercise's sessions judged (its score shut, `readExerciseJudged`).
  */
 async function readTraining(
   db: Db,
@@ -435,7 +435,7 @@ async function readTraining(
   return { exercises, routines, ...judged };
 }
 
-/** Each esercizio's sessions as its uses (MOD-51): the day, and the minute its first set
+/** Each exercise's sessions as its uses (MOD-51): the day, and the minute its first set
  * began; a session with no time is counted in its days, never as «near» now (NaN). */
 function exerciseUses(
   history: Awaited<ReturnType<typeof readTrainingHistory>>,

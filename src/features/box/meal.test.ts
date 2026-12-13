@@ -1,4 +1,4 @@
-// PAT-102 (§139–§141): a meal's cibi and nutrients are its bars; the day's pasto is a voce (ATT-144).
+// PAT-102 (§139–§141): a meal's foods and nutrients are its bars; the day's meal is an entry (ATT-144).
 import { describe, expect, it } from "vitest";
 import { mealCost, mealPlan, mealSlots } from "./meal";
 

@@ -3,7 +3,7 @@ import type { DayItem, FoodTargets } from "../day";
 import { kindRegistry } from "../kinds";
 import { hardDay, mealPortion } from "./portion-day";
 
-/** FD-55, MOD-64, Q-70 (a): a pasto's porzione reads its whole day, before and after it. */
+/** FD-55, MOD-64, Q-70 (a): a meal's porzione reads its whole day, before and after it. */
 const reg = kindRegistry();
 const item = (kind: string, more: Partial<DayItem> = {}): DayItem =>
   ({
@@ -29,7 +29,7 @@ const item = (kind: string, more: Partial<DayItem> = {}): DayItem =>
     note: "",
     ...more,
   }) as DayItem;
-/** A pasto of `kcal`, a quarter of them protein, half carbs, a quarter fat. */
+/** A meal of `kcal`, a quarter of them protein, half carbs, a quarter fat. */
 const meal = (role: string, minute: number, kcal: number, more: Partial<DayItem> = {}) =>
   item("meal", {
     subcategory: role,

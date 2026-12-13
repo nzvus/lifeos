@@ -155,10 +155,10 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
         ]}
       />,
     );
-    // a star filled on the serie that reached it, its outline on the one the keys are on
+    // a star filled on the set that reached it, its outline on the one the keys are on
     expect(html.match(/class="star on"/g)).toHaveLength(1);
     expect(html.match(/class="star"/g)).toHaveLength(1);
-    // the keys' bar judged as it would be; a serie on its plan carries nothing
+    // the keys' bar judged as it would be; a set on its plan carries nothing
     expect(html).toContain('class="plan keyed j-fair"');
     expect(html.match(/keyed/g)).toHaveLength(1);
     // the numbers are the same three

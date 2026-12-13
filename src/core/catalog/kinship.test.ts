@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { childrenOf, expandParts, kinship, nearKin, type Part } from "./family";
 
-// MOD-23, ADR-0065: a pasto's parent is one of its lines × k; kinship is found from the foods.
+// MOD-23, ADR-0065: a meal's parent is one of its lines × k; kinship is found from the foods.
 const p = (food: string, q: string, d: Record<string, unknown> = {}): Part => ({
   partItemId: food,
   quantity: q,
@@ -103,7 +103,7 @@ describe("kinship (MOD-23)", () => {
 });
 
 describe("nearKin (his W-28, Q-117 (a), Q-193 (a)): a genitore offered within ±10 %", () => {
-  // his 30 Nov: Porridge Proteico's foods in «Porridge Proteico: Mar…» at × 0,87 · 0,92 · 0,9
+  // his 30 Nov: Porridge Protein's foods in «Porridge Proteico: Mar…» at × 0,87 · 0,92 · 0,9
   const base = [p("oat", "60"), p("milk", "250"), p("whey", "30")];
   const child = [p("oat", "52.2"), p("milk", "230"), p("whey", "27"), p("berry", "50")];
   const near = (meals: { id: string; foods: Part[] }[]) =>

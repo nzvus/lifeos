@@ -77,7 +77,7 @@ describe("Palestra's control (PAT-63, TR-07: over the cube what informs, under i
       0,
       ["chest", undefined, "arms"],
     );
-    // warm-ups and a skipped esercizio do not count
+    // warm-ups and a skipped exercise do not count
     expect([a.made, a.total]).toEqual([2, 3]);
     expect(a.parts[0]).toEqual({
       key: "a",
@@ -305,7 +305,7 @@ describe("the voto's lowest criterion and what to do about it (Q-121 (a), PAT-51
       { label: "sonno", shown: "6 h 30", doubt: true },
     ];
     const s = { running: false, fresh: true, before, parts, toAdd: [] };
-    // before the first serie: «prima», beside, no number changed (TR-26)
+    // before the first set: «prima», beside, no number changed (TR-26)
     expect(liveAdvice(s)).toEqual({
       title: "prima",
       text: "sonno 6 h 30 · caffè prima 1",
@@ -350,13 +350,13 @@ describe("the rare verbs by state (PAT-63, TR-07, ACT-15)", () => {
     const o = { skip: f, swap: f, drop: f, remove: f };
     const v = (x: GymExercise, running = false) => chipVerbs({ x, running, on: o });
     const k = (...a: Parameters<typeof v>) => v(...a).map((t) => t.key);
-    // no «Dopo» (W-129 (32)): another esercizio's chip does it
+    // no «Dopo» (W-129 (32)): another exercise's chip does it
     expect(k(ex())).toEqual(["swap", "drop", "remove"]);
-    // begun: it can still be taken off, with its serie
+    // begun: it can still be taken off, with its set
     expect(k(ex({ done: [set(0, 10, "30")] }))).toEqual(["drop", "remove"]);
-    // nothing that takes away while a serie runs
+    // nothing that takes away while a set runs
     expect(k(ex({ done: [set(0, 10, "30")] }), true)).toEqual([]);
-    // one already saltato can be put back
+    // one already skipped can be put back
     expect(v(ex({ skipped: true }))[1]!.label).toBe("Rimetti");
     expect(v(ex()).every((t) => t.icon.length > 0)).toBe(true);
     expect(
@@ -426,12 +426,12 @@ describe("the look of the control (PAT-63, TR-07; his §20, Q-123 (a), Q-125 (1)
     const t = { secPerRep: 3, transitionS: 60 };
     // 10 + 9 + 8 reps × 3 s, two pause of 100 s
     expect(secondsLeft([ex()], t)).toBe(81 + 200);
-    // one serie done: 9 + 8 reps, one pausa; a second esercizio adds its own and one change
+    // one set done: 9 + 8 reps, one pausa; a second exercise adds its own and one change
     const begun = ex({ done: [set(0, 10, "30")] });
     expect(secondsLeft([begun], t)).toBe(51 + 100);
     expect(secondsLeft([begun, ex({ entryId: "f" })], t)).toBe(151 + 281 + 60);
     expect(secondsLeft([begun, ex({ entryId: "f", skipped: true })], t)).toBe(151);
-    // the pausa he stepped on an esercizio
+    // the pausa he stepped on an exercise
     expect(secondsLeft([begun], t, () => 130)).toBe(51 + 130);
     expect(secondsLeft([], t)).toBe(0);
   });
@@ -538,7 +538,7 @@ describe("one side at a time: the side follows his taps (W-129, 16)", () => {
     expect(sideStage(true, "set", false)).toBe(1);
     expect(sideStage(true, "setup", true)).toBe(0);
     expect(sideStage(true, "set", true)).toBe(2);
-    // a pausa, and an esercizio of both sides together: none
+    // a pausa, and an exercise of both sides together: none
     expect(sideStage(true, "rest", true)).toBeNull();
     expect(sideStage(false, "set", false)).toBeNull();
   });

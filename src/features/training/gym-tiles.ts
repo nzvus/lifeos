@@ -1,5 +1,5 @@
 /**
- * Palestra's tiles asked in the foot (PAT-63, W-116): step tiles like the serie's own — icon, − and
+ * Gym's tiles asked in the foot (PAT-63, W-116): step tiles like the set's own — icon, − and
  * +, «—» until said; a tap says what it is, a hold types it. The saves are the caller's (`Gym.tsx`).
  */
 import { useState } from "react";
@@ -93,7 +93,7 @@ export function countStep(p: {
   };
 }
 
-/** An esercizio with `n` serie to do today (Q-376 (a)): the proposed ones cut, or the last one
+/** An exercise with `n` set to do today (Q-376 (a)): the proposed ones cut, or the last one
  *  repeated; never fewer than those done. Undefined = the proposed ones. */
 export function withSets(
   e: GymExercise,
@@ -103,7 +103,7 @@ export function withSets(
   return n === undefined ? e : { ...e, proposed: sizeSets(e.proposed, n, done) };
 }
 
-/** The lit esercizio's counts (Q-376 (a)): its serie, and its warm-ups before its first serie —
+/** The lit exercise's counts (Q-376 (a)): its set, and its warm-ups before its first set —
  *  only the ramp lengths it has, a step goes to the next one. */
 export function footCounts(c: {
   x: GymExercise;
@@ -147,8 +147,8 @@ export function footCounts(c: {
   ];
 }
 
-/** The esercizi with the serie he set today (Q-376 (a), Q-379 (a)): shown at once, saved behind
- *  on the session's esercizio, where the voto reads them; `failed` when the save is refused. */
+/** The exercises with the set he set today (Q-376 (a), Q-379 (a)): shown at once, saved behind
+ *  on the session's exercise, where the score reads them; `failed` when the save is refused. */
 export function useSets(
   read: readonly GymExercise[],
   save: (exerciseEntryId: string, n: number) => Promise<boolean>,
@@ -163,13 +163,13 @@ export function useSets(
   ];
 }
 
-/** RIR on a saved serie (TR-32): 0 … 4 («4+»), not said by default. */
+/** RIR on a saved set (TR-32): 0 … 4 («4+»), not said by default. */
 export const rirStep = <E>(
   e: E,
   d: DoneSet,
   change: (e: E, d: DoneSet, input: SetInput) => Promise<string | null>,
   failed: (error: string) => void,
-  /** Which serie it is of («serie 3 di 3», W-129 (3)): said with its name. */
+  /** Which set it is of («serie 3 di 3», W-129 (3)): said with its name. */
   whose?: string,
 ): AskStep =>
   askStep({
@@ -186,22 +186,22 @@ export const rirStep = <E>(
       ),
   });
 
-/** What is asked beside the key (W-116): RIR on a lit past serie and after a work serie, in its
- *  pausa (TR-32); «come ti senti» before the sessione's first serie (ATT-20, TR-33); nothing while a
- *  serie runs or one is put back «to do» (`quiet`). */
+/** What is asked beside the key (W-116): RIR on a lit past set and after a work set, in its
+ *  pausa (TR-32); «come ti senti» before the session's first set (ATT-20, TR-33); nothing while a
+ *  set runs or one is put back «to do» (`quiet`). */
 export function askedSteps(c: {
   live: boolean;
   fixed: { e: GymExercise; d: DoneSet } | null;
   quiet: boolean;
-  /** The serie whose pausa runs. */
+  /** The set whose pausa runs. */
   after: { e: GymExercise; d: DoneSet } | null;
-  /** No serie is saved in the sessione yet. */
+  /** No set is saved in the session yet. */
   fresh: boolean;
   readiness: number | null;
   change: Change;
   failed: (error: string) => void;
   ready: (v: number | null) => void;
-  /** Which serie a RIR is of, in words. */
+  /** Which set a RIR is of, in words. */
   whose?: (r: { e: GymExercise; d: DoneSet }) => string;
 }): AskStep[] {
   if (!c.live) return [];
@@ -215,7 +215,7 @@ export function askedSteps(c: {
   return c.fresh ? [readyStep(c.readiness, c.ready)] : [];
 }
 
-/** «come ti senti» before the first serie (ATT-20, TR-33): 1 … 5, not said by default. */
+/** «come ti senti» before the first set (ATT-20, TR-33): 1 … 5, not said by default. */
 export const readyStep = (
   readiness: number | null,
   save: (v: number | null) => void,
@@ -234,7 +234,7 @@ export const readyStep = (
 /**
  * A done pair lit (TR-13): its count is two tiles, sx then dx — the bar's own order —, each
  * side changed by itself and saved at each tap; the load after them, one for both. Any other
- * serie: its tiles as they are. The number he stepped shows before the page reads it back.
+ * set: its tiles as they are. The number he stepped shows before the page reads it back.
  */
 export function usePairSteps(c: {
   steps: readonly DockStepTile[];

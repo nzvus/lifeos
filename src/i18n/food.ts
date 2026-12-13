@@ -1,5 +1,5 @@
 /**
- * The words of a cibo's and a pasto's sections on the generic object page (PAT-04, PAT-30;
+ * The words of a food's and a meal's sections on the generic object page (PAT-04, PAT-30;
  * change 2026-11-07-food-meal) and of their create forms. PAT-81, PAT-93.
  */
 import { F } from "@lifeos/kit";
@@ -19,7 +19,7 @@ export const food = {
     meta: (unit: string) => `100 ${unit}: macro, tipi, vitamine e minerali`,
     micros: (unit: string) => `stime · in 100 ${unit}, su quanto serve al giorno`,
   },
-  /** A cibo or a pasto made in place in the Elenco (his §226–§228, K2). */
+  /** A food or a meal made in place in the Library (his §226–§228, K2). */
   make: {
     cibo: "Nuovo ingrediente",
     assunzione: "Nuova assunzione",
@@ -39,22 +39,22 @@ export const food = {
   },
   brands: {
     title: "Marche",
-    /** A cibo's micro columns lit by one stato (Q-336 (a)): «Patate · Lessato», per 100 g as bought. */
+    /** A food's micro columns lit by one prep (Q-336 (a)): «Patate · Lessato», per 100 g as bought. */
     stati: {
       asEaten: (name: string, prep: string) => name + " · " + prep,
       /** Beside the fibre's «amido resistente» (Q-337 (a)): the share of the starch moved. */
       ofStarch: (pct: number) => pct.toLocaleString("it-IT") + " % dell'amido",
     },
     none: "Nessuna marca: si registra l’ingrediente.",
-    /** A field of a cibo its marche hold, typed on the cibo (ADR-0068): refused, why. */
+    /** A field of a food its brands hold, typed on the food (ADR-0068): refused, why. */
     held: "È la media delle marche: si cambia su una marca.",
     list: "Le marche",
     add: "+ Marca",
-    /** «+» on the box's marche row (§197): its field, and why it was refused. */
+    /** «+» on the box's brands row (§197): its field, and why it was refused. */
     newName: "Nome della marca",
-    /** A marca's tile held (his §311): its field's name. */
+    /** A brand's tile held (his §311): its field's name. */
     rename: "Nuovo nome della marca",
-    /** A cibo's or marca's other values as tiles in its box (his §218), and its halves. */
+    /** A food's or brand's other values as tiles in its box (his §218), and its halves. */
     facts: {
       row: "Valori",
       sugars: "Zuccheri",
@@ -73,7 +73,7 @@ export const food = {
       packValue: (pack: string) => "Valore " + pack,
       outOf100: (n: number) => n + " su 100",
       newPack: "+ Confezione",
-      /** The confezioni's row (W-40 zone 1): its «+» field, and what a new one needs. */
+      /** The packs's row (W-40 zone 1): its «+» field, and what a new one needs. */
       packSize: "Grammi della confezione",
       packNeedsSize: "Scrivi i grammi, per esempio 500.",
       group: "Gruppo",
@@ -110,7 +110,7 @@ export const food = {
     taken: "Questo ingrediente ha già questa marca.",
     gone: "Questo ingrediente non c’è più.",
     packBad: "Scrivi quanti grammi ha la confezione.",
-    /** A size this marca already has (his §317). */
+    /** A size this brand already has (his §317). */
     packTaken: "Questa confezione c'è già.",
     /** A pack's price that is not one (his Q-52 (a)). */
     priceBad: "Scrivi il prezzo in euro, per esempio 1,29.",
@@ -179,16 +179,16 @@ export const food = {
       edit: (name: string) => "Quanto " + name,
       swipe: "Togli",
       open: (name: string) => "Apri " + name,
-      /** A line's marca held (his §311, Q-51 (a)): its field's name, and «none». */
+      /** A line's brand held (his §311, Q-51 (a)): its field's name, and «none». */
       brand: (name: string) => "Marca di " + name,
       noBrand: "Nessuna marca",
-      /** The marca drop-down's band (Q-292 (a)). */
+      /** The brand drop-down's band (Q-292 (a)). */
       brandSorts: { perKg: "€/kg", voto: "Voto" },
-      /** A riga's stati (change 2026-12-04-stato §3b, round 3): the row's name, each stato's name
-       *  and «cos'è» by its drawing key (the parte edibile named by its refuse, Q-325 (a)), the micros. */
+      /** A line's preps (change 2026-12-04-stato §3b, round 3): the row's name, each prep's name
+       *  and «cos'è» by its drawing key (the part edibile named by its refuse, Q-325 (a)), the micros. */
       stati: {
         label: (name: string) => "Stato di " + name,
-        /** The toast when the last stato is cleared. */
+        /** The toast when the last prep is cleared. */
         none: "come comprato",
         names: {
           lessato: "Lessato",
@@ -206,16 +206,16 @@ export const food = {
         },
         /** The start as bought, the chain's first tile when it is not raw (W-141 M2). */
         starts: { secco: "Secco", surgelato: "Surgelato", giàCotto: "Già cotto" },
-        /** What a cibo is when bought, the lock's chips (W-166; Q-456 (a)). */
+        /** What a food is when bought, the lock's chips (W-166; Q-456 (a)). */
         buyTitle: "Come lo compri",
         buyWhat: "Tocca quello che è già quando lo compri: possono essere due.",
         buyHold: "Tieni premuto per cambiarlo.",
         startRaw: "È come lo compri: crudo.",
-        /** A cibo with no gruppo (a barcode's, W-165). */
+        /** A food with no group (a barcode's, W-165). */
         noGroup: "Senza gruppo",
         noGroupWhat:
           "Manca il gruppo. Scegli «Gruppo» tra i valori qui sotto e compaiono le sue cotture.",
-        /** A stato he turned off for this cibo (W-141 M3), before its own words. */
+        /** A prep he turned off for this food (W-141 M3), before its own words. */
         offWhat:
           "Spento per questo cibo. Tieni premuto per riaccenderlo: nei pasti non compare finché è spento.",
         startWhat: {
@@ -223,7 +223,7 @@ export const food = {
           surgelato: "È come lo compri: non si toglie. I valori sono già del surgelato.",
           giàCotto: "È come lo compri: non si toglie. Non si cuoce di nuovo.",
         },
-        /** A keeping or a warming no study has a number for, on this gruppo (Q-416 (a)). */
+        /** A keeping or a warming no study has a number for, on this group (Q-416 (a)). */
         noData:
           "Nessun dato: non cambia nulla. Nessuno studio ha un numero per questo gruppo; il tuo fattore si scrive nel cibo, in Elenco.",
         what: {
@@ -244,7 +244,7 @@ export const food = {
           sbucciato: "Pesato con la buccia, mangiato senza.",
           senzaOsso: "Pesato con l'osso, mangiato senza.",
         },
-        /** What it changes on this cibo, per 100 g as bought. */
+        /** What it changes on this food, per 100 g as bought. */
         changes: (parts: readonly string[]) =>
           parts.length
             ? "Cambia, su 100 g come comprato: " + parts.join(", ") + "."
@@ -292,7 +292,7 @@ export const food = {
       edit: (name: string) => "Quante volte " + name,
       less: (name: string) => "Meno " + name,
       more: (name: string) => "Più " + name,
-      /** The genitore offered (Q-193 (a)): its tile's name for a screen reader. */
+      /** The parent offered (Q-193 (a)): its tile's name for a screen reader. */
       offer: (name: string) => "Collega " + name + " come genitore",
     },
     eaten: (n: number) => "mangiato " + F.plural(n, "volta", "volte"),
@@ -308,7 +308,7 @@ export const food = {
   },
 } as const;
 
-/** Where a cibo's number comes from, in his words (his §224): the source it was stored with. */
+/** Where a food's number comes from, in his words (his §224): the source it was stored with. */
 const ORIGIN: Record<string, string> = {
   typed: "tuo",
   off: "etichetta",
@@ -322,7 +322,7 @@ export const originWord = (source: string): string => {
   const s = source.toLowerCase();
   // an estimate names its tables but is a guess or a nearest match: «stima» (VIS-23, his Q-54)
   if (s.startsWith("estimate")) return "stima";
-  // a cibo's field read from n of its marche (ADR-0068, Q-512 (a))
+  // a food's field read from n of its brands (ADR-0068, Q-512 (a))
   if (s.startsWith("brands:")) return "media di " + s.slice(7) + " marche";
   return ORIGIN[s] ?? (s.includes("usda") ? "USDA" : "stima");
 };

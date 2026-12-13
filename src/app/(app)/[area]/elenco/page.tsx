@@ -1,4 +1,4 @@
-/** An area's Elenco (map D, ADR-0059): Cibo and Corpo show their shelves (`./shelves`), the others `../area-index`. */
+/** An area's Library (map D, ADR-0059): Food and Body show their shelves (`./shelves`), the others `../area-index`. */
 import { AreaIndex } from "../area-index";
 import { AreaShelves, hasShelves } from "./shelves";
 

@@ -1,6 +1,6 @@
 "use server";
 /**
- * A scheda made or composed again (PAT-62, PAT-16; change 2026-11-07-exercise-scheda): its
+ * A routine made or composed again (PAT-62, PAT-16; change 2026-11-07-exercise-scheda): its
  * name through `core/verbs` (create, startFrom, edit), its exercises in order through
  * `core/training` (`setRoutineExercises`), then its page. What was typed comes back on a refusal.
  */
@@ -16,7 +16,7 @@ import { training } from "@/i18n/training";
 
 const E = training.routine.errors;
 
-/** `id`: compose that scheda again; `from`: a new one starting from it («Parti da»). */
+/** `id`: compose that routine again; `from`: a new one starting from it («Parti da»). */
 export async function saveRoutine(
   mode: { id?: string; from?: string },
   prev: RoutineState,
@@ -51,7 +51,7 @@ export async function saveRoutine(
     );
   const done = await setRoutineExercises(db, owner, made.id, order);
   if (done !== "ok") {
-    // A new scheda with none of his exercises is not kept.
+    // A new routine with none of his exercises is not kept.
     if (!mode.id && made.undo) await undo(db, owner, made.undo);
     return again(done === "gone" ? { form: E.gone } : { lines: E.lines });
   }

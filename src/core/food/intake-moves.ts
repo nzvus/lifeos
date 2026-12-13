@@ -1,13 +1,13 @@
 /**
- * core/food/intake-moves.ts — his assunzioni into one shape (FD-64, Q-132 (a), Q-145 (a);
- * proposal §2, counted on his 30 Nov export: 101 assunzioni, 52 also pointing to the
- * archived pasti salvati «CAFFÉ», «CREATINA»; 6 pasti holding only one of their
- * ingredienti). Two moves, nothing deleted:
- * - an assunzione whose `item_id` is a pasto salvato forgets it (its riga already names
- *   the ingrediente; no pasto salvato stands for an assunzione, OBJ-26);
- * - a pasto whose every riga is an ingrediente presa a dosi, with no value of his but a
- *   ruolo set by the app («auto») and its planned hour, becomes an assunzione; the auto
- *   ruolo goes (an assunzione has none, FD-64).
+ * core/food/intake-moves.ts — his intakes into one shape (FD-64, Q-132 (a), Q-145 (a);
+ * proposal §2, counted on his 30 Nov export: 101 intakes, 52 also pointing to the
+ * archived meals saved «CAFFÉ», «CREATINA»; 6 meals holding only one of their
+ * ingredients). Two moves, nothing deleted:
+ * - an intake whose `item_id` is a meal saved forgets it (its line already names
+ *   the ingredient; no meal saved stands for an intake, OBJ-26);
+ * - a meal whose every line is an ingredient presa a dosi, with no value of his but a
+ *   ruolo set by the app («auto») and its planned hour, becomes an intake; the auto
+ *   ruolo goes (an intake has none, FD-64).
  * Pure: the script (`scripts/intake-as-dose.ts`) reads, prints and writes.
  */
 import { intakeOf } from "./intake";
@@ -28,7 +28,7 @@ export type MoveValue = {
 };
 export type MoveEntryValue = { entryId: string; field: string; text: string | null };
 
-/** Values a pasto may carry and still be moved: the app's ruolo and the planned hour. */
+/** Values a meal may carry and still be moved: the app's ruolo and the planned hour. */
 const MOVABLE = new Set(["role", "roleSource", "plannedStart"]);
 const COMPOUNDS = new Set(["caffeine", "creatine", "taurine"]);
 
@@ -80,7 +80,7 @@ export function intakeMoves(t: {
       kept.push({ id: e.id, why: "a ruolo he chose" });
     else {
       toIntake.push(e.id);
-      // a pasto logged from «CAFFÉ» moves and forgets it in the same run (twice = nothing)
+      // a meal logged from «CAFFÉ» moves and forgets it in the same run (twice = nothing)
       if (e.itemId && catalog.get(e.itemId) === "recipe") unlink.push(e.id);
     }
   }

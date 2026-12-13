@@ -40,14 +40,14 @@ export const cycleExtra: Build = async (db, owner, id, query) => {
       fam: rest ? "day" : "train",
       ...(rest ? {} : { sub: "strength" }),
       title: i + 1 + " · " + nameOf(s),
-      // A step is a giornata tipo (proposal §31): its righe, not «scheda».
+      // A step is a day type (proposal §31): its lines, not «scheda».
       meta: rest ? w.restMeta : s.items.map((x) => x.name).join(" · "),
       ...(due && due.label === nameOf(s) ? { value: w.today } : {}),
-      // An older step holding its scheda directly opens it; a riga's own page is not his to see.
+      // An older step holding its routine directly opens it; a line's own page is not his to see.
       ...(routine && !routine.inCycle ? { href: "/corpo/scheda/" + routine.id } : {}),
     };
   });
-  // The sessions that counted: one of the schede its steps hold.
+  // The sessions that counted: one of the routines its steps hold.
   const stepOf = new Map(
     c.steps.flatMap((s) => s.items.map((i) => [i.id, nameOf(s)] as const)),
   );
@@ -74,7 +74,7 @@ export const cycleExtra: Build = async (db, owner, id, query) => {
   const asked = query["riga"] && LINE.test(query["riga"]) ? query["riga"] : null;
   // The line he came from, only while it is of this day's step: once the day takes another
   // step, a line of the old one is not on the day, and its «Ora» would move nothing he sees
-  // (audit 15 Nov). A step that holds its scheda directly is the line «step».
+  // (audit 15 Nov). A step that holds its routine directly is the line «step».
   const elsewhere = new Set(
     c.steps
       .filter((s) => s.position !== that?.position)

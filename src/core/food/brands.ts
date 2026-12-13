@@ -60,23 +60,23 @@ export function brandMean(brands: readonly Brand[]): BrandMean | null {
   return { per100, spread, uncertain, brands: brands.length };
 }
 
-/** An estimate row as a reader selects it, with the item's cibo when it is a live marca. */
+/** An estimate row as a reader selects it, with the item's food when it is a live brand. */
 export type EstimateRow = {
   itemId: string;
   field: string;
   value: string | null;
   source: string;
-  /** Set on a live marca's row: its cibo. */
+  /** Set on a live brand's row: its food. */
   parentId: string | null;
 };
 
 type Held = { per100: Record<string, string>; from: Record<string, string> };
 
 /**
- * ADR-0068 (W-188, Q-512 (a)): a cibo with live marche reads, for each of `fields`, the mean of
- * the marche that hold it (`brandMean`, weighted by `uses` per marca; one marca: its value); its
- * own stored value only for a field no marca holds, and for a cibo with no marca. The source of
- * such a field: the marca's when one holds it, else «brands:n» (a mean of n). Only the asked ids
+ * ADR-0068 (W-188, Q-512 (a)): a food with live brands reads, for each of `fields`, the mean of
+ * the brands that hold it (`brandMean`, weighted by `uses` per brand; one brand: its value); its
+ * own stored value only for a field no brand holds, and for a food with no brand. The source of
+ * such a field: the brand's when one holds it, else «brands:n» (a mean of n). Only the asked ids
  * come out. Pure.
  */
 export function overBrands(
@@ -91,7 +91,7 @@ export function overBrands(
   const values = new Map<string, Record<string, string>>();
   const sources = new Map<string, Record<string, string>>();
   const brands = new Map<string, Map<string, Held>>();
-  // filled in place: a copy per row costs more than the query (floors, his Oggi)
+  // filled in place: a copy per row costs more than the query (floors, his Today)
   const at = (m: Map<string, Record<string, string>>, id: string) => {
     let o = m.get(id);
     if (!o) m.set(id, (o = {}));
@@ -129,7 +129,7 @@ export function overBrands(
   return { values, sources };
 }
 
-/** A choice as the estimate readers take it: a marca, its cibo, its uses (ADR-0060, ADR-0068). */
+/** A choice as the estimate readers take it: a brand, its food, its uses (ADR-0060, ADR-0068). */
 export type BrandChoice = {
   foodId: string | null;
   productId: string | null;

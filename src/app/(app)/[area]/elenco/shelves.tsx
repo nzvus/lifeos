@@ -1,9 +1,9 @@
 /**
- * An area's Elenco (PAT-43): the place's title, the areas that hold things as chips (PAT-95),
+ * An area's Library (PAT-43): the place's title, the areas that hold things as chips (PAT-95),
  * the area's own lists as chips (`?vista=`, the first when missing), then the list — every one
  * with the same head (search, «+») and the sort band of its type's declared keys (PAT-42, his
  * W-08, W-21). Which lists an area has is read from the registry: one whose type or kind is put
- * away is not offered (Q-85 (a): the Dispensa needs `purchase`). Server component.
+ * away is not offered (Q-85 (a): the Pantry needs `purchase`). Server component.
  */
 import { VERB_SERVER } from "../[type]/[id]/verb-server";
 import { AreaFilter, Box, F, List, PageHeader } from "@lifeos/kit";
@@ -72,7 +72,7 @@ const LIST = {
   pasti: "meals",
   esercizi: "exercises",
 } as const;
-/** What a list reads: the assunzioni are the cibi presa a dosi (FD-64). */
+/** What a list reads: the intakes are the foods presa a dosi (FD-64). */
 const READ = {
   foods: "foods",
   intakes: "foods",
@@ -148,7 +148,7 @@ export async function AreaShelves({
       weights,
       shelf === "cibi" || shelf === "assunzioni",
       shelf === "pasti",
-      // each esercizio's voto by session, only when its list is shown (his 27 Nov; W-10)
+      // each exercise's score by session, only when its list is shown (his 27 Nov; W-10)
       shelf === "esercizi",
       // only the shown list is read and sent (W-10)
       READ[LIST[shelf]],
@@ -260,7 +260,7 @@ function Routines({
   marked,
 }: {
   routines: Awaited<ReturnType<typeof readRoutines>>;
-  /** Each scheda's flags: disusata, or one of his preferiti (MOD-20). */
+  /** Each routine's flags: disusata, or one of his preferiti (MOD-20). */
   marked: ReturnType<typeof markedBy>;
 }) {
   const w = training.routine;
@@ -274,10 +274,10 @@ function Routines({
         name: r.name,
         uses: r.uses,
         ...marked(r.id),
-        // found by its esercizi too
+        // found by its exercises too
         also: r.exercises.map((x) => x.name).join(" "),
         node: (
-          // A scheda opens in place to its sessioni as the gym draws them (PAT-30 level 1,
+          // A routine opens in place to its sessions as the gym draws them (PAT-30 level 1,
           // ATT-45; W-129 (24)).
           <RoutinePlanBox
             exercises={r.exercises.map((x) => x.name)}
@@ -286,7 +286,7 @@ function Routines({
               fam: "train",
               of: { kind: "session" },
               title: r.name,
-              // the uses as the value, as an esercizio's and a cibo's (his §346: no loose
+              // the uses as the value, as an exercise's and a food's (his §346: no loose
               // «n volte in 90 giorni»)
               value: F.plural(r.uses, "volta", "volte"),
               href: "/corpo/scheda/" + r.id,

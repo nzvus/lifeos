@@ -1,5 +1,5 @@
 /**
- * The day's voci as Oggi's rows (V-01): each one's face, its voto, its grown tiles and its
+ * The day's entries as Today's rows (V-01): each one's face, its score, its grown tiles and its
  * details — moved out of `day-page.tsx` as a function of data alone (DT-63, change
  * 2026-12-13-send-changed task 5e), so the page keeps them by their inputs: nothing written
  * in the minute, none is computed again. Every row reads the whole day (its portion, its
@@ -72,7 +72,7 @@ export type RowsIn = {
   grown: EntryGrownData;
   weights: WeightBook | undefined;
   valueRef: number | undefined;
-  /** The day's anchors for «the advised» hours (wake, tonight's bed, its sessioni). */
+  /** The day's anchors for «the advised» hours (wake, tonight's bed, its sessions). */
   anchors: ReturnType<typeof dayAnchors>;
 };
 
@@ -95,13 +95,13 @@ export function dayRows(p: RowsIn, pick: readonly DayItem[]) {
     valueRef,
   } = p;
   const { stepOf, last: lastReading } = dayReadings(items);
-  // A voce with no builder of its own grows its level-0 number by its ORCA row (PAT-108).
+  // An entry with no builder of its own grows its level-0 number by its ORCA row (PAT-108).
   const rowGrownOf = entryGrownOf(p.grown);
   const row = (i: DayItem) => {
     // its ranges in its day and their score (FD-55): the chevrons and «porzione» read the same
     const kg = weightOn(series, date);
     const mp = mealPortion(i, items, targets, kg, usual, nowMinute);
-    // a stima is the pasto's box once kcal and its three macros are typed: before, an unknown
+    // an estimate is the meal's box once kcal and its three macros are typed: before, an unknown
     // would be drawn as 0 and judged (FOOD-41; Q-277 (a))
     const l0 = estimateWaits(i) ? null : mealL0(i, targets, kinds, kg, micros, mp);
     // Its foods with amounts, kcal and cost: a meal shows them behind its «Cibi» door.
@@ -118,12 +118,12 @@ export function dayRows(p: RowsIn, pick: readonly DayItem[]) {
       // A night in pieces: its box speaks for the whole night.
       ...(nightWordsOf(i, items, sctx) ?? {}),
     };
-    // the day's passi burn once, on the reading the day's count is read from (BD-40)
+    // the day's steps burn once, on the reading the day's count is read from (BD-40)
     const steps = i.id === lastReading ? "steps" : "";
     const burn = burnText(burns?.get(isStepsKind(i.kind.key) ? steps : i.id), tune);
     const from = fromTag(i, p.cycles, date);
-    // An assunzione's dose (§273) or a weigh-in (§277) is its instrument: its words live in it,
-    // not as pills or meta; only a previsto's ritmo tag stays.
+    // An intake's dose (§273) or a weigh-in (§277) is its instrument: its words live in it,
+    // not as pills or meta; only a planned's ritmo tag stays.
     const own: Grown | null =
       intakeDose(i, ctx) ??
       weighGrown(i, sctx) ??
@@ -134,13 +134,13 @@ export function dayRows(p: RowsIn, pick: readonly DayItem[]) {
         sessionViews.get(i.id)?.trend,
         sessionViews.get(i.id)?.minutes,
       );
-    // a builder of its own says its burn in its panel; a row-grown voce in its row's (ATT-98)
+    // a builder of its own says its burn in its panel; a row-grown entry in its row's (ATT-98)
     const dose: Grown | null = own ?? rowGrownOf(i, burn);
     return {
       // no sentence, no pill: every fact a tile or in its panel (PAT-108, `voceFace`)
       ...entryFace(shown, { own: l0 !== null, dose, head: rowValue(i) }),
       ...withScore(
-        // the criteria carry «Come valutiamo»'s words, as in the Elenco (his §251; PAT-105)
+        // the criteria carry «Come valutiamo»'s words, as in the Library (his §251; PAT-105)
         mealWhy(
           mealScore(
             i,
@@ -159,7 +159,7 @@ export function dayRows(p: RowsIn, pick: readonly DayItem[]) {
           undefined,
       ),
       l0,
-      // each ingrediente row its cibo's small voto (Q-184 (a), VIS-43)
+      // each ingredient row its food's small score (Q-184 (a), VIS-43)
       ...(l0
         ? { lineScores: lineScores(i, kinds, targets, micros, weights, valueRef) }
         : {}),
@@ -167,7 +167,7 @@ export function dayRows(p: RowsIn, pick: readonly DayItem[]) {
       servings: servingsOf(i),
       grown: dose?.at ?? null,
       cube: dose?.cube ?? null,
-      // a sessione fatto, in corso or of the day's scheda: the gym's own pieces, its serie
+      // a session done, in corso or of the day's routine: the gym's own pieces, its set
       // changed where they show (W-129 (23), (24): one look in every state)
       ...(sessionViews.get(i.id)
         ? {
@@ -180,7 +180,7 @@ export function dayRows(p: RowsIn, pick: readonly DayItem[]) {
       id: i.id,
       status: i.status,
       running: isRunning(i),
-      // where a previsto comes from: the first tile of its action row (PAT-97, Q-180)
+      // where a planned comes from: the first tile of its action row (PAT-97, Q-180)
       origin: from,
       type: i.kind.key,
       session: isSessionKind(i.kind.key),

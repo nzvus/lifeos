@@ -1,13 +1,13 @@
 /**
- * i18n/judgements.ts — the voti's words (MOD-43, «Come valutiamo»): each model's name and
+ * i18n/judgements.ts — the scores's words (MOD-43, «Come valutiamo»): each model's name and
  * intro, each criterion's name and what it measures, and what a criterion is judged against.
- * Read by «Come valutiamo» and by every voto's open tiles (his §298: «selezione con annessa
+ * Read by «Come valutiamo» and by every score's open tiles (his §298: «selezione con annessa
  * descrizione del criterio»). The numbers are the registry's (`core/engines/judgements`).
  */
 import { REGISTRY, refOf, type Reference } from "@/core/engines/judgements";
 
 /**
- * What a criterion is judged against, in his words (MOD-43, his Q-49 (a) and §298: every voto's
+ * What a criterion is judged against, in his words (MOD-43, his Q-49 (a) and §298: every score's
  * criterion shows it with its description). `short` for a tile, `line` for «Perché?».
  */
 export const REFERENCE_WORDS: Record<Reference, { short: string; line: string }> = {
@@ -26,7 +26,7 @@ export const REFERENCE_WORDS: Record<Reference, { short: string; line: string }>
 };
 
 /**
- * A pasto's moment (FD-51; his W-25, Q-181 (a)): its name, and what each criterion it reads or
+ * A meal's moment (FD-51; his W-25, Q-181 (a)): its name, and what each criterion it reads or
  * weighs its own way says there, in place of its usual words.
  */
 export const MOMENT_WORDS: Record<
@@ -268,7 +268,7 @@ export function criterionNote(
   place?: number;
 } {
   const why = MODEL_WORDS[model]?.parts[key]?.why;
-  // its place in the model: its colour, the same in the voto and on «Come valutiamo» (Q-318 (a))
+  // its place in the model: its colour, the same in the score and on «Come valutiamo» (Q-318 (a))
   const place =
     REGISTRY.find((m) => m.id === model)?.parts.findIndex((q) => q.key === key) ?? -1;
   const ref = refOf(model, key);
@@ -283,7 +283,7 @@ export function criterionNote(
   };
 }
 
-/** One criterion of a voto as its tile reads it: names, score, weight, description, reference. */
+/** One criterion of a score as its tile reads it: names, score, weight, description, reference. */
 export function criterionPart(
   model: string,
   p: { key: string; score: number; weight: number },

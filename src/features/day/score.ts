@@ -82,7 +82,7 @@ export function mealScore(
 }
 
 /**
- * A food's score (Libreria; meal-score.md §8 «Open», decided 2026-10-24): E7's
+ * A food's score (Library; meal-score.md §8 «Open», decided 2026-10-24): E7's
  * model is «per 100 kcal», so a food is scored on the amount that brings 100
  * kcal — a fair portion for light and dense foods alike. None under 5 kcal
  * per 100 (water, coffee), and none for herbs and spices: eaten by the gram,
@@ -114,8 +114,8 @@ export function foodScore(
 }
 
 /**
- * Each line's cibo voto (VIS-43, Q-184 (a)): the Elenco's own for that cibo — `foodScore` per 100
- * kcal, with the line's marca estimates, his weights and «valore per euro» as there (one truth).
+ * Each line's food score (VIS-43, Q-184 (a)): the Library's own for that food — `foodScore` per 100
+ * kcal, with the line's brand estimates, his weights and «valore per euro» as there (one truth).
  * By line id; a line with none is left out (PRD-22).
  */
 export function lineScores(
@@ -400,7 +400,7 @@ export function sleepScore(
     ctx.weights,
     { regularity: usualBand(past) },
   );
-  // No sentence under the voto (his 25 Nov: «non voglio che mi dia info così stupide»; VIS-111):
+  // No sentence under the score (his 25 Nov: «non voglio che mi dia info così stupide»; VIS-111):
   // the hours' tile already shows how far the night came to the need.
   return box;
 }
@@ -604,7 +604,7 @@ export function weighGrown(
   w: DayItem,
   ctx: ScoreContext,
 ): { gauge: NonNullable<BoxEntry["gauge"]>; at: ProgressData } | null {
-  // a weigh-in is the voce that carries a weight (its misura, ATT-28): no type-key compare
+  // a weigh-in is the entry that carries a weight (its measure, ATT-28): no type-key compare
   if (num(w.values["weightKg"]) === null || !done(w) || !ctx.weighings || !ctx.weightGoal)
     return null;
   const t = weightTrend(ctx.weighings, ctx.weightGoal, ctx.date);
@@ -658,7 +658,7 @@ export function sleepGrown(
       fam: "fam-sleep",
       name: "Notte",
       value: at(n.bed) + "–" + at(n.wake),
-      // one piece: its bed and wake are the voce's two ends, each changed on its box (Q-387 (a))
+      // one piece: its bed and wake are the entry's two ends, each changed on its box (Q-387 (a))
       ...(n.pieces === 1
         ? {
             parts: [

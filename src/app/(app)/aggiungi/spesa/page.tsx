@@ -1,5 +1,5 @@
 /**
- * «Spesa» (V-11): ⊕ → Spesa, for the day it came from (`?giorno=`); the
+ * «Spesa» (V-11): ⊕ → Shopping, for the day it came from (`?giorno=`); the
  * categories as the person has them (v1's, in Italian), grouped under their
  * parent, the incomes apart.
  */

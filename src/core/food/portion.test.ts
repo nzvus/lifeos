@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { levelAt } from "../engines/targets";
 import { portionOf, portionScore, usualShares, type PortionContext } from "./portion";
 
-/** FD-55, MOD-64: a pasto's ranges are the day's ranges × its share of the day. */
+/** FD-55, MOD-64: a meal's ranges are the day's ranges × its share of the day. */
 const day: PortionContext = {
   kcal: 2000,
   weightKg: 80,
@@ -86,7 +86,7 @@ describe("portionOf (FD-55): the macros' ranges and their context", () => {
     expect(levelAt(13, p.ranges.fat)).toBe("fair");
     expect(levelAt(14, p.ranges.fat)).toBe("good");
     expect(levelAt(24, p.ranges.fat)).toBe("fair");
-    // protein 1,6 g/kg × 80 × 0,3 = 38,4 g; more is never a fault of one pasto
+    // protein 1,6 g/kg × 80 × 0,3 = 38,4 g; more is never a fault of one meal
     expect(levelAt(38, p.ranges.protein)).toBe("fair");
     expect(levelAt(39, p.ranges.protein)).toBe("good");
     expect(levelAt(120, p.ranges.protein)).toBe("good");
@@ -133,7 +133,7 @@ describe("portionScore (FD-55): the mean of the five zone scores", () => {
     const got = { kcal: 350, protein: 30, carbs: 40, fat: 9, fibre: 6 };
     const after = portionOf({ ...day, main: false, others: 1650 })!;
     expect(portionScore(got, after)).toBeGreaterThan(portionScore(got, p));
-    // in the voto's top band (≥ 70); with the floor at 0,75 its kcal read «a bit under» (Q-74)
+    // in the score's top band (≥ 70); with the floor at 0,75 its kcal read «a bit under» (Q-74)
     expect(portionScore(got, after)).toBeGreaterThan(0.7);
   });
 });

@@ -1,6 +1,6 @@
 "use client";
 /**
- * A list of the Elenco whose rows the page drew (schede, percorsi): the one collection every
+ * A list of the Library whose rows the page drew (routines, routes): the one collection every
  * other list is (kit `Collection`, PAT-110) — the search with «+» beside it (VIS-110), one band
  * with the filter «Disusati» where a row has it (MOD-20, his W-78) and the sort keys (PAT-42),
  * then the rows in order (PAT-40). His W-21: «l'aggiunta e la barra di selezione devono essere

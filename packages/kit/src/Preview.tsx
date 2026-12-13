@@ -5,7 +5,7 @@
  * la tile fa toggle»): a box drawn as a change would leave it, its new variant `planned`. While
  * that variant is the one on, each tile whose value would change (`data-f`, its field) is
  * yellowed; a tap on it keeps his value (`keep`: a thin edge) and a tap again takes the new one.
- * A tile that only follows the others (the voto: `drawn`) is yellowed and takes no tap. With
+ * A tile that only follows the others (the score: `drawn`) is yellowed and takes no tap. With
  * another variant on, no tile is marked: the marks are the planned one's. The kit knows no type
  * (PAT-81): the fields and what a tap does come from the caller.
  */
@@ -56,7 +56,7 @@ export function Preview({
         const t = (e.target as Element).closest<HTMLElement>("[data-pv]");
         const f = t?.dataset["f"];
         if (!f || t.dataset["pv"] === "drawn") return;
-        // the tap keeps or takes the value; it does not also pick the misura under it
+        // the tap keeps or takes the value; it does not also pick the measure under it
         e.stopPropagation();
         e.preventDefault();
         onToggle(f);

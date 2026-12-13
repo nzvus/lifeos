@@ -71,7 +71,7 @@ export type CheckedEntry = {
   itemId?: string | null;
   /** Below 1 for an estimate (0.60, as v1's estimated meals); typed entries are 1. */
   confidence?: string;
-  /** Written from a blocco as a previsto (PL-40): its source is «template». */
+  /** Written from a blocco as a planned (PL-40): its source is «template». */
   blockId?: string;
 };
 
@@ -91,7 +91,7 @@ export function enterable(kind: Kind): boolean {
 }
 /** What a place may offer to enter: enterable and not put away (MOD-02, Q-85 (a)). */
 export const offered = (kind: Kind): boolean => enterable(kind) && !kind.away;
-/** A purchase or a stock count is of a pantry item: entered from Dispensa. */
+/** A purchase or a stock count is of a pantry item: entered from Pantry. */
 const NEEDS_ITEM = new Set(["purchase", "stock_count"]);
 
 function checkField(
@@ -128,7 +128,7 @@ function checkField(
       if (v.length > TEXT_MAX) return { error: "too_long" };
       return { value: { field: f.key, text: v } };
     case "ref":
-    case "recurrence": // a blocco's «ogni quanto» (PL-20), never a voce's
+    case "recurrence": // a blocco's «ogni quanto» (PL-20), never an entry's
       return { error: "unsupported" };
   }
 }
@@ -137,7 +137,7 @@ export function checkEntry(
   kind: Kind,
   input: EntryInput,
   clock: DayClock,
-  /** Now, for MOD-15: a «fatto» on a day to come is previsto, with or without a time. */
+  /** Now, for MOD-15: a «fatto» on a day to come is planned, with or without a time. */
   now: Date = new Date(),
 ): { ok: true; entry: CheckedEntry } | { ok: false; errors: EntryErrors } {
   const errors: EntryErrors = {};

@@ -1,6 +1,6 @@
 /**
  * core/food/cost.ts — what eating costs (dossiers/costs.md §5, ledger HOME-14):
- * always an estimate («≈»), never the money spent (Soldi) nor the value at
+ * always an estimate («≈»), never the money spent (Money) nor the value at
  * home (pantry). Pure.
  *
  * - A price is an observation (ADR-0055): a format's price per 100 g is its

@@ -12,7 +12,7 @@
  * day's end closes a day already gone.
  *
  * With `sum` too («Oggi a livelli» step 4): a part that holds something closes on a tap of
- * its band, which then says how many voci and kcal and shows their icons. At first only
+ * its band, which then says how many entries and kcal and shows their icons. At first only
  * the part where now is (a day gone: the last one with something) is open.
  */
 import { useState, type ReactNode } from "react";
@@ -174,7 +174,7 @@ export function Timeline<R extends BoxEntry & { minute: number }>({
     );
     if (ahead && mine.length === 0) empty(p.from, p.to, "ga" + p.name);
     if (!isOpen) {
-      // Closed: its voci wait behind the band; now, if it is here, is not drawn below it.
+      // Closed: its entries wait behind the band; now, if it is here, is not drawn below it.
       last = mine[mine.length - 1]!.minute;
       if (now && now.minute >= p.from && now.minute < p.to) nowDrawn = true;
       continue;

@@ -1,8 +1,8 @@
 "use client";
 /**
- * The gym from held lists (DT-62, change 2026-12-13-send-changed task 4): a serie changed sent the
- * whole sessione again (107 KB on his 12 Dec), of which the «+»'s esercizi (50 KB) never change and
- * the esercizi, the cube's parts and its past sessioni change one piece at a time. Here they come
+ * The gym from held lists (DT-62, change 2026-12-13-send-changed task 4): a set changed sent the
+ * whole session again (107 KB on his 12 Dec), of which the «+»'s exercises (50 KB) never change and
+ * the exercises, the cube's parts and its past sessions change one piece at a time. Here they come
  * back as lists; `Gym` itself is untouched.
  */
 import { useMemo } from "react";

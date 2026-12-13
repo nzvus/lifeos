@@ -1,5 +1,5 @@
 "use client";
-/** A cibo's stati in its own box, out of `boxes.tsx` (its size; Q-336 (a)). */
+/** A food's preps in its own box, out of `boxes.tsx` (its size; Q-336 (a)). */
 import { useState } from "react";
 import { factorsBy } from "@lifeos/kit";
 import { RS_OWN } from "@/core/food/states";
@@ -9,10 +9,10 @@ import { food as foodWords } from "@/i18n/food";
 const W = foodWords.brands;
 
 /**
- * A cibo's stati in its own box (Q-336 (a); W-93: «per i singoli ingredienti la modifica deve
- * avvenire solo nei singoli ingredienti»): one stato at a time lights the micro columns as eaten
- * after it, its factor beside each micro; a hold types the cibo's own, for every pasto using it
- * (a marca's stati are its cibo's).
+ * A food's preps in its own box (Q-336 (a); W-93: «per i singoli ingredienti la modifica deve
+ * avvenire solo nei singoli ingredienti»): one prep at a time lights the micro columns as eaten
+ * after it, its factor beside each micro; a hold types the food's own, for every meal using it
+ * (a brand's preps are its food's).
  */
 export function useFoodPreps(
   name: string,
@@ -25,7 +25,7 @@ export function useFoodPreps(
   const tiles = prepsTiles(name, st, on, setOn, true, edit);
   const key = on[0];
   const o = st.options.find((x) => x.key === key);
-  // his own for this cibo, marked (underlined) beside the micro
+  // his own for this food, marked (underlined) beside the micro
   const own = Object.fromEntries(
     (o?.touches ?? []).flatMap((t) => (t.own ? [[t.field, t.kept]] : [])),
   );
@@ -45,7 +45,7 @@ export function useFoodPreps(
           ...(rs
             ? {
                 movesNote: W.stati.ofStarch(rs.kept),
-                // held, his own share for this cibo (Q-338 (a)); the micros' way, on the cibo
+                // held, his own share for this food (Q-338 (a)); the micros' way, on the food
                 share: {
                   kept: rs.kept,
                   ...(rs.own ? { own: true } : {}),

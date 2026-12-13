@@ -24,7 +24,7 @@ export type BlockLine = {
   name: string;
   meta: string;
   quantity: string;
-  /** Its type's family, for its glyph (a pasto is food). */
+  /** Its type's family, for its glyph (a meal is food). */
   fam: string;
 };
 export type BlockOption = FindItem & { fam: string };

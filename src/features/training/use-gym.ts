@@ -1,6 +1,6 @@
 "use client";
 /**
- * Palestra's phone side (PAT-63): the clock that ticks after mounting, the screen kept awake
+ * Gym's phone side (PAT-63): the clock that ticks after mounting, the screen kept awake
  * where the browser allows it (asked again each time the page comes back), a beep and a
  * vibration at a change. Split from Gym.tsx.
  */
@@ -74,7 +74,7 @@ export function signal(): void {
 /**
  * When a pausa's end is told (TR-07; W-34, his 30 Nov «in background a volte no… non me ne
  * accorgo e penso non sia ancora passato»): at the instant with the app in view, or hidden while
- * the sessione's sound keeps the page running (Q-388 (a), W-132); otherwise on the app's
+ * the session's sound keeps the page running (Q-388 (a), W-132); otherwise on the app's
  * return — a stopped page's clock may come late; never when a reload finds the pausa over.
  */
 export function restCue(p: {
@@ -113,7 +113,7 @@ const clock = (s: number) =>
   `${Math.floor(s / 60)}:${String(Math.max(0, Math.floor(s % 60))).padStart(2, "0")}`;
 
 /**
- * Q-388 (a), W-132 (his 5 Dec): during a sessione the page plays a sound no one hears, so
+ * Q-388 (a), W-132 (his 5 Dec): during a session the page plays a sound no one hears, so
  * Android keeps it running with the app hidden and the pausa's beep comes on time; the pausa's
  * countdown shows in the phone's media bar (Media Session). A first play needs a tap: asked
  * again at each touch until it plays. True while it plays.

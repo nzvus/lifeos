@@ -1,7 +1,7 @@
 /**
- * Map D (ADR-0059, architecture.md §10): what each area's Elenco and Andamento
- * hold, as rows that lead to the pages; a tab that is a page of its own (Cibo and
- * Corpo's Elenco, Soldi's Andamento; every area's Piano: `[area]/piano`) has no rows here.
+ * Map D (ADR-0059, architecture.md §10): what each area's Library and Progress
+ * hold, as rows that lead to the pages; a tab that is a page of its own (Food and
+ * Body's Library, Money's Progress; every area's Piano: `[area]/piano`) has no rows here.
  * The pages move into the tabs in the next slices; a tab with nothing yet
  * keeps its place with its empty state (decided by the agent, 31 Oct).
  */
@@ -15,7 +15,7 @@ export type IndexRow = Pick<BoxEntry, "fam" | "title" | "meta" | "href"> & {
 
 export const AREA_INDEX: Record<DomainArea, Record<IndexTab, IndexRow[]>> = {
   corpo: {
-    // Its shelves are the Elenco itself: app/(app)/[area]/elenco/shelves.tsx.
+    // Its shelves are the Library itself: app/(app)/[area]/elenco/shelves.tsx.
     elenco: [],
     andamento: [
       {
@@ -42,7 +42,7 @@ export const AREA_INDEX: Record<DomainArea, Record<IndexTab, IndexRow[]>> = {
     ],
   },
   cibo: {
-    // Its shelves are the Elenco itself: app/(app)/[area]/elenco/shelves.tsx.
+    // Its shelves are the Library itself: app/(app)/[area]/elenco/shelves.tsx.
     elenco: [],
     andamento: [
       {
@@ -74,7 +74,7 @@ export const AREA_INDEX: Record<DomainArea, Record<IndexTab, IndexRow[]>> = {
   },
   soldi: {
     elenco: [],
-    // The month of money is the Andamento itself: app/(app)/[area]/andamento/money-page.tsx.
+    // The month of money is the Progress itself: app/(app)/[area]/andamento/money-page.tsx.
     andamento: [],
   },
 };

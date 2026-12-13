@@ -1,7 +1,7 @@
 /**
  * core/account/dock-row.ts — the dock's rules, pure (PAT-99; his 29 Nov: «il dock va
  * completamente ripensato e deve essere modificabile e personalizzabile»): the dock is what is
- * still worth a tap today — the «assunzioni», the day's passi, the water — each a thing with
+ * still worth a tap today — the «assunzioni», the day's steps, the water — each a thing with
  * no fixed place. His list in his order, what he took out, each thing's step; the row the
  * guesses fill; what leaves the row when it is done for the day. `dock.ts` keeps them in his
  * settings.
@@ -12,16 +12,16 @@ export const DOCK_MAX = 8;
 export const DOCK_ROW = 4;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** The two things of the dock that are no «assunzione»: the day's passi, the water. */
+/** The two things of the dock that are no «assunzione»: the day's steps, the water. */
 export const DOCK_STEPS = "steps";
 export const DOCK_WATER = "water";
 const NAMED: readonly string[] = [DOCK_STEPS, DOCK_WATER];
 const isThing = (x: unknown): x is string =>
   typeof x === "string" && (UUID.test(x) || NAMED.includes(x));
 
-/** Each tap's amount: passi added to the last reading, ml of water. */
+/** Each tap's amount: steps added to the last reading, ml of water. */
 export type DockStep = { steps: number; water: 250 | 500 };
-/** Q-97 (a): 500 passi a tap until he changes it; the water's smaller glass. */
+/** Q-97 (a): 500 steps a tap until he changes it; the water's smaller glass. */
 export const DOCK_STEP: DockStep = { steps: 500, water: 250 };
 /** «Qualche centinaio di passi» (his 29 Nov): a step is 100 … 5 000, by hundreds. */
 export const STEPS_STEP = { min: 100, max: 5000, by: 100 };
@@ -59,7 +59,7 @@ export function dockBack(row: readonly string[], id: string): string[] {
 }
 
 /**
- * Pure: a step one notch down or up (the edit's − and +, Q-98 (a)): the passi by hundreds
+ * Pure: a step one notch down or up (the edit's − and +, Q-98 (a)): the steps by hundreds
  * inside 100 … 5 000, the water between its two glasses. Null at its end: nothing to step to.
  */
 export function stepBy(step: DockStep, of: keyof DockStep, dir: -1 | 1): DockStep | null {
@@ -74,7 +74,7 @@ export function stepBy(step: DockStep, of: keyof DockStep, dir: -1 | 1): DockSte
 /**
  * Pure: the row. His pins first, in his order, skipping an «assunzione» that is no longer one
  * (archived, deleted); then what he neither pinned nor took out: the guesses until the row
- * holds `DOCK_ROW` «assunzioni», then the passi, then the water — which leads nothing (his 29
+ * holds `DOCK_ROW` «assunzioni», then the steps, then the water — which leads nothing (his 29
  * Nov: «non mi è mai piaciuto il fatto che l'acqua prendesse così tanto spazio e priorità»).
  */
 export function dockRow(
@@ -119,7 +119,7 @@ export function usualADay(
  * Pure: what is still worth a tap (his 29 Nov: «una volta che le prendo andrebbero eliminate dal
  * dock… lo stesso vale per l'acqua… se raggiungo il range, è come una specie di consiglio»). An
  * «assunzione» leaves once taken as many times as he usually takes it in a day; the water once
- * the day's need is drunk (never without a need); the passi stay: a count is never done.
+ * the day's need is drunk (never without a need); the steps stay: a count is never done.
  */
 export function dockLeft(
   row: readonly string[],

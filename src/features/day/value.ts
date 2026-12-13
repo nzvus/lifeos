@@ -1,6 +1,6 @@
 /**
- * «Valore per euro» (his Q-55 (a)): a cibo's density nutrients per euro, and the reference every
- * place reads its voto against (the Elenco, Oggi, a cibo's page, Andamento; §325, §327).
+ * «Valore per euro» (his Q-55 (a)): a food's density nutrients per euro, and the reference every
+ * place reads its score against (the Library, Today, a food's page, Progress; §325, §327).
  */
 import type { FoodTargets } from "@/core/day";
 import type { MicroTarget } from "@/core/engines/targets";
@@ -10,8 +10,8 @@ import { foodParts } from "@/core/food/score";
 import { dailyRefs } from "@/features/food/lines-score";
 
 /**
- * A cibo's density nutrients per euro, raw (his Q-55 (a)): what its 100 kcal bring of the day's
- * needs, per euro they cost — for the reference, the 80th percentile of his priced cibi.
+ * A food's density nutrients per euro, raw (his Q-55 (a)): what its 100 kcal bring of the day's
+ * needs, per euro they cost — for the reference, the 80th percentile of his priced foods.
  */
 export function foodPerEuro(
   per100: Record<string, string>,
@@ -35,9 +35,9 @@ export function foodPerEuro(
 }
 
 /**
- * «Valore per euro»'s full value (his Q-55 (a)): the 80th percentile of his priced cibi's
- * `foodPerEuro`, each with its estimates (a marca's own over its cibo's); none under 5 priced.
- * One reference for every place a voto is read — the Elenco, Oggi, a cibo's page (§325).
+ * «Valore per euro»'s full value (his Q-55 (a)): the 80th percentile of his priced foods's
+ * `foodPerEuro`, each with its estimates (a brand's own over its food's); none under 5 priced.
+ * One reference for every place a score is read — the Library, Today, a food's page (§325).
  */
 export function valueRefOf(
   foods: readonly {
@@ -63,7 +63,7 @@ export function valueRefOf(
 }
 
 /** What `valueRefOf` reads of each choice, nothing more: a key of these alone does not move
- *  when a riga's grams change a cibo's uses (DT-63, task 5d). */
+ *  when a line's grams change a food's uses (DT-63, task 5d). */
 export const valueInputs = (
   choices: readonly {
     foodId: string | null;
@@ -79,7 +79,7 @@ export const valueInputs = (
     ...(c.edible !== undefined ? { edible: c.edible } : {}),
   }));
 
-/** The ids whose estimates `valueRefOf` reads: each choice's cibo and marca. */
+/** The ids whose estimates `valueRefOf` reads: each choice's food and brand. */
 export const choiceIds = (
   choices: readonly { foodId: string | null; productId: string | null }[],
 ): string[] =>

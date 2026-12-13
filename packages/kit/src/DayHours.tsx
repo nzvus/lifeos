@@ -2,12 +2,12 @@
 /**
  * DayHours — the energy bars tapped grow into the day's hours (W-47 rounds 5–6; VIS-64, VIS-103,
  * MOD-65): cells — icon tiles at the left, the hours a thin tile on top, one tile with the eaten
- * above the axis and the consumo's pieces stacked below it in the bar's own colours and order (the
- * bar's parts unrolled into the hours), then the lanes (sonno, movimento, caffè). The corner is a
- * button between two readings: «ritmo» (what goes out each hour, the pasti as dots on the axis)
- * and «saldo» (the same day as running totals: the eaten in steps, the consumo a dashed line and
+ * above the axis and the use's pieces stacked below it in the bar's own colours and order (the
+ * bar's parts unrolled into the hours), then the lanes (sleep, movimento, caffè). The corner is a
+ * button between two readings: «ritmo» (what goes out each hour, the meals as dots on the axis)
+ * and «saldo» (the same day as running totals: the eaten in steps, the use a dashed line and
  * its ±; the gap between them is the balance through the day), morphed in 0,5 s (VIS-90). On a
- * day still going the consumo stops at «now», its ± fans on to the day's end, and the balance by
+ * day still going the use stops at «now», its ± fans on to the day's end, and the balance by
  * now is written there.
  */
 import { useState, type CSSProperties, type ReactNode } from "react";
@@ -35,7 +35,7 @@ export type DayHoursData = {
   /** The clock's minute on a day still going, else null. */
   now: number | null;
   meals: Meal[];
-  /** The consumo's pieces, in the bar's order: each its running total by minute. */
+  /** The use's pieces, in the bar's order: each its running total by minute. */
   /** `planned`: a session still to do, hatched (VIS-22, his Q-248 (a)). */
   pieces: {
     key: string;
@@ -77,7 +77,7 @@ export function DayHours({
   const X = (m: number) => ((m - from) / (to - from)) * W;
   const M = samples(from, to);
   const end = d.now ?? to;
-  // the consumo: each piece's running total and rate; their sum the total
+  // the use: each piece's running total and rate; their sum the total
   const pc = d.pieces.map((p) => M.map((m) => valueAt(p.pts, m)));
   const outC = M.map((_, i) => pc.reduce((a, c) => a + c[i]!, 0));
   const outR = stacked(pc.map((c) => rates(c, M)));
@@ -217,7 +217,7 @@ export function DayHours({
                 </pattern>
               </defs>
               {/* the eaten: its rates above the axis in «ritmo», its running totals in «saldo»;
-              a pasto still to eat hatched (VIS-22) */}
+              a meal still to eat hatched (VIS-22) */}
               {inS.map((s, j) => {
                 const shape = band(
                   inR[j]!.lo.map((v, i) => lerp(Yr(v), Ys(s.lo[i]!))),

@@ -65,7 +65,7 @@ describe("Voto — one element for every voto (VIS-113)", () => {
     const order = [
       ...h.matchAll(/<span class="k-kname k-clip">(?:<svg[^]*?<\/svg>)?([^<]+)</g),
     ].map((m) => m[1]);
-    // densità loses 26, valore 3, q. grassi 1; what does not count comes last
+    // densità loses 26, value 3, q. fat 1; what does not count comes last
     expect(order.slice(0, 3)).toEqual(["densità", "valore", "qualità dei grassi"]);
     expect(order.at(-1)).toBe("porzione");
     expect(h).toContain("−26");
@@ -198,7 +198,7 @@ describe("one grid for every list of measures (VIS-114)", () => {
     const ask = html.indexOf("k-voto-ask");
     expect(ask).toBeGreaterThan(html.indexOf("k-knums"));
     expect(html.slice(ask, ask + 80)).toMatch(/order:\d*5/);
-    // the body ends with the grid: nothing of the voto is drawn after the panel
+    // the body ends with the grid: nothing of the score is drawn after the panel
     expect(html.indexOf("k-infotile")).toBeGreaterThan(html.indexOf("k-voto-body"));
     expect(html.slice(html.lastIndexOf("k-infotile"))).not.toContain("k-voto-side");
     // none asked: two columns as before

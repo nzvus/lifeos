@@ -1,7 +1,7 @@
 /**
- * A riga's stati as the kit's `StatoTiles` (change 2026-12-04-stato §3b, round 3): the words from
- * the catalogue, each stato's drawing and «cos'è» (what it changes on this cibo, its source), each
- * micro's family for its colour, one stato per group. Pure.
+ * A line's preps as the kit's `PrepTiles` (change 2026-12-04-stato §3b, round 3): the words from
+ * the catalogue, each prep's drawing and «cos'è» (what it changes on this food, its source), each
+ * micro's family for its colour, one prep per group. Pure.
  */
 import type { PrepOption, PrepTouch } from "@lifeos/kit";
 import { food } from "@/i18n/food";
@@ -19,46 +19,46 @@ import {
   type Touched,
 } from "@/core/food/states";
 
-/** A stato changes the cibo's values, which every criterion of the Pasto reads: its «?» (W-116). */
+/** A prep changes the food's values, which every criterion of the Meal reads: its «?» (W-116). */
 const PREPS_HOW = "/oggi/andamento/come-valutiamo?modello=food";
 
-/** A cibo's stati on the day: the start as bought (data, no tile: W-84) and those that apply. */
+/** A food's preps on the day: the start as bought (data, no tile: W-84) and those that apply. */
 export type PrepsOf = {
   start: Start;
   /** What it already is when bought, each locked on the row: two can hold (W-166; Q-456 (a)). */
   bought?: readonly Bought[];
-  /** Not said by its name: the default, a stima. */
+  /** Not said by its name: the default, an estimate. */
   guessed: boolean;
   options: readonly {
     key: PrepKey;
     group: StateGroup;
     /** The starts it takes (the chain's rule, `allowed`). */
     from: readonly Start[];
-    /** The parte edibile's refuse, its name. */
+    /** The part edibile's refuse, its name. */
     refuse?: Refuse;
     touches: readonly {
       field: Touched;
       kept: number;
       band?: { lo: number; hi: number; n?: number };
-      /** His own for this cibo (`stato.<key>.<micro>`), not its gruppo's. */
+      /** His own for this food (`stato.<key>.<micro>`), not its group's. */
       own?: true;
     }[];
     /** What it moves on 100 g as bought, derived from its factor: carbs, fibre, kcal (Q-330 (a)). */
     moves?: readonly { field: "carbs" | "fibre" | "kcal"; by: number }[];
     /** The table's rows behind it. */
     source?: string;
-    /** No source has a number for its gruppo: it changes nothing until he types his own (Q-416 (a)). */
+    /** No source has a number for its group: it changes nothing until he types his own (Q-416 (a)). */
     nodata?: true;
-    /** Turned off for this cibo in the Elenco (W-141 M3): not offered on a riga. */
+    /** Turned off for this food in the Library (W-141 M3): not offered on a line. */
     hidden?: true;
   }[];
-  /** No gruppo on the cibo (a barcode's, W-165): no stato is known for it. */
+  /** No group on the food (a barcode's, W-165): no prep is known for it. */
   noGroup?: true;
-  /** The stati on by default (the preparazione: FD-09 applies the share today). */
+  /** The preps on by default (the preparazione: FD-09 applies the share today). */
   on?: readonly PrepKey[];
-  /** The cibo's voto as bought. */
+  /** The food's score as bought. */
   voto?: number;
-  /** The cibo's voto by pick (`pickKey`): every pick the chain allows (stato §22). */
+  /** The food's score by pick (`pickKey`): every pick the chain allows (stato §22). */
   scoreOf?: Readonly<Record<string, number>>;
 };
 
@@ -77,9 +77,9 @@ const familyOf = (f: Touched) =>
 type Option = PrepsOf["options"][number];
 
 /**
- * What the cibo's own box lets him set on the row (W-141 M2, M3; W-165, W-166): what it already
- * is when bought — the lock held opens its three chips in the row, two can be on — and a stato
- * off for this cibo.
+ * What the food's own box lets him set on the row (W-141 M2, M3; W-165, W-166): what it already
+ * is when bought — the lock held opens its three chips in the row, two can be on — and a prep
+ * off for this food.
  */
 export type PrepsEdit = {
   buy?: (marks: readonly Bought[]) => void;
@@ -87,18 +87,18 @@ export type PrepsEdit = {
 };
 
 /**
- * What a saved pasto's riga offers (Q-456 (a): each kind of stato has one home): how it is made,
- * the ricetta's own — the parte edibile and the cottura; keeping and warming are a day's.
+ * What a saved meal's line offers (Q-456 (a): each kind of prep has one home): how it is made,
+ * the ricetta's own — the part edibile and the cottura; keeping and warming are a day's.
  */
 export const RICETTA: readonly StateGroup[] = ["preparazione", "cottura"];
 
 /** How many squares a ricetta's row holds with no fold, one of them open, at 320 (measured). */
 const UNFOLDED = 7;
 
-/** The start tile's key among a row's tiles: never a riga's stato, never saved. */
+/** The start tile's key among a row's tiles: never a line's prep, never saved. */
 const START_KEY = "start";
 
-/** What a stato changes on this cibo, in words: the share eaten, or each micro, the water, the resistant starch. */
+/** What a prep changes on this food, in words: the share eaten, or each micro, the water, the resistant starch. */
 export function changesOf(o: Option): string {
   const w = food.meal.ingredients.stati;
   const all = o.touches.find((t) => t.field === "all");
@@ -117,9 +117,9 @@ export function changesOf(o: Option): string {
 }
 
 /**
- * A stato's tile marks (one look for every stato, his 4 Dec «uniformali»): each thing it changes
+ * A prep's tile marks (one look for every prep, his 4 Dec «uniformali»): each thing it changes
  * and what is kept of it; the resistant starch as the starch that stays starch, in the fibre's
- * colour (a share of it turns to fibre), so In frigo and In freezer fill as the cotture do.
+ * colour (a share of it turns to fibre), so In fridge and In freezer fill as the cookings do.
  */
 export function tileTouches(o: Option): PrepTouch[] {
   return o.touches.map((t) =>
@@ -140,8 +140,8 @@ export function prepsTiles(
   on: readonly string[],
   set: (on: readonly string[]) => void,
   /**
-   * A cibo's own box (Q-336 (a)): each stato alone, one at a time, to see and set its own
-   * factors — not a pick (no chain, no parte edibile: its share is a fact tile there).
+   * A food's own box (Q-336 (a)): each prep alone, one at a time, to see and set its own
+   * factors — not a pick (no chain, no part edibile: its share is a fact tile there).
    */
   lens = false,
   edit?: PrepsEdit,
@@ -154,16 +154,16 @@ export function prepsTiles(
   const w = food.meal.ingredients.stati;
   // only what the pick allows (no conservazione before a cottura: W-86's rule), and what is on
   // the row is the chain's next step (the round of 11 Dec: nine squares do not fit a phone's
-  // row): once a cottura, a keeping or a warming is on — in a lens, lit — the other cotture fold
+  // row): once a cottura, a keeping or a warming is on — in a lens, lit — the other cookings fold
   // away, and a second tap on it brings them back; keeping and warming show from then on
   const groupOf = (k: string) => st.options.find((o) => o.key === k)?.group;
   const cooked = on.some(
     (k) => groupOf(k) !== undefined && groupOf(k) !== "preparazione",
   );
   const bought = st.bought ?? (st.start === "crudo" ? [] : [st.start as Bought]);
-  // a place that offers the cotture alone (a ricetta) folds nothing while its squares fit a
-  // riga's row at 320 with one open (seven: 6 × 28 + 60 + 6 × 4 = 252 px in 254) — one tap
-  // changes the cottura; an eighth (a meat's seven cotture and its bone, a lock, a keeping
+  // a place that offers the cookings alone (a ricetta) folds nothing while its squares fit a
+  // line's row at 320 with one open (seven: 6 × 28 + 60 + 6 × 4 = 252 px in 254) — one tap
+  // changes the cottura; an eighth (a meat's seven cookings and its bone, a lock, a keeping
   // saved before) folds again
   const inView =
     bought.length +
@@ -183,13 +183,13 @@ export function prepsTiles(
     : st.options.filter(
         (o) =>
           on.includes(o.key) ||
-          // not one he turned off for this cibo, in the Elenco (W-141 M3)
+          // not one he turned off for this food, in the Library (W-141 M3)
           (!o.hidden &&
             !folded(o) &&
             (!only || only.includes(o.group)) &&
             offered(on, o, st.options, st.start)),
       );
-  // held, a lock opens what the cibo can be when bought as chips in the row, in place (his
+  // held, a lock opens what the food can be when bought as chips in the row, in place (his
   // W-165 «tenendo premuto», W-166 «i chip con le icone», «precotto e congelato»: two can be on)
   const held =
     lens && edit?.buy
@@ -215,7 +215,7 @@ export function prepsTiles(
   // what the lock means, and how it is changed, said first: the tile shows one line (W-165)
   const lockSays = "chips" in held ? w.buyHold + " " : "";
   // what it is when bought: the chain's first tiles, on and locked (his W-141, 6 Dec «mettere
-  // uno stato surgelato e locarlo»; never «Crudo»: his W-84) — set on the cibo
+  // uno stato surgelato e locarlo»; never «Crudo»: his W-84) — set on the food
   const first: PrepOption[] =
     bought.length === 0
       ? "chips" in held
@@ -240,14 +240,14 @@ export function prepsTiles(
           label: w.starts[b],
           group: "start",
           drawing: b,
-          // nothing is taken from the label's values: the whole tile filled, as every stato's
+          // nothing is taken from the label's values: the whole tile filled, as every prep's
           touches: [{ key: "all", family: "all" as const, kept: 100 }],
           locked: true,
           ...(i === 0 && st.voto !== undefined ? { voto: st.voto } : {}),
           about: { how: PREPS_HOW, what: lockSays + w.startWhat[b], touches: "" },
           ...held,
         }));
-  // no gruppo (a barcode's cibo, W-165): nothing is known of its stati — the row says so
+  // no group (a barcode's food, W-165): nothing is known of its preps — the row says so
   const missing: PrepOption[] = st.noGroup
     ? [
         {
@@ -265,7 +265,7 @@ export function prepsTiles(
     : [];
   const options: PrepOption[] = shown.map((o) => {
     const drawing = o.key === "parteEdibile" ? (o.refuse ?? "sbucciato") : o.key;
-    // the voto it leaves: on, the pick as it is; off, the pick after its tap (stato §22)
+    // the score it leaves: on, the pick as it is; off, the pick after its tap (stato §22)
     const after = lens
       ? [o.key]
       : on.includes(o.key)
@@ -280,7 +280,7 @@ export function prepsTiles(
       touches: tileTouches(o),
       ...(score !== undefined ? { voto: score } : {}),
       ...(o.nodata ? { nodata: true } : {}),
-      // off for this cibo: the kit's dimmed look; a hold turns it off and on (W-141 M3)
+      // off for this food: the kit's dimmed look; a hold turns it off and on (W-141 M3)
       ...(lens && o.hidden ? { off: true } : {}),
       ...(lens && edit?.off ? { onHold: () => edit.off!(o.key, !o.hidden) } : {}),
       about: {
@@ -308,7 +308,7 @@ export function prepsTiles(
 }
 
 /**
- * Each riga's stati as `StatoTiles` props by line: the riga's saved ones (none saved: the cibo's
+ * Each line's preps as `PrepTiles` props by line: the line's saved ones (none saved: the food's
  * default), a tap shown at once and saved (Q-332 (a)); a refusal puts back what was there.
  */
 export function usePrepsRows() {

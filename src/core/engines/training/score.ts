@@ -10,7 +10,7 @@
  *                full, falling to 0 half a plan beyond
  *   effort       its last working set's RIR in the role's band (compound 1–3,
  *                isolation 0–2), 0 two RIR outside; missing without RIR
- *   rests        each measured working rest nella fascia (TR-63, 60 s – 3 min; TR-50, Q-352 (a)),
+ *   rests        each measured working rest «nella fascia» (TR-63, 60 s – 3 min; TR-50, Q-352 (a)),
  *                0 at 30 s and at 5 min
  *   holding      tenuta (Q-170 (a)): the reps' drop from the first to the last
  *                working set at one load, per side; ≤ 20 % full, 0 at 50 %

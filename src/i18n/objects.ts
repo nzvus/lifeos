@@ -21,7 +21,7 @@ const LABEL = {
 };
 
 export const objects = {
-  /** A percorso's box: its map, a link in its actions row. */
+  /** A route's box: its map, a link in its actions row. */
   route: { maps: "Mappa" },
   values: "Valori",
   name: "Nome",
@@ -30,13 +30,13 @@ export const objects = {
   archived: "archiviato",
   refused: {
     in_use: "È usato altrove: puoi archiviarlo",
-    // archived, still a part of a pasto or a ciclo (Q-466 (a))
+    // archived, still a part of a meal or a ciclo (Q-466 (a))
     held: "È ancora in un pasto o in un ciclo: toglilo da lì",
     name_taken: "Esiste già con questo nome",
     not_found: "Non c'è più",
     other: "Non riuscito",
   },
-  /** The same, with the pasto that holds it. */
+  /** The same, with the meal that holds it. */
   heldIn: (name: string) => `È ancora in «${name}»: toglilo da lì`,
   merged: "Uniti",
   find: (type: string) => `Cerca ${type}`,

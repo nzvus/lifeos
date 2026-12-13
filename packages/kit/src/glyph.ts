@@ -18,7 +18,7 @@ export type IconRegistry = {
   nutrients: Record<string, Named>;
   controls: Record<string, Named>;
   sections: Record<string, Named>;
-  /** A stato's drawing, behind its tile (change 2026-12-04-stato §10). */
+  /** A prep's drawing, behind its tile (change 2026-12-04-stato §10). */
   stati?: Record<string, Named>;
   /** A field's drawing, behind its tile (W-125 A). */
   fields?: Record<string, Named>;
@@ -45,9 +45,9 @@ export type GlyphOf = {
   place?: string;
   equipment?: string;
   state?: string;
-  /** A riga's stato («lessato», «sbucciato»). */
+  /** A line's prep («lessato», «sbucciato»). */
   stato?: string;
-  /** A field of a voce («fasted», «waistCm»): its tile's drawing (W-125 A). */
+  /** A field of an entry («fasted», «waistCm»): its tile's drawing (W-125 A). */
   field?: string;
 };
 

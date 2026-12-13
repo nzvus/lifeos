@@ -1,6 +1,6 @@
 /**
  * What the day's dock holds (PAT-99; change 2026-11-29-movimento): his pins first, then the
- * «assunzioni» taken most in 28 days, the passi, the water. What is done for the day leaves
+ * «assunzioni» taken most in 28 days, the steps, the water. What is done for the day leaves
  * the row in the page (`dockLeft`). Server only.
  */
 import { DOCK_STEPS, dockRow, readDock } from "@/core/account/dock";
@@ -25,14 +25,14 @@ export async function readDayDock(
     food: boolean;
     area: string | undefined;
     choices: FoodChoice[];
-    /** What the day judges its righe with: the add's rows judged the same (Q-291 (a)). */
+    /** What the day judges its lines with: the add's rows judged the same (Q-291 (a)). */
     judge?: MealRefs;
   },
 ) {
   const { today, date, food, area, choices, judge } = at;
   // the day is today or before: a future day has no dock
   const past = date <= today;
-  // «Al volo» (FOOD-44): his most used «assunzioni», one tap each, on Oggi and Cibo.
+  // «Al volo» (FOOD-44): his most used «assunzioni», one tap each, on Today and Food.
   const intakeDays =
     food && past ? await readIntakeDays(db, owner, addDays(today, -28)) : null;
   const taken = intakeDays && new Map<string, number>();
@@ -61,7 +61,7 @@ export async function readDayDock(
     guesses,
     new Set(intakes.map((c) => c.foodId)),
     dock?.off ?? [],
-    // an area's Diario holds its own things only: the passi are not Cibo's
+    // an area's Diario holds its own things only: the steps are not Food's
   ).filter((id) => id !== DOCK_STEPS || area !== "cibo");
   // the add, the dock open (PAT-99, Q-265 (a)): its things come with the page
   const adds = {
@@ -69,7 +69,7 @@ export async function readDayDock(
     day: date,
     acts: ADD_PICK,
   };
-  // the cibi a voce's open box adds from (his §261): the add's own rows (PAT-109, S5)
+  // the foods an entry's open box adds from (his §261): the add's own rows (PAT-109, S5)
   const foods = adds.things.filter(isLine);
   return { dock, intakeDays, intakes, whole, adds, cibi: foods };
 }

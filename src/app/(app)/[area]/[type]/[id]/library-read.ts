@@ -1,6 +1,6 @@
 /**
- * What a box of the Elenco read on open starts from (W-10; `lineCibi`, `pastoStati`): the owner,
- * his day, his cibi and their packs, and — when asked — what the Elenco judges with
+ * What a box of the Library read on open starts from (W-10; `lineCibi`, `pastoStati`): the owner,
+ * his day, his foods and their packs, and — when asked — what the Library judges with
  * (`readJudgeRefs`, Q-291 (a): one truth). Server only.
  */
 import "server-only";

@@ -1,10 +1,10 @@
 /**
- * His old «varianti» of a pasto become **figli** (his 27 Nov, §333, R-333; Q-60 (a) by his «yc»:
- * «adesso esistono genitori e figli, non "versioni"»). Each pasto whose parent is a pasto
+ * His old «varianti» of a meal become **children** (his 27 Nov, §333, R-333; Q-60 (a) by his «yc»:
+ * «adesso esistono genitori e figli, non "versioni"»). Each meal whose parent is a meal
  * (ADR-0060's variant) gets the lines `variantAsKin` gives — the base × 1 and what it adds, or its
  * resolved lines when it removes or lowers a food — its parent link cleared and its base kept as
- * «parti da» (`based_on`). The foods each counts are checked equal before and after, pasto by
- * pasto; any difference stops the run. Nothing he logged changes (a voce keeps its own lines).
+ * «parti da» (`based_on`). The foods each counts are checked equal before and after, meal by
+ * meal; any difference stops the run. Nothing he logged changes (an entry keeps its own lines).
  * Dry run by default: it prints what it would write; --write writes it, in one transaction.
  * Running it twice writes nothing the second time.
  *
@@ -106,7 +106,7 @@ const named = new Map(
 );
 const name = (id: string) => meals.find((p) => p.id === id)?.name ?? named.get(id) ?? id;
 
-// What each pasto counts today, its variants resolved (the reading before the change).
+// What each meal counts today, its variants resolved (the reading before the change).
 const before = (id: string) =>
   expandParts(id, (x) => (items.has(x) ? resolveParts(x, items, partsOf) : null));
 const totals = (ps: readonly Part[]) =>
@@ -117,7 +117,7 @@ const plans = variantsToKin(items, partsOf).map((x) => ({
   ...x,
   v: meals.find((p) => p.id === x.id)!,
 }));
-// After: no parent links, each converted pasto its new lines.
+// After: no parent links, each converted meal its new lines.
 const after = new Map(own);
 for (const p of plans) after.set(p.v.id, p.lines);
 const expandedAfter = (id: string) =>
@@ -138,7 +138,7 @@ for (const p of plans) {
   );
   if (off.length) bad++;
 }
-// The other pasti must count the same too (one may hold a variant as a line).
+// The other meals must count the same too (one may hold a variant as a line).
 for (const p of meals) {
   if (plans.some((x) => x.v.id === p.id)) continue;
   const was = totals(before(p.id));

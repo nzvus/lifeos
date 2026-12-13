@@ -23,7 +23,7 @@ export const common = {
     more: "Altro",
     retry: "Riprova",
   },
-  /** A list of the Elenco: its head and its empty states, the same in every list (W-21). */
+  /** A list of the Library: its head and its empty states, the same in every list (W-21). */
   list: {
     search: "Cerca",
     none: "Nessun risultato con queste parole.",
@@ -58,7 +58,7 @@ export const common = {
       step +
       "; tieni premuto per scrivere il numero",
   },
-  /** The doors of an open voce («Oggi a livelli», VIS-40): one panel at a time. */
+  /** The doors of an open entry («Oggi a livelli», VIS-40): one panel at a time. */
   doors: {
     nutrients: "Nutrienti",
     foods: "Ingredienti",
@@ -82,7 +82,7 @@ export const common = {
     context: "Contesto",
     servings: "Porzioni",
     compound: "Composti",
-    // what every voce has (OBJ-79): its tiles' names
+    // what every entry has (OBJ-79): its tiles' names
     estimate: "Stima",
     origin: "Origine",
     note: "Nota",

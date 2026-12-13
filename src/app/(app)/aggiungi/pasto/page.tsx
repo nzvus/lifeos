@@ -38,7 +38,7 @@ export default async function MealPage({
     giorno?: string | string[];
     pasto?: string | string[];
     da?: string | string[];
-    /** From the Piano on Oggi (a blocco's time) or a meal group: its role and time. */
+    /** From the Piano on Today (a blocco's time) or a meal group: its role and time. */
     ruolo?: string | string[];
     ora?: string | string[];
     cibo?: string | string[];

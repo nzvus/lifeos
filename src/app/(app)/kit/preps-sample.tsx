@@ -1,11 +1,11 @@
 "use client";
 /**
- * The stati tiles in the gallery (stato §26–§30; his 4 Dec «uniformali»): a riga's row as on
- * Patate — Sbucciato and Lessato on, the cotture off, In frigo filled in the fibre's colour,
- * Scaldato after it — and the cibo's own box (a lens, in a box's rows). A pasto has no row of its
- * own (W-102, 6 Dec); then a cibo bought frozen — its start locked, a keeping with «nessun dato»
- * (Q-452 (a)). Every tile its fill, its voto's border and its
- * voto: the look a round compares each stato tile with (`round-lib` `piecesInPage`).
+ * The preps tiles in the gallery (stato §26–§30; his 4 Dec «uniformali»): a line's row as on
+ * Potatoes — Peeled and Boiled on, the cookings off, In fridge filled in the fibre's colour,
+ * Reheated after it — and the food's own box (a lens, in a box's rows). A meal has no row of its
+ * own (W-102, 6 Dec); then a food bought frozen — its start locked, a keeping with «nessun dato»
+ * (Q-452 (a)). Every tile its fill, its score's border and its
+ * score: the look a round compares each prep tile with (`round-lib` `piecesInPage`).
  */
 import { useState } from "react";
 import { PlanBox, PrepTiles, type PrepOption } from "@lifeos/kit";
@@ -53,8 +53,8 @@ const FROZEN: PrepOption[] = [
   },
 ];
 /**
- * A cibo's own box, what he sets on its row (Q-456 (a)): its lock held opens what it is when
- * bought as chips in the row, a stato held off for this cibo (dimmed), a cibo bought raw — only
+ * A food's own box, what he sets on its row (Q-456 (a)): its lock held opens what it is when
+ * bought as chips in the row, a prep held off for this food (dimmed), a food bought raw — only
  * its lock; bought cooked and frozen — two locks.
  */
 const CHIPS = (on: readonly string[]) => ({
@@ -97,7 +97,7 @@ const RAW: PrepOption[] = [
   },
   ...LINE.slice(1, 5).map(held),
 ];
-/** No gruppo (a barcode's cibo): its start, and what is missing. */
+/** No group (a barcode's food): its start, and what is missing. */
 const NO_GROUP: PrepOption[] = [
   SET[0]!,
   {
@@ -132,7 +132,7 @@ function Row({
   );
 }
 
-/** The stati row in a box: the cibo's own (Q-336 (a)), one at a time — a round's tiles are inside boxes. */
+/** The preps row in a box: the food's own (Q-336 (a)), one at a time — a round's tiles are inside boxes. */
 function InBox({
   title,
   value: v100,

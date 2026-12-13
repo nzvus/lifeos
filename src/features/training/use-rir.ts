@@ -1,7 +1,7 @@
 "use client";
 /**
- * Palestra's RIR as he steps it (TR-32; W-129 (3)): shown at once, and a serie still being saved
- * takes its changes once it has landed — never the serie before it. Split from Gym.tsx.
+ * Gym's RIR as he steps it (TR-32; W-129 (3)): shown at once, and a set still being saved
+ * takes its changes once it has landed — never the set before it. Split from Gym.tsx.
  */
 import { useRef, useState } from "react";
 import type { SetInput } from "@/core/training/write";
@@ -15,9 +15,9 @@ type RepSet = { e: GymExercise; d: DoneSet };
 const keyOf = (entryId: string, position: number) => entryId + ":" + position;
 
 /**
- * The RIR a new working serie starts on (Q-423 (a), his W-129 (28), (31)): the one he gave the
- * working serie before it on the same esercizio — a tap only when it changed. None on an
- * esercizio's first working serie; a warm-up has none and gives none.
+ * The RIR a new working set starts on (Q-423 (a), his W-129 (28), (31)): the one he gave the
+ * working set before it on the same exercise — a tap only when it changed. None on an
+ * exercise's first working set; a warm-up has none and gives none.
  */
 export function carriedRir(
   entryId: string,
@@ -35,17 +35,17 @@ export function carriedRir(
 export function useRir(actions: Pick<GymActions, "change">) {
   const [rirBy, setRirBy] = useState<Record<string, number | null>>({});
   const landing = useRef(new Map<string, Promise<unknown>>());
-  /** A serie's numbers changed (ACT-13): one still being saved, once it is there. */
+  /** A set's numbers changed (ACT-13): one still being saved, once it is there. */
   const change = async (e: GymExercise, d: DoneSet, input: SetInput) => {
     await landing.current.get(keyOf(e.entryId, d.position));
     return actions.change(e.entryId, d.position, input);
   };
   return {
     change,
-    /** What a new working serie's RIR starts on, with what he stepped meanwhile (Q-423 (a)). */
+    /** What a new working set's RIR starts on, with what he stepped meanwhile (Q-423 (a)). */
     carried: (entryId: string, sets: readonly DoneSet[]) =>
       carriedRir(entryId, sets, rirBy),
-    /** A serie on its way to the server: its changes wait for `sent`. */
+    /** A set on its way to the server: its changes wait for `sent`. */
     land: (entryId: string, position: number, sent: Promise<unknown>) =>
       void landing.current.set(
         keyOf(entryId, position),
@@ -58,7 +58,7 @@ export function useRir(actions: Pick<GymActions, "change">) {
       if (err) setRirBy(({ [k]: _gone, ...b }) => b);
       return err;
     },
-    /** A serie with the RIR he stepped on it, before the page reads it back. */
+    /** A set with the RIR he stepped on it, before the page reads it back. */
     withRir: <R extends RepSet | null>(r: R): R => {
       const k = r ? keyOf(r.e.entryId, r.d.position) : "";
       return r && k in rirBy ? { ...r, d: { ...r.d, rir: rirBy[k] ?? null } } : r;
@@ -68,7 +68,7 @@ export function useRir(actions: Pick<GymActions, "change">) {
 
 /**
  * The live cube as he sees it before the server answers (W-54 (1)): the series being saved drawn
- * done on their own esercizio, the warm-ups to do and a serie put back «to do» on the lit one,
+ * done on their own exercise, the warm-ups to do and a set put back «to do» on the lit one,
  * the next column as the keys set it.
  */
 export function shownCube(c: {
@@ -88,7 +88,7 @@ export function shownCube(c: {
   return withShown(liveCube(saved, c.at, c.x, c.warmToDo), c.at, c.x, [], c.keyed);
 }
 
-/** A serie tapped done, as the page will read it back: for what is asked of it meanwhile. */
+/** A set tapped done, as the page will read it back: for what is asked of it meanwhile. */
 export const flownSet = (
   position: number,
   s: Shown,
@@ -108,7 +108,7 @@ export const flownSet = (
   endedAt,
 });
 
-/** Which serie a RIR is of (W-129 (3)): its place, and its esercizio when not the lit one. */
+/** Which set a RIR is of (W-129 (3)): its place, and its exercise when not the lit one. */
 export function whoseRir(r: RepSet, lit: GymExercise | undefined): string {
   const n = r.e.done.filter((s) => !s.warmup && s.position < r.d.position).length + 1;
   const of = Math.max(r.e.proposed.length, workDone(r.e), n);

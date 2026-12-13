@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { intakeMoves } from "./intake-moves";
 
-// FD-64 (Q-132 (a), Q-145 (a)): his assunzioni into one shape; his 30 Nov export's cases.
+// FD-64 (Q-132 (a), Q-145 (a)): his intakes into one shape; his 30 Nov export's cases.
 describe("his assunzioni into one shape (FD-64)", () => {
   const items = [
     { id: "creatina", catalog: "food" },

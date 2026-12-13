@@ -107,7 +107,7 @@ describe("reading the posted sheet", () => {
   });
 
   it("places a sleep by its wake: the latest before now, never on the night after (sleep.md test 9)", () => {
-    // From Oggi 30 Oct at 09:00 (minute 540), boundary 04:00.
+    // From Today 30 Oct at 09:00 (minute 540), boundary 04:00.
     const read = (start: string, end: string, nowMin: number | null = 540) => {
       const r = readEntryForm(
         reg.get("sleep"),

@@ -2,7 +2,7 @@
  * core/account/dock.ts — the dock he edits (PAT-99, his O5 «dovrei essere in grado di
  * personalizzarla»; rethought on his 29 Nov: «il dock va completamente ripensato e deve essere
  * modificabile e personalizzabile»). The dock is what is still worth a tap today: the day's
- * passi, the water, the «assunzioni» — each a thing with no fixed place. What he put in it, in
+ * steps, the water, the «assunzioni» — each a thing with no fixed place. What he put in it, in
  * his order (`dock`), what he took out (`dockOff`: never guessed back) and each thing's step
  * (`dockStep`) are kept in the settings' prefs. The rules are pure, in `dock-row.ts`.
  */

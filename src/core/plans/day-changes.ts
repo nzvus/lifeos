@@ -68,7 +68,7 @@ export async function setCycleOverride(
 /**
  * «Sposta questa volta» (PL-43, proposal §36): one line of the ciclo's step that day at `atMin`
  * (a minute of the logical day); a line «N min prima di» it moves with it, the step's other
- * lines stay. `line` is the line's blocco id, or "step" for a step that holds its scheda
+ * lines stay. `line` is the line's blocco id, or "step" for a step that holds its routine
  * directly. null gives the line back its own time. Stored in the day's `cycle_override` row as
  * `at: { [line]: minute }`.
  */

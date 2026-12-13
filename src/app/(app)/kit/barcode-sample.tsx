@@ -1,7 +1,7 @@
 "use client";
 /**
  * The barcode band in the gallery (his §226): waiting, found, nothing found — and its preview
- * (`Preview`, PAT-13, Q-464 (P1)): the new marca dashed, a value that would change yellowed.
+ * (`Preview`, PAT-13, Q-464 (P1)): the new brand dashed, a value that would change yellowed.
  */
 import {
   BarcodeBand,

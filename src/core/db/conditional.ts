@@ -1,7 +1,7 @@
 /**
  * core/db/conditional.ts — the database sends only what this server does not hold (W-183, his
  * 13 Dec «diminuire al minimo possibile dimostrabile il consumo»; W-182: Neon counts every byte
- * it sends out, and Oggi read 3,0 MB a load). What goes in is free, so the server says what it
+ * it sends out, and Today read 3,0 MB a load). What goes in is free, so the server says what it
  * has and the database answers with the difference. Four steps, each still the answer the
  * database would give now:
  *

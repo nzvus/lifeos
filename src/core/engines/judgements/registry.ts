@@ -15,7 +15,7 @@ export const FOOD: ScoringModel = {
   domain: "food",
   version: 3,
   // v2: five parts more (2026-10-25). v3: «fit» and «timing» become «portion» (FD-55, MOD-64;
-  // his «yc» on Q-69 (a), 28 Nov): a pasto against its share of the day's ranges.
+  // his «yc» on Q-69 (a), 28 Nov): a meal against its share of the day's ranges.
   date: "2026-11-28",
   parts: [
     {
@@ -142,7 +142,7 @@ export const SESSION: ScoringModel = {
     },
     {
       key: "rests",
-      // TR-63's band, one for every esercizio (TR-50, Q-352 (a)): no longer his planned rest
+      // TR-63's band, one for every exercise (TR-50, Q-352 (a)): no longer his planned rest
       ref: ["fixed"] as const,
       weight: w(10, 0, 20),
       why: "Working rests inside 60 s – 3 min.",

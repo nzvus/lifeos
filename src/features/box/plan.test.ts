@@ -23,7 +23,7 @@ const BASELINE = join(__dirname, "box-baseline.json");
 
 describe("planBox: the doors (PAT-30, VIS-102)", () => {
   it("keeps the plan's order, not the place's, and labels from i18n", () => {
-    // the Elenco's pasto: its context still words (the day's is a voce: tiles, ATT-144)
+    // the Library's meal: its context still words (the day's is an entry: tiles, ATT-144)
     const s = planBox("recipe", {
       doors: { context: { words: ["a"] }, servings: { word: "2" } },
     }).slots;
@@ -33,14 +33,14 @@ describe("planBox: the doors (PAT-30, VIS-102)", () => {
 
   it("leaves out what the place has no data for (PRD-22) and names it", () => {
     expect(planBox("food", {}).slots).toEqual([]);
-    // the cibo's level 1 since ORCA's Define (§356): uses, usual, price and doubts too
+    // the food's level 1 since ORCA's Define (§356): uses, usual, price and doubts too
     expect(missingSlots("food", { nutrients: { nutrients } })).toEqual([
       "nova",
       "uses",
       "usual",
       "price",
       "doubts",
-      // types-left (ATT-149, ATT-156): its confezioni, its limiti per 100
+      // types-left (ATT-149, ATT-156): its packs, its limiti per 100
       "packs",
       "limits",
       // FD-09: its «parte edibile»
@@ -82,7 +82,7 @@ describe("planBox: everything else by slot key (PAT-108)", () => {
   });
 
   it("refuses a piece that is not the slot's shape", () => {
-    // a cibo's nutrients are its misure cells, never a tile
+    // a food's nutrients are its measures cells, never a tile
     expect(() => planBox("food", { facts: at("nutrients", [tile("kcal")]) })).toThrow(
       /«nutrients» as tile/,
     );
@@ -162,12 +162,12 @@ describe("a line as planned, by rule (PAT-108, MOD-58)", () => {
   it("R7: a level-0 word is edited on its tile in the open box", () => {
     expect(odd("food", "group", "tile")).toBeNull();
     expect(odd("product", "group", "tile")).toBeNull();
-    // a level-0 bar is not: the cibo's kcal per 100 is no tile
+    // a level-0 bar is not: the food's kcal per 100 is no tile
     expect(odd("food", "kcal100", "tile")).toBe("no level-1 row");
   });
 
   it("every voce is on the door: its fields, what every voce has, its grown value", () => {
-    // passi and come stai have no list of their own: their rows give it (types-left §4)
+    // steps and come stai have no list of their own: their rows give it (types-left §4)
     expect(hands("steps")).toMatchObject({ steps: "panel", level: "tile", note: "note" });
     expect(hands("checkin")).toMatchObject({ mood: "panel", energy: "tile" });
     expect(grownField("steps")).toEqual({
@@ -176,12 +176,12 @@ describe("a line as planned, by rule (PAT-108, MOD-58)", () => {
       question: "reach",
     });
     expect(grownField("checkin")?.question).toBe("trend");
-    // a tragitto's km is a reach too; a cucinato's porzioni a word: no grown value
+    // a trip's km is a reach too; a cucinato's porzioni a word: no grown value
     expect(grownField("trip")?.key).toBe("distanceKm");
     expect(grownField("batch")).toBeNull();
     expect(odd("steps", "steps", "panel")).toBeNull();
     expect(odd("checkin", "mood", "panel")).toBeNull();
-    // OBJ-79 on every voce, never on an object
+    // OBJ-79 on every entry, never on an object
     for (const [slot, shape] of [
       ["note", "note"],
       ["estimate", "tile"],
@@ -189,7 +189,7 @@ describe("a line as planned, by rule (PAT-108, MOD-58)", () => {
     ] as const)
       expect(odd("trip", slot, shape), slot).toBeNull();
     expect(hands("food")["note"]).toBeUndefined();
-    // his own tracker: checked as the bare voce
+    // his own tracker: checked as the bare entry
     expect(entryType("my_tracker")).toBe("voce");
     expect(entryType("steps")).toBe("steps");
     expect(planBox("voce", { facts: at("field", [tile("x")]) }).facts).toEqual([
@@ -208,11 +208,11 @@ describe("a line as planned, by rule (PAT-108, MOD-58)", () => {
       ["route", "walkingM"],
     ] as const)
       expect(odd(type, slot, "tile"), type + "." + slot).toBeNull();
-    // the percorso is on the door (PAT-108): what it hands, nothing unplanned
+    // the route is on the door (PAT-108): what it hands, nothing unplanned
     expect(unplanned("route")).toEqual([]);
     // its uses stay cells on the head, never a tile (ATT-113)
     expect(odd("route", "uses", "tile")).toBe("no level-1 row");
-    // passi's own count still asks reach: its panel against his goal (ATT-25)
+    // steps's own count still asks reach: its panel against his goal (ATT-25)
     expect(grownField("steps")?.question).toBe("reach");
   });
 

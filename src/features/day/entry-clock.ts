@@ -1,7 +1,7 @@
 "use client";
 /**
- * The clock under a voce (split from EntryRow): opened from the rail's time (his §244), or from
- * one end of its span on its open box (a sonno's bed or wake, Q-387 (a)); a second tap on the
+ * The clock under an entry (split from EntryRow): opened from the rail's time (his §244), or from
+ * one end of its span on its open box (a sleep's bed or wake, Q-387 (a)); a second tap on the
  * same shuts it. Its grown head's parts get their taps here.
  */
 import { useEffect, useRef, useState } from "react";

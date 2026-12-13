@@ -1,8 +1,8 @@
 /**
- * core/food/kin.ts — kinship between pasti written (MOD-23, ADR-0065): a parent is one of the
- * child's lines, the parent pasto × k. Its multiplier stepped, a parent added (its foods then count
- * in the child, by the expansion), a child made (a copy named by the copy rule, holding this pasto
- * × 1). Never a loop: a pasto cannot hold itself, at any depth. Only live pasti of the owner.
+ * core/food/kin.ts — kinship between meals written (MOD-23, ADR-0065): a parent is one of the
+ * child's lines, the parent meal × k. Its multiplier stepped, a parent added (its foods then count
+ * in the child, by the expansion), a child made (a copy named by the copy rule, holding this meal
+ * × 1). Never a loop: a meal cannot hold itself, at any depth. Only live meals of the owner.
  */
 import { and, eq, isNotNull, isNull, max } from "drizzle-orm";
 import type { Db } from "../db/db";
@@ -33,7 +33,7 @@ async function liveMeals(db: Db, owner: Owner): Promise<Map<string, string>> {
   return new Map(rows.map((r) => [r.id, r.name]));
 }
 
-/** The pasti a pasto holds as lines, at any depth (loop-safe). */
+/** The meals a meal holds as lines, at any depth (loop-safe). */
 async function heldBy(db: Db, owner: Owner, id: string, meals: Map<string, string>) {
   const parts = await db
     .select({ itemId: catalogParts.itemId, partItemId: catalogParts.partItemId })
@@ -110,7 +110,7 @@ export async function copyName(db: Db, owner: Owner, name: string): Promise<stri
   }
 }
 
-/** «+ figlio»: a new pasto holding this one × 1, named by the copy rule; its id, or null. */
+/** «+ figlio»: a new meal holding this one × 1, named by the copy rule; its id, or null. */
 export async function addChild(
   db: Db,
   owner: Owner,
@@ -142,7 +142,7 @@ export async function addChild(
   });
 }
 
-/** A live pasto's name, or null. */
+/** A live meal's name, or null. */
 export async function readRecipeName(
   db: Db,
   owner: Owner,
@@ -215,7 +215,7 @@ export async function detachParent(
 }
 
 /**
- * His tap on the genitore offered (Q-193 (a)): the offer is found again on the stored pasti
+ * His tap on the parent offered (Q-193 (a)): the offer is found again on the stored meals
  * (`nearKin`), never taken from the screen, and stored — the child rewritten as the parent × k
  * plus what is left of its foods, so its totals are unchanged. False when it is not the offer.
  */
@@ -227,7 +227,7 @@ export async function linkNear(
 ): Promise<boolean> {
   const f = await readRecipeFamily(db, owner);
   if (!f.family.has(childId) || !f.family.has(parentId)) return false;
-  // the live pasti, as the Elenco offers among them (`readRecipeChoices` drops the archived)
+  // the live meals, as the Library offers among them (`readRecipeChoices` drops the archived)
   const archived = new Set(
     (
       await db

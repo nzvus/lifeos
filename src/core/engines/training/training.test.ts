@@ -19,21 +19,21 @@ describe("e1RM (TR-21)", () => {
     expect(e1rm(5, 0)).toBeNull();
   });
   it("a day's forza stimata comes from its best serie, only when that has 1–10 reps (TR-21, Q-443 (a))", () => {
-    // the best serie has 8 reps: its e1RM
+    // the best set has 8 reps: its e1RM
     expect(
       dayE1rm([
         { reps: 8, kg: 80 },
         { reps: 10, kg: 70 },
       ]),
     ).toBeCloseTo(101.33, 2);
-    // the best serie has 12 reps (60 × 1,4 = 84 over 60 × 10 → 80): none, never the weaker serie
+    // the best set has 12 reps (60 × 1,4 = 84 over 60 × 10 → 80): none, never the weaker set
     expect(
       dayE1rm([
         { reps: 12, kg: 60 },
         { reps: 10, kg: 60 },
       ]),
     ).toBeNull();
-    // a longer serie that is weaker leaves the short one's
+    // a longer set that is weaker leaves the short one's
     expect(
       dayE1rm([
         { reps: 15, kg: 20 },
@@ -139,20 +139,20 @@ describe("gym mode's timing", () => {
     const usual = [4, 4, 4.2, 3.8, 4];
     // over 10 s a rep: lenta, whatever his usual
     expect(paceVerdict({ seconds: 101, reps: 10, usual: [] })).toBe("slow");
-    // 2,7 s a rep is under 70 % of his 4 s: più veloce del solito
+    // 2,7 s a rep is under 70 % of his 4 s: «più veloce del solito»
     expect(paceVerdict({ seconds: 27, reps: 10, usual })).toBe("fast");
-    // 2,8 s is exactly 70 %: no mark; slower than usual: no mark; fewer than 5 serie: no mark
+    // 2,8 s is exactly 70 %: no mark; slower than usual: no mark; fewer than 5 set: no mark
     expect(paceVerdict({ seconds: 28, reps: 10, usual })).toBeNull();
     expect(paceVerdict({ seconds: 80, reps: 10, usual })).toBeNull();
     expect(paceVerdict({ seconds: 20, reps: 10, usual: [4, 4, 4, 4] })).toBeNull();
-    // «usual» is his last 20 serie (Q-442 (a)): 30 old serie at 4 s, then 20 at 2,6 s — 2,5 s is his pace now
+    // «usual» is his last 20 set (Q-442 (a)): 30 old set at 4 s, then 20 at 2,6 s — 2,5 s is his pace now
     const moved = [...Array<number>(30).fill(4), ...Array<number>(20).fill(2.6)];
     expect(paceVerdict({ seconds: 25, reps: 10, usual: moved })).toBeNull();
     expect(paceVerdict({ seconds: 25, reps: 10, usual: moved.slice(0, 30) })).toBe(
       "fast",
     );
     // the fixed band holds his usual (Q-445 (a), W-162): 10 reps in 2 s is troppo veloce even when
-    // that is his habit, and serie outside the band never make his «usual»
+    // that is his habit, and set outside the band never make his «usual»
     const habit = Array<number>(20).fill(0.2);
     expect(paceVerdict({ seconds: 2, reps: 10, usual: habit })).toBe("too_fast");
     expect(paceVerdict({ seconds: 30, reps: 10, usual: habit })).toBeNull();

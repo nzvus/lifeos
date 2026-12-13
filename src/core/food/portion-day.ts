@@ -1,8 +1,8 @@
 /**
- * core/food/portion-day.ts — a pasto's «porzione» read from its day (FD-55, MOD-64): the pasti
- * of its ruolo are one part (as FD-54 counts them), the day's other pasti — fatto and previsto,
+ * core/food/portion-day.ts — a meal's «porzione» read from its day (FD-55, MOD-64): the meals
+ * of its ruolo are one part (as FD-54 counts them), the day's other meals — done and planned,
  * before and after (his «indipendentemente dalla temporalità», Q-70 (a)) — are what is taken,
- * a sessione near it and the hour of bed are its context. Pure: the day is the caller's.
+ * a session near it and the hour of bed are its context. Pure: the day is the caller's.
  */
 import type { DayItem, FoodTargets } from "../day";
 import { lineTotals } from "./totals";
@@ -31,7 +31,7 @@ export function mealAmounts(meals: readonly DayItem[]): Amounts {
   return out;
 }
 
-/** A day with a sessione fatta or prevista: FD-31's carbs floor (Q-71 (a)). */
+/** A day with a session fatta or prevista: FD-31's carbs floor (Q-71 (a)). */
 export const hardDay = (items: readonly DayItem[]) =>
   items.some((i) => i.kind.key === "session" && live(i));
 

@@ -1,5 +1,5 @@
 /**
- * The old Aggiungi page is gone (S6b, Q-178 (a)): the add is in place on Oggi (the dock, the empty
+ * The old «Aggiungi» page is gone (S6b, Q-178 (a)): the add is in place on Today (the dock, the empty
  * times). An old address goes to the day it named.
  */
 import { redirect } from "next/navigation";

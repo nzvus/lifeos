@@ -1,13 +1,13 @@
 /**
- * A saved serie as the gym and the day read it (ACT-13, TR-13): its numbers, its times, a pair's
- * two sides — one reader, so a serie changed on the day is the gym's own (W-129 (23)). Pure.
+ * A saved set as the gym and the day read it (ACT-13, TR-13): its numbers, its times, a pair's
+ * two sides — one reader, so a set changed on the day is the gym's own (W-129 (23)). Pure.
  */
 import type { RepSet } from "@/core/engines/training/sides";
 import type { SetRow } from "@/core/day/read";
 import { WARMUP_REST } from "@/core/engines/training";
 import type { DoneSet, GymExercise } from "./gym-types";
 
-/** One saved serie; `prevEnd` the end (epoch ms) of the serie before it, for its pausa. */
+/** One saved set; `prevEnd` the end (epoch ms) of the set before it, for its pausa. */
 export function doneSetOf(s: RepSet<SetRow>, prevEnd: number | null): DoneSet {
   const rest =
     prevEnd !== null && s.startedAt
@@ -38,9 +38,9 @@ export function doneSetOf(s: RepSet<SetRow>, prevEnd: number | null): DoneSet {
 }
 
 /**
- * Each esercizio's saved serie. The rest before one: from the previous serie's end to its start,
- * when both were timed; before an esercizio's first serie, from the sessione's serie that ended
- * last before it (W-129 (8): the change of esercizio is a pausa too).
+ * Each exercise's saved set. The rest before one: from the previous set's end to its start,
+ * when both were timed; before an exercise's first set, from the session's set that ended
+ * last before it (W-129 (8): the change of exercise is a pausa too).
  */
 export function doneSetsOf(
   children: readonly { sets: readonly RepSet<SetRow>[] }[],
@@ -63,18 +63,18 @@ export function doneSetsOf(
   );
 }
 
-/** An esercizio of a sessione as the day draws it like the gym (W-129 (23)): its row, its
- * load's step, its serie, and what the gym's card reads of it. */
+/** An exercise of a session as the day draws it like the gym (W-129 (23)): its row, its
+ * load's step, its set, and what the gym's card reads of it. */
 export type SetPart = Pick<GymExercise, "of" | "unilateral" | "skipped" | "trend"> & {
   entryId: string;
-  /** One tap of load, in kg as typed (one dumbbell's when the serie was typed so). */
+  /** One tap of load, in kg as typed (one dumbbell's when the set was typed so). */
   stepKg: number;
-  /** The pausa planned after a working serie. */
+  /** The pausa planned after a working set. */
   restS: number;
   sets: DoneSet[];
 };
 
-/** The pausa after a warm-up and the change of esercizio, as he takes them (his timing): the
+/** The pausa after a warm-up and the change of exercise, as he takes them (his timing): the
  * warm-up's held in 60–120 s (TR-12, Q-353 (a); his median 57 s on 68). */
 export const pausesOf = (t: { warmupRestS: number; transitionS: number }) => ({
   warmupRestS: Math.round(

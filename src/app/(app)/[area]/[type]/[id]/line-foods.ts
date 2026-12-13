@@ -1,8 +1,8 @@
 "use server";
 /**
- * The cibi a pasto's «+ ingrediente» offers in the Elenco, read when it opens (W-10: the pasti
- * shelf does not judge its cibi; memory read-on-open-stamp): the add's own rows, as Oggi's voce
- * box offers them (`readAddThings`, PAT-109), judged as the Elenco judges (`readJudgeRefs`,
+ * The foods a meal's «+ ingrediente» offers in the Library, read when it opens (W-10: the meals
+ * shelf does not judge its foods; memory read-on-open-stamp): the add's own rows, as Today's entry
+ * box offers them (`readAddThings`, PAT-109), judged as the Library judges (`readJudgeRefs`,
  * Q-291 (a)). One-collection tasks 6b.
  */
 import { isLine } from "@/core/things/things";

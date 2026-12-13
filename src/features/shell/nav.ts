@@ -27,7 +27,7 @@ function placeOf(
   if (second === "piano" || second === "ciclo" || second === "blocco") return "piano";
   if (second === "andamento")
     return third.startsWith("obiettivi") ? "obiettivi" : "andamento";
-  // A day (`/oggi`, `/cibo/2026-11-05`) is Oggi; an object of the catalog is Elenco's.
+  // A day (`/oggi`, `/cibo/2026-11-05`) is Today; an object of the catalog is Library's.
   return second === "" ||
     DATE.test(second) ||
     second === "sessione" ||
@@ -40,11 +40,11 @@ export function navFor(pathname: string, search: URLSearchParams): Nav | null {
   const path = pathname.replace(/\/+$/, "") || "/";
   const [, first = "", second = "", third = ""] = path.split("/");
   if (isArea(first) && second === "sessione" && third) return null;
-  // The area of the page: its first segment; the old Aggiungi says it in `?area=`; the gym is Corpo's.
+  // The area of the page: its first segment; the old «Aggiungi» says it in `?area=`; the gym is Body's.
   const named = first === "aggiungi" ? search.get("area") : first;
   const area = isArea(named) ? named : first === "palestra" ? "corpo" : null;
   const active = placeOf(first, second, third, area);
-  // The bar keeps the area of a page that filters by it (PAT-95); Oggi and the rest: every area.
+  // The bar keeps the area of a page that filters by it (PAT-95); Today and the rest: every area.
   const kept = isArea(first) && first !== "oggi" && active !== "oggi" ? first : "oggi";
   return { active, area: kept };
 }

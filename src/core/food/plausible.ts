@@ -1,5 +1,5 @@
 /**
- * core/food/plausible.ts — combinations of an ingrediente's values per 100 that cannot be (FD-08;
+ * core/food/plausible.ts — combinations of an ingredient's values per 100 that cannot be (FD-08;
  * his §227 (2), his pick «Save, mark it», 21 Nov). Nothing is refused here: each doubt names the
  * values it involves and why, and the box marks them «da controllare». A value's own maximum and
  * NOVA stay hard limits (`checkFood`). Pure.
@@ -65,7 +65,7 @@ export function doubts(v: Readonly<Record<string, number | undefined>>): Doubt[]
   }
 
   // a macro's kinds are no doubt: they are read as shares of it, so they always make its total
-  // (`macroKinds`; W-179: estimates never fitted to his label were marked on 8 cibi)
+  // (`macroKinds`; W-179: estimates never fitted to his label were marked on 8 foods)
 
   for (const micro of MICROS) {
     const x = n(micro);

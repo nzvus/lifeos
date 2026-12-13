@@ -1,5 +1,5 @@
 /**
- * core/food/start-name.ts — a cibo's start as bought, guessed from its name (stato §3c (iii)). Pure.
+ * core/food/start-name.ts — a food's start as bought, guessed from its name (stato §3c (iii)). Pure.
  */
 import type { Start } from "./states";
 
@@ -13,7 +13,7 @@ const STEMS: readonly [RegExp, Start][] = [
     /\b(lessat|bollit|cott|precott|grigliat|arrost|in scatola|al naturale|boiled|cooked|canned|roasted)/,
     "giàCotto",
   ],
-  // things sold ready: baked, canned, cooked sauces and dishes (his 155 cibi, 4 Dec)
+  // things sold ready: baked, canned, cooked sauces and dishes (his 155 foods, 4 Dec)
   [/\b(pane|pan |filone|gallett|sformat|hummus|concentrat|tonno)/, "giàCotto"],
   [/\b(surgelat|congelat|frozen)/, "surgelato"],
   [

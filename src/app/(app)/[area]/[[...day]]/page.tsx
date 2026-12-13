@@ -1,4 +1,4 @@
-/** An area's Diario (map D, ADR-0059): Corpo, Cibo, Mente, Soldi — the day of its own kinds. */
+/** An area's Diario (map D, ADR-0059): Body, Food, Mind, Money — the day of its own kinds. */
 import { notFound } from "next/navigation";
 import { isDomainArea } from "@/features/places";
 import { DayPage } from "../../oggi/day-page";

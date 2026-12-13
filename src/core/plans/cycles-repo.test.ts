@@ -140,7 +140,7 @@ describe("cicli, written and read back (MOD-36, PL-30)", () => {
       itemId: legs,
       blockIds: [held[0]],
     });
-    // A session of the scheda on the 20th advances it: the 21st is the rest.
+    // A session of the routine on the 20th advances it: the 21st is the rest.
     await db.insert(s.entries).values({
       userId: a.id,
       day: "2026-10-20",

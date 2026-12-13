@@ -45,7 +45,7 @@ export const heightOf = (reps: number | null, loadKg: number | null) =>
 const e1Of = (s: AnySet) => heightOf(s.reps, s.loadKg === null ? null : Number(s.loadKg));
 const loaded = (s: AnySet) => s.loadKg !== null && Number(s.loadKg) > 0;
 /**
- * A set with no load (corpo libero, a tempo) stands by its reps, else its seconds (TR-21:
+ * A set with no load (body libero, a tempo) stands by its reps, else its seconds (TR-21:
  * «corpo libero: reps; a tempo: seconds»). Found 30 Nov (W-34): his leg raises — 81 series, none
  * with a load — were drawn with no height at all, though 30 Nov was his best (36 reps).
  */
@@ -63,7 +63,7 @@ const volume = (s: AnySet) =>
   s.reps !== null && s.loadKg !== null && Number(s.loadKg) > 0
     ? s.reps * Number(s.loadKg)
     : 0;
-/** The wait from a serie's end to the next one's start, seconds; null when either is not known. */
+/** The wait from a set's end to the next one's start, seconds; null when either is not known. */
 const restBetween = (ended: number | null | undefined, started: number | null) =>
   ended != null && started != null && started > ended ? (started - ended) / 1000 : null;
 const loadOf = (s: AnySet) =>
@@ -95,7 +95,7 @@ export function sessionCube(
     const id = c.item?.id ?? "";
     const past = history.byExercise.get(id) ?? [];
     const lastSets: HistorySet[] = past.at(-1)?.sets ?? [];
-    // an esercizio never done with a load is measured by its reps (or seconds), never by kg
+    // an exercise never done with a load is measured by its reps (or seconds), never by kg
     const bare = ![...c.sets, ...past.flatMap((h) => h.sets)].some(loaded);
     const top = bare ? bareBest : best;
     const sizeOf = bare ? bareOf : e1Of;
@@ -163,7 +163,7 @@ export function sessionCube(
           const k = loadOf(x).load ?? "";
           records[k] = Math.max(records[k] ?? 0, x.reps);
         }
-    // the e1RM's trend and tile are kilos: none for an esercizio with no load
+    // the e1RM's trend and tile are kilos: none for an exercise with no load
     const over = (bare ? [] : past)
       .filter((h) => since(h.day))
       .map((h) => best(h.sets))
@@ -193,7 +193,7 @@ export function sessionCube(
       over: today > 0 && !bare ? [...over, today] : over,
       ...(today > 0 && !bare
         ? {
-            // today's e1RM, its change drawn as the voto's chevrons (his §289)
+            // today's e1RM, its change drawn as the score's chevrons (his §289)
             best: {
               value: F.num(Math.round(today), "kg"),
               record,
@@ -225,7 +225,7 @@ export function sessionCube(
     })
     .sort((a, b) => a.sets - b.sets);
   // the same exercises' work per earlier day in the 12 weeks, then today's (decided by Claude,
-  // 25 Nov: a scheda's sessions are the days its exercises were done; undo: read by scheda)
+  // 25 Nov: a routine's sessions are the days its exercises were done; undo: read by routine)
   // each day's work by part, so the columns stack by muscle and a pick keeps its share (§289)
   const perDay = new Map<string, Record<string, number>>();
   s.children.forEach((c, k) => {
@@ -274,7 +274,7 @@ export function sessionCube(
 }
 
 /**
- * A session's cube cut to one esercizio (his 27 Nov: the gym's charts in the esercizio's box):
+ * A session's cube cut to one exercise (his 27 Nov: the gym's charts in the exercise's box):
  * its part only, each session's column its share, its main muscle's week. Null when the
  * session does not hold it. Pure.
  */

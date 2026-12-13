@@ -1,5 +1,5 @@
 /**
- * features/library/kin.ts — each pasto's parents and children for its box in the Elenco (MOD-23,
+ * features/library/kin.ts — each meal's parents and children for its box in the Library (MOD-23,
  * PAT-103, ADR-0065): the stored parent lines and the ones found from the foods, with names. Pure.
  */
 import { childrenOf, kinship, nearKin, type Part } from "@/core/catalog/family";
@@ -9,7 +9,7 @@ export type KinLink = { id: string; name: string; k: number; stored: boolean };
 export type MealKin = {
   parents: KinLink[];
   children: KinLink[];
-  /** A genitore offered within ±10 %, linked only by his tap (Q-193 (a)). */
+  /** A parent offered within ±10 %, linked only by his tap (Q-193 (a)). */
   near?: { id: string; name: string; k: number };
 };
 
@@ -57,7 +57,7 @@ export type IngredientLine = {
   key: string;
   quantity: number;
   format?: string;
-  /** Its preset stati (Q-410 (a)). */
+  /** Its preset preps (Q-410 (a)). */
   stati?: string[];
 };
 export type IngredientGroups = {
@@ -69,12 +69,12 @@ export type IngredientGroups = {
     stored: boolean;
     foods: IngredientLine[];
   }[];
-  /** The pasto's own foods: what is left once its parents' foods are taken out. */
+  /** The meal's own foods: what is left once its parents' foods are taken out. */
   own: IngredientLine[];
 };
 
 /**
- * A pasto's foods split by where they come from (his §169: «quali ingredienti sono accomunati da
+ * A meal's foods split by where they come from (his §169: «quali ingredienti sono accomunati da
  * ogni genitore»): each parent's foods × k, then its own — the rest, within the 2 % a found link
  * allows (MOD-23). Pure.
  */
@@ -95,8 +95,8 @@ export function ingredientGroups(
     for (const f of foods) left.set(f.key, (left.get(f.key) ?? 0) - f.quantity);
     return [{ id: k.id, name: k.name, k: k.k, stored: k.stored, foods }];
   });
-  // a food a found link brings keeps MOD-23's 2 % as part of the link; under stored genitori
-  // only, whatever is left is the pasto's own and shows (Q-193 (a): 0,2 g of 50 g of avena)
+  // a food a found link brings keeps MOD-23's 2 % as part of the link; under stored parents
+  // only, whatever is left is the meal's own and shows (Q-193 (a): 0,2 g of 50 g of oats)
   const found = new Set(
     groups.filter((g) => !g.stored).flatMap((g) => g.foods.map((f) => f.key)),
   );

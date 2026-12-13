@@ -1,5 +1,5 @@
 /**
- * Gym mode for one session (`/corpo/sessione/<id>`, V-05; map D puts it in Corpo · Diario, architecture.md §10): the server reads the
+ * Gym mode for one session (`/corpo/sessione/<id>`, V-05; map D puts it in Body · Diario, architecture.md §10): the server reads the
  * session with its exercises and sets, each exercise's history of 120 days
  * and the person's timing, and E6's advice (dossiers/training.md §5): the
  * proposed sets with the learnt drop, the rest and where it comes from, the
@@ -98,8 +98,8 @@ export default async function GymPage({
     readTrainingHistory(db, owner, ids, id, session.day),
     readWeekWork(db, owner, session.day),
     session.item ? readRoutines(db, owner, session.day, catalog) : Promise.resolve([]),
-    // each esercizio's sessions judged, as the Elenco reads them: the «+»'s rows with their voto
-    // (W-117: the add's own boxes) and the time chart's Voto line (VIS-115)
+    // each exercise's sessions judged, as the Library reads them: the «+»'s rows with their score
+    // (W-117: the add's own boxes) and the time chart's Score line (VIS-115)
     readExerciseJudged(db, owner, catalog, session.day, known.weights, known.rack),
   ]);
   // «Salva nella routine» only when today's exercises or order differ from it.
@@ -146,7 +146,7 @@ export default async function GymPage({
   const musclesOf = (itemId: string | undefined) =>
     (itemId ? byId.get(itemId)?.muscles : undefined) ?? [];
   const startedGroups = session.children.filter((c) => c.sets.some((s) => !s.warmup));
-  // every serie's end in the sessione: the wait before an esercizio's first serie (W-129 (8))
+  // every set's end in the session: the wait before an exercise's first set (W-129 (8))
   const doneOf = doneSetsOf(session.children);
   const exercises: GymExercise[] = session.children.map((c, ci) => {
     const e = c.item ? byId.get(c.item.id) : undefined;
@@ -288,7 +288,7 @@ export default async function GymPage({
               60_000,
           )
         : null;
-  // The box's head: the scheda, the minutes, the voto on what is done so far (TR-50).
+  // The box's head: the routine, the minutes, the score on what is done so far (TR-50).
   const scoredBox =
     touched.length > 0
       ? sessionBox(
@@ -317,7 +317,7 @@ export default async function GymPage({
   const done = session.status === "done";
   return (
     <HeldGym
-      // its four lists held: a serie changed brings again only its pieces (DT-62, task 4)
+      // its four lists held: a set changed brings again only its pieces (DT-62, task 4)
       session={{
         id,
         entry,
@@ -336,8 +336,8 @@ export default async function GymPage({
         routine,
       }}
       exercises={await held(exercises)}
-      // the «+»'s rows: each esercizio's own closed box, as the Elenco and Oggi's add draw it
-      // (W-117, PAT-109): its icon, its name, its last session's voto; his most used first
+      // the «+»'s rows: each exercise's own closed box, as the Library and Today's add draw it
+      // (W-117, PAT-109): its icon, its name, its last session's score; his most used first
       catalog={await held(
         catalog.map((e) => {
           const score = judged.voti.get(e.id)?.[0]?.score;

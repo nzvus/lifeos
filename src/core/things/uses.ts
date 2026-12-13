@@ -1,12 +1,12 @@
 /**
  * core/things/uses.ts — when he logged each thing (PAT-42 «Adesso», Q-264 (a)): one read of the
- * done voci of a window and the items of their righe, each voce given to the thing it was
- * logged from. Which thing is read from the registry, never from a type's name (MOD-02): a voce
- * of a saved item (a pasto salvato, a scheda, a percorso) is that item's; a voce made of righe
- * (a pasto, an assunzione) with no item of its own is its one riga's cibo, and a voce of several
- * righe is no single thing's; a voce of any other top kind is its kind's (acqua, peso, passi).
- * A voce of a kind logged by itself carries its main number (what one tap logs again, `logThing`:
- * acqua's ml, the peso's kg), joined in the same read; a running count (passi) and a span do not.
+ * done entries of a window and the items of their lines, each entry given to the thing it was
+ * logged from. Which thing is read from the registry, never from a type's name (MOD-02): an entry
+ * of a saved item (a meal saved, a routine, a route) is that item's; an entry made of lines
+ * (a meal, an intake) with no item of its own is its one line's food, and an entry of several
+ * lines is no single thing's; an entry of any other top kind is its kind's (water, weight, steps).
+ * An entry of a kind logged by itself carries its main number (what one tap logs again, `logThing`:
+ * water's ml, the weight's kg), joined in the same read; a running count (steps) and a span do not.
  * Narrow columns only (Neon bills the bytes).
  */
 import {
@@ -30,7 +30,7 @@ import { kindRegistry, type Kind, type KindRegistry } from "../kinds";
 import { mainField } from "./log";
 import { itemKey, kindKey, type Use } from "./things";
 
-/** A voce made of righe (a pasto, an assunzione), as the registry declares it. */
+/** An entry made of lines (a meal, an intake), as the registry declares it. */
 const hasLines = (k: {
   composite?: { lines: string } | { children: string } | undefined;
 }) => !!k.composite && "lines" in k.composite;
@@ -42,7 +42,7 @@ export function tapField(k: Kind): string | null {
   return main && !k.fields.some((f) => f.key === main && f.running) ? main : null;
 }
 
-/** `CASE kind WHEN 'water' THEN 'ml' … END`: each voce's main field, one join row at most. */
+/** `CASE kind WHEN 'water' THEN 'ml' … END`: each entry's main field, one join row at most. */
 function mainOf(kinds: KindRegistry): SQL | null {
   const whens = kinds.all.flatMap((k) => {
     const f = tapField(k);

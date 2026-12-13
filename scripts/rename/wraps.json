@@ -1,0 +1,147 @@
+[
+ [
+  "packages/kit/src/EntryHeader.tsx",
+  "voce — quanto (×",
+  "voce — «quanto» (×"
+ ],
+ [
+  "packages/kit/src/EntryHeader.tsx",
+  "· quando (time and previsto / fatto / saltato)",
+  "· «quando» (time and «previsto» / «fatto» / «saltato»)"
+ ],
+ [
+  "packages/kit/src/PlanBox.tsx",
+  "(Elimina = the trash",
+  "(«Elimina» = the trash"
+ ],
+ [
+  "packages/kit/src/PlanBox.tsx",
+  "icons — registra, «?»",
+  "icons — «registra», «?»"
+ ],
+ [
+  "src/app/(app)/aggiungi/page.tsx",
+  "The old Aggiungi page",
+  "The old «Aggiungi» page"
+ ],
+ [
+  "src/features/shell/nav.ts",
+  "the old Aggiungi says",
+  "the old «Aggiungi» says"
+ ],
+ [
+  "src/i18n/add.ts",
+  "the old Aggiungi page",
+  "the old «Aggiungi» page"
+ ],
+ [
+  "src/app/(app)/profilo/page.tsx",
+  " * Impostazioni (V-14",
+  " * «Impostazioni» (V-14"
+ ],
+ [
+  "src/app/(app)/profilo/page.tsx",
+  "«Esci»), Corpo e giornata",
+  "«Esci»), «Corpo e giornata»"
+ ],
+ [
+  "src/app/(app)/profilo/page.tsx",
+  "), Tracker e tipi (",
+  "), «Tracker e tipi» ("
+ ],
+ [
+  "src/app/(app)/profilo/page.tsx",
+  " Preferiti e disusati (his",
+  " «Preferiti e disusati» (his"
+ ],
+ [
+  "src/app/(app)/profilo/page.tsx",
+  "Aspetto, I tuoi dati (export",
+  "«Aspetto», «I tuoi dati» (export"
+ ],
+ [
+  "src/core/engines/training/rests.ts",
+  "is corta under 60 s, nella fascia to 3 min, lunga over",
+  "is «corta» under 60 s, «nella fascia» to 3 min, «lunga» over"
+ ],
+ [
+  "src/core/engines/training/rests.ts",
+  "troppo veloce under",
+  "«troppo veloce» under"
+ ],
+ [
+  "src/core/engines/training/rests.ts",
+  "lenta over 10 s",
+  "«lenta» over 10 s"
+ ],
+ [
+  "src/core/engines/training/rests.ts",
+  "più veloce del solito under",
+  "«più veloce del solito» under"
+ ],
+ [
+  "src/core/engines/training/score.test.ts",
+  "all nella fascia (60",
+  "all «nella fascia» (60"
+ ],
+ [
+  "src/core/engines/training/score.ts",
+  "rest nella fascia (TR-63",
+  "rest «nella fascia» (TR-63"
+ ],
+ [
+  "src/core/engines/training/training.test.ts",
+  ": più veloce del solito",
+  ": «più veloce del solito»"
+ ],
+ [
+  "src/core/food/kinds.ts",
+  "\"none\" (senza stima)",
+  "\"none\" («senza stima»)"
+ ],
+ [
+  "src/core/food/states.ts",
+  "never from già cotto;",
+  "never from «già cotto»;"
+ ],
+ [
+  "src/features/library/exercise-box.tsx",
+  " * andamento, record, l'ultima volta, sessioni (OBJ-45",
+  " * «andamento», «record», «l'ultima volta», «sessioni» (OBJ-45"
+ ],
+ [
+  "src/features/library/exercise-rows.ts",
+  " * l'ultima volta, records, andamento, «Di solito»",
+  " * «l'ultima volta», records, «andamento», «Di solito»"
+ ],
+ [
+  "src/features/training/gym-k.test.ts",
+  "planned at 90: nella fascia (TR-63)",
+  "planned at 90: «nella fascia» (TR-63)"
+ ],
+ [
+  "src/features/training/gym-k.test.ts",
+  "// nella fascia 60 s",
+  "// «nella fascia» 60 s"
+ ],
+ [
+  "src/features/training/gym-k.ts",
+  "band: nella fascia good; corta fair",
+  "band: «nella fascia» good; «corta» fair"
+ ],
+ [
+  "src/features/training/gym-k.ts",
+  "lunga no colour",
+  "«lunga» no colour"
+ ],
+ [
+  "src/i18n/about.ts",
+  "/** Cos'è: one sentence. */",
+  "/** «Cos'è»: one sentence. */"
+ ],
+ [
+  "src/i18n/about.ts",
+  "/** Cosa tocca:",
+  "/** «Cosa tocca»:"
+ ]
+]

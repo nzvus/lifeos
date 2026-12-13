@@ -1,13 +1,13 @@
 /**
  * The Box's plan (Deliver ③; PAT-30, VIS-40, `round-1.md` D1): what one card of a thing shows at
- * each level, for every voce, object and the obiettivo, read from `docs/spec/orca/attributes.md`
+ * each level, for every entry, object and the goal, read from `docs/spec/orca/attributes.md`
  * (its Level column) and kept equal to it by `box.test.ts`. Level 0 is the closed head (after the
  * icon and the name, which every Box has), level 1 the Box open in place, level 2 its page. Each
  * slot names the instrument that draws it (MOD-58, VIS-102). Pure; the values come from the place
  * that holds the data, the drawing from the kit.
  *
  * A type with no rows in the table (no data of his yet, PRD-02) has an empty plan: icon and name
- * closed, its fields as rows when open (PAT-30, PAT-13); a voce still has what every voce has.
+ * closed, its fields as rows when open (PAT-30, PAT-13); an entry still has what every entry has.
  */
 import { INSTRUMENT_OF, type Instrument } from "./readings";
 import { kindRegistry, type Question } from "../../kinds";
@@ -28,9 +28,9 @@ export type BoxSlot = {
   fields?: string[];
 };
 
-/** The key the obiettivo's plan goes by: it has no registry type (OBJ-58, a reference). */
+/** The key the goal's plan goes by: it has no registry type (OBJ-58, a reference). */
 export const GOAL = "goal";
-/** The key of what every voce has (OBJ-79, his «yc» 27 Nov): the shared Box head's plan. */
+/** The key of what every entry has (OBJ-79, his «yc» 27 Nov): the shared Box head's plan. */
 export const ENTRY = "voce";
 
 type Row = [
@@ -229,8 +229,8 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
 const ENTRIES = new Set(kindRegistry().all.map((k) => k.key));
 
 /**
- * The plan of a type, split by level; an unknown type gets the empty plan. A voce's plan ends
- * with what every voce has (OBJ-79: stato, nota, stima, origine, contesto; his pick of 27 Nov,
+ * The plan of a type, split by level; an unknown type gets the empty plan. An entry's plan ends
+ * with what every entry has (OBJ-79: prep, note, estimate, origine, context; his pick of 27 Nov,
  * proposal §359), so no type repeats them.
  */
 export function boxPlan(key: string): {

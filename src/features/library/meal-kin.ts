@@ -1,9 +1,9 @@
 /**
- * A pasto's kinship rows in its Elenco box, as data for the box's kin band (PAT-103, MOD-23,
+ * A meal's kinship rows in its Library box, as data for the box's kin band (PAT-103, MOD-23,
  * PAT-108: the kit's `KinRows` draws them): «Genitori» and «Figli» from its
  * row's kin, a chip's multiplier stepped by ¼ (a found link is stored first), its name showing that
- * pasto in the list, «+ genitore» the add tile of the other pasti (PAT-109, Q-380 (a)),
- * «+ figlio» a copy whose name then fills the list's search, so the new pasto is in view.
+ * meal in the list, «+ genitore» the add tile of the other meals (PAT-109, Q-380 (a)),
+ * «+ figlio» a copy whose name then fills the list's search, so the new meal is in view.
  */
 import { F, type AddResult, type KinChip, type PlanBand } from "@lifeos/kit";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
@@ -23,16 +23,16 @@ export function mealKin({
 }: {
   id: string;
   kin: MealKin | undefined;
-  /** Every pasto of the list, for «+ genitore», each its row (Q-380 (a)). */
+  /** Every meal of the list, for «+ genitore», each its row (Q-380 (a)). */
   pasti: readonly AddResult[];
   server: NonNullable<VerbServer["kin"]>;
   onChild: (name: string) => void;
-  /** A kin's name tapped: the list shows that pasto (in place, PAT-30). */
+  /** A kin's name tapped: the list shows that meal (in place, PAT-30). */
   onGo: (name: string) => void;
 }): PlanBand {
   const parents = kin?.parents ?? [];
   const children = kin?.children ?? [];
-  // Both rows alike (his §160): the multiplier opens to step it, the name shows that pasto in the list.
+  // Both rows alike (his §160): the multiplier opens to step it, the name shows that meal in the list.
   const chip = (x: KinLink, parent: boolean): KinChip => {
     const set = (k: number) =>
       void (parent ? server.step(id, x.id, k) : server.step(x.id, id, k));
@@ -65,7 +65,7 @@ export function mealKin({
       words: w,
       parents: [
         ...parents.map((p) => chip(p, true)),
-        // the genitore offered within ±10 %, linked on his tap (Q-193 (a))
+        // the parent offered within ±10 %, linked on his tap (Q-193 (a))
         ...(kin?.near && server.linkNear
           ? [
               {

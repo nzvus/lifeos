@@ -41,7 +41,7 @@ describe("a field left as it opened saves nothing (PAT-13)", () => {
     expect(fieldCommit("1,5", 1.36, parse, "1,4")).toEqual({ save: 1.5 });
     expect(fieldCommit("1,36", 1.36, parse, "1,4")).toEqual({ same: true });
     expect(fieldCommit("x", 1.36, parse, "1,4")).toEqual({ refused: "no" });
-    // a text field (a title, a nota) gives no opening text: the value decides
+    // a text field (a title, a note) gives no opening text: the value decides
     expect(fieldCommit("Riso", "Riso", (r) => ({ ok: r }))).toEqual({ same: true });
   });
 });

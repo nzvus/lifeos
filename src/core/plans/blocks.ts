@@ -39,7 +39,7 @@ export type Block = {
   area: Area;
   /** Its object, or a rotation's objects in order (PL-02); empty for a type with defaults. */
   items: BlockItem[];
-  /** A type with defaults (a voce kind or his tracker), when it has no object (PL-01, PL-03). */
+  /** A type with defaults (an entry kind or his tracker), when it has no object (PL-01, PL-03). */
   kind: string | null;
   defaults: Record<string, unknown>;
   when: BlockWhen;
@@ -171,7 +171,7 @@ export function blocksOn(
 export type BlockWhat = {
   /** Its object, or a rotation's in order (PL-01, PL-02), each with its catalog and servings. */
   items: { id: string; name: string; catalog: string; quantity: string | null }[];
-  /** A type with defaults instead (a voce kind or his tracker's key, PL-01, PL-03). */
+  /** A type with defaults instead (an entry kind or his tracker's key, PL-01, PL-03). */
   kind: string | null;
   /** The type's default values (an activity's category), when it is a type. */
   defaults: Record<string, string>;
@@ -244,7 +244,7 @@ export type BlockListRow = {
   recurrence: string | null;
 };
 
-/** His blocchi for Elenco (PL-70): live, or the archived ones; name, area and how often. */
+/** His blocchi for Library (PL-70): live, or the archived ones; name, area and how often. */
 export async function listBlocks(
   db: Db,
   owner: Owner,
@@ -276,7 +276,7 @@ export async function listBlocks(
   }));
 }
 
-/** The catalog types a blocco may hold (PL-01): a pasto, a scheda, a percorso. */
+/** The catalog types a blocco may hold (PL-01): a meal, a routine, a route. */
 export const BLOCK_OBJECTS = ["recipe", "routine", "route"] as const;
 
 export type BlockWhatInput =
@@ -285,7 +285,7 @@ export type BlockWhatInput =
 
 /**
  * What a blocco holds, replaced (PL-01…03): one or more objects of his, in order, each with its
- * servings (several = a rotation, PL-02) — or one type (a built-in voce kind or his tracker),
+ * servings (several = a rotation, PL-02) — or one type (a built-in entry kind or his tracker),
  * with its default values (an activity's category, as `defaults` JSON). The other one is cleared. «gone»: not his blocco; «invalid»: an object, a type or a quantity
  * that is not his or not one.
  */
@@ -369,9 +369,9 @@ export async function setBlockWhat(
   });
 }
 
-/** What «Ripeti» puts in a new blocco (PL-44): the voce's object or type, its day and time. */
+/** What «Ripeti» puts in a new blocco (PL-44): the entry's object or type, its day and time. */
 export type BlockSeed = {
-  /** Its object's name; null for a voce of a type (the page names it by its kind). */
+  /** Its object's name; null for an entry of a type (the page names it by its kind). */
   name: string | null;
   kind: string;
   day: IsoDate;
@@ -380,7 +380,7 @@ export type BlockSeed = {
 };
 
 /**
- * A voce of his as the seed of a blocco (PL-44, «Ripeti»): a pasto, a scheda or a percorso it
+ * An entry of his as the seed of a blocco (PL-44, «Ripeti»): a meal, a routine or a route it
  * is of, with its servings — else its type, with an activity's category. Null when not his.
  */
 export async function blockSeedOf(

@@ -32,13 +32,13 @@ export const placeHead = (place: Place) => {
   return { title, of };
 };
 
-/** The four areas besides Oggi, for the dynamic `[area]` routes. */
+/** The four areas besides Today, for the dynamic `[area]` routes. */
 export const AREAS_OF_DOMAINS = ["corpo", "cibo", "mente", "soldi"] as const;
 export type DomainArea = (typeof AREAS_OF_DOMAINS)[number];
 export const isDomainArea = (s: string): s is DomainArea =>
   (AREAS_OF_DOMAINS as readonly string[]).includes(s);
 
-/** ADR-0059: training, weight, measures, sleep, steps → Corpo; food and water → Cibo; mind, work, home → Mente; money → Soldi. */
+/** ADR-0059: training, weight, measures, sleep, steps → Body; food and water → Food; mind, work, home → Mind; money → Money. */
 const AREA_OF_DOMAIN: Record<string, DomainArea> = {
   food: "cibo",
   training: "corpo",
@@ -50,7 +50,7 @@ const AREA_OF_DOMAIN: Record<string, DomainArea> = {
   money: "soldi",
 };
 
-/** A kind's area by its domain; one with an unknown domain shows only in Oggi. */
+/** A kind's area by its domain; one with an unknown domain shows only in Today. */
 export const areaOf = (domain: string): DomainArea | null =>
   AREA_OF_DOMAIN[domain] ?? null;
 
@@ -82,7 +82,7 @@ const TRACKER_AREA: Record<string, DomainArea> = {
   passi: "corpo",
   acqua: "cibo",
 };
-/** Where a tracker lives: `/{area}/andamento/{tracker}`; a health kind of their own falls in Corpo. */
+/** Where a tracker lives: `/{area}/andamento/{tracker}`; a health kind of their own falls in Body. */
 export const trackerArea = (tracker: string, domain?: string): DomainArea =>
   TRACKER_AREA[tracker] ?? (domain ? areaOf(domain) : null) ?? "corpo";
 export const trackerHref = (tracker: string, domain?: string) =>

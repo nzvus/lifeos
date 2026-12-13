@@ -2,7 +2,7 @@
  * core/kinds/user.ts — the person's own trackers (V-14 «Nuovo tracker»,
  * concepts §2): what the form says (a name, a family, at a moment or with a
  * duration, up to six fields with their words and units) made into a kind
- * the same schema checks as the built-ins, so ⊕, Oggi and the entry sheet
+ * the same schema checks as the built-ins, so ⊕, Today and the entry sheet
  * treat it as one of theirs. Keys come from the words (a name «Mal di
  * testa» is `mal_di_testa`, a field «Intensità» is `intensita`), never
  * a built-in's or another of the person's. `buildUserKind` is pure; the

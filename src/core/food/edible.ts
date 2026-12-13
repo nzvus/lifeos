@@ -3,7 +3,7 @@
  * A food's values are per 100 g of what is eaten, as labels and USDA give them (a clementine:
  * peeled); he weighs it as it comes (with its peel). Its «parte edibile» is the share eaten of
  * what is weighed, in %, with its source (USDA SR's «refuse»: clementines 23 %, peel and
- * seeds). A riga's values per 100 g as weighed are every nutrient × that share — never the price
+ * seeds). A line's values per 100 g as weighed are every nutrient × that share — never the price
  * (bought with the peel) nor NOVA (a class, not an amount). With no share, nothing changes. Pure.
  */
 import Big from "big.js";
@@ -44,7 +44,7 @@ export function asWeighed<T extends Record<string, string>>(
   return out as T;
 }
 
-/** A logged line's snapshot (ADR-0007): its id, its cibo, its values per 100. */
+/** A logged line's snapshot (ADR-0007): its id, its food, its values per 100. */
 export type PastLine = {
   id: string;
   itemId: string | null;
@@ -52,13 +52,13 @@ export type PastLine = {
 };
 
 /**
- * His lines logged before a cibo had its share (Q-232 (a)): those whose snapshot still equals the
- * cibo's values per 100 g eaten, each with its values as weighed. A line already weighed (or
+ * His lines logged before a food had its share (Q-232 (a)): those whose snapshot still equals the
+ * food's values per 100 g eaten, each with its values as weighed. A line already weighed (or
  * logged with other values) differs, so running it twice changes nothing. Pure.
  */
 export function pastLinesToWeigh(
   lines: readonly PastLine[],
-  /** By cibo: its values per 100 g eaten and its share in %. */
+  /** By food: its values per 100 g eaten and its share in %. */
   foods: ReadonlyMap<string, { per100: Record<string, string>; edible: string }>,
 ): { id: string; values: Record<string, string> }[] {
   return lines.flatMap((l) => {

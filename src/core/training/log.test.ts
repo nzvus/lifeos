@@ -39,7 +39,7 @@ describe("an exercise's records (TR-23)", () => {
         [9, "40"],
       ]),
     ]);
-    // 12 × 40 is a day read in reps (TR-21 round 2, Q-443 (a)): no forza stimata; 6 × 45 = 54.
+    // 12 × 40 is a day read in reps (TR-21 round 2, Q-443 (a)): no strength stimata; 6 × 45 = 54.
     expect(r?.e1rm).toEqual({ kg: 54, day: "2026-11-07" });
     expect(r?.load).toEqual({ kg: 45, reps: 6, day: "2026-11-07" });
     // 40 kg in three sessions, 45 kg in one: «record a 40 kg» = 12.

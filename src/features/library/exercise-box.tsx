@@ -1,8 +1,8 @@
 /**
- * An esercizio's box in the Elenco (PAT-30 level 1, PAT-105; his §329: «non tutto è nelle tile…
- * le sessioni a cui appartiene e cos'altro?»). Built like a pasto's (MOD-62): its misure first —
- * andamento, record, l'ultima volta, sessioni (OBJ-45, OBJ-62, OBJ-63, TR-23, TR-24) — then its own
- * values with «Di solito» first (PAT-107, MOD-51), its schede (REL-22), the actions, and two
+ * An exercise's box in the Library (PAT-30 level 1, PAT-105; his §329: «non tutto è nelle tile…
+ * le sessioni a cui appartiene e cos'altro?»). Built like a meal's (MOD-62): its measures first —
+ * «andamento», «record», «l'ultima volta», «sessioni» (OBJ-45, OBJ-62, OBJ-63, TR-23, TR-24) — then its own
+ * values with «Di solito» first (PAT-107, MOD-51), its routines (REL-22), the actions, and two
  * halves: its sessions (REL-20) | its guide. Every fact a tile (VIS-111); a tile with a stored
  * value edits it where it is, a computed one never (his §311, PAT-13).
  */
@@ -42,7 +42,7 @@ const head = (w: string) => w.split(" (")[0]!;
 
 /**
  * Its own values as tiles (his §311, Q-51 (a); ATT-44): movimento, attrezzo, lati, riscaldamento
- * held are drop-downs; salto di carico, recupero, posizionamento held are numbers; muscoli shown.
+ * held are drop-downs; salto di carico, recovery, posizionamento held are numbers; muscoli shown.
  * «—» = not set (then learnt or from the attrezzo, TR-02).
  */
 export function exerciseFacts(x: NonNullable<Exercise["set"]>, save?: Save): Fact[] {
@@ -54,7 +54,7 @@ export function exerciseFacts(x: NonNullable<Exercise["set"]>, save?: Save): Fac
     key,
     label: W[key],
     shown: x[key] ? head(words[x[key]!] ?? x[key]!) : "—",
-    // a tap says what it is and what it changes, as a cibo's gruppo (Q-375 (a), PAT-112)
+    // a tap says what it is and what it changes, as a food's group (Q-375 (a), PAT-112)
     ...(x[key]
       ? { about: { of: key + ":" + x[key], title: head(words[x[key]!] ?? x[key]!) } }
       : {}),
@@ -112,15 +112,15 @@ export function exerciseFacts(x: NonNullable<Exercise["set"]>, save?: Save): Fac
   ];
 }
 
-/** Its schede (REL-22), most used first: each a tile with its uses. */
+/** Its routines (REL-22), most used first: each a tile with its uses. */
 const routineFacts = (rs: Exercise["routines"]): Fact[] =>
   (rs ?? []).map((r) => ({ key: r.key, label: B.routineUses(r.uses), shown: r.name }));
 
 /**
- * An esercizio (his §329–§332): shut, its movement's icon, the list's value and its voto (its
- * last session's), as a cibo; open, only its title on top, then its misure, the row of its
- * sessions — one picked, its last at first, like a cibo's marche — that session's cube zoomed on
- * it and its voto in that session, its own values (held to change them), the actions, and the
+ * An exercise (his §329–§332): shut, its movement's icon, the list's value and its score (its
+ * last session's), as a food; open, only its title on top, then its measures, the row of its
+ * sessions — one picked, its last at first, like a food's brands — that session's cube zoomed on
+ * it and its score in that session, its own values (held to change them), the actions, and the
  * halves «Guida | Usato in». Nothing twice (his §272): the picked session is the last time.
  */
 export function ExercisePlanBox({
@@ -143,7 +143,7 @@ export function ExercisePlanBox({
 }) {
   const x = r.exercise;
   const { facts, set } = x;
-  // one tile per sessione (an esercizio done twice in one is one pick)
+  // one tile per session (an exercise done twice in one is one pick)
   const sessions = (x.sessions ?? []).filter(
     (s, i, all) => s.id && all.findIndex((o) => o.id === s.id) === i,
   );
@@ -152,12 +152,12 @@ export function ExercisePlanBox({
     first: sessions[0]?.id ?? null,
     needsPick: true,
   });
-  // the picked session's voto; the last one's is the row's own meanwhile
+  // the picked session's score; the last one's is the row's own meanwhile
   const sessionScore =
     view?.voto ?? (picked === sessions[0]?.id ? entry.score : undefined);
   const ground = useReadGround(view?.ground, entry.title);
   const routines = routineFacts(x.routines);
-  // shut: icon, value and voto (his 27 Nov); open: the title alone, the voto in full below
+  // shut: icon, value and score (his 27 Nov); open: the title alone, the score in full below
   const { value, score, ...head } = entry;
   const shown: BoxEntry = open
     ? { ...head, ...(sessionScore ? { score: sessionScore } : {}) }
@@ -165,7 +165,7 @@ export function ExercisePlanBox({
   return (
     <PlanBox
       {...SHUT_ROW}
-      // its voto under the time chart: the list alone (VIS-115, round 17)
+      // its score under the time chart: the list alone (VIS-115, round 17)
       scoreList
       {...(onRename ? { onRename } : {})}
       entry={shown}
@@ -198,7 +198,7 @@ export function ExercisePlanBox({
                 },
               ]
             : []),
-          // that sessione as the gym draws it, cut to it (W-129 (24); Q-422 (a))
+          // that session as the gym draws it, cut to it (W-129 (24); Q-422 (a))
           ...(ground ? [{ slot: "cube", key: "ground:" + (picked ?? ""), ground }] : []),
         ],
         ...(set

@@ -1,5 +1,5 @@
 /**
- * A pasto's forms (PAT-04, PAT-62; change 2026-11-07-food-meal): the composer as the editor of
+ * A meal's forms (PAT-04, PAT-62; change 2026-11-07-food-meal): the composer as the editor of
  * a saved meal, new (`/cibo/pasto/nuovo`; «Parti da…» `?da=`, a copy that keeps `based_on`)
  * or its lines changed
  * (`/cibo/pasto/<id>/componi`). His foods and saved meals as choices, today's targets for the
@@ -85,8 +85,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LIST = "/cibo/elenco?vista=pasti";
 
 /**
- * `/cibo/pasto/nuovo`: «+ Nuovo pasto», «Parti da…» (`?da=`). No «Variante» any more: a pasto's
- * kin are genitori e figli (his §333, R-333; ADR-0065).
+ * `/cibo/pasto/nuovo`: «+ Nuovo pasto», «Parti da…» (`?da=`). No «Variante» any more: a meal's
+ * kin are parents e children (his §333, R-333; ADR-0065).
  */
 export const newRecipe: NewFormRender = (_back, q) => {
   const from = q["da"] && UUID.test(q["da"]) ? q["da"] : null;

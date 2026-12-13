@@ -44,7 +44,7 @@ export type Payloads = {
   restore: Record<string, never>;
   trash: Record<string, never>;
   delete: Record<string, never>;
-  /** `type` is the catalog type made, `id` the voce it is made from (MOD-14). */
+  /** `type` is the catalog type made, `id` the entry it is made from (MOD-14). */
   saveAs: { name: string };
 };
 export type ActVerb = keyof Payloads;
@@ -64,7 +64,7 @@ export type Refusal =
   | "not_found"
   | "name_taken"
   | "in_use"
-  // archived, still in a pasto or a ciclo: `detail` the pasto's name when one holds it (Q-466)
+  // archived, still in a meal or a ciclo: `detail` the meal's name when one holds it (Q-466)
   | "held";
 
 export type VerbResult =
@@ -81,7 +81,7 @@ const refuse = (refused: Refusal, detail?: string, offer?: Verb): VerbResult => 
 });
 const done = (id: string, undo: Undo | null): VerbResult => ({ ok: true, id, undo });
 
-/** One verb on one thing (PAT-24). `type` is a registry key: a catalog type or a voce kind. */
+/** One verb on one thing (PAT-24). `type` is a registry key: a catalog type or an entry kind. */
 export async function act<V extends ActVerb>(
   db: Db,
   owner: Owner,
@@ -110,14 +110,14 @@ export async function act<V extends ActVerb>(
     case "merge":
       return merge(db, owner, t, item, payload as Payloads["merge"]);
     case "archive":
-      // an archived pasto lets go of its figli, as a deleted one does (Q-447 (a), MOD-23):
+      // an archived meal lets go of its children, as a deleted one does (Q-447 (a), MOD-23):
       // restored, it comes back without its links
       for (const h of await mealHolders(db, owner, item.id))
         await detachParent(db, owner, h.id, item.id);
       return setState(db, owner, t, item, { archivedAt: new Date() }, "restore");
     case "restore":
       // one step back: a deleted thing to where it was (the archive, if it was there; Q-466 (a)),
-      // with the marche that went with it; an archived one to the lists
+      // with the brands that went with it; an archived one to the lists
       if (item.deletedAt) await restoreOwnParts(db, owner, item.id, item.deletedAt);
       return item.deletedAt
         ? setState(db, owner, t, item, { deletedAt: null }, "delete")
@@ -226,7 +226,7 @@ export function undo(db: Db, owner: Owner, u: Undo): Promise<VerbResult> {
   return act(db, owner, u.verb, u.type, u.id, u.payload);
 }
 
-/** An undo may run a verb the type does not offer on screen (create → delete of a pasto). */
+/** An undo may run a verb the type does not offer on screen (create → delete of a meal). */
 const isInverse = (verb: ActVerb, t: CatalogType) =>
   (verb === "delete" && (t.verbs.includes("create") || t.verbs.includes("startFrom"))) ||
   (verb === "restore" && (t.verbs.includes("archive") || t.verbs.includes("delete")));
@@ -513,14 +513,14 @@ async function setState(
 }
 
 /** «Elimina» an object (PAT-20): only if nothing uses it; otherwise Archivia is offered. */
-/** The items that hold this one as a line (a pasto its cibi, a figlio its genitore). */
+/** The items that hold this one as a line (a meal its foods, a child its parent). */
 const holdersOf = (db: Db, owner: Owner, id: string) =>
   db
     .select({ id: catalogParts.itemId })
     .from(catalogParts)
     .where(and(ownedBy(catalogParts, owner), eq(catalogParts.partItemId, id)));
 
-/** The figli of a pasto, by its stored lines in them; none for anything that is not a pasto. */
+/** The children of a meal, by its stored lines in them; none for anything that is not a meal. */
 async function mealHolders(db: Db, owner: Owner, id: string) {
   const holders = await holdersOf(db, owner, id);
   return holders.length > 0 && (await readRecipeFamily(db, owner)).family.has(id)
@@ -551,20 +551,20 @@ async function remove(
   const holders = await holdersOf(db, owner, item.id);
   if (used.entries + used.lines + used.plans > 0 || child)
     return refuse("in_use", undefined, "archive");
-  // held as a line by something, and not a pasto (a cibo in a pasto): refused before any change
+  // held as a line by something, and not a meal (a food in a meal): refused before any change
   if (holders.length > 0 && !(await readRecipeFamily(db, owner)).family.has(item.id))
     return refuse("in_use", undefined, "archive");
-  // a pasto that is only others' genitore: each lets it go, its foods their own (W-28, Q-117
+  // a meal that is only others' parent: each lets it go, its foods their own (W-28, Q-117
   // (a), his 30 Nov «non riesco… a eliminare… pasti perché entrano in conflitto con i
-  // genitori»); anything else held as a part (a cibo in a pasto) stays refused. Restored, the
-  // pasto comes back without its links: «+ genitore» puts one back.
+  // genitori»); anything else held as a part (a food in a meal) stays refused. Restored, the
+  // meal comes back without its links: «+ genitore» puts one back.
   for (const h of holders)
     if (!(await detachParent(db, owner, h.id, item.id)))
       return refuse("in_use", undefined, "archive");
   return setState(db, owner, t, item, { deletedAt: new Date() }, "restore");
 }
 
-/** A cibo's own parts, as its box holds them (PAT-30): its marche and their confezioni. */
+/** A food's own parts, as its box holds them (PAT-30): its brands and their packs. */
 async function ownParts(db: Db, owner: Owner, id: string, gone: Date | null = null) {
   const under = (parents: string[]) =>
     parents.length === 0
@@ -583,7 +583,7 @@ async function ownParts(db: Db, owner: Owner, id: string, gone: Date | null = nu
   return [...brands, ...(await under(brands)).map((r) => r.id)];
 }
 
-/** «Annulla» of a delete: the marche and confezioni that went with it, by its one stamp. */
+/** «Annulla» of a delete: the brands and packs that went with it, by its one stamp. */
 async function restoreOwnParts(db: Db, owner: Owner, id: string, gone: Date) {
   const ids = await ownParts(db, owner, id, gone);
   if (ids.length)
@@ -596,9 +596,9 @@ async function restoreOwnParts(db: Db, owner: Owner, id: string, gone: Date) {
 /**
  * «Elimina» from the archive (Q-466 (a), MOD-20; his W-163 (6) «non posso nemmeno eliminarli»):
  * the days' use no longer holds it — they keep its name and numbers, its row stays (ADR-0007).
- * Its marche and confezioni go with it, one stamp its «Annulla» puts back. A pasto holding it,
- * or one of its marche, as a part, or a ciclo naming it, still refuses: they would change. A
- * pasto that is only others' genitore lets them go, as `remove` (W-28). Never offers «Archivia».
+ * Its brands and packs go with it, one stamp its «Annulla» puts back. A meal holding it,
+ * or one of its brands, as a part, or a ciclo naming it, still refuses: they would change. A
+ * meal that is only others' parent lets them go, as `remove` (W-28). Never offers «Archivia».
  */
 async function removeArchived(
   db: Db,
@@ -636,7 +636,7 @@ async function removeArchived(
   return done(item.id, { verb: "restore", type: t.key, id: item.id, payload: NO });
 }
 
-/** «Salva come …» (MOD-14): a voce's lines or children become the parts of a new object. */
+/** «Salva come …» (MOD-14): an entry's lines or children become the parts of a new object. */
 async function saveAs(
   db: Db,
   owner: Owner,
@@ -713,7 +713,7 @@ async function saveAs(
   return done(id, { verb: "delete", type: t.key, id, payload: NO });
 }
 
-/** A voce: «Elimina» goes to the trash with its children; «Ripristina» brings them back. */
+/** An entry: «Elimina» goes to the trash with its children; «Ripristina» brings them back. */
 async function actOnEntry(
   db: Db,
   owner: Owner,

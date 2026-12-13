@@ -1,5 +1,5 @@
 /**
- * core/catalog/twins.ts — the one «Possibili doppioni» detector of an Elenco (PAT-43): two
+ * core/catalog/twins.ts — the one «Possibili doppioni» detector of a Library (PAT-43): two
  * objects of one type whose names are the same words once accents, case, punctuation and the
  * small words («di», «d'», «del»…) are set aside, in any order — «Burro d'arachidi» and «burro
  * di arachidi». Never a pair he said are different (`notTwins`). Pure. The food and exercise

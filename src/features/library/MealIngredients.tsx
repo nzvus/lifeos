@@ -1,11 +1,11 @@
 "use client";
 /**
- * A pasto's «Ingredienti» band in its Elenco box (his §169, §172): the kit's `IngredientTable` —
+ * A meal's «Ingredienti» band in its Library box (his §169, §172): the kit's `IngredientTable` —
  * each food once, its name's background shared out among the parents it comes from in exact
  * proportion (each parent's foods × its multiplier, MOD-23), the rest its own; its amount typed in
- * place (a total: the pasto's own part is what is left once its parents' is taken out, never
+ * place (a total: the meal's own part is what is left once its parents' is taken out, never
  * below it); a row swiped left takes its own part out. The first row turns the band into a search
- * of the cibi; a pick adds 100 g.
+ * of the foods; a pick adds 100 g.
  */
 import { useEffect, useState, type ComponentProps } from "react";
 import { F, IngredientTable, MealBox, type IngredientRow } from "@lifeos/kit";
@@ -27,7 +27,7 @@ const w = food.meal.ingredients;
 type Groups = NonNullable<NonNullable<LibraryRow["meal"]>["ingredients"]>;
 type Line = {
   f: MealFood;
-  /** Each genitore bringing it: its share, and whether it is a stored line (W-28). */
+  /** Each parent bringing it: its share, and whether it is a stored line (W-28). */
   parents: { tone: number; q: number; id: string; stored: boolean }[];
   own: number;
 };
@@ -48,8 +48,8 @@ export function ingredientLines(g: Groups): Line[] {
   return [...by.values()];
 }
 
-/** A pasto's price from its lines (W-40 zone 5): «≈ 1,20 €», and how many lines have none. */
-/** A line's total: what its genitori bring and its own. */
+/** A meal's price from its lines (W-40 zone 5): «≈ 1,20 €», and how many lines have none. */
+/** A line's total: what its parents bring and its own. */
 const totalOf = (l: Line) => l.parents.reduce((a, p) => a + p.q, 0) + l.own;
 /** A line's cost in cents, from its price per 100 (W-40 zone 5); null where it has none. */
 const lineCents = (l: Line) =>
@@ -70,7 +70,7 @@ export function mealPrice(ingredients: Groups): {
     v: "≈ " + F.num(Math.round(priced) / 100, "€"),
     w: missing ? missing + " senza prezzo" : "",
     shares: cs.map((c) => c ?? 0),
-    // each riga's cost, named: the € tile's own tiles (Q-469 (S))
+    // each line's cost, named: the € tile's own tiles (Q-469 (S))
     costs: cs.map((c, i) => ({
       label: lines[i]!.f.name,
       shown: c === null ? "—" : F.num(c / 100, "€"),
@@ -78,17 +78,17 @@ export function mealPrice(ingredients: Groups): {
   };
 }
 
-/** A pasto's stati in its Elenco box: its cibi's, read on open, and each riga's pick held. */
+/** A meal's preps in its Library box: its foods's, read on open, and each line's pick held. */
 type MealPreps = {
   prepsOf: Record<string, PrepsOf>;
   row: ReturnType<typeof usePrepsRows>;
 };
 
 /**
- * A saved pasto's box in the Elenco with its stati (Q-410 (a)): its own righe's cibi with their
- * stati read when the box opens (W-10: never with the list) and again when a cibo joins or
- * leaves or a preset changes. Keeping and warming are picked riga by riga, never for the whole
- * pasto (his W-102, 6 Dec; PAT-113).
+ * A saved meal's box in the Library with its preps (Q-410 (a)): its own lines's foods with their
+ * preps read when the box opens (W-10: never with the list) and again when a food joins or
+ * leaves or a preset changes. Keeping and warming are picked line by line, never for the whole
+ * meal (his W-102, 6 Dec; PAT-113).
  */
 export function LibraryMealBox({
   id,
@@ -100,7 +100,7 @@ export function LibraryMealBox({
   id: string;
   groups: Groups | undefined;
   server: VerbServer["kin"];
-  /** Its «Ingredienti» band, given its stati; none: no two halves. */
+  /** Its «Ingredienti» band, given its preps; none: no two halves. */
   table?: Omit<ComponentProps<typeof MealIngredients>, "stati" | "id" | "ingredients">;
 }) {
   const [open, setOpen] = useState(false);
@@ -109,7 +109,7 @@ export function LibraryMealBox({
   const setPreps = server?.stati;
   const readPreps = setPreps ? server.prepsOf : undefined;
   const own = groups ? ingredientLines(groups).filter((l) => l.parents.length === 0) : [];
-  // what the read rests on: its own righe and their presets
+  // what the read rests on: its own lines and their presets
   const stamp = own.map((l) => l.f.key + "=" + (l.f.stati?.join("+") ?? "")).join(",");
   useEffect(() => {
     if (!open || !readPreps || !stamp) return;
@@ -148,15 +148,15 @@ export function MealIngredients({
   said,
   stati: preps,
 }: {
-  /** Its cibi's stati and each riga's pick, held by its box (`PastoBox`); none: no stati. */
+  /** Its foods's preps and each line's pick, held by its box (`PastoBox`); none: no preps. */
   stati?: MealPreps;
   /** «Salvato · Annulla» after a change, its undo given (PAT-13, PAT-21). */
   said?: (undo: () => void) => void;
   id: string;
   ingredients: Groups;
-  /** The cibi «+» offers, read when it opens (`LineAdd`, PAT-109); none: no «+». */
+  /** The foods «+» offers, read when it opens (`LineAdd`, PAT-109); none: no «+». */
   readFoods?: ReadLines | undefined;
-  /** Each cibo's marche by its id, for a line's marca held (his §311, Q-51 (a)). */
+  /** Each food's brands by its id, for a line's brand held (his §311, Q-51 (a)). */
   brandsOf?: ReadonlyMap<string, BrandChoices>;
   server: NonNullable<VerbServer["kin"]>;
 }) {
@@ -189,15 +189,15 @@ export function MealIngredients({
     };
   });
   const byKey = new Map(lines.map((l) => [l.f.key, l]));
-  // what the pasto stores for a food: the total less what its stored genitori bring (a genitore
-  // only found by MOD-23's rule is not a line: its share is in the pasto's own line)
+  // what the meal stores for a food: the total less what its stored parents bring (a parent
+  // only found by MOD-23's rule is not a line: its share is in the meal's own line)
   const fromStored = (l: Line) =>
     l.parents.filter((p) => p.stored).reduce((a, p) => a + p.q, 0);
   const storedNow = (l: Line) => totalOf(l) - fromStored(l);
   /**
-   * A food set to a total (0: taken out). Under what its stored genitori bring, they are let go
-   * first — their foods become the pasto's own, the link ends (his W-28, Q-117 (a), 30 Nov) —
-   * then the food takes the total. No «Annulla» for a genitore let go: «+ genitore» brings it back.
+   * A food set to a total (0: taken out). Under what its stored parents bring, they are let go
+   * first — their foods become the meal's own, the link ends (his W-28, Q-117 (a), 30 Nov) —
+   * then the food takes the total. No «Annulla» for a parent let go: «+ genitore» brings it back.
    */
   async function setTotal(l: Line, total: number) {
     const holding = l.parents.filter((p) => p.stored);
@@ -215,7 +215,7 @@ export function MealIngredients({
     if (!(await server.food(id, key, to))) return;
     said?.(() => void server.food(id, key, was > 0.05 ? +was.toFixed(1) : null));
   }
-  // its own line on another of its cibo's marche, or none; a parent's line changes in the parent
+  // its own line on another of its food's brands, or none; a parent's line changes in the parent
   function brandChoice(l: Line): Partial<IngredientRow> {
     const [foodKey, product] = l.f.key.split(":") as [string, string | undefined];
     const b = brandsOf?.get(foodKey) ?? { marche: [] };
@@ -233,11 +233,11 @@ export function MealIngredients({
         label: w.brand(l.f.name),
         value,
         options,
-        // its preset stati under the choices: a tap saves it on the pasto's line with no toast, a
+        // its preset preps under the choices: a tap saves it on the meal's line with no toast, a
         // second tap undoes it (Q-410 (a), PAT-113)
         ...(st && setPreps && prepsRow
           ? {
-              // the ricetta's own kind only: how each riga is made (Q-456 (a))
+              // the ricetta's own kind only: how each line is made (Q-456 (a))
               stati: prepsRow(
                 l.f.key,
                 l.f.name,
@@ -253,7 +253,7 @@ export function MealIngredients({
         save: async (v) => {
           const { product: p, pack: f } = brandOf(v);
           if (!(await brand(id, l.f.key, p, f))) return food.brands.gone;
-          // «Annulla»: the line, now under the new marca and pack, goes back to the old ones
+          // «Annulla»: the line, now under the new brand and pack, goes back to the old ones
           said?.(
             () => void brand(id, p ? foodKey + ":" + p : foodKey, product ?? null, was),
           );

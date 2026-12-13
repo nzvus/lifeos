@@ -28,7 +28,7 @@ describe("a ciclo's step he no longer does (PL-52)", () => {
         on("2026-10-" + d, i % 2 ? "push" : "pull"),
       ),
     ];
-    // three turns (6 sessioni of the 2 other steps): not yet
+    // three turns (6 sessions of the 2 other steps): not yet
     expect(labels(done)).toEqual([]);
     const more = [...done, on("2026-11-03", "push"), on("2026-11-05", "pull")];
     expect(labels(more)).toEqual([["Legs", 8, "2026-10-20"]]);
@@ -52,7 +52,7 @@ describe("a ciclo's step he no longer does (PL-52)", () => {
         on("2026-10-" + d, "push"),
       ),
     ];
-    // only Push for 8 sessioni: both other steps had 4 turns
+    // only Push for 8 sessions: both other steps had 4 turns
     expect(labels(done)).toEqual([
       ["Legs", 8, null],
       ["Pull", 8, null],
@@ -65,7 +65,7 @@ describe("a ciclo's step he no longer does (PL-52)", () => {
     );
     expect(labels(done, { ...cycle, advance: "date" })).toEqual([]);
     expect(labels(done, { ...cycle, steps: [steps[0]!, steps[2]!] })).toEqual([]);
-    // the same scheda on two steps is one thing: neither is «another» for the other
+    // the same routine on two steps is one thing: neither is «another» for the other
     const twice = [steps[0]!, { position: 1, keys: ["push"], label: "Push" }];
     expect(labels(done, { ...cycle, steps: twice })).toEqual([]);
   });

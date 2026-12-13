@@ -1,9 +1,9 @@
 /**
  * «Salva come giornata tipo» (proposal §28, his «yc» on Q1 (a), 15 Nov): a ciclo's step is a
- * giornata tipo — its blocchi «nel ciclo» are its lines, each with its own time and of any type
- * (Q-18 (a); `dayBlocks` plans them on the step's days). This writes a day's voci into the step
- * due that day: each voce becomes a blocco «nel ciclo» holding what it is of (a pasto, a scheda,
- * a percorso, else its type) at its time. What the step already holds is skipped, and one object
+ * day type — its blocchi «nel ciclo» are its lines, each with its own time and of any type
+ * (Q-18 (a); `dayBlocks` plans them on the step's days). This writes a day's entries into the step
+ * due that day: each entry becomes a blocco «nel ciclo» holding what it is of (a meal, a routine,
+ * a route, else its type) at its time. What the step already holds is skipped, and one object
  * or type is one line (eight glasses of water are one «Acqua»).
  */
 import { and, eq, inArray } from "drizzle-orm";
@@ -38,14 +38,14 @@ export async function saveDayToStep(
   p: {
     cycleId: string;
     position: number;
-    /** The day's voci, in order of time. */
+    /** The day's entries, in order of time. */
     entryIds: readonly string[];
     timeZone: string;
     /** A type's word, for a line of a type («Acqua»); an object's line takes its name. */
     nameOf: (kind: string) => string;
     /** The area of a type, for its line (blocco `area`, required). */
     areaOf: (kind: string) => string;
-    /** A voce held as an object made for it (a meal of foods saved as a pasto), by voce id. */
+    /** An entry held as an object made for it (a meal of foods saved as a meal), by entry id. */
     objects?: ReadonlyMap<string, { id: string; name: string }>;
     /** The step's name as shown («Legs»): a step named by what it held keeps it. */
     label?: string;
@@ -84,8 +84,8 @@ export async function saveDayToStep(
         .update(cycleSteps)
         .set({ label: p.label })
         .where(and(ownedBy(cycleSteps, owner), eq(cycleSteps.id, step.id)));
-    // A step holding its scheda directly (as his older cicli do) would stop planning it once
-    // it holds blocchi (PL-30): the scheda goes into its blocco «nel ciclo» first, as the
+    // A step holding its routine directly (as his older cicli do) would stop planning it once
+    // it holds blocchi (PL-30): the routine goes into its blocco «nel ciclo» first, as the
     // ciclo's editor does (Q-18 (a)).
     const direct = await tx
       .select({ position: cycleStepItems.position, itemId: cycleStepItems.itemId })
@@ -153,7 +153,7 @@ export async function saveDayToStep(
     for (const id of heldIds) {
       const objs = parts.filter((x) => x.itemId === id).map((x) => x.partItemId);
       if (objs.length) seen.add("item:" + objs.join(","));
-      // A blocco holding a scheda alone also covers the scheda itself (the step's session).
+      // A blocco holding a routine alone also covers the routine itself (the step's session).
       for (const o of objs) seen.add("item:" + o);
       const kind = values.find((v) => v.itemId === id && v.field === "kind")?.text;
       if (kind) {

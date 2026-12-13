@@ -1,7 +1,7 @@
 /**
- * A percorso's box in the Elenco (PAT-30 level 1, PAT-108; his W-22: «i percorsi vanno ripensati
+ * A route's box in the Library (PAT-30 level 1, PAT-108; his W-22: «i percorsi vanno ripensati
  * alla tile»; Q-100 (a), his «yc» 29 Nov). Shut: its drawing, its name, how often he took it
- * (ATT-113). Open: its modo and its three numbers — km, durata, a piedi (ATT-88…91) — each a
+ * (ATT-113). Open: its way and its three numbers — km, duration, a feet (ATT-88…91) — each a
  * tile changed where it is (PAT-13, his §311: held, a drop-down or a number), then one actions
  * row with its map. No sentence (VIS-111).
  */
@@ -60,12 +60,12 @@ export function routeFacts(r: RouteRow, save?: Save): Fact[] {
   ];
 }
 
-/** A percorso's closed box: its icon by mode, its name, its uses (his §346); also «Unisci»'s rows. */
+/** A route's closed box: its icon by mode, its name, its uses (his §346); also «Unisci»'s rows. */
 export const routeEntry = (r: RouteRow): BoxEntry => ({
   fam: "train",
   of: { kind: "trip", sub: r.mode },
   title: r.name,
-  // the uses as the value, as a scheda's and an esercizio's (his §346)
+  // the uses as the value, as a routine's and an exercise's (his §346)
   value: F.plural(r.uses, "volta", "volte"),
 });
 

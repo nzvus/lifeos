@@ -1,4 +1,4 @@
-/** `/oggi/{type}/{id}/componi` (PAT-04, PAT-62): Oggi's types with lines (a ciclo's steps). */
+/** `/oggi/{type}/{id}/componi` (PAT-04, PAT-62): Today's types with lines (a ciclo's steps). */
 import { composeRoute } from "../../../../[area]/[type]/[id]/compose-route";
 
 export default async function TodayComposeRoute({

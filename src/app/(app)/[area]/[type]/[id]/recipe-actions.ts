@@ -28,7 +28,7 @@ import { logNow } from "@/app/(app)/oggi/[[...day]]/actions";
 
 const NO_FOOD = "Aggiungi almeno un ingrediente, o scrivi una stima.";
 
-/** `id`: the pasto being changed, whose longer old name may stay (the name cap, §158). */
+/** `id`: the meal being changed, whose longer old name may stay (the name cap, §158). */
 async function read(prev: MealState, data: FormData, id?: string) {
   const owner = await requireOwner();
   const db = await getDb();
@@ -92,7 +92,7 @@ export async function replaceSaved(
 }
 
 /**
- * «Registra» on a pasto salvato's page: logged now by the one verb (PAT-60, Q-178 (a)), then Oggi,
+ * «Registra» on a meal saved's page: logged now by the one verb (PAT-60, Q-178 (a)), then Today,
  * whose `?fatto` toast says it with «Annulla» (capture.md §6); refused, its page again.
  */
 export async function logRecipeNow(id: string): Promise<void> {

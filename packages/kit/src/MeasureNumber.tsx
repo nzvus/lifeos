@@ -1,6 +1,6 @@
 "use client";
 /**
- * A misura's number edited where it is (PAT-13; his §197: «la modifica in place dei macro»): a
+ * A measure's number edited where it is (PAT-13; his §197: «la modifica in place dei macro»): a
  * long press (his §241 (e), `useHold`; the keyboard: Enter or the menu key) turns it into a field
  * with its value — a tap is the tile's own (it picks); Enter or leaving saves through `save`, which answers
  * a refusal (kept in the field, marked) or null; Esc puts it back. The caller says «Salvato ·
@@ -108,7 +108,7 @@ export function MeasureNumber({
 }
 
 /**
- * A misura's tile as a button (a cell, a macro's ring, W-46 Q-213 (a)): a tap is the caller's
+ * A measure's tile as a button (a cell, a macro's ring, W-46 Q-213 (a)): a tap is the caller's
  * (it picks); with an editor, a long press turns its number into a field (`editing`), the tile
  * then a group, since a field cannot sit in a button.
  */
@@ -132,7 +132,7 @@ export function useMeasureHold(editor: { value: number } | null) {
 }
 
 /**
- * A misura's cell (his §172, §197): a button that picks it; editable, a long press makes its
+ * A measure's cell (his §172, §197): a button that picks it; editable, a long press makes its
  * number a field where it is (his §241 (e)), the cell then a group (a field cannot sit in a button).
  */
 export function MeasureCell({
@@ -162,7 +162,7 @@ export function MeasureCell({
     save: (n: number) => Promise<string | null>;
   } | null;
   /**
-   * A second number after a slash (zuccheri under carboidrati, saturi under grassi; W-40 zone 4):
+   * A second number after a slash (sugars under carbs, saturi under fat; W-40 zone 4):
    * held, the cell opens its own number as a field and this one as a number held in turn.
    */
   under?: {

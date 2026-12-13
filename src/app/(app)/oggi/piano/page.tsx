@@ -1,8 +1,8 @@
 /**
- * Oggi · Piano (PAT-97, proposal §42–§43): what repeats in every area — the same page as an
- * area's Piano. No days: every day lives in Oggi (his 15 Nov «in piano a questo punto è inutile
+ * Today · Piano (PAT-97, proposal §42–§43): what repeats in every area — the same page as an
+ * area's Piano. No days: every day lives in Today (his 15 Nov «in piano a questo punto è inutile
  * avere le giornate o cose simili»). An old link to a day here (`?giorno=`) opens that day in
- * Oggi.
+ * Today.
  */
 import { redirect } from "next/navigation";
 import { PlanList } from "../../[area]/piano/plan-list";

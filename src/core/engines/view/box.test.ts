@@ -1,4 +1,4 @@
-// PAT-30, VIS-40 (Deliver ③, `round-1.md` D1): one Box for every voce, object and obiettivo; its
+// PAT-30, VIS-40 (Deliver ③, `round-1.md` D1): one Box for every entry, object and goal; its
 // levels are the Level column of docs/spec/orca/attributes.md, and the code stays equal to it.
 import fs from "node:fs";
 import path from "node:path";
@@ -25,7 +25,7 @@ function rows(file: string): Record<string, string>[] {
 }
 
 const objects = new Map(rows("objects.md").map((o) => [o.ID!, o]));
-/** The rows a Box draws: voci, objects, and the obiettivo (the one reference with a card, D1). */
+/** The rows a Box draws: entries, objects, and the goal (the one reference with a card, D1). */
 const boxed = rows("attributes.md").flatMap((r): Record<string, string>[] => {
   const o = objects.get(r.Object!)!;
   if (r.Object === "OBJ-58") return [{ ...r, key: GOAL }];
@@ -77,7 +77,7 @@ describe("boxPlan (PAT-30): closed, open in place, the page", () => {
       "kcal",
       "macros",
       "score",
-      // what every voce has (OBJ-79, proposal §359): after the pasto's own
+      // what every entry has (OBJ-79, proposal §359): after the meal's own
       "status",
       "estimate",
       "origin",

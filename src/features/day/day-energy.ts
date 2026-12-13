@@ -1,7 +1,7 @@
 /**
  * The day card's energy data (W-47 task 4; PRD-23, MOD-63, MOD-65, FD-21): from what the day
  * page already reads, the kit's `EnergyData` (the two bars) and `DayHoursData` (the hours). One
- * source for both: the consumo's pieces are `dayHours`'s tags (`DAY_TAGS`), so the bar's parts
+ * source for both: the use's pieces are `dayHours`'s tags (`DAY_TAGS`), so the bar's parts
  * are the hours' pieces at the day's end (totals = parts). Sessions still planned add to
  * «allenamento» from now to the day's end, as `daySpend` counts them.
  */
@@ -12,7 +12,7 @@ import { daySpend, type DayNow, type Tune } from "./burn";
 
 /** kcal in a kg of body weight lost (FD-21's ρ; Hall 2008, ≈ 7 700 for fat-dominant loss). */
 const RHO = 7700;
-/** kcal per gram, for each pasto's macro split (Atwater; fibre ≈ 2). */
+/** kcal per gram, for each meal's macro split (Atwater; fibre ≈ 2). */
 const KCAL_PER_G = { protein: 4, carbs: 4, fat: 9, fiber: 2 } as const;
 const STEP = 15;
 
@@ -72,7 +72,7 @@ function piecesOf(
     return { key: t, ...PIECE[t], pts };
   });
   // planned sessions: their own piece after «allenamento», spread from now to the day's end and
-  // hatched as a previsto (VIS-22, his Q-248 (a)); totals = parts as before
+  // hatched as a planned (VIS-22, his Q-248 (a)); totals = parts as before
   if (extra > 0) {
     const pts: [number, number][] = [];
     for (let m = fr.at; m <= fr.end; m += STEP)

@@ -47,7 +47,7 @@ describe("a cibo with marche reads their values (ADR-0068, W-188)", () => {
     );
     expect(out.values.get("milk")).toEqual({ calcium: "120" });
     expect(out.sources.get("milk")).toEqual({ calcium: "label" });
-    // a marca not asked is not sent
+    // a brand not asked is not sent
     expect(out.values.has("lidl")).toBe(false);
   });
 

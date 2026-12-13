@@ -120,7 +120,7 @@ export const fieldSchema = z
     /** The question it answers, when not its reading's default (MOD-58). */
     question: z.enum(QUESTIONS).optional(),
     /**
-     * A reading of a running total (MOD-65 «by reading»; passi, BD-40): several voci a day are
+     * A reading of a running total (MOD-65 «by reading»; steps, BD-40): several entries a day are
      * never summed — the largest, the last one read, is the day's.
      */
     running: z.boolean().optional(),
@@ -159,7 +159,7 @@ export const kindSchema = z
     key,
     /** The person's own name for it (a user kind: the row's `name`). */
     name: z.string().min(1).max(40).optional(),
-    /** His other words for it, searched with its name (Q-271 (a): «peso» finds the pesata). */
+    /** His other words for it, searched with its name (Q-271 (a): «peso» finds the weighIn). */
     aliases: z.array(z.string().min(1).max(40)).max(8).optional(),
     family: z.enum(FAMILIES),
     /** What it is (MOD-57); a built-in says it, a tracker takes its family's. */
@@ -182,7 +182,7 @@ export const kindSchema = z
     advised: z.array(advisedSchema).default([]),
     /**
      * Put away (MOD-02, Q-85 (a); his «yc», 29 Nov): he does not use it, so no place offers it —
-     * not the add, not a filter, not a list. Its voci, its code and its tests stay; a voce already
+     * not the add, not a filter, not a list. Its entries, its code and its tests stay; an entry already
      * logged still shows on its day. It comes back by deleting this word.
      */
     away: z.boolean().optional(),

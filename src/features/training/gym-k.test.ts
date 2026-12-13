@@ -53,7 +53,7 @@ describe("gym round K data (PAT-63, W-108 (6))", () => {
   });
 
   it("a working pausa wears TR-63's verdict, a warm-up's TR-12's band (Q-352 (a), Q-353 (a))", () => {
-    // nella fascia 60 s – 3 min, whatever was planned
+    // «nella fascia» 60 s – 3 min, whatever was planned
     expect(restJudged(60, 90)).toBe("good");
     expect(restJudged(150, 90)).toBe("good");
     expect(restJudged(180, 60)).toBe("good");
@@ -110,13 +110,13 @@ describe("gym round K data (PAT-63, W-108 (6))", () => {
   });
 
   it("a serie that reached his best and the keys under the plan are marks, never numbers (Q-432 (a), PAT-63, TR-23)", () => {
-    // his most reps at 40 kg were 11: the first serie reached it, the second did not
+    // his most reps at 40 kg were 11: the first set reached it, the second did not
     const mine = { ...part, records: { "40": 11, "20": 15 } };
     const bars = setBars(mine, { work: 90, warm: 60 }, false, {
       aim: { reps: 12, load: "40" },
     });
     expect(bars.map((b) => b.reached)).toEqual([undefined, true, undefined, undefined]);
-    // the serie to do stands on 11: it would reach his best — and is one short of the plan's 12
+    // the set to do stands on 11: it would reach his best — and is one short of the plan's 12
     expect(bars[3]!.reach).toBe(true);
     expect(bars.map((b) => b.keyed)).toEqual([undefined, undefined, undefined, "fair"]);
     // on the plan: no colour; with no history at that load: no star
@@ -142,7 +142,7 @@ describe("gym round K data (PAT-63, W-108 (6))", () => {
 
   it("the last time stands beside a serie of its own kind, by its kilos (W-129 (6), (26), PAT-63)", () => {
     // today two warm-ups, the last time one: by place alone the second warm-up took the
-    // last time's first working serie
+    // last time's first working set
     const two = {
       ...part,
       sets: [part.sets[0]!, { ...part.sets[0]!, load: "30" }, ...part.sets.slice(1)],
@@ -175,7 +175,7 @@ describe("gym round K data (PAT-63, W-108 (6))", () => {
     const bars = setBars(part, { work: 90, warm: 60 });
     expect(bars[0]!.gap).toBeUndefined();
     expect(bars[1]!.gap).toMatchObject({ done: true, judged: "good", shown: "1′" });
-    // 150 s after a working serie planned at 90: nella fascia (TR-63), no longer red
+    // 150 s after a working set planned at 90: «nella fascia» (TR-63), no longer red
     expect(bars[2]!.gap).toMatchObject({ done: true, judged: "good" });
     expect(bars[3]!.gap).toMatchObject({ done: false, shown: "1,5′" });
     expect(bars[3]!.done).toBe(false);
@@ -244,12 +244,12 @@ describe("gym round K data (PAT-63, W-108 (6))", () => {
       { done: true, judged: "good", foot: "11" },
       { done: false, foot: "9" },
     ]);
-    // an esercizio of both sides together: no halves
+    // an exercise of both sides together: no halves
     expect(setBars(part, { work: 90, warm: 60 }).every((b) => !b.halves)).toBe(true);
   });
 
   it("a count's tile knows its side: sx to his first tap, dx from the change on; a lit pair sx then dx (Q-434 (a), TR-13, W-129 (27))", () => {
-    // the serie of now on an esercizio a side at a time, by `sideStage`
+    // the set of now on an exercise a side at a time, by `sideStage`
     expect(stepSide("reps", false, null)).toBe("sx");
     expect(stepSide("reps", false, 1)).toBe("sx");
     expect(stepSide("reps", false, 0)).toBe("dx");
@@ -263,7 +263,7 @@ describe("gym round K data (PAT-63, W-108 (6))", () => {
   });
 
   it("the change of esercizio is a pausa too: a block before the first serie, measured or to do (PAT-63; W-129 (8))", () => {
-    // a serie of another esercizio came before: its wait measured, judged against the change
+    // a set of another exercise came before: its wait measured, judged against the change
     const done = setBars(part, { work: 90, warm: 60, change: 120, first: 130 });
     expect(done[0]!.gap).toMatchObject({ done: true, judged: "good", shown: "2,2′" });
     // not begun yet: the planned change, hatched
@@ -272,7 +272,7 @@ describe("gym round K data (PAT-63, W-108 (6))", () => {
       { work: 90, warm: 60, change: 120, first: null },
     );
     expect(todo[0]!.gap).toMatchObject({ done: false, shown: "2′" });
-    // the sessione's first esercizio: nothing before it
+    // the session's first exercise: nothing before it
     expect(setBars(part, { work: 90, warm: 60 })[0]!.gap).toBeUndefined();
     const t = { warmupRestS: 60, transitionS: 120 };
     const a = { done: [{ restBeforeS: null }] };

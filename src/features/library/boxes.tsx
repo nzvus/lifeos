@@ -1,6 +1,6 @@
 "use client";
 /**
- * The Elenco's things as the one `PlanBox` (Deliver ③, §132): each type gives only its data, by
+ * The Library's things as the one `PlanBox` (Deliver ③, §132): each type gives only its data, by
  * slot key; `planBox` checks and shapes it, the kit draws it (PAT-30, PAT-108). Replaces the
  * per-type `FoodBox` and `ExerciseBox` (undo: them, in git before §132).
  */
@@ -56,7 +56,7 @@ const W = foodWords.brands;
  * limits, NOVA, its price, its packs, its group.
  */
 type Packs = NonNullable<Product["packs"]>;
-/** A marca's packs changed in place (his §221): one added, or one's size. */
+/** A brand's packs changed in place (his §221): one added, or one's size. */
 type PackSave = {
   add: (size: number) => Promise<string | null>;
   set: (formatId: string, size: number) => Promise<string | null>;
@@ -77,7 +77,7 @@ function facts(
     shown: v[k] !== undefined ? F.num(v[k], unit) : "—",
     ...(save ? { edit: { value: v[k] ?? 0, save: (n: number) => save(k, n) } } : {}),
   });
-  // zuccheri, saturi and sale sit with the macros now (W-40 zone 4)
+  // sugars, saturi and sale sit with the macros now (W-40 zone 4)
   return [
     label("nova", W.facts.nova, ""),
     // the share eaten of what he weighs (FD-09): «—» is all of it
@@ -92,8 +92,8 @@ function facts(
         ? { edit: { value: perKg ?? 0, save: (n: number) => save("cents", n * 10) } }
         : {}),
     },
-    // a marca: each pack its tile, its size changed in place, «+» at their head adds one (his §221);
-    // the cibo itself: all its marche's packs, shown
+    // a brand: each pack its tile, its size changed in place, «+» at their head adds one (his §221);
+    // the food itself: all its brands's packs, shown
     ...(pack
       ? [
           // «+» first, before the packs it adds to (VIS-110: never at the end)
@@ -154,7 +154,7 @@ function facts(
             key: "group",
             label: W.facts.group,
             shown: group.word,
-            // a tap says what the gruppo is and what it changes (Q-304 (a))
+            // a tap says what the group is and what it changes (Q-304 (a))
             ...(group.key
               ? { about: { of: "group:" + group.key, title: group.word } }
               : {}),
@@ -163,7 +163,7 @@ function facts(
                   choose: {
                     value: group.key,
                     options: GROUPS,
-                    // each gruppo's «cos'è» in the row (Q-507 (C))
+                    // each group's «cos'è» in the row (Q-507 (C))
                     of: "group",
                     save: group.save,
                   },
@@ -175,7 +175,7 @@ function facts(
   ];
 }
 
-/** A cibo's group: its key, its word, its save (Q-51 (a)). */
+/** A food's group: its key, its word, its save (Q-51 (a)). */
 type Group = {
   key: string;
   word: string;
@@ -215,7 +215,7 @@ function usualFacts(
   ];
 }
 
-/** «Nutrienti» (the misura picked, in depth) | «Usato in» (the pasti with it), his §217. */
+/** «Nutrienti» (the measure picked, in depth) | «Usato in» (the meals with it), his §217. */
 /** The focus views' keys → the catalog's fields: «micro:vitD», «kind:fiber:pectin» (his §224). */
 const estimateField = (key: string): string | null => {
   const [kind, a, b] = key.split(":");
@@ -228,7 +228,7 @@ function halves(
   x: Shown,
   used: Used | undefined,
   unit: string,
-  /** Each kind and micro changed in place on this cibo or marca (his §224). */
+  /** Each kind and micro changed in place on this food or brand (his §224). */
   saveEstimate?: (field: string, value: number) => Promise<string | null>,
 ): PlanHalves {
   const edit = saveEstimate
@@ -307,10 +307,10 @@ export function doubtWords(d: Doubt): string {
   }
 }
 
-/** A cibo with no barcode band asks nothing (the hook is always there, the band not). */
+/** A food with no barcode band asks nothing (the hook is always there, the band not). */
 const noLookup = (): Promise<BarcodeAnswer> => Promise.resolve({ status: "missing" });
 
-/** A misura's cell key → its field in the catalog (MOD-01; the kit says «fiber»). */
+/** A measure's cell key → its field in the catalog (MOD-01; the kit says «fiber»). */
 const FIELD: Record<string, string> = {
   kcal: "kcal",
   protein: "protein",
@@ -320,7 +320,7 @@ const FIELD: Record<string, string> = {
 };
 type Save = (key: string, value: number) => Promise<string | null>;
 /**
- * Its misure per 100 — kcal, the four macros, Micro — picked like a pasto's and linked to its voto
+ * Its measures per 100 — kcal, the four macros, Micro — picked like a meal's and linked to its score
  * (§200); with `save`, the picked one's number edited in place (his §197, PAT-13).
  */
 const measures = (
@@ -332,7 +332,7 @@ const measures = (
 });
 
 /**
- * A cibo: its nutrients and NOVA; with marche, each a variant with its own number, voto and slots,
+ * A food: its nutrients and NOVA; with brands, each a variant with its own number, score and slots,
  * the one picked by `pickProduct` on at first (his 20 Nov, §130).
  */
 export function FoodPlanBox({
@@ -356,29 +356,29 @@ export function FoodPlanBox({
   onOpen,
   stamp,
 }: {
-  /** The bin of a held marca or confezione, by its id; its name for the toast (Q-463 (M1)). */
+  /** The bin of a held brand or confezione, by its id; its name for the toast (Q-463 (M1)). */
   onBin?: (which: "brand" | "pack", id: string, name: string) => void;
-  /** Its box read when it opens (W-10): nutrients, «Usato in», doubts, each marca's. */
+  /** Its box read when it opens (W-10): nutrients, «Usato in», doubts, each brand's. */
   onOpen?: () => Promise<FoodView | null>;
   /** The page's render: a save refreshes the page, and an open box reads itself again. */
   stamp?: string;
-  /** Its group picked in place (Q-51 (a)): by the cibo's id; a refusal, or null. */
+  /** Its group picked in place (Q-51 (a)): by the food's id; a refusal, or null. */
   onGroup?: (foodId: string, group: string) => Promise<string | null>;
   /** A long press on the title renames it (his §241 (e)): a refusal, or null. */
   onRename?: (name: string) => Promise<string | null>;
-  /** A long press on a marca's tile renames it (his §311): by its id; a refusal, or null. */
+  /** A long press on a brand's tile renames it (his §311): by its id; a refusal, or null. */
   onRenameBrand?: (id: string, name: string) => Promise<string | null>;
   /** The barcode band's lookup and «Aggiungi come marca» (his §226). */
   onCode?: Pick<NonNullable<VerbServer["brand"]>, "lookup" | "fromCode" | "offer">;
-  /** A kind or micro per 100 typed in place, on the cibo or the marca (his §224). */
+  /** A kind or micro per 100 typed in place, on the food or the brand (his §224). */
   onEstimate?: (
     itemId: string,
     field: string,
     value: number | null,
   ) => Promise<string | null>;
-  /** How the cibo is bought, set on it (W-141 M2). */
+  /** How the food is bought, set on it (W-141 M2). */
   onStart?: (foodId: string, start: string) => Promise<string | null>;
-  /** A marca's packs in place (his §221). */
+  /** A brand's packs in place (his §221). */
   onPack?: Pick<NonNullable<VerbServer["brand"]>, "addPack"> & {
     /** `before`: the grams it had, for the toast's «Annulla». */
     setPack: (
@@ -398,12 +398,12 @@ export function FoodPlanBox({
     type: string,
     id: string,
     key: string,
-    /** null: the field removed (a confezione typed equal to its marca, Q-194 (a)). */
+    /** null: the field removed (a confezione typed equal to its brand, Q-194 (a)). */
     value: number | null,
   ) => Promise<string | null>;
-  /** Each criterion's misure (its voto is a pasto's, §198). */
+  /** Each criterion's measures (its score is a meal's, §198). */
   sources?: Record<string, string[]>;
-  /** «+» on its marche (§197): a new one named so, from the most used; a refusal, or null. */
+  /** «+» on its brands (§197): a new one named so, from the most used; a refusal, or null. */
   onAddBrand?: (
     foodId: string,
     name: string,
@@ -470,7 +470,7 @@ export function FoodPlanBox({
         : null,
     {
       ...(buy ? { buy } : {}),
-      // a stato off for this cibo (W-141 M3): a hold on its tile, and on again
+      // a prep off for this food (W-141 M3): a hold on its tile, and on again
       ...(onEstimate && r.foodId
         ? {
             off: (key: string, off: boolean) =>
@@ -494,13 +494,13 @@ export function FoodPlanBox({
           ...(onGroup && r.foodId ? { save: (g: string) => onGroup(r.foodId!, g) } : {}),
         }
       : undefined;
-  // each marca keeps its colour while a preview adds one: the new one's last (Q-464)
+  // each brand keeps its colour while a preview adds one: the new one's last (Q-464)
   const order = [
     ...(r.products ?? []).map((p) => p.key).sort(),
     ...ps.filter((p) => cp.isNew(p.key)).map((p) => p.key),
   ];
   const variant = (p: Product) => {
-    // a marca not written yet (a barcode's preview, Q-464 (P1)): no key of it writes
+    // a brand not written yet (a barcode's preview, Q-464 (P1)): no key of it writes
     const pid = cp.isNew(p.key) ? undefined : p.id;
     const shown =
       view?.products[p.key] ??
@@ -512,7 +512,7 @@ export function FoodPlanBox({
       tint: brandTint(order.indexOf(p.key)),
       // said once (Q-436 (a)): not where a confezione of it is priced
       ...(brandSaysPerKg(p) ? { meta: F.num(p.perKg!, "€") + "/kg" } : {}),
-      // its € tile (Q-237 (a)): what his usual amount of this marca costs
+      // its € tile (Q-237 (a)): what his usual amount of this brand costs
       ...(p.perKg !== null && p.usual
         ? {
             price: {
@@ -530,16 +530,16 @@ export function FoodPlanBox({
         ...(shown ? { strip: energyStrip(shown.data) } : {}),
         ...(shown?.score ? { score: shown.score } : {}),
       },
-      // a marca's own, by slot key, through the one door (PAT-108, Q-75 (a))
+      // a brand's own, by slot key, through the one door (PAT-108, Q-75 (a))
       ...planBox("product", {
         misure: shown
           ? { slot: "nutrients", ...measures(shown, saver("product", pid)) }
           : waiting,
-        // its own usual first; typed, it sets his own on the cibo (PAT-107)
+        // its own usual first; typed, it sets his own on the food (PAT-107)
         facts: bySlot([
           ...usualFacts(p.usual, unit, saver("food", r.foodId)),
           ...marked(
-            // the confezioni and the price are the row under the marca now (W-40 zone 1)
+            // the packs and the price are the row under the brand now (W-40 zone 1)
             facts(p.values, null, saver("product", pid), undefined, groupFact).filter(
               (f) => f.key !== "price",
             ),
@@ -547,7 +547,7 @@ export function FoodPlanBox({
           ),
         ]),
       }),
-      // its confezioni, one level down: each its size and its price (W-40 zone 1, Q-153 (a))
+      // its packs, one level down: each its size and its price (W-40 zone 1, Q-153 (a))
       children: {
         items: (p.packs ?? []).map((k) => ({
           ...(cp.isNewPack(k.id) ? { planned: true as const } : {}),
@@ -594,8 +594,8 @@ export function FoodPlanBox({
             }
           : {}),
         words: { row: W.facts.packs, add: W.facts.newPack, name: W.facts.packSize },
-        // each confezione its own misure when picked: its label where it differs (Q-153 (a)),
-        // the marca's elsewhere; a value typed there is the confezione's (Q-194 (a))
+        // each confezione its own measures when picked: its label where it differs (Q-153 (a)),
+        // the brand's elsewhere; a value typed there is the confezione's (Q-194 (a))
         own: Object.fromEntries(
           (p.packs ?? []).flatMap((k) => {
             const x = view?.products[p.key]?.packs?.[k.id];
@@ -636,8 +636,8 @@ export function FoodPlanBox({
     };
   };
   const picked = cp.picked ?? pickProduct(ps)?.key;
-  // a misura's field typed with a confezione picked: its own label, removed where it equals
-  // the marca's (Q-194 (a))
+  // a measure's field typed with a confezione picked: its own label, removed where it equals
+  // the brand's (Q-194 (a))
   function packSaver(
     id: string,
     brand: Record<string, number>,
@@ -645,14 +645,14 @@ export function FoodPlanBox({
   ): Save | undefined {
     if (!onEdit) return undefined;
     return (key, n) => {
-      // a confezione has no micros or kinds of its own: they are its marca's (W-52 (1))
+      // a confezione has no micros or kinds of its own: they are its brand's (W-52 (1))
       const est = estimate(brandId, key, n);
       if (est) return est;
       const field = FIELD[key] ?? key;
       return onEdit("format", id, field, packOwnValue(brand, field, n));
     };
   }
-  // a misura's field saved on this cibo or on this marca (his §197: each has its own values)
+  // a measure's field saved on this food or on this brand (his §197: each has its own values)
   function saver(type: string, id: string | undefined): Save | undefined {
     if (!onEdit || !id) return undefined;
     return (key, n) => {
@@ -660,11 +660,11 @@ export function FoodPlanBox({
       // sent as a plain field it was dropped unsaid (W-52 (1), found 2 Dec)
       const est = estimate(id, key, n);
       if (est) return est;
-      // a misura's cell key, or a fact's field as it is
+      // a measure's cell key, or a fact's field as it is
       return onEdit(type, id, FIELD[key] ?? key, n);
     };
   }
-  // the cibo's own with marche: a field they hold is theirs, refused here (ADR-0068, W-188)
+  // the food's own with brands: a field they hold is theirs, refused here (ADR-0068, W-188)
   function ownSaver(): Save | undefined {
     const save = saver("food", r.foodId);
     return (
@@ -686,14 +686,14 @@ export function FoodPlanBox({
         {...(preps ? { stati: preps } : {})}
         {...(startOpen ? { startOpen } : {})}
         {...(onRename ? { onRename } : {})}
-        // shut, the pasto's strip per 100 g: the macros split by kind (his §236)
+        // shut, the meal's strip per 100 g: the macros split by kind (his §236)
         entry={{
           ...entry,
           ...(value(r.values) === null ? {} : { value: value(r.values)! }),
           strip: r.food.strip,
         }}
         actions={actions}
-        // its € tile (Q-237 (a)): what his usual amount costs, its marca and confezione lit on tap
+        // its € tile (Q-237 (a)): what his usual amount costs, its brand and confezione lit on tap
         {...(cents && r.usual
           ? {
               price: {

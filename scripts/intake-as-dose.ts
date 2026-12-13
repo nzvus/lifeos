@@ -1,8 +1,8 @@
 /**
- * His assunzioni into one shape (FD-64; his «yc» on Q-132 (a) and Q-145 (a)): the moves of
- * `core/food/intake-moves.ts`. An assunzione that points to a pasto salvato forgets it; a
- * pasto holding only ingredienti presa a dosi, with only the app's ruolo, becomes an
- * assunzione. Nothing is deleted but that auto ruolo. Dry run by default; --write writes,
+ * His intakes into one shape (FD-64; his «yc» on Q-132 (a) and Q-145 (a)): the moves of
+ * `core/food/intake-moves.ts`. An intake that points to a meal saved forgets it; a
+ * meal holding only ingredients presa a dosi, with only the app's ruolo, becomes an
+ * intake. Nothing is deleted but that auto ruolo. Dry run by default; --write writes,
  * in one transaction. Running it twice writes nothing the second time.
  *
  *   npm run intake:dose -- --export <lifeos-…json>      a dry run on an export, no database

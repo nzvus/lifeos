@@ -293,8 +293,8 @@ export function sessionBox(
   };
 }
 
-/** A scheda's shut row where one is started («Allenati», the gym's start page): its name and
- * its uses as the value, the Elenco's own — no loose line (rule 04, Q-435 (a)). */
+/** A routine's shut row where one is started («Allenati», the gym's start page): its name and
+ * its uses as the value, the Library's own — no loose line (rule 04, Q-435 (a)). */
 export const startEntry = (r: { name: string; uses: number }): BoxEntry => ({
   fam: "train",
   of: { kind: "session" },

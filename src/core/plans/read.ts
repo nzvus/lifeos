@@ -2,8 +2,8 @@
  * core/plans/read.ts — the input of `dayPlans` for a range of days: the live cicli with their
  * steps (a step without a label named by its items), their skips and overrides, and the
  * sessions done since the earliest ciclo began (PL-30…33). A step's item is a blocco «nel ciclo»
- * (Q-18 (a)) or, until his steps are carried, a scheda: a blocco's objects are the step's keys
- * (a session of its scheda counts, PL-31) and its id goes with the step to the Piano of the day.
+ * (Q-18 (a)) or, until his steps are carried, a routine: a blocco's objects are the step's keys
+ * (a session of its routine counts, PL-31) and its id goes with the step to the Piano of the day.
  * The blocchi are `day-blocks.ts`.
  * Narrow columns only (Neon bills the bytes): ids, names, days, positions.
  */

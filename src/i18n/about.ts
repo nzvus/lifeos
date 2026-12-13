@@ -1,26 +1,26 @@
 /**
  * i18n/about.ts — what each declared thing is and what it changes in the app, said once (Q-304 (a),
  * Q-316 (a); change 2026-12-04-stato §4): «cos'è · cosa tocca». One entry per thing the code
- * declares — a food gruppo, a nutrient, later the stati, the esercizio values, the tipi and voci —
+ * declares — a food group, a nutrient, later the preps, the exercise values, the tipi and entries —
  * keyed `<family>:<key>`. `about.test.ts` lists every declared thing; one with no text stands in
- * `about-baseline.json`, which only shrinks. The voto criteria are said in `judgements.ts`.
+ * `about-baseline.json`, which only shrinks. The score criteria are said in `judgements.ts`.
  * `touches` names only what the code reads (checked 4 Dec: `core/food/score.ts`,
  * `features/day/score.ts`, `features/day/nutrients.ts`, `core/day/read.ts`).
  */
 import { MODEL_WORDS } from "./judgements";
 
 export type About = {
-  /** Cos'è: one sentence. */
+  /** «Cos'è»: one sentence. */
   what: string;
-  /** Cosa tocca: where the app uses it. */
+  /** «Cosa tocca»: where the app uses it. */
   touches: string;
   /** Where the words come from. */
   source?: string;
-  /** The voto's criterion that reads it, «model.part»: its tile's «?» (W-116); else its family's. */
+  /** The score's criterion that reads it, «model.part»: its tile's «?» (W-116); else its family's. */
   judged?: string;
 };
 
-/** A gruppo picks the cibo's drawing (`DRAWING_FIELDS`) and counts in a pasto's «Varietà». */
+/** A group picks the food's drawing (`DRAWING_FIELDS`) and counts in a meal's «Varietà». */
 const GROUP_TOUCHES =
   "Il disegno del cibo e la «Varietà» del pasto, quando porta almeno il 10 % delle sue kcal.";
 const FOODEX2 = "EFSA FoodEx2, livello 1, raggruppato";
@@ -215,7 +215,7 @@ const KINDS: Record<string, About> = {
 };
 
 const DRV = "EFSA, valori di riferimento (DRV)";
-/** `DENSITY_MICROS` in `core/food/score.ts`: they count in the voto as well as in the day. */
+/** `DENSITY_MICROS` in `core/food/score.ts`: they count in the score as well as in the day. */
 const DENSE = "«Densità di nutrienti» del pasto e il cielo dei micro del giorno.";
 const SKY = "Il cielo dei micro del giorno.";
 const micro = (what: string, touches = DENSE): About => ({ what, touches, source: DRV });
@@ -286,7 +286,7 @@ const COMPOUNDS: Record<string, About> = {
 };
 
 /**
- * A serie's values and its times (the live gym's foot, W-115): what reads them checked 5 Dec —
+ * A set's values and its times (the live gym's foot, W-115): what reads them checked 5 Dec —
  * `core/engines/training/score.ts` (progressi, recuperi, sforzo), `progression.ts`,
  * `engines/expenditure/training.ts`, `features/training/gym-k.ts`, `gym-control.ts` `serieEnd`.
  */
@@ -317,8 +317,8 @@ const SET: Record<string, About> = {
       "Lo «sforzo» del voto, il carico proposto la prossima volta e le kcal della sessione.",
     source: "Zourdos 2016; Helms 2016",
   },
-  // the foot's counts (Q-376 (a)); read in Gym.tsx (`withSets`, the ramp); the serie saved on the
-  // session's esercizio, `scoredExercise` sizes the proposed ones by it (Q-379 (a))
+  // the foot's counts (Q-376 (a)); read in Gym.tsx (`withSets`, the ramp); the set saved on the
+  // session's exercise, `scoredExercise` sizes the proposed ones by it (Q-379 (a))
   count: {
     judged: "session.volume",
     what: "Quante serie di questo esercizio fai oggi: + ne aggiunge una, − toglie l'ultima da fare.",
@@ -363,10 +363,10 @@ const SESSION: Record<string, About> = {
 };
 
 /**
- * The esercizio's own things (Q-375 (a): the gym's first): what reads them checked 5 Dec —
- * pattern: `progression.ts` `GUIDES` (reps, serie, pausa, warm-ups, how it grows),
+ * The exercise's own things (Q-375 (a): the gym's first): what reads them checked 5 Dec —
+ * pattern: `progression.ts` `GUIDES` (reps, set, pausa, warm-ups, how it grows),
  * `expenditure/classes.ts` (the kcal), the drawing (`gym-types` `of`); muscle: the part's name in
- * the sessione's chart (`session-cube`), `history.ts` hard serie before for the same muscles (the
+ * the session's chart (`session-cube`), `history.ts` hard set before for the same muscles (the
  * force's trend, `trend.ts`), `sets.ts` the load ×3 check; equipment: `equipment.ts` `stepFor` (one
  * tap of load), the drawing; sides: `equipment.ts` `SIDES`, `advice.ts` `unilateralRests`.
  */
@@ -503,8 +503,8 @@ const SIDES: Record<string, About> = {
 
 /**
  * The live gym's chart, its parts (Q-375 (a)): read 5 Dec — `gym-k.ts` (`JUDGE`: reps, pausa,
- * tonnellate; `sessionView`), `session-cube.ts` (`WEEK_BAND` 10–20), `exercise-trend.ts` (Forza =
- * best e1RM, Volume = serie in 7 giorni), `core/training/plan.ts` (proposed from the last time).
+ * tonnellate; `sessionView`), `session-cube.ts` (`WEEK_BAND` 10–20), `exercise-trend.ts` (Strength =
+ * best e1RM, Volume = set in 7 days), `core/training/plan.ts` (proposed from the last time).
  */
 const CHART: Record<string, About> = {
   done: {

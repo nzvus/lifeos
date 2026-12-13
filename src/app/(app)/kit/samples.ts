@@ -1,6 +1,6 @@
 /**
  * The gallery's samples on his own numbers (kept apart so the page stays under 800 lines):
- * the voto of the Porridge of 9 Nov and his water, his micros of 9 Nov, the same as form items.
+ * the score of the Porridge of 9 Nov and his water, his micros of 9 Nov, the same as form items.
  */
 import { criterionNote } from "@/i18n/judgements";
 import { mealPlan } from "@/features/box/meal";
@@ -12,7 +12,7 @@ import {
   type NutrientsData,
 } from "@lifeos/kit";
 
-/** His numbers for the opened voto: the Porridge of 9 Nov (71), his water that day (80). */
+/** His numbers for the opened score: the Porridge of 9 Nov (71), his water that day (80). */
 export const SCORE_SAMPLES: [string, string, BoxEntry][] = [
   [
     "pasto",
@@ -231,7 +231,7 @@ export const FORM_ITEMS: FormItem[] = (MICROS_9NOV.micros?.groups ?? []).flatMap
     })),
 );
 
-/** Bars study §7: the measure tree on his 9 Nov — kcal → macros, Proteine → kinds, the voto →
+/** Bars study §7: the measure tree on his 9 Nov — kcal → macros, Protein → kinds, the score →
  *  criteria, the micros by group; one row of days as an example (not his data, PRD-22). */
 const z = (...e: [number, "bad" | "fair" | "good" | "danger"][]) =>
   e.map(([from, level]) => ({ from, level }));
@@ -444,7 +444,7 @@ export const DAYS_EXAMPLE = {
   ],
 };
 
-/** A pasto of three cibi (VIS-106, VIS-107): its foods by part, its voto split by them (MOD-61). */
+/** A meal of three foods (VIS-106, VIS-107): its foods by part, its score split by them (MOD-61). */
 export const MEAL_SAMPLE = {
   foods: [
     {
@@ -508,7 +508,7 @@ export const MEAL_SCORE = {
   missing: [],
 };
 
-/** A night as the sonno's voto reads it, its regularity picked (his §298; MOD-43). */
+/** A night as the sleep's score reads it, its regularity picked (his §298; MOD-43). */
 export const SLEEP_PICKED = {
   value: 66,
   parts: [
@@ -571,7 +571,7 @@ export const BALANCE_PAST: NutrientsData = {
   macros: [],
 };
 
-/** The gallery pasto's slots and tiles: its origine a tile, as every voce's (ATT-144). */
+/** The gallery meal's slots and tiles: its origine a tile, as every entry's (ATT-144). */
 export const MEAL_PLAN = mealPlan("meal", {
   details: { stats: [], lines: [], foot: "" },
   facts: [

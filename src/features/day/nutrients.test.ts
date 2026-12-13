@@ -83,7 +83,7 @@ describe("the day as a Box with Nutrients L1", () => {
       ),
       week,
     )!;
-    // Where the targets come from is said in Obiettivi now (his 15 Nov), not under the box.
+    // Where the targets come from is said in Goals now (his 15 Nov), not under the box.
     expect(d.entry).toEqual({ fam: "day", title: "Il giorno" });
     expect(targetWords(week)).toBe("obiettivi della settimana dal 10 ott");
     // The kcal bar is coloured by its zones around the target: ottimo within ±5 %.
@@ -192,7 +192,7 @@ describe("the day's vitamins and minerals", () => {
     // AI: vitamin D 15 µg, selenio 70 µg — a trace is still «ok»
     expect(state({ vitD: 1 })).toBe("warn");
     expect(state({ se: 10 })).toBe("warn");
-    // PRI with an AR: ferro 11 mg, AR 6
+    // PRI with an AR: iron 11 mg, AR 6
     expect(state({ fe: 5 })).toBe("bad");
     expect(state({ fe: 7 })).toBe("warn");
     expect(state({ fe: 12 })).toBe("good");
@@ -205,13 +205,13 @@ describe("the day's vitamins and minerals", () => {
     const by = Object.fromEntries(
       m.groups.flatMap((g) => g.items).map((i) => [i.name, i]),
     );
-    // 5 mg eaten is under the AR; with the 7 previsti it is past its PRI
+    // 5 mg eaten is under the AR; with the 7 planned it is past its PRI
     expect([by["Ferro"]!.v, by["Ferro"]!.planned, by["Ferro"]!.state]).toEqual([
       5,
       7,
       "good",
     ]);
-    // only previsto so far: the row is there, nothing eaten
+    // only planned so far: the row is there, nothing eaten
     expect([by["Calcio"]!.v, by["Calcio"]!.planned]).toEqual([0, 400]);
     expect(microsOf({ fe: 5 }, targets).groups[0]!.items[0]!.planned).toBeUndefined();
   });
@@ -255,7 +255,7 @@ describe("the day's vitamins and minerals", () => {
     expect(items.find((i) => i.key === "vitC")?.unknown).toBeUndefined();
     expect(items.find((i) => i.key === "vitA")).toMatchObject({ v: 0, unknown: true });
     expect(items.find((i) => i.key === "vitA")?.state).toBeUndefined();
-    // elsewhere (a pasto, the day) only what some food carried
+    // elsewhere (a meal, the day) only what some food carried
     expect(
       microsOf({ vitC: 0, k: 300 }, null).groups.flatMap((g) => g.items),
     ).toHaveLength(2);
@@ -413,7 +413,7 @@ describe("a meal's thin bars (L0)", () => {
     };
     const alone = { kcal: 110, protein: 23, carbs: 0, fat: 0, fibre: 0 };
     const m = mealL0(meal, week, new Map(), 75.6, null, { portion, got: alone })!;
-    // Q-73: its ruolo holds more than this pasto — the others ride on its bars, judged with it
+    // Q-73: its ruolo holds more than this meal — the others ride on its bars, judged with it
     const ruolo = { ...alone, kcal: 510, protein: 43 };
     const two = mealL0(meal, week, new Map(), 75.6, null, { portion, got: ruolo })!;
     // the kcal keeps the day's target and no verdict until the band on top says whose it is (W-17)
@@ -566,10 +566,10 @@ describe("a meal's window (L2)", () => {
     const m = mealL0(meal, week, new Map([["cod", { k: "300" }]]), null, [
       { micro: "k", value: 3500, unit: "mg", kind: "AI" } as never,
     ])!;
-    // 600 of 3.500 mg of potassio: 0 of 1 covered, the Elenco's own words (one truth)
+    // 600 of 3.500 mg of potassium: 0 of 1 covered, the Library's own words (one truth)
     expect(m.micros!.summary).toBe("0 su 1 coperti · stime");
     const k = m.micros!.groups[0]!.items.find((i) => i.name === "Potassio")!;
-    // the pasta carries no potassio: 600 mg is the cod's alone, a floor (Q-283 (a))
+    // the pasta carries no potassium: 600 mg is the cod's alone, a floor (Q-283 (a))
     expect(k).toEqual({
       key: "k",
       name: "Potassio",

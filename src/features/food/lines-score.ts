@@ -1,6 +1,6 @@
 /**
  * features/food/lines-score.ts — a meal's score (E7 FOOD) from its lines:
- * pure, no database, so the composer scores the meal as it is built and Oggi
+ * pure, no database, so the composer scores the meal as it is built and Today
  * scores the logged one the same way (dossiers/meal-score.md §8).
  */
 import { MOMENT_WORDS, REFERENCE_WORDS, criterionNote } from "@/i18n/judgements";
@@ -33,8 +33,8 @@ export const PART_SHORT: Record<string, string> = {
   variety: "varietà",
 };
 /**
- * The misure each criterion is made from, the most important first (FD-51; his §181, §189,
- * §191): a criterion picked widens its first two misure and lights the rest; a misura picked
+ * The measures each criterion is made from, the most important first (FD-51; his §181, §189,
+ * §191): a criterion picked widens its first two measures and lights the rest; a measure picked
  * lights the criteria it feeds and widens the two that weigh most. The kcal feed every criterion
  * «per 100 kcal»; here only those they decide. Micro holds the limits' salt (§190).
  */
@@ -47,7 +47,7 @@ export const CRITERION_SOURCES: Record<string, string[]> = {
   fatQuality: ["fat"],
   satiety: ["protein", "fiber"],
   variety: ["kcal"],
-  // valore per euro reads the price: no tile, it lights the confezione and the price line (Q-192)
+  // value per euro reads the price: no tile, it lights the confezione and the price line (Q-192)
   value: ["price"],
 };
 /** Why a criterion does not count for this meal (his 19 Nov: «che significa "senza: …"?»). */
@@ -110,8 +110,8 @@ export function linesScore(
         MOMENT_WEIGHT[moment],
       )
     : null;
-  // a moment never lowers (Q-484): a pasto good out of its moment stays so; it counts only
-  // where it reads the pasto better (a slow-carb pasto before a sessione is no worse: Burdon 2017)
+  // a moment never lowers (Q-484): a meal good out of its moment stays so; it counts only
+  // where it reads the meal better (a slow-carb meal before a session is no worse: Burdon 2017)
   const counted =
     fuel !== null && (fuel.value ?? -1) > (alone.value ?? -1) ? moment : null;
   const s = counted ? fuel! : alone;
@@ -127,7 +127,7 @@ export function linesScore(
     };
   };
   if (s.value === null) return undefined;
-  // Each line's share of each criterion's input (MOD-61): the link the voto bar draws.
+  // Each line's share of each criterion's input (MOD-61): the link the score bar draws.
   const shares = lineShares(lines, servings, refs);
   const split = (key: string) => {
     const xs = shares[key] ?? [];

@@ -1,9 +1,9 @@
 /**
  * features/day/block-items.ts — what the Piano still plans on a day (PL-40; change
  * 2026-11-07-piano): each blocco or ciclo step `core/plans` `dayBlocks` left (not yet covered by
- * a voce) as a previsto row «dal piano», each opening the flow that makes its voce — the gym
- * for a scheda, a type's sheet with its category and time — else the object's page: a pasto's
- * (on today a pasto blocco is already a previsto with its tick, `writeDayPlan`; his Q-284 (a)). Today only from an hour ago on: a breakfast missed at 21:00 is
+ * an entry) as a planned row «dal piano», each opening the flow that makes its entry — the gym
+ * for a routine, a type's sheet with its category and time — else the object's page: a meal's
+ * (on today a meal blocco is already a planned with its tick, `writeDayPlan`; his Q-284 (a)). Today only from an hour ago on: a breakfast missed at 21:00 is
  * not a plan any more; one with no time stays, at the end of the day (PL-12). Pure.
  */
 import { F, readRecurrence, recurrenceText, type BoxEntry } from "@lifeos/kit";
@@ -13,7 +13,7 @@ import { plan } from "@/i18n/plan";
 export type PlanRow = BoxEntry & {
   id: string;
   minute: number;
-  /** Its flow is the gym's: a play on its rail, as a sessione previsto (Q-439 (a), PAT-15). */
+  /** Its flow is the gym's: a play on its rail, as a session planned (Q-439 (a), PAT-15). */
   session?: true;
   /** A blocco of a kind: its ring logs it in place (`logPick`, W-42), no page. */
   block?: { id: string; kind: string };
@@ -22,7 +22,7 @@ export type PlanRow = BoxEntry & {
 /** Where a row with no time sits: the end of the day (PL-12). */
 const UNTIMED_AT = 1439;
 
-/** The flow that makes the voce of an object, by the voce kind it makes. */
+/** The flow that makes the entry of an object, by the entry kind it makes. */
 const LOG_FLOW: Record<
   string,
   (p: { day: string; id: string; at: string | null }) => string
@@ -37,7 +37,7 @@ export function blockItems(p: {
   items: ReadonlyMap<string, PlanItem>;
   /** The minute now when the day is today; null for a day to come. */
   nowMinute: number | null;
-  /** A voce kind's family (its drawing) and name: the kind registry's. */
+  /** An entry kind's family (its drawing) and name: the kind registry's. */
   familyOf: (kind: string) => string;
   kindName: (kind: string) => string;
   /** An object's family and page (its catalog type's hue and address, PAT-04). */
@@ -94,7 +94,7 @@ export function blockItems(p: {
               : { t: w.fromPlan },
         ],
         meta: [
-          // The blocco's name when the row says its object («Cena» · MERLUZZO al sugo).
+          // The blocco's name when the row says its object («Cena» · COD al sauce).
           item && b.block && b.block.name !== item.name ? b.block.name : "",
           b.block?.kind && !item ? p.kindName(b.block.kind) : "",
           b.durationMin ? F.num(b.durationMin, "min") : "",

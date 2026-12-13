@@ -424,7 +424,7 @@ export function macroStrip(per100: Record<string, string>): { w: number; c: stri
 
 /**
  * The meal's score as the composer builds it (E7 FOOD, the same function as
- * Oggi's): its lines at their quantities, the fit to its block when the day's
+ * Today's): its lines at their quantities, the fit to its block when the day's
  * model gives one, the person's weights.
  */
 export function composerScore(
@@ -449,7 +449,7 @@ export function composerScore(
     servings,
     refs.targets,
     refs.micros,
-    // «porzione» (FD-55) is the day's: the composer scores the pasto alone
+    // «porzione» (FD-55) is the day's: the composer scores the meal alone
     null,
     refs.weights?.["food"],
   );

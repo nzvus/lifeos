@@ -1,4 +1,4 @@
-/** A long list in the gallery (PAT-40): 14 pesate, eight shown then «Mostra altri». */
+/** A long list in the gallery (PAT-40): 14 weighIns, eight shown then «Mostra altri». */
 import { List } from "@lifeos/kit";
 
 export function ListSection() {

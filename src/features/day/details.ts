@@ -40,46 +40,46 @@ export type Details = {
     /** Its drawing behind and its family's colour (W-125 A); `quiet` when «no» or not set. */
     drawn?: { field: string; fam: string; quiet: boolean };
   }[];
-  /** `href`: the food open in the Elenco (his §241 (g), §369). */
+  /** `href`: the food open in the Library (his §241 (g), §369). */
   lines: {
     label: string;
     value: string;
     href?: string;
-    /** An eaten voce's line: its id, its amount as shown (× porzioni) and unit — typed in place. */
+    /** An eaten entry's line: its id, its amount as shown (× porzioni) and unit — typed in place. */
     edit?: {
       id: string;
       amount: number;
       unit: string;
       servings: number;
-      /** A stima's riga (Q-281 (a)): its amount is not typed, it reads «stima». */
+      /** An estimate's line (Q-281 (a)): its amount is not typed, it reads «stima». */
       stima?: boolean;
-      /** Its cibo, marca and pack, for the «marca · confezione» drop-down (Q-238 (a)). */
+      /** Its food, brand and pack, for the «marca · confezione» drop-down (Q-238 (a)). */
       item: string | null;
       product: string | null;
       pack: string | null;
-      /** Its stati, when it carries them (Q-332 (a)); none: logged before them. */
+      /** Its preps, when it carries them (Q-332 (a)); none: logged before them. */
       stati?: readonly string[];
     };
-    /** Its cost in cents (× porzioni), when priced: its share of the pasto's (W-40 zone 5). */
+    /** Its cost in cents (× porzioni), when priced: its share of the meal's (W-40 zone 5). */
     cents?: number;
   }[];
-  /** Provenance and the note, in words: a pasto's «Contesto» door reads it. */
+  /** Provenance and the note, in words: a meal's «Contesto» door reads it. */
   foot: string;
   /**
-   * What every voce has (OBJ-79), each apart, for its own tile (VIS-111): its nota, its stima
-   * («80 %»), its origine when it says something, its contesto (ATT-144: «prima dell’allenamento»).
+   * What every entry has (OBJ-79), each apart, for its own tile (VIS-111): its note, its estimate
+   * («80 %»), its origine when it says something, its context (ATT-144: «prima dell’allenamento»).
    */
   voce: { note?: string; estimate?: string; origin?: string; context?: string };
   /**
-   * Its box does all its old page did (Q-387 (a)): every field a tile, the nota a band — not a
-   * sessione, an esercizio, a movimento, a batch or a pasto (their own pieces).
+   * Its box does all its old page did (Q-387 (a)): every field a tile, the note a band — not a
+   * session, an exercise, a movimento, a batch or a meal (their own pieces).
    */
   inPlace: boolean;
 };
 
 /**
- * An origine worth a tile: «importato» is how v1's data arrived (51 of his 84 voci on the old
- * third box), «typed» is every voce — neither says anything about this one.
+ * An origine worth a tile: «importato» is how v1's data arrived (51 of his 84 entries on the old
+ * third box), «typed» is every entry — neither says anything about this one.
  */
 const ORIGIN_SAYS = new Set(["quick", "timer", "device", "template", "derived"]);
 const SOURCE_WORDS: Record<string, string> = {
@@ -130,8 +130,8 @@ function fieldValue(i: DayItem, key: string, v: unknown): string | null {
 }
 
 /**
- * Kinds whose fields are not tiles of their box: a sessione, its esercizi, a movimento (their own
- * pieces), a batch (its righe). Every other voce shows every field it asks (Q-387 (a)).
+ * Kinds whose fields are not tiles of their box: a session, its exercises, a movimento (their own
+ * pieces), a batch (its lines). Every other entry shows every field it asks (Q-387 (a)).
  */
 const WITH_OWN_FORM = new Set(["session", "session_exercise", "movement", "batch"]);
 
@@ -181,7 +181,7 @@ function choiceOf(
   return {};
 }
 
-/** A pasto «stima» (FD-92) still missing its kcal or a macro: its numbers wait as tiles. */
+/** A meal «stima» (FD-92) still missing its kcal or a macro: its numbers wait as tiles. */
 export function estimateWaits(i: DayItem): boolean {
   const typed = typedEstimate(i.values, i.lines);
   return (
@@ -245,7 +245,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
     const guessed = i.values["estimated"] === true;
     for (const l of foods ? i.lines : []) {
       const kcal = lineTotals([l], servings)["kcal"];
-      // a stima's riga: its 100 g holds the typed totals, an amount nobody weighed (Q-281 (a))
+      // an estimate's line: its 100 g holds the typed totals, an amount nobody weighed (Q-281 (a))
       const estimate = guessed && l.itemId === null;
       const lineCost = entryCost([l], servings);
       lines.push({
@@ -293,7 +293,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
       });
   }
 
-  // a pasto «stima» of one riga with no cibo (FD-92, Q-277 (a)): its label numbers, each a tile
+  // a meal «stima» of one line with no food (FD-92, Q-277 (a)): its label numbers, each a tile
   // typed where it is (PAT-13), «—» while unknown, kcal first
   const typed = typedEstimate(i.values, i.lines);
   if (typed) {
@@ -321,7 +321,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
     }
 
   // no «Orario» line: the rail says its time; no «previsto» / «saltato»: the box's shape says
-  // it (VIS-22) — the word alone stood as a ghost tile in an open pasto (his 30 Nov photo).
+  // it (VIS-22) — the word alone stood as a ghost tile in an open meal (his 30 Nov photo).
   // Rule 3: a channel never repeats another.
   const foot = [
     SOURCE_WORDS[i.source] ?? "",

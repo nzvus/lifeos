@@ -502,7 +502,7 @@ export function stepsTracker(p: {
 
 /**
  * A kind of the person's own (V-14): each day its first number summed (with
- * its unit), or how many times when it has none; each entry a row as Oggi
+ * its unit), or how many times when it has none; each entry a row as Today
  * shows it (its fields with their words). No score: the person has not
  * said what good is for it.
  */

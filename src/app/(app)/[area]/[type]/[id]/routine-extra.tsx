@@ -1,5 +1,5 @@
 /**
- * A scheda's own sections on the generic ObjectPage (PAT-30; change 2026-11-07-exercise-scheda):
+ * A routine's own sections on the generic ObjectPage (PAT-30; change 2026-11-07-exercise-scheda):
  * «Inizia» (its one primary: a session starts from it, TR-07) and «Cambia gli esercizi» (its
  * Composer, PAT-62), then its exercises in order, each opening its page.
  */

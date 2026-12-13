@@ -1,6 +1,6 @@
 "use client";
 /**
- * «Spesa» (V-11; ⊕ → Spesa): how much, out or in, its category (grouped as
+ * «Spesa» (V-11; ⊕ → Shopping): how much, out or in, its category (grouped as
  * the categories are), where, what, the day and the time. The server action
  * checks it (core/money) and writes the movement with its entry.
  */

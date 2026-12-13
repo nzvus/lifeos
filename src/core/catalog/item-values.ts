@@ -1,6 +1,6 @@
 /**
  * core/catalog/item-values.ts — every value of some catalog items (their field, number and text),
- * owned by the owner. One read for the readers that take all of an item's values (a percorso's,
+ * owned by the owner. One read for the readers that take all of an item's values (a route's,
  * a confezione's). An empty list asks nothing.
  */
 import { and, inArray } from "drizzle-orm";

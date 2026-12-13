@@ -21,7 +21,7 @@ export function weightTrend(
 ): {
   gauge: NonNullable<BoxEntry["gauge"]>;
   at: ProgressData;
-  /** The same on the time charts' one base (Trend, Q-250 (a)): peso, vita dashed, the goal a
+  /** The same on the time charts' one base (Trend, Q-250 (a)): weight, vita dashed, the goal a
    * band; at the head now → goal, the arrow its pace, coloured towards the goal or away. */
   trend: TrendData | null;
   /** The way from the goal's start done, null when its start is not read. */

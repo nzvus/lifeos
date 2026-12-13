@@ -1,6 +1,6 @@
 "use client";
 /**
- * «Percorsi» in the Elenco (PAT-43): the list's one head, then each percorso as its box
+ * «Percorsi» in the Library (PAT-43): the list's one head, then each route as its box
  * (`RoutePlanBox`), its verbs and its edits in place answered by the toast with «Annulla»
  * (PAT-13, PAT-21). «+» still opens the old page: adding is redone whole in step 5 (his W-26).
  */

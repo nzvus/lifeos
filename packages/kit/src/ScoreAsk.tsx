@@ -1,6 +1,6 @@
 "use client";
 /**
- * A criterion's «cos'è» in an open voto (PAT-51, Q-235 (a)): its info tile as a row of the
+ * A criterion's «cos'è» in an open score (PAT-51, Q-235 (a)): its info tile as a row of the
  * criteria's own grid, right under its criterion, framed in its colour (PAT-13 «an open piece»,
  * Q-470 (V)). It tells its height, so the panel grows by it and the view keys beside the panel
  * fill the new height — a piece that grows leaves no empty space beside it (his W-169).
@@ -34,7 +34,7 @@ export function ScoreAsk({
     against?: string | undefined;
     why?: string | undefined;
   };
-  /** «Come valutiamo» for this voto: the «?» opens it at this criterion. */
+  /** «Come valutiamo» for this score: the «?» opens it at this criterion. */
   how?: string | undefined;
 }) {
   const ref = useRef<HTMLDivElement>(null);

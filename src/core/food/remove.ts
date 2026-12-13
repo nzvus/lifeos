@@ -1,8 +1,8 @@
 /**
- * core/food/remove.ts — the bin on one marca or one confezione of a cibo (Q-463 (M1), PAT-13;
+ * core/food/remove.ts — the bin on one brand or one confezione of a food (Q-463 (M1), PAT-13;
  * his W-163 «Non si possono eliminare singole marche o singole porzioni»). MOD-20's rule: one
- * no riga and no price ever named is deleted; one the days or the prices use is archived — out
- * of every choice, its row and its name kept for them. A marca takes its confezioni with it.
+ * no line and no price ever named is deleted; one the days or the prices use is archived — out
+ * of every choice, its row and its name kept for them. A brand takes its packs with it.
  * Each answer says what was done to which rows, so the toast's «Annulla» puts back exactly
  * those (`putBack`).
  */
@@ -34,7 +34,7 @@ const live = (
       ),
     );
 
-/** Whether a riga names this marca or one of these confezioni, or a price one of them. */
+/** Whether a line names this brand or one of these packs, or a price one of them. */
 async function used(db: Db, owner: Owner, productId: string | null, formatIds: string[]) {
   const named = [
     ...(productId ? [eq(entryLines.productId, productId)] : []),
@@ -75,7 +75,7 @@ async function mark(
   return { how, ids };
 }
 
-/** The bin on a marca: it and its confezioni, deleted when nothing names them, else archived. */
+/** The bin on a brand: it and its packs, deleted when nothing names them, else archived. */
 export async function removeBrand(
   db: Db,
   owner: Owner,
@@ -93,7 +93,7 @@ export async function removeBrand(
   });
 }
 
-/** The bin on a confezione: deleted when no riga and no price names it, else archived. */
+/** The bin on a confezione: deleted when no line and no price names it, else archived. */
 export async function removePack(
   db: Db,
   owner: Owner,
@@ -113,7 +113,7 @@ export async function removePack(
 }
 
 /**
- * The names of marche and confezioni by id, whatever their life: a day's riga keeps the name of
+ * The names of brands and packs by id, whatever their life: a day's line keeps the name of
  * one he archived or deleted since (MOD-20 «the days keep it», ADR-0007).
  */
 export async function keptNames(
@@ -135,7 +135,7 @@ export async function keptNames(
   return new Map(rows.map((r) => [r.id, r.name]));
 }
 
-/** «Annulla»: the rows a bin marked are as they were (only marche and confezioni, only his). */
+/** «Annulla»: the rows a bin marked are as they were (only brands and packs, only his). */
 export async function putBack(db: Db, owner: Owner, r: Removed): Promise<void> {
   if (r.ids.length === 0) return;
   await db

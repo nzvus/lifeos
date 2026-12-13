@@ -1,9 +1,9 @@
 "use client";
 /**
- * «Chiudi la giornata» (S-T28, the boards' last button on Oggi): the person
+ * «Chiudi la giornata» (S-T28, the boards' last button on Today): the person
  * says whether the food log is whole; E4 trusts a closed day's kcal by it.
  * Closed, it says how and can be reopened. A day closed whole is celebrated once, on its tap
- * (W-152, Q-488 (f)): the kit's `FestaTile`; «manca qualcosa» stays plain.
+ * (W-152, Q-488 (f)): the kit's `HolidayTile`; «manca qualcosa» stays plain.
  */
 import { useState, useTransition } from "react";
 import { HolidayTile } from "@lifeos/kit";

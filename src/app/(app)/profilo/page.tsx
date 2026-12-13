@@ -1,9 +1,9 @@
 /**
- * Impostazioni (V-14; the board Settings): sections with their drawing and
- * a line of why — Account (who is signed in, «Esci»), Corpo e giornata
+ * «Impostazioni» (V-14; the board Settings): sections with their drawing and
+ * a line of why — Account (who is signed in, «Esci»), «Corpo e giornata»
  * (sex, birth year, height, time zone, when the day starts; what today's
- * targets are and where they come from), Tracker e tipi (your kinds, the
- * foods), Preferiti e disusati (his five numbers, Q-315 (a)), Aspetto, I tuoi dati (export, the trash with its count).
+ * targets are and where they come from), «Tracker e tipi» (your kinds, the
+ * foods), «Preferiti e disusati» (his five numbers, Q-315 (a)), «Aspetto», «I tuoi dati» (export, the trash with its count).
  */
 import { readAsleepBand } from "@/core/day/hours";
 import { SLEEP_KINDS } from "@/core/goals/read";

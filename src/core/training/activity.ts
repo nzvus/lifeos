@@ -50,13 +50,13 @@ export async function logActivity(
   p: {
     day: IsoDate;
     exerciseId: string;
-    /** Its name, the session's title on Oggi («Corsa»). */
+    /** Its name, the session's title on Today («Corsa»). */
     label: string;
     end: Date;
     activity: CheckedActivity;
     /** Where (a route, ADR-0060 TRAIN-37): the activity is what was done, the route where. */
     routeId?: string;
-    /** Previsto on a day to come (Q-440 (a)); none: done. */
+    /** Planned on a day to come (Q-440 (a)); none: done. */
     status?: "done" | "planned";
   },
 ): Promise<string> {

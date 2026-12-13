@@ -290,7 +290,7 @@ describe("writing an entry", () => {
     expect(await setEntryNote(db, b, id, "x")).toBeUndefined();
     expect(await setEntryNote(db, a, id, "x".repeat(2001))).toBeUndefined();
     expect(await note()).toBe("a digiuno");
-    // «Annulla» of a nota that was not there: empty
+    // «Annulla» of a note that was not there: empty
     expect(await setEntryNote(db, a, id, "")).toBe("a digiuno");
     expect(await note()).toBe("");
   });
@@ -303,11 +303,11 @@ describe("writing an entry", () => {
     expect(statusAt("done", at(-60), now)).toBe("done");
     expect(statusAt("done", null, now)).toBe("done");
     expect(statusAt("skipped", at(60), now)).toBe("skipped");
-    // His 20 Nov: at now or before it is fatto, whatever was tapped; the slack is 20 minutes.
+    // His 20 Nov: at now or before it is done, whatever was tapped; the slack is 20 minutes.
     expect(statusAt("planned", at(-60), now)).toBe("done");
     expect(statusAt("done", at(15), now)).toBe("done");
     expect(statusAt("done", at(25), now)).toBe("planned");
-    // The day's half, at the form's check: a day to come with no time is previsto too;
+    // The day's half, at the form's check: a day to come with no time is planned too;
     // today and a past day keep «fatto».
     const rome = { timeZone: "Europe/Rome", boundaryMin: 240 };
     const on = (day: string) => {
@@ -323,7 +323,7 @@ describe("writing an entry", () => {
     expect(on("2026-11-16")).toBe("planned");
     expect(on("2026-11-15")).toBe("done");
     expect(on("2026-11-14")).toBe("done");
-    // Written through the repository with the real clock: an hour from now is previsto.
+    // Written through the repository with the real clock: an hour from now is planned.
     const c = checkEntry(
       reg.get("water"),
       input({
@@ -377,7 +377,7 @@ describe("writing an entry", () => {
     expect(await minute()).toBe(8 * 60 + 30);
     expect(await setEntryStatus(db, a, id, "planned")).toBe("done");
     expect(await minute()).toBe(plannedAt);
-    // A voce with no object gets one, once, and only his (proposal §31).
+    // An entry with no object gets one, once, and only his (proposal §31).
     const item = (
       await db
         .insert(s.catalogItems)

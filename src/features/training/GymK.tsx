@@ -30,7 +30,7 @@ import type { GymExercise } from "./gym-types";
 
 const W = training.gym;
 
-/** The head (W-116): the scheda's name alone, the row's voto tile, a segment per esercizio, the
+/** The head (W-116): the routine's name alone, the row's score tile, a segment per exercise, the
  * save that finishes. «n di N» gone: the segments say how far. */
 export function GymHead({
   entry,
@@ -60,11 +60,11 @@ export function GymHead({
   );
 }
 
-/** What the card reads of an esercizio: its drawing, its sides, today skipped, its time chart. */
+/** What the card reads of an exercise: its drawing, its sides, today skipped, its time chart. */
 export type CardExercise = Pick<GymExercise, "of" | "unilateral" | "skipped" | "trend">;
 
-/** The card's data (W-111…W-113): the lit esercizio's serie, the legend and its time chart; then
- * the sessione's blocks. The gym and a finished sessione's box on the day draw it alike (W-129 (23)). */
+/** The card's data (W-111…W-113): the lit exercise's set, the legend and its time chart; then
+ * the session's blocks. The gym and a finished session's box on the day draw it alike (W-129 (23)). */
 export function gymCard({
   cube,
   at,
@@ -84,7 +84,7 @@ export function gymCard({
   lit: number;
   rest: { work: number; warm: number; change?: number; first?: number | null };
   onPick: (i: number) => void;
-  /** The plan of the serie the keys are on (Q-432 (a)). */
+  /** The plan of the set the keys are on (Q-432 (a)). */
   aim?: { reps: number; load?: string | null | undefined } | null | undefined;
 }): LiveCardData {
   const p = cube.parts[at];
@@ -176,14 +176,14 @@ const ABOUT: Record<string, string> = {
   setup: "field:exercise.setupS",
 };
 
-/** The foot's tiles (W-111, W-115): the serie's numbers on the muscle's ground, then the times
+/** The foot's tiles (W-111, W-115): the set's numbers on the muscle's ground, then the times
  * on the tile's; each its icon faint behind its number, no word — a tap says what it is. */
 export function footSteps(
   set: readonly DockStepTile[],
   times: readonly DockStepTile[],
   /** What is asked (RIR, how he feels): already with its icon and «cos'è» (W-116). */
   asked: readonly LiveStep[] = [],
-  /** One side at a time, the serie of now: its stage (`sideStage`); undefined on any other. */
+  /** One side at a time, the set of now: its stage (`sideStage`); undefined on any other. */
   stage?: 0 | 1 | 2 | null,
 ): LiveStep[] {
   const pair = set.some((t) => t.key.endsWith("Dx"));
@@ -217,7 +217,7 @@ export function GymFoot({
   now: {
     session: { before: Fact[]; toAdd: string[]; entry: BoxEntry };
     exercises: readonly { done: readonly unknown[] }[];
-    /** The clock's phase: none while a serie or its setup runs. */
+    /** The clock's phase: none while a set or its setup runs. */
     phase: string;
   };
 }) {
@@ -238,9 +238,9 @@ export function GymFoot({
   );
 }
 
-/** The «+» and «Cambia» (W-117): the app's one add (`AddTile`, PAT-109) — as Oggi's and the
- * Elenco's: the search in place, each result the esercizio's own closed box (`ShutBox`), his
- * most used first; only esercizi. The chip «+» opens it and shuts it (`onClose`). */
+/** The «+» and «Cambia» (W-117): the app's one add (`AddTile`, PAT-109) — as Today's and the
+ * Library's: the search in place, each result the exercise's own closed box (`ShutBox`), his
+ * most used first; only exercises. The chip «+» opens it and shuts it (`onClose`). */
 export function GymAdd({
   catalog,
   label,

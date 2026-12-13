@@ -1,7 +1,7 @@
 /**
- * features/library/exercise-rows.ts — the Elenco's esercizi as rows (V-07): each with its
+ * features/library/exercise-rows.ts — the Library's exercises as rows (V-07): each with its
  * sessions (uses), its last day, the latest e1RM, and what its open box shows as tiles (his §329:
- * l'ultima volta, records, andamento, «Di solito», schede, sessions). Pure.
+ * «l'ultima volta», records, «andamento», «Di solito», routines, sessions). Pure.
  */
 import { F } from "@lifeos/kit";
 import { exerciseTrend } from "@/core/engines/training";
@@ -9,7 +9,7 @@ import { standardOf, standardsByContext, type Use } from "@/core/engines/standar
 import { recordsOf, type ExerciseSession } from "@/core/training";
 import type { LibraryRow } from "./library";
 
-/** An esercizio's own values the Elenco shows as tiles (MOD-01 fields; TR-02, TR-13). */
+/** An exercise's own values the Library shows as tiles (MOD-01 fields; TR-02, TR-13). */
 export type ExerciseSet = {
   pattern: string | null;
   equipment: string | null;
@@ -51,7 +51,7 @@ const sessionReps = (s: LoggedSets) => {
   return r.length ? r[Math.floor((r.length - 1) / 2)]! : 0;
 };
 
-/** «Di solito» of an esercizio (PAT-107, MOD-51): each a standard over its last sessions. */
+/** «Di solito» of an exercise (PAT-107, MOD-51): each a standard over its last sessions. */
 export function exerciseUsual(
   sessions: readonly ExerciseSession[],
   routineNames: ReadonlyMap<string, string>,
@@ -98,14 +98,14 @@ export function exerciseRows(
     pattern?: string | null;
     equipment?: string | null;
   }) => string[] = () => [],
-  /** The schede, each with its esercizi (REL-22) and its uses in 90 days. */
+  /** The routines, each with its exercises (REL-22) and its uses in 90 days. */
   routines: readonly {
     id: string;
     name: string;
     uses: number;
     exercises: readonly { exerciseId: string }[];
   }[] = [],
-  /** «Più usati» counts the sessions from this day, as the cibi's last 30 days (§241 (k)). */
+  /** «Più usati» counts the sessions from this day, as the foods's last 30 days (§241 (k)). */
   since?: string,
 ): LibraryRow[] {
   const names = new Map(routines.map((r) => [r.id, r.name]));

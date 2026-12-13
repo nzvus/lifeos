@@ -146,7 +146,7 @@ describe("readBlocks (MOD-36)", () => {
     const chickpeas = await mk(a, "recipe", "MERLUZZO con ceci e carote");
     const food = await mk(a, "food", "Mela");
     const theirs = await mk(b, "recipe", "Loro");
-    // A rotation (PL-02): two pasti, in his order.
+    // A rotation (PL-02): two meals, in his order.
     expect(
       await setBlockWhat(db, a, made.id, {
         items: [

@@ -1,4 +1,4 @@
-// MOD-60 change, Q-503 (a), Q-504 (a), Q-505 (A): each voce's «advised» hours for its clock, read
+// MOD-60 change, Q-503 (a), Q-504 (a), Q-505 (A): each entry's «advised» hours for its clock, read
 // from the day the page holds — his 10 Dec (woke 06:30, Pull 07:35–08:33, usual bed 00:43).
 import { describe, expect, it } from "vitest";
 import type { DayItem } from "@/core/day";

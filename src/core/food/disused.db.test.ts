@@ -81,7 +81,7 @@ describe("a cibo's and a pasto's life rides on the read of their uses (MOD-20)",
         })),
       );
     };
-    // Avena: five times, the newest yesterday; Tahina: once, through its marca, 66 days ago
+    // Oats: five times, the newest yesterday; Tahina: once, through its brand, 66 days ago
     for (const day of [
       "2026-10-01",
       "2026-11-01",

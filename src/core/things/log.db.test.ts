@@ -412,7 +412,7 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
 
   it("a day to come: every thing is saved previsto, a count read now refused (Q-438 (a), Q-440 (a), MOD-15)", async () => {
     const day = "2026-12-04";
-    // a kind with a value, no spot: previsto with no time
+    // a kind with a value, no spot: planned with no time
     const w = await logThing(
       db,
       a,
@@ -425,14 +425,14 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
       status: "planned",
       startAt: null,
     });
-    // a cibo at a spot: previsto at its minute (08:00 in Rome)
+    // a food at a spot: planned at its minute (08:00 in Rome)
     const c = await logThing(db, a, { key: "item:" + walnuts, day, minute: 8 * 60 }, ctx);
     if (!c.ok) throw new Error(c.refused);
     const meal = await entry(c.id);
     expect(meal.e.status).toBe("planned");
     expect(meal.e.startAt?.toISOString()).toBe("2026-12-04T07:00:00.000Z");
     expect(meal.lines).toHaveLength(1);
-    // a stima too
+    // an estimate too
     const st = await logEstimate(
       db,
       a,
@@ -441,11 +441,11 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
     );
     if (!st.ok) throw new Error(st.refused);
     expect((await entry(st.id)).e.status).toBe("planned");
-    // a count read now (passi) is not for a day to come
+    // a count read now (steps) is not for a day to come
     expect(
       await logThing(db, a, { key: "kind:steps", day, minute: null, amount: 4000 }, ctx),
     ).toEqual({ ok: false, refused: "future" });
-    // a percorso: its tragitto previsto
+    // a route: its trip planned
     const walk = await createRoute(db, a, {
       name: "Casa → ufficio",
       mode: "walk",
@@ -457,7 +457,7 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
     const t = await logThing(db, a, { key: "item:" + walk, day, minute: 9 * 60 }, ctx);
     if (!t.ok) throw new Error(t.refused);
     expect((await entry(t.id)).e).toMatchObject({ day, kind: "trip", status: "planned" });
-    // an esercizio: its session previsto at the spot, the gym not started; today it is not
+    // an exercise: its session planned at the spot, the gym not started; today it is not
     // the verb's (the gym's start)
     const made = await createExercise(db, a, "Squat domani", {
       pattern: null,
@@ -549,7 +549,7 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
       await createTestUser(db as never, "b@example.test"),
     );
     expect(await setEstimateNum(db, b, r.id, "kcal", 300)).toBeUndefined();
-    // a pasto of cibi is not a stima: its righe are never rewritten here
+    // a meal of foods is not an estimate: its lines are never rewritten here
     const noc = await logThing(
       db,
       a,

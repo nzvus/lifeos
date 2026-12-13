@@ -1,7 +1,7 @@
 /**
- * Fascia and Judge (PAT-52, UI-102): the one ruler under a bar and the one judgement chip.
+ * Band and Judge (PAT-52, UI-102): the one ruler under a bar and the one judgement chip.
  *
- * `Fascia` — a number's zones as a ruler under its own bar (`.k-bar.zoned`): the bar still says
+ * `Band` — a number's zones as a ruler under its own bar (`.k-bar.zoned`): the bar still says
  * how much, its tip takes the colour of the zone it ends in, and the ruler shows every zone — the
  * right one green, the near ones yellow — with the amount at each change. Nutrients' bars and a
  * score's parts draw it the same way. `scoreFascia` is the ruler of a 0–100 score (40 · 70).

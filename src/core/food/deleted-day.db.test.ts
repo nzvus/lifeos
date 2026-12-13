@@ -1,7 +1,7 @@
 /**
- * A day is drawn the same after a cibo it used is deleted from the archive (Q-466 (a), MOD-20
- * «the days keep it», ADR-0007): its riga, the cibo's name and the values a riga reads on each
- * view (micros, kinds, gruppo; memory micros-computed-on-read) all stay.
+ * A day is drawn the same after a food it used is deleted from the archive (Q-466 (a), MOD-20
+ * «the days keep it», ADR-0007): its line, the food's name and the values a line reads on each
+ * view (micros, kinds, group; memory micros-computed-on-read) all stay.
  */
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";

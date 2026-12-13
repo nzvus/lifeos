@@ -29,7 +29,7 @@ export const viewport: Viewport = {
   ],
 };
 
-// The device's choice (Impostazioni → Tema) if any, else the system's.
+// The device's choice (Settings → Tema) if any, else the system's.
 const THEME = `(function(){var t;try{t=localStorage.getItem("theme")}catch(e){}document.documentElement.dataset.theme=t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

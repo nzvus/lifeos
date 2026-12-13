@@ -1,10 +1,10 @@
 /**
- * core/engines/expenditure/digest.ts — digerire, a pasto at a time (MOD-65; his Q-190, 1 Dec:
+ * core/engines/expenditure/digest.ts — digest, a meal at a time (MOD-65; his Q-190, 1 Dec:
  * «l'approccio più scientifico, preciso e realistico»). Pure.
  *
  * How much: each macro's energy × its own share (Westerterp 2004, Nutr Metab 1:5, «DIT values
  * for separate nutrients»: protein 20–30 %, carbohydrate 5–10 %, fat 0–3 %); what the macros do
- * not hold (alcohol, polyols, a pasto with no macros) at the mixed diet's share (`TEF_SHARE`).
+ * not hold (alcohol, polyols, a meal with no macros) at the mixed diet's share (`TEF_SHARE`).
  *
  * When: two first-order steps in a row, A → B → C (the kinetic analysis of the thermic effect,
  * Metabolism 2000,
@@ -33,7 +33,7 @@ export type Macros = {
   fat?: number | null;
 };
 
-/** A pasto's thermic effect: by its macros, the rest at the mixed share; kcal only: the mixed share. */
+/** A meal's thermic effect: by its macros, the rest at the mixed share; kcal only: the mixed share. */
 export function tefOf(m: Macros): Range {
   let low = 0;
   let high = 0;
@@ -71,7 +71,7 @@ const RISE = {
   late: riseFor(TEF_PEAK_H.late),
 };
 
-/** The share of a pasto's thermic effect spent by `h` hours after eating (0 → 1). */
+/** The share of a meal's thermic effect spent by `h` hours after eating (0 → 1). */
 export function tefDone(h: number, peak: keyof typeof RISE = "mid"): number {
   if (h <= 0) return 0;
   const a = TAIL;

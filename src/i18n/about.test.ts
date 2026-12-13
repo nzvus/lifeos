@@ -1,5 +1,5 @@
 // The «cos'è» coverage (Q-304 (a), Q-316 (a)): every thing the code declares has a text in
-// `about.ts` (the voto criteria in `judgements.ts`, four plan fields in `plan.ts`), or stands in
+// `about.ts` (the score criteria in `judgements.ts`, four plan fields in `plan.ts`), or stands in
 // `about-baseline.json`, which only shrinks: a new thing with no text fails here.
 import fs from "node:fs";
 import path from "node:path";
@@ -16,7 +16,7 @@ import { MODEL_WORDS } from "./judgements";
 import { plan } from "./plan";
 import baseline from "./about-baseline.json";
 
-/** The food fields every cibo carries (catalog.ts `LABEL_FIELDS`, and NOVA). */
+/** The food fields every food carries (catalog.ts `LABEL_FIELDS`, and NOVA). */
 const BASE = [
   "kcal",
   "protein",
@@ -31,7 +31,7 @@ const BASE = [
 /** The body's measures: the weigh-in's and the measurements' fields. */
 const MEASURES = new Set(["weigh_in", "measurements"]);
 
-/** Every declared thing, by `<family>:<key>`; put-away types and voci are not offered (MOD-02). */
+/** Every declared thing, by `<family>:<key>`; put-away types and entries are not offered (MOD-02). */
 function declared(): string[] {
   const out: string[] = [];
   const add = (family: string, keys: readonly string[]) =>
@@ -60,11 +60,11 @@ function declared(): string[] {
   add("role", MEAL_ROLES);
   add("routeMode", ROUTE_MODES);
   add("blockWhen", BLOCK_WHEN);
-  // a serie's values: the columns reps, load_kg, rir of `core/db/schema/facts.ts` (W-115)
+  // a set's values: the columns reps, load_kg, rir of `core/db/schema/facts.ts` (W-115)
   add("serie", ["reps", "load", "rir"]);
-  // the foot's counts (Q-376 (a)): the serie's `warmup` column, and how many serie to do
+  // the foot's counts (Q-376 (a)): the set's `warmup` column, and how many set to do
   add("serie", ["warmups", "count"]);
-  // a count of one side (Q-434 (a)): the serie's `side` column (TR-13)
+  // a count of one side (Q-434 (a)): the set's `side` column (TR-13)
   add("serie", ["side"]);
   // the live gym chart's parts (Q-375 (a)): its legend, the trend's lines, the second view's blocks
   add("chart", [
@@ -78,7 +78,7 @@ function declared(): string[] {
     "week",
     "today",
   ]);
-  // the sessione's own: «come ti senti», the entry value «readiness» (`core/training/write.ts`)
+  // the session's own: «come ti senti», the entry value «readiness» (`core/training/write.ts`)
   add("session", ["readiness"]);
   const named = new Set(BASE);
   for (const k of kinds)

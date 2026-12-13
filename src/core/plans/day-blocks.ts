@@ -1,10 +1,10 @@
 /**
  * core/plans/day-blocks.ts — the Piano of one day from his blocchi (PL-40, MOD-32; change
  * 2026-11-07-piano, slice 4): the blocchi whose frequency falls on it (`blocksOn`, PL-20, a
- * rotation's item by its last done one, PL-02) and each live ciclo's step due with its scheda
+ * rotation's item by its last done one, PL-02) and each live ciclo's step due with its routine
  * (PL-30, PL-33) — its blocchi «nel ciclo» when it holds them (Q-18 (a)) —, placed by the planning engine (E3 `apply`: a clock time, «N min dopo/prima»
- * its anchor's fatto time first, then its previsto one, wake / bed, else the default time of
- * PL-10…12) and left out when the day already has its voce, any status (covered: a voce of its
+ * its anchor's done time first, then its planned one, wake / bed, else the default time of
+ * PL-10…12) and left out when the day already has its entry, any status (covered: an entry of its
  * object, or of its type and category, PL-03). Computed on read, nothing stored (PL-41).
  * `dayBlocks` is pure; `readPlanInput` gathers what it needs in three narrow queries.
  */
@@ -23,7 +23,7 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { typeOfItem } from "../kinds/catalog";
 import { blocksOn, readBlocks, type Block } from "./blocks";
 
-/** A voce as the Piano reads it: what it is of, when, and how it went. */
+/** An entry as the Piano reads it: what it is of, when, and how it went. */
 export type PlanEntry = {
   id: string;
   day: IsoDate;
@@ -45,9 +45,9 @@ export type PlannedBlock = {
   block: Block | null;
   /** The ciclo's step: its ciclo and its words. */
   step: { cycleId: string; label: string } | null;
-  /** Its object that day (a rotation's turn, the step's scheda); null for a type. */
+  /** Its object that day (a rotation's turn, the step's routine); null for a type. */
   itemId: string | null;
-  /** The voce kind it makes: its type, or its object's (a pasto makes a meal). */
+  /** The entry kind it makes: its type, or its object's (a meal makes a meal). */
   kind: string;
   minute: number | null;
   durationMin: number | null;
@@ -60,7 +60,7 @@ export type StepDue = {
   /** Its blocchi «nel ciclo» (Q-18 (a)): planned as blocchi, each with its own when. */
   blockIds?: readonly string[];
   /** «Sposta questa volta» (PL-43): a line's minute that day, by blocco id («step» for the
-   *  scheda it holds directly); a line anchored to it follows. */
+   *  routine it holds directly); a line anchored to it follows. */
   at?: Readonly<Record<string, number>>;
 };
 
@@ -79,7 +79,7 @@ const whenOf = (b: Block): When => {
 const category = (b: Block) =>
   typeof b.defaults["category"] === "string" ? b.defaults["category"] : null;
 
-/** A voce covers a blocco when it is of one of its objects, or of its type (and category). */
+/** An entry covers a blocco when it is of one of its objects, or of its type (and category). */
 const covers = (b: Block, v: PlanEntry) =>
   b.kind
     ? v.kind === b.kind && (category(b) === null || v.category === category(b))
@@ -102,28 +102,28 @@ export function lastDone(
 export function dayBlocks(p: {
   day: IsoDate;
   blocks: readonly Block[];
-  /** The voce kind an object makes (a pasto a meal, a scheda a session); null when none. */
+  /** The entry kind an object makes (a meal a meal, a routine a session); null when none. */
   kindOf: (itemId: string) => string | null;
   /** The objects still live: an archived one leaves a rotation (PL-02). */
   live?: ReadonlySet<string>;
-  /** The day's voci, any status. */
+  /** The day's entries, any status. */
   voci: readonly PlanEntry[];
-  /** The blocchi written on the day already, a trashed voce included: never twice (PL-40). */
+  /** The blocchi written on the day already, a trashed entry included: never twice (PL-40). */
   written?: ReadonlySet<string>;
-  /** The voci of the days before: the default time (PL-12) and the rotations' turn (PL-02). */
+  /** The entries of the days before: the default time (PL-12) and the rotations' turn (PL-02). */
   history: readonly PlanEntry[];
-  /** Each ciclo's step due that day, not a rest and not saltato (PL-31…33). */
+  /** Each ciclo's step due that day, not a rest and not skipped (PL-31…33). */
   steps?: readonly StepDue[];
   wake?: number;
   bed?: number;
 }): PlannedBlock[] {
   // A step that holds blocchi «nel ciclo» plans them (PL-30, Q-18 (a)), each with its own
-  // when («30 min prima di» another); a step that holds a scheda plans it as the step's row.
+  // when («30 min prima di» another); a step that holds a routine plans it as the step's row.
   const stepOf = new Map<string, StepDue>();
   for (const s of p.steps ?? [])
     for (const id of s.blockIds ?? []) if (!stepOf.has(id)) stepOf.set(id, s);
   // A blocco «nel ciclo» anchored to one of them comes with it (Q-24 (a)): the caffè «30 min
-  // prima di» the Push. Chains follow (caffè before acqua before Push); a loop ends.
+  // prima di» the Push. Chains follow (caffè before water before Push); a loop ends.
   for (let grew = true; grew;) {
     grew = false;
     for (const b of p.blocks) {
@@ -178,14 +178,14 @@ export function dayBlocks(p: {
       when: movedTo(s, "step") ?? ({ type: "unset" } as When),
     })),
   ];
-  // Which voce covers which blocco (one voce, one blocco): the engine reads it as `fromBlock`.
+  // Which entry covers which blocco (one entry, one blocco): the engine reads it as `fromBlock`.
   const coverOf = (planEntries: readonly PlanEntry[], withSteps: boolean) => {
     const used = new Map<string, string>();
     const take = (key: string, fits: (v: PlanEntry) => boolean) => {
       const v = planEntries.find((x) => !used.has(x.id) && fits(x));
       if (v) used.set(v.id, key);
     };
-    // A voce written from a blocco is that blocco's, whatever it holds now.
+    // An entry written from a blocco is that blocco's, whatever it holds now.
     for (const v of planEntries) if (v.blockId) used.set(v.id, "block:" + v.blockId);
     for (const { block: b } of due) take("block:" + b.id, (v) => covers(b, v));
     if (withSteps)
@@ -216,7 +216,7 @@ export function dayBlocks(p: {
       date: p.day,
       entries: asEntries(p.voci, true),
       history: p.history.flatMap((v) =>
-        // A past day's voce counts for its blocco by what it is of (PL-12 «that blocco»).
+        // A past day's entry counts for its blocco by what it is of (PL-12 «that blocco»).
         asEntries([v], false),
       ),
       wake: p.wake,
@@ -247,7 +247,7 @@ export function dayBlocks(p: {
     .sort((a, b) => (a.minute ?? 1e9) - (b.minute ?? 1e9));
 }
 
-/** How far back the Piano reads his voci: four of each weekday (PL-12) and a rotation's turn. */
+/** How far back the Piano reads his entries: four of each weekday (PL-12) and a rotation's turn. */
 export const PLAN_HISTORY_DAYS = 28;
 
 export type PlanItem = {
@@ -258,8 +258,8 @@ export type PlanItem = {
 };
 
 /**
- * What `dayBlocks` needs besides the day's own voci: his live blocchi, the objects they and the
- * steps hold (name, the voce kind they make, still live), and the voci of the 28 days before
+ * What `dayBlocks` needs besides the day's own entries: his live blocchi, the objects they and the
+ * steps hold (name, the entry kind they make, still live), and the entries of the 28 days before
  * `day`, narrow (no values but an activity's category is not read: a type blocco with a
  * category takes its type's time in history).
  */
@@ -293,7 +293,7 @@ export async function readPlanInput(
           isNull(entries.deletedAt),
         ),
       ),
-    // The blocchi written on the day already, a trashed voce included (PL-40: never twice).
+    // The blocchi written on the day already, a trashed entry included (PL-40: never twice).
     db
       .select({ blockId: entries.blockId })
       .from(entries)

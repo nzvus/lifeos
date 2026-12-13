@@ -12,6 +12,6 @@ export const ADD_PICK: AddPick = {
   pick: logPick,
   remove: removeEntry,
   make: makeEstimate,
-  // a scheda or an esercizio: its session starts, the gym opens (Q-296 (a))
+  // a routine or an exercise: its session starts, the gym opens (Q-296 (a))
   start: startThing,
 };

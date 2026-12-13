@@ -1,6 +1,6 @@
 /**
  * core/kinds/catalog.ts — the catalog types of the registry (MOD-01, MOD-02; model.md §3).
- * A catalog type is a thing he reuses (cibo, pasto, esercizio…), declared once with the shape of
+ * A catalog type is a thing he reuses (food, meal, exercise…), declared once with the shape of
  * MOD-01 so pages, forms, lists and the verbs of `core/verbs` (PAT-24) read it instead of
  * comparing type keys. Declaration only in phase 3: screens move onto it type by type in phase 4.
  *
@@ -34,7 +34,7 @@ export type Verb = (typeof VERBS)[number];
 const key = z.string().regex(/^[a-z][a-z0-9_]*$/, "lower_snake_case");
 
 /**
- * What a list of the Elenco can be sorted by (PAT-42). Every listed type has `use`, and `score`
+ * What a list of the Library can be sorted by (PAT-42). Every listed type has `use`, and `score`
  * when it is judged (his W-08, 27 Nov: «l'ordinamento per uso e voto dovrebbero sempre esserci»).
  */
 export const SORT_KEYS = [
@@ -70,16 +70,16 @@ export const catalogTypeSchema = z
       z.object({ rule: z.literal("none") }),
     ]),
     fields: z.array(fieldSchema).default([]),
-    /** Its parts: another catalog type with a quantity (a pasto's foods, a scheda's exercises). */
+    /** Its parts: another catalog type with a quantity (a meal's foods, a routine's exercises). */
     lines: z.object({ type: key }).optional(),
     capture: z.enum(["quick", "form", "composer", "timer"]),
     verbs: z.array(z.enum(VERBS)).min(1),
     list: z.object({
-      /** Its sort keys in the Elenco, the first the one it opens on (PAT-42); each goes both ways. */
+      /** Its sort keys in the Library, the first the one it opens on (PAT-42); each goes both ways. */
       sort: z.array(z.enum(SORT_KEYS)).min(1),
       search: z.array(z.string()).min(1),
     }),
-    /** MOD-14: the voce kind whose «Salva come …» makes one of these, and how its parts are read. */
+    /** MOD-14: the entry kind whose «Salva come …» makes one of these, and how its parts are read. */
     savedFrom: z.object({ kind: key, parts: z.enum(["lines", "children"]) }).optional(),
     /** The folder that owns its specialised values (model.md §8). */
     specialisation: z.string().optional(),
@@ -118,7 +118,7 @@ const NAME = {
   sort: ["use", "name"],
   search: ["name", "aliases"],
 } satisfies CatalogTypeInput["list"];
-/** What is eaten: use, voto, name, then its numbers (W-08, W-21: the pasti as the ingredienti). */
+/** What is eaten: use, score, name, then its numbers (W-08, W-21: the meals as the ingredients). */
 const EATEN = {
   sort: ["use", "score", "name", "kcal", "protein", "proteinPerKcal", "fibre"],
   search: ["name", "aliases"],
@@ -142,11 +142,11 @@ export const LABEL_FIELDS = [
 ] as const satisfies CatalogTypeInput["fields"];
 
 /** Its own price, in cents per 100 g or ml, typed in place (his §221: no purchase history). */
-/** His own quantity of a cibo (g or ml, its unit): the «dose» an assunzione already stores. */
+/** His own quantity of a food (g or ml, its unit): the «dose» an intake already stores. */
 const DOSE = { key: "dose", type: "number", min: 0, max: 5000 } as const;
 /** Its food group («veg», «nuts»; the icons' list), held to change in its tile (Q-51 (a)). */
 const GROUP = { key: "group", type: "text", internal: true } as const;
-/** How it is bought (crudo · secco · surgelato · giàCotto), his own over its name's (W-141 M2). */
+/** How it is bought (raw · dry · frozen · giàCotto), his own over its name's (W-141 M2). */
 const START = { key: "start", type: "text", internal: true } as const;
 
 /**
@@ -181,7 +181,7 @@ const DECLARED: CatalogTypeInput[] = [
     // DOSE: his own quantity, over the learnt one in every meal (MOD-51, Q-50 (a), PAT-107)
     fields: [...LABEL_FIELDS, PRICE, EDIBLE, DOSE, GROUP, START],
     capture: "form",
-    // «Parti da» is absorbed by «+» on its marche (his §217): a new marca from the most used
+    // «Parti da» is absorbed by «+» on its brands (his §217): a new brand from the most used
     verbs: ALL.filter((v) => v !== "startFrom"),
     list: EATEN,
     specialisation: "core/food",
@@ -206,7 +206,7 @@ const DECLARED: CatalogTypeInput[] = [
     hue: "food",
     storage: { table: "catalog_items", catalog: "format" },
     family: { rule: "levels", parent: "product" },
-    // its own label, only where it differs from its marca's (Q-153 (a), Q-194 (a))
+    // its own label, only where it differs from its brand's (Q-153 (a), Q-194 (a))
     fields: [...LABEL_FIELDS],
     capture: "form",
     verbs: ["create", "edit", "archive", "restore", "delete", "undo"],
@@ -219,7 +219,7 @@ const DECLARED: CatalogTypeInput[] = [
     area: "Cibo",
     hue: "food",
     storage: { table: "catalog_items", catalog: "recipe" },
-    // no variants: genitori e figli, a parent is a line (his §333, R-333; MOD-23)
+    // no variants: parents e children, a parent is a line (his §333, R-333; MOD-23)
     family: { rule: "none" },
     lines: { type: "food" },
     capture: "composer",
@@ -246,7 +246,7 @@ const DECLARED: CatalogTypeInput[] = [
     area: "Corpo",
     hue: "train",
     storage: { table: "catalog_items", catalog: "exercise" },
-    family: { rule: "none" }, // no «Variante»: genitori e figli (his §333, R-333); none of his esercizi had one
+    family: { rule: "none" }, // no «Variante»: parents e children (his §333, R-333); none of his exercises had one
     // What gym mode reads of it (target.md §7.4, his «ap yc» of 17 Nov): declared here so its
     // page shows and edits them (MOD-01); empty = learnt or from the equipment (TR-02, TR-10).
     fields: [
@@ -271,7 +271,7 @@ const DECLARED: CatalogTypeInput[] = [
     area: "Corpo",
     hue: "train",
     storage: { table: "catalog_items", catalog: "routine" },
-    family: { rule: "none" }, // no «Variante»: genitori e figli (his §333, R-333); none of his schede had one
+    family: { rule: "none" }, // no «Variante»: parents e children (his §333, R-333); none of his routines had one
     lines: { type: "exercise" },
     capture: "composer",
     verbs: [...ALL, "saveAs"],
@@ -322,7 +322,7 @@ const DECLARED: CatalogTypeInput[] = [
     verbs: ALL,
     list: { sort: ["name"], search: ["name"] },
     specialisation: "core/money",
-    away: true, // 2 uscite in two months (Q-85 (a))
+    away: true, // 2 outgoings in two months (Q-85 (a))
   },
 ];
 
@@ -391,9 +391,9 @@ export const typeSlug = (t: CatalogType) => t.name.toLowerCase().replace(/\s+/g,
 export const areaSlug = (t: CatalogType) => t.area.toLowerCase();
 
 /**
- * A cibo or a pasto open in its Elenco (PAT-105 «everything is in the box»; his §369, Q-76 (a)):
+ * A food or a meal open in its Library (PAT-105 «everything is in the box»; his §369, Q-76 (a)):
  * the address of a members table's link tile. By id, never by name — a line keeps the name it
- * was logged with (on his 27 Nov export 325 of 2.090 food lines differ from their cibo's).
+ * was logged with (on his 27 Nov export 325 of 2.090 food lines differ from their food's).
  */
 export const inLibrary = (shelf: "cibi" | "pasti", id: string) =>
   "/cibo/elenco?vista=" + shelf + "&apri=" + id;

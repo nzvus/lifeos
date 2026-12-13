@@ -1,7 +1,7 @@
 /**
- * What the Piano still plans on a day, as rows (PL-40; change 2026-11-07-piano), for Oggi and
- * Oggi · Piano: his blocchi and the day's ciclo steps (`core/plans` `readPlanInput`,
- * `dayBlocks`) against the day's voci, then `features/day/block-items`. Server only.
+ * What the Piano still plans on a day, as rows (PL-40; change 2026-11-07-piano), for Today and
+ * Today · Piano: his blocchi and the day's ciclo steps (`core/plans` `readPlanInput`,
+ * `dayBlocks`) against the day's entries, then `features/day/block-items`. Server only.
  */
 import type { DayItem } from "@/core/day";
 import type { Db } from "@/core/db/db";
@@ -19,7 +19,7 @@ export async function planRows(
   p: {
     day: IsoDate;
     clock: DayClock;
-    /** The day's voci, any status. */
+    /** The day's entries, any status. */
     voci: readonly DayItem[];
     /** The day's ciclo steps (`readDayPlans`): rests and skipped ones plan nothing. */
     cycles: readonly CycleStepDue[];

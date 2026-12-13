@@ -9,8 +9,8 @@
  * load fails, what was there stays. A file made before the cicli moved to the catalog
  * (v1's conversion, a v2 export before 0006) gets their catalog rows first (`withCycleItems`).
  * An item's `basedOnId` is provenance only (core/catalog/family.ts) and may close a loop — a
- * pasto based on its own variant, his export of 6 Nov — so it is written after the rows are in,
- * and unhooked before they go (DT-40, DT-41). A file made before his varianti became figli (his
+ * meal based on its own variant, his export of 6 Nov — so it is written after the rows are in,
+ * and unhooked before they go (DT-40, DT-41). A file made before his varianti became children (his
  * export of 27 Nov 06:01; R-333) gets them converted as `npm run variants:kin` did (`withoutVariants`).
  */
 import { and, eq, getTableColumns, getTableName, sql, type Column } from "drizzle-orm";
@@ -57,9 +57,9 @@ export function parentsFirst<T extends Record<string, unknown>>(
 type Row = Record<string, unknown>;
 
 /**
- * An old file's variant pasti as kin (R-333, `variantsToKin`): each one's lines replaced by the base
+ * An old file's variant meals as kin (R-333, `variantsToKin`): each one's lines replaced by the base
  * × 1 and what it adds (or its resolved lines), its parent cleared, its base kept as `basedOnId`.
- * The foods every pasto counts stay the same. A file with none comes back as it is. Pure.
+ * The foods every meal counts stay the same. A file with none comes back as it is. Pure.
  */
 export function withoutVariants<
   T extends { catalog_items: unknown[]; catalog_parts: unknown[] },

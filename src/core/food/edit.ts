@@ -15,7 +15,7 @@ import { KIND_FIELDS } from "./kinds";
 import { MICRO_FIELDS } from "./micros";
 import { OWN_FACTOR_FIELDS } from "./states";
 
-/** The fields a cibo or a marca carries as estimates per 100: kinds and micros (his §224). */
+/** The fields a food or a brand carries as estimates per 100: kinds and micros (his §224). */
 const ESTIMATE_FIELDS = new Set<string>([...KIND_FIELDS, ...MICRO_FIELDS]);
 import { recipeName, type RecipeNameError } from "./recipes";
 
@@ -150,8 +150,8 @@ export async function createProduct(
 }
 
 /**
- * «+» on a cibo's marche (his §197): a new product named `brand`, its label's values copied from
- * `fromId` — the most used marca, picked by the caller — when that is a live product of this food;
+ * «+» on a food's brands (his §197): a new product named `brand`, its label's values copied from
+ * `fromId` — the most used brand, picked by the caller — when that is a live product of this food;
  * else only the food's. Its price and its formats stay its own (bought, scanned).
  */
 export async function createProductFrom(
@@ -192,8 +192,8 @@ export type EstimateBefore = {
 };
 
 /**
- * One kind or micro per 100 of a live cibo or marca, typed in place (his §224): stored as yours
- * (source «typed», confidence 1); null removes it. On a marca it stays on that marca. Answers
+ * One kind or micro per 100 of a live food or brand, typed in place (his §224): stored as yours
+ * (source «typed», confidence 1); null removes it. On a brand it stays on that brand. Answers
  * what was there before, or "gone" / "field" when the item or the field is not one of these.
  */
 export async function setEstimate(
@@ -204,7 +204,7 @@ export async function setEstimate(
   num: string | null,
   as: { source: string; confidence: string } = { source: "typed", confidence: "1" },
 ): Promise<EstimateBefore | "gone" | "field"> {
-  // a cibo's own factor per stato (Q-336 (a)): % kept, on the cibo only (its marche read it)
+  // a food's own factor per prep (Q-336 (a)): % kept, on the food only (its brands read it)
   const factor = OWN_FACTOR_FIELDS.includes(field);
   if (!ESTIMATE_FIELDS.has(field) && !factor) return "field";
   if (factor && num !== null && !(Number(num) > 0 && Number(num) <= 200)) return "field";
@@ -350,7 +350,7 @@ export async function setPackSize(
   });
 }
 
-/** A live cibo's name, or null (the barcode band says whose a code is, his §226). */
+/** A live food's name, or null (the barcode band says whose a code is, his §226). */
 export async function readFoodName(
   db: Db,
   owner: Owner,
@@ -430,7 +430,7 @@ export async function createFormat(
   return db.transaction(async (tx) => {
     const product = await liveItem(tx as unknown as Db, owner, productId, "product");
     if (!product) return null;
-    // one pack per size and marca (his §317: a second «250 g» crashed the save)
+    // one pack per size and brand (his §317: a second «250 g» crashed the save)
     const [twin] = await tx
       .select({ id: catalogItems.id })
       .from(catalogItems)
@@ -466,7 +466,7 @@ export async function createFormat(
  * A pack split in two joined (FD-01, Q-99 (a), his W-23 «una confezione che ha valore
  * "confezione"»): a barcode that gave no size made a sizeless pack beside the sized one he
  * priced; the barcode moves onto the sized one and the sizeless one is deleted. Refused unless
- * both are live packs of the same marca, the sizeless one has no size and no line or price, and
+ * both are live packs of the same brand, the sizeless one has no size and no line or price, and
  * the sized one has a size and no barcode of its own.
  */
 export async function joinPack(

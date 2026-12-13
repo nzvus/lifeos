@@ -28,7 +28,7 @@ import { seen, type Seen, type SeenRead } from "./conditional";
 import type { Db } from "./db";
 
 type Entry = { reads: SeenRead[]; value: unknown };
-/** Per database, per name: each name its own room, so a piece kept per row (a cibo of the
+/** Per database, per name: each name its own room, so a piece kept per row (a food of the
  *  add) never pushes a page's other pieces out. */
 const memories = new WeakMap<object, Map<string, Map<string, Entry>>>();
 /** The most values kept per database and name, unless the caller names more; the oldest used
@@ -79,7 +79,7 @@ const md5 = (parts: string[]) =>
 
 /**
  * The md5 of each named input already keyed, by the object itself: a page gives the same
- * list (his cibi, the estimates) to several pieces, and its text is the cost of a key. Holds
+ * list (his foods, the estimates) to several pieces, and its text is the cost of a key. Holds
  * on (P3) an input is not changed after a piece first took it; `check` (under `verify`) keys
  * it again and throws when the two differ.
  */

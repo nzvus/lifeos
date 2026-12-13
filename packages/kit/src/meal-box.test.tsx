@@ -50,7 +50,7 @@ describe("MealBox (PAT-102; his §146: the meal's level only; W-46 the rings)", 
 
   it("each ring: its parts fill the eaten in order; the range arc only where a zone judges it", () => {
     const html = open();
-    // protein 17 g: Fiocchi 8 + Latte 9, two parts; carbs two parts; one range (protein ≥ 15)
+    // protein 17 g: Flakes 8 + Milk 9, two parts; carbs two parts; one range (protein ≥ 15)
     expect(html.match(/class="k-ring-part"/g)).toHaveLength(4);
     expect(html.match(/class="k-ring-range"/g)).toHaveLength(1);
     expect(html).toContain("≥ 15");
@@ -83,7 +83,7 @@ describe("MealBox (PAT-102; his §146: the meal's level only; W-46 the rings)", 
     );
     expect(html).not.toContain("k-ninline");
     const cells = html.match(/class="k-mcell[^"]*"/g) ?? [];
-    // the kcal a thin whole row first, as the voto's total (W-40 zone 4)
+    // the kcal a thin whole row first, as the score's total (W-40 zone 4)
     expect(cells[0]).toBe('class="k-mcell kcal wide"');
   });
 

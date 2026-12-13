@@ -56,13 +56,13 @@ export type DayItem = {
   minute: DayMin | null;
   /** The catalog item it is "of", with its name and the values that pick its drawing. */
   item: { id: string; name: string; drawing: Record<string, string> } | null;
-  /** The blocco it was written from as a previsto (PL-40), else null. */
+  /** The blocco it was written from as a planned (PL-40), else null. */
   blockId: string | null;
   /** Field → value: numbers as exact strings, a ref as the item's id. */
   values: Record<string, Value>;
   lines: DayLine[];
   children: DayItem[];
-  /** Its serie in order, a pair sx · dx folded into one (TR-13). */
+  /** Its set in order, a pair sx · dx folded into one (TR-13). */
   sets: RepSet<SetRow>[];
   money: MoneyRow | null;
   /** The planned entry it fulfils (folded into it), if any. */
@@ -157,7 +157,7 @@ export function composeDay(rows: DayRows, registry: KindRegistry): Day {
           ),
         })),
       children: [],
-      // a pair sx · dx reads as one serie (TR-13)
+      // a pair sx · dx reads as one set (TR-13)
       sets: pairSides(sets.get(e.id) ?? []),
       money: money.get(e.id) ?? null,
       fulfils: fulfils.get(e.id) ?? null,

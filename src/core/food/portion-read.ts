@@ -1,6 +1,6 @@
 /**
  * core/food/portion-read.ts — the kcal he ate by day and ruolo, for his usual share (FD-55,
- * MOD-51): one grouped query, a row per pasto (Neon bills the bytes). Fatto pasti only; a pasto
+ * MOD-51): one grouped query, a row per meal (Neon bills the bytes). Done meals only; a meal
  * saved without its ruolo takes it from its time (FD-10), as the day does.
  */
 import { and, eq, gte, isNull, lt, sql } from "drizzle-orm";

@@ -119,13 +119,13 @@ describe("dayHours — digerire after each pasto (MOD-65, Q-190)", () => {
     const hrs = dayHours(d, minuteOf, frame);
     expect(d.meals.map((m) => Math.round(mid(m.tef)))).toEqual([77, 77, 77]); // 40–60 + 16–32 + 0–5,4
     expect(mid(d.prior.tef!)).toBeCloseTo(3 * mid(d.meals[0]!.tef), 6);
-    // totals = parts, a pasto at 23:30 included: its tail stays in the day
+    // totals = parts, a meal at 23:30 included: its tail stays in the day
     expect(hrs.spentAt(frame.end)).toBeCloseTo(mid(d.prior.total), 6);
     // the hour after lunch spends more than the hour before it
     const hour = (h: number) => hrs.spentAt((h + 1) * 60) - hrs.spentAt(h * 60);
     // 19 % of 77 kcal in its first hour, less breakfast's fading tail
     expect(hour(13) - hour(12)).toBeGreaterThan(10);
-    // without an hour, a pasto runs with the clock: nothing placed for it
+    // without an hour, a meal runs with the clock: nothing placed for it
     const none = priceDay(rows, DAY, { ...p, meals: [{ ...meal(8), at: null }] });
     expect(dayHours(none, minuteOf, frame).cuts).toEqual([]);
   });

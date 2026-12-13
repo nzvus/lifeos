@@ -160,7 +160,7 @@ describe("rebase: changing a model's base", () => {
     ],
   ]);
   it("replace: inherited blocks follow the new base; a kept change is a conflict where the base differs", () => {
-    // "mio" moves from Lavoro + palestra to Lavoro: lunch was 12:30 there, 13:00 here.
+    // "mio" moves from Work + gym to Work: lunch was 12:30 there, 13:00 here.
     const r = rebase("mio", "lavoro", "replace", models);
     expect(r.model.extends).toBe("lavoro");
     expect(r.model.blocks.map((x) => x.id)).toEqual(["merenda"]);

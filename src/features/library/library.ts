@@ -1,5 +1,5 @@
 /**
- * features/library/library.ts — Libreria's lists (V-07, first part): foods
+ * features/library/library.ts — Library's lists (V-07, first part): foods
  * and products per 100, saved meals per serving (their parts' totals), each
  * a row searched by its words and sorted by use, name, or a nutrient alone
  * or per 100 kcal (v1's metrics). Pure, so the list sorts as you tap.
@@ -24,7 +24,7 @@ import { LABEL_FIELDS, type SortKey } from "@/core/kinds/catalog";
 import { objects } from "@/i18n/objects";
 import type { MealKin } from "./kin";
 
-/** A marca of a cibo as its open box shows it; `box` from the page, when the list is judged. */
+/** A brand of a food as its open box shows it; `box` from the page, when the list is judged. */
 export type Product = {
   key: string;
   /** Its id in the catalog, for «+» from it (§197). */
@@ -43,17 +43,17 @@ export type Product = {
   name: string;
   uses: number;
   perKg: number | null;
-  /** Its label per 100: a cibo's values with its own on top. */
+  /** Its label per 100: a food's values with its own on top. */
   values: Record<string, number>;
-  /** Its voto per 100 kcal, when the list is judged: which marca shows first (§130). */
+  /** Its score per 100 kcal, when the list is judged: which brand shows first (§130). */
   voto?: number;
-  /** Its own usual quantity (PAT-107); his own value is the cibo's. */
+  /** Its own usual quantity (PAT-107); his own value is the food's. */
   usual?: LibraryRow["usual"];
 };
 
 /**
- * The marca a cibo's box shows first (his 20 Nov, §130): the most used; if none was ever used,
- * the best voto; on a tie, the first made (the list keeps that order).
+ * The brand a food's box shows first (his 20 Nov, §130): the most used; if none was ever used,
+ * the best score; on a tie, the first made (the list keeps that order).
  */
 export function pickProduct(ps: readonly Product[]): Product | undefined {
   let best: Product | undefined;
@@ -68,28 +68,28 @@ export function pickProduct(ps: readonly Product[]): Product | undefined {
   return best;
 }
 
-/** A cibo's open box (PAT-30 level 1), 100 g of it, read when it opens (`foodView`, W-10). */
+/** A food's open box (PAT-30 level 1), 100 g of it, read when it opens (`foodView`, W-10). */
 export type FoodView = {
   food: {
     data: NutrientsData;
     nova?: number;
-    /** The pasti with it (or one of its marche), and how much in each (his §217). */
+    /** The meals with it (or one of its brands), and how much in each (his §217). */
     usedIn?: { key: string; name: string; quantity: number; href: string }[];
     /** Values that cannot sit together, marked «da controllare» (FD-08). */
     doubts?: Doubt[];
-    /** Its stati, each with its factors: a tap shows one, a hold sets its own (Q-336 (a)). */
+    /** Its preps, each with its factors: a tap shows one, a hold sets its own (Q-336 (a)). */
     stati?: PrepsOf;
-    /** The fields its marche hold: read from them, not edited on the cibo (ADR-0068, W-188). */
+    /** The fields its brands hold: read from them, not edited on the food (ADR-0068, W-188). */
     held?: string[];
   };
-  /** Each marca's own box, by its key (§130). */
+  /** Each brand's own box, by its key (§130). */
   products: Record<
     string,
     {
       score?: LibraryRow["score"];
       data: NutrientsData;
       nova?: number;
-      /** Its confezioni with their own label values, each judged as its own box (Q-153 (a)). */
+      /** Its packs with their own label values, each judged as its own box (Q-153 (a)). */
       packs?: Record<string, { score?: LibraryRow["score"]; data: NutrientsData }>;
     }
   >;
@@ -99,7 +99,7 @@ export type LibraryRow = {
   key: string;
   /** Its page, when it has one. */
   href?: string;
-  /** A food's id in the catalog, for «+» on its marche (§197). */
+  /** A food's id in the catalog, for «+» on its brands (§197). */
   foodId?: string;
   /** A food's unit, g or ml. */
   unit?: string;
@@ -119,13 +119,13 @@ export type LibraryRow = {
     parts: { name: string; score: number; weight: number }[];
     missing: string[];
   };
-  /** An esercizio: its best e1RM per session, oldest first, and its facts in words (§130 next). */
+  /** An exercise: its best e1RM per session, oldest first, and its facts in words (§130 next). */
   exercise?: {
     trend: { d: string; v: number }[];
     facts: string[];
     /** Its own values, each a tile changed in place (his §311, Q-51 (a)); null = not set. */
     set?: ExerciseSet;
-    /** Its andamento (TR-24, OBJ-45): the e1RM's state, and its change a month when known. */
+    /** Its progress (TR-24, OBJ-45): the e1RM's state, and its change a month when known. */
     progress?: {
       state: "few" | "stable" | "rising" | "falling";
       n: number;
@@ -133,7 +133,7 @@ export type LibraryRow = {
     };
     /** Its records (OBJ-63, TR-23), from its 3rd session; null before. */
     records?: ExerciseRecords | null;
-    /** «Di solito» (PAT-107, MOD-51): sets, reps and load per session; the load per scheda
+    /** «Di solito» (PAT-107, MOD-51): sets, reps and load per session; the load per routine
      * only where it differs from the whole. */
     usual?: {
       sets: number | null;
@@ -141,9 +141,9 @@ export type LibraryRow = {
       load: number | null;
       byRoutine: { key: string; name: string; load: number }[];
     };
-    /** The schede it is in (REL-22), most used first. */
+    /** The routines it is in (REL-22), most used first. */
     routines?: { key: string; name: string; uses: number }[];
-    /** Its sessions, newest first (REL-20): day, scheda, sets in words, best e1RM. */
+    /** Its sessions, newest first (REL-20): day, routine, sets in words, best e1RM. */
     sessions?: {
       key: string;
       day: string;
@@ -151,7 +151,7 @@ export type LibraryRow = {
       sets: string;
       best: number | null;
       href: string | null;
-      /** The sessione's id: what its tile picks (his 27 Nov). */
+      /** The session's id: what its tile picks (his 27 Nov). */
       id: string | null;
     }[];
     /** How to do it, his words (the catalog's guide). */
@@ -159,11 +159,11 @@ export type LibraryRow = {
   };
   /** An «assunzione» (FD-64): no kcal shown on its row (his §240). */
   intake?: true;
-  /** A cibo's usual quantity (MOD-51, PAT-107): his own, else learnt; each meal with 3 of its own. */
+  /** A food's usual quantity (MOD-51, PAT-107): his own, else learnt; each meal with 3 of its own. */
   usual?: { value: number; set: boolean; roles: { role: MealRole; value: number }[] };
-  /** A cibo's marche, most used first: listed in its open box (his 20 Nov, §129). */
+  /** A food's brands, most used first: listed in its open box (his 20 Nov, §129). */
   products?: Product[];
-  /** A cibo: shut, its strip per 100 g (his §236); open, `FoodView`, read then (W-10). */
+  /** A food: shut, its strip per 100 g (his §236); open, `FoodView`, read then (W-10). */
   food?: { strip: { w: number; c: string }[] };
   /** He hardly uses it (MOD-20, Q-300 (a)): under «Disusati», found by its name. */
   disused?: true;
@@ -176,7 +176,7 @@ export type LibraryRow = {
   archived?: true;
   /** Its object, for the verbs of its box's actions row (PAT-101, MOD-20). */
   obj?: { type: string; id: string; verbs: string[]; newHref: string; typeName: string };
-  /** A saved pasto: what its box holds when it opens in place (PAT-43), from the page. */
+  /** A saved meal: what its box holds when it opens in place (PAT-43), from the page. */
   meal?: {
     id: string;
     estimate: boolean;
@@ -187,7 +187,7 @@ export type LibraryRow = {
     kin?: MealKin;
     /** Its foods for the «Ingredienti» band (§169): each parent's, then its own, edited in place. */
     ingredients?: {
-      /** `stored`: a line of the pasto (its foods not its own); else found by MOD-23's rule. */
+      /** `stored`: a line of the meal (its foods not its own); else found by MOD-23's rule. */
       parents: {
         id: string;
         name: string;
@@ -200,7 +200,7 @@ export type LibraryRow = {
   };
 };
 
-/** A food of a pasto in its «Ingredienti» band: the choice's key, its words and its amount. */
+/** A food of a meal in its «Ingredienti» band: the choice's key, its words and its amount. */
 export type MealFood = {
   key: string;
   name: string;
@@ -209,17 +209,17 @@ export type MealFood = {
   pack?: { id: string; name: string };
   quantity: number;
   unit: string;
-  /** Its ingrediente's page, when it has one (§241 (g)). */
+  /** Its ingredient's page, when it has one (§241 (g)). */
   href?: string;
-  /** Its price in cents per 100 g or ml: its pack's, else its marca's or cibo's (FD-81). */
+  /** Its price in cents per 100 g or ml: its pack's, else its brand's or food's (FD-81). */
   centsPer100?: number;
-  /** Its cibo's (or marca's) own voto, as the day's rows (Q-184 (a), his 1 Dec). */
+  /** Its food's (or brand's) own score, as the day's rows (Q-184 (a), his 1 Dec). */
   score?: BoxEntry["score"];
-  /** Its preset stati, the pick's keys (Q-410 (a)); none: the riga as weighed. */
+  /** Its preset preps, the pick's keys (Q-410 (a)); none: the line as weighed. */
   stati?: string[];
 };
 
-/** One cibo of a pasto, as its row says it. */
+/** One food of a meal, as its row says it. */
 export type MealPart = {
   name: string;
   brand: string;
@@ -230,7 +230,7 @@ export type MealPart = {
   of: Record<string, string>;
 };
 
-/** Libreria's lists by their `?vista=`. */
+/** Library's lists by their `?vista=`. */
 export const LIBRARY_VIEWS = {
   cibi: "foods",
   pasti: "meals",
@@ -257,7 +257,7 @@ export const firstDir = (s: SortKey): SortDir => (s === "name" ? "up" : "down");
 const nums = (v: Record<string, string>) =>
   Object.fromEntries(Object.entries(v).map(([f, x]) => [f, Number(x)]));
 
-/** A cibo's «Di solito» (PAT-107): his own value hides the learnt meals (it wins in every one). */
+/** A food's «Di solito» (PAT-107): his own value hides the learnt meals (it wins in every one). */
 function usualOf(f: FoodChoice): Pick<LibraryRow, "usual"> {
   const u = usualQty(f);
   if (!u || u.source === "default") return {};
@@ -300,8 +300,8 @@ export function foodRows(foods: readonly FoodChoice[]): LibraryRow[] {
           ? {
               // In the order they were made (his «la prima inserita»); the box picks the first shown.
               products: own.map((p) => {
-                // Its own price only (PRD-22): typed on it or from its packs, never its cibo's. It
-                // was «differs from the cibo's», so a cibo priced by its one marca hid it (§317).
+                // Its own price only (PRD-22): typed on it or from its packs, never its food's. It
+                // was «differs from the cibo's», so a food priced by its one brand hid it (§317).
                 const mine = p.ownPrice === true;
                 const c = Number(p.per100["cents"]);
                 return {
@@ -376,20 +376,20 @@ const UNITS: Partial<Record<SortKey, string>> = {
   fibre: "g",
 };
 
-/** The days «Più usati» counts in the Elenco (his §241 (k): «il conto negli ultimi 30 giorni»). */
+/** The days «Più usati» counts in the Library (his §241 (k): «il conto negli ultimi 30 giorni»). */
 export const LIBRARY_USE_DAYS = 30;
 
 /** The number in a row's tile for the sort (PAT-42): the sort's own number, never one the row
- *  shows elsewhere — by voto it is the kcal, the chip has the voto (his §241 (c)); «Più usati»
- *  shows the count of the last 30 days on cibi and pasti (§241 (k)); an assunzione no kcal (§240). */
+ *  shows elsewhere — by score it is the kcal, the chip has the score (his §241 (c)); «Più usati»
+ *  shows the count of the last 30 days on foods and meals (§241 (k)); an intake no kcal (§240). */
 export function headValue(
   r: LibraryRow,
   sort: SortKey,
   tab: "foods" | "intakes" | "meals" | "exercises",
 ): string | null {
   if (sort === "use") return F.plural(r.uses, "volta", "volte");
-  // an esercizio has no number of its own beside its voto (his 27 Nov: «non mi serve a nulla
-  // sapere i kg»): by name or by voto, the chip alone
+  // an exercise has no number of its own beside its score (his 27 Nov: «non mi serve a nulla
+  // sapere i kg»): by name or by score, the chip alone
   if (tab === "exercises") return null;
   const s = sort === "name" || sort === "score" ? "kcal" : sort;
   if (r.intake && s === "kcal") return null;
@@ -413,8 +413,8 @@ export const firstPick = (keys: readonly SortKey[]) => ({
 });
 
 /**
- * The Elenco's rows for the one collection (MOD-66): searched by their name, what the line
- * shows (marche, foods) and the names merged in; their number for each declared key.
+ * The Library's rows for the one collection (MOD-66): searched by their name, what the line
+ * shows (brands, foods) and the names merged in; their number for each declared key.
  */
 export function collectionRows<R extends SortRow & { key: string }, N>(
   rows: readonly R[],
@@ -496,8 +496,8 @@ export const perKg = (centsPer100: string | undefined | null): number | null =>
   centsPer100 == null || centsPer100 === "" ? null : Number(centsPer100) / 10;
 
 /**
- * Whether a marca's tile says its «€/kg» (Q-436 (a), rule 03, his W-149 (5) «il prezzo… più volte
- * su varie tile»): only when none of its confezioni is priced — a priced confezione says the price
+ * Whether a brand's tile says its «€/kg» (Q-436 (a), rule 03, his W-149 (5) «il prezzo… più volte
+ * su varie tile»): only when none of its packs is priced — a priced confezione says the price
  * he typed, and the «€/kg» is computed from it.
  */
 export const brandSaysPerKg = (p: {

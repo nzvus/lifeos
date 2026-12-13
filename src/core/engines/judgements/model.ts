@@ -16,7 +16,7 @@ export type WeightRange = { default: number; min: number; max: number };
  * What a criterion is judged against (MOD-43, his Q-49 (a), `voti-study.md` §2): a range from
  * evidence, the same for everyone (fixed); a constant of his — weight, need, goal (personal);
  * his own past — a mean, a trend, the last sessions (history); the moment — the plan, the hour,
- * the training of the day (context); his own word (self); another voto (voto). A criterion with
+ * the training of the day (context); his own word (self); another score (score). A criterion with
  * two or more is a combination, and takes the worse of them.
  */
 export type Reference = "fixed" | "personal" | "history" | "context" | "self" | "voto";
@@ -100,7 +100,7 @@ export function score(
   model: ScoringModel,
   parts: Readonly<Record<string, number | null>>,
   weights?: Weights,
-  /** A named context's factor on a criterion's weight (MOD-43; a pasto's moment, FD-51). */
+  /** A named context's factor on a criterion's weight (MOD-43; a meal's moment, FD-51). */
   scale?: Readonly<Record<string, number>>,
 ): Score {
   const mine =

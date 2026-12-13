@@ -2,7 +2,7 @@
  * fill-foods' pack steps (his 12 Dec: «copiare e incollare questi [barcode] nei pasti che ci sono
  * già… aggiustare dei valori… anche di prezzi e confezione… vedendo poi i prezzi degli
  * scontrini»): a barcode put on a pack he has, a pack with no price yet, a receipt's purchase on a
- * pack that has prices already, and a cibo or marca renamed. Each step is kept when its effect is
+ * pack that has prices already, and a food or brand renamed. Each step is kept when its effect is
  * there already, so a second run writes nothing.
  */
 import { and, eq } from "drizzle-orm";
@@ -20,7 +20,7 @@ type PackRef = { cibo: string; marca: string; pack?: string; size?: number };
 export type Packs = {
   /** A barcode put on a pack that has none (the app's own shape: one `barcode` text value). */
   barcodes?: (PackRef & { barcode: string; why: string })[];
-  /** A pack with no price yet (its marca made when missing, from the cibo's label, PAT-17). */
+  /** A pack with no price yet (its brand made when missing, from the food's label, PAT-17). */
   packs?: {
     cibo: string;
     marca: string;
@@ -31,7 +31,7 @@ export type Packs = {
   }[];
   /** A receipt's purchase, added even when the pack has prices (the app's own «manual» price). */
   purchases?: (PackRef & { cents: number; day: string; source: string })[];
-  /** A cibo (no marca) or a marca renamed, through the edit verb. */
+  /** A food (no brand) or a brand renamed, through the edit verb. */
   renames?: { cibo: string; marca?: string; to: string; why: string }[];
 };
 
@@ -80,7 +80,7 @@ export async function packSteps(
     );
   };
   const label = (r: PackRef) => `${r.cibo} › ${r.marca} › ${r.pack ?? r.size}`;
-  /** Every barcode a live pack or cibo holds, and on what. */
+  /** Every barcode a live pack or food holds, and on what. */
   const codes = new Map<string, string>();
   for (const i of items) {
     const code = has.get(i.id)?.get("barcode");

@@ -1,11 +1,11 @@
 /**
- * core/food/across-brands.ts — a cibo's uses read over all its marche (MOD-51, Q-302 (a)). Pure.
+ * core/food/across-brands.ts — a food's uses read over all its brands (MOD-51, Q-302 (a)). Pure.
  */
 
 /**
- * A cibo's newest uses over all its lines, whatever their marca (Q-302 (a): a new line starts
- * on a marca, so its «Di solito», MOD-51, cannot read only the lines with none): for each cibo
- * with a line on a marca in the window, the quantities and times of every group, newest first.
+ * A food's newest uses over all its lines, whatever their brand (Q-302 (a): a new line starts
+ * on a brand, so its «Di solito», MOD-51, cannot read only the lines with none): for each food
+ * with a line on a brand in the window, the quantities and times of every group, newest first.
  */
 export function acrossBrands(
   uses: readonly {

@@ -296,7 +296,7 @@ export async function readHistory(
       ),
     )
     .orderBy(trainingSets.position);
-  // a pair sx · dx is one serie of his last time (TR-13)
+  // a pair sx · dx is one set of his last time (TR-13)
   const of = (entryId: string): LastSet[] =>
     pairSides(sets.filter((s) => s.entryId === entryId)).map((s) => ({
       reps: s.reps,

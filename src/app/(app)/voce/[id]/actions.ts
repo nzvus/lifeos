@@ -1,6 +1,6 @@
 "use server";
 /**
- * Editing a logged entry (V-03 and V-04 opened from Oggi's «›»). Each
+ * Editing a logged entry (V-03 and V-04 opened from Today's «›»). Each
  * action is bound to the entry's id by the page; the entry is read again
  * here (owned, live), checked as when it was made, and changed: a sheet
  * writes only the fields it shows; a meal's old lines keep the values they

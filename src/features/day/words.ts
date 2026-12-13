@@ -45,7 +45,7 @@ export const ACTIVITY: Record<string, string> = {
   screen: "Schermi",
 };
 
-/** A voce's contesto in words (ATT-144, MOD-53): what it was near. */
+/** An entry's context in words (ATT-144, MOD-53): what it was near. */
 export const TAGS: Record<string, string> = {
   "pre-workout": "prima dell’allenamento",
   "post-workout": "dopo l’allenamento",
@@ -81,7 +81,7 @@ export const FIELDS: Record<string, string> = {
   energy: "Energia",
   stress: "Stress",
   moment: "Momento",
-  // a tragitto's and a cucinato's tiles (types-left §4): the words the Elenco already uses
+  // a trip's and a cucinato's tiles (types-left §4): the words the Library already uses
   mode: "Modo",
   distanceKm: "Distanza",
   walkingM: "A piedi",
@@ -95,7 +95,7 @@ export const FIELDS: Record<string, string> = {
   muscleGroups: "Muscoli",
   position: "Posizione",
   restS: "Recupero",
-  // the serie he set for today on a session's esercizio (Q-379 (a))
+  // the set he set for today on a session's exercise (Q-379 (a))
   sets: "Serie",
   bedAt: "A letto",
   wakeAt: "Sveglia",

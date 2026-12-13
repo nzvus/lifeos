@@ -12,7 +12,7 @@ import { rowGrown } from "@/features/box/plan";
 import type { Grown } from "./session-grown";
 import { REACH_DAYS, entryGrown } from "./entry-grown";
 
-/** What the day's row-grown voci read: each type's field, its days, his «at least» goal. */
+/** What the day's row-grown entries read: each type's field, its days, his «at least» goal. */
 export type EntryGrownData = {
   date: IsoDate;
   histories: Map<string, Awaited<ReturnType<typeof readNumbers>>>;

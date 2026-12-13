@@ -1,6 +1,6 @@
 /**
  * core/account/place.ts — the person's city (E11: «the home city»), for the
- * weather on Oggi: kept in `settings.prefs.place` (name and coordinates, as
+ * weather on Today: kept in `settings.prefs.place` (name and coordinates, as
  * the geocoder gave them), so it needs no column of its own.
  */
 import { sql } from "drizzle-orm";

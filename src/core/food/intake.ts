@@ -1,5 +1,5 @@
 /**
- * core/food/intake.ts — what makes an ingrediente an «assunzione» (FD-64; his «yc» on
+ * core/food/intake.ts — what makes an ingredient an «assunzione» (FD-64; his «yc» on
  * Q-132 (a) and Q-145 (a), 29–30 Nov): one mark, «presa a dosi», stored as `intake`
  * when he sets it; else proposed when it carries a compound of FD-65 (caffeine,
  * creatine, taurine). The kcal guess (≤ 4/100) is gone: it named Sale, Gran Brodo and

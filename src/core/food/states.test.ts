@@ -1,4 +1,4 @@
-// Q-303 (a): a cibo's stati — the weight typed as bought, the micros × the retention kept.
+// Q-303 (a): a food's preps — the weight typed as bought, the micros × the retention kept.
 import { describe, expect, it } from "vitest";
 import {
   allowed,
@@ -48,7 +48,7 @@ describe("the stati (Q-303 (a))", () => {
   });
 
   it("a cottura starts from crudo, secco or surgelato; già cotto takes no cottura", () => {
-    // keeping and warming are offered to every gruppo (Q-416 (a)): `allowed` decides the pick
+    // keeping and warming are offered to every group (Q-416 (a)): `allowed` decides the pick
     expect(prepsFor("legumes", "giàCotto").map((s) => s.key)).toEqual([
       "inFrigo",
       "inFreezer",
@@ -92,7 +92,7 @@ describe("the stati (Q-303 (a))", () => {
     expect(out.protein).toBe("2");
     expect(out.cents).toBe("20");
     expect(out.vitD).toBe("0");
-    // his Patate's cooked.vitC of 0012: 18.9 × 75 % (USDA R6 3308)
+    // his Potatoes's cooked.vitC of 0012: 18.9 × 75 % (USDA R6 3308)
     expect(out.vitC).toBe("14.175");
     expect(out.folate).toBe("11.25");
   });
@@ -162,7 +162,7 @@ describe("the stati (Q-303 (a))", () => {
     expect(kept("Patate", "tubers", "crudo")).toEqual({ vitC: 50 });
     expect(kept("Patate dolci", "tubers", "crudo")).toEqual({ vitC: 74 });
     expect(kept("Spinaci tritati", "veg", "surgelato")).toEqual({ vitC: 0, folate: 6 });
-    // not that food: another gruppo, the name elsewhere, bought cooked, no frozen study
+    // not that food: another group, the name elsewhere, bought cooked, no frozen study
     expect(kept("Torta di carote", "veg", "crudo")).toBeUndefined();
     expect(kept("Carote", "sweets", "crudo")).toBeUndefined();
     expect(kept("Patate", "tubers", "giàCotto")).toBeUndefined();
@@ -173,7 +173,7 @@ describe("the stati (Q-303 (a))", () => {
       "veg",
       ownOver(measured, { lessato: { kept: { vitC: 60 } } }),
     );
-    // his vitamin C wins, the study's folate stays, the rest is the gruppo's
+    // his vitamin C wins, the study's folate stays, the rest is the group's
     expect(mine!.kept["veg"]!.slice(1, 3)).toEqual([60, 50]);
     expect(mine!.kept["veg"]![7]).toBe(prep("lessato").kept["veg"]![7]);
     expect(mine!.source).toContain("Bureau 2015");
@@ -195,7 +195,7 @@ describe("the stati (Q-303 (a))", () => {
   });
 
   it("water follows the weight (CREA Tabella C): lost grams are water, taken up too (W-83)", () => {
-    // patate lessate 93 g from 100: 80.6 g water → 73.6; dry pasta 236 g: 10 → 146
+    // potatoes lessate 93 g from 100: 80.6 g water → 73.6; dry pasta 236 g: 10 → 146
     expect(
       applyPreps({ water: "80.6", kcal: "84" }, "tubers", [prep("lessato")]),
     ).toEqual({
@@ -219,7 +219,7 @@ describe("the stati (Q-303 (a))", () => {
     const [peel] = preparationsFor("fruit", 77);
     expect(peel!.key).toBe("parteEdibile");
     expect(peel!.refuse).toBe("sbucciato");
-    // one stato for peel and bone (his W-84): only its name follows the refuse
+    // one prep for peel and bone (his W-84): only its name follows the refuse
     expect(preparationsFor("meat", 84)[0]).toMatchObject({
       key: "parteEdibile",
       refuse: "senzaOsso",
@@ -273,7 +273,7 @@ describe("Q-330's round (stato §22)", () => {
     for (const p of picks) expect(allowed(p, "crudo")).toBe(true);
     const keys = picks.map((p) => pickKey(p.map((s) => s.key)));
     expect(new Set(keys).size).toBe(keys.length);
-    // Lessato → In frigo → Scaldato is one; In frigo alone is not
+    // Boiled → In fridge → Reheated is one; In fridge alone is not
     expect(keys).toContain(pickKey(["scaldato", "inFrigo", "lessato"]));
     expect(keys).not.toContain(pickKey(["inFrigo"]));
   });
@@ -290,7 +290,7 @@ describe("a cibo's own share of resistant starch (Q-338 (a))", () => {
     const per100 = { carbs: "18", sugars: "0.9", fibre: "1.6", kcal: "88" };
     const group = applyPreps(per100, "tubers", fridge);
     const his = applyPreps(per100, "tubers", withOwn(fridge, "tubers", own));
-    // 17.1 g of starch: 4.3 % by the gruppo, 10 % by his
+    // 17.1 g of starch: 4.3 % by the group, 10 % by his
     expect(Number(group["fibre"])).toBeCloseTo(1.6 + 0.7353);
     expect(Number(his["fibre"])).toBeCloseTo(1.6 + 1.71);
     expect(OWN_FACTOR_FIELDS).toContain("stato.inFrigo.rs");

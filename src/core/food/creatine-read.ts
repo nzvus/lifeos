@@ -58,7 +58,7 @@ export async function readCreatineDoses(
 /** Without a weigh-in in the 28 days before, the stores are sized for this body. */
 export const CREATINE_WEIGHT_KG = 75;
 
-/** The stores on `day` (Oggi, a session): the doses of the window and the last weigh-in's size. */
+/** The stores on `day` (Today, a session): the doses of the window and the last weigh-in's size. */
 export async function readCreatine(
   db: Db,
   owner: Owner,

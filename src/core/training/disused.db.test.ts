@@ -127,7 +127,7 @@ describe("an esercizio's, a scheda's, a percorso's life rides on its own read (M
       "2026-08-20",
     ]);
     expect((await readRoutineSessions(db, a, ids["Pull"]!, 2)).length).toBe(2);
-    // another person asks for his scheda: nothing (the data boundary)
+    // another person asks for his routine: nothing (the data boundary)
     expect(await readRoutineSessions(db, b, ids["Pull"]!)).toEqual([]);
   });
 
@@ -168,7 +168,7 @@ describe("an esercizio's, a scheda's, a percorso's life rides on its own read (M
       .filter(([, id]) => away.has(id))
       .map(([n]) => n)
       .sort();
-    // «Curl» was never done but Pull holds it; «Plank» is in no scheda
+    // «Curl» was never done but Pull holds it; «Plank» is in no routine
     expect(names).toEqual(["Lower", "Plank", "Squat"]);
   });
 });

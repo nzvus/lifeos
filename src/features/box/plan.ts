@@ -1,6 +1,6 @@
 /**
  * The one door to the kit's `PlanBox` (PAT-108, PAT-30, VIS-102; Q-75 (a), his «yc» 28 Nov): a
- * type's box hands everything it draws by slot key, in the shape of a kit piece — doors, misure,
+ * type's box hands everything it draws by slot key, in the shape of a kit piece — doors, measures,
  * instruments, tiles, bands — and `planBox` gives back `PlanBox`'s data props, in the order
  * handed (the screen is the caller's order, unchanged).
  *
@@ -59,7 +59,7 @@ export const DRAWS: Record<Shape, readonly Instrument[]> = {
   // every nutrient behind a door, the limits among them
   door: ["parts", "bar"],
   rows: ["parts"],
-  // the misure cells: every nutrient, the limits among them (a meal's ATT-07)
+  // the measures cells: every nutrient, the limits among them (a meal's ATT-07)
   nutrients: ["parts", "bar"],
   tile: ["word", "parts"],
   panel: ["cells", "line", "fan", "band", "tank"],
@@ -72,26 +72,26 @@ export const DRAWS: Record<Shape, readonly Instrument[]> = {
 };
 
 /**
- * A band that acts is no attribute (R5): it is its row in `orca/actions.md` — the cibo's
- * barcode logs a marca inside its card (ACT-30).
+ * A band that acts is no attribute (R5): it is its row in `orca/actions.md` — the food's
+ * barcode logs a brand inside its card (ACT-30).
  */
 export const ACTS: Record<string, Record<string, string>> = { food: { code: "ACT-30" } };
 
 /**
  * Slots that are parts of one row (R3, R4): a confezione's size, price and value are one
- * member tile of the marca's «confezioni» (ATT-150).
+ * member tile of the brand's «confezioni» (ATT-150).
  */
 const UNDER: Record<string, Record<string, string>> = {
   product: { pack: "packs", packprice: "packs", packvalue: "packs" },
-  // Palestra (PAT-63): what came before the session, tiles under its cube until its first set
+  // Gym (PAT-63): what came before the session, tiles under its cube until its first set
   session: { now: "exercises" },
 };
 
-/** A marca's and a cibo's tiles that no row of theirs names (his §217–§221). */
+/** A brand's and a food's tiles that no row of theirs names (his §217–§221). */
 const LABEL_TILES = { sugars: "tile", saturatedFat: "tile", salt: "tile" } as const;
 
 /**
- * What every voce's box hands (OBJ-79): its nota a tile band, stima, origine and contesto
+ * What every entry's box hands (OBJ-79): its note a tile band, estimate, origine and context
  * tiles.
  */
 const EVERY_ENTRY: Record<string, Shape> = {
@@ -100,7 +100,7 @@ const EVERY_ENTRY: Record<string, Shape> = {
   origin: "tile",
   context: "tile",
 };
-/** What each type's box hands today, by slot key (the voci add their fields: `hands`). */
+/** What each type's box hands today, by slot key (the entries add their fields: `hands`). */
 const HANDS: Record<string, Record<string, Shape>> = {
   food: {
     nutrients: "nutrients",
@@ -134,15 +134,15 @@ const HANDS: Record<string, Record<string, Shape>> = {
     uses: "pick",
     cube: "cube",
   },
-  // its sessioni, one picked, drawn as the gym draws it (W-129 (24))
+  // its sessions, one picked, drawn as the gym draws it (W-129 (24))
   routine: { exercises: "cube", uses: "pick" },
-  // a percorso: its modo and its numbers, each a tile changed where it is (Q-100 (a))
+  // a route: its way and its numbers, each a tile changed where it is (Q-100 (a))
   route: { mode: "tile", distanceKm: "tile", durationMin: "tile", walkingM: "tile" },
-  // the day's pasto: its `Nutrients` are `MealBox`'s own misure
-  // a pasto is a voce: its nota, stima, origine and contesto as every voce's (ATT-144, rule 07)
-  // `label`: a stima's typed numbers, each a tile (FD-92, Q-277 (a))
+  // the day's meal: its `Nutrients` are `MealBox`'s own measures
+  // a meal is an entry: its note, estimate, origine and context as every entry's (ATT-144, rule 07)
+  // `label`: an estimate's typed numbers, each a tile (FD-92, Q-277 (a))
   meal: { limits: "nutrients", servings: "word", label: "tile", ...EVERY_ENTRY },
-  // the Elenco's pasto
+  // the Library's meal
   recipe: { lines: "nutrients", servings: "word", context: "words", kin: "kin" },
   water: { week: "panel", drinks: "steps" },
   // a reading's step from the one before (ATT-160)
@@ -151,15 +151,15 @@ const HANDS: Record<string, Record<string, Shape>> = {
   weigh_in: { weightKg: "panel" },
   sleep: { hours: "panel" },
   session: { exercises: "cube", now: "tile" },
-  // a cucinato: its righe behind their door, what they cost
+  // a cucinato: its lines behind their door, what they cost
   batch: { lines: "rows", cost: "tile" },
   // a type the registry does not hold (his own tracker): each value a tile
   [ENTRY]: { field: "tile" },
 };
 /**
- * The slot a voce's value is under when its tile grows in its box (his §273, §277; Q-33): an
- * assunzione's stores or the day's caffeine, a weigh-in's weight, a night's hours, a
- * sessione's esercizi (its cube).
+ * The slot an entry's value is under when its tile grows in its box (his §273, §277; Q-33): an
+ * intake's stores or the day's caffeine, a weigh-in's weight, a night's hours, a
+ * session's exercises (its cube).
  */
 export const GROWN_SLOT: Record<string, string> = {
   intake: "compound",
@@ -170,7 +170,7 @@ export const GROWN_SLOT: Record<string, string> = {
 
 /**
  * The stored number a type's box grows when it has no builder of its own (types-left §4):
- * its first level-0 row that names a field and asks reach or trend — passi's steps, a come
+ * its first level-0 row that names a field and asks reach or trend — steps's steps, a come
  * stai's umore. Null when no row does.
  */
 export function grownField(
@@ -189,7 +189,7 @@ export const rowGrown = (type: string) => (type in GROWN_SLOT ? null : grownFiel
 /**
  * The head's own number as a tile in the open box (R7; his §311: «every tile that shows a
  * stored value is edited where it is»): shut the head says it, open its tile is where he
- * changes it. Its slot may be a panel's too (a pesata's weight, passi's steps).
+ * changes it. Its slot may be a panel's too (a weighIn's weight, steps's steps).
  */
 export function headTile(type: string): Record<string, Shape> {
   const field = HEADLINE[type] ?? rowGrown(type)?.key;
@@ -199,17 +199,17 @@ export function headTile(type: string): Record<string, Shape> {
 export const grownSlot = (type: string): string | undefined =>
   GROWN_SLOT[type] ?? grownField(type)?.slot;
 
-/** The plan a voce's box is checked against: its type's, or the bare voce's (his own tracker). */
+/** The plan an entry's box is checked against: its type's, or the bare entry's (his own tracker). */
 export const entryType = (type: string | undefined): string =>
   type !== undefined && KINDS.has(type) ? type : ENTRY;
 /** The exercise's words door, with no values of its own to show as tiles (his §311). */
 const DOORS: Record<string, Record<string, Shape>> = {
   exercise: { facts: "words" },
-  // a scheda never done: its esercizi by name (ATT-45)
+  // a routine never done: its exercises by name (ATT-45)
   routine: { exercises: "words" },
 };
 
-/** A voce's values the box shows elsewhere (its title or its lines), never again as a tile. */
+/** An entry's values the box shows elsewhere (its title or its lines), never again as a tile. */
 export const SHOWN_ELSEWHERE = new Set([
   "label",
   "servings",
@@ -227,7 +227,7 @@ export const HEADLINE: Record<string, string> = {
   water: "ml",
 };
 
-/** The slot a voce's field is drawn under: its row's key when the plan names the field. */
+/** The slot an entry's field is drawn under: its row's key when the plan names the field. */
 export function slotOfField(type: string, field: string): string {
   const all = Object.values(boxPlan(type)).flat();
   const name = type + "." + field;
@@ -235,12 +235,12 @@ export function slotOfField(type: string, field: string): string {
 }
 
 const KINDS = new Map(kindRegistry().all.map((k) => [k.key, k]));
-/** The voci with a box of their own, not the dose's grammar: the pasto, and water's row. */
+/** The entries with a box of their own, not the dose's grammar: the meal, and water's row. */
 const OWN_BOX = new Set(["meal", "water"]);
 
 /**
- * Everything a type's box hands: its list; for a voce on the dose's grammar (PAT-108) also
- * each field it shows as a tile, its grown value's panel and what every voce has (OBJ-79).
+ * Everything a type's box hands: its list; for an entry on the dose's grammar (PAT-108) also
+ * each field it shows as a tile, its grown value's panel and what every entry has (OBJ-79).
  */
 export function hands(type: string): Record<string, Shape> {
   const own = HANDS[type] ?? {};
@@ -262,15 +262,15 @@ export function hands(type: string): Record<string, Shape> {
   };
 }
 
-/** The types with a box on the door: every list above, and every voce of the registry. */
+/** The types with a box on the door: every list above, and every entry of the registry. */
 export const BOX_TYPES = [...new Set([...Object.keys(HANDS), ...KINDS.keys()])];
 
 /**
  * Why a line is not as planned, or null. One rule for every type (types-left §2):
  * - R5: an action's band is checked against `orca/actions.md`, not the attributes;
- * - R2: a value whose tile grows is drawn open by its `Andamento` panel — the same row over
+ * - R2: a value whose tile grows is drawn open by its `Progress` panel — the same row over
  *   time, at whatever level the row is (his §273);
- * - R1: a voce's stored field with no row (his data never filled it, PRD-02) is a `FactRow`
+ * - R1: an entry's stored field with no row (his data never filled it, PRD-02) is a `FactRow`
  *   tile edited in place (PAT-13, `box.ts`); the day it holds data it gets its row;
  * - R7: a level-0 word is edited on its tile in the open box; shut it is its icon (§332);
  * - else its level-1 row's instrument, the row found under the slot or the row it is part of.

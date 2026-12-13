@@ -1,6 +1,6 @@
 /**
- * A kind's row in the add: the voto its shut box shows on the day (Q-291 (a): sonno, peso),
- * the acqua's from the day's one acqua box (its glasses folded into it). Out of `day-page.tsx`
+ * A kind's row in the add: the score its shut box shows on the day (Q-291 (a): sleep, weight),
+ * the water's from the day's one water box (its glasses folded into it). Out of `day-page.tsx`
  * (check.py: ≤ 800 lines). Sent beside the add's things, joined on the phone (`withVoti`): the
  * things stay the same on every day, held across a move (DT-62, task 6). Pure.
  */

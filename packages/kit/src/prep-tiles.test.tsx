@@ -104,7 +104,7 @@ describe("StatoTiles — a tile held (PAT-113; his W-165, W-166, W-141 M3)", () 
         onToggle={() => {}}
       />,
     );
-    // both held; the raw start has its lock and no word, the stato off is dimmed and named
+    // both held; the raw start has its lock and no word, the prep off is dimmed and named
     expect(html.match(/k-hold/g)?.length).toBe(2);
     expect(html).toContain("bare");
     expect(html).toContain("k-statolock");

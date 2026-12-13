@@ -189,7 +189,7 @@ describe("which sessions open as their scheda of the day (Q-407 (a), PAT-106; hi
     expect(
       drawnAsRoutine(item({ status: "planned", start: at, end: null, children: [bare] })),
     ).toBe(true);
-    // only warm-ups so far: still its scheda
+    // only warm-ups so far: still its routine
     const warm = item({ ...bare, sets: [set(10, "20", { warmup: true })] });
     expect(
       drawnAsRoutine(item({ status: "planned", start: at, end: null, children: [warm] })),

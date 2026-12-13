@@ -1,5 +1,5 @@
 /**
- * features/progress/average.ts — a period's score from its days' (Andamento:
+ * features/progress/average.ts — a period's score from its days' (Progress:
  * the period box and «Gli ambiti», the Progress board): each part's mean
  * over the days that had it, the weights as the model gives them, the total
  * as the parts' weighted mean. A part no day had is named missing. A part

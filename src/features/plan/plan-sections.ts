@@ -1,5 +1,5 @@
 /**
- * features/plan/plan-sections.ts — his giornate tipo and cicli as the kit `Elenco`'s sections
+ * features/plan/plan-sections.ts — his giornate type and cicli as the kit `Library`'s sections
  * (PL-70, PAT-43, PAT-03; proposal §30): each step of a ciclo with its lines, then the cicli
  * with «+ Nuovo ciclo»; a blocco outside every ciclo only while one exists. Pure.
  */
@@ -13,10 +13,10 @@ export function planSections(p0: {
   blocks: readonly BlockListRow[];
   cycles: readonly CycleRow[] | null;
   archived: boolean;
-  /** The area's name («Corpo»), or null for every area (Oggi). */
+  /** The area's name («Corpo»), or null for every area (Today). */
   area: string | null;
 }): LibrarySection[] {
-  // His «yc» on Q1 (a), 15 Nov (proposal §28–§30): no «Blocchi» any more. A giornata tipo is a
+  // His «yc» on Q1 (a), 15 Nov (proposal §28–§30): no «Blocchi» any more. A day type is a
   // ciclo's step with its lines; a blocco outside every ciclo shows only while one exists.
   const loose = p0.blocks.filter(
     (b) =>
@@ -46,7 +46,7 @@ export function planSections(p0: {
   if (p0.cycles === null) return looseSection;
   const live = p0.cycles.filter((c) => c.active !== p0.archived);
   // One place per idea (his 15 Nov: «non mi piace per nulla che ci sia sopra e sotto… ripetitivi»):
-  // a ciclo is one row, its giornate tipo in order as its words; no second list of the steps.
+  // a ciclo is one row, its giornate type in order as its words; no second list of the steps.
   const stepName = (st: CycleRow["steps"][number]) =>
     st.label || st.items.map((i) => i.name).join(" + ") || p.rest;
   return [

@@ -51,7 +51,7 @@ describe("disusato for the gym's types (MOD-20, W-78)", () => {
       ],
       TODAY,
     );
-    // the scheda «lower» is itself disusata: it keeps nothing
+    // the routine «lower» is itself disusata: it keeps nothing
     expect([...out].sort()).toEqual(["lower", "squat"]);
   });
 

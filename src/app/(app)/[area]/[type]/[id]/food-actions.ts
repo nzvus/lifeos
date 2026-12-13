@@ -1,6 +1,6 @@
 "use server";
 /**
- * A cibo's and a prodotto's create forms (`/cibo/cibo/nuovo`, `/cibo/prodotto/nuovo?di=`; PAT-04,
+ * A food's and a prodotto's create forms (`/cibo/cibo/nuovo`, `/cibo/prodotto/nuovo?di=`; PAT-04,
  * PAT-11) and the food page's «In casa» (dossiers/pantry.md §6): the form checked by core, then
  * written. Its values are edited in place through `core/verbs` (PAT-13), not here.
  */
@@ -49,7 +49,7 @@ const WORDS: Record<FoodValueError, string> = {
   nova: "NOVA va da 1 a 4.",
 };
 
-/** The name of a live cibo this one likely repeats (ADR-0060 slice f), or null. */
+/** The name of a live food this one likely repeats (ADR-0060 slice f), or null. */
 async function nearFood(
   db: Awaited<ReturnType<typeof getDb>>,
   owner: Awaited<ReturnType<typeof requireOwner>>,
@@ -215,7 +215,7 @@ async function addBrandFormat(
 }
 
 /**
- * «+» on a cibo's marche in its box (his §197): a new marca from the most used one (`fromId`);
+ * «+» on a food's brands in its box (his §197): a new brand from the most used one (`fromId`);
  * null when made, else why not, in his words.
  */
 export async function addBrand(
@@ -237,7 +237,7 @@ export async function addBrand(
 }
 
 /**
- * A marca's packs in its box (his §221): a size typed adds a pack (`productId`) or changes one
+ * A brand's packs in its box (his §221): a size typed adds a pack (`productId`) or changes one
  * (`formatId`), its name the size itself («750 g»). Null when done, else why not.
  */
 export async function addPack(
@@ -300,8 +300,8 @@ export async function setPack(
 }
 
 /**
- * The bin of a held marca (Q-463 (M1), PAT-13, MOD-20): it and its confezioni deleted when no
- * riga and no price names them, else archived; what was done, for the toast's «Annulla».
+ * The bin of a held brand (Q-463 (M1), PAT-13, MOD-20): it and its packs deleted when no
+ * line and no price names them, else archived; what was done, for the toast's «Annulla».
  */
 export async function binBrand(
   productId: string,
@@ -330,7 +330,7 @@ export async function binBack(r: Removed): Promise<void> {
 }
 
 /**
- * A kind or micro per 100 of a cibo or marca typed in place (his §224): what was there before
+ * A kind or micro per 100 of a food or brand typed in place (his §224): what was there before
  * (for «Annulla»), or why not in his words. `before` given: it is put back as it was.
  */
 export async function estimateSet(
@@ -356,7 +356,7 @@ export async function estimateSet(
 }
 
 /**
- * A barcode asked in the band (his §226): one of his cibi first, else Open Food Facts (FD-90);
+ * A barcode asked in the band (his §226): one of his foods first, else Open Food Facts (FD-90);
  * «bad» when the digits do not pass the check digit.
  */
 export async function barcodeLookup(code: string): Promise<BarcodeAnswer> {
@@ -374,9 +374,9 @@ export async function barcodeLookup(code: string): Promise<BarcodeAnswer> {
 }
 
 /**
- * «Aggiungi come marca» (his §226): the product Open Food Facts gives for `code` becomes a marca
- * of this cibo — its label's values, its pack and the code on it (ADR-0060); a field in `keep`
- * stays the cibo's (Q-464 (P1): a tile tapped in the preview keeps his value).
+ * «Aggiungi come marca» (his §226): the product Open Food Facts gives for `code` becomes a brand
+ * of this food — its label's values, its pack and the code on it (ADR-0060); a field in `keep`
+ * stays the food's (Q-464 (P1): a tile tapped in the preview keeps his value).
  */
 async function brandFromCode(
   db: Awaited<ReturnType<typeof getDb>>,
@@ -394,7 +394,7 @@ async function brandFromCode(
   );
   const made = await createProduct(db, owner, foodId, brand, values);
   if (made === "gone") return made;
-  // a marca of that name already there: the code goes on it, its values stay as they are
+  // a brand of that name already there: the code goes on it, its values stay as they are
   await addBrandFormat(
     db,
     owner,
@@ -409,7 +409,7 @@ async function brandFromCode(
 
 /**
  * The box as the code would leave it (Q-464 (P1), his W-163 (10) «una preview di come
- * apparirebbero tutti i dati cambiati»): the marca made and read in a transaction that is then
+ * apparirebbero tutti i dati cambiati»): the brand made and read in a transaction that is then
  * rolled back (`dryRun`), so every number is the app's own and nothing is written before
  * «Conferma».
  */
@@ -449,7 +449,7 @@ export async function offerFromCode(
   });
 }
 
-/** «Conferma» on the preview (Q-464 (P1)): written, the fields in `keep` left the cibo's. */
+/** «Conferma» on the preview (Q-464 (P1)): written, the fields in `keep` left the food's. */
 export async function addBrandFromCode(
   foodId: string,
   code: string,
@@ -519,11 +519,11 @@ export async function counted(foodId: string, data: FormData): Promise<void> {
   redirect(back(foodId));
 }
 
-/** What a cibo made in place answers (his §228, K2): its name, or why not in his words. */
+/** What a food made in place answers (his §228, K2): its name, or why not in his words. */
 export type MadeInPlace = { made: string } | { refused: string; twin?: true };
 
 /**
- * «+ Nuovo cibo» in the Elenco (his §226–§228, K2): a cibo of only its name, every value then
+ * «+ Nuovo cibo» in the Library (his §226–§228, K2): a food of only its name, every value then
  * typed in its box. A likely duplicate is said once (`twinOk` false); Enter again makes it.
  */
 export async function newFood(name: string, twinOk: boolean): Promise<MadeInPlace> {
@@ -543,8 +543,8 @@ export async function newFood(name: string, twinOk: boolean): Promise<MadeInPlac
 }
 
 /**
- * The barcode band of a new cibo (his §228, K2): what Open Food Facts gives for `code` becomes the
- * cibo — its name, its label's values and micros — and its marca carries the pack and the code
+ * The barcode band of a new food (his §228, K2): what Open Food Facts gives for `code` becomes the
+ * food — its name, its label's values and micros — and its brand carries the pack and the code
  * (ADR-0060), as the old «Nuovo cibo» page did.
  */
 export async function newFoodFromCode(code: string): Promise<MadeInPlace> {
@@ -555,7 +555,7 @@ export async function newFoodFromCode(code: string): Promise<MadeInPlace> {
     p.name,
     Object.fromEntries(SNAPSHOT_FIELDS.map((f) => [f, p[f] ?? ""])),
   );
-  // a value past its maximum is left out, never the whole cibo (K3 will mark it)
+  // a value past its maximum is left out, never the whole food (K3 will mark it)
   const values = checked.ok
     ? checked.values
     : Object.fromEntries(

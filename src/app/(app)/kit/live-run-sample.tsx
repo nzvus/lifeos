@@ -1,8 +1,8 @@
 "use client";
 /**
  * The live screen of round K in the gallery (PAT-63; his W-111…W-113): the head with the row's
- * voto, the parts' row with its marks, the card's two views (the serie with their pausa blocks
- * and legend; the sessione in tiles), the foot in one-line tiles with what is asked. Standalone
+ * score, the parts' row with its marks, the card's two views (the set with their pausa blocks
+ * and legend; the session in tiles), the foot in one-line tiles with what is asked. Standalone
  * pieces, not the fixed screen, so the photo stays in its section. Last in the gallery.
  */
 import { useState } from "react";
@@ -28,7 +28,7 @@ const pairStep = {
   more: { aria: "ripetizioni: più", onClick: none },
 };
 
-/** The card's two views as data: the gym's and a finished sessione's box draw it alike. */
+/** The card's two views as data: the gym's and a finished session's box draw it alike. */
 const card: LiveCardData = {
   hue: "back",
   label: "Vista successiva",
@@ -274,11 +274,11 @@ export function LiveRunSample() {
           ],
         }}
       />
-      {/* the card (LiveCard, W-129 (23)): the same piece as the gym and a finished sessione's
+      {/* the card (LiveCard, W-129 (23)): the same piece as the gym and a finished session's
         box on the day; once on each view */}
       <LiveCard {...card} />
       <LiveCard {...card} start={1} />
-      {/* a serie picked in a sessione's box: its steppers in the card, under the bars' row, the
+      {/* a set picked in a session's box: its steppers in the card, under the bars' row, the
         bar and its steppers in the box's colour (PAT-13 «an open piece», Q-468 (U)) */}
       <LiveCard
         {...card}

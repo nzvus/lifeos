@@ -1,7 +1,7 @@
 "use client";
 /**
- * A list of the Elenco (PAT-43): the ingredienti, the pasti salvati or the esercizi of an area's
- * Elenco, whose own shelves switch above it as links. One head for every list (his W-21): the
+ * A list of the Library (PAT-43): the ingredients, the meals saved or the exercises of an area's
+ * Library, whose own shelves switch above it as links. One head for every list (his W-21): the
  * search with «+» beside it, then the sort band — the type's declared keys (`list.sort` of its
  * registry entry, MOD-02), each both ways (PAT-42); each row shows the sort's number. No index
  * of every catalog any more: «Tutto» is gone (W-07).
@@ -60,7 +60,7 @@ const NEW_WORD: Record<Tab, string> = {
 /** Each list's word, its catalog type (whose sort keys it reads) and where one is made. */
 const TABS = {
   foods: { label: "Ingredienti", type: "food" },
-  // the ingredienti presa a dosi (FD-64, Q-132 (a), Q-145 (a)): the same rows and boxes
+  // the ingredients presa a dosi (FD-64, Q-132 (a), Q-145 (a)): the same rows and boxes
   intakes: { label: "Assunzioni", type: "intake_item" },
   meals: { label: "Pasti salvati", type: "recipe" },
   exercises: { label: "Esercizi", type: "exercise" },
@@ -108,7 +108,7 @@ export function Library({
 
 /**
  * A row's entry: a row that opens in place keeps its page for the icon beside its doors. `sub`
- * false when its open box lists what the line only counts (a cibo's marche, §129).
+ * false when its open box lists what the line only counts (a food's brands, §129).
  */
 function row(tab: Tab, r: LibraryRow, value: string | null, sub = true) {
   return {
@@ -157,7 +157,7 @@ function List({
       ? { onRename: (name: string) => verbs.rename!(r.obj!.type, r.obj!.id, name) }
       : {}),
   });
-  // «+» at the head of the cibi or the pasti (VIS-110, his §233): made, its own box opens
+  // «+» at the head of the foods or the meals (VIS-110, his §233): made, its own box opens
   const made = (name: string) => {
     setOpenName(name);
     setQuery(name);
@@ -166,7 +166,7 @@ function List({
   const keys = catalogType(TABS[tab].type)!.list.sort;
   const [pick, setPick] = useState<CollectionPick>(() => firstPick(keys));
   const sort = pick.sort as SortKey;
-  // each cibo's marche, for a pasto line's marca held (his §311, Q-51 (a))
+  // each food's brands, for a meal line's brand held (his §311, Q-51 (a))
   const brandsOf = new Map(
     lists.foods.flatMap((f) =>
       f.foodId && f.products?.length
@@ -196,7 +196,7 @@ function List({
         : [],
     ),
   );
-  // «+ genitore»'s rows (Q-380 (a)): each pasto as the riga's cells — name · kcal a porzione · voto
+  // «+ genitore»'s rows (Q-380 (a)): each meal as the line's cells — name · kcal a porzione · score
   const meals = lists.meals.flatMap((m) =>
     m.meal
       ? [
@@ -276,16 +276,16 @@ function List({
         actions={acts(r)}
       />
     ) : r.meal ? (
-      // A pasto opens in place (PAT-43): the one meal box; its page from the doors' row.
+      // A meal opens in place (PAT-43): the one meal box; its page from the doors' row.
       <LibraryMealBox
         key={r.key}
         id={r.meal.id}
         groups={r.meal.ingredients}
         server={server.kin}
         {...opened(r)}
-        // the Elenco's row (PAT-110): a list of one type, no icon in the head open (his §178, VIS-30)
+        // the Library's row (PAT-110): a list of one type, no icon in the head open (his §178, VIS-30)
         {...SHUT_ROW}
-        // the filter between the misure and the voto (his §181, §189)
+        // the filter between the measures and the score (his §181, §189)
         sources={CRITERION_SOURCES}
         // No foods as a sentence under its name: the bar shows them (his §157, VIS-106).
         entry={row(tab, r, value(r), false)}
@@ -340,7 +340,7 @@ function List({
         })}
       />
     ) : r.exercise ? (
-      // An esercizio opens in place (PAT-30 level 1, Deliver ③): facts, e1RM trend.
+      // An exercise opens in place (PAT-30 level 1, Deliver ③): facts, e1RM trend.
       <ExercisePlanBox
         key={r.key}
         {...(r.obj && verbs.rename
@@ -365,7 +365,7 @@ function List({
         actions={acts(r)}
       />
     ) : r.food ? (
-      // A cibo opens in place too (PAT-30 level 1, Deliver ③); its marche redraw it (§130).
+      // A food opens in place too (PAT-30 level 1, Deliver ③); its brands redraw it (§130).
       <FoodPlanBox
         key={r.key}
         {...opened(r)}
@@ -464,7 +464,7 @@ function List({
               onMade={made}
             />
           ) : (
-            // not made in place yet (an esercizio): the same head, «+» opens where one is made
+            // not made in place yet (an exercise): the same head, «+» opens where one is made
             <ListHead
               query={query}
               onQuery={setQuery}

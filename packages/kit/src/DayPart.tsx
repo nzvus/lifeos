@@ -1,5 +1,5 @@
 /**
- * The parts of the day on Oggi's timeline (ledger UI-77, decided 30 Oct): a
+ * The parts of the day on Today's timeline (ledger UI-77, decided 30 Oct): a
  * full-width band of that part's sky that cuts the rail — the sun at its
  * height on the day's arc, the moon at night, rising once on load — and the
  * band that closes the day. `EmptyTime` is two hours or more with nothing:
@@ -40,12 +40,12 @@ export function DayPart({
   empty?: boolean;
   /**
    * A part that closes («Oggi a livelli» step 4): the band is a button; closed it says
-   * `summary` («3 voci · 1.016 kcal») and the voci's `icons` in place of its hour.
+   * `summary` («3 voci · 1.016 kcal») and the entries's `icons` in place of its hour.
    */
   open?: boolean;
   onToggle?: () => void;
   summary?: string;
-  /** A previsto's icon is drawn dashed (VIS-22's outline; his 20 Nov, reframe §11). */
+  /** A planned's icon is drawn dashed (VIS-22's outline; his 20 Nov, reframe §11). */
   icons?: (GlyphOf & { planned?: boolean })[];
 }) {
   const [a, b, f] = SKY[name];

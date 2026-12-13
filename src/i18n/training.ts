@@ -1,10 +1,10 @@
 /**
- * The words of an esercizio's and a scheda's sections on the generic object page (PAT-04,
+ * The words of an exercise's and a routine's sections on the generic object page (PAT-04,
  * PAT-30; change 2026-11-07-exercise-scheda). PAT-81, PAT-93.
  */
 import { F } from "@lifeos/kit";
 
-/** An esercizio's declared fields (registry, target.md §7.4): their words and their values'. */
+/** An exercise's declared fields (registry, target.md §7.4): their words and their values'. */
 export const EXERCISE_FIELDS = {
   pattern: "Movimento",
   equipment: "Attrezzo",
@@ -70,11 +70,11 @@ export const EXERCISE_HELP: Record<string, string> = {
 };
 
 export const training = {
-  /** Palestra: the sessione's box live (PAT-63, TR-07). */
+  /** Gym: the session's box live (PAT-63, TR-07). */
   gym: {
     place: "Palestra",
     row: "La serie di adesso",
-    /** Round K (W-111…W-113): the head's voto, the chart card's views, the foot's words. */
+    /** Round K (W-111…W-113): the head's score, the chart card's views, the foot's words. */
     scoreOpen: "Il voto: aprilo",
     nextView: "Vista successiva",
     chips: "Gli esercizi",
@@ -122,7 +122,7 @@ export const training = {
     startAria: "Inizia: ",
     cancel: "Annulla",
     warmChip: "Riscaldamento",
-    // the foot's counts (Q-376 (a)): how many serie and warm-ups the lit esercizio has today
+    // the foot's counts (Q-376 (a)): how many set and warm-ups the lit exercise has today
     sets: "serie",
     warmups: "riscaldamento",
     less: (what: string) => what + ": meno",
@@ -153,7 +153,7 @@ export const training = {
     removeAsk: "Eliminare la sessione?",
     removeDetail: "Resta 30 giorni nel cestino.",
     fixed: "Fatto",
-    /** A past serie lit: the key closes it, and says which one by its hour (W-105). */
+    /** A past set lit: the key closes it, and says which one by its hour (W-105). */
     fixedAt: (hm: string) => "Fatto · " + hm,
     take: "Togli",
     find: "Cerca un esercizio",
@@ -186,12 +186,12 @@ export const training = {
     recordsSoon: "I record arrivano dalla terza sessione.",
     log: "Sessioni",
     never: "Ancora mai fatto.",
-    /** Its box in the Elenco (Deliver ③): the trend's caption. */
+    /** Its box in the Library (Deliver ③): the trend's caption. */
     e1rmTrend: (n: number) => "e1RM, le ultime " + n + " sessioni",
     noSet: "nessuna serie",
     notInRoutine: "In nessuna scheda.",
     usedIn: "Le schede con questo esercizio",
-    /** Its open box in the Elenco (his §329; PAT-105, PAT-107, VIS-111): tiles only. */
+    /** Its open box in the Library (his §329; PAT-105, PAT-107, VIS-111): tiles only. */
     box: {
       misure: "Le sue misure",
       trend: "Andamento",
@@ -222,9 +222,9 @@ export const training = {
     },
   },
   routine: {
-    // a sessione's time chart (VIS-115, Q-182 (a)): its scheda's sessions
+    // a session's time chart (VIS-115, Q-182 (a)): its routine's sessions
     chart: { name: "Volume e voto nel tempo", volume: "Volume", voto: "Voto" },
-    // the first tile of a scheda's sessioni: what it will ask next time (Q-435 (a))
+    // the first tile of a routine's sessions: what it will ask next time (Q-435 (a))
     next: "La prossima",
     newTitle: "Nuova scheda",
     list: "Le tue schede",

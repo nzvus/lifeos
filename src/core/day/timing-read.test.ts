@@ -7,7 +7,7 @@ import { readTiming, saveTiming } from "../account/timing";
 import { readDay } from "./read";
 import { TIMING_DEFAULTS } from "../entries/timing";
 
-// MOD-15 as amended (reframe §11, his 20 Nov): a previsto whose day is over follows his setting,
+// MOD-15 as amended (reframe §11, his 20 Nov): a planned whose day is over follows his setting,
 // derived when the day is read, never stored.
 describe("a past previsto, as his setting says (MOD-15)", () => {
   let db: Db;
@@ -20,7 +20,7 @@ describe("a past previsto, as his setting says (MOD-15)", () => {
     db = t.db as unknown as Db;
     close = t.close;
     a = ownerFromVerifiedSession(await createTestUser(t.db, "a@example.test"));
-    // Written as a ritmo would: a previsto at 13:00 on a day long over.
+    // Written as a ritmo would: a planned at 13:00 on a day long over.
     const [row] = await db
       .insert(s.entries)
       .values({

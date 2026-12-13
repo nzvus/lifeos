@@ -4,11 +4,11 @@
  * search found — never bare text between tiles. `title`: its first words, stronger («Da
  * controllare»); `doubt`: outlined in the warning colour, a note on values that do not sit
  * together (FD-08, his §227). `why`: where the line comes from, a small «?» at its end (his
- * 30 Nov on a live sessione's «?»: «lo estenderei… il voto più basso e quindi tipo consigli»,
+ * 30 Nov on a live session's «?»: «lo estenderei… il voto più basso e quindi tipo consigli»,
  * Q-121 (a); PAT-51). The kit knows no type (PAT-81): the words come from the caller.
  *
- * `explain`: an explained fact (a voto's criterion, later a gruppo, a nutrient, a stato; Q-235 (a),
- * Q-304 (a), W-51) — the look approved on the voto's picked criterion (W-41): its colour as a strip
+ * `explain`: an explained fact (a score's criterion, later a group, a nutrient, a prep; Q-235 (a),
+ * Q-304 (a), W-51) — the look approved on the score's picked criterion (W-41): its colour as a strip
  * on the left, the title on a line of its own with its `note` quieter, the text two lines (Q-471
  * (A); his W-131 «il design dei consigli è rotto»); a tap on it shows the whole text and its
  * source in place (rule 05; his 3 Dec: «se lo tocco ancora si estende… fino a mostrare il testo

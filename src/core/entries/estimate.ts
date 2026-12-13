@@ -1,6 +1,6 @@
 /**
- * core/entries/estimate.ts — a pasto «stima» typed in its box (FD-92, Q-277 (a)): its one riga with
- * no cibo holds the label numbers per 100 of its amount.
+ * core/entries/estimate.ts — a meal «stima» typed in its box (FD-92, Q-277 (a)): its one line with
+ * no food holds the label numbers per 100 of its amount.
  */
 import { and, eq } from "drizzle-orm";
 import type { Db } from "../db/db";
@@ -8,7 +8,7 @@ import { entryLines, entryLineValues } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { lockedKind } from "./write";
 
-/** The label numbers a stima's one riga takes, typed in its box (FD-92), with their bounds. */
+/** The label numbers an estimate's one line takes, typed in its box (FD-92), with their bounds. */
 const ESTIMATE_MAX: Record<string, number> = {
   kcal: 10000,
   protein: 1000,
@@ -21,9 +21,9 @@ const ESTIMATE_MAX: Record<string, number> = {
 };
 
 /**
- * One label number of a pasto «stima» typed in its box (FD-92, Q-277 (a)): the voce's one riga
- * with no cibo holds it per 100 of its amount. Answers what it held (null: unknown) for
- * «Annulla»; undefined when not a stima or out of bounds.
+ * One label number of a meal «stima» typed in its box (FD-92, Q-277 (a)): the entry's one line
+ * with no food holds it per 100 of its amount. Answers what it held (null: unknown) for
+ * «Annulla»; undefined when not an estimate or out of bounds.
  */
 export async function setEstimateNum(
   db: Db,

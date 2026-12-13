@@ -1,7 +1,7 @@
 /**
- * Palestra's control (PAT-63, TR-07; his §16, Q-119…Q-121 (a)), pure: how far the session is
+ * Gym's control (PAT-63, TR-07; his §16, Q-119…Q-121 (a)), pure: how far the session is
  * for the strip over the cube, what the key that is the clock says, the cube with what is
- * still to do drawn on it (a warm-up proposed, a serie put back «to do»), and the voto's
+ * still to do drawn on it (a warm-up proposed, a set put back «to do»), and the score's
  * lowest criterion with what to do about it. The taps and the clock are `Gym.tsx`'s.
  */
 import {
@@ -23,7 +23,7 @@ const planned = (e: GymExercise) => Math.max(e.proposed.length, workDone(e));
 
 /**
  * The session's advancement (his §16: «non si vede l'avanzamento… per tutta la sessione»): the
- * working sets done of all, and one segment per esercizio — as wide as its sets, as full as
+ * working sets done of all, and one segment per exercise — as wide as its sets, as full as
  * they are done, in its muscle's colour; a skipped one counts for nothing and is drawn faint.
  */
 export function advance(
@@ -81,7 +81,7 @@ export function rampStep(
 const clock = (s: number) => F.clock(Math.max(0, Math.floor(s)));
 
 /**
- * The key that is the clock (TR-07): a serie's seconds while it runs; in a pausa the rest
+ * The key that is the clock (TR-07): a set's seconds while it runs; in a pausa the rest
  * left, the key filling as it passes, then «+m:ss» over it; nothing before the first set.
  */
 export function keyClock(
@@ -104,16 +104,16 @@ export function keyClock(
       };
 }
 
-/** The key's colour is the state (PAT-63, his §20): dim while a pausa runs, the sessione's
- * colour while a serie runs, green (none) when a tap starts — before a serie, and from the
+/** The key's colour is the state (PAT-63, his §20): dim while a pausa runs, the session's
+ * colour while a set runs, green (none) when a tap starts — before a set, and from the
  * instant the pausa is over. */
 export function keyTone(phase: Phase, elapsedS: number): "wait" | "work" | undefined {
   if (phase.kind === "set" || phase.kind === "setup") return "work";
   return phase.kind === "rest" && elapsedS <= phase.seconds ? "wait" : undefined;
 }
 
-/** The last time beside the lit serie's numbers (his §20: «quanto avevo fatto prima»): that
- * serie of his last time, as he types it — one dumbbell's load when so. */
+/** The last time beside the lit set's numbers (his §20: «quanto avevo fatto prima»): that
+ * set of his last time, as he types it — one dumbbell's load when so. */
 export function withLast(
   steps: readonly DockStepTile[],
   last: { reps: number | null; loadKg: string | null } | undefined,
@@ -129,7 +129,7 @@ export function withLast(
 
 /**
  * TR-62 (his W-105, 5 Dec: «quando finisce la pausa premo parti e c'è qualche secondo iniziale
- * per settarmi… che in realtà mi conta anche alla fine della serie»): the setup over, the serie
+ * per settarmi… che in realtà mi conta anche alla fine della serie»): the setup over, the set
  * runs from its end; the instant it ended, or null while it still counts.
  */
 export function setupEnd(phase: Phase, now: number): number | null {
@@ -140,9 +140,9 @@ export function setupEnd(phase: Phase, now: number): number | null {
 
 /**
  * One side at a time (TR-13; his W-129 (16), 5 Dec: «faccio una serie per lato alternando»): which
- * side a running serie is on — 1, the change between them (0), 2 — by his taps, never by a guess
+ * side a running set is on — 1, the change between them (0), 2 — by his taps, never by a guess
  * of how long a side takes: «Serie fatta» ends the first side, the change counts down, the second
- * side runs, a second tap ends the serie. Null: not a serie of two sides, or its first setup.
+ * side runs, a second tap ends the set. Null: not a set of two sides, or its first setup.
  */
 export function sideStage(
   unilateral: boolean,
@@ -154,13 +154,13 @@ export function sideStage(
   return phase === "setup" ? 0 : 2;
 }
 
-/** An instant (epoch ms) as the hour on his clock, «07:12» (W-105: a past serie by its hour). */
+/** An instant (epoch ms) as the hour on his clock, «07:12» (W-105: a past set by its hour). */
 export function hourOf(ms: number): string {
   const d = new Date(ms);
   return F.time(d.getHours() * 60 + d.getMinutes());
 }
 
-/** A serie's stored end (TR-62): his tap less the setup's seconds — the time to reach the phone
+/** A set's stored end (TR-62): his tap less the setup's seconds — the time to reach the phone
  * — never before a second after its start. */
 export function setEnd(tap: number, setupS: number, startedAt: number | null): number {
   const end = tap - setupS * 1000;
@@ -212,9 +212,9 @@ export function restTile(restS: number, put: (restS: number) => void): DockStepT
 }
 
 /**
- * The seconds left in the session (his §20, the strip «con il tempo»): each working serie
+ * The seconds left in the session (his §20, the strip «con il tempo»): each working set
  * still to do — its reps at his own seconds a rep (or its seconds) and the pausa after it —
- * and the change of esercizio between the ones with work left. Warm-ups are not counted.
+ * and the change of exercise between the ones with work left. Warm-ups are not counted.
  */
 export function secondsLeft<
   E extends {
@@ -244,7 +244,7 @@ export function secondsLeft<
 }
 
 /**
- * The session's cube with what is to do on the esercizio of now (PAT-106: proposed dashed): the
+ * The session's cube with what is to do on the exercise of now (PAT-106: proposed dashed): the
  * warm-ups still to do, each a dashed column before the working sets. The other parts are
  * untouched.
  */
@@ -307,9 +307,9 @@ export function liveCube(
 }
 
 /**
- * The voto's lowest criterion — the one that lost most points — and what to do about it
+ * The score's lowest criterion — the one that lost most points — and what to do about it
  * (his §16: «il voto più basso e quindi tipo consigli»; Q-121 (a)); a volume short of a muscle
- * names the exercise to add (TR-34). Null with no voto yet; nothing lost says so.
+ * names the exercise to add (TR-34). Null with no score yet; nothing lost says so.
  */
 export function lowestAdvice(
   parts: readonly {
@@ -337,9 +337,9 @@ export function lowestAdvice(
 
 /**
  * The one advice of now on the live screen (W-129 (30): «non vengono più dati consigli… dato il
- * contesto live»; MOD-52: never more than one). Before the sessione's first serie, what came
- * before it (TR-26: beside, no number changed); then the voto's lowest criterion and what to do,
- * or what to add (`lowestAdvice`). None while a serie runs (TR-34: never during sets), and none
+ * contesto live»; MOD-52: never more than one). Before the session's first set, what came
+ * before it (TR-26: beside, no number changed); then the score's lowest criterion and what to do,
+ * or what to add (`lowestAdvice`). None while a set runs (TR-34: never during sets), and none
  * with nothing to say — nothing lost, nothing to add: the bars keep their room (PAT-102).
  */
 export function liveAdvice(s: {
@@ -366,7 +366,7 @@ export function liveAdvice(s: {
 }
 
 /**
- * The lit serie's two numbers as step tiles (− n +): its reps (or its seconds, five at a tap)
+ * The lit set's two numbers as step tiles (− n +): its reps (or its seconds, five at a tap)
  * and its load, one load step at a tap — per dumbbell when so. A number at its least has no
  * «−»; a load not set starts from one step.
  */
@@ -416,7 +416,7 @@ export function stepTiles(s: {
   ];
 }
 
-/** A serie as he set it on the keys: reps (or null), the whole load in kg (or null). */
+/** A set as he set it on the keys: reps (or null), the whole load in kg (or null). */
 export type Shown = {
   reps: number | null;
   kg: number | null;
@@ -481,7 +481,7 @@ const asSet = (
  * What he sees before the server answers (W-54 (1), his 2 Dec «i grafici devono essere dinamici
  * e modificarsi istantaneamente… c'è un caricamento… rallenta tutto»): the series tapped done,
  * drawn done at once while they are saved behind; and the next column as the keys set it now.
- * Pure: the cube, the part, its esercizio, those series, the next one as set (or null).
+ * Pure: the cube, the part, its exercise, those series, the next one as set (or null).
  */
 export function withShown(
   cube: CubeData,
@@ -513,7 +513,7 @@ export function withShown(
   };
 }
 
-/** The last serie that ended, across the esercizi: after a reload the rest is rebuilt from it. */
+/** The last set that ended, across the exercises: after a reload the rest is rebuilt from it. */
 export function lastEndedOf(exercises: readonly GymExercise[]) {
   return exercises
     .flatMap((e) => e.done.map((d) => ({ e, d })))
@@ -523,7 +523,7 @@ export function lastEndedOf(exercises: readonly GymExercise[]) {
     );
 }
 
-/** The next working serie's place among his last time's (§20); −1: a warm-up, or none. */
+/** The next working set's place among his last time's (§20); −1: a warm-up, or none. */
 export const lastIndex = (
   next: { warmup: boolean; n: number } | null | undefined,
 ): number => (next && !next.warmup ? next.n - 1 : -1);

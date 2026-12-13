@@ -3,7 +3,7 @@
  * archived = paused; `advance`, `onSkip`, `start` as values: made, renamed, archived through
  * `core/verbs` like any object) whose ordered steps live in `cycle_steps` / `cycle_step_items`.
  * A step holds blocchi «nel ciclo» (Q-18 (a): their objects are its keys for E3's `cyclePlan`, a
- * session of the scheda counts) — older steps still hold the scheda itself — or nothing (a rest). What each day holds stays derived (E3), never stored. Every query `ownedBy` the owner.
+ * session of the routine counts) — older steps still hold the routine itself — or nothing (a rest). What each day holds stays derived (E3), never stored. Every query `ownedBy` the owner.
  * The old `templates` / `cycles_state` rows went with migration 0011 (Q-25 (a)); an old file's
  * still make its cicli on loading (`withCycleItems`).
  */
@@ -24,7 +24,7 @@ export type CycleStepRow = {
   id: string;
   position: number;
   label: string;
-  /** The blocchi «nel ciclo» it holds (`inCycle`, Q-18 (a)), or an older step's scheda; empty for a rest. */
+  /** The blocchi «nel ciclo» it holds (`inCycle`, Q-18 (a)), or an older step's routine; empty for a rest. */
   items: { id: string; name: string; inCycle: boolean }[];
 };
 
@@ -94,7 +94,7 @@ export async function readCycles(
 }
 
 /**
- * Every cycle with its steps, and what a step may hold: his schede and his blocchi «nel ciclo»
+ * Every cycle with its steps, and what a step may hold: his routines and his blocchi «nel ciclo»
  * (Q-18 (a)), live. Six queries.
  */
 export async function readCycleBook(
@@ -187,7 +187,7 @@ export async function readCycleBook(
 /** What a new rest step is called (v1's slot label; a kept one keeps its own, «Rest» too). */
 export const REST_LABEL = "Riposo";
 
-/** A step as the Composer posts it: one kept (its id), a scheda or a blocco «nel ciclo», or a rest. */
+/** A step as the Composer posts it: one kept (its id), a routine or a blocco «nel ciclo», or a rest. */
 export type StepRef = { step: string } | { item: string } | { rest: true };
 
 /** The value of a blocco planned only by its ciclo's step (PL-30, Q-18 (a)). */
@@ -237,8 +237,8 @@ export async function inCycleBlocks(
 }
 
 /**
- * The blocco «nel ciclo» that holds this scheda alone (Q-18 (a)): his live one, else a new one
- * named as the scheda, in Corpo, with no time of its own (PL-12 places it). A name his other
+ * The blocco «nel ciclo» that holds this routine alone (Q-18 (a)): his live one, else a new one
+ * named as the routine, in Body, with no time of its own (PL-12 places it). A name his other
  * blocchi have takes « (ciclo)» (*decided by the agent*: blocchi names stay unique, PAT-24).
  */
 /** His live blocchi's names, lower case: a new one stays unique (PAT-24). */
@@ -304,10 +304,10 @@ export async function inCycleBlockOf(
 
 /**
  * A ciclo's steps, in this order (PAT-62 with «+ Riposo», Q-16 (a)): kept steps keep their id,
- * label and items, new ones hold a blocco «nel ciclo» of his — a scheda picked becomes one
+ * label and items, new ones hold a blocco «nel ciclo» of his — a routine picked becomes one
  * (Q-18 (a)) — or nothing (a rest, «Riposo»), the others go.
  * Positions are numbered from 0 again; days changed by hand (`cycle_override`) keep their
- * number. «gone»: not his ciclo; «invalid»: a step or a scheda that is not his.
+ * number. «gone»: not his ciclo; «invalid»: a step or a routine that is not his.
  */
 export async function setCycleSteps(
   db: Db,
@@ -326,7 +326,7 @@ export async function setCycleSteps(
     if (kept.some((id) => !haveIds.has(id)) || new Set(kept).size !== kept.length)
       return "invalid";
     const items = [...new Set(order.flatMap((o) => ("item" in o ? [o.item] : [])))];
-    // What each posted item is held as: a blocco «nel ciclo» as it is, a scheda by its blocco.
+    // What each posted item is held as: a blocco «nel ciclo» as it is, a routine by its blocco.
     const asBlock = new Map<string, string>();
     if (items.length) {
       const blocks = await inCycleBlocks(tx, owner, items);

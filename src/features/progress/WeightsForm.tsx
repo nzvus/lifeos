@@ -43,7 +43,7 @@ export function WeightsForm({
   return (
     <form action={save} className="k-stack g3">
       {parts.map((p, i) => (
-        // its own part, where a voto's «?» leads (`#c-<key>`; Q-304 (a), W-51)
+        // its own part, where a score's «?» leads (`#c-<key>`; Q-304 (a), W-51)
         <div key={p.key} id={"c-" + p.key} className="k-field k-stack g1 k-crit">
           <div className="k-line between">
             <label className="k-label k-line g1" htmlFor={"w-" + p.key}>
@@ -79,7 +79,7 @@ export function WeightsForm({
               }
             />
           </div>
-          {/* the same tile as in the voto, shown whole here (W-51: «si vedesse tutto il testo») */}
+          {/* the same tile as in the score, shown whole here (W-51: «si vedesse tutto il testo») */}
           <InfoTile
             text={p.why}
             explain={{ tone: `var(--crit-${(i % 6) + 1})`, open: true }}

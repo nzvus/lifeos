@@ -1,5 +1,5 @@
 /**
- * The create forms of cibo and prodotto (PAT-04, PAT-11, PAT-61; change 2026-11-07-food-meal),
+ * The create forms of food and prodotto (PAT-04, PAT-11, PAT-61; change 2026-11-07-food-meal),
  * the food's specialised editor (`FoodForm`: unit, label values, barcode):
  * - `/cibo/cibo/nuovo`: `?nome=` and `?torna=` from the composer's search (back to it once
  *   made); `?barcode=` fills it from Open Food Facts (FD-90), a known code opens its food;

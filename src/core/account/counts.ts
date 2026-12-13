@@ -1,5 +1,5 @@
 /**
- * core/account/counts.ts — the few numbers Impostazioni shows (the board
+ * core/account/counts.ts — the few numbers Settings shows (the board
  * Settings): the live foods in the catalog, the person's own kinds
  * (trackers), the entries in the trash (30 days). Three `count(*)`, no rows.
  */

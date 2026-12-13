@@ -4,7 +4,7 @@
  * the tokens by meaning, the type scale, the icons, the controls, the Box in
  * each variant, the parts of the day, every Field, the charts (the weight is
  * the owner's own), empty, loading and the toast. The pieces that live on a
- * page (Il giorno, the week, the times, water, weather, Nutrients) are
+ * page (Il day, the week, the times, water, weather, Nutrients) are
  * photographed there. Development only, never linked, 404 in production.
  */
 import { notFound } from "next/navigation";
@@ -145,7 +145,7 @@ const MEALS: [string, boolean][] = [
 const LEVELS: [string, string, boolean, string | null][] = [
   ["box-livello-0", "Box a livelli · chiuso: una riga e la striscia", false, null],
   ["box-livello-1", "Box a livelli · aperto, con le porte", true, null],
-  // the voto has no door (§161): it is always in the open box; a door opened is another
+  // the score has no door (§161): it is always in the open box; a door opened is another
   ["box-livello-2", "Box a livelli · una porta aperta (Nutrienti)", true, "nutrients"],
 ];
 
@@ -512,7 +512,7 @@ export default async function KitPage({
 
       {/* After the photographed pieces (e2e/kit.spec.ts): a section added above them moves
           them by a fraction of a pixel and fails their photos. */}
-      {/* The voto opened (VIS-43, his pick of 19 Nov: C «punti» with the macros' grammar), on his
+      {/* The score opened (VIS-43, his pick of 19 Nov: C «punti» with the macros' grammar), on his
           own numbers: the Porridge of 9 Nov, his water, and a planned meal (hatched). */}
       <section className="k-section g2" id="voto" aria-label="Il voto aperto">
         <h2>Il voto aperto</h2>
@@ -703,11 +703,11 @@ export default async function KitPage({
                 href: "#pasto-box",
               }}
               data={MEAL_SAMPLE}
-              // a voce's origine a tile, as every voce's (ATT-144, rule 07)
+              // an entry's origine a tile, as every entry's (ATT-144, rule 07)
               {...MEAL_PLAN}
               factsLabel="Porridge proteico"
               actions={[
-                // as in the Elenco (§167): «Registra» an icon, then «?», the page last
+                // as in the Library (§167): «Registra» an icon, then «?», the page last
                 { key: "log", label: "Registra", href: "#pasto-box", icon: "log" },
               ]}
             />
@@ -728,7 +728,7 @@ export default async function KitPage({
                 of: { kind: "ingredient", group: "cereals" },
                 title: "Fiocchi d’avena integrali",
                 value: F.num(372, "kcal") + "/100",
-                // a cibo's own voto, never a sleep's (his §197: «perché sta scritto "ti sono
+                // a food's own score, never a sleep's (his §197: «perché sta scritto "ti sono
                 // mancati 1h10"»)
                 score: { ...MEAL_SCORE, how: "#cosa-box" },
                 href: "#cosa-box",

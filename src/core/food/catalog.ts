@@ -49,13 +49,13 @@ import { ESTIMATE_MARK } from "./recipes";
 
 const RECENT = 24;
 
-/** A line with its voce: the join every count of a cibo's use makes. */
+/** A line with its entry: the join every count of a food's use makes. */
 export const LINE_ENTRY = and(
   eq(entries.id, entryLines.entryId),
   eq(entries.userId, entryLines.userId),
 );
 /**
- * The voci whose lines count as a use: meals and «assunzioni» (FOOD-44: a coffee's last dose is
+ * The entries whose lines count as a use: meals and «assunzioni» (FOOD-44: a coffee's last dose is
  * its last capsule), done, not trashed.
  */
 export const USED_IN = and(
@@ -91,7 +91,7 @@ export async function readFoodChoices(
   db: Db,
   owner: Owner,
   today: IsoDate,
-  /** The days its uses count; the Elenco asks 30 (his §241 (k)). */
+  /** The days its uses count; the Library asks 30 (his §241 (k)). */
   days = USE_DAYS,
 ): Promise<FoodChoice[]> {
   const items = await db
@@ -125,7 +125,7 @@ export async function readFoodChoices(
         num: catalogValues.num,
         text: catalogValues.text,
         bool: catalogValues.bool,
-        // the source only where it is shown: a cibo's own factors (Q-331 (a)); none elsewhere
+        // the source only where it is shown: a food's own factors (Q-331 (a)); none elsewhere
         source: sql<
           string | null
         >`case when ${catalogValues.field} like 'stato.%' then ${catalogValues.source} end`,
@@ -150,7 +150,7 @@ export async function readFoodChoices(
             // the share eaten of what he weighs (FD-09)
             EDIBLE_FIELD,
             ...FOOD_DRAWING_FIELDS,
-            // its own factors per stato (Q-331 (a): FD-95 folded)
+            // its own factors per prep (Q-331 (a): FD-95 folded)
             ...OWN_FACTOR_FIELDS,
           ]),
         ),
@@ -203,7 +203,7 @@ export async function readFoodChoices(
       },
     ];
   });
-  // a cibo logged only on its marche: its own row has no line, its «Di solito» has them all
+  // a food logged only on its brands: its own row has no line, its «Di solito» has them all
   for (const [itemId, all] of whole)
     rows.push({
       itemId,
@@ -360,12 +360,12 @@ export type Pack = {
   cents?: number | null;
   /** Its barcode, when it has one (FD-03: a barcode belongs to the formato). */
   code?: string;
-  /** Its own values per 100 where its label differs from its marca's (FD-01, Q-153 (a)). */
+  /** Its own values per 100 where its label differs from its brand's (FD-01, Q-153 (a)). */
   values?: Record<string, number>;
 };
 
 /**
- * Every live format by its product (ADR-0060), in one read for the Elenco's boxes: a marca's
+ * Every live format by its product (ADR-0060), in one read for the Library's boxes: a brand's
  * packs («500 g», «1 kg»; his §217 «grammi», §221), each with its size when known.
  */
 /** A pack's own facts, not label values: its size, its code, how it is packed. */
@@ -393,7 +393,7 @@ export async function readPacks(
         isNull(catalogItems.archivedAt),
       ),
     )
-    // in the order made, as the marche: «the first inserted» breaks a tie (§130, Q-302 (a))
+    // in the order made, as the brands: «the first inserted» breaks a tie (§130, Q-302 (a))
     .orderBy(asc(catalogItems.createdAt), asc(catalogItems.id));
   if (rows.length === 0) return new Map();
   // its size, its barcode and its own label's numbers in one read (W-40; FD-01, FD-03)
@@ -458,7 +458,7 @@ export async function readRecipeChoices(
   foods: readonly FoodChoice[],
   days = USE_DAYS,
 ): Promise<RecipeChoice[]> {
-  // Archived ones too: an archived parent still gives its figli its foods (MOD-23).
+  // Archived ones too: an archived parent still gives its children its foods (MOD-23).
   const all = await db
     .select({
       id: catalogItems.id,
@@ -569,7 +569,7 @@ export function savedEstimates(
   return out;
 }
 
-/** The fields a cibo reads from its marche (ADR-0068): every number of a kind, micro or compound. */
+/** The fields a food reads from its brands (ADR-0068): every number of a kind, micro or compound. */
 export const OVER_BRANDS: ReadonlySet<string> = new Set([
   ...KIND_FIELDS,
   ...MICRO_FIELDS,
@@ -577,10 +577,10 @@ export const OVER_BRANDS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * The estimate rows of some items, the fields asked (kinds, micros…), with their source; a cibo
- * with live marche reads their values (ADR-0068, `overBrands`). The marche, their cibo and their
+ * The estimate rows of some items, the fields asked (kinds, micros…), with their source; a food
+ * with live brands reads their values (ADR-0068, `overBrands`). The brands, their food and their
  * uses (the weight) come from `choices`, the page's own (`readFoodChoices`): no new read, no
- * second test in the statement (floors: on his Oggi either cost 1–2 ms on 8,6).
+ * second test in the statement (floors: on his Today either cost 1–2 ms on 8,6).
  */
 async function estimateRows(
   db: Db,
@@ -634,13 +634,13 @@ async function estimateRows(
 
 /**
  * The estimates of these foods (core/food/kinds and micros) and their compounds, by food: for the
- * lines of a day. A cibo with marche reads their values (ADR-0068), from the page's `choices`.
+ * lines of a day. A food with brands reads their values (ADR-0068), from the page's `choices`.
  */
 export async function readFoodEstimates(
   db: Db,
   owner: Owner,
   itemIds: readonly string[],
-  /** The page's choices: each marca, its cibo and its uses (ADR-0068). */
+  /** The page's choices: each brand, its food and its uses (ADR-0068). */
   choices: readonly BrandChoice[],
 ): Promise<Map<string, Record<string, string>>> {
   const { values: out, names } = await estimateRows(
@@ -656,22 +656,22 @@ export async function readFoodEstimates(
       EDIBLE_FIELD,
       // The food's group, for a meal's variety (E7 FOOD v2).
       "group",
-      // how the cibo is bought, his own (W-141 M2)
+      // how the food is bought, his own (W-141 M2)
       START_FIELD,
-      // its own factors per stato, for a riga's saved stati (Q-331 (a), Q-332 (a))
+      // its own factors per prep, for a line's saved preps (Q-331 (a), Q-332 (a))
       ...OWN_FACTOR_FIELDS,
     ],
     choices,
   );
-  // the cibo's name, for the factors a study measured on that very food (Q-449 (a)): no new read
+  // the food's name, for the factors a study measured on that very food (Q-449 (a)): no new read
   for (const [id, v] of out) v[NAME_FIELD] = names.get(id)!;
   return out;
 }
 
 /**
  * Where each kind's and micro's number comes from, by item and field (his §224): the source the
- * value was stored with («typed», «off», «ciqual»…), for the cibo's box to say beside it; a cibo's
- * field read from its marche: the marca's, or «brands:n» (ADR-0068).
+ * value was stored with («typed», «off», «ciqual»…), for the food's box to say beside it; a food's
+ * field read from its brands: the brand's, or «brands:n» (ADR-0068).
  */
 export async function readEstimateSources(
   db: Db,
@@ -731,7 +731,7 @@ export async function readIntakeUses(
 }
 
 /**
- * A choice's values per 100 on one of its packs: the pack's own label over the marca's (FD-01)
+ * A choice's values per 100 on one of its packs: the pack's own label over the brand's (FD-01)
  * and the pack's own price when it has purchases (FD-82); with no pack, the choice's own.
  */
 export function packed(
@@ -746,14 +746,14 @@ export function packed(
 }
 
 /**
- * A logged line moved to another marca and pack of its cibo (Q-238 (a), his W-50 «modificare le
+ * A logged line moved to another brand and pack of its food (Q-238 (a), his W-50 «modificare le
  * marche e le confezioni… per i cibi inseriti nella timeline»): what the line becomes — its ids, the
  * name and unit of the choice, and the snapshot it carries from now (ADR-0007): the choice's values
  * per 100 as weighed (FD-09), the pack's own label values over them (FD-01) and the pack's own price
- * on `day` when it has purchases (FD-82); else the marca's. `stati` (Q-332 (a)): the values as
- * eaten after them, each stato a number of the riga; null: as weighed (FD-09), as before the stati.
- * Null when the key or pack is not his live one, a pack is named without its marca, or the chain
- * does not allow the pick on this cibo.
+ * on `day` when it has purchases (FD-82); else the brand's. `stati` (Q-332 (a)): the values as
+ * eaten after them, each prep a number of the line; null: as weighed (FD-09), as before the preps.
+ * Null when the key or pack is not his live one, a pack is named without its brand, or the chain
+ * does not allow the pick on this food.
  */
 export async function lineOnBrand(
   db: Db,

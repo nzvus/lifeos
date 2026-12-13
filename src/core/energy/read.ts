@@ -30,7 +30,7 @@ export type EnergyRows = {
     kcal: number;
     estimated: boolean;
     at?: Date | null;
-    /** Its grams of each macro (digerire by macro, Q-190); absent where a line has none. */
+    /** Its grams of each macro (digest by macro, Q-190); absent where a line has none. */
     protein?: number | null;
     carbs?: number | null;
     fat?: number | null;
@@ -97,7 +97,7 @@ export type EnergyRows = {
 
 const n = (v: string | null | undefined) => (v == null ? null : Number(v));
 const STEPS = "steps";
-/** The passi kind: its burn is the day's, keyed by the kind (BD-40). */
+/** The steps kind: its burn is the day's, keyed by the kind (BD-40). */
 export const isStepsKind = (key: string) => key === STEPS;
 const TRIP = "trip";
 const SLEEPS = ["sleep", "nap"] as const;
@@ -366,7 +366,7 @@ export async function readEnergyRows(
       from,
       to,
     ),
-    // passi, tragitti and sleep in one read (PRD-31: the page's reads have a ceiling); the
+    // steps, tragitti and sleep in one read (PRD-31: the page's reads have a ceiling); the
     // night after `to` is filed on the next day
     doneWithValues(
       db,

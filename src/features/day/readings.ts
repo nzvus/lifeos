@@ -1,5 +1,5 @@
 /**
- * The day's passi as readings (BD-40, OBJ-09): each reading with an hour is a box on the rail
+ * The day's steps as readings (BD-40, OBJ-09): each reading with an hour is a box on the rail
  * (ATT-159) and says its step from the reading before (ATT-160; his W-20: «mostrarli come
  * incrementi»); the day's burn is said once, on the reading the day's count is read from.
  * The steps come from the signals' engine (MOD-65 `increments`). Pure.
@@ -15,7 +15,7 @@ type Entry = {
   values: Record<string, unknown>;
 };
 
-/** The day's done voci of a running total (the registry's `running` field, MOD-02): its readings. */
+/** The day's done entries of a running total (the registry's `running` field, MOD-02): its readings. */
 export const readingsOf = (items: readonly Entry[]): Reading[] =>
   items.flatMap((i) => {
     const f = i.kind.fields.find((x) => x.running);

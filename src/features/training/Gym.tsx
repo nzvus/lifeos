@@ -1,11 +1,11 @@
 "use client";
 /**
- * Palestra (PAT-63, TR-07, OBJ-77): the clock, the taps and the saves of a sessione. Live, round K
- * (his W-107…W-113, 5 Dec; `GymK.tsx`): the head (the row's voto, how far, «Finisci»), the
- * esercizi's row (a mark per serie, judged; held: its verbs), the card (the lit esercizio's
- * serie with the pausa between them, its time chart; a tap: the sessione), the foot (one-line
+ * Gym (PAT-63, TR-07, OBJ-77): the clock, the taps and the saves of a session. Live, round K
+ * (his W-107…W-113, 5 Dec; `GymK.tsx`): the head (the row's score, how far, «Finisci»), the
+ * exercises's row (a mark per set, judged; held: its verbs), the card (the lit exercise's
+ * set with the pausa between them, its time chart; a tap: the session), the foot (one-line
  * tiles, what is asked, the key that is the clock). Over: its box (`GymDone.tsx`).
- * The lit serie is the next one; a tap on a done bar lights that one instead: − / + save at
+ * The lit set is the next one; a tap on a done bar lights that one instead: − / + save at
  * each tap with its times kept (ACT-13), «Togli» takes it — no «Rifai» (his W-129 (5)). Each set is saved the moment it ends; a reload resumes the set or the rest
  * from the saved instants. The server actions arrive as props.
  */
@@ -73,7 +73,7 @@ export function Gym({
 }: {
   session: {
     id: string;
-    /** The scheda's name and the box's head: the minutes so far, the voto growing live. */
+    /** The routine's name and the box's head: the minutes so far, the score growing live. */
     entry: BoxEntry;
     startedAt: number | null;
     done: boolean;
@@ -84,16 +84,16 @@ export function Gym({
     secPerRep: number;
     /** What came before the session, each a tile (ATT-144). */
     before: Fact[];
-    /** The session as its cube (PAT-106): every esercizio, what is done and what is proposed. */
+    /** The session as its cube (PAT-106): every exercise, what is done and what is proposed. */
     cube: CubeData;
     /** «Cosa aggiungere» lines (TR-34): for the advice tile and the end summary. */
     toAdd: string[];
-    /** The scheda when today's exercises or order differ from it: offered to save. */
+    /** The routine when today's exercises or order differ from it: offered to save. */
     routine: { name: string } | null;
   };
   exercises: GymExercise[];
   /** The person's exercises; `aliases`: names merged into one («Unisci»), found too. */
-  /** His esercizi, each with its closed box (the «+»'s rows, W-117). */
+  /** His exercises, each with its closed box (the «+»'s rows, W-117). */
   catalog: {
     id: string;
     name: string;
@@ -118,33 +118,33 @@ export function Gym({
   const [saving, setSaving] = useState<
     { entryId: string; position: number; s: Shown; d: DoneSet }[]
   >([]);
-  // RIR as he steps it (W-129 (3)): on the serie just done, saved or still on its way
+  // RIR as he steps it (W-129 (3)): on the set just done, saved or still on its way
   const { change, changeRir, withRir, land, carried } = useRir(actions);
   const [error, setError] = useState<string | null>(null);
   const { say, toast } = useToast();
   // «Finisci» opens the summary; the session ends only from there.
   const [ending, setEnding] = useState(false);
   const [removing, setRemoving] = useState(false);
-  // A done serie tapped on its bar: lit, its numbers on the step tiles (ACT-13).
+  // A done set tapped on its bar: lit, its numbers on the step tiles (ACT-13).
   const [fix, setFix] = useState<Ref | null>(null);
-  // The serie just done: its RIR is asked after an exercise's last one (TR-32).
+  // The set just done: its RIR is asked after an exercise's last one (TR-32).
   const [just, setJust] = useState<Ref | null>(null);
   // How many warm-ups he wants on an exercise, when not the proposed ones (Q-112 (a)).
   const [warmN, setWarmN] = useState<Record<string, number>>({});
-  // The lit serie's numbers as he changed them, for that serie only.
+  // The lit set's numbers as he changed them, for that set only.
   const [typed, setTyped] = useState<Typed>({ key: "" });
   const [finding, setFinding] = useState<"add" | "swap" | null>(null);
-  // An esercizio's chip held (Q-364 (a)): its verbs in the row's place.
+  // An exercise's chip held (Q-364 (a)): its verbs in the row's place.
   const [held, setHeld] = useState(false);
-  // The pausa's length as he stepped it, by esercizio (Q-123 (a)): shown at once, saved on it.
+  // The pausa's length as he stepped it, by exercise (Q-123 (a)): shown at once, saved on it.
   const [restBy, setRestBy] = useState<Record<string, number>>({});
   const restOf = (e: GymExercise) => restBy[e.entryId] ?? e.restS;
-  // The setup's length as he stepped it, by esercizio (TR-62): shown at once, saved on it.
+  // The setup's length as he stepped it, by exercise (TR-62): shown at once, saved on it.
   const [setupBy, setSetupBy] = useState<Record<string, number>>({});
   const setupOf = (e: GymExercise) => setupBy[e.entryId] ?? e.setupS;
   const setStart = useRef<number | null>(null);
   const firstFrom = useRef<number | null>(null);
-  // one side at a time (TR-13): when the first side ended — the serie is saved as two rows
+  // one side at a time (TR-13): when the first side ended — the set is saved as two rows
   const firstEnd = useRef<number | null>(null);
   // what sx reached, kept at the first tap: from then on the keys set dx's (TR-13)
   const firstCount = useRef<number | null>(null);
@@ -165,7 +165,7 @@ export function Gym({
     return e && d ? { e, d } : null;
   };
   const fixed = find(fix);
-  /** The saved serie the control is on, when it is not the next one. */
+  /** The saved set the control is on, when it is not the next one. */
   const past = fixed;
 
   // The ramp: the proposed one, or the length he stepped to (TR-03).
@@ -191,7 +191,7 @@ export function Gym({
   const base = past
     ? { reps: past.d.reps, dur: past.d.durationS, kg: past.d.loadKg }
     : {
-        // on the forecast from the serie just done (Q-429 (a)); the plan judges it (`aim`)
+        // on the forecast from the set just done (Q-429 (a)); the plan judges it (`aim`)
         reps: (x && next && !next.warmup ? forecastReps(x) : null) ?? next?.reps ?? null,
         dur: next?.durationS ?? null,
         kg: next?.loadKg ?? null,
@@ -207,8 +207,8 @@ export function Gym({
     rememberSet(session.id, { entryId: x.entryId, from: firstFrom.current ?? from });
     setPhase({ kind: "set", from });
   };
-  // «Parti» (TR-62, his W-105): the setup counts down first; the serie's clock starts at its
-  // end, kept on the phone as the serie's start — a reload in the setup finds it again.
+  // «Parti» (TR-62, his W-105): the setup counts down first; the set's clock starts at its
+  // end, kept on the phone as the set's start — a reload in the setup finds it again.
   const count = (seconds: number) => {
     const now = Date.now();
     if (!x || seconds <= 0) return run(now);
@@ -255,7 +255,7 @@ export function Gym({
     setAt(i);
   };
 
-  /** The serie as the keys set it, when it began and ended (his tap less the setup, TR-62);
+  /** The set as the keys set it, when it began and ended (his tap less the setup, TR-62);
    * its clock let go. */
   const taken = (
     e: GymExercise,
@@ -281,7 +281,7 @@ export function Gym({
     firstEnd.current = null;
     setStart.current = null;
     rememberSet(session.id, null);
-    // a working serie starts on the RIR of the one before it (Q-423 (a))
+    // a working set starts on the RIR of the one before it (Q-423 (a))
     const rir = warm
       ? null
       : carried(e.entryId, [...e.done, ...flying(e).map((v) => v.d)]);
@@ -302,9 +302,9 @@ export function Gym({
     };
   };
   /**
-   * A new serie done (W-54 (1), his 2 Dec «c'è un caricamento… rallenta tutto»): drawn done, the
-   * pausa begun and the next esercizio chosen on the tap; saved behind. A refusal takes it back:
-   * the serie undrawn, the control back on its esercizio, the refusal's word.
+   * A new set done (W-54 (1), his 2 Dec «c'è un caricamento… rallenta tutto»): drawn done, the
+   * pausa begun and the next exercise chosen on the tap; saved behind. A refusal takes it back:
+   * the set undrawn, the control back on its exercise, the refusal's word.
    */
   const tickNow = async (e: GymExercise) => {
     setError(null);
@@ -319,7 +319,7 @@ export function Gym({
     };
     const from = at;
     const after = afterSet(exercises, at, warm, session);
-    // the pausa he stepped on this esercizio, before the page reads it back
+    // the pausa he stepped on this exercise, before the page reads it back
     const { next: to, ...rest } =
       after.seconds === e.restS ? { ...after, seconds: restOf(e) } : after;
     const d = {
@@ -367,12 +367,12 @@ export function Gym({
       firstCount.current = isTimed ? dur : reps;
       return count(Math.max(0, x.betweenS ?? setupOf(x)));
     }
-    // a serie is shown done at once and saved behind (W-54 (1))
+    // a set is shown done at once and saved behind (W-54 (1))
     return tickNow(x);
   };
 
   const elapsed = now !== null && phase.kind !== "idle" ? (now - phase.from) / 1000 : 0;
-  // the setup over: one buzz «via», the serie's clock from that instant (TR-62)
+  // the setup over: one buzz «via», the set's clock from that instant (TR-62)
   const via = now !== null ? setupEnd(phase, now) : null;
   useEffect(() => {
     if (via === null) return;
@@ -384,7 +384,7 @@ export function Gym({
   useSide(phase, elapsed, undefined, alive);
   const side = sideStage(!!x?.unilateral, phase.kind, firstFrom.current !== null);
 
-  // − / +: the next serie's numbers stay on the phone until it is done; a saved one's go to
+  // − / +: the next set's numbers stay on the phone until it is done; a saved one's go to
   // the server at each tap, its times kept (ACT-13) — both numbers sent, so a tap never
   // overwrites the one before it.
   const put = (k: "reps" | "dur" | "kg", v: number) => {
@@ -415,7 +415,7 @@ export function Gym({
         })
       : [];
 
-  // Which serie the control is on, in words.
+  // Which set the control is on, in words.
   const nth = (r: { e: GymExercise; d: DoneSet }) =>
     r.e.done.filter((s) => s.warmup === r.d.warmup && s.position <= r.d.position).length;
   const label = past
@@ -428,7 +428,7 @@ export function Gym({
         : W.set(next.n, next.of)
       : "";
   const after = exercises.find((e, i) => i > at && open(e));
-  // the last time beside each number: that working serie of his last time (§20)
+  // the last time beside each number: that working set of his last time (§20)
   const li = past ? (past.d.warmup ? -1 : nth(past) - 1) : lastIndex(next);
   // a done pair lit: its reps as two tiles, sx · dx (TR-13)
   const failed = () => setError(W.notSaved);
@@ -437,17 +437,17 @@ export function Gym({
     li >= 0 ? (past?.e ?? x)?.lastSets[li] : undefined,
     perDb,
   );
-  // the pausa's length, after the key: none while a serie runs or a past one is lit
+  // the pausa's length, after the key: none while a set runs or a past one is lit
   const putRest = (seconds: number) => {
     if (!x) return;
     const was = restOf(x);
     setRestBy({ ...restBy, [x.entryId]: seconds });
-    // the pausa that runs follows, when it is this esercizio's own
+    // the pausa that runs follows, when it is this exercise's own
     if (phase.kind === "rest" && phase.seconds === was) setPhase({ ...phase, seconds });
     if (x.exerciseId)
       void actions.rest(x.exerciseId, seconds).then((ok) => ok || setError(W.notSaved));
   };
-  // the setup's length while it runs (TR-62): − / + kept for the esercizio
+  // the setup's length while it runs (TR-62): − / + kept for the exercise
   const putSetup = (seconds: number) => {
     if (!x) return;
     setSetupBy({ ...setupBy, [x.entryId]: seconds });
@@ -460,9 +460,9 @@ export function Gym({
       void actions.setup(x.exerciseId, seconds).then((ok) => ok || setError(W.notSaved));
   };
   const nowPart = session.cube.parts[at];
-  // after a reload: the last serie that ended, as the rest is rebuilt from it
+  // after a reload: the last set that ended, as the rest is rebuilt from it
   const lastEnded = lastEndedOf(exercises);
-  // the serie just done, saved or still on its way (W-129 (3): never the one before it)
+  // the set just done, saved or still on its way (W-129 (3): never the one before it)
   const flown = just
     ? inFlight.find((v) => v.entryId === just.entryId && v.position === just.position)
     : undefined;
@@ -474,7 +474,7 @@ export function Gym({
     live,
     fixed: withRir(fixed),
     quiet: phase.kind === "set",
-    // in its pausa — and after the sessione's last serie, which has none (W-129 (3))
+    // in its pausa — and after the session's last set, which has none (W-129 (3))
     after:
       phase.kind === "rest" || (phase.kind === "idle" && just !== null)
         ? withRir(done)
@@ -506,7 +506,7 @@ export function Gym({
       }
     : fixed
       ? {
-          // a past serie says it is past: its hour on the key (W-105, Claude's list 1)
+          // a past set says it is past: its hour on the key (W-105, Claude's list 1)
           label: fixed.d.endedAt !== null ? W.fixedAt(hourOf(fixed.d.endedAt)) : W.fixed,
           onClick: () => setFix(null),
         }
@@ -542,7 +542,7 @@ export function Gym({
       take: async () => {
         if (!fixed) return;
         setFix(null);
-        // the rest counted from this serie ends with it
+        // the rest counted from this set ends with it
         if (phase.kind === "rest" && fixed.d === lastEnded?.d) setPhase({ kind: "idle" });
         await poi.take(fixed.e, fixed.d);
       },
@@ -565,7 +565,7 @@ export function Gym({
     at,
     session.cube.parts.map((p) => p.hue),
   );
-  // The lit serie's column on the cube: a saved one's own, else the first still to do.
+  // The lit set's column on the cube: a saved one's own, else the first still to do.
   const place = (r: { e: GymExercise; d: DoneSet } | null) =>
     r && r.e === x ? r.e.done.findIndex((d) => d.position === r.d.position) : -1;
   const lit = x
@@ -616,11 +616,11 @@ export function Gym({
     />
   );
 
-  // Round K (W-107…W-113, 5 Dec): one level — the head, the esercizi's row, the card with its two
-  // views, the foot. The sessione over keeps the box (no round drew it).
-  // the lit esercizio's counts while no serie runs (Q-376 (a)), in the place of «in posizione»
+  // Round K (W-107…W-113, 5 Dec): one level — the head, the exercises's row, the card with its two
+  // views, the foot. The session over keeps the box (no round drew it).
+  // the lit exercise's counts while no set runs (Q-376 (a)), in the place of «in posizione»
   const counts: AskStep[] =
-    // not in the change between two sides either: the serie is running (TR-13)
+    // not in the change between two sides either: the set is running (TR-13)
     live && x && !fixed && phase.kind !== "set" && side !== 0
       ? footCounts({
           x,
@@ -641,7 +641,7 @@ export function Gym({
         ? [
             restTile(restOf(x), putRest),
             // the setup's length, changed in every state (TR-62; W-129 (1): it was there only
-            // while a serie ran)
+            // while a set ran)
             setupTile(setupOf(x), putSetup),
           ]
         : [],
@@ -729,7 +729,7 @@ export function Gym({
             rest={restPlan(x, x ? restOf(x) : 90, session, lastEnded?.e)}
             aim={planAim(past ? null : next)}
             onPick={(i) => {
-              // a bar never starts a serie nor ends a pausa (W-129 (4)): the key is the clock's
+              // a bar never starts a set nor ends a pausa (W-129 (4)): the key is the clock's
               // only door; a done bar lights, tapped again (or one to do) it goes back
               const d = x?.done[i];
               const pick = x && d ? d : null;
@@ -772,7 +772,7 @@ export function Gym({
     );
   }
 
-  // the sessione over: its box, «Riprendi» at the foot
+  // the session over: its box, «Riprendi» at the foot
   return (
     <GymDone
       entry={session.entry}

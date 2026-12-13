@@ -1,9 +1,9 @@
 /**
- * A voce's value as its instrument, from its ORCA rows alone (PAT-108; types-left §4, his «yc»
+ * An entry's value as its instrument, from its ORCA rows alone (PAT-108; types-left §4, his «yc»
  * 29 Nov on Q-79 (a); the dose's grammar, his §273–§280): for a type with no builder of its own,
  * its value is the first level-0 row that names a stored number, and that row's question picks
  * the panel —
- * - **reach** (passi): shut, the tile filled to the goal whose source is the type; open, its
+ * - **reach** (steps): shut, the tile filled to the goal whose source is the type; open, its
  *   time chart over 7 · 30 · 90 days, the goal its band (Q-183 (a), his 1 Dec «non vedi che è
  *   fatta male?»), and two tiles: the days at the goal (28), the burn;
  * - **trend** (come stai): shut, the tile filled to its scale; open, the 28 days' line over his
@@ -21,7 +21,7 @@ import { FIELDS, keyWords } from "./words";
 
 /** A history reference needs this many readings (his §307). */
 export const ENOUGH = 4;
-/** The days a voce's panel looks back over, the day itself included (as a pesata's). */
+/** The days an entry's panel looks back over, the day itself included (as a weighIn's). */
 export const SPAN = 28;
 /** The days a reach's chart looks back over (VIS-115's 7 · 30 · 90, Q-183 (a)). */
 export const REACH_DAYS = 90;
@@ -74,7 +74,7 @@ export function entryGrown(
   if (g.question === "reach") {
     const goal = aim?.value ?? 0;
     if (!(goal > 0)) return null;
-    // the goal's own days only, as in Andamento (`progress/steps.ts`): a weekday goal never
+    // the goal's own days only, as in Progress (`progress/steps.ts`): a weekday goal never
     // judges a Saturday
     const counts = (d: IsoDate) => !aim!.weekdaysOnly || isoWeekday(d) <= 5;
     const judged = days.filter((d) => byDay.has(d) && counts(d));
@@ -103,7 +103,7 @@ export function entryGrown(
         ],
         windows: [7, 30, REACH_DAYS],
         words: { window: "ultimi {n} giorni", chart: word + " nel tempo" },
-        // its icon the voce's own, as its box's head (present.ts; Q-250 (a))
+        // its icon the entry's own, as its box's head (present.ts; Q-250 (a))
         glyph: { fam: i.family, kind: i.kind.key, ...i.item?.drawing },
       },
       facts: [

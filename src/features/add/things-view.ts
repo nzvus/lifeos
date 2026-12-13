@@ -8,18 +8,18 @@ import type { Thing } from "@/core/things/things";
 
 export type AddThing = Thing & {
   entry: BoxEntry;
-  /** Its voce drawn on the rail before the server answers (`PendingVoci`): false for the
-   *  acqua (it folds into the day's one acqua box) and a kind with no number yet (drawn when the server answers). */
+  /** Its entry drawn on the rail before the server answers (`PendingVoci`): false for the
+   *  water (it folds into the day's one water box) and a kind with no number yet (drawn when the server answers). */
   ahead: boolean;
-  /** The voce one tap makes, as the rail will draw it (Q-269 (a)); none: its row's box.
-   *  `byHour`: its role is the hour's (the registry's subcategory by field, a pasto). */
+  /** The entry one tap makes, as the rail will draw it (Q-269 (a)); none: its row's box.
+   *  `byHour`: its role is the hour's (the registry's subcategory by field, a meal). */
   voce?: BoxEntry & { byHour?: boolean };
   /** His other words for it (a kind's registry `aliases`), searched with its name. */
   aliases?: string[];
-  /** A tap starts its session and opens the gym, never logs (a scheda, an esercizio;
-   *  Q-296 (a)); not on a day to come: there the pick saves it previsto (Q-440 (a)). */
+  /** A tap starts its session and opens the gym, never logs (a routine, an exercise;
+   *  Q-296 (a)); not on a day to come: there the pick saves it planned (Q-440 (a)). */
   starts?: true;
 };
 
-/** What a pick answers: the voce's id for «Annulla», or why not, the form to open then. */
+/** What a pick answers: the entry's id for «Annulla», or why not, the form to open then. */
 export type Picked = { id: string } | { refused: string };

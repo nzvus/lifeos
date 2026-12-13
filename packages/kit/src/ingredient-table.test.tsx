@@ -117,7 +117,7 @@ describe("IngredientTable's open tiles (PAT-30, his §241 (g)): a column of tile
   });
 });
 
-// Q-184 (a), VIS-43: a row's cibo voto, small, on the tile that opens it
+// Q-184 (a), VIS-43: a row's food score, small, on the tile that opens it
 describe("IngredientTable's voti (Q-184 (a))", () => {
   const row = {
     key: "a",
@@ -269,7 +269,7 @@ describe("IngredientTable with the box's € tile on (Q-237 (a), W-40, FD-81)", 
     );
     const on = table(PRICE_LIT);
     expect(on).toContain("var(--price-fill) 40.0%");
-    // a line with no price: no fill, never its genitori's while the price is on
+    // a line with no price: no fill, never its parents's while the price is on
     expect(on).not.toContain("--kin-t0");
   });
   it("off: the genitori's fill; no price line at the head, no «%» under the grams (the fill says it)", () => {

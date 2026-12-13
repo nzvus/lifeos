@@ -117,9 +117,9 @@ export async function recomputeWeekTargets(
 }
 
 /**
- * A day's targets on a page that is not Oggi (the meal composer, an entry's
+ * A day's targets on a page that is not Today (the meal composer, an entry's
  * page): its week made first when missing, then the decisions and the food
- * goals, as Oggi reads them.
+ * goals, as Today reads them.
  */
 export async function readTargetsFor(
   db: Db,

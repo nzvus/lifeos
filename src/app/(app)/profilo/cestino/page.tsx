@@ -1,4 +1,4 @@
-/** Impostazioni → Cestino (V-14): what was removed in the last 30 days, each with «Ripristina». */
+/** Settings → Trash (V-14): what was removed in the last 30 days, each with «Ripristina». */
 import { F, PageHeader } from "@lifeos/kit";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";

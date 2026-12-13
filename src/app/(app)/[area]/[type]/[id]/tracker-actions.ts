@@ -1,7 +1,7 @@
 "use server";
 /**
  * «Nuovo tracker» (PAT-11; the tracker's specialisation, core/kinds/user): builds and saves his
- * new type, then opens its page `/oggi/tracker/<id>`. Moved from Profilo's «Tracker e tipi»
+ * new type, then opens its page `/oggi/tracker/<id>`. Moved from Profile's «Tracker e tipi»
  * (change 2026-11-06-tracker).
  */
 import { revalidatePath } from "next/cache";

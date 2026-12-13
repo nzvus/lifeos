@@ -72,7 +72,7 @@ describe("when each thing was logged (PAT-42, PAT-109)", () => {
         line(mixed!.id, oats!.id, 1),
         line(intake!.id, oats!.id),
       ]);
-    // the peso's kg rides along (one tap logs it again); passi is a reading, never repeated
+    // the weight's kg rides along (one tap logs it again); steps is a reading, never repeated
     await db.insert(s.entryValues).values([
       { userId: a.id, entryId: weighIn!.id, field: "weightKg", num: "76.4" },
       { userId: a.id, entryId: weighIn!.id, field: "bodyFatPct", num: "18" },

@@ -1,9 +1,9 @@
 /**
  * core/things/things.ts — one list of what he can add (PAT-109, PAT-42; Q-264 (a), his W-57:
  * «un'interfaccia universale per tutti i tipi… generalizzare e astrarre meglio»). Before it the
- * Elenco, the add and the dock each read and ranked the same things their own way (change
- * `2026-11-29-add` proposal §12). A thing is a catalog item (a cibo, an assunzione, a pasto
- * salvato, a scheda, an esercizio, a percorso) or a kind logged by itself (acqua, peso, sonno, passi); each
+ * Library, the add and the dock each read and ranked the same things their own way (change
+ * `2026-11-29-add` proposal §12). A thing is a catalog item (a food, an intake, a meal
+ * saved, a routine, an exercise, a route) or a kind logged by itself (water, weight, sleep, steps); each
  * carries the days and the minutes he logged it. «Adesso» ranks them for a minute of the day.
  * Pure.
  */
@@ -13,13 +13,13 @@ import type { IsoDate } from "../engines/time";
 export type ThingType =
   "food" | "intake" | "recipe" | "routine" | "exercise" | "route" | "kind";
 
-/** What can be a riga of a pasto: a cibo, or one taken at a dose (his §261; S5). Declared
+/** What can be a line of a meal: a food, or one taken at a dose (his §261; S5). Declared
  *  once, as `EATEN_KINDS` (MOD-02), never compared where it is used. */
 export const LINE_TYPES = ["food", "intake"] as const satisfies readonly ThingType[];
 export const isLine = (t: Pick<Thing, "type">) =>
   (LINE_TYPES as readonly ThingType[]).includes(t.type);
 
-/** What a tap starts as a session rather than logs (Q-296 (a)): a scheda, an esercizio; one
+/** What a tap starts as a session rather than logs (Q-296 (a)): a routine, an exercise; one
  *  filter chip, «Allenamenti». Declared once, never compared where it is used (MOD-02). */
 export const TRAIN_TYPES = [
   "routine",
@@ -35,7 +35,7 @@ export const isTraining = (t: Pick<Thing, "type">) =>
 export type Use = { key: string; day: IsoDate; minute: number; value?: number };
 
 export type Thing = {
-  /** «item:<id>» or «kind:<key>»: the same key in the add, the dock and the Elenco. */
+  /** «item:<id>» or «kind:<key>»: the same key in the add, the dock and the Library. */
   key: string;
   type: ThingType;
   /** The catalog item's id, or the kind's key. */

@@ -5,13 +5,13 @@
  *
  * What is spread, and said as an estimate (count-of-day `tables.md` §7, 3): the base evenly
  * over the 24 hours; the steps between two readings evenly between them; what has no hour (a
- * closing reading, a session with no span, yesterday's tail, a pasto with no hour) evenly over
- * the day. Digerire follows each pasto along its curve (`tefDone`, Q-190), in 15-minute pieces;
+ * closing reading, a session with no span, yesterday's tail, a meal with no hour) evenly over
+ * the day. Digest follows each meal along its curve (`tefDone`, Q-190), in 15-minute pieces;
  * what would fall after the day's end is kept in its last piece, so the day still adds up.
  * Asleep, the base runs at the night's rate (`SLEEP_OF_BMR`) and the rest of the clock's share
  * goes to the hours awake; the steps before a reading start at the last waking before it.
  *
- * Each part keeps its piece of the consumo bar (`DayTag`, the day card's fault 3): what has an
+ * Each part keeps its piece of the use bar (`DayTag`, the day card's fault 3): what has an
  * hour is its piece's; a piece's share with no hour runs with the clock; the base runs at the
  * night's rate asleep; «giornata» is the rest of the clock's share. The tags add up to the
  * total at every minute (totals = parts).
@@ -31,11 +31,11 @@ import { SLEEP_OF_BMR, tefDone, type Range } from "../engines/expenditure";
 import type { PricedDay } from "./day";
 
 const mid = (r: Range | null | undefined) => (r ? (r.low + r.high) / 2 : 0);
-/** Digerire's pieces, and where its curve is taken as ended (97 % done, Westerterp's «≈ 10 h»). */
+/** Digest's pieces, and where its curve is taken as ended (97 % done, Westerterp's «≈ 10 h»). */
 const TEF_STEP_MIN = 15;
 const TEF_UNTIL_MIN = 10 * 60;
 
-/** The consumo bar's pieces (`dayPieces`), in its order. */
+/** The use bar's pieces (`dayPieces`), in its order. */
 export const DAY_TAGS = ["base", "giornata", "passi", "allenamento", "digerire"] as const;
 export type DayTag = (typeof DAY_TAGS)[number];
 

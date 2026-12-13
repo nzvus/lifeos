@@ -1,6 +1,6 @@
 import type { Area, DayBars } from "@lifeos/kit";
 
-/** The week strip's bars of an area only (Corpo: training; Cibo: food and limits; Mente: habits). */
+/** The week strip's bars of an area only (Body: training; Food: food and limits; Mind: habits). */
 const AREA_BARS: Record<Area, (keyof DayBars)[]> = {
   oggi: ["food", "limits", "train", "habits"],
   corpo: ["train"],

@@ -4,7 +4,7 @@
  * `nutrientsL1` (nutrient-rows.ts). A macro row opens on the box's transition into its kinds,
  * where it came from and its notes. The four macros at a glance: `MacroRings` — in a box's rows
  * too (W-46 round 7b, his Q-211, Q-213 (a)): the kcal one thin line under the title, the rings,
- * then micro, zuccheri, saturi and sale 2 by 2.
+ * then micro, sugars, saturi and sale 2 by 2.
  * L2 (a meal's window, `data.foods`): the foods as chips; one tapped is
  * highlighted in every bar and in «da dove», each kind says where it came from.
  * Pass plain data (server pages may render it).
@@ -69,7 +69,7 @@ export function Nutrients({
   picked?: string | null;
   onPick?: (key: string) => void;
   /**
-   * Inline, beside the voto (his §189, §191): the cells lit (the rest dimmed; null: all) and the
+   * Inline, beside the score (his §189, §191): the cells lit (the rest dimmed; null: all) and the
    * cells that take a whole row each, in order, under one another. Without it the picked cell is
    * the one wide.
    */
@@ -77,12 +77,12 @@ export function Nutrients({
   /** A row open from the start («micro»: the box's «Micro» band shows them at once, §174). */
   openFirst?: string;
   /**
-   * Inline, the misure he edits (a cibo's, a marca's per 100; his §197): the picked cell's number
+   * Inline, the measures he edits (a food's, a brand's per 100; his §197): the picked cell's number
    * becomes a field, leaving it saves (PAT-13). Keyed as the cells («kcal», a macro's key).
    */
   edit?: { save: (key: string, value: number) => Promise<string | null> };
 }) {
-  // a cibo's own box lit by a stato that moves grams: its macros as after it (Q-337 (a)); its
+  // a food's own box lit by a prep that moves grams: its macros as after it (Q-337 (a)); its
   // label's numbers are held unlit only (as the micros' amounts)
   const lit0 = usePartLight()?.factors;
   const moved = lit0?.self && lit0.moves?.length ? lit0 : null;
@@ -108,12 +108,12 @@ export function Nutrients({
   // The wide cells (his §191): each on its own row, first, in order; the rest share one row,
   // the kcal a little wider so its number never wraps (§187). The picked one is in its colour,
   // the others wide because of a picked criterion in a neutral light.
-  // the kcal first, a thin whole row holding its parts, as the voto's total (W-40 zone 4)
+  // the kcal first, a thin whole row holding its parts, as the score's total (W-40 zone 4)
   const wide = [
     ...(inline && onPick && energy ? [KCAL] : []),
     ...(cells?.wide ?? (picked ? [picked] : [])).filter((k) => k !== KCAL),
   ];
-  // zuccheri under carboidrati, saturi under grassi («/», W-40 zone 4); sale a cell of its own
+  // sugars under carbs, saturi under fat («/», W-40 zone 4); sale a cell of its own
   const under: Record<string, (typeof limits)[number] | undefined> = {
     carbs: limits.find((l) => l.key === "sugars"),
     fat: limits.find((l) => l.key === "sat"),
@@ -121,7 +121,7 @@ export function Nutrients({
   const salt = limits.find((l) => l.key === "salt");
   /** A limit's value per 100 as stored, for its field (the rows hold it formatted). */
   const rawLimit = (k: string) => data.limits?.find((l) => l.key === k)?.v ?? 0;
-  // the field a limit's number is saved to: the one it draws (W-52 (1)) — zuccheri named
+  // the field a limit's number is saved to: the one it draws (W-52 (1)) — sugars named
   // «liberi» are the carbs' free kind, an estimate, never the label's total sugars
   const limitField = (k: string) =>
     k === "sugars" && data.limits?.find((l) => l.key === k)?.name
@@ -234,7 +234,7 @@ export function Nutrients({
                 foods={data.foods}
               />
             );
-          // the picked misura says what it is first (Q-304 (a)), as the voto's picked criterion
+          // the picked measure says what it is first (Q-304 (a)), as the score's picked criterion
           if (focus === KCAL)
             return energy ? (
               <>
@@ -279,7 +279,7 @@ export function Nutrients({
       )}
       {/* his 2 Dec «uniformare… micro e limiti»: with the rings, a box draws the day's skyline
           (vitamins, minerals, sale) in place of the micro tile and the three limit tiles —
-          zuccheri and saturi are already the rings' arcs (rule 03) */}
+          sugars and saturi are already the rings' arcs (rule 03) */}
       {main && inline && onPick && rings && (
         <MicroSky
           micros={data.micros}
@@ -375,8 +375,8 @@ export function Nutrients({
               </span>
             </button>
           )}
-          {/* zuccheri, saturi and sale, limits, cells of their own beside micro (W-40 zone 4;
-              round 7b, Q-211 (a): with the rings, zuccheri and saturi leave the macros' «/») */}
+          {/* sugars, saturi and sale, limits, cells of their own beside micro (W-40 zone 4;
+              round 7b, Q-211 (a): with the rings, sugars and saturi leave the macros' «/») */}
           {onPick &&
             [under["carbs"], under["fat"], salt].map(
               (l) =>
@@ -457,7 +457,7 @@ export function Nutrients({
         );
       })}
       {/* the rest of a whole: vitamins, minerals and sale as one skyline (Q-236 (a), Q-249 (a):
-          zuccheri and saturi are the rings' arcs) */}
+          sugars and saturi are the rings' arcs) */}
       {rest && focus === undefined && (
         <MicroSky micros={data.micros} limits={data.limits} reading="day" />
       )}

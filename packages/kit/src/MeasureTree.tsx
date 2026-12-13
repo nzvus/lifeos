@@ -168,7 +168,7 @@ export function MeasureTree({ node, depth = 2 }: { node: MNode; depth?: number }
   );
 }
 
-/** The same node over days: word-sized columns on its zones (Andamento). */
+/** The same node over days: word-sized columns on its zones (Progress). */
 export function MeasureDays({
   name,
   days,

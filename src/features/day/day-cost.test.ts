@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { DayItem } from "@/core/day";
 import { costTrend, foodCost } from "./day-cost";
 
-// a meal of 100 g of a cibo priced 2 € per 100 g (200 cents), 100 kcal
+// a meal of 100 g of a food priced 2 € per 100 g (200 cents), 100 kcal
 const meal = (status: string, cents = 200): DayItem =>
   ({
     id: status + cents,

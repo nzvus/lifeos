@@ -1,5 +1,5 @@
 /**
- * features/progress/energy.ts — Andamento's «Energia» (the Progress board;
+ * features/progress/energy.ts — Progress's «Energia» (the Progress board;
  * dossiers/targets.md slice b): what E4 learnt the person spends, ± how
  * sure, from how many days, next to what the priors (E4a) say each part
  * costs — the gap between them is what the app learnt about this person.

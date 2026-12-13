@@ -1,6 +1,6 @@
 "use client";
 /**
- * The day's items under Oggi's filters (find.md §4): the domain chips (the
+ * The day's items under Today's filters (find.md §4): the domain chips (the
  * boards' icons) and the state chips, each with its count, «Azzera» when
  * any is on; then the timeline and the untimed items, both filtered. The
  * choice is remembered in this browser (a convenience: it may be lost).
@@ -54,7 +54,7 @@ type Row = BoxEntry & {
   l0?: NutrientsData | null;
   /** A session in progress (features/day/present `isRunning`). */
   running?: boolean;
-  /** A previsto's ritmo or blocco (`fromTag`): the first tile of its action row. */
+  /** A planned's ritmo or blocco (`fromTag`): the first tile of its action row. */
   origin?: { t: string; href: string } | null;
   /** A session: «Inizia» instead of «Fatto». */
   session?: boolean;
@@ -73,19 +73,19 @@ export type DayActions = PlanLog & {
   /** «Togli i previsti»: answers the ids that went to the trash. */
   removePlanned: (ids: string[]) => Promise<string[]>;
   bringBackAll: (ids: string[]) => Promise<boolean>;
-  /** «tieni le 20:00»: the planned time back on a voce ticked done; answers its time. */
+  /** «tieni le 20:00»: the planned time back on an entry ticked done; answers its time. */
   swapTime?: (id: string) => Promise<string | null>;
-  /** A voce's time from the timeline (his §241 (j)): answers the minute it had, for «Annulla». */
+  /** An entry's time from the timeline (his §241 (j)): answers the minute it had, for «Annulla». */
   setTime?: (id: string, minute: number | null) => Promise<number | null | undefined>;
-  /** One end of a span (a sonno's bed or wake, Q-387 (a)): answers the minute it had. */
+  /** One end of a span (a sleep's bed or wake, Q-387 (a)): answers the minute it had. */
   setEnd?: (
     id: string,
     end: "start" | "end",
     minute: number,
   ) => Promise<number | undefined>;
-  /** His hours for a voce's time, read when its clock opens (Q-493 C3): 24 shares, or none. */
+  /** His hours for an entry's time, read when its clock opens (Q-493 C3): 24 shares, or none. */
   band?: (id: string, which: "time" | "start" | "end") => Promise<number[] | null>;
-  /** A cibo added to a voce, a line taken out and put back (his §261). */
+  /** A food added to an entry, a line taken out and put back (his §261). */
   addLine?: (id: string, key: string, quantity?: number) => Promise<string | null>;
   removeLine?: (id: string, lineId: string) => Promise<CheckedLine | null>;
   restoreLine?: (id: string, line: CheckedLine) => Promise<boolean>;
@@ -94,7 +94,7 @@ export type DayActions = PlanLog & {
     lineId: string,
     quantity: number,
   ) => Promise<number | null>;
-  /** A line on another marca and pack (Q-238 (a)): answers it as it was, for «Annulla». */
+  /** A line on another brand and pack (Q-238 (a)): answers it as it was, for «Annulla». */
   setLineBrand?: (
     id: string,
     lineId: string,
@@ -103,17 +103,17 @@ export type DayActions = PlanLog & {
     preps?: readonly string[] | null,
   ) => Promise<LineBrand | null>;
   putLineBrand?: (id: string, lineId: string, line: LineBrand) => Promise<boolean>;
-  /** A sessione's serie changed on its cube, its times kept (W-129 (23), ACT-13, TR-13). */
+  /** A session's set changed on its cube, its times kept (W-129 (23), ACT-13, TR-13). */
   serie?: SetActions;
-  /** One stored number of a voce changed on its tile (his §311): answers the one it had. */
+  /** One stored number of an entry changed on its tile (his §311): answers the one it had. */
   saveEntryNum?: (
     id: string,
     field: string,
     value: number | null,
   ) => Promise<number | null | undefined>;
-  /** A voce's nota typed in its band (Q-387 (a)): answers the one it had ("" none). */
+  /** An entry's note typed in its band (Q-387 (a)): answers the one it had ("" none). */
   saveEntryNote?: (id: string, note: string) => Promise<string | undefined>;
-  /** A yes/no or a choice of a voce changed on its tile (Q-386 (a)): answers the one it had. */
+  /** A yes/no or a choice of an entry changed on its tile (Q-386 (a)): answers the one it had. */
   saveEntryChoice?: (
     id: string,
     field: string,
@@ -151,11 +151,11 @@ export function DayView({
 }: {
   /** The add in place on an empty time (Q-58 (a)): the things the page brought (Q-265 (a)). */
   add?: HeldAdd<"onClose" | "rankAt" | "at">;
-  /** The cibi to add to a voce from its open box (his §261), with their closed boxes (S5). */
+  /** The foods to add to an entry from its open box (his §261), with their closed boxes (S5). */
   cibi?: Held<NonNullable<Parameters<typeof EntryRow>[0]["cibi"]>[number]>;
-  /** Each cibo's marche and their packs, by cibo id: a line's drop-down (Q-238 (a)). */
+  /** Each food's brands and their packs, by food id: a line's drop-down (Q-238 (a)). */
   brands?: Held<readonly [string, Brands[string]]>;
-  /** The day's voci, timed and not, and its water: held lists too (DT-62, task 2). */
+  /** The day's entries, timed and not, and its water: held lists too (DT-62, task 2). */
   rows: Held<Row & { minute: number }>;
   untimed: Held<Row>;
   now: { minute: number; label: string } | null;
@@ -185,7 +185,7 @@ export function DayView({
   const brandList = useHeld(heldBrands ?? NO_HELD);
   const brands: Brands = useMemo(() => Object.fromEntries(brandList), [brandList]);
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
-  // a pick's voce drawn before the server answers, until its row is here (Q-265 (a), PAT-60)
+  // a pick's entry drawn before the server answers, until its row is here (Q-265 (a), PAT-60)
   const pending = usePending();
   const have = new Set([...allRows, ...allUntimed].map((r) => r.id));
   const early = pendingRows(
@@ -316,7 +316,7 @@ export function DayView({
       failed();
     }
   };
-  // A line on another marca and pack (Q-238 (a)): saved, «Annulla» puts back the line it was.
+  // A line on another brand and pack (Q-238 (a)): saved, «Annulla» puts back the line it was.
   const rebrand = async (
     r: Row,
     lineId: string,
@@ -332,7 +332,7 @@ export function DayView({
       .setLineBrand(r.id, lineId, key, format, preps)
       .catch(() => null);
     if (was === null) return food.brands.gone;
-    // a stato's tap: the tile says it, a second tap undoes it; a toast over the box's rows for
+    // a prep's tap: the tile says it, a second tap undoes it; a toast over the box's rows for
     // 5 s after each tap said it twice (stato §25 critic (3), rule 03)
     if (quiet) return null;
     say({
@@ -341,10 +341,10 @@ export function DayView({
     });
     return null;
   };
-  // what an open voce changes in place, the same on the timed and the untimed rows
+  // what an open entry changes in place, the same on the timed and the untimed rows
   const lineEdits = (r: Row & { minute?: number }) => ({
     cibi: foods,
-    // its cibi ranked for its own time, an untimed voce for now
+    // its foods ranked for its own time, an untimed entry for now
     ...(r.minute !== undefined ? { rankAt: r.minute % 1440 } : {}),
     ...(actions.addLine && actions.removeLine
       ? {
@@ -386,12 +386,12 @@ export function DayView({
         }
       : {}),
     ...(actions.saveEntryNote ? { onNote: (t: string) => renote(r, t) } : {}),
-    // a finished sessione's serie changed on its cube (W-129 (23))
+    // a finished session's set changed on its cube (W-129 (23))
     ...(actions.serie
       ? { serie: actions.serie, onSetFail: (t: string) => say({ text: t }) }
       : {}),
   });
-  // Its nota typed in its band (Q-387 (a)): saved, «Annulla» puts back the one it had.
+  // Its note typed in its band (Q-387 (a)): saved, «Annulla» puts back the one it had.
   const renote = async (r: Row, note: string) => {
     const before = await actions.saveEntryNote!(r.id, note).catch(() => undefined);
     if (before === undefined) return "Non salvato";
@@ -399,7 +399,7 @@ export function DayView({
     return null;
   };
   // A stored number changed on its tile (his §311): saved, «Annulla» puts back the one it had,
-  // or takes away a first one (Q-387 (a)) — a stima's has no undo there
+  // or takes away a first one (Q-387 (a)) — an estimate's has no undo there
   const refield = async (r: Row, field: string, label: string, value: number) => {
     const before = await actions.saveEntryNum!(r.id, field, value).catch(() => undefined);
     if (before === undefined) return "Non salvato";
@@ -428,7 +428,7 @@ export function DayView({
     });
     return null;
   };
-  // A cibo added to a voce, a line taken out (his §261): saved, «Annulla» undoes it.
+  // A food added to an entry, a line taken out (his §261): saved, «Annulla» undoes it.
   const addTo = async (r: Row, key: string, name: string) => {
     if (!actions.addLine || !actions.removeLine) return;
     try {
@@ -455,7 +455,7 @@ export function DayView({
       failed();
     }
   };
-  // A voce's time from its open box (his §241 (j)): saved, then «Annulla» puts the old one back.
+  // An entry's time from its open box (his §241 (j)): saved, then «Annulla» puts the old one back.
   const retime = async (r: Row, time: string | null) => {
     if (!actions.setTime) return;
     const minute = (t: string | null) =>
@@ -668,8 +668,8 @@ export function DayView({
                     <WaterRow water={water} mode={mode} onRail={onRail} />
                   </div>
                 ) : ghostIds.has(r.id) ? (
-                  // a voce the Piano proposes: the piece every saved previsto uses, its ring
-                  // too (Q-439 (a), D2; PAT-15) — not a voce yet, so the ring opens the flow
+                  // an entry the Piano proposes: the piece every saved planned uses, its ring
+                  // too (Q-439 (a), D2; PAT-15) — not an entry yet, so the ring opens the flow
                   // that makes it (its row's own door, `block-items`)
                   <EntryRow
                     entry={r}
@@ -683,7 +683,7 @@ export function DayView({
                   />
                 ) : (
                   <EntryRow
-                    // drawn again, open, once it is the stima just made (Q-277 (a))
+                    // drawn again, open, once it is the estimate just made (Q-277 (a))
                     key={r.id + (pending?.opened === r.id ? ":open" : "")}
                     entry={r}
                     status={r.status}
@@ -774,7 +774,7 @@ export function DayView({
   );
 }
 
-/** A closed part of the day («Oggi a livelli» step 4): how many voci, their kcal, their icons. */
+/** A closed part of the day («Oggi a livelli» step 4): how many entries, their kcal, their icons. */
 function partSum(rows: Row[]) {
   const n = rows.length;
   const kcal = rows.reduce((a, r) => a + (r.l0?.kcal?.v ?? 0), 0);

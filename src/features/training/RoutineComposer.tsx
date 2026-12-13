@@ -1,6 +1,6 @@
 "use client";
 /**
- * A scheda composed (PAT-62; change 2026-11-07-exercise-scheda): its name, then its exercises
+ * A routine composed (PAT-62; change 2026-11-07-exercise-scheda): its name, then its exercises
  * in order on the kit's `Composer` without quantities («Su» / «Giù» / «Togli»), his exercises
  * to add from its `Find`; «Annulla» + «Salva». The sets come from the proposal (TR-30), not
  * from here. A refused save comes back with what was typed and the words of the refusal.

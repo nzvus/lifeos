@@ -1,7 +1,7 @@
 "use client";
 /**
  * The one box of a meal (PAT-30, PAT-102; target.md B1–B2): the same on the day, on a saved
- * pasto's page and in the Elenco. Closed: the head and the strip of where its energy comes from.
+ * meal's page and in the Library. Closed: the head and the strip of where its energy comes from.
  * Open (his 21 Nov, §146): only the meal's level — its four macros on one row, each bar always
  * full, showing only the proportions of its parts (its ingredients, or its kinds), each number
  * with its verdict's arrow; then one row of actions (PAT-101), then its other slots.
@@ -15,8 +15,8 @@ import { PlanBox, type PlanAction, type PlanBand, type PlanSlot } from "./PlanBo
 import type { ThingBoxPlace } from "./ThingBox";
 
 /**
- * A pasto's data for the one anatomy (§200; H2): its misure are its `Nutrients`, its halves
- * «Nutrienti» | «Ingredienti»; the state that links them to the voto lives in `PlanBox`.
+ * A meal's data for the one anatomy (§200; H2): its measures are its `Nutrients`, its halves
+ * «Nutrienti» | «Ingredienti»; the state that links them to the score lives in `PlanBox`.
  */
 export function MealBox({
   entry,
@@ -36,9 +36,9 @@ export function MealBox({
 }: ThingBoxPlace & {
   /** Told when it opens and shuts: what it shows only open is read then (W-10). */
   onOpened?: (open: boolean) => void;
-  /** Its misure typed in place (PAT-13; a pasto «stima», FD-92): keyed as the cells. */
+  /** Its measures typed in place (PAT-13; a meal «stima», FD-92): keyed as the cells. */
   save?: (key: string, value: number) => Promise<string | null>;
-  /** Its € tile (Q-237 (a)): tapped, each ingrediente's cost opens under it (Q-469 (S)). */
+  /** Its € tile (Q-237 (a)): tapped, each ingredient's cost opens under it (Q-469 (S)). */
   price?: {
     v: string;
     w: string;
@@ -54,7 +54,7 @@ export function MealBox({
   actions?: PlanAction[];
   /** Open, above the actions: its own bands as data (its kin, PAT-103; PAT-108). */
   bands?: PlanBand[];
-  /** Its stima, origine, contesto as tiles, as every voce's (ATT-144). */
+  /** Its estimate, origine, context as tiles, as every entry's (ATT-144). */
   facts?: Fact[];
   /** The facts' row's name, for a screen reader. */
   factsLabel?: string;
@@ -62,7 +62,7 @@ export function MealBox({
   ingredients?: ReactNode;
   /** The two halves' words, from the caller (PAT-81). */
   words?: { foods: string; kinds: string };
-  /** Each criterion's misure, from the caller's model (`PlanBox` `sources`). */
+  /** Each criterion's measures, from the caller's model (`PlanBox` `sources`). */
   sources?: Record<string, string[]>;
 }) {
   return (
@@ -71,7 +71,7 @@ export function MealBox({
       entry={{ ...entry, strip: energyStrip(data) }}
       slots={slots}
       actions={actions}
-      // every place picks its misure, with or without its ingredients (his §199)
+      // every place picks its measures, with or without its ingredients (his §199)
       misure={{ nutrients: data, byPart: true, ...(save ? { save } : {}) }}
       {...(sources ? { sources } : {})}
       {...(price ? { price } : {})}

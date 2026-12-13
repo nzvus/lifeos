@@ -45,7 +45,7 @@ export async function saveSettingsForm(
     },
     new Date().getUTCFullYear(),
   );
-  // The time decides the state (MOD-15 as amended): the slack and what a past previsto becomes.
+  // The time decides the state (MOD-15 as amended): the slack and what a past planned becomes.
   const slack = Number(form["slackMin"] ?? "");
   const slackOk =
     Number.isInteger(slack) && slack >= SLACK_RANGE.min && slack <= SLACK_RANGE.max;

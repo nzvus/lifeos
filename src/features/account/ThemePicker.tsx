@@ -1,6 +1,6 @@
 "use client";
 /**
- * Impostazioni → Tema: light, dark or the system's, for this device only
+ * Settings → Tema: light, dark or the system's, for this device only
  * (kept in its storage, read by the root layout's script before drawing).
  */
 import { useEffect, useState } from "react";

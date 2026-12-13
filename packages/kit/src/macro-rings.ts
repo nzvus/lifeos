@@ -2,7 +2,7 @@
  * macro-rings.ts — what `MacroRings` draws (W-46, his 2 Dec, Q-208 E, Q-209 (a); VIS-50,
  * VIS-52): data in, rings out. Pure, so it is tested without a browser.
  *
- * A ring per macro: its parts along it (by kinds, or by foods / pasti), what is planned after them
+ * A ring per macro: its parts along it (by kinds, or by foods / meals), what is planned after them
  * a lighter part, the range («ottimo», the good zone) a thin arc outside, the number in its zone's
  * colour. A ring grown into its bar (`RingBar`) has its zones ruler as its bottom strip (`zoneStrip`).
  */
@@ -24,7 +24,7 @@ export type RingPart = {
   g1: number;
   c: string;
   planned: boolean;
-  /** Another part is picked (a pasto, an ingredient): this one dimmed. */
+  /** Another part is picked (a meal, an ingredient): this one dimmed. */
   dim: boolean;
 };
 
@@ -46,7 +46,7 @@ export type Ring = {
   color: string;
   /** Grams still to eat, inside `v` (the number then reads «→», FD-34, his Q-242 (a)). */
   ahead: number;
-  /** A «less is better» limit drawn on this ring (zuccheri on carbs, saturi on fat; his Q-226,
+  /** A «less is better» limit drawn on this ring (sugars on carbs, saturi on fat; his Q-226,
    * Q-243 (a)): its grams eaten + planned and its limit. */
   /** `mean`: the week's mean up to the day (FD-36), drawn as a tick on the arc (Q-254 (a)). */
   limit: {
@@ -54,12 +54,12 @@ export type Ring = {
     v: number;
     t: number;
     mean?: number;
-    /** Some righe lack it: a floor (Q-283 (a)). */
+    /** Some lines lack it: a floor (Q-283 (a)). */
     atLeast?: boolean;
   } | null;
-  /** No riga carries it: «—», an empty ring, no verdict (FOOD-41, Q-280 (a)). */
+  /** No line carries it: «—», an empty ring, no verdict (FOOD-41, Q-280 (a)). */
   unknown: boolean;
-  /** Some righe lack it: «≥ v» (Q-282 (a)). */
+  /** Some lines lack it: «≥ v» (Q-282 (a)). */
   atLeast: boolean;
 };
 
@@ -71,7 +71,7 @@ const LIMIT_ON: Partial<Record<MacroKey, "sugars" | "sat">> = {
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
-/** Tones of the foods' parts in turn, so two pasti side by side always differ. */
+/** Tones of the foods' parts in turn, so two meals side by side always differ. */
 const FOOD_TONES = [1, 0.62, 0.82, 0.45];
 
 export function macroRings(

@@ -1,7 +1,7 @@
 /**
- * core/food/snack.ts — a pasto that is a protein snack before sleep (Q-504 (a), his «yc» 13 Dec;
+ * core/food/snack.ts — a meal that is a protein snack before sleep (Q-504 (a), his «yc» 13 Dec;
  * ISSN 2017: 30–40 g casein ≈ 30 min before sleep): ≥ 30 g protein and ≥ half its kcal from protein
- * (4 kcal a gram). On his export (5): «MERLUZZO al sugo» 262 kcal, 38 g is one; the Porridge proteico
+ * (4 kcal a gram). On his export (5): «MERLUZZO al sugo» 262 kcal, 38 g is one; the Porridge protein
  * 533 kcal, 31 g is not.
  */
 export const SNACK_PROTEIN_G = 30;

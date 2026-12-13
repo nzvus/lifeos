@@ -1,5 +1,5 @@
 /**
- * The Andamento tiles with levels (proposals of 24 Nov, §258–§259): every number derived from his
+ * The Progress tiles with levels (proposals of 24 Nov, §258–§259): every number derived from his
  * data of 29 Sep – 10 Nov (40 logged days, 30 weigh-ins, 14 nights; local copy of his export), the
  * creatine stores modelled. A sample shaped on him, not his live data.
  */
@@ -519,7 +519,7 @@ export function ProgressSample() {
         ]}
       />
       <h3 className="k-label">Un'attività: il suo cubo (PAT-106, §286)</h3>
-      {/* the family sets its hue, as a voce's box does */}
+      {/* the family sets its hue, as an entry's box does */}
       <div className="fam-train">
         <Cube d={CUBE} />
       </div>
@@ -540,7 +540,7 @@ export function ProgressSample() {
   );
 }
 
-/** An esercizio's time chart (VIS-115): eight sessions in 90 days, a voto missing once. */
+/** An exercise's time chart (VIS-115): eight sessions in 90 days, a score missing once. */
 const TREND: TrendData = {
   days: [
     "2026-09-05",

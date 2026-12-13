@@ -1,6 +1,6 @@
 /**
  * The gallery's pieces for changing things in place (his §241, §244): the clock, a title renamed
- * by a long press, the values with one «da controllare» (FD-08), the nota (not photographed: refused, W-134), the ingredients table. Each section is photographed in CI
+ * by a long press, the values with one «da controllare» (FD-08), the note (not photographed: refused, W-134), the ingredients table. Each section is photographed in CI
  * (e2e/kit.spec.ts, PAT-94).
  */
 import { FactRow, InfoTile } from "@lifeos/kit";
@@ -34,8 +34,8 @@ export function EditSections() {
         aria-label="I valori, uno da controllare"
       >
         <h2>I valori, uno da controllare</h2>
-        {/* as in a cibo's box: the facts are tiles only in a box drawn in bands */}
-        {/* the bands' own 4 px between rows, as the real cibo box (PAT-105; it had 8, §264) */}
+        {/* as in a food's box: the facts are tiles only in a box drawn in bands */}
+        {/* the bands' own 4 px between rows, as the real food box (PAT-105; it had 8, §264) */}
         <div className="k-box food bands">
           <div className="k-stack g1">
             <FactRow

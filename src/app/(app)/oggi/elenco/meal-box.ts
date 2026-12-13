@@ -1,8 +1,8 @@
 /**
- * A saved pasto as the one meal box draws it (PAT-30; target.md B1–B2): one porzione judged
- * as the day judges a logged meal (each food with all its estimates), its nutrients, its cibi
- * and what it costs. Pure: the page reads, this composes. Used by the pasto's page and by its
- * row in the Elenco, so both say the same.
+ * A saved meal as the one meal box draws it (PAT-30; target.md B1–B2): one porzione judged
+ * as the day judges a logged meal (each food with all its estimates), its nutrients, its foods
+ * and what it costs. Pure: the page reads, this composes. Used by the meal's page and by its
+ * row in the Library, so both say the same.
  */
 import { type BoxDetails, type BoxEntry, type NutrientsData } from "@lifeos/kit";
 import { common } from "@/i18n/common";
@@ -34,16 +34,16 @@ export type MealRefs = {
   estimates: ReadonlyMap<string, Record<string, string>>;
   /** Each pack's price in cents per 100 (his Q-53 (a)): a line naming its pack costs that. */
   packCents?: ReadonlyMap<string, string>;
-  /** «Valore per euro»'s full value: the 80th percentile of his priced cibi (his Q-55 (a)). */
+  /** «Valore per euro»'s full value: the 80th percentile of his priced foods (his Q-55 (a)). */
   valueRef?: number | undefined;
   weights?: WeightBook;
-  /** Each saved pasto's uses before a sessione (`readPreSessionUses`, FD-51). */
+  /** Each saved meal's uses before a session (`readPreSessionUses`, FD-51). */
   preSession?: ReadonlyMap<string, number>;
 };
 
 export function mealBox(
   recipe: RecipeChoice,
-  /** His choices; a riga with a preset is read as eaten after its stati (Q-410 (a)). */
+  /** His choices; a line with a preset is read as eaten after its preps (Q-410 (a)). */
   choices: ReadonlyMap<string, FoodChoice>,
   refs: MealRefs,
 ): {
@@ -85,7 +85,7 @@ export function mealBox(
       moment,
     );
   const scored = recipe.estimate ? undefined : judge(null);
-  // its voto in the moment he uses it in, read against its voto alone (FD-51, VIS-113's compare;
+  // its score in the moment he uses it in, read against its score alone (FD-51, VIS-113's compare;
   // Q-181 (a): only from `MOMENT_USES` uses, and only where the moment reads it better)
   const fuel =
     scored && (refs.preSession?.get(recipe.recipeId) ?? 0) >= MOMENT_USES
@@ -137,18 +137,18 @@ export function mealBox(
 
 /**
  * What some lines of food give, as the meal box draws it: the nutrients with each food a part,
- * the limits and the vitamins and minerals against the day's (his §174, §183). A cibo is one line
- * of 100 g (his §217–§218: its box shows all a pasto's does).
+ * the limits and the vitamins and minerals against the day's (his §174, §183). A food is one line
+ * of 100 g (his §217–§218: its box shows all a meal's does).
  */
-/** A food's estimates per 100, a marca's own over its cibo's (his §224); none when unknown. */
+/** A food's estimates per 100, a brand's own over its food's (his §224); none when unknown. */
 export function estimatesOf(
   f: FoodChoice,
   refs: MealRefs,
-  /** Per 100 g eaten (a cibo's own box), not as weighed (a line of it; FD-09). */
+  /** Per 100 g eaten (a food's own box), not as weighed (a line of it; FD-09). */
   eaten = false,
 ): Record<string, string> | undefined {
   // one merge for every place (lineEstimates)
-  // a choice read after its preset stati carries them as a day's riga does (Q-410 (a))
+  // a choice read after its preset preps carries them as a day's line does (Q-410 (a))
   return lineEstimates(
     { itemId: f.foodId, productId: f.productId, values: f.per100 },
     refs.estimates,
@@ -163,9 +163,9 @@ export function linesData(
   lines: RecipeChoice["parts"],
   by: ReadonlyMap<string, FoodChoice>,
   refs: MealRefs,
-  /** Field → where its number comes from, in his words (a cibo's, his §224). */
+  /** Field → where its number comes from, in his words (a food's, his §224). */
   origins?: Record<string, string>,
-  /** A cibo's own box: per 100 g eaten, its label's values (FD-09); its `by` carries no share. */
+  /** A food's own box: per 100 g eaten, its label's values (FD-09); its `by` carries no share. */
   eaten = false,
 ): NutrientsData {
   const used = lines.flatMap((l) => {
@@ -198,7 +198,7 @@ export function linesData(
         known ? (kinds.carbs["free"] ?? 0) : null,
         refs.targets,
       ).map((l) =>
-        // a cibo's own box: a limit it does not store is «—», typed in place, never a 0 (W-171)
+        // a food's own box: a limit it does not store is «—», typed in place, never a 0 (W-171)
         eaten && !l.name && totals[LIMIT_FIELD[l.key]] === undefined
           ? { ...l, unknown: true }
           : l,
@@ -226,15 +226,15 @@ export function linesData(
   };
 }
 
-/** Each criterion of a food voto with what «Come valutiamo» says of it, for its tile when picked
- *  (his §195) — a pasto's and a cibo's alike (his §241 (h)). */
+/** Each criterion of a food score with what «Come valutiamo» says of it, for its tile when picked
+ *  (his §195) — a meal's and a food's alike (his §241 (h)). */
 export function withWhy<S extends { parts: { key?: string; why?: string }[] }>(
   score: S,
 ): S {
   return {
     ...score,
     parts: score.parts.map((q) => {
-      // a criterion already saying its own words keeps them (a pasto's moment, FD-51)
+      // a criterion already saying its own words keeps them (a meal's moment, FD-51)
       const why = q.why ?? (q.key ? MODEL_WORDS["food"]?.parts[q.key]?.why : undefined);
       return why ? { ...q, why } : q;
     }),
@@ -251,8 +251,8 @@ type Judged = {
 };
 
 /**
- * Each marca's voto read against the best of the others (VIS-113: hatched where it is higher;
- * the W-41 study: «another marca»), keyed by marca; one marca alone has nothing to read against.
+ * Each brand's score read against the best of the others (VIS-113: hatched where it is higher;
+ * the W-41 study: «another marca»), keyed by brand; one brand alone has nothing to read against.
  */
 export function againstBest<T extends Judged>(
   all: T[],

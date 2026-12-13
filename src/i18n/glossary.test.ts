@@ -9,7 +9,7 @@ import { findForbidden, forbiddenWords, sourceFiles, uiStrings } from "./glossar
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const rel = (f: string) => path.relative(ROOT, f);
-/** «record» as a personal best is the spec's own word (MOD-50); the «Not» means a voce. */
+/** «record» as a personal best is the spec's own word (MOD-50); the «Not» means an entry. */
 const SENSES_ALLOWED = new Set(["record"]);
 const WORDS = forbiddenWords(
   fs.readFileSync(path.join(ROOT, "docs/spec/product.md"), "utf8"),

@@ -1,7 +1,7 @@
 "use client";
 /**
- * An Elenco's list from held lists (DT-62, change 2026-12-13-send-changed task 4): a save on one
- * cibo or esercizio refreshes the page, and the list came back whole; now only the rows that
+ * A Library's list from held lists (DT-62, change 2026-12-13-send-changed task 4): a save on one
+ * food or exercise refreshes the page, and the list came back whole; now only the rows that
  * changed. `Library` itself is untouched.
  */
 import { useMemo } from "react";

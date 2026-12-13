@@ -1,9 +1,9 @@
 /**
- * core/food/portion.ts — «porzione»: a pasto's ranges in its day (FD-55, MOD-64; his §369–§372,
+ * core/food/portion.ts — «porzione»: a meal's ranges in its day (FD-55, MOD-64; his §369–§372,
  * «yc» on Q-69…Q-71, 28 Nov). A part's range comes from its whole's range: the day's ranges ×
- * the pasto's share of the day. The share is what he usually eats at that ruolo, moved by what
- * the day's other pasti took or will take (before and after, fatto and previsto) and by named
- * context (a sessione near it, the hour of bed). The kcal target stays the week's (BD-31).
+ * the meal's share of the day. The share is what he usually eats at that ruolo, moved by what
+ * the day's other meals took or will take (before and after, done and planned) and by named
+ * context (a session near it, the hour of bed). The kcal target stays the week's (BD-31).
  * Pure: the caller reads the day. The app's own numbers (FD-30 «*»): the centre kept within
  * 0,75–1,5 × the usual share; kcal ottimo within ±15 %, ok to ±40 %; near bed at most 20 % of the
  * day. Sources of the floors: ISSN 2017 (protein 0,25–0,4 g/kg a meal, carbs 0,5–1 g/kg before).
@@ -28,7 +28,7 @@ export type Amounts = {
   fibre: number;
 };
 
-/** A ruolo's kcal eaten on a day (the reader's rows); a pasto with no ruolo has `role` null. */
+/** A ruolo's kcal eaten on a day (the reader's rows); a meal with no ruolo has `role` null. */
 export type RoleDay = { day: string; role: string | null; kcal: number };
 
 /** A day counts for the usual share only when this much was logged (a half-logged day lies). */
@@ -69,21 +69,21 @@ export type PortionContext = {
   kcal: number;
   /** The reference weight, kg; null leaves the per-kg floors out. */
   weightKg: number | null;
-  /** A sessione fatta or prevista on the day: the carbs' floor of FD-31. */
+  /** A session fatta or prevista on the day: the carbs' floor of FD-31. */
   hardDay: boolean;
   /** His usual share for this ruolo; null: 1 ÷ `roles`. */
   usual: number | null;
   /** The ruoli of this day, this one included. */
   roles: number;
-  /** The kcal of the day's other pasti, fatto and previsto. */
+  /** The kcal of the day's other meals, done and planned. */
   others: number;
   /** A day still going: the usual shares of the ruoli neither eaten nor planned yet; else 0. */
   open: number;
   /** Not a spuntino: the protein floor of FD-35. */
   main: boolean;
-  /** Within 2 h after a sessione. */
+  /** Within 2 h after a session. */
   afterSession: boolean;
-  /** A sessione starts 1–3 h after it. */
+  /** A session starts 1–3 h after it. */
   beforeSession: boolean;
   /** In the 2 h before bed. */
   nearBed: boolean;
@@ -103,7 +103,7 @@ export type Portion = {
   moved: PortionMove[];
 };
 
-/** How low the day's other pasti may push the centre: 0,75 × his usual share (his pick on Q-74,
+/** How low the day's other meals may push the centre: 0,75 × his usual share (his pick on Q-74,
  * 28 Nov; was 0,5: 107 of his 175 ruolo-days read «over»). */
 const FLOOR = 0.75;
 const CAP = 1.5;

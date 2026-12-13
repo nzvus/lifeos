@@ -38,7 +38,7 @@ export async function recipeNameTaken(
   return (await recipeIdByName(db, owner, name)) !== null;
 }
 
-/** His live pasto of that name (any case), or null: «Salva come giornata tipo» reuses it. */
+/** His live meal of that name (any case), or null: «Salva come giornata tipo» reuses it. */
 export async function recipeIdByName(
   db: Db,
   owner: Owner,
@@ -104,7 +104,7 @@ async function writeParts(
   await insertParts(db, owner, id, asParts(lines));
 }
 
-/** Parts stored in their order (a pasto with none yet). */
+/** Parts stored in their order (a meal with none yet). */
 async function insertParts(db: Db, owner: Owner, id: string, parts: readonly Part[]) {
   if (parts.length > 0)
     await db.insert(catalogParts).values(
@@ -121,8 +121,8 @@ async function insertParts(db: Db, owner: Owner, id: string, parts: readonly Par
 }
 
 /**
- * Every live pasto of the owner as one family: its items, and `partsOf` — a pasto's lines as
- * stored (a parent line, MOD-23, left as a line), null for an item that is not a pasto.
+ * Every live meal of the owner as one family: its items, and `partsOf` — a meal's lines as
+ * stored (a parent line, MOD-23, left as a line), null for an item that is not a meal.
  */
 export async function readRecipeFamily(db: Db, owner: Owner) {
   const items = await db
@@ -167,7 +167,7 @@ export async function readRecipeFamily(db: Db, owner: Owner) {
   return { family, partsOf };
 }
 
-/** A pasto's parts written again, its old ones gone (inside the caller's transaction). */
+/** A meal's parts written again, its old ones gone (inside the caller's transaction). */
 export async function rewriteParts(
   db: Db,
   owner: Owner,
@@ -333,7 +333,7 @@ export async function readRecipe(
   return { name: r.name, parts };
 }
 
-/** A pasto's lines written again, in one transaction. */
+/** A meal's lines written again, in one transaction. */
 async function writeOwnParts(
   db: Db,
   owner: Owner,
@@ -344,11 +344,11 @@ async function writeOwnParts(
 }
 
 /**
- * A pasto's own lines and the cibo and marca a choice's key names (`food` or `food:product`);
- * null when the pasto is not a live one of the owner, or the key names a pasto (a genitore's
- * line: changed in the genitore, MOD-23). An archived genitore is let go here (Q-447 (a), his
+ * A meal's own lines and the food and brand a choice's key names (`food` or `food:product`);
+ * null when the meal is not a live one of the owner, or the key names a meal (a parent's
+ * line: changed in the parent, MOD-23). An archived parent is let go here (Q-447 (a), his
  * W-141: «non riesco proprio a eliminarlo»): its foods × k are among the lines given, so the
- * change that follows writes them as the pasto's own — nothing is written when it is refused.
+ * change that follows writes them as the meal's own — nothing is written when it is refused.
  */
 export async function ownLines(
   db: Db,
@@ -382,10 +382,10 @@ export async function ownLines(
 }
 
 /**
- * A pasto's food changed in place (his §169: «le quantità devono poter essere modificate… in
+ * A meal's food changed in place (his §169: «le quantità devono poter essere modificate… in
  * place»): `key` is the choice's key (`food` or `food:product`); a quantity sets it (adding the food
  * when it has none), null takes it out. A food that comes from a parent line is not its own: its
- * parent's multiplier or the parent itself changes it (MOD-23). False when the pasto is not a live one of the owner, or the change is not
+ * parent's multiplier or the parent itself changes it (MOD-23). False when the meal is not a live one of the owner, or the change is not
  * one (≤ 0 or over 5 kg, or a food it does not have to take out).
  */
 export async function setRecipeFood(
@@ -395,8 +395,8 @@ export async function setRecipeFood(
   key: string,
   quantity: number | null,
   /**
-   * Where a new ingredient starts (Q-302 (a), `readUsualBrand`): the cibo's usual marca and
-   * pack, or the named marca's pack. None given, or none found: as the key says.
+   * Where a new ingredient starts (Q-302 (a), `readUsualBrand`): the food's usual brand and
+   * pack, or the named brand's pack. None given, or none found: as the key says.
    */
   usual?: (
     food: string,
@@ -437,7 +437,7 @@ export async function setRecipeFood(
   return true;
 }
 
-/** One of his live items of this catalog under this parent (a marca of a cibo, a pack of a marca). */
+/** One of his live items of this catalog under this parent (a brand of a food, a pack of a brand). */
 async function liveChild(
   db: Db,
   owner: Owner,
@@ -461,11 +461,11 @@ async function liveChild(
 }
 
 /**
- * A pasto's food changed to another of its marche, or to none (his §311: «nome marca» edited on
+ * A meal's food changed to another of its brands, or to none (his §311: «nome marca» edited on
  * its tile; Q-51 (a)): its own line `key` (`food` or `food:product`) now names `product` (null:
- * «marca non indicata»), its quantity kept; a line already there with that marca takes both
+ * «marca non indicata»), its quantity kept; a line already there with that brand takes both
  * quantities. Only its own line: a parent's food changes in the parent (MOD-23). False when the
- * pasto is not his live one, it has no such own line, or the marca is the same.
+ * meal is not his live one, it has no such own line, or the brand is the same.
  */
 export async function setRecipeFoodBrand(
   db: Db,
@@ -473,7 +473,7 @@ export async function setRecipeFoodBrand(
   id: string,
   key: string,
   product: string | null,
-  /** Its pack of that marca too (his Q-53 (a)); null: none named. */
+  /** Its pack of that brand too (his Q-53 (a)); null: none named. */
   format: string | null = null,
 ): Promise<boolean> {
   const own = await ownLines(db, owner, id, key);
@@ -487,11 +487,11 @@ export async function setRecipeFoodBrand(
     (p) => p.partItemId === food && brandOf(p) === (from ?? null),
   );
   if (at < 0) return false;
-  // the same marca and pack: nothing to change
+  // the same brand and pack: nothing to change
   if ((from ?? null) === product && packOf(mine[at]!) === format) return false;
   if (format !== null && !(await liveChild(db, owner, format, product!, "format")))
     return false;
-  // the marca must be one of this cibo's, live, of his
+  // the brand must be one of this food's, live, of his
   if (product !== null && !(await liveChild(db, owner, product, food, "product")))
     return false;
   const moved = mine[at]!;

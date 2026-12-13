@@ -23,7 +23,7 @@ export async function createCycle(
   return r.id;
 }
 
-/** A step at the end: a scheda's session, or a rest (null). False when not his. */
+/** A step at the end: a routine's session, or a rest (null). False when not his. */
 export async function addStep(
   db: Db,
   owner: Owner,

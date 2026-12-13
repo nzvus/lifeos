@@ -4,8 +4,8 @@
  * `AddTile` (PAT-109) over the things the page brought — no read when it opens, no skeleton —
  * ranked «Adesso» for the spot's minute on the phone (`rankNow`, PAT-42) and searched there
  * (PAT-41). A pick logs by the one verb (`logPick` → `logThing`, PAT-60): the toast says it
- * with «Annulla»; one a tap cannot log (no value yet, a sonno) opens its form, as before.
- * «+» with a name typed logs a pasto «stima» of that name at once, its box open (FD-92, Q-277 (a),
+ * with «Annulla»; one a tap cannot log (no value yet, a sleep) opens its form, as before.
+ * «+» with a name typed logs a meal «stima» of that name at once, its box open (FD-92, Q-277 (a),
  * drawn first as a round); with no `make`, no «+».
  */
 import { useMemo, useTransition } from "react";
@@ -21,14 +21,14 @@ import { withScores, type DayScore } from "./day-bound";
 export type AddPick = {
   pick: (key: string, day: string, minute: number | null) => Promise<Picked>;
   remove: (id: string) => Promise<boolean>;
-  /** «+» with a name: a pasto «stima» at the spot's minute (Q-277 (a)). */
+  /** «+» with a name: a meal «stima» at the spot's minute (Q-277 (a)). */
   make?: (name: string, day: string, minute: number | null) => Promise<Picked>;
-  /** A scheda or an esercizio: its session starts and the gym opens; a refusal, else it goes
+  /** A routine or an exercise: its session starts and the gym opens; a refusal, else it goes
    *  (Q-296 (a)). */
   start?: (key: string) => Promise<string | null>;
 };
 
-/** A thing's filter chip: its type, the schede and esercizi one, «Allenamenti» (Q-296 (a)). */
+/** A thing's filter chip: its type, the routines and exercises one, «Allenamenti» (Q-296 (a)). */
 const TRAIN_CHIP = "train";
 const chipOf = (t: AddThing) => (isTraining(t) ? TRAIN_CHIP : t.type);
 
@@ -36,7 +36,7 @@ const chipOf = (t: AddThing) => (isTraining(t) ? TRAIN_CHIP : t.type);
 export type HeldAdd<Left extends string> = Omit<
   Parameters<typeof AddThings>[0],
   "things" | "voti" | Left
-  // the voti taken where the things are, not when the add opens: else never held (DT-62)
+  // the scores taken where the things are, not when the add opens: else never held (DT-62)
 > & { things: Held<AddThing>; voti?: Held<DayScore> };
 
 export function AddThings({
@@ -52,7 +52,7 @@ export function AddThings({
   onPicked,
 }: {
   things: readonly AddThing[];
-  /** A kind's voto on the day shown (Q-291 (a)), apart from the held things (DT-62, task 6). */
+  /** A kind's score on the day shown (Q-291 (a)), apart from the held things (DT-62, task 6). */
   voti?: readonly DayScore[];
   /** His preferiti, as thing keys, in his order (the dock's pins). */
   pins: readonly string[];
@@ -84,8 +84,8 @@ export function AddThings({
         ...disusedChips(t),
         ...thingFacts(t, rankAt, pins),
         thing: t,
-        // the Elenco's shut row (Q-291 (a), his 4 Dec «usa lo stesso codice»): the kit's one
-        // `ShutBox`, at the Elenco's `SHUT_ROW`, with no toggle: a tap logs
+        // the Library's shut row (Q-291 (a), his 4 Dec «usa lo stesso codice»): the kit's one
+        // `ShutBox`, at the Library's `SHUT_ROW`, with no toggle: a tap logs
         node: <ShutBox entry={t.entry} />,
       })),
     [things, rankAt, pins],
@@ -94,7 +94,7 @@ export function AddThings({
     .filter((k) => things.some((t) => chipOf(t) === k))
     .map((k) => ({ key: k, label: W.inPlace.types[k] }));
   const pick = (r: AddResult & { thing: AddThing }) => {
-    // a scheda or an esercizio: the session starts, the server opens the gym (Q-296 (a))
+    // a routine or an exercise: the session starts, the server opens the gym (Q-296 (a))
     if (r.thing.starts && acts.start) {
       const go = acts.start;
       start(async () => {
@@ -113,7 +113,7 @@ export function AddThings({
       const p = await acts.pick(r.thing.key, day, at).catch(() => null);
       const id = p && "id" in p ? p.id : null;
       if (tmp) pending!.settle(tmp, id);
-      // the new voce opens on the rail, lit by the open box's halo, its amount ready (Q-382 (a))
+      // the new entry opens on the rail, lit by the open box's halo, its amount ready (Q-382 (a))
       if (id) pending?.open(id);
       if (id)
         say(r.name + " · " + W.inPlace.logged, async () => {

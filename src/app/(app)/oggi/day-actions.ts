@@ -1,6 +1,6 @@
 /**
- * What the day's voci do in place (`DayView` `actions`): the server actions a box calls — its
- * status, time, a span's ends (Q-387 (a)), numbers, yes/no and choices (Q-386 (a)), nota (Q-387 (a)), lines, brands — in one object.
+ * What the day's entries do in place (`DayView` `actions`): the server actions a box calls — its
+ * status, time, a span's ends (Q-387 (a)), numbers, yes/no and choices (Q-386 (a)), note (Q-387 (a)), lines, brands — in one object.
  */
 import {
   changeStatus,
@@ -48,6 +48,6 @@ export const dayActions = {
   bringBackAll,
   // a planned row's ring: its blocco logged in place (W-42)
   pick: logPick,
-  // a finished sessione's serie, changed on its cube (W-129 (23))
+  // a finished session's set, changed on its cube (W-129 (23))
   serie: { change: changeGymSet, side: changeGymSide },
 };

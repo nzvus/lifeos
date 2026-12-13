@@ -1,7 +1,7 @@
 /**
  * A Piano (PAT-03, PAT-97, MOD-32, PL-70): what repeats, and nothing else — the cicli and the
- * blocchi outside them as the kit `Elenco` (active · archived, each to its page, «+ Nuovo ciclo»).
- * Oggi · Piano shows every area, an area's Piano its own. No days here: every day lives in Oggi
+ * blocchi outside them as the kit `Library` (active · archived, each to its page, «+ Nuovo ciclo»).
+ * Today · Piano shows every area, an area's Piano its own. No days here: every day lives in Today
  * (his 15 Nov: «in piano a questo punto è inutile avere le giornate o cose simili», proposal §43).
  */
 import { AreaFilter, Library, PageHeader, type Area } from "@lifeos/kit";
@@ -17,7 +17,7 @@ export async function PlanList({ area, archived }: { area: Area; archived: boole
   const db = await getDb();
   const [blocks, book] = await Promise.all([
     listBlocks(db, owner, archived),
-    // Giornate tipo span every area (proposal §30): every Piano lists them.
+    // Giornate type span every area (proposal §30): every Piano lists them.
     readCycleBook(db, owner),
   ]);
   const href = area === "oggi" ? "/oggi/piano" : "/" + area + "/piano";

@@ -1,5 +1,5 @@
 /**
- * core/training/set-input.ts — a serie as typed in the gym, checked (V-05): reps or a time,
+ * core/training/set-input.ts — a set as typed in the gym, checked (V-05): reps or a time,
  * the load exact, the total stored. Pure; split from write.ts.
  */
 export type SetInput = {

@@ -1,5 +1,5 @@
 /**
- * V-01, Oggi (screens.md): one logical day, `/oggi` for today and
+ * V-01, Today (screens.md): one logical day, `/oggi` for today and
  * `/oggi/2026-10-15` for any other. The server reads and composes the day
  * (core/day), presents each item as a kit Box (features/day) and hands the
  * client plain rows and the row actions (./actions.ts); the client holds the
@@ -122,10 +122,10 @@ import { usualBedMinute } from "@/core/food/compounds";
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
- * One day's Diario (map D, ADR-0059): Oggi shows every area; Corpo, Cibo,
- * Mente and Soldi show only their own kinds, with the same week, times and
+ * One day's Diario (map D, ADR-0059): Today shows every area; Body, Food,
+ * Mind and Money show only their own kinds, with the same week, times and
  * actions. The day's nutrition box, water, weather, the plan bar, «Salva come
- * modello» and the day's closing belong to Oggi (and Cibo for food and water).
+ * modello» and the day's closing belong to Today (and Food for food and water).
  */
 export async function DayPage({
   area = "oggi",
@@ -152,7 +152,7 @@ export async function DayPage({
   const to = [date, week[6]! < today ? week[6]! : today].sort().at(-1)!;
   const scored = week.filter((d) => d <= today);
   // The viewed week's automatic targets, made on its first open (core/energy, dossiers/targets.md).
-  // Today's Piano written as previsti on its first read (PL-40): never a day to come or gone.
+  // Today's Piano written as planned on its first read (PL-40): never a day to come or gone.
   // His goal rows read once, for the week's targets, each day's and the weigh-in's (PRD-31).
   if (date === today) await writeDayPlan(db, owner, today, clock);
   const goalRows = readGoalRows(db, owner);
@@ -180,9 +180,9 @@ export async function DayPage({
   const day = days.find((d) => d.day === date)!;
   const targets = dayTargets.get(date) ?? null;
   const food = area === "oggi" || area === "cibo";
-  // the cibi, read once: «Al volo», the search adding one to a voce (§261), «Valore per euro»
+  // the foods, read once: «Al volo», the search adding one to an entry (§261), «Valore per euro»
   const choices = food ? await readFoodChoices(db, owner, today) : [];
-  // the day's lines' estimates and every cibo's (for the reference, §325), in one read
+  // the day's lines' estimates and every food's (for the reference, §325), in one read
   const ids = [...new Set([...days.flatMap(foodIds), ...choiceIds(choices)])];
   const kinds = await readFoodEstimates(db, owner, ids, choices);
   // the two below read nothing and take no clock: kept by their inputs alone (DT-63, task 5b)
@@ -394,9 +394,9 @@ export async function DayPage({
   const scores = weekScores(weekInput, dayScores);
   const bars = weekBars(weekInput, dayScores);
   // Water is one box in the timeline (WaterRow): its drinks are not rows of their own. A
-  // previsto acqua is not drunk yet: a row as every previsto voce (Q-440 (a): before, one
+  // planned water is not drunk yet: a row as every planned entry (Q-440 (a): before, one
   // picked later today or on a day to come was saved and drawn nowhere).
-  // An area's Diario: its own kinds only (Oggi: all).
+  // An area's Diario: its own kinds only (Today: all).
   const mine = (i: (typeof items)[number]) =>
     area === "oggi" || areaOf(i.kind.domain) === area;
   const notWater = (i: (typeof items)[number]) =>
@@ -459,7 +459,7 @@ export async function DayPage({
   const rows = timedRows;
   const drinks = items.filter((i) => i.kind.key === "water" && i.status === "done");
   const lastDrink = Math.max(-1, ...drinks.map((i) => i.minute ?? -1));
-  // what the day judges its righe with: the add and the marche judged the same (Q-291 (a))
+  // what the day judges its lines with: the add and the brands judged the same (Q-291 (a))
   const judge = { targets, micros, estimates: kinds, valueRef, weights: known.weights };
   // the dock (PAT-99) and the add it is, shut (Q-265 (a)); what is done for the day leaves it
   const {
@@ -478,14 +478,14 @@ export async function DayPage({
     judge,
   });
   // a tap's answer brings these lists' marks alone when the phone holds them (DT-62); a kind's
-  // voto on the day (Q-291 (a)) beside them, so the things are the same on every day (task 6)
+  // score on the day (Q-291 (a)) beside them, so the things are the same on every day (task 6)
   const add = {
     ...adds,
     voti: await held(kindScores(items, sctx)),
     things: await held(adds.things),
   };
   const heldFoods = await held(dayFoods);
-  // the marche and packs of the cibi on this day's lines: each line's drop-down (Q-238 (a))
+  // the brands and packs of the foods on this day's lines: each line's drop-down (Q-238 (a))
   const brands = await readDayBrands(db, owner, date, items, choices, judge);
   // the water's value is its instrument, grown into the week's glasses when open (§276)
   const waterAt =
@@ -530,8 +530,8 @@ export async function DayPage({
   const todayStep = (plans.get(date)?.cycles ?? []).find(
     (c) => !c.rest && !c.skipped,
   )?.label;
-  // Corpo today, nothing running: the two routines trained most, to start now (map D:
-  // Palestra's «Inizia» on top of Corpo · Diario, architecture.md §10).
+  // Body today, nothing running: the two routines trained most, to start now (map D:
+  // Gym's «Inizia» on top of Body · Diario, architecture.md §10).
   const routines =
     area === "corpo" &&
     date === today &&
@@ -644,7 +644,7 @@ export async function DayPage({
           </section>
         )}
         {food && whole && card?.e && (
-          // Scrolled past, the card's voto and eaten bar stay at the top, the pasto in view lit
+          // Scrolled past, the card's score and eaten bar stay at the top, the meal in view lit
           // (his §146, §150; Q-481 (a))
           <PartsBand
             energy={card.e}

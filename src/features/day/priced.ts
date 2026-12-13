@@ -1,6 +1,6 @@
 /**
  * features/day/priced.ts — a day's energy piece by piece (dossiers/energy-day.md
- * §5), for every page that draws the day's rows: Oggi and the visual study.
+ * §5), for every page that draws the day's rows: Today and the visual study.
  * 15 days of rows for the median hours on feet; yesterday's sessions for
  * their tails; nothing without a profile or a known weight.
  */

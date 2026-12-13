@@ -6,8 +6,8 @@
  * - `word: string` → a door that only says its value (a name, NOVA 1);
  * - `words: string[]` → a sideways `ChipRow` of names, open, before the doors (facts, members);
  * - `nutrients` → a door with its `Nutrients` behind it;
- * - `rows` → a door with the count, the members as their own Box rows behind it (a meal's cibi).
- * `variants` are a thing's children he picks (a cibo's marche, §132 (b)): each has its own head
+ * - `rows` → a door with the count, the members as their own Box rows behind it (a meal's foods).
+ * `variants` are a thing's children he picks (a food's brands, §132 (b)): each has its own head
  * and slots; one is on at first (the caller's rule), a tap on another redraws the Box with it.
  */
 import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
@@ -46,9 +46,9 @@ export type PlanSlot =
 
 /**
  * A slot that is its instrument's approved piece, as data (PAT-108): the box draws the piece,
- * unchanged, in the bars' band — a stock, a trend, the days' cells, a night (the `Andamento`
+ * unchanged, in the bars' band — a stock, a trend, the days' cells, a night (the `Progress`
  * panels), an activity's parts (its `Cube`), or a row of the thing's own he picks one of (an
- * esercizio's sessions: `VariantRow`, the caller keeps the pick). No caller places one by hand.
+ * exercise's sessions: `VariantRow`, the caller keeps the pick). No caller places one by hand.
  */
 export type PlanInstrument = { key: string } & (
   | { andamento: ProgressData }
@@ -72,7 +72,7 @@ export type PlanInstrument = { key: string } & (
 /** A finished activity as the live screen draws it (W-129 (23), his 6 Dec «identici»): the
  * live pieces' own props — the parts' chips, the card, the lit set's tiles. */
 export type LiveGround = {
-  /** None for a ground of one part (an esercizio's own box, W-129 (24)). */
+  /** None for a ground of one part (an exercise's own box, W-129 (24)). */
   chips?: Pick<ComponentProps<typeof LiveChips>, "label" | "chips" | "lit" | "pick">;
   card: LiveCardData;
   steps?: { label: string; hue?: string | undefined; steps: readonly LiveStep[] };
@@ -102,12 +102,12 @@ function Opened({ on }: { on: (open: boolean) => void }) {
 }
 
 /**
- * A thing's misure as data (PAT-108): the box draws them as the approved cells (`Nutrients`
- * inline: icon · number · unit · chevrons over its bar), linked to its voto (§200 (2)–(3)).
- * `byPart`: it has parts (a pasto's ingredients) — a macro picked cuts its bar by kinds, the
+ * A thing's measures as data (PAT-108): the box draws them as the approved cells (`Nutrients`
+ * inline: icon · number · unit · chevrons over its bar), linked to its score (§200 (2)–(3)).
+ * `byPart`: it has parts (a meal's ingredients) — a macro picked cuts its bar by kinds, the
  * part touched is lit in every bar (§174, A4). `save`: the picked cell's number edited in
  * place (his §197, PAT-13). `waiting`: read on open, a shimmer of what comes (PAT-71).
- * `facts`: misure that are words today (an esercizio's andamento and records): `FactRow` tiles.
+ * `facts`: measures that are words today (an exercise's progress and records): `FactRow` tiles.
  */
 export type PlanMeasures =
   | { waiting: true }
@@ -120,7 +120,7 @@ export type PlanMeasures =
 
 /**
  * One of the box's actions (PAT-101): a verb (a button or a link), a value he steps (porzioni),
- * or a danger verb, drawn as an icon at the row's end (Elimina = the trash; `label` its aria).
+ * or a danger verb, drawn as an icon at the row's end («Elimina» = the trash; `label` its aria).
  */
 export type PlanAction = { key: string; label: string } & (
   | {
@@ -133,9 +133,9 @@ export type PlanAction = { key: string; label: string } & (
       pressed?: boolean;
       /**
        * A verb drawn as its icon in its own colour, with the row's other icons (§172: «Unisci»);
-       * «done» the tick that marks it fatto, on when `pressed` (an assunzione's, §273).
+       * «done» the tick that marks it done, on when `pressed` (an intake's, §273).
        */
-      // «log» the pasto salvato's «Registra» (PAT-60); «refresh» an archived «Ripristina» (Q-465)
+      // «log» the meal saved's «Registra» (PAT-60); «refresh» an archived «Ripristina» (Q-465)
       icon?: "merge" | "done" | "log" | "refresh";
       /** What it opens in place, under the row, while on (PAT-100, rule 05: no pop-up; Q-381 (a)). */
       opened?: ReactNode;
@@ -155,7 +155,7 @@ export type PlanAction = { key: string; label: string } & (
 );
 
 /**
- * His own words on the thing (a voce's nota; PAT-13 R9, Q-392 (a); his W-134: «una piccola tile
+ * His own words on the thing (an entry's note; PAT-13 R9, Q-392 (a); his W-134: «una piccola tile
  * con icona vicino punto interrogativo e cestino… se la tocchi si estende in una tile in cui
  * scrivi in place»): a key beside «?» and the bin, faint while empty, showing its words once
  * written (cut by its width); tapped, the actions row itself is the field, the row's own height
@@ -172,7 +172,7 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
   const icon = (a: PlanAction) => "icon" in a && !!a.icon;
   const page = (a: PlanAction) => "icon" in a && a.icon === "link";
   const noted = (a: PlanAction) => "note" in a;
-  // the words first; then the icons — registra, «?», the nota, the trash — and the page last (§167)
+  // the words first; then the icons — «registra», «?», the note, the trash — and the page last (§167)
   const ordered = [
     ...actions.filter((a) => !danger(a) && !icon(a) && !noted(a)),
     ...actions.filter((a) => icon(a) && !page(a)),
@@ -268,7 +268,7 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
   );
 }
 
-/** The actions row as the nota's field (R9): its icon, the words typed; leaving or Enter saves. */
+/** The actions row as the note's field (R9): its icon, the words typed; leaving or Enter saves. */
 function NoteField({
   a,
   close,
@@ -306,21 +306,21 @@ export type PlanVariant = {
   onRename?: (name: string) => Promise<string | null>;
   /** Held, its bin beside its name's field (Q-463 (M1)): the caller deletes or archives it. */
   onRemove?: () => void;
-  /** Its colour (a marca's, W-40): its chip's stripe and fill. */
+  /** Its colour (a brand's, W-40): its chip's stripe and fill. */
   tint?: string;
   planned?: true; // not written yet: a barcode's preview (Q-464 (P1))
-  /** What it changes in the head (its number, its voto). */
+  /** What it changes in the head (its number, its score). */
   head?: Partial<Pick<BoxEntry, "value" | "score" | "meta" | "strip">>;
-  /** Its own € tile (a marca's price for his usual amount, Q-237 (a)); wins over the box's. */
+  /** Its own € tile (a brand's price for his usual amount, Q-237 (a)); wins over the box's. */
   price?: { v: string; w: string };
   slots: PlanSlot[];
-  /** Its own misure, linked like the box's (§197: a marca's, edited in place); wins over both. */
+  /** Its own measures, linked like the box's (§197: a brand's, edited in place); wins over both. */
   misure?: PlanMeasures;
   /** Its own facts and halves, in place of the box's when it is the one on (his §218). */
   facts?: Fact[];
   halves?: PlanHalves;
   /**
-   * Its own children he picks, one level down (a marca's confezioni, W-40 zone 1, Q-153 (a)):
+   * Its own children he picks, one level down (a brand's packs, W-40 zone 1, Q-153 (a)):
    * the same row under it, «+» first.
    */
   children?: {
@@ -329,7 +329,7 @@ export type PlanVariant = {
     words: { row: string; add: string; name: string; rename?: string };
     /**
      * A child's own box by its key, when it has one (a confezione whose label differs, FD-01,
-     * Q-153 (a)): picked, its misure and its voto take the marca's place.
+     * Q-153 (a)): picked, its measures and its score take the brand's place.
      */
     own?: Record<string, { misure?: PlanMeasures; head?: PlanVariant["head"] }>;
   };
@@ -361,29 +361,29 @@ export function slotDoor(s: PlanSlot): BoxDoor | null {
 }
 
 /**
- * What links the misure to the voto (§200 (2)–(3)): the one picked, a criterion's misure lit and
+ * What links the measures to the score (§200 (2)–(3)): the one picked, a criterion's measures lit and
  * widened, the part touched; the box keeps the state and draws the cells with it (PAT-108).
  */
 type MeasuresLink = {
   picked: string | null;
   onPick: (key: string) => void;
-  /** A criterion picked: the misure that feed it lit, its first two wide (his §191). */
+  /** A criterion picked: the measures that feed it lit, its first two wide (his §191). */
   cells?: { lit: string[]; wide: string[] };
   /** The part touched or edited (an ingredient): its pieces lit in every bar (A4). */
   part: string | null;
 };
 
 /**
- * The two halves (§200 (6); his §169–§170): what it is made of — the misura picked in depth —
+ * The two halves (§200 (6); his §169–§170): what it is made of — the measure picked in depth —
  * and its parts in place. A tap on a half shows it and opens its band; on the open one shuts it.
  */
 export type PlanHalves = {
-  /** The half of the misure in depth («Nutrienti») and of the parts («Ingredienti»). */
+  /** The half of the measures in depth («Nutrienti») and of the parts («Ingredienti»). */
   made: string;
   parts: string;
-  /** The misura «made» starts from when nothing is picked (the kcal, §178). */
+  /** The measure «made» starts from when nothing is picked (the kcal, §178). */
   first: string;
-  /** The band's content for the misura picked; null: the parts. */
+  /** The band's content for the measure picked; null: the parts. */
   panel: (picked: string | null) => ReactNode;
 };
 
@@ -416,7 +416,7 @@ export function PlanBox({
   /**
    * Its price, one € tile in every card (Q-237 (a), W-40): tapped, its parts fill by their share
    * of it and are named with their cost right under it (`costs`, in `shares`' order; Q-469 (S)),
-   * or the marca and confezione that make it light.
+   * or the brand and confezione that make it light.
    */
   price?: {
     v: string;
@@ -442,12 +442,12 @@ export function PlanBox({
   instruments?: PlanInstrument[];
   /** The box opened (true) or shut: what it reads on open, the caller reads then (W-10). */
   onOpened?: (open: boolean) => void;
-  /** The type's misure, as data, linked to the voto (§200 (2), PAT-108): first in the band. */
+  /** The type's measures, as data, linked to the score (§200 (2), PAT-108): first in the band. */
   misure?: PlanMeasures;
   /**
-   * Each criterion's misure, the most important first, from the caller's model (PAT-81; his
-   * §181, §189, §191): a misura picked lights the criteria it feeds and widens the two that weigh
-   * most; a criterion picked widens its first two misure and lights the rest.
+   * Each criterion's measures, the most important first, from the caller's model (PAT-81; his
+   * §181, §189, §191): a measure picked lights the criteria it feeds and widens the two that weigh
+   * most; a criterion picked widens its first two measures and lights the rest.
    */
   sources?: Record<string, string[]>;
   /** The last band, two halves of which one is on; none: no halves. */
@@ -458,21 +458,21 @@ export function PlanBox({
   factsLabel?: string;
   /** Open, after its facts and above the actions, in order: a thing's own bands (PAT-108). */
   bands?: PlanBand[];
-  /** Its voto as its list alone (VIS-115): a time chart in the box stands for fan and bars. */
+  /** Its score as its list alone (VIS-115): a time chart in the box stands for fan and bars. */
   scoreList?: boolean;
   /**
-   * A cibo's stati, under its marche and confezioni as on a riga (W-71; Q-336 (a)): one lit at a
-   * time, its factors in the box's micro columns (`lit`), a hold there types the cibo's own.
+   * A food's preps, under its brands and packs as on a line (W-71; Q-336 (a)): one lit at a
+   * time, its factors in the box's micro columns (`lit`), a hold there types the food's own.
    */
   stati?: ComponentProps<typeof PrepTiles> & { lit: LitFactors | null };
 }) {
-  // One state for the misure, the voto and the halves (his §170, §172, §191): a misura picked
-  // lights the criteria it feeds; a criterion picked lights its misure; the part touched lights
+  // One state for the measures, the score and the halves (his §170, §172, §191): a measure picked
+  // lights the criteria it feeds; a criterion picked lights its measures; the part touched lights
   // its pieces everywhere. A tap on the picked one puts it back.
   const [pickedM, setPickedM] = useState<string | null>(null);
   const [crit, setCrit] = useState<string | null>(null);
   const [part, setPart] = useState<string | null>(null);
-  // the lit part's stati as factors, published by its stati row (Q-334 A)
+  // the lit part's preps as factors, published by its preps row (Q-334 A)
   const [factors, setFactors] = useState<LitFactors | null>(null);
   const [open, setOpen] = useState(false);
   const priceOn = part === PRICE_LIT;
@@ -496,7 +496,7 @@ export function PlanBox({
       ? { cells: { lit: sources[crit] ?? [], wide: (sources[crit] ?? []).slice(0, 2) } }
       : {}),
   };
-  // Every voto's criterion can be picked, with or without misure to light (his §298).
+  // Every score's criterion can be picked, with or without measures to light (his §298).
   const scoreFilter = {
     lit: sources && pickedM ? fed : null,
     wide: crit ? [crit] : sources ? fedWide : [],
@@ -542,7 +542,7 @@ export function PlanBox({
   }
   const v = vs.find((x) => x.key === key);
   const [child, setChild] = useState<string | undefined>(undefined);
-  // «» = none picked: a tap on the picked confezione shows the marca's own (Q-194 (a))
+  // «» = none picked: a tap on the picked confezione shows the brand's own (Q-194 (a))
   const pickedChild =
     child === ""
       ? undefined
@@ -567,7 +567,7 @@ export function PlanBox({
   const headEntry = rest;
   const all: PlanAction[] = [
     ...actions,
-    // «Come valutiamo» as «?» in the actions row (his §167), not a link under the voto
+    // «Come valutiamo» as «?» in the actions row (his §167), not a link under the score
     ...(headEntry.score?.how
       ? [
           {
@@ -590,20 +590,20 @@ export function PlanBox({
           nothing between them and what came under). */}
         <div
           className="k-zones"
-          // a criterion picked that reads the price (valore) lights the confezione and the
-          // price line (Q-192 (a)): the rows outside the misure say it here
+          // a criterion picked that reads the price (value) lights the confezione and the
+          // price line (Q-192 (a)): the rows outside the measures say it here
           {...((crit && sources?.[crit]?.includes("price")) || priceOn
             ? { "data-lit": "price" }
             : {})}
         >
-          {/* its marche, then the picked one's confezioni, under the title: every value below hangs on
+          {/* its brands, then the picked one's packs, under the title: every value below hangs on
             them (W-40 zone 1, his 30 Nov «la marca sopra i macro sotto il titolo») */}
           {(vs.length > 0 || onAddVariant) && (
             <VariantRow
               items={vs.map(variantTile)}
               on={key}
-              // a tap on the lit marca shows the cibo's own, its marche's mean (ADR-0068, W-188),
-              // as a tap on the lit confezione shows its marca's (Q-194 (a))
+              // a tap on the lit brand shows the food's own, its brands's mean (ADR-0068, W-188),
+              // as a tap on the lit confezione shows its brand's (Q-194 (a))
               onPick={(k) => setKey(nextPick(key, k))}
               {...(onAddVariant ? { onAdd: onAddVariant } : {})}
               words={{
@@ -625,7 +625,7 @@ export function PlanBox({
             />
           )}
           {preps && <PrepTiles {...preps} />}
-          {/* zones 2 and 3 in one band: the type's bar and the voto in full (his §161, §172) */}
+          {/* zones 2 and 3 in one band: the type's bar and the score in full (his §161, §172) */}
           <div className="k-stack g2 k-bars">
             {(childOwn?.misure ?? v?.misure ?? measures) &&
               cells((childOwn?.misure ?? v?.misure ?? measures)!)}
@@ -661,7 +661,7 @@ export function PlanBox({
               ),
             )}
             {headEntry.score && headEntry.score.value !== null && (
-              // the voto as tiles, the misure's grammar (his V-A, §189)
+              // the score as tiles, the measures's grammar (his V-A, §189)
               <Score
                 data={headEntry.score}
                 planned={!!headEntry.planned}

@@ -1,6 +1,6 @@
 /**
- * fill-foods' `units` step (W-38): a cibo's unit set to how he measures it — the cibo's unit and
- * the unit of every riga and pasto salvato's line of it; the numbers stay (a total reads
+ * fill-foods' `units` step (W-38): a food's unit set to how he measures it — the food's unit and
+ * the unit of every line and meal saved's line of it; the numbers stay (a total reads
  * quantity × per 100, never the unit word). Only rows not yet in the new unit, so a second run
  * writes nothing.
  */

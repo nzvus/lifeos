@@ -1,7 +1,7 @@
 // W-86 (his 4 Dec: «testare non solo i singoli ma anche tutte le varie combinazioni… o impedire
 // alcune che sono concettualmente impossibili»): every combination the chain can make (§17:
-// prima → cottura → conservazione → riscaldamento), for every gruppo, start and parte edibile,
-// applied to a cibo — and the impossible ones refused by one rule, `allowed`.
+// prima → cottura → conservazione → riscaldamento), for every group, start and part edibile,
+// applied to a food — and the impossible ones refused by one rule, `allowed`.
 import { describe, expect, it } from "vitest";
 import {
   allowed,
@@ -34,7 +34,7 @@ const food: Record<string, string> = {
 };
 const prep = (k: string) => PREPS.find((s) => s.key === k)!;
 
-/** Every pick of at most one stato per group, none included; `allowed` sorts them. */
+/** Every pick of at most one prep per group, none included; `allowed` sorts them. */
 function picks(options: readonly Prep[]): Prep[][] {
   const byGroup = new Map<string, Prep[]>();
   for (const o of options) byGroup.set(o.group, [...(byGroup.get(o.group) ?? []), o]);
@@ -112,7 +112,7 @@ describe("every combination of stati (FD-96, W-86, §17)", () => {
       ...preparationsFor("tubers", 83),
       prep("lessato"),
     ]);
-    // 75 × 0.83 = 62.25 g; lessato tubers 93 g of 100 eaten: −7 × 0.83 = −5.81
+    // 75 × 0.83 = 62.25 g; boiled tubers 93 g of 100 eaten: −7 × 0.83 = −5.81
     expect(Number(out.water)).toBeCloseTo(62.25 - 5.81, 4);
   });
 

@@ -21,11 +21,11 @@ export function spreadBy(p: Part, m: number): number {
   return p.amount * Math.min(1, Math.max(0, (m - p.at) / (p.end - p.at)));
 }
 
-/** By sum: the parts up to that minute, added (what is eaten, water, cost, serie). */
+/** By sum: the parts up to that minute, added (what is eaten, water, cost, set). */
 export const sumAt = (parts: readonly Part[], m: number): number =>
   parts.reduce((a, p) => a + spreadBy(p, m), 0);
 
-/** By decay: each dose faded by the time since it (caffeina: half every 5 h, FD-61). */
+/** By decay: each dose faded by the time since it (caffeine: half every 5 h, FD-61). */
 export const decayAt = (parts: readonly Part[], m: number, halfLifeMin: number): number =>
   parts.reduce(
     (a, p) => (p.at > m ? a : a + p.amount * 0.5 ** ((m - p.at) / halfLifeMin)),
@@ -140,7 +140,7 @@ export type Motion = "moving" | "still" | "unknown";
 export const STILL_STEPS_PER_HOUR = 5000 / 16;
 
 /**
- * Movimento as a state (OBJ-48): in moto inside a span (a sessione, a tragitto); between two
+ * Movimento as a state (OBJ-48): in moto inside a span (a session, a trip); between two
  * placed readings by the steps made outside the spans; where nothing was read, «non so» — never
  * a guess (PRD-22). The stretches in time order, joined where the state does not change.
  */

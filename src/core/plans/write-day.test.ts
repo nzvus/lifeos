@@ -99,7 +99,7 @@ describe("today's Piano written as previsti (PL-40, MOD-33; Q-17 (a))", () => {
     expect(servings.find((v) => v.field === "servings")?.num).toBe("2.0000");
     expect(by(gym)).toMatchObject({ kind: "session", itemId: push!.id });
     expect(by(study)).toMatchObject({ kind: "activity" });
-    // A tragitto makes no voce by itself: it stays a row of the Piano.
+    // A trip makes no entry by itself: it stays a row of the Piano.
     expect(written.some((e) => e.blockId === trip)).toBe(false);
     expect(await entries(b)).toEqual([]);
   });

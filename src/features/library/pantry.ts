@@ -1,5 +1,5 @@
 /**
- * features/library/pantry.ts — the Dispensa in words (dossiers/pantry.md
+ * features/library/pantry.ts — the Pantry in words (dossiers/pantry.md
  * §6): what is left, «finisce tra 3 giorni», and the typed «Comprato» /
  * «Ne ho…» checked. Pure.
  */

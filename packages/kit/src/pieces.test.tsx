@@ -634,8 +634,8 @@ describe("Box with levels (VIS-40, «Oggi a livelli»)", () => {
     expect(h).not.toContain("k-lvstrip");
     expect(h).toContain("Gnocchi alla sorrentina");
     expect(h).toContain("quattro barre");
-    // the voto in the box, shut first: its strip and number, a tap opens its criteria
-    // (VIS-113, Q-161 «small first, open on a tap»); no «Voto» door, no mini voto in the head
+    // the score in the box, shut first: its strip and number, a tap opens its criteria
+    // (VIS-113, Q-161 «small first, open on a tap»); no «Voto» door, no mini score in the head
     expect(h).toContain("k-voto shut");
     expect(h).not.toContain("densità");
     expect(h).not.toMatch(/k-door[^"]*"[^>]*>(<span>)?Voto/);

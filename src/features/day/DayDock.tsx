@@ -2,9 +2,9 @@
 /**
  * The day's dock, «Al volo» (PAT-99; his 29 Nov: «il dock va completamente ripensato e deve
  * essere modificabile e personalizzabile»): what is still worth a tap today — his «assunzioni»
- * at their dose, the day's passi, the water — one chip each, none with a fixed place. A chip
+ * at their dose, the day's steps, the water — one chip each, none with a fixed place. A chip
  * leaves when its thing is done for the day (`core/account/dock` `dockLeft`: «una specie di
- * consiglio»). One tap logs, the toast says it with «Annulla». The passi (ACT-19, BD-40): a
+ * consiglio»). One tap logs, the toast says it with «Annulla». The steps (ACT-19, BD-40): a
  * tap of «+500» is a new reading; a tap of the count types it whole (W-123: two targets, no hold).
  * The pencil («Modifica», W-156) turns the strip into its own edit (his «yc» on Q-98 (a); rule 05: no pop-up):
  * what is in the dock and its order, what is outside, each step — saved as he goes.
@@ -64,16 +64,16 @@ export function DayDock({
   day: string;
   /** The add the dock is, open (PAT-99, Q-131 (a)): the things the page brought (Q-265 (a)). */
   add?: HeldAdd<"onClose">;
-  /** What is still worth a tap today, in order: ids of «assunzioni», the passi, the water. */
+  /** What is still worth a tap today, in order: ids of «assunzioni», the steps, the water. */
   row: readonly string[];
   /** The same before anything left: what is in his dock (the edit lists it whole). */
   whole: readonly string[];
   /** Every «assunzione» he could put in. */
   all: readonly Quick[];
   dock: DockPrefs;
-  /** The day's passi as the day reads them (BD-40); null: none yet. */
+  /** The day's steps as the day reads them (BD-40); null: none yet. */
   steps: number | null;
-  /** The passi hold his usual steps beyond the walks, not read yet (Q-478 (a)): «≈» before them. */
+  /** The steps hold his usual steps beyond the walks, not read yet (Q-478 (a)): «≈» before them. */
   guess?: boolean;
   /** The day has water to log (an area with food). */
   water: boolean;
@@ -96,7 +96,7 @@ export function DayDock({
   const [busy, setBusy] = useState<string | null>(null);
   const [edit, setEdit] = useState(false);
   const [adding, setAdding] = useState(false);
-  // sunk to its search row after a pick (his W-119, Q-382 (a)): the rail behind shows the voce
+  // sunk to its search row after a pick (his W-119, Q-382 (a)): the rail behind shows the entry
   const [low, setLow] = useState(false);
   const shut = () => {
     setAdding(false);
@@ -168,7 +168,7 @@ export function DayDock({
     setBusy(null);
   };
 
-  /** The passi as they are now: a new reading (today), the day's count replaced (a day gone). */
+  /** The steps as they are now: a new reading (today), the day's count replaced (a day gone). */
   const read = async (total: number): Promise<string | null> => {
     const was = count;
     const r = await actions.logSteps(day, total).catch(() => null);

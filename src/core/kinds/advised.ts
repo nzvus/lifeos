@@ -3,20 +3,20 @@
  * his «yc» 13 Dec), the rows A–J of the edit-engine change's «Step 4c». The evidence:
  * `LIFEOS/review/2026-12-13/hours/reports/Best hours per daily thing.md`. The numbers already in code
  * are read, not copied: `MEAL_SESSION` (ISSN 2017), `BED_TAPER_MIN` (water), `lastDoseAt` (the
- * `lastDose` anchor, Gardiner 2023). A kind with no rule has no band (creatina: Candow 2022).
+ * `lastDose` anchor, Gardiner 2023). A kind with no rule has no band (creatine: Candow 2022).
  */
 import { BED_TAPER_MIN } from "../engines/hydration";
 import { MEAL_SESSION, type AdvisedRule } from "../engines/time";
 
 /** AASM/SRS 2015 (≥ 7 h), NSF 2015 (7–9 h). */
 const SLEEP_H = { min: 7, max: 9 };
-/** Regularity: no source gives a tolerance; ± 30 min is a reading (stima). */
+/** Regularity: no source gives a tolerance; ± 30 min is a reading (estimate). */
 const BED_EVEN_MIN = 30;
 /** Exercise ending ≥ 2 h before bed (Frimpong 2021; Stutz 2019 ≥ 1 h); the last meal bed − 2…4 h. */
 const BED_MARGIN_MIN = 120;
 /** Weigh-in: after waking, before food or drink (convention). */
 const WEIGH_MIN = 60;
-/** ISSN 2017 «≈ 30 min before sleep», read as the last hour (stima). */
+/** ISSN 2017 «≈ 30 min before sleep», read as the last hour (estimate). */
 const SNACK_MIN = 60;
 
 const [PRE, POST] = MEAL_SESSION.bands as [

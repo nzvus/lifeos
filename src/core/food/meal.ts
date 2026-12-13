@@ -48,9 +48,9 @@ export function checkMealLines(
 }
 
 /**
- * A pasto salvato as a day's righe (pure; the one way for a tap and for the Piano, Q-410 (a)):
+ * A meal saved as a day's lines (pure; the one way for a tap and for the Piano, Q-410 (a)):
  * each at its saved amount, on the pack its ingredient names (Q-302 (a)), and beside them each
- * riga's preset stati — the writer (`onUsualBrand`) turns its snapshot into «as eaten after
+ * line's preset preps — the writer (`onUsualBrand`) turns its snapshot into «as eaten after
  * them» (FD-96). Null when a part is no longer a valid line.
  */
 export function recipeLines(

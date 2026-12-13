@@ -47,7 +47,7 @@ describe("TR-13 one side at a time: two rows read as one serie", () => {
     const series = pairSides(his);
     expect(series.map((s) => s.reps)).toEqual([12, 10, 10]);
     expect(series.map((s) => s.rir)).toEqual([2, 1, 0]);
-    // each side's own numbers stay on the serie, sx first
+    // each side's own numbers stay on the set, sx first
     expect(series[1]!.sides?.map((x) => x.reps)).toEqual([11, 10]);
   });
 
@@ -64,7 +64,7 @@ describe("TR-13 one side at a time: two rows read as one serie", () => {
     expect(isPair(row(0, "left", 8), row(2, "right", 8))).toBe(false);
     expect(isPair(row(0, "left", 8, { warmup: true }), row(1, "right", 8))).toBe(false);
     expect(isPair(row(0, "left", 8), undefined)).toBe(false);
-    // a serie of both sides together, and an imported side with no twin, stay as they are
+    // a set of both sides together, and an imported side with no twin, stay as they are
     const alone = [row(0, null, 8), row(1, null, 8), row(2, "left", 6)];
     expect(pairSides(alone)).toEqual(alone);
   });

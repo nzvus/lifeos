@@ -1,5 +1,5 @@
 /**
- * core/training/log.ts — an exercise's log for Libreria (V-07): its done
+ * core/training/log.ts — an exercise's log for Library (V-07): its done
  * sessions, newest first, each with its work sets and best e1RM (E6, warm-ups
  * left out; an exercise with no work set that day is not a session).
  */
@@ -20,13 +20,13 @@ export type ExerciseSession = {
   day: IsoDate;
   sets: LoggedSet[];
   best: number | null;
-  /** The sessione it was done in (REL-20), and that sessione's scheda when it had one (REL-21). */
+  /** The session it was done in (REL-20), and that session's routine when it had one (REL-21). */
   sessionId?: string | null;
   routineId?: string | null;
 };
 
 /** Pure: the day's «forza stimata» of these sets (`dayE1rm`, TR-21 round 2); null when its best
- * serie has over 10 reps, or none has reps and a load. */
+ * set has over 10 reps, or none has reps and a load. */
 export function bestE1rm(sets: readonly LoggedSet[]): number | null {
   return dayE1rm(
     sets.flatMap((s) =>
@@ -85,7 +85,7 @@ export async function readExerciseLog(
       ),
     )
     .orderBy(trainingSets.position);
-  // Each sessione's scheda (REL-21): the parent voce's item, when it has one.
+  // Each session's routine (REL-21): the parent entry's item, when it has one.
   const parentIds = [...new Set(done.flatMap((d) => (d.parentId ? [d.parentId] : [])))];
   const parents = parentIds.length
     ? await db
@@ -95,7 +95,7 @@ export async function readExerciseLog(
     : [];
   const routineOf = new Map(parents.map((p) => [p.id, p.itemId]));
   const by = new Map<string, LoggedSet[]>();
-  // a pair sx · dx is one serie: a record is what both sides reached (TR-13)
+  // a pair sx · dx is one set: a record is what both sides reached (TR-13)
   const rowsOf = new Map<string, typeof sets>();
   for (const s of sets) rowsOf.set(s.entryId, [...(rowsOf.get(s.entryId) ?? []), s]);
   for (const s of [...rowsOf.values()].flatMap((own) => pairSides(own)))
@@ -126,7 +126,7 @@ export async function readExerciseLog(
  * An exercise's records (TR-23), from its confirmed working sets, all time, shown from its
  * 3rd session: «forza stimata» (best e1RM, TR-21), «carico massimo», and the most reps at his
  * usual load («record a 40 kg»: the load he used in the most sessions, the heavier on a tie);
- * with no load (corpo libero): the most reps. Each with its day. Null under 3 sessions.
+ * with no load (body libero): the most reps. Each with its day. Null under 3 sessions.
  * Not yet: «circa» loads left out, the longest time for an exercise a tempo (the log does not
  * read them).
  */
@@ -173,8 +173,8 @@ export function recordsOf(sessions: readonly ExerciseSession[]): ExerciseRecords
 }
 
 /**
- * A scheda's finished sessioni, newest first (REL-21; W-129 (24): its box in the Elenco draws
- * one of them as the gym does): the sessione's id and day.
+ * A routine's finished sessions, newest first (REL-21; W-129 (24): its box in the Library draws
+ * one of them as the gym does): the session's id and day.
  */
 export async function readRoutineSessions(
   db: Db,
@@ -198,5 +198,5 @@ export async function readRoutineSessions(
     .limit(limit);
 }
 
-/** A voce of the gym's sessione (MOD-02's specialisation folder: its key is read here once). */
+/** An entry of the gym's session (MOD-02's specialisation folder: its key is read here once). */
 export const isSessionKind = (key: string) => key === "session";

@@ -239,7 +239,7 @@ describe("the Piano of a day from blocchi (PL-40)", () => {
     expect(
       dayBlocks({ day: DAY, blocks: [push, coffee], kindOf, voci: [], history: [] }),
     ).toEqual([]);
-    // The session done at 08:40 covers the Push; the caffè follows its fatto time (PL-11).
+    // The session done at 08:40 covers the Push; the caffè follows its done time (PL-11).
     const done = entry({ kind: "session", itemId: "push", minute: 520 });
     expect(
       dayBlocks({
@@ -287,18 +287,18 @@ describe("the Piano of a day from blocchi (PL-40)", () => {
         history: [],
         steps: [step],
       });
-    // The Push at 18:30, the caffè 30 min before it; the cena of the same step stays at 21:00.
+    // The Push at 18:30, the caffè 30 min before it; the dinner of the same step stays at 21:00.
     expect(day([])).toMatchObject([
       { key: "block:b-caffe", minute: 1080 },
       { key: "block:b-push", minute: 1110 },
       { key: "block:b-cena", minute: 1260 },
     ]);
-    // The Push done at 08:40: the caffè follows the fatto time (PL-11), not the move.
+    // The Push done at 08:40: the caffè follows the done time (PL-11), not the move.
     expect(day([entry({ kind: "session", itemId: "push", minute: 520 })])).toMatchObject([
       { key: "block:b-caffe", minute: 490 },
       { key: "block:b-cena", minute: 1260 },
     ]);
-    // A step that holds its scheda directly moves as «step».
+    // A step that holds its routine directly moves as «step».
     expect(
       dayBlocks({
         day: DAY,

@@ -1,7 +1,7 @@
 /**
- * The day card's pieces beside the energy (W-47 task 4; round 6): the pasti for the two bars,
- * the hours' lanes (sonno, sessione, caffè in body), and the small facts — sonno on its 24-hour
- * circle with his usual times (the 14 nights before, 25–75 %), creatina's fill, and, from the
+ * The day card's pieces beside the energy (W-47 task 4; round 6): the meals for the two bars,
+ * the hours' lanes (sleep, session, caffè in body), and the small facts — sleep on its 24-hour
+ * circle with his usual times (the 14 nights before, 25–75 %), creatine's fill, and, from the
  * card's old levels (Q-233 (a)), the goal and the cost as a number and its word.
  */
 import {
@@ -25,7 +25,7 @@ import type { NutrientsData } from "@lifeos/kit";
 const NEED_H = 7;
 const DAY = 1440;
 
-/** Each pasto of the day's foods (`dayByMeal`), with its moment, start and status. */
+/** Each meal of the day's foods (`dayByMeal`), with its moment, start and status. */
 export function mealsOf(
   foods: NonNullable<NutrientsData["foods"]>,
   items: readonly DayItem[],
@@ -44,7 +44,7 @@ export function mealsOf(
   });
 }
 
-/** The hours' lanes: sonno and sessione as spans, caffè in body as a level with its mark. */
+/** The hours' lanes: sleep and session as spans, caffè in body as a level with its mark. */
 export function lanesOf(a: {
   items: readonly DayItem[];
   minuteOf: (t: Date) => number;
@@ -89,8 +89,8 @@ function quantile(xs: number[], f: number): number {
   return v[Math.min(v.length - 1, Math.floor(f * (v.length - 1) + 0.5))]!;
 }
 
-/** Sonno shut (his Q-251 (a)): the hours of each of the 14 nights to the day, a gap where none,
- * the need's band (7–9 h) dashed — the same chip as creatina, the goal and the cost. */
+/** Sleep shut (his Q-251 (a)): the hours of each of the 14 nights to the day, a gap where none,
+ * the need's band (7–9 h) dashed — the same chip as creatine, the goal and the cost. */
 function nightsSpark(
   nights: readonly { day: IsoDate; start: Date; end: Date }[],
   date: IsoDate,
@@ -118,7 +118,7 @@ function nightsSpark(
   };
 }
 
-/** The small facts, in round 6's order: sonno, creatina, then the goal and the cost. */
+/** The small facts, in round 6's order: sleep, creatine, then the goal and the cost. */
 export function smallFactsOf(a: {
   night: DayItem | null;
   /** His nights (bed, wake), the 14 before the day giving his usual times. */
@@ -208,7 +208,7 @@ export function smallFactsOf(a: {
 
 /** Everything the day's card reads beyond its nutrients: the energy (bars and hours) and the facts. */
 export function dayCardOf(a: {
-  /** The day's nutrients split by pasto (`dayByMeal`); null when the day has no food card. */
+  /** The day's nutrients split by meal (`dayByMeal`); null when the day has no food card. */
   byMeal: NutrientsData | null;
   items: readonly DayItem[];
   date: IsoDate;

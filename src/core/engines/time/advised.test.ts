@@ -43,7 +43,7 @@ describe("MOD-60 the advised hours, his 10 Dec", () => {
     expect(spans("intake", ["caffeine"], 0, strong)).toEqual([
       "F 06:30–11:43 meta-analysis",
     ]);
-    expect(spans("intake")).toEqual([]); // creatina: no band (Candow 2022)
+    expect(spans("intake")).toEqual([]); // creatine: no band (Candow 2022)
   });
   it("weigh-in, water, sessione (C, I, J)", () => {
     expect(spans("weigh_in")).toEqual(["C 06:30–07:30 convention"]);
@@ -64,9 +64,9 @@ describe("MOD-60 the advised hours, his 10 Dec", () => {
 
 describe("Q-504 (a) the protein snack's line, on his pasti", () => {
   it("≥ 30 g protein and ≥ half the kcal from protein", () => {
-    expect(isProteinSnack(38.3, 262)).toBe(true); // MERLUZZO al sugo
-    expect(isProteinSnack(31.3, 533)).toBe(false); // Porridge proteico
-    expect(isProteinSnack(41.9, 340)).toBe(false); // with ceci: 49 %
+    expect(isProteinSnack(38.3, 262)).toBe(true); // COD al sauce
+    expect(isProteinSnack(31.3, 533)).toBe(false); // Porridge protein
+    expect(isProteinSnack(41.9, 340)).toBe(false); // with chickpeas: 49 %
     expect(isProteinSnack(25, 100)).toBe(false);
   });
 });

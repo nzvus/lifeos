@@ -58,8 +58,8 @@ export type ExerciseAdvice = {
   /** Unilateral: one side's seconds and the change between sides. */
   sideS: number | null;
   betweenS: number | null;
-  /** The reps he loses from one serie to the next at one load (`learntDrop`), for a forecast
-   * of the next serie from the one just done (Q-429 (a)). */
+  /** The reps he loses from one set to the next at one load (`learntDrop`), for a forecast
+   * of the next set from the one just done (Q-429 (a)). */
   drop: number;
 };
 
@@ -204,7 +204,7 @@ export function adviseExercise(p: {
 
   const points: TrendPoint[] = h.flatMap((s) => {
     const work = s.sets.filter((x) => !x.warmup);
-    // a loaded day with no «forza stimata» (its best serie over 10 reps) is a gap, never reps
+    // a loaded day with no «forza stimata» (its best set over 10 reps) is a gap, never reps
     // among kg (TR-21 round 2, Q-443 (a))
     const loaded = work.some((x) => x.loadKg !== null && Number(x.loadKg) > 0);
     const best =

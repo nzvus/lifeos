@@ -1,11 +1,11 @@
 "use client";
 /**
- * A finished sessione on the day, drawn as the gym draws it (W-129 (23); his 6 Dec «modificare dei
+ * A finished session on the day, drawn as the gym draws it (W-129 (23); his 6 Dec «modificare dei
  * valori di una sessione… quando l'ho finita… senza rifarla o cambiare i minutaggi», and «riutilizzare
- * gli stessi elementi grafici… identici»; PAT-13, ACT-13): the esercizi's chips, the gym's card, and
+ * gli stessi elementi grafici… identici»; PAT-13, ACT-13): the exercises's chips, the gym's card, and
  * a done bar tapped lit with the gym's own tiles under it — reps (a pair: sx · dx, TR-13), load,
  * RIR — each tap saved, its times kept; a tap again: back. The gym's own builders (`liveChips`,
- * `gymCard`, `restPlan`, `stepTiles`, `usePairSteps`, `rirStep`): one look for a sessione, live or done.
+ * `gymCard`, `restPlan`, `stepTiles`, `usePairSteps`, `rirStep`): one look for a session, live or done.
  */
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -23,10 +23,10 @@ import { training } from "@/i18n/training";
 
 const W = training.gym;
 
-/** The gym's own two: a serie's numbers, one side of a pair (ACT-13, TR-13). */
+/** The gym's own two: a set's numbers, one side of a pair (ACT-13, TR-13). */
 export type SetActions = Pick<GymActions, "change" | "side">;
 
-/** The lit serie's numbers as he stepped them, before the page reads them back. */
+/** The lit set's numbers as he stepped them, before the page reads them back. */
 type Typed = {
   key: string;
   reps?: number;
@@ -37,7 +37,7 @@ type Typed = {
 
 const round = (v: number) => Math.round(v * 100) / 100;
 
-/** A sessione's ground on the day: the gym's chips and card; fatto (`actions`), a lit serie's
+/** A session's ground on the day: the gym's chips and card; done (`actions`), a lit set's
  * tiles too; in corso or just begun, read only (Q-435 (a)). */
 export function useSessionGround(c: {
   cube: CubeData | null | undefined;
@@ -49,7 +49,7 @@ export function useSessionGround(c: {
 }): LiveGround | null {
   const router = useRouter();
   const saved = () => router.refresh();
-  // the esercizio shown (its chip lit) and its serie lit, by its place among its serie
+  // the exercise shown (its chip lit) and its set lit, by its place among its set
   const [at, setAt] = useState(0);
   const [lit, setLit] = useState<number | null>(null);
   const [typed, setTyped] = useState<Typed>({ key: "" });
@@ -102,7 +102,7 @@ export function useSessionGround(c: {
   });
   const cube = c.cube;
   if (!cube || !c.pauses || !c.serie) return null;
-  // not his to change here (a sessione in corso is the gym's): the same pieces, read only
+  // not his to change here (a session in corso is the gym's): the same pieces, read only
   if (!a)
     return readGround({ cube, serie: c.serie, pauses: c.pauses }, c.title, at, setAt);
   if (parts.length === 0 || parts.some((p) => !p)) return null;

@@ -1,4 +1,4 @@
-/** His §298: every voto's criterion picked, with what it measures and against what (MOD-43). */
+/** His §298: every score's criterion picked, with what it measures and against what (MOD-43). */
 import { Score } from "@lifeos/kit";
 import { SLEEP_PICKED } from "./samples";
 

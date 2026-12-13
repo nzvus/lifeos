@@ -35,7 +35,7 @@ const got = (values: Record<string, number>, score?: number, taken = false): Got
 });
 
 describe("a barcode's preview marks each tile a change would move (PAT-13, Q-464 (P1))", () => {
-  // the label of «Nutella» put on Carote: the case the sheet drew (10 of 14 tiles)
+  // the label of «Nutella» put on Carrots: the case the sheet drew (10 of 14 tiles)
   const nutella = {
     kcal: 539,
     protein: 6.3,

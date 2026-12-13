@@ -1,11 +1,11 @@
 "use client";
 /**
- * A barcode's preview in a cibo's box (Q-464 (P1), PAT-13 «a change shown before it is written»;
+ * A barcode's preview in a food's box (Q-464 (P1), PAT-13 «a change shown before it is written»;
  * his W-163 (10) «una preview di come apparirebbero tutti i dati cambiati, evidenziandomi quelli
  * che cambierebbero… toccare la tile fa toggle… un tasto conferma»). The server reads the box as
- * the code would leave it and writes nothing (`offer`); the box draws that, its new marca and
+ * the code would leave it and writes nothing (`offer`); the box draws that, its new brand and
  * confezione `planned`, each tile whose value would change yellowed through the kit's `Preview`.
- * A tap on one keeps the cibo's value (its fields go in `keep`, the box is read again); «Conferma»
+ * A tap on one keeps the food's value (its fields go in `keep`, the box is read again); «Conferma»
  * writes with them kept; the band's × leaves all as it was.
  */
 import { useCallback, useRef, useState } from "react";
@@ -31,13 +31,13 @@ const same = (a: number | undefined, b: number | undefined) =>
   a === b ||
   (a !== undefined && b !== undefined && Math.round(a * 10) === Math.round(b * 10));
 
-/** How each tile is marked: what would change, what he keeps, the voto that follows them. */
+/** How each tile is marked: what would change, what he keeps, the score that follows them. */
 export function previewMarks(
   food: Pick<LibraryRow, "values" | "score">,
   got: Got,
   keep: readonly string[],
 ): Record<string, PreviewMark> | null {
-  // a code on a marca already there adds its confezione only: no value changes
+  // a code on a brand already there adds its confezione only: no value changes
   if (got.taken) return null;
   const p = got.row.products?.find((x) => x.key === got.key);
   if (!p) return null;
@@ -78,10 +78,10 @@ export function useCodePreview(
     on: pv !== null,
     /** The band's: a product found starts it, its × leaves it. */
     preview: offer ? { start: (code: string) => ask(code, []), leave } : undefined,
-    /** What «Conferma» keeps of the cibo's. */
+    /** What «Conferma» keeps of the food's. */
     keep: pv?.keep ?? [],
     leave,
-    /** The marche as the code would leave them, the new one picked. */
+    /** The brands as the code would leave them, the new one picked. */
     products: pv ? (pv.got.row.products ?? []) : (r.products ?? []),
     view: (now: FoodView | null) => pv?.got.view ?? now,
     picked: pv?.got.key,

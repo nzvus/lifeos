@@ -3,7 +3,7 @@
  * measures — sleep, morning energy and mood, stress, steps, training
  * minutes — as features/progress/links says them; a pair short of 21 days
  * says how many it has. Read only when opened: a few narrow queries.
- * In Mente · Andamento (map D, architecture.md §10); another area redirects there.
+ * In Mind · Progress (map D, architecture.md §10); another area redirects there.
  */
 import { redirect } from "next/navigation";
 import { Box, F, PageHeader } from "@lifeos/kit";

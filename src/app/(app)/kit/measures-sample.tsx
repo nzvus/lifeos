@@ -1,6 +1,6 @@
 "use client";
 /**
- * A cibo's misure changed in place, as its box in the Elenco (PAT-13 R3, his §197, §241 (e)): a
+ * A food's measures changed in place, as its box in the Library (PAT-13 R3, his §197, §241 (e)): a
  * ring held turns its number into a field where it is. The one place in the
  * gallery where `e2e/edit.ts` reaches a held ring (edit-engine tasks 7, slice 25).
  */
@@ -9,8 +9,8 @@ import { PlanBox, type NutrientsData } from "@lifeos/kit";
 import { RINGS_SAMPLE } from "./samples";
 
 export function MeasuresSample() {
-  // a cibo's kcal is its macros' (no value of its own): its cell is drawn, never held, as on
-  // his Carote (measured 13 Dec); the rings are held
+  // a food's kcal is its macros' (no value of its own): its cell is drawn, never held, as on
+  // his Carrots (measured 13 Dec); the rings are held
   const [data, setData] = useState<NutrientsData>({ macros: RINGS_SAMPLE.macros });
   const save = async (key: string, n: number) => {
     setData((d) => ({

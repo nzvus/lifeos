@@ -37,7 +37,7 @@ describe("creatine stores day by day (FOOD-40)", () => {
     const c = creatineOn(october, "2026-11-03", 72)!;
     expect(c.history).toHaveLength(14);
     expect(c.history.at(-1)).toBe(c.stores);
-    // in calo da 10 giorni: each of the last ten under the one before
+    // in calo da 10 days: each of the last ten under the one before
     expect(c.history.slice(-10).every((v, k, a) => k === 0 || v < a[k - 1]!)).toBe(true);
   });
 });

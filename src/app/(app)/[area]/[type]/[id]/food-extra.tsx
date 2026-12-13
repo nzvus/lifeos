@@ -1,7 +1,7 @@
 /**
- * A cibo's own sections on the generic ObjectPage (PAT-30; change 2026-11-07-food-meal), built
- * from its specialisation `core/food` (model.md §8): its voto per 100 kcal (FD-50) and «Così
- * appare» under its values, its Marche (levels, FD-01) and «In casa» as parts, the saved pasti
+ * A food's own sections on the generic ObjectPage (PAT-30; change 2026-11-07-food-meal), built
+ * from its specialisation `core/food` (model.md §8): its score per 100 kcal (FD-50) and «Così
+ * appare» under its values, its Brands (levels, FD-01) and «In casa» as parts, the saved meals
  * that use it. Its label values are the registry's fields, edited in place by the page.
  */
 import { Box, F, List, Nutrients, type FormFieldSpec } from "@lifeos/kit";
@@ -53,7 +53,7 @@ export const foodExtra: Build = async (db, owner, id, query) => {
     readFoodFormats(db, owner, id, today),
     readTargetsFor(db, owner, today, today, clock),
     readMicroTargets(db, owner, today),
-    // its own and every cibo's, for «Valore per euro»'s reference (his Q-55 (a), §325)
+    // its own and every food's, for «Valore per euro»'s reference (his Q-55 (a), §325)
     readFoodEstimates(db, owner, [...new Set([id, ...choiceIds(foods)])], foods),
     readPantry(db, owner, today, new Date()),
   ]);
@@ -283,8 +283,8 @@ export const foodExtra: Build = async (db, owner, id, query) => {
       page.meals.length === 0 ? (
         <p className="k-help">{w.usedIn.none}</p>
       ) : (
-        // Each pasto is the row every list draws, its value how much of this cibo it has; a tap
-        // opens the pasto (PAT-30 level 0; target.md B4).
+        // Each meal is the row every list draws, its value how much of this food it has; a tap
+        // opens the meal (PAT-30 level 0; target.md B4).
         <List label={w.usedIn.list}>
           {page.meals.map((m) => (
             <Box

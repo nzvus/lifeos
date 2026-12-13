@@ -1,4 +1,4 @@
-// PAT-108, VIS-111 (types-left task 8, movimento task 7): a voce on the door shows no sentence
+// PAT-108, VIS-111 (types-left task 8, movimento task 7): an entry on the door shows no sentence
 // and no pill — every fact a tile of its box or in its panel, said once (rule 03).
 import { describe, expect, it } from "vitest";
 import type { DayItem } from "@/core/day";
@@ -49,7 +49,7 @@ describe("a voce's line after its rows (PAT-108, VIS-111)", () => {
     const f = face(trip);
     expect(f).not.toHaveProperty("meta");
     expect(f).not.toHaveProperty("pills");
-    // its modo and its nota are in its box: a tile and a band
+    // its way and its note are in its box: a tile and a band
     const d = details(trip);
     expect(d.stats.map((s) => s.label)).toContain("Modo");
     expect(d.voce.note).toBe("con la pioggia");
@@ -82,7 +82,7 @@ describe("a voce's line after its rows (PAT-108, VIS-111)", () => {
     const stai = item("checkin", { values: { mood: "4", energy: "3" } });
     expect(rowValue(stai)).toBe("4/5");
     expect(face(stai).value).toBe("4/5");
-    // a number's row says nothing here: the type's own line does (passi, a pesata)
+    // a number's row says nothing here: the type's own line does (steps, a weighIn)
     expect(rowValue(item("steps", { values: { steps: "9000" } }))).toBeNull();
     expect(rowValue(item("trip", { values: { distanceKm: "3" } }))).toBeNull();
   });
@@ -109,7 +109,7 @@ describe("a voce's line after its rows (PAT-108, VIS-111)", () => {
 
 describe("no raw field on a box (PAT-81; types-left weak point 4, «Tags book»)", () => {
   it("every field of a built-in type a box can show has its word", () => {
-    // what `details` hands as a tile: a pasto's and the water's box are their own
+    // what `details` hands as a tile: a meal's and the water's box are their own
     const bare = reg.all
       .filter((k) => !["meal", "water"].includes(k.key))
       .flatMap((k) =>

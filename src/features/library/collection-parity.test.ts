@@ -1,6 +1,6 @@
 /**
  * One collection (MOD-66, PAT-42): before any list moves onto the kit's engine, it orders his
- * things exactly as the two it replaces — the Elenco's `listRows` (every key, both ways) and the
+ * things exactly as the two it replaces — the Library's `listRows` (every key, both ways) and the
  * add's `rankNow` («Adesso», preferiti first). Random lists, a fixed seed; nothing typed (the
  * matcher changes on purpose, PAT-41, Q-287 (a)).
  */

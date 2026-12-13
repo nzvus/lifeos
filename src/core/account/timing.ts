@@ -1,6 +1,6 @@
 /**
  * core/account/timing.ts — the two timing settings (reframe §11, his 20 Nov): the slack that
- * still counts as «adesso», and what a past previsto becomes. Kept in `settings.prefs.timing`,
+ * still counts as «adesso», and what a past planned becomes. Kept in `settings.prefs.timing`,
  * so they need no column; read with defaults (`timingOf`).
  */
 import type { Db } from "../db/db";

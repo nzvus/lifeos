@@ -1,9 +1,9 @@
 /**
- * features/progress/period.ts — Andamento's «Il periodo» (V-06, first part):
- * the same Nutrients as Oggi's day, averaged over the days of a range that
+ * features/progress/period.ts — Progress's «Il periodo» (V-06, first part):
+ * the same Nutrients as Today's day, averaged over the days of a range that
  * have something eaten (an empty day is not a day of eating nothing), and
  * one row per day: its kcal against its target. Pure: the page gives each
- * day's Nutrients as Oggi computes them.
+ * day's Nutrients as Today computes them.
  */
 import { F, type NutrientsData } from "@lifeos/kit";
 
@@ -53,7 +53,7 @@ export function period(days: readonly PeriodDay[]): {
  * pagine»): every number averaged — kcal, each macro and each of its kinds,
  * each limit, each micro —, the zones and the words of the last day (the
  * targets the period ends with), the sources summed. So the period's panel
- * is Oggi's, read over days.
+ * is Today's, read over days.
  */
 export function meanNutrients(all: readonly NutrientsData[]): NutrientsData {
   const last = all.at(-1)!;

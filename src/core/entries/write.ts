@@ -28,7 +28,7 @@ const INSTANT = new Set(
 
 /**
  * The time decides the state (MOD-15 as amended, reframe §11; his 15 and 20 Nov): after now + the
- * slack a voce is previsto, at now or before it is fatto, whatever the form said. Saltato is kept.
+ * slack an entry is planned, at now or before it is done, whatever the form said. Skipped is kept.
  */
 export function statusAt<S extends "planned" | "done" | "skipped">(
   status: S,
@@ -46,7 +46,7 @@ export async function createEntry(
   e: CheckedEntry,
   now: Date = new Date(),
 ): Promise<string> {
-  // A voce a ritmo writes (blockId) keeps its previsto: only what he typed takes its state from
+  // An entry a ritmo writes (blockId) keeps its planned: only what he typed takes its state from
   // the time.
   const slack = e.blockId ? null : (await readTiming(db, owner)).slackMin;
   return db.transaction(async (tx) => {
@@ -169,7 +169,7 @@ export async function setEntryStatus(
 }
 
 /**
- * A voce with no object gets one (a meal of foods saved as a pasto, as «Salva anche come
+ * An entry with no object gets one (a meal of foods saved as a meal, as «Salva anche come
  * pasto» does on the composer): only when it has none; false when not his or already held.
  */
 export async function linkEntryItem(
@@ -194,7 +194,7 @@ export async function linkEntryItem(
 }
 
 /**
- * A voce ticked done keeps the planned time it moved from (`plannedStart`): this swaps the
+ * An entry ticked done keeps the planned time it moved from (`plannedStart`): this swaps the
  * two, so «tieni le 20:00» puts the planned time back while it stays done, and the same call
  * again undoes it (his 14 Nov: «al momento della conferma… poter decidere se effettivamente
  * sovrascrivere o meno»). Returns the time it now has (ISO), or null with nothing to swap.
@@ -242,7 +242,7 @@ export async function swapPlannedStart(
 }
 
 /**
- * The day's reading of a running total (passi, BD-40) at `at`, if any: its live done entry at
+ * The day's reading of a running total (steps, BD-40) at `at`, if any: its live done entry at
  * that very minute, or — `at` null — the closing one, with no hour. A reading is the count at
  * its minute: a new count for the same minute replaces it (two taps in one minute would be
  * two readings with no order between them); a count at another minute is a reading of its
@@ -354,9 +354,9 @@ export async function moveEntry(
 }
 
 /**
- * A live voce's nota typed in its band (PAT-13; Q-387 (a): the old page's last doors move into the
- * box). Trimmed; "" takes it away; longer than `NOTE_MAX` refused. Answers the nota it had ("" for
- * none), for «Annulla»; undefined when nothing changed (not his, no such voce, too long).
+ * A live entry's note typed in its band (PAT-13; Q-387 (a): the old page's last doors move into the
+ * box). Trimmed; "" takes it away; longer than `NOTE_MAX` refused. Answers the note it had ("" for
+ * none), for «Annulla»; undefined when nothing changed (not his, no such entry, too long).
  */
 export async function setEntryNote(
   db: Db,
@@ -403,11 +403,11 @@ async function timesOf(
 }
 
 /**
- * A live voce at another minute of its own day (his §241 (j): «nella timeline devi avere modo di
- * modificare l'orario»; ACT on OBJ voce, PAT-13), `minute` its wall clock 0…1439, or with no
+ * A live entry at another minute of its own day (his §241 (j): «nella timeline devi avere modo di
+ * modificare l'orario»; ACT on OBJ entry, PAT-13), `minute` its wall clock 0…1439, or with no
  * time (null: «Senza orario»). Its
- * end moves with it, its day stays; the time decides the state again (MOD-15), saltato kept.
- * Answers the minute it had (null: none), for «Annulla»; undefined when there is no such voce.
+ * end moves with it, its day stays; the time decides the state again (MOD-15), skipped kept.
+ * Answers the minute it had (null: none), for «Annulla»; undefined when there is no such entry.
  */
 export async function setEntryTime(
   db: Db,
@@ -439,7 +439,7 @@ export async function setEntryTime(
 }
 
 /**
- * One end of a span (a sonno's bed or wake, Q-387 (a) «sleep's times as the rail's time»): its
+ * One end of a span (a sleep's bed or wake, Q-387 (a) «sleep's times as the rail's time»): its
  * wall-clock minute (0…1439) placed against the other end — a bed the latest instant before the
  * wake, a wake the first after the bed — so a span is always under a day and a night crosses
  * midnight by itself. Its day stays. Answers the minute it had, for «Annulla»; undefined when
@@ -538,8 +538,8 @@ async function writeLines(
 }
 
 /**
- * One more line on a live eaten voce, where it shows (his §261: «come nell'elenco»), with the
- * values its food has now (a new line's snapshot, ADR-0007); only this voce changes. Answers the
+ * One more line on a live eaten entry, where it shows (his §261: «come nell'elenco»), with the
+ * values its food has now (a new line's snapshot, ADR-0007); only this entry changes. Answers the
  * new line's id; undefined when not his or not eaten.
  */
 export async function addEntryLine(
@@ -564,7 +564,7 @@ export async function addEntryLine(
 }
 
 /**
- * A line of a live eaten voce, its voce locked, with its snapshot per 100 (ADR-0007), and the
+ * A line of a live eaten entry, its entry locked, with its snapshot per 100 (ADR-0007), and the
  * filters to take both away; undefined when not his or not eaten. Reads only.
  */
 async function lineAndSnapshot(tx: Tx, owner: Owner, id: string, lineId: string) {
@@ -584,7 +584,7 @@ async function lineAndSnapshot(tx: Tx, owner: Owner, id: string, lineId: string)
 }
 
 /**
- * A line taken out of a live eaten voce (his §261). Answers the line as it was, its own snapshot
+ * A line taken out of a live eaten entry (his §261). Answers the line as it was, its own snapshot
  * included, so «Annulla» puts back exactly that (`addEntryLine`); undefined when nothing changed.
  */
 export async function removeEntryLine(
@@ -611,7 +611,7 @@ export async function removeEntryLine(
   });
 }
 
-/** What a line is on its marca: its ids, name, unit and snapshot per 100 (ADR-0007). */
+/** What a line is on its brand: its ids, name, unit and snapshot per 100 (ADR-0007). */
 export type LineBrand = {
   itemId: string;
   productId: string | null;
@@ -622,10 +622,10 @@ export type LineBrand = {
 };
 
 /**
- * A line of a live eaten voce moved to another marca and pack of the same cibo (Q-238 (a)): its
+ * A line of a live eaten entry moved to another brand and pack of the same food (Q-238 (a)): its
  * ids, name, unit and its whole snapshot replaced by `to`'s, its quantity and place kept; only
- * this voce changes. Answers what it was, for «Annulla» (the same call with it); undefined when
- * not his, not eaten, or `to` is another cibo.
+ * this entry changes. Answers what it was, for «Annulla» (the same call with it); undefined when
+ * not his, not eaten, or `to` is another food.
  */
 export async function setEntryLineBrand(
   db: Db,
@@ -691,9 +691,9 @@ export async function setEntryServings(
 }
 
 /**
- * One line's quantity of a live eaten voce changed where it shows (his §261: «modificare le
- * quantità degli ingredienti anche nella timeline… come nell'elenco»): only this voce, its
- * snapshot kept (ADR-0007, FD-93) — the pasto it came from does not change. 0 < quantity ≤ 5000.
+ * One line's quantity of a live eaten entry changed where it shows (his §261: «modificare le
+ * quantità degli ingredienti anche nella timeline… come nell'elenco»): only this entry, its
+ * snapshot kept (ADR-0007, FD-93) — the meal it came from does not change. 0 < quantity ≤ 5000.
  * Answers the quantity it had, for «Annulla»; undefined when nothing changed.
  */
 export async function setEntryLineQuantity(
@@ -721,7 +721,7 @@ export async function setEntryLineQuantity(
 }
 const LINE_MAX = 5000;
 
-/** One line of a live eaten voce, its voce locked: the line's filter, or undefined. */
+/** One line of a live eaten entry, its entry locked: the line's filter, or undefined. */
 async function lockedLine(tx: Tx, owner: Owner, id: string, lineId: string) {
   const kind = await lockedKind(tx, owner, id);
   if (!kind || !isEaten(kind)) return undefined;

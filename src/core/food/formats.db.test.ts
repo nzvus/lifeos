@@ -8,7 +8,7 @@ import { readFoodChoices, readFoodFormats, readPacks } from "./catalog";
 import { createFormat, joinPack, readFoodByBarcode, setPackSize } from "./edit";
 import { act } from "../verbs";
 
-// objects.md §8 test 4: his Gnocchi Nonna Mia, two formats, two prices per kg.
+// objects.md §8 test 4: his Gnocchi Grandma Mia, two formats, two prices per kg.
 describe("a food's formats and their price per kg (ADR-0055, ADR-0060)", () => {
   let db: Db;
   let close: () => Promise<void>;
@@ -157,7 +157,7 @@ describe("a food's formats and their price per kg (ADR-0055, ADR-0060)", () => {
       barcode: "8001234567890",
     });
     expect(fmt).not.toBeNull();
-    // the same size again on this marca: refused in words, never a crash (his §317)
+    // the same size again on this brand: refused in words, never a crash (his §317)
     expect(
       await createFormat(db, a, brand!.id, {
         name: "500 g",
@@ -196,7 +196,7 @@ describe("a food's formats and their price per kg (ADR-0055, ADR-0060)", () => {
     await db
       .insert(s.catalogValues)
       .values({ userId: a.id, itemId: elsewhere, field: "size", num: "1000" });
-    // the wrong way round, another marca's pack, another owner: refused, nothing moved
+    // the wrong way round, another brand's pack, another owner: refused, nothing moved
     expect(await joinPack(db, a, sized!, sizeless!)).toBe("not twins");
     expect(await joinPack(db, a, sizeless!, elsewhere)).toBe("not twins");
     const other = { id: "00000000-0000-0000-0000-000000000000" } as never;

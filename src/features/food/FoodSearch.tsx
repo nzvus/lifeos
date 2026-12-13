@@ -1,9 +1,9 @@
 "use client";
 /**
  * The food composer's search (PAT-41, PAT-62; change 2026-11-07-food-meal): the kit's `Find`.
- * Ingredienti: one row per food (its brands are aliases), so a brand shows only when the words
+ * Ingredients: one row per food (its brands are aliases), so a brand shows only when the words
  * typed name it («passata mutti» adds the Mutti one, as `collapseBrands` did); at rest the most
- * eaten (FD-93). Pasti: his saved meals, each base with its variants. Beside it the barcode;
+ * eaten (FD-93). Meals: his saved meals, each base with its variants. Beside it the barcode;
  * when nothing matches, «Crea «…»».
  */
 import { find, Find, F, Glyph, type FindItem } from "@lifeos/kit";

@@ -2,8 +2,8 @@
  * A session as its instrument (his §272–§285; target §8.4 (5), PAT-106, MOD-62): shut, the
  * minutes' tile filled to the exercises done of those it holds; open, the fill grown below as the
  * session's cube (`features/training/session-cube.ts`), its sets and reps drawn in its cuts. A
- * sessione not fatto with no serie yet draws the same cube, every proposed serie dashed, and says
- * its expected minutes in the head (Q-407 (a)). Null for a fatto one with no working set.
+ * session not done with no set yet draws the same cube, every proposed set dashed, and says
+ * its expected minutes in the head (Q-407 (a)). Null for a done one with no working set.
  */
 import {
   F,
@@ -21,22 +21,22 @@ export type Grown = {
   gauge: NonNullable<BoxEntry["gauge"]>;
   /** The head's value, when the type's own line does not say it (a come stai's «5/5»). */
   value?: string;
-  /** Its value grown as an Andamento… */
+  /** Its value grown as a Progress… */
   at?: ProgressData;
   /** …or as an activity's cube (PAT-106). */
   cube?: CubeData;
   /** …or as a reach over time, its goal a band (Q-183 (a)). */
   trend?: TrendData;
-  /** Its members as tiles, under the voto (his §281: one sideways row). */
+  /** Its members as tiles, under the score (his §281: one sideways row). */
   facts?: Fact[];
 };
 
 export function sessionGrown(
   i: DayItem,
   cube: CubeData | undefined,
-  /** Its scheda's sessions over time: the chart in place of «Nel tempo» (VIS-115, Q-182 (a)). */
+  /** Its routine's sessions over time: the chart in place of «Nel tempo» (VIS-115, Q-182 (a)). */
   trend?: SessionTrend | null,
-  /** A scheda of the day's expected minutes (`readSessionViews`). */
+  /** A routine of the day's expected minutes (`readSessionViews`). */
   minutes?: number | null,
 ): Grown | null {
   const ex = i.children;
@@ -56,7 +56,7 @@ export function sessionGrown(
   };
 }
 
-/** Volume (dashed, as the esercizio's) · Voto, 7 · 30 · 90 (VIS-115). */
+/** Volume (dashed, as the exercise's) · Score, 7 · 30 · 90 (VIS-115). */
 function trendOf(t: SessionTrend, glyph: TrendData["glyph"]): TrendData {
   const w = training.routine.chart;
   return {

@@ -32,7 +32,7 @@ export function idleSteps(
   const work = cycle.steps.filter((s) => !isRest(s));
   const from = done.filter((o) => o.day >= cycle.start);
   return work.flatMap((step) => {
-    // a step that shares a key with this one is done by the same voce: not «another»
+    // a step that shares a key with this one is done by the same entry: not «another»
     const rest = work.filter((s) => !s.keys.some((k) => step.keys.includes(k)));
     const kinds = new Set(rest.map((s) => [...s.keys].sort().join("+"))).size;
     if (kinds === 0) return [];

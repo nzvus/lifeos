@@ -2,7 +2,7 @@
 // A round reaches its states by taps no address reaches (`ui-check --pages` cannot), so the
 // same siblings measure runs here, on each state, right before its photo, and each piece of a
 // sideways row is compared with the same piece in the `/kit` gallery (`piecesOff`: one piece,
-// one look — its height, border, ground, fill, voto); the findings print
+// one look — its height, border, ground, fill, score); the findings print
 // with the photo's name and the run ends with exit 1 while any is left.
 //
 // usage, in a round's script (folder under LIFEOS/review/<day>/<round>/):

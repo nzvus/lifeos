@@ -72,7 +72,7 @@ describe("a line's estimates: its marca's own first, else its cibo's (PAT-17, R-
   });
 });
 
-// Q-332 (a), Q-331 (a): a riga's saved stati apply to what is read from its cibo (micros)
+// Q-332 (a), Q-331 (a): a line's saved preps apply to what is read from its food (micros)
 describe("a line's estimates with its saved stati (FD-96)", () => {
   const potatoes = { group: "tubers", vitC: "20", folate: "10", edible: "83" };
 
@@ -92,7 +92,7 @@ describe("a line's estimates with its saved stati (FD-96)", () => {
     const values = { "stato.parteEdibile": "100", "stato.lessato": "1" };
     const est = lineEstimates({ itemId: "p", values }, new Map([["p", own]]));
     expect(Number(est!["vitC"])).toBeCloseTo(10, 4);
-    // folate: no own factor, the gruppo's 75 %
+    // folate: no own factor, the group's 75 %
     expect(Number(est!["folate"])).toBeCloseTo(7.5, 4);
   });
 
@@ -101,7 +101,7 @@ describe("a line's estimates with its saved stati (FD-96)", () => {
     const named = { ...potatoes, "@name": "Patate" };
     const est = lineEstimates({ itemId: "p", values }, new Map([["p", named]]));
     expect(Number(est!["vitC"])).toBeCloseTo(10, 4);
-    // the name is the cibo's, never its marca's
+    // the name is the food's, never its brand's
     const brand = lineEstimates(
       { itemId: "p", productId: "m", values },
       new Map<string, Record<string, string>>([

@@ -112,13 +112,13 @@ export async function readClock(
     roleBounds: roleBoundsOf(set?.prefs ?? {}),
     // The person's weights for the scores (V-16), read with the rest of prefs.
     weights: weightsOf(set?.prefs ?? {}),
-    // The slack and what a past previsto becomes (reframe §11).
+    // The slack and what a past planned becomes (reframe §11).
     timing: timingOf(set?.prefs),
     // His numbers of «preferito» and «disusato» (Q-315 (a)).
     use: useRuleOf(set?.prefs),
     // His gym's dumbbells (Q-361 (a)).
     rack: rackOf(set?.prefs),
-    // The pairs he said are not doppioni (ADR-0060 f): the Elenco's count, no second read.
+    // The pairs he said are not duplicates (ADR-0060 f): the Library's count, no second read.
     notTwins: notTwinsOf(set?.prefs),
   };
 }
@@ -152,7 +152,7 @@ export async function readDay(
 
 /**
  * Every day from `from` to `to` (inclusive) with one set of queries, each
- * day's rows as `readDay` gives them: Andamento's ranges read 30 or 90 days
+ * day's rows as `readDay` gives them: Progress's ranges read 30 or 90 days
  * without 90 round trips. The clock, when the caller already read it in
  * this request, is not read again; else it is read beside the entries.
  */
@@ -180,7 +180,7 @@ export async function readDays(
       ),
     readUserKinds(db, owner),
   ]);
-  // A previsto whose day is over and was never done shows as his setting says (saltato by
+  // A planned whose day is over and was never done shows as his setting says (skipped by
   // default · da confermare · confermato): derived here, never stored (reframe §11, §14).
   const today = logicalDay(new Date(), clock);
   const policy = timing.pastPlanned;

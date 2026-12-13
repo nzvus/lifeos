@@ -41,7 +41,7 @@ export function ObjectView({
   title: string;
   meta: string;
   fields: readonly ObjectField[];
-  /** A type's own sections (its specialisation): a judgement of its values (a food's voto),
+  /** A type's own sections (its specialisation): a judgement of its values (a food's score),
    *  its parts, its progress, where it is used. */
   summary?: ReactNode;
   /** ObjectPage's `first` and `fold` (a ciclo: «Questa volta» first, «Regole» folded). */

@@ -1,8 +1,8 @@
 "use client";
 /**
- * The barcode band in a cibo's box (his §226–§228; kit `BarcodeBand`): a code typed, read by the
- * camera or from a photo is asked — one of his cibi opens in the Elenco; one Open Food Facts
- * knows can become a marca of this cibo, or the new cibo itself (K2); nothing found turns the field red. Undo of a marca
+ * The barcode band in a food's box (his §226–§228; kit `BarcodeBand`): a code typed, read by the
+ * camera or from a photo is asked — one of his foods opens in the Library; one Open Food Facts
+ * knows can become a brand of this food, or the new food itself (K2); nothing found turns the field red. Undo of a brand
  * added: its own box («Elimina»).
  */
 import { useCallback, useEffect, useRef, useState, type ComponentProps } from "react";
@@ -20,15 +20,15 @@ export type BarcodeAnswer =
   | { status: "error" }
   | { status: "bad" };
 
-/** What a code would make of a cibo's box (Q-464 (P1)): its row and its box, nothing written. */
+/** What a code would make of a food's box (Q-464 (P1)): its row and its box, nothing written. */
 export type CodeOffer =
   { row: LibraryRow; view: FoodView; key: string; taken: boolean } | { say: string };
 
 type CodeBandProps = {
-  /** The cibo whose box holds the band; none in a new one (K2). */
+  /** The food whose box holds the band; none in a new one (K2). */
   foodId?: string;
   lookup: (code: string) => Promise<BarcodeAnswer>;
-  /** What a product Open Food Facts found becomes: a marca of this cibo, or the new cibo. */
+  /** What a product Open Food Facts found becomes: a brand of this food, or the new food. */
   make: {
     label: string;
     run: (code: string) => Promise<{ ok: boolean; say: string }>;

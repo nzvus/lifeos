@@ -1,22 +1,22 @@
 /**
- * A riga's marca · confezione as the kit's choice tiles (PAT-111, Q-292 (a), Q-409 (c)): one
- * builder for a day's riga and a saved pasto's in the Elenco (his 5 Dec, W-146: «perché non lo
+ * A line's brand · confezione as the kit's choice tiles (PAT-111, Q-292 (a), Q-409 (c)): one
+ * builder for a day's line and a saved meal's in the Library (his 5 Dec, W-146: «perché non lo
  * fai esattamente uguale alla timeline? … unifica il codice e i comportamenti di tutto»). Pure.
  */
 import { brandTint, F, type ChoiceOption, type ChoiceSort } from "@lifeos/kit";
 import { food } from "@/i18n/food";
 
 /**
- * A cibo's choices: each marca with its confezioni. No voto on a choice (his 5 Dec night: «è
- * ripetitivo perché sta sopra»): a pick changes the riga's own voto, right above.
+ * A food's choices: each brand with its packs. No score on a choice (his 5 Dec night: «è
+ * ripetitivo perché sta sopra»): a pick changes the line's own score, right above.
  */
 export type BrandChoices = {
   marche: readonly {
     id: string;
     name: string;
     /**
-     * Archived or deleted since a riga named it (MOD-20): no choice any more — shown only on
-     * the riga that has it, so the day keeps its name.
+     * Archived or deleted since a line named it (MOD-20): no choice any more — shown only on
+     * the line that has it, so the day keeps its name.
      */
     gone?: true;
     /** Each confezione with its price in cents and its size, when known. */
@@ -34,7 +34,7 @@ export type BrandChoices = {
 export const brandPick = (product: string | null, pack: string | null) =>
   (product ?? "") + "|" + (pack ?? "");
 
-/** A value back to its marca and confezione. */
+/** A value back to its brand and confezione. */
 export function brandOf(value: string): { product: string | null; pack: string | null } {
   const [p, f] = value.split("|");
   return { product: p || null, pack: f || null };
@@ -47,8 +47,8 @@ export const brandSorts = (): ChoiceSort[] => [
 
 /**
  * The tiles: «Nessuna marca», then each confezione as «confezione · marca» (the size first: a cut
- * name still tells two apart) in its marca's colour, a lighter shade per confezione, with its
- * price and € a kg (or a l); a bare marca only where it is this riga's own (`value`).
+ * name still tells two apart) in its brand's colour, a lighter shade per confezione, with its
+ * price and € a kg (or a l); a bare brand only where it is this line's own (`value`).
  */
 export function brandOptions(
   b: BrandChoices,
@@ -76,7 +76,7 @@ export function brandOptions(
       ...(f ? { values: { perKg } } : {}),
     };
   };
-  // each marca's colour by the order of the marche's ids, as its tile in the Elenco
+  // each brand's colour by the order of the brands's ids, as its tile in the Library
   // (one that is gone has no colour and takes no place among them)
   const order = b.marche
     .filter((m) => !m.gone)
@@ -90,7 +90,7 @@ export function brandOptions(
       ...[tile(m.id, null, m.name, tintOf(m))].filter((o) => o.value === value),
       // € a kg (or a l): cents per gram × 1000 / 100
       ...m.packs
-        // one that is gone only where it is this riga's own
+        // one that is gone only where it is this line's own
         .filter((k) => !(m.gone || k.gone) || brandPick(m.id, k.id) === value)
         .map((k) =>
           tile(

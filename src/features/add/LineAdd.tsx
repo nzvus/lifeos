@@ -1,10 +1,10 @@
 "use client";
 /**
- * A pasto's «+ ingrediente» (PAT-109; W-117 «va uniformato tutto»): the kit's `AddTile` with the
- * add's own cibi, ranked «Adesso» (PAT-42), each result the riga it becomes — name · what a tap
- * adds · voto, the riga's own cells, no box in the box (Q-291 (a), Q-272 (a), VIS-04). One piece
- * for every place a riga is added: a voce's open box on Oggi, a pasto's band and a new pasto's
- * first cibo in the Elenco (one-collection tasks 6b). The place adds only what is its own: what a
+ * A meal's «+ ingrediente» (PAT-109; W-117 «va uniformato tutto»): the kit's `AddTile` with the
+ * add's own foods, ranked «Adesso» (PAT-42), each result the line it becomes — name · what a tap
+ * adds · score, the line's own cells, no box in the box (Q-291 (a), Q-272 (a), VIS-04). One piece
+ * for every place a line is added: an entry's open box on Today, a meal's band and a new meal's
+ * first food in the Library (one-collection tasks 6b). The place adds only what is its own: what a
  * pick does.
  */
 import { useEffect, useState } from "react";
@@ -18,8 +18,8 @@ import { food } from "@/i18n/food";
 const W = add.inPlace;
 
 /**
- * The riga's own cells (Q-291 (a), Q-272 (a)): name · what a tap adds · voto, as the riga it
- * becomes — no box in the box. Also a pasto offered as a genitore inside a pasto's box (Q-380 (a)).
+ * The line's own cells (Q-291 (a), Q-272 (a)): name · what a tap adds · score, as the line it
+ * becomes — no box in the box. Also a meal offered as a parent inside a meal's box (Q-380 (a)).
  */
 export function LineCells({
   name,
@@ -66,14 +66,14 @@ export function LineAdd({
   search = food.meal.ingredients.find,
 }: {
   cibi: readonly LineFood[];
-  /** The minute its cibi are ranked for: the voce's own time; none, now. */
+  /** The minute its foods are ranked for: the entry's own time; none, now. */
   rankAt?: number | undefined;
   onPick: (c: LineFood) => void;
   /** Shut by the place's own «+» (it unmounts it). */
   onClose: () => void;
-  /** The cibi on their way (read when it opens), or a pick on its way. */
+  /** The foods on their way (read when it opens), or a pick on its way. */
   busy?: boolean;
-  /** The search's words: «Cerca un ingrediente», or the first cibo of a new pasto. */
+  /** The search's words: «Cerca un ingrediente», or the first food of a new meal. */
   search?: string;
 }) {
   const at = rankAt ?? nowMinute();
@@ -105,17 +105,17 @@ export function LineAdd({
         none: W.none,
       }}
       onClose={onClose}
-      // a new cibo is made in the Elenco's cibi (its head makes in place)
+      // a new food is made in the Library's foods (its head makes in place)
       makeHref="/cibo/elenco?vista=cibi"
     />
   );
 }
 
-/** What a place that reads its cibi on open is given: the read (`VerbServer.food.lines`). */
+/** What a place that reads its foods on open is given: the read (`VerbServer.food.lines`). */
 export type ReadLines = () => Promise<{ cibi: LineFood[]; rankAt: number }>;
 
 /**
- * `LineAdd` where the page did not send the cibi (the Elenco, W-10): mounted when «+» opens it,
+ * `LineAdd` where the page did not send the foods (the Library, W-10): mounted when «+» opens it,
  * it reads them then, busy until they come (as a box reads its details on open).
  */
 export function LineAddRead({

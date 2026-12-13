@@ -1,10 +1,10 @@
 "use client";
 /**
- * A scheda's box in the Elenco (PAT-30 level 1; W-129 (24), his 7 Dec: «Uniformare le
+ * A routine's box in the Library (PAT-30 level 1; W-129 (24), his 7 Dec: «Uniformare le
  * visualizzazioni delle voci delle sessioni e esercizi nell elenco… Andrebbe tutto conformato sia
  * nella sessione live, sia nella timeline, sia nell elenco»): shut, its row; open, the row of its
- * sessioni — one picked, its last at first, as an esercizio's — and that sessione as the gym draws
- * it (`useReadGround`: the esercizi's chips, the card), with its voto. Read on open (W-10).
+ * sessions — one picked, its last at first, as an exercise's — and that session as the gym draws
+ * it (`useReadGround`: the exercises's chips, the card), with its score. Read on open (W-10).
  */
 import { F, PlanBox, SHUT_ROW, type BoxEntry } from "@lifeos/kit";
 import { planBox } from "@/features/box/plan";
@@ -20,9 +20,9 @@ export function RoutinePlanBox({
   onOpen,
 }: {
   entry: BoxEntry;
-  /** Its esercizi by name: what it opens to before a sessione is read, or with none. */
+  /** Its exercises by name: what it opens to before a session is read, or with none. */
   exercises: readonly string[];
-  /** Its sessioni and the picked one's ground, read when it opens or one is picked. */
+  /** Its sessions and the picked one's ground, read when it opens or one is picked. */
   onOpen?: (sessionId?: string) => Promise<RoutineView | null>;
 }) {
   const { open, setOpen, pick, view } = usePickedView<RoutineView>(onOpen, {
@@ -40,7 +40,7 @@ export function RoutinePlanBox({
       entry={shown}
       onOpened={setOpen}
       {...planBox("routine", {
-        // its esercizi by name only while no sessione draws them as chips (rule 03)
+        // its exercises by name only while no session draws them as chips (rule 03)
         doors: ground ? {} : { exercises: { words: [...exercises] } },
         instruments: view
           ? [
@@ -49,7 +49,7 @@ export function RoutinePlanBox({
                 key: "sessions",
                 pick: {
                   items: [
-                    // what it will ask next time, every serie still to do (Q-435 (a))
+                    // what it will ask next time, every set still to do (Q-435 (a))
                     { key: NEXT, label: training.routine.next },
                     ...view.sessions.map((s) => ({
                       key: s.id,

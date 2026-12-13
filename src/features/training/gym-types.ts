@@ -1,5 +1,5 @@
 /**
- * Palestra's data (PAT-63, TR-07): a saved set, an esercizio as the screen reads it, the
+ * Gym's data (PAT-63, TR-07): a saved set, an exercise as the screen reads it, the
  * server actions it is handed, the clock's phase. Split from Gym.tsx.
  */
 import type { ProposedSet } from "@/core/training/plan";
@@ -18,7 +18,7 @@ export type DoneSet = {
   restBeforeS: number | null;
   /** When it ended (epoch ms): a reload resumes the rest after the last set. */
   endedAt: number | null;
-  /** When it began: a serie taken off is put back with its own times («Annulla», Q-417 (a)). */
+  /** When it began: a set taken off is put back with its own times («Annulla», Q-417 (a)). */
   startedAt?: number | null;
   /** One side at a time (TR-13): stored as two rows, sx then dx — when sx ended and dx began. */
   sides?: Sides | null;
@@ -53,7 +53,7 @@ export type GymExercise = {
   lastSets: { reps: number | null; loadKg: string | null }[];
   /** The most reps he did at each load before today, by `loadKey` (TR-23). */
   records: Record<string, number>;
-  /** The reps he loses from one serie to the next at one load (Q-429 (a), `learntDrop`). */
+  /** The reps he loses from one set to the next at one load (Q-429 (a), `learntDrop`). */
   dropReps: number;
   /** The rest after a working set, and where it comes from in words. */
   restS: number;
@@ -61,9 +61,9 @@ export type GymExercise = {
   /** Unilateral: one side's seconds and the change between sides. */
   sideS: number | null;
   betweenS: number | null;
-  /** The seconds to get in place, counted after «Parti» and taken off the serie's end (TR-62). */
+  /** The seconds to get in place, counted after «Parti» and taken off the set's end (TR-62). */
   setupS: number;
-  /** Its time chart (VIS-115): Forza · Volume over its last 90 days, under its serie (W-111). */
+  /** Its time chart (VIS-115): Strength · Volume over its last 90 days, under its set (W-111). */
   trend?: ExerciseTrend | null;
   done: DoneSet[];
 };
@@ -89,29 +89,29 @@ export type GymActions = {
   finish: (sessionId: string) => Promise<void>;
   /** «Salta» an exercise for today (true), or put it back (false). */
   skip: (exerciseEntryId: string, skip: boolean) => Promise<boolean>;
-  /** «Togli» an esercizio from the sessione with its serie (true), or put it back (Q-417 (a)). */
+  /** «Togli» an exercise from the session with its set (true), or put it back (Q-417 (a)). */
   drop: (exerciseEntryId: string, drop: boolean) => Promise<boolean>;
   /** «Cambia»: another exercise in its place; the one it was, for «Annulla». */
   swap: (exerciseEntryId: string, exerciseId: string) => Promise<string | null>;
-  /** «Salva nella scheda»: today's exercises and order become the scheda's. */
+  /** «Salva nella scheda»: today's exercises and order become the routine's. */
   saveRoutine: (sessionId: string) => Promise<boolean>;
   /** «Riprendi»: a finished session in progress again. */
   reopen: (sessionId: string) => Promise<void>;
   /** «Elimina la sessione»: to the trash. */
   remove: (sessionId: string) => Promise<void>;
   readiness: (sessionId: string, value: number | null) => Promise<boolean>;
-  /** How many serie of a session's esercizio today (Q-379 (a)); the voto counts them. */
+  /** How many set of a session's exercise today (Q-379 (a)); the score counts them. */
   sets: (exerciseEntryId: string, value: number | null) => Promise<boolean>;
-  /** An esercizio's own rest, in seconds, kept for it (TR-07, Q-123 (a)). */
+  /** An exercise's own rest, in seconds, kept for it (TR-07, Q-123 (a)). */
   rest: (exerciseId: string, restS: number) => Promise<boolean>;
-  /** An esercizio's own setup seconds, stepped on the screen (TR-62): kept for it. */
+  /** An exercise's own setup seconds, stepped on the screen (TR-62): kept for it. */
   setup: (exerciseId: string, setupS: number) => Promise<boolean>;
 };
 
-/** TR-07: before or between (idle), a serie running, a pausa. */
+/** TR-07: before or between (idle), a set running, a pausa. */
 export type Phase =
   | { kind: "idle" }
   | { kind: "set"; from: number }
-  /** The seconds to get in place after «Parti», before the serie's clock (TR-62). */
+  /** The seconds to get in place after «Parti», before the set's clock (TR-62). */
   | { kind: "setup"; from: number; seconds: number }
   | { kind: "rest"; from: number; seconds: number; words: string };

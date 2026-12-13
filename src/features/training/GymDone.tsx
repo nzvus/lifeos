@@ -1,7 +1,7 @@
 "use client";
 /**
- * The sessione over (PAT-63, TR-07): its own box, open — the cube with the serie done, what came
- * before it (ATT-144), the voto's lowest criterion or what to add (Q-121 (a), TR-34) — and
+ * The session over (PAT-63, TR-07): its own box, open — the cube with the set done, what came
+ * before it (ATT-144), the score's lowest criterion or what to add (Q-121 (a), TR-34) — and
  * «Riprendi» at the foot. Round K drew only the live screen; this keeps the box. Split from
  * Gym.tsx.
  */
@@ -46,7 +46,7 @@ export function GymDone({
   minutes: number | null;
   count: string;
   cube: CubeData;
-  /** The esercizio the cube opens on, and its serie ringed. */
+  /** The exercise the cube opens on, and its set ringed. */
   start: string | null;
   mark: { part: string; index: number } | null;
   onPick: (key: string) => void;

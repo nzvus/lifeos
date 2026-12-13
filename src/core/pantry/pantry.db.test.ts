@@ -67,7 +67,7 @@ describe("the Dispensa from purchases, counts and logged meals", () => {
       .insert(s.catalogItems)
       .values({ userId: a.id, catalog: "format", name: "1000 ml", parentId: lidl!.id })
       .returning({ id: s.catalogItems.id });
-    // Eaten but never bought: not in the Dispensa.
+    // Eaten but never bought: not in the Pantry.
     const [oats] = await db
       .insert(s.catalogItems)
       .values({ userId: a.id, catalog: "food", name: "Avena" })

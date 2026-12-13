@@ -1,7 +1,7 @@
 "use client";
 /**
- * A voce's nota (PAT-13 R9, Q-392 (a); his W-134): a key in the actions row beside «?» and the
- * bin — empty and written — in a box as on Oggi; tapped, the row is the field. The edit check
+ * An entry's note (PAT-13 R9, Q-392 (a); his W-134): a key in the actions row beside «?» and the
+ * bin — empty and written — in a box as on Today; tapped, the row is the field. The edit check
  * (`e2e/edit.spec.ts`) measures it.
  */
 import { useState } from "react";

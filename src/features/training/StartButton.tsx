@@ -1,5 +1,5 @@
 "use client";
-/** «Inizia» (TR-07): the scheda's one primary — a session starts from it, then gym mode. */
+/** «Inizia» (TR-07): the routine's one primary — a session starts from it, then gym mode. */
 import { useTransition } from "react";
 
 export function StartButton({

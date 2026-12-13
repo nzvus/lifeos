@@ -1,5 +1,5 @@
 /**
- * core/goals/food.ts — the day's food targets are Obiettivi (MOD-42, FD-20…22, PL-61): three
+ * core/goals/food.ts — the day's food targets are Goals (MOD-42, FD-20…22, PL-61): three
  * goals hold what a dynamic target needs besides the week's expenditure and trend weight — the
  * deficit used when no weight goal sets the pace (FD-21), protein and fat in g per kg (FD-22).
  * «Rec»'s values were copied into them unchanged (drizzle/0008); a missing one takes the

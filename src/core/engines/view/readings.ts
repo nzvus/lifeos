@@ -42,7 +42,7 @@ export const RULES: Record<Reading, Rule> = {
 
 /**
  * A field's reading, or null for what is not a measure: a ref names an object (it groups, it is
- * a dimension), a time or a date places the voce, a recurrence plans it (MOD-57).
+ * a dimension), a time or a date places the entry, a recurrence plans it (MOD-57).
  */
 export function readingOf(f: Pick<Field, "type">): Reading | null {
   switch (f.type) {
@@ -101,7 +101,7 @@ export function questionOf(f: Pick<Field, "type" | "question">): Question | null
 }
 
 export type Measure = {
-  /** The field it reads; none for the voce's own span or its lines. */
+  /** The field it reads; none for the entry's own span or its lines. */
   field?: string;
   reading: Reading;
   aggregates: Aggregate["type"][];
@@ -113,7 +113,7 @@ export type Measure = {
 
 /**
  * What the engine can draw of a kind: the span of an interval (time), its fields' measures, its
- * lines (a composition), and the voce itself (presence: how many). Internal fields are the
+ * lines (a composition), and the entry itself (presence: how many). Internal fields are the
  * type's own and are left out.
  */
 export function measuresOf(k: Kind): { class: KindClass; measures: Measure[] } {
@@ -135,7 +135,7 @@ export function measuresOf(k: Kind): { class: KindClass; measures: Measure[] } {
     if (r) add(r, f);
   }
   if (k.composite) add("composition");
-  // Every voce can be counted: how many in the frame (a journal has only this).
+  // Every entry can be counted: how many in the frame (a journal has only this).
   add("presence");
   return { class: classOf(k), measures };
 }

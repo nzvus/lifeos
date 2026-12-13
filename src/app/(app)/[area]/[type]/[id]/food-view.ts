@@ -1,8 +1,8 @@
 "use server";
 /**
- * A cibo's box, read when it opens (W-10, his «l'elenco è molto lento a caricarsi»): its
- * nutrients per 100 g, «Usato in», its doubts and each marca's box — judged as the list judges
- * it (`readLibrary`, one truth: «valore» against all his priced cibi). Never for the whole list.
+ * A food's box, read when it opens (W-10, his «l'elenco è molto lento a caricarsi»): its
+ * nutrients per 100 g, «Usato in», its doubts and each brand's box — judged as the list judges
+ * it (`readLibrary`, one truth: «valore» against all his priced foods). Never for the whole list.
  */
 import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";

@@ -1,6 +1,6 @@
 "use client";
 /**
- * The kit's own drop-down in the gallery (PAT-111): a riga's marca held, its 12 marche open under
+ * The kit's own drop-down in the gallery (PAT-111): a line's brand held, its 12 brands open under
  * it — the search at the head, the current one marked, ten then «+3» («Nessuna marca» first); a
  * short choice (3) with no search. A long name at 320.
  */

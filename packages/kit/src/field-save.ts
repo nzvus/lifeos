@@ -1,7 +1,7 @@
 /**
  * A field typed in place (PAT-13): Enter or leaving saves through `save`, which answers a refusal
  * (kept in the field, marked) or null; Esc puts it back; the same value, or the text it opened with, just shuts. One for a
- * misura's number (`MisuraNumber`) and a box's title (`HoldHead`, his §241 (e)).
+ * measure's number (`MeasureNumber`) and a box's title (`HoldHead`, his §241 (e)).
  */
 import { useState, type FocusEvent, type KeyboardEvent } from "react";
 

@@ -15,7 +15,7 @@ import { onUsualBrand, readPackUses, readUsualBrand } from "./usual-brand";
 const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };
 const today = "2026-11-30";
 
-// Q-302 (a): a new riga and a pasto's new ingredient start on the marca · confezione he uses most
+// Q-302 (a): a new line and a meal's new ingredient start on the brand · confezione he uses most
 describe("a new line on his usual marca · confezione (Q-302 (a), PAT-111, MOD-51)", () => {
   let db: Db;
   let close: () => Promise<void>;
@@ -105,7 +105,7 @@ describe("a new line on his usual marca · confezione (Q-302 (a), PAT-111, MOD-5
     });
     water = await item("food", "Acqua del rubinetto");
     await value(water, "kcal", "0");
-    // his log: Lidl three times (the kilo twice), Conad once, once with no marca
+    // his log: Lidl three times (the kilo twice), Conad once, once with no brand
     await meal("2026-11-25", [{ productId: lidl, formatId: big, quantity: "60" }]);
     await meal("2026-11-26", [{ productId: lidl, formatId: big, quantity: "60" }]);
     await meal("2026-11-27", [{ productId: lidl, formatId: small, quantity: "60" }]);
@@ -126,7 +126,7 @@ describe("a new line on his usual marca · confezione (Q-302 (a), PAT-111, MOD-5
     const c = (await readFoodChoices(db, a, today)).find((x) => x.key === oats)!;
     // the last five lines: 40, 60, 60, 60, 100 → 60; its own no-marca line alone said 100
     expect(usualQty(c)?.value).toBe(60);
-    // its own count stays its own: the Elenco adds the marche's to it
+    // its own count stays its own: the Library adds the brands's to it
     expect(c.uses).toBe(1);
   });
 
@@ -176,16 +176,16 @@ describe("a new line on his usual marca · confezione (Q-302 (a), PAT-111, MOD-5
     expect(estimate!.per100).toEqual({ kcal: "1" });
   });
 
-  // W-153 (1): a cibo added to a pasto was always 100 g
+  // W-153 (1): a food added to a meal was always 100 g
   it("a pasto's new riga starts at his «Di solito», not at 100 g (MOD-51, PAT-107)", async () => {
     const foods = await readFoodChoices(db, a, today);
     expect(newLineQty(foods, oats)).toBe(60);
-    // a marca with no standard of its own: its cibo's
+    // a brand with no standard of its own: its food's
     const none = foods.map((f) =>
       f.key === oats ? f : { ...f, recent: [], lastQty: null },
     );
     expect(newLineQty(none, oats + ":" + conad)).toBe(60);
-    // a cibo no longer there: the type's default
+    // a food no longer there: the type's default
     expect(newLineQty(foods, "gone")).toBe(100);
     const mealItem = await createRecipe(db, a, "Overnight", []);
     expect(await setRecipeFood(db, a, mealItem, oats, newLineQty(foods, oats))).toBe(
@@ -208,7 +208,7 @@ describe("a new line on his usual marca · confezione (Q-302 (a), PAT-111, MOD-5
       .from(s.catalogParts)
       .where(eq(s.catalogParts.itemId, mealItem));
     expect(part!.defaults).toEqual({ preferredProduct: lidl, preferredFormat: big });
-    // he moves the ingredient to the small pack: his pick, kept when the pasto is logged
+    // he moves the ingredient to the small pack: his pick, kept when the meal is logged
     await db
       .update(s.catalogParts)
       .set({ defaults: { preferredProduct: lidl, preferredFormat: small } })

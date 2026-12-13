@@ -67,7 +67,7 @@ describe("Trend — its head (Q-250 (a))", () => {
   });
 });
 
-// Q-183 (a): the passi's 7.000–10.000 behind their line, inside its scale
+// Q-183 (a): the steps's 7.000–10.000 behind their line, inside its scale
 describe("Trend — a line's target band (Q-183 (a))", () => {
   const steps: TrendData = {
     ...d,

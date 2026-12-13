@@ -1,7 +1,7 @@
 /**
- * Palestra's rare verbs (PAT-63; §11: each under 3 % of what he does), after the key that is
- * the clock, by state — a past serie lit («Togli»; no «Rifai», his W-129 (5)), a serie running
- * («Annulla»), else the esercizio's: the ramp one warm-up more or fewer (Q-112 (a)),
+ * Gym's rare verbs (PAT-63; §11: each under 3 % of what he does), after the key that is
+ * the clock, by state — a past set lit («Togli»; no «Rifai», his W-129 (5)), a set running
+ * («Annulla»), else the exercise's: the ramp one warm-up more or fewer (Q-112 (a)),
  * skip it, change it (ACT-15, TR-35), add one. The ramp's length is the foot's tile now
  * (Q-376 (a)). The session's trash is on a held
  * chip's row (asked first, W-129 (17)) and once it is over — never beside the keys of a
@@ -16,9 +16,9 @@ const W = training.gym;
 
 export function gymVerbs(c: {
   live: boolean;
-  /** A serie is running. */
+  /** A set is running. */
   running: boolean;
-  /** A past serie is lit. */
+  /** A past set is lit. */
   fixed: boolean;
   on: {
     take: () => void;
@@ -36,23 +36,23 @@ export function gymVerbs(c: {
   if (c.fixed) return [{ key: "take", label: W.take, onClick: on.take }];
   if (!c.live) return [remove];
   if (c.running) return [{ key: "cancel", label: W.cancel, onClick: on.cancel }];
-  // later, skip, change and add live on the esercizi's row now (Q-364 (a)): `chipVerbs`;
-  // the ramp's length and the serie's count are the foot's tiles (Q-376 (a))
-  // the sessione's trash is a tile of the held chip's row (`chipVerbs`)
+  // later, skip, change and add live on the exercises's row now (Q-364 (a)): `chipVerbs`;
+  // the ramp's length and the set's count are the foot's tiles (Q-376 (a))
+  // the session's trash is a tile of the held chip's row (`chipVerbs`)
   return [];
 }
 
 /**
- * An esercizio's verbs, on its chip held (Q-364 (a), his W-34 «la funzionalità del cambio o
+ * An exercise's verbs, on its chip held (Q-364 (a), his W-34 «la funzionalità del cambio o
  * aggiunta esercizio… nella riga di selezione degli esercizi»): tiles in the row's place (rule
  * 04; his 6 Dec «i chip devono essere ben tileificati») until one is tapped or the chip is
- * tapped again (no «Chiudi», his 6 Dec) — change before its first serie (no «Dopo», his 9 Dec,
- * W-129 (32): another esercizio's chip tapped does it), then the two that take away: «Togli» the esercizio with its serie (Q-417 (a)) and
- * the sessione's trash (W-129 (17)); neither while a serie runs.
+ * tapped again (no «Chiudi», his 6 Dec) — change before its first set (no «Dopo», his 9 Dec,
+ * W-129 (32): another exercise's chip tapped does it), then the two that take away: «Togli» the exercise with its set (Q-417 (a)) and
+ * the session's trash (W-129 (17)); neither while a set runs.
  */
 export function chipVerbs(c: {
   x: GymExercise;
-  /** A serie, or its setup, is running. */
+  /** A set, or its setup, is running. */
   running: boolean;
   on: {
     skip: () => void;
@@ -67,8 +67,8 @@ export function chipVerbs(c: {
     ...(!begun
       ? [{ key: "swap", label: W.swap, icon: "arrows-exchange", onClick: on.swap }]
       : []),
-    // «Salta» is gone (his 6 Dec: «ne bastino due»): an esercizio left with no serie is saltato
-    // when the sessione ends (`finishSession`); one already saltato can be put back
+    // «Salta» is gone (his 6 Dec: «ne bastino due»): an exercise left with no set is skipped
+    // when the session ends (`finishSession`); one already skipped can be put back
     ...(!begun && x.skipped
       ? [{ key: "skip", label: W.back, icon: "eye", onClick: on.skip }]
       : []),

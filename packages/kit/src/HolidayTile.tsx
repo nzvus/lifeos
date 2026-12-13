@@ -4,7 +4,7 @@
  * giornata»; Q-488 (f), his 12 Dec «ti avevo detto tutte»): the words tile of a thing done whole.
  * At rest it is lit — herb on its ground, a tick, the moon risen with three stars. With `go` (the
  * tap that did it, once) the ground fills from the left, the tick is drawn, the sun sets and the
- * moon rises, and coriandoli in the day's colours burst from it over the page; the band's voto
+ * moon rises, and coriandoli in the day's colours burst from it over the page; the band's score
  * swells (kit.css `:has`). The pieces are drawn in the body (memory page-overlay-portal), take no
  * tap and go after 1,6 s. Under «riduci movimento» nothing moves: the rest state alone (VIS-90).
  */

@@ -60,7 +60,7 @@ describe("«Salva come giornata tipo» (MOD-30…32, proposal §28)", () => {
       await entry("meal", "2026-11-16T07:00:00Z", porridge),
       await entry("water", "2026-11-16T09:00:00Z"),
       await entry("water", "2026-11-16T10:00:00Z"), // a second glass: the same line
-      await entry("session", "2026-11-16T17:00:00Z", legs), // the step's own scheda
+      await entry("session", "2026-11-16T17:00:00Z", legs), // the step's own routine
     ];
     expect(
       await saveDayToStep(db, a, { cycleId: cycle, position: 0, entryIds: ids, ...opts }),
@@ -114,7 +114,7 @@ describe("«Salva come giornata tipo» (MOD-30…32, proposal §28)", () => {
     expect(step.label).toBe("Pull");
     const blocks = await readBlocks(db, a);
     const held = step.items.map((i) => blocks.find((x) => x.id === i.id));
-    // Every item is a blocco now; one of them holds the scheda.
+    // Every item is a blocco now; one of them holds the routine.
     expect(held.every((x) => x !== undefined)).toBe(true);
     expect(held.some((x) => x!.items.some((o) => o.itemId === pull))).toBe(true);
   });

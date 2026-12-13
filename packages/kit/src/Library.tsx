@@ -1,6 +1,6 @@
 "use client";
 /**
- * Elenco (PAT-43, PAT-19, PAT-11, PAT-40): an area's list of the things he reuses — one `List`
+ * Library (PAT-43, PAT-19, PAT-11, PAT-40): an area's list of the things he reuses — one `List`
  * section per type of the area (title, count, «+ Nuovo …» as the first row — VIS-110 — then
  * rows that open the object page), the «Attivi · Archiviati» chips (an archived row opens its page, where
  * «Ripristina» is), and the «Possibili doppioni» hint when the one detector finds some. The kit

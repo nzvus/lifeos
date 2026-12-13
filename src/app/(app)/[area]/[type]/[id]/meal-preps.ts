@@ -1,8 +1,8 @@
 "use server";
 /**
- * A saved pasto's cibi with their stati, read when its box opens in the Elenco (Q-410 (a); W-10:
- * never for the whole list): by cibo, the day's own builder (`ciboStati`, PAT-113) judged as the
- * Elenco judges (`readJudgeRefs`, Q-291 (a)) — so a riga's row of stati is the day's, tile by tile.
+ * A saved meal's foods with their preps, read when its box opens in the Library (Q-410 (a); W-10:
+ * never for the whole list): by food, the day's own builder (`ciboStati`, PAT-113) judged as the
+ * Library judges (`readJudgeRefs`, Q-291 (a)) — so a line's row of preps is the day's, tile by tile.
  */
 import { readRecipeChoices } from "@/core/food/catalog";
 import type { PrepsOf } from "@/features/box/preps-row";
@@ -11,7 +11,7 @@ import { readFoodsOnOpen } from "./library-read";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** The pasto among his live ones, his choices by key, and the Elenco's judge (lazy). */
+/** The meal among his live ones, his choices by key, and the Library's judge (lazy). */
 async function readMeal(id: string) {
   if (!UUID.test(id)) return null;
   const { db, owner, today, choices, judge } = await readFoodsOnOpen();

@@ -91,13 +91,13 @@ export function presentDay(
   const eatenMicros = dayMicros(
     meals.filter((m) => m.status === "done").map((m) => food(m, estimates)),
   );
-  // what the previsti still bring (FD-34, W-142 (1)): drawn hatched, judged with the fatto
+  // what the planned still bring (FD-34, W-142 (1)): drawn hatched, judged with the done
   const plannedMicros = dayMicros(
     meals.filter((m) => m.status === "planned").map((m) => food(m, estimates)),
   );
   const v = (r: Record<string, string>, f: string) => Number(r[f] ?? 0);
   const kcal = targets?.kcal ?? v(eaten, "kcal") + v(planned, "kcal");
-  // FD-31's carbs floor on a day with a sessione (Q-71 (a))
+  // FD-31's carbs floor on a day with a session (Q-71 (a))
   const basis: DayBasis | null =
     kcal > 0
       ? { weightKg, kcal, hardDay: hardDay([...day.timed, ...day.untimed]) }
@@ -146,7 +146,7 @@ export function presentDay(
     entry: {
       fam: "day",
       title: "Il giorno",
-      // Where the targets come from is said in Obiettivi (his 15 Nov), not under the verdict.
+      // Where the targets come from is said in Goals (his 15 Nov), not under the verdict.
     },
     nutrients: {
       kcal: {
@@ -186,7 +186,7 @@ export function presentDay(
 /**
  * Where the day's targets come from, in words (dossiers/targets.md §5: every
  * number traceable): «dispendio ≈ 2.533 ± 224 kcal − 322 per il ritmo
- * dell'obiettivo (−0,5 %/sett.)»; without a weight goal, the deficit of Obiettivi (FD-21).
+ * dell'obiettivo (−0,5 %/sett.)»; without a weight goal, the deficit of Goals (FD-21).
  */
 export function targetWords(t: FoodTargets | null): string {
   if (t === null)
@@ -245,7 +245,7 @@ function kindZones(f: "protein" | "carbs" | "fat" | "fibre", b: DayBasis) {
   return {};
 }
 
-/** The group of the compounds beside Vitamine e Minerali (FD-65; his Q-30 (2)(a), 24 Nov). */
+/** The group of the compounds beside Vitamins e Minerals (FD-65; his Q-30 (2)(a), 24 Nov). */
 export const COMPOUNDS_GROUP = "Composti";
 export { compoundItems };
 
@@ -394,7 +394,7 @@ function fibreNote(parts: Record<string, number> | undefined) {
 function mealFoods(
   meal: DayItem,
   estimates: ReadonlyMap<string, Record<string, string>>,
-  /** For each cibo's own voto per 100 kcal (MOD-61): a part scored as its whole is. */
+  /** For each food's own score per 100 kcal (MOD-61): a part scored as its whole is. */
   targets: FoodTargets | null = null,
   microTargets: readonly MicroTarget[] | null = null,
 ): NonNullable<NutrientsData["foods"]> {
@@ -420,7 +420,7 @@ function mealFoods(
         fat: whole(k.fat),
         fiber: whole(k.fibre),
       },
-      // its micros as eaten (after its stati): the box's micro columns show it when it is lit (Q-334 A)
+      // its micros as eaten (after its preps): the box's micro columns show it when it is lit (Q-334 A)
       ...(est
         ? {
             micros: dayMicros([
@@ -447,7 +447,7 @@ function mealMicros(
   const lacks = (k: string | undefined) =>
     !!k && meal.lines.some((l) => lineEstimates(l, estimates)?.[k] === undefined);
   return {
-    // the Elenco's own count for the same pasto (Q-192, one truth): «n su m coperti · stime»
+    // the Library's own count for the same meal (Q-192, one truth): «n su m coperti · stime»
     summary: m.summary,
     groups: m.groups.map((g) => ({
       name: g.name,
@@ -457,7 +457,7 @@ function mealMicros(
         v,
         t,
         unit,
-        // a riga whose cibo does not carry it (a stima carries none): a floor (Q-283 (a))
+        // a line whose food does not carry it (an estimate carries none): a floor (Q-283 (a))
         ...(lacks(key ?? MICRO_KEY.get(name)) ? { atLeast: true } : {}),
       })),
     })),
@@ -467,7 +467,7 @@ function mealMicros(
 /**
  * A meal's nutrients: its thin macro bars (L0), and its window when its box
  * opens (L2: its foods, kcal, kinds, where each came from, notes, micros). What it brought (or will
- * bring, when planned), split into kinds, against the day's targets (Obiettivi, PL-61); a
+ * bring, when planned), split into kinds, against the day's targets (Goals, PL-61); a
  * slot's share is not stored (PL-60); without day targets the bars share one scale. Null for a meal with nothing to show (a coffee).
  */
 export function mealL0(
@@ -479,7 +479,7 @@ export function mealL0(
   /** E5's micro targets: the day's need next to each of the meal's micros. */
   microTargets: readonly MicroTarget[] | null = null,
   /**
-   * Its ruolo in its day (FD-55): the zones «porzione» is judged on and what the ruolo's pasti
+   * Its ruolo in its day (FD-55): the zones «porzione» is judged on and what the ruolo's meals
    * hold together — the others are judged with it (Q-73); none: the old shares.
    */
   part: { portion: Portion; got: Record<keyof Portion["ranges"], number> } | null = null,
@@ -488,11 +488,11 @@ export function mealL0(
   const sums = lineTotals(meal.lines, servingsOf(meal));
   const v = (f: string) => Number(sums[f] ?? 0);
   if (MACROS.every(([, f]) => v(f) === 0)) return null;
-  // a misura no riga carries is unknown, never 0: drawn «—», unjudged (FOOD-41, Q-280 (a))
+  // a measure no line carries is unknown, never 0: drawn «—», unjudged (FOOD-41, Q-280 (a))
   const unknown = (f: string) =>
     sums[f] === undefined
       ? { unknown: true }
-      : // some righe carry it, some do not: the sum is a floor (Q-282 (a))
+      : // some lines carry it, some do not: the sum is a floor (Q-282 (a))
         meal.lines.some((l) => l.values[f] === undefined)
         ? { atLeast: true }
         : {};
@@ -526,8 +526,8 @@ export function mealL0(
   };
   return {
     foods,
-    // no verdict on a pasto's kcal: its ruolo's would sit beside the pasto's own number and
-    // read as the pasto's (28 Nov, «yc»); it waits for the band on top (W-17). The macros keep it.
+    // no verdict on a meal's kcal: its ruolo's would sit beside the meal's own number and
+    // read as the meal's (28 Nov, «yc»); it waits for the band on top (W-17). The macros keep it.
     kcal: { v: v("kcal"), t: targets?.kcal ?? null },
     macros: MACROS.map(([key, f]) => ({
       key,
@@ -555,7 +555,7 @@ export function foodIds(day: Day): string[] {
   return (
     [...day.timed, ...day.untimed]
       .filter((i) => isEaten(i.kind.key))
-      // a marca's own estimates too (PAT-17, R-312)
+      // a brand's own estimates too (PAT-17, R-312)
       .flatMap((i) =>
         i.lines.flatMap((l) => [l.itemId, l.productId].filter((x): x is string => !!x)),
       )
@@ -621,16 +621,16 @@ const MICRO_UNIT: Record<Micro, string> = {
  * short is warn from half the target, bad under it; over an upper level
  * that judges the whole day (or sodium's safe intake) is bad. Only micros
  * some food carried an estimate for are shown: no "0 of 750" from no data —
- * except on a cibo's own box (`every`), where one not stored is «—», to be typed.
+ * except on a food's own box (`every`), where one not stored is «—», to be typed.
  */
 export function microsOf(
   eaten: Partial<Record<Micro, number>>,
   targets: readonly MicroTarget[] | null,
-  /** Field → where its number comes from (a cibo's box, his §224): each row then says it. */
+  /** Field → where its number comes from (a food's box, his §224): each row then says it. */
   origins?: Record<string, string>,
-  /** A cibo's own box: every micro, one not stored drawn «—» to be typed (R-311, W-165, W-171). */
+  /** A food's own box: every micro, one not stored drawn «—» to be typed (R-311, W-165, W-171). */
   every = false,
-  /** What the previsti still bring (FD-34, W-142 (1)): judged with the eaten, drawn hatched. */
+  /** What the planned still bring (FD-34, W-142 (1)): judged with the eaten, drawn hatched. */
   planned: Partial<Record<Micro, number>> = {},
 ): NonNullable<NutrientsData["micros"]> {
   const by = new Map((targets ?? []).map((t) => [t.micro, t]));
@@ -743,9 +743,9 @@ export function dayByMeal(
 /**
  * A meal's limits against the day's targets (his 20 Nov «dovrebbero portarli», FD-33): free
  * sugars from the kinds when known (else total sugars), saturated fat, salt. None without the
- * day's kcal. One rule for a meal on the day and a pasto in the Elenco (his §183, «limiti»).
+ * day's kcal. One rule for a meal on the day and a meal in the Library (his §183, «limiti»).
  */
-/** A limit's field in the righe. */
+/** A limit's field in the lines. */
 export const LIMIT_FIELD = {
   sugars: "sugars",
   sat: "saturatedFat",

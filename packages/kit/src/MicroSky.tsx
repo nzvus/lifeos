@@ -5,8 +5,8 @@
  * toccato»; VIS-50). At rest one tile of vertical bars (the study's family C, Apple Health's
  * bars), on the time charts' head (`ChartHead`, Q-250 (a)); the row scrolls sideways when its
  * bars do not fit (rule 05). Tapped, family B «Etichetta» grows under it: each micro's name,
- * amount and % of the need (% VNR, Reg. 1169/2011); in a cibo its amount is edited there on a
- * long press (Q-239 (a), `MisuraNumber`). The readings are `micro-sky.ts`'s.
+ * amount and % of the need (% VNR, Reg. 1169/2011); in a food its amount is edited there on a
+ * long press (Q-239 (a), `MeasureNumber`). The readings are `micro-sky.ts`'s.
  */
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ChartHead } from "./ChartHead";
@@ -27,13 +27,13 @@ export function MicroSky({
   micros: NutrientsData["micros"];
   limits?: NutrientsData["limits"];
   reading: SkyReading;
-  /** A cibo's misure, changed in place (the key is «micro:<field>», as the columns had it). */
+  /** A food's measures, changed in place (the key is «micro:<field>», as the columns had it). */
   save?: ((key: string, value: number) => Promise<string | null>) | undefined;
   /** The label open from the start (the gallery). */
   open?: boolean;
   /**
-   * The box's foods with their micros: the one lit with its stati on is shown alone, each bar's
-   * dashed top what its stati took off, its factor beside its amount (Q-334 A).
+   * The box's foods with their micros: the one lit with its preps on is shown alone, each bar's
+   * dashed top what its preps took off, its factor beside its amount (Q-334 A).
    */
   foods?: NutrientsData["foods"];
 }) {
@@ -58,10 +58,10 @@ export function MicroSky({
     };
   }, []);
   const [about, setAbout] = useState<string | null>(null);
-  // the lit ingredient with its stati: its own micros, its factors (Q-334 A)
+  // the lit ingredient with its preps: its own micros, its factors (Q-334 A)
   const lit = usePartLight()?.factors ?? null;
   const food = lit ? foods?.find((f) => f.key === lit.of && f.micros) : undefined;
-  // a cibo's own box lit by a stato: the whole is the part, each micro scaled (Q-336 (a))
+  // a food's own box lit by a prep: the whole is the part, each micro scaled (Q-336 (a))
   const self = !food && lit?.self ? lit : null;
   const shown = food
     ? alone(micros, limits, food.micros!)
@@ -116,7 +116,7 @@ export function MicroSky({
             >
               <span className="k-msky-bar">
                 {factorOf(b.key) && (
-                  // what its stati took off: the height as bought, dashed (Q-334 A)
+                  // what its preps took off: the height as bought, dashed (Q-334 A)
                   <i
                     className="was"
                     style={
@@ -136,7 +136,7 @@ export function MicroSky({
                 {b.mean !== null && (
                   <i className="mean" style={{ "--m": b.mean } as CSSProperties} />
                 )}
-                {/* where the previsti take it, hatched over the fatto (VIS-22, FD-34) */}
+                {/* where the planned take it, hatched over the done (VIS-22, FD-34) */}
                 {b.plan !== null && (
                   <i
                     className="pl"
@@ -185,11 +185,11 @@ export function MicroSky({
               </button>
               <span className="k-num b3">
                 {/* a factor's band, in the amount's place while its field is open: the range
-                    shown when he sets it, no new space (Q-334 A; on the cibo only, W-93) */}
+                    shown when he sets it, no new space (Q-334 A; on the food only, W-93) */}
                 {lit?.save && factorOf(b.key)?.band && (
                   <span className="k-msky-band">{factorOf(b.key)!.band}</span>
                 )}
-                {/* lit by a stato the amount is as eaten: the label's amount is held unlit */}
+                {/* lit by a prep the amount is as eaten: the label's amount is held unlit */}
                 {save && b.edit && !self ? (
                   <MeasureNumber
                     value={b.edit.raw}
@@ -204,13 +204,13 @@ export function MicroSky({
               </span>
               {factorOf(b.key) ? (
                 // its factor in the share's place (the bar says the share), in the micro's
-                // colour; in a pasto only shown — a food's own are changed on the food (W-93)
+                // colour; in a meal only shown — a food's own are changed on the food (W-93)
                 <b
                   className={"k-msky-pct factor" + (factorOf(b.key)!.own ? " own" : "")}
                   style={{ "--c": b.color } as CSSProperties}
                 >
                   {lit?.save ? (
-                    // on the cibo's own box a hold types its own (Q-336 (a))
+                    // on the food's own box a hold types its own (Q-336 (a))
                     <MeasureNumber
                       value={factorOf(b.key)!.kept / 100}
                       digits={2}
@@ -264,7 +264,7 @@ const times = (kept: number) =>
     maximumFractionDigits: 2,
   });
 
-/** The whole's micros after its stati: each scaled by what they keep of it; sale by sodium's. */
+/** The whole's micros after its preps: each scaled by what they keep of it; sale by sodium's. */
 function scaled(
   micros: NutrientsData["micros"],
   limits: NutrientsData["limits"],

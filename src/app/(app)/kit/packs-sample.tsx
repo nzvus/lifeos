@@ -1,10 +1,10 @@
 "use client";
 /**
- * A cibo's marche and, one level down, the confezioni of the marca picked (PAT-103, W-40): each
+ * A food's brands and, one level down, the packs of the brand picked (PAT-103, W-40): each
  * confezione its size's tile, which picks, and its price a tile of its own beside it — the
  * corner of a fact he can change, a tap opens its field (Q-437 (a), PAT-13 R4); one with no
  * price yet says so. Under them the same two rows with one tile held: its field and its bin in
- * one frame (Q-463 (M1), Q-461 (A)). Last, a pasto's € tile on: each ingrediente's cost right under
+ * one frame (Q-463 (M1), Q-461 (A)). Last, a meal's € tile on: each ingredient's cost right under
  * it as fact tiles, the dearest first, one frame (PAT-13 «an open piece», Q-469 (S)).
  */
 import { useState } from "react";
@@ -50,7 +50,7 @@ export function PacksSample() {
           kind="packs"
         />
       </div>
-      {/* held (Q-463 (M1)): a marca's name and its bin, a confezione's grams, price and bin */}
+      {/* held (Q-463 (M1)): a brand's name and its bin, a confezione's grams, price and bin */}
       <div className="k-stack g1">
         <VariantRow
           items={[

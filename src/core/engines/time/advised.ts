@@ -2,7 +2,7 @@
  * E1 Time — «the advised» hours of a thing (MOD-60 change, Q-503 (a), Q-504 (a); his W-133 «range
  * di fasce orarie migliori per quella cosa»). A kind declares rules (the registry, `advised`); each
  * runs from one anchor of the day to another, with a gap in minutes, its source and how sure it is.
- * This engine reads them on the anchors given — the day's own (its night, its sessione), else his
+ * This engine reads them on the anchors given — the day's own (its night, its session), else his
  * usual: the caller decides. Pure. The science: `LIFEOS/review/2026-12-13/hours/reports/`.
  */
 export type Strength =
@@ -14,7 +14,7 @@ export type Anchor = "wake" | "bed" | "sessionStart" | "sessionEnd" | "lastDose"
 export type AdvisedEnd = {
   at: Anchor;
   min: number;
-  /** Less the voce's own length (a sessione ends before the margin, not starts). */
+  /** Less the entry's own length (a session ends before the margin, not starts). */
   lessLength?: boolean | undefined;
 };
 
@@ -23,7 +23,7 @@ export type AdvisedRule = {
   rule: string;
   from: AdvisedEnd;
   to: AdvisedEnd;
-  /** Only for a voce carrying this tag (a sonno's end, a caffeine dose, a protein snack); `!x` = without it. */
+  /** Only for an entry carrying this tag (a sleep's end, a caffeine dose, a protein snack); `!x` = without it. */
   when?: string | undefined;
   strength: Strength;
   source: string;
@@ -62,8 +62,8 @@ const usesSession = (r: AdvisedRule) =>
   [r.from.at, r.to.at].some((k) => k === "sessionStart" || k === "sessionEnd");
 
 /**
- * The spans a voce's time is advised in, on its day: each rule whose tag holds, read on the
- * anchors (a rule on a sessione, once for each); none without its anchor, none empty, none
+ * The spans an entry's time is advised in, on its day: each rule whose tag holds, read on the
+ * anchors (a rule on a session, once for each); none without its anchor, none empty, none
  * before waking.
  */
 export function advisedSpans(

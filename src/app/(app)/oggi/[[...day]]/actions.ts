@@ -1,6 +1,6 @@
 "use server";
 /**
- * Oggi's row actions (V-01): tick a planned entry done, skip it, remove it
+ * Today's row actions (V-01): tick a planned entry done, skip it, remove it
  * to the trash, and their Undo. Each is a public endpoint: the session's
  * owner, the arguments checked, then core's repository (ownedBy). They
  * answer what Undo needs: the status it had, or whether it happened.
@@ -68,7 +68,7 @@ export async function changeStatus(id: string, status: Status): Promise<Status |
 }
 
 /**
- * «tieni le 20:00» after «Fatto» (proposal §23 Q2): the voce goes back to its planned time,
+ * «tieni le 20:00» after «Fatto» (proposal §23 Q2): the entry goes back to its planned time,
  * still done; called again it takes the tick's time again. Answers the time it now has
  * («20:00»), null when there was nothing to swap.
  */
@@ -97,7 +97,7 @@ export async function setServings(id: string, servings: string): Promise<string 
 }
 
 /**
- * One ingredient's amount typed on the timeline (his §261): the quantity of one line of this voce
+ * One ingredient's amount typed on the timeline (his §261): the quantity of one line of this entry
  * only (FD-93, ADR-0007). Answers the quantity it had for «Annulla», null if not saved.
  */
 export async function setLineQuantity(
@@ -119,9 +119,9 @@ export async function setLineQuantity(
 }
 
 /**
- * A cibo added to a voce on the timeline (his §261, as in the Elenco): its values of today as the
+ * A food added to an entry on the timeline (his §261, as in the Library): its values of today as the
  * line's snapshot (ADR-0007), at his «Di solito» unless said (`newLineQty`, MOD-51, PAT-107; W-153
- * (1): the 10 Dec fix reached the Elenco's pasti, not this one). Answers the new line's id, null if
+ * (1): the 10 Dec fix reached the Library's meals, not this one). Answers the new line's id, null if
  * not saved.
  */
 export async function addLine(
@@ -139,7 +139,7 @@ export async function addLine(
   const c = choices.find((x) => x.key === key);
   if (!c) return null;
   const quantity = typed ?? newLineQty(choices, key);
-  // a new riga starts on the marca · confezione he uses most (Q-302 (a))
+  // a new line starts on the brand · confezione he uses most (Q-302 (a))
   const [line] = await onUsualBrand(
     db,
     owner,
@@ -162,7 +162,7 @@ export async function addLine(
   return made;
 }
 
-/** A line taken out of a voce on the timeline (his §261): answers it as it was, for «Annulla». */
+/** A line taken out of an entry on the timeline (his §261): answers it as it was, for «Annulla». */
 export async function removeLine(
   id: string,
   lineId: string,
@@ -195,9 +195,9 @@ const lineOk = (l: {
     ([k, v]) => /^[A-Za-z0-9_]{1,40}$/.test(k) && NUM.test(v),
   );
 /**
- * A line of a voce on another marca and pack of its cibo (Q-238 (a); his W-50 «modificare le
- * marche e le confezioni… per i cibi inseriti nella timeline»): `key` the cibo or «cibo:marca»,
- * `format` its pack or none. Only this voce changes; its values and price are the new marca's
+ * A line of an entry on another brand and pack of its food (Q-238 (a); his W-50 «modificare le
+ * marche e le confezioni… per i cibi inseriti nella timeline»): `key` the food or «cibo:marca»,
+ * `format` its pack or none. Only this entry changes; its values and price are the new brand's
  * today (ADR-0007, FD-82). Answers the line as it was, for «Annulla» (`putLineBrand`); null if not.
  */
 export async function setLineBrand(
@@ -205,7 +205,7 @@ export async function setLineBrand(
   lineId: string,
   key: string,
   format: string | null,
-  /** Its stati (Q-332 (a)): the values as eaten after them; null keeps them as weighed. */
+  /** Its preps (Q-332 (a)): the values as eaten after them; null keeps them as weighed. */
   preps: readonly string[] | null = null,
 ): Promise<LineBrand | null> {
   const ids = key.split(":");
@@ -239,7 +239,7 @@ export async function setLineBrand(
   return was;
 }
 
-/** «Annulla» of a marca changed: the line as it was, checked field by field before it goes back. */
+/** «Annulla» of a brand changed: the line as it was, checked field by field before it goes back. */
 export async function putLineBrand(
   id: string,
   lineId: string,
@@ -278,7 +278,7 @@ export async function restoreLine(id: string, l: CheckedLine): Promise<boolean> 
 }
 
 /**
- * A voce's time changed on the timeline (his §241 (j)): its wall-clock minute (0…1439) on its own
+ * An entry's time changed on the timeline (his §241 (j)): its wall-clock minute (0…1439) on its own
  * day, or none. Answers the minute it had (null: none) for «Annulla»; undefined if not saved.
  */
 export async function setTime(
@@ -293,7 +293,7 @@ export async function setTime(
 }
 
 /**
- * His hours for a voce's time, read when its clock opens (Q-493 C3, W-133): how often he did that
+ * His hours for an entry's time, read when its clock opens (Q-493 C3, W-133): how often he did that
  * thing at each hour (`readVoceBand`); never with the page (the reads ceiling).
  */
 export async function entryBand(
@@ -307,7 +307,7 @@ export async function entryBand(
 }
 
 /**
- * One end of a voce's span typed on its open box (a sonno's bed or wake, Q-387 (a)): its wall
+ * One end of an entry's span typed on its open box (a sleep's bed or wake, Q-387 (a)): its wall
  * minute, placed against the other end. Answers the minute it had for «Annulla»; undefined if
  * not saved.
  */
@@ -375,9 +375,9 @@ export async function closeDay(day: string, state: Closure | null): Promise<bool
 }
 
 /**
- * Who logs, and when. One tap's start. The dock's quick taps (acqua, «al volo», passi) are for
- * today and days gone: a day to come is null; the add's pick (`toCome`) takes it too, its voce
- * saved previsto by the verb (Q-438 (a), Q-440 (a), MOD-15).
+ * Who logs, and when. One tap's start. The dock's quick taps (water, «al volo», steps) are for
+ * today and days gone: a day to come is null; the add's pick (`toCome`) takes it too, its entry
+ * saved planned by the verb (Q-438 (a), Q-440 (a), MOD-15).
  */
 async function loggingDay(day: string, toCome = false) {
   const owner = await requireOwner();
@@ -409,7 +409,7 @@ export async function setDrinkMl(
 }
 
 /**
- * One number of a voce changed on its tile in the day (his §311: «every tile that shows a stored
+ * One number of an entry changed on its tile in the day (his §311: «every tile that shows a stored
  * value is edited where it is»; PAT-13): the registry says whether the field is a number of its
  * type and within its bounds. Answers the value it had for «Annulla», undefined if not saved.
  */
@@ -424,8 +424,8 @@ export async function saveEntryNum(
     !(value === null || typeof value === "number")
   )
     return undefined;
-  // a stima's label number (`stima:kcal`) is its one riga's (FD-92, Q-277 (a)); null takes a
-  // number away, the «Annulla» of its first save (Q-387 (a)) — not a stima's
+  // an estimate's label number (`stima:kcal`) is its one line's (FD-92, Q-277 (a)); null takes a
+  // number away, the «Annulla» of its first save (Q-387 (a)) — not an estimate's
   const was = field.startsWith("stima:")
     ? value === null
       ? undefined
@@ -442,8 +442,8 @@ export async function saveEntryNum(
 }
 
 /**
- * A voce's nota typed in its band (PAT-13; Q-387 (a): the old page's doors move into the box);
- * "" takes it away. Answers the nota it had ("" none), undefined if not saved.
+ * An entry's note typed in its band (PAT-13; Q-387 (a): the old page's doors move into the box);
+ * "" takes it away. Answers the note it had ("" none), undefined if not saved.
  */
 export async function saveEntryNote(
   id: string,
@@ -456,7 +456,7 @@ export async function saveEntryNote(
 }
 
 /**
- * A yes/no or a choice of a voce changed on its tile (Q-51 (a); Q-386 (a): the old page's doors
+ * A yes/no or a choice of an entry changed on its tile (Q-51 (a); Q-386 (a): the old page's doors
  * move into the box): the registry says the field is of that type and the value one of its own;
  * null takes it away («Annulla» of one that was not there). Answers the value it had.
  */
@@ -490,7 +490,7 @@ export async function logIntake(day: string, foodId: string): Promise<string | n
 
 /**
  * One thing logged by the one verb (`core/things` `logThing`, PAT-60, Q-264 (a)): its id for
- * «Annulla», null when refused. `only`: a check on his cibi before it writes.
+ * «Annulla», null when refused. `only`: a check on his foods before it writes.
  */
 async function logHere(
   ask: LogAsk,
@@ -536,7 +536,7 @@ export async function logPick(
   // the day's minute: past 24:00 for the night (`dayMinute`)
   if (minute !== null && !(Number.isInteger(minute) && minute >= 0 && minute < 2880))
     return { refused: "invalid" };
-  // the add, not the dock: on a day to come the pick is saved previsto (Q-438 (a))
+  // the add, not the dock: on a day to come the pick is saved planned (Q-438 (a))
   const given = block === undefined ? {} : await blockGiven(block, key);
   if (!given) return { refused: "unknown" };
   const r = await logged({ key, day, minute, given }, undefined, true);
@@ -560,7 +560,7 @@ async function blockGiven(
 }
 
 /**
- * «+» in the add with a name typed (Q-277 (a), FD-92): a pasto «stima» of that name at the
+ * «+» in the add with a name typed (Q-277 (a), FD-92): a meal «stima» of that name at the
  * spot's minute, its id for «Annulla» and for its box to open.
  */
 export async function makeEstimate(
@@ -585,8 +585,8 @@ export async function makeEstimate(
 }
 
 /**
- * A thing logged now, today, from a page with no day of its own (the Elenco's «Registra» on a
- * pasto salvato): the one verb (PAT-60, Q-178 (a)); «Annulla» is `removeEntry`.
+ * A thing logged now, today, from a page with no day of its own (the Library's «Registra» on a
+ * meal saved): the one verb (PAT-60, Q-178 (a)); «Annulla» is `removeEntry`.
  */
 export async function logNow(key: string): Promise<Picked> {
   const { clock } = await ownerClock();
@@ -611,7 +611,7 @@ export async function saveDockPins(dock: Dock): Promise<Dock> {
 }
 
 /**
- * The day's passi from the dock (ACT-19, BD-40; his 29 Nov: «modificabile per intero, ma anche
+ * The day's steps from the dock (ACT-19, BD-40; his 29 Nov: «modificabile per intero, ma anche
  * con incrementi»): `total` is the count as it is now — typed whole, or the count shown plus
  * his step. Today it is the reading of this minute, never a sum of taps: the day reads its
  * last. On a day gone there is no minute: it is the day's closing count. Answers the reading's

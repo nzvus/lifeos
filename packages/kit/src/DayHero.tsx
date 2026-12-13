@@ -7,8 +7,8 @@
  * - its ground is the energy building up through the hours, meal by meal; what is planned
  *   continues it dashed; a line is where the target says he would be by each hour (an even pace
  *   from waking to bed), so ahead or behind reads at a glance; now pulses on the curve;
- * - its words: the voto, glowing, with its word; the kcal against the target; the four macros;
- *   under them the day's andamenti as tiles, each opening where it is followed (Andamento).
+ * - its words: the score, glowing, with its word; the kcal against the target; the four macros;
+ *   under them the day's andamenti as tiles, each opening where it is followed (Progress).
  * Levels (VIS-70, his §267 «non puoi fare più livelli della scheda?»): a tap on its sky goes to
  * the next level, after the last back to 0, three dots say where, the level kept per piece:
  * 0 the hero · 1 + `levels[0]` (the macros with their zones, the criteria) · 2 + `levels[1]`
@@ -29,7 +29,7 @@ const TO = 24 * 60;
 
 export type DayHeroData = {
   title: string;
-  /** The voto: its number, word and colour (`F.judge`), when the day has one. */
+  /** The score: its number, word and colour (`F.judge`), when the day has one. */
   score?: { value: number; word: string; tone: string };
   /** «1.840», «2.105»: formatted by the caller. */
   eaten: string;
@@ -56,7 +56,7 @@ export type DayHeroData = {
   };
 };
 
-/** The hero shrunk to the head of the band at the top: the voto glowing and the kcal. */
+/** The hero shrunk to the head of the band at the top: the score glowing and the kcal. */
 
 const pct = (n: number) => Math.round(n * 1000) / 10 + "%";
 

@@ -10,7 +10,7 @@
  * Its lines are its own, or the caller's (`lines` + `onLines`) when something outside the list
  * changes them too (a food composer's «Porta … a …», a saved meal that adds several). A type
  * with a richer search (filters, a scanner, «Crea …») passes its `Find` as `search`. A type
- * whose lines have no quantity (a scheda's exercises, `counted={false}`) gets no stepper but
+ * whose lines have no quantity (a routine's exercises, `counted={false}`) gets no stepper but
  * «Su» / «Giù»: its order is what it posts (`readOrder`).
  */
 import { useState, type ReactNode } from "react";

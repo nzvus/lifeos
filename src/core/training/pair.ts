@@ -1,5 +1,5 @@
 /**
- * A serie done a side at a time on the database (TR-13): its two rows, sx then dx at
+ * A set done a side at a time on the database (TR-13): its two rows, sx then dx at
  * consecutive positions — found, and reached together. Read by `write.ts` and `side.ts`.
  */
 import { and, eq, inArray } from "drizzle-orm";

@@ -70,7 +70,7 @@ async function setValue(
 }
 
 /** Starts a session on `day` at `startAt` with these exercises in order; returns its id. One
- *  previsto on a day to come may have no time (`startAt` null; Q-440 (a), MOD-15). */
+ *  planned on a day to come may have no time (`startAt` null; Q-440 (a), MOD-15). */
 export async function startSession(
   db: Db,
   owner: Owner,
@@ -153,7 +153,7 @@ export async function addExercise(
  * With `sides` (TR-13, one side at a time): two rows, sx then dx at the next position, each
  * its own clock — sx from the start to `leftEnd`, dx from `rightStart` to `at` —, the same
  * numbers on both, save each side's own count (its reps, or its seconds) when `left` or `right`
- * says it. Times out of order: one row, as a serie of both sides.
+ * says it. Times out of order: one row, as a set of both sides.
  */
 export async function saveSet(
   db: Db,
@@ -200,7 +200,7 @@ export async function saveSet(
     done: true,
     side: null as "left" | "right" | null,
   };
-  // a side's own count: reps, or seconds on a serie a tempo; whole, 1–999, else the serie's
+  // a side's own count: reps, or seconds on a set a tempo; whole, 1–999, else the set's
   const own = (n: number | null | undefined) =>
     typeof n !== "number" || !Number.isInteger(n) || n < 1 || n > 999
       ? {}
@@ -216,7 +216,7 @@ export async function saveSet(
       ]
     : [row];
   await db.transaction(async (tx) => {
-    // a serie saved again as one row leaves no dx behind
+    // a set saved again as one row leaves no dx behind
     if (!paired && (await hasTwin(tx, owner, exerciseEntryId, position)))
       await tx
         .delete(trainingSets)
@@ -290,7 +290,7 @@ export async function removeSet(
   return gone.length > 0;
 }
 
-/** How many serie he does today of a session's exercise (1–10, Q-379 (a)); null: the proposed ones. */
+/** How many set he does today of a session's exercise (1–10, Q-379 (a)); null: the proposed ones. */
 export async function setExerciseSets(
   db: Db,
   owner: Owner,
@@ -579,7 +579,7 @@ export async function saveRoutineFromSession(
   });
 }
 
-/** A scheda's exercises written in this order; each kept one keeps its defaults (rest, setup). */
+/** A routine's exercises written in this order; each kept one keeps its defaults (rest, setup). */
 async function writeRoutineParts(
   tx: Db,
   owner: Owner,
@@ -609,8 +609,8 @@ async function writeRoutineParts(
 }
 
 /**
- * A scheda composed (PAT-62; change 2026-11-07-exercise-scheda): its exercises, in his order,
- * only his live ones, each once. "gone" when the scheda is not a live one of his, "empty" with
+ * A routine composed (PAT-62; change 2026-11-07-exercise-scheda): its exercises, in his order,
+ * only his live ones, each once. "gone" when the routine is not a live one of his, "empty" with
  * no exercise left.
  */
 export async function setRoutineExercises(
@@ -737,9 +737,9 @@ export async function substituteExercise(
 }
 
 /**
- * «Togli» an esercizio from a sessione (Q-417 (a), W-129 (17)), or put it back: the esercizio
- * leaves with its serie — they stay stored on it, nothing is deleted — and comes back whole.
- * False when it is not his, not a session's esercizio, or already so.
+ * «Togli» an exercise from a session (Q-417 (a), W-129 (17)), or put it back: the exercise
+ * leaves with its set — they stay stored on it, nothing is deleted — and comes back whole.
+ * False when it is not his, not a session's exercise, or already so.
  */
 export async function dropExercise(
   db: Db,

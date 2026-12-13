@@ -1,4 +1,4 @@
-/** «Nuovo percorso» (movement slice 1): `?torna=` back to ⊕ → Tragitto when it came from there. */
+/** «Nuovo percorso» (movement slice 1): `?torna=` back to ⊕ → Trip when it came from there. */
 import { requireOwner } from "@/app/_server/owner";
 import { RouteForm } from "@/features/library/RouteForm";
 import { saveRoute } from "./actions";

@@ -1,4 +1,4 @@
-/** An area's Andamento (map D, ADR-0059): `../area-index`; Soldi's is the month of money itself. */
+/** An area's Progress (map D, ADR-0059): `../area-index`; Money's is the month of money itself. */
 import { AreaIndex } from "../area-index";
 import { MoneyPage } from "./money-page";
 

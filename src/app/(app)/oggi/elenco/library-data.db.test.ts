@@ -9,8 +9,8 @@ import { readLibrary } from "./library-data";
 // its server actions are imported, never called here
 vi.mock("server-only", () => ({}));
 
-// His W-10 (27 Nov, «l'elenco è molto lento a caricarsi»): an area's Elenco shows one list, so
-// only that list is read and sent; the Elenco of every area (no `only`) still reads them all.
+// His W-10 (27 Nov, «l'elenco è molto lento a caricarsi»): an area's Library shows one list, so
+// only that list is read and sent; the Library of every area (no `only`) still reads them all.
 describe("readLibrary reads only the list shown (W-10, PAT-43)", () => {
   let db: Db;
   let close: () => Promise<void>;
@@ -56,7 +56,7 @@ describe("readLibrary reads only the list shown (W-10, PAT-43)", () => {
     expect(lists.foods.length).toBe(1);
     expect(lists.exercises.length).toBe(1);
   });
-  // W-10's second cut: a cibo's box is read when it opens, never with the list
+  // W-10's second cut: a food's box is read when it opens, never with the list
   const judged = async (open?: string) =>
     readLibrary(
       db,

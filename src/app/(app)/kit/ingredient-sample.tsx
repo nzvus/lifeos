@@ -1,8 +1,8 @@
 "use client";
 /**
  * The ingredients table in the gallery (PAT-103, PAT-13): a name shared by a parent, an amount
- * typed in place, and each row's tile that opens its page (§241 (g)); a riga's marca · confezione
- * as one row of the Elenco's tiles under it (Q-409 (c)).
+ * typed in place, and each row's tile that opens its page (§241 (g)); a line's brand · confezione
+ * as one row of the Library's tiles under it (Q-409 (c)).
  */
 import { useState } from "react";
 import { brandTint, F, IngredientTable, type IngredientRow } from "@lifeos/kit";

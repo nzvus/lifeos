@@ -9,10 +9,10 @@
  * search matches best first (`find.ts`, PAT-41); ten, then «+10» (PAT-40). A tap on a result is
  * the caller's (PAT-60: it logs). «+ Nuovo» sits at the head, not as the last result: no action
  * at a list's end (VIS-110), as every list's head (W-21). The kit knows no type (PAT-81): the
- * results, the chips, the words and the calls are the caller's. Extracted from the add on Oggi
- * (`AddPanel`), the Elenco's heads (`ListHead`, `SortChips`) and `Find` (proposal §12, S3). Its
- * look is the Elenco's list (his «yc» on Q-274 (a)): 12 px between head, chips and results, and
- * «nothing found» a tile (rule 04); the Elenco keeps its own head, the same `ListHead`.
+ * results, the chips, the words and the calls are the caller's. Extracted from the add on Today
+ * (`AddPanel`), the Library's heads (`ListHead`, `SortChips`) and `Find` (proposal §12, S3). Its
+ * look is the Library's list (his «yc» on Q-274 (a)): 12 px between head, chips and results, and
+ * «nothing found» a tile (rule 04); the Library keeps its own head, the same `ListHead`.
  */
 import { useState, type ReactNode } from "react";
 import { Collection, type CollectionChip } from "./Collection";

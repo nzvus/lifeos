@@ -1,10 +1,10 @@
 /**
  * The day's hours, pure (W-47 round 5–6; VIS-64, VIS-103, MOD-65): sampled every 10 minutes, the
- * consumo's pieces as rates (kcal/h, stacked below the axis) and the eaten as each pasto's energy
+ * use's pieces as rates (kcal/h, stacked below the axis) and the eaten as each meal's energy
  * arriving over time (his Q-240 (a), 2 Dec: round 6's curve back, a «stima» until the absorption
  * model lands — proposal §3 fault 4): a 10-minute lag, then a gamma curve whose time constant grows
- * with the pasto's kcal (≈ 2,5 kcal a minute leaving the stomach, Hunt & Stubbs 1975's order), so a
- * big meal arrives later and longer. Totals = parts: each pasto's curve reaches its kcal.
+ * with the meal's kcal (≈ 2,5 kcal a minute leaving the stomach, Hunt & Stubbs 1975's order), so a
+ * big meal arrives later and longer. Totals = parts: each meal's curve reaches its kcal.
  */
 import { MACRO_KEYS } from "./energy";
 
@@ -50,9 +50,9 @@ export type Meal = {
   planned?: boolean;
 };
 
-/** The lag before a pasto's energy arrives, minutes. */
+/** The lag before a meal's energy arrives, minutes. */
 const LAG = 10;
-/** How much of a pasto has arrived by minute `m` (0…1): a gamma(2) curve after the lag. */
+/** How much of a meal has arrived by minute `m` (0…1): a gamma(2) curve after the lag. */
 export function arrived(q: Pick<Meal, "m" | "kcal">, m: number): number {
   const t = m - q.m - LAG;
   if (t <= 0 || q.kcal <= 0) return 0;
@@ -60,7 +60,7 @@ export function arrived(q: Pick<Meal, "m" | "kcal">, m: number): number {
   return 1 - Math.exp(-t / tau) * (1 + t / tau);
 }
 
-/** The eaten as layers of running totals: one per pasto, or one per macro (each pasto's kcal
+/** The eaten as layers of running totals: one per meal, or one per macro (each meal's kcal
  * split by its macros' share) with the picked one lit. */
 export function eatenLayers(
   meals: Meal[],

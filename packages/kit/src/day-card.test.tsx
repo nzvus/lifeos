@@ -127,7 +127,7 @@ describe("The energy element (PRD-23, MOD-63, MOD-65; W-47 round 6)", () => {
     expect(h).toContain("±110");
     expect(h).toContain("k-ebar-notch");
     expect(h).toContain("k-ebar-sofar");
-    // allenamento has no kcal: no icon on a part of no width
+    // training has no kcal: no icon on a part of no width
     expect(h.match(/k-ebar-ic/g)!.length).toBe(4);
   });
 });
@@ -542,7 +542,7 @@ describe("DayCard: the day's card without levels (VIS-70, VIS-75, PRD-23; W-47 t
     expect(at("k-rings")).toBeGreaterThan(at("k-hours"));
     expect(at("k-msky")).toBeGreaterThan(at("k-rings"));
     expect(at("k-sfacts")).toBeGreaterThan(at("k-msky"));
-    // the bars' tap switches pasti ↔ macro; no level dots
+    // the bars' tap switches meals ↔ macro; no level dots
     expect(h).toContain('aria-pressed="false"');
     expect(h).not.toContain("k-lv");
     // Q-479 (b): no sky behind (W-99); the verdict first — the balance large before the weather;
@@ -561,7 +561,7 @@ describe("DayCard: the day's card without levels (VIS-70, VIS-75, PRD-23; W-47 t
     const s = balanceScale(E, g)!;
     expect(s.parts.reduce((a, z) => a + z.w, 0)).toBeCloseTo(100, 6);
     expect(s.parts.map((z) => z.bg)).toContain("var(--heat-good)");
-    // 400 over the consumo is the window's end: the consumo sits where the bad zone starts
+    // 400 over the use is the window's end: the use sits where the bad zone starts
     expect(100 - s.parts.at(-1)!.w).toBeCloseTo(
       ((E.spend!.end - (E.spend!.end - 1100)) / 1500) * 100,
       6,

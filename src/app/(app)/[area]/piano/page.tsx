@@ -1,6 +1,6 @@
 /**
  * An area's Piano (PAT-03, PAT-97, PL-70): what repeats in that area, as `PianoList` — the cicli
- * (giornate tipo span every area) and the area's blocchi outside them. Oggi · Piano is the same
+ * (giornate type span every area) and the area's blocchi outside them. Today · Piano is the same
  * page with every area.
  */
 import { notFound } from "next/navigation";

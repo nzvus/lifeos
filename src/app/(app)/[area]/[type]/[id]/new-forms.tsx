@@ -43,7 +43,7 @@ export const NEW_FORMS: Record<string, NewForm> = {
   tracker: { render: trackerNew },
   food: { render: newFood, from: ["startFrom"] },
   product: { render: newProduct },
-  // no «Variante»: genitori e figli (his §333, R-333)
+  // no «Variante»: parents e children (his §333, R-333)
   recipe: { render: newRecipe, from: ["startFrom"] },
   exercise: { render: () => <ExerciseForm action={saveExercise} /> },
   routine: { render: newRoutine, from: ["startFrom"] },

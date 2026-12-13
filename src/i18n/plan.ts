@@ -1,5 +1,5 @@
 /**
- * The Piano's words (PAT-81; product.md §3: blocco, ciclo, scheda, abitudine, Piano — never
+ * The Piano's words (PAT-81; product.md §3: blocco, ciclo, routine, abitudine, Piano — never
  * «modello», «routine», «regola», PL-71). Change 2026-11-07-piano.
  */
 import { F } from "@lifeos/kit";
@@ -47,7 +47,7 @@ export const plan = {
     addRest: "+ Riposo",
     restMeta: "riposo: niente da fare",
     scheda: "scheda",
-    /** A step's blocco (Q-18 (a)); a scheda picked becomes one when the steps are saved. */
+    /** A step's blocco (Q-18 (a)); a routine picked becomes one when the steps are saved. */
     block: "riga del giorno",
     today: "oggi",
     history: (days: number) => `Gli ultimi ${days} giorni`,
@@ -66,10 +66,10 @@ export const plan = {
   day: {
     fromPlan: "dal piano",
     fromCycle: "dal ciclo",
-    /** A previsto he added by hand: no blocco or ciclo puts it there again (PAT-97). */
+    /** A planned he added by hand: no blocco or ciclo puts it there again (PAT-97). */
     open: (what: string) => "Segna " + what.toLowerCase(),
   },
-  /** Oggi · Elenco's two sections (PL-70). */
+  /** Today · Library's two sections (PL-70). */
   elenco: {
     blocks: "Giornate tipo",
     dayTypes: "Giornate tipo",

@@ -153,7 +153,7 @@ export async function readRoutes(
   const ids = items.map((i) => i.id);
   const [vals, uses] = await Promise.all([
     itemValues(db, owner, ids),
-    // the tragitti from `since`, previsti too as before; its whole life on the same read
+    // the tragitti from `since`, planned too as before; its whole life on the same read
     // (MOD-20 «disusato»)
     readItemUses(db, owner, "trip", ids, since, {
       done: false,
@@ -182,7 +182,7 @@ export async function readRoutes(
 }
 
 /**
- * Pure: when a tragitto logged with one tap ends (ACT-18 «on the rail at its hour»; BD-43: a
+ * Pure: when a trip logged with one tap ends (ACT-18 «on the rail at its hour»; BD-43: a
  * span). Asked at a minute of the day (an empty time of the rail): it starts there and lasts
  * its minutes. Else it ends now — on another day, at this same hour of it.
  */
@@ -208,7 +208,7 @@ export async function logTrip(
   day: IsoDate,
   end: Date,
   minutes: number,
-  /** Previsto on a day to come (Q-440 (a)). */
+  /** Planned on a day to come (Q-440 (a)). */
   status: "done" | "planned" = "done",
 ): Promise<string> {
   return db.transaction(async (tx) => {

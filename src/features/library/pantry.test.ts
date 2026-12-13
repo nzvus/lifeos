@@ -1,4 +1,4 @@
-/** Tests for features/library/pantry.ts: the Dispensa's words and typed amounts. */
+/** Tests for features/library/pantry.ts: the Pantry's words and typed amounts. */
 import { describe, expect, it } from "vitest";
 import { stockWords as words, typedAmount, typedCents } from "./pantry";
 

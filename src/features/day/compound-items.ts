@@ -5,12 +5,12 @@ import { caffeineDayRange, taurineDayRange } from "@/core/engines/targets";
 type MicroItem = NonNullable<NutrientsData["micros"]>["groups"][number]["items"][number];
 
 /**
- * The «Composti» rows of an amount of each (FD-65): the day's, or one assunzione's (its box's
- * misure, ATT-64; Q-33), each judged against the day's limit.
+ * The «Composti» rows of an amount of each (FD-65): the day's, or one intake's (its box's
+ * measures, ATT-64; Q-33), each judged against the day's limit.
  */
 export function compoundItems(
   sum: { caffeine: number; creatine: number; taurine: number },
-  /** What the previsti still bring (FD-34). */
+  /** What the planned still bring (FD-34). */
   plan: { caffeine: number; creatine: number; taurine: number } = {
     caffeine: 0,
     creatine: 0,

@@ -2,7 +2,7 @@
 // The cleanup's table per piece (W-122, Q-386 (a)): every code file of the app and the kit, one
 // row, marked by five techniques, so «half the code, same behaviour» is measured at each slice:
 //  (a) the import graph — who imports it (kit names resolved through the kit's index);
-//  (c) the allowlist — only Oggi, Come valutiamo and the Elenco are current (rule 12): what
+//  (c) the allowlist — only Today, Come judge and the Library are current (rule 12): what
 //      their pages reach is «current»; a page a chain of links from them opens is a «door»
 //      (with its fewest taps); a page no chain reaches is «old»;
 //  (d) dead and twin code — no importer, only tests or scripts import it, jscpd's copies;
@@ -186,7 +186,7 @@ const linkMatches = (link, route) => {
   return go(0, 0);
 };
 
-// The allowlist (rule 12; PRD-55): Oggi, Come valutiamo, the Elenco — under /oggi and /[area].
+// The allowlist (rule 12; PRD-55): Today, Come judge, the Library — under /oggi and /[area].
 const CURRENT = [
   "/oggi/[[...day]]",
   "/[area]/[[...day]]",

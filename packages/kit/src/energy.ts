@@ -1,6 +1,6 @@
 /**
  * The day's energy element, pure (W-47, the day's card; PRD-23, MOD-63, MOD-65): the two bars'
- * parts on one scale — «mangiato» by pasto (or by macro when a ring is picked) and «consumato» by
+ * parts on one scale — «mangiato» by meal (or by macro when a ring is picked) and «consumato» by
  * its pieces — and the balance judged by the goal's range (FD-21). Totals = parts: each bar's
  * parts end where its total does. Drawn by `EnergyBars`; the hours by `DayHours`.
  */
@@ -20,14 +20,14 @@ export type EnergyMeal = {
 };
 
 export type EnergyData = {
-  /** The pasti, eaten and planned, in time order. */
+  /** The meals, eaten and planned, in time order. */
   pasti: EnergyMeal[];
   target: number | null;
   /** The eaten's zone colour against the target's zones (VIS-52). */
   tone: string;
-  /** The day's consumo: its end, its ± and what is spent by now (null on a closed day). */
+  /** The day's use: its end, its ± and what is spent by now (null on a closed day). */
   spend: { end: number; sd: number; sofar: number | null } | null;
-  /** The consumo's pieces in the bar's order (`DAY_TAGS`), adding up to `spend.end`. */
+  /** The use's pieces in the bar's order (`DAY_TAGS`), adding up to `spend.end`. */
   parts: {
     key: string;
     title: string;
@@ -58,7 +58,7 @@ export type BarPart = {
   glyph?: GlyphOf;
   /** Still to eat: hatched over its colour (VIS-22, his Q-242 (a)). */
   planned?: boolean;
-  /** Another part is lit (the band's pasto in view): this one dimmed (A4). */
+  /** Another part is lit (the band's meal in view): this one dimmed (A4). */
   dim?: boolean;
 };
 
@@ -67,7 +67,7 @@ export type Stretch = { from: number; to: number; bg: string; on?: boolean };
 const ten = (n: number) => Math.round(n / 10) * 10;
 const clamp = (v: number) => Math.max(0, Math.min(100, v));
 
-/** The consumo's pieces in their families' colours (kit.css `.fam-*`); base grey. */
+/** The use's pieces in their families' colours (kit.css `.fam-*`); base grey. */
 export const PIECE_BG: Record<string, string> = {
   body: "color-mix(in srgb, var(--muted) 70%, var(--sheet))",
   day: "color-mix(in srgb, var(--ink) 70%, var(--sheet))",
@@ -87,7 +87,7 @@ export type EnergyGeo = {
   top: number;
   /** The target, in % of the scale. */
   t: number | null;
-  /** Eaten − consumo, to the ten. */
+  /** Eaten − use, to the ten. */
   gap: number;
   tone: string;
 };
@@ -135,7 +135,7 @@ function laid<T extends { kcal: number }>(rows: T[], top: number) {
   });
 }
 
-/** «Mangiato»'s parts: by pasto in its moment's colour (planned a step down); with a macro picked,
+/** «Mangiato»'s parts: by meal in its moment's colour (planned a step down); with a macro picked,
  * by macro — each its share of the eaten kcal, the picked one lit, the rest a step down. */
 export function eatenParts(
   d: EnergyData,
@@ -185,7 +185,7 @@ export function spentParts(d: EnergyData, g: EnergyGeo): BarPart[] {
   }));
 }
 
-/** «Mangiato»'s ruler: the goal's zones measured from today's consumo (FD-21: good = the pace's
+/** «Mangiato»'s ruler: the goal's zones measured from today's use (FD-21: good = the pace's
  * deficit), else the target's kcal zones; the stretch the eaten ends in lit. */
 export function eatenStrip(d: EnergyData, g: EnergyGeo): Stretch[] {
   const cuts =
@@ -221,8 +221,8 @@ export function spendStrip(d: EnergyData, g: EnergyGeo): Stretch[] {
 }
 
 /** The balance tile's small scale (W-99, Q-479 (b)): «Mangiato»'s zones on a window around the
- * consumo — 1.100 kcal under it (more when the goal's range is deeper) to 400 over — with the
- * day's own mark and the plan's target. Null with no consumo: there is no balance to say. */
+ * use — 1.100 kcal under it (more when the goal's range is deeper) to 400 over — with the
+ * day's own mark and the plan's target. Null with no use: there is no balance to say. */
 export function balanceScale(
   d: EnergyData,
   g: EnergyGeo,

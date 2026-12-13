@@ -5,7 +5,7 @@
  * today, sideways, none with a fixed place or width. A chip is its drawing and what a tap adds,
  * no name (Q-385 (a), rule 03: the drawing says what it is); a tap logs. A chip with a count
  * has two targets (W-123: no timed gesture): the count, tapped, is a field where it is
- * (PAT-13, `MisuraNumber`); the step beside it adds.
+ * (PAT-13, `MeasureNumber`); the step beside it adds.
  *
  * The edit is the strip itself (his «yc» on Q-98 (a), 29 Nov; rule 05: no pop-up): its chip is
  * held at the strip's right edge, outside the sideways row (VIS-110: never at a row's end);
@@ -235,7 +235,7 @@ export type DockAdd = {
   on: boolean;
   /**
    * Sunk to its search row after a pick (his W-119, Q-382 (a)): the page behind shows the new
-   * voce; «+» (or the search touched) raises it again — `onToggle`, which the caller reads as
+   * entry; «+» (or the search touched) raises it again — `onToggle`, which the caller reads as
    * «raise» while it is low.
    */
   low?: boolean;

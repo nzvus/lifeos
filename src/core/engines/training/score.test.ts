@@ -35,7 +35,7 @@ describe("a session's parts for the session score", () => {
     expect(parts.volume).toBeCloseTo(1 - (0.9 - 5 / 6) / 0.5, 5);
     // Bench RIR 2 in 1–3 (1); curl RIR 3, one over 0–2 of a tolerance of 2 (0.5).
     expect(parts.effort).toBeCloseTo(0.75, 5);
-    // TR-50, TR-63 (Q-352 (a)): 78, 85 and 140 s are all nella fascia (60 s – 3 min).
+    // TR-50, TR-63 (Q-352 (a)): 78, 85 and 140 s are all «nella fascia» (60 s – 3 min).
     expect(parts.rests).toBe(1);
     // corta: 45 s is 15 under 60 of a tolerance of 30 → 0.5; lunga: 240 s is 60 over 180 of 120 → 0.5
     expect(sessionParts([{ ...bench, rests: [45, 240, 90] }]).rests).toBeCloseTo(

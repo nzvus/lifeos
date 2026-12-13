@@ -1,5 +1,5 @@
 /**
- * A logged entry opened from Oggi's «›» (`/voce/<id>`): a meal in its
+ * A logged entry opened from Today's «›» (`/voce/<id>`): a meal in its
  * composer with its own lines, a plain kind in its sheet, both filled with
  * what was logged. The other kinds' editors (a session, a movement) come
  * with their slices.
@@ -63,7 +63,7 @@ export default async function EntryEditPage({
       untimed: dayData.untimed.filter((i) => i.id !== id),
     };
     const role = item.values["role"];
-    // no choices on this old page (rule 12, session 11): a cibo reads its own values, not its marche's
+    // no choices on this old page (rule 12, session 11): a food reads its own values, not its brands's
     const kinds = await readFoodEstimates(db, owner, foodIds(dayData), []);
     const recipes = await readRecipeChoices(db, owner, ctx.today, choices);
     // A meal typed as an estimate opens as typed.

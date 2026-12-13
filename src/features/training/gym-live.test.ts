@@ -59,9 +59,9 @@ describe("Palestra's row of tiles (PAT-63, TR-07)", () => {
     // nothing done, or only a warm-up: the plan is all there is
     expect(forecastReps(ex())).toBeNull();
     expect(forecastReps(ex({ done: [set(0, 8, "15", true)] }))).toBeNull();
-    // 8 done at 30 kg, he loses 1,5 a serie: 6,5 → 7 (the plan says 9)
+    // 8 done at 30 kg, he loses 1,5 a set: 6,5 → 7 (the plan says 9)
     expect(forecastReps(ex({ done: [set(0, 8, "30")] }))).toBe(7);
-    // never under one; past the plan, from his last serie still
+    // never under one; past the plan, from his last set still
     expect(forecastReps(ex({ done: [set(0, 2, "30")] }))).toBe(1);
     expect(forecastReps(ex({ done: [set(0, 10, "30"), set(1, 9, "30")] }))).toBe(8);
     // the plan moves to another load: no forecast

@@ -251,11 +251,11 @@ describe("core/verbs: one function per verb (PAT-24, MOD-20)", () => {
     const del = ok(await act(db, a, "delete", "food", coffee, {}));
     for (const id of [coffee, brand, pack])
       expect((await item(id)).deletedAt).not.toBeNull();
-    // «Annulla»: the three back, the cibo still archived
+    // «Annulla»: the three back, the food still archived
     ok(await undo(db, a, del.undo!));
     for (const id of [coffee, brand, pack]) expect((await item(id)).deletedAt).toBeNull();
     expect((await item(coffee)).archivedAt).not.toBeNull();
-    // its marca a part of a pasto: refused, named, never «Archivia» again
+    // its brand a part of a meal: refused, named, never «Archivia» again
     const cup = await put("recipe", "Tazza");
     await db.insert(s.catalogParts).values({
       userId: a.id,
@@ -486,7 +486,7 @@ describe("core/verbs: one function per verb (PAT-24, MOD-20)", () => {
         .map((p) => [p.partItemId, Number(p.quantity)])
         .sort();
 
-    // a cibo held by a pasto: refused, the pasto untouched
+    // a food held by a meal: refused, the meal untouched
     expect(await act(db, a, "delete", "food", rice, {})).toMatchObject({
       ok: false,
       refused: "in_use",
@@ -497,7 +497,7 @@ describe("core/verbs: one function per verb (PAT-24, MOD-20)", () => {
         [oil, 10],
       ].sort(),
     );
-    // the genitore goes; its foods × 2 are now the child's own
+    // the parent goes; its foods × 2 are now the child's own
     ok(await act(db, a, "delete", "recipe", base, {}));
     expect((await item(base)).deletedAt).not.toBeNull();
     expect(await parts(child)).toEqual(
@@ -537,7 +537,7 @@ describe("core/verbs: one function per verb (PAT-24, MOD-20)", () => {
         .map((p) => [p.partItemId, Number(p.quantity)])
         .sort();
 
-    // a cibo archived: its pasti hold it as before
+    // a food archived: its meals hold it as before
     ok(await act(db, a, "archive", "food", milk, {}));
     expect((await parts(base)).length).toBe(2);
     ok(await act(db, a, "restore", "food", milk, {}));
@@ -550,7 +550,7 @@ describe("core/verbs: one function per verb (PAT-24, MOD-20)", () => {
         [milk, 400],
       ].sort(),
     );
-    // its own foods stay; «Ripristina» brings the pasto back, not the link
+    // its own foods stay; «Ripristina» brings the meal back, not the link
     expect((await parts(base)).length).toBe(2);
     expect(done.undo).toMatchObject({ verb: "restore", id: base });
     ok(await act(db, a, "restore", "recipe", base, {}));

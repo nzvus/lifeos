@@ -80,12 +80,12 @@ export function clockDay(band: readonly number[] | undefined): {
 }
 
 /** «The advised» hours of a thing (Q-503 (a), Q-505 (A)): wall minutes, `to` before `from` past
- *  midnight; `sure` when the science is (a guideline, a meta-analysis…), else a stima. */
+ *  midnight; `sure` when the science is (a guideline, a meta-analysis…), else an estimate. */
 export type ClockSpan = { from: number; to: number; sure: boolean };
 
 /**
  * The advised hours as runs on the ruler that starts at hour `from` (left and width in %), in its
- * order; where two overlap a sure one wins over a stima. Pure.
+ * order; where two overlap a sure one wins over an estimate. Pure.
  */
 export function advisedRuns(
   spans: readonly ClockSpan[],
@@ -134,7 +134,7 @@ export function ClockPicker({
   /** His hours for this thing: 24 shares, index = the hour (how often he did it then). */
   band?: readonly number[] | undefined;
   /** «The advised» hours (Q-505 (A)): a strip on the bars' foot, solid where sure, hatched where
-   *  a stima — his usual the bars, the advised the strip, one place each (rule 03). */
+   *  an estimate — his usual the bars, the advised the strip, one place each (rule 03). */
   advised?: readonly ClockSpan[] | undefined;
   words?: ClockWords;
   /** Opened by a tap: scrolled into view whole. false where it is drawn open (the gallery). */

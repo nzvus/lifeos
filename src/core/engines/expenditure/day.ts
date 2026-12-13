@@ -1,5 +1,5 @@
 /**
- * E4a The expenditure prior of a day, part by part, as Andamento → Energia
+ * E4a The expenditure prior of a day, part by part, as Progress → Energy
  * shows it next to the learnt expenditure: base (BMR), everyday, steps,
  * training (sessions done, plus yesterday's tail), and food's thermic
  * effect as a part of the everyday ("of which"). Its midpoints are E4's
@@ -32,13 +32,13 @@ export function dayPrior(p: {
   };
   hoursOnFeet: number;
   steps: Steps | null;
-  /** Walks priced by their distance (a tragitto's part on foot, BD-43): in the steps' piece. */
+  /** Walks priced by their distance (a trip's part on foot, BD-43): in the steps' piece. */
   walks?: readonly Range[];
   sessions: readonly { prior: Range }[];
   /** The tails of the sessions done the day before. */
   yesterdayTails: readonly Range[];
   intakeKcal?: number | null;
-  /** The day's pasti with their macros: digerire by each (`tefOf`); else the share of `intakeKcal`. */
+  /** The day's meals with their macros: digest by each (`tefOf`); else the share of `intakeKcal`. */
   meals?: readonly Macros[] | null;
 }): DayPrior {
   const b = bmr(p.body);

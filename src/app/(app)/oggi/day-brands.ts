@@ -1,6 +1,6 @@
 /**
- * The marche and packs of the cibi on a day's righe (Q-238 (a)): each riga's drop-down, each
- * marca judged as its box in the Elenco — the same judge, per 100 kcal (Q-292 (a), PAT-111).
+ * The brands and packs of the foods on a day's lines (Q-238 (a)): each line's drop-down, each
+ * brand judged as its box in the Library — the same judge, per 100 kcal (Q-292 (a), PAT-111).
  * Out of `day-page.tsx` (check.py: ≤ 800 lines). Server only.
  */
 import "server-only";
@@ -35,7 +35,7 @@ import { foodScore } from "@/features/day/score";
 import type { Brands } from "@/features/day/EntryRow";
 import type { MealRefs } from "./elenco/meal-box";
 
-/** The day's voci: the cibi on their righe. */
+/** The day's entries: the foods on their lines. */
 type DayLines = readonly {
   lines: readonly {
     itemId: string | null;
@@ -53,7 +53,7 @@ export async function readDayBrands(
   j: MealRefs,
 ): Promise<Record<string, Brands[string]>> {
   // not computed again while nothing it reads was written (DT-63): its inputs are the day,
-  // the ids on its righe, his cibi and the judge's refs, and what it reads; no clock
+  // the ids on its lines, his foods and the judge's refs, and what it reads; no clock
   const lines = items.map((i) => ({
     lines: i.lines.map((l) => ({
       itemId: l.itemId,
@@ -83,9 +83,9 @@ async function dayBrandsOf(
       ? await readPacks(db, owner, date)
       : new Map<string, Pack[]>();
   const brands: Record<string, { marche: Brand[]; stati?: Preps }> = {};
-  // each cibo's stati (change 2026-12-04-stato §3b): one builder, the Elenco's cibo box too;
-  // each kept by its cibo and the judge (DT-63, task 5d): a riga's grams moved computes its
-  // cibo's alone
+  // each food's preps (change 2026-12-04-stato §3b): one builder, the Library's food box too;
+  // each kept by its food and the judge (DT-63, task 5d): a line's grams moved computes its
+  // food's alone
   const own = choices.filter((c) => !c.productId && onDay.has(c.key));
   const preps = await Promise.all(
     own.map((c) =>
@@ -107,8 +107,8 @@ async function dayBrandsOf(
       })),
     });
   }
-  // a riga's own marca or confezione he archived or deleted since (MOD-20, Q-463 (M1)): the day
-  // keeps its name, on that riga only (`gone`); read only when a riga names one no choice has
+  // a line's own brand or confezione he archived or deleted since (MOD-20, Q-463 (M1)): the day
+  // keeps its name, on that line only (`gone`); read only when a line names one no choice has
   const live = new Set(
     Object.values(brands).flatMap((b) =>
       b.marche.flatMap((m) => [m.id, ...m.packs.map((k) => k.id)]),
@@ -139,12 +139,12 @@ async function dayBrandsOf(
   return brands;
 }
 
-/** A cibo judged after some stati: the label's values and its estimated micros (W-83 (1)). */
+/** A food judged after some preps: the label's values and its estimated micros (W-83 (1)). */
 export function stateJudge(j: MealRefs) {
   return (c: FoodChoice, per100: Record<string, string>, preps: readonly Prep[] = []) => {
     const est0 = lineEstimates({ itemId: c.foodId, productId: c.productId }, j.estimates);
     const group = c.drawing?.["group"];
-    // a stato changes the values the voto reads: the label's and the estimated micros (W-83 (1))
+    // a prep changes the values the score reads: the label's and the estimated micros (W-83 (1))
     const est = est0 && preps.length ? applyPreps(est0, group, preps, per100) : est0;
     return foodScore(
       asBought({ ...c, per100: applyPreps(per100, group, preps) }),
@@ -159,39 +159,39 @@ export function stateJudge(j: MealRefs) {
 }
 
 /**
- * A cibo's stati (change 2026-12-04-stato §3b): its start guessed from the name, else «crudo»;
- * the stati its gruppo and start take, each with what it changes and the voto of every pick —
- * a riga's on the day, the cibo's own box in the Elenco (Q-336 (a)). Null: none apply.
+ * A food's preps (change 2026-12-04-stato §3b): its start guessed from the name, else «crudo»;
+ * the preps its group and start take, each with what it changes and the score of every pick —
+ * a line's on the day, the food's own box in the Library (Q-336 (a)). Null: none apply.
  */
 export function foodPreps(c: FoodChoice, j: MealRefs): Preps | null {
   const judge = stateJudge(j);
   const group = c.drawing?.["group"];
-  // his own on the cibo (W-141 M2), else its name's, else «crudo»
+  // his own on the food (W-141 M2), else its name's, else «crudo»
   const set = c.drawing?.[START_FIELD];
   const named = startFromName(c.name);
   const start = startOf(c.name, set);
-  // the preparazione (peel, bone: FD-09's share, W-83 (2)) first, then the cotture; each with the
-  // voto it leaves (W-83 (1)) — the share alone is judged as today (FD-09 applies it already)
+  // the preparazione (peel, bone: FD-09's share, W-83 (2)) first, then the cookings; each with the
+  // score it leaves (W-83 (1)) — the share alone is judged as today (FD-09 applies it already)
   const prep = preparationsFor(group, c.edible ? Number(c.edible) : null);
-  // its own factors over its gruppo's (Q-331 (a))
+  // its own factors over its group's (Q-331 (a))
   // … and a study's for this very food under them (Q-449 (a)); only his are underlined
   const own = ownOver(measuredFor(c.name, group, start), c.own);
   const every = [...prep, ...(group ? withOwn(prepsFor(group, start), group, own) : [])];
-  // only what some pick reaches: no keeping on a cibo no cottura cooks (Q-416 (a), W-141 D2)
+  // only what some pick reaches: no keeping on a food no cottura cooks (Q-416 (a), W-141 D2)
   const reached = new Set(
     picksOf(every, start)
       .flat()
       .map((s) => s.key),
   );
   const all = every.filter((s) => reached.has(s.key));
-  // no gruppo (a barcode's cibo, W-165): no stato is known for it — the row says what is missing
+  // no group (a barcode's food, W-165): no prep is known for it — the row says what is missing
   if (all.length === 0 && group) return null;
   const options = all.map((s) => ({
     key: s.key,
     group: s.group,
     from: s.from,
     ...(s.refuse ? { refuse: s.refuse } : {}),
-    // his own factors marked: the cibo's box underlines them (Q-336 (a))
+    // his own factors marked: the food's box underlines them (Q-336 (a))
     touches: touches(s, group!).map((t) =>
       (t.field === "resistant"
         ? c.own?.[s.key]?.rs
@@ -202,12 +202,12 @@ export function foodPreps(c: FoodChoice, j: MealRefs): Preps | null {
     // what the resistant starch moves, per 100 g as bought (his note on Q-330: «anche calorie»)
     ...(s.rsShare?.[group!] !== undefined ? { moves: moves(c.per100, group!, s) } : {}),
     source: sourceOf(s, group),
-    // no source has a number for its gruppo (Q-416 (a)): it changes nothing
+    // no source has a number for its group (Q-416 (a)): it changes nothing
     ...(group && !known(s, group) ? { nodata: true as const } : {}),
-    // turned off for this cibo, in the Elenco (W-141 M3)
+    // turned off for this food, in the Library (W-141 M3)
     ...(c.own?.[s.key]?.off ? { hidden: true as const } : {}),
   }));
-  // the voto of every pick the chain allows (stato §22): a tile shows the voto the cibo has after
+  // the score of every pick the chain allows (stato §22): a tile shows the score the food has after
   // its tap, the whole pick judged; the share is judged as today (FD-09 applies it already)
   const scoreOf: Record<string, number> = {};
   for (const pick of picksOf(all, start)) {
@@ -218,8 +218,8 @@ export function foodPreps(c: FoodChoice, j: MealRefs): Preps | null {
     )?.value;
     if (v != null) scoreOf[pickKey(pick.map((s) => s.key))] = v;
   }
-  // the cibo's own box reads each stato alone (a lens, Q-336 (a)): its voto too, also where the
-  // chain needs a cottura first (In frigo on raw Patate: the label as if cooked, §27) — one look
+  // the food's own box reads each prep alone (a lens, Q-336 (a)): its score too, also where the
+  // chain needs a cottura first (In fridge on raw Potatoes: the label as if cooked, §27) — one look
   // for every tile (W-94)
   for (const s of all) {
     const k = pickKey([s.key]);
@@ -240,7 +240,7 @@ export function foodPreps(c: FoodChoice, j: MealRefs): Preps | null {
   };
 }
 
-/** The macros a stato moves on 100 g as bought: carbs, fibre, kcal, each its change (Q-330 (a)). */
+/** The macros a prep moves on 100 g as bought: carbs, fibre, kcal, each its change (Q-330 (a)). */
 function moves(per100: Record<string, string>, group: string, s: Prep) {
   const after = applyPreps(per100, group, [s]);
   return (["carbs", "fibre", "kcal"] as const).flatMap((f) => {

@@ -1,5 +1,5 @@
-// PAT-108, PAT-13, VIS-111 (Q-100 (a), his «yc» 29 Nov; his W-22): a percorso's values are
-// tiles changed where they are — ATT-88 modo, ATT-89 km, ATT-90 durata, ATT-91 a piedi.
+// PAT-108, PAT-13, VIS-111 (Q-100 (a), his «yc» 29 Nov; his W-22): a route's values are
+// tiles changed where they are — ATT-88 way, ATT-89 km, ATT-90 duration, ATT-91 a feet.
 import { describe, expect, it, vi } from "vitest";
 import { at, planBox } from "@/features/box/plan";
 import { routeFacts, type RouteRow } from "./route-box";

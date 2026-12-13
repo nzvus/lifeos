@@ -1,12 +1,12 @@
 /**
- * features/day/advised.ts — «the advised» hours of each voce on its clock (MOD-60 change, Q-503 (a),
+ * features/day/advised.ts — «the advised» hours of each entry on its clock (MOD-60 change, Q-503 (a),
  * Q-504 (a), Q-505 (A)): the day's anchors read once from what the page already holds (no read
- * of its own), each voce's rules run on them (`advisedSpans`), the spans said in wall minutes for
+ * of its own), each entry's rules run on them (`advisedSpans`), the spans said in wall minutes for
  * the kit's `ClockPicker` (`advised`). Pure: tested on his 10 Dec.
  *
  * The anchors: wake = the end of the day's night; bed = tonight's sleep when logged, else his
- * usual (the compounds' `bed`), never the 23:30 default; the sessioni done or previsti with both
- * ends. A sonno's start draws none: its rule (A) hangs on his usual bed, which the bars already
+ * usual (the compounds' `bed`), never the 23:30 default; the sessions done or planned with both
+ * ends. A sleep's start draws none: its rule (A) hangs on his usual bed, which the bars already
  * draw (rule 03); its end (B) hangs on its own bed. Which kind is read by its ends says its rules
  * (a rule `when: "end"`), never its key (MOD-02).
  */
@@ -25,7 +25,7 @@ export type EntryAdvised = Partial<Record<ClockFor, ClockSpan[]>>;
 
 type Anchors = Omit<DayAnchors, "lastDose">;
 
-/** The day's anchors: its night's wake, tonight's bed (logged or his usual), its sessioni. */
+/** The day's anchors: its night's wake, tonight's bed (logged or his usual), its sessions. */
 export function dayAnchors(
   wake: Date | null,
   bed: CompoundContext["bed"],
@@ -42,7 +42,7 @@ export function dayAnchors(
 
 const SURE = new Set(["guideline", "meta-analysis", "position", "convention"]);
 
-/** A voce's advised hours for each clock it opens; undefined when its kind has none. */
+/** An entry's advised hours for each clock it opens; undefined when its kind has none. */
 export function entryAdvised(
   i: DayItem,
   a: Anchors,
@@ -59,7 +59,7 @@ export function entryAdvised(
       sure: SURE.has(s.strength),
     }));
   if (rules.some((r) => r.when === "end")) {
-    // a kind read by its ends (a sonno): its end on its own start (B); its start none (A hangs
+    // a kind read by its ends (a sleep): its end on its own start (B); its start none (A hangs
     // on his usual bed, drawn by the bars)
     if (!i.start) return undefined;
     return { end: said(["end"], { ...a, bed: i.start, lastDose: null }) };

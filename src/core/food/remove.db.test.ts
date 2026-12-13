@@ -7,7 +7,7 @@ import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { readFoodChoices, readFoodFormats, readPacks } from "./catalog";
 import { keptNames, putBack, removeBrand, removePack } from "./remove";
 
-// Q-463 (M1), PAT-13; MOD-20: one marca, one confezione — deleted when nothing names it, else archived.
+// Q-463 (M1), PAT-13; MOD-20: one brand, one confezione — deleted when nothing names it, else archived.
 describe("the bin on a marca and on a confezione (PAT-13, MOD-20)", () => {
   let db: Db;
   let close: () => Promise<void>;
@@ -91,7 +91,7 @@ describe("the bin on a marca and on a confezione (PAT-13, MOD-20)", () => {
     ).not.toContain(lidl);
     const kept = await row(lidl);
     expect([kept.name, kept.deletedAt]).toEqual(["Lidl", null]);
-    // the riga still names it
+    // the line still names it
     const [line] = await db
       .select()
       .from(s.entryLines)
@@ -119,11 +119,11 @@ describe("the bin on a marca and on a confezione (PAT-13, MOD-20)", () => {
     expect(await removePack(db, a, priced)).toEqual({ how: "archived", ids: [priced] });
     expect(await removePack(db, a, bare)).toEqual({ how: "deleted", ids: [bare] });
     expect(await packs()).not.toEqual(expect.arrayContaining([priced, bare]));
-    // the marca itself stays
+    // the brand itself stays
     expect(await brands()).toContain("Barilla");
     expect((await row(priced)).archivedAt).not.toBeNull();
     expect((await row(bare)).deletedAt).not.toBeNull();
-    // a day's riga still reads their names (MOD-20 «the days keep it»); never another owner's
+    // a day's line still reads their names (MOD-20 «the days keep it»); never another owner's
     expect(await keptNames(db, a, [priced, bare, food])).toEqual(
       new Map([
         [priced, "1.250 g"],

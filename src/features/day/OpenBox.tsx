@@ -2,7 +2,7 @@
 /**
  * A kit Box outside the timeline that opens on tap (the boards' head
  * button): its score's parts when it has one. What the box holds below
- * (Oggi's day: its Nutrients) comes from the server as children.
+ * (Today's day: its Nutrients) comes from the server as children.
  *
  * With `compact` and `levelKey` it has two levels (UI-80, the developer's
  * «più gradi di espandibilità… ricordata nelle aperture delle pagine»):

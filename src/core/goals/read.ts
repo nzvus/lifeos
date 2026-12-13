@@ -118,7 +118,7 @@ export async function readNumberFields(
           : [{ day: r.day, n: Number(r.num), at: r.at?.getTime() ?? null }],
       );
       const bare = ({ day, n }: (typeof read)[number]) => ({ day, n });
-      // a running total's readings (passi, BD-40) are one number a day: never one row each
+      // a running total's readings (steps, BD-40) are one number a day: never one row each
       const running = fieldsOf.some((f) => f.key === field && f.running);
       return [field, (running ? totalByDay(read) : read).map(bare)];
     }),

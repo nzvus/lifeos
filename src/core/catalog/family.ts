@@ -1,11 +1,11 @@
 /**
  * core/catalog/family.ts — the family model of every catalog object
  * (dossiers/objects.md §4–§5). An item's `parentId` is a *level*: its parent is in the catalog
- * above (food › product › format). A pasto's parents are its lines (genitori e figli: MOD-23,
+ * above (food › product › format). A meal's parents are its lines (parents e children: MOD-23,
  * ADR-0065), `basedOnId` is provenance only («Parti da…»). The old *variant* — a parent in the
  * same catalog, storing only its differences (ADR-0060) — is no longer made or read by the app
  * (his 27 Nov §333, R-333): `basesOf`, `variantParts` and `resolveParts` stay only so that
- * `variantsToKin` can turn an old one into a figlio (the script, an old export loaded). Pure.
+ * `variantsToKin` can turn an old one into a child (the script, an old export loaded). Pure.
  */
 
 export type FamilyItem = { id: string; catalog: string; parentId: string | null };
@@ -81,10 +81,10 @@ export const lineKey = (p: Part) =>
   p.partItemId + "|" + (p.unit ?? "g") + "|" + (productOf(p) ?? "");
 
 /**
- * A pasto's foods with its parent lines expanded (MOD-23, ADR-0065): a line whose item is another
- * pasto counts as that pasto's foods × the line's quantity, at any depth up to three; a line in a
+ * A meal's foods with its parent lines expanded (MOD-23, ADR-0065): a line whose item is another
+ * meal counts as that meal's foods × the line's quantity, at any depth up to three; a line in a
  * loop or deeper is left out. Equal foods (same unit and product) are summed, in first-seen order.
- * `partsOf` gives a pasto's own parts, null for an item that is not a pasto. Pure.
+ * `partsOf` gives a meal's own parts, null for an item that is not a meal. Pure.
  */
 export function expandParts(
   id: string,
@@ -114,9 +114,9 @@ export function expandParts(
 }
 
 /**
- * A pasto's lines once a stored parent is let go (MOD-23; his W-28, Q-117 (a)): the parent's line
- * leaves and its foods × k become the pasto's own, added to the same food where it had one — the
- * foods unchanged, only the link gone. Null when the parent is not a pasto held as a line. Pure.
+ * A meal's lines once a stored parent is let go (MOD-23; his W-28, Q-117 (a)): the parent's line
+ * leaves and its foods × k become the meal's own, added to the same food where it had one — the
+ * foods unchanged, only the link gone. Null when the parent is not a meal held as a line. Pure.
  */
 export function letGo(
   mine: readonly Part[],
@@ -124,7 +124,7 @@ export function letGo(
   partsOf: (id: string) => readonly Part[] | null,
 ): Part[] | null {
   const line = mine.find((p) => p.partItemId === parentId);
-  // only a pasto is a genitore: a cibo held as a line has no foods to give back
+  // only a meal is a parent: a food held as a line has no foods to give back
   if (!line || partsOf(parentId) === null) return null;
   const k = Number(line.quantity ?? 1);
   const at = mine.indexOf(line);
@@ -133,7 +133,7 @@ export function letGo(
   const fresh: Part[] = [];
   for (const food of expandParts(parentId, partsOf)) {
     const q = Number(food.quantity ?? 0) * k;
-    // the same food the pasto already holds (a food line, not a pasto): one line, summed
+    // the same food the meal already holds (a food line, not a meal): one line, summed
     const had = next.find(
       (p) => partsOf(p.partItemId) === null && lineKey(p) === lineKey(food),
     );
@@ -147,9 +147,9 @@ export function letGo(
 export type Kin = { id: string; k: number; stored: boolean };
 
 /**
- * Each pasto's parents (MOD-23): the ones stored as its lines, and the ones found — P is a parent
+ * Each meal's parents (MOD-23): the ones stored as its lines, and the ones found — P is a parent
  * of C when every food of P (at least two) is in C's expanded foods, same unit and product, at
- * P's quantity × one common k (within 2 %). Two pasti with the same foods are kin only when k ≠ 1
+ * P's quantity × one common k (within 2 %). Two meals with the same foods are kin only when k ≠ 1
  * (the smaller is the parent); equal ones are twins, not kin. Of the found ones only the largest
  * are kept and never two sharing a food, so a parent of a parent is not a parent too. Pure.
  */
@@ -197,15 +197,15 @@ export function kinship(
   return out;
 }
 
-/** How far apart a near genitore's ratios may be (his «yc» on Q-193 (a), 1 Dec): ±10 %. */
+/** How far apart a near parent's ratios may be (his «yc» on Q-193 (a), 1 Dec): ±10 %. */
 export const NEAR = 0.1;
 
 /**
- * Each pasto's near genitore, offered and never linked by itself (his W-28, Q-117 (a), Q-193
- * (a)): a pasto P that is not already its kin, every food of P (at least two) in it, the ratios
- * within ±`NEAR` of each other (beyond MOD-23's 2 %), no food shared with its genitori, not its
+ * Each meal's near parent, offered and never linked by itself (his W-28, Q-117 (a), Q-193
+ * (a)): a meal P that is not already its kin, every food of P (at least two) in it, the ratios
+ * within ±`NEAR` of each other (beyond MOD-23's 2 %), no food shared with its parents, not its
  * twin, not a loop. k is the smallest ratio (two decimals, as stored), so P × k never holds more
- * of a food than the pasto does: linked, its totals are unchanged. The one with the most foods, then the closest. Pure.
+ * of a food than the meal does: linked, its totals are unchanged. The one with the most foods, then the closest. Pure.
  */
 export function nearKin(
   meals: readonly { id: string; foods: readonly Part[] }[],
@@ -221,7 +221,7 @@ export function nearKin(
     for (const p of meals) {
       if (p.id === c.id || p.foods.length < 2 || mine.some((m) => m.id === p.id))
         continue;
-      // c already a genitore of p: linking p to c would loop
+      // c already a parent of p: linking p to c would loop
       if ((kin.get(p.id) ?? []).some((m) => m.id === c.id)) continue;
       const rs: number[] = [];
       for (const f of p.foods) {
@@ -237,7 +237,7 @@ export function nearKin(
       // the same foods at about the same amounts: twins, not kin (MOD-23)
       if (p.foods.length === c.foods.length && Math.abs(lo - 1) <= tol) continue;
       // two decimals, as a part's quantity is stored (numeric(10, 2)); what × k leaves of a food
-      // stays the pasto's own line (0,83 × 60 g of avena leaves 0,2 g of its 50 g)
+      // stays the meal's own line (0,83 × 60 g of oats leaves 0,2 g of its 50 g)
       const k = Math.floor(lo * 100) / 100;
       if (!(k > 0)) continue;
       if (
@@ -252,7 +252,7 @@ export function nearKin(
   return out;
 }
 
-/** The children of each pasto: the inverse of `kinship`. */
+/** The children of each meal: the inverse of `kinship`. */
 export function childrenOf(kin: ReadonlyMap<string, Kin[]>): Map<string, Kin[]> {
   const out = new Map<string, Kin[]>();
   for (const [child, parents] of kin)
@@ -272,9 +272,9 @@ export const nameTooLong = (name: string, current?: string | null) =>
 /**
  * An old variant as kin (his 27 Nov §333, R-333, Q-60 (a): «adesso esistono genitori e figli, non
  * "versioni"»): the lines it should hold so that `expandParts` gives what `resolveParts` gave.
- * When it only adds to its base — every base food kept, same unit and marca, never less — it is a
- * **figlio**: the base × 1, then what it adds (a food it raises, by the difference). Otherwise
- * (a food removed or lowered, another marca) its resolved lines become its own: a pasto among
+ * When it only adds to its base — every base food kept, same unit and brand, never less — it is a
+ * **child**: the base × 1, then what it adds (a food it raises, by the difference). Otherwise
+ * (a food removed or lowered, another brand) its resolved lines become its own: a meal among
  * them is then its parent line (Purè e Ragù: Ragù × 1, Purè × 1). Pure.
  */
 export function variantAsKin(
@@ -306,14 +306,14 @@ export function variantAsKin(
   };
 }
 
-/** An old variant converted: its new lines, whether it is a figlio, the base it was a variant of. */
+/** An old variant converted: its new lines, whether it is a child, the base it was a variant of. */
 export type KinPlan = { id: string; baseId: string; lines: Part[]; child: boolean };
 
 /**
- * Every old variant among these pasti as kin (R-333): for each pasto whose parent is a pasto, the
+ * Every old variant among these meals as kin (R-333): for each meal whose parent is a meal, the
  * lines `variantAsKin` gives, all from the state before any change, so a chain reads its old bases.
  * The caller writes each plan's lines, clears its parent and keeps the base as `basedOnId`. `items`
- * are the pasti only. Pure.
+ * are the meals only. Pure.
  */
 export function variantsToKin(
   items: ReadonlyMap<string, FamilyItem>,

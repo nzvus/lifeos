@@ -7,7 +7,7 @@
  * sources. The weights move within their ranges (`WeightsForm`), kept
  * dated in prefs (core/account/weights); every score reads them.
  * The subject is the last weigh-in, night or water of the week; a meal,
- * a session and the day open their score where they are (Oggi, the gym).
+ * a session and the day open their score where they are (Today, the gym).
  */
 import { QualitySection } from "../quality-section";
 import type { CSSProperties } from "react";
@@ -159,7 +159,7 @@ export default async function ScoresPage({
   );
 }
 
-/** The latest weigh-in, night or water of the last 7 days, scored as on Oggi. */
+/** The latest weigh-in, night or water of the last 7 days, scored as on Today. */
 async function latestSubject(model: string): Promise<BoxEntry | null> {
   const owner = await requireOwner();
   const db = await getDb();

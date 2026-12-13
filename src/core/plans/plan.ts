@@ -15,11 +15,11 @@ export type CycleStepDue = {
   rest: boolean;
   /** Its place in the ciclo: «Salva come giornata tipo» writes into that step (proposal §28). */
   position: number;
-  /** Its first object (the step's scheda), for the Piano of the day (PL-30, PL-40). */
+  /** Its first object (the step's routine), for the Piano of the day (PL-30, PL-40). */
   itemId: string | null;
   /** The blocchi «nel ciclo» it holds (Q-18 (a)): the Piano plans them, not the step's object. */
   blockIds: string[];
-  /** «Sposta questa volta»: a line's minute that day, by blocco id («step» for its scheda). */
+  /** «Sposta questa volta»: a line's minute that day, by blocco id («step» for its routine). */
   at: Readonly<Record<string, number>>;
   late: boolean;
   skipped: boolean;
@@ -32,7 +32,7 @@ export type DayPlan = { cycles: CycleStepDue[] };
 export type PlanCycle = Cycle & {
   id: string;
   name: string;
-  /** Each step's blocchi «nel ciclo», by position (Q-18 (a)); none for a scheda or a rest. */
+  /** Each step's blocchi «nel ciclo», by position (Q-18 (a)); none for a routine or a rest. */
   blocksAt?: ReadonlyMap<number, readonly string[]>;
 };
 
@@ -107,7 +107,7 @@ export function planWords(plan: DayPlan | undefined, isToday: boolean): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-/** The day's cycles only, as Oggi's header context: «ciclo PLPRR: oggi Push, poi Riposo». */
+/** The day's cycles only, as Today's header context: «ciclo PLPRR: oggi Push, poi Riposo». */
 export function cycleWords(plan: DayPlan | undefined, isToday: boolean): string {
   if (!plan || plan.cycles.length === 0) return "";
   return plan.cycles

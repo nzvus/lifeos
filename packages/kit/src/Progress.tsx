@@ -1,6 +1,6 @@
 "use client";
 /**
- * Andamento (proposals of 24 Nov, his §258–§259; Q-38; VIS-70, VIS-102, VIS-111): a thing followed
+ * Progress (proposals of 24 Nov, his §258–§259; Q-38; VIS-70, VIS-102, VIS-111): a thing followed
  * in time as ONE tile whose surface is the instrument, with levels like an OLAP cube — each level
  * the same measure cut another way (the period, by week, by weekday, by source). A tap goes to the
  * next level, the dots say where, the level is remembered per piece (`useLevel`).
@@ -91,7 +91,7 @@ export type ProgressData = {
   /** Its value in parts, each changed by a tap (a night's bed and wake, Q-387 (a)). */
   parts?: ChartHeadValue["parts"];
   /** Level 0 first; each a cut of the same measure. None: only its head, nothing grows (W-120:
-   *  creatina's stores, «togliamo completamente quella grossa»). */
+   *  creatine's stores, «togliamo completamente quella grossa»). */
   levels: { name: string; panels: ProgressPanel[] }[];
 };
 

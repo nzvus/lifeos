@@ -32,7 +32,7 @@ const SECTIONS = [
   // the values, one «da controllare» (FD-08)
   "da-controllare",
   "scelta",
-  // a voce's nota as a key of the actions row, empty and written (PAT-13 R9, Q-392 (a))
+  // an entry's note as a key of the actions row, empty and written (PAT-13 R9, Q-392 (a))
   "nota",
   // the barcode band (his §226): asking, found, nothing found
   "codice",
@@ -42,14 +42,14 @@ const SECTIONS = [
   "aggiungi-tile",
   // a collection (PAT-110): head, one band (types | sort keys), ten rows then «+2»
   "collezione",
-  // the kit's own drop-down (PAT-111): a riga's marca, the search, ten then «+3»
+  // the kit's own drop-down (PAT-111): a line's brand, the search, ten then «+3»
   "tendina",
   "stato",
   // a long list (PAT-40, his §239): ten rows, then «+4»
   "lista",
   // kinship rows (PAT-103)
   "kin",
-  // a cibo's marche and confezioni, a confezione's price its own tile (Q-437 (a), PAT-13 R4)
+  // a food's brands and packs, a confezione's price its own tile (Q-437 (a), PAT-13 R4)
   "confezioni",
   // the dock (PAT-99, his 29 Nov; Q-385 (a)): everything to do, the count typed, only the count left
   "dock",
@@ -65,7 +65,7 @@ const SECTIONS = [
   "scorri",
   "pasto-box",
   "cosa-box",
-  // the voto open behind its door (VIS-43): the bar of points, what lost, what does not count
+  // the score open behind its door (VIS-43): the bar of points, what lost, what does not count
   "box-livello-2",
   "voto",
   // the visualization engine (MOD-56): three classes, each view asked by frame and level

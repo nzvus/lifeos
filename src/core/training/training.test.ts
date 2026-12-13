@@ -302,7 +302,7 @@ describe("a session in gym mode", () => {
     );
     const names = async () =>
       (await readEntry(db, a, id))!.children.map((c) => [c.item?.name, c.sets.length]);
-    // not theirs; then gone from the sessione, its serie still stored
+    // not theirs; then gone from the session, its set still stored
     expect(await dropExercise(db, b, x!, true)).toBe(false);
     expect(await dropExercise(db, a, x!, true)).toBe(true);
     expect(await names()).toEqual([["Curl con manubri", 0]]);
@@ -310,13 +310,13 @@ describe("a session in gym mode", () => {
       await db.select().from(s.trainingSets).where(eq(s.trainingSets.entryId, x!)),
     ).toHaveLength(1);
     expect(await dropExercise(db, a, x!, true)).toBe(false);
-    // back, with its serie
+    // back, with its set
     expect(await dropExercise(db, a, x!, false)).toBe(true);
     expect(await names()).toEqual([
       ["Panca piana", 1],
       ["Curl con manubri", 0],
     ]);
-    // never a sessione itself
+    // never a session itself
     expect(await dropExercise(db, a, id, true)).toBe(false);
   });
 
@@ -593,7 +593,7 @@ describe("TR-13 one side at a time, on the database", () => {
       ["left", 11],
       ["right", 9],
     ]);
-    // read as one serie: what both sides reached
+    // read as one set: what both sides reached
     const read = (await readEntry(db, a, sessionId))!.children[0]!.sets.at(-1)!;
     expect(read.reps).toBe(9);
     expect(read.sides?.map((x) => x.reps)).toEqual([11, 9]);

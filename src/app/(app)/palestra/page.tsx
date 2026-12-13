@@ -1,5 +1,5 @@
 /**
- * ⊕ → Allenamento (V-05): pick a routine (most trained first, with its
+ * ⊕ → Training (V-05): pick a routine (most trained first, with its
  * exercises) or none, and the session starts now; gym mode opens. Starting
  * is for today: a past session is edited from its day.
  */

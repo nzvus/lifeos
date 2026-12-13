@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-// One shut row for the Elenco and the add (PAT-110 the rows, PAT-109; proposal §13: «one kit
+// One shut row for the Library and the add (PAT-110 the rows, PAT-109; proposal §13: «one kit
 // export for the shut row, so the add and PlanBox cannot drift»): read from the sources, as the
 // glossary test reads the catalogues.
 const src = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");

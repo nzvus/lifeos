@@ -62,7 +62,7 @@ export function mealInput(
   };
 }
 
-/** The role chosen, else the time's; with no time, none (Oggi lists it untimed). */
+/** The role chosen, else the time's; with no time, none (Today lists it untimed). */
 export function roleOf(
   chosen: string,
   start: string,

@@ -61,7 +61,7 @@ describe("the kcal eaten by day and ruolo, for his usual share (FD-55, MOD-51)",
     await eat("2026-11-12", 13 * 60, oats.id, "100");
     const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };
     const rows = await readRoleKcal(db, a, "2026-11-12", clock);
-    // a row per pasto, its ruolo from its time when not stored (FD-10); 12 Nov is not «before»
+    // a row per meal, its ruolo from its time when not stored (FD-10); 12 Nov is not «before»
     expect(rows.sort((x, y) => x.kcal - y.kcal)).toEqual([
       { day: "2026-11-10", role: "breakfast", kcal: 200 },
       { day: "2026-11-10", role: "breakfast", kcal: 400 },

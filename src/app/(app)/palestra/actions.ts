@@ -72,9 +72,9 @@ export async function startGym(routineId: string): Promise<void> {
 }
 
 /**
- * The add's tap on a scheda or an esercizio (Q-296 (a), his W-61): a scheda starts its session
- * (as `startGym`), an esercizio a session of that one esercizio; then the gym opens. The key
- * is the add's («item:<id>»), checked to be his own scheda or esercizio; else the refusal.
+ * The add's tap on a routine or an exercise (Q-296 (a), his W-61): a routine starts its session
+ * (as `startGym`), an exercise a session of that one exercise; then the gym opens. The key
+ * is the add's («item:<id>»), checked to be his own routine or exercise; else the refusal.
  */
 export async function startThing(key: string): Promise<string | null> {
   const id = key.startsWith("item:") ? key.slice(5) : "";
@@ -137,7 +137,7 @@ export async function tickSet(
   timing: {
     startedAt?: number | null;
     endedAt?: number | null;
-    /** One side at a time (TR-13): when sx ended and dx began — the serie is two rows. */
+    /** One side at a time (TR-13): when sx ended and dx began — the set is two rows. */
     sides?: {
       leftEnd?: number | null;
       rightStart?: number | null;
@@ -231,7 +231,7 @@ export async function readinessGym(
   return done;
 }
 
-/** How many serie of a session's esercizio today (Q-379 (a)): saved, the voto counts them. */
+/** How many set of a session's exercise today (Q-379 (a)): saved, the score counts them. */
 export async function setsGym(entryId: string, value: number | null): Promise<boolean> {
   if (!UUID.test(entryId)) return false;
   const done = await setExerciseSets(await getDb(), await requireOwner(), entryId, value);
@@ -239,7 +239,7 @@ export async function setsGym(entryId: string, value: number | null): Promise<bo
   return done;
 }
 
-/** An esercizio's own rest, changed from the gym (TR-07, Q-123 (a)): kept for that esercizio. */
+/** An exercise's own rest, changed from the gym (TR-07, Q-123 (a)): kept for that exercise. */
 export async function restGym(exerciseId: string, restS: number): Promise<boolean> {
   if (!UUID.test(exerciseId)) return false;
   const done = await saveExerciseSettings(
@@ -254,7 +254,7 @@ export async function restGym(exerciseId: string, restS: number): Promise<boolea
   return done;
 }
 
-/** An esercizio's own setup seconds, stepped from the gym (TR-62): kept for that esercizio. */
+/** An exercise's own setup seconds, stepped from the gym (TR-62): kept for that exercise. */
 export async function setupGym(exerciseId: string, setupS: number): Promise<boolean> {
   if (!UUID.test(exerciseId)) return false;
   const done = await saveExerciseSettings(
@@ -292,7 +292,7 @@ export async function skipGymExercise(entryId: string, skip: boolean): Promise<b
   return before !== null;
 }
 
-/** «Togli» an esercizio from the sessione with its serie, or put it back (Q-417 (a)). */
+/** «Togli» an exercise from the session with its set, or put it back (Q-417 (a)). */
 export async function dropGymExercise(entryId: string, drop: boolean): Promise<boolean> {
   if (!UUID.test(entryId)) return false;
   const done = await dropExercise(await getDb(), await requireOwner(), entryId, drop);
@@ -322,7 +322,7 @@ export async function reopenGym(sessionId: string): Promise<void> {
   redirect("/corpo/sessione/" + sessionId);
 }
 
-/** «Elimina la sessione»: to the trash (30 days, Impostazioni → Cestino), back to its day. */
+/** «Elimina la sessione»: to the trash (30 days, Settings → Trash), back to its day. */
 export async function removeGym(day: string, sessionId: string): Promise<void> {
   if (!UUID.test(sessionId) || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
   await trashEntry(await getDb(), await requireOwner(), sessionId);
