@@ -15,6 +15,8 @@ export type PlanRow = BoxEntry & {
   minute: number;
   /** Its flow is the gym's: a play on its rail, as a sessione previsto (Q-439 (a), PAT-15). */
   session?: true;
+  /** A blocco of a kind: its ring logs it in place (`logPick`, W-42), no page. */
+  block?: { id: string; kind: string };
 };
 
 /** Where a row with no time sits: the end of the day (PL-12). */
@@ -57,16 +59,7 @@ export function blockItems(p: {
       const title = item?.name ?? (b.block?.kind ? b.block.name : name);
       const href =
         (b.itemId && LOG_FLOW[b.kind]?.({ day: p.day, id: b.itemId, at })) ??
-        (b.block?.kind
-          ? "/aggiungi/" +
-            b.block.kind +
-            "?giorno=" +
-            p.day +
-            (typeof b.block.defaults["category"] === "string"
-              ? "&categoria=" + b.block.defaults["category"]
-              : "") +
-            (at ? "&ora=" + at : "")
-          : (object?.href ?? "/oggi/" + p.day));
+        (b.block?.kind ? undefined : (object?.href ?? "/oggi/" + p.day));
       return {
         id: b.key,
         minute,
@@ -110,7 +103,10 @@ export function blockItems(p: {
           .join(" · "),
         planned: true,
         ...(b.itemId && LOG_FLOW[b.kind] ? { session: true as const } : {}),
-        href,
+        ...(b.block?.kind && !href
+          ? { block: { id: b.block.id, kind: b.block.kind } }
+          : {}),
+        ...(href ? { href } : {}),
         hrefLabel: w.open(title),
       };
     });

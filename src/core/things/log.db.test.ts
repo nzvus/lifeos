@@ -142,6 +142,22 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
     expect((await voce(act.id)).values.map((v) => [v.field, v.text])).toEqual([
       ["category", "work"],
     ]);
+    // a blocco's defaults over his last (PL-01, W-42: `logBlock`)
+    const study = await logThing(
+      db,
+      a,
+      {
+        key: "kind:activity",
+        day: "2026-12-03",
+        minute: 9 * 60,
+        given: { category: "study" },
+      },
+      ctx,
+    );
+    if (!study.ok) throw new Error(study.refused);
+    expect((await voce(study.id)).values.map((v) => [v.field, v.text])).toEqual([
+      ["category", "study"],
+    ]);
     expect(
       await logThing(
         db,

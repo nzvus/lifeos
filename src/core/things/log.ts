@@ -52,6 +52,8 @@ export type LogAsk = {
   minute: number | null;
   /** What he typed on its chip or tile (PAT-107); none: what he usually takes. */
   amount?: number;
+  /** Values the spot fixes, over his last ones: a blocco's defaults (PL-01, its category). */
+  given?: Readonly<Record<string, string>>;
 };
 
 export type LogRefusal = "unknown" | "future" | "needs_value" | "invalid" | "not_yet";
@@ -304,7 +306,7 @@ async function logKind(
   // a running count is what he reads now: never on a day to come (Q-440 (a)), never repeated
   if (running && ask.day > ctx.today) return no("future");
   const last = running ? null : await lastOf(db, owner, kind.key);
-  const values = { ...(last?.values ?? {}) };
+  const values = { ...(last?.values ?? {}), ...(ask.given ?? {}) };
   if (ask.amount !== undefined) {
     if (!main) return no("invalid");
     values[main] = numText(ask.amount);

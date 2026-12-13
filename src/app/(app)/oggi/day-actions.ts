@@ -22,6 +22,7 @@ import {
   bringBack,
   removePlanned,
   bringBackAll,
+  logPick,
 } from "./[[...day]]/actions";
 import { changeGymSet, changeGymSide } from "../palestra/actions";
 
@@ -45,6 +46,8 @@ export const dayActions = {
   bringBack,
   removePlanned,
   bringBackAll,
+  // a planned row's ring: its blocco logged in place (W-42)
+  pick: logPick,
   // a finished sessione's serie, changed on its cube (W-129 (23))
   serie: { change: changeGymSet, side: changeGymSide },
 };
