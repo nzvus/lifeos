@@ -8,18 +8,22 @@
  *   npx tsx --env-file-if-exists=.env.local scripts/load-export.ts <export.json> --email <account email>
  */
 import { readFileSync } from "node:fs";
-import { V2_FORMAT, V2_VERSION, type V2File } from "../src/core/account/export-file";
-import { replaceFile } from "../src/core/account/load-file";
-import { createLocalDb } from "../src/core/db/client";
-import { ownerByEmailForLocalScript } from "../src/core/identity/local-admin";
+import {
+  V2_FORMAT,
+  V2_VERSION,
+  type V2File,
+} from "../packages/core/src/account/export-file";
+import { replaceFile } from "../packages/core/src/account/load-file";
+import { createLocalDb } from "../packages/core/src/db/client";
+import { ownerByEmailForLocalScript } from "../packages/core/src/identity/local-admin";
 
 const [file, flag, email] = process.argv.slice(2);
 if (!file || flag !== "--email" || !email) {
   console.error("usage: load-export <export.json> --email <account email>");
   process.exit(2);
 }
-if (process.env.DATABASE_URL || !process.env.V2_PGLITE_DIR) {
-  console.error("local only: unset DATABASE_URL and set V2_PGLITE_DIR (.env.local)");
+if (process.env.DATABASE_URL || !process.env.PGLITE_DIR) {
+  console.error("local only: unset DATABASE_URL and set PGLITE_DIR (.env.local)");
   process.exit(2);
 }
 const raw = JSON.parse(readFileSync(file, "utf8")) as {
@@ -31,7 +35,7 @@ if (raw.format !== "lifeos-v2-export") {
   console.error(`not a v2 export: format ${raw.format}`);
   process.exit(2);
 }
-const db = await createLocalDb(process.env.V2_PGLITE_DIR);
+const db = await createLocalDb(process.env.PGLITE_DIR);
 const owner = await ownerByEmailForLocalScript(db, email);
 if (!owner) {
   console.error("no account with that email: create it in the app first");

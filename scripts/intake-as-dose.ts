@@ -10,17 +10,17 @@
  */
 import { readFileSync } from "node:fs";
 import { and, eq, inArray } from "drizzle-orm";
-import { createDb, createLocalDb } from "../src/core/db/client";
+import { createDb, createLocalDb } from "../packages/core/src/db/client";
 import {
   catalogItems,
   catalogValues,
   entries,
   entryLines,
   entryValues,
-} from "../src/core/db/schema";
-import { intakeMoves } from "../src/core/food/intake-moves";
-import { ownerByEmailForLocalScript } from "../src/core/identity/local-admin";
-import { ownedBy } from "../src/core/identity/owner";
+} from "../packages/core/src/db/schema";
+import { intakeMoves } from "../packages/core/src/food/intake-moves";
+import { ownerByEmailForLocalScript } from "../packages/core/src/identity/local-admin";
+import { ownedBy } from "../packages/core/src/identity/owner";
 
 const args = process.argv.slice(2);
 const arg = (k: string) => (args.includes(k) ? args[args.indexOf(k) + 1] : undefined);
@@ -80,11 +80,11 @@ if (!email) {
 }
 const db = process.env.DATABASE_URL
   ? createDb(process.env.DATABASE_URL)
-  : process.env.V2_PGLITE_DIR
-    ? await createLocalDb(process.env.V2_PGLITE_DIR)
+  : process.env.PGLITE_DIR
+    ? await createLocalDb(process.env.PGLITE_DIR)
     : null;
 if (!db) {
-  console.error("set DATABASE_URL or V2_PGLITE_DIR (.env.local)");
+  console.error("set DATABASE_URL or PGLITE_DIR (.env.local)");
   process.exit(2);
 }
 const owner = await ownerByEmailForLocalScript(db, email);

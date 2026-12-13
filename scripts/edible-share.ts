@@ -9,17 +9,21 @@
  */
 import { readFileSync } from "node:fs";
 import { and, eq, inArray } from "drizzle-orm";
-import { createDb, createLocalDb } from "../src/core/db/client";
+import { createDb, createLocalDb } from "../packages/core/src/db/client";
 import {
   catalogItems,
   catalogValues,
   entries,
   entryLines,
   entryLineValues,
-} from "../src/core/db/schema";
-import { EDIBLE_FIELD, pastLinesToWeigh, type PastLine } from "../src/core/food/edible";
-import { ownerByEmailForLocalScript } from "../src/core/identity/local-admin";
-import { ownedBy } from "../src/core/identity/owner";
+} from "../packages/core/src/db/schema";
+import {
+  EDIBLE_FIELD,
+  pastLinesToWeigh,
+  type PastLine,
+} from "../packages/core/src/food/edible";
+import { ownerByEmailForLocalScript } from "../packages/core/src/identity/local-admin";
+import { ownedBy } from "../packages/core/src/identity/owner";
 
 /** Each share, read from its source (never from memory): the food's name, %, where it comes from. */
 const SHARES = [
@@ -114,11 +118,11 @@ if (!email) {
 }
 const db = process.env.DATABASE_URL
   ? createDb(process.env.DATABASE_URL)
-  : process.env.V2_PGLITE_DIR
-    ? await createLocalDb(process.env.V2_PGLITE_DIR)
+  : process.env.PGLITE_DIR
+    ? await createLocalDb(process.env.PGLITE_DIR)
     : null;
 if (!db) {
-  console.error("set DATABASE_URL or V2_PGLITE_DIR (.env.local)");
+  console.error("set DATABASE_URL or PGLITE_DIR (.env.local)");
   process.exit(2);
 }
 const owner = await ownerByEmailForLocalScript(db, email);

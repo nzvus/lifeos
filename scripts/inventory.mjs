@@ -17,7 +17,8 @@ import path from "node:path";
 import ts from "typescript";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const SRC = path.join(ROOT, "src");
+const SRC = path.join(ROOT, "shells/web/src");
+const CORE = path.join(ROOT, "packages/core/src");
 const KIT = path.join(ROOT, "packages/kit/src");
 const rel = (f) => path.relative(ROOT, f).replaceAll(path.sep, "/");
 const walk = (dir) =>
@@ -27,7 +28,7 @@ const walk = (dir) =>
   });
 const isTs = (f) => /\.(ts|tsx|mts)$/.test(f) && !f.endsWith(".d.ts");
 const isTest = (f) => /\.test\.(ts|tsx)$|\/e2e\//.test(f);
-const all = [...walk(SRC), ...walk(KIT)].filter(isTs);
+const all = [...walk(SRC), ...walk(CORE), ...walk(KIT)].filter(isTs);
 const code = all.filter((f) => !isTest(f) && !f.endsWith(".generated.ts"));
 const tests = [...all.filter(isTest), ...walk(path.join(ROOT, "e2e")).filter(isTs)];
 const scripts = walk(path.join(ROOT, "scripts")).filter(isTs);
@@ -35,6 +36,8 @@ const scripts = walk(path.join(ROOT, "scripts")).filter(isTs);
 const resolve = (from, spec) => {
   let base = null;
   if (spec.startsWith("@/")) base = path.join(SRC, spec.slice(2));
+  else if (spec.startsWith("@lifeos/core/"))
+    base = path.join(CORE, spec.slice("@lifeos/core/".length));
   else if (spec.startsWith(".")) base = path.resolve(path.dirname(from), spec);
   if (!base) return null;
   for (const c of [
@@ -154,7 +157,7 @@ info.get(path.join(KIT, "index.ts")).imports.clear();
 const routeOf = (f) =>
   "/" +
   rel(f)
-    .replace(/^src\/app\//, "")
+    .replace(/^shells\/web\/src\/app\//, "")
     .replace(/\/?(page\.tsx|route\.ts)$/, "")
     .split("/")
     .filter((p) => p && !/^\(.*\)$/.test(p))
@@ -299,7 +302,8 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "inv-"));
 execFileSync(
   path.join(ROOT, "node_modules/.bin/jscpd"),
   [
-    "src",
+    "packages/core/src",
+    "shells/web/src",
     "packages/kit/src",
     "--format",
     "typescript,tsx",
@@ -342,7 +346,10 @@ const statusOf = (f) => {
   return "dead";
 };
 const zone = (f) => {
-  const r = rel(f);
+  // zones named as before step 2 moved the folders (`core/…`, `features/…`, `app`, `i18n`)
+  const r = rel(f)
+    .replace(/^shells\/web\/src\//, "src/")
+    .replace(/^packages\/core\/src\//, "src/core/");
   if (r.startsWith("packages/kit/")) return "kit";
   const m = /^src\/(app|features|core|i18n)\/([^/]+)?/.exec(r);
   return m ? (m[1] === "features" || m[1] === "core" ? `${m[1]}/${m[2]}` : m[1]) : "src";

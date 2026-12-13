@@ -1,7 +1,7 @@
 ---
 paths:
-  - "src/app/**"
-  - "src/features/**"
+  - "shells/web/src/app/**"
+  - "shells/web/src/features/**"
   - "packages/kit/**"
   - "e2e/**"
 ---

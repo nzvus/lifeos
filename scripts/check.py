@@ -461,7 +461,7 @@ def check_orca(root, files):
 
 REQ_ID = re.compile(r"\b((?:PRD|MOD|PAT|VIS|FD|TR|BD|PL|DT|OBJ|REL|ACT|ATT)-\d+)\b")
 UNTESTED = "docs/spec/untested.txt"
-TEST_DIRS = ("src", "e2e", "eslint", "packages/kit", "scripts")
+TEST_DIRS = ("packages", "shells", "e2e", "eslint", "scripts")
 SKIP_DIRS = {"node_modules", ".next", ".pglite", ".pglite-e2e", "test-results", "playwright-report"}
 TEST_FILE = re.compile(r"\.(?:test|spec)\.(?:ts|tsx|mjs)$")
 

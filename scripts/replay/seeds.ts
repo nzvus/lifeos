@@ -7,7 +7,7 @@
  *   npx tsx scripts/replay/seeds.ts <export.json> > seeds.json
  */
 import { readFileSync } from "node:fs";
-import { areaSlug, typeOfItem, typeSlug } from "../../src/core/kinds/catalog";
+import { areaSlug, typeOfItem, typeSlug } from "../../packages/core/src/kinds/catalog";
 
 type Row = Record<string, unknown>;
 const file = JSON.parse(readFileSync(process.argv[2]!, "utf8")) as {

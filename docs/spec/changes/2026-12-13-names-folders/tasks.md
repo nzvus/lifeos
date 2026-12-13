@@ -28,7 +28,29 @@
 4. [ ] **The folders** (Q-536 (a)): `packages/core`, `shells/web`; tsconfig paths, Vitest, eslint
    boundaries (ADR-0002), Next `transpilePackages`, `vercel-ignore.sh`, playwright, the hooks,
    `check.py`, `map.mjs`, `floors.py`, `criteria.py`. Proof: replay equal; suite; `next build`
-   routes equal; kit photos unchanged.
+   routes equal; kit photos unchanged. **Built 13 Dec:** `git mv` of 815 files — `src/core` → `packages/core/src`
+   (`@lifeos/core`), `src/{app,features,i18n}`, `public`, `next.config.ts`, `vercel.json` →
+   `shells/web` (`@lifeos/web`); 694 imports `@/core/…` → `@lifeos/core/…`; 305 paths in tools and
+   comments by `scripts/rename/paths.py` (the map, reused by task 6; a rerun finds 0; v1's own paths
+   in three comments kept: history); 10 relative paths that climb to the root, by depth. Claude's
+   picks (cheap, git undoes them): `@lifeos/core/*` resolved by tsconfig `paths` and Vitest's alias
+   (118 deep specifiers: no barrel like the kit's); one root tsconfig and typecheck,
+   `shells/web/tsconfig.json` extends it for Next; `next dev|build|start shells/web` from the root,
+   so the cwd (`.pglite`, `drizzle/`) is unchanged; `.env.local` stays at the root, read by
+   `loadEnvConfig` in `next.config.ts`; `turbopack.root` and `outputFileTracingRoot` = the root;
+   the deps split by what each part imports (lock: only the two workspace entries); the root lint
+   ignores `packages/kit/**` only (was `packages/**`: core would have lost ADR-0002's rules), core's
+   rule bans all of `@/*`; `vercel.json` in `shells/web` (Vercel reads it from the Root Directory),
+   `ignoreCommand` `../../scripts/…`. **Task 2's twin:** `V2_PGLITE_DIR` → `PGLITE_DIR` (24 places;
+   his `.env.local`'s key renamed by Claude, undo: rename it back); `replay.mjs` sets both and
+   builds `shells/web` when the commit has it. Tools: map, inventory, criteria, condense, floors,
+   cpd, replaced, check, the guard hook, CI's cache. **Proof:** 582 moved files byte-equal, 216
+   only imports and layout, 17 the hand edits above (script, 0 other); typecheck 0; suite 1.594
+   (as task 2) + kit 510; lint, cpd 392, map unchanged, 0 names left; `check.py` 0 ERROR, 146 WARN
+   (as HEAD); floors 37 of 157 (as HEAD); `criteria.py` equal but comment bytes +27 (the paths in
+   comments) and the deepest folder 6 → 8; `next build shells/web` 44 route lines equal. Owed:
+   the replay of this commit, the kit photos (CI), and **his Root Directory switch (Q-536 (a))
+   before the merge**, proven first by a `*-preview` build.
 5. [ ] **The job and the outside names** (Q-529 (a)): `migrate-v2.yml` → `migrate.yml`, his word
    «migrate»; GitHub environment and Neon branch `prod` by his commands, one at a time; the backup
    job reads the new environment (the next dump's artifact seen, memory green-job-not-proof).

@@ -11,7 +11,7 @@ One Next.js 16 (App Router) app in TypeScript at the repository root, plus its k
 git history; its export files are not read since 13 Dec (Q-530 (a)).
 
 - **Data:** Postgres on Neon, branch `v2` (`DATABASE_URL`), or a local PGlite folder
-  (`V2_PGLITE_DIR`, migrated on start); Drizzle; Better Auth in the same database.
+  (`PGLITE_DIR`, migrated on start); Drizzle; Better Auth in the same database.
   Under Drizzle the database sends only what the server does not hold: a page render asks
   one write position, a changed answer only its new rows (`core/db/conditional.ts`,
   `requestScope` in `_server/runtime.ts`, W-183; off with `DB_READS=plain`; the kept answers wait in

@@ -15,7 +15,7 @@
 //   await done({ answered: ["W-54"] });  // his open remarks on the touched files, each met
 // A finding the page already had at `open`, untapped, prints as «known», apart; only the new
 // ones (what the round's taps and changes added) count for the exit.
-// Needs the dev server (`npx next dev -p 3200`) and the local preview account.
+// Needs the dev server (`npm run dev`) and the local preview account.
 import { chromium } from "playwright";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";

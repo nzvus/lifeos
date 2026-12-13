@@ -16,16 +16,16 @@
  */
 import { readFileSync } from "node:fs";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
-import { createDb, createLocalDb } from "../src/core/db/client";
+import { createDb, createLocalDb } from "../packages/core/src/db/client";
 import {
   catalogItems,
   catalogValues,
   entries,
   entryLines,
   priceObservations,
-} from "../src/core/db/schema";
-import { addEntryLine, removeEntryLine } from "../src/core/entries/write";
-import { SNAPSHOT_FIELDS } from "../src/core/food/choices";
+} from "../packages/core/src/db/schema";
+import { addEntryLine, removeEntryLine } from "../packages/core/src/entries/write";
+import { SNAPSHOT_FIELDS } from "../packages/core/src/food/choices";
 import { ICONS } from "../packages/kit/src/icons.generated";
 import { F } from "../packages/kit/src/format";
 import {
@@ -37,10 +37,10 @@ import {
   setEstimate,
   setPackPrice,
   setPackSize,
-} from "../src/core/food/edit";
-import { act } from "../src/core/verbs";
-import { ownerByEmailForLocalScript } from "../src/core/identity/local-admin";
-import { ownedBy } from "../src/core/identity/owner";
+} from "../packages/core/src/food/edit";
+import { act } from "../packages/core/src/verbs";
+import { ownerByEmailForLocalScript } from "../packages/core/src/identity/local-admin";
+import { ownedBy } from "../packages/core/src/identity/owner";
 import { unitSteps, type Unit } from "./fill-foods-units";
 import { packSteps, type Packs } from "./fill-foods-packs";
 
@@ -153,11 +153,11 @@ if (!file || !email) {
 }
 const db = process.env.DATABASE_URL
   ? createDb(process.env.DATABASE_URL)
-  : process.env.V2_PGLITE_DIR
-    ? await createLocalDb(process.env.V2_PGLITE_DIR)
+  : process.env.PGLITE_DIR
+    ? await createLocalDb(process.env.PGLITE_DIR)
     : null;
 if (!db) {
-  console.error("set DATABASE_URL or V2_PGLITE_DIR (.env.local)");
+  console.error("set DATABASE_URL or PGLITE_DIR (.env.local)");
   process.exit(2);
 }
 const owner = await ownerByEmailForLocalScript(db, email);

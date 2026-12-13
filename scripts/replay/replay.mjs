@@ -78,12 +78,21 @@ fs.mkdirSync(path.join(out, "pages"), { recursive: true });
 const db = path.join(out, "pglite");
 execFileSync("cp", ["-a", src, db]);
 
-const env = { ...process.env, BETTER_AUTH_URL: BASE, V2_PGLITE_DIR: path.resolve(db) };
+// both names: the variable was V2_PGLITE_DIR until step 2 (task 4), and a replay runs old commits
+const dir = path.resolve(db);
+const env = {
+  ...process.env,
+  BETTER_AUTH_URL: BASE,
+  PGLITE_DIR: dir,
+  V2_PGLITE_DIR: dir,
+};
 delete env.DATABASE_URL;
+// the Next app's folder in the commit replayed: `shells/web` since step 2 (task 4), the root before
+const APP = fs.existsSync("shells/web/next.config.ts") ? ["shells/web"] : [];
 if (!argv.includes("--no-build"))
-  execFileSync("npx", ["next", "build"], { env, stdio: "inherit" });
+  execFileSync("npx", ["next", "build", ...APP], { env, stdio: "inherit" });
 const clock = new URL("./clock.mjs", import.meta.url).href;
-const server = spawn("npx", ["next", "start", "-p", String(PORT)], {
+const server = spawn("npx", ["next", "start", ...APP, "-p", String(PORT)], {
   env: { ...env, REPLAY_NOW: NOW, NODE_OPTIONS: `--import ${clock}` },
   stdio: ["ignore", "pipe", "pipe"],
   detached: true,

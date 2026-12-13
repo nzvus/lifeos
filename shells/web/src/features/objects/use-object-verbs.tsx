@@ -1,0 +1,391 @@
+"use client";
+import type { LineFood } from "@/features/add/LineAdd";
+import type { PrepsOf } from "@/features/box/preps-row";
+import type { BarcodeAnswer, CodeOffer } from "@/features/library/code-band";
+import type { FoodView } from "@/features/library/library";
+/**
+ * A catalog object's verbs (PAT-16…24, MOD-20), shared by its page and by its box in the Library
+ * (PAT-101): «Parti da» opens the type's form from it, «Unisci» its sheet, the rest
+ * run through `core/verbs` and answer with a toast and «Annulla» (PAT-21, PAT-74).
+ */
+import { useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import {
+  MergeInPlace,
+  MergeSheet,
+  useToast,
+  WORDS,
+  type BoxEntry,
+  type ObjectVerb,
+  type PlanAction,
+} from "@lifeos/kit";
+import type { GroundView } from "@/features/training/ground";
+import type { Undo } from "@lifeos/core/verbs";
+import type { Removed } from "@lifeos/core/food/remove";
+import { common } from "@/i18n/common";
+import { objects } from "@/i18n/objects";
+
+/** An exercise's picked session as its box draws it (W-129 (24)): the server's answer. */
+export type ExerciseView = {
+  /** The day of the session it shows. */
+  day: string;
+  /** That session's score, as the gym judges it (`readExerciseVoti`, one truth with the row's). */
+  voto: BoxEntry["score"] | null;
+  /** That session as the gym draws it, cut to the exercise (W-129 (24)); null with no cube. */
+  ground: GroundView | null;
+};
+
+/** A routine's box read on open (W-129 (24)): its sessions, and the picked one as the gym draws it. */
+export type RoutineView = {
+  sessions: { id: string; day: string }[];
+  /** The session shown: the picked one, else its last. */
+  on: string;
+  ground: GroundView | null;
+  voto: BoxEntry["score"] | null;
+};
+
+export type Answer =
+  | { ok: true; undo: Undo | null }
+  /** `offer`: the verb that would do instead («archive» for a thing in use). */
+  | { ok: false; refused: string; offer?: string; detail?: string };
+
+/** The server's side of the verbs, passed down from the page (server actions). */
+export type VerbServer = {
+  run: (type: string, id: string, verb: string) => Promise<Answer>;
+  revert: (u: Undo) => Promise<Answer>;
+  mergePreview: (type: string, keep: string, gone: string) => Promise<string[]>;
+  merge: (type: string, keep: string, gone: string) => Promise<Answer>;
+  /** One value saved in place (PAT-13), with its undo. */
+  edit?: (
+    type: string,
+    id: string,
+    key: string,
+    value: string | number | boolean | null,
+  ) => Promise<Answer>;
+  /** An exercise's box read on open: its last session's cube cut to it and its score (§331). */
+  exercise?: {
+    view: (exerciseId: string, sessionId?: string) => Promise<ExerciseView | null>;
+  };
+  /** A routine's box read on open: its sessions, the picked one's ground (W-129 (24)). */
+  routine?: {
+    view: (routineId: string, sessionId?: string) => Promise<RoutineView | null>;
+  };
+  /** A food's box read on open: its nutrients, «Usato in», doubts, its brands's (W-10). */
+  food?: {
+    view: (foodId: string) => Promise<FoodView | null>;
+    /** The foods a meal's «+ ingrediente» offers, read when it opens (PAT-109, `LineAdd`). */
+    lines?: () => Promise<{ cibi: LineFood[]; rankAt: number }>;
+  };
+  /** Its name changed in place: a box's title held (his §241 (e)), with its undo. */
+  rename?: (type: string, id: string, name: string) => Promise<Answer>;
+  /** Kinship between meals (MOD-23, PAT-103): where the Library draws it. */
+  kin?: {
+    step: (childId: string, parentId: string, k: number) => Promise<boolean>;
+    addParent: (childId: string, parentId: string) => Promise<boolean>;
+    addChild: (parentId: string) => Promise<string | null>;
+    /** A stored parent let go, its foods the meal's own (W-28, Q-117 (a)). */
+    detach?: (childId: string, parentId: string) => Promise<boolean>;
+    /** The parent offered within ±10 %, linked (Q-193 (a)). */
+    linkNear?: (childId: string, parentId: string) => Promise<boolean>;
+    /** A food's grams set, added, or taken out (null) in the meal's box (§169). */
+    food: (
+      mealId: string,
+      key: string,
+      quantity: number | null | "usual",
+    ) => Promise<boolean>;
+    /** A food's brand changed in the meal's box, null = none (his §311, Q-51 (a)). */
+    brand?: (
+      mealId: string,
+      key: string,
+      product: string | null,
+      format?: string | null,
+    ) => Promise<boolean>;
+    /** A line's preset preps set in the meal's box, the pick's keys (Q-410 (a)); false: refused. */
+    stati?: (mealId: string, key: string, preps: readonly string[]) => Promise<boolean>;
+    /** Each of the meal's foods with its preps, by food, read when its lines open (W-10). */
+    prepsOf?: (mealId: string) => Promise<Record<string, PrepsOf>>;
+  };
+  /** A food's brands from its box (his §197): «+» makes one from the most used (`fromId`). */
+  /** A thing logged now from its box (a meal saved's «Registra», PAT-60); «Annulla» removes it. */
+  log?: {
+    now: (key: string) => Promise<{ id: string } | { refused: string }>;
+    remove: (id: string) => Promise<boolean>;
+  };
+  /** A food or a meal made in place in the Library (his §226–§228, K2): its name, or why not. */
+  make?: {
+    cibo: (
+      name: string,
+      twinOk: boolean,
+    ) => Promise<{ made: string } | { refused: string; twin?: true }>;
+    foodFromCode: (
+      code: string,
+    ) => Promise<{ made: string } | { refused: string; twin?: true }>;
+    pasto: (
+      name: string,
+      firstKey: string,
+    ) => Promise<{ made: string } | { refused: string }>;
+  };
+  brand?: {
+    add: (foodId: string, name: string, fromId: string | null) => Promise<string | null>;
+    /** A brand's packs in its box (his §221): one added, or one's size changed. */
+    addPack: (
+      productId: string,
+      size: number,
+      unit: "g" | "ml",
+    ) => Promise<string | null>;
+    setPack: (formatId: string, size: number, unit: "g" | "ml") => Promise<string | null>;
+    /** A pack's price in € typed in its box (his Q-52 (a)): a purchase today; `before` for undo. */
+    packPrice?: (
+      formatId: string,
+      euros: number,
+    ) => Promise<{ refused: string } | { before: number | null }>;
+    /** A barcode asked in the band, and the brand Open Food Facts gives for it (his §226). */
+    lookup: (code: string) => Promise<BarcodeAnswer>;
+    /** «Conferma» on the preview: written, the fields in `keep` left the food's (Q-464 (P1)). */
+    fromCode: (
+      foodId: string,
+      code: string,
+      keep?: string[],
+    ) => Promise<{ ok: boolean; say: string }>;
+    /** The box as the code would leave it, nothing written (Q-464 (P1)). */
+    offer?: (foodId: string, code: string, keep: string[]) => Promise<CodeOffer>;
+    /** The bin of a held brand or confezione (Q-463 (M1), MOD-20); `back` is its «Annulla». */
+    bin?: {
+      brand: (productId: string) => Promise<Removed | { refused: string }>;
+      pack: (formatId: string) => Promise<Removed | { refused: string }>;
+      back: (r: Removed) => Promise<void>;
+    };
+    /** A kind or micro per 100 typed in place (his §224); `before` puts it back. */
+    estimate: (
+      itemId: string,
+      field: string,
+      value: number | null,
+      before?: { num: string | null; source: string | null; confidence: string | null },
+    ) => Promise<
+      | {
+          before: {
+            num: string | null;
+            source: string | null;
+            confidence: string | null;
+          };
+        }
+      | { refused: string }
+    >;
+  };
+};
+
+/** The object a verb is done on. */
+export type VerbTarget = {
+  type: string;
+  id: string;
+  title: string;
+  /** Archived (Q-465 (D1)): «Elimina» then deletes or is refused — never archives again. */
+  archived?: boolean;
+  /** The type's create form: «Parti da…» opens it from this object. */
+  newHref: string;
+  /** The other objects of its type, for «Unisci» (PAT-18): each its closed box (`node`, Q-381 (a)). */
+  others: readonly { id: string; name: string; node?: ReactNode }[];
+  typeName: string;
+};
+
+const DONE: Partial<Record<ObjectVerb, string>> = {
+  archive: common.states.archived,
+  restore: common.states.restored,
+  trash: common.states.deleted,
+  delete: common.states.deleted,
+};
+const DANGER = new Set<string>(["delete", "trash"]);
+
+/**
+ * The verbs of a box's actions row (PAT-101), in the type's order: «Ripristina» only on an
+ * archived object (its verbs have no «Archivia», Q-465 (D1)), «Unisci» only with another of its
+ * type, one «Elimina».
+ */
+export function rowVerbs(
+  verbs: readonly string[],
+  hasOthers: boolean,
+): { verb: ObjectVerb; danger: boolean }[] {
+  return (
+    verbs
+      .filter(
+        (v) =>
+          (v !== "restore" || !verbs.includes("archive")) && (v !== "merge" || hasOthers),
+      )
+      .filter((v) => !(v === "trash" && verbs.includes("delete")))
+      // the trash absorbs «Archivia» (his §169): a thing in use is archived by it
+      .filter((v) => !(v === "archive" && verbs.includes("delete")))
+      .map((v) => ({ verb: v as ObjectVerb, danger: DANGER.has(v) }))
+  );
+}
+
+export const refusal = (r: string) =>
+  objects.refused[r as keyof typeof objects.refused] ?? objects.refused.other;
+
+export function useObjectVerbs(server: VerbServer) {
+  const router = useRouter();
+  const { say, toast } = useToast();
+  const [merging, setMerging] = useState<VerbTarget | null>(null);
+  // «Unisci» on a box: open in place under its actions row, never a sheet (Q-381 (a), rule 05)
+  const [joining, setJoining] = useState<string | null>(null);
+  const [hour] = useState(() => new Date().getHours());
+
+  const act = async (t: VerbTarget, verb: ObjectVerb) => {
+    let v = verb;
+    if (v === "merge") return setMerging(t);
+    if (v === "startFrom") return router.push(`${t.newHref}?da=${t.id}`);
+    let r = await server.run(t.type, t.id, v);
+    // The trash absorbs «Archivia» (his §169): a thing already used is archived, not refused
+    // (MOD-20: delete only if unused, else archive); the toast says which, with «Annulla».
+    if (
+      !r.ok &&
+      !t.archived &&
+      v === "delete" &&
+      r.refused === "in_use" &&
+      r.offer === "archive"
+    ) {
+      v = "archive";
+      r = await server.run(t.type, t.id, v);
+    }
+    if (!r.ok)
+      return say(
+        r.refused === "held" && r.detail ? objects.heldIn(r.detail) : refusal(r.refused),
+      );
+    const u = r.undo;
+    say(
+      DONE[v] ?? common.states.saved,
+      u ? () => server.revert(u).then(() => router.refresh()) : undefined,
+    );
+    return v;
+  };
+
+  /** «Unisci» open under a box's actions row (Q-381 (a)): the others as their closed boxes. */
+  const joinIn = (t: VerbTarget) => (
+    <MergeInPlace
+      candidates={t.others.map((o) => ({ ...o, type: t.type, node: o.node ?? o.name }))}
+      search={objects.find(t.typeName)}
+      preview={(o) => server.mergePreview(t.type, t.id, o.id)}
+      onConfirm={async (o) => {
+        const r = await server.merge(t.type, t.id, o.id);
+        if (!r.ok) return refusal(r.refused);
+        say(objects.merged);
+        router.refresh();
+        return null;
+      }}
+      onClose={() => setJoining(null)}
+    />
+  );
+
+  /** A box's actions row from its verbs (PAT-101): every verb in one row, «Altro» gone. */
+  const actions = (t: VerbTarget, verbs: readonly string[]): PlanAction[] =>
+    rowVerbs(verbs, t.others.length > 0).map(({ verb, danger }) => {
+      const label = WORDS.verbs[verb] ?? verb;
+      return {
+        key: verb,
+        label,
+        aria: label + " " + t.title,
+        ...(danger ? { danger: "delete" as const } : {}),
+        // «Unisci» an icon in its own colour, with the row's other icons (his §172); «Ripristina»
+        // too, before the bin (Q-465 (D1))
+        ...(verb === "merge" ? { icon: "merge" as const } : {}),
+        ...(verb === "restore" ? { icon: "refresh" as const } : {}),
+        ...(verb === "merge"
+          ? {
+              pressed: joining === t.type + ":" + t.id,
+              ...(joining === t.type + ":" + t.id ? { opened: joinIn(t) } : {}),
+            }
+          : {}),
+        onClick: () =>
+          verb === "merge"
+            ? setJoining((j) => (j === t.type + ":" + t.id ? null : t.type + ":" + t.id))
+            : void act(t, verb).then((done) => {
+                if (done) router.refresh();
+              }),
+      };
+    });
+
+  const sheet = (
+    <MergeSheet
+      open={merging !== null}
+      keep={merging?.title ?? ""}
+      candidates={merging?.others ?? []}
+      hour={hour}
+      findLabel={objects.find(merging?.typeName ?? "")}
+      preview={(o) =>
+        merging
+          ? server.mergePreview(merging.type, merging.id, o.id)
+          : Promise.resolve([])
+      }
+      onConfirm={async (o) => {
+        if (!merging) return null;
+        const r = await server.merge(merging.type, merging.id, o.id);
+        if (!r.ok) return refusal(r.refused);
+        say(objects.merged);
+        router.refresh();
+        return null;
+      }}
+      onClose={() => setMerging(null)}
+    />
+  );
+
+  /** A change made in place (PAT-13): «Salvato · Annulla»; a refusal in his words, or null. */
+  const saved = async (answer: Promise<Answer>): Promise<string | null> => {
+    const r = await answer;
+    if (!r.ok) return refusal(r.refused);
+    const u = r.undo;
+    say(
+      common.states.saved,
+      u ? () => server.revert(u).then(() => router.refresh()) : undefined,
+    );
+    router.refresh();
+    return null;
+  };
+  /** One value saved in place. */
+  const editValue = server.edit
+    ? (type: string, id: string, key: string, value: number | string | boolean | null) =>
+        saved(server.edit!(type, id, key, value))
+    : undefined;
+  /** A box's title renamed in place (his §241 (e)). */
+  const rename = server.rename
+    ? (type: string, id: string, name: string) => saved(server.rename!(type, id, name))
+    : undefined;
+
+  /** A kind or micro saved in place (his §224): «Salvato · Annulla»; a refusal, or null. */
+  const editEstimate = server.brand
+    ? async (
+        itemId: string,
+        field: string,
+        // null: the value taken away (a prep turned on again for the food, W-141 M3)
+        value: number | null,
+      ): Promise<string | null> => {
+        const b = server.brand!;
+        const r = await b.estimate(itemId, field, value);
+        if ("refused" in r) return r.refused;
+        say(common.states.saved, () =>
+          b.estimate(itemId, field, null, r.before).then(() => router.refresh()),
+        );
+        router.refresh();
+        return null;
+      }
+    : undefined;
+
+  /**
+   * The bin of a held brand or confezione (Q-463 (M1)): one toast says what happened to it —
+   * deleted, or archived when a line or a price names it (MOD-20) — with «Annulla».
+   */
+  const bins = server.brand?.bin;
+  const bin = bins
+    ? async (which: "brand" | "pack", id: string, name: string): Promise<void> => {
+        const r = await bins[which](id);
+        if ("refused" in r) return say(r.refused);
+        say(
+          name +
+            " · " +
+            (r.how === "deleted" ? common.states.deleted : common.states.archived),
+          () => bins.back(r).then(() => router.refresh()),
+        );
+        router.refresh();
+      }
+    : undefined;
+
+  return { act, actions, sheet, toast, say, saved, editValue, editEstimate, rename, bin };
+}

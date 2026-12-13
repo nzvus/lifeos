@@ -6,13 +6,17 @@
  * there already, so a second run writes nothing.
  */
 import { and, eq } from "drizzle-orm";
-import type { Db } from "../src/core/db/db";
-import { catalogValues, priceObservations } from "../src/core/db/schema";
-import { isValidGtin } from "../src/core/food/barcode";
-import { createFormat, createProduct, setPackPrice } from "../src/core/food/edit";
-import type { Owner } from "../src/core/identity/owner";
-import { ownedBy } from "../src/core/identity/owner";
-import { act } from "../src/core/verbs";
+import type { Db } from "../packages/core/src/db/db";
+import { catalogValues, priceObservations } from "../packages/core/src/db/schema";
+import { isValidGtin } from "../packages/core/src/food/barcode";
+import {
+  createFormat,
+  createProduct,
+  setPackPrice,
+} from "../packages/core/src/food/edit";
+import type { Owner } from "../packages/core/src/identity/owner";
+import { ownedBy } from "../packages/core/src/identity/owner";
+import { act } from "../packages/core/src/verbs";
 import { F } from "../packages/kit/src/format";
 
 /** A pack found by its name («gnocchi») or, with no name, by its size. */

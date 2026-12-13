@@ -22,7 +22,13 @@ export default tseslint.config(
               message: "the kit never reads data",
             },
             {
-              group: ["@lifeos/v2", "@lifeos/v2/*", "../../src/*"],
+              group: [
+                "@lifeos/core",
+                "@lifeos/core/*",
+                "@/*",
+                "../core/*",
+                "../../shells/*",
+              ],
               message: "apps use the kit, not the reverse",
             },
           ],

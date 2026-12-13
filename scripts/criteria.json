@@ -1,19 +1,15 @@
 {
   "about": "The rethink's criteria (change 2026-12-13-rethink, phase 0; his W-190, W-191). `python3 scripts/criteria.py`. Areas are a partition of `git ls-files`: the first area whose pattern matches holds the file (P1).",
   "areas": {
-    "Data": [
-      "drizzle/**",
-      "drizzle.config.ts",
-      "src/core/db/schema/**"
-    ],
+    "Data": ["drizzle/**", "drizzle.config.ts", "packages/core/src/db/schema/**"],
     "Security, privacy, backup": [
       "scripts/backup.sh",
       "scripts/restore-drill.sh",
       ".github/workflows/backup.yml",
       ".github/workflows/migrate-v2.yml",
       "docs/runbooks/restore-drill.md",
-      "src/core/identity/**",
-      "src/core/auth/**"
+      "packages/core/src/identity/**",
+      "packages/core/src/auth/**"
     ],
     "Tests": [
       "**/*.test.ts",
@@ -25,22 +21,14 @@
       "packages/kit/vitest.config.ts",
       "packages/kit/playwright.config.ts"
     ],
-    "Process": [
-      "CLAUDE.md",
-      "RULES_LOG.md",
-      ".claude/**",
-      "scripts/hooks/**"
-    ],
-    "Spec": [
-      "docs/**",
-      "README.md",
-      "ARCHITECTURE.md",
-      "ROADMAP.md"
-    ],
+    "Process": ["CLAUDE.md", "RULES_LOG.md", ".claude/**", "scripts/hooks/**"],
+    "Spec": ["docs/**", "README.md", "ARCHITECTURE.md", "ROADMAP.md"],
     "Dependencies": [
       "package.json",
       "package-lock.json",
-      "packages/kit/package.json"
+      "packages/kit/package.json",
+      "packages/core/package.json",
+      "shells/web/package.json"
     ],
     "Data fills (his data, one-off)": [
       "scripts/data/**",
@@ -63,17 +51,13 @@
       ".gitignore",
       ".env.example",
       "tsconfig.json",
-      "vercel.json",
+      "shells/web/vercel.json",
+      "shells/web/tsconfig.json",
       "packages/kit/tsconfig.json",
       "packages/kit/*.config.*",
       "packages/kit/scripts/**"
     ],
-    "App code": [
-      "src/**",
-      "packages/kit/**",
-      "public/**",
-      "next.config.ts"
-    ]
+    "App code": ["packages/core/**", "shells/web/**", "packages/kit/**"]
   },
   "measures_over_areas": {
     "Adding a thing": "App code: the files that name a type's key",
@@ -909,10 +893,7 @@
       "tests only": 1226,
       "dead": 0
     },
-    "efficacy: pages (doors, old)": [
-      23,
-      4
-    ],
+    "efficacy: pages (doors, old)": [23, 4],
     "uniformity: hands": {
       "compares with a kind's name": 115,
       "writes in core outside the door": 162,
@@ -984,14 +965,8 @@
     "folders: deepest folder": 6,
     "names: paths with v1/v2": 68,
     "names: lines with v1/v2 (src, scripts)": 476,
-    "names: entries / voce": [
-      1915,
-      594
-    ],
-    "names: catalog / cibo": [
-      680,
-      878
-    ],
+    "names: entries / voce": [1915, 594],
+    "names: catalog / cibo": [680, 878],
     "tests: files": 330,
     "tests: lines": 41865,
     "tests: property-based (fast-check)": 0,
@@ -999,10 +974,7 @@
     "spec: doc lines": 43304,
     "spec: ADRs": 69,
     "spec: open changes": 10,
-    "process: CLAUDE.md words (repo, global)": [
-      1780,
-      1199
-    ],
+    "process: CLAUDE.md words (repo, global)": [1780, 1199],
     "process: rules words": 5573,
     "process: skills words": 5118,
     "process: memories": 98,
@@ -1012,10 +984,7 @@
     "tooling: baselines": 9,
     "tooling: workflows": 3,
     "tooling: remote branches": 22,
-    "deps: runtime / dev": [
-      13,
-      15
-    ],
+    "deps: runtime / dev": [13, 15],
     "deps: named nowhere in code or config": [],
     "data: tables": 31,
     "data: migrations": 18

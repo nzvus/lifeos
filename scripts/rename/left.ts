@@ -55,7 +55,7 @@ for (const f of files) {
   };
   visit(sf);
 }
-// a code file's own name is a name too (a folder under src/app is an address: it stays Italian;
+// a code file's own name is a name too (a folder under shells/web/src/app is an address: it stays Italian;
 // `open-meteo` is the weather service's own name)
 const KEPT_FILES = new Set(["open-meteo"]);
 const badFiles = files.filter((f) => {

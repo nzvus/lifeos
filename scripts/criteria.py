@@ -78,14 +78,14 @@ def p3(ledger):
 
 
 def code_files():
-    return [f for f in tracked() if re.match(r"^(src|packages/kit/src)/.*\.(ts|tsx)$", f)
+    return [f for f in tracked() if re.match(r"^(packages/core/src|shells/web/src|packages/kit/src)/.*\.(ts|tsx)$", f)
             and not TEST.search(f) and not f.endswith(".generated.ts")]
 
 
 def type_and_field_keys():
     """The builtin types' keys (4 spaces deep) and their fields' keys (`key:` or a helper's first
     string inside a `fields: [...]`; a choice's option may slip in) in builtins.ts."""
-    text = (ROOT / "src/core/kinds/builtins.ts").read_text(encoding="utf-8")
+    text = (ROOT / "packages/core/src/kinds/builtins.ts").read_text(encoding="utf-8")
     types = re.findall(r'^ {4}key: "([a-z_]+)"', text, re.M)
     found = set()
     for block in re.findall(r"fields: \[(.*?)\n    \]", text, re.S):
@@ -103,9 +103,14 @@ def files_naming(keys, files, texts):
     return out
 
 
+CODE = ("packages/core/src", "shells/web/src")  # the app's code (src/ until step 2, task 4)
+
+
 def page_history():
     """Files touched by each commit that added a page.tsx: what adding a page has cost."""
-    log = git("log", "--diff-filter=A", "--format=%H", "--", ":(glob)src/app/**/page.tsx")
+    # both places: the app was in src/app until step 2 (task 4) moved it, a move is no add
+    log = git("log", "--diff-filter=A", "--format=%H", "--", ":(glob)src/app/**/page.tsx",
+              ":(glob)shells/web/src/app/**/page.tsx")
     sizes = []
     for sha in log.split():
         sizes.append(len([n for n in git("show", "--name-only", "--format=", sha).split()
@@ -190,17 +195,24 @@ def measure():
     for f in code:
         folders.setdefault(f.rsplit("/", 1)[0], []).append(f)
     tests = [f for f in files if TEST.search(f) and re.search(r"\.(ts|tsx|mjs)$", f)]
-    src_lines = git("grep", "-hiE", r"\bv[12]\b", "--", "src", "scripts").splitlines()
+    src_lines = git("grep", "-hiE", r"\bv[12]\b", "--", *CODE, "scripts").splitlines()
 
     def count_word(w):
-        return len(git("grep", "-ohwi", w, "--", "src").split())
+        return len(git("grep", "-ohwi", w, "--", *CODE).split())
 
-    pkg = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+    # the root's and its workspaces' (core and the web shell since step 2; the kit apart, as before)
+    pkg = {"dependencies": {}, "devDependencies": {}}
+    root_scripts = json.loads((ROOT / "package.json").read_text(encoding="utf-8")).get("scripts", {})
+    for p in ("package.json", "packages/core/package.json", "shells/web/package.json"):
+        if (ROOT / p).exists():
+            one = json.loads((ROOT / p).read_text(encoding="utf-8"))
+            for k in pkg:
+                pkg[k].update({d: v for d, v in one.get(k, {}).items() if d != "@lifeos/core"})  # the web shell's link to core, new in step 2
     deps = {**pkg.get("dependencies", {}), **pkg.get("devDependencies", {})}
     allcode = "\n".join(texts.values()) + "\n".join(
         (ROOT / f).read_text(encoding="utf-8", errors="ignore") for f in files
         if re.search(r"\.(m?[jt]sx?|json)$", f) and f not in texts and "lock" not in f
-        and f != "package.json") + json.dumps(pkg.get("scripts", {}))
+        and not f.endswith("package.json")) + json.dumps(root_scripts)
     def used(d):  # «@types/x» is used when «x» is
         d = d.removeprefix("@types/")
         return any(q + d in allcode for q in ('"', "'", " ", "node:" if d == "node" else '"'))
@@ -254,7 +266,7 @@ def measure():
         "tooling: remote branches": len(remote),
         "deps: runtime / dev": [len(pkg.get("dependencies", {})), len(pkg.get("devDependencies", {}))],
         "deps: named nowhere in code or config": unused,
-        "data: tables": sum(len(re.findall(r"pgTable\(", (ROOT / f).read_text())) for f in files if f.startswith("src/core/db/schema/")),
+        "data: tables": sum(len(re.findall(r"pgTable\(", (ROOT / f).read_text())) for f in files if f.startswith("packages/core/src/db/schema/")),
         "data: migrations": sum(1 for f in files if f.startswith("drizzle/") and f.endswith(".sql")),
     }
 

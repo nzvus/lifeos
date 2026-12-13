@@ -14,7 +14,7 @@
 //   --band     the empty band, px tall, that names a tile (24 by default)
 //   --save     writes scripts/ui-baseline.json
 //   --compare  exits 1 when a page or task is worse than the baseline
-// Needs the dev server (`npx next dev -p 3200`) and the local
+// Needs the dev server (`npm run dev`) and the local
 // preview account (handoff: agent-preview@example.invalid).
 import { chromium, devices } from "playwright";
 import fs from "node:fs";

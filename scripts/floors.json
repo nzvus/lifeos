@@ -8,173 +8,173 @@
     "beacon-write": "For any design. P1: a batch written for its owner must know who sends it: one read of the session. P2: the batch is one statement. P3: the beacon reads no answer. So: two statements and 0 B back."
   },
   "rows": {
-    "action:src/app/(app)/[area]/[type]/[id]/actions.ts#objectCreate": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectCreate": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/actions.ts#objectEdit": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectEdit": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/actions.ts#objectMerge": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectMerge": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/actions.ts#objectMergePreview": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectMergePreview": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/actions.ts#objectRename": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectRename": {
       "state": "open",
       "now": "23,1 KB with the marks held (/cibo/elenco, «Fiocchi d'avena» renamed and back; 382 KB a first answer)",
       "bound": "tap-changed",
       "by": "DT-62 task 4, 13 Dec: `LIFEOS/review/2026-12-13/speed/t4/heldcap.py` — main 370,7 KB (/cibo/elenco) and 226,6 KB (/corpo/elenco); the branch 23,1 and 19,2 KB",
       "next": "its time not measured; the Elenco's header and filter (the line's 9,7 KB)"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/actions.ts#objectUndo": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectUndo": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/actions.ts#objectVerb": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectVerb": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/block-actions.ts#saveBlockWhat": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/block-actions.ts#saveBlockWhat": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/cycle-actions.ts#saveCycleSteps": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/cycle-actions.ts#saveCycleSteps": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/exercise-actions.ts#saveExercise": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/exercise-actions.ts#saveExercise": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/exercise-view.ts#exerciseView": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/exercise-view.ts#exerciseView": {
       "state": "open",
       "now": "72 ms · 6 KB (/corpo/elenco)",
       "bound": "box-open",
       "by": "W-185, 13 Dec: `LIFEOS/review/2026-12-13/speed/acts.py` → `actions.json`",
       "next": "the ms above one read, not split yet (W-185 row 3)"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#addBrand": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#addBrand": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#addBrandFromCode": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#addBrandFromCode": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#addPack": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#addPack": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#barcodeLookup": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#barcodeLookup": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#binBack": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#binBack": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#binBrand": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#binBrand": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#binPack": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#binPack": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#bought": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#bought": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#counted": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#counted": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#estimateSet": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#estimateSet": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#offerFromCode": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#offerFromCode": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#packPrice": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#packPrice": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#saveFood": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#saveFood": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#saveProduct": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#saveProduct": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#setPack": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#setPack": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/food-view.ts#foodView": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-view.ts#foodView": {
       "state": "open",
       "now": "45 ms · 5 KB (/cibo/elenco)",
       "bound": "box-open",
       "by": "W-185, 13 Dec: `LIFEOS/review/2026-12-13/speed/acts.py` → `actions.json`",
       "next": "the ms above one read, not split yet (W-185 row 3)"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/kin-actions.ts#kinAddChild": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#kinAddChild": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/kin-actions.ts#kinAddParent": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#kinAddParent": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/kin-actions.ts#kinDetach": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#kinDetach": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/kin-actions.ts#kinLinkNear": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#kinLinkNear": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/kin-actions.ts#kinStep": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#kinStep": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/recipe-actions.ts#createSaved": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/recipe-actions.ts#createSaved": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/recipe-actions.ts#logRecipeNow": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/recipe-actions.ts#logRecipeNow": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/recipe-actions.ts#replaceSaved": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/recipe-actions.ts#replaceSaved": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/routine-actions.ts#saveRoutine": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/routine-actions.ts#saveRoutine": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/routine-view.ts#routineView": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/routine-view.ts#routineView": {
       "state": "open",
       "now": "27 ms · 4 KB (/corpo/elenco)",
       "bound": "box-open",
       "by": "W-185, 13 Dec: `LIFEOS/review/2026-12-13/speed/acts.py` → `actions.json`",
       "next": "the ms above one read, not split yet (W-185 row 3)"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/tracker-actions.ts#createTracker": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/tracker-actions.ts#createTracker": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/elenco/doppioni/actions.ts#asBrand": {
+    "action:shells/web/src/app/(app)/[area]/elenco/doppioni/actions.ts#asBrand": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/elenco/doppioni/actions.ts#asOne": {
+    "action:shells/web/src/app/(app)/[area]/elenco/doppioni/actions.ts#asOne": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/elenco/doppioni/actions.ts#notTwins": {
+    "action:shells/web/src/app/(app)/[area]/elenco/doppioni/actions.ts#notTwins": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/percorso/nuovo/actions.ts#saveRoute": {
+    "action:shells/web/src/app/(app)/[area]/percorso/nuovo/actions.ts#saveRoute": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/aggiungi/assunzione/actions.ts#logIntakeAndBack": {
+    "action:shells/web/src/app/(app)/aggiungi/assunzione/actions.ts#logIntakeAndBack": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/aggiungi/assunzione/actions.ts#newIntake": {
+    "action:shells/web/src/app/(app)/aggiungi/assunzione/actions.ts#newIntake": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/aggiungi/assunzione/actions.ts#waterAndBack": {
+    "action:shells/web/src/app/(app)/aggiungi/assunzione/actions.ts#waterAndBack": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/aggiungi/pasto/actions.ts#saveMeal": {
+    "action:shells/web/src/app/(app)/aggiungi/pasto/actions.ts#saveMeal": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/aggiungi/spesa/actions.ts#changeMovement": {
+    "action:shells/web/src/app/(app)/aggiungi/spesa/actions.ts#changeMovement": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/aggiungi/spesa/actions.ts#removeMovement": {
+    "action:shells/web/src/app/(app)/aggiungi/spesa/actions.ts#removeMovement": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/aggiungi/spesa/actions.ts#saveMovement": {
+    "action:shells/web/src/app/(app)/aggiungi/spesa/actions.ts#saveMovement": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#addLine": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#addLine": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#addWater": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#addWater": {
       "state": "open",
       "now": "369 ms · 713 KB (/oggi, before DT-62 slice 1)",
       "bound": "tap-changed",
@@ -182,110 +182,110 @@
       "next": "the week's strip per day and PartsBand's energy from the held card (task 3's left, 6,8 KB); tasks 4, 6 (DT-62)",
       "since": "DT-62 slice 1 and task 2, 13 Dec, in a browser on his export (`LIFEOS/review/2026-12-13/speed/held-browser.mjs`, a production build, local Postgres): +250 ml on his 12 Dec 749,2 → 221,3 KB (slice 1), 241,1 → 101,1 KB (task 2: the day's voci, water and brands held; `speed/t2/`); 104,5 → 30,8 KB (task 3: the about words from the script, the card held; `speed/t3/`)"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#bringBack": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#bringBack": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#bringBackAll": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#bringBackAll": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#changeStatus": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#changeStatus": {
       "state": "open",
       "now": "331 ms · 713 KB (/oggi, before DT-62 slice 1)",
       "bound": "tap-changed",
       "by": "W-185, 13 Dec: `LIFEOS/review/2026-12-13/speed/acts.py` → `actions.json`",
       "next": "change 2026-12-13-send-changed tasks 2–5 (DT-62)"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#closeDay": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#closeDay": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#logIntake": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#logIntake": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#logNow": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#logNow": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#logPick": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#logPick": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#logSteps": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#logSteps": {
       "state": "open",
       "now": "350 ms · 716 KB (/oggi, before DT-62 slice 1)",
       "bound": "tap-changed",
       "by": "W-185, 13 Dec: `LIFEOS/review/2026-12-13/speed/acts.py` → `actions.json`",
       "next": "change 2026-12-13-send-changed tasks 2–5 (DT-62)"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#putLineBrand": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#putLineBrand": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#recomputeTargets": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#recomputeTargets": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#removeEntry": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#removeEntry": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#removeLine": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#removeLine": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#removePlanned": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#removePlanned": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#restoreLine": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#restoreLine": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#saveDockPins": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#saveDockPins": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#setDrinkMl": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#setDrinkMl": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#setEnd": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#setEnd": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#setLineBrand": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#setLineBrand": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#setLineQuantity": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#setLineQuantity": {
       "state": "open",
       "now": "339 ms · 713 KB (/oggi, before DT-62 slice 1)",
       "bound": "tap-changed",
       "by": "W-185, 13 Dec: `LIFEOS/review/2026-12-13/speed/acts.py` → `actions.json`",
       "next": "change 2026-12-13-send-changed tasks 2–5 (DT-62)"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#setServings": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#setServings": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#setTime": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#setTime": {
       "state": "open",
       "now": "341 ms · 714 KB (/oggi, before DT-62 slice 1)",
       "bound": "tap-changed",
       "by": "W-185, 13 Dec: `LIFEOS/review/2026-12-13/speed/acts.py` → `actions.json`",
       "next": "change 2026-12-13-send-changed tasks 2–5 (DT-62)"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#swapTime": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#swapTime": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/plan-actions.ts#chooseStep": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/plan-actions.ts#chooseStep": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/plan-actions.ts#moveStep": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/plan-actions.ts#moveStep": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/plan-actions.ts#skipStep": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/plan-actions.ts#skipStep": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/andamento/come-valutiamo/actions.ts#resetWeights": {
+    "action:shells/web/src/app/(app)/oggi/andamento/come-valutiamo/actions.ts#resetWeights": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/andamento/come-valutiamo/actions.ts#saveWeightsForm": {
+    "action:shells/web/src/app/(app)/oggi/andamento/come-valutiamo/actions.ts#saveWeightsForm": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/andamento/obiettivi/nuovo/actions.ts#saveGoal": {
+    "action:shells/web/src/app/(app)/oggi/andamento/obiettivi/nuovo/actions.ts#saveGoal": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/palestra/actions.ts#addGymExercise": {
+    "action:shells/web/src/app/(app)/palestra/actions.ts#addGymExercise": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/palestra/actions.ts#changeGymSet": {
+    "action:shells/web/src/app/(app)/palestra/actions.ts#changeGymSet": {
       "state": "open",
       "now": "19,7 KB with the marks held (his 12 Dec sessione; 110,6 KB a first answer)",
       "bound": "tap-changed",
@@ -293,73 +293,73 @@
       "next": "the sessione's head and the cube's groups and trend (8 KB left in its line); its time not measured again",
       "since": "DT-62 task 3 (the frame) 153 → 107 KB, task 4 (the four lists held) 107,1 → 19,7 KB, 13 Dec: `LIFEOS/review/2026-12-13/speed/t4/heldcap.py`, a production build, local Postgres, the request as the app's script makes it"
     },
-    "action:src/app/(app)/palestra/actions.ts#changeGymSide": {
+    "action:shells/web/src/app/(app)/palestra/actions.ts#changeGymSide": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/palestra/actions.ts#dropGymExercise": {
+    "action:shells/web/src/app/(app)/palestra/actions.ts#dropGymExercise": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/palestra/actions.ts#finishGym": {
+    "action:shells/web/src/app/(app)/palestra/actions.ts#finishGym": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/palestra/actions.ts#readinessGym": {
+    "action:shells/web/src/app/(app)/palestra/actions.ts#readinessGym": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/palestra/actions.ts#removeGym": {
+    "action:shells/web/src/app/(app)/palestra/actions.ts#removeGym": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/palestra/actions.ts#reopenGym": {
+    "action:shells/web/src/app/(app)/palestra/actions.ts#reopenGym": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/palestra/actions.ts#restGym": {
+    "action:shells/web/src/app/(app)/palestra/actions.ts#restGym": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/palestra/actions.ts#saveRoutineGym": {
+    "action:shells/web/src/app/(app)/palestra/actions.ts#saveRoutineGym": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/palestra/actions.ts#setsGym": {
+    "action:shells/web/src/app/(app)/palestra/actions.ts#setsGym": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/palestra/actions.ts#setupGym": {
+    "action:shells/web/src/app/(app)/palestra/actions.ts#setupGym": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/palestra/actions.ts#skipGymExercise": {
+    "action:shells/web/src/app/(app)/palestra/actions.ts#skipGymExercise": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/palestra/actions.ts#startGym": {
+    "action:shells/web/src/app/(app)/palestra/actions.ts#startGym": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/palestra/actions.ts#startThing": {
+    "action:shells/web/src/app/(app)/palestra/actions.ts#startThing": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/palestra/actions.ts#swapGym": {
+    "action:shells/web/src/app/(app)/palestra/actions.ts#swapGym": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/palestra/actions.ts#tickSet": {
+    "action:shells/web/src/app/(app)/palestra/actions.ts#tickSet": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/palestra/actions.ts#untickSet": {
+    "action:shells/web/src/app/(app)/palestra/actions.ts#untickSet": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/profilo/actions.ts#savePlaceForm": {
+    "action:shells/web/src/app/(app)/profilo/actions.ts#savePlaceForm": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/profilo/actions.ts#saveRackForm": {
+    "action:shells/web/src/app/(app)/profilo/actions.ts#saveRackForm": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/profilo/actions.ts#saveSettingsForm": {
+    "action:shells/web/src/app/(app)/profilo/actions.ts#saveSettingsForm": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/profilo/actions.ts#saveUseRuleForm": {
+    "action:shells/web/src/app/(app)/profilo/actions.ts#saveUseRuleForm": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/profilo/cestino/actions.ts#restoreFromTrash": {
+    "action:shells/web/src/app/(app)/profilo/cestino/actions.ts#restoreFromTrash": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/voce/[id]/actions.ts#updateMeal": {
+    "action:shells/web/src/app/(app)/voce/[id]/actions.ts#updateMeal": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/voce/[id]/actions.ts#updateSheet": {
+    "action:shells/web/src/app/(app)/voce/[id]/actions.ts#updateSheet": {
       "state": "unmeasured"
     },
     "page:/": {
@@ -591,43 +591,43 @@
     "route:/profilo/esporta": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#newFood": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#newFood": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#newFoodFromCode": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#newFoodFromCode": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/kin-actions.ts#newMeal": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#newMeal": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFood": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFood": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFoodBrand": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFoodBrand": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFoodPreps": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFoodPreps": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/line-foods.ts#lineFoods": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/line-foods.ts#lineFoods": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/meal-preps.ts#mealPreps": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/meal-preps.ts#mealPreps": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#makeEstimate": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#makeEstimate": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#entryBand": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#entryBand": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#saveEntryChoice": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#saveEntryChoice": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#saveEntryNote": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#saveEntryNote": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#saveEntryNum": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#saveEntryNum": {
       "state": "unmeasured"
     }
   }

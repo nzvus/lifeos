@@ -5,10 +5,10 @@
  * writes nothing.
  */
 import { and, eq, ne, sql } from "drizzle-orm";
-import type { Db } from "../src/core/db/db";
-import { catalogParts, catalogValues, entryLines } from "../src/core/db/schema";
-import type { Owner } from "../src/core/identity/owner";
-import { ownedBy } from "../src/core/identity/owner";
+import type { Db } from "../packages/core/src/db/db";
+import { catalogParts, catalogValues, entryLines } from "../packages/core/src/db/schema";
+import type { Owner } from "../packages/core/src/identity/owner";
+import { ownedBy } from "../packages/core/src/identity/owner";
 
 export type Unit = { cibo: string; unit: "g" | "ml"; why: string };
 type Step = { what: string; run: (tx: Db) => Promise<void> };

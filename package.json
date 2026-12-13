@@ -7,9 +7,9 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "next dev -p 3200",
-    "build": "next build",
-    "start": "next start -p 3200",
+    "dev": "next dev shells/web -p 3200",
+    "build": "next build shells/web",
+    "start": "next start shells/web -p 3200",
     "typecheck": "tsc --noEmit && npm run typecheck -w packages/kit",
     "lint": "eslint . --suppressions-location lint-baseline.json && npm run lint -w packages/kit && node scripts/cpd.mjs && node scripts/map.mjs --check && node scripts/replaced.mjs && tsx scripts/rename/left.ts --check",
     "format": "prettier --write .",
@@ -25,21 +25,6 @@
     "shots": "playwright test",
     "map": "node scripts/map.mjs",
     "shots:update": "playwright test --update-snapshots"
-  },
-  "dependencies": {
-    "@electric-sql/pglite": "0.5.8",
-    "@lifeos/kit": "*",
-    "@vercel/functions": "4.0.0",
-    "barcode-detector": "3.2.2",
-    "better-auth": "1.7.6",
-    "big.js": "7.0.1",
-    "drizzle-orm": "0.45.3",
-    "next": "16.3.7",
-    "pg": "8.23.0",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "server-only": "0.0.1",
-    "zod": "4.6.5"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
@@ -59,6 +44,7 @@
     "vitest": "5.0.2"
   },
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "shells/*"
   ]
 }
