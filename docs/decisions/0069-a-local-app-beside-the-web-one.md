@@ -1,8 +1,8 @@
 # ADR-0069: A local app beside the web one — one core and one kit, two shells
 
-**Status:** proposed (13 Dec; his word asked as Q-517; nothing is built on it before trials 1 and 2 pass on his phone)
+**Status:** accepted (his «Yc», 13 Dec, on Q-517 (a)); nothing is built on it before trials 1 and 2 pass on his phone
 **Date:** 2026-12-13
-**Would replace:** ADR-0019 (an installed web app, online first) and DT-60's «no user data cached on the device»; ADR-0031's tripwire (sleep from Health Connect) would open.
+**Replaces, once the trials pass:** ADR-0019 (an installed web app, online first) and DT-60's «no user data cached on the device»; ADR-0031's tripwire (sleep from Health Connect) would open.
 
 ## Context
 His 13 Dec (W-187, whole in BACKLOG): the web app stays, and beside it a real app «in locale» — the
@@ -53,7 +53,7 @@ Each needs Postgres's logical replication and a service that never sleeps: Neon'
 would stay awake all month, and Vercel Hobby cannot host the service.
 
 ## Decision
-**Proposed: A**, held to two trials on his phone before any build rests on it — (1) PGlite with his
+**A**, held to two trials on his phone before any build rests on it — (1) PGlite with his
 whole export inside a Capacitor web view: memory, start, a write, an Oggi-sized read; (2) the
 storage kept across kills, a restart, an update, «clear cache». Pass lines fixed first (a start
 ≤ 1 s, a write ≤ 50 ms, 0 saved rows lost, 0 failed opens). If either fails: **B**, taken before the
