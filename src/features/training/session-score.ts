@@ -7,6 +7,7 @@
  * fewer on a tired day, with the rests measured between its working sets.
  */
 import type { Db } from "@/core/db/db";
+import { kept } from "@/core/db/kept";
 import type { DayItem } from "@/core/day";
 import { score, SESSION, usualBand, type Score } from "@/core/engines/judgements";
 import {
@@ -215,10 +216,23 @@ export async function readSessionViews(
   /** What the day's clock read with the settings: his weights and his rack (Q-361 (a)). */
   known: { weights: WeightBook; rack: Rack | null },
 ): Promise<Map<string, SessionView>> {
-  const { weights, rack } = known;
-  const out = new Map<string, SessionView>();
   const done = sessions.filter((s) => drawnAsCube(s) || drawnAsScheda(s));
-  if (done.length === 0) return out;
+  if (done.length === 0) return new Map();
+  // not computed again while nothing it reads was written (DT-63): its inputs are these
+  // sessions, his weights and rack, and what it reads; no clock (`done` holds each day)
+  const { weights, rack } = known;
+  return kept(db, owner, "sessionViews", { done, weights, rack }, () =>
+    sessionViewsOf(db, owner, done, { weights, rack }),
+  );
+}
+
+async function sessionViewsOf(
+  db: Db,
+  owner: Owner,
+  done: readonly (DayItem & { day: string })[],
+  { weights, rack }: { weights: WeightBook; rack: Rack | null },
+): Promise<Map<string, SessionView>> {
+  const out = new Map<string, SessionView>();
   const catalog = await readExercises(db, owner);
   const byId = new Map(catalog.map((e) => [e.id, e]));
   const muscles = new Map(catalog.map((e) => [e.id, e.muscles]));

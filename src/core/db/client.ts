@@ -18,6 +18,7 @@ import { migrate } from "drizzle-orm/pglite/migrator";
 import { Pool, types as pgTypes } from "pg";
 import {
   conditionalReads,
+  opaque,
   type ConditionalOptions,
   type Raw,
   type Send,
@@ -61,6 +62,19 @@ function parsed(
 
 /** A database handle whose reads are one request's (conditional.ts, step 4). */
 const scopes = new WeakMap<object, () => Db>();
+
+/** What kept.ts needs of a handle's reads: an answer's md5 now, and whose memory it is. */
+export type HandleReads = {
+  stamp: (text: string, params: unknown[], ctx: unknown) => Promise<string | null>;
+  /** The same for a handle and its one-request copies: one process, one database. */
+  home: object;
+  verify: boolean;
+};
+const handles = new WeakMap<object, HandleReads>();
+/** A PGlite client's reads, until its handle is made (`pgliteDb`). */
+const clients = new WeakMap<object, HandleReads>();
+/** Null for a handle that reads plain (a script, `DB_READS=plain`). */
+export const readsOf = (db: Db): HandleReads | null => handles.get(db) ?? null;
 
 /**
  * The same database for one request: its reads see the database as of the first one, until it
@@ -122,11 +136,18 @@ export function createDb(
     return send(config.text, (p as unknown[]) ?? [], config.rowMode === "array", config);
   };
   const db = drizzlePg(over(pool, { query: query(reads) }), { schema }) as unknown as Db;
+  const of = (stamp: HandleReads["stamp"]): HandleReads => ({
+    stamp,
+    home: reads,
+    verify: reads.verify,
+  });
+  handles.set(db, of(reads.stamp as HandleReads["stamp"]));
   scopes.set(db, () => {
     const mine = reads.scope();
     // A transaction's writes go by its own client: the request reads the position again
     // once it has taken one and once it has given it back.
     const connect = async () => {
+      opaque();
       mine.reset();
       const client = await pool.connect();
       const release = client.release.bind(client);
@@ -136,9 +157,11 @@ export function createDb(
       };
       return client;
     };
-    return drizzlePg(over(pool, { query: query(mine), connect }), {
+    const scoped = drizzlePg(over(pool, { query: query(mine), connect }), {
       schema,
     }) as unknown as Db;
+    handles.set(scoped, of(mine.stamp as HandleReads["stamp"]));
+    return scoped;
   });
   return db;
 }
@@ -196,6 +219,20 @@ export function conditionalPglite(
     (t: string, p?: unknown[], o?: PgliteOptions) =>
       send(t, p ?? [], o?.rowMode === "array", o);
   (client as unknown as { query: unknown }).query = query(reads);
+  const of = (stamp: HandleReads["stamp"]): HandleReads => ({
+    stamp,
+    home: reads,
+    verify: reads.verify,
+  });
+  clients.set(client, of(reads.stamp as HandleReads["stamp"]));
+  // a transaction reads and writes by its own client: nothing computed around one is kept
+  const plainTx = client.transaction.bind(client) as (
+    ...b: unknown[]
+  ) => Promise<unknown>;
+  (client as unknown as { transaction: unknown }).transaction = (...a: unknown[]) => {
+    opaque();
+    return plainTx(...a);
+  };
   return () => {
     const mine = reads.scope();
     const transaction = async (...a: unknown[]) => {
@@ -206,13 +243,23 @@ export function conditionalPglite(
         mine.reset();
       }
     };
-    return over(client, { query: query(mine), transaction });
+    const scoped = over(client, { query: query(mine), transaction });
+    clients.set(scoped, of(mine.stamp as HandleReads["stamp"]));
+    return scoped;
   };
 }
 
 /** A PGlite handle and its one-request copies. */
 export function pgliteDb<T extends object>(db: T, scope: () => PGlite): T {
-  scopes.set(db, () => drizzlePglite(scope(), { schema }) as unknown as Db);
+  const base = clients.get((db as unknown as { $client: object }).$client);
+  if (base) handles.set(db, base);
+  scopes.set(db, () => {
+    const client = scope();
+    const scoped = drizzlePglite(client, { schema }) as unknown as Db;
+    const reads = clients.get(client);
+    if (reads) handles.set(scoped, reads);
+    return scoped;
+  });
   return db;
 }
 

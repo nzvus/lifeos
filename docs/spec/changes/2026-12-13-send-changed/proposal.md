@@ -38,6 +38,17 @@ is, the bytes of what the phone holds are not sent.
   loop. Seen in the browser test: a second tab that took the cookie did not need it (the server
   sent the pieces that differed), and the first tab said again what it holds at its next draw.
 
+## Decided by Claude while building task 5 (13 Dec; undo: revert slice 5a's commit)
+- **What a piece read is recorded by the read layer, not declared by hand** (`conditional.ts`
+  `seen`): no list of tables per piece to keep true; a piece falls exactly when an answer it
+  read changed. Weighed against a page kept whole by the write position: that helps a page
+  opened again, never a tap (a tap writes).
+- **A piece's other inputs are its arguments, keyed by value** (`keyOf`): a function among
+  them means «not kept». The clock is never read inside a kept piece (each one's imports were
+  searched for `new Date()`, `Date.now()`, a random number, `process.env`, `fetch`, React's
+  `cache`: `LIFEOS/review/2026-12-13/speed/closure.py`).
+- **At most 32 values kept per database, in the server's memory**, the least used leave first.
+
 ## Not in this change
 The phone computing a change itself (Q-497 (c): after this is timed on his phone, Q-306 (a));
 Andamento and the other old pages (PRD-55).

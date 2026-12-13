@@ -12,6 +12,12 @@ local one (W-187), and 5 is in `core`, for both.
    not sent again by a tap.
 4. [ ] The two Elenco's lists and the gym's sessione (a serie: 153 KB, 95 of them the sessione).
 5. [ ] A piece not computed again when nothing it reads was written (the 350 ms; W-185's cut 2).
+   **5a** [x] (13 Dec, branch `kept-pieces`) the mechanism `core/db/kept.ts` (DT-63) and Oggi's
+   first three pieces: the add's list, the day's brands, a sessione's views. Tests citing DT-63:
+   `core/db/kept.db.test.ts`; the guard in `app/(app)/reads.db.test.ts`.
+   Places: (a) the three are computed in `readAddThings` (`add-things.ts`; callers: `readDayDock`), `readDayBrands` (`day-brands.ts`; `day-page.tsx`) and `readSessionViews` (`session-score.ts`; `day-page.tsx`, `routine-view.ts`, `exercise-view.ts`, `session-score.ts:140`): all built, every caller passes through the kept one; (b) no answer of his on a look: nothing drawn changes; (c) nothing leaves his screen; (d) floor rows: `page:/oggi/[[...day]]` (its `since` note; HTTP not measured again).
+   **5b** [ ] the day's own scores (food, sleep, week) and the card as kept pieces; the add's
+   list split so a water tap does not compute it again.
 6. [ ] A move between days by the week's strip is a whole page load (883 KB, found 13 Dec in the
    browser test): a script's move, so the held lists are not sent again.
 7. [ ] Timed on his phone (Q-306 (a)); then the question on Q-497 (c).

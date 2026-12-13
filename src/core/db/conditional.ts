@@ -26,8 +26,23 @@
  * It sits under Drizzle, on the driver's `query` (client.ts, test-db.ts): reads inside a
  * transaction use the transaction's own client and never pass here, nor does any write.
  * `verify` (every test database) also sends each read plain and throws when the two differ.
+ *
+ * `seen` and `stamp` (kept.ts, DT-63): a computation running under `seen` gets the md5
+ * of every answer it read; `stamp` asks the md5 an answer has now, by the same steps as a read.
  */
+import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash } from "node:crypto";
+
+/** One answer a computation read: the statement, its values, the driver's options, its md5. */
+export type SeenRead = { text: string; params: unknown[]; ctx: unknown; stamp: string };
+/** What a computation read; `opaque`: it also wrote, or read past this layer. */
+export type Seen = { reads: Map<string, SeenRead>; opaque: boolean };
+export const seen = new AsyncLocalStorage<Seen>();
+/** The running computation did something this layer cannot answer for (a write, a transaction). */
+export const opaque = () => {
+  const s = seen.getStore();
+  if (s) s.opaque = true;
+};
 
 /** A row as the database prints it: one text per column, null for null. */
 export type Raw = (string | null)[];
@@ -50,9 +65,19 @@ export type Send<C> = (
   raw?: boolean,
 ) => Promise<Wire>;
 
+/** The md5 an answer has now, null when the statement cannot be asked so. */
+export type Stamp<C> = (
+  text: string,
+  params: unknown[],
+  ctx: C,
+) => Promise<string | null>;
 /** The reads of one request; `reset` after a write the layer did not see (a transaction). */
-export type ScopedSend<C> = Send<C> & { reset: () => void };
-export type Reads<C> = Send<C> & { scope: () => ScopedSend<C> };
+export type ScopedSend<C> = Send<C> & { reset: () => void; stamp: Stamp<C> };
+export type Reads<C> = Send<C> & {
+  scope: () => ScopedSend<C>;
+  stamp: Stamp<C>;
+  verify: boolean;
+};
 
 export type ConditionalOptions<C = unknown> = {
   /** The most kept, in characters of JSON (about bytes); the oldest answers leave first. */
@@ -440,6 +465,7 @@ export function conditionalReads<C>(
     async (text, params, array, ctx) => {
       const mine = scope ?? (options.each ? { lsn: null, sweep: true } : null);
       if (!READ.test(text) || plain.has(text)) {
+        opaque();
         if (scope) scope.lsn = null;
         try {
           return await go(text, params, array, ctx);
@@ -455,10 +481,17 @@ export function conditionalReads<C>(
       }
       if (!entry) {
         // Not wrappable (or the statement's own error, thrown again by this plain send).
+        opaque();
         const direct = await go(text, params, array, ctx);
         plain.add(text);
         return direct;
       }
+      seen.getStore()?.reads.set(`${text}|${JSON.stringify(params)}`, {
+        text,
+        params,
+        ctx,
+        stamp: entry.stamp,
+      });
       const answer = finish(entry.rows, entry.fields, array, ctx);
       if (options.verify) {
         const direct = await send(text, params, array, ctx);
@@ -470,10 +503,24 @@ export function conditionalReads<C>(
       return answer;
     };
 
+  const stampVia =
+    (scope: Scope | null): Stamp<C> =>
+    async (text, params, ctx) => {
+      const mine = scope ?? (options.each ? { lsn: null, sweep: true } : null);
+      try {
+        return (await read(text, params, false, ctx, mine))?.stamp ?? null;
+      } catch {
+        return null;
+      }
+    };
+
   return Object.assign(via(null), {
+    stamp: stampVia(null),
+    verify: options.verify === true,
     scope: () => {
       const scope: Scope = { lsn: null, sweep: true };
       return Object.assign(via(scope), {
+        stamp: stampVia(scope),
         reset: () => {
           scope.lsn = null;
         },
