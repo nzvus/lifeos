@@ -30,7 +30,20 @@ local one (W-187), and 5 is in `core`, for both.
    the day after a tap equal to a fresh load but the opened water box); an about text not opened
    on screen (the same constants, given from the script); (c) nothing leaves his screen;
    (d) `action:…#addWater` (its `since`).
-4. [ ] The two Elenco's lists and the gym's sessione (a serie: 153 KB, 95 of them the sessione).
+4. [x] The two Elenco's lists and the gym's sessione (a serie: 153 KB, 95 of them the sessione).
+   (13 Dec, branch `held-gym`) Two wrappers, the pieces themselves untouched (`Gym.tsx` is at 800
+   lines): `features/training/HeldGym.tsx` takes the «+»'s esercizi (50 KB, never changed by a
+   serie), the esercizi, the cube's parts and its past sessioni as held lists;
+   `features/library/HeldLibrary.tsx` the Elenco's three lists (only the shown one is read).
+   Measured on his export, the request as the app's script makes it (`LIFEOS/review/2026-12-13/
+   speed/t4/heldcap.py`, a production build, local Postgres): a serie changed 107,1 → 19,7 KB; a
+   cibo renamed in Cibo's Elenco 370,7 → 23,1 KB; an esercizio renamed in Corpo's 226,6 → 19,2 KB;
+   a first answer 1–3 % bigger (the marks). Places: (a) the sessione page and the Elenco's
+   shelves of Cibo and Corpo (their one place each); (b) nothing drawn changes: the Elenco
+   refreshed by the app after a rename equal to a fresh load, the rename shown; the sessione the
+   same, but its changed serie is not printed at rest (a column's label), so not seen
+   (`speed/wt/.held-refresh.mjs`); (c) nothing leaves his screen; (d) `changeGymSet`,
+   `objectRename` (measured now: 122 unmeasured).
 5. [ ] A piece not computed again when nothing it reads was written (the 350 ms; W-185's cut 2).
    **5a** [x] (13 Dec, branch `kept-pieces`) the mechanism `core/db/kept.ts` (DT-63) and Oggi's
    first three pieces: the add's list, the day's brands, a sessione's views. Tests citing DT-63:
