@@ -1331,6 +1331,19 @@ textarea {
   font-size: var(--fs-b1);
   color: var(--muted);
 }
+/* a drink's time, tapped for its clock (Q-511 (a)): the same words, a button */
+/* its 44 px touch is the stepper's own ::before; a tap (not a key) leaves no ring on the tile */
+.k-step button.k-steppre {
+  height: auto;
+  padding: 0 4px;
+  font-family: var(--font-body);
+  font-size: var(--fs-b1);
+  line-height: inherit;
+  color: var(--muted);
+}
+.k-step:has(button.k-steppre:focus:not(:focus-visible)) {
+  outline: none;
+}
 .k-actrow .k-step .k-btn.act {
   color: var(--muted);
 }

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useHold } from "./hold";
 /**
  * Stepper (PAT-61): a number with − / + either side, his decimal comma kept (`stepBy`). The
@@ -87,6 +87,8 @@ export type StepEndsProps = {
    * what a typed number sets; the place keeps its own bounds. */
   typed?:
     { value: string; unit?: string | undefined; onSet: (n: number) => void } | undefined;
+  /** The prefix (a drink's time) tapped: what it opens (the voce's clock, Q-511 (a)). */
+  prefixTap?: StepEnd | undefined;
   /** The ends: none when it cannot go further (drawn, disabled). */
   less?: StepEnd | undefined;
   more?: StepEnd | undefined;
@@ -120,7 +122,10 @@ export function StepEnds(p: StepEndsProps) {
   useEffect(() => {
     if (!onShut) return;
     const away = (e: PointerEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) onShut();
+      // a piece that acts on the open step (its 🗑, its clock: `data-keeps-step`) keeps it open
+      const t = e.target as Element;
+      if (t.closest?.("[data-keeps-step]")) return;
+      if (ref.current && !ref.current.contains(t)) onShut();
     };
     document.addEventListener("pointerdown", away);
     return () => document.removeEventListener("pointerdown", away);
@@ -157,11 +162,21 @@ export function StepEnds(p: StepEndsProps) {
             {p.lead}
           </span>
         )}
-        {p.prefix && (
-          <span className="k-steppre" aria-hidden="true">
-            {p.prefix}
-          </span>
-        )}
+        {p.prefix &&
+          (p.prefixTap ? (
+            <button
+              type="button"
+              className="k-steppre"
+              aria-label={p.prefixTap.aria}
+              onClick={p.prefixTap.onClick}
+            >
+              {p.prefix}
+            </button>
+          ) : (
+            <span className="k-steppre" aria-hidden="true">
+              {p.prefix}
+            </span>
+          ))}
         {p.tap && !typing ? (
           <button
             type="button"
@@ -205,5 +220,71 @@ export function StepEnds(p: StepEndsProps) {
       </span>
       {end(p.more, "+")}
     </span>
+  );
+}
+
+/** A stepped value of the row (PAT-101): its tile opens into the kit's one stepper (W-48). */
+export type StepAction = {
+  /** `prefix`: a sign before the number, drawn quieter («×», his §215). */
+  step: { value: string; minus: string; plus: string; prefix?: string };
+  onMinus: () => void;
+  onPlus: () => void;
+  /** Typed in place (W-48): the number as typed («1,5», «250»), its unit, and what it sets. */
+  typed?: { value: string; unit?: string; onSet: (n: number) => void };
+  /** Told when its tile opens and shuts (the water's open drink, Q-511 (a)). */
+  onOpen?: (open: boolean) => void;
+  /** Its prefix tapped while open (a drink's time → the voce's clock, Q-511 (a)). */
+  prefixTap?: { aria: string; onClick: () => void };
+  /** What it opens under the row (the clock), kept open by its own taps. */
+  opened?: ReactNode;
+};
+
+/**
+ * A value he steps (porzioni), drawn as a parent's multiplier (his §163, §203): a bare number
+ * that opens in place into − n + (PAT-13; W-48: the number typed), and shuts on a tap outside it.
+ */
+export function StepTile({ a }: { a: { key: string; label: string } & StepAction }) {
+  const [open, setOpenState] = useState(false);
+  const { onOpen } = a;
+  const setOpen = useCallback(
+    (o: boolean) => {
+      setOpenState(o);
+      onOpen?.(o);
+    },
+    [onOpen],
+  );
+  // the number in the display face, its sign quieter before it (his §215: «fai la tile meglio»)
+  const num = (
+    <>
+      {a.step.prefix && (
+        <span className="k-steppre" aria-hidden="true">
+          {a.step.prefix}
+        </span>
+      )}
+      <span className="k-stepv">{a.step.value}</span>
+    </>
+  );
+  // opened, the kit's one stepper: − and + the tile's own ends, the number typed (W-48)
+  return open ? (
+    <StepEnds
+      label={a.label}
+      shown={a.step.value}
+      prefix={a.step.prefix}
+      prefixTap={a.prefixTap}
+      typed={a.typed}
+      less={{ aria: a.step.minus, onClick: a.onMinus }}
+      more={{ aria: a.step.plus, onClick: a.onPlus }}
+      onShut={() => setOpen(false)}
+    />
+  ) : (
+    <button
+      type="button"
+      className="k-btn act k-stepnum"
+      aria-label={a.label + " " + a.step.value}
+      aria-expanded={false}
+      onClick={() => setOpen(true)}
+    >
+      {num}
+    </button>
   );
 }
