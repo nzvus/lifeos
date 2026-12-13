@@ -191,8 +191,10 @@ textarea {
   border-color: var(--ink);
   box-shadow: 0 0 0 1px var(--ink);
 }
-/* the touch target stays 44 high around a smaller control (PRD-12, VIS-05; §131) */
-:is(.k-btn, .k-chip)::before {
+/* the touch target stays 44 high around a smaller control (PRD-12, VIS-05; §131); a chip that
+   holds its own targets (role="group": the dock's passi, a placed chip) gets none — drawn over
+   them, it took their taps (his 13 Dec: «il tasto … più cinquecento non funziona») */
+:is(.k-btn, .k-chip):not([role="group"])::before {
   content: "";
   position: absolute;
   inset: min(0px, (100% - var(--touch)) / 2) 0;

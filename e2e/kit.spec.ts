@@ -106,6 +106,32 @@ test("each sheet and the toast open (PAT-23, PAT-73, PAT-51, PAT-74, PAT-18, PAT
   }
 });
 
+test("every target takes its own tap: nothing drawn over it (PRD-12, VIS-05)", async ({
+  page,
+}) => {
+  // his 13 Dec: the passi's «+500» did nothing — the chip's 44 px touch layer lay over it
+  await page.goto("/kit");
+  const covered = await page.evaluate(() => {
+    const out: string[] = [];
+    for (const el of document.querySelectorAll<HTMLElement>(
+      "button, [role=button], a[href]",
+    )) {
+      if (el.closest("[inert], [aria-hidden=true], nextjs-portal")) continue;
+      el.scrollIntoView({ block: "center", inline: "center" });
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2 || getComputedStyle(el).visibility === "hidden")
+        continue;
+      const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      if (!top || !(el === top || el.contains(top)))
+        out.push(
+          `${el.className} «${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 40)}» under ${top?.className ?? "nothing"}`,
+        );
+    }
+    return out;
+  });
+  expect(covered).toEqual([]);
+});
+
 test("the ObjectPage (PAT-30), its top and its end above the bar", async ({ page }) => {
   // Two screens, not one full page: a full-page shot paints the sticky bar halfway down.
   await page.goto("/kit/oggetto");
