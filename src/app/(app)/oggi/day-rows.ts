@@ -22,6 +22,7 @@ import {
   withCompounds,
   type CompoundContext,
 } from "@/features/day/compounds";
+import { voceAdvised, type dayAnchors } from "@/features/day/advised";
 import { details, hasDetails, stimaWaits } from "@/features/day/details";
 import { weightOn } from "@/features/day/day-score";
 import { fromTag } from "@/features/day/from-tag";
@@ -71,6 +72,8 @@ export type RowsIn = {
   grown: VoceGrownData;
   weights: WeightBook | undefined;
   valueRef: number | undefined;
+  /** The day's anchors for «the advised» hours (wake, tonight's bed, its sessioni). */
+  anchors: ReturnType<typeof dayAnchors>;
 };
 
 export function dayRows(p: RowsIn, pick: readonly DayItem[]) {
@@ -181,6 +184,7 @@ export function dayRows(p: RowsIn, pick: readonly DayItem[]) {
       origin: from,
       type: i.kind.key,
       session: isSessionKind(i.kind.key),
+      advised: voceAdvised(i, p.anchors, kinds, ctx.timeZone ?? "Europe/Rome"),
     };
   };
   return pick.map(row);

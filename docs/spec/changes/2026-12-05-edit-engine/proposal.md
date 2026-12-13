@@ -946,3 +946,168 @@ span; (5) B's cells are 48 wide, the touch 44 or more (PRD-12), A's ends 32 wide
 **Answered 13 Dec:** Q-494 (B) — his «yc». **Built 13 Dec** (tasks, slice 30): kit `ChartHead` draws each part with a tap as
 its own cell (no «–»), `aria-expanded` from `useVoceClock`; the CSS in `kit.css` `.k-chead-val.ends`. 0 pixels off the drawn B
 (`sonnoends/drawn/`) at 360 and 320, at rest and open; each end marks itself open, a second tap shuts (`built/see.mjs`).
+
+## Step 4c, the hours engine: «the advised» band (13 Dec; `LIFEOS/review/2026-12-13/hours/`: `reports/Best hours per daily thing.md`, its three notes, `model/draw.py`, `model/model-10dec.png`)
+
+Open step (a model, rule 1; tasks 6). **Reading list:** W-133 and Q-389 (a) step 3–4; this proposal's step 4 and rounds 1–3 of
+the clock («Only "his usual" is drawn; "the advised" band is step 4c»); `model.md` §5–§7 (MOD-43 references, MOD-51, MOD-60,
+MOD-64, MOD-65); `core/day/hours.ts` (the usual, built); `core/engines/time/relations.ts` (`MEAL_SESSION`, ISSN 2017);
+`core/food/compounds.ts` (the last coffee, Gardiner 2023; his usual bedtime); `core/engines/hydration/hydration.ts` («≤ 0.3 l in the
+2 h before bed»); memories most-scientific-model, usual-inside-a-standard, model-as-picture.
+**Lines it rests on:** W-133 «range di fasce orarie migliori per quella cosa... o piu probabili... un motore molto intelligenete e
+completo»; Q-389 (a) «3 the science per type... sourced, as bands; 4 the engine's model in `model.md` (layers: his usual, the advised,
+what the day already holds, now) drawn on one of his real days»; MOD-60 «Relations are declared on types and computed, never typed:
+before/after with a gap (pre-workout 0–3 h, post 0–2 h, pre-sleep 0–3 h, caffeine 6 h before bed)».
+**His export, per type** (`(5)`, done voci with a time; middle half of the hour): meal 442 (11:01–19:26), water 205, intake 128
+(creatina 62, caffè 69; 07:30–12:35), sleep 62 (bed 00:00–01:00 over the last 30 nights, median 00:43; wake 06:44–08:58), session 53
+(08:01–11:39), weigh_in 48 (07:04–09:28), steps 31.
+**The science** (`deep-research`, three Sonnet researchers and a writer; abstracts and position stands, the report says where):
+the evidence speaks **relative to an anchor** almost everywhere — his bedtime, his wake, the session, a meal — and almost never in
+clock hours (the one absolute, «bed 22:00–22:59», Nikbakhtian 2021, is observational and not significant in men: not adopted).
+| | Thing | Band | Anchor | Evidence |
+|---|---|---|---|---|
+| A | bed | his own regular hour (regularity beats duration) | his usual | strong, observational (Windred 2024) |
+| B | wake | bed + 7–9 h | that night's bed | guideline (AASM/SRS, NSF 2015) |
+| C | weigh-in | wake → first food or drink | wake | convention (Turicchi 2020) |
+| D | pre-workout meal | session − 3 h → start | session | weak (Burke 2011; ISSN 2017; already `MEAL_SESSION`) |
+| E | meal after | session end → + 2 h | session | moderate; total protein matters more (Schoenfeld 2013) |
+| F | coffee | until bed − 8,8 h (107 mg; 13,2 h for 217 mg) | bed | meta-analysis (Gardiner 2023; already `compounds.ts`) |
+| G | last meal | until bed − 2…4 h | bed | weak, a judgment (Vujović 2022) |
+| H | protein snack | bed − 30 min, 30–40 g | bed | position stand (ISSN 2017) |
+| I | water | until bed − 2 h | bed | consensus (AAFP 2025; already `hydration.ts`) |
+| J | session | ends ≥ 2 h before bed | bed | weak–moderate (Stutz 2019, Frimpong 2021) |
+| K | creatina, first meal, steps | no band: any hour | — | creatina timing «not supported» (Candow 2022) |
+Not supported, so not drawn: «wait 90–120 min after waking for coffee» (no trial; Lovallo 2005).
+**The model** (for `model.md`, after his pick; one truth: MOD-60 grows, no new engine): a type declares its **advised hours** as
+MOD-60 relations — an anchor (wake · bed · a session's start or end · a meal), a gap [min, max], its source and its strength
+(guideline · meta-analysis · position stand · convention · «stima»). The anchors are read from the day itself — its own night, its
+sessione, done or previsto — else his usual (bed and wake: the middle of his last 30 nights). The band behind the clock is two
+layers on the same ruler: his usual (built, slice 29) and the advised (these rules); a type with no rule draws none. The rules
+already in code move into the one declaration (`MEAL_SESSION`, the last coffee, water before bed) — the numbers unchanged.
+**Drawn** on his 10 Dec (woke 06:30, Pull 07:35–08:33, usual bed 00:43): `model/model-10dec.png`, the rows lettered A–K as the
+table. On that day: weigh-in 06:36 (C ✓), Savoiardi 06:50 (D ✓), Porridge 09:45 (E ✓), coffee 06:51 and 13:35 (F ✓, the band ends
+15:55), woke 06:30 after bed 00:00 (B: 6 h 30, under the 7 h band), the 21:33 Purè (G: in band, bed − 3 h 10) and the 21:34
+Porridge (H: a protein snack 3 h before bed, not 30 min) — G and H say different things about the same evening.
+**Critic pass:** (1) G and H overlap (a meal 2–4 h before bed against a protein snack 30 min before): a pasto's role decides which
+rule reads it — Q-504; (2) the strength drawn as the band's shade is a new mark (a look, not decided here: the clock's next round);
+(3) the weak rules (D, G, I, J) shown with the strong ones could read as equally sure — Q-503 (b) is the other way; (4) named: a
+day with no night yet (today before sleeping) takes his usual bed, so the bands move once the night is typed.
+
+- **Q-503** *(the advised band's rules, a model — rule 1; Rests on: the report's table, his export `(5)` per type, `relations.ts`,
+  `compounds.ts`, `hydration.ts` opened 13 Dec)* Which rules draw «the advised» band behind the clock? **(a) recommended:** all
+  ten rows A–J, each anchored on the day's own voci (else his usual), its source in «Come valutiamo», the weak ones said «stima»
+  (PRD-22); none where the evidence gives none (K) · **(b)** only the ones with a guideline or a meta-analysis (A, B, E, F) — the
+  rest drawn nothing · **(c)** no advised band: the clock keeps only his usual (built). Answer «Q-503 a/b/c».
+- **Q-504** *(one evening, two rules — G and H; Rests on: his 10 Dec, the 21:33 Purè and the 21:34 Porridge proteico, 3 h 10 before
+  his usual bed)* What is a late Porridge proteico? **(a) recommended:** a pasto with mostly protein and few kcal (the line between
+  them a number I propose from ISSN's 30–40 g) reads H, the protein snack, «≈ 30 min before bed»; every other pasto reads G, «until
+  bed − 2…4 h» · **(b)** every pasto reads G; H is left out · **(c)** you mark a pasto as «spuntino prima di dormire» yourself. Answer
+  «Q-504 a/b/c».
+
+**Answered 13 Dec:** Q-503 (a), Q-504 (a) — his «yc». Q-504 (a)'s line, counted on his export `(5)` (his pasti after 20:00,
+median of each): ≥ 30 g protein (ISSN's low end) and ≥ half the kcal from protein — the Porridge proteico (533 kcal, 31 g, 23 %)
+is a pasto, «MERLUZZO al sugo» (262 kcal, 38 g, 58 %) a snack, «Merluzzo al sugo con ceci e carote» (340, 42 g, 49 %) just a
+pasto. So on his 10 Dec the 21:34 Porridge reads G (in band), not H. The snack's band is bed − 60 → bed (ISSN «≈ 30 min», a
+reading of it, stima). Undo: `git revert` of this commit and of the build's; the clock keeps only his usual (Q-503 (c)).
+
+## Step 4c, round 1: «the advised» on the clock (13 Dec; `LIFEOS/review/2026-12-13/advised/`: `probe.mjs`, `advised.js`, `looks.css`, `draw.mjs`, `sheet.py`, `sheet-360.png`, `sheet-320.png`, `index.html`)
+
+Open step (a look: a new layer on the clock; his «yc», bare, 13 Dec, read as the order's next step up to this stop).
+**Reading list:** this proposal's clock rounds 1–3 and «Step 4c» (its critic pass (2): «the strength drawn as the band's shade is a
+new mark … the clock's next round»); kit `ClockPicker` (`.k-clock-sky`, `.k-clock-ticks`, `.k-clock-mark`), kit.css the clock, `.k-tb
+.band` and `.k-tb .plan` (the bullet's zones and its planned hatch), `.k-shape.planned` (a previsto's hatch), `Fascia` (PAT-52, a
+ruler under its bar); `advised.test.ts` (the spans on his 10 Dec); rules 03, 10; memories options-as-css-over-real-markup,
+no-hue-fallback. **Lines it rests on:** his round 3 «perché l'hai fatto verde?… prendere gli stili generali dell'app… più sottile»;
+Q-503 (a) «the weak ones said "stima"»; «The band behind the clock is two layers on the same ruler: his usual … and the advised».
+**Drawn** (CSS over the built clock, his 10 Dec on the local copy; the spans of `advised.test.ts`; where two overlap a sure rule wins
+over a stima; no hue, the kit's ink): A «La fascia» — a 4 px strip on the bars' foot, PAT-52's ruler under a bar: solid where the
+rule is sure, the k-tb plan's hatch where it is a stima · B «Il fondo» — the ruler's ground washed over the advised hours behind the
+bars (the k-tb band's wash), a stima hatched as a previsto · C «L'ombra» — the hours outside veiled, a stima half veiled. Places:
+the Porridge 09:45 (D 06:30–07:35 stima, E 08:33–10:33 sure, G 06:30–22:43 stima), a coffee 06:51 (F 06:30–15:43), the sonno's wake
+06:30 (B 07:43–09:43: he woke before the band, 6 h 30 asleep). **Measured:** the clock 110 px in every look and place, 360 and 320
+(no look adds height; A moves the bars up 5 px).
+**Critic pass:** (1) fixed: C's veil covered the time tile — the time and its line go over it; (2) fixed: A's sure part read as the
+hatch — 4 px, the sure part darker; (3) B and C draw on the bars' own place, so his usual and the advised share one channel (rule
+03); A gives each its own; (4) named: G (a pasto until bed − 2 h) hatches most of the day in every look — Q-503 (a)'s price, little
+said; (5) named: in A the line's dot sits on the strip, so the span under the time is hidden where it matters most (09:45 in E) —
+at the build the dot goes to the bars' foot above it; (6) named: whether the time is in or out of the band is said only by the
+drawing, no word (rule 03); (7) `round-lib`'s two findings («gaps 8/12/16 px in k-section», «empty band 24 px») are the open clock's
+own, the same on today's clock — not this round's. **Not drawn:** the sonno's bed (A, a stima ± 30 min on his usual bed: it repeats
+his usual bars, rule 03 — at the build none drawn where the rule's anchor is his usual itself), water, the weigh-in, a sessione.
+
+- **Q-505** *(the advised hours' look on the clock; Rests on: the three places on his 10 Dec, `sheet-360.png`, `sheet-320.png`, the
+  clock 110 px in each, kit.css `.k-tb .band`, `.k-tb .plan`, `Fascia` opened 13 Dec)* How is «the advised» drawn on the clock?
+  **(A) recommended:** a thin strip under the bars, solid where the science is sure, hatched where it is a stima — your usual stays
+  the bars, the advised the strip, one place each · **(B)** the ruler's ground lit behind the bars over the advised hours · **(C)**
+  the hours outside the advised darkened. Answer «Q-505 A/B/C».
+
+**Answered 13 Dec:** Q-505 (A), his «yc». Undo: `git revert` of the build's commit (the clock keeps only his usual).
+**Built 13 Dec (slice 32):** the anchors and each voce's spans from the page's own data (`features/day/advised.ts`, no read of
+its own; the floors' row of `/oggi` says the 1,5 KB it adds and the next cut), the strip in the kit (`ClockPicker` `advised`,
+`advisedRuns`, kit.css `.k-clock-advised`). **Against round A** (`advised/built-cmp-360.png`, `-320.png`, the same three
+places): the same strip, height 110 px; differences, each decided: the line's dot sits over the strip (critic (5)); the
+Porridge's G ends 23:00, not 22:43, and the wake's B is 07:00–09:00, not 07:43–09:43 — the day's own night and tonight's
+logged bed, not his usual (Q-503 (a) «anchored on the day's own voci»; the round had used his usual for all). Named, open:
+the line is 9 px between the time and the dot (15 before); on 10 Dec he woke at 06:30, before B's band — said by the
+drawing only.
+
+## W-177 (1), taps against holds: the count (13 Dec; code only, not yet on the screen)
+
+Open step (a gesture rule; his «intanto andiamo avanti?» 13 Dec, the order's 4: tasks 7's «not moved» pieces, which led here).
+**Reading list:** BACKLOG W-177 (1), W-149 (4), W-121 (2), W-123, W-124; the delta's PAT-13 R6 and «a tile at rest says what a
+touch does» (Q-462 (A)); every `useHold` / `useHoldAway` caller and every `onHold` given (kit `FactRow`, `MisuraNumber`,
+`MacroRings`, `VariantRow`, `StatoTiles`, `HoldHead`, `Stepper` `StepEnds`, `CubeKeys`, `LiveRun`; `stati-row.ts`, `Gym.tsx`).
+**Lines it rests on:** his W-177 «determinate modifiche tipo tasti entrano in conflitto con altre funzionalità che si aprono con il
+tocco continuato o il tocco singolo»; the delta (R6, widened, Q-462 (A)) «A hold means one thing everywhere: it changes the thing
+itself — its name, its own number, its delete — never a second pick».
+**Found** (every piece with both a tap and a hold, from the code; 8):
+| | Piece | Tap | Hold | R6 |
+|---|---|---|---|---|
+| 1 | a box's title (`HoldHead`) | opens, shuts | renames | ✓ (the named exception) |
+| 2 | a ring, a cell (`MacroRings`, `MisuraNumber` cell) | opens its kinds | types its number | ✓ |
+| 3 | a marca, a confezione (`VariantRow`) | picks it | its frame: name, size, bin | ✓ |
+| 4 | a stato in a cibo's lens (`StatoTiles`) | picks it | hides or shows it there | ✓ (the thing's own setting) |
+| 5 | the gym's chips (`CubeKeys`, `LiveRun`) | goes to the esercizio | its verbs: salta, cambia, togli | ✓ (its delete among them) |
+| 6 | a fact's tile (`FactRow`, with words) | changes it | its «cos'è» | ✗ explains, changes nothing |
+| 7 | a number with a tap (`MisuraNumber` `tap`) | the caller's | its «cos'è» | ✗ the same |
+| 8 | a stato with chips (`StatoTiles` `chips`) | picks it | opens its chips | ✓ corrected 13 Dec: the lens's lock, the cibo's own (W-165) |
+`StepEnds` (a stepper's number) has a hold that types only when it also has a tap: no caller gives one, so it types on a tap today
+— only its look is left (R3, R4: the corner, the edge; a round of «a number in a line»).
+**Critic pass:** (1) not checked on the screen: which of 6–8 he met (W-177 names no piece) — the next step reproduces each on his
+data before any build (memory reproduce-defect-on-screen); (2) the marks: 1–4 carry «top left, a hold»; 5 and 6–8 carry none
+(the delta's «not marked yet»), so nothing says a hold is there; (3) 6 and 7 came first (W-124, 5 Dec), the widened R6 after
+(11 Dec): the rule changed under them, nothing moved them.
+
+- **Q-506** *(where a tile's «cos'è» goes when its tap changes it — pieces 6 and 7, and 8's chips; Rests on: the eight pieces
+  above, from the `useHold` and `onHold` callers opened 13 Dec, the delta's R6 widened; not seen on the screen)* **(a)
+  recommended:** the tap that changes a tile also shows its «cos'è» under it while it is changed (the R3 edge on, its words in
+  the row's grid, gone when it is saved), and a stato's chips open on its tap — so a hold only ever changes the thing itself,
+  as R6 says · **(b)** «cos'è» stays on the hold: R6 says «a hold changes the thing or explains it» · **(c)** «cos'è» leaves
+  these tiles: only in «Come valutiamo». The look of (a) is its own round after. Answer «Q-506 a/b/c».
+
+**Answered 13 Dec:** Q-506 (a), his «yc». Undo: `git revert` of this line and of the build's; the holds stay as counted.
+
+## Q-506 (a), round 1: the «cos'è» with the tap that changes (13 Dec; `LIFEOS/review/2026-12-13/holds/`: `probe.mjs`, `draw.mjs`, `looks.css`, `words.json`, `sheet.py`, `sheet-360.png`, `sheet-320.png`, `index.html`)
+
+Open step (a look of a shared kit piece, `FactRow`'s choices). **A correction to the count above:** piece 8 (a stato's chips) is
+not against R6 — its hold is the lens's lock, which sets what the cibo is when bought (the thing itself), and it is his own W-165
+«tenendo premuto». So 2 of 8 are against R6, both the same piece: a fact's tile with words (6 and 7: a choice and a number).
+**Reproduced on his copy** (`probe.mjs`, 360): Carote's «Gruppo» and the Panca's «Movimento» — a tap turns the row into the
+choices; a hold opens the «cos'è» under the row (box +81 px); at rest the tile has the «tap changes» corner and no «hold» corner.
+**Lines it rests on:** Q-506 (a) «the tap that changes a tile also shows its «cos'è»»; R5 (the row becomes the choices, a tap
+picks and the row comes back); Q-471 (A) (the «cos'è» in two lines); rule 02 (condense), rule 04 (two lines in a tile).
+**Drawn** (over the real markup, the words from `i18n/about.ts`; three places: Carote's «Gruppo», the Panca's «Movimento» and
+«Attrezzo», 360 and 320): A «Sotto la scelta» — today's «cos'è» tile of the value that is on, under the choices (+81 px) · B
+«Nella scelta» — the on choice carries its words in two lines (+27) · C «In ogni scelta» — every choice carries its own words in
+two lines, 170 px wide (+19).
+**Critic pass** (320): (1) A and B explain only the value already on: R5 saves at the tap and shuts the row, so he never reads a
+choice before picking it — C is the one that does; (2) fixed: B's tile slid under the pinned tile — the row scrolls to it; (3)
+fixed: C's words were centred and its tile filled the row — left, 170 px; (4) named: C's «Movimento» choices have long names,
+so at 320 the next choice does not show beside the pinned tile (the row scrolls sideways, rule 05); (5) named: two lines cut a
+choice's words in B and C («…»), the whole only in A's tile (a tap opens it, Q-471 (A)); (6) the «hold» goes from these tiles
+in every look (Q-506 (a)): a fact's tile then has one gesture.
+
+- **Q-507** *(how a choice row shows its words; Rests on: the three places drawn on his copy 13 Dec, `sheet-360.png`,
+  `sheet-320.png`, the boxes measured +81, +27, +19 px)* **(C) recommended:** every choice carries its own words in two lines,
+  so you read what each one is before you pick it, and the box grows least · **(A)** the «cos'è» tile of the value that is on,
+  under the choices · **(B)** the value that is on carries its words in two lines. Answer «Q-507 A/B/C».

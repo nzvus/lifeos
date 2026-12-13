@@ -199,9 +199,27 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   in Profilo: the share of his nights asleep at each hour. A press on the time that moves drags; one that does not
   types. Today: built 13 Dec (kit `ClockPicker`, `core/day/hours.ts`).
 
+- **MOD-60, change — a type's advised hours are relations on an anchor** (Q-503 (a), Q-504 (a), his «yc», 13 Dec; his
+  W-133 «range di fasce orarie migliori per quella cosa... o piu probabili... un motore molto intelligenete e completo»):
+  a relation also declares a type's **advised hours** — an anchor (the day's wake · its bed · a sessione's start or end),
+  a gap [min, max] in minutes, its source and its strength (guideline · meta-analysis · position stand · convention ·
+  stima). The anchors come from the day itself (its own night, its sessione, done or previsto), else his usual (bed and
+  wake: the middle of his last 30 nights). The rules (`proposal.md` «Step 4c», A–J): bed at his usual · wake bed + 7–9 h ·
+  weigh-in wake → + 60 min · a pasto session − 3 h → start, session end → + 2 h, and up to bed − 2 h · coffee up to bed −
+  9 h, 13 h above 150 mg (`lastDoseAt`, Gardiner's 8,8 and 13,2 rounded) · water up to bed − 2 h · a sessione ending ≥ 2 h before bed. A pasto with ≥ 30 g protein and ≥ half its kcal from
+  protein is a **protein snack** (Q-504 (a); ISSN 2017): bed − 60 → bed. Creatina and the rest: no band. A weak rule's
+  band says «stima» (PRD-22). The numbers already in code move into this one declaration unchanged (`MEAL_SESSION`, the
+  last coffee, water before bed). WHEN a voce's clock opens THEN the advised band is its type's rules read on that day's
+  anchors, or none. The anchors are read from what the day's page already holds, no read of its own: wake = the end of
+  the day's night, bed = tonight's sonno when logged else his usual (never a default hour), the sessioni with both ends;
+  a sonno's end hangs on its own bed, its start draws none (its rule hangs on his usual, which the bars draw; rule 03).
+  Drawn on the clock (Q-505 (A), his «yc» 13 Dec): a 4 px strip on the bars' foot, solid where the rule is sure, the
+  bullet's planned hatch where it is a stima; where two overlap the sure wins; the bars and the line's dot go up over it;
+  no word (the drawing says in or out). Today: built 13 Dec — the rules (`core/kinds/advised.ts`), `advisedSpans`
+  (`core/engines/time/advised.ts`), the snack's line (`core/food/snack.ts`), the anchors and each voce's spans
+  (`features/day/advised.ts`, on Oggi's rows), the strip (kit `ClockPicker` `advised`, `advisedRuns`).
+
 ## Still to draw
 - The mark on the gym's serie (a sessione made for it, with its slice); a tile's «cos'è» where a tap
   now changes (the gym: W-131's study).
 
-## To write after his pick (steps 4b, 4c)
-- The hours model (model.md, step 4c): the advised band beside his own.

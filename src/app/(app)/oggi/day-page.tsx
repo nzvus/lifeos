@@ -71,6 +71,7 @@ import { keptScores, keptWeek } from "@/features/day/week-kept";
 import { dayScore, weekBars, weekScores, weightOn } from "@/features/day/day-score";
 import {
   nightOf,
+  sleepOfDay,
   sleepScore,
   waterOf,
   waterGrown,
@@ -88,6 +89,7 @@ import {
   type CompoundContext,
 } from "@/features/day/compounds";
 import { isRunning, present } from "@/features/day/present";
+import { dayAnchors } from "@/features/day/advised";
 import { readSessionViews } from "@/features/training/session-score";
 import { DayView } from "@/features/day/DayView";
 import { readDayBrands } from "./day-brands";
@@ -355,6 +357,8 @@ export async function DayPage({
     grown: await readVoceGrown(db, owner, items, goals, date),
     weights: known.weights,
     valueRef,
+    // «the advised» hours' anchors (Q-503 (a)): read from what the page holds, no read of its own
+    anchors: dayAnchors(sleepOfDay(items, sctx).night?.wake ?? null, ctx.bed, items),
   };
   const night = nightOf(items, sctx);
   const nightScore = night ? (sleepScore(night, items, sctx)?.value ?? null) : null;

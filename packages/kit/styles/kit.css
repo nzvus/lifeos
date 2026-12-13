@@ -8574,6 +8574,36 @@ body > .k-page {
 .k-clock-sky > i.lit {
   opacity: 0.5;
 }
+/* «the advised» hours (Q-505 (A)): a 4 px strip on the bars' foot — solid where the science is
+   sure, the bullet's planned hatch (.k-tb .plan) where it is a stima; the bars and the line's dot
+   go up over it */
+.k-clock-advised {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 15px;
+  height: 4px;
+  pointer-events: none;
+}
+.k-clock-advised > i {
+  position: absolute;
+  left: var(--l);
+  width: var(--w);
+  top: 0;
+  bottom: 0;
+  border-radius: 1px;
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
+  background: repeating-linear-gradient(135deg, currentColor 0 2px, transparent 2px 4px);
+}
+.k-clock-advised > i.sure {
+  background: color-mix(in srgb, var(--ink) 85%, transparent);
+}
+.k-clock.advised .k-clock-sky {
+  bottom: 20px;
+}
+.k-clock.advised .k-clock-mark {
+  bottom: 21px;
+}
 .k-clock-ticks {
   position: absolute;
   left: 0;

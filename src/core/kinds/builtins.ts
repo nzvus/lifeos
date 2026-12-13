@@ -8,6 +8,7 @@
  * lettura, faccenda, spesa and scorta 0 in two months — kept, offered nowhere.
  */
 import { MEAL_SESSION } from "../engines/time";
+import { ADVISED } from "./advised";
 import type { KindInput } from "./kind";
 
 /** The four meal roles; v1's pre/post-workout and pre-sleep are relations in v2 (migration.md). */
@@ -56,9 +57,11 @@ export const BUILTIN_KINDS: readonly KindInput[] = [
       { key: "leftOut", type: "boolean" },
     ],
     relations: [{ to: "session", bands: MEAL_SESSION.bands }],
+    advised: ADVISED.meal,
   },
   {
     key: "intake",
+    advised: ADVISED.intake,
     family: "food",
     class: "intake",
     domain: "food",
@@ -87,6 +90,7 @@ export const BUILTIN_KINDS: readonly KindInput[] = [
   },
   {
     key: "water",
+    advised: ADVISED.water,
     family: "drink",
     class: "intake",
     domain: "food",
@@ -100,6 +104,7 @@ export const BUILTIN_KINDS: readonly KindInput[] = [
   // Training and movement.
   {
     key: "session",
+    advised: ADVISED.session,
     family: "train",
     class: "activity",
     domain: "training",
@@ -220,6 +225,7 @@ export const BUILTIN_KINDS: readonly KindInput[] = [
   // Body.
   {
     key: "weigh_in",
+    advised: ADVISED.weigh_in,
     // product.md §3: a weighing is «pesata», «Peso» the measure he says (Q-271 (a))
     aliases: ["peso"],
     family: "body",
@@ -257,6 +263,7 @@ export const BUILTIN_KINDS: readonly KindInput[] = [
   // Sleep.
   {
     key: "sleep",
+    advised: ADVISED.sleep,
     family: "sleep",
     class: "state",
     domain: "sleep",

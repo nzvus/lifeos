@@ -134,6 +134,21 @@ export const fieldSchema = z
   );
 
 /** A relation the kind declares (concepts §8); E1's `relate` computes it. */
+const advisedEnd = z.object({
+  at: z.enum(["wake", "bed", "sessionStart", "sessionEnd", "lastDose"]),
+  min: z.number(),
+  lessLength: z.boolean().optional(),
+});
+/** «The advised» hours (MOD-60 change, Q-503 (a)): from one anchor of the day to another. */
+const advisedSchema = z.object({
+  rule: z.string(),
+  from: advisedEnd,
+  to: advisedEnd,
+  when: z.string().optional(),
+  strength: z.enum(["guideline", "meta-analysis", "position", "convention", "stima"]),
+  source: z.string(),
+});
+
 const gapSchema = z.object({
   to: key,
   bands: z.array(z.object({ tag: z.string(), min: z.number(), max: z.number() })).min(1),
@@ -164,6 +179,7 @@ export const kindSchema = z
     /** Where an interval sits on the timeline: at its start, or at its end (sleep: the wake). */
     anchor: z.enum(["start", "end"]).default("start"),
     relations: z.array(gapSchema).default([]),
+    advised: z.array(advisedSchema).default([]),
     /**
      * Put away (MOD-02, Q-85 (a); his «yc», 29 Nov): he does not use it, so no place offers it —
      * not the add, not a filter, not a list. Its voci, its code and its tests stay; a voce already
