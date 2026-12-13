@@ -1,6 +1,6 @@
 {
   "about": "The floor's ledger (`.claude/rules/floors.md`; W-183, W-185, W-186, Q-498 (a)). One row per page, route and server action in the code; `python3 scripts/floors.py` says «N of M», `check.py` fails on an item with no row, a row with no item, a state missing its fields, or more unmeasured rows than `unmeasured_max` (it only shrinks). `now` is the worst address measured for the row. The tables' words stay in BACKLOG (W-183, W-185); here only the states.",
-  "unmeasured_max": 123,
+  "unmeasured_max": 122,
   "bounds": {
     "page-unchanged": "For any design. P1: a right page must learn whether anything it reads was written since it was built: one answer from the database (91 B on the wire, W-183 case 1; its ms not measured yet). P2: when nothing was, the page built last time is the answer: no compute. P3: a browser that still holds the page lacks nothing: 0 B; one that does not lacks what is drawn, once. So: one round trip to the database and 0 B, or the drawn part.",
     "tap-changed": "For any design. P1: the write is one statement. P2: only a piece that reads the written row can differ: only those are computed again. P3: the phone lacks only those pieces. So: one write, the changed pieces computed and sent once — 3,8 to 77 KB by action at the grain of whole pieces (W-185's second measure, `diff.py`), less at the grain of numbers.",
@@ -20,7 +20,11 @@
       "state": "unmeasured"
     },
     "action:src/app/(app)/[area]/[type]/[id]/actions.ts#objectRename": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "23,1 KB with the marks held (/cibo/elenco, «Fiocchi d'avena» renamed and back; 382 KB a first answer)",
+      "bound": "tap-changed",
+      "by": "DT-62 task 4, 13 Dec: `LIFEOS/review/2026-12-13/speed/t4/heldcap.py` — main 370,7 KB (/cibo/elenco) and 226,6 KB (/corpo/elenco); the branch 23,1 and 19,2 KB",
+      "next": "its time not measured; the Elenco's header and filter (the line's 9,7 KB)"
     },
     "action:src/app/(app)/[area]/[type]/[id]/actions.ts#objectUndo": {
       "state": "unmeasured"
@@ -324,10 +328,11 @@
     },
     "action:src/app/(app)/palestra/actions.ts#changeGymSet": {
       "state": "open",
-      "now": "78 ms · 153 KB (his last sessione)",
+      "now": "19,7 KB with the marks held (his 12 Dec sessione; 110,6 KB a first answer)",
       "bound": "tap-changed",
       "by": "W-185's second measure, 13 Dec: `LIFEOS/review/2026-12-13/speed/gym.py`",
-      "next": "change 2026-12-13-send-changed task 4"
+      "next": "the sessione's head and the cube's groups and trend (8 KB left in its line); its time not measured again",
+      "since": "DT-62 task 3 (the frame) 153 → 107 KB, task 4 (the four lists held) 107,1 → 19,7 KB, 13 Dec: `LIFEOS/review/2026-12-13/speed/t4/heldcap.py`, a production build, local Postgres, the request as the app's script makes it"
     },
     "action:src/app/(app)/palestra/actions.ts#changeGymSide": {
       "state": "unmeasured"
