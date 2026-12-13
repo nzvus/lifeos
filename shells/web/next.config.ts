@@ -9,7 +9,10 @@ import type { NextConfig } from "next";
 // there, not in this folder.
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 // Next reads `.env*` from its own folder only; the local secrets stay at the root (setup.md §3).
-loadEnvConfig(ROOT);
+// Forced: @next/env keeps its first load (Next's own, of this folder) and would return it unread
+// (13 Dec: `next start` had no secret; `next build` needs none, so only the replay showed it).
+// On Vercel there is no .env file: the reload keeps the process's own environment.
+loadEnvConfig(ROOT, process.env.NODE_ENV !== "production", undefined, true);
 
 const config: NextConfig = {
   // Postgres drivers stay plain Node modules: pg's optional native bindings,

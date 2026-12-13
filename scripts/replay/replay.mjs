@@ -68,6 +68,13 @@ if (argv[0] === "--compare") {
 }
 
 const src = opt("--db");
+// the server's secret comes from the checkout's .env.local (a worktree has none until copied)
+if (!process.env.BETTER_AUTH_SECRET && !fs.existsSync(".env.local")) {
+  console.error(
+    "replay: no BETTER_AUTH_SECRET and no .env.local here: copy the repo's into this checkout",
+  );
+  process.exit(2);
+}
 const out = opt("--out");
 if (!src || !out) {
   console.error("usage: replay.mjs --db <pglite folder> --out <dir> [--no-build]");
