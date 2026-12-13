@@ -12,7 +12,7 @@
 The plan of record: `docs/spec/changes/archive/2026-12-13-rethink/proposal.md` «Phase 3's hands» and
 «Phase 3, the backlog through the path». Each step is one change folder and one PR when it starts:
 0 the trials owed (desktop OPFS, first load; **done 13 Dec**, W-187) · 1 the food follows the day (BD-31; **done 13 Dec**) · 1b the open
-defects of today's pieces · 2 names and folders · 3 one registry · 4 one write door · 5 one read
+defects of today's pieces (**done 13 Dec**: toasts on `<body>`, the rest measured) · 2 names and folders · 3 one registry · 4 one write door · 5 one read
 door · 6 the app holds his data · 7 Oggi in the app · 8 il tempo zoomed out + the one migration ·
 9 the rest · 10 the server to its routes · 11 the phone shell · 12 kit and use · 13 spec and process.
 The macro sessions' items are done inside the step their «Sweep 13 Dec» line names (BACKLOG).

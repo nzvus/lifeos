@@ -22,6 +22,7 @@ import {
   type GlyphOf,
   type NutrientsData,
   NO_HELD,
+  ToastSlot,
   useHeld,
   type Held,
 } from "@lifeos/kit";
@@ -548,8 +549,7 @@ export function DayView({
     .filter((r) => ghostIds.has(r.id) || matches(r, sel))
     .sort((a, b) => a.minute - b.minute);
   const shownUntimed = untimed.filter((r) => matches(r, sel));
-  // The parts are the person's meal-role bounds, the same that name a meal by its time
-  // and that ⊕ offers at that hour (UI-77): a gap offers the meal missing then, else ⊕.
+  // His meal-role bounds name a meal by its hour (UI-77): a gap offers the meal not eaten, else ⊕.
   const parts: Part[] | undefined = clock && [
     { name: "Mattina", from: clock.boundaryMin, to: clock.roleBounds.lunchFrom },
     // Lunch and snack share one band (his 16 Nov; proposal §64 (a)).
@@ -728,45 +728,47 @@ export function DayView({
         </div>
       )}
       {toast && (
-        <div className="k-toastbar">
-          <div className="k-toast" role="status">
-            <span>{toast.text}</span>
-            {toast.alt && (
-              <button
-                type="button"
-                className="k-btn link"
-                onClick={async () => {
-                  const alt = toast.alt!;
-                  setToast(null);
-                  try {
-                    await alt.run();
-                  } catch {
-                    failed();
-                  }
-                }}
-              >
-                {toast.alt.label}
-              </button>
-            )}
-            {toast.undo && (
-              <button
-                type="button"
-                className="k-btn link"
-                onClick={async () => {
-                  const undo = toast.undo!;
-                  setToast(null);
-                  try {
-                    await undo();
-                  } catch {
-                    failed();
-                  }
-                }}
-              >
-                Annulla
-              </button>
-            )}
+        <ToastSlot stamp={toast}>
+          <div className="k-toastbar">
+            <div className="k-toast" role="status">
+              <span>{toast.text}</span>
+              {toast.alt && (
+                <button
+                  type="button"
+                  className="k-btn link"
+                  onClick={async () => {
+                    const alt = toast.alt!;
+                    setToast(null);
+                    try {
+                      await alt.run();
+                    } catch {
+                      failed();
+                    }
+                  }}
+                >
+                  {toast.alt.label}
+                </button>
+              )}
+              {toast.undo && (
+                <button
+                  type="button"
+                  className="k-btn link"
+                  onClick={async () => {
+                    const undo = toast.undo!;
+                    setToast(null);
+                    try {
+                      await undo();
+                    } catch {
+                      failed();
+                    }
+                  }}
+                >
+                  Annulla
+                </button>
+              )}
+            </div>
           </div>
-        </div>
+        </ToastSlot>
       )}
     </>
   );
