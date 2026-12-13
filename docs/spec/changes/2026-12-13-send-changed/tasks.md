@@ -7,7 +7,15 @@ local one (W-187), and 5 is in `core`, for both.
    two on Oggi: the add's things and a voce's cibi. Tests citing DT-62: `core/held.test.ts`,
    `packages/kit/src/held.test.ts`; docs: ADR-0066, ARCHITECTURE, BACKLOG W-185.
    Places: (a) the list is read by `AddThings` in `DayDock` and `DayView`, the cibi by `DayView` → `EntryRow`: all three built; `LineAdd` reads its own on open (`lineCibi`), untouched; (b) Q-265 (a): the things still come with the page, the add opens with no read; (c) nothing leaves his screen.
-2. [ ] The day's voci, the brands and the water as held lists (106 + 16 + 4 KB of a tap's 221).
+2. [x] The day's voci, the brands and the water as held lists (106 + 16 + 4 KB of a tap's 221).
+   (13 Dec, branch `held-day`) `DayView` takes the timed and untimed rows, the water (a list of
+   one) and the brands (their entries, a map again on the phone) as `Held` lists; `day-page.tsx`
+   hands each through `held()`. Measured in a browser on his export (`held-browser.mjs`, a
+   production build, local Postgres; `LIFEOS/review/2026-12-13/speed/t2/`): +250 ml on his 12 Dec
+   241,1 → 101,1 KB; a page load whole as before (967 KB). Test citing DT-62: `core/held.test.ts`
+   (unchanged; the lists are the same mechanism). Places: (a) Oggi's `DayView`, its one place;
+   (b) nothing drawn changes (the day's text after a tap equal to a fresh load, `held-same.mjs`);
+   (c) nothing leaves his screen; (d) `action:…#addWater` (its `since`).
 3. [ ] The day's card and the week (32 KB) drawn from data, then held; the app's frame (50 KB)
    not sent again by a tap.
 4. [ ] The two Elenco's lists and the gym's sessione (a serie: 153 KB, 95 of them the sessione).
