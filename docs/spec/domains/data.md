@@ -168,4 +168,5 @@ E8, E9; `v2/schema.md`; `v2/migration.md`; `v2/dossiers/data-repair.md`; ADR-000
   always answered whole; what came stays in the page's memory, never on the device (DT-60), and
   a phone that lacks a piece loads the page again. [ADR-0066, his W-185 of 12 Dec, Q-497 (b)] —
   Today: partial (the add's things and a voce's cibi on Oggi: a tap 749 → 221 KB on his 12 Dec;
-  the rest is change `2026-12-13-send-changed`, tasks 2–7).
+  tasks 2–6 of change `2026-12-13-send-changed`: a water tap → 30,8 KB, a move between days by
+  the strip 931,8 → 17,8 KB; task 7 open).

@@ -83,6 +83,20 @@ local one (W-187), and 5 is in `core`, for both.
    Places: (a) Oggi's rows, timed and untimed (`day-page.tsx`, its one place); `compounds.ts`'
    other callers keep `timeOf`; (b) nothing drawn changes (the page's data equal to main's,
    byte for byte); (c) nothing leaves his screen; (d) `page:/oggi/[[...day]]` (its `since`).
-6. [ ] A move between days by the week's strip is a whole page load (883 KB, found 13 Dec in the
+6. [x] A move between days by the week's strip is a whole page load (883 KB, found 13 Dec in the
    browser test): a script's move, so the held lists are not sent again.
+   (13 Dec, branch `held-move`) The kit's `Go` (`packages/kit/src/go.tsx`): the app gives its
+   router once (`features/shell/AppGo.tsx`, the signed-in layout); `DateNav`'s links (the strip,
+   the month, «↩ oggi», the arrows), `Swipe` and `PageSwipe` move by it; with none, a page load as
+   before; a new-tab click stays the browser's. Measured in a browser on his export
+   (`LIFEOS/review/2026-12-13/speed/t6/`, `wt/.held-move.mjs`): to the 11th 838,9 → 157,2 KB,
+   back to the 12th 931,8 → 17,8, «↩ oggi» 661,7 → 45,2, a touch swipe 201,1 against 932; each
+   day's text equal to a fresh load; the month shuts after a day is picked, as before
+   (`wt/.held-month.mjs`). Test citing PAT-54, DT-62: `packages/kit/src/go.test.tsx`.
+   Places: (a) `DateNav` (Oggi; also Piano's week and the old pages that use it), `Swipe`
+   (`RangeNav`: Andamento's period), `PageSwipe`; **still page loads, named:** the dock's tabs
+   (`AppNav`, outside the layout's `Go`), `RangeNav`'s presets and month days, and the app's own
+   `location.assign` (`entry-acts.ts`, `AddThings.tsx`, `DayView.tsx`, `code-band.tsx`: a form's
+   page; `SignOut`: must reload) — one move each, a later slice; (b) nothing drawn changes;
+   (c) nothing leaves his screen; (d) `page:/oggi/[[...day]]` (its `since`).
 7. [ ] Timed on his phone (Q-306 (a)); then the question on Q-497 (c).

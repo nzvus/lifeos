@@ -535,8 +535,8 @@
       "now": "363 ms · 1024 KB (/oggi/2026-12-07)",
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "change 2026-12-13-send-changed task 2 (the day's voci, the brands and the water as held lists) and task 3 (the data not sent twice): of a load's 74 ms over HTTP, most is the 961 KB sent",
-      "since": "DT-63 slices 5a–5e, 13 Dec: the page's compute alone 256 → 49 ms nothing written, 375 → 178 after a water change, 347 → 178 after a riga's grams (`LIFEOS/review/2026-12-13/speed/5c/t5c.txt`, PGlite, the weather answered once, median of 7); over HTTP on a production build and Postgres, /oggi/2026-12-12 (`5c/pgtime.py`, `pgtime.txt`, median of 7, two runs): before 5c 79 · 182 · 238 ms (78 · 156 · 238), after 5d 75 · 146 · 163 (74 · 142 · 160); 5e not timed over HTTP"
+      "next": "a move to a day the phone has not seen brings 157 KB: split it by piece (`speed/flight.py`) and cut what the phone already held; then task 7, timed on his phone",
+      "since": "DT-63 slices 5a–5e, 13 Dec: the page's compute alone 256 → 49 ms nothing written, 375 → 178 after a water change, 347 → 178 after a riga's grams (`LIFEOS/review/2026-12-13/speed/5c/t5c.txt`, PGlite, the weather answered once, median of 7); over HTTP on a production build and Postgres, /oggi/2026-12-12 (`5c/pgtime.py`, `pgtime.txt`, median of 7, two runs): before 5c 79 · 182 · 238 ms (78 · 156 · 238), after 5d 75 · 146 · 163 (74 · 142 · 160); 5e not timed over HTTP; task 6, 13 Dec: a move between days by the week's strip, the month, «↩ oggi» or a swipe is the app's script, not a page load (`LIFEOS/review/2026-12-13/speed/t6/`, `wt/.held-move.mjs`, a production build, Postgres, bytes decoded as the browser counts them): to the 11th from the 12th 838,9 → 157,2 KB (its own lists new to the phone), back to the 12th 931,8 → 17,8, «↩ oggi» to the 13th 661,7 → 45,2; a swipe to a day not held 201,1 against a load's 932"
     },
     "page:/oggi/[type]/[id]": {
       "state": "unmeasured"
