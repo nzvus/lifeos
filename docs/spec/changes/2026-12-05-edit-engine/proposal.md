@@ -946,3 +946,60 @@ span; (5) B's cells are 48 wide, the touch 44 or more (PRD-12), A's ends 32 wide
 **Answered 13 Dec:** Q-494 (B) — his «yc». **Built 13 Dec** (tasks, slice 30): kit `ChartHead` draws each part with a tap as
 its own cell (no «–»), `aria-expanded` from `useVoceClock`; the CSS in `kit.css` `.k-chead-val.ends`. 0 pixels off the drawn B
 (`sonnoends/drawn/`) at 360 and 320, at rest and open; each end marks itself open, a second tap shuts (`built/see.mjs`).
+
+## Step 4c, the hours engine: «the advised» band (13 Dec; `LIFEOS/review/2026-12-13/hours/`: `reports/Best hours per daily thing.md`, its three notes, `model/draw.py`, `model/model-10dec.png`)
+
+Open step (a model, rule 1; tasks 6). **Reading list:** W-133 and Q-389 (a) step 3–4; this proposal's step 4 and rounds 1–3 of
+the clock («Only "his usual" is drawn; "the advised" band is step 4c»); `model.md` §5–§7 (MOD-43 references, MOD-51, MOD-60,
+MOD-64, MOD-65); `core/day/hours.ts` (the usual, built); `core/engines/time/relations.ts` (`MEAL_SESSION`, ISSN 2017);
+`core/food/compounds.ts` (the last coffee, Gardiner 2023; his usual bedtime); `core/engines/hydration/hydration.ts` («≤ 0.3 l in the
+2 h before bed»); memories most-scientific-model, usual-inside-a-standard, model-as-picture.
+**Lines it rests on:** W-133 «range di fasce orarie migliori per quella cosa... o piu probabili... un motore molto intelligenete e
+completo»; Q-389 (a) «3 the science per type... sourced, as bands; 4 the engine's model in `model.md` (layers: his usual, the advised,
+what the day already holds, now) drawn on one of his real days»; MOD-60 «Relations are declared on types and computed, never typed:
+before/after with a gap (pre-workout 0–3 h, post 0–2 h, pre-sleep 0–3 h, caffeine 6 h before bed)».
+**His export, per type** (`(5)`, done voci with a time; middle half of the hour): meal 442 (11:01–19:26), water 205, intake 128
+(creatina 62, caffè 69; 07:30–12:35), sleep 62 (bed 00:00–01:00 over the last 30 nights, median 00:43; wake 06:44–08:58), session 53
+(08:01–11:39), weigh_in 48 (07:04–09:28), steps 31.
+**The science** (`deep-research`, three Sonnet researchers and a writer; abstracts and position stands, the report says where):
+the evidence speaks **relative to an anchor** almost everywhere — his bedtime, his wake, the session, a meal — and almost never in
+clock hours (the one absolute, «bed 22:00–22:59», Nikbakhtian 2021, is observational and not significant in men: not adopted).
+| | Thing | Band | Anchor | Evidence |
+|---|---|---|---|---|
+| A | bed | his own regular hour (regularity beats duration) | his usual | strong, observational (Windred 2024) |
+| B | wake | bed + 7–9 h | that night's bed | guideline (AASM/SRS, NSF 2015) |
+| C | weigh-in | wake → first food or drink | wake | convention (Turicchi 2020) |
+| D | pre-workout meal | session − 3 h → start | session | weak (Burke 2011; ISSN 2017; already `MEAL_SESSION`) |
+| E | meal after | session end → + 2 h | session | moderate; total protein matters more (Schoenfeld 2013) |
+| F | coffee | until bed − 8,8 h (107 mg; 13,2 h for 217 mg) | bed | meta-analysis (Gardiner 2023; already `compounds.ts`) |
+| G | last meal | until bed − 2…4 h | bed | weak, a judgment (Vujović 2022) |
+| H | protein snack | bed − 30 min, 30–40 g | bed | position stand (ISSN 2017) |
+| I | water | until bed − 2 h | bed | consensus (AAFP 2025; already `hydration.ts`) |
+| J | session | ends ≥ 2 h before bed | bed | weak–moderate (Stutz 2019, Frimpong 2021) |
+| K | creatina, first meal, steps | no band: any hour | — | creatina timing «not supported» (Candow 2022) |
+Not supported, so not drawn: «wait 90–120 min after waking for coffee» (no trial; Lovallo 2005).
+**The model** (for `model.md`, after his pick; one truth: MOD-60 grows, no new engine): a type declares its **advised hours** as
+MOD-60 relations — an anchor (wake · bed · a session's start or end · a meal), a gap [min, max], its source and its strength
+(guideline · meta-analysis · position stand · convention · «stima»). The anchors are read from the day itself — its own night, its
+sessione, done or previsto — else his usual (bed and wake: the middle of his last 30 nights). The band behind the clock is two
+layers on the same ruler: his usual (built, slice 29) and the advised (these rules); a type with no rule draws none. The rules
+already in code move into the one declaration (`MEAL_SESSION`, the last coffee, water before bed) — the numbers unchanged.
+**Drawn** on his 10 Dec (woke 06:30, Pull 07:35–08:33, usual bed 00:43): `model/model-10dec.png`, the rows lettered A–K as the
+table. On that day: weigh-in 06:36 (C ✓), Savoiardi 06:50 (D ✓), Porridge 09:45 (E ✓), coffee 06:51 and 13:35 (F ✓, the band ends
+15:55), woke 06:30 after bed 00:00 (B: 6 h 30, under the 7 h band), the 21:33 Purè (G: in band, bed − 3 h 10) and the 21:34
+Porridge (H: a protein snack 3 h before bed, not 30 min) — G and H say different things about the same evening.
+**Critic pass:** (1) G and H overlap (a meal 2–4 h before bed against a protein snack 30 min before): a pasto's role decides which
+rule reads it — Q-504; (2) the strength drawn as the band's shade is a new mark (a look, not decided here: the clock's next round);
+(3) the weak rules (D, G, I, J) shown with the strong ones could read as equally sure — Q-503 (b) is the other way; (4) named: a
+day with no night yet (today before sleeping) takes his usual bed, so the bands move once the night is typed.
+
+- **Q-503** *(the advised band's rules, a model — rule 1; Rests on: the report's table, his export `(5)` per type, `relations.ts`,
+  `compounds.ts`, `hydration.ts` opened 13 Dec)* Which rules draw «the advised» band behind the clock? **(a) recommended:** all
+  ten rows A–J, each anchored on the day's own voci (else his usual), its source in «Come valutiamo», the weak ones said «stima»
+  (PRD-22); none where the evidence gives none (K) · **(b)** only the ones with a guideline or a meta-analysis (A, B, E, F) — the
+  rest drawn nothing · **(c)** no advised band: the clock keeps only his usual (built). Answer «Q-503 a/b/c».
+- **Q-504** *(one evening, two rules — G and H; Rests on: his 10 Dec, the 21:33 Purè and the 21:34 Porridge proteico, 3 h 10 before
+  his usual bed)* What is a late Porridge proteico? **(a) recommended:** a pasto with mostly protein and few kcal (the line between
+  them a number I propose from ISSN's 30–40 g) reads H, the protein snack, «≈ 30 min before bed»; every other pasto reads G, «until
+  bed − 2…4 h» · **(b)** every pasto reads G; H is left out · **(c)** you mark a pasto as «spuntino prima di dormire» yourself. Answer
+  «Q-504 a/b/c».
