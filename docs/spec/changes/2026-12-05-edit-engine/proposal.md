@@ -1070,7 +1070,7 @@ itself — its name, its own number, its delete — never a second pick».
 | 5 | the gym's chips (`CubeKeys`, `LiveRun`) | goes to the esercizio | its verbs: salta, cambia, togli | ✓ (its delete among them) |
 | 6 | a fact's tile (`FactRow`, with words) | changes it | its «cos'è» | ✗ explains, changes nothing |
 | 7 | a number with a tap (`MisuraNumber` `tap`) | the caller's | its «cos'è» | ✗ the same |
-| 8 | a stato with chips (`StatoTiles` `chips`) | picks it | opens its chips | ✗ a second pick |
+| 8 | a stato with chips (`StatoTiles` `chips`) | picks it | opens its chips | ✓ corrected 13 Dec: the lens's lock, the cibo's own (W-165) |
 `StepEnds` (a stepper's number) has a hold that types only when it also has a tap: no caller gives one, so it types on a tap today
 — only its look is left (R3, R4: the corner, the edge; a round of «a number in a line»).
 **Critic pass:** (1) not checked on the screen: which of 6–8 he met (W-177 names no piece) — the next step reproduces each on his
@@ -1084,3 +1084,30 @@ data before any build (memory reproduce-defect-on-screen); (2) the marks: 1–4 
   the row's grid, gone when it is saved), and a stato's chips open on its tap — so a hold only ever changes the thing itself,
   as R6 says · **(b)** «cos'è» stays on the hold: R6 says «a hold changes the thing or explains it» · **(c)** «cos'è» leaves
   these tiles: only in «Come valutiamo». The look of (a) is its own round after. Answer «Q-506 a/b/c».
+
+**Answered 13 Dec:** Q-506 (a), his «yc». Undo: `git revert` of this line and of the build's; the holds stay as counted.
+
+## Q-506 (a), round 1: the «cos'è» with the tap that changes (13 Dec; `LIFEOS/review/2026-12-13/holds/`: `probe.mjs`, `draw.mjs`, `looks.css`, `words.json`, `sheet.py`, `sheet-360.png`, `sheet-320.png`, `index.html`)
+
+Open step (a look of a shared kit piece, `FactRow`'s choices). **A correction to the count above:** piece 8 (a stato's chips) is
+not against R6 — its hold is the lens's lock, which sets what the cibo is when bought (the thing itself), and it is his own W-165
+«tenendo premuto». So 2 of 8 are against R6, both the same piece: a fact's tile with words (6 and 7: a choice and a number).
+**Reproduced on his copy** (`probe.mjs`, 360): Carote's «Gruppo» and the Panca's «Movimento» — a tap turns the row into the
+choices; a hold opens the «cos'è» under the row (box +81 px); at rest the tile has the «tap changes» corner and no «hold» corner.
+**Lines it rests on:** Q-506 (a) «the tap that changes a tile also shows its «cos'è»»; R5 (the row becomes the choices, a tap
+picks and the row comes back); Q-471 (A) (the «cos'è» in two lines); rule 02 (condense), rule 04 (two lines in a tile).
+**Drawn** (over the real markup, the words from `i18n/about.ts`; three places: Carote's «Gruppo», the Panca's «Movimento» and
+«Attrezzo», 360 and 320): A «Sotto la scelta» — today's «cos'è» tile of the value that is on, under the choices (+81 px) · B
+«Nella scelta» — the on choice carries its words in two lines (+27) · C «In ogni scelta» — every choice carries its own words in
+two lines, 170 px wide (+19).
+**Critic pass** (320): (1) A and B explain only the value already on: R5 saves at the tap and shuts the row, so he never reads a
+choice before picking it — C is the one that does; (2) fixed: B's tile slid under the pinned tile — the row scrolls to it; (3)
+fixed: C's words were centred and its tile filled the row — left, 170 px; (4) named: C's «Movimento» choices have long names,
+so at 320 the next choice does not show beside the pinned tile (the row scrolls sideways, rule 05); (5) named: two lines cut a
+choice's words in B and C («…»), the whole only in A's tile (a tap opens it, Q-471 (A)); (6) the «hold» goes from these tiles
+in every look (Q-506 (a)): a fact's tile then has one gesture.
+
+- **Q-507** *(how a choice row shows its words; Rests on: the three places drawn on his copy 13 Dec, `sheet-360.png`,
+  `sheet-320.png`, the boxes measured +81, +27, +19 px)* **(C) recommended:** every choice carries its own words in two lines,
+  so you read what each one is before you pick it, and the box grows least · **(A)** the «cos'è» tile of the value that is on,
+  under the choices · **(B)** the value that is on carries its words in two lines. Answer «Q-507 A/B/C».
