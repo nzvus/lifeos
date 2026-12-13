@@ -22,6 +22,12 @@ che non copia e incolla ma astrare, quindi design pattern, tutte queste cose ben
 ottima dei folder. Io ripulirei anche meglio la repo nel senso che rinominerei un po' di cose […]
 vorrei qualcosa di veramente nuovo, fresco. […] Stupiscimi e non fare errori»; W-189 (the Piano and
 Andamento must extend), W-187, W-178, W-122 (half the code), W-184 (proven well placed).
+**And his W-192** (13 Dec): «ritmo e tutte ste cazzate sono cose deprecate. Quindi andrebbero fatte
+da capo […] il piano sarebbe la cosa che userei di più […] alterno quasi sempre push e pull. Dovrei
+aggiungere anche legs ovviamente. E pause»: in phase 2 the Piano's model (MOD-30…MOD-36, the words
+ritmo · giornata tipo · ciclo) is **not a keeper** — it is designed again from zero, on his days
+(Push/Pull every 1–2 days at 7–8, Legs and rest days to add; the same pasti back), and phase 3
+says what of the old IDs and tables (`block`, `cycle`, `cycle_steps`) goes.
 
 ## What the session produces
 One document a reader can follow from the reasons to the files: **the target** (what the project
@@ -155,7 +161,7 @@ esercizi by hand in 30 days without it.
   entry_line_values 26.905, training_sets 1.948, catalog_items 631, catalog_values 6.428,
   catalog_parts 309, price_observations 233, decisions 81, cycle_steps 35, cycle_step_items 21,
   goals 9, money_movements 2, settings 1), his account, and `timings`.
-- **The decided spec:** 371 IDs + 365 ORCA cells (P3 gives each a phase); 165 «Today: built»
+- **The decided spec** (but not the Piano's model, W-192): 371 IDs + 365 ORCA cells (P3 gives each a phase); 165 «Today: built»
   lines; 56 WHEN/THEN rules and CLAUDE.md's 4 invariants (the properties' first list, with
   the 96 `throw`/refusals in `core`); the 22 «Refused» in BACKLOG (never offered again).
 - **The approved looks:** the 5 pages marked «rifinita» (Oggi, an area's Oggi, the two Elenco,
