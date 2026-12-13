@@ -386,7 +386,7 @@ export type BlockSeed = {
 export async function blockSeedOf(
   db: Db,
   owner: Owner,
-  voceId: string,
+  entryId: string,
 ): Promise<BlockSeed | null> {
   const [v] = await db
     .select({
@@ -403,7 +403,7 @@ export async function blockSeedOf(
       and(eq(catalogItems.id, entries.itemId), eq(catalogItems.userId, entries.userId)),
     )
     .where(
-      and(ownedBy(entries, owner), eq(entries.id, voceId), isNull(entries.deletedAt)),
+      and(ownedBy(entries, owner), eq(entries.id, entryId), isNull(entries.deletedAt)),
     );
   if (!v) return null;
   const values = await db
@@ -412,7 +412,7 @@ export async function blockSeedOf(
     .where(
       and(
         ownedBy(entryValues, owner),
-        eq(entryValues.entryId, voceId),
+        eq(entryValues.entryId, entryId),
         inArray(entryValues.field, ["servings", "category"]),
       ),
     );

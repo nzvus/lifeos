@@ -11,7 +11,7 @@ import { logicalDay } from "@/core/engines/time";
 import { readFoodChoices, readPacks } from "@/core/food/catalog";
 import { readJudgeRefs } from "../../../oggi/elenco/library-data";
 
-export async function readCibiOnOpen() {
+export async function readFoodsOnOpen() {
   const owner = await requireOwner();
   const db = await getDb();
   const { clock, weights } = await ownerClock();

@@ -79,12 +79,6 @@
     "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#estimateSet": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#newCibo": {
-      "state": "unmeasured"
-    },
-    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#newCiboFromCode": {
-      "state": "unmeasured"
-    },
     "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#offerFromCode": {
       "state": "unmeasured"
     },
@@ -120,24 +114,6 @@
       "state": "unmeasured"
     },
     "action:src/app/(app)/[area]/[type]/[id]/kin-actions.ts#kinStep": {
-      "state": "unmeasured"
-    },
-    "action:src/app/(app)/[area]/[type]/[id]/kin-actions.ts#newPasto": {
-      "state": "unmeasured"
-    },
-    "action:src/app/(app)/[area]/[type]/[id]/kin-actions.ts#pastoFood": {
-      "state": "unmeasured"
-    },
-    "action:src/app/(app)/[area]/[type]/[id]/kin-actions.ts#pastoFoodBrand": {
-      "state": "unmeasured"
-    },
-    "action:src/app/(app)/[area]/[type]/[id]/kin-actions.ts#pastoFoodStati": {
-      "state": "unmeasured"
-    },
-    "action:src/app/(app)/[area]/[type]/[id]/line-cibi.ts#lineCibi": {
-      "state": "unmeasured"
-    },
-    "action:src/app/(app)/[area]/[type]/[id]/pasto-stati.ts#pastoStati": {
       "state": "unmeasured"
     },
     "action:src/app/(app)/[area]/[type]/[id]/recipe-actions.ts#createSaved": {
@@ -238,9 +214,6 @@
       "by": "W-185, 13 Dec: `LIFEOS/review/2026-12-13/speed/acts.py` → `actions.json`",
       "next": "change 2026-12-13-send-changed tasks 2–5 (DT-62)"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#makeStima": {
-      "state": "unmeasured"
-    },
     "action:src/app/(app)/oggi/[[...day]]/actions.ts#putLineBrand": {
       "state": "unmeasured"
     },
@@ -288,19 +261,7 @@
       "by": "W-185, 13 Dec: `LIFEOS/review/2026-12-13/speed/acts.py` → `actions.json`",
       "next": "change 2026-12-13-send-changed tasks 2–5 (DT-62)"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#setVoceChoice": {
-      "state": "unmeasured"
-    },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#setVoceNote": {
-      "state": "unmeasured"
-    },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#setVoceNum": {
-      "state": "unmeasured"
-    },
     "action:src/app/(app)/oggi/[[...day]]/actions.ts#swapTime": {
-      "state": "unmeasured"
-    },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#voceBand": {
       "state": "unmeasured"
     },
     "action:src/app/(app)/oggi/[[...day]]/plan-actions.ts#chooseStep": {
@@ -628,6 +589,45 @@
       "state": "unmeasured"
     },
     "route:/profilo/esporta": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#newFood": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#newFoodFromCode": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/kin-actions.ts#newMeal": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFood": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFoodBrand": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFoodPreps": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/line-cibi.ts#lineFoods": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/pasto-stati.ts#mealPreps": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#makeEstimate": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#entryBand": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#setVoceChoice": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#setVoceNote": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#setVoceNum": {
       "state": "unmeasured"
     }
   }

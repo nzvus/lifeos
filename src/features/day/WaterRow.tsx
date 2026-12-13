@@ -15,7 +15,7 @@ import {
   F,
   PlanBox,
   useToast,
-  type AndamentoData,
+  type AndamentoData as ProgressData,
   type BoxEntry,
   type PlanAction,
 } from "@lifeos/kit";
@@ -23,7 +23,7 @@ import {
 export type Water = {
   entry: BoxEntry;
   /** Its value's tile grown when open: the week's glasses (§276); null: the box as before. */
-  grown?: AndamentoData | null;
+  grown?: ProgressData | null;
   minute: number;
   drinks: { id: string; time: string; ml: number }[];
   /** The server action, bound to the day: the new drink's id, for «Annulla». */

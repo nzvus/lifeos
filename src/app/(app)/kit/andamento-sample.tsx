@@ -5,7 +5,7 @@
  */
 import {
   Trend,
-  Andamento,
+  Andamento as Progress,
   Cube,
   DayHero,
   MacroRings,
@@ -43,7 +43,7 @@ const WEEK = ["L", "M", "M", "G", "V", "S", "D"];
 const D14 = ["25", "26", "27", "28", "29", "30", "3", "4", "5", "6", "7", "8", "9", "10"];
 type S = "good" | "warn" | "bad" | "none";
 
-export function AndamentoSample() {
+export function ProgressSample() {
   return (
     <section className="k-section g2" id="andamento" aria-label="Andamento, le proposte">
       <h2>Andamento · la tile è lo strumento, a livelli</h2>
@@ -85,7 +85,7 @@ export function AndamentoSample() {
         }}
       />
       <div className="k-atgrid">
-        <Andamento
+        <Progress
           wide
           d={{
             fam: "fam-body",
@@ -169,7 +169,7 @@ export function AndamentoSample() {
             ],
           }}
         />
-        <Andamento
+        <Progress
           wide
           d={{
             fam: "fam-food",
@@ -239,7 +239,7 @@ export function AndamentoSample() {
             ],
           }}
         />
-        <Andamento
+        <Progress
           d={{
             fam: "fam-habit",
             name: "Creatina",
@@ -288,7 +288,7 @@ export function AndamentoSample() {
             ],
           }}
         />
-        <Andamento
+        <Progress
           d={{
             fam: "fam-drink",
             name: "Acqua",
@@ -353,7 +353,7 @@ export function AndamentoSample() {
             ],
           }}
         />
-        <Andamento
+        <Progress
           wide
           d={{
             fam: "fam-food",
@@ -429,7 +429,7 @@ export function AndamentoSample() {
             ],
           }}
         />
-        <Andamento
+        <Progress
           wide
           d={{
             fam: "fam-sleep",

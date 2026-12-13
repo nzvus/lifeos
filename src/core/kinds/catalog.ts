@@ -395,7 +395,7 @@ export const areaSlug = (t: CatalogType) => t.area.toLowerCase();
  * the address of a members table's link tile. By id, never by name — a line keeps the name it
  * was logged with (on his 27 Nov export 325 of 2.090 food lines differ from their cibo's).
  */
-export const inElenco = (shelf: "cibi" | "pasti", id: string) =>
+export const inLibrary = (shelf: "cibi" | "pasti", id: string) =>
   "/cibo/elenco?vista=" + shelf + "&apri=" + id;
 
 /** The catalog type at `/{area}/{type}/…` (PAT-04), or null. */

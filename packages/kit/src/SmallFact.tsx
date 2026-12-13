@@ -11,7 +11,7 @@
  */
 import { Trend, type TrendData } from "./Trend";
 import { useState } from "react";
-import { Andamento, type AndamentoData } from "./Andamento";
+import { Progress, type ProgressData } from "./Andamento";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
 import { priceBackground } from "./IngredientTable";
@@ -40,7 +40,7 @@ export type SmallFactData = {
   v: string;
   w: string;
   /** Grown: its andamento (sonno, with its words)… */
-  at?: AndamentoData;
+  at?: ProgressData;
   /** …or its days on the time charts' one base (creatina, peso, costo; Q-250 (a)). None of
    * the two, it does not grow. */
   trend?: TrendData;
@@ -236,7 +236,7 @@ function Grown({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
   // its words in its head (Q-250 (a)), no text tile of its own: a tap anywhere shuts it
   return (
     <div className="k-sfact-grown" onClick={onTap}>
-      <Andamento d={f.at} wide />
+      <Progress d={f.at} wide />
     </div>
   );
 }

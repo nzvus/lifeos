@@ -24,8 +24,8 @@ describe("Trend — an esercizio's time chart (VIS-115)", () => {
   it("every line on one time axis; a time with no value breaks the line, never bridged", () => {
     const h = renderToStaticMarkup(<Trend d={d} />);
     expect(h.match(/class="ln/g)).toHaveLength(3);
-    const voto = h.split('<g class="l2"')[1]!.split("</g>")[0]!;
-    expect(voto.match(/M/g)).toHaveLength(2);
+    const score = h.split('<g class="l2"')[1]!.split("</g>")[0]!;
+    expect(score.match(/M/g)).toHaveLength(2);
     expect(h).toContain('class="ln dashed"');
   });
   it("months named on the ground of a long window", () => {
@@ -69,7 +69,7 @@ describe("Trend — its head (Q-250 (a))", () => {
 
 // Q-183 (a): the passi's 7.000–10.000 behind their line, inside its scale
 describe("Trend — a line's target band (Q-183 (a))", () => {
-  const passi: TrendData = {
+  const steps: TrendData = {
     ...d,
     lines: [
       {
@@ -81,12 +81,12 @@ describe("Trend — a line's target band (Q-183 (a))", () => {
     ],
   };
   it("draws the band behind the line, in its colour", () => {
-    const h = renderToStaticMarkup(<Trend d={passi} />);
+    const h = renderToStaticMarkup(<Trend d={steps} />);
     expect(h).toMatch(/<rect class="band l0"/);
     expect(h.indexOf("band l0")).toBeLessThan(h.indexOf('class="ln'));
   });
   it("the band stays on the chart when every value is above it: the scale reaches it", () => {
-    const h = renderToStaticMarkup(<Trend d={passi} />);
+    const h = renderToStaticMarkup(<Trend d={steps} />);
     const [, y, , height] =
       h.match(
         /<rect class="band l0" x="0" width="[\d.]+" y="([\d.]+)" (height)="([\d.]+)"/,

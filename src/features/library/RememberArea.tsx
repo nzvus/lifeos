@@ -5,11 +5,11 @@
  * of his, a year.
  */
 import { useEffect } from "react";
-import { ELENCO_COOKIE } from "./elenco-cookie";
+import { LIBRARY_COOKIE } from "./elenco-cookie";
 
 export function RememberArea({ area }: { area: string }) {
   useEffect(() => {
-    document.cookie = `${ELENCO_COOKIE}=${area}; path=/; max-age=31536000; samesite=lax`;
+    document.cookie = `${LIBRARY_COOKIE}=${area}; path=/; max-age=31536000; samesite=lax`;
   }, [area]);
   return null;
 }

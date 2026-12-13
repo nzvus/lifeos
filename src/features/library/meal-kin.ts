@@ -16,7 +16,7 @@ const STEP = 0.25;
 export function mealKin({
   id,
   kin,
-  pasti,
+  pasti: meals,
   server,
   onChild,
   onGo,
@@ -81,7 +81,7 @@ export function mealKin({
           : []),
       ],
       children: children.map((c) => chip(c, false)),
-      candidates: pasti.filter((p) => !kinIds.has(p.id)),
+      candidates: meals.filter((p) => !kinIds.has(p.id)),
       onAddParent: (parent) => void server.addParent(id, parent),
       onAddChild: () =>
         void server.addChild(id).then((name) => {

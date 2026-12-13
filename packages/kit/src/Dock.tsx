@@ -16,7 +16,7 @@
 import type { ReactNode } from "react";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
-import { MisuraNumber } from "./MisuraNumber";
+import { MeasureNumber } from "./MisuraNumber";
 import { StepEnds } from "./Stepper";
 
 export type DockChip = {
@@ -96,7 +96,7 @@ function Chip({ c }: { c: DockChip }) {
     return (
       <span className="k-chip k-dockchip count" role="group" aria-label={c.name}>
         {glyph}
-        <MisuraNumber
+        <MeasureNumber
           value={c.whole.value}
           shown={<span className="k-dockv">{c.value ?? "–"}</span>}
           label={c.name}

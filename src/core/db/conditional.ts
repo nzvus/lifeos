@@ -207,7 +207,7 @@ export function conditionalReads<C>(
   const last = new Map<string, string>();
   const plain = new Set<string>();
   const noDelta = new Set<string>();
-  const solo = new Set<string>();
+  const only = new Set<string>();
   const canMove = new Map<string, boolean>();
   let held = 0;
   let noPosition = false;
@@ -293,7 +293,7 @@ export function conditionalReads<C>(
       return new Set(hit === "" ? [] : hit.split(",").map((i) => list[Number(i)]!));
     } catch {
       if (list.length === 1) {
-        solo.add(list[0]!.text);
+        only.add(list[0]!.text);
         return new Set();
       }
       const half = list.length >> 1;
@@ -310,7 +310,7 @@ export function conditionalReads<C>(
     const now = Date.now();
     const list = [...kept.values()].filter((e) => {
       if (e.at === null || e.at === lsn || now - e.used > recentMs) return false;
-      if (solo.has(e.text) || !/^[0-9a-f]{32}$/.test(e.stamp)) return false;
+      if (only.has(e.text) || !/^[0-9a-f]{32}$/.test(e.stamp)) return false;
       if (!canMove.has(e.text)) canMove.set(e.text, movable(e.text));
       return canMove.get(e.text);
     });
@@ -328,7 +328,7 @@ export function conditionalReads<C>(
     const hits = await Promise.all(chunks.map((c) => changed(c, ctx)));
     for (const [i, chunk] of chunks.entries())
       for (const e of chunk) {
-        if (solo.has(e.text)) continue;
+        if (only.has(e.text)) continue;
         if (hits[i]!.has(e)) e.staleAt = lsn;
         else e.at = lsn;
       }

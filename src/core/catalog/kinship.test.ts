@@ -35,13 +35,13 @@ describe("expandParts (MOD-23)", () => {
 });
 
 describe("kinship (MOD-23)", () => {
-  const pasto = (id: string, foods: Part[], own: Part[] = foods) => ({ id, own, foods });
+  const meal = (id: string, foods: Part[], own: Part[] = foods) => ({ id, own, foods });
 
   it("finds a parent at k when every food of it is in the child in the same proportions", () => {
     const kin = kinship([
-      pasto("gelato", gelato),
-      pasto("pistacchio", [...gelato, p("pistachio", "40")]),
-      pasto("grande", [p("milk", "600"), p("whey", "22.6"), p("cocoa", "10")]),
+      meal("gelato", gelato),
+      meal("pistacchio", [...gelato, p("pistachio", "40")]),
+      meal("grande", [p("milk", "600"), p("whey", "22.6"), p("cocoa", "10")]),
     ]);
     expect(kin.get("pistacchio")).toEqual([{ id: "gelato", k: 1, stored: false }]);
     expect(kin.get("grande")).toEqual([{ id: "gelato", k: 1.5, stored: false }]);
@@ -55,25 +55,25 @@ describe("kinship (MOD-23)", () => {
 
   it("other proportions, another unit, another product or one food are not kin", () => {
     const kin = kinship([
-      pasto("gelato", gelato),
-      pasto("off", [p("milk", "400"), p("whey", "30"), p("x", "1")]),
-      pasto("brand", [
+      meal("gelato", gelato),
+      meal("off", [p("milk", "400"), p("whey", "30"), p("x", "1")]),
+      meal("brand", [
         p("milk", "400", { preferredProduct: "lidl" }),
         p("whey", "15"),
         p("x", "1"),
       ]),
-      pasto("ml", [{ ...p("milk", "400"), unit: "ml" }, p("whey", "15"), p("x", "1")]),
-      pasto("one", [p("milk", "100")]),
-      pasto("withMilk", [p("milk", "100"), p("y", "1")]),
+      meal("ml", [{ ...p("milk", "400"), unit: "ml" }, p("whey", "15"), p("x", "1")]),
+      meal("one", [p("milk", "100")]),
+      meal("withMilk", [p("milk", "100"), p("y", "1")]),
     ]);
     expect([...kin.keys()]).toEqual([]);
   });
 
   it("twins are not kin; a pure multiple has the smaller as parent", () => {
     const kin = kinship([
-      pasto("a", gelato),
-      pasto("b", [p("milk", "401"), p("whey", "15")]),
-      pasto("double", [p("milk", "800"), p("whey", "30")]),
+      meal("a", gelato),
+      meal("b", [p("milk", "401"), p("whey", "15")]),
+      meal("double", [p("milk", "800"), p("whey", "30")]),
     ]);
     expect(kin.get("a")).toBeUndefined();
     expect(kin.get("b")).toBeUndefined();
@@ -82,15 +82,15 @@ describe("kinship (MOD-23)", () => {
   });
 
   it("only the largest parent is kept, never two sharing a food; stored lines come first", () => {
-    const base = pasto("base", gelato);
-    const mid = pasto("mid", [...gelato, p("cocoa", "10")]);
-    const top = pasto("top", [...gelato, p("cocoa", "10"), p("nut", "20")]);
+    const base = meal("base", gelato);
+    const mid = meal("mid", [...gelato, p("cocoa", "10")]);
+    const top = meal("top", [...gelato, p("cocoa", "10"), p("nut", "20")]);
     expect(kinship([base, mid, top]).get("top")).toEqual([
       { id: "mid", k: 1, stored: false },
     ]);
 
-    const sauce = pasto("sauce", [p("tomato", "100"), p("oil", "10")]);
-    const stored = pasto(
+    const sauce = meal("sauce", [p("tomato", "100"), p("oil", "10")]);
+    const stored = meal(
       "dish",
       [...gelato, p("tomato", "100"), p("oil", "10")],
       [p("base", "1"), p("tomato", "100"), p("oil", "10")],
@@ -106,8 +106,8 @@ describe("nearKin (his W-28, Q-117 (a), Q-193 (a)): a genitore offered within ±
   // his 30 Nov: Porridge Proteico's foods in «Porridge Proteico: Mar…» at × 0,87 · 0,92 · 0,9
   const base = [p("oat", "60"), p("milk", "250"), p("whey", "30")];
   const child = [p("oat", "52.2"), p("milk", "230"), p("whey", "27"), p("berry", "50")];
-  const near = (pasti: { id: string; foods: Part[] }[]) =>
-    nearKin(pasti, kinship(pasti.map((x) => ({ ...x, own: [] }))));
+  const near = (meals: { id: string; foods: Part[] }[]) =>
+    nearKin(meals, kinship(meals.map((x) => ({ ...x, own: [] }))));
 
   it("offered at the smallest ratio, so linked it never holds more than the pasto has", () => {
     const out = near([

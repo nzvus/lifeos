@@ -6,7 +6,7 @@ import * as s from "./schema";
 import { createTestDb, createTestUser } from "./test-db";
 
 // The repair 0016, as migrate applies it: statements split on drizzle's breakpoint.
-const UMIDO = readFileSync(
+const STEWED = readFileSync(
   join(__dirname, "../../../drizzle/0016_data_repair_in_umido.sql"),
   "utf8",
 )
@@ -24,7 +24,7 @@ describe("data repair FD-96, Q-451 (a): «Lessato» in a ragù or a porridge bec
   afterAll(() => t.close());
 
   const run = async () => {
-    for (const q of UMIDO) await t.client.exec(q);
+    for (const q of STEWED) await t.client.exec(q);
   };
   const item = async (catalog: string, name: string) =>
     (
@@ -33,7 +33,7 @@ describe("data repair FD-96, Q-451 (a): «Lessato» in a ragù or a porridge bec
         .values({ userId: user, catalog, name })
         .returning({ id: s.catalogItems.id })
     )[0]!.id;
-  const voce = async (pasto: string, deleted = false) =>
+  const entry = async (meal: string, deleted = false) =>
     (
       await t.db
         .insert(s.entries)
@@ -42,13 +42,13 @@ describe("data repair FD-96, Q-451 (a): «Lessato» in a ragù or a porridge bec
           kind: "meal",
           day: "2026-12-08",
           status: "done",
-          itemId: pasto,
+          itemId: meal,
           ...(deleted ? { deletedAt: new Date() } : {}),
         })
         .returning({ id: s.entries.id })
     )[0]!.id;
   let position = 0;
-  const riga = async (
+  const line = async (
     entryId: string,
     itemId: string,
     values: Record<string, string>,
@@ -94,41 +94,41 @@ describe("data repair FD-96, Q-451 (a): «Lessato» in a ragù or a porridge bec
       "recipe",
       "Porridge Proteico: Lamponi, Cioccolato, Nocciola",
     );
-    const gnocchiAlTonno = await item("recipe", "Gnocchi al tonno");
-    const carote = await item("food", "Carote");
-    const avena = await item("food", "Fiocchi d'avena");
-    const patate = await item("food", "Patate");
+    const gnocchiAlTuna = await item("recipe", "Gnocchi al tonno");
+    const carrots = await item("food", "Carote");
+    const oats = await item("food", "Fiocchi d'avena");
+    const potatoes = await item("food", "Patate");
     const gnocchi = await item("food", "Gnocchi di patate");
-    const cipolla = await item("food", "Cipolla disidratata in fiocchi");
+    const onion = await item("food", "Cipolla disidratata in fiocchi");
     const L = { "stato.lessato": "1" };
 
     const turned = [
-      await riga(await voce(ragu), carote, {
+      await line(await entry(ragu), carrots, {
         ...L,
         "stato.parteEdibile": "83",
         kcal: "25",
       }),
-      await riga(await voce(pure), carote, L),
-      await riga(await voce(porridge), avena, L),
+      await line(await entry(pure), carrots, L),
+      await line(await entry(porridge), oats, L),
     ];
     const kept = [
       // boiled and drained
-      await riga(await voce(ragu), gnocchi, L),
-      await riga(await voce(pure), patate, L),
+      await line(await entry(ragu), gnocchi, L),
+      await line(await entry(pure), potatoes, L),
       // a chain: cooked, kept, warmed
-      await riga(await voce(pure), carote, { ...L, "stato.inFrigo": "1" }),
+      await line(await entry(pure), carrots, { ...L, "stato.inFrigo": "1" }),
       // another pasto, not on his list
-      await riga(await voce(gnocchiAlTonno), cipolla, L),
+      await line(await entry(gnocchiAlTuna), onion, L),
       // in the Cestino
-      await riga(await voce(ragu, true), carote, L),
+      await line(await entry(ragu, true), carrots, L),
     ];
-    const other = await riga(await voce(ragu), carote, { "stato.alForno": "1" });
+    const other = await line(await entry(ragu), carrots, { "stato.alForno": "1" });
     await t.db.insert(s.catalogParts).values([
       {
         userId: user,
         itemId: ragu,
         position: 0,
-        partItemId: carote,
+        partItemId: carrots,
         defaults: { stati: ["lessato"], x: 1 },
       },
       {
@@ -142,17 +142,17 @@ describe("data repair FD-96, Q-451 (a): «Lessato» in a ragù or a porridge bec
         userId: user,
         itemId: pure,
         position: 0,
-        partItemId: patate,
+        partItemId: potatoes,
         defaults: { stati: ["lessato", "inFrigo", "scaldato"] },
       },
       {
         userId: user,
-        itemId: gnocchiAlTonno,
+        itemId: gnocchiAlTuna,
         position: 0,
-        partItemId: cipolla,
+        partItemId: onion,
         defaults: { stati: ["lessato"] },
       },
-      { userId: user, itemId: porridge, position: 0, partItemId: avena, defaults: {} },
+      { userId: user, itemId: porridge, position: 0, partItemId: oats, defaults: {} },
     ]);
 
     const check = async () => {

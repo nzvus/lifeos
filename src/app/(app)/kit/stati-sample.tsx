@@ -8,25 +8,29 @@
  * voto: the look a round compares each stato tile with (`round-lib` `piecesInPage`).
  */
 import { useState } from "react";
-import { PlanBox, StatoTiles, type StatoOption } from "@lifeos/kit";
+import {
+  PlanBox,
+  StatoTiles as PrepTiles,
+  type StatoOption as PrepOption,
+} from "@lifeos/kit";
 
 const tile = (
   key: string,
   label: string,
   group: string,
-  family: StatoOption["touches"][number]["family"],
+  family: PrepOption["touches"][number]["family"],
   kept: number,
-  voto: number,
-): StatoOption => ({
+  score: number,
+): PrepOption => ({
   key,
   label,
   group,
   drawing: key,
   touches: [{ key: family, family, kept }],
-  voto,
+  voto: score,
   about: { what: label + ": cosa fa.", touches: "" },
 });
-const RIGA = [
+const LINE = [
   tile("sbucciato", "Sbucciato", "prima", "all", 83, 66),
   tile("lessato", "Lessato", "cottura", "vit", 75, 66),
   tile("alForno", "Al forno", "cottura", "vit", 80, 67),
@@ -34,7 +38,7 @@ const RIGA = [
   tile("scaldato", "Scaldato", "riscaldamento", "fibre", 35, 64),
 ];
 /** Bought frozen, cooked in its liquid, kept: the start locked, a keeping no study has a number for. */
-const SURGELATO: StatoOption[] = [
+const FROZEN: PrepOption[] = [
   {
     ...tile("surgelato", "Surgelato", "start", "all", 100, 81),
     key: "start",
@@ -72,17 +76,17 @@ const CHIPS = (on: readonly string[]) => ({
   })),
   toggle: () => {},
 });
-const held = (o: StatoOption): StatoOption => ({ ...o, onHold: () => {} });
-const SET: StatoOption[] = [
+const held = (o: PrepOption): PrepOption => ({ ...o, onHold: () => {} });
+const SET: PrepOption[] = [
   {
-    ...SURGELATO[0]!,
+    ...FROZEN[0]!,
     chips: CHIPS(["surgelato"]),
   },
   held(tile("lessato", "Lessato", "cottura", "vit", 75, 80)),
   { ...held(tile("fritto", "Fritto", "cottura", "vit", 70, 79)), off: true },
   held(tile("inUmido", "In umido", "cottura", "vit", 80, 80)),
 ];
-const RAW: StatoOption[] = [
+const RAW: PrepOption[] = [
   {
     key: "start",
     label: "Crudo",
@@ -95,10 +99,10 @@ const RAW: StatoOption[] = [
     about: { what: "Tieni premuto per cambiarlo.", touches: "" },
     chips: CHIPS([]),
   },
-  ...RIGA.slice(1, 5).map(held),
+  ...LINE.slice(1, 5).map(held),
 ];
 /** No gruppo (a barcode's cibo): its start, and what is missing. */
-const NO_GROUP: StatoOption[] = [
+const NO_GROUP: PrepOption[] = [
   SET[0]!,
   {
     key: "noGroup",
@@ -118,12 +122,12 @@ function Row({
   on,
 }: {
   name: string;
-  options: StatoOption[];
+  options: PrepOption[];
   on: string[];
 }) {
   const [value, set] = useState<readonly string[]>(on);
   return (
-    <StatoTiles
+    <PrepTiles
       label={"Stato di " + name}
       options={options}
       value={value}
@@ -141,7 +145,7 @@ function InBox({
 }: {
   title: string;
   value: string;
-  options: StatoOption[];
+  options: PrepOption[];
   columns: boolean;
 }) {
   const [value, set] = useState<readonly string[]>([]);
@@ -168,13 +172,13 @@ function InBox({
   );
 }
 
-export function StatiSection() {
+export function PrepsSection() {
   return (
     <section className="k-section g2" id="stato" aria-label="Gli stati di un cibo">
       <h2>Gli stati: una riga, un cibo</h2>
-      <Row name="Patate" options={RIGA} on={["sbucciato", "lessato"]} />
-      <InBox title="Patate" value="77 kcal/100" options={RIGA.slice(1)} columns />
-      <Row name="Lamponi surgelati" options={SURGELATO} on={["inUmido", "inFrigo"]} />
+      <Row name="Patate" options={LINE} on={["sbucciato", "lessato"]} />
+      <InBox title="Patate" value="77 kcal/100" options={LINE.slice(1)} columns />
+      <Row name="Lamponi surgelati" options={FROZEN} on={["inUmido", "inFrigo"]} />
       <InBox title="Lamponi surgelati" value="43 kcal/100" options={SET} columns />
       <InBox title="Carote" value="35 kcal/100" options={RAW} columns />
       <InBox title="Pizza surgelata" value="— kcal/100" options={NO_GROUP} columns />

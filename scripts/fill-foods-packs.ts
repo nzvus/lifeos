@@ -50,19 +50,19 @@ export async function packSteps(
   },
   out: { steps: Step[]; kept: string[]; missing: Set<string> },
 ) {
-  const { items, cibi, has } = ctx;
+  const { items, cibi: foods, has } = ctx;
   const { steps, kept, missing } = out;
   const norm = (s: string) =>
     s
       .replace(/[\s ]+/g, " ")
       .trim()
       .toLowerCase();
-  const brandOf = (cibo: string, marca: string) => {
-    const c = cibi.get(cibo.toLowerCase());
+  const brandOf = (food: string, brand: string) => {
+    const c = foods.get(food.toLowerCase());
     if (!c) return { c: undefined, b: undefined };
     const b = items.find(
       (i) =>
-        i.catalog === "product" && i.parentId === c.id && norm(i.name) === norm(marca),
+        i.catalog === "product" && i.parentId === c.id && norm(i.name) === norm(brand),
     );
     return { c, b };
   };
@@ -90,7 +90,7 @@ export async function packSteps(
   for (const r of data.renames ?? []) {
     const { c, b } = r.marca
       ? brandOf(r.cibo, r.marca)
-      : { c: cibi.get(r.cibo.toLowerCase()), b: undefined };
+      : { c: foods.get(r.cibo.toLowerCase()), b: undefined };
     const it = r.marca ? b : c;
     if (!c) missing.add(r.cibo);
     if (!it) {

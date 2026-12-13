@@ -8,8 +8,8 @@ import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { createRoute } from "../movement/routes";
 import { createExercise } from "../training/write";
 import { undo } from "../verbs";
-import { setStimaNum } from "../entries/stima";
-import { logStima, logThing, type LogContext } from "./log";
+import { setEstimateNum } from "../entries/stima";
+import { logEstimate, logThing, type LogContext } from "./log";
 
 const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };
 const now = new Date("2026-12-03T09:00:00Z"); // 10:00 in Rome
@@ -19,8 +19,8 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
   let close: () => Promise<void>;
   let a: Owner;
   let ctx: LogContext;
-  let noci: string;
-  let creatina: string;
+  let walnuts: string;
+  let creatine: string;
   beforeAll(async () => {
     const t = await createTestDb();
     db = t.db as unknown as Db;
@@ -33,8 +33,8 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
         { userId: a.id, catalog: "food", name: "Creatina" },
       ])
       .returning({ id: s.catalogItems.id });
-    noci = n!.id;
-    creatina = c!.id;
+    walnuts = n!.id;
+    creatine = c!.id;
     const choice = (id: string, name: string, more: Partial<FoodChoice>): FoodChoice => ({
       key: id,
       foodId: id,
@@ -52,8 +52,8 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
       now,
       today: "2026-12-03",
       choices: [
-        choice(noci, "Noci", { set: 15 }),
-        choice(creatina, "Creatina", {
+        choice(walnuts, "Noci", { set: 15 }),
+        choice(creatine, "Creatina", {
           intake: { dose: "3.4", doseName: null, chosen: true },
         }),
       ],
@@ -61,7 +61,7 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
   });
   afterAll(() => close());
 
-  const voce = async (id: string) => {
+  const entry = async (id: string) => {
     const [e] = await db
       .select()
       .from(s.entries)
@@ -86,7 +86,7 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
     );
     expect(first.ok).toBe(true);
     if (!first.ok) return;
-    const w = await voce(first.id);
+    const w = await entry(first.id);
     expect(w.e.kind).toBe("water");
     expect(w.e.status).toBe("done");
     expect(w.values.map((v) => [v.field, Number(v.num)])).toEqual([["ml", 330]]);
@@ -97,9 +97,9 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
       ctx,
     );
     if (!again.ok) throw new Error(again.refused);
-    expect((await voce(again.id)).values.map((v) => Number(v.num))).toEqual([330]);
+    expect((await entry(again.id)).values.map((v) => Number(v.num))).toEqual([330]);
     expect((await undo(db, a, again.undo!)).ok).toBe(true);
-    expect((await voce(again.id)).e.deletedAt).not.toBeNull();
+    expect((await entry(again.id)).e.deletedAt).not.toBeNull();
   });
 
   it("a required number never logged asks first; a span never logged starts at the spot (Q-508 (a))", async () => {
@@ -118,7 +118,7 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
       ctx,
     );
     if (!p.ok) throw new Error(p.refused);
-    expect((await voce(p.id)).values.map((v) => [v.field, Number(v.num)])).toEqual([
+    expect((await entry(p.id)).values.map((v) => [v.field, Number(v.num)])).toEqual([
       ["weightKg", 74.6],
     ]);
     const nap = await logThing(
@@ -128,7 +128,7 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
       ctx,
     );
     if (!nap.ok) throw new Error(nap.refused);
-    const n = await voce(nap.id);
+    const n = await entry(nap.id);
     expect(n.e.startAt?.toISOString()).toBe(now.toISOString());
     expect(n.e.endAt).toBeNull();
     // a required choice starts on its first state; a day gone with no minute has no start
@@ -139,7 +139,7 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
       ctx,
     );
     if (!act.ok) throw new Error(act.refused);
-    expect((await voce(act.id)).values.map((v) => [v.field, v.text])).toEqual([
+    expect((await entry(act.id)).values.map((v) => [v.field, v.text])).toEqual([
       ["category", "work"],
     ]);
     // a blocco's defaults over his last (PL-01, W-42: `logBlock`)
@@ -155,7 +155,7 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
       ctx,
     );
     if (!study.ok) throw new Error(study.refused);
-    expect((await voce(study.id)).values.map((v) => [v.field, v.text])).toEqual([
+    expect((await entry(study.id)).values.map((v) => [v.field, v.text])).toEqual([
       ["category", "study"],
     ]);
     expect(
@@ -174,7 +174,7 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
       ctx,
     );
     if (!m.ok) throw new Error(m.refused);
-    expect((await voce(m.id)).values).toEqual([]);
+    expect((await entry(m.id)).values).toEqual([]);
   });
 
   it("a sonno again as his last: its clock times, ending on the day, never after now (Q-508 (a))", async () => {
@@ -190,7 +190,7 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
     const ask = { key: "kind:sleep", day: "2026-12-03", minute: null };
     const one = await logThing(db, a, ask, ctx);
     if (!one.ok) throw new Error(one.refused);
-    const e = (await voce(one.id)).e;
+    const e = (await entry(one.id)).e;
     expect([e.startAt?.toISOString(), e.endAt?.toISOString()]).toEqual([
       "2026-12-02T22:30:00.000Z",
       "2026-12-03T06:15:00.000Z",
@@ -202,7 +202,7 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
       now: new Date("2026-12-03T06:00:00Z"),
     });
     if (!early.ok) throw new Error(early.refused);
-    const f = (await voce(early.id)).e;
+    const f = (await entry(early.id)).e;
     expect([f.startAt?.toISOString(), f.endAt?.toISOString()]).toEqual([
       "2026-12-02T22:15:00.000Z",
       "2026-12-03T06:00:00.000Z",
@@ -214,23 +214,23 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
     const c = await logThing(
       db,
       a,
-      { key: "item:" + creatina, day: "2026-12-03", minute: null },
+      { key: "item:" + creatine, day: "2026-12-03", minute: null },
       ctx,
     );
     if (!c.ok) throw new Error(c.refused);
-    const cv = await voce(c.id);
+    const cv = await entry(c.id);
     expect(cv.e.kind).toBe("intake");
     expect(cv.lines.map((l) => [l.itemId, Number(l.quantity)])).toEqual([
-      [creatina, 3.4],
+      [creatine, 3.4],
     ]);
     const n = await logThing(
       db,
       a,
-      { key: "item:" + noci, day: "2026-12-02", minute: 16 * 60 },
+      { key: "item:" + walnuts, day: "2026-12-02", minute: 16 * 60 },
       ctx,
     );
     if (!n.ok) throw new Error(n.refused);
-    const nv = await voce(n.id);
+    const nv = await entry(n.id);
     expect(nv.e.kind).toBe("meal");
     expect(nv.e.day).toBe("2026-12-02");
     expect(nv.lines.map((l) => [l.name, Number(l.quantity), l.unit])).toEqual([
@@ -261,7 +261,7 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
       { ...ctx, choices: [...ctx.choices, popcorn] },
     );
     if (!r.ok) throw new Error(r.refused);
-    expect((await voce(r.id)).lines.map((l) => [l.name, Number(l.quantity)])).toEqual([
+    expect((await entry(r.id)).lines.map((l) => [l.name, Number(l.quantity)])).toEqual([
       ["Popcorn", 100],
     ]);
   });
@@ -270,17 +270,17 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
     const recipes = [
       {
         key: "recipe:r1",
-        recipeId: noci,
+        recipeId: walnuts,
         name: "Spuntino",
         parts: [
-          { key: noci, quantity: "20" },
-          { key: creatina, quantity: "3" },
+          { key: walnuts, quantity: "20" },
+          { key: creatine, quantity: "3" },
         ],
         uses: 4,
       },
       {
         key: "recipe:r2",
-        recipeId: creatina,
+        recipeId: creatine,
         name: "Pizza",
         parts: [],
         uses: 1,
@@ -290,13 +290,13 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
     const r = await logThing(
       db,
       a,
-      { key: "item:" + noci, day: "2026-12-03", minute: 11 * 60, amount: 2 },
+      { key: "item:" + walnuts, day: "2026-12-03", minute: 11 * 60, amount: 2 },
       { ...ctx, recipes },
     );
     if (!r.ok) throw new Error(r.refused);
-    const rv = await voce(r.id);
+    const rv = await entry(r.id);
     expect(rv.e.kind).toBe("meal");
-    expect(rv.e.itemId).toBe(noci);
+    expect(rv.e.itemId).toBe(walnuts);
     expect(rv.lines.map((l) => [l.name, Number(l.quantity)])).toEqual([
       ["Noci", 20],
       ["Creatina", 3],
@@ -305,11 +305,11 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
     const p = await logThing(
       db,
       a,
-      { key: "item:" + creatina, day: "2026-12-03", minute: null },
+      { key: "item:" + creatine, day: "2026-12-03", minute: null },
       { ...ctx, recipes },
     );
     if (!p.ok) throw new Error(p.refused);
-    const pv = await voce(p.id);
+    const pv = await entry(p.id);
     expect(Number(pv.e.confidence)).toBe(0.6);
     expect(pv.lines.map((l) => [l.name, Number(l.quantity)])).toEqual([["Pizza", 100]]);
     const kcal = await db
@@ -355,7 +355,7 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
       ctx,
     );
     if (!t.ok) throw new Error(t.refused);
-    const tv = await voce(t.id);
+    const tv = await entry(t.id);
     expect([tv.e.kind, tv.e.itemId]).toEqual(["trip", walk]);
     expect(tv.e.startAt?.toISOString()).toBe("2026-12-03T07:00:00.000Z");
     expect(tv.e.endAt?.toISOString()).toBe("2026-12-03T07:18:00.000Z");
@@ -367,7 +367,7 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
     );
     if (!c.ok) throw new Error(c.refused);
     expect(c.kind).toBe("session");
-    expect((await voce(c.id)).e.endAt?.toISOString()).toBe(now.toISOString());
+    expect((await entry(c.id)).e.endAt?.toISOString()).toBe(now.toISOString());
     expect((await undo(db, a, c.undo!)).ok).toBe(true);
   });
 
@@ -376,14 +376,14 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
     // no number typed: a reading with its count empty, typed on its tile (Q-509 (a))
     const blank = await logThing(db, a, { ...ask, minute: 7 * 60 }, ctx);
     if (!blank.ok) throw new Error(blank.refused);
-    expect((await voce(blank.id)).values).toEqual([]);
+    expect((await entry(blank.id)).values).toEqual([]);
     expect((await undo(db, a, blank.undo!)).ok).toBe(true);
     const one = await logThing(db, a, { ...ask, amount: 4200 }, ctx);
     if (!one.ok) throw new Error(one.refused);
     expect(one.undo?.verb).toBe("trash");
     const two = await logThing(db, a, { ...ask, amount: 5100 }, ctx);
     expect(two).toEqual({ ok: true, id: one.id, kind: "steps", undo: null, was: 4200 });
-    expect((await voce(one.id)).values.map((v) => [v.field, Number(v.num)])).toEqual([
+    expect((await entry(one.id)).values.map((v) => [v.field, Number(v.num)])).toEqual([
       ["steps", 5100],
     ]);
     const later = await logThing(db, a, { ...ask, minute: 12 * 60, amount: 8000 }, ctx);
@@ -395,19 +395,19 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
     const later = await logThing(
       db,
       a,
-      { key: "item:" + creatina, day: "2026-12-03", minute: 20 * 60 },
+      { key: "item:" + creatine, day: "2026-12-03", minute: 20 * 60 },
       ctx,
     );
     if (!later.ok) throw new Error(later.refused);
-    expect((await voce(later.id)).e.status).toBe("planned");
+    expect((await entry(later.id)).e.status).toBe("planned");
     const before = await logThing(
       db,
       a,
-      { key: "item:" + creatina, day: "2026-12-03", minute: 8 * 60 },
+      { key: "item:" + creatine, day: "2026-12-03", minute: 8 * 60 },
       ctx,
     );
     if (!before.ok) throw new Error(before.refused);
-    expect((await voce(before.id)).e.status).toBe("done");
+    expect((await entry(before.id)).e.status).toBe("done");
   });
 
   it("a day to come: every thing is saved previsto, a count read now refused (Q-438 (a), Q-440 (a), MOD-15)", async () => {
@@ -420,18 +420,27 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
       ctx,
     );
     if (!w.ok) throw new Error(w.refused);
-    expect((await voce(w.id)).e).toMatchObject({ day, status: "planned", startAt: null });
+    expect((await entry(w.id)).e).toMatchObject({
+      day,
+      status: "planned",
+      startAt: null,
+    });
     // a cibo at a spot: previsto at its minute (08:00 in Rome)
-    const c = await logThing(db, a, { key: "item:" + noci, day, minute: 8 * 60 }, ctx);
+    const c = await logThing(db, a, { key: "item:" + walnuts, day, minute: 8 * 60 }, ctx);
     if (!c.ok) throw new Error(c.refused);
-    const pasto = await voce(c.id);
-    expect(pasto.e.status).toBe("planned");
-    expect(pasto.e.startAt?.toISOString()).toBe("2026-12-04T07:00:00.000Z");
-    expect(pasto.lines).toHaveLength(1);
+    const meal = await entry(c.id);
+    expect(meal.e.status).toBe("planned");
+    expect(meal.e.startAt?.toISOString()).toBe("2026-12-04T07:00:00.000Z");
+    expect(meal.lines).toHaveLength(1);
     // a stima too
-    const st = await logStima(db, a, { name: "Pizza fuori", day, minute: 20 * 60 }, ctx);
+    const st = await logEstimate(
+      db,
+      a,
+      { name: "Pizza fuori", day, minute: 20 * 60 },
+      ctx,
+    );
     if (!st.ok) throw new Error(st.refused);
-    expect((await voce(st.id)).e.status).toBe("planned");
+    expect((await entry(st.id)).e.status).toBe("planned");
     // a count read now (passi) is not for a day to come
     expect(
       await logThing(db, a, { key: "kind:steps", day, minute: null, amount: 4000 }, ctx),
@@ -447,7 +456,7 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
     });
     const t = await logThing(db, a, { key: "item:" + walk, day, minute: 9 * 60 }, ctx);
     if (!t.ok) throw new Error(t.refused);
-    expect((await voce(t.id)).e).toMatchObject({ day, kind: "trip", status: "planned" });
+    expect((await entry(t.id)).e).toMatchObject({ day, kind: "trip", status: "planned" });
     // an esercizio: its session previsto at the spot, the gym not started; today it is not
     // the verb's (the gym's start)
     const made = await createExercise(db, a, "Squat domani", {
@@ -460,7 +469,7 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
     const g = await logThing(db, a, { key: "item:" + squat, day, minute: 18 * 60 }, ctx);
     if (!g.ok) throw new Error(g.refused);
     expect(g.kind).toBe("session");
-    const sess = await voce(g.id);
+    const sess = await entry(g.id);
     expect(sess.e).toMatchObject({ day, kind: "session", status: "planned" });
     expect(sess.e.startAt?.toISOString()).toBe("2026-12-04T17:00:00.000Z");
     const kids = await db.select().from(s.entries).where(eq(s.entries.parentId, g.id));
@@ -492,7 +501,7 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
   });
 
   it("«+» with a name logs a pasto «stima»: one riga, no cibo, nothing known yet (FD-92, Q-277 (a))", async () => {
-    const r = await logStima(
+    const r = await logEstimate(
       db,
       a,
       { name: " 30 Tarallini ", day: "2026-12-03", minute: null },
@@ -518,36 +527,36 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
       .where(eq(s.entryLineValues.lineId, lines[0]!.id));
     expect(vals).toEqual([]); // unknown, never 0 (FOOD-41)
     expect(
-      (await logStima(db, a, { name: "  ", day: "2026-12-03", minute: null }, ctx)).ok,
+      (await logEstimate(db, a, { name: "  ", day: "2026-12-03", minute: null }, ctx)).ok,
     ).toBe(false);
   });
 
   it("a stima's numbers are typed on its one riga, «Annulla» gets what it held; not his: refused", async () => {
-    const r = await logStima(
+    const r = await logEstimate(
       db,
       a,
       { name: "Lasagna", day: "2026-12-03", minute: 780 },
       ctx,
     );
     if (!r.ok) throw new Error("not logged");
-    expect(await setStimaNum(db, a, r.id, "kcal", 450)).toBeNull();
-    expect(await setStimaNum(db, a, r.id, "kcal", 500)).toBe(450);
-    expect(await setStimaNum(db, a, r.id, "protein", 9)).toBeNull();
-    expect(await setStimaNum(db, a, r.id, "kcal", null)).toBe(500);
-    expect(await setStimaNum(db, a, r.id, "kcal", -1)).toBeUndefined();
-    expect(await setStimaNum(db, a, r.id, "caffeine", 1)).toBeUndefined();
+    expect(await setEstimateNum(db, a, r.id, "kcal", 450)).toBeNull();
+    expect(await setEstimateNum(db, a, r.id, "kcal", 500)).toBe(450);
+    expect(await setEstimateNum(db, a, r.id, "protein", 9)).toBeNull();
+    expect(await setEstimateNum(db, a, r.id, "kcal", null)).toBe(500);
+    expect(await setEstimateNum(db, a, r.id, "kcal", -1)).toBeUndefined();
+    expect(await setEstimateNum(db, a, r.id, "caffeine", 1)).toBeUndefined();
     const b = ownerFromVerifiedSession(
       await createTestUser(db as never, "b@example.test"),
     );
-    expect(await setStimaNum(db, b, r.id, "kcal", 300)).toBeUndefined();
+    expect(await setEstimateNum(db, b, r.id, "kcal", 300)).toBeUndefined();
     // a pasto of cibi is not a stima: its righe are never rewritten here
     const noc = await logThing(
       db,
       a,
-      { key: "item:" + noci, day: "2026-12-03", minute: null },
+      { key: "item:" + walnuts, day: "2026-12-03", minute: null },
       ctx,
     );
     if (!noc.ok) throw new Error("not logged");
-    expect(await setStimaNum(db, a, noc.id, "kcal", 300)).toBeUndefined();
+    expect(await setEstimateNum(db, a, noc.id, "kcal", 300)).toBeUndefined();
   });
 });

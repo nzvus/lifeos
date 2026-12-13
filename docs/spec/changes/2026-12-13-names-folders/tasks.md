@@ -13,7 +13,14 @@
    they load instead (their assertions untouched; the import lines change); `load-v2-export.ts` → `load-export.ts`; `V2_PGLITE_DIR` →
    `PGLITE_DIR` (`.env.example`, his `.env.local` named in the report); DT-40's «Today» line. Replay
    equal; the suite's count down by exactly the deleted tests.
-3. [ ] **The words** (Q-523 (b), all English): first the whole list of Italian words in identifiers,
+3. [ ] **The words** (Q-523 (b), all English). **Pass A built 13 Dec** (names only — variables,
+   functions, types, parameters, imports): `scripts/rename/rename.ts` (TypeScript's rename by symbol,
+   in rounds; a name meeting another, or a global like `Set`, is left and listed), `words.json`
+   (366 words; `keep`: `stati`), `check-diff.py` (the diff is renames only: 2.054 names, 0 other
+   changes). 452 symbols, 2.103 places, 223 files; typecheck 0; suite 1.594 + kit 510 green; floors
+   rows renamed with their actions (10). Left: 81 names that meet another (by hand), **pass B** (keys:
+   540, 889 places — a URL's query name, an area key, `icons.generated.ts`' source), `.mjs`
+   scripts, file and folder names; replay owed. The rest of the task as first written: first the whole list of Italian words in identifiers,
    file names and comments; the map file (`scripts/rename-map.json`), applied by TypeScript's rename
    by symbol; Better Auth's `session` kept apart; step 8's words
    untouched. Proof: replay equal; suite same count and results; the tests' diff renames only

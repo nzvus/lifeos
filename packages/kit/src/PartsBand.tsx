@@ -21,7 +21,7 @@ export function PartsBand({
   anchor,
   label,
   startShown = false,
-  voto = null,
+  voto: score = null,
 }: {
   /** The card's eaten bar's data (`EnergyBars`). */
   energy: EnergyData;
@@ -79,7 +79,7 @@ export function PartsBand({
           onClick={back}
           aria-label={label + ": torna alla scheda"}
         >
-          {voto !== null && <NumberTile value={voto} />}
+          {score !== null && <NumberTile value={score} />}
           <EnergyBars d={energy} lit={lit} eatenOnly />
         </button>
       </div>

@@ -6,7 +6,7 @@
  * (W-152, Q-488 (f)): the kit's `FestaTile`; «manca qualcosa» stays plain.
  */
 import { useState, useTransition } from "react";
-import { FestaTile } from "@lifeos/kit";
+import { FestaTile as HolidayTile } from "@lifeos/kit";
 import type { Closure } from "@/core/day";
 
 const WORDS: Record<Closure, string> = {
@@ -39,7 +39,7 @@ export function DayClose({
       // outside the rail: one full-width row of tiles (his §333, W-11, W-12; VIS-111)
       <div className="k-fillrow">
         {closed === "complete" ? (
-          <FestaTile go={party}>Giornata chiusa: {WORDS[closed]}</FestaTile>
+          <HolidayTile go={party}>Giornata chiusa: {WORDS[closed]}</HolidayTile>
         ) : (
           <span className="k-infotile">Giornata chiusa: {WORDS[closed]}</span>
         )}

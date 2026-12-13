@@ -10,7 +10,7 @@ import {
   BandRows,
   BlockHead,
   LiveKeys,
-  LiveSerie,
+  LiveSet,
   LiveSteps,
   LiveViews,
   PairTiles,
@@ -23,7 +23,7 @@ export type LiveCardData = {
   hue?: string | undefined;
   /** «Vista successiva». */
   label: string;
-  serie?: ComponentProps<typeof LiveSerie>;
+  serie?: ComponentProps<typeof LiveSet>;
   keys: ComponentProps<typeof LiveKeys>;
   trend?: TrendData | null;
   session: {
@@ -41,7 +41,7 @@ export type LiveCardData = {
 export function LiveCard({
   hue,
   label,
-  serie,
+  serie: set,
   keys,
   trend,
   session,
@@ -61,7 +61,7 @@ export function LiveCard({
       {...(start !== undefined ? { start } : {})}
       views={[
         <Fragment key="serie">
-          {serie && <LiveSerie {...serie} />}
+          {set && <LiveSet {...set} />}
           {steps && <LiveSteps {...steps}>{null}</LiveSteps>}
           <LiveKeys {...keys} />
           {trend && <Trend d={trend} />}

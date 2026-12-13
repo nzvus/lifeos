@@ -6,7 +6,7 @@
  */
 import type { GlyphOf } from "./glyph";
 
-export type EnergyPasto = {
+export type EnergyMeal = {
   key: string;
   name: string;
   kcal: number;
@@ -21,7 +21,7 @@ export type EnergyPasto = {
 
 export type EnergyData = {
   /** The pasti, eaten and planned, in time order. */
-  pasti: EnergyPasto[];
+  pasti: EnergyMeal[];
   target: number | null;
   /** The eaten's zone colour against the target's zones (VIS-52). */
   tone: string;

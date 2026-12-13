@@ -29,7 +29,7 @@ export function bandOf(rows: readonly { hour: number; n: number }[]): Band | nul
  * The band for one voce's time: `which` "time" or "start" reads the hours it began, "end" the
  * hours it ended (a night's wake). Only his own done voci, not deleted, in the 90 days to `today`.
  */
-export async function readVoceBand(
+export async function readEntryBand(
   db: Db,
   owner: Owner,
   entryId: string,

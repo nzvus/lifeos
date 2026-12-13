@@ -3,7 +3,7 @@ import { DEFAULT_TIMING } from "@/core/engines/training";
 import { adviseExercise } from "@/core/training";
 import type { HistorySession, HistorySet } from "@/core/training/history";
 import {
-  exerciseVoti,
+  exerciseScores,
   pastProgressions,
   scoredExercise,
   sessionTrend,
@@ -60,7 +60,9 @@ describe("exerciseVoti (A5; Q-57 (a))", () => {
     });
   it("one voto per session with work sets, newest first, each 0–100", () => {
     const h = ["01", "04", "08"].map((d) => session("2026-11-" + d, [10, 9, 8]));
-    const out = exerciseVoti(new Map([["press", h]]), advise, {} as never).get("press")!;
+    const out = exerciseScores(new Map([["press", h]]), advise, {} as never).get(
+      "press",
+    )!;
     expect(out.map((x) => x.day)).toEqual(["2026-11-08", "2026-11-04", "2026-11-01"]);
     for (const x of out) {
       expect(x.score.value).toBeGreaterThanOrEqual(0);
@@ -73,7 +75,7 @@ describe("exerciseVoti (A5; Q-57 (a))", () => {
       sets: [{ ...set(10, "20"), warmup: true }],
     };
     expect(
-      exerciseVoti(new Map([["press", [warm]]]), advise, {} as never).get("press"),
+      exerciseScores(new Map([["press", [warm]]]), advise, {} as never).get("press"),
     ).toEqual([]);
   });
 });

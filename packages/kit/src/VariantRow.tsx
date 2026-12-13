@@ -19,7 +19,7 @@ import { F } from "./format";
 import { useHold } from "./hold";
 import { useNaming } from "./ListHead";
 import { Glyph } from "./Glyph";
-import { MisuraNumber } from "./MisuraNumber";
+import { MeasureNumber } from "./MisuraNumber";
 import { WORDS } from "./words";
 
 export type VariantTile = {
@@ -246,7 +246,7 @@ export function VariantChip({
           className={"k-chip k-hchip k-kin k-variantprice k-editable" + (on ? " on" : "")}
           {...(v.tint ? { style: { "--kin": v.tint } as CSSProperties } : {})}
         >
-          <MisuraNumber
+          <MeasureNumber
             value={v.edit.value}
             label={v.edit.label}
             save={v.edit.save}
@@ -260,7 +260,7 @@ export function VariantChip({
     );
   if (editing && v.edit)
     return (
-      <MisuraNumber {...v.edit} shown={null} open onDone={() => setEditing(false)} />
+      <MeasureNumber {...v.edit} shown={null} open onDone={() => setEditing(false)} />
     );
   if (editing) {
     const name = v.onRename ? (

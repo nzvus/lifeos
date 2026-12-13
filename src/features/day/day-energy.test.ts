@@ -27,7 +27,7 @@ const clock = (minute: number) => ({
   minuteOf: (t: Date) => (t.getTime() - midnight) / 60_000,
   frame: { at: 240, end: 1680 },
 });
-const pasto = (key: string, kcal: number, h: number, planned = false) => ({
+const meal = (key: string, kcal: number, h: number, planned = false) => ({
   key,
   name: key,
   kcal,
@@ -37,7 +37,7 @@ const pasto = (key: string, kcal: number, h: number, planned = false) => ({
   macros: { protein: { high: 30 }, carbs: { x: 60 }, fat: { y: 20 } },
 });
 const base = {
-  pasti: [pasto("a", 600, 8), pasto("b", 800, 13, true)],
+  pasti: [meal("a", 600, 8), meal("b", 800, 13, true)],
   kcal: { t: 2400 },
   tone: "var(--heat-good)",
   priced: day,

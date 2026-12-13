@@ -28,7 +28,7 @@ import {
   foodChoices,
   recipeChoices,
   SNAPSHOT_FIELDS,
-  statiCibo,
+  prepsFood,
   USE_DAYS,
   type FoodChoice,
   type RecipeChoice,
@@ -50,7 +50,7 @@ import { ESTIMATE_MARK } from "./recipes";
 const RECENT = 24;
 
 /** A line with its voce: the join every count of a cibo's use makes. */
-export const LINE_VOCE = and(
+export const LINE_ENTRY = and(
   eq(entries.id, entryLines.entryId),
   eq(entries.userId, entryLines.userId),
 );
@@ -177,7 +177,7 @@ export async function readFoodChoices(
         >`(array_agg(extract(epoch from ${entries.startAt})::bigint ${newestFirst}) filter (where ${recently}))[1:${RECENT}]`,
       })
       .from(entryLines)
-      .innerJoin(entries, LINE_VOCE)
+      .innerJoin(entries, LINE_ENTRY)
       .where(and(ownedBy(entryLines, owner), USED_IN))
       .groupBy(entryLines.itemId, entryLines.productId)
       .orderBy(desc(sql`count(*) filter (where ${recently})`)),
@@ -592,7 +592,7 @@ async function estimateRows(
   if (itemIds.length === 0)
     return { values: new Map(), sources: new Map(), names: new Map<string, string>() };
   const asked = new Set(itemIds);
-  const cibo = new Map(
+  const food = new Map(
     choices.flatMap((c) =>
       c.productId && c.foodId && asked.has(c.foodId)
         ? [[c.productId, c.foodId] as const]
@@ -613,7 +613,7 @@ async function estimateRows(
     .where(
       and(
         ownedBy(catalogValues, owner),
-        inArray(catalogValues.itemId, [...new Set([...asked, ...cibo.keys()])]),
+        inArray(catalogValues.itemId, [...new Set([...asked, ...food.keys()])]),
         inArray(catalogValues.field, [...fields]),
       ),
     );
@@ -623,7 +623,7 @@ async function estimateRows(
     field: r.field,
     value: (text.has(r.field) ? r.text : r.num) || null,
     source: r.source,
-    parentId: cibo.get(r.itemId) ?? null,
+    parentId: food.get(r.itemId) ?? null,
   }));
   const names = new Map(rows.map((r) => [r.itemId, r.name]));
   const uses = new Map(
@@ -702,7 +702,7 @@ export async function readIntakeDays(
   const rows = await db
     .select({ itemId: entryLines.itemId, day: entries.day, n: times })
     .from(entryLines)
-    .innerJoin(entries, LINE_VOCE)
+    .innerJoin(entries, LINE_ENTRY)
     .where(
       and(
         ownedBy(entryLines, owner),
@@ -761,7 +761,7 @@ export async function lineOnBrand(
   day: IsoDate,
   key: string,
   format: string | null,
-  stati: readonly string[] | null = null,
+  preps: readonly string[] | null = null,
 ): Promise<{
   itemId: string;
   productId: string | null;
@@ -773,7 +773,7 @@ export async function lineOnBrand(
   const choices = await readFoodChoices(db, owner, day);
   const c = choices.find((x) => x.key === key);
   if (!c || !c.foodId) return null;
-  const cibo = choices.find((x) => x.key === c.foodId);
+  const food = choices.find((x) => x.key === c.foodId);
   let per100: Record<string, string> = { ...c.per100 };
   if (format !== null) {
     if (!c.productId) return null;
@@ -787,8 +787,8 @@ export async function lineOnBrand(
       formatPrices(await purchasesOf(db, owner, [format]), day).get(format),
     );
   }
-  const eaten = stati === null ? null : eatenWith(per100, statiCibo(c, cibo), stati);
-  if (stati !== null && !eaten) return null;
+  const eaten = preps === null ? null : eatenWith(per100, prepsFood(c, food), preps);
+  if (preps !== null && !eaten) return null;
   return {
     itemId: c.foodId,
     productId: c.productId,

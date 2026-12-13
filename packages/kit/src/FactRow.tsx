@@ -18,7 +18,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { FieldOption } from "./Field";
 import { useHold } from "./hold";
-import { MisuraNumber } from "./MisuraNumber";
+import { MeasureNumber } from "./MisuraNumber";
 import { AboutTile, useAboutFamily } from "./About";
 import { rowBefore } from "./shut-outside";
 import { Glyph } from "./Glyph";
@@ -188,7 +188,7 @@ export function FactRow({ facts, label }: { facts: readonly Fact[]; label: strin
                 : { onOpen: () => openChoices(f.key) })}
             />
           ) : f.edit ? (
-            <MisuraNumber
+            <MeasureNumber
               value={f.edit.value}
               shown={<span className="k-factv">{f.shown}</span>}
               label={f.label}

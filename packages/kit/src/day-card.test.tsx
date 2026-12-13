@@ -14,7 +14,7 @@ import { arrived, eatenLayers, rates, samples, stacked, valueAt } from "./day-ho
 import { EnergyBars } from "./EnergyBars";
 import { DayHours, type DayHoursData } from "./DayHours";
 import { SmallFacts, type SmallFactData } from "./SmallFact";
-import { Andamento, type AndamentoData } from "./Andamento";
+import { Progress, type ProgressData } from "./Andamento";
 import { WeatherTile } from "./WeatherTile";
 import { RingBar } from "./RingBar";
 import { DayCard, type DayCardData } from "./DayCard";
@@ -387,7 +387,7 @@ describe("A fact shut with its chart (his §8; VIS-43's chip)", () => {
 });
 
 describe("Sonno shut as the others (his Q-251 (a); VIS-43's chip, rule 07)", () => {
-  const at: AndamentoData = {
+  const at: ProgressData = {
     fam: "fam-sleep",
     name: "Notte",
     value: "00:28–06:44",
@@ -442,7 +442,7 @@ describe("Sonno shut as the others (his Q-251 (a); VIS-43's chip, rule 07)", () 
     expect(h.split('class="k-sfact-spark warn"')[1]).toContain('class="bd"');
   });
   it("grown, the hours stand at their place on the fitted window", () => {
-    const g = renderToStaticMarkup(<Andamento d={at} />);
+    const g = renderToStaticMarkup(<Progress d={at} />);
     // 00 is 3 of 13 hours in, 09 (12 of 13) at its place too, the window's end unlabelled
     expect(g).toContain('style="left:23.1%">00</span>');
     expect(g).toContain('style="left:92.3%">09</span>');

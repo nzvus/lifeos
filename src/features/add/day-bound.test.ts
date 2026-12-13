@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { withVoti } from "./day-bound";
+import { withScores } from "./day-bound";
 import type { AddThing } from "./things-view";
 
 const thing = (key: string, score?: { value: number }): AddThing =>
@@ -16,7 +16,7 @@ const thing = (key: string, score?: { value: number }): AddThing =>
 describe("the add's things the same on every day (DT-62; change send-changed task 6)", () => {
   it("the day's voto joins a kind with none, on the phone (Q-291 (a))", () => {
     const voto = { value: 71 } as never;
-    const [water, sleep] = withVoti(
+    const [water, sleep] = withScores(
       [thing("kind:water"), thing("kind:sleep")],
       [["kind:water", voto]],
     );
@@ -26,12 +26,12 @@ describe("the add's things the same on every day (DT-62; change send-changed tas
   it("a thing's own voto stays; no voti, the same list", () => {
     const own = thing("kind:water", { value: 40 });
     expect(
-      withVoti([own], [["kind:water", { value: 71 } as never]])[0]!.entry.score,
+      withScores([own], [["kind:water", { value: 71 } as never]])[0]!.entry.score,
     ).toEqual({
       value: 40,
     });
     const list = [own];
-    expect(withVoti(list, undefined)).toBe(list);
-    expect(withVoti(list, [])).toBe(list);
+    expect(withScores(list, undefined)).toBe(list);
+    expect(withScores(list, [])).toBe(list);
   });
 });

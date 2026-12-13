@@ -31,10 +31,10 @@ import {
   withWhy,
   type MealRefs,
 } from "./meal-box";
-import { ciboStati } from "../day-brands";
+import { foodPreps } from "../day-brands";
 import { presetChoices } from "@/core/food/choices";
 import { originWord } from "@/i18n/food";
-import { ingredientGroups, pastoKin, type KinLink } from "@/features/library/kin";
+import { ingredientGroups, mealKin, type KinLink } from "@/features/library/kin";
 import {
   SNAPSHOT_FIELDS,
   weighed,
@@ -49,7 +49,7 @@ import type { MealFood } from "@/features/library/library";
 import {
   areaSlug,
   catalogType,
-  inElenco,
+  inLibrary,
   typeAtSlug,
   typeSlug,
 } from "@/core/kinds/catalog";
@@ -57,7 +57,7 @@ import { pageVerbs } from "@/features/objects/present";
 import { NEW_FORMS } from "../../[area]/[type]/[id]/new-forms";
 import { EQUIPMENT_WORDS, PATTERN_WORDS } from "@/i18n/training";
 import { MUSCLE_WORDS } from "@/features/training/present";
-import { readExerciseVoti } from "@/features/training/session-score";
+import { readExerciseScores } from "@/features/training/session-score";
 import { mealKinds, mealNutrients } from "@/features/food/composer";
 import {
   readExerciseLog,
@@ -67,7 +67,7 @@ import {
   type ExerciseSession,
 } from "@/core/training";
 import {
-  ELENCO_USE_DAYS,
+  LIBRARY_USE_DAYS,
   exerciseRows,
   foodRows,
   recipeRows,
@@ -107,10 +107,12 @@ export async function readLibrary(
 ) {
   const needFoods = only !== "exercises";
   const needExercises = !only || only === "exercises";
-  const foods = needFoods ? await readFoodChoices(db, owner, today, ELENCO_USE_DAYS) : [];
+  const foods = needFoods
+    ? await readFoodChoices(db, owner, today, LIBRARY_USE_DAYS)
+    : [];
   const [recipes, exercises, log, packs, preSession] = await Promise.all([
     needFoods
-      ? readRecipeChoices(db, owner, today, foods, ELENCO_USE_DAYS)
+      ? readRecipeChoices(db, owner, today, foods, LIBRARY_USE_DAYS)
       : Promise.resolve([] as RecipeChoice[]),
     needExercises ? readExercises(db, owner, today) : Promise.resolve([]),
     needExercises
@@ -260,7 +262,7 @@ export async function readLibrary(
               key: rc.key,
               name: rc.name,
               quantity: q,
-              href: inElenco("pasti", rc.recipeId),
+              href: inLibrary("pasti", rc.recipeId),
             },
           ]
         : [];
@@ -274,7 +276,7 @@ export async function readLibrary(
     // its values that cannot sit together, label and estimates (FD-08, his §227 (2))
     const choice = by.get(r.key);
     // its stati, as a riga's on the day (one builder, Q-336 (a))
-    const stati = choice && refs ? ciboStati(choice, refs) : null;
+    const preps = choice && refs ? foodPreps(choice, refs) : null;
     const odd = doubts(
       Object.fromEntries(
         Object.entries({ ...choice?.per100, ...choice?.estimates })
@@ -304,7 +306,7 @@ export async function readLibrary(
         ...(own.nova ? { nova: own.nova } : {}),
         ...(used.length ? { usedIn: used } : {}),
         ...(odd.length ? { doubts: odd } : {}),
-        ...(stati ? { stati } : {}),
+        ...(preps ? { stati: preps } : {}),
       },
       // its voto's «valore» from its cheapest priced pack (his Q-55 (a)); each marca read
       // against the best of the others (VIS-113, the W-41 study: «another marca»)
@@ -392,7 +394,7 @@ export async function readLibrary(
     };
   }
   const food = foodRows(foods).map(listRow);
-  const kin = openMeals ? pastoKin(recipes) : null;
+  const kin = openMeals ? mealKin(recipes) : null;
   const meal = (only && only !== "meals" ? [] : recipeRows(recipes, foods)).map(
     (r, i) => {
       if (!openMeals || !refs) return r;
@@ -445,17 +447,17 @@ export async function readLibrary(
     ],
     routines,
     // «Più usati»: its sessions in the last 30 days, as the cibi (§241 (k))
-    addDays(today, -ELENCO_USE_DAYS),
+    addDays(today, -LIBRARY_USE_DAYS),
   );
   // its voto shut = its last session's; open, the picked session's, read on open (`exerciseView`,
   // one truth for both; W-10: each session's voto with its «Perché?» was 61 % of the list)
-  const voti =
+  const scores =
     scoreExercises && weights
-      ? await readExerciseVoti(db, owner, exercises, today, weights, rack)
+      ? await readExerciseScores(db, owner, exercises, today, weights, rack)
       : null;
-  const judged = voti
+  const judged = scores
     ? exercise.map((r) => {
-        const v = voti.get(r.key) ?? [];
+        const v = scores.get(r.key) ?? [];
         return v.length && r.exercise ? { ...r, score: v[0]!.score } : r;
       })
     : exercise;
@@ -573,7 +575,7 @@ function ingredientsOf(
             ...(pack ? { pack: { id: pack.id, name: pack.name } } : {}),
             quantity: x.quantity,
             unit: f.unit,
-            ...(f.foodId ? { href: inElenco("cibi", f.foodId) } : {}),
+            ...(f.foodId ? { href: inLibrary("cibi", f.foodId) } : {}),
             ...(cents ? { centsPer100: cents } : {}),
             ...(scoreFor?.(x.key) ? { score: scoreFor(x.key)! } : {}),
             ...(x.stati ? { stati: x.stati } : {}),

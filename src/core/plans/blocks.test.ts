@@ -142,16 +142,16 @@ describe("readBlocks (MOD-36)", () => {
           .values({ userId: o.id, catalog, name })
           .returning({ id: s.catalogItems.id })
       )[0]!.id;
-    const sugo = await mk(a, "recipe", "MERLUZZO al sugo");
-    const ceci = await mk(a, "recipe", "MERLUZZO con ceci e carote");
+    const sauce = await mk(a, "recipe", "MERLUZZO al sugo");
+    const chickpeas = await mk(a, "recipe", "MERLUZZO con ceci e carote");
     const food = await mk(a, "food", "Mela");
     const theirs = await mk(b, "recipe", "Loro");
     // A rotation (PL-02): two pasti, in his order.
     expect(
       await setBlockWhat(db, a, made.id, {
         items: [
-          { id: ceci, quantity: 1 },
-          { id: sugo, quantity: 1.5 },
+          { id: chickpeas, quantity: 1 },
+          { id: sauce, quantity: 1.5 },
         ],
       }),
     ).toBe("ok");
@@ -167,11 +167,11 @@ describe("readBlocks (MOD-36)", () => {
       { items: [{ id: theirs, quantity: 1 }] },
       {
         items: [
-          { id: sugo, quantity: 1 },
-          { id: sugo, quantity: 1 },
+          { id: sauce, quantity: 1 },
+          { id: sauce, quantity: 1 },
         ],
       },
-      { items: [{ id: sugo, quantity: 0 }] },
+      { items: [{ id: sauce, quantity: 0 }] },
       { kind: "nessuno" },
     ])
       expect(await setBlockWhat(db, a, made.id, bad)).toBe("invalid");
@@ -198,7 +198,7 @@ describe("readBlocks (MOD-36)", () => {
       .insert(s.catalogItems)
       .values({ userId: a.id, catalog: "recipe", name: "AVENA, Marmellata" })
       .returning({ id: s.catalogItems.id });
-    const voce = async (o: Owner, v: Partial<typeof s.entries.$inferInsert>) =>
+    const entry = async (o: Owner, v: Partial<typeof s.entries.$inferInsert>) =>
       (
         await db
           .insert(s.entries)
@@ -206,7 +206,7 @@ describe("readBlocks (MOD-36)", () => {
           .returning({ id: s.entries.id })
       )[0]!.id;
     const start = new Date("2026-11-10T06:30:00Z");
-    const breakfast = await voce(a, { itemId: pasto!.id, startAt: start });
+    const breakfast = await entry(a, { itemId: pasto!.id, startAt: start });
     await db
       .insert(s.entryValues)
       .values({ userId: a.id, entryId: breakfast, field: "servings", num: "1.5" });
@@ -217,7 +217,7 @@ describe("readBlocks (MOD-36)", () => {
       startAt: start,
       what: { items: [{ id: pasto!.id, quantity: 1.5 }] },
     });
-    const study = await voce(a, { kind: "activity" });
+    const study = await entry(a, { kind: "activity" });
     await db
       .insert(s.entryValues)
       .values({ userId: a.id, entryId: study, field: "category", text: "study" });

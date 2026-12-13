@@ -6,12 +6,12 @@
  * Q-291 (a)). One-collection tasks 6b.
  */
 import { isLine } from "@/core/things/things";
-import type { LineCibo } from "@/features/add/LineAdd";
+import type { LineFood } from "@/features/add/LineAdd";
 import { readAddThings } from "../../../oggi/add-things";
-import { readCibiOnOpen } from "./elenco-read";
+import { readFoodsOnOpen } from "./elenco-read";
 
-export async function lineCibi(): Promise<{ cibi: LineCibo[]; rankAt: number }> {
-  const { db, owner, today, choices, judge } = await readCibiOnOpen();
+export async function lineFoods(): Promise<{ cibi: LineFood[]; rankAt: number }> {
+  const { db, owner, today, choices, judge } = await readFoodsOnOpen();
   const { things, rankAt } = await readAddThings(
     db,
     owner,

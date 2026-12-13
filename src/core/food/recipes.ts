@@ -419,7 +419,7 @@ export async function setRecipeFood(
   } else if (at >= 0) next = mine.map((p, i) => (i === at ? { ...p, quantity: q } : p));
   else {
     const to = (await usual?.(food, product)) ?? null;
-    const marca = to?.product ?? product;
+    const brand = to?.product ?? product;
     next = [
       ...mine,
       {
@@ -427,7 +427,7 @@ export async function setRecipeFood(
         quantity: q,
         unit: null,
         defaults: {
-          ...(marca ? { preferredProduct: marca } : {}),
+          ...(brand ? { preferredProduct: brand } : {}),
           ...(to?.format ? { preferredFormat: to.format } : {}),
         },
       },

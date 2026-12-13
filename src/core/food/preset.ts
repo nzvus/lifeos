@@ -10,9 +10,9 @@ import type { IsoDate } from "../engines/time";
 import type { Owner } from "../identity/owner";
 import type { Part } from "../catalog/family";
 import { readFoodChoices } from "./catalog";
-import { statiCibo } from "./choices";
+import { prepsFood } from "./choices";
 import { ownLines, rewriteParts } from "./recipes";
-import { eatenWith, pickKey, preparazioniFor, PRESET_FIELD } from "./states";
+import { eatenWith, pickKey, preparationsFor, PRESET_FIELD } from "./states";
 
 /**
  * A pasto's own line `key` (`food` or `food:product`) takes the pick `stati` (its keys, the parte
@@ -22,13 +22,13 @@ import { eatenWith, pickKey, preparazioniFor, PRESET_FIELD } from "./states";
  * Only its own line: a genitore's food changes in the genitore (MOD-23). False when the pasto is
  * not his live one, it has no such own line, the cibo is gone, or the pick is refused.
  */
-export async function setRecipeFoodStati(
+export async function setRecipeFoodPreps(
   db: Db,
   owner: Owner,
   today: IsoDate,
   id: string,
   key: string,
-  stati: readonly string[],
+  preps: readonly string[],
 ): Promise<boolean> {
   const own = await ownLines(db, owner, id, key);
   if (!own) return false;
@@ -44,16 +44,16 @@ export async function setRecipeFoodStati(
   // a marca that is no longer a choice reads as its cibo, as the pasto's reader does
   const c = choices.find((x) => x.key === key) ?? cibo;
   if (!c || !cibo) return false;
-  const info = statiCibo(c, cibo);
-  if (!eatenWith(c.per100, info, stati)) return false;
-  const usual = preparazioniFor(
+  const info = prepsFood(c, cibo);
+  if (!eatenWith(c.per100, info, preps)) return false;
+  const usual = preparationsFor(
     info.group ?? null,
     info.edible ? Number(info.edible) : null,
   ).map((s) => s.key);
   const { [PRESET_FIELD]: _was, ...rest } = mine[at]!.defaults;
   void _was;
   const defaults =
-    pickKey(stati) === pickKey(usual) ? rest : { ...rest, [PRESET_FIELD]: [...stati] };
+    pickKey(preps) === pickKey(usual) ? rest : { ...rest, [PRESET_FIELD]: [...preps] };
   await db.transaction((tx) =>
     rewriteParts(
       tx as unknown as Db,

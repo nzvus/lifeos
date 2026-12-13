@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { MisuraNumber } from "./MisuraNumber";
+import { MeasureNumber } from "./MisuraNumber";
 import { fieldCommit } from "./field-save";
 
 const parse = (raw: string) => {
@@ -10,7 +10,7 @@ const parse = (raw: string) => {
 const field = (value: number, digits?: number) =>
   /value="([^"]*)"/.exec(
     renderToStaticMarkup(
-      <MisuraNumber
+      <MeasureNumber
         value={value}
         shown={null}
         label="Prezzo"

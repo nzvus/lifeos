@@ -15,7 +15,7 @@ import {
   type ReactNode,
 } from "react";
 import type { CriteriaData } from "./Voto";
-import { RowVoto } from "./Box";
+import { RowScore } from "./Box";
 import { ChoiceList, type ChoiceOption, type ChoiceSort } from "./ChoiceList";
 import { factorsBy } from "./StatoTiles";
 import { Glyph } from "./Glyph";
@@ -326,7 +326,7 @@ function Row({
           </span>
           {r.score && !r.href && (
             <span className="k-ivoto" role="cell">
-              <RowVoto score={r.score} />
+              <RowScore score={r.score} />
             </span>
           )}
           {r.href && (
@@ -341,7 +341,7 @@ function Row({
             >
               {/* its cibo's voto on the tile that opens it (Q-184 (a)): three columns kept at 320 */}
               {r.score ? (
-                <RowVoto score={r.score} />
+                <RowScore score={r.score} />
               ) : (
                 <Glyph of={{ place: "libreria" }} decorative />
               )}

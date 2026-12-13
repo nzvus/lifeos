@@ -14,7 +14,7 @@ import type { CheckedLine } from "../entries/check";
 import { addDays, type IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 import {
-  LINE_VOCE,
+  LINE_ENTRY,
   packed,
   purchasesOf,
   readFoodChoices,
@@ -22,14 +22,14 @@ import {
   USED_IN,
   type Pack,
 } from "./catalog";
-import { statiCibo, USE_DAYS, weighed, type FoodChoice } from "./choices";
+import { prepsFood, USE_DAYS, weighed, type FoodChoice } from "./choices";
 import { formatPrices } from "./cost";
 import { eatenWith } from "./states";
 
 /** A pack's lines: in the days uses count, and ever. */
 export type PackUse = { uses: number; all: number };
 
-type Marca = Pick<FoodChoice, "key" | "foodId" | "productId" | "uses" | "life">;
+type Brand = Pick<FoodChoice, "key" | "foodId" | "productId" | "uses" | "life">;
 
 /** The most used of `xs`; level: the first, which is the first made (§130). */
 function mostUsed<T>(xs: readonly T[], use: (x: T) => PackUse): T | undefined {
@@ -53,15 +53,15 @@ function mostUsed<T>(xs: readonly T[], use: (x: T) => PackUse): T | undefined {
 export function usualBrand(
   food: string,
   /** His choices in the order made (`readFoodChoices`). */
-  choices: readonly Marca[],
+  choices: readonly Brand[],
   packs: ReadonlyMap<string, readonly Pick<Pack, "id">[]>,
   packUses: ReadonlyMap<string, PackUse>,
   product?: string | null,
 ): { key: string; product: string; format: string | null } | null {
-  const marche = choices.filter(
+  const brands = choices.filter(
     (c) => c.foodId === food && c.productId && (!product || c.productId === product),
   );
-  const m = mostUsed(marche, (c) => ({ uses: c.uses, all: c.life?.uses ?? c.uses }));
+  const m = mostUsed(brands, (c) => ({ uses: c.uses, all: c.life?.uses ?? c.uses }));
   if (!m?.productId) return null;
   const pack = mostUsed(
     packs.get(m.productId) ?? [],
@@ -84,7 +84,7 @@ export async function readPackUses(
       all: sql<number>`count(*)::int`,
     })
     .from(entryLines)
-    .innerJoin(entries, LINE_VOCE)
+    .innerJoin(entries, LINE_ENTRY)
     .where(and(ownedBy(entryLines, owner), isNotNull(entryLines.formatId), USED_IN))
     .groupBy(entryLines.formatId);
   return new Map(
@@ -126,7 +126,7 @@ export async function onUsualBrand(
   day: IsoDate,
   lines: readonly CheckedLine[],
   choices: readonly FoodChoice[],
-  stati?: readonly (readonly string[] | undefined)[],
+  preps?: readonly (readonly string[] | undefined)[],
 ): Promise<CheckedLine[]> {
   if (!lines.some((l) => l.itemId)) return [...lines];
   const [packs, used] = await Promise.all([
@@ -154,7 +154,7 @@ export async function onUsualBrand(
     ids.length > 0 ? formatPrices(await purchasesOf(db, owner, ids), day) : null;
   return lines.map((l, i) => {
     const x = on[i];
-    const pick = stati?.[i];
+    const pick = preps?.[i];
     // where it landed, else the choice it names (a cibo with no marca still takes its stati)
     const c =
       x?.c ??
@@ -164,7 +164,7 @@ export async function onUsualBrand(
     if (!c) return l;
     const per100 = packed(c, x?.pack, x?.pack ? prices?.get(x.pack.id) : undefined);
     const eaten = pick
-      ? eatenWith(per100, statiCibo(c, by.get(c.foodId ?? "")), pick)
+      ? eatenWith(per100, prepsFood(c, by.get(c.foodId ?? "")), pick)
       : null;
     if (!x && !eaten) return l;
     return {

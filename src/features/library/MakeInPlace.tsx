@@ -25,7 +25,7 @@ export function MakeInPlace({
   query,
   onQuery,
   search,
-  readCibi,
+  readCibi: readFoods,
   onMade,
 }: {
   kind: "cibo" | "pasto";
@@ -45,7 +45,7 @@ export function MakeInPlace({
   const [twinSaid, setTwinSaid] = useState<string | null>(null);
   // the barcode band under the row: shut, by the camera tile, or by digits typed
   const [scan, setScan] = useState<{ camera: boolean; code?: string } | null>(null);
-  const [pastoName, setPastoName] = useState<string | null>(null);
+  const [mealName, setMealName] = useState<string | null>(null);
   const [pickError, setPickError] = useState<string | null>(null);
   if (kind === "pasto")
     return (
@@ -55,25 +55,25 @@ export function MakeInPlace({
         words={{ search, add: W.pasto, name: W.pastoName }}
         // its name kept, then its first cibo in the search's window under the row (as «+ genitore»)
         onMake={async (name) => {
-          setPastoName(name);
+          setMealName(name);
           return false;
         }}
         band={
-          pastoName && (
+          mealName && (
             <div className="k-findwin">
-              {readCibi && (
+              {readFoods && (
                 <LineAddRead
-                  read={readCibi}
+                  read={readFoods}
                   search={W.first}
                   onPick={(c) =>
-                    void make.pasto(pastoName, c.id).then((r) => {
+                    void make.pasto(mealName, c.id).then((r) => {
                       if ("made" in r) {
-                        setPastoName(null);
+                        setMealName(null);
                         onMade(r.made);
                       } else setPickError(r.refused);
                     })
                   }
-                  onClose={() => setPastoName(null)}
+                  onClose={() => setMealName(null)}
                 />
               )}
               {pickError && (

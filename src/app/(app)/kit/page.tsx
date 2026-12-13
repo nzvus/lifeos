@@ -16,8 +16,8 @@ import {
   TREE_MICROS,
   TREE_PLANNED,
   TREE_PROTEIN,
-  TREE_VOTO,
-  VOTO_SAMPLES,
+  TREE_SCORE,
+  SCORE_SAMPLES,
   MEAL_PLAN,
   MEAL_SAMPLE,
   MEAL_SCORE,
@@ -41,14 +41,14 @@ import {
   type BoxEntry,
 } from "@lifeos/kit";
 import { ActionSample } from "./action-sample";
-import { AndamentoSample } from "./andamento-sample";
+import { ProgressSample } from "./andamento-sample";
 import { EditSections } from "./edit-sections";
 import { BarcodeSample } from "./barcode-sample";
 import { ListHeadSample } from "./listhead-sample";
 import { AddTileSection } from "./addtile-sample";
 import { CollectionSection } from "./collection-sample";
 import { ChoiceListSection } from "./choicelist-sample";
-import { StatiSection } from "./stati-sample";
+import { PrepsSection } from "./stati-sample";
 import { ListSection } from "./list-sample";
 import { KinSample } from "./kin-sample";
 import { PacksSample } from "./packs-sample";
@@ -516,7 +516,7 @@ export default async function KitPage({
           own numbers: the Porridge of 9 Nov, his water, and a planned meal (hatched). */}
       <section className="k-section g2" id="voto" aria-label="Il voto aperto">
         <h2>Il voto aperto</h2>
-        {VOTO_SAMPLES.map(([key, label, entry]) => (
+        {SCORE_SAMPLES.map(([key, label, entry]) => (
           <div
             key={key}
             id={"voto-" + key}
@@ -586,7 +586,7 @@ export default async function KitPage({
         <MeasureTree node={TREE_KCAL} />
         <MeasureTree node={TREE_PLANNED} />
         <MeasureTree node={TREE_PROTEIN} />
-        <MeasureTree node={TREE_VOTO} />
+        <MeasureTree node={TREE_SCORE} />
         {TREE_MICROS.map((n) => (
           <MeasureTree key={n.name} node={n} />
         ))}
@@ -648,7 +648,7 @@ export default async function KitPage({
         <ActionSample />
       </section>
 
-      <AndamentoSample />
+      <ProgressSample />
       <EditSections />
 
       <section className="k-section g2" id="codice" aria-label="Il codice a barre">
@@ -667,7 +667,7 @@ export default async function KitPage({
 
       <ChoiceListSection />
 
-      <StatiSection />
+      <PrepsSection />
 
       <ListSection />
 

@@ -91,7 +91,7 @@ export function DayDock({
 }) {
   // taken here, not when the add opens: the phone holds the list from the page's first paint
   const things = useHeld(add?.things ?? NO_HELD);
-  const voti = useHeld(add?.voti ?? NO_HELD);
+  const scores = useHeld(add?.voti ?? NO_HELD);
   const { say, toast } = useToast();
   const [busy, setBusy] = useState<string | null>(null);
   const [edit, setEdit] = useState(false);
@@ -319,7 +319,7 @@ export function DayDock({
                 <AddThings
                   {...add}
                   things={things}
-                  voti={voti}
+                  voti={scores}
                   onClose={shut}
                   onPicked={() => setLow(true)}
                 />

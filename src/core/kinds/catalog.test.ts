@@ -35,8 +35,8 @@ describe("catalog types in the registry (MOD-01, MOD-02)", () => {
   });
 
   it("never shares a key with a voce kind: one registry, one key per type", () => {
-    const voce = new Set(BUILTIN_KINDS.map((k) => k.key));
-    expect(CATALOG_TYPES.filter((t) => voce.has(t.key))).toEqual([]);
+    const entry = new Set(BUILTIN_KINDS.map((k) => k.key));
+    expect(CATALOG_TYPES.filter((t) => entry.has(t.key))).toEqual([]);
   });
 
   it("MOD-21: parentId means one declared thing — levels name a declared parent type", () => {
@@ -78,9 +78,9 @@ describe("catalog types in the registry (MOD-01, MOD-02)", () => {
   });
 
   it("a «Salva come» source is a voce kind (MOD-14)", () => {
-    const voce = new Set(BUILTIN_KINDS.map((k) => k.key));
+    const entry = new Set(BUILTIN_KINDS.map((k) => k.key));
     for (const t of CATALOG_TYPES)
-      if (t.savedFrom) expect(voce.has(t.savedFrom.kind)).toBe(true);
+      if (t.savedFrom) expect(entry.has(t.savedFrom.kind)).toBe(true);
   });
 
   it("finds a stored item's type from its catalog and flags", () => {

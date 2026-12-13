@@ -7,7 +7,7 @@
 import { increments } from "@/core/engines/signals";
 
 type Reading = { id: string; minute: number | null; steps: number | null };
-type Voce = {
+type Entry = {
   id: string;
   minute: number | null;
   status: string;
@@ -16,7 +16,7 @@ type Voce = {
 };
 
 /** The day's done voci of a running total (the registry's `running` field, MOD-02): its readings. */
-export const readingsOf = (items: readonly Voce[]): Reading[] =>
+export const readingsOf = (items: readonly Entry[]): Reading[] =>
   items.flatMap((i) => {
     const f = i.kind.fields.find((x) => x.running);
     if (!f || i.status !== "done") return [];
@@ -24,7 +24,7 @@ export const readingsOf = (items: readonly Voce[]): Reading[] =>
     return [{ id: i.id, minute: i.minute, steps: v == null ? null : Number(v) }];
   });
 
-export function dayReadings(items: readonly Voce[]): {
+export function dayReadings(items: readonly Entry[]): {
   /** A placed reading's step from the one before; the day's first has none (it is its count). */
   stepOf: Map<string, number>;
   /** The reading that speaks for the day: the last placed, else the first with no hour. */

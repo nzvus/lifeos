@@ -38,7 +38,7 @@ const kilos = (load: string | undefined) => {
   return kg > 0 ? kg : 0;
 };
 
-export function serieJudged(
+export function setJudged(
   reps: number | null | undefined,
   plan: number | null | undefined,
   /** The loads as written, done and planned: a serie heavier than planned with fewer reps can
@@ -128,7 +128,7 @@ export function chipMarks(p: Part) {
       : {
           done: s.warmup
             ? (true as const)
-            : (serieJudged(s.reps, plan?.reps, loads(s, plan)) ?? true),
+            : (setJudged(s.reps, plan?.reps, loads(s, plan)) ?? true),
         }),
   }));
 }
@@ -162,7 +162,7 @@ function halvesOf(
     const differ = aim !== null && sx !== aim;
     const half = (n: number | null, shown: number | null): LiveHalf => {
       const j =
-        n !== null && !s.warmup ? serieJudged(n, plan?.reps, loads(s, plan)) : undefined;
+        n !== null && !s.warmup ? setJudged(n, plan?.reps, loads(s, plan)) : undefined;
       return {
         done: n !== null,
         ...(j ? { judged: j } : {}),
@@ -175,7 +175,7 @@ function halvesOf(
 }
 
 /** The lit esercizio's serie as bars, each with the pausa before it. */
-export function serieBars(
+export function setBars(
   p: Part,
   /** The pausa planned after a working serie and after a warm-up; `change`: the change of
    * esercizio planned before its first serie, when a serie of another came before it, and
@@ -216,7 +216,7 @@ export function serieBars(
     const r = done && before != null ? before : null;
     const gapS = r ?? planRest(i);
     const j =
-      done && !s.warmup ? serieJudged(s.reps, plan?.reps, loads(s, plan)) : undefined;
+      done && !s.warmup ? setJudged(s.reps, plan?.reps, loads(s, plan)) : undefined;
     const nth = s.warmup ? W.warm(++w, warm) : W.set(++k, work);
     const halves = halvesOf(s, plan, twoSides);
     // his most reps at this load before today; a serie a tempo has none
@@ -228,7 +228,7 @@ export function serieBars(
     // the keys' number wears the colour the bar would get, only when under the plan
     const keyed =
       next && more.aim
-        ? serieJudged(s.reps, more.aim.reps, {
+        ? setJudged(s.reps, more.aim.reps, {
             done: s.load,
             plan: more.aim.load ?? undefined,
           })

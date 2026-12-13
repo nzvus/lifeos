@@ -5,7 +5,7 @@ import {
   LiveChips,
   LiveHead,
   LiveKeys,
-  LiveSerie,
+  LiveSet,
   LiveSteps,
   LiveViews,
   PairTiles,
@@ -94,7 +94,7 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
 
   it("the serie: done solid and judged, to do hatched, the pausa before each a block (W-107 (8))", () => {
     const html = renderToStaticMarkup(
-      <LiveSerie
+      <LiveSet
         label="Le serie"
         lit={1}
         bars={[
@@ -131,7 +131,7 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
 
   it("his best and the keys under the plan are marks, no number added (Q-432 (a), W-161)", () => {
     const html = renderToStaticMarkup(
-      <LiveSerie
+      <LiveSet
         label="Le serie"
         lit={1}
         bars={[

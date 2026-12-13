@@ -5,8 +5,8 @@
  * to the axis it starts on, so the page still scrolls. What happens next (the server, the toast's
  * Undo) is the day's: this component only says which.
  */
-import { useSessionGround, type SerieActions } from "./serie-fix";
-import type { SeriePart } from "@/features/training/done-set";
+import { useSessionGround, type SetActions } from "./serie-fix";
+import type { SetPart } from "@/features/training/done-set";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
   F,
@@ -17,7 +17,7 @@ import {
   type Drag,
   MealBox,
   PlanBox,
-  type AndamentoData,
+  type AndamentoData as ProgressData,
   type CubeData,
   type TrendData,
   type Fact,
@@ -25,12 +25,12 @@ import {
   type NutrientsData,
   type PlanAction,
 } from "@lifeos/kit";
-import { useStatiRows } from "@/features/box/stati-row";
+import { usePrepsRows } from "@/features/box/stati-row";
 import {
-  marcaOf,
-  marcaOptions,
-  marcaPick,
-  marcaSorts,
+  brandOf,
+  brandOptions,
+  brandPick,
+  brandSorts,
 } from "@/features/box/marca-choice";
 import type { Brands, OnBrand } from "./brands";
 import type { Thing } from "@/core/things/things";
@@ -42,16 +42,16 @@ import {
   hands,
   planBox,
   slotOfField,
-  voceType,
+  entryType,
 } from "@/features/box/plan";
-import { VOCE } from "@/core/engines/view";
+import { ENTRY } from "@/core/engines/view";
 import { CRITERION_SOURCES } from "@/features/food/lines-score";
 import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
 
 import { noteAct, railKey } from "./entry-acts";
-import { useVoceClock, type ClockFor } from "./voce-clock";
-import type { VoceAdvised } from "./advised";
+import { useEntryClock, type ClockFor } from "./voce-clock";
+import type { EntryAdvised } from "./advised";
 import type { Details } from "./details";
 import { STATUS_LABEL, type Status } from "./filter";
 import { stepServings, typedServings } from "./servings";
@@ -63,7 +63,7 @@ export type RowIntent = "done" | "skipped" | "planned" | "remove";
 const REMOVE_AT = 0.35;
 
 /** A stima's misure, as its toast names them (Q-277 (a)). */
-const STIMA_WORDS: Record<string, string> = {
+const ESTIMATE_WORDS: Record<string, string> = {
   kcal: "Kcal",
   protein: "Proteine",
   carbs: "Carboidrati",
@@ -91,12 +91,12 @@ export function EntryRow({
   onNote,
   onAddLine,
   onRemoveLine,
-  cibi = [],
+  cibi: foods = [],
   rankAt,
   brands = {},
   onBrand,
-  serie,
-  onSerieFail,
+  serie: set,
+  onSerieFail: onSetFail,
 }: {
   /** `l0`: a meal's thin macro bars (the boards' L0); `details`: what the open box shows. */
   entry: BoxEntry & {
@@ -118,13 +118,13 @@ export function EntryRow({
      * Its value's tile grown (an assunzione's dose §273, a weigh-in §277): open, its Andamento
      * under the head; the head's tile is its `gauge` shut. The pasto's box (Q-33, §8.4).
      */
-    grown?: AndamentoData | null;
+    grown?: ProgressData | null;
     /** Its members as tiles under the voto (a session's exercises, §283). */
     grownFacts?: Fact[];
     /** An activity's cube in place of the Andamento (PAT-106, §285). */
     cube?: CubeData | null;
     /** Its esercizi's serie by the cube's part key: a done one changed on the cube (W-129 (23)). */
-    serie?: Record<string, SeriePart>;
+    serie?: Record<string, SetPart>;
     /** Its pausa after a warm-up and its change of esercizio, as the gym's card draws them. */
     pauses?: { warmupRestS: number; transitionS: number };
     /** A reach over time, its goal a band, in place of the Andamento (Q-183 (a)). */
@@ -132,7 +132,7 @@ export function EntryRow({
     /** A pasto's lines' cibo voti, by line id (Q-184 (a), VIS-43). */
     lineScores?: Record<string, NonNullable<BoxEntry["score"]>>;
     /** «The advised» hours for each clock it opens (Q-503 (a), Q-505 (A); `advised.ts`). */
-    advised?: VoceAdvised | undefined;
+    advised?: EntryAdvised | undefined;
   };
   status: Status;
   rail?: boolean;
@@ -188,7 +188,7 @@ export function EntryRow({
   brands?: Brands;
   onBrand?: OnBrand;
   /** A done serie's numbers changed on its cube (W-129 (23)), and the words of a refusal. */
-  serie?: SerieActions;
+  serie?: SetActions;
   onSerieFail?: (error: string) => void;
 }) {
   // a finished sessione drawn as the gym draws it, its serie changed in place (W-129 (23))
@@ -198,8 +198,8 @@ export function EntryRow({
     pauses: entry.pauses,
     title: entry.title,
     // only a fatto sessione is changed here; one in corso is the gym's (Q-435 (a))
-    actions: status === "done" ? serie : undefined,
-    failed: (t) => onSerieFail?.(t),
+    actions: status === "done" ? set : undefined,
+    failed: (t) => onSetFail?.(t),
   });
   // the search that adds a cibo to this voce, opened from the table's first row (his §261)
   const [adding, setAdding] = useState(false);
@@ -211,11 +211,11 @@ export function EntryRow({
     const ms = b?.marche ?? [];
     if (!e?.item || !onBrand || (ms.length === 0 && !b?.stati)) return {};
     const cibo = e.item;
-    const value = marcaPick(e.product, e.pack);
+    const value = brandPick(e.product, e.pack);
     const key = (p: string | null) => (p ? cibo + ":" + p : cibo);
     // Q-292 (a): only marca · confezione, each the Elenco's own tile; one builder with a saved
     // pasto's riga in the Elenco (W-146)
-    const options = marcaOptions({ ...b, marche: ms }, value, e.unit);
+    const options = brandOptions({ ...b, marche: ms }, value, e.unit);
     return {
       meta:
         options.find((o) => o.value === value)?.label ?? food.meal.ingredients.noBrand,
@@ -226,14 +226,14 @@ export function EntryRow({
         // a tap saves the riga as eaten after its stati, on the marca it has (Q-332 (a))
         ...(b?.stati
           ? {
-              stati: statiRow(e.id, l.label, b.stati, e.stati, (on, said) =>
+              stati: prepsRow(e.id, l.label, b.stati, e.stati, (on, said) =>
                 onBrand(e.id, l.label, key(e.product), e.pack, on, said, true),
               ),
             }
           : {}),
-        sorts: marcaSorts(),
+        sorts: brandSorts(),
         save: (v) => {
-          const to = marcaOf(v);
+          const to = brandOf(v);
           const label = options.find((o) => o.value === v)?.label ?? "";
           // its stati go with it to the new marca
           return onBrand(e.id, l.label, key(to.product), to.pack, e.stati ?? null, label);
@@ -242,9 +242,9 @@ export function EntryRow({
     };
   };
   // each riga's stati: shown at once, saved by a tap (Q-332 (a))
-  const statiRow = useStatiRows();
+  const prepsRow = usePrepsRows();
   // the clock under the voce: the rail's time or one end of its span (Q-387 (a))
-  const { clockOf, setClock, toggle, grown, clockAt, band } = useVoceClock(
+  const { clockOf, setClock, toggle, grown, clockAt, band } = useEntryClock(
     entry.grown,
     entry.time ?? null,
     !!onEnd,
@@ -300,7 +300,7 @@ export function EntryRow({
     else if (far > REMOVE_AT) rkey?.onClick();
   };
 
-  const type = voceType(entry.type);
+  const type = entryType(entry.type);
   // what every voce has (OBJ-79), each its own tile (VIS-111): stima, origine, contesto; its
   // nota a band
   const about = entry.details?.voce;
@@ -326,7 +326,7 @@ export function EntryRow({
       .map((x) => ({
         // his own tracker's values go under the bare voce's one slot
         slot:
-          type === VOCE
+          type === ENTRY
             ? "field"
             : x.key.startsWith("stima:")
               ? "label"
@@ -520,7 +520,7 @@ export function EntryRow({
                     save: (k: string, n: number) =>
                       onField(
                         "stima:" + (k === "fiber" ? "fibre" : k),
-                        STIMA_WORDS[k] ?? k,
+                        ESTIMATE_WORDS[k] ?? k,
                         n,
                       ),
                   }
@@ -592,14 +592,14 @@ export function EntryRow({
                           edit: food.meal.ingredients.edit,
                           remove: food.meal.ingredients.swipe,
                         }}
-                        {...(onAddLine && cibi.length > 0
+                        {...(onAddLine && foods.length > 0
                           ? { onAdd: () => setAdding((a) => !a) }
                           : {})}
                         finding={
                           adding &&
                           onAddLine && (
                             <LineAdd
-                              cibi={cibi}
+                              cibi={foods}
                               rankAt={rankAt}
                               onPick={(t) => {
                                 setAdding(false);

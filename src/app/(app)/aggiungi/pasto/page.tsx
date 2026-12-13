@@ -50,8 +50,17 @@ export default async function MealPage({
 }) {
   const owner = await requireOwner();
   const db = await getDb();
-  const { giorno, pasto, da, ruolo, ora, cibo, stato, per } = await searchParams;
-  const when = stato === "previsto" || stato === "prima" ? stato : null;
+  const {
+    giorno,
+    pasto: meal,
+    da,
+    ruolo,
+    ora: hour,
+    cibo: food,
+    stato: prep,
+    per,
+  } = await searchParams;
+  const when = prep === "previsto" || prep === "prima" ? prep : null;
   const { clock, roleBounds, timing, day, today } = await addContext(db, owner, giorno);
   const [choices, dayData, targets, micros] = await Promise.all([
     readFoodChoices(db, owner, today),
@@ -67,7 +76,7 @@ export default async function MealPage({
   );
   const recipes = await readRecipeChoices(db, owner, today, choices);
   // `?pasto=<recipe>` (a saved meal's «Registra»): the composer starts with its foods.
-  const from = recipes.find((r) => r.recipeId === pasto);
+  const from = recipes.find((r) => r.recipeId === meal);
   // `?da=<entry>` (a logged meal's «Registra di nuovo»): its foods at today's values.
   const again =
     !from && typeof da === "string" && UUID.test(da)
@@ -80,12 +89,12 @@ export default async function MealPage({
       ? repeatLines(again.lines, new Set(choices.map((c) => c.key)))
       : null;
   // `?cibo=<food>` (⊕'s search): the composer starts with that food.
-  const one = !from && !again ? choices.find((c) => c.key === cibo) : undefined;
+  const one = !from && !again ? choices.find((c) => c.key === food) : undefined;
   const asked = typeof ruolo === "string" && ROLES.has(ruolo) ? ruolo : null;
   // «Registra di nuovo» keeps a chosen role; one taken from the time follows the new time.
   const role =
     (again?.values["roleSource"] === "auto" ? undefined : again?.values["role"]) ?? asked;
-  const at = typeof ora === "string" && /^\d{2}:\d{2}$/.test(ora) ? ora : null;
+  const at = typeof hour === "string" && /^\d{2}:\d{2}$/.test(hour) ? hour : null;
   const now = F.time(localParts(new Date(), clock.timeZone).minute);
   return (
     <Composer

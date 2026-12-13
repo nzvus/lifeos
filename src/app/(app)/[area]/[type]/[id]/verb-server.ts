@@ -19,8 +19,8 @@ import {
   binBack,
   binBrand,
   binPack,
-  newCibo,
-  newCiboFromCode,
+  newFood,
+  newFoodFromCode,
   estimateSet,
   setPack,
   packPrice,
@@ -31,17 +31,17 @@ import {
   kinDetach,
   kinLinkNear,
   kinStep,
-  newPasto,
-  pastoFood,
-  pastoFoodBrand,
-  pastoFoodStati,
+  newMeal,
+  mealFood,
+  mealFoodBrand,
+  mealFoodPreps,
 } from "./kin-actions";
-import { pastoStati } from "./pasto-stati";
+import { mealPreps } from "./pasto-stati";
 import { logNow, removeEntry } from "@/app/(app)/oggi/[[...day]]/actions";
 import { exerciseView } from "./exercise-view";
 import { foodView } from "./food-view";
 import { routineView } from "./routine-view";
-import { lineCibi } from "./line-cibi";
+import { lineFoods } from "./line-cibi";
 
 export const VERB_SERVER = {
   run: objectVerb,
@@ -52,20 +52,20 @@ export const VERB_SERVER = {
   rename: objectRename,
   exercise: { view: exerciseView },
   routine: { view: routineView },
-  food: { view: foodView, lines: lineCibi },
+  food: { view: foodView, lines: lineFoods },
   kin: {
     step: kinStep,
     addParent: kinAddParent,
     addChild: kinAddChild,
     detach: kinDetach,
     linkNear: kinLinkNear,
-    food: pastoFood,
-    brand: pastoFoodBrand,
-    stati: pastoFoodStati,
-    statiOf: pastoStati,
+    food: mealFood,
+    brand: mealFoodBrand,
+    stati: mealFoodPreps,
+    statiOf: mealPreps,
   },
   log: { now: logNow, remove: removeEntry },
-  make: { cibo: newCibo, ciboFromCode: newCiboFromCode, pasto: newPasto },
+  make: { cibo: newFood, ciboFromCode: newFoodFromCode, pasto: newMeal },
   brand: {
     add: addBrand,
     addPack,

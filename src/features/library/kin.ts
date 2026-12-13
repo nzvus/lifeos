@@ -20,17 +20,17 @@ const line = (partItemId: string, quantity: string | number): Part => ({
   defaults: {},
 });
 
-export function pastoKin(recipes: readonly RecipeChoice[]): Map<string, MealKin> {
-  const pasti = recipes
+export function mealKin(recipes: readonly RecipeChoice[]): Map<string, MealKin> {
+  const meals = recipes
     .filter((r) => r.estimate === undefined)
     .map((r) => ({
       id: r.recipeId,
       own: (r.parents ?? []).map((p) => line(p.id, p.k)),
       foods: r.parts.map((p) => line(p.key, p.quantity)),
     }));
-  const up = kinship(pasti);
+  const up = kinship(meals);
   const down = childrenOf(up);
-  const offers = nearKin(pasti, up);
+  const offers = nearKin(meals, up);
   const name = new Map(recipes.map((r) => [r.recipeId, r.name]));
   const named = (xs: readonly { id: string; k: number; stored: boolean }[] = []) =>
     xs.flatMap((x) => {
@@ -38,7 +38,7 @@ export function pastoKin(recipes: readonly RecipeChoice[]): Map<string, MealKin>
       return n ? [{ ...x, name: n }] : [];
     });
   return new Map(
-    pasti.map((p) => [
+    meals.map((p) => [
       p.id,
       {
         parents: named(up.get(p.id)),

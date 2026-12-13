@@ -12,7 +12,7 @@ import { readEntryWithDays } from "@/core/entries";
 import { logicalDay } from "@/core/engines/time";
 import { readExerciseLog, readExercises } from "@/core/training";
 import { cubeOfExercise } from "@/features/training/session-cube";
-import { readExerciseVoti, readSessionViews } from "@/features/training/session-score";
+import { readExerciseScores, readSessionViews } from "@/features/training/session-score";
 import type { ExerciseView } from "@/features/objects/use-object-verbs";
 
 export async function exerciseView(
@@ -30,11 +30,11 @@ export async function exerciseView(
   if (!id) return null;
   const read = await readEntryWithDays(db, owner, id, { known });
   if (!read) return null;
-  const [views, voti] = await Promise.all([
+  const [views, scores] = await Promise.all([
     readSessionViews(db, owner, [read.item], known),
     // the whole catalog, as the row's: its timing is learned from every esercizio (one truth)
     readExercises(db, owner).then((all) =>
-      readExerciseVoti(
+      readExerciseScores(
         db,
         owner,
         all,
@@ -47,13 +47,13 @@ export async function exerciseView(
   const v = views.get(read.item.id);
   if (!v) return null;
   const cube = cubeOfExercise(v.cube, exerciseId);
-  const mine = voti.get(exerciseId) ?? [];
-  const voto = mine.find((x) => x.sessionId === id)?.score ?? null;
+  const mine = scores.get(exerciseId) ?? [];
+  const score = mine.find((x) => x.sessionId === id)?.score ?? null;
   const key = cube?.parts[0]?.key;
   const part = key ? v.serie[key] : undefined;
   return {
     day: read.item.day,
-    voto,
+    voto: score,
     // the same sessione as the gym draws it (W-129 (24)): its one part's serie
     ground:
       cube && key && part ? { cube, serie: { [key]: part }, pauses: v.pauses } : null,

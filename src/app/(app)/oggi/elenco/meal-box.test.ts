@@ -80,7 +80,7 @@ describe("each marca read against the best of the others (VIS-113)", () => {
 
 // Q-410 (a), FD-96: the Elenco reads a saved pasto after each riga's preset stati (totals = parts)
 describe("a pasto read after its righe's preset stati (Q-410 (a), FD-96)", () => {
-  const patate: FoodChoice = {
+  const potatoes: FoodChoice = {
     key: "p",
     foodId: "p",
     productId: null,
@@ -93,15 +93,15 @@ describe("a pasto read after its righe's preset stati (Q-410 (a), FD-96)", () =>
     uses: 0,
     lastQty: null,
   };
-  const by = new Map([[patate.key, patate]]);
+  const by = new Map([[potatoes.key, potatoes]]);
   const refs = { targets: null, micros: [], estimates: new Map() };
-  const box = (stati?: string[]) =>
+  const box = (preps?: string[]) =>
     mealBox(
       {
         key: "recipe:b",
         recipeId: "b",
         name: "Purè",
-        parts: [{ key: "p", quantity: "200", ...(stati ? { stati } : {}) }],
+        parts: [{ key: "p", quantity: "200", ...(preps ? { stati: preps } : {}) }],
         uses: 0,
       } satisfies RecipeChoice,
       by,

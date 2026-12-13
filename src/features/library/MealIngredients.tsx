@@ -10,13 +10,13 @@
 import { useEffect, useState, type ComponentProps } from "react";
 import { F, IngredientTable, MealBox, type IngredientRow } from "@lifeos/kit";
 import {
-  marcaOf,
-  marcaOptions,
-  marcaPick,
-  marcaSorts,
-  type MarcaChoices,
+  brandOf,
+  brandOptions,
+  brandPick,
+  brandSorts,
+  type BrandChoices,
 } from "@/features/box/marca-choice";
-import { RICETTA, useStatiRows, type StatiOf } from "@/features/box/stati-row";
+import { RICETTA, usePrepsRows, type PrepsOf } from "@/features/box/stati-row";
 import { LineAddRead, type ReadLines } from "@/features/add/LineAdd";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food } from "@/i18n/food";
@@ -79,9 +79,9 @@ export function mealPrice(ingredients: Groups): {
 }
 
 /** A pasto's stati in its Elenco box: its cibi's, read on open, and each riga's pick held. */
-type PastoStati = {
-  statiOf: Record<string, StatiOf>;
-  row: ReturnType<typeof useStatiRows>;
+type MealPreps = {
+  statiOf: Record<string, PrepsOf>;
+  row: ReturnType<typeof usePrepsRows>;
 };
 
 /**
@@ -104,21 +104,21 @@ export function PastoBox({
   table?: Omit<ComponentProps<typeof MealIngredients>, "stati" | "id" | "ingredients">;
 }) {
   const [open, setOpen] = useState(false);
-  const [statiOf, setStatiOf] = useState<Record<string, StatiOf>>({});
-  const row = useStatiRows();
-  const setStati = server?.stati;
-  const readStati = setStati ? server.statiOf : undefined;
+  const [prepsOf, setPrepsOf] = useState<Record<string, PrepsOf>>({});
+  const row = usePrepsRows();
+  const setPreps = server?.stati;
+  const readPreps = setPreps ? server.statiOf : undefined;
   const own = groups ? ingredientLines(groups).filter((l) => l.parents.length === 0) : [];
   // what the read rests on: its own righe and their presets
   const stamp = own.map((l) => l.f.key + "=" + (l.f.stati?.join("+") ?? "")).join(",");
   useEffect(() => {
-    if (!open || !readStati || !stamp) return;
+    if (!open || !readPreps || !stamp) return;
     let live = true;
-    void readStati(id).then((s) => live && setStatiOf(s));
+    void readPreps(id).then((s) => live && setPrepsOf(s));
     return () => {
       live = false;
     };
-  }, [id, open, stamp, readStati]);
+  }, [id, open, stamp, readPreps]);
   return (
     <MealBox
       {...box}
@@ -130,7 +130,7 @@ export function PastoBox({
                 {...table}
                 id={id}
                 ingredients={groups}
-                stati={{ statiOf, row }}
+                stati={{ statiOf: prepsOf, row }}
               />
             ),
           }
@@ -142,14 +142,14 @@ export function PastoBox({
 export function MealIngredients({
   id,
   ingredients,
-  readCibi,
+  readCibi: readFoods,
   server,
   brandsOf,
   said,
-  stati,
+  stati: preps,
 }: {
   /** Its cibi's stati and each riga's pick, held by its box (`PastoBox`); none: no stati. */
-  stati?: PastoStati;
+  stati?: MealPreps;
   /** «Salvato · Annulla» after a change, its undo given (PAT-13, PAT-21). */
   said?: (undo: () => void) => void;
   id: string;
@@ -157,13 +157,13 @@ export function MealIngredients({
   /** The cibi «+» offers, read when it opens (`LineAdd`, PAT-109); none: no «+». */
   readCibi?: ReadLines | undefined;
   /** Each cibo's marche by its id, for a line's marca held (his §311, Q-51 (a)). */
-  brandsOf?: ReadonlyMap<string, MarcaChoices>;
+  brandsOf?: ReadonlyMap<string, BrandChoices>;
   server: NonNullable<VerbServer["kin"]>;
 }) {
   const [adding, setAdding] = useState(false);
   const lines = ingredientLines(ingredients);
-  const statiOf = stati?.statiOf ?? {};
-  const statiRow = stati?.row;
+  const prepsOf = preps?.statiOf ?? {};
+  const prepsRow = preps?.row;
   const priced = lines.reduce((a, l) => a + (lineCents(l) ?? 0), 0);
   const rows: IngredientRow[] = lines.map((l) => {
     const total = totalOf(l);
@@ -220,13 +220,13 @@ export function MealIngredients({
     const [cibo, product] = l.f.key.split(":") as [string, string | undefined];
     const b = brandsOf?.get(cibo) ?? { marche: [] };
     const brand = server.brand;
-    const setStati = server.stati;
-    const st = setStati && statiRow ? statiOf[cibo] : undefined;
+    const setPreps = server.stati;
+    const st = setPreps && prepsRow ? prepsOf[cibo] : undefined;
     if (!brand || (b.marche.length === 0 && !st) || l.parents.length > 0) return {};
     const was = l.f.pack?.id ?? null;
-    const value = marcaPick(product ?? null, was);
+    const value = brandPick(product ?? null, was);
     // the day's own tiles, by the day's own builder (W-146: one code in both places)
-    const options = marcaOptions(b, value, l.f.unit);
+    const options = brandOptions(b, value, l.f.unit);
     return {
       meta: options.find((o) => o.value === value)?.label ?? w.noBrand,
       metaChoose: {
@@ -235,23 +235,23 @@ export function MealIngredients({
         options,
         // its preset stati under the choices: a tap saves it on the pasto's line with no toast, a
         // second tap undoes it (Q-410 (a), PAT-113)
-        ...(st && setStati && statiRow
+        ...(st && setPreps && prepsRow
           ? {
               // the ricetta's own kind only: how each riga is made (Q-456 (a))
-              stati: statiRow(
+              stati: prepsRow(
                 l.f.key,
                 l.f.name,
                 st,
                 l.f.stati,
                 async (on) =>
-                  (await setStati(id, l.f.key, on)) ? null : food.brands.gone,
+                  (await setPreps(id, l.f.key, on)) ? null : food.brands.gone,
                 RICETTA,
               ),
             }
           : {}),
-        sorts: marcaSorts(),
+        sorts: brandSorts(),
         save: async (v) => {
-          const { product: p, pack: f } = marcaOf(v);
+          const { product: p, pack: f } = brandOf(v);
           if (!(await brand(id, l.f.key, p, f))) return food.brands.gone;
           // «Annulla»: the line, now under the new marca and pack, goes back to the old ones
           said?.(() => void brand(id, p ? cibo + ":" + p : cibo, product ?? null, was));
@@ -264,12 +264,12 @@ export function MealIngredients({
     <IngredientTable
       rows={rows}
       words={{ add: w.add, edit: w.edit, remove: w.swipe, open: w.open }}
-      {...(readCibi ? { onAdd: () => setAdding((a) => !a) } : {})}
+      {...(readFoods ? { onAdd: () => setAdding((a) => !a) } : {})}
       finding={
         adding &&
-        readCibi && (
+        readFoods && (
           <LineAddRead
-            read={readCibi}
+            read={readFoods}
             onPick={(c) => {
               setAdding(false);
               void server.food(id, c.id, "usual");

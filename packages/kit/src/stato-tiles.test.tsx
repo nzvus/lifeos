@@ -1,11 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { StatoTiles } from "./StatoTiles";
+import { PrepTiles } from "./StatoTiles";
 
 describe("StatoTiles — one look for every stato (PAT-113)", () => {
   it("a stato not takeable yet wears the kit's disabled look, never pressed (Q-343 (a))", () => {
     const html = renderToStaticMarkup(
-      <StatoTiles
+      <PrepTiles
         label="Stato di Pranzo"
         options={[
           {
@@ -44,7 +44,7 @@ describe("StatoTiles — one look for every stato (PAT-113)", () => {
   it("more than three are squares, each named for a screen reader; three keep their names (W-147, Q-413 (A))", () => {
     const row = (keys: string[], lens = false) =>
       renderToStaticMarkup(
-        <StatoTiles
+        <PrepTiles
           label="Stato di Patate"
           options={keys.map(opt)}
           value={["lessato"]}
@@ -68,7 +68,7 @@ describe("StatoTiles — one look for every stato (PAT-113)", () => {
 describe("StatoTiles — a tile held (PAT-113; his W-165, W-166, W-141 M3)", () => {
   it("a tile with a hold is the kit's held tile; a start bought raw is only its lock", () => {
     const html = renderToStaticMarkup(
-      <StatoTiles
+      <PrepTiles
         label="Stato di Carote"
         lens
         options={[

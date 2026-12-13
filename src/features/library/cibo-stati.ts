@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { factorsBy } from "@lifeos/kit";
 import { RS_OWN } from "@/core/food/states";
-import { statiTiles, type StatiEdit, type StatiOf } from "@/features/box/stati-row";
+import { prepsTiles, type PrepsEdit, type PrepsOf } from "@/features/box/stati-row";
 import { food as foodWords } from "@/i18n/food";
 
 const W = foodWords.brands;
@@ -14,15 +14,15 @@ const W = foodWords.brands;
  * after it, its factor beside each micro; a hold types the cibo's own, for every pasto using it
  * (a marca's stati are its cibo's).
  */
-export function useCiboStati(
+export function useFoodPreps(
   name: string,
-  st: StatiOf | undefined,
-  save: (stato: string, micro: string, kept: number) => Promise<string | null> | null,
-  edit?: StatiEdit,
+  st: PrepsOf | undefined,
+  save: (prep: string, micro: string, kept: number) => Promise<string | null> | null,
+  edit?: PrepsEdit,
 ) {
   const [on, setOn] = useState<readonly string[]>([]);
   if (!st) return null;
-  const tiles = statiTiles(name, st, on, setOn, true, edit);
+  const tiles = prepsTiles(name, st, on, setOn, true, edit);
   const key = on[0];
   const o = st.options.find((x) => x.key === key);
   // his own for this cibo, marked (underlined) beside the micro

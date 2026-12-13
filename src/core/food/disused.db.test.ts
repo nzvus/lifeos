@@ -41,7 +41,7 @@ describe("a cibo's and a pasto's life rides on the read of their uses (MOD-20)",
       ids[name] = r!.id;
       return r!.id;
     };
-    const avena = await item("food", "Avena");
+    const oats = await item("food", "Avena");
     const cumino = await item("food", "Cumino");
     const tahina = await item("food", "Tahina");
     const lidl = await item("product", "Lidl", tahina);
@@ -49,7 +49,7 @@ describe("a cibo's and a pasto's life rides on the read of their uses (MOD-20)",
     const porridge = await item("recipe", "Porridge");
     const gp = await item("recipe", "GP melone");
     await db.insert(s.catalogParts).values([
-      { userId: a.id, itemId: porridge, position: 0, partItemId: avena, quantity: "50" },
+      { userId: a.id, itemId: porridge, position: 0, partItemId: oats, quantity: "50" },
       { userId: a.id, itemId: gp, position: 0, partItemId: cumino, quantity: "1" },
     ]);
     const meal = async (
@@ -89,7 +89,7 @@ describe("a cibo's and a pasto's life rides on the read of their uses (MOD-20)",
       "2026-12-01",
       "2026-12-03",
     ])
-      await meal(day, porridge, [[avena]]);
+      await meal(day, porridge, [[oats]]);
     await meal("2026-09-29", null, [[tahina, lidl]]);
   });
   afterAll(() => close());

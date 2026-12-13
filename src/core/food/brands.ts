@@ -110,19 +110,19 @@ export function overBrands(
     }
   }
   const want = new Set(asked);
-  for (const [cibo, of] of marche) {
-    if (!want.has(cibo)) continue;
+  for (const [food, of] of marche) {
+    if (!want.has(food)) continue;
     const list = [...of.entries()];
     const mean = brandMean(
       list.map(([id, m]) => ({ per100: m.per100, uses: uses.get(id) ?? 0 })),
     )!;
-    values.set(cibo, { ...values.get(cibo), ...mean.per100 });
+    values.set(food, { ...values.get(food), ...mean.per100 });
     const from: Record<string, string> = {};
     for (const f of Object.keys(mean.per100)) {
       const have = list.filter(([, m]) => m.per100[f] !== undefined);
       from[f] = have.length === 1 ? have[0]![1].from[f]! : "brands:" + have.length;
     }
-    sources.set(cibo, { ...sources.get(cibo), ...from });
+    sources.set(food, { ...sources.get(food), ...from });
   }
   for (const id of [...values.keys()]) if (!want.has(id)) values.delete(id);
   for (const id of [...sources.keys()]) if (!want.has(id)) sources.delete(id);

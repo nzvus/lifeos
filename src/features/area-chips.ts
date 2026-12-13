@@ -11,7 +11,7 @@ import { AREA_HREF, areaOf, type FilteredPlace } from "./places";
 
 const ORDER: readonly Area[] = ["oggi", "cibo", "corpo", "mente", "soldi"];
 /** The areas with a voce type he is offered. */
-const OF_VOCI = new Set<string | null>(
+const OF_ENTRIES = new Set<string | null>(
   kindRegistry()
     .all.filter((k) => !k.away && !k.child)
     .map((k) => areaOf(k.domain)),
@@ -26,7 +26,7 @@ export const areasIn = (place: FilteredPlace | ""): Area[] =>
   ORDER.filter((a) =>
     place === "elenco"
       ? a !== "oggi" && OF_THINGS.has(a)
-      : a === "oggi" || OF_VOCI.has(a),
+      : a === "oggi" || OF_ENTRIES.has(a),
   );
 
 /** The chips' links: the same place for each area; `rest` keeps a day (`/2026-11-05`). */

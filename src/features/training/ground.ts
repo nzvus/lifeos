@@ -9,7 +9,7 @@
 import { useState } from "react";
 import type { CubeData, LiveGround } from "@lifeos/kit";
 import { training } from "@/i18n/training";
-import type { SeriePart } from "./done-set";
+import type { SetPart } from "./done-set";
 import { gymCard } from "./GymK";
 import { liveChips, restPlan } from "./gym-k";
 
@@ -18,14 +18,14 @@ const W = training.gym;
 /** What a box needs of a sessione to draw the gym's ground (`readSessionViews`). */
 export type GroundView = {
   cube: CubeData;
-  serie: Record<string, SeriePart>;
+  serie: Record<string, SetPart>;
   pauses: { warmupRestS: number; transitionS: number };
 };
 
 /** The esercizi's chips of a ground: the one shown lit, a tap shows another (the day's too). */
 export function groundChips(
   cube: CubeData,
-  all: readonly SeriePart[],
+  all: readonly SetPart[],
   at: number,
   pick: (at: number) => void,
 ): NonNullable<LiveGround["chips"]> {
@@ -52,7 +52,7 @@ export function readGround(
 ): LiveGround | null {
   const parts = v.cube.parts.map((p) => v.serie[p.key]);
   if (parts.length === 0 || parts.some((p) => !p)) return null;
-  const all = parts as SeriePart[];
+  const all = parts as SetPart[];
   const i = Math.min(at, all.length - 1);
   const x = all[i]!;
   return {

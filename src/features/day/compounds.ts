@@ -29,7 +29,7 @@ import { caffeineBedRange, levelAt, LEVEL_WORDS } from "@/core/engines/targets";
 import { lineTotals } from "@/core/food/totals";
 import { addDays, localParts, type IsoDate } from "@/core/engines/time";
 import { isEaten } from "@/core/kinds";
-import type { AndamentoData, TrendData } from "@lifeos/kit";
+import type { AndamentoData as ProgressData, TrendData } from "@lifeos/kit";
 
 export type CompoundContext = {
   compounds: ReadonlyMap<string, Record<string, string>>;
@@ -173,7 +173,7 @@ function caffeineNotes(
  * nothing else: no meta line, no pills, no «Composti» (each fact once, §272 (1)).
  * Only for a voce with no energy (a meal's compounds stay its pills).
  */
-export type IntakeDose = { gauge: NonNullable<BoxEntry["gauge"]>; at: AndamentoData };
+export type IntakeDose = { gauge: NonNullable<BoxEntry["gauge"]>; at: ProgressData };
 
 export function intakeDose(i: DayItem, ctx: CompoundContext): IntakeDose | null {
   const c = compoundsOf(i, ctx.compounds);

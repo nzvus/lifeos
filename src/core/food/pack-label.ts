@@ -4,10 +4,10 @@
  * marca); typed equal, its own is removed and it follows the marca again.
  */
 export function packOwnValue(
-  marca: Readonly<Record<string, number>>,
+  brand: Readonly<Record<string, number>>,
   field: string,
   typed: number,
 ): number | null {
-  const m = marca[field];
+  const m = brand[field];
   return m !== undefined && Math.abs(m - typed) < 1e-9 ? null : typed;
 }

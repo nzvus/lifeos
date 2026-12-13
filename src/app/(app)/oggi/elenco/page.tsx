@@ -7,7 +7,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { areasIn } from "@/features/area-chips";
-import { ELENCO_COOKIE } from "@/features/library/elenco-cookie";
+import { LIBRARY_COOKIE } from "@/features/library/elenco-cookie";
 
 const MOVED: Record<string, string> = {
   cibi: "/cibo/elenco",
@@ -15,14 +15,14 @@ const MOVED: Record<string, string> = {
   esercizi: "/corpo/elenco",
 };
 
-export default async function ElencoPage({
+export default async function LibraryPage({
   searchParams,
 }: {
   searchParams: Promise<{ vista?: string | string[] }>;
 }) {
   const asked = (await searchParams).vista;
   if (typeof asked === "string" && MOVED[asked]) redirect(MOVED[asked]);
-  const last = (await cookies()).get(ELENCO_COOKIE)?.value;
+  const last = (await cookies()).get(LIBRARY_COOKIE)?.value;
   const areas: readonly string[] = areasIn("elenco");
   redirect("/" + (last && areas.includes(last) ? last : areas[0]!) + "/elenco");
 }

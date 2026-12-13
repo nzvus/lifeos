@@ -41,7 +41,7 @@ export function rowValue(i: DayItem): string | null {
   return F.n(Number(raw), 0) + "/" + field.scale;
 }
 
-export function voceGrown(
+export function entryGrown(
   i: DayItem,
   /** The field's readings of the `SPAN` days up to the day, any order. */
   history: readonly Reading[],

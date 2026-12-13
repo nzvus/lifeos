@@ -10,7 +10,7 @@
  * «Annulla» (content.md §4). A removed row leaves at once and comes back if
  * the server says no.
  */
-import type { SerieActions } from "./serie-fix";
+import type { SetActions } from "./serie-fix";
 import type { CheckedLine, LineBrand } from "@/core/entries";
 import { food } from "@/i18n/food";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -100,11 +100,11 @@ export type DayActions = PlanLog & {
     lineId: string,
     key: string,
     format: string | null,
-    stati?: readonly string[] | null,
+    preps?: readonly string[] | null,
   ) => Promise<LineBrand | null>;
   putLineBrand?: (id: string, lineId: string, line: LineBrand) => Promise<boolean>;
   /** A sessione's serie changed on its cube, its times kept (W-129 (23), ACT-13, TR-13). */
-  serie?: SerieActions;
+  serie?: SetActions;
   /** One stored number of a voce changed on its tile (his §311): answers the one it had. */
   setVoceNum?: (
     id: string,
@@ -145,7 +145,7 @@ export function DayView({
   fromPlan = [],
   arrived = null,
   clock,
-  cibi: heldCibi,
+  cibi: heldFoods,
   brands: heldBrands,
   add,
 }: {
@@ -176,9 +176,9 @@ export function DayView({
     roles: string[];
   };
 }) {
-  const cibi = useHeld(heldCibi ?? NO_HELD);
+  const foods = useHeld(heldFoods ?? NO_HELD);
   const things = useHeld(add?.things ?? NO_HELD);
-  const voti = useHeld(add?.voti ?? NO_HELD);
+  const scores = useHeld(add?.voti ?? NO_HELD);
   const allRows = useHeld(heldRows);
   const allUntimed = useHeld(heldUntimed);
   const water = useHeld(heldWater ?? NO_HELD)[0] ?? null;
@@ -323,13 +323,13 @@ export function DayView({
     name: string,
     key: string,
     format: string | null,
-    stati: readonly string[] | null,
+    preps: readonly string[] | null,
     label: string,
     quiet = false,
   ): Promise<string | null> => {
     if (!actions.setLineBrand || !actions.putLineBrand) return null;
     const was = await actions
-      .setLineBrand(r.id, lineId, key, format, stati)
+      .setLineBrand(r.id, lineId, key, format, preps)
       .catch(() => null);
     if (was === null) return food.brands.gone;
     // a stato's tap: the tile says it, a second tap undoes it; a toast over the box's rows for
@@ -343,7 +343,7 @@ export function DayView({
   };
   // what an open voce changes in place, the same on the timed and the untimed rows
   const lineEdits = (r: Row & { minute?: number }) => ({
-    cibi,
+    cibi: foods,
     // its cibi ranked for its own time, an untimed voce for now
     ...(r.minute !== undefined ? { rankAt: r.minute % 1440 } : {}),
     ...(actions.addLine && actions.removeLine
@@ -576,7 +576,7 @@ export function DayView({
           <AddThings
             {...add}
             things={things}
-            voti={voti}
+            voti={scores}
             rankAt={mid % 1440}
             at={mid}
             onShut={shut}

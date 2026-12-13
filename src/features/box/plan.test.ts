@@ -14,7 +14,7 @@ import {
   planBox,
   slotOfField,
   unplanned,
-  voceType,
+  entryType,
 } from "./plan";
 
 const nutrients = { macros: [{ key: "protein" as const, v: 13 }] };
@@ -190,8 +190,8 @@ describe("a line as planned, by rule (PAT-108, MOD-58)", () => {
       expect(odd("trip", slot, shape), slot).toBeNull();
     expect(hands("food")["note"]).toBeUndefined();
     // his own tracker: checked as the bare voce
-    expect(voceType("my_tracker")).toBe("voce");
-    expect(voceType("steps")).toBe("steps");
+    expect(entryType("my_tracker")).toBe("voce");
+    expect(entryType("steps")).toBe("steps");
     expect(planBox("voce", { facts: at("field", [tile("x")]) }).facts).toEqual([
       tile("x"),
     ]);

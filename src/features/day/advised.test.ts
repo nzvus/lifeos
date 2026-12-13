@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import type { DayItem } from "@/core/day";
 import { kindRegistry } from "@/core/kinds";
-import { dayAnchors, voceAdvised } from "./advised";
+import { dayAnchors, entryAdvised } from "./advised";
 
 const t = (hhmm: string, day = "2026-12-10") => new Date(`${day}T${hhmm}:00+01:00`);
 const kinds = kindRegistry();
@@ -33,7 +33,7 @@ const a = dayAnchors(t("06:30"), usualBed, [pull]);
 const compounds = new Map([["caffe", { caffeine: "107" }]]);
 const hm = (m: number) =>
   `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
-const said = (v: ReturnType<typeof voceAdvised>) =>
+const said = (v: ReturnType<typeof entryAdvised>) =>
   Object.fromEntries(
     Object.entries(v ?? {}).map(([k, ss]) => [
       k,
@@ -53,27 +53,27 @@ describe("Q-505 (A) each voce's advised hours on his 10 Dec, from the page's own
       start: t("09:45"),
       lines: [line("porridge", "100", { kcal: "533", protein: "31.3" })],
     });
-    expect(said(voceAdvised(porridge, a, compounds, "Europe/Rome"))).toEqual({
+    expect(said(entryAdvised(porridge, a, compounds, "Europe/Rome"))).toEqual({
       time: ["06:30–07:35 stima", "08:33–10:33", "06:30–22:43 stima"],
     });
   });
   it("a protein snack (Q-504 (a)) reads the hour before bed only", () => {
-    const merluzzo = item("meal", {
+    const cod = item("meal", {
       lines: [line("merluzzo", "100", { kcal: "262", protein: "38.3" })],
     });
-    expect(said(voceAdvised(merluzzo, a, compounds, "Europe/Rome"))).toEqual({
+    expect(said(entryAdvised(cod, a, compounds, "Europe/Rome"))).toEqual({
       time: ["23:43–00:43"],
     });
   });
   it("a coffee (107 mg) until bed − 9 h; the sonno's wake on its own bed (B); its start none", () => {
-    const caffe = item("intake", { lines: [line("caffe", "100")] });
-    expect(said(voceAdvised(caffe, a, compounds, "Europe/Rome"))).toEqual({
+    const coffee = item("intake", { lines: [line("caffe", "100")] });
+    expect(said(entryAdvised(coffee, a, compounds, "Europe/Rome"))).toEqual({
       time: ["06:30–15:43"],
     });
     const night = item("sleep", { start: t("00:00"), end: t("06:30") });
-    expect(said(voceAdvised(night, a, compounds, "Europe/Rome"))).toEqual({
+    expect(said(entryAdvised(night, a, compounds, "Europe/Rome"))).toEqual({
       end: ["07:00–09:00"],
     });
-    expect(voceAdvised(item("steps"), a, compounds, "Europe/Rome")).toBeUndefined();
+    expect(entryAdvised(item("steps"), a, compounds, "Europe/Rome")).toBeUndefined();
   });
 });

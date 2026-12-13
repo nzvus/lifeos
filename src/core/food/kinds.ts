@@ -12,15 +12,15 @@
 import Big from "big.js";
 import { asWeighed, EDIBLE_FIELD } from "./edible";
 import {
-  applyStati,
-  hasLineStati,
+  applyPreps,
+  hasLinePreps,
   measuredFor,
   NAME_FIELD,
   ownOf,
   ownOver,
   START_FIELD,
   startOf,
-  statiOfLine,
+  prepsOfLine,
 } from "./states";
 
 export type Macro = "protein" | "carbs" | "fat" | "fibre";
@@ -49,27 +49,27 @@ export function lineEstimates(
   estimates: ReadonlyMap<string, Record<string, string>>,
   eaten = false,
 ): Record<string, string> | undefined {
-  const cibo = l.itemId ? estimates.get(l.itemId) : undefined;
-  const marca = l.productId ? estimates.get(l.productId) : undefined;
-  const est = marca ? { ...cibo, ...marca } : cibo;
+  const food = l.itemId ? estimates.get(l.itemId) : undefined;
+  const brand = l.productId ? estimates.get(l.productId) : undefined;
+  const est = brand ? { ...food, ...brand } : food;
   // per 100 g as weighed: its «parte edibile» (FD-09), resolved like any field, marca over cibo;
   // «eaten»: per 100 g eaten, as its own box shows and edits them
   if (!est || eaten) return est;
   // a riga with its stati: as eaten after them — the share it keeps, the micros each keeps; the
   // resistant starch is in its snapshot's fibre, split here by the kinds' shares
-  if (l.values && hasLineStati(l.values))
-    return applyStati(
+  if (l.values && hasLinePreps(l.values))
+    return applyPreps(
       est,
       est["group"] ?? "-",
-      statiOfLine(
+      prepsOfLine(
         l.values,
         est["group"],
         // a study's factors for this very food under his own (Q-449 (a)); the name is the cibo's
         ownOver(
           measuredFor(
-            cibo?.[NAME_FIELD],
+            food?.[NAME_FIELD],
             est["group"],
-            startOf(cibo?.[NAME_FIELD] ?? "", cibo?.[START_FIELD]),
+            startOf(food?.[NAME_FIELD] ?? "", food?.[START_FIELD]),
           ),
           ownOf(est),
         ),

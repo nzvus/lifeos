@@ -21,7 +21,7 @@ import { compoundsOf, type CompoundContext } from "./compounds";
 import { servingsOf } from "./present";
 
 export type ClockFor = "time" | "start" | "end";
-export type VoceAdvised = Partial<Record<ClockFor, ClockSpan[]>>;
+export type EntryAdvised = Partial<Record<ClockFor, ClockSpan[]>>;
 
 type Anchors = Omit<DayAnchors, "lastDose">;
 
@@ -43,12 +43,12 @@ export function dayAnchors(
 const SURE = new Set(["guideline", "meta-analysis", "position", "convention"]);
 
 /** A voce's advised hours for each clock it opens; undefined when its kind has none. */
-export function voceAdvised(
+export function entryAdvised(
   i: DayItem,
   a: Anchors,
   compounds: CompoundContext["compounds"],
   timeZone: string,
-): VoceAdvised | undefined {
+): EntryAdvised | undefined {
   const rules = i.kind.advised ?? [];
   if (rules.length === 0) return undefined;
   const wall = (d: Date) => localParts(d, timeZone).minute;

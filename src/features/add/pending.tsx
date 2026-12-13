@@ -16,7 +16,7 @@ import {
 } from "react";
 import { F, useToast, type BoxEntry } from "@lifeos/kit";
 
-export type PendingVoce = {
+export type PendingEntry = {
   /** Its own key until the server gives the voce's id. */
   tmp: string;
   id?: string;
@@ -28,8 +28,8 @@ export type PendingVoce = {
 };
 
 type Store = {
-  list: readonly PendingVoce[];
-  put: (p: Omit<PendingVoce, "tmp">) => string;
+  list: readonly PendingEntry[];
+  put: (p: Omit<PendingEntry, "tmp">) => string;
   /** The server's id for it, or null: refused, taken away. */
   settle: (tmp: string, id: string | null) => void;
   drop: (ids: readonly string[]) => void;
@@ -43,9 +43,9 @@ type Store = {
 const Ctx = createContext<Store | null>(null);
 let seq = 0;
 
-export function PendingVoci({ children }: { children: ReactNode }) {
-  const [list, setList] = useState<readonly PendingVoce[]>([]);
-  const put = useCallback((p: Omit<PendingVoce, "tmp">) => {
+export function PendingEntries({ children }: { children: ReactNode }) {
+  const [list, setList] = useState<readonly PendingEntry[]>([]);
+  const put = useCallback((p: Omit<PendingEntry, "tmp">) => {
     const tmp = "pending:" + ++seq;
     setList((l) => [...l, { ...p, tmp }]);
     return tmp;
@@ -92,7 +92,7 @@ export const usePending = () => useContext(Ctx);
  * it (Q-440 (a)): its rail has its ring from the tap (Q-439 (a), D3).
  */
 export function pendingRows(
-  list: readonly PendingVoce[],
+  list: readonly PendingEntry[],
   day: string,
   now: number | null,
   have: ReadonlySet<string>,

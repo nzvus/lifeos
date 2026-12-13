@@ -5,13 +5,13 @@
  * same shuts it. Its grown head's parts get their taps here.
  */
 import { useEffect, useRef, useState } from "react";
-import type { AndamentoData } from "@lifeos/kit";
+import type { AndamentoData as ProgressData } from "@lifeos/kit";
 
 export type ClockFor = "time" | "start" | "end";
 const ENDS = ["start", "end"] as const;
 
-export function useVoceClock(
-  grownIn: AndamentoData | null | undefined,
+export function useEntryClock(
+  grownIn: ProgressData | null | undefined,
   time: string | null,
   withEnds: boolean,
   onBand?: (which: ClockFor) => Promise<number[] | null>,

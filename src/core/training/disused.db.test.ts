@@ -82,10 +82,10 @@ describe("an esercizio's, a scheda's, a percorso's life rides on its own read (M
     // Plank: in a session once, but only a warm-up set — never trained
     const loose = await entry("session", "2026-11-30", pull);
     await sets(await entry("session_exercise", "2026-11-30", plank, loose), true);
-    const casa = await item("route", "Casa-Uni");
+    const home = await item("route", "Casa-Uni");
     await item("route", "Casa-Comitato");
-    await entry("trip", "2026-08-01", casa);
-    await entry("trip", "2026-11-30", casa);
+    await entry("trip", "2026-08-01", home);
+    await entry("trip", "2026-11-30", home);
     // another person's log never counts in his
     const other = await item("exercise", "Altrui", b);
     await sets(
@@ -149,9 +149,9 @@ describe("an esercizio's, a scheda's, a percorso's life rides on its own read (M
 
   it("a percorso's window stays as it was; its life counts every tragitto", async () => {
     const routes = await readRoutes(db, a, "2026-09-05");
-    const casa = routes.find((r) => r.name === "Casa-Uni")!;
-    expect(casa.uses).toBe(1);
-    expect(casa.life).toEqual({ uses: 2, last: "2026-11-30", made: "2026-10-02" });
+    const home = routes.find((r) => r.name === "Casa-Uni")!;
+    expect(home.uses).toBe(1);
+    expect(home.life).toEqual({ uses: 2, last: "2026-11-30", made: "2026-10-02" });
     const listed = await readRoutes(db, a, "2026-09-05", TODAY);
     expect(listed.find((r) => r.name === "Casa-Uni")!.life.recent).toEqual([
       "2026-11-30",

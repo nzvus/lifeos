@@ -526,7 +526,7 @@ export type MadeInPlace = { made: string } | { refused: string; twin?: true };
  * «+ Nuovo cibo» in the Elenco (his §226–§228, K2): a cibo of only its name, every value then
  * typed in its box. A likely duplicate is said once (`twinOk` false); Enter again makes it.
  */
-export async function newCibo(name: string, twinOk: boolean): Promise<MadeInPlace> {
+export async function newFood(name: string, twinOk: boolean): Promise<MadeInPlace> {
   const checked = checkFood(name, {});
   if (!checked.ok)
     return {
@@ -547,7 +547,7 @@ export async function newCibo(name: string, twinOk: boolean): Promise<MadeInPlac
  * cibo — its name, its label's values and micros — and its marca carries the pack and the code
  * (ADR-0060), as the old «Nuovo cibo» page did.
  */
-export async function newCiboFromCode(code: string): Promise<MadeInPlace> {
+export async function newFoodFromCode(code: string): Promise<MadeInPlace> {
   const off = await fetchOff(code);
   if (off.status !== "found") return { refused: foodWords.brands.codeGone };
   const p = off.prefill;

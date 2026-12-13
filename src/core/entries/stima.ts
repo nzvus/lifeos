@@ -9,7 +9,7 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { lockedKind } from "./write";
 
 /** The label numbers a stima's one riga takes, typed in its box (FD-92), with their bounds. */
-const STIMA_MAX: Record<string, number> = {
+const ESTIMATE_MAX: Record<string, number> = {
   kcal: 10000,
   protein: 1000,
   carbs: 1000,
@@ -25,14 +25,14 @@ const STIMA_MAX: Record<string, number> = {
  * with no cibo holds it per 100 of its amount. Answers what it held (null: unknown) for
  * «Annulla»; undefined when not a stima or out of bounds.
  */
-export async function setStimaNum(
+export async function setEstimateNum(
   db: Db,
   owner: Owner,
   id: string,
   field: string,
   value: number | null,
 ): Promise<number | null | undefined> {
-  const max = STIMA_MAX[field];
+  const max = ESTIMATE_MAX[field];
   if (max === undefined) return undefined;
   if (value !== null && !(Number.isFinite(value) && value >= 0 && value <= max))
     return undefined;

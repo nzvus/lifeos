@@ -35,7 +35,7 @@ import {
   hourOf,
   restTile,
   secondsLeft,
-  serieEnd,
+  setEnd,
   setupEnd,
   setupTile,
   sideStage,
@@ -289,7 +289,7 @@ export function Gym({
       rir,
       startedAt,
       // a pair's end is dx's: never before a second after dx began
-      endedAt: serieEnd(Date.now(), setupOf(e), sides?.rightStart ?? startedAt),
+      endedAt: setEnd(Date.now(), setupOf(e), sides?.rightStart ?? startedAt),
       sides,
       input: {
         reps: isTimed || reps === null ? "" : String(reps),
@@ -363,7 +363,7 @@ export function Gym({
     if (!x) return;
     if (x.unilateral && phase.kind === "set" && firstFrom.current === null) {
       firstFrom.current = setStart.current ?? phase.from;
-      firstEnd.current = serieEnd(Date.now(), setupOf(x), firstFrom.current);
+      firstEnd.current = setEnd(Date.now(), setupOf(x), firstFrom.current);
       firstCount.current = isTimed ? dur : reps;
       return count(Math.max(0, x.betweenS ?? setupOf(x)));
     }
@@ -634,7 +634,7 @@ export function Gym({
       : [];
 
   if (live) {
-    const serieVerbs = verbs.filter((v) => ["take", "cancel"].includes(v.key));
+    const setVerbs = verbs.filter((v) => ["take", "cancel"].includes(v.key));
     const foot = footSteps(
       shownSteps,
       x && !fixed
@@ -749,7 +749,7 @@ export function Gym({
             share={share}
             {...(keyTone(phase, elapsed) ? { tone: keyTone(phase, elapsed)! } : {})}
           />
-          {serieVerbs.length > 0 && <ActionRow actions={serieVerbs} />}
+          {setVerbs.length > 0 && <ActionRow actions={setVerbs} />}
         </GymFoot>
         {ending && (
           <FinishSheet

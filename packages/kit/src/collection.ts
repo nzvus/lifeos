@@ -33,7 +33,7 @@ export type CollectionRow = {
 export type Way = "down" | "up";
 
 /** The keys every collection knows; any other key is read from the row's `values`. */
-export const ADESSO = "adesso";
+export const NOW = "adesso";
 export const USE = "use";
 export const NAME = "name";
 export const FAV = "fav";
@@ -53,7 +53,7 @@ export function compareOn(key: string, way: Way = firstWay(key)) {
   const w = way === "down" ? 1 : -1;
   return (a: CollectionRow, b: CollectionRow): number => {
     if (key === NAME) return -w * byName(a, b);
-    if (key === ADESSO)
+    if (key === NOW)
       return (
         last(a.fav) - last(b.fav) ||
         w * ((b.near ?? 0) - (a.near ?? 0)) ||

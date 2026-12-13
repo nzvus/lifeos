@@ -22,7 +22,7 @@ import { FIBRE_TYPES, KIND_FIELDS, lineEstimates } from "./kinds";
 import {
   eatenWith,
   ownFactorOf,
-  presetStati,
+  presetPreps,
   RS_OWN,
   OFF_OWN,
   START_FIELD,
@@ -463,7 +463,7 @@ export function recipeChoices(
                 ? p.partItemId
                 : null;
           const pack = p.defaults["preferredFormat"];
-          const stati = presetStati(p.defaults);
+          const preps = presetPreps(p.defaults);
           return key
             ? [
                 {
@@ -472,7 +472,7 @@ export function recipeChoices(
                   ...(typeof pack === "string" && key === withProduct
                     ? { format: pack }
                     : {}),
-                  ...(stati ? { stati } : {}),
+                  ...(preps ? { stati: preps } : {}),
                 },
               ]
             : [];
@@ -489,25 +489,25 @@ export function recipeChoices(
  * What the stati's chain reads of a choice (FD-96): its gruppo and share (a marca's own over its
  * cibo's), how the cibo is bought — said by its name, else «crudo» — and the cibo's own factors.
  */
-export function statiCibo(
+export function prepsFood(
   c: Pick<FoodChoice, "name" | "drawing" | "edible">,
-  cibo?: Pick<FoodChoice, "name" | "drawing" | "own">,
+  food?: Pick<FoodChoice, "name" | "drawing" | "own">,
 ): {
   group: string | undefined;
   edible: string | null;
   start: Start;
   own: OwnFactors | undefined;
 } {
-  const group = c.drawing?.["group"] ?? cibo?.drawing?.["group"];
-  const name = cibo?.name ?? c.name;
+  const group = c.drawing?.["group"] ?? food?.drawing?.["group"];
+  const name = food?.name ?? c.name;
   // his own on the cibo, else its name's (W-141 M2)
-  const start = startOf(name, (cibo ?? c).drawing?.[START_FIELD]);
+  const start = startOf(name, (food ?? c).drawing?.[START_FIELD]);
   return {
     group,
     edible: c.edible ?? null,
     start,
     // a study's factors for this very food under his own (Q-449 (a))
-    own: ownOver(measuredFor(name, group, start), cibo?.own),
+    own: ownOver(measuredFor(name, group, start), food?.own),
   };
 }
 
@@ -529,7 +529,7 @@ export function presetChoices(
     if (!p.stati || !c) continue;
     const eaten = eatenWith(
       c.per100,
-      statiCibo(c, c.foodId ? by.get(c.foodId) : undefined),
+      prepsFood(c, c.foodId ? by.get(c.foodId) : undefined),
       p.stati,
     );
     if (!eaten) continue;

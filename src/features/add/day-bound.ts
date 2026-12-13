@@ -9,15 +9,15 @@ import type { AddThing } from "./things-view";
 
 /** A kind's voto on the day shown, with its thing key (sonno, peso, acqua): one held piece each,
  *  so a tap that moves one voto sends that one. */
-export type DayVoto = readonly [key: string, voto: NonNullable<BoxEntry["score"]>];
+export type DayScore = readonly [key: string, voto: NonNullable<BoxEntry["score"]>];
 
 /** The things with the day's voti on the kinds that have none of their own. */
-export function withVoti(
+export function withScores(
   things: readonly AddThing[],
-  voti: readonly DayVoto[] | undefined,
+  scores: readonly DayScore[] | undefined,
 ): readonly AddThing[] {
-  if (!voti || voti.length === 0) return things;
-  const by = new Map(voti);
+  if (!scores || scores.length === 0) return things;
+  const by = new Map(scores);
   return things.map((t) => {
     const v = by.get(t.key);
     return v && !t.entry.score ? { ...t, entry: { ...t.entry, score: v } } : t;

@@ -154,9 +154,9 @@ export type Kin = { id: string; k: number; stored: boolean };
  * are kept and never two sharing a food, so a parent of a parent is not a parent too. Pure.
  */
 export function kinship(
-  pasti: readonly { id: string; own: readonly Part[]; foods: readonly Part[] }[],
+  meals: readonly { id: string; own: readonly Part[]; foods: readonly Part[] }[],
 ): Map<string, Kin[]> {
-  const ids = new Set(pasti.map((x) => x.id));
+  const ids = new Set(meals.map((x) => x.id));
   const ratio = (parent: readonly Part[], child: readonly Part[]): number | null => {
     if (parent.length < 2) return null;
     let k: number | null = null;
@@ -170,12 +170,12 @@ export function kinship(
     return k;
   };
   const out = new Map<string, Kin[]>();
-  for (const c of pasti) {
+  for (const c of meals) {
     const stored: Kin[] = c.own
       .filter((p) => ids.has(p.partItemId))
       .map((p) => ({ id: p.partItemId, k: Number(p.quantity ?? 1), stored: true }));
     const found: { id: string; k: number; foods: readonly Part[] }[] = [];
-    for (const p of pasti) {
+    for (const p of meals) {
       if (p.id === c.id || stored.some((s) => s.id === p.id)) continue;
       const k = ratio(p.foods, c.foods);
       if (k === null) continue;
@@ -184,7 +184,7 @@ export function kinship(
     }
     found.sort((a, b) => b.foods.length - a.foods.length);
     const taken = new Set(
-      stored.flatMap((s) => pasti.find((x) => x.id === s.id)?.foods.map(lineKey) ?? []),
+      stored.flatMap((s) => meals.find((x) => x.id === s.id)?.foods.map(lineKey) ?? []),
     );
     const kept: Kin[] = [];
     for (const f of found) {
@@ -208,17 +208,17 @@ export const NEAR = 0.1;
  * of a food than the pasto does: linked, its totals are unchanged. The one with the most foods, then the closest. Pure.
  */
 export function nearKin(
-  pasti: readonly { id: string; foods: readonly Part[] }[],
+  meals: readonly { id: string; foods: readonly Part[] }[],
   kin: ReadonlyMap<string, Kin[]>,
   tol = NEAR,
 ): Map<string, { id: string; k: number }> {
-  const byId = new Map(pasti.map((x) => [x.id, x]));
+  const byId = new Map(meals.map((x) => [x.id, x]));
   const out = new Map<string, { id: string; k: number }>();
-  for (const c of pasti) {
+  for (const c of meals) {
     const mine = kin.get(c.id) ?? [];
     const taken = new Set(mine.flatMap((m) => byId.get(m.id)?.foods.map(lineKey) ?? []));
     let best: { id: string; k: number; n: number; spread: number } | null = null;
-    for (const p of pasti) {
+    for (const p of meals) {
       if (p.id === c.id || p.foods.length < 2 || mine.some((m) => m.id === p.id))
         continue;
       // c already a genitore of p: linking p to c would loop

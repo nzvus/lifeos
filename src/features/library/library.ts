@@ -4,7 +4,7 @@
  * a row searched by its words and sorted by use, name, or a nutrient alone
  * or per 100 kcal (v1's metrics). Pure, so the list sorts as you tap.
  */
-import type { StatiOf } from "@/features/box/stati-row";
+import type { PrepsOf } from "@/features/box/stati-row";
 import { disusedChips } from "@/core/catalog/disused";
 import type { Doubt } from "@/core/food/plausible";
 import { F, type BoxDetails, type BoxEntry, type NutrientsData } from "@lifeos/kit";
@@ -78,7 +78,7 @@ export type FoodView = {
     /** Values that cannot sit together, marked «da controllare» (FD-08). */
     doubts?: Doubt[];
     /** Its stati, each with its factors: a tap shows one, a hold sets its own (Q-336 (a)). */
-    stati?: StatiOf;
+    stati?: PrepsOf;
     /** The fields its marche hold: read from them, not edited on the cibo (ADR-0068, W-188). */
     held?: string[];
   };
@@ -377,7 +377,7 @@ const UNITS: Partial<Record<SortKey, string>> = {
 };
 
 /** The days «Più usati» counts in the Elenco (his §241 (k): «il conto negli ultimi 30 giorni»). */
-export const ELENCO_USE_DAYS = 30;
+export const LIBRARY_USE_DAYS = 30;
 
 /** The number in a row's tile for the sort (PAT-42): the sort's own number, never one the row
  *  shows elsewhere — by voto it is the kcal, the chip has the voto (his §241 (c)); «Più usati»

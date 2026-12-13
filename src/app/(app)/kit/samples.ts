@@ -13,7 +13,7 @@ import {
 } from "@lifeos/kit";
 
 /** His numbers for the opened voto: the Porridge of 9 Nov (71), his water that day (80). */
-export const VOTO_SAMPLES: [string, string, BoxEntry][] = [
+export const SCORE_SAMPLES: [string, string, BoxEntry][] = [
   [
     "pasto",
     "Un pasto (Porridge, 9 nov)",
@@ -319,7 +319,7 @@ export const TREE_PROTEIN: MNode = {
   },
 };
 const crit = (i: number) => `var(--crit-${i})`;
-export const TREE_VOTO: MNode = {
+export const TREE_SCORE: MNode = {
   name: "Voto del pasto (Porridge)",
   v: 71,
   max: 100,

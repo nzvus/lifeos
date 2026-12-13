@@ -46,7 +46,7 @@ import { weatherChips } from "@/app/_server/weather";
 import { WeatherCard } from "@/features/day/WeatherCard";
 import { skyOf } from "@/core/engines/environment";
 import { DayDock } from "@/features/day/DayDock";
-import { PendingVoci } from "@/features/add/pending";
+import { PendingEntries } from "@/features/add/pending";
 import { takenOn } from "@/core/food/taken";
 import { startGym } from "../palestra/actions";
 import {
@@ -81,7 +81,7 @@ import {
 import { choiceIds, valueInputs, valueRefOf } from "@/features/day/value";
 import { readPricedDay } from "@/features/day/priced";
 import { weekRhythm } from "@/features/day/rhythm";
-import { readVoceGrown } from "@/features/day/voce-grown-read";
+import { readEntryGrown } from "@/features/day/voce-grown-read";
 import {
   caffeineDoses,
   creatineDose,
@@ -95,7 +95,7 @@ import { DayView } from "@/features/day/DayView";
 import { readDayBrands } from "./day-brands";
 import { HeldDayCard, type CardField } from "@/features/day/HeldDayCard";
 import { dayRows } from "./day-rows";
-import { kindVoti } from "./add-voti";
+import { kindScores } from "./add-voti";
 import {
   addWater,
   setDrinkMl,
@@ -103,7 +103,7 @@ import {
   removeEntry,
   bringBack,
   setTime,
-  voceBand,
+  entryBand,
   setVoceNum,
   logIntake,
   logSteps,
@@ -365,7 +365,7 @@ export async function DayPage({
     tune,
     cycles: plans.get(date)?.cycles,
     sessionViews,
-    grown: await readVoceGrown(db, owner, items, goals, date),
+    grown: await readEntryGrown(db, owner, items, goals, date),
     weights: known.weights,
     valueRef,
     // «the advised» hours' anchors (Q-503 (a)): read from what the page holds, no read of its own
@@ -390,9 +390,9 @@ export async function DayPage({
     weighings: series,
   };
   // each day's score once for the strip's numbers and bars, kept by its inputs (task 5d)
-  const dayVoti = await keptScores(db, owner, weekInput);
-  const scores = weekScores(weekInput, dayVoti);
-  const bars = weekBars(weekInput, dayVoti);
+  const dayScores = await keptScores(db, owner, weekInput);
+  const scores = weekScores(weekInput, dayScores);
+  const bars = weekBars(weekInput, dayScores);
   // Water is one box in the timeline (WaterRow): its drinks are not rows of their own. A
   // previsto acqua is not drunk yet: a row as every previsto voce (Q-440 (a): before, one
   // picked later today or on a day to come was saved and drawn nowhere).
@@ -435,10 +435,10 @@ export async function DayPage({
     costDays: food ? wide : [],
   });
   // An entry ticked done from ⊕: its toast on arrival, with «Annulla».
-  const { fatto, previsto } = await searchParams;
+  const { fatto: done, previsto } = await searchParams;
   const ticked =
-    typeof fatto === "string"
-      ? items.find((i) => i.id === fatto && i.status === "done")
+    typeof done === "string"
+      ? items.find((i) => i.id === done && i.status === "done")
       : undefined;
   const arrived = ticked
     ? { id: ticked.id, text: present(ticked).title + " · fatto" }
@@ -481,10 +481,10 @@ export async function DayPage({
   // voto on the day (Q-291 (a)) beside them, so the things are the same on every day (task 6)
   const add = {
     ...adds,
-    voti: await held(kindVoti(items, sctx)),
+    voti: await held(kindScores(items, sctx)),
     things: await held(adds.things),
   };
-  const heldCibi = await held(cibi);
+  const heldFoods = await held(cibi);
   // the marche and packs of the cibi on this day's lines: each line's drop-down (Q-238 (a))
   const brands = await readDayBrands(db, owner, date, items, choices, judge);
   // the water's value is its instrument, grown into the week's glasses when open (§276)
@@ -523,7 +523,7 @@ export async function DayPage({
           // a drink's time, «Annulla» of its removal, its hours (Q-511 (a))
           setTime,
           restore: bringBack,
-          band: voceBand,
+          band: entryBand,
         }
       : null;
   const planned = fromPlan.filter((r) => area === "oggi" || areaOfFam(r.fam) === area);
@@ -548,7 +548,7 @@ export async function DayPage({
 
   return (
     <main className="k-page has-bd">
-      <PendingVoci>
+      <PendingEntries>
         {/* The day is the title; the add is the dock open (Q-273 (a)); an area: its chips (PAT-95) */}
         <section className="k-block g3 k-top">
           <DateNav
@@ -661,7 +661,7 @@ export async function DayPage({
               add={add}
               actions={dayActions}
               water={await held(water ? [water] : [])}
-              cibi={heldCibi}
+              cibi={heldFoods}
               brands={await held(Object.entries(brands))}
               fromPlan={planned}
               arrived={arrived}
@@ -721,7 +721,7 @@ export async function DayPage({
           prevLabel={F.dayShort(addDays(date, -1))}
           nextLabel={F.dayShort(addDays(date, 1))}
         />
-      </PendingVoci>
+      </PendingEntries>
     </main>
   );
 }

@@ -224,7 +224,7 @@ async function planTraining(
     (r) => r.id === id,
   );
   if (!routine && !exercises.some((x) => x.id === id)) return null;
-  const voce = await startSession(db, owner, {
+  const entry = await startSession(db, owner, {
     day: ask.day,
     startAt: ask.minute === null ? null : instantAt(ask.day, ask.minute, ctx.clock),
     routineId: routine?.id ?? null,
@@ -232,9 +232,9 @@ async function planTraining(
   });
   return {
     ok: true,
-    id: voce,
+    id: entry,
     kind: "session",
-    undo: { verb: "trash", type: "session", id: voce, payload: {} },
+    undo: { verb: "trash", type: "session", id: entry, payload: {} },
   };
 }
 
@@ -271,7 +271,7 @@ async function logRoute(
     now: ctx.now,
     clock: ctx.clock,
   });
-  const voce = run
+  const entry = run
     ? await logActivity(db, owner, {
         day: ask.day,
         exerciseId: run.id,
@@ -285,9 +285,9 @@ async function logRoute(
   const kind = run ? "session" : "trip";
   return {
     ok: true,
-    id: voce,
+    id: entry,
     kind,
-    undo: { verb: "trash", type: kind, id: voce, payload: {} },
+    undo: { verb: "trash", type: kind, id: entry, payload: {} },
   };
 }
 
@@ -416,7 +416,7 @@ async function write(
  * yet (100 g, nothing per 100: unknown, never 0, FOOD-41), at the estimate's confidence. Its box
  * then takes the kcal or its righe.
  */
-export async function logStima(
+export async function logEstimate(
   db: Db,
   owner: Owner,
   ask: { name: string; day: IsoDate; minute: number | null },

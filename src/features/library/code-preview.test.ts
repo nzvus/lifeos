@@ -4,7 +4,7 @@ import type { CodeOffer } from "./code-band";
 import type { FoodView, LibraryRow } from "./library";
 
 type Got = Extract<CodeOffer, { row: unknown }>;
-const carote = {
+const carrots = {
   values: {
     kcal: 34,
     protein: 0.9,
@@ -47,7 +47,7 @@ describe("a barcode's preview marks each tile a change would move (PAT-13, Q-464
   };
 
   it("each tile whose value would change is new; the voto follows, not tapped", () => {
-    expect(previewMarks(carote, got(nutella, 52), [])).toEqual({
+    expect(previewMarks(carrots, got(nutella, 52), [])).toEqual({
       kcal: "new",
       protein: "new",
       carbs: "new",
@@ -59,7 +59,7 @@ describe("a barcode's preview marks each tile a change would move (PAT-13, Q-464
   });
 
   it("a tile he kept is «keep» (its fields stay the cibo's), with its second number", () => {
-    const m = previewMarks(carote, got({ ...nutella, carbs: 6, sugars: 4.7 }), [
+    const m = previewMarks(carrots, got({ ...nutella, carbs: 6, sugars: 4.7 }), [
       "carbs",
       "sugars",
     ]);
@@ -68,11 +68,11 @@ describe("a barcode's preview marks each tile a change would move (PAT-13, Q-464
   });
 
   it("a value equal to his, or under a tenth from it, is not marked", () => {
-    const m = previewMarks(carote, got({ ...carote.values, protein: 0.94 }, 70), []);
+    const m = previewMarks(carrots, got({ ...carrots.values, protein: 0.94 }, 70), []);
     expect(m).toEqual({});
   });
 
   it("a code on a marca already there changes no value: nothing marked", () => {
-    expect(previewMarks(carote, got(nutella, 52, true), [])).toBeNull();
+    expect(previewMarks(carrots, got(nutella, 52, true), [])).toBeNull();
   });
 });

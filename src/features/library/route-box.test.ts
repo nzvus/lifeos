@@ -5,7 +5,7 @@ import { at, planBox } from "@/features/box/plan";
 import { routeFacts, type RouteRow } from "./route-box";
 
 const plain = (s: string) => s.replace(/ /g, " ");
-const casa: RouteRow = {
+const home: RouteRow = {
   id: "r1",
   name: "Casa → palestra",
   mode: "mixed",
@@ -18,7 +18,7 @@ const casa: RouteRow = {
 
 describe("a percorso's box (PAT-108, ATT-88…91)", () => {
   it("each value a tile with its word and its unit; none set reads «—»", () => {
-    const f = routeFacts({ ...casa, walkingM: null });
+    const f = routeFacts({ ...home, walkingM: null });
     expect(f.map((x) => [x.label, plain(x.shown)])).toEqual([
       ["Modo", "misto"],
       ["Distanza", "3,2 km"],
@@ -31,7 +31,7 @@ describe("a percorso's box (PAT-108, ATT-88…91)", () => {
 
   it("held, the modo is a drop-down and a number is typed: each saves its own key (PAT-13)", async () => {
     const save = vi.fn(async () => null);
-    const f = routeFacts(casa, save);
+    const f = routeFacts(home, save);
     expect(f[0]!.choose?.options.map((o) => o.value)).toContain("bike");
     await f[0]!.choose!.save("bike");
     await f[1]!.edit!.save(4);
@@ -44,10 +44,10 @@ describe("a percorso's box (PAT-108, ATT-88…91)", () => {
   });
 
   it("goes through the one door: every tile under its row's slot (PAT-108)", () => {
-    const facts = routeFacts(casa).flatMap((f) => at(f.key, [f]));
+    const facts = routeFacts(home).flatMap((f) => at(f.key, [f]));
     expect(planBox("route", { facts }).facts).toHaveLength(4);
     expect(() =>
-      planBox("route", { facts: at("mapsUrl", [routeFacts(casa)[0]!]) }),
+      planBox("route", { facts: at("mapsUrl", [routeFacts(home)[0]!]) }),
     ).toThrow(/mapsUrl/);
   });
 });

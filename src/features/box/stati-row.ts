@@ -3,7 +3,7 @@
  * the catalogue, each stato's drawing and «cos'è» (what it changes on this cibo, its source), each
  * micro's family for its colour, one stato per group. Pure.
  */
-import type { StatoOption, StatoTouch } from "@lifeos/kit";
+import type { StatoOption as PrepOption, StatoTouch as PrepTouch } from "@lifeos/kit";
 import { food } from "@/i18n/food";
 import { useState } from "react";
 import {
@@ -15,22 +15,22 @@ import {
   type Refuse,
   type Start,
   type StateGroup,
-  type StatoKey,
+  type PrepKey,
   type Touched,
 } from "@/core/food/states";
 
 /** A stato changes the cibo's values, which every criterion of the Pasto reads: its «?» (W-116). */
-const STATI_HOW = "/oggi/andamento/come-valutiamo?modello=food";
+const PREPS_HOW = "/oggi/andamento/come-valutiamo?modello=food";
 
 /** A cibo's stati on the day: the start as bought (data, no tile: W-84) and those that apply. */
-export type StatiOf = {
+export type PrepsOf = {
   start: Start;
   /** What it already is when bought, each locked on the row: two can hold (W-166; Q-456 (a)). */
   bought?: readonly Bought[];
   /** Not said by its name: the default, a stima. */
   guessed: boolean;
   options: readonly {
-    key: StatoKey;
+    key: PrepKey;
     group: StateGroup;
     /** The starts it takes (the chain's rule, `allowed`). */
     from: readonly Start[];
@@ -55,7 +55,7 @@ export type StatiOf = {
   /** No gruppo on the cibo (a barcode's, W-165): no stato is known for it. */
   noGroup?: true;
   /** The stati on by default (the preparazione: FD-09 applies the share today). */
-  on?: readonly StatoKey[];
+  on?: readonly PrepKey[];
   /** The cibo's voto as bought. */
   voto?: number;
   /** The cibo's voto by pick (`pickKey`): every pick the chain allows (stato §22). */
@@ -74,14 +74,14 @@ const familyOf = (f: Touched) =>
           ? "min"
           : "vit";
 
-type Option = StatiOf["options"][number];
+type Option = PrepsOf["options"][number];
 
 /**
  * What the cibo's own box lets him set on the row (W-141 M2, M3; W-165, W-166): what it already
  * is when bought — the lock held opens its three chips in the row, two can be on — and a stato
  * off for this cibo.
  */
-export type StatiEdit = {
+export type PrepsEdit = {
   buy?: (marks: readonly Bought[]) => void;
   off?: (key: string, off: boolean) => void;
 };
@@ -121,7 +121,7 @@ export function changesOf(o: Option): string {
  * and what is kept of it; the resistant starch as the starch that stays starch, in the fibre's
  * colour (a share of it turns to fibre), so In frigo and In freezer fill as the cotture do.
  */
-export function tileTouches(o: Option): StatoTouch[] {
+export function tileTouches(o: Option): PrepTouch[] {
   return o.touches.map((t) =>
     t.field === "resistant"
       ? { key: t.field, family: "fibre" as const, kept: 100 - t.kept }
@@ -134,9 +134,9 @@ export function tileTouches(o: Option): StatoTouch[] {
   );
 }
 
-export function statiTiles(
+export function prepsTiles(
   name: string,
-  st: StatiOf,
+  st: PrepsOf,
   on: readonly string[],
   set: (on: readonly string[]) => void,
   /**
@@ -144,7 +144,7 @@ export function statiTiles(
    * factors — not a pick (no chain, no parte edibile: its share is a fact tile there).
    */
   lens = false,
-  edit?: StatiEdit,
+  edit?: PrepsEdit,
   /**
    * The groups this place offers to pick (Q-456 (a)); none: every group. One of another group
    * already on stays, lit, and a tap takes it off — it is not offered again here.
@@ -216,7 +216,7 @@ export function statiTiles(
   const lockSays = "chips" in held ? w.buyHold + " " : "";
   // what it is when bought: the chain's first tiles, on and locked (his W-141, 6 Dec «mettere
   // uno stato surgelato e locarlo»; never «Crudo»: his W-84) — set on the cibo
-  const first: StatoOption[] =
+  const first: PrepOption[] =
     bought.length === 0
       ? "chips" in held
         ? // bought raw: no tile of its own (his W-84), only the lock that is held
@@ -230,7 +230,7 @@ export function statiTiles(
               locked: true,
               nodata: true,
               bare: true,
-              about: { how: STATI_HOW, what: lockSays + w.startRaw, touches: "" },
+              about: { how: PREPS_HOW, what: lockSays + w.startRaw, touches: "" },
               ...held,
             },
           ]
@@ -244,11 +244,11 @@ export function statiTiles(
           touches: [{ key: "all", family: "all" as const, kept: 100 }],
           locked: true,
           ...(i === 0 && st.voto !== undefined ? { voto: st.voto } : {}),
-          about: { how: STATI_HOW, what: lockSays + w.startWhat[b], touches: "" },
+          about: { how: PREPS_HOW, what: lockSays + w.startWhat[b], touches: "" },
           ...held,
         }));
   // no gruppo (a barcode's cibo, W-165): nothing is known of its stati — the row says so
-  const missing: StatoOption[] = st.noGroup
+  const missing: PrepOption[] = st.noGroup
     ? [
         {
           key: "noGroup",
@@ -263,7 +263,7 @@ export function statiTiles(
         },
       ]
     : [];
-  const options: StatoOption[] = shown.map((o) => {
+  const options: PrepOption[] = shown.map((o) => {
     const drawing = o.key === "parteEdibile" ? (o.refuse ?? "sbucciato") : o.key;
     // the voto it leaves: on, the pick as it is; off, the pick after its tap (stato §22)
     const after = lens
@@ -271,20 +271,20 @@ export function statiTiles(
       : on.includes(o.key)
         ? on
         : toggled(on, o.key, st.options, st.start);
-    const voto = st.votoOf?.[pickKey(after)];
+    const score = st.votoOf?.[pickKey(after)];
     return {
       key: o.key,
       label: w.names[drawing],
       group: o.group,
       drawing,
       touches: tileTouches(o),
-      ...(voto !== undefined ? { voto } : {}),
+      ...(score !== undefined ? { voto: score } : {}),
       ...(o.nodata ? { nodata: true } : {}),
       // off for this cibo: the kit's dimmed look; a hold turns it off and on (W-141 M3)
       ...(lens && o.hidden ? { off: true } : {}),
       ...(lens && edit?.off ? { onHold: () => edit.off!(o.key, !o.hidden) } : {}),
       about: {
-        how: STATI_HOW,
+        how: PREPS_HOW,
         what:
           (lens && o.hidden ? w.offWhat + " " : "") +
           (o.nodata ? w.noData : w.what[drawing]),
@@ -311,19 +311,19 @@ export function statiTiles(
  * Each riga's stati as `StatoTiles` props by line: the riga's saved ones (none saved: the cibo's
  * default), a tap shown at once and saved (Q-332 (a)); a refusal puts back what was there.
  */
-export function useStatiRows() {
-  const [stati, setStati] = useState<Record<string, readonly string[]>>({});
+export function usePrepsRows() {
+  const [preps, setPreps] = useState<Record<string, readonly string[]>>({});
   const row = (
     lineId: string,
     name: string,
-    st: StatiOf,
+    st: PrepsOf,
     saved: readonly string[] | undefined,
     save: (on: readonly string[], said: string) => Promise<string | null>,
     only?: readonly StateGroup[],
   ) => {
-    const was = stati[lineId] ?? saved ?? st.on ?? [];
+    const was = preps[lineId] ?? saved ?? st.on ?? [];
     const set = (on: readonly string[]) => {
-      setStati((all) => ({ ...all, [lineId]: on }));
+      setPreps((all) => ({ ...all, [lineId]: on }));
       const w = food.meal.ingredients.stati;
       const said =
         on.length === 0
@@ -336,10 +336,10 @@ export function useStatiRows() {
               })
               .join(" · ");
       void save(on, said).then((refused) => {
-        if (refused !== null) setStati((all) => ({ ...all, [lineId]: was }));
+        if (refused !== null) setPreps((all) => ({ ...all, [lineId]: was }));
       });
     };
-    return statiTiles(name, st, was, set, false, undefined, only);
+    return prepsTiles(name, st, was, set, false, undefined, only);
   };
   return row;
 }

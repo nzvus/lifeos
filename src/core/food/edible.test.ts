@@ -62,18 +62,18 @@ describe("every line made from a choice is as weighed (FD-09)", () => {
   const values = [v("c", "kcal", "47"), v("c", "carbs", "12.02"), v("c", "edible", "77")];
 
   it("a cibo's choice carries its share; its marca's own wins over it (FD-01)", () => {
-    const [cibo, marca] = foodChoices(items, values, []);
-    expect(cibo?.edible).toBe("77");
-    expect(cibo?.per100["kcal"]).toBe("47"); // its box: per 100 g eaten
-    expect(weighed(cibo!)["kcal"]).toBe("36.19");
-    expect(marca?.edible).toBe("77");
+    const [food, brand] = foodChoices(items, values, []);
+    expect(food?.edible).toBe("77");
+    expect(food?.per100["kcal"]).toBe("47"); // its box: per 100 g eaten
+    expect(weighed(food!)["kcal"]).toBe("36.19");
+    expect(brand?.edible).toBe("77");
     const own = foodChoices(items, [...values, v("m", "edible", "70")], []);
     expect(own[1]?.edible).toBe("70");
   });
 
   it("a meal's line snapshots the weighed values (core/food/meal)", () => {
-    const [cibo] = foodChoices(items, values, []);
-    const r = checkMealLines([{ key: "c", quantity: "140" }], new Map([["c", cibo!]]));
+    const [food] = foodChoices(items, values, []);
+    const r = checkMealLines([{ key: "c", quantity: "140" }], new Map([["c", food!]]));
     expect(r.ok && r.lines[0]?.per100["kcal"]).toBe("36.19");
   });
 

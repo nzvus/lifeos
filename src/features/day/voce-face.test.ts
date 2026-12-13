@@ -7,7 +7,7 @@ import { FIELDS } from "./words";
 import { SHOWN_ELSEWHERE } from "@/features/box/plan";
 import { details } from "./details";
 import { present } from "./present";
-import { voceFace } from "./voce-face";
+import { entryFace } from "./voce-face";
 import { rowValue } from "./voce-grown";
 
 const reg = kindRegistry();
@@ -35,7 +35,7 @@ const item = (kind: string, over: Partial<DayItem> = {}): DayItem => ({
   ...over,
 });
 const face = (i: DayItem, own = false) =>
-  voceFace(present(i), { own, dose: null, head: rowValue(i) });
+  entryFace(present(i), { own, dose: null, head: rowValue(i) });
 
 describe("a voce's line after its rows (PAT-108, VIS-111)", () => {
   it("a tragitto says its modo once: no sentence beside the tile (ATT-78)", () => {
@@ -56,22 +56,22 @@ describe("a voce's line after its rows (PAT-108, VIS-111)", () => {
   });
 
   it("no pill for what a tile says: stima, saltato, a digiuno, contesto (OBJ-79, ATT-144)", () => {
-    const pesata = item("weigh_in", {
+    const weighIn = item("weigh_in", {
       values: { weightKg: "76.3", fasted: true },
       confidence: "0.8",
       status: "skipped",
       tags: ["pre-workout"],
     });
-    expect(present(pesata).pills?.length).toBeGreaterThanOrEqual(4);
-    expect(face(pesata)).not.toHaveProperty("pills");
-    const d = details(pesata);
+    expect(present(weighIn).pills?.length).toBeGreaterThanOrEqual(4);
+    expect(face(weighIn)).not.toHaveProperty("pills");
+    const d = details(weighIn);
     expect(d.voce.estimate).toBeDefined();
     expect(d.voce.context).toBe("prima dell’allenamento");
     expect(d.stats.map((s) => s.key)).toContain("fasted");
   });
 
   it("a previsto's origin is no pill: it is a tile of its action row (PAT-97, Q-180)", () => {
-    const f = voceFace(present(item("checkin", { status: "planned" })), {
+    const f = entryFace(present(item("checkin", { status: "planned" })), {
       own: false,
       dose: null,
     });
@@ -89,7 +89,7 @@ describe("a voce's line after its rows (PAT-108, VIS-111)", () => {
 
   it("a grown value is the head's when the type's own line says none", () => {
     const dose = { gauge: { share: 0.5, label: "x" }, value: "5/5" };
-    const f = voceFace(present(item("checkin")), { own: false, dose });
+    const f = entryFace(present(item("checkin")), { own: false, dose });
     expect(f.value).toBe("5/5");
     expect(f.gauge).toEqual(dose.gauge);
   });

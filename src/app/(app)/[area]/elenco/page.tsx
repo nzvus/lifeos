@@ -12,13 +12,13 @@ export default async function Page(props: {
 }) {
   const { area } = await props.params;
   if (hasShelves(area)) {
-    const { vista, cerca, apri } = await props.searchParams;
+    const { vista: view, cerca: search, apri } = await props.searchParams;
     return (
       <AreaShelves
         area={area}
-        vista={typeof vista === "string" ? vista : undefined}
+        vista={typeof view === "string" ? view : undefined}
         // a name tapped in an open box elsewhere (his §160, §210): its search, it open
-        {...(typeof cerca === "string" ? { find: cerca } : {})}
+        {...(typeof search === "string" ? { find: search } : {})}
         // a members table's link tile (his §369): the thing by id, it open
         {...(typeof apri === "string" ? { open: apri } : {})}
       />

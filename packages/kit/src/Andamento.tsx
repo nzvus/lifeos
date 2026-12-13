@@ -24,7 +24,7 @@ import type { GlyphOf } from "./glyph";
 import { useLevel } from "./levels";
 
 type Tone = "good" | "warn" | "bad";
-export type AndamentoPanel =
+export type ProgressPanel =
   | {
       p: "ground";
       smooth: number[];
@@ -75,7 +75,7 @@ export type AndamentoPanel =
   | { p: "strip"; cap: string; cells: (Tone | "none")[]; legend?: string }
   | { p: "facts"; facts: { v: string; w: string; tone?: Tone }[] };
 
-export type AndamentoData = {
+export type ProgressData = {
   /** Its family's class sets the hue (`fam-body`, `fam-drink`…). */
   fam: string;
   /** Its icon in the head's small tile (Q-250 (a)); its family's when not given. */
@@ -92,18 +92,18 @@ export type AndamentoData = {
   parts?: ChartHeadValue["parts"];
   /** Level 0 first; each a cut of the same measure. None: only its head, nothing grows (W-120:
    *  creatina's stores, «togliamo completamente quella grossa»). */
-  levels: { name: string; panels: AndamentoPanel[] }[];
+  levels: { name: string; panels: ProgressPanel[] }[];
 };
 
 const pct = (n: number) => Math.round(n * 1000) / 10 + "%";
 const GROUNDS = new Set(["ground", "tank", "glasses", "threads"]);
 
-export function Andamento({
+export function Progress({
   d,
   wide = false,
   className = "",
 }: {
-  d: AndamentoData;
+  d: ProgressData;
   wide?: boolean;
   /** Where it sits (`k-dose`: a dose's tile grown in its box, §273). */
   className?: string;
@@ -197,7 +197,7 @@ export function Andamento({
   );
 }
 
-function Panel({ x }: { x: AndamentoPanel }) {
+function Panel({ x }: { x: ProgressPanel }) {
   if (x.p === "facts")
     return (
       <span className="k-at-facts">
@@ -287,7 +287,7 @@ function secondPath(vs: (number | null)[], x: (i: number) => number): string {
   return curve(got.map(([i, v]) => [x(i), y(v)]));
 }
 
-function Ground({ g }: { g: AndamentoPanel }) {
+function Ground({ g }: { g: ProgressPanel }) {
   if (g.p === "ground") {
     const n = g.smooth.length;
     const all = n - 1 + (g.fan?.steps ?? 0);

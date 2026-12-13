@@ -11,6 +11,6 @@ export default async function OldAdd({
 }: {
   searchParams: Promise<{ giorno?: string | string[] }>;
 }) {
-  const { giorno } = await searchParams;
-  redirect(typeof giorno === "string" && ISO.test(giorno) ? "/oggi/" + giorno : "/oggi");
+  const { giorno: day } = await searchParams;
+  redirect(typeof day === "string" && ISO.test(day) ? "/oggi/" + day : "/oggi");
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FoodChoice } from "@/core/food/choices";
-import { inElenco } from "@/core/kinds/catalog";
+import { inLibrary } from "@/core/kinds/catalog";
 import type { LibraryRow } from "./library";
 import {
   brandSaysPerKg,
@@ -214,8 +214,8 @@ describe("a thing opened in the Elenco by its id (his §369, Q-76 (a); PAT-105)"
     obj: { type: "food", id, verbs: [], newHref: "", typeName: "Cibo" },
   });
   it("the link tile's address carries the id, never the line's name", () => {
-    expect(inElenco("cibi", "f1")).toBe("/cibo/elenco?vista=cibi&apri=f1");
-    expect(inElenco("pasti", "r1")).toBe("/cibo/elenco?vista=pasti&apri=r1");
+    expect(inLibrary("cibi", "f1")).toBe("/cibo/elenco?vista=cibi&apri=f1");
+    expect(inLibrary("pasti", "r1")).toBe("/cibo/elenco?vista=pasti&apri=r1");
   });
   it("the id gives the row's name today — a line logged under an old name still finds it", () => {
     const rows = [row("Caffè macinato", "f1"), row("Gnocchi di patate", "f2")];

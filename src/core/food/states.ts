@@ -57,7 +57,7 @@ type Row = readonly [
   number,
 ];
 
-export type StatoKey =
+export type PrepKey =
   | "lessato"
   | "inUmido"
   | "alVapore"
@@ -73,8 +73,8 @@ export type StatoKey =
 /** What the parte edibile takes off, its name on the tile (Q-325 (a): one stato, named by the refuse). */
 export type Refuse = "sbucciato" | "senzaOsso";
 
-export type Stato = {
-  key: StatoKey;
+export type Prep = {
+  key: PrepKey;
   group: StateGroup;
   /** The starts it applies to. */
   from: readonly Start[];
@@ -115,10 +115,10 @@ const FIBRE_KIND_FIELDS = [
 ];
 
 const RAW: readonly Start[] = ["crudo", "secco", "surgelato"];
-const CREA =
+const CREATE =
   " · peso: CREA, Tabelle di composizione, Tabella C (2019), mediana del gruppo";
 /** A cottura's rows and sources by gruppo, from the generated factors (Q-449 (a)). */
-const from = (key: StatoKey, yields = "") => {
+const from = (key: PrepKey, yields = "") => {
   const by = Object.entries(FACTORS[key] ?? {});
   return {
     kept: Object.fromEntries(by.map(([g, f]) => [g, f.kept as unknown as Row])),
@@ -130,7 +130,7 @@ const from = (key: StatoKey, yields = "") => {
 };
 
 /** A stato's sources for a cibo of this gruppo. */
-export const sourceOf = (s: Stato, group: string | null | undefined): string =>
+export const sourceOf = (s: Prep, group: string | null | undefined): string =>
   (group ? s.sources?.[group] : undefined) ?? s.source;
 
 /** A retention's band over its sources' rows and foods: how many, the lowest and highest % kept of each micro. */
@@ -156,12 +156,12 @@ const RS_SOURCE =
  * umido» is cooked in its liquid, the liquid eaten (Q-448 (a): ragù, porridge, soup, risotto — the
  * sources' «water used», «with drippings», Bognár's «B» columns): minerals stay. Its weight: not known.
  */
-export const STATI: readonly Stato[] = [
+export const PREPS: readonly Prep[] = [
   {
     key: "lessato",
     group: "cottura",
     from: RAW,
-    ...from("lessato", CREA),
+    ...from("lessato", CREATE),
     yieldG: {
       veg: 90,
       tubers: 93,
@@ -177,21 +177,21 @@ export const STATI: readonly Stato[] = [
     key: "alVapore",
     group: "cottura",
     from: RAW,
-    ...from("alVapore", CREA),
+    ...from("alVapore", CREATE),
     yieldG: { veg: 92 },
   },
   {
     key: "alForno",
     group: "cottura",
     from: RAW,
-    ...from("alForno", CREA),
+    ...from("alForno", CREATE),
     yieldG: { meat: 67, fish: 74, veg: 96 },
   },
   {
     key: "inPadella",
     group: "cottura",
     from: RAW,
-    ...from("inPadella", CREA),
+    ...from("inPadella", CREATE),
     yieldG: { veg: 46, tubers: 64, meat: 91 },
   },
   { key: "fritto", group: "cottura", from: RAW, ...from("fritto") },
@@ -199,7 +199,7 @@ export const STATI: readonly Stato[] = [
     key: "allaGriglia",
     group: "cottura",
     from: RAW,
-    ...from("allaGriglia", CREA),
+    ...from("allaGriglia", CREATE),
     yieldG: { meat: 88, fish: 69 },
   },
   {
@@ -251,7 +251,7 @@ const COOKING = new Set<string>(["cottura"]);
  * cottura only with a conservazione (cooked, kept, then warmed).
  */
 /** What the chain's rule reads of a stato: its key, group and the starts it takes. */
-export type Link = Pick<Stato, "key" | "group" | "from">;
+export type Link = Pick<Prep, "key" | "group" | "from">;
 
 export function allowed(pick: readonly Link[], start: Start): boolean {
   const groups = pick.map((s) => s.group);
@@ -320,22 +320,22 @@ export function offered(
 }
 
 /** Keeping and warming are offered to every gruppo (Q-416 (a)); a cottura only where a source has a row. */
-const EVERY_GRUPPO = new Set<StateGroup>(["conservazione", "riscaldamento"]);
+const EVERY_GROUP = new Set<StateGroup>(["conservazione", "riscaldamento"]);
 
 /**
  * The stati a cibo of this gruppo, bought as `start`, may take with some pick: the start fits and
  * its gruppo has a row — or it is a keeping or a warming, offered to every cooked cibo (Q-416 (a),
  * Q-450 (a)): with no row it changes nothing, «nessun dato» (`known`), until he types his own.
  */
-export function statiFor(group: string | null | undefined, start: Start): Stato[] {
+export function prepsFor(group: string | null | undefined, start: Start): Prep[] {
   if (!group) return [];
-  return STATI.filter(
-    (s) => s.from.includes(start) && (group in s.kept || EVERY_GRUPPO.has(s.group)),
+  return PREPS.filter(
+    (s) => s.from.includes(start) && (group in s.kept || EVERY_GROUP.has(s.group)),
   );
 }
 
 /** Whether a source (or he) has a number for this stato on this gruppo: else «nessun dato». */
-export const known = (s: Stato, group: string): boolean =>
+export const known = (s: Prep, group: string): boolean =>
   s.share !== undefined || group in s.kept;
 
 /** A thing a stato changes: a retained micro, the weight (cooked grams per 100), or every value (the share eaten). */
@@ -349,7 +349,7 @@ export type Touch = {
   band?: { lo: number; hi: number; n?: number };
 };
 
-export function touches(s: Stato, group: string): Touch[] {
+export function touches(s: Prep, group: string): Touch[] {
   if (s.share !== undefined) return [{ field: "all", kept: s.share }];
   const row = s.kept[group];
   if (!row) return [];
@@ -392,10 +392,10 @@ export function touches(s: Stato, group: string): Touch[] {
  * «Bone»), so it is offered only to a cibo that has one; on by default, as FD-09 applies it today.
  * Off: he weighed it already peeled, or ate the peel.
  */
-export function preparazioniFor(
+export function preparationsFor(
   group: string | null | undefined,
   edible: number | null,
-): Stato[] {
+): Prep[] {
   if (edible === null || !(edible > 0 && edible < 100)) return [];
   const bone = group === "meat" || group === "fish";
   return [
@@ -421,13 +421,13 @@ export function preparazioniFor(
  * table does not give) as it is. A stato with no row for the gruppo changes nothing.
  * `basis`: values that hold the carbs and sugars when `per100` does not (a cibo's estimates).
  */
-export function applyStati<T extends Record<string, string>>(
+export function applyPreps<T extends Record<string, string>>(
   per100: T,
   group: string | null | undefined,
-  stati: readonly Stato[],
+  preps: readonly Prep[],
   basis?: Readonly<Record<string, string>>,
 ): T {
-  if (!group || stati.length === 0) return per100;
+  if (!group || preps.length === 0) return per100;
   const out: Record<string, string> = { ...per100 };
   // the starch read from the basis, carried through the chain, dropped at the end
   const borrowed = (["carbs", "sugars"] as const).filter(
@@ -456,7 +456,7 @@ export function applyStati<T extends Record<string, string>>(
     gained = gained.plus(g);
   };
   // in the order he does them, whatever order they were tapped (W-86: every combination tested)
-  const ordered = [...stati].sort(
+  const ordered = [...preps].sort(
     (a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group),
   );
   // the share of what is weighed that is eaten, so far: a yield is per 100 g eaten (CREA, p. edibile)
@@ -538,24 +538,24 @@ export function startOf(name: string, stored?: string | null): Start {
  * A cibo's own factors (Q-331 (a), stato §18: FD-95 folded): «stato.<key>.<micro>» = % kept, with
  * its source — measured or read for this cibo, so it wins over its gruppo's median (MOD-12).
  */
-export const STATO_PREFIX = "stato.";
+export const PREP_PREFIX = "stato.";
 /** A cibo's own share of resistant starch for a stato: «stato.inFrigo.rs» (% of the starch). */
 export const RS_OWN = "rs";
 /** A stato he turned off for this cibo, in the Elenco (W-141 M3): «stato.fritto.off» = 1. */
 export const OFF_OWN = "off";
 /** Every catalog field a cibo's own factors may use. */
-export const OWN_FACTOR_FIELDS: readonly string[] = STATI.flatMap((s) => [
-  ...RETAINED.map((m) => STATO_PREFIX + s.key + "." + m),
+export const OWN_FACTOR_FIELDS: readonly string[] = PREPS.flatMap((s) => [
+  ...RETAINED.map((m) => PREP_PREFIX + s.key + "." + m),
   // its share of the starch turned resistant, where the stato makes some (Q-338 (a))
-  ...(s.rsShare ? [STATO_PREFIX + s.key + "." + RS_OWN] : []),
-  STATO_PREFIX + s.key + "." + OFF_OWN,
+  ...(s.rsShare ? [PREP_PREFIX + s.key + "." + RS_OWN] : []),
+  PREP_PREFIX + s.key + "." + OFF_OWN,
 ]);
 /** A catalog field «stato.lessato.vitC» → [«lessato», «vitC»]; null for any other. */
 export function ownFactorOf(
   field: string,
 ): [string, Retained | typeof RS_OWN | typeof OFF_OWN] | null {
-  if (!field.startsWith(STATO_PREFIX)) return null;
-  const [key, micro] = field.slice(STATO_PREFIX.length).split(".");
+  if (!field.startsWith(PREP_PREFIX)) return null;
+  const [key, micro] = field.slice(PREP_PREFIX.length).split(".");
   return key &&
     micro &&
     ([...RETAINED, RS_OWN, OFF_OWN] as readonly string[]).includes(micro)
@@ -578,12 +578,12 @@ export type OwnFactors = Readonly<
 
 /** The stati with this cibo's own factors over its gruppo's row (a micro it has none for keeps the gruppo's). */
 export function withOwn(
-  stati: readonly Stato[],
+  preps: readonly Prep[],
   group: string,
   own: OwnFactors | undefined,
-): Stato[] {
-  if (!own) return [...stati];
-  return stati.map((s) => {
+): Prep[] {
+  if (!own) return [...preps];
+  return preps.map((s) => {
     const o = own[s.key];
     // his own on a stato with no source's row (Q-416 (a)): over «keeps everything»
     const row = s.kept[group] ?? (o ? ALL : undefined);
@@ -610,20 +610,20 @@ export function withOwn(
  * edibile its share eaten in % (100: weighed as eaten, the share off). A riga with none was logged
  * before the stati: the parte edibile on, as FD-09 always applied it.
  */
-export function lineStati(values: Readonly<Record<string, string>>): string[] {
+export function linePreps(values: Readonly<Record<string, string>>): string[] {
   return Object.entries(values).flatMap(([f, v]) =>
-    f.startsWith(STATO_PREFIX) &&
-    !f.slice(STATO_PREFIX.length).includes(".") &&
-    !(f === STATO_PREFIX + "parteEdibile" && Number(v) >= 100)
-      ? [f.slice(STATO_PREFIX.length)]
+    f.startsWith(PREP_PREFIX) &&
+    !f.slice(PREP_PREFIX.length).includes(".") &&
+    !(f === PREP_PREFIX + "parteEdibile" && Number(v) >= 100)
+      ? [f.slice(PREP_PREFIX.length)]
       : [],
   );
 }
 
 /** Whether a riga carries its stati (logged or changed since Q-332 (a)). */
-export const hasLineStati = (values: Readonly<Record<string, string>>) =>
+export const hasLinePreps = (values: Readonly<Record<string, string>>) =>
   Object.keys(values).some(
-    (f) => f.startsWith(STATO_PREFIX) && !f.slice(STATO_PREFIX.length).includes("."),
+    (f) => f.startsWith(PREP_PREFIX) && !f.slice(PREP_PREFIX.length).includes("."),
   );
 
 /**
@@ -633,7 +633,7 @@ export const hasLineStati = (values: Readonly<Record<string, string>>) =>
  */
 export function eatenWith(
   per100: Readonly<Record<string, string>>,
-  cibo: {
+  food: {
     group?: string | undefined;
     edible?: string | null | undefined;
     start: Start;
@@ -641,25 +641,25 @@ export function eatenWith(
   },
   pick: readonly string[],
 ): Record<string, string> | null {
-  const group = cibo.group ?? null;
-  const prep = preparazioniFor(group, cibo.edible ? Number(cibo.edible) : null);
+  const group = food.group ?? null;
+  const prep = preparationsFor(group, food.edible ? Number(food.edible) : null);
   const options = [
     ...prep,
-    ...(group ? withOwn(statiFor(group, cibo.start), group, cibo.own) : []),
+    ...(group ? withOwn(prepsFor(group, food.start), group, food.own) : []),
   ];
   const chosen = pick.map((k) => options.find((o) => o.key === k));
   if (chosen.some((s) => !s)) return null;
-  const stati = chosen as Stato[];
-  if (!allowed(stati, cibo.start)) return null;
+  const preps = chosen as Prep[];
+  if (!allowed(preps, food.start)) return null;
   const out: Record<string, string> = {
     // no gruppo: no cottura is offered, the parte edibile still applies
-    ...applyStati(per100, group ?? "-", stati),
+    ...applyPreps(per100, group ?? "-", preps),
   };
-  for (const s of stati)
-    out[STATO_PREFIX + s.key] = s.share !== undefined ? String(s.share) : "1";
+  for (const s of preps)
+    out[PREP_PREFIX + s.key] = s.share !== undefined ? String(s.share) : "1";
   // the share off: said, so a riga with stati is never read as one logged before them
   if (prep.length > 0 && !pick.includes("parteEdibile"))
-    out[STATO_PREFIX + "parteEdibile"] = "100";
+    out[PREP_PREFIX + "parteEdibile"] = "100";
   return out;
 }
 
@@ -668,7 +668,7 @@ export function eatenWith(
  * part's `defaults`, beside its marca and confezione. Undefined: none set — the riga as weighed.
  */
 export const PRESET_FIELD = "stati";
-export function presetStati(
+export function presetPreps(
   defaults: Readonly<Record<string, unknown>>,
 ): string[] | undefined {
   const x = defaults[PRESET_FIELD];
@@ -754,14 +754,14 @@ export function ownOf(values: Readonly<Record<string, string>>): OwnFactors | un
  * kinds): the parte edibile with the share the riga keeps, the rest the cibo's gruppo's, its own
  * factors first. The chain was checked when it was saved.
  */
-export function statiOfLine(
+export function prepsOfLine(
   values: Readonly<Record<string, string>>,
   group: string | null | undefined,
   own: OwnFactors | undefined,
-): Stato[] {
-  const keys = lineStati(values);
-  const share = Number(values[STATO_PREFIX + "parteEdibile"]);
-  const prep = keys.includes("parteEdibile") ? preparazioniFor(group, share) : [];
-  const rest = STATI.filter((s) => keys.includes(s.key));
+): Prep[] {
+  const keys = linePreps(values);
+  const share = Number(values[PREP_PREFIX + "parteEdibile"]);
+  const prep = keys.includes("parteEdibile") ? preparationsFor(group, share) : [];
+  const rest = PREPS.filter((s) => keys.includes(s.key));
   return [...prep, ...(group ? withOwn(rest, group, own) : [])];
 }

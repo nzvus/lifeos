@@ -16,7 +16,7 @@ import { common } from "@/i18n/common";
 import { add as W } from "@/i18n/add";
 import { usePending } from "./pending";
 import type { AddThing, Picked } from "./things-view";
-import { withVoti, type DayVoto } from "./day-bound";
+import { withScores, type DayScore } from "./day-bound";
 
 export type AddPick = {
   pick: (key: string, day: string, minute: number | null) => Promise<Picked>;
@@ -37,11 +37,11 @@ export type HeldAdd<Left extends string> = Omit<
   Parameters<typeof AddThings>[0],
   "things" | "voti" | Left
   // the voti taken where the things are, not when the add opens: else never held (DT-62)
-> & { things: Held<AddThing>; voti?: Held<DayVoto> };
+> & { things: Held<AddThing>; voti?: Held<DayScore> };
 
 export function AddThings({
   things: sent,
-  voti,
+  voti: scores,
   pins,
   day,
   rankAt,
@@ -53,7 +53,7 @@ export function AddThings({
 }: {
   things: readonly AddThing[];
   /** A kind's voto on the day shown (Q-291 (a)), apart from the held things (DT-62, task 6). */
-  voti?: readonly DayVoto[];
+  voti?: readonly DayScore[];
   /** His preferiti, as thing keys, in his order (the dock's pins). */
   pins: readonly string[];
   day: string;
@@ -73,7 +73,7 @@ export function AddThings({
   const pending = usePending();
   // the page's toast when it keeps one: «Annulla» stays after «×» shuts the add
   const say = pending?.say ?? own.say;
-  const things = useMemo(() => withVoti(sent, voti), [sent, voti]);
+  const things = useMemo(() => withScores(sent, scores), [sent, scores]);
   const results = useMemo(
     () =>
       rankNow(things, rankAt, pins).map((t) => ({

@@ -3,7 +3,7 @@
  * a feature never imports `app/`): a pick logged by the one verb (`logPick`, PAT-60) and its
  * «Annulla». Nothing is read on open any more (Q-265 (a)): the things come with the page.
  */
-import { logPick, makeStima, removeEntry } from "../oggi/[[...day]]/actions";
+import { logPick, makeEstimate, removeEntry } from "../oggi/[[...day]]/actions";
 import { startThing } from "../palestra/actions";
 import type { AddPick } from "@/features/add/AddThings";
 
@@ -11,7 +11,7 @@ import type { AddPick } from "@/features/add/AddThings";
 export const ADD_PICK: AddPick = {
   pick: logPick,
   remove: removeEntry,
-  make: makeStima,
+  make: makeEstimate,
   // a scheda or an esercizio: its session starts, the gym opens (Q-296 (a))
   start: startThing,
 };

@@ -23,17 +23,22 @@ import { onUsualBrand } from "../food/usual-brand";
 import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry, type Kind } from "../kinds";
 import { typeOfItem } from "../kinds/catalog";
-import { dayBlocks, readPlanInput, type PlanVoce, type PlannedBlock } from "./day-blocks";
+import {
+  dayBlocks,
+  readPlanInput,
+  type PlanEntry,
+  type PlannedBlock,
+} from "./day-blocks";
 
 const UNIQUE_VIOLATION = "23505";
 
 /** The day's live top-level voci as the Piano reads them (written ones with their blocco). */
-async function readDayVoci(
+async function readDayEntries(
   db: Db,
   owner: Owner,
   day: IsoDate,
   clock: DayClock,
-): Promise<PlanVoce[]> {
+): Promise<PlanEntry[]> {
   const rows = await db
     .select({
       id: entries.id,
@@ -72,7 +77,7 @@ export async function writeDayPlan(
   clock: DayClock,
 ): Promise<number> {
   const [voci, input] = await Promise.all([
-    readDayVoci(db, owner, day, clock),
+    readDayEntries(db, owner, day, clock),
     readPlanInput(db, owner, day, clock),
   ]);
   // An activity voce of today with its category covers a blocco of that category: read them.
@@ -113,7 +118,7 @@ export async function writeDayPlan(
   }
   let n = 0;
   for (const p of planned) {
-    const e = voceOf(
+    const e = entryOf(
       p,
       registry.get(p.kind),
       clock,
@@ -134,7 +139,7 @@ export async function writeDayPlan(
 }
 
 /** What one planned blocco is written as, or null when it cannot be a voce by itself. */
-function voceOf(
+function entryOf(
   p: PlannedBlock,
   kind: Kind,
   clock: DayClock,
@@ -182,8 +187,8 @@ function voceOf(
 async function categories(
   db: Db,
   owner: Owner,
-  voci: readonly PlanVoce[],
-): Promise<PlanVoce[]> {
+  voci: readonly PlanEntry[],
+): Promise<PlanEntry[]> {
   if (voci.length === 0) return [];
   const rows = await db
     .select({ entryId: entryValues.entryId, text: entryValues.text })

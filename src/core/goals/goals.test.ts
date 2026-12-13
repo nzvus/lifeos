@@ -255,7 +255,7 @@ describe("readNumbers on a running total (BD-40)", () => {
     const t = await createTestDb();
     const db2 = t.db as unknown as Db;
     const u = ownerFromVerifiedSession(await createTestUser(t.db, "steps@example.test"));
-    const voce = async (kind: string, field: string, day: string, n: number) => {
+    const entry = async (kind: string, field: string, day: string, n: number) => {
       const [e] = await t.db
         .insert(s.entries)
         .values({ userId: u.id, kind, day, status: "done" })
@@ -264,11 +264,11 @@ describe("readNumbers on a running total (BD-40)", () => {
         .insert(s.entryValues)
         .values({ userId: u.id, entryId: e!.id, field, num: String(n) });
     };
-    await voce("steps", "steps", "2026-11-23", 4200);
-    await voce("steps", "steps", "2026-11-23", 11000);
-    await voce("steps", "steps", "2026-11-24", 9000);
-    await voce("water", "ml", "2026-11-23", 250);
-    await voce("water", "ml", "2026-11-23", 500);
+    await entry("steps", "steps", "2026-11-23", 4200);
+    await entry("steps", "steps", "2026-11-23", 11000);
+    await entry("steps", "steps", "2026-11-24", 9000);
+    await entry("water", "ml", "2026-11-23", 250);
+    await entry("water", "ml", "2026-11-23", 500);
     const by = (rows: { day: string; n: number }[]) =>
       rows.map((r) => r.day + " " + r.n).sort();
     expect(

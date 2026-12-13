@@ -160,7 +160,7 @@ describe("a new line on his usual marca · confezione (Q-302 (a), PAT-111, MOD-5
       unit: "g",
       per100: { kcal: "1" },
     });
-    const [onConad, tap, stima] = await onUsualBrand(
+    const [onConad, tap, estimate] = await onUsualBrand(
       db,
       a,
       today,
@@ -173,7 +173,7 @@ describe("a new line on his usual marca · confezione (Q-302 (a), PAT-111, MOD-5
       Number(onConad!.per100["kcal"]),
     ]).toEqual([conad, null, 365]);
     expect(tap).toEqual(line(water, null));
-    expect(stima!.per100).toEqual({ kcal: "1" });
+    expect(estimate!.per100).toEqual({ kcal: "1" });
   });
 
   // W-153 (1): a cibo added to a pasto was always 100 g

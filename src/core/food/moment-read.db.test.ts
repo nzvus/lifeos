@@ -20,7 +20,7 @@ describe("a pasto's uses before a sessione (FD-51)", () => {
   afterAll(() => close());
 
   it("counts the pasti with a sessione 0–90 minutes after, the same day; never another's", async () => {
-    const [pasto] = await db
+    const [meal] = await db
       .insert(catalogItems)
       .values({ userId: a.id, catalog: "recipe", name: "Preworkout" })
       .returning({ id: catalogItems.id });
@@ -37,7 +37,7 @@ describe("a pasto's uses before a sessione (FD-51)", () => {
         day,
         startAt: at(day, hm),
         status: "done",
-        ...(kind === "meal" ? { itemId: pasto!.id } : {}),
+        ...(kind === "meal" ? { itemId: meal!.id } : {}),
         ...more,
       });
     // 20 minutes before a sessione fatta
@@ -59,7 +59,7 @@ describe("a pasto's uses before a sessione (FD-51)", () => {
     await put("meal", "2026-12-07", "07:00");
     await put("session", "2026-12-07", "07:20");
     await put("session", "2026-12-07", "08:00");
-    expect(await readPreSessionUses(db, a)).toEqual(new Map([[pasto!.id, 3]]));
+    expect(await readPreSessionUses(db, a)).toEqual(new Map([[meal!.id, 3]]));
     expect(await readPreSessionUses(db, b)).toEqual(new Map());
   });
 });

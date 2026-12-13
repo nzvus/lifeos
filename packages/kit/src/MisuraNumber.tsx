@@ -17,7 +17,7 @@ import { useHold } from "./hold";
 import { F } from "./format";
 import { WORDS } from "./words";
 
-export function MisuraNumber({
+export function MeasureNumber({
   value,
   shown,
   label,
@@ -112,7 +112,7 @@ export function MisuraNumber({
  * (it picks); with an editor, a long press turns its number into a field (`editing`), the tile
  * then a group, since a field cannot sit in a button.
  */
-export function useMisuraHold(editor: { value: number } | null) {
+export function useMeasureHold(editor: { value: number } | null) {
   const [editing, setEditing] = useState(false);
   const { holding, handlers } = useHold(editor ? () => setEditing(true) : undefined);
   const button = (
@@ -135,7 +135,7 @@ export function useMisuraHold(editor: { value: number } | null) {
  * A misura's cell (his §172, §197): a button that picks it; editable, a long press makes its
  * number a field where it is (his §241 (e)), the cell then a group (a field cannot sit in a button).
  */
-export function MisuraCell({
+export function MeasureCell({
   className,
   field,
   style,
@@ -176,7 +176,7 @@ export function MisuraCell({
   verdict: ReactNode;
   children: ReactNode;
 }) {
-  const hold = useMisuraHold(editor);
+  const hold = useMeasureHold(editor);
   if (!editor || !hold.editing)
     return (
       <button
@@ -202,11 +202,11 @@ export function MisuraCell({
     >
       <FitLine className="k-line g1">
         {glyph}
-        <MisuraNumber {...editor} shown={num} open onDone={hold.done} />
+        <MeasureNumber {...editor} shown={num} open onDone={hold.done} />
         {under && (
           <span className="k-meta k-nowrap">
             /{" "}
-            <MisuraNumber
+            <MeasureNumber
               value={under.value}
               shown={under.shown}
               label={under.label}

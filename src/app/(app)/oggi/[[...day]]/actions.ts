@@ -16,7 +16,7 @@ import {
   setEntryChoice,
   setEntryNote,
   setEntryNum,
-  setStimaNum,
+  setEstimateNum,
   setEntryLineQuantity,
   addEntryLine,
   removeEntryLine,
@@ -33,7 +33,7 @@ import {
   type LineBrand,
 } from "@/core/entries";
 import { logicalDay } from "@/core/engines/time";
-import { readVoceBand } from "@/core/day/hours";
+import { readEntryBand } from "@/core/day/hours";
 import { recomputeWeekTargets } from "@/core/energy";
 import { lineOnBrand, readFoodChoices, readRecipeChoices } from "@/core/food/catalog";
 import { onUsualBrand } from "@/core/food/usual-brand";
@@ -41,7 +41,7 @@ import { newLineQty, weighed, type FoodChoice } from "@/core/food/choices";
 import {
   itemKey,
   kindKey,
-  logStima,
+  logEstimate,
   logThing,
   type LogAsk,
   type Logged,
@@ -206,7 +206,7 @@ export async function setLineBrand(
   key: string,
   format: string | null,
   /** Its stati (Q-332 (a)): the values as eaten after them; null keeps them as weighed. */
-  stati: readonly string[] | null = null,
+  preps: readonly string[] | null = null,
 ): Promise<LineBrand | null> {
   const ids = key.split(":");
   if (
@@ -215,10 +215,10 @@ export async function setLineBrand(
     ids.length > 2 ||
     !ids.every((x) => UUID.test(x)) ||
     (format !== null && !UUID.test(format)) ||
-    (stati !== null &&
-      (!Array.isArray(stati) ||
-        stati.length > 4 ||
-        !stati.every((k) => typeof k === "string" && /^[A-Za-z]{1,20}$/.test(k))))
+    (preps !== null &&
+      (!Array.isArray(preps) ||
+        preps.length > 4 ||
+        !preps.every((k) => typeof k === "string" && /^[A-Za-z]{1,20}$/.test(k))))
   )
     return null;
   const { clock } = await ownerClock();
@@ -230,7 +230,7 @@ export async function setLineBrand(
     logicalDay(new Date(), clock),
     key,
     format,
-    stati,
+    preps,
   );
   if (!to) return null;
   const was = await setEntryLineBrand(db, owner, id, lineId, to);
@@ -296,14 +296,14 @@ export async function setTime(
  * His hours for a voce's time, read when its clock opens (Q-493 C3, W-133): how often he did that
  * thing at each hour (`readVoceBand`); never with the page (the reads ceiling).
  */
-export async function voceBand(
+export async function entryBand(
   id: string,
   which: "time" | "start" | "end",
 ): Promise<number[] | null> {
   if (!UUID.test(id)) return null;
   const { clock } = await ownerClock();
   const today = logicalDay(new Date(), clock);
-  return readVoceBand(await getDb(), await requireOwner(), id, which, clock, today);
+  return readEntryBand(await getDb(), await requireOwner(), id, which, clock, today);
 }
 
 /**
@@ -429,7 +429,13 @@ export async function setVoceNum(
   const was = field.startsWith("stima:")
     ? value === null
       ? undefined
-      : await setStimaNum(await getDb(), await requireOwner(), id, field.slice(6), value)
+      : await setEstimateNum(
+          await getDb(),
+          await requireOwner(),
+          id,
+          field.slice(6),
+          value,
+        )
     : await setEntryNum(await getDb(), await requireOwner(), id, field, value);
   if (was !== undefined) revalidatePath("/", "layout");
   return was;
@@ -554,7 +560,7 @@ async function blockGiven(
  * «+» in the add with a name typed (Q-277 (a), FD-92): a pasto «stima» of that name at the
  * spot's minute, its id for «Annulla» and for its box to open.
  */
-export async function makeStima(
+export async function makeEstimate(
   name: string,
   day: string,
   minute: number | null,
@@ -565,7 +571,7 @@ export async function makeStima(
   const at = await loggingDay(day, true);
   if (!at) return { refused: "future" };
   const { owner, db, clock, now, today } = at;
-  const r = await logStima(
+  const r = await logEstimate(
     db,
     owner,
     { name, day, minute },

@@ -6,7 +6,7 @@ import {
   keyTone,
   restTile,
   secondsLeft,
-  serieEnd,
+  setEnd,
   setupEnd,
   setupTile,
   withLast,
@@ -449,9 +449,9 @@ describe("the setup after «Parti» (TR-62; his W-105, 5 Dec)", () => {
     expect(setupEnd({ kind: "idle" }, 99_000)).toBeNull();
   });
   it("takes the same seconds off the serie's end, never before a second after its start", () => {
-    expect(serieEnd(60_000, 5, 20_000)).toBe(55_000);
-    expect(serieEnd(22_000, 5, 20_000)).toBe(21_000);
-    expect(serieEnd(60_000, 0, null)).toBe(60_000);
+    expect(setEnd(60_000, 5, 20_000)).toBe(55_000);
+    expect(setEnd(22_000, 5, 20_000)).toBe(21_000);
+    expect(setEnd(60_000, 0, null)).toBe(60_000);
   });
   it("is stepped a second a tap, 0 to 60 s, with no − at 0", () => {
     const put: number[] = [];

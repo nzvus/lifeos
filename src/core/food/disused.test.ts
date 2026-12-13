@@ -10,7 +10,7 @@ const food = (id: string, life = never, product?: string) => ({
   foodId: id,
   life,
 });
-const pasto = (
+const meal = (
   id: string,
   parts: string[],
   life = never,
@@ -42,7 +42,7 @@ describe("his disusati cibi and pasti (MOD-20, Q-300 (a))", () => {
     const eaten = { uses: 9, last: "2026-12-01", made: OLD };
     const got = disusedFood(
       [food("melone"), food("panna"), food("cumino")],
-      [pasto("gp", ["melone", "panna:latteria"], eaten)],
+      [meal("gp", ["melone", "panna:latteria"], eaten)],
       TODAY,
     );
     expect(got).toEqual(new Set(["cumino"]));
@@ -53,9 +53,9 @@ describe("his disusati cibi and pasti (MOD-20, Q-300 (a))", () => {
     const got = disusedFood(
       [],
       [
-        pasto("gp-melone", []),
-        pasto("ragu", []),
-        pasto("pure-e-ragu", [], eaten, [{ id: "ragu", k: 1 }]),
+        meal("gp-melone", []),
+        meal("ragu", []),
+        meal("pure-e-ragu", [], eaten, [{ id: "ragu", k: 1 }]),
       ],
       TODAY,
     );
@@ -64,7 +64,7 @@ describe("his disusati cibi and pasti (MOD-20, Q-300 (a))", () => {
 
   it("what the caller keeps (a preferito) is never disusato", () => {
     expect(
-      disusedFood([food("cumino")], [pasto("gp", [])], TODAY, ["cumino", "gp"]),
+      disusedFood([food("cumino")], [meal("gp", [])], TODAY, ["cumino", "gp"]),
     ).toEqual(new Set());
   });
 

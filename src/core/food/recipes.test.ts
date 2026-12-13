@@ -47,13 +47,13 @@ describe("a saved meal, made and changed in the composer (FOOD-42)", () => {
   afterAll(() => close());
 
   it("is written again from the composer: name, foods with their product; a taken name refused", async () => {
-    const [avena, latte] = foods;
+    const [oats, milk] = foods;
     const checked = (lines: ReturnType<typeof line>[]) => ({ lines, estimate: false });
     expect(
-      await replaceRecipe(db, a, id, "pancake", checked([line(avena!, "Avena", "60")])),
+      await replaceRecipe(db, a, id, "pancake", checked([line(oats!, "Avena", "60")])),
     ).toBe("taken");
     expect(
-      await replaceRecipe(db, b, id, "X", checked([line(avena!, "Avena", "60")])),
+      await replaceRecipe(db, b, id, "X", checked([line(oats!, "Avena", "60")])),
     ).toBe("gone");
     expect(await replaceRecipe(db, a, id, "X", checked([]))).toBe("empty");
     expect(
@@ -62,7 +62,7 @@ describe("a saved meal, made and changed in the composer (FOOD-42)", () => {
         a,
         id,
         "Porridge salato",
-        checked([line(latte!, "Latte", "250"), line(avena!, "Avena", "30")]),
+        checked([line(milk!, "Latte", "250"), line(oats!, "Avena", "30")]),
       ),
     ).toBe("ok");
     expect(await readRecipe(db, a, id)).toEqual({

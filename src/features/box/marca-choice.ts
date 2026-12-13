@@ -10,7 +10,7 @@ import { food } from "@/i18n/food";
  * A cibo's choices: each marca with its confezioni. No voto on a choice (his 5 Dec night: «è
  * ripetitivo perché sta sopra»): a pick changes the riga's own voto, right above.
  */
-export type MarcaChoices = {
+export type BrandChoices = {
   marche: readonly {
     id: string;
     name: string;
@@ -31,17 +31,17 @@ export type MarcaChoices = {
 };
 
 /** A pick as one value: «product|pack», either empty. */
-export const marcaPick = (product: string | null, pack: string | null) =>
+export const brandPick = (product: string | null, pack: string | null) =>
   (product ?? "") + "|" + (pack ?? "");
 
 /** A value back to its marca and confezione. */
-export function marcaOf(value: string): { product: string | null; pack: string | null } {
+export function brandOf(value: string): { product: string | null; pack: string | null } {
   const [p, f] = value.split("|");
   return { product: p || null, pack: f || null };
 }
 
 /** The row's order: € a kg from the lowest (PAT-42), what each tile says. */
-export const marcaSorts = (): ChoiceSort[] => [
+export const brandSorts = (): ChoiceSort[] => [
   { key: "perKg", label: food.meal.ingredients.brandSorts.perKg, way: "up" },
 ];
 
@@ -50,8 +50,8 @@ export const marcaSorts = (): ChoiceSort[] => [
  * name still tells two apart) in its marca's colour, a lighter shade per confezione, with its
  * price and € a kg (or a l); a bare marca only where it is this riga's own (`value`).
  */
-export function marcaOptions(
-  b: MarcaChoices,
+export function brandOptions(
+  b: BrandChoices,
   value: string,
   unit: string,
 ): ChoiceOption[] {
@@ -69,7 +69,7 @@ export function marcaOptions(
       ...(perKg === null ? [] : [F.num(perKg, "€") + "/" + per]),
     ].join(" · ");
     return {
-      value: marcaPick(p, f),
+      value: brandPick(p, f),
       label,
       tint,
       ...(sub ? { sub } : {}),
@@ -82,7 +82,7 @@ export function marcaOptions(
     .filter((m) => !m.gone)
     .map((m) => m.id)
     .sort();
-  const tintOf = (m: MarcaChoices["marche"][number], shade?: "confezione") =>
+  const tintOf = (m: BrandChoices["marche"][number], shade?: "confezione") =>
     m.gone ? "var(--muted)" : brandTint(order.indexOf(m.id), shade);
   return [
     tile(null, null, food.meal.ingredients.noBrand, "var(--muted)"),
@@ -91,7 +91,7 @@ export function marcaOptions(
       // € a kg (or a l): cents per gram × 1000 / 100
       ...m.packs
         // one that is gone only where it is this riga's own
-        .filter((k) => !(m.gone || k.gone) || marcaPick(m.id, k.id) === value)
+        .filter((k) => !(m.gone || k.gone) || brandPick(m.id, k.id) === value)
         .map((k) =>
           tile(
             m.id,

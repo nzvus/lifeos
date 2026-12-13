@@ -10,22 +10,22 @@ import { readNumbers, type Goal } from "@/core/goals";
 import type { Owner } from "@/core/identity/owner";
 import { rowGrown } from "@/features/box/plan";
 import type { Grown } from "./session-grown";
-import { REACH_DAYS, voceGrown } from "./voce-grown";
+import { REACH_DAYS, entryGrown } from "./voce-grown";
 
 /** What the day's row-grown voci read: each type's field, its days, his «at least» goal. */
-export type VoceGrownData = {
+export type EntryGrownData = {
   date: IsoDate;
   histories: Map<string, Awaited<ReturnType<typeof readNumbers>>>;
   aims: Map<string, { value: number; weekdaysOnly: boolean } | null>;
 };
 
-export async function readVoceGrown(
+export async function readEntryGrown(
   db: Db,
   owner: Owner,
   items: readonly DayItem[],
   goals: readonly Goal[] | null,
   date: IsoDate,
-): Promise<VoceGrownData> {
+): Promise<EntryGrownData> {
   const grows = new Map(
     items.flatMap((i) => {
       const g = rowGrown(i.kind.key);
@@ -62,11 +62,11 @@ export async function readVoceGrown(
 }
 
 /** The day's builder from what `readVoceGrown` read: pure, so the rows can be kept (DT-63). */
-export const voceGrownOf =
-  (d: VoceGrownData) =>
+export const entryGrownOf =
+  (d: EntryGrownData) =>
   (i: DayItem, burn: string | null = null): Grown | null =>
     d.histories.has(i.kind.key)
-      ? voceGrown(
+      ? entryGrown(
           i,
           d.histories.get(i.kind.key)!,
           d.aims.get(i.kind.key) ?? null,

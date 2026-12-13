@@ -265,7 +265,7 @@ async function readFoodEntries(
   const size = foods.length + recipes.length;
   const rows = await Promise.all([
     ...foods.map((c) =>
-      kept(db, owner, "addCibo", { c, j }, async () => ciboRow(c, j), size),
+      kept(db, owner, "addCibo", { c, j }, async () => foodRow(c, j), size),
     ),
     ...recipes.map((r) => {
       // what its row looks up: each part's choice and, for a marca, its cibo's (presetChoices)
@@ -277,7 +277,7 @@ async function readFoodEntries(
         owner,
         "addPasto",
         { r, own, j },
-        async () => pastoRow(r, own, j),
+        async () => mealRow(r, own, j),
         size,
       );
     }),
@@ -328,7 +328,7 @@ function eaten(
 }
 
 /** A cibo's row: the Elenco's voto per 100 kcal and its strip per 100 g eaten (Q-291 (a)). */
-function ciboRow(c: FoodChoice, j: MealRefs | undefined): FoodRow {
+function foodRow(c: FoodChoice, j: MealRefs | undefined): FoodRow {
   const usual = usualQty(c);
   const est = j && estimatesOf(c, j);
   const score = j
@@ -382,7 +382,7 @@ function ciboRow(c: FoodChoice, j: MealRefs | undefined): FoodRow {
 }
 
 /** A pasto's row: its MealBox's voto and strip, what one tap logs; `own` its cibi alone. */
-function pastoRow(
+function mealRow(
   r: RecipeChoice,
   own: readonly FoodChoice[],
   j: MealRefs | undefined,

@@ -8,7 +8,7 @@ import { useState } from "react";
 import { PlanBox, type NutrientsData } from "@lifeos/kit";
 import { RINGS_SAMPLE } from "./samples";
 
-export function MisureSample() {
+export function MeasuresSample() {
   // a cibo's kcal is its macros' (no value of its own): its cell is drawn, never held, as on
   // his Carote (measured 13 Dec); the rings are held
   const [data, setData] = useState<NutrientsData>({ macros: RINGS_SAMPLE.macros });

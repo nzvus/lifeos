@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Block } from "./blocks";
-import { dayBlocks, lastDone, type PlanVoce } from "./day-blocks";
+import { dayBlocks, lastDone, type PlanEntry } from "./day-blocks";
 
 const block = (id: string, over: Partial<Block> = {}): Block => ({
   id,
@@ -24,7 +24,7 @@ const KINDS: Record<string, string> = {
 };
 const kindOf = (id: string) => KINDS[id] ?? null;
 let n = 0;
-const voce = (over: Partial<PlanVoce>): PlanVoce => ({
+const entry = (over: Partial<PlanEntry>): PlanEntry => ({
   id: "v" + n++,
   day: "2026-11-10",
   kind: "meal",
@@ -38,13 +38,13 @@ const DAY = "2026-11-10"; // a Tuesday
 
 describe("the Piano of a day from blocchi (PL-40)", () => {
   it("PL-01 / PL-40: «AVENA · ogni giorno 07:30» is planned at 07:30 until the day has its voce", () => {
-    const colazione = block("colazione", {
+    const breakfast = block("colazione", {
       items: items("avena"),
       when: { kind: "time", atMin: 450 },
     });
     const planned = dayBlocks({
       day: DAY,
-      blocks: [colazione],
+      blocks: [breakfast],
       kindOf,
       voci: [],
       history: [],
@@ -57,21 +57,21 @@ describe("the Piano of a day from blocchi (PL-40)", () => {
       expect(
         dayBlocks({
           day: DAY,
-          blocks: [colazione],
+          blocks: [breakfast],
           kindOf,
-          voci: [voce({ itemId: "avena", status, minute: 470 })],
+          voci: [entry({ itemId: "avena", status, minute: 470 })],
           history: [],
         }),
       ).toEqual([]);
   });
 
   it("PL-02: a rotation takes the object after the last one done", () => {
-    const cena = block("cena", { items: items("merluzzo", "ceci") });
-    const yesterday = voce({ day: "2026-11-09", itemId: "merluzzo", minute: 1200 });
-    expect(lastDone([cena], [yesterday]).get("cena")).toBe("merluzzo");
+    const dinner = block("cena", { items: items("merluzzo", "ceci") });
+    const yesterday = entry({ day: "2026-11-09", itemId: "merluzzo", minute: 1200 });
+    expect(lastDone([dinner], [yesterday]).get("cena")).toBe("merluzzo");
     const [p] = dayBlocks({
       day: DAY,
-      blocks: [cena],
+      blocks: [dinner],
       kindOf,
       voci: [],
       history: [yesterday],
@@ -80,7 +80,7 @@ describe("the Piano of a day from blocchi (PL-40)", () => {
     // An archived object leaves the rotation.
     const [q] = dayBlocks({
       day: DAY,
-      blocks: [cena],
+      blocks: [dinner],
       kindOf,
       live: new Set(["merluzzo"]),
       voci: [],
@@ -95,29 +95,29 @@ describe("the Piano of a day from blocchi (PL-40)", () => {
       kind: "activity",
       defaults: { category: "study" },
     });
-    const walk = voce({ kind: "activity", category: "walk" });
+    const walk = entry({ kind: "activity", category: "walk" });
     expect(
       dayBlocks({ day: DAY, blocks: [studio], kindOf, voci: [walk], history: [] }),
     ).toMatchObject([{ key: "block:studio", kind: "activity", itemId: null }]);
-    const study = voce({ kind: "activity", category: "study", status: "skipped" });
+    const study = entry({ kind: "activity", category: "study", status: "skipped" });
     expect(
       dayBlocks({ day: DAY, blocks: [studio], kindOf, voci: [study], history: [] }),
     ).toEqual([]);
   });
 
   it("PL-11 / PL-30: caffè 30 min before the session: from its previsto time, then its fatto one", () => {
-    const palestra = block("palestra", {
+    const gym = block("palestra", {
       area: "Corpo",
       items: items("push"),
       when: { kind: "time", atMin: 480 },
     });
-    const caffe = block("caffe", {
+    const coffee = block("caffe", {
       items: items("caffe"),
       when: { kind: "before", anchorId: "palestra", offsetMin: 30 },
     });
     const ahead = dayBlocks({
       day: DAY,
-      blocks: [palestra, caffe],
+      blocks: [gym, coffee],
       kindOf,
       voci: [],
       history: [],
@@ -127,11 +127,11 @@ describe("the Piano of a day from blocchi (PL-40)", () => {
       ["block:palestra", 480],
     ]);
     // The session done at 08:40: the still-previsto caffè moves to 08:10.
-    const done = voce({ kind: "session", itemId: "push", minute: 520 });
+    const done = entry({ kind: "session", itemId: "push", minute: 520 });
     expect(
       dayBlocks({
         day: DAY,
-        blocks: [palestra, caffe],
+        blocks: [gym, coffee],
         kindOf,
         voci: [done],
         history: [],
@@ -140,23 +140,23 @@ describe("the Piano of a day from blocchi (PL-40)", () => {
   });
 
   it("PL-12: no time → the earliest time on the last same weekday he did that blocco, never a fixed hour", () => {
-    const pranzo = block("pranzo", { items: items("merluzzo") });
+    const lunch = block("pranzo", { items: items("merluzzo") });
     const history = [
-      voce({ day: "2026-11-03", itemId: "merluzzo", minute: 790 }),
-      voce({ day: "2026-11-03", itemId: "merluzzo", minute: 760 }),
-      voce({ day: "2026-11-09", itemId: "merluzzo", minute: 700 }),
+      entry({ day: "2026-11-03", itemId: "merluzzo", minute: 790 }),
+      entry({ day: "2026-11-03", itemId: "merluzzo", minute: 760 }),
+      entry({ day: "2026-11-09", itemId: "merluzzo", minute: 700 }),
     ];
     expect(
-      dayBlocks({ day: DAY, blocks: [pranzo], kindOf, voci: [], history })[0]!.minute,
+      dayBlocks({ day: DAY, blocks: [lunch], kindOf, voci: [], history })[0]!.minute,
     ).toBe(760);
     expect(
-      dayBlocks({ day: DAY, blocks: [pranzo], kindOf, voci: [], history: [] })[0]!.minute,
+      dayBlocks({ day: DAY, blocks: [lunch], kindOf, voci: [], history: [] })[0]!.minute,
     ).toBeNull();
   });
 
   it("PL-30 / PL-33: a ciclo's step plans its scheda; a session that day covers it", () => {
     const steps = [{ cycleId: "pplcr", label: "Push", itemId: "push" }];
-    const lastTuesday = voce({
+    const lastTuesday = entry({
       day: "2026-11-03",
       kind: "session",
       itemId: "push",
@@ -174,7 +174,7 @@ describe("the Piano of a day from blocchi (PL-40)", () => {
     ).toMatchObject([
       { key: "step:pplcr", step: { label: "Push" }, kind: "session", minute: 1080 },
     ]);
-    const trained = voce({ kind: "session", itemId: "legs", minute: 600 });
+    const trained = entry({ kind: "session", itemId: "legs", minute: 600 });
     expect(
       dayBlocks({ day: DAY, blocks: [], kindOf, voci: [trained], history: [], steps }),
     ).toEqual([]);
@@ -212,7 +212,7 @@ describe("the Piano of a day from blocchi (PL-40)", () => {
       when: { kind: "time", atMin: 480 },
       recurrence: inCycle,
     });
-    const caffe = block("b-caffe", {
+    const coffee = block("b-caffe", {
       items: items("caffe"),
       when: { kind: "before", anchorId: "b-push", offsetMin: 30 },
       recurrence: inCycle,
@@ -225,7 +225,7 @@ describe("the Piano of a day from blocchi (PL-40)", () => {
     };
     const planned = dayBlocks({
       day: DAY,
-      blocks: [push, caffe],
+      blocks: [push, coffee],
       kindOf,
       voci: [],
       history: [],
@@ -237,14 +237,14 @@ describe("the Piano of a day from blocchi (PL-40)", () => {
     ]);
     // On Rest (no step due) a blocco «nel ciclo» plans nothing by itself.
     expect(
-      dayBlocks({ day: DAY, blocks: [push, caffe], kindOf, voci: [], history: [] }),
+      dayBlocks({ day: DAY, blocks: [push, coffee], kindOf, voci: [], history: [] }),
     ).toEqual([]);
     // The session done at 08:40 covers the Push; the caffè follows its fatto time (PL-11).
-    const done = voce({ kind: "session", itemId: "push", minute: 520 });
+    const done = entry({ kind: "session", itemId: "push", minute: 520 });
     expect(
       dayBlocks({
         day: DAY,
-        blocks: [push, caffe],
+        blocks: [push, coffee],
         kindOf,
         voci: [done],
         history: [],
@@ -261,12 +261,12 @@ describe("the Piano of a day from blocchi (PL-40)", () => {
       when: { kind: "time", atMin: 480 },
       recurrence: inCycle,
     });
-    const caffe = block("b-caffe", {
+    const coffee = block("b-caffe", {
       items: items("caffe"),
       when: { kind: "before", anchorId: "b-push", offsetMin: 30 },
       recurrence: inCycle,
     });
-    const cena = block("b-cena", {
+    const dinner = block("b-cena", {
       items: items("merluzzo"),
       when: { kind: "time", atMin: 1260 },
       recurrence: inCycle,
@@ -278,12 +278,12 @@ describe("the Piano of a day from blocchi (PL-40)", () => {
       blockIds: ["b-push", "b-caffe", "b-cena"],
       at: { "b-push": 18 * 60 + 30 },
     };
-    const day = (voci: PlanVoce[]) =>
+    const day = (entries: PlanEntry[]) =>
       dayBlocks({
         day: DAY,
-        blocks: [push, caffe, cena],
+        blocks: [push, coffee, dinner],
         kindOf,
-        voci,
+        voci: entries,
         history: [],
         steps: [step],
       });
@@ -294,7 +294,7 @@ describe("the Piano of a day from blocchi (PL-40)", () => {
       { key: "block:b-cena", minute: 1260 },
     ]);
     // The Push done at 08:40: the caffè follows the fatto time (PL-11), not the move.
-    expect(day([voce({ kind: "session", itemId: "push", minute: 520 })])).toMatchObject([
+    expect(day([entry({ kind: "session", itemId: "push", minute: 520 })])).toMatchObject([
       { key: "block:b-caffe", minute: 490 },
       { key: "block:b-cena", minute: 1260 },
     ]);
@@ -318,12 +318,12 @@ describe("the Piano of a day from blocchi (PL-40)", () => {
       when: { kind: "time", atMin: 480 },
       recurrence: inCycle,
     });
-    const caffe = block("b-caffe", {
+    const coffee = block("b-caffe", {
       items: items("caffe"),
       when: { kind: "before", anchorId: "b-push", offsetMin: 30 },
       recurrence: inCycle,
     });
-    const avena = block("b-avena", {
+    const oats = block("b-avena", {
       items: items("avena"),
       when: { kind: "before", anchorId: "b-caffe", offsetMin: 30 },
       recurrence: inCycle,
@@ -334,7 +334,7 @@ describe("the Piano of a day from blocchi (PL-40)", () => {
       when: { kind: "after", anchorId: "b-push", offsetMin: 60 },
       recurrence: { type: "weekdays", days: [1] },
     });
-    const all = [push, caffe, avena, daily];
+    const all = [push, coffee, oats, daily];
     const step = {
       cycleId: "plprr",
       label: "Push",

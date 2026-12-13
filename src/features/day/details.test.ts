@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { DayItem } from "@/core/day";
 import { kindRegistry } from "@/core/kinds";
 import { caffeineLeft } from "@/core/food/compounds";
-import { details, stimaWaits } from "./details";
+import { details, estimateWaits } from "./details";
 import { caffeineDoses, withCompounds, type CompoundContext } from "./compounds";
 import { present } from "./present";
 
@@ -302,11 +302,11 @@ describe("a pasto «stima» typed in its box (FD-92, Q-277 (a))", () => {
       ["stima:fat", "—"],
     ]);
     expect(Number.isNaN(details(fresh).stats[0]!.num)).toBe(true);
-    expect(stimaWaits(fresh)).toBe(true);
-    expect(stimaWaits(stima({ kcal: "450", protein: "9", carbs: "54" }))).toBe(true);
-    expect(stimaWaits(stima({ kcal: "450", protein: "9", carbs: "54", fat: "21" }))).toBe(
-      false,
-    );
+    expect(estimateWaits(fresh)).toBe(true);
+    expect(estimateWaits(stima({ kcal: "450", protein: "9", carbs: "54" }))).toBe(true);
+    expect(
+      estimateWaits(stima({ kcal: "450", protein: "9", carbs: "54", fat: "21" })),
+    ).toBe(false);
   });
   it("its head says its kcal or nothing, never the riga's placeholder «100 g»", () => {
     expect(present(stima({})).value).toBe("");
@@ -324,10 +324,10 @@ describe("a pasto «stima» typed in its box (FD-92, Q-277 (a))", () => {
     expect(plain(s0!.value)).toBe("stima · 450 kcal");
     expect(s0!.edit?.stima).toBe(true);
     expect(n0!.edit?.stima).toBeUndefined();
-    expect(stimaWaits(mixed)).toBe(false);
+    expect(estimateWaits(mixed)).toBe(false);
   });
   it("a pasto of cibi is no stima", () => {
-    expect(stimaWaits(item("meal", { lines: [line("Noci", "n", "15", "650")] }))).toBe(
+    expect(estimateWaits(item("meal", { lines: [line("Noci", "n", "15", "650")] }))).toBe(
       false,
     );
   });

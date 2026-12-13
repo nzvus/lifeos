@@ -11,7 +11,7 @@ import { NavBar } from "./NavBar";
 import { Timer } from "./Timer";
 import { Confirm } from "./Confirm";
 import { EmptyState } from "./EmptyState";
-import { Elenco } from "./Elenco";
+import { Library } from "./Elenco";
 import { EntryHeader } from "./EntryHeader";
 import { MergeSheet } from "./MergeSheet";
 import { Find } from "./Find";
@@ -188,7 +188,7 @@ describe("Elenco (PAT-43, PAT-19, PAT-11)", () => {
   const filterHref = { active: "/corpo/elenco", archived: "/corpo/elenco?archiviati=1" };
   it("one section per type, «+ Nuovo» first (VIS-110), rows that open the page, the doppioni hint", () => {
     const s = html(
-      <Elenco
+      <Library
         sections={sections}
         archived={false}
         filterHref={filterHref}
@@ -213,7 +213,7 @@ describe("Elenco (PAT-43, PAT-19, PAT-11)", () => {
   });
   it("archived: the chip is on, no «+ Nuovo», no hint", () => {
     const s = html(
-      <Elenco
+      <Library
         sections={sections}
         archived
         filterHref={filterHref}

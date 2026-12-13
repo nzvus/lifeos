@@ -7,7 +7,7 @@
 import { useState } from "react";
 import { ActionRow } from "@lifeos/kit";
 
-export function NotaSample() {
+export function NoteSample() {
   const [text, setText] = useState(["", "bilancia nuova, dopo la corsa del mattino"]);
   const act = () => {};
   return (

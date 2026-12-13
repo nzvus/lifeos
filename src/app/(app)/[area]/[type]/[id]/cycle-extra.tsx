@@ -35,7 +35,7 @@ export const cycleExtra: Build = async (db, owner, id, query) => {
     s.label || s.items.map((i) => i.name).join(" + ") || w.rest;
   const rows: BoxEntry[] = c.steps.map((s, i) => {
     const rest = s.items.length === 0;
-    const scheda = s.items[0];
+    const routine = s.items[0];
     return {
       fam: rest ? "day" : "train",
       ...(rest ? {} : { sub: "strength" }),
@@ -44,7 +44,7 @@ export const cycleExtra: Build = async (db, owner, id, query) => {
       meta: rest ? w.restMeta : s.items.map((x) => x.name).join(" · "),
       ...(due && due.label === nameOf(s) ? { value: w.today } : {}),
       // An older step holding its scheda directly opens it; a riga's own page is not his to see.
-      ...(scheda && !scheda.inCycle ? { href: "/corpo/scheda/" + scheda.id } : {}),
+      ...(routine && !routine.inCycle ? { href: "/corpo/scheda/" + routine.id } : {}),
     };
   });
   // The sessions that counted: one of the schede its steps hold.

@@ -9,8 +9,8 @@ import {
   Capture,
   Composer,
   ContextLine,
-  Elenco,
-  FasciaBar,
+  Elenco as Library,
+  FasciaBar as BandBar,
   InPlace,
   Judge,
   MergeSheet,
@@ -296,7 +296,7 @@ export function Pieces({ open }: { open: string | null }) {
 
       <section className="k-section g3" id="elenco" aria-label="Elenco di un'area">
         <h2>Elenco di un&apos;area (PAT-43, PAT-19)</h2>
-        <Elenco
+        <Library
           archived={false}
           filterHref={{ active: "/kit", archived: "/kit" }}
           twins={{ count: 1, href: "/kit" }}
@@ -408,7 +408,7 @@ export function Pieces({ open }: { open: string | null }) {
           <span className="k-body">Proteine</span>
           <Judge score={55} shown="1,4 g/kg" />
         </div>
-        <FasciaBar score={35} label="Fibre 35 su 100" />
+        <BandBar score={35} label="Fibre 35 su 100" />
         <ContextLine parts={["5 h 30 di sonno", "caffè 40 min fa", "allenamento ieri"]} />
       </section>
 

@@ -162,7 +162,7 @@ export function hourOf(ms: number): string {
 
 /** A serie's stored end (TR-62): his tap less the setup's seconds — the time to reach the phone
  * — never before a second after its start. */
-export function serieEnd(tap: number, setupS: number, startedAt: number | null): number {
+export function setEnd(tap: number, setupS: number, startedAt: number | null): number {
   const end = tap - setupS * 1000;
   return startedAt === null ? end : Math.max(startedAt + 1000, end);
 }

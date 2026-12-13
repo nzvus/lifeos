@@ -32,7 +32,7 @@ import {
 import type { CubeData } from "@lifeos/kit";
 import { sessionCube } from "./session-cube";
 import { sessionBox, stepOf } from "./present";
-import { doneSetsOf, pausesOf, type SeriePart } from "./done-set";
+import { doneSetsOf, pausesOf, type SetPart } from "./done-set";
 import { exerciseTrend } from "./exercise-trend";
 import { bestE1rm } from "@/core/training/log";
 
@@ -173,7 +173,7 @@ export type SessionView = {
   /** A scheda of the day's expected minutes, as the gym counts the time left (Q-407 (a)). */
   minutes: number | null;
   /** Its esercizi's serie by the cube's part key, changed on the day (W-129 (23), ACT-13). */
-  serie: Record<string, SeriePart>;
+  serie: Record<string, SetPart>;
   /** The pausa after a warm-up and the change of esercizio (the gym card's bars). */
   pauses: ReturnType<typeof pausesOf>;
 };
@@ -199,7 +199,7 @@ export function drawnAsCube(s: DayItem): boolean {
  * is the fatto box's own chart with every proposed serie dashed — its scheda of the day (PAT-106;
  * his W-139 «la scheda vera del giorno», Q-407 (a)).
  */
-export function drawnAsScheda(s: DayItem): boolean {
+export function drawnAsRoutine(s: DayItem): boolean {
   return (
     isSession(s) && s.status === "planned" && s.children.length > 0 && !drawnAsCube(s)
   );
@@ -216,7 +216,7 @@ export async function readSessionViews(
   /** What the day's clock read with the settings: his weights and his rack (Q-361 (a)). */
   known: { weights: WeightBook; rack: Rack | null },
 ): Promise<Map<string, SessionView>> {
-  const done = sessions.filter((s) => drawnAsCube(s) || drawnAsScheda(s));
+  const done = sessions.filter((s) => drawnAsCube(s) || drawnAsRoutine(s));
   if (done.length === 0) return new Map();
   // not computed again while nothing it reads was written (DT-63): its inputs are these
   // sessions, his weights and rack, and what it reads; no clock (`done` holds each day)
@@ -285,9 +285,9 @@ async function sessionViewsOf(
         : plain;
     if (!weeks.has(s.day)) weeks.set(s.day, await readWeekWork(db, owner, s.day));
     out.set(s.id, {
-      score: drawnAsScheda(s) ? null : (box ?? null),
+      score: drawnAsRoutine(s) ? null : (box ?? null),
       cube: sessionCube(s, history, muscles, weeks.get(s.day)!, s.day, proposed),
-      serie: serieOf(
+      serie: setOf(
         s,
         history,
         byId,
@@ -299,7 +299,7 @@ async function sessionViewsOf(
       ),
       pauses: pausesOf(timing),
       // its scheda's sessions over time, from the same read (Q-182 (a))
-      minutes: drawnAsScheda(s) ? Math.round(secondsLeft(todo, timing) / 60) : null,
+      minutes: drawnAsRoutine(s) ? Math.round(secondsLeft(todo, timing) / 60) : null,
       trend: sessionTrend(history, s.item?.id ?? null, advise, weights, {
         day: s.day,
         work: s.children.reduce((n, c) => n + c.sets.filter((t) => !t.warmup).length, 0),
@@ -324,7 +324,7 @@ async function judgedWith(
   const h = await readTrainingHistory(db, owner, ids, null, addDays(s.day as IsoDate, 1));
   return {
     history: h,
-    voti: exerciseVoti(
+    voti: exerciseScores(
       h.byExercise,
       adviser(byId, learnTiming(h.sessions), rack),
       weights,
@@ -332,14 +332,14 @@ async function judgedWith(
   };
 }
 
-function serieOf(
+function setOf(
   s: DayItem,
   history: TrainingHistory,
   byId: ReadonlyMap<string, Awaited<ReturnType<typeof readExercises>>[number]>,
   rack: Rack | null,
   advise: ReturnType<typeof adviser>,
   judged: Awaited<ReturnType<typeof judgedWith>> | null,
-): Record<string, SeriePart> {
+): Record<string, SetPart> {
   const done = doneSetsOf(s.children);
   return Object.fromEntries(
     s.children.map((c, k) => {
@@ -464,7 +464,7 @@ export function sessionTrend(
         scoredAt(ex, list, i, adviseFor).input,
       ]);
     });
-  const votoOf = (id: string) => {
+  const scoreOf = (id: string) => {
     const xs = inputs.get(id);
     if (!xs) return null;
     const sc = sessionBox(
@@ -478,7 +478,7 @@ export function sessionTrend(
   return {
     days: [...mine.map(([, p]) => p.day), ...(own ? [now.day] : [])],
     volume: [...mine.map(([, p]) => p.work), ...(own ? [now.work] : [])],
-    voto: [...mine.map(([id]) => votoOf(id)), ...(own ? [now.voto] : [])],
+    voto: [...mine.map(([id]) => scoreOf(id)), ...(own ? [now.voto] : [])],
   };
 }
 
@@ -489,7 +489,7 @@ export function sessionTrend(
  * `pastProgressions`). Newest first. Not the tired day's one set fewer: the readiness is the
  * session's, not in the history (named in proposal §332). One read for the whole Elenco. Pure.
  */
-export function exerciseVoti(
+export function exerciseScores(
   byExercise: ReadonlyMap<string, readonly HistorySession[]>,
   adviseFor: (exerciseId: string, before: readonly HistorySession[]) => Advice,
   weights: WeightBook,
@@ -513,14 +513,14 @@ export function exerciseVoti(
 
 /** Every esercizio's voti by session (`exerciseVoti`) from one read of its history, for the
  * Elenco: its box shut shows the last one, open each session's (his 27 Nov). */
-export async function readExerciseVoti(
+export async function readExerciseScores(
   db: Db,
   owner: Owner,
   catalog: Awaited<ReturnType<typeof readExercises>>,
   today: string,
   weights: WeightBook,
   rack: Rack | null,
-): Promise<ReturnType<typeof exerciseVoti>> {
+): Promise<ReturnType<typeof exerciseScores>> {
   return (await readExerciseJudged(db, owner, catalog, today, weights, rack)).voti;
 }
 
@@ -533,13 +533,13 @@ export async function readExerciseJudged(
   today: string,
   weights: WeightBook,
   rack: Rack | null,
-): Promise<{ history: TrainingHistory; voti: ReturnType<typeof exerciseVoti> }> {
+): Promise<{ history: TrainingHistory; voti: ReturnType<typeof exerciseScores> }> {
   const byId = new Map(catalog.map((e) => [e.id, e]));
   const day = addDays(today as IsoDate, 1);
   const history = await readTrainingHistory(db, owner, [...byId.keys()], null, day);
   const timing = learnTiming(history.sessions);
   return {
     history,
-    voti: exerciseVoti(history.byExercise, adviser(byId, timing, rack), weights),
+    voti: exerciseScores(history.byExercise, adviser(byId, timing, rack), weights),
   };
 }

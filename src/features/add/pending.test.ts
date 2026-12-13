@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { pendingRows, type PendingVoce } from "./pending";
+import { pendingRows, type PendingEntry } from "./pending";
 
-const v = (p: Partial<PendingVoce>): PendingVoce => ({
+const v = (p: Partial<PendingEntry>): PendingEntry => ({
   tmp: "pending:1",
   day: "2026-12-03",
   minute: null,
@@ -49,11 +49,11 @@ describe("a pick's voce on the rail before the server answers (Q-265 (a), PAT-60
     ).toEqual(["e1"]);
   });
   it("a pasto drawn ahead takes the hour's role, as the server's voce (Q-269 (a))", () => {
-    const pasto = v({
+    const meal = v({
       minute: 1000,
       entry: { fam: "food", of: { kind: "meal" }, title: "Noci", byHour: true },
     });
-    const [row] = pendingRows([pasto], "2026-12-03", 1020, new Set(), (m) =>
+    const [row] = pendingRows([meal], "2026-12-03", 1020, new Set(), (m) =>
       m >= 960 ? "snack" : "lunch",
     ).timed;
     expect([row!.sub, "byHour" in row!]).toEqual(["snack", false]);

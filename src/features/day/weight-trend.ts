@@ -2,7 +2,12 @@
  * The weight's trend (split from score.ts, 800 lines): one instrument shared by a weigh-in's box
  * (`weighGrown`) and the day card's goal grown (rule 01).
  */
-import { F, type AndamentoData, type BoxEntry, type TrendData } from "@lifeos/kit";
+import {
+  F,
+  type AndamentoData as ProgressData,
+  type BoxEntry,
+  type TrendData,
+} from "@lifeos/kit";
 import { weightProgress } from "@/core/goals";
 import { addDays, type IsoDate } from "@/core/engines/time";
 import type { ScoreContext } from "./score";
@@ -20,7 +25,7 @@ export function weightTrend(
   waist: readonly { day: IsoDate; cm: number }[] = [],
 ): {
   gauge: NonNullable<BoxEntry["gauge"]>;
-  at: AndamentoData;
+  at: ProgressData;
   /** The same on the time charts' one base (Trend, Q-250 (a)): peso, vita dashed, the goal a
    * band; at the head now → goal, the arrow its pace, coloured towards the goal or away. */
   trend: TrendData | null;

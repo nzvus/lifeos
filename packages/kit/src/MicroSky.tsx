@@ -11,7 +11,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ChartHead } from "./ChartHead";
 import { AboutTile } from "./About";
-import { MisuraNumber } from "./MisuraNumber";
+import { MeasureNumber } from "./MisuraNumber";
 import { microSky, DAY_SCALE, type SkyReading } from "./micro-sky";
 import type { NutrientsData } from "./nutrient-rows";
 import { usePartLight } from "./part-light";
@@ -191,7 +191,7 @@ export function MicroSky({
                 )}
                 {/* lit by a stato the amount is as eaten: the label's amount is held unlit */}
                 {save && b.edit && !self ? (
-                  <MisuraNumber
+                  <MeasureNumber
                     value={b.edit.raw}
                     shown={b.amount}
                     label={b.name}
@@ -211,7 +211,7 @@ export function MicroSky({
                 >
                   {lit?.save ? (
                     // on the cibo's own box a hold types its own (Q-336 (a))
-                    <MisuraNumber
+                    <MeasureNumber
                       value={factorOf(b.key)!.kept / 100}
                       digits={2}
                       shown={times(factorOf(b.key)!.kept)}

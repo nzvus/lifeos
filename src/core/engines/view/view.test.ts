@@ -106,13 +106,13 @@ describe("yes / no, for any class (MOD-56, VIS-22)", () => {
   const week = (s: DayState[]) => s.map((x, i) => ({ d: W[i]!, s: x }));
 
   it("a day is the voce's own state, never a bar", () => {
-    const creatina: MeasureInput = { name: "Creatina", reading: "done", v: 1 };
-    expect(viewOf(creatina, { frame: "day", level: 0 })).toMatchObject({
+    const creatine: MeasureInput = { name: "Creatina", reading: "done", v: 1 };
+    expect(viewOf(creatine, { frame: "day", level: 0 })).toMatchObject({
       piece: "state",
       state: "done",
     });
     expect(
-      viewOf({ ...creatina, state: "planned" }, { frame: "day", level: 0 }),
+      viewOf({ ...creatine, state: "planned" }, { frame: "day", level: 0 }),
     ).toMatchObject({ state: "planned" });
   });
 

@@ -7,7 +7,7 @@
 import {
   F,
   heatLevel,
-  type AndamentoData,
+  type AndamentoData as ProgressData,
   type TrendData,
   type DayLane,
   type SmallFactData,
@@ -18,7 +18,7 @@ import { weightTrend } from "./weight-trend";
 import { BED_OK_MG, caffeineLeft } from "@/core/food/compounds";
 import { addDays, localParts, type DayClock, type IsoDate } from "@/core/engines/time";
 import { dayNow } from "./burn";
-import { dayEnergy, type EnergyPastoIn } from "./day-energy";
+import { dayEnergy, type EnergyMealIn } from "./day-energy";
 import type { NutrientsData } from "@lifeos/kit";
 
 /** The sleep the night needs, its low edge (TR sleep: 7 h). */
@@ -26,10 +26,10 @@ const NEED_H = 7;
 const DAY = 1440;
 
 /** Each pasto of the day's foods (`dayByMeal`), with its moment, start and status. */
-export function pastiOf(
+export function mealsOf(
   foods: NonNullable<NutrientsData["foods"]>,
   items: readonly DayItem[],
-): EnergyPastoIn[] {
+): EnergyMealIn[] {
   return foods.map((f) => {
     const i = items.find((x) => x.id === f.key);
     return {
@@ -126,8 +126,8 @@ export function smallFactsOf(a: {
   date: IsoDate;
   /** Minute of the day on a 24-hour clock in his zone. */
   clockOf: (t: Date) => number;
-  sleepAt: AndamentoData | null;
-  creatine: { level: number; at: AndamentoData; trend?: TrendData } | null;
+  sleepAt: ProgressData | null;
+  creatine: { level: number; at: ProgressData; trend?: TrendData } | null;
   goal: { v: string; w: string; trend?: TrendData | null } | null;
   cost: string | null;
   costTrend?: TrendData | null;
@@ -221,8 +221,8 @@ export function dayCardOf(a: {
   };
   night: DayItem | null;
   nights: readonly { day: IsoDate; start: Date; end: Date }[];
-  sleepAt: AndamentoData | null;
-  creatine: { level: number; at: AndamentoData; trend?: TrendData } | null;
+  sleepAt: ProgressData | null;
+  creatine: { level: number; at: ProgressData; trend?: TrendData } | null;
   /** The weight goal: its progress, the weigh-ins and the waist (grown: their trend, Q-241 (a)). */
   goal: {
     progress: { now: number; target: number };
@@ -243,7 +243,7 @@ export function dayCardOf(a: {
   const card = a.byMeal
     ? dayEnergy({
         ...a.energy,
-        pasti: pastiOf(a.byMeal.foods ?? [], a.items),
+        pasti: mealsOf(a.byMeal.foods ?? [], a.items),
         kcal: kc,
         tone: lv ? `var(--heat-${lv})` : "var(--ink)",
         frameNow,

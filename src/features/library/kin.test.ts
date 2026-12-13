@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { RecipeChoice } from "@/core/food/choices";
-import { pastoKin } from "./kin";
+import { mealKin } from "./kin";
 
-const pasto = (
+const meal = (
   id: string,
   parts: [string, string][],
   extra: Partial<RecipeChoice> = {},
@@ -17,17 +17,17 @@ const pasto = (
 
 describe("pastoKin (MOD-23, PAT-103)", () => {
   it("names each pasto's parents and children, stored and found", () => {
-    const kin = pastoKin([
-      pasto("Gelato", [
+    const kin = mealKin([
+      meal("Gelato", [
         ["milk", "400"],
         ["whey", "15"],
       ]),
-      pasto("Pistacchio", [
+      meal("Pistacchio", [
         ["milk", "400"],
         ["whey", "15"],
         ["pistachio", "40"],
       ]),
-      pasto(
+      meal(
         "Doppio",
         [
           ["milk", "800"],
@@ -36,7 +36,7 @@ describe("pastoKin (MOD-23, PAT-103)", () => {
         ],
         { parents: [{ id: "Gelato", k: 2 }] },
       ),
-      pasto("Stima", [], { estimate: { kcal: "500" } }),
+      meal("Stima", [], { estimate: { kcal: "500" } }),
     ]);
     expect(kin.get("Pistacchio")).toEqual({
       parents: [{ id: "Gelato", name: "Gelato", k: 1, stored: false }],
@@ -56,18 +56,18 @@ describe("pastoKin (MOD-23, PAT-103)", () => {
 describe("ingredientGroups (his §169: which foods each parent brings)", () => {
   it("each parent's foods × k, then the pasto's own", async () => {
     const { ingredientGroups } = await import("./kin");
-    const gelato = pasto("Gelato", [
+    const gelato = meal("Gelato", [
       ["milk", "400"],
       ["whey", "15"],
     ]);
-    const doppio = pasto("Doppio", [
+    const double = meal("Doppio", [
       ["milk", "800"],
       ["whey", "30"],
       ["nut", "20"],
     ]);
     const g = ingredientGroups(
-      doppio,
-      [gelato, doppio],
+      double,
+      [gelato, double],
       [{ id: "Gelato", name: "Gelato", k: 2, stored: true }],
     );
     expect(g.parents).toEqual([

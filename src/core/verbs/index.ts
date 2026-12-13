@@ -71,7 +71,7 @@ export type VerbResult =
   | { ok: true; id: string; undo: Undo | null }
   | { ok: false; refused: Refusal; detail?: string; offer?: Verb };
 
-const VOCE_KINDS = new Set(BUILTIN_KINDS.map((k) => k.key));
+const ENTRY_KINDS = new Set(BUILTIN_KINDS.map((k) => k.key));
 const NO: Record<string, never> = {};
 const refuse = (refused: Refusal, detail?: string, offer?: Verb): VerbResult => ({
   ok: false,
@@ -92,8 +92,8 @@ export async function act<V extends ActVerb>(
 ): Promise<VerbResult> {
   const t = catalogType(type);
   if (!t) {
-    if (!VOCE_KINDS.has(type)) return refuse("unknown_type", type);
-    return actOnVoce(db, owner, verb, type, id);
+    if (!ENTRY_KINDS.has(type)) return refuse("unknown_type", type);
+    return actOnEntry(db, owner, verb, type, id);
   }
   if (!t.verbs.includes(verb) && !isInverse(verb, t))
     return refuse("verb_not_allowed", verb);
@@ -112,7 +112,7 @@ export async function act<V extends ActVerb>(
     case "archive":
       // an archived pasto lets go of its figli, as a deleted one does (Q-447 (a), MOD-23):
       // restored, it comes back without its links
-      for (const h of await pastoHolders(db, owner, item.id))
+      for (const h of await mealHolders(db, owner, item.id))
         await detachParent(db, owner, h.id, item.id);
       return setState(db, owner, t, item, { archivedAt: new Date() }, "restore");
     case "restore":
@@ -521,7 +521,7 @@ const holdersOf = (db: Db, owner: Owner, id: string) =>
     .where(and(ownedBy(catalogParts, owner), eq(catalogParts.partItemId, id)));
 
 /** The figli of a pasto, by its stored lines in them; none for anything that is not a pasto. */
-async function pastoHolders(db: Db, owner: Owner, id: string) {
+async function mealHolders(db: Db, owner: Owner, id: string) {
   const holders = await holdersOf(db, owner, id);
   return holders.length > 0 && (await readRecipeFamily(db, owner)).family.has(id)
     ? holders
@@ -641,20 +641,20 @@ async function saveAs(
   db: Db,
   owner: Owner,
   t: CatalogType,
-  voceId: string | null,
+  entryId: string | null,
   p: Payloads["saveAs"],
 ): Promise<VerbResult> {
-  if (!t.savedFrom || t.storage.table !== "catalog_items" || !voceId)
+  if (!t.savedFrom || t.storage.table !== "catalog_items" || !entryId)
     return refuse("verb_not_allowed");
   const name = cleanName(p?.name);
   if (!name) return refuse("invalid", "name");
-  const [voce] = await db
+  const [entry] = await db
     .select({ id: entries.id, kind: entries.kind })
     .from(entries)
     .where(
-      and(ownedBy(entries, owner), eq(entries.id, voceId), isNull(entries.deletedAt)),
+      and(ownedBy(entries, owner), eq(entries.id, entryId), isNull(entries.deletedAt)),
     );
-  if (!voce || voce.kind !== t.savedFrom.kind) return refuse("not_found");
+  if (!entry || entry.kind !== t.savedFrom.kind) return refuse("not_found");
   const parts =
     t.savedFrom.parts === "lines"
       ? await db
@@ -667,7 +667,7 @@ async function saveAs(
           .where(
             and(
               ownedBy(entryLines, owner),
-              eq(entryLines.entryId, voceId),
+              eq(entryLines.entryId, entryId),
               isNotNull(entryLines.itemId),
             ),
           )
@@ -679,7 +679,7 @@ async function saveAs(
             .where(
               and(
                 ownedBy(entries, owner),
-                eq(entries.parentId, voceId),
+                eq(entries.parentId, entryId),
                 isNull(entries.deletedAt),
                 isNotNull(entries.itemId),
               ),
@@ -714,7 +714,7 @@ async function saveAs(
 }
 
 /** A voce: «Elimina» goes to the trash with its children; «Ripristina» brings them back. */
-async function actOnVoce(
+async function actOnEntry(
   db: Db,
   owner: Owner,
   verb: ActVerb,

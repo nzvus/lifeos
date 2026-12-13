@@ -47,7 +47,7 @@ if (!owner) {
   process.exit(1);
 }
 
-const pasti = await db
+const meals = await db
   .select({
     id: catalogItems.id,
     name: catalogItems.name,
@@ -62,9 +62,9 @@ const pasti = await db
     ),
   );
 const items = new Map<string, FamilyItem>(
-  pasti.map((p) => [p.id, { id: p.id, catalog: "recipe", parentId: p.parentId }]),
+  meals.map((p) => [p.id, { id: p.id, catalog: "recipe", parentId: p.parentId }]),
 );
-const rows = pasti.length
+const rows = meals.length
   ? await db
       .select()
       .from(catalogParts)
@@ -73,7 +73,7 @@ const rows = pasti.length
           ownedBy(catalogParts, owner),
           inArray(
             catalogParts.itemId,
-            pasti.map((p) => p.id),
+            meals.map((p) => p.id),
           ),
         ),
       )
@@ -104,7 +104,7 @@ const named = new Map(
     : []
   ).map((x) => [x.id, x.name]),
 );
-const name = (id: string) => pasti.find((p) => p.id === id)?.name ?? named.get(id) ?? id;
+const name = (id: string) => meals.find((p) => p.id === id)?.name ?? named.get(id) ?? id;
 
 // What each pasto counts today, its variants resolved (the reading before the change).
 const before = (id: string) =>
@@ -115,7 +115,7 @@ const totals = (ps: readonly Part[]) =>
 // Every conversion from the state before any write, so a chain reads its old bases.
 const plans = variantsToKin(items, partsOf).map((x) => ({
   ...x,
-  v: pasti.find((p) => p.id === x.id)!,
+  v: meals.find((p) => p.id === x.id)!,
 }));
 // After: no parent links, each converted pasto its new lines.
 const after = new Map(own);
@@ -139,7 +139,7 @@ for (const p of plans) {
   if (off.length) bad++;
 }
 // The other pasti must count the same too (one may hold a variant as a line).
-for (const p of pasti) {
+for (const p of meals) {
   if (plans.some((x) => x.v.id === p.id)) continue;
   const was = totals(before(p.id));
   const now = totals(expandedAfter(p.id));

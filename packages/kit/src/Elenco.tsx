@@ -10,24 +10,24 @@ import { Glyph } from "./Glyph";
 import { List } from "./List";
 import { WORDS } from "./words";
 
-export type ElencoRow = { id: string; name: string; meta?: string; href: string };
-export type ElencoSection = {
+export type LibraryRow = { id: string; name: string; meta?: string; href: string };
+export type LibrarySection = {
   key: string;
   title: string;
-  rows: readonly ElencoRow[];
+  rows: readonly LibraryRow[];
   /** «+ Nuovo percorso», «+ Nuova categoria»: the type's own words. */
   add?: { label: string; href: string };
   /** Said when the section has no row («Nessun percorso archiviato»). */
   empty: string;
 };
 
-export function Elenco({
+export function Library({
   sections,
   archived,
   filterHref,
   twins,
 }: {
-  sections: readonly ElencoSection[];
+  sections: readonly LibrarySection[];
   /** Showing the archived ones. */
   archived: boolean;
   /** The two chips' addresses. */

@@ -65,7 +65,7 @@ export function withoutVariants<
   T extends { catalog_items: unknown[]; catalog_parts: unknown[] },
 >(tables: T): T {
   const rows = tables.catalog_items as Row[];
-  const pasti = new Map<string, FamilyItem>(
+  const meals = new Map<string, FamilyItem>(
     rows
       .filter((r) => r["catalog"] === "recipe")
       .map((r) => [
@@ -91,7 +91,7 @@ export function withoutVariants<
         defaults: (r["defaults"] as Record<string, unknown>) ?? {},
       },
     ]);
-  const plans = variantsToKin(pasti, (id) => own.get(id) ?? []);
+  const plans = variantsToKin(meals, (id) => own.get(id) ?? []);
   if (plans.length === 0) return tables;
   const by = new Map(plans.map((p) => [p.id, p]));
   return {

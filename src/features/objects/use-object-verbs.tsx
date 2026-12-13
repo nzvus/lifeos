@@ -1,6 +1,6 @@
 "use client";
-import type { LineCibo } from "@/features/add/LineAdd";
-import type { StatiOf } from "@/features/box/stati-row";
+import type { LineFood } from "@/features/add/LineAdd";
+import type { PrepsOf } from "@/features/box/stati-row";
 import type { BarcodeAnswer, CodeOffer } from "@/features/library/code-band";
 import type { FoodView } from "@/features/library/library";
 /**
@@ -74,7 +74,7 @@ export type VerbServer = {
   food?: {
     view: (foodId: string) => Promise<FoodView | null>;
     /** The cibi a pasto's «+ ingrediente» offers, read when it opens (PAT-109, `LineAdd`). */
-    lines?: () => Promise<{ cibi: LineCibo[]; rankAt: number }>;
+    lines?: () => Promise<{ cibi: LineFood[]; rankAt: number }>;
   };
   /** Its name changed in place: a box's title held (his §241 (e)), with its undo. */
   rename?: (type: string, id: string, name: string) => Promise<Answer>;
@@ -89,21 +89,21 @@ export type VerbServer = {
     linkNear?: (childId: string, parentId: string) => Promise<boolean>;
     /** A food's grams set, added, or taken out (null) in the pasto's box (§169). */
     food: (
-      pastoId: string,
+      mealId: string,
       key: string,
       quantity: number | null | "usual",
     ) => Promise<boolean>;
     /** A food's marca changed in the pasto's box, null = none (his §311, Q-51 (a)). */
     brand?: (
-      pastoId: string,
+      mealId: string,
       key: string,
       product: string | null,
       format?: string | null,
     ) => Promise<boolean>;
     /** A riga's preset stati set in the pasto's box, the pick's keys (Q-410 (a)); false: refused. */
-    stati?: (pastoId: string, key: string, stati: readonly string[]) => Promise<boolean>;
+    stati?: (mealId: string, key: string, preps: readonly string[]) => Promise<boolean>;
     /** Each of the pasto's cibi with its stati, by cibo, read when its righe open (W-10). */
-    statiOf?: (pastoId: string) => Promise<Record<string, StatiOf>>;
+    statiOf?: (mealId: string) => Promise<Record<string, PrepsOf>>;
   };
   /** A cibo's marche from its box (his §197): «+» makes one from the most used (`fromId`). */
   /** A thing logged now from its box (a pasto salvato's «Registra», PAT-60); «Annulla» removes it. */

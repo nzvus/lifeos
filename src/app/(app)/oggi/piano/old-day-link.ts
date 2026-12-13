@@ -4,6 +4,6 @@
  */
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
-export function oldDayLink(giorno: string | string[] | undefined): string | null {
-  return typeof giorno === "string" && ISO.test(giorno) ? "/oggi/" + giorno : null;
+export function oldDayLink(day: string | string[] | undefined): string | null {
+  return typeof day === "string" && ISO.test(day) ? "/oggi/" + day : null;
 }

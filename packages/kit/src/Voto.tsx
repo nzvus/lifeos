@@ -15,7 +15,7 @@
 import { useId, useState, type CSSProperties } from "react";
 import { ICONS } from "./icons.generated";
 import { useWidth } from "./width";
-import { VotoAsk } from "./VotoAsk";
+import { ScoreAsk } from "./VotoAsk";
 import { F, MET as MET100, PART as PART100 } from "./format";
 
 /** The fasce on 0–1, the scale every score here is on. */
@@ -103,7 +103,7 @@ const lostOf = (q: { weight: number; score: number }) => q.weight * 100 * (1 - q
 const iconOf = (name?: string) => (name ? ICONS.g[name] : undefined);
 
 type Part = CriteriaData["parts"][number] & { k: string; i: number };
-const FASCE: [number, number, string][] = [
+const BANDS: [number, number, string][] = [
   [0, PART, "var(--heat-bad)"],
   [PART, MET, "var(--heat-fair)"],
   [MET, 1, "var(--heat-good)"],
@@ -238,7 +238,7 @@ function Fan({
       <defs>
         <Grads id={id} radial cx={cx} cy={cy} r={R} />
       </defs>
-      {FASCE.map(([lo, hi, c]) => (
+      {BANDS.map(([lo, hi, c]) => (
         <path
           key={lo}
           d={ring(reach(lo), reach(hi), A0, A1)}
@@ -304,7 +304,7 @@ function Fan({
 }
 
 /** The bars (VIS-113): width = weight, height = score on the zoom; shut, the strip. */
-export function VotoBars({
+export function ScoreBars({
   parts: raw,
   picked = null,
   compare,
@@ -340,7 +340,7 @@ export function VotoBars({
       <defs>
         <Grads id={id} radial={false} />
       </defs>
-      {FASCE.map(([lo, hi, c]) => (
+      {BANDS.map(([lo, hi, c]) => (
         <rect
           key={lo}
           x="0"
@@ -489,7 +489,7 @@ const BARS_ICON = (
   </svg>
 );
 
-export function Voto({
+export function Score({
   data,
   planned = false,
   filter,
@@ -547,7 +547,7 @@ export function Voto({
           onClick={() => setOpen(true)}
         >
           <span className="k-voto-strip">
-            <VotoBars
+            <ScoreBars
               parts={data.parts}
               compare={data.compare}
               // a fixed drawing stretched by CSS: never redrawn when its width is measured
@@ -633,7 +633,7 @@ export function Voto({
         <Fan parts={parts} picked={picked} compare={data.compare} W={W} onPick={pick} />
       ) : (
         <span className="k-voto-chart">
-          <VotoBars
+          <ScoreBars
             parts={data.parts}
             picked={picked}
             compare={data.compare}
@@ -775,7 +775,7 @@ export function Voto({
               // its «Come valutiamo» in place (PAT-51; Q-235 (a)): one line, a tap shows it whole,
               // «?» opens the page at this criterion — a row of the grid, under its criterion
               // (PAT-13 «an open piece», Q-470 (V))
-              <VotoAsk
+              <ScoreAsk
                 key={pq.k}
                 order={rows.indexOf(pq) * 10 + 5}
                 tone={crit(pq.i)}

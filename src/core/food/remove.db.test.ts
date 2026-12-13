@@ -103,9 +103,9 @@ describe("the bin on a marca and on a confezione (PAT-13, MOD-20)", () => {
   });
 
   it("a confezione with a price is archived, one with nothing is deleted", async () => {
-    const marca = await item("product", "Barilla", food);
-    const priced = await item("format", "1.250 g", marca);
-    const bare = await item("format", "500 g", marca);
+    const brand = await item("product", "Barilla", food);
+    const priced = await item("format", "1.250 g", brand);
+    const bare = await item("format", "500 g", brand);
     await db.insert(s.priceObservations).values({
       userId: a.id,
       formatId: priced,

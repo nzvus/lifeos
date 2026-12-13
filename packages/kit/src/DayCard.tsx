@@ -27,7 +27,7 @@ import { MacroColumns } from "./NutrientColumns";
 import { RingBar } from "./RingBar";
 import { SmallFacts, type SmallFactData } from "./SmallFact";
 import { WeatherTile } from "./WeatherTile";
-import { NumberTile, Voto, type CriteriaData } from "./Voto";
+import { NumberTile, Score, type CriteriaData } from "./Voto";
 import type { DayHeroData } from "./DayHero";
 import { skyStyle } from "./sky";
 import { WORDS } from "./words";
@@ -52,7 +52,7 @@ export function DayCard({ d }: { d: DayCardData }) {
   const macro = pick ?? (byMacro ? "all" : null);
   const [hoursShut, setHoursShut] = useState(true);
   // the head's number opens the voto under it: a new key so the voto starts in that state
-  const [voto, setVoto] = useState({ open: false, n: 0 });
+  const [voto, setScore] = useState({ open: false, n: 0 });
   const wx = d.weather;
   return (
     <div className="k-dh k-dc" role="group" aria-label={d.title} style={skyStyle(d.now)}>
@@ -63,7 +63,7 @@ export function DayCard({ d }: { d: DayCardData }) {
             className="k-dc-voto"
             aria-expanded={voto.open}
             aria-label={`voto ${d.score.value} su 100: ${voto.open ? "chiudi" : "apri"} i criteri`}
-            onClick={() => setVoto((v) => ({ open: !v.open, n: v.n + 1 }))}
+            onClick={() => setScore((v) => ({ open: !v.open, n: v.n + 1 }))}
           >
             <NumberTile value={d.score.value} big />
           </button>
@@ -72,11 +72,11 @@ export function DayCard({ d }: { d: DayCardData }) {
         {wx && <WeatherTile temp={wx.temp} word={wx.word} now={d.now} panel={wx.panel} />}
       </div>
       {d.score && (
-        <Voto
+        <Score
           key={voto.n}
           data={d.score}
           initialOpen={voto.open}
-          onShut={() => setVoto((v) => ({ open: false, n: v.n + 1 }))}
+          onShut={() => setScore((v) => ({ open: false, n: v.n + 1 }))}
         />
       )}
       {d.energy && (

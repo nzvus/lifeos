@@ -11,23 +11,23 @@ import { keptNames } from "@/core/food/remove";
 import { weighed as asBought, type FoodChoice } from "@/core/food/choices";
 import { lineEstimates } from "@/core/food/kinds";
 import {
-  applyStati,
+  applyPreps,
   measuredFor,
   ownOver,
   pickKey,
   picksOf,
   known,
-  preparazioniFor,
+  preparationsFor,
   sourceOf,
   startFromName,
   START_FIELD,
   startOf,
   boughtOf,
-  statiFor,
+  prepsFor,
   touches,
   withOwn,
   type Retained,
-  type Stato,
+  type Prep,
 } from "@/core/food/states";
 import type { Owner } from "@/core/identity/owner";
 import type { IsoDate } from "@/core/engines/time";
@@ -78,18 +78,18 @@ async function dayBrandsOf(
   const marche = choices.filter((c) => c.productId && c.foodId && onDay.has(c.foodId));
   const packs =
     marche.length > 0 ? await readPacks(db, owner, date) : new Map<string, Pack[]>();
-  const brands: Record<string, { marche: Marca[]; stati?: Stati }> = {};
+  const brands: Record<string, { marche: Brand[]; stati?: Preps }> = {};
   // each cibo's stati (change 2026-12-04-stato §3b): one builder, the Elenco's cibo box too;
   // each kept by its cibo and the judge (DT-63, task 5d): a riga's grams moved computes its
   // cibo's alone
   const own = choices.filter((c) => !c.productId && onDay.has(c.key));
-  const stati = await Promise.all(
+  const preps = await Promise.all(
     own.map((c) =>
-      kept(db, owner, "ciboStati", { c, j }, async () => ciboStati(c, j), 64),
+      kept(db, owner, "ciboStati", { c, j }, async () => foodPreps(c, j), 64),
     ),
   );
   own.forEach((c, i) => {
-    if (stati[i]) brands[c.key] = { marche: [], stati: stati[i] };
+    if (preps[i]) brands[c.key] = { marche: [], stati: preps[i] };
   });
   for (const c of marche) {
     (brands[c.foodId!] ??= { marche: [] }).marche.push({
@@ -137,17 +137,13 @@ async function dayBrandsOf(
 
 /** A cibo judged after some stati: the label's values and its estimated micros (W-83 (1)). */
 export function stateJudge(j: MealRefs) {
-  return (
-    c: FoodChoice,
-    per100: Record<string, string>,
-    stati: readonly Stato[] = [],
-  ) => {
+  return (c: FoodChoice, per100: Record<string, string>, preps: readonly Prep[] = []) => {
     const est0 = lineEstimates({ itemId: c.foodId, productId: c.productId }, j.estimates);
     const group = c.drawing?.["group"];
     // a stato changes the values the voto reads: the label's and the estimated micros (W-83 (1))
-    const est = est0 && stati.length ? applyStati(est0, group, stati, per100) : est0;
+    const est = est0 && preps.length ? applyPreps(est0, group, preps, per100) : est0;
     return foodScore(
-      asBought({ ...c, per100: applyStati(per100, group, stati) }),
+      asBought({ ...c, per100: applyPreps(per100, group, preps) }),
       est,
       j.targets,
       j.micros,
@@ -163,7 +159,7 @@ export function stateJudge(j: MealRefs) {
  * the stati its gruppo and start take, each with what it changes and the voto of every pick —
  * a riga's on the day, the cibo's own box in the Elenco (Q-336 (a)). Null: none apply.
  */
-export function ciboStati(c: FoodChoice, j: MealRefs): Stati | null {
+export function foodPreps(c: FoodChoice, j: MealRefs): Preps | null {
   const judge = stateJudge(j);
   const group = c.drawing?.["group"];
   // his own on the cibo (W-141 M2), else its name's, else «crudo»
@@ -172,11 +168,11 @@ export function ciboStati(c: FoodChoice, j: MealRefs): Stati | null {
   const start = startOf(c.name, set);
   // the preparazione (peel, bone: FD-09's share, W-83 (2)) first, then the cotture; each with the
   // voto it leaves (W-83 (1)) — the share alone is judged as today (FD-09 applies it already)
-  const prep = preparazioniFor(group, c.edible ? Number(c.edible) : null);
+  const prep = preparationsFor(group, c.edible ? Number(c.edible) : null);
   // its own factors over its gruppo's (Q-331 (a))
   // … and a study's for this very food under them (Q-449 (a)); only his are underlined
   const own = ownOver(measuredFor(c.name, group, start), c.own);
-  const every = [...prep, ...(group ? withOwn(statiFor(group, start), group, own) : [])];
+  const every = [...prep, ...(group ? withOwn(prepsFor(group, start), group, own) : [])];
   // only what some pick reaches: no keeping on a cibo no cottura cooks (Q-416 (a), W-141 D2)
   const reached = new Set(
     picksOf(every, start)
@@ -209,23 +205,23 @@ export function ciboStati(c: FoodChoice, j: MealRefs): Stati | null {
   }));
   // the voto of every pick the chain allows (stato §22): a tile shows the voto the cibo has after
   // its tap, the whole pick judged; the share is judged as today (FD-09 applies it already)
-  const votoOf: Record<string, number> = {};
+  const scoreOf: Record<string, number> = {};
   for (const pick of picksOf(all, start)) {
     const v = judge(
       c,
       c.per100,
       pick.filter((s) => s.share === undefined),
     )?.value;
-    if (v != null) votoOf[pickKey(pick.map((s) => s.key))] = v;
+    if (v != null) scoreOf[pickKey(pick.map((s) => s.key))] = v;
   }
   // the cibo's own box reads each stato alone (a lens, Q-336 (a)): its voto too, also where the
   // chain needs a cottura first (In frigo on raw Patate: the label as if cooked, §27) — one look
   // for every tile (W-94)
   for (const s of all) {
     const k = pickKey([s.key]);
-    if (votoOf[k] !== undefined || s.share !== undefined) continue;
+    if (scoreOf[k] !== undefined || s.share !== undefined) continue;
     const v = judge(c, c.per100, [s])?.value;
-    if (v != null) votoOf[k] = v;
+    if (v != null) scoreOf[k] = v;
   }
   const base = judge(c, c.per100);
   return {
@@ -235,14 +231,14 @@ export function ciboStati(c: FoodChoice, j: MealRefs): Stati | null {
     ...(group ? {} : { noGroup: true as const }),
     options,
     on: prep.map((s) => s.key),
-    votoOf,
+    votoOf: scoreOf,
     ...(base?.value != null ? { voto: base.value } : {}),
   };
 }
 
 /** The macros a stato moves on 100 g as bought: carbs, fibre, kcal, each its change (Q-330 (a)). */
-function moves(per100: Record<string, string>, group: string, s: Stato) {
-  const after = applyStati(per100, group, [s]);
+function moves(per100: Record<string, string>, group: string, s: Prep) {
+  const after = applyPreps(per100, group, [s]);
   return (["carbs", "fibre", "kcal"] as const).flatMap((f) => {
     const d = Number(after[f]) - Number(per100[f]);
     return Number.isFinite(d) && d !== 0
@@ -251,5 +247,5 @@ function moves(per100: Record<string, string>, group: string, s: Stato) {
   });
 }
 
-type Stati = NonNullable<Brands[string]["stati"]>;
-type Marca = Brands[string]["marche"][number];
+type Preps = NonNullable<Brands[string]["stati"]>;
+type Brand = Brands[string]["marche"][number];

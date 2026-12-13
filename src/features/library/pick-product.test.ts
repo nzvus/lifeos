@@ -3,13 +3,13 @@
 import { describe, expect, it } from "vitest";
 import { pickProduct, type Product } from "./library";
 
-const p = (key: string, uses: number, voto?: number): Product => ({
+const p = (key: string, uses: number, score?: number): Product => ({
   key,
   name: key,
   uses,
   perKg: null,
   values: {},
-  ...(voto !== undefined ? { voto } : {}),
+  ...(score !== undefined ? { voto: score } : {}),
 });
 
 describe("pickProduct (PAT-30, §130)", () => {

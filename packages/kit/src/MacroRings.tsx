@@ -15,7 +15,7 @@ import { ICONS } from "./icons.generated";
 import { NumUnit } from "./NumUnit";
 import { F } from "./format";
 import { useWidth } from "./width";
-import { MisuraNumber, useMisuraHold } from "./MisuraNumber";
+import { MeasureNumber, useMeasureHold } from "./MisuraNumber";
 import type { NutrientsData } from "./nutrient-rows";
 import {
   GAP_PX,
@@ -131,7 +131,7 @@ function Square({
 }) {
   // which number the hold edits: where the finger landed (the arc, or anywhere else)
   const onArc = useRef(false);
-  const hold = useMisuraHold(editor ?? limitEditor);
+  const hold = useMeasureHold(editor ?? limitEditor);
   const target = onArc.current && limitEditor ? limitEditor : (editor ?? limitEditor);
   if (target && hold.editing)
     return (
@@ -143,7 +143,7 @@ function Square({
         data-f={field}
       >
         {art}
-        <MisuraNumber
+        <MeasureNumber
           {...target}
           shown={num}
           open

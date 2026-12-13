@@ -9,7 +9,7 @@ import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import { InfoTile } from "./InfoTile";
 import { F } from "./format";
 
-export function VotoAsk({
+export function ScoreAsk({
   order,
   tone,
   onHeight,

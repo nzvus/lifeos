@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { Andamento } from "./Andamento";
+import { Progress } from "./Andamento";
 
 describe("Andamento: the tile is the instrument, with levels (VIS-70, VIS-102, VIS-111; §259)", () => {
   const d = {
@@ -23,7 +23,7 @@ describe("Andamento: the tile is the instrument, with levels (VIS-70, VIS-102, V
     ],
   };
   it("level 0: its ground, its words said once for a screen reader with the next level", () => {
-    const h = renderToStaticMarkup(<Andamento d={d} />);
+    const h = renderToStaticMarkup(<Progress d={d} />);
     expect(h).toContain("Creatina: 61 %, piene tra 6 giorni. scorte: tocca per prese");
     expect(h).toContain("height:61%");
     expect(h).not.toContain("k-at-facts");
@@ -38,7 +38,7 @@ describe("Andamento: the tile is the instrument, with levels (VIS-70, VIS-102, V
         { text: "08:44", label: "Sveglia", onTap: () => {}, open: true },
       ],
     };
-    const h = renderToStaticMarkup(<Andamento d={night} />);
+    const h = renderToStaticMarkup(<Progress d={night} />);
     // each end its own cell, no dash; the one whose clock is open says so (Q-494 (B), W-126)
     expect(h).toContain("k-chead-val ends");
     expect(h.match(/k-chead-val ends">(.*?)<\/b>/)![1]).not.toContain("–");
@@ -48,7 +48,7 @@ describe("Andamento: the tile is the instrument, with levels (VIS-70, VIS-102, V
     expect(h).toContain('aria-label="Sveglia 08:44"');
     expect(h).not.toContain('class="k-chead" aria-hidden');
     const read = renderToStaticMarkup(
-      <Andamento
+      <Progress
         d={{
           ...night,
           parts: night.parts.map((p) => ({ text: p.text, label: p.label })),
@@ -63,7 +63,7 @@ describe("Andamento: the tile is the instrument, with levels (VIS-70, VIS-102, V
   });
 
   it("no level (W-120): its head alone, the value's tile its bar, nothing to tap", () => {
-    const h = renderToStaticMarkup(<Andamento d={{ ...d, fill: 0.61, levels: [] }} />);
+    const h = renderToStaticMarkup(<Progress d={{ ...d, fill: 0.61, levels: [] }} />);
     expect(h).toContain("k-chead-val fill");
     expect(h).toContain("k-sfact-liquid");
     expect(h).toContain("width:61%");
@@ -73,7 +73,7 @@ describe("Andamento: the tile is the instrument, with levels (VIS-70, VIS-102, V
 
   it("the week's glasses: today marked by its day, what is due by now dashed, the usual a dotted line with its word (§290)", () => {
     const h = renderToStaticMarkup(
-      <Andamento
+      <Progress
         d={{
           fam: "fam-drink",
           name: "Ne mancano",

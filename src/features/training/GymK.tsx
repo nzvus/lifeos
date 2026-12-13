@@ -25,7 +25,7 @@ import { add } from "@/i18n/add";
 import { training } from "@/i18n/training";
 import { trendData } from "./exercise-trend";
 import { liveAdvice } from "./gym-control";
-import { serieBars, sessionView, stepSide } from "./gym-k";
+import { setBars, sessionView, stepSide } from "./gym-k";
 import type { GymExercise } from "./gym-types";
 
 const W = training.gym;
@@ -97,7 +97,7 @@ export function gymCard({
       ? {
           serie: {
             label: W.bars,
-            bars: serieBars(p, rest, !!x?.unilateral, aim ? { aim } : {}),
+            bars: setBars(p, rest, !!x?.unilateral, aim ? { aim } : {}),
             ...(x ? { icon: { fam: "train", ...x.of } } : {}),
             lit,
             onPick,
@@ -179,16 +179,16 @@ const ABOUT: Record<string, string> = {
 /** The foot's tiles (W-111, W-115): the serie's numbers on the muscle's ground, then the times
  * on the tile's; each its icon faint behind its number, no word — a tap says what it is. */
 export function footSteps(
-  serie: readonly DockStepTile[],
+  set: readonly DockStepTile[],
   times: readonly DockStepTile[],
   /** What is asked (RIR, how he feels): already with its icon and «cos'è» (W-116). */
   asked: readonly LiveStep[] = [],
   /** One side at a time, the serie of now: its stage (`sideStage`); undefined on any other. */
   stage?: 0 | 1 | 2 | null,
 ): LiveStep[] {
-  const pair = serie.some((t) => t.key.endsWith("Dx"));
+  const pair = set.some((t) => t.key.endsWith("Dx"));
   return [
-    ...serie.map((t) => {
+    ...set.map((t) => {
       const side = stepSide(t.key, pair, stage);
       return {
         ...t,

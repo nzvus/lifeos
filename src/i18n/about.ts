@@ -290,7 +290,7 @@ const COMPOUNDS: Record<string, About> = {
  * `core/engines/training/score.ts` (progressi, recuperi, sforzo), `progression.ts`,
  * `engines/expenditure/training.ts`, `features/training/gym-k.ts`, `gym-control.ts` `serieEnd`.
  */
-const SERIE: Record<string, About> = {
+const SET: Record<string, About> = {
   reps: {
     judged: "session.progression",
     what: "Le ripetizioni di una serie: quante volte alzi il carico senza fermarti.",
@@ -568,7 +568,7 @@ const keyed = (family: string, texts: Record<string, About>) =>
 export const ABOUT: Readonly<Record<string, About>> = Object.fromEntries([
   ...keyed("group", GROUPS),
   ...keyed("nutrient", { ...BASE, ...KINDS, ...MICROS, ...COMPOUNDS }),
-  ...keyed("serie", SERIE),
+  ...keyed("serie", SET),
   ...keyed("pattern", PATTERNS),
   ...keyed("muscle", MUSCLES),
   ...keyed("equipment", EQUIPMENTS),

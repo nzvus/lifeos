@@ -195,7 +195,7 @@ const planned = new Set(
     .map((f) => f.name.toLowerCase()),
 );
 /** A live cibo, or one this run makes (its id read when its step runs). */
-const ciboOf = (name: string) => {
+const foodOf = (name: string) => {
   const c = cibi.get(name.toLowerCase());
   if (c) return { id: () => c.id, isNew: false };
   if (planned.has(name.toLowerCase()))
@@ -358,8 +358,8 @@ for (const d of data.dropPacks ?? []) {
 }
 
 /** A live marca of a live cibo, and its live packs, by name. */
-const packsOf = (cibo: string, marca: string) => {
-  const c = cibi.get(cibo.toLowerCase());
+const packsOf = (food: string, marca: string) => {
+  const c = cibi.get(food.toLowerCase());
   const brand = c
     ? items.find(
         (i) =>
@@ -522,7 +522,7 @@ for (const a of data.archive ?? []) {
 }
 
 for (const f of data.fill) {
-  const c = ciboOf(f.cibo);
+  const c = foodOf(f.cibo);
   if (!c) {
     missing.add(f.cibo);
     continue;
@@ -578,7 +578,7 @@ for (const k of data.correct ?? []) {
 }
 
 for (const b of data.brands) {
-  const c = ciboOf(b.cibo);
+  const c = foodOf(b.cibo);
   if (!c) {
     missing.add(b.cibo);
     continue;
@@ -670,7 +670,7 @@ const pricedPacks = new Set(
 /** A pack's name as the app writes it (`food-actions.ts`: `F.num(size, unit)`). */
 const packName = (size: number, unit: string) => F.num(size, unit);
 for (const p of data.prices ?? []) {
-  const c = ciboOf(p.cibo);
+  const c = foodOf(p.cibo);
   if (!c) {
     missing.add(p.cibo);
     continue;

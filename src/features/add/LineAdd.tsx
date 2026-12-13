@@ -8,7 +8,7 @@
  * pick does.
  */
 import { useEffect, useState } from "react";
-import { AddTile, RowVoto, type BoxEntry } from "@lifeos/kit";
+import { AddTile, RowVoto as RowScore, type BoxEntry } from "@lifeos/kit";
 import { disusedChips, disusedFilter } from "@/core/catalog/disused";
 import { LINE_TYPES, rankNow, thingFacts, type Thing } from "@/core/things/things";
 import { add } from "@/i18n/add";
@@ -40,14 +40,14 @@ export function LineCells({
           <span className="k-iamount fixed">{value ?? ""}</span>
         </span>
         <span className="k-ivoto" role="cell">
-          {score && <RowVoto score={score} />}
+          {score && <RowScore score={score} />}
         </span>
       </span>
     </span>
   );
 }
 
-export type LineCibo = Pick<
+export type LineFood = Pick<
   Thing,
   "key" | "id" | "name" | "type" | "uses" | "disused"
 > & {
@@ -58,17 +58,17 @@ export type LineCibo = Pick<
 const nowMinute = () => new Date().getHours() * 60 + new Date().getMinutes();
 
 export function LineAdd({
-  cibi,
+  cibi: foods,
   rankAt,
   onPick,
   onClose,
   busy = false,
   search = food.meal.ingredients.find,
 }: {
-  cibi: readonly LineCibo[];
+  cibi: readonly LineFood[];
   /** The minute its cibi are ranked for: the voce's own time; none, now. */
   rankAt?: number | undefined;
-  onPick: (c: LineCibo) => void;
+  onPick: (c: LineFood) => void;
   /** Shut by the place's own «+» (it unmounts it). */
   onClose: () => void;
   /** The cibi on their way (read when it opens), or a pick on its way. */
@@ -79,7 +79,7 @@ export function LineAdd({
   const at = rankAt ?? nowMinute();
   return (
     <AddTile
-      results={rankNow(cibi, at).map((t) => ({
+      results={rankNow(foods, at).map((t) => ({
         id: t.key,
         name: t.name,
         type: t.type,
@@ -88,12 +88,12 @@ export function LineAdd({
         thing: t,
         node: <LineCells name={t.name} value={t.entry.value} score={t.entry.score} />,
       }))}
-      types={LINE_TYPES.filter((k) => cibi.some((t) => t.type === k)).map((k) => ({
+      types={LINE_TYPES.filter((k) => foods.some((t) => t.type === k)).map((k) => ({
         key: k,
         label: W.types[k],
       }))}
       // what he hardly uses, out until this is on (MOD-20, Q-300 (a))
-      filters={disusedFilter(cibi, common.list.disused)}
+      filters={disusedFilter(foods, common.list.disused)}
       sorts={add.sorts}
       busy={busy}
       onPick={(r) => onPick(r.thing)}
@@ -112,7 +112,7 @@ export function LineAdd({
 }
 
 /** What a place that reads its cibi on open is given: the read (`VerbServer.food.lines`). */
-export type ReadLines = () => Promise<{ cibi: LineCibo[]; rankAt: number }>;
+export type ReadLines = () => Promise<{ cibi: LineFood[]; rankAt: number }>;
 
 /**
  * `LineAdd` where the page did not send the cibi (the Elenco, W-10): mounted when «+» opens it,

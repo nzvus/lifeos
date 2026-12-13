@@ -24,7 +24,7 @@ import { typeOfItem } from "../kinds/catalog";
 import { blocksOn, readBlocks, type Block } from "./blocks";
 
 /** A voce as the Piano reads it: what it is of, when, and how it went. */
-export type PlanVoce = {
+export type PlanEntry = {
   id: string;
   day: IsoDate;
   kind: string;
@@ -80,7 +80,7 @@ const category = (b: Block) =>
   typeof b.defaults["category"] === "string" ? b.defaults["category"] : null;
 
 /** A voce covers a blocco when it is of one of its objects, or of its type (and category). */
-const covers = (b: Block, v: PlanVoce) =>
+const covers = (b: Block, v: PlanEntry) =>
   b.kind
     ? v.kind === b.kind && (category(b) === null || v.category === category(b))
     : v.itemId !== null && b.items.some((i) => i.itemId === v.itemId);
@@ -88,7 +88,7 @@ const covers = (b: Block, v: PlanVoce) =>
 /** Each rotation's last done object before the day (PL-02), by blocco id. */
 export function lastDone(
   blocks: readonly Block[],
-  history: readonly PlanVoce[],
+  history: readonly PlanEntry[],
 ): Map<string, string> {
   const out = new Map<string, string>();
   const done = history
@@ -107,11 +107,11 @@ export function dayBlocks(p: {
   /** The objects still live: an archived one leaves a rotation (PL-02). */
   live?: ReadonlySet<string>;
   /** The day's voci, any status. */
-  voci: readonly PlanVoce[];
+  voci: readonly PlanEntry[];
   /** The blocchi written on the day already, a trashed voce included: never twice (PL-40). */
   written?: ReadonlySet<string>;
   /** The voci of the days before: the default time (PL-12) and the rotations' turn (PL-02). */
-  history: readonly PlanVoce[];
+  history: readonly PlanEntry[];
   /** Each ciclo's step due that day, not a rest and not saltato (PL-31…33). */
   steps?: readonly StepDue[];
   wake?: number;
@@ -179,9 +179,9 @@ export function dayBlocks(p: {
     })),
   ];
   // Which voce covers which blocco (one voce, one blocco): the engine reads it as `fromBlock`.
-  const coverOf = (voci: readonly PlanVoce[], withSteps: boolean) => {
+  const coverOf = (voci: readonly PlanEntry[], withSteps: boolean) => {
     const used = new Map<string, string>();
-    const take = (key: string, fits: (v: PlanVoce) => boolean) => {
+    const take = (key: string, fits: (v: PlanEntry) => boolean) => {
       const v = voci.find((x) => !used.has(x.id) && fits(x));
       if (v) used.set(v.id, key);
     };
@@ -195,7 +195,7 @@ export function dayBlocks(p: {
       }
     return used;
   };
-  const asEntries = (voci: readonly PlanVoce[], withSteps: boolean): DayEntry[] => {
+  const asEntries = (voci: readonly PlanEntry[], withSteps: boolean): DayEntry[] => {
     const used = coverOf(voci, withSteps);
     return voci.map((v) => ({
       id: v.id,
@@ -325,7 +325,7 @@ export async function readPlanInput(
       },
     ]),
   );
-  const history: PlanVoce[] = past.map((v) => ({
+  const history: PlanEntry[] = past.map((v) => ({
     id: v.id,
     day: v.day,
     kind: v.kind,

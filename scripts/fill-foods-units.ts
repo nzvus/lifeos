@@ -17,12 +17,12 @@ export async function unitSteps(
   db: Db,
   owner: Owner,
   units: readonly Unit[],
-  cibi: ReadonlyMap<string, { id: string }>,
+  foods: ReadonlyMap<string, { id: string }>,
   out: { steps: Step[]; kept: string[]; missing: Set<string> },
 ) {
   const { steps, kept, missing } = out;
   for (const u of units) {
-    const c = cibi.get(u.cibo.toLowerCase());
+    const c = foods.get(u.cibo.toLowerCase());
     if (!c) {
       missing.add(u.cibo);
       continue;

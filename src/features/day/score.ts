@@ -9,7 +9,7 @@
  * against the usual: reading 15 days of food for one clue is not worth it.
  */
 import { criterionPart } from "@/i18n/judgements";
-import { F, type AndamentoData, type BoxEntry } from "@lifeos/kit";
+import { F, type AndamentoData as ProgressData, type BoxEntry } from "@lifeos/kit";
 import { weightTrend } from "./weight-trend";
 import { dayMinute, type DayItem, type FoodTargets } from "@/core/day";
 import { lineEstimates } from "@/core/food/kinds";
@@ -529,7 +529,7 @@ const WEEK_INITIALS = ["L", "M", "M", "G", "V", "S", "D"];
 export function waterGrown(
   week: readonly { day: IsoDate; items: readonly DayItem[] }[],
   ctx: ScoreContext,
-): { gauge: NonNullable<BoxEntry["gauge"]>; at: AndamentoData } | null {
+): { gauge: NonNullable<BoxEntry["gauge"]>; at: ProgressData } | null {
   const today = week.find((d) => d.day === ctx.date);
   const w = waterOf(today?.items ?? [], ctx);
   if (w.need === null) return null;
@@ -603,7 +603,7 @@ export function waterGrown(
 export function weighGrown(
   w: DayItem,
   ctx: ScoreContext,
-): { gauge: NonNullable<BoxEntry["gauge"]>; at: AndamentoData } | null {
+): { gauge: NonNullable<BoxEntry["gauge"]>; at: ProgressData } | null {
   // a weigh-in is the voce that carries a weight (its misura, ATT-28): no type-key compare
   if (num(w.values["weightKg"]) === null || !done(w) || !ctx.weighings || !ctx.weightGoal)
     return null;
@@ -622,7 +622,7 @@ export function sleepGrown(
   s: DayItem,
   items: readonly DayItem[],
   ctx: ScoreContext,
-): { gauge: NonNullable<BoxEntry["gauge"]>; at: AndamentoData } | null {
+): { gauge: NonNullable<BoxEntry["gauge"]>; at: ProgressData } | null {
   const own = ownNight(s, items, ctx);
   if (!own) return null;
   const { pieces, day, n } = own;

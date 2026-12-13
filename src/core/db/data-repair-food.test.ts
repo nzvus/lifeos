@@ -68,9 +68,9 @@ describe("data repair FD-95, PAT-111: cooked onto its cibo, a riga's confezione 
     (await t.db.select().from(s.entryLines).where(eq(s.entryLines.id, id)))[0]!;
 
   it("his shapes: Carote Cotte, one confezione, two of which one used, two both used; twice = once", async () => {
-    const carote = await item("food", "Carote");
-    const cotte = await item("product", "Cotte", carote);
-    const cotte800 = await item("format", "800 g", cotte);
+    const carrots = await item("food", "Carote");
+    const cotte = await item("product", "Cotte", carrots);
+    const cooked800 = await item("format", "800 g", cotte);
     await t.db.insert(s.catalogValues).values([
       {
         userId: user,
@@ -82,27 +82,27 @@ describe("data repair FD-95, PAT-111: cooked onto its cibo, a riga's confezione 
       },
       { userId: user, itemId: cotte, field: "cents", num: "14" },
     ]);
-    const nonInd = await item("product", "marca non indicata", carote);
+    const nonInd = await item("product", "marca non indicata", carrots);
     const p800 = await item("format", "800 g", nonInd);
     await item("format", "1.250 g", nonInd);
     const gnocchi = await item("food", "Gnocchi di patate");
-    const nonna = await item("product", "Nonna Mia", gnocchi);
-    const gA = await item("format", "gnocchi", nonna);
-    const gB = await item("format", "gnocchetti", nonna);
-    const avena = await item("food", "Fiocchi d'avena");
-    const lidl = await item("product", "Lidl", avena);
+    const grandma = await item("product", "Nonna Mia", gnocchi);
+    const gA = await item("format", "gnocchi", grandma);
+    const gB = await item("format", "gnocchetti", grandma);
+    const oats = await item("food", "Fiocchi d'avena");
+    const lidl = await item("product", "Lidl", oats);
     const l500 = await item("format", "500 g", lidl);
     const e = await day();
-    const rCooked = await riga(e, 0, carote, cotte);
+    const rCooked = await riga(e, 0, carrots, cotte);
     await t.db
       .insert(s.entryLineValues)
       .values({ userId: user, lineId: rCooked, field: "kcal", num: "37" });
-    const rUsed = await riga(e, 1, carote, nonInd, p800);
-    const rCarote = await riga(e, 2, carote, nonInd);
-    await riga(e, 3, gnocchi, nonna, gA);
-    await riga(e, 4, gnocchi, nonna, gB);
-    const rGnocchi = await riga(e, 5, gnocchi, nonna);
-    const rAvena = await riga(e, 6, avena, lidl);
+    const rUsed = await riga(e, 1, carrots, nonInd, p800);
+    const rCarrots = await riga(e, 2, carrots, nonInd);
+    await riga(e, 3, gnocchi, grandma, gA);
+    await riga(e, 4, gnocchi, grandma, gB);
+    const rGnocchi = await riga(e, 5, gnocchi, grandma);
+    const rOats = await riga(e, 6, oats, lidl);
 
     await run();
     await run();
@@ -111,7 +111,7 @@ describe("data repair FD-95, PAT-111: cooked onto its cibo, a riga's confezione 
     const vals = await t.db
       .select()
       .from(s.catalogValues)
-      .where(eq(s.catalogValues.itemId, carote));
+      .where(eq(s.catalogValues.itemId, carrots));
     expect(vals.map((v) => [v.field, v.num, v.source, v.confidence])).toEqual([
       ["cooked.kcal", "37.0000", "USDA × R6 90%", "0.80"],
     ]);
@@ -134,10 +134,10 @@ describe("data repair FD-95, PAT-111: cooked onto its cibo, a riga's confezione 
       .filter((g) => g.deletedAt)
       .map((g) => g.id)
       .sort();
-    expect(deleted).toEqual([cotte, cotte800].sort());
+    expect(deleted).toEqual([cotte, cooked800].sort());
     // the confezioni: the only one; the only one used; two used → left as it was
-    expect((await line(rAvena)).formatId).toBe(l500);
-    expect((await line(rCarote)).formatId).toBe(p800);
+    expect((await line(rOats)).formatId).toBe(l500);
+    expect((await line(rCarrots)).formatId).toBe(p800);
     expect((await line(rUsed)).formatId).toBe(p800);
     expect((await line(rGnocchi)).formatId).toBeNull();
   });
@@ -169,7 +169,7 @@ describe("data repair Q-302 (a), Q-317, Q-311 (a): a marca · confezione where i
         .values({ userId: user, catalog, name, parentId, ...(id ? { id } : {}) })
         .returning({ id: s.catalogItems.id })
     )[0]!.id;
-  const voce = async (status: "done" | "planned" = "done") =>
+  const entry = async (status: "done" | "planned" = "done") =>
     (
       await t.db
         .insert(s.entries)
@@ -204,27 +204,32 @@ describe("data repair Q-302 (a), Q-317, Q-311 (a): a marca · confezione where i
 
   it("fills only one answer, leaves the rest, takes his picks by id, writes the prices once; twice = once", async () => {
     // one marca, one confezione → both
-    const avena = await item("food", "Fiocchi d'avena");
-    const lidl = await item("product", "Lidl", avena);
+    const oats = await item("food", "Fiocchi d'avena");
+    const lidl = await item("product", "Lidl", oats);
     const l500 = await item("format", "500 g", lidl);
     // two marche, one used → that one; its confezione the only one used
-    const pollo = await item("food", "Petto di pollo");
-    const aia = await item("product", "Aia", pollo);
-    await item("product", "Amadori", pollo);
+    const chicken = await item("food", "Petto di pollo");
+    const aia = await item("product", "Aia", chicken);
+    await item("product", "Amadori", chicken);
     const aia1 = await item("format", "1 kg", aia);
     await item("format", "400 g", aia);
     // two marche never used; no marca → left
-    const mandorle = await item("food", "Mandorle");
-    await item("product", "A", mandorle);
-    await item("product", "B", mandorle);
-    const acqua = await item("food", "Acqua");
+    const almonds = await item("food", "Mandorle");
+    await item("product", "A", almonds);
+    await item("product", "B", almonds);
+    const water = await item("food", "Acqua");
     // his picks, by their real ids (Q-317)
-    const noci = await item("food", "Noci", null, "3e2282db-2ab9-5789-b831-27889c3b2480");
-    await item("product", "Fruttabella", noci);
+    const walnuts = await item(
+      "food",
+      "Noci",
+      null,
+      "3e2282db-2ab9-5789-b831-27889c3b2480",
+    );
+    await item("product", "Fruttabella", walnuts);
     const alesto = await item(
       "product",
       "Alesto",
-      noci,
+      walnuts,
       "deadd8fe-f15a-4a1b-acfd-564db61c59c6",
     );
     const a200 = await item(
@@ -239,30 +244,30 @@ describe("data repair Q-302 (a), Q-317, Q-311 (a): a marca · confezione where i
       null,
       "f00ae2e6-28c8-55c8-9875-8bffe925d6b1",
     );
-    const nonna = await item(
+    const grandma = await item(
       "product",
       "Nonna Mia",
       gnocchi,
       "50f70ca2-c8c6-5982-afc9-cee3046ce18f",
     );
-    const gA = await item("format", "gnocchi", nonna);
+    const gA = await item("format", "gnocchi", grandma);
     const gB = await item(
       "format",
       "gnocchetti",
-      nonna,
+      grandma,
       "78abfe24-93be-5d18-b7b1-732ee0d7c050",
     );
     // a priced confezione of his receipts (Q-311), by its real id
-    const latte = await item("food", "Latte");
-    const ll = await item("product", "Lidl", latte);
+    const milk = await item("food", "Latte");
+    const ll = await item("product", "Lidl", milk);
     const l1 = await item("format", "1 l", ll, "24ad909b-1cd5-5ec3-a326-7ba1ac8f6ed1");
 
     // W-78 (L): the crema's marca is Esselunga's, renamed by its id
-    const crema = await item("food", "Crema 100% nocciole");
-    const cremaM = await item(
+    const cream = await item("food", "Crema 100% nocciole");
+    const creamM = await item(
       "product",
       "marca non indicata",
-      crema,
+      cream,
       "773b0a6a-c05c-5861-bab1-c4b3a10ad43e",
     );
     const otherM = await item(
@@ -270,54 +275,54 @@ describe("data repair Q-302 (a), Q-317, Q-311 (a): a marca · confezione where i
       "marca non indicata",
       await item("food", "Pistacchi"),
     );
-    const e = await voce();
-    await riga(e, pollo, aia, aia1);
-    await riga(e, gnocchi, nonna, gA);
-    await riga(e, gnocchi, nonna, gB);
-    const oldGnocchi = await riga(e, gnocchi, nonna); // 0012 left it: two used
-    const rAvena = await riga(await voce("planned"), avena);
-    const rPollo = await riga(e, pollo);
-    const rMandorle = await riga(e, mandorle);
-    const rAcqua = await riga(e, acqua);
-    const rNoci = await riga(e, noci);
+    const e = await entry();
+    await riga(e, chicken, aia, aia1);
+    await riga(e, gnocchi, grandma, gA);
+    await riga(e, gnocchi, grandma, gB);
+    const oldGnocchi = await riga(e, gnocchi, grandma); // 0012 left it: two used
+    const rOats = await riga(await entry("planned"), oats);
+    const rChicken = await riga(e, chicken);
+    const rAlmonds = await riga(e, almonds);
+    const rWater = await riga(e, water);
+    const rWalnuts = await riga(e, walnuts);
     const rGnocchi = await riga(e, gnocchi);
 
     // a pasto archived with two ingredients without a confezione
-    const pasto = await item("recipe", "Porridge");
+    const meal = await item("recipe", "Porridge");
     await t.db
       .update(s.catalogItems)
       .set({ archivedAt: new Date() })
-      .where(eq(s.catalogItems.id, pasto));
+      .where(eq(s.catalogItems.id, meal));
     await t.db.insert(s.catalogParts).values([
-      { userId: user, itemId: pasto, position: 0, partItemId: avena, defaults: {} },
+      { userId: user, itemId: meal, position: 0, partItemId: oats, defaults: {} },
       {
         userId: user,
-        itemId: pasto,
+        itemId: meal,
         position: 1,
         partItemId: gnocchi,
-        defaults: { preferredProduct: nonna },
+        defaults: { preferredProduct: grandma },
       },
-      { userId: user, itemId: pasto, position: 2, partItemId: mandorle, defaults: {} },
+      { userId: user, itemId: meal, position: 2, partItemId: almonds, defaults: {} },
     ]);
 
     await run();
     await run();
 
-    expect(await line(rAvena)).toMatchObject({ productId: lidl, formatId: l500 });
-    expect(await line(rPollo)).toMatchObject({ productId: aia, formatId: aia1 });
-    expect(await line(rMandorle)).toMatchObject({ productId: null, formatId: null });
-    expect(await line(rAcqua)).toMatchObject({ productId: null, formatId: null });
-    expect(await line(rNoci)).toMatchObject({ productId: alesto, formatId: a200 });
-    expect(await line(rGnocchi)).toMatchObject({ productId: nonna, formatId: gB });
+    expect(await line(rOats)).toMatchObject({ productId: lidl, formatId: l500 });
+    expect(await line(rChicken)).toMatchObject({ productId: aia, formatId: aia1 });
+    expect(await line(rAlmonds)).toMatchObject({ productId: null, formatId: null });
+    expect(await line(rWater)).toMatchObject({ productId: null, formatId: null });
+    expect(await line(rWalnuts)).toMatchObject({ productId: alesto, formatId: a200 });
+    expect(await line(rGnocchi)).toMatchObject({ productId: grandma, formatId: gB });
     expect((await line(oldGnocchi)).formatId).toBeNull();
 
     const parts = await t.db
       .select({ position: s.catalogParts.position, defaults: s.catalogParts.defaults })
       .from(s.catalogParts)
-      .where(eq(s.catalogParts.itemId, pasto));
+      .where(eq(s.catalogParts.itemId, meal));
     expect(parts.sort((a, b) => a.position - b.position).map((p) => p.defaults)).toEqual([
       { preferredProduct: lidl, preferredFormat: l500 },
-      { preferredProduct: nonna, preferredFormat: gB },
+      { preferredProduct: grandma, preferredFormat: gB },
       {},
     ]);
 
@@ -326,7 +331,7 @@ describe("data repair Q-302 (a), Q-317, Q-311 (a): a marca · confezione where i
       .from(s.catalogItems)
       .where(eq(s.catalogItems.userId, user));
     const nameOf = new Map(names.map((n) => [n.id, n.name]));
-    expect([nameOf.get(cremaM), nameOf.get(otherM)]).toEqual([
+    expect([nameOf.get(creamM), nameOf.get(otherM)]).toEqual([
       "Esselunga",
       "marca non indicata",
     ]);
@@ -343,7 +348,7 @@ describe("data repair Q-302 (a), Q-317, Q-311 (a): a marca · confezione where i
   });
 });
 
-const STATI = repair("0014_data_repair_stati");
+const PREPS = repair("0014_data_repair_stati");
 
 describe("data repair FD-96, Q-331 (a), Q-332 (a), Q-329 (a): cooked folded into the cottura stati", () => {
   let t: Awaited<ReturnType<typeof createTestDb>>;
@@ -355,7 +360,7 @@ describe("data repair FD-96, Q-331 (a), Q-332 (a), Q-329 (a): cooked folded into
   afterAll(() => t.close());
 
   const run = async () => {
-    for (const q of STATI) await t.client.exec(q);
+    for (const q of PREPS) await t.client.exec(q);
   };
   const item = async (name: string) =>
     (
@@ -372,32 +377,38 @@ describe("data repair FD-96, Q-331 (a), Q-332 (a), Q-329 (a): cooked folded into
     "%";
 
   it("his shapes: the R6 row's % as the cibo's own factor, the riga's cottura, the tag gone; twice = once", async () => {
-    const patate = await item("Patate");
-    const cipolla = await item("Cipolla");
-    const misurato = await item("Ceci misurati");
+    const potatoes = await item("Patate");
+    const onion = await item("Cipolla");
+    const measured = await item("Ceci misurati");
     const BOIL = "3308 «POTATOES,BOILED(PARED)DRAIN»";
     await t.db.insert(s.catalogValues).values([
-      { userId: user, itemId: patate, field: "vitC", num: "20" },
+      { userId: user, itemId: potatoes, field: "vitC", num: "20" },
       {
         userId: user,
-        itemId: patate,
+        itemId: potatoes,
         field: "cooked.vitC",
         num: "15",
         source: r6(BOIL, 75),
       },
       {
         userId: user,
-        itemId: patate,
+        itemId: potatoes,
         field: "cooked.na",
         num: "5",
         source: r6(BOIL, 100),
       },
-      { userId: user, itemId: patate, field: "cooked.kcal", num: "77", source: "typed" },
-      { userId: user, itemId: patate, field: "edible", num: "83" },
-      { userId: user, itemId: patate, field: "fibreTypes", text: "resistant_starch" },
       {
         userId: user,
-        itemId: cipolla,
+        itemId: potatoes,
+        field: "cooked.kcal",
+        num: "77",
+        source: "typed",
+      },
+      { userId: user, itemId: potatoes, field: "edible", num: "83" },
+      { userId: user, itemId: potatoes, field: "fibreTypes", text: "resistant_starch" },
+      {
+        userId: user,
+        itemId: onion,
         field: "cooked.folate",
         num: "7",
         source: r6("3460 «VEG,ROOTS,ETC,SAUTEED»", 70),
@@ -405,14 +416,14 @@ describe("data repair FD-96, Q-331 (a), Q-332 (a), Q-329 (a): cooked folded into
       // measured, no R6 row named: kept as it is, never lost
       {
         userId: user,
-        itemId: misurato,
+        itemId: measured,
         field: "cooked.kcal",
         num: "120",
         source: "typed",
       },
       {
         userId: user,
-        itemId: misurato,
+        itemId: measured,
         field: "fibreTypes",
         text: "resistant_starch,gos",
       },
@@ -436,8 +447,8 @@ describe("data repair FD-96, Q-331 (a), Q-332 (a), Q-329 (a): cooked folded into
           })
           .returning({ id: s.entryLines.id })
       )[0]!.id;
-    const p = await riga(patate, 0);
-    const m = await riga(misurato, 1);
+    const p = await riga(potatoes, 0);
+    const m = await riga(measured, 1);
     for (const lineId of [p, m])
       await t.db.insert(s.entryLineValues).values([
         { userId: user, lineId, field: "cooked", num: "1" },
@@ -461,13 +472,17 @@ describe("data repair FD-96, Q-331 (a), Q-332 (a), Q-329 (a): cooked folded into
         ).map((v) => [v.field, Number(v.num)]),
       );
     // 75 % kept: its own factor, sourced; 100 % is the gruppo's anyway; cooked.* gone
-    expect(await cat(patate)).toEqual({ vitC: 20, edible: 83, "stato.lessato.vitC": 75 });
+    expect(await cat(potatoes)).toEqual({
+      vitC: 20,
+      edible: 83,
+      "stato.lessato.vitC": 75,
+    });
     const [src] = await t.db
       .select({ source: s.catalogValues.source })
       .from(s.catalogValues)
       .where(eq(s.catalogValues.field, "stato.lessato.vitC"));
     expect(src!.source).toBe("USDA R6 3308 «POTATOES,BOILED(PARED)DRAIN»");
-    expect(await cat(cipolla)).toEqual({ "stato.inPadella.folate": 70 });
+    expect(await cat(onion)).toEqual({ "stato.inPadella.folate": 70 });
     // the riga: its cottura and its share, its numbers as they were
     expect(await lv(p)).toEqual({
       "stato.lessato": 1,
@@ -475,7 +490,7 @@ describe("data repair FD-96, Q-331 (a), Q-332 (a), Q-329 (a): cooked folded into
       kcal: 77,
     });
     // no R6 row: nothing moved, nothing deleted; the tag with others stays
-    expect(await cat(misurato)).toEqual({
+    expect(await cat(measured)).toEqual({
       "cooked.kcal": 120,
       fibreTypes: "resistant_starch,gos",
     });

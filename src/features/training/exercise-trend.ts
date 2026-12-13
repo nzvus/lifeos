@@ -22,7 +22,7 @@ export function exerciseTrend(
   /** Its sessions as the log reads them (any order; warm-ups already left out). */
   log: readonly ExerciseSession[],
   /** Each session's voto, by its sessione's id. */
-  voti: ReadonlyMap<string, number | null>,
+  scores: ReadonlyMap<string, number | null>,
 ): ExerciseTrend | null {
   const all = [...log].sort((a, b) => a.day.localeCompare(b.day));
   const last = all.at(-1);
@@ -40,7 +40,7 @@ export function exerciseTrend(
         .filter((o) => Date.parse(o.day) <= t && Date.parse(o.day) > t - 7 * DAY)
         .reduce((n, o) => n + o.sets.length, 0);
     }),
-    voto: shown.map((s) => (s.sessionId ? (voti.get(s.sessionId) ?? null) : null)),
+    voto: shown.map((s) => (s.sessionId ? (scores.get(s.sessionId) ?? null) : null)),
   };
 }
 

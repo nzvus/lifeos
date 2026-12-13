@@ -4,7 +4,7 @@ import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
-import { BAND_OWN_MIN, asleepBand, bandOf, readAsleepBand, readVoceBand } from "./hours";
+import { BAND_OWN_MIN, asleepBand, bandOf, readAsleepBand, readEntryBand } from "./hours";
 
 const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };
 const today = "2026-12-12";
@@ -22,7 +22,7 @@ describe("his hours for a voce's clock (Q-493 C3, VIS-86)", () => {
   let other: string;
   const ids: string[] = [];
 
-  const voce = async (
+  const entry = async (
     who: Owner,
     kind: string,
     day: string,
@@ -79,19 +79,19 @@ describe("his hours for a voce's clock (Q-493 C3, VIS-86)", () => {
 
   it("a thing done 5 times reads its own hours; fewer, its kind's", async () => {
     for (let d = 1; d <= BAND_OWN_MIN; d++)
-      await voce(a, "meal", `2026-12-0${d}`, "09:15", null, porridge);
-    const pasta = await voce(a, "meal", "2026-12-06", "13:30", null, other);
-    await voce(a, "meal", "2026-12-07", "20:00", null, other);
+      await entry(a, "meal", `2026-12-0${d}`, "09:15", null, porridge);
+    const pasta = await entry(a, "meal", "2026-12-06", "13:30", null, other);
+    await entry(a, "meal", "2026-12-07", "20:00", null, other);
     // planned, deleted-free, other users' and old ones never count
-    await voce(a, "meal", "2026-12-08", "03:00", null, porridge, "planned");
-    await voce(a, "meal", "2026-08-01", "03:00", null, porridge);
-    await voce(b, "meal", "2026-12-08", "04:00", null, null);
+    await entry(a, "meal", "2026-12-08", "03:00", null, porridge, "planned");
+    await entry(a, "meal", "2026-08-01", "03:00", null, porridge);
+    await entry(b, "meal", "2026-12-08", "04:00", null, null);
 
-    const own = (await readVoceBand(db, a, ids[0]!, "time", clock, today))!;
+    const own = (await readEntryBand(db, a, ids[0]!, "time", clock, today))!;
     expect(own[9]).toBe(1);
     expect(own.filter((x) => x > 0)).toHaveLength(1);
 
-    const kind = (await readVoceBand(db, a, pasta, "time", clock, today))!;
+    const kind = (await readEntryBand(db, a, pasta, "time", clock, today))!;
     expect(kind[9]).toBe(1); // the 5 porridges
     expect(kind[13]).toBe(0.2);
     expect(kind[20]).toBe(0.2);
@@ -100,20 +100,20 @@ describe("his hours for a voce's clock (Q-493 C3, VIS-86)", () => {
   });
 
   it("another user's voce gives nothing (per-user isolation)", async () => {
-    expect(await readVoceBand(db, b, ids[0]!, "time", clock, today)).toBeNull();
+    expect(await readEntryBand(db, b, ids[0]!, "time", clock, today)).toBeNull();
   });
 
   it("a night: its start's hours, its end's hours, and the share of nights asleep", async () => {
-    const n1 = await voce(a, "sleep", "2026-12-09", "00:30", null, null);
+    const n1 = await entry(a, "sleep", "2026-12-09", "00:30", null, null);
     await db
       .update(s.entries)
       .set({ startAt: at("2026-12-08", "23:30"), endAt: at("2026-12-09", "07:10") })
       .where(eqId(n1));
-    const n2 = await voce(a, "sleep", "2026-12-10", "00:40", "07:50", null);
-    const bed = (await readVoceBand(db, a, n2, "start", clock, today))!;
+    const n2 = await entry(a, "sleep", "2026-12-10", "00:40", "07:50", null);
+    const bed = (await readEntryBand(db, a, n2, "start", clock, today))!;
     expect(bed[23]).toBe(1);
     expect(bed[0]).toBe(1);
-    const wake = (await readVoceBand(db, a, n2, "end", clock, today))!;
+    const wake = (await readEntryBand(db, a, n2, "end", clock, today))!;
     expect(wake[7]).toBe(1);
     const asleep = (await readAsleepBand(db, a, ["sleep", "nap"], clock, today))!;
     expect(asleep[23]).toBe(0.5);

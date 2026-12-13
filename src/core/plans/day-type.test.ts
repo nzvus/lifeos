@@ -30,7 +30,7 @@ describe("«Salva come giornata tipo» (MOD-30…32, proposal §28)", () => {
         .values({ userId: a.id, catalog, name })
         .returning({ id: s.catalogItems.id })
     )[0]!.id;
-  const voce = async (kind: string, utc: string, itemId: string | null = null) =>
+  const entry = async (kind: string, utc: string, itemId: string | null = null) =>
     (
       await db
         .insert(s.entries)
@@ -56,11 +56,11 @@ describe("«Salva come giornata tipo» (MOD-30…32, proposal §28)", () => {
     const cycle = await createCycle(db, a, "PPLCR", "2026-11-10");
     expect(await addStep(db, a, cycle, legs)).toBe(true);
     const ids = [
-      await voce("weigh_in", "2026-11-16T06:50:00Z"), // 07:50 in Rome
-      await voce("meal", "2026-11-16T07:00:00Z", porridge),
-      await voce("water", "2026-11-16T09:00:00Z"),
-      await voce("water", "2026-11-16T10:00:00Z"), // a second glass: the same line
-      await voce("session", "2026-11-16T17:00:00Z", legs), // the step's own scheda
+      await entry("weigh_in", "2026-11-16T06:50:00Z"), // 07:50 in Rome
+      await entry("meal", "2026-11-16T07:00:00Z", porridge),
+      await entry("water", "2026-11-16T09:00:00Z"),
+      await entry("water", "2026-11-16T10:00:00Z"), // a second glass: the same line
+      await entry("session", "2026-11-16T17:00:00Z", legs), // the step's own scheda
     ];
     expect(
       await saveDayToStep(db, a, { cycleId: cycle, position: 0, voceIds: ids, ...opts }),
@@ -99,7 +99,7 @@ describe("«Salva come giornata tipo» (MOD-30…32, proposal §28)", () => {
     await db
       .insert(s.cycleStepItems)
       .values({ userId: a.id, stepId: st!.id, position: 0, itemId: pull });
-    const ids = [await voce("weigh_in", "2026-11-16T06:50:00Z")];
+    const ids = [await entry("weigh_in", "2026-11-16T06:50:00Z")];
     expect(
       await saveDayToStep(db, a, {
         cycleId: cycle,

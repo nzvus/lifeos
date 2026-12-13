@@ -60,7 +60,7 @@ const MONTH = /^\d{4}-\d{2}$/;
 /** The fewest days a pair needs on «Legami» (features/progress/links). */
 const LINKS_MIN_DAYS = 21;
 
-export default async function AndamentoPage({
+export default async function ProgressPage({
   searchParams,
 }: {
   searchParams: Promise<{
@@ -81,8 +81,10 @@ export default async function AndamentoPage({
     typeof mese === "string" && MONTH.test(mese) && mese <= today.slice(0, 7)
       ? mese
       : null;
-  const link = (fino: string | null, n: number) => {
-    const q = [fino ? "fino=" + fino : "", n !== 7 ? "giorni=" + n : ""].filter(Boolean);
+  const link = (until: string | null, n: number) => {
+    const q = [until ? "fino=" + until : "", n !== 7 ? "giorni=" + n : ""].filter(
+      Boolean,
+    );
     return "/oggi/andamento" + (q.length ? "?" + q.join("&") : "");
   };
   const monthLink = (m: string) => "/oggi/andamento?mese=" + m;

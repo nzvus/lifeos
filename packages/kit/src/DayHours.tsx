@@ -71,8 +71,8 @@ export function DayHours({
   macro?: string | null;
 }) {
   const [ref, W] = useWidth(276);
-  const [saldo, setSaldo] = useState(false);
-  const t = useMorph(saldo);
+  const [balance, setBalance] = useState(false);
+  const t = useMorph(balance);
   const { from, to } = d;
   const X = (m: number) => ((m - from) / (to - from)) * W;
   const M = samples(from, to);
@@ -125,12 +125,12 @@ export function DayHours({
         <button
           type="button"
           className="k-chead-line k-hours-mode"
-          aria-pressed={saldo}
-          aria-label={saldo ? "Saldo: tocca per il ritmo" : "Ritmo: tocca per il saldo"}
-          onClick={() => setSaldo((x) => !x)}
+          aria-pressed={balance}
+          aria-label={balance ? "Saldo: tocca per il ritmo" : "Ritmo: tocca per il saldo"}
+          onClick={() => setBalance((x) => !x)}
         >
           <svg viewBox="0 0 16 16" aria-hidden="true">
-            {saldo ? (
+            {balance ? (
               <>
                 <path d="M2 13 L7 8 L10 9 L14 3" className="in" />
                 <path d="M2 13 L14 6" className="out" />
@@ -142,7 +142,7 @@ export function DayHours({
               </>
             )}
           </svg>
-          {saldo ? "saldo" : "ritmo"}
+          {balance ? "saldo" : "ritmo"}
         </button>
         {/* the eating curves are a sketch until the absorption model (proposal §3 fault 4) */}
         {onShut ? (

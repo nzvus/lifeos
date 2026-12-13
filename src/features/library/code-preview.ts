@@ -33,7 +33,7 @@ const same = (a: number | undefined, b: number | undefined) =>
 
 /** How each tile is marked: what would change, what he keeps, the voto that follows them. */
 export function previewMarks(
-  cibo: Pick<LibraryRow, "values" | "score">,
+  food: Pick<LibraryRow, "values" | "score">,
   got: Got,
   keep: readonly string[],
 ): Record<string, PreviewMark> | null {
@@ -44,9 +44,9 @@ export function previewMarks(
   const marks: Record<string, PreviewMark> = {};
   for (const [tile, fields] of Object.entries(TILES)) {
     if (fields.some((f) => keep.includes(f))) marks[tile] = "keep";
-    else if (fields.some((f) => !same(p.values[f], cibo.values[f]))) marks[tile] = "new";
+    else if (fields.some((f) => !same(p.values[f], food.values[f]))) marks[tile] = "new";
   }
-  if (p.voto !== undefined && p.voto !== (cibo.score?.value ?? undefined))
+  if (p.voto !== undefined && p.voto !== (food.score?.value ?? undefined))
     marks["voto"] = "drawn";
   return marks;
 }

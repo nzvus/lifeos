@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { AboutTile } from "./About";
 import { rowBefore } from "./shut-outside";
 import { Glyph } from "./Glyph";
-import { MisuraNumber } from "./MisuraNumber";
+import { MeasureNumber } from "./MisuraNumber";
 import { nutrientsL1 } from "./nutrient-rows";
 import { energyL1 } from "./energy-rows";
 import { WORDS } from "./words";
@@ -63,7 +63,7 @@ function Name({ r }: { r: ColumnRow }) {
       {r.originEdit ? (
         <span className={"k-korigin" + (r.originEdit.own ? " own" : "")}>
           {" · "}
-          <MisuraNumber
+          <MeasureNumber
             value={r.originEdit.value}
             shown={r.origin}
             label={r.originEdit.label}
@@ -132,7 +132,7 @@ function SideColumns({ side, rows }: { side: string; rows: ColumnRow[] }) {
           {rows.map((r) =>
             r.edit ? (
               <span key={r.key} className="k-num b3">
-                <MisuraNumber {...r.edit} shown={r.v} />
+                <MeasureNumber {...r.edit} shown={r.v} />
               </span>
             ) : (
               <span key={r.key} className="k-num b3">

@@ -69,18 +69,18 @@ describe("variantAsKin (R-333; MOD-23, ADR-0065)", () => {
     Object.fromEntries(ps.map((x) => [x.partItemId, Number(x.quantity)]));
   const same = (baseId: string, baseParts: Part[], own: Part[]) => {
     const resolved = variantParts(baseParts, own);
-    const { lines, figlio } = variantAsKin(baseId, baseParts, resolved);
-    const pasti = new Map<string, readonly Part[]>([
+    const { lines, figlio: child } = variantAsKin(baseId, baseParts, resolved);
+    const meals = new Map<string, readonly Part[]>([
       [baseId, baseParts],
       ["kid", lines],
     ]);
-    const expanded = expandParts("kid", (id) => pasti.get(id) ?? null);
+    const expanded = expandParts("kid", (id) => meals.get(id) ?? null);
     expect(sum(expanded)).toEqual(sum(resolved));
-    return { lines, figlio };
+    return { lines, figlio: child };
   };
   it("a flavour that adds is a figlio: the base × 1 and what it adds (gelato al pistacchio)", () => {
-    const { lines, figlio } = same("gelato", base, [p("pistachio", "40")]);
-    expect(figlio).toBe(true);
+    const { lines, figlio: child } = same("gelato", base, [p("pistachio", "40")]);
+    expect(child).toBe(true);
     expect(lines.map((l) => [l.partItemId, l.quantity])).toEqual([
       ["gelato", "1"],
       ["pistachio", "40"],
@@ -95,12 +95,12 @@ describe("variantAsKin (R-333; MOD-23, ADR-0065)", () => {
     ]);
   });
   it("a food removed or lowered: its own lines, the foods unchanged (purè e ragù)", () => {
-    const { figlio } = same(
+    const { figlio: child } = same(
       "pure",
       [p("potato", "300"), p("milk", "100")],
       [p("ragu", "1"), p("potato", "", { removed: true }), p("milk", "50")],
     );
-    expect(figlio).toBe(false);
+    expect(child).toBe(false);
   });
   it("another marca for a base food: its own lines", () => {
     expect(

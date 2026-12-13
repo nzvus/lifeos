@@ -31,7 +31,7 @@ export type BoxSlot = {
 /** The key the obiettivo's plan goes by: it has no registry type (OBJ-58, a reference). */
 export const GOAL = "goal";
 /** The key of what every voce has (OBJ-79, his «yc» 27 Nov): the shared Box head's plan. */
-export const VOCE = "voce";
+export const ENTRY = "voce";
 
 type Row = [
   att: string,
@@ -212,7 +212,7 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
     ["ATT-94", "onSkip", 1, "name", "cycle.onSkip"],
     ["ATT-124", "steps", 1, "composition"],
   ]),
-  [VOCE]: s([
+  [ENTRY]: s([
     ["ATT-140", "status", 0, "yes/no"],
     ["ATT-141", "note", 1, "name"],
     ["ATT-142", "estimate", 0, "name"],
@@ -226,7 +226,7 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
   ]),
 };
 
-const VOCI = new Set(kindRegistry().all.map((k) => k.key));
+const ENTRIES = new Set(kindRegistry().all.map((k) => k.key));
 
 /**
  * The plan of a type, split by level; an unknown type gets the empty plan. A voce's plan ends
@@ -238,7 +238,7 @@ export function boxPlan(key: string): {
   open: BoxSlot[];
   page: BoxSlot[];
 } {
-  const all = [...(BOX_PLAN[key] ?? []), ...(VOCI.has(key) ? BOX_PLAN[VOCE]! : [])];
+  const all = [...(BOX_PLAN[key] ?? []), ...(ENTRIES.has(key) ? BOX_PLAN[ENTRY]! : [])];
   return {
     head: all.filter((x) => x.level === 0),
     open: all.filter((x) => x.level === 1),

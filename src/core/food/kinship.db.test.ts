@@ -37,9 +37,9 @@ it("a parent line counts as the parent's foods × its multiplier; nothing is dro
   const gelato = await item("recipe", "Gelato");
   await part(gelato, 0, milk, "400");
   await part(gelato, 1, whey, "15");
-  const doppio = await item("recipe", "Gelato doppio alle nocciole");
-  await part(doppio, 0, gelato, "2");
-  await part(doppio, 1, nut, "20");
+  const double = await item("recipe", "Gelato doppio alle nocciole");
+  await part(double, 0, gelato, "2");
+  await part(double, 1, nut, "20");
 
   const foods = await readFoodChoices(db, a, "2026-11-21");
   const recipes = await readRecipeChoices(db, a, "2026-11-21", foods);

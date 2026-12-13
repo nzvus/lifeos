@@ -22,8 +22,8 @@ import {
   withCompounds,
   type CompoundContext,
 } from "@/features/day/compounds";
-import { voceAdvised, type dayAnchors } from "@/features/day/advised";
-import { details, hasDetails, stimaWaits } from "@/features/day/details";
+import { entryAdvised, type dayAnchors } from "@/features/day/advised";
+import { details, hasDetails, estimateWaits } from "@/features/day/details";
 import { weightOn } from "@/features/day/day-score";
 import { fromTag } from "@/features/day/from-tag";
 import { mealL0 } from "@/features/day/nutrients";
@@ -41,9 +41,9 @@ import {
 } from "@/features/day/score";
 import { sessionGrown, type Grown } from "@/features/day/session-grown";
 import type { readSessionViews } from "@/features/training/session-score";
-import { voceFace } from "@/features/day/voce-face";
+import { entryFace } from "@/features/day/voce-face";
 import { rowValue } from "@/features/day/voce-grown";
-import { voceGrownOf, type VoceGrownData } from "@/features/day/voce-grown-read";
+import { entryGrownOf, type EntryGrownData } from "@/features/day/voce-grown-read";
 import type { DayPlan } from "@/core/plans";
 
 /** A meal's score on its box, when it has one (exactOptionalPropertyTypes: no `score: undefined`). */
@@ -69,7 +69,7 @@ export type RowsIn = {
   tune: ReturnType<typeof tuneOf>;
   cycles: DayPlan["cycles"] | undefined;
   sessionViews: Awaited<ReturnType<typeof readSessionViews>>;
-  grown: VoceGrownData;
+  grown: EntryGrownData;
   weights: WeightBook | undefined;
   valueRef: number | undefined;
   /** The day's anchors for «the advised» hours (wake, tonight's bed, its sessioni). */
@@ -96,14 +96,14 @@ export function dayRows(p: RowsIn, pick: readonly DayItem[]) {
   } = p;
   const { stepOf, last: lastReading } = dayReadings(items);
   // A voce with no builder of its own grows its level-0 number by its ORCA row (PAT-108).
-  const rowGrownOf = voceGrownOf(p.grown);
+  const rowGrownOf = entryGrownOf(p.grown);
   const row = (i: DayItem) => {
     // its ranges in its day and their score (FD-55): the chevrons and «porzione» read the same
     const kg = weightOn(series, date);
     const mp = mealPortion(i, items, targets, kg, usual, nowMinute);
     // a stima is the pasto's box once kcal and its three macros are typed: before, an unknown
     // would be drawn as 0 and judged (FOOD-41; Q-277 (a))
-    const l0 = stimaWaits(i) ? null : mealL0(i, targets, kinds, kg, micros, mp);
+    const l0 = estimateWaits(i) ? null : mealL0(i, targets, kinds, kg, micros, mp);
     // Its foods with amounts, kcal and cost: a meal shows them behind its «Cibi» door.
     const made = stepOf.get(i.id);
     // a reading's step from the one before, a tile in its box (ATT-160)
@@ -119,8 +119,8 @@ export function dayRows(p: RowsIn, pick: readonly DayItem[]) {
       ...(nightWordsOf(i, items, sctx) ?? {}),
     };
     // the day's passi burn once, on the reading the day's count is read from (BD-40)
-    const passi = i.id === lastReading ? "steps" : "";
-    const burn = burnText(burns?.get(isStepsKind(i.kind.key) ? passi : i.id), tune);
+    const steps = i.id === lastReading ? "steps" : "";
+    const burn = burnText(burns?.get(isStepsKind(i.kind.key) ? steps : i.id), tune);
     const from = fromTag(i, p.cycles, date);
     // An assunzione's dose (§273) or a weigh-in (§277) is its instrument: its words live in it,
     // not as pills or meta; only a previsto's ritmo tag stays.
@@ -138,7 +138,7 @@ export function dayRows(p: RowsIn, pick: readonly DayItem[]) {
     const dose: Grown | null = own ?? rowGrownOf(i, burn);
     return {
       // no sentence, no pill: every fact a tile or in its panel (PAT-108, `voceFace`)
-      ...voceFace(shown, { own: l0 !== null, dose, head: rowValue(i) }),
+      ...entryFace(shown, { own: l0 !== null, dose, head: rowValue(i) }),
       ...withScore(
         // the criteria carry «Come valutiamo»'s words, as in the Elenco (his §251; PAT-105)
         mealWhy(
@@ -184,7 +184,7 @@ export function dayRows(p: RowsIn, pick: readonly DayItem[]) {
       origin: from,
       type: i.kind.key,
       session: isSessionKind(i.kind.key),
-      advised: voceAdvised(i, p.anchors, kinds, ctx.timeZone ?? "Europe/Rome"),
+      advised: entryAdvised(i, p.anchors, kinds, ctx.timeZone ?? "Europe/Rome"),
     };
   };
   return pick.map(row);

@@ -5,12 +5,12 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **35** · screen components outside the kit: **113** · kit pieces: **116**
+- routes: **35** · screen components outside the kit: **113** · kit pieces: **123**
 - components that take input (a form, a field): **28**
 - components where a quantity, a time or a date is typed: **14**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **16**
 - components with an inline `style`: **7**
-- kit pieces no screen uses: **26** · components no route reaches: **0**
+- kit pieces no screen uses: **40** · components no route reaches: **0**
 
 ## 1. Where a quantity, a time or a date is typed
 One row per component. The target is one way to type each of them (VIS-86, PAT-13, PAT-61).
@@ -67,7 +67,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ### features/gallery (1)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/gallery/Pieces.tsx` | 535 | Banner, Capture, Composer, Confirm, ContextLine, Elenco, EmptyState, EntryHeader, FasciaBar, Find, InPlace, Judge, MergeSheet, ObjectActions, ObjectForm, SortChips, Timer, Unknown, Why | — | 1 |
+| `features/gallery/Pieces.tsx` | 535 | Banner, Capture, Composer, Confirm, ContextLine, EmptyState, EntryHeader, Find, InPlace, Judge, MergeSheet, ObjectActions, ObjectForm, SortChips, Timer, Unknown, Why | — | 1 |
 
 ### features/library (5)
 | component | lines | kit pieces | by hand | routes |
@@ -181,7 +181,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `DayCard` | 2 | app/(app)/kit/day-card-sample.tsx, features/day/HeldDayCard.tsx |
 | `DayPart` | 2 | features/day/Timeline.tsx, app/(app)/kit/page.tsx |
 | `Dock` | 2 | app/(app)/kit/dock-sample.tsx, features/day/DayDock.tsx |
-| `Elenco` | 2 | app/(app)/[area]/piano/piano-list.tsx, features/gallery/Pieces.tsx |
 | `EmptyState` | 2 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx |
 | `EmptyTime` | 2 | features/day/Timeline.tsx, app/(app)/kit/page.tsx |
 | `InPlace` | 2 | features/gallery/Pieces.tsx, features/objects/ObjectView.tsx |
@@ -202,7 +201,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `VariantRow` | 2 | app/(app)/kit/barcode-sample.tsx, app/(app)/kit/packs-sample.tsx |
 | `AboutTile` | 1 | app/(app)/kit/choice-sample.tsx |
 | `AboutWords` | 1 | features/shell/AppWords.tsx |
-| `Andamento` | 1 | app/(app)/kit/andamento-sample.tsx |
 | `Capture` | 1 | features/gallery/Pieces.tsx |
 | `ChoiceList` | 1 | app/(app)/kit/choicelist-sample.tsx |
 | `ContextLine` | 1 | features/gallery/Pieces.tsx |
@@ -212,8 +210,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `DayHours` | 1 | app/(app)/kit/day-card-sample.tsx |
 | `EnergyBars` | 1 | app/(app)/kit/day-card-sample.tsx |
 | `EntryHeader` | 1 | features/gallery/Pieces.tsx |
-| `FasciaBar` | 1 | features/gallery/Pieces.tsx |
-| `FestaTile` | 1 | features/day/DayClose.tsx |
 | `Forms` | 1 | app/(app)/kit/page.tsx |
 | `Go` | 1 | features/shell/AppGo.tsx |
 | `Judge` | 1 | features/gallery/Pieces.tsx |
@@ -226,19 +222,18 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `NavBar` | 1 | features/shell/AppNav.tsx |
 | `RingBar` | 1 | app/(app)/kit/day-card-sample.tsx |
 | `RollText` | 1 | app/(app)/layout.tsx |
-| `RowVoto` | 1 | features/add/LineAdd.tsx |
 | `Sheet` | 1 | features/library/PantryActions.tsx |
 | `SidewaysWheel` | 1 | app/(app)/layout.tsx |
 | `SortChips` | 1 | features/gallery/Pieces.tsx |
-| `StatoTiles` | 1 | app/(app)/kit/stati-sample.tsx |
 | `StepTiles` | 1 | app/(app)/kit/live-sample.tsx |
 | `ThingBox` | 1 | app/(app)/kit/rename-sample.tsx |
 | `Timer` | 1 | features/gallery/Pieces.tsx |
 | `ToastSlot` | 1 | features/day/DayView.tsx |
 | `Trend` | 1 | app/(app)/kit/andamento-sample.tsx |
-| `Voto` | 1 | app/(app)/kit/pick-sample.tsx |
 | `WeatherTile` | 1 | app/(app)/kit/day-card-sample.tsx |
 | `Why` | 1 | features/gallery/Pieces.tsx |
+| `Andamento` | 0 | **no screen** (inside the kit only, or unused) |
+| `AndamentoData` | 0 | **no screen** (inside the kit only, or unused) |
 | `BandRows` | 0 | **no screen** (inside the kit only, or unused) |
 | `BarPiece` | 0 | **no screen** (inside the kit only, or unused) |
 | `BlockHead` | 0 | **no screen** (inside the kit only, or unused) |
@@ -246,17 +241,28 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `ChipRow` | 0 | **no screen** (inside the kit only, or unused) |
 | `DoneCells` | 0 | **no screen** (inside the kit only, or unused) |
 | `DoneDay` | 0 | **no screen** (inside the kit only, or unused) |
+| `Elenco` | 0 | **no screen** (inside the kit only, or unused) |
+| `ElencoRow` | 0 | **no screen** (inside the kit only, or unused) |
+| `ElencoSection` | 0 | **no screen** (inside the kit only, or unused) |
 | `Fascia` | 0 | **no screen** (inside the kit only, or unused) |
+| `FasciaBar` | 0 | **no screen** (inside the kit only, or unused) |
+| `FasciaRuler` | 0 | **no screen** (inside the kit only, or unused) |
+| `FestaTile` | 0 | **no screen** (inside the kit only, or unused) |
 | `FitLine` | 0 | **no screen** (inside the kit only, or unused) |
 | `LiveKeys` | 0 | **no screen** (inside the kit only, or unused) |
 | `LiveSerie` | 0 | **no screen** (inside the kit only, or unused) |
 | `LiveViews` | 0 | **no screen** (inside the kit only, or unused) |
 | `MiniVoto` | 0 | **no screen** (inside the kit only, or unused) |
 | `PairTiles` | 0 | **no screen** (inside the kit only, or unused) |
+| `PlanMisure` | 0 | **no screen** (inside the kit only, or unused) |
 | `Recurrence` | 0 | **no screen** (inside the kit only, or unused) |
+| `RowVoto` | 0 | **no screen** (inside the kit only, or unused) |
 | `SheetInline` | 0 | **no screen** (inside the kit only, or unused) |
 | `SleepDial` | 0 | **no screen** (inside the kit only, or unused) |
 | `StackCells` | 0 | **no screen** (inside the kit only, or unused) |
+| `StatoOption` | 0 | **no screen** (inside the kit only, or unused) |
+| `StatoTiles` | 0 | **no screen** (inside the kit only, or unused) |
+| `StatoTouch` | 0 | **no screen** (inside the kit only, or unused) |
 | `StepEnds` | 0 | **no screen** (inside the kit only, or unused) |
 | `Stepper` | 0 | **no screen** (inside the kit only, or unused) |
 | `Swipe` | 0 | **no screen** (inside the kit only, or unused) |
@@ -264,6 +270,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Toast` | 0 | **no screen** (inside the kit only, or unused) |
 | `VariantChip` | 0 | **no screen** (inside the kit only, or unused) |
 | `Verdict` | 0 | **no screen** (inside the kit only, or unused) |
+| `Voto` | 0 | **no screen** (inside the kit only, or unused) |
 | `VotoBars` | 0 | **no screen** (inside the kit only, or unused) |
 
 ## 5. Routes and what each reaches

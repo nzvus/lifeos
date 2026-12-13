@@ -15,12 +15,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
 
+const sha = (s) => createHash("sha256").update(s).digest("hex").slice(0, 16);
 const argv = process.argv.slice(2);
 const opt = (k, d) => (argv.includes(k) ? argv[argv.indexOf(k) + 1] : d);
 const NOW = "2026-12-13T20:00:00.000Z"; // 13 Dec 21:00 Europe/Rome
 const PORT = 3300;
 const BASE = `http://localhost:${PORT}`;
-const MAX = Number(opt("--max", "800"));
+const MAX = Number(opt("--max", "5000"));
 const START = [
   "/oggi",
   "/cibo",
@@ -40,14 +41,29 @@ const START = [
 ];
 
 if (argv[0] === "--compare") {
-  const [a, b] = [argv[1], argv[2]].map((d) =>
-    JSON.parse(fs.readFileSync(path.join(d, "index.json"), "utf8")),
-  );
-  const keys = [...new Set([...Object.keys(a), ...Object.keys(b)])].sort();
-  const diff = keys.filter((k) => a[k] !== b[k]);
-  for (const k of diff)
-    console.log(`differs: ${k} (${a[k] ?? "missing"} → ${b[k] ?? "missing"})`);
-  console.log(`${keys.length - diff.length} of ${keys.length} equal`);
+  // by the saved files, each page's <script> blocks taken out: React streams them in any order,
+  // and they hold no content of his (13 Dec: 1 of 801 pages differed by that order alone)
+  const norm = (d, f) =>
+    sha(
+      fs
+        .readFileSync(path.join(d, f), "utf8")
+        .replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, ""),
+    );
+  const [a, b] = [argv[1], argv[2]];
+  const list = (d) => [
+    "export.json",
+    ...fs
+      .readdirSync(path.join(d, "pages"))
+      .filter((f) => f.endsWith(".html"))
+      .map((f) => "pages/" + f),
+  ];
+  const all = [...new Set([...list(a), ...list(b)])].sort();
+  const diff = all.filter((f) => {
+    const has = (d) => fs.existsSync(path.join(d, f));
+    return !has(a) || !has(b) || norm(a, f) !== norm(b, f);
+  });
+  for (const f of diff) console.log(`differs: ${f}`);
+  console.log(`${all.length - diff.length} of ${all.length} equal`);
   process.exit(diff.length ? 1 : 0);
 }
 
@@ -105,7 +121,6 @@ await Promise.all([
   page.click("button[type=submit]"),
 ]);
 
-const sha = (s) => createHash("sha256").update(s).digest("hex").slice(0, 16);
 const index = {};
 const seeds = opt("--seeds") ? JSON.parse(fs.readFileSync(opt("--seeds"), "utf8")) : [];
 const queue = [...new Set([...START, ...seeds])];

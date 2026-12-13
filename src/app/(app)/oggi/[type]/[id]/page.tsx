@@ -4,7 +4,7 @@
  */
 import { objectRoute, type Query } from "../../../[area]/[type]/[id]/object-route";
 
-export default async function OggiObjectRoute({
+export default async function TodayObjectRoute({
   params,
   searchParams,
 }: {

@@ -12,7 +12,7 @@
 import type { BoxEntry } from "@lifeos/kit";
 import type { Grown } from "./session-grown";
 
-export function voceFace<T extends BoxEntry>(
+export function entryFace<T extends BoxEntry>(
   shown: T,
   o: {
     /** It has a box of its own (the pasto's `MealBox`). */

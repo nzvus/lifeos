@@ -34,7 +34,7 @@ export const CLASS_MET: Record<ExerciseClass, Range> = {
   core: { low: 3.8, high: 3.8 },
 };
 /** Seconds per rep when a set was not timed. */
-const TEMPO_S: Record<ExerciseClass, Range> = {
+const TIME_S: Record<ExerciseClass, Range> = {
   lowerCompound: { low: 3, high: 4 },
   upperCompound: { low: 3, high: 4 },
   isolation: { low: 2.5, high: 3 },
@@ -107,7 +107,7 @@ function intensityScale(s: SetDone): number {
 const workMinutes = (s: SetDone): Range =>
   s.start !== undefined && s.end !== undefined && s.end > s.start
     ? range((s.end - s.start) / 60_000, (s.end - s.start) / 60_000)
-    : scale(TEMPO_S[s.cls], s.reps / 60);
+    : scale(TIME_S[s.cls], s.reps / 60);
 
 /**
  * A session's cost from its sets, in order. Rests are the gaps between one set's end

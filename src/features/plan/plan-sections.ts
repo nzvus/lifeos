@@ -3,7 +3,11 @@
  * (PL-70, PAT-43, PAT-03; proposal §30): each step of a ciclo with its lines, then the cicli
  * with «+ Nuovo ciclo»; a blocco outside every ciclo only while one exists. Pure.
  */
-import { readRecurrence, recurrenceText, type ElencoSection } from "@lifeos/kit";
+import {
+  readRecurrence,
+  recurrenceText,
+  type ElencoSection as LibrarySection,
+} from "@lifeos/kit";
 import type { BlockListRow, CycleRow } from "@/core/plans";
 import { plan } from "@/i18n/plan";
 
@@ -15,7 +19,7 @@ export function planSections(p0: {
   archived: boolean;
   /** The area's name («Corpo»), or null for every area (Oggi). */
   area: string | null;
-}): ElencoSection[] {
+}): LibrarySection[] {
   // His «yc» on Q1 (a), 15 Nov (proposal §28–§30): no «Blocchi» any more. A giornata tipo is a
   // ciclo's step with its lines; a blocco outside every ciclo shows only while one exists.
   const loose = p0.blocks.filter(
@@ -23,7 +27,7 @@ export function planSections(p0: {
       (p0.area === null || b.area === p0.area) &&
       readRecurrence(b.recurrence)?.type !== "inCycle",
   );
-  const looseSection: ElencoSection[] = loose.length
+  const looseSection: LibrarySection[] = loose.length
     ? [
         {
           key: "fuori",

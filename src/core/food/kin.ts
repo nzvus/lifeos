@@ -19,7 +19,7 @@ import {
 } from "../catalog/family";
 import { readRecipeFamily, recipeNameTaken, rewriteParts } from "./recipes";
 
-async function livePasti(db: Db, owner: Owner): Promise<Map<string, string>> {
+async function liveMeals(db: Db, owner: Owner): Promise<Map<string, string>> {
   const rows = await db
     .select({ id: catalogItems.id, name: catalogItems.name })
     .from(catalogItems)
@@ -34,7 +34,7 @@ async function livePasti(db: Db, owner: Owner): Promise<Map<string, string>> {
 }
 
 /** The pasti a pasto holds as lines, at any depth (loop-safe). */
-async function heldBy(db: Db, owner: Owner, id: string, pasti: Map<string, string>) {
+async function heldBy(db: Db, owner: Owner, id: string, meals: Map<string, string>) {
   const parts = await db
     .select({ itemId: catalogParts.itemId, partItemId: catalogParts.partItemId })
     .from(catalogParts)
@@ -43,7 +43,7 @@ async function heldBy(db: Db, owner: Owner, id: string, pasti: Map<string, strin
   const walk = (at: string, depth: number) => {
     if (depth > MAX_KIN_DEPTH) return;
     for (const p of parts)
-      if (p.itemId === at && pasti.has(p.partItemId) && !out.has(p.partItemId)) {
+      if (p.itemId === at && meals.has(p.partItemId) && !out.has(p.partItemId)) {
         out.add(p.partItemId);
         walk(p.partItemId, depth + 1);
       }
@@ -82,10 +82,10 @@ export async function addParent(
   childId: string,
   parentId: string,
 ): Promise<boolean> {
-  const pasti = await livePasti(db, owner);
-  if (childId === parentId || !pasti.has(childId) || !pasti.has(parentId)) return false;
-  if ((await heldBy(db, owner, parentId, pasti)).has(childId)) return false;
-  if ((await heldBy(db, owner, childId, pasti)).has(parentId)) return false;
+  const meals = await liveMeals(db, owner);
+  if (childId === parentId || !meals.has(childId) || !meals.has(parentId)) return false;
+  if ((await heldBy(db, owner, parentId, meals)).has(childId)) return false;
+  if ((await heldBy(db, owner, childId, meals)).has(parentId)) return false;
   const [last] = await db
     .select({ n: max(catalogParts.position) })
     .from(catalogParts)
@@ -116,8 +116,8 @@ export async function addChild(
   owner: Owner,
   parentId: string,
 ): Promise<string | null> {
-  const pasti = await livePasti(db, owner);
-  const name = pasti.get(parentId);
+  const meals = await liveMeals(db, owner);
+  const name = meals.get(parentId);
   if (!name) return null;
   const childName = await copyName(db, owner, name);
   return db.transaction(async (tx) => {
@@ -148,7 +148,7 @@ export async function readRecipeName(
   owner: Owner,
   id: string,
 ): Promise<string | null> {
-  return (await livePasti(db, owner)).get(id) ?? null;
+  return (await liveMeals(db, owner)).get(id) ?? null;
 }
 
 /**
@@ -242,17 +242,17 @@ export async function linkNear(
         )
     ).map((r) => r.id),
   );
-  const pasti = [...f.family.keys()]
+  const meals = [...f.family.keys()]
     .filter((id) => !archived.has(id))
     .map((id) => ({
       id,
       own: f.partsOf(id) ?? [],
       foods: expandParts(id, f.partsOf),
     }));
-  const offer = nearKin(pasti, kinship(pasti)).get(childId);
+  const offer = nearKin(meals, kinship(meals)).get(childId);
   if (!offer || offer.id !== parentId) return false;
-  const foods = pasti.find((x) => x.id === childId)!.foods;
-  const base = pasti.find((x) => x.id === parentId)!.foods;
+  const foods = meals.find((x) => x.id === childId)!.foods;
+  const base = meals.find((x) => x.id === parentId)!.foods;
   const rest = foods.flatMap((c) => {
     const b = base.find((x) => lineKey(x) === lineKey(c));
     const left = Number(c.quantity) - (b ? Number(b.quantity) * offer.k : 0);

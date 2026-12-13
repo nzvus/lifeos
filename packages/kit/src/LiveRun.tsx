@@ -20,14 +20,14 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { AboutTile } from "./About";
 import { rowBefore } from "./shut-outside";
-import { RowVoto } from "./Box";
+import { RowScore } from "./Box";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
 import { useHoldAway } from "./hold-away";
 import { InfoTile, type InfoTileData } from "./InfoTile";
 import { StepEnds } from "./Stepper";
 import type { DockStepTile } from "./Dock";
-import { Voto, type CriteriaData } from "./Voto";
+import { Score, type CriteriaData } from "./Voto";
 
 /** How a done thing went against what it was meant to be (heat good · fair · bad). */
 export type Judged = "good" | "fair" | "bad";
@@ -45,7 +45,7 @@ export type LiveAdviceData = Pick<InfoTileData, "title" | "text" | "why">;
 export function LiveHead({
   name,
   score,
-  votoLabel,
+  votoLabel: scoreLabel,
   children,
 }: {
   /** The thing's name alone, a tile at the far left, the voto after it (W-116: «Pull»). */
@@ -67,18 +67,18 @@ export function LiveHead({
           <button
             type="button"
             className="k-livevoto"
-            aria-label={votoLabel}
+            aria-label={scoreLabel}
             aria-expanded={false}
             onClick={() => setOpen(true)}
           >
-            <RowVoto score={score} />
+            <RowScore score={score} />
           </button>
         )}
         {children}
       </div>
       {open && score && (
         <div className="k-livevotoopen">
-          <Voto data={score} initialOpen onShut={() => setOpen(false)} />
+          <Score data={score} initialOpen onShut={() => setOpen(false)} />
         </div>
       )}
     </>
@@ -318,7 +318,7 @@ export type LiveBar = {
   aria: string;
 };
 
-export function LiveSerie({
+export function LiveSet({
   label,
   bars,
   lit,

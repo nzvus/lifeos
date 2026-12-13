@@ -6,7 +6,7 @@
  */
 import { F, type BoxEntry, type GlyphOf } from "@lifeos/kit";
 import type { DayItem } from "@/core/day";
-import { inElenco } from "@/core/kinds/catalog";
+import { inLibrary } from "@/core/kinds/catalog";
 import { lineTotals } from "@/core/food/totals";
 import { typedEstimate } from "@/core/food/meal";
 import { ACTIVITY, MEAL_ROLE_WORDS, NAMES, TAGS } from "./words";
@@ -40,9 +40,9 @@ function mealContents(i: DayItem): string {
 export function mealHref(i: DayItem): { nameHref?: string } {
   // a kind of food lines (the registry's `composite.lines`, MOD-02): its item is a pasto
   if (!(i.kind.composite && "lines" in i.kind.composite)) return {};
-  if (i.item) return { nameHref: inElenco("pasti", i.item.id) };
+  if (i.item) return { nameHref: inLibrary("pasti", i.item.id) };
   const only = i.lines.length === 1 ? i.lines[0]! : null;
-  if (only?.itemId) return { nameHref: inElenco("cibi", only.itemId) };
+  if (only?.itemId) return { nameHref: inLibrary("cibi", only.itemId) };
   return {};
 }
 

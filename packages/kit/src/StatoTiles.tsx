@@ -21,7 +21,7 @@ import { rowBefore } from "./shut-outside";
 import { usePartLight } from "./part-light";
 import { useHold } from "./hold";
 
-export type StatoTouch = {
+export type PrepTouch = {
   /** The thing it changes («vitC») and its colour family. */
   key: string;
   family: "vit" | "min" | "water" | "fibre" | "all";
@@ -31,13 +31,13 @@ export type StatoTouch = {
   band?: string;
 };
 
-export type StatoOption = {
+export type PrepOption = {
   key: string;
   label: string;
   group: string;
   /** Its drawing's key (`ICONS.stati`): the stato, or the parte edibile's refuse. */
   drawing: string;
-  touches: readonly StatoTouch[];
+  touches: readonly PrepTouch[];
   /** The cibo's voto after a tap on it: the whole pick (W-83 (1), stato §22). */
   voto?: number;
   /** Not takeable yet (Q-343 (a)): dimmed; a tap shows only its «cos'è», which says what comes first. */
@@ -65,7 +65,7 @@ export type StatoOption = {
   about?: { what: string; touches: string; source?: string; how?: string };
 };
 
-export function StatoTiles({
+export function PrepTiles({
   label,
   options,
   value,
@@ -76,7 +76,7 @@ export function StatoTiles({
 }: {
   /** What the row is («Stato di Patate»), for screen readers. */
   label: string;
-  options: readonly StatoOption[];
+  options: readonly PrepOption[];
   /** The stati on. */
   value: readonly string[];
   onToggle: (key: string) => void;
@@ -103,7 +103,7 @@ export function StatoTiles({
       <>
         <div className="k-hrow k-statorow" role="group" aria-label={chosen.title}>
           {chosen.options.map((c) => (
-            <StatoTile
+            <PrepTile
               key={c.key}
               o={{
                 key: c.key,
@@ -138,12 +138,12 @@ export function StatoTiles({
       >
         {options.map((o) => {
           const on = o.locked || value.includes(o.key);
-          const worst = o.touches.reduce<StatoTouch | null>(
+          const worst = o.touches.reduce<PrepTouch | null>(
             (w, t) => (!w || t.kept < w.kept ? t : w),
             null,
           );
           return (
-            <StatoTile
+            <PrepTile
               key={o.key}
               o={o}
               on={on}
@@ -189,7 +189,7 @@ export function StatoTiles({
 }
 
 /** One stato's tile: a tap is the row's, a hold the caller's (`useHold`: a tap keeps its job). */
-function StatoTile({
+function PrepTile({
   o,
   on,
   open,
@@ -197,10 +197,10 @@ function StatoTile({
   onHold,
   onClick,
 }: {
-  o: StatoOption;
+  o: PrepOption;
   on: boolean;
   open: boolean;
-  worst: StatoTouch | null;
+  worst: PrepTouch | null;
   onHold: (() => void) | undefined;
   onClick: () => void;
 }) {
@@ -260,7 +260,7 @@ const NOT_MICRO = new Set(["all", "weight", "resistant", "resistantKept"]);
  * the band when one stato alone changes it. Pure.
  */
 export function factorsBy(
-  options: readonly StatoOption[],
+  options: readonly PrepOption[],
   on: readonly string[],
   own: Readonly<Record<string, number>> = {},
 ): Record<string, { kept: number; own?: boolean; band?: string }> {

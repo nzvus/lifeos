@@ -23,7 +23,7 @@ import {
 } from "@/core/food/recipes";
 import { readFoodChoices } from "@/core/food/catalog";
 import { newLineQty } from "@/core/food/choices";
-import { setRecipeFoodStati } from "@/core/food/preset";
+import { setRecipeFoodPreps } from "@/core/food/preset";
 import { readUsualBrand } from "@/core/food/usual-brand";
 import type { Db } from "@/core/db/db";
 import type { Owner } from "@/core/identity/owner";
@@ -76,7 +76,7 @@ export async function kinAddChild(parentId: string): Promise<string | null> {
  * A pasto's food changed in its box (his §169): grams set, a food added, or taken out (null).
  * `"usual"`: a cibo picked in the add, no amount typed — it starts at his «Di solito» (MOD-51).
  */
-export async function pastoFood(
+export async function mealFood(
   id: string,
   key: string,
   quantity: number | null | "usual",
@@ -104,7 +104,7 @@ async function usualOf(db: Db, owner: Owner) {
 }
 
 /** A pasto's food on another of its marche, or none (his §311, Q-51 (a)); false when not. */
-export async function pastoFoodBrand(
+export async function mealFoodBrand(
   id: string,
   key: string,
   product: string | null,
@@ -129,10 +129,10 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  * on its own line, by the day's own rule (FD-96); a day's riga then starts as eaten after them.
  * False when the pick is refused or the line is not the pasto's own.
  */
-export async function pastoFoodStati(
+export async function mealFoodPreps(
   id: string,
   key: string,
-  stati: readonly string[],
+  preps: readonly string[],
 ): Promise<boolean> {
   const ids = typeof key === "string" ? key.split(":") : [];
   if (
@@ -140,19 +140,19 @@ export async function pastoFoodStati(
     ids.length < 1 ||
     ids.length > 2 ||
     !ids.every((x) => UUID.test(x)) ||
-    !Array.isArray(stati) ||
-    stati.length > 4 ||
-    !stati.every((k) => typeof k === "string" && /^[A-Za-z]{1,20}$/.test(k))
+    !Array.isArray(preps) ||
+    preps.length > 4 ||
+    !preps.every((k) => typeof k === "string" && /^[A-Za-z]{1,20}$/.test(k))
   )
     return false;
   const { clock } = await ownerClock();
-  const ok = await setRecipeFoodStati(
+  const ok = await setRecipeFoodPreps(
     await getDb(),
     await requireOwner(),
     logicalDay(new Date(), clock),
     id,
     key,
-    stati,
+    preps,
   );
   if (ok) revalidatePath("/", "layout");
   return ok;
@@ -162,7 +162,7 @@ export async function pastoFoodStati(
  * «+ Nuovo pasto» in the Elenco (his §226–§228, K2): its name, then its first cibo picked in the
  * search makes it at his «Di solito» of it (MOD-51); the rest is changed in its box. Its name, or why not.
  */
-export async function newPasto(
+export async function newMeal(
   name: string,
   firstKey: string,
 ): Promise<{ made: string } | { refused: string }> {

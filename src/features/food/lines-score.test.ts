@@ -36,15 +36,15 @@ const slow: Line = {
   values: { kcal: "372", protein: "13", carbs: "59", fat: "7", fibre: "10" },
   estimates: { ...known, carbs_whole: "58", carbs_free: "1" },
 };
-const voto = (line: Line, moment: "preSession" | null) =>
+const score = (line: Line, moment: "preSession" | null) =>
   linesScore([line], null, targets, micros, null, undefined, undefined, moment)!;
-const part = (s: ReturnType<typeof voto>, key: string) =>
+const part = (s: ReturnType<typeof score>, key: string) =>
   s.parts.find((q) => q.key === key)!;
 
 describe("a pasto's voto in its moment (MOD-43, FD-51)", () => {
   it("fast carbs before a sessione: a higher voto, its criteria name the moment", () => {
-    const alone = voto(fast, null);
-    const fuel = voto(fast, "preSession");
+    const alone = score(fast, null);
+    const fuel = score(fast, "preSession");
     expect(fuel.value!).toBeGreaterThan(alone.value!);
     expect(part(alone, "carbsQuality").score).toBeLessThan(0.1);
     expect(part(fuel, "carbsQuality").score).toBeGreaterThan(0.9);
@@ -55,6 +55,6 @@ describe("a pasto's voto in its moment (MOD-43, FD-51)", () => {
   });
 
   it("a moment never lowers: slow carbs before a sessione keep their voto and words", () => {
-    expect(voto(slow, "preSession")).toEqual(voto(slow, null));
+    expect(score(slow, "preSession")).toEqual(score(slow, null));
   });
 });

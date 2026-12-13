@@ -65,7 +65,7 @@ export function doneSetsOf(
 
 /** An esercizio of a sessione as the day draws it like the gym (W-129 (23)): its row, its
  * load's step, its serie, and what the gym's card reads of it. */
-export type SeriePart = Pick<GymExercise, "of" | "unilateral" | "skipped" | "trend"> & {
+export type SetPart = Pick<GymExercise, "of" | "unilateral" | "skipped" | "trend"> & {
   entryId: string;
   /** One tap of load, in kg as typed (one dumbbell's when the serie was typed so). */
   stepKg: number;

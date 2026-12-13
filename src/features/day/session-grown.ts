@@ -7,7 +7,7 @@
  */
 import {
   F,
-  type AndamentoData,
+  type AndamentoData as ProgressData,
   type BoxEntry,
   type CubeData,
   type Fact,
@@ -22,7 +22,7 @@ export type Grown = {
   /** The head's value, when the type's own line does not say it (a come stai's «5/5»). */
   value?: string;
   /** Its value grown as an Andamento… */
-  at?: AndamentoData;
+  at?: ProgressData;
   /** …or as an activity's cube (PAT-106). */
   cube?: CubeData;
   /** …or as a reach over time, its goal a band (Q-183 (a)). */

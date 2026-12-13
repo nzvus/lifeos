@@ -5,7 +5,7 @@
  */
 import { notFound } from "next/navigation";
 import { isDomainArea } from "@/features/places";
-import { PianoList } from "./piano-list";
+import { PlanList } from "./piano-list";
 
 export default async function Page({
   params,
@@ -16,5 +16,5 @@ export default async function Page({
 }) {
   const { area } = await params;
   if (!isDomainArea(area)) notFound();
-  return <PianoList area={area} archived={(await searchParams).archiviati === "1"} />;
+  return <PlanList area={area} archived={(await searchParams).archiviati === "1"} />;
 }

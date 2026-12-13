@@ -6,7 +6,7 @@
  */
 import { ChoiceList } from "@lifeos/kit";
 
-const MARCHE = [
+const BRANDS = [
   ["esselunga", "Esselunga", "1,29 €"],
   ["barilla", "Barilla", "1,49 €"],
   ["dececco", "De Cecco", "1,89 €"],
@@ -35,7 +35,7 @@ export function ChoiceListSection() {
       <ChoiceList
         label="Marca"
         value="rummo"
-        options={MARCHE}
+        options={BRANDS}
         none="Nessuna marca"
         save={saved}
         onShut={noop}

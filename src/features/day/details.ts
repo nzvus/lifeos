@@ -10,10 +10,10 @@ import { common } from "@/i18n/common";
 import type { DayItem } from "@/core/day";
 import { costWords, entryCost } from "@/core/food/cost";
 import { lineTotals } from "@/core/food/totals";
-import { hasLineStati, lineStati } from "@/core/food/states";
+import { hasLinePreps, linePreps } from "@/core/food/states";
 import { typedEstimate } from "@/core/food/meal";
 import { CHOICES, FIELDS, keyWords, TAGS } from "./words";
-import { inElenco, isEaten } from "@/core/kinds";
+import { inLibrary, isEaten } from "@/core/kinds";
 import { HEADLINE, SHOWN_ELSEWHERE } from "@/features/box/plan";
 import { notAsked } from "./entry-form";
 
@@ -182,7 +182,7 @@ function choiceOf(
 }
 
 /** A pasto «stima» (FD-92) still missing its kcal or a macro: its numbers wait as tiles. */
-export function stimaWaits(i: DayItem): boolean {
+export function estimateWaits(i: DayItem): boolean {
   const typed = typedEstimate(i.values, i.lines);
   return (
     !!typed &&
@@ -265,7 +265,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
             : costWords(lineCost, true)
               ? " · " + costWords(lineCost, true)
               : ""),
-        ...(l.itemId ? { href: inElenco("cibi", l.itemId) } : {}),
+        ...(l.itemId ? { href: inLibrary("cibi", l.itemId) } : {}),
         ...(lineCost.missing.length === 0 && lineCost.cents.gt(0)
           ? { cents: lineCost.cents.toNumber() }
           : {}),
@@ -277,7 +277,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
           item: l.itemId,
           product: l.productId,
           pack: l.formatId ?? null,
-          ...(hasLineStati(l.values) ? { stati: lineStati(l.values) } : {}),
+          ...(hasLinePreps(l.values) ? { stati: linePreps(l.values) } : {}),
           ...(stima ? { stima: true } : {}),
         },
       });
@@ -332,7 +332,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
   ]
     .filter(Boolean)
     .join(" · ");
-  const voce: Details["voce"] = {
+  const entry: Details["voce"] = {
     ...(i.note ? { note: i.note } : {}),
     ...(Number(i.confidence) < 1
       ? { estimate: F.num(Number(i.confidence) * 100, "%") }
@@ -346,7 +346,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
     stats,
     lines,
     foot,
-    voce,
+    voce: entry,
     inPlace: !WITH_OWN_FORM.has(i.kind.key) && !isEaten(i.kind.key),
   };
 }

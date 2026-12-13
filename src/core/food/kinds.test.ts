@@ -74,21 +74,21 @@ describe("a line's estimates: its marca's own first, else its cibo's (PAT-17, R-
 
 // Q-332 (a), Q-331 (a): a riga's saved stati apply to what is read from its cibo (micros)
 describe("a line's estimates with its saved stati (FD-96)", () => {
-  const patate = { group: "tubers", vitC: "20", folate: "10", edible: "83" };
+  const potatoes = { group: "tubers", vitC: "20", folate: "10", edible: "83" };
 
   it("a riga logged before the stati: the share applies, as FD-09 always did", () => {
-    const est = lineEstimates({ itemId: "p", values: {} }, new Map([["p", patate]]));
+    const est = lineEstimates({ itemId: "p", values: {} }, new Map([["p", potatoes]]));
     expect(Number(est!["vitC"])).toBeCloseTo(16.6, 4);
   });
 
   it("peeled and boiled: the share, then the gruppo's retention (tubers lessato C 75 %)", () => {
     const values = { "stato.parteEdibile": "83", "stato.lessato": "1" };
-    const est = lineEstimates({ itemId: "p", values }, new Map([["p", patate]]));
+    const est = lineEstimates({ itemId: "p", values }, new Map([["p", potatoes]]));
     expect(Number(est!["vitC"])).toBeCloseTo(20 * 0.83 * 0.75, 4);
   });
 
   it("the cibo's own factor wins over its gruppo's; the share off keeps all", () => {
-    const own = { ...patate, "stato.lessato.vitC": "50" };
+    const own = { ...potatoes, "stato.lessato.vitC": "50" };
     const values = { "stato.parteEdibile": "100", "stato.lessato": "1" };
     const est = lineEstimates({ itemId: "p", values }, new Map([["p", own]]));
     expect(Number(est!["vitC"])).toBeCloseTo(10, 4);
@@ -98,18 +98,18 @@ describe("a line's estimates with its saved stati (FD-96)", () => {
 
   it("a food a study measured: the riga reads its cibo's name (Q-449 (a): Patate lessate C 50 %)", () => {
     const values = { "stato.parteEdibile": "100", "stato.lessato": "1" };
-    const named = { ...patate, "@name": "Patate" };
+    const named = { ...potatoes, "@name": "Patate" };
     const est = lineEstimates({ itemId: "p", values }, new Map([["p", named]]));
     expect(Number(est!["vitC"])).toBeCloseTo(10, 4);
     // the name is the cibo's, never its marca's
-    const marca = lineEstimates(
+    const brand = lineEstimates(
       { itemId: "p", productId: "m", values },
       new Map<string, Record<string, string>>([
         ["p", named],
         ["m", { "@name": "Selenella" }],
       ]),
     );
-    expect(Number(marca!["vitC"])).toBeCloseTo(10, 4);
+    expect(Number(brand!["vitC"])).toBeCloseTo(10, 4);
     // his own factor still wins
     const own = { ...named, "stato.lessato.vitC": "80" };
     const mine = lineEstimates({ itemId: "p", values }, new Map([["p", own]]));

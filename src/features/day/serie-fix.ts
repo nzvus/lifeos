@@ -11,7 +11,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { CubeData, LiveGround } from "@lifeos/kit";
 import type { SetInput } from "@/core/training/set-input";
-import type { SeriePart } from "@/features/training/done-set";
+import type { SetPart } from "@/features/training/done-set";
 import type { GymActions } from "@/features/training/gym-types";
 import { stepTiles } from "@/features/training/gym-control";
 import { asInput } from "@/features/training/gym-live";
@@ -24,7 +24,7 @@ import { training } from "@/i18n/training";
 const W = training.gym;
 
 /** The gym's own two: a serie's numbers, one side of a pair (ACT-13, TR-13). */
-export type SerieActions = Pick<GymActions, "change" | "side">;
+export type SetActions = Pick<GymActions, "change" | "side">;
 
 /** The lit serie's numbers as he stepped them, before the page reads them back. */
 type Typed = {
@@ -41,10 +41,10 @@ const round = (v: number) => Math.round(v * 100) / 100;
  * tiles too; in corso or just begun, read only (Q-435 (a)). */
 export function useSessionGround(c: {
   cube: CubeData | null | undefined;
-  serie: Record<string, SeriePart> | undefined;
+  serie: Record<string, SetPart> | undefined;
   pauses: { warmupRestS: number; transitionS: number } | undefined;
   title: string;
-  actions: SerieActions | undefined;
+  actions: SetActions | undefined;
   failed: (error: string) => void;
 }): LiveGround | null {
   const router = useRouter();
@@ -106,7 +106,7 @@ export function useSessionGround(c: {
   if (!a)
     return readGround({ cube, serie: c.serie, pauses: c.pauses }, c.title, at, setAt);
   if (parts.length === 0 || parts.some((p) => !p)) return null;
-  const all = parts as SeriePart[];
+  const all = parts as SetPart[];
   const x = all[Math.min(at, all.length - 1)]!;
   const shownRir = d && ("rir" in mine ? (mine.rir ?? null) : d.rir);
   const rir =

@@ -25,7 +25,7 @@ const PIECES = 40;
 const LAST_MS = 1600;
 
 /** Pure: the pieces' flights from a box, the same every time (a seeded draw). */
-export function festaPieces(box: {
+export function holidayPieces(box: {
   left: number;
   top: number;
   width: number;
@@ -50,7 +50,7 @@ export function festaPieces(box: {
   });
 }
 
-export function FestaTile({
+export function HolidayTile({
   go = false,
   children,
 }: {
@@ -58,11 +58,11 @@ export function FestaTile({
   children: ReactNode;
 }) {
   const tile = useRef<HTMLSpanElement>(null);
-  const [pieces, setPieces] = useState<ReturnType<typeof festaPieces> | null>(null);
+  const [pieces, setPieces] = useState<ReturnType<typeof holidayPieces> | null>(null);
   useEffect(() => {
     if (!go || !tile.current) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    setPieces(festaPieces(tile.current.getBoundingClientRect()));
+    setPieces(holidayPieces(tile.current.getBoundingClientRect()));
     const t = window.setTimeout(() => setPieces(null), LAST_MS);
     return () => window.clearTimeout(t);
   }, [go]);

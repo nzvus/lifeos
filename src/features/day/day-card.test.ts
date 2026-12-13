@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DayItem } from "@/core/day";
-import { lanesOf, pastiOf, smallFactsOf } from "./day-card";
+import { lanesOf, mealsOf, smallFactsOf } from "./day-card";
 
 const midnight = new Date("2026-11-30T00:00:00Z").getTime();
 const at = (h: number) => new Date(midnight + h * 3_600_000);
@@ -16,7 +16,7 @@ const item = (o: Partial<DayItem> & { id: string; family: string }): DayItem =>
     ...o,
     kind: { key: o.family, family: o.family },
   }) as unknown as DayItem;
-const ANDAMENTO = {
+const PROGRESS = {
   fam: "fam-sleep",
   name: "Notte",
   value: "00:28–06:44",
@@ -30,7 +30,7 @@ describe("The day card's pieces (W-47 task 4; PRD-23, MOD-65, VIS-70)", () => {
       item({ id: "a", family: "food", subcategory: "lunch", start: at(13) }),
       item({ id: "b", family: "food", status: "planned", subcategory: "dinner" }),
     ];
-    const p = pastiOf(
+    const p = mealsOf(
       [
         { key: "a", name: "Pranzo", amount: "", kcal: 600, macros: {} },
         { key: "b", name: "Cena", amount: "", kcal: 500, macros: {} },
@@ -79,8 +79,8 @@ describe("The day card's pieces (W-47 task 4; PRD-23, MOD-65, VIS-70)", () => {
       nights,
       date: "2026-11-30",
       clockOf: (t) => ((minuteOf(t) % 1440) + 1440) % 1440,
-      sleepAt: ANDAMENTO,
-      creatine: { level: 0.97, at: { ...ANDAMENTO, say: "in aumento" } },
+      sleepAt: PROGRESS,
+      creatine: { level: 0.97, at: { ...PROGRESS, say: "in aumento" } },
       goal: { v: "76,8 → 72,3 kg", w: "20 dic" },
       cost: "≈ 4,60 €",
     });
@@ -94,10 +94,10 @@ describe("The day card's pieces (W-47 task 4; PRD-23, MOD-65, VIS-70)", () => {
     expect(s).not.toHaveProperty("text");
     // shut (Q-251 (a)): the times its word, the 14 nights' hours its chip, tonight last
     expect(s.w).toBe("00:30–06:45");
-    const ore = s.spark!.lines[0]!.values;
-    expect(ore).toHaveLength(14);
-    expect(ore.at(-1)).toBeCloseTo(6.25);
-    expect(ore.filter((v) => v !== null)).toHaveLength(6);
+    const hours = s.spark!.lines[0]!.values;
+    expect(hours).toHaveLength(14);
+    expect(hours.at(-1)).toBeCloseTo(6.25);
+    expect(hours.filter((v) => v !== null)).toHaveLength(6);
     expect(s.spark!.lines[0]!.band).toEqual([7, 9]);
     expect(f[1]!.w).toBe("scorte · in aumento");
     expect(f[2]!.at).toBeUndefined();
@@ -120,7 +120,7 @@ describe("The day card's pieces (W-47 task 4; PRD-23, MOD-65, VIS-70)", () => {
       date: "2026-11-30",
       clockOf: () => 0,
       sleepAt: null,
-      creatine: { level: 0.97, at: { ...ANDAMENTO, say: "in aumento" }, trend },
+      creatine: { level: 0.97, at: { ...PROGRESS, say: "in aumento" }, trend },
       goal: null,
       cost: null,
     });

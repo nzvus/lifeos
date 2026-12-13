@@ -35,20 +35,20 @@ describe("today's Piano written as previsti (PL-40, MOD-33; Q-17 (a))", () => {
     if (!r.ok) throw new Error(r.refused);
     return r.id;
   };
-  const voci = async (o: Owner) =>
+  const entries = async (o: Owner) =>
     db
       .select()
       .from(s.entries)
       .where(and(eq(s.entries.userId, o.id), eq(s.entries.day, DAY)));
 
   it("each blocco due becomes one previsto with its blocco: a pasto with its foods, a scheda, a type", async () => {
-    const [avena] = await db
+    const [oats] = await db
       .insert(s.catalogItems)
       .values({ userId: a.id, catalog: "food", name: "Avena" })
       .returning({ id: s.catalogItems.id });
     const porridge = await createRecipe(db, a, "Porridge", [
       {
-        itemId: avena!.id,
+        itemId: oats!.id,
         productId: null,
         name: "Avena",
         quantity: "50",
@@ -64,49 +64,49 @@ describe("today's Piano written as previsti (PL-40, MOD-33; Q-17 (a))", () => {
       .insert(s.catalogItems)
       .values({ userId: a.id, catalog: "route", name: "Casa → palestra" })
       .returning({ id: s.catalogItems.id });
-    const colazione = await blocco("Colazione", { when: "time", at: "07:30" });
-    await setBlockWhat(db, a, colazione, { items: [{ id: porridge, quantity: 2 }] });
-    const palestra = await blocco("Palestra", { when: "time", at: "18:00" });
-    await setBlockWhat(db, a, palestra, { items: [{ id: push!.id, quantity: null }] });
-    const studio = await blocco("Studio", { when: "time", at: "21:00" });
-    await setBlockWhat(db, a, studio, {
+    const breakfast = await blocco("Colazione", { when: "time", at: "07:30" });
+    await setBlockWhat(db, a, breakfast, { items: [{ id: porridge, quantity: 2 }] });
+    const gym = await blocco("Palestra", { when: "time", at: "18:00" });
+    await setBlockWhat(db, a, gym, { items: [{ id: push!.id, quantity: null }] });
+    const study = await blocco("Studio", { when: "time", at: "21:00" });
+    await setBlockWhat(db, a, study, {
       kind: "activity",
       defaults: { category: "study" },
     });
-    const tragitto = await blocco("Tragitto", {});
-    await setBlockWhat(db, a, tragitto, { items: [{ id: route!.id, quantity: null }] });
+    const trip = await blocco("Tragitto", {});
+    await setBlockWhat(db, a, trip, { items: [{ id: route!.id, quantity: null }] });
 
     expect(await writeDayPlan(db, a, DAY, clock)).toBe(3);
-    const written = await voci(a);
+    const written = await entries(a);
     const by = (id: string) => written.find((e) => e.blockId === id)!;
-    expect(by(colazione)).toMatchObject({
+    expect(by(breakfast)).toMatchObject({
       kind: "meal",
       status: "planned",
       itemId: porridge,
       source: "template",
     });
     // 07:30 in Rome on 11 Nov is 06:30 UTC.
-    expect(by(colazione).startAt?.toISOString()).toBe("2026-11-11T06:30:00.000Z");
+    expect(by(breakfast).startAt?.toISOString()).toBe("2026-11-11T06:30:00.000Z");
     const lines = await db
       .select()
       .from(s.entryLines)
-      .where(eq(s.entryLines.entryId, by(colazione).id));
+      .where(eq(s.entryLines.entryId, by(breakfast).id));
     expect(lines.map((l) => [l.name, Number(l.quantity)])).toEqual([["Avena", 50]]);
     const servings = await db
       .select()
       .from(s.entryValues)
-      .where(eq(s.entryValues.entryId, by(colazione).id));
+      .where(eq(s.entryValues.entryId, by(breakfast).id));
     expect(servings.find((v) => v.field === "servings")?.num).toBe("2.0000");
-    expect(by(palestra)).toMatchObject({ kind: "session", itemId: push!.id });
-    expect(by(studio)).toMatchObject({ kind: "activity" });
+    expect(by(gym)).toMatchObject({ kind: "session", itemId: push!.id });
+    expect(by(study)).toMatchObject({ kind: "activity" });
     // A tragitto makes no voce by itself: it stays a row of the Piano.
-    expect(written.some((e) => e.blockId === tragitto)).toBe(false);
-    expect(await voci(b)).toEqual([]);
+    expect(written.some((e) => e.blockId === trip)).toBe(false);
+    expect(await entries(b)).toEqual([]);
   });
 
   it("never twice: a second read writes nothing, a voce removed («Togli») is not written again", async () => {
     expect(await writeDayPlan(db, a, DAY, clock)).toBe(0);
-    const [one] = (await voci(a)).filter((e) => e.kind === "activity");
+    const [one] = (await entries(a)).filter((e) => e.kind === "activity");
     await db
       .update(s.entries)
       .set({ deletedAt: new Date() })

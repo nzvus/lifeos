@@ -41,7 +41,7 @@ export const food = {
     title: "Marche",
     /** A cibo's micro columns lit by one stato (Q-336 (a)): «Patate · Lessato», per 100 g as bought. */
     stati: {
-      asEaten: (name: string, stato: string) => name + " · " + stato,
+      asEaten: (name: string, prep: string) => name + " · " + prep,
       /** Beside the fibre's «amido resistente» (Q-337 (a)): the share of the starch moved. */
       ofStarch: (pct: number) => pct.toLocaleString("it-IT") + " % dell'amido",
     },

@@ -27,7 +27,7 @@ const PIECE: Record<
   digerire: { title: "Digerire", fam: "food", glyph: { fam: "food" } },
 };
 
-export type EnergyPastoIn = {
+export type EnergyMealIn = {
   key: string;
   name: string;
   kcal: number;
@@ -92,7 +92,7 @@ function piecesOf(
 const PLANNED_KEY = "allenamento-previsto";
 
 export function dayEnergy(a: {
-  pasti: EnergyPastoIn[];
+  pasti: EnergyMealIn[];
   kcal:
     { t?: number | null; zones?: { from: number; level: string }[] } | null | undefined;
   tone: string;

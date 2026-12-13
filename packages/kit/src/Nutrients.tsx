@@ -11,7 +11,7 @@
  */
 import { NumUnit } from "./NumUnit";
 import { useState, type CSSProperties } from "react";
-import { MisuraCell } from "./MisuraNumber";
+import { MeasureCell } from "./MisuraNumber";
 import { usePartLight } from "./part-light";
 import { MacroRings } from "./MacroRings";
 import { Glyph } from "./Glyph";
@@ -27,7 +27,7 @@ import {
 } from "./nutrient-rows";
 import { AboutTile } from "./About";
 import { energyL1 } from "./energy-rows";
-import { Fascia } from "./Fascia";
+import { Band } from "./Fascia";
 import { WORDS } from "./words";
 import { EnergyColumns, MacroColumns } from "./NutrientColumns";
 import { MicroSky } from "./MicroSky";
@@ -163,7 +163,7 @@ export function Nutrients({
     wide.includes(k) ? { order: wide.indexOf(k) - 10 } : {};
   // the kcal first, a cell like the macros' (his §178): picked, where they come from
   const kcalCell = onPick && energy && (
-    <MisuraCell
+    <MeasureCell
       className={"k-mcell kcal" + state(KCAL)}
       field={KCAL}
       style={place(KCAL)}
@@ -181,7 +181,7 @@ export function Nutrients({
           <span key={i} className="k-seg" style={{ width: x.w, background: x.bg }} />
         ))}
       </span>
-    </MisuraCell>
+    </MeasureCell>
   );
   return (
     <div className="k-stack g3">
@@ -302,7 +302,7 @@ export function Nutrients({
         >
           {!rings && kcalCell}
           {(rings ? [] : macros).map((m) => (
-            <MisuraCell
+            <MeasureCell
               key={m.key}
               className={"k-mcell" + state(m.key)}
               field={m.key}
@@ -346,7 +346,7 @@ export function Nutrients({
                 share={energy?.byMacro.find((x) => x.key === m.key)?.w}
               />
               <MacroTrack m={m} full />
-            </MisuraCell>
+            </MeasureCell>
           ))}
           {/* the fifth cell: vitamins and minerals, picked like a macro (his §173–§174) */}
           {onPick && micros && (
@@ -381,7 +381,7 @@ export function Nutrients({
             [under["carbs"], under["fat"], salt].map(
               (l) =>
                 l && (
-                  <MisuraCell
+                  <MeasureCell
                     key={l.key}
                     className={"k-mcell salt" + state(l.key)}
                     style={place(l.key)}
@@ -405,7 +405,7 @@ export function Nutrients({
                         style={{ width: l.w, background: l.color }}
                       />
                     </span>
-                  </MisuraCell>
+                  </MeasureCell>
                 ),
             )}
         </div>
@@ -497,7 +497,7 @@ function MacroTrack({
         />
       ))}
       {!full && m.mark && <span className="k-mark" style={{ left: m.mark }} />}
-      {!full && m.strip && <Fascia strip={m.strip} />}
+      {!full && m.strip && <Band strip={m.strip} />}
     </span>
   );
 }
@@ -535,7 +535,7 @@ function MacroKinds({ m }: { m: ReturnType<typeof nutrientsL1>["macros"][number]
             </span>
             <span className={"k-bar" + (k.strip ? " zoned" : "")}>
               <i style={{ width: k.w, background: k.fill }} />
-              {k.strip && <Fascia strip={k.strip} />}
+              {k.strip && <Band strip={k.strip} />}
             </span>
             <span className="k-num b3 k-right">{k.v}</span>
           </div>
@@ -622,7 +622,7 @@ function KcalTrack({
         </>
       )}
       {kcal.mark && <span className="k-mark" style={{ left: kcal.mark }} />}
-      {kcal.strip && <Fascia strip={kcal.strip} />}
+      {kcal.strip && <Band strip={kcal.strip} />}
     </span>
   );
 }

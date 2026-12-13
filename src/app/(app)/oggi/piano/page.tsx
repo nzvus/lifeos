@@ -5,10 +5,10 @@
  * Oggi.
  */
 import { redirect } from "next/navigation";
-import { PianoList } from "../../[area]/piano/piano-list";
+import { PlanList } from "../../[area]/piano/piano-list";
 import { oldDayLink } from "./old-day-link";
 
-export default async function PianoPage({
+export default async function PlanPage({
   searchParams,
 }: {
   searchParams: Promise<{ archiviati?: string | string[]; giorno?: string | string[] }>;
@@ -16,5 +16,5 @@ export default async function PianoPage({
   const asked = await searchParams;
   const day = oldDayLink(asked.giorno);
   if (day) redirect(day);
-  return <PianoList area="oggi" archived={asked.archiviati === "1"} />;
+  return <PlanList area="oggi" archived={asked.archiviati === "1"} />;
 }

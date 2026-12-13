@@ -55,7 +55,7 @@ const SESSION: MeasureInput = {
   days: week([16, 0, 14, 0, 18, 12, 0]).filter((d) => d.v > 0),
 };
 
-const SESSION_VOTO: MeasureInput = {
+const SESSION_SCORE: MeasureInput = {
   name: "Voto della sessione",
   reading: "score",
   v: 74,
@@ -93,7 +93,7 @@ const SLEEP_GAP: MeasureInput = {
 // Yes / no (bars-study §19.1): creatine is a fixed dose, taken or not; a habit; a goal «n volte».
 type S = "done" | "planned" | "skipped" | "missed";
 const days = (ss: S[]) => ss.map((s, i) => ({ d: WEEK[i]!, s }));
-const CREATINA: MeasureInput = {
+const CREATINE: MeasureInput = {
   name: "Creatina",
   reading: "done",
   v: 1,
@@ -104,8 +104,8 @@ const CREATINA: MeasureInput = {
 const NOV: S[] = "ddmdddddmddsdddddddd"
   .split("")
   .map((c) => (c === "d" ? "done" : c === "s" ? "skipped" : "missed"));
-const CREATINA_MESE: MeasureInput = {
-  ...CREATINA,
+const CREATINE_MONTH: MeasureInput = {
+  ...CREATINE,
   states: NOV.map((s, i) => ({ d: String(i + 1), s })),
   lead: 6,
 };
@@ -117,7 +117,7 @@ const STRETCHING: MeasureInput = {
   color: "var(--muscle-core)",
   states: days(["done", "skipped", "missed", "done", "missed", "missed", "planned"]),
 };
-const PALESTRA: MeasureInput = {
+const GYM: MeasureInput = {
   name: "Palestra 4 volte a settimana",
   reading: "done",
   v: null,
@@ -150,27 +150,27 @@ export const ENGINE_SAMPLES: { cls: string; asked: string; view: MeasureViewSpec
   {
     cls: "Attività",
     asked: "voto · livello 0",
-    view: viewOf(SESSION_VOTO, req("session", 0)),
+    view: viewOf(SESSION_SCORE, req("session", 0)),
   },
   {
     cls: "Attività",
     asked: "voto · livello 1",
-    view: viewOf(SESSION_VOTO, req("session", 1)),
+    view: viewOf(SESSION_SCORE, req("session", 1)),
   },
   { cls: "Attività", asked: "periodo", view: viewOf(SESSION, req("period", 0)) },
   { cls: "Stato", asked: "giorno · livello 0", view: viewOf(SLEEP, req("day", 0)) },
   { cls: "Stato", asked: "periodo", view: viewOf(SLEEP, req("period", 0)) },
   { cls: "Stato", asked: "copertura bassa", view: viewOf(SLEEP_GAP, req("day", 0)) },
-  { cls: "Assunzione, sì / no", asked: "giorno", view: viewOf(CREATINA, req("day", 0)) },
+  { cls: "Assunzione, sì / no", asked: "giorno", view: viewOf(CREATINE, req("day", 0)) },
   {
     cls: "Assunzione, sì / no",
     asked: "settimana",
-    view: viewOf(CREATINA, req("period", 0)),
+    view: viewOf(CREATINE, req("period", 0)),
   },
   {
     cls: "Assunzione, sì / no",
     asked: "mese",
-    view: viewOf(CREATINA_MESE, req("period", 0)),
+    view: viewOf(CREATINE_MONTH, req("period", 0)),
   },
   { cls: "Attività, sì / no", asked: "giorno", view: viewOf(STRETCHING, req("day", 0)) },
   {
@@ -181,6 +181,6 @@ export const ENGINE_SAMPLES: { cls: string; asked: string; view: MeasureViewSpec
   {
     cls: "Obiettivo, sì / no",
     asked: "settimana",
-    view: viewOf(PALESTRA, req("period", 0)),
+    view: viewOf(GYM, req("period", 0)),
   },
 ];

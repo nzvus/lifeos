@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CubeData } from "@lifeos/kit";
-import type { SeriePart } from "./done-set";
+import type { SetPart } from "./done-set";
 import { readGround } from "./ground";
 
 const part = (key: string, name: string): CubeData["parts"][number] => ({
@@ -20,7 +20,7 @@ const cube = (...parts: CubeData["parts"]) =>
     sessions: [{ work: 3000 }, { work: 440, today: true, parts: {} }],
     words: { done: "fatto", plan: "previsto", last: "l'ultima volta" },
   }) as unknown as CubeData;
-const serie = (entryId: string): SeriePart => ({
+const set = (entryId: string): SetPart => ({
   entryId,
   of: {},
   unilateral: false,
@@ -36,7 +36,7 @@ const pauses = { warmupRestS: 45, transitionS: 90 };
 describe("a read sessione as the gym draws it (W-129 (24), PAT-63)", () => {
   it("an esercizio's own sessione is the gym's card alone: one part, no chips", () => {
     const g = readGround(
-      { cube: cube(part("a:0", "Lat pulldown")), serie: { "a:0": serie("e1") }, pauses },
+      { cube: cube(part("a:0", "Lat pulldown")), serie: { "a:0": set("e1") }, pauses },
       "Lat pulldown",
       0,
       () => {},
@@ -50,9 +50,9 @@ describe("a read sessione as the gym draws it (W-129 (24), PAT-63)", () => {
 
   it("an esercizio alone has no change of esercizio before its first serie; among others it has (Q-435 (a))", () => {
     const waited = {
-      ...serie("e1"),
+      ...set("e1"),
       sets: [{ restBeforeS: 140 }],
-    } as unknown as SeriePart;
+    } as unknown as SetPart;
     const one = readGround(
       { cube: cube(part("a:0", "Lat pulldown")), serie: { "a:0": waited }, pauses },
       "Lat pulldown",
@@ -63,7 +63,7 @@ describe("a read sessione as the gym draws it (W-129 (24), PAT-63)", () => {
     const two = readGround(
       {
         cube: cube(part("a:0", "Lat pulldown"), part("b:1", "Pulley row")),
-        serie: { "a:0": waited, "b:1": serie("e2") },
+        serie: { "a:0": waited, "b:1": set("e2") },
         pauses,
       },
       "Pull",
@@ -76,7 +76,7 @@ describe("a read sessione as the gym draws it (W-129 (24), PAT-63)", () => {
   it("a scheda's sessione has a chip an esercizio, the one shown lit, a tap shows another", () => {
     const v = {
       cube: cube(part("a:0", "Lat pulldown"), part("b:1", "Pulley row")),
-      serie: { "a:0": serie("e1"), "b:1": serie("e2") },
+      serie: { "a:0": set("e1"), "b:1": set("e2") },
       pauses,
     };
     const picked: number[] = [];

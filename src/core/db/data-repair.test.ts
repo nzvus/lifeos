@@ -132,9 +132,9 @@ describe("data repair R6 (data-repair.md)", () => {
     );
 
   it("creatine and coffee become intakes without a role; real meals stay meals", async () => {
-    const creatina = await meal([{ item: await food("Creatina"), kcal: 0 }]);
-    const caffe = await meal([{ item: await food("Caffè macinato"), kcal: null }]);
-    const gallette = await meal([{ item: await food("Gallette di mais"), kcal: 77 }]);
+    const creatine = await meal([{ item: await food("Creatina"), kcal: 0 }]);
+    const coffee = await meal([{ item: await food("Caffè macinato"), kcal: null }]);
+    const ricecakes = await meal([{ item: await food("Gallette di mais"), kcal: 77 }]);
     const two = await meal([
       { item: await food("Caffè"), kcal: 0 },
       { item: await food("Latte"), kcal: 0 },
@@ -143,11 +143,11 @@ describe("data repair R6 (data-repair.md)", () => {
 
     for (let run = 0; run < 2; run++) for (const q of R6) await t.client.exec(q);
 
-    expect(await kind(creatina)).toBe("intake");
-    expect(await kind(caffe)).toBe("intake");
-    expect(await values(creatina)).toEqual([]);
-    expect(await kind(gallette)).toBe("meal");
-    expect(await values(gallette)).toHaveLength(2);
+    expect(await kind(creatine)).toBe("intake");
+    expect(await kind(coffee)).toBe("intake");
+    expect(await values(creatine)).toEqual([]);
+    expect(await kind(ricecakes)).toBe("meal");
+    expect(await values(ricecakes)).toHaveLength(2);
     expect(await kind(two)).toBe("meal");
     expect(await kind(estimate)).toBe("meal");
   });

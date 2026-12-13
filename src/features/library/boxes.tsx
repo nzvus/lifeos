@@ -19,7 +19,7 @@ import {
   Preview,
   type BoxEntry,
   type Fact,
-  type PlanMisure,
+  type PlanMisure as PlanMeasures,
   type NutrientsData,
   type PlanAction,
   type PlanHalves,
@@ -27,11 +27,11 @@ import {
   brandTint,
   SHUT_ROW,
 } from "@lifeos/kit";
-import { boughtText, OFF_OWN, STATO_PREFIX } from "@/core/food/states";
+import { boughtText, OFF_OWN, PREP_PREFIX } from "@/core/food/states";
 import { planBox, type At } from "@/features/box/plan";
 import { useCodeBand, type BarcodeAnswer } from "./code-band";
 import { useCodePreview } from "./code-preview";
-import { useCiboStati } from "./cibo-stati";
+import { useFoodPreps } from "./cibo-stati";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food as foodWords } from "@/i18n/food";
 import {
@@ -323,7 +323,10 @@ type Save = (key: string, value: number) => Promise<string | null>;
  * Its misure per 100 — kcal, the four macros, Micro — picked like a pasto's and linked to its voto
  * (§200); with `save`, the picked one's number edited in place (his §197, PAT-13).
  */
-const misure = (x: Shown, save?: Save): Extract<PlanMisure, { nutrients: unknown }> => ({
+const measures = (
+  x: Shown,
+  save?: Save,
+): Extract<PlanMeasures, { nutrients: unknown }> => ({
   nutrients: x.data,
   ...(save ? { save } : {}),
 });
@@ -458,12 +461,12 @@ export function FoodPlanBox({
     onStart && r.foodId
       ? (marks: readonly string[]) => void onStart(r.foodId!, boughtText(marks))
       : undefined;
-  const stati = useCiboStati(
+  const preps = useFoodPreps(
     r.name,
     own?.stati,
-    (stato, micro, kept) =>
+    (prep, micro, kept) =>
       onEstimate && r.foodId
-        ? onEstimate(r.foodId, STATO_PREFIX + stato + "." + micro, kept)
+        ? onEstimate(r.foodId, PREP_PREFIX + prep + "." + micro, kept)
         : null,
     {
       ...(buy ? { buy } : {}),
@@ -473,7 +476,7 @@ export function FoodPlanBox({
             off: (key: string, off: boolean) =>
               void onEstimate(
                 r.foodId!,
-                STATO_PREFIX + key + "." + OFF_OWN,
+                PREP_PREFIX + key + "." + OFF_OWN,
                 off ? 1 : null,
               ),
           }
@@ -530,7 +533,7 @@ export function FoodPlanBox({
       // a marca's own, by slot key, through the one door (PAT-108, Q-75 (a))
       ...planBox("product", {
         misure: shown
-          ? { slot: "nutrients", ...misure(shown, saver("product", pid)) }
+          ? { slot: "nutrients", ...measures(shown, saver("product", pid)) }
           : waiting,
         // its own usual first; typed, it sets his own on the cibo (PAT-107)
         facts: bySlot([
@@ -602,7 +605,7 @@ export function FoodPlanBox({
               [
                 k.id,
                 {
-                  misure: misure(
+                  misure: measures(
                     base,
                     cp.isNewPack(k.id) ? undefined : packSaver(k.id, p.values, pid),
                   ),
@@ -637,16 +640,16 @@ export function FoodPlanBox({
   // the marca's (Q-194 (a))
   function packSaver(
     id: string,
-    marca: Record<string, number>,
-    marcaId: string | undefined,
+    brand: Record<string, number>,
+    brandId: string | undefined,
   ): Save | undefined {
     if (!onEdit) return undefined;
     return (key, n) => {
       // a confezione has no micros or kinds of its own: they are its marca's (W-52 (1))
-      const est = estimate(marcaId, key, n);
+      const est = estimate(brandId, key, n);
       if (est) return est;
       const field = FIELD[key] ?? key;
-      return onEdit("format", id, field, packOwnValue(marca, field, n));
+      return onEdit("format", id, field, packOwnValue(brand, field, n));
     };
   }
   // a misura's field saved on this cibo or on this marca (his §197: each has its own values)
@@ -680,7 +683,7 @@ export function FoodPlanBox({
     <Preview marks={cp.marks} onToggle={cp.toggle}>
       <PlanBox
         {...SHUT_ROW}
-        {...(stati ? { stati } : {})}
+        {...(preps ? { stati: preps } : {})}
         {...(startOpen ? { startOpen } : {})}
         {...(onRename ? { onRename } : {})}
         // shut, the pasto's strip per 100 g: the macros split by kind (his §236)
@@ -701,7 +704,7 @@ export function FoodPlanBox({
           : {})}
         // everything by slot key, through the one door (PAT-108, Q-75 (a))
         {...planBox("food", {
-          misure: own ? { slot: "nutrients", ...misure(own, ownSaver()) } : waiting,
+          misure: own ? { slot: "nutrients", ...measures(own, ownSaver()) } : waiting,
           facts: bySlot([
             ...usualFacts(r.usual, unit, saver("food", r.foodId)),
             ...marked(

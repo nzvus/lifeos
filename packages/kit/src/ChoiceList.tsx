@@ -15,13 +15,13 @@
  * outside (the riga stays lit while he tries the choices and looks at the bars).
  */
 import { useEffect, useRef, useState } from "react";
-import { RowVoto } from "./Box";
+import { RowScore } from "./Box";
 import { collect, type Way } from "./collection";
 import { pickSort } from "./Collection";
 import type { FieldOption } from "./Field";
 import { List } from "./List";
 import { VariantChip } from "./VariantRow";
-import { StatoTiles } from "./StatoTiles";
+import { PrepTiles } from "./StatoTiles";
 import type { CriteriaData } from "./Voto";
 import { WORDS } from "./words";
 
@@ -80,7 +80,7 @@ export function ChoiceList({
   save,
   onShut,
   sorts = [],
-  stati,
+  stati: preps,
   row = false,
 }: {
   /** What is chosen («Marca»), for screen readers and the search. */
@@ -96,7 +96,7 @@ export function ChoiceList({
   /** Shut: after a pick, on Esc, on a tap outside. */
   onShut: () => void;
   /** The riga's stati, a row under the tiles (change 2026-12-04-stato §3b). */
-  stati?: Parameters<typeof StatoTiles>[0];
+  stati?: Parameters<typeof PrepTiles>[0];
   /** One sideways row of tiles, no band, no search (a riga's marca, Q-409 (c)). */
   row?: boolean;
 }) {
@@ -147,7 +147,7 @@ export function ChoiceList({
           />
           {/* under a riga no voto beside a choice: the riga's own, right above, changes (W-146) */}
           {!row && (
-            <span className="k-ivoto">{o.score && <RowVoto score={o.score} />}</span>
+            <span className="k-ivoto">{o.score && <RowScore score={o.score} />}</span>
           )}
         </span>
       );
@@ -222,7 +222,7 @@ export function ChoiceList({
           {tiles}
         </List>
       )}
-      {stati && <StatoTiles {...stati} />}
+      {preps && <PrepTiles {...preps} />}
       {error && (
         <p className="k-kinerr" role="alert">
           {error}

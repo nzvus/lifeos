@@ -12,9 +12,9 @@ import type { CSSProperties } from "react";
 import { F, MET, PART } from "./format";
 import type { HeatStrip } from "./nutrient-rows";
 
-export type FasciaRuler = Pick<HeatStrip, "rule" | "ticks" | "tip" | "at" | "to">;
+export type BandRuler = Pick<HeatStrip, "rule" | "ticks" | "tip" | "at" | "to">;
 
-export function Fascia({ strip }: { strip: FasciaRuler }) {
+export function Band({ strip }: { strip: BandRuler }) {
   return (
     <>
       {strip.tip && (
@@ -42,7 +42,7 @@ const heat = (v: number) =>
   v >= MET ? "var(--heat-good)" : v >= PART ? "var(--heat-fair)" : "var(--heat-bad)";
 
 /** The ruler of a score out of 100: «in parte» from 40, «raggiunto» from 70. */
-export function scoreFascia(v: number): FasciaRuler {
+export function scoreBand(v: number): BandRuler {
   return {
     at: v + "%",
     to: null,
@@ -59,11 +59,11 @@ export function scoreFascia(v: number): FasciaRuler {
 }
 
 /** A score out of 100 as its bar with the ruler under it (a score's parts, PAT-52). */
-export function FasciaBar({ score, label }: { score: number; label: string }) {
+export function BandBar({ score, label }: { score: number; label: string }) {
   return (
     <span className="k-bar zoned" role="img" aria-label={label}>
       <i style={{ width: score + "%", "--mix": "60%" } as CSSProperties} />
-      <Fascia strip={scoreFascia(score)} />
+      <Band strip={scoreBand(score)} />
     </span>
   );
 }

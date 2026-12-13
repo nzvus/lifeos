@@ -71,7 +71,7 @@ export function ThingBox({
   onRail,
   acts,
   verbs,
-  votoElsewhere = false,
+  votoElsewhere: scoreElsewhere = false,
   bands = false,
   lead = true,
   band,
@@ -107,7 +107,7 @@ export function ThingBox({
       {...(verbs ? { verbs } : {})}
       door={door}
       onDoor={(k: string) => setDoor((d) => (d === k ? null : k))}
-      votoElsewhere={votoElsewhere}
+      votoElsewhere={scoreElsewhere}
       bands={bands}
       lead={lead}
       {...(band ? { band } : {})}

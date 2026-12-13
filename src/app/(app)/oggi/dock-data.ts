@@ -70,6 +70,6 @@ export async function readDayDock(
     acts: ADD_PICK,
   };
   // the cibi a voce's open box adds from (his §261): the add's own rows (PAT-109, S5)
-  const cibi = adds.things.filter(isLine);
-  return { dock, intakeDays, intakes, whole, adds, cibi };
+  const foods = adds.things.filter(isLine);
+  return { dock, intakeDays, intakes, whole, adds, cibi: foods };
 }

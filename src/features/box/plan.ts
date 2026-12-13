@@ -17,10 +17,10 @@ import type {
   NutrientsData,
   PlanBand,
   PlanInstrument,
-  PlanMisure,
+  PlanMisure as PlanMeasures,
   PlanSlot,
 } from "@lifeos/kit";
-import { boxPlan, instrumentOf, VOCE, type Instrument } from "@/core/engines/view";
+import { boxPlan, instrumentOf, ENTRY, type Instrument } from "@/core/engines/view";
 import { kindRegistry } from "@/core/kinds";
 import { common } from "@/i18n/common";
 
@@ -94,7 +94,7 @@ const LABEL_TILES = { sugars: "tile", saturatedFat: "tile", salt: "tile" } as co
  * What every voce's box hands (OBJ-79): its nota a tile band, stima, origine and contesto
  * tiles.
  */
-const EVERY_VOCE: Record<string, Shape> = {
+const EVERY_ENTRY: Record<string, Shape> = {
   note: "note",
   estimate: "tile",
   origin: "tile",
@@ -141,7 +141,7 @@ const HANDS: Record<string, Record<string, Shape>> = {
   // the day's pasto: its `Nutrients` are `MealBox`'s own misure
   // a pasto is a voce: its nota, stima, origine and contesto as every voce's (ATT-144, rule 07)
   // `label`: a stima's typed numbers, each a tile (FD-92, Q-277 (a))
-  meal: { limits: "nutrients", servings: "word", label: "tile", ...EVERY_VOCE },
+  meal: { limits: "nutrients", servings: "word", label: "tile", ...EVERY_ENTRY },
   // the Elenco's pasto
   recipe: { lines: "nutrients", servings: "word", context: "words", kin: "kin" },
   water: { week: "panel", drinks: "steps" },
@@ -154,7 +154,7 @@ const HANDS: Record<string, Record<string, Shape>> = {
   // a cucinato: its righe behind their door, what they cost
   batch: { lines: "rows", cost: "tile" },
   // a type the registry does not hold (his own tracker): each value a tile
-  [VOCE]: { field: "tile" },
+  [ENTRY]: { field: "tile" },
 };
 /**
  * The slot a voce's value is under when its tile grows in its box (his §273, §277; Q-33): an
@@ -200,8 +200,8 @@ export const grownSlot = (type: string): string | undefined =>
   GROWN_SLOT[type] ?? grownField(type)?.slot;
 
 /** The plan a voce's box is checked against: its type's, or the bare voce's (his own tracker). */
-export const voceType = (type: string | undefined): string =>
-  type !== undefined && KINDS.has(type) ? type : VOCE;
+export const entryType = (type: string | undefined): string =>
+  type !== undefined && KINDS.has(type) ? type : ENTRY;
 /** The exercise's words door, with no values of its own to show as tiles (his §311). */
 const DOORS: Record<string, Record<string, Shape>> = {
   exercise: { facts: "words" },
@@ -245,7 +245,7 @@ const OWN_BOX = new Set(["meal", "water"]);
 export function hands(type: string): Record<string, Shape> {
   const own = HANDS[type] ?? {};
   const k = OWN_BOX.has(type) ? undefined : KINDS.get(type);
-  if (!k) return type === VOCE ? { ...EVERY_VOCE, ...own } : own;
+  if (!k) return type === ENTRY ? { ...EVERY_ENTRY, ...own } : own;
   const fields = k.fields.filter(
     (f) =>
       !f.internal &&
@@ -256,7 +256,7 @@ export function hands(type: string): Record<string, Shape> {
   const grown = grownSlot(type);
   return {
     ...Object.fromEntries(fields.map((f) => [slotOfField(type, f.key), "tile" as Shape])),
-    ...EVERY_VOCE,
+    ...EVERY_ENTRY,
     ...(grown ? { [grown]: "panel" as Shape } : {}),
     ...own,
   };
@@ -278,7 +278,7 @@ export const BOX_TYPES = [...new Set([...Object.keys(HANDS), ...KINDS.keys()])];
 export function odd(type: string, slot: string, shape: Shape): string | null {
   if (shape === "barcode") return ACTS[type]?.[slot] ? null : "no action row";
   // his own tracker's values: stored fields the registry does not hold (R1)
-  if (type === VOCE && slot === "field" && shape === "tile") return null;
+  if (type === ENTRY && slot === "field" && shape === "tile") return null;
   const plan = boxPlan(type);
   const key = UNDER[type]?.[slot] ?? slot;
   const x = plan.open.find((s) => s.key === key);
@@ -313,7 +313,7 @@ export type Given = {
   doors?: Supplied;
   misure?:
     | { waiting: true }
-    | At<Extract<PlanMisure, { nutrients: unknown }>>
+    | At<Extract<PlanMeasures, { nutrients: unknown }>>
     | { facts: At<Fact>[]; label: string };
   instruments?: At<PlanInstrument>[];
   facts?: At<Fact>[];
@@ -321,7 +321,7 @@ export type Given = {
 };
 export type Planned = {
   slots: PlanSlot[];
-  misure?: PlanMisure;
+  misure?: PlanMeasures;
   instruments?: PlanInstrument[];
   facts?: Fact[];
   bands?: PlanBand[];
@@ -380,16 +380,16 @@ export function planBox(type: string, given: Given): Planned {
       return bare(f);
     });
   const m = given.misure;
-  let misure: PlanMisure | undefined;
-  if (m && "waiting" in m) misure = m;
-  else if (m && "facts" in m) misure = { facts: tiles(m.facts), label: m.label };
+  let measures: PlanMeasures | undefined;
+  if (m && "waiting" in m) measures = m;
+  else if (m && "facts" in m) measures = { facts: tiles(m.facts), label: m.label };
   else if (m) {
     admit(m.slot, "nutrients");
-    misure = bare(m);
+    measures = bare(m);
   }
   return {
     slots,
-    ...(misure ? { misure } : {}),
+    ...(measures ? { misure: measures } : {}),
     ...(given.instruments
       ? {
           instruments: given.instruments.map((i) => {

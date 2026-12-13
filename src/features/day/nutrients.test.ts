@@ -329,13 +329,13 @@ describe("a meal's thin bars (L0)", () => {
   });
 
   it("a misura some righe lack is a floor (Q-282 (a)); every riga carrying it is not", () => {
-    const stima = line("Tarallini", "100", {
+    const estimate = line("Tarallini", "100", {
       kcal: "450",
       protein: "9",
       carbs: "54",
       fat: "21",
     });
-    const noci = line("Noci", "15", {
+    const walnuts = line("Noci", "15", {
       kcal: "650",
       protein: "15",
       carbs: "14",
@@ -343,7 +343,7 @@ describe("a meal's thin bars (L0)", () => {
       fibre: "7",
       salt: "0.1",
     });
-    const m = mealL0(item("meal", { lines: [stima, noci] }), week)!;
+    const m = mealL0(item("meal", { lines: [estimate, walnuts] }), week)!;
     expect(m.macros.find((x) => x.key === "fiber")).toMatchObject({ atLeast: true });
     expect(m.macros.find((x) => x.key === "protein")!.atLeast).toBeUndefined();
     expect(m.limits?.find((l) => l.key === "salt")).toMatchObject({ atLeast: true });
@@ -442,17 +442,17 @@ describe("a meal's thin bars (L0)", () => {
         ["energy", { caffeine: "32", taurine: "400" }],
       ]),
     )!;
-    const altro = d.nutrients.micros!.groups.find((g) => g.name === "Composti")!;
-    expect(altro.items.map((i) => [i.name, Math.round(i.v), i.t])).toEqual([
+    const other = d.nutrients.micros!.groups.find((g) => g.name === "Composti")!;
+    expect(other.items.map((i) => [i.name, Math.round(i.v), i.t])).toEqual([
       ["Caffeina", 180, 400],
       ["Creatina", 3, 3],
       ["Taurina", 1000, 3000],
     ]);
-    expect(altro.items[2]!.zones!.map((z) => [z.from, z.level])).toEqual([
+    expect(other.items[2]!.zones!.map((z) => [z.from, z.level])).toEqual([
       [0, "good"],
       [3000, "bad"],
     ]);
-    expect(altro.items[0]!.zones!.map((z) => z.level)).toEqual(["good", "bad", "danger"]);
+    expect(other.items[0]!.zones!.map((z) => z.level)).toEqual(["good", "bad", "danger"]);
   });
 
   it("a meal's leucine, estimated from its protein's quality", () => {
@@ -581,11 +581,11 @@ describe("a meal's window (L2)", () => {
   });
 
   it("a micro some righe's cibi lack is a floor (Q-283 (a)): a stima carries none", () => {
-    const stima = {
+    const estimate = {
       ...line("Tarallini", "100", { kcal: "450", protein: "9", carbs: "54", fat: "21" }),
       itemId: null,
     };
-    const both = item("meal", { lines: [...meal.lines, stima] });
+    const both = item("meal", { lines: [...meal.lines, estimate] });
     const m = mealL0(both, week, new Map([["cod", { k: "300" }]]), null, [
       { micro: "k", value: 3500, unit: "mg", kind: "AI" } as never,
     ])!;

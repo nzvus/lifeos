@@ -16,7 +16,7 @@ import type { ReactNode } from "react";
 import { Glyph } from "./Glyph";
 import { HoldHead } from "./HoldHead";
 import type { GlyphOf } from "./glyph";
-import { Voto, VotoBars, type CriteriaData } from "./Voto";
+import { Score, ScoreBars, type CriteriaData } from "./Voto";
 import { F, MET, PART, type State } from "./format";
 
 export type BoxEntry = {
@@ -117,7 +117,7 @@ export function Box({
   verbs,
   door = null,
   onDoor,
-  votoElsewhere = false,
+  votoElsewhere: scoreElsewhere = false,
   bands = false,
   lead = true,
   band: boxBand,
@@ -180,14 +180,14 @@ export function Box({
   // its band's colour (the ruler's zones), beside the number and its word.
   // The head's mini voto only while shut: open, the voto is shown in full (his §161).
   const sc = e.score && e.score.parts.length > 0 && !dense && !expanded ? e.score : null;
-  const chip = sc ? <MiniVoto score={sc} /> : null;
+  const chip = sc ? <MiniScore score={sc} /> : null;
   // No line under the head for the score: «è costata di più» is read from the voto and its
   // rulers (his 15 Nov: «non mi serve, lo posso vedere dai voti»; VIS-43 changed).
   // Open: the voto's criteria as one bar of 100 points (his pick of 19 Nov, VIS-43).
   const parts =
     e.score && e.score.value !== null ? (
       // every voto's criterion can be picked, with what it measures and against what (his §298)
-      <Voto data={e.score} planned={!!e.planned} />
+      <Score data={e.score} planned={!!e.planned} />
     ) : null;
   const allDoors: BoxDoor[] = levels
     ? [
@@ -268,7 +268,7 @@ export function Box({
       </div>
     ) : null;
   // The shut row's voto: the mini skyline and its number over it, see-through (his §185).
-  const miniVoto = dense && !expanded && e.score ? <RowVoto score={e.score} /> : null;
+  const miniScore = dense && !expanded && e.score ? <RowScore score={e.score} /> : null;
   return (
     <div
       className={
@@ -469,7 +469,7 @@ export function Box({
               )}
               {(headActs.length > 0 || (dense && e.score && !expanded)) && (
                 <span className="k-trail">
-                  {miniVoto}
+                  {miniScore}
                   {headActs.map((a) => (
                     <button
                       key={a.label}
@@ -486,7 +486,7 @@ export function Box({
             </div>
             {!shut && e.meta && <span className="k-meta k-sub">{e.meta}</span>}
           </div>
-          {expanded && !votoElsewhere && parts}
+          {expanded && !scoreElsewhere && parts}
           {shut && e.strip && e.strip.length > 0 && (
             // Closed: one line and its strip (for a meal, where its energy comes from).
             <div className="k-ribbon k-lvstrip">
@@ -659,7 +659,7 @@ function HeadValue({ v }: { v: string | undefined }) {
  * its band's colour, no word (his 13 and 15 Nov, PAT-98) — the word in the label for a screen
  * reader. A shut row's in the Elenco and the day; an ingrediente row's in a pasto (Q-184 (a)).
  */
-export function MiniVoto({ score: sc }: { score: CriteriaData }) {
+export function MiniScore({ score: sc }: { score: CriteriaData }) {
   const judged = F.judge(sc.value ?? undefined);
   return (
     <span
@@ -675,7 +675,7 @@ export function MiniVoto({ score: sc }: { score: CriteriaData }) {
       }
     >
       <span className="k-vsky" aria-hidden="true">
-        <VotoBars parts={sc.parts} W={60} H={30} small />
+        <ScoreBars parts={sc.parts} W={60} H={30} small />
       </span>
       <span className="n" aria-hidden="true">
         <b style={{ color: judged.tone }}>{sc.value}</b>
@@ -689,13 +689,13 @@ export function MiniVoto({ score: sc }: { score: CriteriaData }) {
  * its band's colour — the same tile in the Elenco's and the day's shut rows and on an ingrediente
  * row's tile that opens it (his 1 Dec: «metti le stesse tile… col voto in trasparenza sulle barre»).
  */
-export function RowVoto({ score }: { score: CriteriaData }) {
+export function RowScore({ score }: { score: CriteriaData }) {
   return (
     <>
       {score.parts.length > 0 && (
         // A row's score: the board's mini skyline, beside its value.
         <span className="k-sky mini" aria-hidden="true">
-          <VotoBars parts={score.parts} W={60} H={30} small />
+          <ScoreBars parts={score.parts} W={60} H={30} small />
         </span>
       )}
       {score.value !== null && (

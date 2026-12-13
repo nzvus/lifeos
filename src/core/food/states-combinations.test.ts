@@ -5,22 +5,22 @@
 import { describe, expect, it } from "vitest";
 import {
   allowed,
-  applyStati,
+  applyPreps,
   known,
   offered,
-  preparazioniFor,
+  preparationsFor,
   RESISTANT_FIELD,
   RETAINED,
   STARTS,
-  STATI,
-  statiFor,
+  PREPS,
+  prepsFor,
   toggled,
-  type Stato,
+  type Prep,
 } from "./states";
 import { PRICE_FIELD } from "./cost";
 
-const GROUPS = [...new Set(STATI.flatMap((s) => Object.keys(s.kept)))];
-const cibo: Record<string, string> = {
+const GROUPS = [...new Set(PREPS.flatMap((s) => Object.keys(s.kept)))];
+const food: Record<string, string> = {
   kcal: "120",
   protein: "4",
   carbs: "20",
@@ -32,13 +32,13 @@ const cibo: Record<string, string> = {
   nova: "1",
   ...Object.fromEntries(RETAINED.map((m) => [m, "10"])),
 };
-const stato = (k: string) => STATI.find((s) => s.key === k)!;
+const prep = (k: string) => PREPS.find((s) => s.key === k)!;
 
 /** Every pick of at most one stato per group, none included; `allowed` sorts them. */
-function picks(options: readonly Stato[]): Stato[][] {
-  const byGroup = new Map<string, Stato[]>();
+function picks(options: readonly Prep[]): Prep[][] {
+  const byGroup = new Map<string, Prep[]>();
   for (const o of options) byGroup.set(o.group, [...(byGroup.get(o.group) ?? []), o]);
-  let out: Stato[][] = [[]];
+  let out: Prep[][] = [[]];
   for (const group of byGroup.values())
     out = out.flatMap((p) => [p, ...group.map((o) => [...p, o])]);
   return out;
@@ -47,14 +47,14 @@ function picks(options: readonly Stato[]): Stato[][] {
 const every = GROUPS.flatMap((group) =>
   STARTS.flatMap((start) =>
     [null, 83].flatMap((edible) =>
-      picks([...preparazioniFor(group, edible), ...statiFor(group, start)]).map(
+      picks([...preparationsFor(group, edible), ...prepsFor(group, start)]).map(
         (pick) => ({ group, start, edible, pick, ok: allowed(pick, start) }),
       ),
     ),
   ),
 );
 const all = every.filter((c) => c.ok);
-const has = (pick: readonly Stato[], g: string) => pick.some((s) => s.group === g);
+const has = (pick: readonly Prep[], g: string) => pick.some((s) => s.group === g);
 
 describe("every combination of stati (FD-96, W-86, §17)", () => {
   it("covers chains of three and four, and refuses some", () => {
@@ -78,7 +78,7 @@ describe("every combination of stati (FD-96, W-86, §17)", () => {
 
   it("each gives finite, non-negative values; no nutrient more than bought but the fibre the starch gives", () => {
     for (const { group, pick } of all) {
-      const out = applyStati(cibo, group, pick);
+      const out = applyPreps(food, group, pick);
       for (const [f, v] of Object.entries(out)) {
         const n = Number(v);
         expect(
@@ -86,38 +86,38 @@ describe("every combination of stati (FD-96, W-86, §17)", () => {
           `${group} ${pick.map((s) => s.key)} ${f}=${v}`,
         ).toBe(true);
         if (f !== "water" && f !== "fibre")
-          expect(n).toBeLessThanOrEqual(Number(cibo[f]));
+          expect(n).toBeLessThanOrEqual(Number(food[f]));
       }
       // what the fibre gains the carbs lose, at 2 kcal a gram less (EU 1169 Annex XIV); the share
       // eaten scales all three alike
-      const scale = Number(out.protein) / Number(cibo.protein);
-      const gain = Number(out.fibre) - Number(cibo.fibre) * scale;
+      const scale = Number(out.protein) / Number(food.protein);
+      const gain = Number(out.fibre) - Number(food.fibre) * scale;
       expect(gain).toBeGreaterThanOrEqual(-1e-9);
-      expect(Number(out.carbs)).toBeCloseTo(Number(cibo.carbs) * scale - gain, 3);
-      expect(Number(out.kcal)).toBeCloseTo(Number(cibo.kcal) * scale - 2 * gain, 3);
+      expect(Number(out.carbs)).toBeCloseTo(Number(food.carbs) * scale - gain, 3);
+      expect(Number(out.kcal)).toBeCloseTo(Number(food.kcal) * scale - 2 * gain, 3);
       if (!has(pick, "conservazione")) expect(gain).toBeCloseTo(0, 9);
-      expect([out[PRICE_FIELD], out.nova]).toEqual([cibo[PRICE_FIELD], cibo.nova]);
+      expect([out[PRICE_FIELD], out.nova]).toEqual([food[PRICE_FIELD], food.nova]);
     }
   });
 
   it("the tap order changes nothing: they apply in the order he does them", () => {
     for (const { group, pick } of all.filter((c) => c.pick.length >= 2))
-      expect(applyStati(cibo, group, [...pick].reverse())).toEqual(
-        applyStati(cibo, group, pick),
+      expect(applyPreps(food, group, [...pick].reverse())).toEqual(
+        applyPreps(food, group, pick),
       );
   });
 
   it("peeled then cooked: the water a cottura moves is of the part eaten (83 g of 100)", () => {
-    const out = applyStati(cibo, "tubers", [
-      ...preparazioniFor("tubers", 83),
-      stato("lessato"),
+    const out = applyPreps(food, "tubers", [
+      ...preparationsFor("tubers", 83),
+      prep("lessato"),
     ]);
     // 75 × 0.83 = 62.25 g; lessato tubers 93 g of 100 eaten: −7 × 0.83 = −5.81
     expect(Number(out.water)).toBeCloseTo(62.25 - 5.81, 4);
   });
 
   it("a tap that breaks the chain takes what depended on it, and only what may join is offered", () => {
-    const opts = [...preparazioniFor("tubers", 83), ...statiFor("tubers", "crudo")];
+    const opts = [...preparationsFor("tubers", 83), ...prepsFor("tubers", "crudo")];
     let on = toggled([], "lessato", opts, "crudo");
     on = toggled(on, "inFrigo", opts, "crudo");
     on = toggled(on, "scaldato", opts, "crudo");
@@ -140,10 +140,16 @@ describe("every combination of stati (FD-96, W-86, §17)", () => {
 });
 
 describe("resistant starch on cooling (§16, Q-328 (a))", () => {
-  const patate = { kcal: "77", carbs: "17.5", sugars: "0.8", fibre: "2.1", water: "79" };
+  const potatoes = {
+    kcal: "77",
+    carbs: "17.5",
+    sugars: "0.8",
+    fibre: "2.1",
+    water: "79",
+  };
 
   it("potatoes in the fridge: 4.3 % of the starch (carbs − sugars) moves to the fibre", () => {
-    const out = applyStati(patate, "tubers", [stato("lessato"), stato("inFrigo")]);
+    const out = applyPreps(potatoes, "tubers", [prep("lessato"), prep("inFrigo")]);
     const gain = (17.5 - 0.8) * 0.043; // 0.7181 g
     expect(Number(out.carbs)).toBeCloseTo(17.5 - gain, 4);
     expect(Number(out.fibre)).toBeCloseTo(2.1 + gain, 4);
@@ -151,10 +157,10 @@ describe("resistant starch on cooling (§16, Q-328 (a))", () => {
   });
 
   it("warmed after the fridge, potatoes keep 35 % of the gain (Raatz 2016)", () => {
-    const out = applyStati(patate, "tubers", [
-      stato("lessato"),
-      stato("inFrigo"),
-      stato("scaldato"),
+    const out = applyPreps(potatoes, "tubers", [
+      prep("lessato"),
+      prep("inFrigo"),
+      prep("scaldato"),
     ]);
     const gain = (17.5 - 0.8) * 0.043 * 0.35;
     expect(Number(out.fibre)).toBeCloseTo(2.1 + gain, 4);
@@ -163,22 +169,22 @@ describe("resistant starch on cooling (§16, Q-328 (a))", () => {
 
   it("the freezer has a number only where measured: rice's gruppo, not potatoes (Q-416 (a): offered to all)", () => {
     const freezer = (g: string) =>
-      statiFor(g, "giàCotto").find((s) => s.key === "inFreezer")!;
+      prepsFor(g, "giàCotto").find((s) => s.key === "inFreezer")!;
     expect(known(freezer("grains_refined"), "grains_refined")).toBe(true);
     expect(known(freezer("tubers"), "tubers")).toBe(false);
-    const frigo = statiFor("veg", "giàCotto").find((s) => s.key === "inFrigo")!;
-    expect(known(frigo, "veg")).toBe(false);
+    const fridge = prepsFor("veg", "giàCotto").find((s) => s.key === "inFrigo")!;
+    expect(known(fridge, "veg")).toBe(false);
   });
 
   it("joins «fibre_resistant» only on a cibo whose fibre has its kinds in grams (W-87)", () => {
-    const pick = [stato("inFrigo")];
+    const pick = [prep("inFrigo")];
     // estimates carry no carbs: the label's are the basis
-    const plain = applyStati({ vitC: "5" }, "grains_refined", pick, {
+    const plain = applyPreps({ vitC: "5" }, "grains_refined", pick, {
       carbs: "41",
       sugars: "4.7",
     });
     expect(plain).toEqual({ vitC: "5" });
-    const kinds = applyStati(
+    const kinds = applyPreps(
       { fibre_insoluble: "2", [RESISTANT_FIELD]: "0.9" },
       "grains_refined",
       pick,
@@ -189,8 +195,8 @@ describe("resistant starch on cooling (§16, Q-328 (a))", () => {
   });
 
   it("no sugars value, no gain: the starch is not known (PRD-22)", () => {
-    const { sugars: _, ...noSugars } = patate;
-    const out = applyStati(noSugars, "tubers", [stato("lessato"), stato("inFrigo")]);
+    const { sugars: _, ...noSugars } = potatoes;
+    const out = applyPreps(noSugars, "tubers", [prep("lessato"), prep("inFrigo")]);
     expect(out.carbs).toBe("17.5");
   });
 });

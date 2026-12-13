@@ -634,7 +634,7 @@ describe("writing an entry", () => {
     );
     if (!meal.ok) throw new Error("expected a valid meal");
     const id = await createEntry(db, a, meal.entry);
-    const riso = {
+    const rice = {
       itemId: null,
       productId: null,
       name: "Riso",
@@ -642,9 +642,9 @@ describe("writing an entry", () => {
       unit: "g",
       per100: { kcal: "350", protein: "7" },
     };
-    const first = await addEntryLine(db, a, id, riso);
+    const first = await addEntryLine(db, a, id, rice);
     const second = await addEntryLine(db, a, id, {
-      ...riso,
+      ...rice,
       name: "Olio",
       quantity: "10",
       per100: { kcal: "884" },
@@ -653,13 +653,13 @@ describe("writing an entry", () => {
     const lines = async () => (await readEntry(db, a, id))?.lines ?? [];
     expect((await lines()).map((l) => l.name)).toEqual(["Riso", "Olio"]);
     const gone = await removeEntryLine(db, a, id, first!);
-    expect(gone).toEqual(riso);
+    expect(gone).toEqual(rice);
     expect((await lines()).map((l) => l.name)).toEqual(["Olio"]);
     expect(await addEntryLine(db, a, id, gone!)).toBeTruthy();
     const back = (await lines()).find((l) => l.name === "Riso");
     expect(Number(back?.values["kcal"])).toBe(350);
     expect(await removeEntryLine(db, b, id, second!)).toBeUndefined();
-    expect(await addEntryLine(db, b, id, riso)).toBeUndefined();
-    expect(await addEntryLine(db, a, id, { ...riso, quantity: "0" })).toBeUndefined();
+    expect(await addEntryLine(db, b, id, rice)).toBeUndefined();
+    expect(await addEntryLine(db, a, id, { ...rice, quantity: "0" })).toBeUndefined();
   });
 });
