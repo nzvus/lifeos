@@ -23,8 +23,3 @@ export function withVoti(
     return v && !t.entry.score ? { ...t, entry: { ...t.entry, score: v } } : t;
   });
 }
-
-/** A kind's form on the day shown. */
-export function formOn(href: string, day: string): string {
-  return href + (href.includes("?") ? "&" : "?") + "giorno=" + encodeURIComponent(day);
-}

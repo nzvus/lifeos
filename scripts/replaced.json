@@ -7,8 +7,6 @@
       "by": "the voce's box in place (Q-387 (a))",
       "where": "everywhere",
       "importers": [
-        "src/app/(app)/aggiungi/[kind]/actions.ts",
-        "src/app/(app)/aggiungi/[kind]/page.tsx",
         "src/app/(app)/voce/[id]/actions.ts",
         "src/app/(app)/voce/[id]/page.tsx"
       ]

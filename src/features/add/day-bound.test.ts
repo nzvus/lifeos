@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formOn, withVoti } from "./day-bound";
+import { withVoti } from "./day-bound";
 import type { AddThing } from "./things-view";
 
 const thing = (key: string, score?: { value: number }): AddThing =>
@@ -33,13 +33,5 @@ describe("the add's things the same on every day (DT-62; change send-changed tas
     const list = [own];
     expect(withVoti(list, undefined)).toBe(list);
     expect(withVoti(list, [])).toBe(list);
-  });
-  it("a kind's form opens on the day shown", () => {
-    expect(formOn("/aggiungi/water", "2026-12-11")).toBe(
-      "/aggiungi/water?giorno=2026-12-11",
-    );
-    expect(formOn("/aggiungi/x?a=1", "2026-12-11")).toBe(
-      "/aggiungi/x?a=1&giorno=2026-12-11",
-    );
   });
 });
