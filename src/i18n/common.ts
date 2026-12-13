@@ -52,11 +52,7 @@ export const common = {
     intakeTap: (name: string, dose: string) => "Segna " + name + ", " + dose,
     waterTap: (ml: number) => "Aggiungi " + ml + " ml di acqua",
     stepsTap: (count: number | null, step: number) =>
-      "Passi" +
-      (count === null ? "" : " " + count) +
-      ": aggiungi " +
-      step +
-      "; tieni premuto per scrivere il numero",
+      "Passi" + (count === null ? "" : " " + count) + ": aggiungi " + step,
   },
   /** The doors of an open voce («Oggi a livelli», VIS-40): one panel at a time. */
   doors: {
