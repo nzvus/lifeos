@@ -169,7 +169,17 @@ export function weightOn(
   );
 }
 
-type Present = NonNullable<ReturnType<typeof presentDay>>;
+export type Present = NonNullable<ReturnType<typeof presentDay>>;
+
+/** What the week's boxes are drawn from: its days, each day's targets, the estimates, the
+ *  micros' targets and the weigh-ins. */
+export type WeekIn = {
+  days: readonly Day[];
+  targets: ReadonlyMap<IsoDate, FoodTargets | null>;
+  estimates: ReadonlyMap<string, Record<string, string>>;
+  micros: readonly MicroTarget[] | null;
+  weighings: readonly { day: IsoDate; kg: number }[];
+};
 
 /**
  * Every loaded day's box data (`presentDay`), each with its own targets and
@@ -177,13 +187,7 @@ type Present = NonNullable<ReturnType<typeof presentDay>>;
  * one with food logged, of the days loaded (dossiers/ranges.md §5: limits are judged on
  * the mean, the day's own value shown beside it).
  */
-export function presentWeek(p: {
-  days: readonly Day[];
-  targets: ReadonlyMap<IsoDate, FoodTargets | null>;
-  estimates: ReadonlyMap<string, Record<string, string>>;
-  micros: readonly MicroTarget[] | null;
-  weighings: readonly { day: IsoDate; kg: number }[];
-}): Map<IsoDate, Present> {
+export function presentWeek(p: WeekIn): Map<IsoDate, Present> {
   const out = new Map<IsoDate, Present>();
   for (const d of p.days) {
     const x = presentDay(
@@ -195,6 +199,15 @@ export function presentWeek(p: {
     );
     if (x) out.set(d.day, x);
   }
+  return withMeans(out);
+}
+
+/**
+ * Each day's limits with their mean over the 7 days up to it with food logged, of the days
+ * given (dossiers/ranges.md §5). A day's box is copied, never changed: a kept one (DT-63,
+ * `week-kept.ts`) is given again on the next load.
+ */
+export function withMeans(out: Map<IsoDate, Present>): Map<IsoDate, Present> {
   const fed = [...out.entries()].filter(([, x]) => (x.nutrients.kcal?.v ?? 0) > 0);
   for (const [day, x] of out) {
     // The 7 days up to this one (dossiers/ranges.md §5), of the days loaded.
@@ -202,12 +215,13 @@ export function presentWeek(p: {
       .filter(([d]) => d <= day && d > addDays(day, -7))
       .map(([, y]) => y.nutrients.limits ?? []);
     if (before.length < 2) continue;
-    x.nutrients.limits = (x.nutrients.limits ?? []).map((l) => {
+    const limits = (x.nutrients.limits ?? []).map((l) => {
       const vs = before.flatMap((ls) =>
         ls.filter((o) => o.key === l.key).map((o) => o.v),
       );
       return vs.length ? { ...l, mean: mean(vs)!, meanDays: vs.length } : l;
     });
+    out.set(day, { ...x, nutrients: { ...x.nutrients, limits } });
   }
   return out;
 }

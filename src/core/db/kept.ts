@@ -28,8 +28,11 @@ import { seen, type Seen, type SeenRead } from "./conditional";
 import type { Db } from "./db";
 
 type Entry = { reads: SeenRead[]; value: unknown };
-const memories = new WeakMap<object, Map<string, Entry>>();
-/** The most values kept per database; the oldest used leave first. */
+/** Per database, per name: each name its own room, so a piece kept per row (a cibo of the
+ *  add) never pushes a page's other pieces out. */
+const memories = new WeakMap<object, Map<string, Map<string, Entry>>>();
+/** The most values kept per database and name, unless the caller names more; the oldest used
+ *  leave first. */
 const MAX = 32;
 
 /** Counts for a measure: values given from memory, and computed. */
@@ -141,13 +144,17 @@ export async function kept<T>(
   /** Every input of `compute` that is not read through `db`. */
   args: unknown,
   compute: () => Promise<T>,
+  /** The most values kept under this name: one per row for a piece kept row by row. */
+  size = MAX,
 ): Promise<T> {
   const reads = readsOf(db);
   const hash = reads ? keyFor(args, reads.verify) : null;
   if (!reads || hash === null) return compute();
   const key = `${name}|${owner.id}|${hash}`;
-  let memory = memories.get(reads.home);
-  if (!memory) memories.set(reads.home, (memory = new Map()));
+  let names = memories.get(reads.home);
+  if (!names) memories.set(reads.home, (names = new Map()));
+  let memory = names.get(name);
+  if (!memory) names.set(name, (memory = new Map()));
   const outer = seen.getStore();
   const had = memory.get(key);
   if (had) {
@@ -183,7 +190,7 @@ export async function kept<T>(
       value: reads.verify ? freeze(value) : value,
     });
     for (const k of memory.keys()) {
-      if (memory.size <= MAX) break;
+      if (memory.size <= size) break;
       memory.delete(k);
     }
   }

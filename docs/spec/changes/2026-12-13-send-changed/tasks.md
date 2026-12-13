@@ -21,9 +21,17 @@ local one (W-187), and 5 is in `core`, for both.
    sleep scores' cost); the value's reference and the week's boxes kept; a key takes each input
    once (kept.ts P3). Tests citing DT-63: `kept.db.test.ts`, `logical-day.test.ts`, the guard.
    Places: (a) `readThingsOf` (`add-things.ts`; its one caller `readAddThings`), `localParts` (`core/engines/time/logical-day.ts`; every caller, the function itself changed), `valueRefOf` and `presentWeek` in `day-page.tsx` (their other callers, Andamento, the Elenco and a cibo's page, untouched: PRD-55, a later slice); (b) no answer of his on a look: nothing drawn changes; (c) nothing leaves his screen; (d) floor rows: `page:/oggi/[[...day]]` (its `since` note).
-   **5c** [ ] the pieces that take the minute of now (the rows, the day's and the week's scores,
-   the card), a key per day for the week's boxes and per cibo for the add's rows; the three
-   cases timed on Postgres (the sweep's cost after a write).
+   **5c** [x] (13 Dec, branch `kept-now`) a key per day for the week's boxes (`keptWeek`,
+   `features/day/week-kept.ts`; the 7 days' means drawn on copies, `withMeans`) and per cibo
+   and per pasto for the add's rows (`addCibo`, `addPasto`: a pasto by its own cibi); each
+   name its own room in `kept` (a `size`), so the rows never push a page's pieces out. Tests
+   citing DT-63: `kept.db.test.ts` (a room per name), the guard's count (6 → 12).
+   Places: (a) `readFoodEntries` (`add-things.ts`; its one caller `readThingsOf`), the week's
+   boxes on Oggi (`day-page.tsx`; Andamento's `presentWeek` untouched, PRD-55); (b) no answer of
+   his on a look: nothing drawn changes (the page's data equal to main's, byte for byte, on his
+   export); (c) nothing leaves his screen; (d) floor rows: `page:/oggi/[[...day]]` (its `since`).
+   **5d** [ ] the pieces that take the minute of now (the rows, the day's and the week's
+   scores, the card); the three cases timed on Postgres (the sweep's cost after a write).
 6. [ ] A move between days by the week's strip is a whole page load (883 KB, found 13 Dec in the
    browser test): a script's move, so the held lists are not sent again.
 7. [ ] Timed on his phone (Q-306 (a)); then the question on Q-497 (c).
