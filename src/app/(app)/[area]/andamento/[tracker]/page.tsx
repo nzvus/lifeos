@@ -77,10 +77,10 @@ export default async function TrackerPage({
   const tracker = asked as Tracker;
   const known = await ownerClock();
   const today = logicalDay(new Date(), known.clock);
-  const { fino: until, giorni } = await searchParams;
+  const { fino: until, giorni: daysParam } = await searchParams;
   const end =
     typeof until === "string" && ISO.test(until) && until < today ? until : today;
-  const DAYS = RANGES.find((n) => String(n) === giorni) ?? 30;
+  const DAYS = RANGES.find((n) => String(n) === daysParam) ?? 30;
   const period = Array.from({ length: DAYS }, (_, i) => addDays(end, i - DAYS + 1));
   const start = period[0]!;
   const link = (to: string | null, n: number) => {

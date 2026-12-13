@@ -183,9 +183,9 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
   const opened = actions.find((a) => "opened" in a && a.opened);
   const stepOpened = "step" in (opened ?? {});
   const [noting, setNoting] = useState(false);
-  const nota = actions.find((a) => "note" in a);
+  const note = actions.find((a) => "note" in a);
   // the same row, so nothing above or below it is drawn anew (R1)
-  const typing = noting && nota && "note" in nota ? nota : null;
+  const typing = noting && note && "note" in note ? note : null;
   return (
     <>
       <div

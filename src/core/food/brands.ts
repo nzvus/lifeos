@@ -90,7 +90,7 @@ export function overBrands(
 } {
   const values = new Map<string, Record<string, string>>();
   const sources = new Map<string, Record<string, string>>();
-  const marche = new Map<string, Map<string, Held>>();
+  const brands = new Map<string, Map<string, Held>>();
   // filled in place: a copy per row costs more than the query (floors, his Oggi)
   const at = (m: Map<string, Record<string, string>>, id: string) => {
     let o = m.get(id);
@@ -101,16 +101,16 @@ export function overBrands(
     if (r.value !== null) at(values, r.itemId)[r.field] = r.value;
     at(sources, r.itemId)[r.field] = r.source;
     if (r.parentId && fields.has(r.field) && r.value !== null) {
-      const of = marche.get(r.parentId) ?? new Map<string, Held>();
+      const of = brands.get(r.parentId) ?? new Map<string, Held>();
       const m = of.get(r.itemId) ?? { per100: {}, from: {} };
       m.per100[r.field] = r.value;
       m.from[r.field] = r.source;
       of.set(r.itemId, m);
-      marche.set(r.parentId, of);
+      brands.set(r.parentId, of);
     }
   }
   const want = new Set(asked);
-  for (const [food, of] of marche) {
+  for (const [food, of] of brands) {
     if (!want.has(food)) continue;
     const list = [...of.entries()];
     const mean = brandMean(

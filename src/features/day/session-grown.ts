@@ -7,7 +7,7 @@
  */
 import {
   F,
-  type AndamentoData as ProgressData,
+  type ProgressData,
   type BoxEntry,
   type CubeData,
   type Fact,

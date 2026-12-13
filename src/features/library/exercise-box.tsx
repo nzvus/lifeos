@@ -153,13 +153,14 @@ export function ExercisePlanBox({
     needsPick: true,
   });
   // the picked session's voto; the last one's is the row's own meanwhile
-  const voto = view?.voto ?? (picked === sessions[0]?.id ? entry.score : undefined);
+  const sessionScore =
+    view?.voto ?? (picked === sessions[0]?.id ? entry.score : undefined);
   const ground = useReadGround(view?.ground, entry.title);
   const routines = routineFacts(x.routines);
   // shut: icon, value and voto (his 27 Nov); open: the title alone, the voto in full below
   const { value, score, ...head } = entry;
   const shown: BoxEntry = open
-    ? { ...head, ...(voto ? { score: voto } : {}) }
+    ? { ...head, ...(sessionScore ? { score: sessionScore } : {}) }
     : { ...head, ...(value ? { value } : {}), ...(score ? { score } : {}) };
   return (
     <PlanBox

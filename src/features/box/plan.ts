@@ -17,7 +17,7 @@ import type {
   NutrientsData,
   PlanBand,
   PlanInstrument,
-  PlanMisure as PlanMeasures,
+  PlanMeasures,
   PlanSlot,
 } from "@lifeos/kit";
 import { boxPlan, instrumentOf, ENTRY, type Instrument } from "@/core/engines/view";

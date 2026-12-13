@@ -49,8 +49,8 @@ async function valuesOf(id: string): Promise<Record<string, string> | null> {
 }
 
 export const newFood: NewFormRender = async (back, q) => {
-  const torna = q["torna"];
-  const after = torna && BACK.test(torna) ? torna : null;
+  const backParam = q["torna"];
+  const after = backParam && BACK.test(backParam) ? backParam : null;
   const code = q["barcode"] && isValidGtin(q["barcode"]) ? q["barcode"] : null;
   const owner = await requireOwner();
   const db = await getDb();

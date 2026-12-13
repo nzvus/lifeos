@@ -5,7 +5,7 @@
  */
 import {
   Trend,
-  Andamento as Progress,
+  Progress,
   Cube,
   DayHero,
   MacroRings,

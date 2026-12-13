@@ -15,7 +15,7 @@ import {
   F,
   PlanBox,
   useToast,
-  type AndamentoData as ProgressData,
+  type ProgressData,
   type BoxEntry,
   type PlanAction,
 } from "@lifeos/kit";

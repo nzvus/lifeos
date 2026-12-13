@@ -8,7 +8,7 @@
  * pick does.
  */
 import { useEffect, useState } from "react";
-import { AddTile, RowVoto as RowScore, type BoxEntry } from "@lifeos/kit";
+import { AddTile, RowScore, type BoxEntry } from "@lifeos/kit";
 import { disusedChips, disusedFilter } from "@/core/catalog/disused";
 import { LINE_TYPES, rankNow, thingFacts, type Thing } from "@/core/things/things";
 import { add } from "@/i18n/add";

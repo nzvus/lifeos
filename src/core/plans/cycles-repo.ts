@@ -330,7 +330,7 @@ export async function setCycleSteps(
     const asBlock = new Map<string, string>();
     if (items.length) {
       const blocks = await inCycleBlocks(tx, owner, items);
-      const schede = await tx
+      const routines = await tx
         .select({ id: catalogItems.id, name: catalogItems.name })
         .from(catalogItems)
         .where(
@@ -341,9 +341,9 @@ export async function setCycleSteps(
             isNull(catalogItems.deletedAt),
           ),
         );
-      if (blocks.size + schede.length !== items.length) return "invalid";
+      if (blocks.size + routines.length !== items.length) return "invalid";
       for (const id of blocks) asBlock.set(id, id);
-      for (const r of schede) asBlock.set(r.id, await inCycleBlockOf(tx, owner, r));
+      for (const r of routines) asBlock.set(r.id, await inCycleBlockOf(tx, owner, r));
     }
     const gone = have.filter((x) => !kept.includes(x.id)).map((x) => x.id);
     if (gone.length)

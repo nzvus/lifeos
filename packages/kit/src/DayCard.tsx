@@ -52,7 +52,7 @@ export function DayCard({ d }: { d: DayCardData }) {
   const macro = pick ?? (byMacro ? "all" : null);
   const [hoursShut, setHoursShut] = useState(true);
   // the head's number opens the voto under it: a new key so the voto starts in that state
-  const [voto, setScore] = useState({ open: false, n: 0 });
+  const [score, setScore] = useState({ open: false, n: 0 });
   const wx = d.weather;
   return (
     <div className="k-dh k-dc" role="group" aria-label={d.title} style={skyStyle(d.now)}>
@@ -61,8 +61,8 @@ export function DayCard({ d }: { d: DayCardData }) {
           <button
             type="button"
             className="k-dc-voto"
-            aria-expanded={voto.open}
-            aria-label={`voto ${d.score.value} su 100: ${voto.open ? "chiudi" : "apri"} i criteri`}
+            aria-expanded={score.open}
+            aria-label={`voto ${d.score.value} su 100: ${score.open ? "chiudi" : "apri"} i criteri`}
             onClick={() => setScore((v) => ({ open: !v.open, n: v.n + 1 }))}
           >
             <NumberTile value={d.score.value} big />
@@ -73,9 +73,9 @@ export function DayCard({ d }: { d: DayCardData }) {
       </div>
       {d.score && (
         <Score
-          key={voto.n}
+          key={score.n}
           data={d.score}
-          initialOpen={voto.open}
+          initialOpen={score.open}
           onShut={() => setScore((v) => ({ open: false, n: v.n + 1 }))}
         />
       )}

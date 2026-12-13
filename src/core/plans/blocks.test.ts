@@ -194,7 +194,7 @@ describe("readBlocks (MOD-36)", () => {
   });
 
   it("PL-44 «Ripeti»: a voce's object with its servings, or its type with its category; never another's", async () => {
-    const [pasto] = await db
+    const [meal] = await db
       .insert(s.catalogItems)
       .values({ userId: a.id, catalog: "recipe", name: "AVENA, Marmellata" })
       .returning({ id: s.catalogItems.id });
@@ -206,7 +206,7 @@ describe("readBlocks (MOD-36)", () => {
           .returning({ id: s.entries.id })
       )[0]!.id;
     const start = new Date("2026-11-10T06:30:00Z");
-    const breakfast = await entry(a, { itemId: pasto!.id, startAt: start });
+    const breakfast = await entry(a, { itemId: meal!.id, startAt: start });
     await db
       .insert(s.entryValues)
       .values({ userId: a.id, entryId: breakfast, field: "servings", num: "1.5" });
@@ -215,7 +215,7 @@ describe("readBlocks (MOD-36)", () => {
       kind: "meal",
       day: "2026-11-10",
       startAt: start,
-      what: { items: [{ id: pasto!.id, quantity: 1.5 }] },
+      what: { items: [{ id: meal!.id, quantity: 1.5 }] },
     });
     const study = await entry(a, { kind: "activity" });
     await db

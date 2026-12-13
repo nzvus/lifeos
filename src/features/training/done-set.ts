@@ -2,13 +2,13 @@
  * A saved serie as the gym and the day read it (ACT-13, TR-13): its numbers, its times, a pair's
  * two sides — one reader, so a serie changed on the day is the gym's own (W-129 (23)). Pure.
  */
-import type { Serie } from "@/core/engines/training/sides";
+import type { RepSet } from "@/core/engines/training/sides";
 import type { SetRow } from "@/core/day/read";
 import { WARMUP_REST } from "@/core/engines/training";
 import type { DoneSet, GymExercise } from "./gym-types";
 
 /** One saved serie; `prevEnd` the end (epoch ms) of the serie before it, for its pausa. */
-export function doneSetOf(s: Serie<SetRow>, prevEnd: number | null): DoneSet {
+export function doneSetOf(s: RepSet<SetRow>, prevEnd: number | null): DoneSet {
   const rest =
     prevEnd !== null && s.startedAt
       ? Math.round((s.startedAt.getTime() - prevEnd) / 1000)
@@ -43,7 +43,7 @@ export function doneSetOf(s: Serie<SetRow>, prevEnd: number | null): DoneSet {
  * last before it (W-129 (8): the change of esercizio is a pausa too).
  */
 export function doneSetsOf(
-  children: readonly { sets: readonly Serie<SetRow>[] }[],
+  children: readonly { sets: readonly RepSet<SetRow>[] }[],
 ): DoneSet[][] {
   const ends = children
     .flatMap((c) => c.sets.map((x) => x.endedAt?.getTime() ?? null))

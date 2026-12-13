@@ -75,9 +75,13 @@ async function dayBrandsOf(
   j: MealRefs,
 ): Promise<Record<string, Brands[string]>> {
   const onDay = new Set(items.flatMap((i) => i.lines.flatMap((l) => l.itemId ?? [])));
-  const marche = choices.filter((c) => c.productId && c.foodId && onDay.has(c.foodId));
+  const brandChoices = choices.filter(
+    (c) => c.productId && c.foodId && onDay.has(c.foodId),
+  );
   const packs =
-    marche.length > 0 ? await readPacks(db, owner, date) : new Map<string, Pack[]>();
+    brandChoices.length > 0
+      ? await readPacks(db, owner, date)
+      : new Map<string, Pack[]>();
   const brands: Record<string, { marche: Brand[]; stati?: Preps }> = {};
   // each cibo's stati (change 2026-12-04-stato §3b): one builder, the Elenco's cibo box too;
   // each kept by its cibo and the judge (DT-63, task 5d): a riga's grams moved computes its
@@ -91,7 +95,7 @@ async function dayBrandsOf(
   own.forEach((c, i) => {
     if (preps[i]) brands[c.key] = { marche: [], stati: preps[i] };
   });
-  for (const c of marche) {
+  for (const c of brandChoices) {
     (brands[c.foodId!] ??= { marche: [] }).marche.push({
       id: c.productId!,
       name: c.brand ?? c.name,

@@ -19,7 +19,7 @@ import {
   Preview,
   type BoxEntry,
   type Fact,
-  type PlanMisure as PlanMeasures,
+  type PlanMeasures,
   type NutrientsData,
   type PlanAction,
   type PlanHalves,

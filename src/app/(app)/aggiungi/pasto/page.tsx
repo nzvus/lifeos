@@ -51,7 +51,7 @@ export default async function MealPage({
   const owner = await requireOwner();
   const db = await getDb();
   const {
-    giorno,
+    giorno: dayParam,
     pasto: meal,
     da,
     ruolo,
@@ -61,7 +61,7 @@ export default async function MealPage({
     per,
   } = await searchParams;
   const when = prep === "previsto" || prep === "prima" ? prep : null;
-  const { clock, roleBounds, timing, day, today } = await addContext(db, owner, giorno);
+  const { clock, roleBounds, timing, day, today } = await addContext(db, owner, dayParam);
   const [choices, dayData, targets, micros] = await Promise.all([
     readFoodChoices(db, owner, today),
     loadDay(db, owner, day, { clock, roleBounds, timing }),

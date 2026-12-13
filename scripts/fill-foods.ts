@@ -184,19 +184,19 @@ const items = await db
       isNull(catalogItems.archivedAt),
     ),
   );
-const cibi = new Map(
+const knownFoods = new Map(
   items.filter((i) => i.catalog === "food").map((i) => [i.name.toLowerCase(), i]),
 );
 /** The cibi this run makes: named now, their id known only once made (in the transaction). */
 const made = new Map<string, string>();
 const planned = new Set(
   (data.foods ?? [])
-    .filter((f) => !cibi.has(f.name.toLowerCase()))
+    .filter((f) => !knownFoods.has(f.name.toLowerCase()))
     .map((f) => f.name.toLowerCase()),
 );
 /** A live cibo, or one this run makes (its id read when its step runs). */
 const foodOf = (name: string) => {
-  const c = cibi.get(name.toLowerCase());
+  const c = knownFoods.get(name.toLowerCase());
   if (c) return { id: () => c.id, isNew: false };
   if (planned.has(name.toLowerCase()))
     return {
@@ -250,7 +250,7 @@ const missing = new Set<string>();
 const as = (source: string) => ({ source, confidence: "0.8" });
 
 for (const r of data.restore ?? []) {
-  if (cibi.has(r.cibo.toLowerCase())) {
+  if (knownFoods.has(r.cibo.toLowerCase())) {
     kept.push(`${r.cibo}: live already (kept)`);
     continue;
   }
@@ -275,7 +275,7 @@ for (const r of data.restore ?? []) {
     continue;
   }
   // the steps after this one see it live
-  cibi.set(a.name.toLowerCase(), { ...a, catalog: "food" });
+  knownFoods.set(a.name.toLowerCase(), { ...a, catalog: "food" });
   steps.push({
     what: `RESTORE ${r.cibo}  [${r.why}]`,
     run: async (tx) => {
@@ -286,7 +286,7 @@ for (const r of data.restore ?? []) {
 }
 
 for (const l of data.label ?? []) {
-  const c = cibi.get(l.cibo.toLowerCase());
+  const c = knownFoods.get(l.cibo.toLowerCase());
   if (!c) {
     missing.add(l.cibo);
     continue;
@@ -322,7 +322,7 @@ for (const l of data.label ?? []) {
 }
 
 for (const d of data.dropPacks ?? []) {
-  const c = cibi.get(d.cibo.toLowerCase());
+  const c = knownFoods.get(d.cibo.toLowerCase());
   const brand = c
     ? items.find(
         (i) =>
@@ -358,14 +358,14 @@ for (const d of data.dropPacks ?? []) {
 }
 
 /** A live marca of a live cibo, and its live packs, by name. */
-const packsOf = (food: string, marca: string) => {
-  const c = cibi.get(food.toLowerCase());
+const packsOf = (food: string, brandName: string) => {
+  const c = knownFoods.get(food.toLowerCase());
   const brand = c
     ? items.find(
         (i) =>
           i.catalog === "product" &&
           i.parentId === c.id &&
-          i.name.toLowerCase() === marca.toLowerCase(),
+          i.name.toLowerCase() === brandName.toLowerCase(),
       )
     : undefined;
   return brand
@@ -423,8 +423,8 @@ for (const z of data.packSizes ?? []) {
 }
 
 for (const m of data.moveLines ?? []) {
-  const from = cibi.get(m.from.toLowerCase());
-  const to = cibi.get(m.to.toLowerCase());
+  const from = knownFoods.get(m.from.toLowerCase());
+  const to = knownFoods.get(m.to.toLowerCase());
   if (!from || !to) {
     missing.add(from ? m.to : m.from);
     continue;
@@ -476,7 +476,7 @@ for (const m of data.moveLines ?? []) {
 }
 
 for (const f of data.foods ?? []) {
-  if (cibi.has(f.name.toLowerCase())) {
+  if (knownFoods.has(f.name.toLowerCase())) {
     kept.push(`${f.name}: already a cibo (kept)`);
     continue;
   }
@@ -504,10 +504,14 @@ for (const f of data.foods ?? []) {
   });
 }
 
-await unitSteps(db, owner, data.units ?? [], cibi, { steps, kept, missing } as never);
+await unitSteps(db, owner, data.units ?? [], knownFoods, {
+  steps,
+  kept,
+  missing,
+} as never);
 
 for (const a of data.archive ?? []) {
-  const c = cibi.get(a.cibo.toLowerCase());
+  const c = knownFoods.get(a.cibo.toLowerCase());
   if (!c) {
     kept.push(`${a.cibo}: no live cibo of that name (already archived or gone)`);
     continue;
@@ -551,7 +555,7 @@ for (const f of data.fill) {
 }
 
 for (const k of data.correct ?? []) {
-  const c = cibi.get(k.cibo.toLowerCase());
+  const c = knownFoods.get(k.cibo.toLowerCase());
   if (!c) {
     missing.add(k.cibo);
     continue;
@@ -631,7 +635,7 @@ for (const b of data.brands) {
 }
 
 for (const g of data.groups ?? []) {
-  const c = cibi.get(g.cibo.toLowerCase());
+  const c = knownFoods.get(g.cibo.toLowerCase());
   if (!c) {
     missing.add(g.cibo);
     continue;
@@ -653,7 +657,7 @@ for (const g of data.groups ?? []) {
   });
 }
 
-await packSteps(db, owner, data, { items, cibi, has, labelOf }, {
+await packSteps(db, owner, data, { items, cibi: knownFoods, has, labelOf }, {
   steps,
   kept,
   missing,

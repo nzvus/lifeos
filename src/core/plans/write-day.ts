@@ -76,12 +76,12 @@ export async function writeDayPlan(
   day: IsoDate,
   clock: DayClock,
 ): Promise<number> {
-  const [voci, input] = await Promise.all([
+  const [dayEntries, input] = await Promise.all([
     readDayEntries(db, owner, day, clock),
     readPlanInput(db, owner, day, clock),
   ]);
   // An activity voce of today with its category covers a blocco of that category: read them.
-  const withCategory = await categories(db, owner, voci);
+  const withCategory = await categories(db, owner, dayEntries);
   const planned = dayBlocks({
     day,
     blocks: input.blocks,
@@ -105,13 +105,13 @@ export async function writeDayPlan(
   const byKey = new Map(choices.map((c) => [c.key, c]));
   // a pasto's righe as a tap writes them (`logThing`): on the pack each ingredient names, else
   // his usual marca · confezione (Q-302 (a)), as eaten after its preset stati (Q-410 (a))
-  const righe = new Map<string, NonNullable<CheckedEntry["lines"]>>();
+  const lines = new Map<string, NonNullable<CheckedEntry["lines"]>>();
   for (const p of planned) {
     const r = p.itemId ? recipes.find((x) => x.recipeId === p.itemId) : undefined;
-    if (!r || r.estimate || r.parts.length === 0 || righe.has(r.recipeId)) continue;
+    if (!r || r.estimate || r.parts.length === 0 || lines.has(r.recipeId)) continue;
     const got = recipeLines(r, byKey);
     if (got)
-      righe.set(
+      lines.set(
         r.recipeId,
         await onUsualBrand(db, owner, day, got.lines, choices, got.stati),
       );
@@ -124,7 +124,7 @@ export async function writeDayPlan(
       clock,
       day,
       madeOf,
-      (id) => righe.get(id) ?? null,
+      (id) => lines.get(id) ?? null,
     );
     if (!e) continue;
     try {
@@ -187,9 +187,9 @@ function entryOf(
 async function categories(
   db: Db,
   owner: Owner,
-  voci: readonly PlanEntry[],
+  dayEntries: readonly PlanEntry[],
 ): Promise<PlanEntry[]> {
-  if (voci.length === 0) return [];
+  if (dayEntries.length === 0) return [];
   const rows = await db
     .select({ entryId: entryValues.entryId, text: entryValues.text })
     .from(entryValues)
@@ -200,10 +200,10 @@ async function categories(
         isNotNull(entryValues.text),
         inArray(
           entryValues.entryId,
-          voci.map((v) => v.id),
+          dayEntries.map((v) => v.id),
         ),
       ),
     );
   const of = new Map(rows.map((r) => [r.entryId, r.text]));
-  return voci.map((v) => ({ ...v, category: of.get(v.id) ?? null }));
+  return dayEntries.map((v) => ({ ...v, category: of.get(v.id) ?? null }));
 }

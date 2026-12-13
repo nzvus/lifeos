@@ -9,7 +9,7 @@
  * against the usual: reading 15 days of food for one clue is not worth it.
  */
 import { criterionPart } from "@/i18n/judgements";
-import { F, type AndamentoData as ProgressData, type BoxEntry } from "@lifeos/kit";
+import { F, type ProgressData, type BoxEntry } from "@lifeos/kit";
 import { weightTrend } from "./weight-trend";
 import { dayMinute, type DayItem, type FoodTargets } from "@/core/day";
 import { lineEstimates } from "@/core/food/kinds";

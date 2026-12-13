@@ -26,7 +26,7 @@ import { food } from "@/i18n/food";
 import { FoodPlanBox } from "./boxes";
 import { ExercisePlanBox } from "./exercise-box";
 import { mealKin } from "./meal-kin";
-import { PastoBox, mealPrice } from "./MealIngredients";
+import { LibraryMealBox, mealPrice } from "./MealIngredients";
 import { LineCells } from "@/features/add/LineAdd";
 import { MakeInPlace } from "./MakeInPlace";
 import { mealPlan } from "@/features/box/meal";
@@ -197,7 +197,7 @@ function List({
     ),
   );
   // «+ genitore»'s rows (Q-380 (a)): each pasto as the riga's cells — name · kcal a porzione · voto
-  const pasti = lists.meals.flatMap((m) =>
+  const meals = lists.meals.flatMap((m) =>
     m.meal
       ? [
           {
@@ -277,7 +277,7 @@ function List({
       />
     ) : r.meal ? (
       // A pasto opens in place (PAT-43): the one meal box; its page from the doors' row.
-      <PastoBox
+      <LibraryMealBox
         key={r.key}
         id={r.meal.id}
         groups={r.meal.ingredients}
@@ -322,7 +322,7 @@ function List({
                   mealKin({
                     id: r.meal.id,
                     kin: r.meal.kin,
-                    pasti,
+                    pasti: meals,
                     server: server.kin,
                     onChild: setQuery,
                     onGo: (name) => {

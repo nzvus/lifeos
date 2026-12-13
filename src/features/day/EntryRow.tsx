@@ -17,7 +17,7 @@ import {
   type Drag,
   MealBox,
   PlanBox,
-  type AndamentoData as ProgressData,
+  type ProgressData,
   type CubeData,
   type TrendData,
   type Fact,
@@ -210,9 +210,9 @@ export function EntryRow({
     const b = e?.item ? brands[e.item] : undefined;
     const ms = b?.marche ?? [];
     if (!e?.item || !onBrand || (ms.length === 0 && !b?.stati)) return {};
-    const cibo = e.item;
+    const foodItem = e.item;
     const value = brandPick(e.product, e.pack);
-    const key = (p: string | null) => (p ? cibo + ":" + p : cibo);
+    const key = (p: string | null) => (p ? foodItem + ":" + p : foodItem);
     // Q-292 (a): only marca · confezione, each the Elenco's own tile; one builder with a saved
     // pasto's riga in the Elenco (W-146)
     const options = brandOptions({ ...b, marche: ms }, value, e.unit);

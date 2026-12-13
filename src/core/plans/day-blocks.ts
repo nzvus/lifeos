@@ -179,14 +179,14 @@ export function dayBlocks(p: {
     })),
   ];
   // Which voce covers which blocco (one voce, one blocco): the engine reads it as `fromBlock`.
-  const coverOf = (voci: readonly PlanEntry[], withSteps: boolean) => {
+  const coverOf = (planEntries: readonly PlanEntry[], withSteps: boolean) => {
     const used = new Map<string, string>();
     const take = (key: string, fits: (v: PlanEntry) => boolean) => {
-      const v = voci.find((x) => !used.has(x.id) && fits(x));
+      const v = planEntries.find((x) => !used.has(x.id) && fits(x));
       if (v) used.set(v.id, key);
     };
     // A voce written from a blocco is that blocco's, whatever it holds now.
-    for (const v of voci) if (v.blockId) used.set(v.id, "block:" + v.blockId);
+    for (const v of planEntries) if (v.blockId) used.set(v.id, "block:" + v.blockId);
     for (const { block: b } of due) take("block:" + b.id, (v) => covers(b, v));
     if (withSteps)
       for (const s of stepRows) {
@@ -195,9 +195,12 @@ export function dayBlocks(p: {
       }
     return used;
   };
-  const asEntries = (voci: readonly PlanEntry[], withSteps: boolean): DayEntry[] => {
-    const used = coverOf(voci, withSteps);
-    return voci.map((v) => ({
+  const asEntries = (
+    planEntries: readonly PlanEntry[],
+    withSteps: boolean,
+  ): DayEntry[] => {
+    const used = coverOf(planEntries, withSteps);
+    return planEntries.map((v) => ({
       id: v.id,
       kind: v.kind,
       item: v.itemId ?? undefined,

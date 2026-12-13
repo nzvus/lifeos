@@ -413,7 +413,7 @@ export async function setDrinkMl(
  * value is edited where it is»; PAT-13): the registry says whether the field is a number of its
  * type and within its bounds. Answers the value it had for «Annulla», undefined if not saved.
  */
-export async function setVoceNum(
+export async function saveEntryNum(
   id: string,
   field: string,
   value: number | null,
@@ -445,7 +445,10 @@ export async function setVoceNum(
  * A voce's nota typed in its band (PAT-13; Q-387 (a): the old page's doors move into the box);
  * "" takes it away. Answers the nota it had ("" none), undefined if not saved.
  */
-export async function setVoceNote(id: string, note: string): Promise<string | undefined> {
+export async function saveEntryNote(
+  id: string,
+  note: string,
+): Promise<string | undefined> {
   if (!UUID.test(id) || typeof note !== "string") return undefined;
   const was = await setEntryNote(await getDb(), await requireOwner(), id, note);
   if (was !== undefined) revalidatePath("/", "layout");
@@ -457,7 +460,7 @@ export async function setVoceNote(id: string, note: string): Promise<string | un
  * move into the box): the registry says the field is of that type and the value one of its own;
  * null takes it away («Annulla» of one that was not there). Answers the value it had.
  */
-export async function setVoceChoice(
+export async function saveEntryChoice(
   id: string,
   field: string,
   value: string | boolean | null,

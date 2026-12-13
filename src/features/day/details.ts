@@ -246,12 +246,12 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
     for (const l of foods ? i.lines : []) {
       const kcal = lineTotals([l], servings)["kcal"];
       // a stima's riga: its 100 g holds the typed totals, an amount nobody weighed (Q-281 (a))
-      const stima = guessed && l.itemId === null;
+      const estimate = guessed && l.itemId === null;
       const lineCost = entryCost([l], servings);
       lines.push({
         label: l.name || "Senza nome",
         value:
-          (stima
+          (estimate
             ? "stima"
             : F.num(Number(l.quantity) * Number(servings ?? "1"), l.unit)) +
           (kcal !== undefined && Number(kcal) > 0
@@ -278,7 +278,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
           product: l.productId,
           pack: l.formatId ?? null,
           ...(hasLinePreps(l.values) ? { stati: linePreps(l.values) } : {}),
-          ...(stima ? { stima: true } : {}),
+          ...(estimate ? { stima: true } : {}),
         },
       });
     }

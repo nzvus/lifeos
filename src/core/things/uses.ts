@@ -62,7 +62,7 @@ export async function readUses(
   kinds: KindRegistry = kindRegistry(),
 ): Promise<Use[]> {
   const main = mainOf(kinds);
-  const voci = await db
+  const entryRows = await db
     .select({
       id: entries.id,
       kind: entries.kind,
@@ -91,7 +91,7 @@ export async function readUses(
         lte(entries.day, to),
       ),
     );
-  const ofLines = voci.filter(
+  const ofLines = entryRows.filter(
     (v) => !v.itemId && kinds.has(v.kind) && hasLines(kinds.get(v.kind)),
   );
   const lines =
@@ -109,11 +109,11 @@ export async function readUses(
               ),
             ),
           );
-  const righe = new Map<string, (string | null)[]>();
+  const linesByItem = new Map<string, (string | null)[]>();
   for (const l of lines)
-    righe.set(l.entryId, [...(righe.get(l.entryId) ?? []), l.itemId]);
+    linesByItem.set(l.entryId, [...(linesByItem.get(l.entryId) ?? []), l.itemId]);
   const out: Use[] = [];
-  for (const v of voci) {
+  for (const v of entryRows) {
     const at = { day: v.day, minute: clockMin(dayMinute(v.startAt!, v.day, clock)) };
     if (v.itemId) {
       out.push({ key: itemKey(v.itemId), ...at });
@@ -123,7 +123,7 @@ export async function readUses(
     const k = kinds.get(v.kind);
     if (k.child) continue;
     if (hasLines(k)) {
-      const r = righe.get(v.id) ?? [];
+      const r = linesByItem.get(v.id) ?? [];
       if (r.length === 1 && r[0]) out.push({ key: itemKey(r[0]), ...at });
       continue;
     }

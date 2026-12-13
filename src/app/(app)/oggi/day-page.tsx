@@ -104,7 +104,7 @@ import {
   bringBack,
   setTime,
   entryBand,
-  setVoceNum,
+  saveEntryNum,
   logIntake,
   logSteps,
   saveDockPins,
@@ -435,14 +435,14 @@ export async function DayPage({
     costDays: food ? wide : [],
   });
   // An entry ticked done from ⊕: its toast on arrival, with «Annulla».
-  const { fatto: done, previsto } = await searchParams;
+  const { fatto: done, previsto: plannedParam } = await searchParams;
   const ticked =
     typeof done === "string"
       ? items.find((i) => i.id === done && i.status === "done")
       : undefined;
   const arrived = ticked
     ? { id: ticked.id, text: present(ticked).title + " · fatto" }
-    : previsto === "1"
+    : plannedParam === "1"
       ? // MOD-15: saved as «fatto» at a time or on a day after now.
         { text: "Salvato come previsto: è dopo adesso" }
       : null;
@@ -468,7 +468,7 @@ export async function DayPage({
     intakes,
     whole: dockWhole,
     adds,
-    cibi,
+    cibi: dayFoods,
   } = await readDayDock(db, owner, {
     today,
     date,
@@ -484,7 +484,7 @@ export async function DayPage({
     voti: await held(kindScores(items, sctx)),
     things: await held(adds.things),
   };
-  const heldFoods = await held(cibi);
+  const heldFoods = await held(dayFoods);
   // the marche and packs of the cibi on this day's lines: each line's drop-down (Q-238 (a))
   const brands = await readDayBrands(db, owner, date, items, choices, judge);
   // the water's value is its instrument, grown into the week's glasses when open (§276)
@@ -708,7 +708,7 @@ export async function DayPage({
               logSteps,
               addWater: addWater.bind(null, date),
               remove: removeEntry,
-              setNum: setVoceNum,
+              setNum: saveEntryNum,
               save: saveDockPins,
             }}
           />

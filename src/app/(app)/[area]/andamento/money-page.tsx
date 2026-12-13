@@ -28,10 +28,12 @@ export async function MoneyPage({
   const db = await getDb();
   const { clock } = await ownerClock();
   const today = logicalDay(new Date(), clock);
-  const { mese } = await searchParams;
+  const { mese: monthParam } = await searchParams;
   const month =
-    typeof mese === "string" && MONTH.test(mese) && mese <= today.slice(0, 7)
-      ? mese
+    typeof monthParam === "string" &&
+    MONTH.test(monthParam) &&
+    monthParam <= today.slice(0, 7)
+      ? monthParam
       : today.slice(0, 7);
   const first = month + "-01";
   const last = addDays(addDays(first, 32).slice(0, 7) + "-01", -1);

@@ -621,13 +621,13 @@
     "action:src/app/(app)/oggi/[[...day]]/actions.ts#entryBand": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#setVoceChoice": {
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#saveEntryChoice": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#setVoceNote": {
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#saveEntryNote": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/oggi/[[...day]]/actions.ts#setVoceNum": {
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#saveEntryNum": {
       "state": "unmeasured"
     }
   }

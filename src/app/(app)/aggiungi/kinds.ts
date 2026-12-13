@@ -21,7 +21,7 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
 export async function addContext(
   db: Db,
   owner: Owner,
-  giorno: string | string[] | undefined,
+  dayParam: string | string[] | undefined,
 ): Promise<{
   kinds: Kind[];
   away: ReadonlySet<string>;
@@ -43,6 +43,6 @@ export async function addContext(
   const kinds = all.filter((k) => offered(k) && !archived.has(k.key));
   const away = new Set(all.filter((k) => k.away).map((k) => k.key));
   const today = logicalDay(new Date(), clock);
-  const day = typeof giorno === "string" && ISO.test(giorno) ? giorno : today;
+  const day = typeof dayParam === "string" && ISO.test(dayParam) ? dayParam : today;
   return { kinds, away, clock, roleBounds, timing, use, rack, today, day };
 }

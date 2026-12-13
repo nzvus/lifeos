@@ -6,7 +6,7 @@
  * (W-152, Q-488 (f)): the kit's `FestaTile`; «manca qualcosa» stays plain.
  */
 import { useState, useTransition } from "react";
-import { FestaTile as HolidayTile } from "@lifeos/kit";
+import { HolidayTile } from "@lifeos/kit";
 import type { Closure } from "@/core/day";
 
 const WORDS: Record<Closure, string> = {

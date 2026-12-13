@@ -44,8 +44,8 @@ describe("the archived, reached in the Elenco (Q-465 (D1), MOD-20)", () => {
       .where(eq(s.catalogItems.id, gone));
     // merged: archived with mergedInto, it lives on in the one kept
     const run = await mk(a, "exercise", "Run");
-    const corsa = await mk(a, "exercise", "Corsa");
-    await mergeItems(db, a, corsa, run);
+    const italianRun = await mk(a, "exercise", "Corsa");
+    await mergeItems(db, a, italianRun, run);
     const [ran] = await db
       .select()
       .from(s.catalogItems)

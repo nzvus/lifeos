@@ -18,6 +18,7 @@ const map = JSON.parse(
 ) as {
   keep: string[];
   words: Record<string, string>;
+  alt?: Record<string, string>;
 };
 const keep = new Set(map.keep);
 
@@ -92,13 +93,78 @@ type Edit = { start: number; end: number; text: string };
 const collided = new Set<string>();
 /** Names the language already holds: a rename into one would hide it in that file. */
 const GLOBALS = new Set(
-  "Set Map Date Number String Object Array Promise Error Symbol Event Node Element Text Range Record Partial Required Readonly Pick Omit Exclude Extract Function Boolean Math JSON Intl URL Response Request Headers Image Audio Option Window Document File Blob Storage Location History Screen Selection Animation Comment Attr Body Touch Worker Lock Report Plugin Navigator Credential Notification Performance Crypto Cache Clipboard".split(" "),
+  "Set Map Date Number String Object Array Promise Error Symbol Event Node Element Text Range Record Partial Required Readonly Pick Omit Exclude Extract Function Boolean Math JSON Intl URL Response Request Headers Image Audio Option Window Document File Blob Storage Location History Screen Selection Animation Comment Attr Body Touch Worker Lock Report Plugin Navigator Credential Notification Performance Crypto Cache Clipboard".split(
+    " ",
+  ),
 );
 /** A file's code without its strings and comments, where a name can be met. */
 const stripped = (t: string) =>
   t
     .replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, '""')
     .replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, "");
+/** The deepest node at a position. */
+function nodeAt(sf: ts.SourceFile, pos: number): ts.Node {
+  let n: ts.Node = sf;
+  for (;;) {
+    const next = n.getChildren(sf).find((c) => c.getStart(sf) <= pos && pos < c.getEnd());
+    if (!next) return n;
+    n = next;
+  }
+}
+const ALL =
+  ts.SymbolFlags.Value |
+  ts.SymbolFlags.Type |
+  ts.SymbolFlags.Namespace |
+  ts.SymbolFlags.Alias;
+const target = (c: ts.TypeChecker, x: ts.Symbol) =>
+  x.flags & ts.SymbolFlags.Alias ? c.getAliasedSymbol(x) : x;
+function meetsInScope(
+  program: ts.Program,
+  checker: ts.TypeChecker,
+  sym: ts.Symbol,
+  to: string,
+  spots: { file: string; at: number }[],
+): string[] {
+  const mine = target(checker, sym);
+  const other = (x: ts.Symbol) =>
+    x.name === to && x !== sym && target(checker, x) !== mine;
+  const hit = new Set<string>();
+  for (const { file, at } of spots) {
+    const sf = program.getSourceFile(file);
+    if (!sf || hit.has(file)) continue;
+    if (checker.getSymbolsInScope(nodeAt(sf, at), ALL).some(other)) hit.add(file);
+  }
+  for (const file of new Set(spots.map((x) => x.file))) {
+    const sf = program.getSourceFile(file);
+    if (!sf || hit.has(file)) continue;
+    const visit = (n: ts.Node): void => {
+      if (hit.has(file)) return;
+      if (ts.isIdentifier(n) && n.text === to) {
+        const used = checker.getSymbolAtLocation(n);
+        const isKeyUse = ts.isPropertyAccessExpression(n.parent) && n.parent.name === n;
+        if (
+          used &&
+          !isKeyUse &&
+          other(used) &&
+          checker
+            .getSymbolsInScope(n, ALL)
+            .some((x) => x === sym || target(checker, x) === mine)
+        )
+          hit.add(file);
+      }
+      ts.forEachChild(n, visit);
+    };
+    visit(sf);
+  }
+  return [...hit];
+}
+/** A symbol's English: the second word of `alt` where the first met a name (by its declaring file
+ * and name, or its name alone), else `english`. */
+function toOf(checker: ts.TypeChecker, sym: ts.Symbol, name: string): string {
+  const decl = target(checker, sym).declarations?.[0];
+  const file = decl ? path.relative(root, decl.getSourceFile().fileName) : "";
+  return map.alt?.[`${file}|${name}`] ?? map.alt?.[name] ?? english(name);
+}
 const log: string[] = [];
 let refused = 0;
 let symbols = 0;
@@ -120,8 +186,9 @@ function round(n: number): number {
     const visit = (node: ts.Node): void => {
       if (ts.isIdentifier(node) || ts.isPrivateIdentifier(node)) {
         const name = node.text;
-        const to = english(name);
-        const sym = to !== name ? checker.getSymbolAtLocation(node) : undefined;
+        const first = english(name);
+        const sym = first !== name ? checker.getSymbolAtLocation(node) : undefined;
+        const to = sym ? toOf(checker, sym, name) : first;
         const wanted =
           sym &&
           !seen.has(sym) &&
@@ -129,7 +196,7 @@ function round(n: number): number {
           (n > 1 || !isAlias(sym));
         // an alias follows its original: renamed only once the original bears the English name
         const follows =
-          !sym || !isAlias(sym) || checker.getAliasedSymbol(sym).name === english(name);
+          !sym || !isAlias(sym) || checker.getAliasedSymbol(sym).name === to;
         if (sym && wanted && follows && GLOBALS.has(to)) {
           collided.add(`${name} -> ${to}: a global name`);
         } else if (sym && wanted && follows) {
@@ -154,13 +221,26 @@ function round(n: number): number {
               const other = claimed.get(f)?.get(edit.start);
               return other && other.text !== edit.text;
             });
-            // the English name already a name in a file it touches: two names would meet
-            const word = new RegExp("(?<![\\w$.])" + to + "(?![\\w$])");
-            const meets = [...new Set(mine.map((m) => m.file))].filter((f) =>
-              word.test(stripped(text.get(f) ?? "")),
-            );
+            // two names would meet: at a renamed spot another symbol called `to` is in scope, or at a
+            // use of another `to` this symbol is in scope (it would hide it). Asked of TypeScript's
+            // scopes, not of the file's text: an alias of an English original meets nothing.
+            const meets = props
+              ? [...new Set(mine.map((m) => m.file))].filter((f) =>
+                  new RegExp("(?<![\\w$.])" + to + "(?![\\w$])").test(
+                    stripped(text.get(f) ?? ""),
+                  ),
+                )
+              : meetsInScope(
+                  program,
+                  checker,
+                  sym,
+                  to,
+                  mine.map((m) => ({ file: m.file, at: m.edit.start })),
+                );
             if (meets.length && !clash) {
-              collided.add(`${name} -> ${to}: ${meets.map((f) => path.relative(root, f)).join(", ")}`);
+              collided.add(
+                `${name} -> ${to}: ${meets.map((f) => path.relative(root, f)).join(", ")}`,
+              );
             } else if (!clash) {
               for (const { file: f, edit } of mine) {
                 const m = claimed.get(f) ?? new Map<number, Edit>();

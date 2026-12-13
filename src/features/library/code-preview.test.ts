@@ -16,7 +16,7 @@ const carrots = {
   },
   score: { value: 70, parts: [], missing: [] },
 };
-const got = (values: Record<string, number>, voto?: number, taken = false): Got => ({
+const got = (values: Record<string, number>, score?: number, taken = false): Got => ({
   key: "c:new",
   taken,
   view: { food: { data: [] as never }, products: {} } as unknown as FoodView,
@@ -28,7 +28,7 @@ const got = (values: Record<string, number>, voto?: number, taken = false): Got 
         uses: 0,
         perKg: null,
         values,
-        ...(voto === undefined ? {} : { voto }),
+        ...(score === undefined ? {} : { voto: score }),
       },
     ],
   } as unknown as LibraryRow,

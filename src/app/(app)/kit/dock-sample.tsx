@@ -113,7 +113,7 @@ export function DockSample() {
   const [count, setCount] = useState(4200);
   const edit = useEdit(false);
   const open = useEdit(true);
-  const passi = (open = false): DockChip => ({
+  const steps = (open = false): DockChip => ({
     key: "p",
     of: { fam: "train", kind: "steps" },
     name: "Passi",
@@ -134,12 +134,12 @@ export function DockSample() {
     // the gallery's last section, so no photo above it moves
     <section className="k-section g2" id="dock" aria-label="Il dock">
       <h2>Il dock</h2>
-      <Dock label="Tutto da fare" chips={[...INTAKES, passi(), ...WATER]} edit={edit} />
-      <Dock label="Il numero intero" chips={[passi(true), ...WATER]} edit={edit} />
-      <Dock label="Resta solo il conto" chips={[passi()]} edit={edit} />
+      <Dock label="Tutto da fare" chips={[...INTAKES, steps(), ...WATER]} edit={edit} />
+      <Dock label="Il numero intero" chips={[steps(true), ...WATER]} edit={edit} />
+      <Dock label="Resta solo il conto" chips={[steps()]} edit={edit} />
       <Dock
         label="La modifica, sul posto"
-        chips={[...INTAKES, passi(), ...WATER]}
+        chips={[...INTAKES, steps(), ...WATER]}
         edit={open}
       />
     </section>

@@ -4,7 +4,7 @@
  * Oggi · Piano shows every area, an area's Piano its own. No days here: every day lives in Oggi
  * (his 15 Nov: «in piano a questo punto è inutile avere le giornate o cose simili», proposal §43).
  */
-import { AreaFilter, Elenco as Library, PageHeader, type Area } from "@lifeos/kit";
+import { AreaFilter, Library, PageHeader, type Area } from "@lifeos/kit";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { listBlocks, readCycleBook } from "@/core/plans";

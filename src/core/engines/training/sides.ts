@@ -12,7 +12,7 @@ export type SideRow = {
 };
 
 /** A serie as read: a pair carries its two rows as stored, sx first. */
-export type Serie<T> = T & { sides?: readonly [T, T] };
+export type RepSet<T> = T & { sides?: readonly [T, T] };
 
 const lower = (a: unknown, b: unknown): unknown =>
   typeof a === "number" && typeof b === "number" ? Math.min(a, b) : (a ?? b);
@@ -31,9 +31,9 @@ export const isPair = (a: SideRow, b: SideRow | undefined): boolean =>
  * the pair, from sx's start to dx's end, no side. A row with no twin (a serie of both sides
  * together, an imported side on its own) stays as it is.
  */
-export function pairSides<T extends SideRow>(rows: readonly T[]): Serie<T>[] {
+export function pairSides<T extends SideRow>(rows: readonly T[]): RepSet<T>[] {
   const sorted = [...rows].sort((a, b) => a.position - b.position);
-  const out: Serie<T>[] = [];
+  const out: RepSet<T>[] = [];
   for (let i = 0; i < sorted.length; i++) {
     const a = sorted[i]!;
     const b = sorted[i + 1];
@@ -46,7 +46,7 @@ export function pairSides<T extends SideRow>(rows: readonly T[]): Serie<T>[] {
     for (const k of ["reps", "durationS"]) if (k in a) one[k] = lower(ra![k], rb![k]);
     if ("rir" in a) one.rir = rb!.rir ?? ra!.rir;
     if ("endedAt" in a) one.endedAt = rb!.endedAt ?? ra!.endedAt;
-    out.push(one as Serie<T>);
+    out.push(one as RepSet<T>);
     i++;
   }
   return out;

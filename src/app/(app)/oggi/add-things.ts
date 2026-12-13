@@ -128,7 +128,7 @@ async function readThingsOf(
     (k) => !k.composite && !k.child && !(toCome && k.fields.some((f) => f.running)),
   );
   const entries = new Map<string, AddThing["entry"]>(food.entries);
-  const voci = new Map<string, NonNullable<AddThing["voce"]>>(food.voci);
+  const entryParts = new Map<string, NonNullable<AddThing["voce"]>>(food.voci);
   for (const r of routes)
     entries.set("item:" + r.id, {
       fam: "train",
@@ -232,7 +232,7 @@ async function readThingsOf(
     ...t,
     // a preferito's star, a disusato's dimmed row, as in the Elenco (Q-314 (a))
     entry: { ...entries.get(t.key)!, ...thingMark(t, common.list.mark) },
-    ...(voci.has(t.key) ? { voce: voci.get(t.key)! } : {}),
+    ...(entryParts.has(t.key) ? { voce: entryParts.get(t.key)! } : {}),
     // a kind's other words, searched with its name (Q-271 (a))
     ...((aliasesOf.get(t.key)?.length ?? 0) > 0
       ? { aliases: aliasesOf.get(t.key)! }
@@ -283,12 +283,12 @@ async function readFoodEntries(
     }),
   ]);
   const entries = new Map<string, AddThing["entry"]>();
-  const voci = new Map<string, NonNullable<AddThing["voce"]>>();
+  const entryParts = new Map<string, NonNullable<AddThing["voce"]>>();
   for (const [key, row] of rows) {
     entries.set(key, row.entry);
-    if (row.voce) voci.set(key, row.voce);
+    if (row.voce) entryParts.set(key, row.voce);
   }
-  return { recipes, entries: [...entries], voci: [...voci] };
+  return { recipes, entries: [...entries], voci: [...entryParts] };
 }
 
 type FoodRow = [

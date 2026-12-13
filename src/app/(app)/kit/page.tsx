@@ -234,7 +234,7 @@ export default async function KitPage({
 }) {
   if (!galleryAllowed(process.env.NODE_ENV, process.env.KIT_GALLERY)) notFound();
   const owner = await requireOwner();
-  const { aperto } = await searchParams;
+  const { aperto: openParam } = await searchParams;
   const db = await getDb();
   const { clock } = await ownerClock();
   const today = logicalDay(new Date(), clock);
@@ -508,7 +508,7 @@ export default async function KitPage({
         </div>
       </section>
 
-      <Pieces open={typeof aperto === "string" ? aperto : null} />
+      <Pieces open={typeof openParam === "string" ? openParam : null} />
 
       {/* After the photographed pieces (e2e/kit.spec.ts): a section added above them moves
           them by a fraction of a pixel and fails their photos. */}

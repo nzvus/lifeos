@@ -8,11 +8,7 @@
  * voto: the look a round compares each stato tile with (`round-lib` `piecesInPage`).
  */
 import { useState } from "react";
-import {
-  PlanBox,
-  StatoTiles as PrepTiles,
-  type StatoOption as PrepOption,
-} from "@lifeos/kit";
+import { PlanBox, PrepTiles, type PrepOption } from "@lifeos/kit";
 
 const tile = (
   key: string,

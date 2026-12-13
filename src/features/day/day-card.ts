@@ -7,7 +7,7 @@
 import {
   F,
   heatLevel,
-  type AndamentoData as ProgressData,
+  type ProgressData,
   type TrendData,
   type DayLane,
   type SmallFactData,

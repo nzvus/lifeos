@@ -9,8 +9,8 @@ export default async function NewRoutePage({
   searchParams: Promise<{ torna?: string | string[] }>;
 }) {
   await requireOwner();
-  const { torna } = await searchParams;
-  const back = typeof torna === "string" ? torna : null;
+  const { torna: backParam } = await searchParams;
+  const back = typeof backParam === "string" ? backParam : null;
   return (
     <RouteForm
       backHref={back ?? "/corpo/elenco?vista=percorsi"}

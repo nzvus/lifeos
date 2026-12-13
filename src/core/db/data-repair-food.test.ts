@@ -41,7 +41,7 @@ describe("data repair FD-95, PAT-111: cooked onto its cibo, a riga's confezione 
         .values({ userId: user, kind: "meal", day: "2026-11-30", status: "done" })
         .returning({ id: s.entries.id })
     )[0]!.id;
-  const riga = async (
+  const addLine = async (
     entryId: string,
     position: number,
     itemId: string,
@@ -69,18 +69,18 @@ describe("data repair FD-95, PAT-111: cooked onto its cibo, a riga's confezione 
 
   it("his shapes: Carote Cotte, one confezione, two of which one used, two both used; twice = once", async () => {
     const carrots = await item("food", "Carote");
-    const cotte = await item("product", "Cotte", carrots);
-    const cooked800 = await item("format", "800 g", cotte);
+    const cooked = await item("product", "Cotte", carrots);
+    const cooked800 = await item("format", "800 g", cooked);
     await t.db.insert(s.catalogValues).values([
       {
         userId: user,
-        itemId: cotte,
+        itemId: cooked,
         field: "kcal",
         num: "37",
         source: "USDA × R6 90%",
         confidence: "0.8",
       },
-      { userId: user, itemId: cotte, field: "cents", num: "14" },
+      { userId: user, itemId: cooked, field: "cents", num: "14" },
     ]);
     const nonInd = await item("product", "marca non indicata", carrots);
     const p800 = await item("format", "800 g", nonInd);
@@ -93,16 +93,16 @@ describe("data repair FD-95, PAT-111: cooked onto its cibo, a riga's confezione 
     const lidl = await item("product", "Lidl", oats);
     const l500 = await item("format", "500 g", lidl);
     const e = await day();
-    const rCooked = await riga(e, 0, carrots, cotte);
+    const rCooked = await addLine(e, 0, carrots, cooked);
     await t.db
       .insert(s.entryLineValues)
       .values({ userId: user, lineId: rCooked, field: "kcal", num: "37" });
-    const rUsed = await riga(e, 1, carrots, nonInd, p800);
-    const rCarrots = await riga(e, 2, carrots, nonInd);
-    await riga(e, 3, gnocchi, grandma, gA);
-    await riga(e, 4, gnocchi, grandma, gB);
-    const rGnocchi = await riga(e, 5, gnocchi, grandma);
-    const rOats = await riga(e, 6, oats, lidl);
+    const rUsed = await addLine(e, 1, carrots, nonInd, p800);
+    const rCarrots = await addLine(e, 2, carrots, nonInd);
+    await addLine(e, 3, gnocchi, grandma, gA);
+    await addLine(e, 4, gnocchi, grandma, gB);
+    const rGnocchi = await addLine(e, 5, gnocchi, grandma);
+    const rOats = await addLine(e, 6, oats, lidl);
 
     await run();
     await run();
@@ -134,7 +134,7 @@ describe("data repair FD-95, PAT-111: cooked onto its cibo, a riga's confezione 
       .filter((g) => g.deletedAt)
       .map((g) => g.id)
       .sort();
-    expect(deleted).toEqual([cotte, cooked800].sort());
+    expect(deleted).toEqual([cooked, cooked800].sort());
     // the confezioni: the only one; the only one used; two used → left as it was
     expect((await line(rOats)).formatId).toBe(l500);
     expect((await line(rCarrots)).formatId).toBe(p800);
@@ -177,7 +177,7 @@ describe("data repair Q-302 (a), Q-317, Q-311 (a): a marca · confezione where i
         .returning({ id: s.entries.id })
     )[0]!.id;
   let pos = 0;
-  const riga = async (
+  const addLine = async (
     entryId: string,
     itemId: string,
     productId: string | null = null,
@@ -276,16 +276,16 @@ describe("data repair Q-302 (a), Q-317, Q-311 (a): a marca · confezione where i
       await item("food", "Pistacchi"),
     );
     const e = await entry();
-    await riga(e, chicken, aia, aia1);
-    await riga(e, gnocchi, grandma, gA);
-    await riga(e, gnocchi, grandma, gB);
-    const oldGnocchi = await riga(e, gnocchi, grandma); // 0012 left it: two used
-    const rOats = await riga(await entry("planned"), oats);
-    const rChicken = await riga(e, chicken);
-    const rAlmonds = await riga(e, almonds);
-    const rWater = await riga(e, water);
-    const rWalnuts = await riga(e, walnuts);
-    const rGnocchi = await riga(e, gnocchi);
+    await addLine(e, chicken, aia, aia1);
+    await addLine(e, gnocchi, grandma, gA);
+    await addLine(e, gnocchi, grandma, gB);
+    const oldGnocchi = await addLine(e, gnocchi, grandma); // 0012 left it: two used
+    const rOats = await addLine(await entry("planned"), oats);
+    const rChicken = await addLine(e, chicken);
+    const rAlmonds = await addLine(e, almonds);
+    const rWater = await addLine(e, water);
+    const rWalnuts = await addLine(e, walnuts);
+    const rGnocchi = await addLine(e, gnocchi);
 
     // a pasto archived with two ingredients without a confezione
     const meal = await item("recipe", "Porridge");
@@ -432,7 +432,7 @@ describe("data repair FD-96, Q-331 (a), Q-332 (a), Q-329 (a): cooked folded into
       .insert(s.entries)
       .values({ userId: user, kind: "meal", day: "2026-11-30", status: "done" })
       .returning({ id: s.entries.id });
-    const riga = async (itemId: string, position: number) =>
+    const line = async (itemId: string, position: number) =>
       (
         await t.db
           .insert(s.entryLines)
@@ -447,8 +447,8 @@ describe("data repair FD-96, Q-331 (a), Q-332 (a), Q-329 (a): cooked folded into
           })
           .returning({ id: s.entryLines.id })
       )[0]!.id;
-    const p = await riga(potatoes, 0);
-    const m = await riga(measured, 1);
+    const p = await line(potatoes, 0);
+    const m = await line(measured, 1);
     for (const lineId of [p, m])
       await t.db.insert(s.entryLineValues).values([
         { userId: user, lineId, field: "cooked", num: "1" },

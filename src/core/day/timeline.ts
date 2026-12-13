@@ -25,7 +25,7 @@ import {
   type TimedEntry,
 } from "../engines/time";
 import { clockMin, type DayMin } from "../engines/planning";
-import { pairSides, type Serie } from "../engines/training/sides";
+import { pairSides, type RepSet } from "../engines/training/sides";
 import { subcategoryOf, type Family, type Kind, type KindRegistry } from "../kinds";
 import type { DayRows, EntryRow, MoneyRow, SetRow } from "./read";
 
@@ -63,7 +63,7 @@ export type DayItem = {
   lines: DayLine[];
   children: DayItem[];
   /** Its serie in order, a pair sx · dx folded into one (TR-13). */
-  sets: Serie<SetRow>[];
+  sets: RepSet<SetRow>[];
   money: MoneyRow | null;
   /** The planned entry it fulfils (folded into it), if any. */
   fulfils: string | null;

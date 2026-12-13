@@ -83,7 +83,7 @@ const sortsOf = (type: string) => catalogType(type)!.list.sort;
 
 export async function AreaShelves({
   area,
-  vista,
+  vista: viewParam,
   find,
   open,
 }: {
@@ -95,7 +95,7 @@ export async function AreaShelves({
   open?: string;
 }) {
   const shelves = shelvesOf(area);
-  const shelf: Shelf = (shelves.find((s) => s.key === vista) ?? shelves[0]!).key;
+  const shelf: Shelf = (shelves.find((s) => s.key === viewParam) ?? shelves[0]!).key;
   const owner = await requireOwner();
   const db = await getDb();
   const { clock, weights, use, rack, notTwins } = await ownerClock();

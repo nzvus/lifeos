@@ -60,17 +60,17 @@ describe("the engine gives a view from a request (MOD-56)", () => {
   });
 
   it("a score is the chip at a glance, its criteria on its 0–100 ruler when open", () => {
-    const voto: MeasureInput = {
+    const scoreInput: MeasureInput = {
       name: "Voto",
       reading: "score",
       v: 71,
       parts: [{ name: "densità", v: 30, max: 40 }],
     };
-    expect(viewOf(voto, { frame: "session", level: 0 })).toMatchObject({
+    expect(viewOf(scoreInput, { frame: "session", level: 0 })).toMatchObject({
       piece: "chip",
       score: 71,
     });
-    expect(viewOf(voto, { frame: "session", level: 1 })).toMatchObject({
+    expect(viewOf(scoreInput, { frame: "session", level: 1 })).toMatchObject({
       piece: "tree",
       node: { max: 100, children: { adds: true } },
     });

@@ -43,8 +43,8 @@ export default async function ScoresPage({
 }: {
   searchParams: Promise<{ modello?: string | string[] }>;
 }) {
-  const { modello } = await searchParams;
-  const model = MODELS.find((m) => m.id === modello) ?? MODELS[0]!;
+  const { modello: modelParam } = await searchParams;
+  const model = MODELS.find((m) => m.id === modelParam) ?? MODELS[0]!;
   const page = modelPage(model);
   // The person's weights for this model and version, when set (V-16).
   const set = (await ownerClock()).weights[model.id];

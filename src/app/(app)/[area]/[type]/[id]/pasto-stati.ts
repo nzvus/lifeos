@@ -32,8 +32,8 @@ export async function mealPreps(id: string): Promise<Record<string, PrepsOf>> {
   const refs = await got.judge();
   const out: Record<string, PrepsOf> = {};
   for (const food of foods) {
-    const cibo = by.get(food);
-    const preps = cibo ? foodPreps(cibo, refs) : null;
+    const choice = by.get(food);
+    const preps = choice ? foodPreps(choice, refs) : null;
     if (preps) out[food] = preps;
   }
   return out;

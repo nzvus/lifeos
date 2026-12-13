@@ -228,7 +228,7 @@ describe("defaultTime", () => {
 });
 
 describe("swap mid-day", () => {
-  const lavoro = resolve("lavoro", models).blocks;
+  const workModel = resolve("lavoro", models).blocks;
   it("keeps done, skipped, typed and past planned entries; replaces the model's planned ones ahead", () => {
     const today: DayEntry[] = [
       { id: "1", kind: "meal", day: tue, at: h(7, 40), status: "done", fromBlock: "b" },
@@ -256,7 +256,7 @@ describe("swap mid-day", () => {
     expect(s.undo).toEqual({ remove: s.add.map((e) => e.id), restore: [today[2]] });
   });
   it("a new block behind now is not planned in the past", () => {
-    const s = swap(lavoro, ctx(), h(10), id);
+    const s = swap(workModel, ctx(), h(10), id);
     expect(s.add.map((e) => e.fromBlock)).toEqual(["l"]);
   });
   it("on a future day every planned entry from a model is replaced", () => {
@@ -268,7 +268,7 @@ describe("swap mid-day", () => {
       status: "planned",
       fromBlock: "b",
     };
-    const s = swap(lavoro, ctx({ entries: [planned] }), -Infinity, id);
+    const s = swap(workModel, ctx({ entries: [planned] }), -Infinity, id);
     expect(s.remove).toEqual([planned]);
     expect(s.add.map((e) => e.fromBlock)).toEqual(["b", "l", "w"]);
   });

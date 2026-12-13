@@ -3,11 +3,7 @@
  * (PL-70, PAT-43, PAT-03; proposal §30): each step of a ciclo with its lines, then the cicli
  * with «+ Nuovo ciclo»; a blocco outside every ciclo only while one exists. Pure.
  */
-import {
-  readRecurrence,
-  recurrenceText,
-  type ElencoSection as LibrarySection,
-} from "@lifeos/kit";
+import { readRecurrence, recurrenceText, type LibrarySection } from "@lifeos/kit";
 import type { BlockListRow, CycleRow } from "@/core/plans";
 import { plan } from "@/i18n/plan";
 

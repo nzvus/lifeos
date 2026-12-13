@@ -15,12 +15,12 @@ const thing = (key: string, score?: { value: number }): AddThing =>
 
 describe("the add's things the same on every day (DT-62; change send-changed task 6)", () => {
   it("the day's voto joins a kind with none, on the phone (Q-291 (a))", () => {
-    const voto = { value: 71 } as never;
+    const score = { value: 71 } as never;
     const [water, sleep] = withScores(
       [thing("kind:water"), thing("kind:sleep")],
-      [["kind:water", voto]],
+      [["kind:water", score]],
     );
-    expect(water!.entry.score).toBe(voto);
+    expect(water!.entry.score).toBe(score);
     expect(sleep!.entry.score).toBeUndefined();
   });
   it("a thing's own voto stays; no voti, the same list", () => {

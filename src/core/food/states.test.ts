@@ -288,10 +288,10 @@ describe("a cibo's own share of resistant starch (Q-338 (a))", () => {
     });
     const fridge = PREPS.filter((s) => s.key === "inFrigo");
     const per100 = { carbs: "18", sugars: "0.9", fibre: "1.6", kcal: "88" };
-    const gruppo = applyPreps(per100, "tubers", fridge);
+    const group = applyPreps(per100, "tubers", fridge);
     const his = applyPreps(per100, "tubers", withOwn(fridge, "tubers", own));
     // 17.1 g of starch: 4.3 % by the gruppo, 10 % by his
-    expect(Number(gruppo["fibre"])).toBeCloseTo(1.6 + 0.7353);
+    expect(Number(group["fibre"])).toBeCloseTo(1.6 + 0.7353);
     expect(Number(his["fibre"])).toBeCloseTo(1.6 + 1.71);
     expect(OWN_FACTOR_FIELDS).toContain("stato.inFrigo.rs");
     expect(OWN_FACTOR_FIELDS).not.toContain("stato.lessato.rs");

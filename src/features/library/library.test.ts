@@ -82,16 +82,16 @@ describe("Libreria's lists", () => {
     expect(foodRows([food("salt", "Sale", {})])[0]).not.toHaveProperty("usual");
   });
   it("a marca's own price shows even when its cibo's is the same; an inherited one never (PRD-22, his §317)", () => {
-    const cibo = food("sav", "Savoiardi", { kcal: "376", cents: "45" });
-    const marca = (own: boolean): FoodChoice => ({
+    const savoiardi = food("sav", "Savoiardi", { kcal: "376", cents: "45" });
+    const brandOf = (own: boolean): FoodChoice => ({
       ...food("sav:son", "Savoiardi", { kcal: "376", cents: "45" }),
       foodId: "sav",
       productId: "son",
       brand: "Sondey",
       ...(own ? { ownPrice: true as const } : {}),
     });
-    expect(foodRows([cibo, marca(true)])[0]!.products![0]!.perKg).toBe(4.5);
-    expect(foodRows([cibo, marca(false)])[0]!.products![0]!.perKg).toBeNull();
+    expect(foodRows([savoiardi, brandOf(true)])[0]!.products![0]!.perKg).toBe(4.5);
+    expect(foodRows([savoiardi, brandOf(false)])[0]!.products![0]!.perKg).toBeNull();
   });
   it("a marca says its €/kg only when no confezione of it is priced (Q-436 (a), W-149 (5))", () => {
     expect(brandSaysPerKg({ perKg: 1.7, packs: [{ cents: 136 }] })).toBe(false);

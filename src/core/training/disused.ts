@@ -20,8 +20,8 @@ export function disusedTraining(
   rule: UseRule = USE_RULE,
 ): Set<string> {
   const kept = new Set(keep);
-  const schede = disusedIds(routines, today, kept, rule);
+  const routineIds = disusedIds(routines, today, kept, rule);
   for (const r of routines)
-    if (!schede.has(r.id)) for (const x of r.exercises) kept.add(x.exerciseId);
-  return new Set([...schede, ...disusedIds(exercises, today, kept, rule)]);
+    if (!routineIds.has(r.id)) for (const x of r.exercises) kept.add(x.exerciseId);
+  return new Set([...routineIds, ...disusedIds(exercises, today, kept, rule)]);
 }

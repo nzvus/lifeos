@@ -90,18 +90,18 @@ describe("the Piano of a day from blocchi (PL-40)", () => {
   });
 
   it("PL-03: an abitudine is covered by a voce of its type and category, any status", () => {
-    const studio = block("studio", {
+    const studyBlock = block("studio", {
       area: "Mente",
       kind: "activity",
       defaults: { category: "study" },
     });
     const walk = entry({ kind: "activity", category: "walk" });
     expect(
-      dayBlocks({ day: DAY, blocks: [studio], kindOf, voci: [walk], history: [] }),
+      dayBlocks({ day: DAY, blocks: [studyBlock], kindOf, voci: [walk], history: [] }),
     ).toMatchObject([{ key: "block:studio", kind: "activity", itemId: null }]);
     const study = entry({ kind: "activity", category: "study", status: "skipped" });
     expect(
-      dayBlocks({ day: DAY, blocks: [studio], kindOf, voci: [study], history: [] }),
+      dayBlocks({ day: DAY, blocks: [studyBlock], kindOf, voci: [study], history: [] }),
     ).toEqual([]);
   });
 

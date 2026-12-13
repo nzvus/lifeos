@@ -90,7 +90,7 @@ type MealPreps = {
  * leaves or a preset changes. Keeping and warming are picked riga by riga, never for the whole
  * pasto (his W-102, 6 Dec; PAT-113).
  */
-export function PastoBox({
+export function LibraryMealBox({
   id,
   groups,
   server,
@@ -217,11 +217,11 @@ export function MealIngredients({
   }
   // its own line on another of its cibo's marche, or none; a parent's line changes in the parent
   function brandChoice(l: Line): Partial<IngredientRow> {
-    const [cibo, product] = l.f.key.split(":") as [string, string | undefined];
-    const b = brandsOf?.get(cibo) ?? { marche: [] };
+    const [foodKey, product] = l.f.key.split(":") as [string, string | undefined];
+    const b = brandsOf?.get(foodKey) ?? { marche: [] };
     const brand = server.brand;
     const setPreps = server.stati;
-    const st = setPreps && prepsRow ? prepsOf[cibo] : undefined;
+    const st = setPreps && prepsRow ? prepsOf[foodKey] : undefined;
     if (!brand || (b.marche.length === 0 && !st) || l.parents.length > 0) return {};
     const was = l.f.pack?.id ?? null;
     const value = brandPick(product ?? null, was);
@@ -254,7 +254,9 @@ export function MealIngredients({
           const { product: p, pack: f } = brandOf(v);
           if (!(await brand(id, l.f.key, p, f))) return food.brands.gone;
           // «Annulla»: the line, now under the new marca and pack, goes back to the old ones
-          said?.(() => void brand(id, p ? cibo + ":" + p : cibo, product ?? null, was));
+          said?.(
+            () => void brand(id, p ? foodKey + ":" + p : foodKey, product ?? null, was),
+          );
           return null;
         },
       },

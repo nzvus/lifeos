@@ -29,7 +29,7 @@ import { caffeineBedRange, levelAt, LEVEL_WORDS } from "@/core/engines/targets";
 import { lineTotals } from "@/core/food/totals";
 import { addDays, localParts, type IsoDate } from "@/core/engines/time";
 import { isEaten } from "@/core/kinds";
-import type { AndamentoData as ProgressData, TrendData } from "@lifeos/kit";
+import type { ProgressData, TrendData } from "@lifeos/kit";
 
 export type CompoundContext = {
   compounds: ReadonlyMap<string, Record<string, string>>;

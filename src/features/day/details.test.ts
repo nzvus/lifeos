@@ -287,14 +287,14 @@ describe("caffeine and creatine as the boards draw them", () => {
 });
 
 describe("a pasto «stima» typed in its box (FD-92, Q-277 (a))", () => {
-  const stima = (values: Record<string, string>) =>
+  const estimate = (values: Record<string, string>) =>
     item("meal", {
       values: { estimated: true },
       confidence: "0.60",
       lines: [{ ...line("30 Tarallini", "", "100", "0"), itemId: null, values }],
     });
   it("its label numbers are tiles, «—» while unknown, kcal first; it waits until all four", () => {
-    const fresh = stima({});
+    const fresh = estimate({});
     expect(plain(details(fresh).stats).map((x) => [x.key, x.value])).toEqual([
       ["stima:kcal", "—"],
       ["stima:protein", "—"],
@@ -303,14 +303,16 @@ describe("a pasto «stima» typed in its box (FD-92, Q-277 (a))", () => {
     ]);
     expect(Number.isNaN(details(fresh).stats[0]!.num)).toBe(true);
     expect(estimateWaits(fresh)).toBe(true);
-    expect(estimateWaits(stima({ kcal: "450", protein: "9", carbs: "54" }))).toBe(true);
+    expect(estimateWaits(estimate({ kcal: "450", protein: "9", carbs: "54" }))).toBe(
+      true,
+    );
     expect(
-      estimateWaits(stima({ kcal: "450", protein: "9", carbs: "54", fat: "21" })),
+      estimateWaits(estimate({ kcal: "450", protein: "9", carbs: "54", fat: "21" })),
     ).toBe(false);
   });
   it("its head says its kcal or nothing, never the riga's placeholder «100 g»", () => {
-    expect(present(stima({})).value).toBe("");
-    expect(present(stima({ kcal: "450" })).value).toBe("450");
+    expect(present(estimate({})).value).toBe("");
+    expect(present(estimate({ kcal: "450" })).value).toBe("450");
   });
   it("a stima's riga reads «stima», its amount not typed, even beside a cibo (Q-281 (a))", () => {
     const mixed = item("meal", {

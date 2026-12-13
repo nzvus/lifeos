@@ -76,10 +76,12 @@ export default async function ProgressPage({
   const checkins = (
     await readNumbers(db, owner, "checkin", "energy", addDays(today, -90), today)
   ).length;
-  const { fino: asked, giorni, mese } = await searchParams;
+  const { fino: asked, giorni: daysParam, mese: monthParam } = await searchParams;
   const month =
-    typeof mese === "string" && MONTH.test(mese) && mese <= today.slice(0, 7)
-      ? mese
+    typeof monthParam === "string" &&
+    MONTH.test(monthParam) &&
+    monthParam <= today.slice(0, 7)
+      ? monthParam
       : null;
   const link = (until: string | null, n: number) => {
     const q = [until ? "fino=" + until : "", n !== 7 ? "giorni=" + n : ""].filter(
@@ -101,7 +103,7 @@ export default async function ProgressPage({
   const start = month ? month + "-01" : null;
   const DAYS = start
     ? Math.round((Date.parse(end) - Date.parse(start)) / 86_400_000) + 1
-    : (RANGES.find((n) => String(n) === giorni) ?? 7);
+    : (RANGES.find((n) => String(n) === daysParam) ?? 7);
   const days = Array.from({ length: DAYS }, (_, i) => addDays(end, i - DAYS + 1));
   // The whole range in one set of queries (core/day `loadDays`), not one per day.
   const [loaded, week] = await Promise.all([

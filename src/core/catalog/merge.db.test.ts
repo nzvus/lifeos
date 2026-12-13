@@ -29,10 +29,10 @@ describe("«Unisci» (capture.md §4, data-repair R5)", () => {
   afterAll(() => close());
 
   it("Run into Corsa: its sessions move, the guide comes along, «Run» stays as an alias", async () => {
-    const corsa = await item(a, "Corsa");
+    const italianRun = await item(a, "Corsa");
     const run = await item(a, "Run");
     await db.insert(s.catalogValues).values([
-      { userId: a.id, itemId: corsa, field: "pattern", text: "run" },
+      { userId: a.id, itemId: italianRun, field: "pattern", text: "run" },
       { userId: a.id, itemId: run, field: "pattern", text: "run" },
       { userId: a.id, itemId: run, field: "guide", text: "Passo regolare." },
     ]);
@@ -50,17 +50,20 @@ describe("«Unisci» (capture.md §4, data-repair R5)", () => {
       .returning({ id: s.entries.id });
 
     expect(await mergePreview(db, a, run)).toEqual({ entries: 2, lines: 0, plans: 0 });
-    const r = await mergeItems(db, a, corsa, run);
+    const r = await mergeItems(db, a, italianRun, run);
     expect(r?.moved.entries).toBe(2);
 
     const moved = await db
       .select()
       .from(s.entries)
       .where(eq(s.entries.id, sessions[0]!.id));
-    expect(moved[0]!.itemId).toBe(corsa);
+    expect(moved[0]!.itemId).toBe(italianRun);
     const values = Object.fromEntries(
       (
-        await db.select().from(s.catalogValues).where(eq(s.catalogValues.itemId, corsa))
+        await db
+          .select()
+          .from(s.catalogValues)
+          .where(eq(s.catalogValues.itemId, italianRun))
       ).map((v) => [v.field, v.text]),
     );
     expect(values).toEqual({ pattern: "run", guide: "Passo regolare.", aliases: "Run" });
@@ -69,7 +72,7 @@ describe("«Unisci» (capture.md §4, data-repair R5)", () => {
     )[0]!;
     expect(gone.archivedAt).not.toBeNull();
     const list = await readExercises(db, a);
-    expect(list.find((e) => e.id === corsa)?.aliases).toEqual(["Run"]);
+    expect(list.find((e) => e.id === italianRun)?.aliases).toEqual(["Run"]);
     expect(list.some((e) => e.id === run)).toBe(false);
     expect(gone.deletedAt).toBeNull();
   });

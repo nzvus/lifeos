@@ -11,7 +11,7 @@ import { training } from "@/i18n/training";
 import { workDone } from "./gym-parts";
 import type { DoneSet, GymActions, GymExercise } from "./gym-types";
 
-type Serie = { e: GymExercise; d: DoneSet };
+type RepSet = { e: GymExercise; d: DoneSet };
 const keyOf = (entryId: string, position: number) => entryId + ":" + position;
 
 /**
@@ -59,7 +59,7 @@ export function useRir(actions: Pick<GymActions, "change">) {
       return err;
     },
     /** A serie with the RIR he stepped on it, before the page reads it back. */
-    withRir: <R extends Serie | null>(r: R): R => {
+    withRir: <R extends RepSet | null>(r: R): R => {
       const k = r ? keyOf(r.e.entryId, r.d.position) : "";
       return r && k in rirBy ? { ...r, d: { ...r.d, rir: rirBy[k] ?? null } } : r;
     },
@@ -109,7 +109,7 @@ export const flownSet = (
 });
 
 /** Which serie a RIR is of (W-129 (3)): its place, and its esercizio when not the lit one. */
-export function whoseRir(r: Serie, lit: GymExercise | undefined): string {
+export function whoseRir(r: RepSet, lit: GymExercise | undefined): string {
   const n = r.e.done.filter((s) => !s.warmup && s.position < r.d.position).length + 1;
   const of = Math.max(r.e.proposed.length, workDone(r.e), n);
   return (r.e === lit ? "" : r.e.name + ", ") + training.gym.set(n, of);

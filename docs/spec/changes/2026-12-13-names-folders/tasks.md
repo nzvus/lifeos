@@ -18,7 +18,7 @@
    in rounds; a name meeting another, or a global like `Set`, is left and listed), `words.json`
    (366 words; `keep`: `stati`), `check-diff.py` (the diff is renames only: 2.054 names, 0 other
    changes). 452 symbols, 2.103 places, 223 files; typecheck 0; suite 1.594 + kit 510 green; floors
-   rows renamed with their actions (10). Left: 81 names that meet another (by hand), **pass B** (keys:
+   rows renamed with their actions (10). **The 81 that met another, 13 Dec:** clashes now asked of TypeScript's scopes (37 were only an alias of an English original); 44 real ones got a second word, `alt` in words.json (`…Param` for an address's value, `save…` for an action wrapping core's own) — 50 symbols, 192 places, `check-diff.py` 276 renames and 0 other changes (layout ignored; `--range` proves a commit: pass A 2.054, 0). Pass A has no name left. Left: **pass B** (keys:
    540, 889 places — a URL's query name, an area key, `icons.generated.ts`' source), `.mjs`
    scripts, file and folder names; replay owed. The rest of the task as first written: first the whole list of Italian words in identifiers,
    file names and comments; the map file (`scripts/rename-map.json`), applied by TypeScript's rename

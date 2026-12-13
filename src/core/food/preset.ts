@@ -40,11 +40,11 @@ export async function setRecipeFoodPreps(
   );
   if (at < 0) return false;
   const choices = await readFoodChoices(db, owner, today);
-  const cibo = choices.find((x) => x.key === food);
+  const foodChoice = choices.find((x) => x.key === food);
   // a marca that is no longer a choice reads as its cibo, as the pasto's reader does
-  const c = choices.find((x) => x.key === key) ?? cibo;
-  if (!c || !cibo) return false;
-  const info = prepsFood(c, cibo);
+  const c = choices.find((x) => x.key === key) ?? foodChoice;
+  if (!c || !foodChoice) return false;
+  const info = prepsFood(c, foodChoice);
   if (!eatenWith(c.per100, info, preps)) return false;
   const usual = preparationsFor(
     info.group ?? null,

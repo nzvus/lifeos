@@ -63,7 +63,7 @@ export default async function SettingsPage({
 }: {
   searchParams: Promise<{ luogo?: string | string[] }>;
 }) {
-  const { luogo } = await searchParams;
+  const { luogo: placeParam } = await searchParams;
   const owner = await requireOwner();
   const session = await getSession();
   const db = await getDb();
@@ -200,12 +200,12 @@ export default async function SettingsPage({
             Salva
           </button>
         </form>
-        {luogo === "nontrovato" && (
+        {placeParam === "nontrovato" && (
           <p className="k-help" role="alert">
             Non trovo questa città: prova col nome in italiano o in inglese.
           </p>
         )}
-        {luogo === "ok" && place && (
+        {placeParam === "ok" && place && (
           <p className="k-help" role="status">
             Fatto: {place.name}.
           </p>

@@ -2,12 +2,7 @@
  * The weight's trend (split from score.ts, 800 lines): one instrument shared by a weigh-in's box
  * (`weighGrown`) and the day card's goal grown (rule 01).
  */
-import {
-  F,
-  type AndamentoData as ProgressData,
-  type BoxEntry,
-  type TrendData,
-} from "@lifeos/kit";
+import { F, type ProgressData, type BoxEntry, type TrendData } from "@lifeos/kit";
 import { weightProgress } from "@/core/goals";
 import { addDays, type IsoDate } from "@/core/engines/time";
 import type { ScoreContext } from "./score";

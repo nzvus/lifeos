@@ -3,7 +3,7 @@
  * the catalogue, each stato's drawing and «cos'è» (what it changes on this cibo, its source), each
  * micro's family for its colour, one stato per group. Pure.
  */
-import type { StatoOption as PrepOption, StatoTouch as PrepTouch } from "@lifeos/kit";
+import type { PrepOption, PrepTouch } from "@lifeos/kit";
 import { food } from "@/i18n/food";
 import { useState } from "react";
 import {

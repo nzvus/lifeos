@@ -5,7 +5,7 @@
  * same shuts it. Its grown head's parts get their taps here.
  */
 import { useEffect, useRef, useState } from "react";
-import type { AndamentoData as ProgressData } from "@lifeos/kit";
+import type { ProgressData } from "@lifeos/kit";
 
 export type ClockFor = "time" | "start" | "end";
 const ENDS = ["start", "end"] as const;

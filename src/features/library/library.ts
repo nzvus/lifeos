@@ -57,12 +57,12 @@ export type Product = {
  */
 export function pickProduct(ps: readonly Product[]): Product | undefined {
   let best: Product | undefined;
-  const voto = (p: Product) => p.voto ?? -1;
+  const score = (p: Product) => p.voto ?? -1;
   for (const p of ps)
     if (
       !best ||
       p.uses > best.uses ||
-      (p.uses === best.uses && best.uses === 0 && voto(p) > voto(best))
+      (p.uses === best.uses && best.uses === 0 && score(p) > score(best))
     )
       best = p;
   return best;

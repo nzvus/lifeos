@@ -173,13 +173,13 @@ export function foodTap(
         of: { itemId: r.recipeId, confidence: ESTIMATE_CONFIDENCE },
       };
     // each riga on the pack its ingredient names (Q-302 (a)); the rest: `onUsualBrand`
-    const righe = recipeLines(r, new Map(choices.map((x) => [x.key, x])));
-    if (!righe) return "invalid";
+    const recipeRows = recipeLines(r, new Map(choices.map((x) => [x.key, x])));
+    if (!recipeRows) return "invalid";
     return {
       kind: "meal",
       values: { servings },
-      lines: righe.lines,
-      ...(righe.stati.some((x) => x) ? { stati: righe.stati } : {}),
+      lines: recipeRows.lines,
+      ...(recipeRows.stati.some((x) => x) ? { stati: recipeRows.stati } : {}),
       of: { itemId: r.recipeId },
     };
   }
