@@ -23,7 +23,8 @@ import { getDb } from "@/app/_server/runtime";
 import { addDays, logicalDay } from "@/core/engines/time";
 import { readRoutes } from "@/core/movement/routes";
 import { readPantry, type PantryFood } from "@/core/pantry";
-import { Library } from "@/features/library/Library";
+import { HeldLibrary } from "@/features/library/HeldLibrary";
+import { held } from "@/app/_server/held";
 import { RouteShelf } from "@/features/library/RouteShelf";
 import { nameOfId } from "@/features/library/library";
 import { stockWords } from "@/features/library/pantry";
@@ -158,8 +159,11 @@ export async function AreaShelves({
     // gone or archived: the list as it is, nothing open
     const found = open ? nameOfId(lib.lists[READ[LIST[shelf]]], open) : find;
     body = (
-      <Library
-        {...lib.lists}
+      <HeldLibrary
+        // its lists held: a save brings again only the rows changed (DT-62, task 4)
+        foods={await held(lib.lists.foods)}
+        meals={await held(lib.lists.meals)}
+        exercises={await held(lib.lists.exercises)}
         view={LIST[shelf]}
         server={VERB_SERVER}
         // each render its own: a save refreshes the page, an open box reads itself again (W-10)

@@ -34,7 +34,9 @@ import {
   readCreatineLines,
   sessionContext,
 } from "@/core/training";
-import { Gym, type GymExercise } from "@/features/training/Gym";
+import type { GymExercise } from "@/features/training/Gym";
+import { HeldGym } from "@/features/training/HeldGym";
+import { held } from "@/app/_server/held";
 import { doneSetsOf, pausesOf } from "@/features/training/done-set";
 import { exerciseTrend } from "@/features/training/exercise-trend";
 import { bestE1rm } from "@/core/training/log";
@@ -314,7 +316,8 @@ export default async function GymPage({
   );
   const done = session.status === "done";
   return (
-    <Gym
+    <HeldGym
+      // its four lists held: a serie changed brings again only its pieces (DT-62, task 4)
       session={{
         id,
         entry,
@@ -324,31 +327,37 @@ export default async function GymPage({
         ...pausesOf(timing),
         secPerRep: timing.secPerRep,
         before: context ? contextFacts(context) : [],
-        cube,
+        cube: {
+          ...cube,
+          parts: await held(cube.parts),
+          sessions: await held(cube.sessions),
+        },
         toAdd,
         routine,
       }}
-      exercises={exercises}
+      exercises={await held(exercises)}
       // the «+»'s rows: each esercizio's own closed box, as the Elenco and Oggi's add draw it
       // (W-117, PAT-109): its icon, its name, its last session's voto; his most used first
-      catalog={catalog.map((e) => {
-        const score = judged.voti.get(e.id)?.[0]?.score;
-        return {
-          id: e.id,
-          name: e.name,
-          aliases: e.aliases,
-          uses: e.life.uses,
-          entry: {
-            fam: "train",
-            of: {
-              ...(e.pattern ? { pattern: e.pattern } : {}),
-              ...(e.equipment ? { equipment: e.equipment } : {}),
+      catalog={await held(
+        catalog.map((e) => {
+          const score = judged.voti.get(e.id)?.[0]?.score;
+          return {
+            id: e.id,
+            name: e.name,
+            aliases: e.aliases,
+            uses: e.life.uses,
+            entry: {
+              fam: "train",
+              of: {
+                ...(e.pattern ? { pattern: e.pattern } : {}),
+                ...(e.equipment ? { equipment: e.equipment } : {}),
+              },
+              title: e.name,
+              ...(score ? { score } : {}),
             },
-            title: e.name,
-            ...(score ? { score } : {}),
-          },
-        };
-      })}
+          };
+        }),
+      )}
       actions={{
         tick: tickSet,
         change: changeGymSet,
