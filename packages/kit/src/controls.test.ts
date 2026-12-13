@@ -15,9 +15,9 @@ describe("controls drawn small, touched at 44 (VIS-05, VIS-105)", () => {
     expect(css).toMatch(/--ctl-fs:\s*var\(--fs-b2\)/);
   });
 
-  it("every button and chip keeps a strip up to --touch", () => {
+  it("every button and chip keeps a strip up to --touch, but a chip holding its own targets (W-197)", () => {
     expect(css).toMatch(
-      /:is\(\.k-btn, \.k-chip\)::before\s*\{[^}]*position:\s*absolute;[^}]*var\(--touch\)/,
+      /:is\(\.k-btn, \.k-chip\):not\(\[role="group"\]\)::before\s*\{[^}]*position:\s*absolute;[^}]*var\(--touch\)/,
     );
   });
 });
