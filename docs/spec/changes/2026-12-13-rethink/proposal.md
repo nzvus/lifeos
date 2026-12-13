@@ -349,6 +349,97 @@ pasto (MOD-61's parts), so the week says which pasti carried it.
 - **Not settled here, for phase 3's order:** the phone's extras (W-194, «What the phone adds»);
   hunger 1–5 back from «Not now» (his word when its step comes).
 
+## Phase 3's hands (13 Dec): the path
+**Read for it, whole:** this proposal and tasks; BACKLOG W-187, W-189…W-195, the macro sessions'
+table, Q-521…Q-527 (Done); `domains/data.md`, `domains/plan.md` (§1–§3, §7–§8); ADR-0019, 0066,
+0069; the condense change's tasks; ARCHITECTURE.md; `scripts/criteria.py` (P3). **Read by their
+IDs' headlines only** (every ID listed, `check.REQ_DEF`, 736 lines): `food.md`, `training.md`,
+`body.md`, `visual.md` — no step changes a formula or a look of theirs except BD-31 (read whole);
+each is read whole by the step that moves its files. **Counted for it (13 Dec, `git ls-files`,
+`wc -l`, no tests):** `src/app` 16.753 lines (pages 4.566, action files 3.075, `_server` 312);
+`core/plans` 2.170, `engines/planning` 651, `features/plan` 545; `core/convert` 2.645; the held
+and kept pieces 1.075 (`conditional.ts` 530, `kept.ts` 199, kit `held.ts` 113, `store.ts` 94,
+`held.ts` 83, `reads-store.ts` 35, `_server/held.ts` 21); 103 `revalidatePath`. His old Piano on
+export `(5)`: 8 cicli (5 archived), 3 blocchi (Push, Pull, Legs), 35 steps, 21 items, **0 voci
+written by them**; the 5 empty tables 0 rows each.
+
+**Rewrite or refactor — the rule.** A part is **refactored** (moved and reshaped, its tests unchanged)
+when design 2 keeps what it computes: the engines, the formulas, the presenters, the kit, the
+schema. It is **rewritten** when design 2 removes the ground it stands on: a server page's loader
+and its actions (the place reads and writes through the doors, on the device), the old Piano
+(Q-524 (a): no ritmo, ciclo or giornata tipo), ADR-0066's held pieces (nothing is sent at a tap).
+Counted so: about 83 % of the code is kept by refactor (W-187 (d): `core`, kit, `features`
+minus 8 files, `i18n`), and what is rewritten is the web shell's 16.753 lines and the Piano's 3.366.
+
+**The proof of equal, one tool for every step (floors.md 5).** `scripts/replay` (built in step 2,
+then kept): his export loaded into a PGlite copy, every current page rendered at a fixed clock
+(13 Dec 21:00, Europe/Rome), its DOM text and its data written to `LIFEOS/review/<date>/replay/`;
+a step is equal when the files before and after are byte-equal, with **no test edited, skipped or
+deleted** and the whole suite run on both sides. A move to the client (steps 7, 9) compares the
+server page's output with the place's on the same export, plus the pixel compare at 360 with his
+approved photos (memory pixel-compare-before-after). Each door adds **properties** on random
+inputs (the reel's third goal): a verb then its undo leaves every table as it was; the sync gives
+the same tables on both sides whatever the losses, repeats and order; the week's split sums to
+the week (totals = parts).
+
+**The path** (one change folder and one PR each, when it starts; ID order is the order of work):
+
+| Step | What | Rewrite or refactor, why | Proof of equal | While he uses the app |
+|---|---|---|---|---|
+| **0** | The trials owed: OPFS in a worker in his desktop Chrome (the pass lines of ADR-0069); a new device's first load of his data, timed | — (trials, no app code) | the pass lines, fixed before | nothing changes |
+| **1** | **The food follows the day** (Q-525 (a)): the week's kcal split over its days by what each holds (BD-13's session cost, a previsto session counted), protein flat — on today's Oggi | refactor: one pure engine in `core/energy`, today's screens | property: the days sum to the week's kcal; replay equal on every day with no session | his targets change the day it merges (his «sto ingrassando»: first) |
+| **2** | **Names and folders** (Q-523 (a)): `packages/{model,core,kit}`, `shells/web` (today's Next app as it is); the domain words in Italian, `v1`/`v2` out of code, paths and scripts; table names untouched (Drizzle maps the new TS names to the old tables until step 8) | refactor, mechanical: one rename map applied by a script | the map's inverse applied to the new tree gives the old tree byte-equal; the suite's count and results equal; replay equal | one deploy, nothing on his screen moves |
+| **3** | **The registry, one shape** (MOD-01): `Kind`, `CatalogType` and signals one entry each — words, fields, «cos'è», box slots, storage; the 115 compares by name read it (condense task 5) | refactor (strangler: the new shape first, the old ones read it, then go) | replay equal; every type's derived facts printed old and new, equal; files naming a type's key: median 9,5 → 1–2 (`criteria.py`) | nothing moves |
+| **4** | **One write door** (PAT-24): the 103 writing functions as verbs — typed input checked by the registry, the owner, an id it may be given, its exact undo; each verb also writes its command (the outbox's row) | refactor: the old functions call the door until their callers move, then go | property per verb: do then undo = before; replay equal; writes outside the door 162 → 0 | the 117 actions still answer, now through the door |
+| **5** | **One read door**: «a field of a type over a frame» (MOD-56); the 79 `read…` and the 9 goals' `source` words become reads of it (condense 2b) | refactor | replay equal; reads per page not up (`reads.db.test.ts`) | nothing moves |
+| **6** | **The app holds his data** (ADR-0070): `packages/app` — PGlite on OPFS in a worker running `core`; sign-in; the first load; the outbox and the one sync route (replays commands through the same door; device + command id; «what changed since»); his isolation on both sides (DT-30) | **rewrite** (nothing like it exists) | property: two databases equal after any losses, repeats, reorders (ADR-0069's trial 4); the restore drill unchanged; the daily dump of the server unchanged | reached at one route only, his old pages unchanged |
+| **7** | **Oggi in the app** = il tempo at the day zoom (Q-527 (a)), its approved look kept (rule 10) | the loader (`day-page.tsx` 719, `actions.ts` 629, …) **rewritten** as a place over the doors; `features/day`'s presenters and the kit **refactored** (moved) | the server Oggi's data and the place's equal on his export; pixel compare with the approved photos; the tap timed on his phone (floors: a write 5,7 ms + the redraw) | Oggi switches in one PR, the old page deleted in it; undo: revert |
+| **8** | **Il tempo zoomed out** (Q-524, Q-527): the week ahead (free days, suggestions, the impegno = «attività» back from away), the weeks behind (Andamento: every chart a read), the obiettivi as bounds on a read (W-154), the sessione opened from it; **one migration**: the old Piano's tables out, the 5 empty tables out, every table renamed to its word (Q-523) | **rewrite**: `core/plans`, `engines/planning`, `features/plan` (3.366) go; the old Piano, Andamento, ciclo pages go | a usability study first (memory usability-study-before-a-screen), his look; the migration dry-run on his export (memory dry-run-migration-on-export), counts per table equal | his old Piano is unused (0 voci from it); Andamento's old page until this PR |
+| **9** | **The rest into the app**: Elenco (approved look kept), Come valutiamo, Profilo, the add's last doors; the 22 old pages' jobs into the current places, each door counted (memory delete-needs-coverage-count); the 14 gallery-only kit files and the 7 replaced pieces out | loaders rewritten, pieces refactored | as step 7, per page | one place per PR |
+| **10** | **The server down to its routes**: auth, sync, health, tempi, the static app; the 117 actions, the held and kept pieces (1.075), 103 `revalidatePath`, ADR-0066's code out | delete (their callers are gone) | the build; every page's bytes and the floors rows re-measured | nothing he sees |
+| **11** | **The phone shell** (Capacitor, ADR-0069's trial app grown): the same app; Health Connect's steps (41 typed in 30 days → 0), then the extras of «What the phone adds», one at a time, each his word | new, small: the shell only | trial 3 (sign-in in the web view), trial 5 (a week of steps) | installed by cable beside the browser |
+| **12** | **The kit and the use**: the CSS with its piece (condense task 8, rule 07; 833 place rules), the comments' trial (task 7), the usability review (macro session 12) | refactor | pixel compare of every gallery photo | nothing moves, or his look approved |
+| **13** | **The spec and the process**: every ID read by a test or a script, else dropped; P3 kept at 0; W-184, W-174 | — | `check.py`, `criteria.py` | nothing he sees |
+
+**Why this order.** Step 1 first: it is the only step that changes his days at once (W-194: his
+weekly weight 75,5 → 76,9 kg against a goal of −0,37 kg a week) and it needs nothing else — a
+planned session is already a previsto voce (BD-16). Steps 2–5 before 6: the app on the device runs
+`core` itself, so `core` must have one door in and one out before a second caller exists, or every
+writing function is bound twice. Names before the doors (step 2) so the new code is written once
+in its final words. Oggi (7) before il tempo zoomed out (8): the day zoom is Oggi, the approved
+look, and the week and month are the same page drawn wider. The server shrinks (10) only after its
+last caller moved; the phone shell (11) after the app is whole — it can move before 9 if he asks.
+**The macro sessions meanwhile:** a fix inside a kit piece or a presenter runs any time between
+steps (it moves with its file); a fix in a page's loader or action waits for its place's step
+(7 for Oggi's, 9 for the Elenco's), or it is written twice. Sessions 10 and 11 are step 8;
+session 5's speed is steps 6–10; session 8 is steps 2–5 and 9.
+
+**The lines, against W-122's half** (no bound for lines, floors.md 6: a rule and a count; 115.585 today,
+target 57.792): what the path removes by count — the web shell's actions and held pieces 4.150,
+the Piano 3.366, the old pages and their pieces about 8.800 (old 6.254, gallery-only 1.141,
+replaced 1.395), the tests-only code 1.226, the converter 2.645 if Q-530 (a) — **about 20.000, 17 %**.
+The rest of the half is the hands made one (the 115 compares, 117 actions as one binding, 833 CSS
+rules, 1.113 history comments): steps 3, 4, 10, 12, each with its count in `criteria.py`. Gap:
+**open**, the next cut named per step; half is not promised before step 12 is counted.
+
+**Floors.** The path re-measures every one of the 158 rows (steps 7–10 change every page and
+action); a row's bound is argued in the step that moves it. The tap's bound for design 2 is argued
+in phase 2 (P1 «a tap must write his voce somewhere», P2 «the nearest place is the device's own
+store»): one local write (5,7 ms on his S22) and a redraw, not measured yet.
+
+**P3 at 0:** every spec ID and open backlog item now names its step, «standing» (a rule every step
+keeps: the process, the looks' rules), «done» or «dropped» with why — `scripts/criteria.json`
+`phase_of`, 798 entries, made by `LIFEOS/review/2026-12-13/rethink/phase_of.py` from rules by file
+and prefix plus 128 named by hand (66 IDs: the Piano's, the doors', the data's; the backlog's 62);
+the rules are in its header. Today: 355 in step 3 (the ORCA rows the registry holds), 125 in step 2,
+75 in 9, 58 in 12, 34 in 8, 29 in 5, 26 standing, 40 dropped, the rest one to 15 a step. Dropped: MOD-30…MOD-36, PL-01…03, PL-20…21, PL-30…33, PL-70…72 and the ORCA cells of
+OBJ-30…32 (W-192, Q-524 (a)); DT-60, DT-62 replaced by ADR-0070.
+
+**The ADR:** `docs/decisions/0070-one-app-holding-his-data.md`, **proposed** — accepted at stop C. It
+replaces ADR-0019, ADR-0066 and ADR-0069's «the web stays server-drawn», and DT-60, DT-62.
+**The delta:** `delta.md` (BD-31, PL-61, the Piano's IDs, PRD-16, PAT-03, PAT-97, DT-60, DT-62).
+**Questions (one thing each): Q-528…Q-533**, in BACKLOG «Needs your answer».
+
 ## Not in this session
 Any code; any look; the Piano's and Andamento's screens (their models only).
 

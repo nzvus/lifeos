@@ -10,5 +10,8 @@
    drawn on his 10 Dec (proposal «Phase 2's hands», `LIFEOS/review/2026-12-13/rethink/phase2.html`).
    Places: none (a document and a picture). **Settled 13 Dec:** Q-521 (a) design 2, Q-524 (a) free days,
    Q-525 (a) the week's kcal split by day, Q-527 (a) one page of il tempo behind five keys, Q-523 (a) by Claude.
-3. [ ] The path: rewrite or refactor per part, the order, the proofs, the renames; the ADR.
+3. [x] The path: rewrite or refactor per part, the order, the proofs, the renames; the ADR (13 Dec:
+   proposal «Phase 3's hands» — steps 0–13; `delta.md`; ADR-0070 proposed; P3 at 0 in
+   `scripts/criteria.json` by `LIFEOS/review/2026-12-13/rethink/phase_of.py`; Q-528…Q-533).
+   Places: none (a document, a ledger, an ADR).
 4. [ ] Stop C: his word.

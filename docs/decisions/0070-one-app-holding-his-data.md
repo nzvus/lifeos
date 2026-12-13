@@ -1,0 +1,66 @@
+# ADR-0070: One app holds his data on the device, in the browser and on the phone; one route syncs it
+
+**Status:** proposed (change `2026-12-13-rethink`, phase 3; accepted at stop C with his word on Q-533)
+**Date:** 2026-12-13
+**Replaces, when accepted:** ADR-0019 (an installed web app, online first), ADR-0066 (a page sends
+only the pieces the phone lacks), ADR-0069's «the web stays drawn by the server» (its option A for
+the phone stays: Capacitor, PGlite on OPFS in a worker), DT-60, DT-62.
+
+## Context
+His W-187 asked for an app «molto più responsiva e veloce», on the phone and in the browser, over
+the same code; W-190 for the whole project thought again. Phase 2 of the rethink weighed three
+designs and he took design 2 (Q-521 (a), 13 Dec). Measured: a tap today costs about 350 ms of server
+work and answers a whole page (ADR-0066); a write in PGlite on OPFS in a worker on his S22 costs
+5,7 ms, a start 0,74–0,97 s, 0 rows lost in 12 hard kills, the store kept across an emptied cache, an
+update and a restart (ADR-0069 trials 1 and 2). The web shell is 35 server pages and 117 actions
+(3.242 lines); 35 pages would be written twice if the phone got its own client pages beside them.
+The invariants stay: logged data is never lost (a dump outside Neon, a drilled restore), isolation
+per user at `core`'s data boundary, totals computed on read, no budget (Vercel Hobby, Neon free).
+
+## Options considered
+### A. One client app holding his data (design 2)
+- `packages/app` runs `core` on PGlite (OPFS, in a worker) in both shells — the browser and
+  Capacitor. Every verb writes on the device and adds its command to an outbox in the same
+  transaction; one server route replays the commands through the same `core` door on Neon (a
+  device + command id makes a repeat harmless) and answers what changed since the device's mark.
+- Pros: a tap is a local write and a redraw (the bound of a tap); works without network; each page
+  written once; the actions, held pieces and kept reads go (about 4.150 lines); Neon is read only for
+  changes, not for every page (W-182's transfer).
+- Cons: the desktop browser's OPFS not tried yet; a new device loads his data once (4,9 s on the
+  phone); a browser's storage cleared before its outbox left loses those writes; two databases
+  must stay equal — proven only by a random-input test.
+### B. The server draws the pages, cleaned inside (design 1)
+- Pros: least risk; nothing changes how data moves.
+- Cons: a tap stays about 350 ms of server work; the phone app writes its 35 pages a second time.
+### C. As A, and the commands are kept for ever as the truth (design 3)
+- Pros: a full history; merges by replay.
+- Cons: his tables become projections: the export, the dump and the restore drill redone; one
+  person with one phone does not need the history (the outbox is the log until the server has it).
+
+## Decision
+**A.** It is the only one that reaches the bound of a tap (one local write and a redraw), and it is
+ADR-0069's own consequences taken to the end: a screen is a pure piece, every action a `core` verb
+both shells bind. The server stays the copy of record, dumped daily (ADR-0003).
+Built by the path of the rethink's proposal «Phase 3's hands»: the doors in `core` first (steps
+3–5), then the app and its sync (step 6), then one place at a time (steps 7–9), the server reduced
+to auth, sync, health and tempi last (step 10).
+**Before step 6 builds on it:** OPFS in a worker in his desktop Chrome meets ADR-0069's pass lines
+(a start ≤ 1 s, a write ≤ 50 ms, 0 saved rows lost, 0 failed opens), and the sync's random-input
+test gives equal databases under losses, repeats and reorders.
+**Tripwire:** a write he made is not on the server a day later, once; or the desktop trial fails
+→ the browser stays drawn by the server (B for the web, A for the phone), decided again.
+
+## Consequences
+- `core` takes its database and owner as arguments (it does), every write is a verb with its undo
+  and its command (step 4), an insert may be given its id (the ids are random uuids already).
+- New: `packages/app`, the worker, the outbox table, the sync route, the first load, a contract
+  test run on both databases, a lint rule keeping `next` out of `core`, the kit and the app.
+- Goes, step 10: the 117 actions, 103 `revalidatePath`, `core/held.ts`, kit `held.ts`,
+  `core/db/conditional.ts`, `kept.ts`, `store.ts`, `_server/held.ts`, `reads-store.ts`.
+- DT-60 becomes «his data lives on each device he uses and on the server; the server's is the copy
+  of record»; DT-62 goes; DT-64 (the timings) stays.
+- Undo: before step 6, write another letter on Q-533; after, revert the steps one by one (git); no
+  data moves until step 8's migration.
+
+## What I learned
+<!-- developer: write 1–3 sentences in your own words -->
