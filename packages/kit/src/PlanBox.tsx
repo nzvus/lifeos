@@ -387,6 +387,10 @@ export type PlanHalves = {
   panel: (picked: string | null) => ReactNode;
 };
 
+/** A row of tiles picked: the tile tapped, or none when it was the lit one (Q-194 (a), ADR-0068). */
+export const nextPick = (lit: string | undefined, tapped: string): string | undefined =>
+  tapped === lit ? undefined : tapped;
+
 export function PlanBox({
   entry,
   stati,
@@ -598,7 +602,9 @@ export function PlanBox({
             <VariantRow
               items={vs.map(variantTile)}
               on={key}
-              onPick={setKey}
+              // a tap on the lit marca shows the cibo's own, its marche's mean (ADR-0068, W-188),
+              // as a tap on the lit confezione shows its marca's (Q-194 (a))
+              onPick={(k) => setKey(nextPick(key, k))}
               {...(onAddVariant ? { onAdd: onAddVariant } : {})}
               words={{
                 row: variantsLabel,
@@ -612,7 +618,7 @@ export function PlanBox({
             <VariantRow
               items={v.children.items}
               on={pickedChild?.key}
-              onPick={(k) => setChild(k === pickedChild?.key ? "" : k)}
+              onPick={(k) => setChild(nextPick(pickedChild?.key, k) ?? "")}
               {...(v.children.onAdd ? { onAdd: v.children.onAdd } : {})}
               words={v.children.words}
               kind="packs"

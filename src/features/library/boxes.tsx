@@ -451,6 +451,7 @@ export function FoodPlanBox({
     [reset],
   );
   const own = view?.food;
+  const isHeld = (field: string) => own?.held?.includes(field) ?? false;
   const unit = r.unit === "ml" ? "ml" : "g";
   // what it is when bought, set whole from its lock's chips (W-166; Q-456 (a))
   const buy =
@@ -660,6 +661,17 @@ export function FoodPlanBox({
       return onEdit(type, id, FIELD[key] ?? key, n);
     };
   }
+  // the cibo's own with marche: a field they hold is theirs, refused here (ADR-0068, W-188)
+  function ownSaver(): Save | undefined {
+    const save = saver("food", r.foodId);
+    return (
+      save &&
+      ((key, n) =>
+        isHeld(estimateField(key) ?? FIELD[key] ?? key)
+          ? Promise.resolve(foodWords.brands.held)
+          : save(key, n))
+    );
+  }
   function estimate(id: string | undefined, key: string, n: number) {
     const f = estimateField(key);
     return f && onEstimate && id ? onEstimate(id, f, n) : null;
@@ -689,16 +701,14 @@ export function FoodPlanBox({
           : {})}
         // everything by slot key, through the one door (PAT-108, Q-75 (a))
         {...planBox("food", {
-          misure: own
-            ? { slot: "nutrients", ...misure(own, saver("food", r.foodId)) }
-            : waiting,
+          misure: own ? { slot: "nutrients", ...misure(own, ownSaver()) } : waiting,
           facts: bySlot([
             ...usualFacts(r.usual, unit, saver("food", r.foodId)),
             ...marked(
               facts(
                 r.values,
                 cents !== undefined ? cents / 10 : null,
-                saver("food", r.foodId),
+                ownSaver(),
                 ps.flatMap((p) => p.packs ?? []),
                 groupFact,
               ),
@@ -734,7 +744,10 @@ export function FoodPlanBox({
                 own.usedIn,
                 unit,
                 onEstimate && r.foodId
-                  ? (f, n) => onEstimate(r.foodId!, f, n)
+                  ? (f, n) =>
+                      isHeld(f)
+                        ? Promise.resolve(foodWords.brands.held)
+                        : onEstimate(r.foodId!, f, n)
                   : undefined,
               ),
             }

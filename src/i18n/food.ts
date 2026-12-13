@@ -46,6 +46,8 @@ export const food = {
       ofStarch: (pct: number) => pct.toLocaleString("it-IT") + " % dell'amido",
     },
     none: "Nessuna marca: si registra l’ingrediente.",
+    /** A field of a cibo its marche hold, typed on the cibo (ADR-0068): refused, why. */
+    held: "È la media delle marche: si cambia su una marca.",
     list: "Le marche",
     add: "+ Marca",
     /** «+» on the box's marche row (§197): its field, and why it was refused. */
@@ -320,5 +322,7 @@ export const originWord = (source: string): string => {
   const s = source.toLowerCase();
   // an estimate names its tables but is a guess or a nearest match: «stima» (VIS-23, his Q-54)
   if (s.startsWith("estimate")) return "stima";
+  // a cibo's field read from n of its marche (ADR-0068, Q-512 (a))
+  if (s.startsWith("brands:")) return "media di " + s.slice(7) + " marche";
   return ORIGIN[s] ?? (s.includes("usda") ? "USDA" : "stima");
 };

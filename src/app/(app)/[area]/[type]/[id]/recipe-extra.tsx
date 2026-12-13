@@ -46,6 +46,7 @@ export const recipeExtra: Build = async (db, owner, id) => {
       const f = by.get(l.key);
       return f?.foodId ? [f.foodId] : [];
     }),
+    foods,
   );
   const box = mealBox(recipe, by, { targets, micros, estimates, weights });
   const cost = mealCost(box.details);

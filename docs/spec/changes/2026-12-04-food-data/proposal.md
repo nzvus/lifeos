@@ -581,6 +581,56 @@ E, F — nothing to write. **Dry-run again** (same export, `q302/dry-apply.ts`),
 93 → 214 (106 + 15; the letters' confezioni +16, one of them Uova's 4 Nov price from part 3), the
 crema's marca «Esselunga», every other count as above; the second run changed nothing.
 
+## §9 A cibo's values against its marche — Q-512 (a), ADR-0068 (13 Dec, planned)
+**His words:** W-188 and his answer (BACKLOG Done, Q-512). **Reading list** (searched: «marca»,
+«product», «lineEstimates», «per100», ADR-0055, FD-01, FD-07, FD-08, memory cibo-box-two-branches,
+micros-computed-on-read, value-where-the-line-reads): ADR-0055 «The rules» («Values resolve format ›
+product › food, field by field»); FD-07 («a food line copies the resolved values»: kcal and macros a
+snapshot); `core/food/kinds.ts` `lineEstimates` («its marca's own for each field it has, else its
+cibo's»); `core/food/catalog.ts` `estimateRows`, `readFoodEstimates`, `readEstimateSources`,
+`readFoodChoices`, `packed`; `core/verbs` `readValues`; `core/catalog/item-values.ts`.
+**Found 13 Dec:** the add already applies the rule — `readFoodChoices` → `choices.ts` `brandMean`
+(weighted by his use, ADR-0060), so a cibo logged with no marca takes its marche's mean; FD-02's old
+«dormant» was stale. The flaw is the other readers, which read the cibo's own stored value.
+**Plan:** (1) no new function: `brandMean` everywhere; a test on the milk (cibo 2.000, one marca 120 →
+120) and a random-input test, each reader against `choices.ts`'s result on the same items (floors 5).
+The weights: from the choices a page already holds (Oggi and the Elenco read them), never a new read;
+a reader with none is named. (2) each reader above adds its foods' marche to the rows it already selects (the
+same statement, `parent_id` in the asked ids) and applies (1) — no new query. (3) the cibo's box:
+«media di n marche» (n > 1), a field a marca holds read-only there. (4) **floors, his condition:**
+before and after on his export, one script (`LIFEOS/review/2026-12-13/marche/`): each reader's
+statements (equal: the ceiling in `reads.db.test.ts`), rows and bytes read, ms median of 10 warm
+runs; a page's bytes sent. A row that grows is a gap named, with its next cut (the mean inside SQL).
+(5) the righe that move: their micros per day, before | after, listed in the PR (the 38 without a
+marca and every riga where a cibo's own differed). **Not decided by this:** C (one level for one
+marca) stays ADR-0055's tripwire, unasked.
+**Built 13 Dec, slice 1 (#567):** `overBrands` (`core/food/brands.ts`, pure; the milk test and a
+random-input test of 300 cibi) inside `estimateRows`: `readFoodEstimates` and `readEstimateSources`
+take the page's `choices` (each marca, its cibo, its uses = the weight, as the add's), so the
+statement is the same one as before and no read is added; `/voce/<id>` has no choices and passes
+none (its cibi read their own; rule 12, session 11). **On his export** (`lifeos-2026-12-13.json`,
+`LIFEOS/review/2026-12-13/marche/`, `compare.py`, before5 | after11): Oggi's estimate read, 203 ids,
+**8,5 → 8,1 ms** median of 10 warm runs (PGlite), one statement both, 4.311 rows both, 55.841 →
+55.840 bytes; 3 fields on 3 cibi moved (**the milk's Ca 2.000 → 120**, a vitC 17,6 → 23, a fat_n3
+9,6 → 9,9); **0 of 1.804 righe** moved (every riga on those cibi carries its marca). Two tries
+dropped, each measured: the marche by a second test in SQL (the parent on the join +2,4 ms; as a
+subquery +1,8). **Twin named (not built):** the add's mean (`choices.ts`) still counts his no-marca
+righe as one more marca and covers kcal and macros only — on his export 1 of 82 cibi with marche
+has no-marca uses in 90 days and no macro of it differs: nothing moves today; next cut, `foodChoices`
+through the same rule. **Next:** step 3, the cibo's box («media di n marche», a field a marca holds
+read-only), its photos before | after (Stop B). Built with slice 1: `originWord` says «media di n
+marche» for a field read from n marche (his Q-512 (a) words).
+**Step 3 built 13 Dec (#567, draft):** the kit's `nextPick` (`PlanBox.tsx`): a tap on the lit marca
+shows the cibo's own, its marche's mean, as a tap on the lit confezione shows its marca (Q-194 (a);
+one rule for both rows); on that view the fields its marche hold (`held`: kcal and the label's
+values, and each estimate a marca holds) refuse an edit with «È la media delle marche: si cambia su
+una marca.». Shot on his Noci (`LIFEOS/review/2026-12-13/marche/box/`). Not seen: the refusal on
+screen (tests do not reach the box's savers). **Q-513 (c)** (his 13 Dec, after (a) was built: «quando deseleziono una marca compare la media e
+basta»): no tile and no word; the un-pick tap shows the mean. **Refused:** the «Media» tile. Seen on
+his Noci: the mean at 713 kcal with no marca lit (`marche/box/media-Noci-360.png`), and a held field
+refused there — NOVA and the protein typed, kept in their field with «È la media delle marche: si
+cambia su una marca.» (`held-refused-360.png`).
+
 ## Not in this change (yet)
 Q-302 (a) the gaps' migration (its own §, his «migrate v2»); the delete list (his numbers).
 

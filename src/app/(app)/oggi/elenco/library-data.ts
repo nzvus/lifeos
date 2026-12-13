@@ -14,6 +14,7 @@ import {
   readFoodChoices,
   readEstimateSources,
   readFoodEstimates,
+  OVER_BRANDS,
   readRecipeChoices,
   readPacks,
   type Pack,
@@ -34,7 +35,12 @@ import { ciboStati } from "../day-brands";
 import { presetChoices } from "@/core/food/choices";
 import { originWord } from "@/i18n/food";
 import { ingredientGroups, pastoKin, type KinLink } from "@/features/library/kin";
-import { weighed, type FoodChoice, type RecipeChoice } from "@/core/food/choices";
+import {
+  SNAPSHOT_FIELDS,
+  weighed,
+  type FoodChoice,
+  type RecipeChoice,
+} from "@/core/food/choices";
 import { markedBy, preferredIds, USE_RULE, type UseRule } from "@/core/catalog/disused";
 import { disusedFood, preferredFood } from "@/core/food/disused";
 import { readArchived, type Archived } from "@/core/catalog/archived";
@@ -276,9 +282,25 @@ export async function readLibrary(
           .filter(([, x]) => Number.isFinite(x)),
       ),
     );
+    // with marche, its kcal and label values are their mean, and each estimate one of them holds
+    // (ADR-0068): read-only on the cibo
+    const held =
+      refs && r.products?.length
+        ? [
+            ...new Set([
+              ...SNAPSHOT_FIELDS,
+              ...r.products.flatMap((p) =>
+                Object.keys(refs.estimates.get(p.id ?? "") ?? {}).filter((f) =>
+                  OVER_BRANDS.has(f),
+                ),
+              ),
+            ]),
+          ]
+        : null;
     return {
       food: {
         data: own.data,
+        ...(held ? { held } : {}),
         ...(own.nova ? { nova: own.nova } : {}),
         ...(used.length ? { usedIn: used } : {}),
         ...(odd.length ? { doubts: odd } : {}),
@@ -593,8 +615,8 @@ export async function readJudgeRefs(
   const [targets, micros, estimates, from] = await Promise.all([
     readTargetsFor(db, owner, today, today, clock),
     readMicroTargets(db, owner, today),
-    readFoodEstimates(db, owner, ids),
-    sources ? readEstimateSources(db, owner, ids) : Promise.resolve(new Map()),
+    readFoodEstimates(db, owner, ids, foods),
+    sources ? readEstimateSources(db, owner, ids, foods) : Promise.resolve(new Map()),
   ]);
   return {
     targets,

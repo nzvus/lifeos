@@ -176,7 +176,7 @@ export async function DayPage({
   const choices = food ? await readFoodChoices(db, owner, today) : [];
   // the day's lines' estimates and every cibo's (for the reference, §325), in one read
   const ids = [...new Set([...days.flatMap(foodIds), ...choiceIds(choices)])];
-  const kinds = await readFoodEstimates(db, owner, ids);
+  const kinds = await readFoodEstimates(db, owner, ids, choices);
   // the two below read nothing and take no clock: kept by their inputs alone (DT-63, task 5b)
   const refIn = { foods: valueInputs(choices), kinds, targets, micros };
   const valueRef = await kept(db, owner, "valueRef", refIn, async () =>

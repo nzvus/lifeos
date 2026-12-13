@@ -35,6 +35,7 @@ import {
   weighed,
 } from "./choices";
 import { acrossBrands } from "./across-brands";
+import { overBrands, type BrandChoice, type EstimateRow } from "./brands";
 import { COMPOUND_FIELDS } from "./compounds";
 import { EDIBLE_FIELD } from "./edible";
 import { eatenWith, NAME_FIELD, OWN_FACTOR_FIELDS, START_FIELD } from "./states";
@@ -568,15 +569,37 @@ export function savedEstimates(
   return out;
 }
 
-/** The estimate rows of some items, the fields asked (kinds, micros…), with their source. */
+/** The fields a cibo reads from its marche (ADR-0068): every number of a kind, micro or compound. */
+export const OVER_BRANDS: ReadonlySet<string> = new Set([
+  ...KIND_FIELDS,
+  ...MICRO_FIELDS,
+  ...COMPOUND_FIELDS,
+]);
+
+/**
+ * The estimate rows of some items, the fields asked (kinds, micros…), with their source; a cibo
+ * with live marche reads their values (ADR-0068, `overBrands`). The marche, their cibo and their
+ * uses (the weight) come from `choices`, the page's own (`readFoodChoices`): no new read, no
+ * second test in the statement (floors: on his Oggi either cost 1–2 ms on 8,6).
+ */
 async function estimateRows(
   db: Db,
   owner: Owner,
   itemIds: readonly string[],
   fields: readonly string[],
+  choices: readonly BrandChoice[],
 ) {
-  if (itemIds.length === 0) return [];
-  return db
+  if (itemIds.length === 0)
+    return { values: new Map(), sources: new Map(), names: new Map<string, string>() };
+  const asked = new Set(itemIds);
+  const cibo = new Map(
+    choices.flatMap((c) =>
+      c.productId && c.foodId && asked.has(c.foodId)
+        ? [[c.productId, c.foodId] as const]
+        : [],
+    ),
+  );
+  const rows = await db
     .select({
       itemId: catalogValues.itemId,
       field: catalogValues.field,
@@ -590,58 +613,80 @@ async function estimateRows(
     .where(
       and(
         ownedBy(catalogValues, owner),
-        inArray(catalogValues.itemId, [...new Set(itemIds)]),
+        inArray(catalogValues.itemId, [...new Set([...asked, ...cibo.keys()])]),
         inArray(catalogValues.field, [...fields]),
       ),
     );
+  const text = new Set([FIBRE_TYPES, "group", START_FIELD]);
+  const est: EstimateRow[] = rows.map((r) => ({
+    itemId: r.itemId,
+    field: r.field,
+    value: (text.has(r.field) ? r.text : r.num) || null,
+    source: r.source,
+    parentId: cibo.get(r.itemId) ?? null,
+  }));
+  const names = new Map(rows.map((r) => [r.itemId, r.name]));
+  const uses = new Map(
+    choices.flatMap((c) => (c.productId ? [[c.productId, c.uses] as const] : [])),
+  );
+  return { ...overBrands(est, [...asked], OVER_BRANDS, uses), names };
 }
 
-/** The estimates of these foods (core/food/kinds and micros) and their compounds, by food: for the lines of a day. */
+/**
+ * The estimates of these foods (core/food/kinds and micros) and their compounds, by food: for the
+ * lines of a day. A cibo with marche reads their values (ADR-0068), from the page's `choices`.
+ */
 export async function readFoodEstimates(
   db: Db,
   owner: Owner,
   itemIds: readonly string[],
+  /** The page's choices: each marca, its cibo and its uses (ADR-0068). */
+  choices: readonly BrandChoice[],
 ): Promise<Map<string, Record<string, string>>> {
-  const out = new Map<string, Record<string, string>>();
-  const rows = await estimateRows(db, owner, itemIds, [
-    ...KIND_FIELDS,
-    FIBRE_TYPES,
-    ...MICRO_FIELDS,
-    ...COMPOUND_FIELDS,
-    // the share eaten of what he weighs, so a line's estimates are per 100 g weighed (FD-09)
-    EDIBLE_FIELD,
-    // The food's group, for a meal's variety (E7 FOOD v2).
-    "group",
-    // how the cibo is bought, his own (W-141 M2)
-    START_FIELD,
-    // its own factors per stato, for a riga's saved stati (Q-331 (a), Q-332 (a))
-    ...OWN_FACTOR_FIELDS,
-  ]);
-  for (const r of rows) {
-    const v =
-      r.field === FIBRE_TYPES || r.field === "group" || r.field === START_FIELD
-        ? r.text
-        : r.num;
-    if (v) out.set(r.itemId, { ...out.get(r.itemId), [r.field]: v });
-  }
+  const { values: out, names } = await estimateRows(
+    db,
+    owner,
+    itemIds,
+    [
+      ...KIND_FIELDS,
+      FIBRE_TYPES,
+      ...MICRO_FIELDS,
+      ...COMPOUND_FIELDS,
+      // the share eaten of what he weighs, so a line's estimates are per 100 g weighed (FD-09)
+      EDIBLE_FIELD,
+      // The food's group, for a meal's variety (E7 FOOD v2).
+      "group",
+      // how the cibo is bought, his own (W-141 M2)
+      START_FIELD,
+      // its own factors per stato, for a riga's saved stati (Q-331 (a), Q-332 (a))
+      ...OWN_FACTOR_FIELDS,
+    ],
+    choices,
+  );
   // the cibo's name, for the factors a study measured on that very food (Q-449 (a)): no new read
-  for (const r of rows) if (out.has(r.itemId)) out.get(r.itemId)![NAME_FIELD] = r.name;
+  for (const [id, v] of out) v[NAME_FIELD] = names.get(id)!;
   return out;
 }
 
 /**
  * Where each kind's and micro's number comes from, by item and field (his §224): the source the
- * value was stored with («typed», «off», «ciqual»…), for the cibo's box to say beside it.
+ * value was stored with («typed», «off», «ciqual»…), for the cibo's box to say beside it; a cibo's
+ * field read from its marche: the marca's, or «brands:n» (ADR-0068).
  */
 export async function readEstimateSources(
   db: Db,
   owner: Owner,
   itemIds: readonly string[],
+  choices: readonly BrandChoice[],
 ): Promise<Map<string, Record<string, string>>> {
-  const out = new Map<string, Record<string, string>>();
-  const rows = await estimateRows(db, owner, itemIds, [...KIND_FIELDS, ...MICRO_FIELDS]);
-  for (const r of rows) out.set(r.itemId, { ...out.get(r.itemId), [r.field]: r.source });
-  return out;
+  const { sources } = await estimateRows(
+    db,
+    owner,
+    itemIds,
+    [...KIND_FIELDS, ...MICRO_FIELDS],
+    choices,
+  );
+  return sources;
 }
 
 /**

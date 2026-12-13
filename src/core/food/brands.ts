@@ -59,3 +59,79 @@ export function brandMean(brands: readonly Brand[]): BrandMean | null {
   }
   return { per100, spread, uncertain, brands: brands.length };
 }
+
+/** An estimate row as a reader selects it, with the item's cibo when it is a live marca. */
+export type EstimateRow = {
+  itemId: string;
+  field: string;
+  value: string | null;
+  source: string;
+  /** Set on a live marca's row: its cibo. */
+  parentId: string | null;
+};
+
+type Held = { per100: Record<string, string>; from: Record<string, string> };
+
+/**
+ * ADR-0068 (W-188, Q-512 (a)): a cibo with live marche reads, for each of `fields`, the mean of
+ * the marche that hold it (`brandMean`, weighted by `uses` per marca; one marca: its value); its
+ * own stored value only for a field no marca holds, and for a cibo with no marca. The source of
+ * such a field: the marca's when one holds it, else «brands:n» (a mean of n). Only the asked ids
+ * come out. Pure.
+ */
+export function overBrands(
+  rows: readonly EstimateRow[],
+  asked: readonly string[],
+  fields: ReadonlySet<string>,
+  uses: ReadonlyMap<string, number> = new Map(),
+): {
+  values: Map<string, Record<string, string>>;
+  sources: Map<string, Record<string, string>>;
+} {
+  const values = new Map<string, Record<string, string>>();
+  const sources = new Map<string, Record<string, string>>();
+  const marche = new Map<string, Map<string, Held>>();
+  // filled in place: a copy per row costs more than the query (floors, his Oggi)
+  const at = (m: Map<string, Record<string, string>>, id: string) => {
+    let o = m.get(id);
+    if (!o) m.set(id, (o = {}));
+    return o;
+  };
+  for (const r of rows) {
+    if (r.value !== null) at(values, r.itemId)[r.field] = r.value;
+    at(sources, r.itemId)[r.field] = r.source;
+    if (r.parentId && fields.has(r.field) && r.value !== null) {
+      const of = marche.get(r.parentId) ?? new Map<string, Held>();
+      const m = of.get(r.itemId) ?? { per100: {}, from: {} };
+      m.per100[r.field] = r.value;
+      m.from[r.field] = r.source;
+      of.set(r.itemId, m);
+      marche.set(r.parentId, of);
+    }
+  }
+  const want = new Set(asked);
+  for (const [cibo, of] of marche) {
+    if (!want.has(cibo)) continue;
+    const list = [...of.entries()];
+    const mean = brandMean(
+      list.map(([id, m]) => ({ per100: m.per100, uses: uses.get(id) ?? 0 })),
+    )!;
+    values.set(cibo, { ...values.get(cibo), ...mean.per100 });
+    const from: Record<string, string> = {};
+    for (const f of Object.keys(mean.per100)) {
+      const have = list.filter(([, m]) => m.per100[f] !== undefined);
+      from[f] = have.length === 1 ? have[0]![1].from[f]! : "brands:" + have.length;
+    }
+    sources.set(cibo, { ...sources.get(cibo), ...from });
+  }
+  for (const id of [...values.keys()]) if (!want.has(id)) values.delete(id);
+  for (const id of [...sources.keys()]) if (!want.has(id)) sources.delete(id);
+  return { values, sources };
+}
+
+/** A choice as the estimate readers take it: a marca, its cibo, its uses (ADR-0060, ADR-0068). */
+export type BrandChoice = {
+  foodId: string | null;
+  productId: string | null;
+  uses: number;
+};

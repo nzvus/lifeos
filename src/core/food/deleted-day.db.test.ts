@@ -57,7 +57,7 @@ describe("a day with its cibo deleted reads the same (Q-466 (a))", () => {
       lines: day.lines.map((l) => [l.itemId, l.name, l.quantity]),
       items: day.items,
       drawing: day.itemValues,
-      estimates: Object.fromEntries(await readFoodEstimates(db, a, ids)),
+      estimates: Object.fromEntries(await readFoodEstimates(db, a, ids, [])),
     };
   };
 

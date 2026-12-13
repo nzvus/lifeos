@@ -32,6 +32,8 @@ describe("a food's editor", () => {
   let a: Owner;
   let b: Owner;
   let oats: string;
+  /** The page's choices, as every reader of a cibo's values takes them (ADR-0068). */
+  const mine = () => readFoodChoices(db, a, "2026-10-17");
   beforeAll(async () => {
     const t = await createTestDb();
     db = t.db as unknown as Db;
@@ -96,14 +98,28 @@ describe("a food's editor", () => {
     if (typeof m !== "object") throw new Error("not made");
     const before = await setEstimate(db, a, m.id, "vitD", "1.5");
     expect(before).toEqual({ num: null, source: null, confidence: null });
-    expect((await readFoodEstimates(db, a, [m.id])).get(m.id)?.["vitD"]).toBe("1.5000");
-    expect((await readEstimateSources(db, a, [m.id])).get(m.id)?.["vitD"]).toBe("typed");
-    // the cibo keeps its own
-    expect((await readFoodEstimates(db, a, [oats])).get(oats)?.["vitD"]).toBeUndefined();
+    expect(
+      (await readFoodEstimates(db, a, [m.id], await mine())).get(m.id)?.["vitD"],
+    ).toBe("1.5000");
+    expect(
+      (await readEstimateSources(db, a, [m.id], await mine())).get(m.id)?.["vitD"],
+    ).toBe("typed");
+    // the cibo stores none of its own, and reads its marche's (ADR-0068, W-188)
+    expect(
+      (await readFoodEstimates(db, a, [oats], await mine())).get(oats)?.["vitD"],
+    ).toBe("1.5000");
+    expect(
+      (await readEstimateSources(db, a, [oats], await mine())).get(oats)?.["vitD"],
+    ).toBe("typed");
     expect(await setEstimate(db, a, m.id, "kcal", "1")).toBe("field");
     expect(await setEstimate(db, b, m.id, "vitD", "1")).toBe("gone");
     await setEstimate(db, a, m.id, "vitD", null);
-    expect((await readFoodEstimates(db, a, [m.id])).get(m.id)?.["vitD"]).toBeUndefined();
+    expect(
+      (await readFoodEstimates(db, a, [m.id], await mine())).get(m.id)?.["vitD"],
+    ).toBeUndefined();
+    expect(
+      (await readFoodEstimates(db, a, [oats], await mine())).get(oats)?.["vitD"],
+    ).toBeUndefined();
   });
 
   it("a cibo's own factor per stato (Q-336 (a)): on the cibo only, % kept in range", async () => {
@@ -113,10 +129,14 @@ describe("a food's editor", () => {
       confidence: null,
     });
     expect(
-      (await readFoodEstimates(db, a, [oats])).get(oats)?.["stato.lessato.vitC"],
+      (await readFoodEstimates(db, a, [oats], await mine())).get(oats)?.[
+        "stato.lessato.vitC"
+      ],
     ).toBe("60.0000");
     // the cibo's name rides with its estimates, for a study's own factors (Q-449 (a))
-    expect((await readFoodEstimates(db, a, [oats])).get(oats)?.["@name"]).toBeTruthy();
+    expect(
+      (await readFoodEstimates(db, a, [oats], await mine())).get(oats)?.["@name"],
+    ).toBeTruthy();
     const m = await createProduct(db, a, oats, "Coop", {});
     if (typeof m !== "object") throw new Error("not made");
     // a marca's stati are its cibo's
