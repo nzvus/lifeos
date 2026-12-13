@@ -158,7 +158,8 @@ E8, E9; `v2/schema.md`; `v2/migration.md`; `v2/dossiers/data-repair.md`; ADR-000
   only if the gym shows the need. One owner; the invites table stays, several users not now
   (x12). Logic in a framework-free `core/`, feature slices without cross-slice imports, engines
   free of Drizzle, all lint-enforced. [PLAT-06, ADR-0001, ADR-0002, ADR-0019, DATA-16, PROD-20]
-  — Today: built.
+  — Today: built. Decided 13 Dec, not built: a local app beside the web one, the data on the
+  phone (ADR-0069, Q-517 (a); W-187) — this line is rewritten when its two trials pass.
 - **DT-61** No literal values outside tokens (PAT-80) and the string catalogue: UI strings move
   to one catalogue per area (`i18n/`), type by type in phase 4; the glossary test reads it
   (PAT-81; his pick 6 Nov «Catalogo unico»). [DATA-16, ADR-0002, audit ledger-A] — Today: not
