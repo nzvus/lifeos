@@ -1,7 +1,8 @@
 # Change 2026-12-13-names-folders — names and folders (the path's step 2)
 
-**Status:** opened 13 Dec (the path's step 2, Q-528 (a)); plan written, **waits for Q-534…Q-536**
-before task 3; tasks 1–2 need no pick.
+**Status:** opened 13 Dec (the path's step 2, Q-528 (a)); plan written; **his «yc» + «tutto in
+inglese»** (13 Dec) set Q-523 (b), Q-534 (a), Q-535 (b), Q-536 (a); Q-537 (the spec's words) open,
+it waits only for task 6.
 **Zoom:** Z2 (the system's layers and folders) and Z1's words (product.md §3); no screen, no look.
 **ORCA cells:** none — no object, relation, action or attribute changes; the ORCA tables' code
 paths are rewritten by the same map (task 6).
@@ -22,8 +23,11 @@ and `scripts` into words, strings and comments left out):
 - `v1`/`v2` outside the archive: 13 paths (`migrate-v2.yml`, `load-v2-export.ts`, `profilo/da-v1`,
   `convert/fixtures/v1-everything.json`, `cycle.v1.test.ts`, `drizzle/0000_v2_schema.sql`, 4 ADR
   file names, the retire-v1 runbook and change); `V2_PGLITE_DIR` in 14 files;
-- the screens say **«ingrediente»** («Nuovo ingrediente», `i18n/food.ts:24`), as product.md §3
-  («cibo» only the area); the code comments say «cibo» (188): the glossary decides, no question;
+- the stored keys are English but one: his export `(5)` holds 162 key names, only `stati` Italian;
+- Italian inside identifiers (13 Dec, same script, a first list by eye: `words-all.txt`): stati 382,
+  voce 304, voto 222, cibo 188, serie 155, stato 143, pasto 140, marca 106, andamento 85, pasti 79,
+  cibi 76, voci 68, voti 66, elenco 64, stima 60, misure 55, riga 50 … and i18n keys (`salva`,
+  `annulla`, `aggiungi`), test foods (`patate`, `avena`); the whole list is task 3's first output;
 - path references to rewrite: 528 doc lines (outside the archives) and 278 lines in `.claude`,
   `scripts`, `eslint`, `.github`, CLAUDE.md; Vercel builds from the repository root (`vercel.json`,
   no root directory set).
@@ -51,22 +55,31 @@ pixel-compare-before-after, generated-files-edit-the-source, vercel-cli-and-env-
   words.»
 - product.md §3: «Words outside this table fail the glossary test.»
 
+## His words (13 Dec, chat, over Q-534…Q-536, verbatim, whole)
+«yc Ah, en realtà vorrei tutto in inglese.» — Q-523 turns to (b): «English in the code for
+everything, each word mapped once to your Italian in the glossary». Read as (Claude): the code
+(identifiers, file and folder names, the words in comments) all English; the screens stay Italian
+(product.md §3 «UI in Italian»); his words quoted «…» stay verbatim.
+
 ## The plan
-**1. Which words (Q-523 (a), bounded):** the map is **product.md §3's rows, nothing else** — the
-things he logs and keeps and their states: voce, previsto · fatto · saltato, ingrediente, marca,
-formato, pasto salvato, esercizio, scheda, sessione, serie, percorso, tragitto, sonno, pesata,
-stima, voto, fascia, misura, riga, obiettivo. Every other word stays English (fields, nutrients,
-units, programming): a bound a script can check — 0 English twins of a §3 word left in
-identifiers. **Not renamed:** what step 8 deletes (plan, cycle, block, step, recurrence: renaming
-it is work thrown away); Better Auth's `session` (a programming word: the login); strings, JSON
-keys of the export, SQL names, URLs — so his data, his export and every route stay byte-equal.
-**2. The stored keys** (`"meal"`, `"session"`, …) are his data: renaming them is a migration — Q-534.
-**3. The umbrella words** with no §3 row: `catalog` (1.980) and `kind` (2.254) — Q-535.
+**1. Which words (Q-523 (b)):** every Italian word in the code becomes its English one; for
+product.md §3's rows the English is the word the code and his data already use most (voce →
+entry, pasto → meal, scheda → routine, marca → brand, cibo → food, voto → score, serie → set,
+stima → estimate, riga → line, fascia → band, stato → state…), written once as a «code» column of
+§3 (task 6). Bound: 0 Italian words in identifiers outside the screens' strings — a script with a
+word list from i18n's strings and §3 checks it (task 3), not a proof. **Not renamed:** what step 8
+deletes (plan, cycle, block, step, recurrence); strings, JSON keys of the export, SQL names, URLs —
+so his data, his export and every route stay byte-equal. **One word, two ideas:** the gym's
+`session` and Better Auth's login `session`: the login's stays inside `core/auth`, named
+`authSession` where both meet.
+**2. The stored keys** (Q-534 (a)): English already, but `stati` (a pasto's defaults) — renamed in
+step 8's migration; until then the map file says `states` ↔ `stati`.
+**3. The umbrella words** (Q-535 (b)): `catalog` and `kind` stay — English programming words.
 **4. Folders:** `src/core` → `packages/core` (`@lifeos/core`), `packages/kit` stays; `src/app`,
 `src/features`, `src/i18n`, `public`, `next.config` → `shells/web` (the Next app as it is).
 **`packages/model` is not made in step 2** (Claude's, cheap: git undoes it): `core/kinds` reads the
 database and three engines, so a `model` under `core` would break «imports one way»; step 3 makes
-the registry one pure shape and moves it out then. Vercel must build from `shells/web` — Q-536.
+the registry one pure shape and moves it out then. Vercel builds from `shells/web` (Q-536 (a): he changes the Root Directory field when the PR is ready).
 **5. `v1`/`v2` out** (Q-529 (a), Q-530 (a)): the converter (`core/convert`, `profilo/da-v1`,
 `load-export.ts`, the fixture, `cycle.v1.test.ts`) deleted; `migrate-v2.yml` → `migrate.yml`, his
 word «migrate v2» → «migrate» (CLAUDE.md, memories, the hooks that print it); `V2_PGLITE_DIR` →
@@ -77,7 +90,7 @@ archives — a gap `none`: a past record is not renamed.
 **6. The tool and the proof** (floors.md 5): the renamer is TypeScript's own rename (the language
 service, by symbol — a string or another symbol with the same letters is never touched), folders
 by `git mv`. **A correction to the rethink's proof:** «the map's inverse gives the old tree
-byte-equal» cannot hold — the Italian words already exist (voce 304, pasto 140…), so the inverse
+byte-equal» cannot hold — the target words already exist (entry 2.464 beside voce 304…), so the inverse
 is not one-to-one. The proof instead: (i) the replay (`scripts/replay`, task 1) on his export
 `(5)` — every current page's text and data, and his export file, byte-equal before and after;
 (ii) the whole suite on both sides, same count, same results, no test edited by hand (the renamer
@@ -86,8 +99,8 @@ edits test identifiers too: the diff of tests is renames only, checked by script
 
 ## Not in this change
 The registry's shape (step 3); the doors (4, 5); table names and stored keys (step 8's one
-migration, Q-534); any screen word (the screens already say §3's words).
+migration, Q-534 (a)); any screen word (the screens stay Italian).
 
 ## Stop
-None before tasks 1–2; task 3 (words) waits for Q-534 and Q-535; task 4 (folders) for Q-536; the
-outside renames are his commands. One PR, one deploy (row 2).
+None before task 6 (Q-537); the outside renames and Vercel's Root Directory are his commands,
+one at a time. One PR, one deploy (row 2).
