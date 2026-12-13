@@ -94,10 +94,14 @@ local one (W-187), and 5 is in `core`, for both.
    day's text equal to a fresh load; the month shuts after a day is picked, as before
    (`wt/.held-month.mjs`). Test citing PAT-54, DT-62: `packages/kit/src/go.test.tsx`.
    Places: (a) `DateNav` (Oggi; also Piano's week and the old pages that use it), `Swipe`
-   (`RangeNav`: Andamento's period), `PageSwipe`; **still page loads, named:** the dock's tabs
-   (`AppNav`, outside the layout's `Go`), `RangeNav`'s presets and month days, and the app's own
-   `location.assign` (`entry-acts.ts`, `AddThings.tsx`, `DayView.tsx`, `code-band.tsx`: a form's
-   page; `SignOut`: must reload) — one move each, a later slice; (b) nothing drawn changes;
+   (`RangeNav`: Andamento's period), `PageSwipe`; **still page loads, named:** `RangeNav`'s presets and month days (Andamento, an old page:
+   PRD-55), and the app's own `location.assign` (`entry-acts.ts`, `AddThings.tsx`, `DayView.tsx`,
+   `code-band.tsx`: a form's page; `SignOut`: must reload) — one move each, a later slice;
+   **6c** [x] (13 Dec, branch `held-add`) the dock's tabs (`AppNav`, now inside the layout's
+   `Go`): against a full load of the same page in the same build (`speed/t6b/tabs.txt`,
+   `wt/.tabs.mjs`) Oggi 662,7 → 15,7 KB, Piano 24,4 → 5,9, Andamento 217,9 → 74,8, Obiettivi
+   50,5 → 19,7, the Elenco 485,9 → 370 (a first visit, its lists new); each page's text equal to
+   a fresh load, no page error; (b) nothing drawn changes;
    (c) nothing leaves his screen; (d) `page:/oggi/[[...day]]` (its `since`).
    **6b** [x] (13 Dec, same branch) the add's things the same on every day: 8 kinds were new on
    every move (13,5 KB, the acqua's uses 6,4) because each carried the day in its form's link and
