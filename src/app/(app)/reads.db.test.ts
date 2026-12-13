@@ -10,6 +10,7 @@
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Db } from "@/core/db/db";
+import { keptCounts } from "@/core/db/kept";
 import { createTestDb, createTestUser } from "@/core/db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "@/core/identity/owner";
 
@@ -136,7 +137,13 @@ describe("a page's reads stay under its ceiling (PRD-31; reads-baseline.json)", 
         state.memo.clear();
         reads = 0;
         carried.length = 0;
+        keptCounts.computed = 0;
+        keptCounts.kept = 0;
         await settle(await run());
+        // nor is a kept piece computed again (kept.ts, DT-63): nothing it read was written
+        expect(keptCounts.computed, `${route} computed a kept piece again`).toBe(0);
+        // Oggi keeps the add's list and the day's brands (a sessione's views when it has one)
+        if (route === "/oggi") expect(keptCounts.kept).toBe(2);
         // a visit with nothing changed since the last one brings no rows from the database
         // (conditional.ts, W-183): each read is answered by its md5 alone
         expect(carried, `${route} read rows again on a repeat visit`).toEqual([]);

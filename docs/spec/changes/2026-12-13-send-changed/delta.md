@@ -10,3 +10,11 @@
   12 Dec: «dimostrarmi che la velocità… è veramente quella minima… su tutte le aggiunte, su tutte
   le modifiche»; Q-497 (b)] Today: the add's things and a voce's cibi on Oggi (slice 1: a tap
   749 → 221 KB on his 12 Dec); the day's voci, the card, the week, the Elenco and the gym not yet.
+- **DT-63** (domains/data.md, Z5; ADR-0066's «next cut») **A piece is not computed again when
+  nothing it read was written.** WHEN a computation's inputs are its named arguments and what it
+  reads from the database THEN its value is kept with the md5 of each answer it read, and given
+  again while every one of those md5s is the same; WHEN it writes, opens a transaction or has an
+  argument that cannot be told apart by value THEN it is never kept; a kept value is per user.
+  In `core` (`core/db/kept.ts`), so the same for the web app and a local one (W-187). [his W-185;
+  Q-501 (a)] Today: on Oggi the add's list, the day's brands and a sessione's views (slice 5a: a
+  repeat load's compute 290 → 134 ms on his 12 Dec); the day's own scores and the card not yet.

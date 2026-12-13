@@ -11,6 +11,7 @@ import type { Rack } from "@/core/engines/training";
 import "server-only";
 import { energyStrip, F } from "@lifeos/kit";
 import type { Db } from "@/core/db/db";
+import { kept } from "@/core/db/kept";
 import { DOCK_STEPS, DOCK_WATER } from "@/core/account/dock-row";
 import { addDays, localParts, type IsoDate } from "@/core/engines/time";
 import { readRecipeChoices } from "@/core/food/catalog";
@@ -65,7 +66,17 @@ export async function readAddThings(
   judge?: MealRefs,
 ): Promise<{ things: AddThing[]; pins: string[]; rankAt: number }> {
   const ctx = await addContext(db, owner, day);
-  const things = await readThingsOf(db, owner, { day, choices, judge, pins }, ctx);
+  // not computed again while nothing it reads was written (DT-63): every input that is not
+  // a read is named here — the day and today, his cibi, the judge's refs, his pins and
+  // settings; «Adesso»'s minute is the phone's (`rankAt`), outside
+  const { kinds, clock, today, use, rack } = ctx;
+  const things = await kept(
+    db,
+    owner,
+    "addThings",
+    { day, choices, judge, pins, kinds, clock, today, use, rack },
+    () => readThingsOf(db, owner, { day, choices, judge, pins }, ctx),
+  );
   return {
     things,
     pins: pins.map(pinKey),

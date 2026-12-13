@@ -1,0 +1,153 @@
+/**
+ * core/db/kept.ts — a piece is not computed again when nothing it read was written (DT-63,
+ * change 2026-12-13-send-changed task 5; his W-185: «su tutte le aggiunte, su tutte le
+ * modifiche»; W-187: in `core`, for the web and the local app alike).
+ *
+ * `kept(db, owner, name, args, compute)` runs `compute` once and keeps its value with the md5
+ * of every answer it read (conditional.ts `seen`). Asked again with the same name, owner and
+ * arguments, it asks each of those answers' md5 now (`stamp`: no statement at all when the
+ * database's write position has not moved) and, all equal, gives the kept value.
+ *
+ * Why the kept value is the one `compute` would give now — argued, for a `compute` that is
+ * (P1) a function of its arguments and of what it reads through `db`, nothing else: no clock,
+ * no random number, no value cached elsewhere that hides a read. By induction on its reads, in
+ * order: its first statement depends on the arguments alone, so it is the one recorded; its
+ * answer's md5 is equal, so (P2, conditional.ts) the answer is; so the second statement is the
+ * recorded one; and so on to the value. P1 is each caller's to keep: its arguments name every
+ * input, and a write or a transaction inside it makes it `opaque`, never kept. `verify` (every
+ * test database) computes again at each kept answer and throws when the two differ; there the
+ * kept value is frozen, so a caller that changes it throws too.
+ */
+import { createHash } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
+import type { Owner } from "@/core/identity/owner";
+import { readsOf } from "./client";
+import { seen, type Seen, type SeenRead } from "./conditional";
+import type { Db } from "./db";
+
+type Entry = { reads: SeenRead[]; value: unknown };
+const memories = new WeakMap<object, Map<string, Entry>>();
+/** The most values kept per database; the oldest used leave first. */
+const MAX = 32;
+
+/** Counts for a measure: values given from memory, and computed. */
+export const keptCounts = { kept: 0, computed: 0 };
+
+class Unkeyable extends Error {}
+
+/** A value as text, equal only for equal values: a Map, a Set, a Date and a class by name. */
+function text(v: unknown, out: string[]): void {
+  if (v === null || typeof v === "boolean" || typeof v === "string") {
+    out.push(JSON.stringify(v));
+  } else if (typeof v === "number" || typeof v === "bigint" || v === undefined) {
+    out.push(typeof v, String(v));
+  } else if (Array.isArray(v)) {
+    out.push("[");
+    for (const x of v) {
+      text(x, out);
+      out.push(",");
+    }
+    out.push("]");
+  } else if (v instanceof Date) {
+    out.push("D", String(v.getTime()));
+  } else if (v instanceof Map || v instanceof Set) {
+    out.push(v instanceof Map ? "M" : "S");
+    text([...v], out);
+  } else if (typeof v === "object") {
+    const name = (Object.getPrototypeOf(v) as { constructor?: { name?: string } } | null)
+      ?.constructor?.name;
+    out.push(name === "Object" || name === undefined ? "{" : `${name}{`);
+    for (const k of Object.keys(v)) {
+      out.push(JSON.stringify(k), ":");
+      text((v as Record<string, unknown>)[k], out);
+      out.push(",");
+    }
+    out.push("}");
+  } else {
+    // a function or a symbol: what it would do is not in its text
+    throw new Unkeyable();
+  }
+}
+
+/** The key of some arguments, null when one of them cannot be told apart by value. */
+export function keyOf(args: unknown): string | null {
+  const out: string[] = [];
+  try {
+    text(args, out);
+  } catch (e) {
+    if (e instanceof Unkeyable) return null;
+    throw e;
+  }
+  return createHash("md5").update(out.join(""), "utf8").digest("hex");
+}
+
+function freeze<T>(v: T): T {
+  if (v !== null && typeof v === "object" && !Object.isFrozen(v)) {
+    // a Map or a Set stays open: freezing does not close them
+    Object.freeze(v);
+    for (const x of v instanceof Map ? v.values() : Object.values(v)) freeze(x);
+  }
+  return v;
+}
+
+const pass = (to: Seen | undefined, reads: readonly SeenRead[]) => {
+  for (const r of reads) to?.reads.set(`${r.text}|${JSON.stringify(r.params)}`, r);
+};
+
+export async function kept<T>(
+  db: Db,
+  owner: Owner,
+  /** The computation's own name: one per call site. */
+  name: string,
+  /** Every input of `compute` that is not read through `db`. */
+  args: unknown,
+  compute: () => Promise<T>,
+): Promise<T> {
+  const reads = readsOf(db);
+  const hash = reads ? keyOf(args) : null;
+  if (!reads || hash === null) return compute();
+  const key = `${name}|${owner.id}|${hash}`;
+  let memory = memories.get(reads.home);
+  if (!memory) memories.set(reads.home, (memory = new Map()));
+  const outer = seen.getStore();
+  const had = memory.get(key);
+  if (had) {
+    let current = true;
+    for (const r of had.reads) {
+      if ((await reads.stamp(r.text, r.params, r.ctx)) !== r.stamp) {
+        current = false;
+        break;
+      }
+    }
+    if (current) {
+      if (reads.verify) {
+        const now = await seen.run({ reads: new Map(), opaque: false }, compute);
+        if (!isDeepStrictEqual(now, had.value))
+          throw new Error(`kept value differs from the computed one: ${name}`);
+      }
+      memory.delete(key);
+      memory.set(key, had);
+      pass(outer, had.reads);
+      keptCounts.kept += 1;
+      return had.value as T;
+    }
+  }
+  const mine: Seen = { reads: new Map(), opaque: false };
+  const value = await seen.run(mine, compute);
+  keptCounts.computed += 1;
+  memory.delete(key);
+  if (mine.opaque) {
+    if (outer) outer.opaque = true;
+  } else {
+    memory.set(key, {
+      reads: [...mine.reads.values()],
+      value: reads.verify ? freeze(value) : value,
+    });
+    for (const k of memory.keys()) {
+      if (memory.size <= MAX) break;
+      memory.delete(k);
+    }
+  }
+  pass(outer, [...mine.reads.values()]);
+  return value;
+}

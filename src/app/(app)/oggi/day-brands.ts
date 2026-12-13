@@ -5,6 +5,7 @@
  */
 import "server-only";
 import type { Db } from "@/core/db/db";
+import { kept } from "@/core/db/kept";
 import { readPacks, type Pack } from "@/core/food/catalog";
 import { keptNames } from "@/core/food/remove";
 import { weighed as asBought, type FoodChoice } from "@/core/food/choices";
@@ -34,18 +35,42 @@ import { foodScore } from "@/features/day/score";
 import type { Brands } from "@/features/day/EntryRow";
 import type { MealRefs } from "./elenco/meal-box";
 
+/** The day's voci: the cibi on their righe. */
+type DayLines = readonly {
+  lines: readonly {
+    itemId: string | null;
+    productId?: string | null;
+    formatId?: string | null;
+  }[];
+}[];
+
 export async function readDayBrands(
   db: Db,
   owner: Owner,
   date: IsoDate,
-  /** The day's voci: the cibi on their righe. */
-  items: readonly {
-    lines: readonly {
-      itemId: string | null;
-      productId?: string | null;
-      formatId?: string | null;
-    }[];
-  }[],
+  items: DayLines,
+  choices: readonly FoodChoice[],
+  j: MealRefs,
+): Promise<Record<string, Brands[string]>> {
+  // not computed again while nothing it reads was written (DT-63): its inputs are the day,
+  // the ids on its righe, his cibi and the judge's refs, and what it reads; no clock
+  const lines = items.map((i) => ({
+    lines: i.lines.map((l) => ({
+      itemId: l.itemId,
+      productId: l.productId ?? null,
+      formatId: l.formatId ?? null,
+    })),
+  }));
+  return kept(db, owner, "dayBrands", { date, lines, choices, j }, () =>
+    dayBrandsOf(db, owner, date, lines, choices, j),
+  );
+}
+
+async function dayBrandsOf(
+  db: Db,
+  owner: Owner,
+  date: IsoDate,
+  items: DayLines,
   choices: readonly FoodChoice[],
   j: MealRefs,
 ): Promise<Record<string, Brands[string]>> {
