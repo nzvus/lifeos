@@ -8,7 +8,7 @@
 import { isLine } from "@/core/things/things";
 import type { LineFood } from "@/features/add/LineAdd";
 import { readAddThings } from "../../../oggi/add-things";
-import { readFoodsOnOpen } from "./elenco-read";
+import { readFoodsOnOpen } from "./library-read";
 
 export async function lineFoods(): Promise<{ cibi: LineFood[]; rankAt: number }> {
   const { db, owner, today, choices, judge } = await readFoodsOnOpen();

@@ -21,8 +21,8 @@ import { pickSort } from "./Collection";
 import type { FieldOption } from "./Field";
 import { List } from "./List";
 import { VariantChip } from "./VariantRow";
-import { PrepTiles } from "./StatoTiles";
-import type { CriteriaData } from "./Voto";
+import { PrepTiles } from "./PrepTiles";
+import type { CriteriaData } from "./Score";
 import { WORDS } from "./words";
 
 /** An option as the app's tile (Q-292 (a)): its icon, its word, its price, its voto. */

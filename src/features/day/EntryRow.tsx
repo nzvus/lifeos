@@ -5,7 +5,7 @@
  * to the axis it starts on, so the page still scrolls. What happens next (the server, the toast's
  * Undo) is the day's: this component only says which.
  */
-import { useSessionGround, type SetActions } from "./serie-fix";
+import { useSessionGround, type SetActions } from "./set-fix";
 import type { SetPart } from "@/features/training/done-set";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
@@ -25,13 +25,13 @@ import {
   type NutrientsData,
   type PlanAction,
 } from "@lifeos/kit";
-import { usePrepsRows } from "@/features/box/stati-row";
+import { usePrepsRows } from "@/features/box/preps-row";
 import {
   brandOf,
   brandOptions,
   brandPick,
   brandSorts,
-} from "@/features/box/marca-choice";
+} from "@/features/box/brand-choice";
 import type { Brands, OnBrand } from "./brands";
 import type { Thing } from "@/core/things/things";
 import { mealPlan } from "@/features/box/meal";
@@ -50,7 +50,7 @@ import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
 
 import { noteAct, railKey } from "./entry-acts";
-import { useEntryClock, type ClockFor } from "./voce-clock";
+import { useEntryClock, type ClockFor } from "./entry-clock";
 import type { EntryAdvised } from "./advised";
 import type { Details } from "./details";
 import { STATUS_LABEL, type Status } from "./filter";

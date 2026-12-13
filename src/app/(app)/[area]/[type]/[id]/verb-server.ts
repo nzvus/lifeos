@@ -36,12 +36,12 @@ import {
   mealFoodBrand,
   mealFoodPreps,
 } from "./kin-actions";
-import { mealPreps } from "./pasto-stati";
+import { mealPreps } from "./meal-preps";
 import { logNow, removeEntry } from "@/app/(app)/oggi/[[...day]]/actions";
 import { exerciseView } from "./exercise-view";
 import { foodView } from "./food-view";
 import { routineView } from "./routine-view";
-import { lineFoods } from "./line-cibi";
+import { lineFoods } from "./line-foods";
 
 export const VERB_SERVER = {
   run: objectVerb,

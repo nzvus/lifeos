@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ActionRow, PlanBox, slotDoor, type PlanSlot } from "./PlanBox";
 import { cycles, FactRow } from "./FactRow";
-import { Progress, type ProgressData } from "./Andamento";
+import { Progress, type ProgressData } from "./Progress";
 import { Nutrients } from "./Nutrients";
 import { Cube, type CubeData } from "./Cube";
 import { VariantRow } from "./VariantRow";

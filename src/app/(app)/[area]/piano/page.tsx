@@ -5,7 +5,7 @@
  */
 import { notFound } from "next/navigation";
 import { isDomainArea } from "@/features/places";
-import { PlanList } from "./piano-list";
+import { PlanList } from "./plan-list";
 
 export default async function Page({
   params,

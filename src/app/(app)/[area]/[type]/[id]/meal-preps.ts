@@ -5,9 +5,9 @@
  * Elenco judges (`readJudgeRefs`, Q-291 (a)) — so a riga's row of stati is the day's, tile by tile.
  */
 import { readRecipeChoices } from "@/core/food/catalog";
-import type { PrepsOf } from "@/features/box/stati-row";
+import type { PrepsOf } from "@/features/box/preps-row";
 import { foodPreps } from "../../../oggi/day-brands";
-import { readFoodsOnOpen } from "./elenco-read";
+import { readFoodsOnOpen } from "./library-read";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

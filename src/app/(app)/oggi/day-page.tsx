@@ -81,7 +81,7 @@ import {
 import { choiceIds, valueInputs, valueRefOf } from "@/features/day/value";
 import { readPricedDay } from "@/features/day/priced";
 import { weekRhythm } from "@/features/day/rhythm";
-import { readEntryGrown } from "@/features/day/voce-grown-read";
+import { readEntryGrown } from "@/features/day/entry-grown-read";
 import {
   caffeineDoses,
   creatineDose,
@@ -95,7 +95,7 @@ import { DayView } from "@/features/day/DayView";
 import { readDayBrands } from "./day-brands";
 import { HeldDayCard, type CardField } from "@/features/day/HeldDayCard";
 import { dayRows } from "./day-rows";
-import { kindScores } from "./add-voti";
+import { kindScores } from "./add-scores";
 import {
   addWater,
   setDrinkMl,

@@ -15,7 +15,7 @@
 import { useId, useState, type CSSProperties } from "react";
 import { ICONS } from "./icons.generated";
 import { useWidth } from "./width";
-import { ScoreAsk } from "./VotoAsk";
+import { ScoreAsk } from "./ScoreAsk";
 import { F, MET as MET100, PART as PART100 } from "./format";
 
 /** The fasce on 0–1, the scale every score here is on. */

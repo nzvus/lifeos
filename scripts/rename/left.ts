@@ -55,7 +55,22 @@ for (const f of files) {
   };
   visit(sf);
 }
-let names = 0;
+// a code file's own name is a name too (a folder under src/app is an address: it stays Italian;
+// `open-meteo` is the weather service's own name)
+const KEPT_FILES = new Set(["open-meteo"]);
+const badFiles = files.filter((f) => {
+  const stem = f
+    .split("/")
+    .at(-1)!
+    .replace(/\.[^]*$/, "");
+  const en = stem
+    .split(/([-_.])/)
+    .map((w) => (/^[A-Za-zà-ÿ]+$/.test(w) ? english(w) : w))
+    .join("");
+  return en !== stem && !KEPT_FILES.has(stem);
+});
+for (const f of badFiles) console.log(`an Italian file name: ${f}`);
+let names = badFiles.length;
 let keys = 0;
 const all = process.argv.includes("--all");
 for (const [f, e] of [...by].sort((a, b) => b[1].names.size - a[1].names.size)) {

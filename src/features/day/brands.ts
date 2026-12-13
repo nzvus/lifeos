@@ -1,6 +1,6 @@
 /** Each cibo's marche, packs and stati on a day's righe, by cibo id (Q-238 (a)): a line's drop-down. */
-import type { BrandChoices } from "@/features/box/marca-choice";
-import type { PrepsOf } from "@/features/box/stati-row";
+import type { BrandChoices } from "@/features/box/brand-choice";
+import type { PrepsOf } from "@/features/box/preps-row";
 
 export type Brands = Readonly<
   Record<

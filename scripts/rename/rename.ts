@@ -74,6 +74,8 @@ const host: ts.LanguageServiceHost = {
     return t === undefined ? undefined : ts.ScriptSnapshot.fromString(t);
   },
   getCurrentDirectory: () => root,
+  // `Glyph.tsx` and `glyph.ts` are two files: without this TypeScript folds case and joins them
+  useCaseSensitiveFileNames: () => true,
   getDefaultLibFileName: (o) => ts.getDefaultLibFilePath(o),
   fileExists: ts.sys.fileExists,
   readFile: ts.sys.readFile,

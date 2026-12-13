@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { known, preparationsFor, PREPS, prepsFor, touches } from "@/core/food/states";
 import { factorsBy } from "@lifeos/kit";
-import { changesOf, RICETTA, tileTouches, prepsTiles, type PrepsOf } from "./stati-row";
+import { changesOf, RICETTA, tileTouches, prepsTiles, type PrepsOf } from "./preps-row";
 
 const boiled = PREPS.find((s) => s.key === "lessato")!;
 const opt = (s: typeof boiled, group: string) => ({

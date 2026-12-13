@@ -41,14 +41,14 @@ import {
   type BoxEntry,
 } from "@lifeos/kit";
 import { ActionSample } from "./action-sample";
-import { ProgressSample } from "./andamento-sample";
+import { ProgressSample } from "./progress-sample";
 import { EditSections } from "./edit-sections";
 import { BarcodeSample } from "./barcode-sample";
 import { ListHeadSample } from "./listhead-sample";
 import { AddTileSection } from "./addtile-sample";
 import { CollectionSection } from "./collection-sample";
 import { ChoiceListSection } from "./choicelist-sample";
-import { PrepsSection } from "./stati-sample";
+import { PrepsSection } from "./preps-sample";
 import { ListSection } from "./list-sample";
 import { KinSample } from "./kin-sample";
 import { PacksSample } from "./packs-sample";

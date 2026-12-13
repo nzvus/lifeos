@@ -16,7 +16,7 @@ import type { ReactNode } from "react";
 import { Glyph } from "./Glyph";
 import { HoldHead } from "./HoldHead";
 import type { GlyphOf } from "./glyph";
-import { Score, ScoreBars, type CriteriaData } from "./Voto";
+import { Score, ScoreBars, type CriteriaData } from "./Score";
 import { F, MET, PART, type State } from "./format";
 
 export type BoxEntry = {

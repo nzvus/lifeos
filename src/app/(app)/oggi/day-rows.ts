@@ -41,9 +41,9 @@ import {
 } from "@/features/day/score";
 import { sessionGrown, type Grown } from "@/features/day/session-grown";
 import type { readSessionViews } from "@/features/training/session-score";
-import { entryFace } from "@/features/day/voce-face";
-import { rowValue } from "@/features/day/voce-grown";
-import { entryGrownOf, type EntryGrownData } from "@/features/day/voce-grown-read";
+import { entryFace } from "@/features/day/entry-face";
+import { rowValue } from "@/features/day/entry-grown";
+import { entryGrownOf, type EntryGrownData } from "@/features/day/entry-grown-read";
 import type { DayPlan } from "@/core/plans";
 
 /** A meal's score on its box, when it has one (exactOptionalPropertyTypes: no `score: undefined`). */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brandOf, brandOptions, brandPick } from "./marca-choice";
+import { brandOf, brandOptions, brandPick } from "./brand-choice";
 
 /** `F` writes a no-break space before a unit. */
 const plain = (t: string | undefined) => t?.replace(/\u00a0/g, " ");

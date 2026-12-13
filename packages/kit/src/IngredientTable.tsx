@@ -14,10 +14,10 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import type { CriteriaData } from "./Voto";
+import type { CriteriaData } from "./Score";
 import { RowScore } from "./Box";
 import { ChoiceList, type ChoiceOption, type ChoiceSort } from "./ChoiceList";
-import { factorsBy } from "./StatoTiles";
+import { factorsBy } from "./PrepTiles";
 import { Glyph } from "./Glyph";
 import { PRICE_LIT, usePartLight } from "./part-light";
 import { dragShift, type Drag } from "./swipe-axis";

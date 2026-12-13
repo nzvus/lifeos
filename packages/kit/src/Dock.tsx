@@ -16,7 +16,7 @@
 import type { ReactNode } from "react";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
-import { MeasureNumber } from "./MisuraNumber";
+import { MeasureNumber } from "./MeasureNumber";
 import { StepEnds } from "./Stepper";
 
 export type DockChip = {

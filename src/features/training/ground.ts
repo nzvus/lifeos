@@ -4,7 +4,7 @@
  * sessione live, sia nella timeline, sia nell elenco. Sia per esercizi che per sessioni»; Q-422 (a)):
  * the gym's own chips and card (`liveChips`, `gymCard`, `restPlan`) for the Elenco's boxes — an
  * esercizio's picked sessione (one part, no chips), a scheda's (every esercizio a chip). No serie
- * is changed here: that is the day's (`serie-fix.ts`).
+ * is changed here: that is the day's (`set-fix.ts`).
  */
 import { useState } from "react";
 import type { CubeData, LiveGround } from "@lifeos/kit";

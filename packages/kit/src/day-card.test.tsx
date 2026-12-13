@@ -14,7 +14,7 @@ import { arrived, eatenLayers, rates, samples, stacked, valueAt } from "./day-ho
 import { EnergyBars } from "./EnergyBars";
 import { DayHours, type DayHoursData } from "./DayHours";
 import { SmallFacts, type SmallFactData } from "./SmallFact";
-import { Progress, type ProgressData } from "./Andamento";
+import { Progress, type ProgressData } from "./Progress";
 import { WeatherTile } from "./WeatherTile";
 import { RingBar } from "./RingBar";
 import { DayCard, type DayCardData } from "./DayCard";

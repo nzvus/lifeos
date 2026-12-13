@@ -31,7 +31,7 @@ import { boughtText, OFF_OWN, PREP_PREFIX } from "@/core/food/states";
 import { planBox, type At } from "@/features/box/plan";
 import { useCodeBand, type BarcodeAnswer } from "./code-band";
 import { useCodePreview } from "./code-preview";
-import { useFoodPreps } from "./cibo-stati";
+import { useFoodPreps } from "./food-preps";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food as foodWords } from "@/i18n/food";
 import {

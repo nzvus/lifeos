@@ -11,7 +11,7 @@
 import { useEffect, useState } from "react";
 import { EnergyBars } from "./EnergyBars";
 import type { EnergyData } from "./energy";
-import { NumberTile } from "./Voto";
+import { NumberTile } from "./Score";
 
 /** The band's height under which a part counts as «at the top» (px: one row, 28 + 12). */
 const BAND = 41;

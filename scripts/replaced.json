@@ -85,7 +85,7 @@
         "packages/kit/src/Composer.tsx",
         "packages/kit/src/Confirm.tsx",
         "packages/kit/src/DateNav.tsx",
-        "packages/kit/src/Elenco.tsx",
+        "packages/kit/src/Library.tsx",
         "packages/kit/src/EmptyState.tsx",
         "packages/kit/src/Live.tsx",
         "packages/kit/src/MergeInPlace.tsx",

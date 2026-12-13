@@ -7,7 +7,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { areasIn } from "@/features/area-chips";
-import { LIBRARY_COOKIE } from "@/features/library/elenco-cookie";
+import { LIBRARY_COOKIE } from "@/features/library/library-cookie";
 
 const MOVED: Record<string, string> = {
   cibi: "/cibo/elenco",

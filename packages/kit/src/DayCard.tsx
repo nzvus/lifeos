@@ -27,7 +27,7 @@ import { MacroColumns } from "./NutrientColumns";
 import { RingBar } from "./RingBar";
 import { SmallFacts, type SmallFactData } from "./SmallFact";
 import { WeatherTile } from "./WeatherTile";
-import { NumberTile, Score, type CriteriaData } from "./Voto";
+import { NumberTile, Score, type CriteriaData } from "./Score";
 import type { DayHeroData } from "./DayHero";
 import { skyStyle } from "./sky";
 import { WORDS } from "./words";

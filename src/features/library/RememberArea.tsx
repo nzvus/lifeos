@@ -5,7 +5,7 @@
  * of his, a year.
  */
 import { useEffect } from "react";
-import { LIBRARY_COOKIE } from "./elenco-cookie";
+import { LIBRARY_COOKIE } from "./library-cookie";
 
 export function RememberArea({ area }: { area: string }) {
   useEffect(() => {

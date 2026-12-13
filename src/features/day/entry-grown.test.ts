@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { DayItem } from "@/core/day";
 import { addDays, type IsoDate } from "@/core/engines/time";
 import { kindRegistry } from "@/core/kinds";
-import { ENOUGH, SPAN, entryGrown } from "./voce-grown";
+import { ENOUGH, SPAN, entryGrown } from "./entry-grown";
 
 const reg = kindRegistry();
 const DAY = "2026-11-27" as IsoDate;

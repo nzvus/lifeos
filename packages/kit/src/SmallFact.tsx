@@ -11,7 +11,7 @@
  */
 import { Trend, type TrendData } from "./Trend";
 import { useState } from "react";
-import { Progress, type ProgressData } from "./Andamento";
+import { Progress, type ProgressData } from "./Progress";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
 import { priceBackground } from "./IngredientTable";

@@ -19,7 +19,7 @@ import { F } from "./format";
 import { useHold } from "./hold";
 import { useNaming } from "./ListHead";
 import { Glyph } from "./Glyph";
-import { MeasureNumber } from "./MisuraNumber";
+import { MeasureNumber } from "./MeasureNumber";
 import { WORDS } from "./words";
 
 export type VariantTile = {

@@ -11,7 +11,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ChartHead } from "./ChartHead";
 import { AboutTile } from "./About";
-import { MeasureNumber } from "./MisuraNumber";
+import { MeasureNumber } from "./MeasureNumber";
 import { microSky, DAY_SCALE, type SkyReading } from "./micro-sky";
 import type { NutrientsData } from "./nutrient-rows";
 import { usePartLight } from "./part-light";

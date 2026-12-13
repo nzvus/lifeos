@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Box } from "./Box";
-import { FAN_FROM, Score, ScoreBars, zoom, type CriteriaData } from "./Voto";
+import { FAN_FROM, Score, ScoreBars, zoom, type CriteriaData } from "./Score";
 
 const meal: CriteriaData = {
   value: 71,

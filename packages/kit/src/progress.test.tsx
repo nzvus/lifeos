@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { Progress } from "./Andamento";
+import { Progress } from "./Progress";
 
 describe("Andamento: the tile is the instrument, with levels (VIS-70, VIS-102, VIS-111; §259)", () => {
   const d = {

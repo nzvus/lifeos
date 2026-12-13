@@ -10,7 +10,7 @@ import { readNumbers, type Goal } from "@/core/goals";
 import type { Owner } from "@/core/identity/owner";
 import { rowGrown } from "@/features/box/plan";
 import type { Grown } from "./session-grown";
-import { REACH_DAYS, entryGrown } from "./voce-grown";
+import { REACH_DAYS, entryGrown } from "./entry-grown";
 
 /** What the day's row-grown voci read: each type's field, its days, his «at least» goal. */
 export type EntryGrownData = {

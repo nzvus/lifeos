@@ -15,8 +15,8 @@ import {
   brandPick,
   brandSorts,
   type BrandChoices,
-} from "@/features/box/marca-choice";
-import { RICETTA, usePrepsRows, type PrepsOf } from "@/features/box/stati-row";
+} from "@/features/box/brand-choice";
+import { RICETTA, usePrepsRows, type PrepsOf } from "@/features/box/preps-row";
 import { LineAddRead, type ReadLines } from "@/features/add/LineAdd";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food } from "@/i18n/food";

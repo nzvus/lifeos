@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ContextLine } from "./ContextLine";
-import { Band, Judge, scoreBand } from "./Fascia";
+import { Band, Judge, scoreBand } from "./Band";
 
 const html = (el: React.ReactElement) => renderToStaticMarkup(el);
 

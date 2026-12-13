@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { factorsBy } from "@lifeos/kit";
 import { RS_OWN } from "@/core/food/states";
-import { prepsTiles, type PrepsEdit, type PrepsOf } from "@/features/box/stati-row";
+import { prepsTiles, type PrepsEdit, type PrepsOf } from "@/features/box/preps-row";
 import { food as foodWords } from "@/i18n/food";
 
 const W = foodWords.brands;

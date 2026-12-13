@@ -11,7 +11,7 @@
  */
 import { NumUnit } from "./NumUnit";
 import { useState, type CSSProperties } from "react";
-import { MeasureCell } from "./MisuraNumber";
+import { MeasureCell } from "./MeasureNumber";
 import { usePartLight } from "./part-light";
 import { MacroRings } from "./MacroRings";
 import { Glyph } from "./Glyph";
@@ -27,7 +27,7 @@ import {
 } from "./nutrient-rows";
 import { AboutTile } from "./About";
 import { energyL1 } from "./energy-rows";
-import { Band } from "./Fascia";
+import { Band } from "./Band";
 import { WORDS } from "./words";
 import { EnergyColumns, MacroColumns } from "./NutrientColumns";
 import { MicroSky } from "./MicroSky";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { MeasureNumber } from "./MisuraNumber";
+import { MeasureNumber } from "./MeasureNumber";
 import { fieldCommit } from "./field-save";
 
 const parse = (raw: string) => {

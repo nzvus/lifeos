@@ -11,7 +11,7 @@ import { NavBar } from "./NavBar";
 import { Timer } from "./Timer";
 import { Confirm } from "./Confirm";
 import { EmptyState } from "./EmptyState";
-import { Library } from "./Elenco";
+import { Library } from "./Library";
 import { EntryHeader } from "./EntryHeader";
 import { MergeSheet } from "./MergeSheet";
 import { Find } from "./Find";

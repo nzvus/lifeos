@@ -15,7 +15,7 @@ import { ICONS } from "./icons.generated";
 import { NumUnit } from "./NumUnit";
 import { F } from "./format";
 import { useWidth } from "./width";
-import { MeasureNumber, useMeasureHold } from "./MisuraNumber";
+import { MeasureNumber, useMeasureHold } from "./MeasureNumber";
 import type { NutrientsData } from "./nutrient-rows";
 import {
   GAP_PX,
@@ -63,7 +63,7 @@ function Ico({
   );
 }
 
-/** Each part's light: deeper inside, brighter outside (the voto's bars, `Voto.tsx` Grads). */
+/** Each part's light: deeper inside, brighter outside (the voto's bars, `Score.tsx` Grads). */
 function Lights({ r, id, c, R }: { r: Ring; id: string; c: number; R: number }) {
   return (
     <defs>

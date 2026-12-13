@@ -7,8 +7,8 @@ import { FactRow, InfoTile } from "@lifeos/kit";
 import { ClockSample } from "./clock-sample";
 import { ChoiceSample } from "./choice-sample";
 import { IngredientSample } from "./ingredient-sample";
-import { MeasuresSample } from "./misure-sample";
-import { NoteSample } from "./nota-sample";
+import { MeasuresSample } from "./measures-sample";
+import { NoteSample } from "./note-sample";
 import { RenameSample } from "./rename-sample";
 
 export function EditSections() {

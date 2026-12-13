@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { AboutTile } from "./About";
 import { rowBefore } from "./shut-outside";
 import { Glyph } from "./Glyph";
-import { MeasureNumber } from "./MisuraNumber";
+import { MeasureNumber } from "./MeasureNumber";
 import { nutrientsL1 } from "./nutrient-rows";
 import { energyL1 } from "./energy-rows";
 import { WORDS } from "./words";

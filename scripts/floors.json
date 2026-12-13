@@ -609,10 +609,10 @@
     "action:src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFoodPreps": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/line-cibi.ts#lineFoods": {
+    "action:src/app/(app)/[area]/[type]/[id]/line-foods.ts#lineFoods": {
       "state": "unmeasured"
     },
-    "action:src/app/(app)/[area]/[type]/[id]/pasto-stati.ts#mealPreps": {
+    "action:src/app/(app)/[area]/[type]/[id]/meal-preps.ts#mealPreps": {
       "state": "unmeasured"
     },
     "action:src/app/(app)/oggi/[[...day]]/actions.ts#makeEstimate": {

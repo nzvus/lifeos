@@ -1,6 +1,6 @@
 "use client";
 import type { LineFood } from "@/features/add/LineAdd";
-import type { PrepsOf } from "@/features/box/stati-row";
+import type { PrepsOf } from "@/features/box/preps-row";
 import type { BarcodeAnswer, CodeOffer } from "@/features/library/code-band";
 import type { FoodView } from "@/features/library/library";
 /**

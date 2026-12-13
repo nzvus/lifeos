@@ -4,7 +4,7 @@
  * a row searched by its words and sorted by use, name, or a nutrient alone
  * or per 100 kcal (v1's metrics). Pure, so the list sorts as you tap.
  */
-import type { PrepsOf } from "@/features/box/stati-row";
+import type { PrepsOf } from "@/features/box/preps-row";
 import { disusedChips } from "@/core/catalog/disused";
 import type { Doubt } from "@/core/food/plausible";
 import { F, type BoxDetails, type BoxEntry, type NutrientsData } from "@lifeos/kit";

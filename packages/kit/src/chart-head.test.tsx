@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { Progress } from "./Andamento";
+import { Progress } from "./Progress";
 import { ChartHead } from "./ChartHead";
 
 // Q-250 (a) and his 2 Dec: every time chart's top one row of tiles, the icon first

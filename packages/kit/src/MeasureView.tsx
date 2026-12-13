@@ -5,7 +5,7 @@
  * judgement chip (Judge), yes / no as cells (Done), «non so» (Unknown). The kit knows no type: the
  * spec is plain data (names, numbers, tokens).
  */
-import { Judge } from "./Fascia";
+import { Judge } from "./Band";
 import { F } from "./format";
 import { MeasureDays, MeasureTree, type MNode } from "./MeasureTree";
 import type { HeatZone } from "./nutrient-rows";

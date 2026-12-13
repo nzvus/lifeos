@@ -5,7 +5,7 @@
  * Oggi.
  */
 import { redirect } from "next/navigation";
-import { PlanList } from "../../[area]/piano/piano-list";
+import { PlanList } from "../../[area]/piano/plan-list";
 import { oldDayLink } from "./old-day-link";
 
 export default async function PlanPage({

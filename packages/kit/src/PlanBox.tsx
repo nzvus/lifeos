@@ -11,7 +11,7 @@
  * and slots; one is on at first (the caller's rule), a tap on another redraws the Box with it.
  */
 import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
-import { Progress, type ProgressData } from "./Andamento";
+import { Progress, type ProgressData } from "./Progress";
 import { Cube, type CubeData, type CubeHands } from "./Cube";
 import { LiveChips, type LiveStep } from "./LiveRun";
 import { LiveCard, type LiveCardData } from "./LiveCard";
@@ -19,7 +19,7 @@ import { ChipRow } from "./ChipRow";
 import { StepTile, type StepAction } from "./Stepper";
 export type { StepAction } from "./Stepper";
 import { Trend, type TrendData } from "./Trend";
-import { Score } from "./Voto";
+import { Score } from "./Score";
 import { Nutrients } from "./Nutrients";
 import type { NutrientsData } from "./nutrient-rows";
 import { ThingBox, type ThingBoxPlace } from "./ThingBox";
@@ -33,7 +33,7 @@ import { FactRow, type Fact } from "./FactRow";
 import { BarcodeBand } from "./BarcodeBand";
 import { InfoTile, type InfoTileData } from "./InfoTile";
 import { KinRows } from "./KinRows";
-import { PrepTiles } from "./StatoTiles";
+import { PrepTiles } from "./PrepTiles";
 import { WORDS } from "./words";
 import { useFieldSave } from "./field-save";
 

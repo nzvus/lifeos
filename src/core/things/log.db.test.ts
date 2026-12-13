@@ -8,7 +8,7 @@ import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { createRoute } from "../movement/routes";
 import { createExercise } from "../training/write";
 import { undo } from "../verbs";
-import { setEstimateNum } from "../entries/stima";
+import { setEstimateNum } from "../entries/estimate";
 import { logEstimate, logThing, type LogContext } from "./log";
 
 const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };

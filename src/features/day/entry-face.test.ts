@@ -7,8 +7,8 @@ import { FIELDS } from "./words";
 import { SHOWN_ELSEWHERE } from "@/features/box/plan";
 import { details } from "./details";
 import { present } from "./present";
-import { entryFace } from "./voce-face";
-import { rowValue } from "./voce-grown";
+import { entryFace } from "./entry-face";
+import { rowValue } from "./entry-grown";
 
 const reg = kindRegistry();
 const item = (kind: string, over: Partial<DayItem> = {}): DayItem => ({

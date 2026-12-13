@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { PrepTiles } from "./StatoTiles";
+import { PrepTiles } from "./PrepTiles";
 
 describe("StatoTiles — one look for every stato (PAT-113)", () => {
   it("a stato not takeable yet wears the kit's disabled look, never pressed (Q-343 (a))", () => {

@@ -10,7 +10,7 @@
  * «Annulla» (content.md §4). A removed row leaves at once and comes back if
  * the server says no.
  */
-import type { SetActions } from "./serie-fix";
+import type { SetActions } from "./set-fix";
 import type { CheckedLine, LineBrand } from "@/core/entries";
 import { food } from "@/i18n/food";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -28,7 +28,7 @@ import {
 } from "@lifeos/kit";
 import type { PlanRow } from "./block-items";
 import { EntryRow, type Brands, type RowIntent } from "./EntryRow";
-import type { ClockFor } from "./voce-clock";
+import type { ClockFor } from "./entry-clock";
 import {
   NONE,
   STATUS_LABEL,

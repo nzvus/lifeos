@@ -27,7 +27,7 @@ import { useHoldAway } from "./hold-away";
 import { InfoTile, type InfoTileData } from "./InfoTile";
 import { StepEnds } from "./Stepper";
 import type { DockStepTile } from "./Dock";
-import { Score, type CriteriaData } from "./Voto";
+import { Score, type CriteriaData } from "./Score";
 
 /** How a done thing went against what it was meant to be (heat good · fair · bad). */
 export type Judged = "good" | "fair" | "bad";

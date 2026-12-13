@@ -1,5 +1,5 @@
 /**
- * core/entries/stima.ts — a pasto «stima» typed in its box (FD-92, Q-277 (a)): its one riga with
+ * core/entries/estimate.ts — a pasto «stima» typed in its box (FD-92, Q-277 (a)): its one riga with
  * no cibo holds the label numbers per 100 of its amount.
  */
 import { and, eq } from "drizzle-orm";

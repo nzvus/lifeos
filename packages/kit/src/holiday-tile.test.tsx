@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { HolidayTile, holidayPieces } from "./FestaTile";
+import { HolidayTile, holidayPieces } from "./HolidayTile";
 
 describe("FestaTile (W-152, Q-488 (f); VIS-90)", () => {
   it("at rest is the words tile, lit, with its marks hidden from a reader and no pieces", () => {
