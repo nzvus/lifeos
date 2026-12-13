@@ -11,30 +11,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
+import { english, map } from "./rename-words";
 
 const root = path.resolve(new URL("../..", import.meta.url).pathname);
-const map = JSON.parse(
-  readFileSync(path.join(root, "scripts/rename/words.json"), "utf8"),
-) as {
-  keep: string[];
-  words: Record<string, string>;
-  alt?: Record<string, string>;
-};
 const keep = new Set(map.keep);
-
-/** One identifier's English: its pieces (camel, snake, CONSTANT) each mapped, case kept. */
-export function english(name: string): string {
-  return name.replace(/[A-Z]{2,}(?![a-z])|[A-Z]?[a-zà-ÿ]+/g, (piece) => {
-    const to = Object.hasOwn(map.words, piece.toLowerCase())
-      ? map.words[piece.toLowerCase()]
-      : undefined;
-    if (!to) return piece;
-    if (piece.length > 1 && piece === piece.toUpperCase())
-      return to.replace(/([a-z])([A-Z])/g, "$1_$2").toUpperCase();
-    if (piece[0] === piece[0]!.toUpperCase()) return to[0]!.toUpperCase() + to.slice(1);
-    return to;
-  });
-}
 
 const cfg = ts.getParsedCommandLineOfConfigFile(
   path.join(root, "tsconfig.json"),

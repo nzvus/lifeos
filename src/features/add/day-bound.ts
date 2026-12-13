@@ -9,7 +9,7 @@ import type { AddThing } from "./things-view";
 
 /** A kind's voto on the day shown, with its thing key (sonno, peso, acqua): one held piece each,
  *  so a tap that moves one voto sends that one. */
-export type DayScore = readonly [key: string, voto: NonNullable<BoxEntry["score"]>];
+export type DayScore = readonly [key: string, score: NonNullable<BoxEntry["score"]>];
 
 /** The things with the day's voti on the kinds that have none of their own. */
 export function withScores(
