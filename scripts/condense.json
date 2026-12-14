@@ -23,21 +23,21 @@
     }
   },
   "hands": {
-    "compares with a kind's name": 115,
-    "writes in core outside the door": 162,
+    "compares with a kind's name": 84,
+    "writes in core outside the door": 166,
     "set… functions in core": 30,
     "server actions": 117,
     "comment lines of history": 1114,
     "css rules styling a piece by its place": 832
   },
   "size": {
-    "lines app": 16770,
-    "lines features": 26413,
-    "lines core": 34532,
-    "lines i18n": 2036,
+    "lines app": 16780,
+    "lines features": 26348,
+    "lines core": 32436,
+    "lines i18n": 2032,
     "lines kit": 20981,
-    "comment bytes": 843167,
-    "lines css": 15071,
-    "lines in all": 115803
+    "comment bytes": 836966,
+    "lines css": 15073,
+    "lines in all": 113650
   }
 }

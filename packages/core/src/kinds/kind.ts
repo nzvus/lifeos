@@ -168,6 +168,21 @@ export const kindObject = z.object({
   shape: z.enum(["instant", "interval"]),
   entry: z.enum(["quick", "form", "timer", "specialised"]),
   fields: z.array(fieldSchema),
+  /**
+   * The value its box shows on the day (MOD-01, the path's step 3): one field with its unit (`per`
+   * divides it: cents into €), or `span`, the time from its start to its end. A kind with no `head`
+   * shows its first number.
+   */
+  head: z
+    .union([
+      z.literal("span"),
+      z.object({
+        field: fieldKey,
+        per: z.number().positive().optional(),
+        unit: z.string().optional(),
+      }),
+    ])
+    .optional(),
   /** Lines of a catalog (a meal's foods), or children of another kind (a session's exercises). */
   composite: z
     .union([z.object({ lines: z.string() }), z.object({ children: key })])
@@ -196,7 +211,11 @@ export const kindSchema = kindObject
   .refine((k) => {
     const s = k.subcategory;
     return typeof s !== "object" || k.fields.some((f) => f.key === s.field);
-  }, "the subcategory field is not a field of the kind");
+  }, "the subcategory field is not a field of the kind")
+  .refine((k) => {
+    const h = k.head;
+    return typeof h !== "object" || k.fields.some((f) => f.key === h.field);
+  }, "the head field is not a field of the kind");
 
 export type KindInput = z.input<typeof kindSchema>;
 export type Kind = z.output<typeof kindSchema>;

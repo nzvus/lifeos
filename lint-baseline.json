@@ -12,16 +12,6 @@
       "count": 1
     }
   },
-  "shells/web/src/app/(app)/aggiungi/[kind]/actions.ts": {
-    "lifeos/no-type-key-compare": {
-      "count": 1
-    }
-  },
-  "shells/web/src/app/(app)/aggiungi/[kind]/nap.ts": {
-    "lifeos/no-type-key-compare": {
-      "count": 1
-    }
-  },
   "shells/web/src/app/(app)/aggiungi/assunzione/page.tsx": {
     "lifeos/no-raw-form": {
       "count": 2
@@ -155,11 +145,6 @@
   "shells/web/src/features/day/nutrients.ts": {
     "lifeos/no-type-key-compare": {
       "count": 1
-    }
-  },
-  "shells/web/src/features/day/present.ts": {
-    "lifeos/no-type-key-compare": {
-      "count": 31
     }
   },
   "shells/web/src/features/day/rhythm.ts": {

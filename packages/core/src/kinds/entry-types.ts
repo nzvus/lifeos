@@ -92,6 +92,7 @@ export const ENTRY_TYPES: readonly EntryTypeInput[] = [
     shape: "instant",
     capture: "quick",
     subcategory: "water",
+    head: { field: "ml" },
     fields: [
       { key: "ml", type: "integer", unit: "ml", min: 1, max: 5000, required: true },
     ],
@@ -170,6 +171,7 @@ export const ENTRY_TYPES: readonly EntryTypeInput[] = [
     shape: "instant",
     capture: "quick",
     subcategory: "steps",
+    head: { field: "steps" },
     fields: [
       { key: "steps", type: "integer", min: 0, max: 100000, running: true },
       { key: "walkingMin", type: "duration", unit: "min", min: 0, question: "name" },
@@ -188,6 +190,7 @@ export const ENTRY_TYPES: readonly EntryTypeInput[] = [
     shape: "interval",
     capture: "timer",
     subcategory: { field: "category" },
+    head: "span",
     fields: [
       {
         key: "category",
@@ -217,6 +220,7 @@ export const ENTRY_TYPES: readonly EntryTypeInput[] = [
     domain: "work",
     shape: "interval",
     capture: "timer",
+    head: "span",
     fields: [
       { key: "book", type: "ref", catalog: "book" },
       { key: "pages", type: "integer", min: 0 },
@@ -235,6 +239,7 @@ export const ENTRY_TYPES: readonly EntryTypeInput[] = [
     shape: "instant",
     capture: "quick",
     subcategory: "weight",
+    head: { field: "weightKg" },
     fields: [
       {
         key: "weightKg",
@@ -274,6 +279,7 @@ export const ENTRY_TYPES: readonly EntryTypeInput[] = [
     capture: "form",
     anchor: "end",
     subcategory: "wake",
+    head: "span",
     fields: [
       scale5("quality"),
       // Only when v1's bed and wake did not make a span (converter): kept as typed.
@@ -289,6 +295,7 @@ export const ENTRY_TYPES: readonly EntryTypeInput[] = [
     domain: "sleep",
     shape: "interval",
     capture: "timer",
+    head: "span",
     fields: [],
   },
   // Mind.
@@ -338,6 +345,7 @@ export const ENTRY_TYPES: readonly EntryTypeInput[] = [
     domain: "home",
     shape: "instant",
     capture: "form",
+    head: { field: "priceCents", per: 100, unit: "€" },
     fields: [
       { key: "packages", type: "number", min: 0 },
       // What it brought in, in the food's unit (packages × the format's size): the Pantry's «in».

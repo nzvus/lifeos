@@ -36,6 +36,17 @@ equal, no test touched, the counts in the commit (`condense.py`, `criteria.py`).
    with their files in task 3.
 3. [ ] `features/day/present.ts` (31), then `score.ts` (11), `day-page.tsx` (8), `intake-moves.ts`
    (6), then the rest by count; each file off PAT-90's baseline in its commit.
+   **present.ts built 14 Dec (ap), 31 → 0:** a kind declares `head` (MOD-01: the value its box
+   shows — a field with its unit, `per` dividing cents into €, or `span`), on water, steps, weigh_in,
+   purchase (fields) and sleep, nap, activity, reading (`span`); the traits read declarations
+   (food lines `composite.lines`, parts `composite.children`, a `servings` field, a `fasted`
+   field); one type's own words (a meal's role, a session's sets and gym link, a trip's mode,
+   movement, chore, checkin, activity, intake, batch) are one map by type key, `features/day/boxes.ts`
+   `OWN` (PAT-04's form; `boxes.test.ts`: its keys are the registry's). Claude's picks (git undoes
+   them): `head` on `Kind` (so his own trackers may declare it), the map in `features/day` (the
+   day is its one reader; `features/food` → `day` would be a cross-slice import). Counts:
+   `condense.py` compares 115 → 84; `criteria.py` median 7,5 → 6,5. Dump vs task 1: equal but the
+   8 `head` keys (`registry/dump-task3a.json`). No test edited; 99 related files 656 of 656.
 4. [ ] The slots `variants` and `band`, declared only; a band's low and high stored by step 8's one migration (Q-539 (a)).
 5. [ ] The old shapes out once no caller reads them; the lint without baseline for type keys;
    MOD-01, MOD-02 merged from the delta; archive; retro.
