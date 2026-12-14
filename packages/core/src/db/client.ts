@@ -3,7 +3,7 @@
  * one is the app's composition root (app/_server/runtime.ts) or a local
  * script; repositories only receive a `Db`.
  *
- *   - `createDb(url)`: Postgres over a pool (Neon's branch `v2`). Never
+ *   - `createDb(url)`: Postgres over a pool (Neon's branch `prod`). Never
  *     migrated here: migrations reach a shared database only through the
  *     human-triggered job (ADR-0003/0004).
  *   - `createLocalDb(dir)`: PGlite in a folder on this machine, for running

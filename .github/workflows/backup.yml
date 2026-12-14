@@ -9,7 +9,7 @@
 #
 # Secrets/variables (Settings -> Secrets and variables -> Actions), see
 # docs/runbooks/setup.md:
-#   env prod DATABASE_URL_DIRECT      Neon DIRECT url (no -pooler) of branch `v2`
+#   env prod DATABASE_URL_DIRECT      Neon DIRECT url (no -pooler) of branch `prod`
 #                                     (the GitHub environment `prod`, as migrate.yml)
 #   secret   HEALTHCHECKS_BACKUP_URL  ping URL of the "backup" check
 #   variable AGE_RECIPIENT            your age PUBLIC key (not secret by nature)
@@ -25,7 +25,7 @@ permissions:
   contents: read
 
 jobs:
-  # The app's database (Neon branch `v2`; v1's dump retired with v1 on 6 Nov). Until 6 Nov
+  # The app's database (Neon branch `prod`, `v2` until 14 Dec; v1's dump retired with v1 on 6 Nov). Until 6 Nov
   # this read a repository secret nobody had set and skipped «successfully»: a missing
   # secret now fails the run, and only a stored dump pings the heartbeat.
   dump:

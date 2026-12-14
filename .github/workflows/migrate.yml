@@ -1,5 +1,5 @@
 # migrate.yml — apply the committed migrations (drizzle/) to the Neon
-# branch `v2`, only when a human presses the button (ADR-0004, ADR-0057).
+# branch `prod`, only when a human presses the button (ADR-0004, ADR-0057).
 # 1) encrypted backup first, kept 90 days; 2) migrate; 3) re-run the PRs'
 # migration gates (ci.yml) that waited for it. (v1's migrate.yml retired 6 Nov.)
 # Run it: Actions -> migrate -> Run workflow -> type "migrate".

@@ -105,7 +105,7 @@ E8, E9; `v2/schema.md`; `v2/migration.md`; `v2/dossiers/data-repair.md`; ADR-000
   written down; a second copy of the backup key off this machine (the user's password manager). Neon's transfer budget
   (5 GB/month): narrow columns, measured locally with a counting proxy, never against Neon. The
   Neon project is never deleted. [ADR-0003, ADR-0004, DATA-12, DATA-17, PLAT-02] — Today:
-  built (`backup.yml` dumps branch `v2` daily since 6 Nov, #329 — before that only v1 was
+  built (`backup.yml` dumps branch `prod` — `v2` until 14 Dec — daily since 6 Nov, #329 — before that only v1 was
   dumped; `/api/health`; `scripts/restore-drill.sh`); the first v2 drill passed 12 Nov
   (Q-19 (a); counts equal to his 10 Nov export, `docs/runbooks/restore-drill.md`); the second
   key copy made 12 Nov.
@@ -126,11 +126,11 @@ E8, E9; `v2/schema.md`; `v2/migration.md`; `v2/dossiers/data-repair.md`; ADR-000
   no Replace or Merge of a v2 file in Settings).
 - **DT-42** v1 is retired: WHEN the export of v1 is verified against v2's (6 Nov) THEN v1's
   Vercel project is removed, v1's code leaves the repository, v2 lives at the repository root
-  (`src/`, with `packages/kit` a workspace) and v1's tables are dropped on Neon branch
-  `production` by him; the Neon project stays (DT-34) and v1 export files still load (DT-40).
+  (`src/`, with `packages/kit` a workspace) and v1's Neon branches are deleted; the Neon
+  project stays (DT-34). v1's files no longer load (Q-530 (a)) and are deleted (W-199).
   [PLAT-01 as amended by PROD-39; his 25 Oct pick «ok come consigli tu»; change
   2026-11-06-retire-v1] — Today: built (export verified, Vercel `lifeos` deleted, code out,
-  root layout); the table drop is his step (`docs/runbooks/retire-v1.sql`).
+  root layout; 14 Dec: v1's export files and Neon branches `production`, `dev` deleted, W-199).
 
 ## 6. Minor trackers (no structure until data asks: PRD-02)
 - **DT-50** **Money**: a movement = signed cents, category (a sub-category counts for its

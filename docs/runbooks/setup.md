@@ -25,11 +25,11 @@ npm run shots   # the kit photos (PAT-94); stop any `next dev` first
 
 ## 2. Neon (the database) **[verify]**
 
-Project `lifeos` — **never delete it**. Branch `v2` (child of `production`) holds the app's
-database `lifeos_v2`. Branch `production` holds v1's old database `neondb`, idle (§11);
-Neon will not delete it while `v2` is its child, and an unused branch moves no data.
+Project `lifeos` — **never delete it**. Branch `prod` (the default; named `v2` until 14 Dec)
+holds the app's database `lifeos_v2`. v1's branches `production` and `dev` were deleted on 14 Dec
+(W-199).
 
-Connect → branch `v2`, database `lifeos_v2`: the **pooled** URL (host with `-pooler`) is for
+Connect → branch `prod`, database `lifeos_v2`: the **pooled** URL (host with `-pooler`) is for
 Vercel, the **direct** one for migrations, backups and loading. In every URL replace
 `sslmode=require` with `sslmode=verify-full`; libpq tools (`psql`, `pg_dump`) then need
 `PGSSLROOTCERT=system`, the Node app does not.
@@ -130,14 +130,6 @@ Follow [restore-drill.md](restore-drill.md) with an artifact `db-backup-prod-…
 
 ## 11. v1 retired (6 Nov 2026, DT-42)
 
-Done: the last v1 export (`LIFEOS/exports/v1/lifeos-export-2026-11-06.json`) verified
-against v2's; the Vercel project `lifeos` deleted; v1's code removed and v2 moved to the root.
-
-Left, by hand, once the PR of change `2026-11-06-retire-v1` is merged:
-1. Done 6 Nov: repository variable `APP_URL` = `https://lifeos-8ezd.vercel.app`; the Vercel
-   project renamed `lifeos`; production `/api/health` answers ok.
-2. Repository secret `DATABASE_URL_DIRECT` (v1's) deleted: Settings → Secrets → Actions.
-3. v1's tables dropped: Neon console → branch `production` → SQL Editor, database
-   `neondb` → paste [retire-v1.sql](retire-v1.sql). It first refuses to run on any database
-   holding the app's tables, then shows the row counts, then drops v1's schema in one
-   transaction. Never on branch `v2`'s `lifeos_v2`.
+Gone: v1's Vercel project, code and secret (6 Nov); its export files and its Neon branches
+`production` and `dev` (14 Dec, W-199, after every live v1 row was found in v2). Its setup is in
+git history.

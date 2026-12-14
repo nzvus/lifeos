@@ -10,7 +10,7 @@ One Next.js 16 (App Router) app in TypeScript at the repository root, plus its k
 `packages/kit` (one npm workspace). v1 was retired on 6 Nov 2026 (DT-42): its code is in
 git history; its export files are not read since 13 Dec (Q-530 (a)).
 
-- **Data:** Postgres on Neon, branch `v2` (`DATABASE_URL`), or a local PGlite folder
+- **Data:** Postgres on Neon, branch `prod` (`DATABASE_URL`), or a local PGlite folder
   (`PGLITE_DIR`, migrated on start); Drizzle; Better Auth in the same database.
   Under Drizzle the database sends only what the server does not hold: a page render asks
   one write position, a changed answer only its new rows (`core/db/conditional.ts`,
@@ -107,7 +107,7 @@ Schema: `packages/core/src/db/schema/*` → `npm run db:generate` → read the S
 migration gate finds that run → merge. Never `drizzle-kit push` on a shared database.
 
 Backups: `backup.yml` daily → `scripts/backup.sh` (pg_dump -Fc, verified, encrypted with
-age) of branch `v2` (GitHub environment `prod`) → artifact `db-backup-prod-…` (`db-backup-v2-…` before 14 Dec), 30 days; a missing
+age) of branch `prod` (GitHub environment `prod`) → artifact `db-backup-prod-…` (`db-backup-v2-…` before 14 Dec), 30 days; a missing
 secret fails the run. Restore: `scripts/restore-drill.sh` into an empty database only.
 Export/import: Profilo → Esporta (DT-40); `scripts/load-export.ts` for a whole file.
 
