@@ -11,6 +11,6 @@ equal, no test touched, the counts in the commit (`condense.py`, `criteria.py`).
    premise not checked), then moved; a part with no declaration is added to its signal (MOD-65).
 3. [ ] `features/day/present.ts` (31), then `score.ts` (11), `day-page.tsx` (8), `intake-moves.ts`
    (6), then the rest by count; each file off PAT-90's baseline in its commit.
-4. [ ] The slots `variants` and `band`, declared; stored as Q-539 says.
+4. [ ] The slots `variants` and `band`, declared only; a band's low and high stored by step 8's one migration (Q-539 (a)).
 5. [ ] The old shapes out once no caller reads them; the lint without baseline for type keys;
    MOD-01, MOD-02 merged from the delta; archive; retro.

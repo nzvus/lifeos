@@ -1,7 +1,7 @@
 # Change 2026-12-14-registry — the registry, one shape (the path's step 3)
 
 **Status:** opened 14 Dec by «yc ap»; **plan only**: no code until step 2 is archived (its task 5
-waits for his commands; one change built at a time, Q-309 (a)). One question: Q-539.
+waits for his commands; one change built at a time, Q-309 (a)). Q-539 answered (a), his «yc» 14 Dec: a band's columns go in step 8's one migration.
 **Zoom:** Z2 (the system's layers: the registry every place reads); no screen, no look.
 **ORCA cells:** none change. The registry keeps matching `orca/objects` (`check.py`, «registry key
 … has no OBJ row»): the same keys, one shape.
@@ -87,7 +87,7 @@ then the rest by count. Each file leaves `lint-baseline.json`'s PAT-90 line in t
 
 **Two slots, declared only** (the path's backlog items 1–2): a type may declare `variants` (what a
 variant may override; W-159, Q-383 parked) and a field may declare `band` (its value read as low ·
-high); nothing stores them here — that is Q-539.
+high); nothing stores them here — a band's low and high are columns of step 8's one migration (Q-539 (a)).
 
 **Proof, every slice** (floors.md 6: no bound exists for a shape — a rule and a count, never called
 a proof of optimal): the registry dumped as JSON before and after (every type's derived facts),
@@ -96,4 +96,4 @@ byte-equal; the replay of his export equal (`scripts/replay`); no test edited, s
 **Rests on, not checked yet:** that every select maps onto a declared part — counted on the 35 in
 slice 2, before its code.
 
-**Questions:** Q-539 (BACKLOG «Needs your answer»).
+**Questions:** Q-539, answered (a) on 14 Dec (BACKLOG «Done»).
