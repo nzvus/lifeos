@@ -53,35 +53,38 @@ ledger ID, a phase 1 answer (`n06`, `c11`, `x03`: `audit-2026-11/needs.md`) or a
 | PRD-31 | Measured, never judged by eye: padding, gaps, alignment and widths checked by script, at 320 px first | his §18, §40, §148, §334 |
 
 ## 3. Words (one word, one sentence; UI in Italian)
-| Concept | Word | Sentence | Not |
-|---|---|---|---|
-| a thing logged in time | **voce** | «una cosa fatta, a un'ora» | record, log |
-| state of a voce | **previsto · fatto · saltato** | — | pianificato, completato |
-| a thing you reuse | the type's own name: **ingrediente, marca, formato, pasto salvato, esercizio, scheda, percorso, tracker** | «una cosa che riusi» | oggetto, item |
-| a brand of an ingrediente | **marca** | «la marca che compri» (his «yc» q3, 20 Nov) | prodotto |
-| a trip, and the route it repeats | **tragitto** (the voce) · **percorso** (the object) | «il percorso di casa-lavoro» | — (his «yc» q4) |
-| money out, money in | **uscita** · **entrata**, by the sign | — | movimento (the body's, reframe §12; his «yc» q5) |
-| a gym session model | **scheda** | «gli esercizi di una sessione» | routine, modello, workout |
-| a gym visit | **sessione** | «quando ti alleni» | allenamento (as object) |
-| a night | **sonno** | «quanto e come hai dormito» | sveglia (as the voce; his «yc» q6) |
-| a weighing | **pesata** | «il peso di stamattina» | — («Peso» stays the measure's name; his «yc» q6) |
-| a ciclo's step with its lines: a day's prototype | **giornata tipo** (its lines: **riga**) | «le voci che tornano quando torna quel passo» | prototipo, modello (his «yc», 15 Nov, proposal §29) |
-| what repeats, named, shown as a tag on its line (stored as a `block`) | **ritmo** — only this; a goal's pace has no noun («vai a −0,3 kg/sett.») | «ogni giorno, lun · mer · ven, a turno» | settimana tipo, periodizzazione, ricorrenza (his «yc», 15 Nov §32, §34; 20 Nov q9) |
-| giornate tipo that advance one by one | **ciclo** | «una scheda dopo l'altra» | programma |
-| il tempo after now | **Piano** (place) | «cosa ti aspetta» | routine |
-| a 0–100 judgement | **voto** | — | punteggio, score |
-| a range with a source | **fascia**: da evitare · pessimo · ok · ottimo (FD-30) | «dove sta il numero» | range, soglia |
-| a number the app computed | **stima** (pill) | «calcolato da …» | — |
-| a food you buy and combine (the type) | **ingrediente** | «l'ingrediente di un pasto» (his 23 Nov, proposal §241) | cibo (as the type: «Cibo» is only the area) |
-| the areas (a filter, never a page) | **Cibo · Corpo · Mente · Soldi** | — | Libreria |
-| the kcal, a macro, the micros: a tile of a thing's box | **misura** | «un numero della cosa» | nutriente (the half's name) (his «yc» 21 Nov, §183, §189) |
-| a view that answers one question (VIS-102) | **strumento** | — | feature |
-| a fact added to a strumento (VIS-101) · what a tap on it does (VIS-104) | **canale** · **comando** | — | — |
-| what stays lit while the rest dims | **filtro** | — | — |
-| how deep a piece is open (VIS-70) · how its parts are split | **livello** · **vista** (ingredienti · nutrienti) | — | — |
-| a cell of a box's grid (PAT-105) | **tile** | — | tasto, cella |
-| the two spaces | **il tempo** · **le cose** | — | — |
-| the five places | **Elenco · Piano · Oggi · Andamento · Obiettivi** | — | — |
+The «Word» is what the screen says (Italian); the «Code» is the same idea's name in the code and in
+the spec's own prose (English, Q-523 (b), Q-537 (a)); his words quoted «…» stay as he wrote them.
+
+| Concept | Word | Sentence | Not | Code (Q-537 (a)) |
+|---|---|---|---|---|
+| a thing logged in time | **voce** | «una cosa fatta, a un'ora» | record, log | `entry` |
+| state of a voce | **previsto · fatto · saltato** | — | pianificato, completato | `planned` · `done` · `skipped` |
+| a thing you reuse | the type's own name: **ingrediente, marca, formato, pasto salvato, esercizio, scheda, percorso, tracker** | «una cosa che riusi» | oggetto, item | `ingredient`, `brand`, `format`, saved `meal`, `exercise`, `routine`, `route`, `tracker` |
+| a brand of an ingrediente | **marca** | «la marca che compri» (his «yc» q3, 20 Nov) | prodotto | `brand` |
+| a trip, and the route it repeats | **tragitto** (the voce) · **percorso** (the object) | «il percorso di casa-lavoro» | — (his «yc» q4) | `trip` · `route` |
+| money out, money in | **uscita** · **entrata**, by the sign | — | movimento (the body's, reframe §12; his «yc» q5) | `expense` · `income` |
+| a gym session model | **scheda** | «gli esercizi di una sessione» | routine, modello, workout | `routine` |
+| a gym visit | **sessione** | «quando ti alleni» | allenamento (as object) | `session` |
+| a night | **sonno** | «quanto e come hai dormito» | sveglia (as the voce; his «yc» q6) | `sleep` |
+| a weighing | **pesata** | «il peso di stamattina» | — («Peso» stays the measure's name; his «yc» q6) | `weighIn` |
+| a ciclo's step with its lines: a day's prototype | **giornata tipo** (its lines: **riga**) | «le voci che tornano quando torna quel passo» | prototipo, modello (his «yc», 15 Nov, proposal §29) | `DayPlan` (its lines: `line`) |
+| what repeats, named, shown as a tag on its line (stored as a `block`) | **ritmo** — only this; a goal's pace has no noun («vai a −0,3 kg/sett.») | «ogni giorno, lun · mer · ven, a turno» | settimana tipo, periodizzazione, ricorrenza (his «yc», 15 Nov §32, §34; 20 Nov q9) | `block` |
+| giornate tipo that advance one by one | **ciclo** | «una scheda dopo l'altra» | programma | `cycle` |
+| il tempo after now | **Piano** (place) | «cosa ti aspetta» | routine | `plan` |
+| a 0–100 judgement | **voto** | — | punteggio, score | `score` |
+| a range with a source | **fascia**: da evitare · pessimo · ok · ottimo (FD-30) | «dove sta il numero» | range, soglia | `band` |
+| a number the app computed | **stima** (pill) | «calcolato da …» | — | `estimate` |
+| a food you buy and combine (the type) | **ingrediente** | «l'ingrediente di un pasto» (his 23 Nov, proposal §241) | cibo (as the type: «Cibo» is only the area) | `ingredient` |
+| the areas (a filter, never a page) | **Cibo · Corpo · Mente · Soldi** | — | Libreria | `food` · `body` · `mind` · `money` |
+| the kcal, a macro, the micros: a tile of a thing's box | **misura** | «un numero della cosa» | nutriente (the half's name) (his «yc» 21 Nov, §183, §189) | `measure` |
+| a view that answers one question (VIS-102) | **strumento** | — | feature | `tool` |
+| a fact added to a strumento (VIS-101) · what a tap on it does (VIS-104) | **canale** · **comando** | — | — | `channel` · `command` |
+| what stays lit while the rest dims | **filtro** | — | — | `filter` |
+| how deep a piece is open (VIS-70) · how its parts are split | **livello** · **vista** (ingredienti · nutrienti) | — | — | `level` · `view` |
+| a cell of a box's grid (PAT-105) | **tile** | — | tasto, cella | `tile` |
+| the two spaces | **il tempo** · **le cose** | — | — | `time` · `things` |
+| the five places | **Elenco · Piano · Oggi · Andamento · Obiettivi** | — | — | `library` · `plan` · `today` · `progress` · `goals` |
 
 **13 Dec (W-192, Q-524 (a), MOD-68):** «ritmo», «giornata tipo», «ciclo» and «abitudine» leave the
 screens with step 8 of the rethink's path; «impegno» (an «attività» voce) joins then.

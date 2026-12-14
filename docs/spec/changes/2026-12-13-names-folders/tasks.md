@@ -82,4 +82,10 @@
    ARCHITECTURE's tree rewritten for `shells/web` + `packages/core`. Claude's pick (cheap; undo: run
    the map on them): the **short** forms (`core/food`, `features/day`: 814 lines in 80 files) stay — they
    name a folder under its package's source, still true after the move; the 528 counted on 13 Dec were
-   these. Left in task 6: the spec's words (Q-537 (a)), product.md §3's «code» column.
+   these. **14 Dec, product.md §3's «Code» column:** each of the 27 rows gets the code's English word (from
+   `scripts/rename/words.json` and, for the 11 it lacks, the name the code uses: `format`, `block`,
+   `cycle`, `DayPlan`, `expense`/`income`, `tracker`, `channel`, `command`, `filter`, `level`, `tile`);
+   the column is the table's last, so the glossary test's «Not» (the 4th) is untouched (4 of 4 green).
+   **Left: the spec's prose** — 944 Italian domain words outside «…» and backticks in the 25 live spec
+   files (`audit-2026-11` is dated: history, kept); a script like `comments.ts` (the map, «…» and
+   backticks kept, a word before `§` kept), its proof «0 changes inside «…»», then `check.py` 0.
