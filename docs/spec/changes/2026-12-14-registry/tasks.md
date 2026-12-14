@@ -28,12 +28,27 @@ equal, no test touched, the counts in the commit (`condense.py`, `criteria.py`).
    `cmp-task1-head.txt`.
    Places: (a) none on screen; (b) nothing decided is touched; (c) nothing leaves his screen; (d) no
    page or action added or sped (no floor row).
-2. [ ] The 35 selects counted against the signals' and scores' declared parts (the plan's one
+2. [x] The 35 selects counted against the signals' and scores' declared parts (the plan's one
    premise not checked), then moved; a part with no declaration is added to its signal (MOD-65).
    **Counted 14 Dec (ap):** 0 of 35 on a declared part; 10 fit ORCA signals with no key, 4 change
    if read as kcal mangiate's parts, 12 need new signal rows, 9 go by rules 1 and 3
-   (`registry/selects-task2.tsv`, proposal «Rests on»). The move waits for **Q-541**; the 9 move
+   (`registry/selects-task2.tsv`, proposal «Rests on»). Q-541 asked; the 9 move
    with their files in task 3.
+   **Moved 14 Dec (Q-541 (a), his «yc»), 70 → 44:** six signals declared with their entries
+   (`signal-types.ts`; `type.ts` gains `parts`, named subsets, and `from`, the minute a state's span
+   starts from): `kcal_eaten` (meal, intake; part `meals`), `water_day`, `weight_trend` (OBJ-80, 81,
+   44 get their key), `steps_day`, `sessions_done`, `night_sleep` (from 18:00) — new ORCA rows
+   OBJ-83…85. `signals.ts` `partOf(signal, part?)` is the one test on an entry; the 26 selects read it,
+   each keeping its own extra condition (done, a time, «before»), so each picks what it picked.
+   `signals.test.ts`: each signal picks exactly the keys its selects named, the night rule equals the
+   old one on 20 cases. Claude's picks (git undoes them): the key `sessions_done`, not `training`
+   (`score.ts` compares a sleep need's reason `"training"`: the count would read it as a type key);
+   the part named `meals` (code words are English, Q-523 (b)); the 3 session lines of `day-page.tsx`
+   are a session's screen state (rule 3), moved in task 3. Dump vs task 3a: equal but the 6 signals and
+   the module's exports (`registry/dump-q541.json`). No test edited; 100 related files 658 of 658 + 3 new;
+   lint baseline 93 → 71.
+   **Replay** `replay-q541` vs `replay-task3c`: 5.001 pages, 0 server failures, **5.000 equal** (the weather
+   too, this run); his export equal but the crawl's own `timings` (1.594 vs 1.598). File: `cmp-q541-task3c.txt`.
 3. [ ] `features/day/present.ts` (31), then `score.ts` (11), `day-page.tsx` (8), `intake-moves.ts`
    (6), then the rest by count; each file off PAT-90's baseline in its commit.
    **present.ts built 14 Dec (ap), 31 → 0:** a kind declares `head` (MOD-01: the value its box

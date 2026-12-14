@@ -19,3 +19,23 @@ export const SIGNALS: readonly Signal[] = TYPES.flatMap((t) =>
     ? [{ key: t.key, name: t.name, class: t.class, source: t.source }]
     : [],
 );
+
+/** What `partOf` reads of an entry: its type, and for a state its start. */
+type Picked = { kind: { key: string }; start?: unknown; minute?: number | null };
+
+/**
+ * The entries a signal reads, as a test on one entry (MOD-65; the path's step 3, rule 2): its
+ * declared entry types, or one named part of them; a signal with `from` takes only a span that
+ * starts at or after that minute. An unknown signal or part throws, at the caller's load.
+ */
+export function partOf(signal: string, part?: string): (i: Picked) => boolean {
+  const t = TYPES.find((x) => x.key === signal);
+  if (t?.form !== "signal" || typeof t.source !== "object")
+    throw new Error(`partOf: ${signal} is not a signal derived from entries`);
+  const keys = part === undefined ? t.source.derived : t.parts?.[part];
+  if (!keys) throw new Error(`partOf: ${signal} has no part ${part}`);
+  const from = t.from;
+  return (i) =>
+    keys.includes(i.kind.key) &&
+    (from === undefined || (!!i.start && (i.minute ?? 0) >= from));
+}

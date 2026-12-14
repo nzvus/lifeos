@@ -9,6 +9,11 @@ import type { Rhythm } from "@lifeos/kit";
 import { dayMinute, type Day, type DayItem } from "@lifeos/core/day";
 import { addDays, type DayClock } from "@lifeos/core/engines/time";
 import { sleepOfDay, type ScoreContext } from "./score";
+import { partOf } from "@lifeos/core/kinds/signals";
+
+// The entries each engine reads, declared once on their signal (MOD-65, Q-541 (a)).
+const mealPart = partOf("kcal_eaten", "meals");
+const sessionPart = partOf("sessions_done");
 
 const ROLE: Record<string, string> = {
   breakfast: "var(--moment-breakfast)",
@@ -35,13 +40,13 @@ export function weekRhythm(
         .flatMap((p) => (p ? [{ from: min(p.bed), to: min(p.wake) }] : []))
         .filter((b) => b.to > b.from),
       meals: items
-        .filter((i) => i.kind.key === "meal" && done(i) && i.minute !== null)
+        .filter((i) => mealPart(i) && done(i) && i.minute !== null)
         .map((i) => ({
           at: Math.min(1440, i.minute!),
           c: ROLE[String(i.values["role"] ?? i.subcategory ?? "")] ?? "var(--kcal)",
         })),
       sessions: items
-        .filter((i) => i.kind.key === "session" && done(i) && i.start && i.end)
+        .filter((i) => sessionPart(i) && done(i) && i.start && i.end)
         .map((i) => ({ from: min(i.start!), to: min(i.end!) })),
     };
   }

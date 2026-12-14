@@ -122,6 +122,13 @@ import { foodCost } from "@/features/day/day-cost";
 import { areaBars } from "@/features/day/area-bars";
 import { readCreatine } from "@lifeos/core/food/creatine-read";
 import { usualBedMinute } from "@lifeos/core/food/compounds";
+import { partOf } from "@lifeos/core/kinds/signals";
+
+// The entries each engine reads, declared once on their signal (MOD-65, Q-541 (a)).
+const mealPart = partOf("kcal_eaten", "meals");
+const nightPart = partOf("night_sleep");
+const waterPart = partOf("water_day");
+const weighPart = partOf("weight_trend");
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -204,7 +211,7 @@ export async function DayPage({
   );
   // The few rows the scores and the zones read: weigh-ins (the reference
   // weight, the weigh-in's score), the week's nights; goals only for a weigh-in.
-  const weighed = items.some((i) => i.kind.key === "weigh_in" && i.status === "done");
+  const weighed = items.some((i) => weighPart(i) && i.status === "done");
   const [numbers, goals, nights, profile] = await Promise.all([
     // the weight, and the waist beside it in the day card's goal grown (Q-241 (a)): one read
     readNumberFields(
@@ -296,9 +303,7 @@ export async function DayPage({
   const creatine = await readCreatine(db, owner, date);
   // Bedtime: the evening's sleep when logged on this day, else his usual (the
   // median of the 14 nights before, FOOD-40), else 23:30.
-  const sleep = items.find(
-    (i) => i.kind.key === "sleep" && i.start && (i.minute ?? 0) >= 18 * 60,
-  );
+  const sleep = items.find((i) => nightPart(i));
   const usualBed = sleep?.start
     ? null
     : usualBedMinute(
@@ -461,7 +466,7 @@ export async function DayPage({
   // Each meal its own box, a role's meals one after the other (his §205: «se ci sono altri pasti
   // sempre a cena questa cosa semplicemente si ripete»); no group box any more.
   const rows = timedRows;
-  const drinks = items.filter((i) => i.kind.key === "water" && i.status === "done");
+  const drinks = items.filter((i) => waterPart(i) && i.status === "done");
   const lastDrink = Math.max(-1, ...drinks.map((i) => i.minute ?? -1));
   // what the day judges its lines with: the add and the brands judged the same (Q-291 (a))
   const judge = { targets, micros, estimates: kinds, valueRef, weights: known.weights };
@@ -682,7 +687,7 @@ export async function DayPage({
                 boundaryMin: clock.boundaryMin,
                 roleBounds: known.roleBounds,
                 roles: items
-                  .filter((i) => i.kind.key === "meal" && i.status !== "skipped")
+                  .filter((i) => mealPart(i) && i.status !== "skipped")
                   .map((i) => String(i.values["role"] ?? i.subcategory ?? "")),
               }}
             />

@@ -25,6 +25,12 @@ import {
   type ScoreContext,
 } from "@/features/day/score";
 import { averageScore } from "./average";
+import { partOf } from "@lifeos/core/kinds/signals";
+
+// The entries each engine reads, declared once on their signal (MOD-65, Q-541 (a)).
+const stepsPart = partOf("steps_day");
+const waterPart = partOf("water_day");
+const weighPart = partOf("weight_trend");
 
 export const TRACKERS = ["peso", "sonno", "acqua", "passi"] as const;
 export type Tracker = (typeof TRACKERS)[number];
@@ -74,7 +80,7 @@ export function weightTracker(p: {
 }): TrackerView {
   const ws = p.days.flatMap((d) =>
     items(d)
-      .filter((i) => i.kind.key === "weigh_in" && done(i) && num(i.values["weightKg"]))
+      .filter((i) => weighPart(i) && done(i) && num(i.values["weightKg"]))
       .map((i) => ({
         day: d.day,
         item: i,
@@ -318,7 +324,7 @@ export function waterTracker(p: {
   ctxOf: (day: string) => ScoreContext;
 }): TrackerView {
   const logged = p.days.flatMap((d) =>
-    items(d).some((i) => i.kind.key === "water" && done(i))
+    items(d).some((i) => waterPart(i) && done(i))
       ? [{ day: d.day, ...waterOf(items(d), p.ctxOf(d.day)) }]
       : [],
   );
@@ -396,7 +402,7 @@ export function stepsTracker(p: {
 }): TrackerView {
   const entries = p.days.flatMap((d) =>
     items(d)
-      .filter((i) => i.kind.key === "steps" && done(i))
+      .filter((i) => stepsPart(i) && done(i))
       .map((i) => ({
         day: d.day,
         item: i,

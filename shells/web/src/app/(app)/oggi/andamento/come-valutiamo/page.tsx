@@ -30,6 +30,11 @@ import {
 import { MODELS, modelPage } from "@/features/progress/models";
 import { WeightsForm } from "@/features/progress/WeightsForm";
 import { resetWeights, saveWeightsForm } from "./actions";
+import { partOf } from "@lifeos/core/kinds/signals";
+
+// The entries each engine reads, declared once on their signal (MOD-65, Q-541 (a)).
+const waterPart = partOf("water_day");
+const weighPart = partOf("weight_trend");
 
 const SUBJECT_WHERE: Record<string, string> = {
   food: "Il voto di un pasto si apre toccando il pasto su Oggi.",
@@ -199,7 +204,7 @@ async function latestSubject(model: string): Promise<BoxEntry | null> {
   for (const d of [...days].reverse()) {
     if (model === "weighing") {
       const w = items(d).find(
-        (i) => i.kind.key === "weigh_in" && i.status === "done" && i.values["weightKg"],
+        (i) => weighPart(i) && i.status === "done" && i.values["weightKg"],
       );
       const s = w && weighScore(w, items(d), ctxOf(d.day));
       if (w && s)
@@ -222,7 +227,7 @@ async function latestSubject(model: string): Promise<BoxEntry | null> {
           score: s,
         };
     } else if (model === "water") {
-      if (!items(d).some((i) => i.kind.key === "water" && i.status === "done")) continue;
+      if (!items(d).some((i) => waterPart(i) && i.status === "done")) continue;
       const box = waterOf(items(d), ctxOf(d.day)).box;
       if (box.score) return { ...box, title: "L’acqua di " + when(d) };
     }

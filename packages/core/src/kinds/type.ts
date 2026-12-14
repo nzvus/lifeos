@@ -34,6 +34,13 @@ const signalType = z.object({
     z.literal("typed"),
     z.literal("read"),
   ]),
+  /**
+   * Named subsets of its entries, read by an engine that wants one of them (MOD-65: kcal
+   * mangiate's `meals` are its meals without the intake).
+   */
+  parts: z.record(z.string(), z.array(z.string()).readonly()).optional(),
+  /** A state of one stretch of the day: its span starts at or after this minute (the night: 18:00). */
+  from: z.number().int().min(0).max(1439).optional(),
 });
 
 export const typeSchema = z.discriminatedUnion("form", [

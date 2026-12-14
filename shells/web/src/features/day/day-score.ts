@@ -24,6 +24,10 @@ import { lineTotals } from "@lifeos/core/food/totals";
 import type { WeightBook } from "@lifeos/core/account/weights";
 import { COMPOUNDS_GROUP, presentDay } from "./nutrients";
 import { nightOf, sleepScore, type ScoreContext } from "./score";
+import { partOf } from "@lifeos/core/kinds/signals";
+
+// The entries each engine reads, declared once on their signal (MOD-65, Q-541 (a)).
+const sessionPart = partOf("sessions_done");
 
 const WORDS: Record<string, string> = {
   dayTargets: "obiettivi del giorno",
@@ -317,7 +321,7 @@ export function weekBars(
     const worst = lims.length
       ? Math.max(...lims.map((l) => (l.t > 0 ? l.v / l.t : 0)))
       : null;
-    const sessions = [...d.timed, ...d.untimed].filter((i) => i.kind.key === "session");
+    const sessions = [...d.timed, ...d.untimed].filter((i) => sessionPart(i));
     const train = sessions.some((i) => i.status === "done")
       ? "done"
       : sessions.some((i) => i.status === "planned")

@@ -1,4 +1,19 @@
 {
+  "packages/core/src/account/csv.ts": {
+    "lifeos/no-type-key-compare": {
+      "count": 1
+    }
+  },
+  "packages/core/src/goals/write.ts": {
+    "lifeos/no-type-key-compare": {
+      "count": 2
+    }
+  },
+  "packages/core/src/pantry/index.ts": {
+    "lifeos/no-type-key-compare": {
+      "count": 2
+    }
+  },
   "shells/web/src/app/(app)/[area]/elenco/doppioni/page.tsx": {
     "lifeos/no-inline-style": {
       "count": 1
@@ -30,14 +45,6 @@
   "shells/web/src/app/(app)/oggi/andamento/come-valutiamo/page.tsx": {
     "lifeos/no-inline-style": {
       "count": 3
-    },
-    "lifeos/no-type-key-compare": {
-      "count": 2
-    }
-  },
-  "shells/web/src/app/(app)/oggi/andamento/page.tsx": {
-    "lifeos/no-type-key-compare": {
-      "count": 4
     }
   },
   "shells/web/src/app/(app)/oggi/day-page.tsx": {
@@ -45,7 +52,7 @@
       "count": 1
     },
     "lifeos/no-type-key-compare": {
-      "count": 8
+      "count": 4
     }
   },
   "shells/web/src/app/(app)/palestra/page.tsx": {
@@ -67,21 +74,6 @@
     }
   },
   "shells/web/src/app/(app)/voce/[id]/page.tsx": {
-    "lifeos/no-type-key-compare": {
-      "count": 2
-    }
-  },
-  "packages/core/src/account/csv.ts": {
-    "lifeos/no-type-key-compare": {
-      "count": 1
-    }
-  },
-  "packages/core/src/goals/write.ts": {
-    "lifeos/no-type-key-compare": {
-      "count": 2
-    }
-  },
-  "packages/core/src/pantry/index.ts": {
     "lifeos/no-type-key-compare": {
       "count": 2
     }
@@ -132,19 +124,9 @@
       "count": 3
     }
   },
-  "shells/web/src/features/day/day-score.ts": {
-    "lifeos/no-type-key-compare": {
-      "count": 1
-    }
-  },
-  "shells/web/src/features/day/rhythm.ts": {
-    "lifeos/no-type-key-compare": {
-      "count": 2
-    }
-  },
   "shells/web/src/features/day/score.ts": {
     "lifeos/no-type-key-compare": {
-      "count": 7
+      "count": 1
     }
   },
   "shells/web/src/features/food/IntakeForm.tsx": {
@@ -191,11 +173,6 @@
     },
     "lifeos/no-raw-form": {
       "count": 1
-    }
-  },
-  "shells/web/src/features/progress/tracker.ts": {
-    "lifeos/no-type-key-compare": {
-      "count": 3
     }
   },
   "shells/web/src/features/training/FinishSheet.tsx": {
