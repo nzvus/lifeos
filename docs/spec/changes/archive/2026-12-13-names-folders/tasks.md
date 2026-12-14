@@ -74,14 +74,14 @@
    1 (`/profilo`) by a server action's id (hashed from the moved file); his export equal but the crawl's
    own `timings` (1.604 vs 1.601 rows). **Equal.** Files: `LIFEOS/review/2026-12-13/replay/cmp-head-task4.txt`.
    Places: (a) none on screen; (b) nothing decided is touched; (c) nothing leaves his screen.
-5. [ ] **The job and the outside names** (Q-529 (a)): `migrate-v2.yml` → `migrate.yml`, his word
+5. [x] **The job and the outside names** (Q-529 (a)): `migrate-v2.yml` → `migrate.yml`, his word
    «migrate»; GitHub environment and Neon branch `prod` by his commands, one at a time; the backup
    job reads the new environment (the next dump's artifact seen, memory green-job-not-proof).
    **14 Dec:** he made the environment `prod` (its secret seen, 16:07 UTC); the jobs and the live docs
    moved to `prod` and «migrate» in #575 (BACKLOG «Waiting for you», step 2 task 5). Neon, his: `v2` the
    default and renamed `prod`, v1's `production` and `dev` deleted (W-199); `/api/health` «database ok» after
-   it. Left: the first `db-backup-prod-…` artifact after the merge, then the environment `v2` deleted (his).
-6. [ ] **The docs and the setup**: the 528 doc lines and 278 setup lines citing a moved path,
+   it. **Seen 14 Dec, after #575's merge (8f1bb0ce, 16:38 UTC):** production's `/api/health` «database ok» on commit 8f1bb0ce; the backup started by hand (`workflow_dispatch`, run 49338485473): artifact `db-backup-prod-49338485473`, 806.052 bytes (the last `v2` one 789.026). Left, his (a remote delete): the GitHub environment `v2` — BACKLOG «Waiting for you».
+6. [x] **The docs and the setup**: the 528 doc lines and 278 setup lines citing a moved path,
    rewritten by the same map (a script, each old path asserted once); ARCHITECTURE.md, CLAUDE.md
    «Layout», the 125 S2 IDs' «Today» paths; product.md §3's «code» column; the spec's words by Q-537; `check.py` WARN/ERROR 0. Then archive. **Paths, 14 Dec (first part):** `paths.py` on every tracked doc and setup file outside
    the archives finds 23 full old paths (`src/core|app|features|i18n/…`); 8 in 7 files that say where

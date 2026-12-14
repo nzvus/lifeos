@@ -126,11 +126,11 @@ E8, E9; `v2/schema.md`; `v2/migration.md`; `v2/dossiers/data-repair.md`; ADR-000
   no Replace or Merge of a v2 file in Settings).
 - **DT-42** v1 is retired: WHEN the export of v1 is verified against v2's (6 Nov) THEN v1's
   Vercel project is removed, v1's code leaves the repository, v2 lives at the repository root
-  (`src/`, with `packages/kit` a workspace) and v1's Neon branches are deleted; the Neon
+  (an npm workspace: `shells/web`, `packages/core`, `packages/kit`; Q-536 (a)) and v1's Neon branches are deleted; the Neon
   project stays (DT-34). v1's files no longer load (Q-530 (a)) and are deleted (W-199).
   [PLAT-01 as amended by PROD-39; his 25 Oct pick «ok come consigli tu»; change
   2026-11-06-retire-v1] — Today: built (export verified, Vercel `lifeos` deleted, code out,
-  root layout; 14 Dec: v1's export files and Neon branches `production`, `dev` deleted, W-199).
+  the workspace layout since #575; 14 Dec: v1's export files and Neon branches `production`, `dev` deleted, W-199).
 
 ## 6. Minor trackers (no structure until data asks: PRD-02)
 - **DT-50** **Money**: a movement = signed cents, category (a sub-category counts for its
