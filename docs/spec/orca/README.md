@@ -11,10 +11,10 @@ number); names are his words (product.md §3); every row has its **Source** (his
 or a spec ID). Status: ✓ built · ◐ partly · ○ decided, not built · ✗ to remove.
 
 ## objects.md — `| ID | Name | What it is | Form | Class | Key | Status | Source |`
-- **Form**: `voce` (logged in time) · `object` (a catalog thing, reused) · `signal` (computed:
-  a voto, a stima, a trend) · `reference` (what a number is judged against: fascia, obiettivo,
-  target) · `part` (inside a voce or an object: a riga, a serie) · `frame` (a span things are
-  read over: giorno, parte del giorno, periodo; MOD-56) · `place` (a preset of the two spaces,
+- **Form**: `entry` (logged in time) · `object` (a catalog thing, reused) · `signal` (computed:
+  a score, an estimate, a trend) · `reference` (what a number is judged against: band, goal,
+  target) · `part` (inside an entry or an object: a line, a set) · `frame` (a span things are
+  read over: day, parte del giorno, period; MOD-56) · `place` (a preset of the two spaces,
   reframe §3).
 - **Class** (MOD-57): intake · activity · state · measurement · exchange · note · context, or `—`.
 - **Key**: the registry key in code (`eslint/type-keys.json`), several with `,`, or `—`.
@@ -23,11 +23,11 @@ or a spec ID). Status: ✓ built · ◐ partly · ○ decided, not built · ✗ 
 ## relationships.md — `| ID | From | Relation | To | How many | Source |`
 - **From**, **To**: OBJ IDs. **Relation**: made of · contains · refers to · derived from · details (From's span
   places a part of To's amount in time and never adds to it, BD-43) · moves (From's amount or time
-  changes To's range or voto, MOD-64).
+  changes To's range or score, MOD-64).
   **How many**: `1`, `0..1`, `0..n`, `1..n`.
 
 ## actions.md — `| ID | Object | Action | Where | Source |`
-- **Action**: log · plan · change · skip · start from · merge · archive · delete (a voce only; an object is archived, MOD-20) · filter · drill ·
+- **Action**: log · plan · change · skip · start from · merge · archive · delete (an entry only; an object is archived, MOD-20) · filter · drill ·
   compare · why. **Where**: in place — the card, row or instrument it is done on; never ⊕ and
   never a page of its own (his 20 Nov, proposal §112–§113).
 
@@ -39,5 +39,5 @@ or a spec ID). Status: ✓ built · ◐ partly · ○ decided, not built · ✗ 
 - **Question** and **Instrument** (bars-study §21.3): reach → bar · prediction → fan · trend →
   line · yes/no → cells · rhythm → rail · stock → tank · comparison → ghost · composition → parts
   · source → rows · spread → band · verdict → skyline; a name or a note → word.
-- **Level**: 0 · 1 · 2 (VIS-70). **References**: target, fascia, goal, past self, mean, record, or
+- **Level**: 0 · 1 · 2 (VIS-70). **References**: target, band, goal, past self, mean, record, or
   `—`. **Data**: ✓ ◐ ○ ✗ in his export.

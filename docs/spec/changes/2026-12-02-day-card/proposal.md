@@ -496,7 +496,7 @@ Read: BACKLOG W-139; §15; PAT-106, PAT-63, PAT-108, PAT-15, MOD-62, TR-30, TR-3
 ## 18. W-164: «Ripeti nel Piano» goes (his inbox, 11 Dec)
 **His words (inbox, 11 Dec, from archlinux, with a photo of Oggi — a «Pesata» and a tragitto
 «Casa – Lidl», each with a row «Ripeti nel Piano» under its tiles:
-`~/Syncthing/Inbox/photos/lifeos-2026-12-11-1.png`; verbatim, whole):** «non vedi che "ripeti nel piano" è una cosa deprecata? non l'abbiamo nemmeno fatto ancora il piano. elimina questi tasti. tanto anche se implementeremo funzionalità simili non sarà sicuramente così»
+`LIFEOS/review/2026-12-14/inbox/lifeos-2026-12-11-1.png` (moved off Syncthing 14 Dec, W-157); verbatim, whole):** «non vedi che "ripeti nel piano" è una cosa deprecata? non l'abbiamo nemmeno fatto ancora il piano. elimina questi tasti. tanto anche se implementeremo funzionalità simili non sarà sicuramente così»
 **Read as (Claude):** the key «Ripeti nel Piano» leaves every place it is drawn, now; whatever
 the Piano's redo brings will not look like it.
 **Placed:** session 6 (this change: the row is a keys row of a voce's box, which PAT-15 already

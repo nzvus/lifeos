@@ -155,7 +155,7 @@ def red_checks(prs: list[dict]) -> list[str]:
     """Each open PR's failed GitHub checks (the Vercel status left out: its rate limit is no code fault).
 
     A PR that adds a migration and whose only failed check is `check` waits at the migration gate
-    (ci.yml): red by design until his «migrate v2», so it is said as waiting, not as a fault
+    (ci.yml): red by design until his «migrate», so it is said as waiting, not as a fault
     (RULES_LOG 11 Dec, #520)."""
     out = []
     for p in prs:
@@ -163,7 +163,7 @@ def red_checks(prs: list[dict]) -> list[str]:
                   if c.get("__typename") == "CheckRun" and c.get("conclusion") in ("FAILURE", "TIMED_OUT")]
         migration = any(re.fullmatch(r"drizzle/[^/]+\.sql", f.get("path", "")) for f in p.get("files") or [])
         if migration and failed == ["check"]:
-            out.append(f"WAITING: #{p['number']} holds a migration — its `check` is red until his «migrate v2» "
+            out.append(f"WAITING: #{p['number']} holds a migration — its `check` is red until his «migrate» "
                        "(the migration gate); nothing to fix, never merge it before")
         else:
             out += [f"RED: #{p['number']} {n} — fix it before any new work (CLAUDE.md «a red result comes first»)"

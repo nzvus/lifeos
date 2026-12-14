@@ -2,7 +2,7 @@
  * drizzle.config.ts — v2's migrations (ADR-0057, v1's ADR-0003 pipeline).
  *   npm run db:generate   writes the next SQL file into drizzle/;
  *                                    read it, then commit it.
- * They are applied nowhere until the Neon branch `v2` exists; every `npm test`
+ * They are applied nowhere until the Neon branch `prod` exists; every `npm test`
  * applies them to PGlite from zero. Never `drizzle-kit push` on a shared database.
  */
 import { defineConfig } from "drizzle-kit";

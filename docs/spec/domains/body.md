@@ -1,7 +1,7 @@
-# Corpo — domain rules (weight, energy, sleep, movement)
+# Body — domain rules (weight, energy, sleep, movement)
 
 Status: **draft 2026-11-06, phase 2b** (PRD-40). Only body rules, formulas, thresholds; the
-horizontal is cited (MOD-10/12 voce and confidence, MOD-40…44, MOD-54/55, PAT-51/55). IDs `BD-nn`.
+horizontal is cited (MOD-10/12 entry and confidence, MOD-40…44, MOD-54/55, PAT-51/55). IDs `BD-nn`.
 Sources: ledger IDs, phase 1 answers (`n10`, `x05`: `audit-2026-11/needs.md`), `v2/engines.md`,
 dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-body.md`.
 
@@ -10,7 +10,7 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   W += (weighed + k·estimated − c·B − cT·T − S) / ρ. ρ asymmetric: fat 9 440, lean 1 820 kcal/kg,
   fat share = FM / (FM + 10.4) (Forbes 1987, Hall 2008), never a flat 7 700. Scale noise 0.6 kg,
   variance × 2 for water that lasts days. Outputs W ± σ and E ± σ, used directly. [BODY-03,
-  BODY-12, E4] — Today: partial: `engines/body/filter.ts` feeds targets and Energia; the weight
+  BODY-12, E4] — Today: partial: `engines/body/filter.ts` feeds targets and Energy; the weight
   chart smooths on its own (`features/progress/tracker.ts` `smoothWeight`): a second estimator.
 - **BD-02** A weigh-in is never corrected, it gets a reliability: standard (fasted, after the
   toilet, known hour) 1 · unknown 0.75 · each clue multiplies: after food > 100 kcal 0.5, after
@@ -18,7 +18,7 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   mean 0.8, salt +30 % 0.85, night < 6 h 0.9 · floor 0.25 · implausible jump 0.02. Clues shown
   in words (MOD-53). [BODY-22, ADR-0027, ADR-0031] — Today: partial: `weigh-in.ts`; the filter's
   run (`core/energy/week.ts`) passes only what was said, the hour and «implausible».
-- **BD-03** Weighing voto parts (MOD-43): `reliable` (BD-02); `pace` = actual kg/week against the
+- **BD-03** Weighing score parts (MOD-43): `reliable` (BD-02); `pace` = actual kg/week against the
   goal's, 1 from 0.8 × needed up to 1 % of W a week (Helms 2014), 0 at 0.5 % outside; a goal
   within 0.3 kg = keep ±0.25 %/week; `consistency` = plausible weigh-ins in the last 7 days, 5 =
   full (Zheng 2015). The scale's number is never judged. [BODY-22] — Today: built (`weighing.ts`).
@@ -30,7 +30,7 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   kcal, else k = 1 and estimates only widen σ. If k settles outside 0.9–1.4: one advice (MOD-52)
   «le tue stime sono corte: aggiungi ~X %». [ADR-0042, BODY-18 F] — Today: partial: k learnt;
   the advice not built.
-- **BD-06** Only fatto voci feed the filter and the calibration; previsto ones never. [BODY-15]
+- **BD-06** Only done entries feed the filter and the calibration; planned ones never. [BODY-15]
   — Today: built (`core/energy/read.ts` reads done entries only).
 
 ## 2. Expenditure: the priors (E4a)
@@ -53,7 +53,7 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   BODY-20] — Today: built (`expenditure/training.ts`, `core/energy/day.ts`).
 - **BD-15** Runs and walks with a distance: ACSM (±10 %), running from 134 m/min; other cardio:
   MET band × minutes (moderate 4–7). [energy-day slice 3] — Today: built (`acsm.ts`, `classes.ts`).
-- **BD-16** A previsto session enters only «a fine giornata»: his median length (else 60 min) ×
+- **BD-16** A planned session enters only «a fine giornata»: his median length (else 60 min) ×
   3.5–5 MET, said «prevista»; it leaves when the day ends undone. [BODY-02] — Today: built.
 
 ## 3. Expenditure: learnt, calibrated, shown
@@ -72,8 +72,8 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   priors' midpoint «≈ N kcal · dalla formula», the range only when opened, never narrower than
   ±15 % (O'Driscoll 2020). [n05, BODY-30, BODY-26; BODY-02 «ranges everywhere» superseded]
   — Today: partial: the fold head shows «± 280» (`oggi/day-page.tsx:684`); without a week, ranges.
-- **BD-24** The pieces of a day: Base · La giornata (h in piedi) · Passi · Allenamento (× 0,75)
-  · Digerire, adding up to the total within 1 kcal. Andamento → Energia: learnt E ± σ beside the
+- **BD-24** The pieces of a day: Base · La day (h in feet) · Steps · Training (× 0,75)
+  · Digest, adding up to the total within 1 kcal. Progress → Energy: learnt E ± σ beside the
   sum of priors and the gap; c, cT, k with σ; any day's pieces by a day picker. [BODY-02, E4a,
   targets §10] — Today: partial: week means and gap built; the day picker not.
 - **BD-25** Coverage (PAT-55): under 14 days of weigh-ins and food «stima dalla formula (pochi
@@ -87,14 +87,14 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   [targets §9, BODY-26] — Today: built (`week.ts`, `core/day/targets.ts`).
 - **BD-31** **The food follows the day** (his W-193, Q-525 (a), 13 Dec; it replaces «targets do not
   follow the day», energy-day §9.3): the week keeps its kcal (the goal's pace); its days share them
-  by what each holds — a day with a sessione, planned or done, gets its cost (BD-13, a previsto
-  as BD-16), the others less; protein the same every day; moving the sessione moves the food.
+  by what each holds — a day with a session, planned or done, gets its cost (BD-13, a planned
+  as BD-16), the others less; protein the same every day; moving the session moves the food.
   [W-193, Q-525 (a); energy-day §9.3 replaced] — Today: built (`core/day/targets.ts` `shareWeek`,
   `core/energy/costs.ts` `weekCostsReader`): a day's cost is its sessions' counted cost (× 0.75), a
   planned one from today on at BD-16's band, one left undone on a past day 0; the goal sets the week
   (FD-21), the days share it; a goal's kind chosen on a screen: step 8 (W-196).
 - **BD-32** The day's line, live: «Speso finora» is the spend's level at this minute from the
-  signals' engine (MOD-65 «by rate»): a sessione, a span on foot and the steps between two
+  signals' engine (MOD-65 «by rate»): a session, a span on foot and the steps between two
   readings where they happened, the rest of the day's total with the clock from the day's
   start; «a fine giornata» = the whole day + previste (BD-16); a past day: its total. WHEN the
   day ends THEN «finora» equals the day's total. [BODY-02; MOD-65] — Today: built
@@ -113,36 +113,36 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   the taps before it.
   [BODY-32, n10, c06, BODY-01; Q-84 (a), 29 Nov; count-of-day `tables.md` §4 R1, R2, R5]
   — Today: built — every reading of the day is read (`core/energy/day.ts` `daySteps`); a
-  period's readers take the last by hour (`core/engines/signals` `totalByDay`: Andamento,
-  Obiettivi, Legami, the tracker); a count at an hour is a reading of its own, one with no
+  period's readers take the last by hour (`core/engines/signals` `totalByDay`: Progress,
+  Goals, Links, the tracker); a count at an hour is a reading of its own, one with no
   hour replaces the day's closing one (`core/entries` `readingOf`).
 - **BD-41** Steps priced by cadence, net of 1 MET by body mass: without minute counts 30 % in walks
   (≥ 100 steps/min, 3.0–3.8 MET), the rest incidental (2.0–2.5 MET). First subtract the steps of
   runs and walks priced by distance (run 165/min; walk metres ÷ (0.415 × height)). [E4a,
   Tudor-Locke 2018, ADR-0030] — Today: built (`day.ts`, `everyday.ts`).
 - **BD-42** Hours on feet: a number 0–16, step 0.5, on the day. Unsaid → an old level read as
-  hours (seduto 2 · misto 5 · in piedi 8) → his median of the 14 days before (estimate 0.6) → 3 h
+  hours (seduto 2 · misto 5 · in feet 8) → his median of the 14 days before (estimate 0.6) → 3 h
   (assumed 0.3); both marked «stima» until touched. Words only read the number: < 2 «quasi
   sempre seduto» · 2–4 «per lo più seduto» · 4–6 «metà e metà» · 6–8 «molto in piedi» · 8–10 «in
   piedi quasi tutto il giorno» · 10+ «lavoro fisico». [BODY-02, BODY-19, ADR-0051] — Today: built
   (`feet.ts`).
-- **BD-43** A tragitto is a shortcut and a **span**: one tap logs a repeated trip (MOD-14,
+- **BD-43** A trip is a shortcut and a **span**: one tap logs a repeated trip (MOD-14,
   PAT-60), from – to, by what means, with its part on foot. Its steps on foot (metres ÷ 0,415 ×
   height; a run 165 a minute, BD-41) **detail** the readings around it: placed in its span,
   never added to them; two spans on foot that overlap count once, the longer. On a day with
   no reading they count alone. The energy prices its part on foot by distance and time (BD-15)
   inside the day's «Passi» piece (BD-24) and takes those steps out of the reading first
-  (BD-41), as for a run in a sessione; a walk or a run takes the trip's own minutes, a trip
+  (BD-41), as for a run in a session; a walk or a run takes the trip's own minutes, a trip
   that also rides takes its part on foot at 80 m a minute (the usual walking pace, Bohannon &
   Andrews 2011). [BODY-27, BODY-01, BODY-31, x05; his W-20, Q-84 (a), 29 Nov; count-of-day
   `tables.md` §4 R3, R4, R6, R8] — Today: built for the energy (`core/energy/day.ts`
-  `daySteps`) and for its add: a percorso's row in the «+» panel logs it in place (ACT-18,
-  `aggiungi/rank-actions.ts` `tripNow`, `core/movement` `tripEnd`); a new percorso is still
+  `daySteps`) and for its add: a route's row in the «+» panel logs it in place (ACT-18,
+  `aggiungi/rank-actions.ts` `tripNow`, `core/movement` `tripEnd`); a new route is still
   made on an old page (step 5, his W-26).
 - **BD-44** A native shell reading Health Connect (steps, sleep) is a future change with its ADR,
   after phase 4; the same readers take its pieces. [BODY-32, BODY-28] — Today: not built.
 - **BD-45** **Movimento by the hour** (OBJ-48) is a state read by the signals' engine (MOD-65):
-  **in moto** inside a span (a sessione, a tragitto); between two placed readings **fermo**
+  **in moto** inside a span (a session, a trip); between two placed readings **fermo**
   when the steps made outside the spans are under 5 000 ÷ 16 an hour (the sedentary line of
   5 000 a day over 16 waking hours; Tudor-Locke & Bassett 2004), else in moto; where nothing
   was read, **non so** — never a guess (PRD-22). WHEN the day has under three placed readings
@@ -162,7 +162,7 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   before it (< 24 h); a live line «Notte tra giovedì 29 e venerdì 30 · 3 h 30»; on joining
   «Aggiunto alla notte: in tutto …» with Annulla. [BODY-29, sleep §5.0, §6] — Today: partial:
   placing and the line built; the day chip per time and the joining toast not.
-- **BD-53** Sleep voto (registry `sleep` v2): duration 35 (25–50) = band(24-h h, 7–9, tolerance
+- **BD-53** Sleep score (registry `sleep` v2): duration 35 (25–50) = band(24-h h, 7–9, tolerance
   2 h) · regularity 35 (locked ≥ 30) = mean gap of bed and wake from the 7 main sleeps before,
   1 within 30 min, 0 at 2 h, needs 3 nights · continuity 10 (0–20) = WASO, 1 at ≤ 20 min, 0 at
   60, null for one piece with nothing typed · feel 20 = quality and the morning energy. Need
@@ -172,7 +172,7 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   «possibile intontimento al risveglio»; ≥ 60 min «lungo» with the evidence's caveat; ending after
   17:00 «tardi: può spostare l'ora di dormire». [sleep §5.6] — Today: not built.
 - **BD-55** Every reader uses the period: weigh-in «hours slept» = main TST; water's wake and bed;
-  Oggi's countdown bed; the tracker's 24-h bars with naps lighter, «sotto le 7 h», «notti
+  Today's countdown bed; the tracker's 24-h bars with naps lighter, «sotto le 7 h», «notti
   spezzate». Quality = the last piece's, else the mean of those said. [sleep §5.7] — Today:
   partial: readers built (`sleepOfDay`, `nightOf`); stacked naps, «notti spezzate» not.
 - **BD-56** Awakenings typed on a one-piece night (count, minutes), optional. [sleep §4] — Today:
@@ -187,8 +187,8 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   weighed training replace 1.25–1.5 × the loss (ACSM 2007). Advice with its reason. [BODY-05,
   E10] — Today: built (`core/engines/hydration`).
 - **BD-61** Weather: Open-Meteo hourly for his city, read live (one-hour cache), as context only
-  (water's heat margin, the night's temperature beside sleep: MOD-53); never stored as voci.
-  [BODY-06, E11, x11] — Today: built (Oggi's card).
+  (water's heat margin, the night's temperature beside sleep: MOD-53); never stored as entries.
+  [BODY-06, E11, x11] — Today: built (Today's card).
 
 ## 8. Measurements
 - **BD-70** Measurements (body fat %, waist, hip, neck, abdomen) on a weigh-in or alone. A
@@ -212,5 +212,5 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   (x05, c06: the learnt expenditure absorbs constant errors; routes only as a shortcut).
 - A recovery score, measured readiness, chosen correlations, a learnt sleep need, SRI, a personal
   caffeine half-life (x08: months of complete daily data first).
-- Weather stored as voci (x11). Check-in moments (PRD-02).
+- Weather stored as entries (x11). Check-in moments (PRD-02).
   A factor accepted by hand, `energy_corrections` (BODY-18, 21, 25: superseded by BD-20/22).

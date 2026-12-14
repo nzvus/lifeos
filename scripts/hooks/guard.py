@@ -11,6 +11,8 @@
              1 Dec, 12 PRs and 10 production builds; his «ne fai troppe… vercel mi blocca»).
   post-edit  PostToolUse Edit|Write|MultiEdit: prettier --write, then eslint on the file;
              lint errors go back to Claude (exit 2).
+             A .css file: scripts/css-check.py instead — a raw px, hex or font under 12 px
+             may not grow past its baseline (Q-538 (a), W-198).
   stop       Stop: a reply that waits for CI or a merge is refused once (a push never waits
              for CI; his 15, 17 and 26 Nov; a merge, his 1 Dec). Then `vitest related` on the branch's changed files, then `tsc --noEmit` in each
              touched workspace (typecheck last: vitest does not typecheck). A failure blocks the
@@ -166,6 +168,13 @@ def pre_push(data: dict) -> int:
 
 def post_edit(data: dict) -> int:
     path = rel(data.get("tool_input", {}).get("file_path", ""))
+    if path.endswith(".css") and (ROOT / path).exists():
+        # Q-538 (a), W-198: a raw px, hex or small font may not grow (scripts/css-check.py)
+        code, out = run([sys.executable, "scripts/css-check.py", path], ROOT)
+        if code != 0:
+            print(f"{out[-2000:]}", file=sys.stderr)
+            return 2
+        return 0
     ws = workspace(path)
     if not ws or not path.endswith(CODE) or not (ROOT / path).exists():
         return 0

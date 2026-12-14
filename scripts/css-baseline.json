@@ -1,0 +1,17 @@
+{
+  "packages/kit/styles/kit.css": {
+    "font": 12,
+    "hex": 42,
+    "px": 1894
+  },
+  "packages/kit/styles/tokens.css": {
+    "font": 0,
+    "hex": 0,
+    "px": 15
+  },
+  "shells/web/src/app/app.css": {
+    "font": 0,
+    "hex": 0,
+    "px": 0
+  }
+}

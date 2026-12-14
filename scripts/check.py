@@ -322,7 +322,7 @@ ORCA_SCHEMA = {
                    "References", "Data", "Source"],
 }
 ORCA_VALUES = {
-    ("objects", "Form"): {"voce", "object", "part", "frame", "signal", "reference", "place"},
+    ("objects", "Form"): {"entry", "object", "part", "frame", "signal", "reference", "place"},
     ("objects", "Class"): {"intake", "activity", "state", "measurement", "exchange", "note", "context", "—"},
     ("objects", "Status"): {"✓", "◐", "○", "✗"},
     ("relationships", "Relation"): {"made of", "contains", "refers to", "derived from", "moves", "details"},
@@ -413,7 +413,7 @@ def check_orca(root, files):
             for key in sorted(registry - set(named)):
                 yield (ERR, f"{ORCA}/objects.md", None, f"registry key {key!r} has no OBJ row")
             for key, (i, row) in sorted(named.items()):
-                if key not in registry and row["Form"] in ("voce", "object", "signal") and row["Status"] in ("✓", "◐"):
+                if key not in registry and row["Form"] in ("entry", "object", "signal") and row["Status"] in ("✓", "◐"):
                     yield (ERR, f"{ORCA}/objects.md", i, f"{row['ID']} is {row['Status']} but {key!r} is not in the registry")
     changes = root / SPEC / "changes"
     for folder in sorted(p for p in changes.iterdir() if p.is_dir() and p.name != "archive") if changes.exists() else []:
@@ -561,10 +561,40 @@ def check_needs_settled(root, files):
             yield (WARN, rel, i, "every question here is settled: move the item to «Ready» or «Done» (P-035)")
 
 
+# fleet P-071 (W-174): the backlog's rules, checked by fleet's shared script (its copy in
+# .claude/hooks); 0 since 14 Dec (41 Ready items given their **Left:** or moved to Done): any fault fails
+BACKLOG_FAULTS = 0
+# fleet P-074 (W-174): CLAUDE.md is over its 1.500-word budget (.claude/fleet.toml); it may only shrink
+CLAUDE_MD_WORDS = 1793
+
+
+def check_backlog(root, files):
+    script = root / ".claude/hooks/backlog-check.py"
+    if script.exists():
+        import subprocess
+        out = subprocess.run([sys.executable, str(script), "-q"], capture_output=True, text=True, cwd=root).stdout
+        # entries past their 7 days grow with the calendar alone: a note, fixed by `--archive`
+        aged = [l for l in out.splitlines() if l.startswith("FAULT") and "older than" in l]
+        faults = [l for l in out.splitlines() if l.startswith("FAULT") and l not in aged]
+        for l in aged:
+            yield (WARN, "docs/spec/changes/BACKLOG.md", None, l[6:] + " (backlog-check --archive)")
+        level = ERR if len(faults) > BACKLOG_FAULTS else WARN
+        if faults:
+            yield (level, "docs/spec/changes/BACKLOG.md", None,
+                   f"backlog-check: {len(faults)} fault(s), at most {BACKLOG_FAULTS} (fleet P-071; run .claude/hooks/backlog-check.py)")
+    claude = root / "CLAUDE.md"
+    if claude.exists():
+        words = len(claude.read_text(encoding="utf-8").split())
+        if words > CLAUDE_MD_WORDS:
+            yield (ERR, "CLAUDE.md", None, f"{words} words: over its budget (1.500) and grown past {CLAUDE_MD_WORDS} (fleet P-074)")
+        elif words > 1500:
+            yield (WARN, "CLAUDE.md", None, f"{words} words, budget 1.500 (fleet P-074): it only shrinks")
+
+
 CHECKS = [check_lengths, check_conflicts_and_empty, check_placeholders,
           check_adrs, check_md_links, check_skills, check_todos, check_spec,
           check_built_needs_a_test, check_orca, check_answer_marks, check_needs_settled,
-          floors.check, condense.check]
+          floors.check, condense.check, check_backlog]
 
 
 # -------------------------------- runner --------------------------------------

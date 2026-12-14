@@ -20,7 +20,7 @@ on:
 
 permissions:
   contents: read # least privilege: CI only reads the code
-  actions: read # the migration gate reads migrate-v2.yml's runs
+  actions: read # the migration gate reads migrate.yml's runs
 
 jobs:
   static:
@@ -129,13 +129,13 @@ jobs:
           fetch-depth: 0 # the migration gate diffs against the PR's base
 
       # Deploy happens on merge, production migrations only by hand
-      # (migrate-v2.yml), so a PR with a new migration must not be merged before
+      # (migrate.yml), so a PR with a new migration must not be merged before
       # production has it: the code would query what doesn't exist yet
       # (v1's outages of 2026-09-30, PR #22, and 2026-10-01, PR #103 — that one
       # had the "production-migrated" label, set by hand without the run).
-      # So the gate trusts no label: it passes only if a SUCCESSFUL migrate-v2.yml
+      # So the gate trusts no label: it passes only if a SUCCESSFUL migrate.yml
       # run used a commit that contains every new migration file of this PR.
-      # migrate-v2.yml re-runs the failed gates when it finishes.
+      # migrate.yml re-runs the failed gates when it finishes.
       - name: Migration gate
         if: github.event_name == 'pull_request'
         shell: bash # process substitution <(…)
@@ -152,22 +152,22 @@ jobs:
           if [ -z "$new" ]; then echo "No new migration."; exit 0; fi
           echo "New migration(s): $new"
           # Finished successful runs, and (Q-31 (a), 24 Nov) a run still in progress whose
-          # migrate step already succeeded: migrate-v2.yml re-runs this gate from inside
+          # migrate step already succeeded: migrate.yml re-runs this gate from inside
           # that run, before the run itself is finished.
-          running=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow migrate-v2.yml \
+          running=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow migrate.yml \
               --status in_progress --limit 5 --json databaseId -q '.[].databaseId' |
             while read -r id; do
               gh run view "$id" --repo "$GITHUB_REPOSITORY" --json headSha,jobs \
                 -q 'select(any(.jobs[].steps[]; (.name | startswith("2. Apply committed migrations")) and .conclusion == "success")) | .headSha'
             done)
-          done_ok=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow migrate-v2.yml \
+          done_ok=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow migrate.yml \
               --status success --limit 50 --json headSha -q '.[].headSha')
           for sha in $running $done_ok; do
             git cat-file -e "$sha^{commit}" 2>/dev/null || git fetch --quiet origin "$sha" 2>/dev/null || continue
             have=$(sqls "$sha")
             if [ -z "$(comm -23 <(echo "$new") <(echo "$have"))" ]; then
-              echo "Production was migrated by migrate-v2.yml from $sha."; exit 0
+              echo "Production was migrated by migrate.yml from $sha."; exit 0
             fi
           done
-          echo "::error::This PR adds a migration production doesn't have. Run: gh workflow run migrate-v2.yml --ref ${{ github.head_ref }} -f confirm=\"migrate v2\" — this check re-runs by itself when it succeeds."
+          echo "::error::This PR adds a migration production doesn't have. Run: gh workflow run migrate.yml --ref ${{ github.head_ref }} -f confirm=\"migrate\" — this check re-runs by itself when it succeeds."
           exit 1

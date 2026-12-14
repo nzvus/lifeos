@@ -1,7 +1,7 @@
 /**
  * app/_server/env.ts — v2's environment, read and checked once, lazily (so
  * `next build` needs no secrets), as v1's. Exactly one database: Neon's
- * branch `v2` (DATABASE_URL) or a local PGlite folder (PGLITE_DIR).
+ * branch `prod` (DATABASE_URL) or a local PGlite folder (PGLITE_DIR).
  * The list and what each means: .env.example.
  */
 import "server-only";

@@ -10,7 +10,7 @@ change to `scripts/backup.sh` or the workflows.
 ```bash
 # 1. Download the newest backup artifact (web UI: Actions -> backup -> run -> Artifacts,
 #    or with GitHub CLI):
-gh run download --name db-backup-v2-RUN_ID --dir /tmp/drill
+gh run download --name db-backup-prod-RUN_ID --dir /tmp/drill
 
 # 2. Start a throwaway Postgres in /tmp (does not touch any system database):
 initdb -D /tmp/drill-pg -U drill --auth=trust

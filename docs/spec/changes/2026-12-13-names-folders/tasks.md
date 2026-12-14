@@ -1,10 +1,11 @@
 # Tasks — 2026-12-13-names-folders (the path's step 2)
 
-1. [ ] **The replay** (`scripts/replay`, kept for every later step): his export `(5)` loaded in a
+1. [x] **The replay** (`scripts/replay`, kept for every later step): his export `(5)` loaded in a
    PGlite copy, every current page rendered at 13 Dec 21:00 Europe/Rome, its text and data, and his
    export file, written to `LIFEOS/review/<date>/replay/`; run twice on main, byte-equal (it is
    deterministic before it is a proof). `scripts/replay/replay.mjs` (+ `clock.mjs`, a frozen `Date`).
-2. [ ] **v1 out** (Q-530 (a)): `core/convert`, `profilo/da-v1`, `FromV1.tsx`, `scripts/load-export.ts`,
+   Places: (a) none on screen; (b) nothing decided is touched; (c) nothing leaves his screen.
+2. [x] **v1 out** (Q-530 (a)): `core/convert`, `profilo/da-v1`, `FromV1.tsx`, `scripts/load-export.ts`,
    `import-sessions.ts`, `cycle.v1.test.ts`. **A twin found 13 Dec:** Q-530's «read only by the v1
    loader» held for 2.645 of its 3.333 lines — `convert/file.ts` and `load.ts` (`replaceFile`) also load
    his current exports (`load-v2-export.ts`) and `cycles-repo.ts` reads `withCycleItems`: they move to
@@ -13,7 +14,8 @@
    they load instead (their assertions untouched; the import lines change); `load-v2-export.ts` → `load-export.ts`; `V2_PGLITE_DIR` →
    `PGLITE_DIR` (`.env.example`, his `.env.local` named in the report); DT-40's «Today» line. Replay
    equal; the suite's count down by exactly the deleted tests.
-3. [ ] **The words** (Q-523 (b), all English). **Pass A built 13 Dec** (names only — variables,
+   Places: (a) none on screen; (b) nothing decided is touched; (c) nothing leaves his screen.
+3. [x] **The words** (Q-523 (b), all English). **Pass A built 13 Dec** (names only — variables,
    functions, types, parameters, imports): `scripts/rename/rename.ts` (TypeScript's rename by symbol,
    in rounds; a name meeting another, or a global like `Set`, is left and listed), `words.json`
    (366 words; `keep`: `stati`), `check-diff.py` (the diff is renames only: 2.054 names, 0 other
@@ -25,6 +27,8 @@
    by symbol; Better Auth's `session` kept apart; step 8's words
    untouched. Proof: replay equal; suite same count and results; the tests' diff renames only
    (script); twin words at 0 (a check in `check.py`, it stays as the guard).
+   **Proof seen 14 Dec:** the replay of HEAD 87603a9c… (`LIFEOS/review/2026-12-14/replay-head`, rerun after a browser crash at 1.415 pages) against task 4's (`2026-12-13/replay/full-task4`): 5.001 pages, 0 server failures, 4.613 equal; of the 388 that differ, `same.py` leaves 1 (`/profilo`, a server action's id in a hidden field's name, hashed from the file) — his export equal but the crawl's own `timings` (1.601 vs 1.600 rows). Files: `cmp-head-task4.txt`, `same-head-task4.txt`.
+   Places: (a) none on screen; (b) nothing decided is touched; (c) nothing leaves his screen.
 4. [x] **The folders** (Q-536 (a)): `packages/core`, `shells/web`; tsconfig paths, Vitest, eslint
    boundaries (ADR-0002), Next `transpilePackages`, `vercel-ignore.sh`, playwright, the hooks,
    `check.py`, `map.mjs`, `floors.py`, `criteria.py`. Proof: replay equal; suite; `next build`
@@ -69,9 +73,14 @@
    main's W-197 fix (6420d218, merged in by df11429a) changed on purpose, 1 by that and the weather tile,
    1 (`/profilo`) by a server action's id (hashed from the moved file); his export equal but the crawl's
    own `timings` (1.604 vs 1.601 rows). **Equal.** Files: `LIFEOS/review/2026-12-13/replay/cmp-head-task4.txt`.
+   Places: (a) none on screen; (b) nothing decided is touched; (c) nothing leaves his screen.
 5. [ ] **The job and the outside names** (Q-529 (a)): `migrate-v2.yml` → `migrate.yml`, his word
    «migrate»; GitHub environment and Neon branch `prod` by his commands, one at a time; the backup
    job reads the new environment (the next dump's artifact seen, memory green-job-not-proof).
+   **14 Dec:** he made the environment `prod` (its secret seen, 16:07 UTC); the jobs and the live docs
+   moved to `prod` and «migrate» in #575 (BACKLOG «Waiting for you», step 2 task 5). Neon, his: `v2` the
+   default and renamed `prod`, v1's `production` and `dev` deleted (W-199); `/api/health` «database ok» after
+   it. Left: the first `db-backup-prod-…` artifact after the merge, then the environment `v2` deleted (his).
 6. [ ] **The docs and the setup**: the 528 doc lines and 278 setup lines citing a moved path,
    rewritten by the same map (a script, each old path asserted once); ARCHITECTURE.md, CLAUDE.md
    «Layout», the 125 S2 IDs' «Today» paths; product.md §3's «code» column; the spec's words by Q-537; `check.py` WARN/ERROR 0. Then archive. **Paths, 14 Dec (first part):** `paths.py` on every tracked doc and setup file outside
@@ -82,4 +91,22 @@
    ARCHITECTURE's tree rewritten for `shells/web` + `packages/core`. Claude's pick (cheap; undo: run
    the map on them): the **short** forms (`core/food`, `features/day`: 814 lines in 80 files) stay — they
    name a folder under its package's source, still true after the move; the 528 counted on 13 Dec were
-   these. Left in task 6: the spec's words (Q-537 (a)), product.md §3's «code» column.
+   these. **14 Dec, product.md §3's «Code» column:** each of the 27 rows gets the code's English word (from
+   `scripts/rename/words.json` and, for the 11 it lacks, the name the code uses: `format`, `block`,
+   `cycle`, `DayPlan`, `expense`/`income`, `tracker`, `channel`, `command`, `filter`, `level`, `tile`);
+   the column is the table's last, so the glossary test's «Not» (the 4th) is untouched (4 of 4 green).
+   **Left: the spec's prose** — 944 Italian domain words outside «…» and backticks in the 25 live spec
+   files (`audit-2026-11` is dated: history, kept); a script like `comments.ts` (the map, «…» and
+   backticks kept, a word before `§` kept), its proof «0 changes inside «…»», then `check.py` 0. **Built 14 Dec:** `scripts/rename/docs.ts`
+   on the spec as it stands (product, model, patterns, visual, map, `domains/`, `orca/`; not `map.md`, made by `map.mjs`) and the open
+   changes' deltas — 23 files; proposals, tasks, BACKLOG and audits are records, kept. 1.836 words in 22
+   files (the 944 counted only words.json's; this adds §3's Code words the map lacks — `cycle`, `pack`,
+   `format`, `portion`, `block`, `weigh-in`… — and its two-word names: il tempo → time, le cose → things,
+   giornata tipo → day plan, pasto salvato → saved meal). Kept whole: «…», backticks, fences, links, IDs,
+   a word before `§`, product.md §3, a table's label column (ORCA «Name», «Attribute», patterns' «Verb»:
+   the screen's words) and 31 Italian phrases written bare («luce del giorno», «da evitare»: listed by
+   `--list`). Proof: every protected span byte-equal, in order (the script throws otherwise). ORCA's Form
+   `voce` → `entry`: `check.py`'s list and `box.test.ts`'s reader follow. By hand: 11 half-swapped labels
+   back to Italian («parte da», «corpo libero», «Doppio concentrato › Campo Largo», «Parte edibile»…), «genitori e
+   figli» → parents and children (MOD-23). `check.py` 0 ERROR, 149 WARN (as HEAD); glossary, ORCA view and
+   box-plan tests 54 of 54.

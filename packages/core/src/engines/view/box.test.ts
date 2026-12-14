@@ -30,7 +30,7 @@ const boxed = rows("attributes.md").flatMap((r): Record<string, string>[] => {
   const o = objects.get(r.Object!)!;
   if (r.Object === "OBJ-58") return [{ ...r, key: GOAL }];
   if (r.Object === "OBJ-79") return [{ ...r, key: ENTRY }];
-  return o.Form === "voce" || o.Form === "object" ? [{ ...r, key: o.Key! }] : [];
+  return o.Form === "entry" || o.Form === "object" ? [{ ...r, key: o.Key! }] : [];
 });
 const planned = Object.entries(BOX_PLAN).flatMap(([key, slots]) =>
   slots.map((x) => ({ ...x, type: key })),

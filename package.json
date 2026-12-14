@@ -11,7 +11,7 @@
     "build": "next build shells/web",
     "start": "next start shells/web -p 3200",
     "typecheck": "tsc --noEmit && npm run typecheck -w packages/kit",
-    "lint": "eslint . --suppressions-location lint-baseline.json && npm run lint -w packages/kit && node scripts/cpd.mjs && node scripts/map.mjs --check && node scripts/replaced.mjs && tsx scripts/rename/left.ts --check",
+    "lint": "eslint . --suppressions-location lint-baseline.json && npm run lint -w packages/kit && node scripts/cpd.mjs && node scripts/map.mjs --check && node scripts/replaced.mjs && tsx scripts/rename/left.ts --check && python3 scripts/css-check.py",
     "format": "prettier --write .",
     "test": "vitest run && npm test -w packages/kit",
     "test:watch": "vitest",

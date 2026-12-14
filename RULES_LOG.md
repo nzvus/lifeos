@@ -5,6 +5,7 @@ Where CLAUDE.md, a rule file (`.claude/rules/`), a skill or a guard misled Claud
 Entry, one line: `- YYYY-MM-DD · <CLAUDE.md|rule|skill|guard> · <what went wrong or was repeated> · evidence: <his words, a review finding, a failed check> · idea: <possible fix>`
 
 ## Open
+- 2026-12-14 · global CLAUDE.md «a correction… its twins searched in the whole repo» · the rename of `migrate-v2.yml` and the environment `v2` was searched by the old name only; `scripts/guards.test.mjs` asserted the old state («migrate.yml must not exist», «environment: v2») and #575's `test` went red after it was marked ready · evidence: CI run 49335496126, 2 of 1594 failed · idea: a rename of a file or setting also runs the tests that read that file (`git grep -l <file>` in tests, then `vitest run` them) before the push
 
 ## Applied
 - 2026-12-13 · none exists (nearest: global CLAUDE.md «check every case a claim covers, not a sample») · Neon slice 1 was reported as at its floor «with this design», two cases above it named in the same report (W-183) · evidence: «devi dimostrare che… questo è il massimo che puoi fare. Dimostrare formalmente» · idea: a bound for any design, a table per case, a gap closed or his choice · change: 13 Dec, his «yc» on Q-498 (a) — `.claude/rules/floors.md`, CLAUDE.md «Done», the ledger `scripts/floors.json` in `check.py` (W-186)

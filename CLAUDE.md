@@ -1,9 +1,9 @@
 # CLAUDE.md — Agent Operating Instructions
 
 **Project:** Personal nutrition + training tracker; pilot app that drives a reusable fullstack webapp kit.
-**Stack:** TypeScript + Next.js (App Router), npm workspace (ADR-0001, ADR-0056); the kit `packages/kit` with its tokens (`docs/spec/patterns.md`); Postgres on Neon branch `v2` + Drizzle (ADR-0003, ADR-0057); Vercel Hobby (project `lifeos`) + GitHub Actions CI (ADR-0004); Better Auth, email+password, users and sessions in our own Postgres (ADR-0006). v1 retired 6 Nov (DT-42).
+**Stack:** TypeScript + Next.js (App Router), npm workspace (ADR-0001, ADR-0056); the kit `packages/kit` with its tokens (`docs/spec/patterns.md`); Postgres on Neon branch `prod` + Drizzle (ADR-0003, ADR-0057); Vercel Hobby (project `lifeos`) + GitHub Actions CI (ADR-0004); Better Auth, email+password, users and sessions in our own Postgres (ADR-0006). v1 retired 6 Nov (DT-42).
 **Layout:** `shells/web/src/{app,features,i18n}` (the Next app, `@lifeos/web`) + `packages/core/src` (`@lifeos/core`) + `packages/kit` — run from the root (Q-536 (a)); one-way deps, no cross-slice imports, screens only from kit pieces (ADR-0002, PAT-90). Domain logic lives in `core/` and never imports `next/*`; route handlers and server actions call into it (ADR-0001).
-**Data:** all DB access via `core/` repositories; migrations are committed SQL from `drizzle-kit generate`, applied to production only by the human-triggered `migrate-v2` job that dumps first — never `drizzle-kit push` on a shared DB, never auto-migrate on deploy (ADR-0003/0004).
+**Data:** all DB access via `core/` repositories; migrations are committed SQL from `drizzle-kit generate`, applied to production only by the human-triggered `migrate` job that dumps first — never `drizzle-kit push` on a shared DB, never auto-migrate on deploy (ADR-0003/0004).
 **Invariants:** logged data is never lost (a provider-independent dump and a drilled restore, ADR-0003); per-user isolation at the `core/` data boundary, never in middleware (every user-owned row has a `user_id`, read only through the identity-taking helper, a cross-user read test); totals = parts, computed on read, never stored; the kit is extracted from the app, never built speculatively.
 **Run:** `npm run dev` (:3200; needs `.env.local`, see `.env.example` and `docs/runbooks/setup.md` §3)
 **Test:** `npm test` (Vitest; DB tests run on PGlite with the real migrations — no database needed)
@@ -47,7 +47,7 @@ then code quality, then speed — never speed first.
    slice pushed to it, marked ready (`gh pr ready`) once at the end or when he asks, then
    `gh pr merge <n> --auto --merge`: GitHub merges it when `check` is green (protect-main's required
    check), nothing polls — one merge, one production build (his 1 Dec; Vercel 100 a day). **Never
-   auto-merged:** a PR with a migration (`drizzle/`; merged after his «migrate v2», memory
+   auto-merged:** a PR with a migration (`drizzle/`; merged after his «migrate», memory
    migration-merge-order) or a design he has not approved (it stays a draft). A PR based on
    another's branch (stacked) is retargeted to main by GitHub when the one below merges. After a
    merge, each pushed commit checked in main; each PR says what to look at first; no reply waits
@@ -72,7 +72,7 @@ then code quality, then speed — never speed first.
   green run or an exit code alone. A number made better (time, bytes, reads, lines, tokens) is
   done only as its floor's row, for every case: `.claude/rules/floors.md`, `scripts/floors.json`.
 - **Migration SQL read, one diff a week** (Q-21 (a)): a migration PR says its SQL in three lines;
-  he reads it before «migrate v2» and weekly explains one diff of his choice. That, not a
+  he reads it before «migrate» and weekly explains one diff of his choice. That, not a
   question per slice, is how his understanding is checked.
 - **Keep him informed:** a short line on what you are doing, never long silences; what he should
   see opens in his browser (`index.html` + `xdg-open`, `verify` step 6). When he must act, the

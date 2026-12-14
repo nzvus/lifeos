@@ -56,11 +56,11 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
 - **VIS-20** `--herb` good or primary · `--warn` attention · `--tomato` error or destructive. A page
   passes a state (`good · warn · bad · danger · info · muted`), `F.tone` colours it; never colour alone:
   also a mark, word or shape. [UI-47, UI-59] — Today: built.
-- **VIS-21** One mark for the voto scale (MOD-43): ≥ 70 filled dot, herb, «raggiunto» · ≥ 40 half dot,
+- **VIS-21** One mark for the score scale (MOD-43): ≥ 70 filled dot, herb, «raggiunto» · ≥ 40 half dot,
   warn, «in parte» · < 40 ring, tomato, «non raggiunto» · none: no mark. `F.cap` (over max bad, > 85 %
   warn), `F.reach`; only `F.judge` compares with 70/40. [UI-47, S10] — Today: built.
-- **VIS-22** Previsto · fatto · saltato is the box's shape, never an icon: previsto outline 45 % +
-  hatch; fatto solid; saltato struck. [UI-15, UI-20, UI-59, S5] — Today: previsto built; struck not built.
+- **VIS-22** Planned · done · skipped is the box's shape, never an icon: planned outline 45 % +
+  hatch; done solid; skipped struck. [UI-15, UI-20, UI-59, S5] — Today: planned built; struck not built.
 - **VIS-23** Provenance pills (12 px): «stima», «da confermare» (from a label, or an assumed value of
   MOD-12 — agent), «modificato» (the herb dot, VIS-86), the source; at most one, the strongest.
   [UI-48, UI-15] — Today: partial (3 places).
@@ -71,7 +71,7 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   2 px, round caps) + lifeos drawings, one `icons.json` → `icons.generated.ts`; hue always the domain's;
   one drawing, one meaning (`glyph.test.ts`). [UI-13, UI-27, S9] — Today: built.
   *Since the five-places change —* adds: a Box's head shows its icon only where it tells things apart (a day's
-  timeline, a mixed list); in a list of one type (Elenco · Cibi, Pasti salvati, esercizi) it has
+  timeline, a mixed list); in a list of one type (Library · Foods, Saved meals, exercises) it has
   none (his §178; `Box lead`). Undo: drop `lead={false}` in `features/library`.
 - **VIS-31** Sizes xs 12 (pills) · s 16, tile 28 (parts, rail) · m 18, tile 32 (row badges) · l 28, tile
   48 (headers) · xl 64, tile 96 (empty states) · bg 320 (backdrop); stroke thins with size. A badge sits
@@ -82,10 +82,10 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   UI-81 «questa volta mi fido del tuo consiglio», UI-83, UI-17, UI-50] — Today: built.
 - **VIS-33** An ingredient by its food group (18); a meal by its dish, else its main ingredient; an
   exercise by its movement (36), equipment as the one corner mark (food: frozen, enriched, canned).
-  Meal roles drawn apart: colazione cup on saucer, pranzo plate with cutlery, cena deep plate with moon,
-  spuntino bitten biscuit. Parts in a line (tiles 28, «+N» past 8). Macros: proteine biceps, grassi nut,
-  carboidrati wheat, fibre leaf, acqua drop. [UI-14, UI-15, UI-30, UI-50, UI-81, UI-82 agent]
-  — Today: built; colazione and caffè share a cup (redraw).
+  Meal roles drawn apart: breakfast cup on saucer, lunch plate with cutlery, dinner deep plate with moon,
+  spuntino bitten biscuit. Parts in a line (tiles 28, «+N» past 8). Macros: protein biceps, fat nut,
+  carbs wheat, fibre leaf, water drop. [UI-14, UI-15, UI-30, UI-50, UI-81, UI-82 agent]
+  — Today: built; breakfast and caffè share a cup (redraw).
 
 ## 5. The Box
 - **VIS-40** One Box for every item (PAT-12: whole surface). Head = icon · title · value or score chip ·
@@ -98,10 +98,10 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   verbs («Registra», «Cambia gli ingredienti», the day's acts) share **one row that scrolls sideways**, never
   wrapping: doors, a hairline, verbs; the › stays put at the end; the chips slide in from the right
   on open and the edge with more fades (his 20 Nov «invece di andare a capo… scorrere
-  orizzontalmente… con una animazione carina», §128). Its members (an ingrediente's marche, with their own
+  orizzontalmente… con una animazione carina», §128). Its members (an ingredient's brands, with their own
   €/kg) are a small sideways row (`ChipRow`), no written label, never a count like «1 prodotto»; a
-  marca is a choice: one is always on (most used, else best voto, else first made) and the box —
-  value, voto, doors — is that marca's (his 20 Nov, §130); the words under the
+  brand is a choice: one is always on (most used, else best score, else first made) and the box —
+  value, score, doors — is that brand's (his 20 Nov, §130); the words under the
   title start at the box's edge, under the icon, `--sp-2` below the head (his 20 Nov, §129); no
   browser flash, a press
   lightens the piece. Spacing (his 19 Nov «spaziature, padding, simmetrie»): the icon sits on
@@ -109,13 +109,13 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   the one above, an empty block takes no room; the head stays one line while the title keeps six
   letters; numbers end at the box's edge, on its surface, no patch; no «›» as a value. Levels (his
   «ap yc», 14 Nov): closed = the head and one thin strip; open = what it says and a row of doors
-  («Voto», «Nutrienti», «Ingredienti n», «Costo»), one panel open at a time. The same Box is every voce,
-  object and obiettivo, at frame day in il tempo and frame own in le cose; a part is a row inside it
+  («Voto», «Nutrienti», «Ingredienti n», «Costo»), one panel open at a time. The same Box is every entry,
+  object and goal, at frame day in time and frame own in things; a part is a row inside it
   (reframe §10, `round-1.md` D1). Inside by family: Nutrients L0 (food), muscle strip
   (training), need bar (water). [UI-26, UI-29, UI-30, UI-33, UI-84 «il tasto di aggiunta dell'acqua ha
   sempre sbordato e non te ne sei mai reso conto»] — Today: built.
-- **VIS-41** Silhouettes (L3/L4, from the registry) change only corners, rims, corner bites — pranzo
-  double rim, colazione cup, spuntino bite, cena three rims, sonno moon bite — never padding or a side;
+- **VIS-41** Silhouettes (L3/L4, from the registry) change only corners, rims, corner bites — lunch
+  double rim, breakfast cup, spuntino bite, dinner three rims, sleep moon bite — never padding or a side;
   none where it breaks the row. [UI-79 «certe sagome rompono un po' troppo», UI-83 agent, CONTRA-03;
   supersedes UI-20] — Today: built.
 - **VIS-42** The box drawing (`k-art`): free bottom-right corner, only in boxes with lines under the
@@ -137,18 +137,18 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   first), the full ones on one «Pieni» line; then the hint, «Non contano: criterion (why)»,
   «Come valutiamo ›». Open in the one box, the criteria as tiles (his §189): **one row that
   scrolls sideways; from 6 tiles (the missing ones counted) two rows that scroll together**, never
-  a wrapped grid with holes (his §281, 24 Nov; also the Andamento's fact tiles). — Today: built in `Box`;
+  a wrapped grid with holes (his §281, 24 Nov; also the Progress' fact tiles). — Today: built in `Box`;
   skyline in `features/day/score.ts`, not the kit (partial).
-  *Since the five-places change —* changes, open (his V-A, §189): the voto as tiles, the misure's grammar —
+  *Since the five-places change —* changes, open (his V-A, §189): the score as tiles, the measures' grammar —
   a low total tile (the number in its band's colour, the 100-point bar of its criteria), then a
   tile per criterion, three a row: its colour, a short name, the points lost («−29», «✓»), its
   arrows (≥ 70 ⇈, ≥ 40 ↑, under ↓); under them its points as a track as long as its weight (the
   heaviest the whole tile), filled to its score, split by ingredient (MOD-61). A criterion that
   does not count is a dim tile, «–», its reason on hover. Kit `CriteriaTiles`. Changed by his
   §191: no colour square; bars always whole (weights live in the total's bar); a neutral ground
-  apart from the misure's; past six tiles two rows scroll sideways, what does not count last; a
+  apart from the measures'; past six tiles two rows scroll sideways, what does not count last; a
   picked tile takes a row in its colour and widens its two most related tiles of the other
-  strumento in a neutral light (`CRITERION_SOURCES`). Shut: unchanged,
+  tool in a neutral light (`CRITERION_SOURCES`). Shut: unchanged,
   the number over its mini skyline (§185). Undo: `Criteria` in `PlanBox`.
 
 ## 6. Nutrient bar and zones ruler
@@ -174,27 +174,27 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   its zones too (FD-31).
   [UI-32, UI-65, UI-03, D1, memory heat-strip-design] — Today: built.
 
-## 7. The day view (Oggi and every Diario)
+## 7. The day view (Today and every Diario)
 - **VIS-60** Time rail: a thin coloured column, 20 px with vertical times, 64 px expanded with horizontal
   times and icons; bar 4 wide in the domain hue, on `--t-box`; it gains space, never takes it. [UI-50
   «una verticale colorata… con gli orari in verticale molto molto snelli», UI-77 «no, il tuo consiglio
   non mi piace», CONTRA-02, c13] — Today: built.
   *Since the five-places change —* adds (his §244, 24 Nov: «modificabile tramite tocco dell'ora mostrata lateralmente
-  nella timeline… sia in versione timeline compressa che estesa»): a tap on a voce's rail opens
+  nella timeline… sia in versione timeline compressa che estesa»): a tap on an entry's rail opens
   its clock under it (VIS-86), compact and «Orari» alike; the rail no longer switches the mode,
-  only the «Orari» chip does (a rail without a voce's time, the water, keeps the switch).
-- **VIS-61** Parts of the day: full-width sky bands (mattina · pomeriggio · sera · notte; lunch and snack share «pomeriggio», his 16 Nov) from his meal-role bounds (MOD-60),
+  only the «Orari» chip does (a rail without an entry's time, the water, keeps the switch).
+- **VIS-61** Parts of the day: full-width sky bands (morning · afternoon · evening · night; lunch and snack share «pomeriggio», his 16 Nov) from his meal-role bounds (MOD-60),
   sun on the arc, moon at night, rising once; they cut the rail; drawn only when begun or holding
   something; empty passed parts merge into «niente». A band that holds something closes: WHEN he taps it THEN
-  its voci hide behind it and it says how many and their kcal with their icons («6 voci · 976 kcal»;
-  ≤ 380 px the kcal only), a previsto's icon dashed (MOD-15); a second tap opens it; at first only
+  its entries hide behind it and it says how many and their kcal with their icons («6 voci · 976 kcal»;
+  ≤ 380 px the kcal only), a planned's icon dashed (MOD-15); a second tap opens it; at first only
   the part where now is is open (his «ap yc», 14 Nov). «Fine giornata» closes; untimed things below as
   cards. A role's meals grouped only if adjacent and ≤ 60 min apart. [UI-77 «per i separé volevo delle
   barre con disegni» → agent, UI-89, UI-42] — Today: built (`DayPart`).
   *Since the five-places change —* changes (his §205): a role's meals are never grouped — each its own box, one after
-  the other. VIS-40 adds: a day's meal is the Elenco's box with a band over the head when open
-  (its moment's icon and word, a tick fatto ⇄ previsto), shut the Elenco's row with the moment's
-  icon first. PAT-101 changes: a stepped value (porzioni) is a bare number that opens in place
+  the other. VIS-40 adds: a day's meal is the Library's box with a band over the head when open
+  (its moment's icon and word, a tick done ⇄ planned), shut the Library's row with the moment's
+  icon first. PAT-101 changes: a stepped value (portions) is a bare number that opens in place
   into − n + (as a parent's multiplier, §163).
 - **VIS-62** Empty time ≥ 2 h passed: «una barra grigia sottile tratteggiata… se toccata può essere
   riempita», offering «+ <the missing meal>» (its form) or «+ aggiungi», which opens the add in
@@ -203,11 +203,11 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
 - **VIS-63** Week strip (look of PAT-54): on touch no ‹ › or «Oggi» button — swipe a week, the title
   opens the month, today a ring, «↩ oggi» only when away. Levels: 0 days · 1 thin bars under each number
   (per area) · 2 each day's 24-hour column (96 px, guides 6/12/18, now red). With a mouse small ‹ › and
-  ← →; month and Andamento's period alike. [UI-76 «com'è attualmente in v2 è il migliore, al di là
+  ← →; month and Progress' period alike. [UI-76 «com'è attualmente in v2 è il migliore, al di là
   delle frecce…», «questo è il migliore», UI-87, UI-93, UI-98, D3] — Today: built.
 - **VIS-64** **Lanes**: every signal (MOD-01) is a lane beside the rail on the same time axis, one
-  look for all — a band whose density or height is the level (caffeina rimasta fading to bedtime,
-  scorte, movimento's quanta, sonno as a state, daylight). A new signal gets its lane with no new
+  look for all — a band whose density or height is the level (caffeine rimasta fading to bedtime,
+  scorte, movimento's quanta, sleep as a state, daylight). A new signal gets its lane with no new
   drawing; the rail is designed with lanes from the start. [reframe §12, §14; his 20 Nov] — Today:
   not built (Deliver ⑤).
 
@@ -242,7 +242,7 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   *Since the five-places change —* adds (his 24 Nov, «cambia in formato 24 ore tutta l'app», and §244): every typed
   time is the 24-hour clock (`ClockPicker`) opening under it: hours on two rings 0–11 · 12–23,
   then minutes 0–59, under it three icon tiles save · no time · cancel; never the browser's
-  picker. A voce's time has no tile in its actions row.
+  picker. An entry's time has no tile in its actions row.
 
 ## 12. Motion
 - **VIS-90** One timing `--t-box` ≈ 0.5 s on `--ease` for every open and close, nothing on its own clock but a rolling line (VIS-10);
@@ -266,13 +266,13 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   **cells** · rhythm → the **rail** (VIS-60) and its lanes (VIS-64) · stock → the **tank** · comparison
   → the **ghost** on any of them · composition → **parts on the whole's scale** · source → **ordered
   rows** · spread → a **band** · verdict → the **skyline chip** (VIS-43) · name → a word. Any of them
-  with many members becomes **cells** (VIS-50's strip). A reference (target, fascia, goal, mean, past
+  with many members becomes **cells** (VIS-50's strip). A reference (target, band, goal, mean, past
   self, record) is never a card: it is a channel of the instrument it judges. [bars-study §21.3;
-  `round-1.md` D1–D2] — Today: bar, rail, cells, skyline, rows, line built; fan in Peso; tank, lanes
+  `round-1.md` D1–D2] — Today: bar, rail, cells, skyline, rows, line built; fan in Weight; tank, lanes
   not built.
 - **VIS-103** Instruments **combine** on a shared axis, each dropping the channels it no longer needs:
   the day = reach bars on the rhythm rail; a period = trend lines over one time axis with the yes/no
-  cells under them; a session = its serie as reach bars with the ghost, on its own rail. [§21.4]
+  cells under them; a session = its set as reach bars with the ghost, on its own rail. [§21.4]
 - **VIS-104** **The instrument is the control**: drill (tap a part) · roll up (the path, or the whole)
   · filter (a legend part or the rail; again clears) · highlight (one thing lit everywhere, the rest
   dimmed) · pivot (swipe sideways: by macro ↔ by meal ↔ by part of the day) · time window (day → week →
@@ -293,17 +293,17 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   never below 80 % of its size; only past that floor does it wrap. WHEN a one-line row overflows
   THEN it is drawn smaller as a whole, never cut and never wrapped first. [his 21 Nov]
 - **VIS-106** **One bar for a thing made of parts** (§139): a meal's four macro bars
-  become one bar like the voto's, its blocks always split by contributor; two modes — **by part**
-  (a meal: «Ingredienti»; a sessione: its esercizi; a day: its voci) and **by kind** (a meal:
+  become one bar like the score's, its blocks always split by contributor; two modes — **by part**
+  (a meal: «Ingredienti»; a session: its exercises; a day: its entries) and **by kind** (a meal:
   «Nutrienti», the origins «Il giorno» draws today, VIS-50) — the mode a chip in zone (4). Editing
   a part puts the bar in the by-part mode; a touched part lights its blocks and dims the rest
   (VIS-50's light, now everywhere). The level-1 rows (each macro with its zones ruler, VIS-52) stay
   behind the bar's door. [his 21 Nov]
-- **VIS-107** **The voto bar** (§139–§140): under the type's bar and drawn unlike it —
+- **VIS-107** **The score bar** (§139–§140): under the type's bar and drawn unlike it —
   the skyline's columns (one per criterion, as wide as its weight, as full as its score, in its
   band's colour, VIS-43) — each column split by part, a part's piece its share of that criterion's
-  input (MOD-61); each part carries its own voto chip; a touched or edited part lights its pieces
-  in both bars at once; while editing, the voto is recomputed live; «senza questo: 64 → 71» lives
+  input (MOD-61); each part carries its own score chip; a touched or edited part lights its pieces
+  in both bars at once; while editing, the score is recomputed live; «senza questo: 64 → 71» lives
   in the «Perché?» (PAT-51), not on the bar. A criterion that does not come from the parts (a
   meal's «momento», a price missing) is drawn whole, unsplit. [his 21 Nov]
 - **VIS-109** **Every button squared, every row filled** (his §166): a button — chip,

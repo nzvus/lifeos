@@ -27,31 +27,31 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
     ranges[]      fasce with sources (§5)
     away          put away: he does not use it, so no place offers it; its voci, rows and code stay
   ```
-  A user's own tracker is a row with the same shape; a **signal** (caffeina rimasta, scorte, movimento,
-  meteo, luce del giorno) is a row too, typed, measured or derived from voci, drawn as a lane beside
+  A user's own tracker is a row with the same shape; a **signal** (caffeine rimasta, scorte, movimento,
+  weather, luce del giorno) is a row too, typed, measured or derived from entries, drawn as a lane beside
   the rail (VIS-64). The list of every type, with its relationships, actions and attributes, is
   `orca/` (ADR-0064); the registry in code must match `orca/objects` (`check.py`).
-  WHEN a type is **away** THEN the add, the area chips, the Elenco's lists and the goals do not
-  offer it; WHEN a voce of it was logged THEN it still shows on its day and opens. A tracker of
+  WHEN a type is **away** THEN the add, the area chips, the Library's lists and the goals do not
+  offer it; WHEN an entry of it was logged THEN it still shows on its day and opens. A tracker of
   his own is away while the type «tracker» is. Away since 29 Nov (Q-85 (a), counted on his 27
-  Nov export): cucinato, attività, lettura, faccenda, uscita · entrata, spesa, scorta; tracker,
+  Nov export): cucinato, attività, lettura, faccenda, expense · income, shopping, scorta; tracker,
   categoria di spesa — it comes back by deleting the word. — Today: built (`core/kinds`
   `away`, `core/entries` `offered`, `features/area-chips.ts`). [PROD-03, PROD-08,
   PROD-36, reframe §14; change 2026-11-29-clean-up]
 - **MOD-02** Pages, forms, lists, search, verbs, charts and engines read the registry; no
   code compares a type key outside its own specialisation folder (today ~114 comparisons).
-  [n12, n13] — Today: `core/kinds` (zod `Kind`, `kindRegistry`, 20 voce types) drives
+  [n12, n13] — Today: `core/kinds` (zod `Kind`, `kindRegistry`, 20 entry types) drives
   `EntrySheet` for 13; the 10 catalog types of §3 are declared in `core/kinds/catalog.ts`
   (`CatalogType`: area, hue, storage, family rule, fields, lines, capture, verbs, list,
-  «Salva come» source; the assunzione is `intake_item`, a food with the `intake` flag) and
-  `core/verbs` reads them; ingrediente and marca declare their label values per 100 as fields
-  (`LABEL_FIELDS`, edited in place), and the ingrediente and pasto screens read the registry (change
+  «Salva come» source; the intake is `intake_item`, a food with the `intake` flag) and
+  `core/verbs` reads them; ingredient and brand declare their label values per 100 as fields
+  (`LABEL_FIELDS`, edited in place), and the ingredient and meal screens read the registry (change
   2026-11-07-food-meal); the other screens move onto it in phase 4. The lint rule of PAT-90 fails a
   new type-key comparison; the 148 of 6 Nov are in `lint-baseline.json`.
 - **MOD-57** Every type and tracker has a **class** — intake · activity · state · measurement ·
   exchange · note · context — and every field a **reading** the engine knows (number → amount;
   duration → time; scale → rating; boolean → done; choice → category; text → presence; lines →
-  composition; a voto → score), each with its aggregates over a frame; a measure may read as **yes /
+  composition; a score → score), each with its aggregates over a frame; a measure may read as **yes /
   no** whatever its field (a fixed-dose intake, a habit, a goal «n volte»). WHEN a built-in type has
   no class THEN a test fails; a tracker takes its class from its family. [his 20 Nov, proposal
   §93–§94, bars-study §19.1] — Today: built (`core/engines/view`, slice 1 of #371).
@@ -63,113 +63,113 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
   test fails. [his «yc» q10, 20 Nov, proposal §122] — Today: built (`QUESTIONS`, `questionOf`, `INSTRUMENT_OF`
   in `core/engines/view/readings.ts`; `questions.test.ts` reads the table).
 
-- **MOD-62** **An activity is built like the pasto** (his §284, «ap yc» Q-42 (a),
-  `activity-study.md` §2): every activity type (sessione, percorso, passi, a run, a walk, chores)
-  has **lines** (esercizi with their sets; tratti with distance and time; none for passi), a
-  registry rule for **what the lines add up to** (lavoro: volume, sets per muscle, e1RM, time under
-  effort, distance, energy — as ingredients add up to nutrienti), a **voto** by criteria, a saved
-  one with varianti (scheda, percorso; «Parti da»), and its place in time as a **movement window**
+- **MOD-62** **An activity is built like the meal** (his §284, «ap yc» Q-42 (a),
+  `activity-study.md` §2): every activity type (session, route, steps, a run, a walk, chores)
+  has **lines** (exercises with their sets; tratti with distance and time; none for steps), a
+  registry rule for **what the lines add up to** (work: volume, sets per muscle, e1RM, time under
+  effort, distance, energy — as ingredients add up to nutrients), a **score** by criteria, a saved
+  one with varianti (routine, route; «Parti da»), and its place in time as a **movement window**
   it details (reframe §12, BODY-31). The box, the instruments and the cuts are the same for every
   activity (MOD-02, PAT-30). WHEN an activity type lacks its lines' rule THEN a test fails.
 
-## 2. Voce (an entry)
-- **MOD-10** A voce: `type, start, end?, day (logical, boundary 04:00), status, values, lines[],
-  parent?, links[], source, confidence, note`. Status: previsto · fatto · saltato.
+## 2. Entry (an entry)
+- **MOD-10** An entry: `type, start, end?, day (logical, boundary 04:00), status, values, lines[],
+  parent?, links[], source, confidence, note`. Status: planned · done · skipped.
   [concepts §3, PROD-07, PROD-09] — Today: `entries`, `entry_values`, `entry_lines`, `entry_links`.
-- **MOD-11** A voce's values are what happened; only he edits them. A line keeps a snapshot of the
+- **MOD-11** An entry's values are what happened; only he edits them. A line keeps a snapshot of the
   catalog values it used; a later catalog change never rewrites it, it offers ↺. [ADR-0007,
   n02] — Today: snapshot yes; ↺ (update to current values) not built in v2.
 - **MOD-12** **Source and confidence** on every value: typed 1 · weighed 1 · from a label 0.9 ·
   estimate 0.6 · assumed (auto mode, defaults) 0.3. Assumed values are marked, never enter a
   trend or a judgement until confirmed. [PRD-22, c09]
-- **MOD-13** «Fatto» on a previsto voce sets its time to now unless he changes it. [n02, capture §2]
-- **MOD-15** **The time decides the state**: after now (beyond the slack) a voce is previsto, at
-  now or before it is fatto, whatever was tapped; no control asks it (PAT-60's «Adesso · Previsto ·
-  Prima» and the composer's «Mangiato · Previsto» go); a voce with no time is previsto until done.
-  The slack is a setting, 20 minutes by default; a past previsto never done follows a setting:
-  saltato (default) · da confermare · confermato. In a folded part of the day a previsto's icon is
+- **MOD-13** «Fatto» on a planned entry sets its time to now unless he changes it. [n02, capture §2]
+- **MOD-15** **The time decides the state**: after now (beyond the slack) an entry is planned, at
+  now or before it is done, whatever was tapped; no control asks it (PAT-60's «Adesso · Previsto ·
+  Prima» and the composer's «Mangiato · Previsto» go); an entry with no time is planned until done.
+  The slack is a setting, 20 minutes by default; a past planned never done follows a setting:
+  skipped (default) · da confermare · confermato. In a folded part of the day a planned's icon is
   drawn dashed. [his 15 Nov «essere sicuri che quando si pianifica qualcosa in un orario futuro…
   sia sempre pianificato», his 20 Nov; reframe §11, proposal §38–§39, §108–§111] — Today: built
   (`core/entries/timing.ts`, `core/account/timing.ts`, `readDays`); the forms' state controls still
   shown until Deliver ④.
-- **MOD-14** Any voce can become a catalog object («Salva come …»): a pasto → pasto salvato, a
-  sessione → scheda, a tragitto → percorso, an estimate → ingrediente (stima). [n01, FOOD-16, FOOD-32]
+- **MOD-14** Any entry can become a catalog object («Salva come …»): a meal → saved meal, a
+  session → routine, a trip → route, an estimate → ingredient (estimate). [n01, FOOD-16, FOOD-32]
 
 ## 3. Catalog objects
 Every object, with its form, class, registry key and status, is a row of `orca/objects` (OBJ-22…37;
-ADR-0064): ingrediente › marca › formato (levels, ADR-0055/0060), pasto salvato (genitori e figli, MOD-23),
-esercizio and scheda, percorso, tracker, categoria di spesa, ritmo (`block`, MOD-36), ciclo (`cycle`). An
-assunzione is a pasto salvato logged with its dose (FD-64; the `intake_item` flag goes).
-- **MOD-20** Every catalog object has the same life: crea · parti da (based_on) · genitori e
-  figli where its type has a family (MOD-23; «variante di» is gone, his 27 Nov §333, R-333; his
-  9 old variant pasti are figli since his run of 27 Nov, an older export loads them as figli) · modifica in place · unisci · archivia ·
+ADR-0064): ingredient › brand › format (levels, ADR-0055/0060), saved meal (parents and children, MOD-23),
+exercise and routine, route, tracker, categoria di spesa, block (`block`, MOD-36), cycle (`cycle`). An
+intake is a saved meal logged with its dose (FD-64; the `intake_item` flag goes).
+- **MOD-20** Every catalog object has the same life: crea · parte da (based_on) · parents and
+  children where its type has a family (MOD-23; «variante di» is gone, his 27 Nov §333, R-333; his
+  9 old variant meals are children since his run of 27 Nov, an older export loads them as children) · modifica in place · unisci · archivia ·
   ripristina · elimina (only if unused, else archive). Archived = out of pickers, kept in history. [n03, PLAN-33, P1] — Today: 11 archive
   paths, 6 «parti da» mechanisms, restore for 3 types.
-  Pasti: a parent is a line × a multiplier, kinship found, never deleted (ADR-0065; MOD-23 in the
+  Meals: a parent is a line × a multiplier, kinship found, never deleted (ADR-0065; MOD-23 in the
   open change five-places).
 - **MOD-21** `parentId` means one thing per type, declared in its family rules (levels; no type
   has variants since R-333), never inferred from the parent's catalog. [needs n03]
-- **MOD-22** Prices are observations (formato, shop, day, cents); price per kg is derived.
+- **MOD-22** Prices are observations (format, shop, day, cents); price per kg is derived.
   Formats inside meals and the mean across brands wait for a real case. [x06, c08]
 
-- **MOD-23** **Kinship of pasti** (his §157, «yc» §158; ADR-0065): a pasto's parent
-  is one of its lines — another pasto × a multiplier — and a pasto may have several. Every reader
-  of a pasto's foods expands parent lines (× k, depth ≤ 3, never a loop), so a change to a parent
+- **MOD-23** **Kinship of meals** (his §157, «yc» §158; ADR-0065): a meal's parent
+  is one of its lines — another meal × a multiplier — and a meal may have several. Every reader
+  of a meal's foods expands parent lines (× k, depth ≤ 3, never a loop), so a change to a parent
   reaches every child. WHEN every food of P is in C at P's quantity × one common k (±2 %, same
   unit) THEN P is a parent of C with k; only the largest such P are kept; a found link is stored
   once as a parent line, the foods unchanged and logged. WHEN a child's food is set under what a
-  stored parent brings, or taken out, or the parent pasto is deleted or archived THEN that parent
+  stored parent brings, or taken out, or the parent meal is deleted or archived THEN that parent
   is let go: its line leaves the child and its foods × k become the child's own, in the parent's
   place and order, the totals unchanged (his W-28, Q-117 (a), 30 Nov; `core/food/kin.ts`
   `detachParent`). WHEN a stored parent was archived before this rule THEN it is let go at the
-  first change of one of its righe in the child, in the same write; «Ripristina» brings the pasto
+  first change of one of its lines in the child, in the same write; «Ripristina» brings the meal
   back, not the link (Q-447 (a), 11 Dec; `core/catalog/family.ts` `letGo`, `core/food/recipes.ts`
-  `ownLines`; tests `preset.db.test.ts`, `verbs.db.test.ts`). A voce already logged never
+  `ownLines`; tests `preset.db.test.ts`, `verbs.db.test.ts`). An entry already logged never
   changes (ADR-0007). [his 21 Nov, §157] — Today: letting go built 1 Dec (PR of `w28-detach`);
-  the genitori row offering the nearest pasto that still fits (Q-117 (a), second half): WHEN a
-  live pasto P that is not kin has every food in C at ratios within ±10 % of each other THEN C's
-  genitori row offers P × the smallest ratio, dashed, linked only by his tap, the totals
+  the parents row offering the nearest meal that still fits (Q-117 (a), second half): WHEN a
+  live meal P that is not kin has every food in C at ratios within ±10 % of each other THEN C's
+  parents row offers P × the smallest ratio, dashed, linked only by his tap, the totals
   unchanged (Q-193 (a); `core/catalog/family.ts` `nearKin`, `core/food/kin.ts` `linkNear`).
 
 ## 4. Piano: blocks and cycles (replaces «Model»)
 **Out, 13 Dec** (his W-192, Q-524 (a); change `2026-12-13-rethink`, its step 8): MOD-30…MOD-36 are the
-old Piano — no ritmo, giornata tipo or ciclo object stays. They describe the code as it is until
+old Piano — no block, day plan or cycle object stays. They describe the code as it is until
 step 8 removes it; the model from then on is MOD-68.
-- **MOD-68** A coming day is made like Oggi and is free: only previsto voci are stored (MOD-15); the
-  app suggests — the next scheda of his Push/Pull, Legs when long overdue (PL-52), his usual
+- **MOD-68** A coming day is made like Today and is free: only planned entries are stored (MOD-15); the
+  app suggests — the next routine of his Push/Pull, Legs when long overdue (PL-52), his usual
   (MOD-51), a day he saved (MOD-14) — and judges the planned day before it happens; nothing is
-  placed by itself and a planned day changes only when he changes it. An impegno is a voce of the
+  placed by itself and a planned day changes only when he changes it. An impegno is an entry of the
   «attività» type, back from away (DT-52). [W-192, W-193, Q-524 (a), 13 Dec] — Today: not built
   (step 8 of the rethink's path).
-- **MOD-30** A **ritmo** (stored as a `block`; the word «blocco» is off the screens) = what (a
+- **MOD-30** A **block** (stored as a `block`; the word «blocco» is off the screens) = what (a
   catalog object, a rotation of objects, or a type with defaults) + when (a time, «N min after
   <ritmo>», after wake / before bed) + how often (every day, weekdays, every N days, N times a
-  week, dates, «nel ciclo») + area. An abitudine is a ritmo of a tracker. [n09, PLAN-34, PLAN-36;
+  week, dates, «nel ciclo») + area. An abitudine is a block of a tracker. [n09, PLAN-34, PLAN-36;
   his «yc» 15 Nov, proposal §29–§34]
-- **MOD-31** A **giornata tipo** is a ciclo's step: its righe are its ritmi «nel ciclo», each any
-  voce type or object (a pasto, a scheda, creatina, a pesata, a tracker) with its time; a step with
-  none is rest. A **ciclo** says which giornata tipo falls on which day, advancing one step per
-  occurrence or per date; on skip: shift or lose; one used every day is a ciclo of one step. WHEN he
-  taps «Salva come giornata tipo» on a day THEN its voci become the righe of a new one. No new type,
+- **MOD-31** A **day plan** is a cycle's step: its lines are its blocks «nel ciclo», each any
+  entry type or object (a meal, a routine, creatine, a weigh-in, a tracker) with its time; a step with
+  none is rest. A **cycle** says which day plan falls on which day, advancing one step per
+  occurrence or per date; on skip: shift or lose; one used every day is a cycle of one step. WHEN he
+  taps «Salva come giornata tipo» on a day THEN its entries become the lines of a new one. No new type,
   no new table. [his 14–15 Nov, proposal §29] — Today: `core/plans/day-type.ts` `saveDayToStep`, no
   button (audit 15 Nov, 6).
-- **MOD-32** What is planned for a day = the ritmi and the giornata tipo that fall on it, from every
-  area, shown in il tempo after now (the Piano is the rail's right side, PRD-16). No week types,
+- **MOD-32** What is planned for a day = the blocks and the day plan that fall on it, from every
+  area, shown in time after now (the Piano is the rail's right side, PRD-16). No week types,
   extends, merges or cross-layer rules now. [x04, reframe §14, PLAN-35 deferred]
-- **MOD-33** Applying the Piano writes previsto voci linked to their blocco; moving a blocco
-  moves the voci relative to it (the pre-workout meal follows the session). [concepts §5] — Today:
+- **MOD-33** Applying the Piano writes planned entries linked to their blocco; moving a blocco
+  moves the entries relative to it (the pre-workout meal follows the session). [concepts §5] — Today:
   the link is `entries.block_id` (FK, restrict: PL-70's «Elimina only when no voce links to it»),
-  one voce per blocco per day; `entry_links.from_block` is not used (Q-17 (a)).
+  one entry per blocco per day; `entry_links.from_block` is not used (Q-17 (a)).
 - **MOD-34** «Intelligente» = the proposal engine (§6) proposes blocchi from his history and
   checks them against his goal and his presets; he accepts with one tap. [n09, PLAN-36]
 - **MOD-35** Blocks hold real objects; kcal and protein shares are derived from the goal and
   only judge and advise. [c04, PLAN-34]
 - **MOD-36** Storage (ADR-0062): a blocco is a catalog «block» — its object (or a rotation's
-  objects, in order, each with its quantity) as `catalog_parts`, or a type (`kind`: a voce kind
+  objects, in order, each with its quantity) as `catalog_parts`, or a type (`kind`: an entry kind
   or his tracker, with `defaults` as JSON — an abitudine, a walk of 30 min, PL-01, PL-03), its
   when (`when` ∈ time · after · before · wake · bed, `atMin`, `anchor` a blocco, `offsetMin`),
   how often (`recurrence`, the engine's `Recurrence` as JSON, «nel ciclo» included), `area` and
-  `durationMin` as `catalog_values`; a ciclo is a catalog «cycle» (`advance` ∈ occurrence ·
+  `durationMin` as `catalog_values`; a cycle is a catalog «cycle» (`advance` ∈ occurrence ·
   date, `onSkip` ∈ shift · lose, `start` an ISO day) whose steps stay in `cycle_steps` /
   `cycle_step_items` (a step's items are blocchi «nel ciclo»). WHEN the Piano of a day is read
   THEN `core/plans` turns these rows into the engine's input; no screen reads them directly.
@@ -178,46 +178,46 @@ step 8 removes it; the model from then on is MOD-68.
   `week_layouts`, `cycles_state` are read only by the export, old files' loading and merge;
   dropping them is asked (Q-23). `plan_rules` parked on `archive/s247-v2-plan` (not carried).
 
-## 5. Numbers: metric, fascia, goal, voto, decision
+## 5. Numbers: metric, band, goal, score, decision
 - **MOD-40** **Metrica**: declared once (source, filter, aggregate, window, transform, unit,
   formula version, sources); computed on read; every shown number is one. Its «Perché?» is
   generated from the declaration (patterns.md §5). [n05, concepts §6, PRD-20]
-- **MOD-41** **Fascia**: four levels, da evitare · pessimo · ok · ottimo, each edge with its source
+- **MOD-41** **Band**: four levels, da evitare · pessimo · ok · ottimo, each edge with its source
   (FD-30), the same for every measured thing; **coverage**: the share of the window that has data; below the declared threshold the
   judgement is «non so». [n11, PLAN-26, PRD-23]
-- **MOD-42** **Obiettivo** (goal): metric + window + at least | at most | range | reach-by-date,
+- **MOD-42** **Goal** (goal): metric + window + at least | at most | range | reach-by-date,
   dated history; progress, pace, ETA derived. The day's food targets are goals (dynamic from
   weight, deficit, protein g/kg, fat g/kg). [concepts §7, PLAN-31] — Today: the day's food
   targets read three goals (`metric.source` foodDeficit · proteinPerKg · fatPerKg,
   `core/goals/food.ts`), «Rec»'s values copied by `drizzle/0008` from its first day; «Rec»
-  archived; Obiettivi shows them as goal rows «entra negli obiettivi di ogni giorno».
-- **MOD-43** **Voto**: declared parts, each a metric against its fascia, with weight and source;
+  archived; Goals shows them as goal rows «entra negli obiettivi di ogni giorno».
+- **MOD-43** **Score**: declared parts, each a metric against its band, with weight and source;
   versioned; a part without coverage is left out and said. One scale: ≥ 70 · ≥ 40 · < 40.
   [PROD-13, content §3] — Today: one engine (`core/engines/judgements`), parts per domain.
   *Since the five-places change —* adds (his «yc» on Q-49 (a), 25 Nov, proposal §297–§298; `voti-study.md`): each part
   declares what it is judged against — fixed (evidence, the same for everyone) · personal (his
   weight, need, goal) · history (his mean, trend, last times) · context (the plan, the hour, the
-  training) · self (his word) · voto (another voto); two or more = a combination, the worse
-  counts. «Perché?» and the open voto name it (`REFERENCE_WORDS`). Every voto, open, lets one
+  training) · self (his word) · score (another score); two or more = a combination, the worse
+  counts. «Perché?» and the open score name it (`REFERENCE_WORDS`). Every score, open, lets one
   criterion be picked, showing what it measures, its reference and the value against it, as the
-  pasto does. Built: the field and the words (`core/engines/judgements/model.ts` `Reference`,
+  meal does. Built: the field and the words (`core/engines/judgements/model.ts` `Reference`,
   `features/progress/models.ts`); the pick in every `Box`: R-298 (2).
   *Since the five-places change —* adds (R-298 (3), proposal §307): a history reference may carry his usual range of
   the criterion's score — the middle half of his own recent scores, from four up — drawn as a
-  bracket over the bar; none without the data (PRD-22). Built for the sonno's regularity
+  bracket over the bar; none without the data (PRD-22). Built for the sleep's regularity
   (`usualBand`, `features/day/score.ts`).
   *Since the one-model change —* adds: a part judged in its whole's frame names its share and
-  what moved it (MOD-64) in «Perché?» and in the open voto. Today: the criterion's text in
+  what moved it (MOD-64) in «Perché?» and in the open score. Today: the criterion's text in
   «Come valutiamo»; the moves by name on the tile: not built.
 - **MOD-44** **Decision**: what formulas must not rewrite (a closed day, a frozen target, a
-  skipped voce), stored as rows. [concepts §9]
+  skipped entry), stored as rows. [concepts §9]
 
-- **MOD-61** **A whole's voto from its parts** (§140–§141): a part and its whole are
+- **MOD-61** **A whole's score from its parts** (§140–§141): a part and its whole are
   scored by the same model, and the whole's criterion inputs are its parts' amounts added up (a
-  meal ← its righe: density, limits, quality from totals, per kcal the kcal-weighted mix — exact
-  today in `core/food/score.ts`); the same for a sessione ← its esercizi (progression, volume,
-  effort, rests over their sets: an esercizio gets its own voto), a day ← its voci, a period ← its
-  days (Andamento). The engine gives each part's share of each criterion's input, so a view draws
+  meal ← its lines: density, limits, quality from totals, per kcal the kcal-weighted mix — exact
+  today in `core/food/score.ts`); the same for a session ← its exercises (progression, volume,
+  effort, rests over their sets: an exercise gets its own score), a day ← its entries, a period ← its
+  days (Progress). The engine gives each part's share of each criterion's input, so a view draws
   the link (VIS-107); only the last step (a cap, a ramp) is the whole's own. WHEN a whole is judged
   THEN each part's share of each criterion is known, or the criterion says it is not split.
   [his 21 Nov: «i singoli ingredienti hanno voti, quindi si dovrebbe partire da quelli»; «esercizi
@@ -227,46 +227,46 @@ step 8 removes it; the model from then on is MOD-68.
   «yc» on Q-69 (a), Q-70 (a), 28 Nov; `changes/archive/2026-11-28-one-model/tables.md` §3).
   Every amount has a **budget**: its range on the frame where evidence sets it (the day for
   kcal, macros, limits, micros, water, steps, caffeine; the week for sets per muscle and the
-  limits' mean; the last comparable time for a serie). A part of it (a pasto in the day, a
-  drink, a sessione in the week) is judged on its **share** of that budget: what he usually
-  does (MOD-51's standard), moved by what the other parts took or will take — fatto and
-  previsto, before and after it — and by context, each move a named reference of the criterion
+  limits' mean; the last comparable time for a set). A part of it (a meal in the day, a
+  drink, a session in the week) is judged on its **share** of that budget: what he usually
+  does (MOD-51's standard), moved by what the other parts took or will take — done and
+  planned, before and after it — and by context, each move a named reference of the criterion
   (MOD-43), never a change to the amount (PRD-21). The judgement is live: computed on read, it
-  may move when another voce of the frame is logged. A thing alone (frame own, the Elenco)
-  keeps its constant voto and reads no budget. WHEN a part is judged in its whole's frame THEN
+  may move when another entry of the frame is logged. A thing alone (frame own, the Library)
+  keeps its constant score and reads no budget. WHEN a part is judged in its whole's frame THEN
   its range is the whole's range × its share, and «Come valutiamo» says the share and what
-  moved it. — Today: built for the pasto (FD-55, `core/food/portion.ts`); water works so
+  moved it. — Today: built for the meal (FD-55, `core/food/portion.ts`); water works so
   (FD-72); the other budgets are BACKLOG «Ready» 1b.
 
 ## 6. Horizontal engines (PROD-41: «motori che agiscono pervasivamente dappertutto»)
-- **MOD-50** **Progresso**: for any type with `comparable`, compare a voce with past voci in
+- **MOD-50** **Progresso**: for any type with `comparable`, compare an entry with past entries in
   the same context (same exercise and position in the session, similar load; the same meal at
   the same time of day; the same route). Says «stesso carico, +2 ripetizioni», «record», one
   trend per object over weeks. No per-session percentages. [n06, c02, TRAIN-33]
-- **MOD-51** **Proposta** (prefill): every new voce starts from what he usually does at this
-  time for this type (values, quantity, time, next object of a ciclo); every blocco proposal
+- **MOD-51** **Proposta** (prefill): every new entry starts from what he usually does at this
+  time for this type (values, quantity, time, next object of a cycle); every blocco proposal
   comes from the same engine. [n01, n06, n09]
   *Since the five-places change —* changes (his «yc» on Q-50 (a), 25 Nov, proposal §310; `standards-study.md`): a
-  voce's numbers (quantity, load, reps, rest, time, duration) start from the object's
+  entry's numbers (quantity, load, reps, rest, time, duration) start from the object's
   **standard** — his own value when he set one; else the median of his last 8 uses in the same
-  context (a food by the meal's role, an esercizio by scheda and position), from 3 up; else the
+  context (a food by the meal's role, an exercise by routine and position), from 3 up; else the
   median of his last 8 in any context, from 3 up; else his last one; else the type's default,
   shown as «stima» (PRD-22). Never the last single value when 3 or more exist. One engine
   (`core/engines/standard`); every prefill reads it.
-- **MOD-52** **Consiglio** (advice): a sentence when a metric is outside its fascia or a goal
+- **MOD-52** **Consiglio** (advice): a sentence when a metric is outside its band or a goal
   is off pace, with the fix as one tap (add, move, swap). Never more than one per box.
   [n06, PROD-41]
-- **MOD-53** **Contesto**: for any voce, the relations of §7 in the declared windows, shown as
+- **MOD-53** **Context**: for any entry, the relations of §7 in the declared windows, shown as
   one line beside it («5 h 30 di sonno · caffè 40 min fa»); never inside the number.
   [n08, PRD-21, PROD-42]
-- **MOD-54** **Energia**: expenditure learnt from intake and weight (calibrated, automatic,
+- **MOD-54** **Energy**: expenditure learnt from intake and weight (calibrated, automatic,
   reversible); steps and sessions are inputs with their confidence, not separate models.
   Steps: readings of the phone's count, each typed at its hour, the last one the day's total
   (BD-40); a native shell reading Health Connect is a future change with its ADR, after phase 4
   (BODY-32). [n10, c06, c07, BODY-30; Q-84 (a), 29 Nov]
 - **MOD-56** **Motore di visualizzazione**: every number drawn in the app is a *measure* (registry) ×
   a *frame* (own · day · session · period, chosen by the place; «session» = the span of any
-  activity) × a *level* (0 · 1 · 2); the engine reads the data, its references (target, fascia,
+  activity) × a *level* (0 · 1 · 2); the engine reads the data, its references (target, band,
   goal, past self, mean, record) and the request (frame, grouping, level, drill · roll up · slice ·
   pivot · compare), picks the instrument by the field's question (MOD-58, VIS-102) and gives
   a view that only kit pieces draw. WHEN a page draws a number outside it THEN the lint fails (once
@@ -275,25 +275,25 @@ step 8 removes it; the model from then on is MOD-68.
   guard not built.
 - **MOD-55** Correlations: only the 6 default pairs, shown after ≥ 3 months of data. [n08, x08]
 
-- **MOD-63** **Contesto drawn twice** (his §284, Q-44 (a); extends MOD-53, reframe
+- **MOD-63** **Context drawn twice** (his §284, Q-44 (a); extends MOD-53, reframe
   §14): the signals' engine (MOD-65) gives, for any time, every signal's level at it — caffeine
   in the body, protein in the hours before and after, creatine stores, last night's sleep, each
   muscle's recovery since its last load, movement, what was eaten and spent — measured in the
-  past, projected from the previsti in the future. Drawn on the day as **lanes** beside the rail
-  (one look for every signal), and in a voce's open box as one row of tiles **«al momento»**,
-  each signal's value at the voce's time, judged by its fascia where it has one.
+  past, projected from the planned in the future. Drawn on the day as **lanes** beside the rail
+  (one look for every signal), and in an entry's open box as one row of tiles **«al momento»**,
+  each signal's value at the entry's time, judged by its band where it has one.
 
 - **MOD-65** **A signal's level comes from its parts** — the signal of MOD-01, finished (his
   W-20, Q-81; «yc» on Q-83 (a), Q-84 (a) and on Q-88…Q-91 (a), 29 Nov;
   `changes/archive/2026-11-29-count-of-day/tables.md`). Every quantity that changes through
-  time is a signal, declared once: its **parts** (which voci and field, each at an hour or over
+  time is a signal, declared once: its **parts** (which entries and field, each at an hour or over
   a span), how it **grows**, its **frame** (the day · the week · never), its **budget** (MOD-64)
-  and its **projection** (what the previsti still to come add). It grows in one of four ways —
-  *by sum*: the parts up to that hour, added (what is eaten, water, cost, serie per muscle);
+  and its **projection** (what the planned still to come add). It grows in one of four ways —
+  *by sum*: the parts up to that hour, added (what is eaten, water, cost, set per muscle);
   *by reading*: the last reading up to that hour, the step between two being the increment,
-  never summed (passi); *by decay*: each dose faded by the time since it (caffeina, creatina);
+  never summed (steps); *by decay*: each dose faded by the time since it (caffeine, creatine);
   *by rate*: time × a rate, plus its parts (kcal spese) — or it is a *state* held over spans
-  (sonno, movimento). A part with a span spreads its amount over the span. A span may
+  (sleep, movimento). A part with a span spreads its amount over the span. A span may
   **detail** a part of a signal that grows by reading: it is placed in time and never added
   (BD-43). One engine gives any signal's level at any hour, measured in the past and projected
   after now; the lane (VIS-64), «al momento» (MOD-63), the day's instruments and a period's are
@@ -306,11 +306,11 @@ step 8 removes it; the model from then on is MOD-68.
   placed parts in the day THEN what is read from their distribution says «non so». — Today:
   partial — the engine is built (`core/engines/signals`: by sum, by reading, by decay, by
   rate, the state); its first readers are the day's steps, the spend by the hour and
-  movimento (`core/energy/day.ts` `daySteps`, `hours.ts` `dayHours`); digerire is placed after
-  each pasto by its macros (`expenditure/digest.ts`, Q-190) and a passi reading within 15 min of
+  movimento (`core/energy/day.ts` `daySteps`, `hours.ts` `dayHours`); digest is placed after
+  each meal by its macros (`expenditure/digest.ts`, Q-190) and a steps reading within 15 min of
   the next is replaced by it (Q-186); asleep, the base runs at 0,95 × BMR and the steps before a reading start at the last waking
-  (the sleep spans read with the day, W-31 slice 2); water, caffeina,
-  creatina and the day's kcal curve still have their own formula (steps 5, 7; caffeine's is
+  (the sleep spans read with the day, W-31 slice 2); water, caffeine,
+  creatine and the day's kcal curve still have their own formula (steps 5, 7; caffeine's is
   tested equal to the engine's decay); `core/kinds/signals.ts` is read by one test.
 
 ## 7. Time relations
