@@ -43,24 +43,24 @@ git history; its export files are not read since 13 Dec (Q-530 (a)).
 ## Component map
 
 ```
-src/
-  app/            routes, layouts, route handlers, server actions (thin)
+shells/web/        the Next app (@lifeos/web), run from the root: next … shells/web
+  src/app/        routes, layouts, route handlers, server actions (thin)
     _server/      composition root: env.ts, runtime.ts (the one Db + Auth), owner.ts
                   (session -> Owner; every page and action starts with requireOwner())
     (auth)/       /sign-in, /sign-up
     (app)/        every signed-in page; layout.tsx mounts the one NavBar (PAT-01);
                   reads.db.test.ts counts each current page's database reads
     api/          auth/[...all], health (DT-34)
-  features/       presenters and client components (account, add, day, food, library =
+  src/features/   presenters and client components (account, add, day, food, library =
                   the Elenco, money, objects, plan, progress, shell, training,
                   gallery = /kit); box/ = `planBox`, the one door to a thing's box
-  core/           no framework: db/ (schema, client, test-db), identity/ (Owner, ownedBy),
+  src/i18n/       common.ts, glossary (PAT-93)
+packages/core/src/ no framework (@lifeos/core): db/ (schema, client, test-db), identity/ (Owner, ownedBy),
                   kinds/ (types, catalog.ts MOD-01), things/ (one list of what
                   he can add, «Adesso», PAT-109), verbs/ (act + undo, PAT-24), entries/,
                   day/, food/, training/, plans/, goals/, quality/, energy/, movement/,
                   pantry/, money/, catalog/, account/ (export, CSV, loading a file), auth/, health.ts, engines/ (pure: targets, judgements, energy,
                   sleep, training, planning, time, view = a box's plan from ORCA rows, …)
-  i18n/           common.ts, glossary (PAT-93)
 packages/kit/     styles/ (tokens, kit.css, fonts), Glyph, format F, calendar, and the
                   pieces: Box, PlanBox, Nutrients, Andamento, Cube, FactRow, Find, List,
                   NavBar, … (PAT-*; who uses each: docs/spec/map.md §4), each in /kit
@@ -102,7 +102,7 @@ app  ->  features  ->  core          features never import each other or app;
 
 ## Persistence & durability
 
-Schema: `src/core/db/schema/*` → `npm run db:generate` → read the SQL in `drizzle/` → commit
+Schema: `packages/core/src/db/schema/*` → `npm run db:generate` → read the SQL in `drizzle/` → commit
 → `migrate-v2.yml` on the PR branch (backup, then migrate; type «migrate v2») → the CI
 migration gate finds that run → merge. Never `drizzle-kit push` on a shared database.
 

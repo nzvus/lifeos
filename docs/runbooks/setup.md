@@ -81,7 +81,7 @@ Branches: `main` protected, status check `check` (from `ci.yml`) required.
 Project `lifeos` (named `lifeos-v2` until 6 Nov), Root Directory empty (the repository root),
 Next.js detected;
 `vercel.json` sets the region and the ignore step (`scripts/vercel-ignore.sh`: production
-when the app changed, previews only for `drizzle/`, `src/core/db/` or a `*-preview` branch).
+when the app changed, previews only for `drizzle/`, `packages/core/src/db/` or a `*-preview` branch).
 
 - Production: `DATABASE_URL` (pooled URL), `BETTER_AUTH_SECRET`, `ALLOW_SIGNUP=false`.
 - Preview: its own `BETTER_AUTH_SECRET` only; no database, so a preview builds and serves

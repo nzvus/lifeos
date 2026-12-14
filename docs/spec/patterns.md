@@ -48,7 +48,7 @@ A screen is only a composition of these pieces (PRD-18).
   (`features/objects/ObjectView`), its `nuovo` the type's create form; a type's own sections
   come from one map by type key (`extras.tsx`, `new-forms.tsx`). WHEN a type has lines THEN
   `/{area}/{type}/{id}/componi` is its Composer (PAT-62), from the same map (`COMPOSERS`).
-  Kit: route ✓ (`src/app/(app)/[area]/[type]/[id]`, mounted again as `oggi/[type]/[id]`
+  Kit: route ✓ (`shells/web/src/app/(app)/[area]/[type]/[id]`, mounted again as `oggi/[type]/[id]`
   because the `oggi` folder wins over `[area]`). Moved: the tracker (`/oggi/tracker/<id>`,
   change 2026-11-06-tracker; `/profilo/tipi` gone); ingrediente, marca and pasto (change
   2026-11-07-food-meal; the `cibo/` and `pasto/` folders gone); esercizio and scheda (change
@@ -493,7 +493,7 @@ A screen is only a composition of these pieces (PRD-18).
 - **PAT-92** Skills: `change` (propose → apply → archive), `verify` (photos 390/360/320 dark +
   ui-check), `audit` (spec against code); `adr`, `retro`, `kickoff` stay; `dossier` and
   `compress` retired 6 Nov. — Today: built.
-- **PAT-93** UI strings live in `src/i18n/<area>.ts` (with `common.ts`) and the kit's
+- **PAT-93** UI strings live in `shells/web/src/i18n/<area>.ts` (with `common.ts`) and the kit's
   `packages/kit/src/words.ts`; the glossary test fails on a word of product.md §3's «Not»
   column in a catalogue, and on an inline string above the file's 6 Nov count
   (`i18n/glossary-baseline.json`). «record» as a personal best is allowed (MOD-50). — Today:

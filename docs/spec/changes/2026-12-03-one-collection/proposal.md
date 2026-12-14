@@ -62,7 +62,7 @@ esercizi, the kinds — small enough that every collection is filtered, sorted a
 phone, with no read (PAT-40: «a tap asks the server nothing»).
 
 ## 3. Premises checked
-- «Built already?» — `packages/kit/src/ListHead.tsx` and `src/features/box/plan.ts` (`planBox`)
+- «Built already?» — `packages/kit/src/ListHead.tsx` and `shells/web/src/features/box/plan.ts` (`planBox`)
   are one each (opened, grepped): not rebuilt, composed.
   `List`'s cap is built; the sideways cap is not (W-58 item 3, `k-hrow` users opened).
 - The 3 Dec count «at this hour computed 4 ways» is **corrected**: 1 live, 1 inert, 1 dead (row

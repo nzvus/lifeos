@@ -464,7 +464,7 @@ kept in his settings — no migration); the page's redo later moves it as it is�
 settaggi devono essere configurabili dalle impostazioni»); `core/catalog/disused.ts` and every
 caller of it (grep, 3 pages' readers); `core/entries/timing.ts` + `core/account/timing.ts`
 (the one setting already kept in `prefs`: the model); `core/day/read.ts` `readClock` and
-`app/_server/clock.ts` (the settings read every page makes once); `src/app/(app)/profilo/`
+`app/_server/clock.ts` (the settings read every page makes once); `shells/web/src/app/(app)/profilo/`
 (page, actions), `features/account/SettingsForm.tsx`; kit `Field` (stepper);
 `reads-baseline.json`; `.claude/rules/features.md` (no new raw form, the baseline only shrinks).
 

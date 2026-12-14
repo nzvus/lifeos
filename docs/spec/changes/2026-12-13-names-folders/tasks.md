@@ -56,4 +56,12 @@
    job reads the new environment (the next dump's artifact seen, memory green-job-not-proof).
 6. [ ] **The docs and the setup**: the 528 doc lines and 278 setup lines citing a moved path,
    rewritten by the same map (a script, each old path asserted once); ARCHITECTURE.md, CLAUDE.md
-   «Layout», the 125 S2 IDs' «Today» paths; product.md §3's «code» column; the spec's words by Q-537; `check.py` WARN/ERROR 0. Then archive.
+   «Layout», the 125 S2 IDs' «Today» paths; product.md §3's «code» column; the spec's words by Q-537; `check.py` WARN/ERROR 0. Then archive. **Paths, 14 Dec (first part):** `paths.py` on every tracked doc and setup file outside
+   the archives finds 23 full old paths (`src/core|app|features|i18n/…`); 8 in 7 files that say where
+   a thing is today rewritten (CLAUDE.md «Schema change», ARCHITECTURE, ADR-0004's ignore rule, setup
+   §, patterns.md PAT-93 and the kit route, two open proposals); 15 kept as history (this change's own
+   record of the move, BACKLOG, `audit-2026-12`, ADR-0056 and ADR-0069's counts). CLAUDE.md «Layout» and
+   ARCHITECTURE's tree rewritten for `shells/web` + `packages/core`. Claude's pick (cheap; undo: run
+   the map on them): the **short** forms (`core/food`, `features/day`: 814 lines in 80 files) stay — they
+   name a folder under its package's source, still true after the move; the 528 counted on 13 Dec were
+   these. Left in task 6: the spec's words (Q-537 (a)), product.md §3's «code» column.
