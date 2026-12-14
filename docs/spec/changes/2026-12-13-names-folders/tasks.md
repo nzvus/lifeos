@@ -56,7 +56,11 @@
    root any more, so its «only main and *-preview» gate was gone) and failed: the root's `next build
    shells/web` left `.next` in `shells/web`, Vercel looked at the root. With the switch both the gate and
    the build read `shells/web`; a push of the same commit to `-preview` made no new deployment, so the
-   proof is the next commit's preview.
+   proof is the next commit's preview. It failed in `next build`'s type check: Vercel installs only `@lifeos/web`'s
+   tree (256 packages), and `@types/*` and `typescript` were the root's. Moved to `shells/web`'s
+   devDependencies (080d0686; same versions, the lock moved only those 6 entries); proven first on a fresh
+   clone with `npm ci -w @lifeos/web` (257 packages) and `next build` in `shells/web`: green. The
+   preview of 080d0686 built (`DWwo6VpTbJ63xcdgSuESHEe32Mzb`); behind Vercel's login, not seen by Claude.
 5. [ ] **The job and the outside names** (Q-529 (a)): `migrate-v2.yml` → `migrate.yml`, his word
    «migrate»; GitHub environment and Neon branch `prod` by his commands, one at a time; the backup
    job reads the new environment (the next dump's artifact seen, memory green-job-not-proof).
