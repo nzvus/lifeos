@@ -134,16 +134,6 @@
   },
   "shells/web/src/features/day/day-score.ts": {
     "lifeos/no-type-key-compare": {
-      "count": 2
-    }
-  },
-  "shells/web/src/features/day/details.ts": {
-    "lifeos/no-type-key-compare": {
-      "count": 2
-    }
-  },
-  "shells/web/src/features/day/nutrients.ts": {
-    "lifeos/no-type-key-compare": {
       "count": 1
     }
   },
@@ -154,7 +144,7 @@
   },
   "shells/web/src/features/day/score.ts": {
     "lifeos/no-type-key-compare": {
-      "count": 11
+      "count": 7
     }
   },
   "shells/web/src/features/food/IntakeForm.tsx": {
@@ -210,11 +200,6 @@
   },
   "shells/web/src/features/training/FinishSheet.tsx": {
     "lifeos/no-inline-style": {
-      "count": 1
-    }
-  },
-  "shells/web/src/features/training/session-score.ts": {
-    "lifeos/no-type-key-compare": {
       "count": 1
     }
   }

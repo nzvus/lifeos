@@ -6,3 +6,4 @@ export * from "./catalog";
 export * from "./signals";
 export * from "./type";
 export * from "./types";
+export * from "./traits";

@@ -8,6 +8,7 @@
  * A weigh-in's reliability here leaves out yesterday's carbs and salt
  * against the usual: reading 15 days of food for one clue is not worth it.
  */
+import { hasField, isState } from "@lifeos/core/kinds/traits";
 import { criterionPart } from "@/i18n/judgements";
 import { F, type ProgressData, type BoxEntry } from "@lifeos/kit";
 import { weightTrend } from "./weight-trend";
@@ -68,7 +69,7 @@ export function mealScore(
   /** Its moment in its day (`momentOf`, FD-51); null: judged alone. */
   moment: Moment | null = null,
 ): BoxEntry["score"] | undefined {
-  if (meal.kind.key !== "meal") return undefined;
+  if (!hasField(meal.kind, "role")) return undefined;
   return linesScore(
     meal.lines.map((l) => ({
       key: l.id,
@@ -231,8 +232,7 @@ const done = (i: DayItem) => i.status === "done";
 const servingsOf = (i: DayItem) =>
   typeof i.values["servings"] === "string" ? i.values["servings"] : null;
 
-const isSleep = (i: DayItem) =>
-  (i.kind.key === "sleep" || i.kind.key === "nap") && done(i) && !!i.start && !!i.end;
+const isSleep = (i: DayItem) => isState(i.kind) && done(i) && !!i.start && !!i.end;
 
 /** Every sleep and nap piece the context and the day know of (sleep.md §5: by instants). */
 function piecesOf(items: readonly DayItem[], ctx: ScoreContext | null): Piece[] {
@@ -291,7 +291,7 @@ export function weighScore(
   ctx: ScoreContext,
 ): BoxEntry["score"] | undefined {
   const kg = num(w.values["weightKg"]);
-  if (w.kind.key !== "weigh_in" || !done(w) || kg === null || !ctx.weighings) return;
+  if (!hasField(w.kind, "weightKg") || !done(w) || kg === null || !ctx.weighings) return;
   const at = w.minute;
   const before = (i: DayItem) => at !== null && i.minute !== null && i.minute < at;
   const series = ctx.weighings;

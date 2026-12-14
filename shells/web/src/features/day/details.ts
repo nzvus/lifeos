@@ -5,6 +5,7 @@
  * with their amounts, the times — then where it comes from (typed, from a
  * model, estimated) and the note. Pure: tested without a browser.
  */
+import { hasLines, hasParts } from "@lifeos/core/kinds/traits";
 import { F } from "@lifeos/kit";
 import { common } from "@/i18n/common";
 import type { DayItem } from "@lifeos/core/day";
@@ -237,7 +238,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
     if (fam) x.drawn = { field: x.key, fam, quiet: x.value === "no" || x.value === "—" };
   }
 
-  if (isEaten(i.kind.key) || i.kind.key === "batch") {
+  if (hasLines(i.kind)) {
     const servings =
       typeof i.values["servings"] === "string" ? i.values["servings"] : null;
     // «senza prezzo» only in a meal where something has a price: else it would be every line.
@@ -314,7 +315,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
     }
   }
 
-  if (i.kind.key === "session")
+  if (hasParts(i.kind))
     for (const c of i.children) {
       const sets = setsText(c.sets);
       lines.push({ label: c.item?.name ?? "Esercizio", value: sets || "nessuna serie" });

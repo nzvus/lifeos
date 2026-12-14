@@ -7,16 +7,11 @@
 import { F, type BoxEntry, type GlyphOf } from "@lifeos/kit";
 import type { DayItem } from "@lifeos/core/day";
 import { inLibrary } from "@lifeos/core/kinds/catalog";
+import { hasField, hasLines, hasParts } from "@lifeos/core/kinds/traits";
 import { lineTotals } from "@lifeos/core/food/totals";
 import { typedEstimate } from "@lifeos/core/food/meal";
 import { NAMES, TAGS } from "./words";
 import { OWN, minutesBetween, num, short } from "./boxes";
-
-/** Its entries are lines of a catalog (a meal's foods: the registry's `composite.lines`). */
-const hasLines = (i: DayItem) => !!i.kind.composite && "lines" in i.kind.composite;
-/** Its entries hold parts (a session's exercises: the registry's `composite.children`). */
-const hasParts = (i: DayItem) => !!i.kind.composite && "children" in i.kind.composite;
-const hasField = (i: DayItem, key: string) => i.kind.fields.some((f) => f.key === key);
 
 /**
  * Where a meal's name goes when its box is open (his §160, §210; W-50 (1)): its meal, or the one
@@ -27,7 +22,7 @@ const hasField = (i: DayItem, key: string) => i.kind.fields.some((f) => f.key ==
  */
 export function mealHref(i: DayItem): { nameHref?: string } {
   // a kind of food lines (the registry's `composite.lines`, MOD-02): its item is a meal
-  if (!hasLines(i)) return {};
+  if (!hasLines(i.kind)) return {};
   if (i.item) return { nameHref: inLibrary("pasti", i.item.id) };
   const only = i.lines.length === 1 ? i.lines[0]! : null;
   if (only?.itemId) return { nameHref: inLibrary("cibi", only.itemId) };
@@ -48,7 +43,7 @@ function value(i: DayItem): string {
   const own = OWN[i.kind.key]?.value;
   if (own) return own(i);
   const v = i.values;
-  if (hasLines(i)) {
+  if (hasLines(i.kind)) {
     const servings = typeof v["servings"] === "string" ? v["servings"] : null;
     const kcal = lineTotals(i.lines, servings)["kcal"];
     // an estimate's amount is a placeholder (100 g of its totals): its kcal or nothing (FD-92)
@@ -114,7 +109,9 @@ function userMeta(i: DayItem): string {
 /** A session begun and not finished (session.md §6 «On Oggi»): «in corso · Riprendi», not «Fatto». */
 export function isRunning(i: DayItem): boolean {
   return (
-    hasParts(i) && i.status === "planned" && i.children.some((c) => c.sets.length > 0)
+    hasParts(i.kind) &&
+    i.status === "planned" &&
+    i.children.some((c) => c.sets.length > 0)
   );
 }
 
@@ -123,7 +120,7 @@ export function isRunning(i: DayItem): boolean {
  * "1" when none is stored; null for any other kind.
  */
 export function servingsOf(i: DayItem): string | null {
-  if (!hasField(i, "servings")) return null;
+  if (!hasField(i.kind, "servings")) return null;
   const v = i.values["servings"];
   return typeof v === "string" ? String(Number(v)) : "1";
 }
@@ -132,7 +129,7 @@ export function present(i: DayItem): BoxEntry {
   const pills: NonNullable<BoxEntry["pills"]> = [];
   for (const t of i.tags) pills.push({ t: TAGS[t] ?? t, of: { fam: "train" } });
   if (i.status === "skipped") pills.push({ t: "saltato", state: "muted" });
-  if (hasField(i, "fasted") && i.values["fasted"] !== undefined)
+  if (hasField(i.kind, "fasted") && i.values["fasted"] !== undefined)
     pills.push(
       i.values["fasted"] === true
         ? { t: "a digiuno", state: "good" }
@@ -149,7 +146,7 @@ export function present(i: DayItem): BoxEntry {
   const of: GlyphOf = { kind: i.kind.key, ...i.item?.drawing };
   // A session's exercises: only those with sets, never the strip of every planned one.
   const members = i.children
-    .filter((c) => c.item && (!hasParts(i) || c.sets.length > 0))
+    .filter((c) => c.item && (!hasParts(i.kind) || c.sets.length > 0))
     .map((c) => ({ fam: "train", ...c.item!.drawing, title: c.item!.name }));
   return {
     fam: i.family,

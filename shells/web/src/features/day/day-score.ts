@@ -13,6 +13,7 @@
  * Built from the day box's data (`presentDay`), so the bars and the score
  * read the same numbers.
  */
+import { hasField } from "@lifeos/core/kinds/traits";
 import { criterionPart } from "@/i18n/judgements";
 import type { BoxEntry, HeatZone, NutrientsData } from "@lifeos/kit";
 import type { Day, DayItem, FoodTargets } from "@lifeos/core/day";
@@ -102,7 +103,7 @@ export function proteinSpreadPart(
   // A role's entries (four of «Cena») are one meal, as Today groups them.
   const meals = new Map<string, number>();
   for (const m of items) {
-    if (m.kind.key !== "meal") continue;
+    if (!hasField(m.kind, "role")) continue;
     if (m.status !== "done" && !(ongoing && m.status === "planned")) continue;
     const servings =
       typeof m.values["servings"] === "string" ? m.values["servings"] : null;

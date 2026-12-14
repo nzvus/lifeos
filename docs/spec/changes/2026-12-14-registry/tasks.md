@@ -47,6 +47,12 @@ equal, no test touched, the counts in the commit (`condense.py`, `criteria.py`).
    day is its one reader; `features/food` → `day` would be a cross-slice import). Counts:
    `condense.py` compares 115 → 84; `criteria.py` median 7,5 → 6,5. Dump vs task 1: equal but the
    8 `head` keys (`registry/dump-task3a.json`). No test edited; 99 related files 656 of 656.
+   **Traits, 14 Dec (ap), 84 → 75:** `core/kinds/traits.ts` (`hasLines`, `hasParts`, `hasField`,
+   `isState`; `traits.test.ts`: on the built-ins each picks exactly the keys it replaced) read by
+   `score.ts` (3), `day-score.ts`, `details.ts` (2), `nutrients.ts`, `session-score.ts` and
+   `present.ts`. A meal's own judgement reads its `role` field, a weighing's its `weightKg`.
+   `details.ts`, `nutrients.ts`, `session-score.ts` leave the baseline. The selects left in these
+   files wait for Q-541.
 4. [ ] The slots `variants` and `band`, declared only; a band's low and high stored by step 8's one migration (Q-539 (a)).
 5. [ ] The old shapes out once no caller reads them; the lint without baseline for type keys;
    MOD-01, MOD-02 merged from the delta; archive; retro.

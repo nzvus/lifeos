@@ -8,6 +8,7 @@
  * them apart, else the total without zones (the ranges are for free ones).
  * Pure: tested without a browser.
  */
+import { hasField } from "@lifeos/core/kinds/traits";
 import type { Portion } from "@lifeos/core/food/portion";
 import { hardDay } from "@lifeos/core/food/portion-day";
 import {
@@ -484,7 +485,7 @@ export function mealL0(
    */
   part: { portion: Portion; got: Record<keyof Portion["ranges"], number> } | null = null,
 ): NutrientsData | null {
-  if (meal.kind.key !== "meal") return null;
+  if (!hasField(meal.kind, "role")) return null;
   const sums = lineTotals(meal.lines, servingsOf(meal));
   const v = (f: string) => Number(sums[f] ?? 0);
   if (MACROS.every(([, f]) => v(f) === 0)) return null;
