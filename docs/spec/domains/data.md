@@ -1,31 +1,31 @@
 # lifeos — domain: Data (time, metrics, quality, storage, minor trackers)
 
 Status: **draft 2026-11-06** (phase 2b fold; horizontal shape approved in `model.md`, PROD-44).
-Rules beyond MOD-10…12 (voce, source, confidence), MOD-40…44 (metric, fascia, goal, voto,
+Rules beyond MOD-10…12 (entry, source, confidence), MOD-40…44 (metric, band, goal, score,
 decision) and MOD-60 (relations). IDs: `DT-nn`. Sources: `v2/engines.md` E1 Time, E2 Metrics,
 E8, E9; `v2/schema.md`; `v2/migration.md`; `v2/dossiers/data-repair.md`; ADR-0003, -0004,
 -0006, -0052, -0057; `v2/kinds.md` (Money, Mind, Work, Habits, user-made). «Today» = the app (`src/`),
 6 Nov. Fold map: `audit-2026-11/fold-plan-data.md`.
 
 ## 1. Time
-- **DT-01** Instants are stored in UTC; a voce has `start` and, for intervals, `end > start`.
+- **DT-01** Instants are stored in UTC; an entry has `start` and, for intervals, `end > start`.
   Its **logical day** = the local date of (start − boundary) in *his* time zone (never the
   server's); boundary default 04:00 (`day_boundary_min` 240). A snack at 01:30 belongs to the
-  evening before. `day` is stored for indexing. A voce may have a day and no time: it sits at
+  evening before. `day` is stored for indexing. An entry may have a day and no time: it sits at
   the end of its day. A typed time becomes an instant across clock changes (`instantAt`).
   [E1, concepts §1, PROD-07, schema `entries`] — Today: built (`engines/time/logical-day.ts`).
-- **DT-02** Status previsto · fatto · saltato: a saltato counts for adherence, never as zero
-  intake, and relates to nothing (MOD-60); a previsto relates (the day «with the plan»). A
-  fatto voce may *fulfil* a previsto one (link `fulfils`: «previsto 08:00, mangiato 08:40»).
-  Future days hold previsto voci only. [concepts §1, DATA-04, KEEP-07] — Today: built (statuses,
+- **DT-02** Status planned · done · skipped: a skipped counts for adherence, never as zero
+  intake, and relates to nothing (MOD-60); a planned relates (the day «with the plan»). A
+  done entry may *fulfil* a planned one (link `fulfils`: «previsto 08:00, mangiato 08:40»).
+  Future days hold planned entries only. [concepts §1, DATA-04, KEEP-07] — Today: built (statuses,
   links); fulfils link partial (Piano matches by role, PL-40).
 - **DT-03** Windows: day, ISO week (Monday on), month, rolling N days, a session, a custom
-  range. A day **has data** when it holds a voce of the source type in a counted status, before
+  range. A day **has data** when it holds an entry of the source type in a counted status, before
   other filters: an unlogged day is *unknown*, never zero; a logged day without the thing is 0
   («nessuno spuntino dopo le 21» = 0 kcal). [E1, E2, DATA-04, DATA-05, v1 «an unlogged day is
   not a fast»] — Today: built (`engines/time/window.ts`, `metric()`).
 - **DT-04** Relation bands: edges count; where two bands meet, the first declared wins; every
-  related voce is tested, not only the nearest (a meal can be post of one session and pre of the
+  related entry is tested, not only the nearest (a meal can be post of one session and pre of the
   next). The gaps themselves are MOD-60. [E1, ISSN 2017, Kerksick 2017] — Today: built
   (`relations.ts`).
 
@@ -36,16 +36,16 @@ E8, E9; `v2/schema.md`; `v2/migration.md`; `v2/dossiers/data-repair.md`; ADR-000
 - **DT-11** Shares, ratios and «per kg» read the trend weight (E4, the bucket's mean), never a
   single weigh-in. [E2, DATA-05] — Today: built.
 - **DT-12** Buckets: per day, ISO week (clipped to the window), month, whole window. Filters:
-  status (fatto; with previsti = the day with the plan), catalog object, relation tag, time of
+  status (done; with planned = the day with the plan), catalog object, relation tag, time of
   day (wrapping past midnight). A metric's source may be a per-day metric (the week's mean
   daily protein). Trend = EMA by half-life with σ; rate per week. [E2] — Today: built
   (`engines/metrics/`).
 - **DT-13** **Streak** = consecutive windows meeting the target; a window with no data breaks
-  it; today, open and not met yet, does not; a saltato with a reason (sick, travel) can be set
+  it; today, open and not met yet, does not; a skipped with a reason (sick, travel) can be set
   not to break it. **Regularity** = 1 − coefficient of variation; for times of day, circular SD
   of the minute. [E2, DATA-05] — Today: built (engine).
-- **DT-14** **Stored vs derived**: only raw facts (voci, values, lines, sets, movements, catalog
-  values, goals, blocchi) and decisions are stored; every metric, voto, trend, stock, balance
+- **DT-14** **Stored vs derived**: only raw facts (entries, values, lines, sets, movements, catalog
+  values, goals, blocchi) and decisions are stored; every metric, score, trend, stock, balance
   and estimate state is computed on read. A per-day cache, if speed needs one, is rebuildable and
   out of the export. When a formula changes, past numbers are recomputed except decisions
   (closed days, frozen targets, snapshots: MOD-44), and the UI marks a number frozen under an
@@ -57,7 +57,7 @@ E8, E9; `v2/schema.md`; `v2/migration.md`; `v2/dossiers/data-repair.md`; ADR-000
   months gate of MOD-55 not built.
 
 ## 3. Quality and confidence (beyond MOD-12)
-- **DT-20** Estimates never train anything: the learnt expenditure, the weight trend, voti,
+- **DT-20** Estimates never train anything: the learnt expenditure, the weight trend, scores,
   correlations and records read measured values only; an estimate fills a box, it never
   becomes a measurement. Subjective values (mood, energy, sleep quality, ratings) and goals are
   never estimated: empty or asked. Each filled value carries source, confidence and the
@@ -70,8 +70,8 @@ E8, E9; `v2/schema.md`; `v2/migration.md`; `v2/dossiers/data-repair.md`; ADR-000
   quantity today).
 - **DT-22** Quality checks for every type (E9): missing days, values outside the field's range,
   duplicates (same day and minute), unit-like jumps (×10, ×1000; ×2 only for fields typed per
-  side or per dumbbell — steps doubling is a real day), the estimated share. Shown in Andamento ›
-  «Qualità dei dati» (last 30 days up to yesterday, each issue opening its voce) and before
+  side or per dumbbell — steps doubling is a real day), the estimated share. Shown in Progress ›
+  «Qualità dei dati» (last 30 days up to yesterday, each issue opening its entry) and before
   saving where cheap (an implausible weight asks). [DATA-08, DATA-22, E9, KEEP-11] — Today:
   built (`engines/quality`, `core/quality/read.ts`).
 - **DT-23** Import review outliers (any file brought in): kcal vs Atwater beyond ± 15 %, sugars
@@ -85,7 +85,7 @@ E8, E9; `v2/schema.md`; `v2/migration.md`; `v2/dossiers/data-repair.md`; ADR-000
   `(id, user_id)`; every query goes through a `core/` repository with an `Owner` (`ownedBy`);
   a test per table proves another user's row is refused. Isolation sits at the data boundary,
   never in middleware; RLS deferred. [ADR-0057, ADR-0006, ADR-0003 §3, DATA-19] — Today: built.
-- **DT-31** Removing a voce moves it to a 30-day trash (`deleted_at`); trashing a parent trashes
+- **DT-31** Removing an entry moves it to a 30-day trash (`deleted_at`); trashing a parent trashes
   its children in the same transaction and restoring brings them back. A catalog object is
   deleted only when unused, else archived (MOD-20, PAT-20). [DATA-01 R1, DATA-13, schema]
   — Today: partial (trash and parent→children built; purge after 30 days and the «used by»
@@ -120,10 +120,10 @@ E8, E9; `v2/schema.md`; `v2/migration.md`; `v2/dossiers/data-repair.md`; ADR-000
 - **DT-41** **Replace**: a safety copy is downloaded first, a confirmation names the counts per
   area, one transaction, new ids with references remapped, login, email and language kept.
   **Merge**: always a dry run first; identity is natural (catalog by name key, per-day records by
-  day, weigh-ins by day and time, voci by day + time + name); identical kept once, new added;
+  day, weigh-ins by day and time, entries by day + time + name); identical kept once, new added;
   any unresolvable conflict stops the whole merge, lists why and offers Replace; never half.
   [ADR-0052, PLAT-03] — Today: partial (`loadFile`/`replaceFile` and the v1 → v2 merge built;
-  no Replace or Merge of a v2 file in Impostazioni).
+  no Replace or Merge of a v2 file in Settings).
 - **DT-42** v1 is retired: WHEN the export of v1 is verified against v2's (6 Nov) THEN v1's
   Vercel project is removed, v1's code leaves the repository, v2 lives at the repository root
   (`src/`, with `packages/kit` a workspace) and v1's tables are dropped on Neon branch
@@ -133,12 +133,12 @@ E8, E9; `v2/schema.md`; `v2/migration.md`; `v2/dossiers/data-repair.md`; ADR-000
   root layout); the table drop is his step (`docs/runbooks/retire-v1.sql`).
 
 ## 6. Minor trackers (no structure until data asks: PRD-02)
-- **DT-50** **Soldi**: a movement = signed cents, category (a sub-category counts for its
+- **DT-50** **Money**: a movement = signed cents, category (a sub-category counts for its
   parent), shop, method, note. The month: spent, earned, pace vs the same day of the month
   before, by category, by day with the day's total. Accounts, balances, receipts, bank or PayPal
   import and monthly reports: not now (x01, x02). [kinds.md «Money», KEEP-20, HOME-08] — Today:
   built (`core/money/month.ts`).
-- **DT-51** **Mente**: check-in = mood, energy, stress 1–5 and moment (morning, evening), one
+- **DT-51** **Mind**: check-in = mood, energy, stress 1–5 and moment (morning, evening), one
   tap each, tapping the same value again clears it; judged only against his own 28-day baseline
   and only with coverage (MOD-41); the last 30 days as three short bars with the note and the
   means. Hunger 1–5: not now (x09). [kinds.md «Mind», KEEP-11, KEEP-21] — Today: partial
@@ -146,10 +146,10 @@ E8, E9; `v2/schema.md`; `v2/migration.md`; `v2/dossiers/data-repair.md`; ADR-000
 - **DT-52** **His own trackers** (study, reading, guitar…): a registry row (MOD-01) with a name,
   a family (habit, mind, body, sleep, drink, food), instant or duration, ≤ 6 fields (number with
   unit, whole number, 1–5, yes/no, choice, text, minutes) in his words; no migration, no new
-  screen; archived ones leave ⊕, their voci stay. Planned as an abitudine (PL-03). Activity
+  screen; archived ones leave ⊕, their entries stay. Planned as an abitudine (PL-03). Activity
   categories (work, study, commute…) are a field, not types. [kinds.md «user-made», «Work»,
   PROD-06] — Today: built (`core/kinds/user.ts`).
-- **DT-53** A goal whose metric has no voci in its window shows «non so» with what is missing;
+- **DT-53** A goal whose metric has no entries in its window shows «non so» with what is missing;
   goals with no data since they were set are offered for removal (log them or remove them).
   [x15, MOD-41/42, kinds.md «Habits and goals»] — Today: not built.
 
@@ -173,7 +173,7 @@ E8, E9; `v2/schema.md`; `v2/migration.md`; `v2/dossiers/data-repair.md`; ADR-000
   travels as its mark and, only for the pieces the phone lacks, the pieces; a page load is
   always answered whole; what came stays in the page's memory, never on the device (DT-60), and
   a phone that lacks a piece loads the page again. [ADR-0066, his W-185 of 12 Dec, Q-497 (b)] —
-  Today: partial (the add's things and a voce's cibi on Oggi: a tap 749 → 221 KB on his 12 Dec;
+  Today: partial (the add's things and an entry's foods on Today: a tap 749 → 221 KB on his 12 Dec;
   tasks 2–6 of change `2026-12-13-send-changed`: a water tap → 30,8 KB, a move between days by
   the strip 931,8 → 17,8 KB; task 7 open).
 - **DT-64** The app times its own waits on his phone: each page load, move by the app's script

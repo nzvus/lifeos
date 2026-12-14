@@ -1,16 +1,16 @@
 # Delta — 2026-12-04-food-data
 
 ## MODIFIED
-- **MOD-20** (model.md; Z4, attributes of Ingrediente, Marca, Formato, Pasto salvato) the life of
+- **MOD-20** (model.md; Z4, attributes of Ingredient, Brand, Format, Saved meal) the life of
   a catalog object gains a state that is never stored: «…archivia · ripristina · elimina (only if
   unused, else archive). Archived = out of pickers, kept in history. **Disusato** = computed on
   read, nothing written: WHEN a thing was never used and was made ≥ 30 days ago, or was used ≤ 2
   times and not in the last 60 days, THEN it is disusato — unless it is an ingredient of a live
   pasto salvato or one of his preferiti; logged once more, it is no longer. The thresholds are
   one constant (`core/catalog/disused.ts`).» [W-63, Q-300 (a), W-65] **For every type of the
-  Elenco** [W-78]: an esercizio's use is a done session with a work set of it, a scheda's a
-  done session, a percorso's a tragitto; an esercizio of a scheda that is not itself disusata
-  is kept, as a pasto's ingredient is.
+  Library** [W-78]: an exercise's use is a done session with a work set of it, a routine's a
+  done session, a route's a trip; an exercise of a routine that is not itself disusata
+  is kept, as a meal's ingredient is.
 - **PAT-110** (patterns.md §4; Z3) the band's filters: «…the sort keys first, a thin line, then the
   filters…» (Q-290 (a)) gains: «A filter can set its rows **apart**: WHEN it is off THEN its rows are out
   of the list unless the search matches their name; WHEN it is on THEN only they are shown.
@@ -23,9 +23,9 @@
   confezione by the same rule, with that confezione's own label and price in its snapshot
   (FD-01, FD-82, ADR-0007); what he named is kept. A cibo with no marca stays on itself.
   «Nessuna marca» is never where a line starts, only where he puts it.» [W-65, Q-302 (a)]
-- **MOD-51** (model.md; Z4, «Di solito» of a cibo) gains: «A cibo's standard reads all its
+- **MOD-51** (model.md; Z4, «Di solito» of a food) gains: «A cibo's standard reads all its
   lines, whatever their marca: the marca is where a line starts, not another thing with its own
-  habit.» [Q-302 (a): before, only its lines with no marca were read]
+  habit.» [Q-302 (a): before, only its lines with no brand were read]
 
 - **MOD-20** (Z2) gains its twin, never stored either: «**Preferito by use** = WHEN a thing is among
   the five of its type he logged on the most days of the last 28 (two days at least; level, the

@@ -88,4 +88,16 @@
    the column is the table's last, so the glossary test's «Not» (the 4th) is untouched (4 of 4 green).
    **Left: the spec's prose** — 944 Italian domain words outside «…» and backticks in the 25 live spec
    files (`audit-2026-11` is dated: history, kept); a script like `comments.ts` (the map, «…» and
-   backticks kept, a word before `§` kept), its proof «0 changes inside «…»», then `check.py` 0.
+   backticks kept, a word before `§` kept), its proof «0 changes inside «…»», then `check.py` 0. **Built 14 Dec:** `scripts/rename/docs.ts`
+   on the spec as it stands (product, model, patterns, visual, map, `domains/`, `orca/`; not `map.md`, made by `map.mjs`) and the open
+   changes' deltas — 23 files; proposals, tasks, BACKLOG and audits are records, kept. 1.836 words in 22
+   files (the 944 counted only words.json's; this adds §3's Code words the map lacks — `cycle`, `pack`,
+   `format`, `portion`, `block`, `weigh-in`… — and its two-word names: il tempo → time, le cose → things,
+   giornata tipo → day plan, pasto salvato → saved meal). Kept whole: «…», backticks, fences, links, IDs,
+   a word before `§`, product.md §3, a table's label column (ORCA «Name», «Attribute», patterns' «Verb»:
+   the screen's words) and 31 Italian phrases written bare («luce del giorno», «da evitare»: listed by
+   `--list`). Proof: every protected span byte-equal, in order (the script throws otherwise). ORCA's Form
+   `voce` → `entry`: `check.py`'s list and `box.test.ts`'s reader follow. By hand: 11 half-swapped labels
+   back to Italian («parte da», «corpo libero», «Doppio concentrato › Campo Largo», «Parte edibile»…), «genitori e
+   figli» → parents and children (MOD-23). `check.py` 0 ERROR, 149 WARN (as HEAD); glossary, ORCA view and
+   box-plan tests 54 of 54.

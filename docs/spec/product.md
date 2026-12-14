@@ -20,9 +20,9 @@ ledger ID, a phase 1 answer (`n06`, `c11`, `x03`: `audit-2026-11/needs.md`) or a
 - **PRD-03** Every macro- and micro-function is an instance of a few horizontal mechanisms
   (`model.md`, `patterns.md`). A new kind of thing is a registry entry, and a new kind of view an
   engine entry (MOD-56), never a new page or a page's drawing. [PROD-36, PROD-41, PROD-42, reframe §7]
-- **PRD-04** **Four layers**, each built once, every place derived from them: **things** (voci,
+- **PRD-04** **Four layers**, each built once, every place derived from them: **things** (entries,
   objects and their parts, signals: `orca/`, `model.md`) · **measures** (every number over a frame,
-  with its references, certainty and voto: MOD-40…57) · **views** (question × frame × level → an
+  with its references, certainty and score: MOD-40…57) · **views** (question × frame × level → an
   instrument, VIS-102) · **places** (presets of the two spaces, PRD-16). A change is made in
   the lowest layer it belongs to and reaches every place at once. [reframe §2, his «yc» 20 Nov]
 
@@ -35,7 +35,7 @@ ledger ID, a phase 1 answer (`n06`, `c11`, `x03`: `audit-2026-11/needs.md`) or a
 | PRD-13 | Decisions first: daily tasks in less than one screen | P4 |
 | PRD-14 | One primary action per screen; one form per verb | P5 |
 | PRD-15 | Lists and search from the kit | P6 |
-| PRD-16 | One map (il tempo built as one page, day · week · month: Q-527 (a), 13 Dec): two spaces — **il tempo** (one timeline; its window and position are actions) and **le cose** (the catalog) — and the bar's five places by action as their presets; the area is a filter | P7, ADR-0063, reframe §3 (his «yc per ora», 20 Nov) |
+| PRD-16 | One map (time built as one page, day · week · month: Q-527 (a), 13 Dec): two spaces — **time** (one timeline; its window and position are actions) and **things** (the catalog) — and the bar's five places by action as their presets; the area is a filter | P7, ADR-0063, reframe §3 (his «yc per ora», 20 Nov) |
 | PRD-17 | Visible responses in his words; 24 h times | P8 |
 | PRD-18 | System first: screens are composed from patterns, never drawn | P9, n12 |
 | PRD-19 | Everything one tap away, never everything in view; as many levels as the data has (drill), at most two in view at once | c01, n12, his §99 |
@@ -95,7 +95,7 @@ its own word because he recognises it (PROD-45). Words outside this table fail t
 
 ## 4. Not now (his answers x01–x15, 6 Nov)
 Receipt reading · bank/PayPal import and monthly reports · a pantry that plans (expiry,
-places, minimums; the Dispensa is only a filter of Elenco, his «yc» q8) · plan layers with cross rules ·
+places, minimums; the Pantry is only a filter of Library, his «yc» q8) · plan layers with cross rules ·
 the mean across brands and formats inside meals · macros judged by absorption beyond DIAAS ·
 chosen correlations, recovery and readiness scores · hunger 1–5 ·
 weather saved as entries · several users, friends, packs · Obsidian, home automation, rewards ·
@@ -134,7 +134,7 @@ money, the pantry, cucinato, attività, lettura, faccenda, his own trackers (Q-8
 - **PRD-54** Context, then plan, then work, on every topic: a reading list searched for the
   topic, all of it read, a plan resting on quoted lines, his word when it is a design or a
   costly choice, the effect checked on his data. [his 27 Nov, §353]
-- **PRD-55** Only Oggi, Come valutiamo and Elenco are current; an obsolete page is not worked
+- **PRD-55** Only Today, Come judge and Library are current; an obsolete page is not worked
   on before it is redone whole; the types first, then the summary pieces, then the pages.
   [his 20 Nov §105, 24 Nov §272, 27 Nov §346]
 - **PRD-53** Rule of three: a shape used a third time becomes a kit piece; a copy-paste detector

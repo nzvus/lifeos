@@ -13,13 +13,13 @@
   300 from all sources), **K1** (AI 70 µg), **colina** (AI 400 mg), **zinco** (PRI by the day's
   phytate: read at 900 mg, 14 / 11 mg, its AR 11 / 8,9; UL 25) join. [his W-143 «altri
   micronutrienti… se si può»; EFSA DRV summary 2017 tables 4–11; EFSA 2024 vitamin E UL] Today:
-  built (`micros.ts`; test «the four added on 12 Dec»); his cibi's values wait for his fill.
+  built (`micros.ts`; test «the four added on 12 Dec»); his foods' values wait for his fill.
 
-- **PAT-106** (patterns.md) adds: **a sessione not fatto with no working serie yet** (put ahead by
-  the Piano, or begun and left) opens as the same cube — every serie the gym proposes for today
-  dashed («planned hatched»), the last time behind, the record above; no voto; its head says the
+- **PAT-106** (patterns.md) adds: **a session not done with no working set yet** (put ahead by
+  the Piano, or begun and left) opens as the same cube — every set the gym proposes for today
+  dashed («planned hatched»), the last time behind, the record above; no score; its head says the
   expected minutes («≈ 53 min», the gym's own count of the time left); its «Volume · Voto» has no
-  point for today until a working serie is done. One box for every state: the bars fill as he
+  point for today until a working set is done. One box for every state: the bars fill as he
   trains. [his 5 Dec, W-139: «dovrebbe mostrare la scheda vera del giorno, non questa roba»;
   Q-407 (a)] Today: built (`drawnAsScheda`; tests «which sessions open as their scheda of the
   day», «a scheda of the day, no working serie yet»).
@@ -31,84 +31,84 @@
   (`kit.css` «scrollbars», test «scrollbars (VIS-06)»).
 
 - **VIS-70** (visual.md) «Il giorno (0 four thin bars, 1 every nutrient)» → the day's card has
-  **no levels**: what is tapped grows in place, as in a pasto's box — a ring into its bar, the two
-  energy bars into the hours, sonno into its text and its 8 nights, creatina into its 14 days'
+  **no levels**: what is tapped grows in place, as in a meal's box — a ring into its bar, the two
+  energy bars into the hours, sleep into its text and its 8 nights, creatine into its 14 days'
   tank, the weather tile into its levels; a piece may keep levels of its own. The weather and the
   week keep VIS-70 as is. [his 2 Dec, round 3: «Togli i layer, semplicemente cosa tocchi si
   espande, come nelle schede del pasto»] Today: drawn (W-47 rounds 3–6), not built.
 
 - **MOD-65** (model.md) adds: a signal that grows *by rate* keeps each part's **piece** (the
-  kcal spese: base, giornata, passi, allenamento, digerire — the consumo bar's pieces); a piece's
+  kcal spese: base, day, steps, training, digest — the use bar's pieces); a piece's
   share with no hour runs with the clock, the base at the night's rate asleep, «giornata» the
   rest; WHEN the level is read by piece THEN the pieces add up to the level at every minute, and
   each to its piece of the bar at the frame's end. [fault 3: «the consumo by hour a total»]
   Today: built (`core/energy/hours.ts` `spentAt(m, tag)`, `DAY_TAGS`; test «the consumo's pieces
   by hour add up»).
 
-- **PAT-15** *(Z3; ACT rows of a voce's status; his 5 Dec W-137, W-138, Q-396 (b) + (c), Q-397 (a), Q-398 (a), Q-399 (a))* **Fatto / Inizia, on the rail.** A box's size never depends on its state: no keys row (his «tile fantasma»). WHEN a voce is previsto THEN its one key is a ring on its rail's bar under the hour, its mark saying what a tap does — a tick marks it fatto (time = now, MOD-13; toast with «Annulla», PAT-74), a play starts or resumes a sessione; a slide of the box to the right does the same, as the slide to the left deletes. No «Salta»: not doing it is deleting it; «saltato» is only what a past previsto never done becomes (MOD-15), with «Ripristina». Kit: `Box` `railKey`, `dragShift` `both`. The same rule on the keys left (his «yc» 5 Dec, Q-402…Q-406 (a)): a previsto pasto's band has no tick and a previsto sessione's open row no ✓ (the ring says it; a sessione is fatto only through the gym); a key that waits (the water's steps while a tap is saved) stays in place, dimmed; where a previsto comes from is drawn when the first ritmo writes a voce. Today: built (`entry-acts.ts` `railKey`, `EntryRow.tsx`, `WaterRow.tsx`, kit `BoxBand` `onTick?`, `BoxAct`/`PlanAction` `disabled`; tests `entry-acts.test.ts`, `rail-key.test.tsx`); «Ripeti nel Piano» keeps its row (**Parked 5 Dec:** Q-401); the strip under a sessione not fatto: W-139's round.
-- **MOD-15** changes *(his 5 Dec W-139, Q-406 (a))*: a past previsto never done no longer turns saltato by itself — it stays previsto until he ticks or deletes it; the setting is «da confermare» (default) · «confermato». «Saltato» stays a stored status (MOD-10) nothing sets today, kept for the day a ritmo counts its times. Today: built (`core/entries/timing.ts` `pastState`, `PAST_PLANNED`; tests `timing.test.ts`, `timing-read.test.ts`).
-- **VIS-60** adds *(Z3; his 5 Dec)*: a previsto's rail has two zones — the hour opens the clock, the ring (18 px, dashed, in the voce's colour, 7 px out into the page's margin; its zone 36 px wide, from under the hour to the row's end, never over the box) is its key; with «Orari» on, the type's own dashed ring is the key, a 12 px mark on its edge. Both zones are under 44 px: named exceptions (PRD-12), the slide being the wide way. «Sotto l'ora» (a bare ✓ in the rail's column) **Refused 5 Dec**.
+- **PAT-15** *(Z3; ACT rows of an entry's status; his 5 Dec W-137, W-138, Q-396 (b) + (c), Q-397 (a), Q-398 (a), Q-399 (a))* **Done / Inizia, on the rail.** A box's size never depends on its state: no keys row (his «tile fantasma»). WHEN an entry is planned THEN its one key is a ring on its rail's bar under the hour, its mark saying what a tap does — a tick marks it done (time = now, MOD-13; toast with «Annulla», PAT-74), a play starts or resumes a session; a slide of the box to the right does the same, as the slide to the left deletes. No «Salta»: not doing it is deleting it; «saltato» is only what a past planned never done becomes (MOD-15), with «Ripristina». Kit: `Box` `railKey`, `dragShift` `both`. The same rule on the keys left (his «yc» 5 Dec, Q-402…Q-406 (a)): a planned meal's band has no tick and a planned session's open row no ✓ (the ring says it; a session is done only through the gym); a key that waits (the water's steps while a tap is saved) stays in place, dimmed; where a planned comes from is drawn when the first block writes an entry. Today: built (`entry-acts.ts` `railKey`, `EntryRow.tsx`, `WaterRow.tsx`, kit `BoxBand` `onTick?`, `BoxAct`/`PlanAction` `disabled`; tests `entry-acts.test.ts`, `rail-key.test.tsx`); «Ripeti nel Piano» keeps its row (**Parked 5 Dec:** Q-401); the strip under a session not done: W-139's round.
+- **MOD-15** changes *(his 5 Dec W-139, Q-406 (a))*: a past planned never done no longer turns skipped by itself — it stays planned until he ticks or deletes it; the setting is «da confermare» (default) · «confermato». «Saltato» stays a stored status (MOD-10) nothing sets today, kept for the day a block counts its times. Today: built (`core/entries/timing.ts` `pastState`, `PAST_PLANNED`; tests `timing.test.ts`, `timing-read.test.ts`).
+- **VIS-60** adds *(Z3; his 5 Dec)*: a planned's rail has two zones — the hour opens the clock, the ring (18 px, dashed, in the entry's colour, 7 px out into the page's margin; its zone 36 px wide, from under the hour to the row's end, never over the box) is its key; with «Orari» on, the type's own dashed ring is the key, a 12 px mark on its edge. Both zones are under 44 px: named exceptions (PRD-12), the slide being the wide way. «Sotto l'ora» (a bare ✓ in the rail's column) **Refused 5 Dec**.
 
-- **VIS-75** (visual.md) the day's card «the sky and the weather's clouds behind the whole card» → the card stands on the app's box ground, no sky and no clouds behind; the sky's colours stay only as the weather tile's tint. **VIS-70** for this card, «the hours open at rest» → the card's first row is the verdict (the voto's number, the day's balance on its consumo as the large number over a small scale of the goal's zones with the plan's target, the weather small); the hours are shut to their head until their «stima» tile is tapped; a ring's range is read in its bar once picked; a micro in order is dimmed; the facts stand two by two at rest. [his W-99, 4 Dec: «conformarci e uniformarci allo stile generale dell'app… non viene denotato bene né il voto né il deficit»; W-142, 5 Dec: «un po' troppo grossa»; Q-479 (b), his «yc» 12 Dec, over Q-240 (a)]
+- **VIS-75** (visual.md) the day's card «the sky and the weather's clouds behind the whole card» → the card stands on the app's box ground, no sky and no clouds behind; the sky's colours stay only as the weather tile's tint. **VIS-70** for this card, «the hours open at rest» → the card's first row is the verdict (the score's number, the day's balance on its use as the large number over a small scale of the goal's zones with the plan's target, the weather small); the hours are shut to their head until their «stima» tile is tapped; a ring's range is read in its bar once picked; a micro in order is dimmed; the facts stand two by two at rest. [his W-99, 4 Dec: «conformarci e uniformarci allo stile generale dell'app… non viene denotato bene né il voto né il deficit»; W-142, 5 Dec: «un po' troppo grossa»; Q-479 (b), his «yc» 12 Dec, over Q-240 (a)]
 
 - **VIS-75** (visual.md) the weather grown «into the weather's own levels (the existing weather card)» → grown, the weather's compact card stands in its tile's place on the card's tile ground, so the sky and the degrees are said once; no level dots: a tap on it adds the hours' curve, the air's scale and the sun's arc, one more shuts it back into the tile. It stays compact: one head tile (the sky, the degrees, its word and the city, the range) and one row of small tiles for humidity, air and daylight; never a grid of large tiles. [his W-98, 4 Dec: «non dovrebbe permettermi di aprirlo solo tramite i puntini»; his 12 Dec: «diventa ridondante metterne due… vanno uniformate», then «mi piaceva come era compatto prima… non mi piaceva che si ripetessero più tile ridondanti»; then «tailifica meglio le scritte… una via di mezzo»]
 
-- **VIS-50** (visual.md) the micros' skyline (`MicroSky`) → **the previsto in a micro's bar**: WHEN a day still going holds previsti THEN each micro's and composto's fill is the fatto and a hatch over it reaches where the previsti take it, both in the colour of the day's end (VIS-22; FD-34 judges eaten + previsto), its amount led by «→», the summary counting them; the day's voto counts them too. **A limit reads as a limit**: sale, caffeina and taurina stand together and first, a gap, then the things to reach, in every box; in the day a limit's line is solid and the track over it hatched red, where a need's line is dashed; the week's mean of a limit (FD-36) is a dot on its bar. The card's last row is a **legend**, one thin tile: fatto · previsto · fabbisogno · limite. [his W-142, 5 Dec: «le barre dei micronutrienti non tengono conto delle cose previste… un po' più una legenda… linee su grafici o forme o pattern»; W-143: «né il sale né la caffeina si capiscono che… sono dei limiti»; Q-480 (a), his «yc» 12 Dec] — Today: built (`micro-sky.ts`, `MicroSky.tsx`, `DayCard.tsx`, `features/day/nutrients.ts`; tests kit `micro-sky.test.tsx`, `nutrients.test.ts`).
-- **PAT-102** (patterns.md) a whole's band at the top, «the card's two energy bars» (Q-257) → one row on the app's ground, no sky: the whole's voto, then its eaten bar with the balance at its end, the pasto in view lit; 41 px. [his W-142, 5 Dec: «la barra di sopra… va modificata completamente»; Q-481 (a), his «yc» 12 Dec, over Q-257] — Today: built (`PartsBand.tsx`; test kit `parts-band.test.tsx`).
+- **VIS-50** (visual.md) the micros' skyline (`MicroSky`) → **the planned in a micro's bar**: WHEN a day still going holds planned THEN each micro's and composto's fill is the done and a hatch over it reaches where the planned take it, both in the colour of the day's end (VIS-22; FD-34 judges eaten + planned), its amount led by «→», the summary counting them; the day's score counts them too. **A limit reads as a limit**: sale, caffeine and taurina stand together and first, a gap, then the things to reach, in every box; in the day a limit's line is solid and the track over it hatched red, where a need's line is dashed; the week's mean of a limit (FD-36) is a dot on its bar. The card's last row is a **legend**, one thin tile: done · planned · fabbisogno · limite. [his W-142, 5 Dec: «le barre dei micronutrienti non tengono conto delle cose previste… un po' più una legenda… linee su grafici o forme o pattern»; W-143: «né il sale né la caffeina si capiscono che… sono dei limiti»; Q-480 (a), his «yc» 12 Dec] — Today: built (`micro-sky.ts`, `MicroSky.tsx`, `DayCard.tsx`, `features/day/nutrients.ts`; tests kit `micro-sky.test.tsx`, `nutrients.test.ts`).
+- **PAT-102** (patterns.md) a whole's band at the top, «the card's two energy bars» (Q-257) → one row on the app's ground, no sky: the whole's score, then its eaten bar with the balance at its end, the meal in view lit; 41 px. [his W-142, 5 Dec: «la barra di sopra… va modificata completamente»; Q-481 (a), his «yc» 12 Dec, over Q-257] — Today: built (`PartsBand.tsx`; test kit `parts-band.test.tsx`).
 
-- **FD-54** (domains/food.md) «distribuzione proteine = eaten meals with ≥ 0.3 g/kg protein» → WHEN the day is still going THEN its previsti count with the eaten pasti (FD-34); WHEN the day is over THEN only what was eaten; a saltato never. [his W-142, 5 Dec: «anche tipo i voti non tengono conto delle cose previste e dovrebbero, no?»; Q-482 (a), his «yc» 12 Dec] — Today: built (`features/day/day-score.ts` `proteinSpreadPart`; test `day-score.test.ts`).
+- **FD-54** (domains/food.md) «distribuzione proteine = eaten meals with ≥ 0.3 g/kg protein» → WHEN the day is still going THEN its planned count with the eaten meals (FD-34); WHEN the day is over THEN only what was eaten; a skipped never. [his W-142, 5 Dec: «anche tipo i voti non tengono conto delle cose previste e dovrebbero, no?»; Q-482 (a), his «yc» 12 Dec] — Today: built (`features/day/day-score.ts` `proteinSpreadPart`; test `day-score.test.ts`).
 
 - **MOD-43** (model.md) adds: **a named context, the «momento»** (his W-25, 29 Nov; Q-181 (a), his
-  «yc» 1 Dec): a voto mixes what a thing is (known in the Elenco) and what it is for (known only
+  «yc» 1 Dec): a score mixes what a thing is (known in the Library) and what it is for (known only
   on a day). A model may name a moment in which some criteria are read their own way and some
   weigh their own way; those criteria say «rispetto al momento» with the moment's words. **A
   moment never lowers** (Q-484 (a), his «yc» 12 Dec): the thing takes the higher of its
-  voto alone and in the moment, and the moment's words show only where it counted. In the Elenco
-  a thing shows its voto alone and, for a moment he used it in ≥ 3 times and that reads it
-  better, that voto beside it as VIS-113's compare (hatched where higher, the key «prima di una
-  sessione 66»; Q-485 (a), his «yc» 12 Dec). Pasti first; an esercizio, a percorso later.
-  Today: built for a pasto (`core/food/moment.ts`, `judgements/model.ts` `score` `scale`).
-- **FD-51** (domains/food.md) adds: **the moment «prima di una sessione»** — a sessione, fatta or
-  prevista, starts 0–90 minutes after the pasto. There carbs quality = 1 − its own score
+  score alone and in the moment, and the moment's words show only where it counted. In the Library
+  a thing shows its score alone and, for a moment he used it in ≥ 3 times and that reads it
+  better, that score beside it as VIS-113's compare (hatched where higher, the key «prima di una
+  sessione 66»; Q-485 (a), his «yc» 12 Dec). Meals first; an exercise, a route later.
+  Today: built for a meal (`core/food/moment.ts`, `judgements/model.ts` `score` `scale`).
+- **FD-51** (domains/food.md) adds: **the moment «prima di una sessione»** — a session, fatta or
+  prevista, starts 0–90 minutes after the meal. There carbs quality = 1 − its own score
   (refined, little fibre = fast), sazietà = 1 − its fibre half (little fibre = light; protein
   does not count against), densità weighs half (30 → 15 before the shares). ISSN 2017 (nutrient
   timing: easily digested carbs, little fibre, in the hour before); Burdon 2017 (meta-analysis,
   19 studies: no clear benefit of a low-GI meal before exercise — so slow carbs are not worse,
-  and the moment never lowers). FD-55's carbs floor 1–3 h before a sessione stays. Today: built
-  (`moment.ts` `momentOf`, `inMoment`, `MOMENT_WEIGHT`; `lines-score.ts`; Oggi's pasto;
-  the Elenco's saved pasto by `moment-read.ts` `readPreSessionUses`, `meal-box.ts`). [his W-25:
+  and the moment never lowers). FD-55's carbs floor 1–3 h before a session stays. Today: built
+  (`moment.ts` `momentOf`, `inMoment`, `MOMENT_WEIGHT`; `lines-score.ts`; Today's meal;
+  the Library's saved meal by `moment-read.ts` `readPreSessionUses`, `meal-box.ts`). [his W-25:
   «e il preworkout savoiardi? cioe, nella sua funzione non è ottimo?»; on his 11 Dec export, 450
-  pasti: 44 in the moment, 30 with a voto — 18 rise (median +24), 12 keep theirs, none drops; the
+  meals: 44 in the moment, 30 with a score — 18 rise (median +24), 12 keep theirs, none drops; the
   406 others unchanged]
 
 ## ADDED (IDs given at the archive)
 
 - **The micros' skyline** (VIS-50's micros, his Q-236 (a) and Q-249 (a), 2 Dec: «mi piacciono di
   più gli Skyline che magari si scorrono orizzontalmente… etichetta quando toccato»): in every card
-  (the day under the rings; a pasto, a voce, a cibo when «micro» is picked) one tile of vertical
+  (the day under the rings; a meal, an entry, a food when «micro» is picked) one tile of vertical
   bars, a symbol under each (A, C, D, B12, B9, Ca, Fe, Mg, K, I, Se, Caf, Cr), on the time charts'
   head (`ChartHead`: the micro icon, the day's «n su m coperti · stime» or a food's «% del
   fabbisogno»); thin bars in fixed 28 px columns, so the set runs past the tile and scrolls sideways, the last bar cut at the edge (his 2 Dec «si deve poter scorrere ti ricordo»).
   A food: each bar its share of the day's need, in its micro's colour (`microShade`), no verdict.
   The day: the scale to 150 %, 100 % a dashed line, the good zone a faint band, the bar in its
   zone's colour. **Sale** is the one limit there, in sodium's place (the same fact in mg, rule 03);
-  zuccheri and saturi are the rings' red arcs only. Tapped, the label (family B, «% VNR») grows
-  under it: symbol · amount · %, two columns where they fit; a cibo's amounts held to edit there
+  sugars and saturi are the rings' red arcs only. Tapped, the label (family B, «% VNR») grows
+  under it: symbol · amount · %, two columns where they fit; a food's amounts held to edit there
   (Q-239 (a)), their origin after the symbol. Replaces the micro rows, the three limit rows and
-  «media della settimana»: sale keeps its week mean as a tick on its bar (FD-36); zuccheri's and
+  «media della settimana»: sale keeps its week mean as a tick on its bar (FD-36); sugars' and
   saturi's means a tick across their ring's red arc (Q-254 (a), his 2 Dec «yc»). Today:
   built (`MicroSky`, `micro-sky.ts`, tests `micro-sky.test.tsx`).
 
 - **The energy element** (PRD-23, MOD-63, MOD-65): two bars in the band's macro look (VIS-50's
-  `MacroBar` piece) — «mangiato» by pasto in the moments' colours, by macro when a ring is picked,
+  `MacroBar` piece) — «mangiato» by meal in the moments' colours, by macro when a ring is picked,
   the kcal zones under it; «consumato» by its parts in their families' colours with their icons
   (white, on parts ≥ 14 px), its ± under it; the balance after «mangiato» in its goal zone's
   colour (W-47 round 2, family 8 «Il righello delle zone»). Today: built as kit pieces (`EnergyBars`, `DayHours`, `SmallFacts`; gallery `#giorno-pezzi`), not in the card yet.
 - **The hours** (VIS-64, VIS-103): cells — icon tiles at the left, the hours a thin tile on top,
-  one tile with eaten above the axis and the consumo below (its parts), then the lanes sonno,
+  one tile with eaten above the axis and the use below (its parts), then the lanes sleep,
   movimento, caffè; the corner a button «ritmo» ↔ «saldo» (the same shapes morphed in 0,5 s,
   VIS-90, into running totals). Today: built as kit pieces (`EnergyBars`, `DayHours`, `SmallFacts`; gallery `#giorno-pezzi`), not in the card yet.
-- **Small facts**: sonno the 24-hour circle, creatina only its fill, side by side; one piece in the
+- **Small facts**: sleep the 24-hour circle, creatine only its fill, side by side; one piece in the
   card and the timeline. Today: built as kit pieces (`EnergyBars`, `DayHours`, `SmallFacts`; gallery `#giorno-pezzi`), not in the card yet.
 - **A time chart's head** (VIS-115, his Q-250 (a) and 2 Dec «in alto a sinistra metti l'icona…
   in una tile piccola»): every time chart is the kit `Trend`, 64 px high, its window numbers turned
@@ -117,21 +117,21 @@
   no other head says it, a tile per line when there are two or more (a tap keeps it alone), the one
   line's tile when there is neither. No legend inside the chart. One kit piece, `ChartHead`;
   `Andamento`'s words are its row over the tile (its line a tile of two lines at most). Today: built
-  in `Trend` (esercizio, sessione, voce, the day card's grown facts), `Andamento` and `DayHours`
+  in `Trend` (exercise, session, entry, the day card's grown facts), `Andamento` and `DayHours`
   (its reading a tile, «stima» a tile); `Chart` when the tracker page is redone (rule 12).
 
-- **VIS-90, a named exception (W-152, Q-488 (f), his 12 Dec):** a day closed whole («Ho segnato tutto») is celebrated once on its tap, on its own clock of 1,5 s — its tile fills herb with a tick, the sun sets and the moon rises in it, coriandoli in the day's colours fly over the page and the band's voto swells; the tile stays lit after. Nothing under `prefers-reduced-motion` but the lit tile. Kit `FestaTile`. Today: built.
+- **VIS-90, a named exception (W-152, Q-488 (f), his 12 Dec):** a day closed whole («Ho segnato tutto») is celebrated once on its tap, on its own clock of 1,5 s — its tile fills herb with a tick, the sun sets and the moon rises in it, coriandoli in the day's colours fly over the page and the band's score swells; the tile stays lit after. Nothing under `prefers-reduced-motion` but the lit tile. Kit `FestaTile`. Today: built.
 
 - **Units (VIS-11), his 2 Dec:** litres are written «L» everywhere `F` writes a unit (a lone «l» reads
   as a bar in Barlow); a unit shown alone goes through `F.unit`.
 - **A shut fact (VIS-43's chip), his 2 Dec:** icon · number · arrow · word · its chart in a chip of
-  35 % of the tile, the same in every fact; sonno's chip is tonight's thread on the nights' window
+  35 % of the tile, the same in every fact; sleep's chip is tonight's thread on the nights' window
   (the dial goes where a night chart exists). The nights' window is fitted to the nights shown.
 
 - **BD-40, BD-43 — his usual steps beyond the spans (W-172, Q-478 (a), his «yc» 12 Dec):** on a day
   with spans on foot and no reading at or after the last one's end (5 min given: a total typed as
   the walk ends), the day's total adds his own steps beyond the spans — his rate by the hour awake
-  × the hours from waking to the last span's end — marked an estimate («≈» before the passi in the
+  × the hours from waking to the last span's end — marked an estimate («≈» before the steps in the
   dock). The rate: on each earlier day of the rows read (15 days) with a reading within 2 h after
   its last span, (reading − the spans begun before it) ÷ the hours from waking to it; the median
   of at least 3 such days, held inside 156–625 an hour (2.500–10.000 over 16 h awake, Tudor-Locke &
@@ -144,12 +144,12 @@
   9 Dec, 30 Nov, 1 Dec → 336]
 
 ## REMOVED
-- **PL-44** (plan.md) **«Ripeti» on any logged voce** and **ACT-38** (orca/actions.md, «on any voce's
-  card: Ripeti…») — the key «Ripeti nel Piano» is gone from every place it was drawn: a fatto
-  voce's row on Oggi (`entryActs`), the old voce sheet (`EntrySheet` `planHref`), a logged pasto's
-  old page (`Composer` `planHref`), with the form seeded from a voce (`/oggi/blocco/nuovo?voce=`,
+- **PL-44** (plan.md) **«Ripeti» on any logged entry** and **ACT-38** (orca/actions.md, «on any voce's
+  card: Ripeti…») — the key «Ripeti nel Piano» is gone from every place it was drawn: a done
+  entry's row on Today (`entryActs`), the old entry sheet (`EntrySheet` `planHref`), a logged meal's
+  old page (`Composer` `planHref`), with the form seeded from an entry (`/oggi/blocco/nuovo?voce=`,
   `createBlockFromVoce`, the word `plan.block.repeat`). Kept: `core/plans` `blockSeedOf`, which
   «Salva come giornata tipo» reads (`day-type.ts`; its test still cites PL-44 until the archive);
-  «Registra di nuovo oggi» on a logged pasto's old page. [his W-164, 11 Dec: «non vedi che "ripeti
+  «Registra di nuovo oggi» on a logged meal's old page. [his W-164, 11 Dec: «non vedi che "ripeti
   nel piano" è una cosa deprecata?… elimina questi tasti»; over Q-401's park of 5 Dec]
 

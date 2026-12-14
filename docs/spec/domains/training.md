@@ -1,4 +1,4 @@
-# lifeos — domain: training (palestra, attività)
+# lifeos — domain: training (gym, attività)
 
 Status: **phase 2b, 2026-11-06**, under `product.md`, `model.md`, `patterns.md` (PROD-44,
 ADR-0061). Only what is specific to training: rules, formulas, thresholds; everything
@@ -8,11 +8,11 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
 `audit-2026-11/needs.md` (his decisions, PROD-40). Paths under `src/`; «Today» = 6 Nov.
 
 ## 1. Session structure
-- **TR-01** A **sessione** (voce, interval) holds its exercises in the order actually done
-  (position rewritten on reorder), each holding **serie**. A serie: reps, load, RIR
+- **TR-01** A **session** (entry, interval) holds its exercises in the order actually done
+  (position rewritten on reorder), each holding **set**. A set: reps, load, RIR
   (optional), warm-up, side (sx/dx for a one-side exercise), start, end, confirmed. The
-  exercise's kind sets what a serie asks: carico × ripetizioni · corpo libero (ripetizioni) ·
-  a tempo (secondi) · cardio (one bout: durata, distanza, velocità, pendenza).
+  exercise's kind sets what a set asks: carico × ripetizioni · corpo libero (ripetizioni) ·
+  a tempo (secondi) · cardio (one bout: duration, distanza, velocità, pendenza).
   [TRAIN-27, kinds «Training and movement», se §4, MOD-01] — Today: built.
 - **TR-02** Loads are typed as lifted: «totale», «per manubrio» (× 2 shown), «per lato»; the
   stored load is always the total, with the text as typed and a «circa» flag. Load step:
@@ -20,7 +20,7 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   10 kg, 2 kg from 10 kg (the total moves by twice that). An exercise's own «Salto di carico»
   wins; else dumbbells as above; else the step his own working loads show (the smallest gap
   between three or more distinct loads, 0,5–10 kg; his 25 Nov «yes, as many other types of
-  exercises», `learnStep`); else by its equipment: manubri as above, macchina 5 kg, cavi 2,5 kg, anything else the
+  exercises», `learnStep`); else by its equipment: dumbbells as above, machine 5 kg, cables 2,5 kg, anything else the
   default (`target.md` §7.4, his «ap yc» of 17 Nov). Its «Lati»: insieme · un lato alla volta
   (TR-13) · insieme with the load typed per side. [TRAIN-19, TRAIN-27, TRAIN-31, E6]
   — Today: built (`schema/facts.ts` `loadEntry`, `equipment.ts` `stepFor`, `sidesOf`); «carico
@@ -30,7 +30,7 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   its last four times. An exercise with fewer past times: a ramp when no exercise done
   before it today had its primary muscle group as primary, and its first work load ≥ 2 ×
   the load step; once he did it four times his habit decides alone, wherever the exercise
-  comes in the session (`rampHabit`). The ramp is his own when ≥ 5 past ramps of the same length exist, pooled from every esercizio (Q-347 (a): on his data it matched his ramps better than one per esercizio, 10 against 9 of 27) (median %
+  comes in the session (`rampHabit`). The ramp is his own when ≥ 5 past ramps of the same length exist, pooled from every exercise (Q-347 (a): on his data it matched his ramps better than one per exercise, 10 against 9 of 27) (median %
   of the first work load and median reps per step), else 50 % × 8, 80 % × 3. Loads round
   down to the step; never 0, never the work load, never twice the same. The «serie di
   avvicinamento» follows the same test of his last four times. **He grows or shrinks the
@@ -42,30 +42,30 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   riscaldamento», no chip that marks a set a warm-up. [Q-103 (a); on his export a
   ramp was asked on 124 exercises and done on 42; with this rule on 47, done on 31; Q-112]
   — Today: built (`engines/training/warmups.ts` `rampsByLength`, `defaultRamp`).
-- **TR-04** Warm-up sets never count in volume, progress, records, voto or working rests.
+- **TR-04** Warm-up sets never count in volume, progress, records, score or working rests.
   [TRAIN-29, TRAIN-04] — Today: built.
-- **TR-05** An exercise with no set at «Finisci» is saltato. Order changes stay in the session;
-  they reach the scheda only through «Salva nella scheda» (PAT-22). [TRAIN-08, se §9.4] — Today: built.
+- **TR-05** An exercise with no set at «Finisci» is skipped. Order changes stay in the session;
+  they reach the routine only through «Salva nella scheda» (PAT-22). [TRAIN-08, se §9.4] — Today: built.
 - **TR-06** Times: rest = next start − previous end, derived, never typed; only the planned
   rest is stored. Active minutes = first start → last end. An unknown time is a gap, never
   invented (PRD-22); editing one time moves the following ones as a chain. [TRAIN-14,
   TRAIN-17, TRAIN-26, TRAIN-34] — Today: partial (derived rests built; chain edit not built).
 - **TR-07** The gym timer (a PAT-63 instance) has two
-  states while it runs, **serie** and **pausa**, between prima and finita (⇄ Riprendi); one
+  states while it runs, **set** and **pausa**, between prima and finita (⇄ Riprendi); one
   primary per state («Serie fatta» · the next set's tile). The next set starts when he taps
   it or its bar; its stored start is that instant. No «Inizia» with a setup countdown.
-  Rebuilt from saved instants on every load. **A past serie** (a tap on its bar, ACT-13)
+  Rebuilt from saved instants on every load. **A past set** (a tap on its bar, ACT-13)
   is changed with its times kept, taken, or **done again** («Rifai», his §16, Q-120 (a)):
   it goes back «to do» in its place with its numbers; its stored times are replaced only
-  when it is done again; no other serie's times or the running rest move. At rest − / +
-  act on the next serie (Q-116 (a)). [Q-101 (a); Q-116, Q-120] — Today: built
-  (`Gym.tsx`: «Rifai» is kept on the phone until the serie is done again, then saved in
-  its own place; a reload before that leaves the serie as it was). **The pausa's length
+  when it is done again; no other set's times or the running rest move. At rest − / +
+  act on the next set (Q-116 (a)). [Q-101 (a); Q-116, Q-120] — Today: built
+  (`Gym.tsx`: «Rifai» is kept on the phone until the set is done again, then saved in
+  its own place; a reload before that leaves the set as it was). **The pausa's length
   is his** (his §20, Q-123 (a)): shown after the key and stepped 15 s a tap (15 s to 10
-  min); it is the esercizio's own rest (`restS`, kept for it from then on), and the pausa
-  that runs follows when it is that esercizio's. No countdown before a serie. The strip's
-  time left: each working serie to do at his own seconds a rep, the pausa after it, the
-  change between esercizi (`secondsLeft`; warm-ups not counted).
+  min); it is the exercise's own rest (`restS`, kept for it from then on), and the pausa
+  that runs follows when it is that exercise's. No countdown before a set. The strip's
+  time left: each working set to do at his own seconds a rep, the pausa after it, the
+  change between exercises (`secondsLeft`; warm-ups not counted).
 
 ## 2. Rests and auto mode
 - **TR-10** **Planned rest** of a working set: a rest set on the exercise wins; else his
@@ -92,7 +92,7 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   [TRAIN-26] — Today: not built.
 
 ## 3. Progress (the training parameters of MOD-50)
-- **TR-20** **Comparable** (the registry's `comparable` for serie): same exercise (another
+- **TR-20** **Comparable** (the registry's `comparable` for set): same exercise (another
   machine or variant is another exercise), same position class (**first** exercise of the
   session with sets, or **not first**), confirmed working sets only, set k against set k, and
   «similar load» = equal, or one load step (TR-02) apart. The comparable session is the most
@@ -103,7 +103,7 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   Reynolds 2006] — Today: built (`sets.ts` `e1rm`, RIR removed 17 Nov).
 - **TR-22** A set's comparison with the last time is
   **drawn, never a sentence and never a %**: on the cube the last time is a faint bar
-  behind each set (ACT-14, PAT-106), and on the lit serie's step tiles its number stands
+  behind each set (ACT-14, PAT-106), and on the lit set's step tiles its number stands
   after the name («···· 10», PAT-63). With no comparable: nothing. [his §16–§18: the
   tiles «l'ultima volta · record» taken away as a repeat of the cube (PRD-29); §23, C;
   n06, MOD-50] — Today: built (`session-cube.ts` `last`, `gym-control.ts` `withLast`).
@@ -111,7 +111,7 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   session: «forza stimata» (best e1RM, TR-21), «carico massimo», and «record a 40 kg»
   (most reps at that load); corpo libero: most reps; a tempo: longest. Presunte and «circa»
   loads never set a record. [n06 («record a 40 kg»), MOD-50] — Today: partial (`log.ts` `recordsOf`, shown with
-  their day in the esercizio's «Andamento»; «circa» loads not left out, a tempo not read).
+  their day in the exercise's «Andamento»; «circa» loads not left out, a tempo not read).
 - **TR-24** **One trend per exercise**: best e1RM per exercise-session in its usual position
   class (others drawn beside, not fitted); 6 weeks, restarted after a gap > 21 days; < 3
   points → «servono 3 sessioni per un andamento» (PAT-55). Least squares; TE = residuals' SD ÷
@@ -119,14 +119,14 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   «in calo» with %/mese. [TRAIN-04, TRAIN-11, tr §5.2, n06; Hopkins 2000] — Today: partial
   (`trend.ts` fits all positions, with an order regressor at ≥ 8 points).
 - **TR-25** Tonnage is work done, never progress. Volume = working sets per muscle per ISO
-  week (indirect sets × 0,5) against the fascia 10–20. [TRAIN-04, TRAIN-06, TRAIN-16;
+  week (indirect sets × 0,5) against the band 10–20. [TRAIN-04, TRAIN-06, TRAIN-16;
   Schoenfeld 2017, Pelland 2024] — Today: built (`session.ts` `weeklySets`).
 - **TR-26** **Context** (MOD-53, MOD-60 windows): night ended ≤ 18 h before; kcal 24 h and
   carbs 3 h before (a meal with no time counts at noon of its day, as FD-60; his §241 (a)); coffees 3 h before; creatine days ≥ 3 g in 28 (or stores); readiness 1–5 if
   typed; «oggi 3°, di solito 1°»; rest vs planned. One line «Prima: …» beside, no number
   changed — kept by his «yc» on Q-346 (a), 4 Dec: each effect is at most one rep (sleep
   restriction −2,9 % strength, Craven 2022; caffeine +0,2 SD, Grgic 2018), inside his own
-  spread of one rep from one time to the next (sd 1,2 on 624 serie); the study's number
+  spread of one rep from one time to the next (sd 1,2 on 624 set); the study's number
   beside its tile is drawn in the gym's round (W-103), not before. [TRAIN-31, TRAIN-15, c02, tr §4; Grgic 2018, ISSN 2017, Craven 2022] — Today:
   partial (`context.ts` built; `orderNote` adds «−3 % atteso», to remove).
 
@@ -150,7 +150,7 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   lowest) while it is under the top of the range; none after a set too hard (TR-32). When
   the load moves, set i loses his learnt drop × i (median over the last 6 sessions of reps
   lost per set at one load, ≥ 0; bodyweight is one load). Number of sets = the more of the
-  last two sessions. [TRAIN-05, tr §5.5; Q-103 (a): on his 29 timed sessioni «as done or
+  last two sessions. [TRAIN-05, tr §5.5; Q-103 (a): on his 29 timed sessions «as done or
   one more» went from 55 % to 64 % of the sets at the proposed load, «two or more over what
   he did» from 29 % to 15 %] — Today: built (`plan.ts` `asLastTime`, `advice.ts`).
 - **TR-32** **RIR** is one optional tap on the **last** set (0–4+), never a driver of progress.
@@ -164,48 +164,48 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   said with its reason (MOD-52). [TRAIN-05, TRAIN-03, se §5.3] — Today: partial (readiness
   wired, removes the set without saying why; the night not used).
 - **TR-34** **Cosa aggiungere**: a muscle under 10 weekly sets → one of *his* exercises for it,
-  only in the summary and the scheda, never during sets; over 20 → nothing added.
+  only in the summary and the routine, never during sets; over 20 → nothing added.
   [TRAIN-08, se §5.4] — Today: built (`missingVolume`).
 - **TR-35** Order proposals, never automatic: «Fai dopo» moves the next exercise sharing no
   primary group; «Cambia» (another of his exercises, not begun); superset offered when the
   estimate exceeds the time left. [TRAIN-08, se §5.2] — Today: partial (no time-short offer).
 - **TR-36** **Incoherence checks** before saving: load or e1RM ≥ 60 % above the trend →
   «per manubrio o totale?»; reps > 1,5 × (reps to failure at the trend) + 3; tonnage per set
-  > 3 × the median of ≥ 2 same-muscle exercises; the same day, scheda and sets twice.
+  > 3 × the median of ≥ 2 same-muscle exercises; the same day, routine and sets twice.
   [TRAIN-11, TRAIN-16, TRAIN-19, E6] — Today: not built (`sets.ts` `setFlags` written, not wired).
 - **TR-37** **Duration** = Σ reps × s/rep + Σ rests + warm-up rests + (exercises − 1) ×
   transition, each his median (≥ 5) else 3,5 / 90 / 45 / 90 s; «~55 min, finisci alle 8:05»,
   live; ±10 % on 7 of his last 10. [TRAIN-05, TRAIN-30, tr §5.3] — Today: built.
 
 ## 5. Cardio and activities
-- **TR-40** **A run is a tragitto «di corsa»** (the
-  tragitto's own kind and mode, BD-43), never a sessione holding one serie: one voce, one
-  durata — its span — its km, its percorso when it has one. With no km it costs the
+- **TR-40** **A run is a trip «di corsa»** (the
+  trip's own kind and mode, BD-43), never a session holding one set: one entry, one
+  duration — its span — its km, its route when it has one. With no km it costs the
   run's band over its minutes (TR-41) and gives no steps; the treadmill is one with no
-  percorso and a «pendenza». A gym sessione may still hold a cardio esercizio with a
-  timed serie. Fatica and heart rate: not now (0 on his export, PRD-02). [Q-104 (a),
+  route and a «pendenza». A gym session may still hold a cardio exercise with a
+  timed set. Fatica and heart rate: not now (0 on his export, PRD-02). [Q-104 (a),
   Q-128 (a); his 22 Oct run: 1 min · 1 min · 63 min in three places] — Today: not built
-  (a run is still a sessione of one cardio esercizio: `core/training/activity.ts`, logged
-  from a percorso in the add; the old `/aggiungi/attivita`, with no door left, deleted 12 Dec,
-  W-122: a past run with no percorso — his 2 «Tapis roulant» — has no way in yet; BACKLOG W-33).
+  (a run is still a session of one cardio exercise: `core/training/activity.ts`, logged
+  from a route in the add; the old `/aggiungi/attivita`, with no door left, deleted 12 Dec,
+  W-122: a past run with no route — his 2 «Tapis roulant» — has no way in yet; BACKLOG W-33).
 - **TR-41** Energy (an input to MOD-54): run and walk by the ACSM equations from speed and
   incline (act §3, ±10 %); other modes by the Compendium band per mode (`CARDIO_MET`; unnamed
   4–7 MET), level by RPE ≤ 4 / 5–6 / ≥ 7; net = (MET − 1) × kg × h; lifting set by set
   (`expenditure/training.ts`). [TRAIN-01, act §5; ACSM 11th ed., Ainsworth 2011, Herrmann
   2024] — Today: partial (built; RPE does not pick the level).
-- **TR-42** Comparable for an attività (MOD-50): same mode, same tragitto, RPE within ±1; one
+- **TR-42** Comparable for an attività (MOD-50): same mode, same trip, RPE within ±1; one
   pace trend over 6 weeks, restarted after 21 days. [TRAIN-01, act §5] — Today: not built.
 - **TR-43** Load = RPE × minutes; a week > 1,5 × the 4-week mean → caution «carico doppio
   rispetto al solito» (MOD-52), never a block. [TRAIN-01, act §5; Foster 2001, Nielsen 2014]
   — Today: not built.
 
-## 6. Session voto (MOD-43 instance)
+## 6. Session score (MOD-43 instance)
 - **TR-50** Parts (weights fixed, x10): **progressione** 40 = share of exercises at least
   equal to their comparable (TR-22, within 1 rep; a set at another load brought to it by
   TR-21 both ways); **volume** 30 = working sets done ÷ proposed, full at 90–120 %, 0 half a
   plan beyond; **impegno** 20 = share of exercises whose last-set RIR is in the band (TR-32),
   left out and named without RIR; **pause** 10 = share of measured rests within ± 30 % of the
-  planned. Shown on the session's box on Oggi and Corpo. [TRAIN-06, TRAIN-31, TRAIN-36, E7
+  planned. Shown on the session's box on Today and Body. [TRAIN-06, TRAIN-31, TRAIN-36, E7
   «Training session»; Schoenfeld 2017, Helms 2016, Grgic 2017] — Today: partial
   (`score.ts`: progression compares with the proposal, not the comparable).
 
@@ -215,6 +215,6 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   model after 8–12 weeks; context folded into a number; per-session % («forza stimata · +2 %
   dall'ultima volta», `present.ts` `strengthPill`); session density.
 - **TR-61** Not now: readiness measured from recovery signals, recovery score, deload from
-  falling e1RM with poor recovery (x08; `deloadSuggestion` stays unwired); adjustable voto
+  falling e1RM with poor recovery (x08; `deloadSuggestion` stays unwired); adjustable score
   weights (x10); «in piedi» and mobility types (PRD-02: no data); watch, GPS or GPX import
   (a change with its ADR); AI advice (PRD-27).

@@ -322,7 +322,7 @@ ORCA_SCHEMA = {
                    "References", "Data", "Source"],
 }
 ORCA_VALUES = {
-    ("objects", "Form"): {"voce", "object", "part", "frame", "signal", "reference", "place"},
+    ("objects", "Form"): {"entry", "object", "part", "frame", "signal", "reference", "place"},
     ("objects", "Class"): {"intake", "activity", "state", "measurement", "exchange", "note", "context", "—"},
     ("objects", "Status"): {"✓", "◐", "○", "✗"},
     ("relationships", "Relation"): {"made of", "contains", "refers to", "derived from", "moves", "details"},
@@ -413,7 +413,7 @@ def check_orca(root, files):
             for key in sorted(registry - set(named)):
                 yield (ERR, f"{ORCA}/objects.md", None, f"registry key {key!r} has no OBJ row")
             for key, (i, row) in sorted(named.items()):
-                if key not in registry and row["Form"] in ("voce", "object", "signal") and row["Status"] in ("✓", "◐"):
+                if key not in registry and row["Form"] in ("entry", "object", "signal") and row["Status"] in ("✓", "◐"):
                     yield (ERR, f"{ORCA}/objects.md", i, f"{row['ID']} is {row['Status']} but {key!r} is not in the registry")
     changes = root / SPEC / "changes"
     for folder in sorted(p for p in changes.iterdir() if p.is_dir() and p.name != "archive") if changes.exists() else []:
