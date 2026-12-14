@@ -23,6 +23,9 @@ equal, no test touched, the counts in the commit (`condense.py`, `criteria.py`).
    `dump-task1.json`: **byte-equal but the module's export list**, which gains `TYPES`, `typeOf`,
    `typeSchema`, `kindObject`, `catalogObject`. No test edited; `types.test.ts` added (4, MOD-01);
    the 99 related test files 656 of 656; typecheck 0; lint, cpd 392 (as the baseline), map up to date.
+   **Replay of 521382b9 vs step 2's (`replay-head`), 14 Dec:** 5.001 pages, 0 server failures, **5.000 equal**;
+   his export equal but the crawl's own `timings` (1.597 vs 1.600 rows). Files: `LIFEOS/review/2026-12-14/replay-task1`,
+   `cmp-task1-head.txt`.
    Places: (a) none on screen; (b) nothing decided is touched; (c) nothing leaves his screen; (d) no
    page or action added or sped (no floor row).
 2. [ ] The 35 selects counted against the signals' and scores' declared parts (the plan's one
