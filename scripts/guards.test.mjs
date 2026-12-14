@@ -232,7 +232,13 @@ describe("one app at the root (DT-42)", () => {
     expect(fs.existsSync(path.join(ROOT, "shells/web/src/app/(app)/layout.tsx"))).toBe(
       true,
     );
-    expect(fs.existsSync(path.join(ROOT, ".github/workflows/migrate.yml"))).toBe(false);
+    // v1's own migrate.yml left on 6 Nov; the name is the app's job since 14 Dec (Q-529 (a))
+    expect(fs.existsSync(path.join(ROOT, ".github/workflows/migrate-v2.yml"))).toBe(
+      false,
+    );
+    expect(
+      fs.readFileSync(path.join(ROOT, ".github/workflows/migrate.yml"), "utf8"),
+    ).toContain("environment: prod");
     const sqls = fs
       .readdirSync(path.join(ROOT, "drizzle"))
       .filter((f) => f.endsWith(".sql"));
@@ -244,7 +250,7 @@ describe("one app at the root (DT-42)", () => {
       path.join(ROOT, ".github/workflows/backup.yml"),
       "utf8",
     );
-    expect(backup).toContain("environment: v2");
+    expect(backup).toContain("environment: prod"); // `v2` until 14 Dec (Q-529 (a))
     expect(backup).not.toContain("V2_DATABASE_URL_DIRECT");
     expect(backup).not.toContain("purge-trash");
   });
