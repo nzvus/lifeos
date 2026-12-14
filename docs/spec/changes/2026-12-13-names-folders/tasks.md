@@ -25,7 +25,7 @@
    by symbol; Better Auth's `session` kept apart; step 8's words
    untouched. Proof: replay equal; suite same count and results; the tests' diff renames only
    (script); twin words at 0 (a check in `check.py`, it stays as the guard).
-4. [ ] **The folders** (Q-536 (a)): `packages/core`, `shells/web`; tsconfig paths, Vitest, eslint
+4. [x] **The folders** (Q-536 (a)): `packages/core`, `shells/web`; tsconfig paths, Vitest, eslint
    boundaries (ADR-0002), Next `transpilePackages`, `vercel-ignore.sh`, playwright, the hooks,
    `check.py`, `map.mjs`, `floors.py`, `criteria.py`. Proof: replay equal; suite; `next build`
    routes equal; kit photos unchanged. **Built 13 Dec:** `git mv` of 815 files — `src/core` → `packages/core/src`
@@ -64,7 +64,11 @@
    with no database (`env()`: «set exactly one of DATABASE_URL and PGLITE_DIR»); main's sign-in reads
    `getSession` and `env()` too (since October), so no preview ever served a page: setup.md's line said
    otherwise, fixed. The preview proves the build; the runtime proof is production's `/api/health` (the
-   new commit, «database ok») and his Oggi right after the merge; Vercel's Instant Rollback if not.
+   new commit, «database ok») and his Oggi right after the merge; Vercel's Instant Rollback if not. **Replay of task 4 (f06f942d) vs task 3 (aac96ed8), 14 Dec:** 5.001 pages,
+   0 server failures; 3.811 equal; of the 1.190 that differ, 1.187 only by the passi chip's label that
+   main's W-197 fix (6420d218, merged in by df11429a) changed on purpose, 1 by that and the weather tile,
+   1 (`/profilo`) by a server action's id (hashed from the moved file); his export equal but the crawl's
+   own `timings` (1.604 vs 1.601 rows). **Equal.** Files: `LIFEOS/review/2026-12-13/replay/cmp-head-task4.txt`.
 5. [ ] **The job and the outside names** (Q-529 (a)): `migrate-v2.yml` → `migrate.yml`, his word
    «migrate»; GitHub environment and Neon branch `prod` by his commands, one at a time; the backup
    job reads the new environment (the next dump's artifact seen, memory green-job-not-proof).
