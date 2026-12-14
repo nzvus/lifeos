@@ -78,9 +78,10 @@ Branches: `main` protected, status check `check` (from `ci.yml`) required.
 
 ## 7. Vercel **[verify]**
 
-Project `lifeos` (named `lifeos-v2` until 6 Nov), Root Directory empty (the repository root),
-Next.js detected;
-`vercel.json` sets the region and the ignore step (`scripts/vercel-ignore.sh`: production
+Project `lifeos` (named `lifeos-v2` until 6 Nov), Root Directory `shells/web` (since 14 Dec,
+Q-536 (a); «Include files outside the root directory» on), Next.js detected; Vercel installs only
+`@lifeos/web`'s tree, so what its build needs (types, `typescript`) is in `shells/web/package.json`;
+`shells/web/vercel.json` sets the region and the ignore step (`scripts/vercel-ignore.sh`: production
 when the app changed, previews only for `drizzle/`, `packages/core/src/db/` or a `*-preview` branch).
 
 - Production: `DATABASE_URL` (pooled URL), `BETTER_AUTH_SECRET`, `ALLOW_SIGNUP=false`.
