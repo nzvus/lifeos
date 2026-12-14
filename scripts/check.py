@@ -562,8 +562,8 @@ def check_needs_settled(root, files):
 
 
 # fleet P-071 (W-174): the backlog's rules, checked by fleet's shared script (its copy in
-# .claude/hooks); the faults only shrink from here (14 Dec: 42 Ready items with no **Left:**)
-BACKLOG_FAULTS = 41
+# .claude/hooks); 0 since 14 Dec (41 Ready items given their **Left:** or moved to Done): any fault fails
+BACKLOG_FAULTS = 0
 # fleet P-074 (W-174): CLAUDE.md is over its 1.500-word budget (.claude/fleet.toml); it may only shrink
 CLAUDE_MD_WORDS = 1793
 
