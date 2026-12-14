@@ -83,7 +83,7 @@
   },
   "packages/core/src/pantry/index.ts": {
     "lifeos/no-type-key-compare": {
-      "count": 5
+      "count": 2
     }
   },
   "shells/web/src/features/account/AuthForm.tsx": {

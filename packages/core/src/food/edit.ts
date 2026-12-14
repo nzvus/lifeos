@@ -10,6 +10,7 @@ import type { Db } from "../db/db";
 import { catalogItems, catalogValues, entryLines, priceObservations } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { LABEL_FIELDS } from "../kinds/catalog";
+import { isLevelsRoot } from "../kinds/traits";
 import { SNAPSHOT_FIELDS } from "./choices";
 import { KIND_FIELDS } from "./kinds";
 import { MICRO_FIELDS } from "./micros";
@@ -398,7 +399,7 @@ export async function readFoodByBarcode(
     )
     .limit(1);
   let at: { id: string; catalog: string; parentId: string | null } | undefined = row;
-  for (let up = 0; at && at.catalog !== "food" && at.parentId && up < 2; up++) {
+  for (let up = 0; at && !isLevelsRoot(at.catalog) && at.parentId && up < 2; up++) {
     [at] = await db
       .select({
         id: catalogItems.id,
@@ -414,7 +415,7 @@ export async function readFoodByBarcode(
         ),
       );
   }
-  return at?.catalog === "food" ? at.id : null;
+  return at && isLevelsRoot(at.catalog) ? at.id : null;
 }
 
 /**
