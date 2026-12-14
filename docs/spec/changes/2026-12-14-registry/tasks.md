@@ -30,6 +30,10 @@ equal, no test touched, the counts in the commit (`condense.py`, `criteria.py`).
    page or action added or sped (no floor row).
 2. [ ] The 35 selects counted against the signals' and scores' declared parts (the plan's one
    premise not checked), then moved; a part with no declaration is added to its signal (MOD-65).
+   **Counted 14 Dec (ap):** 0 of 35 on a declared part; 10 fit ORCA signals with no key, 4 change
+   if read as kcal mangiate's parts, 12 need new signal rows, 9 go by rules 1 and 3
+   (`registry/selects-task2.tsv`, proposal «Rests on»). The move waits for **Q-541**; the 9 move
+   with their files in task 3.
 3. [ ] `features/day/present.ts` (31), then `score.ts` (11), `day-page.tsx` (8), `intake-moves.ts`
    (6), then the rest by count; each file off PAT-90's baseline in its commit.
 4. [ ] The slots `variants` and `band`, declared only; a band's low and high stored by step 8's one migration (Q-539 (a)).
