@@ -85,8 +85,8 @@ Q-536 (a); «Include files outside the root directory» on), Next.js detected; V
 when the app changed, previews only for `drizzle/`, `packages/core/src/db/` or a `*-preview` branch).
 
 - Production: `DATABASE_URL` (pooled URL), `BETTER_AUTH_SECRET`, `ALLOW_SIGNUP=false`.
-- Preview: its own `BETTER_AUTH_SECRET` only; no database, so a preview builds and serves
-  the sign-in page but cannot sign in.
+- Preview: its own `BETTER_AUTH_SECRET` only; no database, so a preview proves the build only:
+  every page, `/sign-in` too (it reads the session and `env()`), answers a server error (seen 14 Dec).
 - New account: `ALLOW_SIGNUP=true`, Redeploy, sign up, back to `false`, Redeploy.
 
 Check: `https://lifeos-8ezd.vercel.app/api/health` returns

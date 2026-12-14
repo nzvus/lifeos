@@ -60,7 +60,11 @@
    tree (256 packages), and `@types/*` and `typescript` were the root's. Moved to `shells/web`'s
    devDependencies (080d0686; same versions, the lock moved only those 6 entries); proven first on a fresh
    clone with `npm ci -w @lifeos/web` (257 packages) and `next build` in `shells/web`: green. The
-   preview of 080d0686 built (`DWwo6VpTbJ63xcdgSuESHEe32Mzb`); behind Vercel's login, not seen by Claude.
+   preview of 080d0686 built (`DWwo6VpTbJ63xcdgSuESHEe32Mzb`); behind Vercel's login. He opened it: a server error on `/sign-in` too — reproduced on the fresh clone
+   with no database (`env()`: «set exactly one of DATABASE_URL and PGLITE_DIR»); main's sign-in reads
+   `getSession` and `env()` too (since October), so no preview ever served a page: setup.md's line said
+   otherwise, fixed. The preview proves the build; the runtime proof is production's `/api/health` (the
+   new commit, «database ok») and his Oggi right after the merge; Vercel's Instant Rollback if not.
 5. [ ] **The job and the outside names** (Q-529 (a)): `migrate-v2.yml` → `migrate.yml`, his word
    «migrate»; GitHub environment and Neon branch `prod` by his commands, one at a time; the backup
    job reads the new environment (the next dump's artifact seen, memory green-job-not-proof).
