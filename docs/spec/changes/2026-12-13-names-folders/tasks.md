@@ -50,7 +50,13 @@
    (as HEAD); floors 37 of 157 (as HEAD); `criteria.py` equal but comment bytes +27 (the paths in
    comments) and the deepest folder 6 → 8; `next build shells/web` 44 route lines equal. Owed:
    the replay of this commit, the kit photos (CI), and **his Root Directory switch (Q-536 (a))
-   before the merge**, proven first by a `*-preview` build.
+   before the merge**, proven first by a `*-preview` build. **14 Dec:** he set Root Directory `shells/web`
+   («Include files outside» and «Skip deployments» on: core and kit are `@lifeos/web`'s workspace
+   dependencies). A push of `names-folders` just before the switch was deployed (no `vercel.json` at the
+   root any more, so its «only main and *-preview» gate was gone) and failed: the root's `next build
+   shells/web` left `.next` in `shells/web`, Vercel looked at the root. With the switch both the gate and
+   the build read `shells/web`; a push of the same commit to `-preview` made no new deployment, so the
+   proof is the next commit's preview.
 5. [ ] **The job and the outside names** (Q-529 (a)): `migrate-v2.yml` → `migrate.yml`, his word
    «migrate»; GitHub environment and Neon branch `prod` by his commands, one at a time; the backup
    job reads the new environment (the next dump's artifact seen, memory green-job-not-proof).
