@@ -6,7 +6,7 @@
       "scripts/backup.sh",
       "scripts/restore-drill.sh",
       ".github/workflows/backup.yml",
-      ".github/workflows/migrate-v2.yml",
+      ".github/workflows/migrate.yml",
       "docs/runbooks/restore-drill.md",
       "packages/core/src/identity/**",
       "packages/core/src/auth/**"

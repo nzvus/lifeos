@@ -72,6 +72,9 @@
 5. [ ] **The job and the outside names** (Q-529 (a)): `migrate-v2.yml` → `migrate.yml`, his word
    «migrate»; GitHub environment and Neon branch `prod` by his commands, one at a time; the backup
    job reads the new environment (the next dump's artifact seen, memory green-job-not-proof).
+   **14 Dec:** he made the environment `prod` (its secret seen, 16:07 UTC); the jobs and the live docs
+   moved to `prod` and «migrate» in #575 (BACKLOG «Waiting for you», step 2 task 5). Left: the Neon branch
+   (his), the first `db-backup-prod-…` artifact after the merge, then `v2` deleted (his).
 6. [ ] **The docs and the setup**: the 528 doc lines and 278 setup lines citing a moved path,
    rewritten by the same map (a script, each old path asserted once); ARCHITECTURE.md, CLAUDE.md
    «Layout», the 125 S2 IDs' «Today» paths; product.md §3's «code» column; the spec's words by Q-537; `check.py` WARN/ERROR 0. Then archive. **Paths, 14 Dec (first part):** `paths.py` on every tracked doc and setup file outside

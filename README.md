@@ -55,7 +55,7 @@ npm run dev                 # http://localhost:3200 (local PGlite, migrated on s
 | `npm run load:export -- FILE --email EMAIL` | Load an export into a local account (`docs/runbooks/setup.md` §10) |
 | `python3 scripts/check.py` | Spec/docs/ADR health check (`--strict` makes warnings fail) |
 
-Production is migrated only by the `migrate-v2` GitHub workflow, by hand, after
+Production is migrated only by the `migrate` GitHub workflow, by hand, after
 an automatic backup (ADR-0004).
 
 ## Health check (the deterministic guardrail)

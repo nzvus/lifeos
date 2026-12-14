@@ -92,7 +92,7 @@ E8, E9; `v2/schema.md`; `v2/migration.md`; `v2/dossiers/data-repair.md`; ADR-000
   check before delete not built).
 - **DT-32** Schema change: edit `core/db/schema` → `drizzle-kit generate` → read the SQL →
   commit; every `npm test` applies all migrations to PGlite from zero; rehearsed on the PR's
-  Neon branch; applied to production only by the human-triggered job (`migrate-v2.yml`) after a
+  Neon branch; applied to production only by the human-triggered job (`migrate.yml`) after a
   dump. Never `push` on a shared database, never on build or merge. Code that needs a column
   merges after its migration is applied; «applied» is said only after checking the data.
   [ADR-0003, ADR-0004, ADR-0057, DATA-17, DATA-18] — Today: built.
@@ -179,4 +179,4 @@ E8, E9; `v2/schema.md`; `v2/migration.md`; `v2/dossiers/data-repair.md`; ADR-000
 - **DT-64** The app times its own waits on his phone: each page load, move by the app's script
   and tap, by the browser's clock with the bytes that came, held in the page's memory (DT-60)
   and sent by beacon as the page hides; one row each, his, in his export. [ADR-0067, Q-502 (a),
-  Q-306 (a)] — Today: built (change `2026-12-13-send-changed` task 7a; waits for «migrate v2»).
+  Q-306 (a)] — Today: built (change `2026-12-13-send-changed` task 7a; waits for «migrate»).

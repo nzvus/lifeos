@@ -9,8 +9,8 @@
 #
 # Secrets/variables (Settings -> Secrets and variables -> Actions), see
 # docs/runbooks/setup.md:
-#   env v2   DATABASE_URL_DIRECT      Neon DIRECT url (no -pooler) of branch `v2`
-#                                     (the GitHub environment `v2`, as migrate-v2.yml)
+#   env prod DATABASE_URL_DIRECT      Neon DIRECT url (no -pooler) of branch `v2`
+#                                     (the GitHub environment `prod`, as migrate.yml)
 #   secret   HEALTHCHECKS_BACKUP_URL  ping URL of the "backup" check
 #   variable AGE_RECIPIENT            your age PUBLIC key (not secret by nature)
 name: backup
@@ -31,14 +31,14 @@ jobs:
   dump:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    environment: v2
+    environment: prod
     steps:
       - name: Is the database set?
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL_DIRECT }}
         run: |
           if [ -z "$DATABASE_URL" ]; then
-            echo "::error::the v2 environment has no DATABASE_URL_DIRECT: no backup"
+            echo "::error::the prod environment has no DATABASE_URL_DIRECT: no backup"
             exit 1
           fi
 
@@ -69,7 +69,7 @@ jobs:
       # Stored as a workflow artifact, outside Neon (ADR-0003): 30 daily generations.
       - uses: actions/upload-artifact@v7
         with:
-          name: db-backup-v2-${{ github.run_id }}
+          name: db-backup-prod-${{ github.run_id }}
           path: out/*.dump.age
           retention-days: 30
           if-no-files-found: error

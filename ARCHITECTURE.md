@@ -79,7 +79,7 @@ docs/             spec/ (the truth: product, model, patterns, visual, domains/, 
 
 | Invariant | Enforced where |
 | --- | --- |
-| Logged data is never lost or silently corrupted | Daily encrypted `pg_dump` outside Neon + drilled restore (DT-34); migrations only via committed SQL, applied by `migrate-v2.yml` after a backup; deletes go to a trash |
+| Logged data is never lost or silently corrupted | Daily encrypted `pg_dump` outside Neon + drilled restore (DT-34); migrations only via committed SQL, applied by `migrate.yml` after a backup; deletes go to a trash |
 | A user can never read another user's data | Every repository takes an `Owner` (only from a verified session) and filters with `ownedBy()`; never middleware (CVE-2025-29927) |
 | A screen is a composition of kit pieces | Fitness lint with a shrinking baseline (PAT-90), jscpd (PRD-53), glossary test (PAT-93), kit photos (PAT-94) |
 | A «built» requirement has a test citing its ID | `scripts/check.py` (PRD-42), local and CI |
@@ -103,11 +103,11 @@ app  ->  features  ->  core          features never import each other or app;
 ## Persistence & durability
 
 Schema: `packages/core/src/db/schema/*` → `npm run db:generate` → read the SQL in `drizzle/` → commit
-→ `migrate-v2.yml` on the PR branch (backup, then migrate; type «migrate v2») → the CI
+→ `migrate.yml` on the PR branch (backup, then migrate; type «migrate») → the CI
 migration gate finds that run → merge. Never `drizzle-kit push` on a shared database.
 
 Backups: `backup.yml` daily → `scripts/backup.sh` (pg_dump -Fc, verified, encrypted with
-age) of branch `v2` (GitHub environment `v2`) → artifact `db-backup-v2-…`, 30 days; a missing
+age) of branch `v2` (GitHub environment `prod`) → artifact `db-backup-prod-…` (`db-backup-v2-…` before 14 Dec), 30 days; a missing
 secret fails the run. Restore: `scripts/restore-drill.sh` into an empty database only.
 Export/import: Profilo → Esporta (DT-40); `scripts/load-export.ts` for a whole file.
 
@@ -123,7 +123,7 @@ and from the `app-health` job (`/api/health`, a real query): silence is the alar
 ## Cross-cutting concerns
 
 - **Config/secrets:** `app/_server/env.ts` (`.env.example`); Vercel env; GitHub environment
-  `v2` for backup and migrate; the age key only on the user's machine.
+  `prod` for backup and migrate; the age key only on the user's machine.
 - **Auth:** Better Auth, email + password, DB sessions; sign-up only with `ALLOW_SIGNUP=true`.
 - **Time:** «today» from the user's timezone, never the server's clock.
 - **PWA:** `app/manifest.ts`, installable; no user data cached on the device (DT-60).

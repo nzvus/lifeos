@@ -67,7 +67,7 @@ answers 200, i.e. the database ran a query).
 
 | Where | Name | Value |
 |---|---|---|
-| environment `v2`, secret | `DATABASE_URL_DIRECT` | Neon **direct** URL of `lifeos_v2` |
+| environment `prod`, secret (was `v2` until 14 Dec) | `DATABASE_URL_DIRECT` | Neon **direct** URL of `lifeos_v2` |
 | repository secret | `HEALTHCHECKS_BACKUP_URL` | ping URL of `lifeos backup` |
 | repository secret | `HEALTHCHECKS_APP_URL` | ping URL of `lifeos app` |
 | repository variable | `AGE_RECIPIENT` | your `age1...` public key |
@@ -95,12 +95,12 @@ Check: `https://lifeos-8ezd.vercel.app/api/health` returns
 ## 8. Migrations
 
 Schema change → `npm run db:generate` → read the SQL in `drizzle/` → commit → push → Actions
-→ `migrate-v2` → Run workflow on the PR branch → type `migrate v2` (backup first, kept 90
+→ `migrate` → Run workflow on the PR branch → type `migrate` (backup first, kept 90
 days; then migrate; then the PR's migration gate re-runs). Check the data, then merge.
 
 ## 9. Restore drill
 
-Follow [restore-drill.md](restore-drill.md) with an artifact `db-backup-v2-…` of `backup`.
+Follow [restore-drill.md](restore-drill.md) with an artifact `db-backup-prod-…` of `backup` (`db-backup-v2-…` before 14 Dec).
 
 ## 10. Loading data
 
