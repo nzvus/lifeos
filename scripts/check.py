@@ -561,10 +561,40 @@ def check_needs_settled(root, files):
             yield (WARN, rel, i, "every question here is settled: move the item to «Ready» or «Done» (P-035)")
 
 
+# fleet P-071 (W-174): the backlog's rules, checked by fleet's shared script (its copy in
+# .claude/hooks); the faults only shrink from here (14 Dec: 42 Ready items with no **Left:**)
+BACKLOG_FAULTS = 42
+# fleet P-074 (W-174): CLAUDE.md is over its 1.500-word budget (.claude/fleet.toml); it may only shrink
+CLAUDE_MD_WORDS = 1793
+
+
+def check_backlog(root, files):
+    script = root / ".claude/hooks/backlog-check.py"
+    if script.exists():
+        import subprocess
+        out = subprocess.run([sys.executable, str(script), "-q"], capture_output=True, text=True, cwd=root).stdout
+        # entries past their 7 days grow with the calendar alone: a note, fixed by `--archive`
+        aged = [l for l in out.splitlines() if l.startswith("FAULT") and "older than" in l]
+        faults = [l for l in out.splitlines() if l.startswith("FAULT") and l not in aged]
+        for l in aged:
+            yield (WARN, "docs/spec/changes/BACKLOG.md", None, l[6:] + " (backlog-check --archive)")
+        level = ERR if len(faults) > BACKLOG_FAULTS else WARN
+        if faults:
+            yield (level, "docs/spec/changes/BACKLOG.md", None,
+                   f"backlog-check: {len(faults)} fault(s), at most {BACKLOG_FAULTS} (fleet P-071; run .claude/hooks/backlog-check.py)")
+    claude = root / "CLAUDE.md"
+    if claude.exists():
+        words = len(claude.read_text(encoding="utf-8").split())
+        if words > CLAUDE_MD_WORDS:
+            yield (ERR, "CLAUDE.md", None, f"{words} words: over its budget (1.500) and grown past {CLAUDE_MD_WORDS} (fleet P-074)")
+        elif words > 1500:
+            yield (WARN, "CLAUDE.md", None, f"{words} words, budget 1.500 (fleet P-074): it only shrinks")
+
+
 CHECKS = [check_lengths, check_conflicts_and_empty, check_placeholders,
           check_adrs, check_md_links, check_skills, check_todos, check_spec,
           check_built_needs_a_test, check_orca, check_answer_marks, check_needs_settled,
-          floors.check, condense.check]
+          floors.check, condense.check, check_backlog]
 
 
 # -------------------------------- runner --------------------------------------

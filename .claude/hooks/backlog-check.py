@@ -1,0 +1,268 @@
+#!/usr/bin/env python3
+"""backlog-check: is the backlog true? Run in the repo's own gate, before a commit that ends a job.
+The master is fleet's features/hooks/backlog-check.py (P-071); a repo's copy is
+.claude/hooks/backlog-check.py, identical (`fleet.py conform` compares) or listed under `own`.
+
+Fails (exit 1) on:
+  - a Ready item with no `**Left:**` line (Ready = only what Claude can do now);
+  - a «Waiting for you» item with no `**Yours:**` line (the one step that is the user's) or no
+    `Closes when:` (a thing only to look at is not put there: Done, as «not seen»);
+  - a line of the inbox's Done whose words are now in another section than it says;
+  - a closed entry («Decided by Claude», «Proposed differently», «Done») older than the repo's
+    `archive_days` (.claude/fleet.toml; none = 7) still in the backlog: `--archive` moves each,
+    word for word, to the same section of BACKLOG_ARCHIVE.md beside it (newest on top);
+    an entry with `Review: <date>` and no `Reviewed <date>: …` line stays, and is named as
+    due once its date has passed (a note, not a fault; fleet P-088);
+  - with `archive_handoff = true` in .claude/fleet.toml: a section of HANDOFF.md older than
+    that, which the same `--archive` moves, word for word, to HANDOFF_ARCHIVE.md.
+A folder backlog (fleet's patterns/) has no sections: nothing to check, exit 0.
+Why (the user to dotfiles, where this was first built): 10 Dec «non le togli mai dall'inbox,
+non vedi mai a che livello stai, cioè non aggiorni mai il backlog»; 11 Dec «devi smetterla di
+mettere tutto in Waiting for you»; 11 Dec «Ricordati di eliminare le cose da Il backlog perché
+non mi pare che avvenga». `-q` prints only faults.
+"""
+import datetime
+import pathlib
+import re
+import sys
+import tomllib
+
+root = next((d for d in pathlib.Path(__file__).resolve().parents if (d / ".claude/fleet.toml").is_file()), None)
+if root is None:
+    sys.exit("backlog-check: no .claude/fleet.toml above " + str(pathlib.Path(__file__).resolve()))
+conf = tomllib.loads((root / ".claude/fleet.toml").read_text(encoding="utf-8"))
+BACKLOG = root / conf.get("backlog", "BACKLOG.md")
+if BACKLOG.is_dir():
+    print("backlog-check: a folder backlog (" + conf["backlog"] + "), nothing to check")
+    sys.exit(0)
+ARCHIVE = BACKLOG.parent / "BACKLOG_ARCHIVE.md"
+HANDOFF = bool(conf.get("archive_handoff"))
+inbox = pathlib.Path(conf.get("inbox", "INBOX.md")).expanduser()
+inbox = inbox if inbox.is_absolute() else root / inbox
+quiet = "-q" in sys.argv
+KEEP_DAYS = int(conf.get("archive_days", 7))   # a closed entry stays this long in the backlog
+CLOSED = ["Decided by Claude", "Proposed differently", "Done"]
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+TODAY = datetime.date.today()
+
+
+def entry_date(first):
+    """The day an entry was closed: the latest date its first line names that is not in the
+    future («on 19 Dec: run…» is a plan, not its day). None when it names none."""
+    days = []
+    for m in re.finditer(r"\b(20\d\d)-(\d\d)-(\d\d)\b", first):
+        try:
+            days.append(datetime.date(int(m[1]), int(m[2]), int(m[3])))
+        except ValueError:
+            pass
+    for m in re.finditer(r"\b(\d{1,2}) (%s)[a-z]*\b" % "|".join(MONTHS), first):
+        try:
+            d = datetime.date(TODAY.year, MONTHS.index(m[2]) + 1, int(m[1]))
+        except ValueError:
+            continue
+        days.append(d if d <= TODAY else d.replace(year=d.year - 1))   # «28 Dec», read in January
+    days = [d for d in days if d <= TODAY]
+    return max(days) if days else None
+
+
+REVIEW = re.compile(r"\bReview: (20\d\d-\d\d-\d\d)\b")
+
+
+def open_review(entry):
+    """The review date of an entry that rests on a prediction and is not yet reviewed, else None
+    (fleet P-088: such an entry is not archived until a `Reviewed <date>: …` line closes it)."""
+    text = "\n".join(entry)
+    m = REVIEW.search(text)
+    if not m or re.search(r"\bReviewed \S+: (confirmed|revised|reversed)\b", text):
+        return None
+    try:
+        return datetime.date.fromisoformat(m[1])
+    except ValueError:
+        return None
+
+
+def due_reviews(path):
+    """[(first words, date)] of the open reviews whose date has come."""
+    lines, out, start = path.read_text(encoding="utf-8").split("\n"), [], None
+    for i in range(len(lines) + 1):
+        if i == len(lines) or lines[i].startswith(("- ", "## ")):
+            if start is not None:
+                d = open_review(lines[start:i])
+                if d and d <= TODAY:
+                    out.append((lines[start][2:60], d))
+            start = i if i < len(lines) and lines[i].startswith("- ") else None
+    return out
+
+
+def old_entries(path):
+    """[(section, first line number, last line number + 1)] of the closed entries past KEEP_DAYS."""
+    lines, out, section, start = path.read_text(encoding="utf-8").split("\n"), [], "", None
+
+    def close(end):
+        nonlocal start
+        if start is not None:
+            while end > start + 1 and not lines[end - 1].strip():
+                end -= 1                      # the blank line after an entry stays where it is
+            d = entry_date(lines[start])
+            if d and (TODAY - d).days > KEEP_DAYS and not open_review(lines[start:end]):
+                out.append((section, start, end))
+        start = None
+
+    for i, line in enumerate(lines):
+        if line.startswith("## "):
+            close(i)
+            section = next((c for c in CLOSED if line[3:].strip().lower().startswith(c.lower())), "")
+        elif line.startswith("- ") and section:
+            close(i)
+            start = i
+    close(len(lines))
+    return lines, out
+
+
+def archive(path, arch):
+    """Move the old closed entries to the archive, each under its section's name, newest on top."""
+    lines, old = old_entries(path)
+    if not old:
+        print("backlog-check --archive: nothing older than", KEEP_DAYS, "days")
+        return
+    a = arch.read_text(encoding="utf-8") if arch.is_file() else (
+        "# Backlog archive\n\nClosed entries of `BACKLOG.md` older than %d days, word for word, newest on top "
+        "(`backlog-check --archive` moves them). Search here too: `grep Refused`, an old decision's undo.\n"
+        % KEEP_DAYS)
+    moved = {}
+    for sec, s0, s1 in old:
+        moved.setdefault(sec, []).extend(lines[s0:s1])
+    for sec in CLOSED:
+        if sec not in moved:
+            continue
+        head = "## " + sec
+        block = "\n".join(moved[sec])
+        if ("\n" + head + "\n") in a:
+            a = a.replace("\n" + head + "\n", "\n" + head + "\n" + block + "\n", 1)
+        else:
+            a = a.rstrip("\n") + "\n\n" + head + "\n" + block + "\n"
+    gone = set()
+    for _, s0, s1 in old:
+        gone.update(range(s0, s1))
+    kept = [l for i, l in enumerate(lines) if i not in gone]
+    n_lines = len(gone)
+    arch.write_text(a, encoding="utf-8")
+    path.write_text("\n".join(kept), encoding="utf-8")
+    print(f"backlog-check --archive: {len(old)} entries ({n_lines} lines) moved to {arch.name}: "
+          + ", ".join(f"{s} {sum(1 for o in old if o[0] == s)}" for s in CLOSED if s in moved))
+
+
+def handoff_old(path):
+    """(lines, index of the first line of the first section older than KEEP_DAYS). HANDOFF.md
+    is newest on top, so everything from that heading down is old. None when nothing is."""
+    lines = path.read_text(encoding="utf-8").split("\n") if path.exists() else []
+    for i, l in enumerate(lines):
+        if i and l.startswith(("# ", "## ")):
+            d = entry_date(l)
+            if d and (TODAY - d).days > KEEP_DAYS:
+                return lines, i
+    return lines, None
+
+
+def handoff_archive(path, arch):
+    lines, i = handoff_old(path)
+    if i is None:
+        print("backlog-check --archive: HANDOFF.md has nothing older than", KEEP_DAYS, "days")
+        return
+    head = ("# Handoff archive\n\nSections of `HANDOFF.md` older than %d days, word for word, newest on top "
+            "(`backlog-check --archive` moves them). The why of a past change is searched here too.\n" % KEEP_DAYS)
+    old = arch.read_text(encoding="utf-8") if arch.exists() else head
+    if arch.exists():  # keep the file's own head (title, blank line, one paragraph): its words may differ per repo (P-079)
+        assert old.startswith("# Handoff archive\n\n"), "HANDOFF_ARCHIVE.md: it does not start with «# Handoff archive»"
+        end = old.find("\n", len("# Handoff archive\n\n"))
+        head = old[:end + 1] if end >= 0 else old
+    moved = "\n".join(lines[i:]).strip("\n")
+    arch.write_text(head + "\n" + moved + "\n" + old[len(head):], encoding="utf-8")
+    path.write_text("\n".join(lines[:i]).rstrip("\n") + "\n", encoding="utf-8")
+    print(f"backlog-check --archive: HANDOFF.md, {len(lines) - i} lines moved to {arch.name}")
+
+
+if "--archive" in sys.argv:
+    archive(BACKLOG, ARCHIVE)
+    if HANDOFF:
+        handoff_archive(root / "HANDOFF.md", root / "HANDOFF_ARCHIVE.md")
+
+
+def items(path):
+    """{section: [item text]} of a backlog file: a top-level `- ` line and what is under it."""
+    out, section = {}, ""
+    for line in path.read_text(encoding="utf-8").split("\n"):
+        if line.startswith("## "):
+            section = line[3:].split(",")[0].strip().lower()
+            out.setdefault(section, [])
+        elif line.startswith("- ") and section:
+            out[section].append(line)
+        elif section and out[section] and line.strip():
+            out[section][-1] += "\n" + line
+    return out
+
+
+def name(item):
+    return " ".join(item[2:].replace("*", "").split()[:8]) + " …"
+
+
+def flat(s):
+    return re.sub(r"\s+", " ", s)
+
+
+back = items(BACKLOG)
+arch = ARCHIVE
+where = {s: flat("\n".join(v)) for s, v in back.items()}
+if arch.is_file():
+    where["archive"] = flat(arch.read_text(encoding="utf-8"))
+faults = []
+for it in back.get("ready", []):
+    if "**Left:**" not in it:
+        faults.append(f"Ready, no **Left:** line: {name(it)}")
+for it in back.get("waiting for you", []):
+    if "**Yours:**" not in it:
+        faults.append(f"Waiting for you, no **Yours:** line (a thing only to look at is not put here): {name(it)}")
+    if "Closes when" not in it:
+        faults.append(f"Waiting for you, no «Closes when:»: {name(it)}")
+
+unplaced = 0
+if inbox.is_file():
+    done = inbox.read_text(encoding="utf-8").split("\n## Done", 1)[-1]
+    for line in done.split("\n"):
+        m = re.match(r"- (\S+) → (.*?): (.*)", line)
+        if not m:
+            continue
+        said = {s.lower() for s in re.findall(r'"([^"]+)"', re.sub(r'\(was "[^"]*" at triage\)', "", m[2]))}
+        if "ROADMAP" in m[2] or not said:
+            said.add("*")
+        words = flat(re.sub(r"^(\[[^\]]*\]\s*)+", "", m[3]))
+        # the user's words may be split over items: every 40-letter piece that is found votes
+        found = set()
+        if len(words) < 40:   # «cos'altro?» is in ten items: too short to place
+            continue
+        for i in range(0, max(1, len(words) - 39), 40):
+            piece = words[i:i + 40]
+            found |= {s for s, text in where.items() if piece in text}
+        if not found:
+            unplaced += 1
+        elif "*" not in said and not (found & said) and found != {"archive"}:
+            faults.append(f"inbox line of {m[1]} says {sorted(said)}, its words are in {sorted(found)}: {words[:60]}…")
+
+_, stale = old_entries(BACKLOG)
+if stale:
+    faults.append(f"{len(stale)} closed entr{'y' if len(stale) == 1 else 'ies'} older than {KEEP_DAYS} days "
+                  "(" + ", ".join(f"{s} {sum(1 for o in stale if o[0] == s)}" for s in CLOSED
+                                  if any(o[0] == s for o in stale)) + "): run backlog-check --archive")
+_, h_old = handoff_old(root / "HANDOFF.md") if HANDOFF else (None, None)
+if h_old is not None:
+    faults.append(f"HANDOFF.md has sections older than {KEEP_DAYS} days (from line {h_old + 1}): "
+                  "run backlog-check --archive")
+for f in faults:
+    print("FAULT", f)
+for what, d in due_reviews(BACKLOG):   # printed even with -q: a due review is work (P-088)
+    print(f"REVIEW due {d}: {what} … (add `Reviewed <date>: confirmed|revised|reversed, <why>`)")
+if not quiet or faults:
+    n = {s: len(v) for s, v in back.items()}
+    print(f"backlog-check: {len(faults)} fault(s); " + ", ".join(f"{k} {v}" for k, v in n.items())
+          + (f"; {unplaced} inbox line(s) not found by their words (not counted)" if unplaced else ""))
+sys.exit(1 if faults else 0)

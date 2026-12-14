@@ -84,8 +84,16 @@ never one question each.
 2. Move each line from "Open" to "Done" in the inbox with the date and where it went (`→ §245`,
    `→ W-07`). A `[host]` tag stays with the item when it is for one machine only.
 3. Check: `python3 .claude/skills/triage/sweep-check.py` (no head lost, no quote of his lost);
-   every line he wrote is found, word for word, in its new place.
-4. Report in a few lines, by session; ask the open questions whole (`yc` takes the picks).
+   every line he wrote is found, word for word, in its new place; then
+   `python3 .claude/hooks/backlog-check.py -q` (fleet P-071): its faults only shrink.
+4. **Waiting for you** (fleet P-063, P-071; his words to dotfiles, 11 Dec: «devi smetterla di mettere
+   tutto in Waiting for you»): read every item there. It holds only a step that is his, or a failure
+   that would cost and not show; a thing only to look at goes to Done as «not seen». Each item has a
+   `**Yours:**` line (the one action) and `Closes when:` (what he does or says, or what Claude can see
+   itself). One Claude can now see done → Done, with what was seen. One older than 7 days with no
+   reply → asked once, whole, in this run's reply, marked `**Asked D Mon**`; asked 7 days ago and still
+   no reply → Done as «not seen», word for word, with how to bring it back.
+5. Report in a few lines, by session; ask the open questions whole (`yc` takes the picks).
 
 ## The sweep: `/triage tutto`
 
