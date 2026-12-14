@@ -1,8 +1,8 @@
 "use client";
 /**
  * A live activity's card (PAT-63, round K; his W-111…W-113): two views on the lit part's ground —
- * its serie as bars with the legend and its time chart; the sessione's blocks (the sessions'
- * cells, the week's bands, today's pairs). One piece for the gym and for a finished sessione's
+ * its set as bars with the legend and its time chart; the session's blocks (the sessions'
+ * cells, the week's bands, today's pairs). One piece for the gym and for a finished session's
  * box on the day (W-129 (23), his 6 Dec «riutilizzare gli stessi elementi grafici… identici»).
  */
 import { Fragment, type ComponentProps } from "react";
@@ -10,7 +10,7 @@ import {
   BandRows,
   BlockHead,
   LiveKeys,
-  LiveSerie,
+  LiveSet,
   LiveSteps,
   LiveViews,
   PairTiles,
@@ -23,7 +23,7 @@ export type LiveCardData = {
   hue?: string | undefined;
   /** «Vista successiva». */
   label: string;
-  serie?: ComponentProps<typeof LiveSerie>;
+  serie?: ComponentProps<typeof LiveSet>;
   keys: ComponentProps<typeof LiveKeys>;
   trend?: TrendData | null;
   session: {
@@ -41,7 +41,7 @@ export type LiveCardData = {
 export function LiveCard({
   hue,
   label,
-  serie,
+  serie: set,
   keys,
   trend,
   session,
@@ -49,7 +49,7 @@ export function LiveCard({
   steps,
 }: LiveCardData & {
   start?: number;
-  /** The picked serie's steppers, right under the bars' row, framed with their bar (PAT-13 «an
+  /** The picked set's steppers, right under the bars' row, framed with their bar (PAT-13 «an
    * open piece», Q-468 (U)); the live screen keeps its own, under the card. */
   steps?: Omit<ComponentProps<typeof LiveSteps>, "children"> | undefined;
 }) {
@@ -61,7 +61,7 @@ export function LiveCard({
       {...(start !== undefined ? { start } : {})}
       views={[
         <Fragment key="serie">
-          {serie && <LiveSerie {...serie} />}
+          {set && <LiveSet {...set} />}
           {steps && <LiveSteps {...steps}>{null}</LiveSteps>}
           <LiveKeys {...keys} />
           {trend && <Trend d={trend} />}

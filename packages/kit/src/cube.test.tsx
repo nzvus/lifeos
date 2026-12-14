@@ -136,7 +136,7 @@ describe("Cube (PAT-106)", () => {
     const zoom = renderToStaticMarkup(<Cube d={d} start="a" onSet={() => {}} />);
     expect(zoom.match(/<button[^>]*class="col/g)).toHaveLength(3);
     expect(zoom).toContain('<span class="rp">8</span></span></button>');
-    // without it the columns stay plain (an esercizio's box in the Elenco)
+    // without it the columns stay plain (an exercise's box in the Library)
     expect(renderToStaticMarkup(<Cube d={d} start="a" />)).not.toContain(
       'class="col" type',
     );

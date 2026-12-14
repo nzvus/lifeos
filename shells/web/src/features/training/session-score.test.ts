@@ -1,0 +1,175 @@
+import { describe, expect, it } from "vitest";
+import { DEFAULT_TIMING } from "@lifeos/core/engines/training";
+import { adviseExercise } from "@lifeos/core/training";
+import type { HistorySession, HistorySet } from "@lifeos/core/training/history";
+import {
+  exerciseScores,
+  pastProgressions,
+  scoredExercise,
+  sessionTrend,
+} from "./session-score";
+
+const set = (reps: number, kg: string): HistorySet => ({
+  reps,
+  loadKg: kg,
+  rir: null,
+  warmup: false,
+  side: null,
+  durationS: null,
+  startedAt: null,
+  endedAt: null,
+});
+const session = (day: string, reps: number[]): HistorySession => ({
+  day,
+  sessionId: "s" + day,
+  before: 0,
+  place: 0,
+  sets: reps.map((r) => set(r, "60")),
+});
+
+// R-298 (3): his usual progressione, each past session against what was proposed from the ones
+// before it (MOD-43 history reference, TR-30).
+describe("pastProgressions (MOD-43, TR-30)", () => {
+  const advise = (_: string, h: readonly HistorySession[]) =>
+    adviseExercise({
+      pattern: "horizontal_press",
+      unilateral: false,
+      history: h,
+      timing: { ...DEFAULT_TIMING, learnt: {} } as never,
+    });
+  it("one share per past session, oldest first, the last six", () => {
+    const days = ["01", "03", "05", "07", "09", "11", "13", "15"];
+    const h = days.map((d, i) => session("2026-11-" + d, [8 + (i % 2), 7, 6]));
+    const out = pastProgressions(new Map([["press", h]]), advise);
+    expect(out).toHaveLength(6);
+    for (const x of out) expect(x === null || (x >= 0 && x <= 1)).toBe(true);
+  });
+  it("nothing to compare, no share", () => {
+    expect(pastProgressions(new Map(), advise)).toEqual([]);
+  });
+});
+
+// A5, his §141 and 27 Nov: an exercise's own score in each session, the session's criteria on it
+describe("exerciseVoti (A5; Q-57 (a))", () => {
+  const advise = (_: string, h: readonly HistorySession[]) =>
+    adviseExercise({
+      pattern: "horizontal_press",
+      unilateral: false,
+      history: h,
+      timing: { ...DEFAULT_TIMING, learnt: {} } as never,
+    });
+  it("one voto per session with work sets, newest first, each 0–100", () => {
+    const h = ["01", "04", "08"].map((d) => session("2026-11-" + d, [10, 9, 8]));
+    const out = exerciseScores(new Map([["press", h]]), advise, {} as never).get(
+      "press",
+    )!;
+    expect(out.map((x) => x.day)).toEqual(["2026-11-08", "2026-11-04", "2026-11-01"]);
+    for (const x of out) {
+      expect(x.score.value).toBeGreaterThanOrEqual(0);
+      expect(x.score.value).toBeLessThanOrEqual(100);
+    }
+  });
+  it("a session of warm-ups only has none", () => {
+    const warm = {
+      ...session("2026-11-02", [10]),
+      sets: [{ ...set(10, "20"), warmup: true }],
+    };
+    expect(
+      exerciseScores(new Map([["press", [warm]]]), advise, {} as never).get("press"),
+    ).toEqual([]);
+  });
+});
+
+// VIS-115, Q-182 (a): a session's time chart, its routine's sessions, this one last
+describe("sessionTrend (VIS-115; Q-182 (a))", () => {
+  const advise = (_: string, h: readonly HistorySession[]) =>
+    adviseExercise({
+      pattern: "horizontal_press",
+      unilateral: false,
+      history: h,
+      timing: { ...DEFAULT_TIMING, learnt: {} } as never,
+    });
+  const h = ["01", "04", "08"].map((d) => session("2026-11-" + d, [10, 9, 8]));
+  const past = new Map(
+    h.map((x, i) => [
+      x.sessionId,
+      // the second is another routine's: left out
+      { day: x.day, routine: i === 1 ? "push" : "pull", work: 3 },
+    ]),
+  );
+  const now = { day: "2026-11-12", work: 4, voto: 80 };
+  it("its scheda's sessions only, oldest first, each with its volume and voto; this one last", () => {
+    const t = sessionTrend(
+      { byExercise: new Map([["row", h]]), past },
+      "pull",
+      advise,
+      {} as never,
+      now,
+    )!;
+    expect(t.days).toEqual(["2026-11-01", "2026-11-08", "2026-11-12"]);
+    expect(t.volume).toEqual([3, 3, 4]);
+    expect(t.voto.at(-1)).toBe(80);
+    for (const v of t.voto.slice(0, -1)) expect(v).toBeGreaterThanOrEqual(0);
+  });
+  it("a scheda of the day, no working serie yet: no point for today (Q-407 (a), PAT-106)", () => {
+    const by = { byExercise: new Map([["row", h]]), past };
+    const t = sessionTrend(by, "pull", advise, {} as never, {
+      ...now,
+      work: 0,
+      voto: null,
+    })!;
+    expect(t.days).toEqual(["2026-11-01", "2026-11-08"]);
+    expect(t.volume).toEqual([3, 3]);
+    expect(t.voto).toHaveLength(2);
+    // one past session alone is one point: no chart
+    const one = new Map([...past].slice(0, 1));
+    expect(
+      sessionTrend({ ...by, past: one }, "pull", advise, {} as never, {
+        ...now,
+        work: 0,
+        voto: null,
+      }),
+    ).toBeNull();
+  });
+  it("no scheda, or none before it: no chart", () => {
+    expect(
+      sessionTrend({ byExercise: new Map(), past }, null, advise, {} as never, now),
+    ).toBeNull();
+    expect(
+      sessionTrend({ byExercise: new Map(), past }, "legs", advise, {} as never, now),
+    ).toBeNull();
+  });
+});
+
+describe("the serie he set for today (Q-379 (a), PAT-63)", () => {
+  const three = [9, 10, 11].map((reps) => ({ reps, loadKg: "30", durationS: null }));
+  const a = {
+    proposed: three,
+    role: "compound",
+    restS: 90,
+    afterPairS: null,
+  } as unknown as Parameters<typeof scoredExercise>[1];
+  const item = (values: Record<string, string>, done: number) =>
+    ({
+      values,
+      sets: Array.from({ length: done }, () => ({
+        reps: 10,
+        loadKg: "30",
+        warmup: false,
+        rir: null,
+        side: null,
+        startedAt: null,
+        endedAt: null,
+      })),
+    }) as unknown as Parameters<typeof scoredExercise>[0];
+  it("the voto counts against his count, not the proposed one", () => {
+    expect(scoredExercise(item({ sets: "2" }, 2), a, false).proposed).toHaveLength(2);
+    expect(scoredExercise(item({ sets: "4" }, 0), a, false).proposed).toHaveLength(4);
+    expect(scoredExercise(item({}, 0), a, false).proposed).toHaveLength(3);
+  });
+  it("his count wins over a tired day's one fewer; never under what is done", () => {
+    expect(scoredExercise(item({ sets: "3" }, 0), a, true).proposed).toHaveLength(3);
+    expect(scoredExercise(item({}, 0), a, true).proposed).toHaveLength(2);
+    expect(scoredExercise(item({ sets: "1" }, 2), a, false).proposed).toHaveLength(2);
+  });
+});

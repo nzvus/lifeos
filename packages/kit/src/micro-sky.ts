@@ -5,7 +5,7 @@
  * One piece, two readings (rule 01; the W-50 study §3): in a food each bar is its share of the
  * day's need, in its identity colour (`microShade`), no judgement; in the day the bar is coloured
  * by its zone, the good zone a faint band behind it, 100 % a dashed line at two thirds of the
- * height (the scale runs to 150 %). Sale is the one limit drawn here (Q-249 (a)): zuccheri and
+ * height (the scale runs to 150 %). Sale is the one limit drawn here (Q-249 (a)): sugars and
  * saturi are the rings' red arcs, so they are not drawn twice (rule 03).
  */
 import { F } from "./format";
@@ -25,11 +25,11 @@ export type SkyBar = {
   key: string;
   /** Its full name, for the label («Magnesio»). */
   name: string;
-  /** Its symbol under the bar: periodic symbols, label letters (B9 = folati). */
+  /** Its symbol under the bar: periodic symbols, label letters (B9 = folate). */
   sym: string;
   /** Height of the fill, 0–1 of the scale; 0 without a target. */
   h: number;
-  /** Where the previsti take it, 0–1 of the scale (FD-34): hatched over the fill; null with none. */
+  /** Where the planned take it, 0–1 of the scale (FD-34): hatched over the fill; null with none. */
   plan: number | null;
   /** The good zone, 0–1 of the scale (the day only). */
   band: { lo: number; hi: number } | null;
@@ -45,12 +45,12 @@ export type SkyBar = {
   gap?: boolean;
   /** A limit's week mean up to the day, 0–1 of the scale (FD-36: drawn as a tick). */
   mean: number | null;
-  /** Where its number comes from («CREA», «tuo»), a cibo's (his §224). */
+  /** Where its number comes from («CREA», «tuo»), a food's (his §224). */
   origin: string | null;
-  /** Its field («micro:fe», «salt») and stored number, for changing it in place (a cibo's,
+  /** Its field («micro:fe», «salt») and stored number, for changing it in place (a food's,
    * Q-239 (a); sale too since W-52 (1)). */
   edit: { field: string; raw: number } | null;
-  /** Not stored (a cibo's own box, W-171): no fill, unlike a stored 0. */
+  /** Not stored (a food's own box, W-171): no fill, unlike a stored 0. */
   unknown?: boolean;
   aria: string;
 };
@@ -130,7 +130,7 @@ export function microSky(
       mean:
         reading === "day" && salt.mean !== undefined ? fill(salt.mean / salt.t) : null,
       origin: null,
-      // a cibo's sale per 100 is edited on its bar, as the micros are (W-52 (1), Q-239 (a))
+      // a food's sale per 100 is edited on its bar, as the micros are (W-52 (1), Q-239 (a))
       edit: { field: "salt", raw: salt.v },
       aria:
         "Sale " +
@@ -142,12 +142,12 @@ export function microSky(
   }
   micros?.groups.forEach((g, gi) =>
     g.items.forEach((i, ii) => {
-      // a day still going is judged on eaten + previsto (FD-34, W-142 (1))
+      // a day still going is judged on eaten + planned (FD-34, W-142 (1))
       const planned = i.unknown ? 0 : (i.planned ?? 0);
       const all = i.v + planned;
       const share = i.t && !i.unknown ? all / i.t : null;
       const zones = i.zones ?? [];
-      // the day's verdict: its zones, else the state the page judged (creatina, FD-65)
+      // the day's verdict: its zones, else the state the page judged (creatine, FD-65)
       const level =
         reading !== "day" || (i.atLeast && (share ?? 0) < 1)
           ? null
@@ -166,9 +166,9 @@ export function microSky(
             }
           : null;
       // a tenth under 10, as the micro rows wrote it: «0,3 mg», never «0 mg» beside «3%»
-      // a floor (some righe lack it) says so on its numbers (Q-283 (a))
+      // a floor (some lines lack it) says so on its numbers (Q-283 (a))
       const floor = i.atLeast ? "≥\u00a0" : "";
-      // not stored (a cibo's own box): «—», the bar empty, typed by a hold as any other (W-171)
+      // not stored (a food's own box): «—», the bar empty, typed by a hold as any other (W-171)
       const amount = i.unknown
         ? "—"
         : (planned > 0 ? "→\u00a0" : "") +
@@ -191,7 +191,7 @@ export function microSky(
         limit: i.limit === true,
         mean: null,
         origin: i.origin ?? null,
-        // not stored: the field opens empty (`MisuraNumber` writes no number for NaN), never «0»
+        // not stored: the field opens empty (`MeasureNumber` writes no number for NaN), never «0»
         edit: i.key ? { field: "micro:" + i.key, raw: i.unknown ? NaN : i.v } : null,
         ...(i.unknown ? { unknown: true } : {}),
         aria:

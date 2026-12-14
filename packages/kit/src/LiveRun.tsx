@@ -2,8 +2,8 @@
 /**
  * A live activity's screen, round K (PAT-63; his W-107…W-113, 5 Dec, «mi piace»; photos
  * `LIFEOS/review/2026-12-05/study/FK1-360.png`, `FK2-360.png`, `FK4-360.png`). One level, no box:
- * - `LiveHead`: the row's voto tile (the shut-row voto of every box, his §234) beside the
- *   `LiveStrip`, all 44 high; a tap on the voto takes it out of the head and opens it below.
+ * - `LiveHead`: the row's score tile (the shut-row score of every box, his §234) beside the
+ *   `LiveStrip`, all 44 high; a tap on the score takes it out of the head and opens it below.
  * - `LiveChips`: the parts in one sideways row that fades at its edge, the add at its head; each
  *   chip its name over a mark per step — a warm-up small, a done one filled in its judged colour,
  *   one to do a ring; a part left out faint and hatched. A hold shows its verbs in the row's place.
@@ -20,14 +20,14 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { AboutTile } from "./About";
 import { rowBefore } from "./shut-outside";
-import { RowVoto } from "./Box";
+import { RowScore } from "./Box";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
 import { useHoldAway } from "./hold-away";
 import { InfoTile, type InfoTileData } from "./InfoTile";
 import { StepEnds } from "./Stepper";
 import type { DockStepTile } from "./Dock";
-import { Voto, type CriteriaData } from "./Voto";
+import { Score, type CriteriaData } from "./Score";
 
 /** How a done thing went against what it was meant to be (heat good · fair · bad). */
 export type Judged = "good" | "fair" | "bad";
@@ -45,15 +45,15 @@ export type LiveAdviceData = Pick<InfoTileData, "title" | "text" | "why">;
 export function LiveHead({
   name,
   score,
-  votoLabel,
+  scoreLabel: scoreLabel,
   children,
 }: {
-  /** The thing's name alone, a tile at the far left, the voto after it (W-116: «Pull»). */
+  /** The thing's name alone, a tile at the far left, the score after it (W-116: «Pull»). */
   name?: string | undefined;
-  /** The voto so far; none: the strip alone. */
+  /** The score so far; none: the strip alone. */
   score?: CriteriaData | undefined;
   /** «Il voto: aprilo». */
-  votoLabel: string;
+  scoreLabel: string;
   /** The `LiveStrip`. */
   children: ReactNode;
 }) {
@@ -67,18 +67,18 @@ export function LiveHead({
           <button
             type="button"
             className="k-livevoto"
-            aria-label={votoLabel}
+            aria-label={scoreLabel}
             aria-expanded={false}
             onClick={() => setOpen(true)}
           >
-            <RowVoto score={score} />
+            <RowScore score={score} />
           </button>
         )}
         {children}
       </div>
       {open && score && (
         <div className="k-livevotoopen">
-          <Voto data={score} initialOpen onShut={() => setOpen(false)} />
+          <Score data={score} initialOpen onShut={() => setOpen(false)} />
         </div>
       )}
     </>
@@ -291,9 +291,9 @@ export type LiveBar = {
   /** The last time's own number (its reps), for its section inside the bar (W-129 (29)). */
   was?: string;
   /** For the round on Q-428 (a), Q-429 (a) (W-161: no new number on a bar) — carried as
-   * marks, never numbers (Q-432 (a)): a done serie reached his most reps at its load (a star);
-   * `reach`: the serie the keys are on would reach it (the star's outline); `keyed`: that
-   * serie judged as it would be against the plan, when under it (its number in that colour). */
+   * marks, never numbers (Q-432 (a)): a done set reached his most reps at its load (a star);
+   * `reach`: the set the keys are on would reach it (the star's outline); `keyed`: that
+   * set judged as it would be against the plan, when under it (its number in that colour). */
   reached?: boolean;
   reach?: boolean;
   keyed?: Judged;
@@ -318,7 +318,7 @@ export type LiveBar = {
   aria: string;
 };
 
-export function LiveSerie({
+export function LiveSet({
   label,
   bars,
   lit,

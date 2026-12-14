@@ -8,33 +8,33 @@
  * Replaces, as callers move onto it, every `<select>` (FactRow's `ChoiceHold`, `Field`,
  * `Recurrence`, `LinePicks`, the forms). The kit knows no type (PAT-81).
  *
- * `row` (Q-409 (c), his W-145 «preferisco sotto», 5 Dec): a riga's marca · confezione — the same
- * tiles in one sideways row under the riga, at the Elenco's own height, no sort band and no
- * search (two or three choices), ordered by its first sort key, no voto beside a tile (the riga's
- * own changes: his 5 Dec night, Q-411); it shuts with its riga — never after a pick, never on a tap
- * outside (the riga stays lit while he tries the choices and looks at the bars).
+ * `row` (Q-409 (c), his W-145 «preferisco sotto», 5 Dec): a line's brand · confezione — the same
+ * tiles in one sideways row under the line, at the Library's own height, no sort band and no
+ * search (two or three choices), ordered by its first sort key, no score beside a tile (the line's
+ * own changes: his 5 Dec night, Q-411); it shuts with its line — never after a pick, never on a tap
+ * outside (the line stays lit while he tries the choices and looks at the bars).
  */
 import { useEffect, useRef, useState } from "react";
-import { RowVoto } from "./Box";
+import { RowScore } from "./Box";
 import { collect, type Way } from "./collection";
 import { pickSort } from "./Collection";
 import type { FieldOption } from "./Field";
 import { List } from "./List";
 import { VariantChip } from "./VariantRow";
-import { StatoTiles } from "./StatoTiles";
-import type { CriteriaData } from "./Voto";
+import { PrepTiles } from "./PrepTiles";
+import type { CriteriaData } from "./Score";
 import { WORDS } from "./words";
 
-/** An option as the app's tile (Q-292 (a)): its icon, its word, its price, its voto. */
+/** An option as the app's tile (Q-292 (a)): its icon, its word, its price, its score. */
 export type ChoiceOption = FieldOption & {
   /**
-   * Its marca's colour (`brandTint`): drawn as the Elenco's own marca / confezione tile
+   * Its brand's colour (`brandTint`): drawn as the Library's own brand / confezione tile
    * (`VariantChip`, his 4 Dec «perché non usi lo stesso codice?»), its `sub` the tile's meta.
    */
   tint?: string;
-  /** Its voto, in the riga's own voto cell beside the tile (Q-184 (a), his «B» 4 Dec). */
+  /** Its score, in the line's own score cell beside the tile (Q-184 (a), his «B» 4 Dec). */
   score?: CriteriaData;
-  /** Its numbers for the band's keys (€/kg, voto); null when it has none: last. */
+  /** Its numbers for the band's keys (€/kg, score); null when it has none: last. */
   values?: Readonly<Record<string, number | null>>;
 };
 
@@ -80,7 +80,7 @@ export function ChoiceList({
   save,
   onShut,
   sorts = [],
-  stati,
+  stati: preps,
   row = false,
 }: {
   /** What is chosen («Marca»), for screen readers and the search. */
@@ -95,9 +95,9 @@ export function ChoiceList({
   save: (value: string) => Promise<string | null>;
   /** Shut: after a pick, on Esc, on a tap outside. */
   onShut: () => void;
-  /** The riga's stati, a row under the tiles (change 2026-12-04-stato §3b). */
-  stati?: Parameters<typeof StatoTiles>[0];
-  /** One sideways row of tiles, no band, no search (a riga's marca, Q-409 (c)). */
+  /** The line's preps, a row under the tiles (change 2026-12-04-stato §3b). */
+  stati?: Parameters<typeof PrepTiles>[0];
+  /** One sideways row of tiles, no band, no search (a line's brand, Q-409 (c)). */
   row?: boolean;
 }) {
   const [query, setQuery] = useState("");
@@ -120,7 +120,7 @@ export function ChoiceList({
   }, [onShut, row]);
   const pick = async (v: string) => {
     if (busy) return;
-    // a riga's row stays open after a pick, to try another (Q-411); its riga's name shuts it
+    // a line's row stays open after a pick, to try another (Q-411); its line's name shuts it
     if (v === value) return row ? undefined : onShut();
     setBusy(true);
     const refused = await save(v);
@@ -132,7 +132,7 @@ export function ChoiceList({
   const tiles = rows.map((o) => {
     const on = o.value === value;
     if (o.tint)
-      // the Elenco's tile, then the riga's voto cell: two pieces he approved, no lookalike
+      // the Library's tile, then the line's score cell: two pieces he approved, no lookalike
       return (
         <span key={o.value} className="k-itable voted k-kinrow variants k-choicerow">
           <VariantChip
@@ -145,9 +145,9 @@ export function ChoiceList({
             on={on}
             onPick={() => void pick(o.value)}
           />
-          {/* under a riga no voto beside a choice: the riga's own, right above, changes (W-146) */}
+          {/* under a line no score beside a choice: the line's own, right above, changes (W-146) */}
           {!row && (
-            <span className="k-ivoto">{o.score && <RowVoto score={o.score} />}</span>
+            <span className="k-ivoto">{o.score && <RowScore score={o.score} />}</span>
           )}
         </span>
       );
@@ -222,7 +222,7 @@ export function ChoiceList({
           {tiles}
         </List>
       )}
-      {stati && <StatoTiles {...stati} />}
+      {preps && <PrepTiles {...preps} />}
       {error && (
         <p className="k-kinerr" role="alert">
           {error}

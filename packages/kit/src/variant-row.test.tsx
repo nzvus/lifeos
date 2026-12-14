@@ -22,7 +22,7 @@ describe("VariantRow, a tile held (PAT-13, PAT-103; Q-463 (M1), Q-461 (A))", () 
         words={{ row: "Marche", add: "+", name: "Nome", rename: "Nuovo nome" }}
       />,
     );
-    // the name's field and the bin in the one frame, in the marca's colour; no bin at rest
+    // the name's field and the bin in the one frame, in the brand's colour; no bin at rest
     expect(html).toMatch(
       /<span class="k-held" role="group" style="--kin:red"><input class="k-kinnew k-variantname"[^>]*aria-label="Nuovo nome"[^>]*\/><button type="button" class="k-chip k-hchip k-binkey" aria-label="Elimina Esselunga"/,
     );

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ActionRow, PlanBox, slotDoor, type PlanSlot } from "./PlanBox";
 import { cycles, FactRow } from "./FactRow";
-import { Andamento, type AndamentoData } from "./Andamento";
+import { Progress, type ProgressData } from "./Progress";
 import { Nutrients } from "./Nutrients";
 import { Cube, type CubeData } from "./Cube";
 import { VariantRow } from "./VariantRow";
@@ -132,7 +132,7 @@ describe("ActionRow's icons (PAT-101, his §167)", () => {
 });
 
 describe("PlanBox's one anatomy (PAT-30, PAT-105; §200: every type gives only data)", () => {
-  const sonno = { fam: "sleep", title: "Notte", value: "7 h 10" };
+  const sleep = { fam: "sleep", title: "Notte", value: "7 h 10" };
   const per100 = {
     foods: [],
     kcal: { v: 372, t: 2000 },
@@ -144,7 +144,7 @@ describe("PlanBox's one anatomy (PAT-30, PAT-105; §200: every type gives only d
   const draw = (halves = true) =>
     renderToStaticMarkup(
       <PlanBox
-        entry={sonno}
+        entry={sleep}
         startOpen
         misure={{ nutrients: per100 }}
         sources={{ durata: ["ore"] }}
@@ -179,7 +179,7 @@ describe("PlanBox's one anatomy (PAT-30, PAT-105; §200: every type gives only d
 
   it("misure still read are a shimmer of what comes, drawn by the box", () => {
     const html = renderToStaticMarkup(
-      <PlanBox entry={sonno} startOpen misure={{ waiting: true }} />,
+      <PlanBox entry={sleep} startOpen misure={{ waiting: true }} />,
     );
     expect(html).toContain('<div class="k-skel card" aria-busy="true"></div>');
     expect(html).not.toContain("k-mcell");
@@ -543,7 +543,7 @@ describe("FactRow: a field's drawing behind its tile (his W-125 A)", () => {
 });
 
 describe("PlanBox instruments (PAT-108): a slot is its instrument's approved piece", () => {
-  const tank: AndamentoData = {
+  const tank: ProgressData = {
     fam: "fam-habit",
     name: "Scorte",
     value: "61",
@@ -560,7 +560,7 @@ describe("PlanBox instruments (PAT-108): a slot is its instrument's approved pie
   };
   const entry = { fam: "habit" as const, title: "Creatina", value: "3,4 g" };
   it("handed as data, the box holds the approved piece's own markup, unchanged", () => {
-    const piece = renderToStaticMarkup(<Andamento d={tank} wide className="k-dose" />);
+    const piece = renderToStaticMarkup(<Progress d={tank} wide className="k-dose" />);
     const asData = renderToStaticMarkup(
       <PlanBox
         entry={entry}

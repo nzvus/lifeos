@@ -42,7 +42,7 @@ describe("Claude Code hooks (PAT-91)", () => {
   });
 
   it("sends lint errors of an edited file back to Claude", () => {
-    const file = path.join(ROOT, "src/features/zz-guard-probe.tsx");
+    const file = path.join(ROOT, "shells/web/src/features/zz-guard-probe.tsx");
     fs.writeFileSync(file, 'export const P = () => <input type="search" />;\n');
     try {
       const r = hook(
@@ -172,12 +172,12 @@ print(json.dumps([m for (_,_,_,m) in c.check_built_needs_a_test(Path(sys.argv[1]
   const fixture = (testCites, untested = "") => {
     const root = tmp();
     fs.mkdirSync(path.join(root, "docs/spec"), { recursive: true });
-    fs.mkdirSync(path.join(root, "src"), { recursive: true });
+    fs.mkdirSync(path.join(root, "packages/core/src"), { recursive: true });
     fs.writeFileSync(
       path.join(root, "docs/spec/product.md"),
       "- **PRD-90** A rule. — Today: built.\n- **PRD-91** Another. — Today: not built.\n",
     );
-    fs.writeFileSync(path.join(root, "src/x.test.ts"), `// ${testCites}\n`);
+    fs.writeFileSync(path.join(root, "packages/core/src/x.test.ts"), `// ${testCites}\n`);
     fs.writeFileSync(path.join(root, "docs/spec/untested.txt"), untested);
     return JSON.parse(probe(root));
   };
@@ -227,9 +227,11 @@ describe("the copy-paste detector (PRD-53)", () => {
 describe("one app at the root (DT-42)", () => {
   it("v1 is gone: no apps/ workspace, the app's code and migrations at the root", () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
-    expect(pkg.workspaces).toEqual(["packages/*"]);
+    expect(pkg.workspaces).toEqual(["packages/*", "shells/*"]); // core, kit; the web shell (step 2)
     expect(fs.existsSync(path.join(ROOT, "apps"))).toBe(false);
-    expect(fs.existsSync(path.join(ROOT, "src/app/(app)/layout.tsx"))).toBe(true);
+    expect(fs.existsSync(path.join(ROOT, "shells/web/src/app/(app)/layout.tsx"))).toBe(
+      true,
+    );
     expect(fs.existsSync(path.join(ROOT, ".github/workflows/migrate.yml"))).toBe(false);
     const sqls = fs
       .readdirSync(path.join(ROOT, "drizzle"))
@@ -251,14 +253,14 @@ describe("one app at the root (DT-42)", () => {
 describe("the floor's ledger covers everything (floors.md, W-185, W-186)", () => {
   const findings = (rows, unmeasuredMax = 0) => {
     const root = tmp();
-    fs.mkdirSync(path.join(root, "src/app/(app)/oggi"), { recursive: true });
+    fs.mkdirSync(path.join(root, "shells/web/src/app/(app)/oggi"), { recursive: true });
     fs.mkdirSync(path.join(root, "scripts"), { recursive: true });
     fs.writeFileSync(
-      path.join(root, "src/app/(app)/oggi/page.tsx"),
+      path.join(root, "shells/web/src/app/(app)/oggi/page.tsx"),
       "export default 1;\n",
     );
     fs.writeFileSync(
-      path.join(root, "src/app/(app)/oggi/actions.ts"),
+      path.join(root, "shells/web/src/app/(app)/oggi/actions.ts"),
       '"use server";\nexport async function addWater() {}\nexport const setTime = action(1);\n',
     );
     fs.writeFileSync(
@@ -281,8 +283,8 @@ print(json.dumps([m for (_,_,_,m) in floors.check(Path(sys.argv[1]))]))`,
       ),
     );
   };
-  const water = "action:src/app/(app)/oggi/actions.ts#addWater";
-  const time = "action:src/app/(app)/oggi/actions.ts#setTime";
+  const water = "action:shells/web/src/app/(app)/oggi/actions.ts#addWater";
+  const time = "action:shells/web/src/app/(app)/oggi/actions.ts#setTime";
   const open = { state: "open", now: "9 ms", bound: "b", by: "x.py", next: "a cut" };
 
   it("passes when the page and both actions have a row", () => {
@@ -342,12 +344,12 @@ print(json.dumps([[l,m] for (l,_,_,m) in condense.check(Path(sys.argv[1]))]))`,
   const writes = "writes in core outside the door";
   const tree = {
     "eslint/type-keys.json": JSON.stringify({ voce: ["meal", "water"] }),
-    "src/features/day/a.ts":
+    "shells/web/src/features/day/a.ts":
       '// 5 Dec: his §12\nexport const x = (k: string) => k === "meal";\n',
-    "src/core/entries/write.ts":
+    "packages/core/src/entries/write.ts":
       "export async function setEntryNote(db) {\n  await db.update(t);\n}\n",
-    "src/core/verbs/index.ts": "export const act = (db) => db.insert(t);\n",
-    "src/core/entries/write.test.ts": 'it("x", () => k === "water");\n',
+    "packages/core/src/verbs/index.ts": "export const act = (db) => db.insert(t);\n",
+    "packages/core/src/entries/write.test.ts": 'it("x", () => k === "water");\n',
   };
 
   it("passes when the counts are the stored ones; tests and the door are not counted", () => {

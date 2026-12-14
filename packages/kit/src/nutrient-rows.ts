@@ -40,7 +40,7 @@ export type NutrientsData = {
     /** Its quantity, as shown («200 g»). */
     amount: string;
     kcal: number;
-    /** Its own voto per 100 kcal (MOD-61: a part scored as its whole is), when judged. */
+    /** Its own score per 100 kcal (MOD-61: a part scored as its whole is), when judged. */
     score?: number;
     /** Macro → kind → grams; a key outside the macro's kinds («all») is drawn in its own colour. */
     macros: Partial<Record<MacroKey, Record<string, number>>>;
@@ -50,7 +50,7 @@ export type NutrientsData = {
   kcal?: {
     v: number;
     planned?: number;
-    /** What the rest of its whole holds (a ruolo's other pasti, FD-55, Q-73): judged with it. */
+    /** What the rest of its whole holds (a ruolo's other meals, FD-55, Q-73): judged with it. */
     others?: number;
     t?: number | null;
     zones?: HeatZone[];
@@ -72,11 +72,11 @@ export type NutrientsData = {
     zones?: HeatZone[];
     /** Kind → its zones, for the kinds a guideline speaks of (free sugars, trans, omega-3…). */
     partZones?: Record<string, HeatZone[]>;
-    /** Kind → where its number comes from («CREA», «tuo»): a cibo's, his §224. */
+    /** Kind → where its number comes from («CREA», «tuo»): a food's, his §224. */
     origins?: Record<string, string>;
-    /** No riga carries it: drawn «—», empty and unjudged — unknown, never 0 (FOOD-41, Q-280 (a)). */
+    /** No line carries it: drawn «—», empty and unjudged — unknown, never 0 (FOOD-41, Q-280 (a)). */
     unknown?: boolean;
-    /** Some righe lack it: what is known is a floor, «≥ n», judged only once past its mark (Q-282 (a)). */
+    /** Some lines lack it: what is known is a floor, «≥ n», judged only once past its mark (Q-282 (a)). */
     atLeast?: boolean;
   }[];
   /** `name` replaces the key's (free sugars when the kinds tell them apart). */
@@ -90,9 +90,9 @@ export type NutrientsData = {
     mean?: number;
     meanDays?: number;
     planned?: number;
-    /** No riga carries it: drawn «—», empty and unjudged — unknown, never 0 (FOOD-41, Q-280 (a)). */
+    /** No line carries it: drawn «—», empty and unjudged — unknown, never 0 (FOOD-41, Q-280 (a)). */
     unknown?: boolean;
-    /** Some righe lack it: what is known is a floor, «≥ n», judged only once past its mark (Q-282 (a)). */
+    /** Some lines lack it: what is known is a floor, «≥ n», judged only once past its mark (Q-282 (a)). */
     atLeast?: boolean;
   }[];
   /** Vitamins and minerals, grouped; the page judges each (a state), the kit draws it. */
@@ -316,7 +316,7 @@ const total = (o: Record<string, number> | undefined) =>
 export const TONES = [1, 0.75, 0.55, 0.38, 0.22];
 
 /**
- * A cibo's misure after a stato that moves grams (resistant starch, stato §16; Q-337 (a)): carbs
+ * A food's measures after a prep that moves grams (resistant starch, stato §16; Q-337 (a)): carbs
  * lose them from their starch (whole, refined, unsplit, in proportion), fibre gains them as its
  * «amido resistente» with `note` beside it (the share of the starch), kcal 2 a gram. Pure.
  */
@@ -559,7 +559,7 @@ export function nutrientsL1(
           ...h,
         };
       }),
-      // One food alone has nothing to compare: its window shows no «da dove» — nor a cibo's own
+      // One food alone has nothing to compare: its window shows no «da dove» — nor a food's own
       // box, whose one source is itself (his §241 (h)).
       sources:
         has.length === 1 || sources.length < 2
@@ -618,7 +618,7 @@ export function nutrientsL1(
       };
     const planned = l.planned ?? 0;
     const scale = l.zones?.length ? Math.max((l.v + planned) * 1.05, l.t * 2) : l.t;
-    // a floor (some righe lack it) is judged only once it is already over (Q-282 (a))
+    // a floor (some lines lack it) is judged only once it is already over (Q-282 (a))
     const open = l.atLeast && l.v + planned <= l.t;
     const h = open
       ? { strip: null, word: null, state: null }

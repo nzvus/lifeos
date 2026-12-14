@@ -4,7 +4,7 @@
  * «se seleziono una cosa il grafico si zoomma su quel dettaglio»): an activity's tile whose
  * surface is the instrument, cut by three chips. Every cut draws what was done, what was planned
  * and the last time together — solid, dashed, faint — and the muscle as the colour. One pick (an
- * esercizio, or a muscle in «Nel tempo») zooms the cut on show onto it, with its numbers: «Le
+ * exercise, or a muscle in «Nel tempo») zooms the cut on show onto it, with its numbers: «Le
  * serie» turns into that exercise's sets and its e1RM over time (§289: 1 and 2 joined by the
  * pick); «Nel tempo» keeps only its share of each session, scaled to it. Each cut has a fixed
  * height: nothing grows into a list (his §178, §287); many tiles scroll sideways (his §281).
@@ -57,13 +57,13 @@ export type CubePart = {
   last: CubeSet[];
   /** What was proposed for it today: dashed. */
   plan: CubeSet[];
-  /** His most reps at each load before this sessione, by the load as a set writes it («62,5»;
-   * «» with no load): a serie that reaches it is marked (Q-432 (a), TR-23). */
+  /** His most reps at each load before this session, by the load as a set writes it («62,5»;
+   * «» with no load): a set that reaches it is marked (Q-432 (a), TR-23). */
   records?: Readonly<Record<string, number>>;
   /** Its best e1RM per session over time, oldest first, today last when done. */
   over: number[];
   /** Today's best e1RM as written («79 kg»), a record, and its change against the best before
-   * (kg; null without one): drawn as the voto's chevrons, never as words (his §289). */
+   * (kg; null without one): drawn as the score's chevrons, never as words (his §289). */
   best?: { value: string; record: boolean; delta?: number | null };
 };
 
@@ -74,7 +74,7 @@ export type CubeGroup = {
   hue?: string;
 };
 
-/** The activity's sessions of the same kind over time (a scheda's), today last. */
+/** The activity's sessions of the same kind over time (a routine's), today last. */
 export type CubeSession = {
   work: number;
   today?: boolean;
@@ -129,7 +129,7 @@ export function firstCut(d: CubeData): Cut {
   return "sets";
 }
 
-/** An exercise's change as the voto's chevrons (his §289): a record two up, more one up, the
+/** An exercise's change as the score's chevrons (his §289): a record two up, more one up, the
  * same a dash, less one down. */
 export function levelOf(b: CubePart["best"]): HeatLevel | null {
   if (!b) return null;
@@ -177,7 +177,7 @@ function fit(ys: readonly number[]): [number, number] {
 
 /** What a place gives a cube beside its data: where it opens, and a live activity's taps. */
 export type CubeHands = {
-  /** A part picked at first (its key): the cube opens zoomed onto it — one esercizio's box. */
+  /** A part picked at first (its key): the cube opens zoomed onto it — one exercise's box. */
   start?: string;
   /** Told the part a tap picked, or null when the pick is put back (a live activity follows it). */
   onPick?: (key: string | null) => void;
@@ -240,7 +240,7 @@ export function Cube({
   };
   const on = (p: CubePart) => lit === null || lit === p.key;
   const picked = d.parts.find((p) => p.key === lit);
-  // one part (an esercizio's box): «Per esercizio» would say nothing new; a time chart under
+  // one part (an exercise's box): «Per esercizio» would say nothing new; a time chart under
   // it: «Nel tempo» would repeat it (rule 03, PAT-106); one cut left: no chips at all
   const cuts = CUTS.filter(
     (c) => (c !== "parts" || d.parts.length > 1) && (c !== "time" || !d.trend),
@@ -293,7 +293,7 @@ export function Cube({
           {cut === "time" && <Time d={d} lit={picked} grp={grp} pickGroup={pickGroup} />}
         </div>
         {/* the legend is the parts themselves, in their colours: a tap zooms onto one; with one
-          part (an esercizio's box) it is the box's own title, so none; a live activity has it
+          part (an exercise's box) it is the box's own title, so none; a live activity has it
           first */}
         {!live && keys}
       </div>
@@ -505,7 +505,7 @@ function Over({ p }: { p: CubePart }) {
   );
 }
 
-/** An exercise's best today and its change, as the voto writes them: number and chevrons. */
+/** An exercise's best today and its change, as the score writes them: number and chevrons. */
 function Best({ p }: { p: CubePart }) {
   return (
     <span className={"v" + (p.best?.record ? " record" : "")}>
@@ -593,7 +593,7 @@ function Focus({
             </Col>
           ))}
         </div>
-        {/* the e1RM over time: the time chart's Forza line holds it (VIS-115, rule 03) */}
+        {/* the e1RM over time: the time chart's Strength line holds it (VIS-115, rule 03) */}
         {!d.trend && (
           <span className="k-cubeover">
             <span className="nm">{d.words.e1rm}</span>
@@ -609,7 +609,7 @@ function Focus({
 
 /**
  * Each exercise a small tile, sideways (two rows from six, §281): its best today and its change
- * as the voto's chevrons, its e1RM over time, today's sets as micro bars against the planned
+ * as the score's chevrons, its e1RM over time, today's sets as micro bars against the planned
  * ones (dashed).
  */
 function Parts({ d, on, pick }: CutProps) {

@@ -2,7 +2,7 @@
 /**
  * A «cos'è» tile goes at a tap outside it (PAT-51; Q-472 (b), his «yc» 12 Dec; his W-131 «Le info
  * dovrebbero scomparire al tocco di altro? Magari solo alcune sono permanenti?»). `run`: the
- * caller's shut (its own state: the fact, the stato's words, the criterion picked). `keep`: the row
+ * caller's shut (its own state: the fact, the prep's words, the criterion picked). `keep`: the row
  * its key stands in — a tap there is the row's (its key shuts it, a sibling shows its own). A tile
  * nobody opened (the gym's advice, «Come valutiamo») is given no `Shut` and stays.
  */

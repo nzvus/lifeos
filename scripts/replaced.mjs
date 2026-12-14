@@ -28,9 +28,10 @@ const noExt = (f) => f.replace(/\.(ts|tsx)$/, "");
 
 // Every import of every file: [file, names, specifier resolved to a repo path or left as is].
 const imports = [];
-for (const f of [...walk(path.join(ROOT, "src")), ...walk(path.join(ROOT, KIT))].filter(
-  isCode,
-)) {
+const SRC = ["packages/core/src", "shells/web/src"].flatMap((d) =>
+  walk(path.join(ROOT, d)),
+);
+for (const f of [...SRC, ...walk(path.join(ROOT, KIT))].filter(isCode)) {
   const text = fs.readFileSync(f, "utf8");
   const found = [
     ...text.matchAll(
@@ -44,10 +45,12 @@ for (const f of [...walk(path.join(ROOT, "src")), ...walk(path.join(ROOT, KIT))]
   ];
   for (const [, names, spec] of found) {
     const to = spec.startsWith("@/")
-      ? "src/" + spec.slice(2)
-      : spec.startsWith(".")
-        ? rel(path.resolve(path.dirname(f), spec))
-        : spec;
+      ? "shells/web/src/" + spec.slice(2)
+      : spec.startsWith("@lifeos/core/")
+        ? "packages/core/src/" + spec.slice("@lifeos/core/".length)
+        : spec.startsWith(".")
+          ? rel(path.resolve(path.dirname(f), spec))
+          : spec;
     imports.push({ file: rel(f), names, to });
   }
 }
@@ -92,9 +95,7 @@ for (const entry of list.pieces) {
 
 // Old looks: a class a newer one replaced (W-122 slice 4, Q-475 (a)), counted by text per file;
 // its users only shrink, as a piece's importers.
-const code = [...walk(path.join(ROOT, "src")), ...walk(path.join(ROOT, KIT))].filter(
-  isCode,
-);
+const code = [...SRC, ...walk(path.join(ROOT, KIT))].filter(isCode);
 for (const entry of list.classes ?? []) {
   const re = new RegExp(entry.pattern);
   const now = code

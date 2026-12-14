@@ -13,7 +13,7 @@ import {
 const PLACES = [
   "/oggi",
   "/oggi/piano",
-  // the Elenco is an area's since «Tutto» went (W-07)
+  // the Library is an area's since «Tutto» went (W-07)
   "/cibo/elenco",
   "/corpo/elenco",
   "/oggi/andamento",
@@ -86,7 +86,7 @@ test("a row that scrolls sideways never scrolls or stretches up and down (his §
 //   CONFORMITY_UPDATE=1 npx playwright test e2e/layout.spec.ts -g conformity
 const BASELINE = "e2e/conformity-baseline.json";
 
-// Each page as it opens, then opened: every closed Box open and, on Oggi, «Il giorno» at its
+// Each page as it opens, then opened: every closed Box open and, on Today, «Il giorno» at its
 // levels 1 and 2 (where his 27 Nov photos were taken, `deprecated-study.md` §4.1).
 const HERO = "lifeos.level.oggi.giorno.hero";
 async function openAll(page: Page, url: string, level: number) {

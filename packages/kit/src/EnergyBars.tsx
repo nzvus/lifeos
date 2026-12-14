@@ -2,7 +2,7 @@
 /**
  * EnergyBars — the day's energy element (W-47 round 6, family 8 «Il righello delle zone»; PRD-23,
  * MOD-63, MOD-65): two bars in the band's macro look (VIS-50's `MacroBar` piece). «Mangiato» by
- * pasto in the moments' colours, by macro when a ring is picked, the goal's zones under it and the
+ * meal in the moments' colours, by macro when a ring is picked, the goal's zones under it and the
  * balance after its number in its zone's colour; «consumato» by its pieces in their families'
  * colours with their icons (white, on parts ≥ 14 px), its ± under it, a dot where it is by now.
  * `BarPiece` is the one bar both draw with, and `RingBar` too.
@@ -99,7 +99,7 @@ export function EnergyBars({
   eatenOnly?: boolean;
   /** A ring picked: «mangiato» by macro, that one lit. */
   macro?: string | null;
-  /** A pasto lit (the band's, the one in view, his §150): the other pasti dimmed (A4). */
+  /** A meal lit (the band's, the one in view, his §150): the other meals dimmed (A4). */
   lit?: string | null;
 }) {
   const [ref, W] = useWidth(312);
@@ -110,7 +110,7 @@ export function EnergyBars({
     <div ref={ref} className="k-ebars">
       <BarPiece
         parts={eatenParts(d, g, macro).map((q) =>
-          // a voce in view that is not a pasto of the bar (a piatto still to log) dims nothing
+          // an entry in view that is not a meal of the bar (a piatto still to log) dims nothing
           on && q.key !== lit ? { ...q, dim: true } : q,
         )}
         strip={eatenStrip(d, g)}

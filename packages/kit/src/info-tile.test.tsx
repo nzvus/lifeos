@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { InfoTile } from "./InfoTile";
-import { Voto, type CriteriaData } from "./Voto";
+import { Score, type CriteriaData } from "./Score";
 
 describe("InfoTile — an explained fact, whole in place on a tap (PAT-51, VIS-111; Q-235 (a))", () => {
   it("shut: two lines, a button that opens, the corner where a tap shows more, no «?» (Q-471 (A))", () => {
@@ -63,7 +63,7 @@ describe("InfoTile — an explained fact, whole in place on a tap (PAT-51, VIS-1
       how: "/oggi/andamento/come-valutiamo?modello=sleep",
     };
     const html = renderToStaticMarkup(
-      <Voto data={data} initialOpen initialPick="regularity" />,
+      <Score data={data} initialOpen initialPick="regularity" />,
     );
     expect(html).toContain("k-infotile explain");
     // no «?» (Q-471 (A), W-150)

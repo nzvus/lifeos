@@ -1,7 +1,7 @@
 "use client";
 /**
  * Trend (VIS-115; his Q-169, Q-171…Q-175, the look of round 17): a thing's lines over time
- * together — for an esercizio Forza, Volume and Voto — each in its colour on its own range, on a
+ * together — for an exercise Strength, Volume and Score — each in its colour on its own range, on a
  * ground of weekly lines with the months named. At its left 7 · 30 · 90 as a column spanning its
  * height; 7 days draws the week's sessions as points with their dates.
  * Its head (his Q-250 (a) and his 2 Dec «in alto a sinistra metti l'icona… in una tile piccola»):
@@ -27,7 +27,7 @@ export type TrendData = {
     name: string;
     values: (number | null)[];
     dashed?: boolean;
-    /** Its target range [lo, hi], drawn behind it and inside its scale (the passi's
+    /** Its target range [lo, hi], drawn behind it and inside its scale (the steps's
      * 7.000–10.000, Q-183 (a)). */
     band?: [number, number];
     /** Its «cos'è» (`AboutWords`' key): shown under the head while the line is alone (PAT-112,

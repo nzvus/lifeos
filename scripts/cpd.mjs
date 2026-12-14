@@ -15,7 +15,8 @@ const out = fs.mkdtempSync(path.join(os.tmpdir(), "cpd-"));
 execFileSync(
   path.join(ROOT, "node_modules/.bin/jscpd"),
   [
-    "src",
+    "packages/core/src",
+    "shells/web/src",
     "packages/kit/src",
     "--format",
     "typescript,tsx",

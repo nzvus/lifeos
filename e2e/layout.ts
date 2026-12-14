@@ -318,7 +318,7 @@ export function measureConformity() {
         parseFloat(cs.getPropertyValue(`border-${s}-width`)) > 0 &&
         cs.getPropertyValue(`border-${s}-style`) !== "none",
     );
-    // the previsto's tile (VIS-22): outlined dashed, no fill — a tile all the same
+    // the planned's tile (VIS-22): outlined dashed, no fill — a tile all the same
     const hasOutline = cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0;
     return hasBg || hasBorder || hasOutline || cs.backgroundImage !== "none";
   };
@@ -326,7 +326,7 @@ export function measureConformity() {
   const CARD = ".k-box, .k-section, .k-block, .k-elenco, .k-dh, .k-dh-level, main";
   // allowed without a tile: headings, the page head, a box's title and value, form controls,
   // an instrument's own labels (the week strip, the month, the time rail), a number (VIS-11: an
-  // instrument's value, a voto) and what is hidden. A link or a button is a tile only when it has its own surface (painted):
+  // instrument's value, a score) and what is hidden. A link or a button is a tile only when it has its own surface (painted):
   // a plain link with a sentence is free text (the goal line, 27 Nov), and so is a box's meta line
   // `.k-sr`: words only a screen reader hears (clipped to 1 px), never on the screen (VIS-20)
   const FREE_OK =
@@ -367,7 +367,7 @@ export function measureConformity() {
     // below = the row above ends before the action's middle (a link's line box overlaps a gap)
     const ab = a.getBoundingClientRect();
     const mid = (ab.top + ab.bottom) / 2;
-    // the kit's lists are a stack of rows (`Elenco`, `List`): the action as the stack's last
+    // the kit's lists are a stack of rows (`Library`, `List`): the action as the stack's last
     // row, under rows of its own kind (image-1 «+ Nuova scheda», image-6 «+ Nuovo ciclo»)
     let row: Element = a;
     while (

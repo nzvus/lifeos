@@ -2,7 +2,7 @@
 /**
  * Capture (PAT-60, PAT-10): what ⊕ opens anywhere — a sheet with one `Find` over every type and
  * every object. With nothing typed: the caller's ranked rows first (`children`: the day's
- * previsti, what he logs at this hour, water in one tap…), then the types, the current area's
+ * planned, what he logs at this hour, water in one tap…), then the types, the current area's
  * first (each a row that opens its form); typing searches the types and the objects together
  * (one matcher, PAT-41), so «caffè» finds the food and «peso» the kind, and the rows at rest
  * step aside. The kit knows no type: rows and words from the caller.
@@ -41,7 +41,7 @@ export function Capture<T extends CaptureItem>({
   children,
 }: {
   open: boolean;
-  /** The area ⊕ was tapped in («Cibo»), or null on Oggi. */
+  /** The area ⊕ was tapped in («Cibo»), or null on Today. */
   area: string | null;
   /** Said beside the title («oggi · Cibo»); the area by default. */
   meta?: string;

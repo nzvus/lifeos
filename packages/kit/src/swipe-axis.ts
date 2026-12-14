@@ -16,8 +16,8 @@ export type Drag = { x: number; y: number; axis: "h" | "v" | null };
 
 /**
  * One move of a row's swipe: locks the axis (and captures the pointer on «h»), then the shift the
- * row takes — to the left only, or with `both` to the right too (a previsto slid to the right is
- * fatto, PAT-15) — or null while it must stay put.
+ * row takes — to the left only, or with `both` to the right too (a planned slid to the right is
+ * done, PAT-15) — or null while it must stay put.
  */
 export function dragShift(
   d: Drag | null,

@@ -1,31 +1,31 @@
 /**
- * Fills his cibi's empty kinds and micros per 100 from a data file whose every number names its
- * source, and adds marche that carry their own (his 26 Nov, R-312: «aggiusti gli ingredienti
- * completando tutti i campi di ognuno», a «cotte» marca «così che considero meno vitamine»).
- * Never overwrites a value he has: a field with a value is kept and listed. A marca starts from
- * its cibo's label values (PAT-17: then only its differences, the estimates, are its own).
+ * Fills his foods's empty kinds and micros per 100 from a data file whose every number names its
+ * source, and adds brands that carry their own (his 26 Nov, R-312: «aggiusti gli ingredienti
+ * completando tutti i campi di ognuno», a «cotte» brand «così che considero meno vitamine»).
+ * Never overwrites a value he has: a field with a value is kept and listed. A brand starts from
+ * its food's label values (PAT-17: then only its differences, the estimates, are its own).
  * Dry run by default: it prints what it would write; --write writes it, in one transaction.
  * Running it twice writes nothing the second time.
  *
- * Also (Q-118, W-35, 30 Nov): makes the cibi he bought that do not exist yet, archives the cibi he
+ * Also (Q-118, W-35, 30 Nov): makes the foods he bought that do not exist yet, archives the foods he
  * named (never deletes: «ripristina» undoes it), and gives a new pack its barcode.
  * And (his 12 Dec): a barcode on a pack he has, a pack with no price, a receipt's purchase on a
- * pack priced already, a cibo or marca renamed (`fill-foods-packs.ts`).
+ * pack priced already, a food or brand renamed (`fill-foods-packs.ts`).
  *
  *   npm run fill:foods -- <data.json> --email <email> [--write]
  */
 import { readFileSync } from "node:fs";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
-import { createDb, createLocalDb } from "../src/core/db/client";
+import { createDb, createLocalDb } from "../packages/core/src/db/client";
 import {
   catalogItems,
   catalogValues,
   entries,
   entryLines,
   priceObservations,
-} from "../src/core/db/schema";
-import { addEntryLine, removeEntryLine } from "../src/core/entries/write";
-import { SNAPSHOT_FIELDS } from "../src/core/food/choices";
+} from "../packages/core/src/db/schema";
+import { addEntryLine, removeEntryLine } from "../packages/core/src/entries/write";
+import { SNAPSHOT_FIELDS } from "../packages/core/src/food/choices";
 import { ICONS } from "../packages/kit/src/icons.generated";
 import { F } from "../packages/kit/src/format";
 import {
@@ -37,16 +37,16 @@ import {
   setEstimate,
   setPackPrice,
   setPackSize,
-} from "../src/core/food/edit";
-import { act } from "../src/core/verbs";
-import { ownerByEmailForLocalScript } from "../src/core/identity/local-admin";
-import { ownedBy } from "../src/core/identity/owner";
+} from "../packages/core/src/food/edit";
+import { act } from "../packages/core/src/verbs";
+import { ownerByEmailForLocalScript } from "../packages/core/src/identity/local-admin";
+import { ownedBy } from "../packages/core/src/identity/owner";
 import { unitSteps, type Unit } from "./fill-foods-units";
 import { packSteps, type Packs } from "./fill-foods-packs";
 
 type Value = { num: string; source: string };
 type Data = Packs & {
-  /** A cibo made when no live cibo has its name (Q-118): its unit, label values and group. */
+  /** A food made when no live food has its name (Q-118): its unit, label values and group. */
   foods?: {
     name: string;
     unit: "g" | "ml";
@@ -54,12 +54,12 @@ type Data = Packs & {
     label: Record<string, string>;
     source: string;
   }[];
-  /** An archived cibo brought back first, so the steps after it see it (W-36). */
+  /** An archived food brought back first, so the steps after it see it (W-36). */
   restore?: { cibo: string; why: string }[];
-  /** A cibo's label values set to a photo's, his own included, on his word (Q-146 (a)). */
+  /** A food's label values set to a photo's, his own included, on his word (Q-146 (a)). */
   label?: { cibo: string; values: Record<string, string>; source: string }[];
   /**
-   * A pack split in two joined (Q-99 (a)): the sizeless pack's barcode onto its marca's pack of
+   * A pack split in two joined (Q-99 (a)): the sizeless pack's barcode onto its brand's pack of
    * this size, the sizeless one deleted.
    */
   joinPacks?: { cibo: string; marca: string; into: number; why: string }[];
@@ -73,36 +73,36 @@ type Data = Packs & {
     /** A name kept in place of the size («fino» beside «grosso», both 1 kg). */
     name?: string;
   }[];
-  /** A pack put by mistake under the wrong cibo, deleted with its price (W-36). */
+  /** A pack put by mistake under the wrong food, deleted with its price (W-36). */
   dropPacks?: { cibo: string; marca: string; size: number; why: string }[];
   /**
-   * A day's righe of one cibo moved to another (Q-147 (a)): each taken out and put back on the
-   * same voce with the other cibo, its snapshot (ADR-0007) the other cibo's values.
+   * A day's lines of one food moved to another (Q-147 (a)): each taken out and put back on the
+   * same entry with the other food, its snapshot (ADR-0007) the other food's values.
    */
   moveLines?: {
     from: string;
     to: string;
     day: string;
     why: string;
-    /** The other cibo's price per 100 (`cost.ts` choicePrices), for a riga that had one. */
+    /** The other food's price per 100 (`cost.ts` choicePrices), for a line that had one. */
     cents?: string;
   }[];
   /**
-   * A cibo's unit set to how he measures it (W-38, his 30 Nov: «La teriyaki sauce viene misurata
-   * in grammi»): the cibo's unit and the unit of every riga and pasto salvato's line of it; the
+   * A food's unit set to how he measures it (W-38, his 30 Nov: «La teriyaki sauce viene misurata
+   * in grammi»): the food's unit and the unit of every line and meal saved's line of it; the
    * numbers stay (a total reads quantity × per 100, never the unit word).
    */
   units?: Unit[];
-  /** A cibo archived, never deleted (W-35: «archiviare, se non eliminare»). */
+  /** A food archived, never deleted (W-35: «archiviare, se non eliminare»). */
   archive?: { cibo: string; why: string }[];
-  /** One value per cibo and field, filled only where his is empty. */
+  /** One value per food and field, filled only where his is empty. */
   fill: { cibo: string; field: string; num: string; source: string }[];
-  /** A marca under a cibo, made when missing, with its own estimates. */
+  /** A brand under a food, made when missing, with its own estimates. */
   brands: {
     cibo: string;
     name: string;
     estimates: Record<string, Value>;
-    /** Its own label (a photo), when it differs from its cibo's; else the cibo's (PAT-17). */
+    /** Its own label (a photo), when it differs from its food's; else the food's (PAT-17). */
     label?: Record<string, string>;
   }[];
   /**
@@ -117,10 +117,10 @@ type Data = Packs & {
     was: string;
     source: string;
   }[];
-  /** A cibo's group (the icons' list), set only where it has none or «?» (his §324). */
+  /** A food's group (the icons' list), set only where it has none or «?» (his §324). */
   groups?: { cibo: string; group: string; source: string }[];
   /**
-   * A shop's price of a pack (his §324: «metti i costi medi della lidl»): the marca and the pack
+   * A shop's price of a pack (his §324: «metti i costi medi della lidl»): the brand and the pack
    * made when missing, the price a «manual» purchase on the day the source shows it (Q-52 (a));
    * a pack with any price of his is kept.
    */
@@ -134,7 +134,7 @@ type Data = Packs & {
     source: string;
     /** The pack's barcode, set when the pack is made here. */
     barcode?: string;
-    /** The pack by its name, where two packs of the marca share a size («fino», «grosso»). */
+    /** The pack by its name, where two packs of the brand share a size («fino», «grosso»). */
     pack?: string;
   }[];
 };
@@ -153,11 +153,11 @@ if (!file || !email) {
 }
 const db = process.env.DATABASE_URL
   ? createDb(process.env.DATABASE_URL)
-  : process.env.V2_PGLITE_DIR
-    ? await createLocalDb(process.env.V2_PGLITE_DIR)
+  : process.env.PGLITE_DIR
+    ? await createLocalDb(process.env.PGLITE_DIR)
     : null;
 if (!db) {
-  console.error("set DATABASE_URL or V2_PGLITE_DIR (.env.local)");
+  console.error("set DATABASE_URL or PGLITE_DIR (.env.local)");
   process.exit(2);
 }
 const owner = await ownerByEmailForLocalScript(db, email);
@@ -167,7 +167,7 @@ if (!owner) {
 }
 const data = JSON.parse(readFileSync(file, "utf8")) as Data;
 
-/** His live cibi and marche, by name (a marca as «cibo › marca»). */
+/** His live foods and brands, by name (a brand as «cibo › marca»). */
 const items = await db
   .select({
     id: catalogItems.id,
@@ -184,19 +184,19 @@ const items = await db
       isNull(catalogItems.archivedAt),
     ),
   );
-const cibi = new Map(
+const knownFoods = new Map(
   items.filter((i) => i.catalog === "food").map((i) => [i.name.toLowerCase(), i]),
 );
-/** The cibi this run makes: named now, their id known only once made (in the transaction). */
+/** The foods this run makes: named now, their id known only once made (in the transaction). */
 const made = new Map<string, string>();
 const planned = new Set(
   (data.foods ?? [])
-    .filter((f) => !cibi.has(f.name.toLowerCase()))
+    .filter((f) => !knownFoods.has(f.name.toLowerCase()))
     .map((f) => f.name.toLowerCase()),
 );
-/** A live cibo, or one this run makes (its id read when its step runs). */
-const ciboOf = (name: string) => {
-  const c = cibi.get(name.toLowerCase());
+/** A live food, or one this run makes (its id read when its step runs). */
+const foodOf = (name: string) => {
+  const c = knownFoods.get(name.toLowerCase());
   if (c) return { id: () => c.id, isNew: false };
   if (planned.has(name.toLowerCase()))
     return {
@@ -233,7 +233,7 @@ for (const v of await db
   has.get(v.itemId)!.set(v.field, v.num ?? v.text);
 }
 
-/** A cibo's label values, so a new marca only differs by its own (PAT-17). */
+/** A food's label values, so a new brand only differs by its own (PAT-17). */
 const labelOf = (cId: string) =>
   Object.fromEntries(
     SNAPSHOT_FIELDS.flatMap((k) => {
@@ -250,7 +250,7 @@ const missing = new Set<string>();
 const as = (source: string) => ({ source, confidence: "0.8" });
 
 for (const r of data.restore ?? []) {
-  if (cibi.has(r.cibo.toLowerCase())) {
+  if (knownFoods.has(r.cibo.toLowerCase())) {
     kept.push(`${r.cibo}: live already (kept)`);
     continue;
   }
@@ -275,7 +275,7 @@ for (const r of data.restore ?? []) {
     continue;
   }
   // the steps after this one see it live
-  cibi.set(a.name.toLowerCase(), { ...a, catalog: "food" });
+  knownFoods.set(a.name.toLowerCase(), { ...a, catalog: "food" });
   steps.push({
     what: `RESTORE ${r.cibo}  [${r.why}]`,
     run: async (tx) => {
@@ -286,7 +286,7 @@ for (const r of data.restore ?? []) {
 }
 
 for (const l of data.label ?? []) {
-  const c = cibi.get(l.cibo.toLowerCase());
+  const c = knownFoods.get(l.cibo.toLowerCase());
   if (!c) {
     missing.add(l.cibo);
     continue;
@@ -299,7 +299,7 @@ for (const l of data.label ?? []) {
     kept.push(`${l.cibo}: label as the photo already`);
     continue;
   }
-  // the moved righe below take these values (their snapshot)
+  // the moved lines below take these values (their snapshot)
   for (const [k, v] of diff) {
     if (!has.has(c.id)) has.set(c.id, new Map());
     has.get(c.id)!.set(k, v);
@@ -322,7 +322,7 @@ for (const l of data.label ?? []) {
 }
 
 for (const d of data.dropPacks ?? []) {
-  const c = cibi.get(d.cibo.toLowerCase());
+  const c = knownFoods.get(d.cibo.toLowerCase());
   const brand = c
     ? items.find(
         (i) =>
@@ -357,15 +357,15 @@ for (const d of data.dropPacks ?? []) {
   });
 }
 
-/** A live marca of a live cibo, and its live packs, by name. */
-const packsOf = (cibo: string, marca: string) => {
-  const c = cibi.get(cibo.toLowerCase());
+/** A live brand of a live food, and its live packs, by name. */
+const packsOf = (food: string, brandName: string) => {
+  const c = knownFoods.get(food.toLowerCase());
   const brand = c
     ? items.find(
         (i) =>
           i.catalog === "product" &&
           i.parentId === c.id &&
-          i.name.toLowerCase() === marca.toLowerCase(),
+          i.name.toLowerCase() === brandName.toLowerCase(),
       )
     : undefined;
   return brand
@@ -423,8 +423,8 @@ for (const z of data.packSizes ?? []) {
 }
 
 for (const m of data.moveLines ?? []) {
-  const from = cibi.get(m.from.toLowerCase());
-  const to = cibi.get(m.to.toLowerCase());
+  const from = knownFoods.get(m.from.toLowerCase());
+  const to = knownFoods.get(m.to.toLowerCase());
   if (!from || !to) {
     missing.add(from ? m.to : m.from);
     continue;
@@ -476,7 +476,7 @@ for (const m of data.moveLines ?? []) {
 }
 
 for (const f of data.foods ?? []) {
-  if (cibi.has(f.name.toLowerCase())) {
+  if (knownFoods.has(f.name.toLowerCase())) {
     kept.push(`${f.name}: already a cibo (kept)`);
     continue;
   }
@@ -504,10 +504,14 @@ for (const f of data.foods ?? []) {
   });
 }
 
-await unitSteps(db, owner, data.units ?? [], cibi, { steps, kept, missing } as never);
+await unitSteps(db, owner, data.units ?? [], knownFoods, {
+  steps,
+  kept,
+  missing,
+} as never);
 
 for (const a of data.archive ?? []) {
-  const c = cibi.get(a.cibo.toLowerCase());
+  const c = knownFoods.get(a.cibo.toLowerCase());
   if (!c) {
     kept.push(`${a.cibo}: no live cibo of that name (already archived or gone)`);
     continue;
@@ -522,7 +526,7 @@ for (const a of data.archive ?? []) {
 }
 
 for (const f of data.fill) {
-  const c = ciboOf(f.cibo);
+  const c = foodOf(f.cibo);
   if (!c) {
     missing.add(f.cibo);
     continue;
@@ -551,7 +555,7 @@ for (const f of data.fill) {
 }
 
 for (const k of data.correct ?? []) {
-  const c = cibi.get(k.cibo.toLowerCase());
+  const c = knownFoods.get(k.cibo.toLowerCase());
   if (!c) {
     missing.add(k.cibo);
     continue;
@@ -578,7 +582,7 @@ for (const k of data.correct ?? []) {
 }
 
 for (const b of data.brands) {
-  const c = ciboOf(b.cibo);
+  const c = foodOf(b.cibo);
   if (!c) {
     missing.add(b.cibo);
     continue;
@@ -631,7 +635,7 @@ for (const b of data.brands) {
 }
 
 for (const g of data.groups ?? []) {
-  const c = cibi.get(g.cibo.toLowerCase());
+  const c = knownFoods.get(g.cibo.toLowerCase());
   if (!c) {
     missing.add(g.cibo);
     continue;
@@ -653,7 +657,7 @@ for (const g of data.groups ?? []) {
   });
 }
 
-await packSteps(db, owner, data, { items, cibi, has, labelOf }, {
+await packSteps(db, owner, data, { items, cibi: knownFoods, has, labelOf }, {
   steps,
   kept,
   missing,
@@ -670,7 +674,7 @@ const pricedPacks = new Set(
 /** A pack's name as the app writes it (`food-actions.ts`: `F.num(size, unit)`). */
 const packName = (size: number, unit: string) => F.num(size, unit);
 for (const p of data.prices ?? []) {
-  const c = ciboOf(p.cibo);
+  const c = foodOf(p.cibo);
   if (!c) {
     missing.add(p.cibo);
     continue;
@@ -707,7 +711,7 @@ for (const p of data.prices ?? []) {
     run: async (tx) => {
       let brandId: string | null | undefined =
         brand?.id ??
-        // a marca an earlier step of this run made (its brands list)
+        // a brand an earlier step of this run made (its brands list)
         (await productByBrand(tx, owner, c.id(), p.marca));
       if (!brandId) {
         const made = await createProduct(

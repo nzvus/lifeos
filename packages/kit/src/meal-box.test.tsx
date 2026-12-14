@@ -50,7 +50,7 @@ describe("MealBox (PAT-102; his §146: the meal's level only; W-46 the rings)", 
 
   it("each ring: its parts fill the eaten in order; the range arc only where a zone judges it", () => {
     const html = open();
-    // protein 17 g: Fiocchi 8 + Latte 9, two parts; carbs two parts; one range (protein ≥ 15)
+    // protein 17 g: Flakes 8 + Milk 9, two parts; carbs two parts; one range (protein ≥ 15)
     expect(html.match(/class="k-ring-part"/g)).toHaveLength(4);
     expect(html.match(/class="k-ring-range"/g)).toHaveLength(1);
     expect(html).toContain("≥ 15");
@@ -83,7 +83,7 @@ describe("MealBox (PAT-102; his §146: the meal's level only; W-46 the rings)", 
     );
     expect(html).not.toContain("k-ninline");
     const cells = html.match(/class="k-mcell[^"]*"/g) ?? [];
-    // the kcal a thin whole row first, as the voto's total (W-40 zone 4)
+    // the kcal a thin whole row first, as the score's total (W-40 zone 4)
     expect(cells[0]).toBe('class="k-mcell kcal wide"');
   });
 
@@ -181,7 +181,7 @@ describe("A touched ingredient lights its pieces (VIS-104 highlight, A4)", () =>
 });
 
 describe("A cibo's micros and kinds in depth (PAT-13, his §224): each origin, each number in place", () => {
-  const cibo = {
+  const food = {
     ...data,
     micros: {
       summary: "1 su 1 coperti",
@@ -205,15 +205,15 @@ describe("A cibo's micros and kinds in depth (PAT-13, his §224): each origin, e
   it("a micro's label says its origin; with a save, its number is changed where it is (Q-239 (a))", () => {
     // the micro cell picked: the skyline, its label behind a tap (Q-236 (a))
     expect(
-      renderToStaticMarkup(<Nutrients data={cibo} chips={false} focus="micro" />),
+      renderToStaticMarkup(<Nutrients data={food} chips={false} focus="micro" />),
     ).toContain("k-msky");
     const shown = renderToStaticMarkup(
-      <MicroSky micros={cibo.micros} reading="food" open />,
+      <MicroSky micros={food.micros} reading="food" open />,
     );
     expect(shown).toContain('<span class="k-korigin"> · CREA</span>');
     expect(shown).not.toContain("k-misnum");
     const editable = renderToStaticMarkup(
-      <MicroSky micros={cibo.micros} reading="food" open save={async () => null} />,
+      <MicroSky micros={food.micros} reading="food" open save={async () => null} />,
     );
     expect(editable).toContain('aria-label="Vitamina D: Modifica"');
     // a tap types it (Q-490 (A); a long press before, his §241 (e)): a button, no field until then
@@ -225,7 +225,7 @@ describe("A cibo's micros and kinds in depth (PAT-13, his §224): each origin, e
     const head = (edit: boolean) =>
       renderToStaticMarkup(
         <Nutrients
-          data={cibo}
+          data={food}
           part="main"
           chips={false}
           inline

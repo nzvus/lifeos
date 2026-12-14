@@ -1,0 +1,150 @@
+"use client";
+/**
+ * The head of the foods or the meals in the Library (VIS-110, his §226–§233, K2; kit `ListHead`):
+ * the search, then «+», which makes what the search holds — never at the list's end. Made, the
+ * list opens its own box, where every value is changed in place (PAT-13). A food: a likely
+ * duplicate is said once; digits, or the camera tile, ask the barcode under the row, whose Open
+ * Food Facts hit «Crea da qui» makes the food from its label. A meal: its name, then its first
+ * food in the search window under the row (as «+ genitore»), made with 100 g — never an empty
+ * meal, which no list shows. Undo: its box's «Elimina».
+ */
+import { useState } from "react";
+import { Glyph, ListHead } from "@lifeos/kit";
+import { LineAddRead, type ReadLines } from "@/features/add/LineAdd";
+import type { VerbServer } from "@/features/objects/use-object-verbs";
+import { food } from "@/i18n/food";
+import { CodeBand } from "./code-band";
+
+const W = food.make;
+const DIGITS = /^\d{8,14}$/;
+
+export function MakeInPlace({
+  kind,
+  make,
+  lookup,
+  query,
+  onQuery,
+  search,
+  readFoods: readFoods,
+  onMade,
+}: {
+  kind: "cibo" | "pasto";
+  make: NonNullable<VerbServer["make"]>;
+  lookup?: NonNullable<VerbServer["brand"]>["lookup"];
+  /** The list's search, held by the list (it filters the rows). */
+  query: string;
+  onQuery: (q: string) => void;
+  /** The search's placeholder. */
+  search: string;
+  /** What a meal's first food is picked from: the add's foods, read when it opens (PAT-109). */
+  readFoods?: ReadLines | undefined;
+  /** Made: the list shows its own box, open. */
+  onMade: (name: string) => void;
+}) {
+  // the name a likely duplicate was said for: Enter again on it makes it
+  const [twinSaid, setTwinSaid] = useState<string | null>(null);
+  // the barcode band under the row: shut, by the camera tile, or by digits typed
+  const [scan, setScan] = useState<{ camera: boolean; code?: string } | null>(null);
+  const [mealName, setMealName] = useState<string | null>(null);
+  const [pickError, setPickError] = useState<string | null>(null);
+  if (kind === "pasto")
+    return (
+      <ListHead
+        query={query}
+        onQuery={onQuery}
+        words={{ search, add: W.pasto, name: W.mealName }}
+        // its name kept, then its first food in the search's window under the row (as «+ genitore»)
+        onMake={async (name) => {
+          setMealName(name);
+          return false;
+        }}
+        band={
+          mealName && (
+            <div className="k-findwin">
+              {readFoods && (
+                <LineAddRead
+                  read={readFoods}
+                  search={W.first}
+                  onPick={(c) =>
+                    void make.pasto(mealName, c.id).then((r) => {
+                      if ("made" in r) {
+                        setMealName(null);
+                        onMade(r.made);
+                      } else setPickError(r.refused);
+                    })
+                  }
+                  onClose={() => setMealName(null)}
+                />
+              )}
+              {pickError && (
+                <p className="k-kinerr" role="alert">
+                  {pickError}
+                </p>
+              )}
+            </div>
+          )
+        }
+      />
+    );
+  return (
+    <ListHead
+      query={query}
+      onQuery={(q) => {
+        // a new search: a code's answer from before goes (the camera stays if open)
+        setScan((x) => (x?.camera ? { camera: true } : null));
+        onQuery(q);
+      }}
+      words={{ search, add: W.cibo, name: W.foodName }}
+      onMake={async (name) => {
+        if (lookup && DIGITS.test(name)) {
+          setScan({ camera: false, code: name });
+          return false;
+        }
+        // a name typed: a code's answer from before goes (the camera stays if open)
+        setScan((s) => (s?.camera ? { camera: true } : null));
+        const r = await make.cibo(name, twinSaid === name);
+        if ("made" in r) {
+          setScan(null);
+          onMade(r.made);
+          return null;
+        }
+        setTwinSaid(r.twin ? name : null);
+        return r.refused;
+      }}
+      {...(lookup
+        ? {
+            tiles: (
+              <button
+                type="button"
+                className="k-chip k-hchip k-bartile"
+                aria-label={W.scan}
+                aria-pressed={scan !== null}
+                onClick={() => setScan((s) => (s ? null : { camera: true }))}
+              >
+                <Glyph of={{ ui: "scan" }} decorative />
+              </button>
+            ),
+            band: scan && (
+              <CodeBand
+                key={scan.code ?? "camera"}
+                lookup={lookup}
+                startCamera={scan.camera}
+                field={false}
+                {...(scan.code ? { code: scan.code } : {})}
+                make={{
+                  label: W.fromCode,
+                  run: async (code) => {
+                    const r = await make.foodFromCode(code);
+                    if (!("made" in r)) return { ok: false, say: r.refused };
+                    setScan(null);
+                    onMade(r.made);
+                    return { ok: true, say: "" };
+                  },
+                }}
+              />
+            ),
+          }
+        : {})}
+    />
+  );
+}

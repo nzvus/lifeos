@@ -3,11 +3,21 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  // The same `@/` as tsconfig's paths.
-  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
+  // The same `@/` and `@lifeos/core/` as tsconfig's paths.
+  resolve: {
+    alias: {
+      "@lifeos/core": fileURLToPath(new URL("./packages/core/src", import.meta.url)),
+      "@": fileURLToPath(new URL("./shells/web/src", import.meta.url)),
+    },
+  },
   test: {
     environment: "node",
-    include: ["src/**/*.test.ts", "eslint/**/*.test.mjs", "scripts/**/*.test.mjs"],
+    include: [
+      "packages/core/src/**/*.test.ts",
+      "shells/web/src/**/*.test.ts",
+      "eslint/**/*.test.mjs",
+      "scripts/**/*.test.mjs",
+    ],
     // As v1's: a PGlite test database takes seconds to create when CI runs every file at
     // once; 10 s timed out a beforeAll (food.test.ts, 2026-10-24).
     testTimeout: 30_000,

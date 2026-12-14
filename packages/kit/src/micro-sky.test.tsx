@@ -133,7 +133,7 @@ describe("MicroSky: the micros' skyline in every card (VIS-50; Q-236 (a), Q-249 
       "→\u00a011\u00a0mg",
       "100%",
     ]);
-    // nothing previsto: no hatch; a limit says so (W-143)
+    // nothing planned: no hatch; a limit says so (W-143)
     expect([caf!.plan, caf!.limit, fe!.limit]).toEqual([null, true, false]);
     const html = renderToStaticMarkup(<MicroSky micros={planned} reading="day" />);
     expect(html.match(/class="pl"/g)).toHaveLength(1);
@@ -191,7 +191,7 @@ describe("MicroSky: the micros' skyline in every card (VIS-50; Q-236 (a), Q-249 
     expect(html).toContain("44");
     expect(html).not.toContain("Ferro"); // none of it in this food: no cell
     expect(html).toContain("×0,75");
-    // in a pasto only shown: no field, no dotted line (W-93)
+    // in a meal only shown: no field, no dotted line (W-93)
     expect(html).not.toContain("k-misnum");
     expect(html).toContain('class="was"');
     expect(html).toContain("Patate · come mangiato");
@@ -218,7 +218,7 @@ describe("MicroSky: the micros' skyline in every card (VIS-50; Q-236 (a), Q-249 
     expect(html).toContain("75"); // folate 150 × 0,50
     expect(html).toContain("Ferro"); // the whole is the part: every cell stays
     expect(html).toContain("×0,50");
-    expect(html).toContain("k-misnum"); // on the cibo, a hold types it (W-93)
+    expect(html).toContain("k-misnum"); // on the food, a hold types it (W-93)
     expect(html).toContain("factor own");
   });
 });
@@ -229,7 +229,7 @@ describe("MicroSky: a micro he can change (Q-490 (A), PAT-13 R4, R6)", () => {
       <MicroSky micros={micros} reading="food" open save={() => Promise.resolve(null)} />,
     );
     const rows = html.split('<span class="k-msky-row').slice(1);
-    // Folati and Ferro are typed; Iodio has no key (nothing to save): no corner
+    // Folate and Iron are typed; Iodio has no key (nothing to save): no corner
     expect(rows.filter((r) => r.startsWith(" k-editable")).length).toBe(2);
     expect(rows.filter((r) => r.includes("k-misnum")).length).toBe(2);
     expect(html).toContain('class="k-misnum k-tap"');

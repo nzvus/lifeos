@@ -69,8 +69,8 @@ describe("ShutBox and SHUT_ROW (PAT-109, PAT-110 the rows: one shut row for the 
     [...html.matchAll(/class="([^"]*)"/g)].map((m) => m[1]).join(" | ");
   it("draws what the Elenco's PlanBox draws shut, class for class", () => {
     const shut = renderToStaticMarkup(<ShutBox entry={judged} />);
-    const elenco = renderToStaticMarkup(<PlanBox {...SHUT_ROW} entry={judged} />);
-    expect(classes(shut)).toBe(classes(elenco));
+    const library = renderToStaticMarkup(<PlanBox {...SHUT_ROW} entry={judged} />);
+    expect(classes(shut)).toBe(classes(library));
   });
 });
 

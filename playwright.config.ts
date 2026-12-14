@@ -35,12 +35,12 @@ export default defineConfig({
     },
   })),
   webServer: {
-    command: `rm -rf .pglite-e2e && npx next build && npx next start -p ${PORT}`,
+    command: `rm -rf .pglite-e2e && npx next build shells/web && npx next start shells/web -p ${PORT}`,
     url: `http://localhost:${PORT}/sign-in`,
     timeout: 300_000,
     reuseExistingServer: false,
     env: {
-      V2_PGLITE_DIR: ".pglite-e2e",
+      PGLITE_DIR: ".pglite-e2e",
       BETTER_AUTH_SECRET: "e2e-secret-only-for-the-kit-photos-0123456789",
       BETTER_AUTH_URL: `http://localhost:${PORT}`,
       ALLOW_SIGNUP: "true",

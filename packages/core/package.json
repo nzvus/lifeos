@@ -1,0 +1,15 @@
+{
+  "name": "@lifeos/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "lifeos's domain (ADR-0001): the model, the engines, the repositories; plain TypeScript, no framework. Imported as `@lifeos/core/<path>` through tsconfig's paths (and Vitest's alias), never built.",
+  "dependencies": {
+    "@electric-sql/pglite": "0.5.8",
+    "better-auth": "1.7.6",
+    "big.js": "7.0.1",
+    "drizzle-orm": "0.45.3",
+    "pg": "8.23.0",
+    "zod": "4.6.5"
+  }
+}

@@ -10,7 +10,7 @@
  * (which chips on, which key first). What he picks (the key, its way, the chips) is the caller's
  * to keep (`picked` + `onPicked`, his settings' `lists.<place>`, PAT-110 with Q-288 (a)); the
  * search and the «+10» start fresh. The kit knows no type (PAT-81): rows, chips, keys and words
- * are the caller's. Extracted from `AddTile` (head, type chips, results), the Elenco's head
+ * are the caller's. Extracted from `AddTile` (head, type chips, results), the Library's head
  * (`ListHead`) and `SortChips` (MOD-66 slice 4); no caller swapped yet (stop B first).
  */
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
@@ -100,7 +100,7 @@ export function Collection<T extends CollectionItem>({
   /** A band under the head (the barcode's answer). */
   band?: ReactNode;
   /**
-   * The place's own head in place of `ListHead` (the Elenco's, with its barcode): it is given the
+   * The place's own head in place of `ListHead` (the Library's, with its barcode): it is given the
    * search, held here or by the caller (`query` + `onQuery`).
    */
   head?: (q: { query: string; onQuery: (q: string) => void }) => ReactNode;

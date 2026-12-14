@@ -17,8 +17,8 @@ export async function measureEdits() {
   // `.k-tap`: a fact's tile, changed on its tap (R6)
   const TAP =
     "button.k-btn.act.icon.note, button.k-iamount, button.k-misnum.k-tap, .k-iname.k-editable";
-  // a riga's marca · confezione opens one row under it — his pick (Q-409 (c), W-145 «preferisco
-  // sotto»): the one edit that may move what is below, by one row of the Elenco's tiles at most
+  // a line's brand · confezione opens one row under it — his pick (Q-409 (c), W-145 «preferisco
+  // sotto»): the one edit that may move what is below, by one row of the Library's tiles at most
   const UNDER = ".k-iname.k-editable";
   const ROW = 36;
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));

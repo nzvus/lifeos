@@ -1,0 +1,108 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { Progress } from "./Progress";
+
+describe("Andamento: the tile is the instrument, with levels (VIS-70, VIS-102, VIS-111; §259)", () => {
+  const d = {
+    fam: "fam-habit",
+    name: "Creatina",
+    value: "61",
+    unit: "%",
+    say: "piene tra 6 giorni",
+    levels: [
+      {
+        name: "scorte",
+        panels: [
+          { p: "tank" as const, level: 0.61, history: [0.3, 0.61], fullLabel: "piene" },
+        ],
+      },
+      {
+        name: "prese",
+        panels: [{ p: "facts" as const, facts: [{ v: "7 su 14", w: "prese" }] }],
+      },
+    ],
+  };
+  it("level 0: its ground, its words said once for a screen reader with the next level", () => {
+    const h = renderToStaticMarkup(<Progress d={d} />);
+    expect(h).toContain("Creatina: 61 %, piene tra 6 giorni. scorte: tocca per prese");
+    expect(h).toContain("height:61%");
+    expect(h).not.toContain("k-at-facts");
+  });
+
+  it("its value in parts (a night's bed and wake, Q-387 (a)): each tapped part a button, read; untapped, plain", () => {
+    const night = {
+      ...d,
+      value: "00:43–08:44",
+      parts: [
+        { text: "00:43", label: "A letto", onTap: () => {} },
+        { text: "08:44", label: "Sveglia", onTap: () => {}, open: true },
+      ],
+    };
+    const h = renderToStaticMarkup(<Progress d={night} />);
+    // each end its own cell, no dash; the one whose clock is open says so (Q-494 (B), W-126)
+    expect(h).toContain("k-chead-val ends");
+    expect(h.match(/k-chead-val ends">(.*?)<\/b>/)![1]).not.toContain("–");
+    expect(h).toMatch(/aria-label="A letto 00:43" aria-expanded="false"/);
+    expect(h).toMatch(/aria-label="Sveglia 08:44" aria-expanded="true"/);
+    expect(h).toContain('aria-label="A letto 00:43"');
+    expect(h).toContain('aria-label="Sveglia 08:44"');
+    expect(h).not.toContain('class="k-chead" aria-hidden');
+    const read = renderToStaticMarkup(
+      <Progress
+        d={{
+          ...night,
+          parts: night.parts.map((p) => ({ text: p.text, label: p.label })),
+        }}
+      />,
+    );
+    expect(read).not.toContain('<button type="button" class="k-misnum"');
+    expect(read).toContain("08:44");
+    expect(read).toContain("00:43–08:44");
+    expect(read).not.toContain(" ends");
+    expect(read).toContain('class="k-chead" aria-hidden="true"');
+  });
+
+  it("no level (W-120): its head alone, the value's tile its bar, nothing to tap", () => {
+    const h = renderToStaticMarkup(<Progress d={{ ...d, fill: 0.61, levels: [] }} />);
+    expect(h).toContain("k-chead-val fill");
+    expect(h).toContain("k-sfact-liquid");
+    expect(h).toContain("width:61%");
+    expect(h).not.toContain("k-at-hit");
+    expect(h).not.toContain("k-at ");
+  });
+
+  it("the week's glasses: today marked by its day, what is due by now dashed, the usual a dotted line with its word (§290)", () => {
+    const h = renderToStaticMarkup(
+      <Progress
+        d={{
+          fam: "fam-drink",
+          name: "Ne mancano",
+          value: "1",
+          unit: "l",
+          say: "",
+          levels: [
+            {
+              name: "la settimana",
+              panels: [
+                {
+                  p: "glasses" as const,
+                  days: [
+                    { d: "L", share: 1.2 },
+                    { d: "M", share: 0.5, today: true, plan: 0.6 },
+                    { d: "M", share: 0 },
+                  ],
+                  usual: 0.9,
+                  usualWord: "media",
+                },
+              ],
+            },
+          ],
+        }}
+      />,
+    );
+    expect(h.match(/class="glass today"/g)).toHaveLength(1);
+    expect(h).toContain('class="plan" style="bottom:60%"');
+    expect(h).toContain('class="mean" style="bottom:90%"');
+    expect(h).toContain(">media<");
+  });
+});

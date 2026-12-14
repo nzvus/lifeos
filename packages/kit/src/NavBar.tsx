@@ -1,7 +1,7 @@
 /**
- * NavBar (ADR-0063, PAT-01) — the five places by action, Oggi in the middle, the
- * current one with the tick: prepare on the left (Elenco, Piano), learn on the
- * right (Andamento, Obiettivi). No ⊕ (PAT-01, Q-58 (a)): everything is added where it
+ * NavBar (ADR-0063, PAT-01) — the five places by action, Today in the middle, the
+ * current one with the tick: prepare on the left (Library, Piano), learn on the
+ * right (Progress, Goals). No ⊕ (PAT-01, Q-58 (a)): everything is added where it
  * will show. Hrefs are the app's, passed in once. The areas (`AREAS`) are no
  * longer places: an area is a filter (PAT-95).
  */
@@ -34,7 +34,7 @@ export function NavBar({
   active,
   hrefs,
 }: {
-  /** Null on a page of no place (Profilo, the kit): no tick. */
+  /** Null on a page of no place (Profile, the kit): no tick. */
   active: Place | null;
   hrefs: Record<Place, string>;
 }) {
@@ -58,7 +58,7 @@ export function NavBar({
   );
 }
 
-/** «Tutto» is Oggi's key: every area. */
+/** «Tutto» is Today's key: every area. */
 const FILTER: [Area, string][] = [
   ["oggi", "Tutto"],
   ["cibo", "Cibo"],

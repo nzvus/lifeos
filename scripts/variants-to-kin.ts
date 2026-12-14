@@ -1,18 +1,18 @@
 /**
- * His old «varianti» of a pasto become **figli** (his 27 Nov, §333, R-333; Q-60 (a) by his «yc»:
- * «adesso esistono genitori e figli, non "versioni"»). Each pasto whose parent is a pasto
+ * His old «varianti» of a meal become **children** (his 27 Nov, §333, R-333; Q-60 (a) by his «yc»:
+ * «adesso esistono genitori e figli, non "versioni"»). Each meal whose parent is a meal
  * (ADR-0060's variant) gets the lines `variantAsKin` gives — the base × 1 and what it adds, or its
  * resolved lines when it removes or lowers a food — its parent link cleared and its base kept as
- * «parti da» (`based_on`). The foods each counts are checked equal before and after, pasto by
- * pasto; any difference stops the run. Nothing he logged changes (a voce keeps its own lines).
+ * «parti da» (`based_on`). The foods each counts are checked equal before and after, meal by
+ * meal; any difference stops the run. Nothing he logged changes (an entry keeps its own lines).
  * Dry run by default: it prints what it would write; --write writes it, in one transaction.
  * Running it twice writes nothing the second time.
  *
  *   npm run variants:kin -- --email <email> [--write]
  */
 import { and, eq, inArray, isNull } from "drizzle-orm";
-import { createDb, createLocalDb } from "../src/core/db/client";
-import { catalogItems, catalogParts } from "../src/core/db/schema";
+import { createDb, createLocalDb } from "../packages/core/src/db/client";
+import { catalogItems, catalogParts } from "../packages/core/src/db/schema";
 import {
   expandParts,
   lineKey,
@@ -20,9 +20,9 @@ import {
   variantsToKin,
   type FamilyItem,
   type Part,
-} from "../src/core/catalog/family";
-import { ownerByEmailForLocalScript } from "../src/core/identity/local-admin";
-import { ownedBy } from "../src/core/identity/owner";
+} from "../packages/core/src/catalog/family";
+import { ownerByEmailForLocalScript } from "../packages/core/src/identity/local-admin";
+import { ownedBy } from "../packages/core/src/identity/owner";
 
 const args = process.argv.slice(2);
 const at = args.indexOf("--email");
@@ -34,11 +34,11 @@ if (!email) {
 }
 const db = process.env.DATABASE_URL
   ? createDb(process.env.DATABASE_URL)
-  : process.env.V2_PGLITE_DIR
-    ? await createLocalDb(process.env.V2_PGLITE_DIR)
+  : process.env.PGLITE_DIR
+    ? await createLocalDb(process.env.PGLITE_DIR)
     : null;
 if (!db) {
-  console.error("set DATABASE_URL or V2_PGLITE_DIR (.env.local)");
+  console.error("set DATABASE_URL or PGLITE_DIR (.env.local)");
   process.exit(2);
 }
 const owner = await ownerByEmailForLocalScript(db, email);
@@ -47,7 +47,7 @@ if (!owner) {
   process.exit(1);
 }
 
-const pasti = await db
+const meals = await db
   .select({
     id: catalogItems.id,
     name: catalogItems.name,
@@ -62,9 +62,9 @@ const pasti = await db
     ),
   );
 const items = new Map<string, FamilyItem>(
-  pasti.map((p) => [p.id, { id: p.id, catalog: "recipe", parentId: p.parentId }]),
+  meals.map((p) => [p.id, { id: p.id, catalog: "recipe", parentId: p.parentId }]),
 );
-const rows = pasti.length
+const rows = meals.length
   ? await db
       .select()
       .from(catalogParts)
@@ -73,7 +73,7 @@ const rows = pasti.length
           ownedBy(catalogParts, owner),
           inArray(
             catalogParts.itemId,
-            pasti.map((p) => p.id),
+            meals.map((p) => p.id),
           ),
         ),
       )
@@ -104,9 +104,9 @@ const named = new Map(
     : []
   ).map((x) => [x.id, x.name]),
 );
-const name = (id: string) => pasti.find((p) => p.id === id)?.name ?? named.get(id) ?? id;
+const name = (id: string) => meals.find((p) => p.id === id)?.name ?? named.get(id) ?? id;
 
-// What each pasto counts today, its variants resolved (the reading before the change).
+// What each meal counts today, its variants resolved (the reading before the change).
 const before = (id: string) =>
   expandParts(id, (x) => (items.has(x) ? resolveParts(x, items, partsOf) : null));
 const totals = (ps: readonly Part[]) =>
@@ -115,9 +115,9 @@ const totals = (ps: readonly Part[]) =>
 // Every conversion from the state before any write, so a chain reads its old bases.
 const plans = variantsToKin(items, partsOf).map((x) => ({
   ...x,
-  v: pasti.find((p) => p.id === x.id)!,
+  v: meals.find((p) => p.id === x.id)!,
 }));
-// After: no parent links, each converted pasto its new lines.
+// After: no parent links, each converted meal its new lines.
 const after = new Map(own);
 for (const p of plans) after.set(p.v.id, p.lines);
 const expandedAfter = (id: string) =>
@@ -130,7 +130,7 @@ for (const p of plans) {
   const keys = new Set([...Object.keys(was), ...Object.keys(now)]);
   const off = [...keys].filter((k) => Math.abs((was[k] ?? 0) - (now[k] ?? 0)) > 0.001);
   console.log(
-    `${p.figlio ? "figlio" : "own lines"} · ${p.v.name} (of ${name(p.v.parentId!)}): ` +
+    `${p.child ? "figlio" : "own lines"} · ${p.v.name} (of ${name(p.v.parentId!)}): ` +
       p.lines
         .map((l) => name(l.partItemId) + " " + (l.quantity ?? "") + (l.unit ?? ""))
         .join(", ") +
@@ -138,8 +138,8 @@ for (const p of plans) {
   );
   if (off.length) bad++;
 }
-// The other pasti must count the same too (one may hold a variant as a line).
-for (const p of pasti) {
+// The other meals must count the same too (one may hold a variant as a line).
+for (const p of meals) {
   if (plans.some((x) => x.v.id === p.id)) continue;
   const was = totals(before(p.id));
   const now = totals(expandedAfter(p.id));

@@ -1,5 +1,5 @@
 /**
- * The generic Composer's lines (PAT-62, PAT-14): what he is composing (a pasto's foods, a
+ * The generic Composer's lines (PAT-62, PAT-14): what he is composing (a meal's foods, a
  * session's exercises), each one object with a quantity in its unit. Adding an object already
  * there adds nothing (its stepper is the place to change it); the posted form is read back as
  * typed numbers, a line without a valid quantity being an error to show, never a guess.
@@ -59,7 +59,7 @@ export function moveLine<L extends ComposerLineData>(
   return out;
 }
 
-/** The posted lines of a composer without quantities (a scheda's exercises): keys in order. */
+/** The posted lines of a composer without quantities (a routine's exercises): keys in order. */
 export function readOrder(get: (name: string) => string | null): string[] {
   const keys: string[] = [];
   for (let i = 0; ; i++) {

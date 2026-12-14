@@ -28,14 +28,14 @@ ERR, WARN = "ERROR", "WARN"
 
 
 def route_of(app, file):
-    """`src/app/(app)/oggi/[[...day]]/page.tsx` -> `/oggi/[[...day]]` (a group folder is no segment)."""
+    """`shells/web/src/app/(app)/oggi/[[...day]]/page.tsx` -> `/oggi/[[...day]]` (a group folder is no segment)."""
     parts = [p for p in file.parent.relative_to(app).parts if not (p.startswith("(") and p.endswith(")"))]
     return "/" + "/".join(parts)
 
 
 def items(root):
     """The ids the code holds now: `page:<route>`, `route:<route>`, `action:<file>#<name>`."""
-    found, app, src = set(), root / "src" / "app", root / "src"
+    found, app, src = set(), root / "shells/web/src/app", root / "shells/web/src"  # actions: the web shell
     if app.exists():
         found |= {f"page:{route_of(app, f)}" for f in app.rglob("page.tsx")}
         found |= {f"route:{route_of(app, f)}" for f in app.rglob("route.ts")}

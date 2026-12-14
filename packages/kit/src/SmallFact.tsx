@@ -1,17 +1,17 @@
 "use client";
 /**
  * SmallFact — the day's small facts side by side, each one thin line (his 2 Dec, Q-241 (a): «molto
- * molto più sottili») (W-47 round 6, his 2 Dec): sonno the 24-hour
- * circle (Apple's sleep clock, his «preferivo il cerchio»), creatina only its fill (his «deve solo
+ * molto più sottili») (W-47 round 6, his 2 Dec): sleep the 24-hour
+ * circle (Apple's sleep clock, his «preferivo il cerchio»), creatine only its fill (his «deve solo
  * dimostrare un riempimento»), each a number and its word. A tap grows one in place: it takes the
  * full row and the other moves under it at full width, never a half-empty row (fault 1). Grown,
- * each is a time chart under the one head (Q-250 (a)): sonno its `Andamento` of nights, creatina,
+ * each is a time chart under the one head (Q-250 (a)): sleep its `Progress` of nights, creatine,
  * the goal and the cost their `Trend`. Shut with a chart, as A (his §8): the number and its arrow
  * coloured, the chart in its chip. One piece in the day's card and the timeline (rule 01).
  */
 import { Trend, type TrendData } from "./Trend";
 import { useState } from "react";
-import { Andamento, type AndamentoData } from "./Andamento";
+import { Progress, type ProgressData } from "./Progress";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
 import { priceBackground } from "./IngredientTable";
@@ -34,17 +34,17 @@ export type FactDraw =
 export type SmallFactData = {
   key: string;
   draw: FactDraw;
-  /** Its icon at the line's head (sonno has its dial instead). */
+  /** Its icon at the line's head (sleep has its dial instead). */
   glyph?: GlyphOf;
   /** The number and its word, at rest. */
   v: string;
   w: string;
-  /** Grown: its andamento (sonno, with its words)… */
-  at?: AndamentoData;
-  /** …or its days on the time charts' one base (creatina, peso, costo; Q-250 (a)). None of
+  /** Grown: its progress (sleep, with its words)… */
+  at?: ProgressData;
+  /** …or its days on the time charts' one base (creatine, weight, cost; Q-250 (a)). None of
    * the two, it does not grow. */
   trend?: TrendData;
-  /** Shut only: its chip when it grows into an andamento (sonno's nights, his Q-251 (a)). */
+  /** Shut only: its chip when it grows into a progress (sleep's nights, his Q-251 (a)). */
   spark?: TrendData;
   /** No chart: a switch of its box (the € tile, Q-237 (a)): on, it lights what makes it. */
   press?: { on: boolean; set: (on: boolean) => void };
@@ -91,7 +91,7 @@ export function SleepDial({ s }: { s: Extract<FactDraw, { kind: "dial" }> }) {
 
 function Shut({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
   const fill = f.draw.kind === "fill";
-  // its chip: its trend's, or its own when it grows into an andamento (sonno, his Q-251 (a))
+  // its chip: its trend's, or its own when it grows into a progress (sleep, his Q-251 (a))
   const chart = f.trend ?? f.spark;
   const ic =
     f.glyph && (f.draw.kind !== "dial" || chart) ? (
@@ -236,7 +236,7 @@ function Grown({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
   // its words in its head (Q-250 (a)), no text tile of its own: a tap anywhere shuts it
   return (
     <div className="k-sfact-grown" onClick={onTap}>
-      <Andamento d={f.at} wide />
+      <Progress d={f.at} wide />
     </div>
   );
 }

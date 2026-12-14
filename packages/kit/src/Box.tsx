@@ -16,7 +16,7 @@ import type { ReactNode } from "react";
 import { Glyph } from "./Glyph";
 import { HoldHead } from "./HoldHead";
 import type { GlyphOf } from "./glyph";
-import { Voto, VotoBars, type CriteriaData } from "./Voto";
+import { Score, ScoreBars, type CriteriaData } from "./Score";
 import { F, MET, PART, type State } from "./format";
 
 export type BoxEntry = {
@@ -33,7 +33,7 @@ export type BoxEntry = {
   faded?: boolean;
   /**
    * Its mark in a list (PAT-110, his W-78, W-79; Q-314 (a)): `fav`, a star on the icon's free
-   * corner, taking no room; `away`, the shut row dimmed, its voto still in colour. The words
+   * corner, taking no room; `away`, the shut row dimmed, its score still in colour. The words
    * are the caller's (`markLabel`): never a mark alone (VIS-20). `bin`, an archived thing
    * (Q-465 (D1), MOD-20): dimmed as `away`, the bin in the star's place.
    */
@@ -48,7 +48,7 @@ export type BoxEntry = {
   href?: string;
   hrefLabel?: string;
   /**
-   * Open, its name goes to that thing in the Elenco (his §160, §210); the box then shuts from its
+   * Open, its name goes to that thing in the Library (his §160, §210); the box then shuts from its
    * band's moment tiles. Without a band the name keeps shutting it.
    */
   nameHref?: string;
@@ -74,7 +74,7 @@ export type BoxBand = {
   label: string;
   done: boolean;
   tick: string;
-  /** None: no tick tile, the word takes its room (a previsto's key is on its rail, PAT-15). */
+  /** None: no tick tile, the word takes its room (a planned's key is on its rail, PAT-15). */
   onTick?: () => void;
 };
 
@@ -88,8 +88,8 @@ export type BoxDoor = {
 };
 
 /**
- * A previsto's one key, on its rail (PAT-15, VIS-60; his 5 Dec «tile fantasma»): a ring on the
- * bar under the hour, its mark saying what the tap does — a tick marks it fatto, a play starts
+ * A planned's one key, on its rail (PAT-15, VIS-60; his 5 Dec «tile fantasma»): a ring on the
+ * bar under the hour, its mark saying what the tap does — a tick marks it done, a play starts
  * it. It takes no room and changes no tile; with «Orari» on it is the type's own dashed ring.
  */
 export type RailKey = { mark: "tick" | "play"; label: string; onClick: () => void };
@@ -117,7 +117,7 @@ export function Box({
   verbs,
   door = null,
   onDoor,
-  votoElsewhere = false,
+  scoreElsewhere: scoreElsewhere = false,
   bands = false,
   lead = true,
   band: boxBand,
@@ -146,18 +146,18 @@ export function Box({
   verbs?: ReactNode;
   door?: string | null;
   onDoor?: (key: string) => void;
-  /** Open, the caller draws the voto in its own zone (PlanBox, PAT-102 zone 3), not here. */
-  votoElsewhere?: boolean;
+  /** Open, the caller draws the score in its own zone (PlanBox, PAT-102 zone 3), not here. */
+  scoreElsewhere?: boolean;
   /** Drawn in bands (his §169): each zone a full-width band, a hairline between, no inner frames. */
   bands?: boolean;
   /**
    * Its icon in the head: only where it tells things apart (a day's timeline, a mixed list); in a
    * list of one type it says nothing and goes (his §178, VIS-30). «shut»: only while shut — an
-   * Elenco row, its icon telling the things apart shut, the title alone open (his 27 Nov).
+   * Library row, its icon telling the things apart shut, the title alone open (his 27 Nov).
    */
   lead?: boolean | "shut";
   /**
-   * Open, a band over the head in its colours (his §205: a day's meal is the Elenco's box with
+   * Open, a band over the head in its colours (his §205: a day's meal is the Library's box with
    * one band on top): the icon, its moment's word, a tick to mark it done or not.
    */
   band?: BoxBand;
@@ -169,7 +169,7 @@ export function Box({
    * lateralmente nella timeline»): the caller opens its clock; wins over `onRail` (VIS-60).
    */
   onTime?: () => void;
-  /** A previsto's key on its rail: tick or play (PAT-15). */
+  /** A planned's key on its rail: tick or play (PAT-15). */
   railKey?: RailKey;
 }) {
   const levels = doors !== undefined;
@@ -178,20 +178,20 @@ export function Box({
   // The score (UI-75, decided 30 Oct combining the developer's picks): the skyline
   // without a frame, each column as wide as its weight, as full as its score and in
   // its band's colour (the ruler's zones), beside the number and its word.
-  // The head's mini voto only while shut: open, the voto is shown in full (his §161).
+  // The head's mini score only while shut: open, the score is shown in full (his §161).
   const sc = e.score && e.score.parts.length > 0 && !dense && !expanded ? e.score : null;
-  const chip = sc ? <MiniVoto score={sc} /> : null;
-  // No line under the head for the score: «è costata di più» is read from the voto and its
+  const chip = sc ? <MiniScore score={sc} /> : null;
+  // No line under the head for the score: «è costata di più» is read from the score and its
   // rulers (his 15 Nov: «non mi serve, lo posso vedere dai voti»; VIS-43 changed).
-  // Open: the voto's criteria as one bar of 100 points (his pick of 19 Nov, VIS-43).
+  // Open: the score's criteria as one bar of 100 points (his pick of 19 Nov, VIS-43).
   const parts =
     e.score && e.score.value !== null ? (
-      // every voto's criterion can be picked, with what it measures and against what (his §298)
-      <Voto data={e.score} planned={!!e.planned} />
+      // every score's criterion can be picked, with what it measures and against what (his §298)
+      <Score data={e.score} planned={!!e.planned} />
     ) : null;
   const allDoors: BoxDoor[] = levels
     ? [
-        // No «Voto» door: open, the voto is always shown in full (his §161, VIS-43).
+        // No «Voto» door: open, the score is always shown in full (his §161, VIS-43).
         ...doors,
       ]
     : [];
@@ -267,8 +267,8 @@ export function Box({
         {actButtons}
       </div>
     ) : null;
-  // The shut row's voto: the mini skyline and its number over it, see-through (his §185).
-  const miniVoto = dense && !expanded && e.score ? <RowVoto score={e.score} /> : null;
+  // The shut row's score: the mini skyline and its number over it, see-through (his §185).
+  const miniScore = dense && !expanded && e.score ? <RowScore score={e.score} /> : null;
   return (
     <div
       className={
@@ -420,7 +420,7 @@ export function Box({
               )}
             <div className="k-line g1">
               {expanded && boxBand && e.nameHref ? (
-                // open on the day, its name goes to it in the Elenco (his §160, §210)
+                // open on the day, its name goes to it in the Library (his §160, §210)
                 <a className="k-head k-namego" href={e.nameHref}>
                   {headInner}
                 </a>
@@ -469,7 +469,7 @@ export function Box({
               )}
               {(headActs.length > 0 || (dense && e.score && !expanded)) && (
                 <span className="k-trail">
-                  {miniVoto}
+                  {miniScore}
                   {headActs.map((a) => (
                     <button
                       key={a.label}
@@ -486,7 +486,7 @@ export function Box({
             </div>
             {!shut && e.meta && <span className="k-meta k-sub">{e.meta}</span>}
           </div>
-          {expanded && !votoElsewhere && parts}
+          {expanded && !scoreElsewhere && parts}
           {shut && e.strip && e.strip.length > 0 && (
             // Closed: one line and its strip (for a meal, where its energy comes from).
             <div className="k-ribbon k-lvstrip">
@@ -655,11 +655,11 @@ function HeadValue({ v }: { v: string | undefined }) {
 }
 
 /**
- * A voto small (VIS-43 → VIS-113's shut state): the bars strip on the one zoom and the number in
+ * A score small (VIS-43 → VIS-113's shut state): the bars strip on the one zoom and the number in
  * its band's colour, no word (his 13 and 15 Nov, PAT-98) — the word in the label for a screen
- * reader. A shut row's in the Elenco and the day; an ingrediente row's in a pasto (Q-184 (a)).
+ * reader. A shut row's in the Library and the day; an ingredient row's in a meal (Q-184 (a)).
  */
-export function MiniVoto({ score: sc }: { score: CriteriaData }) {
+export function MiniScore({ score: sc }: { score: CriteriaData }) {
   const judged = F.judge(sc.value ?? undefined);
   return (
     <span
@@ -675,7 +675,7 @@ export function MiniVoto({ score: sc }: { score: CriteriaData }) {
       }
     >
       <span className="k-vsky" aria-hidden="true">
-        <VotoBars parts={sc.parts} W={60} H={30} small />
+        <ScoreBars parts={sc.parts} W={60} H={30} small />
       </span>
       <span className="n" aria-hidden="true">
         <b style={{ color: judged.tone }}>{sc.value}</b>
@@ -685,17 +685,17 @@ export function MiniVoto({ score: sc }: { score: CriteriaData }) {
 }
 
 /**
- * A shut row's voto (his §185; VIS-43): the mini skyline and its number over it, see-through, in
- * its band's colour — the same tile in the Elenco's and the day's shut rows and on an ingrediente
+ * A shut row's score (his §185; VIS-43): the mini skyline and its number over it, see-through, in
+ * its band's colour — the same tile in the Library's and the day's shut rows and on an ingredient
  * row's tile that opens it (his 1 Dec: «metti le stesse tile… col voto in trasparenza sulle barre»).
  */
-export function RowVoto({ score }: { score: CriteriaData }) {
+export function RowScore({ score }: { score: CriteriaData }) {
   return (
     <>
       {score.parts.length > 0 && (
         // A row's score: the board's mini skyline, beside its value.
         <span className="k-sky mini" aria-hidden="true">
-          <VotoBars parts={score.parts} W={60} H={30} small />
+          <ScoreBars parts={score.parts} W={60} H={30} small />
         </span>
       )}
       {score.value !== null && (

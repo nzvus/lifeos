@@ -1,7 +1,7 @@
 "use client";
 /**
- * VariantRow (PAT-103, ADR-0055; his §197): a thing's variants he picks — a cibo's marche — as one
- * sideways row of tiles in the box, in place of the kin rows (a cibo has no parents). «+» first,
+ * VariantRow (PAT-103, ADR-0055; his §197): a thing's variants he picks — a food's brands — as one
+ * sideways row of tiles in the box, in place of the kin rows (a food has no parents). «+» first,
  * as small as a chip; then a tile per variant, its name and a short value (€/kg), the one on in
  * its colour; a tap on another redraws the box with it. «+» opens a name field in the row
  * itself: Enter (or leaving it) makes the new one, Esc puts the «+» back; a refusal is written
@@ -9,7 +9,7 @@
  * dato», «come per i titoli», PAT-13) is a field with its name where it was: Enter or leaving
  * renames it through `onRename`, Esc puts it back; a tap still picks. Held, a tile that can go
  * has its bin beside its field, the two in one frame of its colour (Q-463 (M1), Q-461 (A); his
- * W-163 «Non si possono eliminare singole marche o singole porzioni»): a marca's name and its
+ * W-163 «Non si possono eliminare singole marche o singole porzioni»): a brand's name and its
  * bin; a confezione's grams typed in its place, its price as it is, its bin. The kit knows no
  * type (PAT-81): words and callbacks come from the caller.
  */
@@ -19,7 +19,7 @@ import { F } from "./format";
 import { useHold } from "./hold";
 import { useNaming } from "./ListHead";
 import { Glyph } from "./Glyph";
-import { MisuraNumber } from "./MisuraNumber";
+import { MeasureNumber } from "./MeasureNumber";
 import { WORDS } from "./words";
 
 export type VariantTile = {
@@ -29,7 +29,7 @@ export type VariantTile = {
   /** A long press renames it: a refusal to show, or null (his §311). */
   onRename?: (name: string) => Promise<string | null>;
   /**
-   * Its own colour (his 30 Nov and 1 Dec: a colour per marca, a shade of it per confezione):
+   * Its own colour (his 30 Nov and 1 Dec: a colour per brand, a shade of it per confezione):
    * its stripe, and its fill when on. A CSS colour from the caller (PAT-81).
    */
   tint?: string;
@@ -69,7 +69,7 @@ export type VariantTile = {
 };
 
 type TileOwn = "key" | "label" | "meta" | "onRename" | "onRemove" | "tint" | "planned";
-/** A thing's own tile out of a larger variant (a box's marca): only what the row draws. */
+/** A thing's own tile out of a larger variant (a box's brand): only what the row draws. */
 export const variantTile = (x: Pick<VariantTile, TileOwn>): VariantTile => ({
   key: x.key,
   label: x.label,
@@ -246,7 +246,7 @@ export function VariantChip({
           className={"k-chip k-hchip k-kin k-variantprice k-editable" + (on ? " on" : "")}
           {...(v.tint ? { style: { "--kin": v.tint } as CSSProperties } : {})}
         >
-          <MisuraNumber
+          <MeasureNumber
             value={v.edit.value}
             label={v.edit.label}
             save={v.edit.save}
@@ -260,7 +260,7 @@ export function VariantChip({
     );
   if (editing && v.edit)
     return (
-      <MisuraNumber {...v.edit} shown={null} open onDone={() => setEditing(false)} />
+      <MeasureNumber {...v.edit} shown={null} open onDone={() => setEditing(false)} />
     );
   if (editing) {
     const name = v.onRename ? (
@@ -327,7 +327,7 @@ export function VariantRow({
   onAdd?: (name: string) => Promise<string | null>;
   /** The row's name, its «+», the name field's placeholder; `rename` names a held tile's field. */
   words: { row: string; add: string; name: string; rename?: string };
-  /** What the row holds, its «+»'s icon: a marca a tag, a confezione the box (W-40 zone 2). */
+  /** What the row holds, its «+»'s icon: a brand a tag, a confezione the box (W-40 zone 2). */
   kind?: "brands" | "packs";
 }) {
   const { naming, setNaming, busy, error, setError, make: save } = useNaming(onAdd);

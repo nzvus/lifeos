@@ -5,7 +5,7 @@
  * «+10» down a list, 6 then «+n» along a row, PAT-40 with W-58). Pure and type-blind (PAT-81):
  * `core/things` gives each row its facts (uses, days near now, preferito, numbers); the caller's
  * registry entry gives the keys. Replaces, as callers move onto it, `find`, `addResults`, the
- * Elenco's `listRows`, `rankNow` and the matchers of `choices.ts`, `FoodSearch`, `LinePicks`.
+ * Library's `listRows`, `rankNow` and the matchers of `choices.ts`, `FoodSearch`, `LinePicks`.
  */
 import { fold, matchScore } from "./find";
 import { listWindow } from "./list";
@@ -13,7 +13,7 @@ import { listWindow } from "./list";
 export type CollectionRow = {
   id: string;
   name: string;
-  /** The type's other declared search fields' words (aliases, a marca's brand, a barcode). */
+  /** The type's other declared search fields' words (aliases, a brand's brand, a barcode). */
   words?: readonly string[];
   /** Its type, a filter chip of its own («food», «recipe»). */
   type?: string;
@@ -26,14 +26,14 @@ export type CollectionRow = {
   days?: number;
   /** Its place among his preferiti (0 first), when it is one (MOD-67). */
   fav?: number;
-  /** Its numbers for the type's own keys (kcal, voto…); null when it has none. */
+  /** Its numbers for the type's own keys (kcal, score…); null when it has none. */
   values?: Readonly<Record<string, number | null | undefined>>;
 };
 
 export type Way = "down" | "up";
 
 /** The keys every collection knows; any other key is read from the row's `values`. */
-export const ADESSO = "adesso";
+export const NOW = "adesso";
 export const USE = "use";
 export const NAME = "name";
 export const FAV = "fav";
@@ -53,7 +53,7 @@ export function compareOn(key: string, way: Way = firstWay(key)) {
   const w = way === "down" ? 1 : -1;
   return (a: CollectionRow, b: CollectionRow): number => {
     if (key === NAME) return -w * byName(a, b);
-    if (key === ADESSO)
+    if (key === NOW)
       return (
         last(a.fav) - last(b.fav) ||
         w * ((b.near ?? 0) - (a.near ?? 0)) ||

@@ -5,7 +5,7 @@ import {
   LiveChips,
   LiveHead,
   LiveKeys,
-  LiveSerie,
+  LiveSet,
   LiveSteps,
   LiveViews,
   PairTiles,
@@ -21,7 +21,7 @@ const score = {
 describe("LiveRun (PAT-63): the live screen of round K", () => {
   it("the head (W-116): the name first, then the row voto tile, then the strip; none without a voto", () => {
     const html = renderToStaticMarkup(
-      <LiveHead name="Pull" score={score} votoLabel="Il voto: aprilo">
+      <LiveHead name="Pull" score={score} scoreLabel="Il voto: aprilo">
         <i className="strip" />
       </LiveHead>,
     );
@@ -30,7 +30,7 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
     expect(html).toContain('aria-label="Il voto: aprilo"');
     expect(html).toContain(">87<");
     const bare = renderToStaticMarkup(
-      <LiveHead votoLabel="x">
+      <LiveHead scoreLabel="x">
         <i />
       </LiveHead>,
     );
@@ -94,7 +94,7 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
 
   it("the serie: done solid and judged, to do hatched, the pausa before each a block (W-107 (8))", () => {
     const html = renderToStaticMarkup(
-      <LiveSerie
+      <LiveSet
         label="Le serie"
         lit={1}
         bars={[
@@ -131,7 +131,7 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
 
   it("his best and the keys under the plan are marks, no number added (Q-432 (a), W-161)", () => {
     const html = renderToStaticMarkup(
-      <LiveSerie
+      <LiveSet
         label="Le serie"
         lit={1}
         bars={[
@@ -155,10 +155,10 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
         ]}
       />,
     );
-    // a star filled on the serie that reached it, its outline on the one the keys are on
+    // a star filled on the set that reached it, its outline on the one the keys are on
     expect(html.match(/class="star on"/g)).toHaveLength(1);
     expect(html.match(/class="star"/g)).toHaveLength(1);
-    // the keys' bar judged as it would be; a serie on its plan carries nothing
+    // the keys' bar judged as it would be; a set on its plan carries nothing
     expect(html).toContain('class="plan keyed j-fair"');
     expect(html.match(/keyed/g)).toHaveLength(1);
     // the numbers are the same three

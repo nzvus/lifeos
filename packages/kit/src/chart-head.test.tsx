@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { Andamento } from "./Andamento";
+import { Progress } from "./Progress";
 import { ChartHead } from "./ChartHead";
 
 // Q-250 (a) and his 2 Dec: every time chart's top one row of tiles, the icon first
@@ -40,7 +40,7 @@ describe("Andamento under the one head (Q-250 (a))", () => {
     ],
   };
   it("its words in the row over its tile, its family's icon, the line a tile, the level's dots", () => {
-    const h = renderToStaticMarkup(<Andamento d={d} />);
+    const h = renderToStaticMarkup(<Progress d={d} />);
     expect(h).toMatch(
       /^<div class="k-atw fam-drink"><div class="k-chead" aria-hidden="true">/,
     );

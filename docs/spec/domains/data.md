@@ -78,7 +78,7 @@ E8, E9; `v2/schema.md`; `v2/migration.md`; `v2/dossiers/data-repair.md`; ADR-000
   > carbs, saturated > fat, weight jumping > 2 % in a day, loads doubling between sessions,
   timed sets kept only at 1.5–8 s per rep, rests from gaps capped at 10 min, nights > 14 h or
   reversed, duplicates; each change listed with old value, new value and reason, loaded only
-  after he reads it. [DATA-02, migration.md «Review»] — Today: built for v1 → v2 (`core/convert`).
+  after he reads it. [DATA-02, migration.md «Review»] — Today: not built (it lived in v1's converter, which left on 13 Dec, Q-530 (a)); the next import builds it.
 
 ## 4. Storage, isolation, migrations
 - **DT-30** Every table carries `user_id`, children included; foreign keys are composite
@@ -115,8 +115,8 @@ E8, E9; `v2/schema.md`; `v2/migration.md`; `v2/dossiers/data-repair.md`; ADR-000
   dependency order, the trash included, secrets out; a coverage test fails on a table neither
   exported nor on the commented exclusion list. CSV = a zip of one CSV per table from the same
   rows. Uploads are gzipped in the browser; the server validates the whole file before touching
-  the database. v1 files (≤ 21) go through the converter. [ADR-0052, PLAT-03, schema «Export»]
-  — Today: built (export, CSV, `core/convert/file.ts`).
+  the database. v1 files (≤ 21) are not read since 13 Dec (Q-530 (a)). [ADR-0052, PLAT-03, schema «Export»]
+  — Today: built (export, CSV, `core/account/export-file.ts`).
 - **DT-41** **Replace**: a safety copy is downloaded first, a confirmation names the counts per
   area, one transaction, new ids with references remapped, login, email and language kept.
   **Merge**: always a dry run first; identity is natural (catalog by name key, per-day records by

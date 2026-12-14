@@ -11,8 +11,8 @@ export { ICONS } from "./icons.generated";
 export { Glyph, type GlyphSize } from "./Glyph";
 export {
   Box,
-  MiniVoto,
-  RowVoto,
+  MiniScore,
+  RowScore,
   type BoxAct,
   type RailKey,
   type BoxBand,
@@ -25,7 +25,7 @@ export {
   ActionRow,
   PlanBox,
   slotDoor,
-  type PlanMisure,
+  type PlanMeasures,
   type PlanAction,
   type PlanHalves,
   type PlanSlot,
@@ -75,7 +75,7 @@ export {
   eatenStrip,
   spendStrip,
   type EnergyData,
-  type EnergyPasto,
+  type EnergyMeal,
 } from "./energy";
 export { PageSwipe, pageSwipeTo, PAGE_SWIPE_PX } from "./PageSwipe";
 export { type BoxDetails } from "./meal-doors";
@@ -96,7 +96,7 @@ export { RollText, rollAt, ROLL_SPEED, ROLL_REST } from "./RollText";
 export { List } from "./List";
 export { listWindow, LIST_WINDOW } from "./list";
 export { Chart, chartGeometry, type ChartData } from "./Chart";
-export { Andamento, type AndamentoData } from "./Andamento";
+export { Progress, type ProgressData } from "./Progress";
 export {
   Cube,
   firstCut,
@@ -109,7 +109,7 @@ export {
 export { Field, FormError, type FieldOption, type FieldProps } from "./Field";
 export { KCAL, MICRO, Nutrients } from "./Nutrients";
 export { MicroSky } from "./MicroSky";
-export { Voto, VotoBars, type CriteriaData, type CriteriaFilter } from "./Voto";
+export { Score, ScoreBars, type CriteriaData, type CriteriaFilter } from "./Score";
 export { Trend, type TrendData } from "./Trend";
 export { ChartHead, type ChartHeadValue } from "./ChartHead";
 export { Forms, type FormItem, type FormLook } from "./Forms";
@@ -136,7 +136,7 @@ export {
   matchOf,
   capOf,
   firstWay,
-  ADESSO,
+  NOW,
   USE,
   NAME,
   FAV,
@@ -194,7 +194,7 @@ export {
 } from "./Stepper";
 export { InPlace } from "./InPlace";
 export { MergeSheet } from "./MergeSheet";
-export { Elenco, type ElencoRow, type ElencoSection } from "./Elenco";
+export { Library, type LibraryRow, type LibrarySection } from "./Library";
 export { Composer, type ComposerLine } from "./Composer";
 export { Timer } from "./Timer";
 export { ClockKey, LiveFoot, LiveStrip, type LivePart } from "./Live";
@@ -204,7 +204,7 @@ export {
   LiveChips,
   LiveHead,
   LiveKeys,
-  LiveSerie,
+  LiveSet,
   LiveSteps,
   LiveViews,
   PairTiles,
@@ -221,7 +221,7 @@ export {
 export { LiveCard, type LiveCardData } from "./LiveCard";
 export { timerClock, type TimerClock, type TimerPhase } from "./timer";
 export { Capture, captureIdle, type CaptureItem } from "./Capture";
-export { Fascia, FasciaBar, Judge, scoreFascia, type FasciaRuler } from "./Fascia";
+export { Band, BandBar, Judge, scoreBand, type BandRuler } from "./Band";
 export { ContextLine } from "./ContextLine";
 export {
   addLine,
@@ -246,5 +246,5 @@ export {
   type ClockWords,
 } from "./ClockPicker";
 export { brandTint } from "./brand-tint";
-export { FestaTile, festaPieces } from "./FestaTile";
-export { StatoTiles, factorsBy, type StatoOption, type StatoTouch } from "./StatoTiles";
+export { HolidayTile, holidayPieces } from "./HolidayTile";
+export { PrepTiles, factorsBy, type PrepOption, type PrepTouch } from "./PrepTiles";

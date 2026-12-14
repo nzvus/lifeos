@@ -1,7 +1,7 @@
 /**
  * Perché? (PAT-51) and «non so» (PAT-55): the sheet behind a number is generated from its
  * metric declaration (MOD-40) — formula in words, inputs with source and confidence, coverage,
- * the fascia's source, the formula's version — never written by hand on a page. Pure.
+ * the band's source, the formula's version — never written by hand on a page. Pure.
  */
 import { WORDS } from "./words";
 
@@ -18,9 +18,9 @@ export type WhyDeclaration = {
     source?: string;
     confidence: Confidence;
   }[];
-  /** Days (or voci) with data in the window, and how many the judgement needs. */
+  /** Days (or entries) with data in the window, and how many the judgement needs. */
   coverage?: { have: number; of: number; need: number; unit: string };
-  fascia?: { words: string; source: string };
+  band?: { words: string; source: string };
   version: string;
 };
 
@@ -55,10 +55,10 @@ export function whySections(d: WhyDeclaration): WhySection[] {
         },
       ],
     });
-  if (d.fascia)
+  if (d.band)
     out.push({
-      title: WORDS.whySheet.fascia,
-      rows: [{ label: d.fascia.words, value: "", note: d.fascia.source }],
+      title: WORDS.whySheet.band,
+      rows: [{ label: d.band.words, value: "", note: d.band.source }],
     });
   out.push({ title: WORDS.whySheet.version, rows: [{ label: d.version, value: "" }] });
   return out;

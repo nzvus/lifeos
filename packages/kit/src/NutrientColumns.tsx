@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { AboutTile } from "./About";
 import { rowBefore } from "./shut-outside";
 import { Glyph } from "./Glyph";
-import { MisuraNumber } from "./MisuraNumber";
+import { MeasureNumber } from "./MeasureNumber";
 import { nutrientsL1 } from "./nutrient-rows";
 import { energyL1 } from "./energy-rows";
 import { WORDS } from "./words";
@@ -37,14 +37,14 @@ type ColumnRow = {
   about?: string | undefined;
   /** Where its number comes from, small after its name (his §224). */
   origin?: string | undefined;
-  /** The note held to type a number in it (a cibo's share of resistant starch, Q-338 (a)). */
+  /** The note held to type a number in it (a food's share of resistant starch, Q-338 (a)). */
   originEdit?: {
     value: number;
     label: string;
     own?: boolean | undefined;
     save: (n: number) => Promise<string | null>;
   } | null;
-  /** Its number changed where it is (a cibo's, his §224). */
+  /** Its number changed where it is (a food's, his §224). */
   edit?: {
     value: number;
     label: string;
@@ -63,7 +63,7 @@ function Name({ r }: { r: ColumnRow }) {
       {r.originEdit ? (
         <span className={"k-korigin" + (r.originEdit.own ? " own" : "")}>
           {" · "}
-          <MisuraNumber
+          <MeasureNumber
             value={r.originEdit.value}
             shown={r.origin}
             label={r.originEdit.label}
@@ -132,7 +132,7 @@ function SideColumns({ side, rows }: { side: string; rows: ColumnRow[] }) {
           {rows.map((r) =>
             r.edit ? (
               <span key={r.key} className="k-num b3">
-                <MisuraNumber {...r.edit} shown={r.v} />
+                <MeasureNumber {...r.edit} shown={r.v} />
               </span>
             ) : (
               <span key={r.key} className="k-num b3">
@@ -162,7 +162,7 @@ export function MacroColumns({
   m: ReturnType<typeof nutrientsL1>["macros"][number];
   save?: Save;
 }) {
-  // a cibo's box lit by a stato that moves starch: its share held to type (Q-338 (a))
+  // a food's box lit by a prep that moves starch: its share held to type (Q-338 (a))
   const share = usePartLight()?.factors?.share;
   return (
     <div className="k-stack k-kcolumns">
@@ -215,7 +215,7 @@ export function MacroColumns({
 /**
  * The kcal track (VIS-50, VIS-52; W-14): eaten as a ramp through its zones, planned hatched, the
  * spend's band, mark and bracket, the target's mark, the zones ruler. One piece for the day's
- * card and for a pasto's band (PAT-108).
+ * card and for a meal's band (PAT-108).
  */
 /** The kcal picked (his §178): where they come from, by macro and by ingredient, in kcal. */
 export function EnergyColumns({ e }: { e: NonNullable<ReturnType<typeof energyL1>> }) {

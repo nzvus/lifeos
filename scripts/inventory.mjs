@@ -2,7 +2,7 @@
 // The cleanup's table per piece (W-122, Q-386 (a)): every code file of the app and the kit, one
 // row, marked by five techniques, so «half the code, same behaviour» is measured at each slice:
 //  (a) the import graph — who imports it (kit names resolved through the kit's index);
-//  (c) the allowlist — only Oggi, Come valutiamo and the Elenco are current (rule 12): what
+//  (c) the allowlist — only Today, Come judge and the Library are current (rule 12): what
 //      their pages reach is «current»; a page a chain of links from them opens is a «door»
 //      (with its fewest taps); a page no chain reaches is «old»;
 //  (d) dead and twin code — no importer, only tests or scripts import it, jscpd's copies;
@@ -17,7 +17,8 @@ import path from "node:path";
 import ts from "typescript";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const SRC = path.join(ROOT, "src");
+const SRC = path.join(ROOT, "shells/web/src");
+const CORE = path.join(ROOT, "packages/core/src");
 const KIT = path.join(ROOT, "packages/kit/src");
 const rel = (f) => path.relative(ROOT, f).replaceAll(path.sep, "/");
 const walk = (dir) =>
@@ -27,7 +28,7 @@ const walk = (dir) =>
   });
 const isTs = (f) => /\.(ts|tsx|mts)$/.test(f) && !f.endsWith(".d.ts");
 const isTest = (f) => /\.test\.(ts|tsx)$|\/e2e\//.test(f);
-const all = [...walk(SRC), ...walk(KIT)].filter(isTs);
+const all = [...walk(SRC), ...walk(CORE), ...walk(KIT)].filter(isTs);
 const code = all.filter((f) => !isTest(f) && !f.endsWith(".generated.ts"));
 const tests = [...all.filter(isTest), ...walk(path.join(ROOT, "e2e")).filter(isTs)];
 const scripts = walk(path.join(ROOT, "scripts")).filter(isTs);
@@ -35,6 +36,8 @@ const scripts = walk(path.join(ROOT, "scripts")).filter(isTs);
 const resolve = (from, spec) => {
   let base = null;
   if (spec.startsWith("@/")) base = path.join(SRC, spec.slice(2));
+  else if (spec.startsWith("@lifeos/core/"))
+    base = path.join(CORE, spec.slice("@lifeos/core/".length));
   else if (spec.startsWith(".")) base = path.resolve(path.dirname(from), spec);
   if (!base) return null;
   for (const c of [
@@ -154,7 +157,7 @@ info.get(path.join(KIT, "index.ts")).imports.clear();
 const routeOf = (f) =>
   "/" +
   rel(f)
-    .replace(/^src\/app\//, "")
+    .replace(/^shells\/web\/src\/app\//, "")
     .replace(/\/?(page\.tsx|route\.ts)$/, "")
     .split("/")
     .filter((p) => p && !/^\(.*\)$/.test(p))
@@ -186,7 +189,7 @@ const linkMatches = (link, route) => {
   return go(0, 0);
 };
 
-// The allowlist (rule 12; PRD-55): Oggi, Come valutiamo, the Elenco — under /oggi and /[area].
+// The allowlist (rule 12; PRD-55): Today, Come judge, the Library — under /oggi and /[area].
 const CURRENT = [
   "/oggi/[[...day]]",
   "/[area]/[[...day]]",
@@ -299,7 +302,8 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "inv-"));
 execFileSync(
   path.join(ROOT, "node_modules/.bin/jscpd"),
   [
-    "src",
+    "packages/core/src",
+    "shells/web/src",
     "packages/kit/src",
     "--format",
     "typescript,tsx",
@@ -342,7 +346,10 @@ const statusOf = (f) => {
   return "dead";
 };
 const zone = (f) => {
-  const r = rel(f);
+  // zones named as before step 2 moved the folders (`core/…`, `features/…`, `app`, `i18n`)
+  const r = rel(f)
+    .replace(/^shells\/web\/src\//, "src/")
+    .replace(/^packages\/core\/src\//, "src/core/");
   if (r.startsWith("packages/kit/")) return "kit";
   const m = /^src\/(app|features|core|i18n)\/([^/]+)?/.exec(r);
   return m ? (m[1] === "features" || m[1] === "core" ? `${m[1]}/${m[2]}` : m[1]) : "src";

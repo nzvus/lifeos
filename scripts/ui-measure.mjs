@@ -90,7 +90,7 @@ export function siblingsInPage(bandPx = 24) {
       siblings.push(`gaps ${kinds.join("/")} px in ${label(card)}`);
     const rows = new Map();
     for (const t of tiles) {
-      // a value tile coloured by its own meaning (the voto's number, VIS-113) is not a second
+      // a value tile coloured by its own meaning (the score's number, VIS-113) is not a second
       // look beside neutral tiles (his «yc» on Q-261 (a), 3 Dec)
       if (t.el.classList.contains("k-voto-num")) continue;
       // nor a lit act or chip (`.on`): the one filled primary, chips ink when on (VIS-85) — its
@@ -188,11 +188,11 @@ export function siblingsInPage(bandPx = 24) {
   return siblings;
 }
 
-// One piece, one look (RULES_LOG 4 Dec, twice: the stati tiles reused in the cibo's box lost
-// their fill and border to a box rule; on the pasto they came with no fill and no voto in their
+// One piece, one look (RULES_LOG 4 Dec, twice: the preps tiles reused in the food's box lost
+// their fill and border to a box rule; on the meal they came with no fill and no score in their
 // data): each piece of a sideways row (`.k-hrow > *`), as its look's marks — its height, border,
-// whether it has a ground, the custom properties it is given (its fill, its voto's colour) and
-// the kit parts inside it (its voto, its drawing). `round-lib` reads them in the `/kit` gallery
+// whether it has a ground, the custom properties it is given (its fill, its score's colour) and
+// the kit parts inside it (its score, its drawing). `round-lib` reads them in the `/kit` gallery
 // once and compares every piece on a round's screen with the gallery's same piece.
 export function piecesInPage() {
   const key = (el) =>
@@ -202,7 +202,7 @@ export function piecesInPage() {
       .sort()
       .join(".");
   // like with like: the piece, its row, and whether a box's rows hold it (rule 07 gives a box's
-  // rows their own look on purpose; a row of its own, as the stati's, keeps the piece's)
+  // rows their own look on purpose; a row of its own, as the preps's, keeps the piece's)
   const where = (el) =>
     key(el) +
     "|" +
@@ -211,7 +211,7 @@ export function piecesInPage() {
       .filter((c) => c !== "k-hrow")
       .join(".") +
     (el.closest(".k-zones") ? "|box" : "") +
-    // a pressed piece (a done tick, a stato on) against a pressed one
+    // a pressed piece (a done tick, a prep on) against a pressed one
     (el.getAttribute("aria-pressed") === "true" ? "|on" : "");
   return [...document.querySelectorAll(".k-hrow > *")]
     .filter((el) => key(el) && el.getBoundingClientRect().height > 0)

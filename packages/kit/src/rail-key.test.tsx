@@ -1,4 +1,4 @@
-// PAT-15, VIS-60: a previsto's key is a ring on its rail (server markup).
+// PAT-15, VIS-60: a planned's key is a ring on its rail (server markup).
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Box } from "./Box";

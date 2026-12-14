@@ -1,9 +1,9 @@
 # --- dependencies & build output (recreated by `npm ci` / `npm run build`) ---
 node_modules/
-.next/
+**/.next/
 out/
 *.tsbuildinfo
-next-env.d.ts
+**/next-env.d.ts
 
 # --- secrets: NEVER committed (ADR-0003/0004). Copy .env.example to .env ---
 .env

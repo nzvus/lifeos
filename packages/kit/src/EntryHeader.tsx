@@ -1,7 +1,7 @@
 "use client";
 /**
- * EntryHeader (PAT-31): the same head on every open voce — quanto (× servings or quantity, with
- * − / +) · quando (time and previsto / fatto / saltato) · ↺ only when its catalog object changed
+ * EntryHeader (PAT-31): the same head on every open entry — «quanto» (× servings or quantity, with
+ * − / +) · «quando» (time and «previsto» / «fatto» / «saltato») · ↺ only when its catalog object changed
  * after it (MOD-11) · «⋯». The body below edits in place.
  */
 import { Glyph } from "./Glyph";
@@ -20,7 +20,7 @@ export function EntryHeader({
   amount: string;
   when: { time: string; status: EntryStatus };
   onStep?: (by: -1 | 1) => void;
-  /** Given only when the catalog object changed after this voce. */
+  /** Given only when the catalog object changed after this entry. */
   onRefresh?: () => void;
   onMore: () => void;
 }) {

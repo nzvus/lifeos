@@ -1,7 +1,7 @@
 /**
  * Done (MOD-56, VIS-22; bars-study §19.1, his 20 Nov «alcuni tracker potrebbero essere dei
  * binari, come semplici sì o no»): a yes / no measure, for any class. A day is one cell in the
- * voce's own shape — fatto solid, previsto outlined and hatched, saltato struck, nothing a faint
+ * entry's own shape — done solid, planned outlined and hatched, skipped struck, nothing a faint
  * outline; a week is a row of seven, a month a calendar, a goal «n volte» its n cells with the
  * done ones filled. No bar, no dot, no count written that the cells already show: only a streak
  * of three or more is said, since a calendar does not show it at a glance.

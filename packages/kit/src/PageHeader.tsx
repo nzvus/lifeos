@@ -1,8 +1,8 @@
 /**
- * PageHeader (kit.md §3) — top level: the title and the gear to Profilo (map D);
+ * PageHeader (kit.md §3) — top level: the title and the gear to Profile (map D);
  * a sub-page: "‹ parent" naming where it goes, then the title. An optional
  * action on the right: a link, or a control of the page's own (`extra`, the
- * day's model on Oggi: «Giornata «Rec» ▾»).
+ * day's model on Today: «Giornata «Rec» ▾»).
  */
 import type { ReactNode } from "react";
 import { Glyph } from "./Glyph";

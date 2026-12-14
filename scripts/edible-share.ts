@@ -1,7 +1,7 @@
 /**
- * The share eaten of what he weighs (FD-09; his W-49, Q-232 (a)): writes each cibo's «parte
+ * The share eaten of what he weighs (FD-09; his W-49, Q-232 (a)): writes each food's «parte
  * edibile» below, with its source, where he has none, and weighs his lines logged before it
- * (`pastLinesToWeigh`: a line whose snapshot still equals the cibo's values per 100 g eaten).
+ * (`pastLinesToWeigh`: a line whose snapshot still equals the food's values per 100 g eaten).
  * Dry run by default; --write writes, in one transaction. Running it twice writes nothing.
  *
  *   npm run edible:share -- --export <lifeos-…json>      a dry run on an export, no database
@@ -9,24 +9,28 @@
  */
 import { readFileSync } from "node:fs";
 import { and, eq, inArray } from "drizzle-orm";
-import { createDb, createLocalDb } from "../src/core/db/client";
+import { createDb, createLocalDb } from "../packages/core/src/db/client";
 import {
   catalogItems,
   catalogValues,
   entries,
   entryLines,
   entryLineValues,
-} from "../src/core/db/schema";
-import { EDIBLE_FIELD, pastLinesToWeigh, type PastLine } from "../src/core/food/edible";
-import { ownerByEmailForLocalScript } from "../src/core/identity/local-admin";
-import { ownedBy } from "../src/core/identity/owner";
+} from "../packages/core/src/db/schema";
+import {
+  EDIBLE_FIELD,
+  pastLinesToWeigh,
+  type PastLine,
+} from "../packages/core/src/food/edible";
+import { ownerByEmailForLocalScript } from "../packages/core/src/identity/local-admin";
+import { ownedBy } from "../packages/core/src/identity/owner";
 
-/** Each share, read from its source (never from memory): the cibo's name, %, where it comes from. */
+/** Each share, read from its source (never from memory): the food's name, %, where it comes from. */
 const SHARES = [
   {
     name: "Clementine",
     edible: "77",
-    // USDA SR28 FOOD_DES.txt, NDB 09433 = FDC 168195 (his cibo's own source), read 2 Dec 2026
+    // USDA SR28 FOOD_DES.txt, NDB 09433 = FDC 168195 (his food's own source), read 2 Dec 2026
     source: "USDA SR28 NDB 09433 «Clementines, raw»: refuse 23 % (peel and seeds)",
   },
 ] as const;
@@ -114,11 +118,11 @@ if (!email) {
 }
 const db = process.env.DATABASE_URL
   ? createDb(process.env.DATABASE_URL)
-  : process.env.V2_PGLITE_DIR
-    ? await createLocalDb(process.env.V2_PGLITE_DIR)
+  : process.env.PGLITE_DIR
+    ? await createLocalDb(process.env.PGLITE_DIR)
     : null;
 if (!db) {
-  console.error("set DATABASE_URL or V2_PGLITE_DIR (.env.local)");
+  console.error("set DATABASE_URL or PGLITE_DIR (.env.local)");
   process.exit(2);
 }
 const owner = await ownerByEmailForLocalScript(db, email);

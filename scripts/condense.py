@@ -31,8 +31,9 @@ DOOR = ("verbs", "db", "convert")
 
 
 def code_files(root):
-    """(path, zone) of every code file: TypeScript of `src` and the kit, tests and generated apart."""
-    for base, zone_of in ((root / "src", lambda p: p[0] if p[0] in ZONES else "src"),
+    """(path, zone) of every code file: core, the web shell and the kit, tests and generated apart."""
+    for base, zone_of in ((root / "packages/core/src", lambda p: "core"),
+                          (root / "shells/web/src", lambda p: p[0] if p[0] in ZONES else "src"),
                           (root / "packages/kit/src", lambda p: "kit")):
         if not base.exists():
             continue
@@ -85,9 +86,10 @@ def counts(root):
         coms = list(comment_lines(text))
         size["comment bytes"] += sum(len(c) for c in coms)
         hands["comment lines of history"] += sum(1 for c in coms if HISTORY.search(c))
-        in_core = rel.startswith("src/core/")
-        folder = rel.split("/")[2] if in_core else ""
-        if compare and not rel.startswith(("src/core/kinds/", "src/core/db/", "src/core/convert/")):
+        in_core = rel.startswith("packages/core/src/")
+        folder = rel.split("/")[3] if in_core else ""  # packages/core/src/<folder>
+        # loading a file reads its rows by kind name (was core/convert, moved 13 Dec, Q-530 (a))
+        if compare and not rel.startswith(("packages/core/src/kinds/", "packages/core/src/db/", "packages/core/src/account/load-file.ts", "packages/core/src/account/export-file.ts")):
             hands["compares with a kind's name"] += sum(
                 len(compare.findall(line)) for line in text.split("\n") if not line.strip().startswith(("//", "*")))
         if in_core and folder not in DOOR and not folder.endswith(".ts"):

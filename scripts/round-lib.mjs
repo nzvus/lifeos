@@ -2,7 +2,7 @@
 // A round reaches its states by taps no address reaches (`ui-check --pages` cannot), so the
 // same siblings measure runs here, on each state, right before its photo, and each piece of a
 // sideways row is compared with the same piece in the `/kit` gallery (`piecesOff`: one piece,
-// one look — its height, border, ground, fill, voto); the findings print
+// one look — its height, border, ground, fill, score); the findings print
 // with the photo's name and the run ends with exit 1 while any is left.
 //
 // usage, in a round's script (folder under LIFEOS/review/<day>/<round>/):
@@ -15,7 +15,7 @@
 //   await done({ answered: ["W-54"] });  // his open remarks on the touched files, each met
 // A finding the page already had at `open`, untapped, prints as «known», apart; only the new
 // ones (what the round's taps and changes added) count for the exit.
-// Needs the dev server (`npx next dev -p 3200`) and the local preview account.
+// Needs the dev server (`npm run dev`) and the local preview account.
 import { chromium } from "playwright";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";

@@ -43,7 +43,7 @@ The app runs without a database server: PGlite in a folder, migrated on start.
 2. `npm run dev` → http://localhost:3200/sign-up: create your account. Stop the server
    (a PGlite folder has one user at a time).
 3. `npm run load:export -- <export.json> --email <your email>` (reads `.env.local`). Check:
-   it prints the rows loaded and what it did not carry, and why.
+   it prints the rows loaded.
 4. `npm run dev` again; Oggi shows your days. Set `ALLOW_SIGNUP=false`. To start over,
    delete `.pglite/`.
 
@@ -78,14 +78,15 @@ Branches: `main` protected, status check `check` (from `ci.yml`) required.
 
 ## 7. Vercel **[verify]**
 
-Project `lifeos` (named `lifeos-v2` until 6 Nov), Root Directory empty (the repository root),
-Next.js detected;
-`vercel.json` sets the region and the ignore step (`scripts/vercel-ignore.sh`: production
-when the app changed, previews only for `drizzle/`, `src/core/db/` or a `*-preview` branch).
+Project `lifeos` (named `lifeos-v2` until 6 Nov), Root Directory `shells/web` (since 14 Dec,
+Q-536 (a); «Include files outside the root directory» on), Next.js detected; Vercel installs only
+`@lifeos/web`'s tree, so what its build needs (types, `typescript`) is in `shells/web/package.json`;
+`shells/web/vercel.json` sets the region and the ignore step (`scripts/vercel-ignore.sh`: production
+when the app changed, previews only for `drizzle/`, `packages/core/src/db/` or a `*-preview` branch).
 
 - Production: `DATABASE_URL` (pooled URL), `BETTER_AUTH_SECRET`, `ALLOW_SIGNUP=false`.
-- Preview: its own `BETTER_AUTH_SECRET` only; no database, so a preview builds and serves
-  the sign-in page but cannot sign in.
+- Preview: its own `BETTER_AUTH_SECRET` only; no database, so a preview proves the build only:
+  every page, `/sign-in` too (it reads the session and `env()`), answers a server error (seen 14 Dec).
 - New account: `ALLOW_SIGNUP=true`, Redeploy, sign up, back to `false`, Redeploy.
 
 Check: `https://lifeos-8ezd.vercel.app/api/health` returns
@@ -103,17 +104,9 @@ Follow [restore-drill.md](restore-drill.md) with an artifact `db-backup-v2-…` 
 
 ## 10. Loading data
 
-- **A whole file into an empty account, or replacing it:** `DATABASE_URL='<direct URL>'
-  npm run load:export -- <export.json> --email <email> [--replace]`. `--replace` takes out
-  everything the account has (not the account) and loads the file in one transaction. This
-  script reads a **v1** export only.
-- **A v2 export («lifeos-v2-export», Profilo's download) into a local account:** `npx tsx
-  --env-file-if-exists=.env.local scripts/load-v2-export.ts <export.json> --email <email>`
-  (local PGlite only; it replaces what the account has).
-- **A v1 export, adding only what is missing:** the app → Profilo → I tuoi dati → «Porta i
-  dati da v1»: shows what would come in, then «Aggiungi»; never changes what is there.
-- **v1 gym sessions only:** `npm run import:sessions -- <export.json> --email <email>
-  --since <day>` (dry run; `--write` to load).
+- **An export (Profilo's download) into a local account:** `npm run load:export --
+  <export.json> --email <email>` (local PGlite only; it replaces what the account has). The
+  v1 files' loader left on 13 Dec (Q-530 (a)): `git revert` of its commit brings it back.
 - **His cibi's empty kinds and micros, and marche with their own (R-312):**
   `DATABASE_URL='<direct URL>' npm run fill:foods -- scripts/data/foods-fill-2026-11-26.json
   --email <email>` (dry run: «+» to write, «=» kept as his; `--write` writes, one transaction;

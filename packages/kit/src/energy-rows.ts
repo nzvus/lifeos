@@ -1,5 +1,5 @@
 /**
- * The kcal as a cell among a thing's misure (PAT-105; his §178): split out of `nutrient-rows.ts`
+ * The kcal as a cell among a thing's measures (PAT-105; his §178): split out of `nutrient-rows.ts`
  * (its 800-line limit), same function.
  */
 import { F } from "./format";
@@ -47,7 +47,7 @@ export function energyL1(
     v: F.num(Math.round(m.kcal), "kcal"),
   }));
   const fTop = food[0]?.kcal ?? 1;
-  // one food alone (a cibo's own «Nutrienti»): no «da dove», as the macros' (his §241 (h), §321)
+  // one food alone (a food's own «Nutrienti»): no «da dove», as the macros' (his §241 (h), §321)
   const byFood =
     food.length < 2
       ? []

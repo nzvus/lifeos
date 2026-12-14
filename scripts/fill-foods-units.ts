@@ -1,14 +1,14 @@
 /**
- * fill-foods' `units` step (W-38): a cibo's unit set to how he measures it — the cibo's unit and
- * the unit of every riga and pasto salvato's line of it; the numbers stay (a total reads
+ * fill-foods' `units` step (W-38): a food's unit set to how he measures it — the food's unit and
+ * the unit of every line and meal saved's line of it; the numbers stay (a total reads
  * quantity × per 100, never the unit word). Only rows not yet in the new unit, so a second run
  * writes nothing.
  */
 import { and, eq, ne, sql } from "drizzle-orm";
-import type { Db } from "../src/core/db/db";
-import { catalogParts, catalogValues, entryLines } from "../src/core/db/schema";
-import type { Owner } from "../src/core/identity/owner";
-import { ownedBy } from "../src/core/identity/owner";
+import type { Db } from "../packages/core/src/db/db";
+import { catalogParts, catalogValues, entryLines } from "../packages/core/src/db/schema";
+import type { Owner } from "../packages/core/src/identity/owner";
+import { ownedBy } from "../packages/core/src/identity/owner";
 
 export type Unit = { cibo: string; unit: "g" | "ml"; why: string };
 type Step = { what: string; run: (tx: Db) => Promise<void> };
@@ -17,12 +17,12 @@ export async function unitSteps(
   db: Db,
   owner: Owner,
   units: readonly Unit[],
-  cibi: ReadonlyMap<string, { id: string }>,
+  foods: ReadonlyMap<string, { id: string }>,
   out: { steps: Step[]; kept: string[]; missing: Set<string> },
 ) {
   const { steps, kept, missing } = out;
   for (const u of units) {
-    const c = cibi.get(u.cibo.toLowerCase());
+    const c = foods.get(u.cibo.toLowerCase());
     if (!c) {
       missing.add(u.cibo);
       continue;

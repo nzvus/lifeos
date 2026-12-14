@@ -14,10 +14,10 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import type { CriteriaData } from "./Voto";
-import { RowVoto } from "./Box";
+import type { CriteriaData } from "./Score";
+import { RowScore } from "./Box";
 import { ChoiceList, type ChoiceOption, type ChoiceSort } from "./ChoiceList";
-import { factorsBy } from "./StatoTiles";
+import { factorsBy } from "./PrepTiles";
 import { Glyph } from "./Glyph";
 import { PRICE_LIT, usePartLight } from "./part-light";
 import { dragShift, type Drag } from "./swipe-axis";
@@ -27,19 +27,19 @@ export type IngredientRow = {
   name: string;
   meta?: string;
   /**
-   * Its marca · confezione changed in place (his §311; Q-409 (c), W-145): a tap on its name's
-   * tile lights the riga and shows its choices in one row under it; a tap picks.
+   * Its brand · confezione changed in place (his §311; Q-409 (c), W-145): a tap on its name's
+   * tile lights the line and shows its choices in one row under it; a tap picks.
    */
   metaChoose?: {
     value: string;
     options: readonly ChoiceOption[];
-    /** The drop-down's own band (Q-292 (a): €/kg, voto). */
+    /** The drop-down's own band (Q-292 (a): €/kg, score). */
     sorts?: readonly ChoiceSort[];
     save: (value: string) => Promise<string | null>;
     label: string;
     /** Already open (the gallery's held state). */
     open?: boolean;
-    /** Its stati, under the tiles (change 2026-12-04-stato §3b). */
+    /** Its preps, under the tiles (change 2026-12-04-stato §3b). */
     stati?: Parameters<typeof ChoiceList>[0]["stati"];
   };
   /** Its amount as shown («120 g»), its number and unit for the field. */
@@ -48,15 +48,15 @@ export type IngredientRow = {
   unit: string;
   /** The share of it each parent brings, in %, by the parent's tone (0, 1, 2 …); the rest is own. */
   shares: { tone: number; w: number }[];
-  /** Its cibo's voto, small, as a shut row's (Q-184 (a), VIS-43); none: no cell. */
+  /** Its food's score, small, as a shut row's (Q-184 (a), VIS-43); none: no cell. */
   score?: CriteriaData;
-  /** What it costs in the pasto («0,48 €») and its share of the price, % — the € tile on fills
+  /** What it costs in the meal («0,48 €») and its share of the price, % — the € tile on fills
    * its cell by it (Q-237 (a)). */
   cost?: { text: string; w: number };
   /** Whether its amount can be changed here (a part that is not all its parents'). */
   editable: boolean;
   /**
-   * Its own page: the row ends in a tile with the Elenco's icon that opens it (his §241 (g):
+   * Its own page: the row ends in a tile with the Library's icon that opens it (his §241 (g):
    * «una sezione verticale di tile… che se cliccata manda a quell'ingrediente»). The name's tap
    * still lights it in the bars (A4).
    */
@@ -103,7 +103,7 @@ export function IngredientTable({
   rows: IngredientRow[];
   onSet: (key: string, value: number) => void;
   onRemove: (key: string) => void;
-  /** No add tile without it: a read-only table (a voce on the timeline, his §199). */
+  /** No add tile without it: a read-only table (an entry on the timeline, his §199). */
   onAdd?: () => void;
   /**
    * The search the add tile opens, under it, in a small window that scrolls inside — the same as
@@ -116,7 +116,7 @@ export function IngredientTable({
   // a touched or edited ingredient lights its pieces in the box's bars (A4)
   const light = usePartLight();
   return (
-    // one column for the voti down the table, a row without one keeping its icon (Q-184 (a))
+    // one column for the scores down the table, a row without one keeping its icon (Q-184 (a))
     <div
       className={"k-itable" + (rows.some((r) => r.score) ? " voted" : "")}
       role="table"
@@ -178,12 +178,12 @@ function Row({
   words: Words;
 }) {
   const [dx, setDx] = useState(0);
-  // lit, its stati's factors go to the box's micro columns, open list or not (Q-334 A)
+  // lit, its preps's factors go to the box's micro columns, open list or not (Q-334 A)
   const light = usePartLight();
   const publish = light?.setFactors;
   const st = r.metaChoose?.stati;
   const sig = lit && st ? JSON.stringify(factorsBy(st.options, st.value)) : null;
-  // the drawings of its stati on, first in its second line, open or shut (Q-414, his W-148)
+  // the drawings of its preps on, first in its second line, open or shut (Q-414, his W-148)
   const marks = st
     ? st.options.filter((o) => st.value.includes(o.key)).map((o) => o.drawing)
     : [];
@@ -192,12 +192,12 @@ function Row({
     publish({ of: r.key, by: JSON.parse(sig) });
     return () => publish(null);
   }, [sig, publish, r.key]);
-  // its marca · confezione as one row under the whole riga, open while the riga is lit by a tap
+  // its brand · confezione as one row under the whole line, open while the line is lit by a tap
   // on its name (Q-409 (c)); an amount typed lights it too, and opens nothing
   const [choosing, setChoosing] = useState(!!r.metaChoose?.open);
   const shut = useCallback(() => setChoosing(false), []);
   const choices = !!r.metaChoose && choosing && (lit || !light || !!r.metaChoose.open);
-  // opened by his hand on a riga at the end of a band that scrolls inside: the row comes into view
+  // opened by his hand on a line at the end of a band that scrolls inside: the row comes into view
   const swipe = useRef<HTMLDivElement>(null);
   const byHand = useRef(false);
   useEffect(() => {
@@ -211,7 +211,7 @@ function Row({
     const v = Number(raw.replace(",", ".").trim());
     if (Number.isFinite(v) && v > 0 && v !== r.value) onSet(v);
   };
-  // the € tile on: its share of the price in the price colour, in place of its genitori's
+  // the € tile on: its share of the price in the price colour, in place of its parents's
   const bg = priced
     ? r.cost
       ? priceBackground(r.cost.w)
@@ -219,8 +219,8 @@ function Row({
     : shareBackground(r.shares);
   const style: CSSProperties = dx ? { transform: `translateX(${dx}px)` } : {};
   return (
-    // the riga and the rows under it, one thing (Q-411 A, his 5 Dec night: «un'espansione…
-    // tramite il bordo»): open, the riga's changing edge (R3) goes around them all
+    // the line and the rows under it, one thing (Q-411 A, his 5 Dec night: «un'espansione…
+    // tramite il bordo»): open, the line's changing edge (R3) goes around them all
     <div className={"k-iriga" + (choices ? " choosing" : "")} role="presentation">
       <div
         ref={swipe}
@@ -239,7 +239,7 @@ function Row({
           onPointerDown={(e) => {
             if (r.editable && !editing) {
               start.current = { x: e.clientX, y: e.clientY, axis: null };
-              // a row's swipe is its own: never the voce's around it (on the day, his §261)
+              // a row's swipe is its own: never the entry's around it (on the day, his §261)
               e.stopPropagation();
             }
           }}
@@ -260,7 +260,7 @@ function Row({
           }}
         >
           <span
-            // a marca under the name, a second small line (Q-262 (a), rule 04): both read whole
+            // a brand under the name, a second small line (Q-262 (a), rule 04): both read whole
             className={
               "k-iname" +
               (r.meta || marks.length > 0 ? " two" : "") +
@@ -326,7 +326,7 @@ function Row({
           </span>
           {r.score && !r.href && (
             <span className="k-ivoto" role="cell">
-              <RowVoto score={r.score} />
+              <RowScore score={r.score} />
             </span>
           )}
           {r.href && (
@@ -339,9 +339,9 @@ function Row({
                 (r.score?.value != null ? ", voto " + r.score.value : "")
               }
             >
-              {/* its cibo's voto on the tile that opens it (Q-184 (a)): three columns kept at 320 */}
+              {/* its food's score on the tile that opens it (Q-184 (a)): three columns kept at 320 */}
               {r.score ? (
-                <RowVoto score={r.score} />
+                <RowScore score={r.score} />
               ) : (
                 <Glyph of={{ place: "libreria" }} decorative />
               )}
@@ -349,7 +349,7 @@ function Row({
           )}
         </div>
       </div>
-      {/* under the riga, outside its swipe: the «Togli» underlay stays the row's height */}
+      {/* under the line, outside its swipe: the «Togli» underlay stays the row's height */}
       {choices && r.metaChoose && (
         <ChoiceList
           row
@@ -358,7 +358,7 @@ function Row({
           options={r.metaChoose.options}
           save={r.metaChoose.save}
           {...(r.metaChoose.sorts ? { sorts: r.metaChoose.sorts } : {})}
-          // its key: its stati light it, their factors in the box's micro columns (Q-334 A)
+          // its key: its preps light it, their factors in the box's micro columns (Q-334 A)
           {...(r.metaChoose.stati
             ? { stati: { ...r.metaChoose.stati, part: r.key } }
             : {})}

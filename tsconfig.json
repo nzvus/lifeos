@@ -1,6 +1,7 @@
 {
-  // lifeos v2 (ADR-0053, ADR-0056): the engines and core in plain
-  // TypeScript, the app in Next.js (src/app), the kit from packages/kit.
+  // lifeos (ADR-0053, ADR-0056): the engines and core in plain TypeScript (packages/core),
+  // the app in Next.js (shells/web, its own tsconfig extends this one), the kit from
+  // packages/kit. One typecheck for all; `@lifeos/core/*` is resolved here, not by npm.
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
@@ -16,25 +17,23 @@
     "esModuleInterop": true,
     "allowJs": false,
     "incremental": true,
-    "plugins": [
-      {
-        "name": "next"
-      }
-    ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./shells/web/src/*"],
+      "@lifeos/core/*": ["./packages/core/src/*"]
     },
     "resolveJsonModule": true
   },
   "include": [
-    "next-env.d.ts",
-    "src/**/*.ts",
-    "src/**/*.tsx",
+    "shells/web/next-env.d.ts",
+    "packages/core/src/**/*.ts",
+    "shells/web/src/**/*.ts",
+    "shells/web/src/**/*.tsx",
     "scripts/**/*.ts",
     "e2e/**/*.ts",
     "*.config.ts",
-    ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
+    "shells/web/*.config.ts",
+    "shells/web/.next/types/**/*.ts",
+    "shells/web/.next/dev/types/**/*.ts"
   ],
   "exclude": ["node_modules", "drizzle", ".pglite", ".pglite-e2e"]
 }

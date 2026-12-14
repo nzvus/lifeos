@@ -1,0 +1,86 @@
+"use client";
+/**
+ * A session as the gym draws it, read only (W-129 (24): «Andrebbe tutto conformato sia nella
+ * sessione live, sia nella timeline, sia nell elenco. Sia per esercizi che per sessioni»; Q-422 (a)):
+ * the gym's own chips and card (`liveChips`, `gymCard`, `restPlan`) for the Library's boxes — an
+ * exercise's picked session (one part, no chips), a routine's (every exercise a chip). No set
+ * is changed here: that is the day's (`set-fix.ts`).
+ */
+import { useState } from "react";
+import type { CubeData, LiveGround } from "@lifeos/kit";
+import { training } from "@/i18n/training";
+import type { SetPart } from "./done-set";
+import { gymCard } from "./GymK";
+import { liveChips, restPlan } from "./gym-k";
+
+const W = training.gym;
+
+/** What a box needs of a session to draw the gym's ground (`readSessionViews`). */
+export type GroundView = {
+  cube: CubeData;
+  serie: Record<string, SetPart>;
+  pauses: { warmupRestS: number; transitionS: number };
+};
+
+/** The exercises's chips of a ground: the one shown lit, a tap shows another (the day's too). */
+export function groundChips(
+  cube: CubeData,
+  all: readonly SetPart[],
+  at: number,
+  pick: (at: number) => void,
+): NonNullable<LiveGround["chips"]> {
+  return {
+    label: W.chips,
+    chips: liveChips(cube, all),
+    lit: cube.parts[at]?.key ?? null,
+    pick: (k) =>
+      pick(
+        Math.max(
+          0,
+          cube.parts.findIndex((p) => p.key === k),
+        ),
+      ),
+  };
+}
+
+/** The ground of a read session: `at` the exercise shown, `pick` another by its chip. */
+export function readGround(
+  v: GroundView,
+  title: string,
+  at: number,
+  pick: (at: number) => void,
+): LiveGround | null {
+  const parts = v.cube.parts.map((p) => v.serie[p.key]);
+  if (parts.length === 0 || parts.some((p) => !p)) return null;
+  const all = parts as SetPart[];
+  const i = Math.min(at, all.length - 1);
+  const x = all[i]!;
+  return {
+    ...(all.length > 1 ? { chips: groundChips(v.cube, all, i, pick) } : {}),
+    card: gymCard({
+      cube: v.cube,
+      at: i,
+      x,
+      exercises: all,
+      title,
+      lit: -1,
+      // an exercise alone (its own box): no change of exercise before its first set —
+      // that wait is the session's, said where its other exercises are (Q-435 (a))
+      rest:
+        all.length > 1
+          ? restPlan({ done: x.sets }, x.restS, v.pauses, undefined)
+          : { work: x.restS, warm: v.pauses.warmupRestS },
+      // read only: a bar tapped changes nothing here
+      onPick: () => {},
+    }),
+  };
+}
+
+/** The same, keeping which exercise is shown. */
+export function useReadGround(
+  v: GroundView | null | undefined,
+  title: string,
+): LiveGround | null {
+  const [at, setAt] = useState(0);
+  return v ? readGround(v, title, at, setAt) : null;
+}

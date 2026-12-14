@@ -14,7 +14,7 @@
 //   --band     the empty band, px tall, that names a tile (24 by default)
 //   --save     writes scripts/ui-baseline.json
 //   --compare  exits 1 when a page or task is worse than the baseline
-// Needs the dev server (`npx next dev -p 3200`) and the local
+// Needs the dev server (`npm run dev`) and the local
 // preview account (handoff: agent-preview@example.invalid).
 import { chromium, devices } from "playwright";
 import fs from "node:fs";
@@ -105,11 +105,12 @@ for (const [list, sel] of ONLY ? [] : FIRST_OF) {
 if (arg("--crawl")) {
   const keyOf = (href) => {
     const u = new URL(href, BASE);
-    const vista = u.searchParams.get("vista");
+    const viewParam = u.searchParams.get("vista");
     return (
       u.pathname
         .replace(/\/[0-9a-f]{8}-[0-9a-f-]{27}/g, "/:id")
-        .replace(/\/\d{4}-\d{2}-\d{2}/g, "/:day") + (vista ? "?vista=" + vista : "")
+        .replace(/\/\d{4}-\d{2}-\d{2}/g, "/:day") +
+      (viewParam ? "?vista=" + viewParam : "")
     );
   };
   const known = new Map(pages.map((e) => (e.includes("@") ? e.split("@") : [e, e])));

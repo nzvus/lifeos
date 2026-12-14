@@ -2,7 +2,7 @@
 /**
  * PageSwipe (PAT-54; his §267 (e): «non sono mai riuscito a scorrere facilmente da un giorno
  * all'altro»): a sideways swipe anywhere on the page goes to the period before or after, not only
- * on the week strip. What has its own sideways move keeps it — a voce's or a line's swipe
+ * on the week strip. What has its own sideways move keeps it — an entry's or a line's swipe
  * (`.k-swipe`, `.k-iswipe`), the week and the month, a row that scrolls sideways, a field: the
  * swipe starts only where nothing else would take it. While the finger moves, the day it leads to
  * slides in from the side, lit once letting go would go there. Touch only: a mouse has the arrows

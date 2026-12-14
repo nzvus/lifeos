@@ -8,10 +8,10 @@
 
 One Next.js 16 (App Router) app in TypeScript at the repository root, plus its kit in
 `packages/kit` (one npm workspace). v1 was retired on 6 Nov 2026 (DT-42): its code is in
-git history, its export files still load through `core/convert` (DT-40).
+git history; its export files are not read since 13 Dec (Q-530 (a)).
 
 - **Data:** Postgres on Neon, branch `v2` (`DATABASE_URL`), or a local PGlite folder
-  (`V2_PGLITE_DIR`, migrated on start); Drizzle; Better Auth in the same database.
+  (`PGLITE_DIR`, migrated on start); Drizzle; Better Auth in the same database.
   Under Drizzle the database sends only what the server does not hold: a page render asks
   one write position, a changed answer only its new rows (`core/db/conditional.ts`,
   `requestScope` in `_server/runtime.ts`, W-183; off with `DB_READS=plain`; the kept answers wait in
@@ -43,25 +43,24 @@ git history, its export files still load through `core/convert` (DT-40).
 ## Component map
 
 ```
-src/
-  app/            routes, layouts, route handlers, server actions (thin)
+shells/web/        the Next app (@lifeos/web), run from the root: next … shells/web
+  src/app/        routes, layouts, route handlers, server actions (thin)
     _server/      composition root: env.ts, runtime.ts (the one Db + Auth), owner.ts
                   (session -> Owner; every page and action starts with requireOwner())
     (auth)/       /sign-in, /sign-up
     (app)/        every signed-in page; layout.tsx mounts the one NavBar (PAT-01);
                   reads.db.test.ts counts each current page's database reads
     api/          auth/[...all], health (DT-34)
-  features/       presenters and client components (account, add, day, food, library =
+  src/features/   presenters and client components (account, add, day, food, library =
                   the Elenco, money, objects, plan, progress, shell, training,
                   gallery = /kit); box/ = `planBox`, the one door to a thing's box
-  core/           no framework: db/ (schema, client, test-db), identity/ (Owner, ownedBy),
+  src/i18n/       common.ts, glossary (PAT-93)
+packages/core/src/ no framework (@lifeos/core): db/ (schema, client, test-db), identity/ (Owner, ownedBy),
                   kinds/ (types, catalog.ts MOD-01), things/ (one list of what
                   he can add, «Adesso», PAT-109), verbs/ (act + undo, PAT-24), entries/,
                   day/, food/, training/, plans/, goals/, quality/, energy/, movement/,
-                  pantry/, money/, catalog/, account/ (export, CSV), convert/ (v1 files
-                  -> v2), auth/, health.ts, engines/ (pure: targets, judgements, energy,
+                  pantry/, money/, catalog/, account/ (export, CSV, loading a file), auth/, health.ts, engines/ (pure: targets, judgements, energy,
                   sleep, training, planning, time, view = a box's plan from ORCA rows, …)
-  i18n/           common.ts, glossary (PAT-93)
 packages/kit/     styles/ (tokens, kit.css, fonts), Glyph, format F, calendar, and the
                   pieces: Box, PlanBox, Nutrients, Andamento, Cube, FactRow, Find, List,
                   NavBar, … (PAT-*; who uses each: docs/spec/map.md §4), each in /kit
@@ -71,7 +70,7 @@ e2e/              Playwright: photos of /kit against committed images (PAT-94), 
 eslint/           fitness rules (PAT-90) + lint-baseline.json at the root
 scripts/          check.py, map.mjs (docs/spec/map.md), hooks/ (Claude Code guards),
                   backup.sh, restore-drill.sh, vercel-ignore.sh, cpd.mjs, load-export.ts
-                  (v1 files), load-v2-export.ts, import-sessions.ts, ui-check.mjs
+                  (a local account), replay/ (every page on his export, equal before and after), ui-check.mjs
 docs/             spec/ (the truth: product, model, patterns, visual, domains/, orca/,
                   changes/ with BACKLOG.md), decisions/ (ADRs), runbooks/, archive/
 ```
@@ -99,11 +98,11 @@ app  ->  features  ->  core          features never import each other or app;
 - Server actions live in `app/`, next to their route; client components get them as props.
 - `app/_server/` reads the environment lazily, so `next build` needs no secret (CI builds
   with none, as Vercel previews do).
-- CLI scripts (`scripts/load-export.ts`, `import-sessions.ts`) get an account by email.
+- CLI scripts (`scripts/load-export.ts`) get an account by email.
 
 ## Persistence & durability
 
-Schema: `src/core/db/schema/*` → `npm run db:generate` → read the SQL in `drizzle/` → commit
+Schema: `packages/core/src/db/schema/*` → `npm run db:generate` → read the SQL in `drizzle/` → commit
 → `migrate-v2.yml` on the PR branch (backup, then migrate; type «migrate v2») → the CI
 migration gate finds that run → merge. Never `drizzle-kit push` on a shared database.
 

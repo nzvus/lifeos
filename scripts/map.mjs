@@ -9,7 +9,15 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const SRC = path.join(ROOT, "src");
+const SRC = path.join(ROOT, "shells/web/src");
+const CORE = path.join(ROOT, "packages/core/src");
+// a file's name in the map, as before step 2 moved the folders: `app/…`, `features/…`, `core/…`
+const named = (f) =>
+  path
+    .relative(ROOT, f)
+    .replaceAll(path.sep, "/")
+    .replace(/^shells\/web\/src\//, "")
+    .replace(/^packages\/core\/src\//, "core/");
 const KIT = path.join(ROOT, "packages/kit/src");
 const OUT = path.join(ROOT, "docs/spec/map.md");
 const rel = (f) => path.relative(ROOT, f).replaceAll(path.sep, "/");
@@ -21,7 +29,9 @@ const walk = (dir) =>
   });
 const isCode = (f) =>
   /\.(ts|tsx)$/.test(f) && !/\.test\.(ts|tsx)$/.test(f) && !f.endsWith(".d.ts");
-const files = walk(SRC).filter(isCode).sort();
+const files = [...walk(SRC), ...walk(CORE)]
+  .filter(isCode)
+  .sort((a, b) => (named(a) < named(b) ? -1 : named(a) > named(b) ? 1 : 0));
 
 // The kit's pieces: what its index exports with a capital letter from a .tsx file.
 const kitIndex = fs.readFileSync(path.join(KIT, "index.ts"), "utf8");
@@ -42,6 +52,8 @@ for (const m of kitIndex.matchAll(/export\s*\{([^}]*)\}\s*from\s*"\.\/([^"]+)"/g
 const resolve = (from, spec) => {
   let base = null;
   if (spec.startsWith("@/")) base = path.join(SRC, spec.slice(2));
+  else if (spec.startsWith("@lifeos/core/"))
+    base = path.join(CORE, spec.slice("@lifeos/core/".length));
   else if (spec.startsWith(".")) base = path.resolve(path.dirname(from), spec);
   if (!base) return null;
   for (const c of [
@@ -134,7 +146,7 @@ const reach = (start) => {
 
 const routeOf = (page) => {
   const parts = rel(page)
-    .replace(/^src\/app\//, "")
+    .replace(/^shells\/web\/src\/app\//, "")
     .replace(/\/?page\.tsx$/, "")
     .split("/");
   const out = parts.filter((p) => p && !/^\(.*\)$/.test(p) && !p.startsWith("@"));
@@ -174,11 +186,11 @@ const role = (i) =>
   ].filter(Boolean);
 const groupOf = (f) => {
   const r = rel(f);
-  const m = /^src\/features\/([^/]+)\//.exec(r);
+  const m = /^shells\/web\/src\/features\/([^/]+)\//.exec(r);
   if (m) return "features/" + m[1];
   return /\[type\]\/\[id\]/.test(r) ? "app · object pages" : "app · other";
 };
-const short = (f) => rel(f).replace(/^src\//, "");
+const short = named;
 const few = (xs, n = 4) =>
   xs.length <= n ? xs.join(", ") : xs.slice(0, n).join(", ") + ` … (${xs.length})`;
 

@@ -81,7 +81,7 @@ code. PL-10…13, PL-40…44, PL-50…52, PL-60…62 stay, for previsti and sugg
   step of the round marks it done ahead (passed when reached); a voce that fits no step is extra.
   **Advance by date** (a dinner rotation): day k from the start holds step k mod n. A voce counts
   for a step when it carries any of the step's objects. [E3, PLAN-13, `engines/planning/cycle.ts`]
-  — Today: built; v1's 14 program cases run as parity (`cycle.v1.test.ts`).
+  — Today: built; v1's 14 program cases run as parity (`cycle-cases.test.ts`).
 - **PL-32** A skipped day **loses** the step due (the ciclo moves on) or **shifts** it to the next
   day, per ciclo. A one-day override puts another step, or rest, on a coming day; overrides take
   their days first and the ciclo fills the rest. Skips and overrides are decisions (MOD-44).

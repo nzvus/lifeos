@@ -38,7 +38,7 @@ describe("Nutrients L1", () => {
     });
     const alone = nutrientsL1(data(one));
     const two = nutrientsL1(data({ ...one, others: 400 }));
-    // alone: in range; with the ruolo's other 400 kcal the same pasto is over
+    // alone: in range; with the ruolo's other 400 kcal the same meal is over
     expect(energyL1(data(one))!.level).toBe("good");
     expect(energyL1(data({ ...one, others: 400 }))!.level).toBe("bad");
     expect(alone.macros[0]!.level).toBe("fair");

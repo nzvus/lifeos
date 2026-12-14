@@ -87,7 +87,7 @@ export type StepEndsProps = {
    * what a typed number sets; the place keeps its own bounds. */
   typed?:
     { value: string; unit?: string | undefined; onSet: (n: number) => void } | undefined;
-  /** The prefix (a drink's time) tapped: what it opens (the voce's clock, Q-511 (a)). */
+  /** The prefix (a drink's time) tapped: what it opens (the entry's clock, Q-511 (a)). */
   prefixTap?: StepEnd | undefined;
   /** The ends: none when it cannot go further (drawn, disabled). */
   less?: StepEnd | undefined;
@@ -233,7 +233,7 @@ export type StepAction = {
   typed?: { value: string; unit?: string; onSet: (n: number) => void };
   /** Told when its tile opens and shuts (the water's open drink, Q-511 (a)). */
   onOpen?: (open: boolean) => void;
-  /** Its prefix tapped while open (a drink's time → the voce's clock, Q-511 (a)). */
+  /** Its prefix tapped while open (a drink's time → the entry's clock, Q-511 (a)). */
   prefixTap?: { aria: string; onClick: () => void };
   /** What it opens under the row (the clock), kept open by its own taps. */
   opened?: ReactNode;

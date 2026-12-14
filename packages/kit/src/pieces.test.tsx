@@ -11,7 +11,7 @@ import { NavBar } from "./NavBar";
 import { Timer } from "./Timer";
 import { Confirm } from "./Confirm";
 import { EmptyState } from "./EmptyState";
-import { Elenco } from "./Elenco";
+import { Library } from "./Library";
 import { EntryHeader } from "./EntryHeader";
 import { MergeSheet } from "./MergeSheet";
 import { Find } from "./Find";
@@ -188,7 +188,7 @@ describe("Elenco (PAT-43, PAT-19, PAT-11)", () => {
   const filterHref = { active: "/corpo/elenco", archived: "/corpo/elenco?archiviati=1" };
   it("one section per type, «+ Nuovo» first (VIS-110), rows that open the page, the doppioni hint", () => {
     const s = html(
-      <Elenco
+      <Library
         sections={sections}
         archived={false}
         filterHref={filterHref}
@@ -213,7 +213,7 @@ describe("Elenco (PAT-43, PAT-19, PAT-11)", () => {
   });
   it("archived: the chip is on, no «+ Nuovo», no hint", () => {
     const s = html(
-      <Elenco
+      <Library
         sections={sections}
         archived
         filterHref={filterHref}
@@ -634,8 +634,8 @@ describe("Box with levels (VIS-40, «Oggi a livelli»)", () => {
     expect(h).not.toContain("k-lvstrip");
     expect(h).toContain("Gnocchi alla sorrentina");
     expect(h).toContain("quattro barre");
-    // the voto in the box, shut first: its strip and number, a tap opens its criteria
-    // (VIS-113, Q-161 «small first, open on a tap»); no «Voto» door, no mini voto in the head
+    // the score in the box, shut first: its strip and number, a tap opens its criteria
+    // (VIS-113, Q-161 «small first, open on a tap»); no «Voto» door, no mini score in the head
     expect(h).toContain("k-voto shut");
     expect(h).not.toContain("densità");
     expect(h).not.toMatch(/k-door[^"]*"[^>]*>(<span>)?Voto/);

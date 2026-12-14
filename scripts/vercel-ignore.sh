@@ -36,7 +36,7 @@ if [ "${VERCEL_ENV:-}" = "production" ]; then
   exit 1
 fi
 
-if git diff --quiet "$BASE" HEAD -- ":/drizzle" ":/src/core/db"; then
+if git diff --quiet "$BASE" HEAD -- ":/drizzle" ":/packages/core/src/db"; then
   echo "no schema or migration change: skip the preview"
   exit 0
 fi

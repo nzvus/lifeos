@@ -53,10 +53,10 @@ def rel(path: str) -> str:
 
 
 def workspace(relpath: str) -> str | None:
-    """The kit for `packages/kit/…`, the app (root) for its own code, None for the rest."""
+    """The kit for `packages/kit/…`, the root workspace (core, the web shell, the tools) for the rest of the code, None for docs."""
     if relpath.startswith("packages/kit/"):
         return "packages/kit"
-    if relpath.startswith(("src/", "e2e/", "eslint/", "scripts/")) or "/" not in relpath:
+    if relpath.startswith(("packages/core/", "shells/", "e2e/", "eslint/", "scripts/")) or "/" not in relpath:
         return "."
     return None
 

@@ -1,0 +1,80 @@
+/**
+ * The object verbs' server side as one object (PAT-24, PAT-101): what a page passes to the
+ * features that run verbs — the object page, and each box's actions row in the Library.
+ */
+import {
+  objectEdit,
+  objectMerge,
+  objectMergePreview,
+  objectRename,
+  objectUndo,
+  objectVerb,
+} from "./actions";
+import {
+  addBrand,
+  addBrandFromCode,
+  offerFromCode,
+  addPack,
+  barcodeLookup,
+  binBack,
+  binBrand,
+  binPack,
+  newFood,
+  newFoodFromCode,
+  estimateSet,
+  setPack,
+  packPrice,
+} from "./food-actions";
+import {
+  kinAddChild,
+  kinAddParent,
+  kinDetach,
+  kinLinkNear,
+  kinStep,
+  newMeal,
+  mealFood,
+  mealFoodBrand,
+  mealFoodPreps,
+} from "./kin-actions";
+import { mealPreps } from "./meal-preps";
+import { logNow, removeEntry } from "@/app/(app)/oggi/[[...day]]/actions";
+import { exerciseView } from "./exercise-view";
+import { foodView } from "./food-view";
+import { routineView } from "./routine-view";
+import { lineFoods } from "./line-foods";
+
+export const VERB_SERVER = {
+  run: objectVerb,
+  revert: objectUndo,
+  mergePreview: objectMergePreview,
+  merge: objectMerge,
+  edit: objectEdit,
+  rename: objectRename,
+  exercise: { view: exerciseView },
+  routine: { view: routineView },
+  food: { view: foodView, lines: lineFoods },
+  kin: {
+    step: kinStep,
+    addParent: kinAddParent,
+    addChild: kinAddChild,
+    detach: kinDetach,
+    linkNear: kinLinkNear,
+    food: mealFood,
+    brand: mealFoodBrand,
+    stati: mealFoodPreps,
+    prepsOf: mealPreps,
+  },
+  log: { now: logNow, remove: removeEntry },
+  make: { cibo: newFood, foodFromCode: newFoodFromCode, pasto: newMeal },
+  brand: {
+    add: addBrand,
+    addPack,
+    setPack,
+    packPrice,
+    estimate: estimateSet,
+    lookup: barcodeLookup,
+    fromCode: addBrandFromCode,
+    offer: offerFromCode,
+    bin: { brand: binBrand, pack: binPack, back: binBack },
+  },
+};

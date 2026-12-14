@@ -7,18 +7,17 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "next dev -p 3200",
-    "build": "next build",
-    "start": "next start -p 3200",
+    "dev": "next dev shells/web -p 3200",
+    "build": "next build shells/web",
+    "start": "next start shells/web -p 3200",
     "typecheck": "tsc --noEmit && npm run typecheck -w packages/kit",
-    "lint": "eslint . --suppressions-location lint-baseline.json && npm run lint -w packages/kit && node scripts/cpd.mjs && node scripts/map.mjs --check && node scripts/replaced.mjs",
+    "lint": "eslint . --suppressions-location lint-baseline.json && npm run lint -w packages/kit && node scripts/cpd.mjs && node scripts/map.mjs --check && node scripts/replaced.mjs && tsx scripts/rename/left.ts --check",
     "format": "prettier --write .",
     "test": "vitest run && npm test -w packages/kit",
     "test:watch": "vitest",
     "check": "python3 scripts/check.py",
     "db:generate": "drizzle-kit generate",
     "load:export": "tsx --env-file-if-exists=.env.local scripts/load-export.ts",
-    "import:sessions": "tsx --env-file-if-exists=.env.local scripts/import-sessions.ts",
     "fill:foods": "tsx --env-file-if-exists=.env.local scripts/fill-foods.ts",
     "variants:kin": "tsx --env-file-if-exists=.env.local scripts/variants-to-kin.ts",
     "intake:dose": "tsx --env-file-if-exists=.env.local scripts/intake-as-dose.ts",
@@ -27,39 +26,19 @@
     "map": "node scripts/map.mjs",
     "shots:update": "playwright test --update-snapshots"
   },
-  "dependencies": {
-    "@electric-sql/pglite": "0.5.8",
-    "@lifeos/kit": "*",
-    "@vercel/functions": "4.0.0",
-    "barcode-detector": "3.2.2",
-    "better-auth": "1.7.6",
-    "big.js": "7.0.1",
-    "drizzle-orm": "0.45.3",
-    "next": "16.3.7",
-    "pg": "8.23.0",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "server-only": "0.0.1",
-    "zod": "4.6.5"
-  },
   "devDependencies": {
     "@playwright/test": "1.63.0",
-    "@types/big.js": "7.0.0",
-    "@types/node": "22.20.4",
-    "@types/pg": "8.23.1",
-    "@types/react": "19.3.0",
-    "@types/react-dom": "19.3.0",
     "drizzle-kit": "0.31.11",
     "eslint": "9.39.5",
     "jscpd": "5.4.2",
     "playwright": "1.63.0",
     "prettier": "3.9.9",
     "tsx": "4.23.15",
-    "typescript": "6.0.3",
     "typescript-eslint": "8.71.0",
     "vitest": "5.0.2"
   },
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "shells/*"
   ]
 }

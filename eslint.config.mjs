@@ -19,7 +19,8 @@ const FRAMEWORK = [
   "better-auth/react",
   "better-auth/client",
 ];
-const UPWARD = ["@/app/*", "@/features/*", "@lifeos/kit", "@lifeos/kit/*"];
+// `@/` is the web app (shells/web/src): core never reaches it.
+const UPWARD = ["@/*", "@lifeos/kit", "@lifeos/kit/*"];
 const DATABASE = [
   "drizzle-orm",
   "drizzle-orm/*",
@@ -37,17 +38,17 @@ export default tseslint.config(
   {
     ignores: [
       "node_modules/**",
-      "packages/**", // the kit lints itself (npm run lint -w packages/kit)
+      "packages/kit/**", // the kit lints itself (npm run lint -w packages/kit)
       "docs/**",
       "private/**",
       "playwright-report/**",
       "drizzle/**",
-      ".next/**",
+      "**/.next/**",
       ".pglite/**",
       ".pglite-e2e/**",
       "test-results/**",
       "playwright-report/**",
-      "next-env.d.ts",
+      "**/next-env.d.ts",
     ],
   },
   ...tseslint.configs.recommended,
@@ -60,14 +61,14 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/core/**/*.ts"],
+    files: ["packages/core/src/**/*.ts"],
     rules: restrict([
       { group: FRAMEWORK, message: "core/ is framework-free (ADR-0001)." },
       { group: UPWARD, message: "core/ imports only core/ (ADR-0002)." },
     ]),
   },
   {
-    files: ["src/features/**/*.{ts,tsx}"],
+    files: ["shells/web/src/features/**/*.{ts,tsx}"],
     rules: restrict([
       {
         group: ["@/app/*"],
@@ -83,24 +84,27 @@ export default tseslint.config(
   // type key; the rest of core/ only the latter, except the specialisation folders and the
   // registry (model.md §8, MOD-02). Breaches of 6 Nov: lint-baseline.json, may only shrink.
   {
-    files: ["src/**/*.{ts,tsx}"],
+    files: ["packages/core/src/**/*.ts", "shells/web/src/**/*.{ts,tsx}"],
     plugins: { lifeos: fitness },
   },
   {
-    files: ["src/app/**/*.{ts,tsx}", "src/features/**/*.{ts,tsx}"],
+    files: ["shells/web/src/app/**/*.{ts,tsx}", "shells/web/src/features/**/*.{ts,tsx}"],
     rules: SCREEN_RULES,
   },
   {
-    files: ["src/core/**/*.ts"],
-    ignores: ["src/core/{food,training,money,engines,kinds}/**"],
+    files: ["packages/core/src/**/*.ts"],
+    ignores: ["packages/core/src/{food,training,money,engines,kinds}/**"],
     rules: { "lifeos/no-type-key-compare": "error" },
   },
   {
-    files: ["src/**/*.test.{ts,tsx}", "src/**/testing/**"],
+    files: [
+      "{packages/core,shells/web}/src/**/*.test.{ts,tsx}",
+      "{packages/core,shells/web}/src/**/testing/**",
+    ],
     rules: Object.fromEntries(Object.keys(SCREEN_RULES).map((r) => [r, "off"])),
   },
   {
-    files: ["src/core/engines/**/*.ts"],
+    files: ["packages/core/src/engines/**/*.ts"],
     rules: restrict([
       { group: FRAMEWORK, message: "core/ is framework-free (ADR-0001)." },
       { group: UPWARD, message: "core/ imports only core/ (ADR-0002)." },

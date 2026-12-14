@@ -1,6 +1,6 @@
 /**
  * A number with its unit a size smaller, on one line (his §161: «kcal… più piccolo in
- * proporzione»; §187): «1.633 kcal» → 1.633 + a smaller «kcal». The head's value and a misura's.
+ * proporzione»; §187): «1.633 kcal» → 1.633 + a smaller «kcal». The head's value and a measure's.
  */
 export function NumUnit({ v, className }: { v: string; className: string }) {
   // the unit is the last word, starting with a letter («kcal», «kcal/100»); «5 h 50» has none

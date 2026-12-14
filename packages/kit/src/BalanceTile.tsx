@@ -1,6 +1,6 @@
 /**
  * BalanceTile (W-99 «non viene denotato bene… il deficit rispetto al consumo effettivo e rispetto
- * al deficit previsto dal piano»; Q-479 (b)): the day's balance on its consumo as the large
+ * al deficit previsto dal piano»; Q-479 (b)): the day's balance on its use as the large
  * number, in the tone the goal's range gives it (FD-21), and under it one small scale — the
  * zones «Mangiato»'s ruler has, the plan's target dashed, the day's mark. The kit knows no type.
  */
