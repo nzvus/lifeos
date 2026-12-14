@@ -4,3 +4,5 @@ export * from "./builtins";
 export * from "./registry";
 export * from "./catalog";
 export * from "./signals";
+export * from "./type";
+export * from "./types";

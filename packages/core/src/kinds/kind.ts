@@ -154,39 +154,41 @@ const gapSchema = z.object({
   bands: z.array(z.object({ tag: z.string(), min: z.number(), max: z.number() })).min(1),
 });
 
-export const kindSchema = z
-  .object({
-    key,
-    /** The person's own name for it (a user kind: the row's `name`). */
-    name: z.string().min(1).max(40).optional(),
-    /** His other words for it, searched with its name (Q-271 (a): «peso» finds the weighIn). */
-    aliases: z.array(z.string().min(1).max(40)).max(8).optional(),
-    family: z.enum(FAMILIES),
-    /** What it is (MOD-57); a built-in says it, a tracker takes its family's. */
-    class: z.enum(CLASSES).optional(),
-    domain: z.enum(DOMAINS),
-    shape: z.enum(["instant", "interval"]),
-    entry: z.enum(["quick", "form", "timer", "specialised"]),
-    fields: z.array(fieldSchema),
-    /** Lines of a catalog (a meal's foods), or children of another kind (a session's exercises). */
-    composite: z
-      .union([z.object({ lines: z.string() }), z.object({ children: key })])
-      .optional(),
-    /** It only lives under a parent entry (a session's exercise): never a row of its own on the day. */
-    child: z.boolean().default(false),
-    /** Fixed, or the field whose value names it. */
-    subcategory: z.union([z.string(), z.object({ field: fieldKey })]).optional(),
-    /** Where an interval sits on the timeline: at its start, or at its end (sleep: the wake). */
-    anchor: z.enum(["start", "end"]).default("start"),
-    relations: z.array(gapSchema).default([]),
-    advised: z.array(advisedSchema).default([]),
-    /**
-     * Put away (MOD-02, Q-85 (a); his «yc», 29 Nov): he does not use it, so no place offers it —
-     * not the add, not a filter, not a list. Its entries, its code and its tests stay; an entry already
-     * logged still shows on its day. It comes back by deleting this word.
-     */
-    away: z.boolean().optional(),
-  })
+/** A kind's own keys, before its checks: `type.ts` builds the registry's `Type` from it (MOD-01). */
+export const kindObject = z.object({
+  key,
+  /** The person's own name for it (a user kind: the row's `name`). */
+  name: z.string().min(1).max(40).optional(),
+  /** His other words for it, searched with its name (Q-271 (a): «peso» finds the weighIn). */
+  aliases: z.array(z.string().min(1).max(40)).max(8).optional(),
+  family: z.enum(FAMILIES),
+  /** What it is (MOD-57); a built-in says it, a tracker takes its family's. */
+  class: z.enum(CLASSES).optional(),
+  domain: z.enum(DOMAINS),
+  shape: z.enum(["instant", "interval"]),
+  entry: z.enum(["quick", "form", "timer", "specialised"]),
+  fields: z.array(fieldSchema),
+  /** Lines of a catalog (a meal's foods), or children of another kind (a session's exercises). */
+  composite: z
+    .union([z.object({ lines: z.string() }), z.object({ children: key })])
+    .optional(),
+  /** It only lives under a parent entry (a session's exercise): never a row of its own on the day. */
+  child: z.boolean().default(false),
+  /** Fixed, or the field whose value names it. */
+  subcategory: z.union([z.string(), z.object({ field: fieldKey })]).optional(),
+  /** Where an interval sits on the timeline: at its start, or at its end (sleep: the wake). */
+  anchor: z.enum(["start", "end"]).default("start"),
+  relations: z.array(gapSchema).default([]),
+  advised: z.array(advisedSchema).default([]),
+  /**
+   * Put away (MOD-02, Q-85 (a); his «yc», 29 Nov): he does not use it, so no place offers it —
+   * not the add, not a filter, not a list. Its entries, its code and its tests stay; an entry already
+   * logged still shows on its day. It comes back by deleting this word.
+   */
+  away: z.boolean().optional(),
+});
+
+export const kindSchema = kindObject
   .refine(
     (k) => new Set(k.fields.map((f) => f.key)).size === k.fields.length,
     "two fields with the same key",

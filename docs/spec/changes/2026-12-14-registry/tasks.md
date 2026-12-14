@@ -5,8 +5,26 @@ equal, no test touched, the counts in the commit (`condense.py`, `criteria.py`).
 
 0. [x] The plan (14 Dec): reading list, counts, the four rules (`proposal.md`); Q-539 asked.
    Places: (a) none — a plan, no code; (b) nothing decided is touched; (c) nothing leaves his screen.
-1. [ ] `Type` in `core/kinds/types.ts`; `kindRegistry()`, the catalog types and `SIGNALS` read
+1. [x] `Type` in `core/kinds/types.ts`; `kindRegistry()`, the catalog types and `SIGNALS` read
    from it. A script dumps every type's derived facts as JSON on main and on the branch: equal.
+   **Built 14 Dec (ap):** `type.ts` — `Type`, a union by `form` (`entry` · `part` · `object` · `signal`),
+   each branch built from the old schema's own keys (`kindObject`, `catalogObject`: no key written twice),
+   an entry's `family` → `hue` and `entry` → `capture` (the words of MOD-01 and of the object branch);
+   the 37 declarations moved as text into `entry-types.ts` (20), `object-types.ts` (12),
+   `signal-types.ts` (5), each with its `form` and nothing else changed; `types.ts` parses them once
+   (`TYPES`, `typeOf`; two types with one key throw at load). `builtins.ts`, `catalog.ts`, `signals.ts`
+   are now views read from `TYPES` (each through its old schema, so its output is as before);
+   `catalog-type.ts` holds `CatalogType`'s schema. Claude's picks (cheap, git undoes them): the
+   declarations in three files by form, not one (one file would be ~720 lines, near check.py's 800);
+   `criteria.py` reads `entry-types.ts` (its lists equal: 20 types, 44 field keys).
+   **Proof:** `LIFEOS/review/2026-12-14/registry/dump.mts` (every kind parsed, `kindRegistry().all`,
+   `classOf`, every catalog type with its slugs, `typeOfItem` × 22, `valuesSchema` as JSON Schema, the
+   signals, the 15 constant lists): `dump-main.json` (main 8f1bb0ce, run twice, equal) vs
+   `dump-task1.json`: **byte-equal but the module's export list**, which gains `TYPES`, `typeOf`,
+   `typeSchema`, `kindObject`, `catalogObject`. No test edited; `types.test.ts` added (4, MOD-01);
+   the 99 related test files 656 of 656; typecheck 0; lint, cpd 392 (as the baseline), map up to date.
+   Places: (a) none on screen; (b) nothing decided is touched; (c) nothing leaves his screen; (d) no
+   page or action added or sped (no floor row).
 2. [ ] The 35 selects counted against the signals' and scores' declared parts (the plan's one
    premise not checked), then moved; a part with no declaration is added to its signal (MOD-65).
 3. [ ] `features/day/present.ts` (31), then `score.ts` (11), `day-page.tsx` (8), `intake-moves.ts`
