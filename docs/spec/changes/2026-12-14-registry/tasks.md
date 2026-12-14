@@ -56,6 +56,14 @@ equal, no test touched, the counts in the commit (`condense.py`, `criteria.py`).
    **The levels' walk, 14 Dec (ap), 75 → 70:** `isLevelsRoot(catalog)` (traits.ts: a stored catalog
    some type declares `levels` with no parent — the food alone, a test holds it) replaces the
    walks' `catalog !== "food"` in `pantry/index.ts` (3) and `food/edit.ts` (2).
+   **Replays, 14 Dec:** a717fd86 vs `replay-task1`: 5.001 pages, 0 server failures, 4.997 equal — two
+   Oggi days' live weather and `/cibo`'s band (`dim` on its meals: the meal «in view» set after
+   layout); c67284d6 (`replay-task3c`) vs `replay-task1`: 4.987 equal, `/cibo` equal again on the
+   same code (so a timing, not the change), the 13 others Oggi days whose only different lines
+   are the weather card's (sky word, rays, cloud drift, the hour's mark: counted line by line, 13
+   of 13); the export but its `timings`. Files: `LIFEOS/review/2026-12-14/cmp-task3a-task1.txt`,
+   `cmp-task3c-task1.txt`. The weather is not frozen by the replay: a next slice compares
+   without it (the script's next fix).
 4. [ ] The slots `variants` and `band`, declared only; a band's low and high stored by step 8's one migration (Q-539 (a)).
 5. [ ] The old shapes out once no caller reads them; the lint without baseline for type keys;
    MOD-01, MOD-02 merged from the delta; archive; retro.
