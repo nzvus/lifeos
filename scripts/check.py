@@ -565,7 +565,7 @@ def check_needs_settled(root, files):
 # .claude/hooks); 0 since 14 Dec (41 Ready items given their **Left:** or moved to Done): any fault fails
 BACKLOG_FAULTS = 0
 # fleet P-074 (W-174): CLAUDE.md is over its 1.500-word budget (.claude/fleet.toml); it may only shrink
-CLAUDE_MD_WORDS = 1793
+CLAUDE_MD_WORDS = 1494
 
 
 def check_backlog(root, files):

@@ -16,7 +16,10 @@ add, change and feature. The reel's method, standing, never asked per topic:
    A slice that adds or speeds a page or action moves its rows in the same commit.
 5. **The cut is proven equal:** no test edited, skipped or deleted; every test run through the cut
    and the plain path and compared, plus a random-input test; before and after by one script on
-   his export, kept in `LIFEOS/review/`; then a guard in CI holds the number.
+   his export, kept in `LIFEOS/review/`: each slice on a sample covering every case
+   (`scripts/replay/sample.py`), the whole export once at the step's end; then a guard in CI
+   holds the number. A check run on every slice has, after its second run, its finds counted
+   against its cost (his 15 Dec; memory replay-sample-per-slice).
 6. **No bound exists** (a look, the folders' order): a rule a script checks on every file and a
    count on the backlog's coming work — said as such, never called a proof.
 7. **Two numbers pull apart** (bytes against lines, speed against code): a Q-nn, his choice.
