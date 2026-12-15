@@ -26,8 +26,8 @@ What is open:
    **5 jobs**, a failed check (Claude runs each job's own checks; one retry with the error
    message, then stop the run; fleet P-034) or an empty queue (named gaps are not empty; his 27 Nov «ap i
    said») — or, the one early end, when all of memory say-when-to-change-chat's «yes» holds
-   (all pushed, the next job opens a new topic, this chat already read a whole reading list
-   or slipped): then the report says «Change chat now: yes, because…», the next reading list
+   for this chat (all pushed, this chat slipped or read a whole reading list itself; a job that
+   opens a new topic goes to a worker, step 3, and no longer ends the run alone): then the report says «Change chat now: yes, because…», the next reading list
    is in the handoff and his next step is «new chat, write `ap`». Before each job: is its page
    current (design.md «Current», memory rule-12-current-pages)? An obsolete page is never
    patched. And grep the backlog's open W-nn for the thing the job belongs to: where one says
@@ -35,22 +35,46 @@ What is open:
    text (his 29 Nov, W-26: «Continui a fare queste modifiche ma sono insensate»). Defects the
    critic pass named on a photo he saw come before new work (his 27 Nov: «non era il
    momento… avresti dovuto fare altro»).
-3. **Decide like `yc`**: a detail the spec already implies — decide it, write «decided by Claude»
+3. **Who does each job** (fleet P-090, his «yc» 15 Dec; a trial of 3 runs, W-203). This chat is
+   the **boss**: it reads step 1's common files once, makes the plan, and alone writes his words
+   into the proposal, records, pushes, keeps the PR, runs `/tune-rules` and writes the report.
+   - A **big job** (an open topic by «Read first», code in more than one file, or a UI change) goes
+     to one **fresh worker**: the Agent tool, `subagent_type: general-purpose`, `model: opus`, in
+     the foreground, one at a time, no `isolation` (it works in this checkout, on this branch: a
+     worktree starts from main and would not see the run's earlier jobs). A **small job** (a
+     decided change in one file, a backlog line, a red CI with its error) stays inline.
+   - **The brief** (the worker sees nothing of this chat; CLAUDE.md and the hooks it loads
+     itself): the job's text whole (W-nn, Q-nn, the task), the IDs it rests on, step 1's «for each
+     job» reading rule and step 2's stale-job check, its checks (`vitest related` + `typecheck`
+     in each touched workspace, `check.py`; a UI change `verify`, photos made but not opened), and
+     its limits: commit on this branch, never push, never a PR, never his data, a migration, a
+     delete git cannot undo, or a setup file (`.claude/`, CLAUDE.md, `scripts/hooks/`) unless the
+     job is that; decide like `yc` (rule 1); a question it cannot settle goes in its report (a
+     worker cannot ask him).
+   - **Its report**, its last message: the job's id; commits (hashes); files changed; checks run
+     and what was seen, or «not seen»; decisions with reason and undo; questions, as Q-nn drafts;
+     the backlog move; photos (paths).
+   - **The boss checks it itself**, not from the summary: the commits exist (`git log`),
+     `git diff --stat <before>..HEAD` names the same files, `check.py` 0 ERROR, the tests it ran
+     pass here again, nothing deleted outside the brief. Then the decisions go under «Decided by
+     Claude», the questions become Q-nn, the item moves. A failed check: one fresh worker with
+     the error message, then stop the run (fleet P-034).
+4. **Decide like `yc`**: a detail the spec already implies — decide it, write «decided by Claude»
    with its undo in the proposal's § for this run. A new pattern, object model, word, or anything
    expensive to reverse (CLAUDE.md rule 1), and anything `yc` never covers (a delete git
    cannot undo — his data, a table, a remote resource —, rewrite history, publish, a new
    remote; a delete of code, pages or files in the repo IS covered, his 27 Nov): never alone — a Q-nn under «Needs your answer», then go on
    with work that needs no pick. A design he has not seen is never approved by `ap`
    (design.md rule 3): build it on the branch and show it.
-4. **Never stop, never wait** (his 17 and 26 Nov): CI runs in the background, a push never
+5. **Never stop, never wait** (his 17 and 26 Nov): CI runs in the background, a push never
    waits for it; a red result comes before new work. One branch, one draft PR (CLAUDE.md rule 6 and «One PR per change»), ready at the end; check
    the PR's state in its own call before every push.
-5. **Keep the backlog current as you go** (his 24 Nov: «remember to always update the inbox»): the
+6. **Keep the backlog current as you go** (his 24 Nov: «remember to always update the inbox»): the
    run's line under «Decided by Claude», each question as a Q-nn at once, finished items under
    «Done» with the date and where they went. «Waiting for you» holds only what `ap` could not or
    must not do alone (a test on his phone, a login): never «merge PR #n» (his 24 Nov).
-6. **End**: photos he should see opened in his browser (`verify` step 6, few photos: memory
-   fewer-photos); the handoff rewritten; one report: what was built, the PR, his next step.
+7. **End**: photos he should see opened in his browser (`verify` step 6, few photos: memory
+   fewer-photos); the handoff rewritten; one report: what was built, the PR, his next step, and W-203's line (jobs by a worker and inline, commits, retries, failed checks), also written under W-203.
 
 Last step, always: if a rule here or in CLAUDE.md misled you, one line under «Open» in
 `RULES_LOG.md` (format at its top). Nothing went wrong = write nothing.
