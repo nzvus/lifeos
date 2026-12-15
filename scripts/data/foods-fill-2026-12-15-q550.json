@@ -1,0 +1,830 @@
+{
+ "fill": [],
+ "brands": [],
+ "correct": [
+  {
+   "cibo": "Aceto balsamico di Modena",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "23.6000"
+  },
+  {
+   "cibo": "Aceto di vino",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "7.9000"
+  },
+  {
+   "cibo": "Acqua",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "0.0000"
+  },
+  {
+   "cibo": "Aglio",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "15.7000"
+  },
+  {
+   "cibo": "Arance",
+   "field": "na",
+   "num": null,
+   "was": "USDA SR Legacy 169917 «Oranges, raw, navels»",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "1.0000"
+  },
+  {
+   "cibo": "Basilico fresco",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "3.9000"
+  },
+  {
+   "cibo": "Bevanda ACE",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "7.9000"
+  },
+  {
+   "cibo": "Broccoli surgelati",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "7.9000"
+  },
+  {
+   "cibo": "Burro d'arachidi in polvere",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "0.0000"
+  },
+  {
+   "cibo": "Burro di arachidi 100%",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "0.0000"
+  },
+  {
+   "cibo": "Cacao amaro in polvere",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "19.7000"
+  },
+  {
+   "cibo": "Cannella",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "11.8000"
+  },
+  {
+   "cibo": "Capperi sotto aceto",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "2082.9000"
+  },
+  {
+   "cibo": "Carote",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "227.9000"
+  },
+  {
+   "cibo": "Ceci lessati",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "157.2000"
+  },
+  {
+   "cibo": "Cioccolato fondente",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "7.9000"
+  },
+  {
+   "cibo": "Cioccolato fondente 70%",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "7.9000"
+  },
+  {
+   "cibo": "Cipolla",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "3.9000"
+  },
+  {
+   "cibo": "Cipolla disidratata in fiocchi",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "19.7000"
+  },
+  {
+   "cibo": "Coca-Cola Zero",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "7.9000"
+  },
+  {
+   "cibo": "Cocco rapè",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "35.4000"
+  },
+  {
+   "cibo": "Confettura extra di ciliegie",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "7.9000"
+  },
+  {
+   "cibo": "Confettura extra di fragole",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "0.0000"
+  },
+  {
+   "cibo": "Creatina",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "0.0000"
+  },
+  {
+   "cibo": "Crema 100% nocciole",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "3.9000"
+  },
+  {
+   "cibo": "Crema 100% pistacchi",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "3.9000"
+  },
+  {
+   "cibo": "Crema di nocciole e cacao",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "9.8000"
+  },
+  {
+   "cibo": "Crema proteica di arachidi al caramello",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "117.9000"
+  },
+  {
+   "cibo": "Crusca in bastoncini",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "345.8000"
+  },
+  {
+   "cibo": "Cumino",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "165.1000"
+  },
+  {
+   "cibo": "Cuori di carciofo surgelati",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "39.3000"
+  },
+  {
+   "cibo": "Curcuma",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "27.5000"
+  },
+  {
+   "cibo": "Curry in polvere",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "51.1000"
+  },
+  {
+   "cibo": "Dessert proteico alla nocciola",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "74.7000"
+  },
+  {
+   "cibo": "Erba cipollina",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "3.9000"
+  },
+  {
+   "cibo": "Fiocchi d'avena",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "7.9000"
+  },
+  {
+   "cibo": "Fiocchi di latte proteici",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "330.1000"
+  },
+  {
+   "cibo": "Frutti di bosco surgelati",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "3.9000"
+  },
+  {
+   "cibo": "Gallette di mais",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "196.5000"
+  },
+  {
+   "cibo": "Gnocchi di patate",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "314.4000"
+  },
+  {
+   "cibo": "Granella di nocciole",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "0.0000"
+  },
+  {
+   "cibo": "Hummus",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "373.3000"
+  },
+  {
+   "cibo": "Inulina in polvere",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "0.0000"
+  },
+  {
+   "cibo": "Ketchup",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "903.9000"
+  },
+  {
+   "cibo": "Lamponi surgelati",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "3.9000"
+  },
+  {
+   "cibo": "Latte di cocco",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "19.7000"
+  },
+  {
+   "cibo": "Latte proteico senza lattosio",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "39.3000"
+  },
+  {
+   "cibo": "Lievito alimentare in scaglie",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "39.3000"
+  },
+  {
+   "cibo": "Maionese",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "589.5000"
+  },
+  {
+   "cibo": "Mandorle a lamelle",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "0.0000"
+  },
+  {
+   "cibo": "Marmellata di arance",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "7.9000"
+  },
+  {
+   "cibo": "Mascarpone",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "39.3000"
+  },
+  {
+   "cibo": "Melone cantalupo",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "11.8000"
+  },
+  {
+   "cibo": "Menta fresca",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "31.4000"
+  },
+  {
+   "cibo": "Merluzzo, filetti surgelati",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "78.6000"
+  },
+  {
+   "cibo": "Miele",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "3.9000"
+  },
+  {
+   "cibo": "Mirtilli surgelati",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "3.9000"
+  },
+  {
+   "cibo": "Mozzarella proteica",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "196.5000"
+  },
+  {
+   "cibo": "Noce moscata",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "15.7000"
+  },
+  {
+   "cibo": "Noci",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "0.0000"
+  },
+  {
+   "cibo": "Olio extravergine d'oliva",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "0.0000"
+  },
+  {
+   "cibo": "Olive nere",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "707.4000"
+  },
+  {
+   "cibo": "Origano secco",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "23.6000"
+  },
+  {
+   "cibo": "Pan bauletto di grano duro",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "393.0000"
+  },
+  {
+   "cibo": "Pane grattugiato",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "707.4000"
+  },
+  {
+   "cibo": "Pane rustico",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "471.6000"
+  },
+  {
+   "cibo": "Panna fresca",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "51.1000"
+  },
+  {
+   "cibo": "Paprika affumicata",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "66.8000"
+  },
+  {
+   "cibo": "Parmigiano Reggiano grattugiato",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "628.8000"
+  },
+  {
+   "cibo": "Passata di pomodoro",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "11.8000"
+  },
+  {
+   "cibo": "Patate",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "7.9000"
+  },
+  {
+   "cibo": "Pepe nero macinato",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "19.7000"
+  },
+  {
+   "cibo": "Peperoncino secco",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "31.4000"
+  },
+  {
+   "cibo": "Pesto alla genovese",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "1179.0000"
+  },
+  {
+   "cibo": "Petto di pollo, crudo",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "39.3000"
+  },
+  {
+   "cibo": "Pistacchi sgusciati",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "3.9000"
+  },
+  {
+   "cibo": "Prezzemolo fresco",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "55.0000"
+  },
+  {
+   "cibo": "Proteine del siero (whey)",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "393.0000"
+  },
+  {
+   "cibo": "Prugne Fresche",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "0.0000"
+  },
+  {
+   "cibo": "Psillio (bucce)",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "39.3000"
+  },
+  {
+   "cibo": "Rosmarino fresco",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "27.5000"
+  },
+  {
+   "cibo": "Sale",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "39300.0000"
+  },
+  {
+   "cibo": "Salsa barbecue",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "1021.8000"
+  },
+  {
+   "cibo": "Salsa di pomodoro datterino",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "125.8000"
+  },
+  {
+   "cibo": "Salsa di soia",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "5698.5000"
+  },
+  {
+   "cibo": "Salvia secca",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "11.8000"
+  },
+  {
+   "cibo": "Sciroppo d'acero",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "11.8000"
+  },
+  {
+   "cibo": "Semi di chia",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "15.7000"
+  },
+  {
+   "cibo": "Semi di girasole",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "7.9000"
+  },
+  {
+   "cibo": "Semi di lino",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "31.4000"
+  },
+  {
+   "cibo": "Semi di zucca",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "7.9000"
+  },
+  {
+   "cibo": "Senape",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "1100.4000"
+  },
+  {
+   "cibo": "Skyr bianco",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "51.1000"
+  },
+  {
+   "cibo": "Skyr da bere, naturale",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "39.3000"
+  },
+  {
+   "cibo": "Soia Granulare",
+   "field": "na",
+   "num": null,
+   "was": "label salt 0,13 g ÷ 2,5",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "52.0000"
+  },
+  {
+   "cibo": "Sottilette proteiche (formaggio fuso a fette)",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "786.0000"
+  },
+  {
+   "cibo": "Stracchino proteico",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "314.4000"
+  },
+  {
+   "cibo": "Succo di limone",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "0.0000"
+  },
+  {
+   "cibo": "Tahina",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "114.0000"
+  },
+  {
+   "cibo": "Tonno al naturale, sgocciolato",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "353.7000"
+  },
+  {
+   "cibo": "Tuorlo d'uovo",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "35.4000"
+  },
+  {
+   "cibo": "Yogurt greco 0%",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "35.4000"
+  },
+  {
+   "cibo": "Zucchine fresche",
+   "field": "na",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-550 (a): sodium is read from the label's salt (core/food/micros.ts); the stored copy taken out",
+   "before": "0.0000"
+  }
+ ]
+}

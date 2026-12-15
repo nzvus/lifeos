@@ -236,6 +236,7 @@ function halves(
         edit: {
           save: (key: string, n: number) => {
             const f = estimateField(key);
+            if (f === "na") return Promise.resolve(foodWords.brands.sodium);
             return f ? saveEstimate(f, n) : Promise.resolve(null);
           },
         },

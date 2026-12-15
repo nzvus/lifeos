@@ -125,6 +125,8 @@ export const food = {
     /** A pack's price that is not one (his Q-52 (a)). */
     priceBad: "Scrivi il prezzo in euro, per esempio 1,29.",
     estimateBad: "Scrivi un numero, 0 o più.",
+    // Q-550 (a): sodium is read from the label's salt, never stored
+    sodium: "Il sodio si legge dal sale: cambia il sale.",
     codeGone: "Open Food Facts non lo dà più: riprova tra poco.",
     /** The barcode band (his §226). */
     code: {

@@ -112,6 +112,13 @@ describe("a food's editor", () => {
       (await readEstimateSources(db, a, [oats], await mine())).get(oats)?.["vitD"],
     ).toBe("typed");
     expect(await setEstimate(db, a, m.id, "kcal", "1")).toBe("field");
+    // sodium follows the salt: no copy stored, its removal passes (Q-550 (a))
+    expect(await setEstimate(db, a, m.id, "na", "120")).toBe("field");
+    expect(await setEstimate(db, a, m.id, "na", null)).toEqual({
+      num: null,
+      source: null,
+      confidence: null,
+    });
     expect(await setEstimate(db, b, m.id, "vitD", "1")).toBe("gone");
     await setEstimate(db, a, m.id, "vitD", null);
     expect(

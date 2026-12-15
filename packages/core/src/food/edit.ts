@@ -210,6 +210,9 @@ export const setEstimateVerb = defineVerb({
     // a food's own factor per prep (Q-336 (a)): % kept, on the food only (its brands read it)
     const factor = OWN_FACTOR_FIELDS.includes(field);
     if (!ESTIMATE_FIELDS.has(field) && !factor) return "field";
+    // sodium is read from the label's salt (micros.ts, the EU rule): a stored copy is never
+    // read, so only its removal passes (Q-550 (a))
+    if (field === "na" && num !== null) return "field";
     if (factor && num !== null && !(Number(num) > 0 && Number(num) <= 200))
       return "field";
     const [item] = await w.db
