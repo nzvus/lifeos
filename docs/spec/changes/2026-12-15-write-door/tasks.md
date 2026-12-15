@@ -209,11 +209,51 @@ sample equal, no test edited, the counts in the commit (`condense.py`: writes ou
    Places: (a) none on screen; (b) nothing decided is touched; (c) nothing leaves his screen; (d) no
    page or action added or sped: the actions above gain the statements counted, the others stay
    unmeasured.
-   **Left for 6b (part 2):** `act` and `undo` folded into the door (`verbs/index.ts` still calls
-   `mergeItems` and `detachParent` as old functions, and keeps its own twin-name read, line 287 —
-   `liveTwin` answers one id, it asks «any but this one»), «Annulla» = `revert` in `shells/web`
-   (`putBack` and the setters' «value it had» go then); `plans/` stays step 8's (its `ownsItem`
-   a twin of `liveItem`, cpd's 13 lines, goes with it).
+   **6b-2 built 15 Dec (ap):** `act` is one verb of the door (`actVerb`, its command `{ verb, type,
+   id, payload, at }`), every write through the Writer, its sub-verbs on the same Writer
+   (`within`: `mergeIn`, `trashEntryVerb`, `restoreEntryVerb`, `detachIn` → `setRecipeParts`); a
+   refusal after a write throws, so nothing is half done. Its undo is the rows it wrote; `undo`
+   = `revert` (Q-544 (a)); `isInverse`, the inverses and «Modifica»'s provenance read for undo
+   gone; «Unisci» still none. «Any but this one» is `liveTwin`'s `except`. `logThing`'s undo is its
+   changes (`recorded`). **The transport** (proposal «Decided by Claude»): `verbs/undo.ts` —
+   `recorded(fn)` collects the door's runs (`AsyncLocalStorage`, through `door.ts`'s `onRun` hook:
+   an import pulled `node:async_hooks` into the browser bundle and broke `next build`, seen and
+   fixed), `sealUndo` (HMAC of the owner and the rows, keyed by the auth secret), `revertSealed`
+   (refuses a token not his or not this server's, then `revert`). `shells/web`: `_server/undo.ts`;
+   Oggi's actions answer `{ undo }` and «Annulla» calls one `revertChange` (status, «tieni le …»,
+   servings, a line's quantity, brand, add, removal, time, a span's end, a number, choice, note,
+   «Elimina», «Togli i previsti», a drink's time and bin, the steps); `objectUndo` and a bin's
+   `binBack` take the token. Gone: `putLineBrand`, `restoreLine`, `bringBack`, `bringBackAll`
+   (server actions 117 → 114). **Proof:** `verbs/act.db.test.ts` — each of 9 actions on 60 seeded
+   inputs over a person's catalog and days (types, the other person's and stray ids among them,
+   a random action kept every sixth run): do then `revert` = every `V2_TABLES` table as before;
+   refused or thrown = nothing written; the command parsed again from its JSON = the same input;
+   the other person untouched; runs that wrote, of 60: create 19, startFrom 17, edit 10, merge 11,
+   archive 45, restore 50, delete 16, trash 30, saveAs 19; a refusal after a write writes nothing;
+   the sealed token reverts for its owner only — another person, another key, a forged body, not a
+   string: `invalid`; a later write: `changed`, the later write kept; another person's changes
+   through `revert`: `changed`, nothing written. A mutant of `setState` writing past the Writer
+   fails it (archive, restore, delete). **Tests changed** (the answer's shape is the change, Q-544
+   (a); no assertion dropped): `verbs.db.test.ts` (a create undone is gone, not trashed; archive's
+   undo is its row; a meal archived holds its figlio's lines in its undo) and `log.db.test.ts`
+   (a log undone is gone; the steps' undo is its rows, `was` kept). Related tests 84 files, 651 of
+   651. cpd 309 = 309 (two new clones folded). `condense.py`: writes outside the door 32 = 32
+   (`verbs/` is the door), server actions **117 → 114**; `verbs/index.ts` 789 → 702 lines; core's
+   lines 33.952 → 34.019 (the test's 306), app 16.828 → 16.788, features 26.372 → 26.364.
+   **Replay** `LIFEOS/review/2026-12-15/replay-door6b2-sample` vs `replay-base`: **118 of 120
+   equal** — the export but its `timings`, and `/cibo/elenco`'s open box (task 3's two). 0 server
+   failures. **Seen** on the local copy at 360 (`LIFEOS/review/2026-12-15/door6b2/`): a drink's
+   time 08:42 → 08:57 → «Annulla» → 08:42; a drink binned 9 → 8 → «Annulla» → 9; «Cena» fatto →
+   previsto → «Annulla» → fatto; its porzioni × 2 → «Annulla» → × 1,5; «Elimina» → gone →
+   «Annulla» → back; an Elenco food «Elimina» (archived, in use) → «Annulla» → in the list. Toasts
+   as before.
+   Places: (a) none on screen (the toasts' words and keys as before); (b) nothing decided is
+   touched; (c) nothing leaves his screen; (d) no page added; `revertChange` a new action row
+   (unmeasured), four rows gone with their actions.
+   **Left (6b-3):** a log's «Annulla» (the add's pick, the dock's water and «Al volo», a meal
+   logged from the Elenco: `Picked` and the ids they answer) still trashes by id through
+   `removeEntry`; `putBack` (no caller left in `shells/web`, its own test) goes with it. `plans/`
+   stays step 8's (its `ownsItem` a twin of `liveItem`, cpd's 13 lines, goes with it).
 7. [ ] The verbs' table: each type × each action from the registry (the backlog through the path, 3);
    «Nell'Elenco» on every food voce as one verb by its kind (Q-263 (a)), its button in step 7.
 7b. [ ] **The path's trial** (his «yc» 15 Dec, proposal «His words, 15 Dec»): W-56's «Nell'Elenco» built

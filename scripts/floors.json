@@ -79,6 +79,12 @@
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#estimateSet": {
       "state": "unmeasured"
     },
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#newFood": {
+      "state": "unmeasured"
+    },
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#newFoodFromCode": {
+      "state": "unmeasured"
+    },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#offerFromCode": {
       "state": "unmeasured"
     },
@@ -114,6 +120,24 @@
       "state": "unmeasured"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#kinStep": {
+      "state": "unmeasured"
+    },
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFood": {
+      "state": "unmeasured"
+    },
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFoodBrand": {
+      "state": "unmeasured"
+    },
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFoodPreps": {
+      "state": "unmeasured"
+    },
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#newMeal": {
+      "state": "unmeasured"
+    },
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/line-foods.ts#lineFoods": {
+      "state": "unmeasured"
+    },
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/meal-preps.ts#mealPreps": {
       "state": "unmeasured"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/recipe-actions.ts#createSaved": {
@@ -182,12 +206,6 @@
       "next": "the week's strip per day and PartsBand's energy from the held card (task 3's left, 6,8 KB); tasks 4, 6 (DT-62)",
       "since": "DT-62 slice 1 and task 2, 13 Dec, in a browser on his export (`LIFEOS/review/2026-12-13/speed/held-browser.mjs`, a production build, local Postgres): +250 ml on his 12 Dec 749,2 → 221,3 KB (slice 1), 241,1 → 101,1 KB (task 2: the day's voci, water and brands held; `speed/t2/`); 104,5 → 30,8 KB (task 3: the about words from the script, the card held; `speed/t3/`)"
     },
-    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#bringBack": {
-      "state": "unmeasured"
-    },
-    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#bringBackAll": {
-      "state": "unmeasured"
-    },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#changeStatus": {
       "state": "open",
       "now": "331 ms · 713 KB (/oggi, before DT-62 slice 1)",
@@ -196,6 +214,9 @@
       "next": "change 2026-12-13-send-changed tasks 2–5 (DT-62)"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#closeDay": {
+      "state": "unmeasured"
+    },
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#entryBand": {
       "state": "unmeasured"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#logIntake": {
@@ -214,7 +235,7 @@
       "by": "W-185, 13 Dec: `LIFEOS/review/2026-12-13/speed/acts.py` → `actions.json`",
       "next": "change 2026-12-13-send-changed tasks 2–5 (DT-62)"
     },
-    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#putLineBrand": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#makeEstimate": {
       "state": "unmeasured"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#recomputeTargets": {
@@ -229,10 +250,19 @@
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#removePlanned": {
       "state": "unmeasured"
     },
-    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#restoreLine": {
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#revertChange": {
       "state": "unmeasured"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#saveDockPins": {
+      "state": "unmeasured"
+    },
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#saveEntryChoice": {
+      "state": "unmeasured"
+    },
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#saveEntryNote": {
+      "state": "unmeasured"
+    },
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#saveEntryNum": {
       "state": "unmeasured"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#setDrinkMl": {
@@ -589,45 +619,6 @@
       "state": "unmeasured"
     },
     "route:/profilo/esporta": {
-      "state": "unmeasured"
-    },
-    "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#newFood": {
-      "state": "unmeasured"
-    },
-    "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#newFoodFromCode": {
-      "state": "unmeasured"
-    },
-    "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#newMeal": {
-      "state": "unmeasured"
-    },
-    "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFood": {
-      "state": "unmeasured"
-    },
-    "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFoodBrand": {
-      "state": "unmeasured"
-    },
-    "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFoodPreps": {
-      "state": "unmeasured"
-    },
-    "action:shells/web/src/app/(app)/[area]/[type]/[id]/line-foods.ts#lineFoods": {
-      "state": "unmeasured"
-    },
-    "action:shells/web/src/app/(app)/[area]/[type]/[id]/meal-preps.ts#mealPreps": {
-      "state": "unmeasured"
-    },
-    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#makeEstimate": {
-      "state": "unmeasured"
-    },
-    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#entryBand": {
-      "state": "unmeasured"
-    },
-    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#saveEntryChoice": {
-      "state": "unmeasured"
-    },
-    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#saveEntryNote": {
-      "state": "unmeasured"
-    },
-    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#saveEntryNum": {
       "state": "unmeasured"
     }
   }

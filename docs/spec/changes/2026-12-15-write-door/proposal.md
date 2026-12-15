@@ -196,3 +196,39 @@ door needs no pick — every option writes through the Writer; only how the undo
   file, `catalog/live.ts`, used by the food verbs too (the new verbs cloned them: cpd 318 → 341;
   folded, 309). `verbs/index.ts`'s «any but this one» and `plans/items.ts`'s `ownsItem` stay, named
   in tasks.md. `word` joined `seeded` in `verbs/property.ts` for `door.db.test.ts`. Undo: git.
+- Task 6b-2: **how «Annulla» reaches the screen** — the rows the door recorded travel to the
+  browser **sealed**: an HMAC-SHA256 of the owner's id and the changes, keyed by the auth secret
+  the server already has (`BETTER_AUTH_SECRET`, no new setting), checked by `revertSealed` before
+  `revert` (which checks each row against the owner again). Chosen over an undo table (a
+  migration, an outbox before step 6) and over rows sent back unsealed (a forged «before» row
+  would insert anything as his). No expiry: `revert` already refuses a row moved since, so an old
+  token can only put back what is still as it left it. Undo: `git revert` of the commit (or an
+  undo log table, keyed by id, when step 6's outbox lands).
+- Task 6b-2: an old function's caller gets the changes by `recorded(fn)` (Node's
+  `AsyncLocalStorage` around the door's runs), not by 78 old functions each answering their
+  changes. The door calls a hook (`onRun`) set by `verbs/undo.ts`, not an import: `door.ts`
+  reaches the browser's bundle through the schemas a screen reads, and `node:async_hooks` broke
+  `next build` there (seen, then fixed). Undo: each old function answering `run`'s changes.
+- Task 6b-2: `act` is one verb (`actVerb`, its command `{ verb, type, id, payload, at }`), its
+  writes through the Writer, its sub-verbs (`mergeIn`, `trashEntryVerb`, `restoreEntryVerb`,
+  `setRecipeParts` through `detachIn`) on the same Writer (`within`); a refusal judged after a
+  write throws, so «Elimina» of a meal held by a food line no longer leaves its children let go.
+  Its undo is its changes; `isInverse` and the inverse per branch gone; «Unisci» still answers
+  none (PAT-24: confirmed first). Undo: git.
+- Task 6b-2: undoing a create **deletes the row**; it was trashed before (the inverse verb). Four
+  test lines asserted the old answer (`verbs.db.test.ts` 61, 173–181, 555; `log.db.test.ts` 101,
+  383, 385) and changed with it, the shape being the change (Q-544 (a)); no assertion dropped.
+  `logThing`'s undo is its changes too. Undo: git.
+- Task 6b-2: on Oggi every «Annulla» of a write is `revertChange(token)`: status, «tieni le …»,
+  servings, a line's quantity, brand, add and removal, time, a span's end, a number, a choice,
+  a note, «Elimina», «Togli i previsti», a drink's time and bin, the steps' reading; the objects'
+  verbs (`objectUndo`) and a brand's or pack's bin too. Gone: `putLineBrand`, `restoreLine`,
+  `bringBack`, `bringBackAll` and the checks of a line sent back (server actions 117 → 114).
+  An estimate's first number keeps no «Annulla», as before (its token null). Undo: git.
+- Task 6b-2 **left**: a log's «Annulla» (the add's pick, the dock's water and «Al volo», a meal
+  logged from the Elenco) still trashes its entry by id (`removeEntry`): those actions answer
+  an id the screen also opens, not «the value it had»; the next slice gives `Picked` its token.
+  `putBack` (`food/remove.ts`) keeps its verb and its own test, with no caller left in
+  `shells/web`: retiring it deletes test lines, so it goes with that slice. Undo: n/a.
+- Task 6b-2: `verbs/index.ts`'s «any but this one» is `liveTwin`'s new `except` (one read for
+  every catalog verb). Undo: git.

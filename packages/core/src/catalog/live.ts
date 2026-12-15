@@ -3,7 +3,7 @@
  * is this id one of his live items of that catalog, and has he a live item of that name already
  * (any case). One copy for the foods, the meals and the gym's catalog (PRD-53).
  */
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, isNull, ne, sql } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { catalogItems } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
@@ -26,7 +26,8 @@ export async function liveItem(db: Db, owner: Owner, id: string, catalog: string
 
 /**
  * His live item of this catalog with this name, ignoring case, or null. `parentId`: its parent
- * (a product's food, a pack's product), `null` for one with none, left out for any.
+ * (a product's food, a pack's product), `null` for one with none, left out for any. `except`:
+ * any but this one (a name changed on the item itself).
  */
 export async function liveTwin(
   db: Db,
@@ -34,6 +35,7 @@ export async function liveTwin(
   catalog: string,
   name: string,
   parentId?: string | null,
+  except?: string,
 ): Promise<string | null> {
   const [row] = await db
     .select({ id: catalogItems.id })
@@ -48,6 +50,7 @@ export async function liveTwin(
             ? isNull(catalogItems.parentId)
             : eq(catalogItems.parentId, parentId),
         isNull(catalogItems.deletedAt),
+        except ? ne(catalogItems.id, except) : undefined,
         sql`lower(${catalogItems.name}) = lower(${name})`,
       ),
     )

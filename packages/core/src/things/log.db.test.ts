@@ -77,7 +77,7 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
     return { e: e!, lines, values };
   };
 
-  it("a kind: the amount typed, then one tap repeats it; «Annulla» trashes it", async () => {
+  it("a kind: the amount typed, then one tap repeats it; «Annulla» takes it back (Q-544 (a))", async () => {
     const first = await logThing(
       db,
       a,
@@ -99,7 +99,8 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
     if (!again.ok) throw new Error(again.refused);
     expect((await entry(again.id)).values.map((v) => Number(v.num))).toEqual([330]);
     expect((await undo(db, a, again.undo!)).ok).toBe(true);
-    expect((await entry(again.id)).e.deletedAt).not.toBeNull();
+    // Q-544 (a): «Annulla» reverts the rows written, so the entry is gone, not in the trash
+    expect((await entry(again.id)).e).toBeUndefined();
   });
 
   it("a required number never logged asks first; a span never logged starts at the spot (Q-508 (a))", async () => {
@@ -380,9 +381,9 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
     expect((await undo(db, a, blank.undo!)).ok).toBe(true);
     const one = await logThing(db, a, { ...ask, amount: 4200 }, ctx);
     if (!one.ok) throw new Error(one.refused);
-    expect(one.undo?.verb).toBe("trash");
+    expect(one.undo.map((c) => c.table)).toContain("entries");
     const two = await logThing(db, a, { ...ask, amount: 5100 }, ctx);
-    expect(two).toEqual({ ok: true, id: one.id, kind: "steps", undo: null, was: 4200 });
+    expect(two).toMatchObject({ ok: true, id: one.id, kind: "steps", was: 4200 });
     expect((await entry(one.id)).values.map((v) => [v.field, Number(v.num)])).toEqual([
       ["steps", 5100],
     ]);
@@ -484,7 +485,7 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
         ctx,
       ),
     ).toEqual({ ok: false, refused: "not_yet" });
-    // «Annulla» trashes each
+    // «Annulla» takes each back
     for (const x of [w, c, st, t, g]) expect((await undo(db, a, x.undo!)).ok).toBe(true);
   });
 

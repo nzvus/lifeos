@@ -6,7 +6,7 @@
  * `invalid`), runs the body in one transaction, and answers its value, its **command** — the
  * verb's name, its input and the id it was given, as JSON: the row the outbox keeps from step 6,
  * which the server replays through this same door — and the **changes** it made, the rows before
- * and after, from which «Annulla» puts them back (`revert`; its shape on screen: Q-544).
+ * and after, from which «Annulla» puts them back (`revert`, Q-544 (a); sealed for the screen in `undo.ts`).
  */
 import type { z } from "zod";
 import type { Db } from "../db/db";
@@ -30,6 +30,16 @@ export type Ran<R> =
 
 export const defineVerb = <I, R>(v: Verb<I, R>): Verb<I, R> => v;
 
+/**
+ * Told each committed run's changes: `undo.ts`'s `recorded` sets it on the server (Node's
+ * async storage). A hook, not an import, so a screen that reads a schema here pulls no Node
+ * module into the browser's bundle.
+ */
+let afterRun: ((changes: Change[]) => void) | null = null;
+export function onRun(hook: (changes: Change[]) => void) {
+  afterRun = hook;
+}
+
 /** One verb, one transaction, every row through the Writer. */
 export async function run<I, R>(
   db: Db,
@@ -46,7 +56,7 @@ export async function run<I, R>(
       detail: parsed.error.issues[0]?.message ?? "",
     };
   const id = opts.id ?? null;
-  return db.transaction(async (tx) => {
+  const ran = await db.transaction(async (tx) => {
     const w = new Writer(tx as unknown as Db, owner);
     const value = await verb.write(w, parsed.data, id);
     return {
@@ -56,6 +66,13 @@ export async function run<I, R>(
       changes: w.changes,
     };
   });
+  afterRun?.(ran.changes);
+  return ran;
+}
+
+/** A verb run inside another verb's transaction, through its Writer (`act`'s sub-verbs). */
+export function within<I, R>(w: Writer, verb: Verb<I, R>, input: unknown): Promise<R> {
+  return verb.write(w, verb.input.parse(input), null);
 }
 
 /** For the old functions while their callers move (the path: «they call the door, then go»). */

@@ -19,7 +19,8 @@ type Row = Record<string, unknown>;
 /** The rows one write touched, before and after (an added row has no before, a dropped no after). */
 export type Change = { table: string; before: Row[]; after: Row[] };
 
-const TABLES: Map<string, OwnedTable> = new Map(
+/** The owned tables by their SQL name (a change names its table so). */
+export const TABLES: Map<string, OwnedTable> = new Map(
   Object.values(V2_TABLES).map((t) => [getTableConfig(t).name, t as OwnedTable]),
 );
 

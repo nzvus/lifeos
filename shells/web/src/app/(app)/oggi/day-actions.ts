@@ -12,16 +12,13 @@ import {
   saveEntryNote,
   addLine,
   removeLine,
-  restoreLine,
   setLineBrand,
-  putLineBrand,
   setServings,
   setTime,
   setEnd,
   entryBand,
-  bringBack,
   removePlanned,
-  bringBackAll,
+  revertChange,
   logPick,
 } from "./[[...day]]/actions";
 import { changeGymSet, changeGymSide } from "../palestra/actions";
@@ -36,16 +33,14 @@ export const dayActions = {
   saveEntryNote: saveEntryNote,
   addLine,
   removeLine,
-  restoreLine,
   setLineBrand,
-  putLineBrand,
   setServings,
   setTime,
   setEnd,
   band: entryBand,
-  bringBack,
   removePlanned,
-  bringBackAll,
+  // «Annulla» of every write above (PAT-21, Q-544 (a))
+  revert: revertChange,
   // a planned row's ring: its blocco logged in place (W-42)
   pick: logPick,
   // a finished session's set, changed on its cube (W-129 (23))

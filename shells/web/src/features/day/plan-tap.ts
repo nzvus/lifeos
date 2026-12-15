@@ -22,7 +22,7 @@ export type PlanLog = {
 export function tapPlanned(
   r: Pick<PlanRow, "block" | "href" | "title" | "minute">,
   day: string,
-  acts: PlanLog & { removeEntry: (id: string) => Promise<boolean> },
+  acts: PlanLog & { removeEntry: (id: string) => Promise<unknown> },
   say: (t: { text: string; undo?: () => Promise<unknown> }) => void,
   pending: ReturnType<typeof usePending>,
 ): void {

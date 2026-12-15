@@ -105,10 +105,9 @@ import {
   setDrinkMl,
   closeDay,
   removeEntry,
-  bringBack,
+  revertChange,
   setTime,
   entryBand,
-  saveEntryNum,
   logIntake,
   logSteps,
   saveDockPins,
@@ -532,7 +531,7 @@ export async function DayPage({
           remove: removeEntry,
           // a drink's time, «Annulla» of its removal, its hours (Q-511 (a))
           setTime,
-          restore: bringBack,
+          revert: revertChange,
           band: entryBand,
         }
       : null;
@@ -718,7 +717,7 @@ export async function DayPage({
               logSteps,
               addWater: addWater.bind(null, date),
               remove: removeEntry,
-              setNum: saveEntryNum,
+              revert: revertChange,
               save: saveDockPins,
             }}
           />

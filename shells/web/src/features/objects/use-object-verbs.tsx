@@ -20,8 +20,10 @@ import {
   type PlanAction,
 } from "@lifeos/kit";
 import type { GroundView } from "@/features/training/ground";
-import type { Undo } from "@lifeos/core/verbs";
 import type { Removed } from "@lifeos/core/food/remove";
+
+/** What a bin did, and its «Annulla» token; or why not. */
+type Binned = (Removed & { undo: string | null }) | { refused: string };
 import { common } from "@/i18n/common";
 import { objects } from "@/i18n/objects";
 
@@ -45,14 +47,15 @@ export type RoutineView = {
 };
 
 export type Answer =
-  | { ok: true; undo: Undo | null }
+  | { ok: true; undo: string | null }
   /** `offer`: the verb that would do instead («archive» for a thing in use). */
   | { ok: false; refused: string; offer?: string; detail?: string };
 
 /** The server's side of the verbs, passed down from the page (server actions). */
 export type VerbServer = {
   run: (type: string, id: string, verb: string) => Promise<Answer>;
-  revert: (u: Undo) => Promise<Answer>;
+  /** «Annulla»: the token a write answered (PAT-21, Q-544 (a)). */
+  revert: (token: string) => Promise<Answer>;
   mergePreview: (type: string, keep: string, gone: string) => Promise<string[]>;
   merge: (type: string, keep: string, gone: string) => Promise<Answer>;
   /** One value saved in place (PAT-13), with its undo. */
@@ -109,7 +112,7 @@ export type VerbServer = {
   /** A thing logged now from its box (a meal saved's «Registra», PAT-60); «Annulla» removes it. */
   log?: {
     now: (key: string) => Promise<{ id: string } | { refused: string }>;
-    remove: (id: string) => Promise<boolean>;
+    remove: (id: string) => Promise<unknown>;
   };
   /** A food or a meal made in place in the Library (his §226–§228, K2): its name, or why not. */
   make?: {
@@ -151,9 +154,10 @@ export type VerbServer = {
     offer?: (foodId: string, code: string, keep: string[]) => Promise<CodeOffer>;
     /** The bin of a held brand or confezione (Q-463 (M1), MOD-20); `back` is its «Annulla». */
     bin?: {
-      brand: (productId: string) => Promise<Removed | { refused: string }>;
-      pack: (formatId: string) => Promise<Removed | { refused: string }>;
-      back: (r: Removed) => Promise<void>;
+      brand: (productId: string) => Promise<Binned>;
+      pack: (formatId: string) => Promise<Binned>;
+      /** «Annulla»: the token the bin answered (PAT-21, Q-544 (a)). */
+      back: (token: string) => Promise<boolean>;
     };
     /** A kind or micro per 100 typed in place (his §224); `before` puts it back. */
     estimate: (
@@ -381,7 +385,7 @@ export function useObjectVerbs(server: VerbServer) {
           name +
             " · " +
             (r.how === "deleted" ? common.states.deleted : common.states.archived),
-          () => bins.back(r).then(() => router.refresh()),
+          r.undo ? () => bins.back(r.undo!).then(() => router.refresh()) : undefined,
         );
         router.refresh();
       }

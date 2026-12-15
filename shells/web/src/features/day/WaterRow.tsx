@@ -30,11 +30,15 @@ export type Water = {
   add: (ml: 250 | 500) => Promise<string | null>;
   /** A drink's ml changed; undefined when refused. */
   setMl: (id: string, ml: number) => Promise<number | null | undefined>;
-  remove: (id: string) => Promise<boolean>;
-  /** A drink's time (Q-511 (a)): its old minute for «Annulla»; undefined when refused. */
-  setTime?: (id: string, minute: number | null) => Promise<number | null | undefined>;
-  /** A drink removed, back («Annulla»). */
-  restore?: (id: string) => Promise<boolean>;
+  /** A drink to the trash: its «Annulla» token; null when refused. */
+  remove: (id: string) => Promise<{ undo: string | null } | null>;
+  /** A drink's time (Q-511 (a)): its «Annulla» token; null when refused. */
+  setTime?: (
+    id: string,
+    minute: number | null,
+  ) => Promise<{ undo: string | null } | null>;
+  /** «Annulla» of a drink's time or removal (PAT-21, Q-544 (a)). */
+  revert?: (token: string) => Promise<boolean>;
   /** His hours for a drink's clock, read when it opens (as an entry's, W-133). */
   band?: (id: string, which: "time") => Promise<number[] | null>;
 };
@@ -70,7 +74,7 @@ export function useWaterSteps(
 export function useDrinkSteps(
   drinks: Water["drinks"],
   setMl: Water["setMl"],
-  water?: Pick<Water, "setTime" | "remove" | "restore" | "band">,
+  water?: Pick<Water, "setTime" | "remove" | "revert" | "band">,
   say?: (text: string, undo?: () => unknown) => void,
 ) {
   // the drink whose tile is open, and the one whose clock is open (Q-511 (a)): its 🗑 and its time
@@ -160,12 +164,17 @@ export function useDrinkSteps(
           setClockId(null);
           if (t === at) return;
           void (async () => {
-            const before = await setTime(
+            const r = await setTime(
               d.id,
               Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5)),
             );
-            if (before === undefined) say?.("Non è stato salvato. Riprova.");
-            else say?.("Acqua alle " + t, () => setTime(d.id, before));
+            const token = r?.undo;
+            if (!r) say?.("Non è stato salvato. Riprova.");
+            else
+              say?.(
+                "Acqua alle " + t,
+                token && water?.revert ? () => water.revert!(token) : undefined,
+              );
           })();
         }}
         onCancel={() => setClockId(null)}
@@ -186,11 +195,11 @@ export function useDrinkSteps(
               setOpenId(null);
               setClockId(null);
               void water.remove(open.id).then(
-                (ok) =>
-                  ok
+                (r) =>
+                  r
                     ? say(
                         "Acqua delle " + open.time + " eliminata",
-                        water.restore ? () => water.restore!(open.id) : undefined,
+                        r.undo && water.revert ? () => water.revert!(r.undo!) : undefined,
                       )
                     : say("Non è stato salvato. Riprova."),
                 () => say("Non è stato salvato. Riprova."),

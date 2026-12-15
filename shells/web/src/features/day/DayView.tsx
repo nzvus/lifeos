@@ -11,7 +11,6 @@
  * the server says no.
  */
 import type { SetActions } from "./set-fix";
-import type { CheckedLine, LineBrand } from "@lifeos/core/entries";
 import { food } from "@/i18n/food";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -64,61 +63,54 @@ type Row = BoxEntry & {
   addHref?: string;
 };
 
+/** A write saved: its «Annulla» token (PAT-21, Q-544 (a)); null when not saved. */
+type Saved = { undo: string | null } | null;
+
 export type DayActions = PlanLog & {
-  changeStatus: (id: string, status: Status) => Promise<Status | null>;
-  removeEntry: (id: string) => Promise<boolean>;
-  /** −/+ on an open meal: answers the servings it had, null when not saved. */
-  setServings: (id: string, servings: string) => Promise<string | null>;
-  bringBack: (id: string) => Promise<boolean>;
-  /** «Togli i previsti»: answers the ids that went to the trash. */
-  removePlanned: (ids: string[]) => Promise<string[]>;
-  bringBackAll: (ids: string[]) => Promise<boolean>;
-  /** «tieni le 20:00»: the planned time back on an entry ticked done; answers its time. */
-  swapTime?: (id: string) => Promise<string | null>;
-  /** An entry's time from the timeline (his §241 (j)): answers the minute it had, for «Annulla». */
-  setTime?: (id: string, minute: number | null) => Promise<number | null | undefined>;
-  /** One end of a span (a sleep's bed or wake, Q-387 (a)): answers the minute it had. */
-  setEnd?: (
+  /** «Annulla» of any write below: the token it answered, its rows put back. */
+  revert: (token: string) => Promise<boolean>;
+  /** Planned ↔ done or skipped: the status it had and its undo, null when not saved. */
+  changeStatus: (
     id: string,
-    end: "start" | "end",
-    minute: number,
-  ) => Promise<number | undefined>;
+    status: Status,
+  ) => Promise<{ was: Status; undo: string | null } | null>;
+  removeEntry: (id: string) => Promise<Saved>;
+  /** −/+ on an open meal. */
+  setServings: (id: string, servings: string) => Promise<Saved>;
+  /** «Togli i previsti»: the ids that went to the trash, and the undo. */
+  removePlanned: (ids: string[]) => Promise<{ gone: string[]; undo: string | null }>;
+  /** «tieni le 20:00»: the planned time back on an entry ticked done; its time and undo. */
+  swapTime?: (id: string) => Promise<{ at: string; undo: string | null } | null>;
+  /** An entry's time from the timeline (his §241 (j)). */
+  setTime?: (id: string, minute: number | null) => Promise<Saved>;
+  /** One end of a span (a sleep's bed or wake, Q-387 (a)). */
+  setEnd?: (id: string, end: "start" | "end", minute: number) => Promise<Saved>;
   /** His hours for an entry's time, read when its clock opens (Q-493 C3): 24 shares, or none. */
   band?: (id: string, which: "time" | "start" | "end") => Promise<number[] | null>;
-  /** A food added to an entry, a line taken out and put back (his §261). */
-  addLine?: (id: string, key: string, quantity?: number) => Promise<string | null>;
-  removeLine?: (id: string, lineId: string) => Promise<CheckedLine | null>;
-  restoreLine?: (id: string, line: CheckedLine) => Promise<boolean>;
-  setLineQuantity?: (
-    id: string,
-    lineId: string,
-    quantity: number,
-  ) => Promise<number | null>;
-  /** A line on another brand and pack (Q-238 (a)): answers it as it was, for «Annulla». */
+  /** A food added to an entry, a line taken out (his §261). */
+  addLine?: (id: string, key: string, quantity?: number) => Promise<Saved>;
+  removeLine?: (id: string, lineId: string) => Promise<Saved>;
+  setLineQuantity?: (id: string, lineId: string, quantity: number) => Promise<Saved>;
+  /** A line on another brand and pack (Q-238 (a)). */
   setLineBrand?: (
     id: string,
     lineId: string,
     key: string,
     format: string | null,
     preps?: readonly string[] | null,
-  ) => Promise<LineBrand | null>;
-  putLineBrand?: (id: string, lineId: string, line: LineBrand) => Promise<boolean>;
+  ) => Promise<Saved>;
   /** A session's set changed on its cube, its times kept (W-129 (23), ACT-13, TR-13). */
   serie?: SetActions;
-  /** One stored number of an entry changed on its tile (his §311): answers the one it had. */
-  saveEntryNum?: (
-    id: string,
-    field: string,
-    value: number | null,
-  ) => Promise<number | null | undefined>;
-  /** An entry's note typed in its band (Q-387 (a)): answers the one it had ("" none). */
-  saveEntryNote?: (id: string, note: string) => Promise<string | undefined>;
-  /** A yes/no or a choice of an entry changed on its tile (Q-386 (a)): answers the one it had. */
+  /** One stored number of an entry changed on its tile (his §311). */
+  saveEntryNum?: (id: string, field: string, value: number | null) => Promise<Saved>;
+  /** An entry's note typed in its band (Q-387 (a)). */
+  saveEntryNote?: (id: string, note: string) => Promise<Saved>;
+  /** A yes/no or a choice of an entry changed on its tile (Q-386 (a)). */
   saveEntryChoice?: (
     id: string,
     field: string,
     value: string | boolean | null,
-  ) => Promise<string | boolean | null | undefined>;
+  ) => Promise<Saved>;
 };
 type Toast = {
   text: string;
@@ -224,6 +216,15 @@ export function DayView({
     window.history.replaceState(null, "", window.location.pathname);
   }, []);
   const failed = () => say({ text: "Non è stato salvato. Riprova." });
+  /** The toast's «Annulla» for a write's token (PAT-21, Q-544 (a)); `then` once put back. */
+  const back = (token: string | null, then?: () => void) =>
+    token
+      ? {
+          undo: async () => {
+            if ((await actions.revert(token)) && then) then();
+          },
+        }
+      : {};
   const hide = (id: string, on: boolean) =>
     setGone((g) => {
       const next = new Set(g);
@@ -236,21 +237,21 @@ export function DayView({
     try {
       if (intent === "remove") {
         hide(r.id, true);
-        if (!(await actions.removeEntry(r.id))) {
+        const gone = await actions.removeEntry(r.id);
+        if (!gone) {
           hide(r.id, false);
           failed();
           return;
         }
         say({
           text: "«" + r.title + "» eliminato",
-          undo: async () => {
-            if (await actions.bringBack(r.id)) hide(r.id, false);
-          },
+          ...back(gone.undo, () => hide(r.id, false)),
         });
         return;
       }
-      const before = await actions.changeStatus(r.id, intent);
-      if (before === null) return failed();
+      const changed = await actions.changeStatus(r.id, intent);
+      if (changed === null) return failed();
+      const before = changed.was;
       // Ticked done today from a planned time: it took now; the toast offers the planned one.
       const swap = actions.swapTime;
       const offer =
@@ -264,15 +265,18 @@ export function DayView({
           "» " +
           DONE_WORDS[intent] +
           (offer ? " alle " + now!.label : ""),
-        undo: () => actions.changeStatus(r.id, before),
+        ...back(changed.undo),
         ...(offer && swap
           ? {
               alt: {
                 label: "tieni le " + offer,
                 run: async () => {
-                  const at = await swap(r.id);
-                  if (at === null) return failed();
-                  say({ text: "«" + r.title + "» alle " + at, undo: () => swap(r.id) });
+                  const swapped = await swap(r.id);
+                  if (swapped === null) return failed();
+                  say({
+                    text: "«" + r.title + "» alle " + swapped.at,
+                    ...back(swapped.undo),
+                  });
                 },
               },
             }
@@ -286,11 +290,11 @@ export function DayView({
   // −/+ on an open meal (FOOD-47): saved at once, the toast says the new multiplier with Undo.
   const serve = async (r: Row, servings: string) => {
     try {
-      const before = await actions.setServings(r.id, servings);
-      if (before === null) return failed();
+      const done = await actions.setServings(r.id, servings);
+      if (done === null) return failed();
       say({
         text: "«" + r.title + "» × " + F.input(Number(servings), 2),
-        undo: () => actions.setServings(r.id, before),
+        ...back(done.undo),
       });
     } catch {
       failed();
@@ -306,12 +310,9 @@ export function DayView({
   ) => {
     if (!actions.setLineQuantity) return;
     try {
-      const before = await actions.setLineQuantity(r.id, lineId, quantity);
-      if (before === null) return failed();
-      say({
-        text: "«" + name + "» " + shown,
-        undo: () => actions.setLineQuantity!(r.id, lineId, before),
-      });
+      const done = await actions.setLineQuantity(r.id, lineId, quantity);
+      if (done === null) return failed();
+      say({ text: "«" + name + "» " + shown, ...back(done.undo) });
     } catch {
       failed();
     }
@@ -327,18 +328,15 @@ export function DayView({
     label: string,
     quiet = false,
   ): Promise<string | null> => {
-    if (!actions.setLineBrand || !actions.putLineBrand) return null;
-    const was = await actions
+    if (!actions.setLineBrand) return null;
+    const done = await actions
       .setLineBrand(r.id, lineId, key, format, preps)
       .catch(() => null);
-    if (was === null) return food.brands.gone;
+    if (done === null) return food.brands.gone;
     // a prep's tap: the tile says it, a second tap undoes it; a toast over the box's rows for
     // 5 s after each tap said it twice (stato §25 critic (3), rule 03)
     if (quiet) return null;
-    say({
-      text: "«" + name + "»: " + label,
-      undo: () => actions.putLineBrand!(r.id, lineId, was),
-    });
+    say({ text: "«" + name + "»: " + label, ...back(done.undo) });
     return null;
   };
   // what an open entry changes in place, the same on the timed and the untimed rows
@@ -357,7 +355,7 @@ export function DayView({
           onLine: (l: string, n: string, q: number, t: string) => reline(r, l, n, q, t),
         }
       : {}),
-    ...(actions.setLineBrand && actions.putLineBrand
+    ...(actions.setLineBrand
       ? {
           brands,
           onBrand: (
@@ -391,66 +389,47 @@ export function DayView({
       ? { serie: actions.serie, onSetFail: (t: string) => say({ text: t }) }
       : {}),
   });
+  /** A tile's save: its toast with «Annulla», or the tile's own word when not saved. */
+  const savedAs = async (
+    text: string,
+    saving: Promise<{ undo: string | null } | null>,
+  ) => {
+    const done = await saving.catch(() => null);
+    if (done === null) return "Non salvato";
+    say({ text, ...back(done.undo) });
+    return null;
+  };
   // Its note typed in its band (Q-387 (a)): saved, «Annulla» puts back the one it had.
-  const renote = async (r: Row, note: string) => {
-    const before = await actions.saveEntryNote!(r.id, note).catch(() => undefined);
-    if (before === undefined) return "Non salvato";
-    say({ text: "«Nota» salvata", undo: () => actions.saveEntryNote!(r.id, before) });
-    return null;
-  };
+  const renote = (r: Row, note: string) =>
+    savedAs("«Nota» salvata", actions.saveEntryNote!(r.id, note));
   // A stored number changed on its tile (his §311): saved, «Annulla» puts back the one it had,
-  // or takes away a first one (Q-387 (a)) — an estimate's has no undo there
-  const refield = async (r: Row, field: string, label: string, value: number) => {
-    const before = await actions.saveEntryNum!(r.id, field, value).catch(() => undefined);
-    if (before === undefined) return "Non salvato";
-    say({
-      text: "«" + label + "» salvato",
-      ...(before !== null || !field.startsWith("stima:")
-        ? { undo: () => actions.saveEntryNum!(r.id, field, before) }
-        : {}),
-    });
-    return null;
-  };
+  // or takes away a first one (Q-387 (a)) — an estimate's first has none (its token null)
+  const refield = (r: Row, field: string, label: string, value: number) =>
+    savedAs("«" + label + "» salvato", actions.saveEntryNum!(r.id, field, value));
   // A yes/no or a choice changed on its tile: saved, «Annulla» puts back the one it had (or none).
-  const rechoose = async (
+  const rechoose = (
     r: Row,
     field: string,
     label: string,
     value: string | boolean | null,
-  ) => {
-    const before = await actions.saveEntryChoice!(r.id, field, value).catch(
-      () => undefined,
-    );
-    if (before === undefined) return "Non salvato";
-    say({
-      text: "«" + label + "» salvato",
-      undo: () => actions.saveEntryChoice!(r.id, field, before),
-    });
-    return null;
-  };
+  ) => savedAs("«" + label + "» salvato", actions.saveEntryChoice!(r.id, field, value));
   // A food added to an entry, a line taken out (his §261): saved, «Annulla» undoes it.
   const addTo = async (r: Row, key: string, name: string) => {
     if (!actions.addLine || !actions.removeLine) return;
     try {
       const made = await actions.addLine(r.id, key);
       if (made === null) return failed();
-      say({
-        text: "«" + name + "» aggiunto a «" + r.title + "»",
-        undo: () => actions.removeLine!(r.id, made),
-      });
+      say({ text: "«" + name + "» aggiunto a «" + r.title + "»", ...back(made.undo) });
     } catch {
       failed();
     }
   };
   const takeOut = async (r: Row, lineId: string, name: string) => {
-    if (!actions.removeLine || !actions.restoreLine) return;
+    if (!actions.removeLine) return;
     try {
       const gone = await actions.removeLine(r.id, lineId);
       if (gone === null) return failed();
-      say({
-        text: "«" + name + "» tolto da «" + r.title + "»",
-        undo: () => actions.restoreLine!(r.id, gone),
-      });
+      say({ text: "«" + name + "» tolto da «" + r.title + "»", ...back(gone.undo) });
     } catch {
       failed();
     }
@@ -461,11 +440,11 @@ export function DayView({
     const minute = (t: string | null) =>
       t === null ? null : Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
     try {
-      const before = await actions.setTime(r.id, minute(time));
-      if (before === undefined) return failed();
+      const done = await actions.setTime(r.id, minute(time));
+      if (done === null) return failed();
       say({
         text: "«" + r.title + "» " + (time ? "alle " + time : "senza orario"),
-        undo: () => actions.setTime!(r.id, before),
+        ...back(done.undo),
       });
     } catch {
       failed();
@@ -476,8 +455,8 @@ export function DayView({
     if (!actions.setEnd) return;
     const minute = Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
     try {
-      const before = await actions.setEnd(r.id, end, minute);
-      if (before === undefined) return failed();
+      const done = await actions.setEnd(r.id, end, minute);
+      if (done === null) return failed();
       say({
         text:
           "«" +
@@ -486,7 +465,7 @@ export function DayView({
           (end === "start" ? "a letto" : "sveglia") +
           " alle " +
           time,
-        undo: () => actions.setEnd!(r.id, end, before),
+        ...back(done.undo),
       });
     } catch {
       failed();
@@ -500,14 +479,14 @@ export function DayView({
     const ids = plannedIds;
     for (const id of ids) hide(id, true);
     try {
-      const gone = await actions.removePlanned(ids);
+      const { gone, undo } = await actions.removePlanned(ids);
       for (const id of ids) if (!gone.includes(id)) hide(id, false);
       if (gone.length === 0) return failed();
       say({
         text: gone.length === 1 ? "1 previsto tolto" : gone.length + " previsti tolti",
-        undo: async () => {
-          if (await actions.bringBackAll(gone)) for (const id of gone) hide(id, false);
-        },
+        ...back(undo, () => {
+          for (const id of gone) hide(id, false);
+        }),
       });
     } catch {
       for (const id of ids) hide(id, false);

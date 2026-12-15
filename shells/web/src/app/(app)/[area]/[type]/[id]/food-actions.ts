@@ -9,6 +9,8 @@ import { F } from "@lifeos/kit";
 import { redirect } from "next/navigation";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
+import type { Db } from "@lifeos/core/db/db";
+import type { Owner } from "@lifeos/core/identity/owner";
 import { typedAmount, typedCents } from "@/features/library/pantry";
 import { logCount, logPurchase } from "@lifeos/core/pantry";
 import { SNAPSHOT_FIELDS } from "@lifeos/core/food/choices";
@@ -27,7 +29,8 @@ import {
   type EstimateBefore,
   type FoodValueError,
 } from "@lifeos/core/food/edit";
-import { putBack, removeBrand, removePack, type Removed } from "@lifeos/core/food/remove";
+import { removeBrand, removePack, type Removed } from "@lifeos/core/food/remove";
+import { revertToken, withUndo } from "@/app/_server/undo";
 import { isValidGtin } from "@lifeos/core/food/barcode";
 import { fetchOff } from "@/app/_server/openfoodfacts";
 import { dryRun } from "@lifeos/core/db/dry-run";
@@ -301,32 +304,33 @@ export async function setPack(
 
 /**
  * The bin of a held brand (Q-463 (M1), PAT-13, MOD-20): it and its packs deleted when no
- * line and no price names them, else archived; what was done, for the toast's «Annulla».
+ * line and no price names them, else archived; what was done, and the toast's «Annulla» token.
  */
-export async function binBrand(
-  productId: string,
-): Promise<Removed | { refused: string }> {
-  const r = await removeBrand(await getDb(), await requireOwner(), productId);
-  if (r === "gone") return { refused: foodWords.brands.gone };
-  revalidatePath("/", "layout");
-  return r;
+export async function binBrand(productId: string): Promise<Binned> {
+  return binned((db, owner) => removeBrand(db, owner, productId));
 }
 
 /** The bin of a held confezione (Q-463 (M1)): the same rule, on it alone. */
-export async function binPack(formatId: string): Promise<Removed | { refused: string }> {
-  const r = await removePack(await getDb(), await requireOwner(), formatId);
-  if (r === "gone") return { refused: foodWords.brands.gone };
-  revalidatePath("/", "layout");
-  return r;
+export async function binPack(formatId: string): Promise<Binned> {
+  return binned((db, owner) => removePack(db, owner, formatId));
 }
 
-/** «Annulla» on a bin's toast: the rows it marked are as they were (only his, `putBack`). */
-export async function binBack(r: Removed): Promise<void> {
-  const how = r?.how;
-  if ((how !== "deleted" && how !== "archived") || !Array.isArray(r.ids)) return;
-  const ids = r.ids.filter((x): x is string => typeof x === "string").slice(0, 200);
-  await putBack(await getDb(), await requireOwner(), { how, ids });
+type Binned = (Removed & { undo: string | null }) | { refused: string };
+
+async function binned(
+  remove: (db: Db, owner: Owner) => Promise<Removed | "gone">,
+): Promise<Binned> {
+  const owner = await requireOwner();
+  const db = await getDb();
+  const { value, undo } = await withUndo(owner, () => remove(db, owner));
+  if (value === "gone") return { refused: foodWords.brands.gone };
   revalidatePath("/", "layout");
+  return { ...value, undo };
+}
+
+/** «Annulla» on a bin's toast: its rows as they were (PAT-21, Q-544 (a)). */
+export async function binBack(token: string): Promise<boolean> {
+  return revertToken(token);
 }
 
 /**

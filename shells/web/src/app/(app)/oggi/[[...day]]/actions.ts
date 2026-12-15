@@ -1,18 +1,21 @@
 "use server";
 /**
  * Today's row actions (V-01): tick a planned entry done, skip it, remove it
- * to the trash, and their Undo. Each is a public endpoint: the session's
- * owner, the arguments checked, then core's repository (ownedBy). They
- * answer what Undo needs: the status it had, or whether it happened.
+ * to the trash, and their «Annulla». Each is a public endpoint: the session's
+ * owner, the arguments checked, then core's repository (ownedBy). Each write
+ * answers its undo, the rows it wrote sealed (`_server/undo.ts`; Q-544 (a));
+ * «Annulla» sends it back to `revertChange`, one action for every write.
  */
 import { revalidatePath } from "next/cache";
 import { F } from "@lifeos/kit";
 import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
+import { revertToken, sealed, withUndo } from "@/app/_server/undo";
+import type { Db } from "@lifeos/core/db/db";
+import type { Owner } from "@lifeos/core/identity/owner";
 import { dayMinute, setClosure, type Closure } from "@lifeos/core/day";
 import {
-  restoreEntry,
   setEntryChoice,
   setEntryNote,
   setEntryNum,
@@ -20,7 +23,6 @@ import {
   setEntryLineQuantity,
   addEntryLine,
   removeEntryLine,
-  type CheckedLine,
   setEntryServings,
   setEntryStatus,
   setEntryTime,
@@ -30,7 +32,6 @@ import {
   trashPlanned,
   type Status,
   setEntryLineBrand,
-  type LineBrand,
 } from "@lifeos/core/entries";
 import { logicalDay } from "@lifeos/core/engines/time";
 import { readEntryBand } from "@lifeos/core/day/hours";
@@ -58,17 +59,43 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const STATUSES: readonly Status[] = ["planned", "done", "skipped"];
 
-export async function changeStatus(id: string, status: Status): Promise<Status | null> {
+/** A write saved: its «Annulla» token (null: it wrote nothing). */
+export type Saved = { undo: string | null };
+
+/**
+ * A write of the owner's through the door, with its undo; null when it answered `failed`
+ * (`undefined`, `null` or `false`: not saved).
+ */
+async function saved<T>(
+  write: (db: Db, owner: Owner) => Promise<T>,
+  failed: (value: T) => boolean = (v) => v === undefined || v === null || v === false,
+): Promise<(Saved & { value: T }) | null> {
+  const db = await getDb();
+  const owner = await requireOwner();
+  const r = await withUndo(owner, () => write(db, owner));
+  if (failed(r.value)) return null;
+  revalidatePath("/", "layout");
+  return r;
+}
+
+/** «Annulla» of any write here (PAT-21, Q-544 (a)): its rows as they were; false if not. */
+export async function revertChange(token: string): Promise<boolean> {
+  return revertToken(token);
+}
+
+/** Planned ↔ done or skipped: the status it had (`was`), and its undo; null if not saved. */
+export async function changeStatus(
+  id: string,
+  status: Status,
+): Promise<{ was: Status; undo: string | null } | null> {
   if (!UUID.test(id) || !STATUSES.includes(status)) return null;
   const { clock } = await ownerClock();
   const at = new Date();
   // «Ora della spunta»: a planned instant entry of today ticked done takes now.
-  const before = await setEntryStatus(await getDb(), await requireOwner(), id, status, {
-    at,
-    today: logicalDay(at, clock),
-  });
-  revalidatePath("/", "layout");
-  return before;
+  const r = await saved((db, owner) =>
+    setEntryStatus(db, owner, id, status, { at, today: logicalDay(at, clock) }),
+  );
+  return r && r.value ? { was: r.value, undo: r.undo } : null;
 }
 
 /**
@@ -76,63 +103,53 @@ export async function changeStatus(id: string, status: Status): Promise<Status |
  * still done; called again it takes the tick's time again. Answers the time it now has
  * («20:00»), null when there was nothing to swap.
  */
-export async function swapTime(id: string): Promise<string | null> {
+export async function swapTime(
+  id: string,
+): Promise<{ at: string; undo: string | null } | null> {
   if (!UUID.test(id)) return null;
   const { clock } = await ownerClock();
-  const at = await swapPlannedStart(await getDb(), await requireOwner(), id);
-  if (at === null) return null;
-  revalidatePath("/", "layout");
-  const d = new Date(at);
-  return F.time(dayMinute(d, logicalDay(d, clock), clock) % 1440);
+  const r = await saved((db, owner) => swapPlannedStart(db, owner, id));
+  if (!r?.value) return null;
+  const d = new Date(r.value);
+  return { at: F.time(dayMinute(d, logicalDay(d, clock), clock) % 1440), undo: r.undo };
 }
 
-/** The day's −/+ on a meal or intake: answers the servings it had ("1" for none), null if not saved. */
-export async function setServings(id: string, servings: string): Promise<string | null> {
+/** The day's −/+ on a meal or intake: its undo, null if not saved. */
+export async function setServings(id: string, servings: string): Promise<Saved | null> {
   if (!UUID.test(id) || typeof servings !== "string") return null;
-  const before = await setEntryServings(
-    await getDb(),
-    await requireOwner(),
-    id,
-    servings,
+  return saved(
+    (db, owner) => setEntryServings(db, owner, id, servings),
+    (v) => v === undefined,
   );
-  if (before === undefined) return null;
-  revalidatePath("/", "layout");
-  return before ?? "1";
 }
 
 /**
  * One ingredient's amount typed on the timeline (his §261): the quantity of one line of this entry
- * only (FD-93, ADR-0007). Answers the quantity it had for «Annulla», null if not saved.
+ * only (FD-93, ADR-0007). Answers its undo, null if not saved.
  */
 export async function setLineQuantity(
   id: string,
   lineId: string,
   quantity: number,
-): Promise<number | null> {
+): Promise<Saved | null> {
   if (!UUID.test(id) || !UUID.test(lineId) || typeof quantity !== "number") return null;
-  const was = await setEntryLineQuantity(
-    await getDb(),
-    await requireOwner(),
-    id,
-    lineId,
-    quantity,
+  return saved(
+    (db, owner) => setEntryLineQuantity(db, owner, id, lineId, quantity),
+    (v) => v === undefined,
   );
-  if (was === undefined) return null;
-  revalidatePath("/", "layout");
-  return Number(was);
 }
 
 /**
  * A food added to an entry on the timeline (his §261, as in the Library): its values of today as the
  * line's snapshot (ADR-0007), at his «Di solito» unless said (`newLineQty`, MOD-51, PAT-107; W-153
- * (1): the 10 Dec fix reached the Library's meals, not this one). Answers the new line's id, null if
- * not saved.
+ * (1): the 10 Dec fix reached the Library's meals, not this one). Answers its undo, null if not
+ * saved.
  */
 export async function addLine(
   id: string,
   key: string,
   typed?: number,
-): Promise<string | null> {
+): Promise<Saved | null> {
   if (!UUID.test(id) || typeof key !== "string") return null;
   if (typed !== undefined && !(typed > 0)) return null;
   const { clock } = await ownerClock();
@@ -160,49 +177,20 @@ export async function addLine(
     ],
     choices,
   );
-  const made = await addEntryLine(db, owner, id, line!);
-  if (!made) return null;
-  revalidatePath("/", "layout");
-  return made;
+  return saved((d, o) => addEntryLine(d, o, id, line!));
 }
 
-/** A line taken out of an entry on the timeline (his §261): answers it as it was, for «Annulla». */
-export async function removeLine(
-  id: string,
-  lineId: string,
-): Promise<CheckedLine | null> {
+/** A line taken out of an entry on the timeline (his §261): its undo, null if not saved. */
+export async function removeLine(id: string, lineId: string): Promise<Saved | null> {
   if (!UUID.test(id) || !UUID.test(lineId)) return null;
-  const gone = await removeEntryLine(await getDb(), await requireOwner(), id, lineId);
-  if (!gone) return null;
-  revalidatePath("/", "layout");
-  return gone;
+  return saved((db, owner) => removeEntryLine(db, owner, id, lineId));
 }
 
-const NUM = /^-?\d{1,7}(\.\d{1,6})?$/;
-/** A line sent back for «Annulla»: what every kind of it shares, checked field by field. */
-const lineOk = (l: {
-  productId: string | null;
-  name: string;
-  unit: string;
-  per100: Record<string, string>;
-}) =>
-  l !== null &&
-  typeof l === "object" &&
-  (l.productId === null || UUID.test(l.productId)) &&
-  typeof l.name === "string" &&
-  l.name.length <= 200 &&
-  typeof l.unit === "string" &&
-  l.unit.length <= 12 &&
-  typeof l.per100 === "object" &&
-  l.per100 !== null &&
-  Object.entries(l.per100).every(
-    ([k, v]) => /^[A-Za-z0-9_]{1,40}$/.test(k) && NUM.test(v),
-  );
 /**
  * A line of an entry on another brand and pack of its food (Q-238 (a); his W-50 «modificare le
  * marche e le confezioni… per i cibi inseriti nella timeline»): `key` the food or «cibo:marca»,
  * `format` its pack or none. Only this entry changes; its values and price are the new brand's
- * today (ADR-0007, FD-82). Answers the line as it was, for «Annulla» (`putLineBrand`); null if not.
+ * today (ADR-0007, FD-82). Answers its undo; null if not.
  */
 export async function setLineBrand(
   id: string,
@@ -211,7 +199,7 @@ export async function setLineBrand(
   format: string | null,
   /** Its preps (Q-332 (a)): the values as eaten after them; null keeps them as weighed. */
   preps: readonly string[] | null = null,
-): Promise<LineBrand | null> {
+): Promise<Saved | null> {
   const ids = key.split(":");
   if (
     !UUID.test(id) ||
@@ -237,63 +225,20 @@ export async function setLineBrand(
     preps,
   );
   if (!to) return null;
-  const was = await setEntryLineBrand(db, owner, id, lineId, to);
-  if (!was) return null;
-  revalidatePath("/", "layout");
-  return was;
-}
-
-/** «Annulla» of a brand changed: the line as it was, checked field by field before it goes back. */
-export async function putLineBrand(
-  id: string,
-  lineId: string,
-  l: LineBrand,
-): Promise<boolean> {
-  const ok =
-    UUID.test(id) &&
-    UUID.test(lineId) &&
-    lineOk(l) &&
-    UUID.test(l.itemId) &&
-    (l.formatId === null || UUID.test(l.formatId));
-  if (!ok) return false;
-  const back = await setEntryLineBrand(
-    await getDb(),
-    await requireOwner(),
-    id,
-    lineId,
-    l,
-  );
-  if (back) revalidatePath("/", "layout");
-  return !!back;
-}
-
-/** «Annulla» of a removed line: the line it answered, checked field by field before it goes back. */
-export async function restoreLine(id: string, l: CheckedLine): Promise<boolean> {
-  const ok =
-    UUID.test(id) &&
-    lineOk(l) &&
-    (l.itemId === null || UUID.test(l.itemId)) &&
-    (l.formatId === undefined || l.formatId === null || UUID.test(l.formatId)) &&
-    NUM.test(l.quantity);
-  if (!ok) return false;
-  const made = await addEntryLine(await getDb(), await requireOwner(), id, l);
-  if (made) revalidatePath("/", "layout");
-  return !!made;
+  return saved((d, o) => setEntryLineBrand(d, o, id, lineId, to));
 }
 
 /**
  * An entry's time changed on the timeline (his §241 (j)): its wall-clock minute (0…1439) on its own
- * day, or none. Answers the minute it had (null: none) for «Annulla»; undefined if not saved.
+ * day, or none. Answers its undo; null if not saved.
  */
-export async function setTime(
-  id: string,
-  minute: number | null,
-): Promise<number | null | undefined> {
-  if (!UUID.test(id)) return undefined;
+export async function setTime(id: string, minute: number | null): Promise<Saved | null> {
+  if (!UUID.test(id)) return null;
   const { clock } = await ownerClock();
-  const was = await setEntryTime(await getDb(), await requireOwner(), id, minute, clock);
-  if (was !== undefined) revalidatePath("/", "layout");
-  return was;
+  return saved(
+    (db, owner) => setEntryTime(db, owner, id, minute, clock),
+    (v) => v === undefined,
+  );
 }
 
 /**
@@ -312,60 +257,35 @@ export async function entryBand(
 
 /**
  * One end of an entry's span typed on its open box (a sleep's bed or wake, Q-387 (a)): its wall
- * minute, placed against the other end. Answers the minute it had for «Annulla»; undefined if
- * not saved.
+ * minute, placed against the other end. Answers its undo; null if not saved.
  */
 export async function setEnd(
   id: string,
   end: "start" | "end",
   minute: number,
-): Promise<number | undefined> {
-  if (!UUID.test(id) || (end !== "start" && end !== "end")) return undefined;
+): Promise<Saved | null> {
+  if (!UUID.test(id) || (end !== "start" && end !== "end")) return null;
   const { clock } = await ownerClock();
-  const was = await setEntryEnd(
-    await getDb(),
-    await requireOwner(),
-    id,
-    end,
-    minute,
-    clock,
+  return saved(
+    (db, owner) => setEntryEnd(db, owner, id, end, minute, clock),
+    (v) => v === undefined,
   );
-  if (was !== undefined) revalidatePath("/", "layout");
-  return was;
 }
 
-export async function removeEntry(id: string): Promise<boolean> {
-  if (!UUID.test(id)) return false;
-  const done = await trashEntry(await getDb(), await requireOwner(), id);
-  revalidatePath("/", "layout");
-  return done;
+/** An entry to the trash with its children: its undo, null if there was none. */
+export async function removeEntry(id: string): Promise<Saved | null> {
+  if (!UUID.test(id)) return null;
+  return saved((db, owner) => trashEntry(db, owner, id));
 }
 
-export async function bringBack(id: string): Promise<boolean> {
-  if (!UUID.test(id)) return false;
-  const done = await restoreEntry(await getDb(), await requireOwner(), id);
-  revalidatePath("/", "layout");
-  return done;
-}
-
-/** «Togli i previsti (n)»: the day's planned rows to the trash; answers which went, for Undo. */
-export async function removePlanned(ids: string[]): Promise<string[]> {
+/** «Togli i previsti (n)»: the day's planned rows to the trash; which went, and the undo. */
+export async function removePlanned(
+  ids: string[],
+): Promise<{ gone: string[]; undo: string | null }> {
   if (!Array.isArray(ids) || ids.length > 200 || !ids.every((i) => UUID.test(i)))
-    return [];
-  const gone = await trashPlanned(await getDb(), await requireOwner(), ids);
-  revalidatePath("/", "layout");
-  return gone;
-}
-
-/** Undo of «Togli i previsti»: each one back. */
-export async function bringBackAll(ids: string[]): Promise<boolean> {
-  if (!Array.isArray(ids) || ids.length > 200 || !ids.every((i) => UUID.test(i)))
-    return false;
-  const db = await getDb();
-  const owner = await requireOwner();
-  for (const id of ids) await restoreEntry(db, owner, id);
-  revalidatePath("/", "layout");
-  return true;
+    return { gone: [], undo: null };
+  const r = await saved((db, owner) => trashPlanned(db, owner, ids));
+  return r ? { gone: r.value, undo: r.undo } : { gone: [], undo: null };
 }
 
 /** «Chiudi la giornata» (S-T28): complete, partial, or reopened (null); never a day still to come. */
@@ -415,69 +335,68 @@ export async function setDrinkMl(
 /**
  * One number of an entry changed on its tile in the day (his §311: «every tile that shows a stored
  * value is edited where it is»; PAT-13): the registry says whether the field is a number of its
- * type and within its bounds. Answers the value it had for «Annulla», undefined if not saved.
+ * type and within its bounds. Answers its undo, null if not saved.
  */
 export async function saveEntryNum(
   id: string,
   field: string,
   value: number | null,
-): Promise<number | null | undefined> {
+): Promise<Saved | null> {
   if (
     !UUID.test(id) ||
     typeof field !== "string" ||
     !(value === null || typeof value === "number")
   )
-    return undefined;
+    return null;
   // an estimate's label number (`stima:kcal`) is its one line's (FD-92, Q-277 (a)); null takes a
-  // number away, the «Annulla» of its first save (Q-387 (a)) — not an estimate's
-  const was = field.startsWith("stima:")
-    ? value === null
-      ? undefined
-      : await setEstimateNum(
-          await getDb(),
-          await requireOwner(),
-          id,
-          field.slice(6),
-          value,
-        )
-    : await setEntryNum(await getDb(), await requireOwner(), id, field, value);
-  if (was !== undefined) revalidatePath("/", "layout");
-  return was;
+  // number away — not an estimate's
+  if (field.startsWith("stima:")) {
+    if (value === null) return null;
+    const r = await saved(
+      (db, owner) => setEstimateNum(db, owner, id, field.slice(6), value),
+      (v) => v === undefined,
+    );
+    // its first number has no «Annulla» here, as before the door (Q-387 (a))
+    return r && { undo: r.value === null ? null : r.undo };
+  }
+  return saved(
+    (db, owner) => setEntryNum(db, owner, id, field, value),
+    (v) => v === undefined,
+  );
 }
 
 /**
  * An entry's note typed in its band (PAT-13; Q-387 (a): the old page's doors move into the box);
- * "" takes it away. Answers the note it had ("" none), undefined if not saved.
+ * "" takes it away. Answers its undo, null if not saved.
  */
-export async function saveEntryNote(
-  id: string,
-  note: string,
-): Promise<string | undefined> {
-  if (!UUID.test(id) || typeof note !== "string") return undefined;
-  const was = await setEntryNote(await getDb(), await requireOwner(), id, note);
-  if (was !== undefined) revalidatePath("/", "layout");
-  return was;
+export async function saveEntryNote(id: string, note: string): Promise<Saved | null> {
+  if (!UUID.test(id) || typeof note !== "string") return null;
+  return saved(
+    (db, owner) => setEntryNote(db, owner, id, note),
+    (v) => v === undefined,
+  );
 }
 
 /**
  * A yes/no or a choice of an entry changed on its tile (Q-51 (a); Q-386 (a): the old page's doors
  * move into the box): the registry says the field is of that type and the value one of its own;
- * null takes it away («Annulla» of one that was not there). Answers the value it had.
+ * null takes it away. Answers its undo, null if not saved.
  */
 export async function saveEntryChoice(
   id: string,
   field: string,
   value: string | boolean | null,
-): Promise<string | boolean | null | undefined> {
+): Promise<Saved | null> {
   if (
     !UUID.test(id) ||
     typeof field !== "string" ||
     !(value === null || typeof value === "string" || typeof value === "boolean")
   )
-    return undefined;
-  const was = await setEntryChoice(await getDb(), await requireOwner(), id, field, value);
-  if (was !== undefined) revalidatePath("/", "layout");
-  return was;
+    return null;
+  return saved(
+    (db, owner) => setEntryChoice(db, owner, id, field, value),
+    (v) => v === undefined,
+  );
 }
 
 /**
@@ -619,12 +538,12 @@ export async function saveDockPins(dock: Dock): Promise<Dock> {
  * con incrementi»): `total` is the count as it is now — typed whole, or the count shown plus
  * his step. Today it is the reading of this minute, never a sum of taps: the day reads its
  * last. On a day gone there is no minute: it is the day's closing count. Answers the reading's
- * id and, when that reading was there already, what it held (for «Annulla»); null when refused.
+ * id and its undo (a new reading taken away, or the one replaced put back); null when refused.
  */
 export async function logSteps(
   day: string,
   total: number,
-): Promise<{ id: string; was?: number | null } | null> {
+): Promise<{ id: string; undo: string | null } | null> {
   if (!ISO.test(day) || !Number.isInteger(total)) return null;
   const at = await loggingDay(day);
   if (!at) return null;
@@ -638,5 +557,5 @@ export async function logSteps(
   );
   if (!r.ok) return null;
   revalidatePath("/", "layout");
-  return r.undo === null ? { id: r.id, was: r.was } : { id: r.id };
+  return { id: r.id, undo: sealed(owner, r.undo) };
 }

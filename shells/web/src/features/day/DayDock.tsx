@@ -79,13 +79,15 @@ export function DayDock({
   water: boolean;
   actions: {
     logIntake: (day: string, foodId: string) => Promise<string | null>;
+    /** The reading's id and its «Annulla» token. */
     logSteps: (
       day: string,
       total: number,
-    ) => Promise<{ id: string; was?: number | null } | null>;
+    ) => Promise<{ id: string; undo: string | null } | null>;
     addWater: (ml: 250 | 500) => Promise<string | null>;
-    remove: (id: string) => Promise<boolean>;
-    setNum: (id: string, field: string, value: number) => Promise<unknown>;
+    remove: (id: string) => Promise<unknown>;
+    /** «Annulla» of a write that answered its token (PAT-21, Q-544 (a)). */
+    revert: (token: string) => Promise<boolean>;
     save: (dock: DockPrefs) => Promise<DockPrefs>;
   };
 }) {
@@ -178,8 +180,7 @@ export function DayDock({
     say(W.steps + " · " + F.num(total, ""), async () => {
       setCount(was);
       setGuessed(guess);
-      if (r.was === undefined) await actions.remove(r.id);
-      else if (r.was !== null) await actions.setNum(r.id, "steps", r.was);
+      if (r.undo) await actions.revert(r.undo);
     });
     return null;
   };

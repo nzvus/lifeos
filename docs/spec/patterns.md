@@ -77,11 +77,12 @@ A screen is only a composition of these pieces (PRD-18).
 - **PAT-24** Every verb is one function in `core/verbs`, `act(db, owner, verb, type, id,
   payload)` — create, startFrom, variant, edit, merge, archive, restore, trash, delete, saveAs —
   validated against the type's registry declaration (its fields as a zod schema), through the
-  identity-taking queries (ADR-0057); each result carries its exact undo as the inverse verb
-  (merge: none, so it is confirmed first); `undo` runs it. No per-feature archive/delete/merge
+  identity-taking queries (ADR-0057); each result carries its exact undo, the rows the door
+  wrote (Q-544 (a): no inverse per verb; merge: none, so it is confirmed first); `undo` reverts
+  them, and a screen gets them sealed (`verbs/undo.ts`, one «Annulla» action). No per-feature archive/delete/merge
   actions. **13 Dec (ADR-0070):** every write is a verb here, and each verb also writes its command
   to the outbox the sync route replays. [n03, audit README §2; ADR-0070] — Today: built
-  (`core/verbs`, catalog things only); the other writes and the outbox: step 4 of the rethink's path.
+  (`core/verbs`; `act` a verb of the door, its undo `revert`, 15 Dec); the outbox: step 6 of the rethink's path.
 - PAT-13, since 25 Nov (his §311, 25 Nov: «si deve poter cambiare qualsiasi tile che apporta un
   dato», «come per i titoli»): every tile that shows a stored value of the object is edited
   where it is, on a tap, as the name — the tile becomes the kit `Field`, leaving saves, toast

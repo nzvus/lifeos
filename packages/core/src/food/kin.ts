@@ -20,8 +20,14 @@ import {
   NAME_MAX,
   nearKin,
 } from "../catalog/family";
-import { call, defineVerb } from "../verbs/door";
-import { readRecipeFamily, recipeNameTaken, setRecipeParts } from "./recipes";
+import { call, defineVerb, within } from "../verbs/door";
+import type { Writer } from "../verbs/writer";
+import {
+  readRecipeFamily,
+  recipeNameTaken,
+  setRecipeParts,
+  setRecipePartsVerb,
+} from "./recipes";
 
 async function liveMeals(db: Db, owner: Owner): Promise<Map<string, string>> {
   const rows = await db
@@ -214,11 +220,24 @@ export async function detachParent(
   childId: string,
   parentId: string,
 ): Promise<boolean> {
+  const next = await letGoParts(db, owner, childId, parentId);
+  return next ? setRecipeParts(db, owner, childId, next) : false;
+}
+
+/** The same inside another verb (`act`'s archive and delete), through its Writer. */
+export async function detachIn(
+  w: Writer,
+  childId: string,
+  parentId: string,
+): Promise<boolean> {
+  const next = await letGoParts(w.db, w.owner, childId, parentId);
+  return next ? within(w, setRecipePartsVerb, { id: childId, parts: next }) : false;
+}
+
+async function letGoParts(db: Db, owner: Owner, childId: string, parentId: string) {
   const f = await readRecipeFamily(db, owner);
   const mine = f.family.has(parentId) ? f.partsOf(childId) : null;
-  const next = mine && letGo(mine, parentId, f.partsOf);
-  if (!next) return false;
-  return setRecipeParts(db, owner, childId, next);
+  return mine && letGo(mine, parentId, f.partsOf);
 }
 
 /**

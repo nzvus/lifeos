@@ -20,7 +20,7 @@ import { withScores, type DayScore } from "./day-bound";
 
 export type AddPick = {
   pick: (key: string, day: string, minute: number | null) => Promise<Picked>;
-  remove: (id: string) => Promise<boolean>;
+  remove: (id: string) => Promise<unknown>;
   /** «+» with a name: a meal «stima» at the spot's minute (Q-277 (a)). */
   make?: (name: string, day: string, minute: number | null) => Promise<Picked>;
   /** A routine or an exercise: its session starts and the gym opens; a refusal, else it goes
