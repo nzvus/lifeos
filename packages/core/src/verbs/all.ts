@@ -1,0 +1,215 @@
+/**
+ * core/verbs/all.ts — every verb by its name (PAT-24): the server's sync route replays a command
+ * by looking its verb up here (ADR-0070, step 6). A verb moved behind the door is added here.
+ */
+import { addNotTwinsVerb } from "../account/not-twins";
+import { saveDockVerb } from "../account/dock";
+import { savePlaceVerb } from "../account/place";
+import { savePrefVerb } from "../account/prefs";
+import { saveRackVerb } from "../account/rack";
+import { saveSettingsVerb } from "../account/settings";
+import { saveTimingVerb } from "../account/timing";
+import { saveUseRuleVerb } from "../account/use-rule";
+import { saveWeightsVerb } from "../account/weights";
+import { setClosureVerb } from "../day/closure";
+import { ensureWeekTargetsVerb, recomputeWeekTargetsVerb } from "../energy/ensure";
+import { changeSetVerb, removeSetVerb, saveSetVerb } from "../training/sets";
+import { changeSideVerb } from "../training/side";
+import { setEstimateNumVerb } from "../entries/estimate";
+import {
+  addEntryLineVerb,
+  removeEntryLineVerb,
+  setEntryLineBrandVerb,
+  setEntryLineQuantityVerb,
+} from "../entries/lines";
+import { setEntryStatusVerb, swapPlannedStartVerb } from "../entries/status";
+import { moveEntryVerb, setEntryEndVerb, setEntryTimeVerb } from "../entries/times";
+import { restoreEntryVerb, trashEntryVerb, trashPlannedVerb } from "../entries/trash";
+import {
+  setEntryChoiceVerb,
+  setEntryNumVerb,
+  setEntryServingsVerb,
+} from "../entries/values";
+import {
+  createEntryVerb,
+  linkEntryItemVerb,
+  setEntryNoteVerb,
+  updateEntryVerb,
+} from "../entries/write";
+import { createMovementVerb, updateMovementVerb } from "../money";
+import { logTripVerb } from "../movement/routes";
+import { logCountVerb, logPurchaseVerb } from "../pantry";
+import { logActivityVerb } from "../training/activity";
+import {
+  addExerciseVerb,
+  dropExerciseVerb,
+  finishSessionVerb,
+  reopenSessionVerb,
+  reorderExercisesVerb,
+  setExerciseSetsVerb,
+  setReadinessVerb,
+  startSessionVerb,
+  substituteExerciseVerb,
+} from "../training/session";
+import { makeBrandOfVerb } from "../catalog/brand-of";
+import { mergeItemsVerb } from "../catalog/merge";
+import {
+  createFoodVerb,
+  createFormatVerb,
+  createProductVerb,
+  joinPackVerb,
+  setEstimateVerb,
+  setIntakeVerb,
+  setPackPriceVerb,
+  setPackSizeVerb,
+} from "../food/edit";
+import { addChildVerb, addParentVerb, setParentKVerb } from "../food/kin";
+import {
+  createEstimateRecipeVerb,
+  createRecipeVerb,
+  replaceRecipeVerb,
+  setRecipePartsVerb,
+} from "../food/recipes";
+import { removeBrandVerb, removePackVerb } from "../food/remove";
+import { toLibraryVerb } from "../food/to-library";
+import { createGoalVerb } from "../goals/write";
+import { recordTimingsVerb } from "../measures/timings";
+import { createUserKindVerb } from "../kinds/user";
+import { createRouteVerb } from "../movement/routes";
+import {
+  createExerciseVerb,
+  saveExerciseSettingsVerb,
+  saveRoutineFromSessionVerb,
+  setRoutineExercisesVerb,
+} from "../training/write";
+import type { Verb } from "./door";
+import { actVerb } from "./index";
+
+/** The settings (one row per person). */
+export const SETTING_VERBS = [
+  addNotTwinsVerb,
+  saveDockVerb,
+  savePlaceVerb,
+  savePrefVerb,
+  saveRackVerb,
+  saveSettingsVerb,
+  saveTimingVerb,
+  saveUseRuleVerb,
+  saveWeightsVerb,
+] as const;
+
+/** A serie (the sets of a session's exercise). */
+export const SET_VERBS = [
+  saveSetVerb,
+  changeSetVerb,
+  changeSideVerb,
+  removeSetVerb,
+] as const;
+
+/** A day's decision (a day closed, a week's automatic targets). */
+export const DAY_VERBS = [
+  setClosureVerb,
+  ensureWeekTargetsVerb,
+  recomputeWeekTargetsVerb,
+] as const;
+
+/** A voce (an entry, its values, its lines): the entries storage. */
+export const ENTRY_VERBS = [
+  createEntryVerb,
+  updateEntryVerb,
+  setEntryStatusVerb,
+  swapPlannedStartVerb,
+  linkEntryItemVerb,
+  setEntryNoteVerb,
+  moveEntryVerb,
+  setEntryTimeVerb,
+  setEntryEndVerb,
+  trashEntryVerb,
+  trashPlannedVerb,
+  restoreEntryVerb,
+  addEntryLineVerb,
+  removeEntryLineVerb,
+  setEntryLineBrandVerb,
+  setEntryLineQuantityVerb,
+  setEntryNumVerb,
+  setEntryChoiceVerb,
+  setEntryServingsVerb,
+  setEstimateNumVerb,
+] as const;
+
+/** A voce of its own storage: a session and its exercises, an activity, a trip, money, pantry. */
+export const ENTRY_KIND_VERBS = [
+  startSessionVerb,
+  addExerciseVerb,
+  setExerciseSetsVerb,
+  setReadinessVerb,
+  finishSessionVerb,
+  reopenSessionVerb,
+  reorderExercisesVerb,
+  substituteExerciseVerb,
+  dropExerciseVerb,
+  logActivityVerb,
+  logTripVerb,
+  createMovementVerb,
+  updateMovementVerb,
+  logPurchaseVerb,
+  logCountVerb,
+] as const;
+
+/** A catalog thing: the food catalog's (a food, a brand, a pack, a meal and its lines). */
+export const CATALOG_VERBS = [
+  mergeItemsVerb,
+  makeBrandOfVerb,
+  createFoodVerb,
+  createProductVerb,
+  setEstimateVerb,
+  setPackPriceVerb,
+  setPackSizeVerb,
+  createFormatVerb,
+  joinPackVerb,
+  setIntakeVerb,
+  setParentKVerb,
+  addParentVerb,
+  addChildVerb,
+  createRecipeVerb,
+  replaceRecipeVerb,
+  createEstimateRecipeVerb,
+  setRecipePartsVerb,
+  removeBrandVerb,
+  removePackVerb,
+] as const;
+
+/** A catalog thing past the foods: a goal, a tracker of his own, a route, an exercise, a routine. */
+export const THING_VERBS = [
+  createGoalVerb,
+  createUserKindVerb,
+  createRouteVerb,
+  saveExerciseSettingsVerb,
+  createExerciseVerb,
+  saveRoutineFromSessionVerb,
+  setRoutineExercisesVerb,
+] as const;
+
+/** «Nell'Elenco»: a food voce into the Elenco, by its kind (W-56, Q-263 (a); `food/to-library.ts`). */
+export const LIBRARY_VERBS = [toLibraryVerb] as const;
+
+/** The waits his phone timed (DT-64; Q-552 (a)): the app's own record, in his export. */
+export const MEASURE_VERBS = [recordTimingsVerb] as const;
+
+/** `act`: one verb on one thing of any type, as the registry declares (PAT-24; `verbs/index.ts`). */
+export const ACT_VERBS = [actVerb] as const;
+
+export const VERBS: ReadonlyMap<string, Verb<never, unknown>> = new Map(
+  [
+    ...SETTING_VERBS,
+    ...SET_VERBS,
+    ...DAY_VERBS,
+    ...ENTRY_VERBS,
+    ...ENTRY_KIND_VERBS,
+    ...CATALOG_VERBS,
+    ...THING_VERBS,
+    ...LIBRARY_VERBS,
+    ...MEASURE_VERBS,
+    ...ACT_VERBS,
+  ].map((v) => [v.name, v as unknown as Verb<never, unknown>]),
+);

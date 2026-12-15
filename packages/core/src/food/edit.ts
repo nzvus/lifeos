@@ -3,14 +3,19 @@
  * 100. Only the values changed are written, as typed (source "typed",
  * confidence 1); the others keep their provenance. An emptied value is
  * removed. Logged meals keep their snapshot (ADR-0007): only what is
- * logged from now on reads the new values.
+ * logged from now on reads the new values. Each write a verb through the door (PAT-24).
  */
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
+import { z } from "zod";
 import type { Db } from "../db/db";
 import { catalogItems, catalogValues, entryLines, priceObservations } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { LABEL_FIELDS } from "../kinds/catalog";
 import { isLevelsRoot } from "../kinds/traits";
+import { isoDay } from "../kinds/recurrence";
+import { time } from "../entries/inputs";
+import { liveItem, liveTwin } from "../catalog/live";
+import { call, defineVerb } from "../verbs/door";
 import { SNAPSHOT_FIELDS } from "./choices";
 import { KIND_FIELDS } from "./kinds";
 import { MICRO_FIELDS } from "./micros";
@@ -57,8 +62,40 @@ export function checkFood(
   return { ok: true, name: n.name, values };
 }
 
+/** A label's values per 100 and the like, as typed: field → its number as text. */
+const typedValues = z.record(z.string(), z.string());
+const unit = z.enum(["g", "ml"]);
+
 /** A new food with its unit (g or ml) and typed values; "taken" if a live food has the name. */
-export async function createFood(
+export const createFoodVerb = defineVerb({
+  name: "createFood",
+  input: z.object({
+    name: z.string(),
+    unit,
+    values: typedValues,
+    barcode: z.string().nullable(),
+    extra: typedValues,
+  }),
+  write: async (w, f, given): Promise<{ id: string } | "taken"> => {
+    if (await liveTwin(w.db, w.owner, "food", f.name, null)) return "taken";
+    const [row] = await w.add(catalogItems, [
+      { ...(given ? { id: given } : {}), catalog: "food", name: f.name },
+    ]);
+    const id = row!.id;
+    await w.add(catalogValues, [
+      { itemId: id, field: "unit", text: f.unit },
+      ...(f.barcode ? [{ itemId: id, field: "barcode", text: f.barcode }] : []),
+      ...Object.entries({ ...f.extra, ...f.values }).map(([field, num]) => ({
+        itemId: id,
+        field,
+        num,
+      })),
+    ]);
+    return { id };
+  },
+});
+
+export function createFood(
   db: Db,
   owner: Owner,
   name: string,
@@ -69,40 +106,7 @@ export async function createFood(
   /** Values beyond the label's eight (micros, caffeine, package size), checked by the caller. */
   extra: Readonly<Record<string, string>> = {},
 ): Promise<{ id: string } | "taken"> {
-  return db.transaction(async (tx) => {
-    const [twin] = await tx
-      .select({ id: catalogItems.id })
-      .from(catalogItems)
-      .where(
-        and(
-          ownedBy(catalogItems, owner),
-          eq(catalogItems.catalog, "food"),
-          isNull(catalogItems.parentId),
-          isNull(catalogItems.deletedAt),
-          sql`lower(${catalogItems.name}) = lower(${name})`,
-        ),
-      )
-      .limit(1);
-    if (twin) return "taken";
-    const [row] = await tx
-      .insert(catalogItems)
-      .values({ userId: owner.id, catalog: "food", name })
-      .returning({ id: catalogItems.id });
-    const id = row!.id;
-    await tx.insert(catalogValues).values([
-      { userId: owner.id, itemId: id, field: "unit", text: unit },
-      ...(barcode
-        ? [{ userId: owner.id, itemId: id, field: "barcode", text: barcode }]
-        : []),
-      ...Object.entries({ ...extra, ...values }).map(([field, num]) => ({
-        userId: owner.id,
-        itemId: id,
-        field,
-        num,
-      })),
-    ]);
-    return { id };
-  });
+  return call(db, owner, createFoodVerb, { name, unit, values, barcode, extra });
 }
 
 /**
@@ -110,44 +114,38 @@ export async function createFood(
  * label gives (the others are the food's); "taken" if the food has a live
  * product with that name, "gone" if the food is not a live one of the owner.
  */
-export async function createProduct(
+export const createProductVerb = defineVerb({
+  name: "createProduct",
+  input: z.object({ foodId: z.string(), brand: z.string(), values: typedValues }),
+  write: async (w, { foodId, brand, values }, given) => {
+    const food = await liveItem(w.db, w.owner, foodId, "food");
+    if (!food) return "gone" as const;
+    if (await liveTwin(w.db, w.owner, "product", brand, foodId)) return "taken" as const;
+    const [row] = await w.add(catalogItems, [
+      {
+        ...(given ? { id: given } : {}),
+        catalog: "product",
+        name: brand,
+        parentId: foodId,
+      },
+    ]);
+    const id = row!.id;
+    await w.add(
+      catalogValues,
+      Object.entries(values).map(([field, num]) => ({ itemId: id, field, num })),
+    );
+    return { id };
+  },
+});
+
+export function createProduct(
   db: Db,
   owner: Owner,
   foodId: string,
   brand: string,
   values: Partial<Record<FoodField, string>>,
 ): Promise<{ id: string } | "taken" | "gone"> {
-  return db.transaction(async (tx) => {
-    const food = await liveItem(tx as unknown as Db, owner, foodId, "food");
-    if (!food) return "gone";
-    const [twin] = await tx
-      .select({ id: catalogItems.id })
-      .from(catalogItems)
-      .where(
-        and(
-          ownedBy(catalogItems, owner),
-          eq(catalogItems.catalog, "product"),
-          eq(catalogItems.parentId, foodId),
-          isNull(catalogItems.deletedAt),
-          sql`lower(${catalogItems.name}) = lower(${brand})`,
-        ),
-      )
-      .limit(1);
-    if (twin) return "taken";
-    const [row] = await tx
-      .insert(catalogItems)
-      .values({ userId: owner.id, catalog: "product", name: brand, parentId: foodId })
-      .returning({ id: catalogItems.id });
-    const id = row!.id;
-    const typed = Object.entries(values);
-    if (typed.length > 0)
-      await tx
-        .insert(catalogValues)
-        .values(
-          typed.map(([field, num]) => ({ userId: owner.id, itemId: id, field, num })),
-        );
-    return { id };
-  });
+  return call(db, owner, createProductVerb, { foodId, brand, values });
 }
 
 /**
@@ -197,7 +195,58 @@ export type EstimateBefore = {
  * (source «typed», confidence 1); null removes it. On a brand it stays on that brand. Answers
  * what was there before, or "gone" / "field" when the item or the field is not one of these.
  */
-export async function setEstimate(
+export const setEstimateVerb = defineVerb({
+  name: "setEstimate",
+  input: z.object({
+    itemId: z.string(),
+    field: z.string(),
+    num: z.string().nullable(),
+    as: z.object({ source: z.string(), confidence: z.string() }),
+  }),
+  write: async (
+    w,
+    { itemId, field, num, as },
+  ): Promise<EstimateBefore | "gone" | "field"> => {
+    // a food's own factor per prep (Q-336 (a)): % kept, on the food only (its brands read it)
+    const factor = OWN_FACTOR_FIELDS.includes(field);
+    if (!ESTIMATE_FIELDS.has(field) && !factor) return "field";
+    // sodium is read from the label's salt (micros.ts, the EU rule): a stored copy is never
+    // read, so only its removal passes (Q-550 (a))
+    if (field === "na" && num !== null) return "field";
+    if (factor && num !== null && !(Number(num) > 0 && Number(num) <= 200))
+      return "field";
+    const [item] = await w.db
+      .select({ id: catalogItems.id })
+      .from(catalogItems)
+      .where(
+        and(
+          ownedBy(catalogItems, w.owner),
+          eq(catalogItems.id, itemId),
+          inArray(catalogItems.catalog, factor ? ["food"] : ["food", "product"]),
+          isNull(catalogItems.deletedAt),
+        ),
+      );
+    if (!item) return "gone";
+    const at = and(eq(catalogValues.itemId, itemId), eq(catalogValues.field, field))!;
+    const [old] = await w.db
+      .select({
+        num: catalogValues.num,
+        source: catalogValues.source,
+        confidence: catalogValues.confidence,
+      })
+      .from(catalogValues)
+      .where(at);
+    await w.drop(catalogValues, at);
+    if (num !== null) await w.add(catalogValues, [{ itemId, field, num, ...as }]);
+    return {
+      num: old?.num ?? null,
+      source: old?.source ?? null,
+      confidence: old?.confidence ?? null,
+    };
+  },
+});
+
+export function setEstimate(
   db: Db,
   owner: Owner,
   itemId: string,
@@ -205,60 +254,7 @@ export async function setEstimate(
   num: string | null,
   as: { source: string; confidence: string } = { source: "typed", confidence: "1" },
 ): Promise<EstimateBefore | "gone" | "field"> {
-  // a food's own factor per prep (Q-336 (a)): % kept, on the food only (its brands read it)
-  const factor = OWN_FACTOR_FIELDS.includes(field);
-  if (!ESTIMATE_FIELDS.has(field) && !factor) return "field";
-  if (factor && num !== null && !(Number(num) > 0 && Number(num) <= 200)) return "field";
-  return db.transaction(async (tx) => {
-    const [item] = await tx
-      .select({ id: catalogItems.id })
-      .from(catalogItems)
-      .where(
-        and(
-          ownedBy(catalogItems, owner),
-          eq(catalogItems.id, itemId),
-          inArray(catalogItems.catalog, factor ? ["food"] : ["food", "product"]),
-          isNull(catalogItems.deletedAt),
-        ),
-      );
-    if (!item) return "gone";
-    const [old] = await tx
-      .select({
-        num: catalogValues.num,
-        source: catalogValues.source,
-        confidence: catalogValues.confidence,
-      })
-      .from(catalogValues)
-      .where(and(eq(catalogValues.itemId, itemId), eq(catalogValues.field, field)));
-    await tx
-      .delete(catalogValues)
-      .where(and(eq(catalogValues.itemId, itemId), eq(catalogValues.field, field)));
-    if (num !== null)
-      await tx
-        .insert(catalogValues)
-        .values({ userId: owner.id, itemId, field, num, ...as });
-    return {
-      num: old?.num ?? null,
-      source: old?.source ?? null,
-      confidence: old?.confidence ?? null,
-    };
-  });
-}
-
-/** One of his live items of this catalog, by id, or undefined. */
-async function liveItem(db: Db, owner: Owner, id: string, catalog: string) {
-  const [row] = await db
-    .select({ id: catalogItems.id })
-    .from(catalogItems)
-    .where(
-      and(
-        ownedBy(catalogItems, owner),
-        eq(catalogItems.id, id),
-        eq(catalogItems.catalog, catalog),
-        isNull(catalogItems.deletedAt),
-      ),
-    );
-  return row;
+  return call(db, owner, setEstimateVerb, { itemId, field, num, as });
 }
 
 /**
@@ -268,51 +264,65 @@ async function liveItem(db: Db, owner: Owner, id: string, catalog: string) {
  * first. Answers the price it replaced that day (for «Annulla»; null: none), or "gone" when the
  * pack is not a live one of the owner, or has no size.
  */
-export async function setPackPrice(
-  db: Db,
-  owner: Owner,
-  formatId: string,
-  cents: number,
-  day: string,
-): Promise<{ before: number | null } | "gone"> {
-  return db.transaction(async (tx) => {
-    const f = await liveItem(tx as unknown as Db, owner, formatId, "format");
+export const setPackPriceVerb = defineVerb({
+  name: "setPackPrice",
+  input: z.object({ formatId: z.string(), cents: z.number().finite(), day: isoDay }),
+  write: async (
+    w,
+    { formatId, cents, day },
+  ): Promise<{ before: number | null } | "gone"> => {
+    const f = await liveItem(w.db, w.owner, formatId, "format");
     if (!f) return "gone";
-    const vals = await tx
+    const vals = await w.db
       .select({
         field: catalogValues.field,
         num: catalogValues.num,
         text: catalogValues.text,
       })
       .from(catalogValues)
-      .where(and(ownedBy(catalogValues, owner), eq(catalogValues.itemId, formatId)));
+      .where(and(ownedBy(catalogValues, w.owner), eq(catalogValues.itemId, formatId)));
     const size = vals.find((v) => v.field === "size")?.num;
     if (!size) return "gone";
     const unit = vals.find((v) => v.field === "unit")?.text ?? "g";
     const same = and(
-      ownedBy(priceObservations, owner),
       eq(priceObservations.formatId, formatId),
       eq(priceObservations.day, day),
       eq(priceObservations.shop, ""),
       eq(priceObservations.source, "manual"),
-    );
-    const [was] = await tx
+    )!;
+    const [was] = await w.db
       .select({ cents: priceObservations.cents })
       .from(priceObservations)
-      .where(same);
-    await tx.delete(priceObservations).where(same);
+      .where(and(ownedBy(priceObservations, w.owner), same));
+    await w.drop(priceObservations, same);
     if (cents > 0)
-      await tx.insert(priceObservations).values({
-        userId: owner.id,
-        formatId,
-        shop: "",
-        day,
-        cents: Math.round(cents),
-        packageQty: size,
-        unit,
-        source: "manual",
-      });
+      await w.add(priceObservations, [
+        {
+          formatId,
+          shop: "",
+          day,
+          cents: Math.round(cents),
+          packageQty: size,
+          unit,
+          source: "manual",
+        },
+      ]);
     return { before: was?.cents ?? null };
+  },
+});
+
+export function setPackPrice(
+  db: Db,
+  owner: Owner,
+  formatId: string,
+  cents: number,
+  day: string,
+): Promise<{ before: number | null } | "gone"> {
+  // not a number: no price written, the day's replaced (as `NaN > 0` did); ∞ still throws
+  return call(db, owner, setPackPriceVerb, {
+    formatId,
+    cents: Number.isNaN(cents) ? 0 : cents,
+    day,
   });
 }
 
@@ -320,35 +330,37 @@ export async function setPackPrice(
  * A pack's size changed in place (his §221): its size and its name («750 g») together; false
  * when the format is not a live one of the owner.
  */
-export async function setPackSize(
+export const setPackSizeVerb = defineVerb({
+  name: "setPackSize",
+  input: z.object({ formatId: z.string(), size: z.string(), name: z.string() }),
+  write: async (w, { formatId, size, name }): Promise<boolean> => {
+    const [f] = await w.change(
+      catalogItems,
+      and(
+        eq(catalogItems.id, formatId),
+        eq(catalogItems.catalog, "format"),
+        isNull(catalogItems.deletedAt),
+      )!,
+      { name },
+    );
+    if (!f) return false;
+    await w.drop(
+      catalogValues,
+      and(eq(catalogValues.itemId, formatId), eq(catalogValues.field, "size"))!,
+    );
+    await w.add(catalogValues, [{ itemId: formatId, field: "size", num: size }]);
+    return true;
+  },
+});
+
+export function setPackSize(
   db: Db,
   owner: Owner,
   formatId: string,
   size: string,
   name: string,
 ): Promise<boolean> {
-  return db.transaction(async (tx) => {
-    const [f] = await tx
-      .update(catalogItems)
-      .set({ name })
-      .where(
-        and(
-          ownedBy(catalogItems, owner),
-          eq(catalogItems.id, formatId),
-          eq(catalogItems.catalog, "format"),
-          isNull(catalogItems.deletedAt),
-        ),
-      )
-      .returning({ id: catalogItems.id });
-    if (!f) return false;
-    await tx
-      .delete(catalogValues)
-      .where(and(eq(catalogValues.itemId, formatId), eq(catalogValues.field, "size")));
-    await tx
-      .insert(catalogValues)
-      .values({ userId: owner.id, itemId: formatId, field: "size", num: size });
-    return true;
-  });
+  return call(db, owner, setPackSizeVerb, { formatId, size, name });
 }
 
 /** A live food's name, or null (the barcode band says whose a code is, his §226). */
@@ -422,62 +434,63 @@ export async function readFoodByBarcode(
  * A format of a product (ADR-0055, ADR-0060): its name («500 g»), its size in
  * the food's unit and its barcode; null when the product is not a live one.
  */
-export async function createFormat(
+export const createFormatVerb = defineVerb({
+  name: "createFormat",
+  input: z.object({
+    productId: z.string(),
+    name: z.string(),
+    unit,
+    size: z.string().nullable(),
+    barcode: z.string().nullable(),
+  }),
+  write: async (w, { productId, ...f }, given): Promise<string | null | "taken"> => {
+    const product = await liveItem(w.db, w.owner, productId, "product");
+    if (!product) return null;
+    // one pack per size and brand (his §317: a second «250 g» crashed the save)
+    if (await liveTwin(w.db, w.owner, "format", f.name, productId)) return "taken";
+    const [row] = await w.add(catalogItems, [
+      {
+        ...(given ? { id: given } : {}),
+        catalog: "format",
+        name: f.name,
+        parentId: productId,
+      },
+    ]);
+    const id = row!.id;
+    await w.add(catalogValues, [
+      { itemId: id, field: "unit", text: f.unit },
+      ...(f.size ? [{ itemId: id, field: "size", num: f.size }] : []),
+      ...(f.barcode ? [{ itemId: id, field: "barcode", text: f.barcode }] : []),
+    ]);
+    return id;
+  },
+});
+
+export function createFormat(
   db: Db,
   owner: Owner,
   productId: string,
   f: { name: string; unit: "g" | "ml"; size: string | null; barcode: string | null },
 ): Promise<string | null | "taken"> {
-  return db.transaction(async (tx) => {
-    const product = await liveItem(tx as unknown as Db, owner, productId, "product");
-    if (!product) return null;
-    // one pack per size and brand (his §317: a second «250 g» crashed the save)
-    const [twin] = await tx
-      .select({ id: catalogItems.id })
-      .from(catalogItems)
-      .where(
-        and(
-          ownedBy(catalogItems, owner),
-          eq(catalogItems.catalog, "format"),
-          eq(catalogItems.parentId, productId),
-          isNull(catalogItems.deletedAt),
-          sql`lower(${catalogItems.name}) = lower(${f.name})`,
-        ),
-      );
-    if (twin) return "taken";
-    const [row] = await tx
-      .insert(catalogItems)
-      .values({ userId: owner.id, catalog: "format", name: f.name, parentId: productId })
-      .returning({ id: catalogItems.id });
-    const id = row!.id;
-    await tx
-      .insert(catalogValues)
-      .values([
-        { userId: owner.id, itemId: id, field: "unit", text: f.unit },
-        ...(f.size ? [{ userId: owner.id, itemId: id, field: "size", num: f.size }] : []),
-        ...(f.barcode
-          ? [{ userId: owner.id, itemId: id, field: "barcode", text: f.barcode }]
-          : []),
-      ]);
-    return id;
-  });
+  return call(db, owner, createFormatVerb, { productId, ...f });
 }
 
 /**
  * A pack split in two joined (FD-01, Q-99 (a), his W-23 «una confezione che ha valore
  * "confezione"»): a barcode that gave no size made a sizeless pack beside the sized one he
- * priced; the barcode moves onto the sized one and the sizeless one is deleted. Refused unless
- * both are live packs of the same brand, the sizeless one has no size and no line or price, and
- * the sized one has a size and no barcode of its own.
+ * priced; the barcode moves onto the sized one and the sizeless one is deleted (at `at`). Refused
+ * unless both are live packs of the same brand, the sizeless one has no size and no line or
+ * price, and the sized one has a size and no barcode of its own.
  */
-export async function joinPack(
-  db: Db,
-  owner: Owner,
-  sizelessId: string,
-  intoId: string,
-): Promise<"joined" | "gone" | "not twins" | "in use" | "has a barcode"> {
-  return db.transaction(async (tx) => {
-    const packs = await tx
+export const joinPackVerb = defineVerb({
+  name: "joinPack",
+  input: z.object({ sizelessId: z.string(), intoId: z.string(), at: time }),
+  write: async (
+    w,
+    { sizelessId, intoId, at },
+  ): Promise<"joined" | "gone" | "not twins" | "in use" | "has a barcode"> => {
+    const owner = w.owner;
+    const packs = await w.db
       .select({ id: catalogItems.id, parentId: catalogItems.parentId })
       .from(catalogItems)
       .where(
@@ -492,7 +505,7 @@ export async function joinPack(
     const into = packs.find((p) => p.id === intoId);
     if (!from || !into || sizelessId === intoId) return "gone";
     if (from.parentId !== into.parentId) return "not twins";
-    const values = await tx
+    const values = await w.db
       .select({
         itemId: catalogValues.itemId,
         field: catalogValues.field,
@@ -512,12 +525,12 @@ export async function joinPack(
       values.some((v) => v.itemId === id && v.field === "size" && Number(v.num) > 0);
     if (sized(sizelessId) || !sized(intoId)) return "not twins";
     if (has(intoId, "barcode")) return "has a barcode";
-    const [line] = await tx
+    const [line] = await w.db
       .select({ id: entryLines.id })
       .from(entryLines)
       .where(and(ownedBy(entryLines, owner), eq(entryLines.formatId, sizelessId)))
       .limit(1);
-    const [price] = await tx
+    const [price] = await w.db
       .select({ id: priceObservations.id })
       .from(priceObservations)
       .where(
@@ -528,22 +541,23 @@ export async function joinPack(
       )
       .limit(1);
     if (line || price) return "in use";
-    await tx
-      .update(catalogValues)
-      .set({ itemId: intoId })
-      .where(
-        and(
-          ownedBy(catalogValues, owner),
-          eq(catalogValues.itemId, sizelessId),
-          eq(catalogValues.field, "barcode"),
-        ),
-      );
-    await tx
-      .update(catalogItems)
-      .set({ deletedAt: new Date() })
-      .where(and(ownedBy(catalogItems, owner), eq(catalogItems.id, sizelessId)));
+    await w.change(
+      catalogValues,
+      and(eq(catalogValues.itemId, sizelessId), eq(catalogValues.field, "barcode"))!,
+      { itemId: intoId },
+    );
+    await w.change(catalogItems, eq(catalogItems.id, sizelessId), { deletedAt: at });
     return "joined";
-  });
+  },
+});
+
+export function joinPack(
+  db: Db,
+  owner: Owner,
+  sizelessId: string,
+  intoId: string,
+): Promise<"joined" | "gone" | "not twins" | "in use" | "has a barcode"> {
+  return call(db, owner, joinPackVerb, { sizelessId, intoId, at: new Date() });
 }
 
 /** The live product of a food with this brand (ignoring case), or null. */
@@ -553,55 +567,45 @@ export async function productByBrand(
   foodId: string,
   brand: string,
 ): Promise<string | null> {
-  const [p] = await db
-    .select({ id: catalogItems.id })
-    .from(catalogItems)
-    .where(
-      and(
-        ownedBy(catalogItems, owner),
-        eq(catalogItems.catalog, "product"),
-        eq(catalogItems.parentId, foodId),
-        isNull(catalogItems.deletedAt),
-        sql`lower(${catalogItems.name}) = lower(${brand})`,
-      ),
-    )
-    .limit(1);
-  return p?.id ?? null;
+  return liveTwin(db, owner, "product", brand, foodId);
 }
 
 /**
  * Marks a live food as an «assunzione» or not (FOOD-44, ADR-0060), with the dose
  * one tap logs and its name («capsula»): the three fields written again.
  */
-export async function setIntake(
+export const setIntakeVerb = defineVerb({
+  name: "setIntake",
+  input: z.object({
+    foodId: z.string(),
+    intake: z.boolean(),
+    dose: z.string().nullable(),
+    doseName: z.string().nullable(),
+  }),
+  write: async (w, { foodId, ...i }): Promise<boolean> => {
+    const food = await liveItem(w.db, w.owner, foodId, "food");
+    if (!food) return false;
+    await w.drop(
+      catalogValues,
+      and(
+        eq(catalogValues.itemId, foodId),
+        inArray(catalogValues.field, ["intake", "dose", "doseName"]),
+      )!,
+    );
+    await w.add(catalogValues, [
+      { itemId: foodId, field: "intake", bool: i.intake },
+      ...(i.dose ? [{ itemId: foodId, field: "dose", num: i.dose }] : []),
+      ...(i.doseName ? [{ itemId: foodId, field: "doseName", text: i.doseName }] : []),
+    ]);
+    return true;
+  },
+});
+
+export function setIntake(
   db: Db,
   owner: Owner,
   foodId: string,
   i: { intake: boolean; dose: string | null; doseName: string | null },
 ): Promise<boolean> {
-  return db.transaction(async (tx) => {
-    const food = await liveItem(tx as unknown as Db, owner, foodId, "food");
-    if (!food) return false;
-    await tx
-      .delete(catalogValues)
-      .where(
-        and(
-          ownedBy(catalogValues, owner),
-          eq(catalogValues.itemId, foodId),
-          inArray(catalogValues.field, ["intake", "dose", "doseName"]),
-        ),
-      );
-    await tx
-      .insert(catalogValues)
-      .values([
-        { userId: owner.id, itemId: foodId, field: "intake", bool: i.intake },
-        ...(i.dose
-          ? [{ userId: owner.id, itemId: foodId, field: "dose", num: i.dose }]
-          : []),
-        ...(i.doseName
-          ? [{ userId: owner.id, itemId: foodId, field: "doseName", text: i.doseName }]
-          : []),
-      ]);
-    return true;
-  });
+  return call(db, owner, setIntakeVerb, { foodId, ...i });
 }

@@ -49,7 +49,7 @@ import { CRITERION_SOURCES } from "@/features/food/lines-score";
 import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
 
-import { noteAct, railKey } from "./entry-acts";
+import { libraryAct, noteAct, railKey } from "./entry-acts";
 import { useEntryClock, type ClockFor } from "./entry-clock";
 import type { EntryAdvised } from "./advised";
 import type { Details } from "./details";
@@ -91,6 +91,7 @@ export function EntryRow({
   onNote,
   onAddLine,
   onRemoveLine,
+  onToLibrary,
   cibi: foods = [],
   rankAt,
   brands = {},
@@ -175,6 +176,8 @@ export function EntryRow({
   /** A food added from the open box's search, a line taken out by a swipe (his §261). */
   onAddLine?: (key: string, name: string) => void;
   onRemoveLine?: (lineId: string, name: string) => void;
+  /** «Nell'Elenco» (W-56, Q-263 (a)): a key of its actions row where its type has it. */
+  onToLibrary?: () => void;
   /**
    * The foods a line is added from: each with its closed box, ranked «Adesso» here (PAT-109,
    * PAT-42) — the add's own rows, so a meal's lines add as Today's head does (S5).
@@ -410,6 +413,7 @@ export function EntryRow({
           },
         ]
       : []),
+    ...(proposed ? [] : libraryAct(entry.type, onToLibrary)),
     ...(proposed
       ? []
       : [

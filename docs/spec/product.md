@@ -134,9 +134,12 @@ money, the pantry, cucinato, attività, lettura, faccenda, his own trackers (Q-8
 - **PRD-54** Context, then plan, then work, on every topic: a reading list searched for the
   topic, all of it read, a plan resting on quoted lines, his word when it is a design or a
   costly choice, the effect checked on his data. [his 27 Nov, §353]
-- **PRD-55** Only Today, Come judge and Library are current; an obsolete page is not worked
-  on before it is redone whole; the types first, then the summary pieces, then the pages.
-  [his 20 Nov §105, 24 Nov §272, 27 Nov §346]
+- **PRD-55** Only Today, Come judge, Library and the gym session (`/corpo/sessione`, change
+  `2026-12-04-gym`) are current; the gym's save page stays old until redone (his «tieni conto che è
+  vecchio», 15 Dec, Q-551 (a)); an obsolete page is not worked on before it is redone whole; the
+  types first, then the summary pieces, then the pages. WHEN work touches the gym session THEN it is
+  a current page's work (its approved looks, the floors), not an obsolete page's patch.
+  [his 20 Nov §105, 24 Nov §272, 27 Nov §346, 15 Dec]
 - **PRD-53** Rule of three: a shape used a third time becomes a kit piece; a copy-paste detector
   keeps it honest: `jscpd` on `src` and `packages/kit/src` inside `npm run lint` (CI),
   failing when duplicated lines rise above `scripts/cpd-baseline.json` (909 on 6 Nov) or drop

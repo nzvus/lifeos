@@ -10,6 +10,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
+import { loggedHref } from "@/app/_server/undo";
 import { ownerClock } from "@/app/_server/clock";
 import { logicalDay } from "@lifeos/core/engines/time";
 import { readFoodChoices, readRecipeChoices } from "@lifeos/core/food/catalog";
@@ -98,5 +99,5 @@ export async function replaceSaved(
 export async function logRecipeNow(id: string): Promise<void> {
   // the key checked by `logPick` (an item id or refused)
   const p = await logNow("item:" + id);
-  redirect("id" in p ? "/oggi?fatto=" + p.id : "/cibo/pasto/" + id);
+  redirect("id" in p ? loggedHref("/oggi", p) : "/cibo/pasto/" + id);
 }

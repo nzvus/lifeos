@@ -1,0 +1,281 @@
+import { and, eq, sql } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { Db } from "../db/db";
+import * as s from "../db/schema";
+import { createTestDb, createTestUser } from "../db/test-db";
+import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
+import { CATALOG_VERBS } from "./all";
+import { run, type Verb } from "./door";
+import { DAYS, INPUTS, type Item, type Pool } from "./catalog-inputs";
+import { ownerTables, seeded } from "./property";
+import { revert } from "./writer";
+
+// PAT-24, PAT-21 on the food catalog (task 6a of change 2026-12-15-write-door): a food, a
+// brand, a pack, a meal and its lines, «Unisci» and «È una marca di». Every verb on 60 seeded
+// inputs over a person's catalog earlier runs left (foods with brands and packs, a sizeless pack
+// with a barcode, a price, a day's line naming a brand and a pack, meals as parent and child, a
+// saved estimate, a ciclo's step), ids of the other person's and of nothing among them: do then
+// `revert` = every `V2_TABLES` table as before; refused or thrown = nothing written; the command
+// parsed again from its JSON is the same input; the other person untouched.
+
+const asVerb = (v: (typeof CATALOG_VERBS)[number]) => v as Verb<unknown, unknown>;
+
+describe("the food catalog through the door (PAT-24, ADR-0070)", () => {
+  let db: Db;
+  let close: () => Promise<void>;
+  let a: Owner;
+  let b: Owner;
+  let pool: Pool;
+
+  const tables = (o: Owner) => ownerTables(db, o);
+
+  const itemsOf = async (o: Owner): Promise<Item[]> =>
+    (
+      await db
+        .select({
+          id: s.catalogItems.id,
+          catalog: s.catalogItems.catalog,
+          name: s.catalogItems.name,
+          deletedAt: s.catalogItems.deletedAt,
+          archivedAt: s.catalogItems.archivedAt,
+        })
+        .from(s.catalogItems)
+        .where(eq(s.catalogItems.userId, o.id))
+    ).map(({ deletedAt, archivedAt, ...i }) => ({
+      ...i,
+      live: !deletedAt && !archivedAt,
+    }));
+
+  /** A person's food catalog, written as rows. */
+  async function seed(o: Owner) {
+    const item = async (
+      catalog: string,
+      name: string,
+      parentId: string | null = null,
+      values: { field: string; num?: string; text?: string }[] = [],
+    ) => {
+      const [row] = await db
+        .insert(s.catalogItems)
+        .values({ userId: o.id, catalog, name, parentId })
+        .returning({ id: s.catalogItems.id });
+      if (values.length)
+        await db
+          .insert(s.catalogValues)
+          .values(values.map((v) => ({ userId: o.id, itemId: row!.id, ...v })));
+      return row!.id;
+    };
+    const per100 = [
+      { field: "unit", text: "g" },
+      { field: "kcal", num: "350" },
+      { field: "protein", num: "7" },
+    ];
+    const rice = await item("food", "Riso", null, per100);
+    const milk = await item("food", "Latte", null, [
+      { field: "unit", text: "ml" },
+      { field: "kcal", num: "64" },
+    ]);
+    const wholeMilk = await item("food", "Latte intero", null, [
+      { field: "kcal", num: "66" },
+    ]);
+    await item("product", "Lidl", wholeMilk, [{ field: "fat", num: "3.6" }]);
+    await item("food", "Passata", null, per100);
+    const mutti = await item("food", "Passata (Mutti)", null, [
+      { field: "kcal", num: "30" },
+      { field: "carbs", num: "5" },
+    ]);
+    const lidl = await item("product", "Lidl", milk, [{ field: "kcal", num: "62" }]);
+    await item("product", "Granarolo", milk);
+    const litre = await item("format", "1.000 g", lidl, [{ field: "size", num: "1000" }]);
+    await item("format", "confezione", lidl, [{ field: "barcode", text: "800123" }]);
+    await item("format", "500 g", lidl, [{ field: "size", num: "500" }]);
+    await db.insert(s.priceObservations).values({
+      userId: o.id,
+      formatId: litre,
+      day: DAYS[0]!,
+      cents: 129,
+      packageQty: "1000",
+      unit: "g",
+      source: "receipt",
+    });
+    // a day's meal naming the brand and the pack, and one naming the food to be a brand
+    const [meal] = await db
+      .insert(s.entries)
+      .values({
+        userId: o.id,
+        kind: "meal",
+        day: DAYS[1]!,
+        status: "done",
+        source: "typed",
+      })
+      .returning({ id: s.entries.id });
+    await db.insert(s.entryLines).values([
+      {
+        userId: o.id,
+        entryId: meal!.id,
+        position: 0,
+        itemId: milk,
+        productId: lidl,
+        formatId: litre,
+        name: "Latte",
+        quantity: "200",
+        unit: "ml",
+      },
+      {
+        userId: o.id,
+        entryId: meal!.id,
+        position: 1,
+        itemId: mutti,
+        name: "Passata",
+        quantity: "100",
+        unit: "g",
+      },
+    ]);
+    await db.insert(s.entries).values({
+      userId: o.id,
+      kind: "purchase",
+      day: DAYS[1]!,
+      status: "done",
+      source: "typed",
+      itemId: rice,
+    });
+    // meals: a parent, its child (parent × 1 plus rice), a saved estimate
+    const parts = (itemId: string, ps: [string, string, Record<string, unknown>][]) =>
+      db.insert(s.catalogParts).values(
+        ps.map(([partItemId, quantity, defaults], position) => ({
+          userId: o.id,
+          itemId,
+          position,
+          partItemId,
+          quantity,
+          defaults,
+        })),
+      );
+    const porridge = await item("recipe", "Porridge");
+    await parts(porridge, [
+      [rice, "50", {}],
+      [milk, "200", { preferredProduct: lidl }],
+      [mutti, "30", {}],
+    ]);
+    const child = await item("recipe", "Porridge (2)");
+    await parts(child, [
+      [porridge, "1", {}],
+      [rice, "10", {}],
+    ]);
+    const pizza = await item("recipe", "Pizza", null, [{ field: "kcal", num: "800" }]);
+    await db
+      .insert(s.catalogValues)
+      .values({ userId: o.id, itemId: pizza, field: "estimate", bool: true });
+    // a ciclo's step naming the rice
+    const cycle = await item("cycle", "Settimana");
+    const [step] = await db
+      .insert(s.cycleSteps)
+      .values({ userId: o.id, cycleId: cycle, position: 0, label: "Lun" })
+      .returning({ id: s.cycleSteps.id });
+    await db
+      .insert(s.cycleStepItems)
+      .values({ userId: o.id, stepId: step!.id, position: 0, itemId: rice });
+  }
+
+  /** The owner's rows from the start again (each verb from the same catalog). */
+  async function reseed() {
+    for (const t of [
+      s.cycleStepItems,
+      s.cycleSteps,
+      s.entryLines,
+      s.entries,
+      s.priceObservations,
+      s.catalogParts,
+      s.catalogValues,
+    ])
+      await db.delete(t).where(eq(t.userId, a.id));
+    // children before parents (the parent and «based on» keys restrict)
+    for (let left = 1; left > 0;) {
+      const rows = await db
+        .select({ id: s.catalogItems.id })
+        .from(s.catalogItems)
+        .where(
+          and(
+            eq(s.catalogItems.userId, a.id),
+            sql`not exists (select 1 from catalog_items c where c.parent_id = ${s.catalogItems.id} or c.based_on_id = ${s.catalogItems.id})`,
+          ),
+        );
+      for (const r of rows)
+        await db.delete(s.catalogItems).where(eq(s.catalogItems.id, r.id));
+      left = (await itemsOf(a)).length;
+    }
+    await seed(a);
+    pool.items = await itemsOf(a);
+  }
+
+  beforeAll(async () => {
+    const t = await createTestDb();
+    db = t.db as unknown as Db;
+    close = t.close;
+    a = ownerFromVerifiedSession(await createTestUser(t.db, "a@example.test"));
+    b = ownerFromVerifiedSession(await createTestUser(t.db, "b@example.test"));
+    await seed(b);
+    await seed(a);
+    pool = { items: await itemsOf(a), theirs: await itemsOf(b) };
+  });
+  afterAll(() => close());
+
+  it("every catalog verb has random inputs here", () => {
+    for (const v of CATALOG_VERBS) expect(INPUTS[v.name], v.name).toBeDefined();
+    expect(new Set(CATALOG_VERBS.map((v) => v.name)).size).toBe(CATALOG_VERBS.length);
+  });
+
+  it.each(CATALOG_VERBS.map((v) => [v.name, v] as const))(
+    "%s: a bad input is refused and writes nothing",
+    async (_name, verb) => {
+      const before = await tables(a);
+      const r = await run(db, a, asVerb(verb), 42);
+      expect(r.ok).toBe(false);
+      expect(await tables(a)).toEqual(before);
+    },
+  );
+
+  /** Runs that wrote, by verb: printed once, the floor's «enough runs really wrote». */
+  const wrote: Record<string, number> = {};
+  afterAll(() =>
+    console.log("catalog verbs, runs that wrote of 60:", JSON.stringify(wrote)),
+  );
+
+  it.each(CATALOG_VERBS.map((v) => [v.name, v] as const))(
+    "%s: do then undo leaves every table as it was",
+    async (_name, verb) => {
+      await reseed();
+      const r = seeded(verb.name.length * 7919 + verb.name.charCodeAt(2));
+      const others = await tables(b);
+      let moved = 0;
+      for (let i = 0; i < 60; i++) {
+        // a state to act on: now and then a random catalog verb kept (not undone)
+        if (i % 6 === 5) {
+          const kept = r.pick(CATALOG_VERBS);
+          await run(db, a, asVerb(kept), INPUTS[kept.name]!(r, pool)).catch(() => null);
+          pool.items = await itemsOf(a);
+        }
+        const before = await tables(a);
+        const input = INPUTS[verb.name]!(r, pool);
+        const done = await run(db, a, asVerb(verb), input).catch(() => null);
+        // refused, or a write the database refuses (a key, a check): nothing written
+        if (!done?.ok) {
+          expect(await tables(a), `${verb.name} ${JSON.stringify(input)}`).toEqual(
+            before,
+          );
+          continue;
+        }
+        // the command, sent as JSON, is the same input once parsed (ADR-0070)
+        expect([done.command.verb, done.command.id]).toEqual([verb.name, null]);
+        expect(verb.input.parse(JSON.parse(JSON.stringify(done.command.input)))).toEqual(
+          done.command.input,
+        );
+        if (JSON.stringify(await tables(a)) !== JSON.stringify(before)) moved++;
+        expect(await revert(db, a, done.changes)).toEqual({ ok: true });
+        expect(await tables(a), `${verb.name} ${JSON.stringify(input)}`).toEqual(before);
+      }
+      wrote[verb.name] = moved;
+      expect(moved, "runs that wrote").toBeGreaterThan(5);
+      expect(await tables(b)).toEqual(others);
+    },
+  );
+});

@@ -31,6 +31,8 @@ Closed entries of `BACKLOG.md` older than 7 days, word for word, newest on top (
   **Sweep 13 Dec — stays:** stays proposed differently (money is «Not now»).
 
 ## Done
+- **Q-263** *(asked 3 Dec, never answered; again at step 4 as W-56's Left says; rule 1: a new action on every food voce. **Rests on:** W-56 «Today, read in code (3 Dec)»: `RowIntent` has no action toward the Elenco, a stima is saved as a pasto only by the deprecated `/aggiungi/pasto`)* A food voce on the timeline gets one action «Nell'Elenco», the same everywhere, doing what its kind needs: a pasto from the Elenco with changed lines → updates that pasto; lines added by hand → a new pasto, filled; a stima → a saved stima (with its title and price). (a) **recommended:** yes — step 4 writes it as one verb in the verbs' table; its button is drawn when Oggi moves into the app (step 7), shown to you first · (b) only the stima now, the rest later · (c) not now. Answer «Q-263 a» (or b, c). Undo: git.
+  **Answered 15 Dec: (a)** (his «yc»). To build: change `2026-12-15-write-door` task 7 writes «Nell'Elenco» as one verb by the voce's kind; its button in step 7, shown first. Undo: `git revert`; answer (b) or (c).
 - **W-11** His 27 Nov, inbox (verbatim): «inoltre in oggi "chiudi la giornata dovrebbe prendere
   tutta la larghezza dello schermo, dato che è fuori timeline, come le schede senza orario e
   cos'altro?» **Joins R-267 (d)** (the rest of Oggi in the same language). Formalized as one

@@ -10,7 +10,18 @@ import { english } from "./rename-words";
 
 const files = execFileSync(
   "git",
-  ["ls-files", "*.ts", "*.tsx", "*.mjs", "*.js", "*.cjs"],
+  // untracked too: a new file is checked at its first edit, before its commit (RULES_LOG 15 Dec)
+  [
+    "ls-files",
+    "--cached",
+    "--others",
+    "--exclude-standard",
+    "*.ts",
+    "*.tsx",
+    "*.mjs",
+    "*.js",
+    "*.cjs",
+  ],
   {
     encoding: "utf8",
   },

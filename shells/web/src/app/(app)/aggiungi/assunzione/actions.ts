@@ -8,14 +8,15 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
+import { loggedHref } from "@/app/_server/undo";
 import { createFood, setIntake } from "@lifeos/core/food/edit";
 import { recipeName } from "@lifeos/core/food/recipes";
 import type { IntakeFormState } from "@/features/food/IntakeForm";
 import { addWater, logIntake } from "../../oggi/[[...day]]/actions";
 
 export async function logIntakeAndBack(day: string, foodId: string): Promise<void> {
-  const id = await logIntake(day, foodId);
-  redirect("/oggi/" + day + (id ? "?fatto=" + id : ""));
+  const made = await logIntake(day, foodId);
+  redirect(made ? loggedHref("/oggi/" + day, made) : "/oggi/" + day);
 }
 
 /** Water from the same door: the water kind (E10), 250 ml. */

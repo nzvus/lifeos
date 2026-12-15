@@ -11,7 +11,7 @@ import type { Owner } from "../identity/owner";
 import type { Part } from "../catalog/family";
 import { readFoodChoices } from "./catalog";
 import { prepsFood } from "./choices";
-import { ownLines, rewriteParts } from "./recipes";
+import { ownLines, setRecipeParts } from "./recipes";
 import { eatenWith, pickKey, preparationsFor, PRESET_FIELD } from "./states";
 
 /**
@@ -20,7 +20,8 @@ import { eatenWith, pickKey, preparationsFor, PRESET_FIELD } from "./states";
  * pick it refuses on this food is not saved. The pick a line has by itself — only its part
  * edibile, or nothing on a food with none — is no preset: the key goes, the line as weighed.
  * Only its own line: a parent's food changes in the parent (MOD-23). False when the meal is
- * not his live one, it has no such own line, the food is gone, or the pick is refused.
+ * not his live one, it has no such own line, the food is gone, or the pick is refused. It reads
+ * and judges, then writes through one verb (`setRecipeParts`, PAT-24).
  */
 export async function setRecipeFoodPreps(
   db: Db,
@@ -54,13 +55,10 @@ export async function setRecipeFoodPreps(
   void _was;
   const defaults =
     pickKey(preps) === pickKey(usual) ? rest : { ...rest, [PRESET_FIELD]: [...preps] };
-  await db.transaction((tx) =>
-    rewriteParts(
-      tx as unknown as Db,
-      owner,
-      id,
-      mine.map((p, i) => (i === at ? { ...p, defaults } : p)),
-    ),
+  return setRecipeParts(
+    db,
+    owner,
+    id,
+    mine.map((p, i) => (i === at ? { ...p, defaults } : p)),
   );
-  return true;
 }

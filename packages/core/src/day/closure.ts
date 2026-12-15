@@ -6,19 +6,20 @@
  * closures were converted; reopening removes it.
  */
 import { and, eq } from "drizzle-orm";
+import { z } from "zod";
 import type { Db } from "../db/db";
 import { decisions } from "../db/schema";
 import type { IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
+import { isoDay } from "../kinds/recurrence";
+import { call, defineVerb } from "../verbs/door";
 
 export type Closure = "complete" | "partial";
 
+const closedOn = (day: IsoDate) =>
+  and(eq(decisions.kind, "day_closed"), eq(decisions.day, day))!;
 const thisDay = (owner: Owner, day: IsoDate) =>
-  and(
-    ownedBy(decisions, owner),
-    eq(decisions.kind, "day_closed"),
-    eq(decisions.day, day),
-  );
+  and(ownedBy(decisions, owner), closedOn(day));
 
 export async function readClosure(
   db: Db,
@@ -35,22 +36,26 @@ export async function readClosure(
   return state === "partial" ? "partial" : "complete";
 }
 
-/** Closes the day as `state`, or reopens it (null). */
+/** Closes the day as `state`, or reopens it (null). A verb through the door (PAT-24). */
+export const setClosureVerb = defineVerb({
+  name: "setClosure",
+  input: z.object({ day: isoDay, state: z.enum(["complete", "partial"]).nullable() }),
+  write: async (w, { day, state }) => {
+    if (state === null) await w.drop(decisions, closedOn(day));
+    else
+      await w.put(
+        decisions,
+        { kind: "day_closed", day, key: "", payload: { state } },
+        { payload: { state } },
+      );
+  },
+});
+
 export async function setClosure(
   db: Db,
   owner: Owner,
   day: IsoDate,
   state: Closure | null,
 ): Promise<void> {
-  if (state === null) {
-    await db.delete(decisions).where(thisDay(owner, day));
-    return;
-  }
-  await db
-    .insert(decisions)
-    .values({ userId: owner.id, kind: "day_closed", day, key: "", payload: { state } })
-    .onConflictDoUpdate({
-      target: [decisions.userId, decisions.kind, decisions.day, decisions.key],
-      set: { payload: { state } },
-    });
+  await call(db, owner, setClosureVerb, { day, state });
 }

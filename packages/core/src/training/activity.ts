@@ -3,13 +3,17 @@
  * after the fact — when it ended, how long, how far, how hard. It is a
  * finished `session` of one cardio exercise with one set holding the
  * duration, the distance and the speed, so E3 counts it as cardio and the
- * trend reads it like any session. The check is pure; the write is one
- * transaction.
+ * trend reads it like any session. The check is pure; the write is a verb
+ * through the door (PAT-24).
  */
+import { z } from "zod";
 import type { Db } from "../db/db";
 import { entries, entryValues, trainingSets } from "../db/schema";
 import type { IsoDate } from "../engines/time";
+import { time } from "../entries/inputs";
 import type { Owner } from "../identity/owner";
+import { isoDay } from "../kinds/recurrence";
+import { call, defineVerb } from "../verbs/door";
 
 export type ActivityInput = { minutes: string; km: string; rpe: string };
 export type ActivityError = "minutes" | "km" | "rpe";
@@ -43,8 +47,62 @@ export function paceSPerKm(a: CheckedActivity): number | null {
   return a.km ? Math.round((a.minutes * 60) / a.km) : null;
 }
 
-/** Writes the activity as a finished session ending at `end`; returns its id. */
-export async function logActivity(
+/** Writes the activity as a finished session ending at `end`; returns its id. A verb through
+ * the door (PAT-24): its start is worked out from `end`, so a command replays the same rows. */
+export const logActivityVerb = defineVerb({
+  name: "logActivity",
+  input: z.object({
+    day: isoDay,
+    exerciseId: z.string(),
+    label: z.string(),
+    end: time,
+    activity: z.object({
+      minutes: z.number(),
+      km: z.number().nullable(),
+      rpe: z.number().nullable(),
+    }),
+    routeId: z.string().optional(),
+    status: z.enum(["done", "planned"]).optional(),
+  }),
+  write: async (w, p) => {
+    const { minutes, km, rpe } = p.activity;
+    const start = new Date(p.end.getTime() - minutes * 60_000);
+    const base = {
+      day: p.day,
+      status: p.status ?? ("done" as const),
+      source: "typed" as const,
+    };
+    const [s] = await w.add(entries, [
+      { ...base, kind: "session", startAt: start, endAt: p.end },
+    ]);
+    const [x] = await w.add(entries, [
+      { ...base, kind: "session_exercise", parentId: s!.id, itemId: p.exerciseId },
+    ]);
+    await w.add(entryValues, [
+      { entryId: s!.id, field: "durationMin", num: String(minutes) },
+      { entryId: x!.id, field: "position", num: "0" },
+      ...(rpe !== null ? [{ entryId: s!.id, field: "rpe", num: String(rpe) }] : []),
+      { entryId: s!.id, field: "label", text: p.label },
+      ...(p.routeId ? [{ entryId: s!.id, field: "routeId", text: p.routeId }] : []),
+    ]);
+    await w.add(trainingSets, [
+      {
+        entryId: x!.id,
+        position: 0,
+        durationS: minutes * 60,
+        distanceM: km !== null ? String(Math.round(km * 1000)) : null,
+        speedKmh:
+          km !== null ? String(Math.round((km / (minutes / 60)) * 100) / 100) : null,
+        startedAt: start,
+        endedAt: p.end,
+        done: true,
+      },
+    ]);
+    return s!.id;
+  },
+});
+
+export function logActivity(
   db: Db,
   owner: Owner,
   p: {
@@ -60,54 +118,5 @@ export async function logActivity(
     status?: "done" | "planned";
   },
 ): Promise<string> {
-  const { minutes, km, rpe } = p.activity;
-  const start = new Date(p.end.getTime() - minutes * 60_000);
-  return db.transaction(async (tx) => {
-    const base = {
-      userId: owner.id,
-      day: p.day,
-      status: p.status ?? ("done" as const),
-      source: "typed" as const,
-    };
-    const [s] = await tx
-      .insert(entries)
-      .values({ ...base, kind: "session", startAt: start, endAt: p.end })
-      .returning({ id: entries.id });
-    const [x] = await tx
-      .insert(entries)
-      .values({
-        ...base,
-        kind: "session_exercise",
-        parentId: s!.id,
-        itemId: p.exerciseId,
-      })
-      .returning({ id: entries.id });
-    const values = [
-      { entryId: s!.id, field: "durationMin", num: String(minutes) },
-      { entryId: x!.id, field: "position", num: "0" },
-      ...(rpe !== null ? [{ entryId: s!.id, field: "rpe", num: String(rpe) }] : []),
-    ];
-    await tx
-      .insert(entryValues)
-      .values([
-        ...values.map((v) => ({ userId: owner.id, ...v })),
-        { userId: owner.id, entryId: s!.id, field: "label", text: p.label },
-        ...(p.routeId
-          ? [{ userId: owner.id, entryId: s!.id, field: "routeId", text: p.routeId }]
-          : []),
-      ]);
-    await tx.insert(trainingSets).values({
-      userId: owner.id,
-      entryId: x!.id,
-      position: 0,
-      durationS: minutes * 60,
-      distanceM: km !== null ? String(Math.round(km * 1000)) : null,
-      speedKmh:
-        km !== null ? String(Math.round((km / (minutes / 60)) * 100) / 100) : null,
-      startedAt: start,
-      endedAt: p.end,
-      done: true,
-    });
-    return s!.id;
-  });
+  return call(db, owner, logActivityVerb, p);
 }

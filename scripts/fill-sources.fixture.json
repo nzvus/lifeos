@@ -1,0 +1,21 @@
+{
+  "fill": [
+    { "cibo": "Riso", "field": "se", "num": "1", "source": "USDA SR Legacy 169703" },
+    { "cibo": "Riso", "field": "i", "num": "1", "source": "stima dell'agente" }
+  ],
+  "correct": [
+    { "cibo": "Pane", "field": "fe", "num": null, "was": "3,45", "source": "§322" },
+    { "cibo": "Pane", "field": "folate", "num": "20", "was": "18", "source": "§322" }
+  ],
+  "label": [{ "cibo": "Uova", "values": {}, "source": "label photo 29 Nov" }],
+  "foods": [
+    { "name": "Tofu", "unit": "g", "group": "x", "label": {}, "source": "typical" }
+  ],
+  "brands": [
+    {
+      "cibo": "Latte",
+      "name": "Lidl",
+      "estimates": { "ca": { "num": "120", "source": "valori tipici" } }
+    }
+  ]
+}

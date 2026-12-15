@@ -15,12 +15,13 @@ import { isTraining, rankNow, thingFacts } from "@lifeos/core/things/things";
 import { common } from "@/i18n/common";
 import { add as W } from "@/i18n/add";
 import { usePending } from "./pending";
-import type { AddThing, Picked } from "./things-view";
+import { undoOf, type AddThing, type Made, type Picked } from "./things-view";
 import { withScores, type DayScore } from "./day-bound";
 
 export type AddPick = {
   pick: (key: string, day: string, minute: number | null) => Promise<Picked>;
-  remove: (id: string) => Promise<boolean>;
+  /** «Annulla» of a pick: its token reverted (PAT-21, Q-544 (a)). */
+  revert: (token: string) => Promise<boolean>;
   /** «+» with a name: a meal «stima» at the spot's minute (Q-277 (a)). */
   make?: (name: string, day: string, minute: number | null) => Promise<Picked>;
   /** A routine or an exercise: its session starts and the gym opens; a refusal, else it goes
@@ -93,6 +94,17 @@ export function AddThings({
   const types = (Object.keys(W.inPlace.types) as (keyof typeof W.inPlace.types)[])
     .filter((k) => things.some((t) => chipOf(t) === k))
     .map((k) => ({ key: k, label: W.inPlace.types[k] }));
+  /** A pick's «Annulla»: off the rail, its rows reverted (Q-544 (a)). */
+  const undoPick = (m: Made) => {
+    const undo = undoOf(acts.revert, m);
+    return (
+      undo &&
+      (() => {
+        pending?.drop([m.id]);
+        return undo();
+      })
+    );
+  };
   const pick = (r: AddResult & { thing: AddThing }) => {
     // a routine or an exercise: the session starts, the server opens the gym (Q-296 (a))
     if (r.thing.starts && acts.start) {
@@ -111,28 +123,20 @@ export function AddThings({
     onPicked?.();
     start(async () => {
       const p = await acts.pick(r.thing.key, day, at).catch(() => null);
-      const id = p && "id" in p ? p.id : null;
-      if (tmp) pending!.settle(tmp, id);
+      const m = p && "id" in p ? p : null;
+      if (tmp) pending!.settle(tmp, m?.id ?? null);
       // the new entry opens on the rail, lit by the open box's halo, its amount ready (Q-382 (a))
-      if (id) pending?.open(id);
-      if (id)
-        say(r.name + " · " + W.inPlace.logged, async () => {
-          pending?.drop([id]);
-          return acts.remove(id);
-        });
+      if (m) pending?.open(m.id);
+      if (m) say(r.name + " · " + W.inPlace.logged, undoPick(m));
       else say(W.inPlace.failed);
     });
   };
   const make = acts.make
     ? async (name: string) => {
         const p = await acts.make!(name, day, at).catch(() => null);
-        const id = p && "id" in p ? p.id : null;
-        if (!id) return W.inPlace.failed;
-        pending?.open(id);
-        say(name + " · " + W.inPlace.logged, async () => {
-          pending?.drop([id]);
-          return acts.remove(id);
-        });
+        if (!p || !("id" in p)) return W.inPlace.failed;
+        pending?.open(p.id);
+        say(name + " · " + W.inPlace.logged, undoPick(p));
         onClose?.();
         return null;
       }

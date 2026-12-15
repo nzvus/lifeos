@@ -7,7 +7,6 @@
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { InPlace, ObjectActions, ObjectPage, type ObjectVerb } from "@lifeos/kit";
-import type { Undo } from "@lifeos/core/verbs";
 import { objects } from "@/i18n/objects";
 import type { ObjectField } from "./present";
 import { useObjectVerbs, type Answer } from "./use-object-verbs";
@@ -64,7 +63,7 @@ export function ObjectView({
     key: string,
     value: string | number | boolean | null,
   ) => Promise<Answer>;
-  revert: (u: Undo) => Promise<Answer>;
+  revert: (token: string) => Promise<Answer>;
   rename: (type: string, id: string, name: string) => Promise<Answer>;
   mergePreview: (type: string, keep: string, gone: string) => Promise<string[]>;
   merge: (type: string, keep: string, gone: string) => Promise<Answer>;

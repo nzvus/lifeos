@@ -7,11 +7,13 @@
  * (`dockStep`) are kept in the settings' prefs. The rules are pure, in `dock-row.ts`.
  */
 import { eq, sql } from "drizzle-orm";
+import { z } from "zod";
 import type { Db } from "../db/db";
 import { settings } from "../db/schema";
 import type { Owner } from "../identity/owner";
 
 import { cleanPins, cleanStep, type Dock } from "./dock-row";
+import { call, defineVerb } from "../verbs/door";
 
 export * from "./dock-row";
 
@@ -32,26 +34,34 @@ export async function readDock(db: Db, owner: Owner): Promise<Dock> {
 }
 
 /** Saves the whole dock next to what the prefs hold; answers it as kept. */
-export async function saveDock(db: Db, owner: Owner, dock: unknown): Promise<Dock> {
-  const d = (typeof dock === "object" && dock !== null ? dock : {}) as Record<
-    string,
-    unknown
-  >;
-  const pins = cleanPins(d["pins"]);
-  const clean: Dock = {
-    pins,
-    // what he put back is no longer out
-    off: cleanPins(d["off"]).filter((id) => !pins.includes(id)),
-    step: cleanStep(d["step"]),
-  };
-  const stored = { dock: clean.pins, dockOff: clean.off, dockStep: clean.step };
-  const json = JSON.stringify(stored);
-  await db
-    .insert(settings)
-    .values({ userId: owner.id, prefs: stored })
-    .onConflictDoUpdate({
-      target: settings.userId,
-      set: { prefs: sql`coalesce(${settings.prefs}, '{}'::jsonb) || ${json}::jsonb` },
-    });
-  return clean;
+export const saveDockVerb = defineVerb({
+  name: "saveDock",
+  input: z.unknown(),
+  write: async (w, dock): Promise<Dock> => {
+    const d = (typeof dock === "object" && dock !== null ? dock : {}) as Record<
+      string,
+      unknown
+    >;
+    const pins = cleanPins(d["pins"]);
+    const clean: Dock = {
+      pins,
+      // what he put back is no longer out
+      off: cleanPins(d["off"]).filter((id) => !pins.includes(id)),
+      step: cleanStep(d["step"]),
+    };
+    const stored = { dock: clean.pins, dockOff: clean.off, dockStep: clean.step };
+    const json = JSON.stringify(stored);
+    await w.put(
+      settings,
+      { prefs: stored },
+      {
+        prefs: sql`coalesce(${settings.prefs}, '{}'::jsonb) || ${json}::jsonb`,
+      },
+    );
+    return clean;
+  },
+});
+
+export function saveDock(db: Db, owner: Owner, dock: unknown): Promise<Dock> {
+  return call(db, owner, saveDockVerb, dock);
 }

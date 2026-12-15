@@ -9,6 +9,7 @@
  * too, no page (Q-511 (a), W-42).
  */
 import { planBox } from "@/features/box/plan";
+import { undoOf, type Made } from "@/features/add/things-view";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import {
   ClockPicker,
@@ -26,15 +27,19 @@ export type Water = {
   grown?: ProgressData | null;
   minute: number;
   drinks: { id: string; time: string; ml: number }[];
-  /** The server action, bound to the day: the new drink's id, for «Annulla». */
-  add: (ml: 250 | 500) => Promise<string | null>;
+  /** The server action, bound to the day: the new drink's id and «Annulla» token. */
+  add: (ml: 250 | 500) => Promise<Made | null>;
   /** A drink's ml changed; undefined when refused. */
   setMl: (id: string, ml: number) => Promise<number | null | undefined>;
-  remove: (id: string) => Promise<boolean>;
-  /** A drink's time (Q-511 (a)): its old minute for «Annulla»; undefined when refused. */
-  setTime?: (id: string, minute: number | null) => Promise<number | null | undefined>;
-  /** A drink removed, back («Annulla»). */
-  restore?: (id: string) => Promise<boolean>;
+  /** A drink to the trash: its «Annulla» token; null when refused. */
+  remove: (id: string) => Promise<{ undo: string | null } | null>;
+  /** A drink's time (Q-511 (a)): its «Annulla» token; null when refused. */
+  setTime?: (
+    id: string,
+    minute: number | null,
+  ) => Promise<{ undo: string | null } | null>;
+  /** «Annulla» of a drink added, its time or its removal (PAT-21, Q-544 (a)). */
+  revert: (token: string) => Promise<boolean>;
   /** His hours for a drink's clock, read when it opens (as an entry's, W-133). */
   band?: (id: string, which: "time") => Promise<number[] | null>;
 };
@@ -45,7 +50,7 @@ export type Water = {
  */
 export function useWaterSteps(
   addMl: Water["add"],
-  remove: Water["remove"],
+  revert: Water["revert"],
   say: (text: string, undo?: () => unknown) => void,
 ) {
   const [busy, start] = useTransition();
@@ -54,8 +59,8 @@ export function useWaterSteps(
     aria: "Aggiungi " + ml + " ml",
     onClick: () =>
       start(async () => {
-        const id = await addMl(ml).catch(() => null);
-        if (id) say("Acqua · " + ml + " ml", () => remove(id));
+        const made = await addMl(ml).catch(() => null);
+        if (made) say("Acqua · " + ml + " ml", undoOf(revert, made));
         else say("Non è stato salvato. Riprova.");
       }),
   });
@@ -70,7 +75,7 @@ export function useWaterSteps(
 export function useDrinkSteps(
   drinks: Water["drinks"],
   setMl: Water["setMl"],
-  water?: Pick<Water, "setTime" | "remove" | "restore" | "band">,
+  water?: Pick<Water, "setTime" | "remove" | "revert" | "band">,
   say?: (text: string, undo?: () => unknown) => void,
 ) {
   // the drink whose tile is open, and the one whose clock is open (Q-511 (a)): its 🗑 and its time
@@ -160,12 +165,12 @@ export function useDrinkSteps(
           setClockId(null);
           if (t === at) return;
           void (async () => {
-            const before = await setTime(
+            const r = await setTime(
               d.id,
               Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5)),
             );
-            if (before === undefined) say?.("Non è stato salvato. Riprova.");
-            else say?.("Acqua alle " + t, () => setTime(d.id, before));
+            if (!r) say?.("Non è stato salvato. Riprova.");
+            else say?.("Acqua alle " + t, water && undoOf(water.revert, r));
           })();
         }}
         onCancel={() => setClockId(null)}
@@ -186,11 +191,11 @@ export function useDrinkSteps(
               setOpenId(null);
               setClockId(null);
               void water.remove(open.id).then(
-                (ok) =>
-                  ok
+                (r) =>
+                  r
                     ? say(
                         "Acqua delle " + open.time + " eliminata",
-                        water.restore ? () => water.restore!(open.id) : undefined,
+                        undoOf(water.revert, r),
                       )
                     : say("Non è stato salvato. Riprova."),
                 () => say("Non è stato salvato. Riprova."),
@@ -215,7 +220,7 @@ export function WaterRow({
   rail?: boolean;
 }) {
   const { say, toast } = useToast();
-  const { busy, steps } = useWaterSteps(water.add, water.remove, say);
+  const { busy, steps } = useWaterSteps(water.add, water.revert, say);
   const stepped = useDrinkSteps(water.drinks, water.setMl, water, say);
   // The meal's box (his §272–§276; target §8.4 (2)): one line shut, its value's tile filled to
   // the day's need; open, the same line, the week's glasses grown under it (with a need), the

@@ -1,0 +1,192 @@
+/**
+ * core/verbs/writer.ts — the one place of `core` that writes rows (PAT-24, the path's step 4):
+ * a verb run by the door (`door.ts`) gets a Writer and writes through it only.
+ *
+ * Every method is scoped by the owner (`ownedBy`: isolation at the data boundary, ADR-0057) and
+ * reads the rows it is about to touch first, so the door knows each change it made — its rows
+ * before and after, keyed by the table's primary key. `revert` puts them back as they were, and
+ * refuses when one has changed since (how «Annulla» uses it: Q-544).
+ */
+import { and, eq, getTableColumns, type SQL } from "drizzle-orm";
+import { getTableConfig, type PgColumn, type PgTable } from "drizzle-orm/pg-core";
+import type { Db } from "../db/db";
+import { OWNED_TABLES } from "../account/export";
+import { ownedBy, type Owner } from "../identity/owner";
+
+/** A table that holds the owner's rows. */
+export type OwnedTable = PgTable & { userId: PgColumn };
+type Row = Record<string, unknown>;
+/** The rows one write touched, before and after (an added row has no before, a dropped no after). */
+export type Change = { table: string; before: Row[]; after: Row[] };
+
+/** The owned tables by their SQL name (a change names its table so). */
+export const TABLES: Map<string, OwnedTable> = new Map(
+  Object.values(OWNED_TABLES).map((t) => [getTableConfig(t).name, t as OwnedTable]),
+);
+
+/** The table's primary key, as its columns' keys in the row Drizzle answers. */
+function keyOf(table: OwnedTable): string[] {
+  const cols = Object.entries(getTableColumns(table));
+  const single = cols.filter(([, c]) => c.primary).map(([k]) => k);
+  if (single.length) return single;
+  const pk = getTableConfig(table).primaryKeys[0];
+  if (!pk) throw new Error(`${getTableConfig(table).name}: no primary key`);
+  const names = new Set(pk.columns.map((c) => c.name));
+  return cols.filter(([, c]) => names.has(c.name)).map(([k]) => k);
+}
+
+const keyText = (keys: string[], row: Row) => JSON.stringify(keys.map((k) => row[k]));
+
+function byKey(table: OwnedTable, row: Row): SQL {
+  const cols = getTableColumns(table) as Record<string, PgColumn>;
+  return and(...keyOf(table).map((k) => eq(cols[k]!, row[k])))!;
+}
+
+export class Writer {
+  readonly changes: Change[] = [];
+  constructor(
+    /** The door's transaction: reads go through it too, so they see the verb's own writes. */
+    readonly db: Db,
+    readonly owner: Owner,
+  ) {}
+
+  private where(table: OwnedTable, where?: SQL): SQL {
+    return where ? and(ownedBy(table, this.owner), where)! : ownedBy(table, this.owner);
+  }
+
+  private async rows(table: OwnedTable, where: SQL): Promise<Row[]> {
+    return (await this.db
+      .select()
+      .from(table as PgTable)
+      .where(where)) as Row[];
+  }
+
+  private note(table: OwnedTable, before: Row[], after: Row[]) {
+    if (before.length || after.length)
+      this.changes.push({ table: getTableConfig(table).name, before, after });
+  }
+
+  /**
+   * Inserts the rows as the owner's; answers them as stored. `orNothing`: a row whose key is
+   * already there is left as it is and not answered (two pages making the same row at once).
+   */
+  async add<T extends OwnedTable>(
+    table: T,
+    rows: Omit<T["$inferInsert"], "userId">[],
+    opts: { orNothing?: boolean } = {},
+  ) {
+    if (!rows.length) return [] as T["$inferSelect"][];
+    const own = rows.map((r) => ({ ...r, userId: this.owner.id }));
+    const insert = this.db.insert(table).values(own as T["$inferInsert"][]);
+    const after = (await (
+      opts.orNothing ? insert.onConflictDoNothing() : insert
+    ).returning()) as T["$inferSelect"][];
+    this.note(table, [], after as Row[]);
+    return after;
+  }
+
+  /** Updates the owner's rows that match; answers them as stored. */
+  async change<T extends OwnedTable>(
+    table: T,
+    where: SQL,
+    set: Partial<T["$inferInsert"]>,
+  ) {
+    const w = this.where(table, where);
+    const before = await this.rows(table, w);
+    if (!before.length) return [] as T["$inferSelect"][];
+    const after = (await this.db
+      .update(table)
+      .set(set as never)
+      .where(w)
+      .returning()) as T["$inferSelect"][];
+    this.note(table, before, after as Row[]);
+    return after;
+  }
+
+  /** Deletes the owner's rows that match; answers how many went. */
+  async drop(table: OwnedTable, where: SQL): Promise<number> {
+    const w = this.where(table, where);
+    const before = await this.rows(table, w);
+    if (!before.length) return 0;
+    await this.db.delete(table).where(w);
+    this.note(table, before, []);
+    return before.length;
+  }
+
+  /**
+   * Inserts the row, or on a conflict of `target` (the primary key unless named: a unique
+   * index) sets `set` — an SQL value may read the row.
+   */
+  async put<T extends OwnedTable>(
+    table: T,
+    row: Omit<T["$inferInsert"], "userId">,
+    set: Partial<Record<keyof T["$inferInsert"], unknown>>,
+    target?: (keyof T["$inferInsert"] & string)[],
+  ) {
+    const own = { ...row, userId: this.owner.id } as Row;
+    const cols = getTableColumns(table) as Record<string, PgColumn>;
+    const keys = target ?? keyOf(table);
+    const at = and(...keys.map((k) => eq(cols[k]!, own[k])))!;
+    const before = await this.rows(table, this.where(table, at));
+    const [after] = (await this.db
+      .insert(table)
+      .values(own as T["$inferInsert"])
+      .onConflictDoUpdate({ target: keys.map((k) => cols[k]!), set: set as never })
+      .returning()) as T["$inferSelect"][];
+    this.note(table, before, [after as Row]);
+    return after!;
+  }
+}
+
+export type Reverted = { ok: true } | { ok: false; refused: "changed" };
+
+/**
+ * Puts every row the changes touched back as it was, last change first, in one transaction:
+ * an added row is deleted, a changed one set back, a dropped one inserted again. Refused when a
+ * row is no longer as the change left it (a later write: undoing would lose it).
+ */
+export async function revert(db: Db, owner: Owner, changes: Change[]): Promise<Reverted> {
+  try {
+    await revertIn(db, owner, changes);
+    return { ok: true };
+  } catch (e) {
+    if (e instanceof Changed) return { ok: false, refused: "changed" };
+    throw e;
+  }
+}
+
+class Changed extends Error {}
+
+function revertIn(db: Db, owner: Owner, changes: Change[]): Promise<void> {
+  return db.transaction(async (tx) => {
+    const t = tx as unknown as Db;
+    for (const c of [...changes].reverse()) {
+      const table = TABLES.get(c.table);
+      if (!table) throw new Error(`revert: ${c.table} is not an owned table`);
+      const keys = keyOf(table);
+      for (const row of c.after) {
+        const [now] = (await t
+          .select()
+          .from(table as PgTable)
+          .where(and(ownedBy(table, owner), byKey(table, row)))) as Row[];
+        if (!now || JSON.stringify(now) !== JSON.stringify(row)) {
+          throw new Changed();
+        }
+      }
+      const was = new Map(c.before.map((r) => [keyText(keys, r), r]));
+      for (const row of c.after)
+        if (!was.has(keyText(keys, row)))
+          await t.delete(table).where(and(ownedBy(table, owner), byKey(table, row)));
+      const added = new Set(c.after.map((r) => keyText(keys, r)));
+      for (const row of c.before) {
+        if (row["userId"] !== owner.id) throw new Error("revert: a row of another owner");
+        if (added.has(keyText(keys, row)))
+          await t
+            .update(table)
+            .set(row as never)
+            .where(and(ownedBy(table, owner), byKey(table, row)));
+        else await t.insert(table).values(row as never);
+      }
+    }
+  });
+}

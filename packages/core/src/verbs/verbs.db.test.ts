@@ -59,7 +59,8 @@ describe("core/verbs: one function per verb (PAT-24, MOD-20)", () => {
       }),
     ).toMatchObject({ ok: false, refused: "name_taken" });
     ok(await undo(db, a, r.undo!));
-    expect((await item(r.id)).deletedAt).not.toBeNull();
+    // Q-544 (a): «Annulla» reverts the rows written, so the one made is gone, not in the trash
+    expect(await item(r.id)).toBeUndefined();
   });
 
   it("levels need their declared parent (MOD-21): a product under a food", async () => {
@@ -166,19 +167,17 @@ describe("core/verbs: one function per verb (PAT-24, MOD-20)", () => {
     ).toMatchObject({ refused: "invalid" });
   });
 
-  it("PAT-19 «Archivia» ↔ «Ripristina», each the other's undo", async () => {
+  it("PAT-19 «Archivia» ↔ «Ripristina», «Annulla» puts the row back (Q-544 (a))", async () => {
     const r = ok(await act(db, a, "create", "exercise", null, { name: "Trazioni" }));
     const arch = ok(await act(db, a, "archive", "exercise", r.id, {}));
     expect((await item(r.id)).archivedAt).not.toBeNull();
-    expect(arch.undo).toEqual({
-      verb: "restore",
-      type: "exercise",
-      id: r.id,
-      payload: {},
-    });
+    // Q-544 (a): its undo is the row as it was, not the inverse verb
+    expect(arch.undo).toMatchObject([
+      { table: "catalog_items", before: [{ id: r.id, archivedAt: null }] },
+    ]);
     const back = ok(await undo(db, a, arch.undo!));
     expect((await item(r.id)).archivedAt).toBeNull();
-    expect(back.undo).toMatchObject({ verb: "archive" });
+    expect(back).toMatchObject({ id: r.id, undo: null });
   });
 
   it("PAT-20 «Elimina»: an object only when unused, else Archivia is offered", async () => {
@@ -552,7 +551,10 @@ describe("core/verbs: one function per verb (PAT-24, MOD-20)", () => {
     );
     // its own foods stay; «Ripristina» brings the meal back, not the link
     expect((await parts(base)).length).toBe(2);
-    expect(done.undo).toMatchObject({ verb: "restore", id: base });
+    // Q-544 (a): its undo holds the figlio's lines too, so «Annulla» puts the link back
+    expect(new Set(done.undo?.map((c) => c.table))).toEqual(
+      new Set(["catalog_parts", "catalog_items"]),
+    );
     ok(await act(db, a, "restore", "recipe", base, {}));
     expect((await item(base)).archivedAt).toBeNull();
     expect((await parts(child)).some(([id]) => id === base)).toBe(false);

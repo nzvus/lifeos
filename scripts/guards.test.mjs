@@ -438,4 +438,26 @@ print(json.dumps([[l,m] for (l,_,_,m) in condense.check(Path(sys.argv[1]))]))`,
     );
     expect(out.map(([level]) => level)).toEqual(["WARN", "WARN"]);
   });
+
+  it("counts database writes, not a Map's delete or a hash's update; the loader apart (write-door task 8)", () => {
+    const writing = {
+      "packages/core/src/plans/a.ts": [
+        "await tx.insert(t).values(r);",
+        "await tx\n  .update(t)\n  .set({ a: 1 })\n  .where(w);",
+        "await w.db.delete(t).where(w);",
+        "await (await db).delete(t);",
+        "await x.execute(sql`delete from t where id = ${id}`);",
+        "await x.execute(sql`  INSERT into t values (1)`);",
+      ].join("\n"),
+      "packages/core/src/food/b.ts": [
+        "seen.delete(id);",
+        "if (all) whole.delete(u.itemId);",
+        'createHash("md5").update(s, "utf8").digest("hex");',
+        "await db.select().from(t).where(w);",
+      ].join("\n"),
+      "packages/core/src/account/load-file.ts": "await tx.insert(t).values(r);\n",
+    };
+    const ledger = { held: [], hands: { [writes]: 6 }, size: {} };
+    expect(findings(ledger, writing)).toEqual([]);
+  });
 });

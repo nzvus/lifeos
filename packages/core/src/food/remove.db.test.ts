@@ -5,7 +5,9 @@ import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { readFoodChoices, readFoodFormats, readPacks } from "./catalog";
-import { keptNames, putBack, removeBrand, removePack } from "./remove";
+import { recorded } from "../verbs/undo";
+import { revert } from "../verbs/writer";
+import { keptNames, removeBrand, removePack } from "./remove";
 
 // Q-463 (M1), PAT-13; MOD-20: one brand, one confezione — deleted when nothing names it, else archived.
 describe("the bin on a marca and on a confezione (PAT-13, MOD-20)", () => {
@@ -50,16 +52,17 @@ describe("the bin on a marca and on a confezione (PAT-13, MOD-20)", () => {
     expect(await removeBrand(db, b, wrong)).toBe("gone");
     expect((await row(wrong)).deletedAt).toBeNull();
 
-    const r = await removeBrand(db, a, wrong);
+    // «Annulla» reverts what the door wrote (Q-544 (a)): `putBack` is gone
+    const { value: r, changes } = await recorded(() => removeBrand(db, a, wrong));
     expect(r).toEqual({ how: "deleted", ids: [wrong, jar] });
     expect(await brands()).not.toContain("Ferrero");
     expect(await packs()).not.toContain(jar);
     expect(await removeBrand(db, a, wrong)).toBe("gone");
 
     if (r === "gone") throw new Error("gone");
-    await putBack(db, b, r);
+    expect((await revert(db, b, changes)).ok).toBe(false);
     expect((await row(wrong)).deletedAt).not.toBeNull();
-    await putBack(db, a, r);
+    expect((await revert(db, a, changes)).ok).toBe(true);
     expect(await brands()).toContain("Ferrero");
     expect(await packs()).toContain(jar);
   });
@@ -82,7 +85,7 @@ describe("the bin on a marca and on a confezione (PAT-13, MOD-20)", () => {
       quantity: "91",
       unit: "g",
     });
-    const r = await removeBrand(db, a, lidl);
+    const { value: r, changes } = await recorded(() => removeBrand(db, a, lidl));
     expect(r).toEqual({ how: "archived", ids: [lidl, bag] });
     expect(await brands()).not.toContain("Lidl");
     expect(await packs()).not.toContain(bag);
@@ -98,7 +101,7 @@ describe("the bin on a marca and on a confezione (PAT-13, MOD-20)", () => {
       .where(eq(s.entryLines.entryId, meal));
     expect([line!.productId, line!.formatId]).toEqual([lidl, bag]);
     if (r === "gone") throw new Error("gone");
-    await putBack(db, a, r);
+    expect((await revert(db, a, changes)).ok).toBe(true);
     expect(await brands()).toContain("Lidl");
   });
 

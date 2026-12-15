@@ -5,7 +5,7 @@ import { DayPage } from "../../oggi/day-page";
 
 export default async function AreaDayPage(props: {
   params: Promise<{ area: string; day?: string[] }>;
-  searchParams: Promise<{ fatto?: string | string[] }>;
+  searchParams: Promise<{ fatto?: string | string[]; undo?: string | string[] }>;
 }) {
   const { area } = await props.params;
   if (!isDomainArea(area)) notFound();

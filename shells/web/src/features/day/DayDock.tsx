@@ -31,6 +31,7 @@ import {
   type DockStep,
 } from "@lifeos/core/account/dock-row";
 import { AddThings, type HeldAdd } from "@/features/add/AddThings";
+import { undoOf, type Made } from "@/features/add/things-view";
 import { common } from "@/i18n/common";
 import { add as AW } from "@/i18n/add";
 
@@ -78,14 +79,16 @@ export function DayDock({
   /** The day has water to log (an area with food). */
   water: boolean;
   actions: {
-    logIntake: (day: string, foodId: string) => Promise<string | null>;
+    /** A thing logged: its id and its «Annulla» token (Q-544 (a)). */
+    logIntake: (day: string, foodId: string) => Promise<Made | null>;
+    /** The reading's id and its «Annulla» token. */
     logSteps: (
       day: string,
       total: number,
-    ) => Promise<{ id: string; was?: number | null } | null>;
-    addWater: (ml: 250 | 500) => Promise<string | null>;
-    remove: (id: string) => Promise<boolean>;
-    setNum: (id: string, field: string, value: number) => Promise<unknown>;
+    ) => Promise<{ id: string; undo: string | null } | null>;
+    addWater: (ml: 250 | 500) => Promise<Made | null>;
+    /** «Annulla» of a write that answered its token (PAT-21, Q-544 (a)). */
+    revert: (token: string) => Promise<boolean>;
     save: (dock: DockPrefs) => Promise<DockPrefs>;
   };
 }) {
@@ -178,8 +181,7 @@ export function DayDock({
     say(W.steps + " · " + F.num(total, ""), async () => {
       setCount(was);
       setGuessed(guess);
-      if (r.was === undefined) await actions.remove(r.id);
-      else if (r.was !== null) await actions.setNum(r.id, "steps", r.was);
+      if (r.undo) await actions.revert(r.undo);
     });
     return null;
   };
@@ -220,7 +222,7 @@ export function DayDock({
           onTap: () =>
             run(id, async () => {
               const made = await actions.logIntake(day, id);
-              if (made) say(q.name + " · " + q.dose, () => actions.remove(made));
+              if (made) say(q.name + " · " + q.dose, undoOf(actions.revert, made));
               else say(W.failed);
             }),
         }
@@ -294,7 +296,7 @@ export function DayDock({
     onTap: () =>
       run(DOCK_WATER + ml, async () => {
         const made = await actions.addWater(ml);
-        if (made) say(W.water + " · " + F.num(ml, "ml"), () => actions.remove(made));
+        if (made) say(W.water + " · " + F.num(ml, "ml"), undoOf(actions.revert, made));
         else say(W.failed);
       }),
   });

@@ -3,7 +3,7 @@
  * his W-57; Q-178 (a): each kind logged in one tap before its form goes). A pick becomes an entry
  * at once — done now, or at the minute of the spot it came from (MOD-15 decides done or
  * planned) — with what he usually takes (MOD-51, PAT-107), or the amount he typed. Its undo is
- * the verbs' own (PAT-21: «Annulla» trashes it). Before it, each type had its own server action
+ * the rows it wrote (PAT-21, Q-544 (a): «Annulla» reverts them). Before it, each type had its own server action
  * (`addWater`, `logIntake`, …: proposal §12).
  *
  * Built so far: a kind logged by itself (water, weight, steps: its last values, the amount on its
@@ -11,7 +11,7 @@
  * a meal saved (its lines at their saved amounts, the amount its porzioni; a saved estimate
  * its totals), a route (its trip, or its run: `tripNow`'s rule, ACT-18, TRAIN-37).
  * A count that runs through the day (steps, ACT-19) is a reading: the amount is the count now,
- * and a second reading at the same minute replaces the first (its undo then puts back `was`).
+ * and a second reading at the same minute replaces the first (`was`: what it held).
  * A kind that spans time (sleep, pisolino, attività…; Q-508 (a)) is logged again as the last
  * one: the same clock times, ending on the day shown and never after now; never logged, it
  * starts at the spot with no end yet. A number never logged is left empty, typed on its «—»
@@ -43,6 +43,7 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry, type Kind, type KindRegistry } from "../kinds";
 import { dayMinute } from "../day/timeline";
 import type { Undo } from "../verbs";
+import { recorded } from "../verbs/undo";
 
 export type LogAsk = {
   /** The thing's key (`core/things`): «item:<id>» or «kind:<key>». */
@@ -58,10 +59,15 @@ export type LogAsk = {
 
 export type LogRefusal = "unknown" | "future" | "needs_value" | "invalid" | "not_yet";
 
+/**
+ * Logged: its `undo` the rows it wrote (Q-544 (a): «Annulla» reverts them). `was`: a reading
+ * that replaced the one at its minute, what that one held.
+ */
 export type Logged =
-  | { ok: true; id: string; kind: string; undo: Undo }
-  /** A reading that replaced the one at its minute: `was` is what it held, for «Annulla». */
-  | { ok: true; id: string; kind: string; undo: null; was: number | null }
+  | { ok: true; id: string; kind: string; undo: Undo; was?: number | null }
+  | { ok: false; refused: LogRefusal };
+type Wrote =
+  | { ok: true; id: string; kind: string; was?: number | null }
   | { ok: false; refused: LogRefusal };
 
 export type LogContext = {
@@ -75,7 +81,13 @@ export type LogContext = {
   kinds?: KindRegistry;
 };
 
-const no = (refused: LogRefusal): Logged => ({ ok: false, refused });
+const no = (refused: LogRefusal): Wrote => ({ ok: false, refused });
+
+/** What `fn` wrote through the door is its undo. */
+async function withUndo(fn: () => Promise<Wrote>): Promise<Logged> {
+  const { value, changes } = await recorded(fn);
+  return value.ok ? { ...value, undo: changes } : value;
+}
 
 /** The number a kind's amount sets: its required number, else its first number. */
 export function mainField(kind: Kind): string | null {
@@ -93,12 +105,21 @@ const spotMinute = (ask: { day: IsoDate; minute: number | null }, ctx: LogContex
 
 const numText = (n: number) => String(Math.round(n * 1000) / 1000);
 
-export async function logThing(
+export function logThing(
   db: Db,
   owner: Owner,
   ask: LogAsk,
   ctx: LogContext,
 ): Promise<Logged> {
+  return withUndo(() => logOne(db, owner, ask, ctx));
+}
+
+async function logOne(
+  db: Db,
+  owner: Owner,
+  ask: LogAsk,
+  ctx: LogContext,
+): Promise<Wrote> {
   if (ask.amount !== undefined && !(Number.isFinite(ask.amount) && ask.amount > 0))
     return no("invalid");
   const kinds = ctx.kinds ?? kindRegistry();
@@ -217,7 +238,7 @@ async function planTraining(
   id: string,
   ask: LogAsk,
   ctx: LogContext,
-): Promise<Logged | null> {
+): Promise<Wrote | null> {
   if (ask.day <= ctx.today) return null;
   const exercises = await readExercises(db, owner);
   const routine = (await readRoutines(db, owner, ctx.today, exercises)).find(
@@ -230,12 +251,7 @@ async function planTraining(
     routineId: routine?.id ?? null,
     exerciseIds: routine ? routine.exercises.map((e) => e.exerciseId) : [id],
   });
-  return {
-    ok: true,
-    id: entry,
-    kind: "session",
-    undo: { verb: "trash", type: "session", id: entry, payload: {} },
-  };
+  return { ok: true, id: entry, kind: "session" };
 }
 
 /**
@@ -250,7 +266,7 @@ async function logRoute(
   id: string,
   ask: LogAsk,
   ctx: LogContext,
-): Promise<Logged> {
+): Promise<Wrote> {
   const route = (await readRoutes(db, owner, addDays(ctx.today, -90))).find(
     (r) => r.id === id,
   );
@@ -283,12 +299,7 @@ async function logRoute(
       })
     : await logTrip(db, owner, route, ask.day, end, minutes, status);
   const kind = run ? "session" : "trip";
-  return {
-    ok: true,
-    id: entry,
-    kind,
-    undo: { verb: "trash", type: kind, id: entry, payload: {} },
-  };
+  return { ok: true, id: entry, kind };
 }
 
 async function logKind(
@@ -298,7 +309,7 @@ async function logKind(
   ask: LogAsk,
   startMin: number | null,
   ctx: LogContext,
-): Promise<Logged> {
+): Promise<Wrote> {
   // a kind made of lines or children is logged from its things
   if (kind.composite || kind.child) return no("unknown");
   const main = mainField(kind);
@@ -364,7 +375,7 @@ async function write(
   lines?: NonNullable<Parameters<typeof createEntry>[2]["lines"]>,
   of?: { itemId?: string; confidence?: string },
   endMin: number | null = null,
-): Promise<Logged> {
+): Promise<Wrote> {
   // MOD-15: at the spot's minute — now or before is done, later today planned (PAT-60); a
   // day to come is planned whole, with or without a time (Q-438 (a))
   const later =
@@ -393,7 +404,7 @@ async function write(
       const was = await setEntryNum(db, owner, same, main, Number(values[main]));
       return was === undefined
         ? no("invalid")
-        : { ok: true, id: same, kind: kind.key, undo: null, was };
+        : { ok: true, id: same, kind: kind.key, was };
     }
   }
   const id = await createEntry(
@@ -402,12 +413,7 @@ async function write(
     { ...checked.entry, ...(lines ? { lines } : {}), ...(of ?? {}) },
     ctx.now,
   );
-  return {
-    ok: true,
-    id,
-    kind: kind.key,
-    undo: { verb: "trash", type: kind.key, id, payload: {} },
-  };
+  return { ok: true, id, kind: kind.key };
 }
 
 /**
@@ -416,12 +422,21 @@ async function write(
  * yet (100 g, nothing per 100: unknown, never 0, FOOD-41), at the estimate's confidence. Its box
  * then takes the kcal or its lines.
  */
-export async function logEstimate(
+export function logEstimate(
   db: Db,
   owner: Owner,
   ask: { name: string; day: IsoDate; minute: number | null },
   ctx: LogContext,
 ): Promise<Logged> {
+  return withUndo(() => estimateOne(db, owner, ask, ctx));
+}
+
+async function estimateOne(
+  db: Db,
+  owner: Owner,
+  ask: { name: string; day: IsoDate; minute: number | null },
+  ctx: LogContext,
+): Promise<Wrote> {
   const name = ask.name.trim();
   if (!name || name.length > 120) return no("invalid");
   const kinds = ctx.kinds ?? kindRegistry();

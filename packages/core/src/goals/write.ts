@@ -5,10 +5,13 @@
  * on: the new one starts today and the old one of the same metric stays in
  * the history (`inForce` reads the latest).
  */
+import { z } from "zod";
 import type { Db } from "../db/db";
 import { goals } from "../db/schema";
 import type { IsoDate } from "../engines/time";
 import type { Owner } from "../identity/owner";
+import { isoDay } from "../kinds/recurrence";
+import { call, defineVerb } from "../verbs/door";
 
 export const GOAL_KINDS = ["weight", "steps", "study"] as const;
 export type GoalKind = (typeof GOAL_KINDS)[number];
@@ -48,34 +51,52 @@ export function checkGoal(
   };
 }
 
-export async function createGoal(
+/**
+ * A new goal from `today` on (a verb through the door, PAT-24): `today` is in its input, so a
+ * command replays the same row; takes the id it is given (ADR-0070).
+ */
+export const createGoalVerb = defineVerb({
+  name: "createGoal",
+  input: z.object({
+    kind: z.enum(GOAL_KINDS),
+    value: z.string(),
+    by: isoDay.nullable(),
+    weekdays: z.boolean(),
+    today: isoDay,
+  }),
+  write: async (w, g, given) => {
+    const metric =
+      g.kind === "weight"
+        ? { source: "weight" }
+        : g.kind === "steps"
+          ? {
+              source: "steps",
+              what: "passi",
+              unit: "passi",
+              per: "day",
+              days: g.weekdays ? "weekdays" : null,
+            }
+          : { source: "study", what: "studio", unit: "h", per: "week", days: null };
+    const [row] = await w.add(goals, [
+      {
+        ...(given ? { id: given } : {}),
+        metric,
+        target: g.kind === "weight" ? "reach" : "at_least",
+        value: g.value,
+        byDate: g.by,
+        sinceDay: g.today,
+      },
+    ]);
+    return row!.id;
+  },
+});
+
+export function createGoal(
   db: Db,
   owner: Owner,
   g: { kind: GoalKind; value: string; by: IsoDate | null; weekdays: boolean },
   today: IsoDate,
 ): Promise<string> {
-  const metric =
-    g.kind === "weight"
-      ? { source: "weight" }
-      : g.kind === "steps"
-        ? {
-            source: "steps",
-            what: "passi",
-            unit: "passi",
-            per: "day",
-            days: g.weekdays ? "weekdays" : null,
-          }
-        : { source: "study", what: "studio", unit: "h", per: "week", days: null };
-  const [row] = await db
-    .insert(goals)
-    .values({
-      userId: owner.id,
-      metric,
-      target: g.kind === "weight" ? "reach" : "at_least",
-      value: g.value,
-      byDate: g.by,
-      sinceDay: today,
-    })
-    .returning({ id: goals.id });
-  return row!.id;
+  const { kind, value, by, weekdays } = g;
+  return call(db, owner, createGoalVerb, { kind, value, by, weekdays, today });
 }

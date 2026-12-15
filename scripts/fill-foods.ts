@@ -43,6 +43,7 @@ import { ownerByEmailForLocalScript } from "../packages/core/src/identity/local-
 import { ownedBy } from "../packages/core/src/identity/owner";
 import { unitSteps, type Unit } from "./fill-foods-units";
 import { packSteps, type Packs } from "./fill-foods-packs";
+import { unsourced } from "./fill-sources";
 
 type Value = { num: string; source: string };
 type Data = Packs & {
@@ -166,6 +167,14 @@ if (!owner) {
   process.exit(1);
 }
 const data = JSON.parse(readFileSync(file, "utf8")) as Data;
+// W-205: every value names its row (a database id, a barcode, a label photo, his word).
+const guessed = unsourced(data);
+if (guessed.length) {
+  console.error(
+    `${guessed.length} values name no row (W-205):\n  ` + guessed.join("\n  "),
+  );
+  process.exit(1);
+}
 
 /** His live foods and brands, by name (a brand as «cibo › marca»). */
 const items = await db

@@ -1,0 +1,146 @@
+/**
+ * core/entries/status.ts — a live entry's state: planned ↔ done or skipped, with the tick's time
+ * kept against the planned one (capture.md §4), and «tieni le 20:00» swapping them back. Each a
+ * verb through the door (PAT-24), its writes through the Writer.
+ */
+import { and, eq, inArray, isNull } from "drizzle-orm";
+import { z } from "zod";
+import type { Db } from "../db/db";
+import { entries, entryValues } from "../db/schema";
+import type { IsoDate } from "../engines/time";
+import { ownedBy, type Owner } from "../identity/owner";
+import { isoDay } from "../kinds/recurrence";
+import { kindRegistry } from "../kinds";
+import { call, defineVerb } from "../verbs/door";
+import type { CheckedEntry } from "./check";
+import { time } from "./inputs";
+
+/** The built-in kinds logged at one instant: «Fatto» moves them to the tick. */
+const INSTANT = new Set(
+  kindRegistry()
+    .all.filter((k) => k.shape === "instant")
+    .map((k) => k.key),
+);
+
+export type Status = CheckedEntry["status"] | "skipped";
+
+/** The planned time kept when «Fatto» moves an entry to the tick's time (ISO text). */
+const PLANNED_START = "plannedStart";
+
+const thisEntry = (id: string) => eq(entries.id, id);
+const keptStart = (id: string) =>
+  and(eq(entryValues.entryId, id), eq(entryValues.field, PLANNED_START))!;
+
+/**
+ * Planned ↔ done, or skipped; returns the status it had, or null if not
+ * found. «Ora della spunta» (capture.md §4): with `tick`, a planned instant
+ * entry of today ticked done takes the tick's time and keeps the planned one
+ * in `plannedStart`; back to planned (Undo, «Ripristina») it gets it back.
+ * An entry marked `timeMode = fixed` (an appointment) keeps its time.
+ */
+export const setEntryStatusVerb = defineVerb({
+  name: "setEntryStatus",
+  input: z.object({
+    id: z.string(),
+    status: z.enum(["planned", "done", "skipped"]),
+    tick: z.object({ at: time, today: isoDay }).optional(),
+  }),
+  write: async (w, { id, status, tick }): Promise<Status | null> => {
+    const [before] = await w.db
+      .select({
+        status: entries.status,
+        kind: entries.kind,
+        day: entries.day,
+        startAt: entries.startAt,
+        endAt: entries.endAt,
+      })
+      .from(entries)
+      .where(and(ownedBy(entries, w.owner), thisEntry(id), isNull(entries.deletedAt)))
+      .for("update");
+    if (!before) return null;
+    const vals = await w.db
+      .select({ field: entryValues.field, num: entryValues.num, text: entryValues.text })
+      .from(entryValues)
+      .where(
+        and(
+          ownedBy(entryValues, w.owner),
+          eq(entryValues.entryId, id),
+          inArray(entryValues.field, [PLANNED_START, "timeMode"]),
+        ),
+      );
+    const kept = vals.find((v) => v.field === PLANNED_START)?.text ?? null;
+    const fixed = vals.some((v) => v.field === "timeMode" && v.text === "fixed");
+    let startAt: Date | null | undefined;
+    if (
+      tick &&
+      status === "done" &&
+      before.status === "planned" &&
+      !fixed &&
+      before.endAt === null &&
+      before.day === tick.today &&
+      INSTANT.has(before.kind)
+    ) {
+      startAt = tick.at;
+      if (before.startAt && kept === null)
+        await w.add(
+          entryValues,
+          [{ entryId: id, field: PLANNED_START, text: before.startAt.toISOString() }],
+          { orNothing: true },
+        );
+    } else if (status === "planned" && kept !== null) {
+      startAt = new Date(kept);
+      await w.drop(entryValues, keptStart(id));
+    }
+    await w.change(entries, thisEntry(id), {
+      status,
+      ...(startAt !== undefined ? { startAt } : {}),
+    });
+    return before.status;
+  },
+});
+
+export function setEntryStatus(
+  db: Db,
+  owner: Owner,
+  id: string,
+  status: Status,
+  tick?: { at: Date; today: IsoDate },
+): Promise<Status | null> {
+  return call(db, owner, setEntryStatusVerb, { id, status, ...(tick ? { tick } : {}) });
+}
+
+/**
+ * An entry ticked done keeps the planned time it moved from (`plannedStart`): this swaps the
+ * two, so «tieni le 20:00» puts the planned time back while it stays done, and the same call
+ * again undoes it (his 14 Nov: «al momento della conferma… poter decidere se effettivamente
+ * sovrascrivere o meno»). Returns the time it now has (ISO), or null with nothing to swap.
+ */
+export const swapPlannedStartVerb = defineVerb({
+  name: "swapPlannedStart",
+  input: z.object({ id: z.string() }),
+  write: async (w, { id }) => {
+    const [row] = await w.db
+      .select({ startAt: entries.startAt, status: entries.status })
+      .from(entries)
+      .where(and(ownedBy(entries, w.owner), thisEntry(id), isNull(entries.deletedAt)))
+      .for("update");
+    if (!row?.startAt || row.status !== "done") return null;
+    const [kept] = await w.db
+      .select({ text: entryValues.text })
+      .from(entryValues)
+      .where(and(ownedBy(entryValues, w.owner), keptStart(id)));
+    if (!kept?.text) return null;
+    const next = new Date(kept.text);
+    await w.change(entryValues, keptStart(id), { text: row.startAt.toISOString() });
+    await w.change(entries, thisEntry(id), { startAt: next });
+    return next.toISOString();
+  },
+});
+
+export function swapPlannedStart(
+  db: Db,
+  owner: Owner,
+  id: string,
+): Promise<string | null> {
+  return call(db, owner, swapPlannedStartVerb, { id });
+}

@@ -6,7 +6,9 @@
 import { USE_RANGE, USE_RULE, useRuleOf, type UseRule } from "../catalog/disused";
 import type { Db } from "../db/db";
 import type { Owner } from "../identity/owner";
-import { savePref } from "./prefs";
+import { z } from "zod";
+import { call, defineVerb } from "../verbs/door";
+import { putPref } from "./prefs";
 
 export type UseRuleError = Partial<Record<keyof UseRule, "invalid" | "range">>;
 
@@ -28,8 +30,16 @@ export function checkUseRule(
 }
 
 /** Sets the five, leaving the other prefs as they are; out of range falls back to the default. */
-export async function saveUseRule(db: Db, owner: Owner, rule: UseRule): Promise<UseRule> {
-  const clean = useRuleOf({ use: rule });
-  await savePref(db, owner, "use", clean);
-  return clean;
+export const saveUseRuleVerb = defineVerb({
+  name: "saveUseRule",
+  input: z.unknown(),
+  write: async (w, rule) => {
+    const clean = useRuleOf({ use: rule });
+    await putPref(w, "use", clean);
+    return clean;
+  },
+});
+
+export function saveUseRule(db: Db, owner: Owner, rule: UseRule): Promise<UseRule> {
+  return call(db, owner, saveUseRuleVerb, rule);
 }

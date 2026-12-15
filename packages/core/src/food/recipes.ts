@@ -8,14 +8,20 @@
  * A typed estimate (a meal out: a burger menu, a pizza) is saved as a
  * recipe with no parts: its totals as values, typed at the estimate's
  * confidence and marked `estimate`, so logging it again is an estimate too.
+ * Each write a verb through the door (PAT-24), its rows through the Writer.
  */
-import { and, asc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
+import { z } from "zod";
 import type { Db } from "../db/db";
 import { catalogItems, catalogParts, catalogValues } from "../db/schema";
 import type { CheckedLine } from "../entries";
 import { ownedBy, type Owner } from "../identity/owner";
 import { ESTIMATE_CONFIDENCE, ESTIMATE_FIELDS, type EstimateField } from "./meal";
 import { letGo, nameTooLong, type FamilyItem, type Part } from "../catalog/family";
+import { checkedLine } from "../entries/inputs";
+import { liveItem, liveTwin } from "../catalog/live";
+import { call, defineVerb } from "../verbs/door";
+import type { Writer } from "../verbs/writer";
 
 export type RecipeNameError = "empty" | "too_long" | "taken";
 /** Pure: the name as it will be kept, or why it cannot be; `current` is the name it has now. */
@@ -44,43 +50,41 @@ export async function recipeIdByName(
   owner: Owner,
   name: string,
 ): Promise<string | null> {
-  const [row] = await db
-    .select({ id: catalogItems.id })
-    .from(catalogItems)
-    .where(
-      and(
-        ownedBy(catalogItems, owner),
-        eq(catalogItems.catalog, "recipe"),
-        isNull(catalogItems.parentId),
-        isNull(catalogItems.deletedAt),
-        sql`lower(${catalogItems.name}) = lower(${name})`,
-      ),
-    )
-    .limit(1);
-  return row?.id ?? null;
+  return liveTwin(db, owner, "recipe", name, null);
 }
 
 /** Creates the recipe with its parts in one transaction; returns its id. */
-export async function createRecipe(
+export const createRecipeVerb = defineVerb({
+  name: "createRecipe",
+  input: z.object({
+    name: z.string(),
+    lines: z.array(checkedLine),
+    basedOnId: z.string().nullable(),
+  }),
+  write: async (w, { name, lines, basedOnId }, given): Promise<string> => {
+    const [row] = await w.add(catalogItems, [
+      { ...(given ? { id: given } : {}), catalog: "recipe", name, basedOnId },
+    ]);
+    const id = row!.id;
+    await insertParts(w, id, asParts(lines));
+    return id;
+  },
+});
+
+export function createRecipe(
   db: Db,
   owner: Owner,
   name: string,
   lines: readonly CheckedLine[],
   basedOnId: string | null = null,
 ): Promise<string> {
-  return db.transaction(async (tx) => {
-    const [row] = await tx
-      .insert(catalogItems)
-      .values({ userId: owner.id, catalog: "recipe", name, basedOnId })
-      .returning({ id: catalogItems.id });
-    const id = row!.id;
-    await writeParts(tx as unknown as Db, owner, id, lines);
-    return id;
-  });
+  return call(db, owner, createRecipeVerb, { name, lines, basedOnId });
 }
 
 /** Checked lines as parts: food, quantity, unit, the product kept as preferred. */
-const asParts = (lines: readonly CheckedLine[]): Part[] =>
+const asParts = (
+  lines: readonly Pick<CheckedLine, "itemId" | "productId" | "quantity" | "unit">[],
+): Part[] =>
   lines.flatMap((l) =>
     l.itemId
       ? [
@@ -94,30 +98,19 @@ const asParts = (lines: readonly CheckedLine[]): Part[] =>
       : [],
   );
 
-/** A recipe's parts as stored: every line its own (no variant since R-333). */
-async function writeParts(
-  db: Db,
-  owner: Owner,
-  id: string,
-  lines: readonly CheckedLine[],
-): Promise<void> {
-  await insertParts(db, owner, id, asParts(lines));
-}
-
-/** Parts stored in their order (a meal with none yet). */
-async function insertParts(db: Db, owner: Owner, id: string, parts: readonly Part[]) {
-  if (parts.length > 0)
-    await db.insert(catalogParts).values(
-      parts.map((x, position) => ({
-        userId: owner.id,
-        itemId: id,
-        position,
-        partItemId: x.partItemId,
-        quantity: x.quantity,
-        unit: x.unit,
-        defaults: x.defaults,
-      })),
-    );
+/** Parts stored in their order (a meal with none yet): every line its own (no variant since R-333). */
+async function insertParts(w: Writer, id: string, parts: readonly Part[]) {
+  await w.add(
+    catalogParts,
+    parts.map((x, position) => ({
+      itemId: id,
+      position,
+      partItemId: x.partItemId,
+      quantity: x.quantity,
+      unit: x.unit,
+      defaults: x.defaults,
+    })),
+  );
 }
 
 /**
@@ -167,40 +160,61 @@ export async function readRecipeFamily(db: Db, owner: Owner) {
   return { family, partsOf };
 }
 
-/** A meal's parts written again, its old ones gone (inside the caller's transaction). */
+/** A meal's parts written again, its old ones gone, through the verb's Writer. */
 export async function rewriteParts(
+  w: Writer,
+  id: string,
+  parts: readonly Part[],
+): Promise<void> {
+  await w.drop(catalogParts, eq(catalogParts.itemId, id));
+  await insertParts(w, id, parts);
+}
+
+/** A part as a command carries it (`Part`). */
+const part = z.object({
+  partItemId: z.string(),
+  quantity: z.string().nullable(),
+  unit: z.string().nullable(),
+  defaults: z.record(z.string(), z.unknown()),
+});
+
+/**
+ * A live meal's own lines written again as given (MOD-23): the one write of every change to a
+ * meal's lines judged before the door (`setRecipeFood`, `setRecipeFoodBrand`, the presets, a
+ * parent set, let go or linked). False when it is not his live meal.
+ */
+export const setRecipePartsVerb = defineVerb({
+  name: "setRecipeParts",
+  input: z.object({ id: z.string(), parts: z.array(part) }),
+  write: async (w, { id, parts }): Promise<boolean> => {
+    if (!(await liveItem(w.db, w.owner, id, "recipe"))) return false;
+    await rewriteParts(w, id, parts as Part[]);
+    return true;
+  },
+});
+
+/** A meal's lines written again (`setRecipePartsVerb`). */
+export function setRecipeParts(
   db: Db,
   owner: Owner,
   id: string,
   parts: readonly Part[],
-): Promise<void> {
-  await db
-    .delete(catalogParts)
-    .where(and(ownedBy(catalogParts, owner), eq(catalogParts.itemId, id)));
-  await insertParts(db, owner, id, parts);
+): Promise<boolean> {
+  return call(db, owner, setRecipePartsVerb, { id, parts });
 }
 
 /** A saved estimate's values: the mark and its typed totals at the estimate's confidence. */
 async function writeEstimate(
-  db: Db,
-  owner: Owner,
+  w: Writer,
   id: string,
   totals: Partial<Record<EstimateField, string>>,
 ): Promise<void> {
-  await db.insert(catalogValues).values([
-    { userId: owner.id, itemId: id, field: ESTIMATE_MARK, bool: true },
+  await w.add(catalogValues, [
+    { itemId: id, field: ESTIMATE_MARK, bool: true },
     ...ESTIMATE_FIELDS.flatMap((field) =>
       totals[field] === undefined
         ? []
-        : [
-            {
-              userId: owner.id,
-              itemId: id,
-              field,
-              num: totals[field],
-              confidence: ESTIMATE_CONFIDENCE,
-            },
-          ],
+        : [{ itemId: id, field, num: totals[field], confidence: ESTIMATE_CONFIDENCE }],
     ),
   ]);
 }
@@ -213,21 +227,21 @@ async function writeEstimate(
  * recipe has the name, "gone" when it is not a live recipe, "empty" with
  * no food that can be a part.
  */
-export async function replaceRecipe(
-  db: Db,
-  owner: Owner,
-  id: string,
-  name: string,
-  checked: { lines: readonly CheckedLine[]; estimate: boolean },
-): Promise<"ok" | "gone" | "taken" | "empty"> {
-  if (!checked.estimate && !checked.lines.some((l) => l.itemId)) return "empty";
-  return db.transaction(async (tx) => {
-    const [r] = await tx
+export const replaceRecipeVerb = defineVerb({
+  name: "replaceRecipe",
+  input: z.object({
+    id: z.string(),
+    name: z.string(),
+    checked: z.object({ lines: z.array(checkedLine), estimate: z.boolean() }),
+  }),
+  write: async (w, { id, name, checked }): Promise<"ok" | "gone" | "taken" | "empty"> => {
+    if (!checked.estimate && !checked.lines.some((l) => l.itemId)) return "empty";
+    const [r] = await w.db
       .select({ name: catalogItems.name })
       .from(catalogItems)
       .where(
         and(
-          ownedBy(catalogItems, owner),
+          ownedBy(catalogItems, w.owner),
           eq(catalogItems.id, id),
           eq(catalogItems.catalog, "recipe"),
           isNull(catalogItems.deletedAt),
@@ -237,51 +251,58 @@ export async function replaceRecipe(
     if (!r) return "gone";
     if (
       r.name.toLowerCase() !== name.toLowerCase() &&
-      (await recipeNameTaken(tx as unknown as Db, owner, name))
+      (await recipeNameTaken(w.db, w.owner, name))
     )
       return "taken";
-    await tx
-      .update(catalogItems)
-      .set({ name })
-      .where(and(ownedBy(catalogItems, owner), eq(catalogItems.id, id)));
-    await tx
-      .delete(catalogParts)
-      .where(and(ownedBy(catalogParts, owner), eq(catalogParts.itemId, id)));
-    await tx
-      .delete(catalogValues)
-      .where(
-        and(
-          ownedBy(catalogValues, owner),
-          eq(catalogValues.itemId, id),
-          inArray(catalogValues.field, [ESTIMATE_MARK, ...ESTIMATE_FIELDS]),
-        ),
-      );
-    if (checked.estimate)
-      await writeEstimate(tx as unknown as Db, owner, id, checked.lines[0]!.per100);
-    else await writeParts(tx as unknown as Db, owner, id, checked.lines);
+    await w.change(catalogItems, eq(catalogItems.id, id), { name });
+    await w.drop(catalogParts, eq(catalogParts.itemId, id));
+    await w.drop(
+      catalogValues,
+      and(
+        eq(catalogValues.itemId, id),
+        inArray(catalogValues.field, [ESTIMATE_MARK, ...ESTIMATE_FIELDS]),
+      )!,
+    );
+    if (checked.estimate) await writeEstimate(w, id, checked.lines[0]!.per100);
+    else await insertParts(w, id, asParts(checked.lines));
     return "ok";
-  });
+  },
+});
+
+export function replaceRecipe(
+  db: Db,
+  owner: Owner,
+  id: string,
+  name: string,
+  checked: { lines: readonly CheckedLine[]; estimate: boolean },
+): Promise<"ok" | "gone" | "taken" | "empty"> {
+  return call(db, owner, replaceRecipeVerb, { id, name, checked });
 }
 
 /** The field marking a recipe as a saved estimate (its totals are values, not parts). */
 export const ESTIMATE_MARK = "estimate";
 
 /** Creates a saved estimate: the meal's typed totals, kcal at least; returns its id. */
-export async function createEstimateRecipe(
+export const createEstimateRecipeVerb = defineVerb({
+  name: "createEstimateRecipe",
+  input: z.object({ name: z.string(), totals: z.record(z.string(), z.string()) }),
+  write: async (w, { name, totals }, given): Promise<string> => {
+    const [row] = await w.add(catalogItems, [
+      { ...(given ? { id: given } : {}), catalog: "recipe", name },
+    ]);
+    const id = row!.id;
+    await writeEstimate(w, id, totals);
+    return id;
+  },
+});
+
+export function createEstimateRecipe(
   db: Db,
   owner: Owner,
   name: string,
   totals: Partial<Record<EstimateField, string>>,
 ): Promise<string> {
-  return db.transaction(async (tx) => {
-    const [row] = await tx
-      .insert(catalogItems)
-      .values({ userId: owner.id, catalog: "recipe", name })
-      .returning({ id: catalogItems.id });
-    const id = row!.id;
-    await writeEstimate(tx as unknown as Db, owner, id, totals);
-    return id;
-  });
+  return call(db, owner, createEstimateRecipeVerb, { name, totals });
 }
 
 export type RecipeForEdit = {
@@ -331,16 +352,6 @@ export async function readRecipe(
     .where(and(ownedBy(catalogParts, owner), eq(catalogParts.itemId, id)))
     .orderBy(asc(catalogParts.position));
   return { name: r.name, parts };
-}
-
-/** A meal's lines written again, in one transaction. */
-async function writeOwnParts(
-  db: Db,
-  owner: Owner,
-  id: string,
-  next: Part[],
-): Promise<void> {
-  await db.transaction((tx) => rewriteParts(tx as unknown as Db, owner, id, next));
 }
 
 /**
@@ -433,8 +444,7 @@ export async function setRecipeFood(
       },
     ];
   }
-  await writeOwnParts(db, owner, id, next);
-  return true;
+  return setRecipeParts(db, owner, id, next);
 }
 
 /** One of his live items of this catalog under this parent (a brand of a food, a pack of a brand). */
@@ -527,6 +537,5 @@ export async function setRecipeFoodBrand(
                 ]
               : [p],
         );
-  await writeOwnParts(db, owner, id, next);
-  return true;
+  return setRecipeParts(db, owner, id, next);
 }

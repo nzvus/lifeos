@@ -7,7 +7,9 @@
  * of its own in any state: «Ripeti nel Piano» is gone (his W-164, 11 Dec, over Q-401's park).
  */
 import type { PlanAction, RailKey } from "@lifeos/kit";
+import { actionsOf } from "@lifeos/core/verbs/table";
 import { common } from "@/i18n/common";
+import { food } from "@/i18n/food";
 import type { Details } from "./details";
 import type { Status } from "./filter";
 
@@ -54,5 +56,18 @@ export function noteAct(
 ): PlanAction[] {
   return save
     ? [{ key: "note", label: common.slots["note"]!, note: { text, save } }]
+    : [];
+}
+
+/**
+ * «Nell'Elenco» (W-56, Q-263 (a)): a word key of the actions row (PAT-101: «salva come pasto»)
+ * on a type the verbs' table gives the action, never a type named here (MOD-02).
+ */
+export function libraryAct(
+  type: string | undefined,
+  onClick: (() => void) | undefined,
+): PlanAction[] {
+  return onClick && type && actionsOf(type).some((r) => r.action === "toLibrary")
+    ? [{ key: "toLibrary", label: food.library.key, onClick }]
     : [];
 }

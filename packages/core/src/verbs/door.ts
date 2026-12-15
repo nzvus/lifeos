@@ -1,0 +1,91 @@
+/**
+ * core/verbs/door.ts — the one write door (PAT-24, ADR-0070; the path's step 4).
+ *
+ * A verb is a name, a schema for its input and a body that writes through the `Writer` it is
+ * handed (`writer.ts`), never through the database itself. `run` parses the input (refused
+ * `invalid`), runs the body in one transaction, and answers its value, its **command** — the
+ * verb's name, its input and the id it was given, as JSON: the row the outbox keeps from step 6,
+ * which the server replays through this same door — and the **changes** it made, the rows before
+ * and after, from which «Annulla» puts them back (`revert`, Q-544 (a); sealed for the screen in `undo.ts`).
+ */
+import type { z } from "zod";
+import type { Db } from "../db/db";
+import type { Owner } from "../identity/owner";
+import { Writer, type Change } from "./writer";
+
+export type Verb<I, R> = {
+  /** The verb's name in its command: unique (`verbs/door.test.ts` holds it). */
+  name: string;
+  input: z.ZodType<I>;
+  /** `id`: the id it may be given (a device makes its rows' ids; ADR-0070). */
+  write: (w: Writer, input: I, id: string | null) => Promise<R>;
+};
+
+/** What a phone sends and the outbox keeps (ADR-0070): enough to run the verb again. */
+export type Command = { verb: string; input: unknown; id: string | null };
+
+export type Ran<R> =
+  | { ok: true; value: R; command: Command; changes: Change[] }
+  | { ok: false; refused: "invalid"; detail: string };
+
+export const defineVerb = <I, R>(v: Verb<I, R>): Verb<I, R> => v;
+
+/**
+ * Told each committed run's changes: `undo.ts`'s `recorded` sets it on the server (Node's
+ * async storage). A hook, not an import, so a screen that reads a schema here pulls no Node
+ * module into the browser's bundle.
+ */
+let afterRun: ((changes: Change[]) => void) | null = null;
+export function onRun(hook: (changes: Change[]) => void) {
+  afterRun = hook;
+}
+
+/** One verb, one transaction, every row through the Writer. */
+export async function run<I, R>(
+  db: Db,
+  owner: Owner,
+  verb: Verb<I, R>,
+  input: unknown,
+  opts: { id?: string } = {},
+): Promise<Ran<R>> {
+  const parsed = verb.input.safeParse(input);
+  if (!parsed.success)
+    return {
+      ok: false,
+      refused: "invalid",
+      detail: parsed.error.issues[0]?.message ?? "",
+    };
+  const id = opts.id ?? null;
+  const ran = await db.transaction(async (tx) => {
+    const w = new Writer(tx as unknown as Db, owner);
+    const value = await verb.write(w, parsed.data, id);
+    return {
+      ok: true as const,
+      value,
+      command: { verb: verb.name, input: parsed.data, id },
+      changes: w.changes,
+    };
+  });
+  afterRun?.(ran.changes);
+  return ran;
+}
+
+/**
+ * A verb run inside another verb's transaction, through its Writer (`act`'s sub-verbs); `id`:
+ * the id the outer command was given, for the row this one makes.
+ */
+export function within<I, R>(
+  w: Writer,
+  verb: Verb<I, R>,
+  input: unknown,
+  id: string | null = null,
+): Promise<R> {
+  return verb.write(w, verb.input.parse(input), id);
+}
+
+/** For the old functions while their callers move (the path: «they call the door, then go»). */
+export async function call<I, R>(db: Db, owner: Owner, verb: Verb<I, R>, input: unknown) {
+  const r = await run(db, owner, verb, input);
+  if (!r.ok) throw new Error(`${verb.name}: ${r.refused} ${r.detail}`);
+  return r.value;
+}

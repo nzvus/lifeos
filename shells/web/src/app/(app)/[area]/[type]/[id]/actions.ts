@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { mergePreview } from "@lifeos/core/catalog/merge";
-import { act, readObject, undo, type Undo } from "@lifeos/core/verbs";
+import { act, readObject, type Payloads } from "@lifeos/core/verbs";
+import { revertToken, sealed } from "@/app/_server/undo";
 import { areaSlug, typeSlug } from "@lifeos/core/kinds/catalog";
 import { createObject } from "./create-object";
 import type { NewObjectState } from "@/features/objects/NewObjectForm";
@@ -15,8 +16,9 @@ import { mergeLines } from "@/features/objects/present";
 const SIMPLE = new Set(["archive", "restore", "trash", "delete"] as const);
 type Simple = "archive" | "restore" | "trash" | "delete";
 
+/** `undo`: the «Annulla» token, the rows it wrote sealed (Q-544 (a)); null: none (merge). */
 export type VerbAnswer =
-  | { ok: true; undo: Undo | null }
+  | { ok: true; undo: string | null }
   /** `detail`: only the meal holding an archived thing (Q-466 (a)), his own word. */
   | { ok: false; refused: string; offer?: string; detail?: string };
 
@@ -30,7 +32,7 @@ export async function objectVerb(
   const r = await act(await getDb(), owner, verb as Simple, type, id, {});
   revalidatePath("/", "layout");
   return r.ok
-    ? { ok: true, undo: r.undo }
+    ? { ok: true, undo: r.undo && sealed(owner, r.undo) }
     : {
         ok: false,
         refused: r.refused,
@@ -46,12 +48,7 @@ export async function objectEdit(
   key: string,
   value: string | number | boolean | null,
 ): Promise<VerbAnswer> {
-  const owner = await requireOwner();
-  const r = await act(await getDb(), owner, "edit", type, id, {
-    values: { [key]: value },
-  });
-  revalidatePath("/", "layout");
-  return r.ok ? { ok: true, undo: r.undo } : { ok: false, refused: r.refused };
+  return editIt(type, id, { values: { [key]: value } });
 }
 
 /** PAT-13: the object's name saved in place; the undo puts the old one back. */
@@ -60,10 +57,20 @@ export async function objectRename(
   id: string,
   name: string,
 ): Promise<VerbAnswer> {
+  return editIt(type, id, { name });
+}
+
+async function editIt(
+  type: string,
+  id: string,
+  p: Payloads["edit"],
+): Promise<VerbAnswer> {
   const owner = await requireOwner();
-  const r = await act(await getDb(), owner, "edit", type, id, { name });
+  const r = await act(await getDb(), owner, "edit", type, id, p);
   revalidatePath("/", "layout");
-  return r.ok ? { ok: true, undo: r.undo } : { ok: false, refused: r.refused };
+  return r.ok
+    ? { ok: true, undo: r.undo && sealed(owner, r.undo) }
+    : { ok: false, refused: r.refused };
 }
 
 /** PAT-18: what moves when `gone` goes into `keep`, said before it is done (PAT-73). */
@@ -95,11 +102,11 @@ export async function objectMerge(
   return r.ok ? { ok: true, undo: null } : { ok: false, refused: r.refused };
 }
 
-export async function objectUndo(u: Undo): Promise<VerbAnswer> {
-  const owner = await requireOwner();
-  const r = await undo(await getDb(), owner, u);
-  revalidatePath("/", "layout");
-  return r.ok ? { ok: true, undo: null } : { ok: false, refused: r.refused };
+/** «Annulla» (PAT-21): the token a verb answered, its rows put back (Q-544 (a)). */
+export async function objectUndo(token: string): Promise<VerbAnswer> {
+  return (await revertToken(token))
+    ? { ok: true, undo: null }
+    : { ok: false, refused: "changed" };
 }
 
 /**

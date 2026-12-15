@@ -8,7 +8,8 @@
  * it again (a past day edited, a weigh-in added late). A v1 check-in, or a
  * day the person fixed, is never replaced.
  */
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
+import { z } from "zod";
 import type { Db } from "../db/db";
 import { decisions } from "../db/schema";
 import type { GoalKind } from "../engines/targets";
@@ -16,6 +17,8 @@ import { addDays, isoWeekday, type DayClock, type IsoDate } from "../engines/tim
 import { readDayTargets, type FoodTargets } from "../day/targets";
 import { inForce, readGoalRows, type GoalRow } from "../goals/read";
 import { ownedBy, type Owner } from "../identity/owner";
+import { isoDay } from "../kinds/recurrence";
+import { call, defineVerb } from "../verbs/door";
 import { weekCostsReader } from "./costs";
 import { readEnergyRows } from "./read";
 import { WINDOW_DAYS, weekEnergy, type WeekEnergy, type WeekGoal } from "./week";
@@ -24,18 +27,18 @@ const GOAL_KINDS: readonly GoalKind[] = ["lose", "gain", "recomp", "maintain"];
 
 export const mondayOf = (day: IsoDate) => addDays(day, 1 - isoWeekday(day));
 
+const thisWeek = (monday: IsoDate) =>
+  and(
+    eq(decisions.kind, "week_targets"),
+    eq(decisions.day, monday),
+    eq(decisions.key, ""),
+  )!;
+
 async function weekRow(db: Db, owner: Owner, monday: IsoDate) {
   const [row] = await db
     .select({ payload: decisions.payload })
     .from(decisions)
-    .where(
-      and(
-        ownedBy(decisions, owner),
-        eq(decisions.kind, "week_targets"),
-        eq(decisions.day, monday),
-        eq(decisions.key, ""),
-      ),
-    );
+    .where(and(ownedBy(decisions, owner), thisWeek(monday)));
   return row ?? null;
 }
 
@@ -58,6 +61,60 @@ async function weekGoal(
   };
 }
 
+/** E4 over the 56 days before Monday (a read); null when it has too little to go on. */
+async function makeWeek(
+  db: Db,
+  owner: Owner,
+  monday: IsoDate,
+  clock: DayClock,
+  goalRows?: Promise<GoalRow[]>,
+): Promise<WeekEnergy | null> {
+  const to = addDays(monday, -1);
+  const from = addDays(monday, -WINDOW_DAYS);
+  const [rows, goal] = await Promise.all([
+    readEnergyRows(db, owner, from, to),
+    weekGoal(db, owner, monday, goalRows),
+  ]);
+  return weekEnergy(rows, { from, to, today: monday, clock, goal });
+}
+
+/** The week as E4 made it, stored as it is (its fields are E4's, `WeekEnergy`). */
+const weekPayload = z.record(z.string(), z.unknown());
+const weekRowOf = (monday: IsoDate, payload: Record<string, unknown>) => ({
+  kind: "week_targets" as const,
+  day: monday,
+  key: "",
+  payload,
+});
+
+/**
+ * Stores `week` as Monday's automatic decision when the week has none; a week already there
+ * stays (a v1 check-in, a day he fixed, another page that made it first). A verb (PAT-24).
+ */
+export const ensureWeekTargetsVerb = defineVerb({
+  name: "ensureWeekTargets",
+  input: z.object({ monday: isoDay, week: weekPayload }),
+  write: async (w, { monday, week }) => {
+    await w.add(decisions, [weekRowOf(monday, week)], { orNothing: true });
+  },
+});
+
+/**
+ * «Ricalcola»: Monday's automatic decision replaced by `week` (none when null); a week that
+ * is not automatic (a v1 check-in) is never dropped nor replaced. A verb (PAT-24).
+ */
+export const recomputeWeekTargetsVerb = defineVerb({
+  name: "recomputeWeekTargets",
+  input: z.object({ monday: isoDay, week: weekPayload.nullable() }),
+  write: async (w, { monday, week }) => {
+    await w.drop(
+      decisions,
+      and(thisWeek(monday), sql`${decisions.payload}->>'source' = 'auto'`)!,
+    );
+    if (week) await w.add(decisions, [weekRowOf(monday, week)], { orNothing: true });
+  },
+});
+
 /** Makes the automatic decision of `day`'s week when it is missing; returns what is stored, or null. */
 export async function ensureWeekTargets(
   db: Db,
@@ -68,26 +125,12 @@ export async function ensureWeekTargets(
   goalRows?: Promise<GoalRow[]>,
 ): Promise<WeekEnergy | Record<string, unknown> | null> {
   const monday = mondayOf(day);
+  // a page that finds its week reads one row and opens no transaction: the door only to write
   const existing = await weekRow(db, owner, monday);
   if (existing) return existing.payload as Record<string, unknown>;
-  const to = addDays(monday, -1);
-  const from = addDays(monday, -WINDOW_DAYS);
-  const [rows, goal] = await Promise.all([
-    readEnergyRows(db, owner, from, to),
-    weekGoal(db, owner, monday, goalRows),
-  ]);
-  const energy = weekEnergy(rows, { from, to, today: monday, clock, goal });
+  const energy = await makeWeek(db, owner, monday, clock, goalRows);
   if (!energy) return null;
-  await db
-    .insert(decisions)
-    .values({
-      userId: owner.id,
-      kind: "week_targets",
-      day: monday,
-      key: "",
-      payload: energy,
-    })
-    .onConflictDoNothing();
+  await call(db, owner, ensureWeekTargetsVerb, { monday, week: energy });
   return energy;
 }
 
@@ -102,18 +145,9 @@ export async function recomputeWeekTargets(
   const existing = await weekRow(db, owner, monday);
   if (existing && (existing.payload as Record<string, unknown>)["source"] !== "auto")
     return existing.payload as Record<string, unknown>;
-  if (existing)
-    await db
-      .delete(decisions)
-      .where(
-        and(
-          ownedBy(decisions, owner),
-          eq(decisions.kind, "week_targets"),
-          eq(decisions.day, monday),
-          eq(decisions.key, ""),
-        ),
-      );
-  return ensureWeekTargets(db, owner, today, clock);
+  const energy = await makeWeek(db, owner, monday, clock);
+  await call(db, owner, recomputeWeekTargetsVerb, { monday, week: energy });
+  return energy;
 }
 
 /**

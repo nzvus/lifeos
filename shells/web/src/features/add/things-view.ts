@@ -1,7 +1,8 @@
 /**
  * features/add/things-view.ts — a thing the add offers, as the page sends it (Q-265 (a): the
  * things come with the page, the add ranks and searches them on the phone): `core/things`'s
- * thing, its closed box's line, and the form it opens when one tap cannot log it. Types only.
+ * thing, its closed box's line, and the form it opens when one tap cannot log it; and what a
+ * pick answers, with its toast's «Annulla» (`undoOf`).
  */
 import type { BoxEntry } from "@lifeos/kit";
 import type { Thing } from "@lifeos/core/things/things";
@@ -21,5 +22,17 @@ export type AddThing = Thing & {
   starts?: true;
 };
 
-/** What a pick answers: the entry's id for «Annulla», or why not, the form to open then. */
-export type Picked = { id: string } | { refused: string };
+/** A thing logged: its entry's id, which the screen opens, and its «Annulla» token (Q-544 (a)). */
+export type Made = { id: string; undo: string | null };
+
+/** What a pick answers: the thing logged, or why not, the form to open then. */
+export type Picked = Made | { refused: string };
+
+/** The toast's «Annulla» of a write: its token reverted (PAT-21); none without one. */
+export function undoOf(
+  revert: (token: string) => Promise<unknown>,
+  saved: { undo: string | null },
+): (() => Promise<unknown>) | undefined {
+  const token = saved.undo;
+  return token ? () => revert(token) : undefined;
+}

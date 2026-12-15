@@ -105,10 +105,9 @@ import {
   setDrinkMl,
   closeDay,
   removeEntry,
-  bringBack,
+  revertChange,
   setTime,
   entryBand,
-  saveEntryNum,
   logIntake,
   logSteps,
   saveDockPins,
@@ -146,8 +145,13 @@ export async function DayPage({
 }: {
   area?: Area;
   params: Promise<{ day?: string[] }>;
-  /** `fatto=<id>`: an entry ticked done from ⊕, its toast with «Annulla» (capture.md §6). */
-  searchParams: Promise<{ fatto?: string | string[]; previsto?: string | string[] }>;
+  /** `fatto=<id>`: a thing logged from ⊕, its toast with «Annulla», the token `undo`
+   *  (capture.md §6, Q-544 (a)). */
+  searchParams: Promise<{
+    fatto?: string | string[];
+    undo?: string | string[];
+    previsto?: string | string[];
+  }>;
 }) {
   const owner = await requireOwner();
   const db = await getDb();
@@ -444,14 +448,17 @@ export async function DayPage({
     cost: wholeCost ?? eatenCost,
     costDays: food ? wide : [],
   });
-  // An entry ticked done from ⊕: its toast on arrival, with «Annulla».
-  const { fatto: done, previsto: plannedParam } = await searchParams;
+  // A thing logged from ⊕: its toast on arrival, with «Annulla» of its token.
+  const { fatto: done, undo, previsto: plannedParam } = await searchParams;
   const ticked =
     typeof done === "string"
       ? items.find((i) => i.id === done && i.status === "done")
       : undefined;
   const arrived = ticked
-    ? { id: ticked.id, text: present(ticked).title + " · fatto" }
+    ? {
+        text: present(ticked).title + " · fatto",
+        undo: typeof undo === "string" ? undo : null,
+      }
     : plannedParam === "1"
       ? // MOD-15: saved as «fatto» at a time or on a day after now.
         { text: "Salvato come previsto: è dopo adesso" }
@@ -532,7 +539,7 @@ export async function DayPage({
           remove: removeEntry,
           // a drink's time, «Annulla» of its removal, its hours (Q-511 (a))
           setTime,
-          restore: bringBack,
+          revert: revertChange,
           band: entryBand,
         }
       : null;
@@ -717,8 +724,7 @@ export async function DayPage({
               logIntake,
               logSteps,
               addWater: addWater.bind(null, date),
-              remove: removeEntry,
-              setNum: saveEntryNum,
+              revert: revertChange,
               save: saveDockPins,
             }}
           />

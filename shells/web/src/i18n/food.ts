@@ -37,6 +37,16 @@ export const food = {
     noName: "Open Food Facts non dà un nome: scrivilo tu.",
     foodGone: "Questo ingrediente non c’è più: scegline un altro.",
   },
+  /** «Nell'Elenco» on a food voce (W-56, Q-263 (a)): its key, and its toast by what it did. */
+  library: {
+    key: "Nell’Elenco",
+    made: (n: string) => "«" + n + "» salvato nell’Elenco",
+    updated: (n: string) => "«" + n + "» aggiornato nell’Elenco",
+    same: (n: string) => "«" + n + "» è già così nell’Elenco",
+    taken: (n: string) => "Hai già un pasto «" + n + "» nell’Elenco",
+    kin: (n: string) => "«" + n + "» contiene un altro pasto: cambialo nell’Elenco",
+    empty: "Nessun ingrediente da salvare nell’Elenco",
+  },
   brands: {
     title: "Marche",
     /** A food's micro columns lit by one prep (Q-336 (a)): «Patate · Lessato», per 100 g as bought. */
@@ -115,6 +125,8 @@ export const food = {
     /** A pack's price that is not one (his Q-52 (a)). */
     priceBad: "Scrivi il prezzo in euro, per esempio 1,29.",
     estimateBad: "Scrivi un numero, 0 o più.",
+    // Q-550 (a): sodium is read from the label's salt, never stored
+    sodium: "Il sodio si legge dal sale: cambia il sale.",
     codeGone: "Open Food Facts non lo dà più: riprova tra poco.",
     /** The barcode band (his §226). */
     code: {
