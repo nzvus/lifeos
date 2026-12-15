@@ -5,7 +5,7 @@ import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
-import { DAY_VERBS, SET_VERBS, SETTING_VERBS, VERBS } from "./all";
+import { DAY_VERBS, ENTRY_VERBS, SET_VERBS, SETTING_VERBS, VERBS } from "./all";
 import { readEntry } from "../entries/read";
 import { saveSet, startSession } from "../training/write";
 import { defineVerb, run, type Verb } from "./door";
@@ -189,7 +189,8 @@ describe("the write door (PAT-24, ADR-0070)", () => {
 
   it("every verb's name is its own, and each has random inputs here", () => {
     const all = [...SETTING_VERBS, ...SET_VERBS, ...DAY_VERBS];
-    expect(VERBS.size).toBe(all.length);
+    // the entries' own inputs: verbs/entries.db.test.ts
+    expect(VERBS.size).toBe(all.length + ENTRY_VERBS.length);
     for (const v of all)
       expect(
         INPUTS[v.name] ?? SET_INPUTS[v.name] ?? DAY_INPUTS[v.name],

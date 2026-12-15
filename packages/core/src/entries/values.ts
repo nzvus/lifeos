@@ -1,19 +1,21 @@
 /**
  * core/entries/values.ts — one value of a live entry changed where it shows (his §311, PAT-13;
- * Q-386 (a)): a number, a yes/no, a choice, each checked against the registry, under a row lock,
- * answering the value it had for «Annulla».
+ * Q-386 (a)): a number, a yes/no, a choice, a meal's servings, each checked against the
+ * registry, under a row lock, answering the value it had for «Annulla». Each a verb through the
+ * door (PAT-24), its writes through the Writer.
  */
 import { and, eq, isNull } from "drizzle-orm";
+import { z } from "zod";
 import type { Db } from "../db/db";
 import { entries, entryValues } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
-
-type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+import { call, defineVerb } from "../verbs/door";
+import type { Writer } from "../verbs/writer";
 
 /** A live entry's type, its row locked for the change that follows; undefined when not his. */
-export async function lockedKind(tx: Tx, owner: Owner, id: string) {
-  const [row] = await tx
+export async function lockedKind(db: Db, owner: Owner, id: string) {
+  const [row] = await db
     .select({ kind: entries.kind })
     .from(entries)
     .where(and(ownedBy(entries, owner), eq(entries.id, id), isNull(entries.deletedAt)))
@@ -22,20 +24,19 @@ export async function lockedKind(tx: Tx, owner: Owner, id: string) {
 }
 
 /**
- * One number of a live entry replaced (null: removed) when its type `fits`, under a row lock.
- * Answers the value it had (null: none), for «Annulla»; undefined when nothing changed.
+ * One number of a live entry replaced (null: removed) when its type `fits`, under a row lock,
+ * through the verb's Writer. Answers the value it had (null: none), for «Annulla»; undefined
+ * when nothing changed.
  */
 export async function replaceNum(
-  db: Db,
-  owner: Owner,
+  w: Writer,
   id: string,
   field: string,
   fits: (kind: string) => boolean,
   num: number | null,
 ): Promise<string | null | undefined> {
   const was = await replaceValue(
-    db,
-    owner,
+    w,
     id,
     field,
     fits,
@@ -49,8 +50,7 @@ export async function replaceNum(
  * the stored row it had (null: none), for «Annulla»; undefined when nothing changed.
  */
 async function replaceValue(
-  db: Db,
-  owner: Owner,
+  w: Writer,
   id: string,
   field: string,
   fits: (kind: string) => boolean,
@@ -58,25 +58,16 @@ async function replaceValue(
 ): Promise<
   { num: string | null; text: string | null; bool: boolean | null } | null | undefined
 > {
-  return db.transaction(async (tx) => {
-    const kind = await lockedKind(tx, owner, id);
-    if (!kind || !fits(kind)) return undefined;
-    const where = and(
-      ownedBy(entryValues, owner),
-      eq(entryValues.entryId, id),
-      eq(entryValues.field, field),
-    );
-    const [was] = await tx
-      .select({ num: entryValues.num, text: entryValues.text, bool: entryValues.bool })
-      .from(entryValues)
-      .where(where);
-    await tx.delete(entryValues).where(where);
-    if (set !== null)
-      await tx
-        .insert(entryValues)
-        .values({ userId: owner.id, entryId: id, field, ...set });
-    return was ?? null;
-  });
+  const kind = await lockedKind(w.db, w.owner, id);
+  if (!kind || !fits(kind)) return undefined;
+  const where = and(eq(entryValues.entryId, id), eq(entryValues.field, field))!;
+  const [was] = await w.db
+    .select({ num: entryValues.num, text: entryValues.text, bool: entryValues.bool })
+    .from(entryValues)
+    .where(and(ownedBy(entryValues, w.owner), where));
+  await w.drop(entryValues, where);
+  if (set !== null) await w.add(entryValues, [{ entryId: id, field, ...set }]);
+  return was ?? null;
 }
 
 /** A built-in type's field, from the registry (never a type named here); undefined when none. */
@@ -94,6 +85,29 @@ function fieldOf(kind: string, field: string) {
  * for «Annulla» (null: it had none); undefined when nothing changed (not his, not that field, out of bounds).
  * `value` null takes the number away (the «Annulla» of a first save), unless the type requires it.
  */
+export const setEntryNumVerb = defineVerb({
+  name: "setEntryNum",
+  input: z.object({ id: z.string(), field: z.string(), value: z.number().nullable() }),
+  write: async (w, { id, field, value }) => {
+    const fits = (kind: string) => {
+      const f = fieldOf(kind, field);
+      if (!f || (f.type !== "integer" && f.type !== "number" && f.type !== "scale"))
+        return false;
+      // null takes it away: «Annulla» of a first save (Q-387 (a)), never a field it must have
+      if (value === null) return !f.required;
+      if (f.type !== "number" && !Number.isInteger(value)) return false;
+      // a scale goes from 1 to its top (a come stai's umore, 1…5)
+      if (f.type === "scale") return value >= 1 && value <= (f.scale ?? 0);
+      return !(
+        (f.min !== undefined && value < f.min) ||
+        (f.max !== undefined && value > f.max)
+      );
+    };
+    const was = await replaceNum(w, id, field, fits, value);
+    return was === undefined ? undefined : was === null ? null : Number(was);
+  },
+});
+
 export async function setEntryNum(
   db: Db,
   owner: Owner,
@@ -101,23 +115,9 @@ export async function setEntryNum(
   field: string,
   value: number | null,
 ): Promise<number | null | undefined> {
-  const fits = (kind: string) => {
-    const f = fieldOf(kind, field);
-    if (!f || (f.type !== "integer" && f.type !== "number" && f.type !== "scale"))
-      return false;
-    // null takes it away: «Annulla» of a first save (Q-387 (a)), never a field it must have
-    if (value === null) return !f.required;
-    if (!Number.isFinite(value) || (f.type !== "number" && !Number.isInteger(value)))
-      return false;
-    // a scale goes from 1 to its top (a come stai's umore, 1…5)
-    if (f.type === "scale") return value >= 1 && value <= (f.scale ?? 0);
-    return !(
-      (f.min !== undefined && value < f.min) ||
-      (f.max !== undefined && value > f.max)
-    );
-  };
-  const was = await replaceNum(db, owner, id, field, fits, value);
-  return was === undefined ? undefined : was === null ? null : Number(was);
+  // not a number (NaN, ∞): nothing changes, as before the door (the verb refuses it)
+  if (value !== null && !Number.isFinite(value)) return undefined;
+  return call(db, owner, setEntryNumVerb, { id, field, value });
 }
 
 /**
@@ -126,33 +126,82 @@ export async function setEntryNum(
  * of its choices; null takes it away. Answers the value it had (null: none) for «Annulla»,
  * undefined when nothing changed.
  */
-export async function setEntryChoice(
+export const setEntryChoiceVerb = defineVerb({
+  name: "setEntryChoice",
+  input: z.object({
+    id: z.string(),
+    field: z.string(),
+    value: z.union([z.string(), z.boolean()]).nullable(),
+  }),
+  write: async (w, { id, field, value }) => {
+    const fits = (kind: string) => {
+      const f = fieldOf(kind, field);
+      if (f?.type === "boolean") return value === null || typeof value === "boolean";
+      if (f?.type === "choice")
+        return (
+          value === null || (typeof value === "string" && !!f.choices?.includes(value))
+        );
+      return false;
+    };
+    const was = await replaceValue(
+      w,
+      id,
+      field,
+      fits,
+      value === null
+        ? null
+        : typeof value === "boolean"
+          ? { bool: value }
+          : { text: value },
+    );
+    return was === undefined ? undefined : (was?.bool ?? was?.text ?? null);
+  },
+});
+
+export function setEntryChoice(
   db: Db,
   owner: Owner,
   id: string,
   field: string,
   value: string | boolean | null,
 ): Promise<string | boolean | null | undefined> {
-  const fits = (kind: string) => {
-    const f = fieldOf(kind, field);
-    if (f?.type === "boolean") return value === null || typeof value === "boolean";
-    if (f?.type === "choice")
-      return (
-        value === null || (typeof value === "string" && !!f.choices?.includes(value))
-      );
-    return false;
-  };
-  const was = await replaceValue(
-    db,
-    owner,
-    id,
-    field,
-    fits,
-    value === null
-      ? null
-      : typeof value === "boolean"
-        ? { bool: value }
-        : { text: value },
-  );
-  return was === undefined ? undefined : (was?.bool ?? was?.text ?? null);
+  return call(db, owner, setEntryChoiceVerb, { id, field, value });
+}
+
+/** The kinds whose servings multiply their lines (builtins: meal, intake). */
+const SERVED = new Set(["meal", "intake"]);
+const SERVINGS_MAX = 20;
+
+/**
+ * The multiplier of a live meal or intake, as the day's −/+ sets it (ledger
+ * FOOD-38, FOOD-47; v1's S-T10): 1 is stored as nothing. Answers the servings
+ * it had before (null for 1), for Undo; undefined when there is no such live
+ * meal or intake, or the number is not one (> 0, ≤ 20, 2 decimals).
+ */
+export const setEntryServingsVerb = defineVerb({
+  name: "setEntryServings",
+  input: z.object({ id: z.string(), servings: z.string() }),
+  write: async (w, { id, servings }) => {
+    if (!/^\d{1,2}(\.\d{1,2})?$/.test(servings)) return undefined;
+    const n = Number(servings);
+    if (!(n > 0) || n > SERVINGS_MAX) return undefined;
+    const was = await replaceNum(
+      w,
+      id,
+      "servings",
+      (k) => SERVED.has(k),
+      n === 1 ? null : n,
+    );
+    if (was === undefined) return undefined;
+    return was != null && Number(was) !== 1 ? String(Number(was)) : null;
+  },
+});
+
+export function setEntryServings(
+  db: Db,
+  owner: Owner,
+  id: string,
+  servings: string,
+): Promise<string | null | undefined> {
+  return call(db, owner, setEntryServingsVerb, { id, servings });
 }

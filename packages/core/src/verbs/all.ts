@@ -15,6 +15,27 @@ import { setClosureVerb } from "../day/closure";
 import { ensureWeekTargetsVerb, recomputeWeekTargetsVerb } from "../energy/ensure";
 import { changeSetVerb, removeSetVerb, saveSetVerb } from "../training/sets";
 import { changeSideVerb } from "../training/side";
+import { setEstimateNumVerb } from "../entries/estimate";
+import {
+  addEntryLineVerb,
+  removeEntryLineVerb,
+  setEntryLineBrandVerb,
+  setEntryLineQuantityVerb,
+} from "../entries/lines";
+import { setEntryStatusVerb, swapPlannedStartVerb } from "../entries/status";
+import { moveEntryVerb, setEntryEndVerb, setEntryTimeVerb } from "../entries/times";
+import { restoreEntryVerb, trashEntryVerb, trashPlannedVerb } from "../entries/trash";
+import {
+  setEntryChoiceVerb,
+  setEntryNumVerb,
+  setEntryServingsVerb,
+} from "../entries/values";
+import {
+  createEntryVerb,
+  linkEntryItemVerb,
+  setEntryNoteVerb,
+  updateEntryVerb,
+} from "../entries/write";
 import type { Verb } from "./door";
 
 /** The settings (one row per person). */
@@ -45,8 +66,32 @@ export const DAY_VERBS = [
   recomputeWeekTargetsVerb,
 ] as const;
 
+/** A voce (an entry, its values, its lines): the entries storage. */
+export const ENTRY_VERBS = [
+  createEntryVerb,
+  updateEntryVerb,
+  setEntryStatusVerb,
+  swapPlannedStartVerb,
+  linkEntryItemVerb,
+  setEntryNoteVerb,
+  moveEntryVerb,
+  setEntryTimeVerb,
+  setEntryEndVerb,
+  trashEntryVerb,
+  trashPlannedVerb,
+  restoreEntryVerb,
+  addEntryLineVerb,
+  removeEntryLineVerb,
+  setEntryLineBrandVerb,
+  setEntryLineQuantityVerb,
+  setEntryNumVerb,
+  setEntryChoiceVerb,
+  setEntryServingsVerb,
+  setEstimateNumVerb,
+] as const;
+
 export const VERBS: ReadonlyMap<string, Verb<never, unknown>> = new Map(
-  [...SETTING_VERBS, ...SET_VERBS, ...DAY_VERBS].map((v) => [
+  [...SETTING_VERBS, ...SET_VERBS, ...DAY_VERBS, ...ENTRY_VERBS].map((v) => [
     v.name,
     v as unknown as Verb<never, unknown>,
   ]),

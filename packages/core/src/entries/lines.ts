@@ -1,0 +1,252 @@
+/**
+ * core/entries/lines.ts — a composite entry's lines (a meal's foods) changed where they show
+ * (his §261: «come nell'elenco»): one more, one taken out, another brand, another quantity; each
+ * with its snapshot per 100 (ADR-0007), only this entry changing. Each a verb through the door
+ * (PAT-24), its writes through the Writer.
+ */
+import { and, desc, eq } from "drizzle-orm";
+import { z } from "zod";
+import type { Db } from "../db/db";
+import { entryLines, entryLineValues } from "../db/schema";
+import { ownedBy, type Owner } from "../identity/owner";
+import { isEaten } from "../kinds";
+import { call, defineVerb } from "../verbs/door";
+import type { Writer } from "../verbs/writer";
+import type { CheckedLine } from "./check";
+import { checkedLine, type Line } from "./inputs";
+import { lockedKind } from "./values";
+
+const LINE_MAX = 5000;
+
+/** A composite's lines and their snapshot, through the verb's Writer; their ids. */
+export async function writeLines(
+  w: Writer,
+  id: string,
+  lines: readonly Line[],
+  /** Where the first goes: 0 for a whole set, after the last for one more (his §261). */
+  from = 0,
+): Promise<string[]> {
+  if (lines.length === 0) return [];
+  const made = await w.add(
+    entryLines,
+    lines.map((l, i) => ({
+      entryId: id,
+      position: from + i,
+      itemId: l.itemId,
+      productId: l.productId,
+      formatId: l.formatId ?? null,
+      name: l.name,
+      quantity: l.quantity,
+      unit: l.unit,
+    })),
+  );
+  await w.add(
+    entryLineValues,
+    made.flatMap((m) =>
+      Object.entries(lines[m.position - from]!.per100).map(([field, num]) => ({
+        lineId: m.id,
+        field,
+        num,
+      })),
+    ),
+  );
+  return made.map((m) => m.id);
+}
+
+/**
+ * One more line on a live eaten entry, where it shows (his §261: «come nell'elenco»), with the
+ * values its food has now (a new line's snapshot, ADR-0007); only this entry changes. Answers the
+ * new line's id; undefined when not his or not eaten.
+ */
+export const addEntryLineVerb = defineVerb({
+  name: "addEntryLine",
+  input: z.object({ id: z.string(), line: checkedLine }),
+  write: async (w, { id, line }) => {
+    if (!(Number(line.quantity) > 0) || Number(line.quantity) > LINE_MAX)
+      return undefined;
+    const kind = await lockedKind(w.db, w.owner, id);
+    if (!kind || !isEaten(kind)) return undefined;
+    const [last] = await w.db
+      .select({ p: entryLines.position })
+      .from(entryLines)
+      .where(and(ownedBy(entryLines, w.owner), eq(entryLines.entryId, id)))
+      .orderBy(desc(entryLines.position))
+      .limit(1);
+    const [made] = await writeLines(w, id, [line], (last?.p ?? -1) + 1);
+    return made;
+  },
+});
+
+export function addEntryLine(
+  db: Db,
+  owner: Owner,
+  id: string,
+  line: CheckedLine,
+): Promise<string | undefined> {
+  return call(db, owner, addEntryLineVerb, { id, line });
+}
+
+/** One line of a live eaten entry, its entry locked: the line's filter, or undefined. */
+async function lockedLine(db: Db, owner: Owner, id: string, lineId: string) {
+  const kind = await lockedKind(db, owner, id);
+  if (!kind || !isEaten(kind)) return undefined;
+  return and(
+    ownedBy(entryLines, owner),
+    eq(entryLines.entryId, id),
+    eq(entryLines.id, lineId),
+  )!;
+}
+
+/**
+ * A line of a live eaten entry, its entry locked, with its snapshot per 100 (ADR-0007), and the
+ * filters to take both away; undefined when not his or not eaten. Reads only.
+ */
+async function lineAndSnapshot(db: Db, owner: Owner, id: string, lineId: string) {
+  const where = await lockedLine(db, owner, id, lineId);
+  if (!where) return undefined;
+  const [l] = await db.select().from(entryLines).where(where);
+  if (!l) return undefined;
+  const values = and(
+    ownedBy(entryLineValues, owner),
+    eq(entryLineValues.lineId, lineId),
+  )!;
+  const rows = await db
+    .select({ field: entryLineValues.field, num: entryLineValues.num })
+    .from(entryLineValues)
+    .where(values);
+  const per100 = Object.fromEntries(
+    rows.flatMap((v) => (v.num === null ? [] : [[v.field, String(Number(v.num))]])),
+  );
+  return { l, where, values, per100 };
+}
+
+/**
+ * A line taken out of a live eaten entry (his §261). Answers the line as it was, its own snapshot
+ * included, so «Annulla» puts back exactly that (`addEntryLine`); undefined when nothing changed.
+ */
+export const removeEntryLineVerb = defineVerb({
+  name: "removeEntryLine",
+  input: z.object({ id: z.string(), lineId: z.string() }),
+  write: async (w, { id, lineId }): Promise<CheckedLine | undefined> => {
+    const got = await lineAndSnapshot(w.db, w.owner, id, lineId);
+    if (!got) return undefined;
+    const { l, per100 } = got;
+    await w.drop(entryLineValues, got.values);
+    await w.drop(entryLines, got.where);
+    return {
+      itemId: l.itemId,
+      productId: l.productId,
+      ...(l.formatId ? { formatId: l.formatId } : {}),
+      name: l.name,
+      quantity: String(Number(l.quantity)),
+      unit: l.unit,
+      per100,
+    };
+  },
+});
+
+export function removeEntryLine(
+  db: Db,
+  owner: Owner,
+  id: string,
+  lineId: string,
+): Promise<CheckedLine | undefined> {
+  return call(db, owner, removeEntryLineVerb, { id, lineId });
+}
+
+/** What a line is on its brand: its ids, name, unit and snapshot per 100 (ADR-0007). */
+export type LineBrand = {
+  itemId: string;
+  productId: string | null;
+  formatId: string | null;
+  name: string;
+  unit: string;
+  per100: Record<string, string>;
+};
+
+/**
+ * A line of a live eaten entry moved to another brand and pack of the same food (Q-238 (a)): its
+ * ids, name, unit and its whole snapshot replaced by `to`'s, its quantity and place kept; only
+ * this entry changes. Answers what it was, for «Annulla» (the same call with it); undefined when
+ * not his, not eaten, or `to` is another food.
+ */
+export const setEntryLineBrandVerb = defineVerb({
+  name: "setEntryLineBrand",
+  input: z.object({
+    id: z.string(),
+    lineId: z.string(),
+    to: z.object({
+      itemId: z.string(),
+      productId: z.string().nullable(),
+      formatId: z.string().nullable(),
+      name: z.string(),
+      unit: z.string(),
+      per100: z.record(z.string(), z.string()),
+    }),
+  }),
+  write: async (w, { id, lineId, to }): Promise<LineBrand | undefined> => {
+    const got = await lineAndSnapshot(w.db, w.owner, id, lineId);
+    if (!got || got.l.itemId !== to.itemId) return undefined;
+    const { l, per100 } = got;
+    const { productId, formatId, name, unit } = to;
+    await w.change(entryLines, got.where, { productId, formatId, name, unit });
+    await w.drop(entryLineValues, got.values);
+    await w.add(
+      entryLineValues,
+      Object.entries(to.per100).map(([field, num]) => ({ lineId, field, num })),
+    );
+    return {
+      itemId: to.itemId,
+      productId: l.productId,
+      formatId: l.formatId,
+      name: l.name,
+      unit: l.unit,
+      per100,
+    };
+  },
+});
+
+export function setEntryLineBrand(
+  db: Db,
+  owner: Owner,
+  id: string,
+  lineId: string,
+  to: LineBrand,
+): Promise<LineBrand | undefined> {
+  return call(db, owner, setEntryLineBrandVerb, { id, lineId, to });
+}
+
+/**
+ * One line's quantity of a live eaten entry changed where it shows (his §261: «modificare le
+ * quantità degli ingredienti anche nella timeline… come nell'elenco»): only this entry, its
+ * snapshot kept (ADR-0007, FD-93) — the meal it came from does not change. 0 < quantity ≤ 5000.
+ * Answers the quantity it had, for «Annulla»; undefined when nothing changed.
+ */
+export const setEntryLineQuantityVerb = defineVerb({
+  name: "setEntryLineQuantity",
+  input: z.object({ id: z.string(), lineId: z.string(), quantity: z.number() }),
+  write: async (w, { id, lineId, quantity }) => {
+    if (!(quantity > 0) || quantity > LINE_MAX) return undefined;
+    const where = await lockedLine(w.db, w.owner, id, lineId);
+    if (!where) return undefined;
+    const [was] = await w.db
+      .select({ q: entryLines.quantity })
+      .from(entryLines)
+      .where(where);
+    if (!was) return undefined;
+    await w.change(entryLines, where, { quantity: String(+quantity.toFixed(2)) });
+    return String(Number(was.q));
+  },
+});
+
+export async function setEntryLineQuantity(
+  db: Db,
+  owner: Owner,
+  id: string,
+  lineId: string,
+  quantity: number,
+): Promise<string | undefined> {
+  // not a number: nothing changes, as before the door (the verb refuses it)
+  if (!(quantity > 0) || quantity > LINE_MAX) return undefined;
+  return call(db, owner, setEntryLineQuantityVerb, { id, lineId, quantity });
+}

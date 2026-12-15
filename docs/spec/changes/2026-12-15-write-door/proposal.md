@@ -118,3 +118,19 @@ door needs no pick — every option writes through the Writer; only how the undo
 - Task 4: the Writer's `add` takes `orNothing` (`ON CONFLICT DO NOTHING`, only the rows it inserted
   recorded), keeping the old insert's guard; `isoDay` exported from `kinds/recurrence.ts` for the
   verbs' days (`kinds/catalog.ts` keeps its own copy, a later slice). Undo: git.
+- Task 5a: one commit, not a pure split first — every moved function is rewritten as a verb, so a
+  move-only commit would be replaced whole by the next. Undo: git.
+- Task 5a: `createEntry` and `updateEntry` judge the state by the time (`statusAt`, his slack, now)
+  before the door, and the verb writes the entry as given — a replayed command writes the same row
+  (as task 4's E4). The times a write stamps (`trashEntry`'s `at`, `setEntryTime`'s `now` and clock)
+  are in the input for the same reason. Undo: `now` and the slack into the verb's input.
+- Task 5a: a number that is not one (NaN, ∞) and a minute out of the day stop in the old function,
+  answering «nothing changed» as before; a command with them is refused `invalid`. Undo: git.
+- Task 5a: `updateEntry` drops the lines' snapshot by name before the lines: the foreign key's
+  cascade would delete it unrecorded, and `revert` could not put it back. Undo: git.
+- Task 5a: `createEntry` takes the id it is given (ADR-0070: a device makes its rows' ids); the
+  other verbs make theirs, until a phone sends one. Undo: drop the `given` line.
+- Task 5a: the property helpers (`seeded`, `ownerTables`) in `verbs/property.ts`; `door.db.test.ts`
+  keeps its own copies (no test edited beyond the names line), folded in task 6. `time`
+  (`z.coerce.date()`) in `entries/inputs.ts` is a second copy of `training/sets.ts`'s, folded then too.
+  Undo: git.
