@@ -25,28 +25,26 @@ export function namesARow(source: string): boolean {
   return (source.match(/\b\d{8,14}\b/g) ?? []).some(isValidGtin);
 }
 
-type Sourced = { source?: string };
-type FillData = {
-  fill?: ({ cibo: string; field: string } & Sourced)[];
-  correct?: ({ cibo: string; field: string; num: string | null } & Sourced)[];
-  label?: ({ cibo: string } & Sourced)[];
-  foods?: ({ name: string } & Sourced)[];
-  brands?: { cibo: string; name: string; estimates?: Record<string, Sourced> }[];
-};
+type Entry = Record<string, unknown> & { source?: string; num?: unknown; field?: string };
+
+/** An entry's name: its first text (the food's, as the file writes it), then its field. */
+const nameOf = (e: Entry) =>
+  [Object.values(e).find((v) => typeof v === "string"), e.field]
+    .filter(Boolean)
+    .join(" · ");
 
 /** Each value of the fill whose source names no row, as «where: source». */
-export function unsourced(data: FillData): string[] {
+export function unsourced(data: Record<string, unknown>): string[] {
   const bad: string[] = [];
   const check = (where: string, source: string | undefined) => {
     if (!namesARow(source ?? "")) bad.push(`${where}: ${source ?? "(no source)"}`);
   };
-  for (const f of data.fill ?? []) check(`fill ${f.cibo} · ${f.field}`, f.source);
-  for (const c of data.correct ?? [])
-    if (c.num !== null) check(`correct ${c.cibo} · ${c.field}`, c.source);
-  for (const l of data.label ?? []) check(`label ${l.cibo}`, l.source);
-  for (const f of data.foods ?? []) check(`food ${f.name}`, f.source);
-  for (const b of data.brands ?? [])
-    for (const [k, v] of Object.entries(b.estimates ?? {}))
-      check(`brand ${b.cibo} › ${b.name} · ${k}`, v.source);
+  const list = (k: string) => (Array.isArray(data[k]) ? (data[k] as Entry[]) : []);
+  for (const k of ["fill", "correct", "label", "foods"])
+    for (const e of list(k))
+      if (!(k === "correct" && e.num === null)) check(`${k} ${nameOf(e)}`, e.source);
+  for (const b of list("brands"))
+    for (const [k, v] of Object.entries((b.estimates ?? {}) as Record<string, Entry>))
+      check(`brand ${nameOf(b)} › ${k}`, v.source);
   return bad;
 }
