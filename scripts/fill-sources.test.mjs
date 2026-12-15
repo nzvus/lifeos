@@ -19,6 +19,8 @@ describe("namesARow (W-205, PRD-22)", () => {
     "label Lidl «Macinato misto» 0,800 kg, photo 29 Nov (Q-146 (a))",
     "label of Wholefood Earth TVP, his Amazon screenshot 12 Dec",
     "his word 14 Dec: «credo sia 1 euro»",
+    "derived from its own sugars (label) + rule WHO free sugars (WHO 2015): honey",
+    "derived from its own protein + rule DIAAS ≥ 100 high (milk 1.14, Phillips 2017)",
   ])("passes a named row: %s", (s) => expect(namesARow(s)).toBe(true));
 
   it.each([
@@ -26,6 +28,8 @@ describe("namesARow (W-205, PRD-22)", () => {
     "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors",
     "label Naturelle «6 uova fresche grandi»",
     "Open Food Facts 4335619031631",
+    "derived from its own sugars + rule by eye",
+    "rule WHO free sugars (WHO 2015)",
     "",
   ])("refuses a guess: %s", (s) => expect(namesARow(s)).toBe(false));
 });

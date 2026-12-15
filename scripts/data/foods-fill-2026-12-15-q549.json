@@ -1,0 +1,2951 @@
+{
+ "fill": [
+  {
+   "cibo": "Aceto balsamico di Modena",
+   "field": "carbs_whole",
+   "num": "2",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Aceto di vino",
+   "field": "carbs_whole",
+   "num": "0.3",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Aglio",
+   "field": "carbs_whole",
+   "num": "30",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Basilico fresco",
+   "field": "carbs_whole",
+   "num": "2.4",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Broccoli surgelati",
+   "field": "carbs_whole",
+   "num": "2.8",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Burro d'arachidi in polvere",
+   "field": "carbs_whole",
+   "num": "11.1",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Burro d'arachidi in polvere",
+   "field": "protein_low",
+   "num": "49",
+   "source": "derived from its own protein + rule DIAAS band low (roasted peanuts 0.434, Rutherfurd 2015; bands FAO 2013)"
+  },
+  {
+   "cibo": "Burro di arachidi 100%",
+   "field": "carbs_whole",
+   "num": "8.1",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Burro di arachidi 100%",
+   "field": "protein_low",
+   "num": "25.8",
+   "source": "derived from its own protein + rule DIAAS band low (roasted peanuts 0.434, Rutherfurd 2015; bands FAO 2013)"
+  },
+  {
+   "cibo": "Cacao amaro in polvere",
+   "field": "carbs_whole",
+   "num": "10.5",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Cannella",
+   "field": "carbs_whole",
+   "num": "25.3",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Capperi sotto aceto",
+   "field": "carbs_whole",
+   "num": "1.3",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Carote",
+   "field": "carbs_whole",
+   "num": "0.9",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Cioccolato fondente",
+   "field": "carbs_whole",
+   "num": "4.7",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Cioccolato fondente 70%",
+   "field": "carbs_whole",
+   "num": "6",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Cipolla",
+   "field": "carbs_whole",
+   "num": "3.4",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Cipolla disidratata in fiocchi",
+   "field": "carbs_whole",
+   "num": "36.7",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Cocco rapè",
+   "field": "protein_low",
+   "num": "6.9",
+   "source": "derived from its own protein + rule DIAAS band low (nuts group: roasted peanuts 0.434, Rutherfurd 2015; almonds 0.40, Phillips 2017; bands FAO 2013)"
+  },
+  {
+   "cibo": "Confettura extra di fragole",
+   "field": "carbs_whole",
+   "num": "2.2",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Crema 100% nocciole",
+   "field": "carbs_whole",
+   "num": "0.8",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Crema 100% nocciole",
+   "field": "protein_low",
+   "num": "16.9",
+   "source": "derived from its own protein + rule DIAAS band low (nuts group: roasted peanuts 0.434, Rutherfurd 2015; almonds 0.40, Phillips 2017; bands FAO 2013)"
+  },
+  {
+   "cibo": "Crema 100% pistacchi",
+   "field": "carbs_whole",
+   "num": "3.4",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Crema 100% pistacchi",
+   "field": "protein_low",
+   "num": "23.1",
+   "source": "derived from its own protein + rule DIAAS band low (nuts group: roasted peanuts 0.434, Rutherfurd 2015; almonds 0.40, Phillips 2017; bands FAO 2013)"
+  },
+  {
+   "cibo": "Crema di nocciole e cacao",
+   "field": "carbs_whole",
+   "num": "1",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Crema proteica di arachidi al caramello",
+   "field": "carbs_whole",
+   "num": "16.2",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Cumino",
+   "field": "carbs_whole",
+   "num": "31.4",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Cuori di carciofo surgelati",
+   "field": "carbs_whole",
+   "num": "2",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Curcuma",
+   "field": "carbs_whole",
+   "num": "41.2",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Curry in polvere",
+   "field": "carbs_whole",
+   "num": "19.8",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Fiocchi d'avena",
+   "field": "protein_low",
+   "num": "13.5",
+   "source": "derived from its own protein + rule DIAAS band low (oats 0.57, Herreman 2020; bands FAO 2013)"
+  },
+  {
+   "cibo": "Gallette di mais",
+   "field": "carbs_refined",
+   "num": "84.6",
+   "source": "derived from its own carbs − sugars (starch) + rule grain refined: group grains_refined (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Gnocchi di patate",
+   "field": "protein_high",
+   "num": "4",
+   "source": "derived from its own protein + rule DIAAS band high (wheat/potato 30/70 1.00, Herreman 2020; bands FAO 2013)"
+  },
+  {
+   "cibo": "Granella di nocciole",
+   "field": "carbs_whole",
+   "num": "2.7",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Granella di nocciole",
+   "field": "protein_low",
+   "num": "15",
+   "source": "derived from its own protein + rule DIAAS band low (nuts group: roasted peanuts 0.434, Rutherfurd 2015; almonds 0.40, Phillips 2017; bands FAO 2013)"
+  },
+  {
+   "cibo": "Latte di cocco",
+   "field": "carbs_whole",
+   "num": "0.5",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Latte di cocco",
+   "field": "protein_low",
+   "num": "0.8",
+   "source": "derived from its own protein + rule DIAAS band low (nuts group: roasted peanuts 0.434, Rutherfurd 2015; almonds 0.40, Phillips 2017; bands FAO 2013)"
+  },
+  {
+   "cibo": "Lievito alimentare in scaglie",
+   "field": "carbs_whole",
+   "num": "13",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Maionese",
+   "field": "protein_high",
+   "num": "1",
+   "source": "derived from its own protein + rule DIAAS band high (egg (hard boiled) 1.13, Phillips 2017; bands FAO 2013)"
+  },
+  {
+   "cibo": "Mandorle a lamelle",
+   "field": "carbs_whole",
+   "num": "4.7",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Mandorle a lamelle",
+   "field": "protein_low",
+   "num": "21.2",
+   "source": "derived from its own protein + rule DIAAS band low (almonds 0.40, Phillips 2017; bands FAO 2013)"
+  },
+  {
+   "cibo": "Marmellata di arance",
+   "field": "carbs_whole",
+   "num": "0.2",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Melone cantalupo",
+   "field": "carbs_whole",
+   "num": "0.3",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Menta fresca",
+   "field": "carbs_whole",
+   "num": "6.9",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Miele",
+   "field": "carbs_whole",
+   "num": "0.3",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Mozzarella proteica",
+   "field": "carbs_whole",
+   "num": "0.5",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Noce moscata",
+   "field": "carbs_whole",
+   "num": "25.5",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Noci",
+   "field": "carbs_whole",
+   "num": "4.4",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Noci",
+   "field": "protein_low",
+   "num": "15.2",
+   "source": "derived from its own protein + rule DIAAS band low (nuts group: roasted peanuts 0.434, Rutherfurd 2015; almonds 0.40, Phillips 2017; bands FAO 2013)"
+  },
+  {
+   "cibo": "Olive nere",
+   "field": "carbs_whole",
+   "num": "3.1",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Origano secco",
+   "field": "carbs_whole",
+   "num": "22.3",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Pane rustico",
+   "field": "carbs_intrinsic",
+   "num": "4.7",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)"
+  },
+  {
+   "cibo": "Paprika affumicata",
+   "field": "carbs_whole",
+   "num": "8.8",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Passata di pomodoro",
+   "field": "carbs_whole",
+   "num": "0.4",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Patate",
+   "field": "carbs_whole",
+   "num": "17.5",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Patate",
+   "field": "protein_high",
+   "num": "2.1",
+   "source": "derived from its own protein + rule DIAAS band high (potato 1.00, Herreman 2020; bands FAO 2013)"
+  },
+  {
+   "cibo": "Pepe nero macinato",
+   "field": "carbs_whole",
+   "num": "38.1",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Peperoncino secco",
+   "field": "carbs_whole",
+   "num": "19.1",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Pesto alla genovese",
+   "field": "carbs_whole",
+   "num": "8.8",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Pistacchi sgusciati",
+   "field": "carbs_whole",
+   "num": "9.5",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Pistacchi sgusciati",
+   "field": "protein_low",
+   "num": "20.2",
+   "source": "derived from its own protein + rule DIAAS band low (nuts group: roasted peanuts 0.434, Rutherfurd 2015; almonds 0.40, Phillips 2017; bands FAO 2013)"
+  },
+  {
+   "cibo": "Prezzemolo fresco",
+   "field": "carbs_whole",
+   "num": "2.1",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Proteine del siero (whey)",
+   "field": "carbs_whole",
+   "num": "3",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Prugne Fresche",
+   "field": "carbs_whole",
+   "num": "0.6",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Psillio (bucce)",
+   "field": "carbs_whole",
+   "num": "0.2",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Rosmarino fresco",
+   "field": "carbs_whole",
+   "num": "6.6",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Salsa di pomodoro datterino",
+   "field": "carbs_whole",
+   "num": "1.1",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Salvia secca",
+   "field": "carbs_whole",
+   "num": "18.7",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Sciroppo d'acero",
+   "field": "carbs_whole",
+   "num": "6.5",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Semi di chia",
+   "field": "carbs_whole",
+   "num": "7.7",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Semi di chia",
+   "field": "protein_low",
+   "num": "16.5",
+   "source": "derived from its own protein + rule DIAAS band low (nuts group: roasted peanuts 0.434, Rutherfurd 2015; almonds 0.40, Phillips 2017; bands FAO 2013)"
+  },
+  {
+   "cibo": "Semi di girasole",
+   "field": "carbs_whole",
+   "num": "8.8",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Semi di girasole",
+   "field": "protein_low",
+   "num": "20.8",
+   "source": "derived from its own protein + rule DIAAS band low (nuts group: roasted peanuts 0.434, Rutherfurd 2015; almonds 0.40, Phillips 2017; bands FAO 2013)"
+  },
+  {
+   "cibo": "Semi di lino",
+   "field": "protein_low",
+   "num": "18.3",
+   "source": "derived from its own protein + rule DIAAS band low (nuts group: roasted peanuts 0.434, Rutherfurd 2015; almonds 0.40, Phillips 2017; bands FAO 2013)"
+  },
+  {
+   "cibo": "Semi di zucca",
+   "field": "carbs_whole",
+   "num": "3.3",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Semi di zucca",
+   "field": "protein_low",
+   "num": "30.2",
+   "source": "derived from its own protein + rule DIAAS band low (nuts group: roasted peanuts 0.434, Rutherfurd 2015; almonds 0.40, Phillips 2017; bands FAO 2013)"
+  },
+  {
+   "cibo": "Senape",
+   "field": "carbs_whole",
+   "num": "0.9",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Sottilette proteiche (formaggio fuso a fette)",
+   "field": "carbs_whole",
+   "num": "2.3",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Stracchino proteico",
+   "field": "carbs_whole",
+   "num": "0.8",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Succo di limone",
+   "field": "carbs_free",
+   "num": "2.5",
+   "source": "derived from its own sugars + rule WHO free sugars, free: a fruit juice (WHO 2015)"
+  },
+  {
+   "cibo": "Succo di limone",
+   "field": "carbs_whole",
+   "num": "4.4",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Tahina",
+   "field": "carbs_whole",
+   "num": "11.4",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Tahina",
+   "field": "protein_low",
+   "num": "17",
+   "source": "derived from its own protein + rule DIAAS band low (nuts group: roasted peanuts 0.434, Rutherfurd 2015; almonds 0.40, Phillips 2017; bands FAO 2013)"
+  },
+  {
+   "cibo": "Yogurt greco 0%",
+   "field": "carbs_whole",
+   "num": "0.4",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  },
+  {
+   "cibo": "Zucchine fresche",
+   "field": "carbs_whole",
+   "num": "0.1",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)"
+  }
+ ],
+ "brands": [],
+ "correct": [
+  {
+   "cibo": "Aceto balsamico di Modena",
+   "field": "carbs_free",
+   "num": "15",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: cooked grape must, a fruit-juice concentrate (WHO 2015)",
+   "before": "6.8000"
+  },
+  {
+   "cibo": "Aceto balsamico di Modena",
+   "field": "carbs_intrinsic",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: cooked grape must, a fruit-juice concentrate (WHO 2015)",
+   "before": "6.8000"
+  },
+  {
+   "cibo": "Aceto balsamico di Modena",
+   "field": "carbs_refined",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+   "before": "3.4000"
+  },
+  {
+   "cibo": "Aceto balsamico di Modena",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "0.3500"
+  },
+  {
+   "cibo": "Aceto balsamico di Modena",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "0.1500"
+  },
+  {
+   "cibo": "Aceto di vino",
+   "field": "carbs_free",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "0.1200"
+  },
+  {
+   "cibo": "Aceto di vino",
+   "field": "carbs_intrinsic",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "0.1200"
+  },
+  {
+   "cibo": "Aceto di vino",
+   "field": "carbs_refined",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+   "before": "0.0600"
+  },
+  {
+   "cibo": "Aglio",
+   "field": "carbs_intrinsic",
+   "num": "1",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "31.0000"
+  },
+  {
+   "cibo": "Aglio",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "1.2600"
+  },
+  {
+   "cibo": "Aglio",
+   "field": "fibre_pectin",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "0.8400"
+  },
+  {
+   "cibo": "Aglio",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "6.4000"
+  },
+  {
+   "cibo": "Basilico fresco",
+   "field": "carbs_intrinsic",
+   "num": "0.3",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "2.7000"
+  },
+  {
+   "cibo": "Basilico fresco",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "3.1000"
+  },
+  {
+   "cibo": "Bevanda ACE",
+   "field": "carbs_free",
+   "num": "2.9",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: a fruit-juice drink (WHO 2015)",
+   "before": "2.9000"
+  },
+  {
+   "cibo": "Broccoli surgelati",
+   "field": "carbs_intrinsic",
+   "num": "0.6",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "3.4000"
+  },
+  {
+   "cibo": "Broccoli surgelati",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "1.2000"
+  },
+  {
+   "cibo": "Burro d'arachidi in polvere",
+   "field": "carbs_intrinsic",
+   "num": "7.9",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "19.0000"
+  },
+  {
+   "cibo": "Burro d'arachidi in polvere",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band low (roasted peanuts 0.434, Rutherfurd 2015; bands FAO 2013)",
+   "before": "49.0000"
+  },
+  {
+   "cibo": "Burro di arachidi 100%",
+   "field": "carbs_intrinsic",
+   "num": "5.9",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "14.0000"
+  },
+  {
+   "cibo": "Burro di arachidi 100%",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band low (roasted peanuts 0.434, Rutherfurd 2015; bands FAO 2013)",
+   "before": "25.8000"
+  },
+  {
+   "cibo": "Cacao amaro in polvere",
+   "field": "carbs_free",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "8.8000"
+  },
+  {
+   "cibo": "Cacao amaro in polvere",
+   "field": "carbs_intrinsic",
+   "num": "0.5",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "1.1000"
+  },
+  {
+   "cibo": "Cacao amaro in polvere",
+   "field": "carbs_refined",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+   "before": "1.1000"
+  },
+  {
+   "cibo": "Cacao amaro in polvere",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "29.0000"
+  },
+  {
+   "cibo": "Cacao amaro in polvere",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "22.0000"
+  },
+  {
+   "cibo": "Cannella",
+   "field": "carbs_intrinsic",
+   "num": "2.2",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "27.5000"
+  },
+  {
+   "cibo": "Cannella",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "53.1000"
+  },
+  {
+   "cibo": "Cannella",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "4.0000"
+  },
+  {
+   "cibo": "Capperi sotto aceto",
+   "field": "carbs_free",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "0.6800"
+  },
+  {
+   "cibo": "Capperi sotto aceto",
+   "field": "carbs_intrinsic",
+   "num": "0.4",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "0.6800"
+  },
+  {
+   "cibo": "Capperi sotto aceto",
+   "field": "carbs_refined",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+   "before": "0.3400"
+  },
+  {
+   "cibo": "Capperi sotto aceto",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "3.2000"
+  },
+  {
+   "cibo": "Capperi sotto aceto",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "1.6800"
+  },
+  {
+   "cibo": "Capperi sotto aceto",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "0.7200"
+  },
+  {
+   "cibo": "Carote",
+   "field": "carbs_intrinsic",
+   "num": "5.5",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "6.4000"
+  },
+  {
+   "cibo": "Carote",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "1.6800"
+  },
+  {
+   "cibo": "Carote",
+   "field": "fibre_pectin",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "1.1200"
+  },
+  {
+   "cibo": "Carote",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "0.8000"
+  },
+  {
+   "cibo": "Ceci lessati",
+   "field": "carbs_intrinsic",
+   "num": "1.2",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "1.5000"
+  },
+  {
+   "cibo": "Ceci lessati",
+   "field": "carbs_whole",
+   "num": "13.8",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+   "before": "13.5000"
+  },
+  {
+   "cibo": "Ceci lessati",
+   "field": "protein_medium",
+   "num": "6.3",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band medium (chickpeas 0.83, Phillips 2017; bands FAO 2013)",
+   "before": "6.3000"
+  },
+  {
+   "cibo": "Cioccolato fondente",
+   "field": "carbs_free",
+   "num": "47.7",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: sugar added (WHO 2015)",
+   "before": "44.6500"
+  },
+  {
+   "cibo": "Cioccolato fondente",
+   "field": "carbs_intrinsic",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: sugar added (WHO 2015)",
+   "before": "2.3500"
+  },
+  {
+   "cibo": "Cioccolato fondente",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "5.6000"
+  },
+  {
+   "cibo": "Cioccolato fondente 70%",
+   "field": "carbs_free",
+   "num": "26",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: sugar added (WHO 2015)",
+   "before": "25.6000"
+  },
+  {
+   "cibo": "Cioccolato fondente 70%",
+   "field": "carbs_intrinsic",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: sugar added (WHO 2015)",
+   "before": "3.2000"
+  },
+  {
+   "cibo": "Cioccolato fondente 70%",
+   "field": "carbs_refined",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+   "before": "3.2000"
+  },
+  {
+   "cibo": "Cioccolato fondente 70%",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "9.9000"
+  },
+  {
+   "cibo": "Cipolla",
+   "field": "carbs_intrinsic",
+   "num": "4.2",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "7.6000"
+  },
+  {
+   "cibo": "Cipolla",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "1.0200"
+  },
+  {
+   "cibo": "Cipolla",
+   "field": "fibre_pectin",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "0.6800"
+  },
+  {
+   "cibo": "Cipolla",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "1.1000"
+  },
+  {
+   "cibo": "Cipolla disidratata in fiocchi",
+   "field": "carbs_intrinsic",
+   "num": "37.4",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "83.3000"
+  },
+  {
+   "cibo": "Cipolla disidratata in fiocchi",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "9.0000"
+  },
+  {
+   "cibo": "Cocco rapè",
+   "field": "carbs_intrinsic",
+   "num": "7.4",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "7.4000"
+  },
+  {
+   "cibo": "Cocco rapè",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "16.3000"
+  },
+  {
+   "cibo": "Cocco rapè",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band low (nuts group: roasted peanuts 0.434, Rutherfurd 2015; almonds 0.40, Phillips 2017; bands FAO 2013)",
+   "before": "6.9000"
+  },
+  {
+   "cibo": "Confettura extra di ciliegie",
+   "field": "carbs_free",
+   "num": "43",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: sugar added (WHO 2015)",
+   "before": "34.4000"
+  },
+  {
+   "cibo": "Confettura extra di ciliegie",
+   "field": "carbs_intrinsic",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: sugar added (WHO 2015)",
+   "before": "4.3000"
+  },
+  {
+   "cibo": "Confettura extra di ciliegie",
+   "field": "carbs_refined",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+   "before": "4.3000"
+  },
+  {
+   "cibo": "Confettura extra di ciliegie",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "0.5000"
+  },
+  {
+   "cibo": "Confettura extra di fragole",
+   "field": "carbs_free",
+   "num": "61.9",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: sugar added (WHO 2015)",
+   "before": "51.2800"
+  },
+  {
+   "cibo": "Confettura extra di fragole",
+   "field": "carbs_intrinsic",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: sugar added (WHO 2015)",
+   "before": "6.4100"
+  },
+  {
+   "cibo": "Confettura extra di fragole",
+   "field": "carbs_refined",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+   "before": "6.4100"
+  },
+  {
+   "cibo": "Confettura extra di fragole",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "0.5000"
+  },
+  {
+   "cibo": "Crema 100% nocciole",
+   "field": "carbs_intrinsic",
+   "num": "4.3",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "5.1000"
+  },
+  {
+   "cibo": "Crema 100% nocciole",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band low (nuts group: roasted peanuts 0.434, Rutherfurd 2015; almonds 0.40, Phillips 2017; bands FAO 2013)",
+   "before": "16.9000"
+  },
+  {
+   "cibo": "Crema 100% pistacchi",
+   "field": "carbs_intrinsic",
+   "num": "7.7",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "11.1000"
+  },
+  {
+   "cibo": "Crema 100% pistacchi",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band low (nuts group: roasted peanuts 0.434, Rutherfurd 2015; almonds 0.40, Phillips 2017; bands FAO 2013)",
+   "before": "23.1000"
+  },
+  {
+   "cibo": "Crema di nocciole e cacao",
+   "field": "carbs_free",
+   "num": "27",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: sugar added (WHO 2015)",
+   "before": "14.0000"
+  },
+  {
+   "cibo": "Crema di nocciole e cacao",
+   "field": "carbs_intrinsic",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: sugar added (WHO 2015)",
+   "before": "8.4000"
+  },
+  {
+   "cibo": "Crema di nocciole e cacao",
+   "field": "carbs_refined",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+   "before": "5.6000"
+  },
+  {
+   "cibo": "Crema di nocciole e cacao",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "13.0000"
+  },
+  {
+   "cibo": "Crema proteica di arachidi al caramello",
+   "field": "carbs_free",
+   "num": "2.8",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: caramel, sugar added (WHO 2015)",
+   "before": "11.4000"
+  },
+  {
+   "cibo": "Crema proteica di arachidi al caramello",
+   "field": "carbs_intrinsic",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: caramel, sugar added (WHO 2015)",
+   "before": "7.6000"
+  },
+  {
+   "cibo": "Crema proteica di arachidi al caramello",
+   "field": "protein_high",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "12.4000"
+  },
+  {
+   "cibo": "Crema proteica di arachidi al caramello",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "18.6000"
+  },
+  {
+   "cibo": "Crusca in bastoncini",
+   "field": "carbs_intrinsic",
+   "num": "10",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "2.3000"
+  },
+  {
+   "cibo": "Crusca in bastoncini",
+   "field": "carbs_whole",
+   "num": "36",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+   "before": "43.7000"
+  },
+  {
+   "cibo": "Crusca in bastoncini",
+   "field": "protein_low",
+   "num": "16",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band low (wheat bran 0.41–0.49, Ertl 2016; Rutherfurd 2015; bands FAO 2013)",
+   "before": "3.2000"
+  },
+  {
+   "cibo": "Crusca in bastoncini",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band low (wheat bran 0.41–0.49, Ertl 2016; Rutherfurd 2015; bands FAO 2013)",
+   "before": "12.8000"
+  },
+  {
+   "cibo": "Cumino",
+   "field": "carbs_intrinsic",
+   "num": "2.3",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "33.7000"
+  },
+  {
+   "cibo": "Cumino",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "10.5000"
+  },
+  {
+   "cibo": "Cumino",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "17.8000"
+  },
+  {
+   "cibo": "Cuori di carciofo surgelati",
+   "field": "carbs_intrinsic",
+   "num": "1",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "7.8000"
+  },
+  {
+   "cibo": "Cuori di carciofo surgelati",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "2.6000"
+  },
+  {
+   "cibo": "Curcuma",
+   "field": "carbs_intrinsic",
+   "num": "3.2",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "44.4000"
+  },
+  {
+   "cibo": "Curcuma",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "22.7000"
+  },
+  {
+   "cibo": "Curcuma",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "9.7000"
+  },
+  {
+   "cibo": "Curry in polvere",
+   "field": "carbs_intrinsic",
+   "num": "2.8",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "22.6000"
+  },
+  {
+   "cibo": "Curry in polvere",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "33.2000"
+  },
+  {
+   "cibo": "Curry in polvere",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "14.3000"
+  },
+  {
+   "cibo": "Dessert proteico alla nocciola",
+   "field": "carbs_free",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "4.6400"
+  },
+  {
+   "cibo": "Dessert proteico alla nocciola",
+   "field": "carbs_intrinsic",
+   "num": "4.8",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "0.5800"
+  },
+  {
+   "cibo": "Dessert proteico alla nocciola",
+   "field": "carbs_refined",
+   "num": "1",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain refined: added starch (FoodEx2, EFSA 2015)",
+   "before": "0.5800"
+  },
+  {
+   "cibo": "Dessert proteico alla nocciola",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "10.0000"
+  },
+  {
+   "cibo": "Erba cipollina",
+   "field": "carbs_intrinsic",
+   "num": "1.9",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "1.9000"
+  },
+  {
+   "cibo": "Erba cipollina",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "1.7500"
+  },
+  {
+   "cibo": "Erba cipollina",
+   "field": "fibre_pectin",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "0.7500"
+  },
+  {
+   "cibo": "Erba cipollina",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "3.3000"
+  },
+  {
+   "cibo": "Fiocchi d'avena",
+   "field": "carbs_intrinsic",
+   "num": "0.7",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "1.1700"
+  },
+  {
+   "cibo": "Fiocchi d'avena",
+   "field": "carbs_whole",
+   "num": "58",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+   "before": "57.5300"
+  },
+  {
+   "cibo": "Fiocchi d'avena",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band low (oats 0.57, Herreman 2020; bands FAO 2013)",
+   "before": "13.5000"
+  },
+  {
+   "cibo": "Fiocchi di latte proteici",
+   "field": "carbs_intrinsic",
+   "num": "2.8",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "2.8000"
+  },
+  {
+   "cibo": "Fiocchi di latte proteici",
+   "field": "protein_high",
+   "num": "12",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band high (milk 1.14, Phillips 2017; bands FAO 2013)",
+   "before": "12.0000"
+  },
+  {
+   "cibo": "Frutti di bosco surgelati",
+   "field": "carbs_intrinsic",
+   "num": "7.1",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "7.1000"
+  },
+  {
+   "cibo": "Frutti di bosco surgelati",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "2.3000"
+  },
+  {
+   "cibo": "Gallette di mais",
+   "field": "carbs_intrinsic",
+   "num": "0.4",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "4.2500"
+  },
+  {
+   "cibo": "Gallette di mais",
+   "field": "carbs_whole",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain refined: group grains_refined (FoodEx2, EFSA 2015)",
+   "before": "80.7500"
+  },
+  {
+   "cibo": "Gallette di mais",
+   "field": "protein_low",
+   "num": "7.4",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band low (corn 0.36, Herreman 2020; bands FAO 2013)",
+   "before": "7.4000"
+  },
+  {
+   "cibo": "Gnocchi di patate",
+   "field": "carbs_intrinsic",
+   "num": "0.3",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "0.9900"
+  },
+  {
+   "cibo": "Gnocchi di patate",
+   "field": "carbs_refined",
+   "num": "32.7",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain refined: flour and potato flakes (FoodEx2, EFSA 2015)",
+   "before": "32.0100"
+  },
+  {
+   "cibo": "Gnocchi di patate",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band high (wheat/potato 30/70 1.00, Herreman 2020; bands FAO 2013)",
+   "before": "1.2000"
+  },
+  {
+   "cibo": "Gnocchi di patate",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band high (wheat/potato 30/70 1.00, Herreman 2020; bands FAO 2013)",
+   "before": "2.8000"
+  },
+  {
+   "cibo": "Granella di nocciole",
+   "field": "carbs_intrinsic",
+   "num": "4.3",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "7.0000"
+  },
+  {
+   "cibo": "Granella di nocciole",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "9.7000"
+  },
+  {
+   "cibo": "Granella di nocciole",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band low (nuts group: roasted peanuts 0.434, Rutherfurd 2015; almonds 0.40, Phillips 2017; bands FAO 2013)",
+   "before": "15.0000"
+  },
+  {
+   "cibo": "Hummus",
+   "field": "carbs_intrinsic",
+   "num": "0.3",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "0.8300"
+  },
+  {
+   "cibo": "Hummus",
+   "field": "carbs_whole",
+   "num": "8",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+   "before": "7.4700"
+  },
+  {
+   "cibo": "Hummus",
+   "field": "fibre_gos",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "0.6000"
+  },
+  {
+   "cibo": "Hummus",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "4.8000"
+  },
+  {
+   "cibo": "Hummus",
+   "field": "fibre_resistant",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "0.6000"
+  },
+  {
+   "cibo": "Hummus",
+   "field": "protein_medium",
+   "num": "7.9",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band medium (chickpeas 0.83, Phillips 2017; bands FAO 2013)",
+   "before": "7.9000"
+  },
+  {
+   "cibo": "Inulina in polvere",
+   "field": "carbs_free",
+   "num": "8",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: a powder added to food (WHO 2015)",
+   "before": "8.0000"
+  },
+  {
+   "cibo": "Ketchup",
+   "field": "carbs_free",
+   "num": "22.8",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: sugar added (WHO 2015)",
+   "before": "10.0000"
+  },
+  {
+   "cibo": "Ketchup",
+   "field": "carbs_intrinsic",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: sugar added (WHO 2015)",
+   "before": "10.0000"
+  },
+  {
+   "cibo": "Ketchup",
+   "field": "carbs_refined",
+   "num": "2.2",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain refined: added starch (FoodEx2, EFSA 2015)",
+   "before": "5.0000"
+  },
+  {
+   "cibo": "Ketchup",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "0.3000"
+  },
+  {
+   "cibo": "Ketchup",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "0.7000"
+  },
+  {
+   "cibo": "Ketchup",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "0.3000"
+  },
+  {
+   "cibo": "Lamponi surgelati",
+   "field": "carbs_intrinsic",
+   "num": "5.3",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "5.3000"
+  },
+  {
+   "cibo": "Lamponi surgelati",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "1.3000"
+  },
+  {
+   "cibo": "Latte di cocco",
+   "field": "carbs_intrinsic",
+   "num": "0.9",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "1.4000"
+  },
+  {
+   "cibo": "Latte di cocco",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "0.6000"
+  },
+  {
+   "cibo": "Latte di cocco",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band low (nuts group: roasted peanuts 0.434, Rutherfurd 2015; almonds 0.40, Phillips 2017; bands FAO 2013)",
+   "before": "0.8000"
+  },
+  {
+   "cibo": "Latte proteico senza lattosio",
+   "field": "carbs_intrinsic",
+   "num": "5",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "5.0000"
+  },
+  {
+   "cibo": "Latte proteico senza lattosio",
+   "field": "protein_high",
+   "num": "8",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band high (milk 1.14, Phillips 2017; bands FAO 2013)",
+   "before": "8.0000"
+  },
+  {
+   "cibo": "Lievito alimentare in scaglie",
+   "field": "carbs_intrinsic",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "13.0000"
+  },
+  {
+   "cibo": "Lievito alimentare in scaglie",
+   "field": "protein_high",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "50.0000"
+  },
+  {
+   "cibo": "Maionese",
+   "field": "carbs_free",
+   "num": "0.6",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: sugar added (WHO 2015)",
+   "before": "0.2400"
+  },
+  {
+   "cibo": "Maionese",
+   "field": "carbs_intrinsic",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: sugar added (WHO 2015)",
+   "before": "0.2400"
+  },
+  {
+   "cibo": "Maionese",
+   "field": "carbs_refined",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+   "before": "0.1200"
+  },
+  {
+   "cibo": "Maionese",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band high (egg (hard boiled) 1.13, Phillips 2017; bands FAO 2013)",
+   "before": "0.7000"
+  },
+  {
+   "cibo": "Maionese",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band high (egg (hard boiled) 1.13, Phillips 2017; bands FAO 2013)",
+   "before": "0.3000"
+  },
+  {
+   "cibo": "Mandorle a lamelle",
+   "field": "carbs_intrinsic",
+   "num": "4.4",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "9.1000"
+  },
+  {
+   "cibo": "Mandorle a lamelle",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "12.5000"
+  },
+  {
+   "cibo": "Mandorle a lamelle",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band low (almonds 0.40, Phillips 2017; bands FAO 2013)",
+   "before": "21.2000"
+  },
+  {
+   "cibo": "Marmellata di arance",
+   "field": "carbs_free",
+   "num": "54",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: sugar added (WHO 2015)",
+   "before": "46.0700"
+  },
+  {
+   "cibo": "Marmellata di arance",
+   "field": "carbs_intrinsic",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: sugar added (WHO 2015)",
+   "before": "8.1300"
+  },
+  {
+   "cibo": "Marmellata di arance",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "0.3000"
+  },
+  {
+   "cibo": "Mascarpone",
+   "field": "carbs_intrinsic",
+   "num": "2.5",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "2.5000"
+  },
+  {
+   "cibo": "Mascarpone",
+   "field": "protein_high",
+   "num": "3.6",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band high (milk 1.14, Phillips 2017; bands FAO 2013)",
+   "before": "3.6000"
+  },
+  {
+   "cibo": "Melone cantalupo",
+   "field": "carbs_intrinsic",
+   "num": "7.9",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "8.2000"
+  },
+  {
+   "cibo": "Melone cantalupo",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "0.8000"
+  },
+  {
+   "cibo": "Menta fresca",
+   "field": "carbs_intrinsic",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "6.9000"
+  },
+  {
+   "cibo": "Menta fresca",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "5.6000"
+  },
+  {
+   "cibo": "Menta fresca",
+   "field": "fibre_pectin",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "2.4000"
+  },
+  {
+   "cibo": "Menta fresca",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "3.8000"
+  },
+  {
+   "cibo": "Merluzzo, filetti surgelati",
+   "field": "protein_high",
+   "num": "18",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band high (fish group: tilapia 1.00, Burd 2019; bands FAO 2013)",
+   "before": "18.0000"
+  },
+  {
+   "cibo": "Miele",
+   "field": "carbs_free",
+   "num": "82.1",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: honey (WHO 2015)",
+   "before": "65.9200"
+  },
+  {
+   "cibo": "Miele",
+   "field": "carbs_intrinsic",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: honey (WHO 2015)",
+   "before": "8.2400"
+  },
+  {
+   "cibo": "Miele",
+   "field": "carbs_refined",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+   "before": "8.2400"
+  },
+  {
+   "cibo": "Miele",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "0.2000"
+  },
+  {
+   "cibo": "Miele",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "0.3000"
+  },
+  {
+   "cibo": "Mirtilli surgelati",
+   "field": "carbs_intrinsic",
+   "num": "9.1",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "9.1000"
+  },
+  {
+   "cibo": "Mirtilli surgelati",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "0.9000"
+  },
+  {
+   "cibo": "Mozzarella proteica",
+   "field": "carbs_intrinsic",
+   "num": "0.9",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "1.4000"
+  },
+  {
+   "cibo": "Mozzarella proteica",
+   "field": "protein_high",
+   "num": "20",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band high (milk 1.14, Phillips 2017; bands FAO 2013)",
+   "before": "20.0000"
+  },
+  {
+   "cibo": "Noce moscata",
+   "field": "carbs_intrinsic",
+   "num": "3",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "28.5000"
+  },
+  {
+   "cibo": "Noce moscata",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "20.8000"
+  },
+  {
+   "cibo": "Noce moscata",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "5.8000"
+  },
+  {
+   "cibo": "Noci",
+   "field": "carbs_intrinsic",
+   "num": "2.6",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "7.0000"
+  },
+  {
+   "cibo": "Noci",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "6.7000"
+  },
+  {
+   "cibo": "Noci",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band low (nuts group: roasted peanuts 0.434, Rutherfurd 2015; almonds 0.40, Phillips 2017; bands FAO 2013)",
+   "before": "15.2000"
+  },
+  {
+   "cibo": "Olive nere",
+   "field": "carbs_free",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "1.2400"
+  },
+  {
+   "cibo": "Olive nere",
+   "field": "carbs_intrinsic",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "1.2400"
+  },
+  {
+   "cibo": "Olive nere",
+   "field": "carbs_refined",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+   "before": "0.6200"
+  },
+  {
+   "cibo": "Olive nere",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "3.2000"
+  },
+  {
+   "cibo": "Olive nere",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "0.5600"
+  },
+  {
+   "cibo": "Olive nere",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "0.2400"
+  },
+  {
+   "cibo": "Origano secco",
+   "field": "carbs_intrinsic",
+   "num": "4.1",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "26.4000"
+  },
+  {
+   "cibo": "Origano secco",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "42.5000"
+  },
+  {
+   "cibo": "Origano secco",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "9.0000"
+  },
+  {
+   "cibo": "Pan bauletto di grano duro",
+   "field": "carbs_free",
+   "num": "5.8",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: sugar added to the dough (WHO 2015)",
+   "before": "2.7500"
+  },
+  {
+   "cibo": "Pan bauletto di grano duro",
+   "field": "carbs_refined",
+   "num": "49.2",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain refined: group grains_refined (FoodEx2, EFSA 2015)",
+   "before": "52.2500"
+  },
+  {
+   "cibo": "Pan bauletto di grano duro",
+   "field": "protein_low",
+   "num": "8.9",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band low (wheat 0.48, Herreman 2020; bands FAO 2013)",
+   "before": "3.5600"
+  },
+  {
+   "cibo": "Pan bauletto di grano duro",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band low (wheat 0.48, Herreman 2020; bands FAO 2013)",
+   "before": "5.3400"
+  },
+  {
+   "cibo": "Pane grattugiato",
+   "field": "carbs_free",
+   "num": "6.2",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: sugar added to the dough (WHO 2015)",
+   "before": "3.3800"
+  },
+  {
+   "cibo": "Pane grattugiato",
+   "field": "carbs_refined",
+   "num": "61.3",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain refined: group grains_refined (FoodEx2, EFSA 2015)",
+   "before": "64.1200"
+  },
+  {
+   "cibo": "Pane grattugiato",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "3.6000"
+  },
+  {
+   "cibo": "Pane grattugiato",
+   "field": "fibre_resistant",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "0.9000"
+  },
+  {
+   "cibo": "Pane grattugiato",
+   "field": "protein_low",
+   "num": "13.4",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band low (wheat 0.48, Herreman 2020; bands FAO 2013)",
+   "before": "5.3600"
+  },
+  {
+   "cibo": "Pane grattugiato",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band low (wheat 0.48, Herreman 2020; bands FAO 2013)",
+   "before": "8.0400"
+  },
+  {
+   "cibo": "Pane rustico",
+   "field": "carbs_free",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "0.8200"
+  },
+  {
+   "cibo": "Pane rustico",
+   "field": "carbs_refined",
+   "num": "36.3",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain refined: group grains_refined (FoodEx2, EFSA 2015)",
+   "before": "31.9800"
+  },
+  {
+   "cibo": "Pane rustico",
+   "field": "carbs_whole",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain refined: group grains_refined (FoodEx2, EFSA 2015)",
+   "before": "8.2000"
+  },
+  {
+   "cibo": "Pane rustico",
+   "field": "protein_low",
+   "num": "9.2",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band low (wheat 0.48, Herreman 2020; bands FAO 2013)",
+   "before": "3.6800"
+  },
+  {
+   "cibo": "Pane rustico",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band low (wheat 0.48, Herreman 2020; bands FAO 2013)",
+   "before": "5.5200"
+  },
+  {
+   "cibo": "Panna fresca",
+   "field": "carbs_intrinsic",
+   "num": "2.7",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "2.7000"
+  },
+  {
+   "cibo": "Panna fresca",
+   "field": "protein_high",
+   "num": "2.1",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band high (milk 1.14, Phillips 2017; bands FAO 2013)",
+   "before": "2.1000"
+  },
+  {
+   "cibo": "Paprika affumicata",
+   "field": "carbs_intrinsic",
+   "num": "10.3",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "19.1000"
+  },
+  {
+   "cibo": "Paprika affumicata",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "34.9000"
+  },
+  {
+   "cibo": "Paprika affumicata",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "14.1000"
+  },
+  {
+   "cibo": "Parmigiano Reggiano grattugiato",
+   "field": "protein_high",
+   "num": "33",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band high (milk 1.14, Phillips 2017; bands FAO 2013)",
+   "before": "33.0000"
+  },
+  {
+   "cibo": "Passata di pomodoro",
+   "field": "carbs_free",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "1.6000"
+  },
+  {
+   "cibo": "Passata di pomodoro",
+   "field": "carbs_intrinsic",
+   "num": "3.6",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "1.6000"
+  },
+  {
+   "cibo": "Passata di pomodoro",
+   "field": "carbs_refined",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+   "before": "0.8000"
+  },
+  {
+   "cibo": "Passata di pomodoro",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "1.3000"
+  },
+  {
+   "cibo": "Passata di pomodoro",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "0.9100"
+  },
+  {
+   "cibo": "Passata di pomodoro",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "0.3900"
+  },
+  {
+   "cibo": "Patate",
+   "field": "carbs_intrinsic",
+   "num": "0.5",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "0.9000"
+  },
+  {
+   "cibo": "Patate",
+   "field": "carbs_refined",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+   "before": "17.1000"
+  },
+  {
+   "cibo": "Patate",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band high (potato 1.00, Herreman 2020; bands FAO 2013)",
+   "before": "0.4200"
+  },
+  {
+   "cibo": "Patate",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band high (potato 1.00, Herreman 2020; bands FAO 2013)",
+   "before": "1.6800"
+  },
+  {
+   "cibo": "Pepe nero macinato",
+   "field": "carbs_intrinsic",
+   "num": "0.6",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "38.7000"
+  },
+  {
+   "cibo": "Pepe nero macinato",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "25.3000"
+  },
+  {
+   "cibo": "Pepe nero macinato",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "10.4000"
+  },
+  {
+   "cibo": "Peperoncino secco",
+   "field": "carbs_intrinsic",
+   "num": "10.3",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "29.4000"
+  },
+  {
+   "cibo": "Peperoncino secco",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "27.2000"
+  },
+  {
+   "cibo": "Peperoncino secco",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "12.0000"
+  },
+  {
+   "cibo": "Pesto alla genovese",
+   "field": "carbs_intrinsic",
+   "num": "3",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "8.2600"
+  },
+  {
+   "cibo": "Pesto alla genovese",
+   "field": "carbs_refined",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+   "before": "3.5400"
+  },
+  {
+   "cibo": "Pesto alla genovese",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "3.9000"
+  },
+  {
+   "cibo": "Pesto alla genovese",
+   "field": "protein_high",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "2.0400"
+  },
+  {
+   "cibo": "Pesto alla genovese",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "1.0200"
+  },
+  {
+   "cibo": "Pesto alla genovese",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "2.0400"
+  },
+  {
+   "cibo": "Petto di pollo, crudo",
+   "field": "protein_high",
+   "num": "23",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band high (chicken breast 1.08, Burd 2019; bands FAO 2013)",
+   "before": "23.0000"
+  },
+  {
+   "cibo": "Pistacchi sgusciati",
+   "field": "carbs_intrinsic",
+   "num": "7.7",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "27.5000"
+  },
+  {
+   "cibo": "Pistacchi sgusciati",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band low (nuts group: roasted peanuts 0.434, Rutherfurd 2015; almonds 0.40, Phillips 2017; bands FAO 2013)",
+   "before": "20.2000"
+  },
+  {
+   "cibo": "Prezzemolo fresco",
+   "field": "carbs_intrinsic",
+   "num": "0.9",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "3.0000"
+  },
+  {
+   "cibo": "Prezzemolo fresco",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "2.3100"
+  },
+  {
+   "cibo": "Prezzemolo fresco",
+   "field": "fibre_pectin",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "0.9900"
+  },
+  {
+   "cibo": "Prezzemolo fresco",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "3.0000"
+  },
+  {
+   "cibo": "Proteine del siero (whey)",
+   "field": "carbs_free",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "1.5000"
+  },
+  {
+   "cibo": "Proteine del siero (whey)",
+   "field": "carbs_intrinsic",
+   "num": "12",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "13.5000"
+  },
+  {
+   "cibo": "Proteine del siero (whey)",
+   "field": "protein_high",
+   "num": "71",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band high (whey protein isolate 1.09, Rutherfurd 2015; bands FAO 2013)",
+   "before": "71.0000"
+  },
+  {
+   "cibo": "Prugne Fresche",
+   "field": "carbs_intrinsic",
+   "num": "9.9",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "10.5000"
+  },
+  {
+   "cibo": "Prugne Fresche",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "0.5000"
+  },
+  {
+   "cibo": "Psillio (bucce)",
+   "field": "carbs_intrinsic",
+   "num": "2",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "2.2000"
+  },
+  {
+   "cibo": "Psillio (bucce)",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "1.5000"
+  },
+  {
+   "cibo": "Rosmarino fresco",
+   "field": "carbs_intrinsic",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "6.6000"
+  },
+  {
+   "cibo": "Rosmarino fresco",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "9.8700"
+  },
+  {
+   "cibo": "Rosmarino fresco",
+   "field": "fibre_pectin",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "4.2300"
+  },
+  {
+   "cibo": "Rosmarino fresco",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "3.3000"
+  },
+  {
+   "cibo": "Salsa barbecue",
+   "field": "carbs_free",
+   "num": "33.2",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: sugar added (WHO 2015)",
+   "before": "16.3200"
+  },
+  {
+   "cibo": "Salsa barbecue",
+   "field": "carbs_intrinsic",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: sugar added (WHO 2015)",
+   "before": "16.3200"
+  },
+  {
+   "cibo": "Salsa barbecue",
+   "field": "carbs_refined",
+   "num": "7.6",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain refined: added starch (FoodEx2, EFSA 2015)",
+   "before": "8.1600"
+  },
+  {
+   "cibo": "Salsa barbecue",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "0.9000"
+  },
+  {
+   "cibo": "Salsa barbecue",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "0.5600"
+  },
+  {
+   "cibo": "Salsa barbecue",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "0.2400"
+  },
+  {
+   "cibo": "Salsa di pomodoro datterino",
+   "field": "carbs_intrinsic",
+   "num": "6.4",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "7.5000"
+  },
+  {
+   "cibo": "Salsa di pomodoro datterino",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "1.5000"
+  },
+  {
+   "cibo": "Salsa di soia",
+   "field": "carbs_free",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "1.9600"
+  },
+  {
+   "cibo": "Salsa di soia",
+   "field": "carbs_intrinsic",
+   "num": "0.4",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "1.9600"
+  },
+  {
+   "cibo": "Salsa di soia",
+   "field": "carbs_refined",
+   "num": "4.5",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain refined: wheat (FoodEx2, EFSA 2015)",
+   "before": "0.9800"
+  },
+  {
+   "cibo": "Salsa di soia",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "0.8000"
+  },
+  {
+   "cibo": "Salsa di soia",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band medium (soy 0.91, Herreman 2020; bands FAO 2013)",
+   "before": "5.6700"
+  },
+  {
+   "cibo": "Salsa di soia",
+   "field": "protein_medium",
+   "num": "8.1",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band medium (soy 0.91, Herreman 2020; bands FAO 2013)",
+   "before": "2.4300"
+  },
+  {
+   "cibo": "Salvia secca",
+   "field": "carbs_intrinsic",
+   "num": "1.7",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "20.4000"
+  },
+  {
+   "cibo": "Salvia secca",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "40.3000"
+  },
+  {
+   "cibo": "Salvia secca",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "10.6000"
+  },
+  {
+   "cibo": "Sciroppo d'acero",
+   "field": "carbs_free",
+   "num": "60.5",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: a syrup (WHO 2015)",
+   "before": "53.6000"
+  },
+  {
+   "cibo": "Sciroppo d'acero",
+   "field": "carbs_intrinsic",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: a syrup (WHO 2015)",
+   "before": "6.7000"
+  },
+  {
+   "cibo": "Sciroppo d'acero",
+   "field": "carbs_refined",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+   "before": "6.7000"
+  },
+  {
+   "cibo": "Semi di chia",
+   "field": "carbs_intrinsic",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "7.7000"
+  },
+  {
+   "cibo": "Semi di chia",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "34.4000"
+  },
+  {
+   "cibo": "Semi di chia",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band low (nuts group: roasted peanuts 0.434, Rutherfurd 2015; almonds 0.40, Phillips 2017; bands FAO 2013)",
+   "before": "16.5000"
+  },
+  {
+   "cibo": "Semi di girasole",
+   "field": "carbs_intrinsic",
+   "num": "2.6",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "11.4000"
+  },
+  {
+   "cibo": "Semi di girasole",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "8.6000"
+  },
+  {
+   "cibo": "Semi di girasole",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band low (nuts group: roasted peanuts 0.434, Rutherfurd 2015; almonds 0.40, Phillips 2017; bands FAO 2013)",
+   "before": "20.8000"
+  },
+  {
+   "cibo": "Semi di lino",
+   "field": "carbs_intrinsic",
+   "num": "1.6",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "1.6000"
+  },
+  {
+   "cibo": "Semi di lino",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "27.3000"
+  },
+  {
+   "cibo": "Semi di lino",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band low (nuts group: roasted peanuts 0.434, Rutherfurd 2015; almonds 0.40, Phillips 2017; bands FAO 2013)",
+   "before": "18.3000"
+  },
+  {
+   "cibo": "Semi di zucca",
+   "field": "carbs_intrinsic",
+   "num": "1.4",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "4.7000"
+  },
+  {
+   "cibo": "Semi di zucca",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "6.0000"
+  },
+  {
+   "cibo": "Semi di zucca",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band low (nuts group: roasted peanuts 0.434, Rutherfurd 2015; almonds 0.40, Phillips 2017; bands FAO 2013)",
+   "before": "30.2000"
+  },
+  {
+   "cibo": "Senape",
+   "field": "carbs_free",
+   "num": "0.9",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: sugar added (WHO 2015)",
+   "before": "0.7200"
+  },
+  {
+   "cibo": "Senape",
+   "field": "carbs_intrinsic",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: sugar added (WHO 2015)",
+   "before": "0.7200"
+  },
+  {
+   "cibo": "Senape",
+   "field": "carbs_refined",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+   "before": "0.3600"
+  },
+  {
+   "cibo": "Senape",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "4.0000"
+  },
+  {
+   "cibo": "Senape",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "2.5900"
+  },
+  {
+   "cibo": "Senape",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "1.1100"
+  },
+  {
+   "cibo": "Skyr bianco",
+   "field": "carbs_intrinsic",
+   "num": "4",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "4.0000"
+  },
+  {
+   "cibo": "Skyr bianco",
+   "field": "protein_high",
+   "num": "11",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band high (milk 1.14, Phillips 2017; bands FAO 2013)",
+   "before": "11.0000"
+  },
+  {
+   "cibo": "Skyr da bere, naturale",
+   "field": "carbs_intrinsic",
+   "num": "4.1",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "4.1000"
+  },
+  {
+   "cibo": "Skyr da bere, naturale",
+   "field": "protein_high",
+   "num": "6.8",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band high (milk 1.14, Phillips 2017; bands FAO 2013)",
+   "before": "6.8000"
+  },
+  {
+   "cibo": "Sottilette proteiche (formaggio fuso a fette)",
+   "field": "carbs_intrinsic",
+   "num": "2.7",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "5.0000"
+  },
+  {
+   "cibo": "Sottilette proteiche (formaggio fuso a fette)",
+   "field": "protein_high",
+   "num": "25",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band high (milk 1.14, Phillips 2017; bands FAO 2013)",
+   "before": "25.0000"
+  },
+  {
+   "cibo": "Stracchino proteico",
+   "field": "carbs_intrinsic",
+   "num": "2",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "2.8000"
+  },
+  {
+   "cibo": "Stracchino proteico",
+   "field": "protein_high",
+   "num": "17",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band high (milk 1.14, Phillips 2017; bands FAO 2013)",
+   "before": "17.0000"
+  },
+  {
+   "cibo": "Succo di limone",
+   "field": "carbs_intrinsic",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, free: a fruit juice (WHO 2015)",
+   "before": "6.9000"
+  },
+  {
+   "cibo": "Succo di limone",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "0.1500"
+  },
+  {
+   "cibo": "Succo di limone",
+   "field": "fibre_pectin",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "0.1500"
+  },
+  {
+   "cibo": "Succo di limone",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "0.4000"
+  },
+  {
+   "cibo": "Tahina",
+   "field": "carbs_intrinsic",
+   "num": "0.5",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "11.9000"
+  },
+  {
+   "cibo": "Tahina",
+   "field": "fibre_insoluble",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "Q-549 (a): no table gives fibre types; its v1 list (fibreTypes) splits it, else «senza stima»",
+   "before": "9.3000"
+  },
+  {
+   "cibo": "Tahina",
+   "field": "protein_medium",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band low (nuts group: roasted peanuts 0.434, Rutherfurd 2015; almonds 0.40, Phillips 2017; bands FAO 2013)",
+   "before": "17.0000"
+  },
+  {
+   "cibo": "Tonno al naturale, sgocciolato",
+   "field": "protein_high",
+   "num": "25",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band high (fish group: tilapia 1.00, Burd 2019; bands FAO 2013)",
+   "before": "25.0000"
+  },
+  {
+   "cibo": "Tuorlo d'uovo",
+   "field": "carbs_intrinsic",
+   "num": "0.3",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "0.3000"
+  },
+  {
+   "cibo": "Tuorlo d'uovo",
+   "field": "protein_high",
+   "num": "15.9",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band high (egg (hard boiled) 1.13, Phillips 2017; bands FAO 2013)",
+   "before": "15.9000"
+  },
+  {
+   "cibo": "Yogurt greco 0%",
+   "field": "carbs_intrinsic",
+   "num": "3.2",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "3.6000"
+  },
+  {
+   "cibo": "Yogurt greco 0%",
+   "field": "protein_high",
+   "num": "10.3",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own protein + rule DIAAS band high (milk 1.14, Phillips 2017; bands FAO 2013)",
+   "before": "10.3000"
+  },
+  {
+   "cibo": "Zucchine fresche",
+   "field": "carbs_intrinsic",
+   "num": "1.7",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+   "before": "1.8000"
+  },
+  {
+   "cibo": "Zucchine fresche",
+   "field": "protein_low",
+   "num": null,
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "no DIAAS row for its protein source (FAO 2013; Herreman 2020; Phillips 2017): Q-549 (a), never a guess",
+   "before": "1.2000"
+  }
+ ]
+}
