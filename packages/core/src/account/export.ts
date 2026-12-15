@@ -8,7 +8,11 @@ import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 
-const TABLES = {
+/**
+ * Every table that holds the owner's rows: what the export reads, what the door's Writer may
+ * write and put back (`verbs/writer.ts`). The loader's `V2_TABLES` are these but `timings`.
+ */
+export const OWNED_TABLES = {
   settings: s.settings,
   kinds: s.kinds,
   catalog_items: s.catalogItems,
@@ -37,14 +41,14 @@ export type Export = {
   format: "lifeos-v2-export";
   version: 1;
   exportedAt: string;
-  tables: Record<keyof typeof TABLES, unknown[]>;
+  tables: Record<keyof typeof OWNED_TABLES, unknown[]>;
 };
 
 export async function exportAll(db: Db, owner: Owner, now: Date): Promise<Export> {
-  const names = Object.keys(TABLES) as (keyof typeof TABLES)[];
+  const names = Object.keys(OWNED_TABLES) as (keyof typeof OWNED_TABLES)[];
   const rows = await Promise.all(
     names.map((n) => {
-      const t = TABLES[n];
+      const t = OWNED_TABLES[n];
       return db.select().from(t).where(ownedBy(t, owner));
     }),
   );

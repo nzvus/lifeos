@@ -4,7 +4,7 @@
  * Only tests import it.
  */
 import { eq, getTableColumns } from "drizzle-orm";
-import { V2_TABLES } from "../account/export-file";
+import { OWNED_TABLES } from "../account/export";
 import type { Db } from "../db/db";
 import type { Owner } from "../identity/owner";
 
@@ -30,10 +30,10 @@ export type Seeded = ReturnType<typeof seeded>;
 export const strayId = (r: Seeded) =>
   `00000000-0000-4000-8000-${String(r.int(0, 999_999_999)).padStart(12, "0")}`;
 
-/** Every row of the owner in every table of his export, sorted: «the tables as they were». */
+/** Every row of the owner in every table of his export (`OWNED_TABLES`), sorted: «the tables as they were». */
 export async function ownerTables(db: Db, o: Owner) {
   const out: Record<string, string[]> = {};
-  for (const [name, t] of Object.entries(V2_TABLES)) {
+  for (const [name, t] of Object.entries(OWNED_TABLES)) {
     const userId = getTableColumns(t).userId!;
     const rows = await db.select().from(t).where(eq(userId, o.id));
     out[name] = rows.map((x) => JSON.stringify(x)).sort();

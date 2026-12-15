@@ -73,6 +73,7 @@ import {
 import { removeBrandVerb, removePackVerb } from "../food/remove";
 import { toLibraryVerb } from "../food/to-library";
 import { createGoalVerb } from "../goals/write";
+import { recordTimingsVerb } from "../measures/timings";
 import { createUserKindVerb } from "../kinds/user";
 import { createRouteVerb } from "../movement/routes";
 import {
@@ -192,6 +193,9 @@ export const THING_VERBS = [
 /** «Nell'Elenco»: a food voce into the Elenco, by its kind (W-56, Q-263 (a); `food/to-library.ts`). */
 export const LIBRARY_VERBS = [toLibraryVerb] as const;
 
+/** The waits his phone timed (DT-64; Q-552 (a)): the app's own record, in his export. */
+export const MEASURE_VERBS = [recordTimingsVerb] as const;
+
 /** `act`: one verb on one thing of any type, as the registry declares (PAT-24; `verbs/index.ts`). */
 export const ACT_VERBS = [actVerb] as const;
 
@@ -205,6 +209,7 @@ export const VERBS: ReadonlyMap<string, Verb<never, unknown>> = new Map(
     ...CATALOG_VERBS,
     ...THING_VERBS,
     ...LIBRARY_VERBS,
+    ...MEASURE_VERBS,
     ...ACT_VERBS,
   ].map((v) => [v.name, v as unknown as Verb<never, unknown>]),
 );

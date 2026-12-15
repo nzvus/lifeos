@@ -143,6 +143,8 @@ export const ON: Readonly<Record<string, On>> = {
   createExercise: { on: { types: ["exercise"] }, actions: ["log"] },
   saveExerciseSettings: { on: { types: ["exercise"] }, actions: ["change"] },
   setRoutineExercises: { on: { types: ["routine"] }, actions: ["change"] },
+  // the waits his phone timed (OBJ-87, DT-64; Q-552 (a))
+  recordTimings: { on: { orca: "OBJ-87" }, actions: ["log"] },
 };
 
 /** One way to do an action: a door verb; `act` with its verb and the catalog type it runs on. */

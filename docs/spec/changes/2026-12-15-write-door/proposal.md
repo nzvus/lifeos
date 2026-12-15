@@ -2,8 +2,9 @@
 
 **Status:** opened 15 Dec by his «step 4 ap yc». One PR (draft until the end, CLAUDE.md rule 6).
 **Zoom:** Z2 (the system's layers: every write of `core` through one door); no screen, no look.
-**ORCA cells:** none change (the verbs are the ORCA `actions` the code already has; the table of
-each type × each action is task 6, its rows then).
+**ORCA cells:** one row added, OBJ-87 «attesa» (task 8, Q-552 (a): the timings' object, so the
+verbs' table has a row for them); none other changes (the verbs are the ORCA `actions` the code
+already has; the table of each type × each action is task 7).
 **Premises checked:** the § below, each with its file.
 
 ## Why
@@ -344,10 +345,21 @@ door needs no pick — every option writes through the Writer; only how the undo
   the whole file. The count leaves it out, as at the start (it was `core/convert`); the move of 13
   Dec dropped that only by accident (the «+4 since» above). Undo: drop `LOADER` from the count and
   make `replaceFile` a verb over the Writer.
-- Task 8: the timing (`measures/timings.ts`) **not moved**: through the door its beacon writes in 4
-  statements against its floor's bound of 2 (`route:/api/tempi`, bound `beacon-write` P2), two
-  numbers pulling apart (floors.md 7), and its verbs' table row needs an ORCA object with no name of
-  his — Q-552. Undo: n/a.
+- Task 8: the timing was first left out — through the door its beacon writes in 4 statements
+  against its floor's bound of 2, two numbers pulling apart (floors.md 7) — then moved by his
+  Q-552 (a) (15 Dec): `recordTimings` a verb, its floor row «his choice». Undo: `git revert` of
+  its commit.
+- Task 8 (Q-552 (a)): the ORCA row is OBJ-87 «attesa» (entry, measurement, no registry key), the
+  name Claude's until he gives one. Undo: rename the cell.
+- Task 8 (Q-552 (a)): the bound `beacon-write` stays 2 statements: P2 now says the batch is one
+  statement even with step 6's outbox row (a CTE writes both), the door's BEGIN and COMMIT being
+  this design's, not the bound's; the row's gap is his choice, not a higher bound. Undo: P2 as it
+  was in `floors.json`.
+- Task 8 (Q-552 (a)): `timings` is in the export but not in the loader's `V2_TABLES` (an older
+  file has none). So the export's list is named once, `OWNED_TABLES` (`account/export.ts`), and the
+  Writer and `ownerTables` read it, not `V2_TABLES`: every property test now also compares
+  `timings`. Chosen over adding `timings` to `V2_TABLES`, which would change what the loader
+  replaces. Undo: `git revert`, or `timings` into `V2_TABLES` with the loader's old-file case.
 - Task 8: the old Piano's 22 stay (this proposal's «Not in this change»); `saveDayToStep` (6 of
   them, only its test calls it) is not cut alone: MOD-31's «Today:» names it under the model «Out»
   since 13 Dec, deleted whole with `plans/` in step 8. Undo: n/a.

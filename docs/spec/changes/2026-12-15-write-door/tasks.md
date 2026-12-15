@@ -364,7 +364,7 @@ sample equal, no test edited, the counts in the commit (`condense.py`: writes ou
    not seen: shown first, Q-263 (a)); (b) nothing decided is touched (PAT-101's row, its order:
    words, then «?», then the bin); (c) nothing leaves his screen; (d) one action added,
    `saveToLibrary`, unmeasured (118 of 121; its statements above).
-8. [ ] The loader and the timing; writes outside the door → 0; the full replay; archive.
+8. [x] The loader and the timing; writes outside the door → 0; the full replay; archive.
    **Built 15 Dec (ap):** **the count made exact** (`scripts/condense.py`). «Writes in core outside
    the door» matched `.insert(`, `.update(` and `.delete(` anywhere, so a Map's or a Set's `delete`
    and a hash's `update` counted as writes: 6 of the 32 (`food/brands.ts` 2, `food/catalog.ts` 1,
@@ -384,11 +384,29 @@ sample equal, no test edited, the counts in the commit (`condense.py`: writes ou
    loader writing: counted 6. The old pattern counts 7, and so does the loader's exemption dropped
    (both mutants fail it). guards 24 of 24; `check.py` 0 ERROR. `condense.py`: writes outside the
    door **32 → 23** (saved; server actions 115 and 7b's sizes saved with it, said there).
-   **Left, each with why:** the timing (`measures/timings.ts`, 1): through the door its beacon writes
-   in 4 statements against its floor's bound of 2 (`route:/api/tempi`, bound `beacon-write` P2 «the
-   batch is one statement»; the door opens a transaction), two numbers pulling apart (floors.md 7:
-   his choice), and the verbs' table needs an ORCA object for it with no name of his: Q-552.
-   The old Piano's `plans/` (22: `blocks.ts` 4, `cycles-repo.ts` 8, `day-changes.ts` 4, `day-type.ts`
+   **The timing, by his Q-552 (a) (15 Dec):** first left out (through the door its beacon writes in
+   4 statements against its floor's bound of 2: floors.md 7, his choice), then built.
+   `recordTimings` is a verb (`measures/timings.ts`, `MEASURE_VERBS` in `all.ts`): the batch,
+   at most `MAX`, through `w.add`; the old function a one-line `call` (an empty batch still opens
+   nothing); `/api/tempi` unchanged. The verbs' table row is `log` on OBJ-87 «attesa», a new ORCA
+   object (the name Claude's until he gives one). `timings` is in the export but not in the loader's
+   `V2_TABLES`, so the export's list is named once, `OWNED_TABLES`: the Writer and `ownerTables` read
+   it, and every property test now compares `timings` too. **Proof:** `verbs/timings.db.test.ts` —
+   60 seeded batches (0–6 timings, bad ones among them: a kind, a time, an address, a batch past
+   `MAX`) over batches earlier runs kept: do then `revert` = every owned table as before; refused
+   = nothing written; the command parsed again from its JSON = the same input; the other person,
+   with timings of his own, untouched; runs that wrote 38 of 60; a bad input refused with nothing
+   written; the old function writes one row for its owner, none for an empty batch. A mutant
+   inserting past the Writer fails it. One line of the «every verb's name» test widened
+   (`+ MEASURE_VERBS.length`; no assertion removed). **Cost** (`LIFEOS/review/2026-12-15/door8/`,
+   PGlite, a 20-row batch): the write 1 → 3 statements (BEGIN, the insert, COMMIT), median 1,34 →
+   1,96 ms; the route 2 → 4 with the session's read. `floors.json`: `route:/api/tempi` «his choice»
+   (Q-552); the bound stays 2, its P2 now saying the batch is one statement even with step 6's
+   outbox row (a CTE writes both). `condense.py`: **23 → 22**; core's lines 34.524 → 34.545.
+   Related tests 90 files, 689 of 689; typecheck; `next build`. **Replay**
+   `LIFEOS/review/2026-12-15/replay-door8-sample` vs `replay-base`: **118 of 120 equal**, the
+   export but its `timings` and `/cibo/elenco`'s open box (task 3's two); 0 server failures.
+   **Left, with why:** the old Piano's `plans/` (22: `blocks.ts` 4, `cycles-repo.ts` 8, `day-changes.ts` 4, `day-type.ts`
    6): «Not in this change», and task 4's «the old Piano's three go with step 8». Gap `open`: the
    path's step 8 deletes `plans/` whole (MOD-30…36 «Out», 13 Dec). `saveDayToStep` (6 of them, only
    its test calls it) is not cut alone, for the same reason.
@@ -397,8 +415,9 @@ sample equal, no test edited, the counts in the commit (`condense.py`: writes ou
    forecast frozen: **4.997 of 5.001 equal**, 0 server failures, 3.542 s. The 4: the export, whose
    tables are equal but `timings`; and 3 of `/cibo/elenco`'s open boxes, which the base saved while
    loading (`aria-busy`, `k-skel` in the base, none here), the same 4 as step 3's full run.
-   Places: (a) none on screen; (b) nothing decided is touched; (c) nothing leaves his screen; (d) no
-   page or action added or sped (no floor row).
+   Places: (a) none on screen; (b) nothing decided is touched (the timings' route answers as
+   before); (c) nothing leaves his screen; (d) no page or action added; `route:/api/tempi` slower
+   by 2 statements, his choice (Q-552 (a)).
 
 **Owed to step 6** (Q-546 (a), his «yc ap» 15 Dec): a log that changes page carries its undo token in the address
 (`loggedHref`, `_server/undo.ts`); the page drops it on arrival (`DayView.tsx`, `replaceState`), but the request's log

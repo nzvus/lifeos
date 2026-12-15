@@ -2,12 +2,14 @@
  * core/measures/timings.ts — the waits his phone timed (Q-502 (a), ADR-0067, DT-64), checked and
  * written for their owner only. A batch comes from the phone's script (`/api/tempi`): anything
  * not a timing is dropped, never written; at most `MAX` a batch.
+ * Written through the door like every write (PAT-24, Q-552 (a)): `recordTimingsVerb`.
  */
 import { z } from "zod";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { TIMING_DEVICES, TIMING_KINDS } from "../db/schema/measures";
 import type { Owner } from "../identity/owner";
+import { call, defineVerb } from "../verbs/door";
 
 export const MAX = 200;
 
@@ -32,18 +34,26 @@ export function parseTimings(body: unknown): Timing[] {
   return out;
 }
 
+/** A batch of timings, at most `MAX`, through the door (PAT-24; Q-552 (a)). */
+export const recordTimingsVerb = defineVerb({
+  name: "recordTimings",
+  input: z.array(timing).max(MAX),
+  write: async (w, list) =>
+    (
+      await w.add(
+        s.timings,
+        list.map((t) => ({
+          at: new Date(t.at),
+          kind: t.kind,
+          path: t.path,
+          ms: t.ms,
+          bytes: t.bytes,
+          device: t.device,
+        })),
+      )
+    ).length,
+});
+
 export async function recordTimings(db: Db, owner: Owner, list: readonly Timing[]) {
-  if (list.length === 0) return 0;
-  await db.insert(s.timings).values(
-    list.map((t) => ({
-      userId: owner.id,
-      at: new Date(t.at),
-      kind: t.kind,
-      path: t.path,
-      ms: t.ms,
-      bytes: t.bytes,
-      device: t.device,
-    })),
-  );
-  return list.length;
+  return list.length === 0 ? 0 : call(db, owner, recordTimingsVerb, list);
 }

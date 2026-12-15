@@ -5,7 +5,7 @@
     "page-unchanged": "For any design. P1: a right page must learn whether anything it reads was written since it was built: one answer from the database (91 B on the wire, W-183 case 1; its ms not measured yet). P2: when nothing was, the page built last time is the answer: no compute. P3: a browser that still holds the page lacks nothing: 0 B; one that does not lacks what is drawn, once. So: one round trip to the database and 0 B, or the drawn part.",
     "tap-changed": "For any design. P1: the write is one statement. P2: only a piece that reads the written row can differ: only those are computed again. P3: the phone lacks only those pieces. So: one write, the changed pieces computed and sent once — 3,8 to 77 KB by action at the grain of whole pieces (W-185's second measure, `diff.py`), less at the grain of numbers.",
     "box-open": "For any design. P1: an opened box shows its own rows, which the phone does not hold. So: one read of those rows, sent once: a few KB (W-185 row 3).",
-    "beacon-write": "For any design. P1: a batch written for its owner must know who sends it: one read of the session. P2: the batch is one statement. P3: the beacon reads no answer. So: two statements and 0 B back."
+    "beacon-write": "For any design. P1: a batch written for its owner must know who sends it: one read of the session. P2: the batch is written in one statement — from step 6 with its command in the outbox (ADR-0070), still one (a CTE writes both); the door's BEGIN and COMMIT are a design's, not the bound's. P3: the beacon reads no answer. So: two statements and 0 B back."
   },
   "rows": {
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectCreate": {
@@ -612,11 +612,11 @@
       "state": "unmeasured"
     },
     "route:/api/tempi": {
-      "state": "open",
-      "now": "4,2 ms · 0 B back (a 20-row batch, 2.061 B sent)",
+      "state": "his choice",
+      "now": "4 statements (the session's read; BEGIN, the insert, COMMIT: the door, Q-552 (a)) · 0 B back; 13 Dec, 2 statements: 4,2 ms (a 20-row batch, 2.061 B sent)",
       "bound": "beacon-write",
-      "by": "13 Dec, Q-502 (a): `LIFEOS/review/2026-12-13/speed/wt/.tempi-time.mjs` → `t6b/tempi-floor.txt` (a production build, local Postgres, median of 7 after one warm-up)",
-      "next": "count its statements (the session's read and the insert) against the bound's two"
+      "by": "15 Dec, write-door task 8: `LIFEOS/review/2026-12-15/door8/measure.db.test.ts` → `before.json`, `after.json` (PGlite, a 20-row batch: the write 1 → 3 statements, median of 7 after one warm-up 1,34 → 1,96 ms); 13 Dec, Q-502 (a): `LIFEOS/review/2026-12-13/speed/t6b/tempi-floor.txt`",
+      "q": "Q-552"
     },
     "route:/profilo/csv": {
       "state": "unmeasured"

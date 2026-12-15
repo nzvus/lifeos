@@ -10,7 +10,7 @@
 import { and, eq, getTableColumns, type SQL } from "drizzle-orm";
 import { getTableConfig, type PgColumn, type PgTable } from "drizzle-orm/pg-core";
 import type { Db } from "../db/db";
-import { V2_TABLES } from "../account/export-file";
+import { OWNED_TABLES } from "../account/export";
 import { ownedBy, type Owner } from "../identity/owner";
 
 /** A table that holds the owner's rows. */
@@ -21,7 +21,7 @@ export type Change = { table: string; before: Row[]; after: Row[] };
 
 /** The owned tables by their SQL name (a change names its table so). */
 export const TABLES: Map<string, OwnedTable> = new Map(
-  Object.values(V2_TABLES).map((t) => [getTableConfig(t).name, t as OwnedTable]),
+  Object.values(OWNED_TABLES).map((t) => [getTableConfig(t).name, t as OwnedTable]),
 );
 
 /** The table's primary key, as its columns' keys in the row Drizzle answers. */
