@@ -64,7 +64,7 @@ sample equal, no test edited, the counts in the commit (`condense.py`: writes ou
    Places: (a) none on screen; (b) nothing decided is touched; (c) nothing leaves his screen; (d) no
    page or action added or sped: the page rows unchanged (their render path is the same statements);
    `closeDay` and `recomputeTargets` stay unmeasured (+3 and +2 statements above).
-5. [ ] A voce (38). Split by the boss: **5a** the entries storage, **5b** training, things/log, money,
+5. [x] A voce (38). Split by the boss: **5a** the entries storage, **5b** training, things/log, money,
    pantry, movement, activity.
    **5a built 15 Dec (ap):** the 20 writes of `core/entries` are verbs (`ENTRY_VERBS` in `all.ts`), each
    old function a one-line `call` (callers in `shells/web`, `things/log.ts`, `plans/write-day.ts`,
@@ -103,6 +103,38 @@ sample equal, no test edited, the counts in the commit (`condense.py`: writes ou
    Places: (a) none on screen; (b) nothing decided is touched; (c) nothing leaves his screen; (d) no
    page or action added or sped: the actions above gain the statements counted; `addWater`'s row
    (369 ms) not measured again (its write +0 or +1 statement), the others stay unmeasured.
+   **5b built 15 Dec (ap):** the other 15 writes of a voce are verbs (`ENTRY_KIND_VERBS` in `all.ts`),
+   each old function a one-line `call` (callers in `shells/web`, `things/log.ts` unchanged): a
+   session's 9 (`startSession`, `addExercise`, `setExerciseSets`, `setReadiness`, `finishSession`,
+   `reopenSession`, `reorderExercises`, `substituteExercise`, `dropExercise`) in a new
+   `training/session.ts`, re-exported by `write.ts` (621 → 298 lines, the catalog things left for
+   task 6); `logActivity` (`training/activity.ts`), `logTrip` (`movement/routes.ts`),
+   `createMovement` and `updateMovement` (`money`), `logPurchase` and `logCount` (`pantry`).
+   `logThing` and `logEstimate` stay plain functions: no write of their own, each path through one
+   verb (proposal «Decided by Claude»). Times stamped are in the input (`dropExercise`'s `at`).
+   **Proof:** `verbs/entry-kinds.db.test.ts` — each verb on 60 seeded inputs over a person's rows
+   (a session in progress with a set on one exercise, a session done with its minutes and one
+   exercise dropped, a movement, a purchase), the other person's and stray ids among them, a random
+   verb of the list kept every sixth run: do then `revert` = every `V2_TABLES` table as before;
+   refused or thrown = nothing written; the command parsed again from its JSON = the same input;
+   the other person untouched; runs that wrote, of 60: startSession 54, addExercise 47,
+   setExerciseSets 16, setReadiness 29, finishSession 46, reopenSession 22, reorderExercises 13,
+   substituteExercise 23, dropExercise 30, logActivity 54, logTrip 41, createMovement 40,
+   updateMovement 32, logPurchase 54, logCount 54 (the test asks > 5); a bad input refused with
+   nothing written, each verb; `finishSession` leaves the exercise with a set done, the other
+   skipped. A mutant of `reopenSession` deleting its minutes past the Writer fails it. One line of
+   the «every verb's name» test widened to `ENTRY_KIND_VERBS` (no assertion removed). Full `npm test`
+   1.705 of 1.705, the kit's 510 of 510; cpd 387 → 376 (saved). `condense.py`: **118 → 94**
+   (the 2 left in `movement/routes.ts` are `createRoute`, a catalog thing).
+   **Cost** (statements per call, PGlite, `LIFEOS/review/2026-12-15/door5b/`): «Inizia» (`startSession`,
+   3 exercises) 9 → 9; readiness 4 → 5; «Fine» (`finishSession`) 6 → 10 (the Writer's reads, the
+   exercises in two changes); «Spesa» (`createMovement`) 4 → 4; «Comprato» (`logPurchase`) 5 → 5 —
+   writes only, on a tap; no page render changes.
+   **Replay** `LIFEOS/review/2026-12-15/replay-door5b-sample` vs `replay-base`: **118 of 120 equal** — the export
+   but its `timings` (its tables equal), and `/cibo/elenco`'s open box (task 3's two). 0 server failures.
+   Places: (a) none on screen; (b) nothing decided is touched; (c) nothing leaves his screen; (d) no
+   page or action added or sped: the actions above gain the statements counted, the palestra's and
+   the spesa's actions stay unmeasured.
 6. [ ] A catalog thing (39), `act` and `undo` folded into the door; «Annulla» everywhere = `revert` (Q-544 (a)).
 7. [ ] The verbs' table: each type × each action from the registry (the backlog through the path, 3);
    «Nell'Elenco» on every food voce as one verb by its kind (Q-263 (a)), its button in step 7.

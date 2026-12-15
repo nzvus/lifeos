@@ -24,7 +24,7 @@
   },
   "hands": {
     "compares with a kind's name": 24,
-    "writes in core outside the door": 118,
+    "writes in core outside the door": 94,
     "set… functions in core": 29,
     "server actions": 117,
     "comment lines of history": 1117,
@@ -33,11 +33,11 @@
   "size": {
     "lines app": 16828,
     "lines features": 26372,
-    "lines core": 33452,
+    "lines core": 33588,
     "lines i18n": 2032,
     "lines kit": 20981,
-    "comment bytes": 848207,
+    "comment bytes": 850043,
     "lines css": 15073,
-    "lines in all": 114738
+    "lines in all": 114874
   }
 }

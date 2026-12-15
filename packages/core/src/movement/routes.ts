@@ -14,6 +14,10 @@ import { instantAt, localParts, type DayClock, type IsoDate } from "../engines/t
 import type { Life } from "../catalog/disused";
 import { lifeFrom, readItemUses } from "../catalog/uses";
 import { ownedBy, type Owner } from "../identity/owner";
+import { z } from "zod";
+import { time } from "../entries/inputs";
+import { isoDay } from "../kinds/recurrence";
+import { call, defineVerb } from "../verbs/door";
 
 export const MODES = ["walk", "run", "bike", "bus", "train", "car", "mixed"] as const;
 export type Mode = (typeof MODES)[number];
@@ -200,8 +204,58 @@ export function tripEnd(o: {
   return instantAt(o.day, localParts(o.now, o.clock.timeZone).minute, o.clock);
 }
 
-/** Logs a trip along a route, ending at `end` and lasting `minutes`; its id. */
-export async function logTrip(
+/**
+ * Logs a trip along a route, ending at `end` and lasting `minutes`, the route's values copied
+ * (a snapshot, ADR-0007); its id. A verb through the door (PAT-24): its start is worked out
+ * from `end`, so a command replays the same rows.
+ */
+export const logTripVerb = defineVerb({
+  name: "logTrip",
+  input: z.object({
+    route: z.object({
+      id: z.string(),
+      mode: z.enum(MODES),
+      distanceKm: z.number().nullable(),
+      walkingM: z.number().nullable(),
+    }),
+    day: isoDay,
+    end: time,
+    minutes: z.number(),
+    status: z.enum(["done", "planned"]),
+  }),
+  write: async (w, { route, day, end, minutes, status }) => {
+    const [row] = await w.add(entries, [
+      {
+        kind: "trip",
+        day,
+        status,
+        startAt: new Date(end.getTime() - minutes * 60_000),
+        endAt: end,
+        itemId: route.id,
+        source: "typed",
+      },
+    ]);
+    const vals: { field: string; num?: string; text?: string }[] = [
+      { field: "mode", text: route.mode },
+    ];
+    if (route.distanceKm !== null)
+      vals.push({ field: "distanceKm", num: String(route.distanceKm) });
+    if (route.walkingM !== null)
+      vals.push({ field: "walkingM", num: String(route.walkingM) });
+    await w.add(
+      entryValues,
+      vals.map((x) => ({
+        entryId: row!.id,
+        field: x.field,
+        num: x.num ?? null,
+        text: x.text ?? null,
+      })),
+    );
+    return row!.id;
+  },
+});
+
+export function logTrip(
   db: Db,
   owner: Owner,
   route: Route,
@@ -211,36 +265,12 @@ export async function logTrip(
   /** Planned on a day to come (Q-440 (a)). */
   status: "done" | "planned" = "done",
 ): Promise<string> {
-  return db.transaction(async (tx) => {
-    const [row] = await tx
-      .insert(entries)
-      .values({
-        userId: owner.id,
-        kind: "trip",
-        day,
-        status,
-        startAt: new Date(end.getTime() - minutes * 60_000),
-        endAt: end,
-        itemId: route.id,
-        source: "typed",
-      })
-      .returning({ id: entries.id });
-    const vals: { field: string; num?: string; text?: string }[] = [
-      { field: "mode", text: route.mode },
-    ];
-    if (route.distanceKm !== null)
-      vals.push({ field: "distanceKm", num: String(route.distanceKm) });
-    if (route.walkingM !== null)
-      vals.push({ field: "walkingM", num: String(route.walkingM) });
-    await tx.insert(entryValues).values(
-      vals.map((x) => ({
-        userId: owner.id,
-        entryId: row!.id,
-        field: x.field,
-        num: x.num ?? null,
-        text: x.text ?? null,
-      })),
-    );
-    return row!.id;
+  const { id, mode, distanceKm, walkingM } = route;
+  return call(db, owner, logTripVerb, {
+    route: { id, mode, distanceKm, walkingM },
+    day,
+    end,
+    minutes,
+    status,
   });
 }

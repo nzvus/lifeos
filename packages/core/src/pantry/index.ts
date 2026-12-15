@@ -8,6 +8,7 @@
  * transfer, and a food never bought has no stock to show (§8.5).
  */
 import { and, eq, gte, inArray, isNull, lte } from "drizzle-orm";
+import { z } from "zod";
 import type { Db } from "../db/db";
 import {
   catalogItems,
@@ -23,6 +24,9 @@ import { stockOf, toBuy, type Stock, type StockEvent } from "./stock";
 import { EATEN_KINDS } from "../kinds";
 import { isLevelsRoot } from "../kinds/traits";
 import { entriesOf } from "../kinds/signals";
+import { isoDay } from "../kinds/recurrence";
+import { time } from "../entries/inputs";
+import { call, defineVerb } from "../verbs/door";
 
 /** OBJ-86 (Q-542 (a)): its entries; a purchase brings some in, a count sets it. */
 const STOCK = entriesOf("food_stock");
@@ -270,8 +274,53 @@ export async function readPantry(
   );
 }
 
+/** What a purchase or a count writes: an entry «of» the owner's item, at `at`, with its values. */
+const stockEvent = z.object({
+  itemId: z.string(),
+  day: isoDay,
+  at: time,
+  vals: z.array(
+    z.object({
+      field: z.string(),
+      num: z.string().optional(),
+      text: z.string().optional(),
+    }),
+  ),
+});
+
+/** One verb per kind (PAT-24): a purchase brings some in, a count sets it (OBJ-86). */
+const eventVerb = (name: string, kind: "purchase" | "stock_count") =>
+  defineVerb({
+    name,
+    input: stockEvent,
+    write: async (w, { itemId, day, at, vals }) => {
+      // The item must be the owner's: another person's id writes nothing.
+      const [mine] = await w.db
+        .select({ id: catalogItems.id })
+        .from(catalogItems)
+        .where(and(ownedBy(catalogItems, w.owner), eq(catalogItems.id, itemId)));
+      if (!mine) throw new Error("not found");
+      const [row] = await w.add(entries, [
+        { kind, day, status: "done", startAt: at, itemId, source: "typed" },
+      ]);
+      await w.add(
+        entryValues,
+        vals.map((v) => ({
+          entryId: row!.id,
+          field: v.field,
+          num: v.num ?? null,
+          text: v.text ?? null,
+        })),
+      );
+      return row!.id;
+    },
+  });
+
+export const logPurchaseVerb = eventVerb("logPurchase", "purchase");
+export const logCountVerb = eventVerb("logCount", "stock_count");
+
 /** «Comprato»: a purchase «of» a food, product or format, with what it brought in. */
-export async function logPurchase(
+export function logPurchase(
   db: Db,
   owner: Owner,
   p: {
@@ -284,64 +333,31 @@ export async function logPurchase(
     shop: string | null;
   },
 ): Promise<string> {
-  return writeEvent(db, owner, "purchase", p.itemId, p.day, p.at, [
-    { field: "quantity", num: p.quantity },
-    ...(p.packages ? [{ field: "packages", num: p.packages }] : []),
-    ...(p.priceCents !== null
-      ? [{ field: "priceCents", num: String(p.priceCents) }]
-      : []),
-    ...(p.shop ? [{ field: "shop", text: p.shop }] : []),
-  ]);
+  return call(db, owner, logPurchaseVerb, {
+    itemId: p.itemId,
+    day: p.day,
+    at: p.at,
+    vals: [
+      { field: "quantity", num: p.quantity },
+      ...(p.packages ? [{ field: "packages", num: p.packages }] : []),
+      ...(p.priceCents !== null
+        ? [{ field: "priceCents", num: String(p.priceCents) }]
+        : []),
+      ...(p.shop ? [{ field: "shop", text: p.shop }] : []),
+    ],
+  });
 }
 
 /** «Ne ho…»: what is at home now of a food; it replaces the books from this moment. */
-export async function logCount(
+export function logCount(
   db: Db,
   owner: Owner,
   p: { foodId: string; day: IsoDate; at: Date; quantity: string },
 ): Promise<string> {
-  return writeEvent(db, owner, "stock_count", p.foodId, p.day, p.at, [
-    { field: "quantity", num: p.quantity },
-  ]);
-}
-
-async function writeEvent(
-  db: Db,
-  owner: Owner,
-  kind: "purchase" | "stock_count",
-  itemId: string,
-  day: IsoDate,
-  at: Date,
-  vals: { field: string; num?: string; text?: string }[],
-): Promise<string> {
-  return db.transaction(async (tx) => {
-    // The item must be the owner's: another person's id writes nothing.
-    const [mine] = await tx
-      .select({ id: catalogItems.id })
-      .from(catalogItems)
-      .where(and(ownedBy(catalogItems, owner), eq(catalogItems.id, itemId)));
-    if (!mine) throw new Error("not found");
-    const [row] = await tx
-      .insert(entries)
-      .values({
-        userId: owner.id,
-        kind,
-        day,
-        status: "done",
-        startAt: at,
-        itemId,
-        source: "typed",
-      })
-      .returning({ id: entries.id });
-    await tx.insert(entryValues).values(
-      vals.map((v) => ({
-        userId: owner.id,
-        entryId: row!.id,
-        field: v.field,
-        num: v.num ?? null,
-        text: v.text ?? null,
-      })),
-    );
-    return row!.id;
+  return call(db, owner, logCountVerb, {
+    itemId: p.foodId,
+    day: p.day,
+    at: p.at,
+    vals: [{ field: "quantity", num: p.quantity }],
   });
 }

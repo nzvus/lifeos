@@ -7,11 +7,13 @@
  * minutes; an exercise with sets is done, one without is skipped. A finished
  * session can be reopened: it is in progress again. Every write is ownedBy the owner and checks the
  * entry it touches is the right kind, live and theirs.
+ * The session's and the serie's writes are verbs through the door (PAT-24), in `session.ts` and
+ * `sets.ts`, re-exported here; the catalog things' writes (an exercise, a routine) are here.
  * A ticked set is `done`; a set that is not (a planned one from an import)
  * is left out by every read of what he did.
  */
 import { EQUIPMENT, type Sides } from "../engines/training/equipment";
-import { and, count, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Db } from "../db/db";
 import {
   catalogItems,
@@ -19,10 +21,8 @@ import {
   catalogValues,
   entries,
   entryValues,
-  trainingSets,
 } from "../db/schema";
 import type { GuideKey } from "../engines/training";
-import type { IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 
 export * from "./set-input";
@@ -51,158 +51,18 @@ export async function liveEntry(db: Db | Tx, owner: Owner, id: string, kind: str
   return row ?? null;
 }
 
-async function setValue(
-  tx: Tx,
-  owner: Owner,
-  entryId: string,
-  field: string,
-  num: string,
-) {
-  await tx
-    .insert(entryValues)
-    .values({ userId: owner.id, entryId, field, num })
-    .onConflictDoUpdate({
-      target: [entryValues.entryId, entryValues.field],
-      set: { num },
-    });
-}
-
-/** Starts a session on `day` at `startAt` with these exercises in order; returns its id. One
- *  planned on a day to come may have no time (`startAt` null; Q-440 (a), MOD-15). */
-export async function startSession(
-  db: Db,
-  owner: Owner,
-  p: {
-    day: IsoDate;
-    startAt: Date | null;
-    routineId: string | null;
-    exerciseIds: readonly string[];
-  },
-): Promise<string> {
-  return db.transaction(async (tx) => {
-    const [s] = await tx
-      .insert(entries)
-      .values({
-        userId: owner.id,
-        kind: "session",
-        day: p.day,
-        status: "planned",
-        startAt: p.startAt,
-        itemId: p.routineId,
-        source: "typed",
-      })
-      .returning({ id: entries.id });
-    for (const [position, exerciseId] of p.exerciseIds.entries())
-      await addChild(tx, owner, s!.id, p.day, exerciseId, position);
-    return s!.id;
-  });
-}
-
-async function addChild(
-  tx: Tx,
-  owner: Owner,
-  sessionId: string,
-  day: IsoDate,
-  exerciseId: string,
-  position: number,
-) {
-  const [x] = await tx
-    .insert(entries)
-    .values({
-      userId: owner.id,
-      kind: "session_exercise",
-      day,
-      status: "planned",
-      parentId: sessionId,
-      itemId: exerciseId,
-      source: "typed",
-    })
-    .returning({ id: entries.id });
-  await setValue(tx, owner, x!.id, "position", String(position));
-  return x!.id;
-}
-
-/** Adds an exercise at the end of a live session; its entry id, or null. */
-export async function addExercise(
-  db: Db,
-  owner: Owner,
-  sessionId: string,
-  exerciseId: string,
-): Promise<string | null> {
-  return db.transaction(async (tx) => {
-    const s = await liveEntry(tx, owner, sessionId, "session");
-    if (!s) return null;
-    const [n] = await tx
-      .select({ n: count() })
-      .from(entries)
-      .where(
-        and(
-          ownedBy(entries, owner),
-          eq(entries.parentId, sessionId),
-          isNull(entries.deletedAt),
-        ),
-      );
-    return addChild(tx, owner, sessionId, s.day, exerciseId, n!.n);
-  });
-}
-
 export { changeSet, removeSet, saveSet } from "./sets";
-
-/** How many set he does today of a session's exercise (1–10, Q-379 (a)); null: the proposed ones. */
-export async function setExerciseSets(
-  db: Db,
-  owner: Owner,
-  exerciseEntryId: string,
-  value: number | null,
-): Promise<boolean> {
-  const x = await liveEntry(db, owner, exerciseEntryId, "session_exercise");
-  if (!x) return false;
-  if (value === null) {
-    await db
-      .delete(entryValues)
-      .where(
-        and(
-          ownedBy(entryValues, owner),
-          eq(entryValues.entryId, exerciseEntryId),
-          eq(entryValues.field, "sets"),
-        ),
-      );
-    return true;
-  }
-  if (!Number.isInteger(value) || value < 1 || value > 10) return false;
-  await db.transaction((tx) =>
-    setValue(tx, owner, exerciseEntryId, "sets", String(value)),
-  );
-  return true;
-}
-
-/** How ready the person feels at the start (1–5), on the session; null clears it. */
-export async function setReadiness(
-  db: Db,
-  owner: Owner,
-  sessionId: string,
-  value: number | null,
-): Promise<boolean> {
-  const s = await liveEntry(db, owner, sessionId, "session");
-  if (!s) return false;
-  if (value === null) {
-    await db
-      .delete(entryValues)
-      .where(
-        and(
-          ownedBy(entryValues, owner),
-          eq(entryValues.entryId, sessionId),
-          eq(entryValues.field, "readiness"),
-        ),
-      );
-    return true;
-  }
-  if (!Number.isInteger(value) || value < 1 || value > 5) return false;
-  await db.transaction((tx) =>
-    setValue(tx, owner, sessionId, "readiness", String(value)),
-  );
-  return true;
-}
+export {
+  addExercise,
+  dropExercise,
+  finishSession,
+  reopenSession,
+  reorderExercises,
+  setExerciseSets,
+  setReadiness,
+  startSession,
+  substituteExercise,
+} from "./session";
 
 /** An exercise's own rest and setup delay in seconds (null: learnt / the default; a field
  * left out is not touched — the gym changes the rest alone, TR-07). */
@@ -257,81 +117,6 @@ export async function saveExerciseSettings(
     }
   });
   return true;
-}
-
-/** Ends a live session at `endAt`: it and its exercises are done, with its minutes. */
-export async function finishSession(
-  db: Db,
-  owner: Owner,
-  sessionId: string,
-  endAt: Date,
-): Promise<boolean> {
-  return db.transaction(async (tx) => {
-    const s = await liveEntry(tx, owner, sessionId, "session");
-    if (!s) return false;
-    const start = s.startAt && s.startAt < endAt ? s.startAt : null;
-    await tx
-      .update(entries)
-      .set({ status: "done", ...(start ? { endAt } : {}) })
-      .where(and(ownedBy(entries, owner), eq(entries.id, sessionId)));
-    // An exercise with no set was not done: skipped, so «last time» never points at it.
-    const hasSets = sql`exists (select 1 from ${trainingSets} where ${trainingSets.entryId} = ${entries.id})`;
-    await tx
-      .update(entries)
-      .set({ status: sql`case when ${hasSets} then 'done' else 'skipped' end` })
-      .where(
-        and(
-          ownedBy(entries, owner),
-          eq(entries.parentId, sessionId),
-          isNull(entries.deletedAt),
-        ),
-      );
-    if (start)
-      await setValue(
-        tx,
-        owner,
-        sessionId,
-        "durationMin",
-        String(Math.round((endAt.getTime() - start.getTime()) / 60_000)),
-      );
-    return true;
-  });
-}
-
-/** «Riprendi»: a finished session is in progress again — no end, no minutes, its exercises open. */
-export async function reopenSession(
-  db: Db,
-  owner: Owner,
-  sessionId: string,
-): Promise<boolean> {
-  return db.transaction(async (tx) => {
-    const s = await liveEntry(tx, owner, sessionId, "session");
-    if (!s || s.status !== "done") return false;
-    await tx
-      .update(entries)
-      .set({ status: "planned", endAt: null })
-      .where(and(ownedBy(entries, owner), eq(entries.id, sessionId)));
-    await tx
-      .update(entries)
-      .set({ status: "planned" })
-      .where(
-        and(
-          ownedBy(entries, owner),
-          eq(entries.parentId, sessionId),
-          isNull(entries.deletedAt),
-        ),
-      );
-    await tx
-      .delete(entryValues)
-      .where(
-        and(
-          ownedBy(entryValues, owner),
-          eq(entryValues.entryId, sessionId),
-          eq(entryValues.field, "durationMin"),
-        ),
-      );
-    return true;
-  });
 }
 
 export { EQUIPMENT };
@@ -510,112 +295,4 @@ export async function setRoutineExercises(
     await writeRoutineParts(tx as unknown as Db, owner, routineId, order);
     return "ok";
   });
-}
-
-/**
- * A live session's exercises in a new order (session.md §5.2: «Fai dopo»,
- * and its «Annulla»): positions 0… as given. Every id must be a live exercise
- * of the session; false otherwise, and nothing changes.
- */
-export async function reorderExercises(
-  db: Db,
-  owner: Owner,
-  sessionId: string,
-  entryIds: readonly string[],
-): Promise<boolean> {
-  return db.transaction(async (tx) => {
-    const s = await liveEntry(tx, owner, sessionId, "session");
-    if (!s) return false;
-    const kids = await tx
-      .select({ id: entries.id })
-      .from(entries)
-      .where(
-        and(
-          ownedBy(entries, owner),
-          eq(entries.parentId, sessionId),
-          isNull(entries.deletedAt),
-        ),
-      );
-    const live = new Set(kids.map((k) => k.id));
-    if (entryIds.length !== live.size || !entryIds.every((id) => live.has(id)))
-      return false;
-    for (const [i, id] of entryIds.entries())
-      await setValue(tx, owner, id, "position", String(i));
-    return true;
-  });
-}
-
-/**
- * «Cambia» (session.md §5.2, a machine taken): an exercise not begun becomes
- * another of the person's exercises, at the same place. Its id before, for
- * «Annulla»; null if it has sets, is not this owner's, or the exercise is not.
- */
-export async function substituteExercise(
-  db: Db,
-  owner: Owner,
-  entryId: string,
-  exerciseId: string,
-): Promise<string | null> {
-  return db.transaction(async (tx) => {
-    const [x] = await tx
-      .select({ itemId: entries.itemId })
-      .from(entries)
-      .where(
-        and(
-          ownedBy(entries, owner),
-          eq(entries.id, entryId),
-          eq(entries.kind, "session_exercise"),
-          isNull(entries.deletedAt),
-        ),
-      );
-    if (!x) return null;
-    const [sets] = await tx
-      .select({ n: count() })
-      .from(trainingSets)
-      .where(and(ownedBy(trainingSets, owner), eq(trainingSets.entryId, entryId)));
-    if (sets!.n > 0) return null;
-    const [ex] = await tx
-      .select({ id: catalogItems.id })
-      .from(catalogItems)
-      .where(
-        and(
-          ownedBy(catalogItems, owner),
-          eq(catalogItems.id, exerciseId),
-          eq(catalogItems.catalog, "exercise"),
-          isNull(catalogItems.deletedAt),
-        ),
-      );
-    if (!ex) return null;
-    await tx
-      .update(entries)
-      .set({ itemId: exerciseId })
-      .where(and(ownedBy(entries, owner), eq(entries.id, entryId)));
-    return x.itemId;
-  });
-}
-
-/**
- * «Togli» an exercise from a session (Q-417 (a), W-129 (17)), or put it back: the exercise
- * leaves with its set — they stay stored on it, nothing is deleted — and comes back whole.
- * False when it is not his, not a session's exercise, or already so.
- */
-export async function dropExercise(
-  db: Db,
-  owner: Owner,
-  entryId: string,
-  drop: boolean,
-): Promise<boolean> {
-  const rows = await db
-    .update(entries)
-    .set({ deletedAt: drop ? new Date() : null })
-    .where(
-      and(
-        ownedBy(entries, owner),
-        eq(entries.id, entryId),
-        eq(entries.kind, "session_exercise"),
-        drop ? isNull(entries.deletedAt) : isNotNull(entries.deletedAt),
-      ),
-    )
-    .returning({ id: entries.id });
-  return rows.length > 0;
 }

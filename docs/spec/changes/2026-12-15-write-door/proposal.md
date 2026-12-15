@@ -134,3 +134,21 @@ door needs no pick — every option writes through the Writer; only how the undo
   keeps its own copies (no test edited beyond the names line), folded in task 6. `time`
   (`z.coerce.date()`) in `entries/inputs.ts` is a second copy of `training/sets.ts`'s, folded then too.
   Undo: git.
+- Task 5b: `logThing` and `logEstimate` (`things/log.ts`) are not verbs: they read and judge
+  before the door (the registry, his last values, the clock, his foods) and each path then writes
+  through exactly one verb (`createEntry`, `setEntryNum`, `startSession`, `logActivity`,
+  `logTrip`) — one transaction, one command, as task 4's E4. They had no write of their own.
+  Undo: a `logThing` verb with the Writer handed down every helper.
+- Task 5b: a session's 9 writes in a new `training/session.ts`, re-exported by `write.ts`
+  (621 → 298 lines; it keeps the catalog things, task 6). `ENTRY_KIND_VERBS` in `all.ts` (the
+  name check refuses the Italian «voce» in code). Undo: git.
+- Task 5b: `dropExercise`'s time is in its input (`at`); the old function stamps now. A value
+  not a whole 1–10 (sets) or 1–5 (readiness) stops in the old function, answering `false` as
+  before, without the entry's read it did first. Undo: git.
+- Task 5b: `finishSession` sets its exercises done or skipped in two changes (with a set,
+  without), not one `UPDATE … CASE`: each through the Writer, the outer row named by hand in the
+  subquery. Undo: git.
+- Task 5b: the pantry's `logPurchase` and `logCount` are one verb each over the values as rows
+  (`vals`), the old functions build them; a stranger's item still throws «not found», nothing
+  written. `logTrip`'s input is the four fields of the route it copies, not the whole route.
+  Undo: git.

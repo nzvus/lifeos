@@ -36,6 +36,21 @@ import {
   setEntryNoteVerb,
   updateEntryVerb,
 } from "../entries/write";
+import { createMovementVerb, updateMovementVerb } from "../money";
+import { logTripVerb } from "../movement/routes";
+import { logCountVerb, logPurchaseVerb } from "../pantry";
+import { logActivityVerb } from "../training/activity";
+import {
+  addExerciseVerb,
+  dropExerciseVerb,
+  finishSessionVerb,
+  reopenSessionVerb,
+  reorderExercisesVerb,
+  setExerciseSetsVerb,
+  setReadinessVerb,
+  startSessionVerb,
+  substituteExerciseVerb,
+} from "../training/session";
 import type { Verb } from "./door";
 
 /** The settings (one row per person). */
@@ -90,9 +105,27 @@ export const ENTRY_VERBS = [
   setEstimateNumVerb,
 ] as const;
 
+/** A voce of its own storage: a session and its exercises, an activity, a trip, money, pantry. */
+export const ENTRY_KIND_VERBS = [
+  startSessionVerb,
+  addExerciseVerb,
+  setExerciseSetsVerb,
+  setReadinessVerb,
+  finishSessionVerb,
+  reopenSessionVerb,
+  reorderExercisesVerb,
+  substituteExerciseVerb,
+  dropExerciseVerb,
+  logActivityVerb,
+  logTripVerb,
+  createMovementVerb,
+  updateMovementVerb,
+  logPurchaseVerb,
+  logCountVerb,
+] as const;
+
 export const VERBS: ReadonlyMap<string, Verb<never, unknown>> = new Map(
-  [...SETTING_VERBS, ...SET_VERBS, ...DAY_VERBS, ...ENTRY_VERBS].map((v) => [
-    v.name,
-    v as unknown as Verb<never, unknown>,
-  ]),
+  [...SETTING_VERBS, ...SET_VERBS, ...DAY_VERBS, ...ENTRY_VERBS, ...ENTRY_KIND_VERBS].map(
+    (v) => [v.name, v as unknown as Verb<never, unknown>],
+  ),
 );

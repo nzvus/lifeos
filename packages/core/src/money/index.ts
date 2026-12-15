@@ -1,15 +1,19 @@
 /**
  * core/money — the person's money (V-11): a movement is an entry of kind
  * `movement` with its exact signed cents (spending < 0) in `money_movements`,
- * written together in one transaction; its category is a `money_category`
+ * written together by one verb through the door (PAT-24); its category is a `money_category`
  * catalog item (v1's, carried by the converter). `checkAmount` reads what is
  * typed («12,50», «12.5», «-3»). Every read and write is the owner's.
  */
 import { and, eq, gte, inArray, isNull, lte } from "drizzle-orm";
+import { z } from "zod";
 import type { Db } from "../db/db";
 import { catalogItems, catalogValues, entries, moneyMovements } from "../db/schema";
 import type { IsoDate } from "../engines/time";
+import { time } from "../entries/inputs";
 import { ownedBy, type Owner } from "../identity/owner";
+import { isoDay } from "../kinds/recurrence";
+import { call, defineVerb } from "../verbs/door";
 
 export type Category = {
   id: string;
@@ -74,35 +78,50 @@ export async function readCategories(db: Db, owner: Owner): Promise<Category[]> 
   }));
 }
 
-/** Writes a movement: its entry and its money, together; its id. */
-export async function createMovement(
-  db: Db,
-  owner: Owner,
-  m: Omit<Movement, "id">,
-): Promise<string> {
-  return db.transaction(async (tx) => {
-    const [row] = await tx
-      .insert(entries)
-      .values({
-        userId: owner.id,
+/** A movement as a command carries it (its times as text once sent, ADR-0070). */
+const movement = z.object({
+  startAt: time.nullable(),
+  cents: z.number().int(),
+  categoryId: z.string().nullable(),
+  shop: z.string(),
+  method: z.string().nullable(),
+  note: z.string(),
+});
+
+/** Writes a movement: its entry and its money, together; its id. A verb (PAT-24). */
+export const createMovementVerb = defineVerb({
+  name: "createMovement",
+  input: movement.extend({ day: isoDay }),
+  write: async (w, m) => {
+    const [row] = await w.add(entries, [
+      {
         kind: "movement",
         day: m.day,
         status: "done",
         startAt: m.startAt,
         note: m.note,
         source: "typed",
-      })
-      .returning({ id: entries.id });
-    await tx.insert(moneyMovements).values({
-      entryId: row!.id,
-      userId: owner.id,
-      amountCents: m.cents,
-      categoryId: m.categoryId,
-      shop: m.shop,
-      method: m.method,
-    });
+      },
+    ]);
+    await w.add(moneyMovements, [
+      {
+        entryId: row!.id,
+        amountCents: m.cents,
+        categoryId: m.categoryId,
+        shop: m.shop,
+        method: m.method,
+      },
+    ]);
     return row!.id;
-  });
+  },
+});
+
+export function createMovement(
+  db: Db,
+  owner: Owner,
+  m: Omit<Movement, "id">,
+): Promise<string> {
+  return call(db, owner, createMovementVerb, m);
 }
 
 /** The live movements from `from` to `to`, oldest first. */
@@ -148,35 +167,31 @@ export async function readMovements(
 }
 
 /** Changes a movement (its entry's day stays); false when it is not the owner's live movement. */
-export async function updateMovement(
+export const updateMovementVerb = defineVerb({
+  name: "updateMovement",
+  input: movement.extend({ id: z.string() }),
+  write: async (w, { id, ...m }) => {
+    const done = await w.change(
+      entries,
+      and(eq(entries.id, id), eq(entries.kind, "movement"), isNull(entries.deletedAt))!,
+      { startAt: m.startAt, note: m.note },
+    );
+    if (done.length === 0) return false;
+    await w.change(moneyMovements, eq(moneyMovements.entryId, id), {
+      amountCents: m.cents,
+      categoryId: m.categoryId,
+      shop: m.shop,
+      method: m.method,
+    });
+    return true;
+  },
+});
+
+export function updateMovement(
   db: Db,
   owner: Owner,
   id: string,
   m: Omit<Movement, "id" | "day">,
 ): Promise<boolean> {
-  return db.transaction(async (tx) => {
-    const done = await tx
-      .update(entries)
-      .set({ startAt: m.startAt, note: m.note })
-      .where(
-        and(
-          ownedBy(entries, owner),
-          eq(entries.id, id),
-          eq(entries.kind, "movement"),
-          isNull(entries.deletedAt),
-        ),
-      )
-      .returning({ id: entries.id });
-    if (done.length === 0) return false;
-    await tx
-      .update(moneyMovements)
-      .set({
-        amountCents: m.cents,
-        categoryId: m.categoryId,
-        shop: m.shop,
-        method: m.method,
-      })
-      .where(and(ownedBy(moneyMovements, owner), eq(moneyMovements.entryId, id)));
-    return true;
-  });
+  return call(db, owner, updateMovementVerb, { ...m, id });
 }
