@@ -194,5 +194,7 @@ describe("a log's «Annulla» reverts its token (PAT-21, PAT-60, Q-544 (a))", ()
       expect(wrote, flow).toBeGreaterThan(5);
       expect(await ownerTables(db, b)).toEqual(theirs);
     },
+    // every table read four times a run, 60 runs: the meal and the stima took ~34 s on CI
+    120_000,
   );
 });
