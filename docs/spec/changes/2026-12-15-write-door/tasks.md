@@ -392,7 +392,11 @@ sample equal, no test edited, the counts in the commit (`condense.py`: writes ou
    6): «Not in this change», and task 4's «the old Piano's three go with step 8». Gap `open`: the
    path's step 8 deletes `plans/` whole (MOD-30…36 «Out», 13 Dec). `saveDayToStep` (6 of them, only
    its test calls it) is not cut alone, for the same reason.
-   **Replay** (the whole export, floors.md 5): running.
+   **Replay** (the whole export, floors.md 5; the step's end, all of tasks 1–8 against the base)
+   `LIFEOS/review/2026-12-15/replay-door8-full` vs `replay-base`, on the base's own database, the
+   forecast frozen: **4.997 of 5.001 equal**, 0 server failures, 3.542 s. The 4: the export, whose
+   tables are equal but `timings`; and 3 of `/cibo/elenco`'s open boxes, which the base saved while
+   loading (`aria-busy`, `k-skel` in the base, none here), the same 4 as step 3's full run.
    Places: (a) none on screen; (b) nothing decided is touched; (c) nothing leaves his screen; (d) no
    page or action added or sped (no floor row).
 
