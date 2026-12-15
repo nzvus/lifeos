@@ -56,4 +56,29 @@ describe("the registry, one shape (MOD-01)", () => {
       }).success,
     ).toBe(false);
   });
+
+  it("holds the two slots, declared only (task 4, Q-539 (a)): a field's band, a type's variants", () => {
+    const food = typeOf("food")!;
+    const field = { key: "kcal", type: "number" };
+    expect(
+      typeSchema.safeParse({ ...food, variants: { overrides: ["kcal"] } }).success,
+    ).toBe(true);
+    expect(typeSchema.safeParse({ ...food, variants: { overrides: [] } }).success).toBe(
+      false,
+    );
+    expect(
+      typeSchema.safeParse({ ...food, fields: [{ ...field, band: true }] }).success,
+    ).toBe(true);
+    expect(
+      typeSchema.safeParse({
+        ...food,
+        fields: [{ key: "note", type: "text", band: true }],
+      }).success,
+    ).toBe(false);
+    // nothing declares them yet: nothing stores a band until step 8's migration
+    expect(TYPES.filter((t) => "variants" in t && t.variants)).toEqual([]);
+    expect(
+      TYPES.flatMap((t) => ("fields" in t ? t.fields : [])).filter((f) => f.band),
+    ).toEqual([]);
+  });
 });

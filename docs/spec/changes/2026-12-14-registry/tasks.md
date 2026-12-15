@@ -115,6 +115,13 @@ equal, no test touched, the counts in the commit (`condense.py`, `criteria.py`).
    **Replay** `replay-task3e-sample` vs `replay-base`: **118 of 120 equal**, the same two as task 3d (the
    export's `timings`; the open box saved loading in the base, byte-equal to 3d's). No test edited;
    98 related files 652 of 652 (+3 cases); typecheck 0; lint, cpd 392; `condense.json` saved.
-4. [ ] The slots `variants` and `band`, declared only; a band's low and high stored by step 8's one migration (Q-539 (a)).
+4. [x] The slots `variants` and `band`, declared only; a band's low and high stored by step 8's one migration (Q-539 (a)).
+   **Built 15 Dec (ap):** a field's `band` (`kind.ts` `fieldSchema`: a number, integer or duration only) and
+   an object type's `variants` (`catalog-type.ts`: `{ overrides }`, the values a variant may override, at
+   least one). Claude's picks (git undoes them): `variants` on objects alone (the things he reuses; W-159's
+   pasto, Q-383's porzioni), its keys not checked against `fields` (a food's nutrients are values, not
+   fields); the variants' model stays the study before step 8. `types.test.ts` +1: each slot parses, a
+   wrong one is refused, no type declares either. Dump vs `dump-task3d.json`: equal but the module's export
+   list (`levelOf`, slice 3e). No reader: no replay (nothing a page runs changed). No test edited.
 5. [ ] The old shapes out once no caller reads them; the lint without baseline for type keys;
    MOD-01, MOD-02 merged from the delta; archive; retro.

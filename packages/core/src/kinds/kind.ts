@@ -124,10 +124,20 @@ export const fieldSchema = z
      * never summed — the largest, the last one read, is the day's.
      */
     running: z.boolean().optional(),
+    /**
+     * A slot, declared only (the path's step 3, task 4; Q-539 (a)): its value may be read as a band,
+     * low · high with its source and confidence (MOD-12) — a stima's kcal «350–450» (W-55). The two
+     * columns come with step 8's one migration; until then nothing stores a band.
+     */
+    band: z.boolean().optional(),
   })
   .refine((f) => f.type !== "scale" || f.scale !== undefined, "a scale needs its top")
   .refine((f) => f.type !== "choice" || f.choices !== undefined, "a choice needs choices")
   .refine((f) => f.type !== "ref" || f.catalog !== undefined, "a ref needs its catalog")
+  .refine(
+    (f) => !f.band || ["number", "integer", "duration"].includes(f.type),
+    "a band needs a number",
+  )
   .refine(
     (f) => f.min === undefined || f.max === undefined || f.min <= f.max,
     "min above max",

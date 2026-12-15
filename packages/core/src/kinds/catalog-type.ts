@@ -63,6 +63,12 @@ export const catalogObject = z.object({
     z.object({ rule: z.literal("none") }),
   ]),
   fields: z.array(fieldSchema).default([]),
+  /**
+   * A slot, declared only (the path's step 3, task 4; W-159, Q-383 parked): its things may have
+   * variants, and a variant may override these values (field or value keys). No type declares it
+   * yet; the variants' model is a study before step 8.
+   */
+  variants: z.object({ overrides: z.array(z.string()).min(1) }).optional(),
   /** Its parts: another catalog type with a quantity (a meal's foods, a routine's exercises). */
   lines: z.object({ type: key }).optional(),
   capture: z.enum(["quick", "form", "composer", "timer"]),
