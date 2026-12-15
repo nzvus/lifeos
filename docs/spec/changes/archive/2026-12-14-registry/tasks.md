@@ -138,5 +138,7 @@ equal, no test touched, the counts in the commit (`condense.py`, `criteria.py`).
    a **named list**, `scripts/type-keys-left.tsv` (file, count, why, leaves with), held by `check.py`
    through `condense.py` (`by_file`): a file over its row fails, a row over its file fails until it
    shrinks — tried: one compare added to `csv.ts` failed the check. MOD-01, MOD-02 merged into
-   `model.md` (MOD-02's WHEN as the list, not «no baseline»). The full replay, then archive and retro.
+   `model.md` (MOD-02's WHEN as the list, not «no baseline»).
+   **Full replay** `replay-step3-full` vs `replay-base` (15 Dec, 59 min): 5.001 pages, 0 server failures, **4.997 equal**; the export but its `timings`; 3 open `/cibo/elenco` boxes the base saved still loading, each byte-equal to `replay-q541`'s loaded copy (`cmp-step3-full-base.txt`).
+   Archived 15 Dec; retro in ROADMAP «Done» (its interview owed).
    Places: (a) none on screen; (b) nothing decided is touched; (c) nothing leaves his screen; (d) none.

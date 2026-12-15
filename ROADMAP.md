@@ -12,7 +12,7 @@
 The plan of record: `docs/spec/changes/archive/2026-12-13-rethink/proposal.md` «Phase 3's hands» and
 «Phase 3, the backlog through the path». Each step is one change folder and one PR when it starts:
 0 the trials owed (desktop OPFS, first load; **done 13 Dec**, W-187) · 1 the food follows the day (BD-31; **done 13 Dec**) · 1b the open
-defects of today's pieces (**done 13 Dec**: toasts on `<body>`, the rest measured) · 2 names and folders (**done 14 Dec**, #573, #575) · 3 one registry · 4 one write door · 5 one read
+defects of today's pieces (**done 13 Dec**: toasts on `<body>`, the rest measured) · 2 names and folders (**done 14 Dec**, #573, #575) · 3 one registry (**done 15 Dec**, #576) · 4 one write door · 5 one read
 door · 6 the app holds his data · 7 Oggi in the app · 8 il tempo zoomed out + the one migration ·
 9 the rest · 10 the server to its routes · 11 the phone shell · 12 kit and use · 13 spec and process.
 The macro sessions' items are done inside the step their «Sweep 13 Dec» line names (BACKLOG).
@@ -232,6 +232,11 @@ In parallel on v1: ADR-0052 B (merge) and C (CSV), if still wanted before v2.
 - Template meta-loop: reset `ai-native-starter`; record what this project taught in its TEMPLATE-CHANGELOG
 
 ## Done
+
+### One registry — the path's step 3, change 2026-12-14-registry (#576, 14–15 Dec)
+Shipped: one `Type` (`core/kinds/types.ts`, four forms) that `Kind`, `CatalogType` and `Signal` are read from; compares with a type's name 115 → 24 by four rules (traits in `traits.ts`, signals' parts read by `partOf`/`entriesOf`, one type's own code in maps by type key, the intake flag's left for FD-64), the 24 a named list `scripts/type-keys-left.tsv` held by `check.py` (Q-543 (a)); seven signals declared with their entries (OBJ-83…86, Q-541 (a), Q-542 (a)); the slots `band` and `variants` declared only (Q-539 (a)); the replay made cheap (the weather frozen, a 119-page sample per slice, his «yc»). Every slice: the registry dump equal, the replay equal but the export's `timings`, no test edited. The full replay `replay-step3-full` vs `replay-base` (15 Dec, 59 min): 5.001 pages, 0 server failures, 4.997 equal; the export but its `timings`; 3 open `/cibo/elenco` boxes the base saved still loading, each byte-equal to `replay-q541`'s loaded copy (`cmp-step3-full-base.txt`).
+Decisions: the old shapes stay as views and leave with the pages redone in steps 8–9 (Q-543 (a)); the pantry's signal named «scorta del cibo» («scorta» is OBJ-21). Lesson: a task's final rule («the lint with no baseline») was written before counting what could not leave in the step — count what stays before writing the rule; a handoff's «Next» named two old pages (rule 12) — grep the backlog's «redo whole» before listing a file as next. Carried over: the 3 one-type lines (not scheduled), the 21 on pages of steps 8–9 and FD-64; step 4.
+Cost (`retro-stats.py`, 14–15 Dec, every change of those days; beside it step 2's retro, 13–14 Dec): 1 155 model calls (3 551) · output 0,7 M (2,4) · cache read 184 M (644) · active 5,4 h (13,5) · PRs merged 2 (27) · CI runs 50, 6 red (166, 9) · production builds 2 (27) · rounds turned down 0 (0); this change's own: not split out — #576 was not merged at the count, so it sits inside «elsewhere» (563 calls, 0,3 M out, with main's and other branches'). The interview is owed (asked in the report, 15 Dec).
 <!-- retro skill appends compressed entries here, newest first -->
 
 ### Names and folders — the path's step 2, change 2026-12-13-names-folders (#573, #575, 13–14 Dec)
