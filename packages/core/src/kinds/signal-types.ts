@@ -97,4 +97,13 @@ export const SIGNAL_TYPES: readonly TypeInput[] = [
     source: { derived: ["sleep"] },
     from: 18 * 60,
   },
+  // OBJ-86, Q-542 (a): what he has of a food — a purchase brings some in, a count sets it.
+  {
+    form: "signal",
+    key: "food_stock",
+    name: "scorta del cibo",
+    class: null,
+    source: { derived: ["purchase", "stock_count"] },
+    parts: { in: ["purchase"], sets: ["stock_count"] },
+  },
 ];

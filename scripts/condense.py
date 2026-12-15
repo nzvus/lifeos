@@ -76,6 +76,7 @@ def counts(root):
              "set… functions in core": 0, "server actions": 0, "comment lines of history": 0,
              "css rules styling a piece by its place": 0}
     size["comment bytes"] = 0
+    by_file = {}
     keys = type_keys(root)
     alt = "|".join(map(re.escape, keys))
     compare = re.compile(rf'(?:===|!==|case)\s*"(?:{alt})"|"(?:{alt})"\s*(?:===|!==)') if keys else None
@@ -90,8 +91,10 @@ def counts(root):
         folder = rel.split("/")[3] if in_core else ""  # packages/core/src/<folder>
         # loading a file reads its rows by kind name (was core/convert, moved 13 Dec, Q-530 (a))
         if compare and not rel.startswith(("packages/core/src/kinds/", "packages/core/src/db/", "packages/core/src/account/load-file.ts", "packages/core/src/account/export-file.ts")):
-            hands["compares with a kind's name"] += sum(
-                len(compare.findall(line)) for line in text.split("\n") if not line.strip().startswith(("//", "*")))
+            n = sum(len(compare.findall(line)) for line in text.split("\n") if not line.strip().startswith(("//", "*")))
+            hands["compares with a kind's name"] += n
+            if n:
+                by_file[rel] = n
         if in_core and folder not in DOOR and not folder.endswith(".ts"):
             hands["writes in core outside the door"] += len(WRITE.findall(text))
         if in_core:
@@ -107,12 +110,25 @@ def counts(root):
             1 for sel in re.findall(r"([^{}]+)\{[^{}]*\}", bare)
             if len(set(re.findall(r"\.k-([a-z0-9]+)", sel))) > 1)
     size["lines in all"] = sum(v for k, v in size.items() if k.startswith("lines "))
-    return {"hands": hands, "size": size}
+    return {"hands": hands, "size": size, "by_file": by_file}
 
 
 def load(root):
     path = root / LEDGER
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+LEFT = "scripts/type-keys-left.tsv"
+
+
+def left(root):
+    """{file: count} of the named list (Q-543 (a)), or None with no list."""
+    path = root / LEFT
+    if not path.exists():
+        return None
+    rows = [l.split("\t") for l in path.read_text(encoding="utf-8").splitlines()
+            if l and not l.startswith("#")][1:]
+    return {r[0]: int(r[1]) for r in rows}
 
 
 def check(root, _files=None):
@@ -121,6 +137,14 @@ def check(root, _files=None):
     if ledger is None:
         return
     now = counts(root)
+    listed = left(root)
+    if listed is not None:
+        for f in sorted(set(listed) | set(now["by_file"])):
+            n, m = now["by_file"].get(f, 0), listed.get(f, 0)
+            if n > m:
+                yield (ERR, f, None, f"{n} compares with a type's name, {m} listed in {LEFT}: read a declaration (MOD-02)")
+            elif n < m:
+                yield (ERR, LEFT, None, f"{f}: {m} listed, {n} left: shrink its row in the same commit")
     held = set(ledger.get("held", []))
     for key in sorted(held - set(ledger.get("hands", {}))):
         yield (ERR, LEDGER, None, f"`held` names «{key}», which is not a count of `hands`")
@@ -145,7 +169,8 @@ def main():
         ledger = {"about": ledger.get("about") or "The refactor's ledger (DT-65): hands only shrink, a rise in size is said. `python3 scripts/condense.py`.",
                   "target": ledger.get("target") or now["size"]["lines in all"] // 2,
                   "held": ledger.get("held") or ["compares with a kind's name"],
-                  "start": ledger.get("start") or now, **now}
+                  "start": ledger.get("start") or {k: now[k] for k in ("hands", "size")},
+                  **{k: now[k] for k in ("hands", "size")}}
         text = json.dumps(ledger, ensure_ascii=False, indent=2) + "\n"
         # as prettier writes it: a short list on one line
         text = re.sub(r"\[\n\s+((?:\"[^\"\n]*\",?\s*)+)\n\s+\]",

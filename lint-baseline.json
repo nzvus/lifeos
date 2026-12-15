@@ -9,11 +9,6 @@
       "count": 2
     }
   },
-  "packages/core/src/pantry/index.ts": {
-    "lifeos/no-type-key-compare": {
-      "count": 2
-    }
-  },
   "shells/web/src/app/(app)/[area]/elenco/doppioni/page.tsx": {
     "lifeos/no-inline-style": {
       "count": 1

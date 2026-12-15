@@ -87,3 +87,4 @@
 | OBJ-83 | passi | the day's steps, by reading | signal | — | steps_day | ◐ | MOD-65, BD-40; parts declared, no lane yet, Q-541 (a) |
 | OBJ-84 | allenamento | the sessions he trained | signal | — | sessions_done | ◐ | MOD-65, TR-01; parts declared, no lane yet, Q-541 (a) |
 | OBJ-85 | sonno della notte | tonight's sleep: a state that starts from 18:00 | signal | — | night_sleep | ◐ | MOD-65, MOD-57; parts declared, no lane yet, Q-541 (a) |
+| OBJ-86 | scorta del cibo | what he has of a food: a purchase brings some in, a count (OBJ-21) sets it | signal | — | food_stock | ◐ | MOD-65; the pantry put away (PROD-40); parts declared, no lane, Q-542 (a) |

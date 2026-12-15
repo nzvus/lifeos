@@ -3,7 +3,7 @@
  * before (the path's step 3, rule 2), and the night's sleep keeps the old 18:00 rule.
  */
 import { describe, expect, it } from "vitest";
-import { partOf } from "./signals";
+import { entriesOf, partOf } from "./signals";
 import { BUILTIN_KINDS } from "./builtins";
 
 const keys = BUILTIN_KINDS.map((k) => k.key);
@@ -18,6 +18,12 @@ describe("partOf", () => {
     expect(picks(partOf("sessions_done"))).toEqual(["session"]);
     expect(picks(partOf("kcal_eaten", "meals"))).toEqual(["meal"]);
     expect(picks(partOf("kcal_eaten")).sort()).toEqual(["intake", "meal"]);
+  });
+
+  it("the food's stock: purchases and counts, a purchase brings some in (Q-542 (a))", () => {
+    expect(picks(partOf("food_stock")).sort()).toEqual(["purchase", "stock_count"]);
+    expect(entriesOf("food_stock", "in")).toEqual(["purchase"]);
+    expect(entriesOf("food_stock", "sets")).toEqual(["stock_count"]);
   });
 
   it("picks the assunzioni alone as `taken.ts` named them (15 Dec)", () => {

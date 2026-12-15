@@ -28,18 +28,25 @@ type Picked = { kind: { key: string }; start?: unknown; minute?: number | null }
  * declared entry types, or one named part of them; a signal with `from` takes only a span that
  * starts at or after that minute. An unknown signal or part throws, at the caller's load.
  */
+/** The entry types a signal reads, or one named part of them (MOD-65); throws as `partOf`. */
+export function entriesOf(signal: string, part?: string): readonly string[] {
+  const t = TYPES.find((x) => x.key === signal);
+  if (t?.form !== "signal" || typeof t.source !== "object")
+    throw new Error(`partOf: ${signal} is not a signal derived from entries`);
+  const keys = part === undefined ? t.source.derived : t.parts?.[part];
+  if (!keys) throw new Error(`partOf: ${signal} has no part ${part}`);
+  return keys;
+}
+
 export function partOf(
   signal: string,
   part?: string,
   /** `anyStart`: the caller keeps its own window (a session's night), not the signal's `from`. */
   opts?: { anyStart: true },
 ): (i: Picked) => boolean {
+  const keys = entriesOf(signal, part);
   const t = TYPES.find((x) => x.key === signal);
-  if (t?.form !== "signal" || typeof t.source !== "object")
-    throw new Error(`partOf: ${signal} is not a signal derived from entries`);
-  const keys = part === undefined ? t.source.derived : t.parts?.[part];
-  if (!keys) throw new Error(`partOf: ${signal} has no part ${part}`);
-  const from = opts?.anyStart ? undefined : t.from;
+  const from = opts?.anyStart || t?.form !== "signal" ? undefined : t.from;
   return (i) =>
     keys.includes(i.kind.key) &&
     (from === undefined || (!!i.start && (i.minute ?? 0) >= from));

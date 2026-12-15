@@ -10,12 +10,15 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
   Type
     key, name (his word), area (Corpo|Cibo|Oggi|Mente|Soldi), icon, colour
     form          voce (logged in time) | object (reused) | part (inside one) | signal (a level over time)
-                  (code: a `Kind`, a `CatalogType`, a `Kind` with `child`, a `Signal` in `core/kinds/signals.ts`)
+                  (code: one `Type` in `core/kinds/types.ts`, `form` its discriminant; `Kind`,
+                  `CatalogType` and `Signal` are read from it until their callers move)
     class         intake | activity | state | measurement | exchange | note | context   (MOD-57)
     shape         instant | interval                       (voce only)
     fields[]      key, label, type, unit, range, required, default, help
                   type ∈ number|integer|duration|boolean|choice|scale|text|ref(type)|time
                   reading, question (MOD-57, MOD-58)
+                  band?  its value read as low · high, with source and confidence (MOD-12);
+                         declared only, stored by the path's step 8 migration (Q-539 (a))
     lines?        ref(catalog type) + quantity              (meal → foods, session → exercises)
     family rules  levels (food › product › format) | none   (catalog; a pasto's parent is a line, MOD-23)
     capture       quick (one tap) | form | composer | timer
@@ -26,11 +29,15 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
     relations[]   time windows that matter (§7)
     ranges[]      fasce with sources (§5)
     away          put away: he does not use it, so no place offers it; its voci, rows and code stay
+    variants?     (object) its things may have variants, and what a variant may override;
+                  declared only, the model a study before step 8 (W-159, Q-383)
+    parts, from   (signal) its entry types, named subsets an engine reads, a state's start (MOD-65)
   ```
   A user's own tracker is a row with the same shape; a **signal** (caffeine rimasta, scorte, movimento,
   weather, luce del giorno) is a row too, typed, measured or derived from entries, drawn as a lane beside
   the rail (VIS-64). The list of every type, with its relationships, actions and attributes, is
   `orca/` (ADR-0064); the registry in code must match `orca/objects` (`check.py`).
+  WHEN a type is declared THEN it is declared once, in that shape (`types.ts` throws on a key twice).
   WHEN a type is **away** THEN the add, the area chips, the Library's lists and the goals do not
   offer it; WHEN an entry of it was logged THEN it still shows on its day and opens. A tracker of
   his own is away while the type «tracker» is. Away since 29 Nov (Q-85 (a), counted on his 27
@@ -39,8 +46,15 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
   `away`, `core/entries` `offered`, `features/area-chips.ts`). [PROD-03, PROD-08,
   PROD-36, reframe §14; change 2026-11-29-clean-up]
 - **MOD-02** Pages, forms, lists, search, verbs, charts and engines read the registry; no
-  code compares a type key outside its own specialisation folder (today ~114 comparisons).
-  [n12, n13] — Today: `core/kinds` (zod `Kind`, `kindRegistry`, 20 entry types) drives
+  code compares a type key outside its own specialisation folder, by four rules: a trait is a
+  declared property (`core/kinds/traits.ts`); a type's entries for an engine are a signal's or a
+  score's declared parts (MOD-65, `partOf`); one type's own code is a map typed by the registry's
+  keys in its specialisation folder (PAT-04's form); the intake flag's own field leaves with FD-64.
+  WHEN a compare with a type key is written outside `core/kinds` THEN `check.py` fails, unless its
+  file's row in `scripts/type-keys-left.tsv` holds it — a named list, each row with its reason and
+  the step that removes it, that only shrinks (Q-543 (a)). [n12, n13; change 2026-12-14-registry] —
+  Today: 115 compares (14 Dec) → 24 (15 Dec), all in the list: 13 on pages redone in steps 8–9,
+  8 the intake flag's, 3 one type's own code. Before: `core/kinds` (zod `Kind`, `kindRegistry`, 20 entry types) drives
   `EntrySheet` for 13; the 10 catalog types of §3 are declared in `core/kinds/catalog.ts`
   (`CatalogType`: area, hue, storage, family rule, fields, lines, capture, verbs, list,
   «Salva come» source; the intake is `intake_item`, a food with the `intake` flag) and

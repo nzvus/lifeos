@@ -49,7 +49,7 @@ equal, no test touched, the counts in the commit (`condense.py`, `criteria.py`).
    lint baseline 93 → 71.
    **Replay** `replay-q541` vs `replay-task3c`: 5.001 pages, 0 server failures, **5.000 equal** (the weather
    too, this run); his export equal but the crawl's own `timings` (1.594 vs 1.598). File: `cmp-q541-task3c.txt`.
-3. [ ] `features/day/present.ts` (31), then `score.ts` (11), `day-page.tsx` (8), `intake-moves.ts`
+3. [x] `features/day/present.ts` (31), then `score.ts` (11), `day-page.tsx` (8), `intake-moves.ts`
    (6), then the rest by count; each file off PAT-90's baseline in its commit.
    **present.ts built 14 Dec (ap), 31 → 0:** a kind declares `head` (MOD-01: the value its box
    shows — a field with its unit, `per` dividing cents into €, or `span`), on water, steps, weigh_in,
@@ -115,6 +115,14 @@ equal, no test touched, the counts in the commit (`condense.py`, `criteria.py`).
    **Replay** `replay-task3e-sample` vs `replay-base`: **118 of 120 equal**, the same two as task 3d (the
    export's `timings`; the open box saved loading in the base, byte-equal to 3d's). No test edited;
    98 related files 652 of 652 (+3 cases); typecheck 0; lint, cpd 392; `condense.json` saved.
+   **The pantry, 15 Dec (Q-542 (a), his «yc»), 26 → 24:** the signal `food_stock`, «scorta del cibo»
+   (OBJ-86; «scorta» alone is OBJ-21, the count, so the signal takes «… del cibo» as «acqua del giorno»
+   does — Claude's pick), entries purchase and stock_count, parts `in` and `sets`; `signals.ts`
+   `entriesOf` (the keys, for a query's `inArray`; `partOf` reads it); `pantry/index.ts` reads both, its
+   query too. His export holds 0 purchases and 0 counts, so the replay cannot see it: the proof is
+   `pantry.db.test.ts`, 9 of 9 (purchases and counts). Sample replay `replay-q542-sample`: 118 of 120,
+   the same two as 3e. Places: (a) none on screen; (b) nothing decided is touched; (c) nothing leaves
+   his screen; (d) no page or action added or sped (no floor row).
 4. [x] The slots `variants` and `band`, declared only; a band's low and high stored by step 8's one migration (Q-539 (a)).
    **Built 15 Dec (ap):** a field's `band` (`kind.ts` `fieldSchema`: a number, integer or duration only) and
    an object type's `variants` (`catalog-type.ts`: `{ overrides }`, the values a variant may override, at
@@ -123,5 +131,12 @@ equal, no test touched, the counts in the commit (`condense.py`, `criteria.py`).
    fields); the variants' model stays the study before step 8. `types.test.ts` +1: each slot parses, a
    wrong one is refused, no type declares either. Dump vs `dump-task3d.json`: equal but the module's export
    list (`levelOf`, slice 3e). No reader: no replay (nothing a page runs changed). No test edited.
-5. [ ] The old shapes out once no caller reads them; the lint without baseline for type keys;
+5. [x] The old shapes out once no caller reads them; the lint without baseline for type keys;
    MOD-01, MOD-02 merged from the delta; archive; retro.
+   **Q-543 (a), his «yc» 15 Dec:** the old shapes stay as views of `TYPES` (24 files read `kindRegistry`,
+   12 test files test the views) and leave with the steps that redo those pages; the 24 compares left are
+   a **named list**, `scripts/type-keys-left.tsv` (file, count, why, leaves with), held by `check.py`
+   through `condense.py` (`by_file`): a file over its row fails, a row over its file fails until it
+   shrinks — tried: one compare added to `csv.ts` failed the check. MOD-01, MOD-02 merged into
+   `model.md` (MOD-02's WHEN as the list, not «no baseline»). The full replay, then archive and retro.
+   Places: (a) none on screen; (b) nothing decided is touched; (c) nothing leaves his screen; (d) none.

@@ -49,6 +49,7 @@
     "weight_trend",
     "steps_day",
     "sessions_done",
-    "night_sleep"
+    "night_sleep",
+    "food_stock"
   ]
 }
