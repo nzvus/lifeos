@@ -3,6 +3,7 @@ repo = "lifeos"  # fleet P-047: the report hook tags its line to fleet with it
 # His «yc» on Q-28, 24 Nov: fleet's shape — the inbox on Syncthing (P-019), the backlog with the six
 # sections (kept in docs/spec/changes/, beside the change folders, PRD-43), /triage, /autopilot.
 inbox = "~/Syncthing/Inbox/lifeos.md"
+handoff = "~/.claude/plans/handoff-lifeos.md"  # fleet P-098: its Stop hook reads it (rewritten, no picked-up mark)
 backlog = "docs/spec/changes/BACKLOG.md"
 queue = "ROADMAP «Now» and the open change (`/autopilot`)"
 # CLAUDE.md word budget, warn only (fleet P-037; scripts/check.py keeps its own line budget)
