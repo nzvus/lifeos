@@ -347,7 +347,7 @@ door needs no pick — every option writes through the Writer; only how the undo
 - Task 8: the timing (`measures/timings.ts`) **not moved**: through the door its beacon writes in 4
   statements against its floor's bound of 2 (`route:/api/tempi`, bound `beacon-write` P2), two
   numbers pulling apart (floors.md 7), and its verbs' table row needs an ORCA object with no name of
-  his — a Q-draft (task 8's report). Undo: n/a.
+  his — Q-552. Undo: n/a.
 - Task 8: the old Piano's 22 stay (this proposal's «Not in this change»); `saveDayToStep` (6 of
   them, only its test calls it) is not cut alone: MOD-31's «Today:» names it under the model «Out»
   since 13 Dec, deleted whole with `plans/` in step 8. Undo: n/a.

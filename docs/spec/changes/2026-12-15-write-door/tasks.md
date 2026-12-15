@@ -387,7 +387,7 @@ sample equal, no test edited, the counts in the commit (`condense.py`: writes ou
    **Left, each with why:** the timing (`measures/timings.ts`, 1): through the door its beacon writes
    in 4 statements against its floor's bound of 2 (`route:/api/tempi`, bound `beacon-write` P2 «the
    batch is one statement»; the door opens a transaction), two numbers pulling apart (floors.md 7:
-   his choice), and the verbs' table needs an ORCA object for it with no name of his: a Q-draft.
+   his choice), and the verbs' table needs an ORCA object for it with no name of his: Q-552.
    The old Piano's `plans/` (22: `blocks.ts` 4, `cycles-repo.ts` 8, `day-changes.ts` 4, `day-type.ts`
    6): «Not in this change», and task 4's «the old Piano's three go with step 8». Gap `open`: the
    path's step 8 deletes `plans/` whole (MOD-30…36 «Out», 13 Dec). `saveDayToStep` (6 of them, only

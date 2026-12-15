@@ -18,7 +18,7 @@
   a row THEN it does so as a verb through the door, the export loader apart (`account/load-file.ts`:
   it replaces the whole account, its undo the dump, ADR-0003); `condense.py`'s «writes in core
   outside the door» is 0 (23 on 15 Dec: the old Piano's `plans/` 22, deleted whole in the path's
-  step 8, and the timing, its Q-draft). **The door knows each type's actions** (the path's step 4, task 7): `core/verbs/table.ts`
+  step 8, and the timing, Q-552). **The door knows each type's actions** (the path's step 4, task 7): `core/verbs/table.ts`
   holds each type of the registry (and each keyless ORCA object) × each action — log, confirm,
   unconfirm, skip, change, startFrom, saveAs, toLibrary, merge, archive, restore, delete — with the
   door verbs that do it, read from the registry's declarations; WHEN a place draws a type's actions
