@@ -135,7 +135,7 @@ sample equal, no test edited, the counts in the commit (`condense.py`: writes ou
    Places: (a) none on screen; (b) nothing decided is touched; (c) nothing leaves his screen; (d) no
    page or action added or sped: the actions above gain the statements counted, the palestra's and
    the spesa's actions stay unmeasured.
-6. [ ] A catalog thing (39), `act` and `undo` folded into the door; «Annulla» everywhere = `revert` (Q-544 (a)).
+6. [x] A catalog thing (39), `act` and `undo` folded into the door; «Annulla» everywhere = `revert` (Q-544 (a)).
    **6a built 15 Dec (ap):** the food catalog's writes are verbs (`CATALOG_VERBS` in `all.ts`, 20),
    each old function a one-line `call` (callers in `shells/web`, `verbs/index.ts`'s `act`,
    `scripts/fill-foods*.ts` unchanged): `mergeItems`, `makeBrandOf` (its brand and «Unisci» now one
@@ -254,6 +254,36 @@ sample equal, no test edited, the counts in the commit (`condense.py`: writes ou
    logged from the Elenco: `Picked` and the ids they answer) still trashes by id through
    `removeEntry`; `putBack` (no caller left in `shells/web`, its own test) goes with it. `plans/`
    stays step 8's (its `ownsItem` a twin of `liveItem`, cpd's 13 lines, goes with it).
+   **6b-3 built 15 Dec (ap):** a log's «Annulla» is `revertChange` of its token too: `Picked` is
+   `{ id, undo }` (the id the screen opens, beside the token), answered by `logPick`, `makeEstimate`,
+   `logNow`, `addWater` and `logIntake` (the rows `logThing`/`logEstimate` recorded, sealed); the
+   add's pick and «+», a planned row's ring, the dock's water and «Al volo», the water box's
+   +250 · +500 and the Elenco's «Registra» take it through one `undoOf` (`features/add/things-view.ts`).
+   The redirects (⊕ → «Assunzione», a meal's «Registra») go to `?fatto=<id>&undo=<token>`
+   (`loggedHref`); the arrival's «Annulla» was «back to previsto» on an entry just made, now its
+   revert. `removeEntry` stays: «Elimina» on a row and a drink's bin are its callers. `putBack`
+   retired: its verb, `CATALOG_VERBS`' entry (20 → 19) and its input in `catalog-inputs.ts`.
+   **Proof:** `things/log-undo.db.test.ts` — each flow (water, «Al volo», the add's pick over 8
+   things and three days, a meal saved, a «stima») on 60 seeded inputs, a run kept every sixth:
+   log, then its token reverted = every `V2_TABLES` table as before, the entry gone (not trashed);
+   another person's token, another key, a forged body: `invalid`, nothing moves; refused = nothing
+   written; the other person untouched. Runs that wrote, of 60: water 60, intake 60, pick 47, meal
+   60, estimate 41. **Tests changed:** `food/remove.db.test.ts` — its two «comes back» checks
+   called `putBack`; they revert the bin's recorded changes now (`recorded` + `revert`), the other
+   person refused as before; no assertion dropped. **Tests deleted:** `catalog.db.test.ts`'s
+   `putBack` cases (its row of the «each verb on 60 seeded inputs» and «a bad input refused»
+   tables, through the deleted input). Related tests 10 files, 169 of 169; `verbs/`, `things/` and the
+   bin's test 12 files, 209 of 209; typecheck, lint (cpd 309 = 309, 0 Italian names), `next build`.
+   `condense.py`: writes outside the door 32 = 32, server actions 114 = 114; app 16.788 → 16.816,
+   features 26.364 → 26.375, core 34.019 → 33.986.
+   **Replay** `LIFEOS/review/2026-12-15/replay-door6b3-sample` vs `replay-base`: **118 of 120
+   equal** — the export but its `timings`, and `/cibo/elenco`'s open box (task 3's two). 0 server
+   failures. **Seen** on the local copy at 360 (`LIFEOS/review/2026-12-15/door6b3/`): the dock's
+   +250 on 10 Dec, 2,3 → 2,5 L → «Annulla» → 2,3 L after a reload; the add's pick «Preworkout
+   Savoiardi» → «aggiunto» → «Annulla» → the day's boxes as before; ⊕ → «Assunzione» → «Creatina ·
+   fatto» on arrival (its address ~3.000 characters) → «Annulla» → gone. Toasts as before.
+   Places: (a) none on screen (the toasts' words as before); (b) nothing decided is touched; (c)
+   nothing leaves his screen; (d) no page added; no action added or removed (114).
 7. [ ] The verbs' table: each type × each action from the registry (the backlog through the path, 3);
    «Nell'Elenco» on every food voce as one verb by its kind (Q-263 (a)), its button in step 7.
 7b. [ ] **The path's trial** (his «yc» 15 Dec, proposal «His words, 15 Dec»): W-56's «Nell'Elenco» built

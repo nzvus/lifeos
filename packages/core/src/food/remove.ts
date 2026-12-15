@@ -3,8 +3,8 @@
  * his W-163 «Non si possono eliminare singole marche o singole porzioni»). MOD-20's rule: one
  * no line and no price ever named is deleted; one the days or the prices use is archived — out
  * of every choice, its row and its name kept for them. A brand takes its packs with it.
- * Each answer says what was done to which rows, so the toast's «Annulla» puts back exactly
- * those (`putBack`). Each a verb through the door (PAT-24); the time it stamps is in its input.
+ * Each answer says what was done to which rows; the toast's «Annulla» reverts the rows the
+ * door wrote (Q-544 (a)). Each a verb through the door (PAT-24); the time it stamps is in its input.
  */
 import { and, eq, inArray, isNull, or } from "drizzle-orm";
 import { z } from "zod";
@@ -144,29 +144,4 @@ export async function keptNames(
       ),
     );
   return new Map(rows.map((r) => [r.id, r.name]));
-}
-
-/** «Annulla»: the rows a bin marked are as they were (only brands and packs, only his). */
-export const putBackVerb = defineVerb({
-  name: "putBack",
-  input: z.object({
-    how: z.enum(["deleted", "archived"]),
-    ids: z.array(z.string()),
-  }),
-  write: async (w, r): Promise<void> => {
-    if (r.ids.length === 0) return;
-    await w.change(
-      catalogItems,
-      and(
-        inArray(catalogItems.id, r.ids),
-        inArray(catalogItems.catalog, ["product", "format"]),
-      )!,
-      r.how === "deleted" ? { deletedAt: null } : { archivedAt: null },
-    );
-  },
-});
-
-export async function putBack(db: Db, owner: Owner, r: Removed): Promise<void> {
-  if (r.ids.length === 0) return;
-  await call(db, owner, putBackVerb, r);
 }

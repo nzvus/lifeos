@@ -162,11 +162,4 @@ export const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
   }),
   removeBrand: (r, p) => ({ productId: anItem(r, p, "product"), at: iso(r) }),
   removePack: (r, p) => ({ formatId: anItem(r, p, "format"), at: iso(r) }),
-  putBack: (r, p) => ({
-    how: r.pick(["deleted", "archived"]),
-    ids: [anItem(r, p, "product", "format"), anItem(r, p, "format")].slice(
-      0,
-      r.int(0, 2),
-    ),
-  }),
 };

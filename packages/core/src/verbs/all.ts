@@ -70,7 +70,7 @@ import {
   replaceRecipeVerb,
   setRecipePartsVerb,
 } from "../food/recipes";
-import { putBackVerb, removeBrandVerb, removePackVerb } from "../food/remove";
+import { removeBrandVerb, removePackVerb } from "../food/remove";
 import { createGoalVerb } from "../goals/write";
 import { createUserKindVerb } from "../kinds/user";
 import { createRouteVerb } from "../movement/routes";
@@ -174,7 +174,6 @@ export const CATALOG_VERBS = [
   setRecipePartsVerb,
   removeBrandVerb,
   removePackVerb,
-  putBackVerb,
 ] as const;
 
 /** A catalog thing past the foods: a goal, a tracker of his own, a route, an exercise, a routine. */

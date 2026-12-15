@@ -28,6 +28,7 @@ import { ExercisePlanBox } from "./exercise-box";
 import { mealKin } from "./meal-kin";
 import { LibraryMealBox, mealPrice } from "./MealIngredients";
 import { LineCells } from "@/features/add/LineAdd";
+import { undoOf } from "@/features/add/things-view";
 import { MakeInPlace } from "./MakeInPlace";
 import { mealPlan } from "@/features/box/meal";
 import { at } from "@/features/box/plan";
@@ -226,7 +227,7 @@ function List({
         .log!.now("item:" + id)
         .then((p) =>
           "id" in p
-            ? verbs.say(name + " · " + add.inPlace.logged, () => server.log!.remove(p.id))
+            ? verbs.say(name + " · " + add.inPlace.logged, undoOf(server.log!.revert, p))
             : verbs.say(add.inPlace.failed),
         ),
   });

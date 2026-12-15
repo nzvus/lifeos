@@ -6,7 +6,7 @@
 import { add as W } from "@/i18n/add";
 import type { usePending } from "@/features/add/pending";
 import type { PlanRow } from "./block-items";
-import type { Picked } from "@/features/add/things-view";
+import { undoOf, type Picked } from "@/features/add/things-view";
 
 /** What the day passes for it (`DayActions`). */
 export type PlanLog = {
@@ -22,7 +22,7 @@ export type PlanLog = {
 export function tapPlanned(
   r: Pick<PlanRow, "block" | "href" | "title" | "minute">,
   day: string,
-  acts: PlanLog & { removeEntry: (id: string) => Promise<unknown> },
+  acts: PlanLog & { revert: (token: string) => Promise<boolean> },
   say: (t: { text: string; undo?: () => Promise<unknown> }) => void,
   pending: ReturnType<typeof usePending>,
 ): void {
@@ -35,10 +35,8 @@ export function tapPlanned(
     (p) => {
       if (!("id" in p)) return say({ text: W.inPlace.failed });
       pending?.open(p.id);
-      say({
-        text: r.title + " · " + W.inPlace.logged,
-        undo: () => acts.removeEntry(p.id),
-      });
+      const undo = undoOf(acts.revert, p);
+      say({ text: r.title + " · " + W.inPlace.logged, ...(undo ? { undo } : {}) });
     },
     () => say({ text: W.inPlace.failed }),
   );

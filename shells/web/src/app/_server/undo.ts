@@ -28,6 +28,23 @@ export async function withUndo<T>(
   return { value, undo: sealed(owner, changes) };
 }
 
+/**
+ * The day an action goes back to, with what it logged (`?fatto=<id>`) and its «Annulla» token
+ * (`&undo=`): the toast on arrival reverts it (capture.md §6, Q-544 (a)).
+ */
+export function loggedHref(
+  path: string,
+  made: { id: string; undo: string | null },
+): string {
+  const q = new URLSearchParams();
+  q.set("fatto", made.id);
+  // shortcut: a token past 6.000 characters (an intake of one line made ~3.000, seen) is left
+  // out, the toast then has no «Annulla», so the address stays far under a host's URL limit;
+  // upgrade with the undo table of step 6's outbox (proposal «Decided by Claude», 6b-2).
+  if (made.undo && made.undo.length <= 6000) q.set("undo", made.undo);
+  return path + "?" + q.toString();
+}
+
 /** «Annulla»: the token's rows put back; false when it is not his, or they changed since. */
 export async function revertToken(token: unknown): Promise<boolean> {
   const r = await revertSealed(await getDb(), await requireOwner(), token, key());

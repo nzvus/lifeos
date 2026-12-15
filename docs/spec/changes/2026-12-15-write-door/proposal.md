@@ -232,3 +232,13 @@ door needs no pick — every option writes through the Writer; only how the undo
   `shells/web`: retiring it deletes test lines, so it goes with that slice. Undo: n/a.
 - Task 6b-2: `verbs/index.ts`'s «any but this one» is `liveTwin`'s new `except` (one read for
   every catalog verb). Undo: git.
+- Task 6b-3: a log's «Annulla» is the revert of its token, like every other write: the log
+  actions answer `{ id, undo }` (`Picked`), the id still opening the new box. A redirect carries
+  the token in its address (`?fatto=<id>&undo=<token>`), chosen over a cookie (a page cannot
+  clear it) and over a token rebuilt from the id on the page (the rows read later, not the rows
+  written); a token past 6.000 characters is left out, its toast then has no «Annulla» (a
+  `shortcut:` comment; an intake made ~3.000). The arrival's old «Annulla» set the entry back
+  to previsto; now it is gone (Q-544 (a)). Undo: git.
+- Task 6b-3: `removeEntry` stays, «Elimina»'s action (a row's, a drink's bin). `putBack`
+  retired with its registry entry and its property input; `remove.db.test.ts`'s two «comes back»
+  lines revert the recorded changes instead (the same claim, the new path). Undo: git.

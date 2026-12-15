@@ -1,5 +1,6 @@
 "use client";
 import type { LineFood } from "@/features/add/LineAdd";
+import type { Picked } from "@/features/add/things-view";
 import type { PrepsOf } from "@/features/box/preps-row";
 import type { BarcodeAnswer, CodeOffer } from "@/features/library/code-band";
 import type { FoodView } from "@/features/library/library";
@@ -109,10 +110,11 @@ export type VerbServer = {
     prepsOf?: (mealId: string) => Promise<Record<string, PrepsOf>>;
   };
   /** A food's brands from its box (his §197): «+» makes one from the most used (`fromId`). */
-  /** A thing logged now from its box (a meal saved's «Registra», PAT-60); «Annulla» removes it. */
+  /** A thing logged now from its box (a meal saved's «Registra», PAT-60); «Annulla» reverts
+   *  its token (Q-544 (a)). */
   log?: {
-    now: (key: string) => Promise<{ id: string } | { refused: string }>;
-    remove: (id: string) => Promise<unknown>;
+    now: (key: string) => Promise<Picked>;
+    revert: (token: string) => Promise<boolean>;
   };
   /** A food or a meal made in place in the Library (his §226–§228, K2): its name, or why not. */
   make?: {

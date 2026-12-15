@@ -51,7 +51,7 @@ import {
   type LogAsk,
   type Logged,
 } from "@lifeos/core/things";
-import type { Picked } from "@/features/add/things-view";
+import type { Made, Picked } from "@/features/add/things-view";
 import { readBlocks } from "@lifeos/core/plans";
 import { saveDock, type Dock } from "@lifeos/core/account/dock";
 
@@ -272,7 +272,7 @@ export async function setEnd(
   );
 }
 
-/** An entry to the trash with its children: its undo, null if there was none. */
+/** «Elimina»: an entry to the trash with its children: its undo, null if there was none. */
 export async function removeEntry(id: string): Promise<Saved | null> {
   if (!UUID.test(id)) return null;
   return saved((db, owner) => trashEntry(db, owner, id));
@@ -314,9 +314,9 @@ async function loggingDay(day: string, toCome = false) {
 
 /**
  * «+250 ml», «+500 ml» (kinds.md: water is quick): a water entry, now today, else the day only.
- * Answers its id, for the toast's «Annulla» (his 15 Nov: no «Ancora +500?»); null when none.
+ * Answers its id and the toast's «Annulla» token (his 15 Nov: no «Ancora +500?»); null when none.
  */
-export async function addWater(day: string, ml: 250 | 500): Promise<string | null> {
+export async function addWater(day: string, ml: 250 | 500): Promise<Made | null> {
   if (!ISO.test(day) || (ml !== 250 && ml !== 500)) return null;
   return logHere({ key: kindKey("water"), day, minute: null, amount: ml });
 }
@@ -402,49 +402,53 @@ export async function saveEntryChoice(
 /**
  * «Al volo» (FOOD-44, ADR-0060): one tap logs an «assunzione» at its dose, now,
  * as one line with today's catalog values (the snapshot, ADR-0007). Answers the
- * new entry's id, for «Annulla»; null when nothing was logged.
+ * new entry's id and its «Annulla» token; null when nothing was logged.
  */
-export async function logIntake(day: string, foodId: string): Promise<string | null> {
+export async function logIntake(day: string, foodId: string): Promise<Made | null> {
   if (!ISO.test(day) || !UUID.test(foodId)) return null;
   return logHere({ key: itemKey(foodId), day, minute: null }, (c) =>
     c.some((x) => x.key === foodId && x.intake),
   );
 }
 
+/** What the one verb answered, as the screen takes it: the rows it wrote sealed, or why not. */
+const made = (owner: Owner, r: Logged): Picked =>
+  r.ok ? { id: r.id, undo: sealed(owner, r.undo) } : { refused: r.refused };
+
 /**
- * One thing logged by the one verb (`core/things` `logThing`, PAT-60, Q-264 (a)): its id for
- * «Annulla», null when refused. `only`: a check on his foods before it writes.
+ * One thing logged by the one verb (`core/things` `logThing`, PAT-60, Q-264 (a)): its id and
+ * «Annulla» token, null when refused. `only`: a check on his foods before it writes.
  */
 async function logHere(
   ask: LogAsk,
   only?: (choices: readonly FoodChoice[]) => boolean,
-): Promise<string | null> {
+): Promise<Made | null> {
   const r = await logged(ask, only);
-  return r.ok ? r.id : null;
+  return "id" in r ? r : null;
 }
 
 async function logged(
   ask: LogAsk,
   only?: (choices: readonly FoodChoice[]) => boolean,
   toCome = false,
-): Promise<Logged> {
+): Promise<Picked> {
   const at = await loggingDay(ask.day, toCome);
-  if (!at) return { ok: false, refused: "future" };
+  if (!at) return { refused: "future" };
   const { owner, db, clock, now, today } = at;
   const item = ask.key.startsWith("item:");
   const choices = item ? await readFoodChoices(db, owner, today) : [];
-  if (only && !only(choices)) return { ok: false, refused: "unknown" };
+  if (only && !only(choices)) return { refused: "unknown" };
   const recipes = item ? await readRecipeChoices(db, owner, today, choices) : [];
   const r = await logThing(db, owner, ask, { clock, now, today, choices, recipes });
   if (r.ok) revalidatePath("/", "layout");
-  return r;
+  return made(owner, r);
 }
 
 const THING = /^(item:[0-9a-f-]{36}|kind:[a-z_]{1,40})$/i;
 
 /**
  * A pick in the add (PAT-109, PAT-60; Q-265 (a)): the thing logged by the one verb at the spot's
- * minute (none: now), its id for «Annulla», or why not — the add then opens its form. `block`: a
+ * minute (none: now), its id and «Annulla» token, or why not — the add then opens its form. `block`: a
  * planned row's ring (PL-40, W-42) — the blocco of that kind, its defaults over his last values.
  */
 export async function logPick(
@@ -462,8 +466,7 @@ export async function logPick(
   // the add, not the dock: on a day to come the pick is saved planned (Q-438 (a))
   const given = block === undefined ? {} : await blockGiven(block, key);
   if (!given) return { refused: "unknown" };
-  const r = await logged({ key, day, minute, given }, undefined, true);
-  return r.ok ? { id: r.id } : { refused: r.refused };
+  return logged({ key, day, minute, given }, undefined, true);
 }
 
 /** A blocco's defaults as values, when it is of the kind picked; null when not his or not that. */
@@ -484,7 +487,7 @@ async function blockGiven(
 
 /**
  * «+» in the add with a name typed (Q-277 (a), FD-92): a meal «stima» of that name at the
- * spot's minute, its id for «Annulla» and for its box to open.
+ * spot's minute, its id for its box to open and its «Annulla» token.
  */
 export async function makeEstimate(
   name: string,
@@ -504,12 +507,12 @@ export async function makeEstimate(
     { clock, now, today, choices: [] },
   );
   if (r.ok) revalidatePath("/", "layout");
-  return r.ok ? { id: r.id } : { refused: r.refused };
+  return made(owner, r);
 }
 
 /**
  * A thing logged now, today, from a page with no day of its own (the Library's «Registra» on a
- * meal saved): the one verb (PAT-60, Q-178 (a)); «Annulla» is `removeEntry`.
+ * meal saved): the one verb (PAT-60, Q-178 (a)); «Annulla» is `revertChange` of its token.
  */
 export async function logNow(key: string): Promise<Picked> {
   const { clock } = await ownerClock();

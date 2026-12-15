@@ -3,7 +3,7 @@ import { DayPage } from "../day-page";
 
 export default function TodayPage(props: {
   params: Promise<{ day?: string[] }>;
-  searchParams: Promise<{ fatto?: string | string[] }>;
+  searchParams: Promise<{ fatto?: string | string[]; undo?: string | string[] }>;
 }) {
   return <DayPage area="oggi" {...props} />;
 }
