@@ -71,6 +71,7 @@ import {
 } from "../../../palestra/actions";
 import { readCreatine } from "@lifeos/core/food/creatine-read";
 import { readExerciseJudged } from "@/features/training/session-score";
+import { hasParts } from "@lifeos/core/kinds/traits";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -91,7 +92,7 @@ export default async function GymPage({
     readExercises(db, owner),
   ]);
   const session = read?.item;
-  if (!session || session.kind.key !== "session") notFound();
+  if (!session || !hasParts(session.kind)) notFound();
   const byId = new Map(catalog.map((e) => [e.id, e]));
   const ids = session.children.flatMap((c) => (c.item ? [c.item.id] : []));
   const [history, week, routines, judged] = await Promise.all([

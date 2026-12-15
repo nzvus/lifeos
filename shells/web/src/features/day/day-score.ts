@@ -13,6 +13,7 @@
  * Built from the day box's data (`presentDay`), so the bars and the score
  * read the same numbers.
  */
+import { hasField } from "@lifeos/core/kinds/traits";
 import { criterionPart } from "@/i18n/judgements";
 import type { BoxEntry, HeatZone, NutrientsData } from "@lifeos/kit";
 import type { Day, DayItem, FoodTargets } from "@lifeos/core/day";
@@ -23,6 +24,10 @@ import { lineTotals } from "@lifeos/core/food/totals";
 import type { WeightBook } from "@lifeos/core/account/weights";
 import { COMPOUNDS_GROUP, presentDay } from "./nutrients";
 import { nightOf, sleepScore, type ScoreContext } from "./score";
+import { partOf } from "@lifeos/core/kinds/signals";
+
+// The entries each engine reads, declared once on their signal (MOD-65, Q-541 (a)).
+const sessionPart = partOf("sessions_done");
 
 const WORDS: Record<string, string> = {
   dayTargets: "obiettivi del giorno",
@@ -102,7 +107,7 @@ export function proteinSpreadPart(
   // A role's entries (four of «Cena») are one meal, as Today groups them.
   const meals = new Map<string, number>();
   for (const m of items) {
-    if (m.kind.key !== "meal") continue;
+    if (!hasField(m.kind, "role")) continue;
     if (m.status !== "done" && !(ongoing && m.status === "planned")) continue;
     const servings =
       typeof m.values["servings"] === "string" ? m.values["servings"] : null;
@@ -316,7 +321,7 @@ export function weekBars(
     const worst = lims.length
       ? Math.max(...lims.map((l) => (l.t > 0 ? l.v / l.t : 0)))
       : null;
-    const sessions = [...d.timed, ...d.untimed].filter((i) => i.kind.key === "session");
+    const sessions = [...d.timed, ...d.untimed].filter((i) => sessionPart(i));
     const train = sessions.some((i) => i.status === "done")
       ? "done"
       : sessions.some((i) => i.status === "planned")

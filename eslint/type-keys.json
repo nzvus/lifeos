@@ -38,5 +38,18 @@
     "block",
     "cycle"
   ],
-  "signal": ["caffeine_left", "creatine_stores", "motion", "weather", "daylight"]
+  "signal": [
+    "caffeine_left",
+    "creatine_stores",
+    "motion",
+    "weather",
+    "daylight",
+    "kcal_eaten",
+    "water_day",
+    "weight_trend",
+    "steps_day",
+    "sessions_done",
+    "night_sleep",
+    "food_stock"
+  ]
 }

@@ -6,6 +6,7 @@
  * proposed for it from the sessions before (`adviseExercise`), one set
  * fewer on a tired day, with the rests measured between its working sets.
  */
+import { hasParts } from "@lifeos/core/kinds/traits";
 import type { Db } from "@lifeos/core/db/db";
 import { kept } from "@lifeos/core/db/kept";
 import type { DayItem } from "@lifeos/core/day";
@@ -178,7 +179,7 @@ export type SessionView = {
   pauses: ReturnType<typeof pausesOf>;
 };
 
-const isSession = (s: DayItem) => s.kind.key === "session";
+const isSession = (s: DayItem) => hasParts(s.kind);
 
 /**
  * Which sessions get their score and cube: a finished one, and one in progress (begun, not ended —

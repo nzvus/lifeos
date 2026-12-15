@@ -5,6 +5,7 @@ Where CLAUDE.md, a rule file (`.claude/rules/`), a skill or a guard misled Claud
 Entry, one line: `- YYYY-MM-DD · <CLAUDE.md|rule|skill|guard> · <what went wrong or was repeated> · evidence: <his words, a review finding, a failed check> · idea: <possible fix>`
 
 ## Open
+- 2026-12-15 · rule `floors.md` 5 («before and after by one script on his export») · read as «every page every slice»: the replay ran 5.001 pages, an hour a slice, for 5 slices, its cost never weighed against what it found; 62 kinds of page, 119 pages hold every (kind, feature) pair and caught 4 of 4 past differences · evidence: his «perché queste cose non le hai pensate da sola? mi sembra una cosa abbastanza ovvia» · idea: floors.md 5 says «a chosen sample covering every case each slice, the full run once at the step's end»; any check run more than twice gets its cost against its finds counted
 - 2026-12-14 · global CLAUDE.md «a correction… its twins searched in the whole repo» · the rename of `migrate-v2.yml` and the environment `v2` was searched by the old name only; `scripts/guards.test.mjs` asserted the old state («migrate.yml must not exist», «environment: v2») and #575's `test` went red after it was marked ready · evidence: CI run 49335496126, 2 of 1594 failed · idea: a rename of a file or setting also runs the tests that read that file (`git grep -l <file>` in tests, then `vitest run` them) before the push
 
 ## Applied

@@ -12,4 +12,5 @@
   rules: a trait is a declared property; a type's entries for an engine are a signal's or a score's
   declared parts (MOD-65); one type's own code is a map typed by the registry's keys in its
   specialisation folder (PAT-04's form); the intake flag's own field leaves with FD-64.
-  WHEN a compare with a type key is written outside `core/kinds` THEN the lint fails, with no baseline.
+  WHEN a compare with a type key is written outside `core/kinds` THEN `check.py` fails, unless its file's row
+  in `scripts/type-keys-left.tsv` holds it: a named list with reasons that only shrinks (Q-543 (a), 15 Dec).

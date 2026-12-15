@@ -7,6 +7,12 @@
 import type { DayItem, FoodTargets } from "../day";
 import { lineTotals } from "./totals";
 import { portionOf, portionScore, type Amounts, type Portion } from "./portion";
+import { partOf } from "../kinds/signals";
+
+// The entries each engine reads, declared once on their signal (MOD-65, Q-541 (a)).
+const mealPart = partOf("kcal_eaten", "meals");
+const nightPart = partOf("night_sleep");
+const sessionPart = partOf("sessions_done");
 
 /** FD-10's bounds: a ruolo may still come while its window is open (the day's minute). */
 const ROLE_END: Record<string, number> = {
@@ -33,7 +39,7 @@ export function mealAmounts(meals: readonly DayItem[]): Amounts {
 
 /** A day with a session fatta or prevista: FD-31's carbs floor (Q-71 (a)). */
 export const hardDay = (items: readonly DayItem[]) =>
-  items.some((i) => i.kind.key === "session" && live(i));
+  items.some((i) => sessionPart(i) && live(i));
 
 export type MealPortion = { portion: Portion; got: Amounts; score: number };
 
@@ -47,9 +53,8 @@ export function mealPortion(
   /** The minute now while the day is going; null for a day that is over. */
   now: number | null,
 ): MealPortion | null {
-  if (meal.kind.key !== "meal" || !live(meal) || !targets || !(targets.kcal > 0))
-    return null;
-  const meals = items.filter((i) => i.kind.key === "meal" && live(i));
+  if (!mealPart(meal) || !live(meal) || !targets || !(targets.kcal > 0)) return null;
+  const meals = items.filter((i) => mealPart(i) && live(i));
   const key = partKey(meal);
   const mine = meals.filter((m) => partKey(m) === key);
   const got = mealAmounts(mine);
@@ -62,13 +67,9 @@ export function mealPortion(
           .filter(([r]) => !here.has(r) && (ROLE_END[r] ?? 0) > now)
           .reduce((a, [, u]) => a + u, 0);
   const at = meal.minute;
-  const sessions = items.filter(
-    (i) => i.kind.key === "session" && live(i) && i.minute !== null,
-  );
+  const sessions = items.filter((i) => sessionPart(i) && live(i) && i.minute !== null);
   const endOf = (s: DayItem) => s.minute! + (Number(s.values["durationMin"]) || 60);
-  const bedAt =
-    items.find((i) => i.kind.key === "sleep" && i.start && (i.minute ?? 0) >= 18 * 60)
-      ?.minute ?? BED;
+  const bedAt = items.find((i) => nightPart(i))?.minute ?? BED;
   const portion = portionOf({
     kcal: targets.kcal,
     weightKg,

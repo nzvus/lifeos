@@ -124,10 +124,20 @@ export const fieldSchema = z
      * never summed — the largest, the last one read, is the day's.
      */
     running: z.boolean().optional(),
+    /**
+     * A slot, declared only (the path's step 3, task 4; Q-539 (a)): its value may be read as a band,
+     * low · high with its source and confidence (MOD-12) — a stima's kcal «350–450» (W-55). The two
+     * columns come with step 8's one migration; until then nothing stores a band.
+     */
+    band: z.boolean().optional(),
   })
   .refine((f) => f.type !== "scale" || f.scale !== undefined, "a scale needs its top")
   .refine((f) => f.type !== "choice" || f.choices !== undefined, "a choice needs choices")
   .refine((f) => f.type !== "ref" || f.catalog !== undefined, "a ref needs its catalog")
+  .refine(
+    (f) => !f.band || ["number", "integer", "duration"].includes(f.type),
+    "a band needs a number",
+  )
   .refine(
     (f) => f.min === undefined || f.max === undefined || f.min <= f.max,
     "min above max",
@@ -154,39 +164,56 @@ const gapSchema = z.object({
   bands: z.array(z.object({ tag: z.string(), min: z.number(), max: z.number() })).min(1),
 });
 
-export const kindSchema = z
-  .object({
-    key,
-    /** The person's own name for it (a user kind: the row's `name`). */
-    name: z.string().min(1).max(40).optional(),
-    /** His other words for it, searched with its name (Q-271 (a): «peso» finds the weighIn). */
-    aliases: z.array(z.string().min(1).max(40)).max(8).optional(),
-    family: z.enum(FAMILIES),
-    /** What it is (MOD-57); a built-in says it, a tracker takes its family's. */
-    class: z.enum(CLASSES).optional(),
-    domain: z.enum(DOMAINS),
-    shape: z.enum(["instant", "interval"]),
-    entry: z.enum(["quick", "form", "timer", "specialised"]),
-    fields: z.array(fieldSchema),
-    /** Lines of a catalog (a meal's foods), or children of another kind (a session's exercises). */
-    composite: z
-      .union([z.object({ lines: z.string() }), z.object({ children: key })])
-      .optional(),
-    /** It only lives under a parent entry (a session's exercise): never a row of its own on the day. */
-    child: z.boolean().default(false),
-    /** Fixed, or the field whose value names it. */
-    subcategory: z.union([z.string(), z.object({ field: fieldKey })]).optional(),
-    /** Where an interval sits on the timeline: at its start, or at its end (sleep: the wake). */
-    anchor: z.enum(["start", "end"]).default("start"),
-    relations: z.array(gapSchema).default([]),
-    advised: z.array(advisedSchema).default([]),
-    /**
-     * Put away (MOD-02, Q-85 (a); his «yc», 29 Nov): he does not use it, so no place offers it —
-     * not the add, not a filter, not a list. Its entries, its code and its tests stay; an entry already
-     * logged still shows on its day. It comes back by deleting this word.
-     */
-    away: z.boolean().optional(),
-  })
+/** A kind's own keys, before its checks: `type.ts` builds the registry's `Type` from it (MOD-01). */
+export const kindObject = z.object({
+  key,
+  /** The person's own name for it (a user kind: the row's `name`). */
+  name: z.string().min(1).max(40).optional(),
+  /** His other words for it, searched with its name (Q-271 (a): «peso» finds the weighIn). */
+  aliases: z.array(z.string().min(1).max(40)).max(8).optional(),
+  family: z.enum(FAMILIES),
+  /** What it is (MOD-57); a built-in says it, a tracker takes its family's. */
+  class: z.enum(CLASSES).optional(),
+  domain: z.enum(DOMAINS),
+  shape: z.enum(["instant", "interval"]),
+  entry: z.enum(["quick", "form", "timer", "specialised"]),
+  fields: z.array(fieldSchema),
+  /**
+   * The value its box shows on the day (MOD-01, the path's step 3): one field with its unit (`per`
+   * divides it: cents into €), or `span`, the time from its start to its end. A kind with no `head`
+   * shows its first number.
+   */
+  head: z
+    .union([
+      z.literal("span"),
+      z.object({
+        field: fieldKey,
+        per: z.number().positive().optional(),
+        unit: z.string().optional(),
+      }),
+    ])
+    .optional(),
+  /** Lines of a catalog (a meal's foods), or children of another kind (a session's exercises). */
+  composite: z
+    .union([z.object({ lines: z.string() }), z.object({ children: key })])
+    .optional(),
+  /** It only lives under a parent entry (a session's exercise): never a row of its own on the day. */
+  child: z.boolean().default(false),
+  /** Fixed, or the field whose value names it. */
+  subcategory: z.union([z.string(), z.object({ field: fieldKey })]).optional(),
+  /** Where an interval sits on the timeline: at its start, or at its end (sleep: the wake). */
+  anchor: z.enum(["start", "end"]).default("start"),
+  relations: z.array(gapSchema).default([]),
+  advised: z.array(advisedSchema).default([]),
+  /**
+   * Put away (MOD-02, Q-85 (a); his «yc», 29 Nov): he does not use it, so no place offers it —
+   * not the add, not a filter, not a list. Its entries, its code and its tests stay; an entry already
+   * logged still shows on its day. It comes back by deleting this word.
+   */
+  away: z.boolean().optional(),
+});
+
+export const kindSchema = kindObject
   .refine(
     (k) => new Set(k.fields.map((f) => f.key)).size === k.fields.length,
     "two fields with the same key",
@@ -194,7 +221,11 @@ export const kindSchema = z
   .refine((k) => {
     const s = k.subcategory;
     return typeof s !== "object" || k.fields.some((f) => f.key === s.field);
-  }, "the subcategory field is not a field of the kind");
+  }, "the subcategory field is not a field of the kind")
+  .refine((k) => {
+    const h = k.head;
+    return typeof h !== "object" || k.fields.some((f) => f.key === h.field);
+  }, "the head field is not a field of the kind");
 
 export type KindInput = z.input<typeof kindSchema>;
 export type Kind = z.output<typeof kindSchema>;

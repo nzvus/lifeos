@@ -93,7 +93,19 @@ high); nothing stores them here — a band's low and high are columns of step 8'
 a proof of optimal): the registry dumped as JSON before and after (every type's derived facts),
 byte-equal; the replay of his export equal (`scripts/replay`); no test edited, skipped or deleted;
 `condense.py`'s compares 115 → 0 (held: only falls) and `criteria.py`'s median 7,5 → 1–2.
-**Rests on, not checked yet:** that every select maps onto a declared part — counted on the 35 in
-slice 2, before its code.
+**Rests on, checked 14 Dec (task 2, ap): it does not hold.** The 35 selects read by hand, line by
+line (`LIFEOS/review/2026-12-14/registry/selects-task2.tsv`, 35 of 35): **0 map onto a declared
+part** — the registry declares 5 signals (caffeine, creatine, motion, weather, daylight), none of
+these entries, and the engine's parts are brought by its callers (`engines/signals/level.ts`: «the
+callers bring the parts»). By what they pick: **10** water (6) and weighings (4), the parts of two
+signals ORCA already has with no key (OBJ-81 acqua del giorno, OBJ-44 trend del peso; 1 of the 6
+reads any status, the others done); **4** meals alone — OBJ-80 kcal mangiate reads meal + intake,
+so as its parts they would change what is read; **12** need a signal ORCA lacks: steps' readings
+(2), sessions done (7), tonight's sleep, start ≥ 18:00 (3, one rule written three times:
+`portion-day.ts:70`, `day-page.tsx:300`, `score.ts:475`); **9** are no part: a goal's measure (2),
+a session's own screen state (4), the checkin's moment (1) → rule 3; the catalog's food · product
+(2) → rule 1. So rule 2 needs signals declared with their parts — new ORCA rows: **Q-541**.
 
-**Questions:** Q-539, answered (a) on 14 Dec (BACKLOG «Done»).
+**Questions:** Q-539, answered (a) on 14 Dec (BACKLOG «Done»); Q-541 (rule 2's signals), built (task 2).
+
+**Answered 14 Dec:** Q-541 (a)

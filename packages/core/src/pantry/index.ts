@@ -21,6 +21,12 @@ import { addDays, type IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 import { stockOf, toBuy, type Stock, type StockEvent } from "./stock";
 import { EATEN_KINDS } from "../kinds";
+import { isLevelsRoot } from "../kinds/traits";
+import { entriesOf } from "../kinds/signals";
+
+/** OBJ-86 (Q-542 (a)): its entries; a purchase brings some in, a count sets it. */
+const STOCK = entriesOf("food_stock");
+const IN = new Set(entriesOf("food_stock", "in"));
 
 /** «Faccio la spesa ogni N giorni» (§9.3); a setting later, a week for now. */
 export const SHOP_EVERY_DAYS = 7;
@@ -66,18 +72,20 @@ async function foodsOf(db: Db, owner: Owner, ids: readonly string[]) {
       .where(and(ownedBy(catalogItems, owner), inArray(catalogItems.id, ask)));
     for (const r of rows) items.set(r.id, r);
     ask = rows.flatMap((r) =>
-      r.catalog !== "food" && r.parentId && !items.has(r.parentId) ? [r.parentId] : [],
+      !isLevelsRoot(r.catalog) && r.parentId && !items.has(r.parentId)
+        ? [r.parentId]
+        : [],
     );
   }
   const food = (id: string): string | null => {
     let at = items.get(id);
     let cur = id;
-    for (let i = 0; at && at.catalog !== "food" && i < 3; i++) {
+    for (let i = 0; at && !isLevelsRoot(at.catalog) && i < 3; i++) {
       if (!at.parentId) return null;
       cur = at.parentId;
       at = items.get(cur);
     }
-    return at?.catalog === "food" ? cur : null;
+    return at && isLevelsRoot(at.catalog) ? cur : null;
   };
   return { food, name: (id: string) => items.get(id)?.name ?? "" };
 }
@@ -101,7 +109,7 @@ export async function readPantry(
     .where(
       and(
         ownedBy(entries, owner),
-        inArray(entries.kind, ["purchase", "stock_count"]),
+        inArray(entries.kind, [...STOCK]),
         eq(entries.status, "done"),
         isNull(entries.deletedAt),
         lte(entries.day, today),
@@ -217,12 +225,12 @@ export async function readPantry(
       const q = val(e.id, "quantity")?.num;
       if (q == null) continue;
       evs.push({
-        kind: e.kind === "purchase" ? "in" : "count",
+        kind: IN.has(e.kind) ? "in" : "count",
         at: at(e.day, e.startAt),
         day: e.day as IsoDate,
         quantity: q,
       });
-      if (e.kind === "purchase" && (!last || e.day >= last.day)) {
+      if (IN.has(e.kind) && (!last || e.day >= last.day)) {
         const price = val(e.id, "priceCents")?.num;
         last = {
           itemId: e.itemId!,

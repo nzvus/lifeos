@@ -1,0 +1,58 @@
+/**
+ * core/kinds/traits.ts — what a kind is, read from its declaration, never from its key (MOD-02;
+ * the path's step 3, rule 1): a new kind with the same declaration has the trait with no new line.
+ */
+import { CATALOG_TYPES } from "./catalog";
+import { classOf, type Kind } from "./kind";
+
+type Declared = Pick<Kind, "composite" | "fields" | "class" | "family">;
+
+/** Its entries are lines of a catalog (a meal's foods): `composite.lines`. */
+export const hasLines = (k: Declared) => !!k.composite && "lines" in k.composite;
+/** Its entries hold parts (a session's exercises): `composite.children`. */
+export const hasParts = (k: Declared) => !!k.composite && "children" in k.composite;
+/** It declares the field `key` (a meal's `role`, a weighing's `weightKg`, `servings`, `fasted`). */
+export const hasField = (k: Declared, key: string) => k.fields.some((f) => f.key === key);
+/** A state held over a span (sleep, a nap; MOD-57). */
+export const isState = (k: Declared) => classOf(k) === "state";
+
+/**
+ * A stored catalog is the top of its levels (MOD-21: a brand and a pack climb to their food): some
+ * type stored in it declares the family rule `levels` with no parent.
+ */
+export const isLevelsRoot = (catalog: string) =>
+  CATALOG_TYPES.some(
+    (t) =>
+      t.storage.table === "catalog_items" &&
+      t.storage.catalog === catalog &&
+      t.family.rule === "levels" &&
+      t.family.parent === null,
+  );
+
+/**
+ * How far down its levels a stored catalog is (MOD-21): 0 the top (the food), 1 the level under
+ * it (the brand), 2 the next (the pack); `null` for a catalog with no fixed levels — none, or a
+ * tree inside one catalog (money categories, whose parent is their own type).
+ */
+const levels = new Map<string, number | null>();
+export function levelOf(catalog: string): number | null {
+  if (!levels.has(catalog)) levels.set(catalog, levelIn(catalog));
+  return levels.get(catalog)!;
+}
+function levelIn(catalog: string): number | null {
+  const typeIn = (c: string) =>
+    CATALOG_TYPES.find(
+      (t) =>
+        t.storage.table === "catalog_items" &&
+        t.storage.catalog === c &&
+        t.family.rule === "levels",
+    );
+  let t = typeIn(catalog);
+  for (let depth = 0; t && t.family.rule === "levels"; depth++) {
+    const parent = t.family.parent;
+    if (parent === null) return depth;
+    if (parent === t.key) return null;
+    t = CATALOG_TYPES.find((x) => x.key === parent);
+  }
+  return null;
+}

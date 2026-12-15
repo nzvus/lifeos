@@ -84,8 +84,8 @@ def code_files():
 
 def type_and_field_keys():
     """The builtin types' keys (4 spaces deep) and their fields' keys (`key:` or a helper's first
-    string inside a `fields: [...]`; a choice's option may slip in) in builtins.ts."""
-    text = (ROOT / "packages/core/src/kinds/builtins.ts").read_text(encoding="utf-8")
+    string inside a `fields: [...]`; a choice's option may slip in) in entry-types.ts, the registry's entry types (MOD-01)."""
+    text = (ROOT / "packages/core/src/kinds/entry-types.ts").read_text(encoding="utf-8")
     types = re.findall(r'^ {4}key: "([a-z_]+)"', text, re.M)
     found = set()
     for block in re.findall(r"fields: \[(.*?)\n    \]", text, re.S):

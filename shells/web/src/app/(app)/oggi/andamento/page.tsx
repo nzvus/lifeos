@@ -57,6 +57,13 @@ import {
   trainingOf,
   weightChange,
 } from "@/features/progress/period";
+import { partOf } from "@lifeos/core/kinds/signals";
+
+// The entries each engine reads, declared once on their signal (MOD-65, Q-541 (a)).
+const sessionPart = partOf("sessions_done");
+const stepsPart = partOf("steps_day");
+const waterPart = partOf("water_day");
+const weighPart = partOf("weight_trend");
 
 const RANGES = [7, 30, 90] as const;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -237,7 +244,7 @@ export default async function ProgressPage({
       title: "Acqua",
       href: "/cibo/andamento/acqua",
       score: domain((d) =>
-        itemsOf(d).some((i) => i.kind.key === "water")
+        itemsOf(d).some((i) => waterPart(i))
           ? [waterBox(itemsOf(d), ctxOf(d.day)).score]
           : [],
       ),
@@ -254,7 +261,7 @@ export default async function ProgressPage({
     days,
     loaded.flatMap((d) =>
       itemsOf(d)
-        .filter((i) => i.kind.key === "steps" && i.status === "done")
+        .filter((i) => stepsPart(i) && i.status === "done")
         .map((i) => ({ day: d.day, n: Number(i.values["steps"] ?? 0), at: i.minute })),
     ),
     stepGoal
@@ -280,7 +287,7 @@ export default async function ProgressPage({
   const training = trainingOf(
     loaded.map((d) => {
       const done = [...d.timed, ...d.untimed].filter(
-        (i) => i.kind.key === "session" && i.status === "done",
+        (i) => sessionPart(i) && i.status === "done",
       );
       return {
         sessions: done.length,
@@ -297,7 +304,7 @@ export default async function ProgressPage({
   const weight = weightChange(
     loaded.flatMap((d) =>
       [...d.timed, ...d.untimed]
-        .filter((i) => i.kind.key === "weigh_in" && i.status === "done")
+        .filter((i) => weighPart(i) && i.status === "done")
         .flatMap((i) => {
           const kg = Number(i.values["weightKg"]);
           return Number.isFinite(kg) && kg > 0 ? [{ day: d.day, kg }] : [];

@@ -1,25 +1,20 @@
 {
+  "packages/core/src/account/csv.ts": {
+    "lifeos/no-type-key-compare": {
+      "count": 1
+    }
+  },
+  "packages/core/src/goals/write.ts": {
+    "lifeos/no-type-key-compare": {
+      "count": 2
+    }
+  },
   "shells/web/src/app/(app)/[area]/elenco/doppioni/page.tsx": {
     "lifeos/no-inline-style": {
       "count": 1
     },
     "lifeos/no-raw-form": {
       "count": 5
-    }
-  },
-  "shells/web/src/app/(app)/[area]/sessione/[id]/page.tsx": {
-    "lifeos/no-type-key-compare": {
-      "count": 1
-    }
-  },
-  "shells/web/src/app/(app)/aggiungi/[kind]/actions.ts": {
-    "lifeos/no-type-key-compare": {
-      "count": 1
-    }
-  },
-  "shells/web/src/app/(app)/aggiungi/[kind]/nap.ts": {
-    "lifeos/no-type-key-compare": {
-      "count": 1
     }
   },
   "shells/web/src/app/(app)/aggiungi/assunzione/page.tsx": {
@@ -40,22 +35,11 @@
   "shells/web/src/app/(app)/oggi/andamento/come-valutiamo/page.tsx": {
     "lifeos/no-inline-style": {
       "count": 3
-    },
-    "lifeos/no-type-key-compare": {
-      "count": 2
-    }
-  },
-  "shells/web/src/app/(app)/oggi/andamento/page.tsx": {
-    "lifeos/no-type-key-compare": {
-      "count": 4
     }
   },
   "shells/web/src/app/(app)/oggi/day-page.tsx": {
     "lifeos/no-raw-form": {
       "count": 1
-    },
-    "lifeos/no-type-key-compare": {
-      "count": 8
     }
   },
   "shells/web/src/app/(app)/palestra/page.tsx": {
@@ -79,21 +63,6 @@
   "shells/web/src/app/(app)/voce/[id]/page.tsx": {
     "lifeos/no-type-key-compare": {
       "count": 2
-    }
-  },
-  "packages/core/src/account/csv.ts": {
-    "lifeos/no-type-key-compare": {
-      "count": 1
-    }
-  },
-  "packages/core/src/goals/write.ts": {
-    "lifeos/no-type-key-compare": {
-      "count": 2
-    }
-  },
-  "packages/core/src/pantry/index.ts": {
-    "lifeos/no-type-key-compare": {
-      "count": 5
     }
   },
   "shells/web/src/features/account/AuthForm.tsx": {
@@ -142,36 +111,6 @@
       "count": 3
     }
   },
-  "shells/web/src/features/day/day-score.ts": {
-    "lifeos/no-type-key-compare": {
-      "count": 2
-    }
-  },
-  "shells/web/src/features/day/details.ts": {
-    "lifeos/no-type-key-compare": {
-      "count": 2
-    }
-  },
-  "shells/web/src/features/day/nutrients.ts": {
-    "lifeos/no-type-key-compare": {
-      "count": 1
-    }
-  },
-  "shells/web/src/features/day/present.ts": {
-    "lifeos/no-type-key-compare": {
-      "count": 31
-    }
-  },
-  "shells/web/src/features/day/rhythm.ts": {
-    "lifeos/no-type-key-compare": {
-      "count": 2
-    }
-  },
-  "shells/web/src/features/day/score.ts": {
-    "lifeos/no-type-key-compare": {
-      "count": 11
-    }
-  },
   "shells/web/src/features/food/IntakeForm.tsx": {
     "lifeos/no-raw-form": {
       "count": 1
@@ -218,18 +157,8 @@
       "count": 1
     }
   },
-  "shells/web/src/features/progress/tracker.ts": {
-    "lifeos/no-type-key-compare": {
-      "count": 3
-    }
-  },
   "shells/web/src/features/training/FinishSheet.tsx": {
     "lifeos/no-inline-style": {
-      "count": 1
-    }
-  },
-  "shells/web/src/features/training/session-score.ts": {
-    "lifeos/no-type-key-compare": {
       "count": 1
     }
   }

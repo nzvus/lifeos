@@ -8,6 +8,7 @@
  * A weigh-in's reliability here leaves out yesterday's carbs and salt
  * against the usual: reading 15 days of food for one clue is not worth it.
  */
+import { hasField, isState } from "@lifeos/core/kinds/traits";
 import { criterionPart } from "@/i18n/judgements";
 import { F, type ProgressData, type BoxEntry } from "@lifeos/kit";
 import { weightTrend } from "./weight-trend";
@@ -54,6 +55,13 @@ import { linesScore } from "@/features/food/lines-score";
 import type { Moment } from "@lifeos/core/food/moment";
 import { lineTotals } from "@lifeos/core/food/totals";
 import { weightProgress } from "@lifeos/core/goals";
+import { partOf } from "@lifeos/core/kinds/signals";
+
+// The entries each engine reads, declared once on their signal (MOD-65, Q-541 (a)).
+const mealPart = partOf("kcal_eaten", "meals");
+const nightPart = partOf("night_sleep");
+const sessionPart = partOf("sessions_done");
+const waterPart = partOf("water_day");
 
 export function mealScore(
   meal: DayItem,
@@ -68,7 +76,7 @@ export function mealScore(
   /** Its moment in its day (`momentOf`, FD-51); null: judged alone. */
   moment: Moment | null = null,
 ): BoxEntry["score"] | undefined {
-  if (meal.kind.key !== "meal") return undefined;
+  if (!hasField(meal.kind, "role")) return undefined;
   return linesScore(
     meal.lines.map((l) => ({
       key: l.id,
@@ -231,8 +239,7 @@ const done = (i: DayItem) => i.status === "done";
 const servingsOf = (i: DayItem) =>
   typeof i.values["servings"] === "string" ? i.values["servings"] : null;
 
-const isSleep = (i: DayItem) =>
-  (i.kind.key === "sleep" || i.kind.key === "nap") && done(i) && !!i.start && !!i.end;
+const isSleep = (i: DayItem) => isState(i.kind) && done(i) && !!i.start && !!i.end;
 
 /** Every sleep and nap piece the context and the day know of (sleep.md §5: by instants). */
 function piecesOf(items: readonly DayItem[], ctx: ScoreContext | null): Piece[] {
@@ -291,7 +298,7 @@ export function weighScore(
   ctx: ScoreContext,
 ): BoxEntry["score"] | undefined {
   const kg = num(w.values["weightKg"]);
-  if (w.kind.key !== "weigh_in" || !done(w) || kg === null || !ctx.weighings) return;
+  if (!hasField(w.kind, "weightKg") || !done(w) || kg === null || !ctx.weighings) return;
   const at = w.minute;
   const before = (i: DayItem) => at !== null && i.minute !== null && i.minute < at;
   const series = ctx.weighings;
@@ -306,9 +313,9 @@ export function weighScore(
     },
     hour: at !== null && at >= 0 && at < 1440 ? Math.floor(at / 60) : null,
     ateBeforeKcal: items
-      .filter((i) => i.kind.key === "meal" && done(i) && before(i))
+      .filter((i) => mealPart(i) && done(i) && before(i))
       .reduce((a, i) => a + Number(lineTotals(i.lines, servingsOf(i))["kcal"] ?? 0), 0),
-    trainedBefore: items.some((i) => i.kind.key === "session" && done(i) && before(i)),
+    trainedBefore: items.some((i) => sessionPart(i) && done(i) && before(i)),
     yesterday: null,
     usual: null,
     sleptHours: night ? night.asleepMin / 60 : null,
@@ -366,8 +373,9 @@ export function sleepScore(
     .filter((i) => isSleep(i) && i.start! >= n.bed && i.end! <= n.wake)
     .map((i) => num(i.values["quality"]))
     .filter((q): q is number => q !== null);
+  // how he felt on waking: an entry whose type declares `energy`, not said in the evening
   const checkin = items.find(
-    (i) => i.kind.key === "checkin" && done(i) && i.values["moment"] !== "evening",
+    (i) => hasField(i.kind, "energy") && done(i) && i.values["moment"] !== "evening",
   );
   const p = sleepParts({
     night: { bed: minute(n.bed, ctx.date), wake: minute(n.wake, ctx.date) },
@@ -434,13 +442,13 @@ export function waterOf(
   due?: number;
 } {
   const drinks = items
-    .filter((i) => i.kind.key === "water" && done(i) && i.minute !== null)
+    .filter((i) => waterPart(i) && done(i) && i.minute !== null)
     .map((i) => ({ minute: i.minute!, litres: (num(i.values["ml"]) ?? 0) / 1000 }));
   const drunk = items
-    .filter((i) => i.kind.key === "water" && done(i))
+    .filter((i) => waterPart(i) && done(i))
     .reduce((l, i) => l + (num(i.values["ml"]) ?? 0) / 1000, 0);
   const sessions = items
-    .filter((i) => i.kind.key === "session" && done(i))
+    .filter((i) => sessionPart(i) && done(i))
     .map((i) => {
       const span =
         i.start && i.end ? (i.end.getTime() - i.start.getTime()) / 60_000 : null;
@@ -471,9 +479,7 @@ export function waterOf(
     maxApparentC: null,
   });
   const night = sleepOfDay(items, ctx).night;
-  const bedAt = items.find(
-    (i) => i.kind.key === "sleep" && i.start && (i.minute ?? 0) >= 18 * 60,
-  );
+  const bedAt = items.find((i) => nightPart(i));
   const wake = night ? dayMinute(night.wake, ctx.date, ctx.clock) : WAKE;
   const bed = bedAt?.start ? dayMinute(bedAt.start, ctx.date, ctx.clock) : BED;
   const last = sessions.filter((x) => x.item.end).at(-1);

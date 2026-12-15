@@ -7,28 +7,11 @@
 import { F, type BoxEntry, type GlyphOf } from "@lifeos/kit";
 import type { DayItem } from "@lifeos/core/day";
 import { inLibrary } from "@lifeos/core/kinds/catalog";
+import { hasField, hasLines, hasParts } from "@lifeos/core/kinds/traits";
 import { lineTotals } from "@lifeos/core/food/totals";
 import { typedEstimate } from "@lifeos/core/food/meal";
-import { ACTIVITY, MEAL_ROLE_WORDS, NAMES, TAGS } from "./words";
-import { MODE_WORDS } from "@/features/movement-words";
-
-const num = (v: unknown) => (typeof v === "string" && v !== "" ? Number(v) : null);
-const short = (s: string, max = 80) => (s.length > max ? s.slice(0, max - 1) + "…" : s);
-const minutesBetween = (a: Date | null, b: Date | null) =>
-  a && b ? (b.getTime() - a.getTime()) / 60_000 : null;
-
-/** What a meal is made of, in words: its saved meal's name, its label, else its foods. */
-function mealContents(i: DayItem): string {
-  const label = typeof i.values["label"] === "string" ? i.values["label"] : "";
-  return (
-    i.item?.name ||
-    label ||
-    i.lines
-      .map((l) => l.name)
-      .filter(Boolean)
-      .join(", ")
-  );
-}
+import { NAMES, TAGS } from "./words";
+import { OWN, minutesBetween, num, short } from "./boxes";
 
 /**
  * Where a meal's name goes when its box is open (his §160, §210; W-50 (1)): its meal, or the one
@@ -39,142 +22,60 @@ function mealContents(i: DayItem): string {
  */
 export function mealHref(i: DayItem): { nameHref?: string } {
   // a kind of food lines (the registry's `composite.lines`, MOD-02): its item is a meal
-  if (!(i.kind.composite && "lines" in i.kind.composite)) return {};
+  if (!hasLines(i.kind)) return {};
   if (i.item) return { nameHref: inLibrary("pasti", i.item.id) };
   const only = i.lines.length === 1 ? i.lines[0]! : null;
   if (only?.itemId) return { nameHref: inLibrary("cibi", only.itemId) };
   return {};
 }
 
-/** A meal with no energy (one line: a coffee, creatine): a drink or a supplement, named as itself. */
-function noEnergy(i: DayItem): boolean {
-  if (i.lines.length !== 1) return false;
-  const servings = typeof i.values["servings"] === "string" ? i.values["servings"] : null;
-  const kcal = lineTotals(i.lines, servings)["kcal"];
-  return kcal === undefined || Number(kcal) === 0;
-}
-
-/** The role a meal is named by on the day, when it has one and is a meal (not a coffee). */
-function roleName(i: DayItem): string | undefined {
-  return i.subcategory && !noEnergy(i) ? MEAL_ROLE_WORDS[i.subcategory] : undefined;
-}
-
 function title(i: DayItem): string {
-  const label = typeof i.values["label"] === "string" ? i.values["label"] : "";
-  switch (i.kind.key) {
-    case "meal":
-      // The boards name a meal by its role; what it was is the line under it.
-      return roleName(i) || mealContents(i) || NAMES.meal!;
-    case "intake":
-      // An «assunzione» is named by what was taken (capture.md §4).
-      return label || mealContents(i) || NAMES.intake!;
-    case "batch":
-      return label || i.item?.name || NAMES.batch!;
-    case "session":
-      // A session of one exercise and no name is that exercise («Corsa»), not «Allenamento».
-      return (
-        label ||
-        i.item?.name ||
-        (i.children.length === 1 ? i.children[0]!.item?.name : undefined) ||
-        NAMES.session!
-      );
-    case "trip":
-      // A trip is named by its route («Casa → palestra»).
-      return i.item?.name || NAMES.trip!;
-    case "activity":
-      return ACTIVITY[String(i.values["category"])] ?? NAMES.activity!;
-    case "movement":
-      return i.note || i.money?.shop || NAMES.movement!;
-    case "chore":
-      return i.note || NAMES.chore!;
-    default:
-      return NAMES[i.kind.key] ?? i.kind.name ?? i.item?.name ?? i.kind.key;
-  }
+  return (
+    OWN[i.kind.key]?.title?.(i) ??
+    NAMES[i.kind.key] ??
+    i.kind.name ??
+    i.item?.name ??
+    i.kind.key
+  );
 }
 
 function value(i: DayItem): string {
+  const own = OWN[i.kind.key]?.value;
+  if (own) return own(i);
   const v = i.values;
-  switch (i.kind.key) {
-    case "meal":
-    case "intake":
-    case "batch": {
-      const servings = typeof v["servings"] === "string" ? v["servings"] : null;
-      const kcal = lineTotals(i.lines, servings)["kcal"];
-      // an estimate's amount is a placeholder (100 g of its totals): its kcal or nothing (FD-92)
-      if (typedEstimate(v, i.lines))
-        return kcal === undefined ? "" : F.n(Number(kcal), 0);
-      // Something with no energy (coffee, creatine, water) says how much, not "0".
-      if ((kcal === undefined || Number(kcal) === 0) && i.lines.length === 1) {
-        const l = i.lines[0]!;
-        return F.num(Number(l.quantity) * Number(servings ?? "1"), l.unit);
-      }
-      return kcal === undefined ? "" : F.n(Number(kcal), 0);
+  if (hasLines(i.kind)) {
+    const servings = typeof v["servings"] === "string" ? v["servings"] : null;
+    const kcal = lineTotals(i.lines, servings)["kcal"];
+    // an estimate's amount is a placeholder (100 g of its totals): its kcal or nothing (FD-92)
+    if (typedEstimate(v, i.lines)) return kcal === undefined ? "" : F.n(Number(kcal), 0);
+    // Something with no energy (coffee, creatine, water) says how much, not "0".
+    if ((kcal === undefined || Number(kcal) === 0) && i.lines.length === 1) {
+      const l = i.lines[0]!;
+      return F.num(Number(l.quantity) * Number(servings ?? "1"), l.unit);
     }
-    case "session": {
-      // Its timed sets can last longer than the session was open: a 49-minute run logged
-      // afterwards in a session of one minute (28 Oct) is 49 minutes, and is priced so.
-      const timed =
-        i.children
-          .flatMap((c) => c.sets)
-          .filter((s) => s.done && !s.warmup)
-          .reduce((a, s) => a + (s.durationS ?? 0), 0) / 60;
-      const open = num(v["durationMin"]) ?? minutesBetween(i.start, i.end);
-      const min = open === null && timed === 0 ? null : Math.max(open ?? 0, timed);
-      return min === null ? "" : F.num(Math.round(min), "min");
-    }
-    case "sleep":
-    case "nap":
-    case "activity":
-    case "reading": {
-      const min = minutesBetween(i.start, i.end);
-      return min === null ? "" : F.hm(min);
-    }
-    case "weigh_in":
-      return num(v["weightKg"]) === null ? "" : F.num(num(v["weightKg"])!, "kg");
-    case "steps":
-      return num(v["steps"]) === null ? "" : F.num(num(v["steps"])!, "");
-    case "water":
-      return num(v["ml"]) === null ? "" : F.num(num(v["ml"])!, "ml");
-    case "movement":
-      return i.money ? F.signed(i.money.amountCents / 100, "€") : "";
-    case "purchase":
-      return num(v["priceCents"]) === null ? "" : F.num(num(v["priceCents"])! / 100, "€");
-    default: {
-      // A kind of the person's own: its first number, with its unit.
-      const f = i.kind.fields.find(
-        (x) => ["number", "integer"].includes(x.type) && num(v[x.key]) !== null,
-      );
-      return f ? F.num(num(v[f.key])!, f.unit ?? "") : "";
-    }
+    return kcal === undefined ? "" : F.n(Number(kcal), 0);
   }
+  const head = i.kind.head;
+  if (head === "span") {
+    const min = minutesBetween(i.start, i.end);
+    return min === null ? "" : F.hm(min);
+  }
+  if (head) {
+    const x = num(v[head.field]);
+    const unit = head.unit ?? i.kind.fields.find((f) => f.key === head.field)?.unit ?? "";
+    return x === null ? "" : F.num(x / (head.per ?? 1), unit);
+  }
+  // A kind of the person's own: its first number, with its unit.
+  const f = i.kind.fields.find(
+    (x) => ["number", "integer"].includes(x.type) && num(v[x.key]) !== null,
+  );
+  return f ? F.num(num(v[f.key])!, f.unit ?? "") : "";
 }
 
 function meta(i: DayItem): string {
   if (i.kind.name) return userMeta(i);
-  if (i.kind.key === "checkin") {
-    const parts = (
-      [
-        ["umore", "mood"],
-        ["energia", "energy"],
-        ["stress", "stress"],
-      ] as const
-    )
-      .filter(([, k]) => num(i.values[k]) !== null)
-      .map(([w, k]) => w + " " + F.n(num(i.values[k])!, 0) + "/5");
-    return parts.join(" · ");
-  }
-  if (["movement", "chore"].includes(i.kind.key)) return "";
-  if (i.kind.key === "trip") {
-    const mode = typeof i.values["mode"] === "string" ? MODE_WORDS[i.values["mode"]] : "";
-    const min = minutesBetween(i.start, i.end);
-    return [mode, min === null ? "" : F.hm(min), i.note ? short(i.note) : ""]
-      .filter(Boolean)
-      .join(" · ");
-  }
-  if (i.kind.key === "meal" && roleName(i)) {
-    const what = mealContents(i);
-    return short([what, i.note].filter(Boolean).join(" · "));
-  }
+  const own = OWN[i.kind.key]?.meta;
+  if (own) return own(i);
   return i.note ? short(i.note) : "";
 }
 
@@ -205,27 +106,10 @@ function userMeta(i: DayItem): string {
   return short([...parts, i.note].filter(Boolean).join(" · "));
 }
 
-/** A session's working sets and tonnage (the boards: «30 serie · 6.870 kg»); done sets only. */
-function sessionPills(i: DayItem): NonNullable<BoxEntry["pills"]> {
-  // «serie» are sets with reps: a timed run or a hold is minutes, said by the value.
-  const work = i.children
-    .flatMap((c) => c.sets)
-    .filter((s) => s.done && !s.warmup && s.reps !== null);
-  if (work.length === 0) return [];
-  const kg = work.reduce(
-    (a, s) => a + (s.reps ?? 0) * (s.loadKg === null ? 0 : Number(s.loadKg)),
-    0,
-  );
-  return [
-    { t: F.plural(work.length, "serie", "serie") },
-    ...(kg > 0 ? [{ t: F.num(kg, "kg") }] : []),
-  ];
-}
-
 /** A session begun and not finished (session.md §6 «On Oggi»): «in corso · Riprendi», not «Fatto». */
 export function isRunning(i: DayItem): boolean {
   return (
-    i.kind.key === "session" &&
+    hasParts(i.kind) &&
     i.status === "planned" &&
     i.children.some((c) => c.sets.length > 0)
   );
@@ -236,7 +120,7 @@ export function isRunning(i: DayItem): boolean {
  * "1" when none is stored; null for any other kind.
  */
 export function servingsOf(i: DayItem): string | null {
-  if (i.kind.key !== "meal" && i.kind.key !== "intake") return null;
+  if (!hasField(i.kind, "servings")) return null;
   const v = i.values["servings"];
   return typeof v === "string" ? String(Number(v)) : "1";
 }
@@ -245,7 +129,7 @@ export function present(i: DayItem): BoxEntry {
   const pills: NonNullable<BoxEntry["pills"]> = [];
   for (const t of i.tags) pills.push({ t: TAGS[t] ?? t, of: { fam: "train" } });
   if (i.status === "skipped") pills.push({ t: "saltato", state: "muted" });
-  if (i.kind.key === "weigh_in" && i.values["fasted"] !== undefined)
+  if (hasField(i.kind, "fasted") && i.values["fasted"] !== undefined)
     pills.push(
       i.values["fasted"] === true
         ? { t: "a digiuno", state: "good" }
@@ -257,11 +141,12 @@ export function present(i: DayItem): BoxEntry {
   if (served !== null && Number(served) !== 1)
     pills.push({ t: "×" + "\u00a0" + F.input(Number(served), 2) });
   if (isRunning(i)) pills.push({ t: "in corso", state: "good" });
-  if (i.kind.key === "session") pills.push(...sessionPills(i));
+  const own = OWN[i.kind.key];
+  if (own?.pills) pills.push(...own.pills(i));
   const of: GlyphOf = { kind: i.kind.key, ...i.item?.drawing };
   // A session's exercises: only those with sets, never the strip of every planned one.
   const members = i.children
-    .filter((c) => c.item && (i.kind.key !== "session" || c.sets.length > 0))
+    .filter((c) => c.item && (!hasParts(i.kind) || c.sets.length > 0))
     .map((c) => ({ fam: "train", ...c.item!.drawing, title: c.item!.name }));
   return {
     fam: i.family,
@@ -276,10 +161,6 @@ export function present(i: DayItem): BoxEntry {
     pills,
     members,
     ...mealHref(i),
-    // A session's gym mode, for its rail key «Inizia» · «Riprendi» (`entry-acts` `railKey`); no
-    // other entry has a page from the day: its box draws no link (PlanBox; his §130, §178; W-122).
-    ...(i.kind.key === "session"
-      ? { href: "/corpo/sessione/" + i.id, hrefLabel: "Apri in palestra " + title(i) }
-      : {}),
+    ...own?.href?.(i, title(i)),
   };
 }
