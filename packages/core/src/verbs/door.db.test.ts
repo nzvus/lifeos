@@ -5,7 +5,7 @@ import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
-import { SERIE_VERBS, SETTING_VERBS, VERBS } from "./all";
+import { SET_VERBS, SETTING_VERBS, VERBS } from "./all";
 import { readEntry } from "../entries/read";
 import { saveSet, startSession } from "../training/write";
 import { defineVerb, run, type Verb } from "./door";
@@ -85,7 +85,7 @@ const aSet = (r: R) => ({
   warmup: r.next() < 0.2,
 });
 const target = (r: R) => (r.next() < 0.1 ? uuid(r) : ex);
-const SERIE_INPUTS: Record<string, (r: R) => unknown> = {
+const SET_INPUTS: Record<string, (r: R) => unknown> = {
   saveSet: (r) => {
     const at = T0 + r.int(60, 600) * 1000;
     return {
@@ -147,10 +147,10 @@ describe("the write door (PAT-24, ADR-0070)", () => {
   afterAll(() => close());
 
   it("every verb's name is its own, and each has random inputs here", () => {
-    const all = [...SETTING_VERBS, ...SERIE_VERBS];
+    const all = [...SETTING_VERBS, ...SET_VERBS];
     expect(VERBS.size).toBe(all.length);
     for (const v of all)
-      expect(INPUTS[v.name] ?? SERIE_INPUTS[v.name], v.name).toBeDefined();
+      expect(INPUTS[v.name] ?? SET_INPUTS[v.name], v.name).toBeDefined();
   });
 
   it("a bad input is refused and writes nothing", async () => {
@@ -197,7 +197,7 @@ describe("the write door (PAT-24, ADR-0070)", () => {
 
   // PAT-24, PAT-21 on a serie (TR-06, TR-13): do then undo = before on 60 seeded inputs a verb,
   // over a session whose sets the earlier runs left (single and paired, kept between runs)
-  it.each(SERIE_VERBS.map((v) => [v.name, v] as const))(
+  it.each(SET_VERBS.map((v) => [v.name, v] as const))(
     "%s: do then undo leaves every table as it was",
     async (_name, verb) => {
       if (!ex) {
@@ -219,13 +219,13 @@ describe("the write door (PAT-24, ADR-0070)", () => {
       for (let i = 0; i < 60; i++) {
         // a state to act on: some sets saved and kept (not undone)
         if (i % 6 === 0) {
-          let seed = SERIE_INPUTS["saveSet"]!(r) as {
+          let seed = SET_INPUTS["saveSet"]!(r) as {
             set: never;
             at: string;
             opts: { sides?: unknown };
           };
           while (verb.name === "changeSide" && !seed.opts.sides)
-            seed = SERIE_INPUTS["saveSet"]!(r) as typeof seed;
+            seed = SET_INPUTS["saveSet"]!(r) as typeof seed;
           await saveSet(
             db,
             a,
@@ -237,7 +237,7 @@ describe("the write door (PAT-24, ADR-0070)", () => {
           );
         }
         const before = await tables(a);
-        const input = SERIE_INPUTS[verb.name]!(r);
+        const input = SET_INPUTS[verb.name]!(r);
         const done = await run(db, a, verb as unknown as Verb<unknown, unknown>, input);
         if (!done.ok) continue;
         if (JSON.stringify(await tables(a)) !== JSON.stringify(before)) moved++;

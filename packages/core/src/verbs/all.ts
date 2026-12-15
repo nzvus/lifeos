@@ -29,7 +29,7 @@ export const SETTING_VERBS = [
 ] as const;
 
 /** A serie (the sets of a session's exercise). */
-export const SERIE_VERBS = [
+export const SET_VERBS = [
   saveSetVerb,
   changeSetVerb,
   changeSideVerb,
@@ -37,7 +37,7 @@ export const SERIE_VERBS = [
 ] as const;
 
 export const VERBS: ReadonlyMap<string, Verb<never, unknown>> = new Map(
-  [...SETTING_VERBS, ...SERIE_VERBS].map((v) => [
+  [...SETTING_VERBS, ...SET_VERBS].map((v) => [
     v.name,
     v as unknown as Verb<never, unknown>,
   ]),
