@@ -1,0 +1,56 @@
+/**
+ * core/catalog/live.ts — the two reads a catalog thing's verb makes before it writes (PAT-24):
+ * is this id one of his live items of that catalog, and has he a live item of that name already
+ * (any case). One copy for the foods, the meals and the gym's catalog (PRD-53).
+ */
+import { and, eq, isNull, sql } from "drizzle-orm";
+import type { Db } from "../db/db";
+import { catalogItems } from "../db/schema";
+import { ownedBy, type Owner } from "../identity/owner";
+
+/** One of his live items of this catalog, by id, or undefined. */
+export async function liveItem(db: Db, owner: Owner, id: string, catalog: string) {
+  const [row] = await db
+    .select({ id: catalogItems.id })
+    .from(catalogItems)
+    .where(
+      and(
+        ownedBy(catalogItems, owner),
+        eq(catalogItems.id, id),
+        eq(catalogItems.catalog, catalog),
+        isNull(catalogItems.deletedAt),
+      ),
+    );
+  return row;
+}
+
+/**
+ * His live item of this catalog with this name, ignoring case, or null. `parentId`: its parent
+ * (a product's food, a pack's product), `null` for one with none, left out for any.
+ */
+export async function liveTwin(
+  db: Db,
+  owner: Owner,
+  catalog: string,
+  name: string,
+  parentId?: string | null,
+): Promise<string | null> {
+  const [row] = await db
+    .select({ id: catalogItems.id })
+    .from(catalogItems)
+    .where(
+      and(
+        ownedBy(catalogItems, owner),
+        eq(catalogItems.catalog, catalog),
+        parentId === undefined
+          ? undefined
+          : parentId === null
+            ? isNull(catalogItems.parentId)
+            : eq(catalogItems.parentId, parentId),
+        isNull(catalogItems.deletedAt),
+        sql`lower(${catalogItems.name}) = lower(${name})`,
+      ),
+    )
+    .limit(1);
+  return row?.id ?? null;
+}

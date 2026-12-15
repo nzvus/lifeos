@@ -71,6 +71,15 @@ import {
   setRecipePartsVerb,
 } from "../food/recipes";
 import { putBackVerb, removeBrandVerb, removePackVerb } from "../food/remove";
+import { createGoalVerb } from "../goals/write";
+import { createUserKindVerb } from "../kinds/user";
+import { createRouteVerb } from "../movement/routes";
+import {
+  createExerciseVerb,
+  saveExerciseSettingsVerb,
+  saveRoutineFromSessionVerb,
+  setRoutineExercisesVerb,
+} from "../training/write";
 import type { Verb } from "./door";
 
 /** The settings (one row per person). */
@@ -168,6 +177,17 @@ export const CATALOG_VERBS = [
   putBackVerb,
 ] as const;
 
+/** A catalog thing past the foods: a goal, a tracker of his own, a route, an exercise, a routine. */
+export const THING_VERBS = [
+  createGoalVerb,
+  createUserKindVerb,
+  createRouteVerb,
+  saveExerciseSettingsVerb,
+  createExerciseVerb,
+  saveRoutineFromSessionVerb,
+  setRoutineExercisesVerb,
+] as const;
+
 export const VERBS: ReadonlyMap<string, Verb<never, unknown>> = new Map(
   [
     ...SETTING_VERBS,
@@ -176,5 +196,6 @@ export const VERBS: ReadonlyMap<string, Verb<never, unknown>> = new Map(
     ...ENTRY_VERBS,
     ...ENTRY_KIND_VERBS,
     ...CATALOG_VERBS,
+    ...THING_VERBS,
   ].map((v) => [v.name, v as unknown as Verb<never, unknown>]),
 );

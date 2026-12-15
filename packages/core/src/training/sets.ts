@@ -8,6 +8,7 @@ import { z } from "zod";
 import type { Db } from "../db/db";
 import { trainingSets } from "../db/schema";
 import type { Owner } from "../identity/owner";
+import { time } from "../entries/inputs";
 import { call, defineVerb } from "../verbs/door";
 import { at2, hasTwin } from "./pair";
 import type { CheckedSet } from "./set-input";
@@ -21,8 +22,6 @@ const checkedSet = z.object({
   durationS: z.number().nullable(),
   warmup: z.boolean(),
 });
-/** A time in a command: a Date here, its ISO text once sent (ADR-0070). */
-const time = z.coerce.date();
 
 type SaveOpts = {
   startedAt?: Date | null;

@@ -173,12 +173,47 @@ sample equal, no test edited, the counts in the commit (`condense.py`: writes ou
    Places: (a) none on screen; (b) nothing decided is touched; (c) nothing leaves his screen; (d) no
    page or action added or sped: the actions above gain the statements counted, the others stay
    unmeasured.
-   **Left for 6b:** goals (`createGoal`), kinds (`createUserKind`), `createRoute`, the training
-   catalog (`saveExerciseSettings`, `createExercise`, `saveRoutineFromSession`, `setRoutineExercises`),
-   `act` and `undo` folded into the door (`verbs/index.ts` still calls `mergeItems` and
-   `detachParent` as old functions), «Annulla» = `revert` in `shells/web` (`putBack` and the setters'
-   «value it had» go then), `door.db.test.ts`'s own helper copies and `training/sets.ts`'s `time`
-   folded; `plans/` stays step 8's.
+   **6b-1 built 15 Dec (ap):** the other catalog things are verbs (`THING_VERBS` in `all.ts`, 7),
+   each old function a one-line `call` (callers in `shells/web` and the tests unchanged):
+   `createGoal` (`goals/write.ts`; `today` in its input), `createUserKind` (`kinds/user.ts`),
+   `createRoute` (`movement/routes.ts`; «taken» through the Writer's `orNothing`), and the gym's
+   catalog in `training/write.ts` — `saveExerciseSettings` (a value out of its bounds stops in the
+   old function, `false` as before; a command with it is refused `invalid`), `createExercise`,
+   `saveRoutineFromSession`, `setRoutineExercises` (`writeRoutineParts` takes the Writer: the
+   routine's parts dropped and written again). The creations take the id they are given. The
+   reads before a write in one place, `catalog/live.ts` (`liveItem`, `liveTwin`), used by the
+   food catalog's verbs too (`food/edit.ts`, `food/recipes.ts`): the new verbs had made three
+   clones of them. **Folds:** `door.db.test.ts`'s own `seeded`, `uuid` and `tables` are
+   `verbs/property.ts`'s (`word` moved there; the same text, the same draws); `training/sets.ts`'s
+   `time` is `entries/inputs.ts`'s. **Proof:** `verbs/things.db.test.ts` — each verb on 60 seeded
+   inputs over a person's rows (three exercises, one binned, one with its rest; a routine with its
+   parts and their defaults; a session of that routine, one empty, one with none; a route, a
+   tracker, a goal), the other person's and stray ids among them, a random verb of the list kept
+   every sixth run: do then `revert` = every `V2_TABLES` table as before; refused or thrown =
+   nothing written; the command parsed again from its JSON = the same input; the other person
+   untouched; runs that wrote, of 60: createGoal 52, createUserKind 48, createRoute 43,
+   saveExerciseSettings 14, createExercise 44, saveRoutineFromSession 8, setRoutineExercises 36
+   (the test asks > 5); a bad input refused with nothing written, each verb; «Salva nella routine»
+   writes the session's order, each kept exercise with its quantity and defaults. A mutant of
+   `writeRoutineParts` deleting the parts past the Writer fails it (both routine verbs). One line
+   of the «every verb's name» test widened to `THING_VERBS` (no assertion removed). Related tests
+   73 files, 616 of 616; full `npm test` 1.762 of 1.762, the kit's 510 of 510; cpd 318 → 309 (saved). `condense.py`: **42 → 32**; core's lines
+   33.908 → 33.952 (the test's 323).
+   **Cost** (statements per call, PGlite, `LIFEOS/review/2026-12-15/door6b/`): the gym's rest
+   (`saveExerciseSettings`) 4 → 5 (one transaction, not a read then one); a new esercizio
+   (`createExercise`) 5 → 5; a scheda composed (`setRoutineExercises`, 3 over 2) 7 → 8 (the
+   Writer's read before the drop); a new percorso (`createRoute`) 4 → 4 — writes only, on a tap;
+   no page render changes.
+   **Replay** `LIFEOS/review/2026-12-15/replay-door6b-sample` vs `replay-base`: **118 of 120 equal** — the export
+   but its `timings` (its tables equal), and `/cibo/elenco`'s open box (task 3's two). 0 server failures.
+   Places: (a) none on screen; (b) nothing decided is touched; (c) nothing leaves his screen; (d) no
+   page or action added or sped: the actions above gain the statements counted, the others stay
+   unmeasured.
+   **Left for 6b (part 2):** `act` and `undo` folded into the door (`verbs/index.ts` still calls
+   `mergeItems` and `detachParent` as old functions, and keeps its own twin-name read, line 287 —
+   `liveTwin` answers one id, it asks «any but this one»), «Annulla» = `revert` in `shells/web`
+   (`putBack` and the setters' «value it had» go then); `plans/` stays step 8's (its `ownsItem`
+   a twin of `liveItem`, cpd's 13 lines, goes with it).
 7. [ ] The verbs' table: each type × each action from the registry (the backlog through the path, 3);
    «Nell'Elenco» on every food voce as one verb by its kind (Q-263 (a)), its button in step 7.
 7b. [ ] **The path's trial** (his «yc» 15 Dec, proposal «His words, 15 Dec»): W-56's «Nell'Elenco» built

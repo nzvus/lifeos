@@ -1,6 +1,5 @@
-import { eq, getTableColumns } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { V2_TABLES } from "../account/export-file";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
@@ -13,31 +12,14 @@ import {
   VERBS,
   ENTRY_KIND_VERBS,
   CATALOG_VERBS,
+  THING_VERBS,
 } from "./all";
 import { readEntry } from "../entries/read";
 import { saveSet, startSession } from "../training/write";
 import { defineVerb, run, type Verb } from "./door";
 import { revert } from "./writer";
 import { z } from "zod";
-
-/** A seeded generator (mulberry32): the same random inputs on every run. */
-function seeded(seed: number) {
-  let a = seed >>> 0;
-  const next = () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  const int = (lo: number, hi: number) => lo + Math.floor(next() * (hi - lo + 1));
-  const pick = <T>(xs: readonly T[]) => xs[int(0, xs.length - 1)]!;
-  const word = () => pick(["a", "b", "rack", "x y", "Èé", "", "0"]) + int(0, 9);
-  return { next, int, pick, word };
-}
-type R = ReturnType<typeof seeded>;
-const uuid = (r: R) =>
-  `00000000-0000-4000-8000-${String(r.int(0, 999_999_999)).padStart(12, "0")}`;
+import { ownerTables, seeded, strayId as uuid, type Seeded as R } from "./property";
 
 /** A random input per verb, both inside and at the edges of what it takes. */
 const INPUTS: Record<string, (r: R) => unknown> = {
@@ -174,16 +156,7 @@ describe("the write door (PAT-24, ADR-0070)", () => {
   let a: Owner;
   let b: Owner;
 
-  /** Every row of the owner in every table of his export, sorted: «the tables as they were». */
-  async function tables(o: Owner) {
-    const out: Record<string, string[]> = {};
-    for (const [name, t] of Object.entries(V2_TABLES)) {
-      const userId = getTableColumns(t).userId!;
-      const rows = await db.select().from(t).where(eq(userId, o.id));
-      out[name] = rows.map((x) => JSON.stringify(x)).sort();
-    }
-    return out;
-  }
+  const tables = (o: Owner) => ownerTables(db, o);
 
   beforeAll(async () => {
     const t = await createTestDb();
@@ -199,7 +172,11 @@ describe("the write door (PAT-24, ADR-0070)", () => {
     const all = [...SETTING_VERBS, ...SET_VERBS, ...DAY_VERBS];
     // the entries' own inputs: verbs/entries.db.test.ts; a voce's others: verbs/entry-kinds.db.test.ts
     expect(VERBS.size).toBe(
-      all.length + ENTRY_VERBS.length + ENTRY_KIND_VERBS.length + CATALOG_VERBS.length,
+      all.length +
+        ENTRY_VERBS.length +
+        ENTRY_KIND_VERBS.length +
+        CATALOG_VERBS.length +
+        THING_VERBS.length,
     );
     for (const v of all)
       expect(

@@ -10,7 +10,7 @@
  * confidence and marked `estimate`, so logging it again is an estimate too.
  * Each write a verb through the door (PAT-24), its rows through the Writer.
  */
-import { and, asc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "../db/db";
 import { catalogItems, catalogParts, catalogValues } from "../db/schema";
@@ -19,6 +19,7 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { ESTIMATE_CONFIDENCE, ESTIMATE_FIELDS, type EstimateField } from "./meal";
 import { letGo, nameTooLong, type FamilyItem, type Part } from "../catalog/family";
 import { checkedLine } from "../entries/inputs";
+import { liveItem, liveTwin } from "../catalog/live";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
 
@@ -49,20 +50,7 @@ export async function recipeIdByName(
   owner: Owner,
   name: string,
 ): Promise<string | null> {
-  const [row] = await db
-    .select({ id: catalogItems.id })
-    .from(catalogItems)
-    .where(
-      and(
-        ownedBy(catalogItems, owner),
-        eq(catalogItems.catalog, "recipe"),
-        isNull(catalogItems.parentId),
-        isNull(catalogItems.deletedAt),
-        sql`lower(${catalogItems.name}) = lower(${name})`,
-      ),
-    )
-    .limit(1);
-  return row?.id ?? null;
+  return liveTwin(db, owner, "recipe", name, null);
 }
 
 /** Creates the recipe with its parts in one transaction; returns its id. */
@@ -199,18 +187,7 @@ export const setRecipePartsVerb = defineVerb({
   name: "setRecipeParts",
   input: z.object({ id: z.string(), parts: z.array(part) }),
   write: async (w, { id, parts }): Promise<boolean> => {
-    const [meal] = await w.db
-      .select({ id: catalogItems.id })
-      .from(catalogItems)
-      .where(
-        and(
-          ownedBy(catalogItems, w.owner),
-          eq(catalogItems.id, id),
-          eq(catalogItems.catalog, "recipe"),
-          isNull(catalogItems.deletedAt),
-        ),
-      );
-    if (!meal) return false;
+    if (!(await liveItem(w.db, w.owner, id, "recipe"))) return false;
     await rewriteParts(w, id, parts as Part[]);
     return true;
   },

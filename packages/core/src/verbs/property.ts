@@ -20,7 +20,9 @@ export function seeded(seed: number) {
   };
   const int = (lo: number, hi: number) => lo + Math.floor(next() * (hi - lo + 1));
   const pick = <T>(xs: readonly T[]) => xs[int(0, xs.length - 1)]!;
-  return { next, int, pick };
+  /** A short word, empty and accented ones among them. */
+  const word = () => pick(["a", "b", "rack", "x y", "Èé", "", "0"]) + int(0, 9);
+  return { next, int, pick, word };
 }
 export type Seeded = ReturnType<typeof seeded>;
 

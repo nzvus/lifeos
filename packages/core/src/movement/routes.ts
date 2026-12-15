@@ -94,18 +94,27 @@ export function checkRoute(
   };
 }
 
-export async function createRoute(
-  db: Db,
-  owner: Owner,
-  r: Omit<Route, "id" | "uses" | "life">,
-): Promise<string | "taken"> {
-  return db.transaction(async (tx) => {
-    // A live route of the same name is refused by the catalog's unique name: «taken».
-    const [row] = await tx
-      .insert(catalogItems)
-      .values({ userId: owner.id, catalog: "route", name: r.name })
-      .onConflictDoNothing()
-      .returning({ id: catalogItems.id });
+/**
+ * A new route, its values as catalog values (a verb through the door, PAT-24); its id, or
+ * «taken» when a live route has the name (the catalog's unique name: nothing written). Takes
+ * the id it is given (ADR-0070).
+ */
+export const createRouteVerb = defineVerb({
+  name: "createRoute",
+  input: z.object({
+    name: z.string(),
+    mode: z.enum(MODES),
+    distanceKm: z.number().nullable(),
+    durationMin: z.number().nullable(),
+    walkingM: z.number().nullable(),
+    mapsUrl: z.string().nullable(),
+  }),
+  write: async (w, r, given) => {
+    const [row] = await w.add(
+      catalogItems,
+      [{ ...(given ? { id: given } : {}), catalog: "route", name: r.name }],
+      { orNothing: true },
+    );
     if (!row) return "taken" as const;
     const vals: { field: string; num?: string; text?: string }[] = [
       { field: "mode", text: r.mode },
@@ -117,9 +126,9 @@ export async function createRoute(
     if (r.walkingM !== null)
       vals.push({ field: "walkingM", num: String(Math.round(r.walkingM)) });
     if (r.mapsUrl) vals.push({ field: "mapsUrl", text: r.mapsUrl });
-    await tx.insert(catalogValues).values(
+    await w.add(
+      catalogValues,
       vals.map((v) => ({
-        userId: owner.id,
         itemId: row.id,
         field: v.field,
         num: v.num ?? null,
@@ -127,6 +136,22 @@ export async function createRoute(
       })),
     );
     return row.id;
+  },
+});
+
+export function createRoute(
+  db: Db,
+  owner: Owner,
+  r: Omit<Route, "id" | "uses" | "life">,
+): Promise<string | "taken"> {
+  const { name, mode, distanceKm, durationMin, walkingM, mapsUrl } = r;
+  return call(db, owner, createRouteVerb, {
+    name,
+    mode,
+    distanceKm,
+    durationMin,
+    walkingM,
+    mapsUrl,
   });
 }
 

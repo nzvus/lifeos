@@ -9,10 +9,12 @@
  * repository writes and reads the `kinds` rows.
  */
 import { and, eq } from "drizzle-orm";
+import { z } from "zod";
 import type { Db } from "../db/db";
 import { kinds } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { kindSchema, type Family, type Kind } from "./kind";
+import { call, defineVerb } from "../verbs/door";
 
 export const USER_FAMILIES = ["habit", "mind", "body", "sleep", "drink", "food"] as const;
 export const USER_FIELD_TYPES = [
@@ -208,7 +210,6 @@ export async function listUserKinds(db: Db, owner: Owner): Promise<UserKindListe
     .sort((a, b) => a.name.localeCompare(b.name, "it"));
 }
 
-/** Writes a built kind for the owner; its key. */
 /** The id of his tracker with this key (its address, `/oggi/tracker/<id>`), or null. */
 export async function userKindId(
   db: Db,
@@ -261,7 +262,28 @@ export async function readUserKind(
   };
 }
 
-export async function createUserKind(
+/**
+ * Writes a built kind for the owner; its key (a verb through the door, PAT-24). A key he already
+ * has is refused by the database (`kinds_user_key_uq`): thrown, nothing written. Takes the id
+ * it is given (ADR-0070).
+ */
+export const createUserKindVerb = defineVerb({
+  name: "createUserKind",
+  input: z.object({
+    key: z.string(),
+    name: z.string(),
+    domain: z.string(),
+    shape: z.enum(["instant", "interval"]),
+    entryMode: z.string(),
+    definition: z.record(z.string(), z.unknown()),
+  }),
+  write: async (w, row, given) => {
+    await w.add(kinds, [{ ...(given ? { id: given } : {}), ...row }]);
+    return row.key;
+  },
+});
+
+export function createUserKind(
   db: Db,
   owner: Owner,
   row: {
@@ -273,16 +295,7 @@ export async function createUserKind(
     definition: Record<string, unknown>;
   },
 ): Promise<string> {
-  await db.insert(kinds).values({
-    userId: owner.id,
-    key: row.key,
-    name: row.name,
-    domain: row.domain,
-    shape: row.shape as "instant" | "interval",
-    entryMode: row.entryMode,
-    definition: row.definition,
-  });
-  return row.key;
+  return call(db, owner, createUserKindVerb, row);
 }
 
 /** The keys in use for the owner, archived ones too (a key is the owner's once). */

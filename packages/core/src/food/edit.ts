@@ -5,7 +5,7 @@
  * removed. Logged meals keep their snapshot (ADR-0007): only what is
  * logged from now on reads the new values. Each write a verb through the door (PAT-24).
  */
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "../db/db";
 import { catalogItems, catalogValues, entryLines, priceObservations } from "../db/schema";
@@ -14,6 +14,7 @@ import { LABEL_FIELDS } from "../kinds/catalog";
 import { isLevelsRoot } from "../kinds/traits";
 import { isoDay } from "../kinds/recurrence";
 import { time } from "../entries/inputs";
+import { liveItem, liveTwin } from "../catalog/live";
 import { call, defineVerb } from "../verbs/door";
 import { SNAPSHOT_FIELDS } from "./choices";
 import { KIND_FIELDS } from "./kinds";
@@ -76,20 +77,7 @@ export const createFoodVerb = defineVerb({
     extra: typedValues,
   }),
   write: async (w, f, given): Promise<{ id: string } | "taken"> => {
-    const [twin] = await w.db
-      .select({ id: catalogItems.id })
-      .from(catalogItems)
-      .where(
-        and(
-          ownedBy(catalogItems, w.owner),
-          eq(catalogItems.catalog, "food"),
-          isNull(catalogItems.parentId),
-          isNull(catalogItems.deletedAt),
-          sql`lower(${catalogItems.name}) = lower(${f.name})`,
-        ),
-      )
-      .limit(1);
-    if (twin) return "taken";
+    if (await liveTwin(w.db, w.owner, "food", f.name, null)) return "taken";
     const [row] = await w.add(catalogItems, [
       { ...(given ? { id: given } : {}), catalog: "food", name: f.name },
     ]);
@@ -132,20 +120,7 @@ export const createProductVerb = defineVerb({
   write: async (w, { foodId, brand, values }, given) => {
     const food = await liveItem(w.db, w.owner, foodId, "food");
     if (!food) return "gone" as const;
-    const [twin] = await w.db
-      .select({ id: catalogItems.id })
-      .from(catalogItems)
-      .where(
-        and(
-          ownedBy(catalogItems, w.owner),
-          eq(catalogItems.catalog, "product"),
-          eq(catalogItems.parentId, foodId),
-          isNull(catalogItems.deletedAt),
-          sql`lower(${catalogItems.name}) = lower(${brand})`,
-        ),
-      )
-      .limit(1);
-    if (twin) return "taken" as const;
+    if (await liveTwin(w.db, w.owner, "product", brand, foodId)) return "taken" as const;
     const [row] = await w.add(catalogItems, [
       {
         ...(given ? { id: given } : {}),
@@ -277,22 +252,6 @@ export function setEstimate(
   as: { source: string; confidence: string } = { source: "typed", confidence: "1" },
 ): Promise<EstimateBefore | "gone" | "field"> {
   return call(db, owner, setEstimateVerb, { itemId, field, num, as });
-}
-
-/** One of his live items of this catalog, by id, or undefined. */
-async function liveItem(db: Db, owner: Owner, id: string, catalog: string) {
-  const [row] = await db
-    .select({ id: catalogItems.id })
-    .from(catalogItems)
-    .where(
-      and(
-        ownedBy(catalogItems, owner),
-        eq(catalogItems.id, id),
-        eq(catalogItems.catalog, catalog),
-        isNull(catalogItems.deletedAt),
-      ),
-    );
-  return row;
 }
 
 /**
@@ -485,19 +444,7 @@ export const createFormatVerb = defineVerb({
     const product = await liveItem(w.db, w.owner, productId, "product");
     if (!product) return null;
     // one pack per size and brand (his §317: a second «250 g» crashed the save)
-    const [twin] = await w.db
-      .select({ id: catalogItems.id })
-      .from(catalogItems)
-      .where(
-        and(
-          ownedBy(catalogItems, w.owner),
-          eq(catalogItems.catalog, "format"),
-          eq(catalogItems.parentId, productId),
-          isNull(catalogItems.deletedAt),
-          sql`lower(${catalogItems.name}) = lower(${f.name})`,
-        ),
-      );
-    if (twin) return "taken";
+    if (await liveTwin(w.db, w.owner, "format", f.name, productId)) return "taken";
     const [row] = await w.add(catalogItems, [
       {
         ...(given ? { id: given } : {}),
@@ -617,20 +564,7 @@ export async function productByBrand(
   foodId: string,
   brand: string,
 ): Promise<string | null> {
-  const [p] = await db
-    .select({ id: catalogItems.id })
-    .from(catalogItems)
-    .where(
-      and(
-        ownedBy(catalogItems, owner),
-        eq(catalogItems.catalog, "product"),
-        eq(catalogItems.parentId, foodId),
-        isNull(catalogItems.deletedAt),
-        sql`lower(${catalogItems.name}) = lower(${brand})`,
-      ),
-    )
-    .limit(1);
-  return p?.id ?? null;
+  return liveTwin(db, owner, "product", brand, foodId);
 }
 
 /**

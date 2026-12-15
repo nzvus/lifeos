@@ -181,3 +181,18 @@ door needs no pick — every option writes through the Writer; only how the undo
 - Task 6a: `putBack` stays a verb (its «Annulla» moves to `revert` with the screens, 6b); the
   test's inputs in `verbs/catalog-inputs.ts` (check.py warns on a file over 400 lines), only the
   test imports it, as `property.ts`. Undo: git.
+- Task 6b-1: the seven verbs in one list, `THING_VERBS` («a catalog thing past the foods»), not
+  in `CATALOG_VERBS`: that list's test draws food-catalog inputs for each. Undo: git.
+- Task 6b-1: W-154 (goals redone whole, step 5 and 8) is not a stale job for `createGoal`: it
+  redoes what a goal measures, the write stays and step 4 counts it; `plans/` was left out only
+  because step 8 deletes it whole. Likewise W-34 (the gym redone) for the exercise catalog.
+  Undo: `git revert` of 6b-1's commit.
+- Task 6b-1: `saveExerciseSettings` checks its bounds in the old function first (`false`, as
+  before, now without the exercise's read), the verb's schema holds the same bounds; its read and
+  writes are one transaction now (before: the read, then a transaction). `createUserKind`'s `shape` is checked by the
+  schema (`invalid`) before the database's check would throw: the caller (`buildUserKind`) never
+  sends another. Undo: git.
+- Task 6b-1: the reads «his live item of this catalog» and «his live item of this name» in one
+  file, `catalog/live.ts`, used by the food verbs too (the new verbs cloned them: cpd 318 → 341;
+  folded, 309). `verbs/index.ts`'s «any but this one» and `plans/items.ts`'s `ownsItem` stay, named
+  in tasks.md. `word` joined `seeded` in `verbs/property.ts` for `door.db.test.ts`. Undo: git.
