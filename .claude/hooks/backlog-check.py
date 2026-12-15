@@ -15,6 +15,8 @@ Fails (exit 1) on:
     due once its date has passed (a note, not a fault; fleet P-088);
   - with `archive_handoff = true` in .claude/fleet.toml: a section of HANDOFF.md older than
     that, which the same `--archive` moves, word for word, to HANDOFF_ARCHIVE.md.
+An item marked `**Parked D Mon**` where it stands is set aside (features/backlog.md, P-065): the Ready and
+Waiting checks skip it (P-071; cse-vault's report, 14 Dec: a parked mark in place faulted under Waiting).
 A folder backlog (fleet's patterns/) has no sections: nothing to check, exit 0.
 Why (the user to dotfiles, where this was first built): 10 Dec «non le togli mai dall'inbox,
 non vedi mai a che livello stai, cioè non aggiorni mai il backlog»; 11 Dec «devi smetterla di
@@ -26,6 +28,12 @@ import pathlib
 import re
 import sys
 import tomllib
+
+try:  # P-094 batch 2 Q2: each alarm is logged, so its false alarms can be counted (features/hooks/checklog.py)
+    from checklog import alarm
+except ImportError:
+    def alarm(*_a, **_k):
+        return ""
 
 root = next((d for d in pathlib.Path(__file__).resolve().parents if (d / ".claude/fleet.toml").is_file()), None)
 if root is None:
@@ -44,6 +52,7 @@ KEEP_DAYS = int(conf.get("archive_days", 7))   # a closed entry stays this long 
 CLOSED = ["Decided by Claude", "Proposed differently", "Done"]
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 TODAY = datetime.date.today()
+PARKED = re.compile(r"\*\*Parked \d{1,2} (?:" + "|".join(MONTHS) + r")\*\*")   # set aside, not counted (P-065)
 
 
 def entry_date(first):
@@ -217,9 +226,13 @@ if arch.is_file():
     where["archive"] = flat(arch.read_text(encoding="utf-8"))
 faults = []
 for it in back.get("ready", []):
+    if PARKED.search(it):
+        continue
     if "**Left:**" not in it:
         faults.append(f"Ready, no **Left:** line: {name(it)}")
 for it in back.get("waiting for you", []):
+    if PARKED.search(it):
+        continue
     if "**Yours:**" not in it:
         faults.append(f"Waiting for you, no **Yours:** line (a thing only to look at is not put here): {name(it)}")
     if "Closes when" not in it:
@@ -257,8 +270,8 @@ _, h_old = handoff_old(root / "HANDOFF.md") if HANDOFF else (None, None)
 if h_old is not None:
     faults.append(f"HANDOFF.md has sections older than {KEEP_DAYS} days (from line {h_old + 1}): "
                   "run backlog-check --archive")
-for f in faults:
-    print("FAULT", f)
+for f in faults:  # key: the fault's first 6 words, stable while its counts change
+    print("FAULT", f, f"[alarm {alarm('backlog-check', ' '.join(re.sub(r'[0-9]+', 'N', f).split()[:6]), f)}]")
 for what, d in due_reviews(BACKLOG):   # printed even with -q: a due review is work (P-088)
     print(f"REVIEW due {d}: {what} … (add `Reviewed <date>: confirmed|revised|reversed, <why>`)")
 if not quiet or faults:
