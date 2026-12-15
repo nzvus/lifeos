@@ -65,14 +65,21 @@ export class Writer {
       this.changes.push({ table: getTableConfig(table).name, before, after });
   }
 
-  /** Inserts the rows as the owner's; answers them as stored. */
-  async add<T extends OwnedTable>(table: T, rows: Omit<T["$inferInsert"], "userId">[]) {
+  /**
+   * Inserts the rows as the owner's; answers them as stored. `orNothing`: a row whose key is
+   * already there is left as it is and not answered (two pages making the same row at once).
+   */
+  async add<T extends OwnedTable>(
+    table: T,
+    rows: Omit<T["$inferInsert"], "userId">[],
+    opts: { orNothing?: boolean } = {},
+  ) {
     if (!rows.length) return [] as T["$inferSelect"][];
     const own = rows.map((r) => ({ ...r, userId: this.owner.id }));
-    const after = (await this.db
-      .insert(table)
-      .values(own as T["$inferInsert"][])
-      .returning()) as T["$inferSelect"][];
+    const insert = this.db.insert(table).values(own as T["$inferInsert"][]);
+    const after = (await (
+      opts.orNothing ? insert.onConflictDoNothing() : insert
+    ).returning()) as T["$inferSelect"][];
     this.note(table, [], after as Row[]);
     return after;
   }

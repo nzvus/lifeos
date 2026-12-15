@@ -108,3 +108,13 @@ door needs no pick — every option writes through the Writer; only how the undo
   `linkEntryItem` W-56's «Nell'Elenco» (Q-263); `saveDayToStep` goes with step 8. Undo: `git revert`
   of task 2's commit.
 - The ROADMAP's «The interview is owed» line of step 3's retro: his «skip» 15 Dec (handoff) written.
+- Task 4: a write on read enters the door only to write — `ensureWeekTargets` reads its week
+  first, E4 runs before the door, the verb's input is the week it made (a replayed command writes the
+  same row, E4 is not run again); a render reads 1 statement, as before. Undo: `git revert` of task
+  4's commit (or a verb taking the day and clock, E4 inside the transaction).
+- Task 4: the week's payload checked as a record, not `WeekEnergy` field by field: a stricter
+  schema would add a refusal, so a thrown page, on a render path that never refused (a NaN of E4).
+  Undo: a `z.object` of `WeekEnergy`'s fields in `ensure.ts`.
+- Task 4: the Writer's `add` takes `orNothing` (`ON CONFLICT DO NOTHING`, only the rows it inserted
+  recorded), keeping the old insert's guard; `isoDay` exported from `kinds/recurrence.ts` for the
+  verbs' days (`kinds/catalog.ts` keeps its own copy, a later slice). Undo: git.

@@ -38,8 +38,32 @@ sample equal, no test edited, the counts in the commit (`condense.py`: writes ou
    (the same two as step 3's slices). 0 server failures.
    Places: (a) none on screen; (b) nothing decided is touched; (c) nothing leaves his screen; (d) no
    page or action added or sped (no floor row).
-4. [ ] A day's decision (4: `setClosure`, `ensureWeekTargets`, `recomputeWeekTargets`,
+4. [x] A day's decision (4: `setClosure`, `ensureWeekTargets`, `recomputeWeekTargets`,
    `readTargetsFor`; the old Piano's three go with step 8).
+   **Built 15 Dec (ap):** `setClosure` a verb in `day/closure.ts` (`put` on the decision's key, a
+   reopen `drop`s it); `ensureWeekTargets` and `recomputeWeekTargets` verbs in `energy/ensure.ts`,
+   whose input is Monday and the week E4 made (`makeWeek`, a read before the door), so a command
+   replays the same row; `readTargetsFor` writes only through `ensureWeekTargets`. A page that finds
+   its week reads one row and opens no transaction, as before; the door only when a week is
+   missing. «Ricalcola» drops only an automatic week (`source` = `auto`): the command alone never
+   drops a v1 check-in. The Writer's `add` takes `orNothing` (the old insert's guard when two pages
+   make one week). `isoDay` (a day in a schema) exported from `kinds/recurrence.ts`, not a third copy.
+   `DAY_VERBS` in `all.ts`. **Proof:** `door.db.test.ts` — each verb on 60 seeded inputs over
+   decisions earlier runs kept (days closed, automatic weeks, a v1 check-in from the start), a bad
+   day one time in twenty: do then `revert` = every `V2_TABLES` table as before, more than 5 runs
+   each really wrote, a v1 check-in never dropped nor replaced (a mutant without the `auto` filter
+   fails it), the other person, with rows on the same days and Mondays, untouched. One line of the
+   «every verb's name» test widened to `DAY_VERBS` (VERBS grew; no assertion removed). Related tests
+   109 files, 717 of 717. **Cost** (statements per call, PGlite, `LIFEOS/review/2026-12-15/door4/`):
+   a page render with its week 1 → 1 (0,33 ms median both), `readTargetsFor` 6 → 6; a week made
+   11 → 13, «Ricalcola» 13 → 15, «Chiudi la giornata» 1 → 4 (BEGIN, the Writer's read, the write,
+   COMMIT) — writes only, once a week or a tap. `condense.py`: **154 → 150**.
+   **Replay** `LIFEOS/review/2026-12-15/replay-door4-sample` vs `replay-base`: **118 of 120 equal** —
+   the export but its `timings` (its tables equal), and `/cibo/elenco`'s open box (task 3's two). 0
+   server failures.
+   Places: (a) none on screen; (b) nothing decided is touched; (c) nothing leaves his screen; (d) no
+   page or action added or sped: the page rows unchanged (their render path is the same statements);
+   `closeDay` and `recomputeTargets` stay unmeasured (+3 and +2 statements above).
 5. [ ] A voce (38).
 6. [ ] A catalog thing (39), `act` and `undo` folded into the door; «Annulla» everywhere = `revert` (Q-544 (a)).
 7. [ ] The verbs' table: each type × each action from the registry (the backlog through the path, 3);

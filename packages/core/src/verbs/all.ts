@@ -11,6 +11,8 @@ import { saveSettingsVerb } from "../account/settings";
 import { saveTimingVerb } from "../account/timing";
 import { saveUseRuleVerb } from "../account/use-rule";
 import { saveWeightsVerb } from "../account/weights";
+import { setClosureVerb } from "../day/closure";
+import { ensureWeekTargetsVerb, recomputeWeekTargetsVerb } from "../energy/ensure";
 import { changeSetVerb, removeSetVerb, saveSetVerb } from "../training/sets";
 import { changeSideVerb } from "../training/side";
 import type { Verb } from "./door";
@@ -36,8 +38,15 @@ export const SET_VERBS = [
   removeSetVerb,
 ] as const;
 
+/** A day's decision (a day closed, a week's automatic targets). */
+export const DAY_VERBS = [
+  setClosureVerb,
+  ensureWeekTargetsVerb,
+  recomputeWeekTargetsVerb,
+] as const;
+
 export const VERBS: ReadonlyMap<string, Verb<never, unknown>> = new Map(
-  [...SETTING_VERBS, ...SET_VERBS].map((v) => [
+  [...SETTING_VERBS, ...SET_VERBS, ...DAY_VERBS].map((v) => [
     v.name,
     v as unknown as Verb<never, unknown>,
   ]),

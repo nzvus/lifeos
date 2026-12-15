@@ -5,7 +5,7 @@ import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
-import { SET_VERBS, SETTING_VERBS, VERBS } from "./all";
+import { DAY_VERBS, SET_VERBS, SETTING_VERBS, VERBS } from "./all";
 import { readEntry } from "../entries/read";
 import { saveSet, startSession } from "../training/write";
 import { defineVerb, run, type Verb } from "./door";
@@ -119,6 +119,47 @@ const SET_INPUTS: Record<string, (r: R) => unknown> = {
   removeSet: (r) => ({ exerciseEntryId: target(r), position: r.int(0, 6) }),
 };
 
+/** A day's decision: a few days and Mondays, so runs meet rows earlier runs kept. */
+const DAYS = ["2026-12-10", "2026-12-11", "2026-12-12", "2026-12-14"];
+const MONDAYS = ["2026-11-30", "2026-12-07", "2026-12-14"];
+const aWeek = (r: R) =>
+  r.pick([
+    {
+      source: "auto",
+      expenditureKcal: r.int(1800, 3200),
+      priors: { bmr: r.int(1500, 1900) },
+    },
+    { source: "auto", deficitKcal: null, ratePctWeek: r.next() },
+  ]);
+const DAY_INPUTS: Record<string, (r: R) => unknown> = {
+  setClosure: (r) => ({
+    day: r.next() < 0.05 ? "2026-12-1" : r.pick(DAYS),
+    state: r.pick(["complete", "partial", null] as const),
+  }),
+  ensureWeekTargets: (r) => ({ monday: r.pick(MONDAYS), week: aWeek(r) }),
+  recomputeWeekTargets: (r) => ({
+    monday: r.pick(MONDAYS),
+    week: r.pick([null, aWeek(r), aWeek(r)]),
+  }),
+};
+/** A row an earlier day left: a day closed, a week made by E4, or a v1 check-in (never replaced). */
+const keptDecision = (r: R, userId: string) =>
+  r.pick([
+    {
+      userId,
+      kind: "day_closed" as const,
+      day: r.pick(DAYS),
+      payload: { state: r.pick(["complete", "partial"]) },
+    },
+    { userId, kind: "week_targets" as const, day: r.pick(MONDAYS), payload: aWeek(r) },
+    {
+      userId,
+      kind: "week_targets" as const,
+      day: r.pick(MONDAYS),
+      payload: { kcal: String(r.int(1800, 3000)) },
+    },
+  ]);
+
 describe("the write door (PAT-24, ADR-0070)", () => {
   let db: Db;
   let close: () => Promise<void>;
@@ -147,10 +188,13 @@ describe("the write door (PAT-24, ADR-0070)", () => {
   afterAll(() => close());
 
   it("every verb's name is its own, and each has random inputs here", () => {
-    const all = [...SETTING_VERBS, ...SET_VERBS];
+    const all = [...SETTING_VERBS, ...SET_VERBS, ...DAY_VERBS];
     expect(VERBS.size).toBe(all.length);
     for (const v of all)
-      expect(INPUTS[v.name] ?? SET_INPUTS[v.name], v.name).toBeDefined();
+      expect(
+        INPUTS[v.name] ?? SET_INPUTS[v.name] ?? DAY_INPUTS[v.name],
+        v.name,
+      ).toBeDefined();
   });
 
   it("a bad input is refused and writes nothing", async () => {
@@ -245,6 +289,57 @@ describe("the write door (PAT-24, ADR-0070)", () => {
         expect(await tables(a), `${verb.name} ${JSON.stringify(input)}`).toEqual(before);
       }
       expect(moved, "runs that wrote").toBeGreaterThan(5);
+      expect(await tables(b)).toEqual(others);
+    },
+  );
+
+  // PAT-24, PAT-21 on a day's decision (S-T28, dossiers/targets.md §9): do then undo = before on
+  // 60 seeded inputs a verb, over decisions earlier runs kept (days closed, automatic weeks,
+  // v1 check-ins); the other person holds rows on the same days and Mondays, untouched
+  it.each(DAY_VERBS.map((v) => [v.name, v] as const))(
+    "%s: do then undo leaves every table as it was",
+    async (_name, verb) => {
+      const r = seeded(verb.name.length * 7907);
+      const v1Weeks = async () =>
+        (await tables(a))["decisions"]!.filter(
+          (x) => x.includes('"week_targets"') && !x.includes('"source":"auto"'),
+        );
+      for (let k = 0; k < 8; k++)
+        await db.insert(s.decisions).values(keptDecision(r, b.id)).onConflictDoNothing();
+      for (const day of MONDAYS)
+        await db
+          .insert(s.decisions)
+          .values({ userId: b.id, kind: "week_targets", day, payload: aWeek(r) })
+          .onConflictDoNothing();
+      const others = await tables(b);
+      // the first Monday holds a v1 check-in from the start: inputs on it meet one
+      await db.insert(s.decisions).values({
+        userId: a.id,
+        kind: "week_targets",
+        day: MONDAYS[0]!,
+        payload: { kcal: "2400" },
+      });
+      let moved = 0;
+      for (let i = 0; i < 60; i++) {
+        if (i % 5 === 0)
+          await db
+            .insert(s.decisions)
+            .values(keptDecision(r, a.id))
+            .onConflictDoNothing();
+        const before = await tables(a);
+        const input = DAY_INPUTS[verb.name]!(r);
+        const checkIns = await v1Weeks();
+        const done = await run(db, a, verb as unknown as Verb<unknown, unknown>, input);
+        if (!done.ok) continue;
+        // a v1 check-in is never dropped nor replaced (dossiers/targets.md §9)
+        expect(await v1Weeks()).toEqual(checkIns);
+        expect(JSON.parse(JSON.stringify(done.command))).toEqual(done.command);
+        if (JSON.stringify(await tables(a)) !== JSON.stringify(before)) moved++;
+        expect(await revert(db, a, done.changes)).toEqual({ ok: true });
+        expect(await tables(a), `${verb.name} ${JSON.stringify(input)}`).toEqual(before);
+      }
+      expect(moved, "runs that wrote").toBeGreaterThan(5);
+      await db.delete(s.decisions).where(eq(s.decisions.userId, a.id));
       expect(await tables(b)).toEqual(others);
     },
   );

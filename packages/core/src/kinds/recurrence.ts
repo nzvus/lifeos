@@ -6,7 +6,8 @@
 import { z } from "zod";
 import type { Recurrence } from "../engines/time/recurrence";
 
-const iso = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+/** A day as `YYYY-MM-DD` (an `IsoDate`), in a schema: a recurrence's dates, a verb's day. */
+export const isoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const recurrenceSchema: z.ZodType<Recurrence> = z.discriminatedUnion("type", [
   z.object({ type: z.literal("daily") }),
   z.object({
@@ -16,10 +17,10 @@ const recurrenceSchema: z.ZodType<Recurrence> = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("everyN"),
     n: z.number().int().min(1).max(366),
-    start: iso,
+    start: isoDay,
   }),
   z.object({ type: z.literal("timesPerWeek"), n: z.number().int().min(1).max(7) }),
-  z.object({ type: z.literal("onDates"), dates: z.array(iso).min(1) }),
+  z.object({ type: z.literal("onDates"), dates: z.array(isoDay).min(1) }),
   z.object({ type: z.literal("inCycle") }),
 ]);
 
