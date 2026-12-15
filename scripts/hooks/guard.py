@@ -12,7 +12,8 @@
              Also a `gh pr create` without `--draft` (one draft PR a session, marked ready once:
              1 Dec, 12 PRs and 10 production builds; his «ne fai troppe… vercel mi blocca»).
   post-edit  PostToolUse Edit|Write|MultiEdit: prettier --write, then eslint on the file;
-             lint errors go back to Claude (exit 2).
+             lint errors go back to Claude (exit 2). Then the English names, whole repo
+             (`left.ts --check`, 1 s; RULES_LOG 15 Dec: 2 faults seen only after the commit).
              A .css file: scripts/css-check.py instead — a raw px, hex or font under 12 px
              may not grow past its baseline (Q-538 (a), W-198).
   stop       Stop: a reply that waits for CI or a merge is refused once (a push never waits
@@ -196,6 +197,13 @@ def post_edit(data: dict) -> int:
     )
     if code != 0:
         print(f"eslint on {path} (PAT-90; fix it, never add to the baseline):\n{out[-3000:]}",
+              file=sys.stderr)
+        return 2
+    # The English names, whole repo (1 s): caught at the edit that makes the fault, by Claude
+    # and every worker (RULES_LOG 15 Dec: 2 faults found only after their commit).
+    code, out = run(["npx", "--no-install", "tsx", "scripts/rename/left.ts", "--check"], ROOT, 60)
+    if code != 0:
+        print(f"names (Q-523 (b); fix it, never raise the baseline):\n{out[-1500:]}",
               file=sys.stderr)
         return 2
     return 0
