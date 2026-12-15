@@ -156,7 +156,8 @@ Where a line below disagrees with them, they win (the lines below are 14–20 No
 
 ## What the real screens hold today (his «you can infer from the screenshots», 14 Nov)
 **Current, his 20 Nov (proposal §105–§106): only Oggi, Come valutiamo and Elenco «vanno bene»;
-every other page is obsolete** — it holds almost nothing of what was decided (Piano = a day of
+and the gym session (`/corpo/sessione`) since Q-551 (a), 15 Dec — its save page still old; every
+other page is obsolete** — it holds almost nothing of what was decided (Piano = a day of
 Oggi in the future, §32; one type drawn one way, target.md; W-04). Read the lines below on those
 pages as history, never as a base. The visual engine (bars-study §21–§22) is built **once for
 every place**, current and future; the Oggi and Elenco changes were examples, never the target.

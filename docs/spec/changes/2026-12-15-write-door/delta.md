@@ -2,6 +2,12 @@
 
 ## MODIFIED
 
+- **PRD-55** (product.md; Z2, no ORCA cell; Q-551 (a), his «come dici tu» 15 Dec): «Only Today, Come judge and Library are
+  current» becomes «Only Today, Come judge, Library and the gym session (`/corpo/sessione`, change
+  `2026-12-04-gym`) are current; the gym's save page stays old until redone (his «tieni conto che è
+  vecchio»)». The rest of PRD-55 unchanged. WHEN work touches the gym session THEN it is a current
+  page's work (its approved looks, the floors), not an obsolete page's patch.
+
 - **PAT-24** (patterns.md; Z2, no ORCA cell): adds «Every write of `core` is a verb run by the one
   door, `run(db, owner, verb, input, { id })` in `core/verbs/door.ts`: its input parsed by the
   verb's schema (refused `invalid`), one transaction, the rows written only through the door's
