@@ -4,7 +4,9 @@
   pre-edit   PreToolUse Edit|Write|MultiEdit: an edit under docs/spec/ (except changes/) is
              blocked unless a change folder is open (PRD-41: the spec changes only through one).
   pre-push   PreToolUse Bash: a `git push` is blocked while `docs/spec/map.md` is stale or check.py has errors
-             (`map.mjs --check`; new files pushed with an old map were red three times).
+             (`map.mjs --check`; new files pushed with an old map were red three times),
+             or a cheap whole-repo lint part fails: cpd, replaced, the English names, css-check
+             (`lint_parts`; RULES_LOG 15 Dec: #578 red on 3 Italian names).
              Also any `sed -i` substitution with no line address and no count of exactly 1
              checked before it (global P-039; 1 Dec it changed two models, `grep -c` said 2).
              Also a `gh pr create` without `--draft` (one draft PR a session, marked ready once:
@@ -159,6 +161,12 @@ def pre_push(data: dict) -> int:
               "Fix, then push.\n" + "\n".join(errors or out.splitlines()[-5:])[-2000:],
               file=sys.stderr)
         return 2
+    failures = lint_parts()
+    if failures:
+        print("Blocked: a whole-repo part of `npm run lint` fails, as CI's static job would "
+              "(RULES_LOG 15 Dec: #578 red on 3 Italian names). Fix, then push.\n\n"
+              + "\n\n".join(failures)[-3000:], file=sys.stderr)
+        return 2
     failures = related_checks()
     if failures:
         print("Blocked: related tests or typecheck fail in a touched workspace (PAT-91; "
@@ -278,6 +286,29 @@ def last_reply(data: dict) -> str:
             parts = row.get("message", {}).get("content", [])
             return " ".join(p.get("text", "") for p in parts if p.get("type") == "text")
     return ""
+
+
+# The whole-repo parts of `npm run lint` that take under 2 s together (measured 15 Dec: 0.06,
+# 1.0, 0.04, 0.09 s); eslint runs per file in post-edit, map.mjs and check.py above.
+LINT_PARTS = (
+    ["node", "scripts/cpd.mjs"],
+    ["node", "scripts/replaced.mjs"],
+    ["npx", "--no-install", "tsx", "scripts/rename/left.ts", "--check"],
+    ["python3", "scripts/css-check.py"],
+)
+
+
+def lint_parts() -> list[str]:
+    """Each cheap lint part on its own, so one failing does not hide the next (memory
+    lint-before-push: a chain stops at its first failure)."""
+    failures = []
+    for cmd in LINT_PARTS:
+        if not any((ROOT / part).is_file() for part in cmd if part.startswith("scripts/")):
+            continue
+        code, out = run(cmd, ROOT, timeout=60)
+        if code != 0:
+            failures.append(f"{' '.join(cmd)}:\n{out[-1500:]}")
+    return failures
 
 
 def related_checks() -> list[str]:

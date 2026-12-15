@@ -152,6 +152,37 @@ describe("Claude Code hooks (PAT-91)", () => {
     expect(named(["nowhere" + "/index.ts"])).toEqual([]);
   });
 
+  it("runs every part of `npm run lint` before a push, or names where it runs (RULES_LOG 15 Dec)", () => {
+    const parts = JSON.parse(
+      execFileSync(
+        "python3",
+        [
+          "-c",
+          "import importlib.util,json,sys;s=importlib.util.spec_from_file_location('g',sys.argv[1]);" +
+            "g=importlib.util.module_from_spec(s);s.loader.exec_module(g);" +
+            "print(json.dumps([' '.join(c) for c in g.LINT_PARTS]))",
+          path.join(ROOT, "scripts/hooks/guard.py"),
+        ],
+        { encoding: "utf8" },
+      ),
+    ).map((c) => c.replace("npx --no-install ", ""));
+    const lint = JSON.parse(
+      fs.readFileSync(path.join(ROOT, "package.json"), "utf8"),
+    ).scripts.lint.split(" && ");
+    // run elsewhere: eslint per file (post-edit), map.mjs on its own in pre-push
+    const elsewhere = [
+      /^eslint /,
+      /^npm run lint -w packages\/kit$/,
+      /^node scripts\/map\.mjs --check$/,
+    ];
+    const left = lint.filter(
+      (p) => !elsewhere.some((r) => r.test(p)) && !parts.includes(p),
+    );
+    // the logged case: #578 red on `tsx scripts/rename/left.ts --check`, never run before the push
+    expect(left).toEqual([]);
+    expect(parts).toContain("tsx scripts/rename/left.ts --check");
+  });
+
   it("is wired in .claude/settings.json for each event", () => {
     const s = JSON.parse(
       fs.readFileSync(path.join(ROOT, ".claude/settings.json"), "utf8"),
