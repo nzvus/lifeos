@@ -74,15 +74,29 @@ A screen is only a composition of these pieces (PRD-18).
 | PAT-21 | Annulla | taps the toast's action within 5 s | the last change is reverted exactly (the verb's undo, PAT-24) | `Toast` ✓ (4 copies to replace) |
 | PAT-22 | Salva come … | opens «Altro» on an entry | MOD-14 | `ObjectActions` ✓ |
 | PAT-23 | Altro | taps «⋯» on a row or page | a sheet with the rare verbs, destructive last, in tomato | `Sheet` ✓ |
-- **PAT-24** Every verb is one function in `core/verbs`, `act(db, owner, verb, type, id,
-  payload)` — create, startFrom, variant, edit, merge, archive, restore, trash, delete, saveAs —
-  validated against the type's registry declaration (its fields as a zod schema), through the
-  identity-taking queries (ADR-0057); each result carries its exact undo, the rows the door
-  wrote (Q-544 (a): no inverse per verb; merge: none, so it is confirmed first); `undo` reverts
-  them, and a screen gets them sealed (`verbs/undo.ts`, one «Annulla» action). No per-feature archive/delete/merge
-  actions. **13 Dec (ADR-0070):** every write is a verb here, and each verb also writes its command
-  to the outbox the sync route replays. [n03, audit README §2; ADR-0070] — Today: built
-  (`core/verbs`; `act` a verb of the door, its undo `revert`, 15 Dec); the outbox: step 6 of the rethink's path.
+- **PAT-24** Every write of `core` is a verb run by the one door, `run(db, owner, verb, input,
+  { id })` in `core/verbs/door.ts`: its input parsed by the verb's schema (refused `invalid`; an
+  object's fields from its registry declaration), one transaction, the rows written only through
+  the door's `Writer` (scoped by `ownedBy`, ADR-0057), the answer carrying its value, its command
+  (`{ verb, input, id }`, the outbox's row from step 6) and the rows it changed, before and after.
+  `act(db, owner, verb, type, id, payload)` — create, startFrom, variant, edit, merge, archive,
+  restore, trash, delete, saveAs — is one verb of the door. «Annulla» is one undo for every verb
+  (Q-544 (a)): `revert` puts those rows back, last change first, refused when one changed since;
+  no inverse per verb, merge included (still confirmed first, PAT-73); a screen gets them sealed
+  (`verbs/undo.ts`, one «Annulla» action). No per-feature archive/delete/merge actions. WHEN a
+  function of `core` writes a row THEN it does so as a verb through the door, the export loader
+  apart (`account/load-file.ts`: it replaces the whole account, its undo the dump, ADR-0003). The
+  phone's timings (OBJ-87, DT-64) are a verb too (Q-552 (a)): their beacon's 4 statements against
+  its bound of 2 are his choice (`floors.json` `route:/api/tempi`). **The door knows each type's
+  actions:** `core/verbs/table.ts` holds each type of the registry (and each keyless ORCA object) ×
+  each action — log, confirm, unconfirm, skip, change, startFrom, saveAs, toLibrary, merge,
+  archive, restore, delete — with the door verbs that do it, read from the registry's
+  declarations; WHEN a place draws a type's actions THEN it reads them there (steps 7–9); WHEN a
+  verb is added THEN its row is (`table.test.ts`). **13 Dec (ADR-0070):** each verb also writes its
+  command to the outbox the sync route replays. [n03, audit README §2; ADR-0070; change
+  `2026-12-15-write-door`] — Today: built (`core/verbs`: `door.ts`, `writer.ts`, `table.ts`; 80
+  verbs; `condense.py` «writes in core outside the door» 22 on 15 Dec, the old Piano's `plans/`,
+  deleted whole in the path's step 8); the outbox: step 6 of the rethink's path.
 - PAT-13, since 25 Nov (his §311, 25 Nov: «si deve poter cambiare qualsiasi tile che apporta un
   dato», «come per i titoli»): every tile that shows a stored value of the object is edited
   where it is, on a tap, as the name — the tile becomes the kit `Field`, leaving saves, toast
