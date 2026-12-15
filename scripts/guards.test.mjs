@@ -127,6 +127,62 @@ describe("Claude Code hooks (PAT-91)", () => {
     expect(merge("Pushed to the draft PR #439; next: task 3.")).toBe("");
   });
 
+  it("runs the tests that name a changed file in their text, deleted ones too (RULES_LOG 14 Dec)", () => {
+    const named = (paths) =>
+      JSON.parse(
+        execFileSync(
+          "python3",
+          [
+            "-c",
+            "import importlib.util,json,sys;s=importlib.util.spec_from_file_location('g',sys.argv[1]);" +
+              "g=importlib.util.module_from_spec(s);s.loader.exec_module(g);" +
+              "print(json.dumps(g.text_tests(json.loads(sys.argv[2]))))",
+            path.join(ROOT, "scripts/hooks/guard.py"),
+            JSON.stringify(paths),
+          ],
+          { encoding: "utf8" },
+        ),
+      );
+    // the logged case: a workflow renamed; this file reads it by its name
+    expect(named([".github/workflows/migrate.yml"])).toContain("scripts/guards.test.mjs");
+    expect(named(["packages/kit/styles/kit.css"])).toContain(
+      "packages/kit/src/controls.test.ts",
+    );
+    // a generic file name alone names nothing (the path built in parts: this file would name it)
+    expect(named(["nowhere" + "/index.ts"])).toEqual([]);
+  });
+
+  it("runs every part of `npm run lint` before a push, or names where it runs (RULES_LOG 15 Dec)", () => {
+    const parts = JSON.parse(
+      execFileSync(
+        "python3",
+        [
+          "-c",
+          "import importlib.util,json,sys;s=importlib.util.spec_from_file_location('g',sys.argv[1]);" +
+            "g=importlib.util.module_from_spec(s);s.loader.exec_module(g);" +
+            "print(json.dumps([' '.join(c) for c in g.LINT_PARTS]))",
+          path.join(ROOT, "scripts/hooks/guard.py"),
+        ],
+        { encoding: "utf8" },
+      ),
+    ).map((c) => c.replace("npx --no-install ", ""));
+    const lint = JSON.parse(
+      fs.readFileSync(path.join(ROOT, "package.json"), "utf8"),
+    ).scripts.lint.split(" && ");
+    // run elsewhere: eslint per file (post-edit), map.mjs on its own in pre-push
+    const elsewhere = [
+      /^eslint /,
+      /^npm run lint -w packages\/kit$/,
+      /^node scripts\/map\.mjs --check$/,
+    ];
+    const left = lint.filter(
+      (p) => !elsewhere.some((r) => r.test(p)) && !parts.includes(p),
+    );
+    // the logged case: #578 red on `tsx scripts/rename/left.ts --check`, never run before the push
+    expect(left).toEqual([]);
+    expect(parts).toContain("tsx scripts/rename/left.ts --check");
+  });
+
   it("is wired in .claude/settings.json for each event", () => {
     const s = JSON.parse(
       fs.readFileSync(path.join(ROOT, ".claude/settings.json"), "utf8"),
