@@ -21,7 +21,7 @@ import {
 import { addDays, localParts, type DayClock, type IsoDate } from "../engines/time";
 import type { Use } from "../engines/standard";
 import { readClock } from "../day/read";
-import { mealRoleAt, type MealRole, type RoleBounds } from "../kinds";
+import { levelOf, mealRoleAt, type MealRole, type RoleBounds } from "../kinds";
 import { ownedBy, type Owner } from "../identity/owner";
 import {
   FOOD_DRAWING_FIELDS,
@@ -252,7 +252,7 @@ async function readChoicePrices(
   );
   const products = new Map(
     items.flatMap((i) =>
-      i.catalog === "product" && i.parentId ? [[i.id, i.parentId] as const] : [],
+      levelOf(i.catalog) === 1 && i.parentId ? [[i.id, i.parentId] as const] : [],
     ),
   );
   return choicePrices(formatPrices(rows, today), formats, products);

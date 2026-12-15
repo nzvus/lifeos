@@ -32,6 +32,7 @@ import {
   type OwnFactors,
   type Start,
 } from "./states";
+import { levelOf } from "../kinds/traits";
 
 /** The values a meal line keeps: the nutrients parity compares, and NOVA. */
 export const SNAPSHOT_FIELDS = [
@@ -246,9 +247,9 @@ export function foodChoices(
   };
   const used = new Map(uses.map((u) => [u.itemId + ":" + (u.productId ?? ""), u]));
   const foods = items
-    .filter((i) => i.catalog === "food")
+    .filter((i) => levelOf(i.catalog) === 0)
     .sort((a, b) => a.name.localeCompare(b.name, "it"));
-  const products = items.filter((i) => i.catalog === "product");
+  const products = items.filter((i) => levelOf(i.catalog) === 1);
   const out: FoodChoice[] = [];
   for (const f of foods) {
     const fp = typed.get(f.id) ?? prices.get(f.id);

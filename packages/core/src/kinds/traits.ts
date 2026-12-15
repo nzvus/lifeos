@@ -28,3 +28,31 @@ export const isLevelsRoot = (catalog: string) =>
       t.family.rule === "levels" &&
       t.family.parent === null,
   );
+
+/**
+ * How far down its levels a stored catalog is (MOD-21): 0 the top (the food), 1 the level under
+ * it (the brand), 2 the next (the pack); `null` for a catalog with no fixed levels — none, or a
+ * tree inside one catalog (money categories, whose parent is their own type).
+ */
+const levels = new Map<string, number | null>();
+export function levelOf(catalog: string): number | null {
+  if (!levels.has(catalog)) levels.set(catalog, levelIn(catalog));
+  return levels.get(catalog)!;
+}
+function levelIn(catalog: string): number | null {
+  const typeIn = (c: string) =>
+    CATALOG_TYPES.find(
+      (t) =>
+        t.storage.table === "catalog_items" &&
+        t.storage.catalog === c &&
+        t.family.rule === "levels",
+    );
+  let t = typeIn(catalog);
+  for (let depth = 0; t && t.family.rule === "levels"; depth++) {
+    const parent = t.family.parent;
+    if (parent === null) return depth;
+    if (parent === t.key) return null;
+    t = CATALOG_TYPES.find((x) => x.key === parent);
+  }
+  return null;
+}

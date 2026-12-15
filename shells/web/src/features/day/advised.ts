@@ -16,7 +16,7 @@ import { advisedSpans, localParts, type DayAnchors } from "@lifeos/core/engines/
 import { lastDoseAt } from "@lifeos/core/food/compounds";
 import { isProteinSnack } from "@lifeos/core/food/snack";
 import { lineTotals } from "@lifeos/core/food/totals";
-import { isSessionKind } from "@lifeos/core/training/log";
+import { partOf } from "@lifeos/core/kinds/signals";
 import { compoundsOf, type CompoundContext } from "./compounds";
 import { servingsOf } from "./present";
 
@@ -24,6 +24,8 @@ export type ClockFor = "time" | "start" | "end";
 export type EntryAdvised = Partial<Record<ClockFor, ClockSpan[]>>;
 
 type Anchors = Omit<DayAnchors, "lastDose">;
+
+const sessionPart = partOf("sessions_done");
 
 /** The day's anchors: its night's wake, tonight's bed (logged or his usual), its sessions. */
 export function dayAnchors(
@@ -35,7 +37,7 @@ export function dayAnchors(
     wake,
     bed: bed && (bed.known || bed.usual) ? bed.at : null,
     sessions: items
-      .filter((i) => isSessionKind(i.kind.key) && i.start && i.end && i.end > i.start)
+      .filter((i) => sessionPart(i) && i.start && i.end && i.end > i.start)
       .map((i) => ({ start: i.start!, end: i.end! })),
   };
 }

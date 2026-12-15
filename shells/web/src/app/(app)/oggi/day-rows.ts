@@ -14,7 +14,7 @@ import { mealPortion } from "@lifeos/core/food/portion-day";
 import type { readUsualShares } from "@lifeos/core/food/portion-read";
 import { common } from "@/i18n/common";
 import { isStepsKind } from "@lifeos/core/energy/read";
-import { isSessionKind } from "@lifeos/core/training/log";
+import { hasParts } from "@lifeos/core/kinds/traits";
 import { withWhy } from "./elenco/meal-box";
 import { burnText, type rowBurns, type tuneOf } from "@/features/day/burn";
 import {
@@ -183,7 +183,7 @@ export function dayRows(p: RowsIn, pick: readonly DayItem[]) {
       // where a planned comes from: the first tile of its action row (PAT-97, Q-180)
       origin: from,
       type: i.kind.key,
-      session: isSessionKind(i.kind.key),
+      session: hasParts(i.kind),
       advised: entryAdvised(i, p.anchors, kinds, ctx.timeZone ?? "Europe/Rome"),
     };
   };

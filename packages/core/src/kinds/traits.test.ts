@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { BUILTIN_KINDS } from "./builtins";
 import { kindSchema } from "./kind";
 import { CATALOG_TYPES } from "./catalog";
-import { hasField, hasLines, hasParts, isLevelsRoot, isState } from "./traits";
+import { hasField, hasLines, hasParts, isLevelsRoot, isState, levelOf } from "./traits";
 
 const kinds = BUILTIN_KINDS.map((k) => kindSchema.parse(k));
 const having = (t: (k: (typeof kinds)[number]) => boolean) =>
@@ -22,6 +22,7 @@ describe("traits read from the registry (MOD-02)", () => {
     expect(having((k) => hasField(k, "weightKg"))).toEqual(["weigh_in"]);
     expect(having((k) => hasField(k, "servings"))).toEqual(["intake", "meal"]);
     expect(having((k) => hasField(k, "fasted"))).toEqual(["weigh_in"]);
+    expect(having((k) => hasField(k, "energy"))).toEqual(["checkin"]);
   });
 
   it("the top of the levels is the food alone (MOD-21), as the walks' «food» was", () => {
@@ -32,5 +33,21 @@ describe("traits read from the registry (MOD-02)", () => {
     );
     expect([...stored].filter(isLevelsRoot)).toEqual(["food"]);
     expect(isLevelsRoot("nope")).toBe(false);
+  });
+
+  it("a catalog's level: food 0, product 1, format 2, as `choices.ts` and `catalog.ts` named them", () => {
+    const stored = new Set(
+      CATALOG_TYPES.flatMap((t) =>
+        t.storage.table === "catalog_items" ? [t.storage.catalog] : [],
+      ),
+    );
+    const levels = Object.fromEntries([...stored].map((c) => [c, levelOf(c)]));
+    expect(Object.entries(levels).filter(([, l]) => l !== null)).toEqual([
+      ["food", 0],
+      ["product", 1],
+      ["format", 2],
+    ]);
+    expect(levelOf("money_category")).toBeNull();
+    expect(levelOf("nope")).toBeNull();
   });
 });

@@ -21,6 +21,7 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { addDays, type IsoDate } from "../engines/time";
 import { lineTotals } from "../food/totals";
 import { EATEN_KINDS, isEaten } from "../kinds";
+import { partOf } from "../kinds/signals";
 
 export type SessionContext = {
   sleptMin: number | null;
@@ -85,6 +86,9 @@ export function readCreatineLines(
  * `days` need only hold the session's day and the one before (the night,
  * the 24 h); creatine comes from `creatine` when given, else from `days`.
  */
+/** The night before a session: `night_sleep`'s entries, in its own 18 h window. */
+const nightPart = partOf("night_sleep", undefined, { anyStart: true });
+
 export function sessionContext(
   days: readonly Day[],
   start: Date,
@@ -98,7 +102,7 @@ export function sessionContext(
   const night = items
     .filter(
       (i) =>
-        i.kind.key === "sleep" &&
+        nightPart(i) &&
         i.start &&
         i.end &&
         i.end.getTime() <= t &&

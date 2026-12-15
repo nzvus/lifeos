@@ -22,11 +22,6 @@
       "count": 5
     }
   },
-  "shells/web/src/app/(app)/[area]/sessione/[id]/page.tsx": {
-    "lifeos/no-type-key-compare": {
-      "count": 1
-    }
-  },
   "shells/web/src/app/(app)/aggiungi/assunzione/page.tsx": {
     "lifeos/no-raw-form": {
       "count": 2
@@ -119,11 +114,6 @@
     },
     "lifeos/no-svg": {
       "count": 3
-    }
-  },
-  "shells/web/src/features/day/score.ts": {
-    "lifeos/no-type-key-compare": {
-      "count": 1
     }
   },
   "shells/web/src/features/food/IntakeForm.tsx": {

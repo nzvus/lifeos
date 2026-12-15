@@ -36,6 +36,13 @@ describe("partOf", () => {
           );
   });
 
+  it("with `anyStart` takes the night's sleep at any start, as `context.ts` named it (15 Dec)", () => {
+    const night = partOf("night_sleep", undefined, { anyStart: true });
+    for (const key of keys)
+      for (const minute of [null, 0, 17 * 60, 23 * 60])
+        expect(night({ kind: { key }, start: null, minute })).toBe(key === "sleep");
+  });
+
   it("throws on a signal not derived from entries, or a part it lacks", () => {
     expect(() => partOf("weather")).toThrow();
     expect(() => partOf("nope")).toThrow();

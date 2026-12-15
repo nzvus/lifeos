@@ -98,6 +98,23 @@ equal, no test touched, the counts in the commit (`condense.py`, `criteria.py`).
    **Replay** `replay-task3d-sample` vs `replay-base` (common pages): **118 of 120 equal**, in 108 s; the
    export but its `timings`; `/cibo/elenco` with a box open, whose baseline was saved still loading
    (`k-skel`), this run's loaded. 0 server failures. The full run once at the step's end, before the merge.
+   **The sleep, the checkin, the levels, the session, 15 Dec (ap), 33 → 26:** `context.ts`'s night reads
+   `partOf("night_sleep", undefined, { anyStart: true })` — the signal's entries, its own 18 h window, not
+   the signal's 18:00 `from`; `score.ts`'s morning feel reads `hasField(kind, "energy")` (rule 1: the
+   type that says how he felt; on the built-ins checkin alone, a test holds it); `traits.ts` `levelOf`
+   (a stored catalog's depth in its levels: food 0, product 1, format 2, `null` for money categories, a
+   tree in one catalog) read by `choices.ts` (2) and `catalog.ts`; `isSessionKind` gone: `day-rows.ts` and
+   the gym page read `hasParts`, `advised.ts` `partOf("sessions_done")` with its span. `score.ts` and the
+   gym page leave PAT-90's baseline. **The 26 left, each with its reason:** 13 on pages to be redone whole
+   (rule 12: `GoalForm.tsx` 3, `goals/write.ts` 2, Andamento 2, `aggiungi/pasto` 4, `voce/[id]` 2, W-42);
+   8 the intake flag's own (rule 4, leave with FD-64: `intake-moves.ts` 6 — FD-64's one move, he ran it
+   30 Nov —, `choices.ts:234`, `Composer.tsx`); 2 `pantry` (a stock: Q-542); 3 one type's own code
+   (`csv.ts` a meal's rows per food, `estimate.ts` a meal's label numbers, `dock-row.ts` the water's
+   step, a `keyof DockStep`), for task 5's lint to settle (a typed map or a listed exception).
+   His export holds 0 trackers of his own, so the two traits pick what the keys picked on his data.
+   **Replay** `replay-task3e-sample` vs `replay-base`: **118 of 120 equal**, the same two as task 3d (the
+   export's `timings`; the open box saved loading in the base, byte-equal to 3d's). No test edited;
+   98 related files 652 of 652 (+3 cases); typecheck 0; lint, cpd 392; `condense.json` saved.
 4. [ ] The slots `variants` and `band`, declared only; a band's low and high stored by step 8's one migration (Q-539 (a)).
 5. [ ] The old shapes out once no caller reads them; the lint without baseline for type keys;
    MOD-01, MOD-02 merged from the delta; archive; retro.

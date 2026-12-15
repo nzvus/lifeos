@@ -373,8 +373,9 @@ export function sleepScore(
     .filter((i) => isSleep(i) && i.start! >= n.bed && i.end! <= n.wake)
     .map((i) => num(i.values["quality"]))
     .filter((q): q is number => q !== null);
+  // how he felt on waking: an entry whose type declares `energy`, not said in the evening
   const checkin = items.find(
-    (i) => i.kind.key === "checkin" && done(i) && i.values["moment"] !== "evening",
+    (i) => hasField(i.kind, "energy") && done(i) && i.values["moment"] !== "evening",
   );
   const p = sleepParts({
     night: { bed: minute(n.bed, ctx.date), wake: minute(n.wake, ctx.date) },
