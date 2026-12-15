@@ -5,20 +5,27 @@
  * of it, keeping its own label values, and everything that pointed at it
  * moves there through «Unisci» — its logged lines keep their brand, the
  * saved meals keep it as their preferred product. Past snapshots never
- * change (ADR-0007): each day's totals stay the same (PROD-21).
+ * change (ADR-0007): each day's totals stay the same (PROD-21). One verb through the door
+ * (PAT-24): the brand made and «Unisci» in one transaction.
  */
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { z } from "zod";
 import type { Db } from "../db/db";
 import { catalogItems, catalogParts, catalogValues, entryLines } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { SNAPSHOT_FIELDS } from "../food/choices";
-import { mergeItems } from "./merge";
+import { time } from "../entries/inputs";
+import { call, defineVerb } from "../verbs/door";
+import { mergeIn } from "./merge";
 
 /** The brand a food's name says («Passata di pomodoro (Mutti)» → «Mutti»), else null. */
 export function brandInName(name: string): string | null {
   const m = /\(([^)]+)\)\s*$/.exec(name.trim());
   return m ? m[1]!.trim() : null;
 }
+
+const brandName = (brand: string) =>
+  brand.trim().replace(/\s+/g, " ").slice(0, 80) || "marca non indicata";
 
 /**
  * Makes `goneId` a brand of `keepId` (both live foods of the owner): its
@@ -27,17 +34,18 @@ export function brandInName(name: string): string | null {
  * product point at that product; then «Unisci». False when either is not a
  * live food or they are the same.
  */
-export async function makeBrandOf(
-  db: Db,
-  owner: Owner,
-  goneId: string,
-  keepId: string,
-  brand: string,
-): Promise<boolean> {
-  if (goneId === keepId) return false;
-  const name = brand.trim().replace(/\s+/g, " ").slice(0, 80) || "marca non indicata";
-  const ok = await db.transaction(async (tx) => {
-    const foods = await tx
+export const makeBrandOfVerb = defineVerb({
+  name: "makeBrandOf",
+  input: z.object({
+    goneId: z.string(),
+    keepId: z.string(),
+    brand: z.string(),
+    at: time,
+  }),
+  write: async (w, { goneId, keepId, brand, at }): Promise<boolean> => {
+    if (goneId === keepId) return false;
+    const owner = w.owner;
+    const foods = await w.db
       .select({ id: catalogItems.id })
       .from(catalogItems)
       .where(
@@ -49,7 +57,7 @@ export async function makeBrandOf(
         ),
       );
     if (foods.length !== 2) return false;
-    const own = await tx
+    const own = await w.db
       .select({ field: catalogValues.field, num: catalogValues.num })
       .from(catalogValues)
       .where(
@@ -59,7 +67,7 @@ export async function makeBrandOf(
           inArray(catalogValues.field, [...SNAPSHOT_FIELDS]),
         ),
       );
-    const products = await tx
+    const products = await w.db
       .select({ id: catalogItems.id })
       .from(catalogItems)
       .where(
@@ -72,56 +80,53 @@ export async function makeBrandOf(
       );
     let main: string;
     if (products.length === 0) {
-      const [row] = await tx
-        .insert(catalogItems)
-        .values({ userId: owner.id, catalog: "product", name, parentId: goneId })
-        .returning({ id: catalogItems.id });
+      const [row] = await w.add(catalogItems, [
+        { catalog: "product", name: brandName(brand), parentId: goneId },
+      ]);
       main = row!.id;
       products.push({ id: main });
     } else main = products[0]!.id;
     // Each product keeps the label it had through its food: the values it lacked.
     for (const p of products) {
-      const has = await tx
+      const has = await w.db
         .select({ field: catalogValues.field })
         .from(catalogValues)
         .where(and(ownedBy(catalogValues, owner), eq(catalogValues.itemId, p.id)));
       const missing = own.filter(
         (v) => v.num !== null && !has.some((h) => h.field === v.field),
       );
-      if (missing.length > 0)
-        await tx.insert(catalogValues).values(
-          missing.map((v) => ({
-            userId: owner.id,
-            itemId: p.id,
-            field: v.field,
-            num: v.num,
-          })),
-        );
+      await w.add(
+        catalogValues,
+        missing.map((v) => ({ itemId: p.id, field: v.field, num: v.num })),
+      );
     }
-    await tx
-      .update(entryLines)
-      .set({ productId: main })
-      .where(
-        and(
-          ownedBy(entryLines, owner),
-          eq(entryLines.itemId, goneId),
-          isNull(entryLines.productId),
-        ),
-      );
-    await tx
-      .update(catalogParts)
-      .set({
+    await w.change(
+      entryLines,
+      and(eq(entryLines.itemId, goneId), isNull(entryLines.productId))!,
+      { productId: main },
+    );
+    await w.change(
+      catalogParts,
+      and(
+        eq(catalogParts.partItemId, goneId),
+        sql`not (${catalogParts.defaults} ? 'preferredProduct')`,
+      )!,
+      {
         defaults: sql`${catalogParts.defaults} || ${JSON.stringify({ preferredProduct: main })}::jsonb`,
-      })
-      .where(
-        and(
-          ownedBy(catalogParts, owner),
-          eq(catalogParts.partItemId, goneId),
-          sql`not (${catalogParts.defaults} ? 'preferredProduct')`,
-        ),
-      );
-    return true;
-  });
-  if (!ok) return false;
-  return (await mergeItems(db, owner, keepId, goneId)) !== null;
+      } as never,
+    );
+    // an archived one: the brand stays made, «Unisci» refused (as when they were two transactions)
+    return (await mergeIn(w, keepId, goneId, at)) !== null;
+  },
+});
+
+export function makeBrandOf(
+  db: Db,
+  owner: Owner,
+  goneId: string,
+  keepId: string,
+  brand: string,
+): Promise<boolean> {
+  if (goneId === keepId) return Promise.resolve(false);
+  return call(db, owner, makeBrandOfVerb, { goneId, keepId, brand, at: new Date() });
 }

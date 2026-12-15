@@ -51,6 +51,26 @@ import {
   startSessionVerb,
   substituteExerciseVerb,
 } from "../training/session";
+import { makeBrandOfVerb } from "../catalog/brand-of";
+import { mergeItemsVerb } from "../catalog/merge";
+import {
+  createFoodVerb,
+  createFormatVerb,
+  createProductVerb,
+  joinPackVerb,
+  setEstimateVerb,
+  setIntakeVerb,
+  setPackPriceVerb,
+  setPackSizeVerb,
+} from "../food/edit";
+import { addChildVerb, addParentVerb, setParentKVerb } from "../food/kin";
+import {
+  createEstimateRecipeVerb,
+  createRecipeVerb,
+  replaceRecipeVerb,
+  setRecipePartsVerb,
+} from "../food/recipes";
+import { putBackVerb, removeBrandVerb, removePackVerb } from "../food/remove";
 import type { Verb } from "./door";
 
 /** The settings (one row per person). */
@@ -124,8 +144,37 @@ export const ENTRY_KIND_VERBS = [
   logCountVerb,
 ] as const;
 
+/** A catalog thing: the food catalog's (a food, a brand, a pack, a meal and its lines). */
+export const CATALOG_VERBS = [
+  mergeItemsVerb,
+  makeBrandOfVerb,
+  createFoodVerb,
+  createProductVerb,
+  setEstimateVerb,
+  setPackPriceVerb,
+  setPackSizeVerb,
+  createFormatVerb,
+  joinPackVerb,
+  setIntakeVerb,
+  setParentKVerb,
+  addParentVerb,
+  addChildVerb,
+  createRecipeVerb,
+  replaceRecipeVerb,
+  createEstimateRecipeVerb,
+  setRecipePartsVerb,
+  removeBrandVerb,
+  removePackVerb,
+  putBackVerb,
+] as const;
+
 export const VERBS: ReadonlyMap<string, Verb<never, unknown>> = new Map(
-  [...SETTING_VERBS, ...SET_VERBS, ...DAY_VERBS, ...ENTRY_VERBS, ...ENTRY_KIND_VERBS].map(
-    (v) => [v.name, v as unknown as Verb<never, unknown>],
-  ),
+  [
+    ...SETTING_VERBS,
+    ...SET_VERBS,
+    ...DAY_VERBS,
+    ...ENTRY_VERBS,
+    ...ENTRY_KIND_VERBS,
+    ...CATALOG_VERBS,
+  ].map((v) => [v.name, v as unknown as Verb<never, unknown>]),
 );

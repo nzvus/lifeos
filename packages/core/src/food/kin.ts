@@ -3,8 +3,11 @@
  * child's lines, the parent meal × k. Its multiplier stepped, a parent added (its foods then count
  * in the child, by the expansion), a child made (a copy named by the copy rule, holding this meal
  * × 1). Never a loop: a meal cannot hold itself, at any depth. Only live meals of the owner.
+ * Each write a verb through the door (PAT-24); a change judged on the family first is one
+ * `setRecipeParts`.
  */
 import { and, eq, isNotNull, isNull, max } from "drizzle-orm";
+import { z } from "zod";
 import type { Db } from "../db/db";
 import { catalogItems, catalogParts } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
@@ -17,7 +20,8 @@ import {
   NAME_MAX,
   nearKin,
 } from "../catalog/family";
-import { readRecipeFamily, recipeNameTaken, rewriteParts } from "./recipes";
+import { call, defineVerb } from "../verbs/door";
+import { readRecipeFamily, recipeNameTaken, setRecipeParts } from "./recipes";
 
 async function liveMeals(db: Db, owner: Owner): Promise<Map<string, string>> {
   const rows = await db
@@ -53,52 +57,65 @@ async function heldBy(db: Db, owner: Owner, id: string, meals: Map<string, strin
 }
 
 /** «× k» stepped on a stored parent: false when the line is not there or k is not > 0. */
-export async function setParentK(
+export const setParentKVerb = defineVerb({
+  name: "setParentK",
+  input: z.object({ childId: z.string(), parentId: z.string(), k: z.number().finite() }),
+  write: async (w, { childId, parentId, k }): Promise<boolean> => {
+    if (!(k > 0) || k > 99) return false;
+    const rows = await w.change(
+      catalogParts,
+      and(eq(catalogParts.itemId, childId), eq(catalogParts.partItemId, parentId))!,
+      { quantity: String(k) },
+    );
+    return rows.length > 0;
+  },
+});
+
+export function setParentK(
   db: Db,
   owner: Owner,
   childId: string,
   parentId: string,
   k: number,
 ): Promise<boolean> {
-  if (!(k > 0) || k > 99) return false;
-  const rows = await db
-    .update(catalogParts)
-    .set({ quantity: String(k) })
-    .where(
-      and(
-        ownedBy(catalogParts, owner),
-        eq(catalogParts.itemId, childId),
-        eq(catalogParts.partItemId, parentId),
-      ),
-    )
-    .returning({ position: catalogParts.position });
-  return rows.length > 0;
+  if (!(k > 0) || k > 99) return Promise.resolve(false);
+  return call(db, owner, setParentKVerb, { childId, parentId, k });
 }
 
 /** «+ genitore»: the parent as a new last line × 1. False when it would loop, or is there. */
-export async function addParent(
+export const addParentVerb = defineVerb({
+  name: "addParent",
+  input: z.object({ childId: z.string(), parentId: z.string() }),
+  write: async (w, { childId, parentId }): Promise<boolean> => {
+    const { db, owner } = w;
+    const meals = await liveMeals(db, owner);
+    if (childId === parentId || !meals.has(childId) || !meals.has(parentId)) return false;
+    if ((await heldBy(db, owner, parentId, meals)).has(childId)) return false;
+    if ((await heldBy(db, owner, childId, meals)).has(parentId)) return false;
+    const [last] = await db
+      .select({ n: max(catalogParts.position) })
+      .from(catalogParts)
+      .where(and(ownedBy(catalogParts, owner), eq(catalogParts.itemId, childId)));
+    await w.add(catalogParts, [
+      {
+        itemId: childId,
+        position: (last?.n ?? -1) + 1,
+        partItemId: parentId,
+        quantity: "1",
+        unit: null,
+      },
+    ]);
+    return true;
+  },
+});
+
+export function addParent(
   db: Db,
   owner: Owner,
   childId: string,
   parentId: string,
 ): Promise<boolean> {
-  const meals = await liveMeals(db, owner);
-  if (childId === parentId || !meals.has(childId) || !meals.has(parentId)) return false;
-  if ((await heldBy(db, owner, parentId, meals)).has(childId)) return false;
-  if ((await heldBy(db, owner, childId, meals)).has(parentId)) return false;
-  const [last] = await db
-    .select({ n: max(catalogParts.position) })
-    .from(catalogParts)
-    .where(and(ownedBy(catalogParts, owner), eq(catalogParts.itemId, childId)));
-  await db.insert(catalogParts).values({
-    userId: owner.id,
-    itemId: childId,
-    position: (last?.n ?? -1) + 1,
-    partItemId: parentId,
-    quantity: "1",
-    unit: null,
-  });
-  return true;
+  return call(db, owner, addParentVerb, { childId, parentId });
 }
 
 /** The copy rule (as the importer's): «name (2)», «name (3)»… the first free, kept in the cap. */
@@ -111,35 +128,29 @@ export async function copyName(db: Db, owner: Owner, name: string): Promise<stri
 }
 
 /** «+ figlio»: a new meal holding this one × 1, named by the copy rule; its id, or null. */
-export async function addChild(
-  db: Db,
-  owner: Owner,
-  parentId: string,
-): Promise<string | null> {
-  const meals = await liveMeals(db, owner);
-  const name = meals.get(parentId);
-  if (!name) return null;
-  const childName = await copyName(db, owner, name);
-  return db.transaction(async (tx) => {
-    const [row] = await tx
-      .insert(catalogItems)
-      .values({
-        userId: owner.id,
+export const addChildVerb = defineVerb({
+  name: "addChild",
+  input: z.object({ parentId: z.string() }),
+  write: async (w, { parentId }, given): Promise<string | null> => {
+    const name = (await liveMeals(w.db, w.owner)).get(parentId);
+    if (!name) return null;
+    const [row] = await w.add(catalogItems, [
+      {
+        ...(given ? { id: given } : {}),
         catalog: "recipe",
-        name: childName,
+        name: await copyName(w.db, w.owner, name),
         basedOnId: parentId,
-      })
-      .returning({ id: catalogItems.id });
-    await tx.insert(catalogParts).values({
-      userId: owner.id,
-      itemId: row!.id,
-      position: 0,
-      partItemId: parentId,
-      quantity: "1",
-      unit: null,
-    });
+      },
+    ]);
+    await w.add(catalogParts, [
+      { itemId: row!.id, position: 0, partItemId: parentId, quantity: "1", unit: null },
+    ]);
     return row!.id;
-  });
+  },
+});
+
+export function addChild(db: Db, owner: Owner, parentId: string): Promise<string | null> {
+  return call(db, owner, addChildVerb, { parentId });
 }
 
 /** A live meal's name, or null. */
@@ -185,13 +196,10 @@ export async function setKin(
       ? [{ ...c, quantity: String(+left.toFixed(3)) }]
       : [];
   });
-  await db.transaction((tx) =>
-    rewriteParts(tx as unknown as Db, owner, childId, [
-      { partItemId: parentId, quantity: String(k), unit: null, defaults: {} },
-      ...rest,
-    ]),
-  );
-  return true;
+  return setRecipeParts(db, owner, childId, [
+    { partItemId: parentId, quantity: String(k), unit: null, defaults: {} },
+    ...rest,
+  ]);
 }
 
 /**
@@ -210,8 +218,7 @@ export async function detachParent(
   const mine = f.family.has(parentId) ? f.partsOf(childId) : null;
   const next = mine && letGo(mine, parentId, f.partsOf);
   if (!next) return false;
-  await db.transaction((tx) => rewriteParts(tx as unknown as Db, owner, childId, next));
-  return true;
+  return setRecipeParts(db, owner, childId, next);
 }
 
 /**
@@ -260,11 +267,8 @@ export async function linkNear(
     // same to the hundredth of a gram (a quantity is stored to two decimals, and never 0)
     return left >= 0.01 ? [{ ...c, quantity: String(+left.toFixed(2)) }] : [];
   });
-  await db.transaction((tx) =>
-    rewriteParts(tx as unknown as Db, owner, childId, [
-      { partItemId: parentId, quantity: String(offer.k), unit: null, defaults: {} },
-      ...rest,
-    ]),
-  );
-  return true;
+  return setRecipeParts(db, owner, childId, [
+    { partItemId: parentId, quantity: String(offer.k), unit: null, defaults: {} },
+    ...rest,
+  ]);
 }

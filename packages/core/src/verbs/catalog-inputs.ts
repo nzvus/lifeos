@@ -1,0 +1,172 @@
+/**
+ * core/verbs/catalog-inputs.ts — the food catalog verbs' seeded random inputs (PAT-24, floors.md 5;
+ * task 6a of change 2026-12-15-write-door). Only `catalog.db.test.ts` imports it.
+ */
+import { KIND_FIELDS } from "../food/kinds";
+import { MICRO_FIELDS } from "../food/micros";
+import { OWN_FACTOR_FIELDS } from "../food/states";
+import { strayId, type Seeded } from "./property";
+
+export const DAYS = ["2026-12-14", "2026-12-15"];
+const T0 = Date.parse("2026-12-15T10:00:00Z");
+const iso = (r: Seeded) => new Date(T0 + r.int(-600, 600) * 60_000).toISOString();
+
+export type Item = { id: string; catalog: string; name: string; live: boolean };
+/** What the inputs pick from: the owner's items now, and the other person's. */
+export type Pool = { items: Item[]; theirs: Item[] };
+
+/** An item of these catalogs: mostly a live one of his, now and then any, theirs or nothing. */
+const anItem = (r: Seeded, p: Pool, ...catalogs: string[]) => {
+  if (r.next() < 0.06) return r.pick(p.theirs).id;
+  if (r.next() < 0.05) return strayId(r);
+  const of = p.items.filter((i) => catalogs.includes(i.catalog));
+  const live = of.filter((i) => i.live);
+  return r.pick(live.length && r.next() < 0.85 ? live : of.length ? of : p.items).id;
+};
+const named = (p: Pool, name: string) => p.items.find((i) => i.name === name)?.id ?? "";
+const aName = (r: Seeded, ...taken: string[]) =>
+  r.next() < 0.2
+    ? r.pick(taken)
+    : `${r.pick(["Farro", "Èé nuovo", "Pane"])} ${r.int(1, 999)}`;
+const aLine = (r: Seeded, p: Pool) => ({
+  itemId: r.next() < 0.1 ? null : anItem(r, p, "food"),
+  productId: r.pick([null, null, anItem(r, p, "product")]),
+  name: "Riso",
+  quantity: r.pick(["50", "120.5"]),
+  unit: "g",
+  per100: { kcal: "350", protein: "7" },
+});
+const aPart = (r: Seeded, p: Pool) => ({
+  partItemId: anItem(r, p, "food", "recipe"),
+  quantity: r.pick(["1", "80", null]),
+  unit: r.pick([null, "g"]),
+  defaults: r.pick([{}, { preferredProduct: anItem(r, p, "product") }]),
+});
+const FIELDS = [...KIND_FIELDS.slice(0, 3), ...MICRO_FIELDS.slice(0, 3), "kcal"];
+
+export const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
+  mergeItems: (r, p) => {
+    const pair = r.pick([
+      ["Latte", "Latte intero"],
+      ["Riso", "Passata (Mutti)"],
+      ["Lidl", "Granarolo"],
+    ]);
+    return r.next() < 0.6
+      ? { keepId: named(p, pair[0]!), goneId: named(p, pair[1]!), at: iso(r) }
+      : {
+          keepId: anItem(r, p, "food", "product", "recipe"),
+          goneId: anItem(r, p, "food", "product", "recipe"),
+          at: iso(r),
+        };
+  },
+  makeBrandOf: (r, p) => ({
+    goneId: r.next() < 0.6 ? named(p, "Passata (Mutti)") : anItem(r, p, "food"),
+    keepId: r.next() < 0.6 ? named(p, "Passata") : anItem(r, p, "food"),
+    brand: r.pick(["Mutti", "  ", "Lidl"]),
+    at: iso(r),
+  }),
+  createFood: (r) => ({
+    name: aName(r, "Riso", "riso"),
+    unit: r.pick(["g", "ml"]),
+    values: r.pick([{}, { kcal: "350", protein: "7.5" }]),
+    barcode: r.pick([null, "8001234"]),
+    extra: r.pick([{}, { caffeine: "40" }]),
+  }),
+  createProduct: (r, p) => ({
+    foodId: anItem(r, p, "food"),
+    brand: aName(r, "Lidl", "LIDL"),
+    values: r.pick([{}, { kcal: "64" }]),
+  }),
+  setEstimate: (r, p) => ({
+    itemId: anItem(r, p, "food", "product", "recipe"),
+    field: r.pick([...FIELDS, OWN_FACTOR_FIELDS[0]!]),
+    num: r.pick([null, "12.5", "0", "300"]),
+    as: r.pick([
+      { source: "typed", confidence: "1" },
+      { source: "ciqual", confidence: "0.8" },
+    ]),
+  }),
+  setPackPrice: (r, p) => ({
+    formatId: anItem(r, p, "format"),
+    cents: r.pick([0, 199, 250.6, -5]),
+    day: r.pick(DAYS),
+  }),
+  setPackSize: (r, p) => ({
+    formatId: anItem(r, p, "format"),
+    size: r.pick(["750", "1000"]),
+    name: r.pick(["750 g", "1.000 g", "500 g"]),
+  }),
+  createFormat: (r, p) => ({
+    productId: anItem(r, p, "product"),
+    name: aName(r, "1.000 g", "500 g"),
+    unit: r.pick(["g", "ml"]),
+    size: r.pick([null, "250"]),
+    barcode: r.pick([null, "8009"]),
+  }),
+  joinPack: (r, p) =>
+    r.next() < 0.6
+      ? { sizelessId: named(p, "confezione"), intoId: named(p, "1.000 g"), at: iso(r) }
+      : {
+          sizelessId: anItem(r, p, "format"),
+          intoId: anItem(r, p, "format"),
+          at: iso(r),
+        },
+  setIntake: (r, p) => ({
+    foodId: anItem(r, p, "food"),
+    intake: r.next() < 0.7,
+    dose: r.pick([null, "1", "2.5"]),
+    doseName: r.pick([null, "capsula"]),
+  }),
+  setParentK: (r, p) =>
+    r.next() < 0.6
+      ? {
+          childId: named(p, "Porridge (2)"),
+          parentId: named(p, "Porridge"),
+          k: r.pick([2, 0, 100, 1.5]),
+        }
+      : {
+          childId: anItem(r, p, "recipe"),
+          parentId: anItem(r, p, "recipe"),
+          k: r.pick([2, 0.5]),
+        },
+  addParent: (r, p) => ({
+    childId: anItem(r, p, "recipe"),
+    parentId: anItem(r, p, "recipe"),
+  }),
+  addChild: (r, p) => ({ parentId: anItem(r, p, "recipe") }),
+  createRecipe: (r, p) => ({
+    name: aName(r, "Porridge"),
+    lines: [aLine(r, p), aLine(r, p)].slice(0, r.int(0, 2)),
+    basedOnId: r.pick([null, anItem(r, p, "recipe")]),
+  }),
+  replaceRecipe: (r, p) => {
+    const estimate = r.next() < 0.3;
+    return {
+      id: anItem(r, p, "recipe"),
+      name: r.pick(["Porridge", "Pizza", "Porridge salato", "pizza"]),
+      checked: {
+        lines: estimate
+          ? [{ ...aLine(r, p), per100: { kcal: "800", fat: "30" } }]
+          : [aLine(r, p), aLine(r, p)].slice(0, r.int(0, 2)),
+        estimate,
+      },
+    };
+  },
+  createEstimateRecipe: (r) => ({
+    name: aName(r, "Pizza"),
+    totals: r.pick([{ kcal: "800" }, { kcal: "650", protein: "25", fat: "20" }]),
+  }),
+  setRecipeParts: (r, p) => ({
+    id: anItem(r, p, "recipe", "food"),
+    parts: [aPart(r, p), aPart(r, p), aPart(r, p)].slice(0, r.int(0, 3)),
+  }),
+  removeBrand: (r, p) => ({ productId: anItem(r, p, "product"), at: iso(r) }),
+  removePack: (r, p) => ({ formatId: anItem(r, p, "format"), at: iso(r) }),
+  putBack: (r, p) => ({
+    how: r.pick(["deleted", "archived"]),
+    ids: [anItem(r, p, "product", "format"), anItem(r, p, "format")].slice(
+      0,
+      r.int(0, 2),
+    ),
+  }),
+};

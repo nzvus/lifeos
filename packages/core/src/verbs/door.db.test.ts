@@ -12,6 +12,7 @@ import {
   SETTING_VERBS,
   VERBS,
   ENTRY_KIND_VERBS,
+  CATALOG_VERBS,
 } from "./all";
 import { readEntry } from "../entries/read";
 import { saveSet, startSession } from "../training/write";
@@ -197,7 +198,9 @@ describe("the write door (PAT-24, ADR-0070)", () => {
   it("every verb's name is its own, and each has random inputs here", () => {
     const all = [...SETTING_VERBS, ...SET_VERBS, ...DAY_VERBS];
     // the entries' own inputs: verbs/entries.db.test.ts; a voce's others: verbs/entry-kinds.db.test.ts
-    expect(VERBS.size).toBe(all.length + ENTRY_VERBS.length + ENTRY_KIND_VERBS.length);
+    expect(VERBS.size).toBe(
+      all.length + ENTRY_VERBS.length + ENTRY_KIND_VERBS.length + CATALOG_VERBS.length,
+    );
     for (const v of all)
       expect(
         INPUTS[v.name] ?? SET_INPUTS[v.name] ?? DAY_INPUTS[v.name],

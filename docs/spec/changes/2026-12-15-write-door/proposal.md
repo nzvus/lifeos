@@ -162,3 +162,22 @@ door needs no pick — every option writes through the Writer; only how the undo
   (`vals`), the old functions build them; a stranger's item still throws «not found», nothing
   written. `logTrip`'s input is the four fields of the route it copies, not the whole route.
   Undo: git.
+- Task 6a: a meal's line changes (`setRecipeFood`, `setRecipeFoodBrand`, `setRecipeFoodPreps`,
+  `setKin`'s found link, `detachParent`, `linkNear`) are not verbs: each reads the family (and the
+  usual brand, the day's choices) before the door, as it did, and writes through one verb,
+  `setRecipeParts` (a meal's own lines as given; false when it is not his live meal), as 5b's
+  `logThing`. `createProductFrom` likewise (one `createProduct`). Undo: a verb per action with
+  its reads inside, the Writer handed to `ownLines`.
+- Task 6a: «È una marca di» (`makeBrandOf`) is one transaction now, its brand made and «Unisci»
+  (`mergeIn`, the Writer handed down) — two before. An archived food still keeps the brand made
+  and answers false, as when they were two. Undo: `git revert`, or a `mergeItems` call after.
+- Task 6a: the catalog's creations take the id they are given (`createFood`, `createProduct`,
+  `createFormat`, `createRecipe`, `createEstimateRecipe`, `addChild`), as `createEntry` (ADR-0070:
+  a device makes its rows' ids). Undo: drop the `given` lines.
+- Task 6a: a price that is not a number becomes 0 in the old `setPackPrice` (the same rows: the
+  day's manual price dropped, none written); a `k` not a number stops in the old `setParentK`
+  (false, as before); `replaceRecipe`'s «empty» is judged in the verb only (a refused save opens a
+  transaction, +2 statements). Undo: git.
+- Task 6a: `putBack` stays a verb (its «Annulla» moves to `revert` with the screens, 6b); the
+  test's inputs in `verbs/catalog-inputs.ts` (check.py warns on a file over 400 lines), only the
+  test imports it, as `property.ts`. Undo: git.

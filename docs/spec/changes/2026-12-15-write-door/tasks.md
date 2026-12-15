@@ -136,6 +136,49 @@ sample equal, no test edited, the counts in the commit (`condense.py`: writes ou
    page or action added or sped: the actions above gain the statements counted, the palestra's and
    the spesa's actions stay unmeasured.
 6. [ ] A catalog thing (39), `act` and `undo` folded into the door; «Annulla» everywhere = `revert` (Q-544 (a)).
+   **6a built 15 Dec (ap):** the food catalog's writes are verbs (`CATALOG_VERBS` in `all.ts`, 20),
+   each old function a one-line `call` (callers in `shells/web`, `verbs/index.ts`'s `act`,
+   `scripts/fill-foods*.ts` unchanged): `mergeItems`, `makeBrandOf` (its brand and «Unisci» now one
+   transaction, through `mergeIn`, the Writer handed down the twins' fold); `createFood`,
+   `createProduct`, `setEstimate`, `setPackPrice`, `setPackSize`, `createFormat`, `joinPack`,
+   `setIntake` (`food/edit.ts`); `setParentK`, `addParent`, `addChild` (`food/kin.ts`); `createRecipe`,
+   `replaceRecipe`, `createEstimateRecipe` and `setRecipeParts` — a meal's own lines written again
+   (`food/recipes.ts`); `removeBrand`, `removePack`, `putBack` (`food/remove.ts`). `rewriteParts`,
+   `insertParts`, `writeEstimate` take the Writer. Judges, not verbs (5b's rule): `setRecipeFood`,
+   `setRecipeFoodBrand`, `setRecipeFoodPreps` (the table's `setRecipeFoodStati`), `setKin`'s found
+   link, `detachParent`, `linkNear` each read the family and write through one `setRecipeParts`;
+   `createProductFrom` reads a brand's values, then one `createProduct`. Times stamped are in the
+   input (`at`: «Unisci», a pack joined, a brand or pack binned). **Proof:** `verbs/catalog.db.test.ts`
+   (inputs in `catalog-inputs.ts`) — each verb on 60 seeded inputs over a person's food catalog (foods
+   with brands and packs, a sizeless pack with a barcode, a price, a day's lines naming a brand and a
+   pack, a purchase, meals as parent and child, a saved estimate, a ciclo's step naming the rice), the
+   other person's ids and stray ones among them, a random catalog verb kept every sixth run: do then
+   `revert` = every `V2_TABLES` table as before; refused or thrown = nothing written; the command
+   parsed again from its JSON = the same input; the other person untouched; runs that wrote, of 60:
+   mergeItems 37, makeBrandOf 50, createFood 46, createProduct 47, setEstimate 20, setPackPrice 31,
+   setPackSize 32, createFormat 51, joinPack 32, setIntake 50, setParentK 24, addParent 18, addChild
+   58, createRecipe 42, replaceRecipe 17, createEstimateRecipe 46, setRecipeParts 28, removeBrand 52,
+   removePack 56, putBack 47 (the test asks > 5); a bad input refused with nothing written, each verb.
+   A mutant of `mergeIn` archiving the merged one past the Writer fails it. One line of the «every
+   verb's name» test widened to `CATALOG_VERBS` (no assertion removed). Full `npm test` 1.746 of
+   1.746, the kit's 510 of 510; cpd 376 → 318 (saved). `condense.py`: **94 → 42**; core's lines
+   33.588 → 33.908 (the verbs' schemas and wrappers, and the test inputs' 172 lines; saved).
+   **Cost** (statements per call, PGlite, `LIFEOS/review/2026-12-15/door6a/`): a new cibo
+   (`createFood`, 2 values) 5 → 5; a micro typed in place (`setEstimate`) 6 → 6; a meal's food
+   quantity (`setRecipeFood`) 6 → 8 (the meal's live check, the Writer's read); «Unisci» with a twin
+   brand folded (`mergeItems`) 41 → 47 (the Writer's reads) — writes only, on a tap; no page render
+   changes.
+   **Replay** `LIFEOS/review/2026-12-15/replay-door6a-sample` vs `replay-base`: **118 of 120 equal** — the export
+   but its `timings` (its tables equal), and `/cibo/elenco`'s open box (task 3's two). 0 server failures.
+   Places: (a) none on screen; (b) nothing decided is touched; (c) nothing leaves his screen; (d) no
+   page or action added or sped: the actions above gain the statements counted, the others stay
+   unmeasured.
+   **Left for 6b:** goals (`createGoal`), kinds (`createUserKind`), `createRoute`, the training
+   catalog (`saveExerciseSettings`, `createExercise`, `saveRoutineFromSession`, `setRoutineExercises`),
+   `act` and `undo` folded into the door (`verbs/index.ts` still calls `mergeItems` and
+   `detachParent` as old functions), «Annulla» = `revert` in `shells/web` (`putBack` and the setters'
+   «value it had» go then), `door.db.test.ts`'s own helper copies and `training/sets.ts`'s `time`
+   folded; `plans/` stays step 8's.
 7. [ ] The verbs' table: each type × each action from the registry (the backlog through the path, 3);
    «Nell'Elenco» on every food voce as one verb by its kind (Q-263 (a)), its button in step 7.
 7b. [ ] **The path's trial** (his «yc» 15 Dec, proposal «His words, 15 Dec»): W-56's «Nell'Elenco» built

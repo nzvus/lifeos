@@ -4,12 +4,16 @@
  * no line and no price ever named is deleted; one the days or the prices use is archived — out
  * of every choice, its row and its name kept for them. A brand takes its packs with it.
  * Each answer says what was done to which rows, so the toast's «Annulla» puts back exactly
- * those (`putBack`).
+ * those (`putBack`). Each a verb through the door (PAT-24); the time it stamps is in its input.
  */
 import { and, eq, inArray, isNull, or } from "drizzle-orm";
+import { z } from "zod";
 import type { Db } from "../db/db";
 import { catalogItems, entryLines, priceObservations } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
+import { time } from "../entries/inputs";
+import { call, defineVerb } from "../verbs/door";
+import type { Writer } from "../verbs/writer";
 
 export type Removed = { how: "deleted" | "archived"; ids: string[] };
 
@@ -63,53 +67,60 @@ async function used(db: Db, owner: Owner, productId: string | null, formatIds: s
 }
 
 async function mark(
-  db: Db,
-  owner: Owner,
+  w: Writer,
   ids: string[],
   how: Removed["how"],
+  at: Date,
 ): Promise<Removed> {
-  await db
-    .update(catalogItems)
-    .set(how === "deleted" ? { deletedAt: new Date() } : { archivedAt: new Date() })
-    .where(and(ownedBy(catalogItems, owner), inArray(catalogItems.id, ids)));
+  await w.change(
+    catalogItems,
+    inArray(catalogItems.id, ids),
+    how === "deleted" ? { deletedAt: at } : { archivedAt: at },
+  );
   return { how, ids };
 }
 
 /** The bin on a brand: it and its packs, deleted when nothing names them, else archived. */
-export async function removeBrand(
+export const removeBrandVerb = defineVerb({
+  name: "removeBrand",
+  input: z.object({ productId: z.string(), at: time }),
+  write: async (w, { productId, at }): Promise<Removed | "gone"> => {
+    const [p] = await live(w.db, w.owner, "product", "id", [productId]);
+    if (!p) return "gone";
+    const packs = (await live(w.db, w.owner, "format", "parent", [productId])).map(
+      (f) => f.id,
+    );
+    const how = (await used(w.db, w.owner, productId, packs)) ? "archived" : "deleted";
+    return mark(w, [productId, ...packs], how, at);
+  },
+});
+
+export function removeBrand(
   db: Db,
   owner: Owner,
   productId: string,
 ): Promise<Removed | "gone"> {
-  return db.transaction(async (tx) => {
-    const t = tx as unknown as Db;
-    const [p] = await live(t, owner, "product", "id", [productId]);
-    if (!p) return "gone";
-    const packs = (await live(t, owner, "format", "parent", [productId])).map(
-      (f) => f.id,
-    );
-    const how = (await used(t, owner, productId, packs)) ? "archived" : "deleted";
-    return mark(t, owner, [productId, ...packs], how);
-  });
+  return call(db, owner, removeBrandVerb, { productId, at: new Date() });
 }
 
 /** The bin on a confezione: deleted when no line and no price names it, else archived. */
-export async function removePack(
+export const removePackVerb = defineVerb({
+  name: "removePack",
+  input: z.object({ formatId: z.string(), at: time }),
+  write: async (w, { formatId, at }): Promise<Removed | "gone"> => {
+    const [f] = await live(w.db, w.owner, "format", "id", [formatId]);
+    if (!f) return "gone";
+    const how = (await used(w.db, w.owner, null, [formatId])) ? "archived" : "deleted";
+    return mark(w, [formatId], how, at);
+  },
+});
+
+export function removePack(
   db: Db,
   owner: Owner,
   formatId: string,
 ): Promise<Removed | "gone"> {
-  return db.transaction(async (tx) => {
-    const t = tx as unknown as Db;
-    const [f] = await live(t, owner, "format", "id", [formatId]);
-    if (!f) return "gone";
-    return mark(
-      t,
-      owner,
-      [formatId],
-      (await used(t, owner, null, [formatId])) ? "archived" : "deleted",
-    );
-  });
+  return call(db, owner, removePackVerb, { formatId, at: new Date() });
 }
 
 /**
@@ -136,16 +147,26 @@ export async function keptNames(
 }
 
 /** «Annulla»: the rows a bin marked are as they were (only brands and packs, only his). */
-export async function putBack(db: Db, owner: Owner, r: Removed): Promise<void> {
-  if (r.ids.length === 0) return;
-  await db
-    .update(catalogItems)
-    .set(r.how === "deleted" ? { deletedAt: null } : { archivedAt: null })
-    .where(
+export const putBackVerb = defineVerb({
+  name: "putBack",
+  input: z.object({
+    how: z.enum(["deleted", "archived"]),
+    ids: z.array(z.string()),
+  }),
+  write: async (w, r): Promise<void> => {
+    if (r.ids.length === 0) return;
+    await w.change(
+      catalogItems,
       and(
-        ownedBy(catalogItems, owner),
         inArray(catalogItems.id, r.ids),
         inArray(catalogItems.catalog, ["product", "format"]),
-      ),
+      )!,
+      r.how === "deleted" ? { deletedAt: null } : { archivedAt: null },
     );
+  },
+});
+
+export async function putBack(db: Db, owner: Owner, r: Removed): Promise<void> {
+  if (r.ids.length === 0) return;
+  await call(db, owner, putBackVerb, r);
 }
