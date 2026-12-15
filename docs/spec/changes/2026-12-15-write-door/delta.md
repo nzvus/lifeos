@@ -15,8 +15,10 @@
   the outbox's row from step 6) and the rows it changed, before and after. «Annulla» is one undo for every
   verb (Q-544 (a), his «yc» 15 Dec): `revert` puts those rows back, last change first, refused when one changed
   since; no inverse per verb, merge included (still confirmed first, PAT-73).» WHEN a function of `core` writes
-  a row THEN it does so as a verb through the door; `condense.py`'s «writes in core outside the
-  door» is 0. **The door knows each type's actions** (the path's step 4, task 7): `core/verbs/table.ts`
+  a row THEN it does so as a verb through the door, the export loader apart (`account/load-file.ts`:
+  it replaces the whole account, its undo the dump, ADR-0003); `condense.py`'s «writes in core
+  outside the door» is 0 (23 on 15 Dec: the old Piano's `plans/` 22, deleted whole in the path's
+  step 8, and the timing, its Q-draft). **The door knows each type's actions** (the path's step 4, task 7): `core/verbs/table.ts`
   holds each type of the registry (and each keyless ORCA object) × each action — log, confirm,
   unconfirm, skip, change, startFrom, saveAs, toLibrary, merge, archive, restore, delete — with the
   door verbs that do it, read from the registry's declarations; WHEN a place draws a type's actions

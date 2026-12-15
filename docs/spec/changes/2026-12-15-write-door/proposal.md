@@ -333,3 +333,21 @@ door needs no pick — every option writes through the Writer; only how the undo
   (Q-263 (a)), not approved. Undo: git.
 - Task 7b **left:** the stima's price and fields (W-55, step 3); a stima as a meal's line and in the
   Piano (step 8); the Elenco's «Registra» on a cibo (W-56 (3)); a held meal lowered (Q-draft).
+- Task 8: «writes outside the door» counts database writes only — Drizzle's insert, an update or
+  delete on the client or chained to `set`/`where`/`returning`, raw SQL that writes — not a Map's
+  or Set's `delete` nor a hash's `update` (6 of the 32 were, 5 of the start's 162). The stored start
+  stays 162 (the ledger's history); 157 by the exact count. Undo: `git revert` of the commit.
+- Task 8: the loader (`account/load-file.ts`) stays a writer by hand, by plan line 2 («the one place
+  outside `db` and the loader that calls Drizzle's insert…»), over line 5's «then the loader»: it
+  replaces the whole account from a file, no screen calls it, its undo is the dump (ADR-0003);
+  through the Writer every row would be read before and returned after, and its command would be
+  the whole file. The count leaves it out, as at the start (it was `core/convert`); the move of 13
+  Dec dropped that only by accident (the «+4 since» above). Undo: drop `LOADER` from the count and
+  make `replaceFile` a verb over the Writer.
+- Task 8: the timing (`measures/timings.ts`) **not moved**: through the door its beacon writes in 4
+  statements against its floor's bound of 2 (`route:/api/tempi`, bound `beacon-write` P2), two
+  numbers pulling apart (floors.md 7), and its verbs' table row needs an ORCA object with no name of
+  his — a Q-draft (task 8's report). Undo: n/a.
+- Task 8: the old Piano's 22 stay (this proposal's «Not in this change»); `saveDayToStep` (6 of
+  them, only its test calls it) is not cut alone: MOD-31's «Today:» names it under the model «Out»
+  since 13 Dec, deleted whole with `plans/` in step 8. Undo: n/a.

@@ -23,11 +23,19 @@ LEDGER = "scripts/condense.json"
 ERR, WARN = "ERROR", "WARN"
 ZONES = ("app", "features", "core", "i18n")
 HISTORY = re.compile(r"\b\d{1,2} (?:Sep|Oct|Nov|Dec|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug)\b|§\d+")
-WRITE = re.compile(r"\.(?:insert|update|delete)\(")
+# A database write: Drizzle's insert, an update or delete on the client (`db`, `tx`) or chained to
+# its `set` / `where` / `returning`, or raw SQL that writes. Not a Map's or Set's `delete`, nor a
+# hash's `update` (5 of the 162 at the start, 6 of 32 on 15 Dec; change 2026-12-15-write-door task 8).
+WRITE = re.compile(r"\.insert\(|\b(?:db|tx|trx)\)?\s*\.(?:update|delete)\(|\.update\([^()]*\)\s*\.set\("
+                   r"|\.delete\([^()]*\)\s*\.(?:where|returning)\(|sql`\s*(?i:insert|update|delete)\b")
 SETTER = re.compile(r"^export (?:async )?function set[A-Z]\w*", re.M)
 ACTION = re.compile(r"^export (?:async )?function \w+|^export const \w+ = (?:async|action)", re.M)
 # `core` folders that may write by hand: the door itself, the schema and client, the v1 loader.
 DOOR = ("verbs", "db", "convert")
+# The export loader: was core/convert, moved 13 Dec (Q-530 (a)). It writes the whole account by
+# hand (write-door plan line 2: «the one place outside `db` and the loader»; its undo is the dump,
+# ADR-0003) and reads rows by kind name.
+LOADER = "packages/core/src/account/load-file.ts"
 
 
 def code_files(root):
@@ -89,13 +97,12 @@ def counts(root):
         hands["comment lines of history"] += sum(1 for c in coms if HISTORY.search(c))
         in_core = rel.startswith("packages/core/src/")
         folder = rel.split("/")[3] if in_core else ""  # packages/core/src/<folder>
-        # loading a file reads its rows by kind name (was core/convert, moved 13 Dec, Q-530 (a))
-        if compare and not rel.startswith(("packages/core/src/kinds/", "packages/core/src/db/", "packages/core/src/account/load-file.ts", "packages/core/src/account/export-file.ts")):
+        if compare and not rel.startswith(("packages/core/src/kinds/", "packages/core/src/db/", LOADER, "packages/core/src/account/export-file.ts")):
             n = sum(len(compare.findall(line)) for line in text.split("\n") if not line.strip().startswith(("//", "*")))
             hands["compares with a kind's name"] += n
             if n:
                 by_file[rel] = n
-        if in_core and folder not in DOOR and not folder.endswith(".ts"):
+        if in_core and folder not in DOOR and not folder.endswith(".ts") and rel != LOADER:
             hands["writes in core outside the door"] += len(WRITE.findall(text))
         if in_core:
             hands["set… functions in core"] += len(SETTER.findall(text))

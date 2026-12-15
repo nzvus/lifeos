@@ -365,6 +365,36 @@ sample equal, no test edited, the counts in the commit (`condense.py`: writes ou
    words, then «?», then the bin); (c) nothing leaves his screen; (d) one action added,
    `saveToLibrary`, unmeasured (118 of 121; its statements above).
 8. [ ] The loader and the timing; writes outside the door → 0; the full replay; archive.
+   **Built 15 Dec (ap):** **the count made exact** (`scripts/condense.py`). «Writes in core outside
+   the door» matched `.insert(`, `.update(` and `.delete(` anywhere, so a Map's or a Set's `delete`
+   and a hash's `update` counted as writes: 6 of the 32 (`food/brands.ts` 2, `food/catalog.ts` 1,
+   `engines/planning/apply.ts` 1 and `cycle.ts` 1, `account/load-file.ts`'s `path.delete` 1), and 5 of
+   the start's 162 (157 exact). Raw SQL that writes was missed (2 in the loader). Now a write is
+   Drizzle's insert, an update or delete on the client or chained to its `set`, `where` or
+   `returning`, or raw SQL that writes. Every Drizzle write in core is still matched, tests
+   included; the 19 matches dropped are all Map, Set or hash calls (19 of 19 read). **The loader**
+   (`account/load-file.ts`) stays a writer by hand, by plan line 2 (proposal «Decided by Claude»):
+   no screen calls it (`scripts/load-export.ts` and two tests), its undo is the dump (ADR-0003). The
+   start's 162 never counted it (it lived in `core/convert`, a door folder); its move on 13 Dec
+   (3016078d) kept the exemption only for the compare count, and that move is the proposal's
+   «+4 since» (162 → 166). Now named once, `LOADER`, for both counts. `engines/planning/*` held no
+   write (their 2 were a Set's and a Map's `delete`). **Proof:** `scripts/guards.test.mjs` — a tree with
+   six writes (an insert, a chained update over three lines, a `delete` on `w.db` and on `(await
+   db)`, raw SQL in either case), a Map's and a Set's `delete`, a hash's `update`, a read, and the
+   loader writing: counted 6. The old pattern counts 7, and so does the loader's exemption dropped
+   (both mutants fail it). guards 24 of 24; `check.py` 0 ERROR. `condense.py`: writes outside the
+   door **32 → 23** (saved; server actions 115 and 7b's sizes saved with it, said there).
+   **Left, each with why:** the timing (`measures/timings.ts`, 1): through the door its beacon writes
+   in 4 statements against its floor's bound of 2 (`route:/api/tempi`, bound `beacon-write` P2 «the
+   batch is one statement»; the door opens a transaction), two numbers pulling apart (floors.md 7:
+   his choice), and the verbs' table needs an ORCA object for it with no name of his: a Q-draft.
+   The old Piano's `plans/` (22: `blocks.ts` 4, `cycles-repo.ts` 8, `day-changes.ts` 4, `day-type.ts`
+   6): «Not in this change», and task 4's «the old Piano's three go with step 8». Gap `open`: the
+   path's step 8 deletes `plans/` whole (MOD-30…36 «Out», 13 Dec). `saveDayToStep` (6 of them, only
+   its test calls it) is not cut alone, for the same reason.
+   **Replay** (the whole export, floors.md 5): running.
+   Places: (a) none on screen; (b) nothing decided is touched; (c) nothing leaves his screen; (d) no
+   page or action added or sped (no floor row).
 
 **Owed to step 6** (Q-546 (a), his «yc ap» 15 Dec): a log that changes page carries its undo token in the address
 (`loggedHref`, `_server/undo.ts`); the page drops it on arrival (`DayView.tsx`, `replaceState`), but the request's log
