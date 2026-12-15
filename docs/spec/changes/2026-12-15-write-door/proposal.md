@@ -95,6 +95,16 @@ Q-544 (a) and Q-263 (a), his «yc» 15 Dec (BACKLOG «Done»): one undo for ever
 The outbox table and the sync (step 6); any screen or look; the reads (step 5); the old Piano's
 writers (`plans/`, step 8).
 
+## His words, 15 Dec (chat, during «ap yc»; verbatim, whole)
+«Senti, ma come sta andando il lavoro che stiamo facendo? Cioè da quando abbiamo iniziato dici che
+ne sta valendo la pena? Stiamo uniformando, compressando eccetera. E dici che in futuro migliorerà
+la cosa? Riusciremo nel nostro intento?» Claude's answer: writes outside the door 162 → 94, an exact
+undo for each verb moved, one hidden loss found (a voce's lines' snapshot cascaded away with no undo);
+but core's lines grew (33,088 → 33,452+), the shrink is owed by tasks 6 and 8, and nothing shows on
+his screen yet. Its pick: finish step 4 (tasks 6, 7), then build W-56's «Nell'Elenco» (Q-263 (a)) on
+the door as the path's trial before step 5 — small and quick = the path proven, else stop and rethink.
+**His «yc» on that pick.** So: after task 7, the trial (task 7b below), before task 8.
+
 ## Stop
 **A:** passed 15 Dec (Q-544 (a)). Moving a write behind the
 door needs no pick — every option writes through the Writer; only how the undo is exposed differs

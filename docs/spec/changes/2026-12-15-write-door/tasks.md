@@ -138,4 +138,7 @@ sample equal, no test edited, the counts in the commit (`condense.py`: writes ou
 6. [ ] A catalog thing (39), `act` and `undo` folded into the door; «Annulla» everywhere = `revert` (Q-544 (a)).
 7. [ ] The verbs' table: each type × each action from the registry (the backlog through the path, 3);
    «Nell'Elenco» on every food voce as one verb by its kind (Q-263 (a)), its button in step 7.
+7b. [ ] **The path's trial** (his «yc» 15 Dec, proposal «His words, 15 Dec»): W-56's «Nell'Elenco» built
+   on the door, its button in the voce's box; measured: files, lines and time it took. Small and quick =
+   the path proven; else stop and rethink before step 5. Core's lines counted against 33,088 (task 1's start).
 8. [ ] The loader and the timing; writes outside the door → 0; the full replay; archive.
