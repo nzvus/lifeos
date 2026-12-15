@@ -14,9 +14,6 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
 
-- **Q-549** *(Q-545 (a)'s fill, 15 Dec, ap)* **309 «kinds» on 101 of your foods are guesses, and no database row holds them.** Every protein, carbs and fibre kind you have (quality alta · media · bassa; amidi · zuccheri liberi …; insolubili · beta-glucani …) and «origin» carries the guessed source. A food table gives sugars, starch and fibre, never these classes. What should they be?
-  (a) **recommended:** derived from the food's named row (its sugars, starch, fibre) by a named rule (WHO free sugars; protein quality by the food's source), the source saying both; `fill-sources.ts` learns «row + rule». (b) All 309 become «—»: the macros' kinds read «senza stima» everywhere. (c) Keep them, marked as guesses (confidence lowered).
-  **Rests on:** your export of 15 Dec (every `protein_*`, `carbs_*`, `fibre_*` value carries «stima dell'agente»), `core/food/kinds.ts`, `LIFEOS/review/2026-12-15/q545/table.md`. Answer here: «Q-549 a».
 
 ## Ready, in order
 
@@ -492,6 +489,10 @@ open changes' tasks stay as their folders say.
 
 ## Done
 
+- **Q-549** *(Q-545 (a)'s fill, 15 Dec, ap)* **309 «kinds» on 101 of your foods are guesses, and no database row holds them.** Every protein, carbs and fibre kind you have (quality alta · media · bassa; amidi · zuccheri liberi …; insolubili · beta-glucani …) and «origin» carries the guessed source. A food table gives sugars, starch and fibre, never these classes. What should they be?
+  (a) **recommended:** derived from the food's named row (its sugars, starch, fibre) by a named rule (WHO free sugars; protein quality by the food's source), the source saying both; `fill-sources.ts` learns «row + rule». (b) All 309 become «—»: the macros' kinds read «senza stima» everywhere. (c) Keep them, marked as guesses (confidence lowered).
+  **Rests on:** your export of 15 Dec (every `protein_*`, `carbs_*`, `fibre_*` value carries «stima dell'agente»), `core/food/kinds.ts`, `LIFEOS/review/2026-12-15/q545/table.md`. Answer here: «Q-549 a».
+  **Answered 15 Dec: Q-549 (a)** (his «your call, quindi sì, A»). To build: `fill-sources.ts` accepts «row + rule»; one fill deriving the 309 kinds from each food's named row (sugars, starch, fibre) and a named rule; dry run on a copy, his `!` command. Undo: answer (b) or (c) before he runs it.
 - **Q-547** *(change `2026-12-15-write-door`, task 7b, 15 Dec, ap)* **«Nell'Elenco» on your porridge is refused.** Your «Porridge Proteico» voce holds the saved meal «Porridge Proteico» × 1, with milk at 300 g; on 3 Dec you logged 270 g. Tapping «Nell'Elenco» there would have to change the meal held inside, so today it refuses (`kin`). 26 of your voci hold another meal. What should the tap do?
   (a) **recommended:** let the held meal go: its foods become this meal's own lines at the voce's amounts (as Q-447 does for an archived parent); the link can be offered again later. (b) Change the held meal itself (milk 300 → 270), which also changes every other meal that holds it. (c) Keep refusing.
   **Rests on:** the local run on your 3 Dec (`LIFEOS/review/2026-12-15/door7b/`), `core/food/to-library.ts` (the `kin` refusal), your export of 14 Dec (26 voci holding a meal). Answer here: «Q-547 a».
