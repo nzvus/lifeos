@@ -19,6 +19,8 @@
              stop once; a state that already passed is not run again.
              The same tests and typecheck also run before a `git push` (RULES_LOG 2 Dec: a kit
              test red on CI after `vitest related` ran from the root only; #407 the same way).
+             And every test whose text names a changed path, any kind, deleted too
+             (`text_tests`; RULES_LOG 14 Dec: a rename turned `guards.test.mjs` red on #575).
   prompt     UserPromptSubmit: while a BACKLOG item refused today has two refused rounds or
              more, each of his messages carries a line: the next reply is a study sheet of
              6–8 families, not one more round (design.md 3; W-46 refused five times, 2 Dec).
@@ -196,6 +198,45 @@ def suppressions(ws: str) -> list[str]:
     return ["--suppressions-location", "lint-baseline.json"] if baseline.exists() else []
 
 
+GENERIC = {"index.ts", "index.tsx", "page.tsx", "layout.tsx", "route.ts", "README.md",
+           "package.json", "types.ts", "schema.ts", "utils.ts"}
+
+
+def changed_paths() -> list[str]:
+    """Every path this branch touches, any kind, deleted and renamed-away ones too."""
+    base = subprocess.run(["git", "merge-base", "HEAD", "origin/main"], cwd=ROOT,
+                          capture_output=True, text=True).stdout.strip() or "HEAD"
+    names = set()
+    for cmd in (["git", "diff", "--name-only", "--no-renames", base],
+                ["git", "ls-files", "--others", "--exclude-standard"]):
+        names.update(subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+                     .stdout.split())
+    return sorted(names)
+
+
+def text_tests(paths: list[str]) -> list[str]:
+    """Test files that name a changed path in their text (its path, or its file name when that
+    is not a generic one): `vitest related` follows imports only, so a test reading a .yml, a
+    .css or a table by its name was skipped (RULES_LOG 14 Dec: #575 red on `guards.test.mjs`
+    after migrate-v2.yml was renamed; #407 the ORCA table; kit.css)."""
+    terms = set()
+    for p in paths:
+        if re.search(r"\.test\.", p):
+            continue
+        terms.add(p)
+        name = Path(p).name
+        if name not in GENERIC:
+            terms.add(name)
+    if not terms:
+        return []
+    args = ["git", "grep", "-l", "-F"]
+    for t in sorted(terms):
+        args += ["-e", t]
+    out = subprocess.run(args + ["--", "*.test.ts", "*.test.tsx", "*.test.mjs"], cwd=ROOT,
+                         capture_output=True, text=True).stdout.split()
+    return sorted(set(out))
+
+
 def changed_files() -> list[str]:
     """Files changed on this branch (committed or not) plus untracked ones."""
     base = subprocess.run(["git", "merge-base", "HEAD", "origin/main"], cwd=ROOT,
@@ -243,11 +284,12 @@ def related_checks() -> list[str]:
     """`vitest related` then `tsc` in each workspace the branch touches, from that workspace
     (the kit's suite runs only from `packages/kit`). A state that passed is not run again."""
     files = changed_files()
-    if not files:
+    paths = changed_paths()
+    if not files and not text_tests(paths):
         return []
     digest = hashlib.sha256()
-    for f in files:
-        digest.update(f.encode() + (ROOT / f).read_bytes())
+    for f in paths:
+        digest.update(f.encode() + ((ROOT / f).read_bytes() if (ROOT / f).is_file() else b"-"))
     stamp = STATE / "stop-passed"
     if stamp.exists() and stamp.read_text() == digest.hexdigest():
         return []
@@ -264,6 +306,14 @@ def related_checks() -> list[str]:
         code, out = run(["npx", "--no-install", "tsc", "--noEmit"], ROOT / ws)
         if code != 0:
             failures.append(f"tsc in {ws}:\n{out[-2500:]}")
+    by_ws: dict[str, list[str]] = {}
+    for t in text_tests(changed_paths()):
+        by_ws.setdefault(workspace(t) or ".", []).append(t)
+    for ws, tests in by_ws.items():
+        code, out = run(["npx", "--no-install", "vitest", "run", "--passWithNoTests",
+                         *[t if ws == "." else str(Path(t).relative_to(ws)) for t in tests]], ROOT / ws, timeout=540)
+        if code != 0:
+            failures.append(f"tests naming a changed file, in {ws}:\n{out[-2500:]}")
     if not failures:
         STATE.mkdir(parents=True, exist_ok=True)
         stamp.write_text(digest.hexdigest())
