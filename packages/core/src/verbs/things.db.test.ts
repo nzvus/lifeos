@@ -139,13 +139,13 @@ describe("the catalog things through the door (PAT-24, ADR-0070)", () => {
         .returning({ id: s.catalogItems.id });
       return row!.id;
     };
-    const panca = await item("exercise", "Panca");
+    const bench = await item("exercise", "Panca");
     const squat = await item("exercise", "Squat");
     const curl = await item("exercise", "Curl");
     await item("exercise", "Stacco", true);
     await db.insert(s.catalogValues).values([
-      { userId: o.id, itemId: panca, field: "restS", num: "120" },
-      { userId: o.id, itemId: panca, field: "sides", text: "both" },
+      { userId: o.id, itemId: bench, field: "restS", num: "120" },
+      { userId: o.id, itemId: bench, field: "sides", text: "both" },
     ]);
     const push = await item("routine", "Push");
     await db.insert(s.catalogParts).values([
@@ -153,7 +153,7 @@ describe("the catalog things through the door (PAT-24, ADR-0070)", () => {
         userId: o.id,
         itemId: push,
         position: 0,
-        partItemId: panca,
+        partItemId: bench,
         quantity: "3",
         defaults: { restS: 90 },
       },
@@ -196,7 +196,7 @@ describe("the catalog things through the door (PAT-24, ADR-0070)", () => {
         });
       }
     };
-    await session(push, [squat, curl, panca, squat]);
+    await session(push, [squat, curl, bench, squat]);
     await session(push, []);
     await session(null, [curl]);
     await db.insert(s.kinds).values({
@@ -313,7 +313,7 @@ describe("the catalog things through the door (PAT-24, ADR-0070)", () => {
       .from(s.catalogParts)
       .where(eq(s.catalogParts.itemId, push))
       .orderBy(s.catalogParts.position);
-    // positions were written last-first: panca 2, curl 3, squat 1 and 4 → squat, panca, curl
+    // positions were written last-first: bench 2, curl 3, squat 1 and 4 → squat, bench, curl
     expect(parts.map((p) => [p.position, p.quantity, p.defaults])).toEqual([
       [0, null, {}],
       [1, "3.00", { restS: 90 }],
