@@ -14,6 +14,12 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
 
+- **Q-547** *(change `2026-12-15-write-door`, task 7b, 15 Dec, ap)* **«Nell'Elenco» on your porridge is refused.** Your «Porridge Proteico» voce holds the saved meal «Porridge Proteico» × 1, with milk at 300 g; on 3 Dec you logged 270 g. Tapping «Nell'Elenco» there would have to change the meal held inside, so today it refuses (`kin`). 26 of your voci hold another meal. What should the tap do?
+  (a) **recommended:** let the held meal go: its foods become this meal's own lines at the voce's amounts (as Q-447 does for an archived parent); the link can be offered again later. (b) Change the held meal itself (milk 300 → 270), which also changes every other meal that holds it. (c) Keep refusing.
+  **Rests on:** the local run on your 3 Dec (`LIFEOS/review/2026-12-15/door7b/`), `core/food/to-library.ts` (the `kin` refusal), your export of 14 Dec (26 voci holding a meal). Answer here: «Q-547 a».
+- **Q-548** *(change `2026-12-15-write-door`, task 7b's verdict, 15 Dec, ap — your «yc»: small = path proven, else stop and rethink before step 5)* **The trial: the door side is small, the screen side is not.** «Nell'Elenco» took 32 minutes: the verb 1 file (283 lines) on verbs that already existed, «Annulla» and the tests with no new code; but the button crossed 6 web files, each wired by hand (an action, its type, a prop, the toast, the key, the words). Before step 5:
+  (a) **recommended:** one generic door action on the server, and the voce's actions row drawn from the verbs' table (`actionsOf(type)`, its words from i18n by action), so a new verb costs its core file and one word. (b) Keep wiring each action by hand.
+  **Rests on:** `git show --stat 8172d274` (17 files, +824; web 61 lines in 6 files), tasks.md 7b «Built». Answer here: «Q-548 a».
 
 ## Ready, in order
 
