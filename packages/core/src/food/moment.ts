@@ -7,6 +7,10 @@
  */
 import type { DayItem } from "../day";
 import type { FoodParts } from "./score";
+import { partOf } from "../kinds/signals";
+
+const mealPart = partOf("kcal_eaten", "meals");
+const sessionPart = partOf("sessions_done");
 
 export type Moment = "preSession";
 
@@ -32,13 +36,9 @@ export const preSession = (minutesBefore: number | null) =>
 
 export function momentOf(meal: DayItem, items: readonly DayItem[]): Moment | null {
   const at = meal.minute;
-  if (meal.kind.key !== "meal" || at === null) return null;
+  if (!mealPart(meal) || at === null) return null;
   return items.some(
-    (s) =>
-      s.kind.key === "session" &&
-      live(s) &&
-      s.minute !== null &&
-      preSession(s.minute - at),
+    (s) => sessionPart(s) && live(s) && s.minute !== null && preSession(s.minute - at),
   )
     ? "preSession"
     : null;

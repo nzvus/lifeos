@@ -164,8 +164,65 @@ export default async function ScoresPage({
   );
 }
 
+/** What one model reads to find its subject on a day (PAT-04's form: one map by model). */
+type Pick = (
+  its: readonly Day["timed"][number][],
+  ctx: ScoreContext,
+  when: string,
+) => BoxEntry | null;
+
+/**
+ * Each model whose subject is found here: what it reads beyond the days (the weighings and
+ * the goals, or the nights) and how it picks and scores its subject on one day.
+ */
+const SUBJECT: Record<string, { weighings?: true; nights?: true; pick: Pick }> = {
+  weighing: {
+    weighings: true,
+    pick: (its, ctx, when) => {
+      const w = its.find(
+        (i) => weighPart(i) && i.status === "done" && i.values["weightKg"],
+      );
+      const s = w && weighScore(w, its, ctx);
+      return w && s
+        ? {
+            fam: "body",
+            sub: "weight",
+            title: "La pesata di " + when,
+            value: F.num(Number(w.values["weightKg"]), "kg"),
+            score: s,
+          }
+        : null;
+    },
+  },
+  sleep: {
+    nights: true,
+    pick: (its, ctx, when) => {
+      const n = nightOf(its, ctx);
+      const s = n && sleepScore(n, its, ctx);
+      return n && s
+        ? {
+            fam: "sleep",
+            sub: "wake",
+            title: "La notte di " + when,
+            value: F.hm(sleepOfDay(its, ctx).totalMin),
+            score: s,
+          }
+        : null;
+    },
+  },
+  water: {
+    pick: (its, ctx, when) => {
+      if (!its.some((i) => waterPart(i) && i.status === "done")) return null;
+      const box = waterOf(its, ctx).box;
+      return box.score ? { ...box, title: "L’acqua di " + when } : null;
+    },
+  },
+};
+
 /** The latest weigh-in, night or water of the last 7 days, scored as on Today. */
 async function latestSubject(model: string): Promise<BoxEntry | null> {
+  const of = SUBJECT[model];
+  if (!of) return null;
   const owner = await requireOwner();
   const db = await getDb();
   const known = await ownerClock();
@@ -173,11 +230,11 @@ async function latestSubject(model: string): Promise<BoxEntry | null> {
   const from = addDays(today, -6);
   const [days, weighings, goals, nights, profile] = await Promise.all([
     loadDays(db, owner, from, today, known),
-    model === "weighing"
+    of.weighings
       ? readNumbers(db, owner, "weigh_in", "weightKg", addDays(from, -27), today)
       : Promise.resolve([]),
-    model === "weighing" ? readGoals(db, owner, today) : Promise.resolve([]),
-    model === "sleep"
+    of.weighings ? readGoals(db, owner, today) : Promise.resolve([]),
+    of.nights
       ? readSpans(db, owner, SLEEP_KINDS, addDays(from, -8), addDays(today, 1))
       : Promise.resolve([]),
     readSettings(db, owner),
@@ -198,39 +255,11 @@ async function latestSubject(model: string): Promise<BoxEntry | null> {
     now: d === today ? dayMinute(new Date(), today, known.clock) : null,
     weights: known.weights,
   });
-  const items = (d: Day) => [...d.timed, ...d.untimed];
   const when = (d: Day) =>
     d.day === today ? "oggi" : d.day === addDays(today, -1) ? "ieri" : F.day(d.day);
   for (const d of [...days].reverse()) {
-    if (model === "weighing") {
-      const w = items(d).find(
-        (i) => weighPart(i) && i.status === "done" && i.values["weightKg"],
-      );
-      const s = w && weighScore(w, items(d), ctxOf(d.day));
-      if (w && s)
-        return {
-          fam: "body",
-          sub: "weight",
-          title: "La pesata di " + when(d),
-          value: F.num(Number(w.values["weightKg"]), "kg"),
-          score: s,
-        };
-    } else if (model === "sleep") {
-      const n = nightOf(items(d), ctxOf(d.day));
-      const s = n && sleepScore(n, items(d), ctxOf(d.day));
-      if (n && s)
-        return {
-          fam: "sleep",
-          sub: "wake",
-          title: "La notte di " + when(d),
-          value: F.hm(sleepOfDay(items(d), ctxOf(d.day)).totalMin),
-          score: s,
-        };
-    } else if (model === "water") {
-      if (!items(d).some((i) => waterPart(i) && i.status === "done")) continue;
-      const box = waterOf(items(d), ctxOf(d.day)).box;
-      if (box.score) return { ...box, title: "L’acqua di " + when(d) };
-    }
+    const box = of.pick([...d.timed, ...d.untimed], ctxOf(d.day), when(d));
+    if (box) return box;
   }
   return null;
 }

@@ -6,6 +6,9 @@
 //   npx tsx scripts/replay/seeds.ts <his export.json> > <seeds.json>   (once per export)
 //   node scripts/replay/replay.mjs --db <pglite folder with his export> --seeds <seeds.json> --out <dir> [--no-build]
 //   node scripts/replay/replay.mjs --compare <dir a> <dir b>
+//   --only <sample.json>: open only these pages, no links followed (sample.py; the full run stays the step's last check)
+//   --compare <a> <b> --common: only the pages both runs hold (a sample against a full run)
+//   --weather <file.json>: the forecast frozen (clock.mjs): the first run records it, the next reads it
 //
 // The folder is copied first: a run never writes the source. Needs the local preview account
 // in that folder (handoff: agent-preview@example.invalid). Not covered: what a tap opens.
@@ -57,7 +60,12 @@ if (argv[0] === "--compare") {
       .filter((f) => f.endsWith(".html"))
       .map((f) => "pages/" + f),
   ];
-  const all = [...new Set([...list(a), ...list(b)])].sort();
+  const common = argv.includes("--common");
+  const all = common
+    ? list(a)
+        .filter((f) => fs.existsSync(path.join(b, f)))
+        .sort()
+    : [...new Set([...list(a), ...list(b)])].sort();
   const diff = all.filter((f) => {
     const has = (d) => fs.existsSync(path.join(d, f));
     return !has(a) || !has(b) || norm(a, f) !== norm(b, f);
@@ -99,6 +107,15 @@ const APP = fs.existsSync("shells/web/next.config.ts") ? ["shells/web"] : [];
 if (!argv.includes("--no-build"))
   execFileSync("npx", ["next", "build", ...APP], { env, stdio: "inherit" });
 const clock = new URL("./clock.mjs", import.meta.url).href;
+const WEATHER = opt("--weather");
+if (WEATHER) {
+  env.REPLAY_WEATHER = path.resolve(WEATHER);
+  // Next keeps a fetch an hour in its own cache: a kept live answer would skip the frozen one
+  fs.rmSync(path.join(APP[0] ?? ".", ".next/cache/fetch-cache"), {
+    recursive: true,
+    force: true,
+  });
+}
 const server = spawn("npx", ["next", "start", ...APP, "-p", String(PORT)], {
   env: { ...env, REPLAY_NOW: NOW, NODE_OPTIONS: `--import ${clock}` },
   stdio: ["ignore", "pipe", "pipe"],
@@ -140,7 +157,8 @@ await Promise.all([
 const index = {};
 const broken = [];
 const seeds = opt("--seeds") ? JSON.parse(fs.readFileSync(opt("--seeds"), "utf8")) : [];
-const queue = [...new Set([...START, ...seeds])];
+const ONLY = opt("--only") ? JSON.parse(fs.readFileSync(opt("--only"), "utf8")) : null;
+const queue = ONLY ? [...ONLY] : [...new Set([...START, ...seeds])];
 const seen = new Set(queue);
 const t0 = Date.now();
 while (queue.length && Object.keys(index).length < MAX) {
@@ -166,7 +184,7 @@ while (queue.length && Object.keys(index).length < MAX) {
   const links = await page.$$eval("a[href]", (as) =>
     as.map((a) => a.getAttribute("href")),
   );
-  for (const h of [...new Set(links)].sort()) {
+  for (const h of ONLY ? [] : [...new Set(links)].sort()) {
     if (!h || !h.startsWith("/") || h.startsWith("//")) continue;
     const u = h.split("#")[0];
     if (!u || /^\/(api|sign-|kit|profilo\/esporta|profilo\/da-v1)/.test(u) || seen.has(u))

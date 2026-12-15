@@ -79,6 +79,25 @@ equal, no test touched, the counts in the commit (`condense.py`, `criteria.py`).
    of 13); the export but its `timings`. Files: `LIFEOS/review/2026-12-14/cmp-task3a-task1.txt`,
    `cmp-task3c-task1.txt`. The weather is not frozen by the replay: a next slice compares
    without it (the script's next fix).
+   **Signals' parts and «Come valutiamo», 15 Dec (ap), 44 → 33:** `day-page.tsx` (4: its sessions
+   and water read `partOf`, each keeping its own condition — planned, running —, so 14 Dec's «rule 3»
+   for the 3 session lines is reversed: they pick a signal's entries, task 2's form), `moment.ts` (2),
+   `portion-day.ts` (1); `taken.ts` reads a new part `intakes` of `kcal_eaten` (Q-541 (a): a part with
+   no declaration is added to its signal; `signals.test.ts` +1 case); «Come valutiamo»'s three model
+   branches are one map by model, `SUBJECT` (PAT-04's form). `day-page.tsx` leaves PAT-90's baseline.
+   Left on pages to be redone whole (memory rule-12): `GoalForm.tsx`, `goals/write.ts`, the Andamento
+   selects. Left for a question (new signal rows): `pantry` (a stock). Next: `context.ts`'s sleep,
+   `score.ts`'s checkin, `core/food`'s catalog levels (`choices.ts`, `catalog.ts`, `intake-moves.ts`).
+   Dump vs `dump-q541.json`: equal (`parts` is not in the views). No test edited; lint, cpd 392.
+   **The weather frozen** (`replay.mjs --weather`, `clock.mjs`): baseline `replay-base` (HEAD 9c6edd7a,
+   210 forecasts recorded in `LIFEOS/review/2026-12-15/weather.json`): 5.001 pages, 0 server failures.
+   **The chosen sample** (his «yc» 15 Dec: an hour a slice was too much): `scripts/replay/sample.py` —
+   119 of the 5.000 pages hold all 5.095 (kind of page, feature) pairs, in the full run's order (a
+   page may read what an earlier one left: `/oggi/elenco` opens the area last visited); on the past
+   compares it would have caught 4 of 4 with a difference. `replay.mjs --only`, `--compare … --common`.
+   **Replay** `replay-task3d-sample` vs `replay-base` (common pages): **118 of 120 equal**, in 108 s; the
+   export but its `timings`; `/cibo/elenco` with a box open, whose baseline was saved still loading
+   (`k-skel`), this run's loaded. 0 server failures. The full run once at the step's end, before the merge.
 4. [ ] The slots `variants` and `band`, declared only; a band's low and high stored by step 8's one migration (Q-539 (a)).
 5. [ ] The old shapes out once no caller reads them; the lint without baseline for type keys;
    MOD-01, MOD-02 merged from the delta; archive; retro.

@@ -50,9 +50,6 @@
   "shells/web/src/app/(app)/oggi/day-page.tsx": {
     "lifeos/no-raw-form": {
       "count": 1
-    },
-    "lifeos/no-type-key-compare": {
-      "count": 4
     }
   },
   "shells/web/src/app/(app)/palestra/page.tsx": {

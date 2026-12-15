@@ -53,8 +53,7 @@ export function mealPortion(
   /** The minute now while the day is going; null for a day that is over. */
   now: number | null,
 ): MealPortion | null {
-  if (meal.kind.key !== "meal" || !live(meal) || !targets || !(targets.kcal > 0))
-    return null;
+  if (!mealPart(meal) || !live(meal) || !targets || !(targets.kcal > 0)) return null;
   const meals = items.filter((i) => mealPart(i) && live(i));
   const key = partKey(meal);
   const mine = meals.filter((m) => partKey(m) === key);

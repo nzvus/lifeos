@@ -128,6 +128,7 @@ import { partOf } from "@lifeos/core/kinds/signals";
 const mealPart = partOf("kcal_eaten", "meals");
 const nightPart = partOf("night_sleep");
 const waterPart = partOf("water_day");
+const sessionPart = partOf("sessions_done");
 const weighPart = partOf("weight_trend");
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -206,7 +207,7 @@ export async function DayPage({
   const sessionViews = await readSessionViews(
     db,
     owner,
-    items.filter((i) => i.kind.key === "session").map((i) => ({ ...i, day: date })),
+    items.filter(sessionPart).map((i) => ({ ...i, day: date })),
     known,
   );
   // The few rows the scores and the zones read: weigh-ins (the reference
@@ -262,7 +263,7 @@ export async function DayPage({
   const tune = tuneOf(targets?.basis);
   // Sessions still planned today (not begun): the day's end counts them at the person's usual length.
   const plannedCount = items.filter(
-    (i) => i.kind.key === "session" && i.status === "planned" && !isRunning(i),
+    (i) => sessionPart(i) && i.status === "planned" && !isRunning(i),
   ).length;
   const plannedBurn =
     priced && energyRows && kgNow !== null && date === today && plannedCount > 0
@@ -409,7 +410,7 @@ export async function DayPage({
   const mine = (i: (typeof items)[number]) =>
     area === "oggi" || areaOf(i.kind.domain) === area;
   const notWater = (i: (typeof items)[number]) =>
-    (i.kind.key !== "water" || i.status === "planned") && mine(i);
+    (!waterPart(i) || i.status === "planned") && mine(i);
   // What the day's food costs (dossiers/costs.md §6): eaten apart from planned, always «≈».
   const costOf = (...status: string[]) => costWords(foodCost(items, ...status));
   const eatenCost = food ? costOf("done") : null;
@@ -544,7 +545,7 @@ export async function DayPage({
   const routines =
     area === "corpo" &&
     date === today &&
-    !items.some((i) => i.kind.key === "session" && isRunning(i))
+    !items.some((i) => sessionPart(i) && isRunning(i))
       ? (await readRoutines(db, owner, today, await readExercises(db, owner)))
           // The cycle's step for today first («Legs»), then the most trained.
           .map((r, i) => ({ r, i, step: r.name === todayStep ? 0 : 1 }))

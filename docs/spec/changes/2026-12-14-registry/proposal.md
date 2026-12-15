@@ -106,4 +106,6 @@ so as its parts they would change what is read; **12** need a signal ORCA lacks:
 a session's own screen state (4), the checkin's moment (1) → rule 3; the catalog's food · product
 (2) → rule 1. So rule 2 needs signals declared with their parts — new ORCA rows: **Q-541**.
 
-**Questions:** Q-539, answered (a) on 14 Dec (BACKLOG «Done»); Q-541 (rule 2's signals), open.
+**Questions:** Q-539, answered (a) on 14 Dec (BACKLOG «Done»); Q-541 (rule 2's signals), built (task 2).
+
+**Answered 14 Dec:** Q-541 (a)

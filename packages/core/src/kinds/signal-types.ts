@@ -46,14 +46,15 @@ export const SIGNAL_TYPES: readonly TypeInput[] = [
   },
   // Step 3's signals (Q-541 (a), his «yc» 14 Dec): their entries declared once, so the engines
   // read the signal, never an entry's key (`signals.ts` `partOf`).
-  // OBJ-80, MOD-65: what he ate so far; its part `meals` is the meals alone (the day's rhythm, a portion).
+  // OBJ-80, MOD-65: what he ate so far; its part `meals` is the meals alone (the day's rhythm, a portion),
+  // `intakes` the assunzioni alone (the dock's chips: how often each was taken, PAT-99).
   {
     form: "signal",
     key: "kcal_eaten",
     name: "kcal mangiate",
     class: null,
     source: { derived: ["meal", "intake"] },
-    parts: { meals: ["meal"] },
+    parts: { meals: ["meal"], intakes: ["intake"] },
   },
   // OBJ-81, FD-72: what he drank so far.
   {

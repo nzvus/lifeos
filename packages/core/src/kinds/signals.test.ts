@@ -20,6 +20,10 @@ describe("partOf", () => {
     expect(picks(partOf("kcal_eaten")).sort()).toEqual(["intake", "meal"]);
   });
 
+  it("picks the assunzioni alone as `taken.ts` named them (15 Dec)", () => {
+    expect(picks(partOf("kcal_eaten", "intakes"))).toEqual(["intake"]);
+  });
+
   it("takes the night's sleep as the old rule did: a start, from 18:00", () => {
     const night = partOf("night_sleep");
     const old = (i: { kind: { key: string }; start?: unknown; minute?: number | null }) =>

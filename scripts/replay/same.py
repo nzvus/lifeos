@@ -8,6 +8,7 @@ weather: a live forecast fetched at the run's real time, not his data and not th
 13 Dec, main vs the head: 6 pages changed «Coperto» to «Poco nuvoloso», 2 lost the tile to a failed
 fetch), and the server actions' ids (Next hashes the file and the name: a moved or renamed file
 changes them, never what the page shows). Not covered, so: the weather tile itself.
+Since 15 Dec `replay.mjs --weather <file>` freezes the forecast: two runs on one file need no filter.
 """
 import re,sys,difflib
 from html.parser import HTMLParser
