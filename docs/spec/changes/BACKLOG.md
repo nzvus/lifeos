@@ -14,6 +14,12 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
 
+- **Q-549** *(Q-545 (a)'s fill, 15 Dec, ap)* **309 «kinds» on 101 of your foods are guesses, and no database row holds them.** Every protein, carbs and fibre kind you have (quality alta · media · bassa; amidi · zuccheri liberi …; insolubili · beta-glucani …) and «origin» carries the guessed source. A food table gives sugars, starch and fibre, never these classes. What should they be?
+  (a) **recommended:** derived from the food's named row (its sugars, starch, fibre) by a named rule (WHO free sugars; protein quality by the food's source), the source saying both; `fill-sources.ts` learns «row + rule». (b) All 309 become «—»: the macros' kinds read «senza stima» everywhere. (c) Keep them, marked as guesses (confidence lowered).
+  **Rests on:** your export of 15 Dec (every `protein_*`, `carbs_*`, `fibre_*` value carries «stima dell'agente»), `core/food/kinds.ts`, `LIFEOS/review/2026-12-15/q545/table.md`. Answer here: «Q-549 a».
+- **Q-550** *(Q-545 (a)'s fill, 15 Dec, ap)* **The sodium stored on 101 foods is your label's salt × 393**, not a guess, but it is a second copy: the day reads sodium from salt (`core/food/micros.ts` line 40), the food's box may show the stored one. What should it be?
+  (a) **recommended:** the stored copy removed, the box reads sodium from salt as the day does (a small code change). (b) Rewritten as salt × 400 with a source naming the rule.
+  **Rests on:** your export (104 of 107 equal salt × 393; Carote, Cioccolato fondente, Latte proteico differ: their salt changed later), `micros.ts:40`, `nutrients.ts:591`. Answer here: «Q-550 a».
 - **Q-547** *(change `2026-12-15-write-door`, task 7b, 15 Dec, ap)* **«Nell'Elenco» on your porridge is refused.** Your «Porridge Proteico» voce holds the saved meal «Porridge Proteico» × 1, with milk at 300 g; on 3 Dec you logged 270 g. Tapping «Nell'Elenco» there would have to change the meal held inside, so today it refuses (`kin`). 26 of your voci hold another meal. What should the tap do?
   (a) **recommended:** let the held meal go: its foods become this meal's own lines at the voce's amounts (as Q-447 does for an archived parent); the link can be offered again later. (b) Change the held meal itself (milk 300 → 270), which also changes every other meal that holds it. (c) Keep refusing.
   **Rests on:** the local run on your 3 Dec (`LIFEOS/review/2026-12-15/door7b/`), `core/food/to-library.ts` (the `kin` refusal), your export of 14 Dec (26 voci holding a meal). Answer here: «Q-547 a».
