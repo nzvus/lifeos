@@ -5,6 +5,7 @@ Where CLAUDE.md, a rule file (`.claude/rules/`), a skill or a guard misled Claud
 Entry, one line: `- YYYY-MM-DD · <CLAUDE.md|rule|skill|guard> · <what went wrong or was repeated> · evidence: <his words, a review finding, a failed check> · idea: <possible fix>`
 
 ## Open
+- 2026-12-15 · skill `autopilot` step 3 («the boss checks it itself»: commits, diff stat, check.py, tests) · 6a's worker reported `npm run lint` green; the push guard then found 3 Italian names in its new test (`rename/left.ts --check`): the boss's checks hold no lint, so the worker's word was taken · evidence: the pre-push block, fixed in f50444f2 · idea: add `npm run lint` (or the guard's whole-repo parts) to step 3's boss checks
 
 ## Applied
 - 2026-12-15 · pre-push guard (`scripts/hooks/guard.py` pre_push) · #578's static went red on `tsx scripts/rename/left.ts --check` (3 Italian names, SERIE_VERBS, SERIE_INPUTS, from 9f6b108b): a 1 s whole-repo part of `npm run lint` the guard never runs (it runs map.mjs and check.py only) · evidence: CI run 49532125743 · idea: the guard runs every cheap whole-repo part of `npm run lint` · change: 15 Dec, his «yc» on /tune-rules 1 — guard `pre-push` `lint_parts`: cpd, replaced, `left.ts --check`, css-check, each on its own (1.3 s); fires on 9f6b108b (the 3 names), passes on main; `guards.test.mjs` fails when a part of `npm run lint` is run neither there nor elsewhere before a push. Undo: revert the commit.
