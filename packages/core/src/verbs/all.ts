@@ -81,6 +81,7 @@ import {
   setRoutineExercisesVerb,
 } from "../training/write";
 import type { Verb } from "./door";
+import { actVerb } from "./index";
 
 /** The settings (one row per person). */
 export const SETTING_VERBS = [
@@ -187,6 +188,9 @@ export const THING_VERBS = [
   setRoutineExercisesVerb,
 ] as const;
 
+/** `act`: one verb on one thing of any type, as the registry declares (PAT-24; `verbs/index.ts`). */
+export const ACT_VERBS = [actVerb] as const;
+
 export const VERBS: ReadonlyMap<string, Verb<never, unknown>> = new Map(
   [
     ...SETTING_VERBS,
@@ -196,5 +200,6 @@ export const VERBS: ReadonlyMap<string, Verb<never, unknown>> = new Map(
     ...ENTRY_KIND_VERBS,
     ...CATALOG_VERBS,
     ...THING_VERBS,
+    ...ACT_VERBS,
   ].map((v) => [v.name, v as unknown as Verb<never, unknown>]),
 );

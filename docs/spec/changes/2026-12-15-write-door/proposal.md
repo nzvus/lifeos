@@ -88,6 +88,45 @@ On main 6c0e3fdd, 15 Dec.
 6. **The verbs' table** (backlog through the path, 3): each type × each action from the registry,
    W-56's «Nell'Elenco» among them if he answers Q-263.
 
+## Task 7: the verbs' table (plan, 15 Dec, «ap»)
+**Open** (a choice no ID settles: the table's shape and its action words). **Read for it, whole:**
+this proposal and tasks.md; the rethink's archive proposal «Phase 3's hands» and «the backlog
+through the path» (lines 352–513); `orca/README.md`, `actions.md`, `objects.md`; patterns.md §2
+(PAT-10…24); model.md §1–§3 (MOD-01, MOD-02, MOD-14, MOD-20); product.md's PRD rows and its words
+(§3: «previsto · fatto · saltato» = `planned` · `done` · `skipped`); BACKLOG W-55, W-56, W-121,
+W-148, W-156, W-177 and Q-263 (`BACKLOG_ARCHIVE.md`); code: `verbs/{door,all,index}.ts`,
+`kinds/{type,types,catalog,catalog-type,traits,kind}.ts`, `features/objects/present.ts`
+(`pageVerbs`), `use-object-verbs.tsx`, kit `actions.ts` (`splitActions`). **Stale-job check:** no
+open W-nn redoes the actions or the registry whole (W-121, W-177 (1), W-156, W-148 (4) all name
+«step 4's table»).
+**The lines it rests on.** The path: «**Step 4** builds this table as the registry's verbs (the door
+knows each type's actions), so the places in steps 7–9 draw them from it; the looks stay step
+12's». W-121 (2), read as: «a table of each type × each action, counted on the code … its first two
+columns named by him: **confirm** and **un-confirm**». Q-263 (a): «step 4 writes it as one verb in
+the verbs' table; its button is drawn when Oggi moves into the app (step 7)». MOD-01: «verbs —
+which of patterns.md §2 apply». PRD-10: «One object, one page, the same actions». MOD-02 rule 3:
+«one type's own code is a map typed by the registry's keys». orca/README: «Action: log · plan ·
+change · skip · start from · merge · archive · delete … filter · drill · compare · why».
+**Today, counted:** only the 12 object types declare `verbs` (the `act` names); the 20 entry types
+declare none, so no code can say which actions a meal or a weighing has; `actVerb` is not in
+`VERBS` (step 6's replay could not find `act`'s commands).
+**The plan.** `core/verbs/table.ts`, pure data (a screen may read it): each door verb says once
+what it acts on — a trait of the entry types (every one; with lines; an interval; a number, a
+choice, `servings`, `estimated` field), the object types declaring an `act` verb, one type's own
+keys, or a keyless ORCA object (the settings OBJ-65, the day OBJ-66, its targets OBJ-59, a serie
+OBJ-07, a goal OBJ-58) — and which actions it does; `act`'s rows are read from the registry's
+declared `verbs` and the entries' bin. The table is built from those at load: **228 rows**, 32
+registry types and 5 keyless objects × 12 actions, 458 ways (a verb, or `act` with its verb).
+«Nell'Elenco» is declared as one verb, `toLibrary`, on every type with food lines (meal, intake,
+batch), **pending 7b**: its body and button are the trial, measured whole. `actVerb` joins `VERBS`.
+**Proof:** `verbs/table.test.ts` — every door verb in `ON` and every `ON` verb a door verb (77 = 77,
+`toLibrary` the one pending, not a verb); every row's verbs in `VERBS`, `act`'s verb declared by its
+type; every door verb in a row (78 of 78); every entry type has log, confirm, unconfirm, skip,
+change, delete; «Nell'Elenco» on the 3 food types, one verb; orca/actions.md's 37 writes each a row
+but 3 named gaps (ACT-05 «Salva come» is ORCA's «start from», saveAs here; ACT-28 a brand from the
+food is the brand's own log; ACT-39 the old Piano's «Questa volta», step 8). No runtime path
+changes (no caller reads the table yet), so no replay.
+
 ## Questions (BACKLOG «Needs your answer»)
 Q-544 (a) and Q-263 (a), his «yc» 15 Dec (BACKLOG «Done»): one undo for every verb; «Nell'Elenco» as one verb in task 7.
 
@@ -242,3 +281,24 @@ door needs no pick — every option writes through the Writer; only how the undo
 - Task 6b-3: `removeEntry` stays, «Elimina»'s action (a row's, a drink's bin). `putBack`
   retired with its registry entry and its property input; `remove.db.test.ts`'s two «comes back»
   lines revert the recorded changes instead (the same claim, the new path). Undo: git.
+- Task 7: the table in `core/verbs/table.ts`, not a new key of the registry's `Type`: a verb
+  says once what it acts on (78 lines), where a key on 37 types would name the same verbs again
+  per type; the table is still the registry's, built from its declarations (traits, `verbs`,
+  `savedFrom`). Undo: `git revert`, or an `actions` key on `Type` read the same way.
+- Task 7: the action words are ORCA's (log, change, skip, start from, merge, archive, delete) with
+  «plan» folded into «log» (MOD-15: the time decides the state, one verb, `createEntry`), PAT-19's
+  restore, PAT-22's saveAs, W-121's «confirm» and «unconfirm» (his words; `setEntryStatus` to
+  `done` and back to `planned`), and «toLibrary» for «Nell'Elenco» — code keys only, no word on
+  screen. Undo: git.
+- Task 7: «Nell'Elenco» declared, not built (`pending: "7b"`): the trial measures the path's cost
+  end to end (files, lines, time), and a core verb built here would hide half of it. Undo: build
+  the verb here and drop `pending`.
+- Task 7: `actVerb` joins `VERBS` (`ACT_VERBS`): the table names `act`, and step 6's replay looks
+  every command up there. One line of the «every verb's name» test widened (`+ ACT_VERBS.length`;
+  no assertion removed). Undo: git.
+- Task 7: away types keep their rows (their verbs and code stay, MOD-01 «away»): a place filters
+  them as it filters the add. Undo: skip `away` in `build`.
+- Task 7 **left** (named, each its step): W-156's icon per action and W-177 (1)'s tap or hold per
+  action are looks (step 12); W-148 (4)'s in-place openings a study (step 12); the 3 ORCA gaps
+  above stay in the test's named list until ORCA or the code changes.
+

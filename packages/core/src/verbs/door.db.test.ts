@@ -13,6 +13,7 @@ import {
   ENTRY_KIND_VERBS,
   CATALOG_VERBS,
   THING_VERBS,
+  ACT_VERBS,
 } from "./all";
 import { readEntry } from "../entries/read";
 import { saveSet, startSession } from "../training/write";
@@ -176,7 +177,8 @@ describe("the write door (PAT-24, ADR-0070)", () => {
         ENTRY_VERBS.length +
         ENTRY_KIND_VERBS.length +
         CATALOG_VERBS.length +
-        THING_VERBS.length,
+        THING_VERBS.length +
+        ACT_VERBS.length,
     );
     for (const v of all)
       expect(

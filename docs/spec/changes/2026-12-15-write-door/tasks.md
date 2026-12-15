@@ -284,8 +284,30 @@ sample equal, no test edited, the counts in the commit (`condense.py`: writes ou
    fatto» on arrival (its address ~3.000 characters) → «Annulla» → gone. Toasts as before.
    Places: (a) none on screen (the toasts' words as before); (b) nothing decided is touched; (c)
    nothing leaves his screen; (d) no page added; no action added or removed (114).
-7. [ ] The verbs' table: each type × each action from the registry (the backlog through the path, 3);
+7. [x] The verbs' table: each type × each action from the registry (the backlog through the path, 3);
    «Nell'Elenco» on every food voce as one verb by its kind (Q-263 (a)), its button in step 7.
+   **Built 15 Dec (ap):** `core/verbs/table.ts` (proposal «Task 7»), pure data a screen may read:
+   `ON` says for each door verb what it acts on — an entry trait (every entry type; with lines; an
+   interval; a number, a choice, `servings`, `estimated` field), the object types declaring an
+   `act` verb, one type's own keys, or a keyless ORCA object (OBJ-65 the settings, OBJ-66 the day,
+   OBJ-59 its targets, OBJ-07 a serie, OBJ-58 a goal) — and its actions; `act`'s rows come from the
+   registry's `verbs`, `savedFrom` and the entries' bin. `TABLE`: **228 rows** — 32 registry types
+   and 5 keyless objects × 12 actions (log, confirm, unconfirm, skip, change, startFrom, saveAs,
+   toLibrary, merge, archive, restore, delete), 458 ways; `actionsOf(type)` in `ACTIONS`' order.
+   Every entry type has confirm and unconfirm (W-121 (2)). «Nell'Elenco» is one verb, `toLibrary`,
+   on the 3 types with food lines (meal, intake, batch), **pending 7b** (its body and button are the
+   trial). `actVerb` joins `VERBS` (`ACT_VERBS`): 77 → 78. **Proof:** `verbs/table.test.ts` — every
+   door verb but `act` in `ON`, every built `ON` verb a door verb (77 = 77; `toLibrary` pending and
+   not a verb); every row's verbs in `VERBS`, `act`'s verb declared by its type; every door verb in a
+   row (78 of 78); every entry type has log, confirm, unconfirm, skip, change, delete; the toLibrary
+   rows are exactly the food-line types; orca/actions.md's 37 writes each a row but 3 named
+   (ACT-05, ACT-28, ACT-39; 12 ORCA rows are reads). One line of the «every verb's name» test
+   widened (`+ ACT_VERBS.length`; no assertion removed). `verbs/` 8 files, 187 of 187; typecheck.
+   `condense.py`: writes outside the door 32 = 32, server actions 114 = 114; core's lines 33.986 →
+   34.225 (`table.ts` and its test). **No runtime path changes** (nothing reads the table yet; `act`
+   in `VERBS` is read by tests only): no replay.
+   Places: (a) none on screen; (b) nothing decided is touched; (c) nothing leaves his screen; (d) no
+   page or action added or sped (no floor row).
 7b. [ ] **The path's trial** (his «yc» 15 Dec, proposal «His words, 15 Dec»): W-56's «Nell'Elenco» built
    on the door, its button in the voce's box; measured: files, lines and time it took. Small and quick =
    the path proven; else stop and rethink before step 5. Core's lines counted against 33,088 (task 1's start).
