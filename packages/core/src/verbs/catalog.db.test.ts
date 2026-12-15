@@ -69,22 +69,22 @@ describe("the food catalog through the door (PAT-24, ADR-0070)", () => {
       { field: "kcal", num: "350" },
       { field: "protein", num: "7" },
     ];
-    const riso = await item("food", "Riso", null, per100);
-    const latte = await item("food", "Latte", null, [
+    const rice = await item("food", "Riso", null, per100);
+    const milk = await item("food", "Latte", null, [
       { field: "unit", text: "ml" },
       { field: "kcal", num: "64" },
     ]);
-    const intero = await item("food", "Latte intero", null, [
+    const wholeMilk = await item("food", "Latte intero", null, [
       { field: "kcal", num: "66" },
     ]);
-    await item("product", "Lidl", intero, [{ field: "fat", num: "3.6" }]);
+    await item("product", "Lidl", wholeMilk, [{ field: "fat", num: "3.6" }]);
     await item("food", "Passata", null, per100);
     const mutti = await item("food", "Passata (Mutti)", null, [
       { field: "kcal", num: "30" },
       { field: "carbs", num: "5" },
     ]);
-    const lidl = await item("product", "Lidl", latte, [{ field: "kcal", num: "62" }]);
-    await item("product", "Granarolo", latte);
+    const lidl = await item("product", "Lidl", milk, [{ field: "kcal", num: "62" }]);
+    await item("product", "Granarolo", milk);
     const litre = await item("format", "1.000 g", lidl, [{ field: "size", num: "1000" }]);
     await item("format", "confezione", lidl, [{ field: "barcode", text: "800123" }]);
     await item("format", "500 g", lidl, [{ field: "size", num: "500" }]);
@@ -113,7 +113,7 @@ describe("the food catalog through the door (PAT-24, ADR-0070)", () => {
         userId: o.id,
         entryId: meal!.id,
         position: 0,
-        itemId: latte,
+        itemId: milk,
         productId: lidl,
         formatId: litre,
         name: "Latte",
@@ -136,7 +136,7 @@ describe("the food catalog through the door (PAT-24, ADR-0070)", () => {
       day: DAYS[1]!,
       status: "done",
       source: "typed",
-      itemId: riso,
+      itemId: rice,
     });
     // meals: a parent, its child (parent × 1 plus rice), a saved estimate
     const parts = (itemId: string, ps: [string, string, Record<string, unknown>][]) =>
@@ -152,14 +152,14 @@ describe("the food catalog through the door (PAT-24, ADR-0070)", () => {
       );
     const porridge = await item("recipe", "Porridge");
     await parts(porridge, [
-      [riso, "50", {}],
-      [latte, "200", { preferredProduct: lidl }],
+      [rice, "50", {}],
+      [milk, "200", { preferredProduct: lidl }],
       [mutti, "30", {}],
     ]);
     const child = await item("recipe", "Porridge (2)");
     await parts(child, [
       [porridge, "1", {}],
-      [riso, "10", {}],
+      [rice, "10", {}],
     ]);
     const pizza = await item("recipe", "Pizza", null, [{ field: "kcal", num: "800" }]);
     await db
@@ -173,7 +173,7 @@ describe("the food catalog through the door (PAT-24, ADR-0070)", () => {
       .returning({ id: s.cycleSteps.id });
     await db
       .insert(s.cycleStepItems)
-      .values({ userId: o.id, stepId: step!.id, position: 0, itemId: riso });
+      .values({ userId: o.id, stepId: step!.id, position: 0, itemId: rice });
   }
 
   /** The owner's rows from the start again (each verb from the same catalog). */
