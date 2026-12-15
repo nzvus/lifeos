@@ -75,8 +75,8 @@ On main 6c0e3fdd, 15 Dec.
    Drizzle's insert, update or delete: `add`, `change`, `drop`, `put` (an upsert), each scoped by
    `ownedBy` (isolation at the data boundary, CLAUDE.md invariants), each reading the rows it is
    about to touch first, so the door knows every change it made (their rows before and after).
-3. **The undo**: what Q-544 picks. Every verb's changes are recorded and `revert` proves the
-   property now; how «Annulla» calls it (one generic undo or an inverse per verb) waits for Q-544.
+3. **The undo** (Q-544 (a), his «yc» 15 Dec): one for every verb — `revert` of the rows the door
+   recorded; «Annulla» calls it from task 6; no inverse per verb.
 4. **The proof per verb (floors.md 5):** a property test — the owner's tables (`V2_TABLES`, the
    export's) read before, the verb run on seeded random inputs, its undo run, the tables read again:
    equal; the other user's tables untouched. The replay sample equal (`scripts/replay/sample.py`); the
@@ -89,14 +89,14 @@ On main 6c0e3fdd, 15 Dec.
    W-56's «Nell'Elenco» among them if he answers Q-263.
 
 ## Questions (BACKLOG «Needs your answer»)
-Q-544 (the undo's shape) · Q-263 again (W-56's «Nell'Elenco», asked at step 4 as the handoff said).
+Q-544 (a) and Q-263 (a), his «yc» 15 Dec (BACKLOG «Done»): one undo for every verb; «Nell'Elenco» as one verb in task 7.
 
 ## Not in this change
 The outbox table and the sync (step 6); any screen or look; the reads (step 5); the old Piano's
 writers (`plans/`, step 8).
 
 ## Stop
-**A:** his word on Q-544 before «Annulla» is wired to the door (task 6). Moving a write behind the
+**A:** passed 15 Dec (Q-544 (a)). Moving a write behind the
 door needs no pick — every option writes through the Writer; only how the undo is exposed differs
 (corrected 15 Dec: the first plan held every storage past the settings for it). **B:** none (no look).
 

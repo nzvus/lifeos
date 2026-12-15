@@ -41,6 +41,7 @@ sample equal, no test edited, the counts in the commit (`condense.py`: writes ou
 4. [ ] A day's decision (4: `setClosure`, `ensureWeekTargets`, `recomputeWeekTargets`,
    `readTargetsFor`; the old Piano's three go with step 8).
 5. [ ] A voce (38).
-6. [ ] A catalog thing (39), `act` and `undo` folded into the door — how «Annulla» is exposed: Q-544.
-7. [ ] The verbs' table: each type × each action from the registry (the backlog through the path, 3).
+6. [ ] A catalog thing (39), `act` and `undo` folded into the door; «Annulla» everywhere = `revert` (Q-544 (a)).
+7. [ ] The verbs' table: each type × each action from the registry (the backlog through the path, 3);
+   «Nell'Elenco» on every food voce as one verb by its kind (Q-263 (a)), its button in step 7.
 8. [ ] The loader and the timing; writes outside the door → 0; the full replay; archive.
