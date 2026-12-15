@@ -97,8 +97,8 @@ export const ON: Readonly<Record<string, On>> = {
   setEntryChoice: { on: { entries: "choice" }, actions: ["change"] },
   setEntryServings: { on: { entries: "servings" }, actions: ["change"] },
   setEstimateNum: { on: { entries: "estimated" }, actions: ["change"] },
-  // «Nell'Elenco» on every food entry, one verb by its kind (Q-263 (a)): built with its button, 7b
-  toLibrary: { on: { entries: "lines" }, actions: ["toLibrary"], pending: "7b" },
+  // «Nell'Elenco» on every food entry, one verb by its kind (Q-263 (a); task 7b)
+  toLibrary: { on: { entries: "lines" }, actions: ["toLibrary"] },
   // a session and its exercises, and the entries of their own storage
   startSession: { on: { types: ["session"] }, actions: ["log"] },
   logActivity: { on: { types: ["session"] }, actions: ["log"] },

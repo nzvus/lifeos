@@ -79,7 +79,7 @@ describe("the verbs' table (PAT-24, step 4 task 7)", () => {
     }
   });
 
-  it("«Nell'Elenco» is one verb, on every food entry (W-56, Q-263 (a)), built by 7b", () => {
+  it("«Nell'Elenco» is one verb, on every food entry (W-56, Q-263 (a)), built (7b)", () => {
     const food = TYPES.filter(
       (t) => t.form === "entry" && !!t.composite && "lines" in t.composite,
     ).map((t) => t.key);
@@ -88,7 +88,9 @@ describe("the verbs' table (PAT-24, step 4 task 7)", () => {
     expect(new Set(rows.flatMap((r) => r.does.map((d) => d.verb)))).toEqual(
       new Set(["toLibrary"]),
     );
-    expect(rows.every((r) => r.does.every((d) => d.pending === "7b"))).toBe(true);
+    expect(rows.every((r) => r.does.every((d) => !d.pending && VERBS.has(d.verb)))).toBe(
+      true,
+    );
   });
 
   it("each type's actions come in one order", () => {

@@ -13,6 +13,7 @@ import {
   ENTRY_KIND_VERBS,
   CATALOG_VERBS,
   THING_VERBS,
+  LIBRARY_VERBS,
   ACT_VERBS,
 } from "./all";
 import { readEntry } from "../entries/read";
@@ -178,6 +179,7 @@ describe("the write door (PAT-24, ADR-0070)", () => {
         ENTRY_KIND_VERBS.length +
         CATALOG_VERBS.length +
         THING_VERBS.length +
+        LIBRARY_VERBS.length +
         ACT_VERBS.length,
     );
     for (const v of all)

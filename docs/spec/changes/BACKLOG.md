@@ -281,6 +281,7 @@ open changes' tasks stay as their folders say.
   **Sweep 4 Dec — stays:** session 9; its question Q-263 was never answered — moved to «Needs your answer». W-69's second paragraph («Nell'Elenco» from a voce) is this.
   **Sweep 13 Dec — stays:** step 3 (bands) and step 8 (a stima put back in the Piano).
   **Left:** one «Nell'Elenco» action on every food voce (by its kind: update a pasto, a new pasto, a saved stima), a stima in the Elenco and as a pasto's line, its title and price edited — step 3 (bands), step 4 (the action in the verbs' table), step 8 (a stima back in the Piano). Q-263 (its option (a), one round) was never answered and is in no list: asked again when step 4 draws the actions.
+  **Built 15 Dec (change `2026-12-15-write-door` task 7b, #578, not merged; Q-263 (a)):** «Nell’Elenco» on every food voce, one verb `toLibrary` by its kind, its key in the open box's actions row — a look shown first, not approved; a meal holding another whose food he lowered is refused (his Porridge Proteico, milk 300 → 270 g). Left: the stima's price and fields (W-55, step 3), a stima as a line and in the Piano (step 8), «Registra» on a cibo.
 
 ### Session 10 · Il Piano
 

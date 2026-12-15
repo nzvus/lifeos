@@ -46,6 +46,7 @@ import { WaterRow, type Water } from "./WaterRow";
 import { AddThings, type HeldAdd } from "@/features/add/AddThings";
 import { pendingRows, usePending } from "@/features/add/pending";
 import { tapPlanned, type PlanLog } from "./plan-tap";
+import type { Shelved } from "@lifeos/core/food/to-library";
 
 type Row = BoxEntry & {
   id: string;
@@ -79,6 +80,8 @@ export type DayActions = PlanLog & {
   setServings: (id: string, servings: string) => Promise<Saved>;
   /** «Togli i previsti»: the ids that went to the trash, and the undo. */
   removePlanned: (ids: string[]) => Promise<{ gone: string[]; undo: string | null }>;
+  /** «Nell'Elenco» on a food voce (W-56, Q-263 (a)): what it did or why not, and its undo. */
+  toLibrary?: (id: string) => Promise<(Shelved & { undo: string | null }) | null>;
   /** «tieni le 20:00»: the planned time back on an entry ticked done; its time and undo. */
   swapTime?: (id: string) => Promise<{ at: string; undo: string | null } | null>;
   /** An entry's time from the timeline (his §241 (j)). */
@@ -336,7 +339,17 @@ export function DayView({
     return null;
   };
   // what an open entry changes in place, the same on the timed and the untimed rows
+  // «Nell'Elenco» (W-56, Q-263 (a)): the toast says what it did, «Annulla» when it wrote
+  const shelve = async (r: Row) => {
+    const done = await actions.toLibrary!(r.id).catch(() => null);
+    if (!done) return failed();
+    const w = food.library;
+    if (done.ok) return say({ text: w[done.did](done.name), ...back(done.undo) });
+    if (done.refused === "gone") return failed();
+    say({ text: done.refused === "empty" ? w.empty : w[done.refused](done.name ?? "") });
+  };
   const lineEdits = (r: Row & { minute?: number }) => ({
+    ...(actions.toLibrary ? { onToLibrary: () => shelve(r) } : {}),
     cibi: foods,
     // its foods ranked for its own time, an untimed entry for now
     ...(r.minute !== undefined ? { rankAt: r.minute % 1440 } : {}),

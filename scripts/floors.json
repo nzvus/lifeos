@@ -265,6 +265,9 @@
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#saveEntryNum": {
       "state": "unmeasured"
     },
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#saveToLibrary": {
+      "state": "unmeasured"
+    },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#setDrinkMl": {
       "state": "unmeasured"
     },

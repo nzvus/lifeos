@@ -308,9 +308,62 @@ sample equal, no test edited, the counts in the commit (`condense.py`: writes ou
    in `VERBS` is read by tests only): no replay.
    Places: (a) none on screen; (b) nothing decided is touched; (c) nothing leaves his screen; (d) no
    page or action added or sped (no floor row).
-7b. [ ] **The path's trial** (his «yc» 15 Dec, proposal «His words, 15 Dec»): W-56's «Nell'Elenco» built
+7b. [x] **The path's trial** (his «yc» 15 Dec, proposal «His words, 15 Dec»): W-56's «Nell'Elenco» built
    on the door, its button in the voce's box; measured: files, lines and time it took. Small and quick =
    the path proven; else stop and rethink before step 5. Core's lines counted against 33,088 (task 1's start).
+   **Built 15 Dec (ap):** one verb, `toLibrary` (`core/food/to-library.ts`, `LIBRARY_VERBS` in
+   `all.ts`; the table's `pending` dropped), by what the voce's rows hold, never its type: a voce
+   of a saved meal with other lines → the meal's lines written again as the voce's (a part that
+   holds a line keeps its presets and brand; a meal it holds, MOD-23, kept while the voce holds
+   its foods × k, the rest its own lines); lines with no saved meal → a new saved meal named by
+   its label, else its foods' names as far as 40 characters go, the voce linked; a stima (one line,
+   no food) → a saved stima of its totals (per 100 × its amount), linked; the same lines or totals
+   → `same`, nothing written. Refused, nothing written: `kin` (a held meal's food lowered or gone),
+   `taken` (a new meal's name is another meal's), `empty`, `gone`. Every write is an existing verb
+   on its Writer (`within`, which now takes the outer command's id): `createRecipe`,
+   `setRecipeParts`, `createEstimateRecipe`, `replaceRecipe`, `linkEntryItem`; the new meal's id is
+   the command's (ADR-0070). Oggi: `saveToLibrary` (`{ …, undo }`, sealed), a word key «Nell’Elenco»
+   in the open box's actions row (`entry-acts.ts` `libraryAct`: shown where `actionsOf(type)` has
+   `toLibrary`), the toast by what it did with «Annulla» = `revertChange` (i18n `food.library`).
+   **Proof:** `verbs/to-library.db.test.ts` — each of 11 cases (a meal from the Elenco changed,
+   the same, lines by hand, a stima, a stima of a saved one, an intake, a held meal kept, a held
+   meal lowered, a name taken, no line, the trash) on 60 seeded inputs, the other person's and
+   stray ids one time in eight, «Nell'Elenco» on another voce kept every sixth run: do then
+   `revert` = every `V2_TABLES` table as before; refused or `same` = nothing written; the command
+   parsed again from its JSON = the same input, its id the one given; the other person untouched;
+   runs that wrote, of 60: changed 51, by hand 51, stima 51, intake 51, held meal kept 55 (the
+   test asks > 5), the refusing cases 0. One test per kind that the Elenco holds the result (the
+   meal's lines and brand, a new meal's name and lines and the link, a stima's totals 450 · 18,
+   a saved stima's 700, a held meal × 2 with the rest its own). A mutant linking past the Writer
+   fails it (3 cases). **Tests changed:** `table.test.ts` — «built by 7b» now asks the rows built
+   (no `pending`, a verb), `door.db.test.ts` — the «every verb's name» line `+ LIBRARY_VERBS.length`;
+   no assertion dropped. Related tests 91 files, 703 of 703; typecheck; `next build`.
+   **Cost** (statements per call, PGlite, `LIFEOS/review/2026-12-15/door7b/after.json`): the same
+   9 (4,4 ms), a meal changed 13, a new meal 14, a new stima 13 — a tap; no page render changes.
+   **Replay** `LIFEOS/review/2026-12-15/replay-door7b-sample` vs `replay-base`: **118 of 120 equal** — the export but its `timings`
+   (its tables equal), and `/cibo/elenco`'s open box (task 3's two); the key is drawn only in a box
+   opened on the phone, so no replayed page holds it. 0 server failures.
+   **Seen** on the local copy, his 3 Dec, at 390 · 360 · 320 (`LIFEOS/review/2026-12-15/door7b/`,
+   `index.html`): the key between «× 1» and «?»; «Clementine» → «salvato nell’Elenco · Annulla»;
+   «Psillio (bucce)» (an intake) and the 13:13 «Stima» the same; each «Annulla», then the same tap
+   again: the same toast (the revert put the voce back unlinked); the weigh-in has no key. His
+   «Porridge Proteico: …» is **refused** `kin`: it holds «Porridge Proteico» × 1 (milk 300 g) and
+   the voce has 270 g — Q-draft in the report. Not seen: his phone, Vercel.
+   **The trial's measure:** 14 files, +741 −8 (`git diff --numstat` before the docs): 11 of the
+   product — core 4 (the verb 283 lines, 235 of code; `door.ts` `within`'s id, `all.ts`, `table.ts`),
+   the web 6 (61 lines: the action, its line in `day-actions.ts`, `DayView`'s type and toast,
+   `EntryRow`'s prop, the gate in `entry-acts.ts`, the words), the floors row — and 3 tests (376
+   lines). `condense.py`: core 34.225 → 34.521 (+296; 33.088 at task 1's start: +1.433), writes
+   outside the door 32 = 32, server actions 114 → 115 (`saveToLibrary`). Wall time from 15:41:55Z
+   to the commit: about 32 min (the verb and its property test green at ~10 min, the screen at ~15; the
+   held-meal case, photos, replay and docs the rest). **Read:** the door's side is proven — every write an existing verb on one
+   Writer, «Annulla», the sealed token and the property harness came free (no harness code, a
+   mutant caught). The screen's side is not small: one action crossed 6 web files, each place
+   wiring it by hand; before step 5, the boss's rethink (report, Q-draft B).
+   Places: (a) a new key «Nell’Elenco» in a food voce's actions row and its toasts (a look he has
+   not seen: shown first, Q-263 (a)); (b) nothing decided is touched (PAT-101's row, its order:
+   words, then «?», then the bin); (c) nothing leaves his screen; (d) one action added,
+   `saveToLibrary`, unmeasured (118 of 121; its statements above).
 8. [ ] The loader and the timing; writes outside the door → 0; the full replay; archive.
 
 **Owed to step 6** (Q-546 (a), his «yc ap» 15 Dec): a log that changes page carries its undo token in the address

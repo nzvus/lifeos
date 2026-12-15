@@ -301,4 +301,31 @@ door needs no pick — every option writes through the Writer; only how the undo
 - Task 7 **left** (named, each its step): W-156's icon per action and W-177 (1)'s tap or hold per
   action are looks (step 12); W-148 (4)'s in-place openings a study (step 12); the 3 ORCA gaps
   above stay in the test's named list until ORCA or the code changes.
-
+- Task 7b: «Nell'Elenco» reads the voce's rows, not its type (MOD-02): a voce whose item is his
+  live saved meal of the same kind → that meal; one line with no food → a stima; otherwise its food
+  lines → a new meal. An intake of one food becomes a saved meal of one line (his W-56: «li
+  rendiamo semplicemente pasti veri e propri, sarebbe più semplice»). Undo: `git revert` of the commit.
+- Task 7b: «the same» compares the voce's lines with the meal's foods expanded (MOD-23): each
+  line a part of the same food at the same amount, the brand only where the meal names one (a
+  meal that names none is logged on his usual brand, `onUsualBrand`, which is no change). Undo: git.
+- Task 7b: a changed meal keeps each part that still holds a line (its presets, pack and brand),
+  at the voce's amount; a new line brings its brand and pack. A meal it holds (MOD-23) is kept
+  while the voce holds that meal's foods × k, the surplus its own lines; a held meal's food
+  lowered or gone is refused `kin` («cambialo nell’Elenco»), never a parent let go or changed
+  unasked — Q-draft to the boss. Undo: git.
+- Task 7b: a new meal's name is the voce's label, else its foods' names joined while they fit the
+  Elenco's 40 characters (the box's dish, cut at a whole name); a name another live meal has is
+  refused `taken`, never a twin «(2)» (the Elenco's twins list). A stima's name is its line's
+  («Stima» for his old converted ones). Undo: git.
+- Task 7b: the new meal is `createRecipe` with no lines, then `setRecipeParts` (one rule for a
+  part's brand and pack, the same as a changed meal's), not `createRecipe`'s own lines (which keep
+  no pack). `within` takes the outer command's id for the row it makes (ADR-0070). Undo: git.
+- Task 7b: a voce still naming another item (a meal deleted since: 12 voci in his export) gets
+  its new meal but keeps that link (`linkEntryItem` links only a voce with none; a `shortcut:`
+  comment). A stima has no price yet (W-55, step 3): none saved. Undo: git.
+- Task 7b: the key is a word key of the existing actions row (PAT-101 «salva come pasto»), no
+  icon (the kit's icons have none for it; a new one is a kit piece); round-lib names it «one piece,
+  two looks» beside «?» and the bin — the same as every word key there. Its look is shown first
+  (Q-263 (a)), not approved. Undo: git.
+- Task 7b **left:** the stima's price and fields (W-55, step 3); a stima as a meal's line and in the
+  Piano (step 8); the Elenco's «Registra» on a cibo (W-56 (3)); a held meal lowered (Q-draft).

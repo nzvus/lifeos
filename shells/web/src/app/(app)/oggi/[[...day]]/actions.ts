@@ -42,6 +42,7 @@ import {
   readRecipeChoices,
 } from "@lifeos/core/food/catalog";
 import { onUsualBrand } from "@lifeos/core/food/usual-brand";
+import { toLibrary, type Shelved } from "@lifeos/core/food/to-library";
 import { newLineQty, weighed, type FoodChoice } from "@lifeos/core/food/choices";
 import {
   itemKey,
@@ -276,6 +277,20 @@ export async function setEnd(
 export async function removeEntry(id: string): Promise<Saved | null> {
   if (!UUID.test(id)) return null;
   return saved((db, owner) => trashEntry(db, owner, id));
+}
+
+/**
+ * «Nell'Elenco» on a food voce (W-56, Q-263 (a)): what the verb did or why not, and its undo;
+ * a new saved meal's id made here, the command's (ADR-0070).
+ */
+export async function saveToLibrary(id: string): Promise<(Shelved & Saved) | null> {
+  if (!UUID.test(id)) return null;
+  const made = crypto.randomUUID();
+  const r = await saved(
+    (db, owner) => toLibrary(db, owner, id, made),
+    () => false,
+  );
+  return r && { ...r.value, undo: r.undo };
 }
 
 /** «Togli i previsti (n)»: the day's planned rows to the trash; which went, and the undo. */

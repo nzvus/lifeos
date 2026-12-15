@@ -70,9 +70,17 @@ export async function run<I, R>(
   return ran;
 }
 
-/** A verb run inside another verb's transaction, through its Writer (`act`'s sub-verbs). */
-export function within<I, R>(w: Writer, verb: Verb<I, R>, input: unknown): Promise<R> {
-  return verb.write(w, verb.input.parse(input), null);
+/**
+ * A verb run inside another verb's transaction, through its Writer (`act`'s sub-verbs); `id`:
+ * the id the outer command was given, for the row this one makes.
+ */
+export function within<I, R>(
+  w: Writer,
+  verb: Verb<I, R>,
+  input: unknown,
+  id: string | null = null,
+): Promise<R> {
+  return verb.write(w, verb.input.parse(input), id);
 }
 
 /** For the old functions while their callers move (the path: «they call the door, then go»). */
