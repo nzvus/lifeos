@@ -1,0 +1,107 @@
+# Change 2026-12-15-write-door — one write door (the path's step 4)
+
+**Status:** opened 15 Dec by his «step 4 ap yc». One PR (draft until the end, CLAUDE.md rule 6).
+**Zoom:** Z2 (the system's layers: every write of `core` through one door); no screen, no look.
+**ORCA cells:** none change (the verbs are the ORCA `actions` the code already has; the table of
+each type × each action is task 6, its rows then).
+**Premises checked:** the § below, each with its file.
+
+## Why
+His words that set the step (all quoted in the rethink's archive, `2026-12-13-rethink/proposal.md`):
+W-189, 13 Dec: «dobbiamo pensare all'estendibilità … come dobbiamo impostare adesso il lavoro in modo
+che possiamo estenderlo in futuro»; W-190, 13 Dec: «astrarre, quindi design pattern … Stupiscimi e non
+fare errori»; his «yc» on Q-528…Q-533 (the path, 13 Dec); 15 Dec, chat: «step 4 ap yc».
+
+## Reading list (searched 15 Dec: `grep -rn "step 4\|write door\|PAT-24\|Q-520\|outbox"` in `docs/spec`, `docs/decisions`, BACKLOG, the rethink and condense archives; read whole unless said)
+- The rethink's proposal (archive `2026-12-13-rethink`) lines 72–96, 205–240, 336–513 (the phases,
+  the spine, Phase 3's hands, the backlog through the path); ROADMAP «Now».
+- `LIFEOS/review/2026-12-13/refactor/pairs-table.md` whole (103 writes, by door).
+- PAT-24 and PAT-21 (`patterns.md` lines 74–83); ADR-0070 lines 20–67 (the outbox); BACKLOG Q-520
+  (line 462), W-189, W-190, W-56 and Q-263 (`BACKLOG-done-2026-12-05.md` line 155).
+- Code: `packages/core/src/verbs/index.ts` lines 1–240 (`act`, `undo`, `Undo`, `Refusal`), its test's
+  head; `account/{prefs,dock,weights}.ts` (the settings writers), `account/export-file.ts` lines 13–45
+  (`V2_TABLES`, the owner's tables), `identity/owner.ts` (`ownedBy`), `db/db.ts`; `scripts/condense.py`
+  (how «writes outside the door» is counted: `WRITE = \.(?:insert|update|delete)\(` outside
+  `DOOR = ("verbs", "db", "convert")`); how «Annulla» is rebuilt today: `oggi/[[...day]]/actions.ts`
+  (15 places answer «the value it had»).
+- Not read here: each storage's functions past their head lines — each slice reads its own whole.
+
+## The lines it rests on
+- The path, step 4: «the 103 writing functions as verbs — typed input checked by the registry, the
+  owner, an id it may be given, its exact undo; each verb also writes its command (the outbox's row)
+  | refactor: the old functions call the door until their callers move, then go | property per verb:
+  do then undo = before; replay equal; writes outside the door 162 → 0 | the 117 actions still
+  answer, now through the door».
+- The spine, 2: «every write a verb — name, typed input checked against the registry, the owner, an
+  id it may be given, its exact undo … The verb is also the command a phone sends (ADR-0069)».
+- PAT-24: «each result carries its exact undo as the inverse verb (merge: none, so it is confirmed
+  first); `undo` runs it … every write is a verb here, and each verb also writes its command to the
+  outbox the sync route replays».
+- ADR-0070: «Every verb writes on the device and adds its command to an outbox in the same
+  transaction» and «New: `packages/app`, the worker, **the outbox table**, the sync route» (step 6).
+- Q-520 (a), never answered, taken into phase 2's spine: «one door, `act`, keyed by the registry;
+  five storages under it (a voce 39 writes, a catalog thing 39, a setting 9, a day's decision 7, a
+  serie 4)».
+- The backlog through the path, 3: «**Step 4** builds this table as the registry's verbs (the door
+  knows each type's actions), so the places in steps 7–9 draw them from it; the looks stay step 12's».
+
+## Premises checked
+On main 6c0e3fdd, 15 Dec.
+- `python3 scripts/condense.py`: «writes in core outside the door» **166** (162 at the path's count,
+  13 Dec; +4 since). `core/verbs/index.ts` is 789 lines (check.py's limit 800): the door goes in a
+  new file.
+- The 5 writes only tests call (pairs table), each grepped in `packages`, `shells`, `scripts`:
+  `linkEntryItem`, `moveEntry`, `reorderExercises` — only their tests; `setUserKindArchived` — no
+  caller and no test; `saveDayToStep` — only its test, and it is the old Piano's (`plans/`), which
+  step 8 removes whole.
+- The settings storage: 9 functions, every one an upsert of the one `settings` row of the owner
+  (`account/*.ts`, opened: `prefs.ts`, `dock.ts`, `weights.ts`) — so its exact undo is that row as
+  it was, whatever Q-544 picks.
+- «Annulla» today: the actions answer «the value it had» and the screen calls the same setter with
+  it (`oggi/[[...day]]/actions.ts` lines 105, 169, 182, 205, 246, 270, 286, 315, 418, 465);
+  `act` holds 5 inverses by name (pairs table «Undo in core»).
+- No outbox table exists (`grep -rn outbox packages/core/src/db/schema`: none); ADR-0070 puts it in step 6.
+- Property tests: `fast-check` is not a dependency; random inputs are drawn by a seeded generator of
+  our own (no new package).
+
+## The plan (decided inside the path; each line's undo: git)
+1. **The door** — `core/verbs/door.ts`: `defineVerb({ name, input, write })` and `run(db, owner,
+   verb, input, { id? })`. `input` is a zod schema (the registry's field schemas where the verb writes
+   declared fields, `valuesSchema`); a bad input is refused `invalid`, as `act` does. One
+   transaction; the verb writes only through the `Writer` it is handed. The answer: `{ ok, value,
+   command, undo }`; `command` = `{ verb, input, id }` as JSON — the outbox's row, stored from step 6
+   (no table, no migration here).
+2. **The Writer** — `core/verbs/writer.ts`, the one place outside `db` and the loader that calls
+   Drizzle's insert, update or delete: `add`, `change`, `drop`, `put` (an upsert), each scoped by
+   `ownedBy` (isolation at the data boundary, CLAUDE.md invariants), each reading the rows it is
+   about to touch first, so the door knows every change it made (their rows before and after).
+3. **The undo**: what Q-544 picks. Built now only where every option gives the same answer (the
+   settings: the one row as it was).
+4. **The proof per verb (floors.md 5):** a property test — the owner's tables (`V2_TABLES`, the
+   export's) read before, the verb run on seeded random inputs, its undo run, the tables read again:
+   equal; the other user's tables untouched. The replay sample equal (`scripts/replay/sample.py`); the
+   whole export once at the step's end. No test edited, skipped or deleted, except the deleted
+   functions' own cases (task 2).
+5. **Order** (Claude's, cheap): settings (9, the frame's first proof), serie (4), a day's decision (7,
+   the old Piano's three go with step 8, not moved), a voce (39), a catalog thing (39, `act` folded in),
+   then the loader and the timing (3). Q-520 (a) said «a voce first»: the settings go first because
+   their undo needs no pick, so the frame is proven while Q-544 waits.
+6. **The verbs' table** (backlog through the path, 3): each type × each action from the registry,
+   W-56's «Nell'Elenco» among them if he answers Q-263.
+
+## Questions (BACKLOG «Needs your answer»)
+Q-544 (the undo's shape) · Q-263 again (W-56's «Nell'Elenco», asked at step 4 as the handoff said).
+
+## Not in this change
+The outbox table and the sync (step 6); any screen or look; the reads (step 5); the old Piano's
+writers (`plans/`, step 8).
+
+## Stop
+**A:** his word on Q-544 before any storage past the settings. **B:** none (no look).
+
+## Decided by Claude (15 Dec, «ap yc»)
+- The door in two new files (`door.ts`, `writer.ts`), not in `index.ts` (789 lines). Undo: git.
+- Delete `linkEntryItem`, `moveEntry`, `reorderExercises`, `setUserKindArchived` and their test cases:
+  no caller since they were written (pairs table, 13 Dec, grepped again 15 Dec); `saveDayToStep`
+  stays for step 8. Undo: `git revert` of task 2's commit.
+- The ROADMAP's «The interview is owed» line of step 3's retro: his «skip» 15 Dec (handoff) written.
