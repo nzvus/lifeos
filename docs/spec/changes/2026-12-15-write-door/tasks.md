@@ -312,3 +312,7 @@ sample equal, no test edited, the counts in the commit (`condense.py`: writes ou
    on the door, its button in the voce's box; measured: files, lines and time it took. Small and quick =
    the path proven; else stop and rethink before step 5. Core's lines counted against 33,088 (task 1's start).
 8. [ ] The loader and the timing; writes outside the door → 0; the full replay; archive.
+
+**Owed to step 6** (Q-546 (a), his «yc ap» 15 Dec): a log that changes page carries its undo token in the address
+(`loggedHref`, `_server/undo.ts`); the page drops it on arrival (`DayView.tsx`, `replaceState`), but the request's log
+keeps it. In step 6 the token becomes the id of an outbox row, so no rows travel.
