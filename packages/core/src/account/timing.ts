@@ -7,7 +7,9 @@ import type { Db } from "../db/db";
 import { settings } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { timingOf, type Timing } from "../entries/timing";
-import { savePref } from "./prefs";
+import { z } from "zod";
+import { call, defineVerb } from "../verbs/door";
+import { putPref } from "./prefs";
 
 export async function readTiming(db: Db, owner: Owner): Promise<Timing> {
   const [row] = await db
@@ -18,8 +20,16 @@ export async function readTiming(db: Db, owner: Owner): Promise<Timing> {
 }
 
 /** Sets both, leaving the other prefs as they are; values out of range fall back to defaults. */
-export async function saveTiming(db: Db, owner: Owner, t: Timing): Promise<Timing> {
-  const clean = timingOf({ timing: t });
-  await savePref(db, owner, "timing", clean);
-  return clean;
+export const saveTimingVerb = defineVerb({
+  name: "saveTiming",
+  input: z.unknown(),
+  write: async (w, t) => {
+    const clean = timingOf({ timing: t });
+    await putPref(w, "timing", clean);
+    return clean;
+  },
+});
+
+export function saveTiming(db: Db, owner: Owner, t: Timing): Promise<Timing> {
+  return call(db, owner, saveTimingVerb, t);
 }

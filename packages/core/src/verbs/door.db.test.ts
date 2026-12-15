@@ -1,0 +1,293 @@
+import { eq, getTableColumns } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { V2_TABLES } from "../account/export-file";
+import type { Db } from "../db/db";
+import * as s from "../db/schema";
+import { createTestDb, createTestUser } from "../db/test-db";
+import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
+import { SERIE_VERBS, SETTING_VERBS, VERBS } from "./all";
+import { readEntry } from "../entries/read";
+import { saveSet, startSession } from "../training/write";
+import { defineVerb, run, type Verb } from "./door";
+import { revert } from "./writer";
+import { z } from "zod";
+
+/** A seeded generator (mulberry32): the same random inputs on every run. */
+function seeded(seed: number) {
+  let a = seed >>> 0;
+  const next = () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const int = (lo: number, hi: number) => lo + Math.floor(next() * (hi - lo + 1));
+  const pick = <T>(xs: readonly T[]) => xs[int(0, xs.length - 1)]!;
+  const word = () => pick(["a", "b", "rack", "x y", "Èé", "", "0"]) + int(0, 9);
+  return { next, int, pick, word };
+}
+type R = ReturnType<typeof seeded>;
+const uuid = (r: R) =>
+  `00000000-0000-4000-8000-${String(r.int(0, 999_999_999)).padStart(12, "0")}`;
+
+/** A random input per verb, both inside and at the edges of what it takes. */
+const INPUTS: Record<string, (r: R) => unknown> = {
+  addNotTwins: (r) => ({ a: uuid(r), b: uuid(r) }),
+  saveDock: (r) =>
+    r.pick([
+      null,
+      {
+        pins: [uuid(r), "water", "steps", uuid(r)],
+        off: [uuid(r)],
+        step: { steps: 700, water: 500 },
+      },
+      { pins: "x", step: { steps: r.int(-5, 9000), water: r.pick([250, 500, 3]) } },
+    ]),
+  savePlace: (r) =>
+    r.pick([
+      null,
+      { name: r.word(), latitude: r.next() * 90, longitude: r.next() * 180 },
+    ]),
+  savePref: (r) => ({
+    key: r.pick(["a", "rack", "deep"]),
+    value: r.pick([1, "x", null, [1, 2], { k: r.word() }]),
+  }),
+  saveRack: (r) =>
+    r.pick(["", "1 2 5 10", "20", "nope", `${r.int(1, 30)} ${r.int(1, 30)}`]),
+  saveSettings: (r) => ({
+    sex: r.pick(["male", "female", null] as const),
+    birthYear: r.pick([null, r.int(1940, 2010)]),
+    heightCm: r.pick([null, "178.5", "160"]),
+    timeZone: r.pick(["Europe/Rome", "UTC"]),
+    boundaryMin: r.int(0, 1439),
+  }),
+  saveTiming: (r) => r.pick([null, { a: 1 }, {}]),
+  saveUseRule: (r) => r.pick([null, { top: r.int(0, 9) }, {}]),
+  saveWeights: (r) => ({
+    model: r.pick(["food", "sleep"]),
+    w: r.pick([
+      null,
+      { model: "food", version: 1, since: "2026-12-01", values: { kcal: r.next() } },
+    ]),
+  }),
+};
+
+/** A serie's inputs, on the exercise `ex` (and a stranger's id now and then). */
+let ex = "";
+const T0 = Date.parse("2026-12-15T17:00:00Z");
+const aSet = (r: R) => ({
+  reps: r.pick([null, r.int(1, 20)]),
+  loadKg: r.pick([null, "60", "62.5"]),
+  loadEntry: r.pick(["total", "per_dumbbell"] as const),
+  rir: r.pick([null, r.int(0, 5)]),
+  durationS: r.pick([null, r.int(10, 90)]),
+  warmup: r.next() < 0.2,
+});
+const target = (r: R) => (r.next() < 0.1 ? uuid(r) : ex);
+const SERIE_INPUTS: Record<string, (r: R) => unknown> = {
+  saveSet: (r) => {
+    const at = T0 + r.int(60, 600) * 1000;
+    return {
+      exerciseEntryId: target(r),
+      position: r.int(-1, 6),
+      set: aSet(r),
+      // as a phone sends it: times as text (ADR-0070)
+      at: new Date(at).toISOString(),
+      opts: r.pick([
+        {},
+        { startedAt: new Date(T0).toISOString() },
+        {
+          startedAt: new Date(T0).toISOString(),
+          sides: {
+            leftEnd: new Date(at - 40_000).toISOString(),
+            rightStart: new Date(at - 30_000).toISOString(),
+            left: r.pick([null, r.int(1, 12)]),
+            right: r.int(1, 12),
+          },
+        },
+      ]),
+    };
+  },
+  changeSet: (r) => ({ exerciseEntryId: target(r), position: r.int(0, 6), set: aSet(r) }),
+  changeSide: (r) => ({
+    exerciseEntryId: target(r),
+    position: r.int(0, 6),
+    side: r.pick(["left", "right"] as const),
+    count: r.pick([0, r.int(1, 30), 1000, 2.5]),
+  }),
+  removeSet: (r) => ({ exerciseEntryId: target(r), position: r.int(0, 6) }),
+};
+
+describe("the write door (PAT-24, ADR-0070)", () => {
+  let db: Db;
+  let close: () => Promise<void>;
+  let a: Owner;
+  let b: Owner;
+
+  /** Every row of the owner in every table of his export, sorted: «the tables as they were». */
+  async function tables(o: Owner) {
+    const out: Record<string, string[]> = {};
+    for (const [name, t] of Object.entries(V2_TABLES)) {
+      const userId = getTableColumns(t).userId!;
+      const rows = await db.select().from(t).where(eq(userId, o.id));
+      out[name] = rows.map((x) => JSON.stringify(x)).sort();
+    }
+    return out;
+  }
+
+  beforeAll(async () => {
+    const t = await createTestDb();
+    db = t.db as unknown as Db;
+    close = t.close;
+    a = ownerFromVerifiedSession(await createTestUser(t.db, "a@example.test"));
+    b = ownerFromVerifiedSession(await createTestUser(t.db, "b@example.test"));
+    await db.insert(s.settings).values({ userId: b.id, prefs: { rack: [5] } });
+  });
+  afterAll(() => close());
+
+  it("every verb's name is its own, and each has random inputs here", () => {
+    const all = [...SETTING_VERBS, ...SERIE_VERBS];
+    expect(VERBS.size).toBe(all.length);
+    for (const v of all)
+      expect(INPUTS[v.name] ?? SERIE_INPUTS[v.name], v.name).toBeDefined();
+  });
+
+  it("a bad input is refused and writes nothing", async () => {
+    const before = await tables(a);
+    const r = await run(
+      db,
+      a,
+      SETTING_VERBS.find((v) => v.name === "saveRack")! as unknown as Verb<
+        unknown,
+        unknown
+      >,
+      42,
+    );
+    expect(r.ok).toBe(false);
+    expect(await tables(a)).toEqual(before);
+  });
+
+  // PAT-24, PAT-21: do then undo = before, for every verb, on 40 seeded inputs each — with no
+  // settings row yet and with one; the other person's rows untouched
+  it.each(SETTING_VERBS.map((v) => [v.name, v] as const))(
+    "%s: do then undo leaves every table as it was",
+    async (_name, verb) => {
+      const r = seeded(verb.name.length * 7919);
+      const others = await tables(b);
+      let moved = 0;
+      for (let i = 0; i < 40; i++) {
+        if (i === 20)
+          await db.insert(s.settings).values({ userId: a.id, prefs: { keep: i } });
+        const before = await tables(a);
+        const input = INPUTS[verb.name]!(r);
+        const done = await run(db, a, verb as unknown as Verb<unknown, unknown>, input);
+        if (!done.ok) continue; // refused: nothing written (the test above)
+        expect([done.command.verb, done.command.id]).toEqual([verb.name, null]);
+        expect(JSON.parse(JSON.stringify(done.command))).toEqual(done.command);
+        if (JSON.stringify(await tables(a)) !== JSON.stringify(before)) moved++;
+        expect(await revert(db, a, done.changes)).toEqual({ ok: true });
+        expect(await tables(a), `${verb.name} ${JSON.stringify(input)}`).toEqual(before);
+      }
+      expect(moved, "runs that wrote").toBeGreaterThan(10);
+      await db.delete(s.settings).where(eq(s.settings.userId, a.id));
+      expect(await tables(b)).toEqual(others);
+    },
+  );
+
+  // PAT-24, PAT-21 on a serie (TR-06, TR-13): do then undo = before on 60 seeded inputs a verb,
+  // over a session whose sets the earlier runs left (single and paired, kept between runs)
+  it.each(SERIE_VERBS.map((v) => [v.name, v] as const))(
+    "%s: do then undo leaves every table as it was",
+    async (_name, verb) => {
+      if (!ex) {
+        const [bench] = await db
+          .insert(s.catalogItems)
+          .values({ userId: a.id, catalog: "exercise", name: "Panca piana" })
+          .returning({ id: s.catalogItems.id });
+        const session = await startSession(db, a, {
+          day: "2026-12-15",
+          startAt: new Date(T0),
+          routineId: null,
+          exerciseIds: [bench!.id],
+        });
+        ex = (await readEntry(db, a, session))!.children[0]!.id;
+      }
+      const r = seeded(verb.name.length * 104729);
+      const others = await tables(b);
+      let moved = 0;
+      for (let i = 0; i < 60; i++) {
+        // a state to act on: some sets saved and kept (not undone)
+        if (i % 6 === 0) {
+          let seed = SERIE_INPUTS["saveSet"]!(r) as {
+            set: never;
+            at: string;
+            opts: { sides?: unknown };
+          };
+          while (verb.name === "changeSide" && !seed.opts.sides)
+            seed = SERIE_INPUTS["saveSet"]!(r) as typeof seed;
+          await saveSet(
+            db,
+            a,
+            ex,
+            r.int(0, 5),
+            seed.set,
+            new Date(seed.at),
+            seed.opts as never,
+          );
+        }
+        const before = await tables(a);
+        const input = SERIE_INPUTS[verb.name]!(r);
+        const done = await run(db, a, verb as unknown as Verb<unknown, unknown>, input);
+        if (!done.ok) continue;
+        if (JSON.stringify(await tables(a)) !== JSON.stringify(before)) moved++;
+        expect(await revert(db, a, done.changes)).toEqual({ ok: true });
+        expect(await tables(a), `${verb.name} ${JSON.stringify(input)}`).toEqual(before);
+      }
+      expect(moved, "runs that wrote").toBeGreaterThan(5);
+      expect(await tables(b)).toEqual(others);
+    },
+  );
+
+  // the Writer's add, change and drop, and a revert refused once a later write changed the row
+  it("add, change and drop are undone exactly; a row changed since is not overwritten", async () => {
+    const make = defineVerb({
+      name: "test.make",
+      input: z.string(),
+      write: async (w, name) => {
+        const [x] = await w.add(s.catalogItems, [{ catalog: "food", name }]);
+        await w.change(s.catalogItems, eq(s.catalogItems.id, x!.id), {
+          name: name + "!",
+        });
+        return x!.id;
+      },
+    });
+    const start = await tables(a);
+    const made = await run(db, a, make, "Riso");
+    if (!made.ok) throw new Error("refused");
+    const drop = defineVerb({
+      name: "test.drop",
+      input: z.string(),
+      write: (w, id) => w.drop(s.catalogItems, eq(s.catalogItems.id, id)),
+    });
+    const before = await tables(a);
+    const dropped = await run(db, a, drop, made.value);
+    if (!dropped.ok) throw new Error("refused");
+    expect(dropped.value).toBe(1);
+    expect(await revert(db, a, dropped.changes)).toEqual({ ok: true });
+    expect(await tables(a)).toEqual(before);
+    // b cannot drop a's row: the Writer is scoped by its owner
+    const other = await run(db, b, drop, made.value);
+    expect(other.ok && other.value).toBe(0);
+    // a later write: the undo of «make» refuses, nothing moves
+    await db
+      .update(s.catalogItems)
+      .set({ name: "Riso rosso" })
+      .where(eq(s.catalogItems.id, made.value));
+    const later = await tables(a);
+    expect(await revert(db, a, made.changes)).toEqual({ ok: false, refused: "changed" });
+    expect(await tables(a)).toEqual(later);
+    await db.delete(s.catalogItems).where(eq(s.catalogItems.id, made.value));
+    expect(await tables(a)).toEqual(start);
+  });
+});

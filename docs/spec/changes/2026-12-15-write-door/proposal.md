@@ -75,13 +75,12 @@ On main 6c0e3fdd, 15 Dec.
    Drizzle's insert, update or delete: `add`, `change`, `drop`, `put` (an upsert), each scoped by
    `ownedBy` (isolation at the data boundary, CLAUDE.md invariants), each reading the rows it is
    about to touch first, so the door knows every change it made (their rows before and after).
-3. **The undo**: what Q-544 picks. Built now only where every option gives the same answer (the
-   settings: the one row as it was).
+3. **The undo**: what Q-544 picks. Every verb's changes are recorded and `revert` proves the
+   property now; how «Annulla» calls it (one generic undo or an inverse per verb) waits for Q-544.
 4. **The proof per verb (floors.md 5):** a property test — the owner's tables (`V2_TABLES`, the
    export's) read before, the verb run on seeded random inputs, its undo run, the tables read again:
    equal; the other user's tables untouched. The replay sample equal (`scripts/replay/sample.py`); the
-   whole export once at the step's end. No test edited, skipped or deleted, except the deleted
-   functions' own cases (task 2).
+   whole export once at the step's end. No test edited, skipped or deleted.
 5. **Order** (Claude's, cheap): settings (9, the frame's first proof), serie (4), a day's decision (7,
    the old Piano's three go with step 8, not moved), a voce (39), a catalog thing (39, `act` folded in),
    then the loader and the timing (3). Q-520 (a) said «a voce first»: the settings go first because
@@ -97,11 +96,15 @@ The outbox table and the sync (step 6); any screen or look; the reads (step 5); 
 writers (`plans/`, step 8).
 
 ## Stop
-**A:** his word on Q-544 before any storage past the settings. **B:** none (no look).
+**A:** his word on Q-544 before «Annulla» is wired to the door (task 6). Moving a write behind the
+door needs no pick — every option writes through the Writer; only how the undo is exposed differs
+(corrected 15 Dec: the first plan held every storage past the settings for it). **B:** none (no look).
 
 ## Decided by Claude (15 Dec, «ap yc»)
 - The door in two new files (`door.ts`, `writer.ts`), not in `index.ts` (789 lines). Undo: git.
-- Delete `linkEntryItem`, `moveEntry`, `reorderExercises`, `setUserKindArchived` and their test cases:
-  no caller since they were written (pairs table, 13 Dec, grepped again 15 Dec); `saveDayToStep`
-  stays for step 8. Undo: `git revert` of task 2's commit.
+- Delete `setUserKindArchived` only: no caller, no test, and `act` already archives a tracker
+  (`actOnTracker`). The other three with no caller stay and go through the door: `reorderExercises`
+  is «Fai dopo» (TR-35, open in change `2026-12-04-gym`), `moveEntry` il tempo's «Sposta» (step 8),
+  `linkEntryItem` W-56's «Nell'Elenco» (Q-263); `saveDayToStep` goes with step 8. Undo: `git revert`
+  of task 2's commit.
 - The ROADMAP's «The interview is owed» line of step 3's retro: his «skip» 15 Dec (handoff) written.

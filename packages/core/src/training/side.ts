@@ -5,14 +5,42 @@
 import { and, eq } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { trainingSets } from "../db/schema";
-import { ownedBy, type Owner } from "../identity/owner";
+import { z } from "zod";
+import type { Owner } from "../identity/owner";
+import { call, defineVerb } from "../verbs/door";
 import { hasTwin } from "./pair";
 import { liveEntry } from "./write";
 
 /** Sets one side's count on its own row, the other side and the times untouched. False when
  * the set at `position` is no pair of this owner's in a live exercise, or the count is no
- * whole number of 1–999. */
-export async function changeSide(
+ * whole number of 1–999. A verb through the door (PAT-24). */
+export const changeSideVerb = defineVerb({
+  name: "changeSide",
+  input: z.object({
+    exerciseEntryId: z.string(),
+    position: z.number().int(),
+    side: z.enum(["left", "right"]),
+    count: z.number(),
+  }),
+  write: async (w, { exerciseEntryId, position, side, count }) => {
+    if (!Number.isInteger(count) || count < 1 || count > 999) return false;
+    if (!(await liveEntry(w.db, w.owner, exerciseEntryId, "session_exercise")))
+      return false;
+    const pair = await hasTwin(w.db, w.owner, exerciseEntryId, position);
+    if (!pair) return false;
+    const changed = await w.change(
+      trainingSets,
+      and(
+        eq(trainingSets.entryId, exerciseEntryId),
+        eq(trainingSets.position, position + (side === "right" ? 1 : 0)),
+      )!,
+      pair.reps !== null ? { reps: count } : { durationS: count },
+    );
+    return changed.length > 0;
+  },
+});
+
+export function changeSide(
   db: Db,
   owner: Owner,
   exerciseEntryId: string,
@@ -20,20 +48,5 @@ export async function changeSide(
   side: "left" | "right",
   count: number,
 ): Promise<boolean> {
-  if (!Number.isInteger(count) || count < 1 || count > 999) return false;
-  if (!(await liveEntry(db, owner, exerciseEntryId, "session_exercise"))) return false;
-  const pair = await hasTwin(db, owner, exerciseEntryId, position);
-  if (!pair) return false;
-  const changed = await db
-    .update(trainingSets)
-    .set(pair.reps !== null ? { reps: count } : { durationS: count })
-    .where(
-      and(
-        ownedBy(trainingSets, owner),
-        eq(trainingSets.entryId, exerciseEntryId),
-        eq(trainingSets.position, position + (side === "right" ? 1 : 0)),
-      ),
-    )
-    .returning({ id: trainingSets.id });
-  return changed.length > 0;
+  return call(db, owner, changeSideVerb, { exerciseEntryId, position, side, count });
 }

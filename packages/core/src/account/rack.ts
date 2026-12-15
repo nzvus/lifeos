@@ -6,7 +6,9 @@
 import { parseRack, type Rack } from "../engines/training/equipment";
 import type { Db } from "../db/db";
 import type { Owner } from "../identity/owner";
-import { savePref } from "./prefs";
+import { z } from "zod";
+import { call, defineVerb } from "../verbs/door";
+import { putPref } from "./prefs";
 
 /** His rack from `settings.prefs`, or null when unset or not a list of kg. */
 export function rackOf(prefs: Record<string, unknown> | null | undefined): Rack | null {
@@ -16,13 +18,21 @@ export function rackOf(prefs: Record<string, unknown> | null | undefined): Rack 
 }
 
 /** Sets the rack from what he typed; empty takes it out. False when the text is not a rack. */
-export async function saveRack(db: Db, owner: Owner, text: string): Promise<boolean> {
-  if (text.trim() === "") {
-    await savePref(db, owner, "rack", null);
+export const saveRackVerb = defineVerb({
+  name: "saveRack",
+  input: z.string(),
+  write: async (w, text) => {
+    if (text.trim() === "") {
+      await putPref(w, "rack", null);
+      return true;
+    }
+    const rack = parseRack(text);
+    if (!rack) return false;
+    await putPref(w, "rack", rack);
     return true;
-  }
-  const rack = parseRack(text);
-  if (!rack) return false;
-  await savePref(db, owner, "rack", rack);
-  return true;
+  },
+});
+
+export function saveRack(db: Db, owner: Owner, text: string): Promise<boolean> {
+  return call(db, owner, saveRackVerb, text);
 }

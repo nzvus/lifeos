@@ -4,9 +4,11 @@
  * list never asks again. A pair is its two ids sorted, joined by «|».
  */
 import { eq, sql } from "drizzle-orm";
+import { z } from "zod";
 import type { Db } from "../db/db";
 import { settings } from "../db/schema";
 import type { Owner } from "../identity/owner";
+import { call, defineVerb } from "../verbs/door";
 
 export const pairKey = (a: string, b: string) => [a, b].sort().join("|");
 
@@ -26,16 +28,21 @@ export async function readNotTwins(db: Db, owner: Owner): Promise<Set<string>> {
   return notTwinsOf(row?.prefs);
 }
 
+export const addNotTwinsVerb = defineVerb({
+  name: "addNotTwins",
+  input: z.object({ a: z.string(), b: z.string() }),
+  write: async (w, { a, b }) => {
+    const key = pairKey(a, b);
+    const value = sql`jsonb_set(coalesce(${settings.prefs}, '{}'::jsonb), '{notTwins}', coalesce(${settings.prefs}->'notTwins', '[]'::jsonb) || ${JSON.stringify([key])}::jsonb)`;
+    await w.put(settings, { prefs: { notTwins: [key] } }, { prefs: value });
+  },
+});
+
 export async function addNotTwins(
   db: Db,
   owner: Owner,
   a: string,
   b: string,
 ): Promise<void> {
-  const key = pairKey(a, b);
-  const value = sql`jsonb_set(coalesce(${settings.prefs}, '{}'::jsonb), '{notTwins}', coalesce(${settings.prefs}->'notTwins', '[]'::jsonb) || ${JSON.stringify([key])}::jsonb)`;
-  await db
-    .insert(settings)
-    .values({ userId: owner.id, prefs: { notTwins: [key] } })
-    .onConflictDoUpdate({ target: settings.userId, set: { prefs: value } });
+  await call(db, owner, addNotTwinsVerb, { a, b });
 }

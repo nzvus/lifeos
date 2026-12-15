@@ -4,9 +4,11 @@
  * the geocoder gave them), so it needs no column of its own.
  */
 import { sql } from "drizzle-orm";
+import { z } from "zod";
 import type { Db } from "../db/db";
 import { settings } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
+import { call, defineVerb } from "../verbs/door";
 
 export type Place = { name: string; latitude: number; longitude: number };
 
@@ -26,16 +28,23 @@ export async function readPlace(db: Db, owner: Owner): Promise<Place | null> {
 }
 
 /** Sets the city (null takes it out), leaving the other prefs as they are. */
+export const savePlaceVerb = defineVerb({
+  name: "savePlace",
+  input: z
+    .object({ name: z.string(), latitude: z.number(), longitude: z.number() })
+    .nullable(),
+  write: async (w, place) => {
+    const value = place
+      ? sql`jsonb_set(coalesce(${settings.prefs}, '{}'::jsonb), '{place}', ${JSON.stringify(place)}::jsonb)`
+      : sql`coalesce(${settings.prefs}, '{}'::jsonb) - 'place'`;
+    await w.put(settings, { prefs: place ? { place } : {} }, { prefs: value });
+  },
+});
+
 export async function savePlace(
   db: Db,
   owner: Owner,
   place: Place | null,
 ): Promise<void> {
-  const value = place
-    ? sql`jsonb_set(coalesce(${settings.prefs}, '{}'::jsonb), '{place}', ${JSON.stringify(place)}::jsonb)`
-    : sql`coalesce(${settings.prefs}, '{}'::jsonb) - 'place'`;
-  await db
-    .insert(settings)
-    .values({ userId: owner.id, prefs: place ? { place } : {} })
-    .onConflictDoUpdate({ target: settings.userId, set: { prefs: value } });
+  await call(db, owner, savePlaceVerb, place);
 }

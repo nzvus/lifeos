@@ -5,9 +5,11 @@
  * what "today" means). One row per person, made on the first save.
  */
 import { eq } from "drizzle-orm";
+import { z } from "zod";
 import type { Db } from "../db/db";
 import { settings } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
+import { call, defineVerb } from "../verbs/door";
 
 export type Profile = {
   sex: "male" | "female" | null;
@@ -98,18 +100,29 @@ export async function readSettings(db: Db, owner: Owner): Promise<Profile> {
   return row ?? DEFAULTS;
 }
 
+export const saveSettingsVerb = defineVerb({
+  name: "saveSettings",
+  input: z.object({
+    sex: z.enum(["male", "female"]).nullable(),
+    birthYear: z.number().nullable(),
+    heightCm: z.string().nullable(),
+    timeZone: z.string(),
+    boundaryMin: z.number(),
+  }),
+  write: async (w, p) => {
+    const set = {
+      sex: p.sex,
+      birthYear: p.birthYear,
+      heightCm: p.heightCm,
+      timezone: p.timeZone,
+      dayBoundaryMin: p.boundaryMin,
+    };
+    await w.put(settings, set, set);
+  },
+});
+
 export async function saveSettings(db: Db, owner: Owner, p: Profile): Promise<void> {
-  const set = {
-    sex: p.sex,
-    birthYear: p.birthYear,
-    heightCm: p.heightCm,
-    timezone: p.timeZone,
-    dayBoundaryMin: p.boundaryMin,
-  };
-  await db
-    .insert(settings)
-    .values({ userId: owner.id, ...set })
-    .onConflictDoUpdate({ target: settings.userId, set });
+  await call(db, owner, saveSettingsVerb, p);
 }
 
 /** The person's settings row, for tests and scripts: whether it exists. */

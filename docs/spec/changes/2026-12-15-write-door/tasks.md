@@ -5,13 +5,42 @@ sample equal, no test edited, the counts in the commit (`condense.py`: writes ou
 
 0. [x] The plan (15 Dec): reading list, premises, the order (`proposal.md`); Q-544 and Q-263 asked.
    Places: (a) none — a plan, no code; (b) nothing decided is touched; (c) nothing leaves his screen; (d) no floor row.
-1. [ ] The door and the Writer (`core/verbs/door.ts`, `writer.ts`); the settings' 9 writes through
+1. [x] The door and the Writer (`core/verbs/door.ts`, `writer.ts`); the settings' 9 writes through
    them; the property harness (`V2_TABLES` before and after) and its seeded random inputs.
-2. [ ] The 4 writes no caller uses deleted (`linkEntryItem`, `moveEntry`, `reorderExercises`,
-   `setUserKindArchived`), with their own test cases.
-3. [ ] The serie (4) and a day's decision (4: `setClosure`, `ensureWeekTargets`,
-   `recomputeWeekTargets`, `readTargetsFor`) — after Q-544.
-4. [ ] A voce (39 less the deleted) — after Q-544.
-5. [ ] A catalog thing (39), `act` and `undo` folded into the door — after Q-544.
-6. [ ] The verbs' table: each type × each action from the registry (the backlog through the path, 3).
-7. [ ] The loader and the timing; writes outside the door → 0; the full replay; archive.
+   **Built 15 Dec (ap):** `door.ts` — `defineVerb`, `run` (input parsed, one transaction, answers
+   value · command `{ verb, input, id }` · changes), `call` for the old functions; `writer.ts` —
+   `add`, `change`, `drop`, `put`, each scoped by `ownedBy` and reading its rows first; `revert` puts
+   the rows back, last change first, refused `changed` when a row moved since; `all.ts` — `VERBS` by
+   name (step 6's replay looks a command up there). The 9 settings writers are verbs in their own
+   files (`account/*.ts`), each old function a one-line `call`; `putPref` shared by `savePref`,
+   `saveRack`, `saveTiming`, `saveUseRule`. **Proof:** `verbs/door.db.test.ts` — every settings verb
+   on 40 seeded inputs (half with no settings row, half with one): do then `revert` = every table of
+   `V2_TABLES` as before, more than 10 runs each really wrote, the command is JSON, the other person's
+   rows untouched; a bad input refused with nothing written; `add`/`change`/`drop` undone exactly, a
+   drop scoped to its owner, a revert refused after a later write. Related tests 53 files, 354 of 354
+   (no test edited); typecheck, lint, cpd 392 (the baseline), map, prettier. `condense.py`: writes
+   outside the door **166 → 159** (6 settings writes, and task 2's one).
+   Places: (a) none on screen; (b) nothing decided is touched; (c) nothing leaves his screen; (d) no
+   page or action added or sped (no floor row).
+2. [x] The one dead write deleted: `setUserKindArchived` (no caller, no test; `act` archives a
+   tracker). The other three with no caller stay for work still planned (proposal «Decided by Claude»).
+   Places: (a) none on screen; (b) nothing decided is touched; (c) nothing leaves his screen; (d) no floor row.
+3. [x] The serie (4): `saveSet`, `changeSet`, `removeSet` in a new `training/sets.ts` (re-exported
+   by `write.ts`, so no importer or test changes), `changeSide` in `side.ts`; the Writer's `put` takes
+   a unique index as its conflict (`training_sets (entry_id, position)`). Times in the input are
+   `z.coerce.date()`: a command sent as JSON runs the same. **Proof:** `door.db.test.ts` — each serie
+   verb on 60 seeded inputs (single and paired sets, a stranger's exercise id one time in ten, positions
+   out of range, counts 0 · 1000 · 2,5) over a session whose sets the runs leave: do then `revert` =
+   before, more than 5 runs each really wrote, the other person untouched. Related tests 63 files,
+   442 of 442 (no test edited). `condense.py`: **159 → 154**.
+   **Replay** (tasks 1–3) `LIFEOS/review/2026-12-15/replay-door1-sample` vs `replay-base`, on the base's own
+   database: **118 of 120 equal** — the export but its `timings`, and `/cibo/elenco`'s open box the base saved loading
+   (the same two as step 3's slices). 0 server failures.
+   Places: (a) none on screen; (b) nothing decided is touched; (c) nothing leaves his screen; (d) no
+   page or action added or sped (no floor row).
+4. [ ] A day's decision (4: `setClosure`, `ensureWeekTargets`, `recomputeWeekTargets`,
+   `readTargetsFor`; the old Piano's three go with step 8).
+5. [ ] A voce (38).
+6. [ ] A catalog thing (39), `act` and `undo` folded into the door — how «Annulla» is exposed: Q-544.
+7. [ ] The verbs' table: each type × each action from the registry (the backlog through the path, 3).
+8. [ ] The loader and the timing; writes outside the door → 0; the full replay; archive.

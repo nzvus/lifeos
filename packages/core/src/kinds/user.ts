@@ -285,21 +285,6 @@ export async function createUserKind(
   return row.key;
 }
 
-/** Archives (or brings back) one of the owner's kinds: out of ⊕, its entries kept. */
-export async function setUserKindArchived(
-  db: Db,
-  owner: Owner,
-  id: string,
-  archived: boolean,
-): Promise<boolean> {
-  const done = await db
-    .update(kinds)
-    .set({ archivedAt: archived ? new Date() : null })
-    .where(and(ownedBy(kinds, owner), eq(kinds.id, id)))
-    .returning({ id: kinds.id });
-  return done.length > 0;
-}
-
 /** The keys in use for the owner, archived ones too (a key is the owner's once). */
 export async function takenKindKeys(db: Db, owner: Owner): Promise<Set<string>> {
   const rows = await db
