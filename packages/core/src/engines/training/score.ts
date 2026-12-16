@@ -9,7 +9,9 @@
  *   volume       working sets done against those proposed: 90–120 % is
  *                full, falling to 0 half a plan beyond
  *   effort       its last working set's RIR in the role's band (compound 1–3,
- *                isolation 0–2), 0 two RIR outside; missing without RIR
+ *                isolation 0–2), 0 two RIR outside; missing without RIR. RIR 0
+ *                with the reps inside the range is in the band (Q-553 (a), his
+ *                16 Dec: TR-32's «a failure inside the range is the plan working»)
  *   rests        each measured working rest «nella fascia» (TR-63, 60 s – 3 min; TR-50, Q-352 (a)),
  *                0 at 30 s and at 5 min
  *   holding      tenuta (Q-170 (a)): the reps' drop from the first to the last
@@ -26,6 +28,8 @@ import { REST_BAND } from "./rests";
 
 export type ScoredExercise = {
   role: EffortRole;
+  /** The working reps' range (the guide's); RIR 0 at or over its bottom is in the band. */
+  range?: readonly [number, number] | null | undefined;
   proposed: readonly { reps: number | null; loadKg?: string | null | undefined }[];
   done: readonly {
     reps: number | null;
@@ -107,10 +111,13 @@ export function sessionParts(exercises: readonly ScoredExercise[]): SessionParts
   const planned = exercises.reduce((n, e) => n + e.proposed.length, 0);
   const done = exercises.reduce((n, e) => n + e.done.filter((d) => !d.warmup).length, 0);
   const efforts = trained.flatMap((e) => {
-    const rir = e.done.filter((d) => !d.warmup).at(-1)?.rir ?? null;
+    const last = e.done.filter((d) => !d.warmup).at(-1);
+    const rir = last?.rir ?? null;
     if (rir === null) return [];
     const [low, high] = RIR_BAND[e.role];
-    return [bandScore(rir, { low, high }, 2)];
+    // Q-553 (a): a failure inside the range is the plan working (TR-32), never marked down
+    const inRange = !!e.range && last!.reps !== null && last!.reps >= e.range[0];
+    return [bandScore(rir === 0 && inRange ? low : rir, { low, high }, 2)];
   });
   const rests = exercises.flatMap((e) => e.rests.map(restScore));
   const holds = trained.flatMap((e) => {

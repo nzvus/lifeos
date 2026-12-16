@@ -67,6 +67,7 @@ export function scoredExercise(
     proposed,
     scored: {
       role: a.role,
+      range: a.range,
       proposed,
       done: c.sets.map((s) => ({
         reps: s.reps,
@@ -113,6 +114,7 @@ export function pastProgressions(
         const sets = all.find((h) => h.sessionId === id)!.sets;
         return {
           role: a.role,
+          range: a.range,
           proposed: a.proposed,
           done: sets.map((t) => ({
             reps: t.reps,

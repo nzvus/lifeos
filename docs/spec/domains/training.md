@@ -158,7 +158,9 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   under the range** (except the last set of an isolation exercise) → same load; twice in a row
   → one step down. A failure inside the range is the plan working (R-291 (b), 25 Nov: his last
   set at RIR 0 with 11 · 10 · 7 at 60 kg stepped the chest press down to 57,5 for good). Effort band
-  for a goal of size: compound 1–3, isolation and core 0–2. [TRAIN-03, TRAIN-21, n06; Robinson
+  for a goal of size: compound 1–3, isolation and core 0–2. The sessione's effort mark reads the same way: RIR 0
+  on the last set with its reps inside the range is in the band (Q-553 (a), his 16 Dec «se metto 0 non
+  dovrebbe essere meglio?»; 0 is not better, only not marked down). [TRAIN-03, TRAIN-21, n06; Robinson
   2024, Refalo 2023] — Today: built.
 - **TR-33** A **readiness 1–2** typed at the start (or a night < 6 h): same load, one set fewer,
   said with its reason (MOD-52). [TRAIN-05, TRAIN-03, se §5.3] — Today: partial (readiness
