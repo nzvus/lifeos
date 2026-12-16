@@ -6,6 +6,9 @@
  */
 import { useEffect, useRef, useState } from "react";
 
+/** The pausa's push (Q-555 (a)), with the gym's other hooks. */
+export { usePausaPush } from "./pausa-push";
+
 /** Now in epoch ms, twice a second; null on the server and before mounting. */
 export function useNow(): number | null {
   const [now, setNow] = useState<number | null>(null);

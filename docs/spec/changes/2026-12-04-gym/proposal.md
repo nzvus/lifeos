@@ -768,3 +768,30 @@ old `Cube` stays as the day's fallback (a sessione whose serie cannot be read) a
 His words whole in BACKLOG W-162 («Vorrei un qualche indice standard… vanno valutate anche in base allo
 storico, ma anche rispetto agli standard»). Here: Q-443 (a) and Q-442 (a) built (delta TR-21 round 2,
 TR-63), Q-444 (a) not now; the pace's fixed band is Q-445; the rule for every voto is Q-446 (MOD-43).
+
+## Round 21 — the pausa's end when the app is hidden: a push (W-132, Q-555 (a)), 16 Dec
+
+His words (W-132, 5 Dec): «quando metto in background l'app, le cose sonore del timer non si sentono»;
+16 Dec: «se sto in una altra app, il suono del timer non viene riprodotto» (the third time: built
+ahead of the order). Q-555 (a), his «yc» of 16 Dec: «a real notification from the server … push keys
+(a new secret on Vercel) and a timed send». Q-554 (a) took the silent sound away the same day.
+
+**The plan (cheap choices, decided here):**
+- **No table, no migration.** The phone holds its push subscription; each rest sends it with the wait
+  (`POST /api/pausa {sub, inMs, endAt}`, the session's owner only). The server answers at once and,
+  after (`next/server` `after`), waits `inMs` and sends one push (`web-push`, TTL 60 s, high urgency).
+  `inMs` is the phone's own count, so the two clocks never need to agree. At most 290 s (the
+  function's 300 s); a longer pausa has no push and is told on return, as today.
+- **The service worker decides to ring** (`public/sw.js`): the page keeps the running rest's end and
+  whether it is on screen in a small cache entry; a push whose end is not the current one (the next
+  set started, − / + moved it) or that comes while the page is on screen is shown silent and closed
+  at once (a push must show a notification); otherwise «Pausa finita» with sound and buzz; a tap
+  opens the gym.
+- **The keys:** a VAPID pair made on his PC into `~/.config/lifeos/vapid.json`; the public half is
+  public by design and lives in the code (`push-key.ts`); the private half is one Vercel variable,
+  `VAPID_PRIVATE_KEY`, added by him (the CLI is not on this PC). Without it the route does nothing.
+- **Asked once:** the phone's «Consenti notifiche» comes at his first tap in a live sessione.
+- Only to the known push services' hosts (FCM, Mozilla, Apple, Windows): the route never posts to
+  any other address.
+**Tried:** by him at the gym — in another app and with the screen off; the pausa moved with − / +;
+the next set started early (no ring).
