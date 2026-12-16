@@ -482,15 +482,15 @@ open changes' tasks stay as their folders say.
   **Seen 14 Dec (ap):** #575 merged (8f1bb0ce, 16:38 UTC), `migrate.yml` in main; production's `/api/health` «database ok» on 8f1bb0ce; the backup run by hand (run 49338485473): artifact `db-backup-prod-49338485473`, 806.052 bytes (the last `v2` one: 789.026, 13 Dec). Step 2 archived the same day. Environment `v2` still holds its old secret (5 Dec); no job reads it (`grep environment: .github/workflows`: `prod` ×2).
   **Yours:** after #575's merge and the first backup on `prod`, the GitHub environment `v2` deleted by your command (Claude gives it). **The command:** `gh api -X DELETE repos/nzvus/lifeos/environments/v2` (it cannot be undone; remaking it = a new environment and its secret from `~/.config/lifeos/prod-url`). Closes when: `migrate.yml` is in main, a `db-backup-prod-…` artifact is seen and `v2` is gone.
 - **C1, C2** (W-104's review, 4 Dec): Cable triceps pushdown 40 × 10 on 8 Nov, then 30 on 16 Nov; Overhead cable triceps 40 × 13 on 25 Nov, 35 × 10 on 2 Dec — a slip or another station? Asked when the gym screen's round is shown.
-  **Yours:** for each of the two, «slip» or «another station». Closes when: both answered.
+  **Yours:** for each of the two, «slip» or «another station». Closes when: both answered. **Asked 16 Dec** (triage, whole in the reply; no reply by 23 Dec → Done as «not seen»).
 - **Alzate laterali, three ways** (gym study step 1, 4 Dec; asked again here): stored «20 totale» (10, 15 Oct), «10 totale» (19, 24 Oct), «20 per manubrio» (28 Nov, 2 Dec) — which is right is his to say (memory read-load-text-before-slip: his rack is read first). Asked with C1, C2.
-  **Yours:** which of the three is how you count it. Closes when: answered (the old entries are then read that way).
+  **Yours:** which of the three is how you count it. Closes when: answered (the old entries are then read that way). **Asked 16 Dec** (triage, whole in the reply; no reply by 23 Dec → Done as «not seen»).
 - **His delete list** (4 Dec): the numbers on `LIFEOS/review/2026-12-04/disusati/index.html`.
-  **Yours:** open that page, write the numbers to delete. Closes when: the list is given (Claude deletes, after a dump).
+  **Yours:** open that page, write the numbers to delete. Closes when: the list is given (Claude deletes, after a dump). **Asked 16 Dec** (triage, whole in the reply; no reply by 23 Dec → Done as «not seen»). The page `disusati/index.html` is no longer in that folder (16 Dec: only its scripts and photos); remade from `list.py` if he wants it.
 - **Capsula Lavazza and Tahina** (4 Dec, W-77): on no receipt — another shop's receipt, or their price typed on their confezione. The letters A–L: written by 0013 where they name an existing confezione (A, C, G, I, J, L); F not answered.
-  **Yours:** type each one's price on its confezione in the app, or put its receipt on Syncthing. Closes when: both prices are in an export.
+  **Yours:** type each one's price on its confezione in the app, or put its receipt on Syncthing. Closes when: both prices are in an export. **Asked 16 Dec** (triage, whole in the reply; no reply by 23 Dec → Done as «not seen»).
 - **Three labels' grams** (4 Dec, W-78 B, H, K; PRD-22: a price needs its confezione's size): the Lidl «Tonno naturale MSC» can (1,49 €: drained grams), the «Savoiardi XXL» (1,59 €), the Esselunga «Pesto genovese» (2,24 €). Each becomes a confezione with its price in a later migration; written on the label, or typed on the confezione in the app.
-  **Yours:** type each label's grams on its confezione in the app. Closes when: the three are in an export.
+  **Yours:** type each label's grams on its confezione in the app. Closes when: the three are in an export. **Asked 16 Dec** (triage, whole in the reply; no reply by 23 Dec → Done as «not seen»).
 
 ## Decided by Claude
 
