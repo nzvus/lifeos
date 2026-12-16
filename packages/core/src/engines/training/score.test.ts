@@ -48,6 +48,20 @@ describe("a session's parts for the session score", () => {
     expect(parts.holding).toBe(1);
   });
 
+  it("RIR 0 with the reps inside the range is in the band (Q-553 (a), TR-32)", () => {
+    // his 16 Dec chest press: 11 · 10 · 7 at 65 kg, RIR 0 on the last; the guide's range 6–10
+    const press = (last: number): ScoredExercise => ({
+      ...bench,
+      range: [6, 10],
+      done: [w(11), w(10), w(last, 0)],
+    });
+    expect(sessionParts([press(7)]).effort).toBe(1);
+    // under the range, RIR 0 stays one outside the band of 1–3 (tolerance 2)
+    expect(sessionParts([press(5)]).effort).toBeCloseTo(0.5, 5);
+    // no range known: as before
+    expect(sessionParts([{ ...press(7), range: null }]).effort).toBeCloseTo(0.5, 5);
+  });
+
   it("holding (tenuta, Q-170 (a)): the reps' drop at one load, per side, 0 at 50 %", () => {
     const at = (reps: number, loadKg: string, side: string | null = null) => ({
       reps,

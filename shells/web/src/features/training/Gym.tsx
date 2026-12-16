@@ -52,7 +52,7 @@ import { asInput, forecastReps, nextSet, partIndex, partKey, planAim } from "./g
 import { afterSet, recallSet, rememberSet, restAfterLast, workDone } from "./gym-parts";
 import { askedSteps, footCounts, usePairSteps, useSets, type AskStep } from "./gym-tiles";
 import { timed } from "./present";
-import { signal, useAwake, useKeepAlive, useNow, useSide } from "./use-gym";
+import { signal, useAwake, useNow, useSide } from "./use-gym";
 import { usePoi } from "./use-poi";
 import { flownSet, shownCube, useRir, whoseRir } from "./use-rir";
 import type { DoneSet, GymActions, GymExercise, Phase, Sides } from "./gym-types";
@@ -380,8 +380,7 @@ export function Gym({
     run(via);
     // the clock drives it: only the instant matters
   }, [via]);
-  const alive = useKeepAlive(live, phase, elapsed);
-  useSide(phase, elapsed, undefined, alive);
+  useSide(phase, elapsed, undefined);
   const side = sideStage(!!x?.unilateral, phase.kind, firstFrom.current !== null);
 
   // − / +: the next set's numbers stay on the phone until it is done; a saved one's go to

@@ -44,6 +44,8 @@ export type ExerciseSettings = {
 export type ExerciseAdvice = {
   proposed: ProposedSet[];
   role: Role;
+  /** The guide's working reps, for the effort mark (Q-553 (a)); null when unknown. */
+  range: readonly [number, number] | null;
   restS: number;
   restSource: RestSource | "set";
   /** Seconds the last sessions moved the rest by (+30, −15, 0). */
@@ -226,6 +228,7 @@ export function adviseExercise(p: {
   return {
     proposed,
     role,
+    range: range ?? null,
     restS,
     restSource: p.settings?.restS !== undefined ? "set" : learnt.source,
     restChange: p.settings?.restS !== undefined ? 0 : adapted.change,
