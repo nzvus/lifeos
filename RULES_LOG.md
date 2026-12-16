@@ -5,6 +5,7 @@ Where CLAUDE.md, a rule file (`.claude/rules/`), a skill or a guard misled Claud
 Entry, one line: `- YYYY-MM-DD · <CLAUDE.md|rule|skill|guard> · <what went wrong or was repeated> · evidence: <his words, a review finding, a failed check> · idea: <possible fix>`
 
 ## Open
+- 2026-12-16 · skill `triage` step «formalized» · six new Ready items failed `backlog-check.py` («Ready, no **Left:** line») after the edit: the skill names the W-nn shape but not its required **Left:** line · evidence: the check run before commit e119d4da, fixed in it · idea: one clause in «Kinds»: a W-nn ends with a **Left:** line (what is left, where)
 
 ## Applied
 - 2026-12-15 · skill `autopilot` step 3 («the boss checks it itself»: commits, diff stat, check.py, tests) · 6a's worker reported `npm run lint` green; the push guard then found 3 Italian names in its new test (`rename/left.ts --check`): the boss's checks hold no lint, so the worker's word was taken · evidence: the pre-push block, fixed in f50444f2 · idea: add `npm run lint` (or the guard's whole-repo parts) to step 3's boss checks · change (2026-12-15 /tune-rules, his «yc»): no skill line (fleet P-036: a check only Claude remembers is none); the post-edit hook runs `left.ts --check` after eslint on every code edit (1 s), for Claude and every worker; `left.ts` reads untracked files too (a new file was unseen until its commit). Measured: fails on f50444f2~1 (3 names) and 7bf01da8 (326 > 324), passes on their fixes and HEAD (0, 324); a probe file with Italian names blocked, an English one passed
