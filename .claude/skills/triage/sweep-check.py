@@ -41,7 +41,11 @@ rev = sys.argv[1] if len(sys.argv) > 1 else "HEAD"
 old = subprocess.run(["git", "show", f"{rev}:{REL}"], capture_output=True, text=True, cwd=ROOT, check=True).stdout
 new = (ROOT / REL).read_text(encoding="utf-8")
 CH = ROOT / "docs/spec/changes"
-done = "".join(p.read_text(encoding="utf-8") for p in sorted(CH.glob("archive/BACKLOG-done-*.md")))
+# two archives: a sweep's own file, and `backlog-check.py --archive`'s BACKLOG_ARCHIVE.md (W-174)
+done = "".join(
+    p.read_text(encoding="utf-8")
+    for p in [*sorted(CH.glob("archive/BACKLOG-done-*.md")), *CH.glob("BACKLOG_ARCHIVE.md")]
+)
 around = new + done + "".join(p.read_text(encoding="utf-8") for p in CH.glob("*/proposal.md"))
 
 old_heads, new_heads = heads(old), heads(new)
