@@ -16,6 +16,10 @@ defects of today's pieces (**done 13 Dec**: toasts on `<body>`, the rest measure
 door · 6 the app holds his data · 7 Oggi in the app · 8 il tempo zoomed out + the one migration ·
 9 the rest · 10 the server to its routes · 11 the phone shell · 12 kit and use · 13 spec and process.
 The macro sessions' items are done inside the step their «Sweep 13 Dec» line names (BACKLOG).
+**Next (Q-571 (a), his «ap yc» 18 Dec; the review of 17 Dec, §3 option B):** steps 6 and 7 for one job
+only — acqua — end to end on his S22, before step 5 whole: the local store, the outbox, the sync, the
+tap on Oggi; the read door grows only by what that slice reads. The path stops there if the tap is not
+near its bound or the two databases do not stay equal. Undo: delete this paragraph (step 5 is next again).
 
 ## Before: one category end to end (decided 2026-11-29, his «yc» on Q-82…Q-87) — replaced 13 Dec by the path above
 The whole review he asked (W-20; `LIFEOS/review/2026-11-29/review/index.html`): the goals,

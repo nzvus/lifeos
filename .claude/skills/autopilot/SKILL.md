@@ -35,7 +35,7 @@ What is open:
    text (his 29 Nov, W-26: «Continui a fare queste modifiche ma sono insensate»). Defects the
    critic pass named on a photo he saw come before new work (his 27 Nov: «non era il
    momento… avresti dovuto fare altro»).
-3. **Who does each job** (fleet P-090, his «yc» 15 Dec; a trial of 3 runs, W-203). This chat is
+3. **Who does each job** (fleet P-090, his «yc» 15 Dec; kept after W-203's trial: fleet's review of 17 Dec, «holds here»). This chat is
    the **boss**: it reads step 1's common files once, makes the plan, and alone writes his words
    into the proposal, records, pushes, keeps the PR, runs `/tune-rules` and writes the report.
    - A **big job** (an open topic by «Read first», code in more than one file, or a UI change) goes
@@ -45,7 +45,8 @@ What is open:
      decided change in one file, a backlog line, a red CI with its error) stays inline.
    - **The brief** (the worker sees nothing of this chat; CLAUDE.md and the hooks it loads
      itself): the job's text whole (W-nn, Q-nn, the task), the IDs it rests on, step 1's «for each
-     job» reading rule and step 2's stale-job check, its checks (`vitest related` + `typecheck`
+     job» reading rule and step 2's stale-job check, «count this brief's premises again (a
+     line, a count, a pattern) before you build on one» (run 4: 6 of 32 were not writes), its checks (`vitest related` + `typecheck`
      in each touched workspace, `check.py`; a UI change `verify`, photos made but not opened), and
      its limits: commit on this branch, never push, never a PR, never his data, a migration, a
      delete git cannot undo, or a setup file (`.claude/`, CLAUDE.md, `scripts/hooks/`) unless the
@@ -56,7 +57,7 @@ What is open:
      the backlog move; photos (paths).
    - **The boss checks it itself**, not from the summary: the commits exist (`git log`),
      `git diff --stat <before>..HEAD` names the same files, `check.py` 0 ERROR, the tests it ran
-     pass here again, nothing deleted outside the brief. Then the decisions go under «Decided by
+     pass here again (`scripts/*.test.mjs` are vitest files: `npx vitest run`, never `node --test`), nothing deleted outside the brief. Then the decisions go under «Decided by
      Claude», the questions become Q-nn, the item moves. A failed check: one fresh worker with
      the error message, then stop the run (fleet P-034).
 4. **Decide like `yc`**: a detail the spec already implies — decide it, write «decided by Claude»
@@ -74,7 +75,7 @@ What is open:
    «Done» with the date and where they went. «Waiting for you» holds only what `ap` could not or
    must not do alone (a test on his phone, a login): never «merge PR #n» (his 24 Nov).
 7. **End**: photos he should see opened in his browser (`verify` step 6, few photos: memory
-   fewer-photos); the handoff rewritten; one report: what was built, the PR, his next step, and W-203's line (jobs by a worker and inline, commits, retries, failed checks), also written under W-203.
+   fewer-photos); the handoff rewritten; one report: what was built, the PR, his next step, and the run's count (jobs by a worker and inline, commits, retries, failed checks), also in the run's line under «Decided by Claude» (fleet rereads the cost a commit on 2027-01-17: over 1,5 times inline with no fewer failed checks means back to inline).
 
 Last step, always: if a rule here or in CLAUDE.md misled you, one line under «Open» in
 `RULES_LOG.md` (format at its top). Nothing went wrong = write nothing.

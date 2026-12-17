@@ -67,5 +67,22 @@ The desktop half **passed 13 Dec** (step 0; BACKLOG W-187 «Step 0»): a start 2
 - Undo: before step 6, write another letter on Q-533; after, revert the steps one by one (git); no
   data moves until step 8's migration.
 
+## Amended 18 Dec: the outbox carries rows, not commands (Q-570 (a), his «yc»)
+The review of 17 Dec (finding 3) counted that a command run again does not give the same rows: of 59
+inserts through the Writer 11 take the id the command carries, the others get it from the database, and
+`created_at`/`updated_at` come from each database's clock. So option A's «one server route replays the
+commands through the same `core` door» is replaced: every verb writes on the device and adds **the rows
+it changed, as the door recorded them (before and after)**, to the outbox in the same transaction; the
+route stores those rows on Neon after checking each is the owner's (a device + change id makes a repeat
+harmless) and answers what changed since the device's mark. The two databases are then equal by
+construction — the same ids, the same dates — and the random-input test (losses, repeats, reorders)
+still holds it.
+- Loses: the server no longer checks a write's rules a second time; it checks the owner. One person,
+  his own data.
+- Spared: 48 inserts and the two date columns changed so that a command could carry them (option b).
+- Not decided here: the `command` each verb still answers (0 readers, finding 7) stays until step 6
+  says whether anything reads it.
+- Undo: before step 6 builds on it, «Q-570 b» and `git revert` of this section.
+
 ## What I learned
 <!-- developer: write 1–3 sentences in your own words -->
