@@ -14,6 +14,40 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
 
+- **W-208** *(his 15 Dec evening, chat, on Q-547; verbatim in the same §; session 4 the model of a pasto — joins W-159, MOD-23, ADR-0065, Q-383, Q-547)* «il porridge … apre una questione che riguarda le ricette … invece di creare centomila versioni della stessa, facciamo le ricette o le varianti della stessa ricetta. Non so come gerarchizzarle … non voglio avere tremila ricette di un unico pasto … quali nomi dare a cosa, quali livelli gerarchici … se aggiungi ingredienti diversi … un tipo di ricetta. Se modifichi solo leggermente qualcosa … una variante … O magari facciamo semplicemente tutte ricette».
+  **Read as (Claude):** a model question (rule 1): how a meal saved, a recipe and a variant relate, their names and levels; MOD-23 (parents and children) is the closest today. A study on his export (how many saved meals differ only by amounts), then 2–3 options with his pick.
+  **Studied 17 Dec (`ap`, a Fable worker, 3ebeabe3):** change `2026-12-17-recipes` at stop A (proposal: the counts on his 16 Dec export, three options); the picture on his 16 Dec, blocks A–G: `~/Projects/LIFEOS/review/2026-12-17/recipes/picture.html`; the counts `counts.md` beside it. Counted: 86 saved meals (21 live); 0 live pairs differ only by amounts; the porridge is 104 voci in 14 sets of foods on 4 saved meals; 148–210 of 326 voci from a saved meal were changed on the day. **Left:** his answer to Q-565, then Q-566…Q-569 (each says what it waits for).
+- **Q-565** *(the model; rule 1. **Rests on:** premises 2, 4, 6, 7, 8; `family.ts`,
+  `definitions.ts`; the picture)* **How do we keep the different ways you make one dish?** Today
+  your porridge is 2 saved meals but you logged it in 14 different sets of foods; the other ways
+  are changed by hand each day, or saved as «Ragù (2)». (a) Everything stays a saved meal, one
+  beside the other; only the «(2)» name goes. (b) **recommended:** a saved meal has **ricette**
+  under one name, as an ingredient has brands: one row «Porridge proteico», its ricette as chips,
+  the most used one shown; nothing changes for a meal made one way. (c) Two steps: other foods =
+  another ricetta, a small change = a **variante** under it that stores only what differs (this
+  brings back the «variante» you had removed on 27 Nov). Look at blocks C, D, E of the picture.
+  Answer «Q-565 a», «b», «c», or «yc» for (b). Undo: write another letter; nothing is built.
+- **Q-566** *(a word, `product.md` §3; only after Q-565 (b) or (c). **Rests on:** premise 12)_
+  **What do we call one way of making a dish?** (a) **recommended:** «ricetta» — your own word on
+  7 and 11 Dec, and the spec already says it; the dish stays «pasto salvato». (b) «variante». (c)
+  «versione». «Porzione» is not offered: it already names the voto's criterion and the × n.
+  Answer «Q-566 a/b/c».
+- **Q-567** *(a model, your doubt of 7 Dec; only after Q-565 (b). **Rests on:** FD-02, ADR-0068)_
+  **Which voto does a dish with several ricette show in the Elenco?** (a) **recommended:** the
+  mean of its ricette weighted by how often you log each, as an ingredient reads its brands. (b)
+  the most used ricetta's voto. Answer «Q-567 a/b».
+- **Q-568** *(replaces Q-547; only after Q-565. **Rests on:** premise 11, `to-library.ts`)_
+  **You changed a meal on the day and tap «Nell'Elenco»: what is saved?** (a) **recommended:** it
+  asks once, two tiles: «this ricetta» (its lines become the day's) or «a new ricetta» of the same
+  dish; a meal held inside is let go only in the one you save. (b) Always a new ricetta. (c)
+  Always this one (today's way; refused when a meal inside lost a food — 19 of your voci). Answer
+  «Q-568 a/b/c». Drawn as photos before it is built.
+- **Q-569** *(your data; only after Q-565 (b). **Rests on:** premises 8, 9; the SQL shape above)_
+  **Your existing families: who joins them?** (a) **recommended:** you, one at a time, from the
+  box («È una ricetta di…»): gelato (8 meals), porridge (4), gnocchi (5) — you choose what is the
+  same dish. (b) A job you run once, from a list Claude proposes and you tick first, tried on your
+  export before. Answer «Q-569 a/b».
+
 
 ## Ready, in order
 
@@ -21,9 +55,6 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
   **Refused 15 Dec:** «Nell'Elenco» as a word key (task 7b, `features/day/entry-acts.ts`); left as built until the study, an icon then.
   **Read as (Claude):** a study first, then a change: every box, page and action row drawn from the registry and the verbs' table (one component per job, each type a declaration), the front end's twin of step 4; reach and visibility counted per action (where it is, taps to it), on both sides; each slice with its floor rows (speed, bytes, reads) never worse. Start: a map of today's screens and pieces against the types (the review's input), by Fable.
   **Left:** the study (reading list, the map, options) — Thursday, Fable.
-- **W-208** *(his 15 Dec evening, chat, on Q-547; verbatim in the same §; session 4 the model of a pasto — joins W-159, MOD-23, ADR-0065, Q-383, Q-547)* «il porridge … apre una questione che riguarda le ricette … invece di creare centomila versioni della stessa, facciamo le ricette o le varianti della stessa ricetta. Non so come gerarchizzarle … non voglio avere tremila ricette di un unico pasto … quali nomi dare a cosa, quali livelli gerarchici … se aggiungi ingredienti diversi … un tipo di ricetta. Se modifichi solo leggermente qualcosa … una variante … O magari facciamo semplicemente tutte ricette».
-  **Read as (Claude):** a model question (rule 1): how a meal saved, a recipe and a variant relate, their names and levels; MOD-23 (parents and children) is the closest today. A study on his export (how many saved meals differ only by amounts), then 2–3 options with his pick.
-  **Left:** the study — Thursday, Fable, after W-207's map.
 
 **The macro sessions** (his 4 Dec, W-75: «macro sessioni che riguardano tanti piccoli cambiamenti ma su zone comuni»; rewritten whole by each `/triage tutto`, last 10 Dec). One row = one zone = one change when it starts. The numbers are the zones' names and never change; **«Order now»** is the order of work. It keeps his orders: the gym first (his 5 Dec night, W-149: «prima voglio passare alla palestra… vanno assolutamente aggiustate»), W-149's defects after it («penso dopo a questa roba»), the cleanup's table before more of its slices (his 5 Dec evening, W-122), the Piano after sessions 6–8 (Q-136 (a)). **Moved by this sweep, each with its reason:** session 3 was closed on 4 Dec and is open again as round 2, third — his inbox of 6 Dec holds two defects of pieces built this week and takes away a row built on 5 Dec; the day's card (6) falls behind the edit engine (12), the cleanup (8) and the dock (4), because all three are begun and he answered their questions on 5 Dec, while the card's study has not started. **The 10 Dec sweep moved nothing:** his 7–9 Dec inbox adds items to sessions 3, 4, 6, 7, 8, 11, 12 and 13 in the order already given; one move asked and taken by his «yc» the same day: **Q-424 (a)** — one `/audit` of the 4–5 Dec builds is second in the order, with W-149's and W-153's defects in its run.
 
@@ -581,6 +612,7 @@ open changes' tasks stay as their folders say.
   (a) **recommended:** let the held meal go: its foods become this meal's own lines at the voce's amounts (as Q-447 does for an archived parent); the link can be offered again later. (b) Change the held meal itself (milk 300 → 270), which also changes every other meal that holds it. (c) Keep refusing.
   **Rests on:** the local run on your 3 Dec (`LIFEOS/review/2026-12-15/door7b/`), `core/food/to-library.ts` (the `kin` refusal), your export of 14 Dec (26 voci holding a meal). Answer here: «Q-547 a».
   **Parked 15 Dec: Q-547** — his answer opens recipes and their variants: W-208.
+  **Recounted 17 Dec (W-208's study, premise 11):** on his 14 and 16 Dec exports the porridge voce holds no meal (its parent, archived 5 Dec, was let go by Q-447's rule); voci whose meal holds another: 16 of 317 on 14 Dec, 19 of 326 on 16 Dec — the «26» came from the older local copy, not his export. Q-568 replaces this question.
 - **Q-548** *(change `2026-12-15-write-door`, task 7b's verdict, 15 Dec, ap — your «yc»: small = path proven, else stop and rethink before step 5)* **The trial: the door side is small, the screen side is not.** «Nell'Elenco» took 32 minutes: the verb 1 file (283 lines) on verbs that already existed, «Annulla» and the tests with no new code; but the button crossed 6 web files, each wired by hand (an action, its type, a prop, the toast, the key, the words). Before step 5:
   (a) **recommended:** one generic door action on the server, and the voce's actions row drawn from the verbs' table (`actionsOf(type)`, its words from i18n by action), so a new verb costs its core file and one word. (b) Keep wiring each action by hand.
   **Rests on:** `git show --stat 8172d274` (17 files, +824; web 61 lines in 6 files), tasks.md 7b «Built». Answer here: «Q-548 a».
