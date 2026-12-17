@@ -115,7 +115,8 @@ export class Writer {
 
   /**
    * Inserts the row, or on a conflict of `target` (the primary key unless named: a unique
-   * index) sets `set` — an SQL value may read the row.
+   * index) sets `set` — an SQL value may read the row. Only the owner's row is set: a key held
+   * by another owner's row throws, and the door's transaction leaves nothing.
    */
   async put<T extends OwnedTable>(
     table: T,
@@ -131,8 +132,15 @@ export class Writer {
     const [after] = (await this.db
       .insert(table)
       .values(own as T["$inferInsert"])
-      .onConflictDoUpdate({ target: keys.map((k) => cols[k]!), set: set as never })
+      .onConflictDoUpdate({
+        target: keys.map((k) => cols[k]!),
+        set: set as never,
+        setWhere: ownedBy(table, this.owner),
+      })
       .returning()) as T["$inferSelect"][];
+    // the key is taken by a row that is not the owner's: nothing was set, the verb stops
+    if (!after)
+      throw new Error(`put: ${getTableConfig(table).name}, a row of another owner`);
     this.note(table, before, [after as Row]);
     return after!;
   }

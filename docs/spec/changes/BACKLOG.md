@@ -14,16 +14,112 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
 
-
-## Ready, in order
-
 - **W-207** *(his 15 Dec evening, chat; verbatim, whole in change `2026-12-15-write-door` proposal «His words, 15 Dec evening»; a pattern, the whole app — joins W-178 (the refactor), W-122, W-74, W-121, Q-548 (a), PRD-53, MOD-01; for Fable from Thursday)* «anche frontend va fatta questa informazione, cioè uniformità, conformità … astrarre tutto, accomunare tutto il codice … sin dall'inizio con le schede dei tipi … non avere 50 tipi diversi … io mi riferisco a tutto quanto … forse non coglievi la profondità del cambiamento … adesso è arrivato il momento di uniformare veramente … sono poco uniformi ma sono carini». Also: «uno studio di osservabilità e raggiungibilità delle funzionalità … da ambi i lati»; «non abbia modificato la velocità e la complessità spaziale … Parametri funzionali e non funzionali … in parallelo»; «Comunque no, non mi piacciono per niente quei tasti … devi usare banalmente un'icona».
   **Refused 15 Dec:** «Nell'Elenco» as a word key (task 7b, `features/day/entry-acts.ts`); left as built until the study, an icon then.
   **Read as (Claude):** a study first, then a change: every box, page and action row drawn from the registry and the verbs' table (one component per job, each type a declaration), the front end's twin of step 4; reach and visibility counted per action (where it is, taps to it), on both sides; each slice with its floor rows (speed, bytes, reads) never worse. Start: a map of today's screens and pieces against the types (the review's input), by Fable.
-  **Left:** the study (reading list, the map, options) — Thursday, Fable.
+  **Studied 17 Dec (`ap`, a Fable worker, 7fdd5b58, 4d3d981d):** change `2026-12-17-front-uniform` at stop A (its proposal: § «The map», § «Options»); tables in `~/Projects/LIFEOS/review/2026-12-17/front-uniform/` (`reach.tsv`, 229 rows). Counted: pages 35 of 35 (6 current, 24 obsolete); door verbs 80 of 80 (58 on a current page, 16 only behind an obsolete one, 6 with no door); type × action rows 229 of 229 (70 seen on a current screen, 58 not seen — 7 of 19 entry types have no entry in the local data —, 38 only on an obsolete page, 14 no door, 49 away); 8 hands decide a box's keys and 1 reads the verbs' table, for 1 key; floors 38 of 156 measured, 0 at the bound. **The finding:** the look is already close to one (all 8 box callers draw through kit `PlanBox`; the actions row last in 103 of 104 readings); what is not uniform is who decides the keys. **Left:** his answers to Q-559…Q-562; «Nell'Elenco» becomes an icon in the round that draws the row (W-156).
+- **Q-559** *(how far and when; rule 1: a pattern, the path's order. **Rests on:** § 4 — 8 hands
+  decide a box's keys, 1 reads the verbs' table for 1 key; § 5 — 7 caller files, 4.110 lines; the
+  path's steps 7, 9, 12)* The front end made uniform: (a) **recommended:** in the path's order —
+  now only the keys of every box from the verbs' table (one slice, before step 5); Oggi's boxes
+  as one declaration in step 7, the Elenco's in step 9, the looks in step 12; a script holds the
+  counts so they only fall · (b) the current screens whole now, as a step of its own before step
+  5 (several sessions; some props change again in steps 7 and 9) · (c) everything now, the
+  obsolete pages too (they would be built twice). Answer «Q-559 a/b/c».
+- **Q-560** *(the gaps on your screens; rule 1: what each type can do. **Rests on:** § 3 F3, F5,
+  F6, F7, read on the open boxes — 66 readings on Oggi, 26 boxes in the Elenco)* Today a pasto, an assunzione, a
+  sessione and an uscita have no note key (6 other types have it); a scheda shows none of its
+  four actions; «Parti da» is on no current screen for 7 types; a deleted voce comes back only
+  from the old bin page. (a) **recommended:** close them all by the table — every type shows
+  every action its row says, in the same place; each one that changes what you see is drawn
+  first as a round · (b) only the ones you name (write which) · (c) none now: with each place's
+  step. Answer «Q-560 a/b/c».
+- **Q-561** *(un-confirm, one place; a look on one piece, so a round follows your answer.
+  **Rests on:** § 3 F1 — the band's tick tile on a pasto (`k-mtile k-tick`), the row's tick icon
+  on 10 other types (`EntryRow.tsx` 720–727), both pieces you have seen; your W-121 «conferma e
+  tolta conferma», twice)* A done thing goes back to previsto from two different places. (a)
+  **recommended:** one place for every type — the actions row's tick, the pasto's band tile goes
+  (drawn first on a pasto, an assunzione and a pesata) · (b) the other way: every type gets the
+  pasto's band tile · (c) leave both. Answer «Q-561 a/b/c».
+- **Q-562** *(the doors only an old page has; rule 1: the order. **Rests on:** § 3 — 38 rows of
+  the table have their only door on an obsolete page: restore 16, «Parti da» 7, archive 5, the
+  settings, a goal, the doppioni)* (a) **recommended:** they wait for the path — each old page's
+  jobs move into the current places in steps 8–9, each door counted before its page goes · (b)
+  bring forward now the ones you use (write which: e.g. the bin of deleted voci, «Parti da»).
+  Answer «Q-562 a/b».
+No question on the icons: W-156 is your rule already («dovrebbe essere una regola»); «Nell'Elenco»
+becomes an icon in the round that draws the row (the icons' sheet first, design.md 3).
+
+- **The review of sessions 75–84** *(his ask of 15 Dec evening: «una code review, una review, una retro delle sessioni che abbiamo fatto fino adesso»; done 17 Dec by a Fable worker, 3ab96775: `docs/spec/changes/archive/2026-12-13-rethink/review-2026-12-17.md`, 233 lines; tables in `~/Projects/LIFEOS/review/2026-12-17/retro/`)* **The verdict, in its words:** not paying off yet — after three days and about 4.200 model calls the code is 0,3 % larger (115.585 → 116.005 lines, target 57.792), 0 of 38 measured floor rows at the bound, writes about a fifth dearer (178 → 213 statements on the 26 calls measured); by the path's own plan every gain he asked for is in steps 6–10; nothing found says «redo it». Steps 0, 1, 1b met; 2, 3, 4 partly. **Findings:** 1 (`Writer.put` could set another owner's row; no screen reached it) **fixed 17 Dec, 75a16046, with a test seen red then green**; 2 is Q-572; 3 is Q-570; 4–10 in the file. **Owed to him:** the retro's interview, three questions at the review's end (never answered for him). **Its two workflow changes, proposed only (`/tune-rules`, after his word):** a target «X → Y» says, counted, what cannot leave before code; `floors.py` marks a measured row stale when its files changed since (the 37 rows measured on 13 Dec are all older than the door).
+- **Q-570 · What does a device send to the server: what you did, or the rows it wrote?** Today the
+  plan (ADR-0070) is «what you did» (the command), run again on the server.
+  - **(a) recommended: the rows.** The door already records every row before and after; the server
+    stores them after checking they are yours. The two sides are then equal by construction.
+    Loses: the server no longer checks a write's rules a second time (one person, his own data).
+  - (b) the commands, as planned: every row a verb makes gets its id and its dates from the
+    command — 48 inserts and the two date columns to change, then the «equal» test.
+  - **Rests on:** `w.add(` 59 sites, 11 with a given id; `db/schema/columns.ts:42–45`; `door.ts:65`.
+  - Answer «Q-570 a» or «b». Undo: before step 6, the other letter; it changes ADR-0070's text.
+- **Q-571 · Which step next?** (a) recommended: first close the review's two holes (finding 1
+  is fixed, finding 2 after Q-572) and answer Q-570, then build steps 6 and 7 for one job only
+  (acqua) end to end on your S22 — the read door grows only by what that slice reads; stop there
+  if the tap or the «two sides equal» test fails; (b) the path as planned: step 5 (the read door,
+  whole), then step 6; (c) stop the path at step 4 and do W-207 on today's server pages.
+  **Rests on:** §1 and §3. Answer «Q-571 a», «b» or «c». Undo: the ROADMAP's order, one line.
+- **Q-572 · «Annulla» right after you add something: gone for good, or in the bin?** Since 15 Dec
+  it is deleted, with anything written under it since (finding 2).
+  - **(a) recommended:** deleted, but refused («è cambiato») when something was added under it.
+  - (b) the bin, as before 15 Dec: you can take it back from Profilo › Cestino.
+  - **Rests on:** `writer.ts:163–179`; probe B. Answer «Q-572 a» or «b». Undo: git.
+- **Q-573** — folded into Q-559 on 17 Dec (the same choice, asked once: Q-559 (a) is its (a), Q-559 (b) its (b)); nothing to answer here.
+- **Q-574 · The door made writes about a fifth dearer. Spend a slice to take it back now?**
+  (a) recommended: yes, one slice — `drop` in one statement, a trial for `change` and `put`, the 26
+  calls and `saveSet` measured again, on Neon too; (b) leave it: in the app on the phone a
+  statement costs far less than a round trip.
+  **Rests on:** `retro/door-statements.txt` (178 → 213); `writer.ts:89–114`. Answer «Q-574 a»/«b».
+
 - **W-208** *(his 15 Dec evening, chat, on Q-547; verbatim in the same §; session 4 the model of a pasto — joins W-159, MOD-23, ADR-0065, Q-383, Q-547)* «il porridge … apre una questione che riguarda le ricette … invece di creare centomila versioni della stessa, facciamo le ricette o le varianti della stessa ricetta. Non so come gerarchizzarle … non voglio avere tremila ricette di un unico pasto … quali nomi dare a cosa, quali livelli gerarchici … se aggiungi ingredienti diversi … un tipo di ricetta. Se modifichi solo leggermente qualcosa … una variante … O magari facciamo semplicemente tutte ricette».
   **Read as (Claude):** a model question (rule 1): how a meal saved, a recipe and a variant relate, their names and levels; MOD-23 (parents and children) is the closest today. A study on his export (how many saved meals differ only by amounts), then 2–3 options with his pick.
-  **Left:** the study — Thursday, Fable, after W-207's map.
+  **Studied 17 Dec (`ap`, a Fable worker, 3ebeabe3):** change `2026-12-17-recipes` at stop A (proposal: the counts on his 16 Dec export, three options); the picture on his 16 Dec, blocks A–G: `~/Projects/LIFEOS/review/2026-12-17/recipes/picture.html`; the counts `counts.md` beside it. Counted: 86 saved meals (21 live); 0 live pairs differ only by amounts; the porridge is 104 voci in 14 sets of foods on 4 saved meals; 148–210 of 326 voci from a saved meal were changed on the day. **Left:** his answer to Q-565, then Q-566…Q-569 (each says what it waits for).
+- **Q-565** *(the model; rule 1. **Rests on:** premises 2, 4, 6, 7, 8; `family.ts`,
+  `definitions.ts`; the picture)* **How do we keep the different ways you make one dish?** Today
+  your porridge is 2 saved meals but you logged it in 14 different sets of foods; the other ways
+  are changed by hand each day, or saved as «Ragù (2)». (a) Everything stays a saved meal, one
+  beside the other; only the «(2)» name goes. (b) **recommended:** a saved meal has **ricette**
+  under one name, as an ingredient has brands: one row «Porridge proteico», its ricette as chips,
+  the most used one shown; nothing changes for a meal made one way. (c) Two steps: other foods =
+  another ricetta, a small change = a **variante** under it that stores only what differs (this
+  brings back the «variante» you had removed on 27 Nov). Look at blocks C, D, E of the picture.
+  Answer «Q-565 a», «b», «c», or «yc» for (b). Undo: write another letter; nothing is built.
+- **Q-566** *(a word, `product.md` §3; only after Q-565 (b) or (c). **Rests on:** premise 12)_
+  **What do we call one way of making a dish?** (a) **recommended:** «ricetta» — your own word on
+  7 and 11 Dec, and the spec already says it; the dish stays «pasto salvato». (b) «variante». (c)
+  «versione». «Porzione» is not offered: it already names the voto's criterion and the × n.
+  Answer «Q-566 a/b/c».
+- **Q-567** *(a model, your doubt of 7 Dec; only after Q-565 (b). **Rests on:** FD-02, ADR-0068)_
+  **Which voto does a dish with several ricette show in the Elenco?** (a) **recommended:** the
+  mean of its ricette weighted by how often you log each, as an ingredient reads its brands. (b)
+  the most used ricetta's voto. Answer «Q-567 a/b».
+- **Q-568** *(replaces Q-547; only after Q-565. **Rests on:** premise 11, `to-library.ts`)_
+  **You changed a meal on the day and tap «Nell'Elenco»: what is saved?** (a) **recommended:** it
+  asks once, two tiles: «this ricetta» (its lines become the day's) or «a new ricetta» of the same
+  dish; a meal held inside is let go only in the one you save. (b) Always a new ricetta. (c)
+  Always this one (today's way; refused when a meal inside lost a food — 19 of your voci). Answer
+  «Q-568 a/b/c». Drawn as photos before it is built.
+- **Q-569** *(your data; only after Q-565 (b). **Rests on:** premises 8, 9; the SQL shape above)_
+  **Your existing families: who joins them?** (a) **recommended:** you, one at a time, from the
+  box («È una ricetta di…»): gelato (8 meals), porridge (4), gnocchi (5) — you choose what is the
+  same dish. (b) A job you run once, from a list Claude proposes and you tick first, tried on your
+  export before. Answer «Q-569 a/b».
+
+
+## Ready, in order
+
+- **W-214** *(his 17 Dec evening, chat, on the run's report and Q-565; dictated, verbatim, whole; session 12 «Revisione di usabilità», a pattern, the whole app — joins W-207 (Q-559), W-208 (Q-565), W-74, W-121, W-127, W-200, rule-02 condense, VIS-70, VIS-90, VIS-110, the path's step 12)* «Non lo so, allora, non lo so perché ha senso che le ricette siano Allora, va anche qui va fatto uno studio di design migliore, cioè quando andremo a rifare il design, perché infatti, quindi, secondo me, prima di lavorare su qualcosa di concreto, dovremmo unificare anche il design, come abbiamo fatto per il backend, perché tipo va pensato anche il limite che abbiamo fatto con con i dotfile, lo studio quello là sui threshold, i range, i compromessi. Anche qui, quando va bene mettere le liste in orizzontale e quando in verticale? Tipo le ricette sono un qualcosa che hanno cose molto lunghe, sia il nome, sia il voto, può essere, sia le quantità. Insomma, dipende da cosa mostro, ma sicuramente non sono come le chip, che sono piccole e possono essere messe una accanto all'altra. Questo mi viene naturale da pensare. Ovviamente possiamo accorpare questo a tantissimi livelli e funzionalità, col tocco, con animazioni coerenti, minimizzazione, espansione, tutto in modo pervasivo. E già in parte viene messo nell'app. Poi, ovviamente, dobbiamo addensare, addensare, addensare l'informazione, la visualizzazione, le funzionalità. Questo sia nei menu dei dotfile, della barra, quindi, ma anche qui, anche nell'app di Lifos.»
+  **Read as (Claude):** (1) no pick on Q-565 yet: «non lo so»; (2) before anything concrete is built, the design is made uniform as the back end was — a study of its own: rules with thresholds, ranges and trade-offs, as his dotfiles study did (which one: not found by a grep of chezmoi's HANDOFF and BACKLOG for «threshold»; to find first, its method copied); (3) its first rule: when a list goes sideways and when down, by what its things hold — a ricetta is long (name, voto, amounts), not a chip, so Q-565 (b)'s «ricette as chips» is not approved as a look; (4) touch, one motion, minimise and expand, pervasive (VIS-70, VIS-90 already say part); (5) denser: information, drawing, functions (rule-02). The dotfiles half (the menus, the bar) sent whole to dotfiles' inbox, 17 Dec.
+  **What it moves:** Q-559 (a) put the looks last (step 12); his words put them before any build, so Q-559 and Q-565…Q-569 wait for this study; Q-570…Q-572 and Q-574 (the back end) do not.
+  **Left:** the study, next job, by a worker: the reading list (visual.md whole, patterns.md, design.md, `kit.css` tokens, W-207's map and `pieces.tsv`, the dotfiles study), each list and row of the current screens measured at 320/360 (what it holds, its width, sideways or down today), the rules as thresholds each with its premise, drawn on the real pieces as a round (design.md rule 1), then his pick. No build before it.
+
 
 **The macro sessions** (his 4 Dec, W-75: «macro sessioni che riguardano tanti piccoli cambiamenti ma su zone comuni»; rewritten whole by each `/triage tutto`, last 10 Dec). One row = one zone = one change when it starts. The numbers are the zones' names and never change; **«Order now»** is the order of work. It keeps his orders: the gym first (his 5 Dec night, W-149: «prima voglio passare alla palestra… vanno assolutamente aggiustate»), W-149's defects after it («penso dopo a questa roba»), the cleanup's table before more of its slices (his 5 Dec evening, W-122), the Piano after sessions 6–8 (Q-136 (a)). **Moved by this sweep, each with its reason:** session 3 was closed on 4 Dec and is open again as round 2, third — his inbox of 6 Dec holds two defects of pieces built this week and takes away a row built on 5 Dec; the day's card (6) falls behind the edit engine (12), the cleanup (8) and the dock (4), because all three are begun and he answered their questions on 5 Dec, while the card's study has not started. **The 10 Dec sweep moved nothing:** his 7–9 Dec inbox adds items to sessions 3, 4, 6, 7, 8, 11, 12 and 13 in the order already given; one move asked and taken by his «yc» the same day: **Q-424 (a)** — one `/audit` of the 4–5 Dec builds is second in the order, with W-149's and W-153's defects in its run.
 
@@ -39,7 +135,7 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 | 8 | **I vecchi moduli** | W-42 | steps 2–5 and 9 | — |
 | 9 | **Le stime e «Nell'Elenco»** | W-55 · W-56 | step 3 (a value is a band); steps 8–9 | — |
 | 10–11 | **Il Piano, Andamento e Obiettivi** | W-181 · W-154 | step 8 (il tempo), on step 5's reads | stop C |
-| 12 | **Revisione di usabilità** | W-148 · W-150 · W-200 · W-180 · W-145 · R-311 · W-133 · W-127 · W-121 · W-130 · W-74 · W-156 | step 1b (defects); step 4 (each type × each action); step 5 (parts, hours); step 12 (looks) | — |
+| 12 | **Revisione di usabilità** | W-214 · W-148 · W-150 · W-200 · W-180 · W-145 · R-311 · W-133 · W-127 · W-121 · W-130 · W-74 · W-156 | step 1b (defects); step 4 (each type × each action); step 5 (parts, hours); step 12 (looks) | — |
 | 13 | **Processo e test** | W-203 · W-204 · W-184 · W-174 · W-160 | step 13; W-203 at each `ap`; W-204 on each code commit; W-174 any time; W-160 in step 6 | — |
 
 **Order now:** the path's steps, 0 → 13 (one row each in the rethink proposal), after his word at
@@ -436,6 +532,8 @@ open changes' tasks stay as their folders say.
   **Run 2 (15 Dec, «ap», #578, step 4):** 4 jobs by a worker (opus: tasks 6b-1, 6b-2, 6b-3, 7; 0 retries), 1 inline (triage: W-205, W-206, Q-545) + 2 small inline (a rename fix, Q-546); 7 commits (5878ecaf, 20062ec7, c8c6faca, 7405303e, 21d573c3, 21937c46, 7d637c94); writes outside the door 42 → 32, task 6 and 7 ticked. Failed checks: 1, again the push guard's `left.ts`: 6b-1's worker said lint green, «panca» was left (c8c6faca) — briefs from then on said «lint LAST, after the final edit», and the 3 later workers came back clean. The boss caught one thing no check sees: 6b-3 puts the undo token (his rows) in a page address (Q-546).
   **Run 3 (15 Dec, «yc ap», #578):** 3 jobs by a worker (opus: task 7b, Q-545's fill, W-206's memories; 0 retries), 3 inline (Q-546 and Q-545 answered; W-205's check; its key fix); 8 commits (3b42ffff, 7bf01da8, 8172d274, 13a59d48, cd8c6855, 0e7704d4, aa2da2fd, b110512c, and W-206's close) + chezmoi 06abd7a. Failed checks: 1, caught by the 7b worker, not the boss: the boss's own W-205 files added 2 held keys (`left.ts --check` 326 > 324) — the boss ran eslint, prettier, tsc, tests but not `left.ts`: the boss's inline jobs need «lint LAST» too. Workers ran in the background while the boss worked inline on other files, each committing with `git commit -- <paths>`: no clash.
   **Run 4 (15 Dec, «yc ap», #578):** 1 job by a worker (opus: task 8, 0 retries, about 66 min, most of it the full replay), 0 inline but the boss's checks and records; 2 commits by the worker (73ee416c, ab743a0a) + the boss's record. Failed checks: 0. The boss ran `guards.test.mjs` with `node --test` first and read a false red (it is a vitest file): the boss's check list should say «vitest run» for `scripts/*.test.mjs`. The worker found that the count it was told to bring to 0 was partly not writes at all (6 of 32): a brief's premise counted by the boss with the same faulty regex.
+  **The count (17 Dec, `ap` run 5, inline; `fleet.py sessions --since 2026-12-15 --json lifeos`, each run's main turns read from its transcript):** 4 of 4 runs with step 3 counted (15 Dec 12:17, 14:00, 15:40, 18:02 UTC+1). **Main context a turn**, median: 111k, 138k, 170k, 120k (max 243k) against 218k (max 353k): fell in 4 of 4. **Usd weight** (workers included): 19,9 + 30,3 + 25,2 + 12,2 = 87,6; a run 21,9 against 20,6; a commit 3,50 (25 commits) against 1,90: rose; a job 4,38 (20 jobs: 12 by a worker, 8 inline), the 23 old runs have no count of jobs. **Failed checks:** 3 in 4 runs, each caught before the push (2 by the boss's guard, 1 by a worker); the old runs have no count, so «no fewer» is open. **A wrong decision missed by the boss:** none seen; one caught that no check sees (Q-546). So by «Drop it if»: 1 holds (context fell), 2 is not settled (dearer a commit, flat a run, failed checks not comparable), 3 holds. Sent to fleet's inbox 17 Dec; P-090's review decides. **Left:** fleet's word; until then step 3 stays.
+  **Run 5 (17 Dec, «yc ap», #590):** 3 jobs by a worker (Fable: W-207's study, W-208's study, the review of sessions 75–84), 2 inline (this count; the review's finding 1 fixed with a test); 8 commits (320fedb8, 3ebeabe3, 8f0b67c2, 3ab96775, 75a16046, 0a14787b, 7fdd5b58, 4d3d981d) + the boss's records. Retries: 0 for a failed check; 3 resumes after the 5-hour limit cut all three workers at once, nothing committed yet — three at once is three half jobs when the limit comes: one at a time, or a first commit early. Failed checks: 0. The boss checked each report against `git show --stat` and `check.py`, and read `writer.ts` itself before the fix; two workers asked the same question (Q-573 = Q-559): briefs that touch one topic should share one question.
 
 - **W-204** *(the inbox's place taken by a fleet rollout, 15 Dec, archlinux — fleet P-087, his «yc» there on «1a», 14 Dec, not his own words here; session 13 «Processo e test»; joins W-184 (2), the measure of W-178 (1))* The rule `.claude/rules/smallest-change.md` (from Ponytail's AGENTS.md, rewritten): before code, does it need to exist; this repo, then the standard library, then an installed package; no option nobody asked for; `shortcut:` for a limit left on purpose; risky logic keeps a test; the report says what was skipped.
   **Read as (Claude):** a trial on the next 20 code commits on main (files under `packages/`, `shells/`, `scripts/`), before any other repo takes the rule. W-178's own steps (a move, a refactor he asked for) are marked and counted apart.
@@ -483,6 +581,7 @@ open changes' tasks stay as their folders say.
 
 ## Decided by Claude
 
+- **17 Dec, «yc ap» run 5 (the studies; #590), each undone as said:** (1) the three workers ran on Fable, not the skill's opus, because his 15 Dec evening words give the studies and the review to Fable (undo: the next run's briefs say opus); (2) the three ran at once in the background, not one at a time, because they share no file — the 5-hour limit cut all three before a commit, each was resumed and told to commit part by part (undo: one at a time, as the skill says; the lesson is under W-203); (3) the review's finding 1 fixed inline, 75a16046: `Writer.put` sets only the owner's row and throws on another owner's key, because isolation at the data boundary is an invariant and no screen changes (undo: `git revert 75a16046`); findings 2 and 3 are his (Q-572, Q-570); (4) Q-573 folded into Q-559, the same choice asked by two workers (undo: the review's §4 still holds its text); (5) the review lives in the rethink's archive folder, no new root file (undo: `git mv`); (6) no fifth job: step 5 waits for Q-571, the handoff's owed gym items for Q-559…Q-561.
 - **15 Dec, «yc ap» run 4 (change `2026-12-15-write-door` task 8; #578), each undone by `git revert` of its commit:** (1) `condense.py` counts only database writes: 6 of the 32 were a Map's, Set's or hash's `.delete(`/`.update(` (19 of 19 dropped matches read), and raw SQL that writes now counts (73ee416c); (2) the export loader stays a writer by hand (plan line 2; no screen calls it, its undo is the dump; the 162 start never counted it), named once `LOADER`; (3) the old Piano's `plans/` 22 stay, gap open, because step 8 deletes it whole and an obsolete page is never patched; (4) the timing waits for Q-552. Writes outside the door 32 → 23; the full replay 4.997 of 5.001 equal (the export's `timings` and 3 Elenco boxes the base saved while loading, step 3's same 4). Task 8 stays open, so the change is not archived.
 - **15 Dec, «step 4 ap yc» (change `2026-12-15-write-door`), each undone by `git revert` of its commit:** (1) the door in two new files, `core/verbs/door.ts` and `writer.ts`, because `index.ts` is 789 lines (limit 800); (2) the settings first, not a voce (Q-520 (a)'s order), because their undo is the same whatever Q-544 picks; (3) only `setUserKindArchived` deleted (no caller, no test; `act` archives a tracker) — the other three with no caller stay, each backs planned work: `reorderExercises` «Fai dopo» (TR-35), `moveEntry` il tempo's «Sposta», `linkEntryItem` W-56's «Nell'Elenco»; `saveDayToStep` goes with step 8; (4) random inputs from a seeded generator of our own, no new package.
 - **15 Dec, «yc» on Q-542 (a) and Q-543 (a) (step 3, tasks 3 and 5; #576), each undone by `git revert` of its commit:** (1) the signal's word «scorta del cibo», key `food_stock`, because «scorta» is already OBJ-21 (the count) and one idea has one name; (2) `entriesOf` beside `partOf`, because the pantry's query needs the keys, not a test; (3) the named list held by `check.py` (through `condense.py`), beside the eslint baseline that already holds the same files, because only a list can carry each row's reason and step; (4) the 3 one-type lines «not scheduled» in the list, because no step plans them yet.
@@ -580,6 +679,7 @@ open changes' tasks stay as their folders say.
   (a) **recommended:** let the held meal go: its foods become this meal's own lines at the voce's amounts (as Q-447 does for an archived parent); the link can be offered again later. (b) Change the held meal itself (milk 300 → 270), which also changes every other meal that holds it. (c) Keep refusing.
   **Rests on:** the local run on your 3 Dec (`LIFEOS/review/2026-12-15/door7b/`), `core/food/to-library.ts` (the `kin` refusal), your export of 14 Dec (26 voci holding a meal). Answer here: «Q-547 a».
   **Parked 15 Dec: Q-547** — his answer opens recipes and their variants: W-208.
+  **Recounted 17 Dec (W-208's study, premise 11):** on his 14 and 16 Dec exports the porridge voce holds no meal (its parent, archived 5 Dec, was let go by Q-447's rule); voci whose meal holds another: 16 of 317 on 14 Dec, 19 of 326 on 16 Dec — the «26» came from the older local copy, not his export. Q-568 replaces this question.
 - **Q-548** *(change `2026-12-15-write-door`, task 7b's verdict, 15 Dec, ap — your «yc»: small = path proven, else stop and rethink before step 5)* **The trial: the door side is small, the screen side is not.** «Nell'Elenco» took 32 minutes: the verb 1 file (283 lines) on verbs that already existed, «Annulla» and the tests with no new code; but the button crossed 6 web files, each wired by hand (an action, its type, a prop, the toast, the key, the words). Before step 5:
   (a) **recommended:** one generic door action on the server, and the voce's actions row drawn from the verbs' table (`actionsOf(type)`, its words from i18n by action), so a new verb costs its core file and one word. (b) Keep wiring each action by hand.
   **Rests on:** `git show --stat 8172d274` (17 files, +824; web 61 lines in 6 files), tasks.md 7b «Built». Answer here: «Q-548 a».
