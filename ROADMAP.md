@@ -12,7 +12,7 @@
 The plan of record: `docs/spec/changes/archive/2026-12-13-rethink/proposal.md` «Phase 3's hands» and
 «Phase 3, the backlog through the path». Each step is one change folder and one PR when it starts:
 0 the trials owed (desktop OPFS, first load; **done 13 Dec**, W-187) · 1 the food follows the day (BD-31; **done 13 Dec**) · 1b the open
-defects of today's pieces (**done 13 Dec**: toasts on `<body>`, the rest measured) · 2 names and folders (**done 14 Dec**, #573, #575) · 3 one registry (**done 15 Dec**, #576) · 4 one write door · 5 one read
+defects of today's pieces (**done 13 Dec**: toasts on `<body>`, the rest measured) · 2 names and folders (**done 14 Dec**, #573, #575) · 3 one registry (**done 15 Dec**, #576) · 4 one write door (**done 15 Dec**, #578) · 5 one read
 door · 6 the app holds his data · 7 Oggi in the app · 8 il tempo zoomed out + the one migration ·
 9 the rest · 10 the server to its routes · 11 the phone shell · 12 kit and use · 13 spec and process.
 The macro sessions' items are done inside the step their «Sweep 13 Dec» line names (BACKLOG).
@@ -232,6 +232,11 @@ In parallel on v1: ADR-0052 B (merge) and C (CSV), if still wanted before v2.
 - Template meta-loop: reset `ai-native-starter`; record what this project taught in its TEMPLATE-CHANGELOG
 
 ## Done
+
+### One write door — the path's step 4, change 2026-12-15-write-door (#578, 15 Dec)
+Shipped: the door and the Writer, 79 verbs each with a property test and one undo (`revert`), the verbs' table, «Nell'Elenco» (its word key refused, W-207), writes outside the door 162 → 22 (`plans/`, step 8).
+Decisions: Q-544 (a), Q-552 (a), Q-546 (a). Lesson: writes got about a fifth dearer (178 → 213 statements on 26 calls) and no floor row moved; a target was written before counting what stays. Carried over: the review's findings 2 and 3, Q-570…Q-574 (finding 1 fixed 17 Dec).
+Cost: #578 alone 1.699 model calls, 1,1 M output, 282,8 M cache read; 13–15 Dec in all (step 3's retro in brackets): 5.905 calls (1.155) · output 3,9 M (0,7) · cache read 1.018,6 M (184) · 22,9 h (5,4) · 35 PRs (2) · CI 236, 12 red (50, 6) · 35 builds (2) · 1 round turned down (0). Review: `docs/spec/changes/archive/2026-12-13-rethink/review-2026-12-17.md`. The interview is owed.
 
 ### One registry — the path's step 3, change 2026-12-14-registry (#576, 14–15 Dec)
 Shipped: one `Type` (`core/kinds/types.ts`, four forms) that `Kind`, `CatalogType` and `Signal` are read from; compares with a type's name 115 → 24 by four rules (traits in `traits.ts`, signals' parts read by `partOf`/`entriesOf`, one type's own code in maps by type key, the intake flag's left for FD-64), the 24 a named list `scripts/type-keys-left.tsv` held by `check.py` (Q-543 (a)); seven signals declared with their entries (OBJ-83…86, Q-541 (a), Q-542 (a)); the slots `band` and `variants` declared only (Q-539 (a)); the replay made cheap (the weather frozen, a 119-page sample per slice, his «yc»). Every slice: the registry dump equal, the replay equal but the export's `timings`, no test edited. The full replay `replay-step3-full` vs `replay-base` (15 Dec, 59 min): 5.001 pages, 0 server failures, 4.997 equal; the export but its `timings`; 3 open `/cibo/elenco` boxes the base saved still loading, each byte-equal to `replay-q541`'s loaded copy (`cmp-step3-full-base.txt`).

@@ -14,6 +14,38 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
 
+- **The review of sessions 75–84** *(his ask of 15 Dec evening: «una code review, una review, una retro delle sessioni che abbiamo fatto fino adesso»; done 17 Dec by a Fable worker, 3ab96775: `docs/spec/changes/archive/2026-12-13-rethink/review-2026-12-17.md`, 233 lines; tables in `~/Projects/LIFEOS/review/2026-12-17/retro/`)* **The verdict, in its words:** not paying off yet — after three days and about 4.200 model calls the code is 0,3 % larger (115.585 → 116.005 lines, target 57.792), 0 of 38 measured floor rows at the bound, writes about a fifth dearer (178 → 213 statements on the 26 calls measured); by the path's own plan every gain he asked for is in steps 6–10; nothing found says «redo it». Steps 0, 1, 1b met; 2, 3, 4 partly. **Findings:** 1 (`Writer.put` could set another owner's row; no screen reached it) **fixed 17 Dec, 75a16046, with a test seen red then green**; 2 is Q-572; 3 is Q-570; 4–10 in the file. **Owed to him:** the retro's interview, three questions at the review's end (never answered for him). **Its two workflow changes, proposed only (`/tune-rules`, after his word):** a target «X → Y» says, counted, what cannot leave before code; `floors.py` marks a measured row stale when its files changed since (the 37 rows measured on 13 Dec are all older than the door).
+- **Q-570 · What does a device send to the server: what you did, or the rows it wrote?** Today the
+  plan (ADR-0070) is «what you did» (the command), run again on the server.
+  - **(a) recommended: the rows.** The door already records every row before and after; the server
+    stores them after checking they are yours. The two sides are then equal by construction.
+    Loses: the server no longer checks a write's rules a second time (one person, his own data).
+  - (b) the commands, as planned: every row a verb makes gets its id and its dates from the
+    command — 48 inserts and the two date columns to change, then the «equal» test.
+  - **Rests on:** `w.add(` 59 sites, 11 with a given id; `db/schema/columns.ts:42–45`; `door.ts:65`.
+  - Answer «Q-570 a» or «b». Undo: before step 6, the other letter; it changes ADR-0070's text.
+- **Q-571 · Which step next?** (a) recommended: first close the review's two holes (finding 1
+  is fixed, finding 2 after Q-572) and answer Q-570, then build steps 6 and 7 for one job only
+  (acqua) end to end on your S22 — the read door grows only by what that slice reads; stop there
+  if the tap or the «two sides equal» test fails; (b) the path as planned: step 5 (the read door,
+  whole), then step 6; (c) stop the path at step 4 and do W-207 on today's server pages.
+  **Rests on:** §1 and §3. Answer «Q-571 a», «b» or «c». Undo: the ROADMAP's order, one line.
+- **Q-572 · «Annulla» right after you add something: gone for good, or in the bin?** Since 15 Dec
+  it is deleted, with anything written under it since (finding 2).
+  - **(a) recommended:** deleted, but refused («è cambiato») when something was added under it.
+  - (b) the bin, as before 15 Dec: you can take it back from Profilo › Cestino.
+  - **Rests on:** `writer.ts:163–179`; probe B. Answer «Q-572 a» or «b». Undo: git.
+- **Q-573 · The front end made uniform (W-207): built on today's pages, or as the new places?**
+  (a) recommended: the study now, its build as the shape of the places of steps 7–9 (each screen
+  written once); (b) on today's server pages now (you see it sooner; written again when they move).
+  **Rests on:** task 7b (6 web files an action); the path's rows 7–9 («loaders rewritten»).
+  Answer «Q-573 a» or «b».
+- **Q-574 · The door made writes about a fifth dearer. Spend a slice to take it back now?**
+  (a) recommended: yes, one slice — `drop` in one statement, a trial for `change` and `put`, the 26
+  calls and `saveSet` measured again, on Neon too; (b) leave it: in the app on the phone a
+  statement costs far less than a round trip.
+  **Rests on:** `retro/door-statements.txt` (178 → 213); `writer.ts:89–114`. Answer «Q-574 a»/«b».
+
 - **W-208** *(his 15 Dec evening, chat, on Q-547; verbatim in the same §; session 4 the model of a pasto — joins W-159, MOD-23, ADR-0065, Q-383, Q-547)* «il porridge … apre una questione che riguarda le ricette … invece di creare centomila versioni della stessa, facciamo le ricette o le varianti della stessa ricetta. Non so come gerarchizzarle … non voglio avere tremila ricette di un unico pasto … quali nomi dare a cosa, quali livelli gerarchici … se aggiungi ingredienti diversi … un tipo di ricetta. Se modifichi solo leggermente qualcosa … una variante … O magari facciamo semplicemente tutte ricette».
   **Read as (Claude):** a model question (rule 1): how a meal saved, a recipe and a variant relate, their names and levels; MOD-23 (parents and children) is the closest today. A study on his export (how many saved meals differ only by amounts), then 2–3 options with his pick.
   **Studied 17 Dec (`ap`, a Fable worker, 3ebeabe3):** change `2026-12-17-recipes` at stop A (proposal: the counts on his 16 Dec export, three options); the picture on his 16 Dec, blocks A–G: `~/Projects/LIFEOS/review/2026-12-17/recipes/picture.html`; the counts `counts.md` beside it. Counted: 86 saved meals (21 live); 0 live pairs differ only by amounts; the porridge is 104 voci in 14 sets of foods on 4 saved meals; 148–210 of 326 voci from a saved meal were changed on the day. **Left:** his answer to Q-565, then Q-566…Q-569 (each says what it waits for).
