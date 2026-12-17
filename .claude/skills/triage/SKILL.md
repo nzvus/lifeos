@@ -1,6 +1,6 @@
 ---
 name: triage
-description: Put what the user said (the inbox ~/Syncthing/Inbox/lifeos.md, or his words in the chat) in its right place in lifeos - the macro session it belongs to, the older item it joins, rewritten for the new need - and, with "tutto", sweep the whole backlog (group by zone, close obsolete items, merge twins, show contradictions). Use when the session-start note shows open inbox lines or «DUE: /triage tutto», when his chat words enter the backlog, or when he says "triage" or "triage tutto".
+description: Put what the user said (the inbox ~/Syncthing/Inbox/lifeos.md, or his words in the chat) in its right place in lifeos - the macro session it belongs to, the older item it joins, rewritten for the new need - reread the sessions it touched and, with "tutto", sweep the whole backlog (group by zone, close obsolete items, merge twins, show contradictions). Use when the session-start note shows open inbox lines or «DUE: /triage tutto», when his chat words enter the backlog, or when he says "triage" or "triage tutto".
 effort: medium
 ---
 
@@ -93,7 +93,17 @@ never one question each.
    itself). One Claude can now see done → Done, with what was seen. One older than 7 days with no
    reply → asked once, whole, in this run's reply, marked `**Asked D Mon**`; asked 7 days ago and still
    no reply → Done as «not seen», word for word, with how to bring it back.
-5. Report in a few lines, by session; ask the open questions whole (`yc` takes the picks).
+5. **The light reread, every run, also with an empty inbox** (Q-557 (a), his «yc» of 17 Dec; fleet
+   P-100, his «assicurati di fare refinement anche del backlog, dovrebbe essere compreso nella skill
+   di triage?»): every item of the sessions this run touched, and the session table's rows, reread
+   whole against the state, each claim checked (a PR looked up, a count run, `git log`): its section
+   still right, its **Left:** true, a step already taken written as done, an ID in the table that is
+   under «Done» taken out, a question answered elsewhere written in and closed. His words stay word
+   for word. The whole file is reread only by `/triage tutto`. Drop it if: three runs in a row it
+   changes no item (then weekly), or a sweep finds a stale item in a session a run had touched (then
+   every item, every run).
+6. Report in a few lines, by session, with what the reread changed (item, before → after); ask the
+   open questions whole (`yc` takes the picks).
 
 ## The sweep: `/triage tutto`
 
