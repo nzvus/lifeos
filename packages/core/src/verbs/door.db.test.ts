@@ -379,4 +379,42 @@ describe("the write door (PAT-24, ADR-0070)", () => {
     await db.delete(s.catalogItems).where(eq(s.catalogItems.id, made.value));
     expect(await tables(a)).toEqual(start);
   });
+
+  it("put never sets a row of another owner (ADR-0057; the review of 17 Dec, finding 1)", async () => {
+    const pref = defineVerb({
+      name: "test.put",
+      input: z.string(),
+      // a verb with no guard of its own: the key is the other owner's
+      write: (w, userId) =>
+        w.put(s.settings, { userId, prefs: { rack: [1] } } as never, {
+          prefs: { rack: [1] },
+        }),
+    });
+    const weigh = await db
+      .insert(s.entries)
+      .values({ userId: b.id, kind: "weigh_in", day: "2026-12-15", status: "done" })
+      .returning();
+    await db
+      .insert(s.entryValues)
+      .values({ userId: b.id, entryId: weigh[0]!.id, field: "weightKg", num: "77" });
+    const value = defineVerb({
+      name: "test.putValue",
+      input: z.string(),
+      write: (w, entryId) =>
+        w.put(s.entryValues, { entryId, field: "weightKg", num: "1" }, { num: "1" }),
+    });
+    const before = await tables(b);
+    const mine = await tables(a);
+    await expect(run(db, a, value, weigh[0]!.id)).rejects.toThrow(/another owner/);
+    expect(await tables(b)).toEqual(before);
+    expect(await tables(a)).toEqual(mine);
+    // its own row is still put, twice
+    const one = await run(db, a, pref, a.id);
+    const two = await run(db, a, pref, a.id);
+    expect(one.ok && two.ok).toBe(true);
+    expect(await tables(b)).toEqual(before);
+    if (two.ok) await revert(db, a, two.changes);
+    if (one.ok) await revert(db, a, one.changes);
+    expect(await tables(a)).toEqual(mine);
+  });
 });
