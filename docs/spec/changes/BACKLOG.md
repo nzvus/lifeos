@@ -14,6 +14,15 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
 
+- **Q-558** *(his 17 Dec, chat, on the reply's question 2 «The lifeos repo is public on GitHub. Is that meant?»; verbatim, whole; session 13 «Processo e test»; rule 1: a setting of his account, and `yc` never covers a visibility change; joins CLAUDE.md «Tests and deploys» (Vercel 100 a day), memory neon-transfer-budget, RULES_LOG 17 Dec)* «Puoi mettere your call per tutto, però mi chiedo, puoi metterla privata tu da linea di comando ogni tot? Perché GitHub mette i limiti per GitHub Action e altre cose, anche Vercel, quindi alle volte mi serve avere limiti più ampi. Quindi sì, mi chiedo se possiamo semplicemente cercare di stare sotto quei limiti oppure possiamo giocare con pubblicazione e depubblicazione costantemente.»
+  **Read as (Claude):** his `yc` took 2 (a) «private», then his own words put it in doubt: public gives free Actions minutes; so three ways — private and under the limit, public, or switching back and forth.
+  **Rests on (counted 17 Dec, `gh api …/actions/runs` and each run's jobs, every job rounded up to a minute as GitHub bills; a sample: the newest 1.000 of the 1.585 runs since 17 Nov, which are 2–17 Dec):** **10.806 minutes in 16 days**, about 20.000 a month at that pace; by job: `test` 3.996, `kit-shots` 2.095, `static` 1.914, `build` 1.796, `check` 942, the backup 48, migrate 15. A private repo on GitHub's free plan has 2.000 minutes a month (GitHub's plan page as Claude knows it, not opened today): this repo uses about ten times that. **Vercel:** its Hobby plan, on a private repo, checks that each commit's author is the account's owner before a build (Vercel's docs «troubleshoot project collaboration», found by one search, not tried here); main's last five commits carry two author names. Whether a build would be refused is not seen. **Switching:** what was public once stays copied wherever it was fetched; minutes are billed for every run made while private; the heavy days (4 and 12 Dec, about 1.800 minutes each) are the days the backlog is pushed too.
+  **Which?**
+  - **(a) Claude's pick, recommended:** stay public, and keep what is about you out of it: the `triage` skill's «raw» step says personal words stay in the inbox with a pointer (done by hand on 17 Dec, W-154), and a pasted chat line loses its sender's name before it is written. What is already in the history stays there (a full name in 6 lines of this file and in one other file; removing it from history is a rewrite, asked apart).
+  - **(b)** Private, and CI cut to a tenth first (about 20.000 → under 2.000 minutes a month): a study of its own with a floors table, and a first build on Vercel tried on a `*-preview` branch.
+  - **(c)** Switching public and private: not advised — it gives neither the privacy nor the minutes, for the reasons counted above.
+  **Drop it if:** GitHub's plan page says another number for private minutes, or he pays for a plan (then (b) without the cut).
+
 
 ## Ready, in order
 
@@ -40,7 +49,7 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 | 9 | **Le stime e «Nell'Elenco»** | W-55 · W-56 | step 3 (a value is a band); steps 8–9 | — |
 | 10–11 | **Il Piano, Andamento e Obiettivi** | W-181 · W-154 | step 8 (il tempo), on step 5's reads | stop C |
 | 12 | **Revisione di usabilità** | W-148 · W-150 · W-200 · W-180 · W-145 · R-311 · W-133 · W-127 · W-121 · W-130 · W-74 · W-156 | step 1b (defects); step 4 (each type × each action); step 5 (parts, hours); step 12 (looks) | — |
-| 13 | **Processo e test** | W-203 · W-204 · W-184 · W-174 · W-160 | step 13; W-203 at each `ap`; W-204 on each code commit; W-174 any time; W-160 in step 6 | — |
+| 13 | **Processo e test** | Q-558 · W-203 · W-204 · W-184 · W-174 · W-160 | step 13; W-203 at each `ap`; W-204 on each code commit; W-174 any time; W-160 in step 6 | — |
 
 **Order now:** the path's steps, 0 → 13 (one row each in the rethink proposal), after his word at
 stop C; the sessions' items are done inside the step named above. Sessions 2 (done 4 Dec) and the
