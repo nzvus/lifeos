@@ -21,10 +21,13 @@ import tomllib
 from pathlib import Path
 
 try:  # each refusal is logged, so false ones can be counted (features/hooks/checklog.py, P-094)
-    from checklog import alarm
+    from checklog import alarm, record
 except ImportError:
     def alarm(*_a, **_k):
         return ""
+
+    def record(*_a, **_k):  # an older checklog copy: no recording, the hook still runs
+        return None
 
 ASKS = re.compile(r"New chat:\s*\**\s*yes|Your next step:[^\n]*handoff", re.I)
 WRITES = re.compile(r">>?\s*\S*HANDOFF\.md|HANDOFF\.md['\"]?\s*,\s*['\"]?[wa]|git (add|commit)[^\n]*HANDOFF\.md"
@@ -104,6 +107,10 @@ def main() -> int:
             if isinstance(b, dict):
                 if b.get("type") == "text":
                     newest = b.get("text", "")
+    # the transcript is written after the Stop hooks run: its newest text is the reply before the last one
+    # (seen 17 Dec, dotfiles on x1yoga: «New chat: yes» passed). Claude Code gives the last reply itself.
+    record("handoff-stop", data, {"transcript_newest": newest[-400:]})  # the live input, once (P-102)
+    newest = data.get("last_assistant_message") or newest
     hit = ASKS.search(newest)
     if not hit:
         return 0

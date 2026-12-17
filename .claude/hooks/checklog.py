@@ -37,3 +37,20 @@ def alarm(check: str, key: str, text: str, repo: str | None = None) -> str:
     except OSError:
         pass
     return aid
+
+
+INPUTS = pathlib.Path(os.environ.get("FLEET_INPUTS") or pathlib.Path("~/.local/state/fleet/inputs").expanduser())
+
+
+def record(hook: str, data: dict, seen: dict | None = None) -> None:
+    """Keep the first real input a hook gets from Claude Code, per event, so a test can replay what is really
+    sent (fleet P-102, 1a: handoff-stop judged the reply before the last, and only a live input showed it).
+    `seen` = what the hook itself read besides the input (e.g. the transcript's newest reply). Never raises."""
+    try:
+        f = INPUTS / f"{hook}-{data.get('hook_event_name') or 'event'}.json"
+        if not f.is_file():
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(json.dumps({"day": datetime.date.today().isoformat(), "host": socket.gethostname(),
+                                     "input": data, "seen": seen or {}}, ensure_ascii=False, indent=1))
+    except (OSError, TypeError, ValueError):
+        pass
