@@ -38,6 +38,10 @@ The same three steps for an inbox line and for what he says in the chat (a remar
 an answer that says more than its letter). Never only the first; in the same commit.
 
 - **raw**: his words verbatim, with the date, written at once — before any work on them.
+  **The repository is public** (Q-558 (a), his 17 Dec): words about him and not the app (his health,
+  his mood, a name, a contact) stay in the inbox, word for word; the item gets a pointer to them and
+  the app's side of the reading, and does not describe them. A pasted chat line is written without
+  its sender's name («[12:07, 16/12/2026] :»).
 - **placed**: first grep the session table, the backlog, the open changes (proposal, tasks,
   delta) and the spec (IDs) for the same subject. Then one of, in this order:
   1. its session has a change folder → a new § at the end of that `proposal.md`;
