@@ -19,6 +19,8 @@ import {
 } from "./all";
 import { readEntry } from "../entries/read";
 import { saveSet, startSession } from "../training/write";
+import { createEntryVerb } from "../entries/write";
+import { setEntryChoiceVerb } from "../entries/values";
 import { defineVerb, run, type Verb } from "./door";
 import { revert } from "./writer";
 import { z } from "zod";
@@ -416,5 +418,35 @@ describe("the write door (PAT-24, ADR-0070)", () => {
     if (two.ok) await revert(db, a, two.changes);
     if (one.ok) await revert(db, a, one.changes);
     expect(await tables(a)).toEqual(mine);
+  });
+
+  // Q-572 (a), the review of 17 Dec, finding 2 (probe B): the undo of a create is refused when a
+  // later write put a row under it, never deleting that row by the foreign key's cascade
+  it("the undo of a create is refused when a later write added a row under it", async () => {
+    const weighIn = {
+      kind: "weigh_in",
+      day: "2026-12-15",
+      status: "done" as const,
+      startAt: new Date("2026-12-15T07:00:00Z"),
+      endAt: null,
+      note: "",
+      values: [{ field: "weightKg", num: "76.5" }],
+    };
+    const start = await tables(a);
+    const made = await run(db, a, createEntryVerb, weighIn);
+    if (!made.ok) throw new Error("refused");
+    const later = await run(db, a, setEntryChoiceVerb, {
+      id: made.value,
+      field: "fasted",
+      value: true,
+    });
+    expect(later.ok).toBe(true);
+    const now = await tables(a);
+    expect(await revert(db, a, made.changes)).toEqual({ ok: false, refused: "changed" });
+    expect(await tables(a)).toEqual(now);
+    // the later write undone first, the create's undo goes through
+    if (later.ok) expect(await revert(db, a, later.changes)).toEqual({ ok: true });
+    expect(await revert(db, a, made.changes)).toEqual({ ok: true });
+    expect(await tables(a)).toEqual(start);
   });
 });

@@ -5,9 +5,10 @@
  * Every method is scoped by the owner (`ownedBy`: isolation at the data boundary, ADR-0057) and
  * reads the rows it is about to touch first, so the door knows each change it made — its rows
  * before and after, keyed by the table's primary key. `revert` puts them back as they were, and
- * refuses when one has changed since (how «Annulla» uses it: Q-544).
+ * refuses when one has changed since, or when a row it would delete has a later row under it
+ * (how «Annulla» uses it: Q-544, Q-572 (a)).
  */
-import { and, eq, getTableColumns, type SQL } from "drizzle-orm";
+import { and, eq, getTableColumns, or, type SQL } from "drizzle-orm";
 import { getTableConfig, type PgColumn, type PgTable } from "drizzle-orm/pg-core";
 import type { Db } from "../db/db";
 import { OWNED_TABLES } from "../account/export";
@@ -36,6 +37,26 @@ function keyOf(table: OwnedTable): string[] {
 }
 
 const keyText = (keys: string[], row: Row) => JSON.stringify(keys.map((k) => row[k]));
+
+/** A foreign key into a table: the table under it, its columns, and the parent's keys they hold. */
+type Under = { child: OwnedTable; cols: PgColumn[]; parent: string[] };
+
+/**
+ * Each owned table's foreign keys into it, from the owned tables (every such key is in one: each
+ * holds `user_id` beside the parent's id, so a row under one of his is his).
+ */
+const UNDER: Map<PgTable, Under[]> = new Map();
+for (const child of TABLES.values())
+  for (const fk of getTableConfig(child).foreignKeys) {
+    const ref = fk.reference();
+    const names = Object.entries(getTableColumns(ref.foreignTable));
+    const parent = ref.foreignColumns.map(
+      (f) => names.find(([, c]) => c.name === f.name)![0],
+    );
+    const list = UNDER.get(ref.foreignTable) ?? [];
+    list.push({ child, cols: ref.columns, parent });
+    UNDER.set(ref.foreignTable, list);
+  }
 
 function byKey(table: OwnedTable, row: Row): SQL {
   const cols = getTableColumns(table) as Record<string, PgColumn>;
@@ -151,7 +172,9 @@ export type Reverted = { ok: true } | { ok: false; refused: "changed" };
 /**
  * Puts every row the changes touched back as it was, last change first, in one transaction:
  * an added row is deleted, a changed one set back, a dropped one inserted again. Refused when a
- * row is no longer as the change left it (a later write: undoing would lose it).
+ * row is no longer as the change left it, or when an added row has a row under it (by a foreign
+ * key) that the changes do not name — a later write, which the delete would take with it by the
+ * cascade (Q-572 (a)).
  */
 export async function revert(db: Db, owner: Owner, changes: Change[]): Promise<Reverted> {
   try {
@@ -165,7 +188,34 @@ export async function revert(db: Db, owner: Owner, changes: Change[]): Promise<R
 
 class Changed extends Error {}
 
+/** Whether a row of the owner lies under `rows` of `table` that the changes do not name. */
+async function hasUnder(
+  t: Db,
+  owner: Owner,
+  table: OwnedTable,
+  rows: Row[],
+  named: Set<string>,
+): Promise<boolean> {
+  for (const { child, cols, parent } of UNDER.get(table) ?? []) {
+    const at = or(...rows.map((r) => and(...cols.map((c, i) => eq(c, r[parent[i]!])))));
+    const found = (await t
+      .select()
+      .from(child as PgTable)
+      .where(and(ownedBy(child, owner), at))) as Row[];
+    const name = getTableConfig(child).name;
+    if (found.some((row) => !named.has(name + keyText(keyOf(child), row)))) return true;
+  }
+  return false;
+}
+
 function revertIn(db: Db, owner: Owner, changes: Change[]): Promise<void> {
+  // every row the changes leave: each is checked as left before the transaction ends
+  const named = new Set(
+    changes.flatMap((c) => {
+      const table = TABLES.get(c.table);
+      return table ? c.after.map((r) => c.table + keyText(keyOf(table), r)) : [];
+    }),
+  );
   return db.transaction(async (tx) => {
     const t = tx as unknown as Db;
     for (const c of [...changes].reverse()) {
@@ -182,9 +232,11 @@ function revertIn(db: Db, owner: Owner, changes: Change[]): Promise<void> {
         }
       }
       const was = new Map(c.before.map((r) => [keyText(keys, r), r]));
-      for (const row of c.after)
-        if (!was.has(keyText(keys, row)))
-          await t.delete(table).where(and(ownedBy(table, owner), byKey(table, row)));
+      const gone = c.after.filter((row) => !was.has(keyText(keys, row)));
+      if (gone.length && (await hasUnder(t, owner, table, gone, named)))
+        throw new Changed();
+      for (const row of gone)
+        await t.delete(table).where(and(ownedBy(table, owner), byKey(table, row)));
       const added = new Set(c.after.map((r) => keyText(keys, r)));
       for (const row of c.before) {
         if (row["userId"] !== owner.id) throw new Error("revert: a row of another owner");
