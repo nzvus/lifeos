@@ -3,13 +3,13 @@
  * a verb run by the door (`door.ts`) gets a Writer and writes through it only.
  *
  * Every method is scoped by the owner (`ownedBy`: isolation at the data boundary, ADR-0057) and
- * reads the rows it is about to touch first, so the door knows each change it made — its rows
- * before and after, keyed by the table's primary key. `revert` puts them back as they were, and
+ * reads the rows it touches as they were in the same statement as its write (Q-574 (a)), so the
+ * door knows each change it made — its rows before and after, keyed by the table's primary key. `revert` puts them back as they were, and
  * refuses when one has changed since, or when a row it would delete has a later row under it
  * (how «Annulla» uses it: Q-544, Q-572 (a)).
  */
-import { and, eq, getTableColumns, or, type SQL } from "drizzle-orm";
-import { getTableConfig, type PgColumn, type PgTable } from "drizzle-orm/pg-core";
+import { and, eq, getTableColumns, or, sql, type SQL } from "drizzle-orm";
+import { alias, getTableConfig, type PgColumn, type PgTable } from "drizzle-orm/pg-core";
 import type { Db } from "../db/db";
 import { OWNED_TABLES } from "../account/export";
 import { ownedBy, type Owner } from "../identity/owner";
@@ -63,6 +63,21 @@ function byKey(table: OwnedTable, row: Row): SQL {
   return and(...keyOf(table).map((k) => eq(cols[k]!, row[k])))!;
 }
 
+/** RETURNING's fields for a row after (`a.`) and before (`b.`), side by side: one statement. */
+function sides(table: OwnedTable, before: (k: string, c: PgColumn) => unknown) {
+  const cols = Object.entries(getTableColumns(table)) as [string, PgColumn][];
+  return Object.fromEntries(
+    cols.flatMap(([k, c]) => [
+      ["a." + k, c],
+      ["b." + k, before(k, c)],
+    ]),
+  ) as never;
+}
+
+/** One side of a row `sides` answered. */
+const side = (table: OwnedTable, row: Row, p: "a." | "b."): Row =>
+  Object.fromEntries(Object.keys(getTableColumns(table)).map((k) => [k, row[p + k]]));
+
 export class Writer {
   readonly changes: Change[] = [];
   constructor(
@@ -73,13 +88,6 @@ export class Writer {
 
   private where(table: OwnedTable, where?: SQL): SQL {
     return where ? and(ownedBy(table, this.owner), where)! : ownedBy(table, this.owner);
-  }
-
-  private async rows(table: OwnedTable, where: SQL): Promise<Row[]> {
-    return (await this.db
-      .select()
-      .from(table as PgTable)
-      .where(where)) as Row[];
   }
 
   private note(table: OwnedTable, before: Row[], after: Row[]) {
@@ -112,24 +120,45 @@ export class Writer {
     where: SQL,
     set: Partial<T["$inferInsert"]>,
   ) {
-    const w = this.where(table, where);
-    const before = await this.rows(table, w);
-    if (!before.length) return [] as T["$inferSelect"][];
-    const after = (await this.db
+    // one statement (Q-574 (a)): the rows as they were come from the update's own FROM, read
+    // in the statement's snapshot, before its write; named `was_…`, so a column a `set` names
+    // still means the row being set
+    const cols = Object.entries(getTableColumns(table)) as [string, PgColumn][];
+    const was = this.db
+      .select(
+        Object.fromEntries(
+          cols.map(([k, c]) => [k, sql`${c}`.mapWith(c).as(`was_${c.name}`)]),
+        ),
+      )
+      .from(table as PgTable)
+      .where(this.where(table, where))
+      .as("was");
+    const own = getTableColumns(table) as Record<string, PgColumn>;
+    const old = was as unknown as Record<string, PgColumn>;
+    const both = (await this.db
       .update(table)
       .set(set as never)
-      .where(w)
-      .returning()) as T["$inferSelect"][];
-    this.note(table, before, after as Row[]);
+      .from(was)
+      .where(
+        and(ownedBy(table, this.owner), ...keyOf(table).map((k) => eq(own[k]!, old[k]!))),
+      )
+      .returning(sides(table, (k) => old[k]))) as Row[];
+    const after = both.map((r) => side(table, r, "a.")) as T["$inferSelect"][];
+    this.note(
+      table,
+      both.map((r) => side(table, r, "b.")),
+      after as Row[],
+    );
     return after;
   }
 
   /** Deletes the owner's rows that match; answers how many went. */
   async drop(table: OwnedTable, where: SQL): Promise<number> {
-    const w = this.where(table, where);
-    const before = await this.rows(table, w);
-    if (!before.length) return 0;
-    await this.db.delete(table).where(w);
+    // one statement: the delete answers the rows it took (Q-574 (a))
+    const before = (await this.db
+      .delete(table)
+      .where(this.where(table, where))
+      .returning()) as Row[];
     this.note(table, before, []);
     return before.length;
   }
@@ -148,9 +177,15 @@ export class Writer {
     const own = { ...row, userId: this.owner.id } as Row;
     const cols = getTableColumns(table) as Record<string, PgColumn>;
     const keys = target ?? keyOf(table);
-    const at = and(...keys.map((k) => eq(cols[k]!, own[k])))!;
-    const before = await this.rows(table, this.where(table, at));
-    const [after] = (await this.db
+    // one statement (Q-574 (a)): the owner's row as it was, read by a sub-select per column in
+    // RETURNING — it sees the statement's snapshot, before the statement's own write
+    const old = getTableColumns(alias(table, "was")) as Record<string, PgColumn>;
+    const at = and(
+      eq(old["userId"]!, this.owner.id),
+      ...keys.map((k) => eq(old[k]!, own[k])),
+    );
+    const from = sql`${sql.identifier(getTableConfig(table).name)} as "was"`;
+    const [both] = (await this.db
       .insert(table)
       .values(own as T["$inferInsert"])
       .onConflictDoUpdate({
@@ -158,12 +193,21 @@ export class Writer {
         set: set as never,
         setWhere: ownedBy(table, this.owner),
       })
-      .returning()) as T["$inferSelect"][];
+      .returning(
+        sides(table, (k, c) =>
+          sql`(select "was".${sql.identifier(c.name)} from ${from} where ${at})`.mapWith(
+            c,
+          ),
+        ),
+      )) as Row[];
     // the key is taken by a row that is not the owner's: nothing was set, the verb stops
-    if (!after)
+    if (!both)
       throw new Error(`put: ${getTableConfig(table).name}, a row of another owner`);
+    const after = side(table, both, "a.") as T["$inferSelect"];
+    const prior = side(table, both, "b.");
+    const before = keyOf(table).every((k) => prior[k] != null) ? [prior] : [];
     this.note(table, before, [after as Row]);
-    return after!;
+    return after;
   }
 }
 
