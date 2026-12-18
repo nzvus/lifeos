@@ -1,4 +1,5 @@
 "use client";
+import { useAway } from "./away";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useHold } from "./hold";
 /**
@@ -119,17 +120,8 @@ export function StepEnds(p: StepEndsProps) {
     p.tap && p.typed ? () => setTyping(true) : undefined,
   );
   const { onShut } = p;
-  useEffect(() => {
-    if (!onShut) return;
-    const away = (e: PointerEvent) => {
-      // a piece that acts on the open step (its 🗑, its clock: `data-keeps-step`) keeps it open
-      const t = e.target as Element;
-      if (t.closest?.("[data-keeps-step]")) return;
-      if (ref.current && !ref.current.contains(t)) onShut();
-    };
-    document.addEventListener("pointerdown", away);
-    return () => document.removeEventListener("pointerdown", away);
-  }, [onShut]);
+  // a piece that acts on the open step (its 🗑, its clock: `data-keeps-step`) keeps it open
+  useAway(ref, onShut, (t) => !!t.closest?.("[data-keeps-step]"));
   const commit = () => {
     setTyping(false);
     if (draft === null || !p.typed) return;

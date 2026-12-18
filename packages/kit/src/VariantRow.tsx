@@ -14,6 +14,7 @@
  * type (PAT-81): words and callbacks come from the caller.
  */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useAway } from "./away";
 import { useFieldSave } from "./field-save";
 import { F } from "./format";
 import { useHold } from "./hold";
@@ -87,13 +88,24 @@ export const variantTile = (x: Pick<VariantTile, TileOwn>): VariantTile => ({
 function Held({
   tint,
   still,
+  onAway,
   children,
 }: {
   tint: string | undefined;
   still: boolean;
+  /** A tap elsewhere shuts the frame, unless its field is being typed in (leaving it saves). */
+  onAway: () => void;
   children: ReactNode;
 }) {
   const box = useRef<HTMLSpanElement>(null);
+  useAway(
+    box,
+    still
+      ? undefined
+      : () => {
+          if (!box.current?.contains(document.activeElement)) onAway();
+        },
+  );
   useEffect(() => {
     if (!still) box.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [still]);
@@ -154,7 +166,8 @@ function SizeField({
       aria-label={size.label}
       onFocus={(e) => e.currentTarget.select()}
       {...field}
-      autoFocus={!still}
+      // its frame holds its price and its bin too: nothing takes the focus (Q-583 (a))
+      autoFocus={false}
     />
   );
 }
@@ -197,7 +210,7 @@ export function VariantChip({
   });
   if (v.edit?.own && editing)
     return (
-      <Held tint={v.tint} still={still}>
+      <Held tint={v.tint} still={still} onAway={() => setEditing(false)}>
         {v.size ? (
           <SizeField size={v.size} still={still} close={() => setEditing(false)} />
         ) : (
@@ -271,7 +284,8 @@ export function VariantChip({
         aria-label={renameLabel ?? v.label}
         onFocus={(e) => e.currentTarget.select()}
         {...field}
-        autoFocus={!still}
+        // alone it is typed at once; with its bin beside it, only shown (Q-583 (a))
+        autoFocus={!still && !bin}
       />
     ) : (
       <button
@@ -283,7 +297,7 @@ export function VariantChip({
       </button>
     );
     return bin ? (
-      <Held tint={v.tint} still={still}>
+      <Held tint={v.tint} still={still} onAway={() => setEditing(false)}>
         {name}
         {bin}
       </Held>
