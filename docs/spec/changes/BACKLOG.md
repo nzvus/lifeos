@@ -575,9 +575,6 @@ open changes' tasks stay as their folders say.
 
 ## Waiting for you
 
-- **Q-596 (a): your Alzate laterali of 16 Dec to 8 a manubrio** (run 12; tried on a copy of your 18 Dec export, `~/Projects/LIFEOS/review/2026-12-18/alzate/LOG.md`): the run's report gives the one command.
-  **Yours:** run it dry, read the 6 rows it prints, then again with `--write`. Closes when: the next export shows 16.00 on the 6 rows.
-
 - **The push key on Vercel (W-132, Q-555 (a); 16 Dec):** the private half of the push keys, made on his PC (`~/.config/lifeos/vapid.json`, «privateKey»), goes into Vercel as `VAPID_PRIVATE_KEY` (Production); the CLI is not on this PC.
   **16 Dec, his «fatto»:** the key added and a redeploy (Vercel: deployment completed 20:44 UTC on 511da17f, after the merge's own at 20:40). The key itself not seen from outside.
   **Yours:** at the gym, allow notifications at the first tap and leave the app (or lock the screen) during a pausa. Closes when: he says the pausa rang in another app (Claude sees the Vercel variable listed only if he says so).
@@ -617,6 +614,10 @@ open changes' tasks stay as their folders say.
 - **11 Dec, his «migrate v2 and yc continue» (each logged with its undo):** (1) the inbox's line from a dotfiles session («~/Projects/lifeos-deploy is 17 MB, not a git repo… a copy to delete, or work to keep?»): it was a git worktree of this repo on the branch `deploy-branches`, with no uncommitted, untracked or ignored file (`git status --porcelain --ignored`: empty), its head 84d6b458 in `origin/main` — removed with `git worktree remove`, the merged local branch deleted. Undo: `git worktree add ../lifeos-deploy 84d6b458`. (2) The start note says «WAITING», not «RED», for a PR held only by the migration gate (`spec_reminder.py`, RULES_LOG 11 Dec). Undo: `git revert` of its commit.
 
 ## Done
+
+- **Q-596 (a): your Alzate laterali of 16 Dec to 8 a manubrio** (to Done 18 Dec) (run 12; tried on a copy of your 18 Dec export, `~/Projects/LIFEOS/review/2026-12-18/alzate/LOG.md`): the run's report gives the one command.
+  **Yours:** run it dry, read the 6 rows it prints, then again with `--write`. Closes when: the next export shows 16.00 on the 6 rows.
+  **Done 18 Dec night, his run on production with `--write`:** the 6 rows of exercise `ab159988…` printed 15.00 before and 16.00 after, «per_dumbbell», reps unchanged (his terminal). Undo: `--kg 7.5 --from 8 --write`.
 
 - **The three labels' grams, looked up** (to Done 18 Dec) *(his 18 Dec evening, under «Three labels' grams», whole under «Done»: «Cerca su internet le marche che ho messo, se no lascia perdere, lo farò io manualmente»; session 1, his data; PRD-22)* Lidl «Tonno naturale MSC» (drained grams), «Savoiardi XXL», Esselunga «Pesto genovese»: each pack's grams from the maker's or shop's page, opened; a fill file tried on a PGlite copy, then one `!` line for him. Not found → dropped, said.
   **18 Dec night, run 12: not found, dropped (his «se no lascia perdere»).** Three searches: no page gives the Lidl «Tonno naturale MSC» can's drained grams; no «Savoiardi XXL» of Sondey/Lidl listed (only a 200 g Lidl pack on Open Food Facts); Esselunga's pesto comes as 140 g and 90 g jars, and 2,24 € does not say which. **Yours:** type each label's grams on its confezione in the app.
