@@ -55,6 +55,8 @@ describe("the door imports no Node module (PAT-24, ADR-0070)", () => {
     "things/log.ts",
     "sync/list.ts",
     "sync/batch.ts",
+    "sync/load.ts",
+    "sync/outbox.ts",
     "day/water-read.ts",
   ])("%s", (start) => {
     const { files, found } = nodeImports(join(SRC, start));

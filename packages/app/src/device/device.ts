@@ -3,7 +3,8 @@
  * change `2026-12-18-acqua-local`, slice 7). Runs in the worker over the device's database; Node-free.
  *
  * - **Its id:** made once (a random uuid) and kept in the device's own row (`device.state`, a
- *   table of the device only, never on the server: its id, whose rows it holds, its mark); the
+ *   table of the device only, never on the server: its id, whose rows it holds, its mark; read
+ *   and written by `core/sync/outbox.ts`, as is the outbox: ADR-0057); the
  *   database is named by it (`sync/list.ts` `recordAs`), so every verb the door runs here adds
  *   its rows to the outbox — the device's rows of `changes` — in its own transaction.
  * - **The first load:** with no mark, all his rows and the mark from one snapshot
@@ -18,22 +19,23 @@
  * - **When it cannot:** offline or a server error (500, a body it cannot read) → again later,
  *   5 s doubling to 5 min, or at the next kick; no session (401) → waits for a kick (a sign-in);
  *   a refusal — `invalid` 400, `not_owner` 403, `conflict` 409 — stops sending until the next
- *   open, the outbox kept whole, the reason in its state (Q-594 is open: this is what its three
- *   options share). Nothing is dropped but by the server's answer or a `reset`.
+ *   open, the outbox kept whole, the reason in its state (Q-594 (a); its «da inviare» mark on
+ *   screen is slice 8's). Nothing is dropped but by the server's answer or a `reset`.
  */
-import { asc, count, eq, inArray, sql, and } from "drizzle-orm";
-import { replaceTables } from "@lifeos/core/account/load-file";
 import type { Db } from "@lifeos/core/db/db";
-import { user } from "@lifeos/core/db/schema/auth";
-import { changes } from "@lifeos/core/db/schema/changes";
-import {
-  ownedBy,
-  ownerFromVerifiedSession,
-  type Owner,
-} from "@lifeos/core/identity/owner";
+import { ownerFromVerifiedSession, type Owner } from "@lifeos/core/identity/owner";
 import { syncAnswer, takeChanges } from "@lifeos/core/sync/batch";
 import { recordAs } from "@lifeos/core/sync/list";
 import { loadAnswer } from "@lifeos/core/sync/load";
+import {
+  dropSent,
+  keepDeviceRow,
+  openDeviceRow,
+  outboxBatch,
+  outboxCount,
+  takeLoad,
+  type DeviceRow,
+} from "@lifeos/core/sync/outbox";
 
 /** What the server answered: its status and its body read (null when it has none). */
 export type Answer = { status: number; body: unknown };
@@ -74,16 +76,13 @@ const LONGEST_WAIT = 300_000;
 /** Changes a send carries at most: far under Vercel's 4,5 MB a body (a water tap is ≈ 0,7 KB). */
 export const BATCH = 200;
 
-type Kept = { device: string; owner: string | null; mark: number | null };
+type Kept = DeviceRow;
 type Options = {
   /** A call later (the retry): `setTimeout` unless a test drives the clock. */
   later?: (run: () => void, ms: number) => () => void;
   /** Told each new state. */
   tell?: (s: DeviceState) => void;
 };
-
-const rowsOf = (res: unknown): Record<string, unknown>[] =>
-  Array.isArray(res) ? res : ((res as { rows?: Record<string, unknown>[] }).rows ?? []);
 
 export class Device {
   state: DeviceState = { at: "closed" };
@@ -102,24 +101,7 @@ export class Device {
 
   /** The device's row read or made (its id at the first open), its database named by it. */
   async open(): Promise<void> {
-    await this.db.execute(sql`create schema if not exists device`);
-    await this.db.execute(
-      sql`create table if not exists device.state (
-        one boolean primary key default true check (one),
-        device text not null, owner uuid, mark bigint)`,
-    );
-    await this.db.execute(
-      sql`insert into device.state (device) values (${crypto.randomUUID()})
-        on conflict (one) do nothing`,
-    );
-    const [row] = rowsOf(
-      await this.db.execute(sql`select device, owner, mark from device.state`),
-    );
-    this.kept = {
-      device: String(row!["device"]),
-      owner: (row!["owner"] as string | null) ?? null,
-      mark: row!["mark"] == null ? null : Number(row!["mark"]),
-    };
+    this.kept = await openDeviceRow(this.db);
     this.id = this.kept.device;
     recordAs(this.db, this.id);
     // not loaded yet: «closed» until the first load (a screen draws nothing from it before)
@@ -172,12 +154,7 @@ export class Device {
     if (!this.kept) throw new Error("Device: open() first");
     if (this.kept.mark === null && !(await this.load())) return;
     const owner = this.owner()!;
-    const sent = (await this.db
-      .select({ changeId: changes.changeId, rows: changes.rows })
-      .from(changes)
-      .where(this.mine(owner))
-      .orderBy(asc(changes.seq))
-      .limit(BATCH)) as { changeId: string; rows: unknown }[];
+    const sent = await outboxBatch(this.db, owner, this.id, BATCH);
     this.set({ at: "syncing", outbox: await this.pending() });
     let got: Answer;
     try {
@@ -209,16 +186,12 @@ export class Device {
     }
     // taken while the batch is still in the outbox: its rows, later than the others', win here
     await takeChanges(this.db, owner, answer.data);
-    if (sent.length)
-      await this.db.delete(changes).where(
-        and(
-          this.mine(owner),
-          inArray(
-            changes.changeId,
-            sent.map((c) => c.changeId),
-          ),
-        ),
-      );
+    await dropSent(
+      this.db,
+      owner,
+      this.id,
+      sent.map((c) => c.changeId),
+    );
     await this.keep({ mark: answer.data.mark });
     this.tries = 0;
     const left = await this.pending();
@@ -246,34 +219,19 @@ export class Device {
       return false;
     }
     const { owner, mark, tables } = load.data;
-    await this.db
-      .insert(user)
-      .values({ id: owner.id, name: owner.name, email: owner.email })
-      .onConflictDoNothing();
-    await replaceTables(this.db as never, tables as never, owner.id);
+    await takeLoad(this.db, { owner, tables: tables as never });
     await this.keep({ owner: owner.id, mark });
     return true;
   }
 
-  private mine(owner: Owner) {
-    return and(ownedBy(changes, owner), eq(changes.device, this.id));
-  }
-
   private async pending(): Promise<number> {
     const owner = this.owner();
-    if (!owner) return 0;
-    const [n] = await this.db
-      .select({ n: count() })
-      .from(changes)
-      .where(this.mine(owner));
-    return n?.n ?? 0;
+    return owner ? outboxCount(this.db, owner, this.id) : 0;
   }
 
   private async keep(next: Partial<Omit<Kept, "device">>): Promise<void> {
     this.kept = { ...this.kept!, ...next };
-    await this.db.execute(
-      sql`update device.state set owner = ${this.kept.owner}, mark = ${this.kept.mark}`,
-    );
+    await keepDeviceRow(this.db, this.kept);
   }
 
   private set(s: DeviceState) {

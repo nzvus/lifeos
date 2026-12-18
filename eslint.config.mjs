@@ -5,7 +5,7 @@
  *     no app, feature or kit;
  *   - features/ never import app/ (server actions arrive as props);
  *   - packages/app (the client app, ADR-0070) imports core and the kit, never Next or the web
- *     shell; core never imports it;
+ *     shell, and no database but in its worker (core's repositories do it); core never imports it;
  *   - the engines are pure functions (ADR-0053): no database either.
  *     Only core/db and the repositories use Drizzle (ADR-0057).
  */
@@ -73,6 +73,22 @@ export default tseslint.config(
   },
   {
     files: ["packages/app/src/**/*.{ts,tsx}"],
+    rules: restrict([
+      {
+        group: SHELL,
+        message: "packages/app runs in every shell: no Next, no web shell (ADR-0070).",
+      },
+      {
+        group: DATABASE,
+        message:
+          "packages/app reaches its database through core/ (sync/outbox.ts, ADR-0057).",
+      },
+    ]),
+  },
+  // The worker makes the device's database (PGlite, Drizzle), as `_server/runtime.ts` the
+  // server's; tests build their own.
+  {
+    files: ["packages/app/src/device/worker.ts", "packages/app/src/**/*.test.ts"],
     rules: restrict([
       {
         group: SHELL,

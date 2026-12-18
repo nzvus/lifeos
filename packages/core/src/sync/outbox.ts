@@ -1,0 +1,104 @@
+/**
+ * core/sync/outbox.ts — a device's own database access (DT-66, DT-60; ADR-0070; change
+ * `2026-12-18-acqua-local`, slice 7): its own row and its outbox, read and written here so
+ * `packages/app` reaches its database only through `core` (ADR-0057), as the server's routes do.
+ * - **Its row** (`device.state`, a table of the device only, never on the server, never migrated:
+ *   made at the first open): its id (a random uuid made once), whose rows it holds, its mark.
+ * - **Its outbox:** its rows of `changes` (`sync/list.ts`, under its id), oldest first, read by
+ *   their owner (`ownedBy`), dropped once the server has stored them.
+ * - **A first load taken:** the owner's account row, then his rows in place of what is there and
+ *   of the outbox (`account/load-file.ts` `replaceTables`; Q-590 (a)).
+ * Node-free: a device runs it.
+ */
+import { and, asc, count, eq, inArray, sql } from "drizzle-orm";
+import { replaceTables } from "../account/load-file";
+import type { Db } from "../db/db";
+import { user } from "../db/schema/auth";
+import { changes } from "../db/schema/changes";
+import { ownedBy, type Owner } from "../identity/owner";
+import type { Load } from "./load";
+
+/** The device's row: its id, whose rows it holds (null before the first load), its mark. */
+export type DeviceRow = { device: string; owner: string | null; mark: number | null };
+
+const rowsOf = (res: unknown): Record<string, unknown>[] =>
+  Array.isArray(res) ? res : ((res as { rows?: Record<string, unknown>[] }).rows ?? []);
+
+/** The device's row read, made at the first open (its id then). */
+export async function openDeviceRow(db: Db): Promise<DeviceRow> {
+  await db.execute(sql`create schema if not exists device`);
+  await db.execute(
+    sql`create table if not exists device.state (
+      one boolean primary key default true check (one),
+      device text not null, owner uuid, mark bigint)`,
+  );
+  await db.execute(
+    sql`insert into device.state (device) values (${crypto.randomUUID()})
+      on conflict (one) do nothing`,
+  );
+  const [row] = rowsOf(
+    await db.execute(sql`select device, owner, mark from device.state`),
+  );
+  return {
+    device: String(row!["device"]),
+    owner: (row!["owner"] as string | null) ?? null,
+    mark: row!["mark"] == null ? null : Number(row!["mark"]),
+  };
+}
+
+/** Whose rows the device holds and its mark, kept in its row. */
+export async function keepDeviceRow(
+  db: Db,
+  next: { owner: string | null; mark: number | null },
+): Promise<void> {
+  await db.execute(
+    sql`update device.state set owner = ${next.owner}, mark = ${next.mark}`,
+  );
+}
+
+const mine = (owner: Owner, device: string) =>
+  and(ownedBy(changes, owner), eq(changes.device, device));
+
+/** The outbox's oldest changes, at most `limit`, as a batch sends them. */
+export async function outboxBatch(
+  db: Db,
+  owner: Owner,
+  device: string,
+  limit: number,
+): Promise<{ changeId: string; rows: unknown }[]> {
+  return db
+    .select({ changeId: changes.changeId, rows: changes.rows })
+    .from(changes)
+    .where(mine(owner, device))
+    .orderBy(asc(changes.seq))
+    .limit(limit);
+}
+
+/** How many changes the outbox holds. */
+export async function outboxCount(db: Db, owner: Owner, device: string): Promise<number> {
+  const [n] = await db.select({ n: count() }).from(changes).where(mine(owner, device));
+  return n?.n ?? 0;
+}
+
+/** A batch the server stored, out of the outbox. */
+export async function dropSent(
+  db: Db,
+  owner: Owner,
+  device: string,
+  changeIds: string[],
+): Promise<void> {
+  if (!changeIds.length) return;
+  await db
+    .delete(changes)
+    .where(and(mine(owner, device), inArray(changes.changeId, changeIds)));
+}
+
+/** A first load taken: his account row, then his rows in place of what is here (Q-590 (a)). */
+export async function takeLoad(db: Db, load: Omit<Load, "mark">): Promise<void> {
+  const { owner, tables } = load;
+  await db
+    .insert(user)
+    .values({ id: owner.id, name: owner.name, email: owner.email })
+    .onConflictDoNothing();
+  await replaceTables(db as never, tables, owner.id);
+}
