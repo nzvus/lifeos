@@ -1,0 +1,104 @@
+/* The moves' trial (change 2026-12-18-moves; fleet's table C, job 1) — NOT a look he has chosen.
+   Nothing here applies until <html> carries data-moves: «a» one 0.5 s (VIS-90 as it is), «b» the
+   scale by job (Move 240 ms in, Base 180 ms out). The three commonest openings: a box, a sheet,
+   a toast — today each appears and leaves with no move. After his pick the winner moves into
+   kit.css and this file goes. Reduced motion: no length, so nothing plays and nothing waits. */
+html[data-moves="a"] {
+  --mv-in: 0.5s;
+  --mv-out: 0.5s;
+}
+html[data-moves="b"] {
+  --mv-in: 240ms;
+  --mv-out: 180ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-moves] {
+    --mv-in: 0s;
+    --mv-out: 0s;
+  }
+}
+
+/* a thing opens in place: it grows downward from its own top edge, its content fading in */
+html[data-moves] .k-box.is-moved > :is(.k-bin, .k-more) {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  animation: k-mv-grow var(--mv-in) var(--ease) backwards;
+}
+html[data-moves] .k-box.is-leaving > :is(.k-bin, .k-more) {
+  animation: k-mv-shrink var(--mv-out) var(--ease) forwards;
+}
+@keyframes k-mv-grow {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+}
+@keyframes k-mv-shrink {
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+
+/* a layer over the page comes from the edge it lives on and goes back to it */
+html[data-moves] .k-sheet-wrap.k-screen {
+  animation: k-mv-dim var(--mv-in) var(--ease) backwards;
+}
+html[data-moves] .k-sheet-wrap.k-screen > .k-sheet {
+  animation: k-mv-up var(--mv-in) var(--ease) backwards;
+}
+html[data-moves] .k-sheet-wrap.k-screen.is-leaving {
+  pointer-events: none;
+  animation: k-mv-dim-out var(--mv-out) var(--ease) forwards;
+}
+html[data-moves] .k-sheet-wrap.k-screen.is-leaving > .k-sheet {
+  animation: k-mv-down var(--mv-out) var(--ease) forwards;
+}
+@keyframes k-mv-dim {
+  from {
+    background-color: transparent;
+  }
+}
+@keyframes k-mv-dim-out {
+  to {
+    background-color: transparent;
+  }
+}
+@keyframes k-mv-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes k-mv-down {
+  to {
+    transform: translateY(100%);
+  }
+}
+html[data-moves] .k-toastbar > .k-toast {
+  animation: k-mv-toast var(--mv-in) var(--ease) backwards;
+}
+html[data-moves] .k-toastbar.is-leaving > .k-toast {
+  animation: k-mv-toast-out var(--mv-out) var(--ease) forwards;
+}
+@keyframes k-mv-toast {
+  from {
+    transform: translateY(calc(100% + var(--sp-4)));
+    opacity: 0;
+  }
+}
+@keyframes k-mv-toast-out {
+  to {
+    transform: translateY(calc(100% + var(--sp-4)));
+    opacity: 0;
+  }
+}
+
+/* the trial's own switch (drawn only by a server started with MOVES_TRIAL=1) */
+.k-mv-switch {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + var(--sp-1));
+  right: var(--sp-1);
+  z-index: 100;
+  display: flex;
+  gap: var(--sp-1);
+}

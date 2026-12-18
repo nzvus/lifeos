@@ -112,6 +112,7 @@ export function Box({
   acts = [],
   children,
   expanded,
+  moving,
   onToggle,
   doors,
   verbs,
@@ -135,6 +136,11 @@ export function Box({
   children?: ReactNode;
   /** The box opens (the boards' head button): the caller holds the state and the content. */
   expanded?: boolean;
+  /**
+   * The moves' trial (change 2026-12-18-moves): «in» once a hand opened it, «out» while it
+   * leaves — a class each, which only the trial's stylesheet reads.
+   */
+  moving?: "in" | "out" | undefined;
   onToggle?: () => void;
   /**
    * Levels (VIS-40, «Oggi a livelli»): closed = the head and its strip, nothing else but
@@ -326,6 +332,11 @@ export function Box({
             e.fam +
             (e.sub ? " " + e.sub : "") +
             (expanded ? " is-open" : "") +
+            (moving === "in"
+              ? " is-moved"
+              : moving === "out"
+                ? " is-moved is-leaving"
+                : "") +
             (bands ? " bands" : "")
           }
           // Closed, the whole box opens it, not only its head (his 19 Nov: «interagibili per
