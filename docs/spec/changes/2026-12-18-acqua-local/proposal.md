@@ -268,6 +268,49 @@ written «migrate» for it (his word per migration stays: he reads the SQL first
    build as committed, and it touches the export loader and the app's layout. Kept on the branch
    `acqua-device-18-dec`, to be read whole before anything of it merges. Undo: none needed.
 
+## His words, 18 Dec night, later (run 11; chat, verbatim, whole)
+«yc go on ap»
+**Read as (Claude):** no question was open with a pick he had not taken (memory yc-with-no-question-open):
+the order's next steps, without him — the handoff's READ FIRST 2 to 4.
+
+### Slice 7 read whole, 18 Dec night: sound but for two defects, and the store does not open in a browser
+Reviewed by a worker, checked again by the boss (44 tests of the sync, the device and the door green
+here; `check.py` 0 errors). Seen: the loader's fix changes only `catalog_items.updated_at` on the 18
+items with a `basedOnId` (his 18 Dec export loaded both ways, 28 tables row by row, 48.919 rows);
+`GET /api/sync/load` answers 401 with no session and only its owner's rows (a test added, red with
+each owner filter out); one first load 801.513 B gzip, about 7,5 MB read from Neon (an estimate:
+0,15 % of the month's 5 GB, so about 67 loads make a tenth); 9 guards taken out one at a time, each
+turns a test red. Fixed: `Device.load()` did not wait for its own wait and stop (17a31fd7); the
+device ran Drizzle outside `core` (now `core/sync/outbox.ts`, eslint holds it; ccead5ac).
+**The store does not open in a browser from the build** (`m.instantiateWasm is not a function`:
+Turbopack's scope hoisting). Three ways out measured in Chromium on the built app: **Q-595**
+(BACKLOG). The first worker's «+654 B a page» was wrong: +1,4 KB on every signed-in page and +26 KB
+on the Elenco pages, switch on or off.
+**Decided by Claude (yc; each with its undo):**
+12. **None of the three ways built**: each costs every page bytes or declares a tool; his, Q-595.
+    Undo: none needed.
+13. **`DeviceStart` taken out of the signed-in layout until Q-595 is built**, so the run's work can
+    reach main with no page heavier for a store that cannot open (33 of 37 pages byte-equal to
+    main; 4 are +28 B, the gym's fix). Task 7 stays open. Undo: its two lines back in `layout.tsx`.
+14. **5b built** (619ac4f6): a `once` verb's row and its list line in one statement (`addWithChange`,
+    the owner's lock kept in it): `setClosure` 2 → 1, `ensureWeekTargets` with the week missing
+    12 → 11; equal to the two-statement path on 160 random steps, no half-write in 4 forced
+    failures. `revive` now orders a row's keys as the table's columns (jsonb reorders them; 4 undo
+    tests need it). Undo: `git revert 619ac4f6`.
+15. **8a, the first part of slice 8** (96359d8a; Q-589 (a)): `waterOf` and `waterGrown` live in
+    `packages/app/src/day/water.ts`; the words and the score's tiles are passed in (`WaterSay`),
+    not moved, since `packages/app` may not import the shell's `i18n`. Replay 171 of 174 pages
+    equal (the 3: the run's own timings; two pages where the «before» run was the odd one, 0 lines
+    on water); 7 of 9 photos 0 pixels, 2 differ in a 32 px band that HEAD shot twice differs in
+    too (not explained); 0 bytes on 38 pages. Undo: `git revert 96359d8a`. The rest of slice 8
+    waits for Q-595; if the box is computed in the worker, `WaterSay`'s two functions must go as
+    data.
+**Found, not fixed (slice 7's review):** the retry wait is not reset after a good load; a second tab
+probably cannot open the store (OPFS handles are exclusive; not seen); Chromium's storage estimate
+read 1.043 MB after the first open and 72 MB after the second (not explained: slice 9 on his S22);
+the load is one gzip body, 0,8 MB against Vercel's 4,5; another person signing in on the same phone
+is not built; a test's title still says «Q-594 open».
+
 ## Stop
 **Stop A:** passed (above). Before: his letters on Q-585…Q-588. Slices 2 and 3 build without them. **Stop B** is a measure,
 not a photo (no look changes): the tap timed on his S22 against Q-587's line, the box pixel-equal to

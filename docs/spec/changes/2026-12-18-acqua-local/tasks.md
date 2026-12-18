@@ -153,6 +153,10 @@ PR, never auto-merged, applied on his «migrate»; code reading it merges after,
    them and an open pulls 0 bytes — slice 1's start is met only so, `proposal.md` «Decided by Claude» 6), the device's id, the outbox written in the door's
    transaction, the send loop (at once after a write, again online and on show), the switch Q-585
    names. Tests citing DT-66, DT-60: the worker's logic on PGlite in memory; the web build.
+   **Not mounted since run 11 (18 Dec night):** `DeviceStart` is out of the signed-in layout until Q-595 is
+   built — the store cannot open, and its mount alone cost every signed-in page +1,4 KB, the Elenco
+   pages +26 KB; without it 33 of 37 pages are byte-equal to main (4 are +28 B, the gym's typed
+   load). Undo: the two lines back in `(app)/layout.tsx`. What follows is the slice as built:
    Places: (a) nothing drawn: the signed-in layout mounts `DeviceStart` (draws nothing); with the
    switch off (every browser until `?locale=si` is opened on it; `?locale=no` turns it off) no
    worker starts; on, the worker opens the store, loads, syncs, and its state is `deviceState()`,
