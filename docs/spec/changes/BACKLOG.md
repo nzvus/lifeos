@@ -66,19 +66,6 @@ becomes an icon in the round that draws the row (the icons' sheet first, design.
   same dish. (b) A job you run once, from a list Claude proposes and you tick first, tried on your
   export before. Answer «Q-569 a/b».
 
-- **Q-576** *(18 Dec, «ap yc», Q-574 (a)'s slice; floors.md 7: two numbers pull apart. **Rests on:** `~/Projects/LIFEOS/review/2026-12-18/door/variants/sum.txt` and `ms.txt` — each cut alone, 5 runs on PGlite; ADR-0070)*
-  **The door's writes in one statement: fewer statements, but two calls got slower on this PC. Keep them?** With all three cuts the 26 calls make 188 statements (213 before) and take 136,7 ms (126,8 before); joining two things takes 32 ms (22 before), a serie about 1 ms more.
-  - **(a) recommended:** keep all three, and decide from the numbers of step 6's trial, on your phone and on a Neon test branch — on the server each statement saved is a round trip, which this PC's measure does not show.
-  - (b) keep only `drop`: 205 statements, 123,1 ms; nothing gets slower.
-  - (c) `drop` and `put`: 197 statements, 126,9 ms; a serie 15 statements but about 1 ms slower.
-  Answer «Q-576 a», «b» or «c». Undo: git (the three variants are kept in `door/variants/`).
-- **Q-577** *(18 Dec, the same slice; rule 1: PAT-24's «one transaction». **Rests on:** `door/floors-table.md`'s total row — 9 of the 10 statements over 178 are BEGIN/COMMIT the door added; `floors.json` `bounds.beacon-write` P3)*
-  **May a verb that writes once run with no transaction?** It is the only way back to 178 statements.
-  - **(a) recommended:** yes: such a verb says so, the door runs it bare, and a test holds that it writes once (about 6 statements: the day's closure, the week's check). The timings stay as you chose (Q-552 (a)).
-  - (b) no: 188 stays, the gap written as your choice.
-  Answer «Q-577 a» or «b». Undo: git.
-
-
 ## Ready, in order
 
 - **W-215** *(his 18 Dec, chat, on the report's question 1; verbatim, whole; session 13 «Processo e test»; joins W-184)* «yc, alza il limite del test a 15 minuti»
@@ -575,6 +562,19 @@ open changes' tasks stay as their folders say.
 - **11 Dec, his «migrate v2 and yc continue» (each logged with its undo):** (1) the inbox's line from a dotfiles session («~/Projects/lifeos-deploy is 17 MB, not a git repo… a copy to delete, or work to keep?»): it was a git worktree of this repo on the branch `deploy-branches`, with no uncommitted, untracked or ignored file (`git status --porcelain --ignored`: empty), its head 84d6b458 in `origin/main` — removed with `git worktree remove`, the merged local branch deleted. Undo: `git worktree add ../lifeos-deploy 84d6b458`. (2) The start note says «WAITING», not «RED», for a PR held only by the migration gate (`spec_reminder.py`, RULES_LOG 11 Dec). Undo: `git revert` of its commit.
 
 ## Done
+- **Q-576** *(18 Dec, «ap yc», Q-574 (a)'s slice; floors.md 7: two numbers pull apart. **Rests on:** `~/Projects/LIFEOS/review/2026-12-18/door/variants/sum.txt` and `ms.txt` — each cut alone, 5 runs on PGlite; ADR-0070)*
+  **The door's writes in one statement: fewer statements, but two calls got slower on this PC. Keep them?** With all three cuts the 26 calls make 188 statements (213 before) and take 136,7 ms (126,8 before); joining two things takes 32 ms (22 before), a serie about 1 ms more.
+  - **(a) recommended:** keep all three, and decide from the numbers of step 6's trial, on your phone and on a Neon test branch — on the server each statement saved is a round trip, which this PC's measure does not show.
+  - (b) keep only `drop`: 205 statements, 123,1 ms; nothing gets slower.
+  - (c) `drop` and `put`: 197 statements, 126,9 ms; a serie 15 statements but about 1 ms slower.
+  Answer «Q-576 a», «b» or «c». Undo: git (the three variants are kept in `door/variants/`).
+  **Answered 18 Dec:** Q-576 (a) — his «yc» (chat, on /tune-rules' report). All three cuts kept (`da8d18d0`, on main); kept or reverted on step 6's trial numbers, on his phone and a Neon test branch. Undo: «Q-576 b» or «c» (the variants in `door/variants/`).
+- **Q-577** *(18 Dec, the same slice; rule 1: PAT-24's «one transaction». **Rests on:** `door/floors-table.md`'s total row — 9 of the 10 statements over 178 are BEGIN/COMMIT the door added; `floors.json` `bounds.beacon-write` P3)*
+  **May a verb that writes once run with no transaction?** It is the only way back to 178 statements.
+  - **(a) recommended:** yes: such a verb says so, the door runs it bare, and a test holds that it writes once (about 6 statements: the day's closure, the week's check). The timings stay as you chose (Q-552 (a)).
+  - (b) no: 188 stays, the gap written as your choice.
+  Answer «Q-577 a» or «b». Undo: git.
+  **Answered 18 Dec:** Q-577 (a) — his «yc». **Built 18 Dec** (branch `q577-once`): a verb marked `once` runs with no transaction and its Writer refuses a second write (`door.ts`, `writer.ts`); `setClosure` and `ensureWeekTargets` marked; test `door.db.test.ts` «writes once» (fails with the guard taken out). Counted on PGlite with the 18 Dec scripts (`door/*/q577.json`): **the 26 calls 188 → 182** (3 fewer, 23 the same, 0 more; setClosure 3 → 1 twice, ensure 13 → 11), saveSet 15, the ms medians the same (3,2 → 3,3). **The question said «the only way back to 178»: wrong, (a) reaches 182** — the 4 left are recordTimings +2 (Q-552 (a)), recompute +2 (two writes, a transaction kept), finishSession, updateEntry and setRecipeFood +1 each, mergeItems −2 (the table's last row). Undo: `git revert` the commit.
 - **Q-575** *(18 Dec, «ap yc»; rule 1: the order of work. **Rests on:** fleet `patterns/P-104-…md` line 3, «status: parked … no question shown before the reviews of 15 and 17 Jan», read 18 Dec; the dotfiles line of 18 Dec under W-214; W-214 «What it moves»; ROADMAP «Next», Q-571 (a))*
   **The one design study starts in fleet after mid-January. What does this app's front end do until then?**
   You asked for the design made uniform before anything is built (W-214), and chose one study for dotfiles and lifeos, run by fleet (dotfiles Q128 (a)). Fleet's part is on hold until its reviews of 15 and 17 Jan.

@@ -39,6 +39,7 @@ export async function readClosure(
 /** Closes the day as `state`, or reopens it (null). A verb through the door (PAT-24). */
 export const setClosureVerb = defineVerb({
   name: "setClosure",
+  once: true, // one row: no transaction (Q-577 (a))
   input: z.object({ day: isoDay, state: z.enum(["complete", "partial"]).nullable() }),
   write: async (w, { day, state }) => {
     if (state === null) await w.drop(decisions, closedOn(day));

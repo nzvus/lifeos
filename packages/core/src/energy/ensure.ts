@@ -93,6 +93,7 @@ const weekRowOf = (monday: IsoDate, payload: Record<string, unknown>) => ({
  */
 export const ensureWeekTargetsVerb = defineVerb({
   name: "ensureWeekTargets",
+  once: true, // one row: no transaction (Q-577 (a))
   input: z.object({ monday: isoDay, week: weekPayload }),
   write: async (w, { monday, week }) => {
     await w.add(decisions, [weekRowOf(monday, week)], { orNothing: true });

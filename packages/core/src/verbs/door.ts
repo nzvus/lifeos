@@ -19,6 +19,11 @@ export type Verb<I, R> = {
   input: z.ZodType<I>;
   /** `id`: the id it may be given (a device makes its rows' ids; ADR-0070). */
   write: (w: Writer, input: I, id: string | null) => Promise<R>;
+  /**
+   * It writes one statement: the door runs it with no transaction — one statement is atomic
+   * alone — and its Writer refuses a second write (Q-577 (a); `floors.json` beacon-write P3).
+   */
+  once?: true;
 };
 
 /** What a phone sends and the outbox keeps (ADR-0070): enough to run the verb again. */
@@ -40,7 +45,7 @@ export function onRun(hook: (changes: Change[]) => void) {
   afterRun = hook;
 }
 
-/** One verb, one transaction, every row through the Writer. */
+/** One verb, one transaction (none for a verb that writes `once`), every row through the Writer. */
 export async function run<I, R>(
   db: Db,
   owner: Owner,
@@ -56,8 +61,8 @@ export async function run<I, R>(
       detail: parsed.error.issues[0]?.message ?? "",
     };
   const id = opts.id ?? null;
-  const ran = await db.transaction(async (tx) => {
-    const w = new Writer(tx as unknown as Db, owner);
+  const body = async (on: Db) => {
+    const w = new Writer(on, owner, { once: verb.once === true });
     const value = await verb.write(w, parsed.data, id);
     return {
       ok: true as const,
@@ -65,7 +70,10 @@ export async function run<I, R>(
       command: { verb: verb.name, input: parsed.data, id },
       changes: w.changes,
     };
-  });
+  };
+  const ran = verb.once
+    ? await body(db)
+    : await db.transaction((tx) => body(tx as unknown as Db));
   afterRun?.(ran.changes);
   return ran;
 }
