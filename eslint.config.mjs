@@ -4,6 +4,8 @@
  *   - core/ is framework-free (ADR-0001): no UI framework, no auth client,
  *     no app, feature or kit;
  *   - features/ never import app/ (server actions arrive as props);
+ *   - packages/app (the client app, ADR-0070) imports core and the kit, never Next or the web
+ *     shell, and no database but in its worker (core's repositories do it); core never imports it;
  *   - the engines are pure functions (ADR-0053): no database either.
  *     Only core/db and the repositories use Drizzle (ADR-0057).
  */
@@ -20,7 +22,9 @@ const FRAMEWORK = [
   "better-auth/client",
 ];
 // `@/` is the web app (shells/web/src): core never reaches it.
-const UPWARD = ["@/*", "@lifeos/kit", "@lifeos/kit/*"];
+const UPWARD = ["@/*", "@lifeos/kit", "@lifeos/kit/*", "@lifeos/app", "@lifeos/app/*"];
+// The client app (packages/app) runs in both shells, the browser and the phone (ADR-0070).
+const SHELL = ["next", "next/*", "@/*", "@lifeos/web", "@lifeos/web/*"];
 const DATABASE = [
   "drizzle-orm",
   "drizzle-orm/*",
@@ -65,6 +69,31 @@ export default tseslint.config(
     rules: restrict([
       { group: FRAMEWORK, message: "core/ is framework-free (ADR-0001)." },
       { group: UPWARD, message: "core/ imports only core/ (ADR-0002)." },
+    ]),
+  },
+  {
+    files: ["packages/app/src/**/*.{ts,tsx}"],
+    rules: restrict([
+      {
+        group: SHELL,
+        message: "packages/app runs in every shell: no Next, no web shell (ADR-0070).",
+      },
+      {
+        group: DATABASE,
+        message:
+          "packages/app reaches its database through core/ (sync/outbox.ts, ADR-0057).",
+      },
+    ]),
+  },
+  // The worker makes the device's database (PGlite, Drizzle), as `_server/runtime.ts` the
+  // server's; tests build their own.
+  {
+    files: ["packages/app/src/device/worker.ts", "packages/app/src/**/*.test.ts"],
+    rules: restrict([
+      {
+        group: SHELL,
+        message: "packages/app runs in every shell: no Next, no web shell (ADR-0070).",
+      },
     ]),
   },
   {

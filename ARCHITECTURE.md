@@ -50,7 +50,7 @@ shells/web/        the Next app (@lifeos/web), run from the root: next … shell
     (auth)/       /sign-in, /sign-up
     (app)/        every signed-in page; layout.tsx mounts the one NavBar (PAT-01);
                   reads.db.test.ts counts each current page's database reads
-    api/          auth/[...all], health (DT-34)
+    api/          auth/[...all], health (DT-34), sync (+ sync/load: a device's first load), tempi
   src/features/   presenters and client components (account, add, day, food, library =
                   the Elenco, money, objects, plan, progress, shell, training,
                   gallery = /kit); box/ = `planBox`, the one door to a thing's box
@@ -61,6 +61,11 @@ packages/core/src/ no framework (@lifeos/core): db/ (schema, client, test-db), i
                   day/, food/, training/, plans/, goals/, quality/, energy/, movement/,
                   pantry/, money/, catalog/, account/ (export, CSV, loading a file), auth/, health.ts, engines/ (pure: targets, judgements, energy,
                   sleep, training, planning, time, view = a box's plan from ORCA rows, …)
+packages/app/src/ the client app (@lifeos/app, ADR-0070): device/ = his data on the device —
+                  PGlite on OPFS in a worker, the repo's migrations, the first load, the outbox
+                  and the sync loop (DT-66); started only where `?locale=si` turned it on;
+                  day/ = what the device computes for a box (the water's, Q-589 (a)), the
+                  words passed in by the shell
 packages/kit/     styles/ (tokens, kit.css, fonts), Glyph, format F, calendar, and the
                   pieces: Box, PlanBox, Nutrients, Andamento, Cube, FactRow, Find, List,
                   NavBar, … (PAT-*; who uses each: docs/spec/map.md §4), each in /kit
@@ -91,7 +96,8 @@ docs/             spec/ (the truth: product, model, patterns, visual, domains/, 
 
 ```
 app  ->  features  ->  core          features never import each other or app;
- |          |                         core imports no framework, never reads process.env
+ |          |           ^             core imports no framework, never reads process.env
+ |          |      packages/app       packages/app: core and the kit, never Next or the web shell
  +----> packages/kit  <---+           the kit never imports the app
 ```
 
@@ -126,7 +132,8 @@ and from the `app-health` job (`/api/health`, a real query): silence is the alar
   `prod` for backup and migrate; the age key only on the user's machine.
 - **Auth:** Better Auth, email + password, DB sessions; sign-up only with `ALLOW_SIGNUP=true`.
 - **Time:** «today» from the user's timezone, never the server's clock.
-- **PWA:** `app/manifest.ts`, installable; no user data cached on the device (DT-60).
+- **PWA:** `app/manifest.ts`, installable; no user data on the device (DT-60) unless `?locale=si`
+  turned this browser on (`packages/app`, Q-585 (a)).
 - **Testing:** Vitest next to the code (`*.test.ts`, DB tests on PGlite with the real
   migrations); Playwright only for the kit photos; Claude Code hooks run related tests,
   typecheck and lint on edits (PAT-91).

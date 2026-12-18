@@ -12,6 +12,7 @@
  */
 import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import type { Db } from "../db/db";
+import { pgError, UNIQUE_VIOLATION } from "../db/pg-error";
 import { entries, entryValues } from "../db/schema";
 import { readUserKinds } from "../day";
 import { dayMinute } from "../day/timeline";
@@ -29,8 +30,6 @@ import {
   type PlanEntry,
   type PlannedBlock,
 } from "./day-blocks";
-
-const UNIQUE_VIOLATION = "23505";
 
 /** The day's live top-level entries as the Piano reads them (written ones with their blocco). */
 async function readDayEntries(
@@ -132,7 +131,7 @@ export async function writeDayPlan(
       n++;
     } catch (err) {
       // Another tab wrote it first: never twice (PL-40).
-      if ((err as { code?: string }).code !== UNIQUE_VIOLATION) throw err;
+      if (pgError(err)?.code !== UNIQUE_VIOLATION) throw err;
     }
   }
   return n;

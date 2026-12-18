@@ -15,6 +15,7 @@ import { and, asc, eq, getTableColumns, gte, inArray, or, sql } from "drizzle-or
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { z } from "zod";
 import type { Db } from "../db/db";
+import { pgError } from "../db/pg-error";
 import { changes } from "../db/schema/changes";
 import { ownedBy, type Owner } from "../identity/owner";
 import { byKey, keyOf, keyText, revive, TABLES, type Change } from "../verbs/writer";
@@ -52,9 +53,8 @@ class NotOwner extends Error {}
  * driver's error, which holds the code, in `cause`.
  */
 function brokenRule(e: unknown): string | null {
-  const c = (e as { cause?: { code?: unknown; message?: unknown } }).cause;
-  const code = typeof c?.code === "string" ? c.code : "";
-  return /^2[23]/.test(code) ? `${code} ${String(c?.message ?? "")}` : null;
+  const c = pgError(e);
+  return c && /^2[23]/.test(c.code) ? `${c.code} ${c.message}` : null;
 }
 
 /** Each table an owned one and each row the owner's; the rows read back from JSON. */

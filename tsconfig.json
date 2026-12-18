@@ -19,13 +19,16 @@
     "incremental": true,
     "paths": {
       "@/*": ["./shells/web/src/*"],
-      "@lifeos/core/*": ["./packages/core/src/*"]
+      "@lifeos/core/*": ["./packages/core/src/*"],
+      "@lifeos/app/*": ["./packages/app/src/*"]
     },
     "resolveJsonModule": true
   },
   "include": [
     "shells/web/next-env.d.ts",
     "packages/core/src/**/*.ts",
+    "packages/app/src/**/*.ts",
+    "packages/app/src/**/*.tsx",
     "shells/web/src/**/*.ts",
     "shells/web/src/**/*.tsx",
     "scripts/**/*.ts",

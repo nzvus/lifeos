@@ -8,7 +8,7 @@
  * A weigh-in's reliability here leaves out yesterday's carbs and salt
  * against the usual: reading 15 days of food for one clue is not worth it.
  */
-import { hasField, isState } from "@lifeos/core/kinds/traits";
+import { hasField } from "@lifeos/core/kinds/traits";
 import { criterionPart } from "@/i18n/judgements";
 import { F, type ProgressData, type BoxEntry } from "@lifeos/kit";
 import { weightTrend } from "./weight-trend";
@@ -21,14 +21,6 @@ import {
   type Pace,
 } from "@lifeos/core/engines/body";
 import {
-  dailyNeed,
-  dueByNow,
-  sweatL,
-  waterParts,
-  type Session,
-  type Sex,
-} from "@lifeos/core/engines/hydration";
-import {
   SLEEP,
   WATER,
   WEIGHING,
@@ -36,32 +28,33 @@ import {
   usualBand,
   type ScoringModel,
 } from "@lifeos/core/engines/judgements";
-import {
-  NEED_H,
-  sleepOn,
-  sleepParts,
-  type Piece,
-  type SleepDay,
-} from "@lifeos/core/engines/sleep";
+import { NEED_H, sleepOn, sleepParts } from "@lifeos/core/engines/sleep";
 import type { MicroTarget } from "@lifeos/core/engines/targets";
-import {
-  addDays,
-  localParts,
-  type DayClock,
-  type IsoDate,
-} from "@lifeos/core/engines/time";
+import { addDays, localParts, type IsoDate } from "@lifeos/core/engines/time";
 import type { WeightBook } from "@lifeos/core/account/weights";
 import { linesScore } from "@/features/food/lines-score";
 import type { Moment } from "@lifeos/core/food/moment";
 import { lineTotals } from "@lifeos/core/food/totals";
 import { weightProgress } from "@lifeos/core/goals";
 import { partOf } from "@lifeos/core/kinds/signals";
+import {
+  done,
+  isSleep,
+  num,
+  piecesOf,
+  sessionPart,
+  sleepOfDay,
+  waterGrown as waterGrownWith,
+  waterOf as waterOfWith,
+  type WaterContext,
+  type WaterSay,
+} from "@lifeos/app/day/water";
+
+// the water's compute and the day's sleep moved to packages/app (Q-589 (a)); read here as before
+export { sleepOfDay };
 
 // The entries each engine reads, declared once on their signal (MOD-65, Q-541 (a)).
 const mealPart = partOf("kcal_eaten", "meals");
-const nightPart = partOf("night_sleep");
-const sessionPart = partOf("sessions_done");
-const waterPart = partOf("water_day");
 
 export function mealScore(
   meal: DayItem,
@@ -157,19 +150,10 @@ export function lineScores(
 }
 
 /** What the weigh-in, sleep and water scores read beyond the day: null when not read. */
-export type ScoreContext = {
-  date: IsoDate;
-  clock: DayClock;
+export type ScoreContext = WaterContext & {
   /** Weigh-ins of the 28 days up to the day, oldest first. */
   weighings: readonly { day: IsoDate; kg: number }[] | null;
   weightGoal: { value: number; since: IsoDate; by: IsoDate | null } | null;
-  /** The sleep and nap pieces from the 8 days before to the day after (a night is rebuilt from them). */
-  nights: readonly { day: IsoDate; start: Date; end: Date }[] | null;
-  sex: Sex | null;
-  /** The minute of the day now, when the day is today. */
-  now: number | null;
-  /** The person's weights for the scores (V-16), by model; missing: the defaults. */
-  weights?: WeightBook;
 };
 
 const WEIGH_WORDS: Record<string, string> = {
@@ -232,27 +216,10 @@ function boxScore(
   };
 }
 
-const num = (v: unknown) => (typeof v === "string" && v !== "" ? Number(v) : null);
 const yes = (v: unknown) =>
   v === true || v === "true" ? true : v === false || v === "false" ? false : null;
-const done = (i: DayItem) => i.status === "done";
 const servingsOf = (i: DayItem) =>
   typeof i.values["servings"] === "string" ? i.values["servings"] : null;
-
-const isSleep = (i: DayItem) => isState(i.kind) && done(i) && !!i.start && !!i.end;
-
-/** Every sleep and nap piece the context and the day know of (sleep.md §5: by instants). */
-function piecesOf(items: readonly DayItem[], ctx: ScoreContext | null): Piece[] {
-  return [
-    ...(ctx?.nights ?? []).map((n) => ({ start: n.start, end: n.end })),
-    ...items.filter(isSleep).map((i) => ({ start: i.start!, end: i.end! })),
-  ];
-}
-
-/** The day's sleep: the night (its pieces joined), the naps, all the minutes. */
-export function sleepOfDay(items: readonly DayItem[], ctx: ScoreContext): SleepDay {
-  return sleepOn(piecesOf(items, ctx), ctx.date, ctx.clock.timeZone);
-}
 
 /**
  * What the night's box says when the night came in pieces (sleep.md §6): the hours slept, bed and
@@ -418,10 +385,19 @@ export function sleepScore(
   return box;
 }
 
-const WAKE = 7 * 60;
-const BED = 23 * 60 + 30;
-/** A session's intensity when it says none: the developer's gym hours. */
-const USUAL_INTENSITY: Session["intensity"] = "moderate";
+/** The water's words and its score's tiles (PAT-81), for its compute in packages/app (Q-589 (a)). */
+const WATER_SAY: WaterSay = {
+  title: "Acqua",
+  trained: (litres, minutes) =>
+    F.signed(litres, "l") + " per " + F.hm(minutes) + " di allenamento",
+  drunk: "bevuti ",
+  left: "Ne mancano",
+  past: "Oltre il bisogno",
+  week: "la settimana",
+  usual: "media",
+  initials: ["L", "M", "M", "G", "V", "S", "D"],
+  score: (parts, weights) => boxScore(WATER, parts, WATER_WORDS, weights),
+};
 
 /** The day's water as the boards' box: drunk of the need, the score, the reason for more. */
 export function waterBox(items: readonly DayItem[], ctx: ScoreContext): BoxEntry {
@@ -429,180 +405,14 @@ export function waterBox(items: readonly DayItem[], ctx: ScoreContext): BoxEntry
 }
 
 /** The day's water: litres drunk, the day's need (null without the sex), and its box. */
-export function waterOf(
-  items: readonly DayItem[],
-  ctx: ScoreContext,
-): {
-  drunk: number;
-  need: number | null;
-  box: BoxEntry;
-  /** Litres added for training today, and its minutes (0 without). */
-  extra?: { litres: number; minutes: number };
-  /** Litres due by now: the need over the waking hours gone (the «previsto», §290). */
-  due?: number;
-} {
-  const drinks = items
-    .filter((i) => waterPart(i) && done(i) && i.minute !== null)
-    .map((i) => ({ minute: i.minute!, litres: (num(i.values["ml"]) ?? 0) / 1000 }));
-  const drunk = items
-    .filter((i) => waterPart(i) && done(i))
-    .reduce((l, i) => l + (num(i.values["ml"]) ?? 0) / 1000, 0);
-  const sessions = items
-    .filter((i) => sessionPart(i) && done(i))
-    .map((i) => {
-      const span =
-        i.start && i.end ? (i.end.getTime() - i.start.getTime()) / 60_000 : null;
-      const minutes = num(i.values["durationMin"]) ?? span ?? 0;
-      const intensity = i.values["intensity"];
-      return {
-        item: i,
-        s: {
-          minutes,
-          intensity:
-            intensity === "low" || intensity === "high" ? intensity : USUAL_INTENSITY,
-          apparentC: null,
-        } as Session,
-      };
-    })
-    .filter((x) => x.s.minutes > 0);
-  const base: BoxEntry = {
-    fam: "drink",
-    sub: "water",
-    of: { kind: "water" },
-    title: "Acqua",
-    value: F.num(drunk, "l"),
-  };
-  if (ctx.sex === null) return { drunk, need: null, box: base };
-  const need = dailyNeed({
-    sex: ctx.sex,
-    sessions: sessions.map((x) => x.s),
-    maxApparentC: null,
-  });
-  const night = sleepOfDay(items, ctx).night;
-  const bedAt = items.find((i) => nightPart(i));
-  const wake = night ? dayMinute(night.wake, ctx.date, ctx.clock) : WAKE;
-  const bed = bedAt?.start ? dayMinute(bedAt.start, ctx.date, ctx.clock) : BED;
-  const last = sessions.filter((x) => x.item.end).at(-1);
-  const parts = waterParts({
-    drinks,
-    needL: need.drinks,
-    wake,
-    bed,
-    now: ctx.now ?? bed,
-    session: last
-      ? {
-          endMinute: dayMinute(last.item.end!, ctx.date, ctx.clock),
-          sweatL: sweatL(last.s),
-        }
-      : undefined,
-  });
-  const trained = need.reasons.filter((r) => r.type === "training");
-  const extra = trained.reduce((l, r) => l + r.litres, 0);
-  const minutes = trained.reduce(
-    (m, r) => m + (r.type === "training" ? r.minutes : 0),
-    0,
-  );
-  const s = boxScore(WATER, parts, WATER_WORDS, ctx.weights);
-  const box: BoxEntry = {
-    ...base,
-    value: F.of(drunk, need.drinks, "l"),
-    strip: [
-      {
-        w: Math.min(100, Math.round((drunk / Math.max(need.drinks, 0.1)) * 100)),
-        c: "var(--macro-fat)",
-      },
-    ],
-    ...(extra > 0
-      ? {
-          pills: [
-            {
-              t: F.signed(extra, "l") + " per " + F.hm(minutes) + " di allenamento",
-              of: { fam: "train" },
-            },
-          ],
-        }
-      : {}),
-    ...(s ? { score: s } : {}),
-  };
-  const due = dueByNow({ needL: need.drinks, wake, bed, now: ctx.now ?? bed });
-  return { drunk, need: need.drinks, box, extra: { litres: extra, minutes }, due };
-}
+export const waterOf = (items: readonly DayItem[], ctx: ScoreContext) =>
+  waterOfWith(items, ctx, WATER_SAY);
 
-/** The week's initials, Monday first (the glasses' labels). */
-const WEEK_INITIALS = ["L", "M", "M", "G", "V", "S", "D"];
-
-/**
- * The day's water as its instrument (his §272–§275; target §8.4 (2), ATT-15, VIS-111): shut, the
- * value's tile filled to drunk ÷ need; open, the fill grown below as the week's glasses, each day
- * filled to its own need, and what is left today. The strip and the training pill go into it
- * (each fact once). Null without the need (no sex): the box stays as it was.
- */
-export function waterGrown(
+/** The day's water as its instrument, the week's glasses (`waterGrown` in packages/app). */
+export const waterGrown = (
   week: readonly { day: IsoDate; items: readonly DayItem[] }[],
   ctx: ScoreContext,
-): { gauge: NonNullable<BoxEntry["gauge"]>; at: ProgressData } | null {
-  const today = week.find((d) => d.day === ctx.date);
-  const w = waterOf(today?.items ?? [], ctx);
-  if (w.need === null) return null;
-  const share = w.drunk / Math.max(w.need, 0.1);
-  const left = Math.max(0, w.need - w.drunk);
-  const monday = addDays(
-    ctx.date,
-    -((new Date(ctx.date + "T12:00:00Z").getUTCDay() + 6) % 7),
-  );
-  const days = WEEK_INITIALS.map((d, k) => {
-    const day = addDays(monday, k);
-    if (day > ctx.date) return { d, share: 0 };
-    const x =
-      day === ctx.date
-        ? w
-        : waterOf(week.find((y) => y.day === day)?.items ?? [], {
-            ...ctx,
-            date: day,
-            now: null,
-          });
-    return {
-      d,
-      share: x.need ? x.drunk / x.need : 0,
-      ...(day === ctx.date ? { today: true } : {}),
-      // today, what is due by now (dashed): the «previsto» beside the «fatto» (his §290)
-      ...(day === ctx.date && x.need && x.due !== undefined && x.due < x.need
-        ? { plan: x.due / x.need }
-        : {}),
-    };
-  });
-  // the usual: the mean of the week's days before today that hold a drink (a faint line)
-  const before = days.filter((x, k) => addDays(monday, k) < ctx.date && x.share > 0);
-  const usual = before.length
-    ? before.reduce((a, x) => a + x.share, 0) / before.length
-    : null;
-  const extra = w.extra && w.extra.litres > 0 ? w.extra : null;
-  return {
-    gauge: { share, label: "bevuti " + F.of(w.drunk, w.need, "l") },
-    at: {
-      fam: "fam-drink",
-      // what is left, or how far past the need: never the litres the head already says
-      name: left > 0 ? "Ne mancano" : "Oltre il bisogno",
-      value: left > 0 ? F.num(left) : F.signed(w.drunk - w.need),
-      unit: "l",
-      say: extra
-        ? F.signed(extra.litres, "l") + " per " + F.hm(extra.minutes) + " di allenamento"
-        : "",
-      levels: [
-        {
-          name: "la settimana",
-          panels: [
-            {
-              p: "glasses",
-              days,
-              ...(usual !== null ? { usual, usualWord: "media" } : {}),
-            },
-          ],
-        },
-      ],
-    },
-  };
-}
+) => waterGrownWith(week, ctx, WATER_SAY);
 
 /**
  * A weigh-in as its instrument (his §272–§277; target §8.4 (3), ATT-28/29, VIS-111): shut, the

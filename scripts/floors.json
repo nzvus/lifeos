@@ -1,13 +1,15 @@
 {
   "about": "The floor's ledger (`.claude/rules/floors.md`; W-183, W-185, W-186, Q-498 (a)). One row per page, route and server action in the code; `python3 scripts/floors.py` says «N of M», `check.py` fails on an item with no row, a row with no item, a state missing its fields, or more unmeasured rows than `unmeasured_max` (it only shrinks). `now` is the worst address measured for the row. The tables' words stay in BACKLOG (W-183, W-185); here only the states.",
-  "unmeasured_max": 121,
+  "unmeasured_max": 117,
   "bounds": {
     "page-unchanged": "For any design. P1: a right page must learn whether anything it reads was written since it was built: one answer from the database (91 B on the wire, W-183 case 1; its ms not measured yet). P2: when nothing was, the page built last time is the answer: no compute. P3: a browser that still holds the page lacks nothing: 0 B; one that does not lacks what is drawn, once. So: one round trip to the database and 0 B, or the drawn part.",
     "tap-changed": "For any design. P1: the write is one statement. P2: only a piece that reads the written row can differ: only those are computed again. P3: the phone lacks only those pieces. So: one write, the changed pieces computed and sent once — 3,8 to 77 KB by action at the grain of whole pieces (W-185's second measure, `diff.py`), less at the grain of numbers.",
     "box-open": "For any design. P1: an opened box shows its own rows, which the phone does not hold. So: one read of those rows, sent once: a few KB (W-185 row 3).",
     "beacon-write": "For any design. P1: a batch written for its owner must know who sends it: one read of the session. P2: the batch is written in one statement — from step 6 with its command in the outbox (ADR-0070), still one (a CTE writes both); the door's BEGIN and COMMIT are a design's, not the bound's. P3: the beacon reads no answer. So: two statements and 0 B back.",
     "push-wait": "For any design with the phone's page stopped. P1: a stopped page runs no code, so the end must come from outside it — a push from a server (Q-555 (a)). P2: the server knows the end only if the phone says it: one request per pausa (and per − / +). P3: it pushes only for its owner: one read of the session. P4: nothing needs keeping (the phone sends its subscription each time). So: one request, one statement, 0 B back, one push.",
-    "sync-batch": "For any design. P1: the server must know who sends: one read of the session. P2: a device's rows and their line in the list of changes are stored in one statement (a CTE writes both, as `beacon-write` P2; a single statement is atomic, so BEGIN and COMMIT are a design's, not the bound's). P3: the device lacks only what changed elsewhere since its mark, and the same statement can read it beside its write (a CTE's select over the list). P4: the rows themselves cross the network once (one water tap's change: its two rows, ≈ 0,7 KB as JSON). P5: when nothing changed elsewhere and the batch is stored, the device needs no body: the status says it. So: two statements, the rows sent once, 0 B back when nothing changed (acqua-local proposal «Floors», row «The sync of one tap»)."
+    "sync-batch": "For any design. P1: the server must know who sends: one read of the session. P2: a device's rows and their line in the list of changes are stored in one statement (a CTE writes both, as `beacon-write` P2; a single statement is atomic, so BEGIN and COMMIT are a design's, not the bound's). P3: the device lacks only what changed elsewhere since its mark, and the same statement can read it beside its write (a CTE's select over the list). P4: the rows themselves cross the network once (one water tap's change: its two rows, ≈ 0,7 KB as JSON). P5: when nothing changed elsewhere and the batch is stored, the device needs no body: the status says it. So: two statements, the rows sent once, 0 B back when nothing changed (acqua-local proposal «Floors», row «The sync of one tap»).",
+    "first-load": "For any design. P1: a new device lacks every row of his, once (Q-586 (a)): each row crosses the network once, compressed — no design sends less than his rows' information. P2: the server must know who asks: one read of the session. P3: the rows and the mark are one snapshot (DT-66), and one statement can read every table and the mark (a select of each table's rows as JSON beside max(seq)). P4: Neon sends those rows to the server once (W-182's transfer). So: 2 statements, his rows sent once compressed, read once from Neon (acqua-local slice 7).",
+    "engine-open": "For any design (argued, not a row: the engine's files are no page, route or action). P1: the store's engine (`pglite.wasm`, `pglite.data`, `initdb.wasm`, 16,8 MB) is the same at every open until the build changes it. P2: a file the device already holds needs no byte over the network. So: 0 bytes at every open after the first of a build (proposal «Decided by Claude» 6). Measured 18 Dec, slice 7, desktop Chromium on the built app (`next start`), Turbopack's scope hoisting off: 0 B for each of the three at the second open, 286 ms to open the store (the first open 3,8 MB over the wire with HTTP gzip, 1,39 s) — `LIFEOS/review/2026-12-18/acqua-local/slice7/browser-nohoist.json`; gap none. On his S22: not measured, slice 9. With the build as committed (hoisting on) the store does not open (Q draft of slice 7)."
   },
   "rows": {
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectCreate": {
@@ -216,7 +218,11 @@
       "next": "change 2026-12-13-send-changed tasks 2–5 (DT-62)"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#closeDay": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "its write (setClosure) 1 statement, its line in the list of changes in it (2 → 1; a reopening 2 → 1); PGlite, core only: the session's read, the clock's and the answer (the layout revalidated) not measured",
+      "bound": "tap-changed",
+      "by": "18 Dec, acqua-local task 5b (Q-591 (a)): `LIFEOS/review/2026-12-18/door/door4/measure.db.test.ts` → `pre-5b.json`, `5b.json`; held by `verbs/once.db.test.ts` (one statement a write)",
+      "next": "the answer's KB and ms on a production build (W-185's `acts.py`): the whole layout is computed again, not only the pieces reading the closed day (tap-changed P2)"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#entryBand": {
       "state": "unmeasured"
@@ -613,13 +619,6 @@
     "route:/api/health": {
       "state": "unmeasured"
     },
-    "route:/api/tempi": {
-      "state": "his choice",
-      "now": "4 statements (the session's read; BEGIN, the insert, COMMIT: the door, Q-552 (a); the timings stay off the list of changes, Q-592 (a), 18 Dec: `LIFEOS/review/2026-12-18/door/door8/q592.json`, 5 with the list's row in `s5.json`) · 0 B back; 13 Dec, 2 statements: 4,2 ms (a 20-row batch, 2.061 B sent)",
-      "bound": "beacon-write",
-      "by": "15 Dec, write-door task 8: `LIFEOS/review/2026-12-15/door8/measure.db.test.ts` → `before.json`, `after.json` (PGlite, a 20-row batch: the write 1 → 3 statements, median of 7 after one warm-up 1,34 → 1,96 ms); 13 Dec, Q-502 (a): `LIFEOS/review/2026-12-13/speed/t6b/tempi-floor.txt`",
-      "q": "Q-552"
-    },
     "route:/api/pausa": {
       "state": "open",
       "now": "1 statement counted from the code (`getSession`, the read `route:/api/tempi` measured as one) · 0 B back · one push after the wait; not measured alone",
@@ -633,6 +632,20 @@
       "bound": "sync-batch",
       "by": "18 Dec, acqua-local slice 6: `LIFEOS/review/2026-12-18/acqua-local/slice6/measure.db.test.ts` → `s6.json` (the route's handler on PGlite, the session mocked, a tap made on a second PGlite as the phone's; median of 7 after one warm-up, the device keeping each answer's mark)",
       "next": "the list's row, the rows and «since» in one statement (a CTE: 7 → 2 with the session); the answer's empty fields left out and 204 when nothing changed (127 → 0 B)"
+    },
+    "route:/api/sync/load": {
+      "state": "open",
+      "now": "his 18 Dec export (48.919 rows in 20 tables; his 739 timings left out): 25 statements in one read-only snapshot (BEGIN, the owner, the mark, 20 tables, COMMIT; the session's read apart, as `route:/api/sync`'s) · 7,1 M characters of JSON → 801.512 B sent as gzip (Vercel's limit 4,5 MB a body) · 341 ms median on PGlite; the phone's take of it (PGlite in Node, not his S22) 1,97 s, its tables equal to the server's; the first sync after it 1 statement",
+      "bound": "first-load",
+      "by": "18 Dec, acqua-local slice 7: `LIFEOS/review/2026-12-18/acqua-local/slice7/measure.db.test.ts` → `s7.json` (the route's handler on PGlite with his export loaded, the session mocked, median of 5 after one warm-up)",
+      "next": "every table and the mark in one statement (a select of each table's rows as JSON: 25 → 1); rows as arrays without their repeated keys before gzip; on his S22 the take's time, slice 9"
+    },
+    "route:/api/tempi": {
+      "state": "his choice",
+      "now": "4 statements (the session's read; BEGIN, the insert, COMMIT: the door, Q-552 (a); the timings stay off the list of changes, Q-592 (a), 18 Dec: `LIFEOS/review/2026-12-18/door/door8/q592.json`, 5 with the list's row in `s5.json`) · 0 B back; 13 Dec, 2 statements: 4,2 ms (a 20-row batch, 2.061 B sent)",
+      "bound": "beacon-write",
+      "by": "15 Dec, write-door task 8: `LIFEOS/review/2026-12-15/door8/measure.db.test.ts` → `before.json`, `after.json` (PGlite, a 20-row batch: the write 1 → 3 statements, median of 7 after one warm-up 1,34 → 1,96 ms); 13 Dec, Q-502 (a): `LIFEOS/review/2026-12-13/speed/t6b/tempi-floor.txt`",
+      "q": "Q-552"
     },
     "route:/profilo/csv": {
       "state": "unmeasured"

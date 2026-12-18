@@ -385,6 +385,31 @@ describe("the look of the control (PAT-63, TR-07; his §20, Q-123 (a), Q-125 (1)
     expect(keyTone(rest, 100.5)).toBeUndefined();
   });
 
+  it("TR-02: a load typed by hand is kept as lifted, never moved onto the tap's step (W-222: 8 kg became 7,5)", () => {
+    const put: [string, number][] = [];
+    // his 16 Dec: «Alzate laterali con manubri», the last time 10 kg a dumbbell, his rack's
+    // step there 2,5 kg — he typed 8
+    const [reps, kg] = stepTiles({
+      timed: false,
+      reps: 10,
+      dur: null,
+      kg: 10,
+      perDb: true,
+      stepKg: 2.5,
+      put: (k, v) => put.push([k, v]),
+    });
+    kg!.typed!.onSet(8);
+    kg!.typed!.onSet(8.256);
+    kg!.typed!.onSet(-3);
+    reps!.typed!.onSet(7.6);
+    expect(put).toEqual([
+      ["kg", 8],
+      ["kg", 8.26],
+      ["kg", 0],
+      ["reps", 8],
+    ]);
+  });
+
   it("the last time beside each number of the lit serie, one dumbbell's load when so; nothing without one", () => {
     const steps = stepTiles({
       timed: false,

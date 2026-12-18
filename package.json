@@ -16,7 +16,7 @@
     "test": "vitest run && npm test -w packages/kit",
     "test:watch": "vitest",
     "check": "python3 scripts/check.py",
-    "db:generate": "drizzle-kit generate",
+    "db:generate": "drizzle-kit generate && tsx scripts/device-migrations.ts",
     "load:export": "tsx --env-file-if-exists=.env.local scripts/load-export.ts",
     "fill:foods": "tsx --env-file-if-exists=.env.local scripts/fill-foods.ts",
     "variants:kin": "tsx --env-file-if-exists=.env.local scripts/variants-to-kin.ts",

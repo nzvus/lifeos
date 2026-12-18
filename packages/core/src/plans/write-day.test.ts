@@ -152,4 +152,19 @@ describe("today's Piano written as previsti (PL-40, MOD-33; Q-17 (a))", () => {
       ["session", false],
     ]);
   });
+
+  it("PL-40: two reads of today at once (two tabs) write each previsto once and neither fails", async () => {
+    const day = "2026-11-13";
+    const wrote = await Promise.all([
+      writeDayPlan(db, a, day, clock),
+      writeDayPlan(db, a, day, clock),
+    ]);
+    expect(wrote[0] + wrote[1]).toBe(3);
+    const written = await db
+      .select({ blockId: s.entries.blockId })
+      .from(s.entries)
+      .where(and(eq(s.entries.userId, a.id), eq(s.entries.day, day)));
+    expect(written).toHaveLength(3);
+    expect(new Set(written.map((e) => e.blockId)).size).toBe(3);
+  });
 });

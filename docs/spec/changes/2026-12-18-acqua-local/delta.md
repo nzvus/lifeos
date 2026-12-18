@@ -21,8 +21,16 @@ whole»; the rest holds under every option.
   production (0018, applied 18 Dec); the route built (slice 6, 18 Dec: `app/api/sync/route.ts`, one
   call to `sync/batch.ts` `sync` — «since» first, `reset` stores nothing, then the batch; a refusal
   400 `invalid`, 403 `not_owner`, 409 `conflict` for a key or unique index the batch breaks, logged;
-  `app/api/sync/route.db.test.ts`, `sync/answer.db.test.ts`); the device's (its outbox, the send
-  loop) not yet (slice 7).
+  `app/api/sync/route.db.test.ts`, `sync/answer.db.test.ts`); the device's built (slice 7,
+  18 Dec): `packages/app/src/device/device.ts` — its id and mark in its own row, the outbox its rows
+  of `changes` (`recordAs`), the first load from `GET /api/sync/load` (`core/sync/load.ts`
+  `readLoad`: the export's tables and the mark in one snapshot) put in place by `replaceTables`, the
+  send loop (the answer taken before the batch leaves the outbox; a refusal stops it with the
+  outbox kept, Q-594 (a); offline or 500 again later; `reset` loads again), its database reached
+  through `core/sync/outbox.ts` (ADR-0057); `app/api/sync/device.db.test.ts`,
+  `app/api/sync/load/route.db.test.ts` (the load is the owner's only, DT-30). In a browser it
+  does not open with the build as committed (Turbopack's scope hoisting against PGlite); three
+  ways that open it measured, his choice: Q-595.
   The list of changes is one table, the same on the server and on a device (its outbox):
   `changes` (`core/db/schema/changes.ts`, `drizzle/0018_changes.sql`, slice 4, 18 Dec) — one row
   a write: `user_id`, `device`, `change_id` (the key, so a repeat is refused or skipped), `seq`
@@ -32,8 +40,8 @@ whole»; the rest holds under every option.
   it (`db/changes.db.test.ts`). Not applied until his «migrate».
   Written by the door and «Annulla» in the write's transaction (`verbs/door.ts`, `verbs/writer.ts`
   `revert`, through `sync/list.ts` `addChange`: one statement, the owner's lock first so his
-  changes are numbered in commit order; a `once` verb's row comes in a second statement, no
-  transaction, Q-577 (a)); a batch stored by `sync/batch.ts` `storeBatch` (schema, owner, known
+  changes are numbered in commit order; a `once` verb, no transaction (Q-577 (a)), writes its
+  row and its line in one statement, `addWithChange`, the same lock, Q-591 (a)); a batch stored by `sync/batch.ts` `storeBatch` (schema, owner, known
   change id skipped, one upsert a table with every column as sent); «what changed since a mark»
   `changesSince` answers the others' changes in order, the asker's own as ids, with no row one of
   them wrote later, and `reset` when the mark is gone; a device takes it by `takeChanges` (skips
@@ -71,7 +79,8 @@ whole»; the rest holds under every option.
   (`verbs/door-graph.test.ts`), and the rows of random verbs, reverts and reverts of reverts
   rebuild the same tables on a second database (`verbs/rows.db.test.ts`; slice 2, 18 Dec). The
   door and `revert` add those rows to the list of changes in the same transaction (DT-66, slice 5);
-  on a device that list is the outbox — its use there: not built (slice 7).
+  on a device that list is the outbox (`sync/list.ts` `recordAs`, named by the device's id at its
+  open: `packages/app/src/device/device.ts`; slice 7, 18 Dec; `app/api/sync/device.db.test.ts`).
 - **DT-60** (domains/data.md §7, Z2; ADR-0070) His data lives on each device he uses — PGlite on OPFS
   in a worker, the browser and the phone — and on the server, the copy of record dumped daily
   (DT-34); every verb writes locally and its rows reach the server by one sync route (DT-66). One
@@ -82,7 +91,13 @@ whole»; the rest holds under every option.
   (Q-585), the rest is step 6 whole. What the water box reads is one read of `core`, no Node
   module, which the server's Oggi reads too, widened by its own frames (`core/day/water-read.ts`
   `readWaterWeek`; his sex read with the clock's row, `readClock`; `day/water-read.db.test.ts`;
-  slice 3, 18 Dec); the box's compute stays in `features/day/score.ts` until slice 8.
+  slice 3, 18 Dec); the box's compute stays in `features/day/score.ts` until slice 8. The device's
+  store (slice 7, 18 Dec): `packages/app/src/device/worker.ts` — PGlite on OPFS in a worker
+  (`initialPoolSize: 2500`), the repo's migrations (`migrate.ts`, `migrations.json`), the first
+  load, the sync; started only in a browser turned on by `?locale=si` (`start.ts`, Q-585 (a)); the
+  engine's files hashed under `/_next/static/media` with `immutable`, 0 B at a second open (seen
+  in desktop Chromium with scope hoisting off; with the build as committed the store does not
+  open: Q-595); tests `device/migrate.test.ts`, `app/api/sync/device.db.test.ts`.
 
 ## REMOVED
 

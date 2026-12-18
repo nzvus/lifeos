@@ -17,7 +17,7 @@
  */
 import { and, eq, getTableColumns, getTableName, sql, type Column } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT, PgTable } from "drizzle-orm/pg-core";
-import type { V2File, V2TableKey } from "./export-file";
+import type { V2File, V2TableKey, V2Tables } from "./export-file";
 import { V2_TABLES, withCycleItems, type Legacy } from "./export-file";
 import { changes } from "../db/schema/changes";
 import { variantsToKin, type FamilyItem, type Part } from "../catalog/family";
@@ -126,6 +126,19 @@ export async function replaceFile(
   file: V2File,
   userId: string,
 ): Promise<void> {
+  await replaceTables(db, prepared(file), userId);
+}
+
+/**
+ * The same with tables already in today's shape (a device's first load, DT-66: the server's rows
+ * as they are, no old file's conversion): the owner's rows and list of changes taken out, these
+ * loaded, one transaction.
+ */
+export async function replaceTables(
+  db: AnyDb,
+  tables: V2Tables,
+  userId: string,
+): Promise<void> {
   await db.transaction(async (tx) => {
     await tx.delete(changes).where(eq(changes.userId, userId));
     for (const key of (Object.keys(V2_TABLES) as V2TableKey[]).reverse()) {
@@ -160,19 +173,27 @@ export async function replaceFile(
         if (n === 0) break;
       }
     }
-    await insertAll(tx, file, userId);
+    await insertTables(tx, tables, userId);
   });
 }
 
-async function insertAll(tx: Tx, file: V2File, userId: string): Promise<void> {
+/** A file's tables in today's shape: an old file's cicli and varianti converted. */
+function prepared(file: V2File): V2Tables {
   // an old file's Piano tables (gone since 0011) only make its cicli; they are not loaded
-  const tables = withoutVariants(
+  return withoutVariants(
     withCycleItems(
       file.tables,
       file.tables as unknown as Legacy,
       file.exportedAt || new Date().toISOString(),
     ),
   );
+}
+
+async function insertAll(tx: Tx, file: V2File, userId: string): Promise<void> {
+  await insertTables(tx, prepared(file), userId);
+}
+
+async function insertTables(tx: Tx, tables: V2Tables, userId: string): Promise<void> {
   {
     for (const key of Object.keys(V2_TABLES) as V2TableKey[]) {
       const table = V2_TABLES[key];
@@ -196,12 +217,18 @@ async function insertAll(tx: Tx, file: V2File, userId: string): Promise<void> {
           .insert(table)
           .values(ready.slice(i, i + CHUNK) as (typeof table)["$inferInsert"][]);
       const own = table as PgTable & { id: Column; userId: Column };
+      // the row's own `updatedAt` set with it: else Drizzle's `$onUpdate` stamps it now, and the
+      // rows loaded are not the rows sent (a device's first load, DT-66; a restore)
+      const stamped = "updatedAt" in columns;
       for (const l of later)
-        for (const r of rows)
+        for (const [i, r] of rows.entries())
           if (typeof r[l] === "string")
             await tx
               .update(table)
-              .set({ [l]: r[l] } as never)
+              .set({
+                [l]: r[l],
+                ...(stamped && { updatedAt: ready[i]!["updatedAt"] }),
+              } as never)
               .where(and(eq(own.id, r["id"]), eq(own.userId, userId)));
     }
   }

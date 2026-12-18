@@ -7,8 +7,9 @@
  * verb's name, its input and the id it was given, as JSON: the row the outbox keeps from step 6,
  * which the server replays through this same door — and the **changes** it made, the rows before
  * and after, from which «Annulla» puts them back (`revert`, Q-544 (a); sealed for the screen in `undo.ts`).
- * Those rows go to the list of changes in the verb's own transaction (DT-66, `sync/list.ts`):
- * on the server what a device reads, on a device its outbox.
+ * Those rows go to the list of changes in the verb's own transaction (DT-66, `sync/list.ts`) — a
+ * verb that writes `once`, in its write's own statement (Q-591 (a)): on the server what a device
+ * reads, on a device its outbox.
  */
 import type { z } from "zod";
 import type { Db } from "../db/db";
@@ -71,12 +72,12 @@ export async function run<I, R>(
   const id = opts.id ?? null;
   const device = sideOf(db);
   const body = async (on: Db) => {
-    const w = new Writer(on, owner, { once: verb.once === true });
+    // a `once` verb has no transaction (Q-577 (a)): its Writer writes its line in the list in
+    // its write's own statement (Q-591 (a)), so no failure leaves one without the other
+    const listAs = verb.once && !verb.unlisted ? device : undefined;
+    const w = new Writer(on, owner, { once: verb.once === true, listAs });
     const value = await verb.write(w, parsed.data, id);
-    // shortcut: a `once` verb has no transaction (Q-577 (a)), so its rows go to the list in a
-    // second statement after its write; a failure between the two leaves the write off the
-    // list. Upgrade: one statement writing both (a CTE, `floors.json` beacon-write P2).
-    if (!verb.unlisted) await addChange(on, owner, w.changes, { device });
+    if (!verb.unlisted && !verb.once) await addChange(on, owner, w.changes, { device });
     return {
       ok: true as const,
       value,

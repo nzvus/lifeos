@@ -91,8 +91,8 @@ PR, never auto-merged, applied on his «migrate»; code reading it merges after,
    reordered, 61 changes skipped as known —; the later arrival on one row both ways; DT-30;
    `updated_at`; a repeat; since; Q-590 (a); the door's row in its transaction, none on a failed
    write); each guard taken out alone turns one of them red (the known-id skip, the later own row,
-   the outbox's rows); `verbs/door-graph.test.ts` + `sync/list.ts`, `sync/batch.ts`. Shortcut: a
-   `once` verb (no transaction, Q-577 (a)) adds its list row in a second statement after its write.
+   the outbox's rows); `verbs/door-graph.test.ts` + `sync/list.ts`, `sync/batch.ts`. Shortcut, gone with 5b: a
+   `once` verb (no transaction, Q-577 (a)) added its list row in a second statement after its write.
 5a. [x] **decided (Q-592 (a), Q-593 (a), 18 Dec).** The timings stay off the list: a verb says
    `unlisted` (`verbs/door.ts`), `recordTimings` does; `/api/tempi` 5 → 4 statements, the 26 calls
    206 → 205 (`LIFEOS/review/2026-12-18/door/door8/q592.json`). `sync` is a door for
@@ -101,10 +101,28 @@ PR, never auto-merged, applied on his «migrate»; code reading it merges after,
    his screen; (d) no page or action added, one statement fewer a beacon. Left out: `storeBatch`
    does not refuse a `timings` row sent by a device (none sends one; slice 7's first load leaves
    the table out).
-5b. [ ] **decided (Q-591 (a), 18 Dec), before slice 9.** A verb that writes `once` (`setClosure`,
+5b. [x] **decided (Q-591 (a), 18 Dec), before slice 9.** A verb that writes `once` (`setClosure`,
    `ensureWeekTargets`) writes its row and its list line in one statement (a CTE; `floors.json`
    `beacon-write` P2), so no crash can leave a write off the list: 2 → 1 statements. Proven equal
    (floors.md 5): the list's row the same JSON as the two-statement path's on random inputs.
+   Places: (a) no screen; the two verbs counted again: `once` is said by `day/closure.ts` and
+   `energy/ensure.ts` only. The door gives a `once` verb's Writer the list's name (`listAs`); its
+   `add`, `drop` and `put` send the write as a CTE answering each row as JSON (`writer.ts`
+   `rowJson`: a timestamp as `toISOString`, a numeric and a date as text), and `sync/list.ts`
+   `addWithChange` inserts the line from it in the same statement, through `addChange`'s own
+   insert (`lineInsert`: the owner's lock first, so the commit order holds as before); `change`
+   refuses in that mode (no `once` verb uses it). `revive` puts a row's keys in the table's order
+   (jsonb has its own; `revert` compares rows by their JSON: without it 4 undo tests fail).
+   (b) Q-591 (a), Q-577 (a), Q-574 (a), none changed; (c) nothing leaves his screen; (d) no page
+   or action added; `setClosure` 2 → 1 (closing and reopening), ensure with the week missing
+   12 → 11, the rest the same (`LIFEOS/review/2026-12-18/door/door4/pre-5b.json`, `5b.json`);
+   `closeDay`'s row measured (open: its answer). Tests citing DT-66 and Q-591:
+   `verbs/once.db.test.ts` — 160 random steps on two databases, the new path against the two
+   statements: the same answer, the same rows key by key, the same tables and the same list
+   (78 lines: 55 closings, 15 reopenings, 8 new weeks, 72 weeks kept, a phone's lines among
+   them); a failing list insert leaves no write (4 cases) and a failing write no line; one
+   statement a write — the second and third seen red with the door's old path put back. No test
+   edited.
 6. [x] **decided after 5 (DT-66).** The route `/api/sync`: the session's owner (as `/api/tempi`),
    the batch checked by its schema, `core/sync` called once. Floors: a new bound `sync-batch` (the
    proposal's row) and the row `route:/api/sync` measured in the same commit (`unmeasured_max` only
@@ -135,10 +153,86 @@ PR, never auto-merged, applied on his «migrate»; code reading it merges after,
    them and an open pulls 0 bytes — slice 1's start is met only so, `proposal.md` «Decided by Claude» 6), the device's id, the outbox written in the door's
    transaction, the send loop (at once after a write, again online and on show), the switch Q-585
    names. Tests citing DT-66, DT-60: the worker's logic on PGlite in memory; the web build.
+   **Not mounted since run 11 (18 Dec night):** `DeviceStart` is out of the signed-in layout until Q-595 is
+   built — the store cannot open, and its mount alone cost every signed-in page +1,4 KB, the Elenco
+   pages +26 KB; without it 33 of 37 pages are byte-equal to main (4 are +28 B, the gym's typed
+   load). Undo: the two lines back in `(app)/layout.tsx`. What follows is the slice as built:
+   Places: (a) nothing drawn: the signed-in layout mounts `DeviceStart` (draws nothing); with the
+   switch off (every browser until `?locale=si` is opened on it; `?locale=no` turns it off) no
+   worker starts; on, the worker opens the store, loads, syncs, and its state is `deviceState()`,
+   read by no screen yet (slice 8); (b) Q-585 (a), Q-586 (a), Q-590 (a) (a `reset` drops what was
+   not sent), Q-592 (a) (no timings on the device), Q-594 (a) (a refusal — 400, 403, 409 — stops
+   sending, the outbox kept whole, the reason in the state, no resend until the next open; the
+   «da inviare» mark is slice 8's), none changed; (c) nothing leaves his screen; (d) one route
+   `GET /api/sync/load` (the first load: the owner's 20 export tables and the mark in one
+   read-only snapshot, gzip), no page or action; with the switch off no worker, no engine file,
+   no call to `/api/sync*` (6 signed-in pages in Chromium), but the script each page loads grows
+   against main: +1.399 B (+677 B sent, gzip) on every signed-in page, +1.562 B on Oggi, and
+   +26.009 B (+5.718 B sent) on the three Elenco pages and the object pages — the worker in
+   Turbopack's graph shares chunks with the pages (review, `slice7/r/bytes-*.json`); the commit's
+   «+654 B (404 B gzip)» was not what the build loads.
+   **Built 18 Dec, but the store does not open in a browser with the build as committed** (found
+   in Chromium: Turbopack's scope hoisting renames PGlite's helper import onto another name, `m.
+   instantiateWasm is not a function`); with hoisting off (`experimental.turbopackScopeHoisting:
+   false`, not committed: every page +2,2 % script, his choice, the slice's question) it was
+   seen working on the built app: the first open 1,39 s with the engine pulled, the first load and
+   a sync, synced; **the second open: the engine's three files 0 B over the wire, the store open in
+   286 ms**, no load (`LIFEOS/review/2026-12-18/acqua-local/slice7/browser*.json`, `browser.mjs`).
+   `packages/app` (ADR-0070): `device/device.ts` (the device's id and mark in its own row
+   `device.state`; the first load through `account/load-file.ts` `replaceTables`; the send loop:
+   the answer taken before the batch leaves the outbox, one send at a time, a write during it sent
+   at once, offline or 500 again in 5 s doubling to 5 min, 401 waits for a kick), `migrate.ts` (the
+   repo's migrations from `migrations.json`, written by `scripts/device-migrations.ts` from
+   `npm run db:generate`), `worker.ts` (OPFS, `initialPoolSize: 2500`, the engine's bytes per open),
+   `start.ts` (the switch, «show», `persist()`); `core/sync/load.ts` `readLoad`. Found and fixed:
+   the export loader stamped `updated_at` now on every item with a `basedOnId` (Drizzle's
+   `$onUpdate` in its second pass): 18 of his items, so a load was not equal to its source.
+   The first load on his 18 Dec export: 48.919 rows, 25 statements, 341 ms on PGlite, 7,1 M
+   characters of JSON → 801.512 B gzip; the phone's take 1,97 s (PGlite in Node), tables equal
+   (`slice7/s7.json`). Tests: `app/api/sync/device.db.test.ts` (11, the route's handlers between a
+   phone and a server: the first load equal, timings left out, its mark; no session; a write
+   reaches the server and the outbox empties, the mark kept across a reopen; a write during a send;
+   the server's write reaches the phone; the phone's later write wins on both; offline then
+   online, three kicks one send; a lost answer stored once; 409 stops with the outbox kept, a kick
+   sends nothing; `reset` loads again; a random run of 120 steps — 18 lost, 7 late, 18 answers
+   lost, 11 offline, 13 reverts — ends equal), `device/migrate.test.ts` (2). Each guard taken out
+   alone turns one red (`slice7/guards.py` → `guards.txt`: 8 of 8; the loader's fix too).
+   **Reviewed whole 18 Dec** (`LIFEOS/review/2026-12-18/acqua-local/slice7/r/`): the failure
+   reproduced on the committed build (`committed.json`: the hoisting gives initdb's helper import
+   the name of a local `m`); the loader's fix proven on his export (main's loader against this
+   one, two fresh PGlite, 28 tables row by row: only `catalog_items.updated_at` differs, on
+   exactly the 18 items with a `basedOnId`, and this one keeps all 651 as the file has them —
+   `loader-compare.json`); the first load measured again (48.919 rows, 25 statements, 801.513 B
+   gzip, 7,11 MB of JSON, ≈ 7,5 MB read from Neon, `load-measure.json`); 9 guards out alone,
+   each red (`guards.txt`). Added: `app/api/sync/load/route.db.test.ts` (2: 401; b's load holds
+   b's rows and mark only, DT-30), a test of a lost load again with a kick during it (it ran
+   two loads: fixed), the device's database access moved into `core/sync/outbox.ts` with a lint
+   rule (ADR-0057). Three ways to open the store measured (the store opens · the second open,
+   the engine 0 B · the script every signed-in page loads against main): hoisting off for the
+   app, yes · 280 ms · +5.054 to +87.619 B (+0,6 to +6,1 %); the worker and PGlite built apart
+   by esbuild, yes · 262 ms · +573 B (+238 B sent), but esbuild is no dependency of ours (it
+   comes with tsx); PGlite's own files served apart, the rest by Turbopack, yes · 270 ms · as
+   committed. None adds 0 B to the pages with no new dependency: built none, the choice is his
+   (Q-595, drafted in the review's report).
+   Not built: the screen's use (slice 8); a different person signing in on the same phone (his
+   rows are by owner, the old ones stay); the snapshot under a concurrent write is argued, not
+   tested (PGlite has one connection). On his S22: not measured, slice 9.
 8. [ ] **decided (Q-588 (a): the box at once, the day's voto and the strip after the sync).** Oggi's water box and the dock's water chips from the device when the switch
    is on: +250, +500, a drink's ml, time and removal, «Annulla» (proposal «Decided here» 1); the
    server's page refreshed after the sync. Tests citing FD-73, PAT-99, PAT-21; the box pixel-equal
    to today's at 360 (memory pixel-compare-before-after; no new look, Q-578 (a)); `verify`.
+   - 8a [x] **decided (Q-589 (a)).** The water box's compute moved from `features/day/score.ts` to
+     `packages/app/src/day/water.ts`: `waterOf`, `waterGrown` (each now taking `WaterSay`, the words
+     and the score's tiles from the shell, PAT-81), the day's sleep they read (`sleepOfDay`,
+     `piecesOf`, `isSleep`), `num`, `done`, `sessionPart`, and `WaterContext` (`ScoreContext` =
+     it + the weigh-ins). `score.ts` keeps `waterOf`, `waterGrown`, `waterBox`, `sleepOfDay` under
+     their names, bound to its `WATER_SAY`: no importer and no test changed. Seen
+     (`LIFEOS/review/2026-12-18/acqua-local/slice8a/`): the replay on the Oggi sample, 171 of 174
+     equal, the other 3 explained (export.json's timings table; two Oggi pages whose kcal bar and
+     rings a client effect drew differently in the «before» run, equal to a fresh HEAD build's);
+     photos at 360 × 705 of the box shut and open and the dock on 3 days, 2 of 9 photos differ by
+     the box's last 32 px, which differ between two runs of HEAD too (`pixels.txt`); each page's
+     JS unchanged (38 pages built, 6 in Chromium: `/oggi` 1.340.050 B raw, 392.989 sent).
 9. [ ] **decided (Q-587 (a): ≤ 100 ms drawn, ≤ 50 ms the write, 7 days equal), his S22.** The trial: 20 taps timed, the box and the write against Q-587's
    line; the random-input test green; after 7 days of his use the phone's tables and the server's
    counted equal. The floors rows of `proposal.md` written with their numbers; go to step 5 and the
