@@ -1,0 +1,56 @@
+# Tasks — 2026-12-18-acqua-local (Q-571 (a); ADR-0070)
+
+Each slice: **decided** (every choice it needs is an ID or an answered Q) or **open** (waits for a
+letter of his, `proposal.md` «Questions»). Before a slice's code, its `Places:` line (the change
+skill, Apply). Buildable now, in order: 2, then 3. Needs his S22: 1, 9. A migration: 4 only (its own
+PR, never auto-merged, applied on his «migrate»; code reading it merges after, DT-32).
+
+0. [x] The plan (18 Dec, «ap»): reading list, premises counted in the code and on his 18 Dec export,
+   the floors table, Q-585…Q-588 drafted. Places: (a) none on screen; (b) his answers Q-570…Q-578
+   quoted, none changed; (c) nothing leaves his screen; (d) no page or action added. Tests: none (no
+   code). Docs: this folder.
+1. [ ] **open (Q-585), his S22, no repo code.** The store where it will run, against ADR-0069's
+   four lines (a start ≤ 1 s, a write ≤ 50 ms, 0 saved rows lost, 0 failed opens in 12 hard kills):
+   under (a) the trial page `LIFEOS/review/2026-12-13/refactor/pglite-browser/` in his phone's Chrome
+   over the cable's port forward (localhost is a secure context); also timed there: a water tap's own
+   write (two rows and an outbox row in a transaction), the bound's first measure. Fails → the path
+   stops (Q-571 (a)).
+2. [ ] **decided (ADR-0070 amended, Q-570 (a), PAT-24).** `core`: the door's rows without Node, and
+   «Annulla»'s own rows. `things/log.ts` collects the rows its verbs wrote without
+   `verbs/undo.ts`'s `AsyncLocalStorage` (premise 4); `revert` answers the rows it wrote (premise 5).
+   Tests citing PAT-24, PAT-21: a property on random verbs — run, then revert, each list of rows
+   applied to a second database gives tables equal to the first; the module graph of `log.ts` and
+   `door.ts` imports no `node:` module (memory door-in-client-bundle); the verbs' tests run from
+   `packages/core` and the web build. Docs: PAT-24's «Today» in `delta.md`.
+3. [ ] **decided (Q-571 (a): the read door grows only by what the slice reads).** `core`: one read of
+   what the water box reads for a day and its week — water voci, sessions, sleep pieces, bed,
+   settings (sex, clock, weights) — used by the server's Oggi too, so both sides draw from one read.
+   Tests citing FD-72, MOD-65: the box's data from the read equal to today's on his export (the
+   replay on the Oggi sample, `scripts/replay/sample.py --only`); reads per page not up
+   (`reads.db.test.ts`). Floors: `/oggi/[[...day]]` rows moved if its statements change.
+4. [ ] **open (Q-586), a migration.** Under (a): the table of changes (device, change id, owner, the
+   rows as JSON, the server's order), the same table the device's outbox is; its SQL read in three
+   lines in the PR; dry run on his export (memory dry-run-migration-on-export).
+5. [ ] **decided once Q-586 is answered (DT-66, DT-30).** `core/sync`: store a batch (each row and
+   table checked as the owner's, an «after» set by its key, a «before» alone removed, a known change
+   id skipped, one transaction) and answer what changed since a mark; on the server the door writes
+   its rows to the list of changes in the same transaction. Tests citing DT-66: two PGlite databases
+   equal after random verbs under losses, repeats and reorders (ADR-0069 trial 4); a second
+   person's rows refused (DT-30); `updated_at` kept as the device wrote it (`columns.ts`
+   `$onUpdate`).
+6. [ ] **decided after 5 (DT-66).** The route `/api/sync`: the session's owner (as `/api/tempi`),
+   the batch checked by its schema, `core/sync` called once. Floors: a new bound `sync-batch` (the
+   proposal's row) and the row `route:/api/sync` measured in the same commit (`unmeasured_max` only
+   shrinks).
+7. [ ] **open (Q-585, Q-586).** `packages/app`: the worker (PGlite on OPFS, `initialPoolSize: 2500`,
+   the repo's migrations, the first load), the device's id, the outbox written in the door's
+   transaction, the send loop (at once after a write, again online and on show), the switch Q-585
+   names. Tests citing DT-66, DT-60: the worker's logic on PGlite in memory; the web build.
+8. [ ] **open (Q-588).** Oggi's water box and the dock's water chips from the device when the switch
+   is on: +250, +500, a drink's ml, time and removal, «Annulla» (proposal «Decided here» 1); the
+   server's page refreshed after the sync. Tests citing FD-73, PAT-99, PAT-21; the box pixel-equal
+   to today's at 360 (memory pixel-compare-before-after; no new look, Q-578 (a)); `verify`.
+9. [ ] **open (Q-587), his S22.** The trial: 20 taps timed, the box and the write against Q-587's
+   line; the random-input test green; after 7 days of his use the phone's tables and the server's
+   counted equal. The floors rows of `proposal.md` written with their numbers; go to step 5 and the
+   rest of step 6, or stop the path (Q-571 (a)).
