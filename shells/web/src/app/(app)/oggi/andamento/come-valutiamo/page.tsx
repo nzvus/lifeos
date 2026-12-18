@@ -18,7 +18,6 @@ import { getDb } from "@/app/_server/runtime";
 import { dayMinute, loadDays, type Day } from "@lifeos/core/day";
 import { addDays, logicalDay } from "@lifeos/core/engines/time";
 import { readGoals, readNumbers, readSpans, SLEEP_KINDS } from "@lifeos/core/goals";
-import { readSettings } from "@lifeos/core/account/settings";
 import {
   nightOf,
   sleepOfDay,
@@ -228,7 +227,7 @@ async function latestSubject(model: string): Promise<BoxEntry | null> {
   const known = await ownerClock();
   const today = logicalDay(new Date(), known.clock);
   const from = addDays(today, -6);
-  const [days, weighings, goals, nights, profile] = await Promise.all([
+  const [days, weighings, goals, nights] = await Promise.all([
     loadDays(db, owner, from, today, known),
     of.weighings
       ? readNumbers(db, owner, "weigh_in", "weightKg", addDays(from, -27), today)
@@ -237,7 +236,6 @@ async function latestSubject(model: string): Promise<BoxEntry | null> {
     of.nights
       ? readSpans(db, owner, SLEEP_KINDS, addDays(from, -8), addDays(today, 1))
       : Promise.resolve([]),
-    readSettings(db, owner),
   ]);
   const series = weighings
     .map((w) => ({ day: w.day, kg: w.n }))
@@ -251,7 +249,8 @@ async function latestSubject(model: string): Promise<BoxEntry | null> {
     weighings: series.filter((w) => w.day <= d),
     weightGoal: goal ? { value: goal.value!, since: goal.since, by: goal.by } : null,
     nights,
-    sex: profile.sex,
+    // his sex comes with the clock's row (`readClock`), as on Oggi: no second read of settings
+    sex: known.sex,
     now: d === today ? dayMinute(new Date(), today, known.clock) : null,
     weights: known.weights,
   });
