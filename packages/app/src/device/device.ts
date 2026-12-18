@@ -82,6 +82,8 @@ type Options = {
   later?: (run: () => void, ms: number) => () => void;
   /** Told each new state. */
   tell?: (s: DeviceState) => void;
+  /** Told when rows written elsewhere were taken here (a load, or a sync that brought some). */
+  took?: () => void;
 };
 
 export class Device {
@@ -186,6 +188,7 @@ export class Device {
     }
     // taken while the batch is still in the outbox: its rows, later than the others', win here
     await takeChanges(this.db, owner, answer.data);
+    if (answer.data.changes.length) this.opts.took?.();
     await dropSent(
       this.db,
       owner,
@@ -220,6 +223,7 @@ export class Device {
     }
     const { owner, mark, tables } = load.data;
     await takeLoad(this.db, { owner, tables: tables as never });
+    this.opts.took?.();
     await this.keep({ owner: owner.id, mark });
     // a good answer: the next wait starts again from the first
     this.tries = 0;

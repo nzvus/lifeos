@@ -80,13 +80,19 @@ async function start() {
   });
   const db = drizzle(client, { schema }) as unknown as Db;
   await migrateDevice(db);
-  const device = new Device(db, overHttp(), { tell: (state) => tell({ state }) });
+  // `asks` is made just below; a load or a sync that brings rows drops the week it keeps
+  let forget = () => {};
+  const device = new Device(db, overHttp(), {
+    tell: (state) => tell({ state }),
+    took: () => forget(),
+  });
   await device.open();
   const asks = new Asks(
     db,
     () => device.owner(),
     () => void device.kick(),
   );
+  forget = () => asks.forget();
   addEventListener("online", () => void device.kick());
   hear = (m) => {
     if (m === "show") void device.kick();

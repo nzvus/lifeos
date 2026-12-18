@@ -334,6 +334,20 @@ the write in the worker 15,0 ms median, max 28,2, **met**; of the 93,5 ms the as
 the box's compute are 66,9. Every tap undone: the box 2,3 L before and after, and the server's own page
 (no flag) read 2,3 L. The 7 days' count not started: Q-571 (a) stops the path on a missed line, so Q-598.
 
+## His words, 18 Dec night, after slice 9 (chat, verbatim, whole)
+«yc go on»
+**Read as (Claude):** Q-598 (a): the worker's own work made smaller, one more trial of 20 taps on his
+S22, then the 7 days. **Decided by Claude (each with its undo):** (1) the week kept per asked day in
+`Asks`; a write reads only its day again (a water write changes only its own day: the box shows that
+day's drinks, `setTime` moves a drink within it); a «read» (the page shown) reads the whole week
+(undo: the revert); (2) the kept week dropped when the device loads or a sync brings rows written
+elsewhere (`Device`'s `took`, the answer's `changes` hold only others' rows); not on its own sends,
+so the taps after each sync stay warm (undo: the same); (3) the clock row read once with the week,
+kept with it (a clock change comes by a sync, which drops it). Measured before, on his data in a
+local copy (Node, PGlite): the week's read 2,6 ms, one day 1,3, the box's compute 0,1; the worker
++470 B. Tests: 60 random writes and «Annulla», each box equal to a fresh worker's whole read; a drink
+from the server on another day drawn after the sync — each seen failing with its part taken out.
+
 ## Stop
 **Stop A:** passed (above). Before: his letters on Q-585…Q-588. Slices 2 and 3 build without them. **Stop B** is a measure,
 not a photo (no look changes): the tap timed on his S22 against Q-587's line, the box pixel-equal to
