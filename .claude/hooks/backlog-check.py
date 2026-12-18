@@ -5,6 +5,14 @@ The master is fleet's features/hooks/backlog-check.py (P-071); a repo's copy is
 
 Fails (exit 1) on:
   - a Ready item with no `**Left:**` line (Ready = only what Claude can do now);
+  - a Ready item whose `**Left:**` says it waits («nothing until», «nothing before», «not before»,
+    «on <a future date>», a `**Waits on:**` line, or only steps past the repo's current ones:
+    `steps_from` in .claude/fleet.toml names the file whose «**Next» paragraph says them): it
+    belongs under «Later» (fleet P-106: 44 of 69 Ready items in three repos named a wait, 18 Dec);
+  - a «Later» item with no `**Waits on:**` line, or whose `**Waits on:**` names a date now past or
+    an id now under «Done» (it is due: back to Ready);
+  - an item under «Proposed differently»: the section is gone (P-106: an open one is a question,
+    a taken one is «Decided by Claude»);
   - a «Waiting for you» item with no `**Yours:**` line (the one step that is the user's) or no
     `Closes when:` (a thing only to look at is not put there: Done, as «not seen»);
   - a line of the inbox's Done whose words are now in another section than it says;
@@ -13,6 +21,8 @@ Fails (exit 1) on:
     word for word, to the same section of BACKLOG_ARCHIVE.md beside it (newest on top);
     an entry with `Review: <date>` and no `Reviewed <date>: …` line stays, and is named as
     due once its date has passed (a note, not a fault; fleet P-088);
+  - a note, not a fault: a Ready item whose lines have not changed in git for 14 days (a reworded
+    `**Left:**` passes the words above, not this: do it, move it to «Later», or say why; P-106);
   - with `archive_handoff = true` in .claude/fleet.toml: a section of HANDOFF.md older than
     that, which the same `--archive` moves, word for word, to HANDOFF_ARCHIVE.md.
 An item marked `**Parked D Mon**` where it stands is set aside (features/backlog.md, P-065): the Ready and
@@ -219,6 +229,91 @@ def flat(s):
     return re.sub(r"\s+", " ", s)
 
 
+def dates_in(text):
+    """Every date a text names, read as `entry_date` reads them but keeping the future ones."""
+    days = []
+    for m in re.finditer(r"\b(20\d\d)-(\d\d)-(\d\d)\b", text):
+        try:
+            days.append(datetime.date(int(m[1]), int(m[2]), int(m[3])))
+        except ValueError:
+            pass
+    for m in re.finditer(r"\b(\d{1,2}) (%s)[a-z]*\b(?: (20\d\d))?" % "|".join(MONTHS), text):
+        try:
+            d = datetime.date(int(m[3] or TODAY.year), MONTHS.index(m[2]) + 1, int(m[1]))
+        except ValueError:
+            continue
+        days.append(d if m[3] or (TODAY - d).days < 180 else d.replace(year=d.year + 1))   # «3 Jan», read in December
+    return days
+
+
+def line_of(item, mark):
+    m = re.search(re.escape(mark) + r"(.*)", item)
+    return m[1].strip() if m else ""
+
+
+WAITS = re.compile(r"\bnothing (?:\w+ )?(?:until|before)\b|\bnot before\b", re.I)
+ID = re.compile(r"\b[A-Z]{1,4}-?\d+\b")
+
+
+def now_steps():
+    """The step numbers the repo is on, from the «**Next» paragraph of the file `steps_from` names
+    (lifeos: ROADMAP.md), so the value cannot go stale beside the plan (P-106, pre-mortem 2)."""
+    src = conf.get("steps_from")
+    if not src or not (root / src).is_file():
+        return []
+    m = re.search(r"^\*\*Next.*?(?=\n\s*\n)", (root / src).read_text(encoding="utf-8"), re.M | re.S)
+    return [int(n) for g in re.findall(r"\bsteps? ((?:\d+(?:, | and |[–-])?)+)", m[0] if m else "")
+            for n in re.findall(r"\d+", g)]
+
+
+def waits(left):
+    """Why a Ready item's Left says it waits, or ''."""
+    m = WAITS.search(left)
+    if m:
+        return "«" + m[0] + "»"
+    if re.match(r"on \d", left) and any(d > TODAY for d in dates_in(left[:24])):
+        return "«" + left[:12] + "…», a day still to come"
+    now = now_steps()
+    named = [int(n) for n in re.findall(r"\bsteps? (\d+)", left)]
+    if now and named and min(named) > max(now):
+        return f"only step {min(named)} and later, the path is at {max(now)}"
+    return ""
+
+
+def stale_ready(path, days=14):
+    """Names of the Ready items no line of which changed in git for `days` (one `git blame`)."""
+    import subprocess
+    try:
+        out = subprocess.run(["git", "-C", str(path.parent), "blame", "--line-porcelain", "--", path.name],
+                             capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    if out.returncode:
+        return []
+    times = [int(l.split()[1]) for l in out.stdout.split("\n") if l.startswith("committer-time ")]
+    lines = path.read_text(encoding="utf-8").split("\n")
+    if len(times) < len(lines) - 1:   # uncommitted lines: blame covers them, a shorter list is another file
+        return []
+    old, section, start = [], "", None
+
+    def close(end):
+        if start is not None and section == "ready" and not PARKED.search(lines[start]):
+            newest = max(times[start:min(end, len(times))] or [0])
+            age = (TODAY - datetime.date.fromtimestamp(newest)).days if newest else 0
+            if age > days:
+                old.append((name(lines[start]), age))
+
+    for i, line in enumerate(lines):
+        if line.startswith("## "):
+            close(i)
+            start, section = None, line[3:].split(",")[0].strip().lower()
+        elif line.startswith("- "):
+            close(i)
+            start = i
+    close(len(lines))
+    return old
+
+
 back = items(BACKLOG)
 arch = ARCHIVE
 where = {s: flat("\n".join(v)) for s, v in back.items()}
@@ -230,6 +325,28 @@ for it in back.get("ready", []):
         continue
     if "**Left:**" not in it:
         faults.append(f"Ready, no **Left:** line: {name(it)}")
+    elif "**Waits on:**" in it:
+        faults.append(f"Ready, it has a **Waits on:** line (it belongs under Later): {name(it)}")
+    elif waits(line_of(it, "**Left:**")):
+        faults.append(f"Ready, its Left says it waits ({waits(line_of(it, '**Left:**'))}): under Later, "
+                      f"with **Waits on:** {name(it)}")
+done_ids = {i for it in back.get("done", []) for i in ID.findall(it.split("\n")[0][:160])}
+for it in back.get("later", []):
+    if PARKED.search(it):
+        continue
+    on = line_of(it, "**Waits on:**")
+    if not on:
+        faults.append(f"Later, no **Waits on:** line (a step, a date, an item's id, a thing the user brings): {name(it)}")
+        continue
+    past = [d for d in dates_in(on) if d <= TODAY]
+    met = sorted(set(ID.findall(on)) & done_ids)
+    if past and not any(d > TODAY for d in dates_in(on)):
+        faults.append(f"Later, due: its **Waits on:** names {max(past)}, now past (back to Ready): {name(it)}")
+    elif met:
+        faults.append(f"Later, due: {', '.join(met)} is under Done (back to Ready, or a new Waits on): {name(it)}")
+for it in back.get("proposed differently", []):
+    faults.append("Proposed differently: the section is gone (P-106): an open one is a question under Needs your "
+                  f"answer, a taken one goes to Decided by Claude: {name(it)}")
 for it in back.get("waiting for you", []):
     if PARKED.search(it):
         continue
@@ -274,6 +391,8 @@ for f in faults:  # key: the fault's first 6 words, stable while its counts chan
     print("FAULT", f, f"[alarm {alarm('backlog-check', ' '.join(re.sub(r'[0-9]+', 'N', f).split()[:6]), f)}]")
 for what, d in due_reviews(BACKLOG):   # printed even with -q: a due review is work (P-088)
     print(f"REVIEW due {d}: {what} … (add `Reviewed <date>: confirmed|revised|reversed, <why>`)")
+for what, age in stale_ready(BACKLOG):   # a note: a reworded Left passes the words, not this (P-106)
+    print(f"READY unchanged for {age} days: {what} (do it, move it to Later, or say why)")
 if not quiet or faults:
     n = {s: len(v) for s, v in back.items()}
     print(f"backlog-check: {len(faults)} fault(s); " + ", ".join(f"{k} {v}" for k, v in n.items())
