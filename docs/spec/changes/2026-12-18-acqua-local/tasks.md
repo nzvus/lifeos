@@ -29,12 +29,22 @@ PR, never auto-merged, applied on his «migrate»; code reading it merges after,
    unchanged); (b) Q-570 (a), Q-544 (a), Q-572 (a), none changed; (c) nothing leaves his screen;
    (d) no page or action added, no statement added (revert writes the same rows, one statement
    each).
-3. [ ] **decided (Q-571 (a): the read door grows only by what the slice reads).** `core`: one read of
+3. [x] **decided (Q-571 (a): the read door grows only by what the slice reads).** `core`: one read of
    what the water box reads for a day and its week — water voci, sessions, sleep pieces, bed,
    settings (sex, clock, weights) — used by the server's Oggi too, so both sides draw from one read.
    Tests citing FD-72, MOD-65: the box's data from the read equal to today's on his export (the
    replay on the Oggi sample, `scripts/replay/sample.py --only`); reads per page not up
    (`reads.db.test.ts`). Floors: `/oggi/[[...day]]` rows moved if its statements change.
+   Places: (a) the box's data is drawn on Oggi only, every piece from the page's `days`, `nights`
+   and `sctx` (`oggi/day-page.tsx`): `WaterRow` through `DayView`'s `water` (drinks, last drink),
+   the glasses (`waterGrown`), the dock's `dockLeft` (drunk, need) and its chips, the add's voti
+   (`kindScores`), the week strip and the day's voto (`keptScores`), `weekRhythm` — all now from
+   the one read; the other pages that score water keep their own period reads: «Come valutiamo»
+   (`come-valutiamo/page.tsx:216`, current), Andamento and its tracker (old, rule 12) — the
+   device draws Oggi's box alone (Q-588 (a)); (b) Q-571 (a), Q-578 (a) (no new look), Q-588 (a),
+   none changed; (c) nothing leaves his screen; (d) no page or action added; Oggi's statements on
+   an empty account 39 → 38 (the sex read with the clock's row, `readClock`), its floors row's
+   «since» moved.
 4. [ ] **decided (Q-586 (a), 18 Dec), a migration.** the table of changes (device, change id, owner, the
    rows as JSON, the server's order), the same table the device's outbox is; its SQL read in three
    lines in the PR; dry run on his export (memory dry-run-migration-on-export).

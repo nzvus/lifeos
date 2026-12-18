@@ -56,7 +56,10 @@ whole»; the rest holds under every option.
   feature slices without cross-slice imports, engines free of Drizzle, all lint-enforced. [PLAT-06,
   ADR-0001, ADR-0002, ADR-0069, ADR-0070, Q-533 (a), Q-570 (a)] Today: not built — the app is online
   first with no user data on the device; this change builds the water box's writes on his S22 only
-  (Q-585), the rest is step 6 whole.
+  (Q-585), the rest is step 6 whole. What the water box reads is one read of `core`, no Node
+  module, which the server's Oggi reads too, widened by its own frames (`core/day/water-read.ts`
+  `readWaterWeek`; his sex read with the clock's row, `readClock`; `day/water-read.db.test.ts`;
+  slice 3, 18 Dec); the box's compute stays in `features/day/score.ts` until slice 8.
 
 ## REMOVED
 
