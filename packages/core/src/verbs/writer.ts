@@ -80,11 +80,19 @@ const side = (table: OwnedTable, row: Row, p: "a." | "b."): Row =>
 
 export class Writer {
   readonly changes: Change[] = [];
+  private writes = 0;
   constructor(
     /** The door's transaction: reads go through it too, so they see the verb's own writes. */
     readonly db: Db,
     readonly owner: Owner,
+    /** `once`: run with no transaction, so a second write is refused before it runs (Q-577 (a)). */
+    private readonly opts: { once?: boolean } = {},
   ) {}
+
+  private write() {
+    if (this.opts.once && this.writes++ > 0)
+      throw new Error("a verb that writes once wrote twice: drop its `once` (Q-577 (a))");
+  }
 
   private where(table: OwnedTable, where?: SQL): SQL {
     return where ? and(ownedBy(table, this.owner), where)! : ownedBy(table, this.owner);
@@ -105,6 +113,7 @@ export class Writer {
     opts: { orNothing?: boolean } = {},
   ) {
     if (!rows.length) return [] as T["$inferSelect"][];
+    this.write();
     const own = rows.map((r) => ({ ...r, userId: this.owner.id }));
     const insert = this.db.insert(table).values(own as T["$inferInsert"][]);
     const after = (await (
@@ -120,6 +129,7 @@ export class Writer {
     where: SQL,
     set: Partial<T["$inferInsert"]>,
   ) {
+    this.write();
     // one statement (Q-574 (a)): the rows as they were come from the update's own FROM, read
     // in the statement's snapshot, before its write; named `was_…`, so a column a `set` names
     // still means the row being set
@@ -154,6 +164,7 @@ export class Writer {
 
   /** Deletes the owner's rows that match; answers how many went. */
   async drop(table: OwnedTable, where: SQL): Promise<number> {
+    this.write();
     // one statement: the delete answers the rows it took (Q-574 (a))
     const before = (await this.db
       .delete(table)
@@ -174,6 +185,7 @@ export class Writer {
     set: Partial<Record<keyof T["$inferInsert"], unknown>>,
     target?: (keyof T["$inferInsert"] & string)[],
   ) {
+    this.write();
     const own = { ...row, userId: this.owner.id } as Row;
     const cols = getTableColumns(table) as Record<string, PgColumn>;
     const keys = target ?? keyOf(table);

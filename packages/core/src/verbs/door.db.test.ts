@@ -449,4 +449,50 @@ describe("the write door (PAT-24, ADR-0070)", () => {
     expect(await revert(db, a, made.changes)).toEqual({ ok: true });
     expect(await tables(a)).toEqual(start);
   });
+
+  // Q-577 (a): a verb that writes one statement runs bare (one statement is atomic alone); a
+  // second write is refused before it runs, so a `once` put on the wrong verb cannot half-write
+  it("a verb that writes once runs with no transaction, and its second write is refused", async () => {
+    const once = (twice: boolean) =>
+      defineVerb({
+        name: "test.once",
+        input: z.string(),
+        once: true,
+        write: async (w, name) => {
+          const [x] = await w.add(s.catalogItems, [{ catalog: "food", name }]);
+          if (twice) await w.add(s.catalogItems, [{ catalog: "food", name: name + "2" }]);
+          return x!.id;
+        },
+      });
+    const start = await tables(a);
+    const opened: unknown[] = [];
+    const spy = new Proxy(db, {
+      get: (t, k) =>
+        k === "transaction"
+          ? (...x: unknown[]) => (
+              opened.push(x),
+              (t.transaction as never as (...y: unknown[]) => unknown)(...x)
+            )
+          : Reflect.get(t, k),
+    }) as Db;
+    const made = await run(spy, a, once(false), "Farro");
+    expect(made.ok).toBe(true);
+    expect(opened).toHaveLength(0);
+    if (made.ok) expect(await revert(db, a, made.changes)).toEqual({ ok: true });
+    expect(await tables(a)).toEqual(start);
+    await expect(run(db, a, once(true), "Orzo")).rejects.toThrow(/wrote twice/);
+    const left = await tables(a);
+    // the first add stands (no transaction), the second never ran
+    expect(JSON.stringify(left)).toContain("Orzo");
+    expect(JSON.stringify(left)).not.toContain("Orzo2");
+    await db.delete(s.catalogItems).where(eq(s.catalogItems.name, "Orzo"));
+    expect(await tables(a)).toEqual(start);
+    // the two verbs marked so (setClosure, ensureWeekTargets) and no other
+    expect(
+      [...VERBS.values()]
+        .filter((v) => v.once)
+        .map((v) => v.name)
+        .sort(),
+    ).toEqual(["ensureWeekTargets", "setClosure"]);
+  });
 });
