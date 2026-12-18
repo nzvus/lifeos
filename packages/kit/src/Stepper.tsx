@@ -1,6 +1,6 @@
 "use client";
 import { useAway } from "./away";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import { useHold } from "./hold";
 /**
  * Stepper (PAT-61): a number with − / + either side, his decimal comma kept (`stepBy`). The

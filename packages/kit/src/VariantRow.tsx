@@ -17,7 +17,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { useAway } from "./away";
 import { useFieldSave } from "./field-save";
 import { F } from "./format";
-import { useHold } from "./hold";
+import { holdDown, useHold } from "./hold";
 import { useNaming } from "./ListHead";
 import { Glyph } from "./Glyph";
 import { MeasureNumber } from "./MeasureNumber";
@@ -98,12 +98,28 @@ function Held({
   children: ReactNode;
 }) {
   const box = useRef<HTMLSpanElement>(null);
+  // Only shown (Q-583 (a)): while the finger of the hold that opened it is still down, nothing in
+  // the frame can take the focus. Just before its own long press a phone puts the focus on what
+  // is under the finger — here the name's field, and the keyboard rose (his S22, fourth try, 3 of
+  // 4); or the bin, and the frame then counted as typed in.
+  const [pressed, setPressed] = useState(() => !still && holdDown());
+  useEffect(() => {
+    if (!pressed) return;
+    const lifted = () => setPressed(false);
+    document.addEventListener("pointerup", lifted, true);
+    document.addEventListener("pointercancel", lifted, true);
+    return () => {
+      document.removeEventListener("pointerup", lifted, true);
+      document.removeEventListener("pointercancel", lifted, true);
+    };
+  }, [pressed]);
   useAway(
     box,
     still
       ? undefined
       : () => {
-          if (!box.current?.contains(document.activeElement)) onAway();
+          const at = document.activeElement;
+          if (!(at instanceof HTMLInputElement && box.current?.contains(at))) onAway();
         },
   );
   useEffect(() => {
@@ -114,6 +130,7 @@ function Held({
       ref={box}
       className="k-held"
       role="group"
+      inert={pressed}
       {...(tint ? { style: { "--kin": tint } as CSSProperties } : {})}
     >
       {children}
@@ -139,11 +156,9 @@ function Bin({ label, onRemove }: { label: string; onRemove: () => void }) {
 /** A held tile's own number typed where its name was (a confezione's grams). */
 function SizeField({
   size,
-  still,
   close,
 }: {
   size: NonNullable<VariantTile["size"]>;
-  still: boolean;
   close: () => void;
 }) {
   const opened = F.input(size.value, 0);
@@ -212,7 +227,7 @@ export function VariantChip({
     return (
       <Held tint={v.tint} still={still} onAway={() => setEditing(false)}>
         {v.size ? (
-          <SizeField size={v.size} still={still} close={() => setEditing(false)} />
+          <SizeField size={v.size} close={() => setEditing(false)} />
         ) : (
           <button
             type="button"

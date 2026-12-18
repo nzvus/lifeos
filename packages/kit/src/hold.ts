@@ -26,6 +26,8 @@ let touching = false;
 let held = false;
 /** The finger of a hold that acted is still down. */
 let down = false;
+/** Which hold: each one that acts takes the next number. */
+let seq = 0;
 let wired = false;
 
 const swallow = (e: Event) => {
@@ -67,6 +69,7 @@ export function holdActed() {
   wire();
   held = true;
   down = true;
+  seq += 1;
   navigator.vibrate?.(10);
 }
 
@@ -77,6 +80,14 @@ export function holdActed() {
  * stop), and the field would save and shut under a finger that never left.
  */
 export const holdDown = () => down;
+
+/**
+ * Which hold has its finger still down, 0 when none. A field keeps the number it was opened
+ * under: only that hold's field takes a lost focus back. With a field already typed in and
+ * another piece held, each took the focus from the other until the lift (his S22, fourth try,
+ * #15: ten times in 90 ms).
+ */
+export const holdOf = () => (down ? seq : 0);
 
 /** For a test: the module as at load. */
 export function holdReset() {

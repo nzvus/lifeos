@@ -15,7 +15,7 @@
  * outside (the line stays lit while he tries the choices and looks at the bars).
  */
 import { useAway } from "./away";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { RowScore } from "./Box";
 import { collect, type Way } from "./collection";
 import { pickSort } from "./Collection";

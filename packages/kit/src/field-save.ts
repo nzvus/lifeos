@@ -3,8 +3,8 @@
  * (kept in the field, marked) or null; Esc puts it back; the same value, or the text it opened with, just shuts. One for a
  * measure's number (`MeasureNumber`) and a box's title (`HoldHead`, his §241 (e)).
  */
-import { useState, type FocusEvent, type KeyboardEvent } from "react";
-import { holdDown } from "./hold";
+import { useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
+import { holdOf } from "./hold";
 
 /**
  * What leaving a field does with its text: nothing when it is the text it opened with (`opened`:
@@ -40,6 +40,9 @@ export function useFieldSave<T>({
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** The hold that opened it (0: none, it was tapped open or drawn open). */
+  const [mine] = useState(holdOf);
+  const back = useRef(0);
   const shut = () => {
     setError(null);
     close();
@@ -66,9 +69,11 @@ export function useFieldSave<T>({
     },
     onBlur: (e: FocusEvent<HTMLInputElement>) => {
       // the hold that opened it still has its finger down: the focus was taken, not left (`hold.ts`)
-      if (holdDown()) {
+      // — only for that hold's own field: another piece's hold leaves this one as a tap would
+      if (mine && holdOf() === mine) {
         const el = e.currentTarget;
-        requestAnimationFrame(() => el.isConnected && el.focus());
+        cancelAnimationFrame(back.current);
+        back.current = requestAnimationFrame(() => el.isConnected && el.focus());
         return;
       }
       void commit(e.currentTarget.value);

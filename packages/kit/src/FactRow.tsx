@@ -16,7 +16,7 @@
  * back, where it was. No drop-down, nothing above or below moves (R1).
  */
 import { useAway } from "./away";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { FieldOption } from "./Field";
 import { useHold } from "./hold";
 import { MeasureNumber } from "./MeasureNumber";
