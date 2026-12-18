@@ -14,6 +14,56 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
 
+- **Q-601** *(19 Dec, ap run 14, change `2026-12-19-read-door`; rule 1: a public shape of `core`, every place will call it. **Rests on:** `metric.ts`
+  `MetricDefinition` (`:61`) and its 0 callers outside tests (premise 4); `view.ts` `MeasureInput`
+  (`:35`); the 27 F reads' parameters (`inventory.tsv`, column `params`: 10 take a from…to, 12 one
+  edge of time — a day, «since», «today» —, 5 none; 9 name a kind or kinds, 5 the things — an
+  entry, exercises, a routine —, the other 13 fix their type inside); DT-10; `readWaterWeek`'s widened frames (premise 6))* **What does a read ask
+  the door?**
+  - **(a) recommended:** MOD-56's own words, one typed request — the types, the fields, the frame
+    (from…to, or a day, a week, a session), how it is cut (per day, week, month, the whole frame, or
+    per thing, per hour), the aggregate, the parts (voce · riga · esercizio · pasto) — answered with
+    the done and the previsti apart, each part's share and the coverage. The maths is the E2 engine
+    already built; the rows one statement a request. Oggi's day, Andamento's period and a goal's check
+    become the same request with another frame. Cons: a new answer shape every caller learns; a
+    general request can read more rows than a hand query (held: statements and bytes per page not up).
+  - (b) two plain layers: `rows(types, fields, frame)` gives the voci; the engine stays apart and each
+    caller computes. Smaller now; the parts and the previsti stay each caller's (28 composers keep
+    their hands), so W-180's and W-181's reads are written once per place.
+  - (c) the sum in the database: a request becomes one GROUP BY, the answer only numbers. Fewest
+    bytes; but the parts and the exact decimals (DT-10, big.js) need the rows again: a second read for
+    every part, and the engine's rules (DT-03's unknown day) written a second time in SQL.
+  - Answer «Q-601 a», «b» or «c». Undo: another letter before slice 2; after it, the door's type
+    changes and the slices after it with it (git).
+- **Q-602** *(19 Dec, ap run 14, change `2026-12-19-read-door`; rule 1: the step's scope, the path's plan. **Rests on:** premises 2, 3 and 9 — F 27 (21
+  reached by a current page), O 35 (26), C 28 (25), 15 only on older pages, 5 on none; the old Piano's
+  7; rule 12; W-154; the plan's row 5 «the 79 `read…` … become reads of it»)* **How many reads move
+  to the door in step 5?**
+  - **(a) recommended:** the measures — the F reads a current page or the worker reaches (21, less
+    the old Piano's `readSessionKeys`: 20), `readWaterWeek`, and the C reads that compose them; the
+    catalog's own rows (O) move with their places (Oggi in step 7, the Elenco in step 9), the older
+    pages' reads with step 8 or 9, the unused ones go at step 10. Now: the 20, and of the 23
+    composers on current pages 12 that name an F read (`readDay`, `readWaterWeek`, `readEnergyRows`,
+    `readCreatine`, `readUsualShares`, `readUsualBrand`, `readDayDock`, `readLibrary`,
+    `readEntryGrown`, `readPricedDay`, `readExerciseScores`, `readExerciseJudged`); the other 11 read
+    O rows or through a helper not named `read…`, each opened in slice 5 — 32 to 43 functions.
+  - (b) every read of his data now (F, O and C on current pages: 72), the catalog's «own» frame
+    included: one door for everything at once; the Elenco's reads are moved now and again in step 9.
+  - (c) only what the backlog asks of step 5 — the parts (W-180), the micros' mean (W-181), a goal's
+    measure (W-154), the hours (W-133) — as requests beside the old reads; the 21 F reads move when
+    their place moves (steps 7, 9). Smallest now; two ways to read stay until step 9.
+  - Answer «Q-602 a», «b» or «c». Undo: another letter; a slice not built is dropped from `tasks.md`.
+- **Q-603** *(19 Dec, ap run 14, change `2026-12-19-read-door`; rule 1: a public shape the device uses. **Rests on:** `asks.ts:47` `Ask` and `:61`
+  `Answered`; Q-588 (a) (only the water box at once); acqua slice 9 again: 72,4 ms drawn on his S22,
+  0 of 20 over 100)* **Does the phone's worker ask in a new way now?**
+  - **(a) recommended:** no — the worker keeps `Ask` and `Answered` as acqua built them; inside it,
+    `readWaterWeek` becomes a door request (slice 4), so nothing the page sends changes; step 7
+    changes the ask when Oggi moves to the phone.
+  - (b) yes — the worker's `read` becomes «ask the door anything» (`{ do: "ask", request }`), so
+    step 7's boxes need no new ask; the page's water code changes now, and the 20 taps on his S22 are
+    timed again.
+  - Answer «Q-603 a» or «b». Undo: (b) is a slice on top of (a).
+
 - **The review of sessions 75–84** *(his ask of 15 Dec evening: «una code review, una review, una retro delle sessioni che abbiamo fatto fino adesso»; done 17 Dec by a Fable worker, 3ab96775: `docs/spec/changes/archive/2026-12-13-rethink/review-2026-12-17.md`, 233 lines; tables in `~/Projects/LIFEOS/review/2026-12-17/retro/`)* **The verdict, in its words:** not paying off yet — after three days and about 4.200 model calls the code is 0,3 % larger (115.585 → 116.005 lines, target 57.792), 0 of 38 measured floor rows at the bound, writes about a fifth dearer (178 → 213 statements on the 26 calls measured); by the path's own plan every gain he asked for is in steps 6–10; nothing found says «redo it». Steps 0, 1, 1b met; 2, 3, 4 partly. **Findings:** 1 (`Writer.put` could set another owner's row; no screen reached it) **fixed 17 Dec, 75a16046, with a test seen red then green**; 2 is Q-572; 3 is Q-570; 4–10 in the file. **Owed to him:** the retro's interview, three questions at the review's end (never answered for him). **Its two workflow changes, proposed only (`/tune-rules`, after his word):** a target «X → Y» says, counted, what cannot leave before code; `floors.py` marks a measured row stale when its files changed since (the 37 rows measured on 13 Dec are all older than the door).
   **18 Dec, his «ap yc»:** Q-570 (a), Q-571 (a), Q-572 (a), Q-574 (a) taken (under «Done», each with its undo). **Left here, his:** the interview's three questions (written whole in the run's report) and his word on the two workflow changes (`/tune-rules`). **Built the same day:** finding 2 fixed (384fdad3), finding 5 cut (da8d18d0: 213 → 188 statements, 178 before the door).
 
@@ -568,6 +618,8 @@ open changes' tasks stay as their folders say.
   **Yours:** at the gym, allow notifications at the first tap and leave the app (or lock the screen) during a pausa. Closes when: he says the pausa rang in another app (Claude sees the Vercel variable listed only if he says so).
 
 ## Decided by Claude
+
+- **19 Dec night, «Q-599 a, Q-600 a ap» run 14 (his answers; READ FIRST 2 and 3; step 5 opened; #610 `read-door-18-dec`), each undone as said:** (1) Q-599 (a) sent whole to fleet's inbox, this file unchanged until fleet's rollout (undo: «Q-599 b»); (2) Q-600 (a) taken over Q-578 (a)'s order (fleet's design jobs 2–6 before step 5): his newer letter names step 5, and step 5 moves no look; jobs 2–6 wait for him at the screen (undo: «jobs 2–6 first»); (3) a missing `/device/…` file answers 404 with no body, no session, no database (route `shells/web/src/app/device/[...missing]/route.ts`, seen on `next dev`; floors row at its bound) — every other unknown path still streams 200 (the signed-in group's `loading.tsx`), left: a page, not a file (undo: `git revert 5afb3074`); (4) the old tab's worker, by a worker (opus): a Web Lock stolen by the newest tab plus the store's state file probed free before PGlite opens; the older worker closes and its page takes the server's way; a worker built before this change never lets go: the new one says `failed` after 10 s, once, at this deploy (seen in headless Chromium, 2 and 3 tabs and old-then-new; `LIFEOS/review/2026-12-19/old-tab/run.json`; not seen on his S22) (undo: `git revert af74900f`); (5) step 5 opened by a worker (opus): change `2026-12-19-read-door`, the inventory `scripts/reads.mjs` (103 `read…`: 27 a field over a frame, 35 a thing's own rows, 28 composers, 13 not reads), slices 0–7, eight decisions in its proposal, Q-601…Q-603 above; no code moved (undo: delete the folder and the script); (6) CI red on #610: `hold.test.ts` used Node's own Web Locks, missing on CI's Node 22; a stand-in with the browser's steal rules used only there, seen green on Node 22.24 and 4 of 4 red with `steal` out (undo: the commit's revert). **The run's count:** 2 jobs by a worker (opus: the old tab, step 5's plan; 0 retries), 4 inline (the answers, the 404, the CI fix, the records); 5 commits; failed checks: 1 (CI, the worker's test on Node 22), fixed.
 
 - **18 Dec night, «Q-597 a, ap yc» run 13 (Q-597; READ FIRST 1, 3, 4; #606 `q596-done`), each undone as said:** (1) Q-597 (a): nothing drawn, the item to Done (undo: «Q-597 b» or «c»); (2) #605 live: production serves `/device/w/worker-IFC7J6CA.js` and `/device/e-16ea48455cf0/pglite.wasm` 200 with `immutable`, the same names as a local build, so Vercel's build ran the step (undo: none); (3) slice 7's «retry wait not reset after a good load» fixed in `device.ts` `load()`, a test seen red (10 s) then green (5 s), and the test title «Q-594 open» set to Q-594 (a), Q-597 (a) (undo: `git revert dc4f6e26`); (4) run 10's «`write-day.ts:135` reads `err.code`» found already fixed by 1bb24509 (run 11, 7): nothing done; (5) W-222's «−» built by a worker (c1d0b649; under «Done»); its decisions: past the rack's ends the old step stays; a load typed off the rack goes to the dumbbell on each side (7,5 → 7 or 8); the rule once in core (`stepFor` uses `rackFor`); `loadKeys` in `present.ts` so `Gym.tsx` stays at 800; the rack ×2 when a set was stored as the pair's total (undo: the same revert). **Found, not fixed:** warm-ups (TR-03, `warmups.ts` `rampSets`) still round down by one step taken at the work load, so 10 a manubrio proposes 7,5 (fixed later that night, under W-222 in «Done»); with no stored rack «−» from 10 skips 9 (not his case); a missing `/device/…` file answers 200 with the page `/[area]/[type]/[id]` (HTML), not 404. `/tune-rules`: the 3 open entries are not alike, so no rule change is proposed; each is listed in the run's report. **The run's count:** 1 job by a worker (opus, W-222, 0 retries), 4 inline (Q-597; the production check; the retry fix; write-day found done), 4 commits; failed checks: 0.
 - **18 Dec night, «Q-595 a, Q-596 a, ap yc» run 12 (task 7 done; Q-596 prepared; the labels; `acqua-device-c`), each undone as said:** (1) the engine's files and the worker in two folders each named by its bytes, not the trial's fixed names, so a deploy never leaves an old worker on the phone and never pulls the 16 MB again (undo: `git revert 6e4f546e`); (2) esbuild declared in `shells/web/package.json`, since Vercel installs only that tree (setup.md §7; undo: the same revert); (3) the built worker not committed, rebuilt before each `dev` and `build`, skipped by eslint, prettier and `check.py` (`ignore_paths`; undo: the same revert); (4) the step runs from the root wherever it is called, so `shells/web`'s build (Vercel's) gives the same worker (undo: the same revert); (5) Q-596's write through core's `changeSet` a pair at a time, each side's reps kept, the script stopping if any row is not at 15 «per_dumbbell» (undo: `--kg 7.5 --from 8 --write`); (6) the 16 Dec rows' sx/dx pairs left as they are: W-212's «Lati: insieme» already holds, every read folds a pair (undo: none needed); (7) the three labels dropped, not found (undo: none). (8) slice 8: the water box computed in the worker, its words sent once by the server's page as data (`Water.say`, +1.056 B on Oggi), since a page-side compute made Turbopack re-chunk the pages (+23.745 B on the Elenco, measured, dropped) (undo: `git revert 2759c4d9`); (9) the worker's build takes only the kit's `format.ts` (an alias; undo: its 4 lines in `device-worker.mjs`); (10) the dock's chips stay the server's until the refresh, a drink's hours (`band`) a server read, «Annulla» tokens in the worker's memory (false after a reload), as Q-588 (a) and «Decided here» 3 say (undo: the same revert); (11) the «da inviare» mark not drawn: Q-597. Not seen: a Vercel deploy running the step; his S22 (slice 9). Count: 5 jobs — 2 by a worker (tasks 7, 8), 3 inline (his answers, Q-596's script on a copy, the labels); 8 commits; 0 retries; 0 failed checks.

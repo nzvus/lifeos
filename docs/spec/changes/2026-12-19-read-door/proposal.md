@@ -219,56 +219,7 @@ Obiettivi page (step 8, W-154); the old Piano's 7 reads (step 8); the catalog's 
 the device's ask (Q-603); the count of the phone's tables against the server's (premise 11: the
 boss's, Q-600 (a)); the 35 unnamed reads beyond reading them in slice 3; a migration (none needed).
 
-## Questions (stop A; one thing each, written whole; numbers to confirm when moved to BACKLOG)
-- **Q-601** *(rule 1: a public shape of `core`, every place will call it. **Rests on:** `metric.ts`
-  `MetricDefinition` (`:61`) and its 0 callers outside tests (premise 4); `view.ts` `MeasureInput`
-  (`:35`); the 27 F reads' parameters (`inventory.tsv`, column `params`: 10 take a from…to, 12 one
-  edge of time — a day, «since», «today» —, 5 none; 9 name a kind or kinds, 5 the things — an
-  entry, exercises, a routine —, the other 13 fix their type inside); DT-10; `readWaterWeek`'s widened frames (premise 6))* **What does a read ask
-  the door?**
-  - **(a) recommended:** MOD-56's own words, one typed request — the types, the fields, the frame
-    (from…to, or a day, a week, a session), how it is cut (per day, week, month, the whole frame, or
-    per thing, per hour), the aggregate, the parts (voce · riga · esercizio · pasto) — answered with
-    the done and the previsti apart, each part's share and the coverage. The maths is the E2 engine
-    already built; the rows one statement a request. Oggi's day, Andamento's period and a goal's check
-    become the same request with another frame. Cons: a new answer shape every caller learns; a
-    general request can read more rows than a hand query (held: statements and bytes per page not up).
-  - (b) two plain layers: `rows(types, fields, frame)` gives the voci; the engine stays apart and each
-    caller computes. Smaller now; the parts and the previsti stay each caller's (28 composers keep
-    their hands), so W-180's and W-181's reads are written once per place.
-  - (c) the sum in the database: a request becomes one GROUP BY, the answer only numbers. Fewest
-    bytes; but the parts and the exact decimals (DT-10, big.js) need the rows again: a second read for
-    every part, and the engine's rules (DT-03's unknown day) written a second time in SQL.
-  - Answer «Q-601 a», «b» or «c». Undo: another letter before slice 2; after it, the door's type
-    changes and the slices after it with it (git).
-- **Q-602** *(rule 1: the step's scope, the path's plan. **Rests on:** premises 2, 3 and 9 — F 27 (21
-  reached by a current page), O 35 (26), C 28 (25), 15 only on older pages, 5 on none; the old Piano's
-  7; rule 12; W-154; the plan's row 5 «the 79 `read…` … become reads of it»)* **How many reads move
-  to the door in step 5?**
-  - **(a) recommended:** the measures — the F reads a current page or the worker reaches (21, less
-    the old Piano's `readSessionKeys`: 20), `readWaterWeek`, and the C reads that compose them; the
-    catalog's own rows (O) move with their places (Oggi in step 7, the Elenco in step 9), the older
-    pages' reads with step 8 or 9, the unused ones go at step 10. Now: the 20, and of the 23
-    composers on current pages 12 that name an F read (`readDay`, `readWaterWeek`, `readEnergyRows`,
-    `readCreatine`, `readUsualShares`, `readUsualBrand`, `readDayDock`, `readLibrary`,
-    `readEntryGrown`, `readPricedDay`, `readExerciseScores`, `readExerciseJudged`); the other 11 read
-    O rows or through a helper not named `read…`, each opened in slice 5 — 32 to 43 functions.
-  - (b) every read of his data now (F, O and C on current pages: 72), the catalog's «own» frame
-    included: one door for everything at once; the Elenco's reads are moved now and again in step 9.
-  - (c) only what the backlog asks of step 5 — the parts (W-180), the micros' mean (W-181), a goal's
-    measure (W-154), the hours (W-133) — as requests beside the old reads; the 21 F reads move when
-    their place moves (steps 7, 9). Smallest now; two ways to read stay until step 9.
-  - Answer «Q-602 a», «b» or «c». Undo: another letter; a slice not built is dropped from `tasks.md`.
-- **Q-603** *(rule 1: a public shape the device uses. **Rests on:** `asks.ts:47` `Ask` and `:61`
-  `Answered`; Q-588 (a) (only the water box at once); acqua slice 9 again: 72,4 ms drawn on his S22,
-  0 of 20 over 100)* **Does the phone's worker ask in a new way now?**
-  - **(a) recommended:** no — the worker keeps `Ask` and `Answered` as acqua built them; inside it,
-    `readWaterWeek` becomes a door request (slice 4), so nothing the page sends changes; step 7
-    changes the ask when Oggi moves to the phone.
-  - (b) yes — the worker's `read` becomes «ask the door anything» (`{ do: "ask", request }`), so
-    step 7's boxes need no new ask; the page's water code changes now, and the 20 taps on his S22 are
-    timed again.
-  - Answer «Q-603 a» or «b». Undo: (b) is a slice on top of (a).
+## Questions (stop A; one thing each, written whole in `docs/spec/changes/BACKLOG.md` «Needs your answer»: Q-601 the door's request, Q-602 how many reads move now, Q-603 the phone's ask)
 
 ## Stop
 **Stop A:** his letters on Q-601…Q-603. Slices 0 and 1 need none (a count and a baseline, no code).
