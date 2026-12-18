@@ -260,6 +260,14 @@ it himself; the backup comes first in the same workflow).
 10. **Q-591 (a)'s cut is task 5b**, built before slice 9; its two verbs are `setClosure` and
    `ensureWeekTargets` (the question said «the timings»: wrong, counted again in the code).
 
+**His words, 18 Dec evening, on run 10's questions (chat, verbatim, whole):** «yc, per la migrazione, fai tutto tu»
+**Read as (Claude):** Q-594 (a); for a migration Claude does the run and its checks once he has
+written «migrate» for it (his word per migration stays: he reads the SQL first).
+11. **Slice 7 is not on #602.** Its worker was cut by the usage limit after its one commit
+   (2f886b0f) and left no report; by its own message the store does not open in a browser with the
+   build as committed, and it touches the export loader and the app's layout. Kept on the branch
+   `acqua-device-18-dec`, to be read whole before anything of it merges. Undo: none needed.
+
 ## Stop
 **Stop A:** passed (above). Before: his letters on Q-585…Q-588. Slices 2 and 3 build without them. **Stop B** is a measure,
 not a photo (no look changes): the tap timed on his S22 against Q-587's line, the box pixel-equal to
