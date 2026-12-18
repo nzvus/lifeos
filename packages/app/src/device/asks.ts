@@ -1,0 +1,165 @@
+/**
+ * What the page asks the device's worker, and how the worker answers (DT-60, FD-73, PAT-21;
+ * change `2026-12-18-acqua-local`, slice 8, Q-588 (a), proposal «Decided here» 1 and 3): the
+ * water box's read, and every write of the water box and of the dock's two glasses — a drink
+ * added (+250, +500), its ml, its time, its removal, and «Annulla» of each — run by the same
+ * `core` verbs as the server's actions, on the device's database, so each goes to the outbox in
+ * its own transaction (`sync/list.ts`) and the device sends it at once (`Device.kick`).
+ *
+ * Every answer carries the box drawn again (`view`: the device's read of the day's week,
+ * `readWaterWeek`, through the server's own `waterView` with the words the page hands over), so
+ * a tap is drawn from one answer and the box is the server's to the pixel. A
+ * device not loaded yet answers `off`: the page then keeps the server's actions. «Annulla» of a
+ * device's write reverts the rows it holds in memory (unsealed, «Decided here» 3), under a
+ * token of its own: a worker started again has none, and «Annulla» answers false.
+ * Asks run one at a time (the device has one connection; a revert never meets a half-write).
+ * Node-free: the worker runs it.
+ */
+import type { Db } from "@lifeos/core/db/db";
+import { readWaterWeek } from "@lifeos/core/day/water-read";
+import { readClock } from "@lifeos/core/day/read";
+import { setEntryNum } from "@lifeos/core/entries/values";
+import { setEntryTime } from "@lifeos/core/entries/times";
+import { trashEntry } from "@lifeos/core/entries/trash";
+import { logicalDay } from "@lifeos/core/engines/time/logical-day";
+import type { IsoDate } from "@lifeos/core/engines/time";
+import type { Owner } from "@lifeos/core/identity/owner";
+import { kindKey } from "@lifeos/core/things/things";
+import { logThing } from "@lifeos/core/things/log";
+import { revert, type Change } from "@lifeos/core/verbs/writer";
+import { dayMinute } from "@lifeos/core/day/timeline";
+import { waterView, type WaterSay, type WaterView } from "../day/water";
+import { DEVICE_TOKEN } from "./token";
+
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * What the page asks; each with the box's day (drawn again with the answer), the page's clock
+ * (`now`, an ISO instant) and the box's words (`say`, data from the server's page).
+ */
+export type Ask = { day: IsoDate; now: string; say: WaterSay } & AskBody;
+/** What an ask does: read the box, or one of its writes. */
+export type AskBody =
+  | { do: "read" }
+  | { do: "add"; ml: 250 | 500 }
+  | { do: "setMl"; id: string; ml: number }
+  | { do: "setTime"; id: string; minute: number | null }
+  | { do: "remove"; id: string }
+  | { do: "revert"; token: string };
+
+/**
+ * The worker's answer: the write's value and the box drawn after it; `off` before the first
+ * load (the page keeps the server's actions); `failed` when it threw (nothing was written).
+ */
+export type Answered =
+  | { off: true }
+  | { failed: true }
+  | {
+      value: unknown;
+      view: WaterView;
+      /** Its times in ms, in the worker: the write, the box's read and draw (Q-587 (a)'s line). */
+      took: { write: number; draw: number };
+    };
+
+/** The device's side of the page's asks, over its database as `owner()` (null: not loaded). */
+export class Asks {
+  private undo = new Map<string, Change[]>();
+  private queue: Promise<unknown> = Promise.resolve();
+
+  constructor(
+    private readonly db: Db,
+    private readonly owner: () => Owner | null,
+    /** After a write: the device sends it (`Device.kick`). */
+    private readonly wrote: () => void,
+  ) {}
+
+  /** One ask, after the ones before it. */
+  answer(ask: Ask): Promise<Answered> {
+    const next = this.queue.then(() => this.one(ask));
+    this.queue = next.catch(() => {});
+    return next;
+  }
+
+  private async one(ask: Ask): Promise<Answered> {
+    const owner = this.owner();
+    if (!owner || !ISO.test(ask.day)) return { off: true };
+    const t0 = performance.now();
+    const value = ask.do === "read" ? null : await this.write(owner, ask);
+    if (ask.do !== "read") this.wrote();
+    const t1 = performance.now();
+    const view = await this.view(owner, ask);
+    const ms = (a: number, b: number) => Math.round((b - a) * 10) / 10;
+    return { value, view, took: { write: ms(t0, t1), draw: ms(t1, performance.now()) } };
+  }
+
+  /** The day's box as the server's page draws it: its week read here, drawn by `waterView`. */
+  private async view(owner: Owner, ask: Ask): Promise<WaterView> {
+    const read = await readWaterWeek(this.db, owner, ask.day);
+    const now = new Date(ask.now);
+    const today = logicalDay(now, read.clock);
+    return waterView(
+      read.days,
+      {
+        date: ask.day,
+        clock: read.clock,
+        nights: read.nights,
+        // as the server's page: a day to come draws no water box
+        sex: ask.day <= today ? read.sex : null,
+        now: ask.day === today ? dayMinute(now, ask.day, read.clock) : null,
+        weights: read.weights,
+      },
+      ask.say,
+    );
+  }
+
+  /** A token for the rows a write made, kept for its «Annulla»; null when it wrote none. */
+  private keep(changes: Change[]): string | null {
+    if (!changes.length) return null;
+    const token = DEVICE_TOKEN + crypto.randomUUID();
+    this.undo.set(token, changes);
+    return token;
+  }
+
+  private async write(owner: Owner, ask: Exclude<Ask, { do: "read" }>) {
+    const db = this.db;
+    if (ask.do === "revert") {
+      const changes = this.undo.get(ask.token);
+      if (!changes) return false;
+      const r = await revert(db, owner, changes);
+      if (r.ok) this.undo.delete(ask.token);
+      return r.ok;
+    }
+    if (ask.do === "setMl") {
+      if (!UUID.test(ask.id)) return undefined;
+      // as the server's `setDrinkMl`: no «Annulla» (the stepper is its own way back)
+      return setEntryNum(db, owner, ask.id, "ml", ask.ml);
+    }
+    const into: Change[] = [];
+    if (ask.do === "remove") {
+      if (!UUID.test(ask.id)) return null;
+      return (await trashEntry(db, owner, ask.id, into))
+        ? { undo: this.keep(into) }
+        : null;
+    }
+    const now = new Date(ask.now);
+    const { clock } = await readClock(db, owner);
+    if (ask.do === "setTime") {
+      if (!UUID.test(ask.id)) return null;
+      const was = await setEntryTime(db, owner, ask.id, ask.minute, clock, now, into);
+      return was === undefined ? null : { undo: this.keep(into) };
+    }
+    // +250, +500 (PAT-99's two glasses; FD-73): the server's `addWater`, now on today, else
+    // the day only; never a day to come (`loggingDay`)
+    if (ask.ml !== 250 && ask.ml !== 500) return null;
+    const today = logicalDay(now, clock);
+    if (ask.day > today) return null;
+    const r = await logThing(
+      db,
+      owner,
+      { key: kindKey("water"), day: ask.day, minute: null, amount: ask.ml },
+      { clock, now, today, choices: [] },
+    );
+    return r.ok ? { id: r.id, undo: this.keep(r.undo) } : null;
+  }
+}

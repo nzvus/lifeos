@@ -14,6 +14,7 @@ import { OpfsAhpFS } from "@electric-sql/pglite/opfs-ahp";
 import { drizzle } from "drizzle-orm/pglite";
 import type { Db } from "@lifeos/core/db/db";
 import * as schema from "@lifeos/core/db/schema";
+import { Asks, type Answered, type Ask } from "./asks";
 import { Device, overHttp, type DeviceState } from "./device";
 import { migrateDevice } from "./migrate";
 
@@ -35,9 +36,21 @@ export type FromWorker =
         kept: boolean;
       };
     }
-  | { failed: string };
+  | { failed: string }
+  /** The answer to the page's ask number `answer` (`asks.ts`, slice 8). */
+  | { answer: number; value: Answered };
+
+/** What the page tells the worker: shown again, or an ask with its number. */
+export type ToWorker = "show" | { ask: number; req: Ask };
 
 const tell = (m: FromWorker) => postMessage(m);
+
+// heard from the first moment: a page's word sent while the store opens waits for it, never lost
+let hear: ((m: ToWorker) => void) | null = null;
+const early: ToWorker[] = [];
+addEventListener("message", (e: MessageEvent<ToWorker>) =>
+  hear ? hear(e.data) : void early.push(e.data),
+);
 
 async function start() {
   const t0 = performance.now();
@@ -69,10 +82,22 @@ async function start() {
   await migrateDevice(db);
   const device = new Device(db, overHttp(), { tell: (state) => tell({ state }) });
   await device.open();
+  const asks = new Asks(
+    db,
+    () => device.owner(),
+    () => void device.kick(),
+  );
   addEventListener("online", () => void device.kick());
-  addEventListener("message", (e: MessageEvent) => {
-    if (e.data === "show") void device.kick();
-  });
+  hear = (m) => {
+    if (m === "show") void device.kick();
+    else
+      void asks.answer(m.req).then(
+        (value) => tell({ answer: m.ask, value }),
+        // a write that threw: the page says «not saved», the server's path is not tried
+        () => tell({ answer: m.ask, value: { failed: true } }),
+      );
+  };
+  early.splice(0).forEach(hear);
   await device.kick();
 }
 

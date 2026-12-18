@@ -44,7 +44,12 @@ const out = await build({
   outdir: `${OUT}/w`,
   entryNames: "[name]-[hash]",
   chunkNames: "[name]-[hash]",
-  alias: { "@lifeos/core": at("packages/core/src") },
+  alias: {
+    "@lifeos/core": at("packages/core/src"),
+    // the water box's compute (slice 8) takes the kit's formatter only: its file, not the kit's
+    // index, whose components (React) a worker never draws; any other kit import fails the build
+    "@lifeos/kit": at("packages/kit/src/format.ts"),
+  },
   // PGlite's and Drizzle's Node branches, never taken in a browser
   external: [
     "fs",

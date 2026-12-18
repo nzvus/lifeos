@@ -3,8 +3,11 @@
  * its instrument (the week's glasses), with the day's sleep it reads for the waking hours. Moved
  * here from the web shell's `features/day/score.ts` (Q-589 (a), DT-66) so the device can compute
  * the box beside its store; the web shell imports it from here: nothing computed twice. The
- * words and the score's tiles are the caller's (`WaterSay`): UI strings stay in the shell (PAT-81).
+ * words are the caller's (`WaterSay`): UI strings stay in the shell (PAT-81); they are data, so
+ * the page hands them to the device's worker as they are (slice 8), and the worker draws the box
+ * (`waterView`) with the same words as the server's page.
  */
+import { WATER } from "@lifeos/core/engines/judgements";
 import { isState } from "@lifeos/core/kinds/traits";
 import type { BoxEntry, ProgressData } from "@lifeos/kit";
 import { F } from "@lifeos/kit";
@@ -21,6 +24,7 @@ import { sleepOn, type Piece, type SleepDay } from "@lifeos/core/engines/sleep";
 import { addDays, type DayClock, type IsoDate } from "@lifeos/core/engines/time";
 import type { WeightBook } from "@lifeos/core/account/weights";
 import { partOf } from "@lifeos/core/kinds/signals";
+import { scoreBox, type ScoreWords } from "./score-box";
 
 // The entries each engine reads, declared once on their signal (MOD-65, Q-541 (a)).
 export const sessionPart = partOf("sessions_done");
@@ -40,11 +44,11 @@ export type WaterContext = {
   weights?: WeightBook;
 };
 
-/** The words of the water's box, and its score's tiles, from the caller's catalogue (PAT-81). */
+/** The words of the water's box and of its score, from the caller's catalogue (PAT-81): data. */
 export type WaterSay = {
   title: string;
-  /** The litres added for training and its minutes, as one line. */
-  trained: (litres: number, minutes: number) => string;
+  /** The litres added for training and its minutes, as one line: «+1 L» `per` «58 min» `of`. */
+  trained: { per: string; of: string };
   /** Before the gauge's «drunk of need». */
   drunk: string;
   left: string;
@@ -53,12 +57,12 @@ export type WaterSay = {
   usual: string;
   /** The week's initials, Monday first (the glasses' labels). */
   initials: readonly string[];
-  /** The water's parts as the box's score (the model's words and his weights). */
-  score: (
-    parts: Readonly<Record<string, number | null>>,
-    weights?: WeightBook,
-  ) => BoxEntry["score"] | undefined;
+  /** The water model's words, for the box's score (`scoreBox`). */
+  score: ScoreWords;
 };
+
+const trainedLine = (say: WaterSay, litres: number, minutes: number) =>
+  F.signed(litres, "l") + say.trained.per + F.hm(minutes) + say.trained.of;
 
 export const num = (v: unknown) => (typeof v === "string" && v !== "" ? Number(v) : null);
 export const done = (i: DayItem) => i.status === "done";
@@ -158,7 +162,7 @@ export function waterOf(
     (m, r) => m + (r.type === "training" ? r.minutes : 0),
     0,
   );
-  const s = say.score(parts, ctx.weights);
+  const s = scoreBox(WATER, parts, say.score, ctx.weights);
   const box: BoxEntry = {
     ...base,
     value: F.of(drunk, need.drinks, "l"),
@@ -172,7 +176,7 @@ export function waterOf(
       ? {
           pills: [
             {
-              t: say.trained(extra, minutes),
+              t: trainedLine(say, extra, minutes),
               of: { fam: "train" },
             },
           ],
@@ -239,7 +243,7 @@ export function waterGrown(
       name: left > 0 ? say.left : say.past,
       value: left > 0 ? F.num(left) : F.signed(w.drunk - w.need),
       unit: "l",
-      say: extra ? say.trained(extra.litres, extra.minutes) : "",
+      say: extra ? trainedLine(say, extra.litres, extra.minutes) : "",
       levels: [
         {
           name: say.week,
@@ -255,3 +259,49 @@ export function waterGrown(
     },
   };
 }
+
+/**
+ * The water box as Oggi draws it (FD-72, FD-73; his §272–§276): its entry — open, the gauge in
+ * place of the strip and the training pill (each fact once) —, the week's glasses, the minute it
+ * sits at (the last drink, else now, else noon), each drink, and the litres the dock reads. One
+ * function for the server's page and the device's worker (slice 8, Q-588 (a)): `week` is the
+ * week's days up to the day, as `readWaterWeek` reads them.
+ */
+export function waterView(
+  week: readonly {
+    day: IsoDate;
+    timed: readonly DayItem[];
+    untimed: readonly DayItem[];
+  }[],
+  ctx: WaterContext,
+  say: WaterSay,
+) {
+  const of = (d: (typeof week)[number]) => [...d.timed, ...d.untimed];
+  const today = week.find((d) => d.day === ctx.date);
+  const items = today ? of(today) : [];
+  const at = waterGrown(
+    week.map((d) => ({ day: d.day, items: of(d) })),
+    ctx,
+    say,
+  );
+  const now = waterOf(items, ctx, say);
+  const drinks = items.filter((i) => waterPart(i) && done(i));
+  const last = Math.max(-1, ...drinks.map((i) => i.minute ?? -1));
+  return {
+    drunk: now.drunk,
+    need: now.need,
+    entry: at
+      ? (({ strip: _s, pills: _p, ...e }) => ({ ...e, gauge: at.gauge }))(now.box)
+      : now.box,
+    grown: at?.at ?? null,
+    minute: last >= 0 ? last : (ctx.now ?? 12 * 60),
+    drinks: drinks.map((i) => ({
+      id: i.id,
+      time: i.minute !== null ? F.time(i.minute) : "—",
+      ml: Math.round(Number(i.values["ml"] ?? 0)),
+    })),
+  };
+}
+
+/** What `waterView` answers: the box's data the page draws. */
+export type WaterView = ReturnType<typeof waterView>;
