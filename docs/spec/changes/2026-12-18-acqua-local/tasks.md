@@ -304,3 +304,4 @@ PR, never auto-merged, applied on his «migrate»; code reading it merges after,
    rest of step 6, or stop the path (Q-571 (a)).
    **Run 18 Dec night (his «ok»):** the write met (15,0 ms median, max 28,2); drawn 100,2 ms median, 10 of 20 over 100 (proposal «Slice 9 on his S22»); every tap undone, 2,3 L before and after on both sides. Stopped: Q-598.
    **Again after Q-598 (a), the same night:** drawn 72,4 ms median, max 97,8, 0 of 20 over 100; the write 16,8, max 38,7 — **met**. Left: the 7 days (25 Dec), then step 5. Seen: an old tab's worker holds the store after a deploy (the page falls back to the server, nothing lost).
+   **19 Dec, the old tab's worker:** the newest page's worker holds the store (Web Lock stolen, the files waited for, 10 s; the older says `off`, its page the server's way) — proposal «The old tab's worker». Tests: `device/hold.test.ts`, `start.test.ts`, `device.test.ts` (DT-60).

@@ -20,6 +20,7 @@ The macro sessions' items are done inside the step their «Sweep 13 Dec» line n
 only — acqua — end to end on his S22, before step 5 whole: the local store, the outbox, the sync, the
 tap on Oggi; the read door grows only by what that slice reads. The path stops there if the tap is not
 near its bound or the two databases do not stay equal. Undo: delete this paragraph (step 5 is next again).
+**Then (Q-600 (a), his 18 Dec night):** acqua's tap met on his S22 (slice 9); step 5 starts now, change `2026-12-19-read-door`, while his phone's tables are counted against the server's each time it is near and on 25 Dec — a day not equal stops the work. Its build waits for Q-601…Q-603. Undo: «Q-600 c».
 
 ## Before: one category end to end (decided 2026-11-29, his «yc» on Q-82…Q-87) — replaced 13 Dec by the path above
 The whole review he asked (W-20; `LIFEOS/review/2026-11-29/review/index.html`): the goals,

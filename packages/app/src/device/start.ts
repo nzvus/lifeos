@@ -5,6 +5,9 @@
  * today. On: the device's worker starts once per page load, hears «show» when the page is shown
  * again, and its last word is `deviceState()`. Slice 8: the page asks it (`ask`, `asks.ts`) and
  * hears each word (`heard`): Oggi's water box is drawn from it (`features/day/water-here.ts`).
+ * Its `failed` (the store did not open) or `off` (a newer tab's worker took the store, `hold.ts`)
+ * ends it: every ask then answers `off` at once, those waiting too, and the page takes the server's
+ * way until it is loaded again.
  */
 import type { Answered, Ask } from "./asks";
 import type { DeviceState } from "./device";
@@ -12,6 +15,8 @@ import type { FromWorker, ToWorker } from "./worker";
 
 const KEY = "lifeos.locale";
 let worker: Worker | null = null;
+/** Ended by its `failed` or `off`: never started again before the page is loaded again. */
+let ended = false;
 let last: FromWorker[] = [];
 let asked = 0;
 const waiting = new Map<number, (a: Answered) => void>();
@@ -50,8 +55,17 @@ export function heard(ear: (m: FromWorker) => void): () => void {
   return () => void ears.delete(ear);
 }
 
+/** The worker gone: no ask waits for it, none is sent to it. */
+function end() {
+  worker?.terminate();
+  worker = null;
+  ended = true;
+  waiting.forEach((done) => done({ off: true }));
+  waiting.clear();
+}
+
 export function startDevice(): void {
-  if (worker || !WORKER || !localOn()) return;
+  if (worker || ended || !WORKER || !localOn()) return;
   worker = new Worker(/* turbopackIgnore: true */ WORKER, { type: "module" });
   last = [];
   worker.onmessage = (e: MessageEvent<FromWorker>) => {
@@ -62,6 +76,7 @@ export function startDevice(): void {
       return;
     }
     last = [...last.slice(-19), m];
+    if ("failed" in m || "off" in m) end();
     ears.forEach((ear) => ear(m));
   };
   document.addEventListener("visibilitychange", () => {

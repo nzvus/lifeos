@@ -94,6 +94,7 @@ export class Device {
   private again = false;
   private tries = 0;
   private cancel: (() => void) | null = null;
+  private closed = false;
 
   constructor(
     readonly db: Db,
@@ -126,8 +127,22 @@ export class Device {
     return this.sync();
   }
 
+  /**
+   * The store is closing (a newer worker took it, `worker.ts`): no send from now on, the wait's
+   * timer dropped, the send under way waited for `limitMs` at most. What it had not sent stays in
+   * the outbox for the next worker (the server stores a repeat once).
+   */
+  async close(limitMs = 3_000): Promise<void> {
+    this.closed = true;
+    this.cancel?.();
+    this.cancel = null;
+    const run = this.running?.catch(() => {});
+    if (run) await Promise.race([run, new Promise((r) => setTimeout(r, limitMs))]);
+  }
+
   /** One sync at a time; called during one, it runs once more after it. */
   sync(): Promise<void> {
+    if (this.closed) return Promise.resolve();
     if (this.running) {
       this.again = true;
       return this.running;
@@ -142,6 +157,7 @@ export class Device {
           // a stop or a wait ends it: a refusal is never sent again at once, a wait has its timer
         } while (
           this.again &&
+          !this.closed &&
           this.state.at !== "stopped" &&
           this.state.at !== "waiting"
         );

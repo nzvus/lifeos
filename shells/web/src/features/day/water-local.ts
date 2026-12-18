@@ -39,6 +39,12 @@ async function write(day: string, body: Body): Promise<unknown> {
 }
 
 heard((m) => {
+  // the worker ended (`start.ts`): the server's box and actions from now on
+  if ("failed" in m || "off" in m) {
+    views.clear();
+    ears.forEach((ear) => ear());
+    return;
+  }
   if (!("state" in m) || m.state.at !== "synced") return;
   watched.forEach((_, day) => void write(day, { do: "read" }));
   if (dirty && m.state.outbox === 0) {
