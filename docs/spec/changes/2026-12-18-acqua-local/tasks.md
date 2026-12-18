@@ -135,6 +135,45 @@ PR, never auto-merged, applied on his «migrate»; code reading it merges after,
    them and an open pulls 0 bytes — slice 1's start is met only so, `proposal.md` «Decided by Claude» 6), the device's id, the outbox written in the door's
    transaction, the send loop (at once after a write, again online and on show), the switch Q-585
    names. Tests citing DT-66, DT-60: the worker's logic on PGlite in memory; the web build.
+   Places: (a) nothing drawn: the signed-in layout mounts `DeviceStart` (draws nothing); with the
+   switch off (every browser until `?locale=si` is opened on it; `?locale=no` turns it off) no
+   worker starts; on, the worker opens the store, loads, syncs, and its state is `deviceState()`,
+   read by no screen yet (slice 8); (b) Q-585 (a), Q-586 (a), Q-590 (a) (a `reset` drops what was
+   not sent), Q-592 (a) (no timings on the device), none changed; Q-594 is open: a refusal (400,
+   403, 409) stops sending, the outbox kept whole, the reason in the state, no resend until the
+   next open; (c) nothing leaves his screen; (d) one route `GET /api/sync/load` (the first load:
+   the owner's 20 export tables and the mark in one read-only snapshot, gzip), no page or action;
+   every signed-in page +654 B of script (404 B gzip); the worker's chunks and the engine's files
+   only with the switch on.
+   **Built 18 Dec, but the store does not open in a browser with the build as committed** (found
+   in Chromium: Turbopack's scope hoisting renames PGlite's helper import onto another name, `m.
+   instantiateWasm is not a function`); with hoisting off (`experimental.turbopackScopeHoisting:
+   false`, not committed: every page +2,2 % script, his choice, the slice's question) it was
+   seen working on the built app: the first open 1,39 s with the engine pulled, the first load and
+   a sync, synced; **the second open: the engine's three files 0 B over the wire, the store open in
+   286 ms**, no load (`LIFEOS/review/2026-12-18/acqua-local/slice7/browser*.json`, `browser.mjs`).
+   `packages/app` (ADR-0070): `device/device.ts` (the device's id and mark in its own row
+   `device.state`; the first load through `account/load-file.ts` `replaceTables`; the send loop:
+   the answer taken before the batch leaves the outbox, one send at a time, a write during it sent
+   at once, offline or 500 again in 5 s doubling to 5 min, 401 waits for a kick), `migrate.ts` (the
+   repo's migrations from `migrations.json`, written by `scripts/device-migrations.ts` from
+   `npm run db:generate`), `worker.ts` (OPFS, `initialPoolSize: 2500`, the engine's bytes per open),
+   `start.ts` (the switch, «show», `persist()`); `core/sync/load.ts` `readLoad`. Found and fixed:
+   the export loader stamped `updated_at` now on every item with a `basedOnId` (Drizzle's
+   `$onUpdate` in its second pass): 18 of his items, so a load was not equal to its source.
+   The first load on his 18 Dec export: 48.919 rows, 25 statements, 341 ms on PGlite, 7,1 M
+   characters of JSON → 801.512 B gzip; the phone's take 1,97 s (PGlite in Node), tables equal
+   (`slice7/s7.json`). Tests: `app/api/sync/device.db.test.ts` (11, the route's handlers between a
+   phone and a server: the first load equal, timings left out, its mark; no session; a write
+   reaches the server and the outbox empties, the mark kept across a reopen; a write during a send;
+   the server's write reaches the phone; the phone's later write wins on both; offline then
+   online, three kicks one send; a lost answer stored once; 409 stops with the outbox kept, a kick
+   sends nothing; `reset` loads again; a random run of 120 steps — 18 lost, 7 late, 18 answers
+   lost, 11 offline, 13 reverts — ends equal), `device/migrate.test.ts` (2). Each guard taken out
+   alone turns one red (`slice7/guards.py` → `guards.txt`: 8 of 8; the loader's fix too).
+   Not built: the screen's use (slice 8); a different person signing in on the same phone (his
+   rows are by owner, the old ones stay); the snapshot under a concurrent write is argued, not
+   tested (PGlite has one connection). On his S22: not measured, slice 9.
 8. [ ] **decided (Q-588 (a): the box at once, the day's voto and the strip after the sync).** Oggi's water box and the dock's water chips from the device when the switch
    is on: +250, +500, a drink's ml, time and removal, «Annulla» (proposal «Decided here» 1); the
    server's page refreshed after the sync. Tests citing FD-73, PAT-99, PAT-21; the box pixel-equal
