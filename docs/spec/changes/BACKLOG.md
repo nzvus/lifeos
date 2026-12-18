@@ -17,13 +17,6 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 - **The review of sessions 75–84** *(his ask of 15 Dec evening: «una code review, una review, una retro delle sessioni che abbiamo fatto fino adesso»; done 17 Dec by a Fable worker, 3ab96775: `docs/spec/changes/archive/2026-12-13-rethink/review-2026-12-17.md`, 233 lines; tables in `~/Projects/LIFEOS/review/2026-12-17/retro/`)* **The verdict, in its words:** not paying off yet — after three days and about 4.200 model calls the code is 0,3 % larger (115.585 → 116.005 lines, target 57.792), 0 of 38 measured floor rows at the bound, writes about a fifth dearer (178 → 213 statements on the 26 calls measured); by the path's own plan every gain he asked for is in steps 6–10; nothing found says «redo it». Steps 0, 1, 1b met; 2, 3, 4 partly. **Findings:** 1 (`Writer.put` could set another owner's row; no screen reached it) **fixed 17 Dec, 75a16046, with a test seen red then green**; 2 is Q-572; 3 is Q-570; 4–10 in the file. **Owed to him:** the retro's interview, three questions at the review's end (never answered for him). **Its two workflow changes, proposed only (`/tune-rules`, after his word):** a target «X → Y» says, counted, what cannot leave before code; `floors.py` marks a measured row stale when its files changed since (the 37 rows measured on 13 Dec are all older than the door).
   **18 Dec, his «ap yc»:** Q-570 (a), Q-571 (a), Q-572 (a), Q-574 (a) taken (under «Done», each with its undo). **Left here, his:** the interview's three questions (written whole in the run's report) and his word on the two workflow changes (`/tune-rules`). **Built the same day:** finding 2 fixed (384fdad3), finding 5 cut (da8d18d0: 213 → 188 statements, 178 before the door).
 
-- **Q-597** *(18 Dec night, «ap» run 12, change `2026-12-18-acqua-local`, asked by slice 8's worker; rule 1: a look never approved. **Rests on:** `packages/app/src/device/device.ts` — a refusal (409) stops sending and keeps the outbox, so the phone knows which change and why; `core/sync/batch.ts` — a water write has random ids and no unique index, so acqua reaches a refusal only through a bug; no screen reads `deviceState()`; PAT-63 has the word «da inviare» but no drawing; proposal «Decided here» 4 draws a drink not yet sent like any other)*
-  **If the server ever refuses a drink sent from your phone, how should it look?** (Q-594 (a) said: marked «da inviare», with the reason.)
-  - **(a) recommended:** nothing on screen for now. The phone already keeps the reason; the mark is drawn in a round you see when a kind of thing that really can clash (a cibo's name) moves to the phone.
-  - (b) a round now: the refused drink's tile with «da inviare» and the reason, in the box's look, shown to you as photos.
-  - (c) one line in the toast when a sync is refused.
-  Answer «Q-597 a», «b» or «c». Undo: another letter (nothing is built for (a)).
-
 ## Ready, in order
 
 - **W-217** *(his notes of 18 Dec, 11:29, left earlier and sent in chat the same day: «Credo che si riferiscano solo alla sessione delle palestre»; verbatim, whole; session 7, the gym — but a word and an action pattern of the whole app: joins PAT-24 (the verbs' table), W-207, product.md §3)* «Non si puo unificare la funzionalità di toglie e elilimina? Magari fa cose diverse lo stesso testo in base al contesto, quando viene premuto eccetera... o dici di no?»
@@ -575,9 +568,6 @@ open changes' tasks stay as their folders say.
 
 ## Waiting for you
 
-- **Q-596 (a): your Alzate laterali of 16 Dec to 8 a manubrio** (run 12; tried on a copy of your 18 Dec export, `~/Projects/LIFEOS/review/2026-12-18/alzate/LOG.md`): the run's report gives the one command.
-  **Yours:** run it dry, read the 6 rows it prints, then again with `--write`. Closes when: the next export shows 16.00 on the 6 rows.
-
 - **The push key on Vercel (W-132, Q-555 (a); 16 Dec):** the private half of the push keys, made on his PC (`~/.config/lifeos/vapid.json`, «privateKey»), goes into Vercel as `VAPID_PRIVATE_KEY` (Production); the CLI is not on this PC.
   **16 Dec, his «fatto»:** the key added and a redeploy (Vercel: deployment completed 20:44 UTC on 511da17f, after the merge's own at 20:40). The key itself not seen from outside.
   **Yours:** at the gym, allow notifications at the first tap and leave the app (or lock the screen) during a pausa. Closes when: he says the pausa rang in another app (Claude sees the Vercel variable listed only if he says so).
@@ -617,6 +607,18 @@ open changes' tasks stay as their folders say.
 - **11 Dec, his «migrate v2 and yc continue» (each logged with its undo):** (1) the inbox's line from a dotfiles session («~/Projects/lifeos-deploy is 17 MB, not a git repo… a copy to delete, or work to keep?»): it was a git worktree of this repo on the branch `deploy-branches`, with no uncommitted, untracked or ignored file (`git status --porcelain --ignored`: empty), its head 84d6b458 in `origin/main` — removed with `git worktree remove`, the merged local branch deleted. Undo: `git worktree add ../lifeos-deploy 84d6b458`. (2) The start note says «WAITING», not «RED», for a PR held only by the migration gate (`spec_reminder.py`, RULES_LOG 11 Dec). Undo: `git revert` of its commit.
 
 ## Done
+
+- **Q-597** (to Done 18 Dec) *(18 Dec night, «ap» run 12, change `2026-12-18-acqua-local`, asked by slice 8's worker; rule 1: a look never approved. **Rests on:** `packages/app/src/device/device.ts` — a refusal (409) stops sending and keeps the outbox, so the phone knows which change and why; `core/sync/batch.ts` — a water write has random ids and no unique index, so acqua reaches a refusal only through a bug; no screen reads `deviceState()`; PAT-63 has the word «da inviare» but no drawing; proposal «Decided here» 4 draws a drink not yet sent like any other)*
+  **If the server ever refuses a drink sent from your phone, how should it look?** (Q-594 (a) said: marked «da inviare», with the reason.)
+  - **(a) recommended:** nothing on screen for now. The phone already keeps the reason; the mark is drawn in a round you see when a kind of thing that really can clash (a cibo's name) moves to the phone.
+  - (b) a round now: the refused drink's tile with «da inviare» and the reason, in the box's look, shown to you as photos.
+  - (c) one line in the toast when a sync is refused.
+  Answer «Q-597 a», «b» or «c». Undo: another letter (nothing is built for (a)).
+  **His answer, 18 Dec night: «Q-597 a».** Nothing built; the phone keeps the reason in its state, the mark waits for a kind that can clash (a cibo's name) moving to the phone, drawn then as a round. Undo: «Q-597 b» or «c».
+
+- **Q-596 (a): your Alzate laterali of 16 Dec to 8 a manubrio** (to Done 18 Dec) (run 12; tried on a copy of your 18 Dec export, `~/Projects/LIFEOS/review/2026-12-18/alzate/LOG.md`): the run's report gives the one command.
+  **Yours:** run it dry, read the 6 rows it prints, then again with `--write`. Closes when: the next export shows 16.00 on the 6 rows.
+  **Done 18 Dec night, his run on production with `--write`:** the 6 rows of exercise `ab159988…` printed 15.00 before and 16.00 after, «per_dumbbell», reps unchanged (his terminal). Undo: `--kg 7.5 --from 8 --write`.
 
 - **The three labels' grams, looked up** (to Done 18 Dec) *(his 18 Dec evening, under «Three labels' grams», whole under «Done»: «Cerca su internet le marche che ho messo, se no lascia perdere, lo farò io manualmente»; session 1, his data; PRD-22)* Lidl «Tonno naturale MSC» (drained grams), «Savoiardi XXL», Esselunga «Pesto genovese»: each pack's grams from the maker's or shop's page, opened; a fill file tried on a PGlite copy, then one `!` line for him. Not found → dropped, said.
   **18 Dec night, run 12: not found, dropped (his «se no lascia perdere»).** Three searches: no page gives the Lidl «Tonno naturale MSC» can's drained grams; no «Savoiardi XXL» of Sondey/Lidl listed (only a 200 g Lidl pack on Open Food Facts); Esselunga's pesto comes as 140 g and 90 g jars, and 2,24 € does not say which. **Yours:** type each label's grams on its confezione in the app.

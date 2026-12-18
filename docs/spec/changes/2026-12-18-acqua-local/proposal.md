@@ -319,6 +319,13 @@ laterali» become 8 a manubrio, tried on a copy, one command for him; (3) «ap y
 without him, the handoff's READ FIRST 2 to 4.
 **Decided by Claude, run 12 (each with its undo):** in BACKLOG «Decided by Claude», § «run 12».
 
+## His words, 18 Dec night, run 13 (chat, verbatim, whole)
+«Q-597 a, ap yc»
+**Read as (Claude):** (1) Q-597 (a): no mark for a refused drink now; the phone keeps the reason in
+its state (`deviceState()`), the mark is drawn in a round he sees when a kind that can really clash
+(a cibo's name) moves to the phone; (2) «ap yc»: the run goes on without him, READ FIRST 1, 3, 4.
+**Decided by Claude, run 13 (each with its undo):** in BACKLOG «Decided by Claude», § «run 13».
+
 ## Stop
 **Stop A:** passed (above). Before: his letters on Q-585…Q-588. Slices 2 and 3 build without them. **Stop B** is a measure,
 not a photo (no look changes): the tap timed on his S22 against Q-587's line, the box pixel-equal to
