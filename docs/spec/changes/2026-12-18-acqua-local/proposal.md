@@ -311,6 +311,14 @@ read 1.043 MB after the first open and 72 MB after the second (not explained: sl
 the load is one gzip body, 0,8 MB against Vercel's 4,5; another person signing in on the same phone
 is not built; a test's title still says «Q-594 open».
 
+## His words, 18 Dec night, run 12 (chat, verbatim, whole)
+«Q-595 a, Q-596 a, ap yc»
+**Read as (Claude):** (1) Q-595 (a): the store's code packed apart by esbuild, declared in
+`package.json`, `DeviceStart` mounted again, then slice 8; (2) Q-596 (a): only 16 Dec's «Alzate
+laterali» become 8 a manubrio, tried on a copy, one command for him; (3) «ap yc»: the run goes on
+without him, the handoff's READ FIRST 2 to 4.
+**Decided by Claude, run 12 (each with its undo):** in BACKLOG «Decided by Claude», § «run 12».
+
 ## Stop
 **Stop A:** passed (above). Before: his letters on Q-585…Q-588. Slices 2 and 3 build without them. **Stop B** is a measure,
 not a photo (no look changes): the tap timed on his S22 against Q-587's line, the box pixel-equal to

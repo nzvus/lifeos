@@ -17,26 +17,6 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 - **The review of sessions 75–84** *(his ask of 15 Dec evening: «una code review, una review, una retro delle sessioni che abbiamo fatto fino adesso»; done 17 Dec by a Fable worker, 3ab96775: `docs/spec/changes/archive/2026-12-13-rethink/review-2026-12-17.md`, 233 lines; tables in `~/Projects/LIFEOS/review/2026-12-17/retro/`)* **The verdict, in its words:** not paying off yet — after three days and about 4.200 model calls the code is 0,3 % larger (115.585 → 116.005 lines, target 57.792), 0 of 38 measured floor rows at the bound, writes about a fifth dearer (178 → 213 statements on the 26 calls measured); by the path's own plan every gain he asked for is in steps 6–10; nothing found says «redo it». Steps 0, 1, 1b met; 2, 3, 4 partly. **Findings:** 1 (`Writer.put` could set another owner's row; no screen reached it) **fixed 17 Dec, 75a16046, with a test seen red then green**; 2 is Q-572; 3 is Q-570; 4–10 in the file. **Owed to him:** the retro's interview, three questions at the review's end (never answered for him). **Its two workflow changes, proposed only (`/tune-rules`, after his word):** a target «X → Y» says, counted, what cannot leave before code; `floors.py` marks a measured row stale when its files changed since (the 37 rows measured on 13 Dec are all older than the door).
   **18 Dec, his «ap yc»:** Q-570 (a), Q-571 (a), Q-572 (a), Q-574 (a) taken (under «Done», each with its undo). **Left here, his:** the interview's three questions (written whole in the run's report) and his word on the two workflow changes (`/tune-rules`). **Built the same day:** finding 2 fixed (384fdad3), finding 5 cut (da8d18d0: 213 → 188 statements, 178 before the door).
 
-- **Q-595** *(18 Dec night, «ap» run 11, change `2026-12-18-acqua-local`, asked by slice 7's review; rule 1: a tool declared, or a cost on every page. **Rests on:** the built app opened in Chromium on `next start`, 6 signed-in pages against main, 18 Dec — as committed the store fails at both opens (`TypeError: m.instantiateWasm is not a function`: Turbopack's scope hoisting renames PGlite's helper onto a local name); each way below seen opening the store, loading and ending `synced`; the engine's three files 0 B over the wire at the second open in all three; `~/Projects/LIFEOS/review/2026-12-18/acqua-local/slice7/r/` (`committed.json`, `bytes-*.json`, `store-*.json`); esbuild 0.28.2 is in `node_modules` only because tsx brings it (`npm ls esbuild`))*
-  **The phone's own store does not open in a browser today: the app's bundler breaks the database engine when it packs it. Which way should it be built?**
-  - **(a) recommended:** the store's code is packed apart from the pages, by esbuild — already on this PC with tsx, so one line in `package.json`, nothing new downloaded. A page then carries only the switch: +573 B (+238 B sent). The store opens in 262 ms once the phone holds the engine.
-  - (b) no tool declared: only the engine's own files served apart, the bundler packs the rest. Opens in 270 ms. Every signed-in page carries +1,4 KB and the Elenco pages +26 KB (+0,7 to +5,7 KB sent), switch on or off.
-  - (c) the bundler's «scope hoisting» turned off for the whole app. Opens in 280 ms. Every page 0,6 % to 6 % bigger (+5 to +88 KB).
-  Answer «Q-595 a», «b» or «c». Undo: `git revert` of the slice that builds it (for (a) also the line in `package.json`). Slice 8 (the water box drawn from the phone) waits for it.
-
-- **Q-596** *(18 Dec night, «ap» run 11; W-222 (2), his data: nothing is written before his word, and the write is his run. **Rests on:** his export `lifeos-2026-12-18.json`, every set of «Alzate laterali con manubri» listed, 23 rows on 7 days; the stored load is always the pair's total (`training/set-input.ts`: «per manubrio» × 2); his words of 18 Dec: «due da 8 contemporaneamente», «non è ovviamente a 20 per manubrio… tipo 10 a testa»)*
-  **Your «Alzate laterali con manubri» in the app, day by day. Which loads should be rewritten?**
-  | Day | Stored now | Reads as | Proposed |
-  |---|---|---|---|
-  | 10 and 15 Oct | 20 kg «totale», 3 serie each | 10 a manubrio | stays |
-  | 19 and 24 Oct | 10 kg «totale», 3 serie each | 5 a manubrio | 20 kg (10 a manubrio): the reps (9 · 8 · 7 and 9 · 9 · 9) are those of the 10 kg days |
-  | 28 Nov and 2 Dec | 20 kg «per manubrio» | 10 a manubrio | stays |
-  | 16 Dec | 15 kg «per manubrio», 6 rows | 7,5 a manubrio | 16 kg (8 a manubrio): the field had moved your 8 to 7,5 |
-  - **(a) recommended:** only 16 Dec becomes 8 a manubrio — the one you said; the October days stay until you say whether they were 5 or 10.
-  - (b) 16 Dec and the two October days as proposed in the table.
-  - (c) nothing is rewritten.
-  Answer «Q-596 a», «b» or «c» (or the right kg for a day). Then one command for you to run, tried first on a copy. Undo: the same command with the old loads.
-
 ## Ready, in order
 
 - **W-217** *(his notes of 18 Dec, 11:29, left earlier and sent in chat the same day: «Credo che si riferiscano solo alla sessione delle palestre»; verbatim, whole; session 7, the gym — but a word and an action pattern of the whole app: joins PAT-24 (the verbs' table), W-207, product.md §3)* «Non si puo unificare la funzionalità di toglie e elilimina? Magari fa cose diverse lo stesso testo in base al contesto, quando viene premuto eccetera... o dici di no?»
@@ -627,6 +607,28 @@ open changes' tasks stay as their folders say.
 - **11 Dec, his «migrate v2 and yc continue» (each logged with its undo):** (1) the inbox's line from a dotfiles session («~/Projects/lifeos-deploy is 17 MB, not a git repo… a copy to delete, or work to keep?»): it was a git worktree of this repo on the branch `deploy-branches`, with no uncommitted, untracked or ignored file (`git status --porcelain --ignored`: empty), its head 84d6b458 in `origin/main` — removed with `git worktree remove`, the merged local branch deleted. Undo: `git worktree add ../lifeos-deploy 84d6b458`. (2) The start note says «WAITING», not «RED», for a PR held only by the migration gate (`spec_reminder.py`, RULES_LOG 11 Dec). Undo: `git revert` of its commit.
 
 ## Done
+
+- **Q-595** (to Done 18 Dec) *(18 Dec night, «ap» run 11, change `2026-12-18-acqua-local`, asked by slice 7's review; rule 1: a tool declared, or a cost on every page. **Rests on:** the built app opened in Chromium on `next start`, 6 signed-in pages against main, 18 Dec — as committed the store fails at both opens (`TypeError: m.instantiateWasm is not a function`: Turbopack's scope hoisting renames PGlite's helper onto a local name); each way below seen opening the store, loading and ending `synced`; the engine's three files 0 B over the wire at the second open in all three; `~/Projects/LIFEOS/review/2026-12-18/acqua-local/slice7/r/` (`committed.json`, `bytes-*.json`, `store-*.json`); esbuild 0.28.2 is in `node_modules` only because tsx brings it (`npm ls esbuild`))*
+  **The phone's own store does not open in a browser today: the app's bundler breaks the database engine when it packs it. Which way should it be built?**
+  - **(a) recommended:** the store's code is packed apart from the pages, by esbuild — already on this PC with tsx, so one line in `package.json`, nothing new downloaded. A page then carries only the switch: +573 B (+238 B sent). The store opens in 262 ms once the phone holds the engine.
+  - (b) no tool declared: only the engine's own files served apart, the bundler packs the rest. Opens in 270 ms. Every signed-in page carries +1,4 KB and the Elenco pages +26 KB (+0,7 to +5,7 KB sent), switch on or off.
+  - (c) the bundler's «scope hoisting» turned off for the whole app. Opens in 280 ms. Every page 0,6 % to 6 % bigger (+5 to +88 KB).
+  Answer «Q-595 a», «b» or «c». Undo: `git revert` of the slice that builds it (for (a) also the line in `package.json`). Slice 8 (the water box drawn from the phone) waits for it.
+  **Answered 18 Dec night, his «Q-595 a, Q-596 a, ap yc» (run 12): (a)** — the store's code packed apart from the pages by esbuild, declared in `package.json`; built in run 12 (proposal «Decided by Claude» 16). Undo: `git revert` of its slice and the `package.json` line.
+
+- **Q-596** (to Done 18 Dec) *(18 Dec night, «ap» run 11; W-222 (2), his data: nothing is written before his word, and the write is his run. **Rests on:** his export `lifeos-2026-12-18.json`, every set of «Alzate laterali con manubri» listed, 23 rows on 7 days; the stored load is always the pair's total (`training/set-input.ts`: «per manubrio» × 2); his words of 18 Dec: «due da 8 contemporaneamente», «non è ovviamente a 20 per manubrio… tipo 10 a testa»)*
+  **Your «Alzate laterali con manubri» in the app, day by day. Which loads should be rewritten?**
+  | Day | Stored now | Reads as | Proposed |
+  |---|---|---|---|
+  | 10 and 15 Oct | 20 kg «totale», 3 serie each | 10 a manubrio | stays |
+  | 19 and 24 Oct | 10 kg «totale», 3 serie each | 5 a manubrio | 20 kg (10 a manubrio): the reps (9 · 8 · 7 and 9 · 9 · 9) are those of the 10 kg days |
+  | 28 Nov and 2 Dec | 20 kg «per manubrio» | 10 a manubrio | stays |
+  | 16 Dec | 15 kg «per manubrio», 6 rows | 7,5 a manubrio | 16 kg (8 a manubrio): the field had moved your 8 to 7,5 |
+  - **(a) recommended:** only 16 Dec becomes 8 a manubrio — the one you said; the October days stay until you say whether they were 5 or 10.
+  - (b) 16 Dec and the two October days as proposed in the table.
+  - (c) nothing is rewritten.
+  Answer «Q-596 a», «b» or «c» (or the right kg for a day). Then one command for you to run, tried first on a copy. Undo: the same command with the old loads.
+  **Answered 18 Dec night, his «Q-595 a, Q-596 a, ap yc» (run 12): (a)** — only 16 Dec becomes 8 a manubrio (16 kg «per manubrio» stored as the pair); the October days stay until he says 5 or 10. One command for him, tried first on a copy (run 12). Undo: the same command with 15 kg.
 
 - **Q-594** (to Done 18 Dec) *(18 Dec evening, «ap» run 10, change `2026-12-18-acqua-local`, asked by slice 6's worker; rule 1: his data on a device. **Rests on:** a reproduction on PGlite, `LIFEOS/review/2026-12-18/acqua-local/slice6/premise.txt`: `storeBatch` fails with 23505 on `catalog_items_live_name_uq` (the same cibo name sent from a second id) and 23503 on `entry_values_entry_fk`; `sync/batch.ts` now answers `conflict` (409) with the change's id, nothing of the batch stored; a water write has random ids and no unique index, so acqua reaches this only through a bug)*
   **When the server cannot store a change from your phone because it clashes with something already there (for example a cibo with the same name made on the computer), what should the phone do?**
