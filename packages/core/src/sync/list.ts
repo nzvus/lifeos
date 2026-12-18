@@ -4,10 +4,12 @@
  *   - `addChange`: a write's rows into the list, in the write's own transaction — on the server
  *     the door's and «Annulla»'s (`verbs/door.ts`, `verbs/writer.ts` `revert`), and a device's sent
  *     change (`sync/batch.ts`); on a device the same call fills its outbox (slice 7).
+ *   - `addWithChange`: a write and its line in one statement, for a verb that writes `once` (no
+ *     transaction, Q-577 (a), Q-591 (a)), through its Writer (`verbs/writer.ts`).
  * What a device reads back from it, and how a device takes it: `sync/batch.ts`.
  * Node-free: a device runs it (`verbs/door-graph.test.ts`).
  */
-import { sql } from "drizzle-orm";
+import { sql, type SQL, type SQLWrapper } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { changes } from "../db/schema/changes";
 import type { Owner } from "../identity/owner";
@@ -41,14 +43,60 @@ export async function addChange(
   at: { device: string; changeId?: string },
 ): Promise<boolean> {
   if (!rows.length) return false;
-  const changeId = at.changeId ?? crypto.randomUUID();
   const res = await db.execute(
-    sql`insert into ${changes} (user_id, device, change_id, rows)
-      select ${owner.id}::uuid, ${at.device}::text, ${changeId}::uuid, ${JSON.stringify(rows)}::jsonb
-      from (select pg_advisory_xact_lock(hashtextextended(${owner.id}::text, 0))) as owner_lock
-      on conflict (user_id, device, change_id) do nothing
-      returning seq`,
+    lineInsert(owner, at, sql`${JSON.stringify(rows)}::jsonb`, sql``, sql`seq`),
   );
-  const got = Array.isArray(res) ? res : ((res as { rows?: unknown[] }).rows ?? []);
-  return got.length > 0;
+  return rowsOf(res).length > 0;
 }
+
+/**
+ * A write and its line in the list in one statement (Q-591 (a); `floors.json` beacon-write
+ * P2): the write is a CTE answering, a row each, `a` (the row after, as JSON) and `b` (before);
+ * the line is made from them and inserted as `addChange`'s, the owner's lock first. One
+ * statement is atomic: no failure leaves the write off the list, nor a line without its write.
+ * Answers the change as JSON (its rows as the database wrote them), or null when the write
+ * touched no row — then no line, as `addChange` with no rows.
+ */
+export async function addWithChange(
+  db: Db,
+  owner: Owner,
+  device: string,
+  table: string,
+  write: SQLWrapper,
+): Promise<Change | null> {
+  const agg = (k: string) =>
+    sql.raw(`coalesce(jsonb_agg("${k}") filter (where "${k}" is not null), '[]'::jsonb)`);
+  const res = await db.execute(
+    sql`with "w" as (${write.getSQL()}),
+      "c" as (select jsonb_build_array(jsonb_build_object('table', ${table}::text,
+        'before', ${agg("b")}, 'after', ${agg("a")})) as "rows" from "w" having count(*) > 0)
+      ${lineInsert(owner, { device }, sql`"c"."rows"`, sql`, "c"`, sql`rows`)}`,
+  );
+  const [got] = rowsOf(res) as { rows: Change[] | string }[];
+  if (!got) return null;
+  const list =
+    typeof got.rows === "string" ? (JSON.parse(got.rows) as Change[]) : got.rows;
+  return list[0]!;
+}
+
+/**
+ * The list's insert: `rows` (jsonb) under the owner and the device's change id (a new one unless
+ * given); `from`: what more the rows come from; `back`: what it answers.
+ */
+function lineInsert(
+  owner: Owner,
+  at: { device: string; changeId?: string },
+  rows: SQL,
+  from: SQL,
+  back: SQL,
+): SQL {
+  const changeId = at.changeId ?? crypto.randomUUID();
+  return sql`insert into ${changes} (user_id, device, change_id, rows)
+      select ${owner.id}::uuid, ${at.device}::text, ${changeId}::uuid, ${rows}
+      from (select pg_advisory_xact_lock(hashtextextended(${owner.id}::text, 0))) as owner_lock${from}
+      on conflict (user_id, device, change_id) do nothing
+      returning ${back}`;
+}
+
+const rowsOf = (res: unknown): unknown[] =>
+  Array.isArray(res) ? res : ((res as { rows?: unknown[] }).rows ?? []);

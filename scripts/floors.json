@@ -1,6 +1,6 @@
 {
   "about": "The floor's ledger (`.claude/rules/floors.md`; W-183, W-185, W-186, Q-498 (a)). One row per page, route and server action in the code; `python3 scripts/floors.py` says «N of M», `check.py` fails on an item with no row, a row with no item, a state missing its fields, or more unmeasured rows than `unmeasured_max` (it only shrinks). `now` is the worst address measured for the row. The tables' words stay in BACKLOG (W-183, W-185); here only the states.",
-  "unmeasured_max": 121,
+  "unmeasured_max": 117,
   "bounds": {
     "page-unchanged": "For any design. P1: a right page must learn whether anything it reads was written since it was built: one answer from the database (91 B on the wire, W-183 case 1; its ms not measured yet). P2: when nothing was, the page built last time is the answer: no compute. P3: a browser that still holds the page lacks nothing: 0 B; one that does not lacks what is drawn, once. So: one round trip to the database and 0 B, or the drawn part.",
     "tap-changed": "For any design. P1: the write is one statement. P2: only a piece that reads the written row can differ: only those are computed again. P3: the phone lacks only those pieces. So: one write, the changed pieces computed and sent once — 3,8 to 77 KB by action at the grain of whole pieces (W-185's second measure, `diff.py`), less at the grain of numbers.",
@@ -218,7 +218,11 @@
       "next": "change 2026-12-13-send-changed tasks 2–5 (DT-62)"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#closeDay": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "its write (setClosure) 1 statement, its line in the list of changes in it (2 → 1; a reopening 2 → 1); PGlite, core only: the session's read, the clock's and the answer (the layout revalidated) not measured",
+      "bound": "tap-changed",
+      "by": "18 Dec, acqua-local task 5b (Q-591 (a)): `LIFEOS/review/2026-12-18/door/door4/measure.db.test.ts` → `pre-5b.json`, `5b.json`; held by `verbs/once.db.test.ts` (one statement a write)",
+      "next": "the answer's KB and ms on a production build (W-185's `acts.py`): the whole layout is computed again, not only the pieces reading the closed day (tap-changed P2)"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#entryBand": {
       "state": "unmeasured"

@@ -8,12 +8,12 @@
  * refuses when one has changed since, or when a row it would delete has a later row under it
  * (how «Annulla» uses it: Q-544, Q-572 (a)).
  */
-import { and, eq, getTableColumns, or, sql, type SQL } from "drizzle-orm";
+import { and, eq, getTableColumns, is, or, SQL, sql, type SQLWrapper } from "drizzle-orm";
 import { alias, getTableConfig, type PgColumn, type PgTable } from "drizzle-orm/pg-core";
 import type { Db } from "../db/db";
 import { OWNED_TABLES } from "../account/export";
 import { ownedBy, type Owner } from "../identity/owner";
-import { addChange, sideOf } from "../sync/list";
+import { addChange, addWithChange, sideOf } from "../sync/list";
 
 /** A table that holds the owner's rows. */
 export type OwnedTable = PgTable & { userId: PgColumn };
@@ -72,8 +72,13 @@ export function revive(change: Change): Change {
   const dates = Object.entries(getTableColumns(table))
     .filter(([, c]) => c.dataType === "date")
     .map(([k]) => k);
+  // the keys in the table's order, as Drizzle answers a row: JSON from the database (jsonb) has
+  // its own, and `revert` compares a row by its JSON
+  const order = Object.keys(getTableColumns(table));
   const row = (r: Row) => {
-    const out = { ...r };
+    const out: Row = {};
+    for (const k of order) if (k in r) out[k] = r[k];
+    Object.assign(out, r);
     for (const k of dates) if (typeof out[k] === "string") out[k] = new Date(out[k]);
     return out;
   };
@@ -82,6 +87,53 @@ export function revive(change: Change): Change {
     before: change.before.map(row),
     after: change.after.map(row),
   };
+}
+
+/**
+ * A row of `table` named `at` (the table or an alias) as JSON built by the database, the same
+ * as `JSON.stringify` of the row Drizzle reads: its keys, a timestamp as `toISOString` (ms), a
+ * numeric and a date as their text (Q-591 (a)). A column of another kind is refused here.
+ */
+function rowJson(table: OwnedTable, at: string): SQL {
+  const cols = Object.entries(getTableColumns(table)) as [string, PgColumn][];
+  const parts = cols.map(([k, c]) => {
+    if (!/^\w+$/.test(k)) throw new Error(`rowJson: the key ${k}`);
+    const x = sql`${sql.identifier(at)}.${sql.identifier(c.name)}`;
+    const v =
+      c.columnType === "PgTimestamp" &&
+      (c as unknown as { withTimezone: boolean }).withTimezone
+        ? sql`to_char(${x} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`
+        : c.columnType === "PgNumeric" || c.columnType === "PgDateString"
+          ? sql`${x}::text`
+          : JSON_AS_IS.has(c.columnType)
+            ? x
+            : null;
+    if (!v) throw new Error(`rowJson: ${at}.${c.name} is a ${c.columnType}, not built`);
+    return sql`${sql.raw(`'${k}'`)}, ${v}`;
+  });
+  return sql`jsonb_build_object(${sql.join(parts, sql`, `)})`;
+}
+const JSON_AS_IS = new Set([
+  "PgUUID",
+  "PgText",
+  "PgInteger",
+  "PgSmallInt",
+  "PgBoolean",
+  "PgJsonb",
+]);
+
+/**
+ * RETURNING's fields for `sync/list.ts` `addWithChange`: `a` the row after (the table's, or none),
+ * `b` the row before (an SQL value, the table's, or none).
+ */
+function json(after: OwnedTable | null, before: OwnedTable | SQL | null) {
+  const of = (t: OwnedTable | SQL | null) =>
+    t === null
+      ? sql`null::jsonb`
+      : is(t, SQL)
+        ? t
+        : rowJson(t as OwnedTable, getTableConfig(t as OwnedTable).name);
+  return { a: of(after).as("a"), b: of(before).as("b") } as never;
 }
 
 /** RETURNING's fields for a row after (`a.`) and before (`b.`), side by side: one statement. */
@@ -106,9 +158,26 @@ export class Writer {
     /** The door's transaction: reads go through it too, so they see the verb's own writes. */
     readonly db: Db,
     readonly owner: Owner,
-    /** `once`: run with no transaction, so a second write is refused before it runs (Q-577 (a)). */
-    private readonly opts: { once?: boolean } = {},
-  ) {}
+    /**
+     * `once`: run with no transaction, so a second write is refused before it runs (Q-577 (a));
+     * `listAs`: its write and its line in the list of changes, under this name, are one
+     * statement (Q-591 (a); `once` only: a line is a verb's whole change).
+     */
+    private readonly opts: { once?: boolean; listAs?: string | undefined } = {},
+  ) {
+    if (opts.listAs !== undefined && !opts.once)
+      throw new Error("a Writer lists its writes only for a verb that writes once");
+  }
+
+  /** The write with its line in the list, one statement; its rows noted as read back. */
+  private async listed(table: OwnedTable, write: SQLWrapper): Promise<Change | null> {
+    const name = getTableConfig(table).name;
+    const got = await addWithChange(this.db, this.owner, this.opts.listAs!, name, write);
+    if (!got) return null;
+    const c = revive(got);
+    this.note(table, c.before, c.after);
+    return c;
+  }
 
   private write() {
     if (this.opts.once && this.writes++ > 0)
@@ -137,6 +206,11 @@ export class Writer {
     this.write();
     const own = rows.map((r) => ({ ...r, userId: this.owner.id }));
     const insert = this.db.insert(table).values(own as T["$inferInsert"][]);
+    if (this.opts.listAs !== undefined) {
+      const q = opts.orNothing ? insert.onConflictDoNothing() : insert;
+      const c = await this.listed(table, q.returning(json(table, null)));
+      return (c?.after ?? []) as T["$inferSelect"][];
+    }
     const after = (await (
       opts.orNothing ? insert.onConflictDoNothing() : insert
     ).returning()) as T["$inferSelect"][];
@@ -151,6 +225,10 @@ export class Writer {
     set: Partial<T["$inferInsert"]>,
   ) {
     this.write();
+    if (this.opts.listAs !== undefined)
+      throw new Error(
+        "change: not built for a verb that writes once and lists (Q-591 (a))",
+      );
     // one statement (Q-574 (a)): the rows as they were come from the update's own FROM, read
     // in the statement's snapshot, before its write; named `was_…`, so a column a `set` names
     // still means the row being set
@@ -187,6 +265,11 @@ export class Writer {
   async drop(table: OwnedTable, where: SQL): Promise<number> {
     this.write();
     // one statement: the delete answers the rows it took (Q-574 (a))
+    if (this.opts.listAs !== undefined) {
+      const q = this.db.delete(table).where(this.where(table, where));
+      const c = await this.listed(table, q.returning(json(null, table)));
+      return c?.before.length ?? 0;
+    }
     const before = (await this.db
       .delete(table)
       .where(this.where(table, where))
@@ -218,21 +301,26 @@ export class Writer {
       ...keys.map((k) => eq(old[k]!, own[k])),
     );
     const from = sql`${sql.identifier(getTableConfig(table).name)} as "was"`;
-    const [both] = (await this.db
+    const q = this.db
       .insert(table)
       .values(own as T["$inferInsert"])
       .onConflictDoUpdate({
         target: keys.map((k) => cols[k]!),
         set: set as never,
         setWhere: ownedBy(table, this.owner),
-      })
-      .returning(
-        sides(table, (k, c) =>
-          sql`(select "was".${sql.identifier(c.name)} from ${from} where ${at})`.mapWith(
-            c,
-          ),
-        ),
-      )) as Row[];
+      });
+    if (this.opts.listAs !== undefined) {
+      const was = sql`(select ${rowJson(table, "was")} from ${from} where ${at})`;
+      const c = await this.listed(table, q.returning(json(table, was)));
+      if (!c)
+        throw new Error(`put: ${getTableConfig(table).name}, a row of another owner`);
+      return c.after[0] as T["$inferSelect"];
+    }
+    const [both] = (await q.returning(
+      sides(table, (k, c) =>
+        sql`(select "was".${sql.identifier(c.name)} from ${from} where ${at})`.mapWith(c),
+      ),
+    )) as Row[];
     // the key is taken by a row that is not the owner's: nothing was set, the verb stops
     if (!both)
       throw new Error(`put: ${getTableConfig(table).name}, a row of another owner`);

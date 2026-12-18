@@ -91,8 +91,8 @@ PR, never auto-merged, applied on his «migrate»; code reading it merges after,
    reordered, 61 changes skipped as known —; the later arrival on one row both ways; DT-30;
    `updated_at`; a repeat; since; Q-590 (a); the door's row in its transaction, none on a failed
    write); each guard taken out alone turns one of them red (the known-id skip, the later own row,
-   the outbox's rows); `verbs/door-graph.test.ts` + `sync/list.ts`, `sync/batch.ts`. Shortcut: a
-   `once` verb (no transaction, Q-577 (a)) adds its list row in a second statement after its write.
+   the outbox's rows); `verbs/door-graph.test.ts` + `sync/list.ts`, `sync/batch.ts`. Shortcut, gone with 5b: a
+   `once` verb (no transaction, Q-577 (a)) added its list row in a second statement after its write.
 5a. [x] **decided (Q-592 (a), Q-593 (a), 18 Dec).** The timings stay off the list: a verb says
    `unlisted` (`verbs/door.ts`), `recordTimings` does; `/api/tempi` 5 → 4 statements, the 26 calls
    206 → 205 (`LIFEOS/review/2026-12-18/door/door8/q592.json`). `sync` is a door for
@@ -101,10 +101,28 @@ PR, never auto-merged, applied on his «migrate»; code reading it merges after,
    his screen; (d) no page or action added, one statement fewer a beacon. Left out: `storeBatch`
    does not refuse a `timings` row sent by a device (none sends one; slice 7's first load leaves
    the table out).
-5b. [ ] **decided (Q-591 (a), 18 Dec), before slice 9.** A verb that writes `once` (`setClosure`,
+5b. [x] **decided (Q-591 (a), 18 Dec), before slice 9.** A verb that writes `once` (`setClosure`,
    `ensureWeekTargets`) writes its row and its list line in one statement (a CTE; `floors.json`
    `beacon-write` P2), so no crash can leave a write off the list: 2 → 1 statements. Proven equal
    (floors.md 5): the list's row the same JSON as the two-statement path's on random inputs.
+   Places: (a) no screen; the two verbs counted again: `once` is said by `day/closure.ts` and
+   `energy/ensure.ts` only. The door gives a `once` verb's Writer the list's name (`listAs`); its
+   `add`, `drop` and `put` send the write as a CTE answering each row as JSON (`writer.ts`
+   `rowJson`: a timestamp as `toISOString`, a numeric and a date as text), and `sync/list.ts`
+   `addWithChange` inserts the line from it in the same statement, through `addChange`'s own
+   insert (`lineInsert`: the owner's lock first, so the commit order holds as before); `change`
+   refuses in that mode (no `once` verb uses it). `revive` puts a row's keys in the table's order
+   (jsonb has its own; `revert` compares rows by their JSON: without it 4 undo tests fail).
+   (b) Q-591 (a), Q-577 (a), Q-574 (a), none changed; (c) nothing leaves his screen; (d) no page
+   or action added; `setClosure` 2 → 1 (closing and reopening), ensure with the week missing
+   12 → 11, the rest the same (`LIFEOS/review/2026-12-18/door/door4/pre-5b.json`, `5b.json`);
+   `closeDay`'s row measured (open: its answer). Tests citing DT-66 and Q-591:
+   `verbs/once.db.test.ts` — 160 random steps on two databases, the new path against the two
+   statements: the same answer, the same rows key by key, the same tables and the same list
+   (78 lines: 55 closings, 15 reopenings, 8 new weeks, 72 weeks kept, a phone's lines among
+   them); a failing list insert leaves no write (4 cases) and a failing write no line; one
+   statement a write — the second and third seen red with the door's old path put back. No test
+   edited.
 6. [x] **decided after 5 (DT-66).** The route `/api/sync`: the session's owner (as `/api/tempi`),
    the batch checked by its schema, `core/sync` called once. Floors: a new bound `sync-batch` (the
    proposal's row) and the row `route:/api/sync` measured in the same commit (`unmeasured_max` only

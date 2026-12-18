@@ -40,8 +40,8 @@ whole»; the rest holds under every option.
   it (`db/changes.db.test.ts`). Not applied until his «migrate».
   Written by the door and «Annulla» in the write's transaction (`verbs/door.ts`, `verbs/writer.ts`
   `revert`, through `sync/list.ts` `addChange`: one statement, the owner's lock first so his
-  changes are numbered in commit order; a `once` verb's row comes in a second statement, no
-  transaction, Q-577 (a)); a batch stored by `sync/batch.ts` `storeBatch` (schema, owner, known
+  changes are numbered in commit order; a `once` verb, no transaction (Q-577 (a)), writes its
+  row and its line in one statement, `addWithChange`, the same lock, Q-591 (a)); a batch stored by `sync/batch.ts` `storeBatch` (schema, owner, known
   change id skipped, one upsert a table with every column as sent); «what changed since a mark»
   `changesSince` answers the others' changes in order, the asker's own as ids, with no row one of
   them wrote later, and `reset` when the mark is gone; a device takes it by `takeChanges` (skips
