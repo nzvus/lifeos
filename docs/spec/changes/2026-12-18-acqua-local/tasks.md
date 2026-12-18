@@ -49,20 +49,87 @@ PR, never auto-merged, applied on his «migrate»; code reading it merges after,
    none changed; (c) nothing leaves his screen; (d) no page or action added; Oggi's statements on
    an empty account 39 → 38 (the sex read with the clock's row, `readClock`), its floors row's
    «since» moved.
-4. [ ] **decided (Q-586 (a), 18 Dec), a migration.** the table of changes (device, change id, owner, the
+4. [x] **decided (Q-586 (a), 18 Dec), a migration.** the table of changes (device, change id, owner, the
    rows as JSON, the server's order), the same table the device's outbox is; its SQL read in three
    lines in the PR; dry run on his export (memory dry-run-migration-on-export).
-5. [ ] **decided (Q-586 (a); DT-66, DT-30).** `core/sync`: store a batch (each row and
+   Places: (a) no screen; no code reads or writes `changes` yet (slices 5, 7; DT-32); the table
+   lists, each checked: `OWNED_TABLES` (export, the Writer's tables, `property.ts`) and `V2_TABLES`
+   (the loader) leave it out — it holds no row of his not in his tables, the Writer must not
+   record its own list, and the loader stays out (proposal «Not in this change»); the daily
+   `pg_dump` takes it by itself; `restore-drill.sh`'s count list does not need it;
+   `schema.test.ts`'s table count 27 → 28; (b) Q-586 (a), Q-570 (a), none changed; (c) nothing
+   leaves his screen; (d) one table `changes` (`db/schema/changes.ts`, `drizzle/0018_changes.sql`):
+   key (user_id, device, change_id), `seq` an identity, index (user_id, seq), the owner's rows go
+   with him (`on delete cascade`). Tests: `db/changes.db.test.ts` (DT-66, DT-30). Dry run on his
+   18 Dec export: 27 tables' counts equal before and after, `changes` new and empty
+   (`LIFEOS/review/2026-12-18/acqua-local/slice4/`). **Applied 18 Dec on his «migrate»** (run
+   50339787464: the backup, then production's ledger row 19 = the file's hash).
+5. [x] **decided (Q-586 (a); DT-66, DT-30).** `core/sync`: store a batch (each row and
    table checked as the owner's, an «after» set by its key, a «before» alone removed, a known change
    id skipped, one transaction) and answer what changed since a mark; on the server the door writes
    its rows to the list of changes in the same transaction. Tests citing DT-66: two PGlite databases
    equal after random verbs under losses, repeats and reorders (ADR-0069 trial 4); a second
    person's rows refused (DT-30); `updated_at` kept as the device wrote it (`columns.ts`
    `$onUpdate`).
-6. [ ] **decided after 5 (DT-66).** The route `/api/sync`: the session's owner (as `/api/tempi`),
+   Places: (a) no screen; the code that writes the list: the door (`verbs/door.ts` `run`) and
+   «Annulla» (`verbs/writer.ts` `revert`), through `sync/list.ts` `addChange` (one statement, the
+   owner's lock first, so his changes are numbered in commit order), under the database's name
+   (`recordAs`; the server's: `server`); `sync/batch.ts` `storeBatch`, `changesSince`,
+   `takeChanges` (the device's side, used by slice 7); `account/load-file.ts` `replaceFile` empties
+   the owner's list (Q-590 (a)); `revive` moved from `verbs/undo.ts` to `writer.ts` (Node-free);
+   (b) Q-586 (a), Q-570 (a), Q-590 (a), «Decided here» 2, none changed; «what changed since» answers
+   the asker's own changes as ids only and leaves out a row one of them wrote later, and a device
+   skips the rows its outbox still holds — the later arrival wins on both sides (found: replaying
+   its own older changes broke a RESTRICT key on the phone, `entry_lines_item_fk`); a mark gone from
+   the list answers `reset`; (c) nothing leaves his screen; (d) no page or action added; every write
+   that changes a row +1 statement (the list's row): the 26 calls 182 → 206 (24 +1, 2 reads the
+   same), saveSet 15 → 18, medians 3,4 → 3,75 ms (`LIFEOS/review/2026-12-18/door/s5-sum.txt`);
+   `/api/tempi` 4 → 5; pages unchanged (`reads.db.test.ts` green, no ceiling moved). The sync of
+   one tap, server side in `core`: stored 5 statements, 1,78 ms, 733 B sent; a repeat 3; «since»
+   with nothing new 1 statement, 50 B back (`LIFEOS/review/2026-12-18/acqua-local/slice5/`).
+   Tests: `sync/sync.db.test.ts` (10: the property 150 steps — 34 batches, 3 lost, 8 repeated, 14
+   reordered, 61 changes skipped as known —; the later arrival on one row both ways; DT-30;
+   `updated_at`; a repeat; since; Q-590 (a); the door's row in its transaction, none on a failed
+   write); each guard taken out alone turns one of them red (the known-id skip, the later own row,
+   the outbox's rows); `verbs/door-graph.test.ts` + `sync/list.ts`, `sync/batch.ts`. Shortcut: a
+   `once` verb (no transaction, Q-577 (a)) adds its list row in a second statement after its write.
+5a. [x] **decided (Q-592 (a), Q-593 (a), 18 Dec).** The timings stay off the list: a verb says
+   `unlisted` (`verbs/door.ts`), `recordTimings` does; `/api/tempi` 5 → 4 statements, the 26 calls
+   206 → 205 (`LIFEOS/review/2026-12-18/door/door8/q592.json`). `sync` is a door for
+   `condense.py` (26 → 22). Test citing DT-66: `sync.db.test.ts` «the timings… stay off the list»,
+   seen red without the flag. Places: (a) no screen draws timings on the phone; (c) nothing leaves
+   his screen; (d) no page or action added, one statement fewer a beacon. Left out: `storeBatch`
+   does not refuse a `timings` row sent by a device (none sends one; slice 7's first load leaves
+   the table out).
+5b. [ ] **decided (Q-591 (a), 18 Dec), before slice 9.** A verb that writes `once` (`setClosure`,
+   `ensureWeekTargets`) writes its row and its list line in one statement (a CTE; `floors.json`
+   `beacon-write` P2), so no crash can leave a write off the list: 2 → 1 statements. Proven equal
+   (floors.md 5): the list's row the same JSON as the two-statement path's on random inputs.
+6. [x] **decided after 5 (DT-66).** The route `/api/sync`: the session's owner (as `/api/tempi`),
    the batch checked by its schema, `core/sync` called once. Floors: a new bound `sync-batch` (the
    proposal's row) and the row `route:/api/sync` measured in the same commit (`unmeasured_max` only
    shrinks).
+   Places: (a) no screen; the route `app/api/sync/route.ts` (401 with no session, as `/api/tempi`)
+   calls `sync/batch.ts` `sync` once: the body checked by `syncInput` (the device, its mark, its
+   outbox), «since» read first — a gone mark answers `reset` and stores nothing (Q-590 (a)) — then
+   `storeBatch` (none sent: no transaction); the answer (`syncAnswer`: what changed since, the new
+   mark, the ids stored, `sent` stored and known) is what slice 7 reads, taking it while the batch is
+   still in its outbox and dropping the batch after (the others' changes it gets are older); a
+   refusal is a code — `invalid` 400, `not_owner` 403, `conflict` 409 — and a log line; `storeBatch`
+   now answers a broken key or unique index (Postgres's classes 22, 23) as `conflict` with the change
+   id, nothing stored, where it threw; any other failure throws (500, sent again later). No body
+   limit of our own: none of the routes has one, Vercel's 4,5 MB holds (slice 7 sends in pieces if
+   ever near). (b) DT-66, DT-30, Q-586 (a), Q-590 (a), Q-592 (a), none changed; what the device does
+   with a 409 is a question (the report's Q draft); (c) nothing leaves his screen; (d) one route
+   added, no page or action: one water tap's batch 7 statements with the session's read, 742 B sent,
+   127 B back, 2,84 ms on PGlite; a repeat 5; a pull with nothing new 2, 89 B back (`floors.json`
+   `route:/api/sync`, bound `sync-batch`; `LIFEOS/review/2026-12-18/acqua-local/slice6/`). Tests:
+   `app/api/sync/route.db.test.ts` (6: no session, invalid, stored and since with a repeat stored
+   once, a second person's rows, a unique index answered 409 and logged, `reset` storing nothing),
+   `sync/answer.db.test.ts` (2: the device's order — taken before the outbox is emptied its later
+   write wins on both, emptied first it does not —; a key answered `conflict`); taken out alone, the
+   conflict guard turns 2 red, the store before the reset check 1. Shortcut: a load of an export
+   landing between «since» and the store lets the batch in after it (the load takes no owner's lock).
 7. [ ] **decided (Q-585 (a), Q-586 (a)).** `packages/app`: the worker (PGlite on OPFS, `initialPoolSize: 2500`,
    the repo's migrations, the first load; the engine's two files, 16 MB, served so the phone keeps
    them and an open pulls 0 bytes — slice 1's start is met only so, `proposal.md` «Decided by Claude» 6), the device's id, the outbox written in the door's

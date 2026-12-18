@@ -10,11 +10,10 @@
  */
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { getTableColumns } from "drizzle-orm";
 import type { Db } from "../db/db";
 import type { Owner } from "../identity/owner";
 import { onRun } from "./door";
-import { revert, TABLES, type Change, type Reverted } from "./writer";
+import { revert, revive, type Change, type Reverted } from "./writer";
 
 const runs = new AsyncLocalStorage<Change[]>();
 
@@ -49,25 +48,6 @@ export function sealUndo(owner: Owner, changes: Change[], key: string): string |
     "base64url",
   );
   return body + "." + sign(body, key);
-}
-
-/** A row read back from JSON: its timestamps as dates again, as the Writer read them. */
-function revive(change: Change): Change {
-  const table = TABLES.get(change.table);
-  if (!table) throw new Error(`undo: ${change.table} is not an owned table`);
-  const dates = Object.entries(getTableColumns(table))
-    .filter(([, c]) => c.dataType === "date")
-    .map(([k]) => k);
-  const row = (r: Record<string, unknown>) => {
-    const out = { ...r };
-    for (const k of dates) if (typeof out[k] === "string") out[k] = new Date(out[k]);
-    return out;
-  };
-  return {
-    table: change.table,
-    before: change.before.map(row),
-    after: change.after.map(row),
-  };
 }
 
 /** Opens a token this server sealed for this owner; null for any other. */

@@ -13,6 +13,7 @@ import { alias, getTableConfig, type PgColumn, type PgTable } from "drizzle-orm/
 import type { Db } from "../db/db";
 import { OWNED_TABLES } from "../account/export";
 import { ownedBy, type Owner } from "../identity/owner";
+import { addChange, sideOf } from "../sync/list";
 
 /** A table that holds the owner's rows. */
 export type OwnedTable = PgTable & { userId: PgColumn };
@@ -36,7 +37,8 @@ export function keyOf(table: OwnedTable): string[] {
   return cols.filter(([, c]) => names.has(c.name)).map(([k]) => k);
 }
 
-const keyText = (keys: string[], row: Row) => JSON.stringify(keys.map((k) => row[k]));
+export const keyText = (keys: string[], row: Row) =>
+  JSON.stringify(keys.map((k) => row[k]));
 
 /** A foreign key into a table: the table under it, its columns, and the parent's keys they hold. */
 type Under = { child: OwnedTable; cols: PgColumn[]; parent: string[] };
@@ -58,9 +60,28 @@ for (const child of TABLES.values())
     UNDER.set(ref.foreignTable, list);
   }
 
-function byKey(table: OwnedTable, row: Row): SQL {
+export function byKey(table: OwnedTable, row: Row): SQL {
   const cols = getTableColumns(table) as Record<string, PgColumn>;
   return and(...keyOf(table).map((k) => eq(cols[k]!, row[k])))!;
+}
+
+/** A change read back from JSON (a sealed «Annulla», the list of changes): its timestamps as dates again, as the Writer read them. */
+export function revive(change: Change): Change {
+  const table = TABLES.get(change.table);
+  if (!table) throw new Error(`${change.table} is not an owned table`);
+  const dates = Object.entries(getTableColumns(table))
+    .filter(([, c]) => c.dataType === "date")
+    .map(([k]) => k);
+  const row = (r: Row) => {
+    const out = { ...r };
+    for (const k of dates) if (typeof out[k] === "string") out[k] = new Date(out[k]);
+    return out;
+  };
+  return {
+    table: change.table,
+    before: change.before.map(row),
+    after: change.after.map(row),
+  };
 }
 
 /** RETURNING's fields for a row after (`a.`) and before (`b.`), side by side: one statement. */
@@ -234,7 +255,8 @@ export type Reverted = { ok: true } | { ok: false; refused: "changed" };
  *
  * It writes through a Writer, so its own rows are recorded as any verb's: `into` gets them
  * once it commits — a device's «Annulla» reaches the server as any write (PAT-24, ADR-0070
- * amended 18 Dec), and reverting them puts the change back.
+ * amended 18 Dec), and reverting them puts the change back. They go to the list of changes
+ * in the same transaction, as the door's (DT-66, `sync/list.ts`).
  */
 export async function revert(
   db: Db,
@@ -283,6 +305,7 @@ function revertIn(db: Db, owner: Owner, changes: Change[]): Promise<Change[]> {
       return table ? c.after.map((r) => c.table + keyText(keyOf(table), r)) : [];
     }),
   );
+  const device = sideOf(db);
   return db.transaction(async (tx) => {
     const t = tx as unknown as Db;
     const w = new Writer(t, owner);
@@ -312,6 +335,7 @@ function revertIn(db: Db, owner: Owner, changes: Change[]): Promise<Change[]> {
         else await w.add(table, [row as never]);
       }
     }
+    await addChange(t, owner, w.changes, { device });
     return w.changes;
   });
 }

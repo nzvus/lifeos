@@ -1,8 +1,9 @@
 /**
  * The door runs in a browser (PAT-24; ADR-0070: every verb writes on the device; memory
- * door-in-client-bundle): the module graph of `verbs/door.ts`, `verbs/writer.ts` and
- * `things/log.ts` — their imports that stay in the bundle, followed through `core` — imports no
- * Node module; nor does the read the device shares with Oggi, `day/water-read.ts` (acqua slice 3). `verbs/undo.ts` (the server's sealing) is the one that does, as the walk's own check.
+ * door-in-client-bundle): the module graph of `verbs/door.ts`, `verbs/writer.ts`,
+ * `things/log.ts` and the sync a device runs (`sync/list.ts`, `sync/batch.ts`; DT-66) — their
+ * imports that stay in the bundle, followed through `core` — imports no Node module; nor does the
+ * read the device shares with Oggi, `day/water-read.ts` (acqua slice 3). `verbs/undo.ts` (the server's sealing) is the one that does, as the walk's own check.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -48,14 +49,18 @@ function nodeImports(start: string): { files: number; found: string[] } {
 }
 
 describe("the door imports no Node module (PAT-24, ADR-0070)", () => {
-  it.each(["verbs/door.ts", "verbs/writer.ts", "things/log.ts", "day/water-read.ts"])(
-    "%s",
-    (start) => {
-      const { files, found } = nodeImports(join(SRC, start));
-      expect(files).toBeGreaterThan(1);
-      expect(found).toEqual([]);
-    },
-  );
+  it.each([
+    "verbs/door.ts",
+    "verbs/writer.ts",
+    "things/log.ts",
+    "sync/list.ts",
+    "sync/batch.ts",
+    "day/water-read.ts",
+  ])("%s", (start) => {
+    const { files, found } = nodeImports(join(SRC, start));
+    expect(files).toBeGreaterThan(1);
+    expect(found).toEqual([]);
+  });
 
   it("the walk finds one: verbs/undo.ts, the server's sealing", () => {
     const { found } = nodeImports(join(SRC, "verbs/undo.ts"));

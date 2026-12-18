@@ -12,11 +12,14 @@
  * meal based on its own variant, his export of 6 Nov — so it is written after the rows are in,
  * and unhooked before they go (DT-40, DT-41). A file made before his varianti became children (his
  * export of 27 Nov 06:01; R-333) gets them converted as `npm run variants:kin` did (`withoutVariants`).
+ * The replace also empties the owner's list of changes (DT-66, Q-590 (a)): a device's mark is then
+ * gone from it, so the device loads everything again at its next sync (`sync/list.ts`).
  */
 import { and, eq, getTableColumns, getTableName, sql, type Column } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT, PgTable } from "drizzle-orm/pg-core";
 import type { V2File, V2TableKey } from "./export-file";
 import { V2_TABLES, withCycleItems, type Legacy } from "./export-file";
+import { changes } from "../db/schema/changes";
 import { variantsToKin, type FamilyItem, type Part } from "../catalog/family";
 
 const SELF: Partial<Record<V2TableKey, string[]>> = {
@@ -124,6 +127,7 @@ export async function replaceFile(
   userId: string,
 ): Promise<void> {
   await db.transaction(async (tx) => {
+    await tx.delete(changes).where(eq(changes.userId, userId));
     for (const key of (Object.keys(V2_TABLES) as V2TableKey[]).reverse()) {
       const table = V2_TABLES[key] as PgTable & { userId: Column };
       const refs = SELF[key];

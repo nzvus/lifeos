@@ -133,7 +133,7 @@ the phone's store, in today's look.
 | A water tap on Oggi, his S22, until the box is drawn | argued from P1 a drink is safe once stored on the device, with its outbox row, in one statement (a CTE, as `beacon-write` P2); P2 only pieces that read water are computed again (`tap-changed` P2); P3 nothing crosses the network before the box answers. So: one local statement (a single insert 5,65 ms on OPFS in a worker, his S22, 13 Dec; in his own Chrome, 18 Dec: the tap's three rows as one statement 3,8–4,6 ms median, 80 taps, the slowest 13,6) + the box's compute and paint (not measured) | 1.062 ms median, 36,9 KB (premise 7) | the same | open: this change |
 | The tap's statements | P1 as above; P2 a tap at now is done whatever the slack (`statusAt` with the start at now's minute) and water has one field, so neither `lastOf` nor `readTiming` is needed. So: 1 | 9 + the page's redraw (premise 2) | the same | open: on the device 8 + 1 outbox row (slice 7); the next cuts named: `lastOf` for a one-field kind, `readTiming` read twice |
 | «Annulla» of a tap | as the tap: one statement (the two rows out, the outbox row in) | not measured | — | open |
-| The sync of one tap | P1 the server must know who sends: one read of the session; P2 the rows and their log stored in one statement; P3 the device lacks only what changed elsewhere since its mark. So: 2 statements, ≈ 1 KB sent (water's token 964 characters, review §1), 0 B back when nothing changed | no sync | — | open |
+| The sync of one tap | P1 the server must know who sends: one read of the session; P2 the rows and their log stored in one statement; P3 the device lacks only what changed elsewhere since its mark. So: 2 statements, ≈ 1 KB sent (water's token 964 characters, review §1), 0 B back when nothing changed | no sync | `core`'s side (slice 5, PGlite): stored 5 statements (BEGIN, the list's row, 2 upserts, COMMIT), 1,78 ms, 733 B sent; «since» 1 statement, 50 B back when nothing changed; the route (slice 6, `route:/api/sync`): 7 statements with the session's read, 742 B sent, 127 B back, 2,84 ms; a pull with nothing new 2, 89 B back | open: the list's row, the rows and «since» in one statement (a CTE); the answer's empty fields, 204 when nothing changed |
 | A device's first load (Q-586 (a) only) | P1 the device lacks all his rows, once: his rows compressed (his export 9,6 MB as JSON, 18 Dec) | 4,9 s from a dump inside the trial app (13 Dec; not over the network) | — | open |
 | The two sides equal | no bound: a property (floors.md 6) — the random-input test (losses, repeats, reorders) and a count of his own days | — | — | his pass line: Q-587 |
 
@@ -244,6 +244,29 @@ milliseconds, and loses nothing when Chrome is killed mid-write. The path goes o
 7. **The tap's write is built as one statement where the door allows** (the bound's own shape, floors
    row 1); the three-statement transaction is under the line at its median, with one slow tap in 80.
    Undo: none needed — both are measured again in slice 9 on the real box.
+
+## His words, 18 Dec evening, later (run 10; chat, verbatim, whole)
+«yc ap and migrate»
+**Read as (Claude):** (1) «yc»: the three questions shown whole with their pick in run 9's report —
+Q-591 (a), Q-592 (a), Q-593 (a); (2) «ap»: the run goes on without him, slices 6 and on; (3)
+«migrate»: his word for 0018, and, he being away, the run started by Claude (until today he pressed
+it himself; the backup comes first in the same workflow).
+**Decided by Claude (yc; each with its undo):**
+8. **`migrate.yml` started by Claude on his «migrate»** (run 50339787464, on #602's branch after
+   main was merged into it). Seen: the backup's artifact (874.294 B), production's ledger row 19 =
+   the hash of `0018_changes.sql`. Not seen: the table itself. Undo: a migration that drops it.
+9. **Q-592 (a) as a verb's own word, `unlisted`**, not a list of table names in the door: the verb
+   knows what it writes, and «Annulla» never reverts a timing. Undo: the flag's line.
+10. **Q-591 (a)'s cut is task 5b**, built before slice 9; its two verbs are `setClosure` and
+   `ensureWeekTargets` (the question said «the timings»: wrong, counted again in the code).
+
+**His words, 18 Dec evening, on run 10's questions (chat, verbatim, whole):** «yc, per la migrazione, fai tutto tu»
+**Read as (Claude):** Q-594 (a); for a migration Claude does the run and its checks once he has
+written «migrate» for it (his word per migration stays: he reads the SQL first).
+11. **Slice 7 is not on #602.** Its worker was cut by the usage limit after its one commit
+   (2f886b0f) and left no report; by its own message the store does not open in a browser with the
+   build as committed, and it touches the export loader and the app's layout. Kept on the branch
+   `acqua-device-18-dec`, to be read whole before anything of it merges. Undo: none needed.
 
 ## Stop
 **Stop A:** passed (above). Before: his letters on Q-585…Q-588. Slices 2 and 3 build without them. **Stop B** is a measure,

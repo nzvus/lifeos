@@ -37,6 +37,7 @@ export function parseTimings(body: unknown): Timing[] {
 /** A batch of timings, at most `MAX`, through the door (PAT-24; Q-552 (a)). */
 export const recordTimingsVerb = defineVerb({
   name: "recordTimings",
+  unlisted: true, // not in the list of changes: no device draws them (Q-592 (a))
   input: z.array(timing).max(MAX),
   write: async (w, list) =>
     (
