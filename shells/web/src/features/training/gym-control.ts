@@ -387,6 +387,8 @@ export function stepTiles(s: {
     shown: (v: number) => string,
     step: number,
     least: number,
+    /** A typed number's grain: the tap's step, or finer where he types what he lifted. */
+    grain = step,
   ): DockStepTile => ({
     key,
     label,
@@ -395,10 +397,14 @@ export function stepTiles(s: {
       ? { less: { aria: W.less(label), onClick: () => s.put(key, value - step) } }
       : {}),
     more: { aria: W.more(label), onClick: () => s.put(key, (value ?? 0) + step) },
-    // typed by hand (W-48): never under its least; the load to the step's precision
+    // typed by hand (W-48): never under its least, on its grain
     typed: {
       value: value === null ? "" : F.input(value, 2),
-      onSet: (n: number) => s.put(key, Math.max(least, Math.round(n / step) * step)),
+      onSet: (n: number) =>
+        s.put(
+          key,
+          Math.max(least, Math.round(Math.round(n / grain) * grain * 100) / 100),
+        ),
     },
   });
   return [
@@ -412,6 +418,9 @@ export function stepTiles(s: {
       (v) => F.num(v, "kg"),
       s.stepKg,
       0,
+      // TR-02 «typed as lifted»: a tap moves one step, a typed load stays what he typed
+      // (W-222: on a 2,5 kg step his 8 kg became 7,5)
+      0.01,
     ),
   ];
 }
