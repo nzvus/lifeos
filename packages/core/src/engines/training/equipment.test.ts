@@ -3,6 +3,8 @@ import {
   equipmentOf,
   learnStep,
   parseRack,
+  rackFor,
+  rackNext,
   rackStep,
   rackText,
   sidesOf,
@@ -68,6 +70,18 @@ describe("an esercizio's facts (target.md §7.4, TR-02)", () => {
       expect(stepFor({ equipment: "dumbbell" }, 35)).toBe(4);
       expect(stepFor({ equipment: "dumbbell", loadStepKg: 2.5 }, 35, rack)).toBe(2.5);
       expect(stepFor({ equipment: "machine" }, 35, rack)).toBe(5);
+    });
+    it("the next dumbbell from the one held, either way; none past its ends (W-222)", () => {
+      expect(rackNext(rack, 10, false)).toBe(9); // never 7,5: the gap above 10
+      expect(rackNext(rack, 10, true)).toBe(12.5);
+      expect(rackNext(rack, 7.5, false)).toBe(7); // a load off the rack: the pair beside it
+      expect(rackNext(rack, 7.5, true)).toBe(8);
+      expect(rackNext(rack, 2, false)).toBeNull();
+      expect(rackNext(rack, 27.5, true)).toBeNull();
+      expect(rackFor({ equipment: "dumbbell" }, rack)).toBe(rack);
+      expect(rackFor({ equipment: "dumbbell", loadStepKg: 2.5 }, rack)).toBeNull();
+      expect(rackFor({ equipment: "barbell" }, rack)).toBeNull();
+      expect(rackFor({ equipment: "dumbbell" }, null)).toBeNull();
     });
   });
 });

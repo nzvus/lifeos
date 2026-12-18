@@ -7,6 +7,7 @@
 import { criterionPart } from "@/i18n/judgements";
 import {
   learnStep,
+  rackFor,
   stepFor,
   type Equipment,
   type Rack,
@@ -69,7 +70,7 @@ export function stepOf(
   history?: readonly { sets: readonly { warmup: boolean; loadKg: string | null }[] }[],
   rack?: Rack | null,
 ): (kg: number) => number {
-  const equipment = e?.equipment ?? (usesDumbbells(name, null) ? "dumbbell" : null);
+  const equipment = equipmentOf(name, e);
   const learntStepKg = history
     ? learnStep(
         history.flatMap((h) =>
@@ -82,6 +83,24 @@ export function stepOf(
   return (kg) =>
     stepFor({ equipment, loadStepKg: e?.loadStepKg ?? null, learntStepKg }, kg, rack);
 }
+
+const equipmentOf = (name: string, e: { equipment: Equipment | null } | undefined) =>
+  e?.equipment ?? (usesDumbbells(name, null) ? "dumbbell" : null);
+
+/** The rack its «− / +» land on (W-222): where `stepOf` steps by his rack, else none. */
+export function rackOf(
+  name: string,
+  e: { equipment: Equipment | null; loadStepKg: number | null } | undefined,
+  rack: Rack | null | undefined,
+): Rack | null {
+  return rackFor({ equipment: equipmentOf(name, e), loadStepKg: e?.loadStepKg }, rack);
+}
+
+/** What the load's «− / +» move by (W-222): its step, or his rack's next pair. */
+export const loadKeys = (e: { stepKg: number; rack?: Rack }) => ({
+  stepKg: e.stepKg,
+  rack: e.rack ?? null,
+});
 
 /** Whether an exercise is done with dumbbells, from its equipment or its name. */
 export function usesDumbbells(name: string, equipment: string | null): boolean {

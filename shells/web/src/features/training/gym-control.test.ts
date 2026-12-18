@@ -146,6 +146,46 @@ describe("Palestra's control (PAT-63, TR-07: over the cube what informs, under i
   });
 });
 
+describe("the load's − / + on his rack (W-222, TR-02, Q-361 (a))", () => {
+  // His 4 Dec: 2–10, 12,5, 14, 15, 17,5, 20, then every 2,5 — kg each.
+  const his = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12.5, 14, 15, 17.5, 20, 22.5, 25, 27.5];
+  const keys = (kg: number | null, rack: readonly number[] | null, perDb = true) => {
+    const put: number[] = [];
+    // the step the page sends today: his rack's gap above the last load (2,5 at 10 kg)
+    const t = stepTiles({
+      timed: false,
+      reps: 10,
+      dur: null,
+      kg,
+      perDb,
+      stepKg: 2.5,
+      rack,
+      put: (_, v) => put.push(v),
+    })[1]!;
+    t.less?.onClick();
+    t.more?.onClick();
+    return t.less ? put : [null, ...put];
+  };
+  it("lands on the next pair his rack has, from the load shown now", () => {
+    expect(keys(10, his)).toEqual([9, 12.5]); // never 7,5 a manubrio
+    expect(keys(8, his)).toEqual([7, 9]);
+    expect(keys(17.5, his)).toEqual([15, 20]);
+    // a rack with 8 and 10 and nothing between: «−» from 10 is 8, «+» from 8 is 10
+    const gap = [2, 4, 6, 8, 10, 12.5];
+    expect(keys(10, gap)).toEqual([8, 12.5]);
+    expect(keys(8, gap)).toEqual([6, 10]);
+    // a load typed off the rack goes to the pair on each side of it
+    expect(keys(7.5, his)).toEqual([7, 8]);
+  });
+  it("on a set typed as the pair's total, the rack's pairs; past its ends, the step", () => {
+    expect(keys(20, his, false)).toEqual([18, 25]);
+    expect(keys(27.5, his)).toEqual([25, 30]);
+    expect(keys(null, his)).toEqual([null, 2]);
+    // no rack: today's step
+    expect(keys(10, null)).toEqual([7.5, 12.5]);
+  });
+});
+
 describe("the ramp, one warm-up at a time (TR-03, Q-112 (a))", () => {
   const one = [{ reps: 3, loadKg: "24" }];
   const two = [

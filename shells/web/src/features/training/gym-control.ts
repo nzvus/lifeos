@@ -11,6 +11,7 @@ import {
   type DockStepTile,
   type LivePart,
 } from "@lifeos/kit";
+import { rackNext, type Rack } from "@lifeos/core/engines/training/equipment";
 import { training } from "@/i18n/training";
 import type { GymExercise, Phase } from "./Gym";
 import { workDone } from "./gym-parts";
@@ -378,8 +379,14 @@ export function stepTiles(s: {
   kg: number | null;
   perDb: boolean;
   stepKg: number;
+  /** His dumbbells, kg each: the load's taps land on them (W-222). */
+  rack?: Rack | null | undefined;
   put: (key: "reps" | "dur" | "kg", value: number) => void;
 }): DockStepTile[] {
+  // on his rack, the next pair from the load shown (a total: the pair's); past its ends, a step
+  const pairs = s.rack?.map((x) => (s.perDb ? x : x * 2)) ?? null;
+  const nextKg = (v: number, by: number) =>
+    (pairs && rackNext(pairs, v, by > 0)) ?? v + by;
   const tile = (
     key: "reps" | "dur" | "kg",
     label: string,
@@ -389,14 +396,16 @@ export function stepTiles(s: {
     least: number,
     /** A typed number's grain: the tap's step, or finer where he types what he lifted. */
     grain = step,
+    /** Where a tap lands: one step away, or the load's next pair (`nextKg`). */
+    next = (v: number, by: number) => v + by,
   ): DockStepTile => ({
     key,
     label,
     shown: value === null ? "—" : shown(value),
-    ...(value !== null && value - step >= least
-      ? { less: { aria: W.less(label), onClick: () => s.put(key, value - step) } }
+    ...(value !== null && next(value, -step) >= least
+      ? { less: { aria: W.less(label), onClick: () => s.put(key, next(value, -step)) } }
       : {}),
-    more: { aria: W.more(label), onClick: () => s.put(key, (value ?? 0) + step) },
+    more: { aria: W.more(label), onClick: () => s.put(key, next(value ?? 0, step)) },
     // typed by hand (W-48): never under its least, on its grain
     typed: {
       value: value === null ? "" : F.input(value, 2),
@@ -421,6 +430,7 @@ export function stepTiles(s: {
       // TR-02 «typed as lifted»: a tap moves one step, a typed load stays what he typed
       // (W-222: on a 2,5 kg step his 8 kg became 7,5)
       0.01,
+      nextKg,
     ),
   ];
 }
