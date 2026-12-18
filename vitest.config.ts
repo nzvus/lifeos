@@ -3,10 +3,11 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  // The same `@/` and `@lifeos/core/` as tsconfig's paths.
+  // The same `@/`, `@lifeos/core/` and `@lifeos/app/` as tsconfig's paths.
   resolve: {
     alias: {
       "@lifeos/core": fileURLToPath(new URL("./packages/core/src", import.meta.url)),
+      "@lifeos/app": fileURLToPath(new URL("./packages/app/src", import.meta.url)),
       "@": fileURLToPath(new URL("./shells/web/src", import.meta.url)),
     },
   },
@@ -14,6 +15,7 @@ export default defineConfig({
     environment: "node",
     include: [
       "packages/core/src/**/*.test.ts",
+      "packages/app/src/**/*.test.ts",
       "shells/web/src/**/*.test.ts",
       "eslint/**/*.test.mjs",
       "scripts/**/*.test.mjs",

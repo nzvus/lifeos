@@ -8,6 +8,7 @@ import { AppWords } from "@/features/shell/AppWords";
 import { AppNav } from "@/features/shell/AppNav";
 import { AppGo } from "@/features/shell/AppGo";
 import { AppTimer } from "@/features/shell/AppTimer";
+import { DeviceStart } from "@lifeos/app/device/DeviceStart";
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
@@ -28,6 +29,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           {/* the waits on this phone, timed and sent as the page hides (DT-64) */}
           <AppTimer />
         </Suspense>
+        {/* his data on this phone, only where the link turned it on (Q-585 (a), DT-60) */}
+        <DeviceStart />
       </AppGo>
     </div>
   );
