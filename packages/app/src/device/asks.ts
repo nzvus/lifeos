@@ -90,6 +90,11 @@ export class Asks {
     this.week = null;
   }
 
+  /** When the asks taken so far have all answered (the store then closes, `worker.ts`). */
+  settled(): Promise<unknown> {
+    return this.queue;
+  }
+
   /** One ask, after the ones before it. */
   answer(ask: Ask): Promise<Answered> {
     const next = this.queue.then(() => this.one(ask));

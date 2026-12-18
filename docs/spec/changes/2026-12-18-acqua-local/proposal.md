@@ -357,6 +357,27 @@ still ran the old worker, which held OPFS's files (slice 7's «second tab»); th
 server's way (1,0–2,3 s each) and nothing was lost; once that tab's worker was gone the store
 opened in 5,1 s. The 7 days of his use start now (count + hash of the tables, 25 Dec).
 
+### The old tab's worker, 19 Dec: the newest page's worker holds the store
+**Built** (`packages/app/src/device/hold.ts`, `worker.ts`, `start.ts`; DT-60): a worker takes the
+origin's Web Lock `lifeos.store` by stealing it, then opens PGlite only once the store's state
+file's handle can be taken and given back (PGlite opens it first, closes it last), 10 s at most,
+else `failed`. A worker whose lock was stolen answers every ask `off`, lets its asks end, its send
+3 s at most, closes PGlite and says `off`; on `failed` or `off` the page ends its worker, answers
+every waiting ask `off` (before: it waited for ever) and takes the server's way until loaded
+again; Oggi's box is the server's at once (`water-local.ts`). **Seen in headless Chromium**
+(`LIFEOS/review/2026-12-19/old-tab/run.json`, the built worker over a static server, no account):
+two tabs — the first says `off` and the second's store opens (885 ms); three tabs — each older one
+says `off`, the newest opens. **The case it cannot fix:** a tab still running a worker built
+before this (no lock, never lets go): the new worker gives up after 10 s with `failed: store held
+after 10000 ms: NoModificationAllowedError` (seen), its page takes the server's way, the old tab
+keeps its store until it is closed; so once, at the deploy of this change. **Decided by Claude
+(yc; each with its undo `git revert` of the commit):** (1) the lock and a probe of the files, not a
+BroadcastChannel handshake: the stolen lock is the «let go» word, the free file the «gone» one, and
+the probe also covers a holder with no lock; (2) the newest page wins, an older tab stays on the
+server's way until reloaded (a tab shown again taking it back would reopen the store, ≈ 1–5 s, at
+each switch); (3) 10 s to wait for the files, 3 s for a send under way (a send cut short is sent
+again by the next worker, stored once). **Not seen:** the signed-in app with two tabs, his S22.
+
 ## Stop
 **Stop A:** passed (above). Before: his letters on Q-585…Q-588. Slices 2 and 3 build without them. **Stop B** is a measure,
 not a photo (no look changes): the tap timed on his S22 against Q-587's line, the box pixel-equal to

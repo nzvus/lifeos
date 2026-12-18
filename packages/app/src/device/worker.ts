@@ -8,6 +8,8 @@
  * (`DEVICE_ENGINE`), kept by the browser (`immutable`), so a deploy of our code alone leaves them
  * on the phone: an open says what each cost over the wire, 0 when the phone kept it
  * (`proposal.md` «Decided by Claude» 6: slice 1's start is met only so).
+ * One worker holds the store, the newest page's (`hold.ts`): a newer one takes the lock, this one
+ * then answers every ask `off`, lets its asks and its send end, closes the store and says `off`.
  */
 import { PGlite } from "@electric-sql/pglite";
 import { OpfsAhpFS } from "@electric-sql/pglite/opfs-ahp";
@@ -16,6 +18,7 @@ import type { Db } from "@lifeos/core/db/db";
 import * as schema from "@lifeos/core/db/schema";
 import { Asks, type Answered, type Ask } from "./asks";
 import { Device, overHttp, type DeviceState } from "./device";
+import { holdStore } from "./hold";
 import { migrateDevice } from "./migrate";
 
 /** The store's folder on the origin's private files. */
@@ -37,6 +40,8 @@ export type FromWorker =
       };
     }
   | { failed: string }
+  /** A newer page's worker took the store: this one closed it, its page takes the server's way. */
+  | { off: "taken" }
   /** The answer to the page's ask number `answer` (`asks.ts`, slice 8). */
   | { answer: number; value: Answered };
 
@@ -52,8 +57,41 @@ addEventListener("message", (e: MessageEvent<ToWorker>) =>
   hear ? hear(e.data) : void early.push(e.data),
 );
 
+/**
+ * Whether the store's files are free: its state file's handle taken and given back (PGlite opens
+ * it first and closes it last). No store yet: free.
+ */
+async function storeFree(): Promise<true | string> {
+  const root = await navigator.storage.getDirectory();
+  const file = await root
+    .getDirectoryHandle(STORE)
+    .then((d) => d.getFileHandle("state.txt"))
+    .catch(() => null);
+  if (!file) return true;
+  try {
+    // a worker's own call (lib «webworker»; the app's types are the DOM's)
+    const sync = file as unknown as {
+      createSyncAccessHandle(): Promise<{ close(): void }>;
+    };
+    (await sync.createSyncAccessHandle()).close();
+    return true;
+  } catch (e) {
+    return String((e as Error)?.name ?? e);
+  }
+}
+
+/** Set once the store is open: closes it when a newer worker takes the lock. */
+let letGo: (() => Promise<void>) | null = null;
+let taken = false;
+const lost = () => {
+  taken = true;
+  void letGo?.();
+};
+
 async function start() {
   const t0 = performance.now();
+  const held = await holdStore({ locks: navigator.locks, free: storeFree, lost });
+  if (!held.ok) return tell({ failed: held.why });
   // his database is ≈ 1.161 files: the default pool of 1.000 handles runs out (ADR-0069, 13 Dec)
   // given to PGlite from the engine's folder: its own look-up is beside its code, renamed each build
   const [pgliteWasmModule, initdbWasmModule, fsBundle] = await Promise.all([
@@ -104,6 +142,18 @@ async function start() {
       );
   };
   early.splice(0).forEach(hear);
+  letGo = async () => {
+    letGo = null;
+    // from now every ask is `off` (the page then takes the server's way); those taken run to the end
+    hear = (m) => void (m !== "show" && tell({ answer: m.ask, value: { off: true } }));
+    await asks.settled();
+    await device.close();
+    await client.close();
+    tell({ off: "taken" });
+    close();
+  };
+  // taken while it opened: let go now
+  if (taken) return letGo();
   await device.kick();
 }
 
