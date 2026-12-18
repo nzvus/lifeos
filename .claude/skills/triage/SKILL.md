@@ -66,10 +66,12 @@ an answer that says more than its letter). Never only the first; in the same com
   same way before it is written, a CI failure's from `gh run view --log-failed`; a cause the
   line itself guesses counts as a claim (1 Dec, W-44; fleet P-050).
 
-Kinds, as before: a **W-nn** under «Ready, in order» (can be done as written), a **Q-nn** under
-«Needs your answer» (one or two questions, options, the recommended one first), or **«Proposed
-differently»** (the aim is good, another way is better: say which and why). Never drop an idea
-silently. An answered item leaves «Needs your answer» in the commit of its answer (memory
+Kinds (fleet P-106, his «yc» in fleet, 18 Dec): a **W-nn** under «Ready, in order» (can be done
+now, as written), under **«Later»** when it waits on a step past ROADMAP «Next», a date, another
+item or a thing he brings (its `**Waits on:**` line says which; never under Ready), or a **Q-nn**
+under «Needs your answer» (one or two questions, options, the recommended one first); an idea whose
+aim is good but another way is better is a question too, the other way its recommended option
+(there is no «Proposed differently»). Never drop an idea silently. An answered item leaves «Needs your answer» in the commit of its answer (memory
 answered-items-leave-needs).
 
 **Closing an item** (it goes under «Done»: the date, the reason, the evidence; never deleted):
@@ -101,7 +103,8 @@ never one question each.
    P-100, his «assicurati di fare refinement anche del backlog, dovrebbe essere compreso nella skill
    di triage?»): every item of the sessions this run touched, and the session table's rows, reread
    whole against the state, each claim checked (a PR looked up, a count run, `git log`): its section
-   still right, its **Left:** true, a step already taken written as done, an ID in the table that is
+   still right (one that waits → «Later» with `**Waits on:**`; a «Later» item whose wait is over →
+   Ready; `backlog-check.py` names both), its **Left:** true, a step already taken written as done, an ID in the table that is
    under «Done» taken out, a question answered elsewhere written in and closed. His words stay word
    for word. The whole file is reread only by `/triage tutto`. Drop it if: three runs in a row it
    changes no item (then weekly), or a sweep finds a stale item in a session a run had touched (then

@@ -6,6 +6,7 @@ inbox = "~/Syncthing/Inbox/lifeos.md"
 handoff = "~/.claude/plans/handoff-lifeos.md"  # fleet P-098: its Stop hook reads it (rewritten, no picked-up mark)
 backlog = "docs/spec/changes/BACKLOG.md"
 queue = "ROADMAP «Now» and the open change (`/autopilot`)"
+steps_from = "ROADMAP.md"  # fleet P-106: backlog-check reads the current steps from its «**Next» paragraph
 # CLAUDE.md word budget, warn only (fleet P-037; scripts/check.py keeps its own line budget)
 claude_md_words = { "CLAUDE.md" = 1500 }
 # setup files fleet watches beyond its defaults (CLAUDE.md, .claude/**, scripts/hooks, scripts/check.py, memory; fleet P-047)
