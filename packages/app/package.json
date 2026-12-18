@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "lifeos's client app (ADR-0070, the rethink's step 6): his data on the device — PGlite on OPFS in a worker running @lifeos/core — its outbox and the sync with the server (DT-66, DT-60). Imported as `@lifeos/app/<path>` through tsconfig's paths (and Vitest's alias), never built; imports core and the kit, never the web shell or Next.",
+  "description": "lifeos's client app (ADR-0070, the rethink's step 6): his data on the device — PGlite on OPFS in a worker running @lifeos/core — its outbox and the sync with the server (DT-66, DT-60). Imported as `@lifeos/app/<path>` through tsconfig's paths (and Vitest's alias), its worker packed apart by esbuild (`scripts/device-worker.mjs`, Q-595 (a)), the rest never built; imports core and the kit, never the web shell or Next.",
   "dependencies": {
     "@lifeos/core": "*"
   }

@@ -9,7 +9,7 @@
  * against the usual: reading 15 days of food for one clue is not worth it.
  */
 import { hasField } from "@lifeos/core/kinds/traits";
-import { criterionPart } from "@/i18n/judgements";
+import { criterionNote } from "@/i18n/judgements";
 import { F, type ProgressData, type BoxEntry } from "@lifeos/kit";
 import { weightTrend } from "./weight-trend";
 import { dayMinute, type DayItem, type FoodTargets } from "@lifeos/core/day";
@@ -24,7 +24,6 @@ import {
   SLEEP,
   WATER,
   WEIGHING,
-  score,
   usualBand,
   type ScoringModel,
 } from "@lifeos/core/engines/judgements";
@@ -46,9 +45,11 @@ import {
   sleepOfDay,
   waterGrown as waterGrownWith,
   waterOf as waterOfWith,
+  waterView as waterViewWith,
   type WaterContext,
   type WaterSay,
 } from "@lifeos/app/day/water";
+import { scoreBox, type ScoreWords } from "@lifeos/app/day/score-box";
 
 // the water's compute and the day's sleep moved to packages/app (Q-589 (a)); read here as before
 export { sleepOfDay };
@@ -186,6 +187,24 @@ const SHORT: Record<string, string> = {
   spread: "distribuzione",
 };
 
+/** A model's words as data (`ScoreWords`): each criterion's name, short name and note. */
+function wordsOf(model: ScoringModel, words: Record<string, string>): ScoreWords {
+  return {
+    parts: Object.fromEntries(
+      model.parts.map((p) => [
+        p.key,
+        {
+          name: words[p.key] ?? p.key,
+          short: SHORT[p.key] ?? words[p.key] ?? p.key,
+          note: criterionNote(model.id, p.key),
+        },
+      ]),
+    ),
+    missing: " (mancano i dati)",
+    how: "/oggi/andamento/come-valutiamo?modello=" + model.id,
+  };
+}
+
 function boxScore(
   model: ScoringModel,
   parts: Readonly<Record<string, number | null>>,
@@ -194,26 +213,7 @@ function boxScore(
   /** Per criterion, his usual range of its score (a history reference's bracket, MOD-43). */
   bands?: Readonly<Record<string, [number, number] | null>>,
 ): BoxEntry["score"] | undefined {
-  const s = score(model, parts, weights?.[model.id]);
-  if (s.value === null) return undefined;
-  return {
-    value: s.value,
-    parts: s.parts.map((p) => {
-      const band = bands?.[p.key];
-      return {
-        ...criterionPart(
-          s.model,
-          p,
-          words[p.key] ?? p.key,
-          SHORT[p.key] ?? words[p.key] ?? p.key,
-        ),
-        ...(band ? { refBand: band } : {}),
-      };
-    }),
-    // a tile's name is short, the missing one's too (his §289: the tiles in one row)
-    missing: s.missing.map((k) => (SHORT[k] ?? words[k] ?? k) + " (mancano i dati)"),
-    how: "/oggi/andamento/come-valutiamo?modello=" + model.id,
-  };
+  return scoreBox(model, parts, wordsOf(model, words), weights, bands);
 }
 
 const yes = (v: unknown) =>
@@ -386,17 +386,17 @@ export function sleepScore(
 }
 
 /** The water's words and its score's tiles (PAT-81), for its compute in packages/app (Q-589 (a)). */
-const WATER_SAY: WaterSay = {
+/** The water's words, as data: the device's worker draws the box with them too (slice 8). */
+export const WATER_SAY: WaterSay = {
   title: "Acqua",
-  trained: (litres, minutes) =>
-    F.signed(litres, "l") + " per " + F.hm(minutes) + " di allenamento",
+  trained: { per: " per ", of: " di allenamento" },
   drunk: "bevuti ",
   left: "Ne mancano",
   past: "Oltre il bisogno",
   week: "la settimana",
   usual: "media",
   initials: ["L", "M", "M", "G", "V", "S", "D"],
-  score: (parts, weights) => boxScore(WATER, parts, WATER_WORDS, weights),
+  score: wordsOf(WATER, WATER_WORDS),
 };
 
 /** The day's water as the boards' box: drunk of the need, the score, the reason for more. */
@@ -413,6 +413,10 @@ export const waterGrown = (
   week: readonly { day: IsoDate; items: readonly DayItem[] }[],
   ctx: ScoreContext,
 ) => waterGrownWith(week, ctx, WATER_SAY);
+
+/** The water box as Oggi draws it (`waterView` in packages/app), the server's page and the device's. */
+export const waterView = (week: Parameters<typeof waterViewWith>[0], ctx: WaterContext) =>
+  waterViewWith(week, ctx, WATER_SAY);
 
 /**
  * A weigh-in as its instrument (his §272–§277; target §8.4 (3), ATT-28/29, VIS-111): shut, the

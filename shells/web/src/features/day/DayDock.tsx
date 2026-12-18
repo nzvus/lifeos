@@ -34,6 +34,7 @@ import { AddThings, type HeldAdd } from "@/features/add/AddThings";
 import { undoOf, type Made } from "@/features/add/things-view";
 import { common } from "@/i18n/common";
 import { add as AW } from "@/i18n/add";
+import { useWaterHere } from "./water-here";
 
 const W = common.dock;
 
@@ -96,6 +97,11 @@ export function DayDock({
   const things = useHeld(add?.things ?? NO_HELD);
   const scores = useHeld(add?.voti ?? NO_HELD);
   const { say, toast } = useToast();
+  // the two glasses write on the device when it holds his data (acqua-local slice 8)
+  const glasses = useWaterHere(day)?.acts ?? {
+    add: actions.addWater,
+    revert: actions.revert,
+  };
   const [busy, setBusy] = useState<string | null>(null);
   const [edit, setEdit] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -295,8 +301,8 @@ export function DayDock({
     busy: busy === DOCK_WATER + ml,
     onTap: () =>
       run(DOCK_WATER + ml, async () => {
-        const made = await actions.addWater(ml);
-        if (made) say(W.water + " · " + F.num(ml, "ml"), undoOf(actions.revert, made));
+        const made = await glasses.add(ml);
+        if (made) say(W.water + " · " + F.num(ml, "ml"), undoOf(glasses.revert, made));
         else say(W.failed);
       }),
   });

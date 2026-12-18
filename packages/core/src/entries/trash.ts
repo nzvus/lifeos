@@ -9,7 +9,7 @@ import type { Db } from "../db/db";
 import { entries } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { call, defineVerb } from "../verbs/door";
-import type { Writer } from "../verbs/writer";
+import type { Change, Writer } from "../verbs/writer";
 import { time } from "./inputs";
 
 /**
@@ -39,8 +39,14 @@ export const trashEntryVerb = defineVerb({
   },
 });
 
-export function trashEntry(db: Db, owner: Owner, id: string): Promise<boolean> {
-  return call(db, owner, trashEntryVerb, { id, at: new Date() });
+export function trashEntry(
+  db: Db,
+  owner: Owner,
+  id: string,
+  /** The rows it wrote are added here (`call`'s `into`): a device's «Annulla» (acqua-local slice 8). */
+  into?: Change[],
+): Promise<boolean> {
+  return call(db, owner, trashEntryVerb, { id, at: new Date() }, into);
 }
 
 /** «Togli i previsti»: of these entries, those still planned go to the trash; answers which did. */

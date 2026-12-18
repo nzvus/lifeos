@@ -11,6 +11,7 @@ import { entries } from "../db/schema";
 import { instantAt, localParts, type DayClock, type IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 import { call, defineVerb } from "../verbs/door";
+import type { Change } from "../verbs/writer";
 import { dayClock, time } from "./inputs";
 import { stateAt, TIMING_DEFAULTS } from "./timing";
 
@@ -101,9 +102,11 @@ export async function setEntryTime(
   minute: number | null,
   clock: DayClock,
   now: Date = new Date(),
+  /** The rows it wrote are added here (`call`'s `into`): a device's «Annulla» (acqua-local slice 8). */
+  into?: Change[],
 ): Promise<number | null | undefined> {
   if (minute !== null && !wallMinute(minute)) return undefined;
-  return call(db, owner, setEntryTimeVerb, { id, minute, clock, now });
+  return call(db, owner, setEntryTimeVerb, { id, minute, clock, now }, into);
 }
 
 /**

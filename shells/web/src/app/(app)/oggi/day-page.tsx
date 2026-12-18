@@ -74,8 +74,8 @@ import {
   nightOf,
   sleepOfDay,
   sleepScore,
-  waterOf,
-  waterGrown,
+  waterView,
+  WATER_SAY,
   sleepGrown,
   type ScoreContext,
 } from "@/features/day/score";
@@ -470,8 +470,6 @@ export async function DayPage({
   // Each meal its own box, a role's meals one after the other (his §205: «se ci sono altri pasti
   // sempre a cena questa cosa semplicemente si ripete»); no group box any more.
   const rows = timedRows;
-  const drinks = items.filter((i) => waterPart(i) && i.status === "done");
-  const lastDrink = Math.max(-1, ...drinks.map((i) => i.minute ?? -1));
   // what the day judges its lines with: the add and the brands judged the same (Q-291 (a))
   const judge = { targets, micros, estimates: kinds, valueRef, weights: known.weights };
   // the dock (PAT-99) and the add it is, shut (Q-265 (a)); what is done for the day leaves it
@@ -500,45 +498,28 @@ export async function DayPage({
   const heldFoods = await held(dayFoods);
   // the brands and packs of the foods on this day's lines: each line's drop-down (Q-238 (a))
   const brands = await readDayBrands(db, owner, date, items, choices, judge);
-  // the water's value is its instrument, grown into the week's glasses when open (§276)
-  const waterAt =
-    date <= today && food
-      ? waterGrown(
-          days.map((d) => ({
-            day: d.day,
-            items: d.day === date ? items : [...d.timed, ...d.untimed],
-          })),
-          sctx,
-        )
-      : null;
-  const waterNow = waterOf(items, sctx);
-  const waterEntry = waterNow.box;
+  // the water's value is its instrument, grown into the week's glasses when open (§276); the
+  // same view the device draws when it holds his data (acqua-local slice 8)
+  const waterNow = date <= today && food ? waterView(days, sctx) : null;
   // how many times each «assunzione» was taken on this day, against his usual (Q-96 (a))
   const takenToday = takenOn(items);
-  const water =
-    date <= today && food
-      ? {
-          entry: waterAt
-            ? (({ strip: _s, pills: _p, ...e }) => ({ ...e, gauge: waterAt.gauge }))(
-                waterEntry,
-              )
-            : waterEntry,
-          grown: waterAt?.at ?? null,
-          minute: lastDrink >= 0 ? lastDrink : (nowMinute ?? 12 * 60),
-          drinks: drinks.map((i) => ({
-            id: i.id,
-            time: i.minute !== null ? F.time(i.minute) : "—",
-            ml: Math.round(Number(i.values["ml"] ?? 0)),
-          })),
-          add: addWater.bind(null, date),
-          setMl: setDrinkMl,
-          remove: removeEntry,
-          // a drink's time, «Annulla» of its removal, its hours (Q-511 (a))
-          setTime,
-          revert: revertChange,
-          band: entryBand,
-        }
-      : null;
+  const water = waterNow
+    ? {
+        day: date,
+        say: WATER_SAY,
+        entry: waterNow.entry,
+        grown: waterNow.grown,
+        minute: waterNow.minute,
+        drinks: waterNow.drinks,
+        add: addWater.bind(null, date),
+        setMl: setDrinkMl,
+        remove: removeEntry,
+        // a drink's time, «Annulla» of its removal, its hours (Q-511 (a))
+        setTime,
+        revert: revertChange,
+        band: entryBand,
+      }
+    : null;
   const planned = fromPlan.filter((r) => area === "oggi" || areaOfFam(r.fam) === area);
   const todayStep = (plans.get(date)?.cycles ?? []).find(
     (c) => !c.rest && !c.skipped,
@@ -707,7 +688,7 @@ export async function DayPage({
             row={dockLeft(dockWhole, {
               taken: takenToday,
               usual: usualADay(intakeDays ?? []),
-              water: water ? { drunk: waterNow.drunk, need: waterNow.need } : null,
+              water: waterNow ? { drunk: waterNow.drunk, need: waterNow.need } : null,
             })}
             whole={dockWhole}
             all={intakes}

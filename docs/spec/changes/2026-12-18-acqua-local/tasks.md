@@ -148,15 +148,28 @@ PR, never auto-merged, applied on his «migrate»; code reading it merges after,
    write wins on both, emptied first it does not —; a key answered `conflict`); taken out alone, the
    conflict guard turns 2 red, the store before the reset check 1. Shortcut: a load of an export
    landing between «since» and the store lets the batch in after it (the load takes no owner's lock).
-7. [ ] **decided (Q-585 (a), Q-586 (a)).** `packages/app`: the worker (PGlite on OPFS, `initialPoolSize: 2500`,
+7. [x] **decided (Q-585 (a), Q-586 (a), Q-595 (a)).** `packages/app`: the worker (PGlite on OPFS, `initialPoolSize: 2500`,
    the repo's migrations, the first load; the engine's two files, 16 MB, served so the phone keeps
    them and an open pulls 0 bytes — slice 1's start is met only so, `proposal.md` «Decided by Claude» 6), the device's id, the outbox written in the door's
    transaction, the send loop (at once after a write, again online and on show), the switch Q-585
    names. Tests citing DT-66, DT-60: the worker's logic on PGlite in memory; the web build.
-   **Not mounted since run 11 (18 Dec night):** `DeviceStart` is out of the signed-in layout until Q-595 is
-   built — the store cannot open, and its mount alone cost every signed-in page +1,4 KB, the Elenco
-   pages +26 KB; without it 33 of 37 pages are byte-equal to main (4 are +28 B, the gym's typed
-   load). Undo: the two lines back in `(app)/layout.tsx`. What follows is the slice as built:
+   **Built whole 18 Dec night (Q-595 (a), run 12):** the worker packed apart from the pages by
+   esbuild 0.28.2 (`scripts/device-worker.mjs`, run before `next dev` and `next build` by the root's
+   and `shells/web`'s scripts — Vercel runs the latter; esbuild declared in `shells/web/package.json`,
+   the lock one line, nothing downloaded) into `shells/web/public/device/` (gitignored, rebuilt each
+   time): `w/` the worker and its chunks named by their bytes, `e-<hash>/` the engine's three files
+   named by theirs and handed to PGlite by the worker (`pgliteWasmModule`, `initdbWasmModule`,
+   `fsBundle`), so a deploy of our code alone leaves the engine on the phone; all `immutable`
+   (`next.config.ts` `headers()`); the worker's address reaches `start.ts` through next.config's
+   `env` (`.device-worker.json`; none, as in a bare `next build`: no worker). `DeviceStart` mounted
+   again. Seen in Chromium on `next start` (local PGlite, the preview account;
+   `LIFEOS/review/2026-12-18/acqua-local/slice7/a/`): the first open with `?locale=si` — the engine
+   pulled (9,84 MB over the wire), the store open in 1,60 s, the first load, a sync, `synced`; the
+   second — the engine's three files and the worker's three 0 B over the wire, the store open in
+   294 ms, a sync, `synced`, no load; the switch off on 6 signed-in pages: no worker, no file of
+   `/device/`, no call to `/api/sync*`. The script each page loads against main: +589 B (+257 B
+   sent) on every signed-in page (32 of 32 built, 6 of 6 in Chromium), the 5 others equal
+   (`cmp.txt`). The record of the slice before Q-595 (a):
    Places: (a) nothing drawn: the signed-in layout mounts `DeviceStart` (draws nothing); with the
    switch off (every browser until `?locale=si` is opened on it; `?locale=no` turns it off) no
    worker starts; on, the worker opens the store, loads, syncs, and its state is `deviceState()`,
@@ -217,10 +230,62 @@ PR, never auto-merged, applied on his «migrate»; code reading it merges after,
    Not built: the screen's use (slice 8); a different person signing in on the same phone (his
    rows are by owner, the old ones stay); the snapshot under a concurrent write is argued, not
    tested (PGlite has one connection). On his S22: not measured, slice 9.
-8. [ ] **decided (Q-588 (a): the box at once, the day's voto and the strip after the sync).** Oggi's water box and the dock's water chips from the device when the switch
+8. [x] **decided (Q-588 (a): the box at once, the day's voto and the strip after the sync).** Oggi's water box and the dock's water chips from the device when the switch
    is on: +250, +500, a drink's ml, time and removal, «Annulla» (proposal «Decided here» 1); the
    server's page refreshed after the sync. Tests citing FD-73, PAT-99, PAT-21; the box pixel-equal
    to today's at 360 (memory pixel-compare-before-after; no new look, Q-578 (a)); `verify`.
+   **Built 18 Dec night (run 12).** Places: (a) drawn on Oggi only: `WaterRow` (the box, its
+   drinks' steppers, clock and bin) and `DayDock`'s two glasses, through one hook
+   (`features/day/water-here.ts` `useWaterHere`): switch off, the server's `Water` and actions as
+   before; on, once the worker answered for the day, the box's data (entry, glasses, minute,
+   drinks) and its writes from the device (`water-local.ts`); `band` (a drink's hours) stays the
+   server's read; the dock's row (which chips are left), the day's voto and the week's strip come
+   from the server's page, refreshed (`router.refresh`) when the device says `synced` with an
+   empty outbox after a write (Q-588 (a)); (b) Q-588 (a), Q-585 (a), Q-578 (a), «Decided here»
+   1, 3, 4, none changed; Q-594 (a)'s «da inviare» mark not drawn (a look never approved: the
+   report's Q draft); (c) nothing leaves his screen; (d) no page, route or action added: the
+   worker answers the page's asks (`packages/app/src/device/asks.ts`, `worker.ts` `ToWorker`,
+   `start.ts` `ask`, `heard`), each write by the server's own verbs (`logThing` water,
+   `setEntryNum`, `setEntryTime`, `trashEntry` — both now take `call`'s `into` —, `revert`) and
+   answering the box drawn again there, so one answer draws a tap. **The box computed in the
+   worker:** a first build computed it on the page (`import()` of `score.ts`) and Turbopack
+   re-chunked the pages around it: +23.745 B on the Elenco and object pages, switch off; so the
+   words went as data (run 11's note): `WaterSay.trained` a template, `WaterSay.score` the water
+   model's `ScoreWords` (`packages/app/src/day/score-box.ts` `scoreBox`, moved from `score.ts`'s
+   `boxScore`, which now builds the words and calls it for the weigh-in and the night too);
+   `waterView` (the box as Oggi draws it) moved to `packages/app/src/day/water.ts`, `day-page.tsx`
+   uses it and hands the words over (`Water.say`, `Water.day`); the worker takes the kit's
+   `format.ts` alone (an esbuild alias). The device's «Annulla» token begins `device:`
+   (`device/token.ts`), its rows in the worker's memory. A word sent before the store is open
+   waits for it (`worker.ts` `early`). Seen in Chromium on `next start`
+   (`LIFEOS/review/2026-12-18/acqua-local/slice8/`, `on.mjs`, `on.json`): his 18 Dec export, the
+   page's clock 13 Dec 21:00, `/oggi/2026-12-12?locale=si`: the first open 8,4–8,9 s (the engine
+   pulled and his whole load), then the box drawn by the device; 20 taps (5 on the dock's glass,
+   15 on the box's +250): tap → box redrawn median 34–55 ms (max 44–77), the write in the worker
+   median 5,6–17,9 ms (max 10,7–22,4), its read and draw 27–35 ms, over three runs (a first run,
+   before the write was timed apart: 66 ms, max 87) — Q-587 (a)'s line (≤ 100 ms drawn, ≤ 50 ms the write) met on this PC, his S22
+   is slice 9; «Annulla» put the box back (6,8 → 6,5 L); a second browser, switch off, saw
+   6,5 L from the server (the 21 taps and the revert synced) and its own +250 went by the old
+   server action (520 ms), and reached the device when it was shown again (6,8 L); the switch-on
+   page called 0 server actions, 24 sync posts, 1 load, 22 page refreshes. Photos 360 × 705:
+   switch off, HEAD against this build, 9 photos, 0 px on the first after build and a 32 px band
+   on the second; switch on against off, the shut box and the dock 0 px, the same band — where the
+   fixed dock sits over the crop: the box's DOM shut and open byte-equal on and off (`dom.json`),
+   the band differs between two runs of one build too (`pixels.txt`; 8a saw it on HEAD twice).
+   The script each page loads, switch off, against HEAD (`js-*.json`, 37 pages built; `bytes-*.json`,
+   6 in Chromium): +437 B (+184 sent) on every signed-in page (`start.ts`), +1.864 B (+811) on
+   Oggi, the 5 others equal; no worker, no `/device/` file, no `/api/sync*` call; Oggi's page
+   carries the words once more (`Water.say`: 1.056 B of JSON, 560 gzip). The worker 1.267.267 →
+   1.397.437 B (the verbs and the box's compute). `ui-check` at 390 and 320 on the two days
+   (`ui-ui-*.txt`): no change to compare (the DOM equal). Tests: `app/api/sync/water.db.test.ts`
+   (4: off before the load; +250 and +500 drawn from the answer, other amounts and a day to come
+   refused, on the server after the sync with the same box there — FD-73, PAT-99; ml, time and
+   removal reach the server; «Annulla» of each write exact and once, a token not the device's
+   refused, both databases equal after — PAT-21); each of three guards taken out alone turns one
+   red (a day to come, the two amounts, off before the load). **Not built:** the «da inviare»
+   mark (Q draft); a drink's hours (`band`) for a drink only on the device answer none; the
+   device's undo tokens die with the worker (a reload: «Annulla» answers false). **Not seen:** his
+   S22 (slice 9); `next dev` (the worker is built by the same script).
    - 8a [x] **decided (Q-589 (a)).** The water box's compute moved from `features/day/score.ts` to
      `packages/app/src/day/water.ts`: `waterOf`, `waterGrown` (each now taking `WaterSay`, the words
      and the score's tiles from the shell, PAT-81), the day's sleep they read (`sleepOfDay`,

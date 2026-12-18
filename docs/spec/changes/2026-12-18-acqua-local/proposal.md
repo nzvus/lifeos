@@ -130,7 +130,7 @@ the phone's store, in today's look.
 ## Floors (floors.md; the target: the tap at its bound, 1.062 ms → under 100 ms, tenfold and more)
 | Case | Bound, for any design | Before | Now | Gap |
 |---|---|---|---|---|
-| A water tap on Oggi, his S22, until the box is drawn | argued from P1 a drink is safe once stored on the device, with its outbox row, in one statement (a CTE, as `beacon-write` P2); P2 only pieces that read water are computed again (`tap-changed` P2); P3 nothing crosses the network before the box answers. So: one local statement (a single insert 5,65 ms on OPFS in a worker, his S22, 13 Dec; in his own Chrome, 18 Dec: the tap's three rows as one statement 3,8–4,6 ms median, 80 taps, the slowest 13,6) + the box's compute and paint (not measured) | 1.062 ms median, 36,9 KB (premise 7) | the same | open: this change |
+| A water tap on Oggi, his S22, until the box is drawn | argued from P1 a drink is safe once stored on the device, with its outbox row, in one statement (a CTE, as `beacon-write` P2); P2 only pieces that read water are computed again (`tap-changed` P2); P3 nothing crosses the network before the box answers. So: one local statement (a single insert 5,65 ms on OPFS in a worker, his S22, 13 Dec; in his own Chrome, 18 Dec: the tap's three rows as one statement 3,8–4,6 ms median, 80 taps, the slowest 13,6) + the box's compute and paint (not measured) | 1.062 ms median, 36,9 KB (premise 7) | on this PC, Chromium, the switch on (slice 8, 20 taps × 3 runs): drawn 34–55 ms median (max 44–77), the write 5,6–17,9 ms in the worker; his S22 not measured | open: slice 9 on his S22 |
 | The tap's statements | P1 as above; P2 a tap at now is done whatever the slack (`statusAt` with the start at now's minute) and water has one field, so neither `lastOf` nor `readTiming` is needed. So: 1 | 9 + the page's redraw (premise 2) | the same | open: on the device 8 + 1 outbox row (slice 7); the next cuts named: `lastOf` for a one-field kind, `readTiming` read twice |
 | «Annulla» of a tap | as the tap: one statement (the two rows out, the outbox row in) | not measured | — | open |
 | The sync of one tap | P1 the server must know who sends: one read of the session; P2 the rows and their log stored in one statement; P3 the device lacks only what changed elsewhere since its mark. So: 2 statements, ≈ 1 KB sent (water's token 964 characters, review §1), 0 B back when nothing changed | no sync | `core`'s side (slice 5, PGlite): stored 5 statements (BEGIN, the list's row, 2 upserts, COMMIT), 1,78 ms, 733 B sent; «since» 1 statement, 50 B back when nothing changed; the route (slice 6, `route:/api/sync`): 7 statements with the session's read, 742 B sent, 127 B back, 2,84 ms; a pull with nothing new 2, 89 B back | open: the list's row, the rows and «since» in one statement (a CTE); the answer's empty fields, 204 when nothing changed |
@@ -310,6 +310,14 @@ probably cannot open the store (OPFS handles are exclusive; not seen); Chromium'
 read 1.043 MB after the first open and 72 MB after the second (not explained: slice 9 on his S22);
 the load is one gzip body, 0,8 MB against Vercel's 4,5; another person signing in on the same phone
 is not built; a test's title still says «Q-594 open».
+
+## His words, 18 Dec night, run 12 (chat, verbatim, whole)
+«Q-595 a, Q-596 a, ap yc»
+**Read as (Claude):** (1) Q-595 (a): the store's code packed apart by esbuild, declared in
+`package.json`, `DeviceStart` mounted again, then slice 8; (2) Q-596 (a): only 16 Dec's «Alzate
+laterali» become 8 a manubrio, tried on a copy, one command for him; (3) «ap yc»: the run goes on
+without him, the handoff's READ FIRST 2 to 4.
+**Decided by Claude, run 12 (each with its undo):** in BACKLOG «Decided by Claude», § «run 12».
 
 ## Stop
 **Stop A:** passed (above). Before: his letters on Q-585…Q-588. Slices 2 and 3 build without them. **Stop B** is a measure,

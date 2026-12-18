@@ -1,6 +1,7 @@
 /**
  * next.config.ts — lifeos's web shell (shells/web). Kept short, each option with its reason.
  */
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { loadEnvConfig } from "@next/env";
 import type { NextConfig } from "next";
@@ -14,7 +15,19 @@ const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 // On Vercel there is no .env file: the reload keeps the process's own environment.
 loadEnvConfig(ROOT, process.env.NODE_ENV !== "production", undefined, true);
 
+// The device's worker, built apart by `scripts/device-worker.mjs` before `next dev` and `next
+// build` (Q-595 (a)): its address, given to `start.ts`; none (a bare `next build`) = no worker.
+function deviceWorker(): string {
+  try {
+    const file = new URL(".device-worker.json", import.meta.url);
+    return (JSON.parse(readFileSync(file, "utf8")) as { worker: string }).worker;
+  } catch {
+    return "";
+  }
+}
+
 const config: NextConfig = {
+  env: { LIFEOS_DEVICE_WORKER: deviceWorker() },
   // Postgres drivers stay plain Node modules: pg's optional native bindings,
   // and PGlite's WASM and data files, which a bundle would break.
   serverExternalPackages: ["pg", "@electric-sql/pglite"],
@@ -28,6 +41,16 @@ const config: NextConfig = {
   agentRules: false,
   // The dev badge sits on the NavBar's first place on a phone: off.
   devIndicators: false,
+  // The device's files are named by their bytes (`scripts/device-worker.mjs`): kept for good,
+  // so an open on the phone pulls 0 B of the engine (proposal «Decided by Claude» 6).
+  async headers() {
+    return [
+      {
+        source: "/device/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+    ];
+  },
   // Map D (ADR-0059): the old places are Today's tabs now; links and bookmarks keep working.
   async redirects() {
     return [

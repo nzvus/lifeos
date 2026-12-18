@@ -47,6 +47,8 @@ CFG = {
     "ignore_dirs": {".git", "node_modules", "dist", "build", "target", "out",
                     ".venv", "venv", "__pycache__", ".next", ".idea",
                     ".vscode", "vendor", "coverage"},
+    # built output under a source folder, never committed (.gitignore): the device's worker
+    "ignore_paths": ("shells/web/public/device",),
     # placeholder patterns that must not survive in filled-in root docs
     "placeholder_res": [re.compile(r"<[a-z][^<>\n]{2,60}>"),   # <name — ...>
                         re.compile(r"\[TEMPLATE\]")],
@@ -95,6 +97,8 @@ def task_slices(path):
 def walk(root: Path):
     for p in sorted(root.rglob("*")):
         if any(part in CFG["ignore_dirs"] for part in p.parts):
+            continue
+        if p.relative_to(root).as_posix().startswith(CFG["ignore_paths"]):
             continue
         if p.is_file():
             yield p

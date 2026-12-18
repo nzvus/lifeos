@@ -9,6 +9,8 @@
  * too, no page (Q-511 (a), W-42).
  */
 import { planBox } from "@/features/box/plan";
+import { useWaterHere } from "./water-here";
+import type { WaterSay } from "@lifeos/app/day/water";
 import { undoOf, type Made } from "@/features/add/things-view";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import {
@@ -22,6 +24,10 @@ import {
 } from "@lifeos/kit";
 
 export type Water = {
+  /** Its day: the device draws it for this day when the switch is on (`water-here.ts`). */
+  day: string;
+  /** The box's words, handed to the device's worker so it draws the same box (slice 8). */
+  say: WaterSay;
   entry: BoxEntry;
   /** Its value's tile grown when open: the week's glasses (§276); null: the box as before. */
   grown?: ProgressData | null;
@@ -208,7 +214,7 @@ export function useDrinkSteps(
 }
 
 export function WaterRow({
-  water,
+  water: fromServer,
   mode = "compact",
   onRail,
   rail = true,
@@ -219,6 +225,9 @@ export function WaterRow({
   /** Off at the top of the day (P4, visual.md §5): no time rail there. */
   rail?: boolean;
 }) {
+  // the device's box and writes when it holds his data (acqua-local slice 8), else the page's
+  const here = useWaterHere(fromServer.day, fromServer.say);
+  const water: Water = here ? { ...fromServer, ...here.view, ...here.acts } : fromServer;
   const { say, toast } = useToast();
   const { busy, steps } = useWaterSteps(water.add, water.revert, say);
   const stepped = useDrinkSteps(water.drinks, water.setMl, water, say);
