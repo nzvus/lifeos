@@ -4,6 +4,7 @@
  * measure's number (`MeasureNumber`) and a box's title (`HoldHead`, his §241 (e)).
  */
 import { useState, type FocusEvent, type KeyboardEvent } from "react";
+import { holdDown } from "./hold";
 
 /**
  * What leaving a field does with its text: nothing when it is the text it opened with (`opened`:
@@ -63,6 +64,14 @@ export function useFieldSave<T>({
       if (e.key === "Enter") void commit(e.currentTarget.value);
       if (e.key === "Escape") shut();
     },
-    onBlur: (e: FocusEvent<HTMLInputElement>) => void commit(e.currentTarget.value),
+    onBlur: (e: FocusEvent<HTMLInputElement>) => {
+      // the hold that opened it still has its finger down: the focus was taken, not left (`hold.ts`)
+      if (holdDown()) {
+        const el = e.currentTarget;
+        requestAnimationFrame(() => el.isConnected && el.focus());
+        return;
+      }
+      void commit(e.currentTarget.value);
+    },
   };
 }

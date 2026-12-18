@@ -65,9 +65,7 @@ export function CubeKeys({
                 ...hold.on(p.key),
               }
             : {})}
-          onClick={() => {
-            if (!hold.wasHeld()) pick(p.key);
-          }}
+          onClick={() => pick(p.key)}
         >
           <i aria-hidden="true" />
           {p.name}
