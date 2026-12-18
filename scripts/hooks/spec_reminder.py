@@ -73,6 +73,8 @@ SETTLED = re.compile(r"his answer|his word|taken|took|refused|answered|withdrawn
 _ID = r"Q-\d+(?:\s*(?:…|\.\.\.|–|,)\s*Q-\d+)*"
 _HEAD = re.compile(r"^\s*- \*\*(" + _ID + r")\*\* — \d+ \w+")
 _TAKEN = re.compile(r"(" + _ID + r")(?: \([a-z]\))?")
+_OPT = r"(?:\s*\([A-Za-z0-9]+\))?"
+_LEAD = re.compile(r"\s*((?:" + _ID + ")" + _OPT + r"(?:\s*,\s*(?:" + _ID + ")" + _OPT + ")*)")
 
 
 def _ids(group: str) -> set[str]:
@@ -96,8 +98,11 @@ _archived = [l for f in _done_files for l in f.read_text(encoding="utf-8").split
 for _l in backlog + _props + _archived:
     _m = MARK.search(_l)
     if _m:
-        for _g in _TAKEN.findall(_m.group(1)):
-            _settled |= _ids(_g)
+        # only the list that opens the mark (RULES_LOG 18 Dec: «**Answered 18 Dec:** Q-574 (a) —
+        # … by Q-576 …» settled Q-576 and Q-577, open; Q-559 the same way): as check.py's SETTLES
+        _lead = _LEAD.match(_m.group(1))
+        if _lead:
+            _settled |= _ids(_lead.group(1))
 _old = section(backlog, "Done") + _archived
 for _l in _old:
     _m = _HEAD.match(_l)
