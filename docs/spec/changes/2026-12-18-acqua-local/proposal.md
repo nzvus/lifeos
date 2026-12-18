@@ -130,7 +130,7 @@ the phone's store, in today's look.
 ## Floors (floors.md; the target: the tap at its bound, 1.062 ms → under 100 ms, tenfold and more)
 | Case | Bound, for any design | Before | Now | Gap |
 |---|---|---|---|---|
-| A water tap on Oggi, his S22, until the box is drawn | argued from P1 a drink is safe once stored on the device, with its outbox row, in one statement (a CTE, as `beacon-write` P2); P2 only pieces that read water are computed again (`tap-changed` P2); P3 nothing crosses the network before the box answers. So: one local statement (a single insert 5,65 ms on OPFS in a worker, his S22, 13 Dec) + the box's compute and paint (not measured) | 1.062 ms median, 36,9 KB (premise 7) | the same | open: this change |
+| A water tap on Oggi, his S22, until the box is drawn | argued from P1 a drink is safe once stored on the device, with its outbox row, in one statement (a CTE, as `beacon-write` P2); P2 only pieces that read water are computed again (`tap-changed` P2); P3 nothing crosses the network before the box answers. So: one local statement (a single insert 5,65 ms on OPFS in a worker, his S22, 13 Dec; in his own Chrome, 18 Dec: the tap's three rows as one statement 3,8–4,6 ms median, 80 taps, the slowest 13,6) + the box's compute and paint (not measured) | 1.062 ms median, 36,9 KB (premise 7) | the same | open: this change |
 | The tap's statements | P1 as above; P2 a tap at now is done whatever the slack (`statusAt` with the start at now's minute) and water has one field, so neither `lastOf` nor `readTiming` is needed. So: 1 | 9 + the page's redraw (premise 2) | the same | open: on the device 8 + 1 outbox row (slice 7); the next cuts named: `lastOf` for a one-field kind, `readTiming` read twice |
 | «Annulla» of a tap | as the tap: one statement (the two rows out, the outbox row in) | not measured | — | open |
 | The sync of one tap | P1 the server must know who sends: one read of the session; P2 the rows and their log stored in one statement; P3 the device lacks only what changed elsewhere since its mark. So: 2 statements, ≈ 1 KB sent (water's token 964 characters, review §1), 0 B back when nothing changed | no sync | — | open |
@@ -201,6 +201,49 @@ guide-him-read-the-meaning).
 **What «yc» does not cover here (CLAUDE.md rule 1):** applying the migration of slice 4 (his
 «migrate», after he has read its three lines of SQL); slices 1 and 9, which are his phone.
 **Decided by Claude, run 8 (each with its undo):** in § «Run 8» of BACKLOG «Decided by Claude».
+
+## His words, 18 Dec evening (run 9; chat, dictated, verbatim, whole)
+«Ok, procediamo. Your call upi gone. Senti, ho attivato il debug wireless perché abbiamo agito così
+l'ultima volta, quindi il dispositivo, il desktop è già connesso al telefono, quindi possiamo Credo tu
+possa andare. Non so se le VPN, quella da telefono e quella da desktop, impediscano il collegamento,
+ma la rete Wi-Fi è la stessa, quindi credo di no. E inoltre sono entrambi dallo stesso profilo
+NordVPN.»
+**Read as (Claude):** (1) «telefono collegato», over «Wireless debugging» as on 13 Dec, not the cable:
+slice 1 runs now; (2) «your call» and he is away: `ap`, the run goes on without him; (3) the VPNs: no
+change asked — the phone answered `adb` at once (`192.168.0.36`, the same Wi-Fi), nothing was touched.
+
+### Slice 1 on his S22, 18 Dec: 4 of 4 lines met, the start only with the engine's files kept on the phone
+His S22 (SM-S901B, Android 16), his own Chrome 159.0.8154.107, over «Wireless debugging»; the 13 Dec
+trial page (PGlite in a worker on `opfs-ahp://`, his local database's dump: 2.085 voci, 26.982 line
+values); logs and the driver in `~/Projects/LIFEOS/review/2026-12-18/acqua-local/phone-chrome/`
+(`s22-*.log`, `s22-summary.txt`).
+
+| Line (ADR-0069; Q-587 (a) for the tap) | Seen | Met |
+|---|---|---|
+| A start ≤ 1 s, the engine's files kept by the phone's browser | 581–805 ms, median 628 (27 starts, each after Chrome was stopped by force; 0 over 1 s) | yes |
+| The same, the files pulled from this PC at every open | 884–2.698 ms, median 1.019 (21 starts, 15 over 1 s): 16 MB over the debugging link each time, 650–880 ms of the open (6 opens timed file by file) | no |
+| A write ≤ 50 ms | 2,51 ms each (50 inserts) | yes |
+| 0 saved rows lost in 12 hard kills while writing | 0 (17.310 saved rows; the store was 46–206 rows ahead of the last id the page heard) | yes |
+| 0 failed opens | 0 of 12 (607–805 ms) | yes |
+| A water tap's own write ≤ 50 ms: a voce, its ml, an outbox row holding both | as one statement: medians 3,8–4,6 ms, the slowest 13,6 (80 taps, 0 over 50); in a transaction of three statements: medians 6,6–16,6 ms, 1 of 80 over 50 (105 ms) | yes as one statement |
+
+Also seen: the first load once 5,4 s to open + 2,2 s to fetch the 18,1 MB dump from the PC; an
+Oggi-sized read (4 statements, 331 rows) 16–22 ms with the files kept, 29–39 without; storage 4–10 MB
+shown by the browser; `persisted()` false (as ADR-0069 says of a worker). The trial's store was taken
+off the phone after (`clean`: 1 folder removed, 0 MB left), the port forwards removed.
+
+**What it means, plain:** the phone's own Chrome holds his data and writes a drink in a few
+milliseconds, and loses nothing when Chrome is killed mid-write. The path goes on (Q-571 (a)).
+**Decided by Claude (yc; each with its undo):**
+6. **The start is judged with the engine's files kept on the phone**, as the 13 Dec trial app held
+   them in its APK: an installed app never pulls them at an open. So slice 7 must serve the engine's
+   two files (`pglite.wasm` 10,1 MB, `pglite.data` 6,3 MB) so that the phone keeps them — a hashed
+   static file with `immutable`, as Next serves `/_next/static` — and check at an open that they came
+   from the phone (0 bytes over the wire); an open that had to pull them is over the line. Undo:
+   judge the start by the second row (not met) and stop the path.
+7. **The tap's write is built as one statement where the door allows** (the bound's own shape, floors
+   row 1); the three-statement transaction is under the line at its median, with one slow tap in 80.
+   Undo: none needed — both are measured again in slice 9 on the real box.
 
 ## Stop
 **Stop A:** passed (above). Before: his letters on Q-585…Q-588. Slices 2 and 3 build without them. **Stop B** is a measure,

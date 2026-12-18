@@ -78,6 +78,13 @@ cache, an update and a restart of the phone (**trial 2 passed**, 13 Dec; the fir
 1,21 s, then 0,74–0,77 s). A's store is OPFS in a worker, never
 IndexedDB; the start has 31 ms of room, so the app's shell must not add to it.
 
+**Trial 1 in his phone's own Chrome, 18 Dec (acqua slice 1, Q-585 (a)): 4 of 4 lines met** (change
+`2026-12-18-acqua-local`, proposal «Slice 1 on his S22»): the same page and store in Chrome 159, not
+the web view — a start 581–805 ms (27 starts) once the browser keeps the engine's 16 MB itself,
+884–2.698 ms (21 starts, 15 over the line) when each open pulls them over the network; a write
+2,5 ms; 0 rows lost and 0 failed opens in 12 hard kills. In a browser the start's room is the
+engine's files being on the device.
+
 ## Consequences
 - The refactor's target shape is fixed by this: `core` takes its database and identity as arguments
   (it does), every action is a `core` function with a typed input that both shells bind, a screen
