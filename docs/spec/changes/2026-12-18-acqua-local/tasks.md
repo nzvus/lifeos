@@ -303,3 +303,4 @@ PR, never auto-merged, applied on his «migrate»; code reading it merges after,
    counted equal. The floors rows of `proposal.md` written with their numbers; go to step 5 and the
    rest of step 6, or stop the path (Q-571 (a)).
    **Run 18 Dec night (his «ok»):** the write met (15,0 ms median, max 28,2); drawn 100,2 ms median, 10 of 20 over 100 (proposal «Slice 9 on his S22»); every tap undone, 2,3 L before and after on both sides. Stopped: Q-598.
+   **Again after Q-598 (a), the same night:** drawn 72,4 ms median, max 97,8, 0 of 20 over 100; the write 16,8, max 38,7 — **met**. Left: the 7 days (25 Dec), then step 5. Seen: an old tab's worker holds the store after a deploy (the page falls back to the server, nothing lost).
