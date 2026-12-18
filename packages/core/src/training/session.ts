@@ -14,7 +14,7 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { isoDay } from "../kinds/recurrence";
 import { time } from "../entries/inputs";
 import { call, defineVerb } from "../verbs/door";
-import type { Writer } from "../verbs/writer";
+import type { Change, Writer } from "../verbs/writer";
 import { liveEntry } from "./write";
 
 /** One number of an entry, made or replaced (`entry_values`' key: entry and field). */
@@ -81,8 +81,10 @@ export function startSession(
     routineId: string | null;
     exerciseIds: readonly string[];
   },
+  /** The rows it wrote are added here (`call`'s `into`). */
+  into?: Change[],
 ): Promise<string> {
-  return call(db, owner, startSessionVerb, p);
+  return call(db, owner, startSessionVerb, p, into);
 }
 
 /** Adds an exercise at the end of a live session; its entry id, or null. */

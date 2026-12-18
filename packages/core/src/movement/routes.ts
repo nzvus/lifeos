@@ -18,6 +18,7 @@ import { z } from "zod";
 import { time } from "../entries/inputs";
 import { isoDay } from "../kinds/recurrence";
 import { call, defineVerb } from "../verbs/door";
+import type { Change } from "../verbs/writer";
 
 export const MODES = ["walk", "run", "bike", "bus", "train", "car", "mixed"] as const;
 export type Mode = (typeof MODES)[number];
@@ -289,13 +290,21 @@ export function logTrip(
   minutes: number,
   /** Planned on a day to come (Q-440 (a)). */
   status: "done" | "planned" = "done",
+  /** The rows it wrote are added here (`call`'s `into`). */
+  into?: Change[],
 ): Promise<string> {
   const { id, mode, distanceKm, walkingM } = route;
-  return call(db, owner, logTripVerb, {
-    route: { id, mode, distanceKm, walkingM },
-    day,
-    end,
-    minutes,
-    status,
-  });
+  return call(
+    db,
+    owner,
+    logTripVerb,
+    {
+      route: { id, mode, distanceKm, walkingM },
+      day,
+      end,
+      minutes,
+      status,
+    },
+    into,
+  );
 }

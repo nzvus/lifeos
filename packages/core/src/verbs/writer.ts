@@ -26,7 +26,7 @@ export const TABLES: Map<string, OwnedTable> = new Map(
 );
 
 /** The table's primary key, as its columns' keys in the row Drizzle answers. */
-function keyOf(table: OwnedTable): string[] {
+export function keyOf(table: OwnedTable): string[] {
   const cols = Object.entries(getTableColumns(table));
   const single = cols.filter(([, c]) => c.primary).map(([k]) => k);
   if (single.length) return single;
@@ -231,10 +231,21 @@ export type Reverted = { ok: true } | { ok: false; refused: "changed" };
  * row is no longer as the change left it, or when an added row has a row under it (by a foreign
  * key) that the changes do not name — a later write, which the delete would take with it by the
  * cascade (Q-572 (a)).
+ *
+ * It writes through a Writer, so its own rows are recorded as any verb's: `into` gets them
+ * once it commits — a device's «Annulla» reaches the server as any write (PAT-24, ADR-0070
+ * amended 18 Dec), and reverting them puts the change back.
  */
-export async function revert(db: Db, owner: Owner, changes: Change[]): Promise<Reverted> {
+export async function revert(
+  db: Db,
+  owner: Owner,
+  changes: Change[],
+  into?: Change[],
+): Promise<Reverted> {
   try {
-    await revertIn(db, owner, changes);
+    // the revert first: `into?.push(…)` would skip its argument when no list is given
+    const wrote = await revertIn(db, owner, changes);
+    into?.push(...wrote);
     return { ok: true };
   } catch (e) {
     if (e instanceof Changed) return { ok: false, refused: "changed" };
@@ -264,7 +275,7 @@ async function hasUnder(
   return false;
 }
 
-function revertIn(db: Db, owner: Owner, changes: Change[]): Promise<void> {
+function revertIn(db: Db, owner: Owner, changes: Change[]): Promise<Change[]> {
   // every row the changes leave: each is checked as left before the transaction ends
   const named = new Set(
     changes.flatMap((c) => {
@@ -274,6 +285,7 @@ function revertIn(db: Db, owner: Owner, changes: Change[]): Promise<void> {
   );
   return db.transaction(async (tx) => {
     const t = tx as unknown as Db;
+    const w = new Writer(t, owner);
     for (const c of [...changes].reverse()) {
       const table = TABLES.get(c.table);
       if (!table) throw new Error(`revert: ${c.table} is not an owned table`);
@@ -291,18 +303,15 @@ function revertIn(db: Db, owner: Owner, changes: Change[]): Promise<void> {
       const gone = c.after.filter((row) => !was.has(keyText(keys, row)));
       if (gone.length && (await hasUnder(t, owner, table, gone, named)))
         throw new Changed();
-      for (const row of gone)
-        await t.delete(table).where(and(ownedBy(table, owner), byKey(table, row)));
+      for (const row of gone) await w.drop(table, byKey(table, row));
       const added = new Set(c.after.map((r) => keyText(keys, r)));
       for (const row of c.before) {
         if (row["userId"] !== owner.id) throw new Error("revert: a row of another owner");
         if (added.has(keyText(keys, row)))
-          await t
-            .update(table)
-            .set(row as never)
-            .where(and(ownedBy(table, owner), byKey(table, row)));
-        else await t.insert(table).values(row as never);
+          await w.change(table, byKey(table, row), row as never);
+        else await w.add(table, [row as never]);
       }
     }
+    return w.changes;
   });
 }

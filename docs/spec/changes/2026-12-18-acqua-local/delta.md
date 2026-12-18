@@ -1,0 +1,63 @@
+# Delta — 2026-12-18-acqua-local
+
+Written at stop A for his word; merged into the spec at the archive, each line as its slice builds.
+Under Q-586 (b) DT-66's «what changed since its mark» reads «the weeks the water box reads, again
+whole»; the rest holds under every option.
+
+## ADDED
+
+- **DT-66** (domains/data.md, Z2; ADR-0070 amended 18 Dec, Q-570 (a)) **A device's writes reach the
+  server as the rows they changed.** WHEN a verb runs on a device THEN the rows it changed, before
+  and after, are added to the device's outbox in the same transaction, under the device's id and a
+  change id; WHEN the device is online THEN it sends its outbox in order and keeps each change until
+  the server says it is stored; WHEN the sync route gets a batch THEN it checks the session's owner
+  owns every row and every table, stores the rows (an «after» set by its key, a «before» with no
+  «after» removed) in one transaction, and a change id it already stored changes nothing; the later
+  arrival wins; WHEN a device asks with its mark THEN it gets what changed on the server since, and a
+  new mark. WHEN a device and the server have seen the same changes THEN their tables are equal, row
+  for row (the random-input test: losses, repeats, reorders; ADR-0069 trial 4). [ADR-0070; Q-570
+  (a), Q-571 (a)] Today: not built; this change builds it for the water box's writes on his S22.
+
+## MODIFIED
+
+- **PAT-24** (patterns.md §2, Z3; ADR-0070 amended 18 Dec) Every write of `core` is a verb run by the
+  one door, `run(db, owner, verb, input, { id })` in `core/verbs/door.ts`: its input parsed by the
+  verb's schema (refused `invalid`; an object's fields from its registry declaration), one
+  transaction, the rows written only through the door's `Writer` (scoped by `ownedBy`, ADR-0057), the
+  answer carrying its value and the rows it changed, before and after — **on a device, those rows are
+  the outbox's row (DT-66)**; its `command` (`{ verb, input, id }`) is kept with no reader until step
+  6 whole says if one needs it. `act(db, owner, verb, type, id, payload)` — create, startFrom,
+  variant, edit, merge, archive, restore, trash, delete, saveAs — is one verb of the door. «Annulla»
+  is one undo for every verb (Q-544 (a)): `revert` puts those rows back, last change first, refused
+  when one changed since or when a later write put a row under one it would delete (Q-572 (a)),
+  **and answers the rows it wrote, so a device's «Annulla» reaches the server as any write**; no
+  inverse per verb, merge included (still confirmed first, PAT-73); a screen of the server gets them
+  sealed (`verbs/undo.ts`, one «Annulla» action), a device keeps them in memory. No per-feature
+  archive/delete/merge actions. WHEN a function of `core` writes a row THEN it does so as a verb
+  through the door, the export loader apart (`account/load-file.ts`: it replaces the whole account,
+  its undo the dump, ADR-0003). The phone's timings (OBJ-87, DT-64) are a verb too (Q-552 (a)): their
+  beacon's 4 statements against its bound of 2 are his choice (`floors.json` `route:/api/tempi`).
+  **The door knows each type's actions:** `core/verbs/table.ts` holds each type of the registry (and
+  each keyless ORCA object) × each action — log, confirm, unconfirm, skip, change, startFrom, saveAs,
+  toLibrary, merge, archive, restore, delete — with the door verbs that do it, read from the
+  registry's declarations; WHEN a place draws a type's actions THEN it reads them there (steps 7–9);
+  WHEN a verb is added THEN its row is (`table.test.ts`). [n03, audit README §2; ADR-0070; change
+  `2026-12-15-write-door`; Q-570 (a)] Today: the door as before; `revert` writes through a `Writer`
+  and hands its own rows to the list it is given (`verbs/writer.ts` `revert(db, owner, changes,
+  into)`), `things/log.ts` collects its verbs' rows by `call`'s `into` (`verbs/door.ts`), not
+  `undo.ts`'s async storage — so `door.ts`, `writer.ts` and `log.ts` import no Node module
+  (`verbs/door-graph.test.ts`), and the rows of random verbs, reverts and reverts of reverts
+  rebuild the same tables on a second database (`verbs/rows.db.test.ts`; slice 2, 18 Dec). The
+  outbox: not built (slice 7).
+- **DT-60** (domains/data.md §7, Z2; ADR-0070) His data lives on each device he uses — PGlite on OPFS
+  in a worker, the browser and the phone — and on the server, the copy of record dumped daily
+  (DT-34); every verb writes locally and its rows reach the server by one sync route (DT-66). One
+  owner; the invites table stays, several users not now (x12). Logic in a framework-free `core/`,
+  feature slices without cross-slice imports, engines free of Drizzle, all lint-enforced. [PLAT-06,
+  ADR-0001, ADR-0002, ADR-0069, ADR-0070, Q-533 (a), Q-570 (a)] Today: not built — the app is online
+  first with no user data on the device; this change builds the water box's writes on his S22 only
+  (Q-585), the rest is step 6 whole.
+
+## REMOVED
+
+None.

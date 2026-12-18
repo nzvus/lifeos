@@ -17,6 +17,7 @@ import { entries, entryLines, entryLineValues, entryValues } from "../db/schema"
 import { ownedBy, type Owner } from "../identity/owner";
 import type { IsoDate } from "../engines/time";
 import { call, defineVerb } from "../verbs/door";
+import type { Change } from "../verbs/writer";
 import { NOTE_MAX, type CheckedEntry } from "./check";
 import { readTiming } from "../account/timing";
 import { checkedEntry } from "./inputs";
@@ -94,13 +95,15 @@ export async function createEntry(
   owner: Owner,
   e: CheckedEntry,
   now: Date = new Date(),
+  /** The rows it wrote are added here (`call`'s `into`). */
+  into?: Change[],
 ): Promise<string> {
   // An entry a ritmo writes (blockId) keeps its planned: only what he typed takes its state from
   // the time.
   const status = e.blockId
     ? e.status
     : statusAt(e.status, e.startAt, now, (await readTiming(db, owner)).slackMin);
-  return call(db, owner, createEntryVerb, { ...e, status });
+  return call(db, owner, createEntryVerb, { ...e, status }, into);
 }
 
 /**

@@ -15,7 +15,8 @@
  * pinned at the row's left, the one on with the changing edge; a tap picks and the row comes
  * back, where it was. No drop-down, nothing above or below moves (R1).
  */
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useAway } from "./away";
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { FieldOption } from "./Field";
 import { useHold } from "./hold";
 import { MeasureNumber } from "./MeasureNumber";
@@ -121,14 +122,7 @@ export function FactRow({ facts, label }: { facts: readonly Fact[]; label: strin
     if (was.current) (cur ?? pin)?.focus({ preventScroll: true });
   }, [on]);
   // a tap outside the row shuts it unchanged
-  useEffect(() => {
-    if (!on) return;
-    const out = (e: PointerEvent) => {
-      if (box.current && !box.current.contains(e.target as Node)) setChoosing(null);
-    };
-    document.addEventListener("pointerdown", out);
-    return () => document.removeEventListener("pointerdown", out);
-  }, [on]);
+  useAway(box, on ? () => setChoosing(null) : undefined);
   if (facts.length === 0) return null;
   const open = facts.find((f) => f.key === about)?.about;
   const openChoices = (key: string) => {

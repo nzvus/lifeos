@@ -14,7 +14,8 @@
  * own changes: his 5 Dec night, Q-411); it shuts with its line — never after a pick, never on a tap
  * outside (the line stays lit while he tries the choices and looks at the bars).
  */
-import { useEffect, useRef, useState } from "react";
+import { useAway } from "./away";
+import { useRef, useState } from "react";
 import { RowScore } from "./Box";
 import { collect, type Way } from "./collection";
 import { pickSort } from "./Collection";
@@ -110,14 +111,7 @@ export function ChoiceList({
   const keys = !row && sorts.length > 1 ? sorts : [];
   const box = useRef<HTMLDivElement>(null);
   // a tap outside shuts it unchanged
-  useEffect(() => {
-    if (row) return;
-    const out = (e: PointerEvent) => {
-      if (box.current && !box.current.contains(e.target as Node)) onShut();
-    };
-    document.addEventListener("pointerdown", out);
-    return () => document.removeEventListener("pointerdown", out);
-  }, [onShut, row]);
+  useAway(box, row ? undefined : onShut);
   const pick = async (v: string) => {
     if (busy) return;
     // a line's row stays open after a pick, to try another (Q-411); its line's name shuts it

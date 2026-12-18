@@ -11,7 +11,7 @@ import { entries, entryValues } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
 import { call, defineVerb } from "../verbs/door";
-import type { Writer } from "../verbs/writer";
+import type { Change, Writer } from "../verbs/writer";
 
 /** A live entry's type, its row locked for the change that follows; undefined when not his. */
 export async function lockedKind(db: Db, owner: Owner, id: string) {
@@ -114,10 +114,12 @@ export async function setEntryNum(
   id: string,
   field: string,
   value: number | null,
+  /** The rows it wrote are added here (`call`'s `into`). */
+  into?: Change[],
 ): Promise<number | null | undefined> {
   // not a number (NaN, ∞): nothing changes, as before the door (the verb refuses it)
   if (value !== null && !Number.isFinite(value)) return undefined;
-  return call(db, owner, setEntryNumVerb, { id, field, value });
+  return call(db, owner, setEntryNumVerb, { id, field, value }, into);
 }
 
 /**

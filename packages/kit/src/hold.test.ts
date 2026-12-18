@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { holdActed, holdDown, holdPress, holdReset } from "./hold";
+import { holdActed, holdDown, holdOf, holdPress, holdReset } from "./hold";
 
 /** The document's capture listeners, as `hold.ts` wires them; an event says what was done to it. */
 const on: Record<string, ((e: Event) => void)[]> = {};
@@ -53,6 +53,21 @@ describe("the one long press (PAT-13; Q-582 (a), W-216)", () => {
     expect(holdDown()).toBe(true);
     send("pointerup");
     expect(holdDown()).toBe(false);
+  });
+
+  it("each hold has its own number while its finger is down: a field knows the hold that opened it", () => {
+    expect(holdOf()).toBe(0);
+    holdPress({ pointerType: "touch" });
+    holdActed();
+    const first = holdOf();
+    expect(first).toBeGreaterThan(0);
+    send("pointerup");
+    expect(holdOf()).toBe(0);
+    // another piece held while the first hold's field is still open: not the first's hold
+    send("pointerdown");
+    holdActed();
+    expect(holdOf()).not.toBe(first);
+    expect(holdOf()).toBeGreaterThan(0);
   });
 
   it("the next touch, or a key, is a new press", () => {

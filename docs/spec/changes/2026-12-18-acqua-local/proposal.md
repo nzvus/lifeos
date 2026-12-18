@@ -1,0 +1,192 @@
+# Change 2026-12-18-acqua-local — steps 6 and 7 for acqua alone, end to end on his S22
+
+**Status:** opened 18 Dec by his «ap» (the run's job: «open and plan»), up to **stop A**. Nothing is
+built, no spec line outside this folder changes, no data is written, no migration.
+**Zoom:** Z2 (where his data lives and how it reaches the server: `domains/data.md` DT-60, ADR-0070),
+with one Z3 line (PAT-24: what the outbox holds). No look changes (Q-578 (a): «acqua's tap keeps
+today's look»).
+**ORCA cells:** none. The outbox and the server's list of changes are a queue of rows already in his
+tables, not a thing he logs, reuses or sees (as a per-day cache, DT-14). Read, not changed: OBJ-81
+«acqua del giorno» (MOD-65, FD-72), whose box this slice draws.
+**Premises checked:** § below, each with its file and line or its count.
+
+## Why (his words, with their place)
+- ROADMAP «Now», «Next», written on his «ap yc» of 18 Dec (Q-571 (a)): «steps 6 and 7 for one job
+  only — acqua — end to end on his S22, before step 5 whole: the local store, the outbox, the sync,
+  the tap on Oggi; the read door grows only by what that slice reads. The path stops there if the
+  tap is not near its bound or the two databases do not stay equal.»
+- W-187, his 13 Dec (BACKLOG line 969): «E ovviamente sarebbe molto più responsiva e veloce.»
+- Q-578 (a), his «yc go on» of 18 Dec: «the moves first … then acqua's steps 6 and 7 as planned (no
+  new look)»; «acqua's tap keeps today's look, so nothing in it is redone». The moves are done.
+- The review of 17 Dec, §3 option B: «acqua, his 163 voci a month, the smallest token (964) — the
+  local store, the outbox, the sync, the tap on Oggi, timed on his S22 … If the tap is not near the
+  bound (5,7 ms a write, measured 13 Dec) or the two databases do not stay equal, the path stops
+  there with little lost.»
+
+## Reading list (read for this plan)
+Whole: `product.md`, `model.md`, `domains/data.md`; `patterns.md` §1, §2, §6–§9 (PAT-24, PAT-21,
+PAT-60, PAT-63, PAT-74, PAT-99); `domains/food.md` §8 (FD-70…73); ADR-0069, ADR-0070 with «Amended
+18 Dec»; the review of 17 Dec (§1–§6); the rethink's proposal «Phase 2's hands» to «Why this order»;
+`.claude/rules/floors.md`, `smallest-change.md`, `spec.md`; the change `2026-12-13-send-changed`
+(proposal head and «Not in this change», tasks 2 and 7); BACKLOG Q-570…Q-578, W-187 «Trial 1 again,
+on OPFS»; `scripts/floors.json` (bounds, the rows `addWater`, `waterAndBack`, `/oggi/[[...day]]`,
+`/api/tempi`). Code: `packages/core/src/verbs/door.ts`, `writer.ts`, `undo.ts`;
+`core/things/log.ts`; `core/entries/write.ts` (`createEntryVerb`, `createEntry`), `entries/lines.ts`;
+`core/kinds/entry-types.ts` (water); `core/db/schema/facts.ts`, `columns.ts`, `account.ts`;
+`core/account/timing.ts`, `core/day/read.ts` `readClock`; `shells/web/src/app/(app)/oggi/[[...day]]/actions.ts`
+(`addWater`, `logHere`, `logged`), `oggi/day-page.tsx` (the water's data, lines 470–545, 715–735),
+`features/day/WaterRow.tsx`, `features/day/score.ts` (`waterOf`, `waterGrown`),
+`features/day/DayDock.tsx`, `core/account/dock-row.ts`; `app/_server/owner.ts`, `clock.ts`; the trial
+app `~/Projects/LIFEOS/review/2026-12-13/refactor/phone-trial/` (`www/worker.js`, `phone.mjs`).
+Not read whole: the trial app's bundled PGlite; `patterns.md` §3–§5 (lists, numbers: no line of
+theirs moves); `domains/body.md`, `training.md`, `plan.md` (no formula moves).
+
+## The lines it rests on (quoted)
+- ADR-0070, Amended 18 Dec (Q-570 (a)): «every verb writes on the device and adds **the rows it
+  changed, as the door recorded them (before and after)**, to the outbox in the same transaction; the
+  route stores those rows on Neon after checking each is the owner's (a device + change id makes a
+  repeat harmless) and answers what changed since the device's mark.» «Not decided here: the
+  `command` each verb still answers (0 readers, finding 7) stays until step 6 says whether anything
+  reads it.»
+- ADR-0070 Consequences: «New: `packages/app`, the worker, the outbox table, the sync route, the first
+  load, a contract test run on both databases»; Decision: «the sync's random-input test gives equal
+  databases under losses, repeats and reorders»; Tripwire: «a write he made is not on the server a
+  day later, once».
+- ADR-0069: «A's store is OPFS in a worker, never IndexedDB; the start has 31 ms of room, so the app's
+  shell must not add to it»; trial 1 on OPFS: «a write 5,65 ms (50 inserts …)», «his database is
+  1.161 files, the default pool of 1.000 handles runs out (`initialPoolSize: 2500`)»; «`persist()`
+  cannot be asked from a worker, `persisted()` says false». Open: «sign-in from the web view» (trial 3).
+- The rethink's row 6: «reached at one route only, his old pages unchanged»; row 7: «the tap timed on
+  his phone (floors: a write 5,7 ms + the redraw)».
+- PAT-24: «the answer carrying its value, its command (`{ verb, input, id }`, the outbox's row from
+  step 6) and the rows it changed, before and after» — out of date since Q-570 (a): `delta.md`.
+- DT-32: «Code that needs a column merges after its migration is applied»; ADR-0003/0004: applied to
+  production only by the human-triggered `migrate` job, after a dump.
+- FD-73: «Water … shows as an intake (same row and door, +250 / +500)»; PAT-99: the water is two
+  chips, 250 and 500 ml; PAT-21: «the last change is reverted exactly».
+- Memory door-in-client-bundle (15 Dec): «verbs/door.ts is in client bundles; a node: import there
+  broke next build».
+
+## Premises checked
+1. **The door records rows before and after:** yes — `Writer.note` pushes `{ table, before, after }`
+   (`packages/core/src/verbs/writer.ts:101`); `add` notes `[]` → rows (`:122`), `change` both sides in
+   one statement (`:157`), `drop` rows → `[]` (`:173`), `put` (`:221`); `run` answers them
+   (`door.ts:71`).
+2. **What one water tap writes:** `addWater` → `logHere` → `logThing` → `logKind` → `write` →
+   `createEntry` (`oggi/[[...day]]/actions.ts:334`; `core/things/log.ts`; `core/entries/write.ts:92`).
+   The verb `createEntry` adds **one `entries` row and one `entry_values` row** (`ml`) and no line
+   (`writeLines` returns at 0 lines, `entries/lines.ts:29`), in one transaction (not `once`):
+   BEGIN, 2 INSERT, COMMIT. Before it, from the code, not measured: the session (`app/_server/owner.ts`),
+   `readClock` (1, `core/day/read.ts:90`), `lastOf` (2, `log.ts`), `readTiming` (1,
+   `core/account/timing.ts:14`, which `readClock` already read). The entry's id comes from the
+   database (`write.ts:71`, no given id): fine under Q-570 (a), the row travels with its id.
+3. **What the water box reads:** `waterOf` and `waterGrown` (`shells/web/src/features/day/score.ts:432`,
+   `:540`): the day's done water voci (minute, ml), the day's sessions (duration, intensity, end), the
+   night and bed from the sleep pieces (`ctx.nights`, 8 days before to the day after), `sex`, the
+   score weights, the clock, now; open, the same for each day of the week (the glasses). The day's
+   voto and the week strip read water too (`day-page.tsx:407` `keptScores`). The dock reads no water
+   amount: `water={!!water}`, a chip calls `addWater` (`DayDock.tsx:80`, `:89`).
+4. **The water tap cannot run in a browser as it is (found):** `core/things/log.ts:46` imports
+   `recorded` from `verbs/undo.ts`, which imports `node:async_hooks` and `node:crypto` (`undo.ts:11–12`).
+5. **A device's «Annulla» would not reach an outbox (found):** `revertIn` writes with `t.delete`,
+   `t.update`, `t.insert` (`writer.ts:294–304`), not through a Writer: it records no change.
+6. **His use, counted** (export `lifeos-2026-12-18.json`): 238 water voci, 167 from 18 Nov to 17 Dec
+   (the review said 163 on its own window); 27 since the timings began (13 Dec).
+7. **Today's tap on his phone:** 6 phone taps on `/oggi` matched to a water voce made inside the tap's
+   wait — median **1.062 ms** (702–2.369), 36,9 KB; the computer's 14: 1.075 ms, 52,4 KB
+   (`~/Projects/LIFEOS/review/2026-12-18/acqua-local/water-taps.py`, `water-taps.txt`). A lead: a tap row
+   names no action, and the phone's clock and the server's may differ.
+8. **The 5,7 ms bound is a different write:** the trial's write is one single-row insert into a test
+   table, no transaction (`phone-trial/www/worker.js`, step `write`). A water tap is two rows in a
+   transaction plus an outbox row: its bound is argued again below, and measured in slice 1.
+9. **Wrong in the brief:** the trial app is not in `refactor/phone-trial/` in the repo but in
+   `~/Projects/LIFEOS/review/2026-12-13/refactor/phone-trial/`; and «PAT-24 still owes "a row added
+   under it"» is already written (`patterns.md:85`, e1586584).
+10. **Stale-job check:** `.claude/rules/design.md` «Current»: Oggi is current; no open W-nn in BACKLOG
+    says the water box or the dock is to be redone whole (grep `acqua`, `water`, `WaterRow`).
+11. **New words:** «outbox» and «sync» are ADR-0070's code words; no screen word is added.
+
+## What (the plan, as slices; `tasks.md` holds them with their tests)
+The app on his S22 holds his data in PGlite on OPFS in a worker; the water box's writes run the same
+`core` verbs there, each adding the rows it changed to the outbox in the same transaction; the outbox
+goes to one route, which checks each row is his and stores it on Neon; the device asks what changed
+since its mark. Oggi stays the server's page; only the water box (and its dock chips) is drawn from
+the phone's store, in today's look.
+
+**Decided here (yc: implied by the decisions above; each with its undo):**
+1. **Every write of the water box and of the dock's water chips goes local**, not only +250/+500
+   (`setDrinkMl`, the drink's time, its removal, «Annulla»): a drink made on the phone could
+   otherwise be edited on the server before it gets there. Undo: slice 8 binds only the two adds.
+2. **The server checks the owner only; the later arrival wins** (Q-570 (a)'s words: «after checking
+   each is the owner's»). A drink changed on both machines before a sync keeps the later one. Undo: a
+   «before equals the server's row» check in slice 5.
+3. **A device's «Annulla» reverts the rows it holds in memory, unsealed** (the device is his; review
+   finding 4). The server keeps sealing its own. Undo: seal them too.
+4. **A drink not yet on the server is drawn like any other** (no new look, Q-578 (a)); PAT-63's «da
+   inviare» is the word if he asks to see it.
+5. **The two slices that need no pick come first** (slices 2, 3): both are needed by every option.
+
+## Floors (floors.md; the target: the tap at its bound, 1.062 ms → under 100 ms, tenfold and more)
+| Case | Bound, for any design | Before | Now | Gap |
+|---|---|---|---|---|
+| A water tap on Oggi, his S22, until the box is drawn | argued from P1 a drink is safe once stored on the device, with its outbox row, in one statement (a CTE, as `beacon-write` P2); P2 only pieces that read water are computed again (`tap-changed` P2); P3 nothing crosses the network before the box answers. So: one local statement (a single insert 5,65 ms on OPFS in a worker, his S22, 13 Dec) + the box's compute and paint (not measured) | 1.062 ms median, 36,9 KB (premise 7) | the same | open: this change |
+| The tap's statements | P1 as above; P2 a tap at now is done whatever the slack (`statusAt` with the start at now's minute) and water has one field, so neither `lastOf` nor `readTiming` is needed. So: 1 | 9 + the page's redraw (premise 2) | the same | open: on the device 8 + 1 outbox row (slice 7); the next cuts named: `lastOf` for a one-field kind, `readTiming` read twice |
+| «Annulla» of a tap | as the tap: one statement (the two rows out, the outbox row in) | not measured | — | open |
+| The sync of one tap | P1 the server must know who sends: one read of the session; P2 the rows and their log stored in one statement; P3 the device lacks only what changed elsewhere since its mark. So: 2 statements, ≈ 1 KB sent (water's token 964 characters, review §1), 0 B back when nothing changed | no sync | — | open |
+| A device's first load (Q-586 (a) only) | P1 the device lacks all his rows, once: his rows compressed (his export 9,6 MB as JSON, 18 Dec) | 4,9 s from a dump inside the trial app (13 Dec; not over the network) | — | open |
+| The two sides equal | no bound: a property (floors.md 6) — the random-input test (losses, repeats, reorders) and a count of his own days | — | — | his pass line: Q-587 |
+
+## Not in this change
+Step 5 whole (the 79 `read…`); any other type, page or action on the device; the server's Oggi
+switched off; the Capacitor shell, sign-in in the web view, Health Connect (step 11); a conflict
+between two devices beyond «the later wins»; what the `command` answer becomes (ADR-0070 leaves it to
+step 6: no reader appears in this slice, so it stays as it is); the cuts the floors table names; the
+22 writes outside the door (`plans/`) and the export loader in the server's list of changes (the
+device holds no Piano table it draws).
+
+## Questions (drafts; one thing each; the boss places them in BACKLOG, renumbered if taken)
+- **Q-585 · On your S22, where does acqua run from the phone's own store?** *(rule 1: deployment.
+  **Rests on:** ADR-0069's trials ran in the Capacitor web view (WebView 158), not in Chrome; trial 3
+  (sign-in in the web view) never ran; step 0 passed in desktop Chrome; 150 of your phone's taps on
+  `/oggi` since 13 Dec were in the web app (`timings`, export 18 Dec))*
+  - **(a) recommended:** in the lifeos web app you use now (Chrome), turned on for the phone only by
+    a link you open once on it (kept on the phone, off by the same link); the computer stays as today.
+    First, a 10-minute check on your phone: the 13 Dec trial page in Chrome, the same four lines.
+  - (b) in the trial app (Capacitor): sign-in in the web view first (trial 3), installed by cable.
+  - (c) in every browser you sign in on, phone and computer at once.
+  - Answer «Q-585 a/b/c». Undo: another letter before slice 7; after it, the link turns it off.
+- **Q-586 · What the phone holds, and how it hears of what you log on the computer.** *(rule 1: a
+  migration. **Rests on:** premise 3 (the box reads water, sessions, sleep, settings); `entry_values`
+  has no date column and an «Annulla» deletes rows (`schema/facts.ts:121`, `writer.ts:294`), so «what
+  changed since» cannot be read from the tables themselves; the trial's first load 4,9 s)*
+  - **(a) recommended:** all your data, loaded once; the server keeps a list of the changes each
+    write made (one new table, written by the door in the same transaction; the phone's outbox is the
+    same table) and answers the phone what is new on it. One migration, its own PR, applied only on
+    your «migrate». This is step 6's own shape: nothing is redone when the rest moves.
+  - (b) only the weeks the water box reads, read again whole from the server at each sync: no
+    migration now; redone at step 6 whole.
+  - Answer «Q-586 a» or «b». Undo: before «migrate», nothing applied; after, the table is dropped by
+    another migration (it holds no data of yours that is not in your tables).
+- **Q-587 · When does the trial pass?** Fixed before it runs, as ADR-0069's lines were. *(rule 1: the
+  path's stop. **Rests on:** ADR-0069's pass lines; the 5,65 ms write; today's 1.062 ms (premise 7);
+  ADR-0070's tripwire)*
+  - **(a) recommended:** the box drawn ≤ 100 ms after the tap (median of 20 taps; 0,1 s is where a
+    response still reads as instant), its write ≤ 50 ms; and equal: the random-input test green, then
+    after 7 days of your use the phone's rows and the server's the same for every table it holds (count
+    and a hash each), every tap on the server within a day.
+  - (b) stricter: the box drawn within one frame (≤ 16 ms).
+  - (c) looser: ≤ 300 ms, three times faster than today.
+  - Answer «Q-587 a/b/c». Undo: another letter before slice 9 runs.
+- **Q-588 · After a water tap, what changes at once?** *(rule 1: what the slice draws. **Rests on:**
+  premise 3: the box reads the week's water, sessions and sleep; the day's voto reads the whole day)*
+  - **(a) recommended:** the water box at once (its litres, fill, voto, the week's glasses); the
+    day's voto and the week's strip a moment later, from the server after the sync (about a second,
+    as every tap today).
+  - (b) the box and every piece that reads water at once: the day's whole read and scores move to
+    the phone too — the larger part of step 7 for Oggi.
+  - Answer «Q-588 a» or «b». Undo: (b) is a later slice on top of (a).
+
+## Stop
+**Stop A:** his letters on Q-585…Q-588. Slices 2 and 3 build without them. **Stop B** is a measure,
+not a photo (no look changes): the tap timed on his S22 against Q-587's line, the box pixel-equal to
+today's, the 7 days' count. The path stops there if either fails (Q-571 (a)).

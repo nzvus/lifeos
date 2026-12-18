@@ -14,9 +14,10 @@
  * type (PAT-81): words and callbacks come from the caller.
  */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useAway } from "./away";
 import { useFieldSave } from "./field-save";
 import { F } from "./format";
-import { useHold } from "./hold";
+import { holdDown, useHold } from "./hold";
 import { useNaming } from "./ListHead";
 import { Glyph } from "./Glyph";
 import { MeasureNumber } from "./MeasureNumber";
@@ -87,13 +88,40 @@ export const variantTile = (x: Pick<VariantTile, TileOwn>): VariantTile => ({
 function Held({
   tint,
   still,
+  onAway,
   children,
 }: {
   tint: string | undefined;
   still: boolean;
+  /** A tap elsewhere shuts the frame, unless its field is being typed in (leaving it saves). */
+  onAway: () => void;
   children: ReactNode;
 }) {
   const box = useRef<HTMLSpanElement>(null);
+  // Only shown (Q-583 (a)): while the finger of the hold that opened it is still down, nothing in
+  // the frame can take the focus. Just before its own long press a phone puts the focus on what
+  // is under the finger — here the name's field, and the keyboard rose (his S22, fourth try, 3 of
+  // 4); or the bin, and the frame then counted as typed in.
+  const [pressed, setPressed] = useState(() => !still && holdDown());
+  useEffect(() => {
+    if (!pressed) return;
+    const lifted = () => setPressed(false);
+    document.addEventListener("pointerup", lifted, true);
+    document.addEventListener("pointercancel", lifted, true);
+    return () => {
+      document.removeEventListener("pointerup", lifted, true);
+      document.removeEventListener("pointercancel", lifted, true);
+    };
+  }, [pressed]);
+  useAway(
+    box,
+    still
+      ? undefined
+      : () => {
+          const at = document.activeElement;
+          if (!(at instanceof HTMLInputElement && box.current?.contains(at))) onAway();
+        },
+  );
   useEffect(() => {
     if (!still) box.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [still]);
@@ -102,6 +130,7 @@ function Held({
       ref={box}
       className="k-held"
       role="group"
+      inert={pressed}
       {...(tint ? { style: { "--kin": tint } as CSSProperties } : {})}
     >
       {children}
@@ -127,11 +156,9 @@ function Bin({ label, onRemove }: { label: string; onRemove: () => void }) {
 /** A held tile's own number typed where its name was (a confezione's grams). */
 function SizeField({
   size,
-  still,
   close,
 }: {
   size: NonNullable<VariantTile["size"]>;
-  still: boolean;
   close: () => void;
 }) {
   const opened = F.input(size.value, 0);
@@ -154,7 +181,8 @@ function SizeField({
       aria-label={size.label}
       onFocus={(e) => e.currentTarget.select()}
       {...field}
-      autoFocus={!still}
+      // its frame holds its price and its bin too: nothing takes the focus (Q-583 (a))
+      autoFocus={false}
     />
   );
 }
@@ -197,9 +225,9 @@ export function VariantChip({
   });
   if (v.edit?.own && editing)
     return (
-      <Held tint={v.tint} still={still}>
+      <Held tint={v.tint} still={still} onAway={() => setEditing(false)}>
         {v.size ? (
-          <SizeField size={v.size} still={still} close={() => setEditing(false)} />
+          <SizeField size={v.size} close={() => setEditing(false)} />
         ) : (
           <button
             type="button"
@@ -271,7 +299,8 @@ export function VariantChip({
         aria-label={renameLabel ?? v.label}
         onFocus={(e) => e.currentTarget.select()}
         {...field}
-        autoFocus={!still}
+        // alone it is typed at once; with its bin beside it, only shown (Q-583 (a))
+        autoFocus={!still && !bin}
       />
     ) : (
       <button
@@ -283,7 +312,7 @@ export function VariantChip({
       </button>
     );
     return bin ? (
-      <Held tint={v.tint} still={still}>
+      <Held tint={v.tint} still={still} onAway={() => setEditing(false)}>
         {name}
         {bin}
       </Held>
