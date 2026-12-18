@@ -2,10 +2,17 @@
  * A long press (his §241 (e), «yc» 23 Nov: «tengo premuto e il contorno della tile fa una
  * animazione di chiusura»): a tap keeps its job (open, pick), a hold edits. While the finger
  * stays, `holding` is on and the tile fills like a bar in its family's tone (his §251, was an
- * outline closing round; `.k-hold.holding`, kit.css); at
- * HOLD_MS `onHold` runs and the click that follows is swallowed. A finger that moves (a scroll)
- * cancels it. `contextmenu` runs it too: a right click, the keyboard's menu key, and Android's
- * own long press, whose menu it stops.
+ * outline closing round; `.k-hold.holding`, kit.css); at HOLD_MS `onHold` runs. A finger that
+ * moves (a scroll) cancels it.
+ *
+ * One long press for the whole app (Q-582 (a), his W-216; as React Aria's `useLongPress`):
+ * - **one clock**, ours. A phone's own long press (its `contextmenu`, about 600 ms on his S22,
+ *   after ours) is only silenced while a finger is down, never a second trigger; with a mouse or
+ *   the keyboard's menu key `contextmenu` still runs the hold.
+ * - **once a hold has acted, nothing more acts** until the finger has lifted and touched again:
+ *   not the lift's click (it would do the tap's job), not its mouse-down (it would take the focus
+ *   off a field the hold opened). This is kept here, outside the piece, on the document: what the
+ *   hold opens is often drawn where the finger still is, and a piece drawn anew has no memory.
  */
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 
@@ -13,11 +20,57 @@ export const HOLD_MS = 500;
 /** How far the finger may drift before it is a scroll, not a hold. */
 const SLOP = 8;
 
+/** A finger is (or was last) down on a held piece: the phone's own long press is silenced. */
+let touching = false;
+/** A hold has acted and the finger has not yet touched again. */
+let held = false;
+let wired = false;
+
+const swallow = (e: Event) => {
+  e.preventDefault();
+  e.stopPropagation();
+};
+
+/** The document's listeners, once: they outlive any piece. */
+function wire() {
+  if (wired) return;
+  wired = true;
+  const fresh = () => {
+    touching = false;
+    held = false;
+  };
+  // a new touch, or a key, ends the last press: registered first, so a piece's own
+  // pointerdown (React's, at the root) marks the new press after this has cleared the old
+  document.addEventListener("pointerdown", fresh, true);
+  document.addEventListener("keydown", fresh, true);
+  document.addEventListener("click", (e) => held && swallow(e), true);
+  document.addEventListener("mousedown", (e) => held && e.preventDefault(), true);
+  document.addEventListener("contextmenu", (e) => (touching || held) && swallow(e), true);
+}
+
+/** A press lands on a held piece. */
+export function holdPress(e: { pointerType?: string }) {
+  wire();
+  touching = e.pointerType === "touch" || e.pointerType === "pen";
+}
+
+/** A hold acts: from now the lift does nothing, wherever it lands. */
+export function holdActed() {
+  wire();
+  held = true;
+  navigator.vibrate?.(10);
+}
+
+/** For a test: the module as at load. */
+export function holdReset() {
+  touching = false;
+  held = false;
+}
+
 export function useHold(onHold: (() => void) | undefined) {
   const [holding, setHolding] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const from = useRef<{ x: number; y: number } | null>(null);
-  const held = useRef(false);
   const stop = () => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
@@ -27,8 +80,7 @@ export function useHold(onHold: (() => void) | undefined) {
   useEffect(() => stop, []);
   const fire = () => {
     stop();
-    held.current = true;
-    navigator.vibrate?.(10);
+    holdActed();
     onHold?.();
   };
   if (!onHold) return { holding: false, handlers: {} };
@@ -37,7 +89,7 @@ export function useHold(onHold: (() => void) | undefined) {
     handlers: {
       onPointerDown: (e: PointerEvent) => {
         if (e.button !== 0) return;
-        held.current = false;
+        holdPress(e);
         from.current = { x: e.clientX, y: e.clientY };
         setHolding(true);
         timer.current = setTimeout(fire, HOLD_MS);
@@ -49,15 +101,10 @@ export function useHold(onHold: (() => void) | undefined) {
       onPointerUp: stop,
       onPointerCancel: stop,
       onPointerLeave: stop,
+      // only a mouse's right click or the keyboard's menu key gets here: a finger's is silenced
       onContextMenu: (e: MouseEvent) => {
         e.preventDefault();
-        if (!held.current) fire();
-      },
-      onClickCapture: (e: MouseEvent) => {
-        if (!held.current) return;
-        held.current = false;
-        e.preventDefault();
-        e.stopPropagation();
+        fire();
       },
     },
   };

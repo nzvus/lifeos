@@ -1,0 +1,58 @@
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { holdActed, holdPress, holdReset } from "./hold";
+
+/** The document's capture listeners, as `hold.ts` wires them; an event says what was done to it. */
+const on: Record<string, ((e: Event) => void)[]> = {};
+const send = (type: string) => {
+  const e = { preventDefault: vi.fn(), stopPropagation: vi.fn() };
+  for (const f of on[type] ?? []) f(e as unknown as Event);
+  return {
+    stopped: e.stopPropagation.mock.calls.length > 0,
+    noDefault: e.preventDefault.mock.calls.length > 0,
+  };
+};
+
+describe("the one long press (PAT-13; Q-582 (a), W-216)", () => {
+  beforeAll(() => {
+    vi.stubGlobal("document", {
+      addEventListener: (t: string, f: (e: Event) => void) => (on[t] ??= []).push(f),
+    });
+    vi.stubGlobal("navigator", {});
+  });
+  beforeEach(() => holdReset());
+
+  it("a finger down: the phone's own long press is silenced, before and after ours (one clock)", () => {
+    holdPress({ pointerType: "touch" });
+    expect(send("contextmenu")).toEqual({ stopped: true, noDefault: true });
+    holdActed();
+    // his S22: its contextmenu comes about 100 ms after our clock, on a piece drawn anew
+    expect(send("contextmenu")).toEqual({ stopped: true, noDefault: true });
+  });
+
+  it("a mouse's right click and the menu key still reach the piece", () => {
+    holdPress({ pointerType: "mouse" });
+    expect(send("contextmenu").stopped).toBe(false);
+  });
+
+  it("after a hold the lift does nothing: no click, no focus taken by its mouse-down", () => {
+    holdPress({ pointerType: "touch" });
+    expect(send("click").stopped).toBe(false);
+    holdActed();
+    expect(send("mousedown").noDefault).toBe(true);
+    expect(send("click")).toEqual({ stopped: true, noDefault: true });
+    // and again: a second click of the same lift is no tap either
+    expect(send("click").stopped).toBe(true);
+  });
+
+  it("the next touch, or a key, is a new press", () => {
+    holdPress({ pointerType: "touch" });
+    holdActed();
+    send("pointerdown");
+    expect(send("click").stopped).toBe(false);
+    expect(send("mousedown").noDefault).toBe(false);
+    expect(send("contextmenu").stopped).toBe(false);
+    holdActed();
+    send("keydown");
+    expect(send("click").stopped).toBe(false);
+  });
+});

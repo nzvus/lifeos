@@ -1,57 +1,53 @@
 "use client";
 /**
- * A press held whose target is drawn anew (Q-364 (a); `useHold` is the tile's own, which swallows
- * only its own click): after `HOLD_MS` it is a hold, not a tap — the caller's `onHold` runs,
- * and the click the finger's lift makes is swallowed (on the document, since what was under the
- * finger may be drawn anew). Shared by the cube's legend and the live chips (PAT-63).
+ * The long press of a row of keyed things (the cube's legend, the live chips; PAT-63): the same
+ * press as `useHold` (Q-582 (a): one clock, the lift does nothing after a hold, kept on the
+ * document in `hold.ts`), with the key of the thing held handed to the caller's `onHold`.
  */
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
+import { HOLD_MS, holdActed, holdPress } from "./hold";
 
-/** A press held this long is a hold, not a tap. */
-const HOLD_MS = 500;
+/** How far the finger may drift before it is a scroll, not a hold. */
+const SLOP = 8;
 
 export function useHoldAway(onHold: ((key: string) => void) | undefined) {
-  const hold = useRef<{ t: ReturnType<typeof setTimeout> | null; done: boolean }>({
-    t: null,
-    done: false,
-  });
-  const press = (k: string) => {
-    if (!onHold) return;
-    hold.current.done = false;
-    hold.current.t = setTimeout(() => {
-      hold.current.done = true;
-      const swallow = (e: Event) => {
-        e.stopPropagation();
-        e.preventDefault();
-        hold.current.done = false;
-        document.removeEventListener("pointerdown", drop, true);
-      };
-      const drop = () => document.removeEventListener("click", swallow, true);
-      document.addEventListener("click", swallow, { capture: true, once: true });
-      document.addEventListener("pointerdown", drop, { capture: true, once: true });
-      onHold(k);
-    }, HOLD_MS);
-  };
+  const hold = useRef<{
+    t: ReturnType<typeof setTimeout> | null;
+    from: { x: number; y: number } | null;
+  }>({ t: null, from: null });
   const release = () => {
     if (hold.current.t) clearTimeout(hold.current.t);
     hold.current.t = null;
+    hold.current.from = null;
   };
-  /** True once for the click that ends a hold: that click is not a pick. */
-  const wasHeld = () => {
-    if (!hold.current.done) return false;
-    hold.current.done = false;
-    return true;
-  };
+  useEffect(() => release, []);
   /** The handlers a held thing carries. */
   const on = (k: string) =>
     onHold
       ? {
-          onPointerDown: () => press(k),
+          onPointerDown: (e: {
+            pointerType?: string;
+            clientX: number;
+            clientY: number;
+          }) => {
+            release();
+            holdPress(e);
+            hold.current.from = { x: e.clientX, y: e.clientY };
+            hold.current.t = setTimeout(() => {
+              release();
+              holdActed();
+              onHold(k);
+            }, HOLD_MS);
+          },
+          onPointerMove: (e: { clientX: number; clientY: number }) => {
+            const f = hold.current.from;
+            if (f && Math.hypot(e.clientX - f.x, e.clientY - f.y) > SLOP) release();
+          },
           onPointerUp: release,
           onPointerLeave: release,
           onPointerCancel: release,
           onContextMenu: (e: { preventDefault: () => void }) => e.preventDefault(),
         }
       : {};
-  return { on, wasHeld };
+  return { on };
 }

@@ -229,9 +229,7 @@ export function LiveChips({
           className={"k-livechip" + mu(c.hue) + (c.off ? " off" : "")}
           aria-pressed={lit === c.key}
           {...hold.on(c.key)}
-          onClick={() => {
-            if (!hold.wasHeld()) pick(c.key);
-          }}
+          onClick={() => pick(c.key)}
         >
           <ChipFace c={c} />
         </button>
