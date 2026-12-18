@@ -221,6 +221,8 @@ export class Device {
     const { owner, mark, tables } = load.data;
     await takeLoad(this.db, { owner, tables: tables as never });
     await this.keep({ owner: owner.id, mark });
+    // a good answer: the next wait starts again from the first
+    this.tries = 0;
     return true;
   }
 

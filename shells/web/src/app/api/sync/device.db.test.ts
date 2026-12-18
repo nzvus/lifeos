@@ -359,6 +359,20 @@ describe("the send loop (DT-66)", () => {
     expect(await drawn(p.db, o)).toEqual(await drawn(server, o));
   });
 
+  it("a good load starts the waits again from the first: a send lost after it waits 5 s, not 10", async () => {
+    const o = await person();
+    const p = await phone(o);
+    p.net.offline = true;
+    await p.device.kick();
+    expect(p.device.state).toMatchObject({ at: "waiting", why: "offline" });
+    p.net.offline = false;
+    p.net.fault = () => "lost";
+    await p.device.kick();
+    expect(p.net.loads).toBe(1);
+    expect(p.net.sends).toBe(1);
+    expect(p.retries).toEqual([5_000, 5_000]);
+  });
+
   it("a send landed with its answer lost is sent again and stored once", async () => {
     const o = await person();
     const p = await phone(o);
@@ -375,7 +389,7 @@ describe("the send loop (DT-66)", () => {
     expect(await drawn(p.db, o)).toEqual(await drawn(server, o));
   });
 
-  it("a 409 «conflict» stops sending: the outbox kept whole, the reason in its state, a kick sends nothing (Q-594 open)", async () => {
+  it("a 409 «conflict» stops sending: the outbox kept whole, the reason in its state, a kick sends nothing (Q-594 (a); Q-597 (a): nothing drawn)", async () => {
     const o = await person();
     const p = await phone(o);
     await p.device.kick();
