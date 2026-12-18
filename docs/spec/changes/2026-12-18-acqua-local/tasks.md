@@ -15,13 +15,20 @@ PR, never auto-merged, applied on his «migrate»; code reading it merges after,
    over the cable's port forward (localhost is a secure context); also timed there: a water tap's own
    write (two rows and an outbox row in a transaction), the bound's first measure. Fails → the path
    stops (Q-571 (a)).
-2. [ ] **decided (ADR-0070 amended, Q-570 (a), PAT-24).** `core`: the door's rows without Node, and
+2. [x] **decided (ADR-0070 amended, Q-570 (a), PAT-24).** `core`: the door's rows without Node, and
    «Annulla»'s own rows. `things/log.ts` collects the rows its verbs wrote without
    `verbs/undo.ts`'s `AsyncLocalStorage` (premise 4); `revert` answers the rows it wrote (premise 5).
    Tests citing PAT-24, PAT-21: a property on random verbs — run, then revert, each list of rows
    applied to a second database gives tables equal to the first; the module graph of `log.ts` and
    `door.ts` imports no `node:` module (memory door-in-client-bundle); the verbs' tests run from
    `packages/core` and the web build. Docs: PAT-24's «Today» in `delta.md`.
+   Places: (a) no screen draws these rows; the code that reads them, each kept as it is: the
+   server's `logThing`/`logEstimate` callers (`oggi/[[...day]]/actions.ts` :457, :518, :570, still
+   sealed by `_server/undo.ts` `recorded`, which the door's `onRun` hook still feeds), `revert`'s
+   callers (`verbs/index.ts` `undo`, `verbs/undo.ts` `revertSealed`, 8 test files: their answer
+   unchanged); (b) Q-570 (a), Q-544 (a), Q-572 (a), none changed; (c) nothing leaves his screen;
+   (d) no page or action added, no statement added (revert writes the same rows, one statement
+   each).
 3. [ ] **decided (Q-571 (a): the read door grows only by what the slice reads).** `core`: one read of
    what the water box reads for a day and its week — water voci, sessions, sleep pieces, bed,
    settings (sex, clock, weights) — used by the server's Oggi too, so both sides draw from one read.

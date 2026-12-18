@@ -14,6 +14,7 @@ import { time } from "../entries/inputs";
 import type { Owner } from "../identity/owner";
 import { isoDay } from "../kinds/recurrence";
 import { call, defineVerb } from "../verbs/door";
+import type { Change } from "../verbs/writer";
 
 export type ActivityInput = { minutes: string; km: string; rpe: string };
 export type ActivityError = "minutes" | "km" | "rpe";
@@ -117,6 +118,8 @@ export function logActivity(
     /** Planned on a day to come (Q-440 (a)); none: done. */
     status?: "done" | "planned";
   },
+  /** The rows it wrote are added here (`call`'s `into`). */
+  into?: Change[],
 ): Promise<string> {
-  return call(db, owner, logActivityVerb, p);
+  return call(db, owner, logActivityVerb, p, into);
 }

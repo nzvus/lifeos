@@ -42,8 +42,13 @@ whole»; the rest holds under every option.
   toLibrary, merge, archive, restore, delete — with the door verbs that do it, read from the
   registry's declarations; WHEN a place draws a type's actions THEN it reads them there (steps 7–9);
   WHEN a verb is added THEN its row is (`table.test.ts`). [n03, audit README §2; ADR-0070; change
-  `2026-12-15-write-door`; Q-570 (a)] Today: the door as before; the outbox and `revert`'s own rows:
-  not built (this change, slices 2 and 7).
+  `2026-12-15-write-door`; Q-570 (a)] Today: the door as before; `revert` writes through a `Writer`
+  and hands its own rows to the list it is given (`verbs/writer.ts` `revert(db, owner, changes,
+  into)`), `things/log.ts` collects its verbs' rows by `call`'s `into` (`verbs/door.ts`), not
+  `undo.ts`'s async storage — so `door.ts`, `writer.ts` and `log.ts` import no Node module
+  (`verbs/door-graph.test.ts`), and the rows of random verbs, reverts and reverts of reverts
+  rebuild the same tables on a second database (`verbs/rows.db.test.ts`; slice 2, 18 Dec). The
+  outbox: not built (slice 7).
 - **DT-60** (domains/data.md §7, Z2; ADR-0070) His data lives on each device he uses — PGlite on OPFS
   in a worker, the browser and the phone — and on the server, the copy of record dumped daily
   (DT-34); every verb writes locally and its rows reach the server by one sync route (DT-66). One

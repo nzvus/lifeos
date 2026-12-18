@@ -91,9 +91,21 @@ export function within<I, R>(
   return verb.write(w, verb.input.parse(input), id);
 }
 
-/** For the old functions while their callers move (the path: «they call the door, then go»). */
-export async function call<I, R>(db: Db, owner: Owner, verb: Verb<I, R>, input: unknown) {
+/**
+ * For the old functions while their callers move (the path: «they call the door, then go»).
+ * `into`: the run's changes are added to it — how a caller of several verbs (`things/log.ts`)
+ * collects the rows they wrote without Node's async storage, so it runs in a browser too
+ * (PAT-24; change `2026-12-18-acqua-local`, premise 4).
+ */
+export async function call<I, R>(
+  db: Db,
+  owner: Owner,
+  verb: Verb<I, R>,
+  input: unknown,
+  into?: Change[],
+) {
   const r = await run(db, owner, verb, input);
   if (!r.ok) throw new Error(`${verb.name}: ${r.refused} ${r.detail}`);
+  into?.push(...r.changes);
   return r.value;
 }
