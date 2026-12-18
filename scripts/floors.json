@@ -546,7 +546,7 @@
       "now": "20 ms · 114 KB (/oggi/andamento/come-valutiamo?modello=weighing)",
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · 18 Dec: with a model open, one statement fewer (his sex comes with the clock's row, no second read of settings): 8 → 7 (water), 10 → 9 (weighing), 9 → 8 (sleep), an empty account, the reads test's harness; the ms not measured again"
     },
     "page:/oggi/andamento/obiettivi": {
       "state": "open",

@@ -9,12 +9,16 @@ PR, never auto-merged, applied on his «migrate»; code reading it merges after,
    the floors table, Q-585…Q-588 drafted. Places: (a) none on screen; (b) his answers Q-570…Q-578
    quoted, none changed; (c) nothing leaves his screen; (d) no page or action added. Tests: none (no
    code). Docs: this folder.
-1. [ ] **decided (Q-585 (a), 18 Dec), his S22, no repo code.** The store where it will run, against ADR-0069's
+1. [x] **decided (Q-585 (a), 18 Dec), his S22, no repo code.** The store where it will run, against ADR-0069's
    four lines (a start ≤ 1 s, a write ≤ 50 ms, 0 saved rows lost, 0 failed opens in 12 hard kills):
    under (a) the trial page `LIFEOS/review/2026-12-13/refactor/pglite-browser/` in his phone's Chrome
    over the cable's port forward (localhost is a secure context); also timed there: a water tap's own
    write (two rows and an outbox row in a transaction), the bound's first measure. Fails → the path
    stops (Q-571 (a)).
+   **Run 18 Dec, over «Wireless debugging»: 4 of 4 met** (`proposal.md` «Slice 1 on his S22»): a
+   start 581–805 ms with the engine's files kept on the phone (884–2.698 when pulled from the PC), a
+   write 2,51 ms, 0 rows lost and 0 failed opens in 12 hard kills, the tap's write 3,8–4,6 ms as one
+   statement. The path goes on.
 2. [x] **decided (ADR-0070 amended, Q-570 (a), PAT-24).** `core`: the door's rows without Node, and
    «Annulla»'s own rows. `things/log.ts` collects the rows its verbs wrote without
    `verbs/undo.ts`'s `AsyncLocalStorage` (premise 4); `revert` answers the rows it wrote (premise 5).
@@ -93,7 +97,8 @@ PR, never auto-merged, applied on his «migrate»; code reading it merges after,
    proposal's row) and the row `route:/api/sync` measured in the same commit (`unmeasured_max` only
    shrinks).
 7. [ ] **decided (Q-585 (a), Q-586 (a)).** `packages/app`: the worker (PGlite on OPFS, `initialPoolSize: 2500`,
-   the repo's migrations, the first load), the device's id, the outbox written in the door's
+   the repo's migrations, the first load; the engine's two files, 16 MB, served so the phone keeps
+   them and an open pulls 0 bytes — slice 1's start is met only so, `proposal.md` «Decided by Claude» 6), the device's id, the outbox written in the door's
    transaction, the send loop (at once after a write, again online and on show), the switch Q-585
    names. Tests citing DT-66, DT-60: the worker's logic on PGlite in memory; the web build.
 8. [ ] **decided (Q-588 (a): the box at once, the day's voto and the strip after the sync).** Oggi's water box and the dock's water chips from the device when the switch
