@@ -18,6 +18,7 @@
 import type { Db } from "@lifeos/core/db/db";
 import { readWaterWeek } from "@lifeos/core/day/water-read";
 import { readClock } from "@lifeos/core/day/read";
+import { loadDays } from "@lifeos/core/day";
 import { setEntryNum } from "@lifeos/core/entries/values";
 import { setEntryTime } from "@lifeos/core/entries/times";
 import { trashEntry } from "@lifeos/core/entries/trash";
@@ -30,6 +31,11 @@ import { revert, type Change } from "@lifeos/core/verbs/writer";
 import { dayMinute } from "@lifeos/core/day/timeline";
 import { waterView, type WaterSay, type WaterView } from "../day/water";
 import { DEVICE_TOKEN } from "./token";
+
+/** A week of water as `readWaterWeek` reads it, and the clock row it was read by. */
+type WaterWeek = Awaited<ReturnType<typeof readWaterWeek>> & {
+  known: Awaited<ReturnType<typeof readClock>>;
+};
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -65,6 +71,11 @@ export type Answered =
 /** The device's side of the page's asks, over its database as `owner()` (null: not loaded). */
 export class Asks {
   private undo = new Map<string, Change[]>();
+  /**
+   * The week last drawn, kept between asks (Q-598 (a)): a water write changes only its own day,
+   * so after one only that day is read again. Dropped by `forget` (rows taken from elsewhere).
+   */
+  private week: { day: IsoDate; read: WaterWeek } | null = null;
   private queue: Promise<unknown> = Promise.resolve();
 
   constructor(
@@ -73,6 +84,11 @@ export class Asks {
     /** After a write: the device sends it (`Device.kick`). */
     private readonly wrote: () => void,
   ) {}
+
+  /** Rows written elsewhere were taken: the kept week is read again at the next ask. */
+  forget(): void {
+    this.week = null;
+  }
 
   /** One ask, after the ones before it. */
   answer(ask: Ask): Promise<Answered> {
@@ -93,9 +109,16 @@ export class Asks {
     return { value, view, took: { write: ms(t0, t1), draw: ms(t1, performance.now()) } };
   }
 
-  /** The day's box as the server's page draws it: its week read here, drawn by `waterView`. */
+  /**
+   * The day's box as the server's page draws it: its week read here (after a write, only the
+   * asked day again, the rest kept), drawn by `waterView`. A read always reads the whole week.
+   */
   private async view(owner: Owner, ask: Ask): Promise<WaterView> {
-    const read = await readWaterWeek(this.db, owner, ask.day);
+    const kept = ask.do !== "read" && this.week?.day === ask.day ? this.week.read : null;
+    const read: WaterWeek = kept
+      ? { ...kept, days: await this.oneDay(owner, kept, ask.day) }
+      : await this.wholeWeek(owner, ask.day);
+    this.week = { day: ask.day, read };
     const now = new Date(ask.now);
     const today = logicalDay(now, read.clock);
     return waterView(
@@ -111,6 +134,18 @@ export class Asks {
       },
       ask.say,
     );
+  }
+
+  /** The week read whole, with the clock row it was read by (one day is read by it again). */
+  private async wholeWeek(owner: Owner, day: IsoDate): Promise<WaterWeek> {
+    const known = await readClock(this.db, owner);
+    return { ...(await readWaterWeek(this.db, owner, day, { known })), known };
+  }
+
+  /** The kept week with the asked day read again. */
+  private async oneDay(owner: Owner, kept: WaterWeek, day: IsoDate) {
+    const [now] = await loadDays(this.db, owner, day, day, kept.known);
+    return kept.days.map((d) => (d.day === day && now ? now : d));
   }
 
   /** A token for the rows a write made, kept for its «Annulla»; null when it wrote none. */

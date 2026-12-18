@@ -17,6 +17,9 @@ import type { Db } from "@lifeos/core/db/db";
 import * as s from "@lifeos/core/db/schema";
 import { createTestDb, createTestUser } from "@lifeos/core/db/test-db";
 import { readWaterWeek } from "@lifeos/core/day/water-read";
+import { readClock } from "@lifeos/core/day/read";
+import { logThing } from "@lifeos/core/things/log";
+import { kindKey } from "@lifeos/core/things/things";
 import {
   ownedBy,
   ownerFromVerifiedSession,
@@ -53,10 +56,15 @@ afterAll(async () => {
 
 let people = 0;
 /** A person on the server, and a phone signed in as him: the device, its asks, its sends. */
-async function phone(load = true) {
+async function phone(load = true, sex: "male" | null = null) {
   const o: Owner = ownerFromVerifiedSession(
     await createTestUser(server as never, `w${++people}@example.test`),
   );
+  if (sex)
+    await server
+      .insert(s.settings)
+      .values({ userId: o.id, sex })
+      .onConflictDoUpdate({ target: s.settings.userId, set: { sex } });
   const client = new PGlite();
   closes.push(() => client.close());
   const db = drizzle(client, { schema: s }) as unknown as Db;
@@ -67,7 +75,12 @@ async function phone(load = true) {
       ? GET()
       : POST(new Request("http://localhost" + url, init));
   }) as typeof fetch;
-  const device = new Device(db, overHttp(get), { later: () => () => {} });
+  // as the worker: a load or a sync that brings rows drops the week the asks keep
+  let forget = () => {};
+  const device = new Device(db, overHttp(get), {
+    later: () => () => {},
+    took: () => forget(),
+  });
   await device.open();
   if (load) await device.kick();
   let kicks = 0;
@@ -76,6 +89,22 @@ async function phone(load = true) {
     () => device.owner(),
     () => void kicks++,
   );
+  forget = () => asks.forget();
+  /** The box as a fresh worker draws it: the whole week read again, nothing kept. */
+  const fresh = async (day = TODAY) => {
+    const r = await new Asks(
+      db,
+      () => device.owner(),
+      () => {},
+    ).answer({
+      day,
+      now: NOW,
+      say: WATER_SAY,
+      do: "read",
+    });
+    if (!("view" in r)) throw new Error("not answered");
+    return r.view;
+  };
   /** An ask as the page sends it: the day (today unless said), the page's clock, the words. */
   const raw = (a: AskBody & { day?: string }): Promise<Answered> =>
     asks.answer({ day: TODAY, now: NOW, say: WATER_SAY, ...a });
@@ -84,7 +113,7 @@ async function phone(load = true) {
     if (!("view" in r)) throw new Error("not answered: " + JSON.stringify(r));
     return r;
   };
-  return { o, db, device, raw, answer, kicks: () => kicks };
+  return { o, db, device, raw, answer, fresh, kicks: () => kicks };
 }
 
 /** The server's page's box, drawn from its own rows (`day-page.tsx`: its `waterView`). */
@@ -191,5 +220,60 @@ describe("«Annulla» on the device (PAT-21; «Decided here» 3)", () => {
     const { timings: _a, ...phoneRows } = await ownerTables(p.db, p.o);
     const { timings: _b, ...serverRows } = await ownerTables(server, p.o);
     expect(phoneRows).toEqual(serverRows);
+  });
+});
+
+describe("the week kept between asks (Q-598 (a))", () => {
+  it("after each of 60 random writes and «Annulla», the box equals a fresh worker's whole read", async () => {
+    const p = await phone(true, "male");
+    let seed = 598;
+    const pick = (n: number) => (seed = (seed * 1103515245 + 12345) % 2 ** 31) % n;
+    const ids: string[] = [];
+    const tokens: string[] = [];
+    const days = [TODAY, "2026-12-16"];
+    for (let k = 0; k < 60; k++) {
+      const day = days[pick(2)]!;
+      const id = ids[pick(ids.length || 1)];
+      const n = pick(6);
+      const w: AskBody =
+        n === 0 || !id
+          ? { do: "add", ml: pick(2) ? 250 : 500 }
+          : n === 1
+            ? { do: "setMl", id, ml: 100 + pick(9) * 50 }
+            : n === 2
+              ? { do: "setTime", id, minute: pick(2) ? null : 6 * 60 + pick(12) * 60 }
+              : n === 3
+                ? { do: "remove", id }
+                : n === 4 && tokens.length
+                  ? { do: "revert", token: tokens.pop()! }
+                  : { do: "add", ml: 250 };
+      const r = await p.answer({ ...w, day });
+      const v = r.value as { id?: string; undo?: string } | null;
+      if (v && typeof v === "object" && v.id) ids.push(v.id);
+      if (v && typeof v === "object" && v.undo) tokens.push(v.undo);
+      expect(r.view, `ask ${k}: ${JSON.stringify(w)} on ${day}`).toEqual(
+        await p.fresh(day),
+      );
+    }
+  });
+
+  it("a sync that brings a drink written elsewhere drops the kept week: the next write draws it", async () => {
+    const p = await phone(true, "male");
+    await p.answer({ do: "add", ml: 250 });
+    const before = await p.fresh();
+    // the server writes a drink on another day of the week, the phone takes it at its next sync
+    const k = await readClock(server, p.o);
+    const r = await logThing(
+      server,
+      p.o,
+      { key: kindKey("water"), day: "2026-12-16", minute: null, amount: 750 },
+      { clock: k.clock, now: new Date(NOW), today: TODAY, choices: [] },
+    );
+    expect(r.ok).toBe(true);
+    await p.device.kick();
+    // the other day is in today's box (the week's drinks), so a kept week would miss it
+    expect({ ...(await p.fresh()), drunk: 0 }).not.toEqual({ ...before, drunk: 0 });
+    const a = await p.answer({ do: "add", ml: 250 });
+    expect(a.view).toEqual(await p.fresh());
   });
 });

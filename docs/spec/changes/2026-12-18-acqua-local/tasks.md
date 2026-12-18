@@ -302,3 +302,4 @@ PR, never auto-merged, applied on his «migrate»; code reading it merges after,
    line; the random-input test green; after 7 days of his use the phone's tables and the server's
    counted equal. The floors rows of `proposal.md` written with their numbers; go to step 5 and the
    rest of step 6, or stop the path (Q-571 (a)).
+   **Run 18 Dec night (his «ok»):** the write met (15,0 ms median, max 28,2); drawn 100,2 ms median, 10 of 20 over 100 (proposal «Slice 9 on his S22»); every tap undone, 2,3 L before and after on both sides. Stopped: Q-598.
