@@ -28,9 +28,9 @@ whole»; the rest holds under every option.
   send loop (the answer taken before the batch leaves the outbox; a refusal stops it with the
   outbox kept, Q-594 (a); offline or 500 again later; `reset` loads again), its database reached
   through `core/sync/outbox.ts` (ADR-0057); `app/api/sync/device.db.test.ts`,
-  `app/api/sync/load/route.db.test.ts` (the load is the owner's only, DT-30). In a browser it
-  does not open with the build as committed (Turbopack's scope hoisting against PGlite); three
-  ways that open it measured, his choice: Q-595.
+  `app/api/sync/load/route.db.test.ts` (the load is the owner's only, DT-30); the worker packed
+  apart from the pages by esbuild (`scripts/device-worker.mjs`, Q-595 (a)), seen syncing in
+  Chromium on the built app.
   The list of changes is one table, the same on the server and on a device (its outbox):
   `changes` (`core/db/schema/changes.ts`, `drizzle/0018_changes.sql`, slice 4, 18 Dec) — one row
   a write: `user_id`, `device`, `change_id` (the key, so a repeat is refused or skipped), `seq`
@@ -95,9 +95,10 @@ whole»; the rest holds under every option.
   store (slice 7, 18 Dec): `packages/app/src/device/worker.ts` — PGlite on OPFS in a worker
   (`initialPoolSize: 2500`), the repo's migrations (`migrate.ts`, `migrations.json`), the first
   load, the sync; started only in a browser turned on by `?locale=si` (`start.ts`, Q-585 (a)); the
-  engine's files hashed under `/_next/static/media` with `immutable`, 0 B at a second open (seen
-  in desktop Chromium with scope hoisting off; with the build as committed the store does not
-  open: Q-595); tests `device/migrate.test.ts`, `app/api/sync/device.db.test.ts`.
+  worker built apart by esbuild (`scripts/device-worker.mjs`, Q-595 (a)) into
+  `shells/web/public/device/`, its chunks and the engine's files each named by their bytes and
+  served `immutable`: 0 B at a second open, the store open in 294 ms (desktop Chromium on the built
+  app, 18 Dec); tests `device/migrate.test.ts`, `app/api/sync/device.db.test.ts`.
 
 ## REMOVED
 

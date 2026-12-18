@@ -148,15 +148,28 @@ PR, never auto-merged, applied on his «migrate»; code reading it merges after,
    write wins on both, emptied first it does not —; a key answered `conflict`); taken out alone, the
    conflict guard turns 2 red, the store before the reset check 1. Shortcut: a load of an export
    landing between «since» and the store lets the batch in after it (the load takes no owner's lock).
-7. [ ] **decided (Q-585 (a), Q-586 (a)).** `packages/app`: the worker (PGlite on OPFS, `initialPoolSize: 2500`,
+7. [x] **decided (Q-585 (a), Q-586 (a), Q-595 (a)).** `packages/app`: the worker (PGlite on OPFS, `initialPoolSize: 2500`,
    the repo's migrations, the first load; the engine's two files, 16 MB, served so the phone keeps
    them and an open pulls 0 bytes — slice 1's start is met only so, `proposal.md` «Decided by Claude» 6), the device's id, the outbox written in the door's
    transaction, the send loop (at once after a write, again online and on show), the switch Q-585
    names. Tests citing DT-66, DT-60: the worker's logic on PGlite in memory; the web build.
-   **Not mounted since run 11 (18 Dec night):** `DeviceStart` is out of the signed-in layout until Q-595 is
-   built — the store cannot open, and its mount alone cost every signed-in page +1,4 KB, the Elenco
-   pages +26 KB; without it 33 of 37 pages are byte-equal to main (4 are +28 B, the gym's typed
-   load). Undo: the two lines back in `(app)/layout.tsx`. What follows is the slice as built:
+   **Built whole 18 Dec night (Q-595 (a), run 12):** the worker packed apart from the pages by
+   esbuild 0.28.2 (`scripts/device-worker.mjs`, run before `next dev` and `next build` by the root's
+   and `shells/web`'s scripts — Vercel runs the latter; esbuild declared in `shells/web/package.json`,
+   the lock one line, nothing downloaded) into `shells/web/public/device/` (gitignored, rebuilt each
+   time): `w/` the worker and its chunks named by their bytes, `e-<hash>/` the engine's three files
+   named by theirs and handed to PGlite by the worker (`pgliteWasmModule`, `initdbWasmModule`,
+   `fsBundle`), so a deploy of our code alone leaves the engine on the phone; all `immutable`
+   (`next.config.ts` `headers()`); the worker's address reaches `start.ts` through next.config's
+   `env` (`.device-worker.json`; none, as in a bare `next build`: no worker). `DeviceStart` mounted
+   again. Seen in Chromium on `next start` (local PGlite, the preview account;
+   `LIFEOS/review/2026-12-18/acqua-local/slice7/a/`): the first open with `?locale=si` — the engine
+   pulled (9,84 MB over the wire), the store open in 1,60 s, the first load, a sync, `synced`; the
+   second — the engine's three files and the worker's three 0 B over the wire, the store open in
+   294 ms, a sync, `synced`, no load; the switch off on 6 signed-in pages: no worker, no file of
+   `/device/`, no call to `/api/sync*`. The script each page loads against main: +589 B (+257 B
+   sent) on every signed-in page (32 of 32 built, 6 of 6 in Chromium), the 5 others equal
+   (`cmp.txt`). The record of the slice before Q-595 (a):
    Places: (a) nothing drawn: the signed-in layout mounts `DeviceStart` (draws nothing); with the
    switch off (every browser until `?locale=si` is opened on it; `?locale=no` turns it off) no
    worker starts; on, the worker opens the store, loads, syncs, and its state is `deviceState()`,
