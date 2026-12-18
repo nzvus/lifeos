@@ -24,6 +24,8 @@ const SLOP = 8;
 let touching = false;
 /** A hold has acted and the finger has not yet touched again. */
 let held = false;
+/** The finger of a hold that acted is still down. */
+let down = false;
 let wired = false;
 
 const swallow = (e: Event) => {
@@ -35,14 +37,20 @@ const swallow = (e: Event) => {
 function wire() {
   if (wired) return;
   wired = true;
+  const lifted = () => {
+    down = false;
+  };
   const fresh = () => {
     touching = false;
     held = false;
+    down = false;
   };
   // a new touch, or a key, ends the last press: registered first, so a piece's own
   // pointerdown (React's, at the root) marks the new press after this has cleared the old
   document.addEventListener("pointerdown", fresh, true);
   document.addEventListener("keydown", fresh, true);
+  document.addEventListener("pointerup", lifted, true);
+  document.addEventListener("pointercancel", lifted, true);
   document.addEventListener("click", (e) => held && swallow(e), true);
   document.addEventListener("mousedown", (e) => held && e.preventDefault(), true);
   document.addEventListener("contextmenu", (e) => (touching || held) && swallow(e), true);
@@ -58,13 +66,23 @@ export function holdPress(e: { pointerType?: string }) {
 export function holdActed() {
   wire();
   held = true;
+  down = true;
   navigator.vibrate?.(10);
 }
+
+/**
+ * The finger of a hold that acted is still down. A field the hold opened must not take a lost
+ * focus for «leaving» then: just before its own long press a phone moves the focus to what is
+ * under the finger (his S22, 6 of 6 on a brand: blur 55 ms after the field opened, no event to
+ * stop), and the field would save and shut under a finger that never left.
+ */
+export const holdDown = () => down;
 
 /** For a test: the module as at load. */
 export function holdReset() {
   touching = false;
   held = false;
+  down = false;
 }
 
 export function useHold(onHold: (() => void) | undefined) {

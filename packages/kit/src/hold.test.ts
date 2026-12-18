@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { holdActed, holdPress, holdReset } from "./hold";
+import { holdActed, holdDown, holdPress, holdReset } from "./hold";
 
 /** The document's capture listeners, as `hold.ts` wires them; an event says what was done to it. */
 const on: Record<string, ((e: Event) => void)[]> = {};
@@ -42,6 +42,17 @@ describe("the one long press (PAT-13; Q-582 (a), W-216)", () => {
     expect(send("click")).toEqual({ stopped: true, noDefault: true });
     // and again: a second click of the same lift is no tap either
     expect(send("click").stopped).toBe(true);
+  });
+
+  it("a field the hold opened keeps a focus taken while the finger is down, until the lift", () => {
+    holdPress({ pointerType: "touch" });
+    expect(holdDown()).toBe(false);
+    holdActed();
+    expect(holdDown()).toBe(true);
+    send("contextmenu");
+    expect(holdDown()).toBe(true);
+    send("pointerup");
+    expect(holdDown()).toBe(false);
   });
 
   it("the next touch, or a key, is a new press", () => {
