@@ -26,9 +26,11 @@ whole»; the rest holds under every option.
   of `changes` (`recordAs`), the first load from `GET /api/sync/load` (`core/sync/load.ts`
   `readLoad`: the export's tables and the mark in one snapshot) put in place by `replaceTables`, the
   send loop (the answer taken before the batch leaves the outbox; a refusal stops it with the
-  outbox kept, Q-594 open; offline or 500 again later; `reset` loads again);
-  `app/api/sync/device.db.test.ts`. In a browser it opens only with Turbopack's scope hoisting off
-  (slice 7's question).
+  outbox kept, Q-594 (a); offline or 500 again later; `reset` loads again), its database reached
+  through `core/sync/outbox.ts` (ADR-0057); `app/api/sync/device.db.test.ts`,
+  `app/api/sync/load/route.db.test.ts` (the load is the owner's only, DT-30). In a browser it
+  does not open with the build as committed (Turbopack's scope hoisting against PGlite); three
+  ways that open it measured, his choice: Q-595.
   The list of changes is one table, the same on the server and on a device (its outbox):
   `changes` (`core/db/schema/changes.ts`, `drizzle/0018_changes.sql`, slice 4, 18 Dec) — one row
   a write: `user_id`, `device`, `change_id` (the key, so a repeat is refused or skipped), `seq`
@@ -95,7 +97,7 @@ whole»; the rest holds under every option.
   load, the sync; started only in a browser turned on by `?locale=si` (`start.ts`, Q-585 (a)); the
   engine's files hashed under `/_next/static/media` with `immutable`, 0 B at a second open (seen
   in desktop Chromium with scope hoisting off; with the build as committed the store does not
-  open: slice 7's question); tests `device/migrate.test.ts`, `app/api/sync/device.db.test.ts`.
+  open: Q-595); tests `device/migrate.test.ts`, `app/api/sync/device.db.test.ts`.
 
 ## REMOVED
 

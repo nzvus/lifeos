@@ -139,12 +139,16 @@ PR, never auto-merged, applied on his «migrate»; code reading it merges after,
    switch off (every browser until `?locale=si` is opened on it; `?locale=no` turns it off) no
    worker starts; on, the worker opens the store, loads, syncs, and its state is `deviceState()`,
    read by no screen yet (slice 8); (b) Q-585 (a), Q-586 (a), Q-590 (a) (a `reset` drops what was
-   not sent), Q-592 (a) (no timings on the device), none changed; Q-594 is open: a refusal (400,
-   403, 409) stops sending, the outbox kept whole, the reason in the state, no resend until the
-   next open; (c) nothing leaves his screen; (d) one route `GET /api/sync/load` (the first load:
-   the owner's 20 export tables and the mark in one read-only snapshot, gzip), no page or action;
-   every signed-in page +654 B of script (404 B gzip); the worker's chunks and the engine's files
-   only with the switch on.
+   not sent), Q-592 (a) (no timings on the device), Q-594 (a) (a refusal — 400, 403, 409 — stops
+   sending, the outbox kept whole, the reason in the state, no resend until the next open; the
+   «da inviare» mark is slice 8's), none changed; (c) nothing leaves his screen; (d) one route
+   `GET /api/sync/load` (the first load: the owner's 20 export tables and the mark in one
+   read-only snapshot, gzip), no page or action; with the switch off no worker, no engine file,
+   no call to `/api/sync*` (6 signed-in pages in Chromium), but the script each page loads grows
+   against main: +1.399 B (+677 B sent, gzip) on every signed-in page, +1.562 B on Oggi, and
+   +26.009 B (+5.718 B sent) on the three Elenco pages and the object pages — the worker in
+   Turbopack's graph shares chunks with the pages (review, `slice7/r/bytes-*.json`); the commit's
+   «+654 B (404 B gzip)» was not what the build loads.
    **Built 18 Dec, but the store does not open in a browser with the build as committed** (found
    in Chromium: Turbopack's scope hoisting renames PGlite's helper import onto another name, `m.
    instantiateWasm is not a function`); with hoisting off (`experimental.turbopackScopeHoisting:
@@ -171,6 +175,23 @@ PR, never auto-merged, applied on his «migrate»; code reading it merges after,
    sends nothing; `reset` loads again; a random run of 120 steps — 18 lost, 7 late, 18 answers
    lost, 11 offline, 13 reverts — ends equal), `device/migrate.test.ts` (2). Each guard taken out
    alone turns one red (`slice7/guards.py` → `guards.txt`: 8 of 8; the loader's fix too).
+   **Reviewed whole 18 Dec** (`LIFEOS/review/2026-12-18/acqua-local/slice7/r/`): the failure
+   reproduced on the committed build (`committed.json`: the hoisting gives initdb's helper import
+   the name of a local `m`); the loader's fix proven on his export (main's loader against this
+   one, two fresh PGlite, 28 tables row by row: only `catalog_items.updated_at` differs, on
+   exactly the 18 items with a `basedOnId`, and this one keeps all 651 as the file has them —
+   `loader-compare.json`); the first load measured again (48.919 rows, 25 statements, 801.513 B
+   gzip, 7,11 MB of JSON, ≈ 7,5 MB read from Neon, `load-measure.json`); 9 guards out alone,
+   each red (`guards.txt`). Added: `app/api/sync/load/route.db.test.ts` (2: 401; b's load holds
+   b's rows and mark only, DT-30), a test of a lost load again with a kick during it (it ran
+   two loads: fixed), the device's database access moved into `core/sync/outbox.ts` with a lint
+   rule (ADR-0057). Three ways to open the store measured (the store opens · the second open,
+   the engine 0 B · the script every signed-in page loads against main): hoisting off for the
+   app, yes · 280 ms · +5.054 to +87.619 B (+0,6 to +6,1 %); the worker and PGlite built apart
+   by esbuild, yes · 262 ms · +573 B (+238 B sent), but esbuild is no dependency of ours (it
+   comes with tsx); PGlite's own files served apart, the rest by Turbopack, yes · 270 ms · as
+   committed. None adds 0 B to the pages with no new dependency: built none, the choice is his
+   (Q-595, drafted in the review's report).
    Not built: the screen's use (slice 8); a different person signing in on the same phone (his
    rows are by owner, the old ones stay); the snapshot under a concurrent write is argued, not
    tested (PGlite has one connection). On his S22: not measured, slice 9.
