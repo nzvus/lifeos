@@ -233,16 +233,16 @@ export class Device {
     try {
       got = await this.net.load();
     } catch {
-      this.wait("offline");
+      await this.wait("offline");
       return false;
     }
     if (got.status === 401) {
-      this.stop("signed_out", "no session");
+      await this.stop("signed_out", "no session");
       return false;
     }
     const load = got.status === 200 ? loadAnswer.safeParse(got.body) : null;
     if (!load?.success) {
-      this.wait("server");
+      await this.wait("server");
       return false;
     }
     const { owner, mark, tables } = load.data;

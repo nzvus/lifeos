@@ -423,6 +423,31 @@ describe("the send loop (DT-66)", () => {
     expect(await drawn(p.db, o)).toEqual(await drawn(server, o));
     expect(p.device.state).toEqual({ at: "synced", mark: await maxSeq(o), outbox: 0 });
   });
+
+  it("a load again that fails, a kick during it: one load, one retry, «waiting» (Q-590 (a))", async () => {
+    const o = await person();
+    const p = await phone(o);
+    await p.device.kick();
+    // the server answers `reset`; the load again is lost, and a kick comes while it is on its way
+    let loads = 0;
+    const retries: number[] = [];
+    const device: Device = new Device(
+      p.db,
+      {
+        sync: async () => ({ status: 200, body: { ok: true, reset: true } }),
+        load: async () => {
+          if (++loads === 1) void device.kick();
+          throw new TypeError("Failed to fetch");
+        },
+      },
+      { later: (_run, ms) => (retries.push(ms), () => {}) },
+    );
+    await device.open();
+    await device.kick();
+    expect(loads).toBe(1);
+    expect(retries).toEqual([5_000]);
+    expect(device.state).toMatchObject({ at: "waiting", why: "offline", retryMs: 5_000 });
+  });
 });
 
 describe("random writes on both, under losses, late sends and lost answers (DT-66; ADR-0069 trial 4)", () => {
