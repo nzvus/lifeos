@@ -130,7 +130,7 @@ the phone's store, in today's look.
 ## Floors (floors.md; the target: the tap at its bound, 1.062 ms → under 100 ms, tenfold and more)
 | Case | Bound, for any design | Before | Now | Gap |
 |---|---|---|---|---|
-| A water tap on Oggi, his S22, until the box is drawn | argued from P1 a drink is safe once stored on the device, with its outbox row, in one statement (a CTE, as `beacon-write` P2); P2 only pieces that read water are computed again (`tap-changed` P2); P3 nothing crosses the network before the box answers. So: one local statement (a single insert 5,65 ms on OPFS in a worker, his S22, 13 Dec; in his own Chrome, 18 Dec: the tap's three rows as one statement 3,8–4,6 ms median, 80 taps, the slowest 13,6) + the box's compute and paint (not measured) | 1.062 ms median, 36,9 KB (premise 7) | on this PC, Chromium, the switch on (slice 8, 20 taps × 3 runs): drawn 34–55 ms median (max 44–77), the write 5,6–17,9 ms in the worker; his S22 not measured | open: slice 9 on his S22 |
+| A water tap on Oggi, his S22, until the box is drawn | argued from P1 a drink is safe once stored on the device, with its outbox row, in one statement (a CTE, as `beacon-write` P2); P2 only pieces that read water are computed again (`tap-changed` P2); P3 nothing crosses the network before the box answers. So: one local statement (a single insert 5,65 ms on OPFS in a worker, his S22, 13 Dec; in his own Chrome, 18 Dec: the tap's three rows as one statement 3,8–4,6 ms median, 80 taps, the slowest 13,6) + the box's compute and paint (not measured) | 1.062 ms median, 36,9 KB (premise 7) | his S22, his Chrome, production, his account, 18 Dec night (slice 9, 20 taps each undone; `LIFEOS/review/2026-12-18/acqua-local/slice9/run/log.json`): drawn 100,2 ms median, max 116,6, 10 of 20 over 100; the write 15,0 ms median, max 28,2 (≤ 50: met); the worker's read and the box's compute 66,9 median, max 91; the ask's round trip 93,5 | open: Q-598 (the box is drawn only after the worker's whole answer; its read and compute are two thirds) |
 | The tap's statements | P1 as above; P2 a tap at now is done whatever the slack (`statusAt` with the start at now's minute) and water has one field, so neither `lastOf` nor `readTiming` is needed. So: 1 | 9 + the page's redraw (premise 2) | the same | open: on the device 8 + 1 outbox row (slice 7); the next cuts named: `lastOf` for a one-field kind, `readTiming` read twice |
 | «Annulla» of a tap | as the tap: one statement (the two rows out, the outbox row in) | not measured | — | open |
 | The sync of one tap | P1 the server must know who sends: one read of the session; P2 the rows and their log stored in one statement; P3 the device lacks only what changed elsewhere since its mark. So: 2 statements, ≈ 1 KB sent (water's token 964 characters, review §1), 0 B back when nothing changed | no sync | `core`'s side (slice 5, PGlite): stored 5 statements (BEGIN, the list's row, 2 upserts, COMMIT), 1,78 ms, 733 B sent; «since» 1 statement, 50 B back when nothing changed; the route (slice 6, `route:/api/sync`): 7 statements with the session's read, 742 B sent, 127 B back, 2,84 ms; a pull with nothing new 2, 89 B back | open: the list's row, the rows and «since» in one statement (a CTE); the answer's empty fields, 204 when nothing changed |
@@ -325,6 +325,14 @@ without him, the handoff's READ FIRST 2 to 4.
 its state (`deviceState()`), the mark is drawn in a round he sees when a kind that can really clash
 (a cibo's name) moves to the phone; (2) «ap yc»: the run goes on without him, READ FIRST 1, 3, 4.
 **Decided by Claude, run 13 (each with its undo):** in BACKLOG «Decided by Claude», § «run 13».
+
+### Slice 9 on his S22, 18 Dec night: the write met, the drawn line missed by a hair
+His «ok» on the trial (each «+250» followed at once by «Annulla»). On production, his account, his
+Chrome over «Wireless debugging», `?locale=si`: the first open 4,6 s to «synced»; 20 taps: drawn
+(pointerdown → the box's label changed) 100,2 ms median, 90,6–116,6, **10 of 20 over Q-587's 100**;
+the write in the worker 15,0 ms median, max 28,2, **met**; of the 93,5 ms the ask takes, the read and
+the box's compute are 66,9. Every tap undone: the box 2,3 L before and after, and the server's own page
+(no flag) read 2,3 L. The 7 days' count not started: Q-571 (a) stops the path on a missed line, so Q-598.
 
 ## Stop
 **Stop A:** passed (above). Before: his letters on Q-585…Q-588. Slices 2 and 3 build without them. **Stop B** is a measure,
