@@ -9,6 +9,7 @@
  * the owner only (every table his, every row his, no key held by another person's row); the later
  * arrival wins (proposal «Decided here» 2), on both sides: a device takes no row that one of its
  * own changes stored later, or still to send, touches. Node-free: a device runs it.
+ * The sync route's one call is `sync`: what changed since the device's mark, then its batch.
  */
 import { and, asc, eq, getTableColumns, gte, inArray, or, sql } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
@@ -33,11 +34,28 @@ export const batchInput = z.object({
 });
 export type Batch = z.infer<typeof batchInput>;
 
-export type StoredBatch =
-  | { ok: true; stored: number; known: number }
-  | { ok: false; refused: "invalid" | "not_owner"; detail: string };
+export type Refused = {
+  ok: false;
+  refused: "invalid" | "not_owner" | "conflict";
+  detail: string;
+  /** `conflict`: the change the database would not take (a key, a unique index). */
+  changeId?: string;
+};
+
+export type StoredBatch = { ok: true; stored: number; known: number } | Refused;
 
 class NotOwner extends Error {}
+
+/**
+ * A rule of the schema broke (Postgres's classes 22, data, and 23, a key or a unique index):
+ * the same rows sent again break it again, so it is answered, never thrown. Drizzle puts the
+ * driver's error, which holds the code, in `cause`.
+ */
+function brokenRule(e: unknown): string | null {
+  const c = (e as { cause?: { code?: unknown; message?: unknown } }).cause;
+  const code = typeof c?.code === "string" ? c.code : "";
+  return /^2[23]/.test(code) ? `${code} ${String(c?.message ?? "")}` : null;
+}
 
 /** Each table an owned one and each row the owner's; the rows read back from JSON. */
 function owned(owner: Owner, list: Change[]): Change[] {
@@ -109,7 +127,8 @@ async function applyRows(t: Db, owner: Owner, list: Change[]) {
  * A device's batch stored on the server, in one transaction (DT-66): checked by its schema
  * (refused `invalid`) and as the owner's (refused `not_owner`, nothing stored: DT-30); each
  * change added to the list under the device's id and its change id, then its rows written — a
- * change id stored before is skipped (`known`), so a batch sent twice changes nothing.
+ * change id stored before is skipped (`known`), so a batch sent twice changes nothing. A change
+ * the database refuses (a key, a unique index) is refused `conflict` with its id, nothing stored.
  */
 export async function storeBatch(
   db: Db,
@@ -124,12 +143,14 @@ export async function storeBatch(
       detail: parsed.error.issues[0]?.message ?? "",
     };
   const { device, changes: sent } = parsed.data;
+  let at: string | undefined;
   try {
     const list = sent.map((c) => ({ ...c, rows: owned(owner, c.rows) }));
     return await db.transaction(async (tx) => {
       const t = tx as unknown as Db;
       let stored = 0;
       for (const c of list) {
+        at = c.changeId;
         if (!(await addChange(t, owner, c.rows, { device, changeId: c.changeId })))
           continue;
         await applyRows(t, owner, c.rows);
@@ -140,6 +161,14 @@ export async function storeBatch(
   } catch (e) {
     if (e instanceof NotOwner)
       return { ok: false, refused: "not_owner", detail: e.message };
+    const broke = brokenRule(e);
+    if (broke)
+      return {
+        ok: false,
+        refused: "conflict",
+        detail: broke,
+        ...(at && { changeId: at }),
+      };
     throw e;
   }
 }
@@ -219,4 +248,53 @@ export async function takeChanges(
     const skip = new Set(pending.flatMap((p) => placesOf(p.rows)));
     for (const c of list) await applyRows(t, owner, without(c, skip));
   });
+}
+
+/** What a device sends the sync route: its id, its mark (0: none yet) and its outbox (DT-66). */
+export const syncInput = batchInput.extend({ mark: z.number().int().min(0) });
+
+/** The route's answer, as the device reads it (slice 7). */
+export const syncAnswer = z.union([
+  z.object({ ok: z.literal(true), reset: z.literal(true) }),
+  z.object({
+    ok: z.literal(true),
+    reset: z.literal(false),
+    mark: z.number().int().min(0),
+    changes: z.array(
+      z.object({ seq: z.number().int(), device: z.string(), changeId: z.uuid(), rows }),
+    ),
+    stored: z.array(z.uuid()),
+    sent: z.object({ stored: z.number().int(), known: z.number().int() }),
+  }),
+]);
+export type Synced = z.infer<typeof syncAnswer> | Refused;
+
+/**
+ * The sync route's one call (DT-66; Q-590 (a)): what changed since the device's mark first — a
+ * mark gone (a load of an export emptied the list) answers `reset` and stores nothing, so a
+ * restore is never changed by an old device — then its batch stored (`storeBatch`; none: no
+ * transaction). Two steps, not one transaction: a read of the list in the store's transaction
+ * would see no more (read committed). `sent`: the batch's changes stored now and known before,
+ * all on the server.
+ * The device takes the answer (`takeChanges`) while the batch's changes are still in its outbox,
+ * then drops them: the others' changes it gets are older than its batch, whose rows win.
+ * shortcut: a load of an export landing between the two steps lets the batch in after it (the
+ * load takes no owner's lock); upgrade when a load can run while a device syncs.
+ */
+export async function sync(db: Db, owner: Owner, input: unknown): Promise<Synced> {
+  const parsed = syncInput.safeParse(input);
+  if (!parsed.success)
+    return {
+      ok: false,
+      refused: "invalid",
+      detail: parsed.error.issues[0]?.message ?? "",
+    };
+  const { device, mark, changes: sent } = parsed.data;
+  const since = await changesSince(db, owner, device, mark);
+  if (since.reset) return { ok: true, reset: true };
+  const got = sent.length
+    ? await storeBatch(db, owner, { device, changes: sent })
+    : { ok: true as const, stored: 0, known: 0 };
+  if (!got.ok) return got;
+  return { ok: true, ...since, sent: { stored: got.stored, known: got.known } };
 }

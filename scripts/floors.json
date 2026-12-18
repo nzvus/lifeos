@@ -6,7 +6,8 @@
     "tap-changed": "For any design. P1: the write is one statement. P2: only a piece that reads the written row can differ: only those are computed again. P3: the phone lacks only those pieces. So: one write, the changed pieces computed and sent once — 3,8 to 77 KB by action at the grain of whole pieces (W-185's second measure, `diff.py`), less at the grain of numbers.",
     "box-open": "For any design. P1: an opened box shows its own rows, which the phone does not hold. So: one read of those rows, sent once: a few KB (W-185 row 3).",
     "beacon-write": "For any design. P1: a batch written for its owner must know who sends it: one read of the session. P2: the batch is written in one statement — from step 6 with its command in the outbox (ADR-0070), still one (a CTE writes both); the door's BEGIN and COMMIT are a design's, not the bound's. P3: the beacon reads no answer. So: two statements and 0 B back.",
-    "push-wait": "For any design with the phone's page stopped. P1: a stopped page runs no code, so the end must come from outside it — a push from a server (Q-555 (a)). P2: the server knows the end only if the phone says it: one request per pausa (and per − / +). P3: it pushes only for its owner: one read of the session. P4: nothing needs keeping (the phone sends its subscription each time). So: one request, one statement, 0 B back, one push."
+    "push-wait": "For any design with the phone's page stopped. P1: a stopped page runs no code, so the end must come from outside it — a push from a server (Q-555 (a)). P2: the server knows the end only if the phone says it: one request per pausa (and per − / +). P3: it pushes only for its owner: one read of the session. P4: nothing needs keeping (the phone sends its subscription each time). So: one request, one statement, 0 B back, one push.",
+    "sync-batch": "For any design. P1: the server must know who sends: one read of the session. P2: a device's rows and their line in the list of changes are stored in one statement (a CTE writes both, as `beacon-write` P2; a single statement is atomic, so BEGIN and COMMIT are a design's, not the bound's). P3: the device lacks only what changed elsewhere since its mark, and the same statement can read it beside its write (a CTE's select over the list). P4: the rows themselves cross the network once (one water tap's change: its two rows, ≈ 0,7 KB as JSON). P5: when nothing changed elsewhere and the batch is stored, the device needs no body: the status says it. So: two statements, the rows sent once, 0 B back when nothing changed (acqua-local proposal «Floors», row «The sync of one tap»)."
   },
   "rows": {
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectCreate": {
@@ -625,6 +626,13 @@
       "bound": "push-wait",
       "by": "16 Dec, gym proposal «Round 21» (W-132, Q-555 (a)): the route read; no store, no write",
       "next": "measured on the local server with a real subscription, the statements counted as tempi's were"
+    },
+    "route:/api/sync": {
+      "state": "open",
+      "now": "one water tap's batch, nothing new on the server: 7 statements (the session's read, counted as `route:/api/tempi`'s — better-auth's cookie cache makes it 0 while fresh; «since» 1; BEGIN, the list's row, 2 upserts, COMMIT) · 742 B sent, 127 B back (the mark and the last batch's id) · 2,84 ms median on PGlite; the same batch again 5 statements, 1,25 ms, 166 B back; a pull with nothing new 2 statements, 0,44 ms, 89 B back",
+      "bound": "sync-batch",
+      "by": "18 Dec, acqua-local slice 6: `LIFEOS/review/2026-12-18/acqua-local/slice6/measure.db.test.ts` → `s6.json` (the route's handler on PGlite, the session mocked, a tap made on a second PGlite as the phone's; median of 7 after one warm-up, the device keeping each answer's mark)",
+      "next": "the list's row, the rows and «since» in one statement (a CTE: 7 → 2 with the session); the answer's empty fields left out and 204 when nothing changed (127 → 0 B)"
     },
     "route:/profilo/csv": {
       "state": "unmeasured"

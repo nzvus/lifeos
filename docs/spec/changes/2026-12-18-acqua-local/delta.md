@@ -18,8 +18,11 @@ whole»; the rest holds under every option.
   for row (the random-input test: losses, repeats, reorders; ADR-0069 trial 4). [ADR-0070; Q-570
   (a), Q-571 (a)] WHERE a verb's rows are drawn on no device (the timings, Q-592 (a)) THEN they
   stay off the list (`unlisted`). Today: the server's half built (slice 5, 18 Dec); the table in
-  production (0018, applied 18 Dec); the device's (its outbox, the send loop) and the route not
-  yet (slices 6, 7).
+  production (0018, applied 18 Dec); the route built (slice 6, 18 Dec: `app/api/sync/route.ts`, one
+  call to `sync/batch.ts` `sync` — «since» first, `reset` stores nothing, then the batch; a refusal
+  400 `invalid`, 403 `not_owner`, 409 `conflict` for a key or unique index the batch breaks, logged;
+  `app/api/sync/route.db.test.ts`, `sync/answer.db.test.ts`); the device's (its outbox, the send
+  loop) not yet (slice 7).
   The list of changes is one table, the same on the server and on a device (its outbox):
   `changes` (`core/db/schema/changes.ts`, `drizzle/0018_changes.sql`, slice 4, 18 Dec) — one row
   a write: `user_id`, `device`, `change_id` (the key, so a repeat is refused or skipped), `seq`

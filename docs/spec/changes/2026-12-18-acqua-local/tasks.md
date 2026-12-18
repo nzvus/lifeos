@@ -105,10 +105,31 @@ PR, never auto-merged, applied on his «migrate»; code reading it merges after,
    `ensureWeekTargets`) writes its row and its list line in one statement (a CTE; `floors.json`
    `beacon-write` P2), so no crash can leave a write off the list: 2 → 1 statements. Proven equal
    (floors.md 5): the list's row the same JSON as the two-statement path's on random inputs.
-6. [ ] **decided after 5 (DT-66).** The route `/api/sync`: the session's owner (as `/api/tempi`),
+6. [x] **decided after 5 (DT-66).** The route `/api/sync`: the session's owner (as `/api/tempi`),
    the batch checked by its schema, `core/sync` called once. Floors: a new bound `sync-batch` (the
    proposal's row) and the row `route:/api/sync` measured in the same commit (`unmeasured_max` only
    shrinks).
+   Places: (a) no screen; the route `app/api/sync/route.ts` (401 with no session, as `/api/tempi`)
+   calls `sync/batch.ts` `sync` once: the body checked by `syncInput` (the device, its mark, its
+   outbox), «since» read first — a gone mark answers `reset` and stores nothing (Q-590 (a)) — then
+   `storeBatch` (none sent: no transaction); the answer (`syncAnswer`: what changed since, the new
+   mark, the ids stored, `sent` stored and known) is what slice 7 reads, taking it while the batch is
+   still in its outbox and dropping the batch after (the others' changes it gets are older); a
+   refusal is a code — `invalid` 400, `not_owner` 403, `conflict` 409 — and a log line; `storeBatch`
+   now answers a broken key or unique index (Postgres's classes 22, 23) as `conflict` with the change
+   id, nothing stored, where it threw; any other failure throws (500, sent again later). No body
+   limit of our own: none of the routes has one, Vercel's 4,5 MB holds (slice 7 sends in pieces if
+   ever near). (b) DT-66, DT-30, Q-586 (a), Q-590 (a), Q-592 (a), none changed; what the device does
+   with a 409 is a question (the report's Q draft); (c) nothing leaves his screen; (d) one route
+   added, no page or action: one water tap's batch 7 statements with the session's read, 742 B sent,
+   127 B back, 2,84 ms on PGlite; a repeat 5; a pull with nothing new 2, 89 B back (`floors.json`
+   `route:/api/sync`, bound `sync-batch`; `LIFEOS/review/2026-12-18/acqua-local/slice6/`). Tests:
+   `app/api/sync/route.db.test.ts` (6: no session, invalid, stored and since with a repeat stored
+   once, a second person's rows, a unique index answered 409 and logged, `reset` storing nothing),
+   `sync/answer.db.test.ts` (2: the device's order — taken before the outbox is emptied its later
+   write wins on both, emptied first it does not —; a key answered `conflict`); taken out alone, the
+   conflict guard turns 2 red, the store before the reset check 1. Shortcut: a load of an export
+   landing between «since» and the store lets the batch in after it (the load takes no owner's lock).
 7. [ ] **decided (Q-585 (a), Q-586 (a)).** `packages/app`: the worker (PGlite on OPFS, `initialPoolSize: 2500`,
    the repo's migrations, the first load; the engine's two files, 16 MB, served so the phone keeps
    them and an open pulls 0 bytes — slice 1's start is met only so, `proposal.md` «Decided by Claude» 6), the device's id, the outbox written in the door's
