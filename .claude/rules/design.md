@@ -140,7 +140,7 @@ Where a line below disagrees with them, they win (the lines below are 14–20 No
 
 ## The pieces that exist (packages/kit) — a screen is only a composition of these (PRD-18)
 - Shell: `NavBar`, `PageHeader` («‹ parent»), `Sheet`, `Toast`, `Banner`, `Confirm`, `EmptyState`.
-- Items: `Box`, `List` (8 rows then «Mostra altri», PAT-40), `Elenco`, `ObjectPage` (one page for
+- Items: `Box`, `List` (8 rows then «Mostra altri», PAT-40), `Library` (the Elenco), `ObjectPage` (one page for
   every catalog type, PAT-30), `ObjectActions` («Altro»: parti da, unisci, archivia; «variante» gone, R-333),
   `EntryHeader` + the voce sheet with two levels (PAT-31, PAT-32), `ContextLine` (PAT-33).
 - Find and add: `Find` (the one search, PAT-41), `SortChips` (PAT-42), `Capture` (⊕'s sheet:
@@ -148,9 +148,15 @@ Where a line below disagrees with them, they win (the lines below are 14–20 No
 - Forms: `Field`, `ObjectForm` (generated from the type, PAT-61), `Stepper`, `Recurrence` («Ogni
   quanto»), `Composer` for types with lines (PAT-62), `InPlace` (tap a value to edit, leaving
   saves, toast «Salvato · Annulla», PAT-13), `Timer` (PAT-63).
-- Numbers: `F` (format), `Nutrients`, `Fascia` / `FasciaBar` / `Judge` (the one ruler and chip,
+- Numbers: `F` (format), `Nutrients`, `Band` / `BandBar` / `Judge` (the one ruler and chip,
   PAT-52), `Why` (the «Perché?» sheet, PAT-51), `Chart` (the one trend chart, no SVG in a
   feature, PAT-53), `DateNav` / `RangeNav` / `Swipe` (PAT-54), `DayPart`, `Glyph`, `levels`.
+- **On no current page (18 Dec, `node scripts/inventory.mjs`, by imports):** in the kit and its
+  gallery only — `Capture` (replaced by `AddTile`, PAT-109), `ContextLine`, `EmptyState`,
+  `EntryHeader`, `SortChips`, `Timer`, `Why`; only behind an obsolete page — `Chart`, `InPlace`,
+  `ObjectActions`, `ObjectPage`, `RangeNav`; reached but replaced — `Find` (by `AddTile`),
+  `ObjectForm` (by a box edited in place, PAT-13). Before one of these is reused, look at what
+  Oggi and the Elenco draw for the same job. `check.py` fails on a name here the kit does not export.
 - Checks that fail a PR: lint fitness rules, glossary test, jscpd, IDs cited by tests, kit photos
   (PAT-90…94). Baselines only shrink.
 

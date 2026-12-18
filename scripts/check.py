@@ -591,10 +591,27 @@ def check_backlog(root, files):
             yield (WARN, "CLAUDE.md", None, f"{words} words, budget 1.500 (fleet P-074): it only shrinks")
 
 
+def check_kit_list(root, files):
+    """design.md's «The pieces that exist» names only what the kit exports (18 Dec: three names had
+    been renamed by step 2 and the rule still said the old ones)."""
+    rule, index = root / ".claude/rules/design.md", root / "packages/kit/src/index.ts"
+    if not (rule.exists() and index.exists()):
+        return
+    text = rule.read_text(encoding="utf-8")
+    start = text.find("## The pieces that exist")
+    if start < 0:
+        return
+    end = text.find("\n## ", start + 3)
+    exported = set(re.findall(r"\b[A-Z][A-Za-z]+\b", index.read_text(encoding="utf-8")))
+    for name in sorted(set(re.findall(r"`([A-Z][A-Za-z]+)`", text[start:end])) - exported):
+        yield (ERR, ".claude/rules/design.md", None,
+               f"«The pieces that exist» names `{name}`: packages/kit/src/index.ts does not export it")
+
+
 CHECKS = [check_lengths, check_conflicts_and_empty, check_placeholders,
           check_adrs, check_md_links, check_skills, check_todos, check_spec,
           check_built_needs_a_test, check_orca, check_answer_marks, check_needs_settled,
-          floors.check, condense.check, check_backlog]
+          floors.check, condense.check, check_backlog, check_kit_list]
 
 
 # -------------------------------- runner --------------------------------------
