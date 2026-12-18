@@ -8427,7 +8427,7 @@ body > .k-page {
   background: color-mix(in oklab, var(--fam, var(--ink)) 34%, transparent);
   clip-path: inset(0 100% 0 0 round var(--r-control));
   pointer-events: none;
-  animation: k-hold 0.5s cubic-bezier(0.4, 0, 0.6, 1) forwards;
+  animation: k-hold 0.4s cubic-bezier(0.4, 0, 0.6, 1) forwards;
 }
 /* his §311: a marca's tile held fills the same way, then is a field with its name */
 .k-variant.k-hold.holding {
@@ -8443,7 +8443,7 @@ body > .k-page {
   background: color-mix(in oklab, var(--fam, var(--ink)) 34%, transparent);
   clip-path: inset(0 100% 0 0 round var(--r-control));
   pointer-events: none;
-  animation: k-hold 0.5s cubic-bezier(0.4, 0, 0.6, 1) forwards;
+  animation: k-hold 0.4s cubic-bezier(0.4, 0, 0.6, 1) forwards;
 }
 /* the held tile's field: as wide as its name, filled in its tone like a held title (his §251:
    never a white outline) */

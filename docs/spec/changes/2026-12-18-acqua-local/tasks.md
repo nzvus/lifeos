@@ -9,7 +9,7 @@ PR, never auto-merged, applied on his «migrate»; code reading it merges after,
    the floors table, Q-585…Q-588 drafted. Places: (a) none on screen; (b) his answers Q-570…Q-578
    quoted, none changed; (c) nothing leaves his screen; (d) no page or action added. Tests: none (no
    code). Docs: this folder.
-1. [ ] **open (Q-585), his S22, no repo code.** The store where it will run, against ADR-0069's
+1. [ ] **decided (Q-585 (a), 18 Dec), his S22, no repo code.** The store where it will run, against ADR-0069's
    four lines (a start ≤ 1 s, a write ≤ 50 ms, 0 saved rows lost, 0 failed opens in 12 hard kills):
    under (a) the trial page `LIFEOS/review/2026-12-13/refactor/pglite-browser/` in his phone's Chrome
    over the cable's port forward (localhost is a secure context); also timed there: a water tap's own
@@ -29,16 +29,26 @@ PR, never auto-merged, applied on his «migrate»; code reading it merges after,
    unchanged); (b) Q-570 (a), Q-544 (a), Q-572 (a), none changed; (c) nothing leaves his screen;
    (d) no page or action added, no statement added (revert writes the same rows, one statement
    each).
-3. [ ] **decided (Q-571 (a): the read door grows only by what the slice reads).** `core`: one read of
+3. [x] **decided (Q-571 (a): the read door grows only by what the slice reads).** `core`: one read of
    what the water box reads for a day and its week — water voci, sessions, sleep pieces, bed,
    settings (sex, clock, weights) — used by the server's Oggi too, so both sides draw from one read.
    Tests citing FD-72, MOD-65: the box's data from the read equal to today's on his export (the
    replay on the Oggi sample, `scripts/replay/sample.py --only`); reads per page not up
    (`reads.db.test.ts`). Floors: `/oggi/[[...day]]` rows moved if its statements change.
-4. [ ] **open (Q-586), a migration.** Under (a): the table of changes (device, change id, owner, the
+   Places: (a) the box's data is drawn on Oggi only, every piece from the page's `days`, `nights`
+   and `sctx` (`oggi/day-page.tsx`): `WaterRow` through `DayView`'s `water` (drinks, last drink),
+   the glasses (`waterGrown`), the dock's `dockLeft` (drunk, need) and its chips, the add's voti
+   (`kindScores`), the week strip and the day's voto (`keptScores`), `weekRhythm` — all now from
+   the one read; the other pages that score water keep their own period reads: «Come valutiamo»
+   (`come-valutiamo/page.tsx:216`, current), Andamento and its tracker (old, rule 12) — the
+   device draws Oggi's box alone (Q-588 (a)); (b) Q-571 (a), Q-578 (a) (no new look), Q-588 (a),
+   none changed; (c) nothing leaves his screen; (d) no page or action added; Oggi's statements on
+   an empty account 39 → 38 (the sex read with the clock's row, `readClock`), its floors row's
+   «since» moved.
+4. [ ] **decided (Q-586 (a), 18 Dec), a migration.** the table of changes (device, change id, owner, the
    rows as JSON, the server's order), the same table the device's outbox is; its SQL read in three
    lines in the PR; dry run on his export (memory dry-run-migration-on-export).
-5. [ ] **decided once Q-586 is answered (DT-66, DT-30).** `core/sync`: store a batch (each row and
+5. [ ] **decided (Q-586 (a); DT-66, DT-30).** `core/sync`: store a batch (each row and
    table checked as the owner's, an «after» set by its key, a «before» alone removed, a known change
    id skipped, one transaction) and answer what changed since a mark; on the server the door writes
    its rows to the list of changes in the same transaction. Tests citing DT-66: two PGlite databases
@@ -49,15 +59,15 @@ PR, never auto-merged, applied on his «migrate»; code reading it merges after,
    the batch checked by its schema, `core/sync` called once. Floors: a new bound `sync-batch` (the
    proposal's row) and the row `route:/api/sync` measured in the same commit (`unmeasured_max` only
    shrinks).
-7. [ ] **open (Q-585, Q-586).** `packages/app`: the worker (PGlite on OPFS, `initialPoolSize: 2500`,
+7. [ ] **decided (Q-585 (a), Q-586 (a)).** `packages/app`: the worker (PGlite on OPFS, `initialPoolSize: 2500`,
    the repo's migrations, the first load), the device's id, the outbox written in the door's
    transaction, the send loop (at once after a write, again online and on show), the switch Q-585
    names. Tests citing DT-66, DT-60: the worker's logic on PGlite in memory; the web build.
-8. [ ] **open (Q-588).** Oggi's water box and the dock's water chips from the device when the switch
+8. [ ] **decided (Q-588 (a): the box at once, the day's voto and the strip after the sync).** Oggi's water box and the dock's water chips from the device when the switch
    is on: +250, +500, a drink's ml, time and removal, «Annulla» (proposal «Decided here» 1); the
    server's page refreshed after the sync. Tests citing FD-73, PAT-99, PAT-21; the box pixel-equal
    to today's at 360 (memory pixel-compare-before-after; no new look, Q-578 (a)); `verify`.
-9. [ ] **open (Q-587), his S22.** The trial: 20 taps timed, the box and the write against Q-587's
+9. [ ] **decided (Q-587 (a): ≤ 100 ms drawn, ≤ 50 ms the write, 7 days equal), his S22.** The trial: 20 taps timed, the box and the write against Q-587's
    line; the random-input test green; after 7 days of his use the phone's tables and the server's
    counted equal. The floors rows of `proposal.md` written with their numbers; go to step 5 and the
    rest of step 6, or stop the path (Q-571 (a)).

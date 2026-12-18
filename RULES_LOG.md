@@ -5,6 +5,7 @@ Where CLAUDE.md, a rule file (`.claude/rules/`), a skill or a guard misled Claud
 Entry, one line: `- YYYY-MM-DD · <CLAUDE.md|rule|skill|guard> · <what went wrong or was repeated> · evidence: <his words, a review finding, a failed check> · idea: <possible fix>`
 
 ## Open
+- 2026-12-18 · guard `.claude/hooks/backlog-check.py` (Done's ids and dates) · a question moved to Done is dated by any date in its first line and settles any id named there: Q-567's «your doubt of 7 Dec» made it «older than 7 days» the minute it closed, and Q-584's «W-216's last part» made W-219 «due: W-216 is under Done» · evidence: the two faults before commit 40459656, fixed by «(to Done 18 Dec)» in each head and by moving W-216's name · idea: a closed entry is dated by a fixed «(to Done D Mon)» when it has one, and only the head's own id counts as done
 
 ## Applied
 - 2026-12-16 · skill `triage` step «formalized» · six new Ready items failed `backlog-check.py` («Ready, no **Left:** line») after the edit: the skill names the W-nn shape but not its required **Left:** line · evidence: the check run before commit e119d4da, fixed in it · idea: one clause in «Kinds»: a W-nn ends with a **Left:** line (what is left, where) · change: 18 Dec, his «yc» on /tune-rules — none: one case, caught before its commit by `.claude/hooks/backlog-check.py`, the guard doing its job; a second case brings the clause back.

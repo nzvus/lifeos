@@ -98,12 +98,14 @@ export async function readClock(
   use: UseRule;
   rack: Rack | null;
   notTwins: Set<string>;
+  sex: "male" | "female" | null;
 }> {
   const [set] = await db
     .select({
       timeZone: settings.timezone,
       boundaryMin: settings.dayBoundaryMin,
       prefs: settings.prefs,
+      sex: settings.sex,
     })
     .from(settings)
     .where(ownedBy(settings, owner));
@@ -120,6 +122,8 @@ export async function readClock(
     rack: rackOf(set?.prefs),
     // The pairs he said are not duplicates (ADR-0060 f): the Library's count, no second read.
     notTwins: notTwinsOf(set?.prefs),
+    // His sex, for the water's need (FD-70) and the box's voto: the same row, no second read.
+    sex: set?.sex ?? null,
   };
 }
 

@@ -31,15 +31,14 @@ import { requireOwner } from "@/app/_server/owner";
 import { held } from "@/app/_server/held";
 import { getDb } from "@/app/_server/runtime";
 import { kept } from "@lifeos/core/db/kept";
+import { readWaterWeek } from "@lifeos/core/day/water-read";
 import {
   dayMinute,
-  loadDays,
   readClosure,
   readRangeTargets,
   readMicroTargets,
 } from "@lifeos/core/day";
 import { addDays, instantAt, localParts, logicalDay } from "@lifeos/core/engines/time";
-import { readSettings } from "@lifeos/core/account/settings";
 import { dockLeft, usualADay } from "@lifeos/core/account/dock";
 import { readPlace } from "@lifeos/core/account/place";
 import { weatherChips } from "@/app/_server/weather";
@@ -53,8 +52,6 @@ import {
   inForce,
   readGoalRows,
   readNumberFields,
-  readSpans,
-  SLEEP_KINDS,
   weightProgress,
 } from "@lifeos/core/goals";
 import {
@@ -172,9 +169,15 @@ export async function DayPage({
   // His goal rows read once, for the week's targets, each day's and the weigh-in's (PRD-31).
   if (date === today) await writeDayPlan(db, owner, today, clock);
   const goalRows = readGoalRows(db, owner);
-  // From 13 days before too, in the same read: the day card's cost grown (Q-241 (a), PRD-31)
+  // The water box's read, the device's too (FD-72, acqua-local slice 3), widened: the days from
+  // 13 before, the day card's cost grown (Q-241 (a), PRD-31); the nights from 14 before, his
+  // usual bedtime (FOOD-40)
   const [wide, micros, plans, , closed] = await Promise.all([
-    loadDays(db, owner, [week[0]!, addDays(date, -13)].sort()[0]!, to, known),
+    readWaterWeek(db, owner, date, {
+      known,
+      days: { from: addDays(date, -13), to },
+      nights: { from: addDays(date, -14), to: addDays(to, 1) },
+    }),
     readMicroTargets(db, owner, date),
     readDayPlans(db, owner, week[0]!, week[6]!, today),
     date <= today ? ensureWeekTargets(db, owner, date, clock, goalRows) : null,
@@ -192,7 +195,7 @@ export async function DayPage({
     goalRows,
     weekCostsReader(db, owner, today),
   );
-  const days = wide.filter((d) => d.day >= week[0]!);
+  const days = wide.days.filter((d) => d.day >= week[0]!);
   const day = days.find((d) => d.day === date)!;
   const targets = dayTargets.get(date) ?? null;
   const food = area === "oggi" || area === "cibo";
@@ -215,9 +218,9 @@ export async function DayPage({
     known,
   );
   // The few rows the scores and the zones read: weigh-ins (the reference
-  // weight, the weigh-in's score), the week's nights; goals only for a weigh-in.
+  // weight, the weigh-in's score); goals only for a weigh-in.
   const weighed = items.some((i) => weighPart(i) && i.status === "done");
-  const [numbers, goals, nights, profile] = await Promise.all([
+  const [numbers, goals] = await Promise.all([
     // the weight, and the waist beside it in the day card's goal grown (Q-241 (a)): one read
     readNumberFields(
       db,
@@ -229,16 +232,8 @@ export async function DayPage({
     ),
     // The goal's line under the day box needs it on every day up to today.
     weighed || date <= today ? goalRows.then((rows) => inForce(rows, date)) : null,
-    // From 14 days before the day too: his usual bedtime (FOOD-40).
-    readSpans(
-      db,
-      owner,
-      SLEEP_KINDS,
-      [addDays(week[0]!, -8), addDays(date, -14)].sort()[0]!,
-      addDays(to, 1),
-    ),
-    date <= today ? readSettings(db, owner) : null,
   ]);
+  const nights = wide.nights;
   const weighings = numbers["weightKg"] ?? [];
   // The week strip names each day by its ciclo's step (PL-33).
   const tags = Object.fromEntries(
@@ -300,7 +295,8 @@ export async function DayPage({
     weighings: weighed ? series.filter((w) => w.day <= date) : null,
     weightGoal: goal ? { value: goal.value!, since: goal.since, by: goal.by } : null,
     nights,
-    sex: profile?.sex ?? null,
+    // a day to come draws no water box: no sex, as when it was read only up to today
+    sex: date <= today ? wide.sex : null,
     now: nowMinute,
     weights: known.weights,
   };
@@ -446,7 +442,7 @@ export async function DayPage({
         ? { progress, goal, series, waist: numbers["waistCm"] ?? [] }
         : null,
     cost: wholeCost ?? eatenCost,
-    costDays: food ? wide : [],
+    costDays: food ? wide.days : [],
   });
   // A thing logged from ⊕: its toast on arrival, with «Annulla» of its token.
   const { fatto: done, undo, previsto: plannedParam } = await searchParams;

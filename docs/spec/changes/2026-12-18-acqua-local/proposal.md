@@ -1,7 +1,8 @@
 # Change 2026-12-18-acqua-local — steps 6 and 7 for acqua alone, end to end on his S22
 
-**Status:** opened 18 Dec by his «ap» (the run's job: «open and plan»), up to **stop A**. Nothing is
-built, no spec line outside this folder changes, no data is written, no migration.
+**Status:** opened 18 Dec by his «ap» (the run's job: «open and plan»), up to **stop A**; **stop A
+passed 18 Dec night** by his «ap yc to all questions» (Q-585…Q-588 (a), § «His words, 18 Dec
+night»). No data is written; the one migration (slice 4) is its own PR, applied on his «migrate».
 **Zoom:** Z2 (where his data lives and how it reaches the server: `domains/data.md` DT-60, ADR-0070),
 with one Z3 line (PAT-24: what the outbox holds). No look changes (Q-578 (a): «acqua's tap keeps
 today's look»).
@@ -144,7 +145,7 @@ step 6: no reader appears in this slice, so it stays as it is); the cuts the flo
 22 writes outside the door (`plans/`) and the export loader in the server's list of changes (the
 device holds no Piano table it draws).
 
-## Questions (drafts; one thing each; the boss places them in BACKLOG, renumbered if taken)
+## Questions (answered 18 Dec night, each (a): BACKLOG «Done» holds the marks)
 - **Q-585 · On your S22, where does acqua run from the phone's own store?** *(rule 1: deployment.
   **Rests on:** ADR-0069's trials ran in the Capacitor web view (WebView 158), not in Chrome; trial 3
   (sign-in in the web view) never ran; step 0 passed in desktop Chrome; 150 of your phone's taps on
@@ -186,7 +187,22 @@ device holds no Piano table it draws).
     the phone too — the larger part of step 7 for Oggi.
   - Answer «Q-588 a» or «b». Undo: (b) is a later slice on top of (a).
 
+## His words, 18 Dec night (run 8; chat, verbatim, whole)
+«ap yc to all questions. Senti, comunque mi spieghi un attimo che cos'è sta cosa che stiamo facendo
+adesso? Cos'è questa Aqua slice? Cos'è? E qual è il piano per il futuro? Cosa dovremmo fare? Cos'è
+in programma?»
+**Read as (Claude):** (1) every open question takes its recommended letter — here Q-585 (a), Q-586
+(a), Q-587 (a), Q-588 (a); the others (Q-559, Q-565…Q-569, Q-580, Q-581, Q-584) in BACKLOG; (2) the
+run goes on without him; (3) he does not know what this change is or where the path goes: the plan
+was written in IDs and never told to him in plain words. Answered in the run's report (what acqua's
+trial is, why water, what passes it, what comes after), and from now each report of this change
+opens with one plain line on where the trial stands (CLAUDE.md «Keep him informed»; memory
+guide-him-read-the-meaning).
+**What «yc» does not cover here (CLAUDE.md rule 1):** applying the migration of slice 4 (his
+«migrate», after he has read its three lines of SQL); slices 1 and 9, which are his phone.
+**Decided by Claude, run 8 (each with its undo):** in § «Run 8» of BACKLOG «Decided by Claude».
+
 ## Stop
-**Stop A:** his letters on Q-585…Q-588. Slices 2 and 3 build without them. **Stop B** is a measure,
+**Stop A:** passed (above). Before: his letters on Q-585…Q-588. Slices 2 and 3 build without them. **Stop B** is a measure,
 not a photo (no look changes): the tap timed on his S22 against Q-587's line, the box pixel-equal to
 today's, the 7 days' count. The path stops there if either fails (Q-571 (a)).
