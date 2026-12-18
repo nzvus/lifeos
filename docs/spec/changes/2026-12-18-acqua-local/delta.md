@@ -16,14 +16,24 @@ whole»; the rest holds under every option.
   arrival wins; WHEN a device asks with its mark THEN it gets what changed on the server since, and a
   new mark. WHEN a device and the server have seen the same changes THEN their tables are equal, row
   for row (the random-input test: losses, repeats, reorders; ADR-0069 trial 4). [ADR-0070; Q-570
-  (a), Q-571 (a)] Today: not built; this change builds it for the water box's writes on his S22.
+  (a), Q-571 (a)] Today: the server's half built (slice 5, 18 Dec); the device's (its outbox, the
+  send loop) and the route not yet (slices 6, 7).
   The list of changes is one table, the same on the server and on a device (its outbox):
   `changes` (`core/db/schema/changes.ts`, `drizzle/0018_changes.sql`, slice 4, 18 Dec) — one row
   a write: `user_id`, `device`, `change_id` (the key, so a repeat is refused or skipped), `seq`
   (an identity: the server's order, a device's mark), `rows` (the write's `{ table, before,
   after }`, at least one), `created_at`; indexed by (user_id, seq); not in his export nor loaded
   (it holds nothing of his not in his tables); a device deletes a row once the server has stored
-  it (`db/changes.db.test.ts`). Not applied until his «migrate»; nothing reads it yet.
+  it (`db/changes.db.test.ts`). Not applied until his «migrate».
+  Written by the door and «Annulla» in the write's transaction (`verbs/door.ts`, `verbs/writer.ts`
+  `revert`, through `sync/list.ts` `addChange`: one statement, the owner's lock first so his
+  changes are numbered in commit order; a `once` verb's row comes in a second statement, no
+  transaction, Q-577 (a)); a batch stored by `sync/batch.ts` `storeBatch` (schema, owner, known
+  change id skipped, one upsert a table with every column as sent); «what changed since a mark»
+  `changesSince` answers the others' changes in order, the asker's own as ids, with no row one of
+  them wrote later, and `reset` when the mark is gone; a device takes it by `takeChanges` (skips
+  the rows its outbox holds). A load of an export empties the owner's list (`account/load-file.ts`,
+  Q-590 (a)). Tests: `sync/sync.db.test.ts`.
 
 ## MODIFIED
 
@@ -55,7 +65,8 @@ whole»; the rest holds under every option.
   `undo.ts`'s async storage — so `door.ts`, `writer.ts` and `log.ts` import no Node module
   (`verbs/door-graph.test.ts`), and the rows of random verbs, reverts and reverts of reverts
   rebuild the same tables on a second database (`verbs/rows.db.test.ts`; slice 2, 18 Dec). The
-  outbox: not built (slice 7).
+  door and `revert` add those rows to the list of changes in the same transaction (DT-66, slice 5);
+  on a device that list is the outbox — its use there: not built (slice 7).
 - **DT-60** (domains/data.md §7, Z2; ADR-0070) His data lives on each device he uses — PGlite on OPFS
   in a worker, the browser and the phone — and on the server, the copy of record dumped daily
   (DT-34); every verb writes locally and its rows reach the server by one sync route (DT-66). One

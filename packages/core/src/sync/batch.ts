@@ -1,0 +1,222 @@
+/**
+ * core/sync/batch.ts — the sync's two sides (DT-66; ADR-0070 «Amended», Q-570 (a), Q-586 (a);
+ * DT-30): a device's batch stored on the server (`storeBatch`), what changed elsewhere since a
+ * device's mark (`changesSince`), and that answer taken on the device (`takeChanges`).
+ *
+ * The rows are the ones the door recorded on the other side (`verbs/writer.ts` `Change`), stored
+ * as they are: each «after» set by its key, every column as it came — `updated_at` included,
+ * never the column's `$onUpdate` — and each «before» with no «after» removed. The server checks
+ * the owner only (every table his, every row his, no key held by another person's row); the later
+ * arrival wins (proposal «Decided here» 2), on both sides: a device takes no row that one of its
+ * own changes stored later, or still to send, touches. Node-free: a device runs it.
+ */
+import { and, asc, eq, getTableColumns, gte, inArray, or, sql } from "drizzle-orm";
+import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
+import { z } from "zod";
+import type { Db } from "../db/db";
+import { changes } from "../db/schema/changes";
+import { ownedBy, type Owner } from "../identity/owner";
+import { byKey, keyOf, keyText, revive, TABLES, type Change } from "../verbs/writer";
+import { addChange, sideOf } from "./list";
+
+type Row = Record<string, unknown>;
+
+const row = z.record(z.string(), z.unknown());
+const rows = z
+  .array(z.object({ table: z.string(), before: z.array(row), after: z.array(row) }))
+  .min(1);
+
+/** What a device sends: its id and its outbox's changes, oldest first. */
+export const batchInput = z.object({
+  device: z.string().min(1).max(64),
+  changes: z.array(z.object({ changeId: z.uuid(), rows })),
+});
+export type Batch = z.infer<typeof batchInput>;
+
+export type StoredBatch =
+  | { ok: true; stored: number; known: number }
+  | { ok: false; refused: "invalid" | "not_owner"; detail: string };
+
+class NotOwner extends Error {}
+
+/** Each table an owned one and each row the owner's; the rows read back from JSON. */
+function owned(owner: Owner, list: Change[]): Change[] {
+  return list.map((c) => {
+    if (!TABLES.has(c.table)) throw new NotOwner(`${c.table} is not an owned table`);
+    for (const r of [...c.before, ...c.after])
+      if (r["userId"] !== owner.id)
+        throw new NotOwner(`${c.table}: a row not the owner's`);
+    return revive(c);
+  });
+}
+
+/** A row's place: its table and key. */
+const placeOf = (table: string, r: Row) => table + keyText(keyOf(TABLES.get(table)!), r);
+
+/** Every row's place a change touches, before or after. */
+const placesOf = (list: Change[]) =>
+  list.flatMap((c) => [...c.before, ...c.after].map((r) => placeOf(c.table, r)));
+
+/** The change without the rows at `skip`'s places; the tables left with no row dropped. */
+function without(list: Change[], skip: Set<string>): Change[] {
+  return list
+    .map((c) => ({
+      table: c.table,
+      before: c.before.filter((r) => !skip.has(placeOf(c.table, r))),
+      after: c.after.filter((r) => !skip.has(placeOf(c.table, r))),
+    }))
+    .filter((c) => c.before.length || c.after.length);
+}
+
+/**
+ * One change's rows written as they are, in the caller's transaction: per table, one delete
+ * for the «before» rows with no «after», one upsert for the «after» rows. A key held by
+ * another person's row sets nothing (`setWhere`) and throws, so the transaction leaves nothing.
+ */
+async function applyRows(t: Db, owner: Owner, list: Change[]) {
+  for (const c of list) {
+    const table = TABLES.get(c.table)!;
+    const keys = keyOf(table);
+    const kept = new Set(c.after.map((r) => keyText(keys, r)));
+    const gone = c.before.filter((r) => !kept.has(keyText(keys, r)));
+    if (gone.length)
+      await t
+        .delete(table)
+        .where(and(ownedBy(table, owner), or(...gone.map((r) => byKey(table, r)))));
+    if (!c.after.length) continue;
+    const cols = getTableColumns(table) as Record<string, PgColumn>;
+    // every column but the key from the row sent: a column named in `set` is never `$onUpdate`'s
+    const set = Object.fromEntries(
+      Object.entries(cols)
+        .filter(([k]) => !keys.includes(k))
+        .map(([k, col]) => [k, sql.raw(`excluded."${col.name}"`)]),
+    );
+    const done = await t
+      .insert(table)
+      .values(c.after as never)
+      .onConflictDoUpdate({
+        target: keys.map((k) => cols[k]!),
+        set: set as never,
+        setWhere: ownedBy(table, owner),
+      })
+      .returning({ userId: (table as PgTable & { userId: PgColumn }).userId });
+    if (done.length !== c.after.length)
+      throw new NotOwner(`${c.table}: a key not the owner's`);
+  }
+}
+
+/**
+ * A device's batch stored on the server, in one transaction (DT-66): checked by its schema
+ * (refused `invalid`) and as the owner's (refused `not_owner`, nothing stored: DT-30); each
+ * change added to the list under the device's id and its change id, then its rows written — a
+ * change id stored before is skipped (`known`), so a batch sent twice changes nothing.
+ */
+export async function storeBatch(
+  db: Db,
+  owner: Owner,
+  input: unknown,
+): Promise<StoredBatch> {
+  const parsed = batchInput.safeParse(input);
+  if (!parsed.success)
+    return {
+      ok: false,
+      refused: "invalid",
+      detail: parsed.error.issues[0]?.message ?? "",
+    };
+  const { device, changes: sent } = parsed.data;
+  try {
+    const list = sent.map((c) => ({ ...c, rows: owned(owner, c.rows) }));
+    return await db.transaction(async (tx) => {
+      const t = tx as unknown as Db;
+      let stored = 0;
+      for (const c of list) {
+        if (!(await addChange(t, owner, c.rows, { device, changeId: c.changeId })))
+          continue;
+        await applyRows(t, owner, c.rows);
+        stored++;
+      }
+      return { ok: true as const, stored, known: list.length - stored };
+    });
+  } catch (e) {
+    if (e instanceof NotOwner)
+      return { ok: false, refused: "not_owner", detail: e.message };
+    throw e;
+  }
+}
+
+/** A change of another place, as the list holds it: its rows as JSON (dates as text). */
+export type Listed = { seq: number; device: string; changeId: string; rows: Change[] };
+
+export type Since =
+  { reset: true } | { reset: false; mark: number; changes: Listed[]; stored: string[] };
+
+/**
+ * What changed for the owner since `mark` (the last `seq` the device has seen; 0: none),
+ * written elsewhere — on the server or another device — in the server's order (DT-66). The
+ * device's own changes come back as their ids only (`stored`: it holds their rows, and may stop
+ * sending them), and a row one of them touched later is left out of the others' (the later
+ * arrival, the device's, wins). `reset`: the mark is gone from the list — a load of an export
+ * emptied it (Q-590 (a)) — so the device loads everything again. One statement: the mark's own
+ * row read with the rest (its rows left out), so a mark still there is told from one gone.
+ */
+export async function changesSince(
+  db: Db,
+  owner: Owner,
+  device: string,
+  mark: number,
+): Promise<Since> {
+  const found = await db
+    .select({
+      seq: changes.seq,
+      device: changes.device,
+      changeId: changes.changeId,
+      rows: sql<Change[]>`case when ${changes.seq} > ${mark} then ${changes.rows} end`,
+    })
+    .from(changes)
+    .where(and(ownedBy(changes, owner), gte(changes.seq, mark)))
+    .orderBy(asc(changes.seq));
+  if (mark > 0 && found[0]?.seq !== mark) return { reset: true };
+  const after = found.filter((c) => c.seq > mark);
+  const later = new Set<string>();
+  const out: Listed[] = [];
+  const stored: string[] = [];
+  for (const c of [...after].reverse()) {
+    if (c.device === device) {
+      stored.push(c.changeId);
+      for (const p of placesOf(c.rows)) later.add(p);
+      continue;
+    }
+    const kept = without(c.rows, later);
+    if (kept.length) out.push({ ...c, rows: kept });
+  }
+  return {
+    reset: false,
+    mark: after.at(-1)?.seq ?? mark,
+    changes: out.reverse(),
+    stored: stored.reverse(),
+  };
+}
+
+/**
+ * The answer taken on a device, in one transaction: its changes the server lists as stored
+ * leave its outbox; the others' rows are written in their order, not added to the outbox (they
+ * are the server's already), each but those a change still in the outbox touches — it will
+ * arrive later, so it wins there as it will on the server.
+ */
+export async function takeChanges(
+  db: Db,
+  owner: Owner,
+  since: { changes: Listed[]; stored: string[] },
+): Promise<void> {
+  const me = sideOf(db);
+  const list = since.changes.map((c) => owned(owner, c.rows));
+  const mine = and(ownedBy(changes, owner), eq(changes.device, me));
+  await db.transaction(async (tx) => {
+    const t = tx as unknown as Db;
+    if (since.stored.length)
+      await t.delete(changes).where(and(mine, inArray(changes.changeId, since.stored)));
+    const pending = await t.select({ rows: changes.rows }).from(changes).where(mine);
+    const skip = new Set(pending.flatMap((p) => placesOf(p.rows)));
+    for (const c of list) await applyRows(t, owner, without(c, skip));
+  });
+}

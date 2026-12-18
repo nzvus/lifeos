@@ -59,13 +59,35 @@ PR, never auto-merged, applied on his «migrate»; code reading it merges after,
    with him (`on delete cascade`). Tests: `db/changes.db.test.ts` (DT-66, DT-30). Dry run on his
    18 Dec export: 27 tables' counts equal before and after, `changes` new and empty
    (`LIFEOS/review/2026-12-18/acqua-local/slice4/`). Not applied: his «migrate».
-5. [ ] **decided (Q-586 (a); DT-66, DT-30).** `core/sync`: store a batch (each row and
+5. [x] **decided (Q-586 (a); DT-66, DT-30).** `core/sync`: store a batch (each row and
    table checked as the owner's, an «after» set by its key, a «before» alone removed, a known change
    id skipped, one transaction) and answer what changed since a mark; on the server the door writes
    its rows to the list of changes in the same transaction. Tests citing DT-66: two PGlite databases
    equal after random verbs under losses, repeats and reorders (ADR-0069 trial 4); a second
    person's rows refused (DT-30); `updated_at` kept as the device wrote it (`columns.ts`
    `$onUpdate`).
+   Places: (a) no screen; the code that writes the list: the door (`verbs/door.ts` `run`) and
+   «Annulla» (`verbs/writer.ts` `revert`), through `sync/list.ts` `addChange` (one statement, the
+   owner's lock first, so his changes are numbered in commit order), under the database's name
+   (`recordAs`; the server's: `server`); `sync/batch.ts` `storeBatch`, `changesSince`,
+   `takeChanges` (the device's side, used by slice 7); `account/load-file.ts` `replaceFile` empties
+   the owner's list (Q-590 (a)); `revive` moved from `verbs/undo.ts` to `writer.ts` (Node-free);
+   (b) Q-586 (a), Q-570 (a), Q-590 (a), «Decided here» 2, none changed; «what changed since» answers
+   the asker's own changes as ids only and leaves out a row one of them wrote later, and a device
+   skips the rows its outbox still holds — the later arrival wins on both sides (found: replaying
+   its own older changes broke a RESTRICT key on the phone, `entry_lines_item_fk`); a mark gone from
+   the list answers `reset`; (c) nothing leaves his screen; (d) no page or action added; every write
+   that changes a row +1 statement (the list's row): the 26 calls 182 → 206 (24 +1, 2 reads the
+   same), saveSet 15 → 18, medians 3,4 → 3,75 ms (`LIFEOS/review/2026-12-18/door/s5-sum.txt`);
+   `/api/tempi` 4 → 5; pages unchanged (`reads.db.test.ts` green, no ceiling moved). The sync of
+   one tap, server side in `core`: stored 5 statements, 1,78 ms, 733 B sent; a repeat 3; «since»
+   with nothing new 1 statement, 50 B back (`LIFEOS/review/2026-12-18/acqua-local/slice5/`).
+   Tests: `sync/sync.db.test.ts` (10: the property 150 steps — 34 batches, 3 lost, 8 repeated, 14
+   reordered, 61 changes skipped as known —; the later arrival on one row both ways; DT-30;
+   `updated_at`; a repeat; since; Q-590 (a); the door's row in its transaction, none on a failed
+   write); each guard taken out alone turns one of them red (the known-id skip, the later own row,
+   the outbox's rows); `verbs/door-graph.test.ts` + `sync/list.ts`, `sync/batch.ts`. Shortcut: a
+   `once` verb (no transaction, Q-577 (a)) adds its list row in a second statement after its write.
 6. [ ] **decided after 5 (DT-66).** The route `/api/sync`: the session's owner (as `/api/tempi`),
    the batch checked by its schema, `core/sync` called once. Floors: a new bound `sync-batch` (the
    proposal's row) and the row `route:/api/sync` measured in the same commit (`unmeasured_max` only
