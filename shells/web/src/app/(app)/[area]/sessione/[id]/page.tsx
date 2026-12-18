@@ -46,6 +46,7 @@ import { scoredExercise } from "@/features/training/session-score";
 import {
   contextFacts,
   MUSCLE_WORDS,
+  rackOf,
   sessionBox,
   restSourceText,
   stepOf,
@@ -155,6 +156,7 @@ export default async function GymPage({
     const h = c.item ? (history.byExercise.get(c.item.id) ?? []) : [];
     const dumbbells = usesDumbbells(c.item?.name ?? "", e?.equipment ?? null);
     const step = stepOf(c.item?.name ?? "", e, h, known.rack);
+    const rack = rackOf(c.item?.name ?? "", e, known.rack);
     const a = adviseExercise({
       pattern: p,
       unilateral: e?.unilateral ?? false,
@@ -212,6 +214,7 @@ export default async function GymPage({
       unilateral: e?.unilateral ?? false,
       dumbbells,
       stepKg: kgStep / (dumbbells ? 2 : 1),
+      ...(rack ? { rack } : {}),
       proposed,
       skipped: c.status === "skipped",
       warmups,

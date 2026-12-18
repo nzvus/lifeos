@@ -32,7 +32,7 @@ import {
 } from "@lifeos/core/training";
 import type { CubeData } from "@lifeos/kit";
 import { sessionCube } from "./session-cube";
-import { sessionBox, stepOf } from "./present";
+import { rackOf, sessionBox, stepOf } from "./present";
 import { doneSetsOf, pausesOf, type SetPart } from "./done-set";
 import { exerciseTrend } from "./exercise-trend";
 import { bestE1rm } from "@lifeos/core/training/log";
@@ -355,6 +355,7 @@ function setOf(
           : 1;
       const perDb = c.sets.some((t) => t.loadEntry === "per_dumbbell");
       const e = byId.get(id);
+      const pairs = rackOf(c.item?.name ?? "", e, rack);
       const h = history.byExercise.get(id) ?? [];
       const a = advise(c.item?.id, h);
       return [
@@ -382,6 +383,7 @@ function setOf(
           ),
           restS: a.afterPairS ?? a.restS,
           stepKg: step / (perDb ? 2 : 1),
+          ...(pairs ? { rack: pairs } : {}),
           sets: done[k]!,
         },
       ];

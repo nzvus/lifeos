@@ -51,7 +51,7 @@ import { footSteps, GymAdd, GymCard, GymFoot, GymHead } from "./GymK";
 import { asInput, forecastReps, nextSet, partIndex, partKey, planAim } from "./gym-live";
 import { afterSet, recallSet, rememberSet, restAfterLast, workDone } from "./gym-parts";
 import { askedSteps, footCounts, usePairSteps, useSets, type AskStep } from "./gym-tiles";
-import { timed } from "./present";
+import { loadKeys, timed } from "./present";
 import { signal, useAwake, useNow, usePausaPush, useSide } from "./use-gym";
 import { usePoi } from "./use-poi";
 import { flownSet, shownCube, useRir, whoseRir } from "./use-rir";
@@ -410,7 +410,7 @@ export function Gym({
           dur,
           kg,
           perDb,
-          stepKg: (past?.e ?? x).stepKg,
+          ...loadKeys(past?.e ?? x),
           put,
         })
       : [];

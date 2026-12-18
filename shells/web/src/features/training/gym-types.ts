@@ -2,6 +2,7 @@
  * Gym's data (PAT-63, TR-07): a saved set, an exercise as the screen reads it, the
  * server actions it is handed, the clock's phase. Split from Gym.tsx.
  */
+import type { Rack } from "@lifeos/core/engines/training/equipment";
 import type { ProposedSet } from "@lifeos/core/training/plan";
 import type { SetInput } from "@lifeos/core/training/write";
 import type { ExerciseTrend } from "./exercise-trend";
@@ -42,6 +43,8 @@ export type GymExercise = {
   dumbbells: boolean;
   /** One tap of load, as he types it (one dumbbell's when so), at its work load (TR-02). */
   stepKg: number;
+  /** His dumbbells, kg each, when its «− / +» land on them (W-222, Q-361 (a)). */
+  rack?: Rack;
   proposed: ProposedSet[];
   /** Skipped for today («Salta»). */
   skipped: boolean;
