@@ -13,6 +13,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import { useLeave } from "./leave";
 import { WORDS } from "./words";
 
 /** True renders sheets in place (server-markup tests): no portal, no wait for the mount. */
@@ -50,9 +51,11 @@ export function Sheet({
   }, [open, onClose]);
   const inline = useContext(SheetInline);
   const mounted = useMounted();
-  if (!open || (!inline && !mounted)) return null;
+  // it stays while its way out plays (VIS-90; 0 under reduced motion)
+  const { shown, leaving } = useLeave(open);
+  if (!shown || (!inline && !mounted)) return null;
   const sheet = (
-    <div className="k-sheet-wrap k-screen">
+    <div className={"k-sheet-wrap k-screen" + (leaving ? " is-leaving" : "")}>
       <button
         type="button"
         className="k-dim"

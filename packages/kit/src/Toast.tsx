@@ -4,7 +4,8 @@
  * <body> (`ToastSlot`, W-130).
  * `useToast()` gives a page `say(text, undo?)` and the `toast` element to render once.
  */
-import { useCallback, useEffect, useReducer, useRef } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { useLeave } from "./leave";
 import { TOAST_MS, TOAST_START, toastReducer, type ToastData } from "./toast";
 import { ToastSlot } from "./ToastSlot";
 import { WORDS } from "./words";
@@ -23,14 +24,19 @@ export function Toast({
     const t = setTimeout(() => onExpire(toast.n), TOAST_MS);
     return () => clearTimeout(t);
   }, [toast, onExpire]);
-  if (!toast) return null;
+  // the last toast stays while its way out plays (VIS-90; 0 under reduced motion)
+  const [last, setLast] = useState(toast);
+  if (toast && toast !== last) setLast(toast);
+  const { shown, leaving } = useLeave(!!toast);
+  const t = toast ?? (shown ? last : null);
+  if (!t) return null;
   return (
-    <ToastSlot stamp={toast.n}>
-      <div className="k-toastbar">
+    <ToastSlot stamp={t.n}>
+      <div className={"k-toastbar" + (leaving ? " is-leaving" : "")}>
         <div className="k-toast" role="status">
-          <span>{toast.text}</span>
-          {toast.undoable && (
-            <button type="button" className="k-btn link" onClick={() => onUndo(toast.n)}>
+          <span>{t.text}</span>
+          {t.undoable && (
+            <button type="button" className="k-btn link" onClick={() => onUndo(t.n)}>
               {WORDS.undo}
             </button>
           )}

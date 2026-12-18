@@ -165,6 +165,7 @@ export { TOAST_MS, toastReducer, type ToastData } from "./toast";
 export { Toast, useToast } from "./Toast";
 export { ToastSlot } from "./ToastSlot";
 export { Sheet, SheetInline } from "./Sheet";
+export { useLeave, useOpenMove } from "./leave";
 export { Confirm } from "./Confirm";
 export { EmptyState } from "./EmptyState";
 export { Banner } from "./Banner";

@@ -136,7 +136,8 @@ Where a line below disagrees with them, they win (the lines below are 14–20 No
 - **Controls**: one filled primary per screen; act pills 36 in a 44 row; segmented ≤ 4; a list he
   extends is always a drop-down, never chips (`Field` `grows`, his 15 Nov); chips ink
   when on (VIS-85). Fields 44 high, label above, edited = herb dot + «↺» (VIS-86). Targets never
-  under 44 px except the named ones (PRD-12, VIS-05). One motion timing (VIS-90).
+  under 44 px except the named ones (PRD-12, VIS-05). One motion timing in place; a box, a sheet
+  and a toast open on the scale by job, 240 ms to come, 180 to go (VIS-90, Q-579 (B), 18 Dec).
 
 ## The pieces that exist (packages/kit) — a screen is only a composition of these (PRD-18)
 - Shell: `NavBar`, `PageHeader` («‹ parent»), `Sheet`, `Toast`, `Banner`, `Confirm`, `EmptyState`.

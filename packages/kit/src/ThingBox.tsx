@@ -7,6 +7,7 @@
  * `MealBox` is this with a meal's doors.
  */
 import { useState, type ReactNode } from "react";
+import { useOpenMove } from "./leave";
 import {
   Box,
   type BoxAct,
@@ -90,7 +91,7 @@ export function ThingBox({
   /** Open, before the doors (a meal's four thin bars, a place's own actions). */
   children?: ReactNode;
 }) {
-  const [open, setOpen] = useState(startOpen);
+  const { open, leaving, moved, toggle } = useOpenMove(startOpen);
   // One door open at a time; a second tap on it shuts it («Oggi a livelli»).
   const [door, setDoor] = useState<string | null>(null);
   return (
@@ -102,7 +103,8 @@ export function ThingBox({
       {...(onRail ? { onRail } : {})}
       {...(acts ? { acts } : {})}
       expanded={open}
-      onToggle={() => setOpen((o) => !o)}
+      moving={leaving ? "out" : moved ? "in" : undefined}
+      onToggle={toggle}
       doors={doors}
       {...(verbs ? { verbs } : {})}
       door={door}

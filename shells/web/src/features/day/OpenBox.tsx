@@ -12,7 +12,7 @@
  * the doors, one panel open at a time; with `levelKey` the level is kept, closed at first.
  */
 import { useState, type ReactNode } from "react";
-import { Box, useLevel, type BoxDoor, type BoxEntry } from "@lifeos/kit";
+import { Box, useLevel, useOpenMove, type BoxDoor, type BoxEntry } from "@lifeos/kit";
 
 const WORDS = ["le quattro barre", "tutti i nutrienti"];
 
@@ -29,7 +29,8 @@ export function OpenBox({
   levelKey?: string;
   doors?: BoxDoor[];
 }) {
-  const [open, setOpen] = useState(false);
+  const { open, leaving, moved, toggle } = useOpenMove();
+  const moving = leaving ? "out" : moved ? "in" : undefined;
   const [door, setDoor] = useState<string | null>(null);
   const [level, next] = useLevel(levelKey ?? "", 1, doors ? 0 : 1);
   if (doors)
@@ -38,7 +39,8 @@ export function OpenBox({
         entry={entry}
         rail={false}
         expanded={levelKey ? level === 1 : open}
-        onToggle={levelKey ? next : () => setOpen(!open)}
+        moving={levelKey ? undefined : moving}
+        onToggle={levelKey ? next : toggle}
         doors={doors}
         door={door}
         onDoor={(k) => setDoor((d) => (d === k ? null : k))}
@@ -52,7 +54,7 @@ export function OpenBox({
     <Box
       entry={entry}
       rail={false}
-      {...(canOpen ? { expanded: open, onToggle: () => setOpen(!open) } : {})}
+      {...(canOpen ? { expanded: open, moving, onToggle: toggle } : {})}
     >
       {leveled && level === 0 ? compact : children}
       {leveled && (
