@@ -81,7 +81,8 @@ A screen is only a composition of these pieces (PRD-18).
   (`{ verb, input, id }`, the outbox's row from step 6) and the rows it changed, before and after.
   `act(db, owner, verb, type, id, payload)` — create, startFrom, variant, edit, merge, archive,
   restore, trash, delete, saveAs — is one verb of the door. «Annulla» is one undo for every verb
-  (Q-544 (a)): `revert` puts those rows back, last change first, refused when one changed since;
+  (Q-544 (a)): `revert` puts those rows back, last change first, refused when one changed since or
+  when a later write put a row under one it would delete (Q-572 (a));
   no inverse per verb, merge included (still confirmed first, PAT-73); a screen gets them sealed
   (`verbs/undo.ts`, one «Annulla» action). No per-feature archive/delete/merge actions. WHEN a
   function of `core` writes a row THEN it does so as a verb through the door, the export loader
