@@ -91,7 +91,15 @@ whole»; the rest holds under every option.
   (Q-585), the rest is step 6 whole. What the water box reads is one read of `core`, no Node
   module, which the server's Oggi reads too, widened by its own frames (`core/day/water-read.ts`
   `readWaterWeek`; his sex read with the clock's row, `readClock`; `day/water-read.db.test.ts`;
-  slice 3, 18 Dec); the box's compute stays in `features/day/score.ts` until slice 8. The device's
+  slice 3, 18 Dec); the box's compute in `packages/app/src/day/water.ts` (8a), its words data
+  (`WaterSay`, the score's in `day/score-box.ts` `ScoreWords`). **Oggi's water box from the device**
+  (slice 8, 18 Dec, Q-588 (a)): with the switch on, the box and the dock's two glasses ask the
+  worker (`packages/app/src/device/asks.ts`: +250, +500, a drink's ml, time, removal, «Annulla»
+  of each by the same `core` verbs, each to the outbox in its transaction, then sent; the box
+  drawn there by `waterView` from its own rows with the words the server's page hands over), the
+  page holding only the answer (`features/day/water-here.ts`, `water-local.ts`) and refreshed
+  from the server once the outbox is empty after a write; off, the server's actions as before
+  (`app/api/sync/water.db.test.ts`). The device's
   store (slice 7, 18 Dec): `packages/app/src/device/worker.ts` — PGlite on OPFS in a worker
   (`initialPoolSize: 2500`), the repo's migrations (`migrate.ts`, `migrations.json`), the first
   load, the sync; started only in a browser turned on by `?locale=si` (`start.ts`, Q-585 (a)); the
