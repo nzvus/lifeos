@@ -15071,3 +15071,21 @@ button.k-blockhead[aria-pressed="true"] > span {
     opacity: 0;
   }
 }
+/* VIS-90: under reduced motion nothing runs on its own clock, whatever a later, more specific
+   rule says (the shut box's drawing outranked its own «none», 18 Dec): every animation ends at
+   once on its last frame. Not moves, kept: the edge fade follows the finger (a scroll timeline,
+   no clock), and the wait ring is a state, not a move. Held by `calm.test.ts`. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+  .k-bspin,
+  :is(.k-btn, .k-primary, .k-secondary, .k-act):is([aria-busy="true"])::after {
+    animation-duration: 0.8s !important;
+    animation-iteration-count: infinite !important;
+  }
+}
