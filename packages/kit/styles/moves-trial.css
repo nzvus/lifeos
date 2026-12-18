@@ -97,7 +97,9 @@ html[data-moves] .k-toastbar.is-leaving > .k-toast {
 .k-mv-switch {
   position: fixed;
   top: calc(env(safe-area-inset-top) + var(--sp-1));
-  right: var(--sp-1);
+  /* top centre: the page's title holds the left, its gear the right */
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 100;
   display: flex;
   gap: var(--sp-1);

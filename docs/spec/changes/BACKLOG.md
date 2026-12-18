@@ -67,7 +67,7 @@ becomes an icon in the round that draws the row (the icons' sheet first, design.
   export before. Answer «Q-569 a/b».
 
 - **Q-579** *(18 Dec, change `2026-12-18-moves`, W-214 job 1; rule 1: a pattern, VIS-90. **Rests on:** fleet `direction.md` table C (the three moves, the steps 240 and 180 ms); `ground.md` § 2 (a box, a sheet and a toast have no move today); the trial's own measures, `~/Projects/LIFEOS/review/2026-12-18/moves/` `box.mjs`, `layer.mjs`, `out.mjs` — off: 1 frame; A: ≈ 0,5 s in and out; B: ≈ 0,24 s in, ≈ 0,2 s out, on this PC)*
-  **A box, a sheet and a toast now come and go with a move, on a trial you switch with three keys at the top right of every page. Which do you keep?** Try it on your phone: open and shut a box in the Elenco and on Oggi, open «⋯», add something (the toast). The keys are unnamed on purpose.
+  **A box, a sheet and a toast now come and go with a move, on a trial you switch with three keys at the top centre of every page. Which do you keep?** Try it on your phone: open and shut a box in the Elenco and on Oggi, open «⋯», add something (the toast). The keys are unnamed on purpose.
   - **(B) recommended:** the quick one — 0,24 s to come, 0,18 s to go (fleet's scale by job; its sources put interface moves under 0,3 s). VIS-90 becomes a scale, not one number.
   - (A) the slow one — 0,5 s both ways, the app's one timing today (VIS-90 stays as written).
   - (0) no move, as today: the trial's code goes.

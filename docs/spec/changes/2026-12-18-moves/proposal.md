@@ -45,7 +45,7 @@ Fleet `direction.md` § C (the table), «The part of each repo»; `ground.md` §
    sheet and a toast, `useOpenMove` for a box), for the length the stylesheet names; with no trial
    on, or under reduced motion, the length is 0 and it leaves in the same frame, as today.
    A box drawn open at load does not play (only after a hand opened or shut it).
-3. **The switch:** three keys «0 · A · B» fixed at the top right of every page, unnamed on
+3. **The switch:** three keys «0 · A · B» fixed at the top centre of every page, unnamed on
    purpose (the hand picks, not the number); kept on the device; drawn only by a server started
    with `MOVES_TRIAL=1`. Production never draws it.
 4. **After his pick (Q-579):** the winner moves into `kit.css` with VIS-90 rewritten in
