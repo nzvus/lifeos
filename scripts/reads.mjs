@@ -1,0 +1,544 @@
+#!/usr/bin/env node
+// The read door's inventory (change 2026-12-19-read-door; the rethink's step 5, MOD-56): every
+// exported function named `read…` in the code (tests left out), one row each, with
+//  - its file and line, and the parameters it takes (what a request to it names);
+//  - the tables its body names (identifiers imported from `db/schema`) and the statements written
+//    in its body (`.select(`, `.selectDistinct(`, `.execute(`, `query.x.findMany/findFirst(`) —
+//    written, not run: a loop or a Promise.all is not unrolled, a statement in a helper it calls
+//    is the helper's;
+//  - the other `read…` it calls (a read that composes reads), and its callers: the files that
+//    name it outside tests, the tests that do, and whether a current page (rule 12, the list of
+//    `inventory.mjs`) reaches a calling file through the imports;
+//  - its group, by hand (`GROUP` below; the script fails on a function with no row there, or a
+//    row with no function), so the counts are the code's and only the reading is Claude's.
+// usage: node scripts/reads.mjs [out.tsv]   (prints the counts; writes every row to out.tsv)
+import fs from "node:fs";
+import path from "node:path";
+import ts from "typescript";
+
+const ROOT = path.resolve(import.meta.dirname, "..");
+const DIRS = {
+  "@/": "shells/web/src",
+  "@lifeos/core/": "packages/core/src",
+  "@lifeos/app/": "packages/app/src",
+  "@lifeos/kit/": "packages/kit/src",
+};
+const SRC = Object.values(DIRS).map((d) => path.join(ROOT, d));
+const rel = (f) => path.relative(ROOT, f).replaceAll(path.sep, "/");
+const walk = (dir) =>
+  fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const f = path.join(dir, e.name);
+    return e.isDirectory() ? (e.name === "node_modules" ? [] : walk(f)) : [f];
+  });
+const isTs = (f) => /\.(ts|tsx|mts)$/.test(f) && !f.endsWith(".d.ts");
+const isTest = (f) => /\.test\.(ts|tsx)$|\/e2e\//.test(f);
+const files = SRC.flatMap(walk).filter(isTs);
+
+const resolve = (from, spec) => {
+  let base = null;
+  if (spec === "@lifeos/kit") base = path.join(ROOT, DIRS["@lifeos/kit/"], "index");
+  for (const [p, d] of Object.entries(DIRS))
+    if (!base && spec.startsWith(p)) base = path.join(ROOT, d, spec.slice(p.length));
+  if (!base && spec.startsWith(".")) base = path.resolve(path.dirname(from), spec);
+  if (!base) return null;
+  for (const c of [
+    base,
+    base + ".ts",
+    base + ".tsx",
+    base + "/index.ts",
+    base + "/index.tsx",
+  ])
+    if (fs.existsSync(c) && fs.statSync(c).isFile()) return c;
+  return null;
+};
+const parse = (f) =>
+  ts.createSourceFile(
+    f,
+    fs.readFileSync(f, "utf8"),
+    ts.ScriptTarget.Latest,
+    true,
+    f.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+  );
+const src = new Map(files.map((f) => [f, parse(f)]));
+const isExported = (n) =>
+  (ts.getCombinedModifierFlags(n) & ts.ModifierFlags.Export) !== 0;
+const READ = /^read[A-Z]/;
+
+// 1. The functions: `export (async) function readX` and `export const readX = (…) =>`.
+const fns = new Map(); // key file#name → row
+const key = (f, n) => `${rel(f)}#${n}`;
+for (const [f, sf] of src) {
+  if (isTest(f)) continue;
+  for (const s of sf.statements) {
+    let name = null,
+      node = null;
+    if (ts.isFunctionDeclaration(s) && s.name && isExported(s) && s.body) {
+      name = s.name.text;
+      node = s;
+    } else if (ts.isVariableStatement(s) && isExported(s))
+      for (const d of s.declarationList.declarations)
+        if (
+          ts.isIdentifier(d.name) &&
+          d.initializer &&
+          (ts.isArrowFunction(d.initializer) || ts.isFunctionExpression(d.initializer))
+        ) {
+          name = d.name.text;
+          node = d.initializer;
+        }
+    if (!name || !READ.test(name)) continue;
+    const params = node.parameters.map((p) => p.name.getText(sf)).join(", ");
+    fns.set(key(f, name), {
+      name,
+      file: f,
+      line: sf.getLineAndCharacterOfPosition(s.getStart(sf)).line + 1,
+      lines:
+        sf.getLineAndCharacterOfPosition(s.getEnd()).line -
+        sf.getLineAndCharacterOfPosition(s.getStart(sf)).line +
+        1,
+      params,
+      node,
+      tables: new Set(),
+      statements: 0,
+      composes: new Set(),
+      callers: new Set(),
+      tests: new Set(),
+    });
+  }
+}
+
+// 2. Each file's imports: local name → the function's key (re-exports through an index followed once).
+const reexports = new Map(); // file → Map(name → resolved file)
+for (const [f, sf] of src)
+  for (const s of sf.statements)
+    if (ts.isExportDeclaration(s) && s.moduleSpecifier) {
+      const to = resolve(f, s.moduleSpecifier.text);
+      if (!to) continue;
+      const m = reexports.get(f) ?? new Map();
+      if (s.exportClause && ts.isNamedExports(s.exportClause))
+        for (const e of s.exportClause.elements)
+          m.set(e.name.text, [to, (e.propertyName ?? e.name).text]);
+      else m.set("*" + to, [to, "*"]);
+      reexports.set(f, m);
+    }
+const owner = (file, name, depth = 0) => {
+  if (fns.has(key(file, name))) return key(file, name);
+  if (depth > 3) return null;
+  const m = reexports.get(file);
+  if (!m) return null;
+  if (m.has(name)) return owner(m.get(name)[0], m.get(name)[1], depth + 1);
+  for (const [k, [to]] of m)
+    if (k.startsWith("*")) {
+      const o = owner(to, name, depth + 1);
+      if (o) return o;
+    }
+  return null;
+};
+const imports = new Map(); // file → Map(local → fn key)
+const schemaNames = new Map(); // file → Set(local names from db/schema)
+const deps = new Map(); // file → Set(files it imports)
+for (const [f, sf] of src) {
+  const m = new Map(),
+    schema = new Set(),
+    d = new Set();
+  for (const s of sf.statements) {
+    // a re-export (`export … from`) is an import too: an index reaches what it re-exports
+    if (
+      ts.isExportDeclaration(s) &&
+      s.moduleSpecifier &&
+      ts.isStringLiteral(s.moduleSpecifier)
+    ) {
+      const to = resolve(f, s.moduleSpecifier.text);
+      if (to) d.add(to);
+    }
+    if (!ts.isImportDeclaration(s) || !ts.isStringLiteral(s.moduleSpecifier)) continue;
+    const spec = s.moduleSpecifier.text;
+    const to = resolve(f, spec);
+    if (to) d.add(to);
+    const named = s.importClause?.namedBindings;
+    if (!named || !ts.isNamedImports(named)) continue;
+    for (const e of named.elements) {
+      const local = e.name.text,
+        remote = (e.propertyName ?? e.name).text;
+      if (/db\/schema/.test(spec)) schema.add(local);
+      if (to && READ.test(remote)) {
+        const o = owner(to, remote);
+        if (o) m.set(local, o);
+      }
+    }
+  }
+  imports.set(f, m);
+  schemaNames.set(f, schema);
+  deps.set(f, d);
+}
+
+// 3. References: callers, composition, tables and statements.
+const enclosingRead = (f, n) => {
+  for (let p = n.parent; p; p = p.parent)
+    for (const r of fns.values()) if (r.file === f && r.node === p) return r;
+  return null;
+};
+const STMT = new Set(["select", "selectDistinct", "execute", "findMany", "findFirst"]);
+for (const [f, sf] of src) {
+  const m = imports.get(f);
+  const local = [...fns.values()].filter((r) => r.file === f);
+  const visit = (n) => {
+    if (ts.isIdentifier(n) && !ts.isImportSpecifier(n.parent)) {
+      const target =
+        m.get(n.text) ?? (local.some((r) => r.name === n.text) ? key(f, n.text) : null);
+      const decl =
+        (ts.isFunctionDeclaration(n.parent) || ts.isVariableDeclaration(n.parent)) &&
+        n.parent.name === n;
+      if (target && !decl) {
+        const r = fns.get(target);
+        const inside = enclosingRead(f, n);
+        if (isTest(f)) r.tests.add(rel(f));
+        else {
+          if (f !== r.file) r.callers.add(f);
+          if (inside && inside !== r) inside.composes.add(r.name);
+          if (f === r.file && !inside) r.callers.add(f);
+        }
+      }
+      if (!isTest(f) && schemaNames.get(f).has(n.text)) {
+        const inside = enclosingRead(f, n);
+        if (inside) inside.tables.add(n.text);
+      }
+    }
+    if (
+      !isTest(f) &&
+      ts.isCallExpression(n) &&
+      ts.isPropertyAccessExpression(n.expression) &&
+      STMT.has(n.expression.name.text)
+    ) {
+      const inside = enclosingRead(f, n);
+      if (inside) inside.statements += 1;
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(sf);
+}
+
+// 4. Which pages reach a calling file (the current list of `inventory.mjs`, rule 12).
+const CURRENT = [
+  "/oggi/[[...day]]",
+  "/[area]/[[...day]]",
+  "/oggi/elenco",
+  "/[area]/elenco",
+  "/[area]/sessione/[id]",
+  "/oggi/andamento/come-valutiamo",
+  "/",
+  "/sign-in",
+  "/sign-up",
+];
+const APP = path.join(ROOT, "shells/web/src/app");
+const routeOf = (f) =>
+  "/" +
+  path
+    .relative(APP, f)
+    .replaceAll(path.sep, "/")
+    .replace(/\/?(page\.tsx|route\.ts)$/, "")
+    .split("/")
+    .filter((s) => !/^\(.*\)$/.test(s))
+    .join("/");
+const pages = files.filter((f) => f.startsWith(APP) && /(page\.tsx|route\.ts)$/.test(f));
+const closure = (start) => {
+  const seen = new Set([start]);
+  const todo = [start];
+  while (todo.length)
+    for (const d of deps.get(todo.pop()) ?? [])
+      if (!seen.has(d)) {
+        seen.add(d);
+        todo.push(d);
+      }
+  return seen;
+};
+const reach = new Map(pages.map((p) => [p, closure(p)]));
+// The device's worker is a root of its own (it is bundled apart, Q-595 (a)).
+const WORKER = path.join(ROOT, "packages/app/src/device/worker.ts");
+reach.set(WORKER, closure(WORKER));
+const routesOf = (callers) => {
+  const out = new Set();
+  for (const [p, seen] of reach)
+    if ([...callers].some((c) => seen.has(c)))
+      out.add(p === WORKER ? "worker" : routeOf(p));
+  return out;
+};
+
+// 5. The groups, by hand (Claude, 19 Dec; the proposal's «The inventory»). Each row: the group
+// and what it answers as type × field × frame. Groups:
+//  F  a field of a type over a frame: entries of one or more types, one or more fields, days
+//     from…to — already the door's own shape (MOD-56's measure × frame);
+//  O  a thing's own rows: a catalog object, a setting, an account row — the frame «own»;
+//  C  composes other reads (and may add a frame of its own): a page's or a box's data;
+//  N  not a read of his data: a pure helper, the browser's storage, a parser, a file.
+const GROUP = {
+  readSettingsCounts: ["O", "account · counts of his foods, own kinds, bin · own"],
+  readKindTable: ["F", "one type · every field · all time (the CSV export)"],
+  readDock: ["O", "settings · the dock's pins · own"],
+  readNotTwins: ["O", "settings · pairs marked «not twins» · own"],
+  readPlace: ["O", "settings · his city · own"],
+  readSettings: ["O", "settings · sex, birth year, height, zone, boundary · own"],
+  readTiming: ["O", "settings · the slack and the past-planned rule · own"],
+  readArchived: [
+    "O",
+    "catalog · archived things of some catalogs, with their uses · own",
+  ],
+  readCatalogNames: ["O", "catalog · every thing's name · own"],
+  readItemUses: ["F", "one type · count by thing · since a day"],
+  readClosure: ["O", "decisions · the day's closure · one day"],
+  readEntryBand: ["F", "one voce's type · its start or end time · 90 days to today"],
+  readAsleepBand: ["F", "sleep types · spans · every night (share asleep by hour)"],
+  readClock: ["O", "settings · clock, roles, weights, sex · own"],
+  readUserKinds: ["O", "kinds · his own types · own"],
+  readDay: ["C", "readDays for one day"],
+  readDays: ["F", "every type · every field, line, link, set · days from…to"],
+  readDayTargets: [
+    "C",
+    "decisions + goals · the day's targets · one day (the week made first)",
+  ],
+  readMicroTargets: ["O", "settings · sex, birth year → EFSA's micro targets · one day"],
+  readRangeTargets: ["C", "decisions + goals · targets · each day from…to"],
+  readWaterWeek: [
+    "C",
+    "loadDays + readSpans + readClock · water_day · the week to a day, widened by the caller's frames",
+  ],
+  readTargetsFor: ["C", "readDayTargets on a page that is not Oggi"],
+  readSessions: ["F", "session · duration, children, sets · days from…to (energy)"],
+  readEnergyRows: [
+    "C",
+    "meals, closures, weigh-ins, movement, sessions, profile · days from…to (energy)",
+  ],
+  readWeighIn: ["N", "pure: a weigh-in's clues and reliability"],
+  readHourly: ["N", "pure: the weather answer's hours"],
+  readGeocode: ["N", "pure: the geocoder's first place"],
+  readEntry: ["C", "readEntryWithDays without its days"],
+  readEntryWithDays: ["C", "one voce + loadDays for its day and the days before"],
+  readTrash: ["O", "entries · removed in the last 30 days · own (the bin)"],
+  readFoodChoices: [
+    "O",
+    "catalog · foods and products with their uses · own, uses up to today",
+  ],
+  readFoodFormats: ["O", "catalog · a food's formats with price · own"],
+  readPacks: ["O", "catalog · every format (pack), price on a day · own"],
+  readRecipeChoices: ["O", "catalog · meals with their foods and uses in 90 days · own"],
+  readFoodEstimates: ["O", "catalog · estimated kinds and micros of some foods · own"],
+  readEstimateSources: ["O", "catalog · the source of each estimate · own"],
+  readIntakeDays: ["F", "intake · count by thing by day · since a day"],
+  readIntakeUses: ["C", "readIntakeDays summed by thing"],
+  readCreatineDoses: ["F", "intake lines named creatine · grams · the window to a day"],
+  readCreatine: [
+    "C",
+    "readCreatineDoses + readNumbers (weigh-in) · creatine stores · one day",
+  ],
+  readFoodName: ["O", "catalog · one food's name · own"],
+  readFoodByBarcode: ["O", "catalog · the food of a barcode · own"],
+  readRecipeName: ["O", "catalog · one meal's name · own"],
+  readPreSessionUses: ["F", "meals before a session · count by thing · all time"],
+  readRoleKcal: ["F", "meal · kcal by ruolo · the days before a day"],
+  readUsualShares: ["C", "readRoleKcal → his usual share by ruolo"],
+  readRecipeFamily: ["O", "catalog · every meal and its lines · own"],
+  readRecipe: ["O", "catalog · one meal with its parts · own"],
+  readPackUses: ["F", "meal and intake lines · count by pack · days to today"],
+  readUsualBrand: [
+    "C",
+    "readFoodChoices + readPackUses + readPacks → one food's usual brand",
+  ],
+  readUsualMeals: ["F", "meal · time and role · days from…to"],
+  readGoalRows: ["O", "goals · every row · own"],
+  readGoals: ["C", "readGoalRows → the goals in force on a day"],
+  readNumbers: ["F", "one type · one number field · days from…to"],
+  readNumberFields: ["F", "one type · several number fields · days from…to"],
+  readMinutes: ["F", "one type · minutes where a choice field is a word · days from…to"],
+  readSpans: ["F", "one or more types · start and end · days from…to"],
+  readUserKind: ["O", "kinds · one of his trackers · own"],
+  readCategories: ["O", "catalog · money categories · own"],
+  readMovements: ["F", "money movement · amount · days from…to"],
+  readRoutes: ["O", "catalog · routes with their uses in 90 days · own"],
+  readPantry: ["F", "tracked foods · stock (bought − used) · at now"],
+  readBlocks: ["O", "catalog · every blocco (old Piano) · own"],
+  readBlockWhat: ["O", "catalog · one blocco's parts (old Piano) · own"],
+  readCycles: ["O", "catalog · every ciclo (old Piano) · own"],
+  readCycleBook: ["O", "catalog · cicli with steps and items (old Piano) · own"],
+  readPlanInput: ["C", "readBlocks + 28 days of voci → the old Piano's input · one day"],
+  readDayPlans: ["C", "readCycles + readSessionKeys → the old Piano · days from…to"],
+  readSessionKeys: ["F", "session · routine and exercises · since a day"],
+  readQualityEntries: ["F", "one type · one field (or none) · days from…to (coverage)"],
+  readLoad: ["N", "the sync's snapshot of every row (DT-66), not a view's read"],
+  readUses: ["F", "every main type · uses (time, thing) · days from…to"],
+  readCreatineLines: ["F", "meal lines named creatine · grams · 28 days to a day"],
+  readTrainingHistory: ["F", "exercises · sets, loads, reps · every past session"],
+  readWeekWork: ["F", "sets · working sets by exercise · the last N days"],
+  readExerciseLog: ["F", "sessions · sets by exercise · all time"],
+  readRoutineSessions: ["F", "session · of one routine · the last N"],
+  readExercises: ["O", "catalog · exercises with their uses · own"],
+  readRoutines: ["O", "catalog · routines with exercises and uses · own"],
+  readHistory: ["F", "sets · the last two sessions by exercise · all time"],
+  readObject: ["O", "catalog or kinds · one thing · own"],
+  readTyped: ["N", "kit: a typed number parsed"],
+  readLines: ["N", "kit: a posted form's lines parsed"],
+  readOrder: ["N", "kit: a posted form's order parsed"],
+  readForm: ["N", "kit: a posted form parsed"],
+  readLevel: ["N", "kit: a stored level parsed"],
+  readRecurrence: ["N", "kit: a posted recurrence parsed"],
+  readFoodsOnOpen: [
+    "C",
+    "readFoodChoices + readPacks + readJudgeRefs · a food box opened (Elenco)",
+  ],
+  readRefs: ["C", "catalog · the things each ref field may name · own"],
+  readAddThings: ["C", "choices + judge → the add's things · one day"],
+  readDayBrands: ["C", "one day's lines + choices → each line's brands"],
+  readDayDock: ["C", "readDock + readAddThings + readIntakeDays · the dock · one day"],
+  readLibrary: ["C", "the Elenco's whole data (11 reads)"],
+  readJudgeRefs: [
+    "C",
+    "readTargetsFor + readMicroTargets + estimates · what a food is judged with",
+  ],
+  readEntryForm: ["N", "pure: a posted voce form parsed"],
+  readEntryGrown: ["C", "readNumbers by the day's rows → what grew · one day"],
+  readPricedDay: ["C", "readEnergyRows · 15 days to a day → the day's cost"],
+  readPhoto: ["N", "browser: a barcode photo read"],
+  readGround: ["N", "pure: a session's ground view"],
+  readSessionScores: ["C", "readSessionViews → scores only"],
+  readSessionViews: ["C", "sessions' history → each box's score and cube · one day"],
+  readExerciseScores: ["C", "readExerciseJudged → scores by session (Elenco)"],
+  readExerciseJudged: ["C", "readExercises + readTrainingHistory → judged exercises"],
+};
+const DRAFT = process.argv.includes("--draft");
+if (DRAFT) for (const r of fns.values()) GROUP[r.name] ??= ["?", ""];
+
+const rows = [...fns.values()].sort((a, b) =>
+  rel(a.file) === rel(b.file) ? a.line - b.line : rel(a.file) < rel(b.file) ? -1 : 1,
+);
+const missing = rows.filter((r) => !GROUP[r.name]);
+const extra = Object.keys(GROUP).filter(
+  (n) => n !== "_about" && !rows.some((r) => r.name === n),
+);
+const names = rows.map((r) => r.name);
+const twice = names.filter((n, i) => names.indexOf(n) !== i);
+if (missing.length || extra.length || twice.length) {
+  if (missing.length)
+    console.error("no group for: " + missing.map((r) => r.name).join(", "));
+  if (extra.length) console.error("a group with no function: " + extra.join(", "));
+  if (twice.length) console.error("a name exported twice: " + twice.join(", "));
+  process.exit(1);
+}
+// A read's routes: the pages that reach its callers, and those of every read that composes it.
+const isOn = (x) => CURRENT.includes(x) || x === "worker" || x.startsWith("/api/");
+const routesOfRead = new Map(rows.map((r) => [r.name, routesOf(r.callers)]));
+for (let changed = true; changed;) {
+  changed = false;
+  for (const r of rows)
+    for (const c of r.composes) {
+      const mine = routesOfRead.get(c),
+        theirs = routesOfRead.get(r.name);
+      for (const x of theirs)
+        if (!mine.has(x)) {
+          mine.add(x);
+          changed = true;
+        }
+    }
+}
+const composedBy = (name) => rows.filter((r) => r.composes.has(name)).map((r) => r.name);
+const out = rows.map((r) => {
+  const routes = routesOfRead.get(r.name);
+  const cur = [...routes].filter(isOn);
+  const [group, answers] = GROUP[r.name];
+  return {
+    name: r.name,
+    file: `${rel(r.file)}:${r.line}`,
+    lines: r.lines,
+    params: r.params,
+    group,
+    answers,
+    tables: [...r.tables].sort().join(" "),
+    statements: r.statements,
+    composes: [...r.composes].sort().join(" "),
+    callers: [...r.callers].map(rel).sort().join(" "),
+    composedBy: composedBy(r.name).sort().join(" "),
+    tests: r.tests.size,
+    current: cur.sort().join(" "),
+    other: [...routes].filter((x) => !cur.includes(x)).length,
+  };
+});
+
+const by = (k) => out.reduce((m, r) => m.set(r[k], (m.get(r[k]) ?? 0) + 1), new Map());
+const where = (r) => (r.current !== "" ? "current" : r.other > 0 ? "old" : "none");
+console.log(`${out.length} exported read… functions (tests left out)`);
+for (const [g, n] of [...by("group")].sort()) {
+  const of = out.filter((r) => r.group === g);
+  const w = (x) => of.filter((r) => where(r) === x).length;
+  console.log(
+    `  ${g} ${n}: on a current page, the worker or a route ${w("current")}, only on older pages ${w("old")}, no page reaches it ${w("none")}`,
+  );
+}
+const lines = out.reduce((a, r) => a + r.lines, 0);
+console.log(
+  `  lines ${lines}; statements written in their bodies ${out.reduce((a, r) => a + r.statements, 0)}`,
+);
+const pkg = new Map();
+for (const r of out) {
+  const k = r.file.split("/").slice(0, 2).join("/");
+  pkg.set(k, (pkg.get(k) ?? 0) + 1);
+}
+console.log(
+  `  composing others ${out.filter((r) => r.composes).length}; by package ` +
+    [...pkg].map(([k, v]) => `${k} ${v}`).join(", "),
+);
+// The reads not named read…: exported functions taking `db` whose body selects and never writes
+// (a door that takes only the `read…` would leave these as a second way in).
+const WRITE = new Set(["insert", "update", "delete"]);
+const others = [];
+for (const [f, sf] of src) {
+  if (isTest(f)) continue;
+  for (const s of sf.statements) {
+    let name = null,
+      node = null;
+    if (ts.isFunctionDeclaration(s) && s.name && isExported(s) && s.body) {
+      name = s.name.text;
+      node = s;
+    } else if (ts.isVariableStatement(s) && isExported(s))
+      for (const d of s.declarationList.declarations)
+        if (
+          ts.isIdentifier(d.name) &&
+          d.initializer &&
+          ts.isArrowFunction(d.initializer)
+        ) {
+          name = d.name.text;
+          node = d.initializer;
+        }
+    if (
+      !name ||
+      READ.test(name) ||
+      !node.parameters.some((p) => p.name.getText(sf) === "db")
+    )
+      continue;
+    let selects = 0,
+      writes = 0;
+    const visit = (n) => {
+      if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression)) {
+        if (STMT.has(n.expression.name.text)) selects += 1;
+        if (WRITE.has(n.expression.name.text)) writes += 1;
+      }
+      ts.forEachChild(n, visit);
+    };
+    visit(node);
+    if (selects > 0 && writes === 0) others.push(`${name} (${rel(f)})`);
+  }
+}
+console.log(
+  `  reads not named read… (exported, take db, select, never write): ${others.length} — ` +
+    others
+      .map((o) => o.split(" ")[0])
+      .sort()
+      .join(", "),
+);
+const file = process.argv.slice(2).find((a) => !a.startsWith("--"));
+if (file) {
+  const cols = Object.keys(out[0]);
+  fs.writeFileSync(
+    file,
+    [cols.join("\t"), ...out.map((r) => cols.map((c) => String(r[c])).join("\t"))].join(
+      "\n",
+    ) + "\n",
+  );
+  console.log(`  rows → ${file}`);
+}

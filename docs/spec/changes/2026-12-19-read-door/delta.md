@@ -1,0 +1,46 @@
+# Delta — 2026-12-19-read-door
+
+Written at stop A for his word; merged into the spec at the archive, each line as its slice builds.
+Under Q-601 (b) PAT-114's answer is the rows only (no parts, no previsti: each caller's); under
+(c) the answer is numbers computed by the database. Under Q-602 the «WHEN» of PAT-114 names the
+reads it covers in this step. The rest holds under every option.
+
+## ADDED
+
+- **PAT-114** (patterns.md §2, Z3; beside PAT-24) **One read door.** WHEN code of `core` or of a
+  place reads his voci as a measure THEN it asks the door in `packages/core/src/read/` with a request
+  naming the types (registry keys), the fields, the frame (from…to, a day, a week, a session), how it
+  is cut (per day · week · month · the whole frame · per thing · per hour), the aggregate (the E2
+  engine's: sum, mean, min, max, first, last, count, regularity, time spread, share) and the parts
+  (voce · riga · esercizio · pasto); THEN the answer carries the value with the done and the previsti
+  apart (VIS-22), each part's share where the measure adds up (a score criterion's share waits for
+  W-180's study), and the coverage (MOD-41: below its need «non so», PAT-55). The rows are read in one
+  statement per request, scoped by `ownedBy` (DT-30), through the conditional layer (W-183) and the
+  kept pieces (DT-63) as every read today. WHEN the parts of an additive measure are summed THEN they
+  equal the whole exactly (DT-10, MOD-61). [MOD-56, MOD-61, Q-601, Q-602; the rethink's row 5] —
+  Today: not built (slice 2).
+
+## MODIFIED
+
+- **MOD-56** (model.md §6, Z2) **Motore di visualizzazione**: every number drawn in the app is a
+  *measure* (registry) × a *frame* (own · day · session · period, chosen by the place; «session» = the
+  span of any activity) × a *level* (0 · 1 · 2); the engine reads the data, its references (target,
+  band, goal, past self, mean, record) and the request (frame, grouping, level, drill · roll up ·
+  slice · pivot · compare), picks the instrument by the field's question (MOD-58, VIS-102) and gives
+  a view that only kit pieces draw. The data is read by one door (PAT-114): a measure over a frame,
+  its previsti apart and its parts. WHEN a page draws a number outside it THEN the lint fails (once
+  the guard is built). One hierarchy: class › type › object › part. [his 20 Nov, proposal §88–§94;
+  change 2026-12-19-read-door] — Today: built for views from a request (`core/engines/view`, slices
+  1–3a of #371); the reading is each page's own — 103 `read…` functions (`scripts/reads.mjs`, 19 Dec:
+  F 27 a field over a frame, O 35 a thing's own rows, C 28 composing others, N 13 not reads); the door
+  not built; the lint guard not built.
+- **DT-12** (domains/data.md §2, Z2) Buckets: per day, ISO week (clipped to the window), month, whole
+  window. Filters: status (done; with planned = the day with the plan), catalog object, relation
+  tag, time of day (wrapping past midnight). A metric's source may be a per-day metric (the week's
+  mean daily protein). Trend = EMA by half-life with σ; rate per week. The read door (PAT-114) computes
+  with them. [E2] — Today: built (`engines/metrics/`), read by no page: 0 importers outside its folder
+  and tests (19 Dec); the door makes it the reads' one maths (slice 2).
+
+## REMOVED
+
+None.
