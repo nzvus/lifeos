@@ -141,6 +141,27 @@ export function rackStep(rack: Rack, totalKg: number): number {
 }
 
 /**
+ * The next dumbbell his rack has from the one shown (W-222, Q-361 (a)): up, the lightest above
+ * it; down, the heaviest under it — so «−» from 10 kg on his rack is 9, never 7,5 (the gap
+ * above 10). In the rack's own unit; null past its ends.
+ */
+export function rackNext(rack: Rack, kg: number, up: boolean): number | null {
+  return (
+    (up ? rack.find((x) => x > kg + 1e-9) : rack.findLast((x) => x < kg - 1e-9)) ?? null
+  );
+}
+
+/** The rack an exercise's load steps by (Q-361 (a)): a dumbbell's, unless his own step wins. */
+export function rackFor(
+  e: { equipment: Equipment | null; loadStepKg?: number | null | undefined },
+  rack?: Rack | null,
+): Rack | null {
+  return e.equipment === "dumbbell" && !(e.loadStepKg && e.loadStepKg > 0)
+    ? (rack ?? null)
+    : null;
+}
+
+/**
  * One tap of load on the stored total (§7.4 q2): his own step for this exercise wins; else
  * dumbbells by his rack (Q-361 (a)), else the usual rack's pairs; else the step his history shows (`learnStep`); else by its
  * equipment — a machine's stack 5 kg, cables 2,5 kg, a barbell or anything else as TR-02
@@ -156,7 +177,9 @@ export function stepFor(
   rack?: Rack | null,
 ): number {
   if (e.loadStepKg && e.loadStepKg > 0) return e.loadStepKg;
-  if (e.equipment === "dumbbell") return rack ? rackStep(rack, kg) : dumbbellStep(kg);
+  const pairs = rackFor(e, rack);
+  if (pairs) return rackStep(pairs, kg);
+  if (e.equipment === "dumbbell") return dumbbellStep(kg);
   if (e.learntStepKg && e.learntStepKg > 0) return e.learntStepKg;
   if (e.equipment === "machine") return 5;
   if (e.equipment === "cable") return 2.5;

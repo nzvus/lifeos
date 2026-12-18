@@ -19,6 +19,7 @@ import { footSteps, gymCard } from "@/features/training/GymK";
 import { restPlan } from "@/features/training/gym-k";
 import { groundChips, readGround } from "@/features/training/ground";
 import { rirStep, usePairSteps } from "@/features/training/gym-tiles";
+import { loadKeys } from "@/features/training/present";
 import { training } from "@/i18n/training";
 
 const W = training.gym;
@@ -88,7 +89,7 @@ export function useSessionGround(c: {
     );
   };
   const base = d
-    ? stepTiles({ timed, reps, dur, kg, perDb, stepKg: part?.stepKg ?? 1, put })
+    ? stepTiles({ timed, reps, dur, kg, perDb, ...loadKeys(part ?? { stepKg: 1 }), put })
     : [];
   // a pair: its count as two tiles, sx · dx, each side saved by itself (TR-13)
   const paired = usePairSteps({
