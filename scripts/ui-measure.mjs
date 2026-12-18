@@ -136,6 +136,46 @@ export function siblingsInPage(bandPx = 24) {
       }
     if (cols.size)
       siblings.push(`column off ${[...cols].join("/")} px in ${label(card)}`);
+    // empty space beside a piece that grew (RULES_LOG 11 Dec, W-169; W-107: «a tile fills its
+    // row», VIS-111): a column of stacked tiles (one left and right edge) starting level with
+    // a neighbour beside it ends more than 8 px above that neighbour's foot — the column keeps
+    // its own height while the row grew. Two single tiles are the «heights» finding above;
+    // the shorter column made of a grid's cells is left out (`.k-month`: 12 per page, all noise).
+    const stacks = [];
+    for (const t of tiles) {
+      if (t.cut) continue;
+      const s = stacks.find(
+        (c) =>
+          Math.abs(c.left - t.r.left) <= 1 &&
+          Math.abs(c.right - t.r.right) <= 1 &&
+          t.r.top - c.bottom <= 24 &&
+          t.r.top >= c.bottom - 1,
+      );
+      if (s) {
+        s.bottom = t.r.bottom;
+        s.n++;
+      } else
+        stacks.push({
+          left: t.r.left,
+          right: t.r.right,
+          top: t.r.top,
+          bottom: t.r.bottom,
+          n: 1,
+          el: t.el,
+        });
+    }
+    for (const a of stacks)
+      for (const b of stacks) {
+        if (a === b || (a.n < 2 && b.n < 2) || Math.abs(a.top - b.top) > 2) continue;
+        // a grid's cells keep its rows: a month ending on a Wednesday is its order, not a gap
+        if (/grid/.test(getComputedStyle(a.el.parentElement).display)) continue;
+        if (!(a.right <= b.left + 1 || b.right <= a.left + 1)) continue;
+        const gap = Math.round(b.bottom - a.bottom);
+        if (gap > 8)
+          siblings.push(
+            `empty space ${gap} px under ${label(a.el)} beside ${label(b.el)} in ${label(card)}`,
+          );
+      }
   }
   // an empty band in a tile that holds an instrument or several facts («troppi spazi inutili»,
   // 1 Dec; ChartHead, 2 Dec): its content box sampled every 4 px; a band is a run of rows
