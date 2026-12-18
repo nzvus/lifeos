@@ -79,6 +79,46 @@ becomes an icon in the round that draws the row (the icons' sheet first, design.
   - (b) one key «Togli» everywhere, its effect by where it is pressed, as you wrote: on a row the row, on the sessione's head the sessione. One word less; but the same word then deletes for good in one place and undoes with a toast in another.
   - (c) as today.
   Answer «Q-581 a», «b» or «c». Undo: another letter; a moved key is shown on your phone first.
+- **Q-585** *(18 Dec, «ap», change `2026-12-18-acqua-local`, its plan in `proposal.md`)* **On your S22, where does acqua run from the phone's own store?** *(rule 1: deployment.
+  **Rests on:** ADR-0069's trials ran in the Capacitor web view (WebView 158), not in Chrome; trial 3
+  (sign-in in the web view) never ran; step 0 passed in desktop Chrome; 150 of your phone's taps on
+  `/oggi` since 13 Dec were in the web app (`timings`, export 18 Dec))*
+  - **(a) recommended:** in the lifeos web app you use now (Chrome), turned on for the phone only by
+    a link you open once on it (kept on the phone, off by the same link); the computer stays as today.
+    First, a 10-minute check on your phone: the 13 Dec trial page in Chrome, the same four lines.
+  - (b) in the trial app (Capacitor): sign-in in the web view first (trial 3), installed by cable.
+  - (c) in every browser you sign in on, phone and computer at once.
+  - Answer «Q-585 a/b/c». Undo: another letter before slice 7; after it, the link turns it off.
+- **Q-586** *(18 Dec, «ap», change `2026-12-18-acqua-local`, its plan in `proposal.md`)* **What the phone holds, and how it hears of what you log on the computer.** *(rule 1: a
+  migration. **Rests on:** premise 3 (the box reads water, sessions, sleep, settings); `entry_values`
+  has no date column and an «Annulla» deletes rows (`schema/facts.ts:121`, `writer.ts:294`), so «what
+  changed since» cannot be read from the tables themselves; the trial's first load 4,9 s)*
+  - **(a) recommended:** all your data, loaded once; the server keeps a list of the changes each
+    write made (one new table, written by the door in the same transaction; the phone's outbox is the
+    same table) and answers the phone what is new on it. One migration, its own PR, applied only on
+    your «migrate». This is step 6's own shape: nothing is redone when the rest moves.
+  - (b) only the weeks the water box reads, read again whole from the server at each sync: no
+    migration now; redone at step 6 whole.
+  - Answer «Q-586 a» or «b». Undo: before «migrate», nothing applied; after, the table is dropped by
+    another migration (it holds no data of yours that is not in your tables).
+- **Q-587** *(18 Dec, «ap», change `2026-12-18-acqua-local`, its plan in `proposal.md`)* **When does the trial pass?** Fixed before it runs, as ADR-0069's lines were. *(rule 1: the
+  path's stop. **Rests on:** ADR-0069's pass lines; the 5,65 ms write; today's 1.062 ms (premise 7);
+  ADR-0070's tripwire)*
+  - **(a) recommended:** the box drawn ≤ 100 ms after the tap (median of 20 taps; 0,1 s is where a
+    response still reads as instant), its write ≤ 50 ms; and equal: the random-input test green, then
+    after 7 days of your use the phone's rows and the server's the same for every table it holds (count
+    and a hash each), every tap on the server within a day.
+  - (b) stricter: the box drawn within one frame (≤ 16 ms).
+  - (c) looser: ≤ 300 ms, three times faster than today.
+  - Answer «Q-587 a/b/c». Undo: another letter before slice 9 runs.
+- **Q-588** *(18 Dec, «ap», change `2026-12-18-acqua-local`, its plan in `proposal.md`)* **After a water tap, what changes at once?** *(rule 1: what the slice draws. **Rests on:**
+  premise 3: the box reads the week's water, sessions and sleep; the day's voto reads the whole day)*
+  - **(a) recommended:** the water box at once (its litres, fill, voto, the week's glasses); the
+    day's voto and the week's strip a moment later, from the server after the sync (about a second,
+    as every tap today).
+  - (b) the box and every piece that reads water at once: the day's whole read and scores move to
+    the phone too — the larger part of step 7 for Oggi.
+  - Answer «Q-588 a» or «b». Undo: (b) is a later slice on top of (a).
 - **Q-584** *(18 Dec, W-216's last part, your «c'è un range di tempo… threshold, compromessi»; rule 1: a pattern, every long press, PAT-13. **Rests on:** your four tries on the S22 (`s22/presses-before`, `-try2`, `-try3`, `-try4.jsonl`): 160 presses on a piece that holds — 97 taps, every one lifted by 151 ms; 53 holds, lifted at 501 ms or later (half of them after 729); 7 scrolls; **2 between 350 and 499 ms** (one lifted at 497 ms and did the tap's job, one cancelled), 1 with no lift seen; nothing at all between 152 and 349 ms. `hold.ts` `HOLD_MS = 500`; Android's own default 400 ms (`ViewConfiguration.java`, opened 18 Dec); your S22's Chrome sends its own long press at 600 (39 of 39 between 444 and 683))*
   **How long must a long press be held before it acts: 500 ms as today, or 400?**
   - **(a) recommended:** 400 ms, Android's own time for every app on your phone. Your taps end by 151 ms, so no tap of yours becomes a hold (0 of 97); the 2 presses you lifted just too early (of 55 meant as holds) would have acted. The tile's fill while you hold runs in 400 too.
@@ -735,6 +775,7 @@ open changes' tasks stay as their folders say.
   if the tap or the «two sides equal» test fails; (b) the path as planned: step 5 (the read door,
   whole), then step 6; (c) stop the path at step 4 and do W-207 on today's server pages.
   **Rests on:** §1 and §3. Answer «Q-571 a», «b» or «c». Undo: the ROADMAP's order, one line.
+  **Planned 18 Dec («ap», an opus worker, 440a19cb):** change `2026-12-18-acqua-local` at stop A — 9 slices; 2 and 3 need no pick; Q-585…Q-588 under «Needs your answer»; slice 4 is the one migration.
   **Answered 18 Dec:** Q-571 (a) — his «ap yc». Next: the review's two holes shut (finding 1 on 17 Dec, finding 2 by Q-572 (a)), then steps 6 and 7 for acqua alone, end to end on his S22; the path stops there if the tap or the «two sides equal» test fails. **Written the same day:** ROADMAP «Now». Undo: that line.
 - **Q-572 · «Annulla» right after you add something: gone for good, or in the bin?** Since 15 Dec
   it is deleted, with anything written under it since (finding 2).
