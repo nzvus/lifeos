@@ -43,7 +43,8 @@ jobs:
 
   test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    # 15, his «yc» 18 Dec (W-215): the suite runs 7½–9 min; #591's first run was cancelled at 10:02, all green
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
