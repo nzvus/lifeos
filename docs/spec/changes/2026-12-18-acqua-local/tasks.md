@@ -45,9 +45,20 @@ PR, never auto-merged, applied on his «migrate»; code reading it merges after,
    none changed; (c) nothing leaves his screen; (d) no page or action added; Oggi's statements on
    an empty account 39 → 38 (the sex read with the clock's row, `readClock`), its floors row's
    «since» moved.
-4. [ ] **decided (Q-586 (a), 18 Dec), a migration.** the table of changes (device, change id, owner, the
+4. [x] **decided (Q-586 (a), 18 Dec), a migration.** the table of changes (device, change id, owner, the
    rows as JSON, the server's order), the same table the device's outbox is; its SQL read in three
    lines in the PR; dry run on his export (memory dry-run-migration-on-export).
+   Places: (a) no screen; no code reads or writes `changes` yet (slices 5, 7; DT-32); the table
+   lists, each checked: `OWNED_TABLES` (export, the Writer's tables, `property.ts`) and `V2_TABLES`
+   (the loader) leave it out — it holds no row of his not in his tables, the Writer must not
+   record its own list, and the loader stays out (proposal «Not in this change»); the daily
+   `pg_dump` takes it by itself; `restore-drill.sh`'s count list does not need it;
+   `schema.test.ts`'s table count 27 → 28; (b) Q-586 (a), Q-570 (a), none changed; (c) nothing
+   leaves his screen; (d) one table `changes` (`db/schema/changes.ts`, `drizzle/0018_changes.sql`):
+   key (user_id, device, change_id), `seq` an identity, index (user_id, seq), the owner's rows go
+   with him (`on delete cascade`). Tests: `db/changes.db.test.ts` (DT-66, DT-30). Dry run on his
+   18 Dec export: 27 tables' counts equal before and after, `changes` new and empty
+   (`LIFEOS/review/2026-12-18/acqua-local/slice4/`). Not applied: his «migrate».
 5. [ ] **decided (Q-586 (a); DT-66, DT-30).** `core/sync`: store a batch (each row and
    table checked as the owner's, an «after» set by its key, a «before» alone removed, a known change
    id skipped, one transaction) and answer what changed since a mark; on the server the door writes

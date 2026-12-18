@@ -17,6 +17,13 @@ whole»; the rest holds under every option.
   new mark. WHEN a device and the server have seen the same changes THEN their tables are equal, row
   for row (the random-input test: losses, repeats, reorders; ADR-0069 trial 4). [ADR-0070; Q-570
   (a), Q-571 (a)] Today: not built; this change builds it for the water box's writes on his S22.
+  The list of changes is one table, the same on the server and on a device (its outbox):
+  `changes` (`core/db/schema/changes.ts`, `drizzle/0018_changes.sql`, slice 4, 18 Dec) — one row
+  a write: `user_id`, `device`, `change_id` (the key, so a repeat is refused or skipped), `seq`
+  (an identity: the server's order, a device's mark), `rows` (the write's `{ table, before,
+  after }`, at least one), `created_at`; indexed by (user_id, seq); not in his export nor loaded
+  (it holds nothing of his not in his tables); a device deletes a row once the server has stored
+  it (`db/changes.db.test.ts`). Not applied until his «migrate»; nothing reads it yet.
 
 ## MODIFIED
 
