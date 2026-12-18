@@ -51,7 +51,7 @@ export function Sheet({
   }, [open, onClose]);
   const inline = useContext(SheetInline);
   const mounted = useMounted();
-  // the moves' trial: it stays while its way out plays (0 with no trial on)
+  // it stays while its way out plays (VIS-90; 0 under reduced motion)
   const { shown, leaving } = useLeave(open);
   if (!shown || (!inline && !mounted)) return null;
   const sheet = (

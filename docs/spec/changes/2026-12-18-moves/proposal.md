@@ -1,6 +1,6 @@
 # Change 2026-12-18-moves — the moves' trial (W-214 job 1, fleet P-104 table C)
 
-**Status:** opened 18 Dec by his «yc go on» (Q-578 (a): the moves first). **A trial, not a look:**
+**Status:** opened 18 Dec by his «yc go on» (Q-578 (a): the moves first). **Picked 18 Dec: Q-579 (B)** — «fatto le prove, effettivamente b sembra meglio. yc»; built into `kit.css` (task 3), the trial removed; the text below is the trial as it was shown. **A trial, not a look:**
 nothing here changes what the app shows until `<html>` carries `data-moves`, and only a server
 started with `MOVES_TRIAL=1` draws the switch that sets it. No look is approved here.
 **Zoom:** Z3 (VIS-90: one timing for every open and close). It asks to change VIS-90 only after

@@ -245,9 +245,14 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   picker. An entry's time has no tile in its actions row.
 
 ## 12. Motion
-- **VIS-90** One timing `--t-box` ≈ 0.5 s on `--ease` for every open and close, nothing on its own clock but a rolling line (VIS-10);
-  motion explains (bars grow, accordions open, the rail widens, drawings turn in once);
-  `prefers-reduced-motion`: off or a switch. [UI-28, UI-50, S17] — Today: built.
+- **VIS-90** One timing `--t-box` ≈ 0.5 s on `--ease` for every change in place (bars grow, accordions open, the rail widens,
+  drawings turn in once), nothing on its own clock but a rolling line (VIS-10). **A thing that opens** moves by what it is, on
+  the scale by job (his Q-579 (B), 18 Dec, picked by hand on his S22; fleet P-104 table C): a box grows downward from its own
+  top edge, its content fading in — only after a hand opened or shut it; a sheet and a toast come from the edge they live on
+  and go back to it; to come `--t-move` 240 ms, to go `--t-base` 180 ms, and a closing thing stays for that time (`--t-leave`).
+  Motion explains; `prefers-reduced-motion`: every animation ends at once and nothing waits. [UI-28, UI-50, S17] — Today:
+  built (`kit.css` «the moves of a thing that opens», `leave.ts`; `calm.test.ts`, `leave.test.ts`); the other rows of table C
+  (a state in place, siblings, tiles making room, a press) not yet tried.
 
 ## 13. Instruments (the views layer, PRD-04; from bars-study §21–§23)
 - **VIS-100** His first rule (his 20 Nov, §100): **condense as much information as possible without

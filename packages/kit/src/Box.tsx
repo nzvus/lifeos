@@ -137,8 +137,8 @@ export function Box({
   /** The box opens (the boards' head button): the caller holds the state and the content. */
   expanded?: boolean;
   /**
-   * The moves' trial (change 2026-12-18-moves): «in» once a hand opened it, «out» while it
-   * leaves — a class each, which only the trial's stylesheet reads.
+   * Its move (VIS-90): «in» once a hand opened it, «out» while it leaves — a class each, read
+   * by kit.css; a box drawn open has neither and does not play.
    */
   moving?: "in" | "out" | undefined;
   onToggle?: () => void;

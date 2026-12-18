@@ -1,10 +1,10 @@
 "use client";
 /**
- * A thing that leaves with a move (the moves' trial, change 2026-12-18-moves; fleet's table C:
- * «closing is the same back, one step faster»). React takes a closed thing off the page at
- * once, so its way out cannot play: these hooks keep it for the length the stylesheet names in
- * `--mv-out` on <html>. With no trial on, or under reduced motion, the length is 0 and a thing
- * leaves at once, as before.
+ * A thing that leaves with a move (VIS-90; his Q-579 (B), 18 Dec; fleet's table C: «closing is
+ * the same back, one step faster»). React takes a closed thing off the page at once, so its way
+ * out cannot play: these hooks keep it for the length the kit's stylesheet names in `--t-leave`
+ * on <html>. Under reduced motion, or with no stylesheet (a test), the length is 0 and a thing
+ * leaves at once.
  */
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 
@@ -16,10 +16,10 @@ export function msOf(text: string): number {
   return t.endsWith("ms") ? n : n * 1000;
 }
 
-/** How long a leaving thing stays: the page's `--mv-out`, 0 when no stylesheet names it. */
+/** How long a leaving thing stays: the page's `--t-leave`, 0 when no stylesheet names it. */
 export function leaveMs(): number {
   if (typeof document === "undefined") return 0;
-  return msOf(getComputedStyle(document.documentElement).getPropertyValue("--mv-out"));
+  return msOf(getComputedStyle(document.documentElement).getPropertyValue("--t-leave"));
 }
 
 /**

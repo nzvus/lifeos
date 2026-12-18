@@ -10,6 +10,10 @@
   --crit-5: var(--muscle-core);
   --crit-6: var(--muscle-chest);
   --t-box: 0.5s;
+  /* the scale by job, for a thing that opens (VIS-90, Q-579 (B)): to come, to go */
+  --t-move: 240ms;
+  --t-base: 180ms;
+  --t-leave: var(--t-base);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* shapes.md §2: one scale each; pages never pass sizes, radii or spacing */
   --sp-1: 4px;
@@ -15069,6 +15073,88 @@ button.k-blockhead[aria-pressed="true"] > span {
   to {
     transform: translate(calc(var(--x) * 1.3), calc(var(--y) + var(--f))) rotate(var(--r));
     opacity: 0;
+  }
+}
+/* ---------- the moves of a thing that opens (VIS-90; his Q-579 (B), 18 Dec) ----------
+   By what the change is, on the scale by job: Move to come, Base to go (one step faster).
+   A thing leaving stays for `--t-leave` (`leave.ts`): 0 under reduced motion, so nothing waits. */
+/* a box opens in place: it grows downward from its own top edge, its content fading in; only
+   after a hand opened or shut it — a box drawn open does not play */
+.k-box.is-moved > :is(.k-bin, .k-more) {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  animation: k-mv-grow var(--t-move) var(--ease) backwards;
+}
+.k-box.is-leaving > :is(.k-bin, .k-more) {
+  animation: k-mv-shrink var(--t-base) var(--ease) forwards;
+}
+@keyframes k-mv-grow {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+}
+@keyframes k-mv-shrink {
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+/* a layer over the page comes from the edge it lives on and goes back to it */
+.k-sheet-wrap.k-screen {
+  animation: k-mv-dim var(--t-move) var(--ease) backwards;
+}
+.k-sheet-wrap.k-screen > .k-sheet {
+  animation: k-mv-up var(--t-move) var(--ease) backwards;
+}
+.k-sheet-wrap.k-screen.is-leaving {
+  pointer-events: none;
+  animation: k-mv-dim-out var(--t-base) var(--ease) forwards;
+}
+.k-sheet-wrap.k-screen.is-leaving > .k-sheet {
+  animation: k-mv-down var(--t-base) var(--ease) forwards;
+}
+@keyframes k-mv-dim {
+  from {
+    background-color: transparent;
+  }
+}
+@keyframes k-mv-dim-out {
+  to {
+    background-color: transparent;
+  }
+}
+@keyframes k-mv-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes k-mv-down {
+  to {
+    transform: translateY(100%);
+  }
+}
+.k-toastbar > .k-toast {
+  animation: k-mv-toast var(--t-move) var(--ease) backwards;
+}
+.k-toastbar.is-leaving > .k-toast {
+  animation: k-mv-toast-out var(--t-base) var(--ease) forwards;
+}
+@keyframes k-mv-toast {
+  from {
+    transform: translateY(calc(100% + var(--sp-4)));
+    opacity: 0;
+  }
+}
+@keyframes k-mv-toast-out {
+  to {
+    transform: translateY(calc(100% + var(--sp-4)));
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-leave: 0s;
   }
 }
 /* VIS-90: under reduced motion nothing runs on its own clock, whatever a later, more specific

@@ -11,6 +11,11 @@
    opening: kept; W-34 (judged in the hand): the trial is on his phone; (c) nothing leaves his
    screen; (d) no floor row moved: one stylesheet more on every page, its bytes counted in the
    PR; it goes after his pick.
-2. [ ] Stop B: his hand on the S22 (the PC serving the trial on the home network); Q-579.
-3. [ ] After his pick: the winner into `kit.css`, VIS-90's line in `delta.md`, the trial file, the
-   switch and the flag removed; fleet told by inbox; archive.
+2. [x] Stop B: his hand on the S22 (the PC serving the trial on the home network); Q-579 (B), 18 Dec.
+3. [x] After his pick: the winner into `kit.css` (`--t-move`, `--t-base`, `--t-leave`), VIS-90
+   rewritten (`delta.md`, `visual.md`), the trial file, the switch and the flag removed; fleet told
+   by inbox. Places: (a) the same three as slice 1 — `ThingBox`, `OpenBox` (not its `levelKey`
+   path), the one `Sheet`, the one `Toast`; (b) his Q-579 (B); W-216 (a long press that opens a
+   thing which then moves under the finger) is its own study, not patched here; (c) nothing leaves
+   his screen; (d) no floor row: no page or action added, `kit.css` +75 lines.
+4. [ ] Archive, after the merge.

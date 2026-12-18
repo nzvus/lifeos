@@ -24,7 +24,7 @@ export function Toast({
     const t = setTimeout(() => onExpire(toast.n), TOAST_MS);
     return () => clearTimeout(t);
   }, [toast, onExpire]);
-  // the moves' trial: the last toast stays while its way out plays (0 with no trial on)
+  // the last toast stays while its way out plays (VIS-90; 0 under reduced motion)
   const [last, setLast] = useState(toast);
   if (toast && toast !== last) setLast(toast);
   const { shown, leaving } = useLeave(!!toast);
