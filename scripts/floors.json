@@ -204,10 +204,10 @@
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#addWater": {
       "state": "open",
-      "now": "369 ms · 713 KB (/oggi, before DT-62 slice 1)",
+      "now": "on the device (`?locale=si`, his S22, production, 18 Dec night): drawn 72,4 ms median, max 97,8; the write 16,8 ms; 0 B before the box. Without the flag (the server's action): 369 ms · 713 KB (/oggi, before DT-62 slice 1)",
       "bound": "tap-changed",
-      "by": "W-185, 13 Dec: `LIFEOS/review/2026-12-13/speed/acts.py` → `actions.json`",
-      "next": "the week's strip per day and PartsBand's energy from the held card (task 3's left, 6,8 KB); tasks 4, 6 (DT-62)",
+      "by": "acqua-local slice 9 after Q-598 (a): `LIFEOS/review/2026-12-18/acqua-local/slice9/phone.mjs` → `run3/log.json` (20 taps, each undone); before: W-185, 13 Dec, `LIFEOS/review/2026-12-13/speed/acts.py` → `actions.json`",
+      "next": "the box's read of one day as a whole day's compose (38,7 ms of the 64 the ask takes): only the water rows read; then the 7 days' count (25 Dec) and the flag for everyone (acqua-local step 5)",
       "since": "DT-62 slice 1 and task 2, 13 Dec, in a browser on his export (`LIFEOS/review/2026-12-13/speed/held-browser.mjs`, a production build, local Postgres): +250 ml on his 12 Dec 749,2 → 221,3 KB (slice 1), 241,1 → 101,1 KB (task 2: the day's voci, water and brands held; `speed/t2/`); 104,5 → 30,8 KB (task 3: the about words from the script, the card held; `speed/t3/`)"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#changeStatus": {
