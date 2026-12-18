@@ -7,7 +7,54 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { holdStore, STORE_LOCK } from "./hold";
 
-const locks = navigator.locks;
+/**
+ * The browser's rules for one exclusive lock, for a Node with no `navigator.locks` (CI runs 22;
+ * Node 24+ has its own, used first): a request waits its turn; `steal` grants at once and
+ * rejects the holder's request with an AbortError; `ifAvailable` gets null when held.
+ * shortcut: one lock name, no shared mode; drop it when CI's Node has Web Locks.
+ */
+function fakeLocks(): Pick<LockManager, "request"> {
+  type Hold = { abort: (e: Error) => void };
+  let holder: Hold | null = null;
+  const queue: (() => void)[] = [];
+  const next = () => {
+    holder = null;
+    queue.shift()?.();
+  };
+  const request = (
+    name: string,
+    a: LockOptions | ((l: Lock | null) => unknown),
+    b?: (l: Lock | null) => unknown,
+  ): Promise<unknown> => {
+    const opts = typeof a === "function" ? {} : a;
+    const cb = (typeof a === "function" ? a : b)!;
+    if (opts.ifAvailable && holder) return Promise.resolve(cb(null));
+    return new Promise((resolve, reject) => {
+      const run = () => {
+        const me: Hold = { abort: reject };
+        holder = me;
+        Promise.resolve(cb({ name, mode: "exclusive" } as Lock)).then(
+          (v) => {
+            if (holder === me) next();
+            resolve(v);
+          },
+          (e) => {
+            if (holder === me) next();
+            reject(e);
+          },
+        );
+      };
+      if (opts.steal) {
+        holder?.abort(new DOMException("stolen", "AbortError"));
+        run();
+      } else if (holder) queue.push(run);
+      else run();
+    });
+  };
+  return { request: request as LockManager["request"] };
+}
+
+const locks = navigator.locks ?? fakeLocks();
 const tick = () => new Promise((r) => setTimeout(r, 5));
 
 /** A worker of this build: holds the lock and the files, lets go of the files when it hears lost. */
