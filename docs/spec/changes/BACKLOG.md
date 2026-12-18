@@ -17,19 +17,6 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 - **The review of sessions 75–84** *(his ask of 15 Dec evening: «una code review, una review, una retro delle sessioni che abbiamo fatto fino adesso»; done 17 Dec by a Fable worker, 3ab96775: `docs/spec/changes/archive/2026-12-13-rethink/review-2026-12-17.md`, 233 lines; tables in `~/Projects/LIFEOS/review/2026-12-17/retro/`)* **The verdict, in its words:** not paying off yet — after three days and about 4.200 model calls the code is 0,3 % larger (115.585 → 116.005 lines, target 57.792), 0 of 38 measured floor rows at the bound, writes about a fifth dearer (178 → 213 statements on the 26 calls measured); by the path's own plan every gain he asked for is in steps 6–10; nothing found says «redo it». Steps 0, 1, 1b met; 2, 3, 4 partly. **Findings:** 1 (`Writer.put` could set another owner's row; no screen reached it) **fixed 17 Dec, 75a16046, with a test seen red then green**; 2 is Q-572; 3 is Q-570; 4–10 in the file. **Owed to him:** the retro's interview, three questions at the review's end (never answered for him). **Its two workflow changes, proposed only (`/tune-rules`, after his word):** a target «X → Y» says, counted, what cannot leave before code; `floors.py` marks a measured row stale when its files changed since (the 37 rows measured on 13 Dec are all older than the door).
   **18 Dec, his «ap yc»:** Q-570 (a), Q-571 (a), Q-572 (a), Q-574 (a) taken (under «Done», each with its undo). **Left here, his:** the interview's three questions (written whole in the run's report) and his word on the two workflow changes (`/tune-rules`). **Built the same day:** finding 2 fixed (384fdad3), finding 5 cut (da8d18d0: 213 → 188 statements, 178 before the door).
 
-- **Q-599** *(18 Dec night, his words W-223: «perché Needs your answer in backlog e poi Needs you? Cioè, ci sono più aree diverse. È un po' strano o sbaglio?»; session 13 «Processo e test»; the sections are fleet's, every repo (GLOSSARY, P-106), so a change goes to fleet's inbox. **Rests on:** BACKLOG's sections today: «Needs your answer» (a question, you pick a letter: 0 open now) and «Waiting for you» (something only your hands can do: 1 now, the push key's pausa at the gym))*
-  **The backlog has two sections for you: one for questions, one for things only you can do. Keep them apart?**
-  - **(a) recommended:** one section, «Needs you», each item marked «answer» (a letter) or «do» (a thing to do). One place to look. Sent to fleet, since every repo uses the same sections.
-  - (b) keep the two as they are; each report says which is which.
-  Answer «Q-599 a» or «b». Undo: the other letter.
-
-- **Q-600** *(18 Dec night, his words W-224: «Poi cosa devo fare? Dimmi. Dobbiamo per forza aspettare fino al 25? Non mi va.»; change `2026-12-18-acqua-local`; rule 1: Q-587 (a) is his pass line, ROADMAP «Next» (Q-571 (a)) stops the path unless the two databases stay equal. **Rests on:** Q-587 (a): «equal: the random-input test green, then 7 days of his use counted equal»; the random-input test green (`device.db.test.ts`, 18 Dec); the tap met tonight (`slice9/run3/log.json`))*
-  **Do we wait until 25 Dec before the next step?**
-  - **(a) recommended:** no. Step 5 (one read door) starts now; the phone's tables are counted against the server's each time your phone is near (a minute), and on 25 Dec once more. A day that is not equal stops the work and is fixed first.
-  - (b) a shorter check: 2 days counted equal (20 Dec), then step 5.
-  - (c) wait the 7 days as planned.
-  Answer «Q-600 a», «b» or «c». Undo: another letter.
-
 ## Ready, in order
 
 - **W-217** *(his notes of 18 Dec, 11:29, left earlier and sent in chat the same day: «Credo che si riferiscano solo alla sessione delle palestre»; verbatim, whole; session 7, the gym — but a word and an action pattern of the whole app: joins PAT-24 (the verbs' table), W-207, product.md §3)* «Non si puo unificare la funzionalità di toglie e elilimina? Magari fa cose diverse lo stesso testo in base al contesto, quando viene premuto eccetera... o dici di no?»
@@ -616,6 +603,21 @@ open changes' tasks stay as their folders say.
 - **11 Dec, his «migrate v2 and yc continue» (each logged with its undo):** (1) the inbox's line from a dotfiles session («~/Projects/lifeos-deploy is 17 MB, not a git repo… a copy to delete, or work to keep?»): it was a git worktree of this repo on the branch `deploy-branches`, with no uncommitted, untracked or ignored file (`git status --porcelain --ignored`: empty), its head 84d6b458 in `origin/main` — removed with `git worktree remove`, the merged local branch deleted. Undo: `git worktree add ../lifeos-deploy 84d6b458`. (2) The start note says «WAITING», not «RED», for a PR held only by the migration gate (`spec_reminder.py`, RULES_LOG 11 Dec). Undo: `git revert` of its commit.
 
 ## Done
+
+- **Q-600** (to Done 18 Dec) *(18 Dec night, his words W-224: «Poi cosa devo fare? Dimmi. Dobbiamo per forza aspettare fino al 25? Non mi va.»; change `2026-12-18-acqua-local`; rule 1: Q-587 (a) is his pass line, ROADMAP «Next» (Q-571 (a)) stops the path unless the two databases stay equal. **Rests on:** Q-587 (a): «equal: the random-input test green, then 7 days of his use counted equal»; the random-input test green (`device.db.test.ts`, 18 Dec); the tap met tonight (`slice9/run3/log.json`))*
+  **Do we wait until 25 Dec before the next step?**
+  - **(a) recommended:** no. Step 5 (one read door) starts now; the phone's tables are counted against the server's each time your phone is near (a minute), and on 25 Dec once more. A day that is not equal stops the work and is fixed first.
+  - (b) a shorter check: 2 days counted equal (20 Dec), then step 5.
+  - (c) wait the 7 days as planned.
+  Answer «Q-600 a», «b» or «c». Undo: another letter.
+  **Answered 18 Dec night:** Q-600 (a) — his «Q-599 a, Q-600 a ap» (chat). No wait: step 5 (one read door) starts now, the phone's tables counted against the server's each time his phone is near and once more on 25 Dec; a day not equal stops the work and is fixed first. Taken over Q-578 (a)'s order (fleet's design jobs 2–6 before step 5): his newer word names step 5, and step 5 moves no look (Decided by Claude, run 14). Undo: «Q-600 b» or «c»; «jobs 2–6 first» puts them back before step 5.
+
+- **Q-599** (to Done 18 Dec) *(18 Dec night, his words W-223: «perché Needs your answer in backlog e poi Needs you? Cioè, ci sono più aree diverse. È un po' strano o sbaglio?»; session 13 «Processo e test»; the sections are fleet's, every repo (GLOSSARY, P-106), so a change goes to fleet's inbox. **Rests on:** BACKLOG's sections today: «Needs your answer» (a question, you pick a letter: 0 open now) and «Waiting for you» (something only your hands can do: 1 now, the push key's pausa at the gym))*
+  **The backlog has two sections for you: one for questions, one for things only you can do. Keep them apart?**
+  - **(a) recommended:** one section, «Needs you», each item marked «answer» (a letter) or «do» (a thing to do). One place to look. Sent to fleet, since every repo uses the same sections.
+  - (b) keep the two as they are; each report says which is which.
+  Answer «Q-599 a» or «b». Undo: the other letter.
+  **Answered 18 Dec night:** Q-599 (a) — his «Q-599 a, Q-600 a ap» (chat). One section «Needs you», each item marked «answer» or «do»; sent whole to fleet's inbox (its sections are every repo's, GLOSSARY, P-106), so this file changes only by fleet's rollout. Undo: «Q-599 b», and a line to fleet's inbox.
 
 - **Q-598** (to Done 18 Dec) *(18 Dec night, slice 9 on his S22, change `2026-12-18-acqua-local`; rule 1: Q-571 (a) stops the path on a missed line, the next step is his. **Rests on:** `LIFEOS/review/2026-12-18/acqua-local/slice9/run/log.json`, 20 taps on production: drawn 100,2 ms median (90,6–116,6), 10 of 20 over Q-587's 100; the write 15,0 median, max 28,2 (met); the ask's round trip 93,5, of which the worker's read and the box's compute 66,9 (`packages/app/src/device/asks.ts` 91–98: each tap reads the week, `readWaterWeek`, and computes the box again); slice 8 measured a page-side compute at +23.745 B on the Elenco (Turbopack re-chunked))*
   **On your phone a water tap shows in 100 ms, half the taps a little over the line you set. What next?**
