@@ -23,9 +23,12 @@ export function localOn(): boolean {
   return localStorage.getItem(KEY) === "on";
 }
 
+/** The worker's address, built apart from the pages (`scripts/device-worker.mjs`, Q-595 (a)). */
+const WORKER = process.env.LIFEOS_DEVICE_WORKER;
+
 export function startDevice(): void {
-  if (worker || !localOn()) return;
-  worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
+  if (worker || !WORKER || !localOn()) return;
+  worker = new Worker(/* turbopackIgnore: true */ WORKER, { type: "module" });
   last = [];
   worker.onmessage = (e: MessageEvent<FromWorker>) => {
     last = [...last.slice(-19), e.data];

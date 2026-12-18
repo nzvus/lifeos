@@ -5,8 +5,8 @@
   "type": "module",
   "description": "lifeos's web shell: the Next.js app (screens, routes, server actions) over @lifeos/core and @lifeos/kit. Vercel builds this folder (Q-536 (a)).",
   "scripts": {
-    "dev": "next dev -p 3200",
-    "build": "next build",
+    "dev": "node ../../scripts/device-worker.mjs && next dev -p 3200",
+    "build": "node ../../scripts/device-worker.mjs && next build",
     "start": "next start -p 3200"
   },
   "dependencies": {
@@ -30,6 +30,7 @@
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@types/web-push": "^3.6.4",
+    "esbuild": "0.28.2",
     "typescript": "6.0.3"
   }
 }

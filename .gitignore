@@ -41,3 +41,7 @@ __pycache__/
 .pglite-e2e/
 test-results/
 playwright-report/
+
+# the device's worker, built apart before `next dev` / `next build` (scripts/device-worker.mjs)
+shells/web/public/device/
+shells/web/.device-worker.json

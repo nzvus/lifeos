@@ -53,6 +53,7 @@ export default tseslint.config(
       "test-results/**",
       "playwright-report/**",
       "**/next-env.d.ts",
+      "shells/web/public/device/**", // the device's worker, built by scripts/device-worker.mjs
     ],
   },
   ...tseslint.configs.recommended,

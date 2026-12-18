@@ -4,6 +4,8 @@ drizzle/
 # The same migrations as the device reads them (scripts/device-migrations.ts).
 packages/app/src/device/migrations.json
 **/.next/
+# The device's worker, built by scripts/device-worker.mjs (Q-595 (a)).
+shells/web/public/device/
 node_modules/
 package-lock.json
 # Docs are hand-formatted, and accepted ADRs must never change.
