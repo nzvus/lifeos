@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_RAMP, learnRamp, opensGroup, rampHabit, warmupSets } from "./warmups";
+import {
+  DEFAULT_RAMP,
+  defaultRamp,
+  learnRamp,
+  opensGroup,
+  rampHabit,
+  rampSets,
+  rampsByLength,
+  warmupSets,
+} from "./warmups";
 
 // Ramps as logged in the export of 29 Oct (warm-up loads before a first work set).
 const ramp = (work: number, warm: [number, number][]) => [
@@ -190,5 +199,30 @@ describe("a ramp grown one set at a time (TR-03, Q-112 (a))", () => {
     // a load too light for a ramp: none at any length
     expect(rampsByLength(4, 2.5, []).every((x) => x.length === 0)).toBe(true);
     expect(rampsByLength(null, 1, []).every((x) => x.length === 0)).toBe(true);
+  });
+});
+
+describe("warm-ups on his rack (W-222, TR-03, Q-361 (a))", () => {
+  // his rack of 16 Dec, a manubrio: 2…10, then 12,5 up; the stored load is the pair's total
+  const RACK = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12.5, 14, 15, 17.5, 20, 22.5, 25, 27.5];
+  const pairs = RACK.map((x) => x * 2);
+  it("10 a manubrio (20 the pair): every warm-up a pair he has, never 7,5", () => {
+    const sets = rampSets(20, 5, defaultRamp(3), pairs);
+    expect(sets.map((s) => s.loadKg)).toEqual([10, 12, 16]);
+    for (const s of [...sets, ...rampsByLength(20, 5, [], pairs).flat()])
+      expect(pairs).toContain(s.loadKg);
+    expect(
+      warmupSets({
+        workKg: 20,
+        step: 5,
+        ramp: defaultRamp(2),
+        opens: true,
+        heaviestToday: null,
+        loads: pairs,
+      }).map((s) => s.loadKg),
+    ).toEqual([10, 16]);
+  });
+  it("with no rack, the step as before", () => {
+    expect(rampSets(20, 5, defaultRamp(3)).map((s) => s.loadKg)).toEqual([10, 15]);
   });
 });

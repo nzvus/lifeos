@@ -115,11 +115,12 @@ export function rampsByLength(
   workKg: number | null,
   step: number,
   sessions: readonly (readonly PastSet[])[],
+  loads?: Loads,
 ): WarmupSet[][] {
   return Array.from({ length: MAX_RAMP + 1 }, (_, n) =>
     workKg === null || !(workKg >= 2 * step)
       ? []
-      : rampSets(workKg, step, learnRamp(sessions, n) ?? defaultRamp(n)),
+      : rampSets(workKg, step, learnRamp(sessions, n) ?? defaultRamp(n), loads),
   );
 }
 
@@ -136,6 +137,8 @@ export function warmupSets(p: {
   opens: boolean;
   heaviestToday: number | null;
   habit?: boolean | null;
+  /** The loads he has, in the work load's unit (a dumbbell's rack, as pairs: W-222). */
+  loads?: Loads;
 }): WarmupSet[] {
   const { workKg, step } = p;
   if (workKg === null || !(workKg >= 2 * step) || p.habit === false) return [];
@@ -145,19 +148,28 @@ export function warmupSets(p: {
       : p.heaviestToday !== null && workKg > APPROACH_OVER * p.heaviestToday
         ? [APPROACH]
         : [];
-  return rampSets(workKg, step, steps);
+  return rampSets(workKg, step, steps, p.loads);
 }
 
-/** A ramp's steps as sets on a work load: rounded down to the step, lightest first. */
+/** The loads he has, lightest first (his rack as pairs, `rackFor`); null: any multiple of the step. */
+export type Loads = readonly number[] | null | undefined;
+
+/**
+ * A ramp's steps as sets on a work load, lightest first: rounded down to the heaviest load he has
+ * (`loads`, his rack: never a dumbbell he does not own, W-222), else to the step.
+ */
 export function rampSets(
   workKg: number,
   step: number,
   steps: readonly RampStep[],
+  loads?: Loads,
 ): WarmupSet[] {
   const out: WarmupSet[] = [];
   for (const s of steps) {
+    const want = workKg * s.pct;
     // Down to the step; the tolerance keeps float noise (39,999… kg) on its own step.
-    const loadKg = Math.floor((workKg * s.pct) / step + 1e-6) * step;
+    const loadKg =
+      loads?.findLast((x) => x <= want + 1e-6) ?? Math.floor(want / step + 1e-6) * step;
     // Never empty, never the work load itself, never twice the same load.
     if (loadKg <= 0 || loadKg >= workKg || out.some((o) => o.loadKg === loadKg)) continue;
     out.push({ reps: s.reps, loadKg: Math.round(loadKg * 100) / 100 });

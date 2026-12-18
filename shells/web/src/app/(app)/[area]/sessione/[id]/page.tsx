@@ -182,6 +182,8 @@ export default async function GymPage({
     const muscles = musclesOf(c.item?.id);
     const others = startedGroups.filter((o) => o.id !== c.id);
     const workKg = proposed[0]?.loadKg != null ? Number(proposed[0].loadKg) : null;
+    // his rack as the stored load's unit, a pair's total (W-222): warm-ups only on dumbbells he has
+    const pairs = rack?.map((x) => x * 2) ?? null;
     const heaviest = others
       .filter((o) => musclesOf(o.item?.id).some((m) => muscles.includes(m)))
       .flatMap((o) => o.sets.filter((t) => !t.warmup).map((t) => Number(t.loadKg ?? 0)));
@@ -199,6 +201,7 @@ export default async function GymPage({
             ),
             heaviestToday: heaviest.length ? Math.max(...heaviest) : null,
             habit: rampHabit(h.map((x) => x.sets.filter((t) => t.warmup).length)),
+            loads: pairs,
           }).map((w) => ({ reps: w.reps, loadKg: String(w.loadKg) }));
     scored.push(one);
     const kgStep = workKg === null ? 1 : step(workKg);
@@ -222,7 +225,7 @@ export default async function GymPage({
       ramps:
         c.sets.some((t) => !t.warmup) || e?.warmup === false
           ? []
-          : rampsByLength(workKg, kgStep, pastSets).map((r) =>
+          : rampsByLength(workKg, kgStep, pastSets, pairs).map((r) =>
               r.map((w) => ({ reps: w.reps, loadKg: String(w.loadKg) })),
             ),
       lastSets,
