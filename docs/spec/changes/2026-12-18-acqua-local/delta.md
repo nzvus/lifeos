@@ -16,8 +16,10 @@ whole»; the rest holds under every option.
   arrival wins; WHEN a device asks with its mark THEN it gets what changed on the server since, and a
   new mark. WHEN a device and the server have seen the same changes THEN their tables are equal, row
   for row (the random-input test: losses, repeats, reorders; ADR-0069 trial 4). [ADR-0070; Q-570
-  (a), Q-571 (a)] Today: the server's half built (slice 5, 18 Dec); the device's (its outbox, the
-  send loop) and the route not yet (slices 6, 7).
+  (a), Q-571 (a)] WHERE a verb's rows are drawn on no device (the timings, Q-592 (a)) THEN they
+  stay off the list (`unlisted`). Today: the server's half built (slice 5, 18 Dec); the table in
+  production (0018, applied 18 Dec); the device's (its outbox, the send loop) and the route not
+  yet (slices 6, 7).
   The list of changes is one table, the same on the server and on a device (its outbox):
   `changes` (`core/db/schema/changes.ts`, `drizzle/0018_changes.sql`, slice 4, 18 Dec) — one row
   a write: `user_id`, `device`, `change_id` (the key, so a repeat is refused or skipped), `seq`

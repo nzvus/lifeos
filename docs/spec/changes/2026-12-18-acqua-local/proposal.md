@@ -245,6 +245,21 @@ milliseconds, and loses nothing when Chrome is killed mid-write. The path goes o
    row 1); the three-statement transaction is under the line at its median, with one slow tap in 80.
    Undo: none needed — both are measured again in slice 9 on the real box.
 
+## His words, 18 Dec evening, later (run 10; chat, verbatim, whole)
+«yc ap and migrate»
+**Read as (Claude):** (1) «yc»: the three questions shown whole with their pick in run 9's report —
+Q-591 (a), Q-592 (a), Q-593 (a); (2) «ap»: the run goes on without him, slices 6 and on; (3)
+«migrate»: his word for 0018, and, he being away, the run started by Claude (until today he pressed
+it himself; the backup comes first in the same workflow).
+**Decided by Claude (yc; each with its undo):**
+8. **`migrate.yml` started by Claude on his «migrate»** (run 50339787464, on #602's branch after
+   main was merged into it). Seen: the backup's artifact (874.294 B), production's ledger row 19 =
+   the hash of `0018_changes.sql`. Not seen: the table itself. Undo: a migration that drops it.
+9. **Q-592 (a) as a verb's own word, `unlisted`**, not a list of table names in the door: the verb
+   knows what it writes, and «Annulla» never reverts a timing. Undo: the flag's line.
+10. **Q-591 (a)'s cut is task 5b**, built before slice 9; its two verbs are `setClosure` and
+   `ensureWeekTargets` (the question said «the timings»: wrong, counted again in the code).
+
 ## Stop
 **Stop A:** passed (above). Before: his letters on Q-585…Q-588. Slices 2 and 3 build without them. **Stop B** is a measure,
 not a photo (no look changes): the tap timed on his S22 against Q-587's line, the box pixel-equal to

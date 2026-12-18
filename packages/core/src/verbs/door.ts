@@ -27,6 +27,11 @@ export type Verb<I, R> = {
    * alone — and its Writer refuses a second write (Q-577 (a); `floors.json` beacon-write P3).
    */
   once?: true;
+  /**
+   * Its rows stay off the list of changes: no device reads them (Q-592 (a): the timings, one
+   * write a page he opens, drawn on no screen of the phone).
+   */
+  unlisted?: true;
 };
 
 /** What a phone sends and the outbox keeps (ADR-0070): enough to run the verb again. */
@@ -71,7 +76,7 @@ export async function run<I, R>(
     // shortcut: a `once` verb has no transaction (Q-577 (a)), so its rows go to the list in a
     // second statement after its write; a failure between the two leaves the write off the
     // list. Upgrade: one statement writing both (a CTE, `floors.json` beacon-write P2).
-    await addChange(on, owner, w.changes, { device });
+    if (!verb.unlisted) await addChange(on, owner, w.changes, { device });
     return {
       ok: true as const,
       value,

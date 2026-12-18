@@ -30,8 +30,9 @@ WRITE = re.compile(r"\.insert\(|\b(?:db|tx|trx)\)?\s*\.(?:update|delete)\(|\.upd
                    r"|\.delete\([^()]*\)\s*\.(?:where|returning)\(|sql`\s*(?i:insert|update|delete)\b")
 SETTER = re.compile(r"^export (?:async )?function set[A-Z]\w*", re.M)
 ACTION = re.compile(r"^export (?:async )?function \w+|^export const \w+ = (?:async|action)", re.M)
-# `core` folders that may write by hand: the door itself, the schema and client, the v1 loader.
-DOOR = ("verbs", "db", "convert")
+# `core` folders that may write by hand: the door itself, the schema and client, the v1 loader,
+# and the sync, which stores a device's rows as they arrive (ADR-0070; Q-593 (a)).
+DOOR = ("verbs", "db", "convert", "sync")
 # The export loader: was core/convert, moved 13 Dec (Q-530 (a)). It writes the whole account by
 # hand (write-door plan line 2: «the one place outside `db` and the loader»; its undo is the dump,
 # ADR-0003) and reads rows by kind name.

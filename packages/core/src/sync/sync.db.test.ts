@@ -14,6 +14,7 @@ import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { readFoodChoices } from "../food/catalog";
 import { ownedBy, ownerFromVerifiedSession, type Owner } from "../identity/owner";
+import { recordTimings } from "../measures/timings";
 import { logEstimate, logThing } from "../things/log";
 import { defineVerb, run } from "../verbs/door";
 import { act } from "../verbs/index";
@@ -507,6 +508,23 @@ describe("the server's door writes its rows to the list in the same transaction 
     });
     const before = await changesSince(server, b, "phone-3", 0);
     expect((await run(server, b, quiet, null)).ok).toBe(true);
+    expect(await changesSince(server, b, "phone-3", 0)).toEqual(before);
+  });
+
+  it("the timings are written and stay off the list: no device draws them (Q-592 (a))", async () => {
+    const before = await changesSince(server, b, "phone-3", 0);
+    const had = (await ownerTables(server, b)).timings!.length;
+    const one = {
+      at: now.getTime(),
+      kind: "load" as const,
+      path: "/oggi",
+      ms: 120,
+      bytes: null,
+    };
+    expect(await recordTimings(server, b, [{ ...one, device: "phone" as const }])).toBe(
+      1,
+    );
+    expect((await ownerTables(server, b)).timings!.length).toBe(had + 1);
     expect(await changesSince(server, b, "phone-3", 0)).toEqual(before);
   });
 });

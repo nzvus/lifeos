@@ -62,7 +62,8 @@ PR, never auto-merged, applied on his «migrate»; code reading it merges after,
    key (user_id, device, change_id), `seq` an identity, index (user_id, seq), the owner's rows go
    with him (`on delete cascade`). Tests: `db/changes.db.test.ts` (DT-66, DT-30). Dry run on his
    18 Dec export: 27 tables' counts equal before and after, `changes` new and empty
-   (`LIFEOS/review/2026-12-18/acqua-local/slice4/`). Not applied: his «migrate».
+   (`LIFEOS/review/2026-12-18/acqua-local/slice4/`). **Applied 18 Dec on his «migrate»** (run
+   50339787464: the backup, then production's ledger row 19 = the file's hash).
 5. [x] **decided (Q-586 (a); DT-66, DT-30).** `core/sync`: store a batch (each row and
    table checked as the owner's, an «after» set by its key, a «before» alone removed, a known change
    id skipped, one transaction) and answer what changed since a mark; on the server the door writes
@@ -92,6 +93,18 @@ PR, never auto-merged, applied on his «migrate»; code reading it merges after,
    write); each guard taken out alone turns one of them red (the known-id skip, the later own row,
    the outbox's rows); `verbs/door-graph.test.ts` + `sync/list.ts`, `sync/batch.ts`. Shortcut: a
    `once` verb (no transaction, Q-577 (a)) adds its list row in a second statement after its write.
+5a. [x] **decided (Q-592 (a), Q-593 (a), 18 Dec).** The timings stay off the list: a verb says
+   `unlisted` (`verbs/door.ts`), `recordTimings` does; `/api/tempi` 5 → 4 statements, the 26 calls
+   206 → 205 (`LIFEOS/review/2026-12-18/door/door8/q592.json`). `sync` is a door for
+   `condense.py` (26 → 22). Test citing DT-66: `sync.db.test.ts` «the timings… stay off the list»,
+   seen red without the flag. Places: (a) no screen draws timings on the phone; (c) nothing leaves
+   his screen; (d) no page or action added, one statement fewer a beacon. Left out: `storeBatch`
+   does not refuse a `timings` row sent by a device (none sends one; slice 7's first load leaves
+   the table out).
+5b. [ ] **decided (Q-591 (a), 18 Dec), before slice 9.** A verb that writes `once` (`setClosure`,
+   `ensureWeekTargets`) writes its row and its list line in one statement (a CTE; `floors.json`
+   `beacon-write` P2), so no crash can leave a write off the list: 2 → 1 statements. Proven equal
+   (floors.md 5): the list's row the same JSON as the two-statement path's on random inputs.
 6. [ ] **decided after 5 (DT-66).** The route `/api/sync`: the session's owner (as `/api/tempi`),
    the batch checked by its schema, `core/sync` called once. Floors: a new bound `sync-batch` (the
    proposal's row) and the row `route:/api/sync` measured in the same commit (`unmeasured_max` only

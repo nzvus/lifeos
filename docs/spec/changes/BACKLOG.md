@@ -17,25 +17,6 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 - **The review of sessions 75–84** *(his ask of 15 Dec evening: «una code review, una review, una retro delle sessioni che abbiamo fatto fino adesso»; done 17 Dec by a Fable worker, 3ab96775: `docs/spec/changes/archive/2026-12-13-rethink/review-2026-12-17.md`, 233 lines; tables in `~/Projects/LIFEOS/review/2026-12-17/retro/`)* **The verdict, in its words:** not paying off yet — after three days and about 4.200 model calls the code is 0,3 % larger (115.585 → 116.005 lines, target 57.792), 0 of 38 measured floor rows at the bound, writes about a fifth dearer (178 → 213 statements on the 26 calls measured); by the path's own plan every gain he asked for is in steps 6–10; nothing found says «redo it». Steps 0, 1, 1b met; 2, 3, 4 partly. **Findings:** 1 (`Writer.put` could set another owner's row; no screen reached it) **fixed 17 Dec, 75a16046, with a test seen red then green**; 2 is Q-572; 3 is Q-570; 4–10 in the file. **Owed to him:** the retro's interview, three questions at the review's end (never answered for him). **Its two workflow changes, proposed only (`/tune-rules`, after his word):** a target «X → Y» says, counted, what cannot leave before code; `floors.py` marks a measured row stale when its files changed since (the 37 rows measured on 13 Dec are all older than the door).
   **18 Dec, his «ap yc»:** Q-570 (a), Q-571 (a), Q-572 (a), Q-574 (a) taken (under «Done», each with its undo). **Left here, his:** the interview's three questions (written whole in the run's report) and his word on the two workflow changes (`/tune-rules`). **Built the same day:** finding 2 fixed (384fdad3), finding 5 cut (da8d18d0: 213 → 188 statements, 178 before the door).
 
-- **Q-591** *(18 Dec evening, «ap» run 9, change `2026-12-18-acqua-local`, asked by slice 5's worker; floors.md 7: two numbers pull apart, safety against statements. **Rests on:** `verbs/door.ts` (a verb that writes once runs with no transaction, Q-577 (a), held by `door.db.test.ts:455`); slice 5's count: `setClosure` 1 → 2 statements; `floors.json` `beacon-write` P2 «one, a CTE writes both»)*
-  **Two small writes (a day's closing, the timings) are one statement each, with no transaction. Slice 5 adds their line to the list of changes as a second statement: if the server dies between the two, the write is done but the phone never hears of it. How should that be closed?**
-  - **(a) recommended:** keep it as built for now, and make the next cut one statement that writes the row and its list line together (the bound's own shape): safe and still 1.
-  - (b) run those two in a transaction now: safe at once, but 1 → 4 statements each, and Q-577 (a) is reversed.
-  - (c) leave it as built, no next cut: the gap stays (a crash between two statements, rare).
-  Answer «Q-591 a», «b» or «c». Undo: git. Needed before slice 9 (the 7 days on your phone), not before.
-
-- **Q-592** *(18 Dec evening, «ap» run 9, asked by slice 5's worker; a number you chose moved. **Rests on:** `scripts/floors.json` `route:/api/tempi` (your Q-552 (a): 4 statements); slice 5: the door's list line makes it 5; `timings` is in `OWNED_TABLES`; no screen on the phone draws timings)*
-  **Each page's speed report (`/api/tempi`) now costs 5 statements, not the 4 you chose, because its rows also go to the list of changes for the phone. Should the timings be in that list?**
-  - **(a) recommended:** no: leave `timings` out of the list — back to 4; the phone does not draw them, and they are the most frequent write of all (one per page you open).
-  - (b) yes: the phone holds a full copy of your data, timings too; the row reads 5.
-  Answer «Q-592 a» or «b». Undo: git. (The worker picked (b); I pick (a): the list would grow by a line at every page view for rows nothing on the phone reads.)
-
-- **Q-593** *(18 Dec evening, «ap» run 9, asked by slice 5's worker; a guard's baseline. **Rests on:** `scripts/condense.py` «writes in core outside the door»: 26 against 22 stored — 1 is `sync/batch.ts`'s store, 3 are its test's setup; `check.py` warns, does not fail)*
-  **The guard that counts «writes outside the door» now warns on the sync's store, which by ADR-0070 writes rows as they arrive. Is `sync/` a door?**
-  - **(a) recommended:** yes: `sync/` joins the door's folders in the guard, as the export loader is; the count goes back to 22.
-  - (b) no: the baseline is saved at 26 with the reason in the PR.
-  Answer «Q-593 a» or «b». Undo: git.
-
 ## Ready, in order
 
 - **W-217** *(his notes of 18 Dec, 11:29, left earlier and sent in chat the same day: «Credo che si riferiscano solo alla sessione delle palestre»; verbatim, whole; session 7, the gym — but a word and an action pattern of the whole app: joins PAT-24 (the verbs' table), W-207, product.md §3)* «Non si puo unificare la funzionalità di toglie e elilimina? Magari fa cose diverse lo stesso testo in base al contesto, quando viene premuto eccetera... o dici di no?»
@@ -593,8 +574,6 @@ open changes' tasks stay as their folders say.
   **Yours:** type each one's price on its confezione in the app, or put its receipt on Syncthing. Closes when: both prices are in an export. **Asked 16 Dec** (triage, whole in the reply; no reply by 23 Dec → Done as «not seen»).
 - **Three labels' grams** (4 Dec, W-78 B, H, K; PRD-22: a price needs its confezione's size): the Lidl «Tonno naturale MSC» can (1,49 €: drained grams), the «Savoiardi XXL» (1,59 €), the Esselunga «Pesto genovese» (2,24 €). Each becomes a confezione with its price in a later migration; written on the label, or typed on the confezione in the app.
   **Yours:** type each label's grams on its confezione in the app. Closes when: the three are in an export. **Asked 16 Dec** (triage, whole in the reply; no reply by 23 Dec → Done as «not seen»).
-- **Migration 0018, the list of changes (acqua slice 4, Q-586 (a); 18 Dec night):** PR **#602** (`acqua-changes-table`), a draft, never auto-merged. One new empty table `changes`; no other table touched; proven on his 18 Dec export (27 tables equal before and after; `LIFEOS/review/2026-12-18/acqua-local/slice4/dry-run.txt`).
-  **Yours:** read `drizzle/0018_changes.sql` (14 lines; the PR says it in three), then write «migrate». Closes when: the run is green and the table is seen in a new export's database (not in the export file: it is left out on purpose); then #602 merges. **18 Dec evening:** #602 now also holds slice 5 (998f166c, `core/sync`: no new SQL, the migration is the same 14 lines); once it merges every write on the server adds one line to that table.
 
 ## Decided by Claude
 
@@ -625,6 +604,32 @@ open changes' tasks stay as their folders say.
 - **11 Dec, his «migrate v2 and yc continue» (each logged with its undo):** (1) the inbox's line from a dotfiles session («~/Projects/lifeos-deploy is 17 MB, not a git repo… a copy to delete, or work to keep?»): it was a git worktree of this repo on the branch `deploy-branches`, with no uncommitted, untracked or ignored file (`git status --porcelain --ignored`: empty), its head 84d6b458 in `origin/main` — removed with `git worktree remove`, the merged local branch deleted. Undo: `git worktree add ../lifeos-deploy 84d6b458`. (2) The start note says «WAITING», not «RED», for a PR held only by the migration gate (`spec_reminder.py`, RULES_LOG 11 Dec). Undo: `git revert` of its commit.
 
 ## Done
+
+- **Migration 0018, the list of changes** (to Done 18 Dec) **(acqua slice 4, Q-586 (a); 18 Dec night):** PR **#602** (`acqua-changes-table`), a draft, never auto-merged. One new empty table `changes`; no other table touched; proven on his 18 Dec export (27 tables equal before and after; `LIFEOS/review/2026-12-18/acqua-local/slice4/dry-run.txt`).
+  **Yours:** read `drizzle/0018_changes.sql` (14 lines; the PR says it in three), then write «migrate». Closes when: the run is green and the table is seen in a new export's database (not in the export file: it is left out on purpose); then #602 merges. **18 Dec evening:** #602 now also holds slice 5 (998f166c, `core/sync`: no new SQL, the migration is the same 14 lines); once it merges every write on the server adds one line to that table.
+  **Applied 18 Dec, 16:36 UTC, on his «migrate» (run 10; Claude started `migrate.yml` on `acqua-changes-table` at f1237bb4, run 50339787464):** the backup first (874.294 B, kept 90 days), then the migration; production's ledger printed by the run has 19 rows, the last one's hash 594a306d… = `sha256sum drizzle/0018_changes.sql`. The table itself was not queried (not seen); #602's gate went green after it. Undo: a second migration that drops `changes` (it holds no row of his not in his tables).
+
+- **Q-591** (to Done 18 Dec) *(18 Dec evening, «ap» run 9, change `2026-12-18-acqua-local`, asked by slice 5's worker; floors.md 7: two numbers pull apart, safety against statements. **Rests on:** `verbs/door.ts` (a verb that writes once runs with no transaction, Q-577 (a), held by `door.db.test.ts:455`); slice 5's count: `setClosure` 1 → 2 statements; `floors.json` `beacon-write` P2 «one, a CTE writes both»)*
+  **Two small writes (a day's closing, the timings) are one statement each, with no transaction. Slice 5 adds their line to the list of changes as a second statement: if the server dies between the two, the write is done but the phone never hears of it. How should that be closed?**
+  - **(a) recommended:** keep it as built for now, and make the next cut one statement that writes the row and its list line together (the bound's own shape): safe and still 1.
+  - (b) run those two in a transaction now: safe at once, but 1 → 4 statements each, and Q-577 (a) is reversed.
+  - (c) leave it as built, no next cut: the gap stays (a crash between two statements, rare).
+  Answer «Q-591 a», «b» or «c». Undo: git. Needed before slice 9 (the 7 days on your phone), not before.
+  **Answered 18 Dec evening, his «yc» (run 10): (a)** — kept as built; the next cut is one statement that writes the row and its list line together, `tasks.md` 5b, before slice 9. Since Q-592 (a) the two verbs are a day's closing (`setClosure`) and the week's first targets (`ensureWeekTargets`): the question's «the timings» was wrong, they run in a transaction and are off the list. Undo: «Q-591 b» or «c» before slice 9 (code only, git).
+
+- **Q-592** (to Done 18 Dec) *(18 Dec evening, «ap» run 9, asked by slice 5's worker; a number you chose moved. **Rests on:** `scripts/floors.json` `route:/api/tempi` (your Q-552 (a): 4 statements); slice 5: the door's list line makes it 5; `timings` is in `OWNED_TABLES`; no screen on the phone draws timings)*
+  **Each page's speed report (`/api/tempi`) now costs 5 statements, not the 4 you chose, because its rows also go to the list of changes for the phone. Should the timings be in that list?**
+  - **(a) recommended:** no: leave `timings` out of the list — back to 4; the phone does not draw them, and they are the most frequent write of all (one per page you open).
+  - (b) yes: the phone holds a full copy of your data, timings too; the row reads 5.
+  Answer «Q-592 a» or «b». Undo: git. (The worker picked (b); I pick (a): the list would grow by a line at every page view for rows nothing on the phone reads.)
+  **Answered 18 Dec evening, his «yc» (run 10): (a)** — built: a verb can say `unlisted` (`verbs/door.ts`), `recordTimings` says it; the write is 3 statements again, the route 4 (`LIFEOS/review/2026-12-18/door/door8/q592.json`; a test seen red without the flag, `sync.db.test.ts`). So the phone holds no timings: slice 7's first load leaves that table out. Undo: «Q-592 b» — the flag's line taken off `measures/timings.ts`.
+
+- **Q-593** (to Done 18 Dec) *(18 Dec evening, «ap» run 9, asked by slice 5's worker; a guard's baseline. **Rests on:** `scripts/condense.py` «writes in core outside the door»: 26 against 22 stored — 1 is `sync/batch.ts`'s store, 3 are its test's setup; `check.py` warns, does not fail)*
+  **The guard that counts «writes outside the door» now warns on the sync's store, which by ADR-0070 writes rows as they arrive. Is `sync/` a door?**
+  - **(a) recommended:** yes: `sync/` joins the door's folders in the guard, as the export loader is; the count goes back to 22.
+  - (b) no: the baseline is saved at 26 with the reason in the PR.
+  Answer «Q-593 a» or «b». Undo: git.
+  **Answered 18 Dec evening, his «yc» (run 10): (a)** — built: `sync` joins `DOOR` in `scripts/condense.py`; «writes in core outside the door» reads 22 again, the stored number. Undo: the word taken out and `--save` at 26.
 
 - **Q-589** (to Done 18 Dec) *(18 Dec night, «ap», change `2026-12-18-acqua-local`, asked by slice 3's worker; rule 1: where code lives, ADR-0002. **Rests on:** `shells/web/src/features/day/score.ts` 432 and 540 (`waterOf`, `waterGrown` build kit boxes with `F` and the words of `@/i18n/judgements`, which `core` may not import); ADR-0002's one-way imports; the rethink's folder list (`packages/app`))*
   **The phone must compute the water box itself (its litres, fill, voto). That code sits in the web app's folder today, where the phone's part cannot reach it. Where does it go?** Needed before slice 8, not before.
