@@ -63,7 +63,9 @@ packages/core/src/ no framework (@lifeos/core): db/ (schema, client, test-db), i
                   sleep, training, planning, time, view = a box's plan from ORCA rows, …)
 packages/app/src/ the client app (@lifeos/app, ADR-0070): device/ = his data on the device —
                   PGlite on OPFS in a worker, the repo's migrations, the first load, the outbox
-                  and the sync loop (DT-66); started only where `?locale=si` turned it on
+                  and the sync loop (DT-66); started only where `?locale=si` turned it on;
+                  day/ = what the device computes for a box (the water's, Q-589 (a)), the
+                  words passed in by the shell
 packages/kit/     styles/ (tokens, kit.css, fonts), Glyph, format F, calendar, and the
                   pieces: Box, PlanBox, Nutrients, Andamento, Cube, FactRow, Find, List,
                   NavBar, … (PAT-*; who uses each: docs/spec/map.md §4), each in /kit

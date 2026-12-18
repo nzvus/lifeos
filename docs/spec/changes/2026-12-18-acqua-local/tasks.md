@@ -217,6 +217,18 @@ PR, never auto-merged, applied on his «migrate»; code reading it merges after,
    is on: +250, +500, a drink's ml, time and removal, «Annulla» (proposal «Decided here» 1); the
    server's page refreshed after the sync. Tests citing FD-73, PAT-99, PAT-21; the box pixel-equal
    to today's at 360 (memory pixel-compare-before-after; no new look, Q-578 (a)); `verify`.
+   - 8a [x] **decided (Q-589 (a)).** The water box's compute moved from `features/day/score.ts` to
+     `packages/app/src/day/water.ts`: `waterOf`, `waterGrown` (each now taking `WaterSay`, the words
+     and the score's tiles from the shell, PAT-81), the day's sleep they read (`sleepOfDay`,
+     `piecesOf`, `isSleep`), `num`, `done`, `sessionPart`, and `WaterContext` (`ScoreContext` =
+     it + the weigh-ins). `score.ts` keeps `waterOf`, `waterGrown`, `waterBox`, `sleepOfDay` under
+     their names, bound to its `WATER_SAY`: no importer and no test changed. Seen
+     (`LIFEOS/review/2026-12-18/acqua-local/slice8a/`): the replay on the Oggi sample, 171 of 174
+     equal, the other 3 explained (export.json's timings table; two Oggi pages whose kcal bar and
+     rings a client effect drew differently in the «before» run, equal to a fresh HEAD build's);
+     photos at 360 × 705 of the box shut and open and the dock on 3 days, 2 of 9 photos differ by
+     the box's last 32 px, which differ between two runs of HEAD too (`pixels.txt`); each page's
+     JS unchanged (38 pages built, 6 in Chromium: `/oggi` 1.340.050 B raw, 392.989 sent).
 9. [ ] **decided (Q-587 (a): ≤ 100 ms drawn, ≤ 50 ms the write, 7 days equal), his S22.** The trial: 20 taps timed, the box and the write against Q-587's
    line; the random-input test green; after 7 days of his use the phone's tables and the server's
    counted equal. The floors rows of `proposal.md` written with their numbers; go to step 5 and the
