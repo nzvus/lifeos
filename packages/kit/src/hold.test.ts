@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { holdActed, holdDown, holdOf, holdPress, holdReset } from "./hold";
+import { readFileSync } from "node:fs";
+import { HOLD_MS, holdActed, holdDown, holdOf, holdPress, holdReset } from "./hold";
 
 /** The document's capture listeners, as `hold.ts` wires them; an event says what was done to it. */
 const on: Record<string, ((e: Event) => void)[]> = {};
@@ -20,6 +21,16 @@ describe("the one long press (PAT-13; Q-582 (a), W-216)", () => {
     vi.stubGlobal("navigator", {});
   });
   beforeEach(() => holdReset());
+
+  it("the hold's time is Android's 400 ms, and the tile's fill runs in the same time (Q-584 (a))", () => {
+    expect(HOLD_MS).toBe(400);
+    const css = readFileSync(new URL("../styles/kit.css", import.meta.url), "utf8");
+    const fills = [...css.matchAll(/animation: k-hold ([\d.]+)s/g)].map(
+      (m) => Number(m[1]) * 1000,
+    );
+    expect(fills.length).toBeGreaterThan(0);
+    expect(new Set(fills)).toEqual(new Set([HOLD_MS]));
+  });
 
   it("a finger down: the phone's own long press is silenced, before and after ours (one clock)", () => {
     holdPress({ pointerType: "touch" });
