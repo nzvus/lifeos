@@ -49,8 +49,8 @@ describe("the migrations", () => {
       sql`select count(*)::int as n from information_schema.tables where table_schema = 'public'`,
     );
     // 6 auth + settings + 5 definitions + 10 facts + 4 plans (30 until 0011 dropped the old Piano's four, Q-25)
-    // + timings (0017, DT-64)
-    expect(rows.rows[0]!.n).toBe(27);
+    // + timings (0017, DT-64) + changes (0018, DT-66)
+    expect(rows.rows[0]!.n).toBe(28);
   });
 });
 
