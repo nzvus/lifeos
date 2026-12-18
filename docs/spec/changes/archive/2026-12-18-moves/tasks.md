@@ -18,4 +18,4 @@
    path), the one `Sheet`, the one `Toast`; (b) his Q-579 (B); W-216 (a long press that opens a
    thing which then moves under the finger) is its own study, not patched here; (c) nothing leaves
    his screen; (d) no floor row: no page or action added, `kit.css` +75 lines.
-4. [ ] Archive, after the merge.
+4. [x] Archive, after the merge (#597 merged 18 Dec, each commit in main, the deploy completed).
