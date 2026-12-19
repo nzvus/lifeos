@@ -39,7 +39,7 @@ What is open:
    the **boss**: it reads step 1's common files once, makes the plan, and alone writes his words
    into the proposal, records, pushes, keeps the PR, runs `/tune-rules` and writes the report.
    - A **big job** (an open topic by «Read first», code in more than one file, or a UI change) goes
-     to one **fresh worker**: the Agent tool, `subagent_type: general-purpose`, `model: fable` (his 19 Dec: «se devi pianificare o pensare, devi usare fable»), in
+     to one **fresh worker**: the Agent tool, `subagent_type: general-purpose`, `model: opus` for building (a plan or design step alone: `model: fable`; his 19 Dec: «la manodopera… a livelli discendenti… Opus, Sonnet, Haiku… tutto il resto che riguarda tanta progettazione, Fable»), in
      the foreground, one at a time, no `isolation` (it works in this checkout, on this branch: a
      worktree starts from main and would not see the run's earlier jobs). A **small job** (a
      decided change in one file, a backlog line, a red CI with its error) stays inline.
