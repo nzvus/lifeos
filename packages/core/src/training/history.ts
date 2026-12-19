@@ -78,6 +78,24 @@ export function hardSetsBefore(
   return out;
 }
 
+/**
+ * Pure: a session's exercises in its own order (Q-609 (a)): by their stored place, else the
+ * order they were added in (after the placed; ties by id). The rows come back in the order
+ * added, each with its place: sort a session's own by `position` to walk it.
+ */
+export function placed<T extends { id: string; createdAt: Date }>(
+  rows: readonly T[],
+  stored: (row: T) => number | undefined,
+): (T & { position: number })[] {
+  return [...rows]
+    .sort(
+      (a, b) =>
+        a.createdAt.getTime() - b.createdAt.getTime() ||
+        (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+    )
+    .map((r, i) => ({ ...r, position: stored(r) ?? 1000 + i }));
+}
+
 export async function readTrainingHistory(
   db: Db,
   owner: Owner,
@@ -177,19 +195,18 @@ export async function readTrainingHistory(
       .where(and(ownedBy(entries, owner), inArray(entries.id, sessionIds))),
   ]);
   const pos = new Map(positions.map((p) => [p.entryId, Number(p.num ?? 0)]));
-  // Without a stored place, the order they were added in.
-  const rows: Row[] = children
-    .flatMap((c) =>
+  const rows: Row[] = placed(
+    children.flatMap((c) =>
       c.parentId && c.itemId ? [{ ...c, parentId: c.parentId, itemId: c.itemId }] : [],
-    )
-    .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
-    .map((c, i) => ({
-      id: c.id,
-      parentId: c.parentId,
-      itemId: c.itemId,
-      day: c.day,
-      position: pos.get(c.id) ?? 1000 + i,
-    }));
+    ),
+    (c) => pos.get(c.id),
+  ).map((c) => ({
+    id: c.id,
+    parentId: c.parentId,
+    itemId: c.itemId,
+    day: c.day,
+    position: c.position,
+  }));
   // a pair sx · dx is one set, from sx's start to dx's end (TR-13)
   const rowsOf = new Map<string, typeof sets>();
   for (const s of sets) rowsOf.set(s.entryId, [...(rowsOf.get(s.entryId) ?? []), s]);

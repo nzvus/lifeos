@@ -6,14 +6,15 @@
  * one's feet, the sessions with their sets and their exercises' patterns,
  * and the body in the settings. Everything `ownedBy` the owner.
  */
-import { and, eq, gte, inArray, isNull, lte } from "drizzle-orm";
+import { and, eq, gte, lte } from "drizzle-orm";
 import type { Db } from "../db/db";
-import { catalogValues, decisions, entries, settings, trainingSets } from "../db/schema";
+import { decisions, settings } from "../db/schema";
 import { CARDIO_MET } from "../engines/expenditure";
 import { EATEN_KINDS } from "../kinds";
 import { addDays, type IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 import { entryRows } from "../read/rows";
+import { placed } from "../training/history";
 
 export type EnergyRows = {
   /** `at`: its hour, when it has one — a part of «kcal mangiate» by the hour (OBJ-80). */
@@ -181,10 +182,24 @@ async function readMeals(
   });
 }
 
+/** A set's keys a session's cost reads (`priceSession`): its effort, its clock, its cardio. */
+const SESSION_SET_KEYS = [
+  "warmup",
+  "reps",
+  "loadKg",
+  "rir",
+  "durationS",
+  "distanceM",
+  "inclinePct",
+  "startedAt",
+  "endedAt",
+] as const;
+
 /**
- * The done sessions of the range, each its exercises (any day and status) and their sets.
- * Held by its own reads in slice 3c (Q-609): through the door its exercises and sets come in
- * the session's order, not the heap's, and the sessions' costs move.
+ * The done sessions of the range, each its exercises (any day and status) and their sets, in
+ * the session's own order (Q-609 (a)): sets by their place, exercises by `placed`'s rule (as
+ * `readTrainingHistory`) — `sessionCost` counts the rests between one set and the next. The
+ * door's rows (`read/rows.ts`, PAT-114), one statement.
  */
 export async function readSessions(
   db: Db,
@@ -192,110 +207,75 @@ export async function readSessions(
   from: IsoDate,
   to: IsoDate,
 ): Promise<EnergyRows["sessions"]> {
-  const sessions = await doneWithValues(db, owner, "session", ["durationMin"], from, to);
-  if (sessions.length === 0) return [];
-  const children = await db
-    .select({ id: entries.id, parentId: entries.parentId, itemId: entries.itemId })
-    .from(entries)
-    .where(
-      and(
-        ownedBy(entries, owner),
-        eq(entries.kind, "session_exercise"),
-        isNull(entries.deletedAt),
-        inArray(
-          entries.parentId,
-          sessions.map((s) => s.id),
-        ),
-      ),
-    );
-  const itemIds = [...new Set(children.flatMap((c) => (c.itemId ? [c.itemId] : [])))];
-  const [sets, patterns] = await Promise.all([
-    children.length
-      ? db
-          .select({
-            entryId: trainingSets.entryId,
-            reps: trainingSets.reps,
-            loadKg: trainingSets.loadKg,
-            rir: trainingSets.rir,
-            warmup: trainingSets.warmup,
-            durationS: trainingSets.durationS,
-            distanceM: trainingSets.distanceM,
-            inclinePct: trainingSets.inclinePct,
-            startedAt: trainingSets.startedAt,
-            endedAt: trainingSets.endedAt,
-          })
-          .from(trainingSets)
-          .where(
-            and(
-              ownedBy(trainingSets, owner),
-              inArray(
-                trainingSets.entryId,
-                children.map((c) => c.id),
-              ),
-            ),
-          )
-      : [],
-    itemIds.length
-      ? db
-          .select({
-            itemId: catalogValues.itemId,
-            field: catalogValues.field,
-            text: catalogValues.text,
-          })
-          .from(catalogValues)
-          .where(
-            and(
-              ownedBy(catalogValues, owner),
-              inArray(catalogValues.field, ["pattern", "kind"]),
-              inArray(catalogValues.itemId, itemIds),
-            ),
-          )
-      : [],
-  ]);
-  const valueOf = (field: string) =>
-    new Map(patterns.filter((p) => p.field === field).map((p) => [p.itemId, p.text]));
-  const patternOf = valueOf("pattern");
-  const kindOf = valueOf("kind");
-  return sessions.map((s) => {
-    const span =
-      s.startAt && s.endAt ? (s.endAt.getTime() - s.startAt.getTime()) / 60_000 : null;
-    return {
-      id: s.id,
-      day: s.day,
-      minutes: n(s.values.get("durationMin")?.num) ?? span,
-      start: s.startAt,
-      end: s.endAt,
-      exercises: children
-        .filter((c) => c.parentId === s.id)
-        .map((c) => {
-          const pattern = (c.itemId && patternOf.get(c.itemId)) || null;
-          const timed = sets
-            .filter((x) => x.entryId === c.id && !x.warmup)
-            .reduce((a, x) => a + (x.durationS ?? 0), 0);
-          const own = sets.filter((x) => x.entryId === c.id && !x.warmup);
-          const metres = own.reduce((a, x) => a + (n(x.distanceM) ?? 0), 0);
-          const incline = own.map((x) => n(x.inclinePct)).find((x) => x != null);
-          return {
-            pattern,
-            cardio:
-              (c.itemId !== null && kindOf.get(c.itemId) === "cardio") ||
-              (pattern !== null && pattern in CARDIO_MET),
-            cardioMin: timed > 0 ? timed / 60 : null,
-            cardioM: metres > 0 ? metres : null,
-            inclinePct: incline ?? null,
-            sets: sets
-              .filter((x) => x.entryId === c.id && !x.warmup && (x.reps ?? 0) > 0)
-              .map((x) => ({
-                reps: x.reps!,
-                kg: Number(x.loadKg ?? 0),
-                rir: x.rir,
-                start: x.startedAt?.getTime() ?? null,
-                end: x.endedAt?.getTime() ?? null,
-              })),
-          };
-        }),
-    };
+  const { entries: rows } = await entryRows(db, owner, {
+    types: ["session"],
+    children: ["session_exercise"],
+    frame: { from, to },
+    fields: ["durationMin", "position"],
+    only: { status: ["done"] },
+    sets: SESSION_SET_KEYS,
+    things: ["pattern", "kind"],
+    columns: [
+      "id",
+      "day",
+      "startAt",
+      "endAt",
+      "parentId",
+      "itemId",
+      "createdAt",
+      "values",
+      "sets",
+      "things",
+    ],
   });
+  // a session has no parent; its exercises have it
+  const kids = placed(
+    rows.filter((r) => r.parentId !== null),
+    (c) => n(c.values["position"]) ?? undefined,
+  );
+  const exercisesOf = new Map<string, typeof kids>();
+  for (const c of kids)
+    exercisesOf.set(c.parentId!, [...(exercisesOf.get(c.parentId!) ?? []), c]);
+  return rows
+    .filter((s) => s.parentId === null)
+    .map((s) => {
+      const span =
+        s.startAt && s.endAt ? (s.endAt.getTime() - s.startAt.getTime()) / 60_000 : null;
+      return {
+        id: s.id,
+        day: s.day,
+        minutes: n(s.values["durationMin"]) ?? span,
+        start: s.startAt,
+        end: s.endAt,
+        exercises: (exercisesOf.get(s.id) ?? [])
+          .sort((a, b) => a.position - b.position)
+          .map((c) => {
+            const pattern = c.things["pattern"] || null;
+            const own = c.sets.filter((x) => !x.warmup);
+            const timed = own.reduce((a, x) => a + (x.durationS ?? 0), 0);
+            const metres = own.reduce((a, x) => a + (n(x.distanceM) ?? 0), 0);
+            const incline = own.map((x) => n(x.inclinePct)).find((x) => x != null);
+            return {
+              pattern,
+              cardio:
+                c.things["kind"] === "cardio" ||
+                (pattern !== null && pattern in CARDIO_MET),
+              cardioMin: timed > 0 ? timed / 60 : null,
+              cardioM: metres > 0 ? metres : null,
+              inclinePct: incline ?? null,
+              sets: own
+                .filter((x) => (x.reps ?? 0) > 0)
+                .map((x) => ({
+                  reps: x.reps!,
+                  kg: Number(x.loadKg ?? 0),
+                  rir: x.rir ?? null,
+                  start: x.startedAt?.getTime() ?? null,
+                  end: x.endedAt?.getTime() ?? null,
+                })),
+            };
+          }),
+      };
+    });
 }
 
 export async function readEnergyRows(
