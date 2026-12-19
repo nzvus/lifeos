@@ -10,7 +10,7 @@ replay on the sample (`scripts/replay/sample.py <full run> > sample.json`, then
 to slice 1's run on main; `reads.db.test.ts` not up and Oggi's kept pieces still 21, «nothing
 carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the slice's line.
 
-0. [ ] **decided (Q-600 (a)), standing, his S22.** Before each slice's push: his phone's tables
+0. [x] **decided (Q-600 (a)), standing, his S22.** *Built 19 Dec, 77712fd9: `phone:tables`, 9 tests (digest 5, held 4); the plan's premise «`V2_TABLES`' keys = the SQL names» counted, 20 of 20; the runs on his S22 stay open (not seen), so does `--local` (no dev server).* Before each slice's push: his phone's tables
    against the server's, every table the device holds (count and a hash each, timings left out); a
    day not equal stops the work and is fixed first; and once more on 25 Dec. **Not built:** no script
    compares the two (premise 11) — the boss's, before slice 2. Places: (a) no screen; (b) Q-587 (a),
