@@ -15,8 +15,14 @@ import { readNumberFields } from "../goals/read";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { seeded, type Seeded } from "../verbs/property";
 import { ask } from "./door";
-import { entryRows, type EntryRow, type RowSpec } from "./rows";
-import { FIRST, SPAN, seedEntries } from "./seed";
+import {
+  entryRows,
+  type AskedRow,
+  type EntryRow,
+  type RowSpec,
+  type SetRow,
+} from "./rows";
+import { FIRST, SPAN, seedEntries, seedTraining } from "./seed";
 
 const TYPES = ["meal", "intake", "water", "weigh_in", "steps", "sleep", "nap"];
 const FIELDS = ["servings", "ml", "weightKg", "waistCm", "steps"];
@@ -46,30 +52,72 @@ const LINE_KEYS = [
   "things",
 ] as const;
 
+const SET_KEYS = [
+  "position",
+  "side",
+  "warmup",
+  "done",
+  "reps",
+  "loadKg",
+  "rir",
+  "durationS",
+  "distanceM",
+  "inclinePct",
+  "startedAt",
+  "endedAt",
+] as const;
+
 /** The same rows by plain selects, one table at a time, as the old reads did. */
-async function plainRows(db: Db, owner: Owner, spec: RowSpec): Promise<EntryRow[]> {
+async function plainRows(
+  db: Db,
+  owner: Owner,
+  spec: RowSpec<keyof AskedRow>,
+): Promise<EntryRow[]> {
   const f = spec.frame as { from?: IsoDate; to?: IsoDate };
   const only = spec.only ?? {};
+  const mine = await db.select().from(s.entries).where(eq(s.entries.userId, owner.id));
   const all = await db
     .select()
     .from(s.entries)
-    .where(and(eq(s.entries.userId, owner.id), inArray(s.entries.kind, [...spec.types])))
+    .where(
+      and(
+        eq(s.entries.userId, owner.id),
+        inArray(s.entries.kind, [...spec.types, ...(spec.children ?? [])]),
+      ),
+    )
     .orderBy(asc(s.entries.day), asc(s.entries.startAt), asc(s.entries.id));
-  const trashed = new Set(
-    (await db.select().from(s.entries).where(eq(s.entries.userId, owner.id)))
-      .filter((e) => e.deletedAt !== null)
-      .map((e) => e.id),
-  );
+  const trashed = new Set(mine.filter((e) => e.deletedAt !== null).map((e) => e.id));
+  const framed = (e: (typeof all)[number]) =>
+    spec.types.includes(e.kind) &&
+    (!f.from || e.day >= f.from) &&
+    (!f.to || e.day <= f.to) &&
+    (!only.status || only.status.includes(e.status)) &&
+    (!only.top || e.parentId === null) &&
+    (!only.started || e.startAt !== null) &&
+    (!only.items || (e.itemId !== null && only.items.includes(e.itemId)));
+  const byId = new Map(mine.map((e) => [e.id, e]));
   const kept = all.filter(
     (e) =>
       e.deletedAt === null &&
       !(e.parentId && trashed.has(e.parentId)) &&
-      (!f.from || e.day >= f.from) &&
-      (!f.to || e.day <= f.to) &&
-      (!only.status || only.status.includes(e.status)) &&
-      (!only.top || e.parentId === null) &&
-      (!only.started || e.startAt !== null),
+      (framed(e) ||
+        // a child of a row the frame keeps, whatever its own day or status
+        ((spec.children ?? []).includes(e.kind) &&
+          e.parentId !== null &&
+          byId.has(e.parentId) &&
+          framed(byId.get(e.parentId)!))),
   );
+  const sets = await db
+    .select()
+    .from(s.trainingSets)
+    .where(eq(s.trainingSets.userId, owner.id))
+    .orderBy(asc(s.trainingSets.position));
+  const setKeys: readonly (keyof SetRow)[] =
+    spec.sets === "all"
+      ? SET_KEYS
+      : Array.isArray(spec.sets)
+        ? spec.sets
+        : SET_KEYS.slice(0, 6);
   const values = await db
     .select()
     .from(s.entryValues)
@@ -90,11 +138,11 @@ async function plainRows(db: Db, owner: Owner, spec: RowSpec): Promise<EntryRow[
   const pick = <T extends { field: string }>(
     rows: T[],
     fields: readonly string[],
-    of: (r: T) => string | null,
+    of: (r: T) => unknown,
   ) =>
     Object.fromEntries(
       rows.flatMap((r) =>
-        fields.includes(r.field) && of(r) !== null ? [[r.field, of(r)!]] : [],
+        fields.includes(r.field) && of(r) != null ? [[r.field, of(r)]] : [],
       ),
     );
   /** `ILIKE`: `%` any letters, case aside (the seed's names are ASCII). */
@@ -131,8 +179,15 @@ async function plainRows(db: Db, owner: Owner, spec: RowSpec): Promise<EntryRow[
       parentId: e.parentId,
       itemId: e.itemId,
       itemName: null,
+      createdAt: e.createdAt,
+      parentItemId: e.parentId ? (byId.get(e.parentId)?.itemId ?? null) : null,
+      things: pick(
+        things.filter((t) => t.itemId === e.itemId && t.text !== null),
+        spec.things ?? [],
+        (t) => t.text,
+      ),
       values: pick(own, spec.fields, (v) => v.num),
-      plain: pick(own, spec.plain ?? [], (v) => v.text),
+      plain: pick(own, spec.plain ?? [], (v) => v.text ?? v.bool),
       lines: !spec.lines
         ? []
         : lines
@@ -154,18 +209,27 @@ async function plainRows(db: Db, owner: Owner, spec: RowSpec): Promise<EntryRow[
                 (t) => t.num,
               ),
             })),
-      sets: [],
+      sets: !spec.sets
+        ? []
+        : sets
+            .filter((x) => x.entryId === e.id)
+            .map((x) =>
+              Object.fromEntries(
+                setKeys.map((k) => [k, (x as Record<string, unknown>)[k] ?? null]),
+              ),
+            ),
       fulfilled: false,
     };
   });
+  const ASKED_ONLY = ["createdAt", "parentItemId", "things"];
   return full
     .filter((e) => !L?.needed || e.lines.length > 0)
     .map((e) =>
       pickKeys(
         { ...e, lines: e.lines.map((l) => pickKeys(l, L?.columns)) },
-        spec.columns,
+        spec.columns ?? Object.keys(e).filter((k) => !ASKED_ONLY.includes(k)),
       ),
-    );
+    ) as unknown as EntryRow[];
 }
 
 /** Numbers as values, not as their text: the database prints `350.0000` where JS has `350`. */
@@ -180,7 +244,12 @@ describe("the door's rows by spec (PAT-114, DT-30)", () => {
   let db: Db;
   let statements = 0;
   let close: () => Promise<void>;
-  const people: { owner: Owner; ids: Set<string> }[] = [];
+  const people: {
+    owner: Owner;
+    ids: Set<string>;
+    exercises: string[];
+    routines: string[];
+  }[] = [];
 
   beforeAll(async () => {
     vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-21T11:00:00Z") });
@@ -197,7 +266,15 @@ describe("the door's rows by spec (PAT-114, DT-30)", () => {
       ["b@example.invalid", 7],
     ] as const) {
       const owner = ownerFromVerifiedSession(await createTestUser(db as never, email));
-      people.push({ owner, ids: await seedEntries(db, owner, seeded(n), 160) });
+      const ids = await seedEntries(db, owner, seeded(n), 160);
+      const training = await seedTraining(db, owner, seeded(n + 1), 90);
+      for (const id of training.ids) ids.add(id);
+      people.push({
+        owner,
+        ids,
+        exercises: training.exercises,
+        routines: training.routines,
+      });
     }
   }, 120_000);
   afterAll(async () => {
@@ -263,6 +340,74 @@ describe("the door's rows by spec (PAT-114, DT-30)", () => {
         expect(seen.every((id) => ids.has(id) && !other.has(id))).toBe(true);
       }
     }
+  });
+
+  /** A spec of the training knobs (slice 3c): a session and its exercises, their sets, their
+   * things' words, a parent's item, a thing asked, a yes / no. */
+  function trainingSpec(r: Seeded): RowSpec<keyof AskedRow> {
+    const from = addDays(FIRST, r.int(-2, SPAN));
+    const to = addDays(from, r.int(0, 20));
+    const top = r.next() < 0.6;
+    const items = people.flatMap((p) => [...p.exercises, ...p.routines]);
+    return {
+      types: top ? ["session"] : [r.pick(["session_exercise", "weigh_in", "session"])],
+      ...(top && r.next() < 0.7 ? { children: ["session_exercise"] } : {}),
+      frame: r.pick([{ from, to }, { from }, { to }, {}]),
+      fields: some(r, ["durationMin", "position", "weightKg"]),
+      plain: some(r, ["fasted", "afterToilet", "level"]),
+      only: {
+        ...(r.next() < 0.5
+          ? { status: [r.pick(["done", "planned", "skipped"] as const)] }
+          : {}),
+        ...(r.next() < 0.4 ? { items: [r.pick(items), ...some(r, items)] } : {}),
+      },
+      ...(r.next() < 0.8
+        ? {
+            sets: r.pick<RowSpec["sets"]>([
+              true,
+              "all",
+              [r.pick(SET_KEYS), ...some(r, SET_KEYS)],
+            ]),
+          }
+        : {}),
+      things: some(r, ["pattern", "kind", "muscleGroups"]),
+      ...(r.next() < 0.6
+        ? {
+            columns: [
+              r.pick(ENTRY_KEYS),
+              ...some(r, [
+                ...ENTRY_KEYS,
+                "sets",
+                "createdAt",
+                "parentItemId",
+                "things",
+              ] as const),
+            ],
+          }
+        : {}),
+    };
+  }
+
+  it("each training spec answers the plain selects, in one statement, his rows only", async () => {
+    const r = seeded(5);
+    let answered = 0;
+    for (let i = 0; i < 60; i++) {
+      const sp = trainingSpec(r);
+      for (const [n, { owner, ids }] of people.entries()) {
+        statements = 0;
+        const got = await entryRows(db, owner, sp);
+        expect(statements, JSON.stringify(sp)).toBe(1);
+        const want = await plainRows(db, owner, sp);
+        expect(exact(got.entries as EntryRow[]), JSON.stringify(sp)).toEqual(exact(want));
+        if (want.length > 0) answered += 1;
+        const other = people[1 - n]!.ids;
+        const seen = got.entries
+          .flatMap((e) => [e.id, e.parentId, e.itemId, e.parentItemId])
+          .filter((id): id is string => typeof id === "string");
+        expect(seen.every((id) => ids.has(id) && !other.has(id))).toBe(true);
+      }
+    }
+    expect(answered).toBeGreaterThan(60);
   });
 
   it("a running total gives the door one reading a day, as readNumberFields (BD-40)", async () => {

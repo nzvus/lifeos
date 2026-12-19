@@ -22,6 +22,7 @@ import {
   type Column,
   type SQL,
 } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import type { Db } from "../db/db";
 import {
   catalogItems,
@@ -64,7 +65,17 @@ export type SetRow = {
   done: boolean;
   reps: number | null;
   loadKg: string | null;
+  /** With `sets: "all"` or asked by key: the effort, the clock, the cardio. */
+  rir?: number | null;
+  durationS?: number | null;
+  distanceM?: string | null;
+  inclinePct?: string | null;
+  startedAt?: Date | null;
+  endedAt?: Date | null;
 };
+/** The six keys of a set a count reads (`sets: true`). */
+const WORK_SET_KEYS = ["position", "side", "warmup", "done", "reps", "loadKg"] as const;
+
 export type EntryRow = {
   id: string;
   kind: string;
@@ -79,13 +90,23 @@ export type EntryRow = {
   itemName: string | null;
   /** Its own numbers: the fields asked (the door asks `servings` too). */
   values: Record<string, string>;
-  /** Its own words: the fields asked that hold text (a meal's `role`). */
-  plain: Record<string, string>;
+  /** Its own words and yes / no: the fields asked that hold text (a meal's `role`) or a bool. */
+  plain: Record<string, string | boolean>;
   lines: LineRow[];
   sets: SetRow[];
   /** A live entry of its day fulfils it: the day shows that one (`composeDay`). */
   fulfilled: boolean;
 };
+/** Keys a row carries only when `RowSpec.columns` names them (slice 3c): fewer bytes. */
+export type AskedRow = EntryRow & {
+  createdAt: Date;
+  /** The parent's item: a session's routine, for its exercise. */
+  parentItemId: string | null;
+  /** Its thing's words in the catalog (`RowSpec.things`: an exercise's `pattern`). */
+  things: Record<string, string>;
+};
+const ASKED_ONLY = ["createdAt", "parentItemId", "things"] as const;
+
 export type Rows = {
   entries: EntryRow[];
   clock: DayClock;
@@ -98,11 +119,14 @@ export type Rows = {
  * (Neon bills the bytes).
  */
 export type RowSpec<
-  K extends keyof EntryRow = keyof EntryRow,
+  K extends keyof AskedRow = keyof EntryRow,
   L extends keyof LineRow = keyof LineRow,
 > = {
   types: readonly string[];
   frame: { from?: IsoDate; to?: IsoDate } | { session: string };
+  /** Types read by their parent: a row of these whose parent is a row the frame and `only`
+   * keep, whatever its own day or status (a session's exercises). */
+  children?: readonly string[];
   /** The entry's own numbers. */
   fields: readonly string[];
   /** The entry's own words. */
@@ -113,6 +137,8 @@ export type RowSpec<
     top?: boolean;
     /** With a start: placed on the clock. */
     started?: boolean;
+    /** Of these things (`item_id`): an exercise, a routine. */
+    items?: readonly string[];
   };
   /** The row's columns that leave the database; all when not said (the door's). */
   columns?: readonly K[];
@@ -129,7 +155,11 @@ export type RowSpec<
     /** Only the entries with a line kept. */
     needed?: boolean;
   };
-  sets?: boolean;
+  /** Its sets: `true` the six keys a count reads, `"all"` the effort and the clock too, or
+   * the keys asked (fewer bytes). */
+  sets?: boolean | "all" | readonly (keyof SetRow)[];
+  /** The fields of its thing's words in the catalog (the `things` column). */
+  things?: readonly string[];
   /** The item's name, and whether a live entry of the day fulfils it (`composeDay`). */
   names?: boolean;
   fulfilled?: boolean;
@@ -138,8 +168,8 @@ export type RowSpec<
 };
 
 /** A row with the columns asked, its lines with the keys asked (`RowSpec.columns`). */
-export type Narrow<K extends keyof EntryRow, L extends keyof LineRow> = Pick<
-  Omit<EntryRow, "lines"> & { lines: Pick<LineRow, L>[] },
+export type Narrow<K extends keyof AskedRow, L extends keyof LineRow> = Pick<
+  Omit<AskedRow, "lines"> & { lines: Pick<LineRow, L>[] },
   K
 >;
 
@@ -152,6 +182,8 @@ export function windowOf(frame: ReadFrame): Window | null {
 
 /** The row the select is on, named whole: inside a subquery a bare column is the inner table's. */
 const outer = (column: string) => sql.raw(`"entries"."${column}"`);
+/** The parent a child is read by (`RowSpec.children`). */
+const parent = alias(entries, "parent");
 /** A live entry `e`: not in the trash, nor its parent (`readDays`' own rule). */
 const live = (e: string) =>
   sql.raw(
@@ -180,7 +212,7 @@ export async function rowsOf(db: Db, owner: Owner, req: ReadRequest): Promise<Ro
  * columns asked leave the database, and only the lines kept (Neon bills the bytes).
  */
 export async function entryRows<
-  K extends keyof EntryRow = keyof EntryRow,
+  K extends keyof AskedRow = keyof EntryRow,
   L extends keyof LineRow = keyof LineRow,
 >(
   db: Db,
@@ -194,16 +226,19 @@ export async function entryRows<
   const things = lines?.things ?? [];
   const f = spec.frame;
   const only = spec.only ?? {};
-  const own = (
-    fields: readonly string[],
-    column: typeof entryValues.num | typeof entryValues.text,
-  ) =>
+  /** Its numbers as text; its words and yes / no as themselves. */
+  const own = (fields: readonly string[], numeric: boolean) =>
     fields.length === 0
       ? none
-      : sql`(select ${numbers(entryValues.field, column)}
+      : sql`(select ${
+          numeric
+            ? numbers(entryValues.field, entryValues.num)
+            : sql`coalesce(jsonb_object_agg(${entryValues.field},
+                coalesce(to_jsonb(${entryValues.text}), to_jsonb(${entryValues.bool}))), '{}'::jsonb)`
+        }
         from ${entryValues}
         where ${entryValues.entryId} = ${outer("id")} and ${ownedBy(entryValues, owner)}
-          and ${column} is not null
+          and ${numeric ? sql`${entryValues.num} is not null` : sql`(${entryValues.text} is not null or ${entryValues.bool} is not null)`}
           and ${inArray(entryValues.field, [...fields])})`;
   const lineValues = sql`(select ${numbers(entryLineValues.field, entryLineValues.num)}
     from ${entryLineValues}
@@ -244,24 +279,66 @@ export async function entryRows<
           and ${inArray(catalogValues.field, [...things])})`
       : undefined,
   );
+  /** The rows the frame and `only` keep, of `t` (the select's table, or its parents'). */
+  const framed = (t: typeof entries | typeof parent) =>
+    and(
+      inArray(t.kind, [...spec.types]),
+      "session" in f
+        ? or(eq(t.id, f.session), eq(t.parentId, f.session))
+        : and(
+            f.from ? gte(t.day, f.from) : undefined,
+            f.to ? lte(t.day, f.to) : undefined,
+          ),
+      only.status ? inArray(t.status, [...only.status]) : undefined,
+      only.top ? isNull(t.parentId) : undefined,
+      only.started ? isNotNull(t.startAt) : undefined,
+      only.items ? inArray(t.itemId, [...only.items]) : undefined,
+    );
   const where: (SQL | undefined)[] = [
     ownedBy(entries, owner),
-    inArray(entries.kind, [...spec.types]),
-    "session" in f
-      ? or(eq(entries.id, f.session), eq(entries.parentId, f.session))
-      : and(
-          f.from ? gte(entries.day, f.from) : undefined,
-          f.to ? lte(entries.day, f.to) : undefined,
-        ),
-    only.status ? inArray(entries.status, [...only.status]) : undefined,
-    only.top ? isNull(entries.parentId) : undefined,
-    only.started ? isNotNull(entries.startAt) : undefined,
+    spec.children?.length
+      ? or(
+          framed(entries),
+          and(
+            inArray(entries.kind, [...spec.children]),
+            inArray(
+              entries.parentId,
+              db
+                .select({ id: parent.id })
+                .from(parent)
+                .where(
+                  and(ownedBy(parent, owner), framed(parent), isNull(parent.deletedAt)),
+                ),
+            ),
+          ),
+        )
+      : framed(entries),
     live('"entries"'),
     lines?.needed
       ? sql`exists (select 1 from ${entryLines} where ${keptLines})`
       : undefined,
   ];
-  const COLUMNS: Record<keyof EntryRow, SQL | Column> = {
+  const SET: Record<keyof SetRow, SQL | Column> = {
+    position: trainingSets.position,
+    side: trainingSets.side,
+    warmup: trainingSets.warmup,
+    done: trainingSets.done,
+    reps: trainingSets.reps,
+    loadKg: sql`${trainingSets.loadKg}::text`,
+    rir: trainingSets.rir,
+    durationS: trainingSets.durationS,
+    distanceM: sql`${trainingSets.distanceM}::text`,
+    inclinePct: sql`${trainingSets.inclinePct}::text`,
+    startedAt: trainingSets.startedAt,
+    endedAt: trainingSets.endedAt,
+  };
+  const setKeys =
+    spec.sets === "all"
+      ? (Object.keys(SET) as (keyof SetRow)[])
+      : spec.sets === true || !spec.sets
+        ? WORK_SET_KEYS
+        : spec.sets;
+  const COLUMNS: Record<keyof AskedRow, SQL | Column> = {
     id: entries.id,
     kind: entries.kind,
     day: entries.day,
@@ -275,8 +352,19 @@ export async function entryRows<
       ? sql<string | null>`(select ${catalogItems.name} from ${catalogItems}
         where ${catalogItems.id} = ${outer("item_id")} and ${ownedBy(catalogItems, owner)})`
       : sql<string | null>`null`,
-    values: own(spec.fields, entryValues.num),
-    plain: own(spec.plain ?? [], entryValues.text),
+    createdAt: entries.createdAt,
+    parentItemId: sql<string | null>`(select pp.item_id from entries pp
+      where pp.id = ${outer("parent_id")} and pp.user_id = ${owner.id})`,
+    things:
+      (spec.things ?? []).length === 0
+        ? none
+        : sql`(select ${numbers(catalogValues.field, catalogValues.text)}
+          from ${catalogValues}
+          where ${catalogValues.itemId} = ${outer("item_id")}
+            and ${ownedBy(catalogValues, owner)} and ${catalogValues.text} is not null
+            and ${inArray(catalogValues.field, [...spec.things!])})`,
+    values: own(spec.fields, true),
+    plain: own(spec.plain ?? [], false),
     lines: !lines
       ? sql`'[]'::jsonb`
       : sql`(select coalesce(jsonb_agg(jsonb_build_object(${sql.join(
@@ -285,11 +373,10 @@ export async function entryRows<
         )}) order by ${entryLines.position}), '[]'::jsonb)
         from ${entryLines} where ${keptLines})`,
     sets: spec.sets
-      ? sql`(select coalesce(jsonb_agg(jsonb_build_object(
-            'position', ${trainingSets.position}, 'side', ${trainingSets.side},
-            'warmup', ${trainingSets.warmup}, 'done', ${trainingSets.done},
-            'reps', ${trainingSets.reps}, 'loadKg', ${trainingSets.loadKg}::text
-          ) order by ${trainingSets.position}), '[]'::jsonb)
+      ? sql`(select coalesce(jsonb_agg(jsonb_build_object(${sql.join(
+          setKeys.map((k) => sql`${sql.raw(`'${k}'`)}, ${SET[k]}`),
+          sql`, `,
+        )}) order by ${trainingSets.position}), '[]'::jsonb)
           from ${trainingSets}
           where ${trainingSets.entryId} = ${outer("id")} and ${ownedBy(trainingSets, owner)})`
       : sql`'[]'::jsonb`,
@@ -300,7 +387,13 @@ export async function entryRows<
           and ${entryLinks.relation} = 'fulfils' and ${live("f")} and f.day = ${outer("day")})`
       : sql<boolean>`false`,
   };
-  const keys = spec.columns ?? (Object.keys(COLUMNS) as (keyof EntryRow)[]);
+  const keys =
+    spec.columns ??
+    (Object.keys(COLUMNS) as (keyof AskedRow)[]).filter(
+      (k) => !(ASKED_ONLY as readonly string[]).includes(k),
+    );
+  /** A set's clock leaves as JSON text: back to a `Date`, as drizzle gives a column. */
+  const when = (v: unknown) => (v == null ? null : new Date(v as string));
   const query = db
     .select({
       ...Object.fromEntries(keys.map((k) => [k, COLUMNS[k]])),
@@ -326,9 +419,14 @@ export async function entryRows<
   const first = rows[0] as
     { timeZone?: string; boundaryMin?: number; timing?: unknown } | undefined;
   return {
-    entries: rows.map(
-      ({ timeZone: _z, boundaryMin: _b, timing: _t, ...e }) => e as Narrow<K, L>,
-    ),
+    entries: rows.map(({ timeZone: _z, boundaryMin: _b, timing: _t, ...e }) => {
+      if (Array.isArray(e.sets))
+        for (const x of e.sets as SetRow[]) {
+          if ("startedAt" in x) x.startedAt = when(x.startedAt);
+          if ("endedAt" in x) x.endedAt = when(x.endedAt);
+        }
+      return e as Narrow<K, L>;
+    }),
     settings: spec.clock
       ? {
           // no settings row: the schema's own defaults, as `readClock` answers

@@ -3,6 +3,7 @@
  * 2026-12-19-read-door; floors.md 5): every kind the moved reads read, in each state, some in
  * the trash, written as the app writes them. Only tests import it, as `verbs/property.ts`.
  */
+import { sql } from "drizzle-orm";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { addDays, type IsoDate } from "../engines/time";
@@ -134,4 +135,191 @@ export async function seedEntries(
     await MAKERS[kind]!(kind, addDays(FIRST, r.int(0, SPAN - 1)));
   }
   return ids;
+}
+
+/**
+ * `count` random sessions of `who` and the kinds E4 reads beside them (slice 3c): sessions of a
+ * routine or none, each its exercises (some with no `position`) and their sets (sides,
+ * warm-ups, undone, rir, time, metres, incline; some clocks to the microsecond); weigh-ins
+ * with what was said about them; steps with their level; trips; meals with every macro.
+ * A trashed session's exercises are trashed with it (`entries/trash.ts`), an exercise is
+ * written on its session's day. Every id made, to tell whose a row is.
+ */
+export async function seedTraining(
+  db: Db,
+  who: Owner,
+  r: Seeded,
+  count: number,
+): Promise<{ ids: Set<string>; exercises: string[]; routines: string[] }> {
+  const ids = new Set<string>();
+  const keep = (id: string) => (ids.add(id), id);
+  const number = (max: number) => `${r.int(0, max)}.${r.int(0, 9)}`;
+  const item = async (catalog: string, name: string, words: Record<string, string>) => {
+    const [row] = await db
+      .insert(s.catalogItems)
+      .values({ userId: who.id, catalog, name })
+      .returning({ id: s.catalogItems.id });
+    for (const [field, text] of Object.entries(words))
+      await db
+        .insert(s.catalogValues)
+        .values({ userId: who.id, itemId: row!.id, field, text });
+    return keep(row!.id);
+  };
+  const exercises = [
+    await item("exercise", "Panca", {
+      pattern: "horizontal_push",
+      muscleGroups: "chest, triceps",
+    }),
+    await item("exercise", "Squat", { pattern: "squat", muscleGroups: "quads,glutes" }),
+    await item("exercise", "Corsa", { pattern: "run", kind: "cardio" }),
+    await item("exercise", "Tapis roulant", { pattern: "treadmill" }),
+    await item("exercise", "Trazioni", {
+      muscleGroups: "back, biceps",
+      kind: "strength",
+    }),
+  ];
+  const routines = [await item("routine", "A", {}), await item("routine", "B", {})];
+  const at = (day: IsoDate) => {
+    const d = new Date(`${day}T00:00:00Z`);
+    d.setUTCMinutes(r.int(0, 1439));
+    return d;
+  };
+  const entry = async (
+    kind: string,
+    day: IsoDate,
+    more: Record<string, unknown> = {},
+  ) => {
+    const [row] = await db
+      .insert(s.entries)
+      .values({ userId: who.id, kind, day, status: r.pick(STATUSES), ...more })
+      .returning({ id: s.entries.id });
+    return keep(row!.id);
+  };
+  const value = (
+    entryId: string,
+    field: string,
+    v: { num?: string; text?: string; bool?: boolean },
+  ) => db.insert(s.entryValues).values({ userId: who.id, entryId, field, ...v });
+  /** A clock to the millisecond, or to the microsecond as the database's own `now()`. */
+  const clock = (t: Date) =>
+    r.next() < 0.3
+      ? sql`${t.toISOString()}::timestamptz + interval '${sql.raw(String(r.int(1, 999)))} microseconds'`
+      : t;
+  const session = async (day: IsoDate) => {
+    const start = r.next() < 0.8 ? at(day) : null;
+    const end =
+      start && r.next() < 0.8
+        ? new Date(start.getTime() + r.int(20, 120) * 60_000)
+        : null;
+    const trashed = r.next() < 0.1 ? new Date() : null;
+    const id = await entry("session", day, {
+      itemId: r.next() < 0.7 ? r.pick(routines) : null,
+      startAt: start,
+      endAt: end,
+      confidence: r.pick(["1", "1", "0.5"]),
+      deletedAt: trashed,
+    });
+    if (r.next() < 0.5) await value(id, "durationMin", { num: String(r.int(10, 120)) });
+    for (let i = 0; i < r.int(0, 5); i++) {
+      const child = await entry("session_exercise", day, {
+        parentId: id,
+        itemId: r.next() < 0.9 ? r.pick(exercises) : null,
+        // with its session, or alone
+        deletedAt: trashed ?? (r.next() < 0.05 ? new Date() : null),
+      });
+      if (r.next() < 0.7) await value(child, "position", { num: String(r.int(0, 6)) });
+      let position = 0;
+      for (let j = 0; j < r.int(0, 5); j++) {
+        const sided = r.next() < 0.2;
+        const warmup = r.next() < 0.2;
+        const t0 = start ? new Date(start.getTime() + r.int(0, 3600) * 1000) : null;
+        for (const side of sided ? (["left", "right"] as const) : [null]) {
+          const timed = t0 && r.next() < 0.7;
+          await db.insert(s.trainingSets).values({
+            userId: who.id,
+            entryId: child,
+            position: position++,
+            side,
+            warmup,
+            done: r.next() < 0.8,
+            reps: r.next() < 0.9 ? r.int(0, 15) : null,
+            loadKg: r.next() < 0.8 ? number(150) : null,
+            rir: r.next() < 0.5 ? r.int(0, 5) : null,
+            durationS: r.next() < 0.3 ? r.int(10, 900) : null,
+            distanceM: r.next() < 0.2 ? number(5000) : null,
+            inclinePct: r.next() < 0.15 ? number(12) : null,
+            startedAt: timed ? clock(t0) : null,
+            endedAt: timed ? clock(new Date(t0.getTime() + r.int(20, 90) * 1000)) : null,
+          });
+        }
+      }
+    }
+  };
+  const MAKERS: Record<string, (day: IsoDate) => Promise<unknown>> = {
+    session,
+    weigh_in: async (day) => {
+      const e = await entry("weigh_in", day, {
+        startAt: r.next() < 0.7 ? at(day) : null,
+      });
+      await value(e, "weightKg", { num: number(99) });
+      for (const field of ["fasted", "afterToilet", "afterTraining"])
+        if (r.next() < 0.5) await value(e, field, { bool: r.next() < 0.5 });
+    },
+    steps: async (day) => {
+      const e = await entry("steps", day, { startAt: r.next() < 0.6 ? at(day) : null });
+      if (r.next() < 0.8) await value(e, "steps", { num: String(r.int(0, 20000)) });
+      if (r.next() < 0.3) await value(e, "level", { text: r.pick(["low", "high"]) });
+      if (r.next() < 0.3) await value(e, "onFeetH", { num: number(9) });
+    },
+    trip: async (day) => {
+      const start = at(day);
+      const e = await entry("trip", day, {
+        startAt: start,
+        endAt: r.next() < 0.8 ? new Date(start.getTime() + r.int(5, 90) * 60_000) : null,
+      });
+      if (r.next() < 0.8)
+        await value(e, "mode", { text: r.pick(["walk", "bus", "mixed"]) });
+      if (r.next() < 0.6) await value(e, "walkingM", { num: String(r.int(0, 4000)) });
+    },
+    meal: async (day) => {
+      const e = await entry(r.pick(["meal", "intake"]), day, {
+        startAt: r.next() < 0.8 ? at(day) : null,
+        confidence: r.pick(["1", "0.6"]),
+      });
+      if (r.next() < 0.3)
+        await value(e, "servings", { num: r.pick(["0.5", "2", "1.25"]) });
+      for (let position = 0; position < r.int(0, 4); position++) {
+        const [line] = await db
+          .insert(s.entryLines)
+          .values({
+            userId: who.id,
+            entryId: e,
+            position,
+            name: "riga",
+            quantity: `${r.int(1, 400)}.${r.int(0, 99)}`,
+            unit: "g",
+          })
+          .returning({ id: s.entryLines.id });
+        keep(line!.id);
+        for (const field of ["kcal", "protein", "carbs", "fat"])
+          if (r.next() < 0.8)
+            await db
+              .insert(s.entryLineValues)
+              .values({ userId: who.id, lineId: line!.id, field, num: number(900) });
+      }
+    },
+  };
+  const kinds = [
+    "session",
+    "session",
+    "session",
+    "weigh_in",
+    "steps",
+    "trip",
+    "meal",
+    "meal",
+  ];
+  for (let i = 0; i < count; i++)
+    await MAKERS[r.pick(kinds)]!(addDays(FIRST, r.int(0, SPAN - 1)));
+  return { ids, exercises, routines };
 }

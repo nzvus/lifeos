@@ -7,12 +7,13 @@
  * Only days before `day` (the session's): a session opened later is judged
  * on what came before it. Owned by the owner.
  */
-import { and, eq, gte, inArray, isNull, lt, lte, ne } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, lt, ne } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { catalogValues, entries, entryValues, trainingSets } from "../db/schema";
 import { pairSides, type TimedSet } from "../engines/training";
 import { addDays, type IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
+import { entryRows } from "../read/rows";
 
 export const HISTORY_DAYS = 120;
 
@@ -275,44 +276,20 @@ export async function readWeekWork(
   day: IsoDate,
   days = 7,
 ): Promise<{ exerciseId: string; sets: number }[]> {
-  const kids = await db
-    .select({ id: entries.id, itemId: entries.itemId, day: entries.day })
-    .from(entries)
-    .where(
-      and(
-        ownedBy(entries, owner),
-        eq(entries.kind, "session_exercise"),
-        isNull(entries.deletedAt),
-        gte(entries.day, addDays(day, -27)),
-        lte(entries.day, day),
-      ),
-    );
-  if (kids.length === 0) return [];
-  const sets = await db
-    .select({
-      entryId: trainingSets.entryId,
-      position: trainingSets.position,
-      side: trainingSets.side,
-      warmup: trainingSets.warmup,
-    })
-    .from(trainingSets)
-    .where(
-      and(
-        ownedBy(trainingSets, owner),
-        inArray(
-          trainingSets.entryId,
-          kids.map((k) => k.id),
-        ),
-        eq(trainingSets.warmup, false),
-        eq(trainingSets.done, true),
-      ),
-    );
+  // the door's rows (PAT-114; slice 3c): the 28 days' exercises with their sets
+  const { entries: kids } = await entryRows(db, owner, {
+    types: ["session_exercise"],
+    frame: { from: addDays(day, -27), to: day },
+    fields: [],
+    sets: ["position", "side", "warmup", "done"],
+    columns: ["id", "itemId", "day", "sets"],
+  });
   const from = addDays(day, -(days - 1));
   const out = new Map<string, number>();
   for (const k of kids) {
     if (!k.itemId) continue;
     // a pair sx · dx counts once (TR-13)
-    const own = pairSides(sets.filter((s) => s.entryId === k.id)).length;
+    const own = pairSides(k.sets.filter((x) => x.done && !x.warmup)).length;
     const n = k.day >= from ? own : 0;
     if (n > 0 || own > 0) out.set(k.itemId, (out.get(k.itemId) ?? 0) + n);
   }

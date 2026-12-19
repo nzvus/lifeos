@@ -8,20 +8,12 @@
  */
 import { and, eq, gte, inArray, isNull, lte } from "drizzle-orm";
 import type { Db } from "../db/db";
-import {
-  catalogValues,
-  decisions,
-  entries,
-  entryLines,
-  entryValues,
-  settings,
-  trainingSets,
-} from "../db/schema";
+import { catalogValues, decisions, entries, settings, trainingSets } from "../db/schema";
 import { CARDIO_MET } from "../engines/expenditure";
 import { EATEN_KINDS } from "../kinds";
 import { addDays, type IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
-import { lineValues } from "../entries/line-values";
+import { entryRows } from "../read/rows";
 
 export type EnergyRows = {
   /** `at`: its hour, when it has one — a part of «kcal mangiate» by the hour (OBJ-80). */
@@ -102,7 +94,10 @@ export const isStepsKind = (key: string) => key === STEPS;
 const TRIP = "trip";
 const SLEEPS = ["sleep", "nap"] as const;
 
-/** The done entries of a kind (or of several, in one read) in the range, with the values of the fields asked. */
+/**
+ * The done entries of a kind (or of several, in one read) in the range, with the values of the
+ * fields asked: the door's rows (`read/rows.ts`, PAT-114; slice 3c), one statement.
+ */
 async function doneWithValues(
   db: Db,
   owner: Owner,
@@ -111,55 +106,36 @@ async function doneWithValues(
   from: IsoDate,
   to: IsoDate,
 ) {
-  const rows = await db
-    .select({
-      id: entries.id,
-      kind: entries.kind,
-      day: entries.day,
-      startAt: entries.startAt,
-      endAt: entries.endAt,
-      confidence: entries.confidence,
-    })
-    .from(entries)
-    .where(
-      and(
-        ownedBy(entries, owner),
-        typeof kind === "string"
-          ? eq(entries.kind, kind)
-          : inArray(entries.kind, [...kind]),
-        eq(entries.status, "done"),
-        isNull(entries.deletedAt),
-        gte(entries.day, from),
-        lte(entries.day, to),
-      ),
-    );
-  const ids = rows.map((r) => r.id);
-  const values = ids.length
-    ? await db
-        .select({
-          entryId: entryValues.entryId,
-          field: entryValues.field,
-          num: entryValues.num,
-          text: entryValues.text,
-          bool: entryValues.bool,
-        })
-        .from(entryValues)
-        .where(
-          and(
-            ownedBy(entryValues, owner),
-            inArray(entryValues.entryId, ids),
-            inArray(entryValues.field, [...fields]),
-          ),
-        )
-    : [];
-  const byEntry = new Map<string, Map<string, (typeof values)[number]>>();
-  for (const v of values) {
-    const m = byEntry.get(v.entryId) ?? new Map();
-    m.set(v.field, v);
-    byEntry.set(v.entryId, m);
-  }
-  return rows.map((r) => ({ ...r, values: byEntry.get(r.id) ?? new Map() }));
+  const { entries: rows } = await entryRows(db, owner, {
+    types: typeof kind === "string" ? [kind] : kind,
+    frame: { from, to },
+    fields,
+    plain: fields,
+    only: { status: ["done"] },
+    columns: ["id", "kind", "day", "startAt", "endAt", "confidence", "values", "plain"],
+  });
+  return rows.map(({ values, plain, ...r }) => {
+    const m = new Map<string, Value>();
+    for (const [field, num] of Object.entries(values))
+      m.set(field, { entryId: r.id, field, num, text: null, bool: null });
+    for (const [field, v] of Object.entries(plain))
+      m.set(field, {
+        entryId: r.id,
+        field,
+        num: null,
+        text: typeof v === "string" ? v : null,
+        bool: typeof v === "boolean" ? v : null,
+      });
+    return { ...r, values: m };
+  });
 }
+type Value = {
+  entryId: string;
+  field: string;
+  num: string | null;
+  text: string | null;
+  bool: boolean | null;
+};
 
 const MEAL_FIELDS = ["kcal", "protein", "carbs", "fat"] as const;
 
@@ -170,48 +146,26 @@ async function readMeals(
   to: IsoDate,
 ): Promise<EnergyRows["meals"]> {
   // An «assunzione» (coffee, creatine) counts with the meals (capture.md §4).
-  const meals = (
-    await Promise.all(
-      EATEN_KINDS.map((k) => doneWithValues(db, owner, k, ["servings"], from, to)),
-    )
-  ).flat();
-  if (meals.length === 0) return [];
-  const lines = await db
-    .select({
-      id: entryLines.id,
-      entryId: entryLines.entryId,
-      quantity: entryLines.quantity,
-    })
-    .from(entryLines)
-    .where(
-      and(
-        ownedBy(entryLines, owner),
-        inArray(
-          entryLines.entryId,
-          meals.map((m) => m.id),
-        ),
-      ),
-    );
-  const values = await lineValues(
-    db,
-    owner,
-    lines.map((l) => l.id),
-    MEAL_FIELDS,
-  );
-  // per 100 g, by line and field; a meal's total by field, null where no line has it
-  const per100 = new Map(values.map((v) => [v.lineId + " " + v.field, Number(v.num)]));
-  const total = new Map<string, number>();
-  for (const l of lines)
-    for (const f of MEAL_FIELDS) {
-      const v = per100.get(l.id + " " + f);
-      if (v === undefined) continue;
-      const key = l.entryId + " " + f;
-      total.set(key, (total.get(key) ?? 0) + (v * Number(l.quantity)) / 100);
-    }
+  const { entries: meals } = await entryRows(db, owner, {
+    types: EATEN_KINDS,
+    frame: { from, to },
+    fields: ["servings"],
+    only: { status: ["done"] },
+    lines: { fields: MEAL_FIELDS, columns: ["quantity", "values"] },
+    columns: ["day", "startAt", "confidence", "values", "lines"],
+  });
   return meals.map((m) => {
-    const servings = n(m.values.get("servings")?.num) ?? 1;
+    // per 100 g, by line and field; a meal's total by field, null where no line has it
+    const total = new Map<string, number>();
+    for (const l of m.lines)
+      for (const f of MEAL_FIELDS) {
+        const v = l.values[f];
+        if (v === undefined) continue;
+        total.set(f, (total.get(f) ?? 0) + (Number(v) * Number(l.quantity)) / 100);
+      }
+    const servings = n(m.values["servings"]) ?? 1;
     const of = (f: (typeof MEAL_FIELDS)[number]) => {
-      const v = total.get(m.id + " " + f);
+      const v = total.get(f);
       return v === undefined ? null : v * servings;
     };
     return {
@@ -227,6 +181,11 @@ async function readMeals(
   });
 }
 
+/**
+ * The done sessions of the range, each its exercises (any day and status) and their sets.
+ * Held by its own reads in slice 3c (Q-609): through the door its exercises and sets come in
+ * the session's order, not the heap's, and the sessions' costs move.
+ */
 export async function readSessions(
   db: Db,
   owner: Owner,
