@@ -20,14 +20,9 @@ import sys
 import tomllib
 from pathlib import Path
 
-try:  # each refusal is logged, so false ones can be counted (features/hooks/checklog.py, P-094)
-    from checklog import alarm, record
-except ImportError:
-    def alarm(*_a, **_k):
-        return ""
-
-    def record(*_a, **_k):  # an older checklog copy: no recording, the hook still runs
-        return None
+# each run, refusal and what followed it is logged (features/hooks/checklog.py, P-094); `conform` fails a copy
+# of this hook with no checklog.py beside it, and a missing one is a hook error Claude Code shows, not a quiet no-op
+from checklog import alarm, blocks, followed, ran, record, records
 
 ASKS = re.compile(r"New chat:\s*\**\s*yes|Your next step:[^\n]*handoff", re.I)
 WRITES = re.compile(r">>?\s*\S*HANDOFF\.md|HANDOFF\.md['\"]?\s*,\s*['\"]?[wa]|git (add|commit)[^\n]*HANDOFF\.md"
@@ -64,16 +59,10 @@ def writes_handoff(block: dict) -> bool:
 def scan(path: Path):
     """Yield (reply text, handoff written before it) for each assistant text that asks a new chat."""
     written = False
-    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
-        try:
-            d = json.loads(line)
-        except ValueError:
-            continue
+    for d in records(path):
         if d.get("type") != "assistant" or d.get("isSidechain"):
             continue
-        for b in (d.get("message") or {}).get("content") or []:
-            if not isinstance(b, dict):
-                continue
+        for b in blocks(d):
             if writes_handoff(b):
                 written = True
             elif b.get("type") == "text" and ASKS.search(b.get("text", "")):
@@ -89,24 +78,17 @@ def main() -> int:
                     print(f"{Path(p).stem[:8]} refused: «{hit}»")
         return 0
     data = json.load(sys.stdin)
+    ran("handoff-stop")
     if data.get("stop_hook_active"):  # refused once already: never a loop
+        followed("handoff-stop", "new-chat-yes", data)
         return 0
     path = Path(data.get("transcript_path") or "")
     if not path.is_file():
         return 0
-    start, newest = None, ""
-    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
-        try:
-            d = json.loads(line)
-        except ValueError:
-            continue
-        start = start or d.get("timestamp")
-        if d.get("type") != "assistant" or d.get("isSidechain"):
-            continue
-        for b in (d.get("message") or {}).get("content") or []:
-            if isinstance(b, dict):
-                if b.get("type") == "text":
-                    newest = b.get("text", "")
+    recs = records(path)
+    start = next((d["timestamp"] for d in recs if d.get("timestamp")), None)
+    newest = next((b.get("text", "") for d in reversed(recs) if d.get("type") == "assistant" and not d.get("isSidechain")
+                   for b in reversed(blocks(d)) if b.get("type") == "text"), "")
     # the transcript is written after the Stop hooks run: its newest text is the reply before the last one
     # (seen 17 Dec, dotfiles on x1yoga: «New chat: yes» passed). Claude Code gives the last reply itself.
     record("handoff-stop", data, {"transcript_newest": newest[-400:]})  # the live input, once (P-102)

@@ -17,6 +17,8 @@ import sys
 import tomllib
 from pathlib import Path
 
+from checklog import alarm, followed, ran  # each run, block and what followed it is logged (P-094)
+
 WATCH = ["CLAUDE.md", "RULES_LOG.md", ".claude/**/*", "dot_claude/**/*", "scripts/hooks/**/*", "tools/hooks/**/*",
          "scripts/check.py"]
 NOT_WATCHED = {"settings.local.json", "hooks-state", "__pycache__"}
@@ -67,6 +69,7 @@ def main() -> None:
     repo = conf.get("repo")
     if not repo or repo == "fleet":
         return
+    ran("report")
     fleet_conf = HOME / "Projects/fleet/.claude/fleet.toml"
     inbox = "~/Syncthing/Inbox/fleet.md"
     if fleet_conf.is_file():
@@ -89,15 +92,17 @@ def main() -> None:
         return save()
     key = hashlib.sha256(json.dumps([changed, [now.get(p) for p in changed]]).encode()).hexdigest()[:12]
     if key == old.get("reminded") or event.get("stop_hook_active"):
+        if event.get("stop_hook_active"):
+            followed("report", "setup-changed", event)
         return save()  # said once: fleet's `review` is the net from here
     # keep the old baseline, so a line written now counts against the same files at the next stop
     state_p.parent.mkdir(parents=True, exist_ok=True)
     state_p.write_text(json.dumps({"files": before, "lines": old.get("lines", 0), "reminded": key}, indent=1) + "\n")
     shown = ", ".join(changed[:8]) + (f" and {len(changed) - 8} more" if len(changed) > 8 else "")
-    print(json.dumps({"decision": "block", "reason": (
-        f"Setup files changed here and fleet was not told (fleet P-047): {shown}. If this session changed them, "
-        f"write one line: `python3 ~/Projects/fleet/fleet.py inbox add fleet \"{repo}: <what changed>, because <why>\"`. "
-        "Not this session's (a pull, Syncthing, a fleet rollout): say so in one line and stop.")}))
+    why = (f"Setup files changed here and fleet was not told (fleet P-047): {shown}. If this session changed them, "
+           f"write one line: `python3 ~/Projects/fleet/fleet.py inbox add fleet \"{repo}: <what changed>, because <why>\"`. "
+           "Not this session's (a pull, Syncthing, a fleet rollout): say so in one line and stop.")
+    print(json.dumps({"decision": "block", "reason": f"{why} [alarm {alarm('report', 'setup-changed', why)}]"}))
 
 
 if __name__ == "__main__":
