@@ -27,12 +27,29 @@ const SCREENS = [
   ...sourceFiles(path.join(ROOT, "packages/kit/src")),
 ].filter((f) => !CATALOGUES.includes(f));
 
+// A file listed and gone before its read (a guard's probe, written and removed by another test in
+// the same run: RULES_LOG 18 Dec) has no words; any other read error still fails.
+const textOf = (f: string) => {
+  try {
+    return fs.readFileSync(f, "utf8");
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return "";
+    throw e;
+  }
+};
+
 const hits = (f: string) =>
-  uiStrings(f, fs.readFileSync(f, "utf8")).flatMap((s) =>
+  uiStrings(f, textOf(f)).flatMap((s) =>
     findForbidden(s.text, WORDS).map((w) => `${rel(f)}:${s.line} «${w}» in «${s.text}»`),
   );
 
 describe("glossary (PAT-93, PAT-81)", () => {
+  it("skips a file that vanished between the listing and the read", () => {
+    expect(hits(path.join(ROOT, "shells/web/src/features/zz-gone-probe.tsx"))).toEqual(
+      [],
+    );
+  });
+
   it("reads the «Not» column of product.md §3", () => {
     expect(WORDS).toEqual(
       expect.arrayContaining(["modello", "routine", "punteggio", "libreria"]),

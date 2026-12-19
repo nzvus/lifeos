@@ -16,8 +16,7 @@
              (`left.ts --check`, 1 s; RULES_LOG 15 Dec: 2 faults seen only after the commit).
              A .css file: scripts/css-check.py instead — a raw px, hex or font under 12 px
              may not grow past its baseline (Q-538 (a), W-198).
-  stop       Stop: a reply that waits for CI or a merge is refused once (a push never waits
-             for CI; his 15, 17 and 26 Nov; a merge, his 1 Dec). Then `vitest related` on the branch's changed files, then `tsc --noEmit` in each
+  stop       Stop: `vitest related` on the branch's changed files, then `tsc --noEmit` in each
              touched workspace (typecheck last: vitest does not typecheck). A failure blocks the
              stop once; a state that already passed is not run again.
              The same tests and typecheck also run before a `git push` (RULES_LOG 2 Dec: a kit
@@ -265,35 +264,9 @@ def changed_files() -> list[str]:
     return sorted(n for n in names if n.endswith(CODE) and workspace(n) and (ROOT / n).exists())
 
 
-WAITS_ON_CI = re.compile(
-    r"\bwaiting\s+(?:for|on)\s+(?:the\s+)?CI\b"
-    r"|\b(?:once|until|when|after)\b[^.\n]{0,40}\bCI\b[^.\n]{0,30}"
-    r"\b(?:finish|end|green|pass|done|result|complete)"
-    r"|\b(?:once|until|when)\s+(?:#\d+|it|the\s+PR)\s+(?:is\s+)?merge[sd]\b"
-    r"|\bwatching\b[^.\n]{0,40}\bmerge"
-    r"|\b(?:isn't|is\s+not|not)\s+(?:yet\s+)?merged\s+yet\b|\bisn't\s+merged\b[^.\n]{0,40}\bwatch",
-    re.I,
-)
-
-
-def last_reply(data: dict) -> str:
-    """The reply that is about to end the turn: from the hook input, else the transcript."""
-    text = data.get("last_assistant_message")
-    if isinstance(text, str):
-        return text
-    try:
-        lines = Path(data.get("transcript_path", "")).read_text().splitlines()
-    except OSError:
-        return ""
-    for line in reversed(lines[-50:]):
-        try:
-            row = json.loads(line)
-        except ValueError:
-            continue
-        if row.get("type") == "assistant":
-            parts = row.get("message", {}).get("content", [])
-            return " ".join(p.get("text", "") for p in parts if p.get("type") == "text")
-    return ""
+# No guard on a reply's words about CI or a merge (his «yc» on tune-rules 1 (a), 19 Dec): 57
+# blocks since 19 Nov, 42 followed by no tool, 28 only reworded (fleet's count). The rule stays
+# as text, CLAUDE.md rule 6. Undo: `git revert` of this commit.
 
 
 # The whole-repo parts of `npm run lint` that take under 2 s together (measured 15 Dec: 0.06,
@@ -397,13 +370,6 @@ def prompt(data: dict) -> int:
 
 
 def stop(data: dict) -> int:
-    if not data.get("stop_hook_active") and WAITS_ON_CI.search(last_reply(data)[-800:]):
-        print(json.dumps({"decision": "block", "reason": (
-            "This reply waits for CI or a merge. CI runs in the background, a push never waits "
-            "for its result, and a merge is his (CLAUDE.md; his 15, 17, 26 Nov and 1 Dec): push "
-            "what is done to the session's draft PR and go on. If nothing is left, say so "
-            "without waiting.")}))
-        return 0
     failures = related_checks()
     if not failures:
         return 0
