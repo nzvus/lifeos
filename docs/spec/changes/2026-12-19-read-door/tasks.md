@@ -179,7 +179,7 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    `full-main`; against `3b-sample` 5 pages apart, each a bar part's width in the 14th digit (the
    same kcal shown), and on 4 Oct (Oggi, Cibo) a zero-wide «Allenamento previsto 0» part:
    `piecesOf` (`features/day/day-energy.ts`) draws it when `spend.end − plain` > 0, two sums of the
-   same parts by two paths — the meals' last digit tips it over 0: Q-610 drafted. Not proven, said:
+   same parts by two paths — the meals' last digit tips it over 0 (a guess, not computed). Decided by the boss, not asked (a defect the spec implies, the cause fixed): no session planned, no planned part (`day-energy.ts`, a test); seen again at the next replay, not yet. Not proven, said:
    the bodies' «live» against a live child of a trashed parent (as 3b); a session's exercise on
    another day than its session (0 of 704); Neon printing a set's clock in JSON as PGlite does.*
    **3a — the rows and the lift, no read moved.** `rows.ts`, `whole.ts`, `door.ts`, `seed.ts`.
