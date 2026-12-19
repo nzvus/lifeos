@@ -182,6 +182,35 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    same parts by two paths — the meals' last digit tips it over 0 (a guess, not computed). Decided by the boss, not asked (a defect the spec implies, the cause fixed): no session planned, no planned part (`day-energy.ts`, a test); seen again at the next replay, not yet. Not proven, said:
    the bodies' «live» against a live child of a trashed parent (as 3b); a session's exercise on
    another day than its session (0 of 704); Neon printing a set's clock in JSON as PGlite does.*
+   *3d built 19 Dec (an Opus worker, ea8d9c31): measured first on a copy of his export
+   (`slice3/3d.json`, `measure-3d.test.ts.txt`; 1, 7, 14 days ending 18 Dec · 14 Dec · 20 Nov, the
+   clock known or read, median of 20). `whole` is a column asked by `columns: ["whole"]` (as 3c's
+   `createdAt`), `types: "all"` reads every type; `read/whole.ts` builds the select and the decoder
+   from `getTableColumns` (a number as its text, each value through its column's
+   `mapFromDriverValue`, keys in the table's order). As JSON objects it brought 1.42–1.55× the
+   bytes and +1.7–2.6 ms on 14 days (`3d-objects.json`, it would be held); as JSON lists of columns
+   (no keys) **moved**: statements 10 → 4 known, 11 → 5 read, bytes 1.01–1.03×, ms −1.5 to −2.5 (1
+   day), −7.1 to −8.9 (7), −10.5 to −15.9 (14); 18 of 18 answers equal sorted, none equal unsorted
+   (the old lists in the heap's order). The lists come in a fixed order: a value and a line's value
+   by field, a line and a set by position, a link by its other end and relation (Q-608 (a)).
+   `seed.ts` grew `seedWhole` (links, a done fulfilling two planned, money with its category, a value
+   naming a thing, note, source, block, a line's product and format, a set's speed, load text and
+   load entry). `equal-3d.db.test.ts`: the old body whole, 60 argument sets × two people, `DayRows`
+   equal sorted key by key (`Date`s and number texts), `composeDay` equal unsorted, statements never
+   more, his rows only; its one order read is the links' — a done fulfilling two planned folds the
+   last link met, so on those days the links are put in one order on both sides (seen apart in 1 of
+   6 runs before that: Q-611; his export has 0 links, no code of the app writes one). `rows.db.test.ts`
+   grew a whole spec (60 × 2 people, one statement, every column against plain selects, DT-30).
+   Broken in turn — a number without `::text`, money dropped, sets by id, `"all"` leaving a type
+   out: red, 4 of 4. The worker's water read (`readWaterWeek`, `3d-water-texts.json`): 12 → 6
+   statements on each of 18 Dec, 14 Dec, 20 Nov (for slice 4). `reads-baseline.json` unchanged: the
+   empty account reads no entry, so 2 statements before and after. The replay sample
+   (`slice3/3d-sample`, 120 s): 111 of 117 equal to `full-main`, against `3c-sample` only 4 Oct
+   (Oggi, Cibo) apart — the zero-wide «Allenamento previsto 0» part gone (5bb10941), so 4 Oct is
+   still apart from `full-main` only by bar widths in the 14th digit (3c's meal sums), as 21 Oct;
+   30 Nov is Q-608; the export apart only in `timings`. Not proven, said: Neon printing a
+   timestamp in JSON as PGlite does (as 3c), a value's order by field under Neon's collation (no
+   caller reads it), the worker opening on the built app.*
    **3a — the rows and the lift, no read moved.** `rows.ts`, `whole.ts`, `door.ts`, `seed.ts`.
    Tests: `read/rows.db.test.ts` — each knob against a plain select of the same rows on the
    seed, one statement whatever the spec, another person's children never (DT-30);
