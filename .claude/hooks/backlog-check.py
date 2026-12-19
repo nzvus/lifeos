@@ -39,11 +39,11 @@ import re
 import sys
 import tomllib
 
-try:  # P-094 batch 2 Q2: each alarm is logged, so its false alarms can be counted (features/hooks/checklog.py)
-    from checklog import alarm
-except ImportError:
-    def alarm(*_a, **_k):
-        return ""
+try:  # P-094: each run and alarm is logged, so silent runs and false alarms can be counted (checklog.py)
+    from checklog import alarm, ran
+except ImportError:  # no checklog beside it, or an older one: the note is still printed (`conform` names the gap)
+    alarm = ran = lambda *_a, **_k: ""
+ran("backlog-check")
 
 root = next((d for d in pathlib.Path(__file__).resolve().parents if (d / ".claude/fleet.toml").is_file()), None)
 if root is None:
