@@ -22,7 +22,7 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    `reads.db.test.ts`, never committed); the worker's statements for one water read counted on the
    same copy (PGlite, Node). Kept in `~/Projects/LIFEOS/review/2026-12-19/read-door/`. Docs: the floors
    table's «Before» column made exact (premise 7's 12 is written, not run). Tests: none (no code).
-2. [ ] **decided (Q-601 (a), Q-602 (a)).** The door, alone: `packages/core/src/read/` — the
+2. [x] **decided (Q-601 (a), Q-602 (a)).** *Built 19 Dec, 1fc72771: `core/read/` request · rows · door, 9 tests.* The door, alone: `packages/core/src/read/` — the
    request type, its parser (refused `invalid` as the write door's input), the rows of a request in
    one statement (`ownedBy`), the E2 engine (`engines/metrics/metric.ts`) for buckets and
    aggregates, the done and the previsti apart, additive parts by voce · riga · esercizio · pasto,
