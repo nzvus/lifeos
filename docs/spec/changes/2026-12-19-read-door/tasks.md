@@ -15,6 +15,35 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    day not equal stops the work and is fixed first; and once more on 25 Dec. **Not built:** no script
    compares the two (premise 11) — the boss's, before slice 2. Places: (a) no screen; (b) Q-587 (a),
    Q-600 (a); (c) nothing leaves his screen; (d) no row moves.
+   **Plan (19 Dec, Fable):** no new route, no production command, no secret: both sides are read
+   through his phone's own page, the PC compares. *Server:* the page's `fetch` of `/api/sync/load`
+   (`load/route.ts:14`, his session; `readLoad`, `core/sync/load.ts:41`: the 20 `V2_TABLES`, no
+   `userId`, the mark, one snapshot; 801.512 B a run, `floors.json:639`, ≈ 8 runs to 25 Dec).
+   *Phone:* a hook on the worker's `self`, reached by Playwright (`page.reload()`,
+   `waitForEvent("worker")`, `worker.evaluate`); `Ask`, `Answered`, `ToWorker` unchanged (Q-603 (a)).
+   Rows cross as the same `JSON.stringify` text on both sides. Files: (1) `core/sync/load.ts` —
+   `ownerRows(db, owner)`: lines 54–61 lifted out, `readLoad` calls it. (2) `core/sync/outbox.ts` —
+   `readHeld(db, owner, device)`: `{mark, outbox, tables}` in one transaction (the state's mark `:40`,
+   `outboxCount` `:78`, `ownerRows`). (3) `core/sync/digest.ts` (new, pure, Node-free) — `canon(row)`:
+   keys sorted in depth; `digestTables`: a table → `{count, hash}` (sha-256 of its sorted rows);
+   `diffTables(phone, server)`: per unequal table the keys only here, only there, changed with their
+   field names and `day` (`keyOf`, `keyText`, `verbs/writer.ts:30,40`), never a value.
+   (4) `device/worker.ts` after `device.open()` (`:127`) — `self.lifeosHeld`: two `device.kick()` (a
+   sent batch's answer has the mark from before it, `batch.ts:293–299`), then `readHeld` as JSON; null
+   before the first load. (5) `scripts/phone-tables.ts`, `npm run phone:tables` — adb as
+   `chrome.mjs:39–44` (no `ANDROID_SERIAL`: the one `adb mdns services` name), the production tab
+   found or opened, hook then load, ≤ 3 tries until the marks are equal and `outbox` 0, else exit 3
+   «not comparable» with the device's state (unsent is no difference); equal: exit 0, «20 of 20
+   equal, N rows, mark M»; not: exit 1, counts and `diffTables`. Writes
+   `~/Projects/LIFEOS/review/<day>/read-door/phone-tables-<HHMM>.json`. `--local`: `localhost:3200`
+   in headless Chromium, the dry run. Tests (Q-600 (a), DT-30, DT-66; none edited): `digest.test.ts` — any order → one hash; a
+   row less, more, changed → table, key, field, day; random rows. New `api/sync/held.db.test.ts` on
+   `device.db.test.ts`'s `phone()` (`:136`): 60 random water writes on both sides, synced → no
+   difference; one unsent → `outbox` 1; a phone row changed by hand → named; another owner's rows
+   never held. He runs `! cd ~/Projects/lifeos && npm run phone:tables -- --local`, then without
+   `--local` (phone unlocked, «Wireless debugging» on). **Not seen:** workers over CDP on his S22;
+   Neon's driver and PGlite printing each column alike (one field differing in every row is a format:
+   fixed in `canon`). The opened tab takes the store from his other tab (`hold.ts`) until that reloads.
 1. [ ] **decided (floors.md 5; memory replay-sample-per-slice, reads-by-text).** The baseline on
    main, no code: the full replay on his newest export (`lifeos-2026-12-18.json`, loaded in a PGlite
    copy, the frozen clock and weather), once; `sample.py` → this step's `sample.json`; the statements
