@@ -14,16 +14,6 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
 
-- **Q-604** *(19 Dec, ap run 15, change `2026-12-19-read-door`, slice 2's worker; rule 1: slice 3's scope. **Rests on:** `day/read.ts:163` `readDays` and `goals/read.ts:170` answer rows or spans, not a number; `inventory.tsv` column `tables` for `readTrainingHistory`, `readWeekWork`, `readExerciseLog`, `readSessions` (not opened yet); the door's `ask` answers values)* **The reads that answer rows, not a number: how do they use the door?**
-  - **(a) recommended:** they take the door's rows (`rowsOf`, the same one statement) and keep their own maths until their place asks a measure (steps 7–9).
-  - (b) the door's answer also carries the rows, so they call `ask` like the others.
-  - (c) they stay outside step 5.
-  - Answer «Q-604 a», «b» or «c». Undo: another letter before slice 3.
-- **Q-605** *(19 Dec, ap run 15, slice 2's worker; rule 1: a model rule (MOD-61's previsti). **Rests on:** `day/timeline.ts` `composeDay`, where `live` is one day's entries; the door copies it, its test equal to `loadDays` on 80 random frames)* **A planned voce fulfilled by one logged on another day: is it still a previsto on its own day?** Today yes.
-  - **(a) recommended:** leave it as today; the replay stays equal.
-  - (b) fold it whatever the day, as its own change after step 5.
-  - Answer «Q-605 a» or «b». Undo: (b) later.
-
 - **The review of sessions 75–84** *(his ask of 15 Dec evening: «una code review, una review, una retro delle sessioni che abbiamo fatto fino adesso»; done 17 Dec by a Fable worker, 3ab96775: `docs/spec/changes/archive/2026-12-13-rethink/review-2026-12-17.md`, 233 lines; tables in `~/Projects/LIFEOS/review/2026-12-17/retro/`)* **The verdict, in its words:** not paying off yet — after three days and about 4.200 model calls the code is 0,3 % larger (115.585 → 116.005 lines, target 57.792), 0 of 38 measured floor rows at the bound, writes about a fifth dearer (178 → 213 statements on the 26 calls measured); by the path's own plan every gain he asked for is in steps 6–10; nothing found says «redo it». Steps 0, 1, 1b met; 2, 3, 4 partly. **Findings:** 1 (`Writer.put` could set another owner's row; no screen reached it) **fixed 17 Dec, 75a16046, with a test seen red then green**; 2 is Q-572; 3 is Q-570; 4–10 in the file. **Owed to him:** the retro's interview, three questions at the review's end (never answered for him). **Its two workflow changes, proposed only (`/tune-rules`, after his word):** a target «X → Y» says, counted, what cannot leave before code; `floors.py` marks a measured row stale when its files changed since (the 37 rows measured on 13 Dec are all older than the door).
   **18 Dec, his «ap yc»:** Q-570 (a), Q-571 (a), Q-572 (a), Q-574 (a) taken (under «Done», each with its undo). **Left here, his:** the interview's three questions (written whole in the run's report) and his word on the two workflow changes (`/tune-rules`). **Built the same day:** finding 2 fixed (384fdad3), finding 5 cut (da8d18d0: 213 → 188 statements, 178 before the door).
 
@@ -617,6 +607,17 @@ open changes' tasks stay as their folders say.
 
 ## Done
 
+- **Q-604** (to Done 19 Dec) *(19 Dec, ap run 15, change `2026-12-19-read-door`, slice 2's worker; rule 1: slice 3's scope. **Rests on:** `day/read.ts:163` `readDays` and `goals/read.ts:170` answer rows or spans, not a number; `inventory.tsv` column `tables` for `readTrainingHistory`, `readWeekWork`, `readExerciseLog`, `readSessions` (not opened yet); the door's `ask` answers values)* **The reads that answer rows, not a number: how do they use the door?**
+  - **(a) recommended:** they take the door's rows (`rowsOf`, the same one statement) and keep their own maths until their place asks a measure (steps 7–9).
+  - (b) the door's answer also carries the rows, so they call `ask` like the others.
+  - (c) they stay outside step 5.
+  - Answer «Q-604 a», «b» or «c». Undo: another letter before slice 3.
+  **Answered 19 Dec, his «yc go on» (run 16): (a)** — the row-shaped reads take the door's rows (`rowsOf`) and keep their own maths until their place asks a measure (steps 7–9). Undo: another letter before slice 3 merges.
+- **Q-605** (to Done 19 Dec) *(19 Dec, ap run 15, slice 2's worker; rule 1: a model rule (MOD-61's previsti). **Rests on:** `day/timeline.ts` `composeDay`, where `live` is one day's entries; the door copies it, its test equal to `loadDays` on 80 random frames)* **A planned voce fulfilled by one logged on another day: is it still a previsto on its own day?** Today yes.
+  - **(a) recommended:** leave it as today; the replay stays equal.
+  - (b) fold it whatever the day, as its own change after step 5.
+  - Answer «Q-605 a» or «b». Undo: (b) later.
+  **Answered 19 Dec, his «yc go on» (run 16): (a)** — left as today: a planned voce fulfilled on another day stays a previsto on its own day; the replay stays equal. Undo: (b) later, as its own change.
 - **Q-601** (to Done 19 Dec) *(19 Dec, ap run 14, change `2026-12-19-read-door`; rule 1: a public shape of `core`, every place will call it. **Rests on:** `metric.ts`
   `MetricDefinition` (`:61`) and its 0 callers outside tests (premise 4); `view.ts` `MeasureInput`
   (`:35`); the 27 F reads' parameters (`inventory.tsv`, column `params`: 10 take a from…to, 12 one
