@@ -357,6 +357,42 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    against 12. Places: (a) the water box on Oggi and in the worker (`water-local.ts`,
    `water-here.ts`, `asks.ts`); (b) Q-585…Q-588 (a), Q-598 (a); (c) nothing leaves his screen;
    (d) the row `page:/oggi/[[...day]]` re-measured if its statements fall.
+   *4 built 19 Dec (an Opus worker, 5144e4ec): measured first on a copy of his export
+   (`slice4/pglite`, `measure-4.test.ts.txt` → `slice4/4.json`; 18 Dec · 14 Dec · 20 Nov, median of
+   20; the old body whole against the new): **moved** — the worker's read (its clock read, then the
+   week) 6 → 5 statements, bytes 1.00–1.07×, −0.56 to −0.60 ms; Oggi's widened call (clock known)
+   5 → 4, bytes 1.00×, −0.40 to −0.94 ms; answers equal unsorted, 6 of 6. The cut: the sleep pieces
+   ride in the week's one statement. `rows.ts` grew `also` (some types' rows, of some states, in
+   another frame, ORed in the same WHERE); `day/read.ts` grew `readDaysAnd` (readDays and the `also`
+   rows whole; `readDays` is its days, so `reads.mjs` says `readDaysAnd` F, `readDays` C);
+   `readWaterWeek` asks it for the week (its frames widened by the caller's) and the done sleep and
+   nap pieces of the nights' frame, and no longer calls `readSpans`. `Ask`, `Answered`, `asks.ts`,
+   `water-here.ts` unchanged (Q-603 (a)). **Kept whole, said:** the week stays every type, not «the
+   water voci, sessions and sleep pieces» alone — Oggi draws its whole day from it (`day-page.tsx`
+   `wide.days`) and `water-read.db.test.ts` holds the box's own frame equal to `loadDays` whole, so a
+   narrow read would edit a test or move Oggi; a narrow read for the worker alone measured
+   (`narrow-4.test.ts.txt` → `4-narrow.json`, the entries statement only): 198 → 10 KB, 7.8 → 2.1 ms
+   on 18 Dec (20× fewer bytes, 14 Dec 28 → 1.8 KB, 20 Nov 166 → 8 KB) — Q-613, not built.
+   `rows.db.test.ts`: a spec with `also` (60 × 2 people against plain selects, one statement, his
+   rows only); broken in turn — its status, its frame's end, the OR dropped: red, 3 of 3.
+   `equal-4.db.test.ts`: the old body whole, 60 argument sets (the box's frame, the clock known or
+   read, wider or narrower frames) × two people, `toEqual` unsorted, statements never more, his
+   rows only; broken in turn — a planned piece let in, the week not cut to its days, a piece with
+   no end let in, the state test dropped: red, 4 of 4. Acqua's tests (`water.db.test.ts`: 60 random
+   writes and «Annulla», each box equal to a fresh worker's whole read; `device.db.test.ts`;
+   `water-read.db.test.ts`) unchanged and green. One test line moved, said: `reads.test.mjs` pinned
+   «`readWaterWeek` composes `readSpans`», a fact about the code this slice changes; now
+   `readDaysAnd`. `reads-baseline.json`: /oggi 37 → 36. cpd 269, as the baseline. `next build`
+   green; the built app (`next start`, a copy of his export, headless Chromium at 360 px,
+   `slice4/built/run.json` and its photos): the worker opened (engine 9.8 MB, 4.8 s), loaded,
+   synced, no console error; the water box drew from the worker (0 / 2 L), +250 drew 0,3 / 2 L and
+   the voce «19:40 250 ml» (the ask 54 ms: write 43.7, read and draw 8.8), «Annulla» drew 0 / 2 L
+   again (27.6 ms). The replay sample (`slice4/4-sample`, 128 s): 116 of 117 equal to
+   `q609-sample`, the export apart only in `timings`. **Not seen, said:** his S22's 20 taps, each
+   undone (Q-587 (a)'s ≤ 100 ms; the boss's job); the worker's statements counted in Node on
+   PGlite (5), not inside the browser's worker; the row `page:/oggi/[[...day]]` (ms and KB over
+   HTTP) not timed again — its statements fell by one on the empty account only; MOD-56's «Today»
+   not touched.*
 5. [ ] **decided (Q-602 (a)).** The composers ask the door: the C reads on current pages in Q-602's reach
    (under (a) 25 less the old Piano's `readDayPlans`, `readPlanInput`) build requests instead of
    calling F reads; a frame read twice on one page is read once (the floors' cut: Oggi's week).
