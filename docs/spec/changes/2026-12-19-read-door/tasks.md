@@ -44,7 +44,7 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    `--local` (phone unlocked, «Wireless debugging» on). **Not seen:** workers over CDP on his S22;
    Neon's driver and PGlite printing each column alike (one field differing in every row is a format:
    fixed in `canon`). The opened tab takes the store from his other tab (`hold.ts`) until that reloads.
-1. [ ] **decided (floors.md 5; memory replay-sample-per-slice, reads-by-text).** *Half done 19 Dec: the full replay on main (5.001 pages, 3.511 s, 0 failed) and `sample.json` (116 pages, all 5.103 pairs) in `LIFEOS/review/2026-12-19/read-door/` (README.txt); left: the statements by text and the worker's water read counted.* The baseline on
+1. [x] **decided (floors.md 5; memory replay-sample-per-slice, reads-by-text).** *Done 19 Dec: the full replay on main (5.001 pages, 3.511 s, 0 failed) and `sample.json` (116 pages, all 5.103 pairs); the four pages' statements by text (38 · 19 · 6 · 5, equal to `reads-baseline.json`) and the water read's 12 run on his data, 3 days of 3 (29c2b6e6; `LIFEOS/review/2026-12-19/read-door/` README.txt, `slice1/`).* The baseline on
    main, no code: the full replay on his newest export (`lifeos-2026-12-18.json`, loaded in a PGlite
    copy, the frozen clock and weather), once; `sample.py` → this step's `sample.json`; the statements
    of `/oggi`, both Elenco pages and Come valutiamo listed by text (a throwaway copy of
@@ -70,6 +70,133 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    and green. Replay sample equal. Docs: MOD-56's «Today» (the count). Places: (a) every caller of
    each read, from `inventory.tsv`'s `callers` and `composedBy`, unchanged; (b) Q-602's letter;
    (c) nothing leaves his screen; (d) no row moves; `reads-baseline.json` not up.
+   **Plan (19 Dec, Fable):** 20 of 20 bodies opened: **none answers a measure `ask` gives equal** —
+   each answers rows, spans, or groups with more columns (a last day, a routine, a role). So under
+   Q-604 (a) all 20 take the door's rows and keep their maths; `ask` is held to the old answer as a
+   property where a measure exists (4, below). No signature, caller or existing test changes.
+   *The rows grow first* (`read/rows.ts:86`; Q-571 (a): only by what these reads read; the request
+   type of Q-601 (a) does not change): a new `entryRows(db, owner, spec)` holds the one statement;
+   `rowsOf(db, owner, req)` becomes `entryRows` of the request's spec, its answer unchanged
+   (`door.db.test.ts`, 9 of 9, untouched). `RowSpec`: `types` (a list, or `"all"`); `frame` (the
+   four of `ReadFrame`, and `{from?, to?}` with either end open: since · up to · all time);
+   `fields` (numbers, as now); `only {status?, items?, top?}` (stored status in, `item_id` in,
+   `parent_id is null` — in the WHERE: narrow rows); `children` (types read by their parent, a
+   row of the frame, any day and status, live: `rows.ts:152`'s session rule for many);
+   `want {plain?, lines?, sets?, things?, parent?, names?, fulfilled?, clock?, whole?}`:
+   `plain` = fields that are no number → `EntryRow.plain[field] = {text, bool}`; `lines` = the
+   lines though no field asks them, a line gains `unit`, `formatId`; `sets` `"work"` (today's six
+   columns) or `"all"` (+ `rir`, `durationS`, `distanceM`, `inclinePct`, `startedAt`, `endedAt`);
+   `things` = catalog fields of the entry's item and of each line's item, `thing[field] = {num,
+   text}`, `ownedBy`; `parent` = `parentItemId`; `names`, `fulfilled`, `clock` = the item name,
+   the fulfils link and the settings join, asked only by `rowsOf` (off for the reads: fewer
+   bytes); `whole` = every column of the entry and of its values, lines, line values, sets, links
+   (from it) and money, for `readDays`. `EntryRow` gains `endAt`, `confidence`, `createdAt`,
+   always. Numerics leave as `::text`, timestamps come back as `Date` (as drizzle gives them).
+   `whole`'s select and its decoder in a new `read/whole.ts`, made from `getTableColumns`.
+   *Door limits* (`door.ts:9–14`): **1 lifted in 3a** — in `atomsOf` (`door.ts:124`) a running
+   field (the registry's `running`, as `goals/read.ts:122`) keeps, per type and day, only the
+   reading `totalByDay` picks (`engines/signals/level.ts:94`), done atoms only; 2 (`leftOut`)
+   stays for slice 5, 3 (the hour) for slice 6, 4 stays (the rows carry `plain`, `ask` still
+   answers numbers). The head's «No place calls it yet» rewritten.
+   *The proof, each sub-slice:* (1) `read/seed.ts` (new, a helper like `verbs/property.ts`; not
+   a copy of `door.db.test.ts`' seed): two people's random voci of every kind the 20 read —
+   meals and intakes (role text, servings, a saved meal's item, lines with `formatId`, units,
+   a name with «Creatina», catalog numbers and words: `creatine`, `pattern`, `kind`,
+   `muscleGroups`, `unit`), water, weigh-ins, steps (with and without an hour), sleep and nap
+   spans, trips, purchases and counts (`food_stock`, a shop), sessions with exercises (some
+   with no `position`) and sets (sides, warm-ups, undone, rir, time, metres, incline), links,
+   money, `confidence` under 1, every status, some in the trash. It writes what the app can:
+   a trashed session's exercises trashed with it (`entries/trash.ts:19`), a child on its
+   parent's day. (2) `read/equal-3b…3e.db.test.ts` (new; PAT-114, MOD-56, DT-10, DT-30): each
+   old body pasted whole as `old…` (as it is before the sub-slice), 60 random argument sets a read,
+   `expect(now).toEqual(old)`; where the old SQL has no `ORDER BY` both sides sorted by their
+   JSON text; the other person's rows never answered; statements counted on the client, never
+   more than the old. A difference is reported, never tolerated (no rounding, no test changed).
+   (3) `LIFEOS/review/2026-12-19/read-door/slice3/measure.db.test.ts` (a throwaway under `src/`,
+   never committed; the PGlite copy of README.txt): per read, old against new on his days —
+   statements, bytes (the JSON text of the rows the client gets), ms (median of 20) →
+   `slice3/<3x>.json`. **A read whose bytes more than double, or whose ms rise, is left as it
+   is and named «held» in the slice's line** (floors.md 7; Q-606 below) — the others move.
+   (4) the replay sample; `reads.db.test.ts` — where a page now reads less, `reads-baseline.json`
+   lowered to the number it prints, same commit (it only shrinks); `node scripts/reads.mjs
+   docs/spec/changes/2026-12-19-read-door/inventory.tsv` (lines moved), `reads.test.mjs`,
+   `check.py`, `npx tsc`, `next build` once (core is in client bundles).
+   **3a — the rows and the lift, no read moved.** `rows.ts`, `whole.ts`, `door.ts`, `seed.ts`.
+   Tests: `read/rows.db.test.ts` — each knob against a plain select of the same rows on the
+   seed, one statement whatever the spec, another person's children never (DT-30);
+   `read/running.db.test.ts` — `ask` sum of steps a day = the old `readNumberFields` (BD-40).
+   **3b — eight reads over a frame of days** (statements before → after):
+   `readNumberFields` (`goals/read.ts:81`, 1 → 1; `[kind]`, from…to, `only.status` done; `n`,
+   `at` from the row, `totalByDay` kept; `readNumbers` `:68` untouched, it composes it) ·
+   `readSpans` (`:170`, 1 → 1; `endAt`; rows without both ends dropped; the rows' order day ·
+   start · id refines its `ORDER BY day`) · `readQualityEntries` (`quality/read.ts:14`, 1 → 1;
+   `only.top`, `confidence`; with a field, only rows that hold it) · `readUses`
+   (`things/uses.ts:56`, 2 → 1; `"all"`, the registry's `tapField`s as `fields`, `want.lines`,
+   `only` done · top; no hour: dropped in its maths) · `readRoleKcal` (`food/portion-read.ts:20`,
+   1 → 1; `["meal"]`, the 35 days before, `fields ["kcal"]`, `plain ["role"]`; a meal with no
+   kcal line left out; kcal = `Number(lineTotals(…).kcal)`, `food/totals.ts:12`) ·
+   `readCreatineLines` (`training/context.ts:63`, 1 → 1; `EATEN_KINDS`, 28 days, `want.lines`;
+   `/creatin/i` on the name) · `readCreatineDoses` (`food/creatine-read.ts:15`, 1 → 1; the
+   window, `want.lines`, `things ["creatine"]`; a line with no `creatine` number dropped; the
+   rows shaped as `dosesByDay` takes them). `ask` held equal: the kcal of a meal (`sum`, parts
+   `meal`) = `readRoleKcal`'s.
+   **3c — five training reads, by parent.** `readSessions` (`energy/read.ts:230`, 5 → 1;
+   `["session"]` done from…to, `children ["session_exercise"]`, `fields ["durationMin"]`, sets
+   `"all"`, `things ["pattern", "kind"]`; no `doneWithValues` here) · `readWeekWork`
+   (`training/history.ts:272`, 2 → 1; 28 days, sets `"work"`; done and not warm-up filtered in
+   its maths) · `readTrainingHistory` (`:80`, 6 → 1; `["session"]` from day − 120 to the day
+   before, `children`, `fields ["position"]`, sets `"all"`, `things ["muscleGroups"]`; the
+   sessions holding a done exercise asked, less `except`, chosen in its maths; the routine is
+   the session row's item) · `readExerciseLog` (`training/log.ts:41`, 3 → 1; all time, `only`
+   done and `items [exerciseId]` when given, sets `"all"`, `want.parent`; sorted day then
+   `createdAt`, newest first) · `readRoutineSessions` (`:179`, 1 → 1; `["session"]` all time,
+   `only` done · `items [routineId]`; sorted, cut at `limit`). The local `rowsOf` maps of
+   `history.ts:193` and `log.ts:99` keep their name: the import is `entryRows`.
+   **3d — `readDays` alone** (`day/read.ts:163`; every page and the worker): `"all"`, from…to,
+   `want.whole`; its rounds 1 and 2 (entries; values, lines, sets, links, money) and the line
+   values become the one statement; `known ?? readClock`, `readUserKinds`, the catalog's
+   `items` and `itemValues` (group O, outside Q-602) and `splitDay` stay: 10 → 4 with the clock
+   known. Each row is rebuilt to the old type, key by key (`equal-3d`: `toEqual` on `DayRows`,
+   `Date`s and number texts included; 1, 7 and 14 days). The water read in the worker falls
+   from 12 statements (slice 1's `water-texts.json`): counted again, for slice 4.
+   **3e — six reads the database counts or walks, measured first:** `readPantry`
+   (`pantry/index.ts:98`, 9 → 6: the events with `fields` quantity · priceCents · packages and
+   `plain ["shop"]` up to today; then one frame since…today of `EATEN_KINDS` with `want.lines`
+   gives the lines, the servings and the logged days; `foodsOf` and the units stay, catalog) ·
+   `readItemUses` (`catalog/uses.ts:32`, all time, `only.items`) · `readEntryBand`
+   (`day/hours.ts:32`, 2 → 2: the voce, then its type's 90 days) · `readIntakeDays`
+   (`food/catalog.ts:696`; the file is at 800 lines of 800: not one more) ·
+   `readPreSessionUses` (`food/moment-read.ts:13`; meals and sessions in one frame, paired in
+   its maths) · `readPackUses` (`food/usual-brand.ts:74`). `ask` held equal: a thing's count
+   (`per: "thing"`) = `readItemUses`' `all`; the hours' count = `readEntryBand`'s type band.
+   Counted on his 18 Dec export, rows the door would bring against groups read now:
+   `readItemUses` meal 332 · 28, session 54 · 3, trip 23 · 4; `readPackUses` 1.777 lines · 69;
+   `readEntryBand` (meal, 90 days) 486 · ≤ 48; `readPreSessionUses` 325 meals + 61 sessions ·
+   ≤ 28; `readIntakeDays` (all time) 142 · 122. Expect most of them «held».
+   **3f — the count.** The 37 unnamed (35 on 19 Dec + `ownerRows`, `rowsOf`), 12 opened, 25 by
+   file and callers — each opened before it is written in a new table `HELPERS` of
+   `reads.mjs` (name → verdict; the script fails on one with no row, as `GROUP`); a verdict
+   that does not hold is reported. **Helper of a write, 21:** `addChange`, `addWithChange`,
+   `changesSince`, `keepDeviceRow`, `openDeviceRow`, `outboxBatch`, `outboxCount`, `hasTwin`,
+   `liveEntry`, `liveItem`, `liveTwin`, `lockedKind`, `ownLines`, `ownsItem`, `textValues`,
+   `userKindId`, `takenKindKeys`, `readingOf` (`entries/write.ts:142`), `createProductFrom`,
+   `linkNear`, `blockSeedOf`. **A thing's own rows (O's shape, outside Q-602), 7:**
+   `itemValues`, `keptNames`, `purchasesOf`, `listBlocks`, `listObjects`, `listUserKinds`,
+   `mergePreview`. **Not his measures (N's shape), 6:** `checkDatabase`,
+   `ownerByEmailForLocalScript`, `ownerTables`, `ownerRows`, `exportAll`, `hasSettings`. **The
+   door, 1:** `rowsOf`. **A read of a measure, 2, joining 3c:** `lineValues`
+   (`entries/line-values.ts:11`) with its private callers in `energy/read.ts` — `readMeals`
+   (`:166`, 6 → 1: `EATEN_KINDS` done, `fields` kcal · protein · carbs · fat) and
+   `doneWithValues` (`:106`, 2 → 1: `fields` + `plain`) — and `weekCostsReader`'s own select of
+   the planned sessions (`energy/costs.ts:67`, 1 → 1). `readKindTable` (an older page) keeps
+   `lineValues`. Docs: MOD-56's «Today» and the floors' «Now» (how many of 20 moved, how many
+   held, the statements), `door.ts`' head.
+   **Not proven, said:** the rows' «live» also drops a live child of a trashed parent, which every
+   old body but `readDays` keeps — 0 of 2.250 voci on his export, and `trash.ts:19` trashes the
+   children; `/creatin/i` against `ILIKE` on a name with letters outside ASCII; PGlite and
+   Neon printing a number alike (slice 0's note); a session's exercise on another day than
+   its session (0 of 704), which `readTrainingHistory`'s frame would miss; the bytes and ms of
+   every read until (3) runs. **Q-606** (drafted in the run's report): what a «held» read does.
 4. [ ] **decided (Q-603 (a)).** The water read through the door: `readWaterWeek` asks the door for the
    week's water voci, sessions and sleep pieces (its widened frames as the request's frame), on the
    server's Oggi and in the worker; under (a) `Ask` and `Answered` unchanged. Tests citing FD-72,
