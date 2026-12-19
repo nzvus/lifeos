@@ -22,7 +22,7 @@ import {
   type RowSpec,
   type SetRow,
 } from "./rows";
-import { FIRST, SPAN, seedEntries, seedTraining } from "./seed";
+import { FIRST, SPAN, seedEntries, seedTraining, seedWhole } from "./seed";
 
 const TYPES = ["meal", "intake", "water", "weigh_in", "steps", "sleep", "nap"];
 const FIELDS = ["servings", "ml", "weightKg", "waistCm", "steps"];
@@ -76,19 +76,20 @@ async function plainRows(
   const f = spec.frame as { from?: IsoDate; to?: IsoDate };
   const only = spec.only ?? {};
   const mine = await db.select().from(s.entries).where(eq(s.entries.userId, owner.id));
+  const types = spec.types === "all" ? [...new Set(mine.map((e) => e.kind))] : spec.types;
   const all = await db
     .select()
     .from(s.entries)
     .where(
       and(
         eq(s.entries.userId, owner.id),
-        inArray(s.entries.kind, [...spec.types, ...(spec.children ?? [])]),
+        inArray(s.entries.kind, [...types, ...(spec.children ?? [])]),
       ),
     )
     .orderBy(asc(s.entries.day), asc(s.entries.startAt), asc(s.entries.id));
   const trashed = new Set(mine.filter((e) => e.deletedAt !== null).map((e) => e.id));
   const framed = (e: (typeof all)[number]) =>
-    spec.types.includes(e.kind) &&
+    types.includes(e.kind) &&
     (!f.from || e.day >= f.from) &&
     (!f.to || e.day <= f.to) &&
     (!only.status || only.status.includes(e.status)) &&
@@ -135,6 +136,50 @@ async function plainRows(
     .select()
     .from(s.catalogValues)
     .where(eq(s.catalogValues.userId, owner.id));
+  const links = await db
+    .select()
+    .from(s.entryLinks)
+    .where(eq(s.entryLinks.userId, owner.id));
+  const money = await db
+    .select()
+    .from(s.moneyMovements)
+    .where(eq(s.moneyMovements.userId, owner.id));
+  /** A row as `readDays` selected it: every column but its owner's. */
+  const own = <T extends { userId: string }>({ userId: _u, ...x }: T) => x;
+  /** The order `whole` fixes, by code point (the test database's collation). */
+  const by =
+    <T>(...keys: ((x: T) => string | number)[]) =>
+    (a: T, b: T) => {
+      for (const k of keys) if (k(a) !== k(b)) return k(a) < k(b) ? -1 : 1;
+      return 0;
+    };
+  const wholeOf = (e: (typeof all)[number]) => ({
+    entry: own(e),
+    values: values
+      .filter((v) => v.entryId === e.id)
+      .sort(by((v) => v.field))
+      .map(own),
+    lines: lines
+      .filter((l) => l.entryId === e.id)
+      .map((l) => ({
+        ...own(l),
+        values: lineValues
+          .filter((v) => v.lineId === l.id)
+          .sort(by((v) => v.field))
+          .map(own),
+      })),
+    sets: sets.filter((x) => x.entryId === e.id).map(own),
+    links: links
+      .filter((x) => x.fromId === e.id)
+      .sort(
+        by(
+          (x) => x.toId,
+          (x) => x.relation,
+        ),
+      )
+      .map(own),
+    money: money.filter((x) => x.entryId === e.id).map(own)[0] ?? null,
+  });
   const pick = <T extends { field: string }>(
     rows: T[],
     fields: readonly string[],
@@ -219,9 +264,10 @@ async function plainRows(
               ),
             ),
       fulfilled: false,
+      whole: wholeOf(e),
     };
   });
-  const ASKED_ONLY = ["createdAt", "parentItemId", "things"];
+  const ASKED_ONLY = ["createdAt", "parentItemId", "things", "whole"];
   return full
     .filter((e) => !L?.needed || e.lines.length > 0)
     .map((e) =>
@@ -269,6 +315,7 @@ describe("the door's rows by spec (PAT-114, DT-30)", () => {
       const ids = await seedEntries(db, owner, seeded(n), 160);
       const training = await seedTraining(db, owner, seeded(n + 1), 90);
       for (const id of training.ids) ids.add(id);
+      for (const id of await seedWhole(db, owner, seeded(n + 2))) ids.add(id);
       people.push({
         owner,
         ids,
@@ -408,6 +455,49 @@ describe("the door's rows by spec (PAT-114, DT-30)", () => {
       }
     }
     expect(answered).toBeGreaterThan(60);
+  });
+
+  it("an entry whole answers every column of the plain selects, in one statement, his rows only", async () => {
+    const r = seeded(13);
+    let answered = 0;
+    const met = { money: 0, links: 0, sets: 0, lineValues: 0 };
+    for (let i = 0; i < 60; i++) {
+      const from = addDays(FIRST, r.int(-2, SPAN));
+      const sp: RowSpec<keyof AskedRow> = {
+        types: r.next() < 0.7 ? "all" : [r.pick(TYPES), "session", "session_exercise"],
+        frame: r.pick([
+          { from, to: addDays(from, r.int(0, 14)) },
+          { from },
+          { to: from },
+        ]),
+        fields: [],
+        columns: r.pick([["whole"], ["id", "day", "whole"]] as const),
+        ...(r.next() < 0.3 ? { only: { status: ["done" as const] } } : {}),
+      };
+      for (const [n, { owner, ids }] of people.entries()) {
+        statements = 0;
+        const got = await entryRows(db, owner, sp);
+        expect(statements, JSON.stringify(sp)).toBe(1);
+        // key by key: the number texts and the `Date`s as drizzle gives them
+        expect(got.entries, JSON.stringify(sp)).toEqual(await plainRows(db, owner, sp));
+        const other = people[1 - n]!.ids;
+        const wholes = got.entries.map((e) => e.whole);
+        const seen = [
+          ...wholes.map((w) => w.entry.id),
+          ...wholes.flatMap((w) => w.lines.map((l) => l.id)),
+          ...wholes.flatMap((w) => w.sets.map((x) => x.entryId)),
+          ...wholes.flatMap((w) => w.links.map((x) => x.toId)),
+        ];
+        expect(seen.every((id) => ids.has(id) && !other.has(id))).toBe(true);
+        if (wholes.length > 0) answered += 1;
+        met.money += wholes.filter((w) => w.money).length;
+        met.links += wholes.flatMap((w) => w.links).length;
+        met.sets += wholes.flatMap((w) => w.sets).length;
+        met.lineValues += wholes.flatMap((w) => w.lines.flatMap((l) => l.values)).length;
+      }
+    }
+    expect(answered).toBeGreaterThan(60);
+    for (const [key, n] of Object.entries(met)) expect(n, key).toBeGreaterThan(0);
   });
 
   it("a running total gives the door one reading a day, as readNumberFields (BD-40)", async () => {

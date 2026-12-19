@@ -3,12 +3,12 @@
  * entry whose `day` is that day, with what hangs off it (values, lines and
  * their snapshots, sets, links, money) and the names of the items it points
  * at. Every query is `ownedBy` the owner, children included (ADR-0057).
- * Four rounds of queries, each by the ids the one before found: never one
- * query per entry.
+ * The entries whole come from the read door's rows in one statement
+ * (`read/rows.ts`, `read/whole.ts`; PAT-114), then the names of their items:
+ * never one query per entry.
  */
 import { notTwinsOf } from "../account/not-twins";
-import { and, getTableColumns, gte, inArray, isNull, lte, sql } from "drizzle-orm";
-import type { PgTable } from "drizzle-orm/pg-core";
+import { and, inArray } from "drizzle-orm";
 import { addDays, logicalDay, type DayClock, type IsoDate } from "../engines/time";
 import { pastState, timingOf, type Timing } from "../entries/timing";
 import type { Db } from "../db/db";
@@ -30,6 +30,7 @@ import { DEFAULT_ROLE_BOUNDS, type RoleBounds, type UserKindRow } from "../kinds
 import { weightsOf, type WeightBook } from "../account/weights";
 import { useRuleOf, type UseRule } from "../catalog/disused";
 import { rackOf } from "../account/rack";
+import { entryRows } from "../read/rows";
 import type { Rack } from "../engines/training/equipment";
 
 /** A day's rows leave out their owner: it is the reader, and its id on every row was transfer. */
@@ -41,12 +42,6 @@ export type LineValueRow = Own<typeof entryLineValues.$inferSelect>;
 export type SetRow = Own<typeof trainingSets.$inferSelect>;
 export type LinkRow = Own<typeof entryLinks.$inferSelect>;
 export type MoneyRow = Own<typeof moneyMovements.$inferSelect>;
-
-/** A table's columns without its owner's, for a select (every v2 table has `userId`). */
-function ownerless<T extends PgTable>(table: T) {
-  const { userId: _owner, ...rest } = getTableColumns(table) as Record<string, unknown>;
-  return rest as Omit<T["_"]["columns"], "userId">;
-}
 
 export type DayRows = {
   day: IsoDate;
@@ -167,32 +162,29 @@ export async function readDays(
   to: IsoDate,
   known?: ClockRead,
 ): Promise<DayRows[]> {
-  const [{ clock, roleBounds, timing }, stored, userKinds] = await Promise.all([
-    known ?? readClock(db, owner),
-    db
-      .select(ownerless(entries))
-      .from(entries)
-      .where(
-        and(
-          ownedBy(entries, owner),
-          gte(entries.day, from),
-          lte(entries.day, to),
-          isNull(entries.deletedAt),
-          // A child whose parent is in the trash left with it (a session's exercises).
-          sql`not exists (select 1 from entries p where p.id = ${entries.parentId} and p.deleted_at is not null)`,
-        ),
-      ),
-    readUserKinds(db, owner),
-  ]);
+  // Every live entry of the days whole, with what hangs from it, in one statement (PAT-114,
+  // slice 3d): live as before — not in the trash, nor its parent (a session's exercises).
+  const [{ clock, roleBounds, timing }, { entries: rows }, userKinds] = await Promise.all(
+    [
+      known ?? readClock(db, owner),
+      entryRows(db, owner, {
+        types: "all",
+        frame: { from, to },
+        fields: [],
+        columns: ["whole"],
+      }),
+      readUserKinds(db, owner),
+    ],
+  );
+  const whole = rows.map((r) => r.whole);
   // A planned whose day is over and was never done shows as his setting says (skipped by
   // default · da confermare · confermato): derived here, never stored (reframe §11, §14).
   const today = logicalDay(new Date(), clock);
   const policy = timing.pastPlanned;
-  const dayEntries = stored.map((e) => ({
+  const dayEntries = whole.map(({ entry: e }) => ({
     ...e,
     status: pastState(e.status, e.day, today, policy),
   }));
-  const ids = dayEntries.map((e) => e.id);
   const days: IsoDate[] = [];
   for (let d = from; d <= to; d = addDays(d, 1)) days.push(d);
   const empty: DayRows = {
@@ -210,32 +202,15 @@ export async function readDays(
     itemValues: [],
     userKinds,
   };
-  if (ids.length === 0) return days.map((day) => ({ ...empty, day }));
+  if (dayEntries.length === 0) return days.map((day) => ({ ...empty, day }));
 
-  const [values, lines, sets, links, money] = await Promise.all([
-    db
-      .select(ownerless(entryValues))
-      .from(entryValues)
-      .where(and(ownedBy(entryValues, owner), inArray(entryValues.entryId, ids))),
-    db
-      .select(ownerless(entryLines))
-      .from(entryLines)
-      .where(and(ownedBy(entryLines, owner), inArray(entryLines.entryId, ids))),
-    db
-      .select(ownerless(trainingSets))
-      .from(trainingSets)
-      .where(and(ownedBy(trainingSets, owner), inArray(trainingSets.entryId, ids))),
-    db
-      .select(ownerless(entryLinks))
-      .from(entryLinks)
-      .where(and(ownedBy(entryLinks, owner), inArray(entryLinks.fromId, ids))),
-    db
-      .select(ownerless(moneyMovements))
-      .from(moneyMovements)
-      .where(and(ownedBy(moneyMovements, owner), inArray(moneyMovements.entryId, ids))),
-  ]);
+  const values = whole.flatMap((w) => w.values);
+  const lines = whole.flatMap((w) => w.lines.map(({ values: _v, ...l }) => l));
+  const lineValues = whole.flatMap((w) => w.lines.flatMap((l) => l.values));
+  const sets = whole.flatMap((w) => w.sets);
+  const links = whole.flatMap((w) => w.links);
+  const money = whole.flatMap((w) => (w.money ? [w.money] : []));
 
-  const lineIds = lines.map((l) => l.id);
   const itemIds = [
     ...new Set(
       [
@@ -246,18 +221,7 @@ export async function readDays(
       ].filter((x): x is string => x !== null),
     ),
   ];
-  const [lineValues, items, itemValues] = await Promise.all([
-    lineIds.length === 0
-      ? Promise.resolve([])
-      : db
-          .select(ownerless(entryLineValues))
-          .from(entryLineValues)
-          .where(
-            and(
-              ownedBy(entryLineValues, owner),
-              inArray(entryLineValues.lineId, lineIds),
-            ),
-          ),
+  const [items, itemValues] = await Promise.all([
     itemIds.length === 0
       ? Promise.resolve([])
       : db

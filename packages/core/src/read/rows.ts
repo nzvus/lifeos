@@ -39,6 +39,7 @@ import { isoWeek, type DayClock, type IsoDate, type Window } from "../engines/ti
 import { timingOf, type PastPlanned } from "../entries/timing";
 import { ownedBy, type Owner } from "../identity/owner";
 import type { ReadFrame, ReadRequest } from "./request";
+import { decodeWhole, wholeOf, type Whole } from "./whole";
 
 /**
  * What a session's exercise adds up from its sets, as its day box counts them
@@ -104,8 +105,10 @@ export type AskedRow = EntryRow & {
   parentItemId: string | null;
   /** Its thing's words in the catalog (`RowSpec.things`: an exercise's `pattern`). */
   things: Record<string, string>;
+  /** The entry whole, every column of it and of what hangs from it (`whole.ts`; `readDays`). */
+  whole: Whole;
 };
-const ASKED_ONLY = ["createdAt", "parentItemId", "things"] as const;
+const ASKED_ONLY = ["createdAt", "parentItemId", "things", "whole"] as const;
 
 export type Rows = {
   entries: EntryRow[];
@@ -122,7 +125,8 @@ export type RowSpec<
   K extends keyof AskedRow = keyof EntryRow,
   L extends keyof LineRow = keyof LineRow,
 > = {
-  types: readonly string[];
+  /** The types read; `"all"` every type (a day whole). */
+  types: readonly string[] | "all";
   frame: { from?: IsoDate; to?: IsoDate } | { session: string };
   /** Types read by their parent: a row of these whose parent is a row the frame and `only`
    * keep, whatever its own day or status (a session's exercises). */
@@ -282,7 +286,7 @@ export async function entryRows<
   /** The rows the frame and `only` keep, of `t` (the select's table, or its parents'). */
   const framed = (t: typeof entries | typeof parent) =>
     and(
-      inArray(t.kind, [...spec.types]),
+      spec.types === "all" ? undefined : inArray(t.kind, [...spec.types]),
       "session" in f
         ? or(eq(t.id, f.session), eq(t.parentId, f.session))
         : and(
@@ -380,6 +384,7 @@ export async function entryRows<
           from ${trainingSets}
           where ${trainingSets.entryId} = ${outer("id")} and ${ownedBy(trainingSets, owner)})`
       : sql`'[]'::jsonb`,
+    whole: wholeOf(owner, outer),
     fulfilled: spec.fulfilled
       ? sql<boolean>`exists (select 1 from ${entryLinks}
         join entries f on f.id = ${entryLinks.fromId} and f.user_id = ${entryLinks.userId}
@@ -420,6 +425,7 @@ export async function entryRows<
     { timeZone?: string; boundaryMin?: number; timing?: unknown } | undefined;
   return {
     entries: rows.map(({ timeZone: _z, boundaryMin: _b, timing: _t, ...e }) => {
+      if ("whole" in e) e.whole = decodeWhole(e.whole);
       if (Array.isArray(e.sets))
         for (const x of e.sets as SetRow[]) {
           if ("startedAt" in x) x.startedAt = when(x.startedAt);

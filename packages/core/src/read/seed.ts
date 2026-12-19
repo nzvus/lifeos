@@ -323,3 +323,83 @@ export async function seedTraining(
     await MAKERS[r.pick(kinds)]!(addDays(FIRST, r.int(0, SPAN - 1)));
   return { ids, exercises, routines };
 }
+
+/**
+ * Over `who`'s voci already seeded, what else `readDays` reads (slice 3d): links (a done
+ * fulfilling a planned, at times two; related), money with its category, a value naming a
+ * thing, a voce's note, source and block, a line's product and format, a set's speed, load text
+ * and how its load was typed. Every id made, to tell whose a row is.
+ */
+export async function seedWhole(db: Db, who: Owner, r: Seeded): Promise<Set<string>> {
+  const ids = new Set<string>();
+  const things: string[] = [];
+  for (const [catalog, name] of [
+    ["money", "Spesa"],
+    ["money", "Bar"],
+    ["food", "Pasta 500 g"],
+    ["block", "Mattina"],
+  ] as const) {
+    const [row] = await db
+      .insert(s.catalogItems)
+      .values({ userId: who.id, catalog, name })
+      .returning({ id: s.catalogItems.id });
+    things.push(row!.id);
+    ids.add(row!.id);
+  }
+  const mine = await db
+    .select({ id: s.entries.id, day: s.entries.day, status: s.entries.status })
+    .from(s.entries)
+    .where(sql`${s.entries.userId} = ${who.id}`)
+    .orderBy(s.entries.id);
+  const planned = mine.filter((e) => e.status === "planned");
+  const blocked = new Set<string>();
+  for (const e of mine) {
+    if (e.status === "done" && planned.length && r.next() < 0.15)
+      for (const to of new Set([r.pick(planned).id, r.pick(planned).id]))
+        await db
+          .insert(s.entryLinks)
+          .values({ userId: who.id, fromId: e.id, toId: to, relation: "fulfils" });
+    if (r.next() < 0.05 && mine.length > 1)
+      await db
+        .insert(s.entryLinks)
+        .values({
+          userId: who.id,
+          fromId: e.id,
+          toId: r.pick(mine).id,
+          relation: "related",
+        })
+        .onConflictDoNothing();
+    if (r.next() < 0.1)
+      await db.insert(s.moneyMovements).values({
+        userId: who.id,
+        entryId: e.id,
+        amountCents: r.int(10, 9000),
+        categoryId: r.next() < 0.7 ? r.pick(things.slice(0, 2)) : null,
+        shop: r.pick(["", "Lidl", "Coop"]),
+        method: r.pick([null, "card", "cash"]),
+      });
+    if (r.next() < 0.08)
+      await db
+        .insert(s.entryValues)
+        .values({ userId: who.id, entryId: e.id, field: "place", refItemId: things[2]! })
+        .onConflictDoNothing();
+    const block = !blocked.has(e.day) && r.next() < 0.1;
+    if (block) blocked.add(e.day);
+    if (block || r.next() < 0.2)
+      await db
+        .update(s.entries)
+        .set({
+          note: r.pick(["", "dopo il lavoro", "«ok» \u00e8 fatto"]),
+          source: r.pick(["typed", "quick", "timer", "import"]),
+          ...(block ? { blockId: things[3]! } : {}),
+        })
+        .where(sql`${s.entries.id} = ${e.id}`);
+  }
+  await db.execute(sql`update entry_lines set product_id = ${things[2]!},
+    format_id = case when ascii(md5(id::text || 'f')) % 2 = 0 then ${things[2]!}::uuid end
+    where user_id = ${who.id} and ascii(md5(id::text)) % 4 = 0`);
+  await db.execute(sql`update training_sets set speed_kmh = 8.5, load_text = '2×14',
+    load_approx = true, load_entry = 'per_dumbbell'
+    where user_id = ${who.id} and ascii(md5(id::text)) % 3 = 0`);
+  return ids;
+}
