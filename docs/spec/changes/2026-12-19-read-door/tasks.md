@@ -147,6 +147,41 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    (a sample logs fewer requests); `/oggi` 30 Nov's sleep chip: on 25 Nov two long sleeps, the
    old heap order gave the 4 h one, the door's start order the night (6 h) — Q-608, built as (a).
    7 bodies, not «eight»: `readNumbers` composes `readNumberFields`.*
+   *3c built 19 Dec (an Opus worker, 9037ff99): measured first on a copy of his export
+   (`slice3/3c.json` → `3c-keys.json` → `3c-final.json`; 18 Dec · 14 Dec · 20 Nov, median of 20).
+   The rows grew by what these reads read (Q-571 (a)): `children` (a type read by its parent, any
+   day and status), `only.items`, `sets` `"all"` or by key (3c's sets `"all"` brought 2.0–2.5× the
+   bytes to `readExerciseLog`: each read now names its keys, as 3b's `columns`), `things` (an entry's
+   thing's words), the columns `createdAt` and `parentItemId` (asked by `columns` only), `plain`
+   carrying a yes / no; a `setsDone` knob tried, no byte less on his data (his 509 undone sets are on
+   planned exercises), taken back. **Moved, 4:** `doneWithValues` and `readMeals` (inside
+   `readEnergyRows`: 17 → 9 statements, bytes 0.49–0.52×, −4.5 to −14.8 ms), `readWeekWork` (2 → 1,
+   1.11–1.13×, +0.1–0.25 ms), `weekCostsReader`'s planned sessions (1 → 1). **Held, 4:**
+   `readTrainingHistory` (6 → 1 through the door, but the session's call +1.0–1.7 ms, Q-607 (a)), `readExerciseLog`
+   (3 → 1, the Elenco's all-time call +1.7–2.1 ms, Q-607 (a)), `readRoutineSessions` (bytes 3.19×: all
+   of a routine's sessions against 12, Q-606 (a)), `readSessions` — under the bytes and ms lines, but
+   its order moves the answer: the old sets came in the heap's order (on his days out of position
+   order), the door's by position, and its exercises by id; `sessionCost` counts the gaps between
+   consecutive sets, so a session's cost moves (in the session's own order 19 Oct's week 325 → 128
+   kcal on a day): Q-609 drafted (the worker's report). Held, it keeps its own reads but takes its
+   sessions from `doneWithValues` (5 → 4). `equal-3c.db.test.ts`: the old bodies whole, 60 argument
+   sets each, two people (`seedTraining`: sessions, exercises some with no `position`, sets with
+   sides, warm-ups, undone, rir, time, metres, incline, clocks to the microsecond, trashed with their
+   session), 4 of 4; each moved body broken in turn: red, 5 of 5. `rows.db.test.ts` grew a training
+   spec (60 × 2 people, one statement, DT-30), each new knob broken in turn: red, 8 of 8.
+   `reads-baseline.json`: /oggi 38 → 37, /cibo/elenco 19 → 18 (meals and intakes in one read); cpd
+   275 → 269. **Order, compared sorted, its callers named:** the old SQL had no `ORDER BY`; the door
+   gives day · start · id (Q-608 (a), read as the pattern): `readWeekWork`'s list (its first
+   exercise per muscle is «Cosa aggiungere»'s, `missingVolume`), `readEnergyRows`' steps, trips,
+   sleeps and sessions within a day (5 days of his have two done sessions: a day's cost summed in
+   another order, 1 ulp on the seed), a meal's lines summed by position (106 of 415 meals of 56 days
+   apart by ≤ 2 ulp, 3.4e-16). The replay sample (`slice3/3c-sample`, 118 s): 111 of 117 equal to
+   `full-main`; against `3b-sample` 5 pages apart, each a bar part's width in the 14th digit (the
+   same kcal shown), and on 4 Oct (Oggi, Cibo) a zero-wide «Allenamento previsto 0» part:
+   `piecesOf` (`features/day/day-energy.ts`) draws it when `spend.end − plain` > 0, two sums of the
+   same parts by two paths — the meals' last digit tips it over 0: Q-610 drafted. Not proven, said:
+   the bodies' «live» against a live child of a trashed parent (as 3b); a session's exercise on
+   another day than its session (0 of 704); Neon printing a set's clock in JSON as PGlite does.*
    **3a — the rows and the lift, no read moved.** `rows.ts`, `whole.ts`, `door.ts`, `seed.ts`.
    Tests: `read/rows.db.test.ts` — each knob against a plain select of the same rows on the
    seed, one statement whatever the spec, another person's children never (DT-30);
