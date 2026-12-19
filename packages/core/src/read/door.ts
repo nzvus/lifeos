@@ -6,7 +6,7 @@
  * (MOD-41). The maths is the E2 engine's (`engines/metrics/metric.ts`, DT-12): its buckets, its
  * aggregates, its unknown days (DT-03). Numbers are exact decimals, unrounded (DT-10).
  * Built alone (slice 2 of change 2026-12-19-read-door); the old reads take its rows first
- * (`entryRows`, slice 3, Q-604 (a)). It grows by what each slice reads (Q-571 (a)): a running
+ * (`entryRows`, slice 3, Q-604 (a)): 10 bodies moved, 12 held, 19 Dec. It grows by what each slice reads (Q-571 (a)): a running
  * total's readings (steps, BD-40) give a day one reading, as `totalByDay` picks it (slice 3a);
  * three limits are left on purpose:
  * shortcut: a planned meal `leftOut` of the plan is still a previsto; with `dayFood` (slice 5).

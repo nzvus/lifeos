@@ -264,6 +264,14 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    script, not by him; why the old `readPreSessionUses` join takes 25 ms (not opened: a plan
    of the query, for a later slice outside the door; its gap is `open`: the next cut is its SQL
    keeping 218 B).*
+   *3f built 19 Dec (a Sonnet worker, checked by the boss): `HELPERS` in `reads.mjs`, the 36
+   unnamed (`rowsOf` is now `entryRows`), each opened: W 20, O 8, N 6, D 1, M 1; the script
+   fails on a name with no row or a row with no name (seen: a row taken out, exit 1). One verdict
+   did not hold and moved: `textValues` is O (only `listBlocks`, `readCycles` call it). Mixed,
+   kept W with the reader named in its line: `ownsItem` (also `readBlockWhat`), `liveTwin` (also
+   two name-taken checks), `outboxCount` (also the device's count). `hasSettings`, `ownerTables`:
+   no caller outside tests. Docs: MOD-56's «Today», `door.ts`' head; the floors' «Now»: no row
+   counts a page's statements (`reads-baseline.json` does), nothing to move.*
    **3a — the rows and the lift, no read moved.** `rows.ts`, `whole.ts`, `door.ts`, `seed.ts`.
    Tests: `read/rows.db.test.ts` — each knob against a plain select of the same rows on the
    seed, one statement whatever the spec, another person's children never (DT-30);
