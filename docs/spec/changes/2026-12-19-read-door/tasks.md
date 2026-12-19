@@ -388,8 +388,16 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    synced, no console error; the water box drew from the worker (0 / 2 L), +250 drew 0,3 / 2 L and
    the voce «19:40 250 ml» (the ask 54 ms: write 43.7, read and draw 8.8), «Annulla» drew 0 / 2 L
    again (27.6 ms). The replay sample (`slice4/4-sample`, 128 s): 116 of 117 equal to
-   `q609-sample`, the export apart only in `timings`. **Not seen, said:** his S22's 20 taps, each
-   undone (Q-587 (a)'s ≤ 100 ms; the boss's job); the worker's statements counted in Node on
+   `q609-sample`, the export apart only in `timings`. **His S22, 19 Dec 19:50 (the boss):** the built app (:3310,
+   `slice4/pglite-app`, the preview account) through `adb reverse`, a new tab of his Chrome, 20 ×
+   (+250, «Annulla»), 20 of 20 back to 0 / 2 L, no error (`slice4/phone/taps.mjs` → `taps-2.json`):
+   tap → drawn, from the input's own `timeStamp` to the frame where the label changed: add median
+   88,8 ms (max 155,1; 13 of 20 ≤ 100), undo 94,7 (max 161,9; 10 of 20); the worker's own answer
+   add 65,8, revert 70,6. **Not comparable** to Q-598's 72,4 ms (0 of 20 over), which was
+   production over Wi-Fi with slice 9's script: here a local server through adb and another
+   clock start — so neither met nor missed; the same script on main's build is the next look,
+   and Q-613's narrow read (each tap reads the week again, 198 → 10 KB) the cut. **Not seen,
+   said:** the worker's statements counted in Node on
    PGlite (5), not inside the browser's worker; the row `page:/oggi/[[...day]]` (ms and KB over
    HTTP) not timed again — its statements fell by one on the empty account only; MOD-56's «Today»
    not touched.*
