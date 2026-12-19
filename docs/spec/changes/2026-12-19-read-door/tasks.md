@@ -241,6 +241,28 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    bar widths in the 14th digit (one session summed in another order, the same 146 kcal).
    `reads-baseline.json` unchanged (the empty account has no session). Not proven, said: Neon
    printing a set's clock in JSON as PGlite does (as 3c).*
+   *3e built 19 Dec (an Opus worker, no code; measured only): all six **held**, none moved, so
+   no knob grew (Q-571 (a)), no `equal-3e`, no `ask` check, no build, no replay. Measured on a
+   copy of his export (`slice3/pglite-3e`, `measure-3e.test.ts.txt` → `slice3/3e.json`; 18 Dec ·
+   14 Dec · 20 Nov, median of 20; each old body whole against a door version): five read groups
+   the database counts, the door brings every row. `readItemUses` (meal · session · trip, every
+   used id, 1 → 1): bytes 2.92–3.61×, +0.13–0.65 ms · `readEntryBand` (a meal's «time», a sleep's
+   «end», 2 → 2): 13.9–82.6×, +0.29–1.45 ms · `readIntakeDays` (28 days and all time, 1 → 1):
+   1.39–1.45×, but +0.31–0.53 ms (held for time, Q-607 (a)) · `readPreSessionUses` (1 → 1):
+   208.7× (218 B → 45 KB), and 25.3 → 3.5 ms (−21.7 to −22.0): the old join is slow, the door
+   faster — two numbers pull apart, held for bytes under Q-606 (a) · `readPackUses` (1 → 1;
+   a line's `formatId` and «only lines with a pack» tried as knobs, taken back): 31.9×, +5.3–5.7
+   ms. `readPantry`: his export holds **0** purchases and 0 counts, so it answers `[]` after one
+   statement either way (2 B), the door +0.38–0.43 ms: held by the rule. On a further copy with
+   120 purchases and 5 counts written on 15 of his foods (`pglite-3e-buy`, `buy-3e.test.ts.txt`,
+   `3e-pantry-bought.json`): 7 → 4 statements; with today's knobs 1.29–1.33× bytes, −0.18 to
+   +0.14 ms; with a `lines.items` knob (the meals' lines of the tracked foods only,
+   `3e-rows-knobs.diff`, taken back) 0.76×, −1.2 to −1.4 ms — Q-612 drafted (the worker's
+   report). Answers: 33 of 33 equal sorted on his data, 6 of 6 on the bought copy; unsorted only
+   the bands and the pantry (the groups come in the hash's order). `reads-baseline.json`,
+   `inventory.tsv` unchanged. Not proven, said: the door's ms on the bought copy, made by a
+   script, not by him; why the old `readPreSessionUses` join takes 25 ms (not opened: a plan
+   of the query, for a later slice outside the door).*
    **3a — the rows and the lift, no read moved.** `rows.ts`, `whole.ts`, `door.ts`, `seed.ts`.
    Tests: `read/rows.db.test.ts` — each knob against a plain select of the same rows on the
    seed, one statement whatever the spec, another person's children never (DT-30);
