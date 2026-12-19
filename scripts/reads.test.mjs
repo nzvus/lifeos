@@ -40,9 +40,9 @@ describe("reads.mjs, the inventory of every read… (MOD-56)", () => {
 
   it("finds what was opened by hand: a composition, a caller through an index, a read no one calls", () => {
     const by = Object.fromEntries(rows.map((r) => [r.name, r]));
-    // core/day/water-read.ts calls readClock and readSpans (acqua's slice 3)
+    // core/day/water-read.ts calls readClock and readDaysAnd (read-door slice 4; readSpans before it)
     expect(by.readWaterWeek.composes.split(" ")).toEqual(
-      expect.arrayContaining(["readClock", "readSpans"]),
+      expect.arrayContaining(["readClock", "readDaysAnd"]),
     );
     // the device's worker reaches it (packages/app/src/device/asks.ts)
     expect(by.readWaterWeek.current).toContain("worker");

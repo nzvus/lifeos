@@ -31,6 +31,7 @@ import { weightsOf, type WeightBook } from "../account/weights";
 import { useRuleOf, type UseRule } from "../catalog/disused";
 import { rackOf } from "../account/rack";
 import { entryRows } from "../read/rows";
+import type { Whole } from "../read/whole";
 import type { Rack } from "../engines/training/equipment";
 
 /** A day's rows leave out their owner: it is the reader, and its id on every row was transfer. */
@@ -162,6 +163,29 @@ export async function readDays(
   to: IsoDate,
   known?: ClockRead,
 ): Promise<DayRows[]> {
+  return (await readDaysAnd(db, owner, from, to, known)).days;
+}
+
+/** What `readDaysAnd` reads beside the days: rows of these types and states in another frame. */
+export type Also = {
+  types: readonly string[];
+  from: IsoDate;
+  to: IsoDate;
+  status: readonly EntryRow["status"][];
+};
+
+/**
+ * `readDays`, and in the same statement the entries `also` names, whole (slice 4: the water
+ * box's sleep pieces from before its week). A row of both is in both.
+ */
+export async function readDaysAnd(
+  db: Db,
+  owner: Owner,
+  from: IsoDate,
+  to: IsoDate,
+  known?: ClockRead,
+  also?: Also,
+): Promise<{ days: DayRows[]; also: EntryRow[] }> {
   // Every live entry of the days whole, with what hangs from it, in one statement (PAT-114,
   // slice 3d): live as before — not in the trash, nor its parent (a session's exercises).
   const [{ clock, roleBounds, timing }, { entries: rows }, userKinds] = await Promise.all(
@@ -172,11 +196,58 @@ export async function readDays(
         frame: { from, to },
         fields: [],
         columns: ["whole"],
+        ...(also
+          ? {
+              also: {
+                types: also.types,
+                frame: { from: also.from, to: also.to },
+                status: also.status,
+              },
+            }
+          : {}),
       }),
       readUserKinds(db, owner),
     ],
   );
-  const whole = rows.map((r) => r.whole);
+  const read = rows.map((r) => r.whole);
+  const alsoRows = also
+    ? read
+        .map((w) => w.entry)
+        .filter(
+          (e) =>
+            also.types.includes(e.kind) &&
+            also.status.includes(e.status) &&
+            e.day >= also.from &&
+            e.day <= also.to,
+        )
+    : [];
+  const whole = also
+    ? read.filter((w) => w.entry.day >= from && w.entry.day <= to)
+    : read;
+  return {
+    days: await daysOf(
+      db,
+      owner,
+      from,
+      to,
+      { clock, roleBounds, timing },
+      whole,
+      userKinds,
+    ),
+    also: alsoRows,
+  };
+}
+
+/** The days' rows out of their entries whole, with the names of their items. */
+async function daysOf(
+  db: Db,
+  owner: Owner,
+  from: IsoDate,
+  to: IsoDate,
+  { clock, roleBounds, timing }: ClockRead,
+  whole: Whole[],
+  userKinds: UserKindRow[],
+): Promise<DayRows[]> {
   // A planned whose day is over and was never done shows as his setting says (skipped by
   // default · da confermare · confermato): derived here, never stored (reframe §11, §14).
   const today = logicalDay(new Date(), clock);

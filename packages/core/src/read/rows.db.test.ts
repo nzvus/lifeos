@@ -83,7 +83,11 @@ async function plainRows(
     .where(
       and(
         eq(s.entries.userId, owner.id),
-        inArray(s.entries.kind, [...types, ...(spec.children ?? [])]),
+        inArray(s.entries.kind, [
+          ...types,
+          ...(spec.children ?? []),
+          ...(spec.also?.types ?? []),
+        ]),
       ),
     )
     .orderBy(asc(s.entries.day), asc(s.entries.startAt), asc(s.entries.id));
@@ -96,12 +100,21 @@ async function plainRows(
     (!only.top || e.parentId === null) &&
     (!only.started || e.startAt !== null) &&
     (!only.items || (e.itemId !== null && only.items.includes(e.itemId)));
+  const also = spec.also;
+  /** A row of the spec's `also`: its types and states in its own frame (slice 4). */
+  const alsoKept = (e: (typeof all)[number]) =>
+    !!also &&
+    also.types.includes(e.kind) &&
+    (!also.frame.from || e.day >= also.frame.from) &&
+    (!also.frame.to || e.day <= also.frame.to) &&
+    (!also.status || also.status.includes(e.status));
   const byId = new Map(mine.map((e) => [e.id, e]));
   const kept = all.filter(
     (e) =>
       e.deletedAt === null &&
       !(e.parentId && trashed.has(e.parentId)) &&
       (framed(e) ||
+        alsoKept(e) ||
         // a child of a row the frame keeps, whatever its own day or status
         ((spec.children ?? []).includes(e.kind) &&
           e.parentId !== null &&
@@ -384,6 +397,39 @@ describe("the door's rows by spec (PAT-114, DT-30)", () => {
         const seen = got.entries
           .flatMap((e) => [e.id, ...(e.lines ?? []).map((l) => l.id)])
           .filter((id) => id !== undefined);
+        expect(seen.every((id) => ids.has(id) && !other.has(id))).toBe(true);
+      }
+    }
+  });
+
+  it("a spec with `also` answers the plain selects of both frames, in one statement, his rows only (slice 4)", async () => {
+    const r = seeded(4);
+    for (let i = 0; i < 60; i++) {
+      const base = spec(r);
+      const from = addDays(FIRST, r.int(-10, SPAN));
+      const sp: RowSpec = {
+        ...base,
+        also: {
+          types: [r.pick(TYPES), ...some(r, TYPES)],
+          frame: r.pick([
+            { from, to: addDays(from, r.int(0, 12)) },
+            { from },
+            { to: from },
+          ]),
+          ...(r.next() < 0.7
+            ? { status: [r.pick(["done", "planned", "skipped"] as const)] }
+            : {}),
+        },
+      };
+      for (const [n, { owner, ids }] of people.entries()) {
+        statements = 0;
+        const got = await entryRows(db, owner, sp);
+        expect(statements, JSON.stringify(sp)).toBe(1);
+        expect(exact(got.entries), JSON.stringify(sp)).toEqual(
+          exact(await plainRows(db, owner, sp)),
+        );
+        const other = people[1 - n]!.ids;
+        const seen = got.entries.map((e) => e.id).filter((id) => id !== undefined);
         expect(seen.every((id) => ids.has(id) && !other.has(id))).toBe(true);
       }
     }

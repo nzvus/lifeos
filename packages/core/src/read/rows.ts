@@ -128,6 +128,13 @@ export type RowSpec<
   /** The types read; `"all"` every type (a day whole). */
   types: readonly string[] | "all";
   frame: { from?: IsoDate; to?: IsoDate } | { session: string };
+  /** Also the rows of these types, of these states, in this other frame (slice 4: the water
+   * box's sleep pieces, read from 8 days before its week, beside the week whole). */
+  also?: {
+    types: readonly string[];
+    frame: { from?: IsoDate; to?: IsoDate };
+    status?: readonly EntryRow["status"][];
+  };
   /** Types read by their parent: a row of these whose parent is a row the frame and `only`
    * keep, whatever its own day or status (a session's exercises). */
   children?: readonly string[];
@@ -298,25 +305,41 @@ export async function entryRows<
       only.started ? isNotNull(t.startAt) : undefined,
       only.items ? inArray(t.itemId, [...only.items]) : undefined,
     );
-  const where: (SQL | undefined)[] = [
-    ownedBy(entries, owner),
-    spec.children?.length
+  const also = spec.also;
+  /** The rows the spec keeps, and its `also`'s (a spec keeping every row keeps them already). */
+  const kept = (rows: SQL | undefined) =>
+    also && rows
       ? or(
-          framed(entries),
+          rows,
           and(
-            inArray(entries.kind, [...spec.children]),
-            inArray(
-              entries.parentId,
-              db
-                .select({ id: parent.id })
-                .from(parent)
-                .where(
-                  and(ownedBy(parent, owner), framed(parent), isNull(parent.deletedAt)),
-                ),
-            ),
+            inArray(entries.kind, [...also.types]),
+            also.frame.from ? gte(entries.day, also.frame.from) : undefined,
+            also.frame.to ? lte(entries.day, also.frame.to) : undefined,
+            also.status ? inArray(entries.status, [...also.status]) : undefined,
           ),
         )
-      : framed(entries),
+      : rows;
+  const where: (SQL | undefined)[] = [
+    ownedBy(entries, owner),
+    kept(
+      spec.children?.length
+        ? or(
+            framed(entries),
+            and(
+              inArray(entries.kind, [...spec.children]),
+              inArray(
+                entries.parentId,
+                db
+                  .select({ id: parent.id })
+                  .from(parent)
+                  .where(
+                    and(ownedBy(parent, owner), framed(parent), isNull(parent.deletedAt)),
+                  ),
+              ),
+            ),
+          )
+        : framed(entries),
+    ),
     live('"entries"'),
     lines?.needed
       ? sql`exists (select 1 from ${entryLines} where ${keptLines})`

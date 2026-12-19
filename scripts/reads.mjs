@@ -290,7 +290,11 @@ const GROUP = {
   readClock: ["O", "settings · clock, roles, weights, sex · own"],
   readUserKinds: ["O", "kinds · his own types · own"],
   readDay: ["C", "readDays for one day"],
-  readDays: ["F", "every type · every field, line, link, set · days from…to"],
+  readDays: ["C", "readDaysAnd's days, nothing beside"],
+  readDaysAnd: [
+    "F",
+    "every type · every field, line, link, set · days from…to; and some types' rows in another frame",
+  ],
   readDayTargets: [
     "C",
     "decisions + goals · the day's targets · one day (the week made first)",
@@ -299,7 +303,7 @@ const GROUP = {
   readRangeTargets: ["C", "decisions + goals · targets · each day from…to"],
   readWaterWeek: [
     "C",
-    "loadDays + readSpans + readClock · water_day · the week to a day, widened by the caller's frames",
+    "readDaysAnd (the week whole and the sleep pieces, one request) + readClock · water_day · the week to a day, widened by the caller's frames",
   ],
   readTargetsFor: ["C", "readDayTargets on a page that is not Oggi"],
   readSessions: ["F", "session · duration, children, sets · days from…to (energy)"],
