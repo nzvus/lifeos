@@ -44,7 +44,7 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    `--local` (phone unlocked, «Wireless debugging» on). **Not seen:** workers over CDP on his S22;
    Neon's driver and PGlite printing each column alike (one field differing in every row is a format:
    fixed in `canon`). The opened tab takes the store from his other tab (`hold.ts`) until that reloads.
-1. [ ] **decided (floors.md 5; memory replay-sample-per-slice, reads-by-text).** The baseline on
+1. [ ] **decided (floors.md 5; memory replay-sample-per-slice, reads-by-text).** *Half done 19 Dec: the full replay on main (5.001 pages, 3.511 s, 0 failed) and `sample.json` (116 pages, all 5.103 pairs) in `LIFEOS/review/2026-12-19/read-door/` (README.txt); left: the statements by text and the worker's water read counted.* The baseline on
    main, no code: the full replay on his newest export (`lifeos-2026-12-18.json`, loaded in a PGlite
    copy, the frozen clock and weather), once; `sample.py` → this step's `sample.json`; the statements
    of `/oggi`, both Elenco pages and Come valutiamo listed by text (a throwaway copy of
