@@ -12,12 +12,14 @@ import {
   and,
   eq,
   gte,
+  ilike,
   inArray,
   isNotNull,
   isNull,
   lte,
   or,
   sql,
+  type Column,
   type SQL,
 } from "drizzle-orm";
 import type { Db } from "../db/db";
@@ -95,7 +97,10 @@ export type Rows = {
  * session and what hangs from it), narrowed by `only`, carrying what is asked and no more
  * (Neon bills the bytes).
  */
-export type RowSpec = {
+export type RowSpec<
+  K extends keyof EntryRow = keyof EntryRow,
+  L extends keyof LineRow = keyof LineRow,
+> = {
   types: readonly string[];
   frame: { from?: IsoDate; to?: IsoDate } | { session: string };
   /** The entry's own numbers. */
@@ -109,8 +114,21 @@ export type RowSpec = {
     /** With a start: placed on the clock. */
     started?: boolean;
   };
+  /** The row's columns that leave the database; all when not said (the door's). */
+  columns?: readonly K[];
   /** Its lines, their snapshot's fields and their things' catalog numbers. */
-  lines?: { fields: readonly string[]; things?: readonly string[] };
+  lines?: {
+    fields: readonly string[];
+    things?: readonly string[];
+    /** The line's keys that leave the database; all when not said. */
+    columns?: readonly L[];
+    /** Only the lines whose name is like this (`ILIKE`, `%` any letters). */
+    named?: string;
+    /** Only the lines holding a field asked: in their snapshot, or their thing's. */
+    holding?: "values" | "things";
+    /** Only the entries with a line kept. */
+    needed?: boolean;
+  };
   sets?: boolean;
   /** The item's name, and whether a live entry of the day fulfils it (`composeDay`). */
   names?: boolean;
@@ -118,6 +136,12 @@ export type RowSpec = {
   /** His clock and his setting for a planned day that is over. */
   clock?: boolean;
 };
+
+/** A row with the columns asked, its lines with the keys asked (`RowSpec.columns`). */
+export type Narrow<K extends keyof EntryRow, L extends keyof LineRow> = Pick<
+  Omit<EntryRow, "lines"> & { lines: Pick<LineRow, L>[] },
+  K
+>;
 
 /** The frame's days; a session has no days of its own: its rows say them. */
 export function windowOf(frame: ReadFrame): Window | null {
@@ -151,12 +175,18 @@ export async function rowsOf(db: Db, owner: Owner, req: ReadRequest): Promise<Ro
   return { entries, ...settings! };
 }
 
-/** `RowSpec`'s rows, ordered by day, start, id; `settings` only when its clock is asked. */
-export async function entryRows(
+/**
+ * `RowSpec`'s rows, ordered by day, start, id; `settings` only when its clock is asked. Only the
+ * columns asked leave the database, and only the lines kept (Neon bills the bytes).
+ */
+export async function entryRows<
+  K extends keyof EntryRow = keyof EntryRow,
+  L extends keyof LineRow = keyof LineRow,
+>(
   db: Db,
   owner: Owner,
-  spec: RowSpec,
-): Promise<{ entries: EntryRow[]; settings: Omit<Rows, "entries"> | null }> {
+  spec: RowSpec<K, L>,
+): Promise<{ entries: Narrow<K, L>[]; settings: Omit<Rows, "entries"> | null }> {
   const numbers = (field: unknown, num: unknown) =>
     sql`coalesce(jsonb_object_agg(${field}, ${num}::text), '{}'::jsonb)`;
   const none = sql`'{}'::jsonb`;
@@ -164,6 +194,56 @@ export async function entryRows(
   const things = lines?.things ?? [];
   const f = spec.frame;
   const only = spec.only ?? {};
+  const own = (
+    fields: readonly string[],
+    column: typeof entryValues.num | typeof entryValues.text,
+  ) =>
+    fields.length === 0
+      ? none
+      : sql`(select ${numbers(entryValues.field, column)}
+        from ${entryValues}
+        where ${entryValues.entryId} = ${outer("id")} and ${ownedBy(entryValues, owner)}
+          and ${column} is not null
+          and ${inArray(entryValues.field, [...fields])})`;
+  const lineValues = sql`(select ${numbers(entryLineValues.field, entryLineValues.num)}
+    from ${entryLineValues}
+    where ${entryLineValues.lineId} = ${entryLines.id} and ${ownedBy(entryLineValues, owner)}
+      and ${inArray(entryLineValues.field, [...(lines?.fields ?? [])])})`;
+  const lineThings =
+    things.length === 0
+      ? none
+      : sql`(select ${numbers(catalogValues.field, catalogValues.num)}
+    from ${catalogValues}
+    where ${catalogValues.itemId} = ${entryLines.itemId}
+      and ${ownedBy(catalogValues, owner)} and ${catalogValues.num} is not null
+      and ${inArray(catalogValues.field, [...things])})`;
+  const LINE: Record<keyof LineRow, SQL> = {
+    id: sql`${entryLines.id}`,
+    name: sql`${entryLines.name}`,
+    itemId: sql`${entryLines.itemId}`,
+    quantity: sql`${entryLines.quantity}::text`,
+    unit: sql`${entryLines.unit}`,
+    values: lineValues,
+    things: lineThings,
+  };
+  const lineKeys = lines?.columns ?? (Object.keys(LINE) as (keyof LineRow)[]);
+  /** The lines kept of the entry the select is on. */
+  const keptLines = and(
+    sql`${entryLines.entryId} = ${outer("id")}`,
+    ownedBy(entryLines, owner),
+    lines?.named ? ilike(entryLines.name, lines.named) : undefined,
+    lines?.holding === "values"
+      ? sql`exists (select 1 from ${entryLineValues}
+        where ${entryLineValues.lineId} = ${entryLines.id} and ${ownedBy(entryLineValues, owner)}
+          and ${inArray(entryLineValues.field, [...lines.fields])})`
+      : undefined,
+    lines?.holding === "things"
+      ? sql`exists (select 1 from ${catalogValues}
+        where ${catalogValues.itemId} = ${entryLines.itemId}
+          and ${ownedBy(catalogValues, owner)} and ${catalogValues.num} is not null
+          and ${inArray(catalogValues.field, [...things])})`
+      : undefined,
+  );
   const where: (SQL | undefined)[] = [
     ownedBy(entries, owner),
     inArray(entries.kind, [...spec.types]),
@@ -177,78 +257,63 @@ export async function entryRows(
     only.top ? isNull(entries.parentId) : undefined,
     only.started ? isNotNull(entries.startAt) : undefined,
     live('"entries"'),
+    lines?.needed
+      ? sql`exists (select 1 from ${entryLines} where ${keptLines})`
+      : undefined,
   ];
-  const own = (
-    fields: readonly string[],
-    column: typeof entryValues.num | typeof entryValues.text,
-  ) =>
-    fields.length === 0
-      ? none
-      : sql`(select ${numbers(entryValues.field, column)}
-        from ${entryValues}
-        where ${entryValues.entryId} = ${outer("id")} and ${ownedBy(entryValues, owner)}
-          and ${column} is not null
-          and ${inArray(entryValues.field, [...fields])})`;
-  const query = db
-    .select({
-      id: entries.id,
-      kind: entries.kind,
-      day: entries.day,
-      status: entries.status,
-      startAt: entries.startAt,
-      endAt: entries.endAt,
-      confidence: sql<string>`${entries.confidence}::text`,
-      parentId: entries.parentId,
-      itemId: entries.itemId,
-      itemName: spec.names
-        ? sql<string | null>`(select ${catalogItems.name} from ${catalogItems}
+  const COLUMNS: Record<keyof EntryRow, SQL | Column> = {
+    id: entries.id,
+    kind: entries.kind,
+    day: entries.day,
+    status: entries.status,
+    startAt: entries.startAt,
+    endAt: entries.endAt,
+    confidence: sql<string>`${entries.confidence}::text`,
+    parentId: entries.parentId,
+    itemId: entries.itemId,
+    itemName: spec.names
+      ? sql<string | null>`(select ${catalogItems.name} from ${catalogItems}
         where ${catalogItems.id} = ${outer("item_id")} and ${ownedBy(catalogItems, owner)})`
-        : sql<string | null>`null`,
-      values: own(spec.fields, entryValues.num) as SQL<Record<string, string>>,
-      plain: own(spec.plain ?? [], entryValues.text) as SQL<Record<string, string>>,
-      lines: !lines
-        ? sql<LineRow[]>`'[]'::jsonb`
-        : sql<LineRow[]>`(select coalesce(jsonb_agg(jsonb_build_object(
-          'id', ${entryLines.id}, 'name', ${entryLines.name}, 'itemId', ${entryLines.itemId},
-          'quantity', ${entryLines.quantity}::text, 'unit', ${entryLines.unit},
-          'values', (select ${numbers(entryLineValues.field, entryLineValues.num)}
-            from ${entryLineValues}
-            where ${entryLineValues.lineId} = ${entryLines.id}
-              and ${ownedBy(entryLineValues, owner)}
-              and ${inArray(entryLineValues.field, [...lines.fields])}),
-          'things', ${
-            things.length === 0
-              ? none
-              : sql`(select ${numbers(catalogValues.field, catalogValues.num)}
-            from ${catalogValues}
-            where ${catalogValues.itemId} = ${entryLines.itemId}
-              and ${ownedBy(catalogValues, owner)} and ${catalogValues.num} is not null
-              and ${inArray(catalogValues.field, [...things])})`
-          }
-        ) order by ${entryLines.position}), '[]'::jsonb)
-        from ${entryLines}
-        where ${entryLines.entryId} = ${outer("id")} and ${ownedBy(entryLines, owner)})`,
-      sets: spec.sets
-        ? sql<SetRow[]>`(select coalesce(jsonb_agg(jsonb_build_object(
+      : sql<string | null>`null`,
+    values: own(spec.fields, entryValues.num),
+    plain: own(spec.plain ?? [], entryValues.text),
+    lines: !lines
+      ? sql`'[]'::jsonb`
+      : sql`(select coalesce(jsonb_agg(jsonb_build_object(${sql.join(
+          lineKeys.map((k) => sql`${sql.raw(`'${k}'`)}, ${LINE[k]}`),
+          sql`, `,
+        )}) order by ${entryLines.position}), '[]'::jsonb)
+        from ${entryLines} where ${keptLines})`,
+    sets: spec.sets
+      ? sql`(select coalesce(jsonb_agg(jsonb_build_object(
             'position', ${trainingSets.position}, 'side', ${trainingSets.side},
             'warmup', ${trainingSets.warmup}, 'done', ${trainingSets.done},
             'reps', ${trainingSets.reps}, 'loadKg', ${trainingSets.loadKg}::text
           ) order by ${trainingSets.position}), '[]'::jsonb)
           from ${trainingSets}
           where ${trainingSets.entryId} = ${outer("id")} and ${ownedBy(trainingSets, owner)})`
-        : sql<SetRow[]>`'[]'::jsonb`,
-      fulfilled: spec.fulfilled
-        ? sql<boolean>`exists (select 1 from ${entryLinks}
+      : sql`'[]'::jsonb`,
+    fulfilled: spec.fulfilled
+      ? sql<boolean>`exists (select 1 from ${entryLinks}
         join entries f on f.id = ${entryLinks.fromId} and f.user_id = ${entryLinks.userId}
         where ${entryLinks.toId} = ${outer("id")} and ${ownedBy(entryLinks, owner)}
           and ${entryLinks.relation} = 'fulfils' and ${live("f")} and f.day = ${outer("day")})`
-        : sql<boolean>`false`,
-      timeZone: spec.clock ? settings.timezone : sql<null>`null`,
-      boundaryMin: spec.clock ? settings.dayBoundaryMin : sql<null>`null`,
-      timing: spec.clock ? sql<unknown>`${settings.prefs} -> 'timing'` : sql<null>`null`,
-    })
+      : sql<boolean>`false`,
+  };
+  const keys = spec.columns ?? (Object.keys(COLUMNS) as (keyof EntryRow)[]);
+  const query = db
+    .select({
+      ...Object.fromEntries(keys.map((k) => [k, COLUMNS[k]])),
+      ...(spec.clock
+        ? {
+            timeZone: settings.timezone,
+            boundaryMin: settings.dayBoundaryMin,
+            timing: sql<unknown>`${settings.prefs} -> 'timing'`,
+          }
+        : {}),
+    } as Record<string, SQL>)
     .from(entries);
-  const rows = await (
+  const rows = (await (
     spec.clock
       ? query.leftJoin(
           settings,
@@ -257,10 +322,13 @@ export async function entryRows(
       : query
   )
     .where(and(...where))
-    .orderBy(entries.day, entries.startAt, entries.id);
-  const [first] = rows;
+    .orderBy(entries.day, entries.startAt, entries.id)) as Record<string, unknown>[];
+  const first = rows[0] as
+    { timeZone?: string; boundaryMin?: number; timing?: unknown } | undefined;
   return {
-    entries: rows.map(({ timeZone: _z, boundaryMin: _b, timing: _t, ...e }) => e),
+    entries: rows.map(
+      ({ timeZone: _z, boundaryMin: _b, timing: _t, ...e }) => e as Narrow<K, L>,
+    ),
     settings: spec.clock
       ? {
           // no settings row: the schema's own defaults, as `readClock` answers

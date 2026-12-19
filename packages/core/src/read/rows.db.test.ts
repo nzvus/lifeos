@@ -20,6 +20,31 @@ import { FIRST, SPAN, seedEntries } from "./seed";
 
 const TYPES = ["meal", "intake", "water", "weigh_in", "steps", "sleep", "nap"];
 const FIELDS = ["servings", "ml", "weightKg", "waistCm", "steps"];
+/** The keys a spec may narrow to (`RowSpec.columns`): `sets`, `itemName`, `fulfilled` are the
+ * door's, tested in `door.db.test.ts`. */
+const ENTRY_KEYS = [
+  "id",
+  "kind",
+  "day",
+  "status",
+  "startAt",
+  "endAt",
+  "confidence",
+  "parentId",
+  "itemId",
+  "values",
+  "plain",
+  "lines",
+] as const;
+const LINE_KEYS = [
+  "id",
+  "name",
+  "itemId",
+  "quantity",
+  "unit",
+  "values",
+  "things",
+] as const;
 
 /** The same rows by plain selects, one table at a time, as the old reads did. */
 async function plainRows(db: Db, owner: Owner, spec: RowSpec): Promise<EntryRow[]> {
@@ -72,7 +97,28 @@ async function plainRows(db: Db, owner: Owner, spec: RowSpec): Promise<EntryRow[
         fields.includes(r.field) && of(r) !== null ? [[r.field, of(r)!]] : [],
       ),
     );
-  return kept.map((e) => {
+  /** `ILIKE`: `%` any letters, case aside (the seed's names are ASCII). */
+  const like = (name: string, pattern: string) =>
+    new RegExp(
+      `^${pattern
+        .split("%")
+        .map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+        .join(".*")}$`,
+      "i",
+    ).test(name);
+  const L = spec.lines;
+  const keepLine = (l: (typeof lines)[number]) =>
+    (!L?.named || like(l.name, L.named)) &&
+    (L?.holding !== "values" ||
+      lineValues.some((v) => v.lineId === l.id && L.fields.includes(v.field))) &&
+    (L?.holding !== "things" ||
+      things.some(
+        (t) =>
+          t.itemId === l.itemId && t.num !== null && (L.things ?? []).includes(t.field),
+      ));
+  const pickKeys = <T extends object>(o: T, keys: readonly string[] | undefined) =>
+    keys ? (Object.fromEntries(keys.map((k) => [k, o[k as keyof T]])) as T) : o;
+  const full = kept.map((e) => {
     const own = values.filter((v) => v.entryId === e.id);
     return {
       id: e.id,
@@ -90,7 +136,7 @@ async function plainRows(db: Db, owner: Owner, spec: RowSpec): Promise<EntryRow[
       lines: !spec.lines
         ? []
         : lines
-            .filter((l) => l.entryId === e.id)
+            .filter((l) => l.entryId === e.id && keepLine(l))
             .map((l) => ({
               id: l.id,
               name: l.name,
@@ -112,6 +158,14 @@ async function plainRows(db: Db, owner: Owner, spec: RowSpec): Promise<EntryRow[
       fulfilled: false,
     };
   });
+  return full
+    .filter((e) => !L?.needed || e.lines.length > 0)
+    .map((e) =>
+      pickKeys(
+        { ...e, lines: e.lines.map((l) => pickKeys(l, L?.columns)) },
+        spec.columns,
+      ),
+    );
 }
 
 /** Numbers as values, not as their text: the database prints `350.0000` where JS has `350`. */
@@ -160,6 +214,9 @@ describe("the door's rows by spec (PAT-114, DT-30)", () => {
       frame: r.pick([{ from, to }, { from }, { to }, {}]),
       fields: some(r, FIELDS),
       plain: some(r, ["role", "label"]),
+      ...(r.next() < 0.4
+        ? { columns: [r.pick(ENTRY_KEYS), ...some(r, ENTRY_KEYS)] }
+        : {}),
       only: {
         ...(r.next() < 0.5
           ? { status: [r.pick(["done", "planned", "skipped"] as const)] }
@@ -172,6 +229,14 @@ describe("the door's rows by spec (PAT-114, DT-30)", () => {
             lines: {
               fields: some(r, ["kcal", "protein"]),
               things: some(r, ["creatine", "kcal"]),
+              ...(r.next() < 0.4 ? { columns: some(r, LINE_KEYS) } : {}),
+              ...(r.next() < 0.3
+                ? { named: r.pick(["%creatin%", "%riga%", "CREATINA", "riso"]) }
+                : {}),
+              ...(r.next() < 0.3
+                ? { holding: r.pick(["values", "things"] as const) }
+                : {}),
+              ...(r.next() < 0.3 ? { needed: true } : {}),
             },
           }
         : {}),
@@ -191,7 +256,10 @@ describe("the door's rows by spec (PAT-114, DT-30)", () => {
           exact(await plainRows(db, owner, sp)),
         );
         const other = people[1 - n]!.ids;
-        const seen = got.entries.flatMap((e) => [e.id, ...e.lines.map((l) => l.id)]);
+        // a narrowed row may leave its ids out: the ids it carries are his
+        const seen = got.entries
+          .flatMap((e) => [e.id, ...(e.lines ?? []).map((l) => l.id)])
+          .filter((id) => id !== undefined);
         expect(seen.every((id) => ids.has(id) && !other.has(id))).toBe(true);
       }
     }
