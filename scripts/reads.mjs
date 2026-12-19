@@ -363,6 +363,10 @@ const GROUP = {
   readSessionKeys: ["F", "session · routine and exercises · since a day"],
   readQualityEntries: ["F", "one type · one field (or none) · days from…to (coverage)"],
   readLoad: ["N", "the sync's snapshot of every row (DT-66), not a view's read"],
+  readHeld: [
+    "N",
+    "the device's rows, mark and outbox for the phone-tables check (Q-600 (a)), not a view's read",
+  ],
   readUses: ["F", "every main type · uses (time, thing) · days from…to"],
   readCreatineLines: ["F", "meal lines named creatine · grams · 28 days to a day"],
   readTrainingHistory: ["F", "exercises · sets, loads, reps · every past session"],

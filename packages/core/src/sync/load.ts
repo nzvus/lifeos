@@ -51,16 +51,25 @@ export async function readLoad(db: Db, owner: Owner): Promise<Load> {
         .select({ seq: sql<number | null>`max(${changes.seq})`.mapWith(Number) })
         .from(changes)
         .where(ownedBy(changes, owner));
-      const tables = {} as Record<string, unknown[]>;
-      for (const [name, table] of Object.entries(V2_TABLES)) {
-        const rows = (await t
-          .select()
-          .from(table)
-          .where(ownedBy(table, owner))) as Record<string, unknown>[];
-        tables[name] = rows.map(({ userId: _owner, ...r }) => r);
-      }
-      return { owner: who, mark: last?.seq ?? 0, tables: tables as unknown as V2Tables };
+      return { owner: who, mark: last?.seq ?? 0, tables: await ownerRows(t, owner) };
     },
     { isolationLevel: "repeatable read", accessMode: "read only" },
   );
+}
+
+/**
+ * Every row of the owner in the export's tables, without `userId`: what a first load sends and
+ * what a device holds (`outbox.ts` `readHeld`, the phone's tables against the server's, change
+ * `2026-12-19-read-door` slice 0). Run it inside a transaction for one snapshot.
+ */
+export async function ownerRows(db: Db, owner: Owner): Promise<V2Tables> {
+  const tables = {} as Record<string, unknown[]>;
+  for (const [name, table] of Object.entries(V2_TABLES)) {
+    const rows = (await db.select().from(table).where(ownedBy(table, owner))) as Record<
+      string,
+      unknown
+    >[];
+    tables[name] = rows.map(({ userId: _owner, ...r }) => r);
+  }
+  return tables as unknown as V2Tables;
 }
