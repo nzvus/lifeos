@@ -44,7 +44,7 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    `--local` (phone unlocked, «Wireless debugging» on). **Not seen:** workers over CDP on his S22;
    Neon's driver and PGlite printing each column alike (one field differing in every row is a format:
    fixed in `canon`). The opened tab takes the store from his other tab (`hold.ts`) until that reloads.
-1. [x] **decided (floors.md 5; memory replay-sample-per-slice, reads-by-text).** *Done 19 Dec: the full replay on main (5.001 pages, 3.511 s, 0 failed) and `sample.json` (116 pages, all 5.103 pairs); the four pages' statements by text (38 · 19 · 6 · 5, equal to `reads-baseline.json`) and the water read's 12 run on his data, 3 days of 3 (29c2b6e6; `LIFEOS/review/2026-12-19/read-door/` README.txt, `slice1/`).* The baseline on
+1. [x] **decided (floors.md 5; memory replay-sample-per-slice, reads-by-text).** *Done 19 Dec: the full replay on main (5.001 pages, 3.511 s, 0 failed) and `sample.json` (116 pages, all 5.103 pairs); the four pages' statements by text (38 · 19 · 6 · 5, equal to `reads-baseline.json`) and the water read's 12 run on his data, 3 days of 3 (29c2b6e6; `LIFEOS/review/2026-12-19/read-door/` README.txt, `slice1/`).* Places: (a)–(d) none (no code). The baseline on
    main, no code: the full replay on his newest export (`lifeos-2026-12-18.json`, loaded in a PGlite
    copy, the frozen clock and weather), once; `sample.py` → this step's `sample.json`; the statements
    of `/oggi`, both Elenco pages and Come valutiamo listed by text (a throwaway copy of
@@ -121,6 +121,15 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    lowered to the number it prints, same commit (it only shrinks); `node scripts/reads.mjs
    docs/spec/changes/2026-12-19-read-door/inventory.tsv` (lines moved), `reads.test.mjs`,
    `check.py`, `npx tsc`, `next build` once (core is in client bundles).
+   *3a built 19 Dec (run 16, Opus): `entryRows(db, owner, spec)` in `rows.ts`, `rowsOf` its door
+   spec (door's 9 tests untouched, green); the knobs 3b reads only — `types`, open-ended `frame`,
+   `fields`, `plain`, `only {status, top, started}`, `lines {fields, things}`, `sets`, `names`,
+   `fulfilled`, `clock`; `endAt`, `confidence` always, a line's `unit`. Left to the sub-slice that
+   reads them (Q-571 (a): the rows grow by what a moved read reads): sets `"all"`, `children`,
+   `only.items`, `parent`, `whole` (`whole.ts`). Limit 1 lifted (`oneReadingADay`, `door.ts`).
+   `seed.ts` (`seedEntries`); both tests in one file, `rows.db.test.ts` (60 specs × 2 people
+   against plain selects, 1 statement each, DT-30; steps a day = `readNumberFields`, 20 frames),
+   seen red with `started` and the lift taken out, then green, 11 of 11.*
    **3a — the rows and the lift, no read moved.** `rows.ts`, `whole.ts`, `door.ts`, `seed.ts`.
    Tests: `read/rows.db.test.ts` — each knob against a plain select of the same rows on the
    seed, one statement whatever the spec, another person's children never (DT-30);

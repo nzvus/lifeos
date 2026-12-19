@@ -5,10 +5,10 @@
  * and the previsti apart (VIS-22), its parts where it adds up (MOD-61), and the frame's coverage
  * (MOD-41). The maths is the E2 engine's (`engines/metrics/metric.ts`, DT-12): its buckets, its
  * aggregates, its unknown days (DT-03). Numbers are exact decimals, unrounded (DT-10).
- * No place calls it yet (slice 2 of change 2026-12-19-read-door); it grows by what each slice
- * reads (Q-571 (a)), so four limits are left on purpose:
- * shortcut: a running total's readings (steps, BD-40) are summed like any number; `totalByDay`
- *   moves in with `readNumberFields` (slice 3).
+ * Built alone (slice 2 of change 2026-12-19-read-door); the old reads take its rows first
+ * (`entryRows`, slice 3, Q-604 (a)). It grows by what each slice reads (Q-571 (a)): a running
+ * total's readings (steps, BD-40) give a day one reading, as `totalByDay` picks it (slice 3a);
+ * three limits are left on purpose:
  * shortcut: a planned meal `leftOut` of the plan is still a previsto; with `dayFood` (slice 5).
  * shortcut: an entry's hour is its start's, a night's too (`kind.anchor`); with the hours (slice 6).
  * shortcut: numbers only — no yes / no or choice field, no relation tag (DT-12); when one is read.
@@ -30,10 +30,12 @@ import {
   type Over,
   type Window,
 } from "../engines/time";
+import { totalByDay } from "../engines/signals/level";
 import { pairSides } from "../engines/training/sides";
 import { pastState } from "../entries/timing";
 import { lineTotals } from "../food/totals";
 import type { Owner } from "../identity/owner";
+import { kindRegistry } from "../kinds";
 import { requestSchema, type ReadRequest } from "./request";
 import { rowsOf, SET_FIELDS, windowOf, type EntryRow, type Rows } from "./rows";
 
@@ -121,8 +123,44 @@ export function answerOf(
   };
 }
 
-function atomsOf({ entries, clock, pastPlanned }: Rows, now: Date): Atom[] {
+/**
+ * A running total's readings (steps, BD-40) are one number a day, never their sum: of a type's
+ * done readings of a day, the one `totalByDay` picks keeps the field (`readNumberFields`' rule).
+ */
+function oneReadingADay(entries: readonly EntryRow[], status: (e: EntryRow) => string) {
+  const kinds = kindRegistry();
+  const out = new Map(entries.map((e) => [e.id, e]));
+  for (const kind of new Set(entries.map((e) => e.kind))) {
+    if (!kinds.has(kind)) continue;
+    for (const { key } of kinds.get(kind).fields.filter((f) => f.running)) {
+      const read = entries.flatMap((e) =>
+        e.kind === kind && status(e) === "done" && e.values[key] !== undefined
+          ? [
+              {
+                day: e.day,
+                n: Number(e.values[key]),
+                at: e.startAt?.getTime() ?? null,
+                e,
+              },
+            ]
+          : [],
+      );
+      const kept = new Set(totalByDay(read).map((r) => r.e.id));
+      for (const { e } of read)
+        if (!kept.has(e.id)) {
+          const { [key]: _gone, ...values } = out.get(e.id)!.values;
+          out.set(e.id, { ...out.get(e.id)!, values });
+        }
+    }
+  }
+  return entries.map((e) => out.get(e.id)!);
+}
+
+function atomsOf({ entries: read, clock, pastPlanned }: Rows, now: Date): Atom[] {
   const today = logicalDay(now, clock);
+  const entries = oneReadingADay(read, (e) =>
+    pastState(e.status, e.day, today, pastPlanned),
+  );
   return entries.flatMap((entry) => {
     // a planned a live entry fulfils leaves the day: the day shows what happened (`composeDay`)
     if (entry.fulfilled && entry.status === "planned") return [];

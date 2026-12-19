@@ -1,0 +1,227 @@
+/**
+ * The door's rows by spec (PAT-114, MOD-56, DT-30, DT-10; change 2026-12-19-read-door, slice 3a):
+ * on random voci of two people, each `RowSpec` answers what plain selects of the same tables
+ * give, in one statement whatever it asks, and never another person's row; and a running total
+ * (steps, BD-40) gives the door one reading a day, as `readNumberFields` reads it.
+ */
+import Big from "big.js";
+import { and, asc, eq, inArray } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import type { Db } from "../db/db";
+import * as s from "../db/schema";
+import { createTestDb, createTestUser } from "../db/test-db";
+import { addDays, daysOf, type IsoDate } from "../engines/time";
+import { readNumberFields } from "../goals/read";
+import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
+import { seeded, type Seeded } from "../verbs/property";
+import { ask } from "./door";
+import { entryRows, type EntryRow, type RowSpec } from "./rows";
+import { FIRST, SPAN, seedEntries } from "./seed";
+
+const TYPES = ["meal", "intake", "water", "weigh_in", "steps", "sleep", "nap"];
+const FIELDS = ["servings", "ml", "weightKg", "waistCm", "steps"];
+
+/** The same rows by plain selects, one table at a time, as the old reads did. */
+async function plainRows(db: Db, owner: Owner, spec: RowSpec): Promise<EntryRow[]> {
+  const f = spec.frame as { from?: IsoDate; to?: IsoDate };
+  const only = spec.only ?? {};
+  const all = await db
+    .select()
+    .from(s.entries)
+    .where(and(eq(s.entries.userId, owner.id), inArray(s.entries.kind, [...spec.types])))
+    .orderBy(asc(s.entries.day), asc(s.entries.startAt), asc(s.entries.id));
+  const trashed = new Set(
+    (await db.select().from(s.entries).where(eq(s.entries.userId, owner.id)))
+      .filter((e) => e.deletedAt !== null)
+      .map((e) => e.id),
+  );
+  const kept = all.filter(
+    (e) =>
+      e.deletedAt === null &&
+      !(e.parentId && trashed.has(e.parentId)) &&
+      (!f.from || e.day >= f.from) &&
+      (!f.to || e.day <= f.to) &&
+      (!only.status || only.status.includes(e.status)) &&
+      (!only.top || e.parentId === null) &&
+      (!only.started || e.startAt !== null),
+  );
+  const values = await db
+    .select()
+    .from(s.entryValues)
+    .where(eq(s.entryValues.userId, owner.id));
+  const lines = await db
+    .select()
+    .from(s.entryLines)
+    .where(eq(s.entryLines.userId, owner.id))
+    .orderBy(asc(s.entryLines.position));
+  const lineValues = await db
+    .select()
+    .from(s.entryLineValues)
+    .where(eq(s.entryLineValues.userId, owner.id));
+  const things = await db
+    .select()
+    .from(s.catalogValues)
+    .where(eq(s.catalogValues.userId, owner.id));
+  const pick = <T extends { field: string }>(
+    rows: T[],
+    fields: readonly string[],
+    of: (r: T) => string | null,
+  ) =>
+    Object.fromEntries(
+      rows.flatMap((r) =>
+        fields.includes(r.field) && of(r) !== null ? [[r.field, of(r)!]] : [],
+      ),
+    );
+  return kept.map((e) => {
+    const own = values.filter((v) => v.entryId === e.id);
+    return {
+      id: e.id,
+      kind: e.kind,
+      day: e.day,
+      status: e.status,
+      startAt: e.startAt,
+      endAt: e.endAt,
+      confidence: e.confidence,
+      parentId: e.parentId,
+      itemId: e.itemId,
+      itemName: null,
+      values: pick(own, spec.fields, (v) => v.num),
+      plain: pick(own, spec.plain ?? [], (v) => v.text),
+      lines: !spec.lines
+        ? []
+        : lines
+            .filter((l) => l.entryId === e.id)
+            .map((l) => ({
+              id: l.id,
+              name: l.name,
+              itemId: l.itemId,
+              quantity: l.quantity,
+              unit: l.unit,
+              values: pick(
+                lineValues.filter((v) => v.lineId === l.id),
+                spec.lines!.fields,
+                (v) => v.num,
+              ),
+              things: pick(
+                things.filter((t) => t.itemId === l.itemId),
+                spec.lines!.things ?? [],
+                (t) => t.num,
+              ),
+            })),
+      sets: [],
+      fulfilled: false,
+    };
+  });
+}
+
+/** Numbers as values, not as their text: the database prints `350.0000` where JS has `350`. */
+const exact = (rows: EntryRow[]) =>
+  JSON.parse(
+    JSON.stringify(rows, (_k, v: unknown) =>
+      typeof v === "string" && /^-?\d+(\.\d+)?$/.test(v) ? new Big(v).toString() : v,
+    ),
+  ) as unknown;
+
+describe("the door's rows by spec (PAT-114, DT-30)", () => {
+  let db: Db;
+  let statements = 0;
+  let close: () => Promise<void>;
+  const people: { owner: Owner; ids: Set<string> }[] = [];
+
+  beforeAll(async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-21T11:00:00Z") });
+    const t = await createTestDb({ reads: "plain" });
+    db = t.db as never as Db;
+    close = t.close;
+    const query = t.client.query.bind(t.client);
+    t.client.query = ((...args: Parameters<typeof query>) => {
+      statements += 1;
+      return query(...args);
+    }) as typeof t.client.query;
+    for (const [email, n] of [
+      ["a@example.invalid", 31],
+      ["b@example.invalid", 7],
+    ] as const) {
+      const owner = ownerFromVerifiedSession(await createTestUser(db as never, email));
+      people.push({ owner, ids: await seedEntries(db, owner, seeded(n), 160) });
+    }
+  }, 120_000);
+  afterAll(async () => {
+    vi.useRealTimers();
+    await close();
+  });
+
+  const some = <T>(r: Seeded, xs: readonly T[]) => xs.filter(() => r.next() < 0.4);
+  function spec(r: Seeded): RowSpec {
+    const from = addDays(FIRST, r.int(-2, SPAN));
+    const to = addDays(from, r.int(0, 20));
+    return {
+      types: [r.pick(TYPES), ...some(r, TYPES)],
+      frame: r.pick([{ from, to }, { from }, { to }, {}]),
+      fields: some(r, FIELDS),
+      plain: some(r, ["role", "label"]),
+      only: {
+        ...(r.next() < 0.5
+          ? { status: [r.pick(["done", "planned", "skipped"] as const)] }
+          : {}),
+        ...(r.next() < 0.3 ? { top: true } : {}),
+        ...(r.next() < 0.3 ? { started: true } : {}),
+      },
+      ...(r.next() < 0.6
+        ? {
+            lines: {
+              fields: some(r, ["kcal", "protein"]),
+              things: some(r, ["creatine", "kcal"]),
+            },
+          }
+        : {}),
+    };
+  }
+
+  it("each spec answers the plain selects, in one statement, his rows only", async () => {
+    const r = seeded(3);
+    for (let i = 0; i < 60; i++) {
+      const sp = spec(r);
+      for (const [n, { owner, ids }] of people.entries()) {
+        statements = 0;
+        const got = await entryRows(db, owner, sp);
+        expect(statements, JSON.stringify(sp)).toBe(1);
+        expect(got.settings).toBeNull();
+        expect(exact(got.entries), JSON.stringify(sp)).toEqual(
+          exact(await plainRows(db, owner, sp)),
+        );
+        const other = people[1 - n]!.ids;
+        const seen = got.entries.flatMap((e) => [e.id, ...e.lines.map((l) => l.id)]);
+        expect(seen.every((id) => ids.has(id) && !other.has(id))).toBe(true);
+      }
+    }
+  });
+
+  it("a running total gives the door one reading a day, as readNumberFields (BD-40)", async () => {
+    const r = seeded(9);
+    for (let i = 0; i < 20; i++) {
+      const from = addDays(FIRST, r.int(-2, SPAN - 5));
+      const to = addDays(from, r.int(0, 15));
+      const { owner } = r.pick(people);
+      const answer = await ask(db, owner, {
+        types: ["steps"],
+        fields: ["steps"],
+        frame: { from, to },
+        per: "day",
+        aggregate: { type: "sum" },
+      });
+      if (!answer.ok) throw new Error(answer.detail);
+      const old = (await readNumberFields(db, owner, "steps", ["steps"], from, to))[
+        "steps"
+      ]!;
+      const byDay = new Map(old.map((x) => [x.day, x.n]));
+      expect(old.length).toBe(byDay.size);
+      const points = answer.measures[0]!.points;
+      expect(points.map((p) => p.window.from)).toEqual(daysOf({ from, to }));
+      for (const p of points)
+        expect(p.done.known ? Number(p.done.value) : null).toEqual(
+          byDay.get(p.window.from) ?? null,
+        );
+    }
+  });
+});

@@ -4,12 +4,26 @@
  * reads it (`day/read.ts`), carrying as JSON what hangs from it and the request names: its own
  * numbers, its lines with their snapshot, its sets, whether a live entry fulfils it, and the
  * clock that says what today is. Every table is `ownedBy` the owner, children included (DT-30).
- * Numbers leave the database as its own text: exact (DT-10).
+ * Numbers leave the database as its own text: exact (DT-10). `entryRows` is the statement, its
+ * knobs (`RowSpec`) grown only by what a read moved through it reads (Q-571 (a); slice 3);
+ * `rowsOf` is the door's own spec of it.
  */
-import { and, eq, gte, inArray, lte, or, sql } from "drizzle-orm";
+import {
+  and,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lte,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 import type { Db } from "../db/db";
 import {
   catalogItems,
+  catalogValues,
   entries,
   entryLines,
   entryLineValues,
@@ -35,8 +49,11 @@ export type LineRow = {
   name: string;
   itemId: string | null;
   quantity: string;
+  unit: string;
   /** The snapshot per 100 (ADR-0007), the fields asked only. */
   values: Record<string, string>;
+  /** Its thing's own numbers in the catalog (`RowSpec.lines.things`), the fields asked only. */
+  things: Record<string, string>;
 };
 export type SetRow = {
   position: number;
@@ -52,11 +69,16 @@ export type EntryRow = {
   day: IsoDate;
   status: "planned" | "done" | "skipped";
   startAt: Date | null;
+  endAt: Date | null;
+  /** 1 is measured; under 1 an estimate (MOD-41). */
+  confidence: string;
   parentId: string | null;
   itemId: string | null;
   itemName: string | null;
-  /** Its own numbers: the fields asked, and `servings`. */
+  /** Its own numbers: the fields asked (the door asks `servings` too). */
   values: Record<string, string>;
+  /** Its own words: the fields asked that hold text (a meal's `role`). */
+  plain: Record<string, string>;
   lines: LineRow[];
   sets: SetRow[];
   /** A live entry of its day fulfils it: the day shows that one (`composeDay`). */
@@ -66,6 +88,35 @@ export type Rows = {
   entries: EntryRow[];
   clock: DayClock;
   pastPlanned: PastPlanned;
+};
+
+/**
+ * What one statement reads: entries of `types` live in `frame` (days, either end open; or a
+ * session and what hangs from it), narrowed by `only`, carrying what is asked and no more
+ * (Neon bills the bytes).
+ */
+export type RowSpec = {
+  types: readonly string[];
+  frame: { from?: IsoDate; to?: IsoDate } | { session: string };
+  /** The entry's own numbers. */
+  fields: readonly string[];
+  /** The entry's own words. */
+  plain?: readonly string[];
+  only?: {
+    status?: readonly EntryRow["status"][];
+    /** No parent: a voce of the day, never an exercise of a session. */
+    top?: boolean;
+    /** With a start: placed on the clock. */
+    started?: boolean;
+  };
+  /** Its lines, their snapshot's fields and their things' catalog numbers. */
+  lines?: { fields: readonly string[]; things?: readonly string[] };
+  sets?: boolean;
+  /** The item's name, and whether a live entry of the day fulfils it (`composeDay`). */
+  names?: boolean;
+  fulfilled?: boolean;
+  /** His clock and his setting for a planned day that is over. */
+  clock?: boolean;
 };
 
 /** The frame's days; a session has no days of its own: its rows say them. */
@@ -84,45 +135,100 @@ const live = (e: string) =>
   );
 
 export async function rowsOf(db: Db, owner: Owner, req: ReadRequest): Promise<Rows> {
-  const w = windowOf(req.frame);
-  const numbers = (field: unknown, num: unknown) =>
-    sql`coalesce(jsonb_object_agg(${field}, ${num}::text), '{}'::jsonb)`;
   const lineFields = req.fields.filter((f) => !SET_FIELDS.includes(f as never));
-  const wantsSets = lineFields.length < req.fields.length;
   // a count reads no line, unless it is cut per thing: a line's thing is its ingredient
   const wantsLines = lineFields.length > 0 || req.per === "thing";
-  const rows = await db
+  const { entries, settings } = await entryRows(db, owner, {
+    types: req.types,
+    frame: "session" in req.frame ? req.frame : windowOf(req.frame)!,
+    fields: [...lineFields, "servings"],
+    ...(wantsLines ? { lines: { fields: lineFields } } : {}),
+    sets: lineFields.length < req.fields.length,
+    names: true,
+    fulfilled: true,
+    clock: true,
+  });
+  return { entries, ...settings! };
+}
+
+/** `RowSpec`'s rows, ordered by day, start, id; `settings` only when its clock is asked. */
+export async function entryRows(
+  db: Db,
+  owner: Owner,
+  spec: RowSpec,
+): Promise<{ entries: EntryRow[]; settings: Omit<Rows, "entries"> | null }> {
+  const numbers = (field: unknown, num: unknown) =>
+    sql`coalesce(jsonb_object_agg(${field}, ${num}::text), '{}'::jsonb)`;
+  const none = sql`'{}'::jsonb`;
+  const lines = spec.lines;
+  const things = lines?.things ?? [];
+  const f = spec.frame;
+  const only = spec.only ?? {};
+  const where: (SQL | undefined)[] = [
+    ownedBy(entries, owner),
+    inArray(entries.kind, [...spec.types]),
+    "session" in f
+      ? or(eq(entries.id, f.session), eq(entries.parentId, f.session))
+      : and(
+          f.from ? gte(entries.day, f.from) : undefined,
+          f.to ? lte(entries.day, f.to) : undefined,
+        ),
+    only.status ? inArray(entries.status, [...only.status]) : undefined,
+    only.top ? isNull(entries.parentId) : undefined,
+    only.started ? isNotNull(entries.startAt) : undefined,
+    live('"entries"'),
+  ];
+  const own = (
+    fields: readonly string[],
+    column: typeof entryValues.num | typeof entryValues.text,
+  ) =>
+    fields.length === 0
+      ? none
+      : sql`(select ${numbers(entryValues.field, column)}
+        from ${entryValues}
+        where ${entryValues.entryId} = ${outer("id")} and ${ownedBy(entryValues, owner)}
+          and ${column} is not null
+          and ${inArray(entryValues.field, [...fields])})`;
+  const query = db
     .select({
       id: entries.id,
       kind: entries.kind,
       day: entries.day,
       status: entries.status,
       startAt: entries.startAt,
+      endAt: entries.endAt,
+      confidence: sql<string>`${entries.confidence}::text`,
       parentId: entries.parentId,
       itemId: entries.itemId,
-      itemName: sql<string | null>`(select ${catalogItems.name} from ${catalogItems}
-        where ${catalogItems.id} = ${outer("item_id")} and ${ownedBy(catalogItems, owner)})`,
-      values: sql<
-        Record<string, string>
-      >`(select ${numbers(entryValues.field, entryValues.num)}
-        from ${entryValues}
-        where ${entryValues.entryId} = ${outer("id")} and ${ownedBy(entryValues, owner)}
-          and ${entryValues.num} is not null
-          and ${inArray(entryValues.field, [...lineFields, "servings"])})`,
-      lines: !wantsLines
+      itemName: spec.names
+        ? sql<string | null>`(select ${catalogItems.name} from ${catalogItems}
+        where ${catalogItems.id} = ${outer("item_id")} and ${ownedBy(catalogItems, owner)})`
+        : sql<string | null>`null`,
+      values: own(spec.fields, entryValues.num) as SQL<Record<string, string>>,
+      plain: own(spec.plain ?? [], entryValues.text) as SQL<Record<string, string>>,
+      lines: !lines
         ? sql<LineRow[]>`'[]'::jsonb`
         : sql<LineRow[]>`(select coalesce(jsonb_agg(jsonb_build_object(
           'id', ${entryLines.id}, 'name', ${entryLines.name}, 'itemId', ${entryLines.itemId},
-          'quantity', ${entryLines.quantity}::text,
+          'quantity', ${entryLines.quantity}::text, 'unit', ${entryLines.unit},
           'values', (select ${numbers(entryLineValues.field, entryLineValues.num)}
             from ${entryLineValues}
             where ${entryLineValues.lineId} = ${entryLines.id}
               and ${ownedBy(entryLineValues, owner)}
-              and ${inArray(entryLineValues.field, lineFields)})
+              and ${inArray(entryLineValues.field, [...lines.fields])}),
+          'things', ${
+            things.length === 0
+              ? none
+              : sql`(select ${numbers(catalogValues.field, catalogValues.num)}
+            from ${catalogValues}
+            where ${catalogValues.itemId} = ${entryLines.itemId}
+              and ${ownedBy(catalogValues, owner)} and ${catalogValues.num} is not null
+              and ${inArray(catalogValues.field, [...things])})`
+          }
         ) order by ${entryLines.position}), '[]'::jsonb)
         from ${entryLines}
         where ${entryLines.entryId} = ${outer("id")} and ${ownedBy(entryLines, owner)})`,
-      sets: wantsSets
+      sets: spec.sets
         ? sql<SetRow[]>`(select coalesce(jsonb_agg(jsonb_build_object(
             'position', ${trainingSets.position}, 'side', ${trainingSets.side},
             'warmup', ${trainingSets.warmup}, 'done', ${trainingSets.done},
@@ -131,38 +237,40 @@ export async function rowsOf(db: Db, owner: Owner, req: ReadRequest): Promise<Ro
           from ${trainingSets}
           where ${trainingSets.entryId} = ${outer("id")} and ${ownedBy(trainingSets, owner)})`
         : sql<SetRow[]>`'[]'::jsonb`,
-      fulfilled: sql<boolean>`exists (select 1 from ${entryLinks}
+      fulfilled: spec.fulfilled
+        ? sql<boolean>`exists (select 1 from ${entryLinks}
         join entries f on f.id = ${entryLinks.fromId} and f.user_id = ${entryLinks.userId}
         where ${entryLinks.toId} = ${outer("id")} and ${ownedBy(entryLinks, owner)}
-          and ${entryLinks.relation} = 'fulfils' and ${live("f")} and f.day = ${outer("day")})`,
-      timeZone: settings.timezone,
-      boundaryMin: settings.dayBoundaryMin,
-      timing: sql<unknown>`${settings.prefs} -> 'timing'`,
+          and ${entryLinks.relation} = 'fulfils' and ${live("f")} and f.day = ${outer("day")})`
+        : sql<boolean>`false`,
+      timeZone: spec.clock ? settings.timezone : sql<null>`null`,
+      boundaryMin: spec.clock ? settings.dayBoundaryMin : sql<null>`null`,
+      timing: spec.clock ? sql<unknown>`${settings.prefs} -> 'timing'` : sql<null>`null`,
     })
-    .from(entries)
-    .leftJoin(
-      settings,
-      and(eq(settings.userId, entries.userId), ownedBy(settings, owner)),
-    )
-    .where(
-      and(
-        ownedBy(entries, owner),
-        inArray(entries.kind, req.types),
-        "session" in req.frame
-          ? or(eq(entries.id, req.frame.session), eq(entries.parentId, req.frame.session))
-          : and(gte(entries.day, w!.from), lte(entries.day, w!.to)),
-        live('"entries"'),
-      ),
-    )
+    .from(entries);
+  const rows = await (
+    spec.clock
+      ? query.leftJoin(
+          settings,
+          and(eq(settings.userId, entries.userId), ownedBy(settings, owner)),
+        )
+      : query
+  )
+    .where(and(...where))
     .orderBy(entries.day, entries.startAt, entries.id);
   const [first] = rows;
   return {
     entries: rows.map(({ timeZone: _z, boundaryMin: _b, timing: _t, ...e }) => e),
-    // no settings row: the schema's own defaults, as `readClock` answers
-    clock: {
-      timeZone: first?.timeZone ?? (settings.timezone.default as string),
-      boundaryMin: first?.boundaryMin ?? (settings.dayBoundaryMin.default as number),
-    },
-    pastPlanned: timingOf({ timing: first?.timing }).pastPlanned,
+    settings: spec.clock
+      ? {
+          // no settings row: the schema's own defaults, as `readClock` answers
+          clock: {
+            timeZone: first?.timeZone ?? (settings.timezone.default as string),
+            boundaryMin:
+              first?.boundaryMin ?? (settings.dayBoundaryMin.default as number),
+          },
+          pastPlanned: timingOf({ timing: first?.timing }).pastPlanned,
+        }
+      : null,
   };
 }
