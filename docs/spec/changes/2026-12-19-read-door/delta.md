@@ -41,11 +41,12 @@ reads it covers in this step. The rest holds under every option.
   change 2026-12-19-read-door] — Today: built for views from a request (`core/engines/view`, slices
   1–3a of #371); the reading is each page's own — 103 `read…` functions (`scripts/reads.mjs`, 19 Dec:
   F 27 a field over a frame, O 35 a thing's own rows, C 28 composing others, N 13 not reads); the door
-  built (slice 2, PAT-114); its rows taken, 19 Dec, by 6 of the 20 F reads of Q-602 (a)
+  built (slice 2, PAT-114); its rows taken, 19 Dec, by 7 of the 20 F reads of Q-602 (a)
   (`readNumberFields` with `readNumbers`, `readSpans`, `readQualityEntries`, `readCreatineLines`,
-  `readWeekWork`, `readDays` whole: `read/whole.ts`, 10 → 4 statements) and by `doneWithValues`, `readMeals`, `weekCostsReader`'s select; 7 held, each
-  kept hand-made (`readRoleKcal`, `readCreatineDoses`, `readUses`, `readSessions`,
-  `readTrainingHistory`, `readExerciseLog`, `readRoutineSessions`; Q-606 (a), Q-607 (a), Q-609);
+  `readWeekWork`, `readDays` whole: `read/whole.ts`, 10 → 4 statements; `readSessions`, 4 → 1,
+  its sets in the session's order, Q-609 (a)) and by `doneWithValues`, `readMeals`,
+  `weekCostsReader`'s select; 6 held, each kept hand-made (`readRoleKcal`, `readCreatineDoses`,
+  `readUses`, `readTrainingHistory`, `readExerciseLog`, `readRoutineSessions`; Q-606 (a), Q-607 (a));
   the lint guard not built.
 - **DT-12** (domains/data.md §2, Z2) Buckets: per day, ISO week (clipped to the window), month, whole
   window. Filters: status (done; with planned = the day with the plan), catalog object, relation

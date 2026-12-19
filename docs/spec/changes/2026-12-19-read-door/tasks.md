@@ -211,6 +211,36 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    30 Nov is Q-608; the export apart only in `timings`. Not proven, said: Neon printing a
    timestamp in JSON as PGlite does (as 3c), a value's order by field under Neon's collation (no
    caller reads it), the worker opening on the built app.*
+   *Q-609 built 19 Dec (an Opus worker, 6a0f9abe; his «yc», (a)): `readSessions` through the
+   door (`children`, sets by key, `things` pattern · kind, `createdAt`), its exercises by
+   `placed` (`training/history.ts`: the stored place, else the order added, ties by id — the rule
+   `readTrainingHistory` now calls too), its sets by place. Measured on a copy of his export
+   (`slice3/pglite-q609`, `measure-q609.test.ts.txt`, 28 days to 18 Dec · 14 Dec · 20 Nov,
+   median of 20): statements 4 → 1, bytes 1.50× (the held body's 4 statements; 1.45× was against
+   3c's 5), ms −1.0 to +0.1; equal to the old body with its reads put in place, 3 of 3. **What
+   moves** (`slice3/q609-moves.json`): 54 of 61 done sessions come out of the heap in another
+   order (7 equal, not «24»: an SQL count over the sets' heap order, as the old read got them);
+   41 costs move, 38 down (to −218 kcal: the heap's zig-zag summed rests the session never had),
+   3 up (≤ +13): 10 Oct 357 → 140, 6 Oct 341 → 139, 19 Oct 308 → 122 kcal at his week's body; at 80 kg
+   and BMR 1800 the 3c figures hold: 19 Oct 325 → 128, 16 Nov 268 → 199. Of the 77 days of his 11
+   automatic weeks, 41 costs and 73 food targets move (a week keeps its kcal, its days share it
+   again, BD-31: −111…+99 kcal; 6 Oct 2613 → 2509, 21 Oct 1996 → 2071); a week made again (E4, «Ricalcola»)
+   would move in 10 of 11, 12 Oct's expenditure 2758 → 2663, the others −36…+36. On his 704
+   exercises every one has a stored place, none tied, no two sets at one place: `placed`'s
+   «order added» and its id tie-break decide nothing on his data. `equal-q609.db.test.ts`: the
+   old body whole, with `inPlace` its two reads ordered in SQL (not by `placed`), 60 argument
+   sets × two people, the seed's sets and exercises rewritten so the heap is not the place
+   (>20 answers apart from the heap), unsorted, statements never more, his rows only; a hand case
+   (A added first, placed second; B's sets stored 2, 0, 1): rests 6 min, 2 in the heap's order,
+   the cost up with them. Broken in turn — no exercise sort, sets reversed: red, 2 of 2 (both
+   tests each). No existing test edited; `equal-3c`'s sorted compare still holds. The replay
+   sample (`slice3/q609-sample`, 136 s): against `3d-sample` 35 pages and the export apart (the
+   export only in `timings`); each page only by numbers that follow the cost — a day's kcal and
+   its macro bands, voti ±1, heat colours, «− 106 → 95 kcal: vanno ai giorni con sessione», 30
+   Nov's «Allenamento» part narrower (191 → 131), its icon dropped by its width — and 4 Oct by
+   bar widths in the 14th digit (one session summed in another order, the same 146 kcal).
+   `reads-baseline.json` unchanged (the empty account has no session). Not proven, said: Neon
+   printing a set's clock in JSON as PGlite does (as 3c).*
    **3a — the rows and the lift, no read moved.** `rows.ts`, `whole.ts`, `door.ts`, `seed.ts`.
    Tests: `read/rows.db.test.ts` — each knob against a plain select of the same rows on the
    seed, one statement whatever the spec, another person's children never (DT-30);
