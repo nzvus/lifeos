@@ -221,6 +221,12 @@ boss's, Q-600 (a)); the 35 unnamed reads beyond reading them in slice 3; a migra
 
 ## Questions (stop A; one thing each, written whole in `docs/spec/changes/BACKLOG.md` «Needs your answer»: Q-601 the door's request, Q-602 how many reads move now, Q-603 the phone's ask)
 
+**His answers, 19 Dec (chat, verbatim):** «Q-601 a, Q-602 a, Q-603 a ap» — stop A passed. Q-601 (a): one
+typed request, answered with the done and the previsti apart, the parts' shares and the coverage, by the
+E2 engine. Q-602 (a): the 20 F reads current pages or the worker reach, `readWaterWeek` and the composers
+naming them. Q-603 (a): `Ask` and `Answered` unchanged; `readWaterWeek` asks the door inside. With them:
+«ricordati che se devi pianificare o pensare, devi usare fable» (workers that plan or decide run on Fable).
+
 ## Stop
 **Stop A:** his letters on Q-601…Q-603. Slices 0 and 1 need none (a count and a baseline, no code).
 **Stop B** is a measure, not a photo (no look moves): each slice's replay sample byte-equal, the whole

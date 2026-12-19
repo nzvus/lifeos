@@ -22,7 +22,7 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    `reads.db.test.ts`, never committed); the worker's statements for one water read counted on the
    same copy (PGlite, Node). Kept in `~/Projects/LIFEOS/review/2026-12-19/read-door/`. Docs: the floors
    table's «Before» column made exact (premise 7's 12 is written, not run). Tests: none (no code).
-2. [ ] **open (Q-601; Q-602 names its reach).** The door, alone: `packages/core/src/read/` — the
+2. [ ] **decided (Q-601 (a), Q-602 (a)).** The door, alone: `packages/core/src/read/` — the
    request type, its parser (refused `invalid` as the write door's input), the rows of a request in
    one statement (`ownedBy`), the E2 engine (`engines/metrics/metric.ts`) for buckets and
    aggregates, the done and the previsti apart, additive parts by voce · riga · esercizio · pasto,
@@ -32,7 +32,7 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    (counted on the client); another owner's rows never answered (DT-30, a cross-user read). Docs:
    PAT-114's «Today». Places: (a) no screen; (b) Q-601's letter; (c) nothing leaves his screen;
    (d) no page, route or action added.
-3. [ ] **open (Q-602).** The F reads call the door (the strangler's first turn): each F read in
+3. [ ] **decided (Q-602 (a)).** The F reads call the door (the strangler's first turn): each F read in
    Q-602's reach keeps its name, parameters and answer and asks the door inside; under (a) 20
    (`readSessionKeys` apart: the old Piano, step 8). The 35 unnamed reads (`reads.mjs`' last line)
    read one by one: each a read of a measure joins this slice, each a helper of a write is named.
@@ -41,7 +41,7 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    and green. Replay sample equal. Docs: MOD-56's «Today» (the count). Places: (a) every caller of
    each read, from `inventory.tsv`'s `callers` and `composedBy`, unchanged; (b) Q-602's letter;
    (c) nothing leaves his screen; (d) no row moves; `reads-baseline.json` not up.
-4. [ ] **open (Q-603).** The water read through the door: `readWaterWeek` asks the door for the
+4. [ ] **decided (Q-603 (a)).** The water read through the door: `readWaterWeek` asks the door for the
    week's water voci, sessions and sleep pieces (its widened frames as the request's frame), on the
    server's Oggi and in the worker; under (a) `Ask` and `Answered` unchanged. Tests citing FD-72,
    MOD-65, PAT-114: acqua's 60 random writes and «Annulla», each box equal to a fresh worker's whole
@@ -50,7 +50,7 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    against 12. Places: (a) the water box on Oggi and in the worker (`water-local.ts`,
    `water-here.ts`, `asks.ts`); (b) Q-585…Q-588 (a), Q-598 (a); (c) nothing leaves his screen;
    (d) the row `page:/oggi/[[...day]]` re-measured if its statements fall.
-5. [ ] **open (Q-602).** The composers ask the door: the C reads on current pages in Q-602's reach
+5. [ ] **decided (Q-602 (a)).** The composers ask the door: the C reads on current pages in Q-602's reach
    (under (a) 25 less the old Piano's `readDayPlans`, `readPlanInput`) build requests instead of
    calling F reads; a frame read twice on one page is read once (the floors' cut: Oggi's week).
    An F read left with no caller stays, its test with it, until step 10. Tests: the existing ones

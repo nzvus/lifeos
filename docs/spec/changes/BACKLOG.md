@@ -14,56 +14,6 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
 
-- **Q-601** *(19 Dec, ap run 14, change `2026-12-19-read-door`; rule 1: a public shape of `core`, every place will call it. **Rests on:** `metric.ts`
-  `MetricDefinition` (`:61`) and its 0 callers outside tests (premise 4); `view.ts` `MeasureInput`
-  (`:35`); the 27 F reads' parameters (`inventory.tsv`, column `params`: 10 take a from…to, 12 one
-  edge of time — a day, «since», «today» —, 5 none; 9 name a kind or kinds, 5 the things — an
-  entry, exercises, a routine —, the other 13 fix their type inside); DT-10; `readWaterWeek`'s widened frames (premise 6))* **What does a read ask
-  the door?**
-  - **(a) recommended:** MOD-56's own words, one typed request — the types, the fields, the frame
-    (from…to, or a day, a week, a session), how it is cut (per day, week, month, the whole frame, or
-    per thing, per hour), the aggregate, the parts (voce · riga · esercizio · pasto) — answered with
-    the done and the previsti apart, each part's share and the coverage. The maths is the E2 engine
-    already built; the rows one statement a request. Oggi's day, Andamento's period and a goal's check
-    become the same request with another frame. Cons: a new answer shape every caller learns; a
-    general request can read more rows than a hand query (held: statements and bytes per page not up).
-  - (b) two plain layers: `rows(types, fields, frame)` gives the voci; the engine stays apart and each
-    caller computes. Smaller now; the parts and the previsti stay each caller's (28 composers keep
-    their hands), so W-180's and W-181's reads are written once per place.
-  - (c) the sum in the database: a request becomes one GROUP BY, the answer only numbers. Fewest
-    bytes; but the parts and the exact decimals (DT-10, big.js) need the rows again: a second read for
-    every part, and the engine's rules (DT-03's unknown day) written a second time in SQL.
-  - Answer «Q-601 a», «b» or «c». Undo: another letter before slice 2; after it, the door's type
-    changes and the slices after it with it (git).
-- **Q-602** *(19 Dec, ap run 14, change `2026-12-19-read-door`; rule 1: the step's scope, the path's plan. **Rests on:** premises 2, 3 and 9 — F 27 (21
-  reached by a current page), O 35 (26), C 28 (25), 15 only on older pages, 5 on none; the old Piano's
-  7; rule 12; W-154; the plan's row 5 «the 79 `read…` … become reads of it»)* **How many reads move
-  to the door in step 5?**
-  - **(a) recommended:** the measures — the F reads a current page or the worker reaches (21, less
-    the old Piano's `readSessionKeys`: 20), `readWaterWeek`, and the C reads that compose them; the
-    catalog's own rows (O) move with their places (Oggi in step 7, the Elenco in step 9), the older
-    pages' reads with step 8 or 9, the unused ones go at step 10. Now: the 20, and of the 23
-    composers on current pages 12 that name an F read (`readDay`, `readWaterWeek`, `readEnergyRows`,
-    `readCreatine`, `readUsualShares`, `readUsualBrand`, `readDayDock`, `readLibrary`,
-    `readEntryGrown`, `readPricedDay`, `readExerciseScores`, `readExerciseJudged`); the other 11 read
-    O rows or through a helper not named `read…`, each opened in slice 5 — 32 to 43 functions.
-  - (b) every read of his data now (F, O and C on current pages: 72), the catalog's «own» frame
-    included: one door for everything at once; the Elenco's reads are moved now and again in step 9.
-  - (c) only what the backlog asks of step 5 — the parts (W-180), the micros' mean (W-181), a goal's
-    measure (W-154), the hours (W-133) — as requests beside the old reads; the 21 F reads move when
-    their place moves (steps 7, 9). Smallest now; two ways to read stay until step 9.
-  - Answer «Q-602 a», «b» or «c». Undo: another letter; a slice not built is dropped from `tasks.md`.
-- **Q-603** *(19 Dec, ap run 14, change `2026-12-19-read-door`; rule 1: a public shape the device uses. **Rests on:** `asks.ts:47` `Ask` and `:61`
-  `Answered`; Q-588 (a) (only the water box at once); acqua slice 9 again: 72,4 ms drawn on his S22,
-  0 of 20 over 100)* **Does the phone's worker ask in a new way now?**
-  - **(a) recommended:** no — the worker keeps `Ask` and `Answered` as acqua built them; inside it,
-    `readWaterWeek` becomes a door request (slice 4), so nothing the page sends changes; step 7
-    changes the ask when Oggi moves to the phone.
-  - (b) yes — the worker's `read` becomes «ask the door anything» (`{ do: "ask", request }`), so
-    step 7's boxes need no new ask; the page's water code changes now, and the 20 taps on his S22 are
-    timed again.
-  - Answer «Q-603 a» or «b». Undo: (b) is a slice on top of (a).
-
 - **The review of sessions 75–84** *(his ask of 15 Dec evening: «una code review, una review, una retro delle sessioni che abbiamo fatto fino adesso»; done 17 Dec by a Fable worker, 3ab96775: `docs/spec/changes/archive/2026-12-13-rethink/review-2026-12-17.md`, 233 lines; tables in `~/Projects/LIFEOS/review/2026-12-17/retro/`)* **The verdict, in its words:** not paying off yet — after three days and about 4.200 model calls the code is 0,3 % larger (115.585 → 116.005 lines, target 57.792), 0 of 38 measured floor rows at the bound, writes about a fifth dearer (178 → 213 statements on the 26 calls measured); by the path's own plan every gain he asked for is in steps 6–10; nothing found says «redo it». Steps 0, 1, 1b met; 2, 3, 4 partly. **Findings:** 1 (`Writer.put` could set another owner's row; no screen reached it) **fixed 17 Dec, 75a16046, with a test seen red then green**; 2 is Q-572; 3 is Q-570; 4–10 in the file. **Owed to him:** the retro's interview, three questions at the review's end (never answered for him). **Its two workflow changes, proposed only (`/tune-rules`, after his word):** a target «X → Y» says, counted, what cannot leave before code; `floors.py` marks a measured row stale when its files changed since (the 37 rows measured on 13 Dec are all older than the door).
   **18 Dec, his «ap yc»:** Q-570 (a), Q-571 (a), Q-572 (a), Q-574 (a) taken (under «Done», each with its undo). **Left here, his:** the interview's three questions (written whole in the run's report) and his word on the two workflow changes (`/tune-rules`). **Built the same day:** finding 2 fixed (384fdad3), finding 5 cut (da8d18d0: 213 → 188 statements, 178 before the door).
 
@@ -656,6 +606,58 @@ open changes' tasks stay as their folders say.
 
 ## Done
 
+- **Q-601** (to Done 19 Dec) *(19 Dec, ap run 14, change `2026-12-19-read-door`; rule 1: a public shape of `core`, every place will call it. **Rests on:** `metric.ts`
+  `MetricDefinition` (`:61`) and its 0 callers outside tests (premise 4); `view.ts` `MeasureInput`
+  (`:35`); the 27 F reads' parameters (`inventory.tsv`, column `params`: 10 take a from…to, 12 one
+  edge of time — a day, «since», «today» —, 5 none; 9 name a kind or kinds, 5 the things — an
+  entry, exercises, a routine —, the other 13 fix their type inside); DT-10; `readWaterWeek`'s widened frames (premise 6))* **What does a read ask
+  the door?**
+  - **(a) recommended:** MOD-56's own words, one typed request — the types, the fields, the frame
+    (from…to, or a day, a week, a session), how it is cut (per day, week, month, the whole frame, or
+    per thing, per hour), the aggregate, the parts (voce · riga · esercizio · pasto) — answered with
+    the done and the previsti apart, each part's share and the coverage. The maths is the E2 engine
+    already built; the rows one statement a request. Oggi's day, Andamento's period and a goal's check
+    become the same request with another frame. Cons: a new answer shape every caller learns; a
+    general request can read more rows than a hand query (held: statements and bytes per page not up).
+  - (b) two plain layers: `rows(types, fields, frame)` gives the voci; the engine stays apart and each
+    caller computes. Smaller now; the parts and the previsti stay each caller's (28 composers keep
+    their hands), so W-180's and W-181's reads are written once per place.
+  - (c) the sum in the database: a request becomes one GROUP BY, the answer only numbers. Fewest
+    bytes; but the parts and the exact decimals (DT-10, big.js) need the rows again: a second read for
+    every part, and the engine's rules (DT-03's unknown day) written a second time in SQL.
+  - Answer «Q-601 a», «b» or «c». Undo: another letter before slice 2; after it, the door's type
+    changes and the slices after it with it (git).
+  **Answered 19 Dec:** Q-601 (a) — his «Q-601 a, Q-602 a, Q-603 a ap» (chat). One typed request (types, fields, frame, cut, aggregate, parts), answered with the done and the previsti apart, each part's share and the coverage; the maths is the E2 engine; one statement a request. Undo: another letter before slice 2 merges; after it, the door's type and the slices after it (git).
+- **Q-602** (to Done 19 Dec) *(19 Dec, ap run 14, change `2026-12-19-read-door`; rule 1: the step's scope, the path's plan. **Rests on:** premises 2, 3 and 9 — F 27 (21
+  reached by a current page), O 35 (26), C 28 (25), 15 only on older pages, 5 on none; the old Piano's
+  7; rule 12; W-154; the plan's row 5 «the 79 `read…` … become reads of it»)* **How many reads move
+  to the door in step 5?**
+  - **(a) recommended:** the measures — the F reads a current page or the worker reaches (21, less
+    the old Piano's `readSessionKeys`: 20), `readWaterWeek`, and the C reads that compose them; the
+    catalog's own rows (O) move with their places (Oggi in step 7, the Elenco in step 9), the older
+    pages' reads with step 8 or 9, the unused ones go at step 10. Now: the 20, and of the 23
+    composers on current pages 12 that name an F read (`readDay`, `readWaterWeek`, `readEnergyRows`,
+    `readCreatine`, `readUsualShares`, `readUsualBrand`, `readDayDock`, `readLibrary`,
+    `readEntryGrown`, `readPricedDay`, `readExerciseScores`, `readExerciseJudged`); the other 11 read
+    O rows or through a helper not named `read…`, each opened in slice 5 — 32 to 43 functions.
+  - (b) every read of his data now (F, O and C on current pages: 72), the catalog's «own» frame
+    included: one door for everything at once; the Elenco's reads are moved now and again in step 9.
+  - (c) only what the backlog asks of step 5 — the parts (W-180), the micros' mean (W-181), a goal's
+    measure (W-154), the hours (W-133) — as requests beside the old reads; the 21 F reads move when
+    their place moves (steps 7, 9). Smallest now; two ways to read stay until step 9.
+  - Answer «Q-602 a», «b» or «c». Undo: another letter; a slice not built is dropped from `tasks.md`.
+  **Answered 19 Dec:** Q-602 (a) — his «Q-601 a, Q-602 a, Q-603 a ap» (chat). The measures now: the 20 F reads current pages or the worker reach, `readWaterWeek`, and the composers that name them; O rows with their places (steps 7, 9), older pages' reads with steps 8–9, unused at step 10. Undo: another letter; a slice not built is dropped from `tasks.md`.
+- **Q-603** (to Done 19 Dec) *(19 Dec, ap run 14, change `2026-12-19-read-door`; rule 1: a public shape the device uses. **Rests on:** `asks.ts:47` `Ask` and `:61`
+  `Answered`; Q-588 (a) (only the water box at once); acqua slice 9 again: 72,4 ms drawn on his S22,
+  0 of 20 over 100)* **Does the phone's worker ask in a new way now?**
+  - **(a) recommended:** no — the worker keeps `Ask` and `Answered` as acqua built them; inside it,
+    `readWaterWeek` becomes a door request (slice 4), so nothing the page sends changes; step 7
+    changes the ask when Oggi moves to the phone.
+  - (b) yes — the worker's `read` becomes «ask the door anything» (`{ do: "ask", request }`), so
+    step 7's boxes need no new ask; the page's water code changes now, and the 20 taps on his S22 are
+    timed again.
+  - Answer «Q-603 a» or «b». Undo: (b) is a slice on top of (a).
+  **Answered 19 Dec:** Q-603 (a) — his «Q-601 a, Q-602 a, Q-603 a ap» (chat). The worker keeps `Ask` and `Answered`; inside it `readWaterWeek` becomes a door request (slice 4); step 7 changes the ask. Undo: (b) as a slice on top.
 - **Q-600** (to Done 18 Dec) *(18 Dec night, his words W-224: «Poi cosa devo fare? Dimmi. Dobbiamo per forza aspettare fino al 25? Non mi va.»; change `2026-12-18-acqua-local`; rule 1: Q-587 (a) is his pass line, ROADMAP «Next» (Q-571 (a)) stops the path unless the two databases stay equal. **Rests on:** Q-587 (a): «equal: the random-input test green, then 7 days of his use counted equal»; the random-input test green (`device.db.test.ts`, 18 Dec); the tap met tonight (`slice9/run3/log.json`))*
   **Do we wait until 25 Dec before the next step?**
   - **(a) recommended:** no. Step 5 (one read door) starts now; the phone's tables are counted against the server's each time your phone is near (a minute), and on 25 Dec once more. A day that is not equal stops the work and is fixed first.
