@@ -9,10 +9,11 @@
  */
 import type { Db } from "../db/db";
 import { addDays, isoWeekday, type IsoDate } from "../engines/time";
-import { readSpans, SLEEP_KINDS } from "../goals/read";
+import { SLEEP_KINDS } from "../goals/read";
 import type { Owner } from "../identity/owner";
-import { loadDays } from "./index";
-import { readClock } from "./read";
+import { kindRegistry } from "../kinds";
+import { readClock, readDaysAnd } from "./read";
+import { composeDay } from "./timeline";
 
 /** The days from `from` to `to`, both included. */
 export type Frame = { from: IsoDate; to: IsoDate };
@@ -37,21 +38,31 @@ export async function readWaterWeek(
   const days = { from: monday, to: date };
   const nights = { from: addDays(monday, -8), to: addDays(date, 1) };
   const k = wider.known ?? (await readClock(db, owner));
-  const [read, spans] = await Promise.all([
-    loadDays(
-      db,
-      owner,
-      earlier(days.from, wider.days?.from ?? days.from),
-      later(days.to, wider.days?.to ?? days.to),
-      k,
+  // the week whole and the sleep pieces before it: one request to the door (PAT-114, slice 4)
+  const read = await readDaysAnd(
+    db,
+    owner,
+    earlier(days.from, wider.days?.from ?? days.from),
+    later(days.to, wider.days?.to ?? days.to),
+    k,
+    {
+      types: SLEEP_KINDS,
+      from: earlier(nights.from, wider.nights?.from ?? nights.from),
+      to: later(nights.to, wider.nights?.to ?? nights.to),
+      status: ["done"],
+    },
+  );
+  const registry = kindRegistry(read.days[0]?.userKinds ?? []);
+  return {
+    days: read.days.map((rows) => composeDay(rows, registry)),
+    // as `readSpans`: the done pieces with both ends, by day, start, id
+    nights: read.also.flatMap((e) =>
+      e.startAt && e.endAt
+        ? [{ day: e.day as IsoDate, start: e.startAt, end: e.endAt }]
+        : [],
     ),
-    readSpans(
-      db,
-      owner,
-      SLEEP_KINDS,
-      earlier(nights.from, wider.nights?.from ?? nights.from),
-      later(nights.to, wider.nights?.to ?? nights.to),
-    ),
-  ]);
-  return { days: read, nights: spans, clock: k.clock, weights: k.weights, sex: k.sex };
+    clock: k.clock,
+    weights: k.weights,
+    sex: k.sex,
+  };
 }

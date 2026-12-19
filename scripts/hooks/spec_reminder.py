@@ -71,7 +71,9 @@ MARK = re.compile(r"\*\*(?:Answered|Parked|Refused) \d+ \w+:?\*\*:?(.*)")
 SETTLED = re.compile(r"his answer|his word|taken|took|refused|answered|withdrawn|dropped|parked"
                      r"|no question open|his «yc»|by his yc", re.I)
 _ID = r"Q-\d+(?:\s*(?:…|\.\.\.|–|,)\s*Q-\d+)*"
-_HEAD = re.compile(r"^\s*- \*\*(" + _ID + r")\*\* — \d+ \w+")
+# a head under «Done»: «— 18 Dec» (the archive's shape) or «(to Done 18 Dec)» (backlog-check's; 19 Dec:
+# Q-595's «**Answered 18 Dec night, …**» fit neither mark, so the head alone must settle it)
+_HEAD = re.compile(r"^\s*- \*\*(" + _ID + r")\*\* (?:— |\(to Done )\d+ \w+")
 _TAKEN = re.compile(r"(" + _ID + r")(?: \([a-z]\))?")
 _OPT = r"(?:\s*\([A-Za-z0-9]+\))?"
 _LEAD = re.compile(r"\s*((?:" + _ID + ")" + _OPT + r"(?:\s*,\s*(?:" + _ID + ")" + _OPT + ")*)")

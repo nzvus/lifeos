@@ -2,14 +2,14 @@
  * core/quality/read.ts — what E9 (data quality) reads for one kind: its live
  * done entries from `from` to `to`, with the value of one field (or 1 when
  * none is asked: the entry's presence), the local minute and whether it is
- * an estimate. Owned by the owner; one query.
+ * an estimate. Owned by the owner; one query, the door's rows
+ * (`read/rows.ts`, PAT-114).
  */
-import { and, eq, gte, isNull, lte } from "drizzle-orm";
 import type { Db } from "../db/db";
-import { entries, entryValues } from "../db/schema";
 import type { QualityEntry } from "../engines/quality";
 import { localParts, type IsoDate } from "../engines/time";
-import { ownedBy, type Owner } from "../identity/owner";
+import type { Owner } from "../identity/owner";
+import { entryRows } from "../read/rows";
 
 export async function readQualityEntries(
   db: Db,
@@ -20,59 +20,26 @@ export async function readQualityEntries(
   to: IsoDate,
   timeZone: string,
 ): Promise<QualityEntry[]> {
-  const where = and(
-    ownedBy(entries, owner),
-    eq(entries.kind, kind),
-    eq(entries.status, "done"),
-    isNull(entries.deletedAt),
-    isNull(entries.parentId),
-    gte(entries.day, from),
-    lte(entries.day, to),
-  );
-  const minute = (d: Date | null) => (d ? localParts(d, timeZone).minute : undefined);
-  if (field === null) {
-    const rows = await db
-      .select({
-        id: entries.id,
-        day: entries.day,
-        at: entries.startAt,
-        conf: entries.confidence,
-      })
-      .from(entries)
-      .where(where);
-    return rows.map((r) => ({
-      id: r.id,
-      day: r.day,
-      minute: minute(r.at),
-      value: 1,
-      estimated: Number(r.conf) < 1,
-    }));
-  }
-  const rows = await db
-    .select({
-      id: entries.id,
-      day: entries.day,
-      at: entries.startAt,
-      conf: entries.confidence,
-      num: entryValues.num,
-    })
-    .from(entries)
-    .innerJoin(
-      entryValues,
-      and(eq(entryValues.entryId, entries.id), eq(entryValues.userId, entries.userId)),
-    )
-    .where(and(where, eq(entryValues.field, field)));
-  return rows.flatMap((r) =>
-    r.num === null
+  const { entries: rows } = await entryRows(db, owner, {
+    types: [kind],
+    frame: { from, to },
+    fields: field === null ? [] : [field],
+    only: { status: ["done"], top: true },
+    columns: ["id", "day", "startAt", "confidence", "values"],
+  });
+  return rows.flatMap((r) => {
+    // with a field, only the entries that hold it; with none, its presence (1)
+    const value = field === null ? "1" : r.values[field];
+    return value === undefined
       ? []
       : [
           {
             id: r.id,
             day: r.day,
-            minute: minute(r.at),
-            value: Number(r.num),
-            estimated: Number(r.conf) < 1,
+            minute: r.startAt ? localParts(r.startAt, timeZone).minute : undefined,
+            value: Number(value),
+            estimated: Number(r.confidence) < 1,
           },
-        ],
-  );
+        ];
+  });
 }

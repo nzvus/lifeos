@@ -104,27 +104,13 @@ describe("Claude Code hooks (PAT-91)", () => {
     expect(run("cat > n.md <<'E'\ngh pr create\nE\necho ok")).toBe(0);
   });
 
-  it("refuses once a reply that waits for CI or a merge", () => {
+  it("no longer blocks a reply on its words about CI or a merge (tune-rules 1 (a), 19 Dec)", () => {
     const env = { CLAUDE_PROJECT_DIR: tmp() };
-    const waits = {
-      last_assistant_message: "Pushed. I will write the docs once CI finishes.",
-    };
-    expect(hook("stop", waits, env).stdout).toContain('"block"');
-    expect(hook("stop", { ...waits, stop_hook_active: true }, env).stdout).toBe("");
-    const goes = {
-      last_assistant_message: "Pushed; CI runs in the background. Next: task 3.",
-    };
-    expect(hook("stop", goes, env).stdout).toBe("");
-    // the logged case, 1 Dec: «New chat: no, because #438 isn't merged yet and this chat is watching it»
-    const merge = (m) => hook("stop", { last_assistant_message: m }, env).stdout;
+    const said = (m) => hook("stop", { last_assistant_message: m }, env).stdout;
+    expect(said("Pushed. I will write the docs once CI finishes.")).toBe("");
     expect(
-      merge("New chat: no, because #438 isn't merged yet and this chat is watching it."),
-    ).toContain('"block"');
-    expect(merge("I'm watching the checks; when it merges, I'll check main.")).toContain(
-      '"block"',
-    );
-    expect(merge("I'll go on once #438 is merged.")).toContain('"block"');
-    expect(merge("Pushed to the draft PR #439; next: task 3.")).toBe("");
+      said("New chat: no, because #438 isn't merged yet and this chat is watching it."),
+    ).toBe("");
   });
 
   it("runs the tests that name a changed file in their text, deleted ones too (RULES_LOG 14 Dec)", () => {

@@ -7,12 +7,13 @@
  * Only days before `day` (the session's): a session opened later is judged
  * on what came before it. Owned by the owner.
  */
-import { and, eq, gte, inArray, isNull, lt, lte, ne } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, lt, ne } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { catalogValues, entries, entryValues, trainingSets } from "../db/schema";
 import { pairSides, type TimedSet } from "../engines/training";
 import { addDays, type IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
+import { entryRows } from "../read/rows";
 
 export const HISTORY_DAYS = 120;
 
@@ -75,6 +76,24 @@ export function hardSetsBefore(
     out.set(r.id, n);
   }
   return out;
+}
+
+/**
+ * Pure: a session's exercises in its own order (Q-609 (a)): by their stored place, else the
+ * order they were added in (after the placed; ties by id). The rows come back in the order
+ * added, each with its place: sort a session's own by `position` to walk it.
+ */
+export function placed<T extends { id: string; createdAt: Date }>(
+  rows: readonly T[],
+  stored: (row: T) => number | undefined,
+): (T & { position: number })[] {
+  return [...rows]
+    .sort(
+      (a, b) =>
+        a.createdAt.getTime() - b.createdAt.getTime() ||
+        (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+    )
+    .map((r, i) => ({ ...r, position: stored(r) ?? 1000 + i }));
 }
 
 export async function readTrainingHistory(
@@ -176,19 +195,18 @@ export async function readTrainingHistory(
       .where(and(ownedBy(entries, owner), inArray(entries.id, sessionIds))),
   ]);
   const pos = new Map(positions.map((p) => [p.entryId, Number(p.num ?? 0)]));
-  // Without a stored place, the order they were added in.
-  const rows: Row[] = children
-    .flatMap((c) =>
+  const rows: Row[] = placed(
+    children.flatMap((c) =>
       c.parentId && c.itemId ? [{ ...c, parentId: c.parentId, itemId: c.itemId }] : [],
-    )
-    .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
-    .map((c, i) => ({
-      id: c.id,
-      parentId: c.parentId,
-      itemId: c.itemId,
-      day: c.day,
-      position: pos.get(c.id) ?? 1000 + i,
-    }));
+    ),
+    (c) => pos.get(c.id),
+  ).map((c) => ({
+    id: c.id,
+    parentId: c.parentId,
+    itemId: c.itemId,
+    day: c.day,
+    position: c.position,
+  }));
   // a pair sx · dx is one set, from sx's start to dx's end (TR-13)
   const rowsOf = new Map<string, typeof sets>();
   for (const s of sets) rowsOf.set(s.entryId, [...(rowsOf.get(s.entryId) ?? []), s]);
@@ -275,44 +293,20 @@ export async function readWeekWork(
   day: IsoDate,
   days = 7,
 ): Promise<{ exerciseId: string; sets: number }[]> {
-  const kids = await db
-    .select({ id: entries.id, itemId: entries.itemId, day: entries.day })
-    .from(entries)
-    .where(
-      and(
-        ownedBy(entries, owner),
-        eq(entries.kind, "session_exercise"),
-        isNull(entries.deletedAt),
-        gte(entries.day, addDays(day, -27)),
-        lte(entries.day, day),
-      ),
-    );
-  if (kids.length === 0) return [];
-  const sets = await db
-    .select({
-      entryId: trainingSets.entryId,
-      position: trainingSets.position,
-      side: trainingSets.side,
-      warmup: trainingSets.warmup,
-    })
-    .from(trainingSets)
-    .where(
-      and(
-        ownedBy(trainingSets, owner),
-        inArray(
-          trainingSets.entryId,
-          kids.map((k) => k.id),
-        ),
-        eq(trainingSets.warmup, false),
-        eq(trainingSets.done, true),
-      ),
-    );
+  // the door's rows (PAT-114; slice 3c): the 28 days' exercises with their sets
+  const { entries: kids } = await entryRows(db, owner, {
+    types: ["session_exercise"],
+    frame: { from: addDays(day, -27), to: day },
+    fields: [],
+    sets: ["position", "side", "warmup", "done"],
+    columns: ["id", "itemId", "day", "sets"],
+  });
   const from = addDays(day, -(days - 1));
   const out = new Map<string, number>();
   for (const k of kids) {
     if (!k.itemId) continue;
     // a pair sx · dx counts once (TR-13)
-    const own = pairSides(sets.filter((s) => s.entryId === k.id)).length;
+    const own = pairSides(k.sets.filter((x) => x.done && !x.warmup)).length;
     const n = k.day >= from ? own : 0;
     if (n > 0 || own > 0) out.set(k.itemId, (out.get(k.itemId) ?? 0) + n);
   }

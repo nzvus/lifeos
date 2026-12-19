@@ -13,11 +13,10 @@
  * `sessionContext` is pure; `readCreatineLines` reads only the creatine
  * lines of the 28 days (a narrow query: the page does not load 28 days).
  */
-import { and, eq, gte, ilike, inArray, isNull, lte } from "drizzle-orm";
 import type { Db } from "../db/db";
-import { entries, entryLines } from "../db/schema";
 import type { Day, DayItem } from "../day";
-import { ownedBy, type Owner } from "../identity/owner";
+import type { Owner } from "../identity/owner";
+import { entryRows } from "../read/rows";
 import { addDays, type IsoDate } from "../engines/time";
 import { lineTotals } from "../food/totals";
 import { EATEN_KINDS, isEaten } from "../kinds";
@@ -60,26 +59,28 @@ export function creatineDays(lines: readonly CreatineLine[]): number | null {
 }
 
 /** The done meals' lines named creatine in the 28 days up to `day`. */
-export function readCreatineLines(
+export async function readCreatineLines(
   db: Db,
   owner: Owner,
   day: IsoDate,
 ): Promise<CreatineLine[]> {
-  return db
-    .select({ day: entries.day, quantity: entryLines.quantity, unit: entryLines.unit })
-    .from(entryLines)
-    .innerJoin(entries, eq(entryLines.entryId, entries.id))
-    .where(
-      and(
-        ownedBy(entries, owner),
-        inArray(entries.kind, [...EATEN_KINDS]),
-        eq(entries.status, "done"),
-        isNull(entries.deletedAt),
-        gte(entries.day, addDays(day, -(CREATINE_DAYS - 1))),
-        lte(entries.day, day),
-        ilike(entryLines.name, "%creatin%"),
-      ),
-    );
+  const { entries: eaten } = await entryRows(db, owner, {
+    types: EATEN_KINDS,
+    frame: { from: addDays(day, -(CREATINE_DAYS - 1)), to: day },
+    fields: [],
+    only: { status: ["done"] },
+    columns: ["day", "lines"],
+    // the name as the database compares it (`ILIKE`), as this read always did
+    lines: {
+      fields: [],
+      columns: ["quantity", "unit"],
+      named: "%creatin%",
+      needed: true,
+    },
+  });
+  return eaten.flatMap((e) =>
+    e.lines.map((l) => ({ day: e.day, quantity: l.quantity, unit: l.unit })),
+  );
 }
 
 /**

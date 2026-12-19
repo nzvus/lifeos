@@ -4,13 +4,14 @@
  * progress reads: one field of one kind's done entries, by day, and a
  * kind's intervals (the nights a sleep score compares).
  */
-import { and, eq, gte, inArray, isNull, lte } from "drizzle-orm";
+import { and, eq, gte, isNull, lte } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { entries, entryValues, goals } from "../db/schema";
 import { totalByDay } from "../engines/signals";
 import type { IsoDate } from "../engines/time";
 import { kindRegistry } from "../kinds";
 import { ownedBy, type Owner } from "../identity/owner";
+import { entryRows } from "../read/rows";
 
 export type Goal = {
   id: string;
@@ -86,36 +87,26 @@ export async function readNumberFields(
   from: IsoDate,
   to: IsoDate,
 ): Promise<Record<string, { day: IsoDate; n: number }[]>> {
-  const rows = await db
-    .select({
-      day: entries.day,
-      field: entryValues.field,
-      num: entryValues.num,
-      at: entries.startAt,
-    })
-    .from(entries)
-    .innerJoin(
-      entryValues,
-      and(eq(entryValues.entryId, entries.id), eq(entryValues.userId, entries.userId)),
-    )
-    .where(
-      and(
-        ownedBy(entries, owner),
-        eq(entries.kind, kind),
-        eq(entries.status, "done"),
-        isNull(entries.deletedAt),
-        gte(entries.day, from),
-        lte(entries.day, to),
-        inArray(entryValues.field, [...fields]),
-      ),
-    );
+  const { entries: rows } = await entryRows(db, owner, {
+    types: [kind],
+    frame: { from, to },
+    fields,
+    only: { status: ["done"] },
+    columns: ["day", "startAt", "values"],
+  });
   const fieldsOf = kindRegistry().get(kind).fields;
   return Object.fromEntries(
     fields.map((field) => {
       const read = rows.flatMap((r) =>
-        r.field !== field || r.num === null
+        r.values[field] === undefined
           ? []
-          : [{ day: r.day, n: Number(r.num), at: r.at?.getTime() ?? null }],
+          : [
+              {
+                day: r.day,
+                n: Number(r.values[field]),
+                at: r.startAt?.getTime() ?? null,
+              },
+            ],
       );
       const bare = ({ day, n }: (typeof read)[number]) => ({ day, n });
       // a running total's readings (steps, BD-40) are one number a day: never one row each
@@ -174,20 +165,13 @@ export async function readSpans(
   from: IsoDate,
   to: IsoDate,
 ): Promise<{ day: IsoDate; start: Date; end: Date }[]> {
-  const rows = await db
-    .select({ day: entries.day, startAt: entries.startAt, endAt: entries.endAt })
-    .from(entries)
-    .where(
-      and(
-        ownedBy(entries, owner),
-        inArray(entries.kind, typeof kind === "string" ? [kind] : [...kind]),
-        eq(entries.status, "done"),
-        isNull(entries.deletedAt),
-        gte(entries.day, from),
-        lte(entries.day, to),
-      ),
-    )
-    .orderBy(entries.day);
+  const { entries: rows } = await entryRows(db, owner, {
+    types: typeof kind === "string" ? [kind] : kind,
+    frame: { from, to },
+    fields: [],
+    only: { status: ["done"] },
+    columns: ["day", "startAt", "endAt"],
+  });
   return rows.flatMap((r) =>
     r.startAt && r.endAt ? [{ day: r.day, start: r.startAt, end: r.endAt }] : [],
   );

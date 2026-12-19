@@ -39,15 +39,17 @@ What is open:
    the **boss**: it reads step 1's common files once, makes the plan, and alone writes his words
    into the proposal, records, pushes, keeps the PR, runs `/tune-rules` and writes the report.
    - A **big job** (an open topic by «Read first», code in more than one file, or a UI change) goes
-     to one **fresh worker**: the Agent tool, `subagent_type: general-purpose`, `model: opus`, in
+     to one **fresh worker**: the Agent tool, `subagent_type: general-purpose`, `model: opus` for building (a plan or design step alone: `model: fable`; his 19 Dec: «la manodopera… a livelli discendenti… Opus, Sonnet, Haiku… tutto il resto che riguarda tanta progettazione, Fable»), in
      the foreground, one at a time, no `isolation` (it works in this checkout, on this branch: a
      worktree starts from main and would not see the run's earlier jobs). A **small job** (a
-     decided change in one file, a backlog line, a red CI with its error) stays inline.
+     decided change in one file, a backlog line, a red CI with its error) stays inline; while a worker
+     runs, the boss's own inline jobs go in a side worktree (`git worktree add`), pushed when the
+     worker is back (a half-done tree refuses the boss's push: RULES_LOG 18 Dec).
    - **The brief** (the worker sees nothing of this chat; CLAUDE.md and the hooks it loads
      itself): the job's text whole (W-nn, Q-nn, the task), the IDs it rests on, step 1's «for each
      job» reading rule and step 2's stale-job check, «count this brief's premises again (a
      line, a count, a pattern) before you build on one» (run 4: 6 of 32 were not writes), its checks (`vitest related` + `typecheck`
-     in each touched workspace, `check.py`; a UI change `verify`, photos made but not opened), and
+     in each touched workspace, `check.py`; a UI change `verify`, photos made but not opened; CI runs Node 22: a Node API newer than 22 needs a stand-in, RULES_LOG 19 Dec), and
      its limits: commit on this branch, never push, never a PR, never his data, a migration, a
      delete git cannot undo, or a setup file (`.claude/`, CLAUDE.md, `scripts/hooks/`) unless the
      job is that; decide like `yc` (rule 1); a question it cannot settle goes in its report (a

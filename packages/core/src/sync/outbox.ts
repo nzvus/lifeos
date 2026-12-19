@@ -16,7 +16,7 @@ import type { Db } from "../db/db";
 import { user } from "../db/schema/auth";
 import { changes } from "../db/schema/changes";
 import { ownedBy, type Owner } from "../identity/owner";
-import type { Load } from "./load";
+import { ownerRows, type Load } from "./load";
 
 /** The device's row: its id, whose rows it holds (null before the first load), its mark. */
 export type DeviceRow = { device: string; owner: string | null; mark: number | null };
@@ -101,4 +101,30 @@ export async function takeLoad(db: Db, load: Omit<Load, "mark">): Promise<void> 
     .values({ id: owner.id, name: owner.name, email: owner.email })
     .onConflictDoNothing();
   await replaceTables(db as never, tables, owner.id);
+}
+
+/** What the device holds: its id, its mark, its outbox's count and his rows as a load sends them. */
+export type Held = {
+  device: string;
+  mark: number | null;
+  outbox: number;
+  tables: Load["tables"];
+};
+
+/**
+ * The device's mark, its outbox and every row of his it holds, in one transaction (one moment of
+ * the device's database): the phone's side of «the phone's tables against the server's» (change
+ * `2026-12-19-read-door` slice 0, Q-600 (a); `scripts/phone-tables.ts`).
+ */
+export async function readHeld(db: Db, owner: Owner, device: string): Promise<Held> {
+  return db.transaction(async (tx) => {
+    const t = tx as unknown as Db;
+    const [row] = rowsOf(await t.execute(sql`select mark from device.state`));
+    return {
+      device,
+      mark: row?.["mark"] == null ? null : Number(row["mark"]),
+      outbox: await outboxCount(t, owner, device),
+      tables: await ownerRows(t, owner),
+    };
+  });
 }

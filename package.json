@@ -24,6 +24,7 @@
     "edible:share": "tsx --env-file-if-exists=.env.local scripts/edible-share.ts",
     "shots": "playwright test",
     "map": "node scripts/map.mjs",
+    "phone:tables": "tsx scripts/phone-tables.ts",
     "shots:update": "playwright test --update-snapshots"
   },
   "devDependencies": {

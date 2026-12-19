@@ -204,10 +204,10 @@ Nothing he sees moves; each slice is proven equal on his export.
 ## Floors (floors.md; the bold target: Oggi's statements tenfold down, the hand-made measure reads to zero)
 | Case | Bound, for any design | Before | Now | Gap |
 |---|---|---|---|---|
-| `/oggi`'s statements on a visit (`reads.db.test.ts`) | argued from P1 every row the page draws is his, in one database (DT-30); P2 Postgres answers several selects as one statement (a CTE whose answer is one row of JSON); P3 the session is read before the page (`_server/owner.ts`), not by it. So **1** — and on a repeat visit with nothing written its md5 only (the bound `page-unchanged`) | 38 | 38 (nothing built) | open — target **≤ 4**; the cut named: a frame read once (Oggi's week and day are read today by `readDays`, `readSpans`, `readNumbers`, `readEnergyRows`, `readRangeTargets`, `readDayPlans` apart) |
-| `/cibo/elenco`, `/corpo/elenco`, `/oggi/andamento/come-valutiamo` | as above: **1** each | 19 · 6 · 5 | the same | open — target ≤ 2 · 1 · 1; the line of this step: not up |
+| `/oggi`'s statements on a visit (`reads.db.test.ts`) | argued from P1 every row the page draws is his, in one database (DT-30); P2 Postgres answers several selects as one statement (a CTE whose answer is one row of JSON); P3 the session is read before the page (`_server/owner.ts`), not by it. So **1** — and on a repeat visit with nothing written its md5 only (the bound `page-unchanged`) | 38, by text (19 Dec, `review/…/read-door/slice1/page-texts.json`): `entries` 16, `catalog_items` 7, `settings` 5, `decisions` 4, `kinds` 2, `entry_lines` 2, `goals` 1, a sets join 1 | 38 (nothing built) | open — target **≤ 4**; the cut named: a frame read once (Oggi's week and day are read today by `readDays`, `readSpans`, `readNumbers`, `readEnergyRows`, `readRangeTargets`, `readDayPlans` apart) |
+| `/cibo/elenco`, `/corpo/elenco`, `/oggi/andamento/come-valutiamo` | as above: **1** each | 19 · 6 · 5, by text (the same file; `/cibo/elenco`: `entries` 5, `catalog_items` 4, `decisions` 4, `settings` 3, `goals` 2, a lines join 1) | the same | open — target ≤ 2 · 1 · 1; the line of this step: not up |
 | One request to the door | P1 a request names one frame of his rows; P2 a join carrying lines and sets as JSON is one statement. So **1** | the F reads: 57 statements written in 27 functions (`readDays` 10–11, `readTrainingHistory` 6, `readPantry` 6) | — | open (slice 2) |
-| The water box's read in the worker | as a request: **1** statement + the box's compute (0,1 ms on his data, acqua Q-598) | 12 written (premise 7); 38,7 ms read and compute on his S22 | — | open (slice 4, under Q-603) |
+| The water box's read in the worker | as a request: **1** statement + the box's compute (0,1 ms on his data, acqua Q-598) | 12 written (premise 7), **12 run** on his data's copy, 3 days of 3 (`slice1/water-texts.json`); 38,7 ms read and compute on his S22 | 6 after 3d, **5** after slice 4 (the clock 1, the week whole and the sleep pieces 1, his kinds 1, the catalog names 2), counted run on his data, 3 days of 3 (`slice4/4.json`); bytes 1.00–1.07×, −0.6 ms on this PC; not timed on his S22 | open — the next cut: the worker reads only the water, session and sleep rows (Q-613) |
 | Ways in to read his data | no bound for a count (floors.md 6): a rule a script checks (`reads.mjs`) and a count that only falls | 90 `read…` that read his data (F 27 + O 35 + C 28) + 35 exported functions taking `db` that select and never write in their body (a lead: some are helpers of writes, `addChange`, `outboxBatch`; read one by one in slice 3) | — | target: the 20 F reads current pages reach **→ 0** written by hand in this step (each a request); the other 7 with steps 8 and 10; C 28 → asked by the places in steps 7 and 9 |
 | Lines of the read functions | no bound (floors.md 6): a count | 4.522 (F 1.654, O 1.375, C 1.223, N 270) | — | target: F's 1.654 → the door under 400 |
 | Equal to the old reads | no bound: a property (floors.md 6) — the replay byte-equal; random requests answered equal by the door and by the old body; totals = parts | — | — | each slice |
@@ -220,6 +220,16 @@ the device's ask (Q-603); the count of the phone's tables against the server's (
 boss's, Q-600 (a)); the 35 unnamed reads beyond reading them in slice 3; a migration (none needed).
 
 ## Questions (stop A; one thing each, written whole in `docs/spec/changes/BACKLOG.md` «Needs your answer»: Q-601 the door's request, Q-602 how many reads move now, Q-603 the phone's ask)
+
+**His answers, 19 Dec (chat, verbatim):** «Q-601 a, Q-602 a, Q-603 a ap» — stop A passed. Q-601 (a): one
+typed request, answered with the done and the previsti apart, the parts' shares and the coverage, by the
+E2 engine. Q-602 (a): the 20 F reads current pages or the worker reach, `readWaterWeek` and the composers
+naming them. Q-603 (a): `Ask` and `Answered` unchanged; `readWaterWeek` asks the door inside. With them:
+«ricordati che se devi pianificare o pensare, devi usare fable» (workers that plan or decide run on Fable).
+
+**His answer, 19 Dec (chat, verbatim):** «Yc go on» — Q-604 (a): the row-shaped reads take the door's
+rows (`rowsOf`) and keep their own maths until their place asks a measure; Q-605 (a): a previsto fulfilled
+on another day stays one on its own day, as today. Then the order's next steps: slice 1's rest, slice 3.
 
 ## Stop
 **Stop A:** his letters on Q-601…Q-603. Slices 0 and 1 need none (a count and a baseline, no code).
