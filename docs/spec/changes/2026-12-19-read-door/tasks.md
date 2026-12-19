@@ -130,6 +130,23 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    `seed.ts` (`seedEntries`); both tests in one file, `rows.db.test.ts` (60 specs × 2 people
    against plain selects, 1 statement each, DT-30; steps a day = `readNumberFields`, 20 frames),
    seen red with `started` and the lift taken out, then green, 11 of 11.*
+   *3b built 19 Dec (run 17, Opus): measured first, on a copy of his export (`slice3/3b-narrow.json`,
+   18 Dec · 14 Dec · 20 Nov): through 3a's rows every read brought 1.8–262× the bytes (all
+   columns; the creatine reads every line of every meal), so the rows narrowed first — `columns`
+   (only the keys asked leave, typed `Narrow<K, L>`), `lines {columns, named (ILIKE), holding
+   "values" | "things", needed}`; `rows.db.test.ts` grew to each knob against plain selects (13
+   of 13 green; each knob broken in turn: red, 4 of 4). Then, Q-606 (a): **held** for bytes
+   `readRoleKcal` (3.5–3.7×) and `readCreatineDoses` (1.95–2.06×); held for time under Q-607 (a)
+   `readUses` (+1.7–2.9 ms; 2 → 1 statements); **moved, 4:** `readNumberFields` (and `readNumbers`),
+   `readSpans`, `readQualityEntries`, `readCreatineLines` (bytes 0.73–1.84×, +0.1–0.4 ms; statements
+   1 → 1). `equal-3b.db.test.ts`: the four old bodies whole, 60 argument sets each, two people,
+   equal; each new body broken in turn: red, 4 of 4. 30 of 30 answers equal on his data
+   (`measure-3b.test.ts.txt`, the eight with the held ones). Not proven, said: `top` (the seed has no
+   children until 3c), a name outside ASCII (`ILIKE` now in the database, as the old read). The
+   replay sample (`slice3/3b-sample`, 117 s): 115 of 117 equal; the export apart only in `timings`
+   (a sample logs fewer requests); `/oggi` 30 Nov's sleep chip: on 25 Nov two long sleeps, the
+   old heap order gave the 4 h one, the door's start order the night (6 h) — Q-608, built as (a).
+   7 bodies, not «eight»: `readNumbers` composes `readNumberFields`.*
    **3a — the rows and the lift, no read moved.** `rows.ts`, `whole.ts`, `door.ts`, `seed.ts`.
    Tests: `read/rows.db.test.ts` — each knob against a plain select of the same rows on the
    seed, one statement whatever the spec, another person's children never (DT-30);
