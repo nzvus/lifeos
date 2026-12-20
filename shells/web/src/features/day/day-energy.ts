@@ -117,7 +117,9 @@ export function dayEnergy(a: {
       a.frameNow,
       a.now,
       a.tune,
-      Math.max(0, spend.end - plain),
+      // no planned session, no planned piece: two sums of the same parts may differ by a
+      // float's last digit (slice 3c's replay, 4 Oct: a zero-wide «Allenamento previsto 0»)
+      a.planned?.count ? Math.max(0, spend.end - plain) : 0,
     );
   }
   const e: EnergyData = {

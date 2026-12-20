@@ -9,7 +9,7 @@ import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { PER_SIDE_FACTORS, quality, UNIT_FACTORS } from "@lifeos/core/engines/quality";
 import { addDays, logicalDay } from "@lifeos/core/engines/time";
-import { readQualityEntries } from "@lifeos/core/quality/read";
+import { readQualityKinds } from "@lifeos/core/quality/read";
 import { qualityBox } from "@/features/progress/quality";
 
 const DAYS = 30;
@@ -22,14 +22,20 @@ export async function QualitySection() {
   const { clock } = await ownerClock();
   const to = addDays(logicalDay(new Date(), clock), -1);
   const from = addDays(to, -(DAYS - 1));
-  const read = (kind: string, field: string | null) =>
-    readQualityEntries(db, owner, kind, field, from, to, clock.timeZone);
-  const [weigh, steps, nights, meals] = await Promise.all([
-    read("weigh_in", "weightKg"),
-    read("steps", "steps"),
-    read("sleep", null),
-    read("meal", null),
-  ]);
+  // the four kinds of one frame in one request to the door (read-door 5d, PAT-114)
+  const [weigh = [], steps = [], nights = [], meals = []] = await readQualityKinds(
+    db,
+    owner,
+    [
+      { kind: "weigh_in", field: "weightKg" },
+      { kind: "steps", field: "steps" },
+      { kind: "sleep", field: null },
+      { kind: "meal", field: null },
+    ],
+    from,
+    to,
+    clock.timeZone,
+  );
   const window = { from, to };
   const daily = () => true;
   const dayOf = (list: { id: string; day: string }[]) => (id: string) =>

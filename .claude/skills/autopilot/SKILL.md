@@ -39,15 +39,26 @@ What is open:
    the **boss**: it reads step 1's common files once, makes the plan, and alone writes his words
    into the proposal, records, pushes, keeps the PR, runs `/tune-rules` and writes the report.
    - A **big job** (an open topic by «Read first», code in more than one file, or a UI change) goes
-     to one **fresh worker**: the Agent tool, `subagent_type: general-purpose`, `model: opus`, in
-     the foreground, one at a time, no `isolation` (it works in this checkout, on this branch: a
-     worktree starts from main and would not see the run's earlier jobs). A **small job** (a
-     decided change in one file, a backlog line, a red CI with its error) stays inline.
+     to one **fresh worker**: the Agent tool, `subagent_type: general-purpose`, `model: opus` for building (a plan or design step alone: `model: fable`; his 19 Dec: «la manodopera… a livelli discendenti… Opus, Sonnet, Haiku… tutto il resto che riguarda tanta progettazione, Fable»), in
+     the background. **In parallel where it can be** (his 20 Dec, W-231: «parallelizzare il più possibile
+     il lavoro… senza ovviamente sprecare token»): the first worker works in this checkout; a job that
+     needs none of a running job's results and touches none of its code files gets its own worker at
+     once, in a side worktree on its own branch cut from the run's branch head (`git worktree add
+     ../lifeos-<job> -b <branch>-<job>`, node_modules hard-linked: `cp -al`), the replay on another
+     port (`REPLAY_PORT`); the boss merges it back and settles the shared ledgers (tasks.md,
+     `reads-baseline.json`, `inventory.tsv` regenerated, `floors.json`), then replays the **merged** tree's
+     sample before `gh pr ready` (two slices equal alone are not proven equal together; a page apart
+     only by a client mark — `dim`, a ring — is replayed again before it is called a defect: run 21). A job that builds on another waits for it.
+     Never more workers than the jobs that are ready, never a second worker on the same job, never
+     the Agent's own `isolation` (it starts from main). A **small job** (a
+     decided change in one file, a backlog line, a red CI with its error) stays inline; while a worker
+     runs, the boss's own inline jobs go in a side worktree (`git worktree add`), pushed when the
+     worker is back (a half-done tree refuses the boss's push: RULES_LOG 18 Dec).
    - **The brief** (the worker sees nothing of this chat; CLAUDE.md and the hooks it loads
      itself): the job's text whole (W-nn, Q-nn, the task), the IDs it rests on, step 1's «for each
      job» reading rule and step 2's stale-job check, «count this brief's premises again (a
      line, a count, a pattern) before you build on one» (run 4: 6 of 32 were not writes), its checks (`vitest related` + `typecheck`
-     in each touched workspace, `check.py`; a UI change `verify`, photos made but not opened), and
+     in each touched workspace, `check.py`; a UI change `verify`, photos made but not opened; CI runs Node 22: a Node API newer than 22 needs a stand-in, RULES_LOG 19 Dec), and
      its limits: commit on this branch, never push, never a PR, never his data, a migration, a
      delete git cannot undo, or a setup file (`.claude/`, CLAUDE.md, `scripts/hooks/`) unless the
      job is that; decide like `yc` (rule 1); a question it cannot settle goes in its report (a

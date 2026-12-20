@@ -4,13 +4,14 @@
  * progress reads: one field of one kind's done entries, by day, and a
  * kind's intervals (the nights a sleep score compares).
  */
-import { and, eq, gte, inArray, isNull, lte } from "drizzle-orm";
+import { and, eq, gte, isNull, lte } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { entries, entryValues, goals } from "../db/schema";
 import { totalByDay } from "../engines/signals";
 import type { IsoDate } from "../engines/time";
 import { kindRegistry } from "../kinds";
 import { ownedBy, type Owner } from "../identity/owner";
+import { entryRows } from "../read/rows";
 
 export type Goal = {
   id: string;
@@ -86,42 +87,86 @@ export async function readNumberFields(
   from: IsoDate,
   to: IsoDate,
 ): Promise<Record<string, { day: IsoDate; n: number }[]>> {
-  const rows = await db
-    .select({
-      day: entries.day,
-      field: entryValues.field,
-      num: entryValues.num,
-      at: entries.startAt,
-    })
-    .from(entries)
-    .innerJoin(
-      entryValues,
-      and(eq(entryValues.entryId, entries.id), eq(entryValues.userId, entries.userId)),
-    )
-    .where(
-      and(
-        ownedBy(entries, owner),
-        eq(entries.kind, kind),
-        eq(entries.status, "done"),
-        isNull(entries.deletedAt),
-        gte(entries.day, from),
-        lte(entries.day, to),
-        inArray(entryValues.field, [...fields]),
-      ),
-    );
+  const { entries: rows } = await entryRows(db, owner, {
+    types: [kind],
+    frame: { from, to },
+    fields,
+    only: { status: ["done"] },
+    columns: ["day", "startAt", "values"],
+  });
+  return numberFieldsOf(kind, fields, rows);
+}
+
+/** One numeric field of each kind's done entries from `from` to `to`, every kind in one read
+ * (the day's grown boxes, read-door 5c): `fieldOf` names each kind's field; a kind with none
+ * asked reads nothing. Each list as `readNumbers` gives it. */
+export async function readNumbersByKind(
+  db: Db,
+  owner: Owner,
+  fieldOf: ReadonlyMap<string, string>,
+  from: IsoDate,
+  to: IsoDate,
+): Promise<Map<string, { day: IsoDate; n: number }[]>> {
+  if (fieldOf.size === 0) return new Map();
+  const { entries: rows } = await entryRows(db, owner, {
+    types: [...fieldOf.keys()],
+    frame: { from, to },
+    fields: [...new Set(fieldOf.values())],
+    only: { status: ["done"] },
+    columns: ["kind", "day", "startAt", "values"],
+  });
+  return new Map(
+    [...fieldOf].map(([kind, field]) => [
+      kind,
+      numberFieldsOf(
+        kind,
+        [field],
+        rows.filter((r) => r.kind === kind),
+      )[field] ?? [],
+    ]),
+  );
+}
+
+/** `readNumberFields`' answer from one kind's rows, in their order (the door's day · start · id).
+ * Pure: a read of several kinds hands each its own rows (read-door 5c). */
+export function numberFieldsOf(
+  kind: string,
+  fields: readonly string[],
+  rows: readonly { day: IsoDate; startAt: Date | null; values: Record<string, string> }[],
+): Record<string, { day: IsoDate; n: number }[]> {
   const fieldsOf = kindRegistry().get(kind).fields;
   return Object.fromEntries(
     fields.map((field) => {
       const read = rows.flatMap((r) =>
-        r.field !== field || r.num === null
+        r.values[field] === undefined
           ? []
-          : [{ day: r.day, n: Number(r.num), at: r.at?.getTime() ?? null }],
+          : [
+              {
+                day: r.day,
+                n: Number(r.values[field]),
+                at: r.startAt?.getTime() ?? null,
+              },
+            ],
       );
       const bare = ({ day, n }: (typeof read)[number]) => ({ day, n });
       // a running total's readings (steps, BD-40) are one number a day: never one row each
       const running = fieldsOf.some((f) => f.key === field && f.running);
       return [field, (running ? totalByDay(read) : read).map(bare)];
     }),
+  );
+}
+
+/** `readNumberFields`' answer from `from` on, each list in its order: a page that read a wider
+ * frame once for two needs hands the narrower one its own (read-door 5b). Pure. */
+export function numbersFrom<T extends { day: IsoDate }>(
+  fields: Readonly<Record<string, readonly T[]>>,
+  from: IsoDate,
+): Record<string, T[]> {
+  return Object.fromEntries(
+    Object.entries(fields).map(([field, list]) => [
+      field,
+      list.filter((r) => r.day >= from),
+    ]),
   );
 }
 
@@ -174,20 +219,21 @@ export async function readSpans(
   from: IsoDate,
   to: IsoDate,
 ): Promise<{ day: IsoDate; start: Date; end: Date }[]> {
-  const rows = await db
-    .select({ day: entries.day, startAt: entries.startAt, endAt: entries.endAt })
-    .from(entries)
-    .where(
-      and(
-        ownedBy(entries, owner),
-        inArray(entries.kind, typeof kind === "string" ? [kind] : [...kind]),
-        eq(entries.status, "done"),
-        isNull(entries.deletedAt),
-        gte(entries.day, from),
-        lte(entries.day, to),
-      ),
-    )
-    .orderBy(entries.day);
+  const { entries: rows } = await entryRows(db, owner, {
+    types: typeof kind === "string" ? [kind] : kind,
+    frame: { from, to },
+    fields: [],
+    only: { status: ["done"] },
+    columns: ["day", "startAt", "endAt"],
+  });
+  return spansOf(rows);
+}
+
+/** `readSpans`' answer from rows read elsewhere (a day read's `also`, read-door 4 and 5d):
+ * those with both ends, in their order (the door's day · start · id). Pure. */
+export function spansOf(
+  rows: readonly { day: IsoDate; startAt: Date | null; endAt: Date | null }[],
+): { day: IsoDate; start: Date; end: Date }[] {
   return rows.flatMap((r) =>
     r.startAt && r.endAt ? [{ day: r.day, start: r.startAt, end: r.endAt }] : [],
   );

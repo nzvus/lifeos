@@ -83,6 +83,19 @@ describe("dayEnergy — the day card's energy (PRD-23, MOD-63, MOD-65; W-47 task
     expect(pts.at(-1)![1]).toBeCloseTo(plan.kcal, 6);
   });
 
+  it("no session planned, no planned part, whatever two sums of the parts give (slice 3c, 4 Oct)", () => {
+    for (const planned of [null, { count: 0, prior: r(300, 400) }]) {
+      const { e, hours } = dayEnergy({
+        ...base,
+        planned,
+        now: null,
+        frameNow: clock(720),
+      });
+      expect(e.parts.some((p) => p.planned)).toBe(false);
+      expect(hours!.pieces.some((p) => p.planned)).toBe(false);
+    }
+  });
+
   it("each pasto at its minute with its kcal split by macro; planned kept; meals only where timed", () => {
     const { e, hours } = dayEnergy({ ...base, now: null, frameNow: clock(720) });
     expect(e.pasti[0]!.m).toBe(480);

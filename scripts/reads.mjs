@@ -287,25 +287,35 @@ const GROUP = {
   readClosure: ["O", "decisions · the day's closure · one day"],
   readEntryBand: ["F", "one voce's type · its start or end time · 90 days to today"],
   readAsleepBand: ["F", "sleep types · spans · every night (share asleep by hour)"],
-  readClock: ["O", "settings · clock, roles, weights, sex · own"],
+  readClock: ["O", "settings · clock, roles, weights, sex, body, city, dock · own"],
   readUserKinds: ["O", "kinds · his own types · own"],
   readDay: ["C", "readDays for one day"],
-  readDays: ["F", "every type · every field, line, link, set · days from…to"],
+  readDays: ["C", "readDaysAnd's days, nothing beside"],
+  readDaysAnd: [
+    "F",
+    "every type, or the types a place draws (only: his kinds read first, the voci the day shows; Q-613 (a)) · every field, line, link, set · days from…to; and some types' rows in another frame",
+  ],
   readDayTargets: [
     "C",
     "decisions + goals · the day's targets · one day (the week made first)",
   ],
-  readMicroTargets: ["O", "settings · sex, birth year → EFSA's micro targets · one day"],
+  readMicroTargets: [
+    "O",
+    "settings (or the body the page's clock row read, 5e) · sex, birth year → EFSA's micro targets · one day",
+  ],
   readRangeTargets: ["C", "decisions + goals · targets · each day from…to"],
   readWaterWeek: [
     "C",
-    "loadDays + readSpans + readClock · water_day · the week to a day, widened by the caller's frames",
+    "readDaysAnd (the week whole and the sleep pieces, one request) + readClock · water_day · the week to a day, widened by the caller's frames",
   ],
-  readTargetsFor: ["C", "readDayTargets on a page that is not Oggi"],
+  readTargetsFor: [
+    "C",
+    "readDayTargets on a page that is not Oggi (his goal rows read once, for the week made and the day)",
+  ],
   readSessions: ["F", "session · duration, children, sets · days from…to (energy)"],
   readEnergyRows: [
     "C",
-    "meals, closures, weigh-ins, movement, sessions, profile · days from…to (energy)",
+    "two requests (the meals; weigh-ins, movement and sessions) + closures, profile (or the body the page's clock row read, 5e) · days from…to (energy)",
   ],
   readWeighIn: ["N", "pure: a weigh-in's clues and reliability"],
   readHourly: ["N", "pure: the weather answer's hours"],
@@ -347,6 +357,10 @@ const GROUP = {
   readGoals: ["C", "readGoalRows → the goals in force on a day"],
   readNumbers: ["F", "one type · one number field · days from…to"],
   readNumberFields: ["F", "one type · several number fields · days from…to"],
+  readNumbersByKind: [
+    "F",
+    "several types · one number field each · days from…to, one request",
+  ],
   readMinutes: ["F", "one type · minutes where a choice field is a word · days from…to"],
   readSpans: ["F", "one or more types · start and end · days from…to"],
   readUserKind: ["O", "kinds · one of his trackers · own"],
@@ -362,7 +376,15 @@ const GROUP = {
   readDayPlans: ["C", "readCycles + readSessionKeys → the old Piano · days from…to"],
   readSessionKeys: ["F", "session · routine and exercises · since a day"],
   readQualityEntries: ["F", "one type · one field (or none) · days from…to (coverage)"],
+  readQualityKinds: [
+    "F",
+    "several types · one field (or none) each · days from…to (coverage), one request",
+  ],
   readLoad: ["N", "the sync's snapshot of every row (DT-66), not a view's read"],
+  readHeld: [
+    "N",
+    "the device's rows, mark and outbox for the phone-tables check (Q-600 (a)), not a view's read",
+  ],
   readUses: ["F", "every main type · uses (time, thing) · days from…to"],
   readCreatineLines: ["F", "meal lines named creatine · grams · 28 days to a day"],
   readTrainingHistory: ["F", "exercises · sets, loads, reps · every past session"],
@@ -386,14 +408,20 @@ const GROUP = {
   readRefs: ["C", "catalog · the things each ref field may name · own"],
   readAddThings: ["C", "choices + judge → the add's things · one day"],
   readDayBrands: ["C", "one day's lines + choices → each line's brands"],
-  readDayDock: ["C", "readDock + readAddThings + readIntakeDays · the dock · one day"],
+  readDayDock: [
+    "C",
+    "the dock from the page's clock row (5e) + readAddThings + readIntakeDays · the dock · one day",
+  ],
   readLibrary: ["C", "the Elenco's whole data (11 reads)"],
   readJudgeRefs: [
     "C",
     "readTargetsFor + readMicroTargets + estimates · what a food is judged with",
   ],
   readEntryForm: ["N", "pure: a posted voce form parsed"],
-  readEntryGrown: ["C", "readNumbers by the day's rows → what grew · one day"],
+  readEntryGrown: [
+    "C",
+    "readNumbersByKind by the day's rows (one request) → what grew · one day",
+  ],
   readPricedDay: ["C", "readEnergyRows · 15 days to a day → the day's cost"],
   readPhoto: ["N", "browser: a barcode photo read"],
   readGround: ["N", "pure: a session's ground view"],
@@ -401,6 +429,83 @@ const GROUP = {
   readSessionViews: ["C", "sessions' history → each box's score and cube · one day"],
   readExerciseScores: ["C", "readExerciseJudged → scores by session (Elenco)"],
   readExerciseJudged: ["C", "readExercises + readTrainingHistory → judged exercises"],
+};
+// 5b. The reads not named read… (19 Dec, slice 3f; the paragraph «3f — the count»), by hand, each
+// opened with its callers outside tests. Each row: its kind and one line, what it reads and who
+// calls it. Kinds:
+//  W  helper of a write: called only by write paths (a verb, the writer, a sync store);
+//  O  a thing's own rows: a catalog object's rows (O's shape, outside Q-602);
+//  N  not his measures: health, accounts, the export file, scripts, tests;
+//  D  the door itself: `entryRows`;
+//  M  a read of a measure: `lineValues`, which joins 3c.
+// A kind that does not hold is said in its line («!»).
+const HELPERS = {
+  addChange: [
+    "W",
+    "the list's row of a write; door.ts:80, writer.ts:426, sync/batch.ts:154",
+  ],
+  addWithChange: ["W", "a list name added with its change; writer.ts:175"],
+  blockSeedOf: ["W", "a blocco's seed; saveDayToStep (plans/day-type.ts:57)"],
+  changesSince: [
+    "W",
+    "the changes after a mark; the sync answer beside storeBatch (batch.ts:293)",
+  ],
+  checkDatabase: ["N", "`select 1`; /api/health"],
+  createProductFrom: ["W", "a product made from another; food-actions.ts:229"],
+  entryRows: ["D", "the door: type × field × frame, one query"],
+  exportAll: [
+    "N",
+    "every table of the person, the export file; profilo/esporta/route.ts:9",
+  ],
+  hasSettings: ["N", "whether a settings row exists; no caller outside tests"],
+  hasTwin: ["W", "a set's twin on the other side; training/sets.ts, side.ts"],
+  itemValues: [
+    "O",
+    "values of catalog items; food/catalog.ts:400, movement/routes.ts:185",
+  ],
+  keepDeviceRow: ["W", "the device row kept; device.ts:256"],
+  keptNames: ["O", "names of items, trashed too; oggi/day-brands.ts:124"],
+  lineValues: ["M", "a line's numbers by field; account/csv.ts:125"],
+  linkNear: ["W", "a food linked to a near kin; kin-actions.ts:60"],
+  listBlocks: ["O", "his blocchi; piano/plan-list.tsx:19"],
+  listObjects: ["O", "a catalog's live objects; verbs/index.ts:233, three pages"],
+  listUserKinds: ["O", "his own kinds; area-index.tsx:41"],
+  liveEntry: ["W", "a live entry, under a lock; training/session.ts, sets.ts, side.ts"],
+  liveItem: ["W", "a live catalog item; food/edit.ts, recipes.ts, training/write.ts"],
+  liveTwin: [
+    "W",
+    "a live twin by name; the verbs, and productByBrand, recipeIdByName (checks in forms)",
+  ],
+  lockedKind: ["W", "an entry's type, row locked (`for update`); entries/*"],
+  mergePreview: ["O", "what a merge moves; verbs/index.ts:491 and :570, actions.ts:89"],
+  openDeviceRow: ["W", "the device row opened; device.ts:107"],
+  outboxBatch: ["W", "the unsent changes; device.ts:175"],
+  outboxCount: ["W", "the unsent count; device.ts:251, outbox.ts:126"],
+  ownLines: ["W", "a recipe's own lines; food/preset.ts:34, recipes.ts:417, :489"],
+  ownerByEmailForLocalScript: ["N", "an owner by email; five scripts/*.ts"],
+  ownerRows: [
+    "N",
+    "every row of the owner, the sync's load; sync/load.ts:54, outbox.ts:127",
+  ],
+  ownerTables: ["N", "the owner's tables for property tests; no caller outside tests"],
+  ownsItem: [
+    "W",
+    "is it his item; blocks.ts:299, cycles-repo.ts:319, day-changes.ts (! also readBlockWhat, blocks.ts:202, a read)",
+  ],
+  purchasesOf: [
+    "O",
+    "packs' purchases; food/catalog.ts:325, :423, :787, usual-brand.ts:154",
+  ],
+  readingOf: [
+    "W",
+    "a reading at a minute; things/log.ts:425 (not engines/view readingOf)",
+  ],
+  takenKindKeys: ["W", "own kinds' keys, before one is made; tracker-actions.ts:46"],
+  textValues: [
+    "O",
+    "text values of items; read by listBlocks (blocks.ts:266), readCycles (cycles-repo.ts:77)",
+  ],
+  userKindId: ["W", "a kind's id after one is made; tracker-actions.ts:65"],
 };
 const DRAFT = process.argv.includes("--draft");
 if (DRAFT) for (const r of fns.values()) GROUP[r.name] ??= ["?", ""];
@@ -524,12 +629,19 @@ for (const [f, sf] of src) {
     if (selects > 0 && writes === 0) others.push(`${name} (${rel(f)})`);
   }
 }
+const otherNames = others.map((o) => o.split(" ")[0]);
+const noHelper = otherNames.filter((n) => !HELPERS[n]);
+const noOther = Object.keys(HELPERS).filter((n) => !otherNames.includes(n));
+if (noHelper.length || noOther.length) {
+  if (noHelper.length) console.error("no kind for: " + noHelper.join(", "));
+  if (noOther.length) console.error("a kind with no function: " + noOther.join(", "));
+  process.exit(1);
+}
+const kinds = {};
+for (const n of otherNames) (kinds[HELPERS[n][0]] ??= []).push(n);
 console.log(
   `  reads not named read… (exported, take db, select, never write): ${others.length} — ` +
-    others
-      .map((o) => o.split(" ")[0])
-      .sort()
-      .join(", "),
+    ["W", "O", "N", "D", "M"].map((k) => `${k} ${(kinds[k] ?? []).length}`).join(", "),
 );
 const file = process.argv.slice(2).find((a) => !a.startsWith("--"));
 if (file) {

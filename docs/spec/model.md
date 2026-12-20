@@ -286,7 +286,10 @@ step 8 removes it; the model from then on is MOD-68.
   a view that only kit pieces draw. WHEN a page draws a number outside it THEN the lint fails (once
   the guard is built). One hierarchy: class › type › object › part. [his 20 Nov, proposal §88–§94]
   — Today: built for views from a request (`core/engines/view`, slices 1–3a of #371); the lint
-  guard not built.
+  guard not built. The read door (`core/read/door.ts`, PAT-114) built alone (change
+  2026-12-19-read-door, slice 2); its rows (`entryRows`) taken by the old reads in slice 3, 19 Dec:
+  10 bodies moved, 12 held by bytes or ms (tasks.md item 3, by name); `readDays` 10 → 4 statements,
+  `readSessions` 4 → 1; the 36 helpers not named read… each in `reads.mjs`' `HELPERS`.
 - **MOD-55** Correlations: only the 6 default pairs, shown after ≥ 3 months of data. [n08, x08]
 
 - **MOD-63** **Context drawn twice** (his §284, Q-44 (a); extends MOD-53, reframe

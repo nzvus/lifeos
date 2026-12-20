@@ -19,6 +19,7 @@ import { decisions, settings } from "../db/schema";
 import { addDays, type IsoDate } from "../engines/time";
 import { dayMaxima, microTargets, type MicroTarget } from "../engines/targets";
 import { ownedBy, type Owner } from "../identity/owner";
+import type { Body } from "./read";
 import {
   foodParams,
   inForce,
@@ -237,6 +238,8 @@ export async function readDayTargets(
   day: IsoDate,
   // BD-31: reads its week's costs (`core/energy` `readTargetsFor`); none → the week's flat kcal
   costsOf?: CostsOf,
+  // the caller's own read of the goal rows, when it has one (one read, not two: PRD-31)
+  goalRows?: Promise<GoalRow[]>,
 ): Promise<FoodTargets | null> {
   const [own, week, goals] = await Promise.all([
     db
@@ -261,7 +264,7 @@ export async function readDayTargets(
       )
       .orderBy(desc(decisions.day))
       .limit(1),
-    readGoalRows(db, owner),
+    goalRows ?? readGoalRows(db, owner),
   ]);
   const rows = [...own, ...week] as TargetDecision[];
   const weeks = costsOf && !own.length ? await costsOf(autoWeeks(rows)) : [];
@@ -277,11 +280,15 @@ export async function readMicroTargets(
   db: Db,
   owner: Owner,
   day: IsoDate,
+  // his body as the page's clock row read it (`readClock`): no second read (PRD-31; 5e)
+  body?: Pick<Body, "sex" | "birthYear">,
 ): Promise<MicroTarget[] | null> {
-  const [s] = await db
-    .select({ sex: settings.sex, birthYear: settings.birthYear })
-    .from(settings)
-    .where(ownedBy(settings, owner));
+  const [s] = body
+    ? [body]
+    : await db
+        .select({ sex: settings.sex, birthYear: settings.birthYear })
+        .from(settings)
+        .where(ownedBy(settings, owner));
   if (!s?.sex || !s.birthYear) return null;
   const age = Number(day.slice(0, 4)) - s.birthYear;
   return age >= 18 ? microTargets({ sex: s.sex, age }) : null;

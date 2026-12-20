@@ -9,10 +9,11 @@
  */
 import type { Db } from "../db/db";
 import { addDays, isoWeekday, type IsoDate } from "../engines/time";
-import { readSpans, SLEEP_KINDS } from "../goals/read";
+import { SLEEP_KINDS, spansOf } from "../goals/read";
 import type { Owner } from "../identity/owner";
-import { loadDays } from "./index";
-import { readClock } from "./read";
+import { kindRegistry, type UserKindRow } from "../kinds";
+import { readClock, readDaysAnd, type Only } from "./read";
+import { composeDay } from "./timeline";
 
 /** The days from `from` to `to`, both included. */
 export type Frame = { from: IsoDate; to: IsoDate };
@@ -25,33 +26,50 @@ const later = (a: IsoDate, b: IsoDate) => (a > b ? a : b);
 /**
  * The water box's data for `date` and its week. A page that draws more of the same rows passes
  * its own frames: they widen this read (never a second one), so Oggi's cost (14 days) and his
- * usual bed (14 nights) ride on it. `known` is the clock row the caller already read.
+ * usual bed (14 nights) ride on it. `known` is the clock row the caller already read. `only`:
+ * the days hold only the voci of the types the box draws (the device's worker, Q-613 (a));
+ * Oggi draws its whole day from the week and reads it whole.
  */
 export async function readWaterWeek(
   db: Db,
   owner: Owner,
   date: IsoDate,
-  wider: { known?: Known; days?: Frame; nights?: Frame } = {},
+  wider: {
+    known?: Known;
+    days?: Frame;
+    nights?: Frame;
+    only?: Only;
+    /** His kinds as the page reads them for its other readers too: one read (read-door 5e). */
+    kinds?: Promise<UserKindRow[]>;
+  } = {},
 ) {
   const monday = addDays(date, 1 - isoWeekday(date));
   const days = { from: monday, to: date };
   const nights = { from: addDays(monday, -8), to: addDays(date, 1) };
   const k = wider.known ?? (await readClock(db, owner));
-  const [read, spans] = await Promise.all([
-    loadDays(
-      db,
-      owner,
-      earlier(days.from, wider.days?.from ?? days.from),
-      later(days.to, wider.days?.to ?? days.to),
-      k,
-    ),
-    readSpans(
-      db,
-      owner,
-      SLEEP_KINDS,
-      earlier(nights.from, wider.nights?.from ?? nights.from),
-      later(nights.to, wider.nights?.to ?? nights.to),
-    ),
-  ]);
-  return { days: read, nights: spans, clock: k.clock, weights: k.weights, sex: k.sex };
+  // the week whole and the sleep pieces before it: one request to the door (PAT-114, slice 4)
+  const read = await readDaysAnd(
+    db,
+    owner,
+    earlier(days.from, wider.days?.from ?? days.from),
+    later(days.to, wider.days?.to ?? days.to),
+    k,
+    {
+      types: SLEEP_KINDS,
+      from: earlier(nights.from, wider.nights?.from ?? nights.from),
+      to: later(nights.to, wider.nights?.to ?? nights.to),
+      status: ["done"],
+    },
+    wider.only,
+    wider.kinds,
+  );
+  const registry = kindRegistry(read.days[0]?.userKinds ?? []);
+  return {
+    days: read.days.map((rows) => composeDay(rows, registry)),
+    // as `readSpans`: the done pieces with both ends, by day, start, id
+    nights: spansOf(read.also),
+    clock: k.clock,
+    weights: k.weights,
+    sex: k.sex,
+  };
 }

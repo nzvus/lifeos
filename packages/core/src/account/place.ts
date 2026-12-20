@@ -18,13 +18,18 @@ const isPlace = (p: unknown): p is Place =>
   typeof (p as Place).latitude === "number" &&
   typeof (p as Place).longitude === "number";
 
+/** The city as his prefs hold it (`readClock`'s row: no read of its own, PRD-31). */
+export function placeOf(prefs: unknown): Place | null {
+  const p = ((prefs ?? {}) as Record<string, unknown>)["place"];
+  return isPlace(p) ? p : null;
+}
+
 export async function readPlace(db: Db, owner: Owner): Promise<Place | null> {
   const [row] = await db
     .select({ prefs: settings.prefs })
     .from(settings)
     .where(ownedBy(settings, owner));
-  const p = (row?.prefs ?? {})["place"];
-  return isPlace(p) ? p : null;
+  return placeOf(row?.prefs);
 }
 
 /** Sets the city (null takes it out), leaving the other prefs as they are. */

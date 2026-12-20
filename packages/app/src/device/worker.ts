@@ -16,6 +16,7 @@ import { OpfsAhpFS } from "@electric-sql/pglite/opfs-ahp";
 import { drizzle } from "drizzle-orm/pglite";
 import type { Db } from "@lifeos/core/db/db";
 import * as schema from "@lifeos/core/db/schema";
+import { readHeld } from "@lifeos/core/sync/outbox";
 import { Asks, type Answered, type Ask } from "./asks";
 import { Device, overHttp, type DeviceState } from "./device";
 import { holdStore } from "./hold";
@@ -49,6 +50,9 @@ export type FromWorker =
 export type ToWorker = "show" | { ask: number; req: Ask };
 
 const tell = (m: FromWorker) => postMessage(m);
+
+/** The worker's global, with the hook a script reads (`lifeosHeld`, below). */
+const hook = globalThis as { lifeosHeld?: () => Promise<string | null> };
 
 // heard from the first moment: a page's word sent while the store opens waits for it, never lost
 let hear: ((m: ToWorker) => void) | null = null;
@@ -125,6 +129,15 @@ async function start() {
     took: () => forget(),
   });
   await device.open();
+  // the phone's tables for `scripts/phone-tables.ts` (change `2026-12-19-read-door` slice 0,
+  // Q-600 (a)), reached over CDP: two sends first (a sent batch's answer has the mark from before
+  // it, `core/sync/batch.ts` `sync`), then what it holds as JSON; null before the first load
+  hook.lifeosHeld = async () => {
+    await device.kick();
+    await device.kick();
+    const owner = device.owner();
+    return owner ? JSON.stringify(await readHeld(db, owner, device.id)) : null;
+  };
   const asks = new Asks(
     db,
     () => device.owner(),
@@ -144,6 +157,7 @@ async function start() {
   early.splice(0).forEach(hear);
   letGo = async () => {
     letGo = null;
+    delete hook.lifeosHeld;
     // from now every ask is `off` (the page then takes the server's way); those taken run to the end
     hear = (m) => void (m !== "show" && tell({ answer: m.ask, value: { off: true } }));
     await asks.settled();

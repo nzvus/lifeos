@@ -19,7 +19,7 @@ import {
   readPacks,
   type Pack,
 } from "@lifeos/core/food/catalog";
-import { readMicroTargets } from "@lifeos/core/day";
+import { readMicroTargets, type Body, type readClock } from "@lifeos/core/day";
 import { readTargetsFor } from "@lifeos/core/energy";
 import { foodScore } from "@/features/day/score";
 import { foodPerEuro, valueRefOf } from "@/features/day/value";
@@ -69,6 +69,7 @@ import {
   disusedTraining,
   readExercises,
   readRoutines,
+  type ExerciseChoice,
   type ExerciseSession,
 } from "@lifeos/core/training";
 import {
@@ -82,6 +83,7 @@ import {
 } from "@/features/library/library";
 
 type Db = Awaited<ReturnType<typeof getDb>>;
+type Known = Awaited<ReturnType<typeof readClock>>;
 type Owner = Awaited<ReturnType<typeof requireOwner>>;
 
 export async function readLibrary(
@@ -109,17 +111,30 @@ export async function readLibrary(
   use: UseRule = USE_RULE,
   /** His gym's dumbbells (Q-361 (a)), for the exercises's scores; unset, the usual rack. */
   rack: Rack | null = null,
+  /**
+   * What the page already read (read-door 5e, Q-614 (a)): the clock row (its clock and his body
+   * not read again), his foods and his exercises as this read reads them (the shelf's doubles
+   * counted from the same rows).
+   */
+  given: {
+    known?: Pick<Known, "clock" | "roleBounds" | "body">;
+    foods?: FoodChoice[];
+    exercises?: ExerciseChoice[];
+  } = {},
 ) {
   const needFoods = only !== "exercises";
   const needExercises = !only || only === "exercises";
   const foods = needFoods
-    ? await readFoodChoices(db, owner, today, LIBRARY_USE_DAYS)
+    ? (given.foods ??
+      (await readFoodChoices(db, owner, today, LIBRARY_USE_DAYS, given.known)))
     : [];
   const [recipes, exercises, log, packs, preSession] = await Promise.all([
     needFoods
       ? readRecipeChoices(db, owner, today, foods, LIBRARY_USE_DAYS)
       : Promise.resolve([] as RecipeChoice[]),
-    needExercises ? readExercises(db, owner, today) : Promise.resolve([]),
+    needExercises
+      ? (given.exercises ?? readExercises(db, owner, today))
+      : Promise.resolve([]),
     needExercises
       ? readExerciseLog(db, owner)
       : Promise.resolve(new Map<string, ExerciseSession[]>()),
@@ -136,7 +151,17 @@ export async function readLibrary(
   // Read once for whichever list is judged: the foods per 100 kcal, the meals per porzione.
   const refs =
     scoreFoods || openMeals
-      ? await readJudgeRefs(db, owner, today, clock, weights, foods, packById, scoreFoods)
+      ? await readJudgeRefs(
+          db,
+          owner,
+          today,
+          clock,
+          weights,
+          foods,
+          packById,
+          scoreFoods,
+          given.known?.body,
+        )
       : null;
   const by = new Map(foods.map((f) => [f.key, f]));
   // each pack's «Valore per euro», 0–100, from its own price (his Q-55 (a))
@@ -615,13 +640,15 @@ export async function readJudgeRefs(
   foods: readonly FoodChoice[],
   packById: ReadonlyMap<string, Pack>,
   sources: boolean,
+  /** His body as the page's clock row read it (`readClock`): no read of the settings (5e). */
+  body?: Body,
 ) {
   const ids = foods.flatMap((f) =>
     f.productId ? [f.productId] : f.foodId ? [f.foodId] : [],
   );
   const [targets, micros, estimates, from] = await Promise.all([
-    readTargetsFor(db, owner, today, today, clock),
-    readMicroTargets(db, owner, today),
+    readTargetsFor(db, owner, today, today, clock, body),
+    readMicroTargets(db, owner, today, body),
     readFoodEstimates(db, owner, ids, foods),
     sources ? readEstimateSources(db, owner, ids, foods) : Promise.resolve(new Map()),
   ]);

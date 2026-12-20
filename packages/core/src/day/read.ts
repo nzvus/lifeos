@@ -3,12 +3,14 @@
  * entry whose `day` is that day, with what hangs off it (values, lines and
  * their snapshots, sets, links, money) and the names of the items it points
  * at. Every query is `ownedBy` the owner, children included (ADR-0057).
- * Four rounds of queries, each by the ids the one before found: never one
- * query per entry.
+ * The entries whole come from the read door's rows in one statement
+ * (`read/rows.ts`, `read/whole.ts`; PAT-114), then the names of their items:
+ * never one query per entry.
  */
 import { notTwinsOf } from "../account/not-twins";
-import { and, getTableColumns, gte, inArray, isNull, lte, sql } from "drizzle-orm";
-import type { PgTable } from "drizzle-orm/pg-core";
+import { placeOf, type Place } from "../account/place";
+import { dockOf, type Dock } from "../account/dock-row";
+import { and, inArray } from "drizzle-orm";
 import { addDays, logicalDay, type DayClock, type IsoDate } from "../engines/time";
 import { pastState, timingOf, type Timing } from "../entries/timing";
 import type { Db } from "../db/db";
@@ -26,10 +28,18 @@ import {
   trainingSets,
 } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
-import { DEFAULT_ROLE_BOUNDS, type RoleBounds, type UserKindRow } from "../kinds";
+import {
+  DEFAULT_ROLE_BOUNDS,
+  kindRegistry,
+  type KindRegistry,
+  type RoleBounds,
+  type UserKindRow,
+} from "../kinds";
 import { weightsOf, type WeightBook } from "../account/weights";
 import { useRuleOf, type UseRule } from "../catalog/disused";
 import { rackOf } from "../account/rack";
+import { entryRows } from "../read/rows";
+import type { Whole } from "../read/whole";
 import type { Rack } from "../engines/training/equipment";
 
 /** A day's rows leave out their owner: it is the reader, and its id on every row was transfer. */
@@ -41,12 +51,6 @@ export type LineValueRow = Own<typeof entryLineValues.$inferSelect>;
 export type SetRow = Own<typeof trainingSets.$inferSelect>;
 export type LinkRow = Own<typeof entryLinks.$inferSelect>;
 export type MoneyRow = Own<typeof moneyMovements.$inferSelect>;
-
-/** A table's columns without its owner's, for a select (every v2 table has `userId`). */
-function ownerless<T extends PgTable>(table: T) {
-  const { userId: _owner, ...rest } = getTableColumns(table) as Record<string, unknown>;
-  return rest as Omit<T["_"]["columns"], "userId">;
-}
 
 export type DayRows = {
   day: IsoDate;
@@ -86,6 +90,13 @@ export function roleBoundsOf(prefs: Record<string, unknown>): RoleBounds {
   };
 }
 
+/** His body as the settings hold it (the micros' targets, E5's burn): `readClock`'s row. */
+export type Body = {
+  sex: "male" | "female" | null;
+  birthYear: number | null;
+  heightCm: string | null;
+};
+
 /** The person's day clock (zone, boundary) and meal-role bounds; defaults when unset. */
 export async function readClock(
   db: Db,
@@ -99,6 +110,9 @@ export async function readClock(
   rack: Rack | null;
   notTwins: Set<string>;
   sex: "male" | "female" | null;
+  body: Body;
+  place: Place | null;
+  dock: Dock;
 }> {
   const [set] = await db
     .select({
@@ -106,6 +120,8 @@ export async function readClock(
       boundaryMin: settings.dayBoundaryMin,
       prefs: settings.prefs,
       sex: settings.sex,
+      birthYear: settings.birthYear,
+      heightCm: settings.heightCm,
     })
     .from(settings)
     .where(ownedBy(settings, owner));
@@ -124,6 +140,15 @@ export async function readClock(
     notTwins: notTwinsOf(set?.prefs),
     // His sex, for the water's need (FD-70) and the box's voto: the same row, no second read.
     sex: set?.sex ?? null,
+    // His sex, birth year and height for the micros' targets and E5's burn; his city and his
+    // dock: the same row, no read of their own (read-door 5e, Q-614 (a); PRD-31).
+    body: {
+      sex: set?.sex ?? null,
+      birthYear: set?.birthYear ?? null,
+      heightCm: set?.heightCm ?? null,
+    },
+    place: placeOf(set?.prefs),
+    dock: dockOf(set?.prefs),
   };
 }
 
@@ -167,32 +192,121 @@ export async function readDays(
   to: IsoDate,
   known?: ClockRead,
 ): Promise<DayRows[]> {
-  const [{ clock, roleBounds, timing }, stored, userKinds] = await Promise.all([
-    known ?? readClock(db, owner),
-    db
-      .select(ownerless(entries))
-      .from(entries)
-      .where(
-        and(
-          ownedBy(entries, owner),
-          gte(entries.day, from),
-          lte(entries.day, to),
-          isNull(entries.deletedAt),
-          // A child whose parent is in the trash left with it (a session's exercises).
-          sql`not exists (select 1 from entries p where p.id = ${entries.parentId} and p.deleted_at is not null)`,
-        ),
-      ),
-    readUserKinds(db, owner),
-  ]);
+  return (await readDaysAnd(db, owner, from, to, known)).days;
+}
+
+/** What `readDaysAnd` reads beside the days: rows of these types and states in another frame. */
+export type Also = {
+  types: readonly string[];
+  from: IsoDate;
+  to: IsoDate;
+  status: readonly EntryRow["status"][];
+};
+
+/**
+ * The types a place draws of its days, chosen from his registry (Q-613 (a): the water box's
+ * water, sessions and every state): the days then hold only the voci of those types the day
+ * whole shows as its own (`composeDay`'s roots, each whole), never one inside another voce.
+ */
+export type Only = (registry: KindRegistry) => readonly string[];
+
+/**
+ * `readDays`, and in the same statement the entries `also` names, whole (slice 4: the water
+ * box's sleep pieces from before its week). A row of both is in both. With `only`, his kinds
+ * are read first (they say the types), then the days of those types.
+ */
+export async function readDaysAnd(
+  db: Db,
+  owner: Owner,
+  from: IsoDate,
+  to: IsoDate,
+  known?: ClockRead,
+  also?: Also,
+  only?: Only,
+  /** His kinds as the page already reads them (Oggi, for the add too): not read again (5e). */
+  given?: Promise<UserKindRow[]>,
+): Promise<{ days: DayRows[]; also: EntryRow[] }> {
+  const kinds = only ? await (given ?? readUserKinds(db, owner)) : null;
+  const types = only && kinds ? only(kindRegistry(kinds)) : "all";
+  // Every live entry of the days whole, with what hangs from it, in one statement (PAT-114,
+  // slice 3d): live as before — not in the trash, nor its parent (a session's exercises).
+  const [{ clock, roleBounds, timing }, { entries: rows }, userKinds] = await Promise.all(
+    [
+      known ?? readClock(db, owner),
+      entryRows(db, owner, {
+        types,
+        frame: { from, to },
+        fields: [],
+        columns: only ? ["whole", "shown"] : ["whole"],
+        ...(also
+          ? {
+              also: {
+                types: also.types,
+                frame: { from: also.from, to: also.to },
+                status: also.status,
+              },
+            }
+          : {}),
+      }),
+      kinds ?? given ?? readUserKinds(db, owner),
+    ],
+  );
+  const read = rows.map((r) => r.whole);
+  const alsoRows = also
+    ? read
+        .map((w) => w.entry)
+        .filter(
+          (e) =>
+            also.types.includes(e.kind) &&
+            also.status.includes(e.status) &&
+            e.day >= also.from &&
+            e.day <= also.to,
+        )
+    : [];
+  // shortcut: `also`'s types must be among `only`'s (the box's sleep pieces are states), else
+  // its rows inside the days would be drawn; a caller with others filters them by kind too
+  const shown = new Set(
+    only ? rows.flatMap((r) => (r.shown ? [r.whole.entry.id] : [])) : [],
+  );
+  const whole =
+    also || only
+      ? read.filter(
+          (w) =>
+            w.entry.day >= from && w.entry.day <= to && (!only || shown.has(w.entry.id)),
+        )
+      : read;
+  return {
+    days: await daysOf(
+      db,
+      owner,
+      from,
+      to,
+      { clock, roleBounds, timing },
+      whole,
+      userKinds,
+    ),
+    also: alsoRows,
+  };
+}
+
+/** The days' rows out of their entries whole, with the names of their items. */
+async function daysOf(
+  db: Db,
+  owner: Owner,
+  from: IsoDate,
+  to: IsoDate,
+  { clock, roleBounds, timing }: ClockRead,
+  whole: Whole[],
+  userKinds: UserKindRow[],
+): Promise<DayRows[]> {
   // A planned whose day is over and was never done shows as his setting says (skipped by
   // default · da confermare · confermato): derived here, never stored (reframe §11, §14).
   const today = logicalDay(new Date(), clock);
   const policy = timing.pastPlanned;
-  const dayEntries = stored.map((e) => ({
+  const dayEntries = whole.map(({ entry: e }) => ({
     ...e,
     status: pastState(e.status, e.day, today, policy),
   }));
-  const ids = dayEntries.map((e) => e.id);
   const days: IsoDate[] = [];
   for (let d = from; d <= to; d = addDays(d, 1)) days.push(d);
   const empty: DayRows = {
@@ -210,32 +324,15 @@ export async function readDays(
     itemValues: [],
     userKinds,
   };
-  if (ids.length === 0) return days.map((day) => ({ ...empty, day }));
+  if (dayEntries.length === 0) return days.map((day) => ({ ...empty, day }));
 
-  const [values, lines, sets, links, money] = await Promise.all([
-    db
-      .select(ownerless(entryValues))
-      .from(entryValues)
-      .where(and(ownedBy(entryValues, owner), inArray(entryValues.entryId, ids))),
-    db
-      .select(ownerless(entryLines))
-      .from(entryLines)
-      .where(and(ownedBy(entryLines, owner), inArray(entryLines.entryId, ids))),
-    db
-      .select(ownerless(trainingSets))
-      .from(trainingSets)
-      .where(and(ownedBy(trainingSets, owner), inArray(trainingSets.entryId, ids))),
-    db
-      .select(ownerless(entryLinks))
-      .from(entryLinks)
-      .where(and(ownedBy(entryLinks, owner), inArray(entryLinks.fromId, ids))),
-    db
-      .select(ownerless(moneyMovements))
-      .from(moneyMovements)
-      .where(and(ownedBy(moneyMovements, owner), inArray(moneyMovements.entryId, ids))),
-  ]);
+  const values = whole.flatMap((w) => w.values);
+  const lines = whole.flatMap((w) => w.lines.map(({ values: _v, ...l }) => l));
+  const lineValues = whole.flatMap((w) => w.lines.flatMap((l) => l.values));
+  const sets = whole.flatMap((w) => w.sets);
+  const links = whole.flatMap((w) => w.links);
+  const money = whole.flatMap((w) => (w.money ? [w.money] : []));
 
-  const lineIds = lines.map((l) => l.id);
   const itemIds = [
     ...new Set(
       [
@@ -246,18 +343,7 @@ export async function readDays(
       ].filter((x): x is string => x !== null),
     ),
   ];
-  const [lineValues, items, itemValues] = await Promise.all([
-    lineIds.length === 0
-      ? Promise.resolve([])
-      : db
-          .select(ownerless(entryLineValues))
-          .from(entryLineValues)
-          .where(
-            and(
-              ownedBy(entryLineValues, owner),
-              inArray(entryLineValues.lineId, lineIds),
-            ),
-          ),
+  const [items, itemValues] = await Promise.all([
     itemIds.length === 0
       ? Promise.resolve([])
       : db

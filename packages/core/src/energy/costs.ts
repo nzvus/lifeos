@@ -4,13 +4,12 @@
  * BD-14), and from today on each session still planned at his usual length in BD-16's band.
  * A planned session left on a past day counts 0: it ended undone (BD-16).
  */
-import { and, eq, gte, isNull, lte } from "drizzle-orm";
 import type { Db } from "../db/db";
-import { entries } from "../db/schema";
 import type { CostsOf, WeekCosts } from "../day/targets";
 import type { Range } from "../engines/expenditure";
 import { addDays, type IsoDate } from "../engines/time";
-import { ownedBy, type Owner } from "../identity/owner";
+import type { Owner } from "../identity/owner";
+import { entryRows } from "../read/rows";
 import { plannedSessionCost, priceSession } from "./day";
 import { readSessions, type EnergyRows } from "./read";
 
@@ -63,21 +62,16 @@ export function weekCostsReader(db: Db, owner: Owner, today: IsoDate): CostsOf {
       readSessions(db, owner, addDays(first, -USUAL_DAYS), end),
       end < today
         ? []
-        : db
-            .select({ day: entries.day })
-            .from(entries)
-            .where(
-              and(
-                ownedBy(entries, owner),
-                eq(entries.kind, "session"),
-                eq(entries.status, "planned"),
-                isNull(entries.deletedAt),
-                gte(entries.day, today > first ? today : first),
-                lte(entries.day, end),
-              ),
-            ),
+        : // the door's rows (PAT-114; slice 3c)
+          entryRows(db, owner, {
+            types: ["session"],
+            frame: { from: today > first ? today : first, to: end },
+            fields: [],
+            only: { status: ["planned"] },
+            columns: ["day"],
+          }).then((r) => r.entries),
     ]);
-    const days = planned.map((p) => p.day as IsoDate);
+    const days = planned.map((p) => p.day);
     return weeks.map((w) => weekCosts(w, done, days, today));
   };
 }

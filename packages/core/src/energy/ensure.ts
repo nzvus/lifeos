@@ -15,6 +15,7 @@ import { decisions } from "../db/schema";
 import type { GoalKind } from "../engines/targets";
 import { addDays, isoWeekday, type DayClock, type IsoDate } from "../engines/time";
 import { readDayTargets, type FoodTargets } from "../day/targets";
+import type { Body } from "../day/read";
 import { inForce, readGoalRows, type GoalRow } from "../goals/read";
 import { ownedBy, type Owner } from "../identity/owner";
 import { isoDay } from "../kinds/recurrence";
@@ -68,11 +69,12 @@ async function makeWeek(
   monday: IsoDate,
   clock: DayClock,
   goalRows?: Promise<GoalRow[]>,
+  body?: Body,
 ): Promise<WeekEnergy | null> {
   const to = addDays(monday, -1);
   const from = addDays(monday, -WINDOW_DAYS);
   const [rows, goal] = await Promise.all([
-    readEnergyRows(db, owner, from, to),
+    readEnergyRows(db, owner, from, to, body),
     weekGoal(db, owner, monday, goalRows),
   ]);
   return weekEnergy(rows, { from, to, today: monday, clock, goal });
@@ -124,12 +126,14 @@ export async function ensureWeekTargets(
   clock: DayClock,
   // the page's own read of the goal rows, when it has one (PRD-31)
   goalRows?: Promise<GoalRow[]>,
+  // his body as the page's clock row read it (`readClock`): no read of the settings (5e)
+  body?: Body,
 ): Promise<WeekEnergy | Record<string, unknown> | null> {
   const monday = mondayOf(day);
   // a page that finds its week reads one row and opens no transaction: the door only to write
   const existing = await weekRow(db, owner, monday);
   if (existing) return existing.payload as Record<string, unknown>;
-  const energy = await makeWeek(db, owner, monday, clock, goalRows);
+  const energy = await makeWeek(db, owner, monday, clock, goalRows, body);
   if (!energy) return null;
   await call(db, owner, ensureWeekTargetsVerb, { monday, week: energy });
   return energy;
@@ -154,7 +158,8 @@ export async function recomputeWeekTargets(
 /**
  * A day's targets on a page that is not Today (the meal composer, an entry's
  * page): its week made first when missing, then the decisions and the food
- * goals, as Today reads them.
+ * goals, as Today reads them. His goal rows are read once, for the week when it is made and
+ * for the day (PRD-31; read-door 5c).
  */
 export async function readTargetsFor(
   db: Db,
@@ -162,7 +167,10 @@ export async function readTargetsFor(
   day: IsoDate,
   today: IsoDate,
   clock: DayClock,
+  // his body as the page's clock row read it (`readClock`): no read of the settings (5e)
+  body?: Body,
 ): Promise<FoodTargets | null> {
-  if (day <= today) await ensureWeekTargets(db, owner, day, clock);
-  return readDayTargets(db, owner, day, weekCostsReader(db, owner, today));
+  const goalRows = readGoalRows(db, owner);
+  if (day <= today) await ensureWeekTargets(db, owner, day, clock, goalRows, body);
+  return readDayTargets(db, owner, day, weekCostsReader(db, owner, today), goalRows);
 }

@@ -13,6 +13,7 @@ import {
   type PricedDay,
 } from "@lifeos/core/energy";
 import { addDays, type IsoDate } from "@lifeos/core/engines/time";
+import type { Body } from "@lifeos/core/day/read";
 
 export async function readPricedDay(
   db: Db,
@@ -20,9 +21,11 @@ export async function readPricedDay(
   date: IsoDate,
   today: IsoDate,
   kgNow: number | null,
+  /** His body as the page's clock row read it (`readClock`): no second read (5e). */
+  known?: Body,
 ): Promise<{ rows: EnergyRows; priced: PricedDay } | null> {
   if (date > today || kgNow === null) return null;
-  const rows = await readEnergyRows(db, owner, addDays(date, -15), date);
+  const rows = await readEnergyRows(db, owner, addDays(date, -15), date, known);
   const p = rows.profile;
   if (!p) return null;
   const body = {

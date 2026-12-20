@@ -10,7 +10,13 @@ import { addDays, type IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 import { EATEN_KINDS } from "../kinds";
 import { readNumbers } from "../goals/read";
-import { CREATINE_WINDOW, creatineOn, dosesByDay, type CreatineState } from "./creatine";
+import {
+  CREATINE_WEIGHT_DAYS,
+  CREATINE_WINDOW,
+  creatineOf,
+  dosesByDay,
+  type CreatineState,
+} from "./creatine";
 
 export async function readCreatineDoses(
   db: Db,
@@ -55,10 +61,8 @@ export async function readCreatineDoses(
   );
 }
 
-/** Without a weigh-in in the 28 days before, the stores are sized for this body. */
-export const CREATINE_WEIGHT_KG = 75;
-
-/** The stores on `day` (Today, a session): the doses of the window and the last weigh-in's size. */
+/** The stores on `day` (a session): its two reads, then `creatineOf`; Today reads the weigh-ins
+ * once for its own needs and calls `readCreatineDoses` and `creatineOf` itself (read-door 5b). */
 export async function readCreatine(
   db: Db,
   owner: Owner,
@@ -66,9 +70,14 @@ export async function readCreatine(
 ): Promise<CreatineState | null> {
   const [doses, weights] = await Promise.all([
     readCreatineDoses(db, owner, day),
-    readNumbers(db, owner, "weigh_in", "weightKg", addDays(day, -28), day),
+    readNumbers(
+      db,
+      owner,
+      "weigh_in",
+      "weightKg",
+      addDays(day, -CREATINE_WEIGHT_DAYS),
+      day,
+    ),
   ]);
-  if (doses.size === 0) return null;
-  const last = [...weights].sort((a, b) => a.day.localeCompare(b.day)).at(-1);
-  return creatineOn(doses, day, last?.n ?? CREATINE_WEIGHT_KG);
+  return creatineOf(doses, weights, day);
 }

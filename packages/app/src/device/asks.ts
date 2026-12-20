@@ -8,7 +8,8 @@
  *
  * Every answer carries the box drawn again (`view`: the device's read of the day's week,
  * `readWaterWeek`, through the server's own `waterView` with the words the page hands over), so
- * a tap is drawn from one answer and the box is the server's to the pixel. A
+ * a tap is drawn from one answer and the box is the server's to the pixel. The device reads only
+ * the types the box draws (`waterTypes`, Q-613 (a)): the same box, fewer rows. A
  * device not loaded yet answers `off`: the page then keeps the server's actions. «Annulla» of a
  * device's write reverts the rows it holds in memory (unsealed, «Decided here» 3), under a
  * token of its own: a worker started again has none, and «Annulla» answers false.
@@ -17,8 +18,9 @@
  */
 import type { Db } from "@lifeos/core/db/db";
 import { readWaterWeek } from "@lifeos/core/day/water-read";
-import { readClock } from "@lifeos/core/day/read";
-import { loadDays } from "@lifeos/core/day";
+import { readClock, readDaysAnd } from "@lifeos/core/day/read";
+import { composeDay } from "@lifeos/core/day/timeline";
+import { kindRegistry } from "@lifeos/core/kinds";
 import { setEntryNum } from "@lifeos/core/entries/values";
 import { setEntryTime } from "@lifeos/core/entries/times";
 import { trashEntry } from "@lifeos/core/entries/trash";
@@ -29,7 +31,7 @@ import { kindKey } from "@lifeos/core/things/things";
 import { logThing } from "@lifeos/core/things/log";
 import { revert, type Change } from "@lifeos/core/verbs/writer";
 import { dayMinute } from "@lifeos/core/day/timeline";
-import { waterView, type WaterSay, type WaterView } from "../day/water";
+import { waterTypes, waterView, type WaterSay, type WaterView } from "../day/water";
 import { DEVICE_TOKEN } from "./token";
 
 /** A week of water as `readWaterWeek` reads it, and the clock row it was read by. */
@@ -144,12 +146,18 @@ export class Asks {
   /** The week read whole, with the clock row it was read by (one day is read by it again). */
   private async wholeWeek(owner: Owner, day: IsoDate): Promise<WaterWeek> {
     const known = await readClock(this.db, owner);
-    return { ...(await readWaterWeek(this.db, owner, day, { known })), known };
+    return {
+      ...(await readWaterWeek(this.db, owner, day, { known, only: waterTypes })),
+      known,
+    };
   }
 
-  /** The kept week with the asked day read again. */
+  /** The kept week with the asked day read again (its box's types only, as the week). */
   private async oneDay(owner: Owner, kept: WaterWeek, day: IsoDate) {
-    const [now] = await loadDays(this.db, owner, day, day, kept.known);
+    const [rows] = (
+      await readDaysAnd(this.db, owner, day, day, kept.known, undefined, waterTypes)
+    ).days;
+    const now = rows ? composeDay(rows, kindRegistry(rows.userKinds)) : undefined;
     return kept.days.map((d) => (d.day === day && now ? now : d));
   }
 

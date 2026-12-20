@@ -47,7 +47,7 @@ import {
   readUses,
 } from "@lifeos/core/things";
 import { lineTotals } from "@lifeos/core/food/totals";
-import { kindRegistry } from "@lifeos/core/kinds";
+import { kindRegistry, type UserKindRow } from "@lifeos/core/kinds";
 import { tapField } from "@lifeos/core/things/uses";
 import { kindRows } from "@/features/day/entry-form";
 import { doseWords } from "@/features/day/intake-words";
@@ -74,8 +74,10 @@ export async function readAddThings(
   /** What the day page read to judge its lines: each food and meal judged as in the Library
    *  (Q-291 (a), round: no read of its own). */
   judge?: MealRefs,
+  /** His kinds as the page already read them (read-door 5e): not read again. */
+  userKinds?: readonly UserKindRow[],
 ): Promise<{ things: AddThing[]; pins: string[]; rankAt: number }> {
-  const ctx = await addContext(db, owner, day);
+  const ctx = await addContext(db, owner, day, userKinds);
   // not computed again while nothing it reads was written (DT-63): every input that is not
   // a read is named here — the day and today, his foods, the judge's refs, his pins and
   // settings; «Adesso»'s minute is the phone's (`rankAt`), outside

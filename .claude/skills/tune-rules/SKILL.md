@@ -12,7 +12,7 @@ Open entries:
 - Change rules only from evidence: an entry above, his words (inbox, a change's proposal.md), a review finding, a guard or check failure. A taste or a guess is not evidence.
 - A pattern needs two occurrences, or one if serious (data lost, a rule contradicting another, a spec ID broken).
 - Replace or sharpen a rule; do not add one. CLAUDE.md has a line budget (`scripts/check.py`): say what a growing rule absorbs, or move detail to a path-scoped file in `.claude/rules/`.
-- If a rule can be checked mechanically, propose the check too (`scripts/check.py`, a guard in `scripts/hooks/guard.py`, a lint rule), and measure it: run it on the old files first, where it must fire on the logged case, then on everything, counts before and after, so only intended findings appear. What only Claude remembers to run is not a check (fleet P-036).
+- If a rule can be checked mechanically, propose the check too (`scripts/check.py`, a guard in `scripts/hooks/guard.py`, a lint rule), and measure it: run it on the old files first, where it must fire on the logged case, then on everything, the findings compared line by line before and after (a count or a sorted list hides a finding that moves; memory sorted-equal-hides-order), so only intended findings appear. What only Claude remembers to run is not a check (fleet P-036).
 - The same weakness in another repo's log is not fixed here alone: tell fleet (`~/Projects/fleet/fleet.py inbox add fleet "<the weakness, both entries>"`).
 - Spec files change only through a change folder (PRD-41).
 

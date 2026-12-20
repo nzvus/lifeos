@@ -284,7 +284,7 @@ turns a test red. Fixed: `Device.load()` did not wait for its own wait and stop 
 device ran Drizzle outside `core` (now `core/sync/outbox.ts`, eslint holds it; ccead5ac).
 **The store does not open in a browser from the build** (`m.instantiateWasm is not a function`:
 Turbopack's scope hoisting). Three ways out measured in Chromium on the built app: **Q-595**
-(BACKLOG). The first worker's «+654 B a page» was wrong: +1,4 KB on every signed-in page and +26 KB
+(BACKLOG; answered (a) 18 Dec night, built in run 12, 6e4f546e). The first worker's «+654 B a page» was wrong: +1,4 KB on every signed-in page and +26 KB
 on the Elenco pages, switch on or off.
 **Decided by Claude (yc; each with its undo):**
 12. **None of the three ways built**: each costs every page bytes or declares a tool; his, Q-595.
