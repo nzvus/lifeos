@@ -36,6 +36,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path(__file__).resolve().parents[2])
@@ -292,6 +293,25 @@ def lint_parts() -> list[str]:
     return failures
 
 
+VITEST = re.compile(r"node_modules/(\.bin/)?vitest")
+
+
+def other_vitest() -> bool:
+    """A vitest of another process is running (a session's, a worker's): its pids, not ours."""
+    p = subprocess.run(["pgrep", "-af", "vitest"], capture_output=True, text=True)
+    mine = {str(os.getpid()), str(os.getppid())}
+    return any(VITEST.search(line) and line.split()[0] not in mine
+               for line in p.stdout.splitlines())
+
+
+def wait_for_vitest(limit: int = 600) -> None:
+    """Two vitest runs at once froze the desktop on 20 Dec (29 workers, load 159): the hook waits
+    for another run to end (up to `limit` s), then runs its own."""
+    end = time.monotonic() + limit
+    while other_vitest() and time.monotonic() < end:
+        time.sleep(5)
+
+
 def related_checks() -> list[str]:
     """`vitest related` then `tsc` in each workspace the branch touches, from that workspace
     (the kit's suite runs only from `packages/kit`). A state that passed is not run again."""
@@ -310,6 +330,7 @@ def related_checks() -> list[str]:
         mine = [str(Path(f).relative_to(ws)) for f in files if workspace(f) == ws]
         if not mine:
             continue
+        wait_for_vitest()
         code, out = run(["npx", "--no-install", "vitest", "related", "--run",
                          "--passWithNoTests", *mine], ROOT / ws, timeout=540)
         if code != 0:
@@ -322,6 +343,7 @@ def related_checks() -> list[str]:
     for t in text_tests(changed_paths()):
         by_ws.setdefault(workspace(t) or ".", []).append(t)
     for ws, tests in by_ws.items():
+        wait_for_vitest()
         code, out = run(["npx", "--no-install", "vitest", "run", "--passWithNoTests",
                          *[t if ws == "." else str(Path(t).relative_to(ws)) for t in tests]], ROOT / ws, timeout=540)
         if code != 0:

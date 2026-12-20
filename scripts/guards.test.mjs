@@ -455,3 +455,40 @@ print(json.dumps([[l,m] for (l,_,_,m) in condense.check(Path(sys.argv[1]))]))`,
     expect(findings(ledger, writing)).toEqual([]);
   });
 });
+
+describe("two vitest runs at once (the 20 Dec freeze: 29 workers, load 159)", () => {
+  it("caps the workers on a PC in both configs, CI keeps the default", () => {
+    for (const f of ["vitest.config.ts", "packages/kit/vitest.config.ts"]) {
+      const text = fs.readFileSync(path.join(ROOT, f), "utf8");
+      expect(text, f).toMatch(
+        /maxWorkers: process\.env\.CI \? undefined : (LOCAL_MAX_WORKERS|6)/,
+      );
+    }
+    expect(fs.readFileSync(path.join(ROOT, "vitest.config.ts"), "utf8")).toContain(
+      "export const LOCAL_MAX_WORKERS = 6;",
+    );
+  });
+
+  it("the Stop hook waits for another vitest before each of its own", () => {
+    const text = fs.readFileSync(path.join(ROOT, "scripts/hooks/guard.py"), "utf8");
+    const calls = text.match(/run\(\["npx", "--no-install", "vitest"/g) ?? [];
+    const waited =
+      text.match(
+        /wait_for_vitest\(\)\n\s+code, out = run\(\["npx", "--no-install", "vitest"/g,
+      ) ?? [];
+    expect(calls.length).toBeGreaterThan(0);
+    expect(waited.length).toBe(calls.length);
+  });
+
+  it("sees another process's vitest, not a line merely naming it", () => {
+    const probe = spawnSync(
+      "python3",
+      [
+        "-c",
+        "import sys; sys.path.insert(0, 'scripts/hooks'); import guard; print(guard.VITEST.search('node /x/node_modules/.bin/vitest run') is not None, guard.VITEST.search('grep vitest') is not None)",
+      ],
+      { cwd: ROOT, encoding: "utf8" },
+    );
+    expect(probe.stdout.trim()).toBe("True False");
+  });
+});
