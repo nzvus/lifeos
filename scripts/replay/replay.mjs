@@ -2,6 +2,7 @@
 // his export, already loaded in a local PGlite folder, served by a production build at a frozen
 // clock; every page the app links to is crawled (breadth first, sorted) and its <main> written,
 // with his export file as the app builds it. Two runs are equal when their index.json are equal.
+// A page is saved once it has settled: hydrated, its effects and their reads done (settle.mjs).
 //
 //   npx tsx scripts/replay/seeds.ts <his export.json> > <seeds.json>   (once per export)
 //   node scripts/replay/replay.mjs --db <pglite folder with his export> --seeds <seeds.json> --out <dir> [--no-build]
@@ -17,6 +18,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
+import { settled, settleHook, watchNet } from "./settle.mjs";
 
 const sha = (s) => createHash("sha256").update(s).digest("hex").slice(0, 16);
 const argv = process.argv.slice(2);
@@ -138,7 +140,10 @@ const ctx = await browser.newContext({
   viewport: { width: 360, height: 649 },
   timezoneId: "Europe/Rome",
 });
+// a page is saved once it has settled, its client effects run (Q-618 (a), settle.mjs)
+await ctx.addInitScript(settleHook);
 const page = await ctx.newPage();
+const net = watchNet(page);
 await page.clock.setFixedTime(new Date(NOW));
 await page.goto(BASE + "/sign-in", { timeout: 120000 });
 await page.fill(
@@ -156,6 +161,8 @@ await Promise.all([
 
 const index = {};
 const broken = [];
+const unsettled = [];
+let waited = 0;
 const seeds = opt("--seeds") ? JSON.parse(fs.readFileSync(opt("--seeds"), "utf8")) : [];
 const ONLY = opt("--only") ? JSON.parse(fs.readFileSync(opt("--only"), "utf8")) : null;
 const queue = ONLY ? [...ONLY] : [...new Set([...START, ...seeds])];
@@ -167,6 +174,9 @@ while (queue.length && Object.keys(index).length < MAX) {
     .goto(BASE + url, { timeout: 120000, waitUntil: "networkidle" })
     .catch(() => null);
   const status = res ? res.status() : 0;
+  const w0 = Date.now();
+  if (!(await settled(page, net))) unsettled.push(url);
+  waited += Date.now() - w0;
   const finalPath = new URL(page.url()).pathname + new URL(page.url()).search;
   const html = await page
     .$eval("main", (m) => m.outerHTML)
@@ -204,6 +214,11 @@ console.log(
 );
 fs.writeFileSync(path.join(out, "broken.txt"), broken.join("\n") + "\n");
 console.log(`${broken.length} pages the server failed (broken.txt)`);
+// a page saved before it settled may differ by timing alone: named, and the run fails (Q-618)
+fs.writeFileSync(path.join(out, "unsettled.txt"), unsettled.join("\n") + "\n");
+console.log(
+  `${unsettled.length} pages saved before they settled (unsettled.txt); ${(waited / 1000).toFixed(1)} s waited for them`,
+);
 await browser.close();
 stop();
-process.exit(broken.length ? 1 : 0);
+process.exit(broken.length || unsettled.length ? 1 : 0);
