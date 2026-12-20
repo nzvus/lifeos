@@ -380,6 +380,19 @@ const GROUP = {
     "F",
     "several types · one field (or none) each · days from…to (coverage), one request",
   ],
+  // slice 6: the backlog's reads, drawn nowhere (step 8 draws them)
+  readGoalMeasure: [
+    "F",
+    "a goal's word → its type · field · the frame its progress reads, the door's `ask` (W-154)",
+  ],
+  readUsualHours: [
+    "F",
+    "one type · its entries by hour, cut by thing · the 90 days to a day, the door's `ask` (W-133)",
+  ],
+  readMicroMeans: [
+    "C",
+    "readDaysAnd (the eaten types) + readFoodEstimates → each micro's mean · days from…to (W-181)",
+  ],
   readLoad: ["N", "the sync's snapshot of every row (DT-66), not a view's read"],
   readHeld: [
     "N",

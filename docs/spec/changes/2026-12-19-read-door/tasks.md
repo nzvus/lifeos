@@ -426,7 +426,7 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    headless at 360 px): the worker synced, no console error, +250 and «Annulla» drawn (photos;
    against slice 4's they differ by the clock only, Sunday 09:26 against Saturday 19:40 — not
    compared on one clock). **Not seen:** his S22; the bytes inside the browser's worker.*
-5. [ ] **decided (Q-602 (a)).** The composers ask the door: the C reads on current pages in Q-602's reach
+5. [x] **decided (Q-602 (a)).** The composers ask the door: the C reads on current pages in Q-602's reach
    (under (a) 25 less the old Piano's `readDayPlans`, `readPlanInput`) build requests instead of
    calling F reads; a frame read twice on one page is read once (the floors' cut: Oggi's week).
    An F read left with no caller stays, its test with it, until step 10. Tests: the existing ones
@@ -670,6 +670,100 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    the export apart only in `timings`. No code changed, so no test (nothing turns red on c9e61134);
    the reads and `reads-baseline.json` as merged. **Gap, open:** the replay saves a page at
    `networkidle`, which does not wait for client effects (Q-nn draft in the worker's report).*
+   *5f built 20 Dec (an Opus worker, worktree `lifeos-5f`; Q-616 (a)): counted again first
+   (`LIFEOS/review/2026-12-20/read-door/slice5e/pages-old.json`): on his 18 Dec `readPlanInput` 6
+   statements under `writeDayPlan` and 6 under `planRows` (`readBlocks` 3, the 28 days, the blocchi
+   on the day, their objects); 14 Dec and 20 Nov none (a past day writes and plans nothing); an
+   empty account 3 + 3. **The premise, checked:** `writeDayPlan` writes today's entries, and of the
+   input that is `written` (the blocchi on the day, a trashed entry included): the input read
+   before the writes is not the one read after them. So `writeDayPlanAnd` (`write-day.ts`) hands
+   back the input with every blocco it wrote joined to `written`, and those another tab wrote first
+   (the unique index); the blocchi, their objects and the days before are not written.
+   `writeDayPlan` is its count. `planRows` takes it (`input`, today only) through `planInputWith`
+   (`day-blocks.ts`): only the ciclo steps' objects the input lacks are read (one statement, none
+   when every step holds a blocco's object); `readPlanItems` the items read, once in the code. A
+   day to come reads its own, as before. `planRows`' `voci` is `entries` now (its one caller; the
+   names check counts a held key a file). Measured, old (56650b83) → new, the page whole on a copy
+   of `slice5e/pglite-5e` (`slice5f/measure-5f.test.ts.txt` → `pages-old.json`, `pages-new.json`,
+   `5f.txt`; median of 20): /oggi 18 Dec 85 → 79 statements (the input 12 → 6), 0,978× the bytes,
+   −19 ms; 14 Dec 56, 20 Nov 71 and 19 Dec as a day to come 53 the same; 19 Dec as today on a first
+   visit (a fresh copy, once) 65 → 59, 0,970×; the tree handed to the client equal in all 5. On his
+   data the hand-off equal to the read after it, 18 and 19 Dec (his 3 blocchi plan nothing on
+   either: nothing written, 0 rows). Empty account (`reads.db.test.ts`): /oggi 28 → 25.
+   `equal-5f.db.test.ts` (`app/(app)/oggi/`: it needs `planRows`): the old path is the code
+   itself (`writeDayPlan`, then `planRows` reading its own); random Piani of two people (blocchi
+   of every when and recurrence, rotations with an archived object, types with and without their
+   defaults, «nel ciclo»; `seedEntries`), 60 argument sets with random ciclo steps (a blocco's
+   object, a routine of no blocco, the other person's, no row), a previsto trashed before, a voce
+   of his own: the handed input equal to the one read after the writes (blocks and history in
+   their order, items and `written` as sets: looked up by id only), the rows equal unsorted, the
+   statements exact (0, or 1 for a missing step object), his rows only (counted from the tables);
+   met: 21 sets wrote, 39 none, 15 two tabs at once (6 met the other's row), 28 a step object
+   read, 14 held, 10 trashed. Broken in turn (`5f-breaks.txt`): red 7 of 7 — the written not
+   handed on, another tab's row not joined, the step objects not read or all read again, the
+   input ignored or taken without the steps, the page not handing it (`reads.db.test.ts`). Seen
+   too: with `written` left stale the rows stay equal on all 60 sets (a written voce covers its
+   blocco by `blockId`), so the hand-on keeps the input equal, not only the answer.
+   `reads-baseline.json`: /oggi 28 → 25. The replay sample on the branch (`slice5f/5f-sample`,
+   `REPLAY_PORT=3310`, 128 s) against `merged/again2` (= 56650b83's code): 83 of 117 by
+   `--compare`, with the action ids masked 116 of 116 (`5f-vs-again2.txt`), the export apart only
+   in `timings` (972 → 951). `inventory.tsv` regenerated: `readPlanInput` now names 2 statements
+   (the items' read moved to `readPlanItems`, not exported, so not a row). **Not seen:** a day
+   his Piano writes on his data (his blocchi write nothing on 18–19 Dec; only the random sets
+   write); Neon's ms (6 trips less on each Oggi visit of today); the page over HTTP.*
+6. [x] **decided (the rethink's «backlog through the path» 4; W-180, W-181, W-154, W-133).** The
+   *Q-617 measured 20 Dec (an Opus worker, worktree lifeos-q617): measure only, no code changed
+   (`LIFEOS/review/2026-12-20/read-door/q617/`, README.txt; `measure-q617.test.ts.txt` → `q617.json`,
+   `q617-cond-ms*.json`, on a copy of `slice5b/pglite-5b`, the migrations applied, a repeat visit).
+   **Counted again** on 56650b83: on his 18 Dec and 20 Nov `readTrainingHistory` 3 × 6, not the same
+   arguments — the session's before it (A, `session-score.ts:245`: its 8 · 9 exercises, itself left
+   out, to its day), with it (B, `judgedWith` :327: the same exercises, to the day +1) and the add's
+   (C, `readExerciseJudged` :544: 68 exercises, to today +1); `readExercises` 2 × 2, `sessionViewsOf`
+   without `today` and the add's `readTraining` with it (`life.recent` the one difference). 14 Dec (no
+   session): C alone, 6 + 2. Empty account: 1 statement (the add's exercises), nothing to share. A, B and
+   one exercises read sit in the kept `sessionViews` ({done, weights, rack}); C and the other in
+   `addTraining` ({today, weights, rack}) inside `addThings`. **Measured**, the reads alone with the
+   page's arguments, old → s1 (A and B from one read inside `sessionViews`) → s2 (one exercises read and
+   one history read for the page; the bound): 18 Dec 22 → 16 → 8 statements, 871 → 632 → 344 KB (0,73×,
+   0,40×), 90,3 → 73,2 → 42,3 ms; 20 Nov 22 → 16 → 8, 710 → 549 → 344 KB (0,77×, 0,48×), 79,9 → 65,6
+   → 40,5 ms; 14 Dec 8 · 8 · 8, 323 · 323 · 344 KB, 39,2 · 39,0 · 38,9 ms (three rounds of 20 in turn;
+   run 2: each change within 2,5 ms of these). The page, plain: 85 → 79 → 71, 71 → 65 → 57, 56 statements. Through
+   the conditional layer (as production), a repeat visit, old → s1 → s2′ (s2 made valid: the page reads
+   both and hands them to `sessionViews`, `addThings`, `addTraining` as an input): 84 → 79 → 71, 70 → 65
+   → 57, 56 → 56 → 56 statements; ms (5 rounds of 20 in turn, medians; other workers loaded this PC at
+   times) 18 Dec 204,2 → 193,7 → 186,4, 20 Nov 174,3 → 169,2 → 167,1, 14 Dec 166,6 → 167,6 (s1 runs
+   the old code there: noise) → **179,2 (+12,6, 5 of 5 rounds)**. **Equal:** 7 of 7 history answers and
+   5 of 5 exercises answers, ordered (`keyOf`) and deep, in both sketches; the page tree in all 18 runs
+   (3 days × 3 modes × 2 layers); s1: every kept piece's key and value equal (its arguments unchanged);
+   s2′: the values equal, the keys not — they hold the shared read's md5 (2,8–3,2 ms to hash on each
+   visit) — and s2 as a plain mock is no design under the layer (the add's piece would not record its
+   history reads: stale after a set is written). **Verdict:** s1 passes Q-606 (a), Q-607 (a) and is the
+   slice; s2′ is held by Q-607 (a) (+12,6 ms on a day with no session); gated to days with a session it
+   gains 2–7 ms more than s1 on a repeat visit, a key change across the add (Q-nn draft in the worker's
+   report). **Floor** (statements of these reads, a gym day): bound 2, argued from P1 the add lists his
+   live exercises with their values (one read), P2 the views and the add judge from his done sessions'
+   sets in the frames (one read); now 22, s1 16, s2 8; gap open (the history's 6 statements as one door
+   request, held in 3c by Q-607 (a)) and his choice (the page-wide share, the draft). **The slice's
+   plan (s1, not built):** `training/history.ts` — `readHistoryRows(db, owner, ids, from, to)`, today's
+   six statements with `day` in the first (the frame filtered back), and `historyOf(rows, ids, except,
+   day)`, pure (the first rows filtered to `except` and day −120…day, then today's tail, the sessions in
+   that order); `readTrainingHistory` the two (C, the Library and the gym page as they are; its own
+   bytes and ms measured, else it keeps today's first select, `day` asked only by the shared caller as
+   5a's `for`). `session-score.ts` — `sessionViewsOf` reads a session's rows once (to its day +1 when
+   done, else to its day: a planned one has no B), A `historyOf(rows, ids, s.id, s.day)`, `judgedWith`
+   handed the rows, B `historyOf(rows, ids, null, s.day + 1)`; `sessionViews`' arguments unchanged.
+   Proof: this measure; `equal-q617.db.test.ts` — the old body whole (56650b83) against `historyOf` of
+   the rows for A and B, 60 argument sets × two people (`seedTraining`, plus two sessions on one day,
+   one at the day −120, a child on another day than its session, a skipped exercise, createdAt ties),
+   `byExercise` and `past` ordered, `sessions` as a set (its readers, `learnTiming` only, take medians;
+   ordered too on his data, 7 of 7), statements 12 → 6 per done session, none with no exercise, his rows
+   only; `readSessionViews` whole against its old body (`verify` on). Broken in turn, seen red: each
+   bound, `except`, the children, sets, positions, groups and routines filtered back, the done-only day
+   +1. `reads.db.test.ts` unchanged (the empty account has no session; /oggi 28). The replay sample
+   (masked action ids) against the last run; `inventory.tsv`; floors «Now» of /oggi on a gym day.
+   Places: (a) Oggi's done sessions (score, cube, serie's trend), the exercise and routine pages through
+   `readSessionViews`; (b) none changed; (c) nothing leaves his screen; (d) /oggi's gym-day row.
+   **Not seen:** Neon's ms (5 trips less on each gym-day visit with s1); the page over HTTP.*
 6. [ ] **decided (the rethink's «backlog through the path» 4; W-180, W-181, W-154, W-133).** The
    backlog's reads as requests, drawn nowhere (their screens are step 8's): the micros' mean over a
    period with coverage (W-181, FD-41; micros read from the cibo on each view, memory
@@ -679,6 +773,45 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    and volume by esercizio (W-180, W-54 (5), Decided 3); the hours a voce's type is usually done
    (W-133, today `readEntryBand`). Tests citing PAT-114 and each item's FD or W line. Places: (a) no
    screen; (b) each item's Left line; (c) nothing leaves his screen; (d) no row moves.
+   *6 built 20 Dec (an Opus worker): the four reads as requests in `core/read/`, drawn nowhere.
+   **Counted first:** `progressOf` (`obiettivi/page.tsx:39`) reads `weight` (`readNumbers`, since or
+   28 days), `steps` (`readNumbers`, 7 days), `study` (`readMinutes`, Monday on) and nothing for
+   `read` and `save`; his 18 Dec export has 11 goal rows, 8 words: those five and the three
+   parameters. A type `reading` exists (put away, 0 voci in his export) but logs pages, not a book
+   finished; `money_movements` 2 rows, none a saving: «non so» holds. **Built:** the door grew by
+   what this slice reads (Q-571 (a)): `SPAN_FIELD` (an interval's minutes, `readMinutes`' rule),
+   `choice` (entries whose choice field holds a word, in the statement's WHERE) and `hourBy` (the
+   hour by the end, a night's wake) — `door.ts`' limit 3 lifted, 4 narrowed. `read/measures.ts`:
+   `goalRequest` / `readGoalMeasure` (weight the day's mean, steps the day's one reading as a mean,
+   so a steps voce with no count stays unknown, DT-03; study the minutes of «study»; `read`, `save`
+   `unknown`; the parameters null), `mealByLineRequest`, `dayByMealRequest`,
+   `sessionByExerciseRequest` (named apart from `nutrients.ts`' `dayByMeal`, the drawing), and
+   `readUsualHours` (one `ask` per hour cut by thing, `bandOf` of its own thing's ≥ 5 or its
+   type's). `read/micros.ts` `readMicroMeans`: the eaten voci as the day shows them
+   (`readDaysAnd`, `only` the eaten types) and their estimates (`readFoodEstimates`, brand over
+   food), each day's micros Oggi's (`foodOf`, lifted from `nutrients.ts` into `food/day.ts`, one
+   mapping), FD-41's coverage per micro and day, the mean of the judged days with judged · logged ·
+   of, the previsti apart. **Proof:** `equal-6.db.test.ts` and `micros.db.test.ts` (PAT-114, W-154,
+   W-133, W-180, W-54, W-181, FD-41, DT-30): 60 argument sets × two people (`seedEntries`,
+   `seedTraining`, `seedWhole`, activities of a category with seconds; estimates and salt added),
+   no existing test edited; weight against `readNumbers` (a day of two weigh-ins is its mean, met
+   > 5 times: Q-nn draft), steps equal, study equal to 9 decimals (exact against the old float,
+   DT-10); the hours equal `readEntryBand`, 2 → 1 statements; every part equal to `lineTotals` or
+   the sets as the day reads them and summing to the whole; the micros' days equal Oggi's, the
+   coverage counted apart, FD-41's edge by hand (0,8 judged, 0,75 «non so»). Broken in turn
+   (`step6/breaks.txt`): red 17 of 17. **On his data** (a copy of `slice5b/pglite-5b`,
+   `LIFEOS/review/2026-12-20/read-door/step6/measure-6.test.ts.txt` → `6.json`): weight, steps and
+   study equal on each of 57 days (23 Oct – 18 Dec), `weightProgress` and `weekDays` too (0 of 55
+   days with two weigh-ins); the hours, 63 type · thing pairs × 3 ends × 18 Dec · 14 Dec · 20 Nov:
+   equal 439 of 567, the 128 apart all on 14 Dec and 20 Nov and each with done voci after that day
+   (the old read has no end, the door ends at today: on the real today equal, 189 of 189 on 18 Dec),
+   statements 1.134 → 567; the parts of 529 pasti (6.816 riga values), 70 days (2.116 parts), 40
+   sessioni (297 esercizi) equal; the micros' days equal Oggi's on 7 · 30 · 70 days, 5 statements,
+   271 KB · 897 KB · 1,8 MB, 29 · 72 · 134 ms on this PC (the whole rows 184 KB of the 7 days' 271:
+   the next cut, a narrower spec, open). `inventory.tsv`: 107 → 110 `read…` (F 29 → 31, C 29 → 30).
+   The replay sample on the branch (`step6/6-sample`, `REPLAY_PORT=3306`, 125 s) against
+   `merged/again2`: 116 of 116 with the server actions' ids masked, the export apart only in `timings`. **Not seen:** Neon's ms and bytes; any screen (none draws them); a goal's bound on the
+   read (target against the answer, step 8); a sessione split by gruppo (W-54 (5), not in this item).*
 7. [ ] **decided.** The step's end: the whole export replayed once against slice 1's full run;
    `reads.mjs`' counts (target: the 20 F reads of current pages → 0 written by hand); the floors table's «Now» and «Gap»; the
    spec merged (`delta.md` → `patterns.md` PAT-114, `model.md` MOD-56, `domains/data.md` DT-12), the

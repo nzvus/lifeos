@@ -42,19 +42,27 @@ describe("Claude Code hooks (PAT-91)", () => {
   });
 
   it("sends lint errors of an edited file back to Claude", () => {
-    const file = path.join(ROOT, "shells/web/src/features/zz-guard-probe.tsx");
+    // The probe lives in a temp root with the real lint config, never in the repo's src/:
+    // a test that walks src/ in parallel listed it, then failed to read it (ENOENT; RULES_LOG
+    // 18 and 20 Dec).
+    const root = tmp();
+    fs.copyFileSync(
+      path.join(ROOT, "eslint.config.mjs"),
+      path.join(root, "eslint.config.mjs"),
+    );
+    for (const d of ["eslint", "node_modules"])
+      fs.symlinkSync(path.join(ROOT, d), path.join(root, d));
+    const file = path.join(root, "shells/web/src/features/zz-guard-probe.tsx");
+    fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, 'export const P = () => <input type="search" />;\n');
-    try {
-      const r = hook(
-        "post-edit",
-        { tool_input: { file_path: file } },
-        { CLAUDE_PROJECT_DIR: ROOT },
-      );
-      expect(r.status).toBe(2);
-      expect(r.stderr).toContain("lifeos/no-search-input");
-    } finally {
-      fs.rmSync(file);
-    }
+    const r = hook(
+      "post-edit",
+      { tool_input: { file_path: file } },
+      { CLAUDE_PROJECT_DIR: root },
+    );
+    expect(r.status).toBe(2);
+    expect(r.stderr).toContain("lifeos/no-search-input");
+    fs.rmSync(root, { recursive: true });
   }, 60_000);
 
   it("ignores files outside the v2 workspaces", () => {

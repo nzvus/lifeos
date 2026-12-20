@@ -301,33 +301,9 @@ export async function readPlanInput(
         and(ownedBy(entries, owner), eq(entries.day, day), isNotNull(entries.blockId)),
       ),
   ]);
-  const ids = [
+  const items = await readPlanItems(db, owner, [
     ...new Set([...blocks.flatMap((b) => b.items.map((i) => i.itemId)), ...stepItems]),
-  ];
-  const rows =
-    ids.length === 0
-      ? []
-      : await db
-          .select({
-            id: catalogItems.id,
-            name: catalogItems.name,
-            catalog: catalogItems.catalog,
-            archivedAt: catalogItems.archivedAt,
-            deletedAt: catalogItems.deletedAt,
-          })
-          .from(catalogItems)
-          .where(and(ownedBy(catalogItems, owner), inArray(catalogItems.id, ids)));
-  const items = new Map<string, PlanItem>(
-    rows.map((r) => [
-      r.id,
-      {
-        name: r.name,
-        catalog: r.catalog,
-        kind: typeOfItem(r.catalog)?.savedFrom?.kind ?? null,
-        live: r.archivedAt === null && r.deletedAt === null,
-      },
-    ]),
-  );
+  ]);
   const history: PlanEntry[] = past.map((v) => ({
     id: v.id,
     day: v.day,
@@ -340,4 +316,57 @@ export async function readPlanInput(
   }));
   const written = new Set(writtenRows.flatMap((r) => (r.blockId ? [r.blockId] : [])));
   return { blocks, items, history, written };
+}
+
+/** The Piano's input of one day, as `readPlanInput` answers it. */
+export type DayBlocksInput = Awaited<ReturnType<typeof readPlanInput>>;
+
+/** His objects by id, as the Piano reads them (name, the kind they make, still live). */
+async function readPlanItems(
+  db: Db,
+  owner: Owner,
+  ids: readonly string[],
+): Promise<Map<string, PlanItem>> {
+  const rows =
+    ids.length === 0
+      ? []
+      : await db
+          .select({
+            id: catalogItems.id,
+            name: catalogItems.name,
+            catalog: catalogItems.catalog,
+            archivedAt: catalogItems.archivedAt,
+            deletedAt: catalogItems.deletedAt,
+          })
+          .from(catalogItems)
+          .where(and(ownedBy(catalogItems, owner), inArray(catalogItems.id, [...ids])));
+  return new Map<string, PlanItem>(
+    rows.map((r) => [
+      r.id,
+      {
+        name: r.name,
+        catalog: r.catalog,
+        kind: typeOfItem(r.catalog)?.savedFrom?.kind ?? null,
+        live: r.archivedAt === null && r.deletedAt === null,
+      },
+    ]),
+  );
+}
+
+/**
+ * A handed input (`writeDayPlanAnd`, read-door 5f, Q-616 (a)) with the ciclo steps' objects it
+ * did not read: only those not among its items are read (none when every step holds a blocco's
+ * object), so the answer is `readPlanInput(…, stepItems)`'s. The items are looked up by id, never
+ * by their order.
+ */
+export async function planInputWith(
+  db: Db,
+  owner: Owner,
+  input: DayBlocksInput,
+  stepItems: readonly string[],
+): Promise<DayBlocksInput> {
+  const missing = [...new Set(stepItems.filter((id) => !input.items.has(id)))];
+  if (missing.length === 0) return input;
+  const more = await readPlanItems(db, owner, missing);
+  return { ...input, items: new Map([...input.items, ...more]) };
 }

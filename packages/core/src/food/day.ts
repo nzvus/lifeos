@@ -6,7 +6,7 @@
  * first) and the eaten macros' kinds.
  */
 import Big from "big.js";
-import { macroKinds, MACROS, type MacroKinds } from "./kinds";
+import { lineEstimates, macroKinds, MACROS, type MacroKinds } from "./kinds";
 import { lineTotals, type SnapshotLine } from "./totals";
 
 export type FoodEntry = {
@@ -15,6 +15,34 @@ export type FoodEntry = {
   servings: string | null;
   lines: readonly (SnapshotLine & { name: string; estimates?: Record<string, string> })[];
 };
+
+/**
+ * A voce of the day as the food sums read it: its status, whether it is left out of the plan, its
+ * servings, and each line with its food's estimates (brand over food, `lineEstimates`). The one
+ * mapping Oggi's day (`features/day/nutrients.ts`) and the micros' mean (`read/micros.ts`) share.
+ */
+export function foodOf(
+  i: {
+    status: FoodEntry["status"];
+    values: Readonly<Record<string, unknown>>;
+    lines: readonly (SnapshotLine & {
+      name: string;
+      itemId: string | null;
+      productId?: string | null;
+    })[];
+  },
+  estimates: ReadonlyMap<string, Record<string, string>>,
+): FoodEntry {
+  return {
+    status: i.status,
+    leftOut: i.values["leftOut"] === true,
+    servings: typeof i.values["servings"] === "string" ? i.values["servings"] : null,
+    lines: i.lines.map((l) => {
+      const k = lineEstimates(l, estimates);
+      return k ? { ...l, estimates: k } : l;
+    }),
+  };
+}
 
 export type DayFood = {
   /** Field → exact total of the done meals. */

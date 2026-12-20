@@ -41,7 +41,7 @@ import {
   type MicroTarget,
   type Range,
 } from "@lifeos/core/engines/targets";
-import { dayFood, type FoodEntry } from "@lifeos/core/food/day";
+import { dayFood, foodOf, type FoodEntry } from "@lifeos/core/food/day";
 import { lineEstimates, macroKinds } from "@lifeos/core/food/kinds";
 import { dayMicros } from "@lifeos/core/food/micros";
 import { lineTotals } from "@lifeos/core/food/totals";
@@ -58,18 +58,11 @@ const MACROS: [MacroKey, "protein" | "carbs" | "fat" | "fibre"][] = [
   ["fiber", "fibre"],
 ];
 
+/** A voce as the food sums read it (`foodOf`, shared with the micros' mean, read-door 6). */
 const food = (
   i: DayItem,
   estimates: ReadonlyMap<string, Record<string, string>>,
-): FoodEntry => ({
-  status: i.status,
-  leftOut: i.values["leftOut"] === true,
-  servings: typeof i.values["servings"] === "string" ? i.values["servings"] : null,
-  lines: i.lines.map((l) => {
-    const k = lineEstimates(l, estimates);
-    return k ? { ...l, estimates: k } : l;
-  }),
-});
+): FoodEntry => foodOf(i, estimates);
 
 export function presentDay(
   day: Day,

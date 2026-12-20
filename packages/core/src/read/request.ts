@@ -42,7 +42,8 @@ export type ReadRequest = {
   types: string[];
   /**
    * A measure each: a number field of the type, a value of its lines' snapshot (× quantity ÷
-   * 100 × servings) or of its sets (`SET_FIELDS`). None for `count` and `timeSpread`.
+   * 100 × servings), of its sets (`SET_FIELDS`) or its span (`SPAN_FIELD`, minutes from its
+   * start to its end). None for `count` and `timeSpread`.
    */
   fields: string[];
   frame: ReadFrame;
@@ -50,6 +51,12 @@ export type ReadRequest = {
   aggregate: ReadAggregate;
   /** Only where the measure adds up: a sum by any of them, a count by all but `line`. */
   parts?: (typeof PARTS)[number];
+  /** Only the entries whose choice field holds this word: an activity's `category` «study»
+   * (slice 6, a goal's measure; DT-12's filters). */
+  choice?: { field: string; is: string };
+  /** The hour an entry counts in, per hour: its start's, or its end's (a night's wake; slice 6,
+   * the hours a thing is usually done, W-133). Its start's when not said. */
+  hourBy?: "start" | "end";
 };
 
 const day = z.iso.date();
@@ -80,6 +87,13 @@ export const requestSchema: z.ZodType<ReadRequest> = z
       }),
     ]),
     parts: z.enum(PARTS).optional(),
+    choice: z
+      .strictObject({
+        field: z.string().regex(/^[a-z][a-zA-Z0-9]*$/),
+        is: z.string().min(1).max(80),
+      })
+      .optional(),
+    hourBy: z.enum(["start", "end"]).optional(),
   })
   .refine(
     (r) => (r.fields.length === 0) === FIELDLESS.includes(r.aggregate.type as never),
