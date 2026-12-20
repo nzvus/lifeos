@@ -62,7 +62,7 @@ import {
   weekCostsReader,
 } from "@lifeos/core/energy";
 import { dayNow, rowBurns, tuneOf } from "@/features/day/burn";
-import { planTag, cycleWords, readDayPlans, writeDayPlan } from "@lifeos/core/plans";
+import { planTag, cycleWords, readDayPlans, writeDayPlanAnd } from "@lifeos/core/plans";
 import { DayPlanBar } from "@/features/day/DayPlanBar";
 import { planRows } from "./plan-rows";
 import { readDayDock } from "./dock-data";
@@ -170,7 +170,9 @@ export async function DayPage({
   // The viewed week's automatic targets, made on its first open (core/energy, dossiers/targets.md).
   // Today's Piano written as planned on its first read (PL-40): never a day to come or gone.
   // His goal rows read once, for the week's targets, each day's and the weigh-in's (PRD-31).
-  if (date === today) await writeDayPlan(db, owner, today, clock);
+  // Its input handed on to the rows it still plans: read once (read-door 5f, Q-616 (a)).
+  const todayPlan =
+    date === today ? await writeDayPlanAnd(db, owner, today, clock) : null;
   const goalRows = readGoalRows(db, owner);
   // his kinds read once, for the week's days and the add (read-door 5e, Q-614 (a)); a promise
   // made once: the query itself runs again on each await
@@ -369,9 +371,10 @@ export async function DayPage({
       ? planRows(db, owner, {
           day: date,
           clock,
-          voci: items,
+          entries: items,
           cycles: plans.get(date)?.cycles ?? [],
           nowMinute,
+          input: todayPlan?.input,
         })
       : [],
     // The weather and the air of the day where the person lives (E11), when a city is set.

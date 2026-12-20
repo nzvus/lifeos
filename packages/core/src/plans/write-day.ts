@@ -28,6 +28,7 @@ import {
   dayBlocks,
   readPlanInput,
   type PlanEntry,
+  type DayBlocksInput,
   type PlannedBlock,
 } from "./day-blocks";
 
@@ -75,6 +76,22 @@ export async function writeDayPlan(
   day: IsoDate,
   clock: DayClock,
 ): Promise<number> {
+  return (await writeDayPlanAnd(db, owner, day, clock)).wrote;
+}
+
+/**
+ * `writeDayPlan`, and the Piano's input it read, as `readPlanInput` would read it after the
+ * writes (read-door 5f, Q-616 (a)): Oggi plans the rest of today from it, not reading it again.
+ * The writes touch only today's entries; of what the input holds that is `written`, so the
+ * blocchi written now join it — and those another tab wrote first (the unique index): they are
+ * on the day too. The blocchi, their objects and the days before are not written.
+ */
+export async function writeDayPlanAnd(
+  db: Db,
+  owner: Owner,
+  day: IsoDate,
+  clock: DayClock,
+): Promise<{ wrote: number; input: DayBlocksInput }> {
   const [dayEntries, input] = await Promise.all([
     readDayEntries(db, owner, day, clock),
     readPlanInput(db, owner, day, clock),
@@ -90,7 +107,7 @@ export async function writeDayPlan(
     written: input.written,
     history: input.history,
   }).filter((p) => p.block !== null);
-  if (planned.length === 0) return 0;
+  if (planned.length === 0) return { wrote: 0, input };
   const registry = kindRegistry(await readUserKinds(db, owner));
   // How an object's entry is made, from its catalog type (MOD-14 `savedFrom`): a meal's with
   // its lines, a routine's as a plain session; another object (a route) is not written.
@@ -116,6 +133,7 @@ export async function writeDayPlan(
       );
   }
   let n = 0;
+  const onDay = new Set(input.written);
   for (const p of planned) {
     const e = entryOf(
       p,
@@ -133,8 +151,9 @@ export async function writeDayPlan(
       // Another tab wrote it first: never twice (PL-40).
       if (pgError(err)?.code !== UNIQUE_VIOLATION) throw err;
     }
+    onDay.add(p.block!.id);
   }
-  return n;
+  return { wrote: n, input: { ...input, written: onDay } };
 }
 
 /** What one planned blocco is written as, or null when it cannot be an entry by itself. */
