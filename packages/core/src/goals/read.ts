@@ -116,6 +116,20 @@ export async function readNumberFields(
   );
 }
 
+/** `readNumberFields`' answer from `from` on, each list in its order: a page that read a wider
+ * frame once for two needs hands the narrower one its own (read-door 5b). Pure. */
+export function numbersFrom<T extends { day: IsoDate }>(
+  fields: Readonly<Record<string, readonly T[]>>,
+  from: IsoDate,
+): Record<string, T[]> {
+  return Object.fromEntries(
+    Object.entries(fields).map(([field, list]) => [
+      field,
+      list.filter((r) => r.day >= from),
+    ]),
+  );
+}
+
 /** Minutes of a kind's done intervals whose choice field is `text`, from `from` to `to`. */
 export async function readMinutes(
   db: Db,

@@ -518,6 +518,32 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    trip less on each Oggi visit, two on a week made); the page's ms and KB over HTTP; an exercise
    on another day than its session. **Q-615** (drafted in the worker's report): the 6 → 3 request
    for the 15-day call only, or as built.*
+   *5b built 20 Dec (an Opus worker): measured first on a copy of `slice5/pglite-5a` (his 18 Dec
+   export; `LIFEOS/review/2026-12-20/read-door/slice5b/measure-5b.test.ts.txt` → `5b.json`; Oggi's two
+   weigh-in reads and its creatine, old against new, median of 20; 18 Dec · 14 Dec · 20 Nov, `to` as
+   the page takes it: 18 · 18 · 22 Nov). **Built:** `day-page.tsx` reads weight and waist once from
+   the day −28 (`CREATINE_WEIGHT_DAYS`, now in `food/creatine.ts` with `CREATINE_WEIGHT_KG`), hands
+   the day card, the goal and the week the day −27 on (`numbersFrom`, `goals/read.ts`, pure), and
+   sizes the stores with `readCreatineDoses` + `creatineOf` (pure: the last weigh-in of the 28 days
+   to the day, a later or earlier one left out, else 75 kg — FD-63); `readCreatine` is the gym's,
+   its two reads then `creatineOf`. Measured, old → new: statements 3 → 2 on each day, bytes
+   0,73–0,77×, ms −0,75 to −0,99; 3 of 3 answers equal. The week's `also` instead (≈ 5× the bytes,
+   the plan's count, not counted again): not built (Q-606 (a)). `equal-5b.db.test.ts`: the old
+   bodies whole (98e5c265), 60 argument sets × two people (`seedEntries` + weigh-ins added on about
+   a third of the days, two on some, one person with 36 days without, the creatine food at 1 g per 100 so the
+   stores are not full), `toEqual` unsorted, statements fewer, his rows only (counted from the
+   tables); the callers by order compared: `weightOn`'s 7 days and `[...series].reverse().find`,
+   `creatineOf`'s `.at(-1)` on a tie; each case met > 5 times (the 28th day before alone, none in 28,
+   a weigh-in after the day, a tie); the gym's `readCreatine` equal, statements the same; `creatineOf`
+   on a list 28–60 days back and to 10 days after equal. Broken in turn (`5b-breaks.txt`): red 8 of
+   10; green, said: `creatineOf` without its sort (the door gives day · start · id) and without its
+   early `null` (`creatineOn` answers `null` on no doses). `reads-baseline.json`: /oggi 34 → 33. The
+   replay sample on the branch (`slice5b/5b-sample`, 138 s) against `slice5/5a-sample` (= 98e5c265's
+   code: 55428b0d…98e5c265 changed only `BACKLOG.md`): 116 of 117 equal, the export apart only in
+   `timings` (974 → 982 rows); 3 sampled pages draw the stores. `inventory.tsv`: `readCreatine` no
+   longer reached from Oggi. **Not seen:** Neon's ms (one trip less on every Oggi visit); the
+   page's ms and KB over HTTP. The gym session still reads its weigh-ins and creatine lines apart
+   (the next cut, as planned).*
 6. [ ] **decided (the rethink's «backlog through the path» 4; W-180, W-181, W-154, W-133).** The
    backlog's reads as requests, drawn nowhere (their screens are step 8's): the micros' mean over a
    period with coverage (W-181, FD-41; micros read from the cibo on each view, memory

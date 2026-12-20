@@ -56,6 +56,30 @@ export function creatineOn(
   return { stores: s, trend, sinceDose: since, history };
 }
 
+/** Days before the day whose last weigh-in sizes the stores (FD-63: «else last weigh-in»). */
+export const CREATINE_WEIGHT_DAYS = 28;
+/** Without a weigh-in in the `CREATINE_WEIGHT_DAYS` before, the stores are sized for this body. */
+export const CREATINE_WEIGHT_KG = 75;
+
+/**
+ * The stores on `day` (Today, a session) from the doses of the window and the weigh-ins: the last
+ * of the `CREATINE_WEIGHT_DAYS` to the day sizes them (a later day's or an earlier one's left
+ * out, so a caller may hand a wider list it read for itself; read-door 5b). Pure.
+ */
+export function creatineOf(
+  doses: ReadonlyMap<IsoDate, number>,
+  weighIns: readonly { day: IsoDate; n: number }[],
+  day: IsoDate,
+): CreatineState | null {
+  if (doses.size === 0) return null;
+  const from = addDays(day, -CREATINE_WEIGHT_DAYS);
+  const last = weighIns
+    .filter((w) => w.day >= from && w.day <= day)
+    .sort((a, b) => a.day.localeCompare(b.day))
+    .at(-1);
+  return creatineOn(doses, day, last?.n ?? CREATINE_WEIGHT_KG);
+}
+
 /** «scorte ≈ 76 % · in aumento», «… · in calo da 3 giorni», «… piene». */
 export function creatineWords(c: CreatineState): string {
   const pct = "scorte ≈ " + Math.round(c.stores * 100) + " %";
