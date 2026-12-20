@@ -262,12 +262,9 @@ export function historyOf(
   const empty: TrainingHistory = { byExercise: new Map(), sessions: [], past: new Map() };
   if (exerciseIds.length === 0) return empty;
   const since = addDays(day, -HISTORY_DAYS);
-  // a null session is left out as SQL's `<>` leaves it (and dropped below with none)
+  // a use with no session is dropped below, as the old `<>` dropped it
   const mine = read.uses.filter(
-    (m) =>
-      m.day >= since &&
-      m.day < day &&
-      (except === null || (m.parentId ?? except) !== except),
+    (m) => m.day >= since && m.day < day && m.parentId !== except,
   );
   const sessionIds = [...new Set(mine.flatMap((m) => (m.parentId ? [m.parentId] : [])))];
   if (sessionIds.length === 0) return empty;

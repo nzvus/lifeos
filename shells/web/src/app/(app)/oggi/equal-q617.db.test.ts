@@ -545,6 +545,7 @@ async function seedEdges(db: Db, who: Owner, exercises: string[], routines: stri
   {
     const s = await session(addDays(EDGE, -10), "done");
     await child(s, addDays(EDGE, -11), squat);
+    await child(s, addDays(EDGE, -10), squat); // so its day's A meets it only through `except`
     await child(s, addDays(EDGE, -9), panca);
     await child(s, addDays(EDGE, -10), trazioni);
   }
