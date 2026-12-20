@@ -13,8 +13,10 @@ Fails (exit 1) on:
     an id now under «Done» (it is due: back to Ready);
   - an item under «Proposed differently»: the section is gone (P-106: an open one is a question,
     a taken one is «Decided by Claude»);
-  - a «Waiting for you» item with no `**Yours:**` line (the one step that is the user's) or no
-    `Closes when:` (a thing only to look at is not put there: Done, as «not seen»);
+  - a «Needs you» item with neither an `**Answer:**` line (a word to pick) nor a `**Yours:**` line
+    (a step only the user's hands can do), or a `**Yours:**` item with no `Closes when:` (a thing only to
+    look at is not put there: Done, as «not seen»); a «Needs your answer» or «Waiting for you» section
+    (gone, P-106: one «Needs you» since lifeos Q-599 (a));
   - a line of the inbox's Done whose words are now in another section than it says;
   - a closed entry («Decided by Claude», «Proposed differently», «Done») older than the repo's
     `archive_days` (.claude/fleet.toml; none = 7) still in the backlog: `--archive` moves each,
@@ -27,7 +29,7 @@ Fails (exit 1) on:
     that, which the same `--archive` moves, word for word, to HANDOFF_ARCHIVE.md.
 An item marked `**Parked D Mon**` where it stands is set aside (features/backlog.md, P-065): the Ready and
 Waiting checks skip it (P-071; cse-vault's report, 14 Dec: a parked mark in place faulted under Waiting).
-A folder backlog (fleet's patterns/) has no sections: nothing to check, exit 0.
+A folder backlog (fleet's patterns/) has no sections: only the handoff part runs (P-106 decision 3).
 Why (the user to dotfiles, where this was first built): 10 Dec «non le togli mai dall'inbox,
 non vedi mai a che livello stai, cioè non aggiorni mai il backlog»; 11 Dec «devi smetterla di
 mettere tutto in Waiting for you»; 11 Dec «Ricordati di eliminare le cose da Il backlog perché
@@ -43,6 +45,11 @@ try:  # P-094: each run and alarm is logged, so silent runs and false alarms can
     from checklog import alarm, ran
 except ImportError:  # no checklog beside it, or an older one: the note is still printed (`conform` names the gap)
     alarm = ran = lambda *_a, **_k: ""
+try:  # P-108: the one reader of a heading's lines; without it every count would be wrong, so stop, loud
+    from checklog import sections, waits_on, ITEM_ID
+except ImportError:
+    sys.exit("backlog-check: no checklog.py with sections() beside it (copy fleet features/hooks/checklog.py; "
+             "`fleet.py conform` names the gap)")
 ran("backlog-check")
 
 root = next((d for d in pathlib.Path(__file__).resolve().parents if (d / ".claude/fleet.toml").is_file()), None)
@@ -50,9 +57,7 @@ if root is None:
     sys.exit("backlog-check: no .claude/fleet.toml above " + str(pathlib.Path(__file__).resolve()))
 conf = tomllib.loads((root / ".claude/fleet.toml").read_text(encoding="utf-8"))
 BACKLOG = root / conf.get("backlog", "BACKLOG.md")
-if BACKLOG.is_dir():
-    print("backlog-check: a folder backlog (" + conf["backlog"] + "), nothing to check")
-    sys.exit(0)
+FOLDER = BACKLOG.is_dir()   # fleet's patterns/: no sections; only the handoff part runs (P-106 decision 3)
 ARCHIVE = BACKLOG.parent / "BACKLOG_ARCHIVE.md"
 HANDOFF = bool(conf.get("archive_handoff"))
 inbox = pathlib.Path(conf.get("inbox", "INBOX.md")).expanduser()
@@ -66,8 +71,11 @@ PARKED = re.compile(r"\*\*Parked \d{1,2} (?:" + "|".join(MONTHS) + r")\*\*")   #
 
 
 def entry_date(first):
-    """The day an entry was closed: the latest date its first line names that is not in the
-    future («on 19 Dec: run…» is a plan, not its day). None when it names none."""
+    """The day an entry was closed: «to Done <date>» when its first line says it (a date the item speaks of,
+    «your doubt of 7 Dec», is not its day: P-106, lifeos's report 18 Dec), else the latest date that line names
+    that is not in the future («on 19 Dec: run…» is a plan, not its day). None when it names none."""
+    m = re.search(r"\bto Done (20\d\d-\d\d-\d\d|\d{1,2} (?:%s)[a-z]*)" % "|".join(MONTHS), first)
+    first = m[1] if m else first
     days = []
     for m in re.finditer(r"\b(20\d\d)-(\d\d)-(\d\d)\b", first):
         try:
@@ -202,22 +210,34 @@ def handoff_archive(path, arch):
 
 
 if "--archive" in sys.argv:
-    archive(BACKLOG, ARCHIVE)
+    if not FOLDER:
+        archive(BACKLOG, ARCHIVE)
     if HANDOFF:
         handoff_archive(root / "HANDOFF.md", root / "HANDOFF_ARCHIVE.md")
+
+if FOLDER:
+    _, h_old = handoff_old(root / "HANDOFF.md") if HANDOFF else (None, None)
+    if h_old is not None:
+        f = f"HANDOFF.md has sections older than {KEEP_DAYS} days (from line {h_old + 1}): run backlog-check --archive"
+        print("FAULT", f, f"[alarm {alarm('backlog-check', ' '.join(re.sub(r'[0-9]+', 'N', f).split()[:6]), f)}]")
+        sys.exit(1)
+    if not quiet:
+        print("backlog-check: a folder backlog (" + conf["backlog"] + "), only the handoff checked"
+              + ("" if HANDOFF else " (archive_handoff is off)"))
+    sys.exit(0)
 
 
 def items(path):
     """{section: [item text]} of a backlog file: a top-level `- ` line and what is under it."""
-    out, section = {}, ""
-    for line in path.read_text(encoding="utf-8").split("\n"):
-        if line.startswith("## "):
-            section = line[3:].split(",")[0].strip().lower()
-            out.setdefault(section, [])
-        elif line.startswith("- ") and section:
-            out[section].append(line)
-        elif section and out[section] and line.strip():
-            out[section][-1] += "\n" + line
+    out = {}
+    for head, lines in sections(path.read_text(encoding="utf-8"))[1:]:
+        section = head.split(",")[0].strip().lower()
+        got = out.setdefault(section, [])
+        for line in lines if section else []:
+            if line.startswith("- "):
+                got.append(line)
+            elif got and line.strip():
+                got[-1] += "\n" + line
     return out
 
 
@@ -273,11 +293,34 @@ def waits(left):
         return "«" + m[0] + "»"
     if re.match(r"on \d", left) and any(d > TODAY for d in dates_in(left[:24])):
         return "«" + left[:12] + "…», a day still to come"
-    now = now_steps()
-    named = [int(n) for n in re.findall(r"\bsteps? (\d+)", left)]
-    if now and named and min(named) > max(now):
-        return f"only step {min(named)} and later, the path is at {max(now)}"
-    return ""
+    return ""   # the steps, the ids and the repos: checklog.waits_on (P-112)
+
+
+def registry_repos():
+    """The repos of fleet's registry, this one left out: the names a Ready item may wait on (P-112 (ii)).
+    `FLEET_REPOS` names the file (tests); else fleet's checkout beside this one's home, else none."""
+    import os
+    f = pathlib.Path(os.environ.get("FLEET_REPOS") or pathlib.Path.home() / "Projects/fleet/repos.toml")
+    try:
+        reg = tomllib.loads(f.read_text(encoding="utf-8")).get("repos", {})
+    except (OSError, tomllib.TOMLDecodeError):
+        return []
+    return [n for n, r in reg.items() if n != conf.get("repo") and "retired" not in r.get("tags", [])]
+
+
+LEFT_LABEL = re.compile(r"(?:^\s*(?:- )?|(?<=[.;:)»\]]) )\*\*Left:\*\*")
+
+
+def lefts(item):
+    """Every **Left:** of an item, joined (an item may have two; the first alone hid a wait, P-112). A label starts
+    its line or follows a sentence's end («… 18 Dec. **Left:** …», lifeos W-204); a word in a sentence («says what
+    is **Left:**,») is a mention, not a Left (lifeos W-174, a false alarm, 20 Dec)."""
+    out = []
+    for l in item.split("\n"):
+        m = LEFT_LABEL.search(l)
+        if m:
+            out.append(l[m.end():])
+    return "\n".join(out)
 
 
 def stale_ready(path, days=14):
@@ -320,17 +363,27 @@ where = {s: flat("\n".join(v)) for s, v in back.items()}
 if arch.is_file():
     where["archive"] = flat(arch.read_text(encoding="utf-8"))
 faults = []
+OPEN_IDS = {m[0] for s in ("needs you", "later") for it in back.get(s, [])
+            if (m := ITEM_ID.search(it.split("\n")[0][:160]))}
+REPOS, NOW = registry_repos(), now_steps()
 for it in back.get("ready", []):
     if PARKED.search(it):
         continue
-    if "**Left:**" not in it:
+    first = lefts(it).split("\n")[0] if any(LEFT_LABEL.search(l) for l in it.split("\n")) else None
+    if first is None:
         faults.append(f"Ready, no **Left:** line: {name(it)}")
     elif "**Waits on:**" in it:
         faults.append(f"Ready, it has a **Waits on:** line (it belongs under Later): {name(it)}")
-    elif waits(line_of(it, "**Left:**")):
-        faults.append(f"Ready, its Left says it waits ({waits(line_of(it, '**Left:**'))}): under Later, "
+    elif waits(first.strip()):
+        faults.append(f"Ready, its Left says it waits ({waits(first.strip())}): under Later, "
                       f"with **Waits on:** {name(it)}")
-done_ids = {i for it in back.get("done", []) for i in ID.findall(it.split("\n")[0][:160])}
+    elif why := waits_on(lefts(it), OPEN_IDS, REPOS, NOW, (m[0] if (m := ITEM_ID.search(it.split(chr(10))[0])) else "")):
+        faults.append(f"Ready, {why}: under Later with **Waits on:** (split it only when the part that moves now "
+                      f"has its own **Left:**) {name(it)}")
+# a Done head's own id is its first; an id it only names («Q-584 … W-216») is not done (P-106, lifeos 18 Dec)
+# shortcut: a head with no id of its own («KDE Connect … (Q121 (a), Q124)», dotfiles) marks only its first named id;
+# upgrade when a Later item waits on such a second id (none on 19 Dec: the four backlogs gave the same faults).
+done_ids = {m[0] for it in back.get("done", []) if (m := ID.search(it.split("\n")[0][:160]))}
 for it in back.get("later", []):
     if PARKED.search(it):
         continue
@@ -345,15 +398,19 @@ for it in back.get("later", []):
     elif met:
         faults.append(f"Later, due: {', '.join(met)} is under Done (back to Ready, or a new Waits on): {name(it)}")
 for it in back.get("proposed differently", []):
-    faults.append("Proposed differently: the section is gone (P-106): an open one is a question under Needs your "
-                  f"answer, a taken one goes to Decided by Claude: {name(it)}")
-for it in back.get("waiting for you", []):
+    faults.append("Proposed differently: the section is gone (P-106): an open one is a question under Needs you, "
+                  f"a taken one goes to Decided by Claude: {name(it)}")
+for gone in ("needs your answer", "waiting for you"):   # one «Needs you» since lifeos Q-599 (a), 18 Dec
+    if gone in back:
+        faults.append(f"«{gone}»: the section is gone (P-106, Q-599): its items go under Needs you, each with "
+                      "**Answer:** (a word to pick) or **Yours:** and Closes when (an act)")
+for it in back.get("needs you", []):
     if PARKED.search(it):
         continue
-    if "**Yours:**" not in it:
-        faults.append(f"Waiting for you, no **Yours:** line (a thing only to look at is not put here): {name(it)}")
-    if "Closes when" not in it:
-        faults.append(f"Waiting for you, no «Closes when:»: {name(it)}")
+    if "**Answer:**" not in it and "**Yours:**" not in it:
+        faults.append(f"Needs you, no **Answer:** (a word to pick) or **Yours:** (an act) line: {name(it)}")
+    elif "**Yours:**" in it and "Closes when" not in it:
+        faults.append(f"Needs you, a **Yours:** item with no «Closes when:»: {name(it)}")
 
 unplaced = 0
 if inbox.is_file():
@@ -363,6 +420,7 @@ if inbox.is_file():
         if not m:
             continue
         said = {s.lower() for s in re.findall(r'"([^"]+)"', re.sub(r'\(was "[^"]*" at triage\)', "", m[2]))}
+        said = {"needs you" if s in ("needs your answer", "waiting for you") else s for s in said}   # P-106, Q-599
         if "ROADMAP" in m[2] or not said:
             said.add("*")
         words = flat(re.sub(r"^(\[[^\]]*\]\s*)+", "", m[3]))

@@ -27,13 +27,13 @@ def section(lines: list[str], *names: str) -> list[str]:
 
 
 backlog = BACKLOG.read_text(encoding="utf-8").splitlines() if BACKLOG.exists() else []
-open_items = [l[2:] for l in section(backlog, "Needs your answer", "Ready, in order")
+open_items = [l[2:] for l in section(backlog, "Needs you", "Ready, in order")
               if re.match(r"^- \*\*(Q|W)-\d+\*\* ", l)]
-# The sweep is due past this many items under «Needs your answer» (his 4 Dec, W-75: «il numero…
+# The sweep is due past this many items under «Needs you» (was «Needs your answer», fleet P-106) (his 4 Dec, W-75: «il numero…
 # aumenta»; Q-307 (a)): `/triage tutto` groups by macro session and closes what is obsolete.
 SWEEP_OVER = 30
 HEAD = 160
-to_answer = [l for l in section(backlog, "Needs your answer") if re.match(r"^- \*\*(Q|W)-\d+\*\* ", l)]
+to_answer = [l for l in section(backlog, "Needs you") if re.match(r"^- \*\*(Q|W)-\d+\*\* ", l)]
 inbox = INBOX.read_text(encoding="utf-8").splitlines() if INBOX.exists() else []
 inbox_open = [l for l in section(inbox, "Open") if l.startswith("- ")]
 open_changes = sorted(p.name for p in CHANGES.iterdir() if p.is_dir() and p.name != "archive") if CHANGES.exists() else []
@@ -87,7 +87,7 @@ def _ids(group: str) -> set[str]:
     return out
 
 
-_live = [l for name in ("Needs your answer", "Ready, in order", "Waiting for you")
+_live = [l for name in ("Needs you", "Ready, in order")   # «Waiting for you» merged into «Needs you» (P-106, Q-599)
          for l in section(backlog, name)]
 _props = [l for c in open_changes if (CHANGES / c / "proposal.md").exists()
           for l in (CHANGES / c / "proposal.md").read_text(encoding="utf-8").splitlines()]
@@ -134,7 +134,7 @@ due = [
     *([f"REFUSED TODAY: {', '.join(sorted(refused_today))} — a study first; after the study and his direction, draw at once (no waiting a day)"]
       if refused_today else []),
     *([f"DUE: /triage — {len(inbox_open)} open inbox line(s)"] if inbox_open else []),
-    *([f"DUE: /triage tutto — {len(to_answer)} items under «Needs your answer» (over {SWEEP_OVER}): "
+    *([f"DUE: /triage tutto — {len(to_answer)} items under «Needs you» (over {SWEEP_OVER}): "
        "the sweep by macro session; his words to type: «triage tutto»"] if len(to_answer) > SWEEP_OVER else []),
     *([f"DUE: /tune-rules — {len(rules_open)} open entries in RULES_LOG.md (two alike are enough)"]
       if len(rules_open) >= 2 else []),
