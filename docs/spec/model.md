@@ -283,8 +283,10 @@ step 8 removes it; the model from then on is MOD-68.
   activity) × a *level* (0 · 1 · 2); the engine reads the data, its references (target, band,
   goal, past self, mean, record) and the request (frame, grouping, level, drill · roll up · slice ·
   pivot · compare), picks the instrument by the field's question (MOD-58, VIS-102) and gives
-  a view that only kit pieces draw. WHEN a page draws a number outside it THEN the lint fails (once
-  the guard is built). One hierarchy: class › type › object › part. [his 20 Nov, proposal §88–§94]
+  a view that only kit pieces draw. The data is read by one door (PAT-114): a measure over a frame,
+  its previsti apart and its parts. WHEN a page draws a number outside it THEN the lint fails (once
+  the guard is built). One hierarchy: class › type › object › part. [his 20 Nov, proposal §88–§94;
+  change 2026-12-19-read-door]
   — Today: built for views from a request (`core/engines/view`, slices 1–3a of #371); the lint
   guard not built. The read door (`core/read/door.ts`, PAT-114) built alone (change
   2026-12-19-read-door, slice 2); its rows (`entryRows`) taken by the old reads in slice 3, 19 Dec:
@@ -292,8 +294,9 @@ step 8 removes it; the model from then on is MOD-68.
   `readSessions` 4 → 1; the 36 helpers not named read… each in `reads.mjs`' `HELPERS`. The
   backlog's reads as requests, drawn nowhere (slice 6, 20 Dec; step 8 draws them): a goal's measure
   (`read/measures.ts` `goalRequest`), the parts of a pasto, a day and a sessione, the hours a thing
-  is usually done, the micros' mean with FD-41's coverage (`read/micros.ts`); `reads.mjs` 107 → 110
-  `read…` (F 29 → 31, C 29 → 30).
+  is usually done, the micros' mean with FD-41's coverage (`read/micros.ts`). At the change's end
+  (20 Dec, `reads.mjs`): 111 `read…` (F 31, C 31, N 14, O 35); of the F reads current pages reach,
+  21, 13 still hand-made, by name in the change's floors table.
 - **MOD-55** Correlations: only the 6 default pairs, shown after ≥ 3 months of data. [n08, x08]
 
 - **MOD-63** **Context drawn twice** (his §284, Q-44 (a); extends MOD-53, reframe

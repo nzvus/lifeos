@@ -61,7 +61,7 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    (counted on the client); another owner's rows never answered (DT-30, a cross-user read). Docs:
    PAT-114's «Today». Places: (a) no screen; (b) Q-601's letter; (c) nothing leaves his screen;
    (d) no page, route or action added.
-3. [ ] **decided (Q-602 (a)).** The F reads call the door (the strangler's first turn): each F read in
+3. [x] **decided (Q-602 (a)).** *Closed 20 Dec (step 7): every one of the 20 placed — moved, or held with its gap in proposal.md's floors table (13 hand-made, by name).* The F reads call the door (the strangler's first turn): each F read in
    Q-602's reach keeps its name, parameters and answer and asks the door inside; under (a) 20
    (`readSessionKeys` apart: the old Piano, step 8). The 35 unnamed reads (`reads.mjs`' last line)
    read one by one: each a read of a measure joins this slice, each a helper of a write is named.
@@ -800,7 +800,7 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    the exercises 4); gap open — the page-wide share (s2′, held by Q-607 (a)) and the six as one door
    request. **Not seen:** Neon's ms (5 trips less on each gym-day visit through the layer, 6 plain); the page over HTTP; the gym
    page measured (its `readTrainingHistory` equal by test only).*
-6. [ ] **decided (the rethink's «backlog through the path» 4; W-180, W-181, W-154, W-133).** The
+6. [x] **decided (the rethink's «backlog through the path» 4; W-180, W-181, W-154, W-133).** The
    backlog's reads as requests, drawn nowhere (their screens are step 8's): the micros' mean over a
    period with coverage (W-181, FD-41; micros read from the cibo on each view, memory
    micros-computed-on-read); the five goal measures — weight, steps, study, read, save — each equal on
@@ -853,6 +853,11 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    spec merged (`delta.md` → `patterns.md` PAT-114, `model.md` MOD-56, `domains/data.md` DT-12), the
    folder archived, `check.py`, the handoff; `retro`. Places: (a)–(c) none; (d) the floors rows of
    slices 4–5.
+   *20 Dec, run 24: `reads.mjs` counted (F on current pages 21, 13 hand-made: the target «→ 0» not met,
+   each row's gap in proposal.md's floors table — 10 his choice, 3 open); the floors' «Now» and «Gap»
+   written; the delta merged (PAT-114 into patterns.md §2, MOD-56, DT-12, FD-41, each «Today» counted
+   again); items 3 and the second 6 ticked. Left: the whole replay's compare (running), item 4 (his
+   S22), then the archive and `retro`.*
 
 The plan itself (19 Dec, «ap», this run): the reading list, the premises counted in the code and on
 his 18 Dec export, the inventory (`scripts/reads.mjs`, `inventory.tsv`), the floors table, Q-601…Q-603

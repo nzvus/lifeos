@@ -121,9 +121,9 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   pessimo), ottimo PRI–UL, da evitare > UL only when the UL's scope is total intake (magnesium's is
   supplements); sodium 2 g upper aim; vitamin D «dal cibo; il sole non è contato». [FOOD-02, FOOD-29, E5;
   IOM 2000 doi:10.17226/9956; EFSA DRV 2017, UL v11 2025] — Today: built (AR only for A, C, folate, Ca, Fe).
-- **FD-41** Coverage (MOD-41, PRD-23): a micro is judged on a day only when the foods carrying a value for
-  it make ≥ 80 % of the day's kcal; below, «non so». The summary counts judged micros only. [n11, FOOD-30] —
-  Today: not built (judged on whatever is known, «n su m coperti · stime»).
+- **FD-41** Coverage (MOD-41, PRD-23): a micro is judged on a day only when the foods carrying a value for it make
+  ≥ 80 % of the day's kcal, over a period when its judged days are ≥ 80 % of the logged (judged · logged · of shown);
+  below, «non so»; the summary counts judged ones. [n11, FOOD-30, Q-620 (a)] — Today: the period's in `read/micros.ts`, drawn nowhere; Oggi judges any known value (not built).
 
 ## 6. The meal score (MOD-43)
 - **FD-50** Scope: a meal (sum of its lines) or a food, on 100 kcal of it (food page, Library sort «Voto»).

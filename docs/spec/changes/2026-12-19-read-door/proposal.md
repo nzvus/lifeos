@@ -206,11 +206,30 @@ Nothing he sees moves; each slice is proven equal on his export.
 |---|---|---|---|---|
 | `/oggi`'s statements on a visit (`reads.db.test.ts`) | argued from P1 every row the page draws is his, in one database (DT-30); P2 Postgres answers several selects as one statement (a CTE whose answer is one row of JSON); P3 the session is read before the page (`_server/owner.ts`), not by it. So **1** — and on a repeat visit with nothing written its md5 only (the bound `page-unchanged`) | 38, by text (19 Dec, `review/…/read-door/slice1/page-texts.json`): `entries` 16, `catalog_items` 7, `settings` 5, `decisions` 4, `kinds` 2, `entry_lines` 2, `goals` 1, a sets join 1 | **25** after slice 5f (37 after 3c, 36 after 4, 34 after 5a, 33 after 5b, 28 after 5e; `reads-baseline.json`); on his 18 Dec export 92 · 63 · 78 → 85 · 56 · 71 on 18 Dec · 14 Dec · 20 Nov (`slice5e/pages-*.json`), 18 Dec 85 → 79 after 5f (`slice5f/5f.txt`), 18 Dec 79 → 73 and 20 Nov 71 → 65 after 5g, on his 20 Dec export 18 · 19 · 20 Dec 71 · 71 · 79 → 65 · 65 · 73 (`slice5g/summary.txt`) | open — target **≤ 4**; the cut named: a frame read once (Oggi's week and day are read today by `readDays`, `readSpans`, `readNumbers`, `readEnergyRows`, `readRangeTargets`, `readDayPlans` apart) |
 | `/cibo/elenco`, `/corpo/elenco`, `/oggi/andamento/come-valutiamo` | as above: **1** each | 19 · 6 · 5, by text (the same file; `/cibo/elenco`: `entries` 5, `catalog_items` 4, `decisions` 4, `settings` 3, `goals` 2, a lines join 1) | **12** · **5** · **2** after slices 5d and 5e (come-valutiamo 5 → 2 by 5d; 15 · 6 after 5c, 16 after 5a, 18 after 3c); on his export 28 · 18 → 21 · 16 | open — target ≤ 2 · 1 · 1; the line of this step: not up |
-| One request to the door | P1 a request names one frame of his rows; P2 a join carrying lines and sets as JSON is one statement. So **1** | the F reads: 57 statements written in 27 functions (`readDays` 10–11, `readTrainingHistory` 6, `readPantry` 6) | — | open (slice 2) |
+| One request to the door | P1 a request names one frame of his rows; P2 a join carrying lines and sets as JSON is one statement. So **1** | the F reads: 57 statements written in 27 functions (`readDays` 10–11, `readTrainingHistory` 6, `readPantry` 6) | **1**, counted on the client (`door.db.test.ts` «one statement a request», PAT-114) | none |
 | The water box's read in the worker | as a request: **1** statement + the box's compute (0,1 ms on his data, acqua Q-598) | 12 written (premise 7), **12 run** on his data's copy, 3 days of 3 (`slice1/water-texts.json`); 38,7 ms read and compute on his S22 | 6 after 3d, **5** after slice 4 (the clock 1, the week whole and the sleep pieces 1, his kinds 1, the catalog names 2), counted run on his data, 3 days of 3 (`slice4/4.json`); bytes 1.00–1.07×, −0.6 ms on this PC; not timed on his S22 | open — the next cut: the worker reads only the water, session and sleep rows (Q-613) |
-| Ways in to read his data | no bound for a count (floors.md 6): a rule a script checks (`reads.mjs`) and a count that only falls | 90 `read…` that read his data (F 27 + O 35 + C 28) + 35 exported functions taking `db` that select and never write in their body (a lead: some are helpers of writes, `addChange`, `outboxBatch`; read one by one in slice 3) | — | target: the 20 F reads current pages reach **→ 0** written by hand in this step (each a request); the other 7 with steps 8 and 10; C 28 → asked by the places in steps 7 and 9 |
-| Lines of the read functions | no bound (floors.md 6): a count | 4.522 (F 1.654, O 1.375, C 1.223, N 270) | — | target: F's 1.654 → the door under 400 |
+| Ways in to read his data | no bound for a count (floors.md 6): a rule a script checks (`reads.mjs`) and a count that only falls | 90 `read…` that read his data (F 27 + O 35 + C 28) + 35 exported functions taking `db` that select and never write in their body (a lead: some are helpers of writes, `addChange`, `outboxBatch`; read one by one in slice 3) | — | target: the 20 F reads current pages reach **→ 0** written by hand in this step (each a request); the other 7 with steps 8 and 10; C 28 → asked by the places in steps 7 and 9. **Step 7, 20 Dec** (`node scripts/reads.mjs`): F on current pages 21, **13** still write their statements (8 through the door); each row's gap in the table below |
+| Lines of the read functions | no bound (floors.md 6): a count | 4.522 (F 1.654, O 1.375, C 1.223, N 270) | — | open — F 1.654 → **1.404** (20 Dec, `inventory.tsv`), the door `core/read/` 1.438 without `seed.ts`: the target «under 400» is not met; the next cut is the 13 below moving (their bodies leave) |
 | Equal to the old reads | no bound: a property (floors.md 6) — the replay byte-equal; random requests answered equal by the door and by the old body; totals = parts | — | — | each slice |
+
+**The 13 F reads current pages reach that still write their statements (step 7, 20 Dec; numbers from
+tasks.md 3b, 3c, 3e and 5g, on his 18 Dec export):**
+
+| Read | Why it stays | Gap |
+|---|---|---|
+| `readItemUses` | the door 2.92–3.61× the bytes (3e) | his choice — Q-606 (a): moves when its page reads from the phone |
+| `readEntryBand` | 13.9–82.6× the bytes (3e); step 6's `readUsualHours` answers the same on the real today, 2 → 1 statements | his choice — Q-606 (a); then its callers ask `readUsualHours` |
+| `readPackUses` | 31.9× the bytes (3e) | his choice — Q-606 (a) |
+| `readRoleKcal` | 3.5–3.7× the bytes (3b) | his choice — Q-606 (a) |
+| `readCreatineDoses` | 1.95–2.06× the bytes (3b) | his choice — Q-606 (a) |
+| `readRoutineSessions` | 3.19× the bytes (3c) | his choice — Q-606 (a) |
+| `readPreSessionUses` | 208.7× the bytes, though 21.7 ms faster (3e) | his choice — Q-606 (a); and open: its own SQL, slow at 25 ms, the cut keeps its 218 B |
+| `readIntakeDays` | +0.31–0.53 ms (3e) | his choice — Q-607 (a) |
+| `readUses` | +1.7–2.9 ms (3b) | his choice — Q-607 (a) |
+| `readExerciseLog` | +1.7–2.1 ms on the Elenco's all-time call (3c) | his choice — Q-607 (a) |
+| `readSessionKeys` | the old Piano's, outside Q-602's 20 | his choice — Q-602 (a): step 8 |
+| `readPantry` | 0 purchases in his export: nothing to measure on his data (3e) | open — Q-612 (b), decided by Claude: measured again when his purchases exist |
+| `readHistoryRows` | new in 5g, the six statements of `readTrainingHistory` read once a page | open — the six as one door request (5g's floor: bound 2, now 16) |
 
 ## Not in this change
 Any look; the score criteria's shares (W-180's study, then his question); the goals' words and the

@@ -38,8 +38,10 @@ E8, E9; `v2/schema.md`; `v2/migration.md`; `v2/dossiers/data-repair.md`; ADR-000
 - **DT-12** Buckets: per day, ISO week (clipped to the window), month, whole window. Filters:
   status (done; with planned = the day with the plan), catalog object, relation tag, time of
   day (wrapping past midnight). A metric's source may be a per-day metric (the week's mean
-  daily protein). Trend = EMA by half-life with σ; rate per week. [E2] — Today: built
-  (`engines/metrics/`).
+  daily protein). Trend = EMA by half-life with σ; rate per week. The read door (PAT-114) computes
+  with them. [E2] — Today: built (`engines/metrics/`), the read door's maths (`core/read/door.ts`);
+  asked by the backlog's reads only (`read/measures.ts`, drawn nowhere until step 8); a choice
+  field's word filters the door's rows (`choice`), not yet the engine's own `Filter`.
 - **DT-13** **Streak** = consecutive windows meeting the target; a window with no data breaks
   it; today, open and not met yet, does not; a skipped with a reason (sick, travel) can be set
   not to break it. **Regularity** = 1 − coefficient of variation; for times of day, circular SD
