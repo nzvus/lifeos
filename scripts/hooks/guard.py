@@ -34,6 +34,7 @@ import hashlib
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 import time
@@ -74,8 +75,17 @@ def open_changes() -> list[str]:
 
 
 def run(cmd: list[str], cwd: Path, timeout: int = 300) -> tuple[int, str]:
-    p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
-    return p.returncode, (p.stdout + p.stderr).strip()
+    """A command in its own process group: on timeout the whole group is killed. On 20 Dec
+    `subprocess.run`'s timeout killed `npx` only and left vitest running 26 min (W-232)."""
+    p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                         text=True, start_new_session=True)
+    try:
+        out, err = p.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        os.killpg(p.pid, signal.SIGKILL)
+        out, err = p.communicate()
+        return 124, f"timed out after {timeout} s, its process group killed\n{(out + err).strip()}"
+    return p.returncode, (out + err).strip()
 
 
 def pre_edit(data: dict) -> int:

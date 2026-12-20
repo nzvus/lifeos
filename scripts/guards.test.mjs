@@ -480,6 +480,21 @@ describe("two vitest runs at once (the 20 Dec freeze: 29 workers, load 159)", ()
     expect(waited.length).toBe(calls.length);
   });
 
+  it("a command past its timeout is killed with its children (the 26-minute orphan)", () => {
+    const tag = `guard-orphan-${process.pid}`;
+    const probe = spawnSync(
+      "python3",
+      [
+        "-c",
+        `import sys, pathlib; sys.path.insert(0, 'scripts/hooks'); import guard; print(guard.run(['bash', '-c', 'sleep 47 # ${tag}\\nwait'], pathlib.Path('.'), timeout=1)[0])`,
+      ],
+      { cwd: ROOT, encoding: "utf8" },
+    );
+    expect(probe.stdout.trim()).toBe("124");
+    const left = spawnSync("pgrep", ["-f", tag], { encoding: "utf8" });
+    expect(left.stdout.trim()).toBe("");
+  });
+
   it("sees another process's vitest, not a line merely naming it", () => {
     const probe = spawnSync(
       "python3",
