@@ -69,9 +69,9 @@ an answer that says more than its letter). Never only the first; in the same com
 Kinds (fleet P-106, his «yc» in fleet, 18 Dec): a **W-nn** under «Ready, in order» (can be done
 now, as written), under **«Later»** when it waits on a step past ROADMAP «Next», a date, another
 item or a thing he brings (its `**Waits on:**` line says which; never under Ready), or a **Q-nn**
-under «Needs your answer» (one or two questions, options, the recommended one first); an idea whose
+under «Needs you» (one or two questions, options, the recommended one first, and an `**Answer:**` line: what he types); an idea whose
 aim is good but another way is better is a question too, the other way its recommended option
-(there is no «Proposed differently»). Never drop an idea silently. An answered item leaves «Needs your answer» in the commit of its answer (memory
+(there is no «Proposed differently»). Never drop an idea silently. An answered item leaves «Needs you» in the commit of its answer (memory
 answered-items-leave-needs).
 
 **Closing an item** (it goes under «Done»: the date, the reason, the evidence; never deleted):
@@ -92,8 +92,8 @@ never one question each.
 3. Check: `python3 .claude/skills/triage/sweep-check.py` (no head lost, no quote of his lost);
    every line he wrote is found, word for word, in its new place; then
    `python3 .claude/hooks/backlog-check.py -q` (fleet P-071): its faults only shrink.
-4. **Waiting for you** (fleet P-063, P-071; his words to dotfiles, 11 Dec: «devi smetterla di mettere
-   tutto in Waiting for you»): read every item there. It holds only a step that is his, or a failure
+4. **Needs you: his steps** (fleet P-063, P-071, P-106: one «Needs you» since Q-599 (a); his words to dotfiles, 11 Dec: «devi smetterla di mettere
+   tutto in Waiting for you»): read every item there with a `**Yours:**` line. It holds only a step that is his, or a failure
    that would cost and not show; a thing only to look at goes to Done as «not seen». Each item has a
    `**Yours:**` line (the one action) and `Closes when:` (what he does or says, or what Claude can see
    itself). One Claude can now see done → Done, with what was seen. One older than 7 days with no
@@ -114,7 +114,7 @@ never one question each.
 
 ## The sweep: `/triage tutto`
 
-Due when the session-start note says so (more than 30 items under «Needs your answer»), after a
+Due when the session-start note says so (more than 30 items under «Needs you»), after a
 change is archived, or when he asks. A judgment job (memory model-per-step): the main session
 reads and decides; nothing here is handed to a cheaper model.
 

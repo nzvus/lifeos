@@ -12,6 +12,7 @@ Besides alarms, so a silent check and a block answered with words can be counted
 /tune-rules question 2 (a)): `ran(check)` adds one line per run to runs-<host>.tsv, and a Stop hook that blocked
 calls `followed(check, key, data)` at the next stop: a tool call since its block is «work», none is «words».
 `records(path)` and `blocks(record)` are the one reader of a transcript for every hook.
+`sections(text)` is the one reader of the lines under each `## ` heading (P-108).
 
 Log: ~/.local/state/fleet/checks-<host>.jsonl, one file per machine (never synced: two writers, one file).
 Never raises: a check must not break because its log could not be written.
@@ -21,6 +22,7 @@ import datetime
 import hashlib
 import json
 import os
+import re
 import pathlib
 import socket
 import tomllib
@@ -92,6 +94,52 @@ def blocks(d: dict) -> list[dict]:
     """The content blocks of one record's message (text, tool_use, tool_result); a plain string is one text block."""
     c = (d.get("message") or {}).get("content")
     return [{"type": "text", "text": c}] if isinstance(c, str) else [b for b in c or [] if isinstance(b, dict)]
+
+
+ITEM_ID = re.compile(r"\b[A-Z]{1,4}-?\d+\b")
+
+
+def step_numbers(text: str) -> set[int]:
+    """Every step a text names: «step 3», «steps 6 and 7», «steps 6–10» (a range counts each step in it)."""
+    out = set()
+    for g in re.findall(r"\bsteps? ((?:\d+(?:\s*[–-]\s*\d+)?(?:, | and | or )?)+)", text):
+        for a, b in re.findall(r"(\d+)(?:\s*[–-]\s*(\d+))?", g):
+            out |= set(range(int(a), int(b) + 1)) if b and int(b) >= int(a) else {int(a)}
+    return out
+
+
+def waits_on(left: str, open_ids: set, repos: list, now: list, own: str = "") -> str:
+    """Why a Ready item's Left lines say it waits, or "" (fleet P-112 1 (a), the user's yc 20 Dec): ids and names,
+    never phrases. (i) it names an item open under «Needs you» or «Later» (a wait on the user is an item with an
+    id); (ii) it names another repo of the registry as the one who moves («fleet's», «dotfiles'»); (iii) it names
+    steps and none of the current ones. One rule for every backlog (backlog-check) and fleet's patterns
+    (`fleet.py ready`, the bar's source)."""
+    ids = sorted((set(ITEM_ID.findall(left)) & set(open_ids)) - {own})
+    if ids:
+        return f"it names {', '.join(ids)}, open under Needs you or Later"
+    for r in repos:
+        if re.search(r"(?<![\w/-])" + re.escape(r) + r"(?:'s|')(?=[\s,.;:)])", left):
+            return f"it waits on {r} («{r}'s»)"
+    named = step_numbers(left)
+    if now and named and not (named & set(now)):
+        return f"it names steps {', '.join(map(str, sorted(named)))} and none of the current {', '.join(map(str, sorted(set(now))))}"
+    return ""
+
+
+def sections(text: str) -> list[tuple[str, list[str]]]:
+    """A markdown text cut at its `## ` headings: (heading, the lines under it), in order; the lines above the
+    first heading come first, under "". The one reader of a heading's lines for every hook and fleet.py (P-108
+    job 1, the user's yc 19 Dec, (a)). Its callers: inbox.py (the open lines, `under`), backlog-check.py
+    (`items`), fleet.py (`inbox_open`, `fleet_lines`, `inbox_hops`). Readers that need line numbers, to move or
+    date an entry (backlog-check's `due_reviews`, `old_entries`, `stale_ready`), keep their own loop: a second
+    shape, left out on purpose."""
+    out: list[tuple[str, list[str]]] = [("", [])]
+    for line in text.splitlines():
+        if line.startswith("## "):
+            out.append((line[3:].strip(), []))
+        else:
+            out[-1][1].append(line)
+    return out
 
 
 def followed(check: str, key: str, data: dict) -> None:

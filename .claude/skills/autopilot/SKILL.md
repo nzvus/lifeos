@@ -75,7 +75,7 @@ What is open:
    with its undo in the proposal's § for this run. A new pattern, object model, word, or anything
    expensive to reverse (CLAUDE.md rule 1), and anything `yc` never covers (a delete git
    cannot undo — his data, a table, a remote resource —, rewrite history, publish, a new
-   remote; a delete of code, pages or files in the repo IS covered, his 27 Nov): never alone — a Q-nn under «Needs your answer», then go on
+   remote; a delete of code, pages or files in the repo IS covered, his 27 Nov): never alone — a Q-nn under «Needs you», then go on
    with work that needs no pick. A design he has not seen is never approved by `ap`
    (design.md rule 3): build it on the branch and show it.
 5. **Never stop, never wait** (his 17 and 26 Nov): CI runs in the background, a push never
@@ -83,7 +83,7 @@ What is open:
    the PR's state in its own call before every push.
 6. **Keep the backlog current as you go** (his 24 Nov: «remember to always update the inbox»): the
    run's line under «Decided by Claude», each question as a Q-nn at once, finished items under
-   «Done» with the date and where they went. «Waiting for you» holds only what `ap` could not or
+   «Done» with the date and where they went. «Needs you» (a `**Yours:**` item) holds only what `ap` could not or
    must not do alone (a test on his phone, a login): never «merge PR #n» (his 24 Nov).
 7. **End**: photos he should see opened in his browser (`verify` step 6, few photos: memory
    fewer-photos); the handoff rewritten; one report: what was built, the PR, his next step, and the run's count (jobs by a worker and inline, commits, retries, failed checks), also in the run's line under «Decided by Claude» (fleet rereads the cost a commit on 2027-01-17: over 1,5 times inline with no fewer failed checks means back to inline).
