@@ -47,6 +47,8 @@ import { decodeWhole, wholeOf, type Whole } from "./whole";
  * done, and their reps × load.
  */
 export const SET_FIELDS = ["workingSets", "tonnageKg"] as const;
+/** An interval's minutes from its start to its end (`readMinutes`' rule: none without both). */
+export const SPAN_FIELD = "spanMin";
 
 export type LineRow = {
   id: string;
@@ -156,6 +158,8 @@ export type RowSpec<
     started?: boolean;
     /** Of these things (`item_id`): an exercise, a routine. */
     items?: readonly string[];
+    /** Whose choice field holds this word (an activity's `category`, slice 6). */
+    choice?: { field: string; is: string };
   };
   /** The row's columns that leave the database; all when not said (the door's). */
   columns?: readonly K[];
@@ -217,7 +221,9 @@ const fulfilledIn = (e: string) =>
   );
 
 export async function rowsOf(db: Db, owner: Owner, req: ReadRequest): Promise<Rows> {
-  const lineFields = req.fields.filter((f) => !SET_FIELDS.includes(f as never));
+  const lineFields = req.fields.filter(
+    (f) => !SET_FIELDS.includes(f as never) && f !== SPAN_FIELD,
+  );
   // a count reads no line, unless it is cut per thing: a line's thing is its ingredient
   const wantsLines = lineFields.length > 0 || req.per === "thing";
   const { entries, settings } = await entryRows(db, owner, {
@@ -225,7 +231,8 @@ export async function rowsOf(db: Db, owner: Owner, req: ReadRequest): Promise<Ro
     frame: "session" in req.frame ? req.frame : windowOf(req.frame)!,
     fields: [...lineFields, "servings"],
     ...(wantsLines ? { lines: { fields: lineFields } } : {}),
-    sets: lineFields.length < req.fields.length,
+    sets: req.fields.some((f) => SET_FIELDS.includes(f as never)),
+    ...(req.choice ? { only: { choice: req.choice } } : {}),
     names: true,
     fulfilled: true,
     clock: true,
@@ -319,6 +326,13 @@ export async function entryRows<
       only.top ? isNull(t.parentId) : undefined,
       only.started ? isNotNull(t.startAt) : undefined,
       only.items ? inArray(t.itemId, [...only.items]) : undefined,
+      only.choice
+        ? // the row named whole: inside the subquery a bare column is the inner table's
+          sql`exists (select 1 from ${entryValues}
+            where ${entryValues.entryId} = ${sql.raw(`"${t === entries ? "entries" : "parent"}"."id"`)}
+              and ${ownedBy(entryValues, owner)} and ${entryValues.field} = ${only.choice.field}
+              and ${entryValues.text} = ${only.choice.is})`
+        : undefined,
     );
   const also = spec.also;
   /** The rows the spec keeps, and its `also`'s (a spec keeping every row keeps them already). */

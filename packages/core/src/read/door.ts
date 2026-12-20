@@ -8,10 +8,11 @@
  * Built alone (slice 2 of change 2026-12-19-read-door); the old reads take its rows first
  * (`entryRows`, slice 3, Q-604 (a)): 10 bodies moved, 12 held, 19 Dec. It grows by what each slice reads (Q-571 (a)): a running
  * total's readings (steps, BD-40) give a day one reading, as `totalByDay` picks it (slice 3a);
- * three limits are left on purpose:
+ * the backlog's reads (slice 6) add an interval's minutes (`SPAN_FIELD`), entries kept by a
+ * choice field's word (`choice`) and the hour by the end (`hourBy`). Two limits are left on purpose:
  * shortcut: a planned meal `leftOut` of the plan is still a previsto; with `dayFood` (slice 5).
- * shortcut: an entry's hour is its start's, a night's too (`kind.anchor`); with the hours (slice 6).
- * shortcut: numbers only — no yes / no or choice field, no relation tag (DT-12); when one is read.
+ * shortcut: numbers only — a choice field only as `choice`'s filter, no yes / no field, no
+ * relation tag (DT-12); when one is read.
  */
 import Big from "big.js";
 import type { Db } from "../db/db";
@@ -37,7 +38,14 @@ import { lineTotals } from "../food/totals";
 import type { Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
 import { requestSchema, type ReadRequest } from "./request";
-import { rowsOf, SET_FIELDS, windowOf, type EntryRow, type Rows } from "./rows";
+import {
+  rowsOf,
+  SET_FIELDS,
+  SPAN_FIELD,
+  windowOf,
+  type EntryRow,
+  type Rows,
+} from "./rows";
 
 /** A part's share of a point, as amounts (the ratio is rounded where it is drawn, DT-10). */
 export type ReadPart = {
@@ -99,7 +107,7 @@ export function answerOf(
   rows: Rows,
   now = new Date(),
 ): Extract<ReadAnswer, { ok: true }> {
-  const atoms = atomsOf(rows, now);
+  const atoms = atomsOf(rows, now, req.hourBy ?? "start");
   const days = atoms.map((a) => a.entry.day).sort();
   const w = windowOf(req.frame) ?? (days[0] ? { from: days[0], to: days.at(-1)! } : null);
   const logged = new Set(
@@ -156,7 +164,11 @@ function oneReadingADay(entries: readonly EntryRow[], status: (e: EntryRow) => s
   return entries.map((e) => out.get(e.id)!);
 }
 
-function atomsOf({ entries: read, clock, pastPlanned }: Rows, now: Date): Atom[] {
+function atomsOf(
+  { entries: read, clock, pastPlanned }: Rows,
+  now: Date,
+  hourBy: "start" | "end",
+): Atom[] {
   const today = logicalDay(now, clock);
   const entries = oneReadingADay(read, (e) =>
     pastState(e.status, e.day, today, pastPlanned),
@@ -164,17 +176,21 @@ function atomsOf({ entries: read, clock, pastPlanned }: Rows, now: Date): Atom[]
   return entries.flatMap((entry) => {
     // a planned a live entry fulfils leaves the day: the day shows what happened (`composeDay`)
     if (entry.fulfilled && entry.status === "planned") return [];
+    const at = hourBy === "end" ? entry.endAt : entry.startAt;
     const base = {
       entry,
       // a planned whose day is over reads as his setting says (`readDays`, Q-406 (a))
       status: pastState(entry.status, entry.day, today, pastPlanned),
-      minute: entry.startAt
-        ? localParts(entry.startAt, clock.timeZone).minute
-        : undefined,
+      minute: at ? localParts(at, clock.timeZone).minute : undefined,
     };
     const thing = entry.itemId ? { id: entry.itemId, name: entry.itemName } : null;
     return [
-      { ...base, line: null, thing, amounts: { ...entry.values, ...setAmounts(entry) } },
+      {
+        ...base,
+        line: null,
+        thing,
+        amounts: { ...entry.values, ...setAmounts(entry), ...spanAmounts(entry) },
+      },
       ...entry.lines.map((l) => ({
         ...base,
         line: { id: l.id, name: l.name },
@@ -197,6 +213,13 @@ function setAmounts(entry: EntryRow): Record<string, string> {
     new Big(0),
   );
   return { [SET_FIELDS[0]]: String(work.length), [SET_FIELDS[1]]: kg.toString() };
+}
+
+/** `SPAN_FIELD`: an interval's minutes, start to end, never below 0 (`readMinutes`' rule). */
+function spanAmounts(entry: EntryRow): Record<string, string> {
+  if (!entry.startAt || !entry.endAt) return {};
+  const ms = Math.max(0, entry.endAt.getTime() - entry.startAt.getTime());
+  return { [SPAN_FIELD]: new Big(ms).div(60_000).toString() };
 }
 
 const add = (a: string | undefined, b: string) => new Big(a ?? 0).plus(b).toString();
