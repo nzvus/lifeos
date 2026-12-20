@@ -18,10 +18,6 @@ file when «Needs you» passes 30 (Q-307 (a)).
   **18 Dec, his «ap yc»:** Q-570 (a), Q-571 (a), Q-572 (a), Q-574 (a) taken (under «Done», each with its undo). **Left here, his:** the interview's three questions (written whole in the run's report) and his word on the two workflow changes (`/tune-rules`). **Built the same day:** finding 2 fixed (384fdad3), finding 5 cut (da8d18d0: 213 → 188 statements, 178 before the door).
   **Answer:** the interview's three questions (whole in the run's report), and «yes» or «no» on each of the two workflow changes (`/tune-rules`).
 
-- **The push key on Vercel (W-132, Q-555 (a); 16 Dec):** the private half of the push keys, made on his PC (`~/.config/lifeos/vapid.json`, «privateKey»), goes into Vercel as `VAPID_PRIVATE_KEY` (Production); the CLI is not on this PC.
-  **16 Dec, his «fatto»:** the key added and a redeploy (Vercel: deployment completed 20:44 UTC on 511da17f, after the merge's own at 20:40). The key itself not seen from outside.
-  **Yours:** at the gym, allow notifications at the first tap and leave the app (or lock the screen) during a pausa. Closes when: he says the pausa rang in another app (Claude sees the Vercel variable listed only if he says so).
-
 ## Ready, in order
 
 - **Q-618** *(20 Dec, run 21, the merge check's worker; the replay tool, floors.md 5; cheap, undone by git. **Rests on:** `LIFEOS/review/2026-12-20/read-door/merged/fix/run1–9` (/oggi 16 Dec saved with 0 `dim` in 2 of 9 runs, the first two after a build; 8 in the rest), 26 probe loads all 8, `packages/kit/src/PartsBand.tsx:38` (`lit` starts null, set in an effect), the same flake in acqua-local 8a; recounted by the boss: run1–9 and again1/again2 116 of 117; changes no answered Q)* **The replay sometimes saves a page before its client effects run, so a mark like `dim` goes missing and a page looks changed when it is not. Make the replay wait?**
@@ -640,6 +636,10 @@ open changes' tasks stay as their folders say.
 
 ## Done
 
+- **The push key on Vercel (W-132, Q-555 (a); 16 Dec)** (to Done 20 Dec): the private half of the push keys, made on his PC (`~/.config/lifeos/vapid.json`, «privateKey»), goes into Vercel as `VAPID_PRIVATE_KEY` (Production); the CLI is not on this PC.
+  **16 Dec, his «fatto»:** the key added and a redeploy (Vercel: deployment completed 20:44 UTC on 511da17f, after the merge's own at 20:40). The key itself not seen from outside.
+  **Yours:** at the gym, allow notifications at the first tap and leave the app (or lock the screen) during a pausa. Closes when: he says the pausa rang in another app (Claude sees the Vercel variable listed only if he says so).
+  **His 20 Dec, chat (verbatim, whole):** «Anche la cosa della push key onversa ha funzionato, funziona, quindi puoi toglierla da Needs you» — closed: the pausa rang (his word; not seen by Claude).
 - **Q-619** (to Done 20 Dec) *(20 Dec, run 22, read-door slice 6's worker; the goals' weight measure (W-154), MOD-40; cheap, undone by git. **Rests on:** `goals/progress.ts:37–50` (`weightProgress` takes a mean and a slope over every reading); his export: 0 of 55 weigh-in days hold two readings; the random test meets two a day more than 5 times, there the door gives the day's mean (`LIFEOS/review/2026-12-20/read-door/step6/6.json`); changes no answered Q)* **A day with two weigh-ins: in a weight goal, one point (the day's mean) or each reading?**
   - (a) **recommended:** the day's mean, one point a day — MOD-40's per-day value, what the door gives; nothing changes on his data today.
   - (b) each reading, as today: the weight goal keeps `readNumbers`' rows, not the door.
