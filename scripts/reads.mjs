@@ -287,7 +287,7 @@ const GROUP = {
   readClosure: ["O", "decisions · the day's closure · one day"],
   readEntryBand: ["F", "one voce's type · its start or end time · 90 days to today"],
   readAsleepBand: ["F", "sleep types · spans · every night (share asleep by hour)"],
-  readClock: ["O", "settings · clock, roles, weights, sex · own"],
+  readClock: ["O", "settings · clock, roles, weights, sex, body, city, dock · own"],
   readUserKinds: ["O", "kinds · his own types · own"],
   readDay: ["C", "readDays for one day"],
   readDays: ["C", "readDaysAnd's days, nothing beside"],
@@ -299,7 +299,10 @@ const GROUP = {
     "C",
     "decisions + goals · the day's targets · one day (the week made first)",
   ],
-  readMicroTargets: ["O", "settings · sex, birth year → EFSA's micro targets · one day"],
+  readMicroTargets: [
+    "O",
+    "settings (or the body the page's clock row read, 5e) · sex, birth year → EFSA's micro targets · one day",
+  ],
   readRangeTargets: ["C", "decisions + goals · targets · each day from…to"],
   readWaterWeek: [
     "C",
@@ -312,7 +315,7 @@ const GROUP = {
   readSessions: ["F", "session · duration, children, sets · days from…to (energy)"],
   readEnergyRows: [
     "C",
-    "two requests (the meals; weigh-ins, movement and sessions) + closures, profile · days from…to (energy)",
+    "two requests (the meals; weigh-ins, movement and sessions) + closures, profile (or the body the page's clock row read, 5e) · days from…to (energy)",
   ],
   readWeighIn: ["N", "pure: a weigh-in's clues and reliability"],
   readHourly: ["N", "pure: the weather answer's hours"],
@@ -405,7 +408,10 @@ const GROUP = {
   readRefs: ["C", "catalog · the things each ref field may name · own"],
   readAddThings: ["C", "choices + judge → the add's things · one day"],
   readDayBrands: ["C", "one day's lines + choices → each line's brands"],
-  readDayDock: ["C", "readDock + readAddThings + readIntakeDays · the dock · one day"],
+  readDayDock: [
+    "C",
+    "the dock from the page's clock row (5e) + readAddThings + readIntakeDays · the dock · one day",
+  ],
   readLibrary: ["C", "the Elenco's whole data (11 reads)"],
   readJudgeRefs: [
     "C",

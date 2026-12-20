@@ -11,6 +11,7 @@ import type { Timing } from "@lifeos/core/entries/timing";
 import "server-only";
 import type { Db } from "@lifeos/core/db/db";
 import { readUserKinds } from "@lifeos/core/day";
+import type { UserKindRow } from "@lifeos/core/kinds";
 import { offered } from "@lifeos/core/entries";
 import { logicalDay, type DayClock, type IsoDate } from "@lifeos/core/engines/time";
 import type { Owner } from "@lifeos/core/identity/owner";
@@ -22,6 +23,8 @@ export async function addContext(
   db: Db,
   owner: Owner,
   dayParam: string | string[] | undefined,
+  /** His kinds as the page already read them (Oggi's week): not read again (read-door 5e). */
+  userKinds?: readonly UserKindRow[],
 ): Promise<{
   kinds: Kind[];
   away: ReadonlySet<string>;
@@ -36,7 +39,7 @@ export async function addContext(
 }> {
   const [{ clock, roleBounds, timing, use, rack }, rows] = await Promise.all([
     ownerClock(),
-    readUserKinds(db, owner),
+    userKinds ?? readUserKinds(db, owner),
   ]);
   const archived = new Set(rows.filter((r) => r.archivedAt).map((r) => r.key));
   const all = kindRegistry(rows).all;

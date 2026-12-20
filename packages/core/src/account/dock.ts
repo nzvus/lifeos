@@ -12,25 +12,17 @@ import type { Db } from "../db/db";
 import { settings } from "../db/schema";
 import type { Owner } from "../identity/owner";
 
-import { cleanPins, cleanStep, type Dock } from "./dock-row";
+import { cleanPins, cleanStep, dockOf, type Dock } from "./dock-row";
 import { call, defineVerb } from "../verbs/door";
 
 export * from "./dock-row";
-
-const prefsOf = (row: { prefs: unknown } | undefined) =>
-  (row?.prefs ?? {}) as Record<string, unknown>;
 
 export async function readDock(db: Db, owner: Owner): Promise<Dock> {
   const [row] = await db
     .select({ prefs: settings.prefs })
     .from(settings)
     .where(eq(settings.userId, owner.id));
-  const p = prefsOf(row);
-  return {
-    pins: cleanPins(p["dock"]),
-    off: cleanPins(p["dockOff"]),
-    step: cleanStep(p["dockStep"]),
-  };
+  return dockOf(row?.prefs);
 }
 
 /** Saves the whole dock next to what the prefs hold; answers it as kept. */

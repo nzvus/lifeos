@@ -22,7 +22,7 @@ const sha = (s) => createHash("sha256").update(s).digest("hex").slice(0, 16);
 const argv = process.argv.slice(2);
 const opt = (k, d) => (argv.includes(k) ? argv[argv.indexOf(k) + 1] : d);
 const NOW = "2026-12-13T20:00:00.000Z"; // 13 Dec 21:00 Europe/Rome
-const PORT = 3300;
+const PORT = Number(process.env.REPLAY_PORT ?? 3300); // two workers at once: each its own
 const BASE = `http://localhost:${PORT}`;
 const MAX = Number(opt("--max", "5000"));
 const START = [

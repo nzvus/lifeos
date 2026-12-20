@@ -15,6 +15,7 @@ import { addDays, type IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 import { entryRows, type Narrow } from "../read/rows";
 import { placed } from "../training/history";
+import type { Body } from "../day/read";
 
 export type EnergyRows = {
   /** `at`: its hour, when it has one — a part of «kcal mangiate» by the hour (OBJ-80). */
@@ -289,6 +290,8 @@ export async function readEnergyRows(
   owner: Owner,
   from: IsoDate,
   to: IsoDate,
+  // his body as the page's clock row read it (`readClock`): no second read (PRD-31; 5e)
+  body?: Body,
 ): Promise<EnergyRows> {
   // two requests to the door (PAT-114, Q-602 (a); slice 5a): the meals, and every other part
   // in one, each part filtered back to its types and its end day; the rows' order (day · start
@@ -343,15 +346,17 @@ export async function readEnergyRows(
           lte(decisions.day, to),
         ),
       ),
-    db
-      .select({
-        sex: settings.sex,
-        birthYear: settings.birthYear,
-        heightCm: settings.heightCm,
-      })
-      .from(settings)
-      .where(ownedBy(settings, owner))
-      .limit(1),
+    body
+      ? [body]
+      : db
+          .select({
+            sex: settings.sex,
+            birthYear: settings.birthYear,
+            heightCm: settings.heightCm,
+          })
+          .from(settings)
+          .where(ownedBy(settings, owner))
+          .limit(1),
   ]);
   const of = (types: readonly string[], last: IsoDate) =>
     rows.filter((r) => types.includes(r.kind) && r.day <= last);

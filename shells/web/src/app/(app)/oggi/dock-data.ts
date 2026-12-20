@@ -3,7 +3,8 @@
  * «assunzioni» taken most in 28 days, the steps, the water. What is done for the day leaves
  * the row in the page (`dockLeft`). Server only.
  */
-import { DOCK_STEPS, dockRow, readDock } from "@lifeos/core/account/dock";
+import { DOCK_STEPS, dockRow, type Dock } from "@lifeos/core/account/dock";
+import type { UserKindRow } from "@lifeos/core/kinds";
 import type { Db } from "@lifeos/core/db/db";
 import { addDays, type IsoDate } from "@lifeos/core/engines/time";
 import { readIntakeDays } from "@lifeos/core/food/catalog";
@@ -27,6 +28,10 @@ export async function readDayDock(
     choices: FoodChoice[];
     /** What the day judges its lines with: the add's rows judged the same (Q-291 (a)). */
     judge?: MealRefs;
+    /** His dock as the page's clock row read it (`readClock`): no read of its own (5e). */
+    dock: Dock;
+    /** His kinds as the page's week read them (`readWaterWeek`): not read again (5e). */
+    kinds?: readonly UserKindRow[] | undefined;
   },
 ) {
   const { today, date, food, area, choices, judge } = at;
@@ -38,7 +43,7 @@ export async function readDayDock(
   const taken = intakeDays && new Map<string, number>();
   for (const d of intakeDays ?? [])
     taken!.set(d.itemId, (taken!.get(d.itemId) ?? 0) + d.n);
-  const dock = past && (food || area === "corpo") ? await readDock(db, owner) : null;
+  const dock = past && (food || area === "corpo") ? at.dock : null;
   const pins = dock?.pins ?? [];
   const intakes =
     taken && (taken.size > 0 || pins.length > 0)
@@ -65,7 +70,7 @@ export async function readDayDock(
   ).filter((id) => id !== DOCK_STEPS || area !== "cibo");
   // the add, the dock open (PAT-99, Q-265 (a)): its things come with the page
   const adds = {
-    ...(await readAddThings(db, owner, date, choices, dock?.pins ?? [], judge)),
+    ...(await readAddThings(db, owner, date, choices, dock?.pins ?? [], judge, at.kinds)),
     day: date,
     acts: ADD_PICK,
   };
