@@ -40,8 +40,15 @@ What is open:
    into the proposal, records, pushes, keeps the PR, runs `/tune-rules` and writes the report.
    - A **big job** (an open topic by «Read first», code in more than one file, or a UI change) goes
      to one **fresh worker**: the Agent tool, `subagent_type: general-purpose`, `model: opus` for building (a plan or design step alone: `model: fable`; his 19 Dec: «la manodopera… a livelli discendenti… Opus, Sonnet, Haiku… tutto il resto che riguarda tanta progettazione, Fable»), in
-     the foreground, one at a time, no `isolation` (it works in this checkout, on this branch: a
-     worktree starts from main and would not see the run's earlier jobs). A **small job** (a
+     the background. **In parallel where it can be** (his 20 Dec, W-231: «parallelizzare il più possibile
+     il lavoro… senza ovviamente sprecare token»): the first worker works in this checkout; a job that
+     needs none of a running job's results and touches none of its code files gets its own worker at
+     once, in a side worktree on its own branch cut from the run's branch head (`git worktree add
+     ../lifeos-<job> -b <branch>-<job>`, node_modules hard-linked: `cp -al`), the replay on another
+     port (`REPLAY_PORT`); the boss merges it back and settles the shared ledgers (tasks.md,
+     `reads-baseline.json`, `inventory.tsv`, `floors.json`). A job that builds on another waits for it.
+     Never more workers than the jobs that are ready, never a second worker on the same job, never
+     the Agent's own `isolation` (it starts from main). A **small job** (a
      decided change in one file, a backlog line, a red CI with its error) stays inline; while a worker
      runs, the boss's own inline jobs go in a side worktree (`git worktree add`), pushed when the
      worker is back (a half-done tree refuses the boss's push: RULES_LOG 18 Dec).
