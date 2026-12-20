@@ -670,6 +670,58 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    the export apart only in `timings`. No code changed, so no test (nothing turns red on c9e61134);
    the reads and `reads-baseline.json` as merged. **Gap, open:** the replay saves a page at
    `networkidle`, which does not wait for client effects (Q-nn draft in the worker's report).*
+   *Q-617 measured 20 Dec (an Opus worker, worktree lifeos-q617): measure only, no code changed
+   (`LIFEOS/review/2026-12-20/read-door/q617/`, README.txt; `measure-q617.test.ts.txt` → `q617.json`,
+   `q617-cond-ms*.json`, on a copy of `slice5b/pglite-5b`, the migrations applied, a repeat visit).
+   **Counted again** on 56650b83: on his 18 Dec and 20 Nov `readTrainingHistory` 3 × 6, not the same
+   arguments — the session's before it (A, `session-score.ts:245`: its 8 · 9 exercises, itself left
+   out, to its day), with it (B, `judgedWith` :327: the same exercises, to the day +1) and the add's
+   (C, `readExerciseJudged` :544: 68 exercises, to today +1); `readExercises` 2 × 2, `sessionViewsOf`
+   without `today` and the add's `readTraining` with it (`life.recent` the one difference). 14 Dec (no
+   session): C alone, 6 + 2. Empty account: 1 statement (the add's exercises), nothing to share. A, B and
+   one exercises read sit in the kept `sessionViews` ({done, weights, rack}); C and the other in
+   `addTraining` ({today, weights, rack}) inside `addThings`. **Measured**, the reads alone with the
+   page's arguments, old → s1 (A and B from one read inside `sessionViews`) → s2 (one exercises read and
+   one history read for the page; the bound): 18 Dec 22 → 16 → 8 statements, 871 → 632 → 344 KB (0,73×,
+   0,40×), 90,3 → 73,2 → 42,3 ms; 20 Nov 22 → 16 → 8, 710 → 549 → 344 KB (0,77×, 0,48×), 79,9 → 65,6
+   → 40,5 ms; 14 Dec 8 · 8 · 8, 323 · 323 · 344 KB, 39,2 · 39,0 · 38,9 ms (three rounds of 20 in turn;
+   run 2: each change within 2,5 ms of these). The page, plain: 85 → 79 → 71, 71 → 65 → 57, 56 statements. Through
+   the conditional layer (as production), a repeat visit, old → s1 → s2′ (s2 made valid: the page reads
+   both and hands them to `sessionViews`, `addThings`, `addTraining` as an input): 84 → 79 → 71, 70 → 65
+   → 57, 56 → 56 → 56 statements; ms (5 rounds of 20 in turn, medians; other workers loaded this PC at
+   times) 18 Dec 204,2 → 193,7 → 186,4, 20 Nov 174,3 → 169,2 → 167,1, 14 Dec 166,6 → 167,6 (s1 runs
+   the old code there: noise) → **179,2 (+12,6, 5 of 5 rounds)**. **Equal:** 7 of 7 history answers and
+   5 of 5 exercises answers, ordered (`keyOf`) and deep, in both sketches; the page tree in all 18 runs
+   (3 days × 3 modes × 2 layers); s1: every kept piece's key and value equal (its arguments unchanged);
+   s2′: the values equal, the keys not — they hold the shared read's md5 (2,8–3,2 ms to hash on each
+   visit) — and s2 as a plain mock is no design under the layer (the add's piece would not record its
+   history reads: stale after a set is written). **Verdict:** s1 passes Q-606 (a), Q-607 (a) and is the
+   slice; s2′ is held by Q-607 (a) (+12,6 ms on a day with no session); gated to days with a session it
+   gains 2–7 ms more than s1 on a repeat visit, a key change across the add (Q-nn draft in the worker's
+   report). **Floor** (statements of these reads, a gym day): bound 2, argued from P1 the add lists his
+   live exercises with their values (one read), P2 the views and the add judge from his done sessions'
+   sets in the frames (one read); now 22, s1 16, s2 8; gap open (the history's 6 statements as one door
+   request, held in 3c by Q-607 (a)) and his choice (the page-wide share, the draft). **The slice's
+   plan (s1, not built):** `training/history.ts` — `readHistoryRows(db, owner, ids, from, to)`, today's
+   six statements with `day` in the first (the frame filtered back), and `historyOf(rows, ids, except,
+   day)`, pure (the first rows filtered to `except` and day −120…day, then today's tail, the sessions in
+   that order); `readTrainingHistory` the two (C, the Library and the gym page as they are; its own
+   bytes and ms measured, else it keeps today's first select, `day` asked only by the shared caller as
+   5a's `for`). `session-score.ts` — `sessionViewsOf` reads a session's rows once (to its day +1 when
+   done, else to its day: a planned one has no B), A `historyOf(rows, ids, s.id, s.day)`, `judgedWith`
+   handed the rows, B `historyOf(rows, ids, null, s.day + 1)`; `sessionViews`' arguments unchanged.
+   Proof: this measure; `equal-q617.db.test.ts` — the old body whole (56650b83) against `historyOf` of
+   the rows for A and B, 60 argument sets × two people (`seedTraining`, plus two sessions on one day,
+   one at the day −120, a child on another day than its session, a skipped exercise, createdAt ties),
+   `byExercise` and `past` ordered, `sessions` as a set (its readers, `learnTiming` only, take medians;
+   ordered too on his data, 7 of 7), statements 12 → 6 per done session, none with no exercise, his rows
+   only; `readSessionViews` whole against its old body (`verify` on). Broken in turn, seen red: each
+   bound, `except`, the children, sets, positions, groups and routines filtered back, the done-only day
+   +1. `reads.db.test.ts` unchanged (the empty account has no session; /oggi 28). The replay sample
+   (masked action ids) against the last run; `inventory.tsv`; floors «Now» of /oggi on a gym day.
+   Places: (a) Oggi's done sessions (score, cube, serie's trend), the exercise and routine pages through
+   `readSessionViews`; (b) none changed; (c) nothing leaves his screen; (d) /oggi's gym-day row.
+   **Not seen:** Neon's ms (5 trips less on each gym-day visit with s1); the page over HTTP.*
 6. [ ] **decided (the rethink's «backlog through the path» 4; W-180, W-181, W-154, W-133).** The
    backlog's reads as requests, drawn nowhere (their screens are step 8's): the micros' mean over a
    period with coverage (W-181, FD-41; micros read from the cibo on each view, memory
