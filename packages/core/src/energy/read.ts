@@ -13,7 +13,7 @@ import { CARDIO_MET } from "../engines/expenditure";
 import { EATEN_KINDS } from "../kinds";
 import { addDays, type IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
-import { entryRows } from "../read/rows";
+import { entryRows, type Narrow } from "../read/rows";
 import { placed } from "../training/history";
 
 export type EnergyRows = {
@@ -94,27 +94,19 @@ const STEPS = "steps";
 export const isStepsKind = (key: string) => key === STEPS;
 const TRIP = "trip";
 const SLEEPS = ["sleep", "nap"] as const;
+const MOVED = [STEPS, TRIP, ...SLEEPS] as const;
+const MOVED_FIELDS = ["steps", "level", "onFeetH", "mode", "walkingM"] as const;
+const WEIGH_IN = "weigh_in";
+const WEIGH_FIELDS = ["weightKg", "fasted", "afterToilet", "afterTraining"] as const;
 
-/**
- * The done entries of a kind (or of several, in one read) in the range, with the values of the
- * fields asked: the door's rows (`read/rows.ts`, PAT-114; slice 3c), one statement.
- */
-async function doneWithValues(
-  db: Db,
-  owner: Owner,
-  kind: string | readonly string[],
-  fields: readonly string[],
-  from: IsoDate,
-  to: IsoDate,
-) {
-  const { entries: rows } = await entryRows(db, owner, {
-    types: typeof kind === "string" ? [kind] : kind,
-    frame: { from, to },
-    fields,
-    plain: fields,
-    only: { status: ["done"] },
-    columns: ["id", "kind", "day", "startAt", "endAt", "confidence", "values", "plain"],
-  });
+/** A row's values, its numbers then its words and yes / no (the door's rows: `read/rows.ts`,
+ * PAT-114; slice 3c), keyed by field: each part reads only its own fields from it. */
+type Valued = {
+  id: string;
+  values: Record<string, string>;
+  plain: Record<string, string | boolean>;
+};
+function withValues<R extends Valued>(rows: readonly R[]) {
   return rows.map(({ values, plain, ...r }) => {
     const m = new Map<string, Value>();
     for (const [field, num] of Object.entries(values))
@@ -140,21 +132,14 @@ type Value = {
 
 const MEAL_FIELDS = ["kcal", "protein", "carbs", "fat"] as const;
 
-async function readMeals(
-  db: Db,
-  owner: Owner,
-  from: IsoDate,
-  to: IsoDate,
-): Promise<EnergyRows["meals"]> {
-  // An «assunzione» (coffee, creatine) counts with the meals (capture.md §4).
-  const { entries: meals } = await entryRows(db, owner, {
-    types: EATEN_KINDS,
-    frame: { from, to },
-    fields: ["servings"],
-    only: { status: ["done"] },
-    lines: { fields: MEAL_FIELDS, columns: ["quantity", "values"] },
-    columns: ["day", "startAt", "confidence", "values", "lines"],
-  });
+/** The done meals' energy and macros, from the door's rows of `EATEN_KINDS` (an «assunzione»,
+ * coffee or creatine, counts with the meals: capture.md §4) with their lines' `MEAL_FIELDS`. */
+function mealsOf(
+  meals: readonly Narrow<
+    "day" | "startAt" | "confidence" | "values" | "lines",
+    "quantity" | "values"
+  >[],
+): EnergyRows["meals"] {
   return meals.map((m) => {
     // per 100 g, by line and field; a meal's total by field, null where no line has it
     const total = new Map<string, number>();
@@ -211,10 +196,10 @@ export async function readSessions(
     types: ["session"],
     children: ["session_exercise"],
     frame: { from, to },
-    fields: ["durationMin", "position"],
+    fields: SESSION_FIELDS,
     only: { status: ["done"] },
     sets: SESSION_SET_KEYS,
-    things: ["pattern", "kind"],
+    things: SESSION_THINGS,
     columns: [
       "id",
       "day",
@@ -228,6 +213,27 @@ export async function readSessions(
       "things",
     ],
   });
+  return sessionsOf(rows);
+}
+
+const SESSION_FIELDS = ["durationMin", "position"] as const;
+const SESSION_TYPES = ["session", "session_exercise"] as const;
+const SESSION_THINGS = ["pattern", "kind"] as const;
+type SessionRow = Narrow<
+  | "id"
+  | "day"
+  | "startAt"
+  | "endAt"
+  | "parentId"
+  | "createdAt"
+  | "values"
+  | "sets"
+  | "things",
+  never
+>;
+
+/** The sessions and their exercises from the door's rows (`readSessions`' spec). */
+function sessionsOf(rows: readonly SessionRow[]): EnergyRows["sessions"] {
   // a session has no parent; its exercises have it
   const kids = placed(
     rows.filter((r) => r.parentId !== null),
@@ -284,8 +290,48 @@ export async function readEnergyRows(
   from: IsoDate,
   to: IsoDate,
 ): Promise<EnergyRows> {
-  const [meals, closed, weighIns, moved, sessions, profile] = await Promise.all([
-    readMeals(db, owner, from, to),
+  // two requests to the door (PAT-114, Q-602 (a); slice 5a): the meals, and every other part
+  // in one, each part filtered back to its types and its end day; the rows' order (day · start
+  // · id, Q-608 (a)) is each part's own
+  const end = addDays(to, 1);
+  const [{ entries: eaten }, { entries: rows }, closed, profile] = await Promise.all([
+    entryRows(db, owner, {
+      types: EATEN_KINDS,
+      frame: { from, to },
+      fields: ["servings"],
+      only: { status: ["done"] },
+      lines: { fields: MEAL_FIELDS, columns: ["quantity", "values"] },
+      columns: ["day", "startAt", "confidence", "values", "lines"],
+    }),
+    // weigh-ins, steps, tragitti, sleep and sessions in one request (PRD-31: the page's reads
+    // have a ceiling; the meals apart: with them the 56 days of a week read 2–3 ms slower)
+    entryRows(db, owner, {
+      types: [WEIGH_IN, ...MOVED, "session"],
+      children: ["session_exercise"],
+      frame: { from, to },
+      // the night after `to` is filed on the next day
+      also: { types: SLEEPS, frame: { from: end, to: end }, status: ["done"] },
+      fields: [...WEIGH_FIELDS, ...MOVED_FIELDS, ...SESSION_FIELDS],
+      plain: [...WEIGH_FIELDS, ...MOVED_FIELDS],
+      only: { status: ["done"] },
+      sets: SESSION_SET_KEYS,
+      things: SESSION_THINGS,
+      // each part's own: no weigh-in's sets, no session's words
+      for: { plain: [WEIGH_IN, ...MOVED], sets: SESSION_TYPES, things: SESSION_TYPES },
+      columns: [
+        "id",
+        "kind",
+        "day",
+        "startAt",
+        "endAt",
+        "parentId",
+        "createdAt",
+        "values",
+        "plain",
+        "sets",
+        "things",
+      ],
+    }),
     db
       .select({ day: decisions.day, payload: decisions.payload })
       .from(decisions)
@@ -297,25 +343,6 @@ export async function readEnergyRows(
           lte(decisions.day, to),
         ),
       ),
-    doneWithValues(
-      db,
-      owner,
-      "weigh_in",
-      ["weightKg", "fasted", "afterToilet", "afterTraining"],
-      from,
-      to,
-    ),
-    // steps, tragitti and sleep in one read (PRD-31: the page's reads have a ceiling); the
-    // night after `to` is filed on the next day
-    doneWithValues(
-      db,
-      owner,
-      [STEPS, TRIP, ...SLEEPS],
-      ["steps", "level", "onFeetH", "mode", "walkingM"],
-      from,
-      addDays(to, 1),
-    ),
-    readSessions(db, owner, from, to),
     db
       .select({
         sex: settings.sex,
@@ -326,6 +353,16 @@ export async function readEnergyRows(
       .where(ownedBy(settings, owner))
       .limit(1),
   ]);
+  const of = (types: readonly string[], last: IsoDate) =>
+    rows.filter((r) => types.includes(r.kind) && r.day <= last);
+  const meals = mealsOf(eaten);
+  const weighIns = withValues(of([WEIGH_IN], to));
+  // steps, tragitti and sleep (PRD-31: the page's reads have a ceiling)
+  const moved = withValues(of(MOVED, end));
+  // the sessions of the frame and their exercises, any day (`children`: read by their parent)
+  const sessions = sessionsOf(
+    rows.filter((r) => (SESSION_TYPES as readonly string[]).includes(r.kind)),
+  );
   const p = profile[0];
   const steps = moved.filter((m) => m.kind === STEPS && m.day <= to);
   const trips = moved.filter((m) => m.kind === TRIP && m.day <= to);

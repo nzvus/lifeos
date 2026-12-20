@@ -309,7 +309,7 @@ const GROUP = {
   readSessions: ["F", "session · duration, children, sets · days from…to (energy)"],
   readEnergyRows: [
     "C",
-    "meals, closures, weigh-ins, movement, sessions, profile · days from…to (energy)",
+    "two requests (the meals; weigh-ins, movement and sessions) + closures, profile · days from…to (energy)",
   ],
   readWeighIn: ["N", "pure: a weigh-in's clues and reliability"],
   readHourly: ["N", "pure: the weather answer's hours"],

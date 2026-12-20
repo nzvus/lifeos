@@ -481,6 +481,43 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    session: nothing moves (its creatine lines read twice, one held: the next cut). **Gaps, open:**
    `readPricedDay` from the week whole (the whole lacks the exercises' `kind`); the O reads read twice
    (Q-614).
+   *5a built 20 Dec (an Opus worker): measured first on a copy of `slice4/pglite` (his 18 Dec
+   export; `LIFEOS/review/2026-12-20/read-door/slice5/measure-5a.test.ts.txt` → `5a.json`; the
+   old body whole against the new, median of 20; the week's frame, 56 days before the Monday of 18
+   Dec, 14 Dec, 20 Nov — two frames, 18 and 14 Dec share a Monday — and `readPricedDay`'s 15 days
+   to each). **The plan's one request (6 → 3) is held for the week** (`5a-full-union.json`,
+   `5a-full-union.diff`): bytes 1.17×, `readPricedDay`'s 15 days −0.4 to −1.0 ms, but the 56 days
+   +2.1 to +3.1 ms (Q-607 (a)): every meal row carries the sessions' and weigh-ins' columns (a
+   JSON column on 415 meals ≈ +2 ms, `5a-variants.json`) and the exercises' OR scans every row
+   of the frame. Tried and taken back: a `parents` knob (no ms less); nulling the scalar columns
+   of other parts (no ms less). **Built, 6 → 4:** the meals keep their own request (its spec
+   unchanged, now `mealsOf` over its rows); the weigh-ins, steps, trips, sleeps and the sessions
+   with their exercises (`children`) and sets in one `entryRows`, the night after `to` as `also`
+   (sleep and nap of `to`+1, done), each part filtered back to its types and end day
+   (`readEnergyRows`; `readSessions` keeps its own request through the same `sessionsOf`).
+   `rows.ts` grew `for` (Q-571 (a): only what this read reads): a hanging column — values, plain,
+   lines, sets, things — read only for some types, null in SQL for the others and `[]` / `{}`
+   back in the row. Measured, old → new: statements 6 → 4 in each of the 5 frames, bytes 1.00–1.01×,
+   ms −0.9 to +0.5 (week −0.3, +0.2; priced −0.9, +0.5, −0.9); 5 of 5 answers equal **unsorted**.
+   `equal-5a.db.test.ts`: the old body whole (bdbfe30f), 60 argument sets × two people
+   (`seedEntries`, `seedTraining`, closures), `toEqual` unsorted, statements fewer, his rows only,
+   every part answered > 10 times (the night after `to` too); `for` against the same spec without
+   it, 60 random type sets × two people, one statement. Broken in turn (`5a-breaks.txt`) — a part's
+   type out, no night after `to`, the movement cut at `to`, a field out, the children out, `for`'s
+   sets on sessions only, a null left as `{}`, the case dropped: red, 8 of 9; green, said: the
+   exercises cut at `to` (the seed writes a child on its parent's day; his export 0 of 704 apart,
+   as 3c). Two filters the plan named dropped as unobservable: each part's fields (every reader
+   reads only its own fields) and the children's parent (`sessionsOf` takes a session's exercises
+   by its id; his export: 704 of 704 exercises under a session). Callers by order: `weekEnergy`'s
+   `[...weighIns].reverse().find` (`energy/week.ts:76`) and `readPricedDay`'s day read the same
+   order (unsorted equal). `reads-baseline.json`: /oggi 36 → 34, /cibo/elenco 18 → 16 (not 33 and
+   15: the meals apart). The replay sample: first on bdbfe30f (= dac16dd9 + docs; `slice5/base-
+   sample`, 123 s), then the branch (`slice5/5a-sample`, 124 s): 116 of 117 equal, the export apart
+   only in `timings` (970 → 974 rows); base against `slice4/4-sample` 116 of 117, the same.
+   `inventory.tsv`: `readEnergyRows` no longer composes `readSessions`. **Not seen:** Neon's ms (one
+   trip less on each Oggi visit, two on a week made); the page's ms and KB over HTTP; an exercise
+   on another day than its session. **Q-615** (drafted in the worker's report): the 6 → 3 request
+   for the 15-day call only, or as built.*
 6. [ ] **decided (the rethink's «backlog through the path» 4; W-180, W-181, W-154, W-133).** The
    backlog's reads as requests, drawn nowhere (their screens are step 8's): the micros' mean over a
    period with coverage (W-181, FD-41; micros read from the cibo on each view, memory

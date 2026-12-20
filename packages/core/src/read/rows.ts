@@ -182,7 +182,12 @@ export type RowSpec<
   fulfilled?: boolean;
   /** His clock and his setting for a planned day that is over. */
   clock?: boolean;
+  /** What hangs from a row read only for these types, empty for the others (slice 5a: one
+   * request of several parts, each its own; fewer subqueries run, a null left for the others). */
+  for?: Partial<Record<Hanging, readonly string[]>>;
 };
+/** The columns a request's part may read for its own types only (`RowSpec.for`). */
+type Hanging = "values" | "plain" | "lines" | "sets" | "things";
 
 /** A row with the columns asked, its lines with the keys asked (`RowSpec.columns`). */
 export type Narrow<K extends keyof AskedRow, L extends keyof LineRow> = Pick<
@@ -428,6 +433,12 @@ export async function entryRows<
           and ${entryLinks.relation} = 'fulfils' and ${live("f")} and f.day = ${outer("day")})`
       : sql<boolean>`false`,
   };
+  for (const [k, types] of Object.entries(spec.for ?? {}) as [
+    Hanging,
+    readonly string[],
+  ][])
+    COLUMNS[k] = sql`(case when ${inArray(entries.kind, [...types])} then ${COLUMNS[k]}
+      else null end)`;
   const keys =
     spec.columns ??
     (Object.keys(COLUMNS) as (keyof AskedRow)[]).filter(
@@ -462,6 +473,9 @@ export async function entryRows<
   return {
     entries: rows.map(({ timeZone: _z, boundaryMin: _b, timing: _t, ...e }) => {
       if ("whole" in e) e.whole = decodeWhole(e.whole);
+      // a part's column on another part's row leaves the database as null (cheaper than JSON)
+      for (const k of Object.keys(spec.for ?? {}))
+        if (e[k] === null) e[k] = k === "lines" || k === "sets" ? [] : {};
       if (Array.isArray(e.sets))
         for (const x of e.sets as SetRow[]) {
           if ("startedAt" in x) x.startedAt = when(x.startedAt);
