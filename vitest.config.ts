@@ -28,7 +28,7 @@ export default defineConfig({
     // At most 6 workers on a PC (about 0,7 GiB each with PGlite): on 20 Dec two runs at once
     // (a session's and the Stop hook's, 29 workers on 20 cores) froze the desktop for 8 minutes.
     // CI keeps vitest's default (its runner is small).
-    maxWorkers: process.env.CI ? undefined : LOCAL_MAX_WORKERS,
+    ...(process.env.CI ? {} : { maxWorkers: LOCAL_MAX_WORKERS }),
     testTimeout: 30_000,
     hookTimeout: 60_000,
   },

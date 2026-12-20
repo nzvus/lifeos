@@ -6,6 +6,6 @@ export default defineConfig({
     environment: "node",
     include: ["src/**/*.test.{ts,tsx}"],
     // The root config's cap, for the same reason (the 20 Dec freeze).
-    maxWorkers: process.env.CI ? undefined : 6,
+    ...(process.env.CI ? {} : { maxWorkers: 6 }),
   },
 });

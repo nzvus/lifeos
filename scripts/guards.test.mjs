@@ -461,7 +461,7 @@ describe("two vitest runs at once (the 20 Dec freeze: 29 workers, load 159)", ()
     for (const f of ["vitest.config.ts", "packages/kit/vitest.config.ts"]) {
       const text = fs.readFileSync(path.join(ROOT, f), "utf8");
       expect(text, f).toMatch(
-        /maxWorkers: process\.env\.CI \? undefined : (LOCAL_MAX_WORKERS|6)/,
+        /process\.env\.CI \? \{\} : \{ maxWorkers: (LOCAL_MAX_WORKERS|6) \}/,
       );
     }
     expect(fs.readFileSync(path.join(ROOT, "vitest.config.ts"), "utf8")).toContain(
