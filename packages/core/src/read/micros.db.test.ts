@@ -160,12 +160,15 @@ describe("slice 6: the micros' mean over a period, with coverage (PAT-114, W-181
         const judged = want.filter(
           (d) => d.covered[m] !== undefined && new Big(d.covered[m]!).gte("0.8"),
         );
-        const mean = judged.length
-          ? judged
-              .reduce((a, d) => a.plus(d.done[m] ?? 0), new Big(0))
-              .div(judged.length)
-              .toNumber()
-          : null;
+        const logged = want.filter((d) => d.logged).length;
+        // Q-620 (a): known only when ≥ 80 % of the logged days are judged
+        const mean =
+          judged.length > 0 && new Big(judged.length).gte(new Big("0.8").times(logged))
+            ? judged
+                .reduce((a, d) => a.plus(d.done[m] ?? 0), new Big(0))
+                .div(judged.length)
+                .toNumber()
+            : null;
         expect(got.means[m]).toEqual({
           mean,
           judged: judged.length,
@@ -257,7 +260,10 @@ describe("slice 6: the micros' mean over a period, with coverage (PAT-114, W-181
       .insert(s.entries)
       .values({ userId: c.id, kind: "meal", day: d(0), status: "skipped" });
     const got = await readMicroMeans(db, c, { from: d(0), to: d(3) }, []);
-    expect(got.means.vitC).toEqual({ mean: 50, judged: 1, logged: 2, of: 4 });
+    // Q-620 (a): 1 judged of 2 logged days is under 80 %: «non so», the counts kept
+    expect(got.means.vitC).toEqual({ mean: null, judged: 1, logged: 2, of: 4 });
+    const one = await readMicroMeans(db, c, { from: d(0), to: d(0) }, []);
+    expect(one.means.vitC).toEqual({ mean: 50, judged: 1, logged: 1, of: 1 });
     expect(got.means.fe).toEqual({ mean: null, judged: 0, logged: 2, of: 4 });
     expect(got.days.map((x) => x.covered.vitC ?? null)).toEqual([
       "0.8",
