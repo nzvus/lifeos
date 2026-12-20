@@ -9,7 +9,13 @@ import type { DayClock, IsoDate } from "@lifeos/core/engines/time";
 import type { Owner } from "@lifeos/core/identity/owner";
 import { kindRegistry } from "@lifeos/core/kinds";
 import { areaSlug, typeOfItem, typeSlug } from "@lifeos/core/kinds/catalog";
-import { dayBlocks, readPlanInput, type CycleStepDue } from "@lifeos/core/plans";
+import {
+  dayBlocks,
+  planInputWith,
+  readPlanInput,
+  type CycleStepDue,
+  type DayBlocksInput,
+} from "@lifeos/core/plans";
 import { blockItems, type PlanRow } from "@/features/day/block-items";
 import { NAMES } from "@/features/day/words";
 
@@ -20,21 +26,20 @@ export async function planRows(
     day: IsoDate;
     clock: DayClock;
     /** The day's entries, any status. */
-    voci: readonly DayItem[];
+    entries: readonly DayItem[];
     /** The day's ciclo steps (`readDayPlans`): rests and skipped ones plan nothing. */
     cycles: readonly CycleStepDue[];
     /** The minute now when the day is today; null for a day to come. */
     nowMinute: number | null;
+    /** Today's input as `writeDayPlanAnd` handed it (read-door 5f, Q-616 (a)); else it is read. */
+    input?: DayBlocksInput | undefined;
   },
 ): Promise<PlanRow[]> {
   const steps = p.cycles.filter((c) => !c.rest && !c.skipped);
-  const input = await readPlanInput(
-    db,
-    owner,
-    p.day,
-    p.clock,
-    steps.flatMap((c) => (c.itemId ? [c.itemId] : [])),
-  );
+  const stepItems = steps.flatMap((c) => (c.itemId ? [c.itemId] : []));
+  const input = p.input
+    ? await planInputWith(db, owner, p.input, stepItems)
+    : await readPlanInput(db, owner, p.day, p.clock, stepItems);
   const registry = kindRegistry();
   return blockItems({
     day: p.day,
@@ -43,7 +48,7 @@ export async function planRows(
       blocks: input.blocks,
       kindOf: (id) => input.items.get(id)?.kind ?? null,
       live: new Set([...input.items].flatMap(([id, it]) => (it.live ? [id] : []))),
-      voci: p.voci.map((i) => ({
+      voci: p.entries.map((i) => ({
         id: i.id,
         day: p.day,
         kind: i.kind.key,
