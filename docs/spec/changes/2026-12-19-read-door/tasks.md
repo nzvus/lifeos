@@ -61,7 +61,7 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    (counted on the client); another owner's rows never answered (DT-30, a cross-user read). Docs:
    PAT-114's «Today». Places: (a) no screen; (b) Q-601's letter; (c) nothing leaves his screen;
    (d) no page, route or action added.
-3. [ ] **decided (Q-602 (a)).** The F reads call the door (the strangler's first turn): each F read in
+3. [x] **decided (Q-602 (a)).** *Closed 20 Dec (step 7): every one of the 20 placed — moved, or held with its gap in proposal.md's floors table (13 hand-made, by name).* The F reads call the door (the strangler's first turn): each F read in
    Q-602's reach keeps its name, parameters and answer and asks the door inside; under (a) 20
    (`readSessionKeys` apart: the old Piano, step 8). The 35 unnamed reads (`reads.mjs`' last line)
    read one by one: each a read of a measure joins this slice, each a helper of a write is named.
@@ -764,7 +764,43 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    Places: (a) Oggi's done sessions (score, cube, serie's trend), the exercise and routine pages through
    `readSessionViews`; (b) none changed; (c) nothing leaves his screen; (d) /oggi's gym-day row.
    **Not seen:** Neon's ms (5 trips less on each gym-day visit with s1); the page over HTTP.*
-6. [ ] **decided (the rethink's «backlog through the path» 4; W-180, W-181, W-154, W-133).** The
+   *5g built 20 Dec (an Opus worker; Q-617 (a), s1; 7c142b01, 436ea510): **counted again first** —
+   the brief's «85 → 79» was before 5f, which is in: on his 18 Dec the page reads 79, the history 3 × 6
+   (`session-score.ts` A :245, B :327, C :544 on e2566c20, as Q-617 said). **Built as planned:**
+   `readHistoryRows(db, owner, ids, from, before)` (today's six statements, `day` in the first) and pure
+   `historyOf(rows, ids, except, day)`; `readTrainingHistory` the two; `sessionViewsOf` reads a
+   session's rows once (to its day +1 when done, else to its day), A and B by `historyOf`, `judgedWith`
+   pure. **Decided (each undone by `git revert`, or as said):** the end is `before`, excluded (the door's
+   frame `to` is included); `except` is no argument of the read — `historyOf` leaves it out, so the gym
+   page's first select meets the judged session's own uses only where a child sits before its
+   session's day (equal by test); `day` read for C too: 1,02× the bytes, +0,62 ms median of 9 (max
+   +1,01, within Q-607 (a)) — undo: the knob as 5a's `for`; only the uses and the children are filtered
+   back, the positions, sets, muscles and routines found by id (a filter there no test can see: their
+   breaks are on the read instead); a `?? except` guard taken out (a break left it green: a use with no
+   session is dropped anyway); the test in `app/(app)/oggi/` (features may not import drizzle; the old
+   body needs it); `reads.mjs` groups `readHistoryRows` F, `readTrainingHistory` C (110 → 111 reads).
+   **Proof:** `equal-q617.db.test.ts`: the old bodies whole (e2566c20), 60 argument sets × two people
+   (`seedTraining` and the edges: two sessions on a day, one at the day −120 and one before it, children
+   before and after their session's day, a skipped exercise with sets, three children added at one
+   instant, one in progress), `byExercise` and `past` in order, `sessions` as a set: met 67 twelve → six,
+   94 A and 67 B with sessions, 48 where B holds more, 21 with no exercise (0 statements); his rows only;
+   `readTrainingHistory` equal on 120 sets (99 with sessions); `readSessionViews` (verify on) equal on 59
+   days, 84 views (71 scored, 60 with the time chart, 13 routines of the day). Broken in turn in a side
+   worktree (`slice5g/breaks.txt`): red 13 of 13, green 1 as expected (a planned one read to its day +1:
+   a cost). No test edited; `reads.db.test.ts` unchanged and green (25). **On his data**
+   (`LIFEOS/review/2026-12-20/read-door/slice5g/`, `summary.txt`, `turns.txt`): the page whole on his
+   18 Dec export 79 · 56 · 71 → 73 · 56 · 65 statements on 18 Dec · 14 Dec · 20 Nov (through the
+   conditional layer 78 · 56 · 70 → 73 · 56 · 65), 0,905 · 1,003 · 0,928× the bytes; on his 20 Dec
+   export (today 20 Dec; sessions on 18, 19, 20 Dec) 71 · 71 · 79 → 65 · 65 · 73, 0,90× the bytes,
+   −9 … −28 ms plain and −5 … −12 through the layer (old and new in turn, two rounds); the tree handed
+   to the client equal in all 6; the session's two reads 12 → 6, 0,51–0,52× the bytes, −14 … −21 ms,
+   every answer equal in order. The replay sample on 436ea510 (`slice5g/sample`, built in the worktree)
+   against `run22/again`: 116 of 116 with the action ids masked, the export apart only in `timings`.
+   **Floor** (these reads on a gym day): bound 2 (Q-617's P1, P2); now 16 (the history 6, the add's 6,
+   the exercises 4); gap open — the page-wide share (s2′, held by Q-607 (a)) and the six as one door
+   request. **Not seen:** Neon's ms (5 trips less on each gym-day visit through the layer, 6 plain); the page over HTTP; the gym
+   page measured (its `readTrainingHistory` equal by test only).*
+6. [x] **decided (the rethink's «backlog through the path» 4; W-180, W-181, W-154, W-133).** The
    backlog's reads as requests, drawn nowhere (their screens are step 8's): the micros' mean over a
    period with coverage (W-181, FD-41; micros read from the cibo on each view, memory
    micros-computed-on-read); the five goal measures — weight, steps, study, read, save — each equal on
@@ -817,6 +853,18 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    spec merged (`delta.md` → `patterns.md` PAT-114, `model.md` MOD-56, `domains/data.md` DT-12), the
    folder archived, `check.py`, the handoff; `retro`. Places: (a)–(c) none; (d) the floors rows of
    slices 4–5.
+   *20 Dec, run 24: `reads.mjs` counted (F on current pages 21, 13 hand-made: the target «→ 0» not met,
+   each row's gap in proposal.md's floors table — 10 his choice, 3 open); the floors' «Now» and «Gap»
+   written; the delta merged (PAT-114 into patterns.md §2, MOD-56, DT-12, FD-41, each «Today» counted
+   again); items 3 and the second 6 ticked. **The whole replay** (`LIFEOS/review/2026-12-20/read-door/step7/`,
+   5.000 pages, 0 failed, 0 unsettled) against slice 1's `full-main`: 4.276 equal with the action ids
+   masked (`compare-masked.txt`), the export apart only in `timings`; the 724 apart (`classify.py`):
+   341 in the markup only (the week strip's voti and bars), 383 by numbers only — a day's kcal and
+   grams, its target, voti ±1, «106 → 95 kcal: vanno ai giorni con sessione» — the moves Q-609 (a)
+   wrote down. On the sample, 116 of 116 pages equal Q-609's own sample (`slice3/q609-sample`), and
+   its 35 moved are the same 35: after Q-609 nothing on the sample moved. Not proven page by page:
+   the 608 apart outside the sample (by their kind only). Left: item 4 (his S22), then the archive
+   and `retro`.*
 
 The plan itself (19 Dec, «ap», this run): the reading list, the premises counted in the code and on
 his 18 Dec export, the inventory (`scripts/reads.mjs`, `inventory.tsv`), the floors table, Q-601…Q-603

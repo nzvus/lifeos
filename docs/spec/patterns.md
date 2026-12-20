@@ -98,6 +98,18 @@ A screen is only a composition of these pieces (PRD-18).
   `2026-12-15-write-door`] — Today: built (`core/verbs`: `door.ts`, `writer.ts`, `table.ts`; 80
   verbs; `condense.py` «writes in core outside the door» 22 on 15 Dec, the old Piano's `plans/`,
   deleted whole in the path's step 8); the outbox: step 6 of the rethink's path.
+- **PAT-114** **One read door.** WHEN code of `core` or of a
+  place reads his voci as a measure THEN it asks the door in `packages/core/src/read/` with a request
+  naming the types (registry keys), the fields, the frame (from…to, a day, a week, a session), how it
+  is cut (per day · week · month · the whole frame · per thing · per hour), the aggregate (the E2
+  engine's: sum, mean, min, max, first, last, count, regularity, time spread, share) and the parts
+  (voce · riga · esercizio · pasto); THEN the answer carries the value with the done and the previsti
+  apart (VIS-22), each part's share where the measure adds up (a score criterion's share waits for
+  W-180's study), and the coverage (MOD-41: below its need «non so», PAT-55). The rows are read in one
+  statement per request, scoped by `ownedBy` (DT-30), through the conditional layer (W-183) and the
+  kept pieces (DT-63) as every read today. WHEN the parts of an additive measure are summed THEN they
+  equal the whole exactly (DT-10, MOD-61). [MOD-56, MOD-61, Q-601, Q-602; the rethink's row 5] —
+  Today (20 Dec, step 7 of change 2026-12-19-read-door): the door built (`core/read/door.ts` `ask`, `request.ts`, `rows.ts` `entryRows`, `whole.ts`); `ask` asked only by the backlog's reads (`read/measures.ts`, `read/micros.ts`, drawn nowhere until step 8); its rows taken by 11 files of `core` (the old reads, slices 3–5); of the 21 F reads current pages reach (`node scripts/reads.mjs`), 8 through the door's rows and 13 still hand-made, each with its gap in the change's floors table (Q-606 (a), Q-607 (a), Q-602 (a), Q-612). Not read yet, each in `door.ts`' head: a meal left out of the plan, yes / no fields and a choice field as a measure in `ask`, relation tags.
 - PAT-13, since 25 Nov (his §311, 25 Nov: «si deve poter cambiare qualsiasi tile che apporta un
   dato», «come per i titoli»): every tile that shows a stored value of the object is edited
   where it is, on a tap, as the name — the tile becomes the kit `Field`, leaving saves, toast

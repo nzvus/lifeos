@@ -61,3 +61,9 @@ reads it covers in this step. The rest holds under every option.
 ## REMOVED
 
 None.
+- **FD-41** (domains/food.md §5, Z2) Coverage (MOD-41, PRD-23): a micro is judged on a day only when the
+  foods carrying a value for it make ≥ 80 % of the day's kcal; below, «non so». WHEN a micro's mean is
+  taken over a period THEN it is known only when its judged days are ≥ 80 % of the period's logged
+  days; below, «non so», with judged · logged · of shown. The summary counts judged micros only.
+  [n11, FOOD-30; Q-620 (a), his «yc» 20 Dec] — Today: the read built (`core/read/micros.ts`
+  `readMicroMeans`, `judgedEnough`; `micros.db.test.ts`), drawn nowhere (step 8).

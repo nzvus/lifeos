@@ -82,17 +82,20 @@ const badFiles = files.filter((f) => {
 });
 for (const f of badFiles) console.log(`an Italian file name: ${f}`);
 let names = badFiles.length;
-let keys = 0;
+// A held key counts once for the repo (Q-621 (a), 20 Dec): a file that only repeats a key
+// another file already holds (a test quoting an old body) adds no Italian word.
+const heldKeys = new Set<string>();
 const all = process.argv.includes("--all");
 for (const [f, e] of [...by].sort((a, b) => b[1].names.size - a[1].names.size)) {
   names += e.names.size;
-  keys += e.keys.size;
+  for (const k of e.keys) heldKeys.add(k);
   if (e.names.size || all)
     console.log(
       `${e.names.size} names, ${e.keys.size} keys  ${f}${all || e.names.size ? ": " + [...e.names].join(" ") : ""}`,
     );
 }
-console.log(`${names} names and ${keys} keys left in ${by.size} files`);
+const keys = heldKeys.size;
+console.log(`${names} names and ${keys} distinct keys left in ${by.size} files`);
 // --check (npm run lint): no Italian name, and the held keys (words of data, pass B) only shrink
 if (process.argv.includes("--check")) {
   const BASE = "scripts/rename/left-baseline.json";
