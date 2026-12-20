@@ -426,7 +426,7 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    headless at 360 px): the worker synced, no console error, +250 and «Annulla» drawn (photos;
    against slice 4's they differ by the clock only, Sunday 09:26 against Saturday 19:40 — not
    compared on one clock). **Not seen:** his S22; the bytes inside the browser's worker.*
-5. [ ] **decided (Q-602 (a)).** The composers ask the door: the C reads on current pages in Q-602's reach
+5. [x] **decided (Q-602 (a)).** The composers ask the door: the C reads on current pages in Q-602's reach
    (under (a) 25 less the old Piano's `readDayPlans`, `readPlanInput`) build requests instead of
    calling F reads; a frame read twice on one page is read once (the floors' cut: Oggi's week).
    An F read left with no caller stays, its test with it, until step 10. Tests: the existing ones
