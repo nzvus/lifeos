@@ -14,11 +14,11 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
 
-- **Q-616** *(20 Dec, run 21, change `2026-12-19-read-door`, found by slice 5e's worker; Q-602 (a) left the old Piano's reads out of this change; cheap, undone by git. **Rests on:** `LIFEOS/review/2026-12-20/read-door/slice5e/pages-old.json`, /oggi on his 18 Dec, statements 3–8 and 59–65 (not yet recounted by the boss); changes Q-602 (a) for one read)* **Oggi reads the Piano's input for today twice (`writeDayPlan`, then `planRows`: 6 statements each on his days, 3 on an empty account). Read it once?**
+- **Q-616** *(20 Dec, run 21, change `2026-12-19-read-door`, found by slice 5e's worker; Q-602 (a) left the old Piano's reads out of this change; cheap, undone by git. **Rests on:** `LIFEOS/review/2026-12-20/read-door/slice5e/pages-old.json`, /oggi on his 18 Dec: `readPlanInput` 6 statements under `writeDayPlan` (texts 2–7) and 6 under `planRows` (58–64), recounted by the boss; changes Q-602 (a) for one read)* **Oggi reads the Piano's input for today twice (`writeDayPlan`, then `planRows`: 6 statements each on his days, 3 on an empty account). Read it once?**
   - (a) **recommended:** yes — a slice 5f: `writeDayPlan` hands back the input it read, `planRows` takes it; −6 on his days, −3 empty. Undo: `git revert`.
   - (b) no — it waits for the Piano to be redone, as Q-602 (a) placed the old Piano's reads.
   - Answer «Q-616 a» or «b».
-- **Q-617** *(20 Dec, run 21, the same worker; the reads Q-606 (a) and Q-607 (a) held, inside the kept pieces (DT-63). **Rests on:** the same file, statements 38–51 and 80–89; `kept.ts`'s key rule (not yet recounted by the boss))* **On a gym day Oggi reads his training history 3 times (6 statements each) and the exercises twice. Read them once?**
+- **Q-617** *(20 Dec, run 21, the same worker; the reads Q-606 (a) and Q-607 (a) held, inside the kept pieces (DT-63). **Rests on:** the same file, `readTrainingHistory` 18 statements = 3 × 6 (texts 38–50, 81–88 and one more), `readExercises` 2 × 2 (36–37, 72 · 79), recounted by the boss; `kept.ts`'s key rule)* **On a gym day Oggi reads his training history 3 times (6 statements each) and the exercises twice. Read them once?**
   - (a) **recommended:** measure first (statements, bytes, ms on his export, as 5a–5e), then a slice only if it passes Q-606/Q-607 — sharing them changes what the kept keys hold, so the measure comes before any build.
   - (b) leave it to step 7 (Oggi's whole read).
   - Answer «Q-617 a» or «b».

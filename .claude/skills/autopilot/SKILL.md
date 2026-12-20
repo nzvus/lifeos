@@ -46,7 +46,8 @@ What is open:
      once, in a side worktree on its own branch cut from the run's branch head (`git worktree add
      ../lifeos-<job> -b <branch>-<job>`, node_modules hard-linked: `cp -al`), the replay on another
      port (`REPLAY_PORT`); the boss merges it back and settles the shared ledgers (tasks.md,
-     `reads-baseline.json`, `inventory.tsv`, `floors.json`). A job that builds on another waits for it.
+     `reads-baseline.json`, `inventory.tsv` regenerated, `floors.json`), then replays the **merged** tree's
+     sample before `gh pr ready` (run 21: 5d and 5e equal alone, 114 of 117 merged). A job that builds on another waits for it.
      Never more workers than the jobs that are ready, never a second worker on the same job, never
      the Agent's own `isolation` (it starts from main). A **small job** (a
      decided change in one file, a backlog line, a red CI with its error) stays inline; while a worker
