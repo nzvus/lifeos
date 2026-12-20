@@ -308,7 +308,7 @@ def registry_repos():
     return [n for n, r in reg.items() if n != conf.get("repo") and "retired" not in r.get("tags", [])]
 
 
-LEFT_LABEL = re.compile(r"(?:^\s*(?:- )?|(?<=[.;:)»\]]) )\*\*Left:\*\*")
+LEFT_LABEL = re.compile(r"(?:^\s*(?:- )?|(?<=[.;:)»\]]) )" + re.escape("**Left:**"))   # the word itself: the readers list greps it (P-107)
 
 
 def lefts(item):
