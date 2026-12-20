@@ -24,9 +24,11 @@ reads it covers in this step. The rest holds under every option.
   words, Q-537 (a): entry · line · exercise · meal), the frame's coverage; equal on random voci to
   the days as `loadDays` reads them (`door.db.test.ts`). No place asks `ask` yet (slices 4–5); its
   rows (`read/rows.ts` `entryRows`, one statement) are taken by 9 reads (slices 3b–3d; `tasks.md`
-  item 3), `readDays` whole (`read/whole.ts`). Not read yet, each with its slice in `door.ts`' head: a meal left out of the plan, an
-  hour by the type's anchor, yes / no and choice fields in `ask`, relation tags (a running total's
-  one reading a day: slice 3a).
+  item 3), `readDays` whole (`read/whole.ts`). Slice 6 (20 Dec) added an interval's minutes
+  (`SPAN_FIELD`), entries kept by a choice field's word (`choice`) and the hour by the end
+  (`hourBy`), for the backlog's reads (`read/measures.ts`, `read/micros.ts`, drawn nowhere). Not
+  read yet, each in `door.ts`' head: a meal left out of the plan, yes / no fields and a choice
+  field as a measure in `ask`, relation tags (a running total's one reading a day: slice 3a).
 
 ## MODIFIED
 
@@ -53,7 +55,8 @@ reads it covers in this step. The rest holds under every option.
   tag, time of day (wrapping past midnight). A metric's source may be a per-day metric (the week's
   mean daily protein). Trend = EMA by half-life with σ; rate per week. The read door (PAT-114) computes
   with them. [E2] — Today: built (`engines/metrics/`), the read door's maths (`core/read/door.ts`,
-  slice 2); read by no page until a place asks the door (slices 3–5).
+  slice 2); read by no page until a place asks the door (slices 3–5); a choice field's word filters
+  the door's rows (`choice`, slice 6), not yet the engine's own `Filter`.
 
 ## REMOVED
 

@@ -289,7 +289,11 @@ step 8 removes it; the model from then on is MOD-68.
   guard not built. The read door (`core/read/door.ts`, PAT-114) built alone (change
   2026-12-19-read-door, slice 2); its rows (`entryRows`) taken by the old reads in slice 3, 19 Dec:
   10 bodies moved, 12 held by bytes or ms (tasks.md item 3, by name); `readDays` 10 → 4 statements,
-  `readSessions` 4 → 1; the 36 helpers not named read… each in `reads.mjs`' `HELPERS`.
+  `readSessions` 4 → 1; the 36 helpers not named read… each in `reads.mjs`' `HELPERS`. The
+  backlog's reads as requests, drawn nowhere (slice 6, 20 Dec; step 8 draws them): a goal's measure
+  (`read/measures.ts` `goalRequest`), the parts of a pasto, a day and a sessione, the hours a thing
+  is usually done, the micros' mean with FD-41's coverage (`read/micros.ts`); `reads.mjs` 107 → 110
+  `read…` (F 29 → 31, C 29 → 30).
 - **MOD-55** Correlations: only the 6 default pairs, shown after ≥ 3 months of data. [n08, x08]
 
 - **MOD-63** **Context drawn twice** (his §284, Q-44 (a); extends MOD-53, reframe

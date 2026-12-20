@@ -670,7 +670,7 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    the export apart only in `timings`. No code changed, so no test (nothing turns red on c9e61134);
    the reads and `reads-baseline.json` as merged. **Gap, open:** the replay saves a page at
    `networkidle`, which does not wait for client effects (Q-nn draft in the worker's report).*
-6. [ ] **decided (the rethink's «backlog through the path» 4; W-180, W-181, W-154, W-133).** The
+6. [x] **decided (the rethink's «backlog through the path» 4; W-180, W-181, W-154, W-133).** The
    backlog's reads as requests, drawn nowhere (their screens are step 8's): the micros' mean over a
    period with coverage (W-181, FD-41; micros read from the cibo on each view, memory
    micros-computed-on-read); the five goal measures — weight, steps, study, read, save — each equal on
@@ -679,6 +679,45 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    and volume by esercizio (W-180, W-54 (5), Decided 3); the hours a voce's type is usually done
    (W-133, today `readEntryBand`). Tests citing PAT-114 and each item's FD or W line. Places: (a) no
    screen; (b) each item's Left line; (c) nothing leaves his screen; (d) no row moves.
+   *6 built 20 Dec (an Opus worker): the four reads as requests in `core/read/`, drawn nowhere.
+   **Counted first:** `progressOf` (`obiettivi/page.tsx:39`) reads `weight` (`readNumbers`, since or
+   28 days), `steps` (`readNumbers`, 7 days), `study` (`readMinutes`, Monday on) and nothing for
+   `read` and `save`; his 18 Dec export has 11 goal rows, 8 words: those five and the three
+   parameters. A type `reading` exists (put away, 0 voci in his export) but logs pages, not a book
+   finished; `money_movements` 2 rows, none a saving: «non so» holds. **Built:** the door grew by
+   what this slice reads (Q-571 (a)): `SPAN_FIELD` (an interval's minutes, `readMinutes`' rule),
+   `choice` (entries whose choice field holds a word, in the statement's WHERE) and `hourBy` (the
+   hour by the end, a night's wake) — `door.ts`' limit 3 lifted, 4 narrowed. `read/measures.ts`:
+   `goalRequest` / `readGoalMeasure` (weight the day's mean, steps the day's one reading as a mean,
+   so a steps voce with no count stays unknown, DT-03; study the minutes of «study»; `read`, `save`
+   `unknown`; the parameters null), `mealByLineRequest`, `dayByMealRequest`,
+   `sessionByExerciseRequest` (named apart from `nutrients.ts`' `dayByMeal`, the drawing), and
+   `readUsualHours` (one `ask` per hour cut by thing, `bandOf` of its own thing's ≥ 5 or its
+   type's). `read/micros.ts` `readMicroMeans`: the eaten voci as the day shows them
+   (`readDaysAnd`, `only` the eaten types) and their estimates (`readFoodEstimates`, brand over
+   food), each day's micros Oggi's (`foodOf`, lifted from `nutrients.ts` into `food/day.ts`, one
+   mapping), FD-41's coverage per micro and day, the mean of the judged days with judged · logged ·
+   of, the previsti apart. **Proof:** `equal-6.db.test.ts` and `micros.db.test.ts` (PAT-114, W-154,
+   W-133, W-180, W-54, W-181, FD-41, DT-30): 60 argument sets × two people (`seedEntries`,
+   `seedTraining`, `seedWhole`, activities of a category with seconds; estimates and salt added),
+   no existing test edited; weight against `readNumbers` (a day of two weigh-ins is its mean, met
+   > 5 times: Q-nn draft), steps equal, study equal to 9 decimals (exact against the old float,
+   DT-10); the hours equal `readEntryBand`, 2 → 1 statements; every part equal to `lineTotals` or
+   the sets as the day reads them and summing to the whole; the micros' days equal Oggi's, the
+   coverage counted apart, FD-41's edge by hand (0,8 judged, 0,75 «non so»). Broken in turn
+   (`step6/breaks.txt`): red 17 of 17. **On his data** (a copy of `slice5b/pglite-5b`,
+   `LIFEOS/review/2026-12-20/read-door/step6/measure-6.test.ts.txt` → `6.json`): weight, steps and
+   study equal on each of 57 days (23 Oct – 18 Dec), `weightProgress` and `weekDays` too (0 of 55
+   days with two weigh-ins); the hours, 63 type · thing pairs × 3 ends × 18 Dec · 14 Dec · 20 Nov:
+   equal 439 of 567, the 128 apart all on 14 Dec and 20 Nov and each with done voci after that day
+   (the old read has no end, the door ends at today: on the real today equal, 189 of 189 on 18 Dec),
+   statements 1.134 → 567; the parts of 529 pasti (6.816 riga values), 70 days (2.116 parts), 40
+   sessioni (297 esercizi) equal; the micros' days equal Oggi's on 7 · 30 · 70 days, 5 statements,
+   271 KB · 897 KB · 1,8 MB, 29 · 72 · 134 ms on this PC (the whole rows 184 KB of the 7 days' 271:
+   the next cut, a narrower spec, open). `inventory.tsv`: 107 → 110 `read…` (F 29 → 31, C 29 → 30).
+   The replay sample on the branch (`step6/6-sample`, `REPLAY_PORT=3306`, 125 s) against
+   `merged/again2`: 116 of 116 with the server actions' ids masked, the export apart only in `timings`. **Not seen:** Neon's ms and bytes; any screen (none draws them); a goal's bound on the
+   read (target against the answer, step 8); a sessione split by gruppo (W-54 (5), not in this item).*
 7. [ ] **decided.** The step's end: the whole export replayed once against slice 1's full run;
    `reads.mjs`' counts (target: the 20 F reads of current pages → 0 written by hand); the floors table's «Now» and «Gap»; the
    spec merged (`delta.md` → `patterns.md` PAT-114, `model.md` MOD-56, `domains/data.md` DT-12), the
