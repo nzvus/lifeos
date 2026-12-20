@@ -434,6 +434,53 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    shrinks). Docs: the floors table's «Now». Places: (a) each composer's page (Oggi, Elenco, Come
    valutiamo, the gym session); (b) none changed; (c) nothing leaves his screen; (d) the rows of the
    pages whose statements fell.
+   **Plan (20 Dec, Opus; Fable out):** *Counted again* (`inventory.tsv` on dac16dd9; every page's
+   statements by text and caller on the reads test's empty Sunday, `LIFEOS/review/2026-12-20/read-door/slice5/
+   page-texts-stack.json`: /oggi 36 · /cibo/elenco 18 · /corpo/elenco 6 · come-valutiamo 5, equal to the
+   baseline). C on current pages **26**, not 25: `readDays` turned C in slice 4; less the old Piano's two,
+   **24**. 10 name an F read themselves (`readDays`, `readWaterWeek`, `readEnergyRows`, `readCreatine`,
+   `readUsualShares`, `readUsualBrand`, `readDayDock`, `readLibrary`, `readEntryGrown`,
+   `readExerciseJudged`); Q-602's `readDay`, `readPricedDay`, `readExerciseScores` reach one through a C.
+   The other 11 hold: 8 read O only; `readAddThings` (→ `readUses`, held) and `readSessionViews` (→
+   `readTrainingHistory`, held) through a helper, `readEntryWithDays` through `loadDays`. «Oggi's week
+   read twice» is off as said: the week whole is one statement (6); what is read twice is the weigh-in
+   (`readNumberFields` date−27…to and `readCreatine`'s `readNumbers` date−28…date, statements 20 · 23) and
+   `readEnergyRows`' four entries statements over one frame (12–15, `ensureWeekTargets`; on his visits
+   `readPricedDay`'s too). **Stay, and why:** `readDay`, `readDays`, `readWaterWeek` (one request
+   already); `readUsualShares`, `readUsualBrand`, `readDayDock`, `readLibrary`, `readExerciseJudged`,
+   `readExerciseScores`, `readAddThings`, `readSessionViews` (their F reads held, Q-606 (a), Q-607 (a));
+   the 8 O-only; `readEntryWithDays` (its entry's day before its days). **5a — `readEnergyRows`
+   (`energy/read.ts:281`), one request:** meals and intakes with lines, weigh-ins, steps · trips · sleeps,
+   sessions with their exercises and sets in one `entryRows` (types, `fields` and `columns` the union,
+   frame from…to+1; each part filtered back to its types, its fields and `to`), the maths unchanged; 6 → 3
+   statements. **5b — Oggi's weigh-in once:** `day-page.tsx` reads it from date−28 and gives the rest
+   only ≥ date−27; `readCreatine` split into reads and a pure `creatineOf` (the gym keeps the reads),
+   Oggi calls `readCreatineDoses` (held) and `creatineOf`; 2 → 1. Riding the week's `also` instead
+   brings whole rows (≈ 5× the bytes, held by Q-606 (a)): not built. **5c — read once inside the
+   composers:** `readTargetsFor` reads his goal rows once for `ensureWeekTargets` and `readDayTargets`
+   (`goalRows`, as `readRangeTargets` takes them, PRD-31; −1); `readEntryGrown` asks one request for every
+   grown type (N → 1 on a day of his; the pure half of `readNumberFields` exported). **5d — Come
+   valutiamo:** `quality-section.tsx`'s four `readQualityEntries` (one frame) one request (−3; the F read
+   left with no caller stays to step 10); `latestSubject`'s `loadDays` + `readSpans` as `readWaterWeek`
+   does (`readDaysAnd` with `also`, −1 with a sleep model). Each composer builds its request beside a pure
+   half in `core` (if the boundary lint refuses `core/read` in the shell, the request moves into core).
+   **Expected, empty account:** /oggi 36 → 33 (5a) → 32 (5b); /cibo/elenco 18 → 15 → 14 (5c); /corpo/elenco
+   6; come-valutiamo 5 → 2. His visits: `readPricedDay` 4 → 1 more on Oggi. **Proof, each:** measured
+   first (`slice5/measure-5x.test.ts.txt`, his 18 Dec · 14 Dec · 20 Nov on a copy of `slice4/pglite`,
+   median of 20: statements, bytes, ms; a part over 2× the bytes or slower is held, Q-606 (a), Q-607 (a));
+   `equal-5x.db.test.ts`: the old body whole, 60 argument sets × two people (`seedEntries`,
+   `seedTraining`), `toEqual` **unsorted** (every old read is in the door's day · start · id), statements
+   never more, his rows only; each new piece broken in turn and seen red (5a: a part's type out, the to+1
+   filter, a part's fields, the children). Callers that take one by order, named: `weightOn`, `[...series]
+   .reverse().find` (`day-page.tsx:252`), `readCreatine`'s `.at(-1)`, `weekEnergy`'s `.find`
+   (`energy/week.ts:76`). The replay sample against one run on dac16dd9 first (Q-613 ran none);
+   `reads-baseline.json` lowered with the count; floors «Now» and `floors.json`'s three rows. **Places:**
+   5a (a) Oggi's day cost and its week's targets, Elenco's targets, the meal and voce pages through
+   `readTargetsFor`; 5b (a) Oggi's goal line, weigh-in, creatine; 5c (a) Elenco, Oggi's grown boxes;
+   5d (a) Come valutiamo; all (b) none changed, (c) nothing leaves his screen, (d) the counts above. The gym
+   session: nothing moves (its creatine lines read twice, one held: the next cut). **Gaps, open:**
+   `readPricedDay` from the week whole (the whole lacks the exercises' `kind`); the O reads read twice
+   (Q-614).
 6. [ ] **decided (the rethink's «backlog through the path» 4; W-180, W-181, W-154, W-133).** The
    backlog's reads as requests, drawn nowhere (their screens are step 8's): the micros' mean over a
    period with coverage (W-181, FD-41; micros read from the cibo on each view, memory
