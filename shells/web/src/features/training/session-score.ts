@@ -21,12 +21,19 @@ import type { Owner } from "@lifeos/core/identity/owner";
 import { addDays, type IsoDate } from "@lifeos/core/engines/time";
 import { sizeSets, type ProposedSet } from "@lifeos/core/training/plan";
 import { secondsLeft } from "./gym-control";
-import type { HistorySession, TrainingHistory } from "@lifeos/core/training/history";
+import type {
+  HistoryRows,
+  HistorySession,
+  TrainingHistory,
+} from "@lifeos/core/training/history";
 import type { WeightBook } from "@lifeos/core/account/weights";
 import type { Rack } from "@lifeos/core/engines/training";
 import {
   adviseExercise,
+  HISTORY_DAYS,
+  historyOf,
   readExercises,
+  readHistoryRows,
   readTrainingHistory,
   readWeekWork,
 } from "@lifeos/core/training";
@@ -242,7 +249,16 @@ async function sessionViewsOf(
   const weeks = new Map<string, Awaited<ReturnType<typeof readWeekWork>>>();
   for (const s of done) {
     const ids = s.children.flatMap((c) => (c.item ? [c.item.id] : []));
-    const history = await readTrainingHistory(db, owner, ids, s.id, s.day);
+    const day = s.day as IsoDate;
+    // one read for its history before it and, a finished one, with it (`judgedWith`; Q-617 (a))
+    const rows = await readHistoryRows(
+      db,
+      owner,
+      ids,
+      addDays(day, -HISTORY_DAYS),
+      s.status === "done" ? addDays(day, 1) : day,
+    );
+    const history = historyOf(rows, ids, s.id, day);
     const timing = learnTiming(history.sessions);
     const readiness = Number(s.values["readiness"] ?? 0) || null;
     const tired = readiness !== null && readiness <= 2;
@@ -298,7 +314,7 @@ async function sessionViewsOf(
         advise,
         // a finished one's charts as the gym draws them: its exercises's sessions with this one,
         // each judged (`readExerciseJudged`'s way, one read of its own exercises)
-        s.status === "done" ? await judgedWith(db, owner, s, byId, rack, weights) : null,
+        s.status === "done" ? judgedWith(rows, s, byId, rack, weights) : null,
       ),
       pauses: pausesOf(timing),
       // its routine's sessions over time, from the same read (Q-182 (a))
@@ -314,17 +330,17 @@ async function sessionViewsOf(
 }
 
 /** Each exercise's set by its cube part's key (`session-cube.ts`), with its load's step. */
-/** A session's exercises over time with it, each session judged: the gym card's time chart. */
-async function judgedWith(
-  db: Db,
-  owner: Owner,
+/** A session's exercises over time with it, each session judged: the gym card's time chart.
+ * From the rows its views read, to its day included. Pure. */
+function judgedWith(
+  rows: HistoryRows,
   s: DayItem & { day: string },
   byId: ReadonlyMap<string, Awaited<ReturnType<typeof readExercises>>[number]>,
   rack: Rack | null,
   weights: WeightBook,
 ) {
   const ids = s.children.flatMap((c) => (c.item ? [c.item.id] : []));
-  const h = await readTrainingHistory(db, owner, ids, null, addDays(s.day as IsoDate, 1));
+  const h = historyOf(rows, ids, null, addDays(s.day as IsoDate, 1));
   return {
     history: h,
     voti: exerciseScores(
@@ -341,7 +357,7 @@ function setOf(
   byId: ReadonlyMap<string, Awaited<ReturnType<typeof readExercises>>[number]>,
   rack: Rack | null,
   advise: ReturnType<typeof adviser>,
-  judged: Awaited<ReturnType<typeof judgedWith>> | null,
+  judged: ReturnType<typeof judgedWith> | null,
 ): Record<string, SetPart> {
   const done = doneSetsOf(s.children);
   return Object.fromEntries(

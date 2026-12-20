@@ -7,7 +7,7 @@
  * Only days before `day` (the session's): a session opened later is judged
  * on what came before it. Owned by the owner.
  */
-import { and, eq, gte, inArray, isNull, lt, ne } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, lt } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { catalogValues, entries, entryValues, trainingSets } from "../db/schema";
 import { pairSides, type TimedSet } from "../engines/training";
@@ -104,11 +104,61 @@ export async function readTrainingHistory(
   except: string | null,
   day: IsoDate,
 ): Promise<TrainingHistory> {
-  const empty: TrainingHistory = { byExercise: new Map(), sessions: [], past: new Map() };
-  if (exerciseIds.length === 0) return empty;
-  const since = addDays(day, -HISTORY_DAYS);
-  const mine = await db
-    .select({ parentId: entries.parentId })
+  const rows = await readHistoryRows(
+    db,
+    owner,
+    exerciseIds,
+    addDays(day, -HISTORY_DAYS),
+    day,
+  );
+  return historyOf(rows, exerciseIds, except, day);
+}
+
+/** What a history is made of, as read once (`readHistoryRows`); `historyOf` makes it. */
+export type HistoryRows = Awaited<ReturnType<typeof readHistoryRows>>;
+
+/**
+ * The rows of these exercises' histories for every day from `from` up to `before` (excluded):
+ * their done uses, each with its session and day, and those sessions' exercises, positions,
+ * done sets, muscles and routines. One read for several histories of the same exercises in the
+ * frame — a session's before it and with it (Q-617 (a)) — each made by `historyOf`. No
+ * statement with no exercise; one when none was done in the frame.
+ */
+export async function readHistoryRows(
+  db: Db,
+  owner: Owner,
+  exerciseIds: readonly string[],
+  from: IsoDate,
+  before: IsoDate,
+) {
+  const none = {
+    uses: [] as { parentId: string | null; day: string }[],
+    children: [] as {
+      id: string;
+      parentId: string | null;
+      itemId: string | null;
+      day: string;
+      createdAt: Date;
+    }[],
+    positions: [] as { entryId: string; num: string | null }[],
+    sets: [] as {
+      entryId: string;
+      position: number;
+      reps: number | null;
+      loadKg: string | null;
+      rir: number | null;
+      warmup: boolean;
+      side: "left" | "right" | null;
+      durationS: number | null;
+      startedAt: Date | null;
+      endedAt: Date | null;
+    }[],
+    groups: [] as { itemId: string; text: string | null }[],
+    parents: [] as { id: string; itemId: string | null }[],
+  };
+  if (exerciseIds.length === 0) return none;
+  const uses = await db
+    .select({ parentId: entries.parentId, day: entries.day })
     .from(entries)
     .where(
       and(
@@ -117,13 +167,12 @@ export async function readTrainingHistory(
         eq(entries.status, "done"),
         isNull(entries.deletedAt),
         inArray(entries.itemId, [...new Set(exerciseIds)]),
-        ...(except ? [ne(entries.parentId, except)] : []),
-        gte(entries.day, since),
-        lt(entries.day, day),
+        gte(entries.day, from),
+        lt(entries.day, before),
       ),
     );
-  const sessionIds = [...new Set(mine.flatMap((m) => (m.parentId ? [m.parentId] : [])))];
-  if (sessionIds.length === 0) return empty;
+  const sessionIds = [...new Set(uses.flatMap((m) => (m.parentId ? [m.parentId] : [])))];
+  if (sessionIds.length === 0) return { ...none, uses };
   const children = await db
     .select({
       id: entries.id,
@@ -194,7 +243,40 @@ export async function readTrainingHistory(
       .from(entries)
       .where(and(ownedBy(entries, owner), inArray(entries.id, sessionIds))),
   ]);
-  const pos = new Map(positions.map((p) => [p.entryId, Number(p.num ?? 0)]));
+  return { uses, children, positions, sets, groups, parents };
+}
+
+/**
+ * Pure: the history of `exerciseIds` up to `day` (excluded), `except` left out, from rows read
+ * for those exercises over a frame holding the day −120 to `day` (`readHistoryRows`). Only the
+ * uses are filtered back to the history's own days and session; its sessions' exercises
+ * follow, and what hangs from an exercise or a session (positions, sets, muscles, routines) is
+ * found by its id.
+ */
+export function historyOf(
+  read: HistoryRows,
+  exerciseIds: readonly string[],
+  except: string | null,
+  day: IsoDate,
+): TrainingHistory {
+  const empty: TrainingHistory = { byExercise: new Map(), sessions: [], past: new Map() };
+  if (exerciseIds.length === 0) return empty;
+  const since = addDays(day, -HISTORY_DAYS);
+  // a null session is left out as SQL's `<>` leaves it (and dropped below with none)
+  const mine = read.uses.filter(
+    (m) =>
+      m.day >= since &&
+      m.day < day &&
+      (except === null || (m.parentId ?? except) !== except),
+  );
+  const sessionIds = [...new Set(mine.flatMap((m) => (m.parentId ? [m.parentId] : [])))];
+  if (sessionIds.length === 0) return empty;
+  const ours = new Set(sessionIds);
+  const children = read.children.filter(
+    (c) => c.parentId !== null && ours.has(c.parentId),
+  );
+  const { sets, groups, parents } = read;
+  const pos = new Map(read.positions.map((p) => [p.entryId, Number(p.num ?? 0)]));
   const rows: Row[] = placed(
     children.flatMap((c) =>
       c.parentId && c.itemId ? [{ ...c, parentId: c.parentId, itemId: c.itemId }] : [],
