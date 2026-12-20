@@ -19,6 +19,7 @@ import { decisions, settings } from "../db/schema";
 import { addDays, type IsoDate } from "../engines/time";
 import { dayMaxima, microTargets, type MicroTarget } from "../engines/targets";
 import { ownedBy, type Owner } from "../identity/owner";
+import type { Body } from "./read";
 import {
   foodParams,
   inForce,
@@ -279,11 +280,15 @@ export async function readMicroTargets(
   db: Db,
   owner: Owner,
   day: IsoDate,
+  // his body as the page's clock row read it (`readClock`): no second read (PRD-31; 5e)
+  body?: Pick<Body, "sex" | "birthYear">,
 ): Promise<MicroTarget[] | null> {
-  const [s] = await db
-    .select({ sex: settings.sex, birthYear: settings.birthYear })
-    .from(settings)
-    .where(ownedBy(settings, owner));
+  const [s] = body
+    ? [body]
+    : await db
+        .select({ sex: settings.sex, birthYear: settings.birthYear })
+        .from(settings)
+        .where(ownedBy(settings, owner));
   if (!s?.sex || !s.birthYear) return null;
   const age = Number(day.slice(0, 4)) - s.birthYear;
   return age >= 18 ? microTargets({ sex: s.sex, age }) : null;

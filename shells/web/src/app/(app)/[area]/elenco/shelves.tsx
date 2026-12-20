@@ -31,7 +31,7 @@ import { readPantry, type PantryFood } from "@lifeos/core/pantry";
 import { HeldLibrary } from "@/features/library/HeldLibrary";
 import { held } from "@/app/_server/held";
 import { RouteShelf } from "@/features/library/RouteShelf";
-import { nameOfId } from "@/features/library/library";
+import { LIBRARY_USE_DAYS, nameOfId } from "@/features/library/library";
 import { stockWords } from "@/features/library/pantry";
 import {
   AREA_HREF,
@@ -103,19 +103,26 @@ export async function AreaShelves({
   const shelf: Shelf = (shelves.find((s) => s.key === viewParam) ?? shelves[0]!).key;
   const owner = await requireOwner();
   const db = await getDb();
-  const { clock, weights, use, rack, notTwins } = await ownerClock();
+  const known = await ownerClock();
+  const { clock, weights, use, rack, notTwins } = known;
   const today = logicalDay(new Date(), clock);
   const href = (k: Shelf) =>
     AREA_HREF[area] + "/elenco" + (k === shelves[0]!.key ? "" : "?vista=" + k);
-  const twins =
+  // the doubles are counted from the rows the shelf's list reads (read-door 5e, Q-614 (a)):
+  // his exercises and his foods read once a page, handed to `readLibrary`
+  const exercises =
     area === "corpo" && shelf === "esercizi"
-      ? exerciseTwins(await readExercises(db, owner), notTwins).length
-      : area === "cibo" && (shelf === "cibi" || shelf === "pasti")
-        ? await (async () => {
-            const foods = await readFoodChoices(db, owner, today);
-            return twinPairs(foods, notTwins).length;
-          })()
-        : 0;
+      ? await readExercises(db, owner, today)
+      : undefined;
+  const foods =
+    area === "cibo" && (shelf === "cibi" || shelf === "pasti")
+      ? await readFoodChoices(db, owner, today, LIBRARY_USE_DAYS, known)
+      : undefined;
+  const twins = exercises
+    ? exerciseTwins(exercises, notTwins).length
+    : foods
+      ? twinPairs(foods, notTwins).length
+      : 0;
   let body: React.ReactNode;
   if (shelf === "dispensa") {
     const now = new Date();
@@ -160,6 +167,7 @@ export async function AreaShelves({
       undefined,
       use,
       rack,
+      { known, ...(foods ? { foods } : {}), ...(exercises ? { exercises } : {}) },
     );
     // gone or archived: the list as it is, nothing open
     const found = open ? nameOfId(lib.lists[READ[LIST[shelf]]], open) : find;

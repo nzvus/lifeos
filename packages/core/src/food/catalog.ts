@@ -91,8 +91,8 @@ export async function readFoodChoices(
   db: Db,
   owner: Owner,
   today: IsoDate,
-  /** The days its uses count; the Library asks 30 (his §241 (k)). */
-  days = USE_DAYS,
+  days = USE_DAYS, // the days its uses count; the Library asks 30 (his §241 (k))
+  known?: { clock: DayClock; roleBounds: RoleBounds }, // the page's clock row: no read (5e)
 ): Promise<FoodChoice[]> {
   const items = await db
     .select({
@@ -183,7 +183,7 @@ export async function readFoodChoices(
       .orderBy(desc(sql`count(*) filter (where ${recently})`)),
     readChoicePrices(db, owner, today, items),
   ]);
-  const { clock, roleBounds } = await readClock(db, owner);
+  const { clock, roleBounds } = known ?? (await readClock(db, owner));
   const whole = acrossBrands(uses, RECENT);
   const rows = uses.flatMap(({ recentQty, recentAt, ...u }) => {
     if (u.itemId === null) return [];

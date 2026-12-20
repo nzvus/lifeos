@@ -21,6 +21,21 @@ const closedOn = (day: IsoDate) =>
 const thisDay = (owner: Owner, day: IsoDate) =>
   and(ownedBy(decisions, owner), closedOn(day));
 
+/**
+ * The day's closure from closures a page already read over a frame holding it (`readEnergyRows`'
+ * `closed` and `partial`): as `readClosure` answers, no read of its own (read-door 5e, Q-614 (a)).
+ */
+export function closureIn(
+  read: { closed: readonly IsoDate[]; partial: readonly IsoDate[] },
+  day: IsoDate,
+): Closure | null {
+  return read.partial.includes(day)
+    ? "partial"
+    : read.closed.includes(day)
+      ? "complete"
+      : null;
+}
+
 export async function readClosure(
   db: Db,
   owner: Owner,

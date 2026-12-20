@@ -8,6 +8,8 @@
  * never one query per entry.
  */
 import { notTwinsOf } from "../account/not-twins";
+import { placeOf, type Place } from "../account/place";
+import { dockOf, type Dock } from "../account/dock-row";
 import { and, inArray } from "drizzle-orm";
 import { addDays, logicalDay, type DayClock, type IsoDate } from "../engines/time";
 import { pastState, timingOf, type Timing } from "../entries/timing";
@@ -88,6 +90,13 @@ export function roleBoundsOf(prefs: Record<string, unknown>): RoleBounds {
   };
 }
 
+/** His body as the settings hold it (the micros' targets, E5's burn): `readClock`'s row. */
+export type Body = {
+  sex: "male" | "female" | null;
+  birthYear: number | null;
+  heightCm: string | null;
+};
+
 /** The person's day clock (zone, boundary) and meal-role bounds; defaults when unset. */
 export async function readClock(
   db: Db,
@@ -101,6 +110,9 @@ export async function readClock(
   rack: Rack | null;
   notTwins: Set<string>;
   sex: "male" | "female" | null;
+  body: Body;
+  place: Place | null;
+  dock: Dock;
 }> {
   const [set] = await db
     .select({
@@ -108,6 +120,8 @@ export async function readClock(
       boundaryMin: settings.dayBoundaryMin,
       prefs: settings.prefs,
       sex: settings.sex,
+      birthYear: settings.birthYear,
+      heightCm: settings.heightCm,
     })
     .from(settings)
     .where(ownedBy(settings, owner));
@@ -126,6 +140,15 @@ export async function readClock(
     notTwins: notTwinsOf(set?.prefs),
     // His sex, for the water's need (FD-70) and the box's voto: the same row, no second read.
     sex: set?.sex ?? null,
+    // His sex, birth year and height for the micros' targets and E5's burn; his city and his
+    // dock: the same row, no read of their own (read-door 5e, Q-614 (a); PRD-31).
+    body: {
+      sex: set?.sex ?? null,
+      birthYear: set?.birthYear ?? null,
+      heightCm: set?.heightCm ?? null,
+    },
+    place: placeOf(set?.prefs),
+    dock: dockOf(set?.prefs),
   };
 }
 
@@ -200,8 +223,10 @@ export async function readDaysAnd(
   known?: ClockRead,
   also?: Also,
   only?: Only,
+  /** His kinds as the page already reads them (Oggi, for the add too): not read again (5e). */
+  given?: Promise<UserKindRow[]>,
 ): Promise<{ days: DayRows[]; also: EntryRow[] }> {
-  const kinds = only ? await readUserKinds(db, owner) : null;
+  const kinds = only ? await (given ?? readUserKinds(db, owner)) : null;
   const types = only && kinds ? only(kindRegistry(kinds)) : "all";
   // Every live entry of the days whole, with what hangs from it, in one statement (PAT-114,
   // slice 3d): live as before — not in the trash, nor its parent (a session's exercises).
@@ -223,7 +248,7 @@ export async function readDaysAnd(
             }
           : {}),
       }),
-      kinds ?? readUserKinds(db, owner),
+      kinds ?? given ?? readUserKinds(db, owner),
     ],
   );
   const read = rows.map((r) => r.whole);

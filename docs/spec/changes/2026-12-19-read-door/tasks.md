@@ -580,6 +580,46 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    (F 27 → 28), `readEntryGrown` composes it, not `readNumbers`. **Not seen:** Neon's ms (one trip
    less on a week's first Elenco visit, one or two on each Oggi visit with two or three grown
    boxes); the page's ms and KB over HTTP.*
+   *5e built 20 Dec (an Opus worker, worktree `lifeos-5e`; Q-614 (a)): counted again first, by text
+   and caller (`LIFEOS/review/2026-12-20/read-door/slice5e/page-texts-before.json`, the reads test's
+   empty Sunday): /oggi 33 reads `settings` 5× (`readClock`, `readMicroTargets`, `readEnergyRows`
+   through `ensureWeekTargets`' made week, `readPlace`, `readDock`), `kinds` 2× (`readDaysAnd`,
+   `addContext`); /cibo/elenco 15 `settings` 3×, `readFoodChoices` 2× (the shelf's doubles and the
+   list); /corpo/elenco 6 `readExercises` 2× (the same). On his data more (`pages-old.json`, each page
+   whole on a copy of `slice5c/pglite-5c`, a repeat visit): `readFoodChoices` reads the clock again
+   inside (1× on Oggi, 2× on the Elenco), and on a day priced the closure twice (`readClosure` and the
+   priced day's 15 days). **Built:** `readClock`'s one row grew `birth_year`, `height_cm`: `body`
+   (sex, birth year, height), `place` (`placeOf`, `readPlace`'s pure half) and `dock` (`dockOf`, in
+   `dock-row.ts`); `readMicroTargets`, `readEnergyRows`, `ensureWeekTargets`, `readTargetsFor`,
+   `readPricedDay`, `readJudgeRefs` take the body, `readFoodChoices` the clock row (each optional: no
+   argument, the old read); Oggi reads his kinds once (`readUserKinds`, a promise made once: the query
+   runs again on each await) for `readDaysAnd` (`given`, through `readWaterWeek`'s `kinds`) and the add
+   (`addContext`); its closure is `closureIn` of the priced day's closures when there is one, else
+   `readClosure`; the Elenco reads its foods (30 days) or exercises (with `today`) once, the doubles
+   counted from them and handed to `readLibrary` (`given`). Measured, old (cf09ecf1) → new, the page
+   whole (`5e.json`, `measure-5e.test.ts.txt`): Oggi on 18 Dec · 14 Dec · 20 Nov 92 · 63 · 78 → 85 ·
+   56 · 71 statements (through the conditional layer 91 · 63 · 77 → 84 · 56 · 70), 0,999× the bytes,
+   −7,1 · −6,8 · −3,5 ms; /cibo/elenco (cibi, pasti) 28 → 21, 0,82× and 0,76×, −27 and −26 ms;
+   /corpo/elenco 18 → 16, 0,92×, −8 ms (median of 20, three rounds old and new in turn); the tree each
+   page hands the client equal in all 6 pages × 10 runs. `equal-5e.db.test.ts` (`app/(app)/oggi/`: it
+   imports the add and the Elenco): the old bodies whole (`readMicroTargets`, `readPlace`, `readDock`,
+   `addContext`, the shelf's doubles), the plain path for the reads made optional, 60 argument sets ×
+   two people (his settings changed before each: sex, birth year, height, a city good or bad, dock pins,
+   off, step), `toEqual` unsorted, the statements exact (one less each settings, kinds, foods' clock;
+   the list's own rows), his rows only (counted from the tables); the stored week equal when made; the
+   callers by order compared whole: `kindRegistry(rows).all`, `exerciseTwins`' `.find`, `twinPairs`.
+   Broken in turn (`5e-breaks.txt`): red 32 of 32, the page wiring against `reads.db.test.ts`.
+   `reads-baseline.json`: /oggi 33 → 28, /cibo/elenco 15 → 12, /corpo/elenco 6 → 5 (Q-614's 28 and
+   12). The replay sample on the branch (`slice5e/5e-sample`, `REPLAY_PORT=3301`, 136 s) against
+   `slice5c/5c-sample`: 83 of 117 by `--compare`, the 34 apart only in the server actions' ids (a
+   build in another folder); with them masked 116 of 116 (`cmp-masked.py`; 5b against 5c the same,
+   its control), the export apart only in `timings`. `scripts/replay/replay.mjs`: the port from
+   `REPLAY_PORT` (3300 unset), so two workers replay at once. **Not seen:** Neon's ms (7 statements less
+   on each Oggi visit of his, 7 on /cibo/elenco's, 2 on /corpo/elenco's); the page over HTTP. **Gaps, open (Q-nn drafts in the
+   worker's report):** Oggi's Piano input read twice (`writeDayPlan` and `planRows`: 6 statements each
+   on his 18 Dec, 3 on an empty account); a gym day's `readTrainingHistory` 3× (6 statements each) and
+   `readExercises` 2× (2 each), inside kept pieces; the pages that are not current (the meal and voce pages,
+   the add's pages, Andamento) still read the settings again, the argument there for them.*
 6. [ ] **decided (the rethink's «backlog through the path» 4; W-180, W-181, W-154, W-133).** The
    backlog's reads as requests, drawn nowhere (their screens are step 8's): the micros' mean over a
    period with coverage (W-181, FD-41; micros read from the cibo on each view, memory

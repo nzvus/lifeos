@@ -11,7 +11,7 @@ import type { Db } from "../db/db";
 import { addDays, isoWeekday, type IsoDate } from "../engines/time";
 import { SLEEP_KINDS } from "../goals/read";
 import type { Owner } from "../identity/owner";
-import { kindRegistry } from "../kinds";
+import { kindRegistry, type UserKindRow } from "../kinds";
 import { readClock, readDaysAnd, type Only } from "./read";
 import { composeDay } from "./timeline";
 
@@ -34,7 +34,14 @@ export async function readWaterWeek(
   db: Db,
   owner: Owner,
   date: IsoDate,
-  wider: { known?: Known; days?: Frame; nights?: Frame; only?: Only } = {},
+  wider: {
+    known?: Known;
+    days?: Frame;
+    nights?: Frame;
+    only?: Only;
+    /** His kinds as the page reads them for its other readers too: one read (read-door 5e). */
+    kinds?: Promise<UserKindRow[]>;
+  } = {},
 ) {
   const monday = addDays(date, 1 - isoWeekday(date));
   const days = { from: monday, to: date };
@@ -54,6 +61,7 @@ export async function readWaterWeek(
       status: ["done"],
     },
     wider.only,
+    wider.kinds,
   );
   const registry = kindRegistry(read.days[0]?.userKinds ?? []);
   return {

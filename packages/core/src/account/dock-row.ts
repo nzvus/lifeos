@@ -28,6 +28,16 @@ export const STEPS_STEP = { min: 100, max: 5000, by: 100 };
 
 export type Dock = { pins: string[]; off: string[]; step: DockStep };
 
+/** Pure: the dock as his prefs hold it (`readClock`'s row: no read of its own, PRD-31). */
+export function dockOf(prefs: unknown): Dock {
+  const p = (prefs ?? {}) as Record<string, unknown>;
+  return {
+    pins: cleanPins(p["dock"]),
+    off: cleanPins(p["dockOff"]),
+    step: cleanStep(p["dockStep"]),
+  };
+}
+
 /** Pure: what was stored or sent, as things — once each, at most `DOCK_MAX`. */
 export function cleanPins(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];

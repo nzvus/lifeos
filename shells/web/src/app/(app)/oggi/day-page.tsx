@@ -33,14 +33,15 @@ import { getDb } from "@/app/_server/runtime";
 import { kept } from "@lifeos/core/db/kept";
 import { readWaterWeek } from "@lifeos/core/day/water-read";
 import {
+  closureIn,
   dayMinute,
   readClosure,
   readRangeTargets,
   readMicroTargets,
+  readUserKinds,
 } from "@lifeos/core/day";
 import { addDays, instantAt, localParts, logicalDay } from "@lifeos/core/engines/time";
 import { dockLeft, usualADay } from "@lifeos/core/account/dock";
-import { readPlace } from "@lifeos/core/account/place";
 import { weatherChips } from "@/app/_server/weather";
 import { WeatherCard } from "@/features/day/WeatherCard";
 import { skyOf } from "@lifeos/core/engines/environment";
@@ -171,19 +172,24 @@ export async function DayPage({
   // His goal rows read once, for the week's targets, each day's and the weigh-in's (PRD-31).
   if (date === today) await writeDayPlan(db, owner, today, clock);
   const goalRows = readGoalRows(db, owner);
+  // his kinds read once, for the week's days and the add (read-door 5e, Q-614 (a)); a promise
+  // made once: the query itself runs again on each await
+  const userKinds = Promise.resolve(readUserKinds(db, owner));
   // The water box's read, the device's too (FD-72, acqua-local slice 3), widened: the days from
   // 13 before, the day card's cost grown (Q-241 (a), PRD-31); the nights from 14 before, his
-  // usual bedtime (FOOD-40)
-  const [wide, micros, plans, , closed] = await Promise.all([
+  // usual bedtime (FOOD-40). His body, city and dock ride on the clock's row (read-door 5e)
+  const [wide, micros, plans] = await Promise.all([
     readWaterWeek(db, owner, date, {
       known,
+      kinds: userKinds,
       days: { from: addDays(date, -13), to },
       nights: { from: addDays(date, -14), to: addDays(to, 1) },
     }),
-    readMicroTargets(db, owner, date),
+    readMicroTargets(db, owner, date, known.body),
     readDayPlans(db, owner, week[0]!, week[6]!, today),
-    date <= today ? ensureWeekTargets(db, owner, date, clock, goalRows) : null,
-    date <= today ? readClosure(db, owner, date) : null,
+    date <= today
+      ? ensureWeekTargets(db, owner, date, clock, goalRows, known.body)
+      : null,
   ]);
   // Each day's targets: its own decision, else the week's with the food goals (PL-61); the
   // week in one read, not one per day (Q-266 (b): 14 statements were 2)
@@ -202,7 +208,7 @@ export async function DayPage({
   const targets = dayTargets.get(date) ?? null;
   const food = area === "oggi" || area === "cibo";
   // the foods, read once: «Al volo», the search adding one to an entry (§261), «Valore per euro»
-  const choices = food ? await readFoodChoices(db, owner, today) : [];
+  const choices = food ? await readFoodChoices(db, owner, today, undefined, known) : [];
   // the day's lines' estimates and every food's (for the reference, §325), in one read
   const ids = [...new Set([...days.flatMap(foodIds), ...choiceIds(choices)])];
   const kinds = await readFoodEstimates(db, owner, ids, choices);
@@ -257,7 +263,15 @@ export async function DayPage({
     weightOn(series, date) ??
     [...series].reverse().find((w) => w.day <= date)?.kg ??
     null;
-  const pd = await readPricedDay(db, owner, date, today, kgNow);
+  const pd = await readPricedDay(db, owner, date, today, kgNow, known.body);
+  // the day's closure: in the priced day's closures when it read them (its 15 days end on the
+  // day), else its own read (read-door 5e, Q-614 (a))
+  const closed =
+    date > today
+      ? null
+      : pd
+        ? closureIn(pd.rows, date)
+        : await readClosure(db, owner, date);
   // his usual share of the day by ruolo (FD-55, MOD-51)
   const usual = await readUsualShares(db, owner, date, clock);
   const energyRows = pd?.rows ?? null;
@@ -361,7 +375,7 @@ export async function DayPage({
         })
       : [],
     // The weather and the air of the day where the person lives (E11), when a city is set.
-    readPlace(db, owner).then((p) =>
+    Promise.resolve(known.place).then((p) =>
       p
         ? weatherChips(p, date, today, clock.timeZone, wxHour).then((w) =>
             w ? { p, w } : null,
@@ -497,6 +511,8 @@ export async function DayPage({
     area,
     choices,
     judge,
+    dock: known.dock,
+    kinds: await userKinds,
   });
   // a tap's answer brings these lists' marks alone when the phone holds them (DT-62); a kind's
   // score on the day (Q-291 (a)) beside them, so the things are the same on every day (task 6)
