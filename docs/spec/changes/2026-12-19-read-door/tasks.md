@@ -670,6 +670,47 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    the export apart only in `timings`. No code changed, so no test (nothing turns red on c9e61134);
    the reads and `reads-baseline.json` as merged. **Gap, open:** the replay saves a page at
    `networkidle`, which does not wait for client effects (Q-nn draft in the worker's report).*
+   *5f built 20 Dec (an Opus worker, worktree `lifeos-5f`; Q-616 (a)): counted again first
+   (`LIFEOS/review/2026-12-20/read-door/slice5e/pages-old.json`): on his 18 Dec `readPlanInput` 6
+   statements under `writeDayPlan` and 6 under `planRows` (`readBlocks` 3, the 28 days, the blocchi
+   on the day, their objects); 14 Dec and 20 Nov none (a past day writes and plans nothing); an
+   empty account 3 + 3. **The premise, checked:** `writeDayPlan` writes today's entries, and of the
+   input that is `written` (the blocchi on the day, a trashed entry included): the input read
+   before the writes is not the one read after them. So `writeDayPlanAnd` (`write-day.ts`) hands
+   back the input with every blocco it wrote joined to `written`, and those another tab wrote first
+   (the unique index); the blocchi, their objects and the days before are not written.
+   `writeDayPlan` is its count. `planRows` takes it (`input`, today only) through `planInputWith`
+   (`day-blocks.ts`): only the ciclo steps' objects the input lacks are read (one statement, none
+   when every step holds a blocco's object); `readPlanItems` the items read, once in the code. A
+   day to come reads its own, as before. `planRows`' `voci` is `entries` now (its one caller; the
+   names check counts a held key a file). Measured, old (56650b83) → new, the page whole on a copy
+   of `slice5e/pglite-5e` (`slice5f/measure-5f.test.ts.txt` → `pages-old.json`, `pages-new.json`,
+   `5f.txt`; median of 20): /oggi 18 Dec 85 → 79 statements (the input 12 → 6), 0,978× the bytes,
+   −19 ms; 14 Dec 56, 20 Nov 71 and 19 Dec as a day to come 53 the same; 19 Dec as today on a first
+   visit (a fresh copy, once) 65 → 59, 0,970×; the tree handed to the client equal in all 5. On his
+   data the hand-off equal to the read after it, 18 and 19 Dec (his 3 blocchi plan nothing on
+   either: nothing written, 0 rows). Empty account (`reads.db.test.ts`): /oggi 28 → 25.
+   `equal-5f.db.test.ts` (`app/(app)/oggi/`: it needs `planRows`): the old path is the code
+   itself (`writeDayPlan`, then `planRows` reading its own); random Piani of two people (blocchi
+   of every when and recurrence, rotations with an archived object, types with and without their
+   defaults, «nel ciclo»; `seedEntries`), 60 argument sets with random ciclo steps (a blocco's
+   object, a routine of no blocco, the other person's, no row), a previsto trashed before, a voce
+   of his own: the handed input equal to the one read after the writes (blocks and history in
+   their order, items and `written` as sets: looked up by id only), the rows equal unsorted, the
+   statements exact (0, or 1 for a missing step object), his rows only (counted from the tables);
+   met: 21 sets wrote, 39 none, 15 two tabs at once (6 met the other's row), 28 a step object
+   read, 14 held, 10 trashed. Broken in turn (`5f-breaks.txt`): red 7 of 7 — the written not
+   handed on, another tab's row not joined, the step objects not read or all read again, the
+   input ignored or taken without the steps, the page not handing it (`reads.db.test.ts`). Seen
+   too: with `written` left stale the rows stay equal on all 60 sets (a written voce covers its
+   blocco by `blockId`), so the hand-on keeps the input equal, not only the answer.
+   `reads-baseline.json`: /oggi 28 → 25. The replay sample on the branch (`slice5f/5f-sample`,
+   `REPLAY_PORT=3310`, 128 s) against `merged/again2` (= 56650b83's code): 83 of 117 by
+   `--compare`, with the action ids masked 116 of 116 (`5f-vs-again2.txt`), the export apart only
+   in `timings` (972 → 951). `inventory.tsv` regenerated: `readPlanInput` now names 2 statements
+   (the items' read moved to `readPlanItems`, not exported, so not a row). **Not seen:** a day
+   his Piano writes on his data (his blocchi write nothing on 18–19 Dec; only the random sets
+   write); Neon's ms (6 trips less on each Oggi visit of today); the page over HTTP.*
 6. [x] **decided (the rethink's «backlog through the path» 4; W-180, W-181, W-154, W-133).** The
    backlog's reads as requests, drawn nowhere (their screens are step 8's): the micros' mean over a
    period with coverage (W-181, FD-41; micros read from the cibo on each view, memory
