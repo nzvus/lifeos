@@ -134,7 +134,7 @@ reads and decides; nothing here is handed to a cheaper model.
    what is open and the answers the next sessions are built from.
 6. **Check**: `python3 .claude/skills/triage/sweep-check.py` — every head that was there is
    still a head (open, «Done» or the archive), every «quote» of his is still there word for
-   word, the counts before and after. `python3 scripts/check.py`. Then run
+   word, head by head (the counts per section only shown: a count hides a head that moves). `python3 scripts/check.py`. Then run
    `scripts/hooks/spec_reminder.py`: its «DUE: his answer on …» must name exactly the open
    questions (the note reads words like «answered», «parked», «his word» near a Q-nn as
    settled: an open question's own text avoids them).
