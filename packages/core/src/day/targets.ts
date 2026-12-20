@@ -237,6 +237,8 @@ export async function readDayTargets(
   day: IsoDate,
   // BD-31: reads its week's costs (`core/energy` `readTargetsFor`); none → the week's flat kcal
   costsOf?: CostsOf,
+  // the caller's own read of the goal rows, when it has one (one read, not two: PRD-31)
+  goalRows?: Promise<GoalRow[]>,
 ): Promise<FoodTargets | null> {
   const [own, week, goals] = await Promise.all([
     db
@@ -261,7 +263,7 @@ export async function readDayTargets(
       )
       .orderBy(desc(decisions.day))
       .limit(1),
-    readGoalRows(db, owner),
+    goalRows ?? readGoalRows(db, owner),
   ]);
   const rows = [...own, ...week] as TargetDecision[];
   const weeks = costsOf && !own.length ? await costsOf(autoWeeks(rows)) : [];

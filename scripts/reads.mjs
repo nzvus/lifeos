@@ -305,7 +305,10 @@ const GROUP = {
     "C",
     "readDaysAnd (the week whole and the sleep pieces, one request) + readClock · water_day · the week to a day, widened by the caller's frames",
   ],
-  readTargetsFor: ["C", "readDayTargets on a page that is not Oggi"],
+  readTargetsFor: [
+    "C",
+    "readDayTargets on a page that is not Oggi (his goal rows read once, for the week made and the day)",
+  ],
   readSessions: ["F", "session · duration, children, sets · days from…to (energy)"],
   readEnergyRows: [
     "C",
@@ -351,6 +354,10 @@ const GROUP = {
   readGoals: ["C", "readGoalRows → the goals in force on a day"],
   readNumbers: ["F", "one type · one number field · days from…to"],
   readNumberFields: ["F", "one type · several number fields · days from…to"],
+  readNumbersByKind: [
+    "F",
+    "several types · one number field each · days from…to, one request",
+  ],
   readMinutes: ["F", "one type · minutes where a choice field is a word · days from…to"],
   readSpans: ["F", "one or more types · start and end · days from…to"],
   readUserKind: ["O", "kinds · one of his trackers · own"],
@@ -401,7 +408,10 @@ const GROUP = {
     "readTargetsFor + readMicroTargets + estimates · what a food is judged with",
   ],
   readEntryForm: ["N", "pure: a posted voce form parsed"],
-  readEntryGrown: ["C", "readNumbers by the day's rows → what grew · one day"],
+  readEntryGrown: [
+    "C",
+    "readNumbersByKind by the day's rows (one request) → what grew · one day",
+  ],
   readPricedDay: ["C", "readEnergyRows · 15 days to a day → the day's cost"],
   readPhoto: ["N", "browser: a barcode photo read"],
   readGround: ["N", "pure: a session's ground view"],

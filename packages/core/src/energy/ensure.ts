@@ -154,7 +154,8 @@ export async function recomputeWeekTargets(
 /**
  * A day's targets on a page that is not Today (the meal composer, an entry's
  * page): its week made first when missing, then the decisions and the food
- * goals, as Today reads them.
+ * goals, as Today reads them. His goal rows are read once, for the week when it is made and
+ * for the day (PRD-31; read-door 5c).
  */
 export async function readTargetsFor(
   db: Db,
@@ -163,6 +164,7 @@ export async function readTargetsFor(
   today: IsoDate,
   clock: DayClock,
 ): Promise<FoodTargets | null> {
-  if (day <= today) await ensureWeekTargets(db, owner, day, clock);
-  return readDayTargets(db, owner, day, weekCostsReader(db, owner, today));
+  const goalRows = readGoalRows(db, owner);
+  if (day <= today) await ensureWeekTargets(db, owner, day, clock, goalRows);
+  return readDayTargets(db, owner, day, weekCostsReader(db, owner, today), goalRows);
 }

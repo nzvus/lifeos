@@ -94,6 +94,46 @@ export async function readNumberFields(
     only: { status: ["done"] },
     columns: ["day", "startAt", "values"],
   });
+  return numberFieldsOf(kind, fields, rows);
+}
+
+/** One numeric field of each kind's done entries from `from` to `to`, every kind in one read
+ * (the day's grown boxes, read-door 5c): `fieldOf` names each kind's field; a kind with none
+ * asked reads nothing. Each list as `readNumbers` gives it. */
+export async function readNumbersByKind(
+  db: Db,
+  owner: Owner,
+  fieldOf: ReadonlyMap<string, string>,
+  from: IsoDate,
+  to: IsoDate,
+): Promise<Map<string, { day: IsoDate; n: number }[]>> {
+  if (fieldOf.size === 0) return new Map();
+  const { entries: rows } = await entryRows(db, owner, {
+    types: [...fieldOf.keys()],
+    frame: { from, to },
+    fields: [...new Set(fieldOf.values())],
+    only: { status: ["done"] },
+    columns: ["kind", "day", "startAt", "values"],
+  });
+  return new Map(
+    [...fieldOf].map(([kind, field]) => [
+      kind,
+      numberFieldsOf(
+        kind,
+        [field],
+        rows.filter((r) => r.kind === kind),
+      )[field] ?? [],
+    ]),
+  );
+}
+
+/** `readNumberFields`' answer from one kind's rows, in their order (the door's day · start · id).
+ * Pure: a read of several kinds hands each its own rows (read-door 5c). */
+export function numberFieldsOf(
+  kind: string,
+  fields: readonly string[],
+  rows: readonly { day: IsoDate; startAt: Date | null; values: Record<string, string> }[],
+): Record<string, { day: IsoDate; n: number }[]> {
   const fieldsOf = kindRegistry().get(kind).fields;
   return Object.fromEntries(
     fields.map((field) => {

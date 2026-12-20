@@ -1,12 +1,12 @@
 /**
  * What `voceGrown` needs, read once for a day (PAT-108, types-left §4): for each type on the
- * day with no builder of its own, its value's 28 days — one narrow read per such type — and
- * his goal on it. Gives back the day's builder.
+ * day with no builder of its own, its value's 90 days — one narrow read for every such type
+ * (read-door 5c) — and his goal on it. Gives back the day's builder.
  */
 import type { DayItem } from "@lifeos/core/day";
 import type { Db } from "@lifeos/core/db/db";
 import { addDays, type IsoDate } from "@lifeos/core/engines/time";
-import { readNumbers, type Goal } from "@lifeos/core/goals";
+import { readNumbersByKind, type Goal } from "@lifeos/core/goals";
 import type { Owner } from "@lifeos/core/identity/owner";
 import { rowGrown } from "@/features/box/plan";
 import type { Grown } from "./session-grown";
@@ -15,7 +15,7 @@ import { REACH_DAYS, entryGrown } from "./entry-grown";
 /** What the day's row-grown entries read: each type's field, its days, his «at least» goal. */
 export type EntryGrownData = {
   date: IsoDate;
-  histories: Map<string, Awaited<ReturnType<typeof readNumbers>>>;
+  histories: Awaited<ReturnType<typeof readNumbersByKind>>;
   aims: Map<string, { value: number; weekdaysOnly: boolean } | null>;
 };
 
@@ -32,24 +32,14 @@ export async function readEntryGrown(
       return g ? [[i.kind.key, g.key] as const] : [];
     }),
   );
-  const histories = new Map(
-    await Promise.all(
-      [...grows].map(
-        async ([kind, field]) =>
-          [
-            kind,
-            // a reach's chart looks back 90 days (one number a day)
-            await readNumbers(
-              db,
-              owner,
-              kind,
-              field,
-              addDays(date, -(REACH_DAYS - 1)),
-              date,
-            ),
-          ] as const,
-      ),
-    ),
+  // every such type in one read (read-door 5c); a reach's chart looks back 90 days (one number
+  // a day)
+  const histories = await readNumbersByKind(
+    db,
+    owner,
+    grows,
+    addDays(date, -(REACH_DAYS - 1)),
+    date,
   );
   // «at least» a day; a goal of its weekdays only says so (`progress/steps.ts`)
   const aim = (kind: string) => {

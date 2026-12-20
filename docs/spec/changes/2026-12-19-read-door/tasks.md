@@ -544,6 +544,42 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    longer reached from Oggi. **Not seen:** Neon's ms (one trip less on every Oggi visit); the
    page's ms and KB over HTTP. The gym session still reads its weigh-ins and creatine lines apart
    (the next cut, as planned).*
+   *5c built 20 Dec (an Opus worker): measured first on a copy of `slice5b/pglite-5b` (his 18 Dec
+   export, the committed migrations applied as `createLocalDb` does: the copy had no `changes`
+   table and a made week writes; `LIFEOS/review/2026-12-20/read-door/slice5c/measure-5c.test.ts.txt`
+   → `5c.json`; the old bodies whole (65d73a2e) against the new, median of 20; 18 Dec · 14 Dec ·
+   20 Nov). **Built:** `readTargetsFor` reads his goal rows once and hands them to
+   `ensureWeekTargets` and `readDayTargets` (`goalRows`, a new last parameter, as
+   `readRangeTargets` takes it); `readEntryGrown` asks `readNumbersByKind` (`goals/read.ts`: one
+   `entryRows` for every grown type, `kind` among its columns, each type's rows filtered back and
+   read by `numberFieldsOf`, `readNumberFields`' pure half, now exported; no type, no read). The
+   request sits in core beside its pure half, not in the shell: the spec of a numbers read is
+   written once (PRD-53). Measured, old → new: `readEntryGrown` 2 · 3 · 2 → 1 statement (water and
+   trip; steps, water, trip; steps and water), 1,14–1,15× the bytes (the `kind` column), −0,25 …
+   +0,25 ms; `readTargetsFor` with the week made on the visit 12 · 12 · 11 → 11 · 11 · 10, 0,99×,
+   −0,35 … −0,68 ms; with the week found 6 · 6 · 5 the same, −0,04 … +0,41 ms (no rise over 1 ms,
+   Q-607 (a)); 9 of 9 answers equal. So on his visits the Elenco reads one less only on the first of
+   a week; an empty account makes no week, so every visit there reads one less.
+   `equal-5c.db.test.ts` (`features/day/`: it needs `rowGrown`): the old bodies whole
+   (`readTargetsFor`, `readEntryGrown`'s read, `readNumberFields` before its half moved), 60
+   argument sets × two people (`seedEntries`, `seedTraining`, trips with a distance and come stai
+   added, goals of every kind both read, weeks and days fixed by hand; one person with a body, so E4
+   makes his weeks, one without), `toEqual` unsorted (the Maps as their entries in order), his rows
+   only (counted from the tables); `readEntryGrown` one statement (none with no grown type), the
+   day's last reading compared (`entryGrown`'s `new Map(history…)`, the caller by order); two or
+   more grown types on 70 sets; `readNumbersByKind` against `readNumbers` one type at a time, a
+   field two types share (`servings`) and a running one (steps); `readTargetsFor` one statement
+   less on each week made (76), the same when found (18) or ahead (26), the stored week equal.
+   Broken in turn (`5c-breaks.txt`): red 14 of 14 — either goal hand-off dropped, the handed rows
+   ignored or empty (day, E4), the kind filter, the fields' union, the empty early answer, done
+   only, the `kind` column, the types' order, the running total, the rows' order, the 90 days.
+   `reads-baseline.json`: /cibo/elenco 16 → 15 (not 14: the plan's −1; /oggi 33 stays, an empty
+   account has no grown box). The replay sample on the branch (`slice5c/5c-sample`, 116 s)
+   against `slice5b/5b-sample`: 116 of 117 equal, the export apart only in `timings` (982 → 946
+   rows); 4 sampled pages draw a reach's panel. `inventory.tsv`: `readNumbersByKind` a new F read
+   (F 27 → 28), `readEntryGrown` composes it, not `readNumbers`. **Not seen:** Neon's ms (one trip
+   less on a week's first Elenco visit, one or two on each Oggi visit with two or three grown
+   boxes); the page's ms and KB over HTTP.*
 6. [ ] **decided (the rethink's «backlog through the path» 4; W-180, W-181, W-154, W-133).** The
    backlog's reads as requests, drawn nowhere (their screens are step 8's): the micros' mean over a
    period with coverage (W-181, FD-41; micros read from the cibo on each view, memory
