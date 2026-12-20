@@ -12,7 +12,7 @@ import { addDays, isoWeekday, type IsoDate } from "../engines/time";
 import { SLEEP_KINDS } from "../goals/read";
 import type { Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
-import { readClock, readDaysAnd } from "./read";
+import { readClock, readDaysAnd, type Only } from "./read";
 import { composeDay } from "./timeline";
 
 /** The days from `from` to `to`, both included. */
@@ -26,13 +26,15 @@ const later = (a: IsoDate, b: IsoDate) => (a > b ? a : b);
 /**
  * The water box's data for `date` and its week. A page that draws more of the same rows passes
  * its own frames: they widen this read (never a second one), so Oggi's cost (14 days) and his
- * usual bed (14 nights) ride on it. `known` is the clock row the caller already read.
+ * usual bed (14 nights) ride on it. `known` is the clock row the caller already read. `only`:
+ * the days hold only the voci of the types the box draws (the device's worker, Q-613 (a));
+ * Oggi draws its whole day from the week and reads it whole.
  */
 export async function readWaterWeek(
   db: Db,
   owner: Owner,
   date: IsoDate,
-  wider: { known?: Known; days?: Frame; nights?: Frame } = {},
+  wider: { known?: Known; days?: Frame; nights?: Frame; only?: Only } = {},
 ) {
   const monday = addDays(date, 1 - isoWeekday(date));
   const days = { from: monday, to: date };
@@ -51,6 +53,7 @@ export async function readWaterWeek(
       to: later(nights.to, wider.nights?.to ?? nights.to),
       status: ["done"],
     },
+    wider.only,
   );
   const registry = kindRegistry(read.days[0]?.userKinds ?? []);
   return {

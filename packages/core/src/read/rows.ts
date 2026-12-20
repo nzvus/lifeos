@@ -107,8 +107,14 @@ export type AskedRow = EntryRow & {
   things: Record<string, string>;
   /** The entry whole, every column of it and of what hangs from it (`whole.ts`; `readDays`). */
   whole: Whole;
+  /**
+   * Its day whole shows it as a voce of its own (`composeDay`'s roots): no live entry of its day
+   * fulfils it, and it is not inside a live entry of its day that none fulfils (Q-613 (a): a day
+   * read for some types draws the voci the day whole draws).
+   */
+  shown: boolean;
 };
-const ASKED_ONLY = ["createdAt", "parentItemId", "things", "whole"] as const;
+const ASKED_ONLY = ["createdAt", "parentItemId", "things", "whole", "shown"] as const;
 
 export type Rows = {
   entries: EntryRow[];
@@ -196,9 +202,13 @@ const outer = (column: string) => sql.raw(`"entries"."${column}"`);
 /** The parent a child is read by (`RowSpec.children`). */
 const parent = alias(entries, "parent");
 /** A live entry `e`: not in the trash, nor its parent (`readDays`' own rule). */
-const live = (e: string) =>
+const liveText = (e: string) =>
+  `${e}.deleted_at is null and not exists (select 1 from entries p where p.id = ${e}.parent_id and p.user_id = ${e}.user_id and p.deleted_at is not null)`;
+const live = (e: string) => sql.raw(liveText(e));
+/** A live entry of the day of entry `e` fulfils it: the day whole shows that one (`composeDay`). */
+const fulfilledIn = (e: string) =>
   sql.raw(
-    `${e}.deleted_at is null and not exists (select 1 from entries p where p.id = ${e}.parent_id and p.user_id = ${e}.user_id and p.deleted_at is not null)`,
+    `exists (select 1 from entry_links fl join entries ff on ff.id = fl.from_id and ff.user_id = fl.user_id where fl.to_id = ${e}.id and fl.user_id = ${e}.user_id and fl.relation = 'fulfils' and ${liveText("ff")} and ff.day = ${e}.day)`,
   );
 
 export async function rowsOf(db: Db, owner: Owner, req: ReadRequest): Promise<Rows> {
@@ -408,6 +418,9 @@ export async function entryRows<
           where ${trainingSets.entryId} = ${outer("id")} and ${ownedBy(trainingSets, owner)})`
       : sql`'[]'::jsonb`,
     whole: wholeOf(owner, outer),
+    shown: sql<boolean>`(not ${fulfilledIn('"entries"')} and not exists (select 1 from entries pa
+      where pa.id = ${outer("parent_id")} and pa.user_id = ${owner.id} and ${live("pa")}
+        and pa.day = ${outer("day")} and not ${fulfilledIn("pa")}))`,
     fulfilled: spec.fulfilled
       ? sql<boolean>`exists (select 1 from ${entryLinks}
         join entries f on f.id = ${entryLinks.fromId} and f.user_id = ${entryLinks.userId}

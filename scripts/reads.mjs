@@ -293,7 +293,7 @@ const GROUP = {
   readDays: ["C", "readDaysAnd's days, nothing beside"],
   readDaysAnd: [
     "F",
-    "every type · every field, line, link, set · days from…to; and some types' rows in another frame",
+    "every type, or the types a place draws (only: his kinds read first, the voci the day shows; Q-613 (a)) · every field, line, link, set · days from…to; and some types' rows in another frame",
   ],
   readDayTargets: [
     "C",

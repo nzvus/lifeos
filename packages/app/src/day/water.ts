@@ -23,13 +23,25 @@ import {
 import { sleepOn, type Piece, type SleepDay } from "@lifeos/core/engines/sleep";
 import { addDays, type DayClock, type IsoDate } from "@lifeos/core/engines/time";
 import type { WeightBook } from "@lifeos/core/account/weights";
-import { partOf } from "@lifeos/core/kinds/signals";
+import { entriesOf, partOf } from "@lifeos/core/kinds/signals";
+import type { KindRegistry } from "@lifeos/core/kinds";
 import { scoreBox, type ScoreWords } from "./score-box";
 
 // The entries each engine reads, declared once on their signal (MOD-65, Q-541 (a)).
 export const sessionPart = partOf("sessions_done");
 const nightPart = partOf("night_sleep");
 const waterPart = partOf("water_day");
+
+/**
+ * The types the box draws (Q-613 (a)): its three signals' entries and every state of his
+ * registry (`isSleep`'s pieces). The device's worker reads only these (`device/asks.ts`).
+ */
+export const waterTypes = (registry: KindRegistry): readonly string[] => [
+  ...new Set([
+    ...["water_day", "sessions_done", "night_sleep"].flatMap((s) => entriesOf(s)),
+    ...registry.all.filter((k) => isState(k)).map((k) => k.key),
+  ]),
+];
 
 /** What the water and sleep read beyond the day (the shell's `ScoreContext` adds the weigh-ins). */
 export type WaterContext = {

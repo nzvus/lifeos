@@ -401,6 +401,31 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    PGlite (5), not inside the browser's worker; the row `page:/oggi/[[...day]]` (ms and KB over
    HTTP) not timed again — its statements fell by one on the empty account only; MOD-56's «Today»
    not touched.*
+   *Q-613 (a) built 20 Dec (an Opus worker, his «yc go on ap»): the worker reads only the box's
+   types — `waterTypes` (`day/water.ts`: the three signals' entries and every state of his
+   registry), passed as `only` to `readWaterWeek` and `readDaysAnd` (his kinds read first, then
+   the days of those types; each row's new `shown`, `rows.ts`: no live voce of its day fulfils it
+   nor holds it, so the days keep exactly the voci the day whole draws). Both worker reads use it:
+   the week (a read) and the one day read again after a tap (`asks.ts` `oneDay`; the brief's «reads
+   the week again on each tap» was off: since Q-598 (a) a tap reads its day only). Oggi's server
+   read unchanged. **4-narrow recounted** on a copy of his 18 Dec export: bytes 6 of 6 the same,
+   ms within 0,4. **Measured** (`slice4/measure-q613.test.ts.txt` → `q613.json`, median of 20,
+   compose included), old → new: the week 18 Dec 5 → 5 statements, 208,2 → 13,8 KB, 12,3 → 4,9 ms;
+   14 Dec 5 → 3, 34,8 → 5,7 KB, 3,9 → 3,1 ms; 20 Nov 5 → 5, 174,8 → 10,2 KB, 9,6 → 4,2 ms; the one
+   day 18 Dec 4 → 4, 44,2 → 1,7 KB, 4,0 → 3,0 ms; 14 Dec 4 → 2, 30,9 → 1,8 KB, 3,1 → 2,3 ms; 20
+   Nov 4 → 4, 36,2 → 1,7 KB, 3,6 → 2,8 ms (2 statements are the sessions' item names, which the box
+   never draws: the next cut). On his export every day 28 May–18 Dec, two clocks, read then one day
+   again: the box equal, 410 of 410; 0 of 418 water, session, sleep and nap voci in or fulfilled by
+   another voce (`q613-premises.json`). `water-narrow.db.test.ts`: the old way pasted whole, 60
+   argument sets × two people (seeded voci, a state of his own, voci nested, folded, chained in
+   every type), the box `toEqual` after a read and after one day again, statements and rows never
+   up, his rows only; broken in turn — sessions or states left out of the types, `shown`'s fulfils
+   or parent half, the parent's fold, day or life, the fulfiller's day or life, the days' `shown`
+   filter, the week or the day read whole: red, 12 of 12. Acqua's tests, `water-read`, `equal-4`,
+   `rows`, `reads.db` unchanged and green; `next build` green; the built app (`slice4/q613-built`,
+   headless at 360 px): the worker synced, no console error, +250 and «Annulla» drawn (photos;
+   against slice 4's they differ by the clock only, Sunday 09:26 against Saturday 19:40 — not
+   compared on one clock). **Not seen:** his S22; the bytes inside the browser's worker.*
 5. [ ] **decided (Q-602 (a)).** The composers ask the door: the C reads on current pages in Q-602's reach
    (under (a) 25 less the old Piano's `readDayPlans`, `readPlanInput`) build requests instead of
    calling F reads; a frame read twice on one page is read once (the floors' cut: Oggi's week).

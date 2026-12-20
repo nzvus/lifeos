@@ -26,7 +26,13 @@ import {
   trainingSets,
 } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
-import { DEFAULT_ROLE_BOUNDS, type RoleBounds, type UserKindRow } from "../kinds";
+import {
+  DEFAULT_ROLE_BOUNDS,
+  kindRegistry,
+  type KindRegistry,
+  type RoleBounds,
+  type UserKindRow,
+} from "../kinds";
 import { weightsOf, type WeightBook } from "../account/weights";
 import { useRuleOf, type UseRule } from "../catalog/disused";
 import { rackOf } from "../account/rack";
@@ -175,8 +181,16 @@ export type Also = {
 };
 
 /**
+ * The types a place draws of its days, chosen from his registry (Q-613 (a): the water box's
+ * water, sessions and every state): the days then hold only the voci of those types the day
+ * whole shows as its own (`composeDay`'s roots, each whole), never one inside another voce.
+ */
+export type Only = (registry: KindRegistry) => readonly string[];
+
+/**
  * `readDays`, and in the same statement the entries `also` names, whole (slice 4: the water
- * box's sleep pieces from before its week). A row of both is in both.
+ * box's sleep pieces from before its week). A row of both is in both. With `only`, his kinds
+ * are read first (they say the types), then the days of those types.
  */
 export async function readDaysAnd(
   db: Db,
@@ -185,17 +199,20 @@ export async function readDaysAnd(
   to: IsoDate,
   known?: ClockRead,
   also?: Also,
+  only?: Only,
 ): Promise<{ days: DayRows[]; also: EntryRow[] }> {
+  const kinds = only ? await readUserKinds(db, owner) : null;
+  const types = only && kinds ? only(kindRegistry(kinds)) : "all";
   // Every live entry of the days whole, with what hangs from it, in one statement (PAT-114,
   // slice 3d): live as before — not in the trash, nor its parent (a session's exercises).
   const [{ clock, roleBounds, timing }, { entries: rows }, userKinds] = await Promise.all(
     [
       known ?? readClock(db, owner),
       entryRows(db, owner, {
-        types: "all",
+        types,
         frame: { from, to },
         fields: [],
-        columns: ["whole"],
+        columns: only ? ["whole", "shown"] : ["whole"],
         ...(also
           ? {
               also: {
@@ -206,7 +223,7 @@ export async function readDaysAnd(
             }
           : {}),
       }),
-      readUserKinds(db, owner),
+      kinds ?? readUserKinds(db, owner),
     ],
   );
   const read = rows.map((r) => r.whole);
@@ -221,9 +238,18 @@ export async function readDaysAnd(
             e.day <= also.to,
         )
     : [];
-  const whole = also
-    ? read.filter((w) => w.entry.day >= from && w.entry.day <= to)
-    : read;
+  // shortcut: `also`'s types must be among `only`'s (the box's sleep pieces are states), else
+  // its rows inside the days would be drawn; a caller with others filters them by kind too
+  const shown = new Set(
+    only ? rows.flatMap((r) => (r.shown ? [r.whole.entry.id] : [])) : [],
+  );
+  const whole =
+    also || only
+      ? read.filter(
+          (w) =>
+            w.entry.day >= from && w.entry.day <= to && (!only || shown.has(w.entry.id)),
+        )
+      : read;
   return {
     days: await daysOf(
       db,
