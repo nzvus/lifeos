@@ -856,8 +856,15 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    *20 Dec, run 24: `reads.mjs` counted (F on current pages 21, 13 hand-made: the target «→ 0» not met,
    each row's gap in proposal.md's floors table — 10 his choice, 3 open); the floors' «Now» and «Gap»
    written; the delta merged (PAT-114 into patterns.md §2, MOD-56, DT-12, FD-41, each «Today» counted
-   again); items 3 and the second 6 ticked. Left: the whole replay's compare (running), item 4 (his
-   S22), then the archive and `retro`.*
+   again); items 3 and the second 6 ticked. **The whole replay** (`LIFEOS/review/2026-12-20/read-door/step7/`,
+   5.000 pages, 0 failed, 0 unsettled) against slice 1's `full-main`: 4.276 equal with the action ids
+   masked (`compare-masked.txt`), the export apart only in `timings`; the 724 apart (`classify.py`):
+   341 in the markup only (the week strip's voti and bars), 383 by numbers only — a day's kcal and
+   grams, its target, voti ±1, «106 → 95 kcal: vanno ai giorni con sessione» — the moves Q-609 (a)
+   wrote down. On the sample, 116 of 116 pages equal Q-609's own sample (`slice3/q609-sample`), and
+   its 35 moved are the same 35: after Q-609 nothing on the sample moved. Not proven page by page:
+   the 608 apart outside the sample (by their kind only). Left: item 4 (his S22), then the archive
+   and `retro`.*
 
 The plan itself (19 Dec, «ap», this run): the reading list, the premises counted in the code and on
 his 18 Dec export, the inventory (`scripts/reads.mjs`, `inventory.tsv`), the floors table, Q-601…Q-603
