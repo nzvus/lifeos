@@ -522,7 +522,7 @@ async function seedEdges(db: Db, who: Owner, exercises: string[], routines: stri
         endedAt: new Date(t0(day) + p * 180_000 + 45_000),
       });
   };
-  const [panca, squat, , , trazioni] = exercises as [
+  const [bench, squat, , , trazioni] = exercises as [
     string,
     string,
     string,
@@ -533,39 +533,39 @@ async function seedEdges(db: Db, who: Owner, exercises: string[], routines: stri
   for (const day of [EDGE, addDays(EDGE, -1)])
     for (let k = 0; k < 2; k++) {
       const s = await session(day, "done");
-      await child(s, day, panca, { position: 0 });
+      await child(s, day, bench, { position: 0 });
       await child(s, day, squat, { position: 1 });
     }
   // one at the day −120 (A's first day, not B's) and one a day before it (neither)
   for (const day of [addDays(EDGE, -HISTORY_DAYS), addDays(EDGE, -HISTORY_DAYS - 1)]) {
     const s = await session(day, "done");
-    await child(s, day, panca);
+    await child(s, day, bench);
   }
   // a child on another day than its session, before and after it
   {
     const s = await session(addDays(EDGE, -10), "done");
     await child(s, addDays(EDGE, -11), squat);
     await child(s, addDays(EDGE, -10), squat); // so its day's A meets it only through `except`
-    await child(s, addDays(EDGE, -9), panca);
+    await child(s, addDays(EDGE, -9), bench);
     await child(s, addDays(EDGE, -10), trazioni);
   }
   // a skipped exercise that holds sets
   {
     const s = await session(addDays(EDGE, -3), "done");
-    await child(s, addDays(EDGE, -3), panca, { status: "skipped" });
+    await child(s, addDays(EDGE, -3), bench, { status: "skipped" });
     await child(s, addDays(EDGE, -3), squat);
   }
   // added at the same instant, no place: the order by id
   {
     const s = await session(addDays(EDGE, -2), "done");
     const at = new Date(t0(addDays(EDGE, -2)));
-    for (const x of [panca, squat, trazioni])
+    for (const x of [bench, squat, trazioni])
       await child(s, addDays(EDGE, -2), x, { createdAt: at });
   }
   // in progress on the day (begun, not ended): no B
   {
     const s = await session(addDays(EDGE, 1), "planned", false);
-    await child(s, addDays(EDGE, 1), panca, { position: 0 });
+    await child(s, addDays(EDGE, 1), bench, { position: 0 });
   }
   return ids;
 }
