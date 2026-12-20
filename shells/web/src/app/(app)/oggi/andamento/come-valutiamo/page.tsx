@@ -15,9 +15,9 @@ import { Box, F, PageHeader, type BoxEntry } from "@lifeos/kit";
 import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
-import { dayMinute, loadDays, type Day } from "@lifeos/core/day";
+import { dayMinute, loadDaysAnd, type Day } from "@lifeos/core/day";
 import { addDays, logicalDay } from "@lifeos/core/engines/time";
-import { readGoals, readNumbers, readSpans, SLEEP_KINDS } from "@lifeos/core/goals";
+import { readGoals, readNumbers, SLEEP_KINDS, spansOf } from "@lifeos/core/goals";
 import {
   nightOf,
   sleepOfDay,
@@ -227,16 +227,30 @@ async function latestSubject(model: string): Promise<BoxEntry | null> {
   const known = await ownerClock();
   const today = logicalDay(new Date(), known.clock);
   const from = addDays(today, -6);
-  const [days, weighings, goals, nights] = await Promise.all([
-    loadDays(db, owner, from, today, known),
+  // the sleep pieces ride on the week's one request (`also`, as `readWaterWeek`; read-door 5d)
+  const [read, weighings, goals] = await Promise.all([
+    loadDaysAnd(
+      db,
+      owner,
+      from,
+      today,
+      known,
+      of.nights
+        ? {
+            types: SLEEP_KINDS,
+            from: addDays(from, -8),
+            to: addDays(today, 1),
+            status: ["done"],
+          }
+        : undefined,
+    ),
     of.weighings
       ? readNumbers(db, owner, "weigh_in", "weightKg", addDays(from, -27), today)
       : Promise.resolve([]),
     of.weighings ? readGoals(db, owner, today) : Promise.resolve([]),
-    of.nights
-      ? readSpans(db, owner, SLEEP_KINDS, addDays(from, -8), addDays(today, 1))
-      : Promise.resolve([]),
   ]);
+  const { days } = read;
+  const nights = spansOf(read.also);
   const series = weighings
     .map((w) => ({ day: w.day, kg: w.n }))
     .sort((a, b) => a.day.localeCompare(b.day));

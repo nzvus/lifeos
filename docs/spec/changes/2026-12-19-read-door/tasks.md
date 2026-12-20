@@ -580,6 +580,43 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    (F 27 → 28), `readEntryGrown` composes it, not `readNumbers`. **Not seen:** Neon's ms (one trip
    less on a week's first Elenco visit, one or two on each Oggi visit with two or three grown
    boxes); the page's ms and KB over HTTP.*
+   *5d built 20 Dec (an Opus worker): measured first on a copy of `slice5c/pglite-5c` (his 18 Dec
+   export, the committed migrations applied first; `LIFEOS/review/2026-12-20/read-door/slice5d/
+   measure-5d.test.ts.txt` → `5d.json`; the old bodies whole (977540db) against the new, median of
+   20; 18 Dec · 14 Dec · 20 Nov). **Built:** «Con quali dati» asks `readQualityKinds`
+   (`quality/read.ts`: one `entryRows` for the four kinds, the fields' union read only for the
+   kinds that ask one — `for` — `kind` among the columns, each ask's rows filtered back and read by
+   `qualityEntriesOf`, `readQualityEntries`' pure half; no ask, no read); `readQualityEntries` left
+   with no caller, its test with it, to step 10. The subject's week and its sleep pieces in one
+   request: `loadDaysAnd` (`day/index.ts`, `readDaysAnd` with `also`, as `readWaterWeek`;
+   `loadDays` now its days) and `spansOf` (`goals/read.ts`, `readSpans`' pure half, also
+   `readWaterWeek`'s, so the shape is written once, PRD-53). Measured, old → new: the four 4 → 1
+   statement, 1,10× the bytes (the `kind` column), −1,48 … −1,81 ms; the sleep model's week and
+   pieces 5 → 4, 1,00–1,01×, −0,38 … −0,70 ms; the days alone (the other models) the same, 1,00×,
+   −0,08 … +0,10 ms; 9 of 9 answers equal. Nothing held (Q-606 (a), Q-607 (a)). The page's
+   statements, empty account, per model (the reads test's harness, old by `git stash`): food 5 → 2,
+   weighing 9 → 6, sleep 8 → 4, water 7 → 4. `equal-5d.db.test.ts` (`features/day/`: it needs
+   `sleepOfDay`): the old bodies whole (`readQualityEntries`, `loadDays`, `readSpans`), 60 argument
+   sets × two people (`seedEntries`, `seedTraining`, and what the seed does not write: a type of his
+   own, children of a meal or a night — some of a voce in the trash — a weigh-in with only its
+   waist, steps and weigh-ins holding each other's field, ties at one minute), `toEqual`
+   unsorted, one statement for any asks (none for none), his rows only (counted from the tables);
+   the callers by order compared: E9's `quality` (sorted by day and minute, a tie kept in the
+   read's order; 24 ties met), `dayOf`'s `.find`, the subject's `[...days].reverse()` with
+   `sleepOfDay` on each day (545 nights met); the page's four asks on 20 sets, a kind asked twice on
+   16, the sleep pieces on 76, the days alone on 40; `readSpans` against its old body on 60 frames.
+   Broken in turn (`5d-breaks.txt`): red 16 of 16 — the kind filter, the fields' union, `for`,
+   `top`, done only, the `kind` column, the empty early answer, the asks' order, the frame's end,
+   an estimate, a voce without its field, `also` not handed on, the registry, the days' order, a
+   piece without its end, the pieces' order. `reads-baseline.json`: come-valutiamo 5 → 2 (as
+   planned). The replay sample on the branch (`slice5d/5d-sample`, 122 s) against
+   `slice5c/5c-sample`: 116 of 117 equal, the export apart only in `timings` (946 → 968 rows); the
+   sample holds 6 Come valutiamo pages (each model with a subject). `inventory.tsv`:
+   `readQualityKinds` a new F read (F 28 → 29), `readQualityEntries` with no caller. **Not seen:**
+   Neon's ms (three trips less on every Come valutiamo visit, four with the sleep model); the
+   page's ms and KB over HTTP. **Left:** the weigh-in model still reads its weigh-ins and goals
+   apart (riding the week's `also` brings whole rows, ≈ 5× the bytes by 5b's count on Oggi, not
+   counted here: not built, Q-606 (a)).*
 6. [ ] **decided (the rethink's «backlog through the path» 4; W-180, W-181, W-154, W-133).** The
    backlog's reads as requests, drawn nowhere (their screens are step 8's): the micros' mean over a
    period with coverage (W-181, FD-41; micros read from the cibo on each view, memory

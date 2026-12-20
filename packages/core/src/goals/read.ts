@@ -226,6 +226,14 @@ export async function readSpans(
     only: { status: ["done"] },
     columns: ["day", "startAt", "endAt"],
   });
+  return spansOf(rows);
+}
+
+/** `readSpans`' answer from rows read elsewhere (a day read's `also`, read-door 4 and 5d):
+ * those with both ends, in their order (the door's day · start · id). Pure. */
+export function spansOf(
+  rows: readonly { day: IsoDate; startAt: Date | null; endAt: Date | null }[],
+): { day: IsoDate; start: Date; end: Date }[] {
   return rows.flatMap((r) =>
     r.startAt && r.endAt ? [{ day: r.day, start: r.startAt, end: r.endAt }] : [],
   );

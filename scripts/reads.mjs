@@ -373,6 +373,10 @@ const GROUP = {
   readDayPlans: ["C", "readCycles + readSessionKeys → the old Piano · days from…to"],
   readSessionKeys: ["F", "session · routine and exercises · since a day"],
   readQualityEntries: ["F", "one type · one field (or none) · days from…to (coverage)"],
+  readQualityKinds: [
+    "F",
+    "several types · one field (or none) each · days from…to (coverage), one request",
+  ],
   readLoad: ["N", "the sync's snapshot of every row (DT-66), not a view's read"],
   readHeld: [
     "N",

@@ -9,7 +9,7 @@
  */
 import type { Db } from "../db/db";
 import { addDays, isoWeekday, type IsoDate } from "../engines/time";
-import { SLEEP_KINDS } from "../goals/read";
+import { SLEEP_KINDS, spansOf } from "../goals/read";
 import type { Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
 import { readClock, readDaysAnd, type Only } from "./read";
@@ -59,11 +59,7 @@ export async function readWaterWeek(
   return {
     days: read.days.map((rows) => composeDay(rows, registry)),
     // as `readSpans`: the done pieces with both ends, by day, start, id
-    nights: read.also.flatMap((e) =>
-      e.startAt && e.endAt
-        ? [{ day: e.day as IsoDate, start: e.startAt, end: e.endAt }]
-        : [],
-    ),
+    nights: spansOf(read.also),
     clock: k.clock,
     weights: k.weights,
     sex: k.sex,
