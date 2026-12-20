@@ -657,6 +657,19 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    on his 18 Dec, 3 on an empty account); a gym day's `readTrainingHistory` 3× (6 statements each) and
    `readExercises` 2× (2 each), inside kept pieces; the pages that are not current (the meal and voce pages,
    the add's pages, Andamento) still read the settings again, the argument there for them.*
+   *Merge of 5d and 5e, 20 Dec (b9c0372c; a worker): the merged sample's 114 of 117 was the replay's
+   timing, not the merge. The two pages (`/oggi/2026-12-16`, `/cibo/2026-10-21`) differed only by the
+   band's `dim` (8 → 0, 6 → 0), every other byte equal, the 5 `data-part` boxes the same. `dim` is a
+   client effect: `PartsBand` starts with `lit` null (`packages/kit/src/PartsBand.tsx:38`, the server's
+   HTML has no `dim`) and sets it in `useEffect` (`:39–57`); a page saved before that effect ran has
+   none. Seen on the same build (c9e61134's code): 2 of 9 small runs (`merged/fix/run1`–`run9`, the
+   first runs after a build) saved `/oggi/2026-12-16` with 0, the other 7 with 8; a probe reading what
+   `pick()` saw, 26 loads, always 8. The same symptom was met in acqua-local 8a («a client effect drew
+   differently in the before run», 2 Oggi pages there, equal on a fresh run). The whole sample on the
+   merged tree again: `merged/again1` (built) and `again2`: 116 of 117 each against `slice5d/5d-sample`,
+   the export apart only in `timings`. No code changed, so no test (nothing turns red on c9e61134);
+   the reads and `reads-baseline.json` as merged. **Gap, open:** the replay saves a page at
+   `networkidle`, which does not wait for client effects (Q-nn draft in the worker's report).*
 6. [ ] **decided (the rethink's «backlog through the path» 4; W-180, W-181, W-154, W-133).** The
    backlog's reads as requests, drawn nowhere (their screens are step 8's): the micros' mean over a
    period with coverage (W-181, FD-41; micros read from the cibo on each view, memory
