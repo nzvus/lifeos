@@ -1,0 +1,15 @@
+import { chromium } from "playwright";
+const B = "http://localhost:3211", email = process.argv[2];
+const b = await chromium.launch();
+const ctx = await b.newContext({ viewport: { width: 360, height: 705 }, hasTouch: true });
+const p = await ctx.newPage();
+await ctx.request.post(B + "/api/auth/sign-in/email", { data: { email, password: "probe-local-1234" }, headers: { Origin: B } });
+await p.goto(B + "/oggi/2026-12-12", { waitUntil: "networkidle" });
+const t0 = Date.now();
+p.on("request", (q) => q.headers()["rsc"] && console.log("req", Date.now() - t0, q.url()));
+p.on("response", (r) => r.request().headers()["rsc"] && console.log("res", Date.now() - t0));
+p.on("requestfinished", async (q) => q.headers()["rsc"] && console.log("fin", Date.now() - t0, (await q.sizes()).responseBodySize));
+p.on("requestfailed", (q) => q.headers()["rsc"] && console.log("failed", Date.now() - t0, q.failure()?.errorText));
+await p.locator('.k-dn [aria-label^="venerdì 11"]').first().click();
+await p.waitForTimeout(20000);
+await b.close();

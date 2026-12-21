@@ -1,0 +1,21 @@
+// DT-64: a phone-like session (touch), then the page hidden: the rows its beacon wrote
+import { chromium } from "playwright";
+const B = "http://localhost:3211", email = process.argv[2];
+const b = await chromium.launch();
+const ctx = await b.newContext({ viewport: { width: 360, height: 705 }, hasTouch: true, isMobile: true });
+const p = await ctx.newPage();
+await ctx.request.post(B + "/api/auth/sign-in/email", { data: { email, password: "probe-local-1234" }, headers: { Origin: B } });
+p.on("pageerror", (e) => console.log("PAGEERROR", e.message));
+await p.goto(B + "/oggi/2026-12-12", { waitUntil: "networkidle" });
+await p.locator('.k-dn [aria-label^="venerdì 11"]').first().click();
+await p.waitForURL(/2026-12-11/); await p.waitForTimeout(2500);
+await p.locator('.k-dn [aria-label^="sabato 12"]').first().click();
+await p.waitForURL(/2026-12-12/); await p.waitForTimeout(2500);
+await p.locator('[aria-label^="Acqua "][aria-label$="aprire"]').first().click();
+await p.locator('[aria-label="Aggiungi 250 ml"]').first().click();
+await p.waitForTimeout(3000);
+await p.locator('[aria-label="Togli 250 ml"], [aria-label^="Togli"]').first().click().catch(() => console.log("no undo button"));
+await p.waitForTimeout(3000);
+await p.close({ runBeforeUnload: true });
+await new Promise((r) => setTimeout(r, 2000));
+await b.close();

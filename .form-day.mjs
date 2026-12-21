@@ -1,0 +1,18 @@
+import { chromium } from "playwright";
+const B = "http://localhost:3211", email = process.argv[2];
+const b = await chromium.launch();
+const ctx = await b.newContext({ viewport: { width: 360, height: 705 }, hasTouch: true });
+const p = await ctx.newPage();
+await ctx.request.post(B + "/api/auth/sign-in/email", { data: { email, password: "probe-local-1234" }, headers: { Origin: B } });
+await p.goto(B + "/oggi/2026-12-12", { waitUntil: "networkidle" });
+await p.locator('.k-dn [aria-label^="venerdì 11"]').first().click();
+await p.waitForURL(/2026-12-11/); await p.waitForTimeout(1500);
+await p.locator('button:has-text("Aggiungi"), [aria-label="Aggiungi"]').first().click();
+await p.locator("input").first().fill("misure");
+await p.waitForTimeout(600);
+const hit = p.locator("button,[role=button]").filter({ hasText: /Misure/i }).first();
+console.log("found:", await hit.count());
+await hit.click();
+await p.waitForTimeout(3000);
+console.log("url:", new URL(p.url()).pathname + new URL(p.url()).search);
+await b.close();
