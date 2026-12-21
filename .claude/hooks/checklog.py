@@ -13,6 +13,7 @@ Besides alarms, so a silent check and a block answered with words can be counted
 calls `followed(check, key, data)` at the next stop: a tool call since its block is «work», none is «words».
 `records(path)` and `blocks(record)` are the one reader of a transcript for every hook.
 `sections(text)` is the one reader of the lines under each `## ` heading (P-108).
+`fleet_home()` is where fleet's checkout belongs, for every hook (P-108: dotfiles' `fleet-path`, the one reader).
 
 Log: ~/.local/state/fleet/checks-<host>.jsonl, one file per machine (never synced: two writers, one file).
 Never raises: a check must not break because its log could not be written.
@@ -22,9 +23,12 @@ import datetime
 import hashlib
 import json
 import os
+import functools
 import re
 import pathlib
+import shutil
 import socket
+import subprocess
 import tomllib
 
 LOG = pathlib.Path(os.environ.get("FLEET_CHECKLOG")
@@ -39,6 +43,23 @@ def _repo() -> str:
         return tomllib.loads((root / ".claude/fleet.toml").read_text(encoding="utf-8")).get("repo") or root.name
     except (OSError, ValueError):
         return root.name
+
+
+@functools.cache
+def fleet_home() -> pathlib.Path:
+    """Where fleet's checkout belongs on this computer, there or not (P-108: one reader of fleet's folder).
+    Asks dotfiles' `fleet-path --home` (it reads FLEET_HOME) when it is on PATH; else, or when it fails, the
+    default it uses too. A hook that reads fleet checks the path itself: fleet may be absent."""
+    exe = shutil.which("fleet-path")
+    if exe:
+        try:
+            r = subprocess.run([exe, "--home"], capture_output=True, text=True, timeout=5)
+            if r.returncode == 0 and r.stdout.strip():
+                return pathlib.Path(r.stdout.strip()).expanduser()
+        except (OSError, subprocess.SubprocessError):
+            pass
+    # shortcut: the default is written here too, for a computer without dotfiles (CI, a cloud session)
+    return pathlib.Path.home() / "Projects/fleet"
 
 
 def _add(row: dict, unless: str = "") -> None:
@@ -64,12 +85,28 @@ def alarm(check: str, key: str, text: str, repo: str | None = None) -> str:
     return aid
 
 
+RUNS_DAYS = 90  # `fleet.py checks --report`'s window: older run lines are dropped
+
+
 def ran(check: str) -> None:
-    """One line per run (day, check, repo), so `checks --report` can say how often a check ran and stayed silent."""
+    """One line per run (day, check, repo), so `checks --report` can say how often a check ran and stayed silent.
+    The log keeps RUNS_DAYS: when its first line is older, the old lines go (read one line a run; the rewrite at most
+    once a day). Moved here from dotfiles' claude-chain-check (fleet inbox 21 Dec: two lines a Bash call, ~29 MB a
+    quarter). shortcut: a line another hook appends during the rewrite can be lost, once a day at most."""
     try:
         LOG.parent.mkdir(parents=True, exist_ok=True)
-        with LOG.with_name(LOG.name.replace("checks-", "runs-").replace(".jsonl", ".tsv")).open("a", encoding="utf-8") as f:
-            f.write(f"{datetime.date.today().isoformat()}\t{check}\t{_repo()}\n")
+        runs = LOG.with_name(LOG.name.replace("checks-", "runs-").replace(".jsonl", ".tsv"))
+        today = datetime.date.today()
+        with runs.open("a", encoding="utf-8") as f:
+            f.write(f"{today.isoformat()}\t{check}\t{_repo()}\n")
+        cut = (today - datetime.timedelta(days=RUNS_DAYS)).isoformat()
+        with runs.open(encoding="utf-8") as f:
+            if f.readline()[:10] >= cut:
+                return
+        lines = runs.read_text(encoding="utf-8").splitlines(keepends=True)
+        tmp = runs.with_name(runs.name + ".tmp")
+        tmp.write_text("".join(l for l in lines if l[:10] >= cut), encoding="utf-8")
+        tmp.replace(runs)
     except OSError:
         pass
 
