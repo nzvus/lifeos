@@ -22,10 +22,11 @@ What is open:
    export), all of it read, a plan in the proposal quoting it — before any code.
 2. **The jobs**, in this order: a red CI or an open PR's review first; then his newest words
    (the last § of the proposal, the Syncthing inbox through `/triage`); then the open change's
-   tasks; then the backlog's «Ready, in order»; then the handoff's named gaps. Stop only at
-   **5 jobs**, a failed check (Claude runs each job's own checks; one retry with the error
-   message, then stop the run; fleet P-034) or an empty queue (named gaps are not empty; his 27 Nov «ap i
-   said») — or, the one early end, when all of memory say-when-to-change-chat's «yes» holds
+   tasks; then the backlog's «Ready, in order»; then the handoff's named gaps. No fixed job cap
+   (his 21 Dec: «dovremmo pulire chat quando non ne vale piu la pena, e avere un cap fisso non ha
+   senso»; fleet P-034). Stop only at a failed check (Claude runs each job's own checks; one retry
+   with the error message, then stop the run) or an empty queue (named gaps are not empty; his 27 Nov
+   «ap i said») — or, the one early end, when all of memory say-when-to-change-chat's «yes» holds
    for this chat (all pushed, this chat slipped or read a whole reading list itself; a job that
    opens a new topic goes to a worker, step 3, and no longer ends the run alone): then the report says «Change chat now: yes, because…», the next reading list
    is in the handoff and his next step is «new chat, write `ap`». Before each job: is its page
