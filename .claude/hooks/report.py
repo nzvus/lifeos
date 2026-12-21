@@ -6,10 +6,10 @@ script settings.json runs, `watch` and the files of `[features]` but its backlog
 memory folder; RULES_LOG.md is read by /compare anyway, so it needs no line. The same list as fleet.py `watched`.
 When one changed since the last stop and fleet's inbox got no line from this repo (`repo` in .claude/fleet.toml),
 the hook stops Claude once with the command to write it. Never twice for the same changes; silent otherwise.
-Not counted (/tune-rules 21 Dec 2a, 14 of 17 dotfiles blocks): a file byte-equal to fleet's master of the same
+Counted: only a file this session's tool calls name (/tune-rules 21 Dec 3a). Not counted (/tune-rules 21 Dec 2a, 14 of 17 dotfiles blocks): a file byte-equal to fleet's master of the same
 name (fleet rolled it out), another repo's memory carried in `dot_claude/private_projects/` (its own hook reports it),
 and a file a pull or a `merge fleet/P-NNN` brought since the last stop, unchanged since (the reflog says so).
-State: ~/.cache/fleet/report/<repo>.json (outside the repo; `FLEET_REPORT_STATE` names another folder, for a trial). Fleet's `review` stays the net for a missed line.
+State: ~/.cache/fleet/report/<repo>.json (outside the repo; `FLEET_REPORT_STATE` names another folder; a run in a rollout's worktree uses ~/.cache/fleet/trial/report, P-118). Fleet's `review` stays the net for a missed line.
 Master copy: fleet features/hooks/report.py. Every repo's copy is identical (`fleet.py conform`).
 """
 import hashlib
@@ -22,7 +22,7 @@ import time
 import tomllib
 from pathlib import Path
 
-from checklog import alarm, fleet_home, followed, ran  # each run, block and what followed it is logged (P-094)
+from checklog import TRIAL, alarm, blocks, fleet_home, followed, ran, records, trial  # each run, block and what followed it is logged (P-094)
 
 WATCH = ["CLAUDE.md", "RULES_LOG.md", ".claude/**/*", "dot_claude/**/*", "scripts/hooks/**/*", "tools/hooks/**/*",
          "scripts/check.py"]
@@ -82,6 +82,18 @@ def brought(root: Path, since: float) -> set[str]:
     return out
 
 
+def named(transcript: str) -> str | None:
+    """Every tool input of this session as one text (an Edit's or Write's path, a Bash command, a script it wrote),
+    so a changed file counts only when this session named it (/tune-rules 21 Dec 3a: 5 of 5 words-only replies read
+    «not this session's»: another session, a sync, an agent's worktree). None when there is no transcript.
+    shortcut: a file reached only by a glob (`sed -i *.md`) is not named, so not reported; upgrade if one is missed."""
+    recs = records(transcript) if transcript else []
+    if not recs:
+        return None
+    return "\n".join(json.dumps(b.get("input", {}), ensure_ascii=False)
+                     for d in recs if d.get("type") == "assistant" for b in blocks(d) if b.get("type") == "tool_use")
+
+
 def line_repo(line: str) -> str:
     """The repo an inbox line comes from: `- [host] lifeos: …`, `[from a lifeos session, …]`, or a Done line's quote."""
     s = line.strip().removeprefix("- ")
@@ -132,7 +144,7 @@ def main() -> None:
         inbox = tomllib.loads(fleet_conf.read_text(encoding="utf-8")).get("inbox", inbox)
     inbox_p = Path(inbox).expanduser()
     lines = sum(1 for l in inbox_p.read_text(encoding="utf-8").splitlines() if line_repo(l) == repo) if inbox_p.is_file() else 0
-    state_p = Path(os.environ.get("FLEET_REPORT_STATE") or HOME / ".cache/fleet/report") / f"{repo}.json"
+    state_p = Path(os.environ.get("FLEET_REPORT_STATE") or (TRIAL / "report" if trial() else HOME / ".cache/fleet/report")) / f"{repo}.json"
     now = watched(root, conf)
     old = json.loads(state_p.read_text()) if state_p.is_file() else None
 
@@ -147,6 +159,9 @@ def main() -> None:
                      and not skipped(p))  # an old baseline may hold a worktree's files
     pulled = brought(root, old["at"]) if changed and old.get("at") else set()
     changed = [p for p in changed if not (master_copy(p, now.get(p, "")) or other_memory(p, root) or p in pulled)]
+    mine = named(event.get("transcript_path") or "")
+    if mine is not None:  # no transcript: every change counts, as before
+        changed = [p for p in changed if p in mine]
     if not changed or lines > old.get("lines", 0):
         return save()
     key = hashlib.sha256(json.dumps([changed, [now.get(p) for p in changed]]).encode()).hexdigest()[:12]

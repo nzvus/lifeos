@@ -15,7 +15,8 @@ calls `followed(check, key, data)` at the next stop: a tool call since its block
 `sections(text)` is the one reader of the lines under each `## ` heading (P-108).
 `fleet_home()` is where fleet's checkout belongs, for every hook (P-108: dotfiles' `fleet-path`, the one reader).
 
-Log: ~/.local/state/fleet/checks-<host>.jsonl, one file per machine (never synced: two writers, one file).
+Log: ~/.local/state/fleet/checks-<host>.jsonl, one file per machine (never synced: two writers, one file);
+~/.cache/fleet/trial/ for a run in a rollout's worktree (`trial()`, P-118).
 Never raises: a check must not break because its log could not be written.
 Master copy: fleet features/hooks/checklog.py; every repo's copy is identical (`fleet.py conform`).
 """
@@ -31,8 +32,27 @@ import socket
 import subprocess
 import tomllib
 
+WORKTREES = pathlib.Path("~/.cache/fleet/worktrees").expanduser()  # where `/rollout` tries a change (its step 2)
+TRIAL = pathlib.Path("~/.cache/fleet/trial").expanduser()
+
+
+def trial() -> bool:
+    """A run in a rollout's worktree is a trial: its alarms, runs, inputs and report state go to TRIAL, never to
+    the real ledger (fleet P-118: 7 alarms of /rollout P-108, a report state of 19 Dec, 2 runs of /rollout P-034).
+    The cwd or CLAUDE_PROJECT_DIR, each resolved: a fleet session's hook may have the variable on fleet's checkout."""
+    base = WORKTREES.resolve()
+    for p in (os.getcwd(), os.environ.get("CLAUDE_PROJECT_DIR")):
+        try:
+            if p and pathlib.Path(p).expanduser().resolve().is_relative_to(base):
+                return True
+        except OSError:
+            pass
+    return False
+
+
 LOG = pathlib.Path(os.environ.get("FLEET_CHECKLOG")
-                   or pathlib.Path("~/.local/state/fleet").expanduser() / f"checks-{socket.gethostname()}.jsonl")
+                   or (TRIAL if trial() else pathlib.Path("~/.local/state/fleet").expanduser())
+                   / f"checks-{socket.gethostname()}.jsonl")
 
 
 def _repo() -> str:
@@ -193,7 +213,8 @@ def followed(check: str, key: str, data: dict) -> None:
     _add({"followed": tag[7:-1], "how": "work" if work else "words", "at": stamp}, unless=f'"at": "{stamp}"' if stamp else "")
 
 
-INPUTS = pathlib.Path(os.environ.get("FLEET_INPUTS") or pathlib.Path("~/.local/state/fleet/inputs").expanduser())
+INPUTS = pathlib.Path(os.environ.get("FLEET_INPUTS")
+                      or (TRIAL / "inputs" if trial() else pathlib.Path("~/.local/state/fleet/inputs").expanduser()))
 
 
 def record(hook: str, data: dict, seen: dict | None = None) -> None:
