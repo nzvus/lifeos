@@ -18,18 +18,26 @@ Fails (exit 1) on:
     look at is not put there: Done, as «not seen»); a «Needs your answer» or «Waiting for you» section
     (gone, P-106: one «Needs you» since lifeos Q-599 (a));
   - a line of the inbox's Done whose words are now in another section than it says;
+  - an open inbox line whose ids, among this backlog's, are all under Done (a folder backlog: `status: done`):
+    its job landed and the line did not move (P-116); an id the backlog does not hold is not counted;
   - a closed entry («Decided by Claude», «Proposed differently», «Done») older than the repo's
     `archive_days` (.claude/fleet.toml; none = 7) still in the backlog: `--archive` moves each,
     word for word, to the same section of BACKLOG_ARCHIVE.md beside it (newest on top);
     an entry with `Review: <date>` and no `Reviewed <date>: …` line stays, and is named as
     due once its date has passed (a note, not a fault; fleet P-088);
+  - an open item (Needs you, Ready, Later) over CAP words, counted outside «…»: the user's quoted words never
+    count (fleet P-115 step 1; CAP and how it was counted: fleet features/backlog.md);
+  - an open item with more than one history line (a sub-line that starts with its day, or with a word of what was
+    done and its day, «Built 2026-12-14», «**Sweep 13 Dec:**»; or a `Was:` line): `--archive` moves
+    all but the newest, word for word, to «History of open items» in BACKLOG_ARCHIVE.md; the item keeps its need, its
+    labels, the newest line and one `History:` line that says where they went (fleet P-115 step 2);
   - a note, not a fault: a Ready item whose lines have not changed in git for 14 days (a reworded
     `**Left:**` passes the words above, not this: do it, move it to «Later», or say why; P-106);
   - with `archive_handoff = true` in .claude/fleet.toml: a section of HANDOFF.md older than
     that, which the same `--archive` moves, word for word, to HANDOFF_ARCHIVE.md.
 An item marked `**Parked D Mon**` where it stands is set aside (features/backlog.md, P-065): the Ready and
 Waiting checks skip it (P-071; cse-vault's report, 14 Dec: a parked mark in place faulted under Waiting).
-A folder backlog (fleet's patterns/) has no sections: only the handoff part runs (P-106 decision 3).
+A folder backlog (fleet's patterns/) has no sections: only the handoff part and the open inbox lines run (P-106 decision 3, P-116).
 Why (the user to dotfiles, where this was first built): 10 Dec «non le togli mai dall'inbox,
 non vedi mai a che livello stai, cioè non aggiorni mai il backlog»; 11 Dec «devi smetterla di
 mettere tutto in Waiting for you»; 11 Dec «Ricordati di eliminare le cose da Il backlog perché
@@ -46,9 +54,9 @@ try:  # P-094: each run and alarm is logged, so silent runs and false alarms can
 except ImportError:  # no checklog beside it, or an older one: the note is still printed (`conform` names the gap)
     alarm = ran = lambda *_a, **_k: ""
 try:  # P-108: the one reader of a heading's lines; without it every count would be wrong, so stop, loud
-    from checklog import sections, waits_on, ITEM_ID
+    from checklog import fleet_home, sections, waits_on, ITEM_ID
 except ImportError:
-    sys.exit("backlog-check: no checklog.py with sections() beside it (copy fleet features/hooks/checklog.py; "
+    sys.exit("backlog-check: no checklog.py with sections() and fleet_home() beside it (copy fleet features/hooks/checklog.py; "
              "`fleet.py conform` names the gap)")
 ran("backlog-check")
 
@@ -57,7 +65,7 @@ if root is None:
     sys.exit("backlog-check: no .claude/fleet.toml above " + str(pathlib.Path(__file__).resolve()))
 conf = tomllib.loads((root / ".claude/fleet.toml").read_text(encoding="utf-8"))
 BACKLOG = root / conf.get("backlog", "BACKLOG.md")
-FOLDER = BACKLOG.is_dir()   # fleet's patterns/: no sections; only the handoff part runs (P-106 decision 3)
+FOLDER = BACKLOG.is_dir()   # fleet's patterns/: no sections; the handoff and the inbox's open lines (P-106 decision 3, P-116)
 ARCHIVE = BACKLOG.parent / "BACKLOG_ARCHIVE.md"
 HANDOFF = bool(conf.get("archive_handoff"))
 inbox = pathlib.Path(conf.get("inbox", "INBOX.md")).expanduser()
@@ -68,6 +76,29 @@ CLOSED = ["Decided by Claude", "Proposed differently", "Done"]
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 TODAY = datetime.date.today()
 PARKED = re.compile(r"\*\*Parked \d{1,2} (?:" + "|".join(MONTHS) + r")\*\*")   # set aside, not counted (P-065)
+OPEN = ("needs you", "ready", "later")   # who moves next: the user, Claude now, nobody yet (P-106)
+# shortcut: one cap for every repo, the 80th percentile of 101 open items in 4 repos on 2026-12-21 (fleet
+# features/backlog.md «Size cap»); set again at P-115's review from the items then
+CAP = 508
+# a history line (P-115 step 2), read from the four repos' open items on 21 Dec: an indented line that starts
+# with a day («**18 Dec, his «ap yc»:**» lifeos, «- 11 Dec, …» dotfiles, «- 2026-12-01 …»), or with a word of what
+# was done and then its day («Built 2026-12-14 (`ap`)» cse-vault, «**Sweep 13 Dec — stays:**» and «**Done (Claude,
+# 12 Dec):**» lifeos, «Tried 21 Dec» and «Session of 21 Dec» dotfiles), or a `Was:` line. What reads the need is
+# never one: «Read as», «Counted», «Found», «Rests on», «Study», «His words, 18 Dec», «You, 2026-12-17».
+# shortcut: a word list, not a grammar; a new progress word joins the list when a repo uses it
+DAY = r"(20\d\d-\d\d-\d\d|\d{1,2} (?:" + "|".join(MONTHS) + r")\b)"
+DONE_WORDS = r"(?:Built|Done|Sweep|Seen|Tried|Moved|Answered|Drawn|Session of|Clean trial|\(\d+\) done)\b"
+HIST = re.compile(r"^(\s+)(- )?(?:\*\*)?(?:" + DAY + "|" + DONE_WORDS + r"[^\n:]{0,30}?\b" + DAY + r"|Was:)")
+HISTORY = "History of open items"   # the archive's section: dotfiles' name for it since 20 Dec (its Q135), one name
+POINTER = re.compile(r"^\s+History: BACKLOG_ARCHIVE\.md «" + HISTORY + r"», moved \S+$")
+LABELS = ("**Left:**", "**Waits on:**", "**Answer:**", "**Yours:**", "Closes when")   # never moved
+
+
+def words(text):
+    """Words outside «…»: the user's quoted words never count (P-115, pre-mortem 2). A word holds a letter or digit."""
+    while (cut := re.sub(r"«[^«»]*»", " ", text)) != text:   # the innermost quote first, so «a «b» c» goes whole
+        text = cut
+    return sum(1 for w in text.split() if re.search(r"\w", w))
 
 
 def entry_date(first):
@@ -146,28 +177,34 @@ def old_entries(path):
     return lines, out
 
 
+def arch_text(arch):
+    return arch.read_text(encoding="utf-8") if arch.is_file() else (
+        "# Backlog archive\n\nClosed entries of `BACKLOG.md` older than %d days, word for word, newest on top "
+        "(`backlog-check --archive` moves them). Search here too: `grep Refused`, an old decision's undo.\n"
+        % KEEP_DAYS)
+
+
+def put(a, sec, block):
+    """The archive's text with `block` on top of its section `sec` (made at the end when missing)."""
+    head = "## " + sec
+    if ("\n" + head + "\n") in a:
+        return a.replace("\n" + head + "\n", "\n" + head + "\n" + block + "\n", 1)
+    return a.rstrip("\n") + "\n\n" + head + "\n" + block + "\n"
+
+
 def archive(path, arch):
     """Move the old closed entries to the archive, each under its section's name, newest on top."""
     lines, old = old_entries(path)
     if not old:
         print("backlog-check --archive: nothing older than", KEEP_DAYS, "days")
         return
-    a = arch.read_text(encoding="utf-8") if arch.is_file() else (
-        "# Backlog archive\n\nClosed entries of `BACKLOG.md` older than %d days, word for word, newest on top "
-        "(`backlog-check --archive` moves them). Search here too: `grep Refused`, an old decision's undo.\n"
-        % KEEP_DAYS)
+    a = arch_text(arch)
     moved = {}
     for sec, s0, s1 in old:
         moved.setdefault(sec, []).extend(lines[s0:s1])
     for sec in CLOSED:
-        if sec not in moved:
-            continue
-        head = "## " + sec
-        block = "\n".join(moved[sec])
-        if ("\n" + head + "\n") in a:
-            a = a.replace("\n" + head + "\n", "\n" + head + "\n" + block + "\n", 1)
-        else:
-            a = a.rstrip("\n") + "\n\n" + head + "\n" + block + "\n"
+        if sec in moved:
+            a = put(a, sec, "\n".join(moved[sec]))
     gone = set()
     for _, s0, s1 in old:
         gone.update(range(s0, s1))
@@ -177,6 +214,74 @@ def archive(path, arch):
     path.write_text("\n".join(kept), encoding="utf-8")
     print(f"backlog-check --archive: {len(old)} entries ({n_lines} lines) moved to {arch.name}: "
           + ", ".join(f"{s} {sum(1 for o in old if o[0] == s)}" for s in CLOSED if s in moved))
+
+
+def history(path):
+    """(lines, [(section, item's first line number, [(first, last + 1) of each history block to move])]): an open
+    item's history lines but the newest (by the latest past date it names; a tie, the one lower in the file), each with its
+    lines. A block that holds a label (`**Left:**`, …) stays: the item keeps them (P-115 step 2)."""
+    lines, out, section, start = path.read_text(encoding="utf-8").split("\n"), [], "", None
+
+    def close(end):
+        if start is None or section not in OPEN or PARKED.search(lines[start]):
+            return
+        blocks, i = [], start + 1
+        # only at the item's own depth: a dated line under a sub-item («- **Q-389**» then «**Answered 5 Dec:**»,
+        # lifeos W-133) is that sub-item's, and moving it would leave the sub-item looking open
+        base = min((len(l) - len(l.lstrip()) for l in lines[start + 1:end] if l[:1].isspace() and l.strip()),
+                   default=0)   # indented lines only: a «### Session 10» head below an item is not its depth
+        while i < end:
+            m = HIST.match(lines[i])
+            if not m or len(m[1]) != base:
+                i += 1
+                continue
+            j, ind = i + 1, len(m[1])
+            # its lines: the deeper ones, and for a head that ends in a colon («**18 Dec, third step (…):**», lifeos
+            # W-216) the `- ` list under it; another `- ` line at its depth is the item's own (a «- **Q-7**»)
+            head = not m[2] and lines[i].rstrip().endswith((":", ":**"))
+            while j < end and lines[j].strip() and (len(lines[j]) - len(lines[j].lstrip()) > ind or (
+                    head and lines[j][ind:].startswith("- ") and not HIST.match(lines[j]))):
+                j += 1
+            if not any(k in l for l in lines[i:j] for k in LABELS):
+                blocks.append((entry_date(m[3] or m[4] or "") or datetime.date.min, i, j))
+            i = j
+        if len(blocks) > 1:
+            newest = max(blocks)
+            out.append((section, start, [(b[1], b[2]) for b in blocks if b is not newest]))
+
+    for i, line in enumerate(lines):
+        if line.startswith("## "):
+            close(i)
+            start, section = None, line[3:].split(",")[0].strip().lower()
+        elif line.startswith("- "):
+            close(i)
+            start = i
+    close(len(lines))
+    return lines, out
+
+
+def history_archive(path, arch):
+    """Move the old history lines of the open items to «History of open items» in the archive, word for word, newest on top,
+    each group under a line that names its item and the day it moved. The item keeps one line where they went, at
+    the first one moved («Drop it if»: the user's words leave an item only with a pointer); an older pointer goes."""
+    lines, hist = history(path)
+    if not hist:
+        print("backlog-check --archive: no open item holds more than one history line")
+        return
+    groups, gone, pointer = [], set(), {}
+    for sec, s, blocks in hist:
+        what = " ".join(re.sub(r"[*«»]", "", lines[s][2:]).split()[:8])   # no half quote in the head
+        head = f"- From {sec.capitalize()}, {what} …, moved {TODAY}:"
+        groups.append("\n".join([head] + [l for b0, b1 in blocks for l in lines[b0:b1]]))
+        gone.update(i for b0, b1 in blocks for i in range(b0, b1))
+        b0 = blocks[0][0]
+        pointer[b0] = " " * (len(lines[b0]) - len(lines[b0].lstrip())) + f"History: BACKLOG_ARCHIVE.md «{HISTORY}», moved {TODAY}"
+        end = next((k for k in range(s + 1, len(lines)) if lines[k].startswith(("- ", "## "))), len(lines))
+        gone.update(k for k in range(s + 1, end) if POINTER.match(lines[k]))
+    arch.write_text(put(arch_text(arch), HISTORY, "\n".join(groups)), encoding="utf-8")
+    path.write_text("\n".join(pointer[i] if i in pointer else l for i, l in enumerate(lines)
+                              if i in pointer or i not in gone), encoding="utf-8")
+    print(f"backlog-check --archive: {len(gone)} history line(s) of {len(hist)} open item(s) moved to {arch.name}")
 
 
 def handoff_old(path):
@@ -209,34 +314,71 @@ def handoff_archive(path, arch):
     print(f"backlog-check --archive: HANDOFF.md, {len(lines) - i} lines moved to {arch.name}")
 
 
+def inbox_done(done, open_ids):
+    """An open inbox line whose ids, among this backlog's, are all done: its job landed, the line did not move
+    (P-116, the user's yc 21 Dec). An id the backlog does not hold (another repo's, in passing) is never counted;
+    a line that also names an open item stays open. [(line number, ids)]."""
+    if not inbox.is_file():
+        return []
+    out, section = [], ""
+    for n, line in enumerate(inbox.read_text(encoding="utf-8").split("\n"), 1):
+        if line.startswith("## "):
+            section = line[3:].strip().lower()
+        elif section == "open" and line.startswith("- "):
+            ids = set(ITEM_ID.findall(line))
+            if (hit := sorted(ids & done)) and not ids & open_ids:
+                out.append((n, hit))
+    return out
+
+
+def inbox_faults(done, open_ids):
+    return [f"inbox line {n} points at {', '.join(ids)}, already Done: move it to the inbox's Done with the date "
+            "and where it went, in the job's own run (P-116)" for n, ids in inbox_done(done, open_ids)]
+
+
 if "--archive" in sys.argv:
     if not FOLDER:
         archive(BACKLOG, ARCHIVE)
+        history_archive(BACKLOG, ARCHIVE)
     if HANDOFF:
         handoff_archive(root / "HANDOFF.md", root / "HANDOFF_ARCHIVE.md")
 
 if FOLDER:
+    # shortcut: a pattern is done by its status line, not its log (fleet's rule for `ap`); upgrade if a line stays
+    # open on a pattern set back to approved by its log only
+    status = {f.name[:5]: (re.search(r"^status: *(\w+)", f.read_text(encoding="utf-8"), re.M) or [0, ""])[1]
+              for f in BACKLOG.glob("P-[0-9][0-9][0-9]-*.md")}
+    folder_faults = inbox_faults({i for i, st in status.items() if st == "done"},
+                                 {i for i, st in status.items() if st != "done"})
     _, h_old = handoff_old(root / "HANDOFF.md") if HANDOFF else (None, None)
     if h_old is not None:
-        f = f"HANDOFF.md has sections older than {KEEP_DAYS} days (from line {h_old + 1}): run backlog-check --archive"
+        folder_faults.append(f"HANDOFF.md has sections older than {KEEP_DAYS} days (from line {h_old + 1}): "
+                             "run backlog-check --archive")
+    for f in folder_faults:
         print("FAULT", f, f"[alarm {alarm('backlog-check', ' '.join(re.sub(r'[0-9]+', 'N', f).split()[:6]), f)}]")
+    if folder_faults:
         sys.exit(1)
     if not quiet:
-        print("backlog-check: a folder backlog (" + conf["backlog"] + "), only the handoff checked"
+        print("backlog-check: a folder backlog (" + conf["backlog"] + "), the handoff and the inbox's open lines checked"
               + ("" if HANDOFF else " (archive_handoff is off)"))
     sys.exit(0)
 
 
 def items(path):
-    """{section: [item text]} of a backlog file: a top-level `- ` line and what is under it."""
+    """{section: [item text]} of a backlog file: a top-level `- ` line and what is under it. A line at column 0 that
+    is not a `- ` item (a paragraph, a table, a `###` head) ends the item above it: lifeos W-219 took in the macro
+    sessions' table and «### Session 1» under it, 576 words that were not its own (`/rollout P-115`, 21 Dec)."""
     out = {}
     for head, lines in sections(path.read_text(encoding="utf-8"))[1:]:
         section = head.split(",")[0].strip().lower()
-        got = out.setdefault(section, [])
+        got, inside = out.setdefault(section, []), False
         for line in lines if section else []:
             if line.startswith("- "):
                 got.append(line)
-            elif got and line.strip():
+                inside = True
+            elif line.strip() and not line[:1].isspace():
+                inside = False
+            elif inside and line.strip():
                 got[-1] += "\n" + line
     return out
 
@@ -298,9 +440,9 @@ def waits(left):
 
 def registry_repos():
     """The repos of fleet's registry, this one left out: the names a Ready item may wait on (P-112 (ii)).
-    `FLEET_REPOS` names the file (tests); else fleet's checkout beside this one's home, else none."""
+    `FLEET_REPOS` names the file (tests); else fleet's checkout (checklog.fleet_home, P-108), else none."""
     import os
-    f = pathlib.Path(os.environ.get("FLEET_REPOS") or pathlib.Path.home() / "Projects/fleet/repos.toml")
+    f = pathlib.Path(os.environ.get("FLEET_REPOS") or fleet_home() / "repos.toml")
     try:
         reg = tomllib.loads(f.read_text(encoding="utf-8")).get("repos", {})
     except (OSError, tomllib.TOMLDecodeError):
@@ -397,6 +539,11 @@ for it in back.get("later", []):
         faults.append(f"Later, due: its **Waits on:** names {max(past)}, now past (back to Ready): {name(it)}")
     elif met:
         faults.append(f"Later, due: {', '.join(met)} is under Done (back to Ready, or a new Waits on): {name(it)}")
+for sec in OPEN:   # P-115 step 1: the size cap, Claude's words only
+    for it in back.get(sec, []):
+        if not PARKED.search(it) and (n := words(it)) > CAP:
+            faults.append(f"{sec.capitalize()}, over the size cap: {name(it)} ({n} words outside «…», cap {CAP}; "
+                          "cut Claude's words, never the user's; P-115)")
 for it in back.get("proposed differently", []):
     faults.append("Proposed differently: the section is gone (P-106): an open one is a question under Needs you, "
                   f"a taken one goes to Decided by Claude: {name(it)}")
@@ -412,6 +559,8 @@ for it in back.get("needs you", []):
     elif "**Yours:**" in it and "Closes when" not in it:
         faults.append(f"Needs you, a **Yours:** item with no «Closes when:»: {name(it)}")
 
+ready_ids = {m[0] for it in back.get("ready", []) if (m := ITEM_ID.search(it.split("\n")[0][:160]))}
+faults += inbox_faults(done_ids - OPEN_IDS - ready_ids, OPEN_IDS | ready_ids)
 unplaced = 0
 if inbox.is_file():
     done = inbox.read_text(encoding="utf-8").split("\n## Done", 1)[-1]
@@ -441,6 +590,10 @@ if stale:
     faults.append(f"{len(stale)} closed entr{'y' if len(stale) == 1 else 'ies'} older than {KEEP_DAYS} days "
                   "(" + ", ".join(f"{s} {sum(1 for o in stale if o[0] == s)}" for s in CLOSED
                                   if any(o[0] == s for o in stale)) + "): run backlog-check --archive")
+_, hist = history(BACKLOG)
+if hist:
+    faults.append(f"{len(hist)} open item(s) with more than one history line (a dated progress line or `Was:`): "
+                  "run backlog-check --archive (P-115)")
 _, h_old = handoff_old(root / "HANDOFF.md") if HANDOFF else (None, None)
 if h_old is not None:
     faults.append(f"HANDOFF.md has sections older than {KEEP_DAYS} days (from line {h_old + 1}): "
