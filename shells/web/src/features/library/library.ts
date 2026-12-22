@@ -46,8 +46,8 @@ export type Product = {
   values: Record<string, number>;
   /** Its score per 100 kcal, when the list is judged: which brand shows first (§130). */
   voto?: number;
-  /** The score a meal's line would have with it, by the line's preps (`brandVoti`, W-214). */
-  voti?: Record<string, number>;
+  /** The score a meal's line would have with it, by the line's preps (`brandScores`, W-214). */
+  scores?: Record<string, number>;
   /** Its own usual quantity (PAT-107); his own value is the food's. */
   usual?: LibraryRow["usual"];
 };

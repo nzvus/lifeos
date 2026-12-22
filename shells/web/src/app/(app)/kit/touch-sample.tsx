@@ -21,12 +21,12 @@ import { MEAL_SAMPLE, MEAL_SCORE } from "./samples";
 const save = async () => null;
 const face = (
   kcal: number,
-  voto: number,
+  score: number,
   more: string,
   [protein, carbs, fat, fiber]: readonly [number, number, number, number],
 ): VariantFace => ({
   values: [F.num(kcal, "kcal")],
-  voto,
+  voto: score,
   more: [more],
   strip: energyStrip({
     macros: [

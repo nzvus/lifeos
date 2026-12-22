@@ -29,7 +29,7 @@ export type BrandValues = Readonly<
 export function brandFace(
   values: BrandValues | undefined,
   more: readonly string[],
-  voto?: number,
+  score?: number,
 ): VariantFace {
   const v = (k: keyof BrandValues) => values?.[k] ?? 0;
   const data: NutrientsData = {
@@ -45,7 +45,7 @@ export function brandFace(
   return {
     ...(kcal ? { values: [kcal] } : {}),
     ...(more.length ? { more } : {}),
-    ...(voto === undefined ? {} : { voto }),
+    ...(score === undefined ? {} : { voto: score }),
     ...(strip.length ? { strip } : {}),
   };
 }
@@ -58,7 +58,7 @@ export type BrandChoices = {
     /** Its macros per 100: its kcal and its strip. */
     values?: BrandValues;
     /** The score the line would have with it, by the line's preps (`pickKey`; «» none). */
-    voti?: Readonly<Record<string, number>>;
+    scores?: Readonly<Record<string, number>>;
     /**
      * Archived or deleted since a line named it (MOD-20): no choice any more — shown only on
      * the line that has it, so the day keeps its name.
@@ -102,9 +102,11 @@ export function brandOptions(
   unit: string,
   preps?: readonly string[],
 ): ChoiceOption[] {
-  const votoOf = (m: BrandChoices["marche"][number]) => {
-    if (preps) return m.voti?.[pickKey(preps)];
-    return Object.keys(m.voti ?? {}).every((k) => k === "") ? m.voti?.[""] : undefined;
+  const scoreOf = (m: BrandChoices["marche"][number]) => {
+    if (preps) return m.scores?.[pickKey(preps)];
+    return Object.keys(m.scores ?? {}).every((k) => k === "")
+      ? m.scores?.[""]
+      : undefined;
   };
   const per = unit === "ml" ? "l" : "kg";
   const tile = (
@@ -124,7 +126,7 @@ export function brandOptions(
       value: brandPick(p, f),
       label,
       tint,
-      face: brandFace(m?.values, more, m && votoOf(m)),
+      face: brandFace(m?.values, more, m && scoreOf(m)),
       ...(f ? { values: { perKg } } : {}),
     };
   };
