@@ -19,6 +19,7 @@ import { dayMinute } from "../day/timeline";
 import type { DayClock, IsoDate } from "../engines/time";
 import { checkEntry, createEntry, type CheckedEntry } from "../entries";
 import { readFoodChoices, readRecipeChoices } from "../food/catalog";
+import { everyWay } from "../food/ways";
 import { recipeLines } from "../food/meal";
 import { onUsualBrand } from "../food/usual-brand";
 import { ownedBy, type Owner } from "../identity/owner";
@@ -117,7 +118,9 @@ export async function writeDayPlanAnd(
   };
   const needsFood = planned.some((p) => p.itemId && madeOf(p.itemId) === "lines");
   const choices = needsFood ? await readFoodChoices(db, owner, day) : [];
-  const recipes = needsFood ? await readRecipeChoices(db, owner, day, choices) : [];
+  const recipes = needsFood
+    ? everyWay(await readRecipeChoices(db, owner, day, choices))
+    : [];
   const byKey = new Map(choices.map((c) => [c.key, c]));
   // a meal's lines as a tap writes them (`logThing`): on the pack each ingredient names, else
   // his usual brand · confezione (Q-302 (a)), as eaten after its preset preps (Q-410 (a))

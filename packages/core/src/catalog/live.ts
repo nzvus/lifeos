@@ -3,13 +3,18 @@
  * is this id one of his live items of that catalog, and has he a live item of that name already
  * (any case). One copy for the foods, the meals and the gym's catalog (PRD-53).
  */
-import { and, eq, isNull, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { catalogItems } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 
-/** One of his live items of this catalog, by id, or undefined. */
-export async function liveItem(db: Db, owner: Owner, id: string, catalog: string) {
+/** One of his live items of this catalog, or of one of these, by id, or undefined. */
+export async function liveItem(
+  db: Db,
+  owner: Owner,
+  id: string,
+  catalog: string | readonly string[],
+) {
   const [row] = await db
     .select({ id: catalogItems.id })
     .from(catalogItems)
@@ -17,7 +22,9 @@ export async function liveItem(db: Db, owner: Owner, id: string, catalog: string
       and(
         ownedBy(catalogItems, owner),
         eq(catalogItems.id, id),
-        eq(catalogItems.catalog, catalog),
+        typeof catalog === "string"
+          ? eq(catalogItems.catalog, catalog)
+          : inArray(catalogItems.catalog, [...catalog]),
         isNull(catalogItems.deletedAt),
       ),
     );

@@ -20,6 +20,8 @@ export type ItemUses = {
   last: string | null;
   /** The days he logged it in the preferito's window (MOD-20), when `today` was given. */
   recent?: string[] | null;
+  /** Its uses from `weigh`, when given: what weighs a ricetta in its dish. */
+  weigh?: number;
 };
 
 /** The days of the preferito's window a thing was logged on, as a column of a use read. */
@@ -35,17 +37,21 @@ export function readItemUses(
   kind: string,
   ids: readonly string[],
   since: IsoDate,
-  /** `today`: the preferito's days are read too; `done` false: his planned count. */
-  opts: { today?: IsoDate; done?: boolean } = {},
+  /** `today`: the preferito's days are read too; `done` false: his planned count.
+   *  `weigh`: the uses from that day too. */
+  opts: { today?: IsoDate; done?: boolean; weigh?: IsoDate } = {},
 ): Promise<ItemUses[]> {
   const done = opts.done ?? true;
+  const from = (day: IsoDate) =>
+    sql<number>`(count(*) filter (where ${entries.day} >= ${day}))::int`;
   return db
     .select({
       itemId: entries.itemId,
-      uses: sql<number>`(count(*) filter (where ${entries.day} >= ${since}))::int`,
+      uses: from(since),
       all: sql<number>`count(*)::int`,
       last: sql<string | null>`max(${entries.day})::text`,
       ...(opts.today ? { recent: recentDays(opts.today) } : {}),
+      ...(opts.weigh ? { weigh: from(opts.weigh) } : {}),
     })
     .from(entries)
     .where(

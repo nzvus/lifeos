@@ -5,7 +5,7 @@
  * of the owner. Each write a verb through the door (PAT-24). «Parent» and «child» are the code's
  * words for the held one and its holder; no screen says them (W-159).
  */
-import { and, eq, isNull, max } from "drizzle-orm";
+import { and, eq, inArray, isNull, max } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "../db/db";
 import { catalogItems, catalogParts } from "../db/schema";
@@ -13,7 +13,7 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { letGo, MAX_KIN_DEPTH } from "../catalog/family";
 import { call, defineVerb, within } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
-import { readRecipeFamily, setRecipePartsVerb } from "./recipes";
+import { mealCatalogs, readRecipeFamily, setRecipePartsVerb } from "./recipes";
 
 async function liveMeals(db: Db, owner: Owner): Promise<Map<string, string>> {
   const rows = await db
@@ -22,7 +22,7 @@ async function liveMeals(db: Db, owner: Owner): Promise<Map<string, string>> {
     .where(
       and(
         ownedBy(catalogItems, owner),
-        eq(catalogItems.catalog, "recipe"),
+        inArray(catalogItems.catalog, mealCatalogs()),
         isNull(catalogItems.deletedAt),
       ),
     );
