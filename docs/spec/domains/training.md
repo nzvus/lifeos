@@ -30,18 +30,22 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   its last four times. An exercise with fewer past times: a ramp when no exercise done
   before it today had its primary muscle group as primary, and its first work load ≥ 2 ×
   the load step; once he did it four times his habit decides alone, wherever the exercise
-  comes in the session (`rampHabit`). The ramp is his own when ≥ 5 past ramps of the same length exist, pooled from every exercise (Q-347 (a): on his data it matched his ramps better than one per exercise, 10 against 9 of 27) (median %
-  of the first work load and median reps per step), else 50 % × 8, 80 % × 3. Loads round
-  down to the step; never 0, never the work load, never twice the same. The «serie di
+  comes in the session (`rampHabit`). **The loads follow the work load** (Q-634 (a), 22 Dec):
+  fixed shares of the first work load by the ramp's length — 1: 5/6 (the approach set) · 2: 1/2,
+  5/6 · 3: 1/2, 2/3, 5/6 (50, 67, 83 %; from a half to five sixths evenly) — to the nearest load
+  he has (the step, or his rack's pair), a tie down; never 0, never the work load, never twice the
+  same. No study sets the shares: they are his ramp before it drifted. Never learnt: most past
+  warm-ups are the app's own proposal, so a learnt load taught itself and stayed still. How many
+  and the reps are his own when ≥ 5 past ramps of the same length exist, pooled from every
+  exercise (Q-347 (a), now for these alone; median reps per step), else two, × 8 and × 3. The «serie di
   avvicinamento» follows the same test of his last four times. **He grows or shrinks the
   ramp one warm-up at a time** («+ Riscaldamento» · «− Riscaldamento», 0 to 3, never under
   the ones done; his 29 Nov, §10: «l'aggiunta del riscaldamento deve essere graduale»;
-  Q-112 (a)): the ramp of n sets is his own of that length when ≥ 5 exist, else the
-  default by length — 1: 80 % × 3 (the approach set) · 2: 50 % × 8, 80 % × 3 · 3: 50 % × 8,
-  65 % × 5, 80 % × 3 (from 50 to 80 % evenly, the reps falling 8 → 3). No «Senza
+  Q-112 (a)): the ramp of n sets has his own reps of that length when ≥ 5 exist, else
+  1: × 3 · 2: × 8, × 3 · 3: × 8, × 5, × 3. No «Senza
   riscaldamento», no chip that marks a set a warm-up. [Q-103 (a); on his export a
-  ramp was asked on 124 exercises and done on 42; with this rule on 47, done on 31; Q-112]
-  — Today: built (`engines/training/warmups.ts` `rampsByLength`, `defaultRamp`).
+  ramp was asked on 124 exercises and done on 42; with this rule on 47, done on 31; Q-112, W-210]
+  — Today: built (`engines/training/warmups.ts` `rampsByLength`, `defaultRamp`, `learnRamp`, `rampSets`).
 - **TR-04** Warm-up sets never count in volume, progress, records, score or working rests.
   [TRAIN-29, TRAIN-04] — Today: built.
 - **TR-05** An exercise with no set at «Finisci» is skipped. Order changes stay in the session;
