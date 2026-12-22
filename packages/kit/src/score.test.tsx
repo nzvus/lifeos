@@ -100,6 +100,24 @@ describe("Voto — one element for every voto (VIS-113)", () => {
     expect(bar.match(/<i /g)).toHaveLength(2);
     expect(bar).toContain("opacity:0.18");
   });
+  it("its parts add up to its grade, largest first, none too faint (Q-637 (a))", () => {
+    const h = renderToStaticMarkup(
+      <Score
+        data={{
+          value: 60,
+          missing: [],
+          parts: [
+            { name: "sforzo", score: 0.6, weight: 1, split: { a: 1, b: 3, c: 1, d: 0 } },
+          ],
+        }}
+        initialOpen
+      />,
+    );
+    const bar = h.split('class="k-bar"')[1]!.split("</span>")[0]!;
+    const widths = [...bar.matchAll(/width:([\d.]+)%/g)].map((m) => Number(m[1]));
+    expect(widths).toEqual([36, 12, 12]);
+    expect(bar).toMatch(/opacity:1[^]*opacity:0\.8[^]*opacity:0\.64/);
+  });
   it("a comparison: hatched only where higher, its edge alone where lower", () => {
     const h = renderToStaticMarkup(
       <ScoreBars
@@ -166,6 +184,32 @@ describe("Voto — one element for every voto (VIS-113)", () => {
       <Box entry={{ fam: "sleep", title: "Sonno", score: sleep }} density="row" />,
     );
     expect(row).toMatch(/k-sky mini[^]*k-voto-bars small/);
+  });
+});
+
+describe("a voto not known in a list (VIS-43, PAT-55, Q-636 (a))", () => {
+  const row = renderToStaticMarkup(
+    <Box
+      entry={{
+        fam: "meal",
+        title: "Gnocchi",
+        unscored: [
+          { name: "densità", score: 0, weight: 0.5, unknown: true },
+          { name: "limiti", score: 0, weight: 0.3 },
+          { name: "varietà", score: 0.85, weight: 0.2 },
+        ],
+      }}
+      density="row"
+    />,
+  );
+  it("its small bars in the usual tile: the unknown dashed, no number, no word", () => {
+    expect(row).toMatch(/k-trail[^]*k-sky mini[^]*k-voto-bars small unscored/);
+    expect(row.match(/k-voto-unknown/g)).toHaveLength(1);
+    expect(row).not.toContain("k-vn");
+    expect(row).not.toMatch(/non so/i);
+  });
+  it("a known 0 keeps its foot inside the drawing", () => {
+    expect(row).toContain('y="28.00"');
   });
 });
 

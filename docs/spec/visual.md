@@ -150,6 +150,9 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   picked tile takes a row in its colour and widens its two most related tiles of the other
   tool in a neutral light (`CRITERION_SOURCES`). Shut: unchanged,
   the number over its mini skyline (§185). Undo: `Criteria` in `PlanBox`.
+  **A pasto's voto not known** (Q-636 (a), 22 Dec): the same tile, the known criteria at their grade, the
+  unknown ones dashed and empty, no number, no word; a thing that never gets a voto keeps no tile.
+  — Today: built (`linesUnscored`), the Elenco's and Oggi's pasti; a cibo's row draws nothing.
 
 ## 6. Nutrient bar and zones ruler
 - **VIS-50** One `Nutrients`, one shape {eaten, planned, band, target, state}: L0-box (four thin macro
@@ -311,7 +314,9 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   in both bars at once; while editing, the score is recomputed live; «senza questo: 64 → 71» lives
   in the «Perché?» (PAT-51), not on the bar. A criterion that does not come from the parts (a
   meal's «momento», a price missing; its varietà, valore and porzione, MOD-61) is drawn whole, unsplit.
-  [his 21 Nov; Q-635 (a)]
+  Open, each criterion's bar shows its parts side by side, largest first, a hairline between, no number of
+  theirs: a pasto by riga, a session by esercizio, a day's obiettivi by nutrient, its abitudini by voce,
+  its proteine by pasto (Q-637 (a), 22 Dec). [his 21 Nov; Q-635 (a)] — Today: built, the open bars.
 - **VIS-109** **Every button squared, every row filled** (his §166): a button — chip,
   act, door, «+», ⊕ — has the control's corner (`--r-control`), never a pill or a circle; in a row
   that is not full, its buttons grow in proportion to fill it; a full row scrolls sideways (VIS-06).

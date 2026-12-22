@@ -481,7 +481,7 @@ export function Box({
               ) : (
                 <span className="k-head">{headInner}</span>
               )}
-              {(headActs.length > 0 || (dense && e.score && !expanded)) && (
+              {(headActs.length > 0 || miniScore) && (
                 <span className="k-trail">
                   {miniScore}
                   {headActs.map((a) => (

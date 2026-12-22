@@ -250,6 +250,8 @@ Closed entries of `BACKLOG.md` older than 7 days, word for word, newest on top (
   **Answered 13 Dec:** Q-524 (a) — his «sì … mi va bene, ok» (W-194). Undo: write another letter here before phase 3's build of the Piano.
 
 ## History of open items
+- From Later, W-180 (his 12 Dec night, chat, two messages; …, moved 2026-12-22:
+  **Drawn 22 Dec** (`~/Projects/LIFEOS/review/2026-12-22/w180-look/before-after.png`, x1yoga: before, now, proposed): only a pasto changed with the numbers; a day and a session look the same. → Q-637. **Defect found:** in an open pasto's voto each cut bar shows only its largest piece, so it is too short (limiti, full marks, drawn at about a third): the pieces are `position: absolute; left: 0` (`kit.css` `.k-bar > i`, since 1 Dec) and lie on each other. Not mended alone: mending it shows the cut, which is Q-637's look.
 - From Later, W-241 (the user, 22 Dec about 12:10, on …, moved 2026-12-22:
   **Built 22 Dec:** a fill's dry run lists each voto that would appear, go or move (`scripts/fill-scores.ts`, the Elenco's own reader, inside a transaction always undone); not tried on a real Postgres server, only on PGlite.
 - From Later, W-180 (his 12 Dec night, chat, two messages; …, moved 2026-12-22:
