@@ -161,19 +161,21 @@ export function dayScore(p: {
   /** The person's weights for the scores (V-16). */
   weights?: WeightBook;
 }): BoxEntry["score"] | undefined {
+  const items = [...p.day.timed, ...p.day.untimed];
+  const targets = targetsCut(p.nutrients, p.now !== null);
+  const habits = habitsCut(items, p.now);
+  const spread = proteinSpread(items, p.weightKg ?? null, p.now !== null);
   const s = score(
     DAY,
     {
-      dayTargets: targetsPart(p.nutrients, p.now !== null),
+      dayTargets: gradeOf(targets),
       recovery: p.night === null ? null : p.night / 100,
-      habits: habitsPart([...p.day.timed, ...p.day.untimed], p.now),
-      proteinSpread: proteinSpreadPart(
-        [...p.day.timed, ...p.day.untimed],
-        p.weightKg ?? null,
-        p.now !== null,
-      ),
+      habits: gradeOf(habits),
+      proteinSpread: spread.grade,
     },
     p.weights?.["day"],
+    undefined,
+    { dayTargets: targets, habits, proteinSpread: spread.cut },
   );
   if (s.value === null) return undefined;
   return {

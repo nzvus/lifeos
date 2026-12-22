@@ -63,6 +63,8 @@ export type FoodParts = {
   fatQuality: number | null;
   satiety: number | null;
   variety: number | null;
+  /** Null because the thing has too little of it to judge, not because it is not known. */
+  notItsOwn: readonly ("carbsQuality" | "fatQuality" | "variety")[];
   /**
    * Carbs quality and sazietà read for fuel (FD-51, `moment.ts`): carbs quality mirrored (refined,
    * little fibre = fast), sazietà as 1 − its fibre half (little fibre = light; protein does not
@@ -287,6 +289,11 @@ export function foodParts(
     fatQuality,
     satiety,
     variety,
+    notItsOwn: [
+      ...(carbs < 5 ? (["carbsQuality"] as const) : []),
+      ...(fat < 3 ? (["fatQuality"] as const) : []),
+      ...(lines.length < 2 ? (["variety"] as const) : []),
+    ],
     fuel: {
       carbsQuality: carbsQuality === null ? null : 1 - carbsQuality,
       satiety: fibreFull === null ? null : 1 - fibreFull,

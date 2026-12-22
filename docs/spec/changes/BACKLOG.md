@@ -18,17 +18,6 @@ file when «Needs you» passes 30 (Q-307 (a)).
   **18 Dec, his «ap yc»:** Q-570 (a), Q-571 (a), Q-572 (a), Q-574 (a) taken (under «Done», each with its undo). **Left here, his:** the interview's three questions (written whole in the run's report) and his word on the two workflow changes (`/tune-rules`). **Built the same day:** finding 2 fixed (384fdad3), finding 5 cut (da8d18d0: 213 → 188 statements, 178 before the door).
   **Answer:** the interview's three questions (whole in the run's report), and «yes» or «no» on each of the two workflow changes (`/tune-rules`).
 
-- **Q-636** *(22 Dec; W-241 (2); PAT-55, VIS-43. **Rests on:** `ways.png` above; `food/score.ts` run on the gnocchi's pasti: limiti, q. carbo, sazietà, varietà known, densità, valore, q. grassi not; 10 tiles measured, all the same box at 360 and 320)* **In a list, how does a pasto whose voto is not known look?**
-  - (a) **recommended:** way A: its skyline in the usual place, the known criteria drawn at their grade, the unknown ones as dashed empty columns, no number. A thing that never gets a voto keeps no tile.
-  - (b) way B: the tile empty, with a dashed edge (quiet; looks like the dashed «+»).
-  - (c) way C: the whole skyline in outline, no colour (known and unknown hard to tell apart).
-  **Answer:** «Q-636 a» (or another letter).
-
-- **Q-637** *(22 Dec; W-180; VIS-107, VIS-50. **Rests on:** `before-after.png` above, main before and after #628 on the same day, pasto and session)* **In an open voto, is each criterion's bar cut by the parts that make it, side by side as in the macro bar, on the day, the pasto and the session alike?**
-  - (a) **recommended:** yes, with no new number written: a pasto by riga (its bars reach their true length again), a session by esercizio, a day's obiettivi by nutrient.
-  - (b) no cut anywhere: each bar one whole piece at its true length.
-  **Answer:** «Q-637 a» (or another letter).
-
 ## Ready, in order
 
 - **W-217** *(his notes of 18 Dec, 11:29, left earlier and sent in chat the same day: «Credo che si riferiscano solo alla sessione delle palestre»; verbatim, whole; session 7, the gym — but a word and an action pattern of the whole app: joins PAT-24 (the verbs' table), W-207, product.md §3)* «Non si puo unificare la funzionalità di toglie e elilimina? Magari fa cose diverse lo stesso testo in base al contesto, quando viene premuto eccetera... o dici di no?»
@@ -138,7 +127,8 @@ file when «Needs you» passes 30 (Q-307 (a)).
 
 - **W-221** *(his 18 Dec evening, written under «C1, C2» in this file; verbatim, whole there under «Done»; session 7, the gym — joins W-104's review, W-162 (a value judged on his usual))* «essendo entrambi i tricipiti, quando inverto l'ordine dell'esecuzione dei due esercizi … si compromettono molto l'un l'altro. Lo stesso vale con i bicipiti quando faccio il preacher oppure il cable. Quindi è normale, no? Non so se questo ci dice che dobbiamo attuare qualche cambiamento»
   **Read as (Claude):** yes, it is normal (the second exercise on a muscle starts tired). The need: a load is judged, and proposed, knowing what came before it in that session on the same muscle — not a slip, not a record lost. A model question (the most scientific way, sourced; memory most-scientific-model): counted first on his export (the pairs, each order, the drop), then a Q-nn. Not built.
-  **Left:** all of it: the count on his export, then the question.
+  **Studied 22 Dec** (`archive/2026-12-22-studies/order.md`): normal, and the app ignores the order both when it proposes and when it judges; private counts in `~/Projects/LIFEOS/review/2026-12-22/w221/` (x1yoga). → Q-638.
+  **Left:** the build of Q-638 (a), at work since 22 Dec (branch `w221-same-place`); then the six weeks and the rows looked at again on new sessions, from 2 Feb 2027 (six weeks of sessions after the build), by the same replay.
 ### Session 10 · Il Piano
 
 ### Session 11 · Andamento e Obiettivi
@@ -199,8 +189,8 @@ file when «Needs you» passes 30 (Q-307 (a)).
   **Read as (Claude):** every voto bar and every criterion's bar (shut and open) drawn as the macro bar is: split into the parts that make it where it is shown — a day's by pasto (or voce), a pasto's by riga, a session's by esercizio — the previsto hatched and counted; one piece and one engine for all, not one per place. **To do:** a study (each voto, its parts, how each criterion sums over them: a mean is not a sum, so a part's share needs a rule per criterion), the model drawn on one of his days, then a question (rule 1: a model and a pattern).
   **Studied 22 Dec** (`archive/2026-12-22-studies/voto.md`): each voto is exactly a sum in all 6 models, so one bar is exact; 11 of 28 criteria split exactly, 11 by share of a total, 6 are drawn whole.
   History: BACKLOG_ARCHIVE.md «History of open items», moved 2026-12-22
-  **Drawn 22 Dec** (`~/Projects/LIFEOS/review/2026-12-22/w180-look/before-after.png`, x1yoga: before, now, proposed): only a pasto changed with the numbers; a day and a session look the same. → Q-637. **Defect found:** in an open pasto's voto each cut bar shows only its largest piece, so it is too short (limiti, full marks, drawn at about a third): the pieces are `position: absolute; left: 0` (`kit.css` `.k-bar > i`, since 1 Dec) and lie on each other. Not mended alone: mending it shows the cut, which is Q-637's look.
-  **Left:** the look of the bar cut by its parts (a day by pasto, a session by esercizio, the points written), drawn on real things, his yes first; then the previsti's hatch, after the Piano is built.
+  **Built 22 Dec** (Q-637 (a)): the parts side by side on day, pasto and session, the short-bar defect mended; seen at 360 and 320 (`review/2026-12-22/w636-637/`, x1yoga).
+  **Left:** the previsti's hatch, after the Piano is built.
   **Waits on:** step 8 of the path.
 
 - **W-133** *(his 5 Dec, chat, on the sleep-times photos; verbatim, whole; session 12 «Revisione di usabilità», a pattern: every place a time is set; joins W-129 (1) the gym's setup time, VIS-60, VIS-86)* «si comunque dobbiamo aggiustare e unificare il comportamento, codice, design, tutto dell'orologio, vedere dove compare, dove no, dove dovrebbe eccetera e come. per ora molto spesso è troppo grosso e il design troppo semplice, quindi vorrei che me ne proponessi magari di piu....anzi idea, magari anche con sopra misure per indicare quali sarebbero i range di fasce orarie migliori per quella cosa...o piu probabili...o...come? cos'altro? bisogna pensarci a fondo. deve essere un motore molto intelligenete e completo. come instaureresti il piano a riguardo per progettarlo?»
@@ -345,10 +335,12 @@ open changes' tasks stay as their folders say.
   **The user, 22 Dec, through the master, verbatim:** «1 yc» (the gnocchi's vitamins and minerals worked out from potato and flour, named rows, marked as computed; tried on a copy, the write started by the user); and on a «non so» in the row: «assolutamente no, "non so"? testo al posto della grafica? assolutamente no».
   **Refused 22 Dec**, whole, never offered again: words where the number or the drawing stands, in any row of any list (Elenco, Oggi, Ingredienti, Esercizi). PAT-55 corrected the same day.
   **Prepared 22 Dec, (1) the fill:** 16 values computed from the pack's own shares (its label photo on Open Food Facts 4335619244719: 95 % rehydrated potato with 35 % flakes and 10 % starch, wheat flour, salt) and three CIQUAL 2020 rows (4022, 4090, 9436); in the box they read «stima», the stored source says «computed from…» with the rows. On a copy all 4 pasti get a voto, no voto goes, 7 move by one point (the «valore» reference has one more cibo in it). One command, tried on a copy (list, write, read back, again): `python3 ~/Syncthing/Notes/lifeos-w241/save.py write`. Undo: empty the 16 fields. **Guesses:** the 35 % and 10 % read as shares of the potato part (its kcal fits the label better); the Lidl pack's ingredients were not in the photo, so it reads the same values; iodine left not known.
-  **Built 22 Dec:** a fill's dry run lists each voto that would appear, go or move (`scripts/fill-scores.ts`, the Elenco's own reader, inside a transaction always undone); not tried on a real Postgres server, only on PGlite.
+  History: BACKLOG_ARCHIVE.md «History of open items», moved 2026-12-22
   **Studied 22 Dec, (2):** three ways on real rows at 360 px, no word in any: `~/Projects/LIFEOS/review/2026-12-22/w241-study/ways.png` (x1yoga). → Q-636.
-  **Left:** the user starts (1), then seen in the next export; (2) built after Q-636.
-  **Waits on:** the user: the command above, and Q-636.
+  **Written on production 22 Dec, 13:50, (1)**, started by the user: «DONE: the gnocchi's 16 values are saved, read back» (a first try stopped on the shell's own `MAIL`, nothing written). Not seen yet: the voti in the app or in an export.
+  **Answered 22 Dec:** Q-636 (a) (under «Done»): the dashed columns, no word.
+  **Left:** (1) seen in the next export (the 16 fields, a voto on the 4 pasti); (2) built 22 Dec, seen in the Elenco at 360 and 320 (`review/2026-12-22/w636-637/`).
+  **Waits on:** the user's next export, for (1).
 
 - **W-151** *(his inbox, 6 Dec, written between the 5 Dec evening triage and 6 Dec 09:49, from archlinux; verbatim, whole; session 1 «Cibi: i dati»; joins W-143 (3) «more micros» (day-card §17) and memory complete-every-field)* «È vero che le carote crude non hanno tanta vitamina C o altre vitamine? Perché non vengono mostrate?»
   **Checked on his 5 Dec export:** Carote store, per 100 g, vitamina A 835 µg, vitamina C 2,05 mg, folati 59,4 µg, vitamina D 0, B12 0, and calcio, ferro, magnesio, potassio, iodio, selenio, sodio. The model holds these twelve micros only: vitamina E, K, zinco and the other B vitamins are stored on 0 of his 150 cibi — so «altre vitamine» cannot show on any cibo. **Not checked:** which of Carote's bars the screen draws (C at 2,05 mg is about 2 % of a day: a bar near nothing); the 2,05 mg against CREA and USDA (from memory, not looked up: raw carrots are near 4–6 mg — little for a vegetable, but more than what is stored).
@@ -438,6 +430,8 @@ open changes' tasks stay as their folders say.
 
 ## Decided by Claude
 
+- **22 Dec, the sixth lead (`lead-22-dec-g`), each undone by `git revert` of its commit:** (1) only a pasto gets the dashed drawing (Elenco, Oggi), as the question said; a cibo with no voto keeps no tile. (2) A day's abitudini are cut too, by voce, and its proteine by pasto: the question said every criterion. (3) A known 0 keeps its red foot only in a drawing with no voto; in the others it stays below the edge, as before. (4) `unscored` is a field apart from `score`, so no sort and no mean reads it. (5) Q-636 and Q-637 in one PR: same kit files.
+
 - **22 Dec, the fifth lead (`lead-22-dec-f`, started by fleet's master chat), each undone by `git revert` of its commit:** (1) W-241's fill computed from CIQUAL rows only, not USDA: its potato flakes are plain and European, one table for all three ingredients. (2) A fill's dry run writes inside a transaction and undoes it, to read the voti by the app's own reader instead of a copy of the rule. (3) `check.py` never enters `.claude/worktrees` or an ignored folder. (4) A line rolls (VIS-10) only once React holds it: with a slowed CPU the Elenco's titles gave a hydration warning at each load, now none. (5) The bar defect of W-180 left as it is, with Q-637.
 - **22 Dec, «ap 3» run 25 (#622 `ap-22-dec`; started by the user through fleet's master chat, P-117's trial; Opus workers, Fable at its limit), each undone as said:** (1) W-234 inline: `criteria.py` counts 41 property-based tests by their seeded input (undo: `git revert a70a677d`). (2) W-225 by a worker, W-235 found and left in Ready (undo: `git revert -m 1` of its merge). (3) send-changed 6d by a worker (e8a2a3c1): the app's own moves and every link to a current page by the router; a Checker read the diff and found three defects, reproduced and fixed by a second worker (1c825f57 the pausa's ring, 0aa6e4f0 the held cookie, ba262e22 the `#`'s ring); the cookie's broke Oggi («This page couldn't load») on five paths and is probably on main since 6c by the dock's tabs (not run on main); its leftover is W-236 (undo: `git revert` of each). (4) read-door slices 5h, 5i by a worker on archlinux (02b711ca, 3c2729ac): two counts in `equal-q617.db.test.ts` lowered 6 → 1 on purpose, the boss's yes; the history is its own statement, not the door's (2,1× the bytes); undo: `git revert` of each. (5) W-215 by a worker: two code cuts in, the CI split held back. (6) the archive of 8 closed entries and 8 decisions (`backlog-check --archive`). **Not seen:** the pausa's ring on his S22; the moves on his data; Neon's ms. **Count:** 4 jobs by workers (5 workers, 1 Checker), 1 inline; 1 retry (6d's defects); failed checks 0 in the end (25 local reds were tests past 30 s on a loaded PC: CI 303 of 303 files green).
 - **20 Dec, «yc go on» run 24 (#616 `read-door-step7`), each undone as said:** (1) Step 7's 13 hand-made F reads given their gaps in the change's floors table (10 his choice by Q-606 (a), Q-607 (a), Q-602 (a); `readPantry` and `readHistoryRows` open, `readPreSessionUses` also open for its own SQL); undo: edit the table. (2) The delta merged into patterns.md (PAT-114), model.md (MOD-56), data.md (DT-12), food.md (FD-41, made 3 lines to keep the file at its 260 budget), each «Today» counted again from the code (Oggi still judges a micro on any known value, `nutrients.ts:630`); undo: `git revert af687dba`. (3) The whole replay accepted as equal but for Q-609 (a): 724 of 5.000 pages apart from 19 Dec main, all by numbers that follow the session cost, and the sample's 116 equal to Q-609's own sample — the 608 outside the sample judged by their kind only, not page by page; undo: replay the Q-609 commit whole and compare. (4) The archive not done: item 4 waits for his S22 and `check.py` fails an archived change with an open task. (5) #616 marked ready and set to auto-merge (no migration, no UI); undo: `gh pr merge 616 --disable-auto` before it merges, else a revert PR.
@@ -477,6 +471,23 @@ open changes' tasks stay as their folders say.
 
 
 ## Done
+
+- **Q-638** (to Done 22 Dec) *(22 Dec; W-221; TR-20, Q-50 (a). **Rests on:** `archive/2026-12-22-studies/order.md`; `advice.ts:98-111` (the last two sessions, any order); the 22 Dec export replayed, 80 changes of place)* **When you swap two exercises for the same muscle, does the gym propose the load knowing which one comes second?**
+  - (a) **recommended:** yes: the proposal, progressione and «l'ultima volta» start from the last session with that esercizio in the same place among those for its main muscle, within six weeks, else from the last one as today. No new number, no migration. A little worse on rows (8 cases).
+  - (b) only the judgement: progressione is fair, the proposed load after a swap stays wrong.
+  - (c) nothing changes.
+  **Answered 22 Dec:** Q-638 (a): the user, through fleet's master chat: «yc», on the question as written, (a) recommended with its weak side told (rows, and the six weeks chosen on the same history). Undo: another letter, and `git revert` of its build.
+
+- **Q-637** (to Done 22 Dec) *(22 Dec; W-180; VIS-107, VIS-50. **Rests on:** `before-after.png` above, main before and after #628 on the same day, pasto and session)* **In an open voto, is each criterion's bar cut by the parts that make it, side by side as in the macro bar, on the day, the pasto and the session alike?**
+  - (a) **recommended:** yes, with no new number written: a pasto by riga (its bars reach their true length again), a session by esercizio, a day's obiettivi by nutrient.
+  - (b) no cut anywhere: each bar one whole piece at its true length.
+  **Answered 22 Dec:** Q-637 (a): the user, 22 Dec about 13:58, through fleet's master chat: «yc per il resto», on the master's picks shown with the pictures. Undo: another letter, and `git revert` of its build.
+
+- **Q-636** (to Done 22 Dec) *(22 Dec; W-241 (2); PAT-55, VIS-43. **Rests on:** `ways.png` above; `food/score.ts` run on the gnocchi's pasti: limiti, q. carbo, sazietà, varietà known, densità, valore, q. grassi not; 10 tiles measured, all the same box at 360 and 320)* **In a list, how does a pasto whose voto is not known look?**
+  - (a) **recommended:** way A: its skyline in the usual place, the known criteria drawn at their grade, the unknown ones as dashed empty columns, no number. A thing that never gets a voto keeps no tile.
+  - (b) way B: the tile empty, with a dashed edge (quiet; looks like the dashed «+»).
+  - (c) way C: the whole skyline in outline, no colour (known and unknown hard to tell apart).
+  **Answered 22 Dec:** Q-636 (a): the user, 22 Dec about 13:58, through fleet's master chat: «yc per il resto», on the master's picks shown with the pictures. Undo: another letter, and `git revert` of its build.
 
 - **W-235** (to Done 22 Dec) *(22 Dec, found by W-225's worker, not his words; session 13 «Processo e test»; joins PAT-24, PAT-21, ADR-0070)* A verb that deletes a stored value behind the Writer's back is not seen by its undo test: `saveExerciseSettings`, a rest deleted on purpose outside the change list, passed the 60 runs, in the old loop and in `undoLoop`.
   **Read as (Claude):** «Annulla» would not bring such a value back, and no test would say so; the likely cause, not checked: the 60 random inputs never delete a stored value.

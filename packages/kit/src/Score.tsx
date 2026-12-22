@@ -16,6 +16,7 @@ import { useId, useState, type CSSProperties } from "react";
 import { ICONS } from "./icons.generated";
 import { useWidth } from "./width";
 import { ScoreAsk } from "./ScoreAsk";
+import { BARS_ICON, FAN_ICON } from "./score-icons";
 import { F, MET as MET100, PART as PART100 } from "./format";
 
 /** The bands on 0–1, the scale every score here is on. */
@@ -37,6 +38,8 @@ export type CriteriaData = {
     icon?: string;
     score: number;
     weight: number;
+    /** Not known, in a thing with no voto (Q-636 (a)): a dashed empty column, never a grade. */
+    unknown?: true;
     /** Each part's share of this criterion's input, by the part's key (MOD-61, VIS-107). */
     split?: Record<string, number>;
     /** What «Come valutiamo» says of it, shown when picked (his §195). */
@@ -74,7 +77,9 @@ export const FAN_FROM = 5;
 const ROWS = 5;
 const ROW_H = 28;
 const GAP = 3;
-const TONES = [1, 0.75, 0.55, 0.38, 0.22];
+/** A cut bar's pieces, largest first: no two neighbours alike, none too faint to see (Q-637 (a)). */
+const TONES = [1, 0.8, 0.64, 0.5];
+const toneOf = (m: number) => TONES[m] ?? TONES[m % 2 ? 3 : 2]!;
 
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 /** The one zoom of the scale (Q-173, «equalizzati»). */
@@ -327,10 +332,12 @@ export function ScoreBars({
   // the shut strip keeps one scale for every row (a list reads across); open, the empty top cut
   const top = small ? 1 : topOf(parts, compare);
   const y = (s: number) => H - H * Math.min(1, zoom(clamp(s)) / top);
+  // no voto (Q-636 (a)): no number lies over it, and a known 0 keeps its red foot in the drawing
+  const unscored = parts.some((q) => q.unknown);
   let x = 0;
   return (
     <svg
-      className={"k-voto-bars" + (small ? " small" : "")}
+      className={"k-voto-bars" + (small ? " small" : "") + (unscored ? " unscored" : "")}
       width={W}
       height={H}
       viewBox={`0 0 ${W} ${H}`}
@@ -356,7 +363,19 @@ export function ScoreBars({
         const x0 = x;
         x += w;
         const s = compare?.scores[q.k];
-        const top = y(q.score);
+        const top = unscored ? Math.min(y(q.score), H - 2) : y(q.score);
+        if (q.unknown)
+          return (
+            <rect
+              key={q.k}
+              x={f2(x0 + 1)}
+              y="0.6"
+              width={f2(Math.max(w - 2, 1))}
+              height={f2(H - 1.2)}
+              rx="1"
+              className="k-voto-unknown"
+            />
+          );
         return (
           <g
             key={q.k}
@@ -472,22 +491,6 @@ export function NumberTile({ value, big = false }: { value: number; big?: boolea
     </span>
   );
 }
-
-const FAN_ICON = (
-  <svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true">
-    <path d="M9 11 L1 11 A8 8 0 0 1 4 4.5Z" fill="currentColor" opacity=".45" />
-    <path d="M9 11 L4.5 4 A8 8 0 0 1 12 3.5Z" fill="currentColor" />
-    <path d="M9 11 L12.5 3.8 A8 8 0 0 1 17 11Z" fill="currentColor" opacity=".7" />
-  </svg>
-);
-const BARS_ICON = (
-  <svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true">
-    <rect x="0" y="6" width="3" height="8" fill="currentColor" />
-    <rect x="4.5" y="2" width="3" height="12" fill="currentColor" />
-    <rect x="9" y="8" width="3" height="6" fill="currentColor" />
-    <rect x="13" y="4" width="3" height="10" fill="currentColor" />
-  </svg>
-);
 
 export function Score({
   data,
@@ -614,10 +617,7 @@ export function Score({
         style={{
           width: f2((x / sum) * q.score * 100) + "%",
           background: crit(q.i),
-          opacity:
-            filter?.part && filter.part !== key
-              ? 0.18
-              : TONES[Math.min(TONES.length - 1, m)],
+          opacity: filter?.part && filter.part !== key ? 0.18 : toneOf(m),
         }}
       />
     ));

@@ -21,12 +21,6 @@ import { and, eq, gte, inArray, isNull, lt, ne } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "@lifeos/core/db/db";
 import * as sc from "@lifeos/core/db/schema";
-import {
-  catalogValues,
-  entries,
-  entryValues,
-  trainingSets,
-} from "@lifeos/core/db/schema";
 import { createTestDb, createTestUser } from "@lifeos/core/db/test-db";
 import { loadDays, readClock, type DayItem } from "@lifeos/core/day";
 import { score, SESSION, usualBand, type Score } from "@lifeos/core/engines/judgements";
@@ -35,6 +29,7 @@ import {
   constancy,
   learnTiming,
   pairSides,
+  sessionCuts,
   sessionParts,
   type Rack,
 } from "@lifeos/core/engines/training";
@@ -79,6 +74,7 @@ import {
   sessionTrend,
   type SessionView,
 } from "@/features/training/session-score";
+const { catalogValues, entries, entryValues, trainingSets } = sc;
 
 type Row = {
   id: string;
@@ -337,7 +333,9 @@ async function oldSessionViewsOf(
         constancy: c.item ? constancy(days, s.day, muscleNow(c, s.day, muscleOf)) : null,
       };
     });
-    const sc: Score = score(SESSION, sessionParts(scored), weights["session"]);
+    const cuts = sessionCuts(scored);
+    const w = weights["session"];
+    const sc: Score = score(SESSION, sessionParts(scored), w, undefined, cuts);
     const plain = sessionBox(sc, null, [], true).score;
     // His usual progressione as the bracket over its bar, from four past sessions up (PRD-22).
     const band = usualBand(pastProgressions(history.byExercise, advise));

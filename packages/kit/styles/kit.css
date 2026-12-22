@@ -7668,6 +7668,9 @@ button.k-kname::after {
 .k-box.bands .k-trail .k-sky.mini {
   opacity: 0.45;
 }
+.k-box.bands .k-trail .k-sky.mini:has(> .unscored) {
+  opacity: 1;
+}
 /* shut, no tile under the voto: its skyline is the tile itself, edge to edge, no padding (his
    §234: «la tile della preview del voto non ci sia… prende la tile intera, senza padding») */
 .k-box.bands:not(.is-open) .k-top > .k-line > .k-trail:has(> .k-sky.mini) {
@@ -11308,6 +11311,18 @@ body > .k-page {
 .k-voto-hit {
   fill: transparent;
 }
+/* a voto not known (Q-636 (a)): the known criteria see-through as under a number, the others
+   dashed and empty */
+.k-voto-unknown {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 55%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+  vector-effect: non-scaling-stroke;
+}
+.k-voto-bars.unscored > :not(.k-voto-unknown) {
+  opacity: 0.45;
+}
 .k-voto-hatch {
   fill: var(--herb);
 }
@@ -11523,9 +11538,15 @@ body > .k-page {
   display: flex;
   overflow: hidden;
 }
+/* its parts side by side, a hairline between (Q-637 (a), VIS-107) */
 .k-voto.open .k-bar > i {
+  position: static;
+  flex: 0 0 auto;
   display: block;
   height: 100%;
+}
+.k-voto.open .k-bar > i + i {
+  box-shadow: inset calc(var(--rule-medium) * 1.5) 0 0 var(--paper);
 }
 .k-voto-pts {
   display: grid;

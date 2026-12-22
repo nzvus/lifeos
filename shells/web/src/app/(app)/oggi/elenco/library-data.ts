@@ -434,6 +434,7 @@ export async function readLibrary(
       return {
         ...r,
         ...(box.score ? { score: box.score } : {}),
+        ...(box.unscored ? { unscored: box.unscored } : {}),
         meal: {
           id: recipe.recipeId,
           estimate: recipe.estimate !== undefined,

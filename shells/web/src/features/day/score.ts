@@ -31,7 +31,7 @@ import { NEED_H, sleepOn, sleepParts } from "@lifeos/core/engines/sleep";
 import type { MicroTarget } from "@lifeos/core/engines/targets";
 import { addDays, localParts, type IsoDate } from "@lifeos/core/engines/time";
 import type { WeightBook } from "@lifeos/core/account/weights";
-import { linesScore } from "@/features/food/lines-score";
+import { linesScore, linesUnscored } from "@/features/food/lines-score";
 import type { Moment } from "@lifeos/core/food/moment";
 import { lineTotals } from "@lifeos/core/food/totals";
 import { weightProgress } from "@lifeos/core/goals";
@@ -57,7 +57,8 @@ export { sleepOfDay };
 // The entries each engine reads, declared once on their signal (MOD-65, Q-541 (a)).
 const mealPart = partOf("kcal_eaten", "meals");
 
-export function mealScore(
+/** What a pasto's voto is judged from; undefined when the voce is no pasto. */
+function mealArgs(
   meal: DayItem,
   targets: FoodTargets | null,
   estimates: ReadonlyMap<string, Record<string, string>>,
@@ -69,9 +70,9 @@ export function mealScore(
   valueRef?: number,
   /** Its moment in its day (`momentOf`, FD-51); null: judged alone. */
   moment: Moment | null = null,
-): BoxEntry["score"] | undefined {
+): Parameters<typeof linesScore> | undefined {
   if (!hasField(meal.kind, "role")) return undefined;
-  return linesScore(
+  return [
     meal.lines.map((l) => ({
       key: l.id,
       quantity: l.quantity,
@@ -85,7 +86,18 @@ export function mealScore(
     weights?.["food"],
     valueRef,
     moment,
-  );
+  ];
+}
+
+export function mealScore(...of: Parameters<typeof mealArgs>) {
+  const args = mealArgs(...of);
+  return args && linesScore(...args);
+}
+
+/** A pasto whose voto is not known, for its shut row (`linesUnscored`, Q-636 (a)). */
+export function mealUnscored(...of: Parameters<typeof mealArgs>) {
+  const args = mealArgs(...of);
+  return args && linesUnscored(...args);
 }
 
 /**

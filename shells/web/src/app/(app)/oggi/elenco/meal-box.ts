@@ -19,7 +19,7 @@ import {
 } from "@/features/food/composer";
 import { lineEstimates } from "@lifeos/core/food/kinds";
 import { presetChoices } from "@lifeos/core/food/choices";
-import { linesScore } from "@/features/food/lines-score";
+import { linesScore, linesUnscored } from "@/features/food/lines-score";
 import { MOMENT_USES, type Moment } from "@lifeos/core/food/moment";
 import { MOMENT_WORDS } from "@/i18n/judgements";
 import { whyOf } from "@/i18n/judgements";
@@ -49,6 +49,8 @@ export function mealBox(
 ): {
   data: NutrientsData;
   score: BoxEntry["score"] | undefined;
+  /** Its voto not known: what its shut row draws instead (Q-636 (a)). */
+  unscored: BoxEntry["unscored"];
   details: BoxDetails;
   parts: NonNullable<LibraryRow["meal"]>["parts"];
 } {
@@ -64,18 +66,19 @@ export function mealBox(
         ),
       )
     : linesData(recipe.parts, by, refs);
+  const judged = used.map((u) => {
+    // a line naming its pack is priced by it, for «valore» as for the cost (Q-53, Q-55)
+    const pack = u.line.format ? refs.packCents?.get(u.line.format) : undefined;
+    return {
+      key: u.line.key,
+      quantity: u.line.quantity,
+      values: pack ? { ...weighed(u.food), cents: pack } : weighed(u.food),
+      estimates: estimatesOf(u.food, refs),
+    };
+  });
   const judge = (moment: Moment | null) =>
     linesScore(
-      used.map((u) => {
-        // a line naming its pack is priced by it, for «valore» as for the cost (Q-53, Q-55)
-        const pack = u.line.format ? refs.packCents?.get(u.line.format) : undefined;
-        return {
-          key: u.line.key,
-          quantity: u.line.quantity,
-          values: pack ? { ...weighed(u.food), cents: pack } : weighed(u.food),
-          estimates: estimatesOf(u.food, refs),
-        };
-      }),
+      judged,
       null,
       refs.targets,
       refs.micros,
@@ -85,6 +88,18 @@ export function mealBox(
       moment,
     );
   const scored = recipe.estimate ? undefined : judge(null);
+  const unscored =
+    recipe.estimate || scored
+      ? undefined
+      : linesUnscored(
+          judged,
+          null,
+          refs.targets,
+          refs.micros,
+          null,
+          refs.weights?.["food"],
+          refs.valueRef,
+        );
   // its score in the moment he uses it in, read against its score alone (FD-51, VIS-113's compare;
   // Q-181 (a): only from `MOMENT_USES` uses, and only where the moment reads it better)
   const fuel =
@@ -126,6 +141,7 @@ export function mealBox(
   return {
     data,
     score,
+    unscored,
     details: {
       stats: cost ? [{ label: common.doors.cost, value: cost }] : [],
       lines: parts.map((p) => ({ label: p.name, value: p.quantity })),

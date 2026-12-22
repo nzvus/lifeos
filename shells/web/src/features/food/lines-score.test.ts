@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FoodTargets } from "@lifeos/core/day";
-import { linesScore } from "./lines-score";
+import { linesScore, linesUnscored } from "./lines-score";
 
 const targets = {
   from: "day",
@@ -56,5 +56,25 @@ describe("a pasto's voto in its moment (MOD-43, FD-51)", () => {
 
   it("a moment never lowers: slow carbs before a sessione keep their voto and words", () => {
     expect(score(slow, "preSession")).toEqual(score(slow, null));
+  });
+});
+
+describe("a pasto whose voto is not known (FD-50, FD-52, Q-636 (a))", () => {
+  const bare: Line = { ...fast, estimates: { group: "grains" } };
+  const of = (lines: Line[]) => linesUnscored(lines, null, targets, micros);
+  it("too few nutrients known: no voto, its criteria with the unknown marked", () => {
+    const meal = [bare, { ...bare, key: "b" }];
+    expect(linesScore(meal, null, targets, micros)).toBeUndefined();
+    const parts = of(meal)!;
+    const unknown = parts.filter((p) => p.unknown).map((p) => p.key);
+    expect(unknown).toContain("density");
+    expect(unknown).toContain("value");
+    expect(unknown).not.toContain("satiety");
+    expect(parts.map((p) => p.key)).not.toContain("portion");
+    expect(parts.reduce((a, p) => a + p.weight, 0)).toBeCloseTo(1, 9);
+  });
+  it("one with a voto, and one under 5 kcal, draw none", () => {
+    expect(of([slow])).toBeUndefined();
+    expect(of([{ ...bare, values: { kcal: "1" } }])).toBeUndefined();
   });
 });

@@ -86,6 +86,48 @@ export function dailyRefs(
   };
 }
 
+/**
+ * A pasto whose voto is not known (Q-636 (a), W-241): enough kcal to be judged, too few nutrients
+ * known for density. Its known criteria at their grade and the others marked not known, each as
+ * wide as its weight, for the row's small drawing; no number. Undefined when it has a voto, or
+ * would never get one.
+ */
+export function linesUnscored(
+  ...[
+    lines,
+    servings,
+    targets,
+    microTargets,
+    portion = null,
+    weights,
+    valueRef,
+  ]: Parameters<typeof linesScore>
+): BoxEntry["unscored"] {
+  if (targets === null) return undefined;
+  const parts = foodParts(lines, servings, dailyRefs(targets, microTargets, valueRef));
+  if (!parts || parts.density !== null) return undefined;
+  const grades: Record<string, number | null> = { ...partsOf(parts), portion };
+  // «porzione» is the day's to judge, not a thing's alone: left out, as in a voto
+  const out = new Set<string>([
+    ...parts.notItsOwn,
+    ...(portion === null ? ["portion"] : []),
+  ]);
+  const drawn = Object.fromEntries(
+    Object.entries(grades).map(([k, g]) => [k, out.has(k) ? null : (g ?? 0)]),
+  );
+  return score(FOOD, drawn, weights).parts.map((p) => {
+    const { place } = criterionNote(FOOD.id, p.key);
+    return {
+      name: PART_WORDS[p.key] ?? p.key,
+      key: p.key,
+      score: p.score,
+      weight: p.weight,
+      ...(place === undefined ? {} : { place }),
+      ...(grades[p.key] === null ? { unknown: true as const } : {}),
+    };
+  });
+}
+
 export function linesScore(
   lines: Parameters<typeof foodParts>[0],
   servings: string | null,
