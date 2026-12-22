@@ -1,7 +1,7 @@
 // MOD-61, VIS-107 (his §140): each line's share of each criterion's input, exact.
 import { describe, expect, it } from "vitest";
 import { FOOD } from "../engines/judgements";
-import { lineShares, standInShares } from "./score";
+import { lineShares } from "./score";
 
 const refs = { kcal: 2000, protein: 120, fibre: 30, micros: {} };
 // 100 g oats: 370 kcal, 13 g protein, 7 g fat, 10 g fibre, 59 g carbs.
@@ -44,14 +44,11 @@ describe("lineShares (MOD-61)", () => {
   it("servings change the amounts, not the shares", () => {
     expect(lineShares([oats, milk], "2", refs)["fatQuality"]).toEqual(s["fatQuality"]);
   });
-  it("varietà, valore and porzione are no sum over the lines: whole (W-180); the bar's stand-in is apart", () => {
+  it("varietà, valore and porzione are no sum over the lines: drawn whole (W-180)", () => {
     for (const k of ["variety", "value", "portion"]) {
       expect(s[k]).toBeUndefined();
       expect(FOOD.parts.find((p) => p.key === k)!.cuts?.line).toBeUndefined();
-      const now = standInShares([oats, milk])[k]!;
-      expect(now.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 9);
     }
-    expect(standInShares([oats, milk])["value"]![0]).toBeCloseTo(370 / 457.5, 9);
   });
   it("the criteria that left with FOOD v3 (FD-51) are not split", () => {
     expect(s["timing"]).toBeUndefined();

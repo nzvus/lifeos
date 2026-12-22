@@ -372,26 +372,6 @@ export function lineShares(
   };
 }
 
-/**
- * The stand-in a pasto's bar still draws for the three criteria that are whole (W-180): varietà and
- * valore by the energy, porzione by the energy and the protein. No number of the engine reads it.
- * shortcut: kept so the screen does not change unasked; goes when the user says yes to the look.
- */
-export function standInShares(lines: readonly ScoreLine[]): Record<string, number[]> {
-  const of = (field: string) =>
-    sharesOf(lines.map((l) => Number(l.values[field] ?? 0) * Number(l.quantity)));
-  const kcal = of("kcal");
-  const protein = of("protein");
-  const both = [kcal, protein].filter((a) => a.length > 0);
-  return {
-    variety: kcal,
-    value: kcal,
-    portion: both.length
-      ? lines.map((_, i) => both.reduce((a, s) => a + s[i]!, 0) / both.length)
-      : [],
-  };
-}
-
 /** Its criteria by riga as `score()` takes them, a riga by its key, else its place. */
 export function lineCuts(
   lines: readonly ScoreLine[],

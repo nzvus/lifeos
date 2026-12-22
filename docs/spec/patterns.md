@@ -104,8 +104,8 @@ A screen is only a composition of these pieces (PRD-18).
   is cut (per day · week · month · the whole frame · per thing · per hour), the aggregate (the E2
   engine's: sum, mean, min, max, first, last, count, regularity, time spread, share) and the parts
   (voce · riga · esercizio · pasto); THEN the answer carries the value with the done and the previsti
-  apart (VIS-22), each part's share where the measure adds up (a score criterion's share waits for
-  W-180's study), and the coverage (MOD-41: below its need «non so», PAT-55). The rows are read in one
+  apart (VIS-22), each part's share where the measure adds up (a score criterion's
+  share is made by `score()` from rows already read, MOD-61: no read of its own), and the coverage (MOD-41: below its need «non so», PAT-55). The rows are read in one
   statement per request, scoped by `ownedBy` (DT-30), through the conditional layer (W-183) and the
   kept pieces (DT-63) as every read today. WHEN the parts of an additive measure are summed THEN they
   equal the whole exactly (DT-10, MOD-61). [MOD-56, MOD-61, Q-601, Q-602; the rethink's row 5] —

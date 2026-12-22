@@ -234,6 +234,13 @@ step 8 removes it; the model from then on is MOD-68.
   days (Progress). The engine gives each part's share of each criterion's input, so a view draws
   the link (VIS-107); only the last step (a cap, a ramp) is the whole's own. WHEN a whole is judged
   THEN each part's share of each criterion is known, or the criterion says it is not split.
+  **22 Dec (W-180, Q-635 (a)):** `score()` gives each criterion the points it gave and lost, adding up to
+  the voto and to 100 less it; a criterion's model (`registry.ts`) declares its cut, one of two — a *mean*
+  of its parts' grades (each part gives and loses its own points), a *share* of a total (what is lost is
+  the criterion's own) — or says why it is drawn whole: a minimum, a product, steps, a ratio, another
+  voto. Varietà, valore and porzione are never split by riga. — Today: built (`judgements/cuts.ts`,
+  19 of 28 criteria cut, 9 whole); drawn on a pasto's bar by riga; the written points and the other
+  voti's cuts drawn nowhere until W-180's look.
   [his 21 Nov: «i singoli ingredienti hanno voti, quindi si dovrebbe partire da quelli»; «esercizi
   singoli… le sessioni quindi sono loro aggregati… vale anche… sull'andamento»]
 

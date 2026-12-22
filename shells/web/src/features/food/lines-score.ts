@@ -14,7 +14,7 @@ import {
   inMoment,
   type Moment,
 } from "@lifeos/core/food/moment";
-import { foodParts, lineCuts, partsOf, standInShares } from "@lifeos/core/food/score";
+import { foodParts, lineCuts, partsOf } from "@lifeos/core/food/score";
 
 export const PART_WORDS: Record<string, string> = {
   density: "densità di nutrienti",
@@ -106,7 +106,8 @@ export function linesScore(
   // Without density (too few nutrients known) only the limits would speak: «no excess» is
   // not «good food» (a cake scored 100 on them alone). No score then.
   if (!parts || parts.density === null) return undefined;
-  // Each line's share of each criterion's input (MOD-61): the link the score bar draws.
+  // Each line's share of each criterion's input (MOD-61): the link the score bar draws;
+  // varietà, valore and porzione are drawn whole (W-180, Q-635 (a)).
   const cuts = lineCuts(lines, servings, refs);
   const alone = score(FOOD, { ...partsOf(parts), portion }, weights, undefined, cuts);
   const fuel = moment
@@ -136,9 +137,8 @@ export function linesScore(
     };
   };
   if (s.value === null) return undefined;
-  const standIn = standInShares(lines);
   const split = (p: (typeof s.parts)[number]) => {
-    const xs = p.pieces?.map((x) => x.share) ?? standIn[p.key] ?? [];
+    const xs = p.pieces?.map((x) => x.share) ?? [];
     return xs.length === lines.length && lines.length > 1
       ? { split: Object.fromEntries(lines.map((l, i) => [l.key ?? String(i), xs[i]!])) }
       : {};
