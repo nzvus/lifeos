@@ -525,7 +525,7 @@ const CHART: Record<string, About> = {
   },
   forza: {
     judged: "session.progression",
-    what: "La forza stimata di ogni sessione: il massimo su una ripetizione (e1RM) dalla tua serie migliore.",
+    what: "La forza stimata di ogni sessione: il massimo su una ripetizione (e1RM) dalla tua serie migliore. Cerchio vuoto: la serie migliore ha oltre 10 ripetizioni o è senza peso, niente stima.",
     touches: "La linea Forza e la tendenza della forza dell'esercizio.",
     source: "Epley 1985",
   },

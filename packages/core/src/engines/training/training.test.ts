@@ -9,7 +9,7 @@ import {
   restVerdict,
 } from "./rests";
 import type { SetForFlags } from "./sets";
-import { dayE1rm, duplicateSessions, e1rm, setFlags, totalLoad } from "./sets";
+import { dayBest, dayE1rm, duplicateSessions, e1rm, setFlags, totalLoad } from "./sets";
 
 describe("e1RM (TR-21)", () => {
   it("Epley on the reps, RIR never added; 1–12 reps only", () => {
@@ -42,6 +42,20 @@ describe("e1RM (TR-21)", () => {
     ).toBeCloseTo(72, 2);
     expect(dayE1rm([{ reps: 11, kg: 40 }])).toBeNull();
     expect(dayE1rm([{ reps: 10, kg: 0 }])).toBeNull();
+    // that best set itself, whatever its reps (Q-580 (a)); the shorter on a tie, so it keeps one
+    expect(
+      dayBest([
+        { reps: 10, kg: 60 },
+        { reps: 12, kg: 60 },
+      ]),
+    ).toEqual({ reps: 12, kg: 60 });
+    expect(
+      dayE1rm([
+        { reps: 15, kg: 80 },
+        { reps: 6, kg: 100 },
+      ]),
+    ).toBeCloseTo(120, 5);
+    expect(dayBest([{ reps: 10, kg: 0 }])).toBeNull();
   });
   it("a load is stored as the total: per dumbbell and per side count twice", () => {
     expect(totalLoad({ kg: 22.5, as: "perDumbbell" })).toBe(45);

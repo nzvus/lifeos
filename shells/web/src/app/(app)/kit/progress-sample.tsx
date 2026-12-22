@@ -553,7 +553,22 @@ const TREND: TrendData = {
     "2026-11-28",
   ],
   lines: [
-    { key: "forza", name: "Forza", values: [60, 62, 61, 64, 66, 65, 68, 70] },
+    // two days with no forza, hollow; a tap says each day (W-218, Q-580 (a))
+    {
+      key: "forza",
+      name: "Forza",
+      values: [60, 62, null, 64, 66, 65, null, 70],
+      says: [
+        { text: "60\u00a0kg" },
+        { text: "62\u00a0kg", was: "60" },
+        { text: "14 × 45\u00a0kg" },
+        { text: "64\u00a0kg" },
+        { text: "66\u00a0kg", was: "64" },
+        { text: "65\u00a0kg", was: "66" },
+        { text: "12 × 50\u00a0kg" },
+        { text: "70\u00a0kg" },
+      ],
+    },
     { key: "volume", name: "Volume", values: [3, 3, 6, 3, 6, 6, 3, 6], dashed: true },
     { key: "voto", name: "Voto", values: [70, 80, null, 65, 90, 85, 75, 100] },
   ],

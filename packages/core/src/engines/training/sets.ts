@@ -17,21 +17,27 @@ export function e1rm(reps: number, kg: number): number | null {
 
 /** The most reps a day's «forza stimata» is read from (TR-21 round 2, Q-356 (a); Reynolds 2006). */
 export const E1RM_DAY_REPS = 10;
+/** A day's best loaded set by Epley, whatever its reps; the shorter one on a tie. */
+export function dayBest<S extends { reps: number; kg: number }>(
+  sets: readonly S[],
+): S | null {
+  const worth = (s: S) => s.kg * (1 + s.reps / 30);
+  let best: S | null = null;
+  for (const s of sets) {
+    if (!Number.isFinite(s.reps) || s.reps < 1 || !(s.kg > 0)) continue;
+    const more = best ? worth(s) - worth(best) : 1;
+    if (more > 0 || (more === 0 && s.reps < best!.reps)) best = s;
+  }
+  return best;
+}
 /**
  * A day's «forza stimata» on an exercise (TR-21 round 2, Q-443 (a)): its best loaded set by
  * Epley, when that set has 1–10 reps. A day whose best set is longer has none — it is read
  * in reps at its load (the reps' record, TR-23), never from a weaker set of that day.
  */
 export function dayE1rm(sets: readonly { reps: number; kg: number }[]): number | null {
-  let short: number | null = null;
-  let long = 0;
-  for (const s of sets) {
-    if (!Number.isFinite(s.reps) || s.reps < 1 || !(s.kg > 0)) continue;
-    const x = s.kg * (1 + s.reps / 30);
-    if (s.reps <= E1RM_DAY_REPS) short = Math.max(short ?? 0, x);
-    else long = Math.max(long, x);
-  }
-  return short !== null && short >= long ? short : null;
+  const best = dayBest(sets);
+  return best && best.reps <= E1RM_DAY_REPS ? best.kg * (1 + best.reps / 30) : null;
 }
 
 /** How a load was typed. The stored load is always the total (03 T-10). */
