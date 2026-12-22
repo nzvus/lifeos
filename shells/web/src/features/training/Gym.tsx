@@ -5,11 +5,9 @@
  * exercises's row (a mark per set, judged; held: its verbs), the card (the lit exercise's
  * set with the pausa between them, its time chart; a tap: the session), the foot (one-line
  * tiles, what is asked, the key that is the clock). Over: its box (`GymDone.tsx`).
- * The lit set is the next one; a tap on a done bar lights that one instead: − / + save at
- * each tap with its times kept (ACT-13), «Togli» takes it — no «Rifai» (his W-129 (5)). Each set is saved the moment it ends; a reload resumes the set or the rest
- * from the saved instants. The server actions arrive as props.
+ * The lit set is the next one; a tap on a done bar lights that one instead: − / + save at each tap with its times kept (ACT-13), «Togli» takes it (W-129 (5)). Each set is saved the moment it ends; a reload resumes it.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ActionRow,
   Banner,
@@ -70,6 +68,7 @@ export function Gym({
   exercises: read,
   catalog,
   actions,
+  onOpen,
 }: {
   session: {
     id: string;
@@ -92,8 +91,7 @@ export function Gym({
     routine: { name: string } | null;
   };
   exercises: GymExercise[];
-  /** The person's exercises; `aliases`: names merged into one («Unisci»), found too. */
-  /** His exercises, each with its closed box (the «+»'s rows, W-117). */
+  /** His exercises, each with its closed box (the «+»'s rows, W-117); `aliases`: found too. */
   catalog: {
     id: string;
     name: string;
@@ -102,6 +100,7 @@ export function Gym({
     entry: BoxEntry;
   }[];
   actions: GymActions;
+  onOpen?: (entryId: string | null) => void;
 }) {
   const live = !session.done;
   const [exercises, setSets] = useSets(read, actions.sets);
@@ -151,6 +150,7 @@ export function Gym({
   const poi = usePoi({ actions, catalog, say });
 
   const x = exercises[Math.min(at, exercises.length - 1)];
+  useLayoutEffect(() => onOpen?.(x?.entryId ?? null), [onOpen, x?.entryId]);
   // the ones the page has not read back yet
   const inFlight = saving.filter(
     (v) =>

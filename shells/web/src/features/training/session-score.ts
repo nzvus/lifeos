@@ -106,8 +106,10 @@ export function scoredExercise(
 export const placesToday = (
   children: readonly DayItem[],
   byId: ReadonlyMap<string, Parameters<typeof mainMuscle>[0]>,
+  /** `openPlacesOf`: each as if it were the next one begun (W-221). */
+  of: typeof placesOf = placesOf,
 ): Map<string, number> =>
-  placesOf(
+  of(
     children.map((c, position) => {
       const e = c.item ? byId.get(c.item.id) : undefined;
       return {

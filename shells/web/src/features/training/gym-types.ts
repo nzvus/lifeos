@@ -2,6 +2,7 @@
  * Gym's data (PAT-63, TR-07): a saved set, an exercise as the screen reads it, the
  * server actions it is handed, the clock's phase. Split from Gym.tsx.
  */
+import type { CubeData } from "@lifeos/kit";
 import type { Rack } from "@lifeos/core/engines/training/equipment";
 import type { ProposedSet } from "@lifeos/core/training/plan";
 import type { SetInput } from "@lifeos/core/training/write";
@@ -69,6 +70,14 @@ export type GymExercise = {
   /** Its time chart (VIS-115): Strength · Volume over its last 90 days, under its set (W-111). */
   trend?: ExerciseTrend | null;
   done: DoneSet[];
+  /**
+   * What differs when it is opened before one planned earlier for the same muscle (TR-20,
+   * W-221): it starts fresher, so another past session is the comparable. Absent: nothing.
+   */
+  opened?: {
+    exercise: Partial<Omit<GymExercise, "opened">>;
+    part: CubeData["parts"][number];
+  };
 };
 export type GymActions = {
   /** Saves a set; the error in words, or null. */

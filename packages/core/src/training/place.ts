@@ -34,8 +34,6 @@ export const mainMuscle = (e: {
  * else by the stored position — the gym opens any exercise with a tap and leaves the position
  * as planned, so the clock knows the order done. One not begun comes after those begun, and
  * after those planned before it.
- * shortcut: an exercise opened before one planned earlier keeps its planned place until its
- * first set is saved; upgrade when the gym sends the page the exercise it is on.
  */
 export function placesOf(exercises: readonly InSession[]): Map<string, number> {
   const all = exercises.map((e) => {
@@ -64,6 +62,23 @@ export function placesOf(exercises: readonly InSession[]): Map<string, number> {
       e.muscle === null
         ? 0
         : all.filter((o) => o !== e && o.muscle === e.muscle && before(o, e)).length,
+    ]),
+  );
+}
+
+/**
+ * Each exercise's place if it is the next one begun (W-221): only those begun come before it,
+ * whatever the plan says. What the gym proposes on the exercise he has open.
+ */
+export function openPlacesOf(exercises: readonly InSession[]): Map<string, number> {
+  const places = placesOf(exercises);
+  const begun = (e: InSession) => e.sets.some((s) => !s.warmup);
+  return new Map(
+    exercises.map((e) => [
+      e.id,
+      e.muscle === null || begun(e)
+        ? places.get(e.id)!
+        : exercises.filter((o) => o !== e && o.muscle === e.muscle && begun(o)).length,
     ]),
   );
 }
