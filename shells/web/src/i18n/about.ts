@@ -561,6 +561,15 @@ const CHART: Record<string, About> = {
   },
 };
 
+const TYPES: Record<string, About> = {
+  recipe_way: {
+    judged: "food.density",
+    what: "Uno dei modi di fare un pasto: un nome e i suoi ingredienti, con le loro quantità.",
+    touches:
+      "Kcal, voto e prezzo del pasto sono la media delle sue ricette, pesata sull'uso; «Registra» segna quella scelta.",
+  },
+};
+
 const keyed = (family: string, texts: Record<string, About>) =>
   Object.entries(texts).map(([k, a]) => [family + ":" + k, a] as const);
 
@@ -576,6 +585,7 @@ export const ABOUT: Readonly<Record<string, About>> = Object.fromEntries([
   ...keyed("chart", CHART),
   ...keyed("session", SESSION),
   ...keyed("field", TIMES),
+  ...keyed("type", TYPES),
 ]);
 
 export const aboutOf = (family: string, key: string): About | undefined =>

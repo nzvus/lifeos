@@ -19,6 +19,7 @@ import {
 } from "@/features/food/composer";
 import { lineEstimates } from "@lifeos/core/food/kinds";
 import { presetChoices } from "@lifeos/core/food/choices";
+import { meanPortion, waysMean } from "@lifeos/core/food/ways";
 import { linesScore, linesUnscored } from "@/features/food/lines-score";
 import { MOMENT_USES, type Moment } from "@lifeos/core/food/moment";
 import { MOMENT_WORDS } from "@/i18n/judgements";
@@ -41,19 +42,74 @@ export type MealRefs = {
   preSession?: ReadonlyMap<string, number>;
 };
 
-export function mealBox(
-  recipe: RecipeChoice,
-  /** His choices; a line with a preset is read as eaten after its preps (Q-410 (a)). */
-  choices: ReadonlyMap<string, FoodChoice>,
-  refs: MealRefs,
-): {
+export type MealDrawn = {
   data: NutrientsData;
   score: BoxEntry["score"] | undefined;
   /** Its voto not known: what its shut row draws instead (Q-636 (a)). */
   unscored: BoxEntry["unscored"];
   details: BoxDetails;
   parts: NonNullable<LibraryRow["meal"]>["parts"];
-} {
+};
+
+/**
+ * A dish as its row and its box draw it, wherever it is listed: one way, `mealBox`'s; several, the
+ * mean of its ricette by use (Q-567 (a), FD-02), each drawn too (`ways`, in the dish's order).
+ */
+export function dishBox(
+  dish: RecipeChoice,
+  choices: ReadonlyMap<string, FoodChoice>,
+  refs: MealRefs,
+): MealDrawn & { ways?: MealDrawn[] } {
+  if (!dish.ways) return mealBox(dish, choices, refs);
+  const drawn = dish.ways.map((w) => ({ weigh: w.weigh, ...mealBox(w, choices, refs) }));
+  const { parts, by } = meanPortion(dish.ways, (w) => presetChoices(w.parts, choices));
+  const { foods: _foods, ...data } = linesData(parts, by, refs);
+  const score = scoresMean(
+    drawn.flatMap((d) => (d.score ? [{ weigh: d.weigh, score: d.score }] : [])),
+  );
+  return {
+    // its measures and their kinds; no ingredient of its own to light in them
+    data,
+    score,
+    unscored: score ? undefined : drawn.find((d) => d.unscored)?.unscored,
+    details: { stats: [], lines: [], foot: "" },
+    parts: [],
+    ways: drawn.map(({ weigh: _weigh, ...d }) => d),
+  };
+}
+
+type Voto = NonNullable<BoxEntry["score"]>;
+
+/** Several voti as one: the value and each criterion, the marche's own mean; none known, none. */
+export function scoresMean(
+  of: readonly { weigh: number; score: Voto }[],
+): Voto | undefined {
+  const known = of.filter((x) => x.score.value !== null);
+  const [first] = known;
+  if (!first) return undefined;
+  const keyOf = (q: Voto["parts"][number]) => q.key ?? q.name;
+  const mean = (values: (s: Voto) => Record<string, number>) =>
+    waysMean(known.map((x) => ({ weigh: x.weigh, values: values(x.score) })));
+  const parts = new Map(known.flatMap((x) => x.score.parts.map((q) => [keyOf(q), q])));
+  const by = (field: "score" | "weight") =>
+    mean((s) => Object.fromEntries(s.parts.map((q) => [keyOf(q), q[field]])));
+  const scores = by("score");
+  const weights = by("weight");
+  const { compare: _compare, ...one } = first.score;
+  return {
+    ...one,
+    value: Math.round(mean((s) => ({ value: s.value! }))["value"]!),
+    parts: [...parts].map(([k, q]) => ({ ...q, score: scores[k]!, weight: weights[k]! })),
+    missing: [...new Set(known.flatMap((x) => x.score.missing))],
+  };
+}
+
+export function mealBox(
+  recipe: RecipeChoice,
+  /** His choices; a line with a preset is read as eaten after its preps (Q-410 (a)). */
+  choices: ReadonlyMap<string, FoodChoice>,
+  refs: MealRefs,
+): MealDrawn {
   const by = presetChoices(recipe.parts, choices);
   const used = recipe.parts.flatMap((l) => {
     const f = by.get(l.key);

@@ -14,6 +14,7 @@ import { getDb } from "@/app/_server/runtime";
 import { dayMinute } from "@lifeos/core/day";
 import { checkEntry, readEntry, updateEntry } from "@lifeos/core/entries";
 import { readFoodChoices, readRecipeChoices } from "@lifeos/core/food/catalog";
+import { everyWay } from "@lifeos/core/food/ways";
 import { lineChoices } from "@lifeos/core/food/choices";
 import { ESTIMATE_CONFIDENCE, typedEstimate } from "@lifeos/core/food/meal";
 import { isEaten, kindRegistry } from "@lifeos/core/kinds";
@@ -99,7 +100,7 @@ export async function updateMeal(
       ? linked
       : recipeOf(
           form,
-          await readRecipeChoices(db, owner, ctx.today, foods),
+          everyWay(await readRecipeChoices(db, owner, ctx.today, foods)),
           form["estimate"] === "yes",
         );
   const checkedLines = formLines(form, lines, choices);

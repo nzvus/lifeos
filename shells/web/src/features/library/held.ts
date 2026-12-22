@@ -53,6 +53,25 @@ export function heldAndOwn(
   return { held, own };
 }
 
+/**
+ * Each line's own name, whatever brand is on it: its food, and which of that food's lines it is. A
+ * pick changes a line's key, not this; two lines never share one.
+ */
+export function lineIds(lines: readonly { key: string }[]): string[] {
+  const seen = new Map<string, number>();
+  return lines.map(({ key }) => {
+    const food = key.split(":")[0]!;
+    const n = seen.get(food) ?? 0;
+    seen.set(food, n + 1);
+    return food + "#" + n;
+  });
+}
+
+/** What some foods cost in cents, each at its price per 100; one with none is left out. */
+export const foodsCents = (
+  foods: readonly { quantity: number; centsPer100?: number }[],
+): number => foods.reduce((n, f) => n + (f.quantity * (f.centsPer100 ?? 0)) / 100, 0);
+
 /** The meals that hold this one, at any depth: putting one of them inside it would loop. */
 export function holdersOf(id: string, recipes: readonly RecipeChoice[]): Set<string> {
   const out = new Set<string>();

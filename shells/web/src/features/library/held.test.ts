@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RecipeChoice } from "@lifeos/core/food/choices";
-import { heldAndOwn, holdersOf } from "./held";
+import { heldAndOwn, holdersOf, lineIds } from "./held";
 import { mealFoods, mealPrice } from "./MealIngredients";
 
 const meal = (
@@ -103,5 +103,17 @@ describe("mealFoods (his §172): each food once, whatever line it comes from", (
   });
   it("the price counts what the held pasti bring too (Q-237 (a))", () => {
     expect(mealPrice(groups)).toMatchObject({ v: "≈ 3,90\u00a0€", w: "1 senza prezzo" });
+  });
+});
+
+describe("a line keeps its place when its brand changes (Q-411)", () => {
+  it("named by its food and its turn, never by the brand on it; two lines never the same", () => {
+    const at = (...keys: string[]) => lineIds(keys.map((key) => ({ key })));
+    expect(at("latte:a", "pere")).toEqual(at("latte:b", "pere"));
+    expect(at("latte:a", "pere")).toEqual(at("latte", "pere"));
+    // the same food on two lines, one of them picked again
+    const two = at("latte:a", "latte:b", "pere");
+    expect(new Set(two).size).toBe(3);
+    expect(at("latte:c", "latte:b", "pere")).toEqual(two);
   });
 });

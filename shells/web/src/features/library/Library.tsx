@@ -28,6 +28,7 @@ import { ExercisePlanBox } from "./exercise-box";
 import { LibraryMealBox, mealPrice } from "./MealIngredients";
 import { undoOf } from "@/features/add/things-view";
 import { MakeInPlace } from "./MakeInPlace";
+import { MealWays, type WayRow } from "./ways";
 import { mealPlan } from "@/features/box/meal";
 import { catalogType } from "@lifeos/core/kinds/catalog";
 import { disusedFilter, thingMark } from "@lifeos/core/catalog/disused";
@@ -79,6 +80,7 @@ export function Library({
   view,
   server,
   find,
+  way,
   stamp,
 }: {
   /** The verbs' server side (server actions from the page), for each box's actions row. */
@@ -87,6 +89,8 @@ export function Library({
   stamp?: string;
   /** The search to start with; the row named exactly so starts open (his §210). */
   find?: string;
+  /** The ricetta he came for (`?apri=`), on when its dish opens. */
+  way?: string;
   foods: LibraryRow[];
   meals: LibraryRow[];
   exercises: LibraryRow[];
@@ -99,6 +103,7 @@ export function Library({
       tab={view}
       server={server}
       {...(find ? { find } : {})}
+      {...(way ? { way } : {})}
       {...(stamp ? { stamp } : {})}
     />
   );
@@ -135,12 +140,14 @@ function List({
   tab,
   server,
   find,
+  way,
   stamp,
 }: {
   lists: Record<Tab, LibraryRow[]>;
   tab: Tab;
   server: VerbServer;
   find?: string;
+  way?: string;
   stamp?: string;
 }) {
   const verbs = useObjectVerbs(server);
@@ -248,23 +255,20 @@ function List({
       o.verbs,
     );
   };
-  // each row its type's own closed box (PAT-30)
-  const nodeOf = (r: LibraryRow) =>
-    r.archived ? (
-      // archived (Q-465 (D1)): open, only the archive's two — «Ripristina» and «Elimina»
-      <PlanBox
-        key={r.key}
-        {...SHUT_ROW}
-        entry={row(tab, r, value(r))}
-        actions={acts(r)}
-      />
-    ) : r.meal ? (
+  // a meal's box: its own, or a dish's with the ricetta on (`MealWays` hands both)
+  const mealNode = (
+    r: LibraryRow,
+    ways: WayRow = {},
+    log?: { id: string; name: string },
+  ) => {
+    const meal = r.meal!;
+    return (
       // A meal opens in place (PAT-43): the one meal box; its page from the doors' row.
       <LibraryMealBox
         // the one he came for from another's line opens, though it was already in the list
         key={r.key + (opened(r).startOpen ? ":open" : "")}
-        id={r.meal.id}
-        groups={r.meal.ingredients}
+        id={meal.id}
+        groups={meal.ingredients}
         server={server.meal}
         {...opened(r)}
         // the Library's row (PAT-110): a list of one type, no icon in the head open (his §178, VIS-30)
@@ -273,16 +277,17 @@ function List({
         sources={CRITERION_SOURCES}
         // No foods as a sentence under its name: the bar shows them (his §157, VIS-106).
         entry={row(tab, r, value(r), false)}
-        data={r.meal.data}
+        data={meal.data}
         {...(() => {
-          const pr = r.meal.ingredients && mealPrice(r.meal.ingredients);
+          const pr = meal.ingredients && mealPrice(meal.ingredients);
           return pr ? { price: pr } : {};
         })()}
+        {...ways}
         // «Registra» an icon beside «?» and the trash; «Cambia i cibi» and «Parti da» gone:
         // its foods change in place (his §167).
         actions={[
           // logged now in one tap, «Annulla» in the toast (PAT-60, Q-178 (a)): no form
-          ...(server.log ? [logAction(r.meal.id, r.name)] : []),
+          ...(server.log ? [logAction(log?.id ?? meal.id, log?.name ?? r.name)] : []),
           ...acts(r).filter((a) => a.key !== "startFrom"),
         ]}
         words={w.views}
@@ -296,22 +301,51 @@ function List({
                 saved: (answer) =>
                   void verbs.saved(answer).then((no) => no && verbs.say(no)),
                 heldRow: (id) => {
-                  const x = lists.meals.find((m) => m.meal?.id === id);
+                  const x = lists.meals.find(
+                    (m) =>
+                      m.meal?.id === id || m.meal?.ways?.some((k) => k.meal.id === id),
+                  );
                   // its kcal, whatever the list is sorted by: a line says what it brings
                   return x && shut(x, headValue(x, "kcal", tab));
                 },
                 onHeld: made,
                 not: new Set([
-                  r.meal.id,
-                  ...(r.meal.ingredients?.held.map((h) => h.id) ?? []),
-                  ...(r.meal.heldIn ?? []),
+                  meal.id,
+                  ...(meal.ingredients?.held.map((h) => h.id) ?? []),
+                  ...(meal.heldIn ?? []),
                 ]),
               },
             }
           : {})}
         // its doors as data, through the one door (PAT-108)
-        {...mealPlan("recipe", { details: r.meal.details })}
+        {...mealPlan("recipe", { details: meal.details })}
       />
+    );
+  };
+  // each row its type's own closed box (PAT-30)
+  const nodeOf = (r: LibraryRow) =>
+    r.archived ? (
+      // archived (Q-465 (D1)): open, only the archive's two — «Ripristina» and «Elimina»
+      <PlanBox
+        key={r.key}
+        {...SHUT_ROW}
+        entry={row(tab, r, value(r))}
+        actions={acts(r)}
+      />
+    ) : r.meal ? (
+      r.meal.ways ? (
+        // a dish made in several ways (MOD-21, W-159): the box is the one on's, whole
+        <MealWays
+          key={r.key + (opened(r).startOpen ? ":open" : "")}
+          r={r}
+          ways={r.meal.ways}
+          {...(way ? { first: way } : {})}
+        >
+          {mealNode}
+        </MealWays>
+      ) : (
+        mealNode(r)
+      )
     ) : r.exercise ? (
       // An exercise opens in place (PAT-30 level 1, Deliver ③): facts, e1RM trend.
       <ExercisePlanBox

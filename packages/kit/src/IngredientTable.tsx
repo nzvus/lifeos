@@ -9,6 +9,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -24,6 +25,11 @@ import { dragShift, type Drag } from "./swipe-axis";
 
 export type IngredientRow = {
   key: string;
+  /**
+   * The line itself, where `key` says what is on it and so changes with a pick (a saved meal's
+   * food and brand): the same before and after, its row stays as it is, open and lit (Q-411).
+   */
+  line?: string;
   name: string;
   meta?: string;
   /**
@@ -123,7 +129,7 @@ export function IngredientTable({
       {finding && <div className="k-findwin">{finding}</div>}
       {rows.map((r) => (
         <Row
-          key={r.key}
+          key={r.line ?? r.key}
           r={r}
           editing={editing === r.key}
           lit={light?.lit === r.key}
@@ -168,6 +174,13 @@ function Row({
   const [dx, setDx] = useState(0);
   // lit, its preps's factors go to the box's micro columns, open list or not (Q-334 A)
   const light = usePartLight();
+  // another key on the same line (`line`): the light goes on with it, before it is painted
+  const wasKey = useRef(r.key);
+  useLayoutEffect(() => {
+    const was = wasKey.current;
+    wasKey.current = r.key;
+    if (was !== r.key && light?.lit === was) light.set(r.key);
+  }, [r.key, light]);
   const publish = light?.setFactors;
   const st = r.metaChoose?.stati;
   const sig = lit && st ? JSON.stringify(factorsBy(st.options, st.value)) : null;

@@ -6,7 +6,13 @@
  * a held meal's foods with it. The first row turns the band into one search of the foods and the
  * saved meals (W-159: a meal is put inside another from here).
  */
-import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import { F, IngredientTable, MealBox, type IngredientRow } from "@lifeos/kit";
 import {
   brandOf,
@@ -20,6 +26,7 @@ import { LineAddRead, type ReadLines } from "@/features/add/LineAdd";
 import type { Answer, VerbServer } from "@/features/objects/use-object-verbs";
 import { food } from "@/i18n/food";
 import { canBeHeld } from "@lifeos/core/things/things";
+import { foodsCents, lineIds } from "./held";
 import type { LibraryRow, MealFood } from "./library";
 
 const w = food.meal.ingredients;
@@ -49,7 +56,7 @@ export function mealPrice(ingredients: Groups): {
 } | null {
   const lines = mealFoods(ingredients);
   const cs = lines.map(cents);
-  const priced = cs.reduce<number>((a, c) => a + (c ?? 0), 0);
+  const priced = foodsCents(lines);
   if (priced <= 0) return null;
   const missing = cs.filter((c) => c === null).length;
   return {
@@ -81,15 +88,25 @@ export function LibraryMealBox({
   groups,
   server,
   table,
+  onOpenChange,
   ...box
 }: Omit<ComponentProps<typeof MealBox>, "ingredients"> & {
   id: string;
   groups: Groups | undefined;
   server: VerbServer["meal"];
+  /** Told when it opens and shuts: a dish then shows its ricetta on (`MealWays`). */
+  onOpenChange?: (open: boolean) => void;
   /** Its «Ingredienti» band, given its preps; none: no two halves. */
   table?: Omit<ComponentProps<typeof MealIngredients>, "stati" | "id" | "ingredients">;
 }) {
   const [open, setOpen] = useState(false);
+  const onOpened = useCallback(
+    (o: boolean) => {
+      setOpen(o);
+      onOpenChange?.(o);
+    },
+    [onOpenChange],
+  );
   const [prepsOf, setPrepsOf] = useState<Record<string, PrepsOf>>({});
   const row = usePrepsRows();
   const setPreps = server?.stati;
@@ -108,7 +125,7 @@ export function LibraryMealBox({
   return (
     <MealBox
       {...box}
-      onOpened={setOpen}
+      onOpened={onOpened}
       {...(table && groups
         ? {
             ingredients: (
@@ -171,10 +188,12 @@ export function MealIngredients({
     editable: true,
     held: { node: heldRow(h.id) ?? h.name, onOpen: () => onHeld(h.name) },
   }));
-  const rows: IngredientRow[] = ingredients.own.map((f) => {
+  const lines = lineIds(ingredients.own);
+  const rows: IngredientRow[] = ingredients.own.map((f, i) => {
     const c = cents(f);
     return {
       key: f.key,
+      line: lines[i]!,
       name: f.name,
       ...(f.brand ? { meta: f.brand } : {}),
       ...brandChoice(f),
@@ -209,7 +228,7 @@ export function MealIngredients({
     const was = f.pack?.id ?? null;
     const value = brandPick(product ?? null, was);
     // the day's own tiles, by the day's own builder (W-146: one code in both places)
-    const options = brandOptions(b, value, f.unit);
+    const options = brandOptions(b, value, f.unit, f.stati ?? []);
     return {
       meta: options.find((o) => o.value === value)?.label ?? w.noBrand,
       metaChoose: {

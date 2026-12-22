@@ -181,21 +181,36 @@ export type LibraryRow = {
   /** Its object, for the verbs of its box's actions row (PAT-101, MOD-20). */
   obj?: { type: string; id: string; verbs: string[]; newHref: string; typeName: string };
   /** A saved meal: what its box holds when it opens in place (PAT-43), from the page. */
-  meal?: {
-    id: string;
-    estimate: boolean;
-    data: NutrientsData;
-    details: BoxDetails;
-    parts: MealPart[];
-    /** Its lines for the «Ingredienti» band (§169): each meal it holds × k with the foods it
-     *  brings (MOD-23, Q-630 (a)), then its own foods, edited in place. */
-    ingredients?: {
-      held: { id: string; name: string; k: number; foods: MealFood[] }[];
-      own: MealFood[];
-    };
-    /** The meals that hold it, at any depth: never offered inside it (no loop). */
-    heldIn?: string[];
+  meal?: MealInBox & {
+    /**
+     * A dish made in several ways (MOD-21, Q-565 (b)): its ricette, the most used first, each its
+     * own box; the dish's is their mean (Q-567 (a)), with what they cost on average.
+     */
+    ways?: MealWay[];
+    cents?: number;
   };
+};
+
+/** One ricetta of a dish, as its chip and the box it redraws need it. */
+export type MealWay = Pick<LibraryRow, "values" | "score" | "unscored"> & {
+  name: string;
+  meal: MealInBox;
+};
+
+export type MealInBox = {
+  id: string;
+  estimate: boolean;
+  data: NutrientsData;
+  details: BoxDetails;
+  parts: MealPart[];
+  /** Its lines for the «Ingredienti» band (§169): each meal it holds × k with the foods it
+   *  brings (MOD-23, Q-630 (a)), then its own foods, edited in place. */
+  ingredients?: {
+    held: { id: string; name: string; k: number; foods: MealFood[] }[];
+    own: MealFood[];
+  };
+  /** The meals that hold it, at any depth: never offered inside it (no loop). */
+  heldIn?: string[];
 };
 
 /** A food of a meal in its «Ingredienti» band: the choice's key, its words and its amount. */
@@ -272,9 +287,10 @@ function usualOf(f: FoodChoice): Pick<LibraryRow, "usual"> {
   return { usual: { value: u.value, set, roles: differ } };
 }
 
-/** The name today of the row with this object id (`?apri=`, his §369), or undefined. */
+/** The name today of the row with this object id (`?apri=`, his §369), or of the dish whose
+ *  ricetta it is; or undefined. */
 export const nameOfId = (rows: readonly LibraryRow[], id: string) =>
-  rows.find((r) => r.obj?.id === id)?.name;
+  rows.find((r) => r.obj?.id === id || r.meal?.ways?.some((w) => w.meal.id === id))?.name;
 
 /** The foods, each once: its products (ADR-0055) are counted under it, their uses added. */
 export function foodRows(foods: readonly FoodChoice[]): LibraryRow[] {

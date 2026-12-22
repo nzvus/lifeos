@@ -219,7 +219,7 @@ export function EntryRow({
     const key = (p: string | null) => (p ? foodItem + ":" + p : foodItem);
     // Q-292 (a): only brand · confezione, each the Library's own tile; one builder with a saved
     // meal's line in the Library (W-146)
-    const options = brandOptions({ ...b, marche: ms }, value, e.unit);
+    const options = brandOptions({ ...b, marche: ms }, value, e.unit, e.stati ?? []);
     return {
       meta:
         options.find((o) => o.value === value)?.label ?? food.meal.ingredients.noBrand,

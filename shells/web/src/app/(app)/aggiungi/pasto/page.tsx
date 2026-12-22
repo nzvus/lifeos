@@ -18,6 +18,7 @@ import {
   readFoodEstimates,
   readRecipeChoices,
 } from "@lifeos/core/food/catalog";
+import { everyWay } from "@lifeos/core/food/ways";
 import { foodIds, presentDay } from "@/features/day/nutrients";
 import { Composer } from "@/features/food/Composer";
 import { readEntry } from "@lifeos/core/entries";
@@ -74,7 +75,7 @@ export default async function MealPage({
     await readFoodEstimates(db, owner, foodIds(dayData), choices),
     micros,
   );
-  const recipes = await readRecipeChoices(db, owner, today, choices);
+  const recipes = everyWay(await readRecipeChoices(db, owner, today, choices));
   // `?pasto=<recipe>` (a saved meal's «Registra»): the composer starts with its foods.
   const from = recipes.find((r) => r.recipeId === meal);
   // `?da=<entry>` (a logged meal's «Registra di nuovo»): its foods at today's values.

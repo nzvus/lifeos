@@ -400,6 +400,7 @@ export function PlanBox({
   slots = [],
   variants,
   picked,
+  onPicked,
   variantsLabel = "",
   onAddVariant,
   variantWords,
@@ -434,6 +435,8 @@ export function PlanBox({
   variants?: PlanVariant[];
   /** The variant on at first; the first when missing. */
   picked?: string;
+  /** Told the variant on, none when the lit one is tapped: a caller whose whole box follows it. */
+  onPicked?: (key: string | undefined) => void;
   /** The variants' row's name, for a screen reader only. */
   variantsLabel?: string;
   /** «+» on the variants' row: makes one with that name; a refusal to show, or null (§197). */
@@ -592,7 +595,11 @@ export function PlanBox({
       on={key}
       // a tap on the lit brand shows the food's own, its brands's mean (ADR-0068, W-188),
       // as a tap on the lit confezione shows its brand's (Q-194 (a))
-      onPick={(k) => setKey(nextPick(key, k))}
+      onPick={(k) => {
+        const on = nextPick(key, k);
+        setKey(on);
+        onPicked?.(on);
+      }}
       {...(onAddVariant ? { onAdd: onAddVariant } : {})}
       words={{
         row: variantsLabel,

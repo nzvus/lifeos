@@ -25,17 +25,20 @@ import { foodScore } from "@/features/day/score";
 import { foodPerEuro, valueRefOf } from "@/features/day/value";
 import {
   againstBest,
+  dishBox,
   estimatesOf,
   linesData,
   mealBox,
   withWhy,
+  type MealDrawn,
   type MealRefs,
 } from "./meal-box";
 import { brandScores, lineJudge, picksByFood } from "../brand-scores";
 import { foodPreps } from "../day-brands";
 import { presetChoices } from "@lifeos/core/food/choices";
+import { titledWays, waysMean } from "@lifeos/core/food/ways";
 import { originWord } from "@/i18n/food";
-import { heldAndOwn, holdersOf } from "@/features/library/held";
+import { foodsCents, heldAndOwn, holdersOf } from "@/features/library/held";
 import {
   SNAPSHOT_FIELDS,
   weighed,
@@ -80,6 +83,7 @@ import {
   recipeRows,
   type FoodView,
   type LibraryRow,
+  type MealInBox,
   type LibraryView,
 } from "@/features/library/library";
 
@@ -147,6 +151,8 @@ export async function readLibrary(
       ? readPreSessionUses(db, owner)
       : Promise.resolve(new Map<string, number>()),
   ]);
+  // every ricetta its own meal (MOD-21): what holds a food, what a line holds
+  const meals = titledWays(recipes);
   // each pack by its id: its name for a meal's line, its price per 100 for its cost (Q-53 (a))
   const packById = new Map([...packs.values()].flat().map((p) => [p.id, p]));
   // Read once for whichever list is judged: the foods per 100 kcal, the meals per porzione.
@@ -272,7 +278,7 @@ export async function readLibrary(
   };
   // «Usato in» (his §217, §200): each meal with this food or one of its brands, and how much
   const usedIn = (foodKey: string) =>
-    recipes.flatMap((rc) => {
+    meals.flatMap((rc) => {
       const q = rc.parts
         .filter((p) => p.key === foodKey || p.key.startsWith(foodKey + ":"))
         .reduce((n, p) => n + Number(p.quantity), 0);
@@ -369,7 +375,7 @@ export async function readLibrary(
     } satisfies FoodView;
   };
   const picks = picksByFood(
-    recipes.flatMap((rc) =>
+    meals.flatMap((rc) =>
       rc.parts.map((p) => ({ food: p.key.split(":")[0]!, stati: p.stati })),
     ),
   );
@@ -424,41 +430,84 @@ export async function readLibrary(
     };
   }
   const food = foodRows(foods).map(listRow);
+  // one way of a meal, whole: its box, its lines
+  const mealOf = (
+    recipe: RecipeChoice,
+    box: MealDrawn,
+  ): Pick<LibraryRow, "score" | "unscored"> & { meal: MealInBox } => {
+    const lines =
+      recipe.estimate === undefined
+        ? ingredientsOf(
+            recipe,
+            meals,
+            by,
+            packById,
+            // each line's score after its preset preps, as its day's line (Q-410 (a))
+            (
+              (eaten) => (key: string) =>
+                lineScore(key, eaten)
+            )(presetChoices(recipe.parts, by)),
+          )
+        : null;
+    return {
+      ...(box.score ? { score: box.score } : {}),
+      ...(box.unscored ? { unscored: box.unscored } : {}),
+      meal: {
+        id: recipe.recipeId,
+        estimate: recipe.estimate !== undefined,
+        data: box.data,
+        details: box.details,
+        parts: box.parts,
+        ...(lines
+          ? { ingredients: lines, heldIn: [...holdersOf(recipe.recipeId, meals)] }
+          : {}),
+      },
+    };
+  };
+  const heldNames = (m: { meal: MealInBox }) =>
+    (m.meal.ingredients?.held ?? []).map((h) => h.name);
   const meal = (only && only !== "meals" ? [] : recipeRows(recipes, foods)).map(
-    (r, i) => {
-      if (!openMeals || !refs) return r;
+    (r, i): LibraryRow => {
       const recipe = recipes[i]!;
-      const box = mealBox(recipe, by, { ...refs, preSession });
-      const lines =
-        recipe.estimate === undefined
-          ? ingredientsOf(
-              recipe,
-              recipes,
-              by,
-              packById,
-              // each line's score after its preset preps, as its day's line (Q-410 (a))
-              (
-                (eaten) => (key: string) =>
-                  lineScore(key, eaten)
-              )(presetChoices(recipe.parts, by)),
-            )
-          : null;
+      const found = (names: string[]) =>
+        names.length ? { also: [r.also, ...names].filter(Boolean).join(" ") } : {};
+      if (!recipe.ways) {
+        if (!openMeals || !refs) return r;
+        const own = mealOf(recipe, mealBox(recipe, by, { ...refs, preSession }));
+        return { ...r, ...found(heldNames(own)), ...own };
+      }
+      // a dish: its numbers its ricette's mean, by use (Q-567 (a)); each found by its name
+      const ways = recipe.ways;
+      const values = recipeRows(ways, foods).map((w) => w.values);
+      const weighed = (of: (i: number) => Record<string, number>) =>
+        waysMean(ways.map((w, k) => ({ weigh: w.weigh, values: of(k) })));
+      const row = { ...r, values: weighed((k) => values[k]!) };
+      const names = ways.map((w) => w.name);
+      if (!openMeals || !refs) return { ...row, ...found(names) };
+      const box = dishBox(recipe, by, { ...refs, preSession });
+      const own = ways.map((w, k) => ({
+        name: w.name,
+        values: values[k]!,
+        ...mealOf(w, box.ways![k]!),
+      }));
+      const { cents } = weighed((k) => {
+        const g = own[k]!.meal.ingredients;
+        const c = g ? foodsCents([...g.held.flatMap((h) => h.foods), ...g.own]) : 0;
+        return c > 0 ? { cents: c } : ({} as Record<string, number>);
+      });
       return {
-        ...r,
+        ...row,
+        ...found([...names, ...own.flatMap(heldNames)]),
         ...(box.score ? { score: box.score } : {}),
         ...(box.unscored ? { unscored: box.unscored } : {}),
-        ...(lines?.held.length
-          ? { also: [r.also, ...lines.held.map((h) => h.name)].filter(Boolean).join(" ") }
-          : {}),
         meal: {
           id: recipe.recipeId,
-          estimate: recipe.estimate !== undefined,
+          estimate: false,
           data: box.data,
           details: box.details,
           parts: box.parts,
-          ...(lines
-            ? { ingredients: lines, heldIn: [...holdersOf(recipe.recipeId, recipes)] }
-            : {}),
+          ways: own,
+          ...(cents ? { cents } : {}),
         },
       };
     },
