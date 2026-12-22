@@ -360,8 +360,10 @@ A screen is only a composition of these pieces (PRD-18).
   no SVG drawn in a feature. Kit: `Chart` ✓ (1 use, 5 hand-drawn today).
 - **PAT-54** One period navigator (swipe, arrows with a mouse, «↩ oggi»). Kit: `DateNav`,
   `RangeNav`, `Swipe` ✓.
-- **PAT-55** «Non so» when coverage is below the threshold, with what is missing. Kit ✓
-  `Unknown`.
+- **PAT-55** «Non so» when coverage is below the threshold, with what is missing: in an open box or a
+  page's block. Never in a list's row, and never for a voto: no word stands where a number or a drawing
+  does (the user, 22 Dec, W-241: «testo al posto della grafica? assolutamente no»); the row's own drawing
+  of a voto not known waits for W-241's study. Kit ✓ `Unknown`.
 
 ## 6. Forms and capture
 - **PAT-60** **Adding in place** replaces Capture: nothing covers the page; what appears pushes the
