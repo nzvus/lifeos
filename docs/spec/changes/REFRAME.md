@@ -117,7 +117,7 @@ reader's file from a foreign server: into W-237, the app must work with no netwo
   export 286 of its 291 logged lines take the marca's 120 and 5 take the 2000. → W-201.
 - The gym's order advice (W-34), a fact's forecast (W-181), the goal's kind changed by hand (W-154): named there.
 - How it was searched: of 556 questions, 146 are cited by no code, spec, code commit or open item. I read the
-  heads of those from Q-300 on, and three whole. **Not read: the ones before Q-300.**
+  heads of those from Q-300 on, and three whole. Those before Q-300 were read the same evening, 292 of them, 65 cited by nothing: three asks held by no item, now in W-33 (the run) and W-25 (the timeline's sonno and creatina, the absorption curve); three doubtful (Q-124, Q-187, Q-81). List: `~/Projects/LIFEOS/review/2026-12-22/q-before-300.md`.
 
 ## Lanes
 | Lane | Ground, its own | In order |
@@ -149,7 +149,7 @@ read or write. A lane that fails stays on its branch and the others go on; a red
 hang from it. 4. The holds (C2), felt at every use. 5. The band's reader (A5): steps and sleep no longer typed.
 
 ## What I would drop, and why (the user decides)
-- The absorption model (`day-card` task 8): I found no words of the user asking for it.
+- ~~The absorption model (`day-card` task 8): I found no words of the user asking for it.~~ Wrong: the words are in Q-189 and Q-217 (a), read the same evening; it stays, in W-25.
 - A barcode's Open Food Facts categories: no wrong guess on the 40 foods it would help.
 - Old pages moved onto the new list (`one-collection`): they go whole with step 9.
 - «A tempo» and the added weight in the forza: 0 such sets logged, already «not now» (Q-444 (a)).

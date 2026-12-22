@@ -585,6 +585,25 @@ describe("two vitest runs at once (the 20 Dec freeze: 29 workers, load 159)", ()
     expect(waited.length).toBe(calls.length);
   });
 
+  it("each vitest of the hook takes its workers from the free memory (22 Dec, 8 GB at once)", () => {
+    const text = fs.readFileSync(path.join(ROOT, "scripts/hooks/guard.py"), "utf8");
+    const calls = text.match(/"--no-install", "vitest", [^\n]*/g) ?? [];
+    expect(calls.length).toBeGreaterThan(0);
+    for (const c of calls) expect(c).toContain("*workers()");
+    const of = (gb) =>
+      spawnSync(
+        "python3",
+        [
+          "-c",
+          `import sys, os; sys.path.insert(0, 'scripts/hooks'); import guard; os.cpu_count = lambda: 8; guard.Path.read_text = lambda self: 'MemAvailable: ${gb * 1048576} kB'; print(guard.workers()[0])`,
+        ],
+        { cwd: ROOT, encoding: "utf8" },
+      ).stdout.trim();
+    expect(of(2)).toBe("--maxWorkers=1");
+    expect(of(10)).toBe("--maxWorkers=3");
+    expect(of(64)).toBe("--maxWorkers=7");
+  });
+
   it("a command past its timeout is killed with its children (the 26-minute orphan)", () => {
     const tag = `guard-orphan-${process.pid}`;
     const probe = spawnSync(
