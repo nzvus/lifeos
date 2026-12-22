@@ -60,7 +60,7 @@ export function withWays(
 
 /** Every way to make every dish, each its own meal: what an id names (a voce's, a held line's). */
 export const everyWay = (recipes: readonly RecipeChoice[]): RecipeChoice[] =>
-  recipes.flatMap((r) => r.ways ?? [r]);
+  recipes.flatMap((r): readonly RecipeChoice[] => r.ways ?? [r]);
 
 /**
  * The same, each further ricetta said with its dish («Torta · mele»): where it stands alone among
