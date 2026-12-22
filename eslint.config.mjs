@@ -148,8 +148,9 @@ export default tseslint.config(
     ignores: [
       "**/*.test.{ts,tsx}",
       "**/test-*.ts",
-      // only tests import these two: random inputs and rows
+      // only tests import these three: random inputs, the undo loop, rows
       "packages/core/src/verbs/catalog-inputs.ts",
+      "packages/core/src/verbs/property.ts",
       "packages/core/src/read/seed.ts",
     ],
     plugins: { lifeos: fitness },
