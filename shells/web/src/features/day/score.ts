@@ -57,43 +57,8 @@ export { sleepOfDay };
 // The entries each engine reads, declared once on their signal (MOD-65, Q-541 (a)).
 const mealPart = partOf("kcal_eaten", "meals");
 
-/** A pasto whose voto is not known, for its shut row (`linesUnscored`, Q-636 (a)). */
-export function mealUnscored(
-  meal: DayItem,
-  targets: FoodTargets | null,
-  estimates: ReadonlyMap<string, Record<string, string>>,
-  microTargets: readonly MicroTarget[] | null,
-  portion: number | null = null,
-  weights?: WeightBook,
-  valueRef?: number,
-): BoxEntry["unscored"] {
-  if (!hasField(meal.kind, "role")) return undefined;
-  return linesUnscored(
-    scoreLines(meal, estimates),
-    servingsText(meal),
-    targets,
-    microTargets,
-    portion,
-    weights?.["food"],
-    valueRef,
-  );
-}
-
-/** A pasto's righe and its porzioni as its voto reads them. */
-const scoreLines = (
-  meal: DayItem,
-  estimates: ReadonlyMap<string, Record<string, string>>,
-) =>
-  meal.lines.map((l) => ({
-    key: l.id,
-    quantity: l.quantity,
-    values: l.values,
-    estimates: lineEstimates(l, estimates),
-  }));
-const servingsText = (meal: DayItem) =>
-  typeof meal.values["servings"] === "string" ? meal.values["servings"] : null;
-
-export function mealScore(
+/** What a pasto's voto is judged from; undefined when the voce is no pasto. */
+function mealArgs(
   meal: DayItem,
   targets: FoodTargets | null,
   estimates: ReadonlyMap<string, Record<string, string>>,
@@ -105,18 +70,34 @@ export function mealScore(
   valueRef?: number,
   /** Its moment in its day (`momentOf`, FD-51); null: judged alone. */
   moment: Moment | null = null,
-): BoxEntry["score"] | undefined {
+): Parameters<typeof linesScore> | undefined {
   if (!hasField(meal.kind, "role")) return undefined;
-  return linesScore(
-    scoreLines(meal, estimates),
-    servingsText(meal),
+  return [
+    meal.lines.map((l) => ({
+      key: l.id,
+      quantity: l.quantity,
+      values: l.values,
+      estimates: lineEstimates(l, estimates),
+    })),
+    typeof meal.values["servings"] === "string" ? meal.values["servings"] : null,
     targets,
     microTargets,
     portion,
     weights?.["food"],
     valueRef,
     moment,
-  );
+  ];
+}
+
+export function mealScore(...of: Parameters<typeof mealArgs>) {
+  const args = mealArgs(...of);
+  return args && linesScore(...args);
+}
+
+/** A pasto whose voto is not known, for its shut row (`linesUnscored`, Q-636 (a)). */
+export function mealUnscored(...of: Parameters<typeof mealArgs>) {
+  const args = mealArgs(...of);
+  return args && linesUnscored(...args);
 }
 
 /**

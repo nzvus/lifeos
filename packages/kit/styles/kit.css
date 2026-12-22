@@ -11316,7 +11316,7 @@ body > .k-page {
 .k-voto-unknown {
   fill: none;
   stroke: color-mix(in srgb, var(--ink) 55%, transparent);
-  stroke-width: 1px;
+  stroke-width: 1;
   stroke-dasharray: 3 2;
   vector-effect: non-scaling-stroke;
 }
@@ -11546,7 +11546,7 @@ body > .k-page {
   height: 100%;
 }
 .k-voto.open .k-bar > i + i {
-  box-shadow: inset 1.5px 0 0 var(--paper);
+  box-shadow: inset calc(var(--rule-medium) * 1.5) 0 0 var(--paper);
 }
 .k-voto-pts {
   display: grid;

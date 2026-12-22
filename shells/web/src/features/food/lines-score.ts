@@ -93,13 +93,15 @@ export function dailyRefs(
  * would never get one.
  */
 export function linesUnscored(
-  lines: Parameters<typeof foodParts>[0],
-  servings: string | null,
-  targets: FoodTargets | null,
-  microTargets: readonly MicroTarget[] | null,
-  portion: number | null = null,
-  weights?: Weights,
-  valueRef?: number,
+  ...[
+    lines,
+    servings,
+    targets,
+    microTargets,
+    portion = null,
+    weights,
+    valueRef,
+  ]: Parameters<typeof linesScore>
 ): BoxEntry["unscored"] {
   if (targets === null) return undefined;
   const parts = foodParts(lines, servings, dailyRefs(targets, microTargets, valueRef));
