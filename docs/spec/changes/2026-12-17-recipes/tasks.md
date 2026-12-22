@@ -10,8 +10,8 @@ Stop A passed: Q-565 (b), 18 Dec. No slice needs a migration (`archive/2026-12-2
 1. [x] The papers (22 Dec, W-159 slice 0): the delta final for (b), its ORCA rows (OBJ-88, ATT-169), the
    stale lines of W-159 and W-208; ATT-161 and ATT-162 were each used for two things: «presa a dosi» is
    ATT-167 and «preferito» ATT-168 in `2026-11-29-add`. Tests: none (no code).
-2. [ ] The look, shown first: ricette as a list down (W-214, fleet's job (2)) and Q-568 (a)'s two tiles, after
-   a usability study. **Stop B: his word on the round.**
+2. [ ] The look, shown first: the ricette in the marche's own row (`VariantRow`, W-159), never as a list down
+   (refused 22 Dec), and Q-568 (a)'s two tiles. **Stop B: his word on the round.**
 3. [ ] Core: the type `ricetta` (levels, parent `recipe`), MOD-21; readers list the ways under the dish; a
    voce's `item_id` names its way. Its own catalog key, or `family.ts` `variantsToKin` (the export's loader)
    turns it into a child. Proof: the replay sample equal.

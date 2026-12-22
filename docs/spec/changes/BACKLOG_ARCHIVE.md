@@ -250,6 +250,35 @@ Closed entries of `BACKLOG.md` older than 7 days, word for word, newest on top (
   **Answered 13 Dec:** Q-524 (a) — his «sì … mi va bene, ok» (W-194). Undo: write another letter here before phase 3's build of the Piano.
 
 ## History of open items
+
+- **W-214**, a line of Claude moved by the reframe, 22 Dec:
+  **Read as (Claude), 18 Dec night — (7) is over:** the study ran in fleet the same day (fleet `research_notes/P-104/direction.md`, «The part of each repo», read 18 Dec) and his «yc» there took its direction; nothing in it is a look he has seen, so each job below is a round on the real app he sees first (design.md 3), and a job he refuses on sight goes back to fleet's study, not to a second patch. lifeos's six jobs, in fleet's order: **(1) the moves** — the move table on a box, a sheet and a toast, tried on his S22 in both timings (one 0,5 s; a scale by job 70 · 120 · 180 · 240 · 450 ms); **(2) sideways or down** — its lists down refused 22 Dec, below; **(3)** one look for a chip that is on; **(4)** the tiles with no word counted, each with its word a hold away; **(5)** hand-written gaps and tints onto the tokens, a count that only falls (step 12, W-178) — with fleet's two token questions, asked when that job is drawn: which of `--paper`, `--sheet`, `--hairline` is the base, the ground and the surface, and `--radius-control` 6 px, off the corner scale (4 · 8 · 12 · 16 · 20); **(6)** the owed studies placed by the direction (W-74, W-121, W-127, W-130, W-133, W-148, W-200: each keeps its own count; W-127 stays lifeos's own).
+- **W-214**, a line of Claude moved by the reframe, 22 Dec:
+  **Job (1) accepted 18 Dec:** Q-579 (B), merged (#597), the change archived; fleet told.
+- **W-56**, a line of Claude moved by the reframe, 22 Dec:
+  **Today, read in code (3 Dec):** (1) a voce on the timeline has no action toward the Elenco: `RowIntent` is done · skipped · planned · remove, and the day's actions (`oggi/[[...day]]/actions.ts`, 20 read) write only the voce; the «aggiorna ai valori» he recalls is `EntryHeader`'s `onRefresh`, used only in the gallery (`Pieces.tsx` 375), and it goes the other way (Elenco → voce); (2) a stima is saved as a pasto only by the composer's «Salva anche come pasto» (`/aggiungi/pasto`, deprecated); (3) the Elenco's pasto has «Registra» (`Library.tsx` 236–244), which opens that deprecated page; a cibo has none; (4) a stima's fields are the 8 of `ESTIMATE_FIELDS`, no price (`EstimateFields.tsx` has no cents). Renaming a stima on the timeline: not checked.
+
+- **The macro sessions' table, as it stood on 22 Dec** (moved by the reframe):
+  **The macro sessions** (his 4 Dec, W-75: «macro sessioni che riguardano tanti piccoli cambiamenti ma su zone comuni»; rewritten whole by each `/triage tutto`, last 10 Dec). One row = one zone = one change when it starts. The numbers are the zones' names and never change; **«Order now»** is the order of work. It keeps his orders: the gym first (his 5 Dec night, W-149: «prima voglio passare alla palestra… vanno assolutamente aggiustate»), W-149's defects after it («penso dopo a questa roba»), the cleanup's table before more of its slices (his 5 Dec evening, W-122), the Piano after sessions 6–8 (Q-136 (a)). **Moved by this sweep, each with its reason:** session 3 was closed on 4 Dec and is open again as round 2, third — his inbox of 6 Dec holds two defects of pieces built this week and takes away a row built on 5 Dec; the day's card (6) falls behind the edit engine (12), the cleanup (8) and the dock (4), because all three are begun and he answered their questions on 5 Dec, while the card's study has not started. **The 10 Dec sweep moved nothing:** his 7–9 Dec inbox adds items to sessions 3, 4, 6, 7, 8, 11, 12 and 13 in the order already given; one move asked and taken by his «yc» the same day: **Q-424 (a)** — one `/audit` of the 4–5 Dec builds is second in the order, with W-149's and W-153's defects in its run.
+
+  | # | Macro session (zone) | Open here | In the path (rethink proposal «Phase 3, the backlog through the path») | Waits for |
+  |---|---|---|---|---|
+  | R | **Il progetto ripensato** | — | steps 0, 1, 1b, 2 done (step 2 archived 14 Dec, #575); step 3 next (`2026-12-14-registry`) | his answers |
+  | 1 | **Cibi: i dati** | W-176 · W-149 · W-151 | his data's lane; the price tile in step 1b; the rest step 9 | his lists (Waiting for you) |
+  | 3 | **Cibi: gli stati** | W-240 · W-72 | done as built (Q-627 (a), 22 Dec); W-240's two mends any time | — |
+  | 4 | **L'aggiunta e le collezioni** | W-159 | step 8 (the study is done, 22 Dec); the add on Oggi in step 7 | — |
+  | 5 | **Velocità e telefono** | W-182 · W-183 · W-185 · W-233, W-237, W-238 (Later) | steps 6–10 (`kept.ts` to the device); W-233 the band, step 11; W-237 the installed app | W-233: the band's trial (29 Dec) |
+  | 6 | **La scheda del giorno** | W-25 | step 1b; step 5 (parts, context); step 7 | — |
+  | 7 | **La palestra** | W-211 · W-212 · W-213 · W-54 · W-34 · W-161 · W-162 | step 8 (the sessione in il tempo); step 12 | — |
+  | 8 | **I vecchi moduli** | W-42 | steps 2–5 and 9 | — |
+  | 9 | **Le stime e «Nell'Elenco»** | W-55 · W-56 | step 3 (a value is a band); steps 8–9 | — |
+  | 10–11 | **Il Piano, Andamento e Obiettivi** | W-181 · W-154 | step 8 (il tempo), on step 5's reads | stop C |
+  | 12 | **Revisione di usabilità** | W-214 · W-148 · W-150 · W-200 · W-180 · W-145 · R-311 · W-133 · W-127 · W-121 · W-130 · W-74 · W-156 | step 1b (defects); step 4 (each type × each action); step 5 (parts, hours); step 12 (looks) | Q-578 (the order; fleet P-104's six jobs under W-214) |
+  | 13 | **Processo e test** | W-220 · W-215 · W-229 · W-230 (Later) · W-184 · W-160 | step 13; W-215 the suite's time; W-160 in step 6 | — |
+
+  **Order now:** the path's steps, 0 → 13 (one row each in the rethink proposal), after his word at
+  stop C; the sessions' items are done inside the step named above. Sessions 2 (done 4 Dec) and the
+  open changes' tasks stay as their folders say.
 - From Ready, W-221 (his 18 Dec evening, written under C1, …, moved 2026-12-22:
   **Built 22 Dec** (Q-638 (a), `core/training/place.ts`): replayed, the miss after a swap falls as in the study; rows, abs and quads a little worse. The order done is read from the sets' clock, since a tap on a chip never moves the stored position.
 - From Later, W-180 (his 12 Dec night, chat, two messages; …, moved 2026-12-22:
