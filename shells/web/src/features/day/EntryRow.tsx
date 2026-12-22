@@ -297,7 +297,9 @@ export function EntryRow({
     if (x !== null) setDx(proposed ? Math.max(0, x) : x);
   };
   const up = () => {
-    const far = drag.current?.axis === "h" ? dx / width.current : 0;
+    // the drag's own shift, not the drawn one: on a busy page it is behind (`Drag`)
+    const x = drag.current?.dx ?? 0;
+    const far = (proposed ? Math.max(0, x) : x) / width.current;
     drag.current = null;
     setDx(0);
     if (far < -REMOVE_AT) onIntent("remove");

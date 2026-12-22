@@ -234,7 +234,7 @@ function Row({
           }}
           onPointerUp={(e) => {
             if (start.current) e.stopPropagation();
-            if (start.current?.axis === "h" && dx < -72) onRemove();
+            if ((start.current?.dx ?? 0) < -72) onRemove();
             start.current = null;
             setDx(0);
           }}

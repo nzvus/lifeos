@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dragShift, lockAxis } from "./swipe-axis";
+import { dragShift, lockAxis, type Drag } from "./swipe-axis";
 
 describe("a row's swipe waits for its axis (his §241 (b): scrolling moved the tiles)", () => {
   it("is nothing while the finger has barely moved", () => {
@@ -41,6 +41,14 @@ describe("dragShift: one move of a row's swipe", () => {
     expect(dragShift(d, m.e)).toBe(-30);
     expect(m.captured).toEqual([7]);
     expect(dragShift(d, ev(130, 104).e)).toBe(0);
+  });
+  it("the drag keeps its last shift: a lift before the page is drawn again still counts", () => {
+    const d: Drag = { x: 260, y: 100, axis: null };
+    for (const x of [235, 200, 165, 130]) dragShift(d, ev(x, 100).e);
+    expect(d.dx).toBe(-130);
+    const scroll: Drag = { x: 100, y: 100, axis: null };
+    dragShift(scroll, ev(95, 140).e);
+    expect(scroll.dx).toBeUndefined();
   });
   it("PAT-15: a previsto's row slides to the right too", () => {
     const d = { x: 100, y: 100, axis: null };
