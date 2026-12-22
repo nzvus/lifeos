@@ -189,6 +189,7 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
       const r = seeded(c.length * 7919 + c.charCodeAt(1));
       const others = await ownerTables(db, b);
       let moved = 0;
+      // eslint-disable-next-line lifeos/no-own-undo-loop -- its own: every run is answered, some must change nothing
       for (let i = 0; i < 60; i++) {
         // a state to act on: now and then «Nell'Elenco» on another voce of his, kept
         if (i % 6 === 5) await toLibrary(db, o, r.pick(rest), strayId(r));

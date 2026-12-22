@@ -117,7 +117,60 @@ const rules = {
   },
 };
 
-export const fitness = { meta: { name: "lifeos-fitness" }, rules };
+/** The names an object literal gives its properties. */
+const keysOf = (node) =>
+  new Set(node.properties.flatMap((p) => (p.key ? [p.key.name ?? p.key.value] : [])));
+/** An object a function answers: its arrow's body or a `return`, under any `as`. */
+const isBuilt = (node) => {
+  let n = node;
+  while (n.parent.type.startsWith("TS")) n = n.parent;
+  return (
+    n.parent.type === "ReturnStatement" ||
+    (n.parent.type === "ArrowFunctionExpression" && n.parent.body === n)
+  );
+};
+/** What tells a hand-made entry, line and day (`DayItem`, `DayLine`, `Day`) from their likes. */
+const FAKE_DAY = [
+  ["kind", "status", "lines"],
+  ["itemId", "productId", "quantity", "values"],
+  ["clock", "timed", "untimed"],
+];
+
+/** The tests' own rules (W-225): what the tests share has one home. */
+const testRules = {
+  "no-own-fake-day": {
+    meta: {
+      type: "problem",
+      schema: [],
+      messages: {
+        banned:
+          "A made-up entry, line or day is `item`, `line`, `day` from core/day/test-day.ts, with `over` for what differs (W-225).",
+      },
+    },
+    create: (context) => ({
+      ObjectExpression(node) {
+        const keys = keysOf(node);
+        // a row with `parentId` is what core/read answers, not an entry of a day
+        if (keys.has("parentId") || !isBuilt(node)) return;
+        if (FAKE_DAY.some((shape) => shape.every((k) => keys.has(k))))
+          context.report({ node, messageId: "banned" });
+      },
+    }),
+  },
+  "no-own-undo-loop": banned(
+    ":matches(ForStatement, ForOfStatement, WhileStatement):has(CallExpression[callee.name='run']):has(CallExpression[callee.name='revert'])",
+    "A verb run and undone many times, the tables as before, is `undoLoop` from core/verbs/property.ts (W-225).",
+  ),
+  "no-test-helper-in-app": banned(
+    "ImportDeclaration[source.value=/(^|\\u002F)(test-[a-z]+|property)$/]",
+    "`test-*.ts` and `verbs/property.ts` are for the tests only: they never enter the app (W-225).",
+  ),
+};
+
+export const fitness = {
+  meta: { name: "lifeos-fitness" },
+  rules: { ...rules, ...testRules },
+};
 
 /** Every rule as an error, for the files of screens (app/, features/). */
 export const SCREEN_RULES = Object.fromEntries(

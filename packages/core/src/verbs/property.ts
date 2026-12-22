@@ -1,12 +1,15 @@
 /**
  * core/verbs/property.ts — what the verbs' property tests share (PAT-24, floors.md 5): a seeded
- * generator, so the random inputs are the same on every run, and the owner's tables as they are.
- * Only tests import it.
+ * generator, so the random inputs are the same on every run, the owner's tables as they are, and
+ * the loop «do, then undo = as before» (W-225). Only tests import it: it needs vitest.
  */
 import { eq, getTableColumns } from "drizzle-orm";
+import { expect } from "vitest";
 import { OWNED_TABLES } from "../account/export";
 import type { Db } from "../db/db";
 import type { Owner } from "../identity/owner";
+import { run, type Verb } from "./door";
+import { revert } from "./writer";
 
 /** A seeded generator (mulberry32): the same random inputs on every run. */
 export function seeded(seed: number) {
@@ -39,4 +42,59 @@ export async function ownerTables(db: Db, o: Owner) {
     out[name] = rows.map((x) => JSON.stringify(x)).sort();
   }
   return out;
+}
+
+type AnyVerb = Verb<unknown, unknown>;
+
+/**
+ * Do then undo leaves every table as it was (PAT-24, PAT-21): `verb` on 60 inputs, each undone
+ * before the next, over a state that moves — every sixth run one more verb of `verbs` is kept.
+ * A run refused, or thrown by the database (a key, a check), writes nothing; the other person's
+ * rows never move. Answers how many runs wrote, more than 5: the floor's «enough really wrote».
+ * `lifeos/no-own-undo-loop` fails on a second copy.
+ */
+export async function undoLoop(
+  { db, a, b }: { db: Db; a: Owner; b: Owner },
+  verbs: readonly AnyVerb[],
+  verb: AnyVerb,
+  r: Seeded,
+  /** A random input of the verb so named, drawn from `r`. */
+  input: (name: string) => unknown,
+  opts: {
+    /** After a verb was kept: what the inputs pick from, read again. */
+    refresh?: () => Promise<unknown>;
+    /** What is kept instead of a random verb of `verbs`; what it throws fails the test. */
+    keep?: () => Promise<unknown>;
+  } = {},
+): Promise<number> {
+  const keep = async () => {
+    const kept = r.pick(verbs);
+    await run(db, a, kept, input(kept.name)).catch(() => null);
+    await opts.refresh?.();
+  };
+  const others = await ownerTables(db, b);
+  let moved = 0;
+  for (let i = 0; i < 60; i++) {
+    if (i % 6 === 5) await (opts.keep ?? keep)();
+    const before = await ownerTables(db, a);
+    const given = input(verb.name);
+    const said = `${verb.name} ${JSON.stringify(given)}`;
+    const done = await run(db, a, verb, given).catch(() => null);
+    const after = await ownerTables(db, a);
+    // refused by the door, by the database or in the verb's own answer (`act`): nothing written
+    const answer = done?.ok ? (done.value as { ok?: unknown } | null) : null;
+    if (!done?.ok || answer?.ok === false) expect(after, said).toEqual(before);
+    if (!done?.ok) continue;
+    // the command, sent as JSON, is the same input once parsed (ADR-0070)
+    expect([done.command.verb, done.command.id]).toEqual([verb.name, null]);
+    expect(verb.input.parse(JSON.parse(JSON.stringify(done.command.input)))).toEqual(
+      done.command.input,
+    );
+    if (JSON.stringify(after) !== JSON.stringify(before)) moved++;
+    expect(await revert(db, a, done.changes)).toEqual({ ok: true });
+    expect(await ownerTables(db, a), said).toEqual(before);
+  }
+  expect(moved, "runs that wrote").toBeGreaterThan(5);
+  expect(await ownerTables(db, b)).toEqual(others);
+  return moved;
 }

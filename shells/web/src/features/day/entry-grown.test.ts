@@ -1,22 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { DayItem } from "@lifeos/core/day";
+import { item as entry } from "@lifeos/core/day/test-day";
 import { addDays, type IsoDate } from "@lifeos/core/engines/time";
-import { kindRegistry } from "@lifeos/core/kinds";
 import { ENOUGH, SPAN, entryGrown } from "./entry-grown";
 
-const reg = kindRegistry();
 const DAY = "2026-11-27" as IsoDate;
-const item = (kind: string, values: DayItem["values"]): DayItem =>
-  ({
-    id: "x",
-    kind: reg.get(kind),
-    family: reg.get(kind).family,
-    status: "done",
-    values,
-    lines: [],
-    children: [],
-    sets: [],
-  }) as unknown as DayItem;
+const item = (kind: string, values: DayItem["values"]) => entry(kind, { values });
 /** `ns` readings on the days just before the day, the nearest first. */
 const before = (ns: number[]) => ns.map((n, k) => ({ day: addDays(DAY, -(k + 1)), n }));
 const aim = (value: number, weekdaysOnly = false) => ({ value, weekdaysOnly });

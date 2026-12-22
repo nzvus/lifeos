@@ -1,34 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { DayItem } from "@lifeos/core/day";
-import { kindRegistry } from "@lifeos/core/kinds";
+import { item as entry } from "@lifeos/core/day/test-day";
 import type { TrainingHistory } from "@lifeos/core/training/history";
 import { cubeOfExercise, sessionCube, WEEK_BAND } from "./session-cube";
 import { drawnAsCube, drawnAsRoutine } from "./session-score";
 
-const reg = kindRegistry();
-const item = (more: Partial<DayItem>): DayItem => ({
-  id: "x",
-  kind: reg.get("session"),
-  family: reg.get("session").family,
-  subcategory: null,
-  status: "done",
-  start: null,
-  end: null,
-  minute: null,
-  item: null,
-  blockId: null,
-  values: {},
-  lines: [],
-  children: [],
-  sets: [],
-  money: null,
-  fulfils: null,
-  tags: [],
-  source: "typed",
-  confidence: "1",
-  note: "",
-  ...more,
-});
+const item = (more: Partial<DayItem>) => entry("session", more);
 const set = (reps: number, kg: string, more: Record<string, unknown> = {}) =>
   ({
     reps,

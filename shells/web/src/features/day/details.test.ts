@@ -1,47 +1,16 @@
 import { F } from "@lifeos/kit";
 import { describe, expect, it } from "vitest";
 import type { DayItem } from "@lifeos/core/day";
-import { kindRegistry } from "@lifeos/core/kinds";
+import { item, line as food } from "@lifeos/core/day/test-day";
 import { caffeineLeft } from "@lifeos/core/food/compounds";
 import { details, estimateWaits } from "./details";
 import { caffeineDoses, withCompounds, type CompoundContext } from "./compounds";
 import { present } from "./present";
 
-const reg = kindRegistry();
 /** F joins numbers and units with a no-break space; the tests read plain ones. */
 const plain = <T>(x: T): T => JSON.parse(JSON.stringify(x).replace(/\u00a0/g, " "));
-const item = (kind: string, over: Partial<DayItem> = {}): DayItem => ({
-  id: "x",
-  kind: reg.get(kind),
-  family: reg.get(kind).family,
-  subcategory: null,
-  status: "done",
-  start: null,
-  end: null,
-  minute: null,
-  item: null,
-  blockId: null,
-  values: {},
-  lines: [],
-  children: [],
-  sets: [],
-  money: null,
-  fulfils: null,
-  tags: [],
-  source: "typed",
-  confidence: "1",
-  note: "",
-  ...over,
-});
-const line = (name: string, itemId: string, quantity: string, kcal: string) => ({
-  id: name,
-  name,
-  itemId,
-  productId: null,
-  quantity,
-  unit: "g",
-  values: { kcal },
-});
+const line = (name: string, itemId: string, quantity: string, kcal: string) =>
+  food(name, quantity, { kcal }, { itemId });
 const set = (reps: number, kg: string, warmup = false) =>
   ({ reps, loadKg: kg, warmup, durationS: null, done: true }) as DayItem["sets"][number];
 
@@ -351,6 +320,6 @@ describe("W-122: no voce has a page from the day; a sessione keeps its gym mode"
     expect(present(item("chore", { note: "Lavatrice" })).href).toBeUndefined();
   });
   it("a sessione: its gym mode, for its rail key", () => {
-    expect(present(item("session")).href).toBe("/corpo/sessione/x");
+    expect(present(item("session", { id: "x" })).href).toBe("/corpo/sessione/x");
   });
 });

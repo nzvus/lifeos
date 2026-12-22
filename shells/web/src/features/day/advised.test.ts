@@ -1,32 +1,12 @@
 // MOD-60 change, Q-503 (a), Q-504 (a), Q-505 (A): each entry's «advised» hours for its clock, read
 // from the day the page holds — his 10 Dec (woke 06:30, Pull 07:35–08:33, usual bed 00:43).
 import { describe, expect, it } from "vitest";
-import type { DayItem } from "@lifeos/core/day";
-import { kindRegistry } from "@lifeos/core/kinds";
+import { item, line as food } from "@lifeos/core/day/test-day";
 import { dayAnchors, entryAdvised } from "./advised";
 
 const t = (hhmm: string, day = "2026-12-10") => new Date(`${day}T${hhmm}:00+01:00`);
-const kinds = kindRegistry();
-const item = (kind: string, p: Partial<DayItem> = {}): DayItem =>
-  ({
-    id: kind,
-    kind: kinds.get(kind),
-    status: "done",
-    start: null,
-    end: null,
-    values: {},
-    lines: [],
-    ...p,
-  }) as unknown as DayItem;
-const line = (itemId: string, quantity: string, values: Record<string, string> = {}) => ({
-  id: itemId,
-  name: itemId,
-  itemId,
-  productId: null,
-  quantity,
-  unit: "g",
-  values,
-});
+const line = (itemId: string, quantity: string, values?: Record<string, string>) =>
+  food(itemId, quantity, values, { itemId });
 const pull = item("session", { start: t("07:35"), end: t("08:33") });
 const usualBed = { at: t("00:43", "2026-12-11"), known: false, usual: true };
 const a = dayAnchors(t("06:30"), usualBed, [pull]);
