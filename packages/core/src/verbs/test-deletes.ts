@@ -1,0 +1,168 @@
+/**
+ * core/verbs/test-deletes.ts — what each verb's code can take away of his stored data, and what a
+ * run really took (W-235, PAT-21): an undo test proves «Annulla» only for the losses its random
+ * inputs reach, so each loop fails when its runs never made one its verb can.
+ */
+import { expect } from "vitest";
+import { keyOf, keyText, TABLES, type Change } from "./writer";
+
+type Row = Record<string, unknown>;
+const none = (v: unknown) =>
+  v === null || v === undefined || v === "" || (Array.isArray(v) && v.length === 0);
+const isObject = (v: unknown): v is Row =>
+  typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof Date);
+
+/** The columns (a jsonb's keys too) that held something in `was` and hold nothing in `now`. */
+function cleared(at: string, was: Row, now: Row): string[] {
+  return Object.keys(was).flatMap((k) =>
+    none(was[k])
+      ? []
+      : none(now[k])
+        ? [`${at}.${k}`]
+        : isObject(was[k]) && isObject(now[k])
+          ? cleared(`${at}.${k}`, was[k], now[k])
+          : [],
+  );
+}
+
+/**
+ * What a run took away, first row against last: a row gone (`table`, a value's `table:field`), a
+ * row dropped and written again (`table again`), a column emptied (`table.column`).
+ */
+export function takenIn(changes: readonly Change[]): Set<string> {
+  const rows = new Map<
+    string,
+    { at: string; was: Row | null; now: Row | null; dropped: boolean }
+  >();
+  for (const c of changes) {
+    const keys = keyOf(TABLES.get(c.table)!);
+    const after = new Map(c.after.map((r) => [keyText(keys, r), r]));
+    const before = new Map(c.before.map((r) => [keyText(keys, r), r]));
+    for (const k of new Set([...before.keys(), ...after.keys()])) {
+      const was = before.get(k) ?? null;
+      const now = after.get(k) ?? null;
+      const id = c.table + k;
+      const had = rows.get(id);
+      const field = keys.includes("field") ? `:${String((was ?? now)!["field"])}` : "";
+      if (!had) rows.set(id, { at: c.table + field, was, now, dropped: !now });
+      else Object.assign(had, { now, dropped: had.dropped || !now });
+    }
+  }
+  const out = new Set<string>();
+  for (const { at, was, now, dropped } of rows.values()) {
+    if (!was) continue;
+    if (!now) out.add(at);
+    else {
+      if (dropped) out.add(`${at} again`);
+      for (const c of cleared(at, was, now)) out.add(c);
+    }
+  }
+  return out;
+}
+
+/**
+ * The losses each verb's code can make, as `takenIn` names them (`x:*`, `x.*`: any one of them; an
+ * action of `act`, a case of `toLibrary` by its own name). A verb not here takes nothing away.
+ */
+export const DELETES: Record<string, readonly string[]> = {
+  // the settings
+  saveDock: ["settings.prefs.dock", "settings.prefs.dockOff"],
+  savePlace: ["settings.prefs.place"],
+  savePref: ["settings.prefs.*"],
+  saveRack: ["settings.prefs.rack"],
+  saveSettings: ["settings.sex", "settings.birthYear", "settings.heightCm"],
+  saveWeights: ["settings.prefs.weights.*"],
+  // a serie, a day's decision
+  saveSet: [
+    "training_sets",
+    "training_sets.reps",
+    "training_sets.loadKg",
+    "training_sets.rir",
+    "training_sets.durationS",
+    "training_sets.startedAt",
+    "training_sets.side",
+  ],
+  changeSet: [
+    "training_sets.reps",
+    "training_sets.loadKg",
+    "training_sets.rir",
+    "training_sets.durationS",
+  ],
+  removeSet: ["training_sets"],
+  setClosure: ["decisions"],
+  recomputeWeekTargets: ["decisions"],
+  // a voce
+  updateEntry: [
+    "entries.startAt",
+    "entries.endAt",
+    "entries.note",
+    "entries.itemId",
+    "entry_values:*",
+    "entry_lines",
+    "entry_line_values:*",
+  ],
+  setEntryStatus: ["entry_values:plannedStart"],
+  setEntryNote: ["entries.note"],
+  moveEntry: ["entries.endAt"],
+  setEntryTime: ["entries.startAt", "entries.endAt"],
+  restoreEntry: ["entries.deletedAt"],
+  removeEntryLine: ["entry_lines", "entry_line_values:*"],
+  setEntryLineBrand: [
+    "entry_lines.productId",
+    "entry_lines.formatId",
+    "entry_line_values:*",
+  ],
+  setEntryNum: ["entry_values:*"],
+  setEntryChoice: ["entry_values:*"],
+  setEntryServings: ["entry_values:servings"],
+  setEstimateNum: ["entry_line_values:*"],
+  // its other storages
+  setExerciseSets: ["entry_values:sets"],
+  setReadiness: ["entry_values:readiness"],
+  reopenSession: ["entries.endAt", "entry_values:durationMin"],
+  dropExercise: ["entries.deletedAt"],
+  updateMovement: [
+    "entries.startAt",
+    "entries.note",
+    "money_movements.categoryId",
+    "money_movements.shop",
+    "money_movements.method",
+  ],
+  // the food catalog
+  setEstimate: ["catalog_values:*"],
+  setPackPrice: ["price_observations"],
+  setPackSize: ["catalog_values:size again"],
+  joinPack: ["catalog_values:barcode"],
+  setIntake: ["catalog_values:dose", "catalog_values:doseName"],
+  replaceRecipe: ["catalog_parts", "catalog_values:estimate", "catalog_values:kcal"],
+  setRecipeParts: ["catalog_parts"],
+  // the things past the foods
+  saveExerciseSettings: ["catalog_values:restS", "catalog_values:setupS"],
+  saveRoutineFromSession: ["catalog_parts"],
+  setRoutineExercises: ["catalog_parts"],
+  // `act`: a meal archived or deleted is let go by the ones holding it (`detachIn`)
+  "act edit": ["catalog_values:*"],
+  "act archive": ["catalog_parts again"],
+  "act delete": ["catalog_parts again"],
+  "act restore": [
+    "catalog_items.archivedAt",
+    "catalog_items.deletedAt",
+    "kinds.archivedAt",
+    "entries.deletedAt",
+  ],
+  "toLibrary changed": ["catalog_parts again"],
+  "toLibrary kinMore": ["catalog_parts again"],
+  "toLibrary savedEstimate": ["catalog_values:*"],
+};
+
+/** The losses `verb` can make that none of its runs made: one left, and its undo is not proven. */
+export function expectTaken(verb: string, taken: ReadonlySet<string>) {
+  const made = (what: string) =>
+    what.endsWith("*")
+      ? [...taken].some((t) => t.startsWith(what.slice(0, -1)) && !t.endsWith(" again"))
+      : taken.has(what);
+  expect(
+    (DELETES[verb] ?? []).filter((what) => !made(what)),
+    `${verb}: its code can take these away, no run did`,
+  ).toEqual([]);
+}

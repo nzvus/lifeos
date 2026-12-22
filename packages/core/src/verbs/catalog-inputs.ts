@@ -42,7 +42,8 @@ const aPart = (r: Seeded, p: Pool) => ({
   unit: r.pick([null, "g"]),
   defaults: r.pick([{}, { preferredProduct: anItem(r, p, "product") }]),
 });
-const FIELDS = [...KIND_FIELDS.slice(0, 3), ...MICRO_FIELDS.slice(0, 3), "kcal"];
+/** The values `setEstimate` writes and clears, but for his own factor. */
+export const FIELDS = [...KIND_FIELDS.slice(0, 3), ...MICRO_FIELDS.slice(0, 3), "kcal"];
 
 export const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
   mergeItems: (r, p) => {
