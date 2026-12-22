@@ -38,12 +38,24 @@ function cutLine(el: HTMLElement): boolean {
   return getComputedStyle(el).textOverflow === "ellipsis";
 }
 
+/** How long a line React has not taken over yet is left alone (ms); then it rolls all the same. */
+const HYDRATE_MS = 10_000;
+
+/**
+ * The server's line before React takes it over: marked then, React finds an attribute it did not
+ * write and says so (the dev «Issue» on the Elenco's titles). React's own key on a node it holds
+ * says when; `roll-text.test.ts` fails if a new React names it otherwise.
+ */
+export const REACT_KEY = "__reactFiber$";
+const taken = (el: Element) => Object.keys(el).some((k) => k.startsWith(REACT_KEY));
+
 export function RollText() {
   useEffect(() => {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     const rolling = new Map<HTMLElement, number>(); // the line → when it began
     let frame = 0;
     let wait = 0;
+    const since = performance.now();
 
     const stop = (el: HTMLElement) => {
       rolling.delete(el);
@@ -70,8 +82,13 @@ export function RollText() {
         return;
       }
       const found = new Set<HTMLElement>();
+      let early = false; // a line still the server's: looked at again
       for (const el of document.body.querySelectorAll<HTMLElement>("*")) {
         if (!cutLine(el)) continue;
+        if (!taken(el) && performance.now() - since < HYDRATE_MS) {
+          early = true;
+          continue;
+        }
         // a line inside a rolling one moves with it
         if (el.parentElement?.closest("[data-roll]")) continue;
         found.add(el);
@@ -86,6 +103,7 @@ export function RollText() {
       }
       for (const el of [...rolling.keys()]) if (!found.has(el)) stop(el);
       if (rolling.size && !frame) frame = requestAnimationFrame(tick);
+      if (early) soon();
     };
 
     const soon = () => {
