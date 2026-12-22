@@ -24,7 +24,7 @@ export function mealKin({
   id: string;
   kin: MealKin | undefined;
   /** Every meal of the list, for «+ genitore», each its row (Q-380 (a)). */
-  pasti: readonly AddResult[];
+  pasti: readonly (AddResult & Pick<KinChip, "line">)[];
   server: NonNullable<VerbServer["kin"]>;
   onChild: (name: string) => void;
   /** A kin's name tapped: the list shows that meal (in place, PAT-30). */
@@ -33,13 +33,17 @@ export function mealKin({
   const parents = kin?.parents ?? [];
   const children = kin?.children ?? [];
   // Both rows alike (his §160): the multiplier opens to step it, the name shows that meal in the list.
+  // its own values from its row in the list, for a line down (W-214)
+  const lines = new Map(meals.map((m) => [m.id, m.line]));
   const chip = (x: KinLink, parent: boolean): KinChip => {
+    const line = lines.get(x.id);
     const set = (k: number) =>
       void (parent ? server.step(id, x.id, k) : server.step(x.id, id, k));
     return {
       key: x.id,
       name: x.name,
       k: F.input(x.k, 2),
+      ...(line ? { line } : {}),
       onGo: () => onGo(x.name),
       step: {
         minus: w.less(x.name),

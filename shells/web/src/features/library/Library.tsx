@@ -13,6 +13,7 @@ import {
   Collection,
   ListHead,
   PlanBox,
+  LineCells,
   ShutBox,
   energyStrip,
   type CollectionPick,
@@ -27,7 +28,6 @@ import { FoodPlanBox } from "./boxes";
 import { ExercisePlanBox } from "./exercise-box";
 import { mealKin } from "./meal-kin";
 import { LibraryMealBox, mealPrice } from "./MealIngredients";
-import { LineCells } from "@/features/add/LineAdd";
 import { undoOf } from "@/features/add/things-view";
 import { MakeInPlace } from "./MakeInPlace";
 import { mealPlan } from "@/features/box/meal";
@@ -199,6 +199,10 @@ function List({
     ),
   );
   // «+ genitore»'s rows (Q-380 (a)): each meal as the line's cells — name · kcal a porzione · score
+  const lineOf = (m: LibraryRow) => ({
+    value: headValue(m, "kcal", "meals"),
+    score: m.score,
+  });
   const meals = lists.meals.flatMap((m) =>
     m.meal
       ? [
@@ -207,13 +211,8 @@ function List({
             name: m.name,
             uses: m.uses,
             type: "recipe",
-            node: (
-              <LineCells
-                name={m.name}
-                value={headValue(m, "kcal", "meals")}
-                score={m.score}
-              />
-            ),
+            node: <LineCells name={m.name} {...lineOf(m)} />,
+            line: { ...lineOf(m), strip: energyStrip(m.meal.data) },
           },
         ]
       : [],

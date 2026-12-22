@@ -94,6 +94,8 @@ export { Go, isHere, useGo, useGoLinks, useGoNew } from "./go";
 export { SidewaysWheel, wheelSideways, WHEEL_TURN_MS } from "./SidewaysWheel";
 export { RollText, rollAt, ROLL_SPEED, ROLL_REST } from "./RollText";
 export { List } from "./List";
+export { LineCells } from "./LineCells";
+export { goesDown, type Named } from "./down";
 export { listWindow, LIST_WINDOW } from "./list";
 export { Chart, chartGeometry, type ChartData } from "./Chart";
 export { Progress, type ProgressData } from "./Progress";

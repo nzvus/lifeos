@@ -5,12 +5,12 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **35** · screen components outside the kit: **113** · kit pieces: **116**
+- routes: **35** · screen components outside the kit: **113** · kit pieces: **117**
 - components that take input (a form, a field): **28**
 - components where a quantity, a time or a date is typed: **14**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **16**
 - components with an inline `style`: **7**
-- kit pieces no screen uses: **26** · components no route reaches: **0**
+- kit pieces no screen uses: **27** · components no route reaches: **0**
 
 ## 1. Where a quantity, a time or a date is typed
 One row per component. The target is one way to type each of them (VIS-86, PAT-13, PAT-61).
@@ -172,6 +172,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `MealBox` | 4 | app/(app)/[area]/[type]/[id]/recipe-extra.tsx, features/day/EntryRow.tsx, features/library/MealIngredients.tsx … (4) |
 | `ClockPicker` | 3 | app/(app)/kit/clock-sample.tsx, features/day/EntryRow.tsx, features/day/WaterRow.tsx |
 | `Collection` | 3 | app/(app)/kit/collection-sample.tsx, features/library/Library.tsx, features/library/ShelfList.tsx |
+| `LineCells` | 3 | app/(app)/kit/kin-sample.tsx, features/add/LineAdd.tsx, features/library/Library.tsx |
 | `ListHead` | 3 | app/(app)/kit/listhead-sample.tsx, features/library/Library.tsx, features/library/MakeInPlace.tsx |
 | `ObjectActions` | 3 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx, features/objects/ObjectView.tsx |
 | `ObjectForm` | 3 | features/gallery/Pieces.tsx, features/library/PantryActions.tsx, features/objects/NewObjectForm.tsx |
@@ -227,7 +228,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Progress` | 1 | app/(app)/kit/progress-sample.tsx |
 | `RingBar` | 1 | app/(app)/kit/day-card-sample.tsx |
 | `RollText` | 1 | app/(app)/layout.tsx |
-| `RowScore` | 1 | features/add/LineAdd.tsx |
 | `Score` | 1 | app/(app)/kit/pick-sample.tsx |
 | `Sheet` | 1 | features/library/PantryActions.tsx |
 | `SidewaysWheel` | 1 | app/(app)/layout.tsx |
@@ -254,6 +254,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `MiniScore` | 0 | **no screen** (inside the kit only, or unused) |
 | `PairTiles` | 0 | **no screen** (inside the kit only, or unused) |
 | `Recurrence` | 0 | **no screen** (inside the kit only, or unused) |
+| `RowScore` | 0 | **no screen** (inside the kit only, or unused) |
 | `ScoreBars` | 0 | **no screen** (inside the kit only, or unused) |
 | `SheetInline` | 0 | **no screen** (inside the kit only, or unused) |
 | `SleepDial` | 0 | **no screen** (inside the kit only, or unused) |
@@ -289,7 +290,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/aggiungi/assunzione/nuova` | vecchia | §236 | 1 | 1 |
 | `/aggiungi/pasto` | vecchia | the composer | 5 | 5 |
 | `/aggiungi/spesa` | vecchia | — | 1 | 1 |
-| `/kit` | — | the gallery (PAT-94) | 29 | 2 |
+| `/kit` | — | the gallery (PAT-94) | 28 | 2 |
 | `/kit/oggetto` | — | the gallery | 1 | 0 |
 | `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 14 | 1 |
 | `/oggi/[type]/[id]` | in parte | as /[area]/[type]/[id] | 34 | 16 |

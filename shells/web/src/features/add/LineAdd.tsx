@@ -8,7 +8,7 @@
  * pick does.
  */
 import { useEffect, useState } from "react";
-import { AddTile, RowScore, type BoxEntry } from "@lifeos/kit";
+import { AddTile, LineCells, type BoxEntry } from "@lifeos/kit";
 import { disusedChips, disusedFilter } from "@lifeos/core/catalog/disused";
 import { LINE_TYPES, rankNow, thingFacts, type Thing } from "@lifeos/core/things/things";
 import { add } from "@/i18n/add";
@@ -16,36 +16,6 @@ import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
 
 const W = add.inPlace;
-
-/**
- * The line's own cells (Q-291 (a), Q-272 (a)): name · what a tap adds · score, as the line it
- * becomes — no box in the box. Also a meal offered as a parent inside a meal's box (Q-380 (a)).
- */
-export function LineCells({
-  name,
-  value,
-  score,
-}: {
-  name: string;
-  value?: string | null | undefined;
-  score?: BoxEntry["score"] | undefined;
-}) {
-  return (
-    <span className="k-itable voted" role="table">
-      <span className="k-irow" role="row">
-        <span className="k-iname" role="cell">
-          <span className="k-clip">{name}</span>
-        </span>
-        <span className="k-iqty" role="cell">
-          <span className="k-iamount fixed">{value ?? ""}</span>
-        </span>
-        <span className="k-ivoto" role="cell">
-          {score && <RowScore score={score} />}
-        </span>
-      </span>
-    </span>
-  );
-}
 
 export type LineFood = Pick<
   Thing,

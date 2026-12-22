@@ -20,6 +20,7 @@ import { RowScore } from "./Box";
 import { collect, type Way } from "./collection";
 import { pickSort } from "./Collection";
 import type { FieldOption } from "./Field";
+import { goesDown } from "./down";
 import { List } from "./List";
 import { VariantChip } from "./VariantRow";
 import { PrepTiles } from "./PrepTiles";
@@ -123,6 +124,15 @@ export function ChoiceList({
     if (!refused && !row) onShut();
   };
   const rows = choiceRows(options, query, none, by);
+  // under a line too, choices with values of their own go down, one a line (W-214)
+  const side =
+    row &&
+    !goesDown(
+      rows.map((o) => ({
+        name: o.label,
+        values: o.sub ? o.sub.split(" · ").length : 0,
+      })),
+    );
   const tiles = rows.map((o) => {
     const on = o.value === value;
     if (o.tint)
@@ -207,7 +217,7 @@ export function ChoiceList({
           })}
         </div>
       )}
-      {row ? (
+      {side ? (
         <div className="k-choices" role="group" aria-label={label}>
           {tiles}
         </div>

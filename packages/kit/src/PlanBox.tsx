@@ -13,6 +13,7 @@
 import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { Progress, type ProgressData } from "./Progress";
 import { Cube, type CubeData, type CubeHands } from "./Cube";
+import { goesDown } from "./down";
 import { LiveChips, type LiveStep } from "./LiveRun";
 import { LiveCard, type LiveCardData } from "./LiveCard";
 import { ChipRow } from "./ChipRow";
@@ -641,7 +642,21 @@ export function PlanBox({
                   {...(x.live ? { live: x.live } : {})}
                 />
               ) : "ground" in x ? (
-                <div key={x.key} className="k-liveground">
+                <div
+                  key={x.key}
+                  // its exercises by name down the box, each its marks at the right (W-214)
+                  className={
+                    "k-liveground" +
+                    (goesDown(
+                      (x.ground.chips?.chips ?? []).map((c) => ({
+                        name: c.name,
+                        values: 1,
+                      })),
+                    )
+                      ? " down"
+                      : "")
+                  }
+                >
                   {x.ground.chips && <LiveChips {...x.ground.chips} />}
                   <LiveCard {...x.ground.card} steps={x.ground.steps} />
                 </div>

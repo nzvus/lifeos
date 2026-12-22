@@ -86,3 +86,51 @@ describe("KinRows parents' tones (PAT-103, his §180): each parent's tile in its
     expect(html).toContain("k-kin t1");
   });
 });
+
+describe("KinRows down (PAT-103, VIS-06, W-214): things with values of their own, one a line", () => {
+  const kid = (name: string) => ({
+    key: name,
+    name,
+    k: "1",
+    onGo: noop,
+    line: { value: "512 kcal", score: { parts: [], value: 67 } as never },
+  });
+  const draw = (kids: Parameters<typeof KinRows>[0]["children"]) =>
+    renderToStaticMarkup(
+      <KinRows
+        words={words}
+        candidates={[]}
+        parents={[]}
+        children={kids}
+        onAddChild={noop}
+      />,
+    );
+
+  it("two or more: the «+» at the head, then a list, each its value and its score", () => {
+    const html = draw([kid("Melon"), kid("Pistachio")]);
+    expect(html).toContain('role="list"');
+    expect(html.match(/k-kinline/g)).toHaveLength(2);
+    expect(html.match(/512 kcal/g)).toHaveLength(2);
+    // VIS-110: the action before the list
+    expect(html.indexOf("Aggiungi un figlio")).toBeLessThan(html.indexOf('role="list"'));
+  });
+
+  it("one alone, or short names with no value, stay the sideways row", () => {
+    expect(draw([kid("Melon")])).not.toContain("k-kinline");
+    expect(
+      draw([
+        { key: "a", name: "Melon", k: "1" },
+        { key: "b", name: "Cream", k: "1" },
+      ]),
+    ).not.toContain("k-kinline");
+  });
+
+  it("long names with no value: lines of names, no empty cells shown", () => {
+    expect(
+      draw([
+        { key: "a", name: "Chocolate and hazelnut ice cream", k: "1" },
+        { key: "b", name: "Pistachio ice cream", k: "1" },
+      ]),
+    ).toContain("bare");
+  });
+});
