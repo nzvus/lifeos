@@ -100,7 +100,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
 | `features/progress/GoalForm.tsx` | 130 | Field, PageHeader | 1 form | 1 |
-| `features/progress/WeightsForm.tsx` | 116 | Glyph, InfoTile | 1 input, 1 form | 1 |
+| `features/progress/WeightsForm.tsx` | 133 | Glyph, InfoTile | 1 input, 1 form | 1 |
 
 ### features/training (1)
 | component | lines | kit pieces | by hand | routes |
