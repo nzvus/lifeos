@@ -16,7 +16,11 @@ export async function liveItem(
   catalog: string | readonly string[],
 ) {
   const [row] = await db
-    .select({ id: catalogItems.id })
+    .select({
+      id: catalogItems.id,
+      name: catalogItems.name,
+      parentId: catalogItems.parentId,
+    })
     .from(catalogItems)
     .where(
       and(

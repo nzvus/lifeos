@@ -79,9 +79,14 @@ export const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
     values: r.pick([{}, { kcal: "64" }]),
   }),
   setEstimate: (r, p) => ({
-    itemId: anItem(r, p, "food", "product", "recipe"),
-    field: r.pick([...FIELDS, OWN_FACTOR_FIELDS[0]!]),
-    num: r.pick([null, "12.5", "0", "300"]),
+    // one in five a value the seed holds (W-235), taken away
+    ...(r.next() < 0.2
+      ? { itemId: named(p, "Latte"), field: "vitA", num: null }
+      : {
+          itemId: anItem(r, p, "food", "product", "recipe"),
+          field: r.pick([...FIELDS, OWN_FACTOR_FIELDS[0]!]),
+          num: r.pick([null, "12.5", "0", "300"]),
+        }),
     as: r.pick([
       { source: "typed", confidence: "1" },
       { source: "ciqual", confidence: "0.8" },
@@ -113,7 +118,8 @@ export const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
           at: iso(r),
         },
   setIntake: (r, p) => ({
-    foodId: anItem(r, p, "food"),
+    // half on the food seeded with a dose (W-235), so some run takes it away
+    foodId: r.next() < 0.5 ? named(p, "Latte") : anItem(r, p, "food"),
     intake: r.next() < 0.7,
     dose: r.pick([null, "1", "2.5"]),
     doseName: r.pick([null, "capsula"]),
@@ -139,6 +145,14 @@ export const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
     lines: [aLine(r, p), aLine(r, p)].slice(0, r.int(0, 2)),
     basedOnId: r.pick([null, anItem(r, p, "recipe")]),
   }),
+  createWay: (r, p) => {
+    const dishId = anItem(r, p, "recipe");
+    return {
+      dishId,
+      name: aName(r, "Porridge", "Porridge ai frutti"),
+      fromId: r.next() < 0.6 ? dishId : anItem(r, p, "recipe_way", "recipe"),
+    };
+  },
   replaceRecipe: (r, p) => {
     const estimate = r.next() < 0.3;
     return {

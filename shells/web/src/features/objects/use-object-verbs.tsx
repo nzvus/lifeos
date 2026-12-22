@@ -89,6 +89,12 @@ export type VerbServer = {
     hold: (mealId: string, heldId: string) => Promise<Answer>;
     /** A held meal's × k typed; null takes its line out, its foods with it. */
     held: (mealId: string, heldId: string, k: number | null) => Promise<Answer>;
+    /** «+» on a dish's ricette (MOD-21): one named, copied from another; `made` its id. */
+    way?: (
+      dishId: string,
+      name: string,
+      fromId: string,
+    ) => Promise<Answer & { made?: string }>;
     /** A food's grams set, added, or taken out (null) in the meal's box (§169). */
     food: (
       mealId: string,

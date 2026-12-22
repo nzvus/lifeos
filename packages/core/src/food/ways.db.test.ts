@@ -9,8 +9,10 @@ import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { foodTap } from "../things/log";
 import { act } from "../verbs";
+import { revert } from "../verbs/writer";
 import { useWeight } from "./brands";
 import { readFoodChoices, readRecipeChoices } from "./catalog";
+import { createWay } from "./way-verbs";
 import { everyWay, meanPortion, waysMean } from "./ways";
 
 const TODAY = "2026-12-20";
@@ -135,6 +137,38 @@ it("the dish's numbers are its ways' mean by use, one never used counting once",
       0,
     ),
   ).toBeCloseTo(mean, 3);
+});
+
+it("«+» copies a ricetta's lines under a new name; «Annulla» takes it back; a name once", async () => {
+  const before = await read();
+  const cake = id["Budino"]!;
+  expect(await createWay(db, a, cake, "budino", cake)).toBe("taken"); // its first way's
+  expect(await createWay(db, a, cake, "BUDINO DI PERE", cake)).toBe("taken");
+  expect(await createWay(db, a, cake, "Altro", id["Latte e pere"]!)).toBe("gone");
+  const made = await createWay(db, a, cake, "Budino leggero", id["Budino di pere"]!);
+  if (typeof made === "string") throw new Error(made);
+  const ways = (await read())[0]!.ways!;
+  const of = (name: string) => ways.find((w) => w.name === name)!;
+  expect(of("Budino leggero").recipeId).toBe(made.id);
+  expect(of("Budino leggero").parts).toEqual(of("Budino di pere").parts);
+  // held: its name, and the first way's, kept on the dish
+  await act(db, a, "edit", "recipe_way", made.id, { name: "Budino magro" });
+  await act(db, a, "edit", "recipe", cake, { values: { way: "classico" } });
+  expect((await read())[0]!.name).toBe("Budino");
+  expect((await read())[0]!.ways!.map((w) => w.name)).toEqual([
+    "Budino di pere",
+    "classico",
+    "Budino alle noci",
+    "Budino magro",
+  ]);
+  await act(db, a, "edit", "recipe", cake, { values: { way: null } });
+  // never used: its bin deletes it, and gives it back
+  const gone = await act(db, a, "delete", "recipe_way", made.id, {});
+  expect(await read()).toEqual(before);
+  if (!gone.ok) throw new Error(gone.refused);
+  expect(await revert(db, a, gone.undo!)).toMatchObject({ ok: true });
+  expect((await read())[0]!.ways!.length).toBe(4);
+  await act(db, a, "delete", "recipe_way", made.id, {});
 });
 
 it("an export and its restore keep every ricetta under its dish", async () => {

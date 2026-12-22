@@ -183,7 +183,12 @@ export const food = {
     // The «Ingredienti» band (his §169) and the two halves' words.
     views: { foods: "Ingredienti", kinds: "Nutrienti" },
     /** A dish's ricette, its row of chips (MOD-21). */
-    ways: { row: (name: string) => "Ricette di " + name },
+    ways: {
+      row: (name: string) => "Ricette di " + name,
+      add: "Nuova ricetta",
+      name: "Nome della nuova ricetta",
+      rename: "Nome della ricetta",
+    },
     ingredients: {
       add: "Aggiungi un ingrediente",
       find: "Cerca un ingrediente",

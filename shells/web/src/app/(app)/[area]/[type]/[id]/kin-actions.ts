@@ -18,6 +18,7 @@ import {
 import { readFoodChoices } from "@lifeos/core/food/catalog";
 import { newLineQty } from "@lifeos/core/food/choices";
 import { setRecipeFoodPreps } from "@lifeos/core/food/preset";
+import { createWay } from "@lifeos/core/food/way-verbs";
 import { readUsualBrand } from "@lifeos/core/food/usual-brand";
 import type { Db } from "@lifeos/core/db/db";
 import type { Owner } from "@lifeos/core/identity/owner";
@@ -50,6 +51,29 @@ async function write(
   if (!value) return { ok: false, refused: "invalid" };
   revalidatePath("/", "layout");
   return { ok: true, undo };
+}
+
+/**
+ * «+» on a dish's ricette (MOD-21, W-159): a new one, its lines copied from `fromId`, the most used;
+ * `made` its id, on at once; with its undo.
+ */
+export async function wayAdd(
+  dishId: string,
+  name: string,
+  fromId: string,
+): Promise<VerbAnswer & { made?: string }> {
+  const n = recipeName(name);
+  if (!n.ok || !UUID.test(dishId) || !UUID.test(fromId))
+    return { ok: false, refused: "invalid" };
+  const owner = await requireOwner();
+  const db = await getDb();
+  const { value, undo } = await withUndo(owner, () =>
+    createWay(db, owner, dishId, n.name, fromId),
+  );
+  if (typeof value === "string")
+    return { ok: false, refused: value === "taken" ? "name_taken" : "not_found" };
+  revalidatePath("/", "layout");
+  return { ok: true, undo, made: value.id };
 }
 
 /**

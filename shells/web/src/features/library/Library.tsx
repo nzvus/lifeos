@@ -28,9 +28,10 @@ import { ExercisePlanBox } from "./exercise-box";
 import { LibraryMealBox, mealPrice } from "./MealIngredients";
 import { undoOf } from "@/features/add/things-view";
 import { MakeInPlace } from "./MakeInPlace";
-import { heldAs, MealWays, type WayRow } from "./ways";
+import { heldAs, MealWays, type WayRow, type WayVerbs } from "./ways";
 import { mealPlan } from "@/features/box/meal";
 import { catalogType } from "@lifeos/core/kinds/catalog";
+import { WAY_FIELD } from "@lifeos/core/kinds/object-types";
 import { disusedFilter, thingMark } from "@lifeos/core/catalog/disused";
 import {
   firstPick,
@@ -258,6 +259,33 @@ function List({
       o.verbs,
     );
   };
+  const addWay = server.meal?.way;
+  const wayVerbs: WayVerbs | undefined = addWay &&
+    verbs.rename &&
+    verbs.editValue && {
+      add: async (dish, name, from) => {
+        const a = await addWay(dish, name, from);
+        const no = await verbs.saved(Promise.resolve(a));
+        return a.ok && a.made ? { made: a.made } : { refused: no ?? "" };
+      },
+      rename: (id, name, first) =>
+        first
+          ? verbs.editValue!("recipe", id, WAY_FIELD, name)
+          : verbs.rename!("recipe_way", id, name),
+      // unused it goes, used it is archived, one toast says which (MOD-20)
+      bin: (id, title) => {
+        const t = {
+          type: "recipe_way",
+          id,
+          title,
+          others: [],
+          newHref: "",
+          typeName: "",
+        };
+        const [a] = verbs.actions(t, ["delete"]);
+        if (a && "onClick" in a) a.onClick();
+      },
+    };
   // a meal's box: its own, or a dish's with the ricetta on (`MealWays` hands both)
   const mealNode = (
     r: LibraryRow,
@@ -268,8 +296,6 @@ function List({
     return (
       // A meal opens in place (PAT-43): the one meal box; its page from the doors' row.
       <LibraryMealBox
-        // the one he came for from another's line opens, though it was already in the list
-        key={r.key + (opened(r).startOpen ? ":open" : "")}
         id={meal.id}
         groups={meal.ingredients}
         server={server.meal}
@@ -339,19 +365,16 @@ function List({
         actions={acts(r)}
       />
     ) : r.meal ? (
-      r.meal.ways ? (
-        // a dish made in several ways (MOD-21, W-159): the box is the one on's, whole
-        <MealWays
-          key={r.key + (opened(r).startOpen ? ":open:" + cameFor : "")}
-          r={r}
-          ways={r.meal.ways}
-          {...(cameFor ? { first: cameFor } : {})}
-        >
-          {mealNode}
-        </MealWays>
-      ) : (
-        mealNode(r)
-      )
+      // a dish made in several ways (MOD-21, W-159): the box is the one on's, whole; one way, its own
+      <MealWays
+        // the one he came for from another's line opens, though it was already in the list
+        key={r.key + (opened(r).startOpen ? ":open:" + cameFor : "")}
+        r={r}
+        {...(cameFor ? { first: cameFor } : {})}
+        {...(wayVerbs ? { verbs: wayVerbs } : {})}
+      >
+        {mealNode}
+      </MealWays>
     ) : r.exercise ? (
       // An exercise opens in place (PAT-30 level 1, Deliver ③): facts, e1RM trend.
       <ExercisePlanBox

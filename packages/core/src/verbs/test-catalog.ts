@@ -208,6 +208,12 @@ export function catalogSlice(n: number) {
         [porridge, "1", {}],
         [rice, "10", {}],
       ]);
+      // a ricetta of it, whose line is its own dish (MOD-21, MOD-23)
+      const fruity = await item("recipe_way", "Porridge ai frutti", porridge);
+      await parts(fruity, [
+        [porridge, "1", {}],
+        [milk, "20", {}],
+      ]);
       const pizza = await item("recipe", "Pizza", null, [{ field: "kcal", num: "800" }]);
       await db
         .insert(s.catalogValues)
