@@ -306,7 +306,7 @@ export function sessionBox(
                   : k === "holding"
                     ? "tenuta (meno di due serie allo stesso carico)"
                     : k === "constancy"
-                      ? "costanza (nessuna sessione nelle 12 settimane prima)"
+                      ? "costanza (meno di 4 settimane di sessioni prima)"
                       : (PART_WORDS[k] ?? k) + " (mancano i dati)",
             ),
             how: "/oggi/andamento/come-valutiamo?modello=session",

@@ -15,6 +15,7 @@ import {
   constancy,
   learnTiming,
   sessionParts,
+  type MuscleDays,
   type ScoredExercise,
 } from "@lifeos/core/engines/training";
 import type { Owner } from "@lifeos/core/identity/owner";
@@ -34,6 +35,7 @@ import {
   historyOf,
   readExercises,
   readHistoryRows,
+  readMuscleDays,
   readTrainingHistory,
   readWeekWork,
 } from "@lifeos/core/training";
@@ -45,6 +47,8 @@ import { exerciseTrend } from "./exercise-trend";
 import { bestE1rm } from "@lifeos/core/training/log";
 
 type Advice = ReturnType<typeof adviseExercise>;
+/** An exercise's main muscle's days (`readMuscleDays`), for its costanza's standard (TR-50). */
+type MuscleOf = (exerciseId: string | undefined) => MuscleDays | null;
 
 /** One exercise of the session as the score reads it, and the sets proposed for it. */
 export function scoredExercise(
@@ -87,6 +91,17 @@ export function scoredExercise(
       rests,
     },
   };
+}
+
+/** Its main muscle's days with this session's, from its first working set: in corso, its
+ * exercises are not done yet, so `readMuscleDays` does not hold them. */
+export function muscleNow(
+  c: DayItem,
+  day: string,
+  muscleOf: MuscleOf,
+): MuscleDays | null {
+  const m = muscleOf(c.item?.id);
+  return m && c.sets.some((t) => !t.warmup) ? { ...m, days: [...m.days, day] } : m;
 }
 
 /** Past sessions read for his usual progressione (R-298 (3)). */
@@ -259,6 +274,11 @@ async function sessionViewsOf(
       s.status === "done" ? addDays(day, 1) : day,
     );
     const history = historyOf(rows, ids, s.id, day);
+    // his sessions of these exercises and this one are judged on it; none at all: no read
+    const muscleOf: MuscleOf =
+      history.byExercise.size || drawnAsCube(s)
+        ? await readMuscleDays(db, owner, day, catalog)
+        : () => null;
     const timing = learnTiming(history.sessions);
     const readiness = Number(s.values["readiness"] ?? 0) || null;
     const tired = readiness !== null && readiness <= 2;
@@ -280,13 +300,13 @@ async function sessionViewsOf(
         done: c.sets,
         restS: made.scored.restS,
       });
-      // Costanza (Q-176 (a)): its past days and this one.
+      // Costanza (Q-176 (a), Q-631 (a)): its past days and this one.
       const days = c.item
         ? [...(history.byExercise.get(c.item.id) ?? []).map((h) => h.day), s.day]
         : [];
       return {
         ...made.scored,
-        constancy: c.item ? constancy(days, s.day) : null,
+        constancy: c.item ? constancy(days, s.day, muscleNow(c, s.day, muscleOf)) : null,
       };
     });
     const sc: Score = score(SESSION, sessionParts(scored), weights["session"]);
@@ -314,12 +334,12 @@ async function sessionViewsOf(
         advise,
         // a finished one's charts as the gym draws them: its exercises's sessions with this one,
         // each judged (`readExerciseJudged`'s way, one read of its own exercises)
-        s.status === "done" ? judgedWith(rows, s, byId, rack, weights) : null,
+        s.status === "done" ? judgedWith(rows, s, byId, rack, weights, muscleOf) : null,
       ),
       pauses: pausesOf(timing),
       // its routine's sessions over time, from the same read (Q-182 (a))
       minutes: drawnAsRoutine(s) ? Math.round(secondsLeft(todo, timing) / 60) : null,
-      trend: sessionTrend(history, s.item?.id ?? null, advise, weights, {
+      trend: sessionTrend(history, s.item?.id ?? null, advise, muscleOf, weights, {
         day: s.day,
         work: s.children.reduce((n, c) => n + c.sets.filter((t) => !t.warmup).length, 0),
         voto: box?.value ?? null,
@@ -338,6 +358,7 @@ function judgedWith(
   byId: ReadonlyMap<string, Awaited<ReturnType<typeof readExercises>>[number]>,
   rack: Rack | null,
   weights: WeightBook,
+  muscleOf: MuscleOf,
 ) {
   const ids = s.children.flatMap((c) => (c.item ? [c.item.id] : []));
   const h = historyOf(rows, ids, null, addDays(s.day as IsoDate, 1));
@@ -346,6 +367,7 @@ function judgedWith(
     voti: exerciseScores(
       h.byExercise,
       adviser(byId, learnTiming(h.sessions), rack),
+      muscleOf,
       weights,
     ),
   };
@@ -416,6 +438,7 @@ function scoredAt(
   list: readonly HistorySession[],
   i: number,
   adviseFor: (exerciseId: string, before: readonly HistorySession[]) => Advice,
+  muscleOf: MuscleOf,
 ) {
   const h = list[i]!;
   const a = adviseFor(ex, list.slice(0, i));
@@ -444,6 +467,7 @@ function scoredAt(
       constancy: constancy(
         list.slice(0, i + 1).map((x) => x.day),
         h.day,
+        muscleOf(ex),
       ),
     },
   };
@@ -465,6 +489,7 @@ export function sessionTrend(
   history: Pick<TrainingHistory, "byExercise" | "past">,
   routine: string | null,
   adviseFor: (exerciseId: string, before: readonly HistorySession[]) => Advice,
+  muscleOf: MuscleOf,
   weights: WeightBook,
   now: { day: string; work: number; voto: number | null },
 ): SessionTrend | null {
@@ -482,7 +507,7 @@ export function sessionTrend(
       if (!want.has(h.sessionId)) return;
       inputs.set(h.sessionId, [
         ...(inputs.get(h.sessionId) ?? []),
-        scoredAt(ex, list, i, adviseFor).input,
+        scoredAt(ex, list, i, adviseFor, muscleOf).input,
       ]);
     });
   const scoreOf = (id: string) => {
@@ -513,12 +538,13 @@ export function sessionTrend(
 export function exerciseScores(
   byExercise: ReadonlyMap<string, readonly HistorySession[]>,
   adviseFor: (exerciseId: string, before: readonly HistorySession[]) => Advice,
+  muscleOf: MuscleOf,
   weights: WeightBook,
 ): Map<string, { sessionId: string; day: string; score: BoxScore }[]> {
   const out = new Map<string, { sessionId: string; day: string; score: BoxScore }[]>();
   for (const [ex, list] of byExercise) {
     const rows = list.flatMap((h, i) => {
-      const { input, work } = scoredAt(ex, list, i, adviseFor);
+      const { input, work } = scoredAt(ex, list, i, adviseFor, muscleOf);
       const sc = sessionBox(
         score(SESSION, sessionParts([input]), weights["session"]),
         null,
@@ -559,8 +585,17 @@ export async function readExerciseJudged(
   const day = addDays(today as IsoDate, 1);
   const history = await readTrainingHistory(db, owner, [...byId.keys()], null, day);
   const timing = learnTiming(history.sessions);
+  // nothing done yet: nothing to judge, no read
+  const muscleOf: MuscleOf = history.byExercise.size
+    ? await readMuscleDays(db, owner, today as IsoDate, catalog)
+    : () => null;
   return {
     history,
-    voti: exerciseScores(history.byExercise, adviser(byId, timing, rack), weights),
+    voti: exerciseScores(
+      history.byExercise,
+      adviser(byId, timing, rack),
+      muscleOf,
+      weights,
+    ),
   };
 }

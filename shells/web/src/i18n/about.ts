@@ -371,7 +371,7 @@ const SESSION: Record<string, About> = {
  * tap of load), the drawing; sides: `equipment.ts` `SIDES`, `advice.ts` `unilateralRests`.
  */
 const PATTERN_TOUCHES =
-  "Le ripetizioni, le serie e la pausa proposte, se cresce a carico, ripetizioni o tempo, il riscaldamento, le kcal della sessione e il disegno dell'esercizio.";
+  "Le ripetizioni (dell'app*), le serie e la pausa proposte, se cresce a carico, ripetizioni o tempo, il riscaldamento, le kcal della sessione e il suo disegno.";
 const NSCA = "NSCA, Essentials of Strength Training and Conditioning, 4ª ed. (2016)";
 const pattern = (what: string): About => ({
   judged: "session.progression",

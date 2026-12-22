@@ -81,7 +81,7 @@ describe("the session's words", () => {
         "sforzo (nessun RIR)",
         "recuperi (non cronometrati)",
         "tenuta (meno di due serie allo stesso carico)",
-        "costanza (nessuna sessione nelle 12 settimane prima)",
+        "costanza (meno di 4 settimane di sessioni prima)",
       ],
     });
     expect(box.score!.parts.map((x) => x.name)).toEqual(["progressione", "volume"]);

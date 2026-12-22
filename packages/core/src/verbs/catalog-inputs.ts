@@ -1,6 +1,6 @@
 /**
  * core/verbs/catalog-inputs.ts — the food catalog verbs' seeded random inputs (PAT-24, floors.md 5;
- * task 6a of change 2026-12-15-write-door). Only `catalog.db.test.ts` imports it.
+ * task 6a of change 2026-12-15-write-door). Only `test-catalog.ts` imports it.
  */
 import { KIND_FIELDS } from "../food/kinds";
 import { MICRO_FIELDS } from "../food/micros";

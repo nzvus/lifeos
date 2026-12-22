@@ -139,7 +139,7 @@ export const training = {
       effort: "segna il RIR sull’ultima serie di ogni esercizio",
       rests: "tieni le pause tra 1 e 3 minuti",
       holding: "allunga la pausa prima dell’ultima serie",
-      constancy: "rimettilo nella settimana come di solito",
+      constancy: "allena il suo muscolo ogni settimana",
     },
     skip: "Salta",
     back: "Rimetti",

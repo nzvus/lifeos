@@ -130,20 +130,19 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   No score under 5 kcal («senza voto»: a coffee), for herbs and spices, for an intake, or without density
   (limits alone never make a good score). [FOOD-01, FOOD-03, meal-score §8] — Today: built
   (`core/food/score.ts`).
-- **FD-51** Parts with fixed weights (adjustable weights not now, x10; supersedes E7's v1 weights
-  40/25/15/20). [FOOD-01, meal-score §8 §9] — Today: built except «valore» (`value: null` though lines now
-  carry prices, FD-07).
+- **FD-51** Parts with fixed weights (adjustable: not now, x10). \* = the app's own numbers (FD-30), no source sets
+  them: the voto says «dell'app*» (W-162; `registry.ts` `own`). [FOOD-01, meal-score §8 §9] — Today: built.
 
 | Part | Weight | 0 → 1 | Source |
 |---|---|---|---|
-| density | 30 | NR = mean share of daily reference per 100 kcal over the present nutrients (protein × quality 1 / 0.8 / 0.6, unknown 0.7; fibre, K, Ca, Fe, Mg, A, C, D, folate, omega-3), each ≤ 100 %; part = min(1, NR ÷ (4 × 100 / day kcal)); needs ≥ 6 of 11 | NRF9.3, Drewnowski 2009 |
+| density | 30 | NR = mean share of daily reference per 100 kcal over the present nutrients (protein × quality 1 / 0.8 / 0.6, unknown 0.7; fibre, K, Ca, Fe, Mg, A, C, D, folate, omega-3), each ≤ 100 %; part = min(1, NR ÷ (4 × 100 / day kcal)); needs ≥ 6 of 11 | NRF9.3, Drewnowski 2009; the «4 ×» \* |
 | limits | 20 (locked) | each of free sugars, sodium, SFA, trans vs the WHO daily limit shared by the meal's kcal (≥ 10 % of the day's limit): 1 at it, 0 at twice; the worst decides | WHO 2015/2023 |
-| value | 10 | NR per € of 100 kcal vs the catalog median: 0.5 at the median, 1 at ≥ 2×; priced foods only | Drewnowski 2010 doi:10.3945/ajcn.2010.29300 |
+| value | 10 | the density nutrients' shares of the day per €: 1 at the best fifth (80th percentile) of his own priced foods (Q-55 (a)); priced lines ≥ 80 % of kcal | his usual: sources only rank foods (Drewnowski 2010 doi:10.3945/ajcn.2010.29300), none gives a line |
 | portion | 14 | FD-55: kcal and the four macros against the meal's share of the day's ranges (model `food` v3; replaces «fit» 10 and «timing» 4, «yc» on Q-69 (a), 28 Nov) | the goal; ISSN 2017 |
-| carbs quality | 8 | mean of whole/intrinsic share (≤ 30 % → 0, ≥ 75 % → 1) and carbs per g fibre (≥ 25 → 0, ≤ 10 → 1); from 5 g carbs | Liu 2023 |
-| fat quality | 7 | unsaturated ÷ saturated (≤ 0.5 → 0, ≥ 2 → 1); from 3 g fat | AHA 2017 |
-| satiety | 7 | mean of protein (1 → 0, 6 g → 1) and fibre (0.3 → 0, 2 g → 1) per 100 kcal | Holt 1995 |
-| variety | 4 | food groups with ≥ 10 % of kcal: 1 → 0.25, 2 → 0.6, 3 → 0.85, 4+ → 1; one-food meal: none | — |
+| carbs quality | 8 | mean of whole/intrinsic share (≤ 30 % → 0, ≥ 75 % → 1) and carbs per g fibre (≥ 25 → 0, ≤ 10 → 1); from 5 g carbs | Liu 2023 (10:1 marks a whole-grain food); the edges \* |
+| fat quality | 7 | unsaturated ÷ saturated (≤ 0.5 → 0, ≥ 2 → 1); from 3 g fat | AHA 2017 (the direction); the ratio \* |
+| satiety | 7 | mean of protein (1 → 0, 6 g → 1) and fibre (0.3 → 0, 2 g → 1) per 100 kcal | Holt 1995 (the direction); the edges \* |
+| variety | 4 | food groups with ≥ 10 % of kcal: 1 → 0.25, 2 → 0.6, 3 → 0.85, 4+ → 1; one-food meal: none | \* |
 
 - **FD-52** A nutrient counts in a part only when the foods carrying it make ≥ 80 % of the meal's kcal; a
   part left out is named («senza: valore, porzione»). [meal-score §8, MOD-43] — Today: built.
@@ -163,7 +162,8 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   FD-31's zones × c ÷ T, protein and fibre the lower zones only; floors: protein 0,25 g/kg unless a spuntino,
   0,3 within 2 h after a session, carbs 0,5–1 g/kg 1–3 h before one (fatta or prevista). So FD-12's hints
   and FD-35's ranges are judged here, FD-24's slot share no more. Criterion = the mean zone score (FD-30) of kcal
-  and the four macros; limiti and micro keep the meal's own kcal share. The numbers are the app's (FD-30 «*»). —
+  and the four macros; limiti and micro keep the meal's own kcal share. The numbers are the app's (FD-30 «*»);
+  his usual share stays (Q-632 (a)): no source shares a day among meals (NNR 2023), and «Porzione» says so. —
   Today: built (`core/food/portion*.ts`, `FLOOR`; Today's score; `mealL0`); a meal's kcal verdict and its share of the spend (Q-72 (a)) wait for the band on top (W-17).
 
 ## 7. Caffeine, creatine and intakes
@@ -209,7 +209,7 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   Today: built.
 - **FD-72** Water score: vs expected now 50 (the need spread over waking hours), after training 30 (1.25–1.5
   × estimated sweat within 2 h), spread 20 (small doses, little in the 2 h before bed). [E7 «Water»;
-  Shirreffs 1996] — Today: built.
+  Shirreffs 1996; the doses, ≤ 0,5 l and ≤ 0,3 l before bed, are the app's, said «dell'app*» (W-162)] — Today: built.
 - **FD-73** Water keeps its own type (ml) for FD-70 but shows as an intake (same row and door, +250 /
   +500). [objects §9.5] — Today: built.
 

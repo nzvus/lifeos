@@ -25,7 +25,7 @@ describe("«Come valutiamo»", () => {
         expect(p.against.length, p.key).toBeGreaterThan(0);
     const sleep = modelPage(REGISTRY.find((m) => m.id === "sleep")!);
     expect(sleep.parts.map((p) => p.against.map((a) => a.short).join(" + "))).toEqual([
-      "tuo dato",
+      "regola",
       "tua media",
       "regola",
       "tu",

@@ -21,7 +21,8 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
 - **BD-03** Weighing score parts (MOD-43): `reliable` (BD-02); `pace` = actual kg/week against the
   goal's, 1 from 0.8 × needed up to 1 % of W a week (Helms 2014), 0 at 0.5 % outside; a goal
   within 0.3 kg = keep ±0.25 %/week; `consistency` = plausible weigh-ins in the last 7 days, 5 =
-  full (Zheng 2015). The scale's number is never judged. [BODY-22] — Today: built (`weighing.ts`).
+  full (Zheng 2015: often is better; the count of 5 and BD-02's clues are the app's, said
+  «dell'app*», W-162). The scale's number is never judged. [BODY-22] — Today: built (`weighing.ts`).
 - **BD-04** Intake certainty per day, for the filter: closed complete ±10 % weighed, ±30 %
   estimates · closed partial: at least what was logged, else the neighbours, ±30 % · not closed:
   logged ≥ 60 % of the day's prior → as complete + 10 %, else as partial · unlogged: mean of the

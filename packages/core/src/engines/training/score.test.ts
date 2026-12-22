@@ -107,24 +107,85 @@ describe("a session's parts for the session score", () => {
     expect(sessionParts([leg]).progression).toBe(1);
   });
 
-  it("constancy (costanza, Q-176 (a)): the last 4 weeks against his usual share of the 12 before", () => {
-    const weekly = Array.from({ length: 16 }, (_, k) =>
-      new Date(Date.UTC(2026, 10, 30) - k * 7 * 864e5).toISOString().slice(0, 10),
-    );
-    expect(constancy(weekly, "2026-11-30")).toBe(1);
-    // Every week before (usual 1); 2 of the last 4 → 0.5.
-    expect(constancy([...weekly.slice(0, 2), ...weekly.slice(4)], "2026-11-30")).toBe(
-      0.5,
-    );
-    // Once a fortnight before (6 of 12 = 0.5); 2 of the last 4 is his usual → full.
-    expect(
-      constancy(
-        weekly.filter((_, k) => k % 2 === 0),
-        "2026-11-30",
-      ),
-    ).toBe(1);
-    // A new exercise: nothing in the 12 before, left out.
-    expect(constancy(weekly.slice(0, 3), "2026-11-30")).toBeNull();
+  describe("constancy (costanza, TR-50): the worse of the muscle's weeks and his rhythm", () => {
+    const DAY = "2026-11-30";
+    const ago = (n: number) =>
+      new Date(Date.UTC(2026, 10, 30) - n * 864e5).toISOString().slice(0, 10);
+    const weekly = Array.from({ length: 16 }, (_, k) => ago(7 * k));
+    it("his rhythm alone, with no muscle known (Q-176 (a)): the last 4 weeks against the 12 before", () => {
+      expect(constancy(weekly, DAY, null)).toBe(1);
+      // Every week before (usual 1); 2 of the last 4 → 0.5.
+      expect(constancy([...weekly.slice(0, 2), ...weekly.slice(4)], DAY, null)).toBe(0.5);
+      // Once a fortnight before (6 of 12 = 0.5); 2 of the last 4 is his usual → full.
+      expect(
+        constancy(
+          weekly.filter((_, k) => k % 2 === 0),
+          DAY,
+          null,
+        ),
+      ).toBe(1);
+      // A new exercise: nothing in the 12 before, left out.
+      expect(constancy(weekly.slice(0, 3), DAY, null)).toBeNull();
+    });
+    it("a usual under the standard no longer reads as full (Q-631 (a); ACSM 2026, WHO 2020)", () => {
+      // once a fortnight is his usual, but the muscle is trained in 2 weeks of 4
+      const fortnight = weekly.filter((_, k) => k % 2 === 0);
+      const of = (days: string[]) => ({ days, first: ago(200) });
+      expect(constancy(fortnight, DAY, of(fortnight))).toBe(0.5);
+      // another exercise trains the same muscle in the other weeks: full
+      expect(constancy(fortnight, DAY, of(weekly))).toBe(1);
+      // the muscle every week, this exercise left aside of late: his rhythm is the worse
+      expect(constancy([DAY, ...weekly.slice(4)], DAY, of(weekly))).toBe(0.25);
+      // a new exercise is held by the standard alone
+      expect(constancy([DAY], DAY, of([DAY, ago(9), ago(20)]))).toBe(0.75);
+    });
+    it("a log begun inside the four weeks proves no missed week: the standard is not known", () => {
+      expect(constancy([DAY], DAY, { days: [DAY], first: ago(27) })).toBeNull();
+      expect(constancy([DAY], DAY, { days: [DAY], first: ago(28) })).toBe(0.25);
+      expect(constancy([DAY], DAY, { days: [], first: null })).toBeNull();
+    });
+    it("on random logs: the worse of the two known, 0–1, never above today's rule, and a week more never lowers the standard", () => {
+      let seed = 631;
+      const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const some = (p: number, span: number) =>
+        Array.from({ length: span }, (_, n) => n).flatMap((n) =>
+          next() < p ? [ago(n)] : [],
+        );
+      let held = 0;
+      for (let i = 0; i < 2000; i++) {
+        const mine = [DAY, ...some(next() * 0.2, 130)];
+        const others = some(next() * 0.2, 130);
+        const muscle = {
+          days: [...mine, ...others],
+          first: ago(Math.floor(next() * 60)),
+        };
+        const rhythm = constancy(mine, DAY, null);
+        const both = constancy(mine, DAY, muscle);
+        const alone = constancy([], DAY, muscle);
+        const known = [rhythm, alone].filter((x) => x !== null);
+        expect(both).toBe(known.length ? Math.min(...known) : null);
+        if (both !== null) {
+          expect(both).toBeGreaterThanOrEqual(0);
+          expect(both).toBeLessThanOrEqual(1);
+        }
+        if (rhythm !== null && both! < rhythm) held += 1;
+        if (alone !== null) {
+          // the weeks counted by hand: days 0–6, 7–13, 14–20, 21–27
+          const weeks = [0, 1, 2, 3].filter((w) =>
+            Array.from({ length: 7 }, (_, d) => ago(7 * w + d)).some((d) =>
+              muscle.days.includes(d),
+            ),
+          ).length;
+          expect(alone).toBe(weeks / 4);
+          const more = {
+            ...muscle,
+            days: [...muscle.days, ago(Math.floor(next() * 28))],
+          };
+          expect(constancy([], DAY, more)!).toBeGreaterThanOrEqual(alone);
+        }
+      }
+      expect(held).toBeGreaterThan(50);
+    });
   });
 
   it("leaves out what was not said: no RIR, no timed rest", () => {
