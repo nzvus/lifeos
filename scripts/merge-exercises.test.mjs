@@ -1,13 +1,17 @@
 // W-213, Q-633 (a): the twin esercizi merged, on made-up rows: the dry run writes nothing, each
 // condition stops it, a second run does nothing, the undo gives every row back.
+import fs from "node:fs";
+import path from "node:path";
 import { and, eq, sql } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import * as s from "../packages/core/src/db/schema";
 import { createTestDb, createTestUser } from "../packages/core/src/db/test-db.ts";
 import { ownerFromVerifiedSession } from "../packages/core/src/identity/owner.ts";
 import {
+  ownerOfPairs,
   PAIRS,
   planMerges,
+  planPublic,
   planText,
   undoMerge,
   writeMerges,
@@ -210,5 +214,40 @@ describe("merge-exercises (W-213, Q-633 (a))", () => {
       .set({ archivedAt: new Date() })
       .where(eq(s.catalogItems.id, ids[PRESS[side]]));
     await stopsWith(why);
+  });
+
+  it("a public log: the pairs and counts, no scheda's name, no session count, no field", async () => {
+    await part(ids.scheda, ids[PRESS.keep], 1);
+    const said = planPublic(await planMerges(db, owner, BOTH));
+    expect(said).toContain("«Spinta finta» → «Made-up press»: 0 entries moved, 1 scheda");
+    expect(said).toContain("STOP a scheda: it would hold «Made-up press» twice");
+    expect(said).toContain("2 to merge, 0 merged already; 0 entries moved, 1 place in 1");
+    expect(said).not.toMatch(/Scheda finta|session|notes|equipment/);
+  });
+
+  it("with no email, the one account that holds every name; none or two: nobody", async () => {
+    const other = ownerFromVerifiedSession(await createTestUser(db, "b@example.test"));
+    const all = [other, owner];
+    await item(PRESS.gone, {}, other);
+    expect(await ownerOfPairs(db, all, BOTH)).toBe(owner);
+    expect(await ownerOfPairs(db, [other], BOTH)).toBeNull();
+    for (const n of [PRESS.keep, ROW.gone, ROW.keep]) await item(n, {}, other);
+    expect(await ownerOfPairs(db, all, BOTH)).toBeNull();
+  });
+
+  it("the job: prod's environment, the backup first, a public log, a write only on «merge»", () => {
+    const job = fs.readFileSync(
+      path.join(import.meta.dirname, "../.github/workflows/merge-exercises.yml"),
+      "utf8",
+    );
+    expect(job).toContain("environment: prod");
+    expect(job.indexOf("scripts/backup.sh")).toBeGreaterThan(0);
+    expect(job.indexOf("scripts/backup.sh")).toBeLessThan(job.indexOf("merge:exercises"));
+    expect(job).toContain("args=(--public)");
+    expect(job).toContain('if [ "$CONFIRM" = "merge" ]; then args+=(--write); fi');
+    // an input pasted into a script could run anything: only as a variable
+    const script = job.slice(job.lastIndexOf("run: |"));
+    expect(script).not.toContain("${{");
+    expect(job).not.toMatch(/--email|schedule:|push:/);
   });
 });

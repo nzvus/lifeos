@@ -278,6 +278,41 @@ export async function undoMerge(
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
+/** The one account that holds every name of the pairs; null with none or more than one. */
+export async function ownerOfPairs(
+  db: Db,
+  owners: readonly Owner[],
+  pairs: readonly Pair[],
+): Promise<Owner | null> {
+  const found: Owner[] = [];
+  for (const o of owners)
+    if ((await planMerges(db, o, pairs)).plans.length === pairs.length) found.push(o);
+  return found.length === 1 ? found[0]! : null;
+}
+
+/**
+ * The plan for a public log (the repo's jobs): the pairs, public already, and counts of what a
+ * merge moves; no scheda's name, no session count, no value.
+ */
+export function planPublic(planned: Planned): string {
+  const { plans, stops } = planned;
+  const names = new Set(plans.flatMap((p) => p.holders.map((h) => h.name)));
+  const hide = (x: string) =>
+    [...names].reduce((a, n) => a.replaceAll(`«${n}»`, "a scheda"), x);
+  return [
+    ...plans.map(
+      (p, i) =>
+        `${i + 1}. «${p.gone}» → «${p.keep}»: ` +
+        (p.already
+          ? "merged already, skipped"
+          : `${count(p.moves.entries, "entry", "entries")} moved, ` +
+            `${count(p.holders.length, "scheda", "schede")} changed`),
+    ),
+    ...stops.map((x) => `STOP ${hide(x)}`),
+    planText(planned).split("\n").at(-1)!,
+  ].join("\n");
+}
+
 /** The plan in words, a block a pair, then the reasons to stop and the totals. */
 export function planText({ plans, stops }: Planned): string {
   const todo = plans.filter((p) => !p.already);
