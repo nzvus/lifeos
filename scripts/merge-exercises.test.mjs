@@ -8,11 +8,13 @@ import * as s from "../packages/core/src/db/schema";
 import { createTestDb, createTestUser } from "../packages/core/src/db/test-db.ts";
 import { ownerFromVerifiedSession } from "../packages/core/src/identity/owner.ts";
 import {
+  asSeen,
   ownerOfPairs,
   PAIRS,
   planMerges,
   planPublic,
   planText,
+  totals,
   undoMerge,
   writeMerges,
 } from "./merge-exercises-pairs.ts";
@@ -223,6 +225,19 @@ describe("merge-exercises (W-213, Q-633 (a))", () => {
     expect(said).toContain("STOP a scheda: it would hold «Made-up press» twice");
     expect(said).toContain("2 to merge, 0 merged already; 0 entries moved, 1 place in 1");
     expect(said).not.toMatch(/Scheda finta|session|notes|equipment/);
+  });
+
+  it("stops when the totals are not the approved ones, but not after a run that broke", async () => {
+    const plan = await planMerges(db, owner, BOTH);
+    const seen = totals(plan);
+    expect(seen).toEqual({ pairs: 2, entries: 0, places: 1, schede: 1 });
+    expect(asSeen(plan, seen).stops).toEqual([]);
+    for (const k of Object.keys(seen))
+      expect(asSeen(plan, { ...seen, [k]: seen[k] + 1 }).stops.join()).toMatch(
+        /not what was approved/,
+      );
+    await writeMerges(db, owner, { plans: plan.plans.slice(0, 1), stops: [] });
+    expect(asSeen(await planMerges(db, owner, BOTH), seen).stops).toEqual([]);
   });
 
   it("with no email, the one account that holds every name; none or two: nobody", async () => {

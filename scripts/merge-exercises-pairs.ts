@@ -278,6 +278,35 @@ export async function undoMerge(
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
+/** What the user saw and approved, 22 Dec (Q-633 (a)): the first run on production must match it. */
+export const SEEN = { pairs: 12, entries: 0, places: 9, schede: 5 };
+
+/** The totals of what is still to merge. */
+export function totals({ plans }: Planned) {
+  const todo = plans.filter((p) => !p.already);
+  const held = todo.flatMap((p) => p.holders);
+  return {
+    pairs: todo.length,
+    entries: todo.reduce((a, p) => a + p.moves.entries, 0),
+    places: held.reduce((a, h) => a + h.places, 0),
+    schede: new Set(held.map((h) => h.id)).size,
+  };
+}
+
+/**
+ * The plan, stopped when its totals are not the ones he saw. Only before the first merge: a run
+ * that goes on after one that broke has fewer to do.
+ */
+export function asSeen(planned: Planned, seen: ReturnType<typeof totals>): Planned {
+  const now = totals(planned);
+  const same = (Object.keys(seen) as (keyof typeof seen)[]).every(
+    (k) => now[k] === seen[k],
+  );
+  if (same || planned.plans.some((p) => p.already)) return planned;
+  const why = "not what was approved on 22 Dec: ask again before writing";
+  return { ...planned, stops: [...planned.stops, why] };
+}
+
 /** The one account that holds every name of the pairs; null with none or more than one. */
 export async function ownerOfPairs(
   db: Db,
@@ -336,14 +365,12 @@ export function planText({ plans, stops }: Planned): string {
       `   other name kept: «${p.gone}» finds «${p.keep}»`,
     ];
   });
-  const held = todo.flatMap((p) => p.holders);
-  const sum = (ns: number[]) => ns.reduce((a, n) => a + n, 0);
+  const sum = totals({ plans, stops });
   return [
     ...blocks,
     ...stops.map((x) => `STOP ${x}`),
     `${todo.length} to merge, ${plans.length - todo.length} merged already; ` +
-      `${count(sum(todo.map((p) => p.moves.entries)), "entry", "entries")} moved, ` +
-      `${count(sum(held.map((h) => h.places)), "place", "places")} in ` +
-      `${new Set(held.map((h) => h.id)).size} schede changed, nothing deleted`,
+      `${count(sum.entries, "entry", "entries")} moved, ` +
+      `${count(sum.places, "place", "places")} in ${sum.schede} schede changed, nothing deleted`,
   ].join("\n");
 }

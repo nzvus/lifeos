@@ -4,7 +4,8 @@
  * what would move; --write writes, one transaction a pair, through «Unisci»'s verb.
  * It stops with nothing written when a name is missing or held by two esercizi, when a copy has
  * anything in the diary, or when a scheda would hold one esercizio twice. A pair merged already
- * is skipped, so running it twice writes nothing the second time.
+ * is skipped, so running it twice writes nothing the second time. Before the first merge the
+ * totals must be the ones the user approved (`SEEN`).
  * --public (the GitHub job, whose log anyone can read): the account is the one that holds the
  * pairs, no email; no scheda's name, no session count, no database error is printed.
  * --undo «name of the one gone» puts one merge back as it was (dry too without --write).
@@ -17,11 +18,13 @@ import {
   ownersForLocalScript,
 } from "../packages/core/src/identity/local-admin";
 import {
+  asSeen,
   ownerOfPairs,
   PAIRS,
   planMerges,
   planPublic,
   planText,
+  SEEN,
   undoMerge,
   writeMerges,
 } from "./merge-exercises-pairs";
@@ -68,7 +71,7 @@ if (args.includes("--undo")) {
   process.exit(r === "undone" || r === "would undo" ? 0 : 1);
 }
 
-const planned = await planMerges(db, owner, PAIRS);
+const planned = asSeen(await planMerges(db, owner, PAIRS), SEEN);
 console.log(open ? planPublic(planned) : planText(planned));
 if (planned.stops.length) stop(1, "stopped: nothing written");
 if (!write) {
