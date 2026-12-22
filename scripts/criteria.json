@@ -35,6 +35,7 @@
       "scripts/fill-foods*.ts",
       "scripts/edible-share.ts",
       "scripts/intake-as-dose.ts",
+      "scripts/merge-exercises*.ts",
       "scripts/variants-to-kin.ts",
       "scripts/load-export.ts"
     ],
