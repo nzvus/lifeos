@@ -22,6 +22,7 @@ import {
   type NutrientsData,
   NO_HELD,
   ToastSlot,
+  useGo,
   useHeld,
   type Held,
 } from "@lifeos/kit";
@@ -172,6 +173,7 @@ export function DayView({
     roles: string[];
   };
 }) {
+  const go = useGo();
   const foods = useHeld(heldFoods ?? NO_HELD);
   const things = useHeld(add?.things ?? NO_HELD);
   const scores = useHeld(add?.voti ?? NO_HELD);
@@ -666,7 +668,7 @@ export function DayView({
                     mode={mode}
                     onRail={onRail}
                     onIntent={() =>
-                      tapPlanned(r, clock?.date ?? "", actions, say, pending)
+                      tapPlanned(r, clock?.date ?? "", actions, say, pending, go)
                     }
                   />
                 ) : (

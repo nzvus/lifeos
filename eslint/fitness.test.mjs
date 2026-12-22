@@ -42,6 +42,18 @@ describe("PAT-90 fitness rules", () => {
     ['<div className="k-toastbar" />;', "<div className={`k-toast ${x}`} />;"],
   );
   run(
+    "no-page-load",
+    ["go('/oggi');", "const p = window.location.pathname;", "copy.assign(x);"],
+    [
+      "window.location.assign('/oggi');",
+      "window.location.href = to;",
+      "location.href = to;",
+      "window.location = to;",
+      "location.reload();",
+      "document.location.replace(to);",
+    ],
+  );
+  run(
     "no-svg",
     ["<Chart points={p} />;", '<Glyph name="meal" />;'],
     ["<svg viewBox='0 0 1 1' />;"],

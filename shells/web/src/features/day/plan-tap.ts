@@ -1,7 +1,8 @@
 /**
  * features/day/plan-tap.ts — a planned row's ring tapped (`block-items`, PL-40): a blocco of a
  * kind is logged in place by the one verb (`logPick` with its blocco, W-42, Q-178 (a)) — the toast says it with
- * «Annulla», its box opens on the rail; any other row opens its own flow (the gym, the object).
+ * «Annulla», its box opens on the rail; any other row opens its own flow (the gym, the object) by
+ * `go`, the app's move (`useGo`, DT-62).
  */
 import { add as W } from "@/i18n/add";
 import type { usePending } from "@/features/add/pending";
@@ -25,9 +26,10 @@ export function tapPlanned(
   acts: PlanLog & { revert: (token: string) => Promise<boolean> },
   say: (t: { text: string; undo?: () => Promise<unknown> }) => void,
   pending: ReturnType<typeof usePending>,
+  go: (to: string) => void,
 ): void {
   if (!r.block || !acts.pick) {
-    if (r.href) window.location.assign(r.href);
+    if (r.href) go(r.href);
     return;
   }
   const { id, kind } = r.block;

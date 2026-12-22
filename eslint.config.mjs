@@ -121,6 +121,11 @@ export default tseslint.config(
     files: ["shells/web/src/app/**/*.{ts,tsx}", "shells/web/src/features/**/*.{ts,tsx}"],
     rules: SCREEN_RULES,
   },
+  // Leaving must reload: nothing of his stays in the page's memory (DT-60).
+  {
+    files: ["shells/web/src/features/account/SignOut.tsx"],
+    rules: { "lifeos/no-page-load": "off" },
+  },
   {
     files: ["packages/core/src/**/*.ts"],
     ignores: ["packages/core/src/{food,training,money,engines,kinds}/**"],

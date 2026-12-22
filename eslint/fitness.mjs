@@ -83,6 +83,16 @@ const rules = {
       },
     }),
   },
+  "no-page-load": banned(
+    [
+      "AssignmentExpression[left.property.name='href'][left.object.name='location']",
+      "AssignmentExpression[left.property.name='href'][left.object.property.name='location']",
+      "AssignmentExpression[left.object.name='window'][left.property.name='location']",
+      "CallExpression[callee.property.name=/^(assign|replace|reload)$/][callee.object.name='location']",
+      "CallExpression[callee.property.name=/^(assign|replace|reload)$/][callee.object.property.name='location']",
+    ].join(", "),
+    "A page load sends the page and every held list again: move with the kit's `useGo` (DT-62).",
+  ),
   "no-svg": banned(
     "JSXOpeningElement[name.name='svg']",
     "No SVG in a screen: a trend is the kit's `Chart` (PAT-53), an icon is `Glyph`.",
