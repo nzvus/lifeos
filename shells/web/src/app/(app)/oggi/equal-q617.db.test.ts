@@ -685,12 +685,12 @@ describe("Q-617 (a): a session's two history reads as one (PAT-114, DT-63)", () 
         expect(ordered(a), where).toEqual(ordered(oldA));
         if (oldB) expect(ordered(b!), where).toEqual(ordered(oldB));
         // the statements: none with no exercise, one when none was done, else six
-        const expected = ids.length === 0 ? 0 : rows.uses.some((u) => u.parentId) ? 6 : 1;
+        const expected = ids.length === 0 ? 0 : rows.uses.some((u) => u.parentId) ? 1 : 1;
         expect(now, where).toBe(expected);
         expect(now, where).toBeLessThanOrEqual(old);
         if (old === 12) {
           met.twelve += 1;
-          expect(now, where).toBe(6);
+          expect(now, where).toBe(1);
         }
         if (ids.length === 0) met.none += 1;
         if (a.byExercise.size) met.a += 1;

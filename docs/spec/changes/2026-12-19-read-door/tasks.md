@@ -800,6 +800,44 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    the exercises 4); gap open — the page-wide share (s2′, held by Q-607 (a)) and the six as one door
    request. **Not seen:** Neon's ms (5 trips less on each gym-day visit through the layer, 6 plain); the page over HTTP; the gym
    page measured (its `readTrainingHistory` equal by test only).*
+   *5h built 22 Dec (an Opus worker; the floors' row `readPreSessionUses`; PAT-114, FD-51, Q-606 (a)):
+   **why the join was slow** (`EXPLAIN (ANALYZE, BUFFERS)`, a copy of his 20 Dec export): the copies
+   these measures run on were never `ANALYZE`d (`pg_stats` holds 0 columns of `entries`), so the
+   planner took 1 row for the meals (335) and read every session again for each: 335 index scans,
+   21.066 pairs thrown away, 62.634 buffers. After `ANALYZE` the same statement is a merge join, 375
+   buffers, 1 ms: the 25 ms of 3e were the copy's, not his app's as far as known (Neon's statistics
+   not seen). **Built:** one pass over his meals and sessions, each meal looking at its day's
+   sessions of the next 90 minutes by a window: no join, so no plan to guess wrong. **On his data**
+   (`LIFEOS/review/2026-12-22/read-door/pre.json`, median of 20, in turn; all time, so no day):
+   1 → 1 statement, 218 → 218 B, 12.55 → 1.7 ms with no statistics, 1.08 → 1.2 with them (+0.12, inside
+   Q-607 (a)); equal in order. **Proof:** `equal-pre-session.db.test.ts`: the old join whole, 60
+   histories × two people, the edges at 0 and 90 minutes and a microsecond past; broken in turn: red
+   11 of 11 (`breaks-pre.txt`). **Decided:** the order written (by thing, as the old grouping gave
+   it). Undo: `git revert`. **To know:** every ms of slices 3b–5g was taken on copies with no
+   statistics; the holds by Q-607 (a) were not measured again. **Not seen:** Neon's plan and ms.*
+   *5i built 22 Dec (an Opus worker; the floors' row `readHistoryRows`; PAT-114, Q-606 (a), Q-607 (a)):
+   **one statement of its own, not a door request.** Measured beside each other on his 20 Dec export
+   (`proto.json`; 20 Dec · 18 Dec · 20 Nov): the door asks 1 statement but 1.39–1.40× the old bytes
+   on a session's read and 2.1× this one's (every set, done or not, each with its keys), and
+   it reads a session by its own day, so a use on another day would be missed. **Built:** a row an
+   exercise of the sessions asked, its sets, place, muscles and routine beside it, the sets as lists
+   without keys; it starts with `select` (a `with` at the head would pass by the conditional layer,
+   `conditional.ts` `READ`); `historyOf` and the callers unchanged. **On his data** (`history.json`,
+   median of 20, old and new in turn), statements 6 → 1, bytes 0.64–0.66×: a session's rows 20 Dec
+   276 → 182 KB, 20.0 → 14.6 ms · 18 Dec 265 → 174 KB, 18.5 → 13.5 · 20 Nov 182 → 121 KB, 13.6 → 9.6;
+   the add's 301 → 191 KB, 21.3 → 15.1 (with statistics −33 to −37 %). A repeat visit through the
+   conditional layer: 6 → 1 statements, 228 → 38 B. **Oggi whole** (`page-*.json`, two rounds in turn):
+   18 Dec 65 → 55 statements, −10 and −17 ms · 14 Dec (rest) 56 → 51, −3 and −10 · 20 Nov 65 → 55, −8
+   and −9; through the layer the same statements, −6 to +2 ms; the tree handed to the client equal
+   12 of 12. **Order:** the old statement wrote none, and once the tables have statistics its
+   `sessions` come in another order; now by day, then as added (Q-608 (a)); its one reader,
+   `learnTiming`, takes medians. **Proof:** `equal-history-rows.db.test.ts`: the old six whole, 60 argument
+   sets × two people, every list and every history equal; broken in turn: red 14 of 15, the one
+   green expected (the uses' own filter by owner taken out: the exercises' keeps it; both out: red,
+   `breaks-history.txt`). `equal-q617.db.test.ts`: its two counts 6 → 1, by the boss's word, nothing
+   else. The replay sample of 5h and 5i together (`sample-base` = 26f65730, `sample-new`): 116 of 116
+   pages equal with the action ids masked, the export apart only in `timings`.
+   Undo: `git revert`. **Not seen:** Neon's ms (3 rounds of trips → 1); the gym page measured.*
 6. [x] **decided (the rethink's «backlog through the path» 4; W-180, W-181, W-154, W-133).** The
    backlog's reads as requests, drawn nowhere (their screens are step 8's): the micros' mean over a
    period with coverage (W-181, FD-41; micros read from the cibo on each view, memory
