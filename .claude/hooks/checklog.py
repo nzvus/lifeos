@@ -55,6 +55,20 @@ LOG = pathlib.Path(os.environ.get("FLEET_CHECKLOG")
                    / f"checks-{socket.gethostname()}.jsonl")
 
 
+def here(event: dict) -> pathlib.Path:
+    """The checkout this call works in. In a session that entered a worktree, and in an isolated subagent,
+    CLAUDE_PROJECT_DIR stays the main checkout: only the event's `cwd` is the worktree (seen 22 Dec 2026, 5 kinds of
+    session). A cwd in another repo, or in none: the project's folder, as before."""
+    main = pathlib.Path(os.environ.get("CLAUDE_PROJECT_DIR") or pathlib.Path(__file__).resolve().parents[2])
+
+    def git(folder) -> list[str]:
+        r = subprocess.run(["git", "-C", str(folder), "rev-parse", "--path-format=absolute", "--show-toplevel",
+                            "--git-common-dir"], capture_output=True, text=True)
+        return r.stdout.splitlines() if r.returncode == 0 else []
+    at = git(event.get("cwd") or main)
+    return pathlib.Path(at[0]) if len(at) == 2 and at[1:] == git(main)[1:] else main
+
+
 def _repo() -> str:
     """This repo's name: `repo` in .claude/fleet.toml (one name for a worktree and for dotfiles' «chezmoi» folder),
     else the folder's name."""

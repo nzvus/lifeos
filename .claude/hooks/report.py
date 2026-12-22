@@ -25,7 +25,7 @@ import time
 import tomllib
 from pathlib import Path
 
-from checklog import TRIAL, alarm, blocks, fleet_home, followed, ran, records, trial  # each run, block and what followed it is logged (P-094)
+from checklog import TRIAL, alarm, blocks, fleet_home, followed, here, ran, records, trial  # each run, block and what followed it is logged (P-094)
 
 WATCH = ["CLAUDE.md", "RULES_LOG.md", ".claude/**/*", "dot_claude/**/*", "scripts/hooks/**/*", "tools/hooks/**/*",
          "scripts/check.py"]
@@ -116,7 +116,7 @@ def line_repo(line: str) -> str:
     return m.group(1).rstrip(".") if m else ""
 
 
-def watched(root: Path, conf: dict) -> dict[str, str]:
+def watched(root: Path, conf: dict, home: Path) -> dict[str, str]:
     pats = WATCH + list(conf.get("watch", []))
     for k, v in conf.get("features", {}).items():
         if k != "backlog":  # the repo's work, not its setup: no line for every triage (P-049)
@@ -129,7 +129,7 @@ def watched(root: Path, conf: dict) -> dict[str, str]:
         for p in root.glob(pat):
             if p.is_file() and not skipped(p.relative_to(root).as_posix()):
                 out[p.relative_to(root).as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest()[:12]
-    mem = HOME / ".claude/projects" / re.sub(r"[^A-Za-z0-9]", "-", str(root.resolve())) / "memory"
+    mem = HOME / ".claude/projects" / re.sub(r"[^A-Za-z0-9]", "-", str(home.resolve())) / "memory"  # the main checkout's, for its worktrees too
     for p in sorted(mem.glob("*.md")) if mem.is_dir() else []:
         out[f"memory/{p.name}"] = hashlib.sha256(p.read_bytes()).hexdigest()[:12]
     return out
@@ -140,7 +140,8 @@ def main() -> None:
         event = json.load(sys.stdin)
     except (json.JSONDecodeError, ValueError):
         event = {}
-    root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path(__file__).resolve().parents[2])
+    main_root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path(__file__).resolve().parents[2])
+    root = here(event)
     cf = root / ".claude/fleet.toml"
     conf = tomllib.loads(cf.read_text(encoding="utf-8")) if cf.is_file() else {}
     repo = conf.get("repo")
@@ -154,8 +155,11 @@ def main() -> None:
     inbox_p = Path(inbox).expanduser()
     lines = sum(1 for l in inbox_p.read_text(encoding="utf-8").splitlines() if line_repo(l) == repo) if inbox_p.is_file() else 0
     state_p = Path(os.environ.get("FLEET_REPORT_STATE") or (TRIAL / "report" if trial() else HOME / ".cache/fleet/report")) / f"{repo}.json"
-    now = watched(root, conf)
-    old = json.loads(state_p.read_text()) if state_p.is_file() else None
+    base_p = state_p
+    if root.resolve() != main_root.resolve():  # an entered worktree: a baseline of its own, begun from the main checkout's
+        state_p = state_p.with_name(f"{repo}--{root.name}.json")
+    now = watched(root, conf, main_root)
+    old = next((json.loads(p.read_text()) for p in (state_p, base_p) if p.is_file()), None)
 
     def save(reminded: str = "") -> None:
         state_p.parent.mkdir(parents=True, exist_ok=True)
@@ -167,7 +171,7 @@ def main() -> None:
     changed = sorted(p for p in set(now) | set(before) if now.get(p) != before.get(p) and p not in NO_LINE
                      and not skipped(p))  # an old baseline may hold a worktree's files
     pulled = brought(root, old["at"]) if changed and old.get("at") else set()
-    changed = [p for p in changed if not (master_copy(p, now.get(p, "")) or other_memory(p, root) or p in pulled)]
+    changed = [p for p in changed if not (master_copy(p, now.get(p, "")) or other_memory(p, main_root) or p in pulled)]
     mine = named(event.get("transcript_path") or "")
     if mine is not None:  # no transcript: every change counts, as before
         changed = [p for p in changed if p in mine]
