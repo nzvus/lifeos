@@ -158,10 +158,17 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
   const targets = dayTargets.get(date) ?? null;
   const food = area === "oggi" || area === "cibo";
   // the foods, read once: «Al volo», the search adding one to an entry (§261), «Valore per euro»
-  const choices = food ? await readFoodChoices(db, owner, today, undefined, known) : [];
+  // kept (DT-63): the pieces below then take the very same objects, and are not keyed again
+  const choices = food
+    ? await kept(db, owner, "choices", { today, known }, () =>
+        readFoodChoices(db, owner, today, undefined, known),
+      )
+    : [];
   // the day's lines' estimates and every food's (for the reference, §325), in one read
   const ids = [...new Set([...days.flatMap(foodIds), ...choiceIds(choices)])];
-  const kinds = await readFoodEstimates(db, owner, ids, choices);
+  const kinds = await kept(db, owner, "estimates", { ids, choices }, () =>
+    readFoodEstimates(db, owner, ids, choices),
+  );
   // the two below read nothing and take no clock: kept by their inputs alone (DT-63, task 5b)
   const refIn = { foods: valueInputs(choices), kinds, targets, micros };
   const valueRef = await kept(db, owner, "valueRef", refIn, async () =>
