@@ -3,7 +3,6 @@
  * run really took (W-235, PAT-21): an undo test proves «Annulla» only for the losses its random
  * inputs reach, so each loop fails when its runs never made one its verb can.
  */
-import { appendFileSync } from "node:fs"; // MEASURE
 import { expect } from "vitest";
 import { keyOf, keyText, TABLES, type Change } from "./writer";
 
@@ -158,14 +157,6 @@ export const DELETES: Record<string, readonly string[]> = {
 
 /** The losses `verb` can make that none of its runs made: one left, and its undo is not proven. */
 export function expectTaken(verb: string, taken: ReadonlySet<string>) {
-  if (process.env.TAKEN_OUT) {
-    // MEASURE
-    appendFileSync(
-      process.env.TAKEN_OUT,
-      JSON.stringify([verb, [...taken].sort(), DELETES[verb] ?? []]) + "\n",
-    ); // MEASURE
-    return; // MEASURE
-  } // MEASURE
   const made = (what: string) =>
     what.endsWith("*")
       ? [...taken].some((t) => t.startsWith(what.slice(0, -1)) && !t.endsWith(" again"))

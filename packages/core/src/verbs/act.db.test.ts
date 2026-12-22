@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
@@ -50,6 +50,10 @@ type Pool = {
   items: { id: string; catalog: string }[];
   entries: { id: string; kind: string }[];
   kinds: string[];
+  /** Archived or in the trash: what «Ripristina» is for. */
+  gone: { type: string; id: string }[];
+  /** Meals another meal is made of: archived or deleted, it lets them go. */
+  parents: string[];
   theirs: string[];
 };
 
@@ -64,6 +68,10 @@ function target(r: Seeded, p: Pool, verb: ActVerb): { type: string; id: string |
       id: e.id,
     };
   }
+  // the things whose loss the action can make, half the time (W-235)
+  if (verb === "restore" && p.gone.length && r.next() < 0.5) return r.pick(p.gone);
+  if ((verb === "archive" || verb === "delete") && p.parents.length && r.next() < 0.5)
+    return { type: "recipe", id: r.pick(p.parents) };
   const pick = r.next();
   if (pick < (verb === "trash" ? 0.85 : 0.15)) {
     const e = r.pick(p.entries);
@@ -133,23 +141,18 @@ describe("act through the door, «Annulla» = revert (PAT-24, PAT-21, Q-544 (a))
       catalog: string,
       name: string,
       parentId: string | null = null,
-      archived = false,
+      gone: { archivedAt?: Date; deletedAt?: Date } = {},
     ) => {
       const [row] = await db
         .insert(s.catalogItems)
-        .values({
-          userId: o.id,
-          catalog,
-          name,
-          parentId,
-          archivedAt: archived ? new Date("2026-12-01T10:00:00Z") : null,
-        })
+        .values({ userId: o.id, catalog, name, parentId, ...gone })
         .returning({ id: s.catalogItems.id });
       return row!.id;
     };
+    const archivedAt = new Date("2026-12-01T10:00:00Z");
     const rice = await item("food", "Riso");
     const milk = await item("food", "Latte");
-    await item("food", "Vecchio", null, true);
+    await item("food", "Vecchio", null, { archivedAt });
     const brand = await item("product", "Scotti", rice);
     await item("format", "1 kg", brand);
     await db.insert(s.catalogValues).values([
@@ -166,6 +169,8 @@ describe("act through the door, «Annulla» = revert (PAT-24, PAT-21, Q-544 (a))
     ]);
     const bench = await item("exercise", "Panca");
     await item("exercise", "Squat");
+    await item("exercise", "Stacco", null, { archivedAt });
+    await item("recipe", "Vecchia torta", null, { deletedAt: archivedAt });
     const push = await item("routine", "Push");
     await db
       .insert(s.catalogParts)
@@ -181,6 +186,15 @@ describe("act through the door, «Annulla» = revert (PAT-24, PAT-21, Q-544 (a))
       domain: "mind",
       shape: "instant",
       definition: { family: "mind", fields: [] },
+    });
+    await db.insert(s.kinds).values({
+      userId: o.id,
+      key: "umore",
+      name: "Umore",
+      domain: "mind",
+      shape: "instant",
+      definition: { family: "mind", fields: [] },
+      archivedAt,
     });
     const entry = async (kind: string, extra: Partial<typeof s.entries.$inferInsert>) => {
       const [row] = await db
@@ -212,18 +226,27 @@ describe("act through the door, «Annulla» = revert (PAT-24, PAT-21, Q-544 (a))
   }
 
   async function poolOf(o: Owner) {
+    const mine = eq(s.catalogItems.userId, o.id);
+    const items = await db.select().from(s.catalogItems).where(mine);
+    const entries = await db.select().from(s.entries).where(eq(s.entries.userId, o.id));
+    const kinds = await db.select().from(s.kinds).where(eq(s.kinds.userId, o.id));
+    const held = await db
+      .select({ id: s.catalogParts.partItemId })
+      .from(s.catalogParts)
+      .innerJoin(s.catalogItems, eq(s.catalogItems.id, s.catalogParts.partItemId))
+      .where(and(mine, eq(s.catalogItems.catalog, "recipe")));
     return {
-      items: await db
-        .select({ id: s.catalogItems.id, catalog: s.catalogItems.catalog })
-        .from(s.catalogItems)
-        .where(eq(s.catalogItems.userId, o.id)),
-      entries: await db
-        .select({ id: s.entries.id, kind: s.entries.kind })
-        .from(s.entries)
-        .where(eq(s.entries.userId, o.id)),
-      kinds: (
-        await db.select({ id: s.kinds.id }).from(s.kinds).where(eq(s.kinds.userId, o.id))
-      ).map((k) => k.id),
+      items: items.map(({ id, catalog }) => ({ id, catalog })),
+      entries: entries.map(({ id, kind }) => ({ id, kind })),
+      kinds: kinds.map((k) => k.id),
+      gone: [
+        ...items
+          .filter((i) => i.archivedAt || i.deletedAt)
+          .map((i) => ({ type: i.catalog, id: i.id })),
+        ...entries.filter((e) => e.deletedAt).map((e) => ({ type: e.kind, id: e.id })),
+        ...kinds.filter((k) => k.archivedAt).map((k) => ({ type: "tracker", id: k.id })),
+      ],
+      parents: held.map((h) => h.id),
     };
   }
 

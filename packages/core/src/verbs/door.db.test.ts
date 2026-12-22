@@ -50,7 +50,7 @@ const INPUTS: Record<string, (r: R) => unknown> = {
     value: r.pick([1, "x", null, [1, 2], { k: r.word() }]),
   }),
   saveRack: (r) =>
-    r.pick(["", "1 2 5 10", "20", "nope", `${r.int(1, 30)} ${r.int(1, 30)}`]),
+    r.pick(["", "  ", "1 2 5 10", "20", "nope", `${r.int(1, 30)} ${r.int(1, 30)}`]),
   saveSettings: (r) => ({
     sex: r.pick(["male", "female", null] as const),
     birthYear: r.pick([null, r.int(1940, 2010)]),
@@ -68,6 +68,13 @@ const INPUTS: Record<string, (r: R) => unknown> = {
     ]),
   }),
 };
+
+const WEIGHTS = (model: string) => ({
+  model,
+  version: 1,
+  since: "2026-11-01",
+  values: { kcal: 0.5 },
+});
 
 /** A serie's inputs, on the exercise `ex` (and a stranger's id now and then). */
 let ex = "";
@@ -221,7 +228,23 @@ describe("the write door (PAT-24, ADR-0070)", () => {
       // eslint-disable-next-line lifeos/no-own-undo-loop -- its own: a throw fails it, 40 runs, the settings row made at the 20th
       for (let i = 0; i < 40; i++) {
         if (i === 20)
-          await db.insert(s.settings).values({ userId: a.id, prefs: { keep: i } });
+          // a stored value of each kind the verbs clear (W-235)
+          await db.insert(s.settings).values({
+            userId: a.id,
+            sex: "male",
+            birthYear: 1990,
+            heightCm: "178",
+            prefs: {
+              keep: i,
+              a: 1,
+              deep: { k: "x" },
+              rack: [1, 2],
+              dock: ["water"],
+              dockOff: ["steps"],
+              place: { name: "Casa", latitude: 1, longitude: 2 },
+              weights: Object.fromEntries(["food", "sleep"].map((m) => [m, WEIGHTS(m)])),
+            },
+          });
         const before = await tables(a);
         const input = INPUTS[verb.name]!(r);
         const done = await run(db, a, verb as unknown as Verb<unknown, unknown>, input);

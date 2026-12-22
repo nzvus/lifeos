@@ -185,7 +185,12 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
   it.each(CASES.map((c) => [c]))(
     "%s: do then undo leaves every table as it was",
     async (c) => {
-      const { o, ids } = await person();
+      const { o, ids, est } = await person();
+      // the saved stima holds one value more than the voce: saved over, it goes (W-235)
+      if (c === "savedEstimate")
+        await db
+          .insert(s.catalogValues)
+          .values({ userId: o.id, itemId: est, field: "fibre", num: "5" });
       const rest = Object.values(ids).filter((x) => x !== ids[c]);
       const r = seeded(c.length * 7919 + c.charCodeAt(1));
       const others = await ownerTables(db, b);
