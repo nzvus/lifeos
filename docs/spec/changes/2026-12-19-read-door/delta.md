@@ -47,7 +47,7 @@ reads it covers in this step. The rest holds under every option.
   (`readNumberFields` with `readNumbers`, `readSpans`, `readQualityEntries`, `readCreatineLines`,
   `readWeekWork`, `readDays` whole: `read/whole.ts`, 10 → 4 statements; `readSessions`, 4 → 1,
   its sets in the session's order, Q-609 (a)) and by `doneWithValues`, `readMeals`,
-  `weekCostsReader`'s select; 6 held, each kept hand-made (`readRoleKcal`, `readCreatineDoses`,
+  `weekCostsReader`'s select, 22 Dec by `readIntakeDays` too (W-238); 6 held, each kept hand-made (`readRoleKcal`, `readCreatineDoses`,
   `readUses`, `readTrainingHistory`, `readExerciseLog`, `readRoutineSessions`; Q-606 (a), Q-607 (a));
   the lint guard not built.
 - **DT-12** (domains/data.md §2, Z2) Buckets: per day, ISO week (clipped to the window), month, whole
