@@ -137,6 +137,44 @@ describe("Claude Code hooks (PAT-91)", () => {
     expect(r.status).toBe(0);
   });
 
+  it("sees a push however it is typed, and checks the worktree it is in (RULES_LOG 22 Dec)", () => {
+    const main = tmp();
+    const git = (...a) => execFileSync("git", ["-C", main, ...a], { stdio: "ignore" });
+    fs.mkdirSync(path.join(main, "scripts"));
+    fs.writeFileSync(path.join(main, "scripts/map.mjs"), "process.exit(0);\n");
+    fs.writeFileSync(path.join(main, "scripts/check.py"), "");
+    git("init", "-q");
+    git("add", ".");
+    git("-c", "user.name=t", "-c", "user.email=t@example.test", "commit", "-qm", "x");
+    const side = path.join(main, "side");
+    git("worktree", "add", "-q", side);
+    fs.writeFileSync(path.join(side, "scripts/map.mjs"), "process.exit(1);\n");
+    const status = (command, cwd) =>
+      hook("pre-push", { cwd, tool_input: { command } }, { CLAUDE_PROJECT_DIR: main })
+        .status;
+    // the logged cases: ten pushes from a worktree, none checked
+    for (const command of [
+      "git push",
+      "git add . && timeout 60 git push -q 2>&1 | tail -2",
+      "git commit -m x; (timeout -k 5 100 git push -q origin b)",
+      "git -c credential.helper='!gh auth git-credential' push https://x HEAD:b",
+      "GIT_TRACE=1 git --no-pager push",
+      "if true; then git push; fi",
+    ])
+      expect(status(command, side), command).toBe(2);
+    expect(status(`git -C ${side} push`, main)).toBe(2);
+    expect(status(`cd ${side} && git push`, main)).toBe(2);
+    expect(status("git push", main)).toBe(0);
+    expect(status(`git -C ${side} status; git push`, main)).toBe(0);
+    for (const command of [
+      "git log --grep push",
+      'git commit -m "then push"',
+      "git stash push",
+      "timeout 5 echo git push",
+    ])
+      expect(status(command, side), command).toBe(0);
+  }, 60_000);
+
   it("blocks a push while the map is stale, and only a push", () => {
     const root = tmp();
     fs.mkdirSync(path.join(root, "scripts"));
@@ -240,6 +278,8 @@ describe("Claude Code hooks (PAT-91)", () => {
     // the logged case: #578 red on `tsx scripts/rename/left.ts --check`, never run before the push
     expect(left).toEqual([]);
     expect(parts).toContain("tsx scripts/rename/left.ts --check");
+    // 22 Dec: a new reader with no kind, red in CI's reads.test.mjs only
+    expect(parts).toContain("node scripts/reads.mjs");
   });
 
   it("is wired in .claude/settings.json for each event", () => {

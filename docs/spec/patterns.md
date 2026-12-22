@@ -104,8 +104,8 @@ A screen is only a composition of these pieces (PRD-18).
   is cut (per day · week · month · the whole frame · per thing · per hour), the aggregate (the E2
   engine's: sum, mean, min, max, first, last, count, regularity, time spread, share) and the parts
   (voce · riga · esercizio · pasto); THEN the answer carries the value with the done and the previsti
-  apart (VIS-22), each part's share where the measure adds up (a score criterion's share waits for
-  W-180's study), and the coverage (MOD-41: below its need «non so», PAT-55). The rows are read in one
+  apart (VIS-22), each part's share where the measure adds up (a score criterion's
+  share is made by `score()` from rows already read, MOD-61: no read of its own), and the coverage (MOD-41: below its need «non so», PAT-55). The rows are read in one
   statement per request, scoped by `ownedBy` (DT-30), through the conditional layer (W-183) and the
   kept pieces (DT-63) as every read today. WHEN the parts of an additive measure are summed THEN they
   equal the whole exactly (DT-10, MOD-61). [MOD-56, MOD-61, Q-601, Q-602; the rethink's row 5] —
@@ -360,8 +360,10 @@ A screen is only a composition of these pieces (PRD-18).
   no SVG drawn in a feature. Kit: `Chart` ✓ (1 use, 5 hand-drawn today).
 - **PAT-54** One period navigator (swipe, arrows with a mouse, «↩ oggi»). Kit: `DateNav`,
   `RangeNav`, `Swipe` ✓.
-- **PAT-55** «Non so» when coverage is below the threshold, with what is missing. Kit ✓
-  `Unknown`.
+- **PAT-55** «Non so» when coverage is below the threshold, with what is missing: in an open box or a
+  page's block. Never in a list's row, and never for a voto: no word stands where a number or a drawing
+  does (the user, 22 Dec, W-241: «testo al posto della grafica? assolutamente no»); the row's own drawing
+  of a voto not known waits for W-241's study. Kit ✓ `Unknown`.
 
 ## 6. Forms and capture
 - **PAT-60** **Adding in place** replaces Capture: nothing covers the page; what appears pushes the

@@ -250,6 +250,8 @@ Closed entries of `BACKLOG.md` older than 7 days, word for word, newest on top (
   **Answered 13 Dec:** Q-524 (a) — his «sì … mi va bene, ok» (W-194). Undo: write another letter here before phase 3's build of the Piano.
 
 ## History of open items
+- From Later, W-180 (his 12 Dec night, chat, two messages; …, moved 2026-12-22:
+  **Sweep 13 Dec — stays:** step 5: the read door answers a value and its parts, the previsti apart.
 - From Ready, W-162 (his 11 Dec, chat, with his yc …, moved 2026-12-22:
   **Sweep 13 Dec — stays:** step 3 (a value judged on a standard: a band) and step 8; its three owed questions there.
 - From Later, W-54 (his 2 Dec evening, inbox, at the …, moved 2026-12-21 (over the size cap; fleet P-115; cut out of the item's head line at their labels, words unchanged):

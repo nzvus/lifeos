@@ -310,7 +310,8 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   input (MOD-61); each part carries its own score chip; a touched or edited part lights its pieces
   in both bars at once; while editing, the score is recomputed live; «senza questo: 64 → 71» lives
   in the «Perché?» (PAT-51), not on the bar. A criterion that does not come from the parts (a
-  meal's «momento», a price missing) is drawn whole, unsplit. [his 21 Nov]
+  meal's «momento», a price missing; its varietà, valore and porzione, MOD-61) is drawn whole, unsplit.
+  [his 21 Nov; Q-635 (a)]
 - **VIS-109** **Every button squared, every row filled** (his §166): a button — chip,
   act, door, «+», ⊕ — has the control's corner (`--r-control`), never a pill or a circle; in a row
   that is not full, its buttons grow in proportion to fill it; a full row scrolls sideways (VIS-06).

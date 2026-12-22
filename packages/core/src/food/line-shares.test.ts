@@ -1,5 +1,6 @@
 // MOD-61, VIS-107 (his §140): each line's share of each criterion's input, exact.
 import { describe, expect, it } from "vitest";
+import { FOOD } from "../engines/judgements";
 import { lineShares } from "./score";
 
 const refs = { kcal: 2000, protein: 120, fibre: 30, micros: {} };
@@ -31,7 +32,7 @@ const milk = {
 describe("lineShares (MOD-61)", () => {
   const s = lineShares([oats, milk], null, refs);
   it("each criterion's shares sum to 1, in the lines' order", () => {
-    for (const k of ["carbsQuality", "fatQuality", "satiety", "variety", "portion"])
+    for (const k of ["carbsQuality", "fatQuality", "satiety"])
       expect(s[k]!.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 9);
   });
   it("carbs quality: each line's share of the carbs (59 vs 12,5 g)", () => {
@@ -42,6 +43,12 @@ describe("lineShares (MOD-61)", () => {
   });
   it("servings change the amounts, not the shares", () => {
     expect(lineShares([oats, milk], "2", refs)["fatQuality"]).toEqual(s["fatQuality"]);
+  });
+  it("varietà, valore and porzione are no sum over the lines: drawn whole (W-180)", () => {
+    for (const k of ["variety", "value", "portion"]) {
+      expect(s[k]).toBeUndefined();
+      expect(FOOD.parts.find((p) => p.key === k)!.cuts?.line).toBeUndefined();
+    }
   });
   it("the criteria that left with FOOD v3 (FD-51) are not split", () => {
     expect(s["timing"]).toBeUndefined();

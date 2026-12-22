@@ -29,6 +29,7 @@
  * Sources: Drewnowski 2009 (NRF9.3); WHO 2015/2023; EFSA DRVs.
  */
 import type { Micro } from "../engines/targets";
+import { sharesOf, type Cut } from "../engines/judgements/cuts";
 import { bandScore } from "../engines/judgements/model";
 import { macroKinds } from "./kinds";
 import { dayMicros } from "./micros";
@@ -310,8 +311,8 @@ export function foodParts(
  * in the lines' order summing to 1, or empty when the input is nothing (a meal with no fat has
  * no fat quality to split). Density: the mean of the line's share of each density nutrient;
  * limits: its share of the limit that decides; carbs and fat quality: of the carbs, of the fat;
- * satiety: of protein and fibre; variety, value: of the energy; portion: of energy and protein.
- * The whole's own last step
+ * satiety: of protein and fibre. Varietà (steps), valore (a ratio) and porzione (the mean of five
+ * amounts, `portionCut`) are no sum over the lines: drawn whole (W-180). The whole's own last step
  * (a cap, a ramp) is not split.
  */
 export function lineShares(
@@ -322,11 +323,7 @@ export function lineShares(
   const times = Number(servings ?? "1");
   const amount = (l: ScoreLine, field: string) =>
     (Number(l.values[field] ?? 0) * Number(l.quantity) * times) / 100;
-  const norm = (xs: number[]) => {
-    const t = xs.reduce((a, b) => a + b, 0);
-    return t > 0 ? xs.map((x) => x / t) : [];
-  };
-  const of = (field: string) => norm(lines.map((l) => amount(l, field)));
+  const of = (field: string) => sharesOf(lines.map((l) => amount(l, field)));
   const mean = (arrays: number[][]) => {
     const full = arrays.filter((a) => a.length === lines.length);
     return full.length
@@ -340,7 +337,7 @@ export function lineShares(
   });
   const kinds = lines.map((l) => macroKinds([one(l)], servings));
   const micros = lines.map((l) => dayMicros([{ servings, lines: [one(l)] }]));
-  const protein = norm(
+  const protein = sharesOf(
     kinds.map((k) =>
       Object.entries(k.protein).reduce(
         (a, [q, g]) => a + g * (QUALITY[q] ?? QUALITY["none"]!),
@@ -352,9 +349,9 @@ export function lineShares(
     ...(refs.protein > 0 ? [protein] : []),
     ...(refs.fibre > 0 ? [of("fibre")] : []),
     ...DENSITY_MICROS.filter((m) => refs.micros[m]).map((m) =>
-      norm(micros.map((x) => x[m] ?? 0)),
+      sharesOf(micros.map((x) => x[m] ?? 0)),
     ),
-    norm(kinds.map((k) => k.fat["n3"] ?? 0)),
+    sharesOf(kinds.map((k) => k.fat["n3"] ?? 0)),
   ]);
   const parts = foodParts(lines, servings, refs);
   const worst = parts
@@ -363,18 +360,32 @@ export function lineShares(
   const limitShares: Record<string, () => number[]> = {
     sodium: () => of("salt"),
     saturated: () => of("saturatedFat"),
-    freeSugars: () => norm(kinds.map((k) => k.carbs["free"] ?? 0)),
-    trans: () => norm(kinds.map((k) => k.fat["trans"] ?? 0)),
+    freeSugars: () => sharesOf(kinds.map((k) => k.carbs["free"] ?? 0)),
+    trans: () => sharesOf(kinds.map((k) => k.fat["trans"] ?? 0)),
   };
-  const kcal = of("kcal");
   return {
     density,
     limits: worst ? (limitShares[worst]?.() ?? []) : [],
     carbsQuality: of("carbs"),
     fatQuality: of("fat"),
     satiety: mean([of("protein"), of("fibre")]),
-    variety: kcal,
-    value: kcal,
-    portion: mean([kcal, of("protein")]),
   };
+}
+
+/** Its criteria by riga as `score()` takes them, a riga by its key, else its place. */
+export function lineCuts(
+  lines: readonly ScoreLine[],
+  servings: string | null,
+  refs: DailyRefs,
+): Record<string, Cut> {
+  return Object.fromEntries(
+    Object.entries(lineShares(lines, servings, refs)).map(([key, xs]) => [
+      key,
+      {
+        by: "line" as const,
+        kind: "share" as const,
+        parts: xs.map((share, i) => ({ key: lines[i]!.key ?? String(i), share })),
+      },
+    ]),
+  );
 }

@@ -16,7 +16,7 @@ call = json.load(sys.stdin)
 args = call.get("tool_input", {})
 cmd = args.get("command", "")
 # Only a command: at a line's start or after ; & | ( — never the same words in a commit message.
-START = r"(?:^|[;&|(]|\n)\s*"
+START = r"(?:^|[;&|(]|\n)\s*(?:timeout\s+\S+\s+)?"
 waits = re.search(
     START + r"gh\s+pr\s+checks\b[^\n|;&]*--watch|" + START + r"gh\s+run\s+watch\b", cmd
 )
