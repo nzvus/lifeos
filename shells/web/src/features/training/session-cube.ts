@@ -79,7 +79,8 @@ const best = (sets: readonly AnySet[]) =>
 
 /**
  * `proposed`: what the gym proposed for each exercise today (its working sets, `adviseExercise`),
- * by the child's index — drawn dashed behind what was done (his §287).
+ * by the child's index — drawn dashed behind what was done (his §287). `last`: the last time's
+ * sets each proposal started from (TR-20, `ExerciseAdvice.last`), by the same index.
  */
 export function sessionCube(
   s: DayItem,
@@ -88,13 +89,14 @@ export function sessionCube(
   week: readonly { exerciseId: string; sets: number }[],
   day: string,
   proposed: readonly (readonly ProposedSet[])[] = [],
+  last: readonly (readonly HistorySet[])[] = [],
 ): CubeData {
   // the 12 weeks before the session's day (a point outside them is not drawn)
   const since = (d: string) => Date.parse(d) >= Date.parse(day) - WEEKS_DAYS * 864e5;
   const parts = s.children.map((c, k) => {
     const id = c.item?.id ?? "";
     const past = history.byExercise.get(id) ?? [];
-    const lastSets: HistorySet[] = past.at(-1)?.sets ?? [];
+    const lastSets = last[k] ?? past.at(-1)?.sets ?? [];
     // an exercise never done with a load is measured by its reps (or seconds), never by kg
     const bare = ![...c.sets, ...past.flatMap((h) => h.sets)].some(loaded);
     const top = bare ? bareBest : best;

@@ -3,7 +3,8 @@
  * A live activity's screen, round K (PAT-63; his W-107…W-113, 5 Dec, «mi piace»; photos
  * `LIFEOS/review/2026-12-05/study/FK1-360.png`, `FK2-360.png`, `FK4-360.png`). One level, no box:
  * - `LiveHead`: the row's score tile (the shut-row score of every box, his §234) beside the
- *   `LiveStrip`, all 44 high; a tap on the score takes it out of the head and opens it below.
+ *   `LiveStrip`, all 44 high; a tap on the score takes it out of the head and opens it below;
+ *   the name held shows the whole thing's verbs in their place, as a chip held does (Q-581 (a)).
  * - `LiveChips`: the parts in one sideways row that fades at its edge, the add at its head; each
  *   chip its name over a mark per step — a warm-up small, a done one filled in its judged colour,
  *   one to do a ring; a part left out faint and hatched. A hold shows its verbs in the row's place.
@@ -23,6 +24,7 @@ import { rowBefore } from "./shut-outside";
 import { RowScore } from "./Box";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
+import { useHold } from "./hold";
 import { useHoldAway } from "./hold-away";
 import { InfoTile, type InfoTileData } from "./InfoTile";
 import { StepEnds } from "./Stepper";
@@ -46,6 +48,7 @@ export function LiveHead({
   name,
   score,
   scoreLabel: scoreLabel,
+  held,
   children,
 }: {
   /** The thing's name alone, a tile at the far left, the score after it (W-116: «Pull»). */
@@ -54,28 +57,61 @@ export function LiveHead({
   score?: CriteriaData | undefined;
   /** «Il voto: aprilo». */
   scoreLabel: string;
+  /** The whole thing's verbs: the name held shows them in place of the score and the strip, a
+   * tap on it (its aria `shut`) puts those back. None now: the name is only read. */
+  held?: { label: string; shut: string; verbs: readonly LiveVerb[] } | undefined;
   /** The `LiveStrip`. */
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const [on, setOn] = useState(false);
+  const { handlers } = useHold(held && (() => setOn(true)));
+  const none = !held;
+  // the verbs gone (a set starts): the head is back, and stays so when they return
+  useEffect(() => {
+    if (none) setOn(false);
+  }, [none]);
   const shut = !open && !!score;
+  const row = on && held && (
+    <div className="k-livehead held" role="group" aria-label={held.label}>
+      <button
+        type="button"
+        className="k-livename"
+        aria-label={name + ": " + held.shut}
+        aria-expanded="true"
+        onClick={() => setOn(false)}
+      >
+        <span>{name}</span>
+      </button>
+      <VerbTiles verbs={held.verbs} />
+    </div>
+  );
+  const title = held ? (
+    <button type="button" className="k-livename" aria-expanded="false" {...handlers}>
+      {name}
+    </button>
+  ) : (
+    <span className="k-livename">{name}</span>
+  );
   return (
     <>
-      <div className="k-livehead">
-        {name && <span className="k-livename">{name}</span>}
-        {shut && (
-          <button
-            type="button"
-            className="k-livevoto"
-            aria-label={scoreLabel}
-            aria-expanded={false}
-            onClick={() => setOpen(true)}
-          >
-            <RowScore score={score} />
-          </button>
-        )}
-        {children}
-      </div>
+      {row || (
+        <div className="k-livehead">
+          {name && title}
+          {shut && (
+            <button
+              type="button"
+              className="k-livevoto"
+              aria-label={scoreLabel}
+              aria-expanded={false}
+              onClick={() => setOpen(true)}
+            >
+              <RowScore score={score} />
+            </button>
+          )}
+          {children}
+        </div>
+      )}
       {open && score && (
         <div className="k-livevotoopen">
           <Score data={score} initialOpen onShut={() => setOpen(false)} />
@@ -108,6 +144,20 @@ export type LiveVerb = {
   /** It deletes: in the danger colour, among the last. */
   danger?: boolean;
 };
+
+/** The verbs of what is held, a tile each: a chip's row and the head draw the same ones. */
+const VerbTiles = ({ verbs }: { verbs: readonly LiveVerb[] }) =>
+  verbs.map((v) => (
+    <button
+      key={v.key}
+      type="button"
+      className={"k-livechip verb" + (v.danger ? " danger" : "")}
+      onClick={v.onClick}
+    >
+      <Glyph of={{ icon: v.icon }} size="s" decorative />
+      <span className="n">{v.label}</span>
+    </button>
+  ));
 
 const ChipFace = ({ c }: { c: LiveChip }) => (
   <>
@@ -196,17 +246,7 @@ export function LiveChips({
             <ChipFace c={c} />
           </button>
         )}
-        {held.verbs.map((v) => (
-          <button
-            key={v.key}
-            type="button"
-            className={"k-livechip verb" + (v.danger ? " danger" : "")}
-            onClick={v.onClick}
-          >
-            <Glyph of={{ icon: v.icon }} size="s" decorative />
-            <span className="n">{v.label}</span>
-          </button>
-        ))}
+        <VerbTiles verbs={held.verbs} />
       </div>
     );
   }
