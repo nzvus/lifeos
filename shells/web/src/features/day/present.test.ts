@@ -1,32 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { DayItem } from "@lifeos/core/day";
+import { item, line as food } from "@lifeos/core/day/test-day";
 import { kindRegistry } from "@lifeos/core/kinds";
 import { isRunning, present } from "./present";
-
-const reg = kindRegistry();
-const item = (kind: string, over: Partial<DayItem> = {}): DayItem => ({
-  id: "x",
-  kind: reg.get(kind),
-  family: reg.get(kind).family,
-  subcategory: null,
-  status: "done",
-  start: null,
-  end: null,
-  minute: null,
-  item: null,
-  blockId: null,
-  values: {},
-  lines: [],
-  children: [],
-  sets: [],
-  money: null,
-  fulfils: null,
-  tags: [],
-  source: "import",
-  confidence: "1",
-  note: "",
-  ...over,
-});
 
 describe("a day item as a Box", () => {
   it("a meal with no energy and one line says how much: coffee 30 ml, not 0", () => {
@@ -249,15 +225,8 @@ describe("a day item as a Box", () => {
 });
 
 describe("a meal's name, open, goes to its thing in the Elenco by id (W-50 (1), his §160, §210)", () => {
-  const line = (itemId: string | null, name: string) => ({
-    id: "l" + name,
-    name,
-    itemId,
-    productId: null,
-    quantity: "30",
-    unit: "g",
-    values: { kcal: "400" },
-  });
+  const line = (itemId: string | null, name: string) =>
+    food(name, "30", { kcal: "400" }, { itemId });
   it("one cibo with no pasto: that cibo, not the pasti — by id, as a line keeps its logged name", () => {
     const e = present(item("meal", { lines: [line("food-1", "Savoiardi Esselunga")] }));
     expect(e.nameHref).toBe("/cibo/elenco?vista=cibi&apri=food-1");

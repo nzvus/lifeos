@@ -11658,7 +11658,8 @@ body > .k-page {
   scroll-margin-top: 96px;
   border-radius: 8px;
 }
-.k-crit:target {
+.k-crit:target,
+.k-crit.lit {
   box-shadow: 0 0 0 2px var(--ink);
 }
 .k-voto.planned .k-voto-strip,

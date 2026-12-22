@@ -16,6 +16,8 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    // The run's folder of migrated databases (core/db/test-db.ts).
+    globalSetup: "packages/core/src/db/test-setup.ts",
     include: [
       "packages/core/src/**/*.test.ts",
       "packages/app/src/**/*.test.ts",

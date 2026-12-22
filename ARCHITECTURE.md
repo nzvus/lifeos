@@ -20,7 +20,8 @@ git history; its export files are not read since 13 Dec (Q-530 (a)).
   The same one level up: a page sends the phone only the lists it lacks, by their marks
   (`core/held.ts`, kit `useHeld`, `_server/held.ts`; ADR-0066, DT-62). A piece is not computed again
   while no answer it read changed (`core/db/kept.ts`, DT-63). A move between pages is the router's
-  (kit `Go`, `features/shell/AppGo.tsx`). The phone times its loads, moves and taps and sends them
+  (kit `Go`, `features/shell/AppGo.tsx`), a link's too when it leads to a current page
+  (`features/shell/current.ts`). The phone times its loads, moves and taps and sends them
   by beacon to `/api/tempi`, a table `timings` in his export (`features/shell/timer.ts`; ADR-0067, DT-64).
 - **Model:** catalog objects and voci (entries) typed by kinds, declared once in the registry
   (`core/kinds`, `docs/spec/model.md`); every thing, relation, action and attribute is a row

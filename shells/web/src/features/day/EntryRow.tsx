@@ -24,6 +24,7 @@ import {
   type BoxEntry,
   type NutrientsData,
   type PlanAction,
+  useGo,
 } from "@lifeos/kit";
 import { usePrepsRows } from "@/features/box/preps-row";
 import {
@@ -255,7 +256,7 @@ export function EntryRow({
   );
   // the rail, the same on both boxes: its mode, and a tap on its time opens the clock (VIS-60)
   // a planned's one key, on its rail and on a slide to the right (PAT-15)
-  const rkey = railKey(entry, status, onIntent);
+  const rkey = railKey(entry, status, onIntent, useGo());
   const flip = () => onIntent(status === "done" ? "planned" : "done");
   const railing = {
     rail,

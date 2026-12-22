@@ -5,8 +5,8 @@ import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { act, actVerb, undo, type ActVerb } from "./index";
-import { run } from "./door";
-import { ownerTables, seeded, strayId, type Seeded } from "./property";
+import type { Verb } from "./door";
+import { ownerTables, seeded, strayId, undoLoop, type Seeded } from "./property";
 import { openUndo, recorded, revertSealed, sealUndo } from "./undo";
 import { revert } from "./writer";
 
@@ -263,40 +263,29 @@ describe("act through the door, «Annulla» = revert (PAT-24, PAT-21, Q-544 (a))
   it.each(VERBS)("%s: do then undo leaves every table as it was", async (verb) => {
     await reseed();
     const r = seeded(verb.length * 7919 + verb.charCodeAt(1));
-    const others = await tables(b);
-    let moved = 0;
-    for (let i = 0; i < 60; i++) {
-      // a state to act on: now and then a random action kept (not undone)
-      if (i % 6 === 5) {
-        const v = r.pick(VERBS);
-        const t = target(r, pool, v);
-        await act(db, a, v, t.type, t.id, payload(r, pool, v, t.type) as never);
-        Object.assign(pool, await poolOf(a));
-      }
-      const before = await tables(a);
-      const t = target(r, pool, verb);
-      const input = {
-        verb,
-        ...t,
-        payload: payload(r, pool, verb, t.type, t.id),
-        at: new Date(),
-      };
-      const done = await run(db, a, actVerb, input).catch(() => null);
-      const said = `${verb} ${JSON.stringify(input)}`;
-      if (!done?.ok || !done.value.ok) {
-        expect(await tables(a), said).toEqual(before);
-        continue;
-      }
-      expect(actVerb.input.parse(JSON.parse(JSON.stringify(done.command.input)))).toEqual(
-        done.command.input,
-      );
-      if (JSON.stringify(await tables(a)) !== JSON.stringify(before)) moved++;
-      expect(await revert(db, a, done.changes)).toEqual({ ok: true });
-      expect(await tables(a), said).toEqual(before);
-    }
-    wrote[verb] = moved;
-    expect(moved, "runs that wrote").toBeGreaterThan(5);
-    expect(await tables(b)).toEqual(others);
+    wrote[verb] = await undoLoop(
+      { db, a, b },
+      [actVerb as Verb<unknown, unknown>],
+      actVerb as Verb<unknown, unknown>,
+      r,
+      () => {
+        const t = target(r, pool, verb);
+        return {
+          verb,
+          ...t,
+          payload: payload(r, pool, verb, t.type, t.id),
+          at: new Date(),
+        };
+      },
+      {
+        keep: async () => {
+          const v = r.pick(VERBS);
+          const t = target(r, pool, v);
+          await act(db, a, v, t.type, t.id, payload(r, pool, v, t.type) as never);
+          Object.assign(pool, await poolOf(a));
+        },
+      },
+    );
   });
 
   it("act answers its changes as its undo, «Unisci» none; undo reverts them", async () => {

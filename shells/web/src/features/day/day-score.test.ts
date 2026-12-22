@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Day, DayItem, FoodTargets } from "@lifeos/core/day";
+import { day, item, line } from "@lifeos/core/day/test-day";
 import { kindRegistry } from "@lifeos/core/kinds";
 import {
   dayScore,
@@ -12,47 +13,6 @@ import {
   weightOn,
 } from "./day-score";
 import { presentDay } from "./nutrients";
-
-const reg = kindRegistry();
-const item = (kind: string, over: Partial<DayItem> = {}): DayItem => ({
-  id: "x",
-  kind: reg.get(kind),
-  family: reg.get(kind).family,
-  subcategory: null,
-  status: "done",
-  start: null,
-  end: null,
-  minute: null,
-  item: null,
-  blockId: null,
-  values: {},
-  lines: [],
-  children: [],
-  sets: [],
-  money: null,
-  fulfils: null,
-  tags: [],
-  source: "import",
-  confidence: "1",
-  note: "",
-  ...over,
-});
-const line = (name: string, quantity: string, values: Record<string, string>) => ({
-  id: name,
-  name,
-  itemId: null,
-  productId: null,
-  quantity,
-  unit: "g",
-  values,
-});
-const day = (timed: DayItem[], untimed: DayItem[] = []): Day => ({
-  day: "2026-10-15",
-  clock: { timeZone: "Europe/Rome", boundaryMin: 240 },
-  timed,
-  untimed,
-  invalidKinds: [],
-});
 
 // A day of the developer's size: 2 200 kcal, 146 g protein, 7.2 g salt.
 const food = item("meal", {

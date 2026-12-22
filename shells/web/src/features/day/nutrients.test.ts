@@ -1,50 +1,10 @@
 import { F } from "@lifeos/kit";
 import { describe, expect, it } from "vitest";
-import type { Day, DayItem, FoodTargets } from "@lifeos/core/day";
-import { kindRegistry } from "@lifeos/core/kinds";
+import type { FoodTargets } from "@lifeos/core/day";
+import { day, item, line } from "@lifeos/core/day/test-day";
 import { carbsRange, microTargets } from "@lifeos/core/engines/targets";
 import { mealL0, mealLimits, microsOf, presentDay, targetWords } from "./nutrients";
 
-const reg = kindRegistry();
-const item = (kind: string, over: Partial<DayItem> = {}): DayItem => ({
-  id: "x",
-  kind: reg.get(kind),
-  family: reg.get(kind).family,
-  subcategory: null,
-  status: "done",
-  start: null,
-  end: null,
-  minute: null,
-  item: null,
-  blockId: null,
-  values: {},
-  lines: [],
-  children: [],
-  sets: [],
-  money: null,
-  fulfils: null,
-  tags: [],
-  source: "import",
-  confidence: "1",
-  note: "",
-  ...over,
-});
-const line = (name: string, quantity: string, values: Record<string, string>) => ({
-  id: name,
-  name,
-  itemId: null,
-  productId: null,
-  quantity,
-  unit: "g",
-  values,
-});
-const day = (timed: DayItem[], untimed: DayItem[] = []): Day => ({
-  day: "2026-10-15",
-  clock: { timeZone: "Europe/Rome", boundaryMin: 240 },
-  timed,
-  untimed,
-  invalidKinds: [],
-});
 const week: FoodTargets = {
   from: "week",
   since: "2026-10-10",
@@ -73,13 +33,15 @@ describe("the day as a Box with Nutrients L1", () => {
           }),
           item("water", { values: { ml: "500" } }),
         ],
-        [
-          item("meal", {
-            lines: [
-              line("Mela", "150", { kcal: "52", sugars: "10.4", saturatedFat: "0" }),
-            ],
-          }),
-        ],
+        {
+          untimed: [
+            item("meal", {
+              lines: [
+                line("Mela", "150", { kcal: "52", sugars: "10.4", saturatedFat: "0" }),
+              ],
+            }),
+          ],
+        },
       ),
       week,
     )!;

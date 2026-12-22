@@ -3,10 +3,18 @@
  * React and itself, never an app, Next.js or a database.
  */
 import tseslint from "typescript-eslint";
+import { fitness } from "../../eslint/fitness.mjs";
 
 export default tseslint.config(
   { ignores: ["node_modules/**"] },
   ...tseslint.configs.recommended,
+  // a move is `Go`'s (DT-62); the two that load: with no app's move, and a held list lost
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/go.tsx", "src/held.ts", "src/**/*.test.{ts,tsx}"],
+    plugins: { lifeos: fitness },
+    rules: { "lifeos/no-page-load": "error" },
+  },
   {
     rules: {
       "no-restricted-imports": [

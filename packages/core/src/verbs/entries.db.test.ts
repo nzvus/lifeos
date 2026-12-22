@@ -6,7 +6,7 @@ import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { ENTRY_VERBS } from "./all";
 import { run, type Verb } from "./door";
-import { ownerTables, seeded, strayId, type Seeded } from "./property";
+import { ownerTables, seeded, strayId, undoLoop, type Seeded } from "./property";
 import { revert } from "./writer";
 
 // PAT-24, PAT-21 on a voce (the entries storage, task 5a of change 2026-12-15-write-door):
@@ -352,36 +352,14 @@ describe("a voce through the door (PAT-24, ADR-0070)", () => {
       pool.foods = (await seed(a)).foods;
       await refresh();
       const r = seeded(verb.name.length * 15485863 + verb.name.charCodeAt(3));
-      const others = await tables(b);
-      let moved = 0;
-      for (let i = 0; i < 60; i++) {
-        // a state to act on: now and then a random voce verb kept (not undone)
-        if (i % 6 === 5) {
-          const kept = r.pick(ENTRY_VERBS);
-          await run(db, a, asVerb(kept), INPUTS[kept.name]!(r, pool)).catch(() => null);
-          await refresh();
-        }
-        const before = await tables(a);
-        const input = INPUTS[verb.name]!(r, pool);
-        const done = await run(db, a, asVerb(verb), input).catch(() => null);
-        // refused, or a write the database refuses (a key, a check): nothing written
-        if (!done?.ok) {
-          expect(await tables(a), `${verb.name} ${JSON.stringify(input)}`).toEqual(
-            before,
-          );
-          continue;
-        }
-        // the command, sent as JSON, is the same input once parsed (ADR-0070)
-        expect([done.command.verb, done.command.id]).toEqual([verb.name, null]);
-        expect(verb.input.parse(JSON.parse(JSON.stringify(done.command.input)))).toEqual(
-          done.command.input,
-        );
-        if (JSON.stringify(await tables(a)) !== JSON.stringify(before)) moved++;
-        expect(await revert(db, a, done.changes)).toEqual({ ok: true });
-        expect(await tables(a), `${verb.name} ${JSON.stringify(input)}`).toEqual(before);
-      }
-      expect(moved, "runs that wrote").toBeGreaterThan(5);
-      expect(await tables(b)).toEqual(others);
+      await undoLoop(
+        { db, a, b },
+        ENTRY_VERBS.map(asVerb),
+        asVerb(verb),
+        r,
+        (name) => INPUTS[name]!(r, pool),
+        { refresh },
+      );
     },
   );
 

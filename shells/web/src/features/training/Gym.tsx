@@ -381,7 +381,7 @@ export function Gym({
     // the clock drives it: only the instant matters
   }, [via]);
   useSide(phase, elapsed, undefined);
-  usePausaPush(live, phase);
+  usePausaPush(live && !(busy && (ending || removing)), phase); // finished, deleted: no pausa
   const side = sideStage(!!x?.unilateral, phase.kind, firstFrom.current !== null);
 
   // − / +: the next set's numbers stay on the phone until it is done; a saved one's go to

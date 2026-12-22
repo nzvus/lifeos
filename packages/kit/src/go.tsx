@@ -24,6 +24,24 @@ export function useGo(): (to: string) => void {
   return useContext(GoTo) ?? load;
 }
 
+/** Whether `to` is the page on screen, its `#` aside: `here` is the address shown. */
+export function isHere(to: string, here: string): boolean {
+  const at = (u: string) => {
+    const x = new URL(u, here);
+    return x.origin + x.pathname + x.search;
+  };
+  return at(to) === at(here);
+}
+
+/**
+ * The move for a key that opens a page as new (a search, it open): the page on screen itself is
+ * loaded, because a move to it would keep the state he changed since.
+ */
+export function useGoNew(): (to: string) => void {
+  const go = useGo();
+  return (to) => (isHere(to, window.location.href) ? load(to) : go(to));
+}
+
 /** What a click asks; `a` is the link it landed in, if any. */
 type Click = {
   button: number;
@@ -54,8 +72,11 @@ export function goTarget(c: Click, a: Link | null, origin: string): string | nul
   return a.pathname + a.search + a.hash;
 }
 
-/** A click handler for what holds links: a plain tap on one of this site's links is the app's move. */
-export function useGoLinks(): (e: MouseEvent) => void {
+/**
+ * A click handler for what holds links: a plain tap on one of this site's links is the app's move.
+ * `takes`: which addresses it moves to, the others the browser's (none: all of them).
+ */
+export function useGoLinks(takes?: (to: string) => boolean): (e: MouseEvent) => void {
   const go = useContext(GoTo);
   return (e) => {
     if (!go) return;
@@ -72,7 +93,7 @@ export function useGoLinks(): (e: MouseEvent) => void {
           }
         : null;
     const to = goTarget(e, a, window.location.origin);
-    if (to === null) return;
+    if (to === null || (takes && !takes(to))) return;
     e.preventDefault();
     go(to);
   };

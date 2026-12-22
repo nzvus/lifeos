@@ -33,6 +33,8 @@ import floors  # noqa: E402
 LEDGER = ROOT / "scripts/criteria.json"
 BACKLOG = ROOT / "docs/spec/changes/BACKLOG.md"
 TEST = re.compile(r"\.test\.(ts|tsx|mjs)$|^e2e/")
+# A property-based test here draws its input from a seeded generator (`seeded(…)` or its own `seed`), not fast-check.
+SEEDED = re.compile(r"fast-check|\bseeded\(|\bseed(\s*=\s*\d|\??:\s*number)")
 OLD_NAME = re.compile(r"\bv[12]\b", re.I)
 OLD_PATH = re.compile(r"(^|[/_.-])v[12]([/_.-]|$)", re.I)
 
@@ -249,7 +251,7 @@ def measure():
         "names: entries / voce": [count_word("entries") + count_word("entry"), count_word("voce") + count_word("voci")],
         "names: catalog / cibo": [count_word("catalog"), count_word("cibo") + count_word("cibi")],
         "tests: files": len(tests), "tests: lines": sum((ROOT / f).read_text(encoding="utf-8").count("\n") for f in tests),
-        "tests: property-based (fast-check)": sum(1 for f in tests if "fast-check" in (ROOT / f).read_text(encoding="utf-8")),
+        "tests: property-based (seeded random input)": sum(1 for f in tests if SEEDED.search((ROOT / f).read_text(encoding="utf-8"))),
         "tests: fix commits": len([l for l in git("log", "--format=%s").splitlines() if re.match(r"fix\b", l)]),
         "spec: doc lines": sum((ROOT / f).read_text(encoding="utf-8").count("\n") for f in files if f.startswith("docs/") and f.endswith(".md")),
         "spec: ADRs": sum(1 for f in files if re.match(r"docs/decisions/(?!0000)\d{4}-", f)),

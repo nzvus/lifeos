@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { Go, goTarget, useGo } from "./go";
+import { Go, goTarget, isHere, useGo } from "./go";
 
 const plain = {
   button: 0,
@@ -37,6 +37,15 @@ describe("Go: a move between days by the app's script (PAT-54, DT-62; change sen
     expect(goTarget(plain, { ...day, download: true }, o)).toBeNull();
     expect(goTarget(plain, { ...day, origin: "https://other.test" }, o)).toBeNull();
     expect(goTarget(plain, null, o)).toBeNull();
+  });
+  it("the page on screen is known by its address, the `#` aside (DT-62, task 6d)", () => {
+    const here = "https://app.test/cibo/elenco?vista=cibi&cerca=Fiocchi%20d%27avena";
+    // as the app writes it: `encodeURIComponent` leaves the «'» that the address bar encodes
+    const same = "/cibo/elenco?vista=cibi&cerca=" + encodeURIComponent("Fiocchi d'avena");
+    expect(isHere(same, here)).toBe(true);
+    expect(isHere(same + "#x", here)).toBe(true);
+    expect(isHere("/cibo/elenco", here)).toBe(false);
+    expect(isHere("/corpo/elenco?vista=cibi", here)).toBe(false);
   });
   it("the app's move when given, else a page load", () => {
     const seen: string[] = [];

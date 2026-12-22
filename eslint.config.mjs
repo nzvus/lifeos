@@ -121,6 +121,11 @@ export default tseslint.config(
     files: ["shells/web/src/app/**/*.{ts,tsx}", "shells/web/src/features/**/*.{ts,tsx}"],
     rules: SCREEN_RULES,
   },
+  // Leaving must reload: nothing of his stays in the page's memory (DT-60).
+  {
+    files: ["shells/web/src/features/account/SignOut.tsx"],
+    rules: { "lifeos/no-page-load": "off" },
+  },
   {
     files: ["packages/core/src/**/*.ts"],
     ignores: ["packages/core/src/{food,training,money,engines,kinds}/**"],
@@ -132,6 +137,23 @@ export default tseslint.config(
       "{packages/core,shells/web}/src/**/testing/**",
     ],
     rules: Object.fromEntries(Object.keys(SCREEN_RULES).map((r) => [r, "off"])),
+  },
+  // What the tests share has one home, and never enters the app (W-225).
+  {
+    files: ["{packages/core,shells/web}/src/**/*.test.{ts,tsx}"],
+    rules: { "lifeos/no-own-fake-day": "error", "lifeos/no-own-undo-loop": "error" },
+  },
+  {
+    files: ["{packages/core,packages/app,shells/web}/src/**/*.{ts,tsx}"],
+    ignores: [
+      "**/*.test.{ts,tsx}",
+      "**/test-*.ts",
+      // only tests import these two: random inputs and rows
+      "packages/core/src/verbs/catalog-inputs.ts",
+      "packages/core/src/read/seed.ts",
+    ],
+    plugins: { lifeos: fitness },
+    rules: { "lifeos/no-test-helper-in-app": "error" },
   },
   {
     files: ["packages/core/src/engines/**/*.ts"],
