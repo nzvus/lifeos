@@ -215,6 +215,27 @@ export function LiveRunSample() {
           out={{ label: "Finisci", onClick: none, icon: { ui: "save" } }}
         />
       </LiveHead>
+      {/* the head's name held (Q-639 (a)): the name, then the session's verbs */}
+      <LiveHead
+        name="Pull"
+        scoreLabel="Il voto: aprilo"
+        held={{
+          label: "Cosa fare della sessione",
+          shut: "chiudi",
+          open: true,
+          verbs: [
+            {
+              key: "remove",
+              label: "Elimina la sessione",
+              icon: "trash",
+              onClick: none,
+              danger: true,
+            },
+          ],
+        }}
+      >
+        {null}
+      </LiveHead>
       <LiveChips
         label="Gli esercizi"
         lit={lit}

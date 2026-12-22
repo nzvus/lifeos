@@ -59,12 +59,20 @@ export function LiveHead({
   scoreLabel: string;
   /** The whole thing's verbs: the name held shows them in place of the score and the strip, a
    * tap on it (its aria `shut`) puts those back. None now: the name is only read. */
-  held?: { label: string; shut: string; verbs: readonly LiveVerb[] } | undefined;
+  held?:
+    | {
+        label: string;
+        shut: string;
+        verbs: readonly LiveVerb[];
+        /** Drawn held for a photo (the gallery). */
+        open?: boolean;
+      }
+    | undefined;
   /** The `LiveStrip`. */
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  const [on, setOn] = useState(false);
+  const [on, setOn] = useState(!!held?.open);
   const { handlers } = useHold(held && (() => setOn(true)));
   const none = !held;
   // the verbs gone (a set starts): the head is back, and stays so when they return
