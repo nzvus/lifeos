@@ -28,13 +28,14 @@ import { ExercisePlanBox } from "./exercise-box";
 import { LibraryMealBox, mealPrice } from "./MealIngredients";
 import { undoOf } from "@/features/add/things-view";
 import { MakeInPlace } from "./MakeInPlace";
-import { MealWays, type WayRow } from "./ways";
+import { heldAs, MealWays, type WayRow } from "./ways";
 import { mealPlan } from "@/features/box/meal";
 import { catalogType } from "@lifeos/core/kinds/catalog";
 import { disusedFilter, thingMark } from "@lifeos/core/catalog/disused";
 import {
   firstPick,
   headValue,
+  nameOfId,
   collectionRows,
   SORTS,
   type LibraryRow,
@@ -154,6 +155,8 @@ function List({
   const [query, setQuery] = useState(find ?? "");
   // the row he came for, open at once (his §210); the one just made in place too (K2)
   const [openName, setOpenName] = useState(find);
+  // the ricetta he came for, on when its dish opens (MOD-21): by its address, or from a line
+  const [cameFor, setCameFor] = useState(way);
   const opened = (r: LibraryRow) => ({
     ...(openName && r.name.toLowerCase() === openName.toLowerCase()
       ? { startOpen: true }
@@ -301,14 +304,17 @@ function List({
                 saved: (answer) =>
                   void verbs.saved(answer).then((no) => no && verbs.say(no)),
                 heldRow: (id) => {
-                  const x = lists.meals.find(
-                    (m) =>
-                      m.meal?.id === id || m.meal?.ways?.some((k) => k.meal.id === id),
-                  );
+                  const x = heldAs(lists.meals, id);
                   // its kcal, whatever the list is sorted by: a line says what it brings
                   return x && shut(x, headValue(x, "kcal", tab));
                 },
-                onHeld: made,
+                // the list goes to it: its dish, with the ricetta held on
+                onHeld: (id) => {
+                  const name = nameOfId(lists.meals, id);
+                  if (!name) return;
+                  setCameFor(id);
+                  made(name);
+                },
                 not: new Set([
                   meal.id,
                   ...(meal.ingredients?.held.map((h) => h.id) ?? []),
@@ -336,10 +342,10 @@ function List({
       r.meal.ways ? (
         // a dish made in several ways (MOD-21, W-159): the box is the one on's, whole
         <MealWays
-          key={r.key + (opened(r).startOpen ? ":open" : "")}
+          key={r.key + (opened(r).startOpen ? ":open:" + cameFor : "")}
           r={r}
           ways={r.meal.ways}
-          {...(way ? { first: way } : {})}
+          {...(cameFor ? { first: cameFor } : {})}
         >
           {mealNode}
         </MealWays>

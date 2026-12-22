@@ -10,6 +10,7 @@ import { useState, type ComponentProps, type ReactNode } from "react";
 import { brandTint, energyL1, energyStrip, F, type MealBox } from "@lifeos/kit";
 import { mealPlan } from "@/features/box/meal";
 import { food } from "@/i18n/food";
+import { wayTitle } from "@lifeos/core/food/ways";
 import { mealPrice } from "./MealIngredients";
 import type { LibraryRow, MealWay } from "./library";
 
@@ -42,6 +43,17 @@ export function asWay(r: LibraryRow, w: MealWay): LibraryRow {
     ...(w.unscored ? { unscored: w.unscored } : {}),
     meal: w.meal,
   };
+}
+
+/** The meal a line holds, as its shut row: a pasto's own, or the ricetta it names (MOD-23). */
+export function heldAs(meals: readonly LibraryRow[], id: string): LibraryRow | undefined {
+  for (const r of meals) {
+    if (!r.meal) continue;
+    const w = r.meal.ways?.find((k) => k.meal.id === id);
+    if (w) return { ...asWay(r, w), name: wayTitle(r, w) };
+    if (r.meal.id === id) return r;
+  }
+  return undefined;
 }
 
 export function MealWays({

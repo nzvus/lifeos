@@ -168,7 +168,7 @@ export function MealIngredients({
   /** A meal's own row of the Library, for one held here (`ShutBox`, PAT-110). */
   heldRow: (id: string) => ReactNode;
   /** A held meal tapped: the list goes to it. */
-  onHeld: (name: string) => void;
+  onHeld: (id: string) => void;
   /** The meals never offered here: the meal itself, what it holds, what holds it. */
   not: ReadonlySet<string>;
   /** Each food's brands by its id, for a line's brand held (his §311, Q-51 (a)). */
@@ -186,7 +186,7 @@ export function MealIngredients({
     value: h.k,
     unit: "",
     editable: true,
-    held: { node: heldRow(h.id) ?? h.name, onOpen: () => onHeld(h.name) },
+    held: { node: heldRow(h.id) ?? h.name, onOpen: () => onHeld(h.id) },
   }));
   const lines = lineIds(ingredients.own);
   const rows: IngredientRow[] = ingredients.own.map((f, i) => {

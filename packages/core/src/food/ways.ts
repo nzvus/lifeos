@@ -66,10 +66,14 @@ export const everyWay = (recipes: readonly RecipeChoice[]): RecipeChoice[] =>
  * The same, each further ricetta said with its dish («Torta · mele»): where it stands alone among
  * other things, a list of the add or of «Usato in». The dish's own row is its first way.
  */
-export const wayTitle = (dish: RecipeChoice, way: Pick<RecipeChoice, "name">) =>
-  way.name === dish.name ? dish.name : dish.name + " · " + way.name;
+export const wayTitle = (
+  dish: Pick<RecipeChoice, "name">,
+  way: Pick<RecipeChoice, "name">,
+) => (way.name === dish.name ? dish.name : dish.name + " · " + way.name);
 export const titledWays = (recipes: readonly RecipeChoice[]): RecipeChoice[] =>
-  recipes.flatMap((r) => r.ways?.map((w) => ({ ...w, name: wayTitle(r, w) })) ?? [r]);
+  recipes.flatMap((r): RecipeChoice[] =>
+    r.ways ? r.ways.map((w) => ({ ...w, name: wayTitle(r, w) })) : [r],
+  );
 
 /** What a tap on a dish logs: its most used ricetta (`withWays` puts it first), or itself. */
 export const usualWay = (r: RecipeChoice): RecipeChoice => r.ways?.[0] ?? r;
