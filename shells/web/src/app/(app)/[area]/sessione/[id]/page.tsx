@@ -141,7 +141,7 @@ export default async function GymPage({
   const tired = readiness !== null && readiness <= 2;
   const scored: Parameters<typeof sessionParts>[0][number][] = [];
   const proposedAll: GymExercise["proposed"][] = [];
-  // The person's own warm-up ramp from these exercises' past sessions, else the default.
+  // How many warm-ups and their reps from these exercises' past sessions, else the default.
   const pastSets = [...history.byExercise.values()].flat().map((h) => h.sets);
   const ramp = learnRamp(pastSets) ?? DEFAULT_RAMP;
   // Muscles already trained today (sets done): which groups are open, the heaviest loads.
