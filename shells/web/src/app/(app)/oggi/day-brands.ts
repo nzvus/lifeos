@@ -33,7 +33,7 @@ import {
 import type { Owner } from "@lifeos/core/identity/owner";
 import type { IsoDate } from "@lifeos/core/engines/time";
 import { foodScore } from "@/features/day/score";
-import { brandVoti, picksByFood } from "./brand-voti";
+import { brandScores, picksByFood } from "./brand-scores";
 import type { Brands } from "@/features/day/EntryRow";
 import type { MealRefs } from "./elenco/meal-box";
 
@@ -117,7 +117,7 @@ async function dayBrandsOf(
           c.per100[k] === undefined ? [] : [[k, Number(c.per100[k])]],
         ),
       ),
-      voti: brandVoti(c.key, by, j, picks.get(c.foodId!) ?? []),
+      scores: brandScores(c.key, by, j, picks.get(c.foodId!) ?? []),
       packs: (packs.get(c.productId!) ?? []).map((k) => ({
         id: k.id,
         name: k.name,

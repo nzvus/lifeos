@@ -31,7 +31,7 @@ import {
   withWhy,
   type MealRefs,
 } from "./meal-box";
-import { brandVoti, lineJudge, picksByFood } from "../brand-voti";
+import { brandScores, lineJudge, picksByFood } from "../brand-scores";
 import { foodPreps } from "../day-brands";
 import { presetChoices } from "@lifeos/core/food/choices";
 import { originWord } from "@/i18n/food";
@@ -385,7 +385,7 @@ export async function readLibrary(
             products: r.products.map((p) => ({
               ...p,
               ...(p.id && packs.get(p.id) ? { packs: packs.get(p.id)! } : {}),
-              ...(mine ? { voti: brandVoti(p.key, by, refs!, mine) } : {}),
+              ...(mine ? { scores: brandScores(p.key, by, refs!, mine) } : {}),
             })),
           }
         : r;

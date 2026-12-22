@@ -70,17 +70,17 @@ describe("a riga's marca · confezione, one builder for the day and the Elenco (
     expect(brandFace(undefined, [])).toEqual({});
   });
   it("the voto by the riga's preps; not told, only where no riga of the food has any", () => {
-    const with2 = (voti: Record<string, number>) => ({
-      marche: [{ ...food.marche[0]!, voti }],
+    const with2 = (scores: Record<string, number>) => ({
+      marche: [{ ...food.marche[0]!, scores }],
     });
-    const voto = (b: ReturnType<typeof with2>, preps?: string[]) =>
+    const scoreOn = (b: ReturnType<typeof with2>, preps?: string[]) =>
       brandOptions(b, brandPick(null, null), "g", preps)[1]!.face?.voto;
     const b = with2({ "": 72, "boiled,peeled": 60 });
-    expect(voto(b, [])).toBe(72);
-    expect(voto(b, ["peeled", "boiled"])).toBe(60);
-    expect(voto(b, ["fried"])).toBeUndefined();
-    expect(voto(b)).toBeUndefined();
-    expect(voto(with2({ "": 72 }))).toBe(72);
+    expect(scoreOn(b, [])).toBe(72);
+    expect(scoreOn(b, ["peeled", "boiled"])).toBe(60);
+    expect(scoreOn(b, ["fried"])).toBeUndefined();
+    expect(scoreOn(b)).toBeUndefined();
+    expect(scoreOn(with2({ "": 72 }))).toBe(72);
   });
   it("a pick goes to its value and back", () => {
     expect(brandOf(brandPick("m1", "k1"))).toEqual({ product: "m1", pack: "k1" });

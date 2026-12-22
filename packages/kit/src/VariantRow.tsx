@@ -50,7 +50,7 @@ export type VariantTile = VariantFace & {
   meta?: string;
   /**
    * Its drawing with its tool's mark: small it stands for the name, where no other chip of the
-   * row has the same (`soleSymbols`); on, the name.
+   * row has the same (`loneSymbols`); on, the name.
    */
   symbol?: GlyphOf;
   /** Under its name or its symbol (a session's sets). */
@@ -232,7 +232,7 @@ const opens = (v: VariantTile) =>
   !!(v.values || v.more || v.strip || v.symbol) || v.voto !== undefined;
 
 /** The tiles whose symbol, with its tool's mark, is no other's in the row: by key. */
-export function soleSymbols(
+export function loneSymbols(
   items: readonly Pick<VariantTile, "key" | "symbol">[],
 ): ReadonlySet<string> {
   const drawn = items.map((v) => {
@@ -250,18 +250,18 @@ export function soleSymbols(
 function Face({
   v,
   on,
-  sole,
+  lone,
   name = "k-kinname",
 }: {
   v: VariantTile;
   on: boolean;
-  sole: boolean;
+  lone: boolean;
   /** Its name's class: a place with its own chip's type has its own. */
   name?: string;
 }) {
   return (
     <>
-      {!on && sole && v.symbol ? (
+      {!on && lone && v.symbol ? (
         <Glyph of={v.symbol} size="m" decorative />
       ) : (
         // drawn anew when it opens or shuts: a line that rolled starts again from its first letter
@@ -298,15 +298,15 @@ export function VariantChip({
   on,
   onPick,
   renameLabel,
-  sole = false,
+  lone = false,
   place,
 }: {
   v: VariantTile;
   on: boolean;
   onPick: () => void;
   renameLabel?: string;
-  /** Its symbol is no other's in the row (`soleSymbols`): small, it stands for the name. */
-  sole?: boolean;
+  /** Its symbol is no other's in the row (`loneSymbols`): small, it stands for the name. */
+  lone?: boolean;
   /** A place with its own chip's shape and hold (a live session's row): its class, its handlers. */
   place?: { className: string; handlers: object };
 }) {
@@ -432,7 +432,7 @@ export function VariantChip({
     );
   }
   // the name its symbol stands for stays the button's own
-  const named = sole && v.symbol && !on ? { "aria-label": v.label } : {};
+  const named = lone && v.symbol && !on ? { "aria-label": v.label } : {};
   if (place)
     return (
       <button
@@ -443,7 +443,7 @@ export function VariantChip({
         {...place.handlers}
         onClick={onPick}
       >
-        <Face v={v} on={on} sole={sole} name="n" />
+        <Face v={v} on={on} lone={lone} name="n" />
       </button>
     );
   return (
@@ -463,7 +463,7 @@ export function VariantChip({
       {...(v.tint ? { style: { "--kin": v.tint } as CSSProperties } : {})}
       {...handlers}
     >
-      <Face v={v} on={on} sole={sole} />
+      <Face v={v} on={on} lone={lone} />
     </button>
   );
 }
@@ -491,7 +491,7 @@ export function VariantRow({
 }) {
   const row = useRef<HTMLDivElement>(null);
   const slide = useRowSlide(row, on, !items.some(opens));
-  const sole = soleSymbols(items);
+  const lone = loneSymbols(items);
   const { naming, setNaming, busy, error, setError, make: save } = useNaming(onAdd);
   return (
     <div className="k-stack g1 k-kinrows">
@@ -539,7 +539,7 @@ export function VariantRow({
             key={"v:" + v.key}
             v={v}
             on={v.key === on}
-            sole={sole.has(v.key)}
+            lone={lone.has(v.key)}
             onPick={() => onPick(v.key)}
             renameLabel={words.rename ?? words.name}
           />

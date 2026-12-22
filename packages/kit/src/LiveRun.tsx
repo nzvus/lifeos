@@ -27,7 +27,7 @@ import type { GlyphOf } from "./glyph";
 import { useHold } from "./hold";
 import { useHoldAway } from "./hold-away";
 import { useRowSlide } from "./row-slide";
-import { soleSymbols, VariantChip } from "./VariantRow";
+import { loneSymbols, VariantChip } from "./VariantRow";
 import { InfoTile, type InfoTileData } from "./InfoTile";
 import { StepEnds } from "./Stepper";
 import type { DockStepTile } from "./Dock";
@@ -207,7 +207,7 @@ export function LiveChips({
   const hold = useHoldAway(onHold);
   // the lit chip in view: under the finger that tapped it, else by the least scroll
   const slide = useRowSlide(row, lit);
-  const sole = soleSymbols(chips);
+  const lone = loneSymbols(chips);
   // the held row from its start, the chip in view; faded at its edge only when it scrolls
   const heldRow = useRef<HTMLDivElement>(null);
   const [over, setOver] = useState(false);
@@ -271,7 +271,7 @@ export function LiveChips({
             ...(c.symbol ? { symbol: c.symbol } : {}),
           }}
           on={lit === c.key}
-          sole={sole.has(c.key)}
+          lone={lone.has(c.key)}
           onPick={() => pick(c.key)}
           place={{
             className: "k-livechip" + mu(c.hue) + (c.off ? " off" : ""),

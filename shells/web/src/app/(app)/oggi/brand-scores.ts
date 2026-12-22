@@ -24,7 +24,7 @@ export function lineJudge(c: FoodChoice | undefined, refs: MealRefs) {
   );
 }
 
-export function brandVoti(
+export function brandScores(
   key: string,
   by: ReadonlyMap<string, FoodChoice>,
   refs: MealRefs,
@@ -32,12 +32,12 @@ export function brandVoti(
   picks: Iterable<readonly string[]>,
 ): Record<string, number> {
   const out: Record<string, number> = {};
-  for (const stati of picks) {
-    const eaten = stati.length
-      ? presetChoices([{ key, quantity: "100", stati: [...stati] }], by)
+  for (const preps of picks) {
+    const eaten = preps.length
+      ? presetChoices([{ key, quantity: "100", stati: [...preps] }], by)
       : by;
     const v = lineJudge(eaten.get(key), refs)?.value;
-    if (v != null) out[pickKey(stati)] = v;
+    if (v != null) out[pickKey(preps)] = v;
   }
   return out;
 }
