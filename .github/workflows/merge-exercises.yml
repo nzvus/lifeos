@@ -1,0 +1,75 @@
+# merge-exercises.yml — W-213, Q-633 (a): the 12 twin esercizi merged on the Neon branch `prod`,
+# only when a human presses the button, the same door as migrate.yml (ADR-0004): the prod
+# environment, an encrypted backup first, kept 90 days, then `scripts/merge-exercises.ts`.
+# A dry run unless the word «merge» is typed. The repo is public and so is this log: `--public`
+# prints no scheda, no session count, no account.
+# Run it: Actions -> merge-exercises -> Run workflow. Once the merges are seen, this file goes.
+name: merge-exercises
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "merge" to write; anything else is a dry run'
+        required: false
+        default: ""
+      undo:
+        description: "Undo one merge instead: the name of the esercizio that went"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency: merge-exercises
+
+jobs:
+  merge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # The database's secret is scoped to this environment.
+    environment: prod
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install pg_dump 18 and age
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-18 age
+          echo "/usr/lib/postgresql/18/bin" >> "$GITHUB_PATH"
+
+      - name: 1. Backup before touching anything
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_DIRECT }}
+          AGE_RECIPIENT: ${{ vars.AGE_RECIPIENT }}
+          PGSSLROOTCERT: system
+        run: scripts/backup.sh out
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pre-merge-backup-prod-${{ github.run_id }}
+          path: out/*.dump.age
+          retention-days: 90
+          if-no-files-found: error
+
+      # The inputs reach the shell as variables, never pasted into the script.
+      - name: 2. The merges (a dry run unless «merge» was typed)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_DIRECT }}
+          CONFIRM: ${{ inputs.confirm }}
+          UNDO: ${{ inputs.undo }}
+        run: |
+          args=(--public)
+          if [ -n "$UNDO" ]; then args+=(--undo "$UNDO"); fi
+          if [ "$CONFIRM" = "merge" ]; then args+=(--write); fi
+          npm run --silent merge:exercises -- "${args[@]}"

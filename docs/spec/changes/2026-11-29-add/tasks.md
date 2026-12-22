@@ -5,7 +5,7 @@
    **Stop A: his word on Q-129…Q-136.**
 2. [~] After stop A (his «yc», proposal §7: (a) × 8 — written):  the delta's rows (ORCA, PAT-10, PAT-60,
    PAT-99, PAT-100, FD-64, the levels of W-23); the files left unread (§1) read.
-   *30 Nov:* the delta written (PAT-109 the add tile, ATT-161, ATT-162, ACT-50, ACT-51 added;
+   *30 Nov:* the delta written (PAT-109 the add tile, ATT-167, ATT-168, ACT-50, ACT-51 added;
    PAT-10, PAT-42, PAT-60, PAT-99, PAT-100, FD-01, FD-64, OBJ-02, OBJ-24, OBJ-26, six ACT rewritten);
    the word: «confezione» (Q-144 (a), his «yc» 30 Nov; the spec renamed at task 6). Left: the unread files, before round 2's build.
 3. [ ] Round 1, the model: the assunzione (Q-132) and ingrediente › marca › confezione
@@ -23,7 +23,7 @@
    (25 CREATINA, 29 CAFFÉ), 6 pasti → assunzioni, as the dry run. *The Elenco's «Assunzioni»* (Cibo, after Ingredienti): the cibi
    rows marked, the same box; seen at 360 on the local copy (`LIFEOS/review/2026-11-30/
    assunzioni/`). Its box still shows the four macro bars at 0 g and «Di solito» not first
-   (ATT-161's tile): round 2, with the box. **Left:** FD-01's
+   (ATT-167's tile): round 2, with the box. **Left:** FD-01's
    box and the split packs' script with Q-118.
    *30 Nov night:* the split packs' script built (Q-99 (a)): `joinPack` in `core/food/edit.ts`
    (tested), `fill:foods` steps `joinPacks` and `packSizes`; data

@@ -9,6 +9,12 @@ import type { Db } from "../db/db";
 import { user } from "../db/schema";
 import { ownerFromVerifiedSession, type Owner } from "./owner";
 
+/** Every account, for a job that must find its person without writing an email in a public log. */
+export async function ownersForLocalScript(db: Db): Promise<Owner[]> {
+  const rows = await db.select({ id: user.id }).from(user);
+  return rows.map((r) => ownerFromVerifiedSession(r.id));
+}
+
 export async function ownerByEmailForLocalScript(
   db: Db,
   email: string,

@@ -21,12 +21,12 @@ now; the spec's 84 «formato» are renamed when this delta is merged (task 6).
   meal's lines, a brand's packs, and the gym's row of exercises when its change comes
   (W-34). [his §8; Q-130 (a), Q-131 (a)] Kit: ◐ `AddTile` on Today (an empty time, the dock open,
   a meal's lines; 3 Dec); the Library's head is the same `ListHead`, the add drawn in its look (Q-274 (a)); a brand's packs and the gym still to swap.
-- **ATT-161** | OBJ-22 | presa a dosi, la dose e il suo nome («1 capsula · 7,2 g», «3,4 g») |
+- **ATT-167** | OBJ-22 | presa a dosi, la dose e il suo nome («1 capsula · 7,2 g», «3,4 g») |
   food.intake, food.dose, food.doseName | done, amount | yes/no, name | word | 0 | — | ◐ |
   FD-64, his «yc» on Q-132 (a) and Q-145 (a) — a tile on the ingredient's box: the mark,
   proposed on by a compound; the dose is its «Di solito» (PAT-107), one number, not two;
   a marked ingredient is listed in Intakes.
-- **ATT-162** | OBJ-22, OBJ-25, OBJ-27, OBJ-28, OBJ-29 | preferito | settings.dock | done |
+- **ATT-168** | OBJ-22, OBJ-25, OBJ-27, OBJ-28, OBJ-29 | preferito | settings.dock | done |
   yes/no | word | 0 | — | ○ | his W-24, «yc» on Q-135 (a) — one mark, set by the hold as
   every action (PAT-13); it is what is pinned in the dock (PAT-99).
 - **ACT-50** | OBJ-22 | preferito | held, as every action of the thing (PAT-13): «Preferito ·
@@ -58,7 +58,7 @@ now; the spec's 84 «formato» are renamed when this delta is merged (task 6).
   and a route are in place; a meal and an intake still open `/aggiungi/*`.
 - **PAT-99** (patterns.md §6, Z3; ACT-08, ACT-51) **The dock is the add, shut** (Q-131 (a),
   VIS-70): one strip stuck above the bar on Today. Shut, its chips are the first results
-  of the add (PAT-109) for now: his preferiti (PAT-42, ATT-162) in his order, then the
+  of the add (PAT-109) for now: his preferiti (PAT-42, ATT-168) in his order, then the
   rank «Adesso»; any thing can be a chip — an intake, a meal, a route, a routine,
   the steps, the water. Every chip says its amount («Creatina 3,4 g», «Porridge × 1»,
   «Acqua 250 ml», «Passi +500»); one tap logs (PAT-60), held the amount is a field and
@@ -82,13 +82,13 @@ now; the spec's 84 «formato» are renamed when this delta is merged (task 6).
   preferiti first, then what he logs at this hour (± 90 min), then use (MOD-51; the
   replay of 29 Nov: the saved meal he picked in the first 8 77 %, proposal §2). Adesso
   has no way to turn. Kit `SortChips` ✓ (a key more).
-- **FD-64** (domains/food.md §7, Z5; OBJ-02, OBJ-22, ATT-13, ATT-63, ATT-161) **An
+- **FD-64** (domains/food.md §7, Z5; OBJ-02, OBJ-22, ATT-13, ATT-63, ATT-167) **An
   intake is an ingredient taken at its dose** (Q-132 (a); his W-27 «spero non siano
   pasti registrati… ripensato da capo»): one family «what you take in» — ingredients ×
   amounts at an hour; a meal has several lines, a ruolo, a score; an intake one
   ingredient at its dose, no ruolo, no score, judged by what it carries (FD-62, FD-63,
   FD-65); the water keeps its type for the ml (FD-73). An ingredient is taken by doses
-  when it bears the mark «presa a dosi» (ATT-161; Q-145 (a), 30 Nov: a «Di solito» alone
+  when it bears the mark «presa a dosi» (ATT-167; Q-145 (a), 30 Nov: a «Di solito» alone
   never makes one — Walnuts), proposed on when it carries a compound of FD-65, always
   editable; the kcal rule (≤ 4/100) no longer names one. Its dose is its «Di solito»
   (PAT-107), else his usual (MOD-51). One
@@ -116,7 +116,7 @@ now; the spec's 84 «formato» are renamed when this delta is merged (task 6).
 - **OBJ-24** | pack | a package of a brand: size, price, €/kg, barcode — a tile in the
   ingredient's one box | object | intake | format | ✓ | FD-01, FD-03, Q-134 (a); 2 split
   in two (Macinato di suino › Lidl, Doppio concentrato › Campo Largo)
-- **OBJ-26** | assunzione salvata | an ingredient marked «presa a dosi» (ATT-161); no meal
+- **OBJ-26** | assunzione salvata | an ingredient marked «presa a dosi» (ATT-167); no meal
   saved stands for it | object | intake | intake_item | ◐ | FD-64, Q-132 (a), Q-145 (a)
 - **ACT-01** | OBJ-01 | log | the add tile at its hour on the rail, or the dock; a pick is
   on the rail with its box open (PAT-60) | Q-129 (a)

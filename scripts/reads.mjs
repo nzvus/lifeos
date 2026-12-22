@@ -497,6 +497,7 @@ const HELPERS = {
   outboxCount: ["W", "the unsent count; device.ts:251, outbox.ts:126"],
   ownLines: ["W", "a recipe's own lines; food/preset.ts:34, recipes.ts:417, :489"],
   ownerByEmailForLocalScript: ["N", "an owner by email; five scripts/*.ts"],
+  ownersForLocalScript: ["N", "every owner; scripts/merge-exercises.ts in its GitHub job"],
   ownerRows: [
     "N",
     "every row of the owner, the sync's load; sync/load.ts:54, outbox.ts:127",

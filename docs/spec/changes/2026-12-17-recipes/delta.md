@@ -1,16 +1,30 @@
 # Delta — 2026-12-17-recipes
 
-**Drafts only, for option (b) of Q-565**: nothing here is merged before his pick; under (a) only
-the last row stays, under (c) the rows are rewritten. New IDs take the next free number when the
-delta is made final.
+**Final for option (b)** (22 Dec, W-159 slice 0): Q-565 (b), Q-566 (a), Q-567 (a), Q-568 (a), Q-569 (a),
+answered 18 Dec; Q-629 (a), Q-630 (a), answered 22 Dec. Merged into the spec when the change is applied,
+each row with the slice that builds it (`tasks.md`). No table, no column, no migration
+(`archive/2026-12-22-studies/variants.md`).
 
 ## ADDED
 
-- **«new OBJ ricetta»** (`orca/objects.md`; Z4, OBJ-25): one way of making a saved meal — its own
-  name, its own lines. WHEN a saved meal has one ricetta THEN its box, its row and its log are as
-  today. WHEN it has more THEN its box shows them as one row of choices and a voce names the one
-  it came from.
-- **`product.md` §3, a word** (Z1; Q-566): «ricetta» — «un modo di fare un pasto salvato».
+- **OBJ-88** (`orca/objects.md`; Z4, OBJ-25; MOD-21) | ricetta | one way of making a saved meal: its own
+  name, its own whole lines | part (of OBJ-25) | intake | its own catalog key, `parent_id` = the dish | ○ |
+  Q-565 (b). The dish's row keeps its lines as its **first way**; each further ricetta is a child row, so no
+  row of today moves. WHEN a saved meal has one way THEN its box, its row and its log are as today. WHEN it
+  has more THEN its box lists them, down (W-214, a round he sees first), and a voce's `item_id` names the
+  way it came from. How far two ricette differ is never imposed (amounts, one food, or all).
+- **ATT-169** (`orca/attributes.md`; OBJ-25) | ricette | its ways, the first one included | name |
+  Q-565 (b); the look waits for the round.
+- **`product.md` §3, a word** (Z1; Q-566 (a)): «ricetta» — «un modo di fare un pasto salvato»; the dish
+  stays «pasto salvato». «Variante» and «versione» go under «Not». A pasto's list stays «Ingredienti»,
+  a pasto inside it too (Q-630 (a)).
+- **FD-02, a sentence** (Z5; Q-567 (a)): the voto of a saved meal with more ways is their mean, weighted by
+  how often he logs each, as an ingredient reads its brands.
+- **What «Nell'Elenco» does** (Z3; `food/to-library.ts`, Q-263 (a); Q-568 (a), replaces Q-547): it asks once, two
+  tiles, «this ricetta» or «a new ricetta» of the same dish; a meal held inside is let go only in the one
+  saved. Drawn as photos first.
+- **«È una ricetta di…»** (PAT-43's move, as «È una marca di…»; Q-569 (a)): he joins his meals one at a
+  time from the box; one «Annulla» puts everything back. No job writes his data.
 
 ## MODIFIED
 
@@ -20,10 +34,15 @@ delta is made final.
   from the saved meal above it.
 - **MOD-01** (model.md; Z2, OBJ-25): the `variants` slot, declared only since 15 Dec, goes: the
   ricetta is a level.
-- **PAT-103** (patterns.md; Z3, ATT-147): «+ figlio» and its copy name go (W-159): a meal is put
-  inside another from the lines' one search; the «Genitori» and «Figli» rows stay as what holds
-  what.
+- **PAT-103** (patterns.md; Z3, ATT-147): «+ figlio», its copy name and the offered near parent
+  (`kinAddChild`, `kinLinkNear`, `linkNear`, `nearKin`; Q-193 (a)) go (W-159): a meal is put inside
+  another from the lines' one search; the «Genitori» and «Figli» rows stay as what holds what.
 
 ## REMOVED
 
-- None. MOD-23 and ADR-0065 (a meal inside a meal) are unchanged (Z2, OBJ-25).
+- None. MOD-23's kinship by lines and ADR-0065 (a meal inside a meal) are unchanged (Z2, OBJ-25).
+
+## Not added (Q-629 (a))
+
+- No «porzione» saved with a name: a portion is the voce's × n, other amounts are a ricetta, an
+  assunzione keeps one dose. Q-383 is closed.
