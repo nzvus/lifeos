@@ -88,6 +88,19 @@ describe("W-225: what the tests share has one home", () => {
     ],
   );
   run(
+    "no-own-undo-loop",
+    [
+      "const n = await undoLoop({ db, a, b }, VERBS, verb, r, input);",
+      "for (const bad of [42, null]) await run(db, a, verb, bad);",
+      "const d = await run(db, a, verb, x); await revert(db, a, d.changes);",
+    ],
+    [
+      "for (let i = 0; i < 60; i++) { const d = await run(db, a, verb, input(r)); expect(await revert(db, a, d.changes)).toEqual({ ok: true }); }",
+      "for (const x of inputs) { const d = await run(db, a, verb, x); if (d.ok) await revert(db, a, d.changes); }",
+      "while (n--) { const d = await run(db, a, verb, x); await revert(db, a, d.changes); }",
+    ],
+  );
+  run(
     "no-test-helper-in-app",
     [
       'import { loadDay } from "@lifeos/core/day";',
@@ -96,6 +109,7 @@ describe("W-225: what the tests share has one home", () => {
     [
       'import { item } from "@lifeos/core/day/test-day";',
       'import { createTestDb } from "./test-db";',
+      'import { undoLoop } from "@lifeos/core/verbs/property";',
     ],
   );
 });

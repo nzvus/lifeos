@@ -216,6 +216,7 @@ describe("the write door (PAT-24, ADR-0070)", () => {
       const r = seeded(verb.name.length * 7919);
       const others = await tables(b);
       let moved = 0;
+      // eslint-disable-next-line lifeos/no-own-undo-loop -- its own: a throw fails it, 40 runs, the settings row made at the 20th
       for (let i = 0; i < 40; i++) {
         if (i === 20)
           await db.insert(s.settings).values({ userId: a.id, prefs: { keep: i } });
@@ -256,6 +257,7 @@ describe("the write door (PAT-24, ADR-0070)", () => {
       const r = seeded(verb.name.length * 104729);
       const others = await tables(b);
       let moved = 0;
+      // eslint-disable-next-line lifeos/no-own-undo-loop -- its own: a throw fails it, and the kept state is a serie, before every sixth run
       for (let i = 0; i < 60; i++) {
         // a state to act on: some sets saved and kept (not undone)
         if (i % 6 === 0) {
@@ -316,6 +318,7 @@ describe("the write door (PAT-24, ADR-0070)", () => {
         payload: { kcal: "2400" },
       });
       let moved = 0;
+      // eslint-disable-next-line lifeos/no-own-undo-loop -- its own: a throw fails it, and no run may drop a v1 check-in
       for (let i = 0; i < 60; i++) {
         if (i % 5 === 0)
           await db

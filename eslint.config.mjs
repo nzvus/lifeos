@@ -136,11 +136,17 @@ export default tseslint.config(
   // What the tests share has one home, and never enters the app (W-225).
   {
     files: ["{packages/core,shells/web}/src/**/*.test.{ts,tsx}"],
-    rules: { "lifeos/no-own-fake-day": "error" },
+    rules: { "lifeos/no-own-fake-day": "error", "lifeos/no-own-undo-loop": "error" },
   },
   {
     files: ["{packages/core,packages/app,shells/web}/src/**/*.{ts,tsx}"],
-    ignores: ["**/*.test.{ts,tsx}", "**/test-*.ts"],
+    ignores: [
+      "**/*.test.{ts,tsx}",
+      "**/test-*.ts",
+      // only tests import these two: random inputs and rows
+      "packages/core/src/verbs/catalog-inputs.ts",
+      "packages/core/src/read/seed.ts",
+    ],
     plugins: { lifeos: fitness },
     rules: { "lifeos/no-test-helper-in-app": "error" },
   },

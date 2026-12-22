@@ -5,8 +5,7 @@ import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { MAX, recordTimings } from "../measures/timings";
 import { MEASURE_VERBS } from "./all";
 import { run, type Verb } from "./door";
-import { ownerTables, seeded, type Seeded } from "./property";
-import { revert } from "./writer";
+import { ownerTables, seeded, undoLoop, type Seeded } from "./property";
 
 // PAT-24, Q-552 (a) (task 8 of change 2026-12-15-write-door): the waits his phone timed (OBJ-87,
 // DT-64) through the door. Each verb on 60 seeded batches over timings earlier runs kept, bad
@@ -79,30 +78,14 @@ describe("the waits timed on his phone through the door (PAT-24, Q-552 (a))", ()
     "%s: do then undo leaves every table as it was",
     async (_name, verb) => {
       const r = seeded(verb.name.length * 7919 + verb.name.charCodeAt(2));
-      const others = await tables(b);
-      let moved = 0;
-      for (let i = 0; i < 60; i++) {
-        // a state to act on: now and then a batch kept (not undone)
-        if (i % 6 === 5) await run(db, a, asVerb(verb), INPUTS[verb.name]!(r));
-        const before = await tables(a);
-        const input = INPUTS[verb.name]!(r);
-        const done = await run(db, a, asVerb(verb), input).catch(() => null);
-        if (!done?.ok) {
-          expect(await tables(a), JSON.stringify(input)).toEqual(before);
-          continue;
-        }
-        // the command, sent as JSON, is the same input once parsed (ADR-0070)
-        expect([done.command.verb, done.command.id]).toEqual([verb.name, null]);
-        expect(verb.input.parse(JSON.parse(JSON.stringify(done.command.input)))).toEqual(
-          done.command.input,
-        );
-        if (JSON.stringify(await tables(a)) !== JSON.stringify(before)) moved++;
-        expect(await revert(db, a, done.changes)).toEqual({ ok: true });
-        expect(await tables(a), JSON.stringify(input)).toEqual(before);
-      }
-      wrote[verb.name] = moved;
-      expect(moved, "runs that wrote").toBeGreaterThan(5);
-      expect(await tables(b)).toEqual(others);
+      wrote[verb.name] = await undoLoop(
+        { db, a, b },
+        MEASURE_VERBS.map(asVerb),
+        asVerb(verb),
+        r,
+        (name) => INPUTS[name]!(r),
+        { keep: () => run(db, a, asVerb(verb), INPUTS[verb.name]!(r)) },
+      );
     },
   );
 

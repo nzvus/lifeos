@@ -157,9 +157,13 @@ const testRules = {
       },
     }),
   },
+  "no-own-undo-loop": banned(
+    ":matches(ForStatement, ForOfStatement, WhileStatement):has(CallExpression[callee.name='run']):has(CallExpression[callee.name='revert'])",
+    "A verb run and undone many times, the tables as before, is `undoLoop` from core/verbs/property.ts (W-225).",
+  ),
   "no-test-helper-in-app": banned(
-    "ImportDeclaration[source.value=/(^|\\u002F)test-[a-z]+$/]",
-    "A `test-*.ts` file is for the tests only: it never enters the app (W-225).",
+    "ImportDeclaration[source.value=/(^|\\u002F)(test-[a-z]+|property)$/]",
+    "`test-*.ts` and `verbs/property.ts` are for the tests only: they never enter the app (W-225).",
   ),
 };
 
