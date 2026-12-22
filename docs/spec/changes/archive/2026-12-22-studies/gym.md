@@ -51,7 +51,7 @@ none of the 12, so «Possibili doppioni» is empty and each merge is done by han
 `loadStepKg`, `restS`: right here (the kept one is the one he tuned). (4) A scheda drops an archived esercizio
 without a word (`read.ts` 244 `name.has`): the reason option (b) of the question is not the pick.
 
-**For the build (decided; undo: `git revert`, «Ripristina»):** a script in `scripts/` like `fill-foods.ts`:
+**For the build (decided; undo: `git revert`, the script's `--undo`; corrected 22 Dec: «Ripristina» does not undo a merge):** a script in `scripts/` like `fill-foods.ts`:
 the approved pairs by name, a dry run printing `mergePreview`, then `mergeItems` per pair, after the nightly
 dump; he runs it (his data). The kept name is the one he uses. A detector by movement: step 8's choice.
 
