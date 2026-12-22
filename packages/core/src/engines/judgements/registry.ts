@@ -173,13 +173,7 @@ export const SESSION: ScoringModel = {
       why: "Its main muscle trained in each of the last 4 weeks, or his own rhythm with the exercise (the 12 weeks before) if worse.",
     },
   ],
-  sources: [
-    "Schoenfeld 2017",
-    "Helms 2016 (RIR)",
-    "ACSM 2026 (RIR, every muscle every week)",
-    "WHO 2020 (every muscle every week)",
-    "Grgic 2017",
-  ],
+  sources: ["Schoenfeld 2017", "Helms 2016 (RIR)", "ACSM 2026", "WHO 2020", "Grgic 2017"],
 };
 
 export const WEIGHING: ScoringModel = {
