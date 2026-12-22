@@ -509,6 +509,9 @@ open changes' tasks stay as their folders say.
 
 ## Done
 
+- **W-234** (to Done 22 Dec) *(the inbox, 22 Dec, a line from a fleet session on x1yoga, not his own words; whole; session 13 «Processo e test»; joins W-184)* «[from a fleet session, x1yoga] scripts/criteria.py line 252 counts property-based tests as files holding «fast-check»; lifeos writes them with seeded random input instead (32 files by a fleet count, 22 Dec), so the row reads 0. Count both or rename the row.»
+  **Built 22 Dec (ap):** the row is «property-based (seeded random input)»: a test file with `seeded(…)`, a generator of its own with a number as `seed`, or fast-check. **Seen:** the script prints 41 (32 by `seeded(…)`, 9 with their own generator, each opened by grep). `scripts/criteria.json` keeps its old row: a dated record, not today's count. Undo: `git revert`.
+
 - **Q-618** (to Done 20 Dec) *(20 Dec, run 21, the merge check's worker; the replay tool, floors.md 5; cheap, undone by git. **Rests on:** `LIFEOS/review/2026-12-20/read-door/merged/fix/run1–9` (/oggi 16 Dec saved with 0 `dim` in 2 of 9 runs, the first two after a build; 8 in the rest), 26 probe loads all 8, `packages/kit/src/PartsBand.tsx:38` (`lit` starts null, set in an effect), the same flake in acqua-local 8a; recounted by the boss: run1–9 and again1/again2 116 of 117; changes no answered Q)* **The replay sometimes saves a page before its client effects run, so a mark like `dim` goes missing and a page looks changed when it is not. Make the replay wait?**
   - (a) **recommended:** yes — `replay.mjs` waits for `main` to be hydrated and two frames before saving (~0,1 s a page); first an A/B of about 10 runs on one build, kept only if it ends the flake and changes no other page. Undo: `git revert`.
   - (b) no — a page apart only by a client mark is replayed again, the second run settles it (the rule now in autopilot step 3).
