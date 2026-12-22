@@ -165,8 +165,8 @@ export const training = {
     dropped: (name: string) => "Tolto · " + name,
     taken: (name: string) => "Serie tolta · " + name,
     drop: "Togli",
-    removeShort: "Elimina",
     heldRow: "Cosa fare dell'esercizio",
+    heldHead: "Cosa fare della sessione",
     swapped: (a: string, b: string) => a + " → " + b,
     context: {
       slept: "sonno",

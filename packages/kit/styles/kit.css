@@ -13784,6 +13784,23 @@ button.k-ring-sq > .k-num {
   font-weight: 600;
   white-space: nowrap;
 }
+/* the name of a thing with verbs is held (Q-581 (a)): a key, in the same look */
+button.k-livename {
+  border: 0;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* held: ringed as a held chip is; a long name shortens before its verbs do */
+.k-livehead.held > .k-livename {
+  flex: 0 1 auto;
+  min-width: var(--touch);
+  box-shadow: inset 0 0 0 var(--ring) var(--ink);
+}
+.k-livehead.held > .k-livename > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 /* the «+»'s add in the live screen: its own height, its results scrolling inside (W-117) */
 .k-liveadd {
   flex: 0 1 auto;
@@ -14691,11 +14708,12 @@ button.k-ring-sq > .k-num {
   color: var(--jc, var(--ink));
 }
 /* the live screen is the whole screen, the phone's own bars aside (round K, photos at 360 × 649):
-   head, row and card over the foot, the card taking what is left */
+   head, row and card over the foot, the card taking what is left. Over the page, under what is
+   drawn on <body>: the toast (4) with its «Annulla», the sheet (5) that asks (W-217) */
 .k-page.k-liverun {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: 3;
   gap: 6px;
   padding: calc(8px + var(--safe-top, 0px)) var(--sp-4) calc(8px + var(--safe-bottom));
   overflow: hidden;
