@@ -76,7 +76,7 @@ const anEntryInput = (r: Seeded, p: Pool) => {
     ...(kind === "meal" && r.next() < 0.7
       ? { lines: [line(r, p), line(r, p)].slice(0, r.int(0, 2)) }
       : {}),
-    ...(r.next() < 0.3 ? { itemId: aFood(r, p) } : {}),
+    ...(r.next() < 0.3 ? { itemId: r.pick([aFood(r, p), null]) } : {}),
     ...(r.next() < 0.2 ? { confidence: "0.6" } : {}),
   };
 };
@@ -92,7 +92,8 @@ const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
     };
   },
   setEntryStatus: (r, p) => ({
-    id: anEntry(r, p),
+    // half of them a water: one of his keeps its planned time (W-235)
+    id: r.next() < 0.5 ? anEntry(r, p, ["water"]) : anEntry(r, p),
     status: r.pick(["planned", "done", "skipped"] as const),
     ...(r.next() < 0.6 ? { tick: { at: iso(r), today: TODAY } } : {}),
   }),
@@ -229,7 +230,21 @@ describe("a voce through the door (PAT-24, ADR-0070)", () => {
           .values(values.map((v) => ({ userId: o.id, entryId: row!.id, ...v })));
       return row!.id;
     };
-    const lineOf = async (entryId: string, i: number, itemId: string | null) => {
+    const child = async (catalog: string, name: string, parentId: string) => {
+      const [row] = await db
+        .insert(s.catalogItems)
+        .values({ userId: o.id, catalog, name, parentId })
+        .returning({ id: s.catalogItems.id });
+      return row!.id;
+    };
+    const product = await child("product", "Scotti", foods[0]!.id);
+    const pack = await child("format", "1 kg", product);
+    const lineOf = async (
+      entryId: string,
+      i: number,
+      itemId: string | null,
+      of: { productId?: string; formatId?: string } = {},
+    ) => {
       const [l] = await db
         .insert(s.entryLines)
         .values({
@@ -237,7 +252,8 @@ describe("a voce through the door (PAT-24, ADR-0070)", () => {
           entryId,
           position: i,
           itemId,
-          productId: null,
+          productId: of.productId ?? null,
+          formatId: of.formatId ?? null,
           name: "x",
           quantity: "100",
           unit: "g",
@@ -250,17 +266,40 @@ describe("a voce through the door (PAT-24, ADR-0070)", () => {
     };
     const t = (min: number) => new Date(T0 + min * 60_000);
     const meal = await entry(
-      { kind: "meal", day: TODAY, status: "done", startAt: t(0) },
-      [{ field: "role", text: "lunch" }],
+      {
+        kind: "meal",
+        day: TODAY,
+        status: "done",
+        startAt: t(0),
+        note: "a note",
+        itemId: foods[2]!.id,
+      },
+      [
+        { field: "role", text: "lunch" },
+        { field: "servings", num: "2" },
+      ],
     );
-    await lineOf(meal, 0, foods[0]!.id);
+    await lineOf(meal, 0, foods[0]!.id, { productId: product, formatId: pack });
     await lineOf(meal, 1, foods[1]!.id);
     const estimate = await entry(
-      { kind: "meal", day: TODAY, status: "done", startAt: t(60), confidence: "0.6" },
+      {
+        kind: "meal",
+        day: TODAY,
+        status: "done",
+        startAt: t(60),
+        confidence: "0.6",
+        itemId: foods[1]!.id,
+      },
       [],
     );
     await lineOf(estimate, 0, null);
-    await entry({ kind: "intake", day: TODAY, status: "planned", startAt: t(120) });
+    await entry({
+      kind: "intake",
+      day: TODAY,
+      status: "planned",
+      startAt: t(120),
+      itemId: foods[2]!.id,
+    });
     await entry({ kind: "water", day: TODAY, status: "planned", startAt: t(30) }, [
       { field: "ml", num: "500" },
     ]);

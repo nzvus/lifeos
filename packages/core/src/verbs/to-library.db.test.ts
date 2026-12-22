@@ -16,6 +16,7 @@ import { toLibrary, toLibraryVerb } from "../food/to-library";
 import { LIBRARY_VERBS } from "./all";
 import { run, type Verb } from "./door";
 import { ownerTables, seeded, strayId } from "./property";
+import { expectTaken, takenIn } from "./test-deletes";
 import { revert } from "./writer";
 
 // «Nell'Elenco» (W-56, Q-263 (a); PAT-24, PAT-21; task 7b of change 2026-12-15-write-door):
@@ -184,11 +185,17 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
   it.each(CASES.map((c) => [c]))(
     "%s: do then undo leaves every table as it was",
     async (c) => {
-      const { o, ids } = await person();
+      const { o, ids, est } = await person();
+      // the saved stima holds one value more than the voce: saved over, it goes (W-235)
+      if (c === "savedEstimate")
+        await db
+          .insert(s.catalogValues)
+          .values({ userId: o.id, itemId: est, field: "fibre", num: "5" });
       const rest = Object.values(ids).filter((x) => x !== ids[c]);
       const r = seeded(c.length * 7919 + c.charCodeAt(1));
       const others = await ownerTables(db, b);
       let moved = 0;
+      const taken = new Set<string>();
       // eslint-disable-next-line lifeos/no-own-undo-loop -- its own: every run is answered, some must change nothing
       for (let i = 0; i < 60; i++) {
         // a state to act on: now and then «Nell'Elenco» on another voce of his, kept
@@ -213,10 +220,12 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
         if (!value.ok || value.did === "same") expect(changed, `${c} ${id}`).toBe(false);
         if (id !== ids[c] || STILL.includes(c)) expect(changed, `${c} ${id}`).toBe(false);
         if (changed && id === ids[c]) moved++;
+        for (const t of takenIn(done.changes)) taken.add(t);
         expect(await revert(db, o, done.changes)).toEqual({ ok: true });
         expect(await ownerTables(db, o), `${c} ${id}`).toEqual(before);
       }
       wrote[c] = moved;
+      expectTaken(`toLibrary ${c}`, taken);
       if (WRITES.includes(c)) expect(moved, "runs that wrote").toBeGreaterThan(5);
       expect(await ownerTables(db, b)).toEqual(others);
     },

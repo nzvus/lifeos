@@ -144,6 +144,9 @@ describe("the catalog things through the door (PAT-24, ADR-0070)", () => {
     await item("exercise", "Stacco", true);
     await db.insert(s.catalogValues).values([
       { userId: o.id, itemId: bench, field: "restS", num: "120" },
+      { userId: o.id, itemId: bench, field: "setupS", num: "20" },
+      { userId: o.id, itemId: squat, field: "restS", num: "150" },
+      { userId: o.id, itemId: squat, field: "setupS", num: "30" },
       { userId: o.id, itemId: bench, field: "sides", text: "both" },
     ]);
     const push = await item("routine", "Push");
@@ -198,6 +201,8 @@ describe("the catalog things through the door (PAT-24, ADR-0070)", () => {
     await session(push, [squat, curl, bench, squat]);
     await session(push, []);
     await session(null, [curl]);
+    // fewer exercises than its routine has: saved over it, one goes
+    await session(push, [bench]);
     await db.insert(s.kinds).values({
       userId: o.id,
       key: "mal_di_testa",

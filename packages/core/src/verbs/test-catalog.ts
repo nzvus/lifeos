@@ -12,7 +12,7 @@ import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { CATALOG_VERBS } from "./all";
 import { run, type Verb } from "./door";
-import { DAYS, INPUTS, type Item, type Pool } from "./catalog-inputs";
+import { DAYS, FIELDS, INPUTS, type Item, type Pool } from "./catalog-inputs";
 import { ownerTables, seeded, undoLoop } from "./property";
 
 // PAT-24, PAT-21 on the food catalog (task 6a of change 2026-12-15-write-door): a food, a
@@ -81,7 +81,7 @@ export function catalogSlice(n: number) {
         catalog: string,
         name: string,
         parentId: string | null = null,
-        values: { field: string; num?: string; text?: string }[] = [],
+        values: { field: string; num?: string; text?: string; bool?: boolean }[] = [],
       ) => {
         const [row] = await db
           .insert(s.catalogItems)
@@ -101,7 +101,11 @@ export function catalogSlice(n: number) {
       const rice = await item("food", "Riso", null, per100);
       const milk = await item("food", "Latte", null, [
         { field: "unit", text: "ml" },
-        { field: "kcal", num: "64" },
+        // what the verbs clear, stored (W-235)
+        { field: "intake", bool: true },
+        { field: "dose", num: "2" },
+        { field: "doseName", text: "bicchiere" },
+        ...FIELDS.map((field) => ({ field, num: "3" })),
       ]);
       const wholeMilk = await item("food", "Latte intero", null, [
         { field: "kcal", num: "66" },
@@ -128,6 +132,18 @@ export function catalogSlice(n: number) {
         unit: "g",
         source: "receipt",
       });
+      // his own price of the day, which «0» takes out (W-235)
+      await db.insert(s.priceObservations).values(
+        DAYS.map((day) => ({
+          userId: o.id,
+          formatId: litre,
+          day,
+          cents: 139,
+          packageQty: "1000",
+          unit: "g",
+          source: "manual" as const,
+        })),
+      );
       // a day's meal naming the brand and the pack, and one naming the food to be a brand
       const [meal] = await db
         .insert(s.entries)

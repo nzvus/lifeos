@@ -214,7 +214,12 @@ describe("a voce's other storages through the door (PAT-24, ADR-0070)", () => {
           startAt: t(start),
           endAt: end === undefined ? null : t(end),
         },
-        end === undefined ? [] : [{ field: "durationMin", num: String(end - start) }],
+        [
+          { field: "readiness", num: "3" },
+          ...(end === undefined
+            ? []
+            : [{ field: "durationMin", num: String(end - start) }]),
+        ],
       );
       const kids: string[] = [];
       for (const [i, ex] of exercises.entries())
@@ -227,7 +232,10 @@ describe("a voce's other storages through the door (PAT-24, ADR-0070)", () => {
               parentId: id,
               itemId: ex,
             },
-            [{ field: "position", num: String(i) }],
+            [
+              { field: "position", num: String(i) },
+              { field: "sets", num: "4" },
+            ],
           ),
         );
       return { id, kids };
@@ -247,13 +255,20 @@ describe("a voce's other storages through the door (PAT-24, ADR-0070)", () => {
       .update(s.entries)
       .set({ deletedAt: t(-1400) })
       .where(and(eq(s.entries.id, done.kids[1]!)));
-    const movement = await entry({ kind: "movement", day: TODAY, status: "done" });
+    const movement = await entry({
+      kind: "movement",
+      day: TODAY,
+      status: "done",
+      startAt: t(0),
+      note: "a note",
+    });
     await db.insert(s.moneyMovements).values({
       userId: o.id,
       entryId: movement,
       amountCents: -500,
       categoryId: categories[0]!,
       shop: "Bar",
+      method: "cash",
     });
     await entry({ kind: "purchase", day: TODAY, status: "done", itemId: foods[0]! }, [
       { field: "quantity", num: "1000" },
