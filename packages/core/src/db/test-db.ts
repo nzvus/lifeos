@@ -84,13 +84,18 @@ const ARRAYS = new Set([
 /**
  * PGlite copies its whole table of parsers on every statement: 347, all but about 20 for the
  * array of each type and table there is, a quarter of the property tests' time (W-215). The
- * ones no answer uses stay in the table but leave the copy: such an array read here would
- * come as text on the plain side only, and `verify` throws.
+ * ones no answer uses move to the table's prototype: found when asked for, never copied nor
+ * walked (hidden in place, each copy still walked them). Such an array read here would come
+ * as text on the plain side only, and `verify` throws.
  */
 function lean(client: PGlite): void {
-  for (const oid of Object.keys(client.parsers))
-    if (!(oid in types.parsers) && !ARRAYS.has(Number(oid)))
-      Object.defineProperty(client.parsers, oid, { enumerable: false });
+  const rare: typeof client.parsers = {};
+  for (const oid of Object.keys(client.parsers).map(Number))
+    if (!(oid in types.parsers) && !ARRAYS.has(oid)) {
+      rare[oid] = client.parsers[oid]!;
+      delete client.parsers[oid];
+    }
+  Object.setPrototypeOf(client.parsers, rare);
 }
 
 /**

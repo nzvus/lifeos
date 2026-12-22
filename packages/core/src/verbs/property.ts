@@ -74,9 +74,13 @@ export async function undoLoop(
   };
   const others = await ownerTables(db, b);
   let moved = 0;
+  // what the last run was seen to leave: read again only once a kept verb moved it (W-215)
+  let before = await ownerTables(db, a);
   for (let i = 0; i < 60; i++) {
-    if (i % 6 === 5) await (opts.keep ?? keep)();
-    const before = await ownerTables(db, a);
+    if (i % 6 === 5) {
+      await (opts.keep ?? keep)();
+      before = await ownerTables(db, a);
+    }
     const given = input(verb.name);
     const said = `${verb.name} ${JSON.stringify(given)}`;
     const done = await run(db, a, verb, given).catch(() => null);
