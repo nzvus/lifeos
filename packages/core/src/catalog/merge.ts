@@ -90,6 +90,8 @@ export async function mergeItems(
   return call(db, owner, mergeItemsVerb, { keepId, goneId, at: new Date() });
 }
 
+type Item = { id: string; name: string };
+
 /** «Unisci» through the verb's Writer (`makeBrandOf` ends with it); `at` stamps the one gone. */
 export async function mergeIn(
   w: Writer,
@@ -97,14 +99,12 @@ export async function mergeIn(
   goneId: string,
   at: Date,
 ): Promise<MergeResult> {
-  const db = w.db;
-  const owner = w.owner;
-  const both = await db
+  const both = await w.db
     .select()
     .from(catalogItems)
     .where(
       and(
-        ownedBy(catalogItems, owner),
+        ownedBy(catalogItems, w.owner),
         isNull(catalogItems.deletedAt),
         isNull(catalogItems.archivedAt),
         sql`${catalogItems.id} in (${keepId}, ${goneId})`,
@@ -113,51 +113,82 @@ export async function mergeIn(
   const keep = both.find((i) => i.id === keepId);
   const gone = both.find((i) => i.id === goneId);
   if (!keep || !gone || keep.catalog !== gone.catalog) return null;
+  return fold(w, keep, gone, at);
+}
+
+/**
+ * Which of two children of one name stays: the live one, so what he uses stays live, whichever
+ * parent it hung from; of two archived, the one not already merged into another (that one is a
+ * name left behind, out of «Disusati»: `archived.ts`); else the kept parent's.
+ */
+function staying(kept: Child, other: Child): [Child, Child] {
+  const rank = (c: Child) => (!c.archived ? 0 : !c.merged ? 1 : 2);
+  return rank(other) < rank(kept) ? [other, kept] : [kept, other];
+}
+type Child = Item & { archived: boolean; merged: boolean };
+
+/** `gone` into `keep`, two items of one owner and catalog, live or archived. */
+async function fold(
+  w: Writer,
+  keep: Item,
+  gone: Item,
+  at: Date,
+): Promise<NonNullable<MergeResult>> {
+  const db = w.db;
+  const owner = w.owner;
+  const keepId = keep.id;
+  const goneId = gone.id;
 
   // Children both have with the same name (the brand «Mutti» under both foods, the
   // «500 g» under both brands) are one thing too: folded first, deepest first, or
   // moving the other's children would give a parent two of the same name (3 Nov,
-  // «Possibili doppioni» failed on catalog_items_live_name_uq).
+  // «Possibili doppioni» failed on catalog_items_live_name_uq). The archived too: the index
+  // counts every child not deleted, and compares names by the database's `lower` (W-246).
+  const outer = sql.raw('"catalog_items"."id"');
   const kids = await db
     .select({
       id: catalogItems.id,
       name: catalogItems.name,
       catalog: catalogItems.catalog,
       parentId: catalogItems.parentId,
+      key: sql<string>`lower(${catalogItems.name})`,
+      archived: sql<boolean>`${catalogItems.archivedAt} is not null`,
+      merged: sql<boolean>`exists (select 1 from ${catalogValues}
+        where ${catalogValues.userId} = ${owner.id} and ${catalogValues.itemId} = ${outer}
+          and ${catalogValues.field} = ${MERGED_INTO})`,
     })
     .from(catalogItems)
     .where(
       and(
         ownedBy(catalogItems, owner),
         isNull(catalogItems.deletedAt),
-        isNull(catalogItems.archivedAt),
         sql`${catalogItems.parentId} in (${keepId}, ${goneId})`,
       ),
     );
   for (const g of kids.filter((k) => k.parentId === goneId)) {
     const twin = kids.find(
-      (k) =>
-        k.parentId === keepId &&
-        k.catalog === g.catalog &&
-        k.name.toLowerCase() === g.name.toLowerCase(),
+      (k) => k.parentId === keepId && k.catalog === g.catalog && k.key === g.key,
     );
     if (!twin) continue;
-    await mergeIn(w, twin.id, g.id, at);
+    const [stays, goes] = staying(twin, g);
+    await fold(w, stays, goes, at);
     // Fully merged: out of the live names, so the parent's move below finds no clash.
-    await w.change(catalogItems, eq(catalogItems.id, g.id), { deletedAt: at });
+    await w.change(catalogItems, eq(catalogItems.id, goes.id), { deletedAt: at });
   }
 
-  // What points at it as a brand or a format: logged lines, prices, saved meals' brand.
+  // What points at it as a brand or a format: logged lines, prices, saved meals' brand
+  // and pack (an id is one or the other).
   await w.change(entryLines, eq(entryLines.productId, goneId), { productId: keepId });
   await w.change(entryLines, eq(entryLines.formatId, goneId), { formatId: keepId });
   await w.change(priceObservations, eq(priceObservations.formatId, goneId), {
     formatId: keepId,
   });
+  const isBrand = sql`${catalogParts.defaults}->>'preferredProduct' = ${goneId}`;
   await w.change(
     catalogParts,
-    sql`${catalogParts.defaults}->>'preferredProduct' = ${goneId}`,
+    sql`(${isBrand} or ${catalogParts.defaults}->>'preferredFormat' = ${goneId})`,
     {
-      defaults: sql`jsonb_set(${catalogParts.defaults}, '{preferredProduct}', ${JSON.stringify(keepId)}::jsonb)`,
+      defaults: sql`jsonb_set(${catalogParts.defaults}, array[case when ${isBrand} then 'preferredProduct' else 'preferredFormat' end], ${JSON.stringify(keepId)}::jsonb)`,
     } as never,
   );
 
