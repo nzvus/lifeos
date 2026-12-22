@@ -251,6 +251,8 @@ Closed entries of `BACKLOG.md` older than 7 days, word for word, newest on top (
 
 ## History of open items
 - From Later, W-180 (his 12 Dec night, chat, two messages; …, moved 2026-12-22:
+  **Built 22 Dec, the numbers (Q-635 (a)):** `score()` gives given and lost, `judgements/cuts.ts` cuts each criterion by its parts (19 of 28, 9 say why whole); written points add up; varietà, valore and porzione are drawn whole on a pasto. Checked: 2 990 voti on the export of 22 Dec, main against the branch, every field: 0 different but those three splits gone (`~/Projects/LIFEOS/review/2026-12-22/w180/compare.txt`, x1yoga). Undo: `git revert` of its commit, `standInShares` back.
+- From Later, W-180 (his 12 Dec night, chat, two messages; …, moved 2026-12-22:
   **Sweep 13 Dec — stays:** step 5: the read door answers a value and its parts, the previsti apart.
 - From Ready, W-162 (his 11 Dec, chat, with his yc …, moved 2026-12-22:
   **Sweep 13 Dec — stays:** step 3 (a value judged on a standard: a band) and step 8; its three owed questions there.
