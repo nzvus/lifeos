@@ -223,7 +223,7 @@ tasks.md 3b, 3c, 3e and 5g, on his 18 Dec export):**
 | `readRoleKcal` | 3.5–3.7× the bytes (3b) | his choice — Q-606 (a) |
 | `readCreatineDoses` | 1.95–2.06× the bytes (3b) | his choice — Q-606 (a) |
 | `readRoutineSessions` | 3.19× the bytes (3c) | his choice — Q-606 (a) |
-| `readPreSessionUses` | 208.7× the bytes, though 21.7 ms faster (3e) | his choice — Q-606 (a); and open: its own SQL, slow at 25 ms, the cut keeps its 218 B |
+| `readPreSessionUses` | 208.7× the bytes, though 21.7 ms faster (3e) | the door: his choice — Q-606 (a). Its own SQL (5h): none in rows read — argued from P1 a meal counts by its own row and its day's sessions, so each of the 393 is read at least once; the join read 21.401, now 393, once each; the same 218 B, 12.55 → 1.7 ms on a copy with no statistics, 1.08 → 1.2 with them |
 | `readIntakeDays` | +0.31–0.53 ms (3e) | his choice — Q-607 (a) |
 | `readUses` | +1.7–2.9 ms (3b) | his choice — Q-607 (a) |
 | `readExerciseLog` | +1.7–2.1 ms on the Elenco's all-time call (3c) | his choice — Q-607 (a) |

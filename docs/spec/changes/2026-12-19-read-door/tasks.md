@@ -800,6 +800,21 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    the exercises 4); gap open — the page-wide share (s2′, held by Q-607 (a)) and the six as one door
    request. **Not seen:** Neon's ms (5 trips less on each gym-day visit through the layer, 6 plain); the page over HTTP; the gym
    page measured (its `readTrainingHistory` equal by test only).*
+   *5h built 22 Dec (an Opus worker; the floors' row `readPreSessionUses`; PAT-114, FD-51, Q-606 (a)):
+   **why the join was slow** (`EXPLAIN (ANALYZE, BUFFERS)`, a copy of his 20 Dec export): the copies
+   these measures run on were never `ANALYZE`d (`pg_stats` holds 0 columns of `entries`), so the
+   planner took 1 row for the meals (335) and read every session again for each: 335 index scans,
+   21.066 pairs thrown away, 62.634 buffers. After `ANALYZE` the same statement is a merge join, 375
+   buffers, 1 ms: the 25 ms of 3e were the copy's, not his app's as far as known (Neon's statistics
+   not seen). **Built:** one pass over his meals and sessions, each meal looking at its day's
+   sessions of the next 90 minutes by a window: no join, so no plan to guess wrong. **On his data**
+   (`LIFEOS/review/2026-12-22/read-door/pre.json`, median of 20, in turn; all time, so no day):
+   1 → 1 statement, 218 → 218 B, 12.55 → 1.7 ms with no statistics, 1.08 → 1.2 with them (+0.12, inside
+   Q-607 (a)); equal in order. **Proof:** `equal-pre-session.db.test.ts`: the old join whole, 60
+   histories × two people, the edges at 0 and 90 minutes and a microsecond past; broken in turn: red
+   11 of 11 (`breaks-pre.txt`). **Decided:** the order written (by thing, as the old grouping gave
+   it). Undo: `git revert`. **To know:** every ms of slices 3b–5g was taken on copies with no
+   statistics; the holds by Q-607 (a) were not measured again. **Not seen:** Neon's plan and ms.*
 6. [x] **decided (the rethink's «backlog through the path» 4; W-180, W-181, W-154, W-133).** The
    backlog's reads as requests, drawn nowhere (their screens are step 8's): the micros' mean over a
    period with coverage (W-181, FD-41; micros read from the cibo on each view, memory
