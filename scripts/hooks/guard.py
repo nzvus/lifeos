@@ -5,7 +5,7 @@
              blocked unless a change folder is open (PRD-41: the spec changes only through one).
   pre-push   PreToolUse Bash: a `git push` is blocked while `docs/spec/map.md` is stale or check.py has errors
              (`map.mjs --check`; new files pushed with an old map were red three times),
-             or a cheap whole-repo lint part fails: cpd, replaced, the English names, css-check
+             or a cheap whole-repo part fails: cpd, replaced, the English names, css-check, reads.mjs
              (`lint_parts`; RULES_LOG 15 Dec: #578 red on 3 Italian names).
              Also any `sed -i` substitution with no line address and no count of exactly 1
              checked before it (global P-039; 1 Dec it changed two models, `grep -c` said 2).
@@ -56,6 +56,34 @@ def read_input() -> dict:
         return json.load(sys.stdin)
     except ValueError:
         return {}
+
+
+def git_dirs(folder: Path) -> tuple[Path, Path] | None:
+    """The checkout a folder is in, and the repository it belongs to (one for all its worktrees)."""
+    p = subprocess.run(["git", "-C", str(folder), "rev-parse", "--path-format=absolute",
+                        "--show-toplevel", "--git-common-dir"], capture_output=True, text=True)
+    lines = p.stdout.splitlines()
+    return (Path(lines[0]), Path(lines[1])) if p.returncode == 0 and len(lines) == 2 else None
+
+
+def root_for(data: dict) -> Path:
+    """The checkout this call works in: the edited file's, the `git -C` or `cd` before a push, else
+    the session's folder. CLAUDE_PROJECT_DIR is the main checkout in a worktree session too, so
+    every guard looked at the wrong tree and passed (RULES_LOG 22 Dec). Another repo: ROOT stays."""
+    args = data.get("tool_input") or {}
+    at = Path(data.get("cwd") or ROOT)
+    if args.get("file_path"):
+        at = (at / args["file_path"]).parent
+    body = HEREDOC.sub("\n", args.get("command", ""))
+    push = PUSH.search(body)
+    if push:
+        for to in (re.findall(rf"{START}cd\s+({WORD})", body[:push.start()])
+                   + re.findall(rf"\s-C\s+({WORD})", push.group())):
+            at = at / Path(to.strip("'\"")).expanduser()
+    while not at.is_dir() and at != at.parent:
+        at = at.parent
+    here, main = git_dirs(at), git_dirs(ROOT)
+    return here[0] if here and main and here[1] == main[1] else ROOT
 
 
 def rel(path: str) -> str:
@@ -111,7 +139,11 @@ def pre_edit(data: dict) -> int:
 
 
 # Only a command: at a line's start or after ; & | ( — never the words in a commit message.
-PUSH = re.compile(r"(?:^|[;&|(]|\n)\s*git\s+(?:-C\s+\S+\s+)?push\b")
+# What may stand before the program (`timeout 100`, `X=1`, `then`), and git's own options before
+# `push`: `timeout 60 git push` and `git -c … push` went unseen (RULES_LOG 22 Dec, 10 pushes).
+WORD = r"""(?:[^\s'";&|]|'[^']*'|"[^"]*")+"""
+START = rf"(?:^|[;&|(]|\n)\s*(?:(?:then|do|time|nohup|env|timeout(?:\s+-[ks]\s+\S+|\s+-\S+)*\s+[\d.]+[smh]?|\w+={WORD})\s+)*"
+PUSH = re.compile(rf"{START}git\s+(?:(?:-[Cc]\s+{WORD}|--?[\w-]+(?:={WORD})?)\s+)*push\b")
 
 
 # `sed -i` starting a command; its first argument is the script
@@ -139,7 +171,7 @@ def unbounded_sed(cmd: str) -> bool:
 
 
 # `gh pr create` as a command (not inside a heredoc's text)
-PR_CREATE = re.compile(r"(?:^|[;&|(]|\n)\s*gh\s+pr\s+create\b")
+PR_CREATE = re.compile(rf"{START}gh\s+pr\s+create\b")
 
 
 def pre_push(data: dict) -> int:
@@ -279,6 +311,8 @@ LINT_PARTS = (
     ["node", "scripts/replaced.mjs"],
     ["npx", "--no-install", "tsx", "scripts/rename/left.ts", "--check"],
     ["python3", "scripts/css-check.py"],
+    # not in `npm run lint`: CI's `reads.test.mjs` runs it (2,4 s; 22 Dec, red on a new reader with no kind)
+    ["node", "scripts/reads.mjs"],
 )
 
 
@@ -416,4 +450,7 @@ if __name__ == "__main__":
     if len(sys.argv) != 2 or sys.argv[1] not in handlers:
         sys.exit(f"usage: guard.py {{{'|'.join(handlers)}}}")
     ran(CHECK)
-    sys.exit(handlers[sys.argv[1]](read_input()))
+    call = read_input()
+    ROOT = root_for(call)
+    STATE = ROOT / ".claude/hooks-state"
+    sys.exit(handlers[sys.argv[1]](call))
