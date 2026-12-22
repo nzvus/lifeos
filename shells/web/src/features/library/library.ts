@@ -46,6 +46,8 @@ export type Product = {
   values: Record<string, number>;
   /** Its score per 100 kcal, when the list is judged: which brand shows first (§130). */
   voto?: number;
+  /** The score a meal's line would have with it, by the line's preps (`brandVoti`, W-214). */
+  voti?: Record<string, number>;
   /** Its own usual quantity (PAT-107); his own value is the food's. */
   usual?: LibraryRow["usual"];
 };
@@ -490,16 +492,6 @@ const withEdible = (c: FoodChoice): Record<string, string> =>
 /** Cents per 100 g/ml → euro per kg/l. */
 export const perKg = (centsPer100: string | undefined | null): number | null =>
   centsPer100 == null || centsPer100 === "" ? null : Number(centsPer100) / 10;
-
-/**
- * Whether a brand's tile says its «€/kg» (Q-436 (a), rule 03, his W-149 (5) «il prezzo… più volte
- * su varie tile»): only when none of its packs is priced — a priced confezione says the price
- * he typed, and the «€/kg» is computed from it.
- */
-export const brandSaysPerKg = (p: {
-  perKg: number | null;
-  packs?: readonly { cents?: number | null }[];
-}): boolean => p.perKg !== null && !(p.packs ?? []).some((k) => (k.cents ?? 0) > 0);
 
 /** A food's page (V-07, first part): its values, its products, the saved meals that use it. */
 export function foodPage(

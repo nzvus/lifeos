@@ -179,6 +179,8 @@ function List({
                         {
                           id: p.id,
                           name: p.name,
+                          values: p.values,
+                          ...(p.voti ? { voti: p.voti } : {}),
                           packs: (p.packs ?? []).map((k) => ({
                             id: k.id,
                             name: k.name,
