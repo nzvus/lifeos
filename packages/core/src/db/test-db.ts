@@ -2,15 +2,25 @@
  * core/db/test-db.ts — a real, throwaway Postgres for v2's tests (as v1's
  * core/testing/test-db.ts). PGlite runs Postgres inside the test process;
  * every database gets the committed migrations (drizzle/*.sql) from
- * zero, so every `npm test` proves they apply. Migrated once per process,
- * then copied.
+ * zero, so every `npm test` proves they apply. Migrated once per run (the
+ * run's folder: test-setup.ts), then copied (W-215).
  */
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash, randomUUID } from "node:crypto";
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle, type PgliteDatabase } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
+import { inject } from "vitest";
 import { conditionalPglite, pgliteDb } from "./client";
 import type { ConditionalOptions } from "./conditional";
 import * as schema from "./schema";
@@ -18,7 +28,7 @@ import { packedStore } from "./store";
 
 export type TestDb = PgliteDatabase<typeof schema>;
 
-const templates = new Map<string, Promise<File | Blob>>();
+const templates = new Map<string, Promise<Blob>>();
 
 /** The migrations folder as it was before `before` ("0011"): a copy whose journal stops there. */
 function folderBefore(before: string): string {
@@ -33,7 +43,29 @@ function folderBefore(before: string): string {
   return dir;
 }
 
-async function migrated(before?: string): Promise<File | Blob> {
+/** Names the committed migrations by their text: one edited while vitest watches is applied. */
+function migrationsKey(): string {
+  const hash = createHash("sha256");
+  for (const f of readdirSync("drizzle", { recursive: true, encoding: "utf8" }).sort())
+    if (/\.(sql|json)$/.test(f)) hash.update(f).update(readFileSync(join("drizzle", f)));
+  return hash.digest("hex").slice(0, 16);
+}
+
+/**
+ * The migrated database, from the run's folder; the first process that needs it makes it. Two
+ * at once both make it and the second rename wins: no lock, so none waits on one that died.
+ */
+async function migrated(before?: string): Promise<Blob> {
+  const path = join(inject("templates"), `${migrationsKey()}-${before ?? "all"}.tar`);
+  if (!existsSync(path)) {
+    const mine = `${path}.${randomUUID()}`;
+    writeFileSync(mine, Buffer.from(await (await migrateFromZero(before)).arrayBuffer()));
+    renameSync(mine, path);
+  }
+  return new Blob([readFileSync(path)]);
+}
+
+async function migrateFromZero(before?: string): Promise<Blob> {
   const client = new PGlite();
   await migrate(drizzle(client, { schema }), {
     migrationsFolder: before ? folderBefore(before) : "drizzle",
