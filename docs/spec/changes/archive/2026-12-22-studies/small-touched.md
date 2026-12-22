@@ -1,5 +1,5 @@
-# Study: small · touched, one behaviour for every row of things — 22 Dec (UNFINISHED)
-Stopped by the lead before the end; nothing built. His words (whole in the inbox line «the user,
+# Study: small · touched, one behaviour for every row of things — 22 Dec (finished as a picture the same evening; the last section wins)
+Nothing built. His words (whole in the inbox line «the user,
 22 Dec about 16:50»): lists down refused; chips, the text running or symbols when small, opened
 by a touch, «quella cosa dappertutto»; the pasti's display holds the macro beside voto and kcal.
 Picture, table, scripts, markup: `LIFEOS/review/2026-12-22/small-touched/` (not in the repo).
@@ -93,8 +93,22 @@ not roll), the session's esercizi row (round 18: symbol when small), MOD-23's ki
    verbs row unchanged, compared with round 18's photos.
 4. The ricette's row, with change `2026-12-17-recipes` slice 1; the check in `e2e/layout.spec.ts`.
 
-## Question left for him (one)
-Is this the one behaviour? (a) **recommended:** yes, as the picture: the chosen one is the open
-one, in place, the row's height never changes · (b) the touched one's values on a line under
-the row instead (nothing in the row ever moves, one more line of height). **Rests on:** the 22
-rows counted, the 187 taps measured at 360, `VariantChip`'s six places; changes PAT-103, VIS-10.
+## Finished, 22 Dec evening (job C1): what changed from the text above
+Picture: `LIFEOS/review/2026-12-22/c1/` (`index.html`, `picture-360.png`, `picture-320.png`; `c1.mjs`,
+`look.css`, `st.js`). Five places on real pages, before, small, touched, each from the real page in that
+state, so the box round the row follows the touch.
+- **One content for food** (ricette, marche, an ingredient's marca): small = name (11 ch), kcal, voto, macro
+  strip; touched = the whole name and the price. The kcal is small too: the user names macro, voto and calorie
+  together (changes rule 6). It is what Oggi's own pasto row holds.
+- **A cut small name rolls**, as every line (VIS-10; «fai scorrere il testo»): rule 7's «at rest nothing runs»
+  falls. In the photos motion is off, so it shows «…».
+- **Esercizi:** the chip of today, its symbol with the kit's own mark of the tool (`Glyph` `equipment`) and its
+  sets. Two that share both keep their name: 1 pair in Push, 0 in Pull and Legs; in the unused «Core» 2 pairs.
+- **The touch:** the row slides so the chip is whole, clear of the fade, and still under the finger. Every pair
+  measured: 295 at 360 (pasti 47, marche 15, a riga's 19, session 107, scheda 107), 282 at 320 (47, 15, 17, 102,
+  101): under the finger all, height changed 0 px, letters cut 0; whole in view 295 and 274. The 8: one name
+  («Overhead cable triceps extention») wider than a scheda's row at 320 rolls there.
+- «Aggiungi un genitore» and the figli are gone from the picture.
+- **Seen, not of this job:** the Elenco sorted by kcal says 465 for a pasto whose open box says 487 (another 516
+  against 515): two reads of one number, to look at with B2.
+The question is Q-646 in the backlog.
