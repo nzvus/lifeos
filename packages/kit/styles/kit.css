@@ -11074,14 +11074,14 @@ body > .k-page {
   margin-bottom: 0;
 }
 /* the last time by a number: the dotted stroke of «the last time», then the number, faint */
-.k-docktile .was {
+:is(.k-docktile, .k-chead-line) .was {
   margin-left: 6px;
   font-family: var(--font-display);
   font-style: normal;
   font-weight: 700;
   color: color-mix(in srgb, var(--ink) 62%, transparent);
 }
-.k-docktile .was::before {
+:is(.k-docktile, .k-chead-line) .was::before {
   content: "";
   display: inline-block;
   width: 12px;
@@ -12019,6 +12019,27 @@ button.k-cubekeytile {
   /* a line lit in its colour; a switch with no line (the hours' ritmo · saldo) keeps its tile */
   background: color-mix(in srgb, var(--lc, var(--ink)) 30%, transparent);
 }
+/* the picked day's words over the mark and the name, which keep the tile's room so no tile
+   changes row (W-218, Q-580 (a)); in the line's colour, the mark's job; the first line's, the
+   longest, takes the row's free room */
+.k-chead-line.said {
+  position: relative;
+}
+.k-chead-line.l0.said {
+  flex-grow: 9;
+}
+.k-chead-line.said > :is(i, .nm) {
+  opacity: 0;
+}
+.k-chead-line > .dy {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--lc);
+  font-weight: 700;
+}
 .k-trendwins {
   display: flex;
   flex-direction: column;
@@ -12040,6 +12061,7 @@ button.k-cubekeytile {
   font: 600 11px var(--font-display);
 }
 .k-trendbox {
+  position: relative;
   min-width: 0;
   padding: 4px 6px;
   border-radius: 8px;
@@ -12050,6 +12072,16 @@ button.k-cubekeytile {
 }
 .k-trendbox > svg {
   display: block;
+}
+/* the whole chart is the day's tap */
+.k-trendpick {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
 }
 .k-trend .l0 {
   --lc: var(--muscle-back);
@@ -12105,6 +12137,12 @@ button.k-cubekeytile {
 .k-trend circle {
   fill: var(--lc);
   stroke: var(--sheet);
+}
+/* a day with no value (Q-580 (a)): the same point, hollow */
+.k-trend circle.none {
+  fill: var(--sheet);
+  stroke: var(--lc);
+  stroke-width: 1.5;
 }
 /* round 16's fault: «record» touched the last bar's number at the right; at the left the
    warm-ups stand lower */

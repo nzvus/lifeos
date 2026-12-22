@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { Trend, type TrendData } from "./Trend";
+import { gapValue, Trend, type TrendData } from "./Trend";
 
 const d: TrendData = {
   days: ["2026-09-10", "2026-10-20", "2026-11-25", "2026-11-30"],
@@ -96,5 +96,45 @@ describe("Trend — a line's target band (Q-183 (a))", () => {
   });
   it("no band asked, none drawn", () => {
     expect(renderToStaticMarkup(<Trend d={d} />)).not.toContain("band");
+  });
+});
+
+// W-218, Q-580 (a): a day with words and no value is a hollow mark in the line's gap
+describe("Trend — a day with no value that says itself (W-218, Q-580 (a))", () => {
+  const says = [{ text: "60 kg" }, { text: "14 × 25 kg" }, { text: "68 kg" }, null];
+  const gap: TrendData = {
+    ...d,
+    lines: [
+      { key: "forza", name: "Forza", values: [60, null, 68, null], says },
+      ...d.lines.slice(1),
+    ],
+  };
+  it("stands between the values around it by time, at an end by the nearest, never a value", () => {
+    const days = ["2026-11-01", "2026-11-04", "2026-11-05", "2026-11-09"];
+    expect(gapValue(days, [60, null, 68, null], 1)).toBe(66);
+    expect(gapValue(days, [60, null, 68, null], 3)).toBe(68);
+    expect(gapValue(days, [null, null, 68, 70], 0)).toBe(68);
+    expect(gapValue(days, [null, null, null, null], 1)).toBeNull();
+  });
+  it("one hollow mark a day with words, the line still broken there, the whole chart a tap", () => {
+    const h = renderToStaticMarkup(<Trend d={gap} />);
+    expect(h.match(/<circle class="none"/g)).toHaveLength(1);
+    const strength = h.split('<g class="l0"')[1]!.split("</g>")[0]!;
+    expect(strength.match(/ d="([^"]*)"/)![1]!.match(/M/g)).toHaveLength(2);
+    expect(h).toContain("k-trendpick");
+  });
+  it("a line with no value at all: its marks on the floor", () => {
+    const h = renderToStaticMarkup(
+      <Trend
+        d={{ ...gap, lines: [{ ...gap.lines[0]!, values: [null, null, null, null] }] }}
+      />,
+    );
+    expect(h.match(/<circle class="none" cx="[\d.]+" cy="46.00"/g)).toHaveLength(3);
+    expect(h).not.toContain("NaN");
+  });
+  it("no words, nothing new: a voto not known stays a gap, no tap", () => {
+    const h = renderToStaticMarkup(<Trend d={d} />);
+    expect(h).not.toContain('class="none"');
+    expect(h).not.toContain("k-trendpick");
   });
 });
