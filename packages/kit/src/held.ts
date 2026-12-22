@@ -97,17 +97,37 @@ export function useHeld<T>(h: Held<T>): readonly T[] {
     const now = (store ??= heldStore()).told();
     if (told() !== now) tell(now);
   });
-  useEffect(() => {
-    // the page leaves (a reload, the app shut): its memory goes, so the cookie must not outlive it
-    const gone = () => tell("");
-    // shown again from the browser's own keep (back): its memory is still here
-    const back = () => tell((store ??= heldStore()).told());
-    window.addEventListener("pagehide", gone);
-    window.addEventListener("pageshow", back);
-    return () => {
-      window.removeEventListener("pagehide", gone);
-      window.removeEventListener("pageshow", back);
-    };
-  }, []);
   return list ?? NONE;
+}
+
+const tellOwn = () => tell((store ??= heldStore()).told());
+
+/** The cookie follows this page's memory: listens until the returned function is called. */
+export function watchHeld(): () => void {
+  // the page leaves (a reload, the app shut): its memory goes, so the cookie must not outlive it
+  const gone = () => tell("");
+  // in view again from another tab, which told its own lists
+  const seen = () => {
+    if (document.visibilityState === "visible") tellOwn();
+  };
+  // what a page left behind (a tab killed never says it leaves); the lists drawn told theirs
+  tellOwn();
+  window.addEventListener("pagehide", gone);
+  // shown again from the browser's own keep (back): its memory is still here
+  window.addEventListener("pageshow", tellOwn);
+  document.addEventListener("visibilitychange", seen);
+  return () => {
+    window.removeEventListener("pagehide", gone);
+    window.removeEventListener("pageshow", tellOwn);
+    document.removeEventListener("visibilitychange", seen);
+  };
+}
+
+/**
+ * Mounted once for every page, also those with no held list: he leaves Oggi by a move, then
+ * reloads a page that holds none, and only this clears the cookie (DT-62).
+ */
+export function HeldKeep(): null {
+  useEffect(watchHeld, []);
+  return null;
 }

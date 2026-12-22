@@ -6,7 +6,7 @@
  * «Valori consigliati» (back to the model's). A locked part cannot go under
  * its minimum.
  */
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { F, Glyph, InfoTile, type GlyphOf } from "@lifeos/kit";
 
 export type WeightPart = {
@@ -19,6 +19,11 @@ export type WeightPart = {
   def: number;
   locked: boolean;
   now?: number | null;
+};
+
+const onHash = (f: () => void) => {
+  window.addEventListener("hashchange", f);
+  return () => window.removeEventListener("hashchange", f);
 };
 
 export function WeightsForm({
@@ -38,13 +43,25 @@ export function WeightsForm({
   const [w, setW] = useState<Record<string, number>>(
     Object.fromEntries(parts.map((p) => [p.key, p.value])),
   );
+  // the criterion the address names: the app's move sets no `:target` (DT-62)
+  const asked = useSyncExternalStore(
+    onHash,
+    () => location.hash,
+    () => "",
+  );
   const total = Object.values(w).reduce((a, b) => a + b, 0) || 1;
   const changed = parts.some((p) => w[p.key] !== p.value);
   return (
     <form action={save} className="k-stack g3">
       {parts.map((p, i) => (
         // its own part, where a score's «?» leads (`#c-<key>`; Q-304 (a), W-51)
-        <div key={p.key} id={"c-" + p.key} className="k-field k-stack g1 k-crit">
+        <div
+          key={p.key}
+          id={"c-" + p.key}
+          className={
+            "k-field k-stack g1 k-crit" + (asked === "#c-" + p.key ? " lit" : "")
+          }
+        >
           <div className="k-line between">
             <label className="k-label k-line g1" htmlFor={"w-" + p.key}>
               <Glyph of={of} size="s" />

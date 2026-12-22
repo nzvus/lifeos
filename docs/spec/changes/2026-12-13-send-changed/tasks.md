@@ -156,6 +156,15 @@ local one (W-187), and 5 is in `core`, for both.
    (c) nothing leaves his screen; (d) floor rows: `page:/[area]/elenco`,
    `page:/oggi/andamento/come-valutiamo`, `page:/palestra` (their `since`);
    `page:/[area]/sessione/[id]` stays unmeasured: no number on his data yet.
+   *Checked again (22 Dec), three finds:* a pausa running as he leaves the gym by a move rang no
+   more (its end was cleared): kept off screen now, test `pausa-push.test.ts` with the real `sw.js`
+   (W-132; the ring on his phone not seen). Oggi by a move after a reload of a page with no held list
+   (also by the tabs since 6c) was «This page couldn’t load»: the cookie outlived the memory; one
+   `HeldKeep` in the layout clears it, and tells this tab's own lists when it is in view again. A
+   move to `#c-…` lands on its criterion (3 of 3 with a slow database) but drew no ring (a router's
+   move sets no `:target`): drawn from the address. The last two in a browser, `e2e/moves.spec.ts`.
+   Open: `useHeld` with a list not held means to load the page again, but the page drawn with an
+   empty list breaks first.
 7. [ ] Timed on his phone (Q-306 (a)); then the question on Q-497 (c).
    **7a** [x] (13 Dec, branch `timings-preview`, Q-502 (a), ADR-0067, DT-64) the app times itself:
    `features/shell/timer.ts` (a load, a move, a tap; ms and bytes; phone or computer) in

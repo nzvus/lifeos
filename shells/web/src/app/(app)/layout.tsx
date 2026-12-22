@@ -3,7 +3,7 @@
  * Pages never mount them; which addresses show them is `features/shell/nav.ts`.
  */
 import { Suspense, type ReactNode } from "react";
-import { RollText, SidewaysWheel } from "@lifeos/kit";
+import { HeldKeep, RollText, SidewaysWheel } from "@lifeos/kit";
 import { AppWords } from "@/features/shell/AppWords";
 import { AppNav } from "@/features/shell/AppNav";
 import { AppGo, AppLinks } from "@/features/shell/AppGo";
@@ -18,6 +18,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       <AppLinks className="k-shell">
         {/* every piece's «cos'è», given once to the page (Q-304 (a)), from the script (task 3) */}
         <AppWords>{children}</AppWords>
+        {/* which lists this phone holds, told on every page and forgotten with it (DT-62) */}
+        <HeldKeep />
         {/* with a mouse, the wheel moves the sideways row it starts on (W-15) */}
         <SidewaysWheel />
         {/* a line too long for its tile rolls in a loop instead of «…» (W-114, W-117) */}
