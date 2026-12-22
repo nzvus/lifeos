@@ -6,7 +6,8 @@
  */
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { Go } from "@lifeos/kit";
+import { Go, useGoLinks } from "@lifeos/kit";
+import { linkMoves } from "./current";
 import { moveStarts } from "./timer";
 
 export function AppGo({ children }: { children: ReactNode }) {
@@ -20,5 +21,24 @@ export function AppGo({ children }: { children: ReactNode }) {
     >
       {children}
     </Go>
+  );
+}
+
+/**
+ * The page's own element, where every link of the app is taken once (task 6d): a plain tap on a
+ * link to a current page (`current.ts`) is the app's move, wherever the link stands.
+ */
+export function AppLinks({
+  className,
+  children,
+}: {
+  className: string;
+  children: ReactNode;
+}) {
+  const follow = useGoLinks((to) => linkMoves(to, window.location.href));
+  return (
+    <div className={className} onClick={follow}>
+      {children}
+    </div>
   );
 }

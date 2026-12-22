@@ -96,7 +96,7 @@ local one (W-187), and 5 is in `core`, for both.
    Places: (a) `DateNav` (Oggi; also Piano's week and the old pages that use it), `Swipe`
    (`RangeNav`: Andamento's period), `PageSwipe`; **still page loads, named:** `RangeNav`'s presets and month days (Andamento, an old page:
    PRD-55), and the app's own `location.assign` (`entry-acts.ts`, `AddThings.tsx`, `DayView.tsx`,
-   `code-band.tsx`: a form's page; `SignOut`: must reload) — one move each, a later slice;
+   `code-band.tsx`: a form's page; `SignOut`: must reload) — one move each, a later slice (**6d**);
    **6c** [x] (13 Dec, branch `held-add`) the dock's tabs (`AppNav`, now inside the layout's
    `Go`): against a full load of the same page in the same build (`speed/t6b/tabs.txt`,
    `wt/.tabs.mjs`) Oggi 662,7 → 15,7 KB, Piano 24,4 → 5,9, Andamento 217,9 → 74,8, Obiettivi
@@ -114,6 +114,48 @@ local one (W-187), and 5 is in `core`, for both.
    30,9 (30,8 before); each day's text equal to a fresh load. Test citing DT-62:
    `features/add/day-bound.test.ts`. What a new day still brings: its 13 voci 94 KB and its card
    27 KB, the phone cannot know them (the bound's premise); a voce's 7 KB is W-178's to condense.
+   **6d** [x] (22 Dec, branch `ap-22-dec-moves`) the app's own moves, and every link to a current
+   page. The three left calls of `location.assign` take the move as data (`railKey`, `tapPlanned`:
+   `go`, from the kit's `useGo`; `code-band.tsx`: `useGoNew`), and one handler on the page's own
+   element (`AppLinks`, in the layout) takes a plain tap on any link whose address is a current page
+   (`features/shell/current.ts`: a day, an area's Elenco, «Come valutiamo», the gym and its start).
+   A link to the page on screen itself stays a load: it starts it over. The Elenco's list is keyed
+   by its shelf and its search, so its state starts over as by a load. In a browser on two
+   production builds, base and branch, **a seeded account, not his data** (50 cibi, 6 esercizi, 8
+   days), 360 × 649 by touch, 5 runs a move, KB unpacked as the browser counts them (gzip in
+   brackets), a cut fetch counted, the scripts in the browser's keep:
+
+   | Move | Before | After |
+   |---|---|---|
+   | Oggi, «Inizia» → the gym | 50,8 (11,9) | 21,8 (6,1) |
+   | Oggi, the tick of a planned pasto with no blocco of a kind → its page | 37,5 (10,7) | 7,8 (4,1) |
+   | Oggi, «Inizia» of the Piano → `/palestra` | 35,7 (10,5) | 12,3 (4,8) |
+   | Elenco, a barcode already his → the cibo, open | 80,5 (17,7) | 12,2 (6,2) |
+   | Oggi, an open pasto's name → the Elenco | 80,8 (18,9) | 41,9 (11,1) |
+   | Elenco, an ingrediente's tile → its box, open | 81,1 (17,9) | 47,5 (10,6) |
+   | Elenco, Ingredienti → Pasti salvati | 74,9 (16,5) | 40,2 (9,8) |
+   | Elenco, Cibo → Corpo | 85,7 (14,2) | 27,5 (7,1) |
+   | Elenco, Esercizi → Schede | 35,5 (10,2) | 8,5 (3,8) |
+   | Elenco, an esercizio's «?» → «Come valutiamo» | 59,3 (14,9) | 22,5 (7,4) |
+   | «Come valutiamo», Pasto → Sonno | 56,8 (14,9) | 19,9 (6,6) |
+
+   Each move: 1 page load before, 0 after; the page's text equal to a fresh load, 55 of 55; no page
+   error. The time from the tap to the page drawn, the two builds by turns (7 each, a PC busy with
+   other work, so a sign and not a figure): the median less in 10 of 11 («Inizia» 669 → 548 ms, the
+   Elenco's chips 1.618–1.834 → 917–1.307), the pasto's page the same within the noise (875 → 942);
+   not timed on his phone (task 7). Seen too: the gym opened by a move asks its screen lock and lets it go on
+   «back», its clock stops, a running serie and a pausa go on when he returns, «back» to Oggi says
+   «Riprendi» once a serie is logged; the same code asked twice opens again. Tests citing DT-62:
+   `entry-acts.test.ts`, `plan-tap.test.ts`, `features/shell/current.test.ts`,
+   `packages/kit/src/go.test.tsx`; the guard `lifeos/no-page-load` (`eslint/fitness.mjs`) fails on a
+   page load by script in the app's screens and the kit, but for `SignOut.tsx`, `go.tsx`, `held.ts`.
+   Places: (a) every link in the signed-in layout; **still page loads, named:** the links to old
+   pages (Profilo, `doppioni`, a cibo's · an esercizio's · a scheda's own page and forms, blocco,
+   ciclo, `/voce`, Andamento: PRD-55, each when its page is redone, a line in `current.ts`), `SignOut`
+   (must reload), a held list lost (`held.ts`: the load is the point); (b) nothing drawn changes;
+   (c) nothing leaves his screen; (d) floor rows: `page:/[area]/elenco`,
+   `page:/oggi/andamento/come-valutiamo`, `page:/palestra` (their `since`);
+   `page:/[area]/sessione/[id]` stays unmeasured: no number on his data yet.
 7. [ ] Timed on his phone (Q-306 (a)); then the question on Q-497 (c).
    **7a** [x] (13 Dec, branch `timings-preview`, Q-502 (a), ADR-0067, DT-64) the app times itself:
    `features/shell/timer.ts` (a load, a move, a tap; ms and bytes; phone or computer) in

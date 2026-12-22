@@ -23,22 +23,25 @@ type Acting = {
   details?: Details | null;
 };
 
-const go = (href: string) => () => window.location.assign(href);
-
-/** A planned's key on its rail, and what a slide to the right does (PAT-15): null when not planned. */
+/**
+ * A planned's key on its rail, and what a slide to the right does (PAT-15): null when not planned.
+ * `go`: the app's move (`useGo`, DT-62), given by the row: the gym opens with no page load.
+ */
 export function railKey(
   entry: Acting,
   status: Status,
   onIntent: (s: Status) => void,
+  go: (to: string) => void,
 ): (RailKey & { word: string }) | null {
   if (status !== "planned") return null;
-  if ((entry.running || entry.session) && entry.href) {
+  const { href } = entry;
+  if ((entry.running || entry.session) && href) {
     const word = entry.running ? "Riprendi" : "Inizia";
     return {
       mark: "play",
       word,
       label: entry.running ? "riprendi in palestra" : "inizia in palestra",
-      onClick: go(entry.href),
+      onClick: () => go(href),
     };
   }
   return {

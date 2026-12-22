@@ -173,6 +173,9 @@ export async function AreaShelves({
     const found = open ? nameOfId(lib.lists[READ[LIST[shelf]]], open) : find;
     body = (
       <HeldLibrary
+        // another list or another search is a new list: its search, sort and open box start over,
+        // as by a page load (its state begins from what came; DT-62, task 6d)
+        key={[shelf, find, open].join("|")}
         // its lists held: a save brings again only the rows changed (DT-62, task 4)
         foods={await held(lib.lists.foods)}
         meals={await held(lib.lists.meals)}

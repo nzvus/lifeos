@@ -6,7 +6,7 @@
  * added: its own box («Elimina»).
  */
 import { useCallback, useEffect, useRef, useState, type ComponentProps } from "react";
-import { BarcodeBand, TOAST_MS, type BarcodeState } from "@lifeos/kit";
+import { BarcodeBand, TOAST_MS, useGoNew, type BarcodeState } from "@lifeos/kit";
 import { food } from "@/i18n/food";
 import type { FoodView, LibraryRow } from "./library";
 import { readPhoto, useBarcodeCamera } from "./barcode-camera";
@@ -61,6 +61,7 @@ export function useCodeBand({
   code,
   field = true,
 }: CodeBandProps): { band: ComponentProps<typeof BarcodeBand>; reset: () => void } {
+  const go = useGoNew();
   const [state, setState] = useState<BarcodeState>("idle");
   const [answer, setAnswer] = useState<{ code: string; a: BarcodeAnswer } | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -123,9 +124,7 @@ export function useCodeBand({
       ? {
           label: W.open,
           onClick: () =>
-            window.location.assign(
-              "/cibo/elenco?vista=cibi&cerca=" + encodeURIComponent(a.name),
-            ),
+            go("/cibo/elenco?vista=cibi&cerca=" + encodeURIComponent(a.name)),
         }
       : a?.status === "found" && answer
         ? {
