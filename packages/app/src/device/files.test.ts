@@ -4,7 +4,9 @@
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { OpfsAhpFS } from "@electric-sql/pglite/opfs-ahp";
-import { SizedFiles } from "./files";
+import { sized } from "./files";
+
+const SizedFiles = sized(OpfsAhpFS);
 
 let asked = 0;
 /** One file of the browser's private store, in memory: what `createSyncAccessHandle` gives. */

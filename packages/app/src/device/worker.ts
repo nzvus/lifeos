@@ -12,15 +12,18 @@
  * then answers every ask `off`, lets its asks and its send end, closes the store and says `off`.
  */
 import { PGlite } from "@electric-sql/pglite";
+import { OpfsAhpFS } from "@electric-sql/pglite/opfs-ahp";
 import { drizzle } from "drizzle-orm/pglite";
 import type { Db } from "@lifeos/core/db/db";
+import { keepFor } from "@lifeos/core/db/kept";
 import * as schema from "@lifeos/core/db/schema";
 import { readHeld } from "@lifeos/core/sync/outbox";
 import { Asks, type Answered, type Ask } from "./asks";
 import type { DayAnswered, DayAsk } from "./day";
 import { Device, overHttp, type DeviceState } from "./device";
-import { SizedFiles } from "./files";
+import { sized } from "./files";
 import { holdStore } from "./hold";
+import { Memory } from "./memory";
 import { migrateDevice } from "./migrate";
 
 /** The store's folder on the origin's private files. */
@@ -107,7 +110,7 @@ async function start() {
     engineFile("pglite.data").then((r) => r.blob()),
   ]);
   const client = new PGlite({
-    fs: new SizedFiles(STORE, { initialPoolSize: 2500, maintainedPoolSize: 200 }),
+    fs: new (sized(OpfsAhpFS))(STORE, { initialPoolSize: 2500, maintainedPoolSize: 200 }),
     pgliteWasmModule,
     initdbWasmModule,
     fsBundle,
@@ -123,7 +126,9 @@ async function start() {
       kept: engine.every((f) => f.wireBytes === 0),
     },
   });
+  const memory = new Memory(client);
   const db = drizzle(client, { schema }) as unknown as Db;
+  keepFor(db, memory.tools());
   await migrateDevice(db);
   // `asks` is made just below; a load or a sync that brings rows drops the week it keeps
   let forget = () => {};
@@ -132,6 +137,8 @@ async function start() {
     took: () => forget(),
   });
   await device.open();
+  // every table is there now (the migrations', the device's own): from here on asks are remembered
+  await memory.look();
   // the phone's tables for `scripts/phone-tables.ts` (change `2026-12-19-read-door` slice 0,
   // Q-600 (a)), reached over CDP: two sends first (a sent batch's answer has the mark from before
   // it, `core/sync/batch.ts` `sync`), then what it holds as JSON; null before the first load

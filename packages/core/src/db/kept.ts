@@ -29,8 +29,10 @@ import type { Db } from "./db";
  * What keeping needs of the server: Node's md5 and compare, the reads of a handle and the list
  * of those a computation made (AsyncLocalStorage). Given by `client.ts`, which makes every
  * database of the server (`keepWith`), so this file imports no `node:` module and the device's
- * worker runs the same callers (ADR-0070, W-237 A1): there nothing is given, nothing is kept
- * and `kept` computes each time — the same value, by the argument above.
+ * worker runs the same callers (ADR-0070, W-237 A1): it gives its own for its one database
+ * (`keepFor`, `app/device/memory.ts`), where a stamp is a number, another for each answer that
+ * differs, and `md5` any text equal only for equal texts. With none given nothing is kept and
+ * `kept` computes each time — the same value, by the argument above.
  */
 export type KeepTools = {
   md5: (text: string) => string;
@@ -42,6 +44,11 @@ let tools: KeepTools | null = null;
 /** The server's tools, given once by `client.ts`. */
 export function keepWith(given: KeepTools): void {
   tools = given;
+}
+const own = new WeakMap<object, KeepTools>();
+/** One database's own tools, in place of the server's (the device's). */
+export function keepFor(db: Db, given: KeepTools): void {
+  own.set(db, given);
 }
 
 type Entry = { reads: SeenRead[]; value: unknown };
@@ -91,9 +98,9 @@ function text(v: unknown, out: string[]): void {
   }
 }
 
-const md5 = (parts: string[]) => {
-  if (!tools) throw new Error("kept: no md5 without client.ts");
-  return tools.md5(parts.join(""));
+const md5 = (parts: string[], by: KeepTools | null) => {
+  if (!by) throw new Error("kept: no md5 without client.ts");
+  return by.md5(parts.join(""));
 };
 
 /**
@@ -102,14 +109,20 @@ const md5 = (parts: string[]) => {
  * on (P3) an input is not changed after a piece first took it; `check` (under `verify`) keys
  * it again and throws when the two differ.
  */
-const keyed = new WeakMap<object, string>();
+const keyedBy = new WeakMap<KeepTools, WeakMap<object, string>>();
 
 /** The key of some arguments, null when one of them cannot be told apart by value. */
-export const keyOf = (args: unknown): string | null => keyFor(args, false);
+export const keyOf = (args: unknown): string | null => keyFor(args, false, tools);
 
 /** `keyOf`; arguments given as an object of named inputs are keyed input by input (`keyed`). */
-function keyFor(args: unknown, check: boolean): string | null {
+function keyFor(args: unknown, check: boolean, by: KeepTools | null): string | null {
   const out: string[] = [];
+  // each tools' keys apart: the same object may be an input on two databases
+  let keyed = by ? keyedBy.get(by) : undefined;
+  if (!keyed) {
+    keyed = new WeakMap();
+    if (by) keyedBy.set(by, keyed);
+  }
   try {
     const named =
       args !== null &&
@@ -128,7 +141,7 @@ function keyFor(args: unknown, check: boolean): string | null {
         if (had === undefined || check) {
           const mine: string[] = [];
           text(v, mine);
-          const now = md5(mine);
+          const now = md5(mine, by);
           if (had !== undefined && had !== now)
             throw new Error(`a kept piece's input changed after it was keyed: ${k}`);
           keyed.set(v, (had = now));
@@ -139,7 +152,7 @@ function keyFor(args: unknown, check: boolean): string | null {
     if (e instanceof Unkeyable) return null;
     throw e;
   }
-  return md5(out);
+  return md5(out, by);
 }
 
 function freeze<T>(v: T): T {
@@ -166,10 +179,11 @@ export async function kept<T>(
   /** The most values kept under this name: one per row for a piece kept row by row. */
   size = MAX,
 ): Promise<T> {
-  const reads = tools?.readsOf(db);
-  const hash = reads ? keyFor(args, reads.verify) : null;
-  if (!tools || !reads || hash === null) return compute();
-  const { seen, same } = tools;
+  const by = own.get(db) ?? tools;
+  const reads = by?.readsOf(db);
+  const hash = reads ? keyFor(args, reads.verify, by) : null;
+  if (!by || !reads || hash === null) return compute();
+  const { seen, same } = by;
   const key = `${name}|${owner.id}|${hash}`;
   let names = memories.get(reads.home);
   if (!names) memories.set(reads.home, (names = new Map()));

@@ -490,11 +490,13 @@ export async function entryRows<
       // a part's column on another part's row leaves the database as null (cheaper than JSON)
       for (const k of Object.keys(spec.for ?? {}))
         if (e[k] === null) e[k] = k === "lines" || k === "sets" ? [] : {};
+      // on copies: the rows given may be remembered and asked again (the device, W-237 A1)
       if (Array.isArray(e.sets))
-        for (const x of e.sets as SetRow[]) {
-          if ("startedAt" in x) x.startedAt = when(x.startedAt);
-          if ("endedAt" in x) x.endedAt = when(x.endedAt);
-        }
+        e.sets = (e.sets as SetRow[]).map((x) => ({
+          ...x,
+          ...("startedAt" in x ? { startedAt: when(x.startedAt) } : {}),
+          ...("endedAt" in x ? { endedAt: when(x.endedAt) } : {}),
+        }));
       return e as Narrow<K, L>;
     }),
     settings: spec.clock
