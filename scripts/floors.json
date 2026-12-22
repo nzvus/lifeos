@@ -130,6 +130,9 @@
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#newMeal": {
       "state": "unmeasured"
     },
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#wayAdd": {
+      "state": "unmeasured"
+    },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/line-foods.ts#lineFoods": {
       "state": "unmeasured"
     },
