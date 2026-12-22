@@ -20,12 +20,29 @@
  * test database) computes again at each kept answer and throws when the two differ; there the
  * kept value is frozen, so a caller that changes it throws too.
  */
-import { createHash } from "node:crypto";
-import { isDeepStrictEqual } from "node:util";
 import type { Owner } from "@lifeos/core/identity/owner";
-import { readsOf } from "./client";
-import { seen, type Seen, type SeenRead } from "./conditional";
+import type { HandleReads } from "./client";
+import type { Seen, SeenRead } from "./conditional";
 import type { Db } from "./db";
+
+/**
+ * What keeping needs of the server: Node's md5 and compare, the reads of a handle and the list
+ * of those a computation made (AsyncLocalStorage). Given by `client.ts`, which makes every
+ * database of the server (`keepWith`), so this file imports no `node:` module and the device's
+ * worker runs the same callers (ADR-0070, W-237 A1): there nothing is given, nothing is kept
+ * and `kept` computes each time — the same value, by the argument above.
+ */
+export type KeepTools = {
+  md5: (text: string) => string;
+  same: (a: unknown, b: unknown) => boolean;
+  readsOf: (db: Db) => HandleReads | null;
+  seen: { getStore: () => Seen | undefined; run: <T>(s: Seen, f: () => T) => T };
+};
+let tools: KeepTools | null = null;
+/** The server's tools, given once by `client.ts`. */
+export function keepWith(given: KeepTools): void {
+  tools = given;
+}
 
 type Entry = { reads: SeenRead[]; value: unknown };
 /** Per database, per name: each name its own room, so a piece kept per row (a food of the
@@ -74,8 +91,10 @@ function text(v: unknown, out: string[]): void {
   }
 }
 
-const md5 = (parts: string[]) =>
-  createHash("md5").update(parts.join(""), "utf8").digest("hex");
+const md5 = (parts: string[]) => {
+  if (!tools) throw new Error("kept: no md5 without client.ts");
+  return tools.md5(parts.join(""));
+};
 
 /**
  * The md5 of each named input already keyed, by the object itself: a page gives the same
@@ -147,9 +166,10 @@ export async function kept<T>(
   /** The most values kept under this name: one per row for a piece kept row by row. */
   size = MAX,
 ): Promise<T> {
-  const reads = readsOf(db);
+  const reads = tools?.readsOf(db);
   const hash = reads ? keyFor(args, reads.verify) : null;
-  if (!reads || hash === null) return compute();
+  if (!tools || !reads || hash === null) return compute();
+  const { seen, same } = tools;
   const key = `${name}|${owner.id}|${hash}`;
   let names = memories.get(reads.home);
   if (!names) memories.set(reads.home, (names = new Map()));
@@ -168,7 +188,7 @@ export async function kept<T>(
     if (current) {
       if (reads.verify) {
         const now = await seen.run({ reads: new Map(), opaque: false }, compute);
-        if (!isDeepStrictEqual(now, had.value))
+        if (!same(now, had.value))
           throw new Error(`kept value differs from the computed one: ${name}`);
       }
       memory.delete(key);

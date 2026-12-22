@@ -5,15 +5,15 @@
  * with its uses in the 28 days before today, for «Adesso» ranked on the phone (`rankNow`), and
  * its closed box's line with what one tap logs (MOD-51, PAT-107). His routines and exercises too
  * (Q-296 (a), his W-61): each the Library's row, ranked with the rest; a tap starts the session.
- * Server only.
+ * Read by the server's page and by the device (`day-load.ts`, ADR-0070): no `server-only`, no clock of
+ * its own but for a caller that hands none.
  */
 import type { Rack } from "@lifeos/core/engines/training";
-import "server-only";
 import { energyStrip, F } from "@lifeos/kit";
 import type { Db } from "@lifeos/core/db/db";
 import { kept } from "@lifeos/core/db/kept";
 import { DOCK_STEPS, DOCK_WATER } from "@lifeos/core/account/dock-row";
-import { addDays, localParts, type IsoDate } from "@lifeos/core/engines/time";
+import { addDays, localParts, logicalDay, type IsoDate } from "@lifeos/core/engines/time";
 import { readRecipeChoices } from "@lifeos/core/food/catalog";
 import {
   disusedIds,
@@ -47,7 +47,9 @@ import {
   readUses,
 } from "@lifeos/core/things";
 import { lineTotals } from "@lifeos/core/food/totals";
-import { kindRegistry, type UserKindRow } from "@lifeos/core/kinds";
+import { kindRegistry, type Kind, type UserKindRow } from "@lifeos/core/kinds";
+import { readClock, readUserKinds } from "@lifeos/core/day";
+import { offered } from "@lifeos/core/entries";
 import { tapField } from "@lifeos/core/things/uses";
 import { kindRows } from "@/features/day/entry-form";
 import { doseWords } from "@/features/day/intake-words";
@@ -55,8 +57,17 @@ import { MODE_WORDS } from "@/features/movement-words";
 import type { AddThing } from "@/features/add/things-view";
 import { foodScore } from "@/features/day/score";
 import { readExerciseJudged } from "@/features/training/session-score";
-import { addContext } from "../aggiungi/kinds";
 import { estimatesOf, linesData, mealBox, type MealRefs } from "./elenco/meal-box";
+
+/** The clock row as `readClock` answers it. */
+export type Known = Awaited<ReturnType<typeof readClock>>;
+type AddCtx = Pick<Known, "clock" | "use" | "rack"> & { kinds: Kind[]; today: IsoDate };
+
+/** The kinds the add offers him, as `aggiungi/kinds.ts` `addContext` (its server-only twin). */
+function offeredKinds(rows: readonly UserKindRow[]): Kind[] {
+  const archived = new Set(rows.filter((r) => r.archivedAt).map((r) => r.key));
+  return kindRegistry(rows).all.filter((k) => offered(k) && !archived.has(k.key));
+}
 
 /** The window «Adesso» reads (the replay of 3 Dec, proposal §12). */
 const USE_DAYS = 28;
@@ -74,10 +85,22 @@ export async function readAddThings(
   /** What the day page read to judge its lines: each food and meal judged as in the Library
    *  (Q-291 (a), round: no read of its own). */
   judge?: MealRefs,
-  /** His kinds as the page already read them (read-door 5e): not read again. */
-  userKinds?: readonly UserKindRow[],
+  /** What the page read already (read-door 5e), not read again: his kinds, the clock row; and
+   *  its moment. Missing (the Library's «+ ingrediente»): read here. */
+  had: { kinds?: readonly UserKindRow[] | undefined; known?: Known; now?: Date } = {},
 ): Promise<{ things: AddThing[]; pins: string[]; rankAt: number }> {
-  const ctx = await addContext(db, owner, day, userKinds);
+  const now = had.now ?? new Date();
+  const [known, rows] = await Promise.all([
+    had.known ?? readClock(db, owner),
+    had.kinds ?? readUserKinds(db, owner),
+  ]);
+  const ctx = {
+    kinds: offeredKinds(rows),
+    clock: known.clock,
+    today: logicalDay(now, known.clock),
+    use: known.use,
+    rack: known.rack,
+  };
   // not computed again while nothing it reads was written (DT-63): every input that is not
   // a read is named here — the day and today, his foods, the judge's refs, his pins and
   // settings; «Adesso»'s minute is the phone's (`rankAt`), outside
@@ -92,7 +115,7 @@ export async function readAddThings(
   return {
     things,
     pins: pins.map(pinKey),
-    rankAt: localParts(new Date(), ctx.clock.timeZone).minute,
+    rankAt: localParts(now, ctx.clock.timeZone).minute,
   };
 }
 
@@ -106,7 +129,7 @@ async function readThingsOf(
     /** His preferiti, as item ids: never disusati (MOD-20). */
     pins?: readonly string[];
   },
-  { kinds, clock, today, use, rack }: Awaited<ReturnType<typeof addContext>>,
+  { kinds, clock, today, use, rack }: AddCtx,
 ): Promise<AddThing[]> {
   // read to today: today's entries give a kind's newest number, never «Adesso»'s days (the replay)
   // the two costly halves are kept apart from the uses (DT-63, task 5b): an entry added today

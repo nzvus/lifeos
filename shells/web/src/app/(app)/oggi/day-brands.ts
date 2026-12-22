@@ -1,9 +1,8 @@
 /**
  * The brands and packs of the foods on a day's lines (Q-238 (a)): each line's drop-down, each
  * brand judged as its box in the Library — the same judge, per 100 kcal (Q-292 (a), PAT-111).
- * Out of `day-page.tsx` (check.py: ≤ 800 lines). Server only.
+ * Out of `day-page.tsx` (check.py: ≤ 800 lines). Read by the server's page and the device.
  */
-import "server-only";
 import type { Db } from "@lifeos/core/db/db";
 import { kept } from "@lifeos/core/db/kept";
 import { readPacks, type Pack } from "@lifeos/core/food/catalog";
