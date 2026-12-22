@@ -229,7 +229,7 @@ tasks.md 3b, 3c, 3e and 5g, on his 18 Dec export):**
 | `readExerciseLog` | +1.7–2.1 ms on the Elenco's all-time call (3c) | his choice — Q-607 (a) |
 | `readSessionKeys` | the old Piano's, outside Q-602's 20 | his choice — Q-602 (a): step 8 |
 | `readPantry` | 0 purchases in his export: nothing to measure on his data (3e) | open — Q-612 (b), decided by Claude: measured again when his purchases exist |
-| `readHistoryRows` | new in 5g, the six statements of `readTrainingHistory` read once a page | open — the six as one door request (5g's floor: bound 2, now 16) |
+| `readHistoryRows` | new in 5g; one statement of its own since 5i (6 → 1), not the door's: the door brings 2.1× its bytes and is slower | its statements: none (1, argued from P2 of the first row). 5g's reads on a gym day: open — bound 2, now 6 (the history 1, the add's 1, the exercises 4); the next cut: the exercises read once |
 
 ## Not in this change
 Any look; the score criteria's shares (W-180's study, then his question); the goals' words and the

@@ -7,7 +7,8 @@
  * Only days before `day` (the session's): a session opened later is judged
  * on what came before it. Owned by the owner.
  */
-import { and, eq, gte, inArray, isNull, lt } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, lt, sql, type Column } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import type { Db } from "../db/db";
 import { catalogValues, entries, entryValues, trainingSets } from "../db/schema";
 import { pairSides, type TimedSet } from "../engines/training";
@@ -115,14 +116,47 @@ export async function readTrainingHistory(
 }
 
 /** What a history is made of, as read once (`readHistoryRows`); `historyOf` makes it. */
-export type HistoryRows = Awaited<ReturnType<typeof readHistoryRows>>;
+export type HistoryRows = {
+  uses: { parentId: string | null; day: string }[];
+  children: {
+    id: string;
+    parentId: string | null;
+    itemId: string | null;
+    day: string;
+    createdAt: Date;
+  }[];
+  positions: { entryId: string; num: string | null }[];
+  sets: ({ entryId: string; position: number } & Omit<
+    HistorySet,
+    "startedAt" | "endedAt"
+  > & { startedAt: Date | null; endedAt: Date | null })[];
+  groups: { itemId: string; text: string | null }[];
+  parents: { id: string; itemId: string | null }[];
+};
+
+/** A done set as the statement sends it, its keys left out (fewer bytes): position, reps, load,
+ * rir, warm-up, side, seconds, start and end in ms. */
+type SetCells = [
+  number,
+  number | null,
+  string | null,
+  number | null,
+  boolean,
+  "left" | "right" | null,
+  number | null,
+  number | null,
+  number | null,
+];
 
 /**
  * The rows of these exercises' histories for every day from `from` up to `before` (excluded):
  * their done uses, each with its session and day, and those sessions' exercises, positions,
  * done sets, muscles and routines. One read for several histories of the same exercises in the
  * frame — a session's before it and with it (Q-617 (a)) — each made by `historyOf`. No
- * statement with no exercise; one when none was done in the frame.
+ * statement with no exercise, else one: a row an exercise of those sessions, carrying what
+ * hangs from it, by day, then the order added (Q-608 (a)). Its own statement, not the door's
+ * (PAT-114): the door reads a session by its own day and brings every set, 2× the bytes. It
+ * starts with `select`, or the conditional layer would not know it as a read (W-183).
  */
 export async function readHistoryRows(
   db: Db,
@@ -130,56 +164,49 @@ export async function readHistoryRows(
   exerciseIds: readonly string[],
   from: IsoDate,
   before: IsoDate,
-) {
-  const none = {
-    uses: [] as { parentId: string | null; day: string }[],
-    children: [] as {
-      id: string;
-      parentId: string | null;
-      itemId: string | null;
-      day: string;
-      createdAt: Date;
-    }[],
-    positions: [] as { entryId: string; num: string | null }[],
-    sets: [] as {
-      entryId: string;
-      position: number;
-      reps: number | null;
-      loadKg: string | null;
-      rir: number | null;
-      warmup: boolean;
-      side: "left" | "right" | null;
-      durationS: number | null;
-      startedAt: Date | null;
-      endedAt: Date | null;
-    }[],
-    groups: [] as { itemId: string; text: string | null }[],
-    parents: [] as { id: string; itemId: string | null }[],
-  };
-  if (exerciseIds.length === 0) return none;
-  const uses = await db
-    .select({ parentId: entries.parentId, day: entries.day })
-    .from(entries)
-    .where(
-      and(
-        ownedBy(entries, owner),
-        eq(entries.kind, "session_exercise"),
-        eq(entries.status, "done"),
-        isNull(entries.deletedAt),
-        inArray(entries.itemId, [...new Set(exerciseIds)]),
-        gte(entries.day, from),
-        lt(entries.day, before),
-      ),
+): Promise<HistoryRows> {
+  const wanted = [...new Set(exerciseIds)];
+  if (wanted.length === 0)
+    return { uses: [], children: [], positions: [], sets: [], groups: [], parents: [] };
+  const use = alias(entries, "use_e");
+  /** A live, done use of these exercises in the frame. */
+  const used = (e: typeof entries | typeof use) =>
+    and(
+      ownedBy(e, owner),
+      eq(e.kind, "session_exercise"),
+      eq(e.status, "done"),
+      isNull(e.deletedAt),
+      inArray(e.itemId, wanted),
+      gte(e.day, from),
+      lt(e.day, before),
     );
-  const sessionIds = [...new Set(uses.flatMap((m) => (m.parentId ? [m.parentId] : [])))];
-  if (sessionIds.length === 0) return { ...none, uses };
-  const children = await db
+  /** The row the select is on: inside a subquery a bare column is the inner table's. */
+  const own = (column: string) => sql.raw(`"entries"."${column}"`);
+  const ms = (c: Column) => sql`floor(extract(epoch from ${c}) * 1000)::bigint`;
+  const t = trainingSets;
+  const rows = await db
     .select({
       id: entries.id,
       parentId: entries.parentId,
       itemId: entries.itemId,
       day: entries.day,
       createdAt: entries.createdAt,
+      used: sql<boolean>`(${used(entries)}) is true`,
+      position: sql<string | null>`(select coalesce(${entryValues.num}, 0)::text
+        from ${entryValues} where ${entryValues.entryId} = ${own("id")}
+          and ${ownedBy(entryValues, owner)} and ${entryValues.field} = 'position')`,
+      sets: sql<
+        SetCells[] | null
+      >`(select json_agg(json_build_array(${t.position}, ${t.reps},
+          ${t.loadKg}::text, ${t.rir}, ${t.warmup}, ${t.side}, ${t.durationS},
+          ${ms(t.startedAt)}, ${ms(t.endedAt)}) order by ${t.position})
+        from ${t} where ${t.entryId} = ${own("id")} and ${ownedBy(t, owner)} and ${t.done})`,
+      muscles: sql<string | null>`(select ${catalogValues.text} from ${catalogValues}
+        where ${catalogValues.itemId} = ${own("item_id")} and ${ownedBy(catalogValues, owner)}
+          and ${catalogValues.field} = 'muscleGroups')`,
+      // its session's routine (the time chart, Q-182 (a))
+      routine: sql<string | null>`(select r.item_id from entries r
+        where r.id = ${own("parent_id")} and r.user_id = ${owner.id})`,
     })
     .from(entries)
     .where(
@@ -187,63 +214,43 @@ export async function readHistoryRows(
         ownedBy(entries, owner),
         eq(entries.kind, "session_exercise"),
         isNull(entries.deletedAt),
-        inArray(entries.parentId, sessionIds),
+        sql`${entries.parentId} = any(array(${db
+          .select({ id: use.parentId })
+          .from(use)
+          .where(used(use))}))`,
       ),
-    );
-  const childIds = children.map((c) => c.id);
-  const [positions, sets, groups, parents] = await Promise.all([
-    db
-      .select({ entryId: entryValues.entryId, num: entryValues.num })
-      .from(entryValues)
-      .where(
-        and(
-          ownedBy(entryValues, owner),
-          inArray(entryValues.entryId, childIds),
-          eq(entryValues.field, "position"),
-        ),
+    )
+    .orderBy(entries.day, entries.createdAt, entries.id);
+  const at = (v: number | null) => (v === null ? null : new Date(v));
+  const muscles = new Map(rows.map((r) => [r.itemId, r.muscles]));
+  const routines = new Map(rows.map((r) => [r.parentId, r.routine]));
+  return {
+    uses: rows.filter((r) => r.used),
+    children: rows,
+    positions: rows.flatMap((r) =>
+      r.position === null ? [] : [{ entryId: r.id, num: r.position }],
+    ),
+    sets: rows.flatMap((r) =>
+      (r.sets ?? []).map(
+        ([position, reps, loadKg, rir, warmup, side, durationS, start, end]) => ({
+          entryId: r.id,
+          position,
+          reps,
+          loadKg,
+          rir,
+          warmup,
+          side,
+          durationS,
+          startedAt: at(start),
+          endedAt: at(end),
+        }),
       ),
-    // only what a HistorySet holds: a row's ids and the other columns were half the bytes (W-183)
-    db
-      .select({
-        entryId: trainingSets.entryId,
-        position: trainingSets.position,
-        reps: trainingSets.reps,
-        loadKg: trainingSets.loadKg,
-        rir: trainingSets.rir,
-        warmup: trainingSets.warmup,
-        side: trainingSets.side,
-        durationS: trainingSets.durationS,
-        startedAt: trainingSets.startedAt,
-        endedAt: trainingSets.endedAt,
-      })
-      .from(trainingSets)
-      .where(
-        and(
-          ownedBy(trainingSets, owner),
-          inArray(trainingSets.entryId, childIds),
-          eq(trainingSets.done, true),
-        ),
-      )
-      .orderBy(trainingSets.position),
-    db
-      .select({ itemId: catalogValues.itemId, text: catalogValues.text })
-      .from(catalogValues)
-      .where(
-        and(
-          ownedBy(catalogValues, owner),
-          inArray(catalogValues.itemId, [
-            ...new Set(children.flatMap((c) => (c.itemId ? [c.itemId] : []))),
-          ]),
-          eq(catalogValues.field, "muscleGroups"),
-        ),
-      ),
-    // each session's routine (its time chart, Q-182 (a))
-    db
-      .select({ id: entries.id, itemId: entries.itemId })
-      .from(entries)
-      .where(and(ownedBy(entries, owner), inArray(entries.id, sessionIds))),
-  ]);
-  return { uses, children, positions, sets, groups, parents };
+    ),
+    groups: [...muscles].flatMap(([itemId, text]) =>
+      itemId && text !== null ? [{ itemId, text }] : [],
+    ),
+    parents: [...routines].flatMap(([id, itemId]) => (id ? [{ id, itemId }] : [])),
+  };
 }
 
 /**
