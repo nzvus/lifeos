@@ -212,8 +212,10 @@ Nothing he sees moves; each slice is proven equal on his export.
 | Lines of the read functions | no bound (floors.md 6): a count | 4.522 (F 1.654, O 1.375, C 1.223, N 270) | — | open — F 1.654 → **1.404** (20 Dec, `inventory.tsv`), the door `core/read/` 1.438 without `seed.ts`: the target «under 400» is not met; the next cut is the 13 below moving (their bodies leave) |
 | Equal to the old reads | no bound: a property (floors.md 6) — the replay byte-equal; random requests answered equal by the door and by the old body; totals = parts | — | — | each slice |
 
-**The 13 F reads current pages reach that still write their statements (step 7, 20 Dec; numbers from
-tasks.md 3b, 3c, 3e and 5g, on his 18 Dec export):**
+**The 13 F reads current pages reach that still write their statements (22 Dec, `reads.mjs`: 22 F, 9
+through the door; numbers from tasks.md 3b, 3c, 3e and 5g, on his 18 Dec export, from copies with no
+table statistics; `readUses` and `readExerciseLog` timed again 22 Dec after `ANALYZE`, W-238;
+`readIntakeDays` moved then):**
 
 | Read | Why it stays | Gap |
 |---|---|---|
@@ -224,12 +226,12 @@ tasks.md 3b, 3c, 3e and 5g, on his 18 Dec export):**
 | `readCreatineDoses` | 1.95–2.06× the bytes (3b) | his choice — Q-606 (a) |
 | `readRoutineSessions` | 3.19× the bytes (3c) | his choice — Q-606 (a) |
 | `readPreSessionUses` | 208.7× the bytes, though 21.7 ms faster (3e) | the door: his choice — Q-606 (a). Its own SQL (5h): none in rows read — argued from P1 a meal counts by its own row and its day's sessions, so each of the 393 is read at least once; the join read 21.401, now 393, once each; the same 218 B, 12.55 → 1.7 ms on a copy with no statistics, 1.08 → 1.2 with them |
-| `readIntakeDays` | +0.31–0.53 ms (3e) | his choice — Q-607 (a) |
-| `readUses` | +1.7–2.9 ms (3b) | his choice — Q-607 (a) |
-| `readExerciseLog` | +1.7–2.1 ms on the Elenco's all-time call (3c) | his choice — Q-607 (a) |
+| `readUses` | +1.0–1.7 ms with `ANALYZE` (W-238, 22 Dec; 4 days, two runs; 1.18–1.30× the bytes, 2 → 1 statements); +1.7–2.9 without (3b) | his choice — Q-607 (a) |
+| `readExerciseLog` | on the line: the Elenco's all-time call +0.95 ms with `ANALYZE`, 95% 0.85–1.06 (W-238, 22 Dec; 6 processes × 2 × 100 pairs; 1.25× the bytes, 3 → 1 statements), so not shown to be within 1 ms; one exercise −0.2 to −0.4 ms; +1.7–2.1 without (3c) | his choice — Q-607 (a) |
 | `readSessionKeys` | the old Piano's, outside Q-602's 20 | his choice — Q-602 (a): step 8 |
 | `readPantry` | 0 purchases in his export: nothing to measure on his data (3e) | open — Q-612 (b), decided by Claude: measured again when his purchases exist |
 | `readHistoryRows` | new in 5g; one statement of its own since 5i (6 → 1), not the door's: the door brings 2.1× its bytes and is slower | its statements: none (1, argued from P2 of the first row). 5g's reads on a gym day: open — bound 2, now 6 (the history 1, the add's 1, the exercises 4); the next cut: the exercises read once |
+| `readMuscleDays` | written after the step; on the script's list since `inventory.tsv` was made again (22 Dec) | open — not measured through the door |
 
 ## Not in this change
 Any look; the score criteria's shares (W-180's study, then his question); the goals' words and the

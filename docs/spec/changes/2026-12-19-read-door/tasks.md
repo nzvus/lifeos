@@ -903,6 +903,22 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    its 35 moved are the same 35: after Q-609 nothing on the sample moved. Not proven page by page:
    the 608 apart outside the sample (by their kind only). Left: item 4 (his S22), then the archive
    and `retro`.*
+   *W-238, 22 Dec (Q-623 (a): `ANALYZE` on the copy first): the three reads held for their time, timed
+   again, the hand-made body against the door's (`LIFEOS/review/2026-12-22/w238/`: `run.sh`,
+   `table.txt`, `settle.txt`), on a copy of his 20 Dec export, 20 migrations, the two bodies in turn,
+   medians of 40, two runs. **Moved:** `readIntakeDays` (28 and 90 days, all time): 1 → 1 statements,
+   1.40–1.45× the bytes, +0.17–0.73 ms (the app's own read once
+   moved, a third run: +0.28–0.84), over 1 ms in no case. By Q-607 (a) it could have moved in 3e
+   already (+0.31–0.53 there): 3e held it by «any rise». Its answer now comes day by day (the
+   old order was the hash's); no caller reads an order. `equal-intake-days.db.test.ts`: the old body
+   whole, 60 days since × two people; broken in turn, red 4 of 4; the replay sample before and after
+   116 of 116 equal with the action ids masked, the export apart only in `timings`. **Held:**
+   `readUses` (20 · 18 · 14 Dec · 20 Nov, 28 days): 2 → 1, 1.18–1.30×, +1.0–1.7 ms.
+   **Held, on the line:** `readExerciseLog` all time: 3 → 1, 1.25×; +0.72–1.07 ms in the two runs, so
+   settled by a rule set before measuring more (it moves if the 95% bound of the rise is within 1
+   ms): +0.95, 95% 0.85–1.06, it stays; one exercise is faster (−0.2 to −0.4). A lead, from the plans
+   and not timed alone: the door looks for a trashed parent by reading every trashed entry (~0.34 ms
+   a request), which a request for `only.top` rows does not need. Not seen: Neon's ms.*
 
 The plan itself (19 Dec, «ap», this run): the reading list, the premises counted in the code and on
 his 18 Dec export, the inventory (`scripts/reads.mjs`, `inventory.tsv`), the floors table, Q-601…Q-603

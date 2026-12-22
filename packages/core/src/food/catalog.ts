@@ -6,7 +6,7 @@
  * The snapshot a line keeps (ADR-0007) is taken from here, on the server:
  * never from values a client sends.
  */
-import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { itemValues } from "../catalog/item-values";
 import { lifeFrom, readItemUses, recentDays } from "../catalog/uses";
 import type { Db } from "../db/db";
@@ -23,6 +23,7 @@ import type { Use } from "../engines/standard";
 import { readClock } from "../day/read";
 import { levelOf, mealRoleAt, type MealRole, type RoleBounds } from "../kinds";
 import { ownedBy, type Owner } from "../identity/owner";
+import { entryRows } from "../read/rows";
 import {
   FOOD_DRAWING_FIELDS,
   foodChoices,
@@ -690,32 +691,31 @@ export async function readEstimateSources(
 }
 
 /**
- * Each «assunzione» by the day since `since`: how many times it was taken that day (the dock,
- * PAT-99: its uses rank the guesses, its days say how often a day he usually takes it).
+ * Each «assunzione» by the day since `since`, its times counted from the door's rows (PAT-114);
+ * the dock (PAT-99) ranks its guesses by its uses, and its usual times a day by its days.
  */
 export async function readIntakeDays(
   db: Db,
   owner: Owner,
   since: IsoDate,
 ): Promise<{ itemId: string; day: IsoDate; n: number }[]> {
-  const times = sql<number>`count(*)::int`;
-  const rows = await db
-    .select({ itemId: entryLines.itemId, day: entries.day, n: times })
-    .from(entryLines)
-    .innerJoin(entries, LINE_ENTRY)
-    .where(
-      and(
-        ownedBy(entryLines, owner),
-        eq(entries.kind, "intake"),
-        eq(entries.status, "done"),
-        isNull(entries.deletedAt),
-        gte(entries.day, since),
-      ),
-    )
-    .groupBy(entryLines.itemId, entries.day);
-  return rows.flatMap((r) =>
-    r.itemId ? [{ itemId: r.itemId, day: r.day, n: r.n }] : [],
-  );
+  const { entries: rows } = await entryRows(db, owner, {
+    types: ["intake"],
+    frame: { from: since },
+    fields: [],
+    only: { status: ["done"] },
+    lines: { fields: [], columns: ["itemId"] },
+    columns: ["day", "lines"],
+  });
+  const by = new Map<string, { itemId: string; day: IsoDate; n: number }>();
+  for (const { day, lines } of rows)
+    for (const { itemId } of lines) {
+      if (!itemId) continue;
+      const was = by.get(`${itemId} ${day}`);
+      if (was) was.n += 1;
+      else by.set(`${itemId} ${day}`, { itemId, day, n: 1 });
+    }
+  return [...by.values()];
 }
 
 /** How often each item was logged as an «assunzione» since `since` (the «Al volo» row, FOOD-44). */
