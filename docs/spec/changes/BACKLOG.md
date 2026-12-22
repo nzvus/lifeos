@@ -30,6 +30,11 @@ file when «Needs you» passes 30 (Q-307 (a)).
   - (c) leave it as it is.
   **Answer:** «Q-645 a» (or b, c); and, if you still want it, «chili».
 
+- **Q-647** *(22 Dec; W-150, W-116. **Rests on:** `archive/2026-12-22-studies/keys.md`: 6 places in the code; 137 of 137 «cos'è» texts carry a «?», 24 name the criterion it leads to; the weights are changed only on «Come valutiamo», whose other doors are both on old Andamento pages)* **You called the «?» useless now that the tiles explain themselves. Does one stay?**
+  - (a) **recommended:** one: in the action row of a box with a voto. It goes from every tile. It is the only way from Oggi and the Elenco to the page where you change the weights.
+  - (b) none: that page opens only from Andamento.
+  **Answer:** «Q-647 a» (or b).
+
 ## Ready, in order
 
 Three lanes side by side, one job after the other in each; `REFRAME.md` (22 Dec) says each item's files,
@@ -88,7 +93,7 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
   **W-156, the words:** «Ah, e molti tasti tipo questo di modifica o di interazione, di azioni hanno del testo invece di icone facilmente già standardizzate e comuni, tipo quella della modifica o eliminazione eccetera. Queste cose insomma, azioni già molto standardizzate dovrebbero avere type di icona, non di testo. E questa dovrebbe essere una regola»
   **R-311, the words:** His 25 Nov (proposal §311, verbatim there): «si deve poter cambiare qualsiasi tile
   **R-311, more words:** **His inbox, 6 Dec — joins, verbatim, whole** (written between the 5 Dec evening triage and 6 Dec 09:49, from archlinux): «Non si possono modificare dagli ingredienti i valori dei micro che non ci sono azzerati. Se sono azzerati e non compaiono, non posso modificare i valori azzerati. Per lo meno questo vale per le capsule del caffè.»
-  **Left:** (1) the keys of every box from the verbs’ table (Q-559 (a)): the Elenco’s after B2, the day’s after A3; with them, answered and never built: one tick that un-confirms, in the actions row (Q-561 (a)), a note on every type, a scheda’s four actions, «Parti da» (Q-560 (a)), the «↺» in a tile’s lower left corner (Q-394 (c)); (2) every word key counted and made an icon, with a check; (3) the text tile edited in place, and any stored value still not editable counted; the types’ list declared once (`2026-12-03-one-collection` tasks 3, 6).
+  **Left:** (1) the keys of every box from the verbs’ table (Q-559 (a)): the Elenco’s after B2, the day’s after A3; with them, answered and never built: one tick that un-confirms, in the actions row (Q-561 (a)), a note on every type, a scheda’s four actions, «Parti da» (Q-560 (a)), the «↺» in a tile’s lower left corner (Q-394 (c)); (2) every word key made an icon, with a check (counted 22 Dec, `archive/2026-12-22-studies/keys.md`: in the boxes walked only «Nell'Elenco»; the gym session not walked); (3) the text tile edited in place, and any stored value still not editable counted; the types’ list declared once (`2026-12-03-one-collection` tasks 3, 6).
 
 ### Lane C · One touch, and the gym
 
@@ -161,7 +166,8 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
   **Read as (Claude):** the «?» key that goes to «Come valutiamo» (W-116), on many tiles, is useless now that a thing explains itself in its info tile («cos'è») — to remove, once the info tiles are complete and their defects fixed (W-131: do they shut on another tap, do they use the kit's colours and words). **To do, later:** every «?» counted on the screen with what its info tile already says; the «?» goes where the tile says it, or its link moves into the tile; with W-131, one round.
   History: BACKLOG_ARCHIVE.md «History of open items», moved 2026-12-21
   **Sweep 13 Dec — stays:** step 1b with W-131, then step 12.
-  **Left:** **C4** each «?» left counted against what its tile already says, removed or moved into the tile (`PlanBox`, `PrepTiles`, `About`).
+  **Counted 22 Dec** (`archive/2026-12-22-studies/keys.md`): 137 of 137 «cos'è» texts carry a «?», 24 name the criterion it leads to → Q-647.
+  **Left:** **C4** the «?» out as Q-647 says (`PlanBox`, `PrepTiles`, `About`, `ScoreAsk`, the gym's two).
   **Waits on:** W-214 (the same pieces).
 
 - **W-56** His 3 Dec (verbatim, whole): «Per le stime dobbiamo aggiungere un tasto che lo aggiunge ai pasti, cioè alle stime che posso rimettere nel piano. Non so se c'è già questa feature. In quel caso dovremmo poter essere in grado di modificare il titolo, perché per adesso non c'è modo di modificare il titolo di una stima una volta che lo metti. Tra l'altro lo puoi mettere solo nella scheda aggiungi che si apre, che tra l'altro ti ricordo che è deprecata nonostante si apra ancora, per tutte le cose tra l'altro, ma tralasciamo questo perché avevamo detto che ci avremmo lavorato dopo. Anche la scheda di aggiunta proprio di ricerca eccetera è deprecata e orribile, come tutta la parte superiore della scheda del giorno con calendario e la cosa della settimana orribile, vabbè ci pensiamo dopo. In quel caso vabbè per quanto riguarda i pasti ricorrenti le stime ricorrenti non so come trattarle perché dei pasti senza ingredienti può essere. In quel caso però vorrei renderle più precise con la possibilità di poter modificare più cose. Quindi dovremmo aggiungere credo nella timeline un tasto che dice di aggiungere aggiungerlo nell'elenco. O magari facciamo così, dato che comunque tutti i pasti che inseriamo nella timeline devono poter avere un tasto che dice rendi, cioè ricopia tipo nell'elenco. Per esempio avevamo già quella feature che una volta che modifichiamo nella timeline un tasto c'è una specie di click che aggiorna anche i valori nell'elenco del pasto corrispondente. E facciamo che creiamo così la stessa cosa per aggregati di ingredienti che aggiungiamo manualmente nella timeline, per esempio quando aggiungo tot ingredienti, tot cose. Tipo se sono pasti con un singolo ingrediente facciamo che diventano tipo delle porzioni e che magari sono caratteristiche di singoli ingredienti, oppure magari li rendiamo semplicemente pasti veri e propri, sarebbe più semplice probabilmente. Se ci sono di più si crea quel pasto e quindi ci si sposta all'elenco e la creazione con quelle cose già compilate e con le stime in modo simile. Quindi sostanzialmente per tutti gli alimenti nella timeline aggiungiamo un tasto nelle schede che è universale che a seconda del tipo se è un insieme di ingredienti non nell'elenco, cioè non insieme nell'elenco, oppure se è un pasto vero e proprio ma con ingredienti modificati o se è una stima. Quindi questa specie di azioni tipiche della timeline. Tra l'altro se non sbaglio nell'elenco invece c'è un tasto per aggiungere nella timeline dall'elenco, quindi che fa la cosa opposta per i pasti. Dovrebbe esserci anche per i singoli ingredienti, no? Per simmetria immagino che dovrebbe. Cos'altro? Vabbè poi dobbiamo ancora implementare la cosa delle pianificazioni, gestione di tutte queste robe, quindi probabilmente altre feature saranno con queste cose. La stima deve avere anche un prezzo, dobbiamo poter essere in grado di inserire il prezzo.»
@@ -257,11 +263,12 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
   **Left:** `retention2.py` and its sources into `scripts/`, if their licences let a public repo hold them; a test that the generated file is its output, byte by byte (the script is on the desktop, `LIFEOS/review/2026-12-11/stati-2/study/`).
   **Waits on:** the desktop (awake from 21:00).
 
-- **W-238** *(22 Dec, from Q-623 (a), not his words; session 5 «Velocità e telefono»; joins Q-607 (a), change `2026-12-19-read-door`)* The three reads held for their time (`readUses`, `readExerciseLog`, `readIntakeDays`) timed again on a copy of the export with `ANALYZE` run first; each moves or stays by Q-607 (a).
-  **Left:** the three timings, before and after; then each read moved or left, its floor row with it.
-  **Waits on:** the desktop (awake from 21:00).
+- **W-244** *(22 Dec, from W-238, not his words; session 5 «Velocità e telefono»; joins Q-606 (a), Q-607 (a), change `2026-12-19-read-door`)* Two leads on the door: `readMuscleDays` (new on 22 Dec, written by hand) measured through it; and its search for a trashed parent, which reads every trashed voce (about 0,34 ms a request, from the query plans, not timed alone) also for a request of only top rows, which does not need it.
+  **Left:** both, on the desktop, by `W-238`'s script (`LIFEOS/review/2026-12-22/w238/run.sh`).
 
 ## Decided by Claude
+
+- **22 Dec, night, the desktop's lead (W-238, L5, L7), each undone as said:** (1) `readIntakeDays` moved, `readExerciseLog` held though its middle value is under 1 ms, because its 95 % bound passes it; undo: `git revert d8e80df2`. (2) L7 made smaller: W-148 is in W-214, W-221 waits for 2 Feb, so only the «?» and the word keys were counted (`archive/2026-12-22-studies/keys.md`), nothing removed.
 
 - **22 Dec, evening, the reframe (`REFRAME.md`), each undone by `git revert` of its commit:** (1) 54 items judged: 19 merged with their words whole, 10 to Done, 25 kept, W-80 opened again, W-243 new. (2) The macro sessions' table and its order leave for three lanes (the table is in the archive). (3) The local app is built from now, not after 25 Dec: that count holds up only its daily use; undo: `ROADMAP.md`'s paragraph out. (4) Steps 12 and 13 are no steps any more. (5) `2026-12-17-recipes` task 2 no longer draws the refused list down.
 
@@ -307,6 +314,9 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 
 
 ## Done
+
+- **W-238** (to Done 22 Dec) *(22 Dec, from Q-623 (a), not his words; session 5 «Velocità e telefono»; joins Q-607 (a), change `2026-12-19-read-door`)* The three reads held for their time (`readUses`, `readExerciseLog`, `readIntakeDays`) timed again on a copy of the export with `ANALYZE` run first; each moves or stays by Q-607 (a).
+  **Done 22 Dec (night), d8e80df2:** timed after `ANALYZE`, the table run again by the lead: `readIntakeDays` moved to the door (1,40–1,45× the bytes, at most +0,73 ms); `readUses` stays (+1,0–1,7 ms); `readExerciseLog` stays, on the line (+0,95 ms, 95 % 0,85–1,06). Not seen: the ms on Neon. Undo: `git revert d8e80df2`.
 
 - **W-74** (to Done 22 Dec, merged into W-214, where the words are now whole) *(his 4 Dec, chat; verbatim, whole)*
   History: BACKLOG_ARCHIVE.md «History of open items», moved 2026-12-21
