@@ -278,6 +278,7 @@ describe("act through the door, «Annulla» = revert (PAT-24, PAT-21, Q-544 (a))
         };
       },
       {
+        as: `act ${verb}`,
         keep: async () => {
           const v = r.pick(VERBS);
           const t = target(r, pool, v);
