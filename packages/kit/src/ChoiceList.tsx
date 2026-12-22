@@ -12,7 +12,8 @@
  * tiles in one sideways row under the line, at the Library's own height, no sort band and no
  * search (two or three choices), ordered by its first sort key, no score beside a tile (the line's
  * own changes: his 5 Dec night, Q-411); it shuts with its line — never after a pick, never on a tap
- * outside (the line stays lit while he tries the choices and looks at the bars).
+ * outside (the line stays lit while he tries the choices and looks at the bars). Its tiles are the
+ * Library's brands (W-214, Q-646 (a)): small, each its `face`; the one picked is the open one.
  */
 import { useAway } from "./away";
 import { useRef, useState } from "react";
@@ -21,7 +22,8 @@ import { collect, type Way } from "./collection";
 import { pickSort } from "./Collection";
 import type { FieldOption } from "./Field";
 import { List } from "./List";
-import { VariantChip } from "./VariantRow";
+import { useRowSlide } from "./row-slide";
+import { VariantChip, type VariantFace } from "./VariantRow";
 import { PrepTiles } from "./PrepTiles";
 import type { CriteriaData } from "./Score";
 import { WORDS } from "./words";
@@ -33,6 +35,8 @@ export type ChoiceOption = FieldOption & {
    * (`VariantChip`, his 4 Dec «perché non usi lo stesso codice?»), its `sub` the tile's meta.
    */
   tint?: string;
+  /** What its tile says small and open (`VariantTile`); without it, its `sub`. */
+  face?: VariantFace;
   /** Its score, in the line's own score cell beside the tile (Q-184 (a), his «B» 4 Dec). */
   score?: CriteriaData;
   /** Its numbers for the band's keys (€/kg, score); null when it has none: last. */
@@ -110,6 +114,8 @@ export function ChoiceList({
   );
   const keys = !row && sorts.length > 1 ? sorts : [];
   const box = useRef<HTMLDivElement>(null);
+  const line = useRef<HTMLDivElement>(null);
+  const slide = useRowSlide(line, value, !(row && options.some((o) => o.face)));
   // a tap outside shuts it unchanged
   useAway(box, row ? undefined : onShut);
   const pick = async (v: string) => {
@@ -125,26 +131,29 @@ export function ChoiceList({
   const rows = choiceRows(options, query, none, by);
   const tiles = rows.map((o) => {
     const on = o.value === value;
-    if (o.tint)
+    if (o.tint) {
+      const chip = (
+        <VariantChip
+          key={o.value}
+          v={{
+            key: o.value,
+            label: o.label,
+            tint: o.tint,
+            ...(o.face ?? (o.sub ? { meta: o.sub } : {})),
+          }}
+          on={on}
+          onPick={() => void pick(o.value)}
+        />
+      );
+      if (row) return chip;
       // the Library's tile, then the line's score cell: two pieces he approved, no lookalike
       return (
         <span key={o.value} className="k-itable voted k-kinrow variants k-choicerow">
-          <VariantChip
-            v={{
-              key: o.value,
-              label: o.label,
-              tint: o.tint,
-              ...(o.sub ? { meta: o.sub } : {}),
-            }}
-            on={on}
-            onPick={() => void pick(o.value)}
-          />
-          {/* under a line no score beside a choice: the line's own, right above, changes (W-146) */}
-          {!row && (
-            <span className="k-ivoto">{o.score && <RowScore score={o.score} />}</span>
-          )}
+          {chip}
+          <span className="k-ivoto">{o.score && <RowScore score={o.score} />}</span>
         </span>
       );
+    }
     return (
       <button
         key={o.value}
@@ -208,7 +217,13 @@ export function ChoiceList({
         </div>
       )}
       {row ? (
-        <div className="k-choices" role="group" aria-label={label}>
+        <div
+          ref={line}
+          className="k-choices k-kinrow variants"
+          role="group"
+          aria-label={label}
+          onClickCapture={slide}
+        >
           {tiles}
         </div>
       ) : (

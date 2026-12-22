@@ -26,6 +26,8 @@ import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
 import { useHold } from "./hold";
 import { useHoldAway } from "./hold-away";
+import { useRowSlide } from "./row-slide";
+import { soleSymbols, VariantChip } from "./VariantRow";
 import { InfoTile, type InfoTileData } from "./InfoTile";
 import { StepEnds } from "./Stepper";
 import type { DockStepTile } from "./Dock";
@@ -130,6 +132,8 @@ export type LiveChip = {
   name: string;
   hue?: string;
   marks: readonly LiveMark[];
+  /** Its movement with its tool's mark: small it stands for the name (W-214, `VariantTile`). */
+  symbol?: GlyphOf;
   /** Left out today: faint and hatched, its marks dashes. */
   off?: boolean;
 };
@@ -159,21 +163,18 @@ const VerbTiles = ({ verbs }: { verbs: readonly LiveVerb[] }) =>
     </button>
   ));
 
-const ChipFace = ({ c }: { c: LiveChip }) => (
-  <>
-    <span className="n">{c.name}</span>
-    <span className="marks" aria-hidden="true">
-      {c.marks.map((m, i) => (
-        <i
-          key={i}
-          className={
-            (m.warmup ? "w" : "") +
-            (m.done ? " d" + (m.done === true ? "" : judged(m.done)) : "")
-          }
-        />
-      ))}
-    </span>
-  </>
+const ChipMarks = ({ c }: { c: LiveChip }) => (
+  <span className="marks" aria-hidden="true">
+    {c.marks.map((m, i) => (
+      <i
+        key={i}
+        className={
+          (m.warmup ? "w" : "") +
+          (m.done ? " d" + (m.done === true ? "" : judged(m.done)) : "")
+        }
+      />
+    ))}
+  </span>
 );
 
 export function LiveChips({
@@ -204,18 +205,9 @@ export function LiveChips({
 }) {
   const row = useRef<HTMLDivElement>(null);
   const hold = useHoldAway(onHold);
-  // the lit chip brought into view, the least scroll, the page never moved
-  useEffect(() => {
-    const r = row.current;
-    const k = r?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (!r || !k) return;
-    const left = k.offsetLeft - r.offsetLeft;
-    const right = left + k.offsetWidth;
-    // the row fades over its last 28 px: a chip under the fade is not in view
-    if (left < r.scrollLeft) r.scrollLeft = Math.max(0, left - 50);
-    else if (right > r.scrollLeft + r.clientWidth - 28)
-      r.scrollLeft = right - r.clientWidth + 28;
-  }, [lit]);
+  // the lit chip in view: under the finger that tapped it, else by the least scroll
+  const slide = useRowSlide(row, lit);
+  const sole = soleSymbols(chips);
   // the held row from its start, the chip in view; faded at its edge only when it scrolls
   const heldRow = useRef<HTMLDivElement>(null);
   const [over, setOver] = useState(false);
@@ -243,7 +235,8 @@ export function LiveChips({
             aria-expanded="true"
             onClick={held.onShut}
           >
-            <ChipFace c={c} />
+            <span className="n">{c.name}</span>
+            <ChipMarks c={c} />
           </button>
         )}
         <VerbTiles verbs={held.verbs} />
@@ -251,7 +244,13 @@ export function LiveChips({
     );
   }
   return (
-    <div className="k-livechips" role="group" aria-label={label} ref={row}>
+    <div
+      className="k-livechips"
+      role="group"
+      aria-label={label}
+      ref={row}
+      onClickCapture={slide}
+    >
       {add && (
         <button
           type="button"
@@ -263,16 +262,22 @@ export function LiveChips({
         </button>
       )}
       {chips.map((c) => (
-        <button
+        <VariantChip
           key={c.key}
-          type="button"
-          className={"k-livechip" + mu(c.hue) + (c.off ? " off" : "")}
-          aria-pressed={lit === c.key}
-          {...hold.on(c.key)}
-          onClick={() => pick(c.key)}
-        >
-          <ChipFace c={c} />
-        </button>
+          v={{
+            key: c.key,
+            label: c.name,
+            marks: <ChipMarks c={c} />,
+            ...(c.symbol ? { symbol: c.symbol } : {}),
+          }}
+          on={lit === c.key}
+          sole={sole.has(c.key)}
+          onPick={() => pick(c.key)}
+          place={{
+            className: "k-livechip" + mu(c.hue) + (c.off ? " off" : ""),
+            handlers: hold.on(c.key),
+          }}
+        />
       ))}
     </div>
   );

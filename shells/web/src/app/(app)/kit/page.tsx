@@ -57,6 +57,7 @@ import { BalanceSample } from "./balance-sample";
 import { RingsSample } from "./rings-sample";
 import { DayCardSample } from "./day-card-sample";
 import { SwipeSample } from "./swipe-sample";
+import { TouchSample } from "./touch-sample";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { ownerClock } from "@/app/_server/clock";
@@ -674,6 +675,7 @@ export default async function KitPage({
         <h2>Marche e confezioni</h2>
         <PacksSample />
       </section>
+      <TouchSample />
 
       <RingsSample />
       <DayCardSample />

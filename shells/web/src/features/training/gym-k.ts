@@ -10,6 +10,7 @@ import {
   F,
   type CubeData,
   type CubeSet,
+  type GlyphOf,
   type Judged,
   type LiveBar,
   type LiveChip,
@@ -17,7 +18,9 @@ import {
 } from "@lifeos/kit";
 import { repsAtLoad } from "@lifeos/core/engines/training/expected";
 import { REST_BAND, restVerdict, WARMUP_REST } from "@lifeos/core/engines/training/rests";
+import { equipmentOf, type Equipment } from "@lifeos/core/engines/training/equipment";
 import { training } from "@/i18n/training";
+import type { SetPart } from "./done-set";
 
 const W = training.gym;
 
@@ -133,14 +136,36 @@ export function chipMarks(p: Part) {
   }));
 }
 
-/** The exercises's row: each chip its name, its colour, its marks; a skipped one off. */
+/** The tool's mark a symbol carries (icons.md §4), by the exercise's equipment. */
+const TOOL: Partial<Record<Equipment, string>> = {
+  barbell: "bilanciere",
+  dumbbell: "manubri",
+  cable: "cavi",
+  machine: "macchina",
+};
+
+/** An exercise's drawing for its small chip: its movement with its tool's mark; none known: none. */
+export function symbolOf(of: SetPart["of"] | undefined): GlyphOf | null {
+  if (!of?.pattern) return null;
+  // a bar and the parallels are drawn apart, though both are the body's own weight
+  const own = of.equipment === "sbarra" || of.equipment === "parallele";
+  const tool = own ? of.equipment : TOOL[equipmentOf(of.equipment) ?? "bodyweight"];
+  return { fam: "train", pattern: of.pattern, ...(tool ? { equipment: tool } : {}) };
+}
+
+/**
+ * The exercises's row: each chip its name, its colour, its marks; a skipped one off. Small, its
+ * symbol stands for its name (W-214, Q-646 (a)).
+ */
 export function liveChips(
   cube: CubeData,
-  exercises: readonly { skipped: boolean }[],
+  exercises: readonly Pick<SetPart, "skipped" | "of">[],
 ): LiveChip[] {
+  const symbols = cube.parts.map((_, i) => symbolOf(exercises[i]?.of));
   return cube.parts.map((q, i) => ({
     key: q.key,
     name: q.name,
+    ...(symbols[i] ? { symbol: symbols[i] } : {}),
     ...(q.hue ? { hue: q.hue } : {}),
     marks: chipMarks(q),
     ...(exercises[i]?.skipped ? { off: true } : {}),

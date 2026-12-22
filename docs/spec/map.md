@@ -5,7 +5,7 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **35** · screen components outside the kit: **112** · kit pieces: **115**
+- routes: **35** · screen components outside the kit: **113** · kit pieces: **115**
 - components that take input (a form, a field): **28**
 - components where a quantity, a time or a date is typed: **14**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **16**
@@ -161,6 +161,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Banner` | 5 | features/gallery/Pieces.tsx, features/plan/BlockComposer.tsx, features/plan/CycleComposer.tsx … (5) |
 | `FactRow` | 5 | app/(app)/kit/barcode-sample.tsx, app/(app)/kit/choice-sample.tsx, app/(app)/kit/edit-sections.tsx … (5) |
 | `FormError` | 5 | features/account/TrackerForm.tsx, features/day/EntrySheet.tsx, features/library/ExerciseForm.tsx … (5) |
+| `MealBox` | 5 | app/(app)/[area]/[type]/[id]/recipe-extra.tsx, app/(app)/kit/touch-sample.tsx, features/day/EntryRow.tsx … (5) |
 | `Nutrients` | 5 | app/(app)/[area]/[type]/[id]/food-extra.tsx, app/(app)/kit/balance-sample.tsx, features/food/Composer.tsx … (5) |
 | `AddTile` | 4 | app/(app)/kit/addtile-sample.tsx, features/add/AddThings.tsx, features/add/LineAdd.tsx … (4) |
 | `ClockKey` | 4 | app/(app)/kit/live-run-sample.tsx, app/(app)/kit/live-sample.tsx, features/training/Gym.tsx … (4) |
@@ -169,12 +170,13 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `InfoTile` | 4 | app/(app)/kit/edit-sections.tsx, features/library/boxes.tsx, features/library/exercise-box.tsx … (4) |
 | `IngredientTable` | 4 | app/(app)/kit/ingredient-sample.tsx, features/day/EntryRow.tsx, features/library/MealIngredients.tsx … (4) |
 | `LiveStrip` | 4 | app/(app)/kit/live-run-sample.tsx, app/(app)/kit/live-sample.tsx, features/training/GymDone.tsx … (4) |
-| `MealBox` | 4 | app/(app)/[area]/[type]/[id]/recipe-extra.tsx, features/day/EntryRow.tsx, features/library/MealIngredients.tsx … (4) |
 | `ClockPicker` | 3 | app/(app)/kit/clock-sample.tsx, features/day/EntryRow.tsx, features/day/WaterRow.tsx |
 | `Collection` | 3 | app/(app)/kit/collection-sample.tsx, features/library/Library.tsx, features/library/ShelfList.tsx |
 | `ListHead` | 3 | app/(app)/kit/listhead-sample.tsx, features/library/Library.tsx, features/library/MakeInPlace.tsx |
+| `LiveChips` | 3 | app/(app)/kit/live-run-sample.tsx, app/(app)/kit/touch-sample.tsx, features/training/Gym.tsx |
 | `ObjectActions` | 3 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx, features/objects/ObjectView.tsx |
 | `ObjectForm` | 3 | features/gallery/Pieces.tsx, features/library/PantryActions.tsx, features/objects/NewObjectForm.tsx |
+| `VariantRow` | 3 | app/(app)/kit/barcode-sample.tsx, app/(app)/kit/packs-sample.tsx, app/(app)/kit/touch-sample.tsx |
 | `BarcodeBand` | 2 | app/(app)/kit/barcode-sample.tsx, features/library/code-band.tsx |
 | `Chart` | 2 | app/(app)/[area]/andamento/[tracker]/page.tsx, app/(app)/kit/page.tsx |
 | `Confirm` | 2 | features/gallery/Pieces.tsx, features/training/Gym.tsx |
@@ -186,7 +188,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `InPlace` | 2 | features/gallery/Pieces.tsx, features/objects/ObjectView.tsx |
 | `Library` | 2 | app/(app)/[area]/piano/plan-list.tsx, features/gallery/Pieces.tsx |
 | `LiveCard` | 2 | app/(app)/kit/live-run-sample.tsx, features/training/GymK.tsx |
-| `LiveChips` | 2 | app/(app)/kit/live-run-sample.tsx, features/training/Gym.tsx |
 | `LiveFoot` | 2 | app/(app)/kit/live-sample.tsx, features/training/GymDone.tsx |
 | `LiveHead` | 2 | app/(app)/kit/live-run-sample.tsx, features/training/GymK.tsx |
 | `LiveSteps` | 2 | app/(app)/kit/live-run-sample.tsx, features/training/GymK.tsx |
@@ -199,7 +200,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `RangeNav` | 2 | app/(app)/[area]/andamento/[tracker]/page.tsx, app/(app)/oggi/andamento/page.tsx |
 | `SmallFacts` | 2 | app/(app)/kit/day-card-sample.tsx, app/(app)/kit/packs-sample.tsx |
 | `Unknown` | 2 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx |
-| `VariantRow` | 2 | app/(app)/kit/barcode-sample.tsx, app/(app)/kit/packs-sample.tsx |
 | `AboutTile` | 1 | app/(app)/kit/choice-sample.tsx |
 | `AboutWords` | 1 | features/shell/AppWords.tsx |
 | `BandBar` | 1 | features/gallery/Pieces.tsx |
@@ -288,7 +288,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/aggiungi/assunzione/nuova` | vecchia | §236 | 1 | 1 |
 | `/aggiungi/pasto` | vecchia | the composer | 5 | 5 |
 | `/aggiungi/spesa` | vecchia | — | 1 | 1 |
-| `/kit` | — | the gallery (PAT-94) | 27 | 2 |
+| `/kit` | — | the gallery (PAT-94) | 28 | 2 |
 | `/kit/oggetto` | — | the gallery | 1 | 0 |
 | `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 14 | 1 |
 | `/oggi/[type]/[id]` | in parte | as /[area]/[type]/[id] | 34 | 16 |

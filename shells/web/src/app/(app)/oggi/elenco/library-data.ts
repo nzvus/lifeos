@@ -31,6 +31,7 @@ import {
   withWhy,
   type MealRefs,
 } from "./meal-box";
+import { brandVoti, lineJudge, picksByFood } from "../brand-voti";
 import { foodPreps } from "../day-brands";
 import { presetChoices } from "@lifeos/core/food/choices";
 import { originWord } from "@/i18n/food";
@@ -201,19 +202,8 @@ export async function readLibrary(
   // a meal's line: its food's (or brand's) own score, as the day's rows show it (Q-184 (a); his
   // 1 Dec «quella cosa dei voti in ingredienti anche nell'elenco, al posto delle icone»)
   const lineScore = (key: string, from: ReadonlyMap<string, FoodChoice> = by) => {
-    const c = from.get(key);
-    if (!c?.foodId || !refs) return undefined;
     // the same judge as the food's own row (one truth), read here even where the foods list is not
-    const est = estimatesOf(c, refs);
-    const sc = foodScore(
-      weighed(c),
-      est,
-      refs.targets,
-      refs.micros,
-      est?.["group"],
-      weights,
-      refs.valueRef,
-    );
+    const sc = refs ? lineJudge(from.get(key), refs) : undefined;
     return sc ? withWhy(sc) : undefined;
   };
   // its score alone: what a shut row and the brand picked first need (§130, W-10)
@@ -378,18 +368,28 @@ export async function readLibrary(
       ),
     } satisfies FoodView;
   };
+  const picks = picksByFood(
+    recipes.flatMap((rc) =>
+      rc.parts.map((p) => ({ food: p.key.split(":")[0]!, stati: p.stati })),
+    ),
+  );
   const listRow = (r: LibraryRow) => {
     const id = idOf(r);
     // not judged here (the meals's shelf): its brands still carry their packs (Q-53 (a))
-    if (!scoreFoods)
+    // and, for a food on some line, the score each would give that line (W-214, Q-646 (a))
+    if (!scoreFoods) {
+      const mine = refs && r.foodId ? picks.get(r.foodId) : undefined;
       return r.products
         ? {
             ...r,
-            products: r.products.map((p) =>
-              p.id && packs.get(p.id) ? { ...p, packs: packs.get(p.id)! } : p,
-            ),
+            products: r.products.map((p) => ({
+              ...p,
+              ...(p.id && packs.get(p.id) ? { packs: packs.get(p.id)! } : {}),
+              ...(mine ? { voti: brandVoti(p.key, by, refs!, mine) } : {}),
+            })),
           }
         : r;
+    }
     const own = judge(r.key, r.values, id, r.of?.["group"]);
     // A food opens in place (PAT-30 level 1, Deliver ③); each brand redraws it when picked (§130).
     // Shut it draws its score and strip; the rest is read on open (`boxOf`, W-10).
