@@ -1,6 +1,7 @@
 # Change 2026-12-17-recipes — a saved meal, its recipes and its portions (W-208, the study)
 
-**Status:** opened 17 Dec by his «ap» as a study only: rounds 0 and 1 of the `change` skill, up to
+**Status:** stop A passed 18 Dec: Q-565 (b), Q-566 to Q-569 (a); the delta is final (22 Dec), the build in
+`tasks.md`. The «(migration)» some answers name is not needed. Opened 17 Dec by his «ap» as a study only: rounds 0 and 1 of the `change` skill, up to
 **stop A**. Nothing is built, no spec line outside this folder changes, no data is written.
 **Zoom:** Z2 (the model: how a saved meal, a recipe and a variant relate, `model.md` §3), with one
 Z1 line (a word of `product.md` §3) and Z4 rows after his pick.
