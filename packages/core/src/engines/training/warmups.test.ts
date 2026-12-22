@@ -299,5 +299,7 @@ describe("warm-ups on his rack (W-222, TR-03, Q-361 (a))", () => {
   });
   it("with no rack, the nearest step", () => {
     expect(rampSets(20, 5, defaultRamp(3)).map((s) => s.loadKg)).toEqual([10, 15]);
+    // an empty rack is no rack
+    expect(rampSets(20, 5, defaultRamp(3), []).map((s) => s.loadKg)).toEqual([10, 15]);
   });
 });

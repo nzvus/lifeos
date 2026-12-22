@@ -165,7 +165,7 @@ export function rampSets(
     const want = workKg * s.pct;
     const under = Math.floor(want / step) * step;
     // The heavier only when nearer by more than float noise, so a tie goes down.
-    const loadKg = (loads ?? [under, under + step]).reduce((a, b) =>
+    const loadKg = (loads?.length ? loads : [under, under + step]).reduce((a, b) =>
       b - want < want - a - 1e-6 ? b : a,
     );
     // Never empty, never the work load itself, never twice the same load.
