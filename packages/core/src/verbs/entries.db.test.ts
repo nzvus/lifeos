@@ -230,15 +230,15 @@ describe("a voce through the door (PAT-24, ADR-0070)", () => {
           .values(values.map((v) => ({ userId: o.id, entryId: row!.id, ...v })));
       return row!.id;
     };
-    const marca = async (catalog: string, name: string, parentId: string) => {
+    const child = async (catalog: string, name: string, parentId: string) => {
       const [row] = await db
         .insert(s.catalogItems)
         .values({ userId: o.id, catalog, name, parentId })
         .returning({ id: s.catalogItems.id });
       return row!.id;
     };
-    const product = await marca("product", "Scotti", foods[0]!.id);
-    const pack = await marca("format", "1 kg", product);
+    const product = await child("product", "Scotti", foods[0]!.id);
+    const pack = await child("format", "1 kg", product);
     const lineOf = async (
       entryId: string,
       i: number,
