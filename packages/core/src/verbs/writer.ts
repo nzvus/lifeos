@@ -8,9 +8,20 @@
  * refuses when one has changed since, or when a row it would delete has a later row under it
  * (how «Annulla» uses it: Q-544, Q-572 (a)).
  */
-import { and, eq, getTableColumns, is, or, SQL, sql, type SQLWrapper } from "drizzle-orm";
+import {
+  and,
+  eq,
+  getTableColumns,
+  inArray,
+  is,
+  or,
+  SQL,
+  sql,
+  type SQLWrapper,
+} from "drizzle-orm";
 import { alias, getTableConfig, type PgColumn, type PgTable } from "drizzle-orm/pg-core";
 import type { Db } from "../db/db";
+import { pgError } from "../db/pg-error";
 import { OWNED_TABLES } from "../account/export";
 import { ownedBy, type Owner } from "../identity/owner";
 import { addChange, addWithChange, sideOf } from "../sync/list";
@@ -63,6 +74,17 @@ for (const child of TABLES.values())
 export function byKey(table: OwnedTable, row: Row): SQL {
   const cols = getTableColumns(table) as Record<string, PgColumn>;
   return and(...keyOf(table).map((k) => eq(cols[k]!, row[k])))!;
+}
+
+/** The rows of these keys, in one condition. */
+function byKeys(table: OwnedTable, rows: Row[]): SQL {
+  const [key, more] = keyOf(table);
+  if (more) return or(...rows.map((r) => byKey(table, r)))!;
+  const col = (getTableColumns(table) as Record<string, PgColumn>)[key!]!;
+  return inArray(
+    col,
+    rows.map((r) => r[key!]),
+  );
 }
 
 /** A change read back from JSON (a sealed «Annulla», the list of changes): its timestamps as dates again, as the Writer read them. */
@@ -330,6 +352,31 @@ export class Writer {
     this.note(table, before, [after as Row]);
     return after;
   }
+
+  /**
+   * Whole rows of the owner as they were, one statement (`revert`): set where the key is there,
+   * inserted where it is not. `before`: those there now, as the caller read and locked them in
+   * this transaction. Answers how many it wrote: a key held by another owner's row is not set.
+   */
+  async putBack(table: OwnedTable, rows: Row[], before: Row[]): Promise<number> {
+    this.write();
+    const cols = getTableColumns(table) as Record<string, PgColumn>;
+    const keys = keyOf(table);
+    const set = Object.entries(cols)
+      .filter(([k]) => !keys.includes(k))
+      .map(([k, c]) => [k, sql`excluded.${sql.identifier(c.name)}`]);
+    const after = (await this.db
+      .insert(table)
+      .values(rows as never)
+      .onConflictDoUpdate({
+        target: keys.map((k) => cols[k]!),
+        set: Object.fromEntries(set) as never,
+        setWhere: ownedBy(table, this.owner),
+      })
+      .returning()) as Row[];
+    this.note(table, before, after);
+    return after.length;
+  }
 }
 
 export type Reverted = { ok: true } | { ok: false; refused: "changed" };
@@ -345,16 +392,29 @@ export type Reverted = { ok: true } | { ok: false; refused: "changed" };
  * once it commits — a device's «Annulla» reaches the server as any write (PAT-24, ADR-0070
  * amended 18 Dec), and reverting them puts the change back. They go to the list of changes
  * in the same transaction, as the door's (DT-66, `sync/list.ts`).
+ *
+ * Two ways to one answer (W-250): `revertAtOnce` writes a statement a table; what it does not
+ * take — a refusal, an order it cannot keep — it leaves whole to `revertByRow`, which answers it.
+ * `way`: the test asks for the second alone.
  */
 export async function revert(
   db: Db,
   owner: Owner,
   changes: Change[],
   into?: Change[],
+  way: "at once" | "by row" = "at once",
 ): Promise<Reverted> {
   try {
     // the revert first: `into?.push(…)` would skip its argument when no list is given
-    const wrote = await revertIn(db, owner, changes);
+    const byRow = () => revertByRow(db, owner, changes);
+    const wrote =
+      way === "by row"
+        ? await byRow()
+        : await revertAtOnce(db, owner, changes).catch((e: unknown) => {
+            if (e instanceof OneByOne || pgError(e)?.code.startsWith("23"))
+              return byRow();
+            throw e;
+          });
     into?.push(...wrote);
     return { ok: true };
   } catch (e) {
@@ -364,6 +424,141 @@ export async function revert(
 }
 
 class Changed extends Error {}
+/** `revertAtOnce` does not take these changes: nothing written, `revertByRow` answers. */
+class OneByOne extends Error {}
+
+/** The most values a statement of `revertAtOnce` holds (Postgres takes 65.535). */
+const MOST = 60_000;
+const same = (a: Row | null, b: Row | null) => JSON.stringify(a) === JSON.stringify(b);
+
+/** A row as it was before the first of the changes, and as the last left it (null: no row). */
+type Net = { was: Row | null; left: Row | null };
+
+/** The changes as one, by table and key: each row's next change starts where its last one ended. */
+function netOf(owner: Owner, changes: Change[]): Map<OwnedTable, Map<string, Net>> {
+  const out = new Map<OwnedTable, Map<string, Net>>();
+  for (const c of changes) {
+    const table = TABLES.get(c.table);
+    if (!table) throw new OneByOne();
+    const keys = keyOf(table);
+    const before = new Map(c.before.map((r) => [keyText(keys, r), r]));
+    const after = new Map(c.after.map((r) => [keyText(keys, r), r]));
+    if (before.size !== c.before.length || after.size !== c.after.length)
+      throw new OneByOne();
+    const rows = out.get(table) ?? new Map<string, Net>();
+    out.set(table, rows);
+    for (const k of new Set([...before.keys(), ...after.keys()])) {
+      const from = before.get(k) ?? null;
+      const had = rows.get(k);
+      if (had && !same(had.left, from)) throw new OneByOne();
+      if (from && from["userId"] !== owner.id) throw new OneByOne();
+      rows.set(k, { was: had ? had.was : from, left: after.get(k) ?? null });
+    }
+    if (rows.size * Object.keys(getTableColumns(table)).length > MOST)
+      throw new OneByOne();
+  }
+  return out;
+}
+
+/** The owned tables, each after those its rows point to. */
+const PARENTS_FIRST: OwnedTable[] = [];
+{
+  const put = (t: OwnedTable, path: OwnedTable[]) => {
+    if (path.includes(t) || PARENTS_FIRST.includes(t)) return;
+    for (const [up, list] of UNDER)
+      if (up !== t && list.some((u) => u.child === t))
+        put(up as OwnedTable, [...path, t]);
+    PARENTS_FIRST.push(t);
+  };
+  for (const t of TABLES.values()) put(t, []);
+}
+
+/**
+ * `revertByRow`'s answer in a few statements: the rows read and locked at once, then a write a
+ * table of what the changes come to. The rows to delete go first, so a name or a place they
+ * hold is free again; last when one of them has a row under it that moves back to its old
+ * parent. Children leave before their parents and come back after them, so every row is written
+ * by name here, none by a cascade.
+ */
+function revertAtOnce(db: Db, owner: Owner, changes: Change[]): Promise<Change[]> {
+  const device = sideOf(db);
+  return db.transaction(async (tx) => {
+    const t = tx as unknown as Db;
+    const w = new Writer(t, owner);
+    const net = netOf(owner, changes);
+    const order = PARENTS_FIRST.filter((table) => net.has(table));
+    const now = new Map<OwnedTable, Map<string, Row>>();
+    for (const table of order) {
+      const rows = net.get(table)!;
+      const some = [...rows.values()]
+        .map((n) => n.left ?? n.was)
+        .filter((r): r is Row => r !== null);
+      const found = some.length
+        ? ((await t
+            .select()
+            .from(table as PgTable)
+            .where(and(ownedBy(table, owner), byKeys(table, some)))
+            .for("update")) as Row[])
+        : [];
+      const keys = keyOf(table);
+      const live = new Map(found.map((r) => [keyText(keys, r), r]));
+      for (const [k, n] of rows)
+        if (!same(live.get(k) ?? null, n.left)) throw new OneByOne();
+      now.set(table, live);
+    }
+    const goes = (table: OwnedTable) =>
+      [...net.get(table)!.values()]
+        .filter((n): n is { was: null; left: Row } => n.left !== null && n.was === null)
+        .map((n) => n.left);
+    let moved = false;
+    for (const table of order) {
+      const gone = goes(table);
+      if (!gone.length) continue;
+      for (const { child, cols, parent } of UNDER.get(table) ?? []) {
+        const at = or(
+          ...gone.map((r) => and(...cols.map((c, i) => eq(c, r[parent[i]!])))),
+        );
+        const found = (await t
+          .select()
+          .from(child as PgTable)
+          .where(and(ownedBy(child, owner), at))) as Row[];
+        const rows = net.get(child);
+        const keys = keyOf(child);
+        for (const row of found) {
+          const n = rows?.get(keyText(keys, row));
+          if (!n) throw new OneByOne();
+          moved ||= n.was !== null;
+        }
+        // a row to be put back under one that goes: no order keeps both
+        const names = Object.entries(getTableColumns(child));
+        const held = cols.map((c) => names.find(([, x]) => x.name === c.name)![0]);
+        const ids = new Set(gone.map((r) => keyText(parent, r)));
+        for (const n of rows?.values() ?? [])
+          if (n.was && ids.has(keyText(held, n.was))) throw new OneByOne();
+      }
+    }
+    const dropAll = async () => {
+      for (const table of [...order].reverse()) {
+        const gone = goes(table);
+        if (gone.length && (await w.drop(table, byKeys(table, gone))) !== gone.length)
+          throw new OneByOne();
+      }
+    };
+    if (!moved) await dropAll();
+    for (const table of order) {
+      const back = [...net.get(table)!].filter(([, n]) => n.was && !same(n.was, n.left));
+      if (!back.length) continue;
+      const live = back
+        .map(([k]) => now.get(table)!.get(k))
+        .filter((r): r is Row => r !== undefined);
+      const rows = back.map(([, n]) => n.was!);
+      if ((await w.putBack(table, rows, live)) !== rows.length) throw new OneByOne();
+    }
+    if (moved) await dropAll();
+    await addChange(t, owner, w.changes, { device });
+    return w.changes;
+  });
+}
 
 /** Whether a row of the owner lies under `rows` of `table` that the changes do not name. */
 async function hasUnder(
@@ -385,7 +580,8 @@ async function hasUnder(
   return false;
 }
 
-function revertIn(db: Db, owner: Owner, changes: Change[]): Promise<Change[]> {
+/** A statement a row, last change first; `revertAtOnce` is held to it (`revert.db.test.ts`). */
+function revertByRow(db: Db, owner: Owner, changes: Change[]): Promise<Change[]> {
   // every row the changes leave: each is checked as left before the transaction ends
   const named = new Set(
     changes.flatMap((c) => {
