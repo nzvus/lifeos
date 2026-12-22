@@ -40,7 +40,7 @@ What is open:
    the **boss**: it reads step 1's common files once, makes the plan, and alone writes his words
    into the proposal, records, pushes, keeps the PR, runs `/tune-rules` and writes the report.
    - A **big job** (an open topic by «Read first», code in more than one file, or a UI change) goes
-     to one **fresh worker**: the Agent tool, `subagent_type: general-purpose`, `model: opus` for building (a plan or design step alone: `model: fable`; his 19 Dec: «la manodopera… a livelli discendenti… Opus, Sonnet, Haiku… tutto il resto che riguarda tanta progettazione, Fable»), in
+     to one **fresh worker**: the Agent tool, `subagent_type: general-purpose`, `model: opus` for building, and for a plan or design step (his «yc» 22 Dec, fleet P-109: Opus 5.6 in Fable's place; `model: fable` when he asks or Opus fell short on that job; before, his 19 Dec: «la manodopera… a livelli discendenti… Opus, Sonnet, Haiku… tutto il resto che riguarda tanta progettazione, Fable»), in
      the background. **In parallel where it can be** (his 20 Dec, W-231: «parallelizzare il più possibile
      il lavoro… senza ovviamente sprecare token»): the first worker works in this checkout; a job that
      needs none of a running job's results and touches none of its code files gets its own worker at
