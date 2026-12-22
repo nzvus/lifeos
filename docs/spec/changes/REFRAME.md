@@ -49,19 +49,19 @@ gym's 18. The weather, the sign-in and the barcode search need the network, alwa
 | W-34 the gym in use | rethink: redone 5–10 Dec | «Metà schermo è vuoto… stupiscimi» | `features/training`, kit `Cube` | C3 | its remarks recounted one by one on today's gym; only what fails is built. Part: a look | C4 |
 | W-211 only reps added | rethink: drawn, no sentence | «quei valori… divrebbero essere spiegate» | `core/training/plan.ts`, `features/training` | C3 | the reason and the range on the set, words only on a touch; equal to `Target.reason` on every session of the export. Part: a look | C4 |
 | W-207 one shape for every box | keep; cut in keys, tick, icons | «non avere 50 tipi diversi»; «devi usare banalmente un'icona» | `features/box/plan.ts`, `day/entry-acts.ts`, `core/verbs/table.ts` | Elenco: B2. Day: A3 | every key a box shows is a row of the verbs' table; no word key but those named. Part: a look | B4, then A |
-| W-201 the food's data | keep; 2 sittings | «solo numeri, non parole»; values «a caso» | `core/food/edit.ts`, `scripts/fill-*` | the copy's fix before the audit | a copied marca keeps its source (test); a value its group cannot hold is named by a script, the milk's calcium first. Part: the format names, one run | B3 |
+| W-201 the food's data | keep; 2 sittings | «solo numeri, non parole»; values «a caso» | `core/food/edit.ts`, `scripts/fill-*` | the copy's fix before the audit | a copied marca keeps its source (test); a value its group cannot hold is named by a script, the milk's calcium first; no format's name holds a letter, its word is in the marca. Part: one run | B3 |
 | W-56 the stime | keep | «un tasto che lo aggiunge ai pasti… un prezzo» | `core/food/meal.ts`, `features/food` | B2 (a stima is a pasto with no ingredienti) | a stima with a price and its micros, logged from the Elenco. Part: a look | B5 |
 | W-42 the old forms | rethink: called done, three «+» of the Elenco still open old pages | «si apre ancora la schermata di settaggio deprecata» | `Library.tsx`, `RouteShelf.tsx`, `app/(app)/aggiungi` | B1 | a script finds no link to an old form on a current page | B4 |
 | W-80 by hand | keep; reopened | «per ogni cosa devo poter decidere manualmente» preferiti and disusati | `core/catalog`, a migration, the open box | C3 (where its two keys live) | the hand wins over the rule both ways (test). Part: a look, «migrate» | after C3 |
 | W-233 the band | keep; cut in two | «automatizzare tutto, senza… gravare sugli accessi» | the reader: a new folder in `core`, alone | reader: nothing. Its door: A2 on the PC, A4 on the phone | on a copy of the file: minutes, nights and steps equal to `band`'s; read twice, nothing doubled. Part: the band worn | A5 |
-| W-219 drag on Oggi | study | the cards dragged so they «si scambino», two pasti made one | `Timeline`, `EntryRow` | A3, C2 | first question: how often is a time changed, how near are two pasti? The export says | after A3 |
-| W-154 goals, Andamento | study | «obiettivi che riguardano qualsiasi tipo»; each fact with its history | `core/goals`, `core/read`, Andamento | the gym and the Elenco (Q-643) | first question: which measures can carry a goal, and what does the main goal set for each? Drawn on one of the user's days. Part: a decision | after A |
+| W-219 drag on Oggi, the hour on its column | study | the cards dragged so they «si scambino», two pasti made one | `Timeline`, `EntryRow` | A3, C2 | first question: how often is a time changed, how near are two pasti? The export says | after A3 |
+| W-154 goals, Andamento | study | «obiettivi che riguardano qualsiasi tipo»; each fact with its history | `core/goals`, `core/read`, Andamento | the gym and the Elenco (Q-643) | first question: which measures can carry a goal, how often one measures too, and what does the main goal set for each? Drawn on one of the user's days. Part: a decision | after A |
 | W-25 a food at its moment | keep, small | the voto that knows its moment, «generalizzato» | `core/food/moment.ts` | A3 | the savoiardi alone before a session judged by that moment, as their pasto is. Part: a look | after A3 |
 | W-150 the «?» | keep, small | «è completamente inutile» | kit `PlanBox`, `PrepTiles`, `About` | C3 (same pieces) | 0 «?» whose tile already says it | C4 |
 | W-72 water in food | rethink: half is done | «dovremmo considerare anche gli alimenti» | `core/engines/hydration` | A3 | food's water in the day's drinking, one day checked by hand. Satiety, thirst by weather: a study | after A3 |
 | W-183 the floors | keep | «al minimo possibile dimostrabile» | `scripts/floors.json` | each step of A measures its rows again | 42 of 159 measured, 1 at the bound; no page about to leave the server is measured again. Now: the medians of the export's 1.140 timings | night |
 | W-221 the second esercizio | keep, dated | the order of two esercizi | `core/training/place.ts` | 2 Feb 2027 | the replay again on new sessions | waits |
-| W-160 a part of the export | keep, low | «determinati range di date» | `profilo/csv` | A3 (a read on the device) | one esercizio's history between two dates, one file. Part: what it is for | last |
+| W-160 a part of the export | keep, low | «determinati range di date» | `profilo/csv` | A3 (a read on the device) | the sessioni's or the esercizi's history between two dates, serie included, one file. Part: what it is for | last |
 | W-213 the twins | keep | «ridondanti, o senza storico» | `scripts/merge-exercises*` | the user's next export | 12 archived, 9 parts moved, 0 entries changed; then the script goes | waits |
 | W-241 the gnocchi | keep | «perché… non viene renderizzato il voto?» | none | the user's next export | 16 fields and a voto on the 4 pasti | waits |
 | W-240 the factors' generator | keep | not the user's words | `scripts/` | the desktop (its files are there) | the script's output equals the repo's file, byte by byte | desktop |
@@ -155,6 +155,10 @@ hang from it. 4. The holds (C2), felt at every use. 5. The band's reader (A5): s
 - «A tempo» and the added weight in the forza: 0 such sets logged, already «not now» (Q-444 (a)).
 
 ## What I doubt
+- **My «Left» lines.** A blind reader took five items at random with their source words: 4 of 5 were narrower than
+  the words (W-160, W-201, W-154, W-133; W-150 right). Those are mended, and I compared the rest with the Readers'
+  lists of asks: W-56, W-214 and W-219 grew. No second blind pass was made. So **a job's brief is written from the
+  user's words in the item, never from its «Left» alone.**
 - **A1's size.** Oggi's page reads 18 modules of `core`; on the S22 the water box alone is drawn in 72 ms. The
   whole day may not fit the 100 ms line. A1 measures it before A2 is built.
 - **The gym before Andamento** (Q-643): the tables are then renamed with phones already holding data. A phone
