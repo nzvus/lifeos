@@ -279,7 +279,7 @@ export async function undoMerge(
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** What the user saw and approved, 22 Dec (Q-633 (a)): the first run on production must match it. */
-export const SEEN = { pairs: 12, entries: 0, places: 9, schede: 5 };
+export const SEEN = { pairs: 12, entries: 0, places: 9, routines: 5 };
 
 /** The totals of what is still to merge. */
 export function totals({ plans }: Planned) {
@@ -289,7 +289,7 @@ export function totals({ plans }: Planned) {
     pairs: todo.length,
     entries: todo.reduce((a, p) => a + p.moves.entries, 0),
     places: held.reduce((a, h) => a + h.places, 0),
-    schede: new Set(held.map((h) => h.id)).size,
+    routines: new Set(held.map((h) => h.id)).size,
   };
 }
 
@@ -371,6 +371,6 @@ export function planText({ plans, stops }: Planned): string {
     ...stops.map((x) => `STOP ${x}`),
     `${todo.length} to merge, ${plans.length - todo.length} merged already; ` +
       `${count(sum.entries, "entry", "entries")} moved, ` +
-      `${count(sum.places, "place", "places")} in ${sum.schede} schede changed, nothing deleted`,
+      `${count(sum.places, "place", "places")} in ${sum.routines} schede changed, nothing deleted`,
   ].join("\n");
 }

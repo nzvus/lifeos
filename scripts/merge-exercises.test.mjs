@@ -230,7 +230,7 @@ describe("merge-exercises (W-213, Q-633 (a))", () => {
   it("stops when the totals are not the approved ones, but not after a run that broke", async () => {
     const plan = await planMerges(db, owner, BOTH);
     const seen = totals(plan);
-    expect(seen).toEqual({ pairs: 2, entries: 0, places: 1, schede: 1 });
+    expect(seen).toEqual({ pairs: 2, entries: 0, places: 1, routines: 1 });
     expect(asSeen(plan, seen).stops).toEqual([]);
     for (const k of Object.keys(seen))
       expect(asSeen(plan, { ...seen, [k]: seen[k] + 1 }).stops.join()).toMatch(
