@@ -469,6 +469,62 @@ print(json.dumps([m for (_,_,_,m) in floors.check(Path(sys.argv[1]))]))`,
     expect(out.some((m) => m.includes("«none» says no `now`"))).toBe(true);
   });
 
+  it("marks a row stale when a file it runs through changed after its number (W-242)", () => {
+    const root = tmp();
+    const put = (file, text) => {
+      fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+      fs.writeFileSync(path.join(root, file), text);
+    };
+    const git = (...args) =>
+      execFileSync(
+        "git",
+        ["-C", root, "-c", "user.name=t", "-c", "user.email=t@t", ...args],
+        {
+          encoding: "utf8",
+        },
+      ).trim();
+    const commit = () => {
+      git("add", "-A");
+      git("commit", "-qm", "x", "--no-verify");
+      return git("rev-parse", "--short", "HEAD");
+    };
+    put(
+      "shells/web/src/app/(app)/oggi/page.tsx",
+      'import {\n  a,\n} from "@lifeos/core/a";\nimport type { T } from "@lifeos/core/t";\n',
+    );
+    put("shells/web/src/app/(app)/piano/page.tsx", "export default 1;\n");
+    put("packages/core/src/a.ts", 'export * from "./deep";\n');
+    put("packages/core/src/deep.ts", "export const a = 1;\n");
+    put("packages/core/src/t.ts", "export type T = 1;\n");
+    git("init", "-q");
+    const sha = commit();
+    const row = { ...open, by: "run `r` (`runs`)" };
+    put(
+      "scripts/floors.json",
+      JSON.stringify({
+        runs: { r: `code ${sha}, a build` },
+        rows: { "page:/oggi": row, "page:/piano": row },
+      }),
+    );
+    fs.copyFileSync(
+      path.join(ROOT, "scripts/floors.py"),
+      path.join(root, "scripts/floors.py"),
+    );
+    const stale = () =>
+      execFileSync("python3", [path.join(root, "scripts/floors.py"), "--stale"], {
+        encoding: "utf8",
+      });
+    put("packages/core/src/t.ts", "export type T = 2;\n"); // a type: nothing runs through it
+    commit();
+    expect(stale()).toContain("0 stale");
+    put("packages/core/src/deep.ts", "export const a = 2;\n");
+    const changed = commit();
+    put("packages/core/src/deep.ts", "export const a = 3;\n");
+    commit();
+    expect(stale()).toContain(`page:/oggi: stale since ${changed} (1 of its files)`);
+    expect(stale()).toContain("1 stale");
+  });
+
   it("fails a new unmeasured row over the ledger's count", () => {
     const rows = { "page:/oggi": open, [water]: open, [time]: { state: "unmeasured" } };
     expect(findings(rows, 0).some((m) => m.includes("1 rows unmeasured"))).toBe(true);
