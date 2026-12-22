@@ -3,7 +3,7 @@
 # so nothing reaches production without it (docs/runbooks/setup.md step 6).
 #
 # Four jobs side by side (2026-10-04: one job in a row took 5 minutes):
-# static checks, tests, build, kit photos. `check` waits for them and holds the migration
+# static checks, tests (in three parts, W-215), build, kit photos. `check` waits for them and holds the migration
 # gate; it is the status branch protection requires, so its name stays.
 # No secrets are used: tests run on PGlite (in-process Postgres), and the build
 # doesn't need DATABASE_URL because every page is rendered per request.
@@ -43,7 +43,13 @@ jobs:
 
   test:
     runs-on: ubuntu-24.04
-    # 15, his «yc» 18 Dec (W-215): the suite runs 7½–9 min; #591's first run was cancelled at 10:02, all green
+    # Three machines, a third of the files each (W-215: one took 12 min on 21 Dec, near the limit
+    # below). `needs.test.result` in `check` is success only when every part passed.
+    strategy:
+      fail-fast: false # every red test in one round
+      matrix:
+        part: [1, 2, 3]
+    # 15, his «yc» 18 Dec (W-215): the suite then ran 7½–9 min; #591's first run was cancelled at 10:02, all green
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -52,10 +58,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # The migrations run once (core/testing/global-setup.ts); each test
-      # database is a copy of that one.
+      # The migrations run once a part (core/db/test-setup.ts, test-db.ts); each test
+      # database is a copy of that one. The two commands are `npm test`'s; `job-total` is the
+      # matrix's length, so no part can be left out of the count.
       - name: Tests (includes cross-user isolation and snapshot tests)
-        run: npm test
+        run: npx vitest run --shard=${{ matrix.part }}/${{ strategy.job-total }}
+      - name: Kit tests
+        run: npm test -w packages/kit -- --shard=${{ matrix.part }}/${{ strategy.job-total }}
 
   build:
     runs-on: ubuntu-24.04
