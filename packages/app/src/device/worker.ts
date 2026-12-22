@@ -12,7 +12,6 @@
  * then answers every ask `off`, lets its asks and its send end, closes the store and says `off`.
  */
 import { PGlite } from "@electric-sql/pglite";
-import { OpfsAhpFS } from "@electric-sql/pglite/opfs-ahp";
 import { drizzle } from "drizzle-orm/pglite";
 import type { Db } from "@lifeos/core/db/db";
 import * as schema from "@lifeos/core/db/schema";
@@ -20,6 +19,7 @@ import { readHeld } from "@lifeos/core/sync/outbox";
 import { Asks, type Answered, type Ask } from "./asks";
 import type { DayAnswered, DayAsk } from "./day";
 import { Device, overHttp, type DeviceState } from "./device";
+import { SizedFiles } from "./files";
 import { holdStore } from "./hold";
 import { migrateDevice } from "./migrate";
 
@@ -107,7 +107,7 @@ async function start() {
     engineFile("pglite.data").then((r) => r.blob()),
   ]);
   const client = new PGlite({
-    fs: new OpfsAhpFS(STORE, { initialPoolSize: 2500, maintainedPoolSize: 200 }),
+    fs: new SizedFiles(STORE, { initialPoolSize: 2500, maintainedPoolSize: 200 }),
     pgliteWasmModule,
     initdbWasmModule,
     fsBundle,
