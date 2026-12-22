@@ -1,9 +1,18 @@
 /** lifeos v2 tests (`npm test`): next to the code, `foo.ts` + `foo.test.ts`. */
+import os from "node:os";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
 /** The local cap on vitest's workers (the 20 Dec freeze; `scripts/guards.test.mjs`). */
 export const LOCAL_MAX_WORKERS = 6;
+
+/**
+ * Under the cap, the memory free when the run starts decides, as in the push guard
+ * (`scripts/hooks/guard.py` `workers`): 2 GB a worker, 4 GB left to the rest, one at least. So a
+ * run started by hand has the limit too (22 Dec: two at once left the laptop 2 GB of 31).
+ */
+export const localWorkers = (freeBytes = os.freemem()): number =>
+  Math.max(1, Math.min(LOCAL_MAX_WORKERS, Math.floor((freeBytes / 2 ** 30 - 4) / 2)));
 
 export default defineConfig({
   // The same `@/`, `@lifeos/core/` and `@lifeos/app/` as tsconfig's paths.
@@ -30,7 +39,7 @@ export default defineConfig({
     // At most 6 workers on a PC (about 0,7 GiB each with PGlite): on 20 Dec two runs at once
     // (a session's and the Stop hook's, 29 workers on 20 cores) froze the desktop for 8 minutes.
     // CI keeps vitest's default (its runner is small).
-    ...(process.env.CI ? {} : { maxWorkers: LOCAL_MAX_WORKERS }),
+    ...(process.env.CI ? {} : { maxWorkers: localWorkers() }),
     testTimeout: 30_000,
     hookTimeout: 60_000,
   },
