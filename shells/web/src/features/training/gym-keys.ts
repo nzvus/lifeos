@@ -3,8 +3,8 @@
  * the clock, by state — a past set lit («Togli»; no «Rifai», his W-129 (5)), a set running
  * («Annulla»), else the exercise's: the ramp one warm-up more or fewer (Q-112 (a)),
  * skip it, change it (ACT-15, TR-35), add one. The ramp's length is the foot's tile now
- * (Q-376 (a)). The session's trash is on a held
- * chip's row (asked first, W-129 (17)) and once it is over — never beside the keys of a
+ * (Q-376 (a)). The session's trash is on its own held name, in the head (`headVerbs`, Q-581
+ * (a); asked first, W-129 (17)) and at the foot once it is over — never beside the keys of a
  * session with sets in it (VIS-110; found at stop B, 30 Nov). Pure: the taps are
  * `Gym.tsx`'s.
  */
@@ -38,7 +38,7 @@ export function gymVerbs(c: {
   if (c.running) return [{ key: "cancel", label: W.cancel, onClick: on.cancel }];
   // later, skip, change and add live on the exercises's row now (Q-364 (a)): `chipVerbs`;
   // the ramp's length and the set's count are the foot's tiles (Q-376 (a))
-  // the session's trash is a tile of the held chip's row (`chipVerbs`)
+  // the session's trash is on the head's held name (`headVerbs`)
   return [];
 }
 
@@ -47,8 +47,8 @@ export function gymVerbs(c: {
  * aggiunta esercizio… nella riga di selezione degli esercizi»): tiles in the row's place (rule
  * 04; his 6 Dec «i chip devono essere ben tileificati») until one is tapped or the chip is
  * tapped again (no «Chiudi», his 6 Dec) — change before its first set (no «Dopo», his 9 Dec,
- * W-129 (32): another exercise's chip tapped does it), then the two that take away: «Togli» the exercise with its set (Q-417 (a)) and
- * the session's trash (W-129 (17)); neither while a set runs.
+ * W-129 (32): another exercise's chip tapped does it), then «Togli», the exercise with its set
+ * (Q-417 (a)), never while a set runs. Nothing on a row deletes more than the row (Q-581 (a)).
  */
 export function chipVerbs(c: {
   x: GymExercise;
@@ -58,7 +58,6 @@ export function chipVerbs(c: {
     skip: () => void;
     swap: () => void;
     drop: () => void;
-    remove: () => void;
   };
 }): LiveVerb[] {
   const { x, on } = c;
@@ -75,16 +74,16 @@ export function chipVerbs(c: {
     ...(c.running
       ? []
       : [{ key: "drop", label: W.drop, icon: "minus", onClick: on.drop, danger: true }]),
-    ...(c.running
-      ? []
-      : [
-          {
-            key: "remove",
-            label: W.removeShort,
-            icon: "trash",
-            onClick: on.remove,
-            danger: true,
-          },
-        ]),
+  ];
+}
+
+/**
+ * The session's verbs, on its name held in the head (Q-581 (a), PAT-24): «Elimina la sessione»,
+ * named whole — it goes to the bin, asked first; none while a set runs.
+ */
+export function headVerbs(c: { running: boolean; remove: () => void }): LiveVerb[] {
+  if (c.running) return [];
+  return [
+    { key: "remove", label: W.remove, icon: "trash", onClick: c.remove, danger: true },
   ];
 }
