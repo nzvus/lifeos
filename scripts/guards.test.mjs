@@ -9,6 +9,15 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "guards-"));
+// The hooks log each run and refusal (W-228): here into a throwaway file, never the real ledger.
+const LOG = path.join(tmp(), "checks-test.jsonl");
+process.env.FLEET_CHECKLOG = LOG;
+const logged = () =>
+  fs
+    .readFileSync(LOG, "utf8")
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line));
 const hook = (sub, input, env = {}) =>
   spawnSync("python3", [path.join(ROOT, "scripts/hooks/guard.py"), sub], {
     input: JSON.stringify(input),
@@ -64,6 +73,62 @@ describe("Claude Code hooks (PAT-91)", () => {
     expect(r.stderr).toContain("lifeos/no-search-input");
     fs.rmSync(root, { recursive: true });
   }, 60_000);
+
+  it("logs each run and refusal in fleet's one log, its id in the reason (W-228)", () => {
+    const runs = path.join(path.dirname(LOG), "runs-test.tsv");
+    const count = (check) =>
+      fs.existsSync(runs)
+        ? fs.readFileSync(runs, "utf8").split(`\t${check}\t`).length - 1
+        : 0;
+    const before = { guard: count("lifeos guard"), wait: count("lifeos ci_wait") };
+    const push = (command) => hook("pre-push", { tool_input: { command } });
+    expect(push("git status").stderr).toBe("");
+    const refused = push("gh pr create --title x");
+    const wait = spawnSync("python3", [path.join(ROOT, "scripts/hooks/ci_wait.py")], {
+      input: JSON.stringify({ tool_input: { command: "gh pr checks 1 --watch" } }),
+      encoding: "utf8",
+    });
+    expect(count("lifeos guard")).toBe(before.guard + 2);
+    expect(count("lifeos ci_wait")).toBe(before.wait + 1);
+    for (const [r, check, key] of [
+      [refused, "lifeos guard", "pr-not-draft"],
+      [wait, "lifeos ci_wait", "foreground-wait"],
+    ]) {
+      expect(r.status).toBe(2);
+      const id = r.stderr.match(/\[alarm ([0-9a-f]{8})\]/)?.[1];
+      expect(logged()).toContainEqual(expect.objectContaining({ id, check, key }));
+    }
+  });
+
+  it("logs whether a Stop block was answered with work or with words (W-228)", () => {
+    // no changed file in an empty root: the tests pass, and what followed the block is still logged
+    const root = tmp();
+    execFileSync("git", ["init", "-q", root]);
+    const id = execFileSync(
+      "python3",
+      [
+        "-c",
+        'import sys; sys.path.insert(0, ".claude/hooks"); from checklog import alarm_id; print(alarm_id("lifeos guard", "stop-tests"))',
+      ],
+      { cwd: ROOT, encoding: "utf8", env: { ...process.env, CLAUDE_PROJECT_DIR: root } },
+    ).trim();
+    const block = {
+      type: "user",
+      timestamp: "t1",
+      message: { content: `x [alarm ${id}]` },
+    };
+    const work = { type: "assistant", message: { content: [{ type: "tool_use" }] } };
+    const file = path.join(root, "t.jsonl");
+    fs.writeFileSync(file, [block, work].map((r) => JSON.stringify(r)).join("\n"));
+    hook(
+      "stop",
+      { stop_hook_active: true, transcript_path: file },
+      { CLAUDE_PROJECT_DIR: root },
+    );
+    expect(logged()).toContainEqual(
+      expect.objectContaining({ followed: id, how: "work" }),
+    );
+  });
 
   it("ignores files outside the v2 workspaces", () => {
     const r = hook("post-edit", {

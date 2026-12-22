@@ -40,10 +40,15 @@ import sys
 import time
 from pathlib import Path
 
+# each run and refusal in fleet's one log (W-228, fleet P-111): the copy beside the repo's other hooks
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / ".claude/hooks"))
+from checklog import alarm, followed, ran  # noqa: E402
+
 ROOT = Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path(__file__).resolve().parents[2])
 WORKSPACES = (".", "packages/kit")  # the app at the root (v1 retired 6 Nov), the kit
 CODE = (".ts", ".tsx")
 STATE = ROOT / ".claude/hooks-state"
+CHECK = "lifeos guard"  # its row in fleet:features/checks.md
 
 
 def read_input() -> dict:
@@ -88,17 +93,20 @@ def run(cmd: list[str], cwd: Path, timeout: int = 300) -> tuple[int, str]:
     return p.returncode, (out + err).strip()
 
 
+def refuse(key: str, text: str) -> int:
+    """Refuse the call: the reason goes back to Claude with its alarm's id (W-228)."""
+    print(f"{text}\n[alarm {alarm(CHECK, key, text)}]", file=sys.stderr)
+    return 2
+
+
 def pre_edit(data: dict) -> int:
     path = rel(data.get("tool_input", {}).get("file_path", ""))
     if path.startswith("docs/spec/") and not path.startswith("docs/spec/changes/"):
         if not open_changes():
-            print(
+            return refuse("spec-no-change",
                 f"Blocked: {path} is the spec. It changes only through an open change "
                 "(PRD-41): create docs/spec/changes/YYYY-MM-DD-name/ with proposal.md, "
-                "delta.md, tasks.md first, or put his words in docs/spec/changes/BACKLOG.md.",
-                file=sys.stderr,
-            )
-            return 2
+                "delta.md, tasks.md first, or put his words in docs/spec/changes/BACKLOG.md.")
     return 0
 
 
@@ -138,52 +146,41 @@ def pre_push(data: dict) -> int:
     command = data.get("tool_input", {}).get("command", "")
     body = HEREDOC.sub("\n", command)
     if PR_CREATE.search(body) and "--draft" not in body:
-        print(
+        return refuse("pr-not-draft",
             "Blocked: a PR is opened as a draft (`gh pr create --draft`), one a session; every "
             "slice is pushed to it and it is marked ready once (`gh pr ready`) at the end "
-            "(CLAUDE.md rule 6; 1 Dec: 12 PRs, 10 production builds).",
-            file=sys.stderr,
-        )
-        return 2
+            "(CLAUDE.md rule 6; 1 Dec: 12 PRs, 10 production builds).")
     if unbounded_sed(command):
-        print(
+        return refuse("sed-unbounded",
             "Blocked: `sed -i 's/…/…/'` replaces every match, unseen (1 Dec: two models changed). "
             "Give it a line address (`345s/…/`), or check `[ $(grep -c '…' f) = 1 ] &&` first, "
-            "or use Edit / a python replace with `assert s.count(old) == 1`.",
-            file=sys.stderr,
-        )
-        return 2
+            "or use Edit / a python replace with `assert s.count(old) == 1`.")
     if not PUSH.search(command):
         return 0
     if not (ROOT / "scripts/map.mjs").exists():
         return 0
     code, out = run(["node", "scripts/map.mjs", "--check"], ROOT, timeout=30)
     if code != 0:
-        print(
+        return refuse("map-stale",
             "Blocked: docs/spec/map.md is stale (red on #371, #376, #407). Run `npm run map`, "
-            f"commit it, then push.\n{out[-500:]}",
-            file=sys.stderr,
-        )
-        return 2
+            f"commit it, then push.\n{out[-500:]}")
     code, out = run(["python3", "scripts/check.py"], ROOT, timeout=60)
     if code != 0:
         errors = [line for line in out.splitlines() if line.startswith("[ERROR")]
-        print("Blocked: check.py has errors (#491 went red on a 803-line file; RULES_LOG 5 Dec). "
-              "Fix, then push.\n" + "\n".join(errors or out.splitlines()[-5:])[-2000:],
-              file=sys.stderr)
-        return 2
+        return refuse("check-errors",
+              "Blocked: check.py has errors (#491 went red on a 803-line file; RULES_LOG 5 Dec). "
+              "Fix, then push.\n" + "\n".join(errors or out.splitlines()[-5:])[-2000:])
     failures = lint_parts()
     if failures:
-        print("Blocked: a whole-repo part of `npm run lint` fails, as CI's static job would "
+        return refuse("lint-part",
+              "Blocked: a whole-repo part of `npm run lint` fails, as CI's static job would "
               "(RULES_LOG 15 Dec: #578 red on 3 Italian names). Fix, then push.\n\n"
-              + "\n\n".join(failures)[-3000:], file=sys.stderr)
-        return 2
+              + "\n\n".join(failures)[-3000:])
     failures = related_checks()
     if failures:
-        print("Blocked: related tests or typecheck fail in a touched workspace (PAT-91; "
-              "RULES_LOG 2 Dec). Fix, then push.\n\n" + "\n\n".join(failures)[-3000:],
-              file=sys.stderr)
-        return 2
+        return refuse("push-tests",
+              "Blocked: related tests or typecheck fail in a touched workspace (PAT-91; "
+              "RULES_LOG 2 Dec). Fix, then push.\n\n" + "\n\n".join(failures)[-3000:])
     return 0
 
 
@@ -193,8 +190,7 @@ def post_edit(data: dict) -> int:
         # Q-538 (a), W-198: a raw px, hex or small font may not grow (scripts/css-check.py)
         code, out = run([sys.executable, "scripts/css-check.py", path], ROOT)
         if code != 0:
-            print(f"{out[-2000:]}", file=sys.stderr)
-            return 2
+            return refuse("css", f"{out[-2000:]}")
         return 0
     ws = workspace(path)
     if not ws or not path.endswith(CODE) or not (ROOT / path).exists():
@@ -206,16 +202,12 @@ def post_edit(data: dict) -> int:
         ROOT / ws,
     )
     if code != 0:
-        print(f"eslint on {path} (PAT-90; fix it, never add to the baseline):\n{out[-3000:]}",
-              file=sys.stderr)
-        return 2
+        return refuse("eslint", f"eslint on {path} (PAT-90; fix it, never add to the baseline):\n{out[-3000:]}")
     # The English names, whole repo (1 s): caught at the edit that makes the fault, by Claude
     # and every worker (RULES_LOG 15 Dec: 2 faults found only after their commit).
     code, out = run(["npx", "--no-install", "tsx", "scripts/rename/left.ts", "--check"], ROOT, 60)
     if code != 0:
-        print(f"names (Q-523 (b); fix it, never raise the baseline):\n{out[-1500:]}",
-              file=sys.stderr)
-        return 2
+        return refuse("names", f"names (Q-523 (b); fix it, never raise the baseline):\n{out[-1500:]}")
     return 0
 
 
@@ -402,6 +394,8 @@ def prompt(data: dict) -> int:
 
 
 def stop(data: dict) -> int:
+    if data.get("stop_hook_active"):
+        followed(CHECK, "stop-tests", data)  # was the block answered with work, or with words?
     failures = related_checks()
     if not failures:
         return 0
@@ -411,7 +405,8 @@ def stop(data: dict) -> int:
         # Already blocked once this turn: tell the user, never loop.
         print(json.dumps({"systemMessage": reason[:1500]}))
         return 0
-    print(json.dumps({"decision": "block", "reason": reason}))
+    tag = alarm(CHECK, "stop-tests", reason)
+    print(json.dumps({"decision": "block", "reason": f"{reason}\n[alarm {tag}]"}))
     return 0
 
 
@@ -420,4 +415,5 @@ if __name__ == "__main__":
                 "prompt": prompt}
     if len(sys.argv) != 2 or sys.argv[1] not in handlers:
         sys.exit(f"usage: guard.py {{{'|'.join(handlers)}}}")
+    ran(CHECK)
     sys.exit(handlers[sys.argv[1]](read_input()))
