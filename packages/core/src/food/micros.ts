@@ -9,6 +9,7 @@
  */
 import Big from "big.js";
 import { MICROS, type Micro } from "../engines/targets";
+import { hundredth } from "./hundredth";
 
 export const MICRO_FIELDS: readonly string[] = MICROS;
 const SODIUM_MG_PER_G_SALT = 400;
@@ -33,11 +34,11 @@ export function dayMicros(
       for (const m of MICROS) {
         if (m === "na") continue;
         const per = l.estimates?.[m];
-        if (per !== undefined) add(m, new Big(per).times(grams).div(100));
+        if (per !== undefined) add(m, hundredth(new Big(per).times(grams)));
       }
       const salt = l.values["salt"];
       if (salt !== undefined)
-        add("na", new Big(salt).times(grams).div(100).times(SODIUM_MG_PER_G_SALT));
+        add("na", hundredth(new Big(salt).times(grams)).times(SODIUM_MG_PER_G_SALT));
     }
   }
   return Object.fromEntries([...sums].map(([m, v]) => [m, v.toNumber()]));

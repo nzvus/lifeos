@@ -22,6 +22,7 @@ import {
   startOf,
   prepsOfLine,
 } from "./states";
+import { hundredth } from "./hundredth";
 
 export type Macro = "protein" | "carbs" | "fat" | "fibre";
 
@@ -113,7 +114,7 @@ export function macroKinds(
     for (const m of MACROS) {
       const per = l.values[m];
       if (per === undefined) continue;
-      const grams = new Big(per).times(l.quantity).times(times).div(100);
+      const grams = hundredth(new Big(per).times(l.quantity).times(times));
       if (grams.lte(0)) continue;
       let est = KINDS[m].map(
         (k) => [k, Number(l.estimates?.[m + "_" + k] ?? 0)] as const,

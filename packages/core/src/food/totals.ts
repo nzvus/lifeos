@@ -5,6 +5,7 @@
  * gives value × quantity / 100, times the entry's servings.
  */
 import Big from "big.js";
+import { hundredth } from "./hundredth";
 
 export type SnapshotLine = { quantity: string; values: Record<string, string> };
 
@@ -20,7 +21,7 @@ export function lineTotals(
     for (const [field, v] of Object.entries(l.values))
       sums.set(
         field,
-        (sums.get(field) ?? new Big(0)).plus(new Big(v).times(qty).div(100)),
+        (sums.get(field) ?? new Big(0)).plus(hundredth(new Big(v).times(qty))),
       );
   }
   return Object.fromEntries([...sums].map(([f, v]) => [f, v.toString()]));
