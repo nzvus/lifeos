@@ -1,42 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Day, DayItem } from "../day";
+import { day as on, item as entry, line } from "../day/test-day";
 import { sessionContext } from "./context";
 
-const item = (p: Partial<DayItem> & { key: string }): DayItem =>
-  ({
-    id: Math.random().toString(36),
-    kind: { key: p.key },
-    status: "done",
-    start: null,
-    end: null,
-    values: {},
-    lines: [],
-    children: [],
-    sets: [],
-    ...p,
-  }) as unknown as DayItem;
-const line = (
-  name: string,
-  quantity: string,
-  values: Record<string, string> = {},
-  unit = "g",
-) => ({
-  id: name,
-  name,
-  itemId: null,
-  productId: null,
-  quantity,
-  unit,
-  values,
-});
-const day = (d: string, timed: DayItem[]): Day =>
-  ({
-    day: d,
-    clock: { timeZone: "Europe/Rome", boundaryMin: 240 },
-    timed,
-    untimed: [],
-    invalidKinds: [],
-  }) as Day;
+const item = ({ key, ...p }: Partial<DayItem> & { key: string }) => entry(key, p);
+const day = (d: string, timed: DayItem[]) => on(timed, { day: d as Day["day"] });
 const at = (iso: string) => new Date(iso);
 
 describe("what came before a session", () => {
@@ -75,7 +43,7 @@ describe("what came before a session", () => {
         start: at("2026-10-14T06:30:00Z"),
         values: { servings: "2" },
         lines: [
-          line("Caffè espresso", "30", { kcal: "2" }, "ml"),
+          line("Caffè espresso", "30", { kcal: "2" }, { unit: "ml" }),
           line("Fette biscottate", "20", { kcal: "400", carbs: "80" }),
         ],
       }),

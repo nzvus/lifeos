@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { F } from "@lifeos/kit";
 import type { DayItem, FoodTargets } from "@lifeos/core/day";
-import { kindRegistry } from "@lifeos/core/kinds";
+import { item } from "@lifeos/core/day/test-day";
 import { microTargets } from "@lifeos/core/engines/targets";
 import {
   foodScore,
@@ -22,30 +22,6 @@ import { weightTrend } from "./weight-trend";
 import { valueRefOf } from "./value";
 import { addDays } from "@lifeos/core/engines/time";
 
-const reg = kindRegistry();
-const item = (kind: string, more: Partial<DayItem> = {}): DayItem =>
-  ({
-    id: kind,
-    kind: reg.get(kind),
-    family: "food",
-    subcategory: null,
-    status: "done",
-    start: null,
-    end: null,
-    minute: null,
-    item: null,
-    values: {},
-    lines: [],
-    children: [],
-    sets: [],
-    money: null,
-    fulfils: null,
-    tags: [],
-    source: "typed",
-    confidence: "1",
-    note: "",
-    ...more,
-  }) as DayItem;
 const meal = (lines: DayItem["lines"]): DayItem =>
   item("meal", { subcategory: "lunch", lines });
 const targets: FoodTargets = {

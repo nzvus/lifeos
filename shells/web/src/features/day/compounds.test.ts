@@ -1,41 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { DayItem } from "@lifeos/core/day";
-import { kindRegistry } from "@lifeos/core/kinds";
+import { item as entry, line as food } from "@lifeos/core/day/test-day";
 import { F } from "@lifeos/kit";
 import { creatineTrend, intakeDose, type CompoundContext } from "./compounds";
 
-const reg = kindRegistry();
-const item = (kind: string, lines: DayItem["lines"]): DayItem => ({
-  id: "x",
-  kind: reg.get(kind),
-  family: reg.get(kind).family,
-  subcategory: null,
-  status: "done",
-  start: null,
-  end: null,
-  minute: null,
-  item: null,
-  blockId: null,
-  values: {},
-  lines,
-  children: [],
-  sets: [],
-  money: null,
-  fulfils: null,
-  tags: [],
-  source: "import",
-  confidence: "1",
-  note: "",
-});
-const line = (itemId: string, quantity: string, values: Record<string, string> = {}) => ({
-  id: itemId,
-  name: itemId,
-  itemId,
-  productId: null,
-  quantity,
-  unit: "g",
-  values,
-});
+const item = (kind: string, lines: DayItem["lines"]) => entry(kind, { lines });
+const line = (itemId: string, quantity: string, values?: Record<string, string>) =>
+  food(itemId, quantity, values, { itemId });
 const ctx = (compounds: Record<string, Record<string, string>>): CompoundContext => ({
   compounds: new Map(Object.entries(compounds)),
   doses: [],

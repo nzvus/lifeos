@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Day, DayItem } from "@lifeos/core/day";
+import { day as on, item as entry } from "@lifeos/core/day/test-day";
 import { kindRegistry } from "@lifeos/core/kinds";
 import type { ScoreContext } from "@/features/day/score";
 import {
@@ -11,38 +12,11 @@ import {
   weightTracker,
 } from "./tracker";
 
-const reg = kindRegistry();
-const item = (kind: string, more: Partial<DayItem> = {}): DayItem =>
-  ({
-    id: kind + Math.random(),
-    kind: reg.get(kind),
-    family: "body",
-    subcategory: null,
-    status: "done",
-    start: null,
-    end: null,
-    minute: 7 * 60,
-    item: null,
-    values: {},
-    lines: [],
-    children: [],
-    sets: [],
-    money: null,
-    fulfils: null,
-    tags: [],
-    source: "typed",
-    confidence: "1",
-    note: "",
-    ...more,
-  }) as DayItem;
+let made = 0;
+const item = (kind: string, more: Partial<DayItem> = {}) =>
+  entry(kind, { id: kind + made++, minute: (7 * 60) as DayItem["minute"], ...more });
 const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };
-const day = (iso: string, timed: DayItem[]): Day => ({
-  day: iso,
-  clock,
-  timed,
-  untimed: [],
-  invalidKinds: [],
-});
+const day = (iso: string, timed: DayItem[]) => on(timed, { day: iso as Day["day"] });
 const ctxOf = (d: string): ScoreContext => ({
   date: d,
   clock,

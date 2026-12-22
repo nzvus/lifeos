@@ -1,21 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { DayItem } from "@lifeos/core/day";
+import { item as entry } from "@lifeos/core/day/test-day";
 import { lanesOf, mealsOf, smallFactsOf } from "./day-card";
 
 const midnight = new Date("2026-11-30T00:00:00Z").getTime();
 const at = (h: number) => new Date(midnight + h * 3_600_000);
 const minuteOf = (t: Date) => (t.getTime() - midnight) / 60_000;
-const item = (o: Partial<DayItem> & { id: string; family: string }): DayItem =>
-  ({
-    status: "done",
-    subcategory: null,
-    start: null,
-    end: null,
-    lines: [],
-    values: {},
-    ...o,
-    kind: { key: o.family, family: o.family },
-  }) as unknown as DayItem;
+const item = (o: Partial<DayItem> & { id: string; family: string }) =>
+  entry("meal", { ...o, kind: { key: o.family, family: o.family } as DayItem["kind"] });
 const PROGRESS = {
   fam: "fam-sleep",
   name: "Notte",

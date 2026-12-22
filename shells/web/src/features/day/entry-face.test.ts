@@ -2,6 +2,7 @@
 // and no pill — every fact a tile of its box or in its panel, said once (rule 03).
 import { describe, expect, it } from "vitest";
 import type { DayItem } from "@lifeos/core/day";
+import { item } from "@lifeos/core/day/test-day";
 import { kindRegistry } from "@lifeos/core/kinds";
 import { FIELDS } from "./words";
 import { SHOWN_ELSEWHERE } from "@/features/box/plan";
@@ -11,29 +12,6 @@ import { entryFace } from "./entry-face";
 import { rowValue } from "./entry-grown";
 
 const reg = kindRegistry();
-const item = (kind: string, over: Partial<DayItem> = {}): DayItem => ({
-  id: "x",
-  kind: reg.get(kind),
-  family: reg.get(kind).family,
-  subcategory: null,
-  status: "done",
-  start: null,
-  end: null,
-  minute: null,
-  item: null,
-  blockId: null,
-  values: {},
-  lines: [],
-  children: [],
-  sets: [],
-  money: null,
-  fulfils: null,
-  tags: [],
-  source: "typed",
-  confidence: "1",
-  note: "",
-  ...over,
-});
 const face = (i: DayItem, own = false) =>
   entryFace(present(i), { own, dose: null, head: rowValue(i) });
 

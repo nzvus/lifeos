@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { F } from "@lifeos/kit";
+import type { DayItem } from "@lifeos/core/day";
+import { item } from "@lifeos/core/day/test-day";
 import { kindRegistry, kindSchema } from "@lifeos/core/kinds";
 import {
   clockToDayMin,
@@ -201,30 +203,15 @@ describe("⊕'s kinds", () => {
 
 describe("editing a logged entry", () => {
   it("starts from its values as typed, its times in the person's zone", () => {
-    const sleep = reg.get("sleep");
-    const item = {
-      id: "s",
-      kind: sleep,
-      family: sleep.family,
+    const slept = item("sleep", {
       subcategory: "wake",
-      status: "done" as const,
       start: new Date("2026-10-14T21:40:00Z"),
       end: new Date("2026-10-15T05:10:00Z"),
-      minute: 430,
-      item: null,
-      blockId: null,
+      minute: 430 as DayItem["minute"],
       values: { quality: "4.0000", bedAt: "x" },
-      lines: [],
-      children: [],
-      sets: [],
-      money: null,
-      fulfils: null,
-      tags: [],
-      source: "typed" as const,
-      confidence: "1",
       note: "ok",
-    };
-    expect(formOf(item, "Europe/Rome")).toEqual({
+    });
+    expect(formOf(slept, "Europe/Rome")).toEqual({
       status: "done",
       start: "23:40",
       end: "07:10",
@@ -235,7 +222,7 @@ describe("editing a logged entry", () => {
     expect(
       formOf(
         {
-          ...item,
+          ...slept,
           kind: reg.get("weigh_in"),
           values: { weightKg: "75.6000", fasted: true },
         },

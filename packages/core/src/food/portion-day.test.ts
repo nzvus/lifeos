@@ -1,34 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { DayItem, FoodTargets } from "../day";
-import { kindRegistry } from "../kinds";
+import { item } from "../day/test-day";
 import { hardDay, mealPortion } from "./portion-day";
 
 /** FD-55, MOD-64, Q-70 (a): a meal's porzione reads its whole day, before and after it. */
-const reg = kindRegistry();
-const item = (kind: string, more: Partial<DayItem> = {}): DayItem =>
-  ({
-    id: kind + (more.minute ?? ""),
-    kind: reg.get(kind),
-    family: "food",
-    subcategory: null,
-    status: "done",
-    start: null,
-    end: null,
-    minute: null,
-    item: null,
-    blockId: null,
-    values: {},
-    lines: [],
-    children: [],
-    sets: [],
-    money: null,
-    fulfils: null,
-    tags: [],
-    source: "typed",
-    confidence: "1",
-    note: "",
-    ...more,
-  }) as DayItem;
 /** A meal of `kcal`, a quarter of them protein, half carbs, a quarter fat. */
 const meal = (role: string, minute: number, kcal: number, more: Partial<DayItem> = {}) =>
   item("meal", {

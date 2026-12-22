@@ -1,18 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { DayItem } from "@lifeos/core/day";
+import { item, line } from "@lifeos/core/day/test-day";
 import { costTrend, foodCost } from "./day-cost";
 
 // a meal of 100 g of a food priced 2 € per 100 g (200 cents), 100 kcal
-const meal = (status: string, cents = 200): DayItem =>
-  ({
+const meal = (status: DayItem["status"], cents = 200) =>
+  item("meal", {
     id: status + cents,
     status,
-    kind: { key: "meal", family: "food" },
-    values: {},
-    lines: [
-      { name: "x", quantity: "100", values: { kcal: "100", cents: String(cents) } },
-    ],
-  }) as unknown as DayItem;
+    lines: [line("x", "100", { kcal: "100", cents: String(cents) })],
+  });
 
 describe("The day's cost and its days (Q-241 (a); dossiers/costs.md §6)", () => {
   it("eaten apart from planned", () => {

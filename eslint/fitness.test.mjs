@@ -68,3 +68,34 @@ describe("PAT-90 fitness rules", () => {
     ],
   );
 });
+
+describe("W-225: what the tests share has one home", () => {
+  run(
+    "no-own-fake-day",
+    [
+      'const item = (over) => entry("meal", { minute: 420, ...over });',
+      "const line = (id, q) => food(id, q, {}, { itemId: id });",
+      'save({ kind: "meal", status: "done", lines: [] });',
+      "const read = (e) => ({ kind: e.kind, status: e.status, parentId: e.parentId, lines: [] });",
+      'const moment = (key, minute) => ({ kind: { key }, minute, status: "done" });',
+    ],
+    [
+      'const item = (kind, over = {}) => ({ id: "x", kind: reg.get(kind), status: "done", lines: [], ...over });',
+      'const item = (kind) => ({ kind: reg.get(kind), status: "done", lines: [] }) as unknown as DayItem;',
+      'function meal(lines) { return { kind: reg.get("meal"), status: "done", lines }; }',
+      'const line = (name, quantity, values) => ({ id: name, name, itemId: null, productId: null, quantity, unit: "g", values });',
+      "const day = (timed): Day => ({ day: DAY, clock, timed, untimed: [], invalidKinds: [] });",
+    ],
+  );
+  run(
+    "no-test-helper-in-app",
+    [
+      'import { loadDay } from "@lifeos/core/day";',
+      'import { latest } from "./latest-day";',
+    ],
+    [
+      'import { item } from "@lifeos/core/day/test-day";',
+      'import { createTestDb } from "./test-db";',
+    ],
+  );
+});
