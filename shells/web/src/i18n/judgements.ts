@@ -4,7 +4,12 @@
  * Read by «Come valutiamo» and by every score's open tiles (his §298: «selezione con annessa
  * descrizione del criterio»). The numbers are the registry's (`core/engines/judgements`).
  */
-import { REGISTRY, refOf, type Reference } from "@lifeos/core/engines/judgements";
+import {
+  REGISTRY,
+  partDef,
+  type PartDef,
+  type Reference,
+} from "@lifeos/core/engines/judgements";
 
 /**
  * What a criterion is judged against, in his words (MOD-43, his Q-49 (a) and §298: every score's
@@ -73,11 +78,11 @@ export const MODEL_WORDS: Record<string, ModelWords> = {
       },
       value: {
         name: "Valore per euro",
-        why: "Quanti nutrienti utili compri con un euro, dai prezzi dei tuoi acquisti.",
+        why: "Quanti nutrienti utili compri con un euro, dai prezzi dei tuoi acquisti: pieno come il miglior quinto dei tuoi cibi col prezzo. Nessuna fonte dà un numero per tutti.",
       },
       portion: {
         name: "Porzione",
-        why: "Le sue kcal e i suoi macro contro la sua parte del giorno: la parte che di solito dai a quel pasto, spostata da quello che gli altri pasti del giorno hanno preso o prenderanno. Un pasto che compensa un eccesso non è punito. Dopo l’allenamento servono almeno 0,3 g di proteine per kg; prima, almeno 0,5 g di carboidrati per kg; vicino al sonno, un pasto leggero.",
+        why: "Le sue kcal e i suoi macro contro la sua parte del giorno: la parte che di solito dai a quel pasto, spostata da quello che gli altri pasti del giorno hanno preso o prenderanno. Un pasto che compensa un eccesso non è punito. Dopo l’allenamento servono almeno 0,3 g di proteine per kg; prima, almeno 0,5 g di carboidrati per kg; vicino al sonno, un pasto leggero. Nessuna fonte dice come dividere il giorno tra i pasti: conta il tuo solito.",
       },
       carbsQuality: {
         name: "Qualità dei carboidrati",
@@ -127,11 +132,11 @@ export const MODEL_WORDS: Record<string, ModelWords> = {
     parts: {
       duration: {
         name: "Durata vs bisogno",
-        why: "Le ore dormite nel giorno, pisolini compresi, contro il tuo bisogno (7–9 h per un adulto).",
+        why: "Le ore dormite nel giorno, pisolini compresi, contro le 7–9 h che servono a un adulto.",
       },
       regularity: {
         name: "Regolarità",
-        why: "Quanto orari di letto e sveglia restano vicini alla media dei 7 giorni: predice la salute almeno quanto la durata.",
+        why: "Quanto orari di letto e sveglia restano vicini alla media dei 7 giorni: predice la salute almeno quanto la durata. Nessuna fonte dà un orario per tutti: conta il tuo.",
       },
       continuity: {
         name: "Notte senza risvegli",
@@ -256,6 +261,17 @@ export const CRITERION_ICONS: Record<string, string> = {
   proteinSpread: "nprotein",
 };
 
+/** Its numbers are the app's own (`PartDef.own`), said with FD-30's mark (W-162). */
+export const OWN_NUMBERS = "I numeri sono dell’app*.";
+/** What the mark means, once, at the foot of «Le fonti». */
+export const OWN_NOTE = "* dell’app: nessuna fonte dà questi numeri";
+
+/** What a criterion says of itself: its words (a moment's own, `why`), and whose its numbers are. */
+export function whyOf(model: string, key: string, why?: string): string | undefined {
+  const said = why ?? MODEL_WORDS[model]?.parts[key]?.why;
+  return said && partDef(model, key)?.own ? said + " " + OWN_NUMBERS : said;
+}
+
 /** A criterion's description and its reference, for its tile when picked (his §298). */
 export function criterionNote(
   model: string,
@@ -267,11 +283,11 @@ export function criterionNote(
   icon?: string;
   place?: number;
 } {
-  const why = MODEL_WORDS[model]?.parts[key]?.why;
+  const why = whyOf(model, key);
   // its place in the model: its colour, the same in the score and on «Come valutiamo» (Q-318 (a))
   const place =
     REGISTRY.find((m) => m.id === model)?.parts.findIndex((q) => q.key === key) ?? -1;
-  const ref = refOf(model, key);
+  const ref: PartDef["ref"] | undefined = partDef(model, key)?.ref;
   const icon = CRITERION_ICONS[key];
   return {
     ...(why ? { why } : {}),

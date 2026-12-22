@@ -8,7 +8,8 @@
  *                    exercises, 1–4 in the rest
  *   RIR aimed at     size first (the developer's goal, 2026-10-23): closer
  *                    to failure helps growth, strength is flat across RIR
- *                    (Robinson 2024) — compounds 1–3, isolation 0–2
+ *                    (Robinson 2024; ACSM 2026: near failure or 2–3 in
+ *                    reserve) — compounds 1–3, isolation 0–2
  */
 import { median } from "./stats";
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bandScore, checkModel, editWeights, score, usualBand } from "./model";
-import { FOOD, REGISTRY, SLEEP } from "./registry";
+import { FOOD, partDef, REGISTRY, SLEEP } from "./registry";
 
 describe("the registry", () => {
   it("every model is well declared: defaults within ranges, locked limits above zero, no shared pattern", () => {
@@ -26,8 +26,69 @@ describe("the registry", () => {
         "weighing.consistency",
         // owes a standard: its own question in the gym's session (Q-446 (1))
         "session.constancy",
+        // sources only rank foods by nutrients per euro: no line for everyone (22 Dec study)
+        "food.value",
       ].sort(),
     );
+  });
+  it("the criteria whose numbers are the app's own are named so, the rest stand on a source or on him (W-162)", () => {
+    const own = REGISTRY.flatMap((m) =>
+      m.parts.filter((p) => p.own).map((p) => m.id + "." + p.key),
+    );
+    // nine of the study's twelve; the other three are no criterion: the kcal's edges
+    // (`kcalRange`), the reps of a movement (`GUIDES`), the 6 h of a short night (`readiness`)
+    expect(own.sort()).toEqual([
+      "food.carbsQuality",
+      "food.density",
+      "food.fatQuality",
+      "food.satiety",
+      "food.variety",
+      "session.holding",
+      "water.spread",
+      "weighing.consistency",
+      "weighing.reliable",
+    ]);
+    // the 7–9 h are the same for every adult; the euro's line is his own foods'
+    expect(partDef("sleep", "duration")!.ref).toEqual(["fixed"]);
+    expect(partDef("food", "value")!.ref).toEqual(["history"]);
+  });
+  it("a label moves no voto: reference, reason, sources and whose numbers are never read by `score` (W-162)", () => {
+    let seed = 162;
+    const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (const m of REGISTRY) {
+      const bare = {
+        ...m,
+        sources: [],
+        parts: m.parts.map((p) => ({
+          key: p.key,
+          weight: p.weight,
+          ref: ["self"] as const,
+          why: "",
+        })),
+      };
+      for (let i = 0; i < 200; i++) {
+        const parts = Object.fromEntries(
+          m.parts.map((p) => [p.key, next() < 0.2 ? null : next()]),
+        );
+        expect(score(m, parts)).toEqual(score(bare, parts));
+      }
+    }
+    // and the weights a voto is made of stay as they were before the labels
+    expect(
+      Object.fromEntries(
+        REGISTRY.map((m) => [
+          m.id + " v" + m.version,
+          m.parts.map((p) => p.weight.default).join(" "),
+        ]),
+      ),
+    ).toEqual({
+      "food v3": "30 20 10 14 8 7 7 4",
+      "sleep v2": "35 35 10 20",
+      "session v2": "30 25 15 10 10 10",
+      "weighing v1": "30 40 30",
+      "water v1": "50 30 20",
+      "day v2": "40 30 15 15",
+    });
   });
   it("one domain per model", () => {
     expect(new Set(REGISTRY.map((m) => m.domain)).size).toBe(REGISTRY.length);

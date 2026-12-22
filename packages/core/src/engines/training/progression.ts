@@ -14,7 +14,9 @@
  * there was too hard. Sets without RIR progress as before.
  *
  * Guides per movement pattern: ACSM 2009; Schoenfeld 2016–2021 on volume,
- * rep ranges and rest. Guidance, not prescription.
+ * rep ranges and rest. Guidance, not prescription. The reps of each movement
+ * are the app's own numbers, a convention (W-162): loads from 30 to 100 % of
+ * 1RM grow muscle alike (ACSM 2026).
  */
 
 export type Guide = {

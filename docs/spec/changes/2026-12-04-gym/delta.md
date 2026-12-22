@@ -9,7 +9,7 @@
   setup (TR-13).
 
 - **TR-63** (domains/training.md §2; Z5) **The verdict of a pausa and a set** [Q-352 (a), Q-354
-  (a); Singer 2024, ACSM 2026, Schoenfeld 2015, Enes 2025]: a measured working rest is **corta**
+  (a); Singer 2024, Schoenfeld 2015, Enes 2025; ACSM 2026 gives no number for a rest (W-162, 22 Dec)]: a measured working rest is **corta**
   WHEN under 60 s, **nella fascia** WHEN 60 s – 3 min, **lunga** WHEN over 3 min (shown as time,
   never as an error); one band for every exercise. A set is **lenta** WHEN over 10 s a rep, **più
   veloce del solito** WHEN its seconds a rep are under 70 % of his median on that exercise
@@ -25,6 +25,14 @@
   the night's regolarità (a fixed scale around his mean), progressione (against himself by
   nature), the weigh-in's costanza (a fixed count), the session's costanza (owes its standard:
   BACKLOG W-162 (1)). Outside the scores: a meal's portion and the warm-up ramp, W-162 (2), (3).
+  — 22 Dec (W-162, study `archive/2026-12-22-studies/voto.md` B; no voto moves): **a label says what a
+  number stands on.** WHEN a criterion's numbers are set by no source THEN it is declared `own` in
+  the registry and its words end «I numeri sono dell'app*», wherever it is explained (nine: densità,
+  q. carbo, q. grassi, sazietà, varietà, tenuta, the pesata's affidabile and costanza, the water's
+  distribuzione; the kcal's edges said it already, a movement's reps say it in their «cos'è», the
+  6 h of a short night in the code alone, drawn nowhere). Durata is «fixed» (7–9 h, every adult),
+  valore «history» (the best fifth of his own foods). Valore, porzione and regolarità say why they
+  stay on his usual. Tests cite W-162 (`judgements.test.ts`, core and `i18n`).
   — Built 11 Dec, the rules and the pausa's colour: `rests.ts` `REST_BAND`, `restVerdict`, `paceVerdict`
   (tests cite TR-63); `gym-k.ts` `restJudged` — nella fascia green, corta yellow and red under 30 s,
   lunga its time with no colour, each judged on the minutes as written — 59 s reads «1′», green
