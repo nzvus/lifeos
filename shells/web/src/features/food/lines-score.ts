@@ -14,7 +14,7 @@ import {
   inMoment,
   type Moment,
 } from "@lifeos/core/food/moment";
-import { foodParts, lineShares, partsOf } from "@lifeos/core/food/score";
+import { foodParts, lineCuts, partsOf, standInShares } from "@lifeos/core/food/score";
 
 export const PART_WORDS: Record<string, string> = {
   density: "densità di nutrienti",
@@ -106,13 +106,16 @@ export function linesScore(
   // Without density (too few nutrients known) only the limits would speak: «no excess» is
   // not «good food» (a cake scored 100 on them alone). No score then.
   if (!parts || parts.density === null) return undefined;
-  const alone = score(FOOD, { ...partsOf(parts), portion }, weights);
+  // Each line's share of each criterion's input (MOD-61): the link the score bar draws.
+  const cuts = lineCuts(lines, servings, refs);
+  const alone = score(FOOD, { ...partsOf(parts), portion }, weights, undefined, cuts);
   const fuel = moment
     ? score(
         FOOD,
         { ...partsOf(inMoment(parts, moment)), portion },
         weights,
         MOMENT_WEIGHT[moment],
+        cuts,
       )
     : null;
   // a moment never lowers (Q-484): a meal good out of its moment stays so; it counts only
@@ -133,10 +136,9 @@ export function linesScore(
     };
   };
   if (s.value === null) return undefined;
-  // Each line's share of each criterion's input (MOD-61): the link the score bar draws.
-  const shares = lineShares(lines, servings, refs);
-  const split = (key: string) => {
-    const xs = shares[key] ?? [];
+  const standIn = standInShares(lines);
+  const split = (p: (typeof s.parts)[number]) => {
+    const xs = p.pieces?.map((x) => x.share) ?? standIn[p.key] ?? [];
     return xs.length === lines.length && lines.length > 1
       ? { split: Object.fromEntries(lines.map((l, i) => [l.key ?? String(i), xs[i]!])) }
       : {};
@@ -154,7 +156,7 @@ export function linesScore(
       ...momentNote(p.key),
       score: p.score,
       weight: p.weight,
-      ...split(p.key),
+      ...split(p),
     })),
     missing: s.missing.map(
       (k) => (PART_WORDS[k] ?? k) + " (" + (MISSING_WHY[k] ?? "pochi dati") + ")",

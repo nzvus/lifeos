@@ -16,6 +16,7 @@
  * Duration reads the day's sleep, naps included, when given (sleep.md §5).
  * The 30-minute band and the 2-hour floors are this engine's choices.
  */
+import { gradeOf } from "../judgements/cuts";
 import { bandScore } from "../judgements/model";
 
 export type Night = { bed: number; wake: number };
@@ -30,6 +31,16 @@ const WASO_TOLERANCE_MIN = 40;
 
 const mean = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const scale5 = (x: number) => Math.min(1, Math.max(0, (x - 1) / 4));
+
+/** «Come ti senti» by its answers (MOD-61): the night's quality, the morning's energy. */
+export const feelCut = (p: { quality: number | null; energy: number | null }) => ({
+  by: "answer" as const,
+  kind: "mean" as const,
+  parts: (["quality", "energy"] as const).map((key) => ({
+    key,
+    grades: p[key] === null ? [] : [scale5(p[key])],
+  })),
+});
 
 export function sleepParts(p: {
   night: Night;
@@ -66,7 +77,5 @@ export function sleepParts(p: {
     p.awakeMin == null
       ? null
       : bandScore(p.awakeMin, { high: GOOD_WASO_MIN }, WASO_TOLERANCE_MIN);
-  const said = [p.quality, p.energy].filter((x): x is number => x !== null);
-  const feel = said.length ? mean(said.map(scale5)) : null;
-  return { duration, regularity, continuity, feel, gapMin };
+  return { duration, regularity, continuity, feel: gradeOf(feelCut(p)), gapMin };
 }

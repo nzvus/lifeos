@@ -10,6 +10,8 @@
  * - Scores of different domains are never mixed: a model has one domain.
  */
 
+import { piecesOf, type Cut, type CutBy, type CutKind, type Piece } from "./cuts";
+
 export type WeightRange = { default: number; min: number; max: number };
 
 /**
@@ -33,6 +35,10 @@ export type PartDef = {
    * screen as «dell'app*», FD-30's mark; never given a source they do not have.
    */
   own?: true;
+  /** What it can be cut by, and how (MOD-61, `cuts.ts`); none: drawn whole, `whole` says why. */
+  cuts?: Readonly<Partial<Record<CutBy, CutKind>>>;
+  /** Why it is drawn whole. */
+  whole?: string;
   /** Why it is there, for the score's page ("Come valutiamo"). */
   why: string;
 };
@@ -91,7 +97,16 @@ export type Score = {
   weightsSince: string;
   /** 0–100; null when no part could be computed. */
   value: number | null;
-  parts: { key: string; score: number; weight: number; contribution: number }[];
+  parts: {
+    key: string;
+    score: number;
+    weight: number;
+    /** Points of 100 it gave and lost, exact: given + lost = its weight, the given = the voto. */
+    given: number;
+    lost: number;
+    /** The same by its parts, when a cut was given (`cuts.ts`). */
+    pieces?: Piece[];
+  }[];
   /** Parts left out because they could not be computed. */
   missing: string[];
 };
@@ -107,6 +122,8 @@ export function score(
   weights?: Weights,
   /** A named context's factor on a criterion's weight (MOD-43; a meal's moment, FD-51). */
   scale?: Readonly<Record<string, number>>,
+  /** Criteria with their parts (MOD-61), each by a cut its model declares. */
+  cuts?: Readonly<Record<string, Cut>>,
 ): Score {
   const mine =
     weights && weights.model === model.id && weights.version === model.version
@@ -124,11 +141,19 @@ export function score(
   const total = present.reduce((a, p) => a + w(p), 0);
   const out = present.map((p) => {
     const weight = total > 0 ? w(p) / total : 0;
+    const grade = parts[p.key]!;
+    const given = weight * grade * 100;
+    const cut = cuts?.[p.key];
+    if (cut && p.cuts?.[cut.by] !== cut.kind)
+      throw new RangeError(`${model.id}.${p.key} declares no ${cut.kind} by ${cut.by}`);
+    const pieces = cut ? piecesOf(cut, weight, grade) : [];
     return {
       key: p.key,
-      score: parts[p.key]!,
+      score: grade,
       weight,
-      contribution: weight * parts[p.key]! * 100,
+      given,
+      lost: weight * 100 - given,
+      ...(pieces.length ? { pieces } : {}),
     };
   });
   return {
@@ -137,7 +162,7 @@ export function score(
     weightsSince: mine?.since ?? model.date,
     value:
       present.length && total > 0
-        ? Math.round(out.reduce((a, p) => a + p.contribution, 0))
+        ? Math.round(out.reduce((a, p) => a + p.given, 0))
         : null,
     parts: out,
     missing,

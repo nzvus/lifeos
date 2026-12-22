@@ -11,6 +11,7 @@
  * assumptions within ACSM's range; they are constants below, to be tuned.
  * The water score's parts (E7 "water") are computed here as 0–1 values.
  */
+import { shareCut } from "../judgements/cuts";
 
 export type Sex = "male" | "female";
 
@@ -114,34 +115,56 @@ export function dueByNow(p: {
   return awake > 0 ? p.needL * Math.min(1, Math.max(0, (p.now - p.wake) / awake)) : 0;
 }
 
-/**
- * The water score's parts, 0–1:
- *   expected       drunk by now against the drinks need spread evenly over the waking hours
- *   afterTraining  drunk within 2 h after the session against 1.25 × its sweat (null without one)
- *   spread         doses of ≤ 0.5 l, and ≤ 0.3 l in the 2 h before bed
- */
-export function waterParts(p: {
+type WaterIn = {
   drinks: readonly Drink[];
   needL: number;
   wake: number;
   bed: number;
   now: number;
   session?: { endMinute: number; sweatL: number } | undefined;
-}): { expected: number | null; afterTraining: number | null; spread: number | null } {
-  const sofar = p.drinks
-    .filter((d) => d.minute <= p.now)
-    .reduce((a, d) => a + d.litres, 0);
+};
+/** The drinks each criterion counts: up to now; within 2 h after the session. */
+const counted = {
+  expected: (p: WaterIn) => (d: Drink) => d.minute <= p.now,
+  afterTraining: (p: WaterIn) => (d: Drink) =>
+    !!p.session &&
+    d.minute >= p.session.endMinute &&
+    d.minute <= p.session.endMinute + 120,
+};
+const litres = (ds: readonly Drink[]) => ds.reduce((a, d) => a + d.litres, 0);
+
+/** The water's criteria by drink (MOD-61), keyed by its place in the list. */
+export function waterCuts(p: WaterIn) {
+  const by = (counts: (d: Drink) => boolean) =>
+    shareCut(
+      "drink",
+      p.drinks.map((d, i) => ({ key: String(i), amount: counts(d) ? d.litres : 0 })),
+    );
+  return {
+    expected: by(counted.expected(p)),
+    afterTraining: by(counted.afterTraining(p)),
+  };
+}
+
+/**
+ * The water score's parts, 0–1:
+ *   expected       drunk by now against the drinks need spread evenly over the waking hours
+ *   afterTraining  drunk within 2 h after the session against 1.25 × its sweat (null without one)
+ *   spread         doses of ≤ 0.5 l, and ≤ 0.3 l in the 2 h before bed
+ */
+export function waterParts(p: WaterIn): {
+  expected: number | null;
+  afterTraining: number | null;
+  spread: number | null;
+} {
   const due = dueByNow(p);
+  const sofar = litres(p.drinks.filter(counted.expected(p)));
   const expected = due > 0 ? Math.min(1, sofar / due) : null;
-  let after: number | null = null;
-  if (p.session && p.session.sweatL > 0) {
-    const within = p.drinks
-      .filter(
-        (d) => d.minute >= p.session!.endMinute && d.minute <= p.session!.endMinute + 120,
-      )
-      .reduce((a, d) => a + d.litres, 0);
-    after = Math.min(1, within / (REPLACE.low * p.session.sweatL));
-  }
+  const within = litres(p.drinks.filter(counted.afterTraining(p)));
+  const after =
+    p.session && p.session.sweatL > 0
+      ? Math.min(1, within / (REPLACE.low * p.session.sweatL))
+      : null;
   let spread: number | null = null;
   if (p.drinks.length) {
     const small = p.drinks.filter((d) => d.litres <= 0.5).length / p.drinks.length;

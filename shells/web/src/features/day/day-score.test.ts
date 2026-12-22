@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
 import type { Day, DayItem, FoodTargets } from "@lifeos/core/day";
 import { day, item, line } from "@lifeos/core/day/test-day";
+import { DAY, score } from "@lifeos/core/engines/judgements";
 import { kindRegistry } from "@lifeos/core/kinds";
 import {
   dayScore,
+  habitsCut,
   habitsPart,
   presentWeek,
+  proteinSpread,
   proteinSpreadPart,
+  targetsCut,
   targetsPart,
   weekBars,
   weekScores,
@@ -204,5 +208,44 @@ describe("the day's protein spread (FD-54)", () => {
     expect(
       proteinSpreadPart([meal("a", "30"), meal("b", "30", "skipped")], null, true),
     ).toBeNull();
+  });
+});
+
+// MOD-61, W-180: the day's criteria by nutrient, voce and pasto make their grades
+describe("the day's voto by its parts", () => {
+  it("each cut makes the grade it is given with, on a day over and a day going", () => {
+    const d = day([
+      food,
+      item("meal", {
+        id: "second",
+        lines: [line("Pollo", "100", { kcal: "200", protein: "30" })],
+      }),
+      item("activity", { status: "done", source: "template", minute: 600 }),
+      item("activity", { status: "skipped", minute: 700 }),
+    ]);
+    const items = [...d.timed, ...d.untimed];
+    for (const now of [null, 900]) {
+      const going = now !== null;
+      const spread = proteinSpread(items, 70, going);
+      const grades = {
+        dayTargets: targetsPart(n(d), going),
+        habits: habitsPart(items, now),
+        proteinSpread: spread.grade,
+      };
+      const s = score(DAY, grades, undefined, undefined, {
+        dayTargets: targetsCut(n(d), going),
+        habits: habitsCut(items, now),
+        proteinSpread: spread.cut,
+      });
+      expect(s.parts.map((p) => p.key)).toEqual([
+        "dayTargets",
+        "habits",
+        "proteinSpread",
+      ]);
+      for (const p of s.parts) {
+        expect(p.pieces!.length).toBeGreaterThan(0);
+        expect(p.pieces!.reduce((a, x) => a + x.given, 0)).toBeCloseTo(p.given, 9);
+      }
+    }
   });
 });

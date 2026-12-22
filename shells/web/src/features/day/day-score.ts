@@ -17,7 +17,7 @@ import { hasField } from "@lifeos/core/kinds/traits";
 import { criterionPart } from "@/i18n/judgements";
 import type { BoxEntry, HeatZone, NutrientsData } from "@lifeos/kit";
 import type { Day, DayItem, FoodTargets } from "@lifeos/core/day";
-import { DAY, score } from "@lifeos/core/engines/judgements";
+import { DAY, gradeOf, score, shareCut } from "@lifeos/core/engines/judgements";
 import { rangeScore, type MicroTarget } from "@lifeos/core/engines/targets";
 import { addDays, type IsoDate } from "@lifeos/core/engines/time";
 import { lineTotals } from "@lifeos/core/food/totals";
@@ -44,35 +44,44 @@ const SHORT: Record<string, string> = {
 const mean = (xs: readonly number[]) =>
   xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
 
-export function targetsPart(n: NutrientsData | null, ongoing: boolean): number | null {
-  if (!n || !((n.kcal?.v ?? 0) > 0)) return null;
+/** «Obiettivi» by nutrient (MOD-61): each macro, each limit, each compound, the micros as one. */
+export function targetsCut(n: NutrientsData | null, ongoing: boolean) {
   const judge = (v: number, zones: HeatZone[] | undefined) =>
     zones?.length ? [rangeScore(v, { unit: "", source: "", zones }, ongoing)] : [];
-  const groups = n.micros?.groups ?? [];
+  // A day still going: what was eaten plus what is planned for the rest of it.
+  const soFar = (x: { v: number; planned?: number }) =>
+    x.v + (ongoing ? (x.planned ?? 0) : 0);
+  const groups = n?.micros?.groups ?? [];
   const micros = mean(
     groups
       .filter((g) => g.name !== COMPOUNDS_GROUP)
-      .flatMap((g) =>
-        g.items.flatMap((i) => judge(i.v + (ongoing ? (i.planned ?? 0) : 0), i.zones)),
-      ),
+      .flatMap((g) => g.items.flatMap((i) => judge(soFar(i), i.zones))),
   );
-  // «Composti» (caffeine, taurine) count on their own, not as micros.
-  const others = groups
-    .filter((g) => g.name === COMPOUNDS_GROUP)
-    .flatMap((g) =>
-      g.items.flatMap((i) => judge(i.v + (ongoing ? (i.planned ?? 0) : 0), i.zones)),
-    );
-  return mean([
-    ...others,
-    // A day still going: what was eaten plus what is planned for the rest of it.
-    ...n.macros.flatMap((m) => judge(m.v + (ongoing ? (m.planned ?? 0) : 0), m.zones)),
-    // A limit by its week's mean when there is one (dossiers/ranges.md §5).
-    ...(n.limits ?? []).flatMap((l) =>
-      judge(l.mean ?? l.v + (ongoing ? (l.planned ?? 0) : 0), l.zones),
-    ),
-    ...(micros === null ? [] : [micros]),
-  ]);
+  const parts =
+    !n || !((n.kcal?.v ?? 0) > 0)
+      ? []
+      : [
+          // «Composti» (caffeine, taurine) count on their own, not as micros.
+          ...groups
+            .filter((g) => g.name === COMPOUNDS_GROUP)
+            .flatMap((g) =>
+              g.items.map((i) => ({
+                key: i.key ?? i.name,
+                grades: judge(soFar(i), i.zones),
+              })),
+            ),
+          ...n.macros.map((m) => ({ key: m.key, grades: judge(soFar(m), m.zones) })),
+          // A limit by its week's mean when there is one (dossiers/ranges.md §5).
+          ...(n.limits ?? []).map((l) => ({
+            key: l.key,
+            grades: judge(l.mean ?? soFar(l), l.zones),
+          })),
+          { key: "micros", grades: micros === null ? [] : [micros] },
+        ];
+  return { by: "nutrient" as const, kind: "mean" as const, parts };
 }
+export const targetsPart = (n: NutrientsData | null, ongoing: boolean) =>
+  gradeOf(targetsCut(n, ongoing));
 
 /** Meals and drinks are judged by the food's score; v1's planned meals were never ticked (the eaten ones were logged apart). */
 const NOT_HABITS = new Set(["meal", "water"]);
@@ -83,15 +92,23 @@ const planned = (i: DayItem) =>
     i.fulfils !== null ||
     i.source === "template");
 
-/** `now`: the minute of the day while it is going; null for a day that is over. */
-export function habitsPart(items: readonly DayItem[], now: number | null): number | null {
-  const due = items.filter(
-    (i) =>
-      planned(i) &&
-      (now === null || i.status !== "planned" || (i.minute !== null && i.minute <= now)),
-  );
-  return due.length ? due.filter((i) => i.status === "done").length / due.length : null;
-}
+/** «Abitudini» by voce (MOD-61): 1 done, 0 not. `now`: the minute of the day while it is going;
+ * null for a day that is over. */
+export const habitsCut = (items: readonly DayItem[], now: number | null) => ({
+  by: "entry" as const,
+  kind: "mean" as const,
+  parts: items
+    .filter(
+      (i) =>
+        planned(i) &&
+        (now === null ||
+          i.status !== "planned" ||
+          (i.minute !== null && i.minute <= now)),
+    )
+    .map((i) => ({ key: i.id, grades: [i.status === "done" ? 1 : 0] })),
+});
+export const habitsPart = (items: readonly DayItem[], now: number | null) =>
+  gradeOf(habitsCut(items, now));
 
 /**
  * Protein spread (E7 DAY v2; Areta 2013): the day's eaten meals with at least
@@ -99,11 +116,18 @@ export function habitsPart(items: readonly DayItem[], now: number | null): numbe
  * two-thirds, one a third; none with fewer than two meals eaten. A day still going counts
  * its planned too (FD-34; Q-482 (a), W-142).
  */
-export function proteinSpreadPart(
+export const proteinSpreadPart = (
   items: readonly DayItem[],
   weightKg: number | null,
   ongoing = false,
-): number | null {
+): number | null => proteinSpread(items, weightKg, ongoing).grade;
+
+/** The same with its cut by pasto (MOD-61): the meals that reach the dose, in equal shares. */
+export function proteinSpread(
+  items: readonly DayItem[],
+  weightKg: number | null,
+  ongoing = false,
+) {
   // A role's entries (four of «Cena») are one meal, as Today groups them.
   const meals = new Map<string, number>();
   for (const m of items) {
@@ -117,10 +141,13 @@ export function proteinSpreadPart(
       (meals.get(key) ?? 0) + Number(lineTotals(m.lines, servings)["protein"] ?? 0),
     );
   }
-  if (meals.size < 2) return null;
   const need = weightKg ? 0.3 * weightKg : 25;
+  const cut = shareCut(
+    "meal",
+    [...meals].map(([key, g]) => ({ key, amount: g >= need ? 1 : 0 })),
+  );
   const enough = [...meals.values()].filter((g) => g >= need).length;
-  return Math.min(1, enough / 3);
+  return { grade: meals.size < 2 ? null : Math.min(1, enough / 3), cut };
 }
 
 export function dayScore(p: {
