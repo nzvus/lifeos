@@ -17,7 +17,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { PGlite } from "@electric-sql/pglite";
+import { PGlite, types } from "@electric-sql/pglite";
 import { drizzle, type PgliteDatabase } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { inject } from "vitest";
@@ -75,6 +75,24 @@ async function migrateFromZero(before?: string): Promise<Blob> {
   return dump;
 }
 
+/** The array types an answer may hold: `text[]`, `int4[]`, `uuid[]` and the other plain ones. */
+const ARRAYS = new Set([
+  199, 1000, 1003, 1005, 1007, 1009, 1015, 1016, 1021, 1022, 1115, 1182, 1185, 1231, 2951,
+  3807,
+]);
+
+/**
+ * PGlite copies its whole table of parsers on every statement: 347, all but about 20 for the
+ * array of each type and table there is, a quarter of the property tests' time (W-215). The
+ * ones no answer uses stay in the table but leave the copy: such an array read here would
+ * come as text on the plain side only, and `verify` throws.
+ */
+function lean(client: PGlite): void {
+  for (const oid of Object.keys(client.parsers))
+    if (!(oid in types.parsers) && !ARRAYS.has(Number(oid)))
+      Object.defineProperty(client.parsers, oid, { enumerable: false });
+}
+
 /**
  * `before`: the database as the migrations left it before that one ("0011"), for a repair test
  * on tables a later migration dropped (their definitions: schema/legacy-plans.ts).
@@ -99,7 +117,8 @@ export async function createTestDb({
 }> {
   const key = before ?? "";
   if (!templates.has(key)) templates.set(key, migrated(before));
-  const client = new PGlite({ loadDataDir: await templates.get(key)! });
+  const client = await PGlite.create({ loadDataDir: await templates.get(key)! });
+  lean(client);
   // Every test reads through the conditional layer, each read a request of its own (`each`)
   // and checked against the plain one.
   const db = drizzle(client, { schema });
