@@ -18,6 +18,7 @@ import {
   type Range,
   type Zone,
 } from "../engines/targets";
+import { gradeOf } from "../engines/judgements/cuts";
 import { median, STANDARD_LAST, STANDARD_MIN } from "../engines/standard";
 
 export type Amounts = {
@@ -189,8 +190,16 @@ export function portionOf(c: PortionContext): Portion | null {
   };
 }
 
-/** The criterion, 0–1: the mean of the zone scores of kcal and the four macros (FD-30). */
-export function portionScore(got: Amounts, p: Portion): number {
-  const keys = Object.keys(p.ranges) as PortionKey[];
-  return keys.reduce((a, k) => a + rangeScore(got[k], p.ranges[k]), 0) / keys.length;
-}
+/** The criterion by its five amounts (MOD-61): the zone scores of kcal and the four macros. */
+export const portionCut = (got: Amounts, p: Portion) => ({
+  by: "nutrient" as const,
+  kind: "mean" as const,
+  parts: (Object.keys(p.ranges) as PortionKey[]).map((k) => ({
+    key: k,
+    grades: [rangeScore(got[k], p.ranges[k])],
+  })),
+});
+
+/** The criterion, 0–1: their mean (FD-30). */
+export const portionScore = (got: Amounts, p: Portion): number =>
+  gradeOf(portionCut(got, p))!;

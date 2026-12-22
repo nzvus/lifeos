@@ -15,6 +15,7 @@
  * The 0.8, the 0.5 % floor and the 5 days are this engine's choices.
  */
 import { addDays, type IsoDate } from "../time/date";
+import { shareCut } from "../judgements/cuts";
 import { bandScore } from "../judgements/model";
 import { implausibleWeighIns } from "./weigh-in";
 
@@ -45,6 +46,24 @@ export function paceBand(p: Omit<Pace, "actual">): { low: number; high: number }
   return p.needed > 0 ? { low, high: cap } : { low: -cap, high: -low };
 }
 
+/** The days weighed of the last 7, not implausible: the pesata's costanza by day (MOD-61). */
+export function weighedCut(
+  series: readonly { day: IsoDate; kg: number }[],
+  today: IsoDate,
+) {
+  const flags = implausibleWeighIns(series);
+  const from = addDays(today, -7);
+  const days = new Set(
+    series
+      .filter((w, i) => !flags[i] && w.day > from && w.day <= today)
+      .map((w) => w.day),
+  );
+  return shareCut(
+    "day",
+    [...days].map((key) => ({ key, amount: 1 })),
+  );
+}
+
 export function weighingParts(p: {
   reliability: number;
   pace: Pace | null;
@@ -57,13 +76,7 @@ export function weighingParts(p: {
     const band = paceBand(p.pace);
     if (band) pace = bandScore(p.pace.actual, band, TOLERANCE_PCT * p.pace.nowKg);
   }
-  const flags = implausibleWeighIns(p.series);
-  const from = addDays(p.today, -7);
-  const days = new Set(
-    p.series
-      .filter((w, i) => !flags[i] && w.day > from && w.day <= p.today)
-      .map((w) => w.day),
-  ).size;
+  const days = weighedCut(p.series, p.today).parts.length;
   return {
     reliable: Math.min(1, Math.max(0, p.reliability)),
     pace,

@@ -22,7 +22,7 @@
  *                major muscle, every week), and the weeks of those 4 with the
  *                exercise done against his usual share of the 12 before
  */
-import { bandScore } from "../judgements";
+import { bandScore, gradeOf, shareCut } from "../judgements";
 import { daysBetween, type IsoDate } from "../time/date";
 import { repsAtLoad, RIR_BAND, vsExpected, type EffortRole } from "./expected";
 import { REST_BAND } from "./rests";
@@ -120,41 +120,59 @@ export function repDrop(done: ScoredExercise["done"]): number | null {
   return best ? Math.max(0, (best[0]! - best.at(-1)!) / best[0]!) : null;
 }
 
-export function sessionParts(exercises: readonly ScoredExercise[]): SessionParts {
-  const trained = exercises.filter((e) => e.done.some((d) => !d.warmup));
-  const progressed = trained.flatMap((e) => {
-    const work = e.done.filter((d) => !d.warmup);
-    const diffs = work.flatMap((d, i) => {
-      const p = e.proposed[i];
-      if (d.reps === null || !p || p.reps === null) return [];
-      const kg = (x: string | null | undefined) => (x == null ? null : Number(x));
-      return [vsExpected(repsAtLoad(d.reps, kg(d.loadKg), kg(p.loadKg)), p.reps).diff];
-    });
-    if (diffs.length === 0) return [];
-    return [bandScore(mean(diffs)!, { low: -1 }, 3)];
+/**
+ * The session's criteria by esercizio (MOD-61), keyed by its place in the list: five are the mean
+ * of the exercises' grades (recuperi: of the pauses'), volume one grade from the sets done.
+ */
+export function sessionCuts(exercises: readonly ScoredExercise[]) {
+  const by = (grades: (e: ScoredExercise) => readonly number[]) => ({
+    by: "exercise" as const,
+    kind: "mean" as const,
+    parts: exercises.map((e, i) => ({ key: String(i), grades: grades(e) })),
   });
+  const work = (e: ScoredExercise) => e.done.filter((d) => !d.warmup);
+  return {
+    progression: by((e) => {
+      const diffs = work(e).flatMap((d, i) => {
+        const p = e.proposed[i];
+        if (d.reps === null || !p || p.reps === null) return [];
+        const kg = (x: string | null | undefined) => (x == null ? null : Number(x));
+        return [vsExpected(repsAtLoad(d.reps, kg(d.loadKg), kg(p.loadKg)), p.reps).diff];
+      });
+      return diffs.length ? [bandScore(mean(diffs)!, { low: -1 }, 3)] : [];
+    }),
+    volume: shareCut(
+      "exercise",
+      exercises.map((e, i) => ({ key: String(i), amount: work(e).length })),
+    ),
+    effort: by((e) => {
+      const last = work(e).at(-1);
+      const rir = last?.rir ?? null;
+      if (rir === null) return [];
+      const [low, high] = RIR_BAND[e.role];
+      // Q-553 (a): a failure inside the range is the plan working (TR-32), never marked down
+      const inRange = !!e.range && last!.reps !== null && last!.reps >= e.range[0];
+      return [bandScore(rir === 0 && inRange ? low : rir, { low, high }, 2)];
+    }),
+    rests: by((e) => e.rests.map(restScore)),
+    holding: by((e) => {
+      const drop = repDrop(e.done);
+      return drop === null ? [] : [bandScore(drop, { high: 0.2 }, 0.3)];
+    }),
+    constancy: by((e) => (e.constancy == null ? [] : [e.constancy])),
+  };
+}
+
+export function sessionParts(exercises: readonly ScoredExercise[]): SessionParts {
+  const cuts = sessionCuts(exercises);
   const planned = exercises.reduce((n, e) => n + e.proposed.length, 0);
   const done = exercises.reduce((n, e) => n + e.done.filter((d) => !d.warmup).length, 0);
-  const efforts = trained.flatMap((e) => {
-    const last = e.done.filter((d) => !d.warmup).at(-1);
-    const rir = last?.rir ?? null;
-    if (rir === null) return [];
-    const [low, high] = RIR_BAND[e.role];
-    // Q-553 (a): a failure inside the range is the plan working (TR-32), never marked down
-    const inRange = !!e.range && last!.reps !== null && last!.reps >= e.range[0];
-    return [bandScore(rir === 0 && inRange ? low : rir, { low, high }, 2)];
-  });
-  const rests = exercises.flatMap((e) => e.rests.map(restScore));
-  const holds = trained.flatMap((e) => {
-    const drop = repDrop(e.done);
-    return drop === null ? [] : [bandScore(drop, { high: 0.2 }, 0.3)];
-  });
   return {
-    progression: mean(progressed),
+    progression: gradeOf(cuts.progression),
     volume: planned > 0 ? bandScore(done / planned, { low: 0.9, high: 1.2 }, 0.5) : null,
-    effort: mean(efforts),
-    rests: mean(rests),
-    holding: mean(holds),
-    constancy: mean(exercises.flatMap((e) => (e.constancy == null ? [] : [e.constancy]))),
+    effort: gradeOf(cuts.effort),
+    rests: gradeOf(cuts.rests),
+    holding: gradeOf(cuts.holding),
+    constancy: gradeOf(cuts.constancy),
   };
 }
