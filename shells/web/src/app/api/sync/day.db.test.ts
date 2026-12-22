@@ -150,7 +150,7 @@ const WRITES: Record<string, Write> = {
       name: `${side} ${r.int(1, 99_999)}`,
       values: { kcal: r.int(1, 900), protein: 3 },
     } as never),
-  pasto: async (db, o, r) => {
+  meal: async (db, o, r) => {
     const c = await ctx(db, o);
     if (!c.choices.length) return false;
     const key = "item:" + r.pick(c.choices.map((x) => x.key).sort());
@@ -203,7 +203,7 @@ const WRITES: Record<string, Write> = {
   dock: async (db, o, r) =>
     saveDock(db, o, { pins: [r.pick(["water", "steps"])], off: [], step: {} }),
   // of a change; an add's is `tapAndBack`, before another side can write under it
-  annulla: async (db, o) => {
+  undo: async (db, o) => {
     const rows = await lastRows(db, o);
     if (!rows.length || rows.some((c) => c.before.length < c.after.length)) return false;
     return (await revert(db, o, rows)).ok;
@@ -307,7 +307,7 @@ describe("two devices and the server write what Oggi writes (DT-66, ADR-0070)", 
 });
 
 /** One phone in step with the server, a pasto of one line on both; its id. */
-async function withPasto() {
+async function withMeal() {
   const o = await person();
   const p = await phoneOf(o);
   const made = await logEstimate(
@@ -323,7 +323,7 @@ async function withPasto() {
 
 describe("one entry written on both sides before a sync: the later arrival wins (ADR-0070)", () => {
   it("edited there and trashed here: the trash, sent later, wins on both; no row goes", async () => {
-    const { o, p, id } = await withPasto();
+    const { o, p, id } = await withMeal();
     await setEntryNote(server, o, id, "server");
     await trashEntry(p.db, o, id);
     await p.settle();
@@ -333,7 +333,7 @@ describe("one entry written on both sides before a sync: the later arrival wins 
   });
 
   it("trashed there and edited here: the edit, sent later, brings it back on both", async () => {
-    const { o, p, id } = await withPasto();
+    const { o, p, id } = await withMeal();
     await trashEntry(server, o, id);
     await setEntryNote(p.db, o, id, "telefono");
     await p.settle();
@@ -356,7 +356,7 @@ describe("what the schema refuses: findings of 22 Dec (W-237 A1; for A3)", () =>
   };
 
   it("a line added to one pasto on both: refused `conflict`, the phone stops, both rows kept (Q-594 (a))", async () => {
-    const { o, p, id } = await withPasto();
+    const { o, p, id } = await withMeal();
     await line(server, o, id, 10);
     const mine = await line(p.db, o, id, 20);
     await p.device.kick();
@@ -392,7 +392,7 @@ describe("what the schema refuses: findings of 22 Dec (W-237 A1; for A3)", () =>
   });
 
   it("the same, seen from the phone: the take throws, its row is on the server, it stays «syncing»", async () => {
-    const { o, p, id } = await withPasto();
+    const { o, p, id } = await withMeal();
     await removeEntryLine(server, o, id, await line(server, o, id, 10));
     const mine = await line(p.db, o, id, 20);
     for (let k = 0; k < 2; k++) {
@@ -411,7 +411,7 @@ describe("what the schema refuses: findings of 22 Dec (W-237 A1; for A3)", () =>
   it.fails(
     "a line added and taken away there, one added here: the phone takes the server's changes",
     async () => {
-      const { o, p, id } = await withPasto();
+      const { o, p, id } = await withMeal();
       await removeEntryLine(server, o, id, await line(server, o, id, 10));
       await line(p.db, o, id, 20);
       await after(o, p);
@@ -421,7 +421,7 @@ describe("what the schema refuses: findings of 22 Dec (W-237 A1; for A3)", () =>
   it.fails(
     "a pasto taken back there («Annulla»), a value changed here: the phone's write lands",
     async () => {
-      const { o, p, id, rows } = await withPasto();
+      const { o, p, id, rows } = await withMeal();
       expect(await revert(server, o, rows)).toEqual({ ok: true });
       await setEntryServings(p.db, o, id, "2");
       await after(o, p);
@@ -431,7 +431,7 @@ describe("what the schema refuses: findings of 22 Dec (W-237 A1; for A3)", () =>
   it.fails(
     "a pasto taken back here («Annulla»), a line added there: the phone takes the change",
     async () => {
-      const { o, p, id, rows } = await withPasto();
+      const { o, p, id, rows } = await withMeal();
       await line(server, o, id, 10);
       expect(await revert(p.db, o, rows)).toEqual({ ok: true });
       await after(o, p);

@@ -33,7 +33,7 @@ const AFTER = addDays(FIRST, SPAN + 20);
 const SCENES = {
   empty: AFTER,
   water: addDays(AFTER, 1),
-  pasti: addDays(AFTER, 2),
+  meals: addDays(AFTER, 2),
   gym: addDays(AFTER, 3),
   sleep: addDays(AFTER, 4),
 } as const;
@@ -70,8 +70,8 @@ async function person(email: string, seed: number): Promise<Owner> {
     unit: "g",
     per100: { kcal: "370", protein: "13", carbs: "60", fat: "7" },
   };
-  const pasto = await createRecipe(server, owner, "Colazione", [line]);
-  const voce = async (
+  const meal = await createRecipe(server, owner, "Colazione", [line]);
+  const logged = async (
     kind: string,
     day: IsoDate,
     more: Partial<typeof s.entries.$inferInsert> = {},
@@ -85,14 +85,14 @@ async function person(email: string, seed: number): Promise<Owner> {
       await server.insert(s.entryValues).values({ ...mine, entryId: e!.id, field, ...v });
     return e!.id;
   };
-  await voce("water", SCENES.water, {}, { ml: { num: "500" } });
+  await logged("water", SCENES.water, {}, { ml: { num: "500" } });
   // a pasto eaten, the same kept in his Elenco, one planned
   for (const status of ["done", "planned"] as const) {
     const hour = status === "done" ? "07:30" : "19:00";
-    const id = await voce("meal", SCENES.pasti, {
+    const id = await logged("meal", SCENES.meals, {
       status,
-      itemId: status === "done" ? pasto : null,
-      startAt: at(SCENES.pasti, hour),
+      itemId: status === "done" ? meal : null,
+      startAt: at(SCENES.meals, hour),
     });
     for (let position = 0; position < 2; position++) {
       const [l] = await server
@@ -113,12 +113,12 @@ async function person(email: string, seed: number): Promise<Owner> {
           .values({ ...mine, lineId: l!.id, field, num });
     }
   }
-  const gym = await voce("session", SCENES.gym, {
+  const gym = await logged("session", SCENES.gym, {
     itemId: routines[0]!,
     endAt: at(SCENES.gym, "12:00"),
   });
   for (const [k, itemId] of exercises.slice(0, 2).entries()) {
-    const child = await voce(
+    const child = await logged(
       "session_exercise",
       SCENES.gym,
       { parentId: gym, itemId },
@@ -135,13 +135,13 @@ async function person(email: string, seed: number): Promise<Owner> {
         loadKg: "50",
       });
   }
-  await voce("sleep", SCENES.sleep, {
+  await logged("sleep", SCENES.sleep, {
     startAt: at(addDays(SCENES.sleep, -1), "22:30"),
     endAt: at(SCENES.sleep, "06:15"),
   });
   // a Piano: a pasto and a routine every day, a type with what it needs to be written
   for (const what of [
-    { items: [{ id: pasto, quantity: 1 }] },
+    { items: [{ id: meal, quantity: 1 }] },
     { items: [{ id: routines[1]!, quantity: null }] },
     { kind: "water", defaults: { ml: "500" } },
   ] as Parameters<typeof setBlockWhat>[3][]) {
@@ -279,7 +279,7 @@ describe("Oggi's day on the device is the server's (ADR-0070, W-237 A1)", () => 
     expect(kinds(await scene("empty"))).toEqual([]);
     const water = await scene("water");
     expect([kinds(water), water.water!.drinks.length]).toEqual([[], 1]);
-    expect(kinds(await scene("pasti"))).toEqual(["meal"]);
+    expect(kinds(await scene("meals"))).toEqual(["meal"]);
     expect(kinds(await scene("gym"))).toEqual(["session"]);
     expect(kinds(await scene("sleep"))).toEqual(["sleep"]);
   });
