@@ -4,7 +4,7 @@ import { live } from "./items-objects.mjs";
 import { formData } from "./wire.mjs";
 
 const APP = "action:shells/web/src/app/(app)/";
-const OGGI = "oggi/[[...day]]/actions.ts#";
+const TODAY_PAGE = "oggi/[[...day]]/actions.ts#";
 const DAY = "/oggi";
 const NEW = { errors: {}, values: {}, n: 0 };
 const act = (path, asked, call, more = {}) => ({
@@ -49,14 +49,14 @@ const dosed = async (c, i) => {
 
 const day = [
   act(
-    OGGI + "addLine",
+    TODAY_PAGE + "addLine",
     "a cibo added to today's fullest pasto (/oggi)",
     async (c, i) =>
       from(DAY, [(await c.one(entry("meal"))).id, (await c.one(FOOD, i)).id, 50 + i]),
     { ok: some },
   ),
   act(
-    OGGI + "removeLine",
+    TODAY_PAGE + "removeLine",
     "a riga of today taken out (/oggi)",
     async (c, i) => {
       const l = await c.one(LINES, i, [c.today]);
@@ -65,7 +65,7 @@ const day = [
     { ok: some },
   ),
   act(
-    OGGI + "setLineBrand",
+    TODAY_PAGE + "setLineBrand",
     "a riga on one of its cibo's brands (/oggi)",
     async (c, i) => {
       const l = await c.one(
@@ -86,38 +86,38 @@ const day = [
     { ok: some },
   ),
   act(
-    OGGI + "entryBand",
+    TODAY_PAGE + "entryBand",
     "the usual hours of a pasto (/oggi)",
     async (c, i) => from(DAY, [(await c.one(entry("meal"), i)).id, "time"]),
     { reads: true, ok: (g) => Array.isArray(g.value) },
   ),
   act(
-    OGGI + "logIntake",
+    TODAY_PAGE + "logIntake",
     "an assunzione logged today (/oggi)",
     (c, i, id) => from(DAY, [c.today, id]),
     { setup: dosed, ok: some },
   ),
   act(
-    OGGI + "logNow",
+    TODAY_PAGE + "logNow",
     "a saved pasto logged now (/cibo/elenco?vista=pasti)",
     async (c, i) =>
       from("/cibo/elenco?vista=pasti", ["item:" + (await c.one(RECIPE, i)).id]),
     { ok: some },
   ),
   act(
-    OGGI + "logPick",
+    TODAY_PAGE + "logPick",
     "a saved pasto logged today at an hour (/oggi)",
     async (c, i) => from(DAY, ["item:" + (await c.one(RECIPE, i)).id, c.today, 720 + i]),
     { ok: some },
   ),
   act(
-    OGGI + "makeEstimate",
+    TODAY_PAGE + "makeEstimate",
     "a stima of only its name, today (/oggi)",
     (c, i) => from(DAY, ["Misura " + i, c.today, 720 + i]),
     { ok: some },
   ),
   act(
-    OGGI + "recomputeTargets",
+    TODAY_PAGE + "recomputeTargets",
     "the week's targets made again: no caller in the app (/oggi)",
     () => from(DAY, []),
     {
@@ -130,20 +130,20 @@ const day = [
     },
   ),
   act(
-    OGGI + "removeEntry",
+    TODAY_PAGE + "removeEntry",
     "a pasto of today deleted (/oggi)",
     async (c, i) =>
       from(DAY, [(await c.one(entry("meal", `and e.day = '${c.today}'`), i)).id]),
     { ok: some },
   ),
   act(
-    OGGI + "removePlanned",
+    TODAY_PAGE + "removePlanned",
     "a planned pasto deleted (/oggi/[tomorrow])",
     (c, i, id) => from("/oggi/" + tomorrow(c), [[id]]),
     {
       setup: async (c, i) =>
         (
-          await run(c, OGGI + "logPick", DAY, [
+          await run(c, TODAY_PAGE + "logPick", DAY, [
             "item:" + (await c.one(RECIPE, i)).id,
             tomorrow(c),
             720 + i,
@@ -153,13 +153,13 @@ const day = [
     },
   ),
   act(
-    OGGI + "revertChange",
+    TODAY_PAGE + "revertChange",
     "a pasto's logging undone (/oggi)",
     (c, i, token) => from(DAY, [token]),
     {
       setup: async (c, i) =>
         (
-          await run(c, OGGI + "logPick", DAY, [
+          await run(c, TODAY_PAGE + "logPick", DAY, [
             "item:" + (await c.one(RECIPE, i)).id,
             c.today,
             720 + i,
@@ -169,7 +169,7 @@ const day = [
     },
   ),
   act(
-    OGGI + "saveDockPins",
+    TODAY_PAGE + "saveDockPins",
     "the dock's things and step (/oggi)",
     (c, i) =>
       from(DAY, [
@@ -178,7 +178,7 @@ const day = [
     { ok: some },
   ),
   act(
-    OGGI + "saveEntryChoice",
+    TODAY_PAGE + "saveEntryChoice",
     "a weigh-in's «a digiuno» (/oggi)",
     async (c) => {
       const e = await c.one(entry("weigh_in"));
@@ -191,20 +191,20 @@ const day = [
     { ok: some },
   ),
   act(
-    OGGI + "saveEntryNote",
+    TODAY_PAGE + "saveEntryNote",
     "a pasto's note (/oggi)",
     async (c, i) => from(DAY, [(await c.one(entry("meal"))).id, "misura " + i]),
     { ok: some },
   ),
   act(
-    OGGI + "saveEntryNum",
+    TODAY_PAGE + "saveEntryNum",
     "today's weight (/oggi)",
     async (c, i) =>
       from(DAY, [(await c.one(entry("weigh_in"))).id, "weightKg", 70 + i / 10]),
     { ok: some },
   ),
   act(
-    OGGI + "saveToLibrary",
+    TODAY_PAGE + "saveToLibrary",
     "a pasto's foods as a saved pasto (/oggi/[day])",
     async (c, i) => {
       const e = await c.one(
@@ -219,25 +219,25 @@ const day = [
     { ok: (g) => g.value?.ok },
   ),
   act(
-    OGGI + "setDrinkMl",
+    TODAY_PAGE + "setDrinkMl",
     "a water's ml (/oggi)",
     async (c, i) => from(DAY, [(await c.one(entry("water"))).id, 260 + i]),
     { ok: some },
   ),
   act(
-    OGGI + "setEnd",
+    TODAY_PAGE + "setEnd",
     "a sleep's end (/oggi)",
     async (c, i) => from(DAY, [(await c.one(entry("sleep"))).id, "end", 470 + i]),
     { ok: some },
   ),
   act(
-    OGGI + "setServings",
+    TODAY_PAGE + "setServings",
     "a pasto's servings (/oggi)",
     async (c, i) => from(DAY, [(await c.one(entry("meal"))).id, `1.${i + 10}`]),
     { ok: some },
   ),
   act(
-    OGGI + "swapTime",
+    TODAY_PAGE + "swapTime",
     "a confirmed pasto put on its planned hour (/oggi)",
     async (c) =>
       from(DAY, [
@@ -255,12 +255,12 @@ const day = [
     {
       setup: async (c, i) => {
         // planned for later today, then confirmed now: its planned hour is kept beside
-        const { value } = await run(c, OGGI + "logPick", DAY, [
+        const { value } = await run(c, TODAY_PAGE + "logPick", DAY, [
           "item:" + (await c.one(RECIPE, i)).id,
           c.today,
           1390 + i,
         ]);
-        await run(c, OGGI + "changeStatus", DAY, [value.id, "done"]);
+        await run(c, TODAY_PAGE + "changeStatus", DAY, [value.id, "done"]);
         return value.id;
       },
       ok: some,
