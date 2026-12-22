@@ -5,7 +5,7 @@
  * Never overwrites a value he has: a field with a value is kept and listed. A brand starts from
  * its food's label values (PAT-17: then only its differences, the estimates, are its own).
  * Dry run by default: it prints what it would write and each voto that would appear, go or move
- * (`fill-voti.ts`, W-241); --write writes it, in one transaction.
+ * (`fill-scores.ts`, W-241); --write writes it, in one transaction.
  * Running it twice writes nothing the second time.
  *
  * Also (Q-118, W-35, 30 Nov): makes the foods he bought that do not exist yet, archives the foods he
@@ -45,7 +45,7 @@ import { ownedBy } from "../packages/core/src/identity/owner";
 import { unitSteps, type Unit } from "./fill-foods-units";
 import { packSteps, type Packs } from "./fill-foods-packs";
 import { unsourced } from "./fill-sources";
-import { readVoti, votiLines } from "./fill-voti";
+import { readScores, scoreLines } from "./fill-scores";
 
 type Value = { num: string; source: string };
 type Data = Packs & {
@@ -754,14 +754,14 @@ for (const p of data.prices ?? []) {
 }
 
 /** What the steps do to the voti (W-241): run for real in a transaction that is always undone. */
-async function votiAfter(): Promise<string[]> {
+async function scoresAfter(): Promise<string[]> {
   let lines: string[] = [];
   const undone = new Error("dry run");
   await db!
     .transaction(async (tx) => {
-      const before = await readVoti(tx as unknown as Tx, owner!);
+      const before = await readScores(tx as unknown as Tx, owner!);
       for (const s of steps) await s.run(tx as unknown as Tx);
-      lines = votiLines(before, await readVoti(tx as unknown as Tx, owner!));
+      lines = scoreLines(before, await readScores(tx as unknown as Tx, owner!));
       throw undone;
     })
     .catch((e) => {
@@ -775,7 +775,7 @@ for (const k of kept) console.log("= " + k);
 if (missing.size) console.log("? no cibo named: " + [...missing].join(", "));
 console.log(`${steps.length} to write, ${kept.length} kept as they are`);
 if (!write) {
-  if (steps.length) for (const l of await votiAfter()) console.log(l);
+  if (steps.length) for (const l of await scoresAfter()) console.log(l);
   console.log("dry run: nothing written (add --write to write them)");
   process.exit(0);
 }

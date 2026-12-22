@@ -10,7 +10,7 @@ import type { Db } from "../packages/core/src/db/db";
 import { logicalDay } from "../packages/core/src/engines/time";
 import type { Owner } from "../packages/core/src/identity/owner";
 
-export type Voti = Map<string, number | null>;
+export type Scores = Map<string, number | null>;
 
 // `server-only` throws outside Next's bundler; a local script is a server.
 registerHooks({
@@ -21,7 +21,7 @@ registerHooks({
 });
 
 /** Every live cibo's and pasto's voto today, by «cibo name» or «pasto name»; null: none. */
-export async function readVoti(db: Db, owner: Owner): Promise<Voti> {
+export async function readScores(db: Db, owner: Owner): Promise<Scores> {
   // the kit's pieces are compiled by tsx to `React.createElement`
   Object.assign(globalThis, { React: await import("react") });
   const { readLibrary } =
@@ -35,7 +35,7 @@ export async function readVoti(db: Db, owner: Owner): Promise<Voti> {
 }
 
 /** One line per voto that appears, goes or moves; the first two first, they are what he sees. */
-export function votiLines(before: Voti, after: Voti): string[] {
+export function scoreLines(before: Scores, after: Scores): string[] {
   const all = [...new Set([...before.keys(), ...after.keys()])].map((k) => ({
     k,
     was: before.get(k) ?? null,

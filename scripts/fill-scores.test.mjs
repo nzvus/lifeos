@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { votiLines } from "./fill-voti";
+import { scoreLines } from "./fill-scores";
 
 // W-241: a fill's dry run says which voti it makes and which it takes away
 it("names each voto that goes, appears or moves, and no other", () => {
@@ -18,11 +18,11 @@ it("names each voto that goes, appears or moves, and no other", () => {
     ["cibo E", null],
     ["cibo F", 0],
   ]);
-  expect(votiLines(before, after)).toEqual([
+  expect(scoreLines(before, after)).toEqual([
     "voto GOES pasto A: 60 → none",
     "voto appears pasto B: none → 49",
     "voto appears cibo F: none → 0",
     "voto moves cibo C: 70 → 69",
   ]);
-  expect(votiLines(before, before)).toEqual(["no voto changes"]);
+  expect(scoreLines(before, before)).toEqual(["no voto changes"]);
 });
