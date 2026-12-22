@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_TIMING } from "@lifeos/core/engines/training";
+import type { DayItem } from "@lifeos/core/day";
+import { item } from "@lifeos/core/day/test-day";
 import { adviseExercise } from "@lifeos/core/training";
 import type { HistorySession, HistorySet } from "@lifeos/core/training/history";
 import {
   exerciseScores,
   pastProgressions,
+  placesToday,
   scoredExercise,
   sessionTrend,
 } from "./session-score";
@@ -191,5 +194,88 @@ describe("the serie he set for today (Q-379 (a), PAT-63)", () => {
     expect(scoredExercise(item({ sets: "3" }, 0), a, true).proposed).toHaveLength(3);
     expect(scoredExercise(item({}, 0), a, true).proposed).toHaveLength(2);
     expect(scoredExercise(item({ sets: "1" }, 2), a, false).proposed).toHaveLength(2);
+  });
+});
+
+// Q-638 (a): the gym, the voto and the Library ask at the exercise's place
+describe("like with like (TR-20, Q-638 (a))", () => {
+  const byId = new Map(
+    ["pushdown", "overhead", "run"].map((id) => [
+      id,
+      { kind: id === "run" ? "cardio" : null, muscles: ["triceps"] },
+    ]),
+  );
+  const child = (id: string, sets: unknown[] = []) =>
+    item("session_exercise", {
+      id,
+      item: { id, name: id } as DayItem["item"],
+      sets: sets as DayItem["sets"],
+    });
+  const done = (minute: number) => ({
+    ...set(10, "20"),
+    startedAt: new Date(Date.UTC(2026, 2, 2, 8, minute)),
+    done: true,
+  });
+
+  it("a reorder in the gym changes the places; a set done says the order from then on", () => {
+    const [a, b, run] = [child("pushdown"), child("overhead"), child("run")];
+    expect([...placesToday([run, a, b], byId).values()]).toEqual([0, 0, 1]);
+    expect(Object.fromEntries(placesToday([b, a], byId))).toEqual({
+      overhead: 0,
+      pushdown: 1,
+    });
+    expect(
+      Object.fromEntries(placesToday([a, child("overhead", [done(0)])], byId)),
+    ).toEqual({ overhead: 0, pushdown: 1 });
+    // a set not done yet begins nothing
+    expect(
+      Object.fromEntries(
+        placesToday([a, child("overhead", [{ ...done(0), done: false }])], byId),
+      ),
+    ).toEqual({ overhead: 1, pushdown: 0 });
+  });
+
+  it("the voto of a swapped session is judged on the last one at its place", () => {
+    const at = (day: string, place: number, reps: number[]) => ({
+      ...session(day, reps),
+      place,
+    });
+    const h = [
+      at("2026-11-01", 0, [10, 10, 9]),
+      at("2026-11-04", 1, [6, 5, 5]),
+      at("2026-11-08", 0, [10, 10, 10]),
+      at("2026-11-11", 1, [6, 6, 5]),
+    ];
+    const seen: (readonly [string, number])[] = [];
+    const advise = (
+      _: string,
+      before: readonly HistorySession[],
+      now: Pick<HistorySession, "place" | "day">,
+    ) => {
+      const a = adviseExercise({
+        pattern: "horizontal_press",
+        unilateral: false,
+        history: before,
+        now,
+        timing: { ...DEFAULT_TIMING, learnt: {} } as never,
+      });
+      seen.push([now.day, a.last[0]?.reps ?? 0]);
+      return a;
+    };
+    const scores = exerciseScores(new Map([["press", h]]), advise, () => null, {
+      session: undefined,
+    } as never).get("press")!;
+    expect(seen).toEqual([
+      ["2026-11-01", 0],
+      ["2026-11-04", 10],
+      ["2026-11-08", 10],
+      ["2026-11-11", 6],
+    ]);
+    // both swaps back carry on from their own place: full marks for the progressione
+    const share = (day: string) =>
+      scores
+        .find((v) => v.day === day)!
+        .score.parts.find((p) => p.key === "progression")!;
+    expect(share("2026-11-11")).toMatchObject({ score: 1 });
   });
 });

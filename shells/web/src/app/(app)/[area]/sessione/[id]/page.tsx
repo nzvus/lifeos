@@ -42,7 +42,7 @@ import { exerciseTrend } from "@/features/training/exercise-trend";
 import { bestE1rm } from "@lifeos/core/training/log";
 import { loadKey } from "@/features/training/gym-live";
 import { sessionCube } from "@/features/training/session-cube";
-import { scoredExercise } from "@/features/training/session-score";
+import { placesToday, scoredExercise } from "@/features/training/session-score";
 import {
   contextFacts,
   MUSCLE_WORDS,
@@ -150,6 +150,8 @@ export default async function GymPage({
   const startedGroups = session.children.filter((c) => c.sets.some((s) => !s.warmup));
   // every set's end in the session: the wait before an exercise's first set (W-129 (8))
   const doneOf = doneSetsOf(session.children);
+  const places = placesToday(session.children, byId);
+  const lastAll: ReturnType<typeof adviseExercise>["last"][] = [];
   const exercises: GymExercise[] = session.children.map((c, ci) => {
     const e = c.item ? byId.get(c.item.id) : undefined;
     const p = e?.pattern ?? null;
@@ -162,12 +164,13 @@ export default async function GymPage({
       unilateral: e?.unilateral ?? false,
       step,
       history: h,
+      now: { place: places.get(c.id) ?? 0, day: session.day },
       timing,
       settings: { restS: e?.restS ?? undefined, setupS: e?.setupS ?? undefined },
     });
     const { proposed, scored: one } = scoredExercise(c, a, tired);
-    // TR-20, TR-23: the last time set by set, the most reps at each load before today
-    const lastSets = (h.at(-1)?.sets ?? [])
+    // TR-20, TR-23: the last time at this place set by set, the most reps at each load before today
+    const lastSets = a.last
       .filter((t) => !t.warmup)
       .map((t) => ({ reps: t.reps, loadKg: t.loadKg }));
     const records: Record<string, number> = {};
@@ -178,6 +181,7 @@ export default async function GymPage({
           records[k] = Math.max(records[k] ?? 0, t.reps);
         }
     proposedAll.push(proposed);
+    lastAll.push(a.last);
     // Warm-ups (session.md §5.1): only before the first work set of this exercise.
     const muscles = musclesOf(c.item?.id);
     const others = startedGroups.filter((o) => o.id !== c.id);
@@ -320,6 +324,7 @@ export default async function GymPage({
     week,
     session.day,
     proposedAll,
+    lastAll,
   );
   const done = session.status === "done";
   return (
