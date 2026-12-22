@@ -51,7 +51,7 @@ async function oldReadHistoryRows(
       startedAt: Date | null;
       endedAt: Date | null;
     }[],
-    groups: [] as { itemId: string; text: string | null }[],
+    groups: [] as { itemId: string; text: string | null; cardio: boolean }[],
     parents: [] as { id: string; itemId: string | null }[],
   };
   if (exerciseIds.length === 0) return none;
@@ -89,7 +89,7 @@ async function oldReadHistoryRows(
       ),
     );
   const childIds = children.map((c) => c.id);
-  const [positions, sets, groups, parents] = await Promise.all([
+  const [positions, sets, values, parents] = await Promise.all([
     db
       .select({ entryId: entryValues.entryId, num: entryValues.num })
       .from(entryValues)
@@ -124,7 +124,12 @@ async function oldReadHistoryRows(
       )
       .orderBy(trainingSets.position),
     db
-      .select({ itemId: catalogValues.itemId, text: catalogValues.text })
+      // its kind too: a cardio takes no place (TR-20, Q-638 (a))
+      .select({
+        itemId: catalogValues.itemId,
+        field: catalogValues.field,
+        text: catalogValues.text,
+      })
       .from(catalogValues)
       .where(
         and(
@@ -132,7 +137,7 @@ async function oldReadHistoryRows(
           inArray(catalogValues.itemId, [
             ...new Set(children.flatMap((c) => (c.itemId ? [c.itemId] : []))),
           ]),
-          eq(catalogValues.field, "muscleGroups"),
+          inArray(catalogValues.field, ["muscleGroups", "kind"]),
         ),
       ),
     // each session's routine (its time chart, Q-182 (a))
@@ -141,6 +146,12 @@ async function oldReadHistoryRows(
       .from(entries)
       .where(and(ownedBy(entries, owner), inArray(entries.id, sessionIds))),
   ]);
+  const cardio = new Set(
+    values.flatMap((v) => (v.field === "kind" && v.text === "cardio" ? [v.itemId] : [])),
+  );
+  const groups = values.flatMap(({ itemId, field, text }) =>
+    field === "muscleGroups" ? [{ itemId, text, cardio: cardio.has(itemId) }] : [],
+  );
   return { uses, children, positions, sets, groups, parents };
 }
 

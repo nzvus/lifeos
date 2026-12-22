@@ -11,11 +11,9 @@
  * one a day before it, a child on another day than its session, a skipped exercise with sets,
  * children added at the same instant with no place), 60 argument sets give A and B equal —
  * `byExercise` and `past` in order, `sessions` as a set (its one reader, `learnTiming`, takes
- * medians) — with 12 statements → 6 for a done session whose two reads both met a session, none
- * with no exercise, his rows only (counted from the tables); `readTrainingHistory` (the add's,
- * the Library's and the gym page's) equal to its old body; and `readSessionViews` whole (kept,
- * `verify` on) equal to its old body on every day of both people. A difference is reported,
- * never tolerated. This copy lives for this step only (the change's step 7).
+ * medians) — his rows only; `readTrainingHistory` and `readSessionViews` whole (kept, `verify`
+ * on) equal to their old bodies. This copy lives for this step only (the change's step 7).
+ * Changed on purpose by Q-638 (a), TR-20: `place`, and the advice's `now` and `last`.
  */
 import { and, eq, gte, inArray, isNull, lt, ne } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -45,6 +43,7 @@ import {
   hardSetsBefore,
   historyOf,
   placed,
+  placesOf,
   readExercises,
   readHistoryRows,
   readMuscleDays,
@@ -54,7 +53,6 @@ import {
   type HistorySet,
   type TrainingHistory,
 } from "@lifeos/core/training";
-import type { ProposedSet } from "@lifeos/core/training/plan";
 import { bestE1rm } from "@lifeos/core/training/log";
 import type { WeightBook } from "@lifeos/core/account/weights";
 import { seeded, type Seeded } from "@lifeos/core/verbs/property";
@@ -69,6 +67,7 @@ import {
   exerciseScores,
   muscleNow,
   pastProgressions,
+  placesToday,
   readSessionViews,
   scoredExercise,
   sessionTrend,
@@ -76,6 +75,7 @@ import {
 } from "@/features/training/session-score";
 const { catalogValues, entries, entryValues, trainingSets } = sc;
 
+type Now = Pick<HistorySession, "place" | "day">;
 type Row = {
   id: string;
   parentId: string;
@@ -84,12 +84,11 @@ type Row = {
   position: number;
 };
 
-// ── the old bodies, whole, as before slice 5g (e2566c20) ────────────────────────────────────
+// ── the old bodies, whole, as before slice 5g (e2566c20); their comments are the live ones
 async function oldReadTrainingHistory(
   db: Db,
   owner: Owner,
   exerciseIds: readonly string[],
-  /** The session left out (the one being judged); null: none (the Library's scores). */
   except: string | null,
   day: IsoDate,
 ): Promise<TrainingHistory> {
@@ -142,7 +141,6 @@ async function oldReadTrainingHistory(
           eq(entryValues.field, "position"),
         ),
       ),
-    // only what a HistorySet holds: a row's ids and the other columns were half the bytes (W-183)
     db
       .select({
         entryId: trainingSets.entryId,
@@ -166,7 +164,11 @@ async function oldReadTrainingHistory(
       )
       .orderBy(trainingSets.position),
     db
-      .select({ itemId: catalogValues.itemId, text: catalogValues.text })
+      .select({
+        itemId: catalogValues.itemId,
+        field: catalogValues.field,
+        text: catalogValues.text,
+      })
       .from(catalogValues)
       .where(
         and(
@@ -174,10 +176,9 @@ async function oldReadTrainingHistory(
           inArray(catalogValues.itemId, [
             ...new Set(children.flatMap((c) => (c.itemId ? [c.itemId] : []))),
           ]),
-          eq(catalogValues.field, "muscleGroups"),
+          inArray(catalogValues.field, ["muscleGroups", "kind"]),
         ),
       ),
-    // each session's routine (its time chart, Q-182 (a))
     db
       .select({ id: entries.id, itemId: entries.itemId })
       .from(entries)
@@ -196,7 +197,6 @@ async function oldReadTrainingHistory(
     day: c.day,
     position: c.position,
   }));
-  // a pair sx · dx is one set, from sx's start to dx's end (TR-13)
   const rowsOf = new Map<string, typeof sets>();
   for (const s of sets) rowsOf.set(s.entryId, [...(rowsOf.get(s.entryId) ?? []), s]);
   const setsOf = new Map<string, HistorySet[]>();
@@ -218,22 +218,30 @@ async function oldReadTrainingHistory(
     rows.map((r) => [r.id, (setsOf.get(r.id) ?? []).filter((s) => !s.warmup).length]),
   );
   const muscles = new Map(
-    groups.map((g) => [
-      g.itemId,
-      (g.text ?? "")
-        .split(",")
-        .map((x) => x.trim())
-        .filter(Boolean),
-    ]),
+    groups
+      .filter((g) => g.field === "muscleGroups")
+      .map((g) => [
+        g.itemId,
+        (g.text ?? "")
+          .split(",")
+          .map((x) => x.trim())
+          .filter(Boolean),
+      ]),
   );
   const before = hardSetsBefore(rows, work, muscles);
-  // Each exercise's place among those done (with sets) in its session.
-  const place = new Map<string, number>();
-  for (const sid of new Set(rows.map((r) => r.parentId)))
-    rows
-      .filter((r) => r.parentId === sid && (setsOf.get(r.id)?.length ?? 0) > 0)
-      .sort((a, b) => a.position - b.position)
-      .forEach((r, i) => place.set(r.id, i));
+  const cardio = new Set(groups.flatMap((g) => (g.text === "cardio" ? [g.itemId] : [])));
+  const muscle = (id: string) => (cardio.has(id) ? null : (muscles.get(id)?.[0] ?? null));
+  const place = new Map(
+    sessionIds.flatMap((sid) => {
+      const own = rows.filter((r) => r.parentId === sid);
+      const sets = (id: string) => setsOf.get(id) ?? [];
+      return [
+        ...placesOf(
+          own.map((r) => ({ ...r, muscle: muscle(r.itemId), sets: sets(r.id) })),
+        ),
+      ];
+    }),
+  );
   const byExercise = new Map<string, HistorySession[]>();
   const wanted = new Set(exerciseIds);
   for (const r of [...rows].sort((a, b) => a.day.localeCompare(b.day))) {
@@ -269,20 +277,20 @@ async function oldReadTrainingHistory(
   return { byExercise, sessions, past };
 }
 
-/** What the gym proposes for an exercise from its sessions before (E6), as every reader asks. */
 const oldAdviser =
   (
     byId: ReadonlyMap<string, Awaited<ReturnType<typeof readExercises>>[number]>,
     timing: ReturnType<typeof learnTiming>,
     rack: Rack | null,
   ) =>
-  (id: string | undefined, h: readonly HistorySession[]) => {
+  (id: string | undefined, h: readonly HistorySession[], now: Now) => {
     const e = id ? byId.get(id) : undefined;
     return adviseExercise({
       pattern: e?.pattern ?? null,
       unilateral: e?.unilateral ?? false,
       step: stepOf(e?.name ?? "", e, h, rack),
       history: h,
+      now,
       timing,
       settings: { restS: e?.restS ?? undefined, setupS: e?.setupS ?? undefined },
     });
@@ -306,25 +314,24 @@ async function oldSessionViewsOf(
     const muscleOf = await readMuscleDays(db, owner, s.day as IsoDate, catalog);
     const readiness = Number(s.values["readiness"] ?? 0) || null;
     const tired = readiness !== null && readiness <= 2;
-    // Every exercise, as the gym counts them (a skipped one lowers the volume).
-    const proposed: ProposedSet[][] = [];
+    const advices: ReturnType<typeof adviseExercise>[] = [];
+    const places = placesToday(s.children, byId);
     const advise = oldAdviser(byId, timing, rack);
-    // each exercise as the gym's clock counts it: the time a routine of the day will take
     const todo: Parameters<typeof secondsLeft>[0][number][] = [];
     const scored = s.children.map((c) => {
       const a = advise(
         c.item?.id,
         c.item ? (history.byExercise.get(c.item.id) ?? []) : [],
+        { place: places.get(c.id) ?? 0, day: s.day as IsoDate },
       );
       const made = scoredExercise(c, a, tired);
-      proposed.push(a.proposed);
+      advices.push(a);
       todo.push({
         skipped: c.status === "skipped",
         proposed: made.proposed,
         done: c.sets,
         restS: made.scored.restS,
       });
-      // Costanza (Q-176 (a)): its past days and this one.
       const days = c.item
         ? [...(history.byExercise.get(c.item.id) ?? []).map((h) => h.day), s.day]
         : [];
@@ -337,7 +344,6 @@ async function oldSessionViewsOf(
     const w = weights["session"];
     const sc: Score = score(SESSION, sessionParts(scored), w, undefined, cuts);
     const plain = sessionBox(sc, null, [], true).score;
-    // His usual progressione as the bracket over its bar, from four past sessions up (PRD-22).
     const band = usualBand(pastProgressions(history.byExercise, advise));
     const box =
       plain && band
@@ -348,24 +354,22 @@ async function oldSessionViewsOf(
             ),
           }
         : plain;
+    const [plan, last] = [advices.map((a) => a.proposed), advices.map((a) => a.last)];
     if (!weeks.has(s.day)) weeks.set(s.day, await readWeekWork(db, owner, s.day));
     out.set(s.id, {
       score: drawnAsRoutine(s) ? null : (box ?? null),
-      cube: sessionCube(s, history, muscles, weeks.get(s.day)!, s.day, proposed),
+      cube: sessionCube(s, history, muscles, weeks.get(s.day)!, s.day, plan, last),
       serie: oldSetOf(
         s,
         history,
         byId,
         rack,
-        advise,
-        // a finished one's charts as the gym draws them: its exercises's sessions with this one,
-        // each judged (`readExerciseJudged`'s way, one read of its own exercises)
+        advices,
         s.status === "done"
           ? await oldJudgedWith(db, owner, s, byId, rack, weights, muscleOf)
           : null,
       ),
       pauses: pausesOf(timing),
-      // its routine's sessions over time, from the same read (Q-182 (a))
       minutes: drawnAsRoutine(s) ? Math.round(secondsLeft(todo, timing) / 60) : null,
       trend: sessionTrend(history, s.item?.id ?? null, advise, muscleOf, weights, {
         day: s.day,
@@ -377,7 +381,6 @@ async function oldSessionViewsOf(
   return out;
 }
 
-/** A session's exercises over time with it, each session judged: the gym card's time chart. */
 async function oldJudgedWith(
   db: Db,
   owner: Owner,
@@ -411,7 +414,7 @@ function oldSetOf(
   history: TrainingHistory,
   byId: ReadonlyMap<string, Awaited<ReturnType<typeof readExercises>>[number]>,
   rack: Rack | null,
-  advise: ReturnType<typeof oldAdviser>,
+  advices: readonly ReturnType<typeof adviseExercise>[],
   judged: Awaited<ReturnType<typeof oldJudgedWith>> | null,
 ): Record<string, SetPart> {
   const done = doneSetsOf(s.children);
@@ -428,7 +431,7 @@ function oldSetOf(
       const e = byId.get(id);
       const pairs = rackOf(c.item?.name ?? "", e, rack);
       const h = history.byExercise.get(id) ?? [];
-      const a = advise(c.item?.id, h);
+      const a = advices[k]!;
       return [
         id + ":" + k,
         {
@@ -439,7 +442,6 @@ function oldSetOf(
           },
           unilateral: e?.unilateral ?? false,
           skipped: c.status === "skipped",
-          // its time chart as the gym's card draws it: with this session, each score
           trend: exerciseTrend(
             (judged?.history.byExercise.get(id) ?? h).map((x) => {
               const sets = x.sets.filter((t) => !t.warmup);

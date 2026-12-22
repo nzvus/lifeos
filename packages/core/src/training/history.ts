@@ -15,6 +15,7 @@ import { pairSides, type MuscleDays, type TimedSet } from "../engines/training";
 import { addDays, type IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 import { entryRows } from "../read/rows";
+import { mainMuscle, placesOf } from "./place";
 
 export const HISTORY_DAYS = 120;
 
@@ -34,7 +35,7 @@ export type HistorySession = {
   sessionId: string;
   /** Hard (working) sets done before it in the session for the same muscles. */
   before: number;
-  /** Its place among the exercises done in that session, 0 = first (the order effect). */
+  /** Its place among that session's exercises for its main muscle, 0 = first (TR-20). */
   place: number;
   sets: HistorySet[];
 };
@@ -130,7 +131,8 @@ export type HistoryRows = {
     HistorySet,
     "startedAt" | "endedAt"
   > & { startedAt: Date | null; endedAt: Date | null })[];
-  groups: { itemId: string; text: string | null }[];
+  /** An exercise's muscles, and whether it is a cardio (it trains none, TR-50). */
+  groups: { itemId: string; text: string | null; cardio: boolean }[];
   parents: { id: string; itemId: string | null }[];
 };
 
@@ -204,6 +206,9 @@ export async function readHistoryRows(
       muscles: sql<string | null>`(select ${catalogValues.text} from ${catalogValues}
         where ${catalogValues.itemId} = ${own("item_id")} and ${ownedBy(catalogValues, owner)}
           and ${catalogValues.field} = 'muscleGroups')`,
+      cardio: sql<boolean>`exists (select 1 from ${catalogValues}
+        where ${catalogValues.itemId} = ${own("item_id")} and ${ownedBy(catalogValues, owner)}
+          and ${catalogValues.field} = 'kind' and ${catalogValues.text} = 'cardio')`,
       // its session's routine (the time chart, Q-182 (a))
       routine: sql<string | null>`(select r.item_id from entries r
         where r.id = ${own("parent_id")} and r.user_id = ${owner.id})`,
@@ -222,7 +227,7 @@ export async function readHistoryRows(
     )
     .orderBy(entries.day, entries.createdAt, entries.id);
   const at = (v: number | null) => (v === null ? null : new Date(v));
-  const muscles = new Map(rows.map((r) => [r.itemId, r.muscles]));
+  const muscles = new Map(rows.map((r) => [r.itemId, r]));
   const routines = new Map(rows.map((r) => [r.parentId, r.routine]));
   return {
     uses: rows.filter((r) => r.used),
@@ -246,8 +251,8 @@ export async function readHistoryRows(
         }),
       ),
     ),
-    groups: [...muscles].flatMap(([itemId, text]) =>
-      itemId && text !== null ? [{ itemId, text }] : [],
+    groups: [...muscles].flatMap(([itemId, r]) =>
+      itemId && r.muscles !== null ? [{ itemId, text: r.muscles, cardio: r.cardio }] : [],
     ),
     parents: [...routines].flatMap(([id, itemId]) => (id ? [{ id, itemId }] : [])),
   };
@@ -324,13 +329,26 @@ export function historyOf(
     ]),
   );
   const before = hardSetsBefore(rows, work, muscles);
-  // Each exercise's place among those done (with sets) in its session.
-  const place = new Map<string, number>();
-  for (const sid of new Set(rows.map((r) => r.parentId)))
-    rows
-      .filter((r) => r.parentId === sid && (setsOf.get(r.id)?.length ?? 0) > 0)
-      .sort((a, b) => a.position - b.position)
-      .forEach((r, i) => place.set(r.id, i));
+  // Each exercise's place among those for its main muscle in its session (TR-20).
+  const cardio = new Set(groups.flatMap((g) => (g.cardio ? [g.itemId] : [])));
+  const inSession = new Map<string, Row[]>();
+  for (const r of rows)
+    inSession.set(r.parentId, [...(inSession.get(r.parentId) ?? []), r]);
+  const place = new Map(
+    [...inSession.values()].flatMap((own) => [
+      ...placesOf(
+        own.map((r) => ({
+          id: r.id,
+          muscle: mainMuscle({
+            kind: cardio.has(r.itemId) ? "cardio" : null,
+            muscles: muscles.get(r.itemId) ?? [],
+          }),
+          position: r.position,
+          sets: setsOf.get(r.id) ?? [],
+        })),
+      ),
+    ]),
+  );
   const byExercise = new Map<string, HistorySession[]>();
   const wanted = new Set(exerciseIds);
   for (const r of [...rows].sort((a, b) => a.day.localeCompare(b.day))) {

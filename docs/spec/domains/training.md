@@ -13,7 +13,9 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   (optional), warm-up, side (sx/dx for a one-side exercise), start, end, confirmed. The
   exercise's kind sets what a set asks: carico × ripetizioni · corpo libero (ripetizioni) ·
   a tempo (secondi) · cardio (one bout: duration, distanza, velocità, pendenza).
-  [TRAIN-27, kinds «Training and movement», se §4, MOD-01] — Today: built.
+  [TRAIN-27, kinds «Training and movement», se §4, MOD-01] — Today: built, but the gym opens any
+  exercise with a tap on its chip (W-129 (32)) and writes no position, and no screen calls
+  `reorderExercises`: the order done is read from the sets' clock (TR-20).
 - **TR-02** Loads are typed as lifted: «totale», «per manubrio» (× 2 shown), «per lato»; the
   stored load is always the total, with the text as typed and a «circa» flag. Load step:
   2,5 kg from 20 kg, else 1 kg. Dumbbells step by the rack's next pair: 1 kg a dumbbell under
@@ -97,11 +99,18 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
 
 ## 3. Progress (the training parameters of MOD-50)
 - **TR-20** **Comparable** (the registry's `comparable` for set): same exercise (another
-  machine or variant is another exercise), same position class (**first** exercise of the
-  session with sets, or **not first**), confirmed working sets only, set k against set k, and
+  machine or variant is another exercise), same **place** — how many of the session's exercises
+  with the same main muscle (the first of its `muscleGroups`; a cardio has none) come before
+  it, by the first working set's clock, else by the stored position; in the gym those begun and
+  those planned before it [Q-638 (a), 22 Dec, over «first of the session or not», which misses
+  a swapped pair late in it] — confirmed working sets only, set k against set k, and
   «similar load» = equal, or one load step (TR-02) apart. The comparable session is the most
-  recent one that matches, inside the trend window (TR-24). [n06, MOD-50, TRAIN-33] —
-  Today: not built (the gym shows «L'ultima volta» without the position class).
+  recent one that matches, inside the trend's six weeks (TR-24); WHEN none does THEN the last
+  session. The proposal (TR-30, TR-31), so the progressione (TR-50), and «l'ultima volta»
+  (TR-22) start from it; no «−x %» for the order (TR-60). [n06, MOD-50, TRAIN-33, W-221;
+  `changes/archive/2026-12-22-studies/order.md`] — Today: built (`core/training/place.ts`
+  `placesOf`, `comparable`; `advice.ts` `now`, `last`), without «similar load»; an exercise
+  opened before one planned earlier takes its real place once its first set is saved.
 - **TR-21** **e1RM** = load × (1 + reps / 30) (Epley), 1–12 reps; RIR **not** added (on ~12 %
   of sets: mixing breaks comparability). Corpo libero: reps; a tempo: seconds. [n06, TRAIN-25;
   Reynolds 2006] — Today: built (`sets.ts` `e1rm`, RIR removed 17 Nov).
@@ -219,7 +228,7 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   the 4 weeks; no session in the 12 before — THEN the other alone, and with neither the part is left out and
   named. [TRAIN-06, TRAIN-31, TRAIN-36, E7 «Training session»; Q-157 (a), Q-170 (a); Schoenfeld 2017, Helms
   2016, Grgic 2017] — Today: built (`score.ts` `sessionParts`, `constancy`; `history.ts` `readMuscleDays`);
-  progression compares with the proposal, not the comparable (TR-22); the live gym's voto has no costanza.
+  progression compares with the proposal, which starts from the comparable (TR-20); the live gym's voto has no costanza.
 
 ## 7. Not done (decided; code still holding them is removed in phase 4)
 - **TR-60** Dropped by n06/c02: e1RM with RIR; expected reps from the trend; order as a
