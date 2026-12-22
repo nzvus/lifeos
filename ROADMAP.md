@@ -22,6 +22,10 @@ tap on Oggi; the read door grows only by what that slice reads. The path stops t
 near its bound or the two databases do not stay equal. Undo: delete this paragraph (step 5 is next again).
 **Then (Q-600 (a), his 18 Dec night):** acqua's tap met on his S22 (slice 9); step 5 starts now, change `2026-12-19-read-door`, while his phone's tables are counted against the server's each time it is near and on 25 Dec — a day not equal stops the work. Its build waits for Q-601…Q-603. Undo: «Q-600 c».
 
+**The reframe (22 Dec evening; `docs/spec/changes/REFRAME.md`):** steps 6 and 7 are one work and start now, in
+slices: the device answers Oggi's read, Oggi opens with no network, Oggi writes with none; the count of 25 Dec holds up
+only the daily use, not the building. Steps 12 and 13 are no steps: their items run beside the path, in three lanes
+(`BACKLOG.md`). The gym and the Elenco (9) before il tempo (8): Q-643, asked. Undo: delete this paragraph.
 **The phone app sooner (Q-626 (a), his 22 Dec):** step 11, the phone shell, comes right after step 7, before 8, 9 and 10; its trial first (Capacitor loading the deployed page), else it waits for step 10. Steps 5, 6, 7 stay first; step 7 also holds the offline service worker (W-237). Undo: delete this paragraph.
 
 ## Before: one category end to end (decided 2026-11-29, his «yc» on Q-82…Q-87) — replaced 13 Dec by the path above

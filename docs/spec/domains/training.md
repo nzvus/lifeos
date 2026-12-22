@@ -102,7 +102,7 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   machine or variant is another exercise), same **place** — how many of the session's exercises
   with the same main muscle (the first of its `muscleGroups`; a cardio has none) come before
   it, by the first working set's clock, else by the stored position; in the gym those begun and
-  those planned before it [Q-638 (a), 22 Dec, over «first of the session or not», which misses
+  those planned before it, and on the exercise he has open only those begun (W-221) [Q-638 (a), 22 Dec, over «first of the session or not», which misses
   a swapped pair late in it] — confirmed working sets only, set k against set k, and
   «similar load» = equal, or one load step (TR-02) apart. The comparable session is the most
   recent one that matches, inside the trend's six weeks (TR-24); WHEN none does THEN the last

@@ -31,6 +31,9 @@ Where a line below disagrees with them, they win (the lines below are 14–20 No
    A piece that does not exist yet is first a kit piece in the `/kit` gallery (PAT-94); the
    gallery is for CI. He sees it only inside the box it goes in, on his data, whole, before |
    after (`verify` step 6); a gallery crop is never shown to him (28 and 30 Nov).
+   **Before any picture, name the existing kit piece it reuses and every other place that piece
+   appears in; a look for one place only is not shown** (the user, 22 Dec, W-214: «soprattutto
+   non è uniforme a come viene fatto altrove»), and read what the backlog already banned there.
 2. **One screen at a time.** Show one, stop for his word, then the next.
 3. **«yc» and «ap» never cover a design he has not seen.** Dropping, replacing or redrawing
    anything below is a question to him, with options built from the real pieces (PRD-51). Once a

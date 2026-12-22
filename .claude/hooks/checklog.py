@@ -213,6 +213,78 @@ def sections(text: str) -> list[tuple[str, list[str]]]:
     return out
 
 
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+PARKED = re.compile(r"\*\*Parked \d{1,2} (?:" + "|".join(MONTHS) + r")\*\*")   # set aside, not counted (P-065)
+A_DAY = r"(20\d\d-\d\d-\d\d|\d{1,2} (?:" + "|".join(MONTHS) + r")[a-z]*(?: 20\d\d)?)"
+NOT_ASKED = "**Not asked:**"
+NOT_ASKED_DAYS = 30
+THE_USER = re.compile(r"\b(?:the user|you|yours?|he|him|his)\b", re.I)   # lifeos writes «his», dotfiles «your»
+
+
+def backlog_items(text: str) -> dict[str, list[str]]:
+    """{section: [item text]} of a backlog: a top-level `- ` line and what is under it. A line at column 0 that
+    is not a `- ` item (a paragraph, a table, a `###` head) ends the item above it: lifeos W-219 took in the macro
+    sessions' table and «### Session 1» under it, 576 words that were not its own (`/rollout P-115`, 21 Dec).
+    Its callers: backlog-check.py (`items`), fleet.py (`you_backlog`, P-123)."""
+    out: dict[str, list[str]] = {}
+    for head, lines in sections(text)[1:]:
+        section = head.split(",")[0].strip().lower()
+        got, inside = out.setdefault(section, []), False
+        for line in lines if section else []:
+            if line.startswith("- "):
+                got.append(line)
+                inside = True
+            elif line.strip() and not line[:1].isspace():
+                inside = False
+            elif inside and line.strip():
+                got[-1] += "\n" + line
+    return out
+
+
+def near_day(text: str, today: datetime.date) -> datetime.date | None:
+    """The day a text of A_DAY's shape says; with no year, the one nearest to today («5 Jan», read in December)."""
+    try:
+        if text[:4].isdigit():
+            return datetime.date.fromisoformat(text)
+        d, month, *year = text.split()
+        days = [datetime.date(int(y), MONTHS.index(month[:3]) + 1, int(d))
+                for y in (year or (today.year - 1, today.year, today.year + 1))]
+        return min(days, key=lambda x: abs((x - today).days))
+    except ValueError:
+        return None
+
+
+def label_text(item: str, label: str) -> str:
+    """What an item says after a label, to its next `**Label:**` or its end, on one line; "" = no such label."""
+    _, there, rest = item.partition(label)
+    return " ".join(re.split(r"\*\*[^*\n]{1,40}:\*\*", rest)[0].split()) if there else ""
+
+
+def asked_gap(item: str, today: datetime.date | None = None) -> str:
+    """"" when an item's `**Not asked:**` line holds, else why not (fleet P-123): it says why, «until <date>» at most
+    30 days ahead, or the user's own words with their day, «…», <day>, for 30 days from it. No other reason counts."""
+    today = today or datetime.date.today()
+    said = label_text(item, NOT_ASKED)
+    if not said:
+        return f"no {NOT_ASKED} line"
+    if m := re.search(r"\buntil " + A_DAY, said):
+        d = near_day(m[1], today)
+        if d is None or d < today:
+            return f"its {NOT_ASKED} ended ({m[1]})"
+        return f"its {NOT_ASKED} is more than {NOT_ASKED_DAYS} days ahead ({m[1]})" if (d - today).days > NOT_ASKED_DAYS else ""
+    if m := re.search(r"«[^»]+»,? \(?" + A_DAY, said):
+        d = near_day(m[1], today)
+        if d and 0 <= (today - d).days <= NOT_ASKED_DAYS:
+            return ""
+        return f"the user's words in its {NOT_ASKED} are more than {NOT_ASKED_DAYS} days old, or of no past day ({m[1]})"
+    return f"its {NOT_ASKED} has neither «until <date>» nor the user's words with their day"
+
+
+def names_user(item: str) -> bool:
+    """Its `**Waits on:**` names the user, outside quotes («…»)."""
+    return bool(THE_USER.search(re.sub(r"«[^»]*»", " ", label_text(item, "**Waits on:**"))))
+
+
 def followed(check: str, key: str, data: dict) -> None:
     """At the stop after a block (`stop_hook_active`): was this check's block answered by a tool call, or by words
     only? Its feedback is the transcript's newest record that holds its alarm tag."""

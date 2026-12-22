@@ -11,6 +11,7 @@ import { F } from "@lifeos/kit";
 import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
+import type { DayItem } from "@lifeos/core/day";
 import { readEntryWithDays } from "@lifeos/core/entries";
 import { score, SESSION } from "@lifeos/core/engines/judgements";
 import {
@@ -27,6 +28,7 @@ import {
 } from "@lifeos/core/engines/training";
 import {
   adviseExercise,
+  openPlacesOf,
   readExercises,
   readTrainingHistory,
   readWeekWork,
@@ -43,6 +45,7 @@ import { bestE1rm } from "@lifeos/core/training/log";
 import { loadKey } from "@/features/training/gym-live";
 import { sessionCube } from "@/features/training/session-cube";
 import { placesToday, scoredExercise } from "@/features/training/session-score";
+import { changedOf } from "@/features/training/gym-opened";
 import {
   contextFacts,
   MUSCLE_WORDS,
@@ -139,8 +142,6 @@ export default async function GymPage({
   const timing = learnTiming(history.sessions);
   const readiness = Number(session.values["readiness"] ?? 0) || null;
   const tired = readiness !== null && readiness <= 2;
-  const scored: Parameters<typeof sessionParts>[0][number][] = [];
-  const proposedAll: GymExercise["proposed"][] = [];
   // How many warm-ups and their reps from these exercises' past sessions, else the default.
   const pastSets = [...history.byExercise.values()].flat().map((h) => h.sets);
   const ramp = learnRamp(pastSets) ?? DEFAULT_RAMP;
@@ -151,8 +152,9 @@ export default async function GymPage({
   // every set's end in the session: the wait before an exercise's first set (W-129 (8))
   const doneOf = doneSetsOf(session.children);
   const places = placesToday(session.children, byId);
-  const lastAll: ReturnType<typeof adviseExercise>["last"][] = [];
-  const exercises: GymExercise[] = session.children.map((c, ci) => {
+  const openPlaces = placesToday(session.children, byId, openPlacesOf);
+  // each exercise as proposed at a place among its main muscle's (TR-20)
+  const readAt = (c: DayItem, ci: number, place: number) => {
     const e = c.item ? byId.get(c.item.id) : undefined;
     const p = e?.pattern ?? null;
     const h = c.item ? (history.byExercise.get(c.item.id) ?? []) : [];
@@ -164,7 +166,7 @@ export default async function GymPage({
       unilateral: e?.unilateral ?? false,
       step,
       history: h,
-      now: { place: places.get(c.id) ?? 0, day: session.day },
+      now: { place, day: session.day },
       timing,
       settings: { restS: e?.restS ?? undefined, setupS: e?.setupS ?? undefined },
     });
@@ -180,8 +182,6 @@ export default async function GymPage({
           const k = loadKey(t.loadKg);
           records[k] = Math.max(records[k] ?? 0, t.reps);
         }
-    proposedAll.push(proposed);
-    lastAll.push(a.last);
     // Warm-ups (session.md §5.1): only before the first work set of this exercise.
     const muscles = musclesOf(c.item?.id);
     const others = startedGroups.filter((o) => o.id !== c.id);
@@ -207,9 +207,8 @@ export default async function GymPage({
             habit: rampHabit(h.map((x) => x.sets.filter((t) => t.warmup).length)),
             loads: pairs,
           }).map((w) => ({ reps: w.reps, loadKg: String(w.loadKg) }));
-    scored.push(one);
     const kgStep = workKg === null ? 1 : step(workKg);
-    return {
+    const exercise: GymExercise = {
       entryId: c.id,
       exerciseId: c.item?.id ?? null,
       name: c.item?.name ?? "Esercizio",
@@ -257,7 +256,15 @@ export default async function GymPage({
       ),
       done: doneOf[ci]!,
     };
+    return { exercise, proposed, last: a.last, scored: one };
+  };
+  const planned = session.children.map((c, ci) => readAt(c, ci, places.get(c.id) ?? 0));
+  // one opened before another planned earlier (W-221): what it is when it is the next begun
+  const opened = session.children.map((c, ci) => {
+    const place = openPlaces.get(c.id) ?? 0;
+    return place === (places.get(c.id) ?? 0) ? null : readAt(c, ci, place);
   });
+  const scored = planned.map((x) => x.scored);
   // The night and the 24 h need two days; creatine its own narrow read.
   const days = read!.days;
   const [creatine, stores] = session.start
@@ -317,15 +324,29 @@ export default async function GymPage({
     ...(scoredBox?.score ? { score: scoredBox.score } : {}),
   };
   // The session as its cube (PAT-106): what is done solid, what is proposed dashed.
-  const cube = sessionCube(
-    session,
-    history,
-    new Map(catalog.map((e) => [e.id, e.muscles])),
-    week,
-    session.day,
-    proposedAll,
-    lastAll,
-  );
+  const cubeOf = (list: readonly ReturnType<typeof readAt>[]) =>
+    sessionCube(
+      session,
+      history,
+      new Map(catalog.map((e) => [e.id, e.muscles])),
+      week,
+      session.day,
+      list.map((x) => x.proposed),
+      list.map((x) => x.last),
+    );
+  const cube = cubeOf(planned);
+  const openParts = opened.some(Boolean)
+    ? cubeOf(planned.map((x, i) => opened[i] ?? x)).parts
+    : [];
+  const exercises = planned.map(({ exercise }, i): GymExercise => {
+    const o = opened[i];
+    return o
+      ? {
+          ...exercise,
+          opened: { exercise: changedOf(exercise, o.exercise), part: openParts[i]! },
+        }
+      : exercise;
+  });
   const done = session.status === "done";
   return (
     <HeldGym
