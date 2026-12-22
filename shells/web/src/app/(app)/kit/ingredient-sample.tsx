@@ -52,13 +52,13 @@ export function IngredientSample() {
           {
             value: "lidl|500",
             label: "500 g · Lidl",
-            sub: "0,89 € · 1,78 €/kg",
+            face: { values: ["372 kcal"], more: ["0,89 €", "1,78 €/kg"], voto: 78 },
             tint: brandTint(0, "confezione"),
           },
           {
             value: "quaker|375",
             label: "375 g · Quaker",
-            sub: "2,49 € · 6,64 €/kg",
+            face: { values: ["379 kcal"], more: ["2,49 €", "6,64 €/kg"], voto: 52 },
             tint: brandTint(1, "confezione"),
           },
           { value: "|", label: "Nessuna marca", tint: "var(--muted)" },
