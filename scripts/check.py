@@ -23,6 +23,7 @@ Exit code: 0 = clean (or warnings only), 1 = errors found.
 Extend it: add a function that yields Finding tuples and register it in
 CHECKS at the bottom. Keep every check dumb, fast, and dependency-free.
 """
+import os
 import re
 import sys
 from pathlib import Path
@@ -48,7 +49,8 @@ CFG = {
                     ".venv", "venv", "__pycache__", ".next", ".idea",
                     ".vscode", "vendor", "coverage"},
     # built output under a source folder, never committed (.gitignore): the device's worker
-    "ignore_paths": ("shells/web/public/device",),
+    # other checkouts of this repo, each checked from its own root (their build files are theirs)
+    "ignore_paths": ("shells/web/public/device", ".claude/worktrees"),
     # placeholder patterns that must not survive in filled-in root docs
     "placeholder_res": [re.compile(r"<[a-z][^<>\n]{2,60}>"),   # <name — ...>
                         re.compile(r"\[TEMPLATE\]")],
@@ -95,13 +97,15 @@ def task_slices(path):
         yield cur
 
 def walk(root: Path):
-    for p in sorted(root.rglob("*")):
-        if any(part in CFG["ignore_dirs"] for part in p.parts):
-            continue
-        if p.relative_to(root).as_posix().startswith(CFG["ignore_paths"]):
-            continue
-        if p.is_file():
-            yield p
+    """Every file to check, by path; an ignored folder is never entered."""
+    found = []
+    for at, dirs, names in os.walk(root):
+        rel = Path(at).relative_to(root)
+        dirs[:] = [d for d in dirs if d not in CFG["ignore_dirs"]
+                   and not (rel / d).as_posix().startswith(CFG["ignore_paths"])]
+        found += [Path(at) / n for n in names
+                  if not (rel / n).as_posix().startswith(CFG["ignore_paths"])]
+    yield from sorted(p for p in found if p.is_file())
 
 
 def read(p: Path):
