@@ -1,6 +1,6 @@
 {
-  "about": "The floor's ledger (`.claude/rules/floors.md`; W-183, W-185, W-186, Q-498 (a)). One row per page, route and server action in the code; `python3 scripts/floors.py` says «N of M», `check.py` fails on an item with no row, a row with no item, a state missing its fields, or more unmeasured rows than `unmeasured_max` (it only shrinks). `now` is the worst address measured for the row. The tables' words stay in BACKLOG (W-183, W-185); here only the states.",
-  "unmeasured_max": 117,
+  "about": "The floor's ledger (`.claude/rules/floors.md`; W-183, W-185, W-186, Q-498 (a)). One row per page, route and server action in the code; `python3 scripts/floors.py` says «N of M», `check.py` fails on an item with no row, a row with no item, a state missing its fields, or more unmeasured rows than `unmeasured_max` (it only shrinks). `now` is the worst address measured for the row. The tables' words stay in BACKLOG (W-183, W-185); here only the states. `runs`: how a row's numbers were taken, when `by` names one; `node scripts/floors/run.mjs` measures again and `rows.mjs` writes the numbers.",
+  "unmeasured_max": 0,
   "bounds": {
     "page-unchanged": "For any design. P1: a right page must learn whether anything it reads was written since it was built: one answer from the database (91 B on the wire, W-183 case 1; its ms not measured yet). P2: when nothing was, the page built last time is the answer: no compute. P3: a browser that still holds the page lacks nothing: 0 B; one that does not lacks what is drawn, once. So: one round trip to the database and 0 B, or the drawn part.",
     "tap-changed": "For any design. P1: the write is one statement. P2: only a piece that reads the written row can differ: only those are computed again. P3: the phone lacks only those pieces. So: one write, the changed pieces computed and sent once — 3,8 to 77 KB by action at the grain of whole pieces (W-185's second measure, `diff.py`), less at the grain of numbers.",
@@ -10,20 +10,46 @@
     "sync-batch": "For any design. P1: the server must know who sends: one read of the session. P2: a device's rows and their line in the list of changes are stored in one statement (a CTE writes both, as `beacon-write` P2; a single statement is atomic, so BEGIN and COMMIT are a design's, not the bound's). P3: the device lacks only what changed elsewhere since its mark, and the same statement can read it beside its write (a CTE's select over the list). P4: the rows themselves cross the network once (one water tap's change: its two rows, ≈ 0,7 KB as JSON). P5: when nothing changed elsewhere and the batch is stored, the device needs no body: the status says it. So: two statements, the rows sent once, 0 B back when nothing changed (acqua-local proposal «Floors», row «The sync of one tap»).",
     "first-load": "For any design. P1: a new device lacks every row of his, once (Q-586 (a)): each row crosses the network once, compressed — no design sends less than his rows' information. P2: the server must know who asks: one read of the session. P3: the rows and the mark are one snapshot (DT-66), and one statement can read every table and the mark (a select of each table's rows as JSON beside max(seq)). P4: Neon sends those rows to the server once (W-182's transfer). So: 2 statements, his rows sent once compressed, read once from Neon (acqua-local slice 7).",
     "engine-open": "For any design (argued, not a row: the engine's files are no page, route or action). P1: the store's engine (`pglite.wasm`, `pglite.data`, `initdb.wasm`, 16,8 MB) is the same at every open until the build changes it. P2: a file the device already holds needs no byte over the network. So: 0 bytes at every open after the first of a build (proposal «Decided by Claude» 6). Measured 18 Dec, slice 7, desktop Chromium on the built app (`next start`), Turbopack's scope hoisting off: 0 B for each of the three at the second open, 286 ms to open the store (the first open 3,8 MB over the wire with HTTP gzip, 1,39 s) — `LIFEOS/review/2026-12-18/acqua-local/slice7/browser-nohoist.json`; gap none. On his S22: not measured, slice 9. With the build as committed (hoisting on) the store does not open (Q draft of slice 7).",
-    "missing-file": "For any design. P1: a file the build did not make must still be answered, so the asker stops: a status (the HTTP 404 line and its headers). P2: nothing of his is needed to say a file is missing: no session read, no database statement, no compute. P3: the asker needs no body: 0 B. So: 0 statements, 0 B of body, one status line."
+    "missing-file": "For any design. P1: a file the build did not make must still be answered, so the asker stops: a status (the HTTP 404 line and its headers). P2: nothing of his is needed to say a file is missing: no session read, no database statement, no compute. P3: the asker needs no body: 0 B. So: 0 statements, 0 B of body, one status line.",
+    "save-and-move": "For any design. P1: the write and its line in the list of changes are one statement (a CTE writes both, `sync-batch` P2), however many rows it touches. P2: the page the save leads to is one the phone may hold already: then it lacks only the pieces that read a written row; else it lacks that page, once. P3: the page left behind is not drawn again: nothing of it is sent. So: one statement that writes, the reads of the pieces that changed, and those pieces sent once (the whole new page only to a phone that never had it).",
+    "redirect": "For any design. P1: where this address leads is decided by the address, a cookie the request carries and a constant of the code: no row of his is read. P2: the asker needs the new address and nothing to draw. So: 0 statements, a status line with `Location`, 0 B of body.",
+    "static-page": "For any design. P1: the page shows nothing of his and nothing that changes between two builds: its form and its words are the build's. P2: so it is made once, at the build: no statement, no compute at a request. P3: a browser that holds it lacks nothing: 0 B; one that does not lacks it once, compressed. So: 0 statements, 0 ms of compute, 0 B once held.",
+    "health-asked": "For any design. P1: «does the database answer now» is known only by asking it: one statement. P2: the status line says whether it did. P3: the commit is what the status cannot say: its characters, once (none, if a header carries it). So: one statement, a status line, the commit alone.",
+    "file-export": "For any design. P1: the server must know who asks: one read of the session (0 while the signed cookie still vouches for it). P2: a file of his rows holds each row asked for once: they are read once, and one statement can read every table (`first-load` P3). P3: the file crosses the network once, compressed; his browser unpacks it, the file saved is the same. P4: a file is asked to be kept: no copy already held can be trusted to be the last. So: one statement for the rows, each row once, sent once compressed.",
+    "session-made": "For any design. P1: a password is proven only against its kept hash: one read, and the hash's own time, which is slow on purpose (scrypt: a faster one is a weaker one). P2: a session that can be ended from the server is a row: one write. P3: tries are counted where every server sees them: that row can be written by the same statement as the session (a CTE). P4: the phone needs its cookie, a header: 0 B of body. So: two statements, the hash's time, 0 B of body; to sign out, one statement (the row deleted) and 0 B.",
+    "code-asked": "For any design. P1: whether a code is one of his is a read: one statement, which can give the name too (a join). P2: a code that is not is known only outside: one request, no statement more. P3: the phone lacks the answer's kind, the name and the brand or the id: some tens of characters. So: one statement, at most one outside request, one line back."
+  },
+  "runs": {
+    "2026-12-22": "`node scripts/floors/run.mjs` (W-185), code 5ba4dd59, `next build` and `next start` on an Intel i5-14600K, node v26.15.1, PGlite on the disk, no network in any number. His data of 20 Dec, 20 migrations applied, ANALYZEd, the clock at 20 Dec 21:00. The app started new for each item; one call not counted, then 7: the median of the ms, of the statements (every one that reached the database: BEGIN and COMMIT too, and the check of what the server keeps) and of the bytes, uncompressed. An action is called as the app's script calls it from the page it is pressed on, that page just loaded; its effect seen in the tables, all put back before the next. An outside service is a local stand-in. The server's database was opened by a page first; opened by a route first (`--first route`) a page and an action's answer read again everything (the report of W-185, job L5). Raw: `LIFEOS/review/2026-12-22/l5/raw/full/`."
   },
   "rows": {
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectCreate": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "18 statements (8 write, 2 BEGIN and COMMIT) · 137 ms · 13,6 KB back — a new ciclo, then its steps' page (/oggi/ciclo/nuovo)",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "8 write statements (catalog_values ×6, catalog_items, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 5 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (13,6 KB): no part of it is a list the phone can say it holds"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectEdit": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "9 statements (3 write, 2 BEGIN and COMMIT) · 233 ms · 23,2 KB back with the page's lists held, 394 with none — a cibo's kcal per 100 g (/cibo/elenco)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 write statements (catalog_values ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 23,2 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectMerge": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "32 statements (17 write, 2 BEGIN and COMMIT) · 325 ms · 24,9 KB back with the page's lists held, 391,3 with none — a cibo into another (/cibo/elenco)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "17 write statements (catalog_values ×4, entry_lines ×3, catalog_items ×3, catalog_parts ×2, price_observations, entries, entry_values, cycle_step_items, changes) to one CTE, the 2 BEGIN and COMMIT with them; 5 reads before or between the writes folded into it; 6 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 24,9 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectMergePreview": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "7 statements · 11 ms · 0,3 KB back — two cibi, what would move (/cibo/elenco)",
+      "bound": "box-open",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "7 statements to one: the two foods, their children and what names them, in one select"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectRename": {
       "state": "open",
@@ -33,19 +59,39 @@
       "next": "its time not measured; the Elenco's header and filter (the line's 9,7 KB)"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectUndo": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "9 statements (2 write, 2 BEGIN and COMMIT) · 304 ms · 23,6 KB back with the page's lists held, 391,8 with none — a cibo's archiving undone (/cibo/elenco)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (catalog_items, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 23,6 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectVerb": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "13 statements (2 write, 2 BEGIN and COMMIT) · 339 ms · 21,9 KB back with the page's lists held, 389,6 with none — a cibo no meal holds, archived (/cibo/elenco)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (catalog_items, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 5 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 21,9 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/block-actions.ts#saveBlockWhat": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "10 statements (3 write, 2 BEGIN and COMMIT) · 129 ms · 17,4 KB back — a blocco's «che cosa» (/oggi/blocco/[id]/componi)",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 write statements (catalog_parts ×2, catalog_values) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (17,4 KB): no part of it is a list the phone can say it holds"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/cycle-actions.ts#saveCycleSteps": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "27 statements (8 write, 2 BEGIN and COMMIT) · 145 ms · 32 KB back — a ciclo's steps and one more (/oggi/ciclo/[id]/componi)",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "8 write statements (cycle_steps ×7, cycle_step_items) to one CTE, the 2 BEGIN and COMMIT with them; 11 reads before or between the writes folded into it; 4 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (32 KB): no part of it is a list the phone can say it holds"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/exercise-actions.ts#saveExercise": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "14 statements (3 write, 2 BEGIN and COMMIT) · 146 ms · 20,3 KB back — a new esercizio (/corpo/esercizio/nuovo)",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 write statements (catalog_items, catalog_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 6 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (20,3 KB): no part of it is a list the phone can say it holds"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/exercise-view.ts#exerciseView": {
       "state": "open",
@@ -55,55 +101,123 @@
       "next": "the ms above one read, not split yet (W-185 row 3)"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#addBrand": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "13 statements (2 write, 2 BEGIN and COMMIT) · 312 ms · 24 KB back with the page's lists held, 392,1 with none — a brand from his most used (/cibo/elenco)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (catalog_items, changes) to one CTE, the 2 BEGIN and COMMIT with them; 3 reads before or between the writes folded into it; 4 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 24 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#addBrandFromCode": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "24 statements (6 write, 4 BEGIN and COMMIT) · 338 ms · 24,5 KB back with the page's lists held, 394,4 with none · 1 outside request (a local stand-in) — a code's brand on a cibo; the stand-in answers (/cibo/elenco)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "6 write statements (catalog_items ×2, catalog_values ×2, changes ×2) to one CTE, the 4 BEGIN and COMMIT with them; 5 reads before or between the writes folded into it; 7 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 24,5 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#addPack": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "12 statements (3 write, 2 BEGIN and COMMIT) · 234 ms · 23,8 KB back with the page's lists held, 391,8 with none — a pack of a brand (/cibo/elenco)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 write statements (catalog_items, catalog_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 3 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 23,8 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#barcodeLookup": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "4 statements · 7,1 ms · 0,2 KB back — a code one of his cibi has (/cibo/elenco); 1 statement · 4,4 ms · 0,1 KB back · 1 outside request (a local stand-in) — a code no cibo of his has: the stand-in answers (/cibo/elenco)",
+      "bound": "code-asked",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "his own code: 2 statements to one, the name joined to the code's row (`readFoodByBarcode`, then `readFoodName`)"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#binBack": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "8 statements (2 write, 2 BEGIN and COMMIT) · 221 ms · 24,1 KB back with the page's lists held, 391,8 with none — a pack's bin undone (/cibo/elenco)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (catalog_items, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 24,1 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#binBrand": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "16 statements (2 write, 2 BEGIN and COMMIT) · 314 ms · 25,2 KB back with the page's lists held, 392,9 with none — a brand and its packs (/cibo/elenco)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (catalog_items, changes) to one CTE, the 2 BEGIN and COMMIT with them; 3 reads before or between the writes folded into it; 7 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 25,2 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#binPack": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "11 statements (2 write, 2 BEGIN and COMMIT) · 229 ms · 25,1 KB back with the page's lists held, 392,7 with none — a pack (/cibo/elenco)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (catalog_items, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 3 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 25,1 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#bought": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "15 statements (3 write, 2 BEGIN and COMMIT) · 182 ms · 34,8 KB back — a purchase of a cibo (/cibo/cibo/[id])",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 write statements (entries, entry_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 6 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 3 statements more); the page it lands on goes whole (34,8 KB): no part of it is a list the phone can say it holds"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#counted": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "15 statements (3 write, 2 BEGIN and COMMIT) · 180 ms · 34,8 KB back — what is left of a cibo (/cibo/cibo/[id])",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 write statements (entries, entry_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 6 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 3 statements more); the page it lands on goes whole (34,8 KB): no part of it is a list the phone can say it holds"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#estimateSet": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "11 statements (3 write, 2 BEGIN and COMMIT) · 252 ms · 18,5 KB back with the page's lists held, 391,9 with none — a cibo's calcium per 100 g (/cibo/elenco)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 write statements (catalog_values ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 18,5 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#newFood": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "12 statements (3 write, 2 BEGIN and COMMIT) · 304 ms · 21,1 KB back with the page's lists held, 392,2 with none — a cibo of only its name (/cibo/elenco)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 write statements (catalog_items, catalog_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 4 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 21,1 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#newFoodFromCode": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "29 statements (8 write, 6 BEGIN and COMMIT) · 333 ms · 21,9 KB back with the page's lists held, 393 with none · 1 outside request (a local stand-in) — a code's cibo, brand and pack; the stand-in answers (/cibo/elenco)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "8 write statements (catalog_items ×3, changes ×3, catalog_values ×2) to one CTE, the 6 BEGIN and COMMIT with them; 6 reads before or between the writes folded into it; 7 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 21,9 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#offerFromCode": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "39 statements (6 write, 2 BEGIN and COMMIT) · 97 ms · 20,8 KB back · 1 outside request (a local stand-in) — a code's brand previewed on a cibo, written and rolled back; the stand-in answers (/cibo/elenco)",
+      "bound": "code-asked",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "the offer writes the brand and rolls it back to draw it (6 write statements, 6 BEGIN, SAVEPOINT or ROLLBACK): the box computed from the answer, nothing written; then one read of the cibo"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#packPrice": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "13 statements (3 write, 2 BEGIN and COMMIT) · 225 ms · 23,9 KB back with the page's lists held, 391,8 with none — a pack's price today (/cibo/elenco)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 write statements (price_observations ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 4 reads before or between the writes folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 23,9 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#saveFood": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "32 statements (8 write, 6 BEGIN and COMMIT) · 223 ms · 28 KB back — a new cibo, its label typed (/cibo/cibo/nuovo)",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "8 write statements (catalog_items ×3, changes ×3, catalog_values ×2) to one CTE, the 6 BEGIN and COMMIT with them; 6 reads before or between the writes folded into it; 10 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (28 KB): no part of it is a list the phone can say it holds"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#saveProduct": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "26 statements (6 write, 4 BEGIN and COMMIT) · 223 ms · 34,6 KB back — a new brand of a cibo, its label typed (/cibo/prodotto/nuovo?di=)",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "6 write statements (catalog_items ×2, catalog_values ×2, changes ×2) to one CTE, the 4 BEGIN and COMMIT with them; 5 reads before or between the writes folded into it; 9 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (34,6 KB): no part of it is a list the phone can say it holds"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#setPack": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "10 statements (4 write, 2 BEGIN and COMMIT) · 229 ms · 23,7 KB back with the page's lists held, 391,8 with none — a pack's size (/cibo/elenco)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "4 write statements (catalog_values ×2, catalog_items, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 23,7 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-view.ts#foodView": {
       "state": "open",
@@ -113,49 +227,109 @@
       "next": "the ms above one read, not split yet (W-185 row 3)"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#kinAddChild": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "15 statements (3 write, 2 BEGIN and COMMIT) · 257 ms · 67,9 KB back with the page's lists held, 685,5 with none — a child of a pasto (/cibo/elenco?vista=pasti)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 write statements (catalog_items, catalog_parts, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 6 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 67,9 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#kinAddParent": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "11 statements (2 write, 2 BEGIN and COMMIT) · 249 ms · 83,2 KB back with the page's lists held, 688,2 with none — a pasto added inside another (/cibo/elenco?vista=pasti)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (catalog_parts, changes) to one CTE, the 2 BEGIN and COMMIT with them; 4 reads before or between the writes folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 83,2 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#kinDetach": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "12 statements (3 write, 2 BEGIN and COMMIT) · 259 ms · 67,9 KB back with the page's lists held, 685,7 with none — a parent let go (/cibo/elenco?vista=pasti)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 write statements (catalog_parts ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 4 reads before or between the writes folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 67,9 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#kinLinkNear": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "13 statements (3 write, 2 BEGIN and COMMIT) · 280 ms · 70,9 KB back with the page's lists held, 677,3 with none — the parent offered, linked (/cibo/elenco?vista=pasti)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 write statements (catalog_parts ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 5 reads before or between the writes folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 70,9 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#kinStep": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "7 statements (2 write, 2 BEGIN and COMMIT) · 243 ms · 67,9 KB back with the page's lists held, 685,5 with none — a child's «× k» (/cibo/elenco?vista=pasti)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (catalog_parts, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 67,9 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFood": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "13 statements (3 write, 2 BEGIN and COMMIT) · 244 ms · 59 KB back with the page's lists held, 652,5 with none — a pasto's food, its grams (/cibo/elenco?vista=pasti)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 write statements (catalog_parts ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 5 reads before or between the writes folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 59 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFoodBrand": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "15 statements (3 write, 2 BEGIN and COMMIT) · 261 ms · 98,1 KB back with the page's lists held, 653,1 with none — a pasto's food on one of its brands (/cibo/elenco?vista=pasti)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 write statements (catalog_parts ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 6 reads before or between the writes folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 98,1 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFoodPreps": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "20 statements (3 write, 2 BEGIN and COMMIT) · 265 ms · 74,2 KB back with the page's lists held, 652,5 with none — a pasto's food as he eats it (/cibo/elenco?vista=pasti)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 write statements (catalog_parts ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 11 reads before or between the writes folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 74,2 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#newMeal": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "35 statements (5 write, 4 BEGIN and COMMIT) · 296 ms · 27,3 KB back with the page's lists held, 655,7 with none — a pasto of one food (/cibo/elenco?vista=pasti)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "5 write statements (changes ×2, catalog_parts ×2, catalog_items) to one CTE, the 4 BEGIN and COMMIT with them; 20 reads before or between the writes folded into it; 4 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 27,3 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/line-foods.ts#lineFoods": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "35 statements · 83 ms · 268 KB back — the foods a line can take (/cibo/elenco?vista=pasti)",
+      "bound": "box-open",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "35 statements to one, and only what the picker draws of each cibo: 268 KB for the whole list at each opening; the phone holds the Elenco's rows already when it comes from there"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/meal-preps.ts#mealPreps": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "21 statements · 78 ms · 19,9 KB back with the page's lists held, 26,2 with none — a pasto's foods, how they can be eaten (/cibo/elenco?vista=pasti)",
+      "bound": "box-open",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "21 statements to one: only the foods of this pasto need their preps, the reader makes the whole meal first"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/recipe-actions.ts#createSaved": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "25 statements (3 write, 2 BEGIN and COMMIT) · 179 ms · 22,2 KB back — a new pasto of three foods (/cibo/pasto/nuovo)",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 write statements (catalog_items, catalog_parts, changes) to one CTE, the 2 BEGIN and COMMIT with them; 11 reads before or between the writes folded into it; 7 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (22,2 KB): no part of it is a list the phone can say it holds"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/recipe-actions.ts#logRecipeNow": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "34 statements (4 write, 2 BEGIN and COMMIT) · 366 ms · 731,6 KB back, 194 when the page it lands on was held too · 2 outside requests (a local stand-in) — a pasto logged now (/cibo/pasto/[id])",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "the call says only what the page it is pressed on holds: with the landing page's lists said too, 731,6 → 194 KB; 4 write statements (entries, entry_lines, entry_line_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 16 reads before or between the writes folded into it; 8 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/recipe-actions.ts#replaceSaved": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "22 statements (5 write, 2 BEGIN and COMMIT) · 174 ms · 23,5 KB back — a pasto's foods, one more gram each (/cibo/pasto/[id]/componi)",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "5 write statements (catalog_parts ×2, catalog_items, catalog_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 10 reads before or between the writes folded into it; 3 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (23,5 KB): no part of it is a list the phone can say it holds"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/routine-actions.ts#saveRoutine": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "19 statements (5 write, 4 BEGIN and COMMIT) · 140 ms · 33,1 KB back — a scheda's exercises, two of them swapped (/corpo/scheda/[id]/componi)",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "5 write statements (changes ×2, catalog_parts ×2, catalog_items) to one CTE, the 4 BEGIN and COMMIT with them; 5 reads before or between the writes folded into it; 3 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (33,1 KB): no part of it is a list the phone can say it holds"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/routine-view.ts#routineView": {
       "state": "open",
@@ -165,43 +339,95 @@
       "next": "the ms above one read, not split yet (W-185 row 3)"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/tracker-actions.ts#createTracker": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "10 statements (2 write, 2 BEGIN and COMMIT) · 133 ms · 13 KB back — a new tracker of one field (/oggi/tracker/nuovo)",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (kinds, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 3 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (13 KB): no part of it is a list the phone can say it holds"
     },
     "action:shells/web/src/app/(app)/[area]/elenco/doppioni/actions.ts#asBrand": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "35 statements (20 write, 2 BEGIN and COMMIT) · 205 ms · 11,7 KB back — a cibo made a brand of another (/cibo/elenco/doppioni)",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "20 write statements (catalog_values ×5, entry_lines ×4, catalog_parts ×3, catalog_items ×3, price_observations, entries, entry_values, cycle_step_items, changes) to one CTE, the 2 BEGIN and COMMIT with them; 7 reads before or between the writes folded into it; 4 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (11,7 KB): no part of it is a list the phone can say it holds"
     },
     "action:shells/web/src/app/(app)/[area]/elenco/doppioni/actions.ts#asOne": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "28 statements (17 write, 2 BEGIN and COMMIT) · 195 ms · 11,7 KB back — two cibi made one (/cibo/elenco/doppioni)",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "17 write statements (catalog_values ×4, entry_lines ×3, catalog_items ×3, catalog_parts ×2, price_observations, entries, entry_values, cycle_step_items, changes) to one CTE, the 2 BEGIN and COMMIT with them; 3 reads before or between the writes folded into it; 4 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (11,7 KB): no part of it is a list the phone can say it holds"
     },
     "action:shells/web/src/app/(app)/[area]/elenco/doppioni/actions.ts#notTwins": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "8 statements (2 write, 2 BEGIN and COMMIT) · 146 ms · 11,7 KB back — two cibi said different (/cibo/elenco/doppioni)",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (settings, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (11,7 KB): no part of it is a list the phone can say it holds"
     },
     "action:shells/web/src/app/(app)/[area]/percorso/nuovo/actions.ts#saveRoute": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "10 statements (3 write, 2 BEGIN and COMMIT) · 131 ms · 20,1 KB back — a new percorso (/corpo/percorso/nuovo)",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 write statements (catalog_items, catalog_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 3 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (20,1 KB): no part of it is a list the phone can say it holds"
     },
     "action:shells/web/src/app/(app)/aggiungi/assunzione/actions.ts#logIntakeAndBack": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "33 statements (4 write, 2 BEGIN and COMMIT) · 360 ms · 707 KB back, 50,8 when the page it lands on was held too · 2 outside requests (a local stand-in) — an assunzione logged from its page, then the day (/aggiungi/assunzione)",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "the call says only what the page it is pressed on holds: with the landing page's lists said too, 707 → 50,8 KB; 4 write statements (entries, entry_lines, entry_line_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 14 reads before or between the writes folded into it; 11 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
     },
     "action:shells/web/src/app/(app)/aggiungi/assunzione/actions.ts#newIntake": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "16 statements (6 write, 4 BEGIN and COMMIT) · 166 ms · 24,5 KB back — a new assunzione (/aggiungi/assunzione/nuova)",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "6 write statements (catalog_values ×3, changes ×2, catalog_items) to one CTE, the 4 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (24,5 KB): no part of it is a list the phone can say it holds"
     },
     "action:shells/web/src/app/(app)/aggiungi/assunzione/actions.ts#waterAndBack": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "15 statements (3 write, 2 BEGIN and COMMIT) · 238 ms · 701,2 KB back, 38,4 when the page it lands on was held too · 2 outside requests (a local stand-in) — 250 ml from the assunzioni's page, then the day (/aggiungi/assunzione)",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "the call says only what the page it is pressed on holds: with the landing page's lists said too, 701,2 → 38,4 KB; 3 write statements (entries, entry_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 4 reads before or between the writes folded into it; 4 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
     },
     "action:shells/web/src/app/(app)/aggiungi/pasto/actions.ts#saveMeal": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "32 statements (5 write, 2 BEGIN and COMMIT) · 346 ms · 723 KB back, 119,9 when the page it lands on was held too · 2 outside requests (a local stand-in) — a pasto of three foods today (/aggiungi/pasto)",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "the call says only what the page it is pressed on holds: with the landing page's lists said too, 723 → 119,9 KB; 5 write statements (entries, entry_values, entry_lines, entry_line_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 12 reads before or between the writes folded into it; 11 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
     },
     "action:shells/web/src/app/(app)/aggiungi/spesa/actions.ts#changeMovement": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "11 statements (3 write, 2 BEGIN and COMMIT) · 277 ms · 773,6 KB back, 27,1 when the page it lands on was held too · 2 outside requests (a local stand-in) — a spesa's amount (/voce/[id])",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "the call says only what the page it is pressed on holds: with the landing page's lists said too, 773,6 → 27,1 KB; 3 write statements (entries, money_movements, changes) to one CTE, the 2 BEGIN and COMMIT with them; 3 reads before or between the writes folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
     },
     "action:shells/web/src/app/(app)/aggiungi/spesa/actions.ts#removeMovement": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "7 statements (3 write, 2 BEGIN and COMMIT) · 227 ms · 773,1 KB back, 26,3 when the page it lands on was held too · 2 outside requests (a local stand-in) — a spesa deleted (/voce/[id])",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "the call says only what the page it is pressed on holds: with the landing page's lists said too, 773,1 → 26,3 KB; 3 write statements (entries ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them"
     },
     "action:shells/web/src/app/(app)/aggiungi/spesa/actions.ts#saveMovement": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "14 statements (3 write, 2 BEGIN and COMMIT) · 239 ms · 701,5 KB back, 25,1 when the page it lands on was held too · 2 outside requests (a local stand-in) — a spesa today (/aggiungi/spesa)",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "the call says only what the page it is pressed on holds: with the landing page's lists said too, 701,5 → 25,1 KB; 3 write statements (entries, money_movements, changes) to one CTE, the 2 BEGIN and COMMIT with them; 3 reads before or between the writes folded into it; 4 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#addLine": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "25 statements (3 write, 2 BEGIN and COMMIT) · 292 ms · 106,6 KB back with the page's lists held, 703,8 with none · 2 outside requests (a local stand-in) — a cibo added to today's fullest pasto (/oggi)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 write statements (entry_lines, entry_line_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 11 reads before or between the writes folded into it; 3 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 106,6 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#addWater": {
       "state": "open",
@@ -226,16 +452,32 @@
       "next": "the answer's KB and ms on a production build (W-185's `acts.py`): the whole layout is computed again, not only the pieces reading the closed day (tap-changed P2)"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#entryBand": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "3 statements · 6,2 ms · 0,3 KB back — the usual hours of a pasto (/oggi)",
+      "bound": "box-open",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 statements to one: the entry, its lines and their values in one select"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#logIntake": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "34 statements (4 write, 2 BEGIN and COMMIT) · 348 ms · 48 KB back with the page's lists held, 704,2 with none · 2 outside requests (a local stand-in) — an assunzione logged today (/oggi)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "4 write statements (entries, entry_lines, entry_line_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 14 reads before or between the writes folded into it; 12 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 48 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#logNow": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "27 statements (4 write, 2 BEGIN and COMMIT) · 272 ms · 62,2 KB back with the page's lists held, 671,3 with none — a saved pasto logged now (/cibo/elenco?vista=pasti)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "4 write statements (entries, entry_lines, entry_line_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 16 reads before or between the writes folded into it; 3 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 62,2 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#logPick": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "34 statements (4 write, 2 BEGIN and COMMIT) · 338 ms · 149 KB back with the page's lists held, 753,2 with none · 2 outside requests (a local stand-in) — a saved pasto logged today at an hour (/oggi)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "4 write statements (entries, entry_lines, entry_line_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 15 reads before or between the writes folded into it; 11 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 149 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#logSteps": {
       "state": "open",
@@ -245,46 +487,102 @@
       "next": "change 2026-12-13-send-changed tasks 2–5 (DT-62)"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#makeEstimate": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "18 statements (4 write, 2 BEGIN and COMMIT) · 245 ms · 28,7 KB back with the page's lists held, 703,7 with none · 2 outside requests (a local stand-in) — a stima of only its name, today (/oggi)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "4 write statements (entries, entry_values, entry_lines, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 8 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 28,7 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#recomputeTargets": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "16 statements (3 write, 2 BEGIN and COMMIT) · 242 ms · 485,8 KB back with the page's lists held, 701,1 with none · 2 outside requests (a local stand-in) — the week's targets made again: no caller in the app (/oggi)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "0 callers in the app (counted 22 Dec, `shells/web/src`), still an address the build answers: delete it; else 3 write statements (decisions ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 7 reads before or between the writes folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 485,8 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#removeEntry": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "14 statements (3 write, 2 BEGIN and COMMIT) · 236 ms · 94,8 KB back with the page's lists held, 677 with none · 2 outside requests (a local stand-in) — a pasto of today deleted (/oggi)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 write statements (entries ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 6 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 94,8 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#removeLine": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "13 statements (3 write, 2 BEGIN and COMMIT) · 245 ms · 107 KB back with the page's lists held, 700,5 with none · 2 outside requests (a local stand-in) — a riga of today taken out (/oggi)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 write statements (entry_line_values, entry_lines, changes) to one CTE, the 2 BEGIN and COMMIT with them; 3 reads before or between the writes folded into it; 3 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 107 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#removePlanned": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "8 statements (3 write, 2 BEGIN and COMMIT) · 220 ms · 18,9 KB back with the page's lists held, 261 with none · 2 outside requests (a local stand-in) — a planned pasto deleted (/oggi/[tomorrow])",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 write statements (entries ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 18,9 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#revertChange": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "133 statements (57 write, 2 BEGIN and COMMIT) · 272 ms · 107,5 KB back with the page's lists held, 701,1 with none · 2 outside requests (a local stand-in) — a pasto's logging undone (/oggi)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "an undo reads and writes back row by row (each line's values one by one: 89 to 269 statements over 7 undos, by the pasto's rows): one CTE for all, its BEGIN and COMMIT with it; the 107,5 KB back are whole lists' pieces, not the changed pasto's"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#saveDockPins": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "7 statements (2 write, 2 BEGIN and COMMIT) · 176 ms · 24,6 KB back with the page's lists held, 701,2 with none · 2 outside requests (a local stand-in) — the dock's things and step (/oggi)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (settings, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 24,6 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#saveEntryChoice": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "11 statements (3 write, 2 BEGIN and COMMIT) · 212 ms · 30,2 KB back with the page's lists held, 701,8 with none · 2 outside requests (a local stand-in) — a weigh-in's «a digiuno» (/oggi)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 write statements (entry_values ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 30,2 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#saveEntryNote": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "8 statements (2 write, 2 BEGIN and COMMIT) · 214 ms · 50,3 KB back with the page's lists held, 702,4 with none · 2 outside requests (a local stand-in) — a pasto's note (/oggi)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (entries, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 50,3 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#saveEntryNum": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "13 statements (3 write, 2 BEGIN and COMMIT) · 231 ms · 117,8 KB back with the page's lists held, 701,6 with none · 2 outside requests (a local stand-in) — today's weight (/oggi)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 write statements (entry_values ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 4 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 117,8 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#saveToLibrary": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "24 statements (5 write, 2 BEGIN and COMMIT) · 473 ms · 42,8 KB back with the page's lists held, 718,7 with none · 2 outside requests (a local stand-in) — a pasto's foods as a saved pasto (/oggi/[day])",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "5 write statements (catalog_parts ×2, catalog_items, entries, changes) to one CTE, the 2 BEGIN and COMMIT with them; 7 reads before or between the writes folded into it; 7 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 3 statements more); the 42,8 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#setDrinkMl": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "12 statements (3 write, 2 BEGIN and COMMIT) · 220 ms · 38,3 KB back with the page's lists held, 701,1 with none · 2 outside requests (a local stand-in) — a water's ml (/oggi)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 write statements (entry_values ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 3 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 38,3 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#setEnd": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "10 statements (2 write, 2 BEGIN and COMMIT) · 225 ms · 158,9 KB back with the page's lists held, 702,6 with none · 2 outside requests (a local stand-in) — a sleep's end (/oggi)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (entries, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 158,9 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#setLineBrand": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "21 statements (4 write, 2 BEGIN and COMMIT) · 249 ms · 108,7 KB back with the page's lists held, 705,9 with none · 2 outside requests (a local stand-in) — a riga on one of its cibo's brands (/oggi)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "4 write statements (entry_line_values ×2, entry_lines, changes) to one CTE, the 2 BEGIN and COMMIT with them; 9 reads before or between the writes folded into it; 4 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 108,7 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#setLineQuantity": {
       "state": "open",
@@ -294,7 +592,11 @@
       "next": "change 2026-12-13-send-changed tasks 2–5 (DT-62)"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#setServings": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "11 statements (3 write, 2 BEGIN and COMMIT) · 229 ms · 95,5 KB back with the page's lists held, 701,7 with none · 2 outside requests (a local stand-in) — a pasto's servings (/oggi)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 write statements (entry_values ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 95,5 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#setTime": {
       "state": "open",
@@ -304,28 +606,60 @@
       "next": "change 2026-12-13-send-changed tasks 2–5 (DT-62)"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#swapTime": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "15 statements (3 write, 2 BEGIN and COMMIT) · 263 ms · 64,7 KB back with the page's lists held, 736,4 with none · 2 outside requests (a local stand-in) — a confirmed pasto put on its planned hour (/oggi)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 write statements (entry_values, entries, changes) to one CTE, the 2 BEGIN and COMMIT with them; 3 reads before or between the writes folded into it; 5 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 64,7 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/plan-actions.ts#chooseStep": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "6 statements (1 write) · 126 ms · 28,9 KB back — another step of a ciclo for today (/oggi/ciclo/[id])",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 reads before the write folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page goes back whole (28,9 KB): it has no list the phone can say it holds (ADR-0066); its write is outside the door (known: patterns.md, front-uniform)"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/plan-actions.ts#moveStep": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "7 statements (1 write) · 132 ms · 28,9 KB back — today's step at another hour (/oggi/ciclo/[id])",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 reads before the write folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page goes back whole (28,9 KB): it has no list the phone can say it holds (ADR-0066); its write is outside the door (known: patterns.md, front-uniform)"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/plan-actions.ts#skipStep": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "5 statements (1 write) · 126 ms · 28,9 KB back — today's step of a ciclo skipped (/oggi/ciclo/[id])",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "1 read before the write folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page goes back whole (28,9 KB): it has no list the phone can say it holds (ADR-0066); its write is outside the door (known: patterns.md, front-uniform)"
     },
     "action:shells/web/src/app/(app)/oggi/andamento/come-valutiamo/actions.ts#resetWeights": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "7 statements (2 write, 2 BEGIN and COMMIT) · 140 ms · 33,6 KB back — a model's weights back to the standard (/oggi/andamento/come-valutiamo?modello=sleep)",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (settings, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (33,6 KB): no part of it is a list the phone can say it holds"
     },
     "action:shells/web/src/app/(app)/oggi/andamento/come-valutiamo/actions.ts#saveWeightsForm": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "8 statements (2 write, 2 BEGIN and COMMIT) · 148 ms · 33,5 KB back — a model's weights (/oggi/andamento/come-valutiamo?modello=sleep)",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (settings, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (33,5 KB): no part of it is a list the phone can say it holds"
     },
     "action:shells/web/src/app/(app)/oggi/andamento/obiettivi/nuovo/actions.ts#saveGoal": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "8 statements (2 write, 2 BEGIN and COMMIT) · 131 ms · 28 KB back — a new goal of steps (/oggi/andamento/obiettivi/nuovo)",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (goals, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (28 KB): no part of it is a list the phone can say it holds"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#addGymExercise": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "16 statements (3 write, 2 BEGIN and COMMIT) · 247 ms · 17,8 KB back with the page's lists held, 118,2 with none — an esercizio more (/corpo/sessione/[id], a session just started)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 write statements (entries, entry_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 4 reads before or between the writes folded into it; 5 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 17,8 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#changeGymSet": {
       "state": "open",
@@ -336,76 +670,172 @@
       "since": "DT-62 task 3 (the frame) 153 → 107 KB, task 4 (the four lists held) 107,1 → 19,7 KB, 13 Dec: `LIFEOS/review/2026-12-13/speed/t4/heldcap.py`, a production build, local Postgres, the request as the app's script makes it"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#changeGymSide": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "9 statements (2 write, 2 BEGIN and COMMIT) · 188 ms · 18,5 KB back with the page's lists held, 113,7 with none — one side's reps of a set done a side at a time (/corpo/sessione/[id], a session just started)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (training_sets, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 18,5 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#dropGymExercise": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "9 statements (2 write, 2 BEGIN and COMMIT) · 236 ms · 35,3 KB back with the page's lists held, 109,4 with none — an esercizio taken out (/corpo/sessione/[id], a session just started)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (entries, changes) to one CTE, the 2 BEGIN and COMMIT with them; 3 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 35,3 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#finishGym": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "23 statements (5 write, 2 BEGIN and COMMIT) · 471 ms · 736,7 KB back, 541,3 when the page it lands on was held too · 2 outside requests (a local stand-in) — the session ended (/corpo/sessione/[id], one set done)",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "the call says only what the page it is pressed on holds: with the landing page's lists said too, 736,7 → 541,3 KB; 5 write statements (entries ×3, entry_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 13 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#readinessGym": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "8 statements (2 write, 2 BEGIN and COMMIT) · 191 ms · 14,1 KB back with the page's lists held, 113,4 with none — «come stai» of the session (/corpo/sessione/[id], a session just started)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (entry_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 14,1 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#removeGym": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "8 statements (3 write, 2 BEGIN and COMMIT) · 205 ms · 701,1 KB back, 500,7 when the page it lands on was held too · 2 outside requests (a local stand-in) — a session deleted (/corpo/sessione/[id])",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "the call says only what the page it is pressed on holds: with the landing page's lists said too, 701,1 → 500,7 KB; 3 write statements (entries ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#reopenGym": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "14 statements (4 write, 2 BEGIN and COMMIT) · 305 ms · 34,3 KB back with the page's lists held, 113,5 with none — a session of the past opened again (/corpo/sessione/[id])",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "4 write statements (entries ×2, entry_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 5 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 3 statements more); the page it lands on goes whole (34,3 KB): no part of it is a list the phone can say it holds"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#restGym": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "8 statements (2 write, 2 BEGIN and COMMIT) · 195 ms · 16,2 KB back with the page's lists held, 114,9 with none — an esercizio's pausa (/corpo/sessione/[id], a session just started)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (catalog_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 16,2 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#saveRoutineGym": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "11 statements (3 write, 2 BEGIN and COMMIT) · 224 ms · 14,1 KB back with the page's lists held, 109,4 with none — the session's exercises kept as the scheda (/corpo/sessione/[id], one taken out before)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "3 write statements (catalog_parts ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 3 reads before or between the writes folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 14,1 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#setsGym": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "8 statements (2 write, 2 BEGIN and COMMIT) · 187 ms · 17,8 KB back with the page's lists held, 114,6 with none — an esercizio's sets (/corpo/sessione/[id], a session just started)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (entry_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 17,8 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#setupGym": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "8 statements (2 write, 2 BEGIN and COMMIT) · 190 ms · 16,2 KB back with the page's lists held, 114,9 with none — an esercizio's setup (/corpo/sessione/[id], a session just started)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (catalog_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 16,2 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#skipGymExercise": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "9 statements (2 write, 2 BEGIN and COMMIT) · 193 ms · 17,5 KB back with the page's lists held, 113,6 with none — an esercizio skipped (/corpo/sessione/[id], a session just started)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (entries, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 17,5 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#startGym": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "33 statements (20 write, 2 BEGIN and COMMIT) · 221 ms · 114,9 KB back — his longest scheda started (/palestra)",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "each exercise's entry and values written one by one: one insert of all; 20 write statements (entries ×10, entry_values ×9, changes) to one CTE, the 2 BEGIN and COMMIT with them; 6 reads before or between the writes folded into it; 3 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (114,9 KB): no part of it is a list the phone can say it holds"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#startThing": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "33 statements (20 write, 2 BEGIN and COMMIT) · 219 ms · 114,9 KB back — a scheda started from the add (/oggi)",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "each exercise's entry and values written one by one: one insert of all; 20 write statements (entries ×10, entry_values ×9, changes) to one CTE, the 2 BEGIN and COMMIT with them; 6 reads before or between the writes folded into it; 3 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (114,9 KB): no part of it is a list the phone can say it holds"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#swapGym": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "14 statements (2 write, 2 BEGIN and COMMIT) · 235 ms · 29,9 KB back with the page's lists held, 112,8 with none — an esercizio for another (/corpo/sessione/[id], a session just started)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (entries, changes) to one CTE, the 2 BEGIN and COMMIT with them; 3 reads before or between the writes folded into it; 5 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 29,9 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#tickSet": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "10 statements (2 write, 2 BEGIN and COMMIT) · 199 ms · 24,6 KB back with the page's lists held, 113,6 with none — a set done (/corpo/sessione/[id], a session just started)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (training_sets, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 24,6 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#untickSet": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "9 statements (2 write, 2 BEGIN and COMMIT) · 190 ms · 25,3 KB back with the page's lists held, 114,9 with none — a set taken back (/corpo/sessione/[id], a session just started)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (training_sets, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 25,3 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/profilo/actions.ts#savePlaceForm": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "9 statements (2 write, 2 BEGIN and COMMIT) · 135 ms · 40,6 KB back · 1 outside request (a local stand-in) — his city; the stand-in answers (/profilo)",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (settings, changes) to one CTE, the 2 BEGIN and COMMIT with them; 3 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page it lands on goes whole (40,6 KB): no part of it is a list the phone can say it holds"
     },
     "action:shells/web/src/app/(app)/profilo/actions.ts#saveRackForm": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "9 statements (2 write, 2 BEGIN and COMMIT) · 131 ms · 40,5 KB back — his dumbbells (/profilo)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (settings, changes) to one CTE, the 2 BEGIN and COMMIT with them; 3 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page goes back whole (40,5 KB): it has no list the phone can say it holds (ADR-0066)"
     },
     "action:shells/web/src/app/(app)/profilo/actions.ts#saveSettingsForm": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "13 statements (4 write, 4 BEGIN and COMMIT) · 135 ms · 40,6 KB back — his body and day (/profilo)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "4 write statements (settings ×2, changes ×2) to one CTE, the 4 BEGIN and COMMIT with them; 3 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page goes back whole (40,6 KB): it has no list the phone can say it holds (ADR-0066)"
     },
     "action:shells/web/src/app/(app)/profilo/actions.ts#saveUseRuleForm": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "9 statements (2 write, 2 BEGIN and COMMIT) · 134 ms · 40,6 KB back — his numbers of «preferito» (/profilo)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (settings, changes) to one CTE, the 2 BEGIN and COMMIT with them; 3 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page goes back whole (40,6 KB): it has no list the phone can say it holds (ADR-0066)"
     },
     "action:shells/web/src/app/(app)/profilo/cestino/actions.ts#restoreFromTrash": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "8 statements (2 write, 2 BEGIN and COMMIT) · 124 ms · 33 KB back — a pasto taken back (/profilo/cestino)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "2 write statements (entries, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page goes back whole (33 KB): it has no list the phone can say it holds (ADR-0066)"
     },
     "action:shells/web/src/app/(app)/voce/[id]/actions.ts#updateMeal": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "31 statements (8 write, 2 BEGIN and COMMIT) · 312 ms · 700,9 KB back, 94,5 when the page it lands on was held too · 2 outside requests (a local stand-in) — a pasto's grams in its form (/voce/[id])",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "the call says only what the page it is pressed on holds: with the landing page's lists said too, 700,9 → 94,5 KB; 8 write statements (entry_values ×2, entry_line_values ×2, entry_lines ×2, entries, changes) to one CTE, the 2 BEGIN and COMMIT with them; 14 reads before or between the writes folded into it; 5 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
     },
     "action:shells/web/src/app/(app)/voce/[id]/actions.ts#updateSheet": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "21 statements (4 write, 2 BEGIN and COMMIT) · 248 ms · 700,9 KB back, 117,1 when the page it lands on was held too · 2 outside requests (a local stand-in) — a weigh-in's form (/voce/[id])",
+      "bound": "save-and-move",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "the call says only what the page it is pressed on holds: with the landing page's lists said too, 700,9 → 117,1 KB; 4 write statements (entry_values ×2, entries, changes) to one CTE, the 2 BEGIN and COMMIT with them; 9 reads before or between the writes folded into it; 4 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
     },
     "page:/": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "0 statements · 1,1 ms · 7,7 KB — / (a redirect to /oggi)",
+      "bound": "redirect",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "made at the build, nothing asked nor computed: only the 307's 7,7 KB of body are left (2,2 with gzip; 304 and 0 B once held); `redirects` in next.config answers with none"
     },
     "page:/[area]/[[...day]]": {
       "state": "open",
@@ -488,10 +918,18 @@
       "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
     },
     "page:/[area]/sessione/[id]": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "1 statement (9 at this server's first) · 60 ms · 148,5 KB — /corpo/sessione/[id], the last session; 1 statement (14 at this server's first) · 60 ms · 154,5 KB — /corpo/sessione/[id], the session of most sets; 1 statement (14 at this server's first) · 30 ms · 144,3 KB — /corpo/sessione/[id], the session of most exercises",
+      "bound": "page-unchanged",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "one statement when nothing was written, as the bound; the page is computed and sent again whole: a page answered 304, or kept by the phone, when its position did not move (the statements at the first opening: one round trip)"
     },
     "page:/aggiungi": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "0 statements · 4,2 ms · 17,4 KB — /aggiungi?giorno= (a redirect to the day)",
+      "bound": "redirect",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "the shell leaves first (200), the move follows inside it: 17,4 KB; an address rule in next.config with `has: giorno` answers 307 with no body; or the page deleted, if no address leads there any more"
     },
     "page:/aggiungi/assunzione": {
       "state": "open",
@@ -522,10 +960,18 @@
       "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
     },
     "page:/kit": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "0 statements · 1,3 ms · 15,1 KB — /kit, as production has it: a «not found»",
+      "bound": "missing-file",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "made at the build, nothing asked nor computed: only the 15,1 KB of a «not found» inside the app's shell are left (3,1 with gzip; 304 and 0 B once held); the gallery out of the production build, its address missing as any other"
     },
     "page:/kit/oggetto": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "0 statements · 1,2 ms · 14,7 KB — /kit/oggetto, as production has it: a «not found»",
+      "bound": "missing-file",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "as /kit: 14,7 KB of shell around a «not found»"
     },
     "page:/oggi/[[...day]]": {
       "state": "open",
@@ -536,7 +982,11 @@
       "since": "DT-63 slices 5a–5e, 13 Dec: the page's compute alone 256 → 49 ms nothing written, 375 → 178 after a water change, 347 → 178 after a riga's grams (`LIFEOS/review/2026-12-13/speed/5c/t5c.txt`, PGlite, the weather answered once, median of 7); over HTTP on a production build and Postgres, /oggi/2026-12-12 (`5c/pgtime.py`, `pgtime.txt`, median of 7, two runs): before 5c 79 · 182 · 238 ms (78 · 156 · 238), after 5d 75 · 146 · 163 (74 · 142 · 160); 5e not timed over HTTP; task 6, 13 Dec: a move between days by the week's strip, the month, «↩ oggi» or a swipe is the app's script, not a page load (`LIFEOS/review/2026-12-13/speed/t6/`, `wt/.held-move.mjs`, a production build, Postgres, bytes decoded as the browser counts them): to the 11th from the 12th 838,9 → 157,2 KB (its own lists new to the phone), back to the 12th 931,8 → 17,8, «↩ oggi» to the 13th 661,7 → 45,2; a swipe to a day not held 201,1 against a load's 932; task 6b: the add's things the same on every day (the form's link without the day, the day's voti a held list beside them): to the 11th 157,2 → 142,4 KB, «↩ oggi» 45,2 → 31,5, a swipe 201,1 → 186,2, back to a held day 17,8 → 17,9 (`speed/t6b/`, bytes counted to the browser's cut); task 6c: the dock's tabs move by script: to Oggi from Elenco 662,7 → 15,7 KB (`speed/t6b/tabs.txt`); acqua-local slice 3, 18 Dec: the water box's read shared with the device (`core/day/water-read.ts`), his sex read with the clock's row — 39 → 38 statements on an empty account (`reads.db.test.ts`, `reads-baseline.json`), the replay on the Oggi sample equal (`LIFEOS/review/2026-12-18/acqua-local/slice3/`) · read-door slice 5a, 20 Dec: `readEnergyRows` 6 → 4 statements (the weigh-ins, movement and sessions in one request through the door; the meals apart, Q-607 (a)): 36 → 34 on an empty account (`reads.db.test.ts`, `reads-baseline.json`), on his visits `readPricedDay` −2; the read on a copy of his 18 Dec export 1,00–1,01× the bytes, −0,9 … +0,5 ms (`LIFEOS/review/2026-12-20/read-door/slice5/5a.json`); the page's ms and KB over HTTP not timed again · read-door slice 5b, 20 Dec: the weigh-ins read once from the day −28 (`readNumberFields`), the creatine stores sized from them (`readCreatineDoses` + `creatineOf`, `readCreatine` left to the gym): 34 → 33 on an empty account (`reads.db.test.ts`, `reads-baseline.json`); the two reads on a copy of his 18 Dec export 3 → 2 statements, 0,73–0,77× the bytes, −0,75 … −0,99 ms (`LIFEOS/review/2026-12-20/read-door/slice5b/5b.json`); the page's ms and KB over HTTP not timed again · read-door slice 5c, 20 Dec: the grown boxes (water, trip, steps, come stai) one request for every grown type (`readNumbersByKind`), not one a type: on a copy of his 18 Dec export 2 · 3 · 2 → 1 on 18 Dec · 14 Dec · 20 Nov, 1,14–1,15× the bytes (the kind's column), −0,25 … +0,25 ms (`LIFEOS/review/2026-12-20/read-door/slice5c/5c.json`); none on an empty account (33 stays); the page's ms and KB over HTTP not timed again · read-door slice 5e, 20 Dec (Q-614 (a)): the settings ride in `readClock`'s one row (his body for `readMicroTargets` and E5, his city, his dock, the foods' clock), the add takes the kinds the week read, the day's closure from the priced day's: 33 → 28 on an empty account (`reads.db.test.ts`, `reads-baseline.json`); the page whole on a copy of his 18 Dec export 92 · 63 · 78 → 85 · 56 · 71 statements on 18 Dec · 14 Dec · 20 Nov, 0,999× the bytes, the tree handed to the client equal (`LIFEOS/review/2026-12-20/read-door/slice5e/5e.json`); the page's ms and KB over HTTP not timed again · read-door slice 5f, 20 Dec (Q-616 (a)): today's Piano input read once (`writeDayPlanAnd` hands it to `planRows`, the blocchi it wrote joined): 28 → 25 on an empty account (`reads.db.test.ts`, `reads-baseline.json`); the page whole on a copy of his 18 Dec export 85 → 79 statements on 18 Dec, 0,978× the bytes, 14 Dec · 20 Nov · a day to come the same, the tree handed to the client equal (`LIFEOS/review/2026-12-20/read-door/slice5f/5f.txt`); the page's ms and KB over HTTP not timed again · read-door slice 5g, 20 Dec (Q-617 (a)): a gym day's session reads its history once for the two its box draws (`readHistoryRows` + `historyOf`): the page whole on a copy of his 18 Dec export 79 · 56 · 71 → 73 · 56 · 65 statements on 18 Dec · 14 Dec · 20 Nov, 0,905 · 1,003 · 0,928× the bytes, and on his 20 Dec export (today 20 Dec) 71 · 71 · 79 → 65 · 65 · 73 on 18 · 19 · 20 Dec, 0,90× the bytes, −9 … −28 ms (old and new in turn, two rounds), the tree handed to the client equal in all 6; the session's two reads 12 → 6 statements, 0,51–0,52× the bytes, −14 … −21 ms; none on an empty account (25 stays) (`LIFEOS/review/2026-12-20/read-door/slice5g/summary.txt`, `turns.txt`); the page's ms and KB over HTTP not timed again · Q-631 (a), 22 Dec: one statement more (`readMuscleDays`) where a session or an exercise's voti are shown, none on an empty account; about half the time of `readTrainingHistory` beside it (15 against 32 ms, median of 41, PGlite on his 21 Dec export, the laptop busy; `LIFEOS/review/2026-12-22/w162/time.txt`); the page's ms and KB over HTTP not timed again"
     },
     "page:/oggi/[type]/[id]": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "1 statement (13 at this server's first) · 8,8 ms · 53,5 KB — /oggi/ciclo/[id]; 1 statement (8 at this server's first) · 6,8 ms · 33 KB — /oggi/blocco/[id]; 0 statements · 5 ms · 26 KB — /oggi/tracker/nuovo",
+      "bound": "page-unchanged",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "one statement at most when nothing was written, as the bound; the 26 to 53,5 KB are computed and sent again: 0 B when the phone holds the page"
     },
     "page:/oggi/[type]/[id]/componi": {
       "state": "open",
@@ -575,7 +1025,11 @@
       "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
     },
     "page:/oggi/elenco": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "0 statements · 3,8 ms · 18,3 KB — /oggi/elenco (a redirect to the last area's Elenco)",
+      "bound": "redirect",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "the shell leaves first (200), the move follows inside it: 18,3 KB; the bar can link the last area's Elenco itself (the phone holds the cookie), or a next.config rule on the cookie"
     },
     "page:/oggi/piano": {
       "state": "open",
@@ -607,10 +1061,18 @@
       "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
     },
     "page:/sign-in": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "0 statements · 3,7 ms · 12,1 KB — /sign-in, signed out",
+      "bound": "static-page",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "rendered at each request (it reads ALLOW_SIGNUP there), 12,1 KB each time: made at the build, then 0 B once held"
     },
     "page:/sign-up": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "0 statements · 3,6 ms · 12 KB — /sign-up, signed out",
+      "bound": "static-page",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "rendered at each request (it reads ALLOW_SIGNUP there), 12 KB each time: made at the build when sign-up is open, else not there at all"
     },
     "page:/voce/[id]": {
       "state": "open",
@@ -620,10 +1082,18 @@
       "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
     },
     "route:/api/auth/[...all]": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "5 statements (2 write) · 50 ms · 0,3 KB — sign-in with the email and the password; 7 statements (2 write) · 6,7 ms · 0 KB — sign-out",
+      "bound": "session-made",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "sign-in 5 statements to 2: the tries' count read and written apart from the session (Better Auth's own `rate_limit`), the person and the hash read in two; sign-out 7 to 1: the count, the session read, then deleted; the 50 ms are scrypt's"
     },
     "route:/api/health": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "1 statement · 1,9 ms · 0 KB — GET, no session",
+      "bound": "health-asked",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "one statement, as the bound; the body repeats in words what the status says (`status`, `database`): the commit alone"
     },
     "route:/api/pausa": {
       "state": "open",
@@ -660,10 +1130,18 @@
       "by": "18 Dec night, ap run 14 (READ FIRST 3): the route handler `shells/web/src/app/device/[...missing]/route.ts`, its test"
     },
     "route:/profilo/csv": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "5 statements · 61 ms · 169,7 KB — every pasto as a sheet (?tipo=meal); 3 statements · 5,7 ms · 2,2 KB — every sleep as a sheet (?tipo=sleep)",
+      "bound": "file-export",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "5 statements to one (settings, entries, values, lines, lines' values in one select); sent plain even to a browser that asks for gzip (169,7 KB, 19,2 with it; Vercel's edge not seen)"
     },
     "route:/profilo/esporta": {
-      "state": "unmeasured"
+      "state": "open",
+      "now": "21 statements · 163 ms · 9561,9 KB (858,7 with gzip) — everything of his as a file",
+      "bound": "file-export",
+      "by": "run `2026-12-22` (`runs`)",
+      "next": "21 statements, one a table, to one select of each table as JSON (`first-load` P3); `next start` sends the 9,6 MB plain even to a browser that asks for gzip (858,7 KB with it; Vercel's edge not seen): compressed, and streamed, not one string made in memory"
     }
   }
 }
