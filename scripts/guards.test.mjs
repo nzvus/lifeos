@@ -6,6 +6,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { localWorkers } from "../vitest.config";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "guards-"));
@@ -622,12 +623,18 @@ describe("two vitest runs at once (the 20 Dec freeze: 29 workers, load 159)", ()
     for (const f of ["vitest.config.ts", "packages/kit/vitest.config.ts"]) {
       const text = fs.readFileSync(path.join(ROOT, f), "utf8");
       expect(text, f).toMatch(
-        /process\.env\.CI \? \{\} : \{ maxWorkers: (LOCAL_MAX_WORKERS|6) \}/,
+        /process\.env\.CI \? \{\} : \{ maxWorkers: localWorkers\(\) \}/,
       );
     }
     expect(fs.readFileSync(path.join(ROOT, "vitest.config.ts"), "utf8")).toContain(
       "export const LOCAL_MAX_WORKERS = 6;",
     );
+  });
+
+  it("a run started by hand takes its workers from the free memory too (22 Dec)", () => {
+    expect([2, 6, 8, 11, 31].map((gb) => localWorkers(gb * 2 ** 30))).toEqual([
+      1, 1, 2, 3, 6,
+    ]);
   });
 
   it("the Stop hook waits for another vitest before each of its own", () => {
