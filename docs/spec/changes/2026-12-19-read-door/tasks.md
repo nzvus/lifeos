@@ -835,7 +835,9 @@ carried» on a repeat visit; `node scripts/reads.mjs` run, its counts in the sli
    sets × two people, every list and every history equal; broken in turn: red 14 of 15, the one
    green expected (the uses' own filter by owner taken out: the exercises' keeps it; both out: red,
    `breaks-history.txt`). `equal-q617.db.test.ts`: its two counts 6 → 1, by the boss's word, nothing
-   else. Undo: `git revert`. **Not seen:** Neon's ms (3 rounds of trips → 1); the gym page measured.*
+   else. The replay sample of 5h and 5i together (`sample-base` = 26f65730, `sample-new`): 116 of 116
+   pages equal with the action ids masked, the export apart only in `timings`.
+   Undo: `git revert`. **Not seen:** Neon's ms (3 rounds of trips → 1); the gym page measured.*
 6. [x] **decided (the rethink's «backlog through the path» 4; W-180, W-181, W-154, W-133).** The
    backlog's reads as requests, drawn nowhere (their screens are step 8's): the micros' mean over a
    period with coverage (W-181, FD-41; micros read from the cibo on each view, memory
