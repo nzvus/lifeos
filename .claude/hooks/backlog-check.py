@@ -11,6 +11,9 @@ Fails (exit 1) on:
     belongs under «Later» (fleet P-106: 44 of 69 Ready items in three repos named a wait, 18 Dec);
   - a «Later» item with no `**Waits on:**` line, or whose `**Waits on:**` names a date now past or
     an id now under «Done» (it is due: back to Ready);
+  - a «Later» item that this work adds, or whose `**Waits on:**` it changes, when that line names the user and the
+    item has no `**Not asked:**` line that holds (checklog.asked_gap): it is a «Needs you» item, or it says why the user
+    is not asked, and until when (P-123: a yes of 20 Dec waited on their finger under «Later», untold);
   - an item under «Proposed differently»: the section is gone (P-106: an open one is a question,
     a taken one is «Decided by Claude»);
   - a «Needs you» item with neither an `**Answer:**` line (a word to pick) nor a `**Yours:**` line
@@ -54,9 +57,10 @@ try:  # P-094: each run and alarm is logged, so silent runs and false alarms can
 except ImportError:  # no checklog beside it, or an older one: the note is still printed (`conform` names the gap)
     alarm = ran = lambda *_a, **_k: ""
 try:  # P-108: the one reader of a heading's lines; without it every count would be wrong, so stop, loud
-    from checklog import fleet_home, sections, waits_on, ITEM_ID
+    from checklog import (asked_gap, backlog_items, fleet_home, names_user, label_text, waits_on, ITEM_ID, MONTHS,
+                          PARKED)
 except ImportError:
-    sys.exit("backlog-check: no checklog.py with sections() and fleet_home() beside it (copy fleet features/hooks/checklog.py; "
+    sys.exit("backlog-check: no checklog.py with backlog_items() and fleet_home() beside it (copy fleet features/hooks/checklog.py; "
              "`fleet.py conform` names the gap)")
 ran("backlog-check")
 
@@ -73,9 +77,7 @@ inbox = inbox if inbox.is_absolute() else root / inbox
 quiet = "-q" in sys.argv
 KEEP_DAYS = int(conf.get("archive_days", 7))   # a closed entry stays this long in the backlog
 CLOSED = ["Decided by Claude", "Proposed differently", "Done"]
-MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 TODAY = datetime.date.today()
-PARKED = re.compile(r"\*\*Parked \d{1,2} (?:" + "|".join(MONTHS) + r")\*\*")   # set aside, not counted (P-065)
 OPEN = ("needs you", "ready", "later")   # who moves next: the user, Claude now, nobody yet (P-106)
 # shortcut: one cap for every repo, the 80th percentile of 101 open items in 4 repos on 2026-12-21 (fleet
 # features/backlog.md «Size cap»); set again at P-115's review from the items then
@@ -365,22 +367,8 @@ if FOLDER:
 
 
 def items(path):
-    """{section: [item text]} of a backlog file: a top-level `- ` line and what is under it. A line at column 0 that
-    is not a `- ` item (a paragraph, a table, a `###` head) ends the item above it: lifeos W-219 took in the macro
-    sessions' table and «### Session 1» under it, 576 words that were not its own (`/rollout P-115`, 21 Dec)."""
-    out = {}
-    for head, lines in sections(path.read_text(encoding="utf-8"))[1:]:
-        section = head.split(",")[0].strip().lower()
-        got, inside = out.setdefault(section, []), False
-        for line in lines if section else []:
-            if line.startswith("- "):
-                got.append(line)
-                inside = True
-            elif line.strip() and not line[:1].isspace():
-                inside = False
-            elif inside and line.strip():
-                got[-1] += "\n" + line
-    return out
+    """{section: [item text]} of a backlog file (checklog.backlog_items: the one reader of an item)."""
+    return backlog_items(path.read_text(encoding="utf-8"))
 
 
 def name(item):
@@ -499,6 +487,30 @@ def stale_ready(path, days=14):
     return old
 
 
+def untold(back):
+    """The «Later» items that this work adds, or whose `**Waits on:**` it changes, that wait on the user and do not say
+    why they are not asked (P-123): [(item, why)]. «This work» = since the branch left origin/main, else since HEAD:
+    lifeos runs its checks at the push, when HEAD already holds the item. No git, or a new file: nothing is judged."""
+    import collections
+    import subprocess
+
+    def git(*a):
+        r = subprocess.run(["git", "-C", str(BACKLOG.parent), *a], capture_output=True, text=True)
+        return r.stdout if r.returncode == 0 else ""
+    base = git("merge-base", "HEAD", "origin/main").strip() or "HEAD"
+    was_text = git("show", f"{base}:./{BACKLOG.name}")
+    if not was_text:
+        return []
+    old = backlog_items(was_text).get("later", [])
+
+    def on(i):
+        return label_text(i, "**Waits on:**")
+    was, now = (collections.Counter(on(i) for i in x) for x in (old, back.get("later", [])))
+    names = {(name(i), on(i)) for i in old}
+    return [(i, why) for i in back.get("later", []) if not PARKED.search(i) and names_user(i)
+            and (name(i), on(i)) not in names and now[on(i)] > was[on(i)] and (why := asked_gap(i))]
+
+
 back = items(BACKLOG)
 arch = ARCHIVE
 where = {s: flat("\n".join(v)) for s, v in back.items()}
@@ -539,6 +551,9 @@ for it in back.get("later", []):
         faults.append(f"Later, due: its **Waits on:** names {max(past)}, now past (back to Ready): {name(it)}")
     elif met:
         faults.append(f"Later, due: {', '.join(met)} is under Done (back to Ready, or a new Waits on): {name(it)}")
+for it, why in untold(back):
+    faults.append(f"Later, it waits on the user and they are not told: {name(it)} ({why}): move it to «Needs you», or add "
+                  "«**Not asked:** <why>, until <date>» (30 days at most) or their own words with the day (P-123)")
 for sec in OPEN:   # P-115 step 1: the size cap, Claude's words only
     for it in back.get(sec, []):
         if not PARKED.search(it) and (n := words(it)) > CAP:
