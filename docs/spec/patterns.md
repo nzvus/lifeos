@@ -171,6 +171,13 @@ A screen is only a composition of these pieces (PRD-18).
   from the lines' one search, among the foods, a chip «Pasti salvati» narrowing to them; never
   itself, one it holds, or one that holds it. The list's search finds, by a held meal's name, every
   meal that holds it. Kit: `IngredientTable` `held`; web `features/library/MealIngredients.tsx`.
+  **A row of things is one chip, small, touched it opens** (Q-646 (a), W-214): small, its name cut at
+  11 letters, its kcal, its voto, its strip; the tap that chooses it opens it — the name whole, its
+  price too — so the chosen one is the open one; the hold still edits (PAT-13). An esercizio small is
+  its symbol with its tool's mark, or its name where another of the row has the same. The row's height
+  never changes and the row slides to keep the chip whole and under the finger. Where: a food's marche,
+  a line's marca · confezione, a session's and a scheda's esercizi, a pasto's ricette. Confezioni and
+  sessioni have nothing more to open. Kit: `VariantChip` (`VariantRow`, `ChoiceList` `row`, `LiveChips`).
 
 - **PAT-104** **An entry's name is the door to its object** (his «yc», §156, §158):
   open, the line naming the catalog object an entry came from («Gnocchi alla sorrentina») links to
