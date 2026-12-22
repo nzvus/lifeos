@@ -26,9 +26,9 @@
     "compares with a kind's name": 22,
     "writes in core outside the door": 22,
     "set… functions in core": 29,
-    "server actions": 112,
+    "server actions": 113,
     "comment lines of history": 1112,
-    "css rules styling a piece by its place": 830
+    "css rules styling a piece by its place": 841
   },
   "size": {
     "lines app": 16899,
@@ -37,7 +37,7 @@
     "lines i18n": 2044,
     "lines kit": 21201,
     "comment bytes": 891549,
-    "lines css": 15158,
+    "lines css": 15177,
     "lines in all": 117379
   }
 }
