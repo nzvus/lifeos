@@ -20,7 +20,8 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
                   band?  its value read as low · high, with source and confidence (MOD-12);
                          declared only, stored by the path's step 8 migration (Q-539 (a))
     lines?        ref(catalog type) + quantity              (meal → foods, session → exercises)
-    family rules  levels (food › product › format) | none   (catalog; a pasto's parent is a line, MOD-23)
+    family rules  levels (food › product › format; recipe › recipe_way) | none
+                  (catalog, MOD-21; a pasto inside a pasto is a line, MOD-23)
     capture       quick (one tap) | form | composer | timer
     verbs         which of patterns.md §2 apply (default: all that make sense for the family)
     list          row: title, meta, value, sort keys, search keys
@@ -29,8 +30,8 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
     relations[]   time windows that matter (§7)
     ranges[]      fasce with sources (§5)
     away          put away: he does not use it, so no place offers it; its voci, rows and code stay
-    variants?     (object) its things may have variants, and what a variant may override;
-                  declared only, the model a study before step 8 (W-159, Q-383)
+    variants?     (object) a slot no type declares and nothing reads: a pasto's ricette are a level
+                  (MOD-21, Q-565 (b)); it goes with task 6 of change 2026-12-17-recipes
     parts, from   (signal) its entry types, named subsets an engine reads, a state's start (MOD-65)
   ```
   A user's own tracker is a row with the same shape; a **signal** (caffeine rimasta, scorte, movimento,
@@ -111,7 +112,7 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
 
 ## 3. Catalog objects
 Every object, with its form, class, registry key and status, is a row of `orca/objects` (OBJ-22…37;
-ADR-0064): ingredient › brand › format (levels, ADR-0055/0060), saved meal (it can hold others as lines, MOD-23),
+ADR-0064): ingredient › brand › format (levels, ADR-0055/0060), saved meal › ricetta (levels, MOD-21; it can hold others as lines, MOD-23),
 exercise and routine, route, tracker, categoria di spesa, block (`block`, MOD-36), cycle (`cycle`). An
 intake is a saved meal logged with its dose (FD-64; the `intake_item` flag goes).
 - **MOD-20** Every catalog object has the same life: crea · parte da (based_on) · «variante di» is gone (his
@@ -120,7 +121,19 @@ intake is a saved meal logged with its dose (FD-64; the `intake_item` flag goes)
   paths, 6 «parti da» mechanisms, restore for 3 types.
   Meals: a meal held by another is a line × a multiplier (ADR-0065, MOD-23).
 - **MOD-21** `parentId` means one thing per type, declared in its family rules (levels; no type
-  has variants since R-333), never inferred from the parent's catalog. [needs n03]
+  has variants since R-333), never inferred from the parent's catalog. Two families of levels:
+  ingredient › brand › format, and saved meal › **ricetta** (OBJ-88; Q-565 (b), W-159), one way of
+  making the dish. The dish's own row holds its first way; each further one is a row under it, its
+  own catalog key `recipe_way`, its name once in its dish. WHEN a ricetta is read THEN its lines are
+  its own, whole: nothing is inherited from the dish; a line of it may be another meal, its dish
+  too (MOD-23). How far two ricette differ is never imposed. WHEN a dish has one way THEN its box,
+  row and log are a saved meal's. The first way is named as the dish until it is given a name of its
+  own (the dish's value `way`). A voce's `item_id` names the way it came from; the dish's uses and
+  life are the sum of its ways'. A ricetta archived is offered no more; WHEN the dish is archived THEN
+  none of its ricette is offered; WHEN it is then deleted (from the archive only: a dish with ricette is in
+  use) THEN they go with it, and a meal that held one keeps its foods (MOD-23). [needs n03] — Today: built (`core/food/ways.ts`, `way-verbs.ts`,
+  `recipe-choices.ts`; `traits.ts` `madeOf`, `levelOf`; `ways.db.test.ts`), a new one made from the
+  box only; «È una ricetta di…» and «Nell'Elenco» as a new ricetta are not yet (Q-568, Q-569).
 - **MOD-22** Prices are observations (format, shop, day, cents); price per kg is derived.
   Formats inside meals and the mean across brands wait for a real case. [x06, c08]
 

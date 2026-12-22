@@ -199,7 +199,7 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   the other. VIS-40 adds: a day's meal is the Library's box with a band over the head when open
   (its moment's icon and word, a tick done ⇄ planned), shut the Library's row with the moment's
   icon first. PAT-101 changes: a stepped value (portions) is a bare number that opens in place
-  into − n + (as a parent's multiplier, §163).
+  into − n + (as a held pasto's «× k», §163).
 - **VIS-62** Empty time ≥ 2 h passed: «una barra grigia sottile tratteggiata… se toccata può essere
   riempita», offering «+ <the missing meal>» (its form) or «+ aggiungi», which opens the add in
   place under it, ranked for that hour (PAT-10, MOD-51, Q-58 (a)). [UI-77] — Today: built
