@@ -13971,13 +13971,14 @@ button.k-livename {
   max-width: 100%;
 }
 .k-livechip[aria-pressed] > .k-glyph {
-  height: 20px;
+  --symbol: 20px;
+  height: var(--symbol);
   margin-right: 6px;
   color: var(--ink);
 }
 .k-livechip[aria-pressed] > .k-glyph > svg {
-  width: 20px;
-  height: 20px;
+  width: var(--symbol);
+  height: var(--symbol);
 }
 .k-livechip[aria-pressed] > .k-glyph > .k-tool {
   right: -10px;

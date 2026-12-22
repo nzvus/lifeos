@@ -78,17 +78,17 @@ export function dishBox(
   };
 }
 
-type Voto = NonNullable<BoxEntry["score"]>;
+type Score = NonNullable<BoxEntry["score"]>;
 
 /** Several voti as one: the value and each criterion, the marche's own mean; none known, none. */
 export function scoresMean(
-  of: readonly { weigh: number; score: Voto }[],
-): Voto | undefined {
+  of: readonly { weigh: number; score: Score }[],
+): Score | undefined {
   const known = of.filter((x) => x.score.value !== null);
   const [first] = known;
   if (!first) return undefined;
-  const keyOf = (q: Voto["parts"][number]) => q.key ?? q.name;
-  const mean = (values: (s: Voto) => Record<string, number>) =>
+  const keyOf = (q: Score["parts"][number]) => q.key ?? q.name;
+  const mean = (values: (s: Score) => Record<string, number>) =>
     waysMean(known.map((x) => ({ weigh: x.weigh, values: values(x.score) })));
   const parts = new Map(known.flatMap((x) => x.score.parts.map((q) => [keyOf(q), q])));
   const by = (field: "score" | "weight") =>

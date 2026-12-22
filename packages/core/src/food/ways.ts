@@ -122,7 +122,7 @@ export function meanPortion(
   for (const w of ways) {
     const share = useWeight(w.weigh) / all;
     if (w.estimate) {
-      add(w.key, stima(w, w.estimate), 100 * share);
+      add(w.key, estimateFood(w, w.estimate), 100 * share);
       continue;
     }
     const foods = eaten(w);
@@ -139,7 +139,7 @@ export function meanPortion(
 }
 
 /** A stima's totals as a food of 100 g, as its voce's one line is (FOOD-41). */
-const stima = (w: RecipeWay, per100: Record<string, string>): FoodChoice => ({
+const estimateFood = (w: RecipeWay, per100: Record<string, string>): FoodChoice => ({
   key: w.key,
   foodId: null,
   productId: null,
