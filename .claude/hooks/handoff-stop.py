@@ -14,7 +14,6 @@ Master copy: fleet features/hooks/handoff-stop.py.
 """
 import datetime
 import json
-import os
 import re
 import sys
 import tomllib
@@ -22,7 +21,7 @@ from pathlib import Path
 
 # each run, refusal and what followed it is logged (features/hooks/checklog.py, P-094); `conform` fails a copy
 # of this hook with no checklog.py beside it, and a missing one is a hook error Claude Code shows, not a quiet no-op
-from checklog import alarm, blocks, followed, ran, record, records
+from checklog import alarm, blocks, followed, here, ran, record, records
 
 ASKS = re.compile(r"New chat:\s*\**\s*yes|Your next step:[^\n]*handoff", re.I)
 WRITES = re.compile(r">>?\s*\S*HANDOFF\.md|HANDOFF\.md['\"]?\s*,\s*['\"]?[wa]|git (add|commit)[^\n]*HANDOFF\.md"
@@ -96,7 +95,7 @@ def main() -> int:
     hit = ASKS.search(newest)
     if not hit:
         return 0
-    root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or ".")
+    root = here(data)  # a worktree's handoff is its own
     handoff = handoff_path(root)
     if start and handoff.is_file() and fresh(handoff):
         t0 = datetime.datetime.fromisoformat(start.replace("Z", "+00:00")).timestamp()
