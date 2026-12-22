@@ -140,10 +140,6 @@ file when «Needs you» passes 30 (Q-307 (a)).
   **Left:** the study (counts on screen, the sheet), then one Q-nn with the looks. **Placed 18 Dec** (fleet `research_notes/P-104/direction.md`, W-214 job 6, 18 Dec): opens by the direction's table C; its own look stays.
 ### Session 13 · Processo e test
 
-- **W-236** *(22 Dec, found by 6d's second worker, not his words; session 5 «Velocità e telefono»; joins DT-62, send-changed task 6)* A held list the phone no longer has should load the page again (`useHeld`, `packages/kit/src/held.ts`); on Oggi that never runs: the page breaks on the empty list first («This page couldn't load», TypeError `micros`).
-  **Read as (Claude):** the five known ways in are shut since 0aa6e4f0, so it should be rare; the net under them is still torn. Also seen, not explained: two tabs both in view, the first one's cookie empty after its move.
-  **Left:** the fallback made to run before the page is drawn, with a browser test in `e2e/moves.spec.ts`; the two tabs read.
-
 - **W-235** *(22 Dec, found by W-225's worker, not his words; session 13 «Processo e test»; joins PAT-24, PAT-21, ADR-0070)* A verb that deletes a stored value behind the Writer's back is not seen by its undo test: `saveExerciseSettings`, a rest deleted on purpose outside the change list, passed the 60 runs, in the old loop and in `undoLoop`.
   **Read as (Claude):** «Annulla» would not bring such a value back, and no test would say so; the likely cause, not checked: the 60 random inputs never delete a stored value.
   **Counted 22 Dec** (branch `w235-wip`, half built, not merged; table: `~/Projects/LIFEOS/review/2026-12-22/w235/`, x1yoga): of 79 deletes and clears the verbs' code can make, the 60 runs reach 50. None reached in 15 verbs (`saveExerciseSettings`, `saveSettings`, `saveDock`…): their worlds hold no stored value to clear. No verb was found to lose a value on «Annulla»; the 29 are unproven.
@@ -470,6 +466,10 @@ open changes' tasks stay as their folders say.
 
 
 ## Done
+
+- **W-236** (to Done 22 Dec) *(22 Dec, found by 6d's second worker, not his words; session 5 «Velocità e telefono»; joins DT-62, send-changed task 6)* A held list the phone no longer has should load the page again (`useHeld`, `packages/kit/src/held.ts`); on Oggi that never runs: the page breaks on the empty list first («This page couldn't load», TypeError `micros`).
+  **Read as (Claude):** the five known ways in are shut since 0aa6e4f0, so it should be rare; the net under them is still torn. Also seen, not explained: two tabs both in view, the first one's cookie empty after its move.
+  **Built 22 Dec** (a1d07a55, send-changed task 6e): `useHeld` throws on a list not held; `HeldKeep`, around every page, shows the loading skeleton and loads the page, three loads in a row at most, then the page's own error. On a seeded account 27 of 27 lost-list cases drawn whole, one load each (before: 2 broke Oggi, up to 9 loads); a move's bytes the same. Two tabs in view: nothing wrong drawn, only 12 → 41 KB once. **Not seen:** his phone; a list lost on a tap (only moves tried). Undo: `git revert a1d07a55`.
 
 - **W-210** (to Done 22 Dec) *(his 16 Dec, inbox; verbatim; session 7 — joins TR-03 (the ramp), W-162's owed «warm-up ramp»)* «[12:07, 16/12/2026] : Inoltre i riscaldamenti non sono proporzionati di volta in vkkta ai progrrssi»
   **Read as (Claude):** when the work load goes up, the warm-ups should go up with it. **Counted (export 16 Dec, what he did):** shoulder press warm-ups 15 · 20 · 25 kg on all 9 sessions since 16 Nov while the work load went 30 → 35 kg (50 · 67 · 83 % → 43 · 57 · 71 %); chest press 30 · 40 · 50 kg on 3 sessions after 60 → 65 kg, 30 · 45 · 55 today; lat pulldown moved with its load. **The code:** the ramp is a percentage of the proposed first work load (`sessione/[id]/page.tsx` 182 `workKg`, `warmups.ts` `rampSets`), learned from his past ramps (`learnRamp`, pooled, Q-347 (a)) — proportional by design. So what the screen showed him is not known: the cause is **not checked** — to reproduce on the local copy with his shoulder press at 35 kg first (memory reproduce-defect-on-screen): the proposed ramp, the «last time» column beside it (`gym-control.ts` 280, the last warm-ups by place), and whether a learned ramp in % kept 15 · 20 · 25. Then the fix in step 8 (the gym's owed pieces).
