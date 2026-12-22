@@ -20,6 +20,7 @@ import {
   type LiveCardData,
   type LivePart,
   type LiveStep,
+  type LiveVerb,
 } from "@lifeos/kit";
 import { add } from "@/i18n/add";
 import { training } from "@/i18n/training";
@@ -31,16 +32,19 @@ import type { GymExercise } from "./gym-types";
 const W = training.gym;
 
 /** The head (W-116): the routine's name alone, the row's score tile, a segment per exercise, the
- * save that finishes. «n di N» gone: the segments say how far. */
+ * save that finishes. «n di N» gone: the segments say how far. The name held shows the session's
+ * verbs (Q-581 (a)). */
 export function GymHead({
   entry,
   parts,
   note,
+  verbs,
   onFinish,
 }: {
   entry: BoxEntry;
   parts: LivePart[];
   note: { hue?: string; name: string; left: string } | null;
+  verbs: readonly LiveVerb[];
   onFinish: () => void;
 }) {
   const { how: _how, ...score } = entry.score ?? {};
@@ -49,6 +53,7 @@ export function GymHead({
       name={entry.title}
       score={entry.score ? (score as typeof entry.score) : undefined}
       scoreLabel={W.scoreOpen}
+      held={verbs.length > 0 ? { label: W.heldHead, shut: W.close, verbs } : undefined}
     >
       <LiveStrip
         label={W.session}

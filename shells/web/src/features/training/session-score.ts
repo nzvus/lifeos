@@ -21,7 +21,7 @@ import {
 } from "@lifeos/core/engines/training";
 import type { Owner } from "@lifeos/core/identity/owner";
 import { addDays, type IsoDate } from "@lifeos/core/engines/time";
-import { sizeSets, type ProposedSet } from "@lifeos/core/training/plan";
+import { sizeSets } from "@lifeos/core/training/plan";
 import { secondsLeft } from "./gym-control";
 import type {
   HistoryRows,
@@ -34,6 +34,8 @@ import {
   adviseExercise,
   HISTORY_DAYS,
   historyOf,
+  mainMuscle,
+  placesOf,
   readExercises,
   readHistoryRows,
   readMuscleDays,
@@ -48,6 +50,12 @@ import { exerciseTrend } from "./exercise-trend";
 import { bestE1rm } from "@lifeos/core/training/log";
 
 type Advice = ReturnType<typeof adviseExercise>;
+/** An exercise's advice from its sessions before `now`, at its place in it (TR-20). */
+type AdviseFor = (
+  exerciseId: string,
+  before: readonly HistorySession[],
+  now: Pick<HistorySession, "place" | "day">,
+) => Advice;
 /** An exercise's main muscle's days (`readMuscleDays`), for its costanza's standard (TR-50). */
 type MuscleOf = (exerciseId: string | undefined) => MuscleDays | null;
 
@@ -94,6 +102,24 @@ export function scoredExercise(
   };
 }
 
+/** Each exercise's place today (TR-20), by its entry: the session's children in their order. */
+export const placesToday = (
+  children: readonly DayItem[],
+  byId: ReadonlyMap<string, Parameters<typeof mainMuscle>[0]>,
+): Map<string, number> =>
+  placesOf(
+    children.map((c, position) => {
+      const e = c.item ? byId.get(c.item.id) : undefined;
+      return {
+        id: c.id,
+        muscle: e ? mainMuscle(e) : null,
+        position,
+        skipped: c.status === "skipped",
+        sets: c.sets.filter((s) => s.done),
+      };
+    }),
+  );
+
 /** Its main muscle's days with this session's, from its first working set: in corso, its
  * exercises are not done yet, so `readMuscleDays` does not hold them. */
 export function muscleNow(
@@ -115,7 +141,7 @@ const USUAL_SESSIONS = 6;
  */
 export function pastProgressions(
   byExercise: ReadonlyMap<string, readonly HistorySession[]>,
-  adviseFor: (exerciseId: string, before: readonly HistorySession[]) => Advice,
+  adviseFor: AdviseFor,
 ): (number | null)[] {
   const sessions = new Map<string, { day: string; exercises: string[] }>();
   for (const [ex, list] of byExercise)
@@ -130,11 +156,13 @@ export function pastProgressions(
     .map(([id, s]) => {
       const scored: ScoredExercise[] = s.exercises.map((ex) => {
         const all = byExercise.get(ex)!;
+        const own = all.find((h) => h.sessionId === id)!;
         const a = adviseFor(
           ex,
           all.filter((h) => h.day < s.day),
+          own,
         );
-        const sets = all.find((h) => h.sessionId === id)!.sets;
+        const sets = own.sets;
         return {
           role: a.role,
           range: a.range,
@@ -179,13 +207,18 @@ const adviser =
     timing: ReturnType<typeof learnTiming>,
     rack: Rack | null,
   ) =>
-  (id: string | undefined, h: readonly HistorySession[]) => {
+  (
+    id: string | undefined,
+    h: readonly HistorySession[],
+    now: Pick<HistorySession, "place" | "day">,
+  ) => {
     const e = id ? byId.get(id) : undefined;
     return adviseExercise({
       pattern: e?.pattern ?? null,
       unilateral: e?.unilateral ?? false,
       step: stepOf(e?.name ?? "", e, h, rack),
       history: h,
+      now,
       timing,
       settings: { restS: e?.restS ?? undefined, setupS: e?.setupS ?? undefined },
     });
@@ -284,17 +317,19 @@ async function sessionViewsOf(
     const readiness = Number(s.values["readiness"] ?? 0) || null;
     const tired = readiness !== null && readiness <= 2;
     // Every exercise, as the gym counts them (a skipped one lowers the volume).
-    const proposed: ProposedSet[][] = [];
+    const advices: Advice[] = [];
     const advise = adviser(byId, timing, rack);
+    const places = placesToday(s.children, byId);
     // each exercise as the gym's clock counts it: the time a routine of the day will take
     const todo: Parameters<typeof secondsLeft>[0][number][] = [];
     const scored = s.children.map((c) => {
       const a = advise(
         c.item?.id,
         c.item ? (history.byExercise.get(c.item.id) ?? []) : [],
+        { place: places.get(c.id) ?? 0, day },
       );
       const made = scoredExercise(c, a, tired);
-      proposed.push(a.proposed);
+      advices.push(a);
       todo.push({
         skipped: c.status === "skipped",
         proposed: made.proposed,
@@ -332,13 +367,21 @@ async function sessionViewsOf(
     if (!weeks.has(s.day)) weeks.set(s.day, await readWeekWork(db, owner, s.day));
     out.set(s.id, {
       score: drawnAsRoutine(s) ? null : (box ?? null),
-      cube: sessionCube(s, history, muscles, weeks.get(s.day)!, s.day, proposed),
+      cube: sessionCube(
+        s,
+        history,
+        muscles,
+        weeks.get(s.day)!,
+        s.day,
+        advices.map((a) => a.proposed),
+        advices.map((a) => a.last),
+      ),
       serie: setOf(
         s,
         history,
         byId,
         rack,
-        advise,
+        advices,
         // a finished one's charts as the gym draws them: its exercises's sessions with this one,
         // each judged (`readExerciseJudged`'s way, one read of its own exercises)
         s.status === "done" ? judgedWith(rows, s, byId, rack, weights, muscleOf) : null,
@@ -385,7 +428,7 @@ function setOf(
   history: TrainingHistory,
   byId: ReadonlyMap<string, Awaited<ReturnType<typeof readExercises>>[number]>,
   rack: Rack | null,
-  advise: ReturnType<typeof adviser>,
+  advices: readonly Advice[],
   judged: ReturnType<typeof judgedWith> | null,
 ): Record<string, SetPart> {
   const done = doneSetsOf(s.children);
@@ -402,7 +445,7 @@ function setOf(
       const e = byId.get(id);
       const pairs = rackOf(c.item?.name ?? "", e, rack);
       const h = history.byExercise.get(id) ?? [];
-      const a = advise(c.item?.id, h);
+      const a = advices[k]!;
       return [
         id + ":" + k,
         {
@@ -444,11 +487,11 @@ function scoredAt(
   ex: string,
   list: readonly HistorySession[],
   i: number,
-  adviseFor: (exerciseId: string, before: readonly HistorySession[]) => Advice,
+  adviseFor: AdviseFor,
   muscleOf: MuscleOf,
 ) {
   const h = list[i]!;
-  const a = adviseFor(ex, list.slice(0, i));
+  const a = adviseFor(ex, list.slice(0, i), h);
   const work = h.sets.filter((t) => !t.warmup);
   const rests = work.slice(1).flatMap((t, k) => {
     const prev = work[k]!;
@@ -495,7 +538,7 @@ export const SESSION_TREND_DAYS = 90;
 export function sessionTrend(
   history: Pick<TrainingHistory, "byExercise" | "past">,
   routine: string | null,
-  adviseFor: (exerciseId: string, before: readonly HistorySession[]) => Advice,
+  adviseFor: AdviseFor,
   muscleOf: MuscleOf,
   weights: WeightBook,
   now: { day: string; work: number; voto: number | null },
@@ -544,7 +587,7 @@ export function sessionTrend(
  */
 export function exerciseScores(
   byExercise: ReadonlyMap<string, readonly HistorySession[]>,
-  adviseFor: (exerciseId: string, before: readonly HistorySession[]) => Advice,
+  adviseFor: AdviseFor,
   muscleOf: MuscleOf,
   weights: WeightBook,
 ): Map<string, { sessionId: string; day: string; score: BoxScore }[]> {

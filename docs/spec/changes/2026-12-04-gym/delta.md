@@ -297,3 +297,10 @@
   and the picked one's score. Inside the card every seam is 6 px, the time chart's tiles too. — Built 10 Dec:
   `features/training/ground.ts`, `routine-next.ts`, `library/routine-box.tsx`, `picked-view.ts`, `routine-view.ts`,
   `core/training/log.ts` `readRoutineSessions`, kit.css (tests cite Q-435, W-129 (24)); ATT-112 at level 1.
+- **PAT-63, where the session is deleted, 22 Dec** [Q-581 (a), his W-217; PAT-24; over W-129 (17)'s place]: the
+  held chip's row loses «Elimina»: the chip · Cambia · Togli, nothing there takes more than the row. WHEN the
+  session's name in the head is held THEN its verbs take the head's place, as a held chip's do: the name · «Elimina la
+  sessione», asked first, 30 days in the bin; a tap on the name puts the head back; none while a set runs. A
+  session over keeps it at the foot. — Built 22 Dec: `gym-keys.ts` `headVerbs`, kit `LiveHead` `held` (tests cite
+  PAT-24, Q-581). Found on the page: the question and every toast's «Annulla» lay under the live screen (z 50 over 5
+  and 4), so they were not seen; the live screen is now under both (`live-run.test.tsx`).

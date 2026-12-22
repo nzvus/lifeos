@@ -162,4 +162,45 @@ describe("timing, readiness and an exercise's own settings", () => {
     expect(await saveExerciseSettings(db, a, bench, { restS: 105 })).toBe(true);
     expect((await readExercises(db, a))[0]).toMatchObject({ restS: 105, setupS: 8 });
   });
+
+  it("TR-01, TR-20, Q-638 (a): the second exercise done first keeps its stored position; its place is the clock's", async () => {
+    const add = async (name: string) => {
+      const [x] = await db
+        .insert(s.catalogItems)
+        .values({ userId: a.id, catalog: "exercise", name })
+        .returning({ id: s.catalogItems.id });
+      await db.insert(s.catalogValues).values({
+        userId: a.id,
+        itemId: x!.id,
+        field: "muscleGroups",
+        text: "triceps",
+      });
+      return x!.id;
+    };
+    const ids = [await add("Pushdown"), await add("Overhead")];
+    const t0 = new Date("2026-10-19T07:00:00Z");
+    const sid = await startSession(db, a, {
+      day: "2026-10-19",
+      startAt: t0,
+      routineId: null,
+      exerciseIds: ids,
+    });
+    const at = (sec: number) => new Date(t0.getTime() + sec * 1000);
+    const [first, second] = (await readEntry(db, a, sid))!.children.map((c) => c.id);
+    // the gym opens any exercise with a tap on its chip: no write but the set
+    await saveSet(db, a, second!, 0, set("10", "20"), at(40), { startedAt: at(0) });
+    await saveSet(db, a, first!, 0, set("10", "20"), at(400), { startedAt: at(360) });
+    await finishSession(db, a, sid, at(600));
+    expect(
+      (await readEntry(db, a, sid))!.children.map((c) => [
+        c.id,
+        Number(c.values["position"]),
+      ]),
+    ).toEqual([
+      [first, 0],
+      [second, 1],
+    ]);
+    const h = await readTrainingHistory(db, a, ids, null, "2026-10-20");
+    expect(ids.map((id) => h.byExercise.get(id)![0]!.place)).toEqual([1, 0]);
+  });
 });

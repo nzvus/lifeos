@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
@@ -18,6 +19,14 @@ const score = {
   missing: [],
 };
 
+it("the live screen lies under the toast and the sheet drawn on <body> (PAT-21, PAT-23, W-217): «Annulla» and the question are seen", () => {
+  const css = readFileSync(new URL("../styles/kit.css", import.meta.url), "utf8");
+  const z = (sel: string) =>
+    Number(css.split("\n" + sel + " {")[1]!.match(/z-index: (\d+)/)![1]);
+  expect(z(".k-page.k-liverun")).toBeLessThan(z(".k-toastbar"));
+  expect(z(".k-toastbar")).toBeLessThan(z(".k-sheet-wrap.k-screen"));
+});
+
 describe("LiveRun (PAT-63): the live screen of round K", () => {
   it("the head (W-116): the name first, then the row voto tile, then the strip; none without a voto", () => {
     const html = renderToStaticMarkup(
@@ -35,6 +44,33 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
       </LiveHead>,
     );
     expect(bare).not.toContain("k-livevoto");
+  });
+
+  it("the head's name (Q-581 (a), PAT-24): a key only when the thing has verbs now, which wait for the hold", () => {
+    const draw = (verbs: boolean) =>
+      renderToStaticMarkup(
+        <LiveHead
+          name="Pull"
+          scoreLabel="x"
+          held={
+            verbs
+              ? {
+                  label: "Cosa fare",
+                  shut: "Chiudi",
+                  verbs: [{ key: "r", label: "Elimina", icon: "trash", onClick: noop }],
+                }
+              : undefined
+          }
+        >
+          <i className="strip" />
+        </LiveHead>,
+      );
+    expect(draw(false)).toContain('<span class="k-livename">Pull</span>');
+    expect(draw(true)).toMatch(
+      /<button[^>]*class="k-livename"[^>]*aria-expanded="false"[^>]*>Pull</,
+    );
+    expect(draw(true)).toContain("strip");
+    expect(draw(true)).not.toContain("Elimina");
   });
 
   it("the chips: a mark per step — warm-up small, done in its judged colour, to do a ring; off faint", () => {

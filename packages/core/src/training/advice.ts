@@ -6,7 +6,8 @@
  *            (TR-31). It moves: the first set, the next ones losing the reps
  *            this exercise usually loses per set at one load. As many sets
  *            as the more of the last two sessions (one cut short does not
- *            lower the next)
+ *            lower the next). «Last» is the last session at today's place among the
+ *            exercises for its main muscle (TR-20, `comparable`), else the last one
  *   rest     the person's median for it (within floors), adapted to the
  *            last sessions' rep drops and RIR; unilateral: after both sides,
  *            less the other side's time
@@ -34,6 +35,7 @@ import {
 } from "../engines/training";
 import type { HistorySession, HistorySet } from "./history";
 import { bestE1rm } from "./log";
+import { comparable } from "./place";
 import { asLastTime, guideOf, proposeSets, type ProposedSet } from "./plan";
 
 export type ExerciseSettings = {
@@ -43,6 +45,8 @@ export type ExerciseSettings = {
 
 export type ExerciseAdvice = {
   proposed: ProposedSet[];
+  /** «L'ultima volta» (TR-20): the sets of the session the proposal starts from. */
+  last: readonly HistorySet[];
   role: Role;
   /** The guide's working reps, for the effort mark (Q-553 (a)); null when unknown. */
   range: readonly [number, number] | null;
@@ -92,12 +96,17 @@ export function adviseExercise(p: {
   /** One tap of load on the total (TR-02): `stepFor` of the exercise; else TR-02's default. */
   step?: ((kg: number) => number) | undefined;
   history: readonly HistorySession[];
+  /** The session it is for: its day and the exercise's place in it (TR-20); without it, the
+   * last session whatever its place. */
+  now?: Pick<HistorySession, "place" | "day"> | undefined;
   timing: Timing;
   settings?: ExerciseSettings | undefined;
 }): ExerciseAdvice {
   const h = p.history;
-  const last = h.at(-1)?.sets.map(asLast);
-  const before = h.at(-2)?.sets.map(asLast);
+  // the sets start from a session like this one; rest, drop and trend read them all
+  const like = p.now ? comparable(h, p.now) : h;
+  const last = like.at(-1)?.sets.map(asLast);
+  const before = like.at(-2)?.sets.map(asLast);
   const plan = proposeSets(p.pattern, last, before, p.step);
   const range = guideOf(p.pattern)?.reps;
   // The load stays (TR-31): his last time, set by set; no rep more after a set too hard.
@@ -118,7 +127,7 @@ export function adviseExercise(p: {
     (tail.length ? plan.sets.slice(0, plan.sets.length - tail.length) : plan.sets);
   // A session cut short does not lower the next one: as many sets as the more of the last two.
   const most =
-    Math.max(0, ...h.slice(-2).map((x) => x.sets.filter((y) => !y.warmup).length)) -
+    Math.max(0, ...like.slice(-2).map((x) => x.sets.filter((y) => !y.warmup).length)) -
     tail.length;
   const base =
     proposal.length > 0 && proposal.length < most
@@ -227,6 +236,7 @@ export function adviseExercise(p: {
 
   return {
     proposed,
+    last: like.at(-1)?.sets ?? [],
     role,
     range: range ?? null,
     restS,

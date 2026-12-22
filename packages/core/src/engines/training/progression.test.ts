@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import type { LastSet } from "./progression";
 import { GUIDES, nextTarget } from "./progression";
-import { nextSession, orderEffect, volumeState, weeklySets } from "./session";
+import { nextSession, volumeState, weeklySets } from "./session";
 
 const set = (
   reps: number | null,
@@ -255,27 +255,5 @@ describe("the session as a whole", () => {
       { reason: "hold", sets: 2, reps: [8, 12], loadKg: "50" },
     ]);
     expect(s.every((x) => x.adjusted.includes("readiness"))).toBe(true);
-  });
-  it("the order effect is learnt from history and shown, not applied", () => {
-    const history = [
-      ...[100, 102, 98].map((e1rm) => ({ exercise: "bench", position: 0, e1rm })),
-      ...[94, 95, 93].map((e1rm) => ({ exercise: "bench", position: 1, e1rm })),
-      ...[80, 81].map((e1rm) => ({ exercise: "row", position: 2, e1rm })),
-    ];
-    const order = orderEffect(history);
-    expect(order.get(0)).toBe(1);
-    expect(order.get(1)).toBe(0.94); // (0.974 ÷ 1.036) on the medians
-    expect(order.get(2)).toBe(1); // two sessions only: says nothing
-    const s = nextSession({
-      exercises,
-      weekSoFar: new Map([
-        ["chest", 12],
-        ["back", 12],
-      ]),
-      readiness: [],
-      order,
-    });
-    expect(s.map((x) => x.orderFactor)).toEqual([null, 0.94]);
-    expect(s[1]!.target).toMatchObject({ loadKg: "52.5" });
   });
 });

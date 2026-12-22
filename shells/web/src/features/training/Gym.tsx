@@ -45,7 +45,7 @@ import {
   withLast,
   type Shown,
 } from "./gym-control";
-import { chipVerbs, gymVerbs } from "./gym-keys";
+import { chipVerbs, gymVerbs, headVerbs } from "./gym-keys";
 import { liveChips, restPlan } from "./gym-k";
 import { footSteps, GymAdd, GymCard, GymFoot, GymHead } from "./GymK";
 import { asInput, forecastReps, nextSet, partIndex, partKey, planAim } from "./gym-live";
@@ -600,7 +600,7 @@ export function Gym({
           }
         : null,
   });
-  // «Elimina la sessione», asked first: live (a held chip's verb) or over (the foot's)
+  // «Elimina la sessione», asked first: live (the head's held name) or over (the foot's)
   const confirm = (
     <Confirm
       open={removing}
@@ -616,8 +616,7 @@ export function Gym({
     />
   );
 
-  // Round K (W-107…W-113, 5 Dec): one level — the head, the exercises's row, the card with its two
-  // views, the foot. The session over keeps the box (no round drew it).
+  // Round K (W-107…W-113): the head, the exercises's row, the card, the foot; a session over: its box
   // the lit exercise's counts while no set runs (Q-376 (a)), in the place of «in posizione»
   const counts: AskStep[] =
     // not in the change between two sides either: the set is running (TR-13)
@@ -649,6 +648,7 @@ export function Gym({
       x?.unilateral && !fixed ? side : undefined,
     );
     const now = { session, exercises, phase: phase.kind };
+    const running = phase.kind === "set" || phase.kind === "setup";
     return (
       <main className="k-page k-liverun fam-train">
         <section className="k-liveground" aria-label={W.place}>
@@ -669,6 +669,7 @@ export function Gym({
                   }
                 : null
             }
+            verbs={headVerbs({ running, remove: () => setRemoving(true) })}
             onFinish={() => setEnding(true)}
           />
           <LiveChips
@@ -690,12 +691,11 @@ export function Gym({
                     onShut: () => setHeld(false),
                     verbs: chipVerbs({
                       x,
-                      running: phase.kind === "set" || phase.kind === "setup",
+                      running,
                       on: {
                         skip: () => void skip(),
                         swap,
                         drop: () => (setHeld(false), void poi.drop(x)),
-                        remove: () => setRemoving(true),
                       },
                     }),
                   },
