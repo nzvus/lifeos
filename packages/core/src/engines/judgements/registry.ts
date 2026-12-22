@@ -21,6 +21,7 @@ export const FOOD: ScoringModel = {
     {
       key: "density",
       ref: ["fixed"] as const,
+      own: true,
       weight: w(30, 20, 50),
       why: "Nutrients per 100 kcal: protein × DIAAS, fibre, K, Ca, Fe, Mg, vitamins A/C/D, folate, omega-3.",
     },
@@ -33,37 +34,44 @@ export const FOOD: ScoringModel = {
     },
     {
       key: "value",
-      ref: ["fixed"] as const,
+      // full at the best fifth of his own priced foods (Q-55 (a)): sources only rank foods by
+      // nutrients per euro, and the rank depends on the price list, so no standard exists (W-162)
+      ref: ["history"] as const,
       weight: w(10, 0, 30),
-      why: "Useful nutrients per euro.",
+      why: "Useful nutrients per euro, against his own priced foods: no source gives a line.",
     },
     {
       key: "portion",
+      // his usual stays (Q-632 (a)): «not enough evidence» for meal patterns (NNR 2023)
       ref: ["history", "context"] as const,
       weight: w(14, 0, 30),
-      why: "Its kcal and macros against its share of the day's ranges: his usual share, moved by the day's other meals, a session near it and the hour of bed.",
+      why: "Its kcal and macros against its share of the day's ranges: his usual share, moved by the day's other meals, a session near it and the hour of bed. No source says how to share the day among meals.",
     },
     {
       key: "carbsQuality",
       ref: ["fixed"] as const,
+      own: true,
       weight: w(8, 0, 20),
       why: "Carbs from whole or intrinsic sources; carbs per gram of fibre (10:1 or better).",
     },
     {
       key: "fatQuality",
       ref: ["fixed"] as const,
+      own: true,
       weight: w(7, 0, 20),
       why: "Unsaturated fat against saturated (2:1 or better).",
     },
     {
       key: "satiety",
       ref: ["fixed"] as const,
+      own: true,
       weight: w(7, 0, 20),
       why: "Protein and fibre per 100 kcal.",
     },
     {
       key: "variety",
       ref: ["fixed"] as const,
+      own: true,
       weight: w(4, 0, 15),
       why: "Food groups in the meal.",
     },
@@ -77,6 +85,7 @@ export const FOOD: ScoringModel = {
     "AHA 2017 (fat quality)",
     "Holt 1995 (satiety)",
     "ISSN 2017 (protein timing)",
+    "NNR 2023 (meal patterns)",
   ],
 };
 
@@ -88,16 +97,17 @@ export const SLEEP: ScoringModel = {
   parts: [
     {
       key: "duration",
-      ref: ["personal"] as const,
+      // 7–9 h, the same for every adult (Hirshkowitz 2015): a rule, not a number of his (W-162)
+      ref: ["fixed"] as const,
       weight: w(35, 25, 50),
-      why: "Hours slept in the day, naps included, against the person's need.",
+      why: "Hours slept in the day, naps included, against an adult's 7–9 h.",
     },
     {
       key: "regularity",
       ref: ["history"] as const,
       weight: w(35, 30, 100),
       locked: true,
-      why: "Bed and wake times against the 7-day mean: regularity predicts mortality better than duration.",
+      why: "Bed and wake times against the 7-day mean: regularity predicts mortality better than duration. The consensus (NSF 2023) says to be regular and gives no hour: his own mean.",
     },
     {
       key: "continuity",
@@ -112,7 +122,7 @@ export const SLEEP: ScoringModel = {
       why: "The morning check-in.",
     },
   ],
-  sources: ["Windred 2024", "Hirshkowitz 2015", "Ohayon 2017"],
+  sources: ["Windred 2024", "Hirshkowitz 2015", "Ohayon 2017", "NSF 2023"],
 };
 
 export const SESSION: ScoringModel = {
@@ -151,18 +161,19 @@ export const SESSION: ScoringModel = {
       key: "holding",
       // tenuta (Q-170 (a)): the reps kept from the first to the last set at one load
       ref: ["fixed"] as const,
+      own: true,
       weight: w(10, 0, 25),
       why: "Reps kept across the working sets at one load: a drop up to 20 % is normal.",
     },
     {
       key: "constancy",
-      // costanza (Q-176 (a)): his own rhythm, no planned frequency exists
-      ref: ["history"] as const,
+      // costanza (Q-631 (a) over Q-176 (a)): the muscle every week, and his own rhythm
+      ref: ["fixed", "history"] as const,
       weight: w(10, 0, 20),
-      why: "Weeks of the last 4 with the exercise, against his usual share of the 12 before.",
+      why: "Its main muscle trained in each of the last 4 weeks, or his own rhythm with the exercise (the 12 weeks before) if worse.",
     },
   ],
-  sources: ["Schoenfeld 2017", "Helms 2016 (RIR)", "Grgic 2017"],
+  sources: ["Schoenfeld 2017", "Helms 2016 (RIR)", "ACSM 2026", "WHO 2020", "Grgic 2017"],
 };
 
 export const WEIGHING: ScoringModel = {
@@ -174,6 +185,7 @@ export const WEIGHING: ScoringModel = {
     {
       key: "reliable",
       ref: ["context"] as const,
+      own: true,
       weight: w(30, 20, 100),
       locked: true,
       why: "Morning, fasted, after the toilet, same scale; lowered by the day before. It also weighs the weigh-in in the trend (E4).",
@@ -187,6 +199,7 @@ export const WEIGHING: ScoringModel = {
     {
       key: "consistency",
       ref: ["history"] as const,
+      own: true,
       weight: w(30, 10, 40),
       why: "Valid weigh-ins in the last 7 days. The number itself is never judged.",
     },
@@ -215,6 +228,7 @@ export const WATER: ScoringModel = {
     {
       key: "spread",
       ref: ["fixed", "context"] as const,
+      own: true,
       weight: w(20, 0, 30),
       why: "Small doses, and little in the 2 h before bed.",
     },
@@ -275,7 +289,7 @@ export const REGISTRY: readonly ScoringModel[] = [
 /** Declared in the spec with parts but no weights yet: listed so the score's page can say so. */
 export const PENDING = ["distribution", "recoveryFull"] as const;
 
-/** What a model's criterion is judged against (MOD-43), by the model's id; undefined if unknown. */
-export function refOf(model: string, key: string): PartDef["ref"] | undefined {
-  return REGISTRY.find((m) => m.id === model)?.parts.find((p) => p.key === key)?.ref;
+/** A model's criterion as declared (its reference, MOD-43; whose its numbers are), by the model's id. */
+export function partDef(model: string, key: string): PartDef | undefined {
+  return REGISTRY.find((m) => m.id === model)?.parts.find((p) => p.key === key);
 }

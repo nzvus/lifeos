@@ -8,7 +8,7 @@
  */
 import { F } from "@lifeos/kit";
 import { REGISTRY, type ScoringModel } from "@lifeos/core/engines/judgements";
-import { MODEL_WORDS, REFERENCE_WORDS } from "@/i18n/judgements";
+import { MODEL_WORDS, OWN_NOTE, REFERENCE_WORDS, whyOf } from "@/i18n/judgements";
 
 export { MODEL_WORDS, REFERENCE_WORDS } from "@/i18n/judgements";
 
@@ -46,11 +46,14 @@ export function modelPage(model: ScoringModel): ModelPage {
     sub: w.sub,
     intro: w.intro,
     since: model.date,
-    sources: model.sources.join(" · "),
+    sources: [
+      ...model.sources,
+      ...(model.parts.some((p) => p.own) ? [OWN_NOTE] : []),
+    ].join(" · "),
     parts: model.parts.map((p) => ({
       key: p.key,
       name: w.parts[p.key]?.name ?? p.key,
-      why: w.parts[p.key]?.why ?? p.why,
+      why: whyOf(model.id, p.key) ?? p.why,
       // Against what (the worse counts when more than one), for «Perché?» and the tile.
       against: p.ref.map((r) => REFERENCE_WORDS[r]),
       share: F.num((p.weight.default / total) * 100, "%"),

@@ -15,6 +15,7 @@ import type { Guide, LastSet, Target } from "./progression";
 import { nextTarget } from "./progression";
 import { median } from "./stats";
 
+/** At least 10 a week (ACSM 2026); 20 is where more gives little, not a proven top. */
 export const VOLUME_BAND = { low: 10, high: 20 } as const;
 const INDIRECT = 0.5;
 

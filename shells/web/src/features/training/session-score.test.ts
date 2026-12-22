@@ -60,9 +60,12 @@ describe("exerciseVoti (A5; Q-57 (a))", () => {
     });
   it("one voto per session with work sets, newest first, each 0–100", () => {
     const h = ["01", "04", "08"].map((d) => session("2026-11-" + d, [10, 9, 8]));
-    const out = exerciseScores(new Map([["press", h]]), advise, {} as never).get(
-      "press",
-    )!;
+    const out = exerciseScores(
+      new Map([["press", h]]),
+      advise,
+      () => null,
+      {} as never,
+    ).get("press")!;
     expect(out.map((x) => x.day)).toEqual(["2026-11-08", "2026-11-04", "2026-11-01"]);
     for (const x of out) {
       expect(x.score.value).toBeGreaterThanOrEqual(0);
@@ -75,7 +78,9 @@ describe("exerciseVoti (A5; Q-57 (a))", () => {
       sets: [{ ...set(10, "20"), warmup: true }],
     };
     expect(
-      exerciseScores(new Map([["press", [warm]]]), advise, {} as never).get("press"),
+      exerciseScores(new Map([["press", [warm]]]), advise, () => null, {} as never).get(
+        "press",
+      ),
     ).toEqual([]);
   });
 });
@@ -103,6 +108,7 @@ describe("sessionTrend (VIS-115; Q-182 (a))", () => {
       { byExercise: new Map([["row", h]]), past },
       "pull",
       advise,
+      () => null,
       {} as never,
       now,
     )!;
@@ -113,7 +119,7 @@ describe("sessionTrend (VIS-115; Q-182 (a))", () => {
   });
   it("a scheda of the day, no working serie yet: no point for today (Q-407 (a), PAT-106)", () => {
     const by = { byExercise: new Map([["row", h]]), past };
-    const t = sessionTrend(by, "pull", advise, {} as never, {
+    const t = sessionTrend(by, "pull", advise, () => null, {} as never, {
       ...now,
       work: 0,
       voto: null,
@@ -124,7 +130,7 @@ describe("sessionTrend (VIS-115; Q-182 (a))", () => {
     // one past session alone is one point: no chart
     const one = new Map([...past].slice(0, 1));
     expect(
-      sessionTrend({ ...by, past: one }, "pull", advise, {} as never, {
+      sessionTrend({ ...by, past: one }, "pull", advise, () => null, {} as never, {
         ...now,
         work: 0,
         voto: null,
@@ -133,10 +139,24 @@ describe("sessionTrend (VIS-115; Q-182 (a))", () => {
   });
   it("no scheda, or none before it: no chart", () => {
     expect(
-      sessionTrend({ byExercise: new Map(), past }, null, advise, {} as never, now),
+      sessionTrend(
+        { byExercise: new Map(), past },
+        null,
+        advise,
+        () => null,
+        {} as never,
+        now,
+      ),
     ).toBeNull();
     expect(
-      sessionTrend({ byExercise: new Map(), past }, "legs", advise, {} as never, now),
+      sessionTrend(
+        { byExercise: new Map(), past },
+        "legs",
+        advise,
+        () => null,
+        {} as never,
+        now,
+      ),
     ).toBeNull();
   });
 });

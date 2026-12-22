@@ -26,7 +26,8 @@ export type RestS = { low: number; high: number };
 /** The pausa after a warm-up set (TR-12, Q-353 (a)): his median held in this band, its floor
  * when he has fewer than 5 of his own. */
 export const WARMUP_REST = { low: 60, high: 120 } as const;
-/** The band of a working pausa (TR-63, Q-352 (a); Singer 2024, ACSM 2026): one for every exercise. */
+/** The band of a working pausa (TR-63, Q-352 (a)), one for every exercise. The floor:
+ * Singer 2024 (a small benefit over 60 s); the 3 min top is the app's (no gain seen over 90 s). */
 export const REST_BAND = { low: 60, high: 180 } as const;
 
 export type RestVerdict = "short" | "in" | "long";
@@ -126,6 +127,7 @@ export function expectedSetS(p: {
 /**
  * How ready the body is today (v1 ADR-0049): a short night (< 6 h), the check-in's energy 1–2
  * or stress 4–5 of 5. Any of them: keep the load, one set fewer. A hint, never applied by itself.
+ * The 6 h are the app's own number (W-162): a short night alone was not significant (Craven 2022).
  */
 export type ReadinessReason = "short_night" | "low_energy" | "high_stress";
 export function readiness(p: {

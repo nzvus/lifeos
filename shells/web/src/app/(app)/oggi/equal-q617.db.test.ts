@@ -52,6 +52,7 @@ import {
   placed,
   readExercises,
   readHistoryRows,
+  readMuscleDays,
   readTrainingHistory,
   readWeekWork,
   type HistorySession,
@@ -71,6 +72,7 @@ import {
   drawnAsCube,
   drawnAsRoutine,
   exerciseScores,
+  muscleNow,
   pastProgressions,
   readSessionViews,
   scoredExercise,
@@ -305,6 +307,7 @@ async function oldSessionViewsOf(
     const ids = s.children.flatMap((c) => (c.item ? [c.item.id] : []));
     const history = await oldReadTrainingHistory(db, owner, ids, s.id, s.day);
     const timing = learnTiming(history.sessions);
+    const muscleOf = await readMuscleDays(db, owner, s.day as IsoDate, catalog);
     const readiness = Number(s.values["readiness"] ?? 0) || null;
     const tired = readiness !== null && readiness <= 2;
     // Every exercise, as the gym counts them (a skipped one lowers the volume).
@@ -331,7 +334,7 @@ async function oldSessionViewsOf(
         : [];
       return {
         ...made.scored,
-        constancy: c.item ? constancy(days, s.day) : null,
+        constancy: c.item ? constancy(days, s.day, muscleNow(c, s.day, muscleOf)) : null,
       };
     });
     const sc: Score = score(SESSION, sessionParts(scored), weights["session"]);
@@ -360,13 +363,13 @@ async function oldSessionViewsOf(
         // a finished one's charts as the gym draws them: its exercises's sessions with this one,
         // each judged (`readExerciseJudged`'s way, one read of its own exercises)
         s.status === "done"
-          ? await oldJudgedWith(db, owner, s, byId, rack, weights)
+          ? await oldJudgedWith(db, owner, s, byId, rack, weights, muscleOf)
           : null,
       ),
       pauses: pausesOf(timing),
       // its routine's sessions over time, from the same read (Q-182 (a))
       minutes: drawnAsRoutine(s) ? Math.round(secondsLeft(todo, timing) / 60) : null,
-      trend: sessionTrend(history, s.item?.id ?? null, advise, weights, {
+      trend: sessionTrend(history, s.item?.id ?? null, advise, muscleOf, weights, {
         day: s.day,
         work: s.children.reduce((n, c) => n + c.sets.filter((t) => !t.warmup).length, 0),
         voto: box?.value ?? null,
@@ -384,6 +387,7 @@ async function oldJudgedWith(
   byId: ReadonlyMap<string, Awaited<ReturnType<typeof readExercises>>[number]>,
   rack: Rack | null,
   weights: WeightBook,
+  muscleOf: Awaited<ReturnType<typeof readMuscleDays>>,
 ) {
   const ids = s.children.flatMap((c) => (c.item ? [c.item.id] : []));
   const h = await oldReadTrainingHistory(
@@ -398,6 +402,7 @@ async function oldJudgedWith(
     voti: exerciseScores(
       h.byExercise,
       oldAdviser(byId, learnTiming(h.sessions), rack),
+      muscleOf,
       weights,
     ),
   };

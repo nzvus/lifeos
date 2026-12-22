@@ -3,7 +3,7 @@
  * pure, no database, so the composer scores the meal as it is built and Today
  * scores the logged one the same way (dossiers/meal-score.md §8).
  */
-import { MOMENT_WORDS, REFERENCE_WORDS, criterionNote } from "@/i18n/judgements";
+import { MOMENT_WORDS, REFERENCE_WORDS, criterionNote, whyOf } from "@/i18n/judgements";
 import type { BoxEntry } from "@lifeos/kit";
 import type { FoodTargets } from "@lifeos/core/day";
 import { FOOD, score, type Weights } from "@lifeos/core/engines/judgements";
@@ -122,8 +122,9 @@ export function linesScore(
   const s = counted ? fuel! : alone;
   // a criterion the moment reads its own way, or weighs its own way, says so (MOD-43, Q-49 (a))
   const momentNote = (key: string) => {
-    const why = counted ? MOMENT_WORDS[counted].parts[key] : undefined;
-    if (!counted || !why) return {};
+    const said = counted ? MOMENT_WORDS[counted].parts[key] : undefined;
+    if (!counted || !said) return {};
+    const why = whyOf(FOOD.id, key, said)!;
     return {
       why,
       ...(MOMENT_READS[counted].includes(key)

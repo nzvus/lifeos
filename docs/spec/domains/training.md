@@ -206,14 +206,20 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   — Today: not built.
 
 ## 6. Session score (MOD-43 instance)
-- **TR-50** Parts (weights fixed, x10): **progressione** 40 = share of exercises at least
-  equal to their comparable (TR-22, within 1 rep; a set at another load brought to it by
-  TR-21 both ways); **volume** 30 = working sets done ÷ proposed, full at 90–120 %, 0 half a
-  plan beyond; **impegno** 20 = share of exercises whose last-set RIR is in the band (TR-32),
-  left out and named without RIR; **pause** 10 = share of measured rests within ± 30 % of the
-  planned. Shown on the session's box on Today and Body. [TRAIN-06, TRAIN-31, TRAIN-36, E7
-  «Training session»; Schoenfeld 2017, Helms 2016, Grgic 2017] — Today: partial
-  (`score.ts`: progression compares with the proposal, not the comparable).
+- **TR-50** Parts (`session` v2; weights fixed, x10), each graded 0–1, an exercise's grade then the mean:
+  **progressione** 30 = the working sets' reps against the proposal, a set at another load brought to it
+  (TR-21) · **volume** 25 = working sets done ÷ proposed, full at 90–120 %, 0 half a plan beyond · **sforzo**
+  15 = the last set's RIR in the band (TR-32), left out and named without RIR · **recuperi** 10 = the measured
+  rests in TR-63's band · **tenuta** 10 = the reps kept at one load, a drop to 20 % full, 0 at 50 % (the app's
+  numbers) · **costanza** 10 = the worse of two [Q-631 (a), 22 Dec, over Q-176 (a); MOD-43 «his usual never
+  judges alone where a standard exists»]: **the standard**, the share of the last 4 rolling weeks in which
+  its main muscle (the first of its `muscleGroups`) was trained, by any exercise but a cardio (ACSM 2026, WHO
+  2020: every major muscle, every week); **his rhythm**, the share of those weeks with the exercise against his
+  share of the 12 before. WHEN one is not known — a cardio or an exercise with no muscle, a log begun inside
+  the 4 weeks; no session in the 12 before — THEN the other alone, and with neither the part is left out and
+  named. [TRAIN-06, TRAIN-31, TRAIN-36, E7 «Training session»; Q-157 (a), Q-170 (a); Schoenfeld 2017, Helms
+  2016, Grgic 2017] — Today: built (`score.ts` `sessionParts`, `constancy`; `history.ts` `readMuscleDays`);
+  progression compares with the proposal, not the comparable (TR-22); the live gym's voto has no costanza.
 
 ## 7. Not done (decided; code still holding them is removed in phase 4)
 - **TR-60** Dropped by n06/c02: e1RM with RIR; expected reps from the trend; order as a

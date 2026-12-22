@@ -22,7 +22,7 @@ import { presetChoices } from "@lifeos/core/food/choices";
 import { linesScore } from "@/features/food/lines-score";
 import { MOMENT_USES, type Moment } from "@lifeos/core/food/moment";
 import { MOMENT_WORDS } from "@/i18n/judgements";
-import { MODEL_WORDS } from "@/features/progress/models";
+import { whyOf } from "@/i18n/judgements";
 import { LIMIT_FIELD, mealLimits, microsOf } from "@/features/day/nutrients";
 import { dayMicros } from "@lifeos/core/food/micros";
 import type { LibraryRow } from "@/features/library/library";
@@ -235,7 +235,7 @@ export function withWhy<S extends { parts: { key?: string; why?: string }[] }>(
     ...score,
     parts: score.parts.map((q) => {
       // a criterion already saying its own words keeps them (a meal's moment, FD-51)
-      const why = q.why ?? (q.key ? MODEL_WORDS["food"]?.parts[q.key]?.why : undefined);
+      const why = q.why ?? (q.key ? whyOf("food", q.key) : undefined);
       return why ? { ...q, why } : q;
     }),
   };

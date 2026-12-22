@@ -28,6 +28,11 @@ export type PartDef = {
   weight: WeightRange;
   /** A health limit: shown as locked; its minimum is above zero. */
   locked?: boolean | undefined;
+  /**
+   * Its numbers are the app's own: no source sets them (W-162, the study of 22 Dec). Said on the
+   * screen as «dell'app*», FD-30's mark; never given a source they do not have.
+   */
+  own?: true;
   /** Why it is there, for the score's page ("Come valutiamo"). */
   why: string;
 };
