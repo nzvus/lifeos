@@ -12,6 +12,12 @@
  * W-163 «Non si possono eliminare singole marche o singole porzioni»): a brand's name and its
  * bin; a confezione's grams typed in its place, its price as it is, its bin. The kit knows no
  * type (PAT-81): words and callbacks come from the caller.
+ *
+ * Small, touched it opens (W-214, Q-646 (a)): a tile with `values` says its name cut short, those
+ * values, its score and its strip; the one on, its whole name and `more` too. The tap is the
+ * pick, so the one chosen is the one open; the row slides to keep it under the finger
+ * (`row-slide.ts`). `VariantChip` is the one chip: a line's brands (`ChoiceList` `row`) and a
+ * session's exercises (`LiveChips`, `place`) are drawn by it too.
  */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useAway } from "./away";
@@ -20,13 +26,35 @@ import { F } from "./format";
 import { holdDown, useHold } from "./hold";
 import { useNaming } from "./ListHead";
 import { Glyph } from "./Glyph";
+import { resolveGlyph, type GlyphOf } from "./glyph";
+import { ICONS } from "./icons.generated";
 import { MeasureNumber } from "./MeasureNumber";
+import { useRowSlide } from "./row-slide";
 import { WORDS } from "./words";
 
-export type VariantTile = {
+/** What a chip that opens when touched says (W-214, Q-646 (a)). */
+export type VariantFace = {
+  /** Always seen: its kcal. */
+  values?: readonly string[];
+  /** Only on the one on: its price. */
+  more?: readonly string[];
+  /** Its score, in its band's colour. */
+  voto?: number;
+  /** The shut row's own strip at its foot (`energyStrip`): width in %, colour. */
+  strip?: readonly { w: number; c: string }[];
+};
+
+export type VariantTile = VariantFace & {
   key: string;
   label: string;
   meta?: string;
+  /**
+   * Its drawing with its tool's mark: small it stands for the name, where no other chip of the
+   * row has the same (`soleSymbols`); on, the name.
+   */
+  symbol?: GlyphOf;
+  /** Under its name or its symbol (a session's sets). */
+  marks?: ReactNode;
   /** A long press renames it: a refusal to show, or null (his §311). */
   onRename?: (name: string) => Promise<string | null>;
   /**
@@ -69,11 +97,23 @@ export type VariantTile = {
   planned?: true;
 };
 
-type TileOwn = "key" | "label" | "meta" | "onRename" | "onRemove" | "tint" | "planned";
+type TileOwn =
+  | "key"
+  | "label"
+  | "meta"
+  | "onRename"
+  | "onRemove"
+  | "tint"
+  | "planned"
+  | keyof VariantFace;
 /** A thing's own tile out of a larger variant (a box's brand): only what the row draws. */
 export const variantTile = (x: Pick<VariantTile, TileOwn>): VariantTile => ({
   key: x.key,
   label: x.label,
+  ...(x.values ? { values: x.values } : {}),
+  ...(x.more ? { more: x.more } : {}),
+  ...(x.voto !== undefined ? { voto: x.voto } : {}),
+  ...(x.strip ? { strip: x.strip } : {}),
   ...(x.meta ? { meta: x.meta } : {}),
   ...(x.onRename ? { onRename: x.onRename } : {}),
   ...(x.onRemove ? { onRemove: x.onRemove } : {}),
@@ -187,17 +227,88 @@ function SizeField({
   );
 }
 
+/** Whether a tile opens when it is the one on: it has something to show small or open. */
+const opens = (v: VariantTile) =>
+  !!(v.values || v.more || v.strip || v.symbol) || v.voto !== undefined;
+
+/** The tiles whose symbol, with its tool's mark, is no other's in the row: by key. */
+export function soleSymbols(
+  items: readonly Pick<VariantTile, "key" | "symbol">[],
+): ReadonlySet<string> {
+  const drawn = items.map((v) => {
+    const r = v.symbol ? resolveGlyph(ICONS, v.symbol) : null;
+    return r?.d ? r.d + "|" + (r.mark?.d ?? "") : null;
+  });
+  return new Set(
+    items.flatMap((v, i) =>
+      drawn[i] && drawn.indexOf(drawn[i]) === drawn.lastIndexOf(drawn[i]) ? [v.key] : [],
+    ),
+  );
+}
+
+/** What a tile shows: its name (or its symbol, small), its values, its score, strip and marks. */
+function Face({
+  v,
+  on,
+  sole,
+  name = "k-kinname",
+}: {
+  v: VariantTile;
+  on: boolean;
+  sole: boolean;
+  /** Its name's class: a place with its own chip's type has its own. */
+  name?: string;
+}) {
+  return (
+    <>
+      {!on && sole && v.symbol ? (
+        <Glyph of={v.symbol} size="m" decorative />
+      ) : (
+        // drawn anew when it opens or shuts: a line that rolled starts again from its first letter
+        <span key={on ? "on" : "small"} className={name}>
+          {v.label}
+        </span>
+      )}
+      {v.meta && <span className="k-kinmeta">{v.meta}</span>}
+      {[...(v.values ?? []), ...(on ? (v.more ?? []) : [])].map((x, i) => (
+        <span key={i} className="k-kinmeta">
+          {x}
+        </span>
+      ))}
+      {v.voto !== undefined && (
+        <b className="k-vn" style={{ color: F.judge(v.voto).tone }}>
+          {v.voto}
+        </b>
+      )}
+      {v.strip && v.strip.length > 0 && (
+        <span className="k-ribbon" aria-hidden="true">
+          {v.strip.map((s, i) => (
+            <span key={i} style={{ width: s.w + "%", background: s.c }} />
+          ))}
+        </span>
+      )}
+      {v.marks}
+    </>
+  );
+}
+
 /** One variant's tile: a tap picks it, a hold renames it (`HoldHead`'s way, his §241 (e)). */
 export function VariantChip({
   v,
   on,
   onPick,
   renameLabel,
+  sole = false,
+  place,
 }: {
   v: VariantTile;
   on: boolean;
   onPick: () => void;
   renameLabel?: string;
+  /** Its symbol is no other's in the row (`soleSymbols`): small, it stands for the name. */
+  sole?: boolean;
+  /** A place with its own chip's shape and hold (a live session's row): its class, its handlers. */
+  place?: { className: string; handlers: object };
 }) {
   const still = !!v.held;
   const [editing, setEditing] = useState(still);
@@ -320,23 +431,39 @@ export function VariantChip({
       name
     );
   }
+  // the name its symbol stands for stays the button's own
+  const named = sole && v.symbol && !on ? { "aria-label": v.label } : {};
+  if (place)
+    return (
+      <button
+        type="button"
+        className={place.className}
+        aria-pressed={on}
+        {...named}
+        {...place.handlers}
+        onClick={onPick}
+      >
+        <Face v={v} on={on} sole={sole} name="n" />
+      </button>
+    );
   return (
     <button
       type="button"
       className={
         "k-chip k-hchip k-kin k-variant" +
+        (opens(v) ? " opens" : "") +
         (on ? " on" : "") +
         (v.planned ? " planned" : "") +
         (holds ? " k-hold" : "") +
         (holding ? " holding" : "")
       }
       aria-pressed={on}
+      {...named}
       onClick={onPick}
       {...(v.tint ? { style: { "--kin": v.tint } as CSSProperties } : {})}
       {...handlers}
     >
-      <span className="k-kinname">{v.label}</span>
-      {v.meta && <span className="k-kinmeta">{v.meta}</span>}
+      <Face v={v} on={on} sole={sole} />
     </button>
   );
 }
@@ -356,13 +483,25 @@ export function VariantRow({
   onAdd?: (name: string) => Promise<string | null>;
   /** The row's name, its «+», the name field's placeholder; `rename` names a held tile's field. */
   words: { row: string; add: string; name: string; rename?: string };
-  /** What the row holds, its «+»'s icon: a brand a tag, a confezione the box (W-40 zone 2). */
-  kind?: "brands" | "packs";
+  /**
+   * What the row holds, its «+»'s icon: a brand a tag, a confezione the box (W-40 zone 2), a
+   * meal's ways the meal's own.
+   */
+  kind?: "brands" | "packs" | "meals";
 }) {
+  const row = useRef<HTMLDivElement>(null);
+  const slide = useRowSlide(row, on, !items.some(opens));
+  const sole = soleSymbols(items);
   const { naming, setNaming, busy, error, setError, make: save } = useNaming(onAdd);
   return (
     <div className="k-stack g1 k-kinrows">
-      <div className="k-hrow k-kinrow variants" role="group" aria-label={words.row}>
+      <div
+        ref={row}
+        className="k-hrow k-kinrow variants"
+        role="group"
+        aria-label={words.row}
+        onClickCapture={slide}
+      >
         {onAdd &&
           (naming ? (
             <input
@@ -388,7 +527,10 @@ export function VariantRow({
               onClick={() => setNaming(true)}
             >
               <Glyph of={{ ui: "add" }} decorative />
-              <Glyph of={{ ui: kind }} decorative />
+              <Glyph
+                of={kind === "meals" ? { kind: "meal", fam: "food" } : { ui: kind }}
+                decorative
+              />
               {items.length === 0 && <span>{words.add}</span>}
             </button>
           ))}
@@ -397,6 +539,7 @@ export function VariantRow({
             key={"v:" + v.key}
             v={v}
             on={v.key === on}
+            sole={sole.has(v.key)}
             onPick={() => onPick(v.key)}
             renameLabel={words.rename ?? words.name}
           />

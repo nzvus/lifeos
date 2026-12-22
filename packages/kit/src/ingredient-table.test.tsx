@@ -234,7 +234,12 @@ describe("ChoiceList as a riga's row (Q-409 (c)): one sideways row, no band, no 
                 { key: "perKg", label: "€/kg" },
               ],
               options: [
-                { value: "l", label: "500 g · Lidl", tint: "red", sub: "0,89 €" },
+                {
+                  value: "l",
+                  label: "500 g · Lidl",
+                  tint: "red",
+                  face: { values: ["372 kcal"], more: ["0,89 €"], voto: 72 },
+                },
                 { value: "", label: "Nessuna marca", tint: "grey" },
               ],
             },
@@ -244,10 +249,11 @@ describe("ChoiceList as a riga's row (Q-409 (c)): one sideways row, no band, no 
     );
     expect(html).toContain('class="k-iswipe choosing"');
     expect(html).toContain('class="k-stack g1 k-choicelist row"');
-    expect(html).toContain('class="k-choices"');
+    expect(html).toContain('class="k-choices k-kinrow variants"');
     expect(html).not.toContain("k-sortband");
-    expect(html.match(/k-choicerow/g)).toHaveLength(2);
-    expect(html).toMatch(/k-variant on" aria-pressed="true"[^>]*>.*?500 g · Lidl/);
+    expect(html).not.toContain("k-choicerow");
+    expect(html).toMatch(/k-variant opens on" aria-pressed="true"[^>]*>.*?500 g · Lidl/);
+    expect(html).toContain("0,89 €");
   });
 });
 

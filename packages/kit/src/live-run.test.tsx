@@ -98,6 +98,49 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
     expect(html).toMatch(/k-livechip off" aria-pressed="true"/);
   });
 
+  it("small, a chip is its movement's symbol with its tool; on, its name; two alike keep theirs (W-214, PAT-102)", () => {
+    const row = (lit: string) =>
+      renderToStaticMarkup(
+        <LiveChips
+          label="x"
+          lit={lit}
+          pick={noop}
+          chips={[
+            {
+              key: "a",
+              name: "Panca",
+              pattern: "horizontal_press",
+              equipment: "manubri",
+            },
+            {
+              key: "b",
+              name: "Panca 2",
+              pattern: "horizontal_press",
+              equipment: "manubri",
+            },
+            { key: "c", name: "Panca 3", pattern: "horizontal_press", equipment: "cavi" },
+            { key: "d", name: "Altro" },
+          ].map(({ key, name, pattern, equipment }) => ({
+            key,
+            name,
+            marks: [{}],
+            ...(pattern ? { symbol: { fam: "train", pattern, equipment } } : {}),
+          }))}
+        />,
+      );
+    const small = row("d");
+    // the same drawing and mark twice: both say their names; the third is alone
+    expect(small).toContain('<span class="n">Panca</span>');
+    expect(small).toContain('<span class="n">Panca 2</span>');
+    expect(small).not.toContain('<span class="n">Panca 3</span>');
+    expect(small).toMatch(/aria-label="Panca 3"[^>]*><span class="k-glyph/);
+    expect(small.match(/k-tool/g)).toHaveLength(1);
+    // on, it is its name and no symbol
+    const on = row("c");
+    expect(on).toContain('<span class="n">Panca 3</span>');
+    expect(on).not.toContain("k-glyph");
+  });
+
   it("a chip held: the chip, then a tile a verb in the row's place — the one that deletes in the danger colour (Q-417 (a))", () => {
     const html = renderToStaticMarkup(
       <LiveChips

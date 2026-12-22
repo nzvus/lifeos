@@ -4729,19 +4729,9 @@ button.k-link {
   gap: var(--gap, 4px);
   overflow-x: auto;
 }
-/* the row fills its width (VIS-111; his 5 Dec «prendere tutto lo spazio in larghezza
-   proporzionalmente»): what is left is shared out among the tiles, never under their words — past
-   the width it is one sideways row still */
-.k-choices > .k-choicerow,
 .k-choices > .k-choiceopt {
   flex: 1 0 auto;
   width: auto;
-}
-.k-box.bands .k-choices > .k-kinrow.variants.k-choicerow > .k-variant {
-  flex: 1 0 auto;
-}
-.k-choices > .k-choicerow > .k-ivoto:empty {
-  display: none;
 }
 /* Q-411 A «Cornice» (his 5 Dec night: «un'espansione… tramite il bordo», «sembra infilato a
    caso»): the riga and the rows under it are one thing — at rest the wrapper is not a box; open,
@@ -7810,6 +7800,48 @@ button.k-kname::after {
 }
 .k-box.bands .k-kinrow.variants > .k-variant {
   box-shadow: inset 3px 0 0 var(--kin);
+}
+/* small, touched it opens (W-214, Q-646 (a), PAT-103): each chip as wide as what it says — the
+   name cut at 11 letters, its values, its voto; on, the name whole — never wider than its row,
+   where the name rolls (VIS-10). The strip of the shut row at its foot, the line above it raised.
+   No snap: the row is slid under the finger (`row-slide.ts`) */
+.k-kinrow.variants:has(> .k-variant.opens) {
+  scroll-snap-type: none;
+}
+.k-kinrow.variants > .k-variant.opens {
+  flex: none;
+  gap: 7px;
+  max-width: 100%;
+}
+/* a chip alone in its row takes the row (VIS-111) */
+.k-kinrow.variants > .k-variant.opens:only-child,
+.k-kinrow.variants > .k-kinadd + .k-variant.opens:last-child {
+  flex: 1 0 auto;
+}
+.k-variant.opens > .k-kinname {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 11ch;
+}
+.k-variant.opens.on > .k-kinname {
+  max-width: none;
+}
+.k-variant.opens > :is(.k-kinmeta, .k-vn) {
+  flex: none;
+  white-space: nowrap;
+}
+.k-variant.opens > .k-vn {
+  font-size: var(--fs-b2);
+}
+.k-variant.opens:has(> .k-ribbon) > :is(.k-kinname, .k-kinmeta, .k-vn) {
+  position: relative;
+  top: -2px;
+}
+.k-variant.opens > .k-ribbon {
+  position: absolute;
+  inset: auto 9px 3px;
+  height: 3px;
+  background: transparent;
 }
 /* Q-437 (a) (his W-149 (5) «non riesco a modificare i prezzi per le confezioni»): a confezione's
    price is its own tile, joined to its size's — the corner of every fact he can change (PAT-13
@@ -13891,6 +13923,34 @@ button.k-livename {
   touch-action: pan-x;
   user-select: none;
   -webkit-user-select: none;
+}
+/* small, its movement's symbol with its tool's mark, or its name cut; on, the name whole (W-214,
+   Q-646 (a)): the height, ground and ring are the row's own (PAT-102) */
+.k-livechips:not(.held) > .k-livechip {
+  align-items: center;
+  min-width: var(--touch);
+  max-width: 100%;
+}
+.k-livechips:not(.held) > .k-livechip > .n {
+  max-width: 11ch;
+}
+.k-livechips:not(.held) > .k-livechip[aria-pressed="true"] > .n {
+  max-width: 100%;
+}
+.k-livechip[aria-pressed] > .k-glyph {
+  height: 20px;
+  margin-right: 6px;
+  color: var(--ink);
+}
+.k-livechip[aria-pressed] > .k-glyph > svg {
+  width: 20px;
+  height: 20px;
+}
+.k-livechip[aria-pressed] > .k-glyph > .k-tool {
+  right: -10px;
+  bottom: -3px;
+  background: color-mix(in srgb, var(--mu, var(--muted)) 26%, var(--paper));
+  box-shadow: none;
 }
 .k-livechip.add {
   align-items: center;
