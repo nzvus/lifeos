@@ -250,6 +250,8 @@ Closed entries of `BACKLOG.md` older than 7 days, word for word, newest on top (
   **Answered 13 Dec:** Q-524 (a) — his «sì … mi va bene, ok» (W-194). Undo: write another letter here before phase 3's build of the Piano.
 
 ## History of open items
+- From Later, W-241 (the user, 22 Dec about 12:10, on …, moved 2026-12-22:
+  **Built 22 Dec:** a fill's dry run lists each voto that would appear, go or move (`scripts/fill-scores.ts`, the Elenco's own reader, inside a transaction always undone); not tried on a real Postgres server, only on PGlite.
 - From Later, W-180 (his 12 Dec night, chat, two messages; …, moved 2026-12-22:
   **Built 22 Dec, the numbers (Q-635 (a)):** `score()` gives given and lost, `judgements/cuts.ts` cuts each criterion by its parts (19 of 28, 9 say why whole); written points add up; varietà, valore and porzione are drawn whole on a pasto. Checked: 2 990 voti on the export of 22 Dec, main against the branch, every field: 0 different but those three splits gone (`~/Projects/LIFEOS/review/2026-12-22/w180/compare.txt`, x1yoga). Undo: `git revert` of its commit, `standInShares` back.
 - From Later, W-180 (his 12 Dec night, chat, two messages; …, moved 2026-12-22:

@@ -31,7 +31,7 @@ import { NEED_H, sleepOn, sleepParts } from "@lifeos/core/engines/sleep";
 import type { MicroTarget } from "@lifeos/core/engines/targets";
 import { addDays, localParts, type IsoDate } from "@lifeos/core/engines/time";
 import type { WeightBook } from "@lifeos/core/account/weights";
-import { linesScore } from "@/features/food/lines-score";
+import { linesScore, linesUnscored } from "@/features/food/lines-score";
 import type { Moment } from "@lifeos/core/food/moment";
 import { lineTotals } from "@lifeos/core/food/totals";
 import { weightProgress } from "@lifeos/core/goals";
@@ -57,6 +57,42 @@ export { sleepOfDay };
 // The entries each engine reads, declared once on their signal (MOD-65, Q-541 (a)).
 const mealPart = partOf("kcal_eaten", "meals");
 
+/** A pasto whose voto is not known, for its shut row (`linesUnscored`, Q-636 (a)). */
+export function mealUnscored(
+  meal: DayItem,
+  targets: FoodTargets | null,
+  estimates: ReadonlyMap<string, Record<string, string>>,
+  microTargets: readonly MicroTarget[] | null,
+  portion: number | null = null,
+  weights?: WeightBook,
+  valueRef?: number,
+): BoxEntry["unscored"] {
+  if (!hasField(meal.kind, "role")) return undefined;
+  return linesUnscored(
+    scoreLines(meal, estimates),
+    servingsText(meal),
+    targets,
+    microTargets,
+    portion,
+    weights?.["food"],
+    valueRef,
+  );
+}
+
+/** A pasto's righe and its porzioni as its voto reads them. */
+const scoreLines = (
+  meal: DayItem,
+  estimates: ReadonlyMap<string, Record<string, string>>,
+) =>
+  meal.lines.map((l) => ({
+    key: l.id,
+    quantity: l.quantity,
+    values: l.values,
+    estimates: lineEstimates(l, estimates),
+  }));
+const servingsText = (meal: DayItem) =>
+  typeof meal.values["servings"] === "string" ? meal.values["servings"] : null;
+
 export function mealScore(
   meal: DayItem,
   targets: FoodTargets | null,
@@ -72,13 +108,8 @@ export function mealScore(
 ): BoxEntry["score"] | undefined {
   if (!hasField(meal.kind, "role")) return undefined;
   return linesScore(
-    meal.lines.map((l) => ({
-      key: l.id,
-      quantity: l.quantity,
-      values: l.values,
-      estimates: lineEstimates(l, estimates),
-    })),
-    typeof meal.values["servings"] === "string" ? meal.values["servings"] : null,
+    scoreLines(meal, estimates),
+    servingsText(meal),
     targets,
     microTargets,
     portion,

@@ -119,6 +119,8 @@ export type LibraryRow = {
     parts: { name: string; score: number; weight: number }[];
     missing: string[];
   };
+  /** A saved meal whose voto is not known: its criteria, for the shut row (Q-636 (a)). */
+  unscored?: { name: string; score: number; weight: number; unknown?: true }[];
   /** An exercise: its best e1RM per session, oldest first, and its facts in words (§130 next). */
   exercise?: {
     trend: { d: string; v: number }[];

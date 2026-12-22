@@ -302,7 +302,12 @@ export function criterionNote(
 /** One criterion of a score as its tile reads it: names, score, weight, description, reference. */
 export function criterionPart(
   model: string,
-  p: { key: string; score: number; weight: number },
+  p: {
+    key: string;
+    score: number;
+    weight: number;
+    pieces?: readonly { key: string; given: number }[];
+  },
   name: string,
   short: string,
 ) {
@@ -312,6 +317,10 @@ export function criterionPart(
     short,
     score: p.score,
     weight: p.weight,
+    // what each part gave, for its bar cut side by side (Q-637 (a), VIS-107)
+    ...(p.pieces && p.pieces.length > 1
+      ? { split: Object.fromEntries(p.pieces.map((x) => [x.key, x.given])) }
+      : {}),
     ...criterionNote(model, p.key),
   };
 }

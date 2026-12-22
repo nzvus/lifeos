@@ -54,6 +54,8 @@ export type BoxEntry = {
   nameHref?: string;
   /** Its score (E7): the skyline behind it, the parts when it opens; missing parts named. */
   score?: CriteriaData;
+  /** Its voto not known (Q-636 (a), VIS-43): the criteria its shut row draws, with no number. */
+  unscored?: CriteriaData["parts"];
   /**
    * Its value's tile is an instrument (his §272–§273; VIS-111): shut, filled to `share` (0–1) of
    * what matters today, a wave on top, its tone and trend; open, the fill leaves the tile — the
@@ -274,7 +276,8 @@ export function Box({
       </div>
     ) : null;
   // The shut row's score: the mini skyline and its number over it, see-through (his §185).
-  const miniScore = dense && !expanded && e.score ? <RowScore score={e.score} /> : null;
+  const mini = e.score ?? (e.unscored && { value: null, parts: e.unscored, missing: [] });
+  const miniScore = dense && !expanded && mini ? <RowScore score={mini} /> : null;
   return (
     <div
       className={

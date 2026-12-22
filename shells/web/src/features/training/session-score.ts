@@ -14,6 +14,7 @@ import { score, SESSION, usualBand, type Score } from "@lifeos/core/engines/judg
 import {
   constancy,
   learnTiming,
+  sessionCuts,
   sessionParts,
   type MuscleDays,
   type ScoredExercise,
@@ -309,7 +310,13 @@ async function sessionViewsOf(
         constancy: c.item ? constancy(days, s.day, muscleNow(c, s.day, muscleOf)) : null,
       };
     });
-    const sc: Score = score(SESSION, sessionParts(scored), weights["session"]);
+    const sc: Score = score(
+      SESSION,
+      sessionParts(scored),
+      weights["session"],
+      undefined,
+      sessionCuts(scored),
+    );
     const plain = sessionBox(sc, null, [], true).score;
     // His usual progressione as the bracket over its bar, from four past sessions up (PRD-22).
     const band = usualBand(pastProgressions(history.byExercise, advise));

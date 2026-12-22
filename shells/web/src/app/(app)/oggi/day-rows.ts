@@ -32,6 +32,7 @@ import { dayReadings, withStep } from "@/features/day/readings";
 import {
   lineScores,
   mealScore,
+  mealUnscored,
   nightWordsOf,
   sleepGrown,
   sleepScore,
@@ -136,28 +137,33 @@ export function dayRows(p: RowsIn, pick: readonly DayItem[]) {
       );
     // a builder of its own says its burn in its panel; a row-grown entry in its row's (ATT-98)
     const dose: Grown | null = own ?? rowGrownOf(i, burn);
+    const meal = mealWhy(
+      mealScore(
+        i,
+        targets,
+        kinds,
+        micros,
+        mp?.score,
+        weights,
+        valueRef,
+        momentOf(i, items),
+      ),
+    );
+    const unscored = meal
+      ? undefined
+      : mealUnscored(i, targets, kinds, micros, mp?.score, weights, valueRef);
     return {
       // no sentence, no pill: every fact a tile or in its panel (PAT-108, `voceFace`)
       ...entryFace(shown, { own: l0 !== null, dose, head: rowValue(i) }),
       ...withScore(
         // the criteria carry «Come valutiamo»'s words, as in the Library (his §251; PAT-105)
-        mealWhy(
-          mealScore(
-            i,
-            targets,
-            kinds,
-            micros,
-            mp?.score,
-            weights,
-            valueRef,
-            momentOf(i, items),
-          ),
-        ) ??
+        meal ??
           weighScore(i, items, sctx) ??
           sleepScore(i, items, sctx) ??
           sessionViews.get(i.id)?.score ??
           undefined,
       ),
+      ...(unscored ? { unscored } : {}),
       l0,
       // each ingredient row its food's small score (Q-184 (a), VIS-43)
       ...(l0
