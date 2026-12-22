@@ -42,3 +42,37 @@ test("a page with no held list, reloaded, then Oggi by a move: drawn (DT-62)", a
   await page.waitForLoadState("networkidle");
   expect(errors).toEqual([]);
 });
+
+// Every page that reads held lists; the gym's needs a sessione, which this account has not.
+for (const to of ["/oggi", "/cibo/elenco", "/corpo/elenco"])
+  test(
+    "a held list lost while the cookie names it: loaded once, drawn whole: " + to,
+    async ({ page }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      await page.goto(to);
+      await page.waitForLoadState("networkidle");
+      const cookie = () => page.evaluate(() => document.cookie);
+      await expect.poll(cookie).toMatch(/held=\w/);
+      const held = (await cookie()).match(/held=[\w.]+/)![0];
+      // what is on screen, its clock aside
+      const text = async () =>
+        (await page.locator("main.k-page").innerText()).replace(/\d+:\d+/g, "#");
+      const whole = await text();
+      // a page load that brings no list: this page's memory is empty, the cookie says it is not
+      await page.goto(HOW);
+      await page.waitForLoadState("networkidle");
+      await page.evaluate((c) => (document.cookie = c + "; path=/; SameSite=Lax"), held);
+      let loads = 0;
+      page.on("request", (r) => {
+        if (r.isNavigationRequest() && r.frame() === page.mainFrame()) loads += 1;
+      });
+      await move(page, to);
+      await expect.poll(() => loads).toBe(1);
+      await page.waitForLoadState("networkidle");
+      await expect(page.locator("main.k-page")).toHaveText(/\S/);
+      expect(await text()).toBe(whole);
+      expect(errors).toEqual([]);
+      expect(loads).toBe(1);
+    },
+  );

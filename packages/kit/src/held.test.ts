@@ -1,5 +1,16 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { heldStore, watchHeld, type Held } from "./held";
+import {
+  HeldLost,
+  heldStore,
+  loadAgain,
+  LostHeld,
+  NO_HELD,
+  useHeld,
+  watchHeld,
+  type Held,
+} from "./held";
 
 const whole: Held<string> = { m: "L1", ms: ["a", "b"], add: { a: "apple", b: "bread" } };
 
@@ -74,5 +85,50 @@ describe("the cookie of what is held follows the page's memory, on every page (D
     doc.dispatchEvent(new Event("visibilitychange"));
     expect(doc.cookie).toMatch(EMPTY);
     stop();
+  });
+});
+
+describe("a list the phone no longer has (W-236, DT-62)", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const List = ({ of }: { of: Held<string> }) =>
+    createElement("p", null, useHeld(of).join(" "));
+
+  it("a piece is never drawn from it: on the phone and on the server it says so instead", () => {
+    const draw = () => renderToStaticMarkup(createElement(List, { of: { m: "GONE" } }));
+    expect(draw).toThrow(HeldLost);
+    vi.stubGlobal("document", { cookie: "" });
+    expect(draw).toThrow(HeldLost);
+  });
+  it("a list that is here, or no list at all, is drawn", () => {
+    const draw = (of: Held<string>) => renderToStaticMarkup(createElement(List, { of }));
+    expect(draw(whole)).toBe("<p>apple bread</p>");
+    expect(draw(NO_HELD)).toBe("<p></p>");
+  });
+  it("around the page, a lost list shows the wait; any other error is not taken", () => {
+    expect(LostHeld.getDerivedStateFromError(new HeldLost())).toEqual({ lost: true });
+    const other = new Error("other");
+    expect(() => LostHeld.getDerivedStateFromError(other)).toThrow(other);
+    const keep = new LostHeld({ wait: "the wait", children: "the page" });
+    expect(keep.render()).toBe("the page");
+    keep.state = { lost: true };
+    const again = keep.render();
+    expect(renderToStaticMarkup(createElement("p", null, again))).toBe("<p>the wait</p>");
+  });
+  it("loads again three times in a row at most, never for ever", () => {
+    const kept = new Map<string, string>();
+    const box = {
+      getItem: (k: string) => kept.get(k) ?? null,
+      setItem: (k: string, v: string) => void kept.set(k, v),
+    };
+    const T = 1_000_000;
+    expect([0, 1, 2, 3, 4].map((s) => loadAgain(box, T + s * 1000))).toEqual([
+      true,
+      true,
+      true,
+      false,
+      false,
+    ]);
+    // later it is another loss
+    expect(loadAgain(box, T + 60_000)).toBe(true);
   });
 });
