@@ -295,9 +295,9 @@ step 8 removes it; the model from then on is MOD-68.
   `readSessions` 4 → 1; the 36 helpers not named read… each in `reads.mjs`' `HELPERS`. The
   backlog's reads as requests, drawn nowhere (slice 6, 20 Dec; step 8 draws them): a goal's measure
   (`read/measures.ts` `goalRequest`), the parts of a pasto, a day and a sessione, the hours a thing
-  is usually done, the micros' mean with FD-41's coverage (`read/micros.ts`). At the change's end
-  (20 Dec, `reads.mjs`): 111 `read…` (F 31, C 31, N 14, O 35); of the F reads current pages reach,
-  21, 13 still hand-made, by name in the change's floors table.
+  is usually done, the micros' mean with FD-41's coverage (`read/micros.ts`). On 22 Dec
+  (`reads.mjs`): 112 `read…` (F 32, C 31, N 14, O 35); of the F reads current pages reach,
+  22, 13 still hand-made, by name in the change's floors table.
 - **MOD-55** Correlations: only the 6 default pairs, shown after ≥ 3 months of data. [n08, x08]
 
 - **MOD-63** **Context drawn twice** (his §284, Q-44 (a); extends MOD-53, reframe

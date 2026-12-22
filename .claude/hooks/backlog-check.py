@@ -57,8 +57,8 @@ try:  # P-094: each run and alarm is logged, so silent runs and false alarms can
 except ImportError:  # no checklog beside it, or an older one: the note is still printed (`conform` names the gap)
     alarm = ran = lambda *_a, **_k: ""
 try:  # P-108: the one reader of a heading's lines; without it every count would be wrong, so stop, loud
-    from checklog import (asked_gap, backlog_items, fleet_home, names_user, label_text, waits_on, ITEM_ID, MONTHS,
-                          PARKED)
+    from checklog import (asked_gap, backlog_items, fleet_home, names_user, label_text, near_day, waits_on, A_DAY,
+                          ITEM_ID, MONTHS, PARKED)
 except ImportError:
     sys.exit("backlog-check: no checklog.py with backlog_items() and fleet_home() beside it (copy fleet features/hooks/checklog.py; "
              "`fleet.py conform` names the gap)")
@@ -107,7 +107,7 @@ def entry_date(first):
     """The day an entry was closed: «to Done <date>» when its first line says it (a date the item speaks of,
     «your doubt of 7 Dec», is not its day: P-106, lifeos's report 18 Dec), else the latest date that line names
     that is not in the future («on 19 Dec: run…» is a plan, not its day). None when it names none."""
-    m = re.search(r"\bto Done (20\d\d-\d\d-\d\d|\d{1,2} (?:%s)[a-z]*)" % "|".join(MONTHS), first)
+    m = re.search(r"\bto Done (20\d\d-\d\d-\d\d|\d{1,2} (?:%s)[a-z]*(?: 20\d\d)?)" % "|".join(MONTHS), first)
     first = m[1] if m else first
     days = []
     for m in re.finditer(r"\b(20\d\d)-(\d\d)-(\d\d)\b", first):
@@ -115,34 +115,40 @@ def entry_date(first):
             days.append(datetime.date(int(m[1]), int(m[2]), int(m[3])))
         except ValueError:
             pass
-    for m in re.finditer(r"\b(\d{1,2}) (%s)[a-z]*\b" % "|".join(MONTHS), first):
+    for m in re.finditer(r"\b(\d{1,2}) (%s)[a-z]*\b(?: (20\d\d)\b)?" % "|".join(MONTHS), first):
         try:
-            d = datetime.date(TODAY.year, MONTHS.index(m[2]) + 1, int(m[1]))
+            d = datetime.date(int(m[3] or TODAY.year), MONTHS.index(m[2]) + 1, int(m[1]))
         except ValueError:
             continue
-        days.append(d if d <= TODAY else d.replace(year=d.year - 1))   # «28 Dec», read in January
+        days.append(d if d <= TODAY or m[3] else d.replace(year=d.year - 1))   # «28 Dec», read in January
     days = [d for d in days if d <= TODAY]
     return max(days) if days else None
 
 
-REVIEW = re.compile(r"\bReview: (20\d\d-\d\d-\d\d)\b")
+REVIEW = re.compile(r"\bReview: " + A_DAY + r"\b")   # «2027-01-14», «18 Jan 2027», «28 Dec» (P-124: 18 of 23 in dotfiles)
 
 
 def open_review(entry):
     """The review date of an entry that rests on a prediction and is not yet reviewed, else None
-    (fleet P-088: such an entry is not archived until a `Reviewed <date>: …` line closes it)."""
+    (fleet P-088: such an entry is not archived until a `Reviewed <date>: …` line closes it). A day with no year is
+    the first one on or after the entry's own day, never the nearest to today: read a year later that is another one.
+    shortcut: an entry whose own day has no year either is read as of the last 12 months (entry_date)."""
     text = "\n".join(entry)
     m = REVIEW.search(text)
-    if not m or re.search(r"\bReviewed \S+: (confirmed|revised|reversed)\b", text):
+    if not m or re.search(r"\bReviewed " + A_DAY + r": (confirmed|revised|reversed)\b", text):
         return None
-    try:
-        return datetime.date.fromisoformat(m[1])
-    except ValueError:
-        return None
+    day, own = near_day(m[1], TODAY), entry_date(REVIEW.sub("", entry[0]))
+    if day and own and not re.search(r"20\d\d", m[1]):
+        day = near_day(f"{m[1]} {own.year}", TODAY)
+        if day and day < own:
+            day = near_day(f"{m[1]} {own.year + 1}", TODAY)
+    return day
 
 
 def due_reviews(path):
-    """[(first words, date)] of the open reviews whose date has come."""
+    """[(first words, date)] of the open reviews whose date has come, in the backlog or its archive (P-124)."""
+    if not path.is_file():
+        return []
     lines, out, start = path.read_text(encoding="utf-8").split("\n"), [], None
     for i in range(len(lines) + 1):
         if i == len(lines) or lines[i].startswith(("- ", "## ")):
@@ -615,8 +621,8 @@ if h_old is not None:
                   "run backlog-check --archive")
 for f in faults:  # key: the fault's first 6 words, stable while its counts change
     print("FAULT", f, f"[alarm {alarm('backlog-check', ' '.join(re.sub(r'[0-9]+', 'N', f).split()[:6]), f)}]")
-for what, d in due_reviews(BACKLOG):   # printed even with -q: a due review is work (P-088)
-    print(f"REVIEW due {d}: {what} … (add `Reviewed <date>: confirmed|revised|reversed, <why>`)")
+for path, (what, d) in [(p, r) for p in (BACKLOG, ARCHIVE) for r in due_reviews(p)]:   # even with -q: it is work (P-088)
+    print(f"REVIEW due {d}: {path.name}, {what} … (open what it rests on, then add `Reviewed <date>: confirmed|revised|reversed, <why>`)")
 for what, age in stale_ready(BACKLOG):   # a note: a reworded Left passes the words, not this (P-106)
     print(f"READY unchanged for {age} days: {what} (do it, move it to Later, or say why)")
 if not quiet or faults:
