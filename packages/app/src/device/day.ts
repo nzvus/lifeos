@@ -37,7 +37,7 @@ export function setDayReader(read: DayReader | null): void {
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
-export async function readDay(
+export async function dayAsked(
   db: Db,
   owner: Owner | null,
   ask: DayAsk,

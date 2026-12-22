@@ -32,7 +32,7 @@ import { logThing } from "@lifeos/core/things/log";
 import { revert, type Change } from "@lifeos/core/verbs/writer";
 import { dayMinute } from "@lifeos/core/day/timeline";
 import { waterTypes, waterView, type WaterSay, type WaterView } from "../day/water";
-import { readDay, type DayAnswered, type DayAsk } from "./day";
+import { dayAsked, type DayAnswered, type DayAsk } from "./day";
 import { DEVICE_TOKEN } from "./token";
 
 /** A week of water as `readWaterWeek` reads it, and the clock row it was read by. */
@@ -107,7 +107,7 @@ export class Asks {
 
   /** A whole day (`day.ts`), after the asks before it: never read between a write's rows. */
   answerDay(ask: DayAsk): Promise<DayAnswered> {
-    const next = this.queue.then(() => readDay(this.db, this.owner(), ask));
+    const next = this.queue.then(() => dayAsked(this.db, this.owner(), ask));
     this.queue = next.catch(() => {});
     return next;
   }
