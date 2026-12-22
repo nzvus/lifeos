@@ -8265,10 +8265,43 @@ body > .k-page {
 .k-itable.voted .k-irow.go {
   grid-template-columns: minmax(0, 1fr) 56px 52px;
 }
-/* a pasto held as a line (Q-630 (a), PAT-110): the Elenco's own shut row, then its «× k» */
+/* a pasto held as a line (Q-630 (a), PAT-110): the Elenco's own shut row, then its «× k». A line is
+   narrower than the Elenco, so the row does what a narrow list row does (above, 360 px): its value
+   goes under the name rather than cut it; the voto and the «× k» stand beside the value */
 .k-itable .k-irow.held,
 .k-itable.voted .k-irow.held {
   grid-template-columns: minmax(0, 1fr) 56px;
+}
+.k-irow.held > [role="cell"] {
+  grid-row: 1;
+  grid-column: 1 / -1;
+}
+.k-irow.held .k-top > .k-line {
+  flex-wrap: wrap;
+}
+.k-irow.held .k-top .k-head {
+  display: contents;
+}
+.k-box.bands .k-irow.held .k-top .k-head > .k-hlead {
+  flex: 1 0 100%;
+  box-sizing: border-box;
+}
+.k-irow.held .k-top .k-head > .k-hright {
+  flex: 1 1 0;
+}
+.k-irow.held .k-top > .k-line > .k-trail {
+  margin-right: calc(56px + var(--gap));
+}
+/* over the row's second line: its box's padding (5), its strip, one gap */
+.k-irow.held > .k-iqty {
+  z-index: 1;
+  grid-column: 2;
+  align-self: end;
+  height: var(--cell-h);
+  margin: 0 5px calc(5px + var(--gap)) 0;
+}
+.k-irow.held:has(.k-lvstrip) > .k-iqty {
+  margin-bottom: calc(5px + var(--gap) + var(--track));
 }
 .k-itable.voted .k-igo {
   text-decoration: none;

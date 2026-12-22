@@ -165,8 +165,9 @@ A screen is only a composition of these pieces (PRD-18).
 
 - **PAT-103** **A pasto held as a line** (Q-630 (a), W-159; §157's «Genitori» and «Figli» rows and
   their keys are gone: his 7 and 22 Dec «li avremmo banditi»): open, a meal's «Ingredienti» lists
-  first each meal it holds — the Library's own shut row (PAT-110, `ShutBox`), then «× k», typed in
-  place as a food's grams (PAT-13) — then its own foods. A tap on the row goes to that meal, open in
+  first each meal it holds — the Library's own shut row (PAT-110, `ShutBox`), its name on the whole
+  first line, its kcal and voto under it beside «× k», typed in place as a food's grams (PAT-13) —
+  then its own foods. A tap on the row goes to that meal, open in
   the list; a swipe takes the line out, its foods with it, with «Annulla» (PAT-21). A meal is put in
   from the lines' one search, among the foods, a chip «Pasti salvati» narrowing to them; never
   itself, one it holds, or one that holds it. The list's search finds, by a held meal's name, every
