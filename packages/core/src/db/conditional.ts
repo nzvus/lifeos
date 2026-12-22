@@ -32,12 +32,14 @@
  */
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash } from "node:crypto";
+import { onePerProcess } from "./one";
 
 /** One answer a computation read: the statement, its values, the driver's options, its md5. */
 export type SeenRead = { text: string; params: unknown[]; ctx: unknown; stamp: string };
 /** What a computation read; `opaque`: it also wrote, or read past this layer. */
 export type Seen = { reads: Map<string, SeenRead>; opaque: boolean };
-export const seen = new AsyncLocalStorage<Seen>();
+/** One a process: the reads are the bundle's that opened the database, `kept` is any's (one.ts). */
+export const seen = onePerProcess("seen", () => new AsyncLocalStorage<Seen>());
 /** The running computation did something this layer cannot answer for (a write, a transaction). */
 export const opaque = () => {
   const s = seen.getStore();

@@ -26,11 +26,15 @@ import type { Owner } from "@lifeos/core/identity/owner";
 import { readsOf } from "./client";
 import { seen, type Seen, type SeenRead } from "./conditional";
 import type { Db } from "./db";
+import { onePerProcess } from "./one";
 
 type Entry = { reads: SeenRead[]; value: unknown };
 /** Per database, per name: each name its own room, so a piece kept per row (a food of the
  *  add) never pushes a page's other pieces out. */
-const memories = new WeakMap<object, Map<string, Map<string, Entry>>>();
+const memories = onePerProcess(
+  "memories",
+  () => new WeakMap<object, Map<string, Map<string, Entry>>>(),
+);
 /** The most values kept per database and name, unless the caller names more; the oldest used
  *  leave first. */
 const MAX = 32;
