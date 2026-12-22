@@ -4,6 +4,8 @@
  * During a live sessione: the service worker registered, notifications asked at his first tap,
  * the phone subscribed; at each pausa (and each − / +) its wait sent to `/api/pausa`; the running
  * end and whether the page is on screen kept where the worker reads them (`public/sw.js`).
+ * A move out of the gym (DT-62) unmounts it with the pausa running: its end is kept, off screen,
+ * so the push still rings, as it did when leaving was a page load.
  */
 import { useEffect, useRef } from "react";
 import { MAX_WAIT_MS, PUSH_PUBLIC_KEY } from "./push-key";
@@ -12,16 +14,23 @@ type Phase = { kind: string; from?: number; seconds?: number };
 
 const STATE = "/__pausa-state";
 
-/** The running pausa's end (null: none) and the page on screen, for the worker. */
-async function keep(endAt: number | null): Promise<void> {
-  try {
-    const c = await caches.open("pausa");
-    const visible = document.visibilityState === "visible";
-    const url = location.pathname;
-    await c.put(STATE, new Response(JSON.stringify({ endAt, visible, url })));
-  } catch {
-    // No cache (a private window): the worker rings for every push; the page beeps as well.
-  }
+let writes: Promise<void> = Promise.resolve();
+
+/** The running pausa's end (null: none) and the gym on screen, for the worker; one at a time. */
+function keep(
+  endAt: number | null,
+  url = location.pathname,
+  visible = document.visibilityState === "visible",
+): void {
+  const text = JSON.stringify({ endAt, visible, url });
+  writes = writes.then(async () => {
+    try {
+      const c = await caches.open("pausa");
+      await c.put(STATE, new Response(text));
+    } catch {
+      // No cache (a private window): the worker rings for every push; the page beeps as well.
+    }
+  });
 }
 
 /** The key as the push manager wants it. */
@@ -49,12 +58,14 @@ async function subscribe(): Promise<PushSubscription | null> {
   );
 }
 
+/** `live`: the sessione goes on; false as soon as it is being finished or deleted. */
 export function usePausaPush(live: boolean, phase: Phase): void {
   const sub = useRef<PushSubscription | null>(null);
   const endRef = useRef<number | null>(null);
   // subscribe at his first tap in a live sessione (a permission prompt needs a gesture)
   useEffect(() => {
     if (!live) return;
+    const gym = location.pathname; // on leaving, the address is already the new page's
     let asked = false;
     const ask = () => {
       if (asked) return;
@@ -69,23 +80,25 @@ export function usePausaPush(live: boolean, phase: Phase): void {
     if (typeof Notification !== "undefined" && Notification.permission === "granted")
       ask();
     else document.addEventListener("pointerdown", ask);
-    const seen = () => void keep(endRef.current);
+    const seen = () => keep(endRef.current);
     document.addEventListener("visibilitychange", seen);
     return () => {
       document.removeEventListener("pointerdown", ask);
       document.removeEventListener("visibilitychange", seen);
-      void keep(null);
+      // left with the pausa running: the gym is off screen, the push rings (W-132)
+      const end = endRef.current;
+      keep(end !== null && end > Date.now() ? end : null, gym, false);
     };
   }, [live]);
   const endAt =
-    phase.kind === "rest" && phase.from != null && phase.seconds != null
+    live && phase.kind === "rest" && phase.from != null && phase.seconds != null
       ? phase.from + phase.seconds * 1000
       : null;
   useEffect(() => {
     endRef.current = endAt;
-    void keep(endAt);
+    keep(endAt);
     const s = sub.current;
-    if (!live || endAt === null || !s) return;
+    if (endAt === null || !s) return;
     const inMs = endAt - Date.now();
     if (inMs <= 0 || inMs > MAX_WAIT_MS) return;
     void fetch("/api/pausa", {
@@ -96,5 +109,5 @@ export function usePausaPush(live: boolean, phase: Phase): void {
     }).catch(() => {
       // Offline: the end is told on the app's return.
     });
-  }, [live, endAt]);
+  }, [endAt]);
 }
