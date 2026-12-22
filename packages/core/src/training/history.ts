@@ -11,7 +11,7 @@ import { and, eq, gte, inArray, isNull, lt, sql, type Column } from "drizzle-orm
 import { alias } from "drizzle-orm/pg-core";
 import type { Db } from "../db/db";
 import { catalogValues, entries, entryValues, trainingSets } from "../db/schema";
-import { pairSides, type TimedSet } from "../engines/training";
+import { pairSides, type MuscleDays, type TimedSet } from "../engines/training";
 import { addDays, type IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 import { entryRows } from "../read/rows";
@@ -364,6 +364,82 @@ export function historyOf(
     });
   }
   return { byExercise, sessions, past };
+}
+
+/**
+ * The days each main muscle was trained (Q-631 (a), TR-50): a done exercise with a done working
+ * set, by the first of its muscles, from `HISTORY_DAYS` and four weeks before `day` to `day`
+ * included — so the oldest session of a history has its own four weeks — with the log's first
+ * day. A cardio trains no muscle here: the standard is about strength work (ACSM 2026, WHO
+ * 2020). One statement, a row a muscle: the sets stay in the database (the door would bring
+ * every one of 148 days, PAT-114). Answers by exercise from the catalog as read: null for a
+ * cardio, or an exercise with no muscle.
+ */
+export async function readMuscleDays(
+  db: Db,
+  owner: Owner,
+  day: IsoDate,
+  catalog: readonly { id: string; kind: string | null; muscles: readonly string[] }[],
+): Promise<(exerciseId: string | undefined) => MuscleDays | null> {
+  const kinds = alias(catalogValues, "kind_v");
+  // null for a cardio or an exercise with no muscle: its days still say when the log began
+  const main = sql<
+    string | null
+  >`case when ${kinds.text} is distinct from 'cardio' then trim(split_part(${catalogValues.text}, ',', 1)) end`;
+  const rows = await db
+    .select({
+      muscle: main,
+      days: sql<
+        string[] | null
+      >`json_agg(distinct ${entries.day}) filter (where ${entries.day} between ${addDays(day, -(HISTORY_DAYS + 4 * 7))} and ${day})`,
+      first: sql<string>`min(${entries.day})::text`,
+    })
+    .from(entries)
+    .innerJoin(
+      trainingSets,
+      and(
+        eq(trainingSets.entryId, entries.id),
+        ownedBy(trainingSets, owner),
+        eq(trainingSets.done, true),
+        eq(trainingSets.warmup, false),
+      ),
+    )
+    .leftJoin(
+      catalogValues,
+      and(
+        eq(catalogValues.itemId, entries.itemId),
+        ownedBy(catalogValues, owner),
+        eq(catalogValues.field, "muscleGroups"),
+      ),
+    )
+    .leftJoin(
+      kinds,
+      and(
+        eq(kinds.itemId, entries.itemId),
+        ownedBy(kinds, owner),
+        eq(kinds.field, "kind"),
+      ),
+    )
+    .where(
+      and(
+        ownedBy(entries, owner),
+        eq(entries.kind, "session_exercise"),
+        eq(entries.status, "done"),
+        isNull(entries.deletedAt),
+      ),
+    )
+    .groupBy(sql`1`);
+  const first = rows.map((r) => r.first).sort()[0] ?? null;
+  const by = new Map(rows.map((r) => [r.muscle, r.days ?? []]));
+  const mainOf = new Map(
+    catalog.flatMap((e) =>
+      e.kind !== "cardio" && e.muscles[0] ? [[e.id, e.muscles[0]] as const] : [],
+    ),
+  );
+  return (id) => {
+    const muscle = id === undefined ? undefined : mainOf.get(id);
+    return muscle === undefined ? null : { days: by.get(muscle) ?? [], first };
+  };
 }
 
 /**

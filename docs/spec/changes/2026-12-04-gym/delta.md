@@ -23,8 +23,8 @@
   has one (the two are a combination, the worse counts); a part left on «history» alone says why.
   — Built 11 Dec: the test of the registry names the four such parts (`judgements.test.ts`):
   the night's regolarità (a fixed scale around his mean), progressione (against himself by
-  nature), the weigh-in's costanza (a fixed count), the session's costanza (owes its standard:
-  BACKLOG W-162 (1)). Outside the scores: a meal's portion and the warm-up ramp, W-162 (2), (3).
+  nature), the weigh-in's costanza (a fixed count), the session's costanza (held by its standard
+  since 22 Dec: Q-631 (a), TR-50). Outside the scores: a meal's portion and the warm-up ramp, W-162 (2), (3).
   — 22 Dec (W-162, study `archive/2026-12-22-studies/voto.md` B; no voto moves): **a label says what a
   number stands on.** WHEN a criterion's numbers are set by no source THEN it is declared `own` in
   the registry and its words end «I numeri sono dell'app*», wherever it is explained (nine: densità,

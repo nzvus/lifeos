@@ -167,13 +167,19 @@ export const SESSION: ScoringModel = {
     },
     {
       key: "constancy",
-      // costanza (Q-176 (a)): his own rhythm, no planned frequency exists
-      ref: ["history"] as const,
+      // costanza (Q-631 (a) over Q-176 (a)): the muscle every week, and his own rhythm
+      ref: ["fixed", "history"] as const,
       weight: w(10, 0, 20),
-      why: "Weeks of the last 4 with the exercise, against his usual share of the 12 before.",
+      why: "Its main muscle trained in each of the last 4 weeks, or his own rhythm with the exercise (the 12 weeks before) if worse.",
     },
   ],
-  sources: ["Schoenfeld 2017", "Helms 2016 (RIR)", "ACSM 2026 (RIR)", "Grgic 2017"],
+  sources: [
+    "Schoenfeld 2017",
+    "Helms 2016 (RIR)",
+    "ACSM 2026 (RIR, every muscle every week)",
+    "WHO 2020 (every muscle every week)",
+    "Grgic 2017",
+  ],
 };
 
 export const WEIGHING: ScoringModel = {

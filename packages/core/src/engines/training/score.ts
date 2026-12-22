@@ -17,9 +17,10 @@
  *   holding      tenuta (Q-170 (a)): the reps' drop from the first to the last
  *                working set at one load, per side; ≤ 20 % full, 0 at 50 %
  *                (his 30 Nov export: median 11 %, p90 25 %)
- *   constancy    costanza (Q-176 (a)): the weeks of the last 4 with the exercise
- *                done, against his usual share of the 12 weeks before; full at
- *                his usual or above; missing for an exercise with no past
+ *   constancy    costanza, the worse of two (Q-631 (a), Q-176 (a)): its main muscle
+ *                trained in each of the last 4 weeks (ACSM 2026, WHO 2020: every
+ *                major muscle, every week), and the weeks of those 4 with the
+ *                exercise done against his usual share of the 12 before
  */
 import { bandScore } from "../judgements";
 import { daysBetween, type IsoDate } from "../time/date";
@@ -64,21 +65,45 @@ export const restScore = (seconds: number) =>
 const mean = (xs: readonly number[]) =>
   xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
 
-/**
- * Costanza (Q-176 (a), MOD-43 history reference): `days` the exercise was done (the scored
- * session's own included), `day` the scored one. Rolling weeks back from `day`: the share of
- * the last 4 with it, against the share of the 12 before; null when the 12 hold none.
- */
-export function constancy(days: readonly string[], day: string): number | null {
-  const weeks = new Set(
+/** The days a muscle was trained, and the first day of the log: before it nothing is known. */
+export type MuscleDays = { days: readonly string[]; first: string | null };
+
+/** The rolling weeks back from `day` that hold one of `days`: 0 = the last 7 days, to 15. */
+const weeksWith = (days: readonly string[], day: string) =>
+  new Set(
     days.flatMap((d) => {
       const back = daysBetween(d as IsoDate, day as IsoDate);
       return back >= 0 && back < 16 * 7 ? [Math.floor(back / 7)] : [];
     }),
   );
-  const recent = [0, 1, 2, 3].filter((w) => weeks.has(w)).length / 4;
+/** Of the last 4 weeks, the share in the set. */
+const lastFour = (weeks: ReadonlySet<number>) =>
+  [0, 1, 2, 3].filter((w) => weeks.has(w)).length / 4;
+
+/**
+ * Costanza (MOD-43, two references, the worse counts). `days`: the exercise done, the scored
+ * session's own included; `day`: the scored one.
+ *   the standard  (Q-631 (a); ACSM 2026, WHO 2020: every major muscle trained every week) the
+ *                 share of the last 4 weeks with its main muscle trained, by any exercise;
+ *                 not known without a muscle, or when the log began inside those weeks
+ *   his rhythm    (Q-176 (a)) the share of the last 4 weeks with the exercise, against the
+ *                 share of the 12 before; not known when the 12 hold none
+ * Null when neither is known.
+ */
+export function constancy(
+  days: readonly string[],
+  day: string,
+  muscle: MuscleDays | null,
+): number | null {
+  const weeks = weeksWith(days, day);
   const usual = [...weeks].filter((w) => w >= 4).length / 12;
-  return usual > 0 ? Math.min(1, recent / usual) : null;
+  const rhythm = usual > 0 ? Math.min(1, lastFour(weeks) / usual) : null;
+  const known =
+    muscle?.first != null &&
+    daysBetween(muscle.first as IsoDate, day as IsoDate) >= 4 * 7;
+  const standard = known ? lastFour(weeksWith(muscle.days, day)) : null;
+  if (rhythm === null || standard === null) return rhythm ?? standard;
+  return Math.min(rhythm, standard);
 }
 
 /** The reps' drop at one load, first → last working set, per side; the load with most sets. */

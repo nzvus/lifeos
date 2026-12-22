@@ -198,7 +198,7 @@ export const MODEL_WORDS: Record<string, ModelWords> = {
       },
       constancy: {
         name: "Costanza",
-        why: "Settimane delle ultime 4 con l’esercizio, contro quante di solito nelle 12 prima.",
+        why: "Il suo muscolo principale va allenato in ognuna delle ultime 4 settimane (ACSM 2026, OMS 2020); e l’esercizio, quante settimane di solito nelle 12 prima. Conta la peggiore delle due.",
       },
     },
   },

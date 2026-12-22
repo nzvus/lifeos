@@ -24,8 +24,6 @@ describe("the registry", () => {
         "session.progression",
         // weigh-ins in the last 7 days: a fixed count
         "weighing.consistency",
-        // owes a standard: its own question in the gym's session (Q-446 (1))
-        "session.constancy",
         // sources only rank foods by nutrients per euro: no line for everyone (22 Dec study)
         "food.value",
       ].sort(),
@@ -51,6 +49,8 @@ describe("the registry", () => {
     // the 7–9 h are the same for every adult; the euro's line is his own foods'
     expect(partDef("sleep", "duration")!.ref).toEqual(["fixed"]);
     expect(partDef("food", "value")!.ref).toEqual(["history"]);
+    // his rhythm is held by the muscle every week (Q-631 (a)): the worse counts
+    expect(partDef("session", "constancy")!.ref).toEqual(["fixed", "history"]);
   });
   it("a label moves no voto: reference, reason, sources and whose numbers are never read by `score` (W-162)", () => {
     let seed = 162;
