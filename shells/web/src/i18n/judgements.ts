@@ -119,7 +119,7 @@ export const MODEL_WORDS: Record<string, ModelWords> = {
       },
       consistency: {
         name: "Costanza delle pesate",
-        why: "Quanti giorni su 7 hai una pesata valida: più punti, trend più stabile.",
+        why: "In quanti degli ultimi 7 giorni hai una pesata valida: ne bastano 5. Più punti, trend più stabile.",
       },
     },
   },
