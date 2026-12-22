@@ -265,6 +265,7 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 
 - **W-244** *(22 Dec, from W-238, not his words; session 5 «Velocità e telefono»; joins Q-606 (a), Q-607 (a), change `2026-12-19-read-door`)* Two leads on the door: `readMuscleDays` (new on 22 Dec, written by hand) measured through it; and its search for a trashed parent, which reads every trashed voce (about 0,34 ms a request, from the query plans, not timed alone) also for a request of only top rows, which does not need it.
   **Left:** both, on the desktop, by `W-238`'s script (`LIFEOS/review/2026-12-22/w238/run.sh`).
+  **Waits on:** the desktop (awake from 09:00 and 21:00).
 
 ## Decided by Claude
 
