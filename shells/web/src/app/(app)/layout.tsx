@@ -9,6 +9,7 @@ import { AppNav } from "@/features/shell/AppNav";
 import { AppGo, AppLinks } from "@/features/shell/AppGo";
 import { AppTimer } from "@/features/shell/AppTimer";
 import { DeviceStart } from "@lifeos/app/device/DeviceStart";
+import Loading from "./loading";
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
@@ -17,9 +18,11 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     <AppGo>
       <AppLinks className="k-shell">
         {/* every piece's «cos'è», given once to the page (Q-304 (a)), from the script (task 3) */}
-        <AppWords>{children}</AppWords>
-        {/* which lists this phone holds, told on every page and forgotten with it (DT-62) */}
-        <HeldKeep />
+        <AppWords>
+          {/* which lists this phone holds, told on every page and forgotten with it (DT-62); a
+              page that lacks one waits as a page that loads, and loads again (W-236) */}
+          <HeldKeep wait={<Loading />}>{children}</HeldKeep>
+        </AppWords>
         {/* with a mouse, the wheel moves the sideways row it starts on (W-15) */}
         <SidewaysWheel />
         {/* a line too long for its tile rolls in a loop instead of «…» (W-114, W-117) */}

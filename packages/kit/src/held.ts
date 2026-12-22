@@ -5,9 +5,10 @@
  * this page's memory — never stored on the device (DT-60) — and a cookie of marks tells the
  * server what is held, so a tap's answer brings a list's mark alone. A mark this phone does not
  * hold (another tab changed the cookie, a list that left the memory) loads the page again: a page
- * load is always answered whole.
+ * load is always answered whole. The page is never drawn from the missing list (W-236): `useHeld`
+ * throws, and `HeldKeep`, around every page, shows the wait and loads.
  */
-import { useEffect } from "react";
+import { Component, createElement, useEffect, useState, type ReactNode } from "react";
 import { HELD_COOKIE } from "./held-name";
 
 /** A list as it travels: `m` alone when the phone holds it; else its pieces' marks and the new ones. */
@@ -64,6 +65,8 @@ const NONE: readonly never[] = [];
 /** No list at all: a piece drawn without one. */
 export const NO_HELD: Held<never> = { m: "" };
 let store: HeldStore | null = null;
+/** Whether this page load has drawn a held list yet. */
+let drawn = false;
 
 const tell = (text: string) => {
   document.cookie =
@@ -77,7 +80,15 @@ const told = () =>
     .find((c) => c.startsWith(HELD_COOKIE + "="))
     ?.slice(HELD_COOKIE.length + 1) ?? "";
 
-/** A held list as its pieces. On the server (a page load) it is always whole. */
+/** Thrown by a piece whose list this phone lacks: `HeldKeep` loads the page again. */
+export class HeldLost extends Error {
+  constructor() {
+    super("a held list is not on this phone");
+    this.name = "HeldLost";
+  }
+}
+
+/** A held list as its pieces, never less: not held, the page is loaded again (`HeldKeep`). */
 export function useHeld<T>(h: Held<T>): readonly T[] {
   const onPhone = typeof document !== "undefined";
   let list: readonly T[] | null;
@@ -86,18 +97,18 @@ export function useHeld<T>(h: Held<T>): readonly T[] {
     store ??= heldStore();
     list = store.take(h);
   } else list = h.ms && h.add ? h.ms.map((k) => h.add![k] as T) : null;
+  if (list === null) throw new HeldLost();
   // after every draw, not only a new list: another tab may have rewritten or cleared the cookie
   useEffect(() => {
-    if (list === null) {
-      // not held: the cookie no longer says so, and a page load brings everything
-      tell("");
-      location.reload();
-      return;
+    if (!drawn) {
+      // a page drawn with its lists: the loads that brought it are no longer in a row
+      drawn = true;
+      sessionStorage.removeItem(AGAIN_KEY);
     }
     const now = (store ??= heldStore()).told();
     if (told() !== now) tell(now);
   });
-  return list ?? NONE;
+  return list;
 }
 
 const tellOwn = () => tell((store ??= heldStore()).told());
@@ -123,11 +134,63 @@ export function watchHeld(): () => void {
   };
 }
 
+/** Loads in a row for a lost list, each this soon after the last, before it stops. */
+const AGAIN = 3;
+const AGAIN_MS = 10_000;
+const AGAIN_KEY = "held-again";
+
 /**
- * Mounted once for every page, also those with no held list: he leaves Oggi by a move, then
- * reloads a page that holds none, and only this clears the cookie (DT-62).
+ * Whether a lost list may load the page once more. A page load is whole, so one is enough; were it
+ * ever not, the third in a row (none drawn with its lists between) is the last. Kept for the tab: a
+ * time and a count, no data (DT-60).
  */
-export function HeldKeep(): null {
+export function loadAgain(
+  box: Pick<Storage, "getItem" | "setItem">,
+  now: number,
+): boolean {
+  const [at, n] = (box.getItem(AGAIN_KEY) ?? "").split(" ").map(Number);
+  const row = at && now - at < AGAIN_MS ? (n ?? 0) : 0;
+  if (row >= AGAIN) return false;
+  box.setItem(AGAIN_KEY, `${now} ${row + 1}`);
+  return true;
+}
+
+/** The wait on screen while the page loads again; drawn, so the address is the page he moved to. */
+function Again({ wait }: { wait: ReactNode }): ReactNode {
+  const [over, setOver] = useState(false);
+  useEffect(() => {
+    if (!loadAgain(sessionStorage, Date.now())) return setOver(true);
+    // the cookie no longer says what is not here: the answer is whole by this alone too
+    tell("");
+    location.reload();
+  }, []);
+  // no more loads: the page's own error, with its key to try again
+  if (over) throw new Error("a page load came without its held lists");
+  return wait;
+}
+
+type KeepProps = { wait: ReactNode; children: ReactNode };
+
+export class LostHeld extends Component<KeepProps, { lost: boolean }> {
+  override state = { lost: false };
+  /** Only a lost list is taken here: any other error goes on to who draws it. */
+  static getDerivedStateFromError(e: unknown) {
+    if (!(e instanceof HeldLost)) throw e;
+    return { lost: true };
+  }
+  override render(): ReactNode {
+    return this.state.lost
+      ? createElement(Again, { wait: this.props.wait })
+      : this.props.children;
+  }
+}
+
+/**
+ * Once around every page. The cookie is kept true also on a page with no held list: he leaves
+ * Oggi by a move, then reloads a page that holds none, and only this clears it (DT-62). A page
+ * whose list is lost shows `wait`, the look of a page that loads, and is loaded again (W-236).
+ */
+export function HeldKeep(p: KeepProps): ReactNode {
   useEffect(watchHeld, []);
-  return null;
+  return createElement(LostHeld, p);
 }
