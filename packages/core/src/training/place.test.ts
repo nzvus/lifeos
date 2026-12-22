@@ -3,7 +3,7 @@ import { DEFAULT_TIMING } from "../engines/training";
 import { addDays, type IsoDate } from "../engines/time";
 import { adviseExercise } from "./advice";
 import type { HistorySession, HistorySet } from "./history";
-import { comparable, mainMuscle, placesOf, type InSession } from "./place";
+import { comparable, mainMuscle, openPlacesOf, placesOf, type InSession } from "./place";
 
 const T0 = Date.parse("2026-03-02T08:00:00Z");
 /** Three working sets begun `min` minutes into the session; null: no clock. */
@@ -53,6 +53,16 @@ describe("an exercise's place in its session (TR-20, Q-638 (a))", () => {
     expect(
       places(at("a", "abs", 0), at("b", "abs", 1, work(0)), at("c", "abs", 2)),
     ).toEqual({ a: 1, b: 0, c: 2 });
+  });
+  it("opened before one planned earlier: only those begun come before it (W-221)", () => {
+    const open = (...xs: InSession[]) => Object.fromEntries(openPlacesOf(xs));
+    expect(open(at("a", "abs", 0), at("b", "abs", 1))).toEqual({ a: 0, b: 0 });
+    expect(
+      open(at("a", "abs", 0), at("b", "abs", 1, work(0)), at("c", "abs", 2)),
+    ).toEqual({ a: 1, b: 0, c: 1 });
+    expect(
+      open(at("a", "abs", 0, work(20)), at("b", "abs", 1, work(0)), at("n", null, 2)),
+    ).toEqual({ a: 1, b: 0, n: 0 });
   });
   it("a skipped one, a warm-up alone, a cardio and no muscle tire nothing", () => {
     const warm = work(0).map((s) => ({ ...s, warmup: true }));

@@ -5,9 +5,10 @@
  * the exercises, the cube's parts and its past sessions change one piece at a time. Here they come
  * back as lists; `Gym` itself is untouched.
  */
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useHeld, type CubeData, type Held } from "@lifeos/kit";
 import { Gym } from "./Gym";
+import { asOpened } from "./gym-opened";
 
 type GymProps = Parameters<typeof Gym>[0];
 type Session = GymProps["session"];
@@ -28,14 +29,24 @@ export function HeldGym({ session, exercises, catalog, actions }: HeldGymProps) 
   const sessions = useHeld(session.cube.sessions);
   const ex = useHeld(exercises);
   const cat = useHeld(catalog);
+  // the exercise on screen, proposed as the next one begun (W-221): no trip to the server
+  const [open, setOpen] = useState<string | null>(null);
+  const now = useMemo(() => asOpened(ex, parts, open), [ex, parts, open]);
   const whole = useMemo(
     () => ({
       ...session,
-      cube: { ...session.cube, parts: [...parts], sessions: [...sessions] },
+      cube: { ...session.cube, parts: now.parts, sessions: [...sessions] },
     }),
-    [session, parts, sessions],
+    [session, now, sessions],
   );
-  const exList = useMemo(() => [...ex], [ex]);
   const catList = useMemo(() => [...cat], [cat]);
-  return <Gym session={whole} exercises={exList} catalog={catList} actions={actions} />;
+  return (
+    <Gym
+      session={whole}
+      exercises={now.exercises}
+      catalog={catList}
+      actions={actions}
+      onOpen={setOpen}
+    />
+  );
 }

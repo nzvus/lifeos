@@ -22,8 +22,6 @@ describe("the registry", () => {
         "sleep.regularity",
         // by nature against himself: no norm says one person's next step
         "session.progression",
-        // weigh-ins in the last 7 days: a fixed count
-        "weighing.consistency",
         // sources only rank foods by nutrients per euro: no line for everyone (22 Dec study)
         "food.value",
       ].sort(),

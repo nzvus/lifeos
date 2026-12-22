@@ -218,7 +218,7 @@ export const WEIGHING: ScoringModel = {
     },
     {
       key: "consistency",
-      ref: ["history"] as const,
+      ref: ["fixed"] as const,
       own: true,
       cuts: { day: "share" },
       weight: w(30, 10, 40),
