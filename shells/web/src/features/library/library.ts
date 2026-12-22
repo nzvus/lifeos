@@ -22,7 +22,6 @@ import type { ExerciseRecords } from "@lifeos/core/training";
 import type { ExerciseSet } from "./exercise-rows";
 import { LABEL_FIELDS, type SortKey } from "@lifeos/core/kinds/catalog";
 import { objects } from "@/i18n/objects";
-import type { MealKin } from "./kin";
 
 /** A brand of a food as its open box shows it; `box` from the page, when the list is judged. */
 export type Product = {
@@ -106,7 +105,8 @@ export type LibraryRow = {
   name: string;
   /** A food's products, or a saved meal's foods. */
   sub: string;
-  /** Words it is found by and not shown: the names merged into it («Unisci»). */
+  /** Words it is found by and not shown: the names merged into it («Unisci»), and those of the
+   *  meals it holds (Q-630 (a)): searching one shows every meal it is in. */
   also?: string;
   uses: number;
   /** Field → number: per 100 for a food, per serving for a saved meal. */
@@ -185,20 +185,14 @@ export type LibraryRow = {
     data: NutrientsData;
     details: BoxDetails;
     parts: MealPart[];
-    /** Its parents and children (MOD-23, PAT-103). */
-    kin?: MealKin;
-    /** Its foods for the «Ingredienti» band (§169): each parent's, then its own, edited in place. */
+    /** Its lines for the «Ingredienti» band (§169): each meal it holds × k with the foods it
+     *  brings (MOD-23, Q-630 (a)), then its own foods, edited in place. */
     ingredients?: {
-      /** `stored`: a line of the meal (its foods not its own); else found by MOD-23's rule. */
-      parents: {
-        id: string;
-        name: string;
-        k: number;
-        stored?: boolean;
-        foods: MealFood[];
-      }[];
+      held: { id: string; name: string; k: number; foods: MealFood[] }[];
       own: MealFood[];
     };
+    /** The meals that hold it, at any depth: never offered inside it (no loop). */
+    heldIn?: string[];
   };
 };
 

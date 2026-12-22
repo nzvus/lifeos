@@ -50,7 +50,6 @@ import { CollectionSection } from "./collection-sample";
 import { ChoiceListSection } from "./choicelist-sample";
 import { PrepsSection } from "./preps-sample";
 import { ListSection } from "./list-sample";
-import { KinSample } from "./kin-sample";
 import { PacksSample } from "./packs-sample";
 import { FootSamples } from "./foot-samples";
 import { PickSample } from "./pick-sample";
@@ -674,11 +673,6 @@ export default async function KitPage({
       <section className="k-section g2" id="confezioni" aria-label="Marche e confezioni">
         <h2>Marche e confezioni</h2>
         <PacksSample />
-      </section>
-
-      <section className="k-section g2" id="kin" aria-label="Genitori e figli">
-        <h2>Genitori e figli</h2>
-        <KinSample />
       </section>
 
       <RingsSample />

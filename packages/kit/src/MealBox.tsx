@@ -52,7 +52,7 @@ export function MealBox({
   slots: PlanSlot[];
   /** What can be done to it here (PAT-101). */
   actions?: PlanAction[];
-  /** Open, above the actions: its own bands as data (its kin, PAT-103; PAT-108). */
+  /** Open, above the actions: its own bands as data (PAT-108). */
   bands?: PlanBand[];
   /** Its estimate, origine, context as tiles, as every entry's (ATT-144). */
   facts?: Fact[];

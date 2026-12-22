@@ -19,6 +19,12 @@ export const LINE_TYPES = ["food", "intake"] as const satisfies readonly ThingTy
 export const isLine = (t: Pick<Thing, "type">) =>
   (LINE_TYPES as readonly ThingType[]).includes(t.type);
 
+/** What a saved meal can hold as a line that is a whole of its own (MOD-23, Q-630 (a)): another
+ *  saved meal, × k. Never on an entry's line. Declared once, as `LINE_TYPES`. */
+export const HELD_TYPES = ["recipe"] as const satisfies readonly ThingType[];
+export const canBeHeld = (t: Pick<Thing, "type">) =>
+  (HELD_TYPES as readonly ThingType[]).includes(t.type);
+
 /** What a tap starts as a session rather than logs (Q-296 (a)): a routine, an exercise; one
  *  filter chip, «Allenamenti». Declared once, never compared where it is used (MOD-02). */
 export const TRAIN_TYPES = [

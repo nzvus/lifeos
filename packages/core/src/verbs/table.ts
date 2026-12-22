@@ -135,7 +135,6 @@ export const ON: Readonly<Record<string, On>> = {
   setRecipeParts: { on: { types: ["recipe"] }, actions: ["change"] },
   setParentK: { on: { types: ["recipe"] }, actions: ["change"] },
   addParent: { on: { types: ["recipe"] }, actions: ["change"] },
-  addChild: { on: { types: ["recipe"] }, actions: ["startFrom"] },
   // the other catalog things (a goal has no registry key: OBJ-58)
   createGoal: { on: { orca: "OBJ-58" }, actions: ["log"] },
   createUserKind: { on: { types: ["tracker"] }, actions: ["log"] },

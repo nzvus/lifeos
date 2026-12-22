@@ -566,7 +566,6 @@ export function EntryRow({
                           amount: l.value.split(" · ")[0] ?? l.value,
                           value: l.edit?.amount ?? 0,
                           unit: l.edit?.unit ?? "",
-                          shares: [],
                           // its food's small score, as the Library's shut row (Q-184 (a))
                           ...(l.edit && entry.lineScores?.[l.edit.id]
                             ? { score: entry.lineScores[l.edit.id] }

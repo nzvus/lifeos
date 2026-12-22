@@ -1,19 +1,13 @@
 "use server";
 /**
- * Kinship between meals from their box in the Library (MOD-23, PAT-103, ADR-0065): a parent's
- * multiplier stepped, a parent added, a child made. Each checks the owner and refuses a loop.
+ * A meal's lines from its box in the Library (MOD-23, ADR-0065): a meal put inside another, its
+ * × k typed or its line taken out (Q-630 (a)); a food's amount, brand and preps; a new meal.
  */
 import { revalidatePath } from "next/cache";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
-import {
-  addChild,
-  addParent,
-  detachParent,
-  linkNear,
-  readRecipeName,
-  setKin,
-} from "@lifeos/core/food/kin";
+import { withUndo } from "@/app/_server/undo";
+import { addParent, setParentK } from "@lifeos/core/food/kin";
 import {
   createRecipe,
   recipeName,
@@ -31,45 +25,31 @@ import { ownerClock } from "@/app/_server/clock";
 import { logicalDay } from "@lifeos/core/engines/time";
 import { RECIPE_WORDS } from "@/features/food/composer";
 import { food } from "@/i18n/food";
+import type { VerbAnswer } from "./actions";
 
-export async function kinStep(
-  childId: string,
-  parentId: string,
-  k: number,
-): Promise<boolean> {
-  const ok = await setKin(await getDb(), await requireOwner(), childId, parentId, k);
-  if (ok) revalidatePath("/", "layout");
-  return ok;
+/** A held meal's × k typed, or its line taken out (null) with its foods; with its undo. */
+export async function heldSet(
+  mealId: string,
+  heldId: string,
+  k: number | null,
+): Promise<VerbAnswer> {
+  return write((db, owner) => setParentK(db, owner, mealId, heldId, k));
 }
 
-export async function kinAddParent(childId: string, parentId: string): Promise<boolean> {
-  const ok = await addParent(await getDb(), await requireOwner(), childId, parentId);
-  if (ok) revalidatePath("/", "layout");
-  return ok;
+/** A meal picked in the lines' search: held as a last line × 1; refused when it would loop. */
+export async function heldAdd(mealId: string, heldId: string): Promise<VerbAnswer> {
+  return write((db, owner) => addParent(db, owner, mealId, heldId));
 }
 
-/** A stored parent let go: its foods become the meal's own (W-28, Q-117 (a)). */
-export async function kinDetach(childId: string, parentId: string): Promise<boolean> {
-  const ok = await detachParent(await getDb(), await requireOwner(), childId, parentId);
-  if (ok) revalidatePath("/", "layout");
-  return ok;
-}
-
-/** The parent offered, linked on his tap (Q-193 (a)); false when it is no longer the offer. */
-export async function kinLinkNear(childId: string, parentId: string): Promise<boolean> {
-  const ok = await linkNear(await getDb(), await requireOwner(), childId, parentId);
-  if (ok) revalidatePath("/", "layout");
-  return ok;
-}
-
-/** «+ figlio»: the new meal's name, or null. */
-export async function kinAddChild(parentId: string): Promise<string | null> {
-  const db = await getDb();
+async function write(
+  change: (db: Db, owner: Owner) => Promise<boolean>,
+): Promise<VerbAnswer> {
   const owner = await requireOwner();
-  const id = await addChild(db, owner, parentId);
-  if (!id) return null;
+  const db = await getDb();
+  const { value, undo } = await withUndo(owner, () => change(db, owner));
+  if (!value) return { ok: false, refused: "invalid" };
   revalidatePath("/", "layout");
-  return readRecipeName(db, owner, id);
+  return { ok: true, undo };
 }
 
 /**

@@ -1,10 +1,10 @@
 "use client";
 /**
  * IngredientTable (his §172; PAT-13, PAT-103): a whole's parts as a table of two columns — the
- * names, each one's background shared out among the parents it comes from in exact proportion
- * (the rest its own, plain), and the amounts, which a tap turns into a field with its cursor (no −
+ * names, and the amounts, which a tap turns into a field with its cursor (no −
  * +, the cell never widens); Enter or leaving saves, Esc puts it back. A row swiped left is taken
- * out. The first row adds one. The kit knows no type (PAT-81): rows, words and callbacks.
+ * out. A line that is itself a whole (a pasto held by another, Q-630 (a)) is drawn by its caller —
+ * the Library's own shut row — and its amount is «× k». The first row adds one. The kit knows no type (PAT-81): rows, words and callbacks.
  */
 import {
   useCallback,
@@ -46,14 +46,17 @@ export type IngredientRow = {
   amount: string;
   value: number;
   unit: string;
-  /** The share of it each parent brings, in %, by the parent's tone (0, 1, 2 …); the rest is own. */
-  shares: { tone: number; w: number }[];
+  /**
+   * A line that is a whole of its own (a pasto in a pasto): its shut row (`ShutBox`), drawn by the
+   * caller in the name's place; a tap on it goes to that thing. Its amount is typed as the others.
+   */
+  held?: { node: ReactNode; onOpen: () => void };
   /** Its food's score, small, as a shut row's (Q-184 (a), VIS-43); none: no cell. */
   score?: CriteriaData;
   /** What it costs in the meal («0,48 €») and its share of the price, % — the € tile on fills
    * its cell by it (Q-237 (a)). */
   cost?: { text: string; w: number };
-  /** Whether its amount can be changed here (a part that is not all its parents'). */
+  /** Whether its amount can be changed here. */
   editable: boolean;
   /**
    * Its own page: the row ends in a tile with the Library's icon that opens it (his §241 (g):
@@ -63,8 +66,6 @@ export type IngredientRow = {
   href?: string;
 };
 
-const TONES = 3;
-
 type Words = {
   add: string;
   edit: (name: string) => string;
@@ -72,19 +73,6 @@ type Words = {
   /** The open tile's label for a reader («Apri Fiocchi d'avena»); «Apri …» without it. */
   open?: (name: string) => string;
 };
-
-/** The name cell's background: each parent's share in its tone, side by side, the rest plain. */
-export function shareBackground(shares: IngredientRow["shares"]): string | undefined {
-  if (shares.length === 0) return undefined;
-  let at = 0;
-  const stops = shares.map((s) => {
-    const from = at;
-    at = Math.min(100, at + s.w);
-    const c = `var(--kin-t${s.tone % TONES})`;
-    return `${c} ${from.toFixed(1)}% ${at.toFixed(1)}%`;
-  });
-  return `linear-gradient(to right, ${stops.join(", ")}, transparent ${at.toFixed(1)}%)`;
-}
 
 /** The name cell's background for its share of the price (Q-237 (a)): the price colour, the rest plain. */
 export function priceBackground(w: number): string {
@@ -106,8 +94,8 @@ export function IngredientTable({
   /** No add tile without it: a read-only table (an entry on the timeline, his §199). */
   onAdd?: () => void;
   /**
-   * The search the add tile opens, under it, in a small window that scrolls inside — the same as
-   * «+ genitore»'s (his §180); a tap on the tile again shuts it.
+   * The search the add tile opens, under it, in a small window that scrolls inside (his §180); a
+   * tap on the tile again shuts it.
    */
   finding?: ReactNode;
   words: Words;
@@ -211,12 +199,8 @@ function Row({
     const v = Number(raw.replace(",", ".").trim());
     if (Number.isFinite(v) && v > 0 && v !== r.value) onSet(v);
   };
-  // the € tile on: its share of the price in the price colour, in place of its parents's
-  const bg = priced
-    ? r.cost
-      ? priceBackground(r.cost.w)
-      : undefined
-    : shareBackground(r.shares);
+  // the € tile on: its share of the price in the price colour
+  const bg = priced && r.cost ? priceBackground(r.cost.w) : undefined;
   const style: CSSProperties = dx ? { transform: `translateX(${dx}px)` } : {};
   return (
     // the line and the rows under it, one thing (Q-411 A, his 5 Dec night: «un'espansione…
@@ -234,7 +218,7 @@ function Row({
           </span>
         )}
         <div
-          className={"k-irow" + (r.href ? " go" : "")}
+          className={"k-irow" + (r.held ? " held" : r.href ? " go" : "")}
           style={style}
           onPointerDown={(e) => {
             if (r.editable && !editing) {
@@ -259,37 +243,50 @@ function Row({
             setDx(0);
           }}
         >
-          <span
-            // a brand under the name, a second small line (Q-262 (a), rule 04): both read whole
-            className={
-              "k-iname" +
-              (r.meta || marks.length > 0 ? " two" : "") +
-              (r.metaChoose ? " k-editable" : "")
-            }
-            role="cell"
-            aria-pressed={lit}
-            {...(r.metaChoose ? { "aria-expanded": choices } : {})}
-            onClick={() => {
-              byHand.current = true;
-              if (r.metaChoose) setChoosing(light ? !lit : !choosing);
-              onLight();
-            }}
-            {...(bg ? { style: { background: bg } } : {})}
-          >
-            <span className="k-clip">{r.name}</span>
-            {(r.meta || marks.length > 0) && (
-              <span className="k-meta k-clip">
-                {marks.length > 0 && (
-                  <span className="k-metadraw" aria-hidden>
-                    {marks.map((d) => (
-                      <Glyph key={d} of={{ stato: d }} size="xs" />
-                    ))}
-                  </span>
-                )}
-                {r.meta}
-              </span>
-            )}
-          </span>
+          {r.held ? (
+            <span role="cell">
+              <button
+                type="button"
+                className="k-pick"
+                aria-label={words.open ? words.open(r.name) : "Apri " + r.name}
+                onClick={r.held.onOpen}
+              >
+                {r.held.node}
+              </button>
+            </span>
+          ) : (
+            <span
+              // a brand under the name, a second small line (Q-262 (a), rule 04): both read whole
+              className={
+                "k-iname" +
+                (r.meta || marks.length > 0 ? " two" : "") +
+                (r.metaChoose ? " k-editable" : "")
+              }
+              role="cell"
+              aria-pressed={lit}
+              {...(r.metaChoose ? { "aria-expanded": choices } : {})}
+              onClick={() => {
+                byHand.current = true;
+                if (r.metaChoose) setChoosing(light ? !lit : !choosing);
+                onLight();
+              }}
+              {...(bg ? { style: { background: bg } } : {})}
+            >
+              <span className="k-clip">{r.name}</span>
+              {(r.meta || marks.length > 0) && (
+                <span className="k-meta k-clip">
+                  {marks.length > 0 && (
+                    <span className="k-metadraw" aria-hidden>
+                      {marks.map((d) => (
+                        <Glyph key={d} of={{ stato: d }} size="xs" />
+                      ))}
+                    </span>
+                  )}
+                  {r.meta}
+                </span>
+              )}
+            </span>
+          )}
           {/* changed on a tap: the corner at rest, its own edge while typed (PAT-13 R3, R4) */}
           <span className={"k-iqty" + (r.editable ? " k-editable" : "")} role="cell">
             {editing ? (

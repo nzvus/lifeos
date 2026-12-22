@@ -112,19 +112,10 @@
       "by": "W-185, 13 Dec: `LIFEOS/review/2026-12-13/speed/acts.py` → `actions.json`",
       "next": "the ms above one read, not split yet (W-185 row 3)"
     },
-    "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#kinAddChild": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#heldAdd": {
       "state": "unmeasured"
     },
-    "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#kinAddParent": {
-      "state": "unmeasured"
-    },
-    "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#kinDetach": {
-      "state": "unmeasured"
-    },
-    "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#kinLinkNear": {
-      "state": "unmeasured"
-    },
-    "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#kinStep": {
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#heldSet": {
       "state": "unmeasured"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealFood": {

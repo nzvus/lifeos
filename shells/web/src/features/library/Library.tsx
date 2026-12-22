@@ -25,13 +25,10 @@ import { add } from "@/i18n/add";
 import { food } from "@/i18n/food";
 import { FoodPlanBox } from "./boxes";
 import { ExercisePlanBox } from "./exercise-box";
-import { mealKin } from "./meal-kin";
 import { LibraryMealBox, mealPrice } from "./MealIngredients";
-import { LineCells } from "@/features/add/LineAdd";
 import { undoOf } from "@/features/add/things-view";
 import { MakeInPlace } from "./MakeInPlace";
 import { mealPlan } from "@/features/box/meal";
-import { at } from "@/features/box/plan";
 import { catalogType } from "@lifeos/core/kinds/catalog";
 import { disusedFilter, thingMark } from "@lifeos/core/catalog/disused";
 import {
@@ -198,27 +195,21 @@ function List({
         : [],
     ),
   );
-  // «+ genitore»'s rows (Q-380 (a)): each meal as the line's cells — name · kcal a porzione · score
-  const meals = lists.meals.flatMap((m) =>
-    m.meal
-      ? [
-          {
-            id: m.meal.id,
-            name: m.name,
-            uses: m.uses,
-            type: "recipe",
-            node: (
-              <LineCells
-                name={m.name}
-                value={headValue(m, "kcal", "meals")}
-                score={m.score}
-              />
-            ),
-          },
-        ]
-      : [],
-  );
   const value = (r: LibraryRow): string | null => headValue(r, sort, tab);
+  // a thing as the list draws it shut, inside another's box (PAT-110; Q-381 (a), Q-630 (a)): no
+  // page link, the place takes the tap (it picks, or goes to it)
+  const shut = (x: LibraryRow, number = value(x)) => (
+    <ShutBox
+      entry={{
+        ...withoutHref(row(tab, x, number, false)),
+        ...(x.food
+          ? { strip: x.food.strip }
+          : x.meal
+            ? { strip: energyStrip(x.meal.data) }
+            : {}),
+      }}
+    />
+  );
   const logAction = (id: string, name: string): PlanAction => ({
     key: "log",
     label: w.log,
@@ -245,19 +236,7 @@ function List({
               {
                 id: x.obj.id,
                 name: x.name,
-                node: (
-                  <ShutBox
-                    entry={{
-                      // no page link: a result is picked, as a list row opens in place (no tile)
-                      ...withoutHref(row(tab, x, value(x), false)),
-                      ...(x.food
-                        ? { strip: x.food.strip }
-                        : x.meal
-                          ? { strip: energyStrip(x.meal.data) }
-                          : {}),
-                    }}
-                  />
-                ),
+                node: shut(x),
               },
             ]
           : [],
@@ -280,10 +259,11 @@ function List({
     ) : r.meal ? (
       // A meal opens in place (PAT-43): the one meal box; its page from the doors' row.
       <LibraryMealBox
-        key={r.key}
+        // the one he came for from another's line opens, though it was already in the list
+        key={r.key + (opened(r).startOpen ? ":open" : "")}
         id={r.meal.id}
         groups={r.meal.ingredients}
-        server={server.kin}
+        server={server.meal}
         {...opened(r)}
         // the Library's row (PAT-110): a list of one type, no icon in the head open (his §178, VIS-30)
         {...SHUT_ROW}
@@ -297,49 +277,38 @@ function List({
           return pr ? { price: pr } : {};
         })()}
         // «Registra» an icon beside «?» and the trash; «Cambia i cibi» and «Parti da» gone:
-        // its foods change in place, a copy is «+ figlio» (his §167, ADR-0065).
+        // its foods change in place (his §167).
         actions={[
           // logged now in one tap, «Annulla» in the toast (PAT-60, Q-178 (a)): no form
           ...(server.log ? [logAction(r.meal.id, r.name)] : []),
-          // a child is «+ figlio» now (ADR-0065)
           ...acts(r).filter((a) => a.key !== "startFrom"),
         ]}
         words={w.views}
-        {...(server.kin
+        {...(server.meal
           ? {
               table: {
                 readFoods: server.food?.lines,
-                server: server.kin,
+                server: server.meal,
                 brandsOf,
                 said: (undo) => verbs.say(common.states.saved, undo),
+                saved: (answer) =>
+                  void verbs.saved(answer).then((no) => no && verbs.say(no)),
+                heldRow: (id) => {
+                  const x = lists.meals.find((m) => m.meal?.id === id);
+                  // its kcal, whatever the list is sorted by: a line says what it brings
+                  return x && shut(x, headValue(x, "kcal", tab));
+                },
+                onHeld: made,
+                not: new Set([
+                  r.meal.id,
+                  ...(r.meal.ingredients?.held.map((h) => h.id) ?? []),
+                  ...(r.meal.heldIn ?? []),
+                ]),
               },
             }
           : {})}
-        // its doors and its kin as data, through the one door (PAT-103, PAT-108)
-        {...mealPlan("recipe", {
-          details: r.meal.details,
-          ...(server.kin && !r.meal.estimate
-            ? {
-                bands: at("kin", [
-                  mealKin({
-                    id: r.meal.id,
-                    kin: r.meal.kin,
-                    pasti: meals,
-                    server: server.kin,
-                    onChild: setQuery,
-                    onGo: (name) => {
-                      setQuery(name);
-                      document
-                        .querySelector(
-                          '.k-section[aria-label="Catalogo"] input[type="search"]',
-                        )
-                        ?.scrollIntoView({ block: "start", behavior: "smooth" });
-                    },
-                  }),
-                ]),
-              }
-            : {}),
-        })}
+        // its doors as data, through the one door (PAT-108)
+        {...mealPlan("recipe", { details: r.meal.details })}
       />
     ) : r.exercise ? (
       // An exercise opens in place (PAT-30 level 1, Deliver ③): facts, e1RM trend.

@@ -177,7 +177,6 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
     ["ATT-41", "lines", 1, "composition"],
     ["ATT-42", "score", 0, "verdict"],
     ["ATT-110", "uses", 1, "rhythm", "cells"],
-    ["ATT-147", "kin", 1, "composition"],
     ["ATT-153", "servings", 1, "name"],
     ["ATT-154", "context", 1, "name"],
   ]),

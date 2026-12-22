@@ -1,17 +1,44 @@
 "use client";
 /**
- * The ingredients table in the gallery (PAT-103, PAT-13): a name shared by a parent, an amount
- * typed in place, and each row's tile that opens its page (§241 (g)); a line's brand · confezione
+ * The ingredients table in the gallery (PAT-103, PAT-13): a pasto held as a line, the
+ * Library's own shut row with its «× k» (Q-630 (a)); an amount typed in place, and each row's tile that opens its page (§241 (g)); a line's brand · confezione
  * as one row of the Library's tiles under it (Q-409 (c)).
  */
 import { useState } from "react";
-import { brandTint, F, IngredientTable, type IngredientRow } from "@lifeos/kit";
+import { brandTint, F, IngredientTable, ShutBox, type IngredientRow } from "@lifeos/kit";
 
 const saved = async () => null;
 
 export function IngredientSample() {
   const [oats, setOats] = useState(60);
+  const [k, setK] = useState(1.5);
   const rows: IngredientRow[] = [
+    {
+      key: "held",
+      name: "Gelato proteico",
+      amount: "×\u00a0" + F.input(k, 2),
+      value: k,
+      unit: "",
+      editable: true,
+      held: {
+        onOpen: () => {},
+        node: (
+          <ShutBox
+            entry={{
+              fam: "food",
+              of: { kind: "meal" },
+              title: "Gelato proteico",
+              value: "251 kcal",
+              strip: [
+                { w: 42, c: "var(--protein)" },
+                { w: 46, c: "var(--carbs)" },
+                { w: 12, c: "var(--fat)" },
+              ],
+            }}
+          />
+        ),
+      },
+    },
     {
       key: "oats",
       name: "Fiocchi d'avena",
@@ -40,7 +67,6 @@ export function IngredientSample() {
       amount: F.num(oats, "g"),
       value: oats,
       unit: "g",
-      shares: [],
       editable: true,
       href: "#ingredienti",
     },
@@ -50,7 +76,6 @@ export function IngredientSample() {
       amount: F.num(250, "ml"),
       value: 250,
       unit: "ml",
-      shares: [{ tone: 0, w: 100 }],
       editable: false,
       href: "#ingredienti",
     },
@@ -60,7 +85,6 @@ export function IngredientSample() {
       amount: F.num(1, "g"),
       value: 1,
       unit: "g",
-      shares: [],
       editable: false,
     },
   ];
@@ -74,7 +98,7 @@ export function IngredientSample() {
         open: (n) => "Apri " + n,
       }}
       onAdd={() => {}}
-      onSet={(key, v) => key === "oats" && setOats(v)}
+      onSet={(key, v) => (key === "held" ? setK(v) : key === "oats" && setOats(v))}
       onRemove={() => {}}
     />
   );

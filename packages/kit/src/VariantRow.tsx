@@ -1,7 +1,7 @@
 "use client";
 /**
  * VariantRow (PAT-103, ADR-0055; his §197): a thing's variants he picks — a food's brands — as one
- * sideways row of tiles in the box, in place of the kin rows (a food has no parents). «+» first,
+ * sideways row of tiles in the box. «+» first,
  * as small as a chip; then a tile per variant, its name and a short value (€/kg), the one on in
  * its colour; a tap on another redraws the box with it. «+» opens a name field in the row
  * itself: Enter (or leaving it) makes the new one, Esc puts the «+» back; a refusal is written

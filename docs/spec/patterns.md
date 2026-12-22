@@ -163,11 +163,14 @@ A screen is only a composition of these pieces (PRD-18).
   while it is open, «Annulla» in the toast (Q-511 (a)). Today: `WaterRow.tsx` `useDrinkSteps`;
   kit `StepAction` `onOpen`, `prefixTap`, `opened`, a 🗑's `keepsStep`. [his 20 Nov, proposal §135]
 
-- **PAT-103** **Kinship rows** (§157): open, a meal's Box draws «Genitori» and
-  «Figli» as two sideways rows (VIS-06), each headed by its row icon and colour; a parent reads
-  «× k · name», k stepped in place (PAT-13); a kin chip's name is cut by its width; a «+» ends
-  each row and opens a search in place. «+ figlio» makes a copy of this meal, named by the copy
-  rule, and scrolls the Library to it. Kit: ✗.
+- **PAT-103** **A pasto held as a line** (Q-630 (a), W-159; §157's «Genitori» and «Figli» rows and
+  their keys are gone: his 7 and 22 Dec «li avremmo banditi»): open, a meal's «Ingredienti» lists
+  first each meal it holds — the Library's own shut row (PAT-110, `ShutBox`), then «× k», typed in
+  place as a food's grams (PAT-13) — then its own foods. A tap on the row goes to that meal, open in
+  the list; a swipe takes the line out, its foods with it, with «Annulla» (PAT-21). A meal is put in
+  from the lines' one search, among the foods, a chip «Pasti salvati» narrowing to them; never
+  itself, one it holds, or one that holds it. The list's search finds, by a held meal's name, every
+  meal that holds it. Kit: `IngredientTable` `held`; web `features/library/MealIngredients.tsx`.
 
 - **PAT-104** **An entry's name is the door to its object** (his «yc», §156, §158):
   open, the line naming the catalog object an entry came from («Gnocchi alla sorrentina») links to
@@ -223,11 +226,11 @@ A screen is only a composition of these pieces (PRD-18).
   one piece he approved for that instrument, unchanged, in the zone PAT-102 and PAT-105 give
   it: bar → the measures cell, for kcal the `Nutrients` kcal row; skyline → the head's chip and
   `CriteriaTiles`; parts → the bars cut by member with the members' table, an activity's
-  `Cube`, the kin rows; cells · line · fan · band · tank → the `Andamento` panel of that
+  `Cube`; cells · line · fan · band · tank → the `Andamento` panel of that
   name; rail → the Box's rail and its clock; ghost → the balance on the kcal row, the cube's
   last time; rows → the members' table; a word that is a choice or a number → a `FactRow`
   tile. A thing's own bands above its actions are data too, each one kit piece's props: its
-  kin (`KinRows`), a barcode asked (`BarcodeBand`), values stepped one by one (an `ActionRow`
+  barcode asked (`BarcodeBand`), values stepped one by one (an `ActionRow`
   of steppers), a note (`InfoTile`); their state (a camera, a timer, a server call) stays in
   the feature. A type or a place gives only data: no caller places a drawing in a Box. A
   type's box hands all of it through one door, `planBox`, by slot key (Q-75 (a), 28 Nov).
@@ -327,7 +330,7 @@ A screen is only a composition of these pieces (PRD-18).
   doppioni» hint WHEN a detector finds some: the one name detector (`core/catalog/twins.ts`:
   the same words without accents, case, punctuation, small words or order) for every type, and
   for ingredient also its proposal — «X è una marca di Y» (a brand in the name; no meal proposal
-  since R-333: kinship finds a meal's parents, MOD-23) — never a pair he said are
+  since R-333) — never a pair he said are
   different (his «scegli tu» on Q-11, 7 Nov). The hint opens «Possibili doppioni», one pair per
   box with the proposal as its first button (Uniscili · È una marca di · Sono
   diversi); «Unisci» on an object's page is the `MergeSheet` (PAT-18). Kit ✓ `Elenco`, detector
@@ -419,7 +422,7 @@ A screen is only a composition of these pieces (PRD-18).
   the stepper shared as `Stepper`; a tile's stepper is kit `StepEnds` — − and + the tile's own
   ends, no frame or tile inside, the number typed in place (his comma, a unit after it, «m:ss»),
   each place keeping its bounds. [Q-15 (a), Q-18 (a), Q-24 (a); W-48, Q-231 (a)] Today:
-  `packages/kit/src/Stepper.tsx` `StepEnds`, `readTyped`; in `PlanBox`, `KinRows`, `Dock`.
+  `packages/kit/src/Stepper.tsx` `StepEnds`, `readTyped`; in `PlanBox`, `Dock`.
 - **PAT-62** **Composer** for types with lines (meal, routine): search + lines + totals +
   sticky «Salva»: the lines, the search under them, the totals, the type's own fields, then
   «Annulla» + «Salva». Kit ✓ `Composer` (`readLines`; the caller's `lines`, a line's `below`,

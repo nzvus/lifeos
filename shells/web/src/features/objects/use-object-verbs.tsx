@@ -77,20 +77,18 @@ export type VerbServer = {
   /** A food's box read on open: its nutrients, «Usato in», doubts, its brands's (W-10). */
   food?: {
     view: (foodId: string) => Promise<FoodView | null>;
-    /** The foods a meal's «+ ingrediente» offers, read when it opens (PAT-109, `LineAdd`). */
-    lines?: () => Promise<{ cibi: LineFood[]; rankAt: number }>;
+    /** The foods a meal's «+ ingrediente» offers, read when it opens (PAT-109, `LineAdd`); in a
+     *  saved meal's own box the saved meals too (`meals`). */
+    lines?: (meals?: boolean) => Promise<{ cibi: LineFood[]; rankAt: number }>;
   };
   /** Its name changed in place: a box's title held (his §241 (e)), with its undo. */
   rename?: (type: string, id: string, name: string) => Promise<Answer>;
-  /** Kinship between meals (MOD-23, PAT-103): where the Library draws it. */
-  kin?: {
-    step: (childId: string, parentId: string, k: number) => Promise<boolean>;
-    addParent: (childId: string, parentId: string) => Promise<boolean>;
-    addChild: (parentId: string) => Promise<string | null>;
-    /** A stored parent let go, its foods the meal's own (W-28, Q-117 (a)). */
-    detach?: (childId: string, parentId: string) => Promise<boolean>;
-    /** The parent offered within ±10 %, linked (Q-193 (a)). */
-    linkNear?: (childId: string, parentId: string) => Promise<boolean>;
+  /** A saved meal's lines, where the Library draws them (MOD-23, §169). */
+  meal?: {
+    /** A meal put inside another, a line × 1 (Q-630 (a)); refused when it would loop. */
+    hold: (mealId: string, heldId: string) => Promise<Answer>;
+    /** A held meal's × k typed; null takes its line out, its foods with it. */
+    held: (mealId: string, heldId: string, k: number | null) => Promise<Answer>;
     /** A food's grams set, added, or taken out (null) in the meal's box (§169). */
     food: (
       mealId: string,

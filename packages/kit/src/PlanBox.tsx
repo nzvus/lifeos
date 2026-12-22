@@ -32,7 +32,6 @@ import { VariantRow, variantTile, type VariantTile } from "./VariantRow";
 import { FactRow, type Fact } from "./FactRow";
 import { BarcodeBand } from "./BarcodeBand";
 import { InfoTile, type InfoTileData } from "./InfoTile";
-import { KinRows } from "./KinRows";
 import { PrepTiles } from "./PrepTiles";
 import { WORDS } from "./words";
 import { useFieldSave } from "./field-save";
@@ -80,13 +79,12 @@ export type LiveGround = {
 
 /**
  * A thing's own band above the actions, as data (PAT-108): each is one kit piece's own props,
- * drawn unchanged — its kin (`KinRows`, PAT-103), a barcode asked (`BarcodeBand`, his §226),
+ * drawn unchanged — a barcode asked (`BarcodeBand`, his §226),
  * values he steps one by one (an `ActionRow` of steppers: the water's drinks, his §272), a note
  * (`InfoTile`: what does not sit together, FD-08). The state behind one (a camera, a timer, a
  * server call) is the caller's; no caller places a drawing in the box.
  */
 export type PlanBand = { key: string } & (
-  | { kin: ComponentProps<typeof KinRows> }
   | { barcode: ComponentProps<typeof BarcodeBand> }
   | { steps: PlanAction[] }
   | { note: InfoTileData }
@@ -691,9 +689,7 @@ export function PlanBox({
           )}
           {facts && <FactRow facts={facts} label={factsLabel} />}
           {bands.map((b) =>
-            "kin" in b ? (
-              <KinRows key={b.key} {...b.kin} />
-            ) : "barcode" in b ? (
+            "barcode" in b ? (
               // the picked confezione's code in the field (FD-03, W-40 zone 7); a new pick, a new band
               <BarcodeBand
                 key={b.key + ":" + (pickedChild?.code ?? "")}

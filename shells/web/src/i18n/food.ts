@@ -297,16 +297,6 @@ export const food = {
       },
     },
     // Kinship rows (PAT-103, his §157).
-    kin: {
-      parents: { row: "Genitori", add: "Aggiungi un genitore" },
-      children: { row: "Figli", add: "Aggiungi un figlio" },
-      find: "Cerca un genitore",
-      edit: (name: string) => "Quante volte " + name,
-      less: (name: string) => "Meno " + name,
-      more: (name: string) => "Più " + name,
-      /** The parent offered (Q-193 (a)): its tile's name for a screen reader. */
-      offer: (name: string) => "Collega " + name + " come genitore",
-    },
     eaten: (n: number) => "mangiato " + F.plural(n, "volta", "volte"),
     log: "Registra",
     compose: "Cambia gli ingredienti",

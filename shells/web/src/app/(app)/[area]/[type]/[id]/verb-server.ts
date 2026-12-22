@@ -26,11 +26,8 @@ import {
   packPrice,
 } from "./food-actions";
 import {
-  kinAddChild,
-  kinAddParent,
-  kinDetach,
-  kinLinkNear,
-  kinStep,
+  heldAdd,
+  heldSet,
   newMeal,
   mealFood,
   mealFoodBrand,
@@ -53,12 +50,9 @@ export const VERB_SERVER = {
   exercise: { view: exerciseView },
   routine: { view: routineView },
   food: { view: foodView, lines: lineFoods },
-  kin: {
-    step: kinStep,
-    addParent: kinAddParent,
-    addChild: kinAddChild,
-    detach: kinDetach,
-    linkNear: kinLinkNear,
+  meal: {
+    hold: heldAdd,
+    held: heldSet,
     food: mealFood,
     brand: mealFoodBrand,
     stati: mealFoodPreps,

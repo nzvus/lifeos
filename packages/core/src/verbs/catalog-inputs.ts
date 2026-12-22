@@ -123,7 +123,7 @@ export const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
       ? {
           childId: named(p, "Porridge (2)"),
           parentId: named(p, "Porridge"),
-          k: r.pick([2, 0, 100, 1.5]),
+          k: r.pick([2, 0, 100, 1.5, null]),
         }
       : {
           childId: anItem(r, p, "recipe"),
@@ -134,7 +134,6 @@ export const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
     childId: anItem(r, p, "recipe"),
     parentId: anItem(r, p, "recipe"),
   }),
-  addChild: (r, p) => ({ parentId: anItem(r, p, "recipe") }),
   createRecipe: (r, p) => ({
     name: aName(r, "Porridge"),
     lines: [aLine(r, p), aLine(r, p)].slice(0, r.int(0, 2)),

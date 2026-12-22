@@ -111,39 +111,33 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
 
 ## 3. Catalog objects
 Every object, with its form, class, registry key and status, is a row of `orca/objects` (OBJ-22…37;
-ADR-0064): ingredient › brand › format (levels, ADR-0055/0060), saved meal (parents and children, MOD-23),
+ADR-0064): ingredient › brand › format (levels, ADR-0055/0060), saved meal (it can hold others as lines, MOD-23),
 exercise and routine, route, tracker, categoria di spesa, block (`block`, MOD-36), cycle (`cycle`). An
 intake is a saved meal logged with its dose (FD-64; the `intake_item` flag goes).
-- **MOD-20** Every catalog object has the same life: crea · parte da (based_on) · parents and
-  children where its type has a family (MOD-23; «variante di» is gone, his 27 Nov §333, R-333; his
-  9 old variant meals are children since his run of 27 Nov, an older export loads them as children) · modifica in place · unisci · archivia ·
+- **MOD-20** Every catalog object has the same life: crea · parte da (based_on) · «variante di» is gone (his
+  27 Nov §333, R-333; an older export loads an old variant meal as one holding its base, MOD-23) · modifica in place · unisci · archivia ·
   ripristina · elimina (only if unused, else archive). Archived = out of pickers, kept in history. [n03, PLAN-33, P1] — Today: 11 archive
   paths, 6 «parti da» mechanisms, restore for 3 types.
-  Meals: a parent is a line × a multiplier, kinship found, never deleted (ADR-0065; MOD-23 in the
-  open change five-places).
+  Meals: a meal held by another is a line × a multiplier (ADR-0065, MOD-23).
 - **MOD-21** `parentId` means one thing per type, declared in its family rules (levels; no type
   has variants since R-333), never inferred from the parent's catalog. [needs n03]
 - **MOD-22** Prices are observations (format, shop, day, cents); price per kg is derived.
   Formats inside meals and the mean across brands wait for a real case. [x06, c08]
 
-- **MOD-23** **Kinship of meals** (his §157, «yc» §158; ADR-0065): a meal's parent
-  is one of its lines — another meal × a multiplier — and a meal may have several. Every reader
-  of a meal's foods expands parent lines (× k, depth ≤ 3, never a loop), so a change to a parent
-  reaches every child. WHEN every food of P is in C at P's quantity × one common k (±2 %, same
-  unit) THEN P is a parent of C with k; only the largest such P are kept; a found link is stored
-  once as a parent line, the foods unchanged and logged. WHEN a child's food is set under what a
-  stored parent brings, or taken out, or the parent meal is deleted or archived THEN that parent
-  is let go: its line leaves the child and its foods × k become the child's own, in the parent's
-  place and order, the totals unchanged (his W-28, Q-117 (a), 30 Nov; `core/food/kin.ts`
-  `detachParent`). WHEN a stored parent was archived before this rule THEN it is let go at the
-  first change of one of its lines in the child, in the same write; «Ripristina» brings the meal
-  back, not the link (Q-447 (a), 11 Dec; `core/catalog/family.ts` `letGo`, `core/food/recipes.ts`
-  `ownLines`; tests `preset.db.test.ts`, `verbs.db.test.ts`). An entry already logged never
-  changes (ADR-0007). [his 21 Nov, §157] — Today: letting go built 1 Dec (PR of `w28-detach`);
-  the parents row offering the nearest meal that still fits (Q-117 (a), second half): WHEN a
-  live meal P that is not kin has every food in C at ratios within ±10 % of each other THEN C's
-  parents row offers P × the smallest ratio, dashed, linked only by his tap, the totals
-  unchanged (Q-193 (a); `core/catalog/family.ts` `nearKin`, `core/food/kin.ts` `linkNear`).
+- **MOD-23** **A meal inside a meal** (his §157, «yc» §158; ADR-0065; Q-630 (a)): a meal can be a
+  line of another, × a multiplier, and a meal may hold several. Every reader of a meal's foods
+  expands such a line (× k, depth ≤ 3, never a loop), so a change to the held meal reaches every
+  meal that holds it. It is a line of «Ingredienti» like any other: put in from the lines' one
+  search, its × k typed, taken out with its foods; meals with the same foods and no such line are
+  not kin (the kinship found from the foods and the near one offered, Q-193 (a), are gone with the
+  rows that drew them: his 7 and 22 Dec, W-159). WHEN the held meal is deleted or archived THEN its
+  line leaves each holder and its foods × k become the holder's own, in its place and order, the
+  totals unchanged (his W-28, Q-117 (a), 30 Nov; `core/food/kin.ts` `detachIn`). WHEN a held meal was
+  archived before this rule THEN it is let go at the first change of one of its lines in the holder,
+  in the same write; «Ripristina» brings the meal back, not the line (Q-447 (a), 11 Dec;
+  `core/catalog/family.ts` `letGo`, `core/food/recipes.ts` `ownLines`; tests `preset.db.test.ts`,
+  `verbs.db.test.ts`). An entry already logged never changes (ADR-0007). [his 21 Nov, §157] — Today:
+  built (`kinship.db.test.ts`, `held.test.ts`).
 
 ## 4. Piano: blocks and cycles (replaces «Model»)
 **Out, 13 Dec** (his W-192, Q-524 (a); change `2026-12-13-rethink`, its step 8): MOD-30…MOD-36 are the

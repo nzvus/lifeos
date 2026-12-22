@@ -266,7 +266,6 @@ function halves(
             amount: F.num(u.quantity, unit),
             value: u.quantity,
             unit,
-            shares: [],
             editable: false,
             href: u.href,
           }))}

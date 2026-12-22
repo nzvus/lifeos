@@ -63,7 +63,7 @@ import {
   setPackPriceVerb,
   setPackSizeVerb,
 } from "../food/edit";
-import { addChildVerb, addParentVerb, setParentKVerb } from "../food/kin";
+import { addParentVerb, setParentKVerb } from "../food/kin";
 import {
   createEstimateRecipeVerb,
   createRecipeVerb,
@@ -170,7 +170,6 @@ export const CATALOG_VERBS = [
   setIntakeVerb,
   setParentKVerb,
   addParentVerb,
-  addChildVerb,
   createRecipeVerb,
   replaceRecipeVerb,
   createEstimateRecipeVerb,

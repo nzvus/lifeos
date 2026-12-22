@@ -47,8 +47,6 @@ const SECTIONS = [
   "stato",
   // a long list (PAT-40, his §239): ten rows, then «+4»
   "lista",
-  // kinship rows (PAT-103)
-  "kin",
   // a food's brands and packs, a confezione's price its own tile (Q-437 (a), PAT-13 R4)
   "confezioni",
   // the dock (PAT-99, his 29 Nov; Q-385 (a)): everything to do, the count typed, only the count left
