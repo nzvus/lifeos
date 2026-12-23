@@ -32,7 +32,7 @@ export function BandBox({ hand, names, fields, ...user }: BandBoxProps) {
   const time = (at: Date) => F.time(when(at).minute);
   const read = s?.read ? new Date(s.read) : null;
   const last = BAND_WRITES ? null : s?.last;
-  // a reading of today's says its hour alone
+  // a reading of today's says its hour, an older one its day: the name keeps its room at 320
   const readOn = read && when(read).date;
   const on = readOn !== when(new Date()).date ? readOn : null;
   // open where there is something to do or to look at before the switch is on
@@ -48,7 +48,7 @@ export function BandBox({ hand, names, fields, ...user }: BandBoxProps) {
         fam: "settings",
         sub: "data",
         title: W.title,
-        value: read ? (on ? F.DayShort(on) + " · " : "") + time(read) : "—",
+        value: read ? W.read(on ? F.dayShort(on) : time(read)) : "—",
       }}
       {...(last
         ? { facts: tilesOf(last, readOn, names, fields), factsLabel: W.last }

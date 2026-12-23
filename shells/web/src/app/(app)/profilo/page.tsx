@@ -124,14 +124,14 @@ export default async function SettingsPage({
             fam: "body",
             sub: "weight",
             title: "Obiettivi di oggi",
-            value: targets ? F.num(targets.kcal, "kcal") : "da calcolare",
+            value: targets ? F.num(targets.kcal, "kcal") : "—",
             href: "/oggi/andamento/obiettivi",
             hrefLabel: "Apri gli obiettivi",
           }}
           note={
             targets
               ? (targets.protein ? F.num(targets.protein, "g") + " proteine · " : "") +
-                "dall’obiettivo e dal modello del giorno, non a mano"
+                "dall’obiettivo e dal modello del giorno"
               : "servono pesate e sesso, anno e altezza qui sotto"
           }
         />
@@ -298,11 +298,10 @@ export default async function SettingsPage({
             fam: "settings",
             sub: "data",
             title: bandDoor.title,
-            value: bandDoor.row.value,
             href: "/prova-banda",
             hrefLabel: "Apri la prova",
           }}
-          note={bandDoor.row.meta}
+          note={bandDoor.row}
         />
       </Section>
     </main>
