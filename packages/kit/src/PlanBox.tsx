@@ -13,8 +13,9 @@
 import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { Progress, type ProgressData } from "./Progress";
 import { Cube, type CubeData, type CubeHands } from "./Cube";
-import { LiveChips, type LiveStep } from "./LiveRun";
-import { LiveCard, type LiveCardData } from "./LiveCard";
+import type { LiveChips, LiveStep } from "./LiveRun";
+import type { LiveCardData } from "./LiveCard";
+import { GroundSlot } from "./GroundSlot";
 import { ChipRow } from "./ChipRow";
 import { StepTile, type StepAction } from "./Stepper";
 export type { StepAction } from "./Stepper";
@@ -37,9 +38,10 @@ import {
 import { FactRow, type Fact } from "./FactRow";
 import { BarcodeBand } from "./BarcodeBand";
 import { InfoTile, type InfoTileData } from "./InfoTile";
-import { PrepTiles } from "./PrepTiles";
+import { PrepTiles, PrepTilesWaiting } from "./PrepTiles";
 import { WORDS } from "./words";
 import { useFieldSave } from "./field-save";
+import { useToast } from "./Toast";
 
 type Base = { key: string; label: string };
 export type PlanSlot =
@@ -61,7 +63,8 @@ export type PlanInstrument = { key: string } & (
   // the `Cube`'s own props: a live activity follows the pick, takes a tap on a set, rings one
   | ({ cube: CubeData } & CubeHands)
   // a finished activity drawn as the live one (W-129 (23)): its chips, its card, a lit set's tiles
-  | { ground: LiveGround }
+  // null: still read, its place waits (`GroundSlot`); `kind`: whose last height it waits at
+  | { ground: LiveGround | null; kind?: string }
   | {
       pick: {
         items: VariantTile[];
@@ -109,7 +112,8 @@ function Opened({ on }: { on: (open: boolean) => void }) {
  * inline: icon · number · unit · chevrons over its bar), linked to its score (§200 (2)–(3)).
  * `byPart`: it has parts (a meal's ingredients) — a macro picked cuts its bar by kinds, the
  * part touched is lit in every bar (§174, A4). `save`: the picked cell's number edited in
- * place (his §197, PAT-13). `waiting`: read on open, a shimmer of what comes (PAT-71).
+ * place (his §197, PAT-13). `waiting`: read on open, a shimmer of what comes (PAT-71); `partial`:
+ * the numbers the page already holds, its micros still read — their tile waits at its own height.
  * `facts`: measures that are words today (an exercise's progress and records): `FactRow` tiles.
  */
 export type PlanMeasures =
@@ -118,6 +122,7 @@ export type PlanMeasures =
   | {
       nutrients: NutrientsData;
       byPart?: boolean;
+      partial?: boolean;
       save?: (key: string, value: number) => Promise<string | null>;
     };
 
@@ -187,6 +192,12 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
   const stepOpened = "step" in (opened ?? {});
   const [noting, setNoting] = useState(false);
   const note = actions.find((a) => "note" in a);
+  // the note just written shows at once, until the caller's comes; refused, the old one is back
+  const { say, toast } = useToast();
+  const [wrote, setWrote] = useState<{ text: string; from: string } | null>(null);
+  const there = note && "note" in note ? note.note.text : "";
+  if (wrote && there !== wrote.from) setWrote(null);
+  const words = wrote?.text ?? there;
   // the same row, so nothing above or below it is drawn anew (R1)
   const typing = noting && note && "note" in note ? note : null;
   return (
@@ -196,7 +207,22 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
         role="group"
         aria-label={WORDS.actions}
       >
-        {typing && <NoteField a={typing} close={() => setNoting(false)} />}
+        {typing && (
+          <NoteField
+            label={typing.label}
+            text={words}
+            close={() => setNoting(false)}
+            save={(text) => {
+              setNoting(false);
+              setWrote({ text, from: there });
+              void typing.note.save(text).then((refused) => {
+                if (!refused) return;
+                setWrote(null);
+                say(refused);
+              });
+            }}
+          />
+        )}
         {(typing ? [] : ordered).map((a) =>
           "step" in a ? (
             <StepTile key={a.key} a={a} />
@@ -204,12 +230,12 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
             <button
               key={a.key}
               type="button"
-              className={"k-btn act icon note" + (a.note.text ? " written" : "")}
-              aria-label={a.label + (a.note.text ? ": " + a.note.text : "")}
+              className={"k-btn act icon note" + (words ? " written" : "")}
+              aria-label={a.label + (words ? ": " + words : "")}
               onClick={() => setNoting(true)}
             >
               <Glyph of={{ ui: "note" }} decorative />
-              {a.note.text && <span className="k-notewords">{a.note.text}</span>}
+              {words && <span className="k-notewords">{words}</span>}
             </button>
           ) : "href" in a && a.icon ? (
             <a
@@ -267,22 +293,28 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
         opened &&
         "opened" in opened &&
         (stepOpened ? <div data-keeps-step>{opened.opened}</div> : opened.opened)}
+      {toast}
     </>
   );
 }
 
 /** The actions row as the note's field (R9): its icon, the words typed; leaving or Enter saves. */
 function NoteField({
-  a,
+  label,
+  text,
+  save,
   close,
 }: {
-  a: { label: string } & NoteAction;
+  label: string;
+  text: string;
+  save: (text: string) => void;
   close: () => void;
 }) {
   const field = useFieldSave({
-    value: a.note.text,
+    value: text,
     parse: (raw) => ({ ok: raw.trim() }),
-    save: a.note.save,
+    save,
+    refuse: close,
     close,
   });
   return (
@@ -291,9 +323,10 @@ function NoteField({
       <input
         className="k-noteinput"
         type="text"
-        defaultValue={a.note.text}
-        aria-label={a.label}
+        defaultValue={text}
+        aria-label={label}
         enterKeyHint="done"
+        autoFocus
         {...field}
       />
     </label>
@@ -397,6 +430,7 @@ export const nextPick = (lit: string | undefined, tapped: string): string | unde
 export function PlanBox({
   entry,
   stati: preps,
+  statiWaiting,
   slots = [],
   variants,
   picked,
@@ -474,6 +508,8 @@ export function PlanBox({
    * time, its factors in the box's micro columns (`lit`), a hold there types the food's own.
    */
   stati?: ComponentProps<typeof PrepTiles> & { lit: LitFactors | null };
+  /** Its preps are still read: their row waits at its own height (W-251). */
+  statiWaiting?: boolean;
 }) {
   // One state for the measures, the score and the halves (his §170, §172, §191): a measure picked
   // lights the criteria it feeds; a criterion picked lights its measures; the part touched lights
@@ -539,6 +575,7 @@ export function PlanBox({
         onPick={link.onPick}
         {...(link.cells ? { cells: link.cells } : {})}
         {...(m.save ? { edit: { save: m.save } } : {})}
+        {...(m.partial ? { partial: true } : {})}
       />
     );
   const half = pickedM ? "made" : "parts";
@@ -639,7 +676,7 @@ export function PlanBox({
               kind="packs"
             />
           )}
-          {preps && <PrepTiles {...preps} />}
+          {preps ? <PrepTiles {...preps} /> : statiWaiting && <PrepTilesWaiting />}
           {/* zones 2 and 3 in one band: the type's bar and the score in full (his §161, §172) */}
           <div className="k-stack g2 k-bars">
             {(childOwn?.misure ?? v?.misure ?? measures) &&
@@ -656,10 +693,7 @@ export function PlanBox({
                   {...(x.live ? { live: x.live } : {})}
                 />
               ) : "ground" in x ? (
-                <div key={x.key} className="k-liveground">
-                  {x.ground.chips && <LiveChips {...x.ground.chips} />}
-                  <LiveCard {...x.ground.card} steps={x.ground.steps} />
-                </div>
+                <GroundSlot key={x.key} kind={x.kind ?? x.key} ground={x.ground} />
               ) : "trend" in x ? (
                 <Trend key={x.key} d={x.trend} />
               ) : "pick" in x ? (

@@ -1,32 +1,32 @@
 "use client";
 /**
- * A measure's number edited where it is (PAT-13; his §197: «la modifica in place dei macro»): a
- * long press (his §241 (e), `useHold`; the keyboard: Enter or the menu key) turns it into a field
- * with its value — a tap is the tile's own (it picks); Enter or leaving saves through `save`, which answers
- * a refusal (kept in the field, marked) or null; Esc puts it back. The caller says «Salvato ·
- * Annulla» (PAT-21). Like the ingredients' amounts in `IngredientTable`.
+ * A measure's number edited where it is (PAT-13; his §197: «la modifica in place dei macro»), on
+ * the one engine (`useValueEdit`, W-251): a long press, a right click or Enter turns it into a
+ * field with its value, over the number itself — the tile never moves; Enter or leaving saves,
+ * the new number shows at once, a refusal puts the old one back and says why; Esc puts it back.
+ * The caller says «Salvato · Annulla» (PAT-21).
  *
  * `tap` (PAT-13 R6, Q-391 (B); his W-123: «se tocco troppo non mi fa modificare»): in a tile
- * whose tap picks nothing (`.k-editable`, a fact's tile) the tap itself opens the field, and a
- * hold is the caller's (`onHold`: its «cos'è», W-124).
+ * whose tap picks nothing (`.k-editable`, a fact's tile) the tap opens the field as well.
  */
-import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { FitLine } from "./FitLine";
-import { useFieldSave } from "./field-save";
-import { useHold } from "./hold";
-import { F } from "./format";
+import { numberEditor, useValueEdit } from "./value-edit";
 import { WORDS } from "./words";
 
 export function MeasureNumber({
   value,
   shown,
   label,
+  aria: named,
   save,
   open = false,
-  digits = 1,
+  digits,
+  above,
   still = false,
   tap = false,
-  onHold,
+  className = "k-misnum",
+  onOpen,
   onDone,
 }: {
   value: number;
@@ -34,106 +34,66 @@ export function MeasureNumber({
   shown: ReactNode;
   /** Its name for a screen reader («Proteine»). */
   label: string;
+  /** The whole of what a screen reader says, when «<label>: Modifica» is not it. */
+  aria?: string;
   save: (value: number) => Promise<string | null>;
   /** Decimals the field starts with (a factor «0,75», a price «1,36»: 2); left as it opened, nothing is saved. */
   digits?: number;
-  /** Already a field (its cell was held, `MisuraCell`); `onDone` when it shuts. */
+  /** 0 is refused too (a line's weight). */
+  above?: boolean;
+  /** Already a field: the number to type first. */
   open?: boolean;
   /** Drawn open for a photo (the gallery): it never takes the focus, so the page stays put. */
   still?: boolean;
-  /** A tap opens the field (a tile that picks nothing); else a hold does. */
+  /** A tap opens the field too (a tile that picks nothing); a hold always does. */
   tap?: boolean;
-  /** With `tap`: what a hold does (the tile's «cos'è»). */
-  onHold?: () => void;
+  /** A number with its place's own shape (a line's amount: its whole cell). */
+  className?: string;
+  onOpen?: () => void;
   onDone?: () => void;
 }) {
-  const [editing, setEditingRaw] = useState(open);
-  // the number's own box, measured as it turns into a field: the field takes exactly it, so the
-  // tile never changes size (his W-92: «non dovrebbe mai accadere»)
-  const shownBox = useRef<HTMLButtonElement>(null);
-  const [box, setBox] = useState<{ w: number; h: number } | null>(null);
-  const setEditing = (on: boolean) => {
-    const r = shownBox.current?.getBoundingClientRect();
-    if (on && r) setBox({ w: r.width, h: r.height });
-    setEditingRaw(on);
-    if (!on) onDone?.();
-  };
-  const { holding, handlers } = useHold(tap ? onHold : () => setEditing(true));
-  const opened = Number.isFinite(value) ? F.input(value, digits) : "";
-  const field = useFieldSave({
-    value,
-    opened,
-    parse: (raw) => {
-      const n = Number(raw.trim().replace(",", "."));
-      return raw.trim() === "" || !Number.isFinite(n) || n < 0
-        ? { refused: WORDS.form.number }
-        : { ok: n };
-    },
-    save,
-    close: () => setEditing(false),
+  const aria = named ?? label + ": " + WORDS.verbs.edit;
+  const edit = useValueEdit(numberEditor({ value, aria, save, digits, above }), {
+    tap,
+    open,
+    still,
+    onOpen,
+    onDone,
+    // the number alone: its button keeps its marks (a corner, a dashed line)
+    of: typeof shown === "string" ? undefined : ":scope > *",
   });
-  const aria = label + ": " + WORDS.verbs.edit;
-  if (!editing)
-    return (
+  return (
+    <>
       <button
-        ref={shownBox}
+        ref={edit.host}
         type="button"
         className={
-          "k-misnum" +
-          (tap ? " k-tap" : "") +
-          (!tap || onHold ? " k-hold" : "") +
-          (holding ? " holding" : "")
+          className + (tap ? " k-tap" : " k-hold") + (edit.holding ? " holding" : "")
         }
         aria-label={aria}
-        {...handlers}
-        // held: a finger's tap is not an edit (it would be a pick); the keyboard's Enter is (detail 0)
-        onClick={(e) => (tap || e.detail === 0) && setEditing(true)}
+        {...edit.press()}
       >
         {shown}
       </button>
-    );
-  return (
-    <input
-      className={"k-misin" + (box ? " fit" : "")}
-      {...(box
-        ? { style: { "--mw": box.w + "px", "--mh": box.h + "px" } as CSSProperties }
-        : {})}
-      inputMode="decimal"
-      defaultValue={opened}
-      aria-label={aria}
-      {...field}
-      autoFocus={!still}
-    />
+      {edit.field}
+    </>
   );
 }
 
-/**
- * A measure's tile as a button (a cell, a macro's ring, W-46 Q-213 (a)): a tap is the caller's
- * (it picks); with an editor, a long press turns its number into a field (`editing`), the tile
- * then a group, since a field cannot sit in a button.
- */
-export function useMeasureHold(editor: { value: number } | null) {
-  const [editing, setEditing] = useState(false);
-  const { holding, handlers } = useHold(editor ? () => setEditing(true) : undefined);
-  const button = (
-    className: string,
-    aria: string,
-    pressed?: boolean,
-    onClick?: () => void,
-  ) => ({
-    type: "button" as const,
-    className: className + (editor ? " k-hold" + (holding ? " holding" : "") : ""),
-    "aria-label": aria,
-    ...handlers,
-    ...(onClick ? { onClick } : {}),
-    ...(pressed !== undefined ? { "aria-pressed": pressed } : {}),
-  });
-  return { editing: !!editor && editing, done: () => setEditing(false), button };
-}
+/** A measure's number and its save, for a tile held to edit it. */
+export type MeasureEditor = {
+  value: number;
+  label: string;
+  save: (n: number) => Promise<string | null>;
+} | null;
+
+/** The engine's editor of a measure in a tile. */
+export const measureEditor = (e: MeasureEditor) =>
+  e && numberEditor({ ...e, aria: e.label + ": " + WORDS.verbs.edit });
 
 /**
  * A measure's cell (his §172, §197): a button that picks it; editable, a long press makes its
- * number a field where it is (his §241 (e)), the cell then a group (a field cannot sit in a button).
+ * number a field where it is (his §241 (e)); its second number, after the slash, held in turn.
  */
 export function MeasureCell({
   className,
@@ -143,6 +103,7 @@ export function MeasureCell({
   pressed,
   onClick,
   editor,
+  no,
   glyph,
   num,
   verdict,
@@ -156,31 +117,42 @@ export function MeasureCell({
   aria: string;
   pressed?: boolean;
   onClick?: () => void;
-  editor: {
-    value: number;
-    label: string;
-    save: (n: number) => Promise<string | null>;
-  } | null;
-  /**
-   * A second number after a slash (sugars under carbs, saturi under fat; W-40 zone 4):
-   * held, the cell opens its own number as a field and this one as a number held in turn.
-   */
-  under?: {
-    value: number;
-    shown: ReactNode;
-    label: string;
-    save: (n: number) => Promise<string | null>;
-  } | null;
+  editor: MeasureEditor;
+  /** Not his to type (a sum): what a hold says (W-251). */
+  no?: string | null | undefined;
+  /** A second number after a slash (sugars under carbs, saturi under fat; W-40 zone 4). */
+  under?: (NonNullable<MeasureEditor> & { shown: ReactNode }) | null;
   glyph: ReactNode;
   num: ReactNode;
   verdict: ReactNode;
   children: ReactNode;
 }) {
-  const hold = useMeasureHold(editor);
-  if (!editor || !hold.editing)
-    return (
+  // which number the hold edits: the one under the finger
+  const [second, setSecond] = useState(false);
+  const edit = useValueEdit(measureEditor(second && under ? under : editor), {
+    of: second ? ".k-under .k-num" : ".k-num",
+    no,
+  });
+  const press = edit.press(onClick);
+  return (
+    <>
       <button
-        {...hold.button(className, aria, pressed, onClick)}
+        ref={edit.host}
+        type="button"
+        {...press}
+        onPointerDown={(e) => {
+          if (!edit.editing && under)
+            setSecond(!!(e.target as Element).closest?.(".k-under"));
+          press.onPointerDown?.(e);
+        }}
+        className={
+          className +
+          (editor ? " k-hold" : "") +
+          (edit.holding ? " holding" : "") +
+          (edit.editing ? " editable" : "")
+        }
+        aria-label={aria}
+        {...(pressed !== undefined ? { "aria-pressed": pressed } : {})}
         style={style}
         data-f={field}
       >
@@ -191,32 +163,7 @@ export function MeasureCell({
         </FitLine>
         {children}
       </button>
-    );
-  return (
-    <div
-      className={className + " editable"}
-      style={style}
-      role="group"
-      aria-label={aria}
-      data-f={field}
-    >
-      <FitLine className="k-line g1">
-        {glyph}
-        <MeasureNumber {...editor} shown={num} open onDone={hold.done} />
-        {under && (
-          <span className="k-meta k-nowrap">
-            /{" "}
-            <MeasureNumber
-              value={under.value}
-              shown={under.shown}
-              label={under.label}
-              save={under.save}
-            />
-          </span>
-        )}
-        {verdict}
-      </FitLine>
-      {children}
-    </div>
+      {edit.field}
+    </>
   );
 }

@@ -5146,7 +5146,7 @@ body:has(> .k-shell > .k-nav):has(.k-pagefoot, .k-formfoot) .k-toastbar {
 /* the count's half is its cell (Q-491 (B), his «yc» 13 Dec; W-126 no dash): up to the hairline,
    the fact tiles' corner at its top right (Q-391 (B)) — never over the step, which adds; typed,
    that half's edge 2 px inside and no other ring (the chip's focus outline goes) */
-.k-dockchip.count > :is(.k-misnum, .k-misin) {
+.k-dockchip.count > .k-misnum {
   align-self: stretch;
   margin-inline-end: -8px;
   padding-inline-end: 8px;
@@ -5162,10 +5162,9 @@ body:has(> .k-shell > .k-nav):has(.k-pagefoot, .k-formfoot) .k-toastbar {
   clip-path: polygon(0 0, 100% 0, 100% 100%);
   pointer-events: none;
 }
-.k-dockchip.count > .k-misin.fit {
+.k-dockchip.count > .k-misnum:has(> [data-under]) {
   border-radius: 4px 0 0 4px;
   box-shadow: inset 0 0 0 2px var(--fam, var(--ink));
-  outline: none;
 }
 .k-dockchip.count:has(> .k-misin) {
   outline: none;
@@ -5364,7 +5363,11 @@ body:has(> .k-shell > .k-nav):has(.k-dock) .k-toastbar {
 /* on open the chips come in from the right, one after the other (VIS-90's one timing) */
 .k-doors > *,
 .k-hrow > * {
-  animation: k-door-in var(--t-box) var(--ease) both;
+  animation: k-door-in var(--t-move) var(--ease) both;
+}
+/* once open, what changes in it stands at once: only the opening slides (W-251) */
+.k-box.is-settled :is(.k-doors, .k-hrow) > * {
+  animation: none;
 }
 .k-doors > :nth-child(2),
 .k-hrow > :nth-child(2) {
@@ -6270,32 +6273,45 @@ html {
   position: absolute;
   inset: -12px -6px;
 }
-.k-misin {
-  width: 5.5ch;
-  min-height: 28px;
-  padding: 0 4px;
-  border: 1px solid var(--ink);
-  border-radius: var(--r-control);
-  background: transparent;
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: var(--ctl-fs);
-}
-/* W-92: a field opened by a hold takes exactly the number's box — the tile never grows; its edge
-   drawn inside (a shadow, not a border), the number in its own face and size */
-.k-misin.fit {
+/* The one field (PAT-13, W-251; `useValueEdit`): over the value's own text, in its box and type
+   (`placeField` writes them), out of the flow, with no ground nor rim of its own — so nothing in
+   the tile, the row or the page can move while a value is changed. The text under it only stops
+   being seen; saved, the new value is written in the same place until the page's comes.
+   Important: whatever a row says of its children (a height, a line, a move), these are not one */
+.k-misin,
+.k-missaid {
+  position: absolute !important;
+  z-index: 4;
+  flex: none !important;
   box-sizing: border-box;
-  width: max(var(--mw), 3ch);
-  height: var(--mh);
-  min-height: 0;
-  padding: 0 2px;
-  border: 0;
-  box-shadow: inset 0 0 0 1px var(--ink);
-  font: inherit;
-  text-align: inherit;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 0;
+  outline: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: inherit;
+  white-space: nowrap;
+  transform: none;
 }
-.k-misin[aria-invalid="true"] {
-  border-color: var(--tomato);
+.k-missaid {
+  pointer-events: none;
+}
+/* in a sideways row they do not slide in as its tiles do */
+:is(.k-doors, .k-hrow) > :is(.k-misin, .k-missaid) {
+  animation: none;
+}
+[data-under] {
+  visibility: hidden;
+}
+/* typed or held, a value is no text to select nor to call the phone's menu on */
+:is(.k-misnum, .k-iamount) {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 /* One way to change a value (PAT-13 R3, R4, R6; Q-391 (B) «La cella», his «yc» 5 Dec; his W-126:
    «la linea tratteggiata… rompe tutti i design», W-134: «orribile quel glow»). A tile he can
@@ -6325,16 +6341,8 @@ html {
 .k-editable > .k-misnum::after {
   inset: -2px 0;
 }
-.k-editable:has(> :is(.k-misin, .k-iinput)) {
+.k-editable:has(> .k-misin) {
   box-shadow: inset 0 0 0 2px var(--fam, var(--ink));
-}
-.k-editable:has(> [aria-invalid="true"]) {
-  box-shadow: inset 0 0 0 2px var(--tomato);
-}
-.k-editable > .k-misin.fit {
-  border: 0;
-  box-shadow: none;
-  outline: 0;
 }
 /* the same look on a tile whose hold changes its number (a misura's cell, a macro's ring:
    `MisuraCell`, `MacroRings` — the tile then a group, `.editable`): its own 2 px edge, the field
@@ -6343,25 +6351,10 @@ html {
 :is(.k-mcell, .k-ring-sq).editable {
   box-shadow: inset 0 0 0 2px var(--fam, var(--ink));
 }
-:is(.k-mcell, .k-ring-sq).editable:has([aria-invalid="true"]) {
-  box-shadow: inset 0 0 0 2px var(--tomato);
-}
-:is(.k-mcell, .k-ring-sq).editable .k-misin {
-  width: 4.5ch;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  box-shadow: none;
-  outline: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: center;
-}
-.k-ring-sq.editable > .k-misin {
-  font-size: var(--fs-d3);
-  font-weight: 700;
-  color: var(--band);
+/* a marca's, a ricetta's, a confezione's tile typed over its name: the same edge */
+.k-variant:has(+ .k-misin, + .k-variantprice + .k-misin) {
+  outline: 2px solid var(--kin, var(--ink));
+  outline-offset: -2px;
 }
 /* A tile at rest says what a touch does (PAT-13; Q-462 (A) «Angoli», his «yc» 11 Dec; his W-149:
    «va capito al volo cosa fanno se le tocco, cioè va intuito anche solo al vederle»). The corner
@@ -6953,8 +6946,7 @@ html {
   align-items: stretch;
   border-left: 1.2px solid var(--line, var(--hairline));
 }
-.k-iamount,
-.k-iinput {
+.k-iamount {
   flex: 1;
   width: 100%;
   min-width: 0;
@@ -6974,11 +6966,6 @@ html {
   justify-content: flex-end;
   color: var(--muted);
   cursor: default;
-}
-.k-iinput {
-  outline: 0;
-  cursor: text;
-  box-shadow: inset 0 -2px 0 var(--ink);
 }
 /* the head stays one line: the title gives way (ellipsis), never the value */
 .k-box.bands .k-top .k-head {
@@ -7050,16 +7037,11 @@ html {
   justify-content: center;
   text-align: center;
 }
-.k-iamount,
-.k-iinput {
+.k-iamount {
   text-align: center;
 }
 .k-iamount.fixed {
   justify-content: center;
-}
-.k-iinput {
-  box-shadow: none;
-  caret-color: var(--ink);
 }
 /* the bars' band: the macros and «Micro» as five cells as tall as the band, each one's parts
    filling it; its icon, number and chevrons over them (layout «over», the default) */
@@ -7814,8 +7796,8 @@ button.k-kname::after {
   max-width: 100%;
 }
 /* a chip alone in its row takes the row (VIS-111) */
-.k-kinrow.variants > .k-variant.opens:only-child,
-.k-kinrow.variants > .k-kinadd + .k-variant.opens:last-child {
+.k-kinrow.variants > .k-variant.opens:first-child:nth-last-child(1 of .k-chip),
+.k-kinrow.variants > .k-kinadd + .k-variant.opens:nth-last-child(1 of .k-chip) {
   flex: 1 0 auto;
 }
 .k-variant.opens > .k-kinname {
@@ -7851,8 +7833,7 @@ button.k-kname::after {
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
 }
-.k-kinrow.variants > .k-variantprice,
-.k-held > .k-variantprice {
+.k-kinrow.variants > .k-variantprice {
   --fam: var(--kin);
   flex: none;
   justify-content: center;
@@ -7864,13 +7845,11 @@ button.k-kname::after {
   border-bottom-left-radius: 0;
   color: var(--muted);
 }
-.k-kinrow.variants > .k-variantprice.on,
-.k-held > .k-variantprice.on {
+.k-kinrow.variants > .k-variantprice.on {
   color: var(--ink);
 }
 /* the corner top right, as on every fact's tile (a chip's own `::before` starts at its left) */
-.k-kinrow.variants > .k-variantprice::before,
-.k-held > .k-variantprice::before {
+.k-kinrow.variants > .k-variantprice::before {
   left: auto;
 }
 /* a barcode's preview (Q-464 (P1), PAT-13; `Preview`): what is not written yet has the
@@ -8416,69 +8395,17 @@ body > .k-page {
   pointer-events: none;
   animation: k-hold 0.4s cubic-bezier(0.4, 0, 0.6, 1) forwards;
 }
-/* the held tile's field: as wide as its name, filled in its tone like a held title (his §251:
-   never a white outline) */
-.k-kinnew.k-variantname {
-  flex: 0 0 auto;
-  field-sizing: content;
-  min-width: 5em;
-  max-width: 14em;
-  border: 0;
-  background: color-mix(in oklab, var(--fam, var(--ink)) 32%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fam, var(--ink)) 60%, transparent);
-  outline: none;
-  font-family: var(--font-display);
-  font-weight: 600;
-}
-.k-kinnew.k-variantname[aria-invalid="true"] {
-  box-shadow: inset 0 0 0 1px var(--tomato);
-}
-/* Q-463 (M1), Q-461 (A) «Cornice» (his W-163: «Non si possono eliminare singole marche o singole
-   porzioni»): a held tile's field and its bin are one thing — one edge around them in the tile's
-   colour, an outline in the row's own gap (nothing is made narrower); a confezione's price
-   stays between its grams and its bin */
-.k-held,
-.k-box.bands .k-kinrow > .k-held {
-  display: flex;
-  flex: 1 0 auto;
-  gap: var(--gap, 4px);
-  padding: 0;
-  border-radius: 9px;
-  background: none;
-  outline: 2px solid var(--kin);
-  outline-offset: 1px;
-}
-/* the frame stands 3 px out of its tiles, in the gaps the rows already have: a sideways row
-   clips there, so the row lends it that room and takes it back (no tile moves) */
-.k-kinrow:has(> .k-held),
-.k-box.bands .k-kinrow:has(> .k-held) {
-  margin: -3px;
-  padding: 3px;
-}
-/* its field and keys read as the row's own tiles do: centred, the row's size of type */
-.k-held > * {
-  font-size: var(--fs-b3);
-  text-align: center;
-}
-/* the field as a held tile's field has been in this row: the row's tile, its rim in its tone */
-.k-held > .k-kinnew.k-variantname {
-  background: var(--tile, transparent);
-}
-/* its keys are tiles of the row: the bin takes the room the row has left */
-.k-held > .k-chip {
-  min-height: var(--row-h, var(--ctl-dense));
-  border: 0;
-  border-radius: 8px;
-  background: var(--tile, var(--sheet));
-}
-.k-held > .k-binkey {
-  flex: 1 0 44px;
-  justify-content: center;
-  padding: 0;
+/* a tile's bin (W-163): the row's «+» while the tile is typed, the same box, brought in sight
+   over the row (VariantRow `binShift`) */
+.k-kinrow > .k-kinadd.k-binkey {
+  z-index: 5;
   color: var(--tomato);
 }
-.k-held > .k-binkey .k-glyph {
+.k-kinrow > .k-kinadd.k-binkey .k-glyph {
   color: var(--tomato);
+}
+.k-kinrow > .k-kinadd.k-binkey .k-glyph + .k-glyph {
+  visibility: hidden;
 }
 @keyframes k-hold {
   to {
@@ -8492,29 +8419,16 @@ body > .k-page {
     clip-path: inset(0 0 0 0 round var(--r-control));
   }
 }
-/* §241 (e): a box's title held is a field where the title was, in the title's face */
-.k-head.k-rename {
-  flex: 1;
-  min-width: 0;
-  min-height: var(--row-h, 30px);
-  padding: 0 var(--sp-2);
-  border: 0;
+/* §241 (e): a box's title held is typed over itself; its tile keeps the tone it was held into
+   (his §251), a quiet ring for the caret */
+.k-head:has(+ .k-misin) > .k-hlead {
   border-radius: var(--r-control);
-  /* the filled tile it was held into, his §251: the same tone, a quiet ring for the caret */
   background: color-mix(in oklab, var(--fam, var(--ink)) 32%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fam, var(--ink)) 60%, transparent);
-  outline: none;
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: inherit;
 }
-.k-head.k-rename::selection {
+.k-misin::selection {
   background: color-mix(in oklab, var(--fam, var(--ink)) 65%, transparent);
   color: var(--ink);
-}
-.k-head.k-rename[aria-invalid="true"] {
-  box-shadow: inset 0 0 0 1px var(--tomato);
 }
 
 /* §244: the 24-hour clock, a tile that opens under the time it changes — the time on top, the
@@ -12383,13 +12297,6 @@ button.k-ring-sq {
 .k-ring.dim {
   opacity: 0.45;
 }
-.k-ring-sq > .k-misin {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 70%;
-  transform: translate(-50%, -50%);
-}
 /* the box's kcal first, right under the title: one thin line, icon · number · its track */
 .k-box.bands .k-nkcal > .k-mcell {
   flex-direction: row;
@@ -13428,15 +13335,8 @@ button.k-ring-sq > .k-num {
 .k-msky-row.k-editable .k-misnum {
   border-bottom: 0;
 }
-.k-msky-row.k-editable .k-misin.fit {
-  box-shadow: none;
-  outline: none;
-}
 .k-msky-row.k-editable:has(.k-misin) {
   box-shadow: inset 0 0 0 2px var(--fam, var(--ink));
-}
-.k-msky-row.k-editable:has(.k-misin[aria-invalid="true"]) {
-  box-shadow: inset 0 0 0 2px var(--tomato);
 }
 .k-msky-row > .k-num:has(button) {
   position: relative;

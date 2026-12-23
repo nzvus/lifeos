@@ -9,7 +9,9 @@
  * - grows: the box around the editor changes its height (R1: nothing moves);
  * - row: the editor's own row changes its height, or scrolls sideways by itself (R1);
  * - page: the page scrolls by itself (R1);
- * - word: a word that was not there appears in the row (R2: no word appears).
+ * - word: a word that was not there appears in the row (R2: no word appears);
+ * - moves: a value typed where it stands (`k-misin`, W-251) moves any piece of its box by more
+ *   than half a pixel: once open, with a far longer text typed, and after Esc. No baseline.
  */
 export async function measureEdits() {
   const HOLD =
@@ -42,6 +44,30 @@ export async function measureEdits() {
   };
   const text = (e: Element) =>
     ((e as HTMLElement).innerText ?? "").replace(/\s+/g, " ").trim().slice(0, 18);
+  // where each piece of a box stands, from the box's own corner; what moves by itself at rest
+  // (a liquid, a glow) is left out by reading it twice
+  const places = (box: Element) => {
+    const o = box.getBoundingClientRect();
+    return new Map(
+      [box, ...box.querySelectorAll("*:not(svg *, .k-misin, .k-missaid)")].map((e) => {
+        const r = e.getBoundingClientRect();
+        return [e, [r.x - o.x, r.y - o.y, r.width, r.height] as const];
+      }),
+    );
+  };
+  type Places = ReturnType<typeof places>;
+  const apart = (a: Places, b: Places, skip = new Set<Element>()) =>
+    [...a].flatMap(([e, r]) => {
+      const q = b.get(e);
+      if (skip.has(e) || (r[2] === 0 && r[3] === 0)) return [];
+      const px = q ? Math.max(...r.map((v, i) => Math.abs(v - q[i]!))) : Infinity;
+      return px > 0.5 ? [[e, px] as const] : [];
+    });
+  const typed = (f: HTMLInputElement, v: string) => {
+    f.value = v;
+    f.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  let fields = 0;
   const found: string[] = [];
   const n = all().length;
   for (let i = 0; i < n; i++) {
@@ -74,6 +100,9 @@ export async function measureEdits() {
       at: spot.getBoundingClientRect().top,
       words: words(row),
     };
+    const rest = places(box);
+    await wait(60);
+    const still = new Set(apart(rest, places(box)).map(([x]) => x));
     if (hold)
       e.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
     else (e as HTMLElement).click();
@@ -105,6 +134,25 @@ export async function measureEdits() {
       const added = [...words(row)].filter((w) => !before.words.has(w)).slice(0, 3);
       if (added.length) said.push("word «" + added.join(" ") + "»");
     }
+    const f = box.querySelector<HTMLInputElement>("input.k-misin");
+    if (f) {
+      fields++;
+      const moves = (when: string) => {
+        const m = apart(rest, places(box), still).sort((a, b) => b[1] - a[1])[0];
+        if (m)
+          said.push(
+            `moves ${m[1] === Infinity ? "a piece drawn anew" : Math.round(m[1] * 10) / 10 + " px"} ${when} (${m[0].className})`,
+          );
+      };
+      moves("open");
+      typed(f, f.value + (f.inputMode === "text" ? " molto molto lungo" : "123456"));
+      await wait(60);
+      moves("typing");
+      f.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      await wait(120);
+      if (box.querySelector("input.k-misin")) said.push("stays open after Esc");
+      moves("shut");
+    }
     if (said.length) found.push(name + ": " + said.join(", "));
     const a = document.activeElement;
     if (a instanceof HTMLElement && a !== document.body) {
@@ -114,5 +162,5 @@ export async function measureEdits() {
     }
     await wait(150);
   }
-  return { editors: n, found: [...new Set(found)].sort() };
+  return { editors: n, fields, found: [...new Set(found)].sort() };
 }

@@ -15,6 +15,8 @@ export function useEntryClock(
   time: string | null,
   withEnds: boolean,
   onBand?: (which: ClockFor) => Promise<number[] | null>,
+  /** An end typed where it is, held (W-251): a refusal, or null. */
+  onEnd?: (end: "start" | "end", time: string) => Promise<string | null>,
 ) {
   const [clockOf, setClock] = useState<ClockFor | null>(null);
   // his hours for the time being changed, read when its clock opens, kept while the row lives
@@ -48,6 +50,7 @@ export function useEntryClock(
             ...p,
             onTap: () => toggle(ENDS[i]!),
             open: clockOf === ENDS[i],
+            ...(onEnd ? { save: (t: string) => onEnd(ENDS[i]!, t) } : {}),
           })),
         }
       : grownIn;

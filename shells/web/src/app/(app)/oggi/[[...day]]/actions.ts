@@ -70,9 +70,11 @@ export type Saved = { undo: string | null };
 async function saved<T>(
   write: (db: Db, owner: Owner) => Promise<T>,
   failed: (value: T) => boolean = (v) => v === undefined || v === null || v === false,
+  /** The owner, when the caller has already read the session (outside a render it is read anew). */
+  who?: Owner,
 ): Promise<(Saved & { value: T }) | null> {
   const db = await getDb();
-  const owner = await requireOwner();
+  const owner = who ?? (await requireOwner());
   const r = await withUndo(owner, () => write(db, owner));
   if (failed(r.value)) return null;
   revalidatePath("/", "layout");
@@ -226,7 +228,7 @@ export async function setLineBrand(
     preps,
   );
   if (!to) return null;
-  return saved((d, o) => setEntryLineBrand(d, o, id, lineId, to));
+  return saved((d, o) => setEntryLineBrand(d, o, id, lineId, to), undefined, owner);
 }
 
 /**

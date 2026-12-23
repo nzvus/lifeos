@@ -188,6 +188,15 @@ export function PrepTiles({
   );
 }
 
+/** The row while its preps are read: the tile's own shape, a shimmer in it (PAT-71, W-251). */
+export function PrepTilesWaiting() {
+  return (
+    <div className="k-hrow k-statorow sq" aria-busy="true">
+      <span className="k-chip k-hchip k-stato k-skel" aria-hidden="true" />
+    </div>
+  );
+}
+
 /** One prep's tile: a tap is the row's, a hold the caller's (`useHold`: a tap keeps its job). */
 function PrepTile({
   o,

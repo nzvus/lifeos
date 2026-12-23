@@ -38,6 +38,8 @@ export type ThingBoxPlace = {
   renameLabel?: string;
   /** A tap on the rail's time opens its clock (his §244, VIS-60). */
   onTime?: () => void;
+  /** Its time typed where it stands on the rail, on a hold (W-251). */
+  onTimeSave?: (time: string) => Promise<string | null>;
   /** A planned's key on its rail: tick or play (PAT-15). */
   railKey?: RailKey;
 };
@@ -79,6 +81,7 @@ export function ThingBox({
   onRename,
   renameLabel,
   onTime,
+  onTimeSave,
   railKey,
 }: ThingBoxPlace & {
   /** Drawn in bands (his §169). */
@@ -91,7 +94,7 @@ export function ThingBox({
   /** Open, before the doors (a meal's four thin bars, a place's own actions). */
   children?: ReactNode;
 }) {
-  const { open, leaving, moved, toggle } = useOpenMove(startOpen);
+  const { open, leaving, moved, settled, toggle } = useOpenMove(startOpen);
   // One door open at a time; a second tap on it shuts it («Oggi a livelli»).
   const [door, setDoor] = useState<string | null>(null);
   return (
@@ -104,6 +107,7 @@ export function ThingBox({
       {...(acts ? { acts } : {})}
       expanded={open}
       moving={leaving ? "out" : moved ? "in" : undefined}
+      settled={settled}
       onToggle={toggle}
       doors={doors}
       {...(verbs ? { verbs } : {})}
@@ -116,6 +120,7 @@ export function ThingBox({
       {...(onRename ? { onRename } : {})}
       {...(renameLabel ? { renameLabel } : {})}
       {...(onTime ? { onTime } : {})}
+      {...(onTimeSave ? { onTimeSave } : {})}
       {...(railKey ? { railKey } : {})}
     >
       {children}

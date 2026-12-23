@@ -5,14 +5,22 @@
  * toccato»; VIS-50). At rest one tile of vertical bars (the study's family C, Apple Health's
  * bars), on the time charts' head (`ChartHead`, Q-250 (a)); the row scrolls sideways when its
  * bars do not fit (rule 05). Tapped, family B «Etichetta» grows under it: each micro's name,
- * amount and % of the need (% VNR, Reg. 1169/2011); in a food its amount is edited there on a
- * long press (Q-239 (a), `MeasureNumber`). The readings are `micro-sky.ts`'s.
+ * amount and % of the need (% VNR, Reg. 1169/2011). The readings are `micro-sky.ts`'s.
+ *
+ * In a food a micro is edited by a hold (W-251; his 22 Dec: «i micro da PC non riesco a
+ * modificarli… nemmeno se tengo premuto o se tocco il numero»): on a bar — the one nearest the
+ * finger, whatever its width — the label opens with that micro's amount being typed; on a line of
+ * the label, anywhere on it. A tap on the amount types it too. Where nothing can be typed (a
+ * meal's or a day's sum, a food seen after a prep) the hold says so in the tile's own head line.
  */
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ChartHead } from "./ChartHead";
 import { AboutTile } from "./About";
-import { MeasureNumber } from "./MeasureNumber";
-import { microSky, DAY_SCALE, type SkyReading } from "./micro-sky";
+import { useHold } from "./hold";
+import { measureEditor } from "./MeasureNumber";
+import { microSky, DAY_SCALE, type SkyBar, type SkyReading } from "./micro-sky";
+import { numberEditor, useValueEdit } from "./value-edit";
+import { WORDS } from "./words";
 import type { NutrientsData } from "./nutrient-rows";
 import { usePartLight } from "./part-light";
 
@@ -23,6 +31,7 @@ export function MicroSky({
   save,
   open: openFirst = false,
   foods,
+  waiting = false,
 }: {
   micros: NutrientsData["micros"];
   limits?: NutrientsData["limits"];
@@ -36,6 +45,8 @@ export function MicroSky({
    * dashed top what its preps took off, its factor beside its amount (Q-334 A).
    */
   foods?: NutrientsData["foods"];
+  /** Still read: the tile at its own height, a shimmer where the bars go (PAT-71, W-251). */
+  waiting?: boolean;
 }) {
   const [open, setOpen] = useState(openFirst);
   // more to see sideways: the edge fades (his 2 Dec «poco spazio qui al lato? o perché si può
@@ -58,6 +69,16 @@ export function MicroSky({
     };
   }, []);
   const [about, setAbout] = useState<string | null>(null);
+  // the micro a hold on its bar opened the label on, its amount then typed at once
+  const [held, setHeld] = useState<string | null>(null);
+  // why a hold types nothing here, said in the head's own line for as long as it takes to read
+  const [why, setWhy] = useState<string | null>(null);
+  useEffect(() => {
+    if (!why) return;
+    const t = setTimeout(() => setWhy(null), 4000);
+    return () => clearTimeout(t);
+  }, [why]);
+  const under = useRef<string | null>(null);
   // the lit ingredient with its preps: its own micros, its factors (Q-334 A)
   const lit = usePartLight()?.factors ?? null;
   const food = lit ? foods?.find((f) => f.key === lit.of && f.micros) : undefined;
@@ -82,6 +103,52 @@ export function MicroSky({
       ? (lit.by[key === "salt" ? "na" : key] ?? null)
       : null;
   };
+  const no = save && self ? WORDS.micros.prep : WORDS.micros.sum;
+  /** What a line types: its amount, or — seen after a prep — the prep's factor. */
+  const typed = (b: SkyBar) => {
+    const f = factorOf(b.key);
+    if (save && b.edit && !self) {
+      const { field, raw } = b.edit;
+      const of = { value: raw, label: b.name, save: (n: number) => save(field, n) };
+      return { of: "amount" as const, editor: measureEditor(of)! };
+    }
+    const to = lit?.save;
+    if (!to || !f) return null;
+    return {
+      of: "factor" as const,
+      editor: numberEditor({
+        value: f.kept / 100,
+        digits: 2,
+        aria: b.name + ": fattore: " + WORDS.verbs.edit,
+        save: (n) => to(b.key === "salt" ? "na" : b.key, Math.round(n * 1000) / 10),
+      }),
+    };
+  };
+  const hold = useHold(() => {
+    const b = bars.find((x) => x.key === under.current);
+    if (!b) return;
+    if (!typed(b)) return setWhy(no);
+    setHeld(b.key);
+    setOpen(true);
+  });
+  if (waiting)
+    return (
+      <div className="k-msky" aria-busy="true">
+        <ChartHead glyph={{ nutrient: "micro" }}>
+          <span className="k-chead-say">
+            <span>% del fabbisogno</span>
+          </span>
+        </ChartHead>
+        <div className="k-msky-scroll k-skel" aria-hidden="true">
+          <div className="k-msky-bars">
+            <span className="k-msky-col">
+              <span className="k-msky-bar" />
+              <span className="k-msky-sym">{"\u00a0"}</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    );
   if (bars.length === 0) return null;
   const day = reading === "day";
   return (
@@ -89,10 +156,12 @@ export function MicroSky({
       <ChartHead glyph={{ nutrient: "micro" }}>
         <span className="k-chead-say">
           {/* lit: whose columns these are (W-93: «riguardano solo l'elemento selezionato… o tutto il pasto?») */}
-          <span>
-            {food
-              ? food.name + " · come mangiato"
-              : (self?.self ?? summary ?? "% del fabbisogno")}
+          <span role="status">
+            {why
+              ? why
+              : food
+                ? food.name + " · come mangiato"
+                : (self?.self ?? summary ?? "% del fabbisogno")}
           </span>
         </span>
       </ChartHead>
@@ -104,12 +173,21 @@ export function MicroSky({
           className="k-msky-bars"
           aria-expanded={open}
           aria-label={(open ? "Chiudi" : "Apri") + " l'etichetta dei micro"}
-          onClick={() => setOpen((x) => !x)}
+          {...hold.handlers}
+          onPointerDown={(e) => {
+            under.current = nearest(e.currentTarget, e.clientX);
+            hold.handlers.onPointerDown?.(e);
+          }}
+          onClick={() => {
+            setHeld(null);
+            setOpen((x) => !x);
+          }}
           style={{ "--goal": 1 / DAY_SCALE } as CSSProperties}
         >
           {bars.map((b) => (
             <span
               key={b.key}
+              data-k={b.key}
               className={"k-msky-col" + (b.limit ? " limit" : "") + (b.gap ? " gap" : "")}
               role="img"
               aria-label={b.aria}
@@ -159,86 +237,19 @@ export function MicroSky({
       {open && (
         <div className="k-msky-label">
           {bars.flatMap((b) => [
-            <span
-              key={b.key}
-              className={
-                "k-msky-row" +
-                (about === b.key ? " on" : "") +
-                // a row he can change carries the fact tiles' corner (Q-490 (A), Q-391 (B))
-                ((save && b.edit && !self) || (lit?.save && factorOf(b.key))
-                  ? " k-editable"
-                  : "")
-              }
-            >
-              {/* the symbols, as the round's photo B drew them; the name is its label; a tap
-                  says what it is under the label (Q-304 (a)), a tap on the amount types it
-                  (Q-490 (A), PAT-13 R6) */}
-              <button
-                type="button"
-                className="k-msky-name"
-                aria-label={b.name}
-                aria-expanded={about === b.key}
-                onClick={() => setAbout((k) => (k === b.key ? null : b.key))}
-              >
-                {b.sym}
-                {b.origin && <span className="k-korigin"> · {b.origin}</span>}
-              </button>
-              <span className="k-num b3">
-                {/* a factor's band, in the amount's place while its field is open: the range
-                    shown when he sets it, no new space (Q-334 A; on the food only, W-93) */}
-                {lit?.save && factorOf(b.key)?.band && (
-                  <span className="k-msky-band">{factorOf(b.key)!.band}</span>
-                )}
-                {/* lit by a prep the amount is as eaten: the label's amount is held unlit */}
-                {save && b.edit && !self ? (
-                  <MeasureNumber
-                    value={b.edit.raw}
-                    shown={b.amount}
-                    label={b.name}
-                    save={(n) => save(b.edit!.field, n)}
-                    tap
-                  />
-                ) : (
-                  <span>{b.amount}</span>
-                )}
-              </span>
-              {factorOf(b.key) ? (
-                // its factor in the share's place (the bar says the share), in the micro's
-                // colour; in a meal only shown — a food's own are changed on the food (W-93)
-                <b
-                  className={"k-msky-pct factor" + (factorOf(b.key)!.own ? " own" : "")}
-                  style={{ "--c": b.color } as CSSProperties}
-                >
-                  {lit?.save ? (
-                    // on the food's own box a hold types its own (Q-336 (a))
-                    <MeasureNumber
-                      value={factorOf(b.key)!.kept / 100}
-                      digits={2}
-                      shown={times(factorOf(b.key)!.kept)}
-                      label={b.name + ": fattore"}
-                      tap
-                      save={(n) =>
-                        lit.save!(
-                          b.key === "salt" ? "na" : b.key,
-                          Math.round(n * 1000) / 10,
-                        )
-                      }
-                    />
-                  ) : (
-                    times(factorOf(b.key)!.kept)
-                  )}
-                </b>
-              ) : (
-                <b
-                  className={"k-msky-pct" + (b.level ? " " + b.level : "")}
-                  style={
-                    day && b.level ? ({ "--c": b.color } as CSSProperties) : undefined
-                  }
-                >
-                  {b.share ?? "—"}
-                </b>
-              )}
-            </span>,
+            <MicroLine
+              // held anew, the line is typed anew
+              key={b.key + (held === b.key ? ":held" : "")}
+              b={b}
+              day={day}
+              factor={factorOf(b.key)}
+              typed={typed(b)}
+              ownFactor={!!lit?.save}
+              start={held === b.key}
+              about={about === b.key}
+              onAbout={() => setAbout((k) => (k === b.key ? null : b.key))}
+              onNo={() => setWhy(no)}
+            />,
             // its «cos'è» under its line of the label, across it; its text names it (no title)
             ...(about === b.key
               ? [
@@ -253,6 +264,124 @@ export function MicroSky({
         </div>
       )}
     </div>
+  );
+}
+
+/** The bar nearest the finger: a column is 20 px, the hold is for the tile's whole width. */
+function nearest(bars: Element, x: number): string | null {
+  let best: string | null = null;
+  let far = Infinity;
+  for (const c of bars.querySelectorAll<HTMLElement>("[data-k]")) {
+    const r = c.getBoundingClientRect();
+    const d = Math.abs(x - (r.left + r.right) / 2);
+    if (d < far) [far, best] = [d, c.dataset.k!];
+  }
+  return best;
+}
+
+type Factor = NonNullable<
+  NonNullable<ReturnType<typeof usePartLight>>["factors"]
+>["by"][string];
+
+/**
+ * A micro's line of the label: a tap says what it is, a hold anywhere on it types its number, a
+ * tap on the number too (Q-490 (A), PAT-13 R6).
+ */
+function MicroLine({
+  b,
+  day,
+  factor,
+  typed,
+  ownFactor,
+  start,
+  about,
+  onAbout,
+  onNo,
+}: {
+  b: SkyBar;
+  day: boolean;
+  factor: Factor | null;
+  typed: { of: "amount" | "factor"; editor: ReturnType<typeof numberEditor> } | null;
+  /** The factor is changed here, on the food (W-93). */
+  ownFactor: boolean;
+  start: boolean;
+  about: boolean;
+  onAbout: () => void;
+  /** Held where nothing can be typed. */
+  onNo: () => void;
+}) {
+  const edit = useValueEdit(typed?.editor ?? null, {
+    of: ".k-misnum",
+    open: start,
+  });
+  const none = useHold(typed ? undefined : onNo);
+  const { onClick: _tap, ...press } = edit.press();
+  const line = useRef<HTMLElement | null>(null);
+  // opened by a hold on its bar, its line may be under the fold: brought in by the least
+  useEffect(() => {
+    if (start) line.current?.scrollIntoView?.({ block: "nearest" });
+  }, [start]);
+  const number = (text: ReactNode) => (
+    <button
+      type="button"
+      className="k-misnum k-tap"
+      aria-label={typed!.editor.aria}
+      onClick={() => edit.begin()}
+    >
+      {text}
+    </button>
+  );
+  return (
+    <span
+      ref={(el) => {
+        edit.host(el);
+        line.current = el;
+      }}
+      className={
+        "k-msky-row" +
+        (about ? " on" : "") +
+        // a row he can change carries the fact tiles' corner (Q-490 (A), Q-391 (B))
+        (typed ? " k-editable" : "")
+      }
+      {...(typed ? press : none.handlers)}
+    >
+      {/* the symbols, as the round's photo B drew them; the name is its label; a tap
+          says what it is under the label (Q-304 (a)) */}
+      <button
+        type="button"
+        className="k-msky-name"
+        aria-label={b.name}
+        aria-expanded={about}
+        onClick={() => !edit.editing && onAbout()}
+      >
+        {b.sym}
+        {b.origin && <span className="k-korigin"> · {b.origin}</span>}
+      </button>
+      <span className="k-num b3">
+        {/* a factor's band, in the amount's place while its field is open: the range
+            shown when he sets it, no new space (Q-334 A; on the food only, W-93) */}
+        {ownFactor && factor?.band && <span className="k-msky-band">{factor.band}</span>}
+        {typed?.of === "amount" ? number(b.amount) : <span>{b.amount}</span>}
+      </span>
+      {factor ? (
+        // its factor in the share's place (the bar says the share), in the micro's
+        // colour; in a meal only shown — a food's own are changed on the food (W-93)
+        <b
+          className={"k-msky-pct factor" + (factor.own ? " own" : "")}
+          style={{ "--c": b.color } as CSSProperties}
+        >
+          {typed?.of === "factor" ? number(times(factor.kept)) : times(factor.kept)}
+        </b>
+      ) : (
+        <b
+          className={"k-msky-pct" + (b.level ? " " + b.level : "")}
+          style={day && b.level ? ({ "--c": b.color } as CSSProperties) : undefined}
+        >
+          {b.share ?? "—"}
+        </b>
+      )}
+      {edit.field}
+    </span>
   );
 }
 

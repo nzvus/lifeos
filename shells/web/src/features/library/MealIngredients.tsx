@@ -150,6 +150,7 @@ export function MealIngredients({
   brandsOf,
   said,
   saved,
+  refused,
   heldRow,
   onHeld,
   not,
@@ -159,8 +160,10 @@ export function MealIngredients({
   stati?: MealPreps;
   /** «Salvato · Annulla» after a change, its undo given (PAT-13, PAT-21). */
   said?: (undo: () => void) => void;
-  /** The same for a change that answers its own undo; a refusal is said in his words. */
-  saved: (answer: Promise<Answer>) => void;
+  /** The same for a change that answers its own undo; a refusal in his words, or null. */
+  saved: (answer: Promise<Answer>) => Promise<string | null>;
+  /** Says a refusal no field shows (a meal put in, a line swiped out). */
+  refused: (why: string) => void;
   id: string;
   ingredients: Groups;
   /** The foods and meals «+» offers, read when it opens (`LineAdd`, PAT-109); none: no «+». */
@@ -209,14 +212,18 @@ export function MealIngredients({
     };
   });
   const isHeld = (key: string) => ingredients.held.some((h) => h.id === key);
-  /** A line's amount set, or taken out (null), then «Salvato · Annulla» (PAT-21). */
-  async function set(key: string, to: number | null) {
+  /** A line's amount set, or taken out (null), then «Salvato · Annulla» (PAT-21); a refusal's words. */
+  async function set(key: string, to: number | null): Promise<string | null> {
     // a held meal's × k; out, its foods go with it
-    if (isHeld(key)) return void saved(server.held(id, key, to));
+    if (isHeld(key)) return saved(server.held(id, key, to));
     const was = ingredients.own.find((f) => f.key === key)?.quantity ?? 0;
-    if (!(await server.food(id, key, to === null ? null : +to.toFixed(1)))) return;
+    if (!(await server.food(id, key, to === null ? null : +to.toFixed(1))))
+      return food.brands.gone;
     said?.(() => void server.food(id, key, was > 0.05 ? +was.toFixed(1) : null));
+    return null;
   }
+  const tell = (answer: Promise<string | null>) =>
+    void answer.then((why) => why && refused(why));
   // its line on another of its food's brands, or none; a held meal's line changes in that meal
   function brandChoice(f: MealFood): Partial<IngredientRow> {
     const [foodKey, product] = f.key.split(":") as [string, string | undefined];
@@ -277,15 +284,15 @@ export function MealIngredients({
             not={not}
             onPick={(c) => {
               setAdding(false);
-              if (canBeHeld(c)) saved(server.hold(id, c.id));
+              if (canBeHeld(c)) tell(saved(server.hold(id, c.id)));
               else void server.food(id, c.id, "usual");
             }}
             onClose={() => setAdding(false)}
           />
         )
       }
-      onSet={(key, v) => void set(key, v)}
-      onRemove={(key) => void set(key, null)}
+      onSet={set}
+      onRemove={(key) => tell(set(key, null))}
     />
   );
 }

@@ -1,7 +1,8 @@
 "use client";
 import { useAway } from "./away";
 import { useCallback, useRef, useState, type ReactNode } from "react";
-import { useHold } from "./hold";
+import { timeEditor, useValueEdit, type ValueEditor } from "./value-edit";
+import { WORDS } from "./words";
 /**
  * Stepper (PAT-61): a number with − / + either side, his decimal comma kept (`stepBy`). The
  * markup of `Field`'s stepper, shared with «Ogni quanto» (Recurrence). Controlled: the caller
@@ -75,6 +76,24 @@ export function readTyped(text: string): number | null {
   return t && Number.isFinite(n) && n > 0 ? n : null;
 }
 
+/** A stepped number typed over itself; its caller shows it at once and keeps its own bounds. */
+const typedEditor = (
+  label: string,
+  t: { value: string; onSet: (n: number) => void },
+): ValueEditor<string> => ({
+  value: t.value,
+  text: t.value,
+  parse: (raw) =>
+    readTyped(raw) === null ? { refused: WORDS.form.number } : { ok: raw.trim() },
+  save: (raw) => {
+    t.onSet(readTyped(raw)!);
+    return Promise.resolve(null);
+  },
+  said: (raw) => raw,
+  aria: label,
+  mode: "decimal",
+});
+
 export type StepEnd = { aria: string; onClick: () => void };
 
 export type StepEndsProps = {
@@ -114,16 +133,14 @@ export type StepEndsProps = {
 export function StepEnds(p: StepEndsProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const [draft, setDraft] = useState<string | null>(null);
-  // with a tap of its own the number is typed only after a hold (W-115)
-  const [typing, setTyping] = useState(false);
-  const { holding, handlers } = useHold(
-    p.tap && p.typed ? () => setTyping(true) : undefined,
-  );
+  // with a tap of its own the number is typed on a hold (W-115), over itself: the tile stays
+  const edit = useValueEdit(p.tap && p.typed ? typedEditor(p.label, p.typed) : null, {
+    quiet: true,
+  });
   const { onShut } = p;
   // a piece that acts on the open step (its 🗑, its clock: `data-keeps-step`) keeps it open
   useAway(ref, onShut, (t) => !!t.closest?.("[data-keeps-step]"));
   const commit = () => {
-    setTyping(false);
     if (draft === null || !p.typed) return;
     const n = readTyped(draft);
     setDraft(null);
@@ -169,28 +186,31 @@ export function StepEnds(p: StepEndsProps) {
               {p.prefix}
             </span>
           ))}
-        {p.tap && !typing ? (
-          <button
-            type="button"
-            className={
-              "k-stepv k-steptap k-hold" +
-              (holding ? " holding" : "") +
-              (p.on ? " on" : "")
-            }
-            aria-expanded={!!p.on}
-            onClick={p.tap}
-            {...handlers}
-          >
-            {p.shown}
-          </button>
+        {p.tap ? (
+          <>
+            <button
+              ref={edit.host}
+              type="button"
+              className={
+                "k-stepv k-steptap k-hold" +
+                (edit.holding ? " holding" : "") +
+                (p.on ? " on" : "")
+              }
+              aria-expanded={!!p.on}
+              {...edit.press(p.tap)}
+            >
+              {p.shown}
+            </button>
+            {edit.field}
+          </>
         ) : p.typed ? (
           <input
             className="k-stepv k-steptype"
             inputMode="decimal"
             autoComplete="off"
             aria-label={p.label}
-            autoFocus={typing}
-            size={Math.max(2, (draft ?? p.typed.value).length)}
+            // as wide as the number there: a longer one scrolls inside, the tile stays (W-251)
+            size={Math.max(2, p.typed.value.length)}
             value={draft ?? p.typed.value}
             onFocus={(e) => e.currentTarget.select()}
             onChange={(e) => setDraft(e.target.value)}
@@ -206,9 +226,7 @@ export function StepEnds(p: StepEndsProps) {
         ) : (
           <span className="k-stepv">{p.shown}</span>
         )}
-        {p.typed?.unit && !(p.tap && !typing) && (
-          <span className="k-stepunit">{p.typed.unit}</span>
-        )}
+        {p.typed?.unit && !p.tap && <span className="k-stepunit">{p.typed.unit}</span>}
       </span>
       {end(p.more, "+")}
     </span>
@@ -223,6 +241,8 @@ export type StepAction = {
   onPlus: () => void;
   /** Typed in place (W-48): the number as typed («1,5», «250»), its unit, and what it sets. */
   typed?: { value: string; unit?: string; onSet: (n: number) => void };
+  /** Its prefix is a time he changes: held, it is typed where it is («08:42»). */
+  prefixSave?: (time: string) => Promise<string | null>;
   /** Told when its tile opens and shuts (the water's open drink, Q-511 (a)). */
   onOpen?: (open: boolean) => void;
   /** Its prefix tapped while open (a drink's time → the entry's clock, Q-511 (a)). */
@@ -234,6 +254,7 @@ export type StepAction = {
 /**
  * A value he steps (porzioni), drawn as a parent's multiplier (his §163, §203): a bare number
  * that opens in place into − n + (PAT-13; W-48: the number typed), and shuts on a tap outside it.
+ * Held, the part under the finger is typed where it is, the tile as it was (W-251).
  */
 export function StepTile({ a }: { a: { key: string; label: string } & StepAction }) {
   const [open, setOpenState] = useState(false);
@@ -245,6 +266,21 @@ export function StepTile({ a }: { a: { key: string; label: string } & StepAction
     },
     [onOpen],
   );
+  const [onPrefix, setOnPrefix] = useState(false);
+  const time = onPrefix && a.prefixSave && a.step.prefix ? a.step.prefix : null;
+  const edit = useValueEdit(
+    time !== null
+      ? timeEditor({
+          value: time,
+          aria: a.prefixTap?.aria ?? a.label,
+          save: a.prefixSave!,
+        })
+      : a.typed
+        ? typedEditor(a.label, a.typed)
+        : null,
+    { of: time !== null ? ".k-steppre" : ".k-stepv", quiet: time === null },
+  );
+  const press = edit.press(() => setOpen(true));
   // the number in the display face, its sign quieter before it (his §215: «fai la tile meglio»)
   const num = (
     <>
@@ -269,14 +305,22 @@ export function StepTile({ a }: { a: { key: string; label: string } & StepAction
       onShut={() => setOpen(false)}
     />
   ) : (
-    <button
-      type="button"
-      className="k-btn act k-stepnum"
-      aria-label={a.label + " " + a.step.value}
-      aria-expanded={false}
-      onClick={() => setOpen(true)}
-    >
-      {num}
-    </button>
+    <>
+      <button
+        ref={edit.host}
+        type="button"
+        className="k-btn act k-stepnum"
+        aria-label={a.label + " " + a.step.value}
+        aria-expanded={false}
+        {...press}
+        onPointerDown={(e) => {
+          if (!edit.editing) setOnPrefix(!!(e.target as Element).closest?.(".k-steppre"));
+          press.onPointerDown?.(e);
+        }}
+      >
+        {num}
+      </button>
+      {edit.field}
+    </>
   );
 }

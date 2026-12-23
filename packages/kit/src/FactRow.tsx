@@ -7,8 +7,9 @@
  *
  * One way to change a value (PAT-13 R3, R4, R6; Q-391 (B) «La cella», his «yc» 5 Dec): a tile he
  * can change is `.k-editable` — a small corner in its own colour, nothing else; a tap on it
- * changes it; while it is changed the tile's own edge is drawn 2 px inside (kit.css). Its «cos'è»
- * is then on the hold (W-124).
+ * changes it; while it is changed the tile's own edge is drawn 2 px inside (kit.css). A hold
+ * edits too (W-251): a number is typed, a choice shows its row, however few they are. What he
+ * picks shows at once (`useChosen`).
  *
  * A choice of more than four (PAT-13 R5; Q-393 (a), his «yc» 5 Dec; his W-128: «le tendine…
  * rompono molto vari design»): tapped, the row itself becomes the choices as tiles — its own tile
@@ -16,6 +17,7 @@
  * back, where it was. No drop-down, nothing above or below moves (R1).
  */
 import { useAway } from "./away";
+import { useChosen } from "./chosen";
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { FieldOption } from "./Field";
 import { useHold } from "./hold";
@@ -79,7 +81,35 @@ export type Fact = {
   drawn?: { glyph: GlyphOf; fam: string; quiet?: boolean };
 };
 
-export function FactRow({ facts, label }: { facts: readonly Fact[]; label: string }) {
+/** A fact with its choice as picked, its save the pick's. */
+function chosenFact(f: Fact, chosen: ReturnType<typeof useChosen>): Fact {
+  const c = f.choose;
+  if (!c) return f;
+  const value = chosen.now(f.key, c.value);
+  const word = c.options.find((o) => o.value === value)?.label ?? c.none;
+  return {
+    ...f,
+    shown: value === c.value ? f.shown : (word ?? f.shown),
+    choose: {
+      ...c,
+      value,
+      save: (to) => {
+        chosen.pick(f.key, c.value, to, c.save);
+        return Promise.resolve(null);
+      },
+    },
+  };
+}
+
+export function FactRow({
+  facts: given,
+  label,
+}: {
+  facts: readonly Fact[];
+  label: string;
+}) {
+  const chosen = useChosen();
+  const facts = given.map((f) => chosenFact(f, chosen));
   const [about, setAbout] = useState<string | null>(null);
   // the long choice whose row of choices is shown (R5)
   const [choosing, setChoosing] = useState<string | null>(
@@ -177,6 +207,7 @@ export function FactRow({ facts, label }: { facts: readonly Fact[]; label: strin
               shown={f.shown}
               choose={f.choose}
               tap
+              onHold={() => openChoices(f.key)}
               {...(cycles(f.choose) && !f.choose.of
                 ? {}
                 : { onOpen: () => openChoices(f.key) })}
@@ -199,17 +230,18 @@ export function FactRow({ facts, label }: { facts: readonly Fact[]; label: strin
       ))}
     </div>
   );
-  return open ? (
+  return (
     <>
       {row}
-      <AboutTile
-        of={open.of}
-        title={open.title}
-        shut={{ run: () => setAbout(null), keep: rowBefore() }}
-      />
+      {open && (
+        <AboutTile
+          of={open.of}
+          title={open.title}
+          shut={{ run: () => setAbout(null), keep: rowBefore() }}
+        />
+      )}
+      {chosen.toast}
     </>
-  ) : (
-    row
   );
 }
 
@@ -314,7 +346,7 @@ export function ChoiceHold({
   face?: string;
   /** More than four states: the caller shows the choices (a row of tiles, the kit's list). */
   onOpen?: () => void;
-  /** A tile that changes on its tap: what its hold does (its «cos'è», W-124). */
+  /** A tile that changes on its tap: what its hold does (its row of choices, W-251). */
   onHold?: () => void;
   /** A long choice opens on a tap, not a hold (a fact's tile, R6). */
   tap?: boolean;
@@ -352,9 +384,7 @@ export function ChoiceHold({
       type="button"
       className={
         byTap
-          ? "k-misnum k-tap" +
-            (onHold ? " k-hold" : "") +
-            (flip.holding ? " holding" : "")
+          ? "k-misnum k-tap" + (flip.holding ? " holding" : "")
           : "k-misnum k-hold" + (holding ? " holding" : "")
       }
       aria-label={label + ": " + shown}

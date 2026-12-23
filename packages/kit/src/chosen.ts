@@ -1,0 +1,49 @@
+"use client";
+/**
+ * A pick shows at once (W-251): what he chose is drawn from the tap, before the server has
+ * answered, until the caller's own value changes; a refusal puts the old one back and says why
+ * (the app's toast). For the choices, as `useValueEdit` is for what is typed. Keyed, since a row
+ * holds many: `now` is the value to draw.
+ */
+import { useRef, useState } from "react";
+import { useToast } from "./Toast";
+import { WORDS } from "./words";
+
+/** Once saved, how long a pick waits for the caller's value (a page drawn again) before it goes. */
+const SETTLE_MS = 6000;
+
+type Pick = { to: string; from: string; n: number };
+
+export function useChosen() {
+  const [picks, setPicks] = useState<Readonly<Record<string, Pick>>>({});
+  const seq = useRef(0);
+  const { say, toast } = useToast();
+  const drop = (key: string, n: number) =>
+    setPicks((all) => {
+      if (all[key]?.n !== n) return all;
+      const { [key]: _gone, ...rest } = all;
+      return rest;
+    });
+  /** The value to draw: the pick while the caller still has the value it was made on. */
+  const now = (key: string, value: string): string => {
+    const p = picks[key];
+    return p && p.from === value ? p.to : value;
+  };
+  const pick = (
+    key: string,
+    value: string,
+    to: string,
+    save: (to: string) => Promise<string | null>,
+  ) => {
+    const n = ++seq.current;
+    setPicks((all) => ({ ...all, [key]: { to, from: value, n } }));
+    void save(to)
+      .catch(() => WORDS.form.failed)
+      .then((refused) => {
+        if (!refused) return void setTimeout(() => drop(key, n), SETTLE_MS);
+        drop(key, n);
+        say(refused);
+      });
+  };
+  return { now, pick, toast };
+}

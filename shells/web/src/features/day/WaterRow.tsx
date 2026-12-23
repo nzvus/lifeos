@@ -151,6 +151,7 @@ export function useDrinkSteps(
     onOpen: (o: boolean) => setOpenId((x) => (o ? d.id : x === d.id ? null : x)),
     ...(water?.setTime
       ? {
+          prefixSave: (t: string) => retime(d, t, water.setTime!),
           prefixTap: {
             aria: "Ora della bevuta delle " + d.time,
             onClick: () => setClockId((x) => (x === d.id ? null : d.id)),
@@ -159,6 +160,17 @@ export function useDrinkSteps(
       : {}),
     ...(clockId === d.id && water?.setTime ? { opened: clockOf(d, water.setTime) } : {}),
   }));
+  async function retime(
+    d: Water["drinks"][number],
+    t: string,
+    setTime: NonNullable<Water["setTime"]>,
+  ) {
+    const minute = Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+    const r = await setTime(d.id, minute);
+    if (!r) return "Non è stato salvato. Riprova.";
+    say?.("Acqua alle " + t, water && undoOf(water.revert, r));
+    return null;
+  }
   // the entry's own clock (PAT-101's «ora»), without «Senza orario»: a drink keeps its time
   function clockOf(d: Water["drinks"][number], setTime: NonNullable<Water["setTime"]>) {
     const at = /^\d\d:\d\d$/.test(d.time) ? d.time : null;
@@ -170,14 +182,7 @@ export function useDrinkSteps(
         onSave={(t) => {
           setClockId(null);
           if (t === at) return;
-          void (async () => {
-            const r = await setTime(
-              d.id,
-              Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5)),
-            );
-            if (!r) say?.("Non è stato salvato. Riprova.");
-            else say?.("Acqua alle " + t, water && undoOf(water.revert, r));
-          })();
+          void retime(d, t, setTime).then((why) => why && say?.(why));
         }}
         onCancel={() => setClockId(null)}
       />
