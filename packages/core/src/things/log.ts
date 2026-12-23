@@ -36,6 +36,7 @@ import {
 } from "../food/choices";
 import { ESTIMATE_CONFIDENCE, recipeLines } from "../food/meal";
 import { onUsualBrand } from "../food/usual-brand";
+import { everyWay } from "../food/ways";
 import { addDays, instantAt, type DayClock, type IsoDate } from "../engines/time";
 import { logTrip, readRoutes, tripEnd } from "../movement/routes";
 import { logActivity, readExercises, readRoutines, startSession } from "../training";
@@ -174,7 +175,8 @@ export type FoodTap = {
  * (a)): an intake at its dose, a food alone a meal of one line at his «Di solito» (never
  * used: 100 g, MOD-51); a meal
  * saved its lines at the amounts saved with it, × the porzioni typed (none: one), a saved
- * estimate its typed totals, one line at the estimate's confidence (FOOD-41).
+ * estimate its typed totals, one line at the estimate's confidence (FOOD-41). A dish with several
+ * ricette: the way `id` names (the dish's own id, its first), so the voce names what he ate.
  */
 export function foodTap(
   id: string,
@@ -182,7 +184,7 @@ export function foodTap(
   recipes: readonly RecipeChoice[],
   amount?: number,
 ): FoodTap | LogRefusal | null {
-  const r = recipes.find((x) => x.recipeId === id);
+  const r = everyWay(recipes).find((x) => x.recipeId === id);
   if (r) {
     const servings = amount === undefined || amount === 1 ? "" : numText(amount);
     if (r.estimate)

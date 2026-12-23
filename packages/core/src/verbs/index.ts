@@ -516,7 +516,8 @@ async function remove(w: Writer, item: Item, at: Date): Promise<VerbResult> {
   return setState(w, item, { deletedAt: at });
 }
 
-/** A food's own parts, as its box holds them (PAT-30): its brands and their packs. */
+/** A thing's own parts, as its box holds them (PAT-30): a food's brands and their packs, a dish's
+ *  ricette. */
 async function ownParts(w: Writer, id: string, gone: Date | null = null) {
   const under = (parents: string[]) =>
     parents.length === 0
@@ -568,8 +569,11 @@ async function removeArchived(w: Writer, item: Item, at: Date): Promise<VerbResu
         .limit(1);
   if (holder) return refuse("held", holder.name);
   if ((await mergePreview(w.db, w.owner, item.id)).plans > 0) return refuse("held");
-  for (const h of await holdersOf(w, item.id))
-    if (!(await detachIn(w, h.id, item.id))) return refuse("held");
+  // a dish's ricette go with it: a meal holding one lets it go too; those that go keep their lines
+  for (const id of [item.id, ...own])
+    for (const h of await holdersOf(w, id))
+      if (h.id !== item.id && !own.includes(h.id) && !(await detachIn(w, h.id, id)))
+        return refuse("held");
   await w.change(catalogItems, inArray(catalogItems.id, [item.id, ...own]), {
     deletedAt: at,
   });

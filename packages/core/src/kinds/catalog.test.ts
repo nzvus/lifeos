@@ -16,12 +16,13 @@ import {
 } from "./catalog";
 
 describe("catalog types in the registry (MOD-01, MOD-02)", () => {
-  it("declares the twelve catalog types of model.md §3, each once (MOD-36: blocco, ciclo)", () => {
+  it("declares the thirteen catalog types of model.md §3, each once (MOD-36: blocco, ciclo)", () => {
     expect(CATALOG_TYPES.map((t) => t.name)).toEqual([
       "cibo",
       "prodotto",
       "formato",
       "pasto",
+      "ricetta",
       "assunzione",
       "esercizio",
       "scheda",
@@ -44,7 +45,12 @@ describe("catalog types in the registry (MOD-01, MOD-02)", () => {
       if (t.family.rule === "levels" && t.family.parent)
         expect(catalogType(t.family.parent)).toBeDefined();
     expect(catalogType("product")?.family).toEqual({ rule: "levels", parent: "food" });
-    expect(catalogType("recipe")?.family).toEqual({ rule: "none" });
+    // a pasto's ricette, as a cibo's marche (W-159, Q-565 (b)); a meal inside a meal is a line
+    expect(catalogType("recipe")?.family).toEqual({ rule: "levels", parent: null });
+    expect(catalogType("recipe_way")?.family).toEqual({
+      rule: "levels",
+      parent: "recipe",
+    });
   });
 
   it("refuses «Variante», gone with its rule (his §333, R-333), and «Salva come» without lines", () => {

@@ -26,7 +26,7 @@
 | OBJ-22 | ingrediente | a food, its nutrients per 100 | object | intake | food | ✓ | FD-01…07; 148 |
 | OBJ-23 | marca | a brand of an ingredient | object | intake | product | ✓ | FD-01, FD-02, his «yc» q3 20 Nov; 92 |
 | OBJ-24 | formato | a package of a brand: size, barcode, price | object | intake | format | ✓ | FD-03; 91 |
-| OBJ-25 | pasto salvato | a meal kept to log again, with its children (a parent is a line, MOD-23) | object | intake | recipe | ✓ | MOD-20, FD-53; 27 |
+| OBJ-25 | pasto salvato | a meal kept to log again: made in one or more ricette (OBJ-88), able to hold others as lines (MOD-23) | object | intake | recipe | ✓ | MOD-20, FD-53; 27 |
 | OBJ-26 | assunzione salvata | an ingredient flagged as taken: goes, an intake refers to a saved meal | object | intake | intake_item | ✗ | FD-64, his «yc» q2 20 Nov; 0 flagged |
 | OBJ-27 | esercizio | a gym movement, with its facts and variants | object | activity | exercise | ✓ | TR-01…37, proposal §62; 70 |
 | OBJ-28 | scheda | the exercises of a session, a model | object | activity | routine | ✓ | product.md §3; 9 |
@@ -89,3 +89,4 @@
 | OBJ-85 | sonno della notte | tonight's sleep: a state that starts from 18:00 | signal | — | night_sleep | ◐ | MOD-65, MOD-57; parts declared, no lane yet, Q-541 (a) |
 | OBJ-86 | scorta del cibo | what he has of a food: a purchase brings some in, a count (OBJ-21) sets it | signal | — | food_stock | ◐ | MOD-65; the pantry put away (PROD-40); parts declared, no lane, Q-542 (a) |
 | OBJ-87 | attesa | how long a page load, a move or a tap made him wait, timed on his phone: the app's own record, kept for the floors | entry | measurement | — | ✓ | DT-64, ADR-0067; Q-552 (a), his 15 Dec (the name Claude's, «attesa», unless he gives one) |
+| OBJ-88 | ricetta | one way of making a saved meal: its own name, its own whole lines | object | intake | recipe_way | ◐ | MOD-21; Q-565 (b), Q-566 (a) (18 Dec); the dish's own row is its first way; made, renamed and binned from the dish's box (PAT-103); not yet out of another pasto or a voce (Q-569, Q-568) |

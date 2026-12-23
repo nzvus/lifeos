@@ -31,6 +31,9 @@ export function pastTolerance(field: string, lo: number, hi: number): boolean {
   return hi - lo > 2 * tol;
 }
 
+/** What one of several weighs in their mean: its uses, one never used counting once. */
+export const useWeight = (uses: number) => Math.max(1, uses);
+
 export function brandMean(brands: readonly Brand[]): BrandMean | null {
   if (brands.length === 0) return null;
   const fields = new Set(brands.flatMap((b) => Object.keys(b.per100)));
@@ -39,7 +42,7 @@ export function brandMean(brands: readonly Brand[]): BrandMean | null {
   const uncertain: string[] = [];
   for (const f of fields) {
     const have = brands.filter((b) => b.per100[f] !== undefined);
-    const w = (b: Brand) => new Big(Math.max(1, b.uses));
+    const w = (b: Brand) => new Big(useWeight(b.uses));
     const total = have.reduce((a, b) => a.plus(w(b)), new Big(0));
     const sum = have.reduce(
       (a, b) => a.plus(new Big(b.per100[f]!).times(w(b))),

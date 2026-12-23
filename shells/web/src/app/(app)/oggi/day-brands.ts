@@ -17,6 +17,7 @@ import {
   pickKey,
   picksOf,
   known,
+  linePreps,
   preparationsFor,
   sourceOf,
   startFromName,
@@ -32,6 +33,7 @@ import {
 import type { Owner } from "@lifeos/core/identity/owner";
 import type { IsoDate } from "@lifeos/core/engines/time";
 import { foodScore } from "@/features/day/score";
+import { brandScores, picksByFood } from "./brand-scores";
 import type { Brands } from "@/features/day/EntryRow";
 import type { MealRefs } from "./elenco/meal-box";
 
@@ -41,6 +43,9 @@ type DayLines = readonly {
     itemId: string | null;
     productId?: string | null;
     formatId?: string | null;
+    /** Its preps (`linePreps`): the brands' scores are said after them. */
+    stati?: readonly string[];
+    values?: Readonly<Record<string, string>>;
   }[];
 }[];
 
@@ -59,6 +64,7 @@ export async function readDayBrands(
       itemId: l.itemId,
       productId: l.productId ?? null,
       formatId: l.formatId ?? null,
+      stati: linePreps(l.values ?? {}),
     })),
   }));
   return kept(db, owner, "dayBrands", { date, lines, choices, j }, () =>
@@ -95,10 +101,23 @@ async function dayBrandsOf(
   own.forEach((c, i) => {
     if (preps[i]) brands[c.key] = { marche: [], stati: preps[i] };
   });
+  // each brand's chip under a line: its macros, the score the line would have (W-214)
+  const by = new Map(choices.map((c) => [c.key, c]));
+  const picks = picksByFood(
+    items.flatMap((i) =>
+      i.lines.flatMap((l) => (l.itemId ? [{ food: l.itemId, stati: l.stati }] : [])),
+    ),
+  );
   for (const c of brandChoices) {
     (brands[c.foodId!] ??= { marche: [] }).marche.push({
       id: c.productId!,
       name: c.brand ?? c.name,
+      values: Object.fromEntries(
+        CHIP_VALUES.flatMap((k) =>
+          c.per100[k] === undefined ? [] : [[k, Number(c.per100[k])]],
+        ),
+      ),
+      scores: brandScores(c.key, by, j, picks.get(c.foodId!) ?? []),
       packs: (packs.get(c.productId!) ?? []).map((k) => ({
         id: k.id,
         name: k.name,
@@ -138,6 +157,9 @@ async function dayBrandsOf(
   }
   return brands;
 }
+
+/** The label values a brand's chip draws (`brandFace`). */
+const CHIP_VALUES = ["protein", "carbs", "fat", "fibre"] as const;
 
 /** A food judged after some preps: the label's values and its estimated micros (W-83 (1)). */
 export function stateJudge(j: MealRefs) {

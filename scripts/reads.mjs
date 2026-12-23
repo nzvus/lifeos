@@ -481,7 +481,6 @@ const HELPERS = {
   keepDeviceRow: ["W", "the device row kept; device.ts:256"],
   keptNames: ["O", "names of items, trashed too; oggi/day-brands.ts:124"],
   lineValues: ["M", "a line's numbers by field; account/csv.ts:125"],
-  linkNear: ["W", "a food linked to a near kin; kin-actions.ts:60"],
   listBlocks: ["O", "his blocchi; piano/plan-list.tsx:19"],
   listObjects: ["O", "a catalog's live objects; verbs/index.ts:233, three pages"],
   listUserKinds: ["O", "his own kinds; area-index.tsx:41"],

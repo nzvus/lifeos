@@ -4,7 +4,15 @@ import { describe, expect, it } from "vitest";
 import { BUILTIN_KINDS } from "./builtins";
 import { kindSchema } from "./kind";
 import { CATALOG_TYPES } from "./catalog";
-import { hasField, hasLines, hasParts, isLevelsRoot, isState, levelOf } from "./traits";
+import {
+  hasField,
+  hasLines,
+  hasParts,
+  isLevelsRoot,
+  isState,
+  levelOf,
+  madeOf,
+} from "./traits";
 
 const kinds = BUILTIN_KINDS.map((k) => kindSchema.parse(k));
 const having = (t: (k: (typeof kinds)[number]) => boolean) =>
@@ -35,7 +43,11 @@ describe("traits read from the registry (MOD-02)", () => {
     expect(isLevelsRoot("nope")).toBe(false);
   });
 
-  it("a catalog's level: food 0, product 1, format 2, as `choices.ts` and `catalog.ts` named them", () => {
+  it("what is made of foods: a dish and its ricette", () => {
+    expect(madeOf("food")).toEqual(["recipe", "recipe_way"]);
+  });
+
+  it("a catalog's level: food 0, product 1, format 2; a dish 0, its ricetta 1", () => {
     const stored = new Set(
       CATALOG_TYPES.flatMap((t) =>
         t.storage.table === "catalog_items" ? [t.storage.catalog] : [],
@@ -46,6 +58,9 @@ describe("traits read from the registry (MOD-02)", () => {
       ["food", 0],
       ["product", 1],
       ["format", 2],
+      // a dish and its ricette (MOD-21, Q-565 (b))
+      ["recipe", 0],
+      ["recipe_way", 1],
     ]);
     expect(levelOf("money_category")).toBeNull();
     expect(levelOf("nope")).toBeNull();

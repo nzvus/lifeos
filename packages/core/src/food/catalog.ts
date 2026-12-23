@@ -8,11 +8,10 @@
  */
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { itemValues } from "../catalog/item-values";
-import { lifeFrom, readItemUses, recentDays } from "../catalog/uses";
+import { recentDays } from "../catalog/uses";
 import type { Db } from "../db/db";
 import {
   catalogItems,
-  catalogParts,
   catalogValues,
   entries,
   entryLines,
@@ -27,12 +26,10 @@ import { entryRows } from "../read/rows";
 import {
   FOOD_DRAWING_FIELDS,
   foodChoices,
-  recipeChoices,
   SNAPSHOT_FIELDS,
   prepsFood,
   USE_DAYS,
   type FoodChoice,
-  type RecipeChoice,
   weighed,
 } from "./choices";
 import { acrossBrands } from "./across-brands";
@@ -43,10 +40,9 @@ import { eatenWith, NAME_FIELD, OWN_FACTOR_FIELDS, START_FIELD } from "./states"
 import { INTAKE_FIELDS } from "./intake";
 import { choicePrices, formatPrices, PRICE_FIELD } from "./cost";
 import { FIBRE_TYPES, KIND_FIELDS } from "./kinds";
-import { ESTIMATE_FIELDS } from "./meal";
-import { expandParts } from "../catalog/family";
 import { MICRO_FIELDS } from "./micros";
-import { ESTIMATE_MARK } from "./recipes";
+
+export { readRecipeChoices, savedEstimates } from "./recipe-choices";
 
 const RECENT = 24;
 
@@ -449,125 +445,6 @@ export async function readPacks(
       ]);
     }
   return by;
-}
-
-/** The owner's live recipes as choices over `foods`, with how often each was logged in 90 days. */
-export async function readRecipeChoices(
-  db: Db,
-  owner: Owner,
-  today: IsoDate,
-  foods: readonly FoodChoice[],
-  days = USE_DAYS,
-): Promise<RecipeChoice[]> {
-  // Archived ones too: an archived parent still gives its children its foods (MOD-23).
-  const all = await db
-    .select({
-      id: catalogItems.id,
-      name: catalogItems.name,
-      parentId: catalogItems.parentId,
-      archivedAt: catalogItems.archivedAt,
-      createdAt: catalogItems.createdAt,
-    })
-    .from(catalogItems)
-    .where(
-      and(
-        ownedBy(catalogItems, owner),
-        eq(catalogItems.catalog, "recipe"),
-        isNull(catalogItems.deletedAt),
-      ),
-    );
-  const recipes = all.filter((r) => r.archivedAt === null);
-  if (recipes.length === 0) return [];
-  const ids = all.map((r) => r.id);
-  const [parts, uses, values] = await Promise.all([
-    db
-      .select({
-        itemId: catalogParts.itemId,
-        position: catalogParts.position,
-        partItemId: catalogParts.partItemId,
-        quantity: catalogParts.quantity,
-        defaults: catalogParts.defaults,
-      })
-      .from(catalogParts)
-      .where(and(ownedBy(catalogParts, owner), inArray(catalogParts.itemId, ids))),
-    // the uses in the window; its whole life on the same read (MOD-20 «disusato»)
-    readItemUses(db, owner, "meal", ids, addDays(today, -days), { today }),
-    db
-      .select({
-        itemId: catalogValues.itemId,
-        field: catalogValues.field,
-        num: catalogValues.num,
-        bool: catalogValues.bool,
-      })
-      .from(catalogValues)
-      .where(
-        and(
-          ownedBy(catalogValues, owner),
-          inArray(catalogValues.itemId, ids),
-          inArray(catalogValues.field, [ESTIMATE_MARK, ...ESTIMATE_FIELDS]),
-        ),
-      ),
-  ]);
-  const family = new Map(all.map((r) => [r.id, { ...r, catalog: "recipe" }]));
-  const own = (id: string) =>
-    parts
-      .filter((x) => x.itemId === id)
-      .sort((a, b) => a.position - b.position)
-      .map((x) => ({ ...x, unit: null }));
-  // A parent line counts as its parent's foods × k (MOD-23, ADR-0065).
-  const partsOf = (id: string) => (family.has(id) ? own(id) : null);
-  const resolved = recipes.flatMap((r) =>
-    expandParts(r.id, partsOf).map((x, position) => ({
-      itemId: r.id,
-      position,
-      partItemId: x.partItemId,
-      quantity: x.quantity,
-      defaults: x.defaults,
-    })),
-  );
-  const stored = (id: string) =>
-    own(id)
-      .filter((x) => family.has(x.partItemId))
-      .map((x) => ({ id: x.partItemId, k: Number(x.quantity ?? 1) }));
-  return recipeChoices(
-    recipes,
-    resolved,
-    // used only before the window: as never used there, as before its life was read
-    new Map(
-      uses.flatMap((u) => (u.itemId && u.uses > 0 ? [[u.itemId, u.uses] as const] : [])),
-    ),
-    foods,
-    savedEstimates(values),
-    new Map(
-      recipes.map((r) => {
-        const u = uses.find((x) => x.itemId === r.id);
-        return [r.id, lifeFrom(u, r.createdAt)] as const;
-      }),
-    ),
-  ).map((c) => {
-    const parents = stored(c.recipeId);
-    return parents.length > 0 ? { ...c, parents } : c;
-  });
-}
-
-/** Pure: the saved estimates' totals by recipe; a recipe without the mark is none. */
-export function savedEstimates(
-  rows: readonly {
-    itemId: string;
-    field: string;
-    num: string | null;
-    bool: boolean | null;
-  }[],
-): Map<string, Record<string, string>> {
-  const marked = new Set(
-    rows.filter((r) => r.field === ESTIMATE_MARK && r.bool).map((r) => r.itemId),
-  );
-  const out = new Map<string, Record<string, string>>();
-  for (const id of marked) out.set(id, {});
-  for (const r of rows)
-    if (marked.has(r.itemId) && r.field !== ESTIMATE_MARK && r.num !== null)
-      out.get(r.itemId)![r.field] = r.num;
-  return out;
 }
 
 /** The fields a food reads from its brands (ADR-0068): every number of a kind, micro or compound. */

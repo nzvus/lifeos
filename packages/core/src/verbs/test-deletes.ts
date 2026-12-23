@@ -136,6 +136,7 @@ export const DELETES: Record<string, readonly string[]> = {
   setIntake: ["catalog_values:dose", "catalog_values:doseName"],
   replaceRecipe: ["catalog_parts", "catalog_values:estimate", "catalog_values:kcal"],
   setRecipeParts: ["catalog_parts"],
+  setParentK: ["catalog_parts"],
   // the things past the foods
   saveExerciseSettings: ["catalog_values:restS", "catalog_values:setupS"],
   saveRoutineFromSession: ["catalog_parts"],

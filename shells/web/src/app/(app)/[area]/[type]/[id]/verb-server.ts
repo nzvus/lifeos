@@ -26,15 +26,13 @@ import {
   packPrice,
 } from "./food-actions";
 import {
-  kinAddChild,
-  kinAddParent,
-  kinDetach,
-  kinLinkNear,
-  kinStep,
+  heldAdd,
+  heldSet,
   newMeal,
   mealFood,
   mealFoodBrand,
   mealFoodPreps,
+  wayAdd,
 } from "./kin-actions";
 import { mealPreps } from "./meal-preps";
 import { logNow, revertChange } from "@/app/(app)/oggi/[[...day]]/actions";
@@ -53,16 +51,14 @@ export const VERB_SERVER = {
   exercise: { view: exerciseView },
   routine: { view: routineView },
   food: { view: foodView, lines: lineFoods },
-  kin: {
-    step: kinStep,
-    addParent: kinAddParent,
-    addChild: kinAddChild,
-    detach: kinDetach,
-    linkNear: kinLinkNear,
+  meal: {
+    hold: heldAdd,
+    held: heldSet,
     food: mealFood,
     brand: mealFoodBrand,
     stati: mealFoodPreps,
     prepsOf: mealPreps,
+    way: wayAdd,
   },
   log: { now: logNow, revert: revertChange },
   make: { cibo: newFood, foodFromCode: newFoodFromCode, pasto: newMeal },
