@@ -18,6 +18,20 @@ describe("a link to a current page is the app's move (DT-62, PRD-55)", () => {
     ])
       expect(linkMoves(to, here), to).toBe(true);
   });
+  it("a form whose save lands on a current page: the lists stay on the phone (W-250)", () => {
+    for (const to of [
+      "/aggiungi/spesa?giorno=2026-12-20",
+      "/aggiungi/pasto",
+      "/aggiungi/assunzione",
+      "/voce/6c25996b-c9b6-4a07-82ed-19c1622752e4",
+      "/cibo/pasto/6c25996b-c9b6-4a07-82ed-19c1622752e4",
+    ])
+      expect(linkMoves(to, "https://app.test/oggi"), to).toBe(true);
+  });
+  it("such a form on another day, from the form itself, stays a page load: its fields would stay", () => {
+    const form = "https://app.test/aggiungi/spesa?giorno=2026-12-20";
+    expect(linkMoves("/aggiungi/spesa?giorno=2026-12-19", form)).toBe(false);
+  });
   it("an old page's, a form's or an object's link stays a page load", () => {
     for (const to of [
       "/profilo",
@@ -27,7 +41,9 @@ describe("a link to a current page is the app's move (DT-62, PRD-55)", () => {
       "/cibo/cibo/1",
       "/cibo/elenco/doppioni",
       "/corpo/esercizio/nuovo",
-      "/voce/1",
+      "/cibo/pasto/nuovo",
+      "/cibo/pasto/1/componi",
+      "/aggiungi/assunzione/nuova",
     ])
       expect(linkMoves(to, here), to).toBe(false);
   });
