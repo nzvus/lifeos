@@ -71,7 +71,6 @@
   "kind:sleep",
   "kind:steps",
   "kind:trip",
-  "kind:vitals",
   "kind:water",
   "kind:weigh_in",
   "measure:abdomenCm",
