@@ -32,6 +32,10 @@ import { readUserKinds } from "@lifeos/core/day";
 import { offered } from "@lifeos/core/entries";
 import { kindRegistry } from "@lifeos/core/kinds";
 import { kindRows } from "@/features/day/entry-form";
+import { BAND_FIELDS } from "@lifeos/core/band";
+import { BandRow } from "@/features/band/Band";
+import { FIELDS, NAMES } from "@/features/day/words";
+import { bandUser } from "@/app/_server/band";
 import { bandDoor } from "@/i18n/band-door";
 
 function Section({
@@ -83,6 +87,7 @@ export default async function SettingsPage({
     // the day's start clock: the hours of his nights (Q-493 C3)
     readAsleepBand(db, owner, SLEEP_KINDS, clock, today),
   ]);
+  const band = await bandUser(); // null in a browser; its clock is the one just read
   // «Un foglio per tipo»: the specialised kinds, then those ⊕ enters (the person's own too).
   const userKinds = (await readUserKinds(db, owner)).filter((k) => !k.archivedAt);
   const csvKinds = [
@@ -279,6 +284,18 @@ export default async function SettingsPage({
             hrefLabel: "Apri il cestino",
           }}
         />
+        {/* the smartband, only in the phone app (W-233, DT-67) */}
+        {band && (
+          <BandRow
+            {...band}
+            names={{
+              steps: NAMES["steps"]!,
+              sleep: NAMES["sleep"]!,
+              vitals: NAMES["vitals"]!,
+            }}
+            fields={Object.fromEntries(BAND_FIELDS.vitals.map((k) => [k, FIELDS[k]!]))}
+          />
+        )}
         {/* a trial, deleted after (W-233) */}
         <Box
           density="row"

@@ -40,6 +40,14 @@ export type Fact = {
   whole: boolean;
 };
 
+/**
+ * A fact of a day further back is refused (`write.ts`): the bin forgets a row 30 days after it
+ * went there, so within these a row the user deleted is always remembered and never comes back.
+ */
+export const BAND_DAYS_BACK = 28;
+/** The facts of one write. */
+export const BAND_FACTS_MAX = 200;
+
 const MIN = 60;
 const HOUR = 3600;
 const QUARTER = 900;

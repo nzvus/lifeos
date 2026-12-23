@@ -1,11 +1,13 @@
 // The measured server's preload (floors.md 4; W-185): `node --import serve.mjs next start`.
 //   FLOORS_NOW   the instant the server starts at; the clock then runs (Next, core and PGlite read it)
+//   FLOORS_BAND  «on»: the band's switch (`features/band/writes.ts`) read as on, in this server
+//                alone; the build and the code stay off
 //   FLOORS_PORT  a control port on 127.0.0.1, opened with the database: what run.mjs asks
 // It counts every statement that reaches PGlite (a transaction's BEGIN and COMMIT too), keeps a
 // copy of every table (`floors_kept`) so a write can be seen and undone, and answers the outside
 // services (Open Food Facts, Open-Meteo) itself: no request leaves this computer.
 import http from "node:http";
-import { createRequire } from "node:module";
+import Module, { createRequire } from "node:module";
 import * as esm from "@electric-sql/pglite";
 import { standIn } from "./stand-in.mjs";
 
@@ -23,6 +25,19 @@ if (Number.isFinite(start)) {
   }, props);
   Object.defineProperty(Real.prototype, "constructor", { value: Moved });
   globalThis.Date = Moved;
+}
+
+if (process.env.FLOORS_BAND === "on") {
+  // the constant as the build writes it; were it written otherwise, `putBand` answers «off» and
+  // the item is not measured
+  const compile = Module.prototype._compile;
+  Module.prototype._compile = function (code, ...rest) {
+    return compile.call(
+      this,
+      code.replace('"BAND_WRITES",0,!1', '"BAND_WRITES",0,!0'),
+      ...rest,
+    );
+  };
 }
 
 const outside = [];
