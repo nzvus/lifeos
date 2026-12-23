@@ -22,6 +22,8 @@
  * often, never too late. Node-free: the worker runs it.
  */
 import type { KeepTools } from "@lifeos/core/db/kept";
+import { ofEntries, reaches, shapeOf, type EntryRow, type Shape } from "./reach";
+import { Entries } from "./wrote";
 
 /** The functions a remembered select may call: each a function of its arguments alone. */
 const STEADY = new Set(
@@ -44,13 +46,29 @@ const SHAPES = /\b(create|alter|drop)\b/i;
 
 /** The most remembered, in values (a row's columns); the longest unused leave first. */
 const MOST_VALUES = 400_000;
+/** The most writes of entries kept apart; an answer older than these is asked again. */
+const MOST_WRITES = 200;
 /** The most text held to tell `kept`'s inputs apart, in characters. */
 const MOST_TEXT = 8_000_000;
 
 type Rows = { rows: unknown[]; fields: unknown[] };
 type Marks = { table: string; mark: number }[];
 /** `stamp`: another for each answer that differs. */
-type Asked = { marks: Marks; answer: Rows; size: number; stamp: string };
+type Asked = {
+  marks: Marks;
+  /** The writes of entries it already holds: those from this place on may change it. */
+  at: number;
+  answer: Rows;
+  size: number;
+  stamp: string;
+};
+/**
+ * A transaction that wrote entries, or what hangs from them, each row known (`reach.ts`): a
+ * select is asked again only if one of these may change it. `rows` null: not committed yet.
+ */
+type Wrote = { tables: Set<string>; rows: EntryRow[] | null };
+/** What a select is: its text and its values, and its text read (null: not read). */
+type Sent = { shape: Shape | null; params: unknown[]; tables: string[] };
 /** What a statement does: a select and what it reads (null: never remembered), or a write. */
 type Said = { reads: string[] | null } | { writes: string[] | "all" | "shape" };
 type Piece = Parameters<KeepTools["seen"]["run"]>[0];
@@ -103,7 +121,11 @@ export class Memory {
   private held = 0;
   private stampId = 0;
   /** The asks on their way, for a second one at the same moment. */
-  private flying = new Map<string, { marks: Marks; got: Promise<Asked> }>();
+  private flying = new Map<string, { marks: Marks; at: number; got: Promise<Asked> }>();
+  private wrote: Wrote[] = [];
+  /** The place of the first of `wrote`: how many were let go before it. */
+  private gone = 0;
+  private shapes = new Map<string, Shape | null>();
   private texts = new Map<string, string>();
   private textHeld = 0;
   private textId = 0;
@@ -157,6 +179,7 @@ export class Memory {
     );
     this.forgetAll();
     this.said.clear();
+    this.shapes.clear();
     this.names = null;
     if (odd.length || renames.length || tables.some((t) => t.b !== "r")) return;
     this.tables = [...new Set(tables.map((t) => t.a))];
@@ -324,6 +347,31 @@ export class Memory {
     return answer;
   }
 
+  private shape(text: string): Shape | null {
+    let shape = this.shapes.get(text);
+    if (shape === undefined) {
+      if (this.shapes.size >= 2_000) this.shapes.clear();
+      this.shapes.set(text, (shape = shapeOf(text)));
+    }
+    return shape;
+  }
+  /** The place an answer asked now holds: before the first write not committed yet. */
+  private place(): number {
+    const open = this.wrote.findIndex((w) => w.rows === null);
+    return this.gone + (open < 0 ? this.wrote.length : open);
+  }
+  /** No write of entries from this place on may change what this select answers. */
+  private untouched(sent: Sent, at: number): boolean {
+    if (at < this.gone) return false;
+    for (let i = at - this.gone; i < this.wrote.length; i += 1) {
+      const { tables, rows } = this.wrote[i]!;
+      if (!sent.tables.some((t) => tables.has(t))) continue;
+      if (!rows || !sent.shape || reaches(sent.shape, sent.params, tables, rows))
+        return false;
+    }
+    return true;
+  }
+
   /** The answer now: remembered while no table it reads was written, else asked. */
   private async current(
     text: string,
@@ -333,20 +381,24 @@ export class Memory {
   ): Promise<Asked> {
     const array = (options as { rowMode?: string } | undefined)?.rowMode === "array";
     const key = `${array ? "a" : "o"}${JSON.stringify(params)}${text}`;
-    const now = (m: Marks) => m.every((x) => this.markOf(x.table) === x.mark);
+    const sent: Sent = { shape: this.shape(text), params, tables };
+    const now = (m: { marks: Marks; at: number }) =>
+      m.marks.every((x) => this.markOf(x.table) === x.mark) && this.untouched(sent, m.at);
     const had = this.asked.get(key);
-    if (had && now(had.marks)) {
+    if (had && now(had)) {
+      had.at = this.place();
       this.asked.delete(key);
       this.asked.set(key, had);
       this.counts.given += 1;
       return had;
     }
     const other = this.flying.get(key);
-    if (other && now(other.marks)) return other.got;
+    if (other && now(other)) return other.got;
     this.counts.asked += 1;
     const marks = tables.map((table) => ({ table, mark: this.markOf(table) }));
-    const got = this.ask(key, marks, () => this.send(text, params, options));
-    const mine = { marks, got };
+    const at = this.place();
+    const got = this.ask(key, marks, at, () => this.send(text, params, options));
+    const mine = { marks, at, got };
     this.flying.set(key, mine);
     try {
       return await got;
@@ -358,15 +410,17 @@ export class Memory {
   private async ask(
     key: string,
     marks: Marks,
+    at: number,
     send: () => Promise<Rows>,
   ): Promise<Asked> {
     const answer = await send();
     const was = this.asked.get(key);
     const equal = was && same(was.answer.rows, answer.rows);
     const next: Asked = equal
-      ? { ...was, marks }
+      ? { ...was, marks, at }
       : {
           marks,
+          at,
           answer: freeze(answer),
           size: answer.rows.length * answer.fields.length + 1,
           stamp: String((this.stampId += 1)),
@@ -403,13 +457,21 @@ export class Memory {
   ): Promise<unknown> {
     this.unkept();
     const wrote: (string[] | "all" | "shape")[] = [];
+    const entries = new Entries();
+    // its rows not known until it is committed: what reads these tables is asked again meanwhile
+    const mine: Wrote = { tables: new Set(), rows: null };
+    let whole = false;
     const note = (what: string[] | "all" | "shape") => {
       wrote.push(what);
       this.mark(what);
     };
+    const all = () => {
+      if (mine.tables.size) note([...mine.tables]);
+      whole = true;
+    };
     try {
-      return await transaction((tx) => {
-        const query: Query = (text, params, options) => {
+      const done = await transaction(async (tx) => {
+        const query: Query = async (text, params, options) => {
           // a savepoint writes nothing itself: what is undone was marked when it was written
           if (
             !/^\s*(savepoint|release savepoint|rollback to savepoint)\s+\w+\s*$/i.test(
@@ -417,6 +479,21 @@ export class Memory {
             )
           ) {
             const does = this.meaning(text);
+            const table = "writes" in does ? entries.tableOf(text) : null;
+            // the tables it changes, with those a delete empties: all of them an entry's own
+            const all =
+              "writes" in does && Array.isArray(does.writes) ? does.writes : null;
+            if (table && this.names && all?.every(ofEntries)) {
+              if (!mine.tables.size) this.wrote.push(mine);
+              for (const t of all) mine.tables.add(t);
+              // refused, or its rows not all read: the table whole, as any write
+              const got = await tx.query(text, params, options).catch((e: unknown) => {
+                note(all);
+                throw e;
+              });
+              if (!entries.take(table, text, got)) note(all);
+              return got;
+            }
             if ("writes" in does) note(does.writes);
           }
           return tx.query(text, params, options);
@@ -425,15 +502,27 @@ export class Memory {
           note(this.writeOf(String(a[0])));
           return tx.exec(...a);
         };
-        const mine: Record<PropertyKey, unknown> = { query, exec, sql: undefined };
-        return f(
+        const ours: Record<PropertyKey, unknown> = { query, exec, sql: undefined };
+        const got = await f(
           new Proxy(tx, {
-            get: (t, k) => (k in mine ? mine[k] : (Reflect.get(t, k) as unknown)),
+            get: (t, k) => (k in ours ? ours[k] : (Reflect.get(t, k) as unknown)),
           }),
         );
+        if (mine.tables.size && !(await entries.settle(tx.query.bind(tx)))) all();
+        return got;
       });
+      // committed: from here on only what these rows may change is asked again
+      if (!whole) mine.rows = entries.rows;
+      return done;
     } finally {
+      // undone, or not known row by row: the tables whole
+      if (mine.rows === null) all();
+      mine.rows ??= [];
       for (const what of wrote) this.mark(what);
+      while (this.wrote.length > MOST_WRITES && this.wrote[0]!.rows) {
+        this.wrote.shift();
+        this.gone += 1;
+      }
     }
   }
 }
