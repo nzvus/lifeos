@@ -2324,6 +2324,10 @@ textarea {
   animation: k-shimmer 1.4s linear infinite;
   border: 1px solid var(--hairline);
 }
+/* the micros' waiting tile is as high as the one that comes, which has no rim */
+.k-skel.k-msky-scroll {
+  border: 0;
+}
 .k-skel.card {
   height: 72px;
   border-radius: var(--r-card);
@@ -6287,7 +6291,8 @@ html {
   min-width: 0 !important;
   min-height: 0 !important;
   margin: 0 !important;
-  padding: 0;
+  padding-block: 0 !important;
+  padding-left: 0 !important;
   border: 0 !important;
   border-radius: 0;
   outline: 0;
@@ -6304,7 +6309,9 @@ html {
 :is(.k-doors, .k-hrow) > :is(.k-misin, .k-missaid) {
   animation: none;
 }
-[data-under] {
+[data-under],
+/* a small chip's name has its whole tile to be typed in: what is after it is not seen meanwhile */
+.k-variant > .k-kinname[data-under] ~ :is(.k-kinmeta, .k-vn) {
   visibility: hidden;
 }
 /* typed or held, a value is no text to select nor to call the phone's menu on */
@@ -8396,7 +8403,7 @@ body > .k-page {
   animation: k-hold 0.4s cubic-bezier(0.4, 0, 0.6, 1) forwards;
 }
 /* a tile's bin (W-163): the row's «+» while the tile is typed, the same box, brought in sight
-   over the row (VariantRow `binShift`) */
+   over the row (VariantRow `showBin`) */
 .k-kinrow > .k-kinadd.k-binkey {
   z-index: 5;
   color: var(--tomato);
@@ -13313,6 +13320,8 @@ button.k-ring-sq > .k-num {
   grid-column: 1 / -1;
 }
 .k-msky-row {
+  /* opened by a hold on its bar, it comes in sight above the dock, not under it */
+  scroll-margin-bottom: calc(var(--nav-h, 65px) + 96px);
   position: relative;
   display: grid;
   grid-template-columns: auto 1fr auto;

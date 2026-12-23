@@ -314,7 +314,11 @@ export function StepTile({ a }: { a: { key: string; label: string } & StepAction
         aria-expanded={false}
         {...press}
         onPointerDown={(e) => {
-          if (!edit.editing) setOnPrefix(!!(e.target as Element).closest?.(".k-steppre"));
+          // by where it lands: the tile's touch area lies over its words
+          const pre = e.currentTarget
+            .querySelector(".k-steppre")
+            ?.getBoundingClientRect();
+          if (!edit.editing) setOnPrefix(!!pre && e.clientX <= pre.right + 1);
           press.onPointerDown?.(e);
         }}
       >

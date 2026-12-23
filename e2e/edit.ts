@@ -145,6 +145,20 @@ export async function measureEdits() {
           );
       };
       moves("open");
+      // … and what is typed starts where the value stood, in its size (a number at its tile's
+      // end is written from its last digit)
+      const at = box.querySelector("[data-under]");
+      const text = at && document.createTreeWalker(at, NodeFilter.SHOW_TEXT).nextNode();
+      const type = getComputedStyle(f);
+      if (text && type.textAlign !== "right") {
+        const r = document.createRange();
+        r.selectNode(text);
+        const x = f.getBoundingClientRect().left + parseFloat(type.paddingLeft);
+        const off = Math.abs(x - r.getBoundingClientRect().left);
+        if (off > 1) said.push(`the text starts ${Math.round(off)} px off`);
+        if (type.fontSize !== getComputedStyle(text.parentElement!).fontSize)
+          said.push("another size of type");
+      }
       typed(f, f.value + (f.inputMode === "text" ? " molto molto lungo" : "123456"));
       await wait(60);
       moves("typing");

@@ -321,17 +321,31 @@ export function VariantChip({
   );
 }
 
+/** The least a bin is drawn, its icon and a finger's edge. */
+const BIN_PX = 34;
+
 /**
- * How far the bin goes from the «+»'s place to be in sight in a row scrolled sideways, px: the
- * row's left edge, or its right one where the tile being typed is under the left. Only a drawing.
+ * The bin brought in sight in a row scrolled sideways: beside the tile being typed, on the side
+ * with more room, as narrow as that room; where the tile fills the row, over its far end (what
+ * stood there is not seen while it is typed). Only a drawing: its place in the row stays, so no
+ * tile moves.
  */
-function binShift(row: HTMLElement, bin: HTMLElement): number {
+function showBin(row: HTMLElement, bin: HTMLElement) {
   const r = row.getBoundingClientRect();
   const b = bin.getBoundingClientRect();
-  const typed = row.querySelector("[data-under]")?.closest(".k-variant");
-  const t = typed?.getBoundingClientRect();
-  const left = Math.max(0, r.left - b.left);
-  return left > 0 && t && t.left < r.left + b.width ? r.right - b.right : left;
+  const t = row.querySelector("[data-under]")?.closest(".k-variant");
+  const tile = t?.getBoundingClientRect();
+  if (b.left >= r.left - 1 || !tile) return;
+  const before = tile.left - r.left - 4;
+  const after = r.right - tile.right - 4;
+  const w = Math.min(b.width, Math.max(BIN_PX, before, after));
+  const x = before >= Math.min(b.width, after) && before >= BIN_PX ? r.left : r.right - w;
+  bin.style.transform = `translateX(${x - b.left}px)`;
+  if (w >= b.width) return;
+  bin.style.clipPath = `inset(0 ${b.width - w}px 0 0 round var(--r-control))`;
+  bin.style.width = b.width + "px";
+  bin.style.justifyContent = "flex-start";
+  bin.style.paddingLeft = (w - 16) / 2 + "px";
 }
 
 export function VariantRow({
@@ -372,8 +386,8 @@ export function VariantRow({
     const r = row.current;
     const b = first.current;
     if (!r || !b || !going) return;
-    b.style.transform = `translateX(${binShift(r, b)}px)`;
-    return () => void (b.style.transform = "");
+    showBin(r, b);
+    return () => b.removeAttribute("style");
   }, [!!going]);
   return (
     <div className="k-stack g1 k-kinrows">

@@ -11,9 +11,11 @@ import { LiveCard } from "./LiveCard";
 import { LiveChips } from "./LiveRun";
 import type { LiveGround } from "./PlanBox";
 
-/** Per kind of box, the stack's last height; before the first, one exercise's at 360 px. */
-const last = new Map<string, number>();
-const FIRST_PX = 320;
+/** Per kind of box, the stack's last height; before the first, what they measure at 360 px. */
+const last = new Map([
+  ["exercise", 524],
+  ["routine", 614],
+]);
 
 export function GroundSlot({
   kind,
@@ -29,14 +31,15 @@ export function GroundSlot({
     if (!el || !stack) return;
     if (ground) return void last.set(kind, stack.offsetHeight);
     const others = stack.offsetHeight - el.offsetHeight;
-    el.style.height = Math.max(72, (last.get(kind) ?? FIRST_PX) - others) + "px";
+    el.style.height = Math.max(72, (last.get(kind) ?? 0) - others) + "px";
   });
   return ground ? (
-    <div ref={ref} className="k-liveground">
+    <div key="ground" ref={ref} className="k-liveground">
       {ground.chips && <LiveChips {...ground.chips} />}
       <LiveCard {...ground.card} steps={ground.steps} />
     </div>
   ) : (
-    <div ref={ref} className="k-skel card" aria-busy="true" />
+    // a key of its own: the height it is given is not the ground's
+    <div key="wait" ref={ref} className="k-skel card" aria-busy="true" />
   );
 }

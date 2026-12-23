@@ -84,7 +84,8 @@ export function placeField(el: HTMLElement, target: HTMLElement, host: HTMLEleme
         o.childElementCount === 0 &&
         !target.contains(o) &&
         !o.contains(target) &&
-        !o.closest("[aria-hidden='true']"),
+        !o.closest("[aria-hidden='true']") &&
+        getComputedStyle(o).visibility !== "hidden",
     )
     .map((o) => o.getBoundingClientRect());
   const room = roomOf(text, tile.getBoundingClientRect(), others);
