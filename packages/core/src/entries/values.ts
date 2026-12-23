@@ -16,7 +16,7 @@ import { deviceField, putBeside } from "./beside";
 import { time } from "./inputs";
 
 /** A live entry's type, day and hand, its row locked for the change; undefined when not his. */
-async function lockedRow(db: Db, owner: Owner, id: string) {
+export async function lockedRow(db: Db, owner: Owner, id: string) {
   const [row] = await db
     .select({ kind: entries.kind, day: entries.day, source: entries.source })
     .from(entries)
