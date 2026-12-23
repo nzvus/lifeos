@@ -1,7 +1,7 @@
 "use client";
 /**
  * «Smartband» in Impostazioni (W-233, BD-44): when the file was last read, the file's choice, and
- * — while the switch is off (`writes.ts`) — the last day as it would be written, sent nowhere.
+ * the file's last day, each thing a door to its row in Oggi (W-264).
  * Kit pieces only, but for the tiles that are links (`Tiles`).
  */
 import { useEffect, useSyncExternalStore } from "react";
@@ -32,7 +32,7 @@ export function BandBox({ hand, names, fields, ...user }: BandBoxProps) {
   const when = (at: Date) => localParts(at, clock.timeZone);
   const time = (at: Date) => F.time(when(at).minute);
   const read = s?.read ? new Date(s.read) : null;
-  const last = BAND_WRITES ? null : s?.last;
+  const last = s?.last;
   // a reading of today's says its hour, an older one its day: the name keeps its room at 320
   const readOn = read && when(read).date;
   const on = readOn !== when(new Date()).date ? readOn : null;
