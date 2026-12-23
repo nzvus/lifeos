@@ -123,7 +123,9 @@ export async function readFoodChoices(
   if (items.length === 0) return [];
   // the uses count in the window; its whole life rides on the same read (MOD-20 «disusato»)
   const recently = sql`${entries.day} >= ${addDays(today, -days)}`;
-  const newestFirst = sql`order by ${entries.day} desc, ${entries.startAt} desc nulls last`;
+  // two at one time: the last written first, by when its entry was made (never rewritten), then a
+  // meal's own lines by their place; the id only settles entries written in one go (W-255)
+  const newestFirst = sql`order by ${entries.day} desc, ${entries.startAt} desc nulls last, ${entries.createdAt} desc, ${entries.id} desc, ${entryLines.position} desc`;
   const [values, uses, prices] = await Promise.all([
     db
       .select({
@@ -187,7 +189,12 @@ export async function readFoodChoices(
       .innerJoin(entries, LINE_ENTRY)
       .where(and(ownedBy(entryLines, owner), USED_IN))
       .groupBy(entryLines.itemId, entryLines.productId)
-      .orderBy(desc(sql`count(*) filter (where ${recently})`)),
+      // level groups in a fixed order: `acrossBrands` keeps it for two uses at one time
+      .orderBy(
+        desc(sql`count(*) filter (where ${recently})`),
+        asc(entryLines.itemId),
+        asc(entryLines.productId),
+      ),
     readChoicePrices(db, owner, today, items),
   ]);
   const { clock, roleBounds } = known ?? (await readClock(db, owner));
