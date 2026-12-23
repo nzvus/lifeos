@@ -1,22 +1,16 @@
 "use client";
 /**
  * «Smartband» in Impostazioni (W-233, BD-44): when the file was last read, the file's choice, and
- * — while the switch is off (`writes.ts`) — the last day as it would be written, sent nowhere.
- * Kit pieces only.
+ * the file's last day, each thing a door to its row in Oggi (W-264).
+ * Kit pieces only, but for the tiles that are links (`Tiles`).
  */
 import { useEffect, useSyncExternalStore } from "react";
-import {
-  ActionRow,
-  F,
-  FactRow,
-  InfoTile,
-  ThingBox,
-  type Fact as Tile,
-} from "@lifeos/kit";
+import { ActionRow, F, InfoTile, ThingBox } from "@lifeos/kit";
 import type { BandHand } from "@lifeos/app/device/band";
 import type { BandKind } from "@lifeos/core/band";
 import { localParts } from "@lifeos/core/engines/time";
 import { band as W } from "@/i18n/band";
+import { inDay } from "./door";
 import { choose, hear, looked, shownNow, type BandUser } from "./here";
 import type { LastDay } from "./last-day";
 import { BAND_WRITES } from "./writes";
@@ -38,7 +32,7 @@ export function BandBox({ hand, names, fields, ...user }: BandBoxProps) {
   const when = (at: Date) => localParts(at, clock.timeZone);
   const time = (at: Date) => F.time(when(at).minute);
   const read = s?.read ? new Date(s.read) : null;
-  const last = BAND_WRITES ? null : s?.last;
+  const last = s?.last;
   // a reading of today's says its hour, an older one its day: the name keeps its room at 320
   const readOn = read && when(read).date;
   const on = readOn !== when(new Date()).date ? readOn : null;
@@ -60,7 +54,7 @@ export function BandBox({ hand, names, fields, ...user }: BandBoxProps) {
       }}
     >
       <div className="k-zones">
-        {last && <FactRow facts={tilesOf(last, readOn, names, fields)} label={W.last} />}
+        {last && <Tiles tiles={tilesOf(last, readOn, names, fields)} />}
         {s?.trouble && <InfoTile text={W.trouble[s.trouble]} doubt />}
         <ActionRow
           actions={[
@@ -77,29 +71,69 @@ export function BandBox({ hand, names, fields, ...user }: BandBoxProps) {
   );
 }
 
+/** A fact; `href`: the tile is the door to its row in Oggi. */
+type Tile = { key: string; label: string; shown: string; href?: string };
+
+/**
+ * The kit's row of facts (`FactRow`), its tiles links. shortcut: the kit's `Fact` has no `href`,
+ * so its marks are written here; they go when it has one.
+ */
+function Tiles({ tiles }: { tiles: readonly Tile[] }) {
+  return (
+    <div className="k-hrow k-kinrow k-facts" role="group" aria-label={W.last}>
+      {tiles.map(({ key, label, shown, href }) => {
+        const says = (
+          <>
+            <span className="k-factlabel">{label}</span>
+            <span className="k-factv">{shown}</span>
+          </>
+        );
+        return href ? (
+          <a key={key} data-f={key} className="k-fact k-plain" href={href}>
+            {says}
+          </a>
+        ) : (
+          <span key={key} data-f={key} className="k-fact">
+            {says}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
 /**
  * The day's facts: a label and its value, two lines a tile (VIS-111). The day itself is said only
- * where it is not the reading's own, which the head says (PRD-29).
+ * where it is not the reading's own, which the head says (PRD-29). A thing's tile opens its row in
+ * Oggi, on this day (BD-44).
  */
-function tilesOf(
+export function tilesOf(
   { day, steps, night, vital }: LastDay,
   readOn: string | null,
   names: BandBoxProps["names"],
   fields: BandBoxProps["fields"],
 ): Tile[] {
-  const tile = (key: string, label: string, shown: string): Tile => ({
+  const tile = (key: string, label: string, shown: string, type?: BandKind): Tile => ({
     key,
     label,
     shown,
+    ...(type ? { href: inDay(day, type) } : {}),
   });
   return [
     ...(day === readOn ? [] : [tile("day", W.day, F.DayShort(day))]),
-    ...(steps ? [tile("steps", names.steps, F.n(steps.n, 0))] : []),
+    ...(steps ? [tile("steps", names.steps, F.n(steps.n, 0), "steps")] : []),
     ...(night
-      ? [tile("night", names.sleep, F.hm((+night.to - +night.from) / 60_000))]
+      ? [tile("night", names.sleep, F.hm((+night.to - +night.from) / 60_000), "sleep")]
       : []),
     ...(vital
-      ? [tile("vitals", fields[vital.field]!, F.num(vital.n, W.units[vital.field]))]
+      ? [
+          tile(
+            "vitals",
+            fields[vital.field]!,
+            F.num(vital.n, W.units[vital.field]),
+            "vitals",
+          ),
+        ]
       : []),
   ];
 }

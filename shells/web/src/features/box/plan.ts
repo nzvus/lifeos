@@ -21,7 +21,8 @@ import type {
   PlanSlot,
 } from "@lifeos/kit";
 import { boxPlan, instrumentOf, ENTRY, type Instrument } from "@lifeos/core/engines/view";
-import { kindRegistry } from "@lifeos/core/kinds";
+import { kindRegistry, typeOf } from "@lifeos/core/kinds";
+import { BAND_SHOWN } from "@/features/band/writes";
 import { common } from "@/i18n/common";
 
 /** A door's data (the kit's `PlanSlot` without its key and label). */
@@ -167,9 +168,21 @@ export const GROWN_SLOT: Record<string, string> = {
 };
 
 /**
+ * The number a device alone says of a type and the box grows (BD-44, Q-660 (a)): `internal`, so
+ * no add, sheet or form offers it, and asking a trend — the body's day's resting pulse. Off with
+ * the band's look; it has no ORCA row until that look is approved.
+ */
+export function deviceHead(type: string) {
+  const t = BAND_SHOWN ? typeOf(type) : undefined;
+  return t && "fields" in t
+    ? t.fields.find((f) => f.internal && f.question === "trend")
+    : undefined;
+}
+
+/**
  * The stored number a type's box grows when it has no builder of its own (types-left §4):
  * its first level-0 row that names a field and asks reach or trend — steps's steps, a come
- * stai's umore. Null when no row does.
+ * stai's umore —, else the one a device says. Null when there is neither.
  */
 export function grownField(
   type: string,
@@ -177,7 +190,8 @@ export function grownField(
   for (const x of boxPlan(type).head)
     if (x.field && (x.question === "reach" || x.question === "trend"))
       return { key: x.field.split(".")[1]!, slot: x.key, question: x.question };
-  return null;
+  const own = deviceHead(type);
+  return own ? { key: own.key, slot: own.key, question: "trend" } : null;
 }
 /**
  * The same, only for a type with no builder of its own (`GROWN_SLOT`): the one field the day
@@ -287,6 +301,8 @@ export function odd(type: string, slot: string, shape: Shape): string | null {
   }
   const head = plan.head.find((s) => s.key === key);
   if (head && shape === "panel" && grownSlot(type) === slot) return null;
+  // a device's number, before its row (`deviceHead`)
+  if (!head && shape === "panel" && deviceHead(type)?.key === slot) return null;
   if (head && shape === "tile" && instrumentOf(head) === "word") return null;
   const stored = KINDS.get(type)?.fields.some((f) => f.key === slot);
   if (!head && shape === "tile" && stored && !plan.page.some((s) => s.key === key))

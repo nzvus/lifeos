@@ -126,7 +126,9 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   period's readers take the last by hour (`core/engines/signals` `totalByDay`: Progress,
   Goals, Links, the tracker); a count at an hour is a reading of its own, one with no
   hour replaces the day's closing one (`core/entries` `readingOf`); a device's day by
-  `core/band/which.ts` `stepsRead`, a correction by `core/entries/beside.ts`.
+  `core/band/which.ts` `stepsRead`, a correction by `core/entries/beside.ts`. Its hours reach its own
+  row in Oggi (`core/band/opened.ts` `openedSteps`: only with the count they make, never beside a
+  typed one), off (`BAND_SHOWN`), drawn by nothing yet.
 - **BD-41** Steps priced by cadence, net of 1 MET by body mass: without minute counts 30 % in walks
   (≥ 100 steps/min, 3.0–3.8 MET), the rest incidental (2.0–2.5 MET). First subtract the steps of
   runs and walks priced by distance (run 165/min; walk metres ÷ (0.415 × height)). [E4a,
@@ -163,7 +165,11 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   Health Connect waits for a second source. [BODY-32, BODY-28, W-233] — Today: the reader, the rule
   and the verb built (`core/band`); the phone app's page reads the file on opening and on return, at
   most once an hour, and sends only what is new (`features/band`), off until the user's yes
-  (`BAND_WRITES`); no screen marks a night that differs.
+  (`BAND_WRITES`); no screen marks a night that differs. Off with `BAND_SHOWN`, built: a night's
+  phases handed to its row (`openedNight`; what the band gives no phase for is said apart), drawn
+  by nothing yet; «Parametri vitali» in Oggi right after the night, among the untimed with no night
+  (Q-660 (a), `features/day/band-row.ts`); `/oggi/<day>?apri=steps|sleep|vitals` opens that row,
+  the address of the Smartband row's tiles in Impostazioni (`features/band/door.ts`).
 - **BD-45** **Movimento by the hour** (OBJ-48) is a state read by the signals' engine (MOD-65):
   **in moto** inside a span (a session, a trip); between two placed readings **fermo**
   when the steps made outside the spans are under 5 000 ÷ 16 an hour (the sedentary line of

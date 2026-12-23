@@ -10,12 +10,13 @@
  *   own mean (ATT-34: «own 28-day baseline»).
  * Null when the row asks something else, when a reach has no goal, and under four readings in
  * the 28 days (his §307: «only from four data points») — the box then shows its tiles alone.
- * No type is named here (`features.md`): a new type with such a row gets the same.
+ * No type is named here (`features.md`): a new type with such a row gets the same. So does the
+ * number a device alone says (`deviceHead`, Q-660 (a)): a trend with no scale, its value as it is.
  */
 import { F } from "@lifeos/kit";
 import type { DayItem } from "@lifeos/core/day";
 import { addDays, isoWeekday, type IsoDate } from "@lifeos/core/engines/time";
-import { grownField } from "@/features/box/plan";
+import { deviceHead, grownField } from "@/features/box/plan";
 import type { Grown } from "./session-grown";
 import { FIELDS, keyWords } from "./words";
 
@@ -30,11 +31,14 @@ type Reading = { day: IsoDate; n: number };
 
 /**
  * The head's value from its row alone, panel or not: a scale says «4/5» (a come stai under four
- * readings has no panel, and no sentence says it any more). Null for any other row.
+ * readings has no panel, and no sentence says it any more); a device's number itself, «—» when it
+ * gave none (another of its numbers is never shown in its place). Null for any other row.
  */
 export function rowValue(i: DayItem): string | null {
   const g = grownField(i.kind.key);
   const raw = g ? i.values[g.key] : null;
+  const own = deviceHead(i.kind.key);
+  if (own) return raw ? F.num(Number(raw), own.unit ?? "") : "—";
   const field = g && i.kind.fields.find((f) => f.key === g.key);
   if (!field || field.type !== "scale" || typeof raw !== "string" || raw === "")
     return null;
@@ -55,7 +59,7 @@ export function entryGrown(
   const raw = g ? i.values[g.key] : null;
   if (!g || typeof raw !== "string" || raw === "") return null;
   const now = Number(raw);
-  const field = i.kind.fields.find((f) => f.key === g.key);
+  const field = i.kind.fields.find((f) => f.key === g.key) ?? deviceHead(i.kind.key);
   const from = addDays(date, -(SPAN - 1));
   // one reading a day: the day's last (BD-40)
   const byDay = new Map(
@@ -118,11 +122,17 @@ export function entryGrown(
   }
 
   const top = (field?.type === "scale" ? field.scale : undefined) ?? Math.max(...read);
-  const bottom = field?.type === "scale" ? 1 : Math.min(...read);
+  const scale = field?.type === "scale";
+  const bottom = scale ? 1 : Math.min(...read);
   return {
     // shut and open, the head says the value; the panel says where it stands, never it again
-    value: F.n(now, 0) + "/" + top,
-    gauge: { share: Math.min(1, now / top), label: word.toLowerCase() + " su " + top },
+    value: scale ? F.n(now, 0) + "/" + top : F.num(now, unit),
+    gauge: {
+      share: Math.min(1, now / top),
+      label:
+        word.toLowerCase() +
+        (scale ? " su " + top : ", il più alto in " + span + " " + F.num(top, unit)),
+    },
     at: {
       fam,
       name: word + ", sulla tua media",
