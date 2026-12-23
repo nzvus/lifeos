@@ -7,8 +7,19 @@
  *   npm run shots:update     rewrite the images after a wanted change; look at them
  */
 import { defineConfig, devices } from "@playwright/test";
+import { MADE_UP, NOW } from "./e2e/places";
 
 const PORT = 3300;
+const env = {
+  BETTER_AUTH_SECRET: "e2e-secret-only-for-the-kit-photos-0123456789",
+  ALLOW_SIGNUP: "true",
+  KIT_GALLERY: "true",
+  NEXT_TELEMETRY_DISABLED: "1",
+};
+// By hand, on a computer without Playwright's Chromium (E2E_CHANNEL=chrome) or on the two
+// servers already up (E2E_REUSE=1), while the measure is being written; CI sets neither.
+const channel = process.env.E2E_CHANNEL;
+const reuseExistingServer = !!process.env.E2E_REUSE;
 export default defineConfig({
   testDir: "e2e",
   globalSetup: "./e2e/setup.ts",
@@ -25,27 +36,43 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     colorScheme: "dark",
     storageState: "test-results/.auth.json",
+    ...(channel ? { channel } : {}),
   },
-  projects: [390, 320].map((width) => ({
+  // 360: his phone; its places are measured, the gallery's photos stay at two widths
+  projects: [390, 320, 360].map((width) => ({
     name: String(width),
+    ...(width === 360 ? { testMatch: "layout.spec.ts" } : {}),
     use: {
       ...devices["iPhone 13"],
       viewport: { width, height: 844 },
       browserName: "chromium",
     },
   })),
-  webServer: {
-    command: `rm -rf .pglite-e2e && npx next build shells/web && npx next start shells/web -p ${PORT}`,
-    url: `http://localhost:${PORT}/sign-in`,
-    timeout: 300_000,
-    reuseExistingServer: false,
-    env: {
-      PGLITE_DIR: ".pglite-e2e",
-      BETTER_AUTH_SECRET: "e2e-secret-only-for-the-kit-photos-0123456789",
-      BETTER_AUTH_URL: `http://localhost:${PORT}`,
-      ALLOW_SIGNUP: "true",
-      KIT_GALLERY: "true",
-      NEXT_TELEMETRY_DISABLED: "1",
+  // one after the other: the first builds the app both run
+  webServer: [
+    {
+      command: `rm -rf .pglite-e2e && npx next build shells/web && npx next start shells/web -p ${PORT}`,
+      url: `http://localhost:${PORT}/sign-in`,
+      timeout: 300_000,
+      reuseExistingServer,
+      env: {
+        ...env,
+        PGLITE_DIR: ".pglite-e2e",
+        BETTER_AUTH_URL: `http://localhost:${PORT}`,
+      },
     },
-  },
+    {
+      // the made-up account's own (e2e/made-up.ts), its clock at NOW, no outside service asked
+      command: `npx tsx e2e/made-up.ts ${MADE_UP.dir} && node --import ./scripts/floors/serve.mjs node_modules/next/dist/bin/next start shells/web -p ${MADE_UP.port}`,
+      url: `${MADE_UP.url}/sign-in`,
+      timeout: 60_000,
+      reuseExistingServer,
+      env: {
+        ...env,
+        PGLITE_DIR: MADE_UP.dir,
+        BETTER_AUTH_URL: MADE_UP.url,
+        FLOORS_NOW: NOW,
+      },
+    },
+  ],
 });
