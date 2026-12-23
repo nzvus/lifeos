@@ -444,7 +444,7 @@ const meals = [
     "heldSet",
     "a held pasto swiped out (/cibo/elenco?vista=pasti)",
     (c, i, k) => from(MEALS, [k.meal, k.held, null]),
-    { setup: holding, ok: said },
+    { case: "out", setup: holding, ok: said },
   ),
   act(
     "kin-actions.ts",
@@ -508,7 +508,7 @@ const meals = [
     "lineFoods",
     "the foods and pasti a pasto's line can take (/cibo/elenco?vista=pasti)",
     () => from(MEALS, [true]),
-    { reads: true, ok: (g) => g.value?.cibi?.length > 0 },
+    { case: "pasti", reads: true, ok: (g) => g.value?.cibi?.length > 0 },
   ),
   act(
     "meal-preps.ts",

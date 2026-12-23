@@ -17,7 +17,8 @@ spec:** the two marked «left» below (`tasks.md` 2b, 4b). No table, no column, 
 - **ATT-169** (`orca/attributes.md`; OBJ-25) | ricette | its ways, the first one included | composition |
   Q-565 (b); drawn as the row of chips of Q-646 (a). It takes ATT-147's place («genitori · figli», removed).
 - **`product.md` §3, a word** (Z1; Q-566 (a)): «ricetta» — «un modo di fare un pasto salvato»; the dish
-  stays «pasto salvato». «Variante» and «versione» go under «Not». A pasto's list stays «Ingredienti»,
+  stays «pasto salvato». «Variante» goes under «Not» («versione» stays free: «Versione della formula» is
+  the kit's own word). A pasto's list stays «Ingredienti»,
   a pasto inside it too (Q-630 (a)).
 - **FD-02, a sentence** (Z5; Q-567 (a)): the voto of a saved meal with more ways is their mean, weighted by
   how often he logs each, as an ingredient reads its brands; its kcal, macros, micros and price the same.
