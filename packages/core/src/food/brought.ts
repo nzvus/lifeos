@@ -39,6 +39,23 @@ const MIN_KCAL = 5;
 /** A line's price per 100 (core/food/cost `PRICE_FIELD`), in cents. */
 const PRICE = "cents";
 
+/** The parts no reference of the day enters. */
+export type OwnParts = {
+  /** E7 FOOD v2 (the developer's ticks, 2026-10-25); null where not known. */
+  carbsQuality: number | null;
+  fatQuality: number | null;
+  satiety: number | null;
+  variety: number | null;
+  /** Null because the thing has too little of it to judge, not because it is not known. */
+  notItsOwn: readonly ("carbsQuality" | "fatQuality" | "variety")[];
+  /**
+   * Carbs quality and sazietà read for fuel (FD-51, `moment.ts`): carbs quality mirrored (refined,
+   * little fibre = fast), sazietà as 1 − its fibre half (little fibre = light; protein does not
+   * count against). Used only in the moment «prima di una sessione».
+   */
+  fuel: { carbsQuality: number | null; satiety: number | null };
+};
+
 export type Brought = {
   kcal: number;
   /** Protein by its quality, g. */
@@ -51,14 +68,7 @@ export type Brought = {
   known: ReadonlySet<Micro | "protein" | "fibre" | "omega3" | "price">;
   /** Each limit known, with its grams. */
   limited: readonly (readonly [string, number])[];
-  own: {
-    carbsQuality: number | null;
-    fatQuality: number | null;
-    satiety: number | null;
-    variety: number | null;
-    notItsOwn: readonly ("carbsQuality" | "fatQuality" | "variety")[];
-    fuel: { carbsQuality: number | null; satiety: number | null };
-  };
+  own: OwnParts;
 };
 /** Each line's share of what each criterion adds up, in the lines' order (`lineShares`). */
 export type Shares = {

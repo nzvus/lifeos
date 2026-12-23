@@ -437,7 +437,7 @@ function faceOf(
   return row;
 }
 /** The face with its voto. */
-function withVoto(
+function judgedRow(
   [key, { entry, ...rest }]: FoodRow,
   score: AddThing["entry"]["score"] | undefined,
 ): FoodRow {
@@ -451,7 +451,7 @@ function foodRow(c: FoodChoice, j: MealRefs | undefined): FoodRow {
   const face = faceOf(c, [], !!j, () => foodFace(c, !!j));
   if (!j) return face;
   const est = estimatesOf(c, j);
-  return withVoto(
+  return judgedRow(
     face,
     foodScore(
       weighed(c),
@@ -504,7 +504,7 @@ function mealRow(
 ): FoodRow {
   const by = new Map(own.map((c) => [c.key, c]));
   const face = faceOf(r, own, !!j, () => mealFace(r, own, j ? dishStrip(r, by) : []));
-  return j ? withVoto(face, dishScore(r, by, j)) : face;
+  return j ? judgedRow(face, dishScore(r, by, j)) : face;
 }
 
 function mealFace(

@@ -31,7 +31,13 @@
 import type { Micro } from "../engines/targets";
 import type { Cut } from "../engines/judgements/cuts";
 import { bandScore } from "../engines/judgements/model";
-import { broughtBy, DENSITY_MICROS, sharesBy, type ScoreLine } from "./brought";
+import {
+  broughtBy,
+  DENSITY_MICROS,
+  sharesBy,
+  type OwnParts,
+  type ScoreLine,
+} from "./brought";
 
 export type { ScoreLine } from "./brought";
 
@@ -45,25 +51,12 @@ export type DailyRefs = {
   valueRef?: number;
 };
 
-export type FoodParts = {
+export type FoodParts = OwnParts & {
   density: number | null;
   limits: number | null;
   value: number | null;
   /** «Porzione» (FD-55): filled by the caller that knows the day; null for a thing alone. */
   portion: number | null;
-  /** E7 FOOD v2 (the developer's ticks, 2026-10-25); null where not known. */
-  carbsQuality: number | null;
-  fatQuality: number | null;
-  satiety: number | null;
-  variety: number | null;
-  /** Null because the thing has too little of it to judge, not because it is not known. */
-  notItsOwn: readonly ("carbsQuality" | "fatQuality" | "variety")[];
-  /**
-   * Carbs quality and sazietà read for fuel (FD-51, `moment.ts`): carbs quality mirrored (refined,
-   * little fibre = fast), sazietà as 1 − its fibre half (little fibre = light; protein does not
-   * count against). Used only in the moment «prima di una sessione».
-   */
-  fuel: { carbsQuality: number | null; satiety: number | null };
   /** What made each part: nutrient → share of its reference (density), limit → ratio to its allowance. */
   detail: {
     density: Record<string, number>;
