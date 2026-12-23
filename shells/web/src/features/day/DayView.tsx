@@ -444,6 +444,8 @@ export function DayView({
       failed();
     }
   };
+  // the entry whose hour he changed last: the timeline shows it wherever it lands (W-251)
+  const [moved, setMoved] = useState<string | null>(null);
   // An entry's time from its open box (his §241 (j)): saved, then «Annulla» puts the old one back.
   const minuteOf = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
   const retime = async (r: Row, time: string | null): Promise<string | null> => {
@@ -451,6 +453,7 @@ export function DayView({
       .setTime?.(r.id, time === null ? null : minuteOf(time))
       .catch(() => null);
     if (!done) return FAILED;
+    setMoved(r.id);
     say({
       text: "«" + r.title + "» " + (time ? "alle " + time : "senza orario"),
       ...back(done.undo),
@@ -465,6 +468,7 @@ export function DayView({
   ): Promise<string | null> => {
     const done = await actions.setEnd?.(r.id, end, minuteOf(time)).catch(() => null);
     if (!done) return FAILED;
+    setMoved(r.id);
     const word = end === "start" ? "a letto" : "sveglia";
     say({ text: "«" + r.title + "» " + word + " alle " + time, ...back(done.undo) });
     return null;
@@ -630,6 +634,7 @@ export function DayView({
               rows={shown}
               now={now}
               lead={filters}
+              moved={moved}
               {...(parts && gap && clock
                 ? {
                     parts,

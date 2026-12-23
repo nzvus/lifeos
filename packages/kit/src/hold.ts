@@ -3,7 +3,8 @@
  * animazione di chiusura»): a tap keeps its job (open, pick), a hold edits. While the finger
  * stays, `holding` is on and the tile fills like a bar in its family's tone (his §251, was an
  * outline closing round; `.k-hold.holding`, kit.css); at HOLD_MS `onHold` runs. A finger that
- * moves (a scroll) cancels it.
+ * moves (a scroll) cancels it, by how far it went and never by leaving the piece: a mouse that
+ * drifts off a small one still holds it (W-251, W-258's «still»).
  *
  * One long press for the whole app (Q-582 (a), his W-216; as React Aria's `useLongPress`):
  * - **one clock**, ours. A phone's own long press (its `contextmenu`, about 600 ms on his S22,
@@ -14,7 +15,7 @@
  *   off a field the hold opened). This is kept here, outside the piece, on the document: what the
  *   hold opens is often drawn where the finger still is, and a piece drawn anew has no memory.
  */
-import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /** Android's own long-press time (`ViewConfiguration`); his taps end by 151 ms, his holds start
  *  at 350 (160 presses on his S22, Q-584 (a)). The tile's fill in kit.css runs in the same time. */
@@ -98,45 +99,85 @@ export function holdReset() {
   down = false;
 }
 
-export function useHold(onHold: (() => void) | undefined) {
-  const [holding, setHolding] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const from = useRef<{ x: number; y: number } | null>(null);
+/** What a press says of itself, React's event or a test's. */
+type Press = { button?: number; pointerType?: string; clientX: number; clientY: number };
+
+/**
+ * One press followed to its end, for every held piece: `act` runs once it has been still for
+ * HOLD_MS; a drift past SLOP, the lift or a cancel ends it before, wherever the pointer is by
+ * then (a mouse sends its moves to what is under it, so they are heard on the document). `over`
+ * hears the end, either way. Answers what stops it.
+ */
+export function followPress(from: Press, act: () => void, over?: () => void) {
+  const moved = (e: Event) => {
+    const { clientX, clientY } = e as globalThis.PointerEvent;
+    if (Math.hypot(clientX - from.clientX, clientY - from.clientY) > SLOP) stop();
+  };
+  const ends = ["pointerup", "pointercancel"];
   const stop = () => {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = null;
-    from.current = null;
-    setHolding(false);
+    clearTimeout(clock);
+    document.removeEventListener("pointermove", moved, true);
+    for (const t of ends) document.removeEventListener(t, stop, true);
+    over?.();
   };
-  useEffect(() => stop, []);
-  const fire = () => {
+  const clock = setTimeout(() => {
     stop();
-    holdActed();
-    onHold?.();
-  };
-  if (!onHold) return { holding: false, handlers: {} };
+    act();
+  }, HOLD_MS);
+  document.addEventListener("pointermove", moved, true);
+  for (const t of ends) document.addEventListener(t, stop, true);
+  return stop;
+}
+
+export type HoldHandlers = {
+  onPointerDown?: (e: Press) => void;
+  onContextMenu?: (e: { preventDefault: () => void }) => void;
+};
+
+/**
+ * The handlers of a held piece, the same for all: the left button or a finger still for HOLD_MS,
+ * a mouse's right click and the keyboard's menu key at once (W-258: both are a hold). `act` null:
+ * a hold has nothing to do here, and its lift is no tap (the piece's tap would do another job).
+ */
+export function holdHandlers(
+  act: (() => void) | null,
+  stopRef: { current: (() => void) | null },
+  setHolding?: (on: boolean) => void,
+): HoldHandlers {
   return {
-    holding,
-    handlers: {
-      onPointerDown: (e: PointerEvent) => {
-        if (e.button !== 0) return;
-        holdPress(e);
-        from.current = { x: e.clientX, y: e.clientY };
-        setHolding(true);
-        timer.current = setTimeout(fire, HOLD_MS);
-      },
-      onPointerMove: (e: PointerEvent) => {
-        const f = from.current;
-        if (f && Math.hypot(e.clientX - f.x, e.clientY - f.y) > SLOP) stop();
-      },
-      onPointerUp: stop,
-      onPointerCancel: stop,
-      onPointerLeave: stop,
-      // only a mouse's right click or the keyboard's menu key gets here: a finger's is silenced
-      onContextMenu: (e: MouseEvent) => {
-        e.preventDefault();
-        fire();
-      },
+    onPointerDown: (e: Press) => {
+      stopRef.current?.();
+      if (e.button) return;
+      holdPress(e);
+      setHolding?.(true);
+      stopRef.current = followPress(
+        e,
+        act ? () => (holdActed(), act()) : () => (held = true),
+        () => {
+          stopRef.current = null;
+          setHolding?.(false);
+        },
+      );
     },
+    ...(act
+      ? {
+          // only a mouse's right click or the keyboard's menu key gets here: a finger's is silenced
+          onContextMenu: (e: { preventDefault: () => void }) => {
+            e.preventDefault();
+            stopRef.current?.();
+            holdActed();
+            act();
+          },
+        }
+      : {}),
   };
+}
+
+/** A piece's hold; none: no handlers; null: its hold does nothing, not even its tap's job. */
+export function useHold(onHold: (() => void) | null | undefined) {
+  const [holding, setHolding] = useState(false);
+  const stop = useRef<(() => void) | null>(null);
+  useEffect(() => () => stop.current?.(), []);
+  if (onHold === undefined) return { holding: false, handlers: {} as HoldHandlers };
+  return { holding, handlers: holdHandlers(onHold, stop, setHolding) };
 }
