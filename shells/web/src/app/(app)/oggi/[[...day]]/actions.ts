@@ -35,7 +35,6 @@ import {
 } from "@lifeos/core/entries";
 import { logicalDay } from "@lifeos/core/engines/time";
 import { readEntryBand } from "@lifeos/core/day/hours";
-import { recomputeWeekTargets } from "@lifeos/core/energy";
 import {
   lineOnBrand,
   readFoodChoices,
@@ -532,15 +531,6 @@ export async function makeEstimate(
 export async function logNow(key: string): Promise<Picked> {
   const { clock } = await ownerClock();
   return logPick(key, logicalDay(new Date(), clock), null);
-}
-
-/** «Ricalcola»: this week's automatic targets made again (core/energy; a v1 check-in stays). */
-export async function recomputeTargets(): Promise<void> {
-  const owner = await requireOwner();
-  const db = await getDb();
-  const { clock } = await ownerClock();
-  await recomputeWeekTargets(db, owner, logicalDay(new Date(), clock), clock);
-  revalidatePath("/", "layout");
 }
 
 /** The dock he edits (PAT-99): his pins of «Al volo», in his order; what was kept comes back. */
