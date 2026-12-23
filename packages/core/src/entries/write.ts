@@ -10,7 +10,7 @@
  * (`status.ts`), the times (`times.ts`), the trash (`trash.ts`), the lines (`lines.ts`), one
  * value (`values.ts`) — re-exported here; the entry itself, whole, is here.
  */
-import { and, eq, inArray, isNull, ne } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { DEVICE } from "../band/said";
 import type { Db } from "../db/db";
@@ -18,10 +18,10 @@ import { entries, entryLines, entryLineValues, entryValues } from "../db/schema"
 import { ownedBy, type Owner } from "../identity/owner";
 import type { IsoDate } from "../engines/time";
 import { call, defineVerb } from "../verbs/door";
-import type { Change } from "../verbs/writer";
+import type { Change, Writer } from "../verbs/writer";
 import { NOTE_MAX, type CheckedEntry } from "./check";
 import { readTiming } from "../account/timing";
-import { deviceCount, putBeside } from "./beside";
+import { deviceField, putBeside, sameMinute } from "./beside";
 import { checkedEntry, time } from "./inputs";
 import { writeLines } from "./lines";
 import { stateAt, TIMING_DEFAULTS } from "./timing";
@@ -201,6 +201,28 @@ export async function setEntryNote(
   return call(db, owner, setEntryNoteVerb, { id, note });
 }
 
+/** A live row a device wrote, with its numbers. */
+async function deviceRow(w: Writer, live: SQL) {
+  const rows = await w.db
+    .select({
+      kind: entries.kind,
+      day: entries.day,
+      source: entries.source,
+      startAt: entries.startAt,
+      endAt: entries.endAt,
+      field: entryValues.field,
+      num: entryValues.num,
+    })
+    .from(entries)
+    .leftJoin(
+      entryValues,
+      and(eq(entryValues.entryId, entries.id), ownedBy(entryValues, w.owner)),
+    )
+    .where(and(ownedBy(entries, w.owner), live, eq(entries.source, DEVICE)));
+  const count = (field: string) => Number(rows.find((r) => r.field === field)?.num);
+  return rows[0] && { ...rows[0], count };
+}
+
 /**
  * Changes a live entry from its sheet or its composer, its state already judged by the time
  * (`updateEntry`): the entry's own columns; the values of `managed` fields only (a field the
@@ -218,30 +240,41 @@ export const updateEntryVerb = defineVerb({
     now: time.optional(),
   }),
   write: async (w, { id, e, managed: all, now }, given) => {
-    // a day a device counts keeps its count, its day and its hours: a count typed on its sheet
-    // is a reading beside it; the sheet's other values are the user's, on the row
-    const device = await deviceCount(w, id);
-    const managed = device ? all.filter((f) => f !== device.field) : all;
-    if (device && all.includes(device.field)) {
-      const typed = e.values.find((v) => v.field === device.field)?.num;
-      if (typed !== undefined && Number(typed) !== device.num)
-        await putBeside(w, device, Number(typed), now ?? new Date(), given);
+    const columns = {
+      day: e.day,
+      status: e.status,
+      startAt: e.startAt,
+      endAt: e.endAt,
+      note: e.note,
+      ...(e.itemId !== undefined ? { itemId: e.itemId } : {}),
+      ...(e.confidence !== undefined ? { confidence: e.confidence } : {}),
+    };
+    const live = and(eq(entries.id, id), isNull(entries.deletedAt))!;
+    let done = await w.change(entries, and(live, ne(entries.source, DEVICE))!, columns);
+    let managed = all;
+    if (done.length === 0) {
+      // none: gone, or a row a device wrote (`beside.ts`), read only here
+      const row = await deviceRow(w, live);
+      if (!row) return false;
+      const field = deviceField(row);
+      if (field) {
+        // its count, day and hours stay: a count typed on its sheet goes beside it; the sheet's
+        // other values are the user's, on the row
+        managed = all.filter((f) => f !== field);
+        const typed = e.values.find((v) => v.field === field)?.num;
+        if (all.includes(field) && typed != null && Number(typed) !== row.count(field))
+          await putBeside(w, { ...row, field }, Number(typed), now ?? new Date(), given);
+      }
+      const [startAt, endAt] = [
+        sameMinute(e.startAt, row.startAt),
+        sameMinute(e.endAt, row.endAt),
+      ];
+      done = await w.change(
+        entries,
+        live,
+        field ? { note: e.note } : { ...columns, startAt, endAt },
+      );
     }
-    const done = await w.change(
-      entries,
-      and(eq(entries.id, id), isNull(entries.deletedAt))!,
-      device
-        ? { note: e.note }
-        : {
-            day: e.day,
-            status: e.status,
-            startAt: e.startAt,
-            endAt: e.endAt,
-            note: e.note,
-            ...(e.itemId !== undefined ? { itemId: e.itemId } : {}),
-            ...(e.confidence !== undefined ? { confidence: e.confidence } : {}),
-          },
-    );
     if (done.length === 0) return false;
     if (managed.length > 0)
       await w.drop(

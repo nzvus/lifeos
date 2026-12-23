@@ -12,17 +12,21 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
 import { call, defineVerb } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
-import { deviceCount, putBeside } from "./beside";
+import { deviceField, putBeside } from "./beside";
 import { time } from "./inputs";
 
-/** A live entry's type, its row locked for the change that follows; undefined when not his. */
-export async function lockedKind(db: Db, owner: Owner, id: string) {
+/** A live entry's type, day and hand, its row locked for the change; undefined when not his. */
+async function lockedRow(db: Db, owner: Owner, id: string) {
   const [row] = await db
-    .select({ kind: entries.kind })
+    .select({ kind: entries.kind, day: entries.day, source: entries.source })
     .from(entries)
     .where(and(ownedBy(entries, owner), eq(entries.id, id), isNull(entries.deletedAt)))
     .for("update");
-  return row?.kind;
+  return row;
+}
+/** Its type alone. */
+export async function lockedKind(db: Db, owner: Owner, id: string) {
+  return (await lockedRow(db, owner, id))?.kind;
 }
 
 /**
@@ -36,6 +40,7 @@ export async function replaceNum(
   field: string,
   fits: (kind: string) => boolean,
   num: number | null,
+  beside?: Beside,
 ): Promise<string | null | undefined> {
   const was = await replaceValue(
     w,
@@ -43,9 +48,13 @@ export async function replaceNum(
     field,
     fits,
     num === null ? null : { num: String(num) },
+    beside,
   );
   return was === undefined ? undefined : (was?.num ?? null);
 }
+
+/** What is written in place of a count a device keeps; undefined: it is not taken away. */
+type Beside = ((day: string, kind: string) => Promise<void>) | undefined;
 
 /**
  * One value of a live entry replaced (null: removed) when its type `fits`, under a row lock:
@@ -57,16 +66,23 @@ async function replaceValue(
   field: string,
   fits: (kind: string) => boolean,
   set: { num: string } | { text: string } | { bool: boolean } | null,
+  beside?: Beside,
 ): Promise<
   { num: string | null; text: string | null; bool: boolean | null } | null | undefined
 > {
-  const kind = await lockedKind(w.db, w.owner, id);
-  if (!kind || !fits(kind)) return undefined;
+  const row = await lockedRow(w.db, w.owner, id);
+  if (!row || !fits(row.kind)) return undefined;
+  const device = deviceField(row) === field;
+  if (device && !beside) return undefined;
   const where = and(eq(entryValues.entryId, id), eq(entryValues.field, field))!;
   const [was] = await w.db
     .select({ num: entryValues.num, text: entryValues.text, bool: entryValues.bool })
     .from(entryValues)
     .where(and(ownedBy(entryValues, w.owner), where));
+  if (device && beside) {
+    await beside(row.day, row.kind);
+    return was ?? null;
+  }
   await w.drop(entryValues, where);
   if (set !== null) await w.add(entryValues, [{ entryId: id, field, ...set }]);
   return was ?? null;
@@ -111,14 +127,13 @@ export const setEntryNumVerb = defineVerb({
         (f.max !== undefined && value > f.max)
       );
     };
-    const device = await deviceCount(w, id, field);
-    if (device) {
-      // the device's own count is not taken away: its row goes to the bin, or a count beside it
-      if (value === null || !fits(device.kind)) return undefined;
-      await putBeside(w, device, value, now ?? new Date(), given);
-      return device.num;
-    }
-    const was = await replaceNum(w, id, field, fits, value);
+    // the device's own count is not taken away: its row goes to the bin, or a count beside it
+    const beside =
+      value === null
+        ? undefined
+        : (day: string, kind: string) =>
+            putBeside(w, { kind, day, field }, value, now ?? new Date(), given);
+    const was = await replaceNum(w, id, field, fits, value, beside);
     return was === undefined ? undefined : was === null ? null : Number(was);
   },
 });

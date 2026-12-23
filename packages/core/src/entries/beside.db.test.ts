@@ -16,7 +16,7 @@ import { ownerTables } from "../verbs/property";
 import { revert } from "../verbs/writer";
 import { setEntryNumVerb } from "./values";
 import { readingOf, setEntryNum, updateEntry } from "./index";
-import { setEntryTime } from "./times";
+import { setEntryEnd, setEntryTime } from "./times";
 
 let db: Db;
 let close: () => Promise<void>;
@@ -146,6 +146,91 @@ describe("a count corrected on the band's day (BD-40)", () => {
     expect(await readingOf(db, a, "steps", "2026-06-11", null)).toBeNull();
     expect(await stepsRows()).toHaveLength(1);
     expect(await today()).toBe(60);
+  });
+
+  it("a day with a typed no-hour count: the correction changes that count", async () => {
+    await putTo(12);
+    const [band] = await stepsRows();
+    await type(band!.id, 5000, "2026-06-14T09:00Z");
+    expect(await today()).toBe(5000);
+    await type(band!.id, 9000, "2026-06-11T12:00Z");
+    expect(await today()).toBe(9000);
+    expect(await stepsRows()).toHaveLength(2);
+    // fewer, with a larger reading typed at an hour: that count, and one now
+    await db
+      .insert(entries)
+      .values({
+        userId: a.id,
+        kind: "steps",
+        day: "2026-06-11",
+        status: "done",
+        startAt: new Date("2026-06-11T11:00Z"),
+      })
+      .returning({ id: entries.id })
+      .then(([e]) =>
+        db
+          .insert(entryValues)
+          .values({ userId: a.id, entryId: e!.id, field: "steps", num: "6500" }),
+      );
+    await type(band!.id, 4000, "2026-06-11T12:00Z");
+    expect(await today()).toBe(4000);
+  });
+
+  it("a day gone by with a larger reading typed at an hour: the correction still speaks", async () => {
+    await putTo(12);
+    const [band] = await stepsRows();
+    await type(band!.id, 500, "2026-06-11T10:00Z");
+    await putTo(20);
+    expect(await today()).toBeGreaterThan(500);
+    for (const n of [500, 400, 450, 900, 300]) {
+      await type(band!.id, n, "2026-06-14T09:00Z");
+      expect(await today()).toBe(n);
+    }
+    expect((await stepsRows()).length).toBeLessThanOrEqual(4);
+  });
+
+  it("a night's sheet saved for its quality alone leaves the hours the band's, to the second", async () => {
+    const bed = new Date("2026-06-10T21:00:41Z");
+    const facts = (wake: string, ended = 1) =>
+      bandFacts(
+        { ...none, nights: [night(bed.toISOString(), wake, { ended })] },
+        { owner: a.id, clock: ROME },
+      );
+    const put = (wake: string, ended = 1) =>
+      call(db, a, putBandVerb, {
+        facts: facts(wake, ended),
+        now: new Date("2026-06-11T12:00Z"),
+      });
+    await put("2026-06-11T03:59:17Z", 0);
+    const [row] = await db.select().from(entries);
+    // the sheet gives minutes
+    const e = {
+      kind: "sleep",
+      day: "2026-06-11" as const,
+      status: "done" as const,
+      startAt: new Date("2026-06-10T21:00Z"),
+      endAt: new Date("2026-06-11T03:59Z"),
+      note: "",
+      values: [{ field: "quality", num: "4" }],
+    };
+    expect(await updateEntry(db, a, row!.id, e, ["quality"])).toBe(true);
+    expect((await db.select().from(entries))[0]).toMatchObject({
+      startAt: bed,
+      endAt: new Date("2026-06-11T03:59:17Z"),
+    });
+    // the same minute typed on a tile moves nothing either
+    await setEntryEnd(db, a, row!.id, "start", 23 * 60, ROME);
+    await setEntryTime(db, a, row!.id, 23 * 60, ROME, new Date("2026-06-11T12:00Z"));
+    expect(await put("2026-06-11T05:00:09Z")).toMatchObject({ changed: 1, left: 0 });
+    // one end moved: the other keeps its seconds, and the night is the user's
+    const moved = { ...e, startAt: new Date("2026-06-10T21:20Z") };
+    moved.endAt = new Date("2026-06-11T05:00Z");
+    await updateEntry(db, a, row!.id, moved, ["quality"]);
+    expect((await db.select().from(entries))[0]).toMatchObject({
+      startAt: moved.startAt,
+      endAt: new Date("2026-06-11T05:00:09Z"),
+    });
+    expect(await put("2026-06-11T05:00:09Z")).toMatchObject({ changed: 0, left: 1 });
   });
 
   it("from its sheet too: the count goes beside, hours on feet stay on the row", async () => {
