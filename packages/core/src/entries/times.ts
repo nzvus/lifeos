@@ -12,6 +12,7 @@ import { instantAt, localParts, type DayClock, type IsoDate } from "../engines/t
 import { ownedBy, type Owner } from "../identity/owner";
 import { call, defineVerb } from "../verbs/door";
 import type { Change } from "../verbs/writer";
+import { deviceCount } from "./beside";
 import { dayClock, time } from "./inputs";
 import { stateAt, TIMING_DEFAULTS } from "./timing";
 
@@ -76,7 +77,8 @@ export const setEntryTimeVerb = defineVerb({
   write: async (w, { id, minute, clock, now }) => {
     if (minute !== null && !wallMinute(minute)) return undefined;
     const row = await timesOf(w.db, w.owner, id);
-    if (!row) return undefined;
+    // a day a device counts has no hour of its own (`beside.ts`)
+    if (!row || (await deviceCount(w, id))) return undefined;
     const day = row.day as IsoDate;
     // a wall time before the day's boundary is the night after (a DayMin past 1440)
     const dayMin =

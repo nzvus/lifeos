@@ -12,6 +12,8 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
 import { call, defineVerb } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
+import { deviceCount, putBeside } from "./beside";
+import { time } from "./inputs";
 
 /** A live entry's type, its row locked for the change that follows; undefined when not his. */
 export async function lockedKind(db: Db, owner: Owner, id: string) {
@@ -87,8 +89,14 @@ function fieldOf(kind: string, field: string) {
  */
 export const setEntryNumVerb = defineVerb({
   name: "setEntryNum",
-  input: z.object({ id: z.string(), field: z.string(), value: z.number().nullable() }),
-  write: async (w, { id, field, value }) => {
+  input: z.object({
+    id: z.string(),
+    field: z.string(),
+    value: z.number().nullable(),
+    /** When it was typed: a count a device keeps is corrected at that moment (`beside.ts`). */
+    now: time.optional(),
+  }),
+  write: async (w, { id, field, value, now }, given) => {
     const fits = (kind: string) => {
       const f = fieldOf(kind, field);
       if (!f || (f.type !== "integer" && f.type !== "number" && f.type !== "scale"))
@@ -103,6 +111,13 @@ export const setEntryNumVerb = defineVerb({
         (f.max !== undefined && value > f.max)
       );
     };
+    const device = await deviceCount(w, id, field);
+    if (device) {
+      // the device's own count is not taken away: its row goes to the bin, or a count beside it
+      if (value === null || !fits(device.kind)) return undefined;
+      await putBeside(w, device, value, now ?? new Date(), given);
+      return device.num;
+    }
     const was = await replaceNum(w, id, field, fits, value);
     return was === undefined ? undefined : was === null ? null : Number(was);
   },
@@ -119,7 +134,7 @@ export async function setEntryNum(
 ): Promise<number | null | undefined> {
   // not a number (NaN, ∞): nothing changes, as before the door (the verb refuses it)
   if (value !== null && !Number.isFinite(value)) return undefined;
-  return call(db, owner, setEntryNumVerb, { id, field, value }, into);
+  return call(db, owner, setEntryNumVerb, { id, field, value, now: new Date() }, into);
 }
 
 /**

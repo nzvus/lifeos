@@ -10,8 +10,9 @@
  * (`status.ts`), the times (`times.ts`), the trash (`trash.ts`), the lines (`lines.ts`), one
  * value (`values.ts`) — re-exported here; the entry itself, whole, is here.
  */
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne } from "drizzle-orm";
 import { z } from "zod";
+import { DEVICE } from "../band/said";
 import type { Db } from "../db/db";
 import { entries, entryLines, entryLineValues, entryValues } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
@@ -20,7 +21,8 @@ import { call, defineVerb } from "../verbs/door";
 import type { Change } from "../verbs/writer";
 import { NOTE_MAX, type CheckedEntry } from "./check";
 import { readTiming } from "../account/timing";
-import { checkedEntry } from "./inputs";
+import { deviceCount, putBeside } from "./beside";
+import { checkedEntry, time } from "./inputs";
 import { writeLines } from "./lines";
 import { stateAt, TIMING_DEFAULTS } from "./timing";
 
@@ -157,6 +159,8 @@ export async function readingOf(
         eq(entries.status, "done"),
         at ? eq(entries.startAt, at) : isNull(entries.startAt),
         isNull(entries.deletedAt),
+        // a device's day is not a reading of the user's: a typed count goes beside it (BD-40)
+        ne(entries.source, DEVICE),
       ),
     )
     .limit(1);
@@ -206,20 +210,37 @@ export async function setEntryNote(
  */
 export const updateEntryVerb = defineVerb({
   name: "updateEntry",
-  input: z.object({ id: z.string(), e: checkedEntry, managed: z.array(z.string()) }),
-  write: async (w, { id, e, managed }) => {
+  input: z.object({
+    id: z.string(),
+    e: checkedEntry,
+    managed: z.array(z.string()),
+    /** When it was typed (`beside.ts`). */
+    now: time.optional(),
+  }),
+  write: async (w, { id, e, managed: all, now }, given) => {
+    // a day a device counts keeps its count, its day and its hours: a count typed on its sheet
+    // is a reading beside it; the sheet's other values are the user's, on the row
+    const device = await deviceCount(w, id);
+    const managed = device ? all.filter((f) => f !== device.field) : all;
+    if (device && all.includes(device.field)) {
+      const typed = e.values.find((v) => v.field === device.field)?.num;
+      if (typed !== undefined && Number(typed) !== device.num)
+        await putBeside(w, device, Number(typed), now ?? new Date(), given);
+    }
     const done = await w.change(
       entries,
       and(eq(entries.id, id), isNull(entries.deletedAt))!,
-      {
-        day: e.day,
-        status: e.status,
-        startAt: e.startAt,
-        endAt: e.endAt,
-        note: e.note,
-        ...(e.itemId !== undefined ? { itemId: e.itemId } : {}),
-        ...(e.confidence !== undefined ? { confidence: e.confidence } : {}),
-      },
+      device
+        ? { note: e.note }
+        : {
+            day: e.day,
+            status: e.status,
+            startAt: e.startAt,
+            endAt: e.endAt,
+            note: e.note,
+            ...(e.itemId !== undefined ? { itemId: e.itemId } : {}),
+            ...(e.confidence !== undefined ? { confidence: e.confidence } : {}),
+          },
     );
     if (done.length === 0) return false;
     if (managed.length > 0)
@@ -261,5 +282,6 @@ export async function updateEntry(
     id,
     e: { ...e, status },
     managed: [...managed],
+    now: new Date(),
   });
 }

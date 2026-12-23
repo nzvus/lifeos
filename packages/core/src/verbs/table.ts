@@ -143,6 +143,8 @@ export const ON: Readonly<Record<string, On>> = {
   createExercise: { on: { types: ["exercise"] }, actions: ["log"] },
   saveExerciseSettings: { on: { types: ["exercise"] }, actions: ["change"] },
   setRoutineExercises: { on: { types: ["routine"] }, actions: ["change"] },
+  // the days and nights a device counted (W-233): the band's rows, written by the band alone
+  putBand: { on: { types: ["steps", "sleep", "vitals"] }, actions: ["log", "change"] },
   // the waits his phone timed (OBJ-87, DT-64; Q-552 (a))
   recordTimings: { on: { orca: "OBJ-87" }, actions: ["log"] },
 };
