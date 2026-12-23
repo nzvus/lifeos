@@ -106,11 +106,15 @@ export function composeDay(rows: DayRows, registry: KindRegistry): Day {
     if (v.text) drawing.set(v.itemId, { ...drawing.get(v.itemId), [v.field]: v.text });
   const live = new Set(rows.entries.map((e) => e.id));
 
-  // done → the planned entry it fulfils; the planned one leaves the day.
+  // done → the planned entry it fulfils; every planned one fulfilled leaves the day, two of one
+  // done too, as the read door has it (W-263).
   const fulfils = new Map<string, string>();
+  const folded = new Set<string>();
   for (const l of rows.links)
-    if (l.relation === "fulfils" && live.has(l.toId)) fulfils.set(l.fromId, l.toId);
-  const folded = new Set(fulfils.values());
+    if (l.relation === "fulfils" && live.has(l.toId)) {
+      fulfils.set(l.fromId, l.toId);
+      folded.add(l.toId);
+    }
 
   const toItem = (e: EntryRow): DayItem => {
     const kind = registry.get(e.kind);
