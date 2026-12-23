@@ -26,6 +26,7 @@ const act = (file, name, asked, call, more = {}) => ({
 const from = (page, args) => ({ from: page, args });
 const yes = (g) => g.value === true;
 const made = (g) => g.value !== null && !g.value?.refused;
+const said = (g) => g.value?.ok;
 
 const objects = [
   act(
@@ -396,16 +397,11 @@ const LINE = `select p.item_id as id, p.part_item_id as food, p.defaults, b.id a
   join catalog_items f on f.id = p.part_item_id and f.catalog = 'food' and f.deleted_at is null and f.archived_at is null
   left join lateral (select x.id from catalog_items x where x.parent_id = f.id and x.catalog = 'product' and x.deleted_at is null and x.archived_at is null order by x.id limit 1) b on true
   where p.defaults->>'preferredProduct' is null order by m.name, p.position`;
-/** A child made of a meal, so there is a stored link to change. */
-const child = async (c, i) => {
-  const parent = await c.one(MEAL, i);
-  await c.app.act(`${DIR}kin-actions.ts#kinAddChild`, MEALS, [parent.id]);
-  const kid = await c.one(
-    "select id from catalog_items where based_on_id = $1 order by created_at desc",
-    0,
-    [parent.id],
-  );
-  return { parent: parent.id, kid: kid.id };
+/** A meal put inside another, so there is a held line to change. */
+const holding = async (c, i) => {
+  const [meal, held] = [await c.one(MEAL, i), await c.one(MEAL, i + 1)];
+  await c.app.act(`${DIR}kin-actions.ts#heldAdd`, MEALS, [meal.id, held.id]);
+  return { meal: meal.id, held: held.id };
 };
 /** The pasti's lines whose food takes a prep: the app says which (`mealPreps`), asked once an app. */
 const takes = new WeakMap();
@@ -430,75 +426,35 @@ async function prepped(c, i) {
 const meals = [
   act(
     "kin-actions.ts",
-    "kinStep",
-    "a child's «× k» (/cibo/elenco?vista=pasti)",
-    (c, i, k) => from(MEALS, [k.kid, k.parent, 2 + i]),
-    { setup: child, ok: yes },
-  ),
-  act(
-    "kin-actions.ts",
-    "kinAddParent",
-    "a pasto added inside another (/cibo/elenco?vista=pasti)",
+    "heldAdd",
+    "a pasto put inside another (/cibo/elenco?vista=pasti)",
     async (c, i) =>
       from(MEALS, [(await c.one(MEAL, i)).id, (await c.one(MEAL, i + 1)).id]),
-    { ok: yes },
+    { ok: said },
   ),
   act(
     "kin-actions.ts",
-    "kinAddChild",
-    "a child of a pasto (/cibo/elenco?vista=pasti)",
-    async (c, i) => from(MEALS, [(await c.one(MEAL, i)).id]),
-    { ok: (g) => !!g.value },
+    "heldSet",
+    "a held pasto's «× k» (/cibo/elenco?vista=pasti)",
+    (c, i, k) => from(MEALS, [k.meal, k.held, 2 + i]),
+    { setup: holding, ok: said },
   ),
   act(
     "kin-actions.ts",
-    "kinDetach",
-    "a parent let go (/cibo/elenco?vista=pasti)",
-    (c, i, k) => from(MEALS, [k.kid, k.parent]),
-    { setup: child, ok: yes },
+    "heldSet",
+    "a held pasto swiped out (/cibo/elenco?vista=pasti)",
+    (c, i, k) => from(MEALS, [k.meal, k.held, null]),
+    { setup: holding, ok: said },
   ),
   act(
     "kin-actions.ts",
-    "kinLinkNear",
-    "the parent offered, linked (/cibo/elenco?vista=pasti)",
-    (c, i, k) => from(MEALS, [k.kid, k.parent]),
-    {
-      // a pasto whose foods are about another's × 2 (5 % apart: over the 2 % found by itself, under
-      // the 10 % of `NEAR`), with one more: what the offer is made for
-      setup: async (c, i) => {
-        const parent = await c.one(MEAL, 1);
-        const parts = await c.q(
-          "select part_item_id as id, quantity, defaults->>'preferredProduct' as brand from catalog_parts where item_id = $1 order by position",
-          [parent.id],
-        );
-        const extra = await c.one(
-          live(
-            "food",
-            `${OWN} and i.id not in (select part_item_id from catalog_parts where item_id = '${parent.id}')`,
-          ),
-          i,
-        );
-        const lines = [
-          ...parts.map((p, n) => ({
-            key: p.brand ? `${p.id}:${p.brand}` : p.id,
-            quantity: String(Math.round(Number(p.quantity) * (n ? 2 : 2.1))),
-          })),
-          { key: extra.id, quantity: "5" },
-        ];
-        await c.app.act(`${DIR}recipe-actions.ts#createSaved`, "/cibo/pasto/nuovo", [
-          null,
-          { ...NEW, lines: [] },
-          formData({ recipeName: "Misura " + i, lines: JSON.stringify(lines) }),
-        ]);
-        const kid = await c.one(
-          "select id from catalog_items where catalog = 'recipe' and name = $1",
-          0,
-          ["Misura " + i],
-        );
-        return { parent: parent.id, kid: kid.id };
-      },
-      ok: yes,
+    "wayAdd",
+    "a new ricetta of a pasto (/cibo/elenco?vista=pasti)",
+    async (c, i) => {
+      const { id } = await c.one(MEAL, i);
+      return from(MEALS, [id, "Misura " + i, id]);
     },
+    { ok: said },
   ),
   act(
     "kin-actions.ts",
@@ -545,6 +501,13 @@ const meals = [
     "lineFoods",
     "the foods a line can take (/cibo/elenco?vista=pasti)",
     () => from(MEALS, []),
+    { reads: true, ok: (g) => g.value?.cibi?.length > 0 },
+  ),
+  act(
+    "line-foods.ts",
+    "lineFoods",
+    "the foods and pasti a pasto's line can take (/cibo/elenco?vista=pasti)",
+    () => from(MEALS, [true]),
     { reads: true, ok: (g) => g.value?.cibi?.length > 0 },
   ),
   act(
