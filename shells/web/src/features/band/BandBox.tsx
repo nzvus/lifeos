@@ -8,6 +8,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { ActionRow, F, InfoTile, ThingBox } from "@lifeos/kit";
 import type { BandHand } from "@lifeos/app/device/band";
 import type { BandKind } from "@lifeos/core/band";
+import { VITALS_SHOWN } from "@lifeos/core/band/shown";
 import { localParts } from "@lifeos/core/engines/time";
 import { band as W } from "@/i18n/band";
 import { inDay } from "./door";
@@ -131,7 +132,8 @@ export function tilesOf(
             "vitals",
             fields[vital.field]!,
             F.num(vital.n, W.units[vital.field]),
-            "vitals",
+            // its row is on no screen yet: no door to it
+            VITALS_SHOWN ? "vitals" : undefined,
           ),
         ]
       : []),

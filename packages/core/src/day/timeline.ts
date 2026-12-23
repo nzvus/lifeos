@@ -26,6 +26,7 @@ import {
 } from "../engines/time";
 import { clockMin, type DayMin } from "../engines/planning";
 import { pairSides, type RepSet } from "../engines/training/sides";
+import { unseen } from "../band/shown";
 import { subcategoryOf, type Family, type Kind, type KindRegistry } from "../kinds";
 import type { DayRows, EntryRow, MoneyRow, SetRow } from "./read";
 
@@ -172,9 +173,11 @@ export function composeDay(rows: DayRows, registry: KindRegistry): Day {
     };
   };
 
-  const byCreation = [...rows.entries].sort(
-    (a, b) => a.createdAt.getTime() - b.createdAt.getTime() || a.id.localeCompare(b.id),
-  );
+  const byCreation = rows.entries
+    .filter((e) => !unseen(e.kind))
+    .sort(
+      (a, b) => a.createdAt.getTime() - b.createdAt.getTime() || a.id.localeCompare(b.id),
+    );
   const items = new Map(
     byCreation.filter((e) => !folded.has(e.id)).map((e) => [e.id, toItem(e)]),
   );

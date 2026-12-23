@@ -14,6 +14,7 @@ import { call } from "@lifeos/core/verbs/door";
 
 const state = vi.hoisted(() => ({
   shown: false,
+  vitals: false,
   db: null as unknown,
   owner: null as unknown,
   memo: new Map<unknown, unknown>(),
@@ -38,6 +39,16 @@ vi.mock("@/features/band/writes", () => ({
     return state.shown;
   },
 }));
+
+vi.mock("@lifeos/core/band/shown", async (orig) => {
+  const real = await orig<typeof import("@lifeos/core/band/shown")>();
+  return {
+    get VITALS_SHOWN() {
+      return state.vitals;
+    },
+    unseen: (kind: string) => !state.vitals && real.unseen(kind),
+  };
+});
 
 const NOW = new Date("2026-06-13T10:00Z");
 /** The band's whole day, one with its body's numbers alone, one it wrote nothing of. */
@@ -144,6 +155,8 @@ const find = (n: unknown, name: string): Node | null => {
 type Mode = { db: Db; owner: Owner; close: () => Promise<void>; reads: () => number };
 let off: Mode;
 let on: Mode;
+/** As it goes live: the rows and the address, the body's day written and on no screen. */
+let live: Mode;
 /** Its own database for each: a kept piece is remembered by its database (`kept.ts`). */
 async function mode(shown: boolean): Promise<Mode> {
   let n = 0;
@@ -163,16 +176,18 @@ beforeAll(async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: NOW });
   off = await mode(false);
   on = await mode(true);
+  live = await mode(true);
 });
 afterAll(async () => {
   vi.useRealTimers();
   await off?.close();
   await on?.close();
+  await live?.close();
 });
 
 /** Oggi on a day, the second visit's (the first writes the week's targets). */
 async function page(m: Mode, date: string, query: Record<string, string> = {}) {
-  Object.assign(state, { shown: m === on, db: m.db, owner: m.owner });
+  Object.assign(state, { shown: m !== off, vitals: m === on, db: m.db, owner: m.owner });
   const { DayPage } = await import("./day-page");
   const open = () => {
     state.memo.clear();
@@ -211,13 +226,29 @@ describe("Oggi and the band's look (BAND_SHOWN; BD-40, BD-44, Q-660 (a))", () =>
     const { view, text } = await page(off, BAND);
     expect(rowsOf(view, "rows").map((r) => r.type)).toEqual(["sleep"]);
     const said = rowsOf(view, "untimed").map((r) => [r.type, r.value]);
-    expect(said.sort()).toEqual([
-      ["steps", "1.200"],
-      ["vitals", ""],
-    ]);
+    expect(said).toEqual([["steps", "1.200"]]);
     for (const r of [...rowsOf(view, "rows"), ...rowsOf(view, "untimed")])
       expect(r).not.toHaveProperty("band");
     expect((await page(off, BAND, { apri: "steps" })).text).toBe(text);
+  });
+
+  it("live, the hours and the phases are there and the body's day is on no row, whatever asks for it", async () => {
+    const [a, b] = [await page(off, BAND), await page(live, BAND)];
+    expect(rowsOf(b.view, "rows").map((r) => [r.type, "band" in r])).toEqual([
+      ["sleep", true],
+    ]);
+    expect(rowsOf(b.view, "untimed").map((r) => [r.type, "band" in r])).toEqual([
+      ["steps", true],
+    ]);
+    expect(b.reads).toBe(a.reads);
+    expect(b.text).not.toMatch(/vitals|hrRest|spo2|Parametri vitali/);
+    // the hours and the phases alone cost the page less than a KB
+    expect(b.text.length - a.text.length).toBeLessThan(1000);
+    expect((await page(live, BAND, { apri: "vitals" })).text).toBe(b.text);
+    const steps = (await page(live, BAND, { apri: "steps" })).view;
+    expect(steps.props!["opens"]).toBe(rowsOf(steps, "untimed")[0]!.id);
+    // a day that holds only its body's numbers reads as a day with nothing
+    expect((await page(live, BODY)).text).not.toMatch(/vitals|hrRest/);
   });
 
   it("on, the hours and the phases come in the rows' own value: no read more", async () => {
@@ -231,8 +262,6 @@ describe("Oggi and the band's look (BAND_SHOWN; BD-40, BD-44, Q-660 (a))", () =>
     });
     const [steps] = rowsOf(b.view, "untimed");
     expect(steps!.band).toMatchObject({ of: "steps", from: 1781143200 });
-    // the facts cost the page less than a KB
-    expect(b.text.length - a.text.length).toBeLessThan(1000);
   });
 
   it("on, the body's day right after the night: the pulse, its line, the others as tiles", async () => {

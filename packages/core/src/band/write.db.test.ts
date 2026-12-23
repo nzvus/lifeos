@@ -72,6 +72,10 @@ describe("putBand (W-233)", () => {
     const nightRow = e.find((x) => x.kind === "sleep")!;
     await setEntryNum(db, a, nightRow.id, "quality", 4);
     expect((await rowsOf(a)).length + (await valuesOf(a)).length).toBeLessThanOrEqual(14);
+    // each other sleep of the day, 2 more (the bound: 14 + 2 for each)
+    const nap = night("2026-06-11T13:00Z", "2026-06-11T13:40Z");
+    await put(a, factsOf(a, { ...fullDay, nights: [...fullDay.nights, nap] }));
+    expect((await rowsOf(a)).length + (await valuesOf(a)).length).toBe(14 + 2);
     // steps whose minutes are lost are in the day's count, with no row more
     expect(v.find((x) => x.field === "steps")!.num).toMatch(/^2500(\.0+)?$/);
   });

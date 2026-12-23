@@ -22,7 +22,7 @@ import type {
 } from "@lifeos/kit";
 import { boxPlan, instrumentOf, ENTRY, type Instrument } from "@lifeos/core/engines/view";
 import { kindRegistry, typeOf } from "@lifeos/core/kinds";
-import { BAND_SHOWN } from "@/features/band/writes";
+import { VITALS_SHOWN } from "@lifeos/core/band/shown";
 import { common } from "@/i18n/common";
 
 /** A door's data (the kit's `PlanSlot` without its key and label). */
@@ -173,7 +173,7 @@ export const GROWN_SLOT: Record<string, string> = {
  * the band's look; it has no ORCA row until that look is approved.
  */
 export function deviceHead(type: string) {
-  const t = BAND_SHOWN ? typeOf(type) : undefined;
+  const t = VITALS_SHOWN ? typeOf(type) : undefined;
   return t && "fields" in t
     ? t.fields.find((f) => f.internal && f.question === "trend")
     : undefined;
