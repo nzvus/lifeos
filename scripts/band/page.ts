@@ -1,275 +1,164 @@
 /**
- * scripts/band/page.ts — the dry run's page (W-233): one picture a day, the band's facts beside
- * what he typed, which of the two the app would read, and what is left out with its reason.
+ * scripts/band/page.ts — the dry run's page (W-233): each day the band knows, what the app reads
+ * of it today and what it would read after, in the user's language, with the reason in one line.
  * A page to judge the data, not a proposal of a look: no screen of the app is drawn here.
  */
-import { stepsRead, type Fact, type NightRead } from "../../packages/core/src/band";
-import { instantAt, localParts } from "../../packages/core/src/engines/time";
-import type { DayClock } from "../../packages/core/src/engines/time";
+import { type Fact, type Hours, nightIn, sealOf } from "../../packages/core/src/band";
+import { localParts } from "../../packages/core/src/engines/time";
+import { FIELDS, NAMES } from "../../shells/web/src/features/day/words";
 
-export type Typed = {
-  id: string;
-  kind: string;
-  source: string;
+type Read = { steps: number | null; night: { bed: Date; wake: Date } | null };
+export type DayRead = {
   day: string;
-  start: Date | null;
-  end: Date | null;
-  values: Record<string, number>;
-};
-type Span = {
-  id: string;
-  source: string;
-  day: string;
-  start: Date;
-  end: Date;
-  values: Record<string, number>;
+  before: Read;
+  after: Read;
+  /** The counts the user typed that day. */
+  typed: { at: Date | null; steps: number }[];
+  band: {
+    steps: number | null;
+    hours: Hours | null;
+    night: Fact | null;
+    vitals: Record<string, number>;
+  };
+  nightFrom: "band" | "typed";
+  differ: boolean;
+  /** The day was not over when the file was made. */
+  open: boolean;
 };
 export type Dry = {
-  days: string[];
-  facts: Fact[];
-  typed: Typed[];
-  nights: NightRead<Span>[];
-  clock: DayClock;
-  /** When his export was made: what he typed later is not on the page. */
+  days: DayRead[];
+  timeZone: string;
+  /** When the export was made: what was typed later is not on the page. */
   exported: Date;
-  /** The band's minutes, oldest first (seconds). */
-  minutes: { at: number; steps: number }[];
+  bandTo: Date;
+  /** The days the band does not know: how many read as before, of how many. */
+  same: number;
+  old: number;
 };
 
-const VITALS: [string, string, string][] = [
-  ["hrRest", "Battito a riposo", ""],
-  ["hrMean", "Battito medio", ""],
-  ["hrMin", "Battito minimo", ""],
-  ["hrMax", "Battito massimo", ""],
-  ["stressMean", "Stress (1–100)", ""],
-  ["spo2Mean", "Ossigeno nel sangue", " %"],
+const VITALS: [string, string][] = [
+  ["hrRest", ""],
+  ["hrMean", ""],
+  ["hrMin", ""],
+  ["hrMax", ""],
+  ["stressMean", ""],
+  ["spo2Mean", " %"],
 ];
-const STAGES: [string, string, string][] = [
-  ["deepMin", "profondo", "#5b6ee0"],
-  ["lightMin", "leggero", "#8ea0ff"],
-  ["remMin", "REM", "#c79bff"],
-  ["awakeMin", "sveglio", "#ffb86b"],
-];
-/** What the file has and lifeos would not take. */
-const LEFT: [string, string][] = [
-  [
-    "Breathing",
-    "the rates look right, but their times are spread at a guess (some fall after you were up). One night is too little to trust. Look again after a week.",
-  ],
-  [
-    "The time of each heart beat",
-    "a good base for heart rate variability one day, one number a night. Less than half of the night is clean enough, and it is thousands of rows. They stay in the band’s file, nothing is lost.",
-  ],
-  [
-    "Heart rate, stress and oxygen, minute by minute",
-    "1.440 rows a day to say what six numbers say. The heart rate during a sessione can be read from the file later.",
-  ],
-  [
-    "The order of the sleep stages",
-    "the minutes of each stage are taken; when each one came needs a picture of its own first.",
-  ],
-  [
-    "Calories and distance",
-    "the app learns what you spend from food and weight, and that is more exact than a wrist.",
-  ],
-  ["Standing", "its unit is not known, and «In piedi oggi» is another thing."],
-  ["Vitality", "Xiaomi’s own score, with no public rule behind it."],
-  [
-    "Training load, recovery, workouts",
-    "empty: they fill only when you start a workout on the band.",
-  ],
-  ["Battery", "about the band, not about you."],
-];
-
 const n = (x: number) => Math.round(x).toLocaleString("it-IT", { useGrouping: "always" });
 const hm = (min: number) =>
-  `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")}`;
-const FROM_H = -4;
-const HOURS = 32;
+  min >= 60
+    ? `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")}`
+    : `${min} min`;
 
 export function page(d: Dry): string {
-  const at = (day: string, h: number) =>
-    instantAt(day, h * 60, { ...d.clock, boundaryMin: 0 }).getTime();
-  const clockOf = (x: Date) => {
-    const m = localParts(x, d.clock.timeZone).minute;
+  const clock = (x: Date) => {
+    const m = localParts(x, d.timeZone).minute;
     return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
   };
-  const title = (day: string) =>
-    new Date(day + "T12:00Z").toLocaleDateString("en-GB", {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-    });
-
-  const first = d.minutes[0]!.at * 1000;
-  /** The day's count at a minute: the next reading, less the steps made after that minute. */
-  const countAt = (placed: Fact[], t: Date) => {
-    const next = placed.find((f) => f.startAt! >= t);
-    if (!next) return placed.at(-1)?.values["steps"] ?? null;
-    const [a, b] = [t.getTime() / 1000, next.startAt!.getTime() / 1000];
-    const after = d.minutes.filter((m) => m.at > a && m.at <= b);
-    return next.values["steps"]! - after.reduce((x, m) => x + m.steps, 0);
-  };
-
-  const section = (day: string) => {
-    const x = (t: Date) =>
-      Math.min(
-        100,
-        Math.max(0, ((t.getTime() - at(day, FROM_H)) / (HOURS * 36e5)) * 100),
-      );
-    const own = d.facts.filter((f) => f.day === day);
-    const steps = own.filter((f) => "steps" in f.values);
-    const placed = steps.filter((f) => f.startAt);
-    const his = d.typed.filter((t) => t.day === day && t.values["steps"] !== undefined);
-    const total = Math.max(0, ...steps.map((f) => f.values["steps"]!));
-    const top = Math.max(1, total, ...his.map((t) => t.values["steps"]!)) * 1.12;
-    const y = (v: number) => 100 - (v / top) * 100;
-    const pts = placed.map((f) => [x(f.startAt!), y(f.values["steps"]!)] as const);
-    const stairs = pts.map(([a, b], i) => (i ? `H${a}V${b}` : `M${a} ${b}`)).join("");
-    const bars = pts
-      .map(([a, b]) => `<i class="dot band" style="left:${a}%;top:${b}%"></i>`)
-      .join("");
-    const rings = his
-      .filter((t) => t.start)
-      .map((t) => {
-        const v = t.values["steps"]!;
-        return `<i class="dot typed" style="left:${x(t.start!)}%;top:${y(v)}%"></i>`;
-      })
-      .join("");
-    const ticks = Array.from({ length: HOURS / 4 + 1 }, (_, i) => {
-      const h = (FROM_H + i * 4 + 24) % 24;
-      return `<span style="left:${(i * 400) / HOURS}%">${String(h).padStart(2, "0")}</span>`;
-    }).join("");
-
-    const nights = d.nights.filter((k) => k.read.some((s) => s.day === day));
-    const bar = (s: Span, read: boolean) => {
-      const band = s.source === "device";
-      const [a, b] = [x(s.start), x(s.end)];
-      return `<i class="night ${band ? "band" : "typed"}${read ? "" : " kept"}" style="left:${a}%;width:${b - a}%"></i>`;
-    };
-    const nightBars = nights
-      .map(
-        (k) =>
-          k.read.map((s) => bar(s, true)).join("") +
-          k.kept.map((s) => bar(s, false)).join(""),
-      )
-      .join("");
-
-    const both = [
-      ...his.map((t) => ({ source: t.source })),
-      ...steps.map(() => ({ source: "device" })),
-    ];
-    const reads = stepsRead(both)[0]?.source === "device" ? "the band’s" : "yours";
-    const lastTyped = [...his].sort((a, b) => +(a.start ?? 0) - +(b.start ?? 0)).at(-1);
-    const then = lastTyped?.start ? countAt(placed, lastTyped.start) : null;
-    const gap = then === null ? null : lastTyped!.values["steps"]! - then;
-    const late = placed.length > 0 && first >= at(day, 4) && first < at(day, 24);
-    const stepsText = steps.length
-      ? `<p><b>Passi</b> ${steps.length} ${steps.length === 1 ? "reading" : "readings"} from the band, <b class="b">${n(total)}</b> for the day. ${
-          lastTyped
-            ? `You typed ${his.length === 1 ? "once" : his.length + " times"}, last <b class="t">${n(lastTyped.values["steps"]!)}</b>${lastTyped.start ? " at " + clockOf(lastTyped.start) : ""}${
-                gap === null
-                  ? ""
-                  : `; the band had ${n(then!)} by then (${gap === 0 ? "the same" : n(Math.abs(gap)) + (gap > 0 ? " fewer" : " more")})`
-              }.`
-            : "Nothing typed that this page knows of."
-        } The app would read <b>${reads}</b>${his.length ? "; yours stay, not read" : ""}.${
-          late
-            ? ` The phone first read the band at ${clockOf(new Date(first))}: the steps before are in the day’s total, their hour is not known, so the picture starts there.`
-            : ""
-        }</p>`
-      : `<p><b>Passi</b> nothing to write yet: the app’s day starts at 04:00 and the file ends before. ${his.length ? "The app reads yours." : ""}</p>`;
-
-    const sleepText = nights.length
-      ? nights
-          .map((k) => {
-            const s = k.read[0]!;
-            const last = k.read.at(-1)!;
-            const o = k.kept[0];
-            const parts = STAGES.filter(([f]) => s.values[f] !== undefined);
-            const sum = parts.reduce((a, [f]) => a + s.values[f]!, 0);
-            const who = k.from === "band" ? "the band’s" : "yours";
-            return `<p><b>Sonno</b> ${clockOf(s.start)} to ${clockOf(last.end)}, ${hm(Math.round((+last.end - +s.start) / 60000))} in bed. ${
-              o
-                ? `${k.from === "band" ? "You typed" : "The band says"} ${clockOf(o.start)} to ${clockOf(k.kept.at(-1)!.end)}.`
-                : k.from === "band"
-                  ? "No typed night that this page knows of."
-                  : "The band has no night here."
-            } The app would read <b>${who}</b>${k.differ ? " and say that the two differ" : ""}.</p>${
-              sum
-                ? `<div class="stages">${parts
-                    .filter(([f]) => s.values[f]! > 0)
-                    .map(
-                      ([f, , c]) => `<i style="flex:${s.values[f]};background:${c}"></i>`,
-                    )
-                    .join("")}</div><ul class="key">${parts
-                    .map(
-                      ([f, w, c]) =>
-                        `<li><i style="background:${c}"></i>${w} ${s.values[f]! >= 60 ? hm(s.values[f]!) : s.values[f] + " min"}</li>`,
-                    )
-                    .join("")}</ul>`
-                : ""
-            }`;
-          })
-          .join("")
-      : `<p><b>Sonno</b> no night of the band’s ends on this day in the file.</p>`;
-
-    const v = own.find((f) => "hrMean" in f.values || "hrRest" in f.values);
-    const body = v
-      ? `<p><b>One row for the body’s day</b>, new: you never typed these, so there is nothing to compare.${v.whole ? "" : " <b>The day had just begun</b> when the file was made: later readings would replace these numbers."}</p><ul class="tiles">${VITALS.filter(
-          ([f]) => v.values[f] !== undefined,
-        )
-          .map(([f, w, u]) => `<li><b>${n(v.values[f]!)}${u}</b>${w}</li>`)
-          .join("")}</ul>`
-      : "";
-
-    const drawn = steps.length + his.length + nights.length > 0;
-    const picture = `<div class="pic"><div class="plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${
-      pts.length
-        ? `<path class="fill" d="${stairs}H${pts.at(-1)![0]}V100H${pts[0]![0]}Z"/><path class="line" d="${stairs}"/>`
-        : ""
-    }</svg>${bars}${rings}${total ? `<em style="left:${pts.at(-1)?.[0] ?? 100}%;top:${y(total)}%">${n(total)}</em>` : ""}</div>
-<div class="nights">${nightBars}</div><div class="axis">${ticks}</div></div>`;
-    return `<section><h2>${title(day)}</h2>
-${drawn ? picture : ""}
-${stepsText}${sleepText}${body}</section>`;
-  };
-
   const stamp = (x: Date) =>
-    x.toLocaleString("en-GB", {
-      timeZone: d.clock.timeZone,
+    x.toLocaleString("it-IT", {
+      timeZone: d.timeZone,
       day: "numeric",
       month: "long",
       hour: "2-digit",
       minute: "2-digit",
     });
-  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The band, a dry run</title><style>${CSS}</style>
-<main><h1>What the band would write in lifeos</h1>
-<p>A try on a copy. <b>Nothing was written in the app.</b> The band’s file goes to ${stamp(new Date(d.minutes.at(-1)!.at * 1000))}; what you typed is known to ${stamp(d.exported)}, so anything you typed later is missing here.</p>
-<ul class="key"><li><i class="k band"></i>the band: Passi so far, Sonno below</li><li><i class="k typed"></i>typed by you</li></ul>
-<p class="soft">Each picture runs from 20:00 the evening before to 04:00 the night after. The app’s day turns at 04:00, so steps made at 01:00 belong to the evening before.</p>
+  const title = (day: string) =>
+    new Date(day + "T12:00Z").toLocaleDateString("it-IT", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    });
+  const span = (x: { bed: Date; wake: Date } | null) =>
+    x
+      ? `${clock(x.bed)} – ${clock(x.wake)}<small>${hm(Math.round((+x.wake - +x.bed) / 60_000))}</small>`
+      : "niente";
+  const row = (what: string, was: string, now: string, why: string) =>
+    `<div class="row${was === now ? " same" : ""}"><h3>${what}</h3><p><span>prima</span><b>${was}</b></p><p><span>dopo</span><b>${now}</b></p><em>${why}</em></div>`;
+
+  const steps = (x: DayRead) => {
+    const [was, now] = [x.before.steps, x.after.steps];
+    if (x.band.steps === null && was === null) return "";
+    const total = x.typed.find((t) => t.at === null);
+    const last = [...x.typed].sort((a, b) => +(a.at ?? 0) - +(b.at ?? 0)).at(-1);
+    const why =
+      x.band.steps === null
+        ? "Il braccialetto non ha passi di questo giorno: resta il tuo numero."
+        : total
+          ? `Hai scritto un totale senza ora: vale il tuo. Il braccialetto dice ${n(x.band.steps)}.`
+          : last
+            ? `Alle ${clock(last.at!)} hai scritto ${n(last.steps)}: da lì in poi si aggiungono i passi del braccialetto, che da solo ne conta ${n(x.band.steps)}.`
+            : "Li ha contati il braccialetto: qui non avevi scritto niente.";
+    const lost = x.band.hours?.lost
+      ? ` Di ${n(x.band.hours.lost.steps)} non si sa l’ora: sono solo nel totale.`
+      : "";
+    const say = (v: number | null) => (v === null ? "niente" : n(v));
+    return row(NAMES["steps"] ?? "Passi", say(was), say(now), why + lost);
+  };
+  const sleep = (x: DayRead) => {
+    if (!x.band.night && !x.before.night) return "";
+    const b = x.band.night;
+    const said = b && { bed: b.startAt!, wake: b.endAt! };
+    const both = b && x.before.night;
+    const why = !b
+      ? "Il braccialetto non ha questa notte: resta la tua."
+      : !both
+        ? "L’ha vista il braccialetto: qui non avevi scritto niente."
+        : x.nightFrom === "band"
+          ? "I tuoi orari sono entro mezz’ora: valgono quelli del braccialetto. La tua «Qualità» resta."
+          : x.differ
+            ? `Vale la tua. Il braccialetto dice ${clock(said!.bed)} – ${clock(said!.wake)}: più di mezz’ora di differenza, scegli tu quale tenere.`
+            : "Vale la tua.";
+    const minutes = b ? nightIn(sealOf(b)) : {};
+    const list = (["deepMin", "lightMin", "remMin", "awakeMin"] as const).flatMap((k) =>
+      minutes[k] === undefined ? [] : [`${FIELDS[k]} ${hm(minutes[k])}`],
+    );
+    return row(
+      NAMES["sleep"] ?? "Sonno",
+      span(x.before.night),
+      span(x.after.night),
+      why + (list.length ? ` Il braccialetto ha segnato: ${list.join(", ")}.` : ""),
+    );
+  };
+  const vitals = (x: DayRead) => {
+    const own = VITALS.filter(([k]) => x.band.vitals[k] !== undefined);
+    if (own.length === 0) return "";
+    const list = own.map(
+      ([k, unit]) => `<li><b>${n(x.band.vitals[k]!)}${unit}</b>${label(k)}</li>`,
+    );
+    return `<div class="row"><h3>${NAMES["vitals"]}</h3><em>Nuovi: per ora non si vedono in nessuna pagina.</em><ul>${list.join("")}</ul></div>`;
+  };
+  /** «medio» alone says nothing outside its group: the pulse's three get its word. */
+  const label = (k: string) =>
+    k.startsWith("hr") && k !== "hrRest" ? `Battito ${FIELDS[k]}` : FIELDS[k];
+
+  const section = (x: DayRead) =>
+    `<section><h2>${title(x.day)}</h2>${
+      x.open
+        ? "<p class=soft>Il giorno non era finito quando il file è stato fatto: i numeri crescono con le letture dopo.</p>"
+        : ""
+    }${steps(x)}${sleep(x)}${vitals(x)}</section>`;
+
+  return `<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Il braccialetto, prova su una copia</title><style>${CSS}</style>
+<main><h1>Cosa cambierebbe con i dati del braccialetto</h1>
+<p>È una prova su una copia. <b>Nell’app non è stato scritto niente.</b></p>
+<p class="soft">Dati del braccialetto fino al ${stamp(d.bandTo)}. Copia dei tuoi dati del ${stamp(d.exported)}: quello che hai scritto dopo qui manca.</p>
 ${d.days.map(section).join("\n")}
-<section><h2>Which one the app would read</h2>
-<p><b>Passi</b> A day with the band’s readings reads the band’s. What you typed stays, not read.</p>
-<p><b>Sonno</b> Bed and wake both within 30 minutes of yours: the band’s times, your «Qualità». Further apart: yours, and the app says that the two differ until you delete one. A night you typed is never changed or removed. A night of the band’s that you delete does not come back.</p></section>
-<section><h2>Left out, and why</h2><p>Say so if you want one of these.</p><dl>${LEFT.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl></section></main></html>
+<section><h2>Tutti gli altri giorni</h2><p>Si leggono come prima: ${n(d.same)} su ${n(d.old)}.</p></section>
+<section><h2>Le regole</h2><ul class="rules">
+<li><b>${NAMES["steps"] ?? "Passi"}</b> Se correggi il numero, vale il tuo da quel momento e il braccialetto va avanti da lì. Se correggi un giorno passato, il tuo è il totale.</li>
+<li><b>${NAMES["sleep"] ?? "Sonno"}</b> Se i due orari sono entro mezz’ora dai tuoi, valgono quelli del braccialetto. Se no vale la tua notte.</li>
+<li><b>Sempre</b> Quello che scrivi tu non viene mai cambiato né tolto. Una notte del braccialetto che cancelli non torna.</li></ul></section></main></html>
 `;
 }
 
-const CSS = `:root{color-scheme:dark;--g:#12141a;--p:#1b1e27;--i:#e9ebf2;--s:#a3a9b8;--b:#4fd1b5;--t:#ffb86b}
+const CSS = `:root{color-scheme:dark;--g:#12141a;--p:#1b1e27;--i:#e9ebf2;--s:#a3a9b8;--b:#4fd1b5}
 *{box-sizing:border-box}body{margin:0;background:var(--g);color:var(--i);font:16px/1.5 system-ui,sans-serif}
-main{max-width:760px;margin:auto;padding:20px 14px 48px}h1{font-size:24px;line-height:1.2;margin:0 0 12px}h2{font-size:19px;margin:0 0 12px}
-p{margin:0 0 10px}.soft,dd{color:var(--s)}section{background:var(--p);border-radius:14px;padding:16px 14px;margin:16px 0}
-.pic{margin:0 0 14px}.plot{position:relative;height:150px;border-bottom:1px solid #343947}.plot svg{position:absolute;inset:0;width:100%;height:100%}
-.fill{fill:var(--b);opacity:.16}.line{fill:none;stroke:var(--b);stroke-width:2;vector-effect:non-scaling-stroke}
-.dot{position:absolute;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:var(--b)}
-.dot.typed{width:13px;height:13px;margin:-6.5px;background:none;border:2.5px solid var(--t)}
-.plot em{position:absolute;transform:translate(-100%,-125%);font-style:normal;font-weight:600;color:var(--b)}
-.nights{position:relative;height:26px;margin-top:6px}.night{position:absolute;top:2px;height:12px;border-radius:6px;background:#8ea0ff}
-.night.typed{top:16px;height:8px;background:none;border:2px solid var(--t)}.night.typed:not(.kept){background:var(--t)}.night.band.kept{opacity:.45}
-.axis{position:relative;height:18px;font-size:12px;color:var(--s)}.axis span{position:absolute;transform:translateX(-50%)}.axis span:first-child{transform:none}.axis span:last-child{transform:translateX(-100%)}
-.b{color:var(--b)}.t{color:var(--t)}.stages{display:flex;gap:2px;height:14px;border-radius:7px;overflow:hidden;margin:0 0 8px}
-ul{list-style:none;padding:0;margin:0 0 12px}.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--s)}.key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
-.k.band{background:var(--b)}.k.typed{border:2.5px solid var(--t);border-radius:50%!important}
-.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0}.tiles li{background:#252936;border-radius:10px;padding:10px 12px;font-size:14px;color:var(--s)}.tiles b{display:block;font-size:20px;color:var(--i)}
-@media(min-width:600px){.tiles{grid-template-columns:repeat(3,1fr)}}dt{font-weight:600}dd{margin:0 0 10px}`;
+main{max-width:640px;margin:auto;padding:20px 14px 48px}h1{font-size:24px;line-height:1.2;margin:0 0 12px}h2{font-size:19px;margin:0 0 10px}h2::first-letter{text-transform:uppercase}
+p{margin:0 0 10px}.soft{color:var(--s)}section{background:var(--p);border-radius:14px;padding:16px 14px;margin:16px 0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;padding:12px 0;border-top:1px solid #343947}.row h3{grid-column:1/-1;font-size:16px;margin:0}
+.row p{margin:0}.row span{display:block;font-size:13px;color:var(--s)}.row p b{font-size:20px;line-height:1.3}.row small{display:block;font-size:14px;font-weight:400;color:var(--s)}
+.row p:nth-of-type(2) b{color:var(--b)}.row.same p:nth-of-type(2) b{color:inherit}.row em{grid-column:1/-1;font-style:normal;font-size:15px;color:var(--s);margin-top:4px}
+ul{list-style:none;padding:0;margin:8px 0 0;grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+li{background:#252936;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--s)}li b{display:block;font-size:19px;color:var(--i)}
+.rules{display:block}.rules li{background:none;padding:0 0 10px;font-size:15px}.rules li b{font-size:15px}`;
