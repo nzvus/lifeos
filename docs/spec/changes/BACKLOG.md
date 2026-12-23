@@ -127,7 +127,7 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
   **Left:** send-changed’s 7b now: the medians of the 1.140 timings in the export of 22 Dec, into the floors’ rows; Neon’s share of the month read once by the user; then each step of the local app measures its rows again with `scripts/floors/run.mjs`. **Measured 22 Dec (W-185):** 159 of 159 rows, 1 at the bound, 1 his choice, 157 open, the next cut in each row; on this PC with no network, so not yet Neon’s ms. From W-184: a session’s cost is fleet’s P-080.
 
 - **W-250** *(22 Dec, from the floors' run, not his words; session 5 «Velocità e telefono»; joins W-183, W-185, DT-63)* What the measuring found, no fix built.
-  **Left:** (1) when a route opens the database before any page has, pages lose what the server keeps: a sessione 1 → 18 statements, a note 8 → 71 (214 → 406 ms). `scopes` and `handles` (`core/db/client.ts`) are one a bundle, the database one a process; put them where the database is. Not seen on Vercel. (2) 11 saves that move to another page send 701–774 KB: the call names only the lists of the page it leaves; with the landing page’s lists too, 9 fall to 25–194 KB. (3) small: an export goes out uncompressed from `next start` (Vercel not seen); `recomputeTargets` has no caller; `revertChange` writes row by row, 89 to 269 statements an undo.
+  **Left:** `recomputeTargets` deleted with its rows (`floors.py --sync`, `condense.py --save`); the core verb `recomputeWeekTargets` is then only the tests'. finishGym 563 KB and removeGym 522 KB: the score apart from the add's piece (`day-page.tsx`, after A2). An export goes out uncompressed: cause not found.
 
 - **W-252** *(23 Dec, seen while mending W-246, not the user's words; joins W-201, session 1)* On a copy of the data 4 parts of live recipes name as «preferred» a marca (2) or a confezione (2) that is deleted: older merges left them.
   **Left:** which four, read on the newest export, and what each line shows today; if it is wrong, a script the user runs (their data).
@@ -312,6 +312,9 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 
 
 ## Done
+
+- **W-250** (1), (2) and the undo of (3) (to Done 23 Dec) *(its rest stays open under the same id)*
+  **Done 23 Dec, d9fce0d7, d53e2818, 1849fd94:** what is known of a database is one a process: with a route first a sessione 18 → 1 statements, a note 70 → 7. Five old forms are moved to, not loaded: 9 saves 725–774 → 25–170 KB; changes task 6d («an old page stays a page load»), decided by Claude because their save lands on a current page. «Annulla» writes a statement a table: a pasto's 133 → 27; equal to the old path on 150 random lists. Not seen: Vercel, the phone. Undo: `git revert` of each.
 
 - **W-246** (to Done 23 Dec) *(22 Dec, from the floors' run, not his words; session 1, the Elenco; joins `core/catalog/merge.ts`)* **Merging two foods fails with an error** when both hold a child of the same name and one of the two is archived (`catalog_items_live_name_uq`; up to 43 of 7.260 pairs on a copy of his data).
   **Done 23 Dec, 28c9121c:** archived children are joined too, the live one stays, names compared as the database does; a saved pasto's confezione follows the merge as its marca did. On a copy of the data 43 of the 703 pairs sharing a marca failed, 0 after; 4.703 of 7.260 pairs counted, 0 fail; an undo puts every row back. Not seen: the key in the app. Undo: `git revert 28c9121c`.
