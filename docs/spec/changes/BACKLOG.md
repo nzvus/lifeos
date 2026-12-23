@@ -14,6 +14,12 @@ file when «Needs you» passes 30 (Q-307 (a)).
 
 ## Needs you
 
+- **Q-662** *(23 Dec; W-264, Q-660 (a), VIS-60 (the time rail), VIS-111, PAT-108. **Rests on:** `~/Projects/LIFEOS/review/2026-12-23/band-rows/index.html`: made-up values, drawn from the look you chose; at 360 the open rows are 654 px high (Passi), 634 (Parametri vitali), 730 (Sonno), your phone shows 705)* **Passi, Sonno and Parametri vitali, opened, in the new look: are they built like this, and where do they stand on the day?** They are the first rows of Oggi in that look.
+  - (a) **recommended:** yes, beside today’s time rail (`rail.png`): narrower, the day’s hours stay where you read them. Passi and Parametri vitali of the band have no hour of their own: Passi stays at the day’s end, full width; the vitals stand right after Sonno.
+  - (b) yes, at full width, the rail gone and the hour in the shut row (`tap.png`). Price: the whole of Oggi changes with them.
+  - (c) no: say what is wrong, on which picture.
+  **Answer:** a, b or c.
+
 ## Ready, in order
 
 Three lanes side by side, one job after the other in each; `REFRAME.md` (22 Dec) says each item's files,
@@ -23,11 +29,6 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 11 Andamento, goals · 12 usability · 13 process.
 
 ### Lane A · The app on the device
-
-- **W-264** *(the user’s 23 Dec, about 20:10, through fleet’s master; verbatim, whole; session 6, the day: joins W-233, Q-660, BD-44, PAT-108)* «Ma quelle vecchie del sonno passi e altro? Se tocchi le chip si espandono nei grafici di andamenti e movimenti e altro?»
-  **Decided 23 Dec (a), the user’s «Yc»:** a tap on a chip of the Smartband row (Passi, Sonno, Battito) opens that thing’s row in Oggi, on the chip’s day, already open: one home per graph. The opened rows gain what the band brings: Passi, movement hour by hour above the 7 · 30 · 90 days; Sonno, its totals in deep, light, REM and awake, never an invented order in the night; Parametri vitali, Q-660 (a). A day with no band data shows what it shows today.
-  **Built 23 Dec, off:** the hours and the phases for an open row (`core/band/opened.ts`, `entry.band`, drawn by nothing yet), the row «Parametri vitali» after the night, `/oggi/<day>?apri=steps|sleep|vitals`, the Smartband tiles as links to it. Chosen by Claude: hours that do not add up to the count shown are not drawn; a typed night’s minutes with no phase are `unsaid`; with no night the vitals stand in «Senza orario»; no resting pulse: «—»; where the typed and the band’s nights differ, the typed one opens, with no phases. Counted on three made-up days: a day with no band data is the same, byte for byte; one with all three costs no read more, one with the vitals alone 1 (21 to 22). Undo: `git revert` of its merge.
-  **Left:** (1) the user looks at the pictures in look 8 before any code of the look; (2) then the look, the ORCA rows of OBJ-89 with `BOX_PLAN.vitals` (`deviceHead`’s fallback goes), the vitals’ fill (the pulse over its 28 days’ highest is nearly always full), `DayView.tsx` and `EntryRow.tsx` split first (797 of 800 lines), an `href` in the kit’s `Fact`; (3) `BAND_SHOWN` goes on with `BAND_WRITES`, or the link opens nothing.
 
 - **W-237** *(his 22 Dec, fleet's master chat; his words whole under W-233; session 5 «Velocità e telefono»; joins the path's steps 6, 7, 10 and 11, ADR-0069, BD-44)* «il prima possibile, deve essere una vera e propria app in locale che posso installare sia sul PC che sul telefono, ovunque»
   **Read as (Claude):** lifeos installed on the phone and on the PC, from one code, its data on the device; and sooner than the path's order says, if that can be done. A study first: what steps 6, 7, 10 and 11 already decide, what is missing, the shortest order to a first installable one.
@@ -162,6 +163,12 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
   **Left:** the 45 under 3 opened one by one, large text apart; the mend goes with the new look’s colours, and a check in the kit photos holds it.
 
 ## Later
+
+- **W-264** *(the user’s 23 Dec, about 20:10, through fleet’s master; verbatim, whole; session 6, the day: joins W-233, Q-660, BD-44, PAT-108)* «Ma quelle vecchie del sonno passi e altro? Se tocchi le chip si espandono nei grafici di andamenti e movimenti e altro?»
+  **Decided 23 Dec (a), the user’s «Yc»:** a tap on a chip of the Smartband row (Passi, Sonno, Battito) opens that thing’s row in Oggi, on the chip’s day, already open: one home per graph. The opened rows gain what the band brings: Passi, movement hour by hour above the 7 · 30 · 90 days; Sonno, its totals in deep, light, REM and awake, never an invented order in the night; Parametri vitali, Q-660 (a). A day with no band data shows what it shows today.
+  **Built 23 Dec, off:** the hours and the phases for an open row (`core/band/opened.ts`, `entry.band`, drawn by nothing yet), the row «Parametri vitali» after the night, `/oggi/<day>?apri=steps|sleep|vitals`, the Smartband tiles as links to it. Chosen by Claude: hours that do not add up to the count shown are not drawn; a typed night’s minutes with no phase are `unsaid`; with no night the vitals stand in «Senza orario»; no resting pulse: «—»; where the typed and the band’s nights differ, the typed one opens, with no phases. Counted on three made-up days: a day with no band data is the same, byte for byte; one with all three costs no read more, one with the vitals alone 1 (21 to 22). Undo: `git revert` of its merge. Drawn in look 8, `LIFEOS/review/2026-12-23/band-rows/` (`NOTES.md` for the build), one critic’s pass, 8 faults mended. Left weak: Sonno is 25 px over the phone’s height; the vitals beside the rail are not drawn.
+  **Waits on:** Q-662, no code of the look before it.
+  **Left:** (1) the look, the ORCA rows of OBJ-89 with `BOX_PLAN.vitals` (`deviceHead`’s fallback goes), the vitals’ fill (the pulse over its 28 days’ highest is nearly always full), `DayView.tsx` and `EntryRow.tsx` split first (797 of 800 lines), an `href` in the kit’s `Fact`; (2) `BAND_SHOWN` goes on with `BAND_WRITES`, or the link opens nothing.
 
 - **W-263** *(23 Dec, 17:36, fleet’s master chat, on the photo `band-row/read-off-360.png`; the user’s words, whole; a pattern, the whole app; joins VIS-111, W-233, W-169)* «Dalla foto dello smartband vedo test non in tile, e cose non conformi, dovresti saperlo ormai»
   **Done 23 Dec** (#670): VIS-111 is measured on every page, full, at 320 and 360 (`e2e/layout.spec.ts`), red on that row before it was rebuilt (`band-row/check-before.txt`); the rows are Q-661.
