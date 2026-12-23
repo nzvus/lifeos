@@ -71,6 +71,7 @@ const pages = [
       gone: true,
     },
   ),
+  page("/prova-banda", "/prova-banda, the trial of W-233", "/prova-banda"),
   page("/sign-in", "/sign-in, signed out", "/sign-in", { anon: true }),
   page("/sign-up", "/sign-up, signed out", "/sign-up", { anon: true }),
 ];
