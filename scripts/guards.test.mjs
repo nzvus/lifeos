@@ -667,6 +667,26 @@ describe("two vitest runs at once (the 20 Dec freeze: 29 workers, load 159)", ()
     expect(of(64)).toBe("--maxWorkers=7");
   });
 
+  it("the hook's tests stand in the one lane of the heavy runs (23 Dec, out of memory)", () => {
+    const home = tmp();
+    const lock = path.join(home, ".cache/lifeos-heavy.lock");
+    const ask = `import sys; sys.path.insert(0, 'scripts/hooks'); import guard\ntry:\n  guard.lane(0); print('free')\nexcept guard.LaneBusy: print('busy')`;
+    const opts = { cwd: ROOT, encoding: "utf8", env: { ...process.env, HOME: home } };
+    const lane = () => spawnSync("python3", ["-c", ask], opts).stdout.trim();
+    expect(lane()).toBe("free");
+    // while another run holds it: flock runs the question with the lock taken
+    expect(spawnSync("flock", [lock, "python3", "-c", ask], opts).stdout.trim()).toBe(
+      "busy",
+    );
+    expect(lane()).toBe("free");
+    const heavy = fs.readFileSync(path.join(ROOT, "scripts/heavy.sh"), "utf8");
+    expect(heavy).toContain("$HOME/.cache/lifeos-heavy.lock");
+    const text = fs.readFileSync(path.join(ROOT, "scripts/hooks/guard.py"), "utf8");
+    expect(text.indexOf("held = lane()")).toBeLessThan(
+      text.indexOf('run(["npx", "--no-install", "vitest"'),
+    );
+  });
+
   it("a command past its timeout is killed with its children (the 26-minute orphan)", () => {
     const tag = `guard-orphan-${process.pid}`;
     const probe = spawnSync(
@@ -692,5 +712,44 @@ describe("two vitest runs at once (the 20 Dec freeze: 29 workers, load 159)", ()
       { cwd: ROOT, encoding: "utf8" },
     );
     expect(probe.stdout.trim()).toBe("True False");
+  });
+});
+
+describe("a run's folders in /tmp, which is memory (W-259: 2.600 left in two days)", () => {
+  const runs = (base) =>
+    fs.readdirSync(base).filter((f) => f.startsWith("lifeos-tests-"));
+  const child = (base, then) => {
+    const env = { ...process.env, TMPDIR: base };
+    delete env.LIFEOS_TEST_TMP;
+    const code = `import { ownTmp } from "./scripts/test-tmp.ts"; import fs from "node:fs"; import os from "node:os"; import path from "node:path"; ownTmp(); fs.mkdtempSync(path.join(os.tmpdir(), "left-")); ${then}`;
+    return spawnSync("node", ["--input-type=module", "-e", code], {
+      cwd: ROOT,
+      env,
+      encoding: "utf8",
+    });
+  };
+
+  it("this run's tests, and vitest itself, work inside the run's own folder", () => {
+    expect(path.basename(os.tmpdir())).toMatch(/^lifeos-tests-\d+-/);
+    expect(
+      fs.readFileSync(path.join(ROOT, "packages/kit/vitest.config.ts"), "utf8"),
+    ).toContain('from "../../vitest.config"');
+  });
+
+  it("what a run leaves goes when it ends, also on a failure", () => {
+    const base = tmp();
+    expect(child(base, "").status).toBe(0);
+    expect(child(base, "throw new Error('red')").status).toBe(1);
+    expect(fs.readdirSync(base)).toEqual([]);
+  });
+
+  it("a killed run's folder goes with the next run; a living run's stays", () => {
+    const base = tmp();
+    child(base, "process.kill(process.pid, 'SIGKILL')");
+    expect(runs(base)).toHaveLength(1);
+    const living = path.join(base, `lifeos-tests-${process.pid}-x`);
+    fs.mkdirSync(living);
+    child(base, "");
+    expect(fs.readdirSync(base)).toEqual([path.basename(living)]);
   });
 });

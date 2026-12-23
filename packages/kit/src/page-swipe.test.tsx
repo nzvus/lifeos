@@ -1,15 +1,16 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { PAGE_SWIPE_PX, PageSwipe, pageSwipeTo } from "./PageSwipe";
+import { PageSwipe } from "./PageSwipe";
+import { DRAG, slideTo } from "./swipe-axis";
 
 describe("PageSwipe (PAT-54; his §267 (e): from one day to the next anywhere on the page)", () => {
   it("a long sideways drag leads left to the next, right to the one before", () => {
-    expect(pageSwipeTo(-PAGE_SWIPE_PX - 1, 4)).toBe("next");
-    expect(pageSwipeTo(PAGE_SWIPE_PX + 1, -4)).toBe("prev");
+    expect(slideTo(-DRAG - 1, 4)).toBe("next");
+    expect(slideTo(DRAG + 1, -4)).toBe("prev");
   });
   it("a short one, or a scroll, leads nowhere", () => {
-    expect(pageSwipeTo(-40, 0)).toBeNull();
-    expect(pageSwipeTo(-90, 120)).toBeNull();
+    expect(slideTo(-40, 0)).toBeNull();
+    expect(slideTo(-90, 120)).toBeNull();
   });
   it("nothing at rest; dragged, the day it leads to slides in, lit at the end", () => {
     const rest = renderToStaticMarkup(

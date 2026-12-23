@@ -81,7 +81,7 @@ export {
   type EnergyData,
   type EnergyMeal,
 } from "./energy";
-export { PageSwipe, pageSwipeTo, PAGE_SWIPE_PX } from "./PageSwipe";
+export { PageSwipe } from "./PageSwipe";
 export { type BoxDetails } from "./meal-doors";
 export { PageHeader } from "./PageHeader";
 export { NavBar, AreaFilter, AREAS, PLACES, type Area, type Place } from "./NavBar";
