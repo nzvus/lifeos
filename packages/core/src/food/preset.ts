@@ -8,7 +8,7 @@
 import type { Db } from "../db/db";
 import type { IsoDate } from "../engines/time";
 import type { Owner } from "../identity/owner";
-import type { Part } from "../catalog/family";
+import { lineAsShown } from "../catalog/offered";
 import { readFoodChoices } from "./catalog";
 import { prepsFood } from "./choices";
 import { ownLines, setRecipeParts } from "./recipes";
@@ -34,11 +34,7 @@ export async function setRecipeFoodPreps(
   const own = await ownLines(db, owner, id, key);
   if (!own) return false;
   const { mine, food, product } = own;
-  const brandOf = (p: Part) =>
-    (p.defaults["preferredProduct"] as string | undefined) ?? null;
-  const at = mine.findIndex(
-    (p) => p.partItemId === food && brandOf(p) === (product ?? null),
-  );
+  const at = await lineAsShown(db, owner, mine, food, product ?? null);
   if (at < 0) return false;
   const choices = await readFoodChoices(db, owner, today);
   const foodChoice = choices.find((x) => x.key === food);
