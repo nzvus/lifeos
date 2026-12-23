@@ -1,6 +1,13 @@
 /** core/band/test-band.ts — made-up rows of a band, for this folder's tests only (the repo is public). */
 import type { DayClock } from "../engines/time";
-import { bandFacts, type BandNight, type BandRows, type Fact } from ".";
+import {
+  bandFacts,
+  sealOf,
+  stepsRead,
+  type BandNight,
+  type BandRows,
+  type Fact,
+} from ".";
 
 export const ROME: DayClock = { timeZone: "Europe/Rome", boundaryMin: 240 };
 export const ctx = { owner: "someone", clock: ROME };
@@ -50,7 +57,14 @@ export const night = (
 });
 export const read = (more: Partial<BandRows>, clock = ROME) =>
   bandFacts({ ...none, ...more }, { ...ctx, clock });
+/** The readings a day of the band's gives its readers (`which.ts`), no typed one there. */
 export const steps = (facts: Fact[]) =>
-  facts
-    .filter((f) => "steps" in f.values)
-    .map((f) => [f.day, f.startAt?.toISOString().slice(11, 16) ?? null, f.values.steps]);
+  stepsRead(
+    facts
+      .filter((f) => "steps" in f.values)
+      .map((f) => ({ day: f.day, at: null, steps: f.values["steps"]!, band: sealOf(f) })),
+  ).flatMap((r) =>
+    r.steps === null
+      ? []
+      : [[r.day, (r.at as Date | null)?.toISOString().slice(11, 16) ?? null, r.steps]],
+  );

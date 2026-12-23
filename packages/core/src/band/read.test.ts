@@ -1,20 +1,62 @@
 // W-233, BD-44: the band's rows read into facts. Every row here is made up: the repo is public.
 import { describe, expect, it } from "vitest";
 import { seeded } from "../verbs/property";
-import { bandMissing, BAND_TABLES, bandFacts, type BandRows } from ".";
+import { bandMissing, BAND_TABLES, bandFacts, knownTo, sealOf, type BandRows } from ".";
 import { factId } from "./id";
 import { ctx, day, minutes, night, none, read, sec, steps } from "./test-band";
 
-describe("steps by the hour (BD-40)", () => {
-  it("one reading an hour that moved, the count so far, at its last minute that moved", () => {
+describe("a day's steps, one fact with its hours, and the readings it gives (BD-40)", () => {
+  it("one fact a day: the count, each hour's steps, an hour not heard of null, up to when", () => {
+    const m = minutes("2026-06-10T04:00Z", "2026-06-10T09:20Z", {
+      "2026-06-10T06:05Z": 30,
+      "2026-06-10T09:10Z": 5,
+    });
+    const facts = read({ minutes: m });
+    expect(facts).toHaveLength(1);
+    expect(facts[0]).toMatchObject({
+      kind: "steps",
+      day: "2026-06-10",
+      startAt: null,
+      endAt: null,
+      values: { steps: 35 },
+      more: {
+        from: sec("2026-06-10T02:00Z"),
+        to: sec("2026-06-10T09:20Z"),
+        hours: [null, null, 0, 0, 30, 0, 0, 5],
+      },
+      whole: false,
+    });
+    expect(knownTo(sealOf(facts[0]!))).toEqual(new Date("2026-06-10T09:20Z"));
+    // a day with no step is no fact
+    expect(read({ minutes: minutes("2026-06-10T04:00Z", "2026-06-10T09:20Z") })).toEqual(
+      [],
+    );
+  });
+
+  it("a day of a clock change has its 25 or 23 hours", () => {
+    const lengths = (from: string, to: string, at: string) =>
+      read({ minutes: minutes(from, to, { [at]: 1 }) }).map(
+        (f) => "hours" in f.more && [f.day, f.more.hours.length, f.whole],
+      );
+    expect(
+      lengths("2026-10-24T02:00Z", "2026-10-25T03:00Z", "2026-10-25T01:10Z"),
+    ).toEqual([["2026-10-24", 25, true]]);
+    expect(
+      lengths("2026-03-28T03:00Z", "2026-03-29T02:00Z", "2026-03-28T09:00Z"),
+    ).toEqual([["2026-03-28", 23, true]]);
+  });
+
+  it("a reading at the end of an hour that moved or comes before one that did, and at the last known", () => {
     const m = minutes("2026-06-10T04:00Z", "2026-06-10T10:00Z", {
       "2026-06-10T06:05Z": 30,
       "2026-06-10T06:40Z": 20,
       "2026-06-10T09:10Z": 5,
     });
     expect(steps(read({ minutes: m }))).toEqual([
-      ["2026-06-10", "06:40", 50],
-      ["2026-06-10", "09:10", 55],
+      ["2026-06-10", "06:00", 0],
+      ["2026-06-10", "07:00", 50],
+      ["2026-06-10", "09:00", 50],
+      ["2026-06-10", "10:00", 55],
     ]);
   });
 
@@ -25,9 +67,12 @@ describe("steps by the hour (BD-40)", () => {
       "2026-01-11T04:00Z": 7,
     });
     expect(steps(read({ minutes: m }))).toEqual([
-      ["2026-01-10", "20:30", 100],
-      ["2026-01-10", "00:30", 110],
-      ["2026-01-11", "04:00", 7],
+      ["2026-01-10", "21:00", 100],
+      ["2026-01-10", "00:00", 100],
+      ["2026-01-10", "01:00", 110],
+      ["2026-01-10", "03:00", 110],
+      ["2026-01-11", "04:00", 0],
+      ["2026-01-11", "05:00", 7],
     ]);
   });
 
@@ -40,11 +85,14 @@ describe("steps by the hour (BD-40)", () => {
       }),
     });
     expect(steps(oct)).toEqual([
-      ["2026-10-24", "00:10", 1],
-      ["2026-10-24", "01:10", 3],
-      ["2026-10-25", "03:10", 4],
+      ["2026-10-24", "00:00", 0],
+      ["2026-10-24", "01:00", 1],
+      ["2026-10-24", "02:00", 3],
+      ["2026-10-24", "03:00", 3],
+      ["2026-10-25", "04:00", 4],
+      ["2026-10-25", "06:00", 4],
     ]);
-    expect(new Set(oct.map((f) => f.id)).size).toBe(3);
+    expect(new Set(oct.map((f) => f.id)).size).toBe(2);
     const march = read({
       minutes: minutes("2026-03-28T23:00Z", "2026-03-29T23:00Z", {
         "2026-03-29T00:59Z": 1,
@@ -55,9 +103,11 @@ describe("steps by the hour (BD-40)", () => {
       days: [day("2026-03-28T23:00Z", 7)],
     });
     expect(steps(march)).toEqual([
-      ["2026-03-28", "00:59", 1],
-      ["2026-03-28", "01:00", 3],
-      ["2026-03-29", "02:00", 4],
+      ["2026-03-28", "00:00", 0],
+      ["2026-03-28", "01:00", 1],
+      ["2026-03-28", "02:00", 3],
+      ["2026-03-29", "03:00", 4],
+      ["2026-03-29", "23:00", 4],
     ]);
   });
 
@@ -67,7 +117,11 @@ describe("steps by the hour (BD-40)", () => {
       "2026-06-10T04:31Z": 2,
     });
     const kolkata = { timeZone: "Asia/Kolkata", boundaryMin: 0 };
-    expect(steps(read({ minutes: m }, kolkata))).toHaveLength(2);
+    expect(steps(read({ minutes: m }, kolkata))).toEqual([
+      ["2026-06-10", "04:30", 1],
+      ["2026-06-10", "05:30", 3],
+      ["2026-06-10", "07:00", 3],
+    ]);
   });
 
   describe("steps the summary has and the minutes have not", () => {
@@ -79,14 +133,18 @@ describe("steps by the hour (BD-40)", () => {
 
     it("lost before the first minute: the readings after count them", () => {
       expect(steps(read({ minutes: late, days: [said] }))).toEqual([
-        ["2026-06-10", "14:10", 1000],
+        ["2026-06-10", "14:00", 960],
+        ["2026-06-10", "15:00", 1000],
+        ["2026-06-10", "02:00", 1000],
       ]);
     });
 
     it("the day still runs: nothing is added", () => {
       const now = late.filter((m) => m.at < sec("2026-06-10T18:00Z"));
       expect(steps(read({ minutes: now, days: [said] }))).toEqual([
-        ["2026-06-10", "14:10", 40],
+        ["2026-06-10", "14:00", 0],
+        ["2026-06-10", "15:00", 40],
+        ["2026-06-10", "18:00", 40],
       ]);
     });
 
@@ -96,7 +154,8 @@ describe("steps by the hour (BD-40)", () => {
         ...minutes("2026-06-11T06:00Z", "2026-06-11T07:00Z"),
       ];
       expect(steps(read({ minutes: m, days: [said] }))).toEqual([
-        ["2026-06-10", "08:00", 40],
+        ["2026-06-10", "08:00", 0],
+        ["2026-06-10", "09:00", 40],
         ["2026-06-10", null, 1000],
       ]);
     });
@@ -111,8 +170,11 @@ describe("steps by the hour (BD-40)", () => {
         return h !== "10T08" && h !== "10T15";
       });
       expect(steps(read({ minutes: m, days: [said] }))).toEqual([
-        ["2026-06-10", "06:00", 1],
-        ["2026-06-10", "18:00", 1000],
+        ["2026-06-10", "06:00", 0],
+        ["2026-06-10", "07:00", 1],
+        ["2026-06-10", "18:00", 996],
+        ["2026-06-10", "19:00", 1000],
+        ["2026-06-10", "02:00", 1000],
       ]);
     });
 
@@ -161,12 +223,17 @@ describe("steps by the hour (BD-40)", () => {
       }, 0);
       const sum = list.reduce((a, m) => a + m.steps, 0);
       expect([...total.values()].reduce((a, n) => a + n, 0)).toBe(sum + lost);
-      // a count never goes down inside a day
+      for (const f of facts)
+        if (f.kind === "steps" && "hours" in f.more)
+          expect(
+            f.more.hours.reduce<number>((a, n) => a + (n ?? 0), f.more.lost?.steps ?? 0),
+          ).toBe(f.values["steps"]);
+      // one fact a day, and its readings never go down and end at its count
+      expect(facts.filter((f) => f.kind === "steps")).toHaveLength(total.size);
       for (const d of total.keys()) {
-        const own = facts
-          .filter((f) => f.day === d && f.startAt)
-          .map((f) => f.values.steps!);
+        const own = steps(facts.filter((f) => f.day === d)).map((x) => Number(x[2]));
         expect(own).toEqual([...own].sort((a, b) => a - b));
+        expect(own.at(-1)).toBe(total.get(d));
       }
     }
   });
@@ -178,7 +245,8 @@ describe("the night and the day", () => {
     expect(f).toMatchObject({
       day: "2026-06-11",
       whole: true,
-      values: { awakeMin: 5, deepMin: 60, lightMin: 200, remMin: 90 },
+      values: {},
+      more: { minutes: { awakeMin: 5, deepMin: 60, lightMin: 200, remMin: 90 } },
     });
     // a wake at 01:00 is that date's, though his day has not turned
     const [short] = read({ nights: [night("2026-06-10T21:00Z", "2026-06-10T23:00Z")] });

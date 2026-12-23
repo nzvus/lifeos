@@ -1,26 +1,24 @@
 /**
  * core/band/plan.ts — what a reading of the band changes in what is stored (W-233, BD-44). Pure:
- * the facts and the stored rows in, the writes out; whoever writes them is another's job.
+ * the facts and the stored rows in, the writes out; `write.ts` writes them.
  *
  * - A row that is not the band's own (`source` other than «device») is never in the answer.
- * - A fact read again is `same`; one the band has since completed (an hour, a night cut by an
- *   early sync) changes its own row; a night keeps its first id even when its start moves.
- * - A row of the band he changed or put in the bin is his: left as it is. It is told by the
- *   print of what the band had said, kept beside the values (`SEAL`, a value with no field of
- *   the registry, as `plannedStart`).
+ * - A fact read again is `same`; one the band has since completed (the day's later hours, a
+ *   night cut by an early sync) changes its own row (MOD-11: a device's row is its device's
+ *   until the day is closed); a night keeps its first id even when its start moves.
+ * - A row of the band the user changed or put in the bin is theirs: left as it is. It is told by
+ *   the print of what the band had said, kept in the row's one text value (`said.ts`). A value
+ *   the band never says (a night's «Qualità») is no change of what it said.
  * - An older file (a copy come back late) never undoes a newer one: `older`.
- * A row emptied from the bin after 30 days is not remembered: whoever writes offers the facts of
- * fewer days than that, but for the first reading.
+ * A row emptied from the bin after 30 days is not remembered: `write.ts` takes the facts of
+ * fewer days than that.
  */
 import type { BandKind, Fact } from "./read";
 import { BAND_FIELDS } from "./read";
 import { printOf } from "./id";
+import { DEVICE, DEVICE_CONFIDENCE, SEAL, saidIn, type More, type Said } from "./said";
 
-/** The value that holds the print of what the band said. */
-export const SEAL = "bandRead";
-export const DEVICE = "device";
-
-/** An entry as the plan reads it: its row, its numbers by field, its seal. */
+/** An entry as the plan reads it: its row, its numbers by field, its text. */
 export type StoredEntry = {
   id: string;
   kind: string;
@@ -30,6 +28,7 @@ export type StoredEntry = {
   endAt: Date | null;
   deleted: boolean;
   values: Record<string, number>;
+  /** The value `SEAL` as stored. */
   seal: string | null;
 };
 
@@ -43,20 +42,37 @@ export type BandPlan = {
   bin: string[];
 };
 
-type Said = Pick<Fact, "day" | "startAt" | "endAt"> & { values: Record<string, number> };
+type Row = Pick<Fact, "day" | "startAt" | "endAt" | "whole"> & {
+  values: Record<string, number>;
+  more: More;
+};
 
-const said = (kind: BandKind, f: Said) =>
+/** The print of all the band says: the row's own columns, its numbers, its text. */
+const printed = (kind: BandKind, f: Row) =>
   printOf(
     JSON.stringify([
       f.day,
       f.startAt?.getTime() ?? null,
       f.endAt?.getTime() ?? null,
       ...BAND_FIELDS[kind].map((k) => f.values[k] ?? null),
+      f.whole,
+      ordered(f.more),
     ]),
   );
+/** Its keys in one order: the text comes back from a schema with its own. */
+const ordered = (x: unknown): unknown =>
+  Array.isArray(x)
+    ? x.map(ordered)
+    : x && typeof x === "object"
+      ? Object.entries(x)
+          .filter(([, v]) => v !== undefined)
+          .sort(([a], [b]) => (a < b ? -1 : 1))
+          .map(([k, v]) => [k, ordered(v)])
+      : x;
 
-/** What is kept beside a fact's values: whether it was whole, and the print of what was said. */
-export const sealOf = (f: Fact) => (f.whole ? "1" : "0") + said(f.kind, f);
+/** What is kept beside a fact's numbers, as text. */
+export const sealOf = (f: Fact): string =>
+  JSON.stringify({ print: printed(f.kind, f), whole: f.whole, ...f.more });
 
 const isBand = (kind: string): kind is BandKind => kind in BAND_FIELDS;
 
@@ -81,7 +97,7 @@ export function planBand(
       continue;
     }
     taken.add(row.id);
-    const again = !touched(row) && row.seal!.slice(1) === said(f.kind, f);
+    const again = !touched(row) && saidIn(row.seal)!.print === printed(f.kind, f);
     const why = again ? null : keeps(f, row);
     if (why) {
       plan.left.push({ id: row.id, why });
@@ -110,27 +126,38 @@ function rowsOf(f: Fact, at: StoredEntry | undefined, own: readonly StoredEntry[
       s.startAt < end &&
       s.endAt > start,
   );
-  // his first: a night he corrected or binned answers for the pieces beside it
-  const his = (s: StoredEntry) => Number(!!touched(s));
-  return [...(at ? [at] : []), ...met].sort((a, b) => his(b) - his(a));
+  // theirs first: a night they corrected or binned answers for the pieces beside it
+  const theirs = (s: StoredEntry) => Number(!!touched(s));
+  return [...(at ? [at] : []), ...met].sort((a, b) => theirs(b) - theirs(a));
 }
 
-/** Whether he changed a row of the band's, or put it in the bin. */
+/** Whether the user changed a row of the band's, or put it in the bin. */
 function touched(s: StoredEntry): "his" | "bin" | null {
   if (s.deleted) return "bin";
-  if (!s.seal || !isBand(s.kind)) return "his";
-  return said(s.kind, s) === s.seal.slice(1) ? null : "his";
+  const said = saidIn(s.seal);
+  if (!said || !isBand(s.kind)) return "his";
+  const { print, whole, ...more } = said;
+  return printed(s.kind, { ...s, whole, more }) === print ? null : "his";
+}
+
+/** How much a day's steps know: the count, up to when, the steps placed, the hours heard of. */
+function known(steps: number | undefined, x: More | Said): number[] {
+  if (!("hours" in x)) return "to" in x ? [x.to] : [];
+  const heard = x.hours.filter((n) => n !== null);
+  return [steps ?? 0, x.to, heard.reduce((a, n) => a + n, 0), heard.length];
 }
 
 /** Why a stored row stays as it is, whatever the fact says; null: the fact may change it. */
 function keeps(f: Fact, s: StoredEntry): "his" | "bin" | "older" | null {
   const why = touched(s);
   if (why) return why;
+  const said = saidIn(s.seal)!;
+  const was = known(s.values["steps"], said);
   const older =
-    // a count only grows, a night only gets longer
-    (f.values["steps"] ?? 0) < (s.values["steps"] ?? 0) ||
+    // a count only grows, a night only gets longer; a file knows a day up to a moment
+    known(f.values["steps"], f.more).some((n, i) => n < was[i]!) ||
     (f.endAt && s.endAt && f.endAt < s.endAt) ||
-    (!f.whole && s.seal!.startsWith("1"));
+    (!f.whole && said.whole);
   return older ? "older" : null;
 }
 
@@ -145,7 +172,7 @@ export function rowsOfFact(f: Fact, id: string = f.id) {
       startAt: f.startAt,
       endAt: f.endAt,
       source: DEVICE,
-      confidence: "1",
+      confidence: DEVICE_CONFIDENCE,
       note: "",
     },
     values: [
@@ -153,8 +180,9 @@ export function rowsOfFact(f: Fact, id: string = f.id) {
         entryId: id,
         field,
         num: String(n),
+        text: null,
       })),
-      { entryId: id, field: SEAL, text: sealOf(f) },
+      { entryId: id, field: SEAL, num: null, text: sealOf(f) },
     ],
   } as const;
 }

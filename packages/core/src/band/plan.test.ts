@@ -5,13 +5,13 @@ import { logicalDay } from "../engines/time";
 import { seeded, type Seeded } from "../verbs/property";
 import {
   DEVICE,
+  nightIn,
   nightsRead,
   planBand,
   bandFacts,
   rowsOfFact,
   SEAL,
   sealOf,
-  stepsRead,
   type BandRows,
   type Fact,
   type NightRow,
@@ -72,7 +72,8 @@ describe("read again (W-233): nothing doubled, a cut night made whole, his hand 
       const first = write([], read({ nights: [cut] }));
       const then = write(first, read({ nights: [night(bed, "2026-06-11T05:00Z")] }));
       expect(live(then)).toHaveLength(1);
-      expect(then[0]).toMatchObject({ id: first[0]!.id, values: { deepMin: 60 } });
+      expect(then[0]!.id).toBe(first[0]!.id);
+      expect(nightIn(then[0]!.seal)).toMatchObject({ deepMin: 60 });
       expect(then[0]!.endAt!.toISOString()).toBe("2026-06-11T05:00:00.000Z");
       // the older file come back: nothing moves
       const back = read({ nights: [cut] });
@@ -138,10 +139,15 @@ describe("read again (W-233): nothing doubled, a cut night made whole, his hand 
     const [f] = read({ nights: [all] });
     const { entry, values } = rowsOfFact(f!);
     expect(entry).toMatchObject({ id: f!.id, source: "device", status: "done" });
-    expect(values).toContainEqual({ entryId: f!.id, field: SEAL, text: sealOf(f!) });
-    expect(values).toHaveLength(5);
+    expect(values).toEqual([
+      { entryId: f!.id, field: SEAL, num: null, text: sealOf(f!) },
+    ]);
   });
 });
+
+/** The text of a night of the band's. */
+const textOf = (whole: boolean) =>
+  JSON.stringify({ print: "x", whole, minutes: { deepMin: 60 } });
 
 /** A made-up band over some days, and the file as it was at an earlier moment. */
 function someBand(r: Seeded): { all: BandRows; upTo: (at: number) => BandRows } {
@@ -207,8 +213,13 @@ describe("typed against band, on random cases (floors rule 5)", () => {
       seen += his.length;
       // whatever order the files came in, the band's live rows are the whole file's facts
       const facts = bandFacts(all, ctx);
-      const shape = (x: { day: string; startAt: Date | null; endAt: Date | null }) =>
-        [x.day, x.startAt?.getTime(), x.endAt?.getTime()].join(" ");
+      const shape = (x: {
+        day: string;
+        startAt: Date | null;
+        endAt: Date | null;
+        values: Record<string, number>;
+      }) =>
+        [x.day, x.startAt?.getTime(), x.endAt?.getTime(), x.values["steps"]].join(" ");
       const band = live(store).filter((s) => s.source === DEVICE);
       expect(band.map(shape).sort()).toEqual(facts.map(shape).sort());
       expect(new Set(store.map((s) => s.id)).size).toBe(store.length);
@@ -221,13 +232,12 @@ describe("typed against band, on random cases (floors rule 5)", () => {
     const r = seeded(61);
     const seen = { band: 0, typed: 0, differ: 0 };
     for (let i = 0; i < 400; i++) {
-      const rows: NightRow[] = [];
+      const rows: (NightRow & { id: string })[] = [];
       let at = Date.parse("2026-06-10T18:00Z");
       const put = (source: string, start: number, min: number) =>
         rows.push({
           id: `${source}-${rows.length}`,
-          source,
-          whole: r.next() < 0.9,
+          band: source === DEVICE ? textOf(r.next() < 0.9) : null,
           start: new Date(start),
           end: new Date(start + min * 60_000),
         });
@@ -242,7 +252,7 @@ describe("typed against band, on random cases (floors rule 5)", () => {
       const got = nightsRead(rows);
       expect(JSON.stringify(rows)).toBe(before);
       const all = got.flatMap((n) => [...n.read, ...n.kept]).map((x) => x.id);
-      for (const x of rows.filter((y) => y.source !== DEVICE))
+      for (const x of rows.filter((y) => !y.band))
         expect(all.filter((id) => id === x.id)).toHaveLength(1);
       expect(new Set(all)).toEqual(new Set(rows.map((x) => x.id)));
       const spans = got.flatMap((n) => n.read).sort((a, b) => +a.start - +b.start);
@@ -260,10 +270,8 @@ describe("typed against band, on random cases (floors rule 5)", () => {
   });
 
   it("the rule, case by case", () => {
-    const row = (source: string, start: string, end: string, whole = true): NightRow => ({
-      id: source + start,
-      source,
-      whole,
+    const row = (source: string, start: string, end: string) => ({
+      band: source === DEVICE ? textOf(true) : null,
       start: new Date(start),
       end: new Date(end),
     });
@@ -277,7 +285,7 @@ describe("typed against band, on random cases (floors rule 5)", () => {
     expect(one(band, close)).toEqual([["band", 1, false]]);
     expect(one(band, far)).toEqual([["typed", 1, true]]);
     // not ended yet: his, and no quarrel with a night half read
-    expect(one({ ...band, whole: false }, close)).toEqual([["typed", 1, false]]);
+    expect(one({ ...band, band: textOf(false) }, close)).toEqual([["typed", 1, false]]);
     // his night in two pieces is one night
     const a = row("typed", "2026-06-10T21:00Z", "2026-06-11T01:00Z");
     const b = row("typed", "2026-06-11T01:30Z", "2026-06-11T05:00Z");
@@ -288,12 +296,5 @@ describe("typed against band, on random cases (floors rule 5)", () => {
       ["band", 0, false],
       ["typed", 0, false],
     ]);
-  });
-
-  it("steps: one reading of the band and the day reads the band's alone", () => {
-    const his = { source: "typed", steps: 9 };
-    const band = { source: DEVICE, steps: 5 };
-    expect(stepsRead([his])).toEqual([his]);
-    expect(stepsRead([his, band])).toEqual([band]);
   });
 });
