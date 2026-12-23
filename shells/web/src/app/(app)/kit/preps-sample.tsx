@@ -59,7 +59,6 @@ const FROZEN: PrepOption[] = [
  */
 const CHIPS = (on: readonly string[]) => ({
   title: "Come lo compri",
-  what: "Tocca quello che è già quando lo compri: possono essere due.",
   options: [
     ["secco", "Secco"],
     ["surgelato", "Surgelato"],
@@ -92,7 +91,7 @@ const RAW: PrepOption[] = [
     locked: true,
     nodata: true,
     bare: true,
-    about: { what: "Tieni premuto per cambiarlo.", touches: "" },
+    about: { what: "Tieni premuto per cambiarlo: possono essere due.", touches: "" },
     chips: CHIPS([]),
   },
   ...LINE.slice(1, 5).map(held),

@@ -12,7 +12,9 @@
  * - word: a word that was not there appears in the row (R2: no word appears);
  * - moves: a value typed where it stands (`k-misin`, W-251) moves any piece of its box by more
  *   than 0,75 px: once open, with a far longer text typed, and after Esc. No baseline. The same
- *   for what stands round a row turned into its choices (R5).
+ *   for what stands round a row turned into its choices (R5);
+ * - leaves, covers: the field passes the edge of the painted tile its text stands in, or lies over
+ *   another text that is seen (the user's 23 Dec: a long name over the next tile's number).
  */
 export async function measureEdits() {
   const HOLD =
@@ -75,6 +77,47 @@ export async function measureEdits() {
     return a instanceof HTMLInputElement && a.matches(".k-misin") && box.contains(a)
       ? a
       : null;
+  };
+  // the field against the tile that is painted under its text, and against every other text
+  const outside = (f: Element, under: Element, box: Element) => {
+    const bad: string[] = [];
+    const r = f.getBoundingClientRect();
+    let tile: Element = under;
+    const painted = (e: Element) => {
+      const c = getComputedStyle(e);
+      return c.backgroundColor !== "rgba(0, 0, 0, 0)" || c.backgroundImage !== "none";
+    };
+    while (tile !== box && tile.parentElement && !painted(tile))
+      tile = tile.parentElement;
+    const t = tile.getBoundingClientRect();
+    const past = Math.max(r.right - t.right, t.left - r.left);
+    if (past > 1) bad.push(`leaves its tile by ${Math.round(past)} px`);
+    const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const by = n.parentElement;
+      if (!by || !(n.textContent ?? "").trim() || under.contains(by)) continue;
+      if (by.closest("[aria-hidden='true'], .k-sr, .k-misin, .k-missaid")) continue;
+      if (getComputedStyle(by).visibility === "hidden") continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      // only what is seen of it: a text cut by a piece around it ends there
+      const { left, right, top, bottom } = range.getBoundingClientRect();
+      const q = { left, right, top, bottom };
+      for (let c: Element | null = by; c && c !== box; c = c.parentElement) {
+        if (getComputedStyle(c).overflow === "visible") continue;
+        const k = c.getBoundingClientRect();
+        q.left = Math.max(q.left, k.left);
+        q.right = Math.min(q.right, k.right);
+        q.top = Math.max(q.top, k.top);
+        q.bottom = Math.min(q.bottom, k.bottom);
+      }
+      if (
+        Math.min(q.right, r.right) - Math.max(q.left, r.left) > 1 &&
+        Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top) > 1
+      )
+        bad.push(`covers «${(n.textContent ?? "").trim().slice(0, 12)}»`);
+    }
+    return bad;
   };
   // at rest: every move that ends has ended. The save before this editor redraws the box's own bars,
   // `.k-seg`'s width in 500 ms: a place read in that move's slow tail passes for still, then is 1 px off
@@ -195,6 +238,7 @@ export async function measureEdits() {
       const at = [...box.querySelectorAll("[data-under]")].sort(
         (a, b) => far(a) - far(b),
       )[0];
+      if (at) said.push(...outside(f, at, box));
       const text = at && document.createTreeWalker(at, NodeFilter.SHOW_TEXT).nextNode();
       const type = getComputedStyle(f);
       if (text && type.textAlign === "right") {
@@ -210,7 +254,10 @@ export async function measureEdits() {
         const r = document.createRange();
         r.selectNode(text);
         const x = f.getBoundingClientRect().left + parseFloat(type.paddingLeft);
-        const off = Math.abs(x - r.getBoundingClientRect().left);
+        // a line longer than its tile rolls (`RollText`): what is seen of it starts at its cut
+        const off = Math.abs(
+          x - Math.max(r.getBoundingClientRect().left, at!.getBoundingClientRect().left),
+        );
         if (off > 1) said.push(`the text starts ${Math.round(off)} px off`);
         if (type.fontSize !== getComputedStyle(text.parentElement!).fontSize)
           said.push("another size of type");

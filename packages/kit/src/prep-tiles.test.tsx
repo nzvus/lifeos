@@ -83,7 +83,6 @@ describe("StatoTiles — a tile held (PAT-113; his W-165, W-166, W-141 M3)", () 
             bare: true,
             chips: {
               title: "Come lo compri",
-              what: "Tocca quello che è già quando lo compri.",
               options: [
                 { key: "surgelato", label: "Surgelato", drawing: "surgelato", on: false },
               ],
