@@ -146,8 +146,9 @@ describe("a page's reads stay under its ceiling (PRD-31; reads-baseline.json)", 
         // week's boxes, each day's score and the day's two lists of rows, timed and untimed (a
         // session's views when it has one): 3 + 7 + 7 + 2 on 29 Nov, a Sunday (tasks 5c–5e);
         // `verify` computes the list again to compare it, and that asks its two kept halves
-        // (his foods's rows, the gym's; an empty account has no food or meal row): 21
-        if (route === "/oggi") expect(keptCounts.kept).toBe(21);
+        // (his foods's rows, the gym's; an empty account has no food or meal row): 21; and his
+        // foods read once for the page (W-237 A1; their estimates too, when he has any): 22
+        if (route === "/oggi") expect(keptCounts.kept).toBe(22);
         // a visit with nothing changed since the last one brings no rows from the database
         // (conditional.ts, W-183): each read is answered by its md5 alone
         expect(carried, `${route} read rows again on a repeat visit`).toEqual([]);

@@ -51,6 +51,9 @@ export function keepFor(db: Db, given: KeepTools): void {
   own.set(db, given);
 }
 
+/** Whether this database is a device's, that remembers its answers (`keepFor`). */
+export const remembers = (db: Db): boolean => own.has(db);
+
 type Entry = { reads: SeenRead[]; value: unknown };
 /** Per database, per name: each name its own room, so a piece kept per row (a food of the
  *  add) never pushes a page's other pieces out. */

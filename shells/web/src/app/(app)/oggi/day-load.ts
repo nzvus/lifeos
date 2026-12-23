@@ -170,10 +170,12 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
   const his = [...new Set(choiceIds(choices))];
   const held = new Set(his);
   const others = [...new Set(days.flatMap(foodIds))].filter((id) => !held.has(id));
-  const estimatesOf = (ids: string[]) =>
-    kept(db, owner, "estimates", { ids, choices }, () =>
-      readFoodEstimates(db, owner, ids, choices),
-    );
+  const estimatesOf = async (ids: string[]) =>
+    ids.length === 0
+      ? new Map<string, Record<string, string>>()
+      : kept(db, owner, "estimates", { ids, choices }, () =>
+          readFoodEstimates(db, owner, ids, choices),
+        );
   const [ofHis, ofOthers] = await Promise.all([his, others].map(estimatesOf));
   const kinds = ofOthers!.size > 0 ? new Map([...ofHis!, ...ofOthers!]) : ofHis!;
   // the two below read nothing and take no clock: kept by their inputs alone (DT-63, task 5b)

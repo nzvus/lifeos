@@ -24,6 +24,7 @@ import {
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { Db } from "../db/db";
+import { remembers } from "../db/kept";
 import {
   catalogItems,
   catalogValues,
@@ -39,6 +40,7 @@ import { isoWeek, type DayClock, type IsoDate, type Window } from "../engines/ti
 import { timingOf, type PastPlanned } from "../entries/timing";
 import { ownedBy, type Owner } from "../identity/owner";
 import type { ReadFrame, ReadRequest } from "./request";
+import { byWeeks } from "./weeks";
 import { decodeWhole, wholeOf, type Whole } from "./whole";
 
 /**
@@ -116,6 +118,24 @@ export type AskedRow = EntryRow & {
    */
   shown: boolean;
 };
+/** The columns of a row that names none. */
+const OWN_COLUMNS: readonly (keyof EntryRow)[] = [
+  "id",
+  "kind",
+  "day",
+  "status",
+  "startAt",
+  "endAt",
+  "confidence",
+  "parentId",
+  "itemId",
+  "itemName",
+  "values",
+  "plain",
+  "lines",
+  "sets",
+  "fulfilled",
+];
 const ASKED_ONLY = ["createdAt", "parentItemId", "things", "whole", "shown"] as const;
 
 export type Rows = {
@@ -248,6 +268,19 @@ export async function entryRows<
   K extends keyof AskedRow = keyof EntryRow,
   L extends keyof LineRow = keyof LineRow,
 >(
+  db: Db,
+  owner: Owner,
+  spec: RowSpec<K, L>,
+): Promise<{ entries: Narrow<K, L>[]; settings: Omit<Rows, "entries"> | null }> {
+  if (remembers(db)) {
+    const all = spec.columns ?? (OWN_COLUMNS as readonly K[]);
+    const entries = await byWeeks(db, owner, spec, all, (one) => askRows(db, owner, one));
+    if (entries) return { entries, settings: null };
+  }
+  return askRows(db, owner, spec);
+}
+
+async function askRows<K extends keyof AskedRow, L extends keyof LineRow>(
   db: Db,
   owner: Owner,
   spec: RowSpec<K, L>,
