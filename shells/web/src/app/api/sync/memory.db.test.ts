@@ -132,9 +132,10 @@ afterAll(async () => {
 describe("the day asked of a device that remembers", () => {
   it("asked again with nothing written: from memory, no select sent, the pieces kept", async () => {
     const first = await read(p.db, owner);
-    const [asked, kept] = [memory.counts.asked, keptCounts.kept];
+    const [{ asked, passed }, kept] = [{ ...memory.counts }, keptCounts.kept];
     expect(await read(p.db, owner)).toEqual(first);
-    expect(memory.counts.asked).toBe(asked);
+    // every select of the day is one it may remember: one let pass drops the pieces beside it
+    expect(memory.counts).toMatchObject({ asked, passed });
     expect(keptCounts.kept).toBeGreaterThan(kept);
     expect(first).toEqual(await read(plain, owner));
   });

@@ -26,7 +26,7 @@ import type { KeepTools } from "@lifeos/core/db/kept";
 /** The functions a remembered select may call: each a function of its arguments alone. */
 const STEADY = new Set(
   (
-    "abs any array_agg array_position avg bool_and bool_or cardinality ceil coalesce concat count " +
+    "abs any array array_agg array_position avg bool_and bool_or cardinality ceil coalesce concat count " +
     "date_part date_trunc dense_rank extract first_value floor greatest jsonb_agg " +
     "jsonb_array_elements jsonb_array_elements_text jsonb_array_length jsonb_build_array " +
     "jsonb_build_object jsonb_object_agg json_agg json_build_array json_build_object lag " +
