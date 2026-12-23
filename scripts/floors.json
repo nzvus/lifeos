@@ -1050,13 +1050,6 @@
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
       "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
     },
-    "page:/prova-banda": {
-      "state": "open",
-      "now": "0 statements · 14,9 ms · 17,9 KB — /prova-banda, the trial of W-233",
-      "bound": "static-page",
-      "by": "23 Dec, `node scripts/floors/run.mjs --only page:/prova-banda` (7 calls, an empty account, the x1yoga with other jobs beside it: the ms are high)",
-      "next": "rendered at each request only to check who is signed in, 17,9 KB each time (3,9 with gzip): made at the build, then 0 B once held; not worth a cut, the page is deleted when the trial is over (W-233)"
-    },
     "page:/sign-in": {
       "state": "open",
       "now": "0 statements · 3,7 ms · 12,1 KB — /sign-in, signed out",
