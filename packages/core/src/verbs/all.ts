@@ -5,6 +5,7 @@
 import { addNotTwinsVerb } from "../account/not-twins";
 import { saveDockVerb } from "../account/dock";
 import { savePlaceVerb } from "../account/place";
+import { putBandVerb } from "../band/write";
 import { savePrefVerb } from "../account/prefs";
 import { saveRackVerb } from "../account/rack";
 import { saveSettingsVerb } from "../account/settings";
@@ -197,6 +198,9 @@ export const LIBRARY_VERBS = [toLibraryVerb] as const;
 /** The waits his phone timed (DT-64; Q-552 (a)): the app's own record, in his export. */
 export const MEASURE_VERBS = [recordTimingsVerb] as const;
 
+/** What a device counted (W-233, BD-44): its rows, written by it alone. */
+export const DEVICE_VERBS = [putBandVerb] as const;
+
 /** `act`: one verb on one thing of any type, as the registry declares (PAT-24; `verbs/index.ts`). */
 export const ACT_VERBS = [actVerb] as const;
 
@@ -211,6 +215,7 @@ export const VERBS: ReadonlyMap<string, Verb<never, unknown>> = new Map(
     ...THING_VERBS,
     ...LIBRARY_VERBS,
     ...MEASURE_VERBS,
+    ...DEVICE_VERBS,
     ...ACT_VERBS,
   ].map((v) => [v.name, v as unknown as Verb<never, unknown>]),
 );

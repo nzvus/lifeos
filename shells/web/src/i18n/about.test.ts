@@ -133,8 +133,14 @@ describe("the «cos'è» texts (Q-304 (a), PAT-112)", () => {
     expect(asked.filter((k) => !ABOUT_FOR_KIT[k])).toEqual([]);
   });
 
-  it("W-116: every text has its «?», to a criterion «Come valutiamo» shows", () => {
+  it("W-116: every text has its «?», to a criterion «Come valutiamo» shows; none where none reads it", () => {
+    const unread = Object.keys(ABOUT).filter((k) => ABOUT[k]!.judged === null);
+    expect(unread).toEqual(["kind:vitals"]);
     for (const [k, a] of Object.entries(ABOUT_FOR_KIT)) {
+      if (unread.includes(k)) {
+        expect(a.how, k).toBeUndefined();
+        continue;
+      }
       const m = /modello=(\w+)#c-(\w+)$/.exec(a.how ?? "");
       expect(m, k).not.toBeNull();
       expect(MODEL_WORDS[m![1]!]?.parts[m![2]!], k).toBeDefined();

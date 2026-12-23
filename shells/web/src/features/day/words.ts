@@ -26,6 +26,7 @@ export const NAMES: Record<string, string> = {
   purchase: "Spesa",
   stock_count: "Scorta",
   chore: "Faccenda",
+  vitals: "Parametri vitali",
 };
 /** A meal's role as its name on the day and in the composer (the boards: «Colazione», «Cena»). */
 export const MEAL_ROLE_WORDS: Record<string, string> = {
@@ -103,6 +104,18 @@ export const FIELDS: Record<string, string> = {
   quantity: "Quantità",
   priceCents: "Prezzo",
   shop: "Negozio",
+  // what the band says (Q-658 (a), W-233), on no screen yet: the day's vitals, a night's minutes
+  // (`core/band/said.ts` NIGHT_MINUTES)
+  hrRest: "Battito a riposo",
+  hrMean: "medio",
+  hrMin: "minimo",
+  hrMax: "massimo",
+  stressMean: "Stress (1–100)",
+  spo2Mean: "Ossigeno nel sangue",
+  deepMin: "profondo",
+  lightMin: "leggero",
+  remMin: "REM",
+  awakeMin: "sveglio",
 };
 
 /** Choice values → words, per field. */

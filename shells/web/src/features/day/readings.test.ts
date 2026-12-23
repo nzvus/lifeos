@@ -32,6 +32,14 @@ describe("the day's passi as readings (BD-40, ATT-159, ATT-160)", () => {
     expect(d.last).toBe("b");
   });
 
+  it("the band's day (BD-40) speaks for the day unless a count is typed", () => {
+    const band = r("band", null, 9000);
+    const device = { ...band, values: { ...band.values, bandRead: "{}" } };
+    expect(dayReadings([device]).last).toBe("band");
+    expect(dayReadings([device, r("x", null, 8000)]).last).toBe("x");
+    expect(dayReadings([device, r("a", 540, 8000)]).last).toBe("a");
+  });
+
   it("a reading with no hour has no step; alone, it speaks for the day", () => {
     const d = dayReadings([r("x", null, 9000)]);
     expect(d.stepOf.size).toBe(0);

@@ -128,6 +128,13 @@ export const DELETES: Record<string, readonly string[]> = {
     "money_movements.shop",
     "money_movements.method",
   ],
+  // a device's rows (W-233): what it says is written again, a number it no longer gives goes
+  putBand: [
+    "entry_values:bandRead again",
+    "entry_values:steps again",
+    "entry_values:hrRest again",
+    "entry_values:hrRest",
+  ],
   // the food catalog
   setEstimate: ["catalog_values:*"],
   setPackPrice: ["price_observations"],

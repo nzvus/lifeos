@@ -7,6 +7,7 @@
  * the page hands them to the device's worker as they are (slice 8), and the worker draws the box
  * (`waterView`) with the same words as the server's page.
  */
+import { sleepRows, withoutKept, type SleepRows } from "@lifeos/core/band/items";
 import { WATER } from "@lifeos/core/engines/judgements";
 import { isState } from "@lifeos/core/kinds/traits";
 import type { BoxEntry, ProgressData } from "@lifeos/kit";
@@ -20,7 +21,7 @@ import {
   type Session,
   type Sex,
 } from "@lifeos/core/engines/hydration";
-import { sleepOn, type Piece, type SleepDay } from "@lifeos/core/engines/sleep";
+import { sleepOn, type SleepDay } from "@lifeos/core/engines/sleep";
 import { addDays, type DayClock, type IsoDate } from "@lifeos/core/engines/time";
 import type { WeightBook } from "@lifeos/core/account/weights";
 import { entriesOf, partOf } from "@lifeos/core/kinds/signals";
@@ -48,7 +49,7 @@ export type WaterContext = {
   date: IsoDate;
   clock: DayClock;
   /** The sleep and nap pieces from the 8 days before to the day after (a night is rebuilt from them). */
-  nights: readonly { day: IsoDate; start: Date; end: Date }[] | null;
+  nights: readonly { day: IsoDate; start: Date; end: Date; band?: string }[] | null;
   sex: Sex | null;
   /** The minute of the day now, when the day is today. */
   now: number | null;
@@ -81,17 +82,20 @@ export const done = (i: DayItem) => i.status === "done";
 
 export const isSleep = (i: DayItem) => isState(i.kind) && done(i) && !!i.start && !!i.end;
 
-/** Every sleep and nap piece the context and the day know of (sleep.md §5: by instants). */
-export function piecesOf(items: readonly DayItem[], ctx: WaterContext | null): Piece[] {
-  return [
-    ...(ctx?.nights ?? []).map((n) => ({ start: n.start, end: n.end })),
-    ...items.filter(isSleep).map((i) => ({ start: i.start!, end: i.end! })),
-  ];
-}
+/**
+ * Every sleep and nap piece the context and the day know of (sleep.md §5: by instants), a night
+ * both typed and the band's one of the two (Q-657 (a)); which of the day's voci are read, which
+ * are kept beside them, and which of those tell another night (`differ`: whoever draws the night
+ * may say so).
+ */
+export const sleepRowsOf = (
+  items: readonly DayItem[],
+  ctx: WaterContext | null,
+): SleepRows<DayItem> => sleepRows(items, ctx?.nights ?? []);
 
 /** The day's sleep: the night (its pieces joined), the naps, all the minutes. */
 export function sleepOfDay(items: readonly DayItem[], ctx: WaterContext): SleepDay {
-  return sleepOn(piecesOf(items, ctx), ctx.date, ctx.clock.timeZone);
+  return sleepOn(sleepRowsOf(items, ctx).pieces, ctx.date, ctx.clock.timeZone);
 }
 
 const WAKE = 7 * 60;
@@ -151,7 +155,7 @@ export function waterOf(
     maxApparentC: null,
   });
   const night = sleepOfDay(items, ctx).night;
-  const bedAt = items.find((i) => nightPart(i));
+  const bedAt = withoutKept(items).find((i) => nightPart(i));
   const wake = night ? dayMinute(night.wake, ctx.date, ctx.clock) : WAKE;
   const bed = bedAt?.start ? dayMinute(bedAt.start, ctx.date, ctx.clock) : BED;
   const last = sessions.filter((x) => x.item.end).at(-1);

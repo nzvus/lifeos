@@ -17,9 +17,18 @@ export { MEAL_ROLES, type MealRole };
 export const EATEN_KINDS = ["meal", "intake"] as const;
 export const isEaten = (key: string) => (EATEN_KINDS as readonly string[]).includes(key);
 
-/** An entry type as the `Kind` it was: its hue the family, its capture the entry mode. */
-const asKind = ({ form, hue, capture, ...rest }: EntryType): KindInput =>
-  kindSchema.parse({ ...rest, family: hue, entry: capture, child: form === "part" });
+/**
+ * An entry type as the `Kind` it was: its hue the family, its capture the entry mode. A Kind is what
+ * a sheet asks and a box shows, so the type's `internal` fields (the band's, W-233) stay out of it.
+ */
+const asKind = ({ form, hue, capture, fields, ...rest }: EntryType): KindInput =>
+  kindSchema.parse({
+    ...rest,
+    fields: fields.filter((f) => !f.internal),
+    family: hue,
+    entry: capture,
+    child: form === "part",
+  });
 
 export const BUILTIN_KINDS: readonly KindInput[] = TYPES.flatMap((t) =>
   t.form === "entry" || t.form === "part" ? [asKind(t)] : [],

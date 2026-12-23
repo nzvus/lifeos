@@ -16,8 +16,9 @@ export type About = {
   touches: string;
   /** Where the words come from. */
   source?: string;
-  /** The score's criterion that reads it, «model.part»: its tile's «?» (W-116); else its family's. */
-  judged?: string;
+  /** The score's criterion that reads it, «model.part»: its tile's «?» (W-116); else its family's;
+   * null: no criterion reads it, so it has no «?» (Q-649 (a): one stays, on a box with a voto). */
+  judged?: string | null;
 };
 
 /** A group picks the food's drawing (`DRAWING_FIELDS`) and counts in a meal's «Varietà». */
@@ -570,6 +571,16 @@ const TYPES: Record<string, About> = {
   },
 };
 
+/** The day's entries. */
+const ENTRIES: Record<string, About> = {
+  vitals: {
+    what: "Battito, stress e ossigeno nel sangue di un giorno, misurati dalla smartband: una voce al giorno, che si scrive da sola.",
+    touches:
+      "Per ora niente: non entra in un voto né nel consumo. Lo stress da 1 a 100 non è quello che dici in «Come stai».",
+    judged: null,
+  },
+};
+
 const keyed = (family: string, texts: Record<string, About>) =>
   Object.entries(texts).map(([k, a]) => [family + ":" + k, a] as const);
 
@@ -586,6 +597,7 @@ export const ABOUT: Readonly<Record<string, About>> = Object.fromEntries([
   ...keyed("session", SESSION),
   ...keyed("field", TIMES),
   ...keyed("type", TYPES),
+  ...keyed("kind", ENTRIES),
 ]);
 
 export const aboutOf = (family: string, key: string): About | undefined =>
@@ -613,7 +625,7 @@ const howOf = (judged: string): string => {
   return "/oggi/andamento/come-valutiamo?modello=" + model + "#c-" + part;
 };
 const withHow = (key: string, a: About): About & { how?: string } => {
-  const judged = a.judged ?? FAMILY_JUDGED[key.split(":")[0]!];
+  const judged = a.judged === undefined ? FAMILY_JUDGED[key.split(":")[0]!] : a.judged;
   return judged ? { ...a, how: howOf(judged) } : a;
 };
 

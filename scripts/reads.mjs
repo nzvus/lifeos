@@ -494,7 +494,10 @@ const HELPERS = {
     "W",
     "a live twin by name; the verbs, and productByBrand, recipeIdByName (checks in forms)",
   ],
-  lockedKind: ["W", "an entry's type, row locked (`for update`); entries/*"],
+  lockedRow: [
+    "W",
+    "an entry's type, day and source, row locked (`for update`); entries/*",
+  ],
   mergePreview: ["O", "what a merge moves; verbs/index.ts:491 and :570, actions.ts:89"],
   openDeviceRow: ["W", "the device row opened; device.ts:107"],
   outboxBatch: ["W", "the unsent changes; device.ts:175"],

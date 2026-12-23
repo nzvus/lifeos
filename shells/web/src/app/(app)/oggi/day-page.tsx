@@ -12,6 +12,7 @@
  * dossiers/ranges.md). The week is read once, up to today: each day's
  * score is computed from it, never stored.
  */
+import { withoutKept } from "@lifeos/core/band/items";
 import { startEntry } from "@/features/training/present";
 import { readUsualShares } from "@lifeos/core/food/portion-read";
 import { dayCardOf } from "@/features/day/day-card";
@@ -330,7 +331,7 @@ export async function DayPage({
   );
   // Bedtime: the evening's sleep when logged on this day, else his usual (the
   // median of the 14 nights before, FOOD-40), else 23:30.
-  const sleep = items.find((i) => nightPart(i));
+  const sleep = withoutKept(items).find((i) => nightPart(i));
   const usualBed = sleep?.start
     ? null
     : usualBedMinute(

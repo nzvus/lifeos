@@ -10,6 +10,7 @@
  * priors, the week of the period's end: core/energy, dossiers/targets.md).
  * Trackers, goals and correlations come with their slices.
  */
+import { stepCounts } from "@lifeos/core/band/items";
 import {
   Box,
   F,
@@ -260,9 +261,10 @@ export default async function ProgressPage({
   const stepsRow = stepsDomain(
     days,
     loaded.flatMap((d) =>
-      itemsOf(d)
-        .filter((i) => stepsPart(i) && i.status === "done")
-        .map((i) => ({ day: d.day, n: Number(i.values["steps"] ?? 0), at: i.minute })),
+      stepCounts(
+        d.day,
+        itemsOf(d).filter((i) => stepsPart(i) && i.status === "done"),
+      ),
     ),
     stepGoal
       ? { value: stepGoal.value!, weekdaysOnly: stepGoal.metric["days"] === "weekdays" }

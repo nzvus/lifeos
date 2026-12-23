@@ -5,6 +5,7 @@
  * his 27 Nov export): cucinato 4 entries, uscita 2, attività, lettura, faccenda, shopping and
  * scorta 0 in two months — kept, offered nowhere.
  */
+import { SEAL } from "../band/said";
 import { MEAL_SESSION } from "../engines/time";
 import { ADVISED } from "./advised";
 import type { EntryTypeInput } from "./type";
@@ -25,6 +26,10 @@ const scale5 = (key: string, question?: "trend") => ({
   scale: 5 as const,
   ...(question ? { question } : {}),
 });
+
+/** What a device says beside its numbers, as one text (W-233, W-256; `core/band/said.ts`): never
+ * asked, on no screen by itself. */
+const BAND_TEXT = { key: SEAL, type: "text", internal: true } as const;
 
 /** Every built-in entry type, in the order the old `BUILTIN_KINDS` had. */
 export const ENTRY_TYPES: readonly EntryTypeInput[] = [
@@ -178,6 +183,7 @@ export const ENTRY_TYPES: readonly EntryTypeInput[] = [
       // Hours on one's feet today (energy-day.md §4): a number; the old level stays for old days.
       { key: "onFeetH", type: "number", unit: "h", min: 0, max: 16, question: "name" },
       { key: "level", type: "choice", choices: ["sitting", "mixed", "on_feet"] },
+      BAND_TEXT, // its hours
     ],
   },
   {
@@ -285,6 +291,7 @@ export const ENTRY_TYPES: readonly EntryTypeInput[] = [
       // Only when v1's bed and wake did not make a span (converter): kept as typed.
       { key: "bedAt", type: "text" },
       { key: "wakeAt", type: "text" },
+      BAND_TEXT, // its minutes awake, deep, light, REM
     ],
   },
   {
@@ -297,6 +304,32 @@ export const ENTRY_TYPES: readonly EntryTypeInput[] = [
     capture: "timer",
     head: "span",
     fields: [],
+  },
+  // The body's day as the band measured it (W-233, BD-44; `core/band`): one a day, never typed
+  // («specialised»: no add offers it), its fields on no screen until its look is approved.
+  {
+    key: "vitals",
+    form: "entry",
+    hue: "body",
+    class: "measurement",
+    domain: "body",
+    shape: "instant",
+    capture: "specialised",
+    fields: [
+      ...(["hrRest", "hrMean", "hrMax", "hrMin"] as const).map((key) => ({
+        key,
+        type: "integer" as const,
+        unit: "bpm",
+        min: 25,
+        max: 240,
+        question: "trend" as const,
+        internal: true,
+      })),
+      // the band's own 1–100, not the «stress» 1–5 he says in «Come stai»
+      { key: "stressMean", type: "integer", min: 1, max: 100, internal: true },
+      { key: "spo2Mean", type: "integer", unit: "%", min: 50, max: 100, internal: true },
+      BAND_TEXT, // up to when it knows the day
+    ],
   },
   // Mind.
   {

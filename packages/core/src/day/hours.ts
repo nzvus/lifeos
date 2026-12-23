@@ -6,6 +6,8 @@
  * rows at most come back), read when the clock opens, never with the page (the reads ceiling).
  */
 import { and, eq, gte, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { DEVICE, SEAL } from "../band/said";
+import { sleepRead } from "../band/which";
 import type { Db } from "../db/db";
 import { entries } from "../db/schema";
 import { addDays, type DayClock, type IsoDate } from "../engines/time";
@@ -58,6 +60,12 @@ export async function readEntryBand(
         isNull(entries.deletedAt),
         isNotNull(at),
         gte(entries.day, addDays(today, -BAND_DAYS)),
+        // a night typed and the band's counts once, at the typed hour (`band/which.ts`: when the
+        // band's is read instead, the two are within half an hour)
+        sql`not (${entries.source} = ${DEVICE} and exists (select 1 from entries t
+          where t.user_id = ${owner.id} and t.kind = "entries"."kind" and t.source <> ${DEVICE}
+            and t.status = 'done' and t.deleted_at is null
+            and t.start_at < "entries"."end_at" and t.end_at > "entries"."start_at"))`,
       ),
     )
     // by position: the same expressions bound twice would not match (their parameters differ)
@@ -80,7 +88,12 @@ export async function readAsleepBand(
   today: IsoDate,
 ): Promise<Band | null> {
   const nights = await db
-    .select({ start: entries.startAt, end: entries.endAt })
+    .select({
+      start: entries.startAt,
+      end: entries.endAt,
+      band: sql<string | null>`(select v.text from entry_values v
+        where v.entry_id = "entries"."id" and v.user_id = ${owner.id} and v.field = ${SEAL})`,
+    })
     .from(entries)
     .where(
       and(
@@ -93,8 +106,10 @@ export async function readAsleepBand(
         gte(entries.day, addDays(today, -BAND_DAYS)),
       ),
     );
-  return asleepBand(nights as { start: Date; end: Date }[], clock.timeZone);
+  return asleepBand(sleepRead(nights as Night[]), clock.timeZone);
 }
+
+type Night = { start: Date; end: Date; band: string | null };
 
 /** Pure: each night counts once in each local hour it touches; shares of the nights. */
 export function asleepBand(

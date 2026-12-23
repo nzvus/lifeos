@@ -5,6 +5,8 @@
  * kind's intervals (the nights a sleep score compares).
  */
 import { and, eq, gte, isNull, lte } from "drizzle-orm";
+import { SEAL } from "../band/said";
+import { countsRead, sleepRead } from "../band/which";
 import type { Db } from "../db/db";
 import { entries, entryValues, goals } from "../db/schema";
 import { totalByDay } from "../engines/signals";
@@ -91,8 +93,9 @@ export async function readNumberFields(
     types: [kind],
     frame: { from, to },
     fields,
+    ...(runs(kind) ? { plain: [SEAL] } : {}),
     only: { status: ["done"] },
-    columns: ["day", "startAt", "values"],
+    columns: ["day", "startAt", "values", ...(runs(kind) ? (["plain"] as const) : [])],
   });
   return numberFieldsOf(kind, fields, rows);
 }
@@ -108,12 +111,20 @@ export async function readNumbersByKind(
   to: IsoDate,
 ): Promise<Map<string, { day: IsoDate; n: number }[]>> {
   if (fieldOf.size === 0) return new Map();
+  const running = [...fieldOf.keys()].filter(runs);
   const { entries: rows } = await entryRows(db, owner, {
     types: [...fieldOf.keys()],
     frame: { from, to },
     fields: [...new Set(fieldOf.values())],
+    ...(running.length ? { plain: [SEAL], for: { plain: running } } : {}),
     only: { status: ["done"] },
-    columns: ["kind", "day", "startAt", "values"],
+    columns: [
+      "kind",
+      "day",
+      "startAt",
+      "values",
+      ...(running.length ? (["plain"] as const) : []),
+    ],
   });
   return new Map(
     [...fieldOf].map(([kind, field]) => [
@@ -127,16 +138,30 @@ export async function readNumbersByKind(
   );
 }
 
+/** Whether a kind counts through the day (steps, BD-40): a device may have written its day. */
+const runs = (kind: string) =>
+  kindRegistry().has(kind) &&
+  kindRegistry()
+    .get(kind)
+    .fields.some((f) => f.running);
+
 /** `readNumberFields`' answer from one kind's rows, in their order (the door's day · start · id).
  * Pure: a read of several kinds hands each its own rows (read-door 5c). */
 export function numberFieldsOf(
   kind: string,
   fields: readonly string[],
-  rows: readonly { day: IsoDate; startAt: Date | null; values: Record<string, string> }[],
+  rows: readonly {
+    day: IsoDate;
+    startAt: Date | null;
+    values: Record<string, string>;
+    /** Its text of a device's (`SEAL`), for a running total. */
+    plain?: Record<string, string | boolean>;
+  }[],
 ): Record<string, { day: IsoDate; n: number }[]> {
   const fieldsOf = kindRegistry().get(kind).fields;
   return Object.fromEntries(
     fields.map((field) => {
+      const running = fieldsOf.some((f) => f.key === field && f.running);
       const read = rows.flatMap((r) =>
         r.values[field] === undefined
           ? []
@@ -145,13 +170,13 @@ export function numberFieldsOf(
                 day: r.day,
                 n: Number(r.values[field]),
                 at: r.startAt?.getTime() ?? null,
+                ...(running && r.plain?.[SEAL] ? { band: String(r.plain[SEAL]) } : {}),
               },
             ],
       );
       const bare = ({ day, n }: (typeof read)[number]) => ({ day, n });
       // a running total's readings (steps, BD-40) are one number a day: never one row each
-      const running = fieldsOf.some((f) => f.key === field && f.running);
-      return [field, (running ? totalByDay(read) : read).map(bare)];
+      return [field, (running ? totalByDay(countsRead(read)) : read).map(bare)];
     }),
   );
 }
@@ -211,20 +236,25 @@ export async function readMinutes(
 /** The kinds a night is rebuilt from (dossiers/sleep.md): a nap near the night joins it. */
 export const SLEEP_KINDS = ["sleep", "nap"] as const;
 
-/** Done intervals of one kind or several, from `from` to `to`, start and end only (sleep pieces). */
+/** A span of sleep; `band`: the band's text of its row, on a row of the band's only. */
+export type Span = { day: IsoDate; start: Date; end: Date; band?: string };
+
+/** Done intervals of one kind or several, from `from` to `to`, start and end only (sleep pieces);
+ * a night both typed and the band's is one of the two (`sleepRead`). */
 export async function readSpans(
   db: Db,
   owner: Owner,
   kind: string | readonly string[],
   from: IsoDate,
   to: IsoDate,
-): Promise<{ day: IsoDate; start: Date; end: Date }[]> {
+): Promise<Span[]> {
   const { entries: rows } = await entryRows(db, owner, {
     types: typeof kind === "string" ? [kind] : kind,
     frame: { from, to },
     fields: [],
+    plain: [SEAL],
     only: { status: ["done"] },
-    columns: ["day", "startAt", "endAt"],
+    columns: ["day", "startAt", "endAt", "plain"],
   });
   return spansOf(rows);
 }
@@ -232,9 +262,25 @@ export async function readSpans(
 /** `readSpans`' answer from rows read elsewhere (a day read's `also`, read-door 4 and 5d):
  * those with both ends, in their order (the door's day · start · id). Pure. */
 export function spansOf(
-  rows: readonly { day: IsoDate; startAt: Date | null; endAt: Date | null }[],
-): { day: IsoDate; start: Date; end: Date }[] {
-  return rows.flatMap((r) =>
-    r.startAt && r.endAt ? [{ day: r.day, start: r.startAt, end: r.endAt }] : [],
-  );
+  rows: readonly {
+    day: IsoDate;
+    startAt: Date | null;
+    endAt: Date | null;
+    plain?: Record<string, string | boolean>;
+  }[],
+): Span[] {
+  const all = rows.flatMap((r): Span[] => {
+    const band = r.plain?.[SEAL];
+    return r.startAt && r.endAt
+      ? [
+          {
+            day: r.day,
+            start: r.startAt,
+            end: r.endAt,
+            ...(band ? { band: String(band) } : {}),
+          },
+        ]
+      : [];
+  });
+  return [...sleepRead(all)];
 }
