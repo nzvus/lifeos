@@ -9,6 +9,7 @@
  */
 import Big from "big.js";
 import { MICROS, type Micro } from "../engines/targets";
+import { frozenText } from "./frozen-text";
 import { hundredth } from "./hundredth";
 
 export const MICRO_FIELDS: readonly string[] = MICROS;
@@ -29,11 +30,13 @@ type Amounts = readonly (readonly [Micro, Big, number])[];
  */
 const amounts = new Map<string, Amounts>();
 const MOST_AMOUNTS = 4_000;
+/** The estimates' part of that text. */
+const microText = frozenText((est) => MICROS.map((m) => est?.[m] ?? "none").join("\n"));
 
 function lineMicros(l: MicroLine, servings: string | null): Amounts {
   const est = l.estimates;
-  let key = `${servings ?? "1"}\n${l.quantity}\n${l.values["salt"] ?? "none"}`;
-  for (const m of MICROS) key += `\n${est?.[m] ?? "none"}`;
+  const salted = l.values["salt"] ?? "none";
+  const key = `${servings ?? "1"}\n${l.quantity}\n${salted}\n${microText(est)}`;
   let had = amounts.get(key);
   if (!had) {
     const grams = new Big(l.quantity).times(new Big(servings ?? "1"));

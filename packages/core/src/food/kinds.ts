@@ -22,6 +22,7 @@ import {
   startOf,
   prepsOfLine,
 } from "./states";
+import { frozenPair, frozenText } from "./frozen-text";
 import { hundredth } from "./hundredth";
 
 export type Macro = "protein" | "carbs" | "fat" | "fibre";
@@ -52,31 +53,37 @@ export function lineEstimates(
 ): Record<string, string> | undefined {
   const food = l.itemId ? estimates.get(l.itemId) : undefined;
   const brand = l.productId ? estimates.get(l.productId) : undefined;
-  const est = brand ? { ...food, ...brand } : food;
+  const read = () => (brand ? { ...food, ...brand } : food);
+  const prepped = l.values && hasLinePreps(l.values) ? l.values : null;
+  // the same two foods read whole, on every line of theirs: made once, while neither can change
+  if (!eaten && !prepped && (food || brand))
+    return frozenPair(food, brand, () => {
+      const est = read()!;
+      return asWeighed(est, est[EDIBLE_FIELD]);
+    });
+  const est = read();
   // per 100 g as weighed: its «parte edibile» (FD-09), resolved like any field, brand over food;
   // «eaten»: per 100 g eaten, as its own box shows and edits them
-  if (!est || eaten) return est;
+  if (!est || eaten || !prepped) return est;
   // a line with its preps: as eaten after them — the share it keeps, the micros each keeps; the
   // resistant starch is in its snapshot's fibre, split here by the kinds' shares
-  if (l.values && hasLinePreps(l.values))
-    return applyPreps(
-      est,
-      est["group"] ?? "-",
-      prepsOfLine(
-        l.values,
-        est["group"],
-        // a study's factors for this very food under his own (Q-449 (a)); the name is the food's
-        ownOver(
-          measuredFor(
-            food?.[NAME_FIELD],
-            est["group"],
-            startOf(food?.[NAME_FIELD] ?? "", food?.[START_FIELD]),
-          ),
-          ownOf(est),
+  return applyPreps(
+    est,
+    est["group"] ?? "-",
+    prepsOfLine(
+      prepped,
+      est["group"],
+      // a study's factors for this very food under his own (Q-449 (a)); the name is the food's
+      ownOver(
+        measuredFor(
+          food?.[NAME_FIELD],
+          est["group"],
+          startOf(food?.[NAME_FIELD] ?? "", food?.[START_FIELD]),
         ),
+        ownOf(est),
       ),
-    );
-  return asWeighed(est, est[EDIBLE_FIELD]);
+    ),
+  );
 }
 export const KIND_FIELDS: readonly string[] = MACROS.flatMap((m) =>
   KINDS[m].map((k) => m + "_" + k),
@@ -115,6 +122,12 @@ type Grams = readonly (readonly [Macro, string, number])[];
  */
 const splits = new Map<string, Grams>();
 const MOST_SPLITS = 4_000;
+/** The estimates' part of that text: fibre's types, then each macro's kinds. */
+const splitText = frozenText((est) => {
+  let text = est?.[FIBRE_TYPES] ?? "";
+  for (const [, fields] of SPLIT) for (const f of fields) text += `\n${est?.[f] ?? ""}`;
+  return text;
+});
 
 export function macroKinds(
   lines: readonly KindLine[],
@@ -122,13 +135,10 @@ export function macroKinds(
 ): MacroKinds {
   const out = Object.fromEntries(MACROS.map((m) => [m, {}])) as MacroKinds;
   for (const l of lines) {
-    const est = l.estimates;
     // a text no value holds between them: two lines that differ never share a key
-    let key = `${servings ?? "1"}\n${l.quantity}\n${est?.[FIBRE_TYPES] ?? ""}`;
-    for (const [m, fields] of SPLIT) {
-      key += `\n${l.values[m] ?? "none"}`;
-      for (const f of fields) key += `\n${est?.[f] ?? ""}`;
-    }
+    let key = `${servings ?? "1"}\n${l.quantity}`;
+    for (const [m] of SPLIT) key += `\n${l.values[m] ?? "none"}`;
+    key += `\n${splitText(l.estimates)}`;
     let grams = splits.get(key);
     if (!grams) {
       if (splits.size >= MOST_SPLITS) splits.clear();

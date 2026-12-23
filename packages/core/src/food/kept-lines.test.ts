@@ -6,7 +6,15 @@ import Big from "big.js";
 import { describe, expect, it } from "vitest";
 import { MICROS } from "../engines/targets";
 import { seeded } from "../verbs/property";
-import { FIBRE_TYPES, KINDS, macroKinds, MACROS, type KindLine } from "./kinds";
+import { EDIBLE_FIELD } from "./edible";
+import {
+  FIBRE_TYPES,
+  KINDS,
+  lineEstimates,
+  macroKinds,
+  MACROS,
+  type KindLine,
+} from "./kinds";
 import { dayMicros } from "./micros";
 import { lineTotals } from "./totals";
 
@@ -91,6 +99,9 @@ describe("a line's kinds and micros, remembered", () => {
           }
         : {}),
     }));
+    // a frozen one's text is made once (`frozen-text.ts`), any other's each time
+    for (const [i, l] of lines.entries())
+      if (i % 2 && l.estimates) Object.freeze(l.estimates);
     for (let i = 0; i < 6_000; i += 1) {
       const asked = Array.from({ length: r.int(1, 3) }, () => r.pick(lines));
       const servings = r.pick([null, "1", "2", "0.5"]);
@@ -106,5 +117,28 @@ describe("a line's kinds and micros, remembered", () => {
       // what a caller does to its answer stays its own
       for (const k of Object.keys(got)) (got as Record<string, number>)[k] = -1;
     }
+  });
+
+  it("its estimates under its marca's are the same frozen as not, and one changed is read again", () => {
+    const r = seeded(239);
+    const one = (): Record<string, string> =>
+      Object.fromEntries([
+        ...MICROS.flatMap((m) => (r.next() < 0.4 ? [[m, String(r.int(1, 90))]] : [])),
+        ...(r.next() < 0.5 ? [[EDIBLE_FIELD, String(r.int(40, 99))]] : []),
+      ]);
+    const open = new Map(Array.from({ length: 12 }, (_, i) => [`f${i}`, one()]));
+    const shut = new Map([...open].map(([k, v]) => [k, Object.freeze({ ...v })]));
+    const id = () => (r.next() < 0.2 ? null : `f${r.int(0, 13)}`);
+    for (let i = 0; i < 3_000; i += 1) {
+      const line = { itemId: id(), productId: id() };
+      const eaten = r.next() < 0.3;
+      expect(lineEstimates(line, shut, eaten)).toEqual(lineEstimates(line, open, eaten));
+    }
+    const food = { [MICROS[0]!]: "1" };
+    const at = new Map([["f", food]]);
+    const line = { itemId: "f" };
+    expect(lineEstimates(line, at)).toEqual({ [MICROS[0]!]: "1" });
+    food[MICROS[0]!] = "2";
+    expect(lineEstimates(line, at)).toEqual({ [MICROS[0]!]: "2" });
   });
 });
