@@ -8,7 +8,7 @@
  * pick does.
  */
 import { useEffect, useState } from "react";
-import { AddTile, RowScore, ShutBox, type BoxEntry } from "@lifeos/kit";
+import { AddTile, ShutBox, type BoxEntry, LineCells } from "@lifeos/kit";
 import { disusedChips, disusedFilter } from "@lifeos/core/catalog/disused";
 import {
   canBeHeld,
@@ -23,37 +23,6 @@ import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
 
 const W = add.inPlace;
-
-/**
- * The line's own cells (Q-291 (a), Q-272 (a)): name · what a tap adds · score, as the line it
- * becomes — no box in the box. A meal is never drawn so: it is the Library's own shut row
- * wherever it is offered or held (`ShutBox`, PAT-110).
- */
-function LineCells({
-  name,
-  value,
-  score,
-}: {
-  name: string;
-  value?: string | null | undefined;
-  score?: BoxEntry["score"] | undefined;
-}) {
-  return (
-    <span className="k-itable voted" role="table">
-      <span className="k-irow" role="row">
-        <span className="k-iname" role="cell">
-          <span className="k-clip">{name}</span>
-        </span>
-        <span className="k-iqty" role="cell">
-          <span className="k-iamount fixed">{value ?? ""}</span>
-        </span>
-        <span className="k-ivoto" role="cell">
-          {score && <RowScore score={score} />}
-        </span>
-      </span>
-    </span>
-  );
-}
 
 export type LineFood = Pick<
   Thing,

@@ -15,17 +15,21 @@ import { food } from "@/i18n/food";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   F,
-  Glyph,
   ICONS,
   type BoxEntry,
   type GlyphOf,
   type NutrientsData,
   NO_HELD,
-  ToastSlot,
   useGo,
   useUndos,
   useHeld,
   type Held,
+  Choices,
+  KeyToast,
+  OnRail,
+  Group,
+  Key,
+  Say,
 } from "@lifeos/kit";
 import type { PlanRow } from "./block-items";
 import { EntryRow, type Brands, type RowIntent } from "./EntryRow";
@@ -593,52 +597,35 @@ export function DayView({
   const ahead = !!clock && !clock.gone && !now;
 
   const filters = chips ? (
-    <nav className="k-chips" aria-label="Filtra la giornata">
-      {offered.fam.map((f) => {
-        const label = ICONS.domains[f.value]?.label ?? f.value;
-        return (
-          <button
-            key={f.value}
-            type="button"
-            className="k-chip"
-            aria-pressed={sel.fam.includes(f.value)}
-            aria-label={label + ", " + f.count}
-            onClick={() => choose("fam", f.value)}
-          >
-            <Glyph of={{ fam: f.value }} size="s" />
-            <span className="k-meta">{f.count}</span>
-          </button>
-        );
-      })}
-      {offered.status.map((s) => (
-        <button
-          key={s.value}
-          type="button"
-          className="k-chip"
-          aria-pressed={sel.status.includes(s.value)}
-          onClick={() => choose("status", s.value)}
-        >
-          {STATUS_LABEL[s.value as Status]}
-          <span className="k-meta">{s.count}</span>
-        </button>
-      ))}
-      {active && (
-        <button
-          type="button"
-          className="k-chip"
-          onClick={() => {
-            setSel(NONE);
-            try {
-              localStorage.removeItem(KEY);
-            } catch {
-              // Nothing remembered to clear.
-            }
-          }}
-        >
-          Azzera
-        </button>
-      )}
-    </nav>
+    <Choices
+      label="Filtra la giornata"
+      options={[
+        ...offered.fam.map((f) => ({
+          key: "fam:" + f.value,
+          label: ICONS.domains[f.value]?.label ?? f.value,
+          of: { fam: f.value },
+          count: f.count,
+          on: sel.fam.includes(f.value),
+        })),
+        ...offered.status.map((s) => ({
+          key: "status:" + s.value,
+          label: STATUS_LABEL[s.value as Status],
+          count: s.count,
+          on: sel.status.includes(s.value),
+        })),
+        ...(active ? [{ key: "none", label: "Azzera" }] : []),
+      ]}
+      onPick={(key) => {
+        const [of, value] = key.split(":");
+        if (value !== undefined) return choose(of as "fam" | "status", value);
+        setSel(NONE);
+        try {
+          localStorage.removeItem(KEY);
+        } catch {
+          // Nothing remembered to clear.
+        }
+      }}
+    />
   ) : null;
 
   return (
@@ -646,7 +633,7 @@ export function DayView({
       {shown.length === 0 && shownUntimed.length === 0 && !ahead ? (
         <>
           {filters}
-          <p className="k-empty k-meta">Nessuna voce con questi filtri.</p>
+          <Say as="empty">Nessuna voce con questi filtri.</Say>
         </>
       ) : (
         <>
@@ -669,9 +656,9 @@ export function DayView({
                 : {})}
               row={(r, mode, onRail) =>
                 r === waterRow && water ? (
-                  <div id="acqua" className="k-anchor">
+                  <OnRail as="spot" id="acqua">
                     <WaterRow water={water} mode={mode} onRail={onRail} />
-                  </div>
+                  </OnRail>
                 ) : ghostIds.has(r.id) ? (
                   // an entry the Piano proposes: the piece every saved planned uses, its ring
                   // too (Q-439 (a), D2; PAT-15) — not an entry yet, so the ring opens the flow
@@ -706,8 +693,7 @@ export function DayView({
           {shownUntimed.length > 0 && (
             // Below the day's end, aligned with the bands, with no rail (UI-77); the same
             // card as a timed entry, its icon bare (UI-81: a tile only on button rows).
-            <section className="k-stack g3 k-untimed" aria-label="Senza orario">
-              <span className="k-meta">Senza orario</span>
+            <OnRail as="untimed" label="Senza orario">
               {shownUntimed.map((e) => (
                 <EntryRow
                   key={e.id + (starts(e.id) ? ":open" : "")}
@@ -720,52 +706,44 @@ export function DayView({
                   {...lineEdits(e)}
                 />
               ))}
-            </section>
+            </OnRail>
           )}
         </>
       )}
       {plannedIds.length > 0 && (
         // outside the rail: full width, no rail indent (his §333, W-11, W-12)
-        <div className="k-fillrow" aria-label="Azioni sulla giornata">
-          <button type="button" className="k-btn act" onClick={clearPlanned}>
+        <Group flow="keys" label="Azioni sulla giornata">
+          <Key rank="act" onPress={clearPlanned}>
             Togli i previsti ({plannedIds.length})
-          </button>
-        </div>
+          </Key>
+        </Group>
       )}
       {toast && (
-        <ToastSlot stamp={toast}>
-          <div className="k-toastbar">
-            <div className="k-toast" role="status">
-              <span>{toast.text}</span>
-              {toast.alt && (
-                <button
-                  type="button"
-                  className="k-btn link"
-                  onClick={async () => {
-                    const alt = toast.alt!;
-                    setToast(null);
-                    try {
-                      await alt.run();
-                    } catch {
-                      failed();
-                    }
-                  }}
-                >
-                  {toast.alt.label}
-                </button>
-              )}
-              {toast.undo && (
-                <button
-                  type="button"
-                  className="k-btn link"
-                  onClick={() => void toast.undo!()}
-                >
-                  Annulla
-                </button>
-              )}
-            </div>
-          </div>
-        </ToastSlot>
+        <KeyToast
+          stamp={toast}
+          text={toast.text}
+          keys={[
+            ...(toast.alt
+              ? [
+                  {
+                    label: toast.alt.label,
+                    onPress: async () => {
+                      const alt = toast.alt!;
+                      setToast(null);
+                      try {
+                        await alt.run();
+                      } catch {
+                        failed();
+                      }
+                    },
+                  },
+                ]
+              : []),
+            ...(toast.undo
+              ? [{ label: "Annulla", onPress: () => void toast.undo!() }]
+              : []),
+          ]}
+        />
       )}
     </>
   );

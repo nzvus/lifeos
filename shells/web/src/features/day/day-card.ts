@@ -12,6 +12,7 @@ import {
   type TrendData,
   type DayLane,
   type SmallFactData,
+  tint,
 } from "@lifeos/kit";
 import type { Day, DayItem } from "@lifeos/core/day";
 import { costTrend } from "./day-cost";
@@ -252,7 +253,7 @@ export function dayCardOf(a: {
         ...a.energy,
         pasti: mealsOf(a.byMeal.foods ?? [], a.items),
         kcal: kc,
-        tone: lv ? `var(--heat-${lv})` : "var(--ink)",
+        tone: tint(lv ? `heat-${lv}` : "ink"),
         frameNow,
         lanes: lanesOf({
           items: a.items,
