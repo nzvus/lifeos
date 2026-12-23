@@ -117,6 +117,9 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 
 ### Beside the lanes, at night
 
+- **W-260** *(23 Dec, from W-252’s Builder, read in the code, not the user’s words; joins W-201)* A meal’s line changed on its page and taken back with «Annulla» is not stored as it was: after a marca, the gone marca’s name is lost; after a removal, the line comes back last, on the usual marca, without its stati. And two lines of one food, one on a gone marca and one on none, have one key: a tap on the first changes the second.
+  **Left:** `MealIngredients.tsx` uses the door’s own undo, as `heldSet` does; a line’s own id in the key; tests seen to fail.
+
 - **W-259** *(23 Dec, the inbox, from fleet, not the user’s words)* Tests leave folders in /tmp, which is memory on x1yoga: since 22 Dec 589 `guards-*` (`scripts/guards.test.mjs`) and 663 with a random name holding only `ssr` (vitest’s, a guess); beside them `lifeos-templates-*` of killed runs, 41 MB each. The push guard’s vitest also stands outside `heavy.sh`: two heavy runs at once, out of memory at 10:43.
   **Left:** each run removes its own, also when stopped, with a check that counts; what makes the `ssr` ones found; a sweep of the old, by name, none open; the guard’s run in the same one lane.
 
@@ -143,10 +146,6 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 
 - **W-250** *(22 Dec, from the floors' run, not his words; session 5 «Velocità e telefono»; joins W-183, W-185, DT-63)* What the measuring found, no fix built.
   **Left:** finishGym 563 KB and removeGym 522 KB: the score apart from the add's piece (`day-page.tsx`, after A2). An export goes out uncompressed: cause not found. `equal-q609.db.test.ts:355` fails by luck: 0 of 24 runs on 23 Dec, cause not found, the next failure's log kept. Read in the code, not run: `acrossBrands` sorts by start only, so a use with no start goes last (42 lines on the export). Then `~/.cache/w250`, a copy of the data, goes. Done 23 Dec (#656): `recomputeTargets` deleted, no caller in the repo; `undoLoop` runs until each loss came up, at most 600 (undo: revert 70c6ef1c, f37da35c).
-
-- **W-252** *(23 Dec, seen while mending W-246, not the user's words; joins W-201, session 1)* On a copy of the data 4 parts of live recipes name as «preferred» a marca (2) or a confezione (2) that is deleted: older merges left them.
-  **Read 23 Dec** (`LIFEOS/review/2026-12-22/w252.md`): the 4 are 2 lines of 2 archived meals, nothing wrong shows. The fault is in the code: on a line whose stored marca is gone, picking a marca and setting the stati are refused, nothing is saved; 5 lines on the export, 1 in a live meal. Run on a copy: refused, then accepted with the gone marca off.
-  **Left:** `setRecipeFoodBrand` (`core/food/recipes.ts` 507) and `setRecipeFoodPreps` (`core/food/preset.ts` 39) find the line as the reader shows it, a marca no longer offered counting as none; a test seen to fail. No script on the data.
 
 - **W-243** *(22 Dec, from the reframe, not the user's words)* The house in order, docs and guards only.
   **Left:** (1) seven change folders archived, their deltas merged into the spec: `add`, `day-card`, `macro-rings` (VIS-50 still says «four thin macro bars»), `one-collection`, `food-data`, `gym`, `edit-engine`; `send-changed` after W-183's medians; (2) `scripts/hooks/guard.py` START and PUSH: an option is read one way only, a trial of 3.000 options under 3 s (the inbox, 22 Dec); (3) `docs/spec` without «genitori» and «figli» once B1 is merged; (4) the 32 unmerged branches that are no archive looked at one by one: merged by other means, or kept as `archive/`; (6) done 23 Dec (Q-655 (a)). (5) done 23 Dec: one change a lane, three lanes at most. The push guard's vitest took 8 GB at once: capped by the free memory, done 22 Dec.
@@ -334,6 +333,10 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 
 
 ## Done
+
+- **W-252** (to Done 23 Dec) *(23 Dec, seen while mending W-246, not the user's words; joins W-201, session 1)* On a copy of the data 4 parts of live recipes name as «preferred» a marca (2) or a confezione (2) that is deleted: older merges left them.
+  **Read 23 Dec** (`LIFEOS/review/2026-12-22/w252.md`): the 4 are 2 lines of 2 archived meals, nothing wrong shows. The fault is in the code: on a line whose stored marca is gone, picking a marca and setting the stati are refused, nothing is saved; 5 lines on the export, 1 in a live meal. Run on a copy: refused, then accepted with the gone marca off.
+  **Done 23 Dec, #659** (e04f8ab6): one rule, `core/catalog/offered.ts`: a stored marca no longer offered counts as none, for the marca, the stati, the grams, «Nell’Elenco» and «È una marca di»; the line keeps it until another is picked. 11 new tests fail on the old code. Not opened in a browser, not run on the user’s data. Undo: `git revert e04f8ab6`.
 
 - **W-256** (to Done 23 Dec) *(23 Dec, fleet’s Lead, from its review; not the user’s words; joins W-233, W-185)* The band’s steps stored as one entry a day, its 24 hours in one text value, not one entry an hour. Reckoned by fleet, not counted here: 14 rows a day against 60, 5.110 a year against 21.900; the whole database holds 48.919 (`floors.json`, `/api/sync/load`), and each new device loads it all.
   **Read as (Claude), a guess till the code is tried:** the day’s one entry is the better shape, and also puts one thing on the day’s line, not 24. Its cost: MOD-65 «by reading» and `readingOf` read inside the value; a typed day keeps its own rows. Today no migration, after the first real write one: so it is settled before #658 merges. With it: MOD-12 has no level for a value a device counted (`plan.ts` writes 1 by itself), and MOD-11 «only he edits» is not true of a device’s own row.
