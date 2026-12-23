@@ -156,14 +156,19 @@ export const DELETES: Record<string, readonly string[]> = {
   "toLibrary savedEstimate": ["catalog_values:*"],
 };
 
-/** The losses `verb` can make that none of its runs made: one left, and its undo is not proven. */
-export function expectTaken(verb: string, taken: ReadonlySet<string>) {
+/** The losses `verb` can make that none of its runs made. */
+export function untaken(verb: string, taken: ReadonlySet<string>): string[] {
   const made = (what: string) =>
     what.endsWith("*")
       ? [...taken].some((t) => t.startsWith(what.slice(0, -1)) && !t.endsWith(" again"))
       : taken.has(what);
+  return (DELETES[verb] ?? []).filter((what) => !made(what));
+}
+
+/** Every loss `verb` can make was made: one left, and its undo is not proven. */
+export function expectTaken(verb: string, taken: ReadonlySet<string>) {
   expect(
-    (DELETES[verb] ?? []).filter((what) => !made(what)),
+    untaken(verb, taken),
     `${verb}: its code can take these away, no run did`,
   ).toEqual([]);
 }
