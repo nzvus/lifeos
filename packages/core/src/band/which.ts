@@ -5,7 +5,8 @@
  * was given, as they are. A row is the band's when it holds the band's text (`said.ts`).
  *
  * **Steps** (`stepsRead`). A correction of the user's wins:
- *   1. a typed count with no hour is the day's total, alone;
+ *   1. a typed count with no hour is the day's total, alone, where the typed ones by themselves
+ *      read it (`totalByDay`: it holds more than the last typed at an hour);
  *   2. a typed count with an hour sets the count at that moment, and what the band counts later
  *      goes on from it. The band keeps its count by the hour, so inside the hour of the typed
  *      one its own count is the nearest to the typed one that hour allows: a count typed off the
@@ -18,13 +19,15 @@
  * to 2 h), against each night of the band's:
  *   1. only one of the two → that one;
  *   2. the two meet, and both ends are within 30 minutes → the band's times and minutes, the
- *      user's quality; theirs stays;
- *   3. they meet and an end is further apart, or the typed night covers several of the band's →
+ *      user's quality; theirs stays. A nap (under 3 h) typed so near the night that the two join
+ *      is left out of the comparison, and read;
+ *   3. they meet and an end is further apart, or the typed night is several of the band's →
  *      the typed one, and the night says the two `differ`. The user settles it by binning one: a
  *      binned night of the band never comes back (`plan.ts`);
  *   4. a night the band has not ended yet never stands before a typed one.
  * 30 minutes: the band `engines/sleep` calls regular, so the pick alone never costs regularity.
  */
+import { totalByDay } from "../engines/signals";
 import { sleepPeriods } from "../engines/sleep";
 import { hoursIn, saidIn, type Hours } from "./said";
 
@@ -61,7 +64,9 @@ export function stepsRead<R extends StepsRow>(
       continue;
     }
     const typed = own.filter((r) => !r.band && r.steps !== null);
-    const total = typed.some((r) => r.at === null);
+    // the typed ones alone, read as on a day with no band: is it the one with no hour?
+    const counts = typed.map((r) => ({ day, n: r.steps!, at: r.at?.getTime() ?? null }));
+    const total = typed.length > 0 && totalByDay(counts)[0]!.at === null;
     // two bands on one day are never added: the one that counted more
     const band = own.reduce<R | null>(
       (a, r) => (r.band && (r.steps ?? 0) > (a?.steps ?? -1) ? r : a),
@@ -71,9 +76,10 @@ export function stepsRead<R extends StepsRow>(
       out.push(r.band || (total && r.at !== null) ? { ...r, steps: null } : r);
     if (total || !band) continue;
     const hours = hoursIn(band.band);
+    const placed = typed.filter((r) => r.at !== null);
     const more = hours
-      ? readingsOf(hours, band.steps!, typed as Reading[])
-      : typed.length
+      ? readingsOf(hours, band.steps!, placed as Reading[])
+      : placed.length
         ? []
         : [{ at: null, steps: band.steps! }];
     out.push(...more.map((r) => reading(band, r)));
@@ -162,6 +168,34 @@ export type NightRead<R> = {
   differ: boolean;
 };
 
+/** Under this a typed piece outside the band's night is a nap, not half of a night it missed. */
+const NAP_UNDER_MS = 3 * 3_600_000;
+
+/**
+ * The typed pieces that are naps beside the band's night, when the others are that same night
+ * (both ends within half an hour); null when no run of them is.
+ */
+function napsBeside<R extends NightRow>(band: R, typed: readonly R[]): R[] | null {
+  const rows = [...typed].sort((a, b) => a.start.getTime() - b.start.getTime());
+  for (let length = rows.length; length > 0; length--)
+    for (let i = 0; i + length <= rows.length; i++) {
+      const run = rows.slice(i, i + length);
+      const wake = new Date(Math.max(...run.map((r) => r.end.getTime())));
+      const others = rows.filter((r) => !run.includes(r));
+      if (
+        apart(band.start, run[0]!.start) <= SAME_NIGHT_MIN &&
+        apart(band.end, wake) <= SAME_NIGHT_MIN &&
+        others.every(
+          (r) =>
+            r.end.getTime() - r.start.getTime() < NAP_UNDER_MS &&
+            (r.end <= band.start || r.start >= band.end),
+        )
+      )
+        return others;
+    }
+  return null;
+}
+
 const apart = (a: Date, b: Date) => Math.abs(a.getTime() - b.getTime()) / 60_000;
 
 /** The nights read, oldest first; a piece `sleepPeriods` leaves out (over 14 h) is in none. */
@@ -180,15 +214,17 @@ export function nightsRead<R extends NightRow>(rows: readonly R[]): NightRead<R>
   for (const p of typed) {
     const met = band.filter((r) => meets(r).includes(p));
     const [one] = met;
-    const same =
-      met.length === 1 &&
-      meets(one!).length === 1 &&
-      apart(one!.start, p.bed) <= SAME_NIGHT_MIN &&
-      apart(one!.end, p.wake) <= SAME_NIGHT_MIN;
+    const naps =
+      met.length === 1 && meets(one!).length === 1 ? napsBeside(one!, p.rows) : null;
     out.push(
-      same && saidIn(one!.band)?.whole !== false
-        ? { from: "band", read: met, kept: p.rows, differ: false }
-        : { from: "typed", read: p.rows, kept: met, differ: met.length > 0 && !same },
+      naps && saidIn(one!.band)?.whole !== false
+        ? {
+            from: "band",
+            read: [...met, ...naps],
+            kept: p.rows.filter((r) => !naps.includes(r)),
+            differ: false,
+          }
+        : { from: "typed", read: p.rows, kept: met, differ: met.length > 0 && !naps },
     );
   }
   return out.sort((a, b) => a.read[0]!.start.getTime() - b.read[0]!.start.getTime());

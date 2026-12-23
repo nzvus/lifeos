@@ -63,6 +63,7 @@ describe("read again (W-233): nothing doubled, a cut night made whole, his hand 
       change: [],
       left: [],
       bin: [],
+      carry: [],
       same: facts.map((f) => f.id),
     });
   });
@@ -132,6 +133,7 @@ describe("read again (W-233): nothing doubled, a cut night made whole, his hand 
       same: [],
       left: [{ id: typed.id, why: "his" }],
       bin: [],
+      carry: [],
     });
   });
 
@@ -179,6 +181,64 @@ function someBand(r: Seeded): { all: BandRows; upTo: (at: number) => BandRows } 
   });
   return { all: upTo(from + 5 * 86400), upTo };
 }
+
+describe("two bands, and the user's hand on the rows (W-233)", () => {
+  it("random facts, moves and bins, read three times: never a stored id added, then nothing to do", () => {
+    const r = seeded(6581);
+    const met = { moved: 0, binned: 0, overlap: 0 };
+    for (let i = 0; i < 400; i++) {
+      const from = Date.parse("2026-06-10T14:00Z");
+      const nights = (device: number) => {
+        const out: BandRows["nights"] = [];
+        let at = from + r.int(0, 300) * 60_000;
+        for (let k = 0; k < r.int(1, 4); k++) {
+          const end = at + r.int(20, 500) * 60_000;
+          const iso = (t: number) => new Date(t).toISOString();
+          out.push({ ...night(iso(at), iso(end), { ended: r.pick([0, 1]) }), device });
+          at = end + r.int(1, 600) * 60_000;
+        }
+        return out;
+      };
+      const file = (list: BandRows["nights"]) =>
+        bandFacts(
+          {
+            ...none,
+            devices: [
+              { device: 1, key: "one" },
+              { device: 2, key: "two" },
+            ],
+            nights: list,
+          },
+          ctx,
+        );
+      const all = [...nights(1), ...nights(2)];
+      let store = write([], file(all.filter(() => r.next() < 0.7)));
+      store = store.map((s) => {
+        const at = r.next();
+        if (at < 0.2) met.binned++;
+        if (at >= 0.2 && at < 0.5) met.moved++;
+        if (at < 0.2) return { ...s, deleted: true };
+        const by = (n: number) => new Date(n + r.int(-400, 400) * 60_000);
+        return at < 0.5 ? { ...s, startAt: by(+s.startAt!) } : s;
+      });
+      const facts = file(all);
+      met.overlap += Number(
+        facts.some((f) =>
+          facts.some((g) => g !== f && f.startAt! < g.endAt! && g.startAt! < f.endAt!),
+        ),
+      );
+      for (const n of [1, 2, 3]) {
+        const p = planBand(facts, store);
+        const ids = new Set(store.map((s) => s.id));
+        expect(p.add.filter((f) => ids.has(f.id))).toEqual([]);
+        if (n > 1) expect(p).toMatchObject({ add: [], change: [], bin: [] });
+        store = write(store, facts);
+        expect(new Set(store.map((s) => s.id)).size).toBe(store.length);
+      }
+    }
+    for (const n of Object.values(met)) expect(n).toBeGreaterThan(50);
+  });
+});
 
 describe("typed against band, on random cases (floors rule 5)", () => {
   it("files read in any order, any times: no typed row changed, one row a fact", () => {

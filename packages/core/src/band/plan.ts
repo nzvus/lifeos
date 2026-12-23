@@ -9,6 +9,7 @@
  * - A row of the band the user changed or put in the bin is theirs: left as it is. It is told by
  *   the print of what the band had said, kept in the row's one text value (`said.ts`). A value
  *   the band never says (a night's «Qualità») is no change of what it said.
+ * - A night read whole over its pieces keeps one row; what the user said on another goes with it.
  * - An older file (a copy come back late) never undoes a newer one: `older`.
  * A row emptied from the bin after 30 days is not remembered: `write.ts` takes the facts of
  * fewer days than that.
@@ -30,6 +31,9 @@ export type StoredEntry = {
   values: Record<string, number>;
   /** The value `SEAL` as stored. */
   seal: string | null;
+  /** The fields the user filled on it (a night's «Qualità»), and whether they wrote a note. */
+  theirs?: readonly string[];
+  noted?: boolean;
 };
 
 export type BandPlan = {
@@ -40,6 +44,8 @@ export type BandPlan = {
   left: { id: string; why: "his" | "bin" | "older" }[];
   /** Pieces of a night now read whole in another row: to the bin, never dropped. */
   bin: string[];
+  /** What the user said on such a piece, copied to the row that is read. */
+  carry: { from: string; to: string; fields: readonly string[] }[];
 };
 
 type Row = Pick<Fact, "day" | "startAt" | "endAt" | "whole"> & {
@@ -72,7 +78,12 @@ const ordered = (x: unknown): unknown =>
 
 /** What is kept beside a fact's numbers, as text. */
 export const sealOf = (f: Fact): string =>
-  JSON.stringify({ print: printed(f.kind, f), whole: f.whole, ...f.more });
+  JSON.stringify({
+    print: printed(f.kind, f),
+    whole: f.whole,
+    by: printOf(f.band),
+    ...f.more,
+  });
 
 const isBand = (kind: string): kind is BandKind => kind in BAND_FIELDS;
 
@@ -80,9 +91,11 @@ export function planBand(
   facts: readonly Fact[],
   stored: readonly StoredEntry[],
 ): BandPlan {
-  const plan: BandPlan = { add: [], change: [], same: [], left: [], bin: [] };
+  const plan: BandPlan = { add: [], change: [], same: [], left: [], bin: [], carry: [] };
   const byId = new Map(stored.map((s) => [s.id, s]));
   const own = stored.filter((s) => s.source === DEVICE);
+  // every fact its own row first: no other fact may take it
+  const owned = new Set(facts.map((f) => f.id));
   const taken = new Set<string>();
   for (const f of facts) {
     const at = byId.get(f.id);
@@ -91,7 +104,8 @@ export function planBand(
       plan.left.push({ id: at.id, why: "his" });
       continue;
     }
-    const [row, ...pieces] = rowsOf(f, at, own).filter((s) => !taken.has(s.id));
+    const free = own.filter((s) => !owned.has(s.id) && !taken.has(s.id));
+    const [row, ...pieces] = rowsOf(f, at, free);
     if (!row) {
       plan.add.push(f);
       continue;
@@ -105,15 +119,22 @@ export function planBand(
     }
     if (again) plan.same.push(row.id);
     else plan.change.push({ id: row.id, fact: f });
+    const filled = new Set(row.theirs);
     for (const p of pieces) {
       taken.add(p.id);
-      if (!keeps(f, p)) plan.bin.push(p.id);
+      const fields = p.theirs ?? [];
+      // what the user said on it goes along; where the row has its own, the piece stays
+      if (keeps(f, p) || p.noted || fields.some((x) => filled.has(x))) continue;
+      plan.bin.push(p.id);
+      if (fields.length) plan.carry.push({ from: p.id, to: row.id, fields });
+      fields.forEach((x) => filled.add(x));
     }
   }
   return plan;
 }
 
-/** The band's rows a fact is about: its own id; for a span, those that meet it too. */
+/** The band's rows a fact is about: its own; for a span, those of the same band that no fact
+ * owns (`own`) and that meet it too. */
 function rowsOf(f: Fact, at: StoredEntry | undefined, own: readonly StoredEntry[]) {
   const [start, end] = [f.startAt, f.endAt];
   if (!start || !end) return at ? [at] : [];
@@ -121,14 +142,19 @@ function rowsOf(f: Fact, at: StoredEntry | undefined, own: readonly StoredEntry[
     (s) =>
       s.id !== f.id &&
       s.kind === f.kind &&
+      saidIn(s.seal)?.by === printOf(f.band) &&
       s.startAt &&
       s.endAt &&
       s.startAt < end &&
       s.endAt > start,
   );
-  // theirs first: a night they corrected or binned answers for the pieces beside it
-  const theirs = (s: StoredEntry) => Number(!!touched(s));
-  return [...(at ? [at] : []), ...met].sort((a, b) => theirs(b) - theirs(a));
+  // a night they corrected answers for the pieces beside it; then the fact's own row; then a
+  // binned one (with a row of its own live, that is a piece this plan binned)
+  const first = (s: StoredEntry) => {
+    const why = touched(s);
+    return why === "his" ? 3 : s === at ? 2 : why ? 1 : 0;
+  };
+  return [...(at ? [at] : []), ...met].sort((a, b) => first(b) - first(a));
 }
 
 /** Whether the user changed a row of the band's, or put it in the bin. */
@@ -136,7 +162,7 @@ function touched(s: StoredEntry): "his" | "bin" | null {
   if (s.deleted) return "bin";
   const said = saidIn(s.seal);
   if (!said || !isBand(s.kind)) return "his";
-  const { print, whole, ...more } = said;
+  const { print, whole, by: _by, ...more } = said;
   return printed(s.kind, { ...s, whole, more }) === print ? null : "his";
 }
 

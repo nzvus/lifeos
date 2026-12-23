@@ -114,6 +114,73 @@ describe("putBand (W-233)", () => {
     expect(nightIn(v.find((x) => x.field === SEAL)!.text)).toMatchObject({ deepMin: 77 });
   });
 
+  it("two bands with the same night, the file read twice: nothing written, nothing thrown", async () => {
+    const n = night("2026-06-10T21:00Z", "2026-06-11T05:00Z");
+    const facts = factsOf(a, {
+      devices: [
+        { device: 1, key: "one" },
+        { device: 2, key: "two" },
+      ],
+      nights: [n, { ...n, device: 2 }],
+    });
+    expect(await put(a, facts)).toMatchObject({ added: 2 });
+    expect(await put(a, facts)).toMatchObject({ added: 0, changed: 0, same: 2 });
+  });
+
+  it("the user moves the night's start back over the nap: the next read leaves both", async () => {
+    const facts = factsOf(a, {
+      nights: [
+        night("2026-06-10T17:00Z", "2026-06-10T18:00Z"),
+        night("2026-06-10T21:00Z", "2026-06-11T05:00Z"),
+      ],
+    });
+    await put(a, facts);
+    const start = new Date("2026-06-10T17:30Z");
+    const main = facts.find((f) => f.day === "2026-06-11")!;
+    await db.update(entries).set({ startAt: start }).where(eq(entries.id, main.id));
+    expect(await put(a, facts)).toMatchObject({ ok: true, added: 0, same: 1, left: 1 });
+    expect(await put(a, facts)).toMatchObject({ ok: true, added: 0, changed: 0 });
+    const now = (await rowsOf(a)).filter((e) => !e.deletedAt);
+    expect(now).toHaveLength(2);
+    expect(now.find((e) => e.id === main.id)!.startAt).toEqual(start);
+  });
+
+  it("a night in two pieces, then whole: the quality said on a piece goes with it", async () => {
+    const pieces = [
+      night("2026-06-10T21:00Z", "2026-06-10T23:00Z"),
+      night("2026-06-11T01:00Z", "2026-06-11T05:00Z"),
+    ];
+    const whole = [night("2026-06-10T21:00Z", "2026-06-11T05:00Z")];
+    const quality = async () =>
+      (await valuesOf(a))
+        .filter((v) => v.field === "quality")
+        .map((v) => [v.entryId, Number(v.num)]);
+    const of = async (day: string) =>
+      (await rowsOf(a)).find((e) => e.startAt!.toISOString().startsWith(day))!.id;
+    await put(a, factsOf(a, { nights: pieces }));
+    const [one, two] = [await of("2026-06-10"), await of("2026-06-11")];
+    await setEntryNum(db, a, two, "quality", 4);
+    expect(await put(a, factsOf(a, { nights: whole }))).toMatchObject({ binned: 1 });
+    expect(await quality()).toContainEqual([one, 4]);
+    expect(await put(a, factsOf(a, { nights: whole }))).toMatchObject({
+      changed: 0,
+      binned: 0,
+      same: 1,
+    });
+    // both have one: the row's own stays, and the other is not binned
+    await db.delete(entries);
+    await put(a, factsOf(a, { nights: pieces }));
+    await setEntryNum(db, a, one, "quality", 2);
+    await setEntryNum(db, a, two, "quality", 4);
+    expect(await put(a, factsOf(a, { nights: whole }))).toMatchObject({ binned: 0 });
+    expect(await quality()).toEqual(
+      expect.arrayContaining([
+        [one, 2],
+        [two, 4],
+      ]),
+    );
+  });
+
   it("a row of the band's in the bin stays there", async () => {
     await put(a, factsOf(a, fullDay));
     await db.update(entries).set({ deletedAt: NOW }).where(eq(entries.userId, a.id));

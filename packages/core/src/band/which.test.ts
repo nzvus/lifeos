@@ -62,6 +62,14 @@ describe("steps: a correction of the user's wins, the band goes on from it (BD-4
     expect(says(band, typed("10:00", 40), typed(null, 900))).toEqual([[null, 900]]);
   });
 
+  it("the no-hour total wins only where the typed ones alone read it, as with no band", () => {
+    const [closing, later] = [typed(null, 5000), typed("17:00", 6500)];
+    expect(total(closing, later)[0]!.n).toBe(6500);
+    // 50 steps of the band's after 17:00
+    expect(total(closing, later, band)[0]!.n).toBe(6550);
+    expect(total(typed(null, 7000), later, band)[0]!.n).toBe(7000);
+  });
+
   it("a typed count with an hour sets the count there; the band's later hours go on from it", () => {
     // 100 by 10:00 for the band; the user says 400: 300 more from there on
     expect(says(band, typed("10:00", 400))).toEqual([
@@ -199,6 +207,18 @@ describe("a day's voci (`items.ts`)", () => {
     expect(withoutKept([theirs, close])).toEqual([close]);
     const old = [theirs];
     expect(withoutKept(old)).toBe(old);
+  });
+
+  it("a nap typed soon after the night does not make the two nights differ", () => {
+    const nap = span("2026-06-11T06:20Z", "2026-06-11T06:50Z");
+    expect(sleepRows([theirs, nap, close], [])).toMatchObject({
+      read: [nap, close],
+      kept: [theirs],
+      differ: [],
+    });
+    // the first half of a night the band did not see is no nap: they differ
+    const half = span("2026-06-10T17:10Z", "2026-06-10T20:40Z");
+    expect(sleepRows([half, theirs, close], []).differ).toEqual([close]);
   });
 
   it("the band's night read both around the day and in it is one", () => {

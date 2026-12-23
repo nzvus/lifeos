@@ -7,8 +7,9 @@
  *          from `from` on (null: no minute of that hour reached the file), and the steps `lost`
  *   sleep  its minutes awake, deep, light, REM
  *   vitals `to`
- * A row is the band's when it holds this value: the readers ask for it alone, so a day the band
- * never wrote costs them no byte more. Pure, Node-free: read on the phone too.
+ * A row is the band's when it holds this value: the readers ask for it alone, so a row the band
+ * never wrote costs them an empty «{}» (or a null) and no more. Pure, Node-free: read on the
+ * phone too.
  */
 import { z } from "zod";
 
@@ -52,7 +53,8 @@ export const nightSchema = z.strictObject({
 export const vitalsSchema = z.strictObject({ to: instant });
 export type More = Hours | z.infer<typeof nightSchema> | z.infer<typeof vitalsSchema>;
 
-const sealed = { print: z.string(), whole: z.boolean() };
+/** `by`: which band said it, as a print: of two bands, each row is its own band's. */
+const sealed = { print: z.string(), whole: z.boolean(), by: z.string().optional() };
 const text = z.union([
   hoursSchema.extend(sealed),
   nightSchema.extend(sealed),

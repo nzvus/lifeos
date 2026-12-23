@@ -150,6 +150,34 @@ export const putBandVerb = defineVerb({
       entryValues,
       [...added, ...changed].flatMap((r) => r.values),
     );
+    if (plan.carry.length) {
+      const said = await w.db
+        .select()
+        .from(entryValues)
+        .where(
+          and(
+            ownedBy(entryValues, w.owner),
+            inArray(
+              entryValues.entryId,
+              plan.carry.map((c) => c.from),
+            ),
+          ),
+        );
+      await w.add(
+        entryValues,
+        plan.carry.flatMap(({ from, to, fields }) =>
+          said
+            .filter((v) => v.entryId === from && fields.includes(v.field))
+            .map(({ field, num, text, bool }) => ({
+              entryId: to,
+              field,
+              num,
+              text,
+              bool,
+            })),
+        ),
+      );
+    }
     if (plan.bin.length)
       await w.change(entries, inArray(entries.id, plan.bin), { deletedAt: now });
     return {
@@ -164,7 +192,7 @@ export const putBandVerb = defineVerb({
 });
 
 /** The values the band says, of every type of its. */
-const SAID_FIELDS = [SEAL, ...Object.values(BAND_FIELDS).flat()];
+const SAID_FIELDS: readonly string[] = [SEAL, ...Object.values(BAND_FIELDS).flat()];
 
 /** The owner's rows the facts may be about: their ids, and the band's of those days, the bin's too. */
 async function storedOf(w: Writer, facts: readonly Fact[]): Promise<StoredEntry[]> {
@@ -178,6 +206,7 @@ async function storedOf(w: Writer, facts: readonly Fact[]): Promise<StoredEntry[
       startAt: entries.startAt,
       endAt: entries.endAt,
       deletedAt: entries.deletedAt,
+      note: entries.note,
     })
     .from(entries)
     .where(
@@ -209,15 +238,17 @@ async function storedOf(w: Writer, facts: readonly Fact[]): Promise<StoredEntry[
               entryValues.entryId,
               rows.map((r) => r.id),
             ),
-            inArray(entryValues.field, SAID_FIELDS),
           ),
         )
     : [];
-  return rows.map(({ deletedAt, ...r }) => {
-    const own = values.filter((v) => v.entryId === r.id);
+  return rows.map(({ deletedAt, note, ...r }) => {
+    const all = values.filter((v) => v.entryId === r.id);
+    const own = all.filter((v) => SAID_FIELDS.includes(v.field));
     return {
       ...r,
       deleted: deletedAt !== null,
+      noted: note !== "",
+      theirs: all.flatMap((v) => (SAID_FIELDS.includes(v.field) ? [] : [v.field])),
       values: Object.fromEntries(
         own.flatMap((v) => (v.num === null ? [] : [[v.field, Number(v.num)]])),
       ),
