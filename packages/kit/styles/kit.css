@@ -8431,7 +8431,7 @@ body > .k-page {
   font-weight: 600;
 }
 /* held from its chip it starts as wide, its padding in: the row it is in keeps its scroll */
-.k-kinnew.k-variantname[style] {
+.k-kinnew.k-variantname[style*="--was"] {
   box-sizing: border-box;
   min-width: var(--was);
   max-width: max(14em, var(--was));
