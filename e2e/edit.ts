@@ -75,6 +75,20 @@ export async function measureEdits() {
       ? a
       : null;
   };
+  // at rest: every move that ends has ended. The save before this editor redraws the box's own bars,
+  // `.k-seg`'s width in 500 ms: a place read in that move's slow tail passes for still, then is 1 px off
+  const settled = async (box: Element) => {
+    const moving = () =>
+      box
+        .getAnimations({ subtree: true })
+        .filter(
+          (a) =>
+            a.playState === "running" &&
+            Number.isFinite(a.effect?.getComputedTiming().endTime),
+        );
+    for (let m = moving(); m.length; m = moving())
+      await Promise.allSettled(m.map((a) => a.finished));
+  };
   let fields = 0;
   const found: string[] = [];
   const n = all().length;
@@ -96,6 +110,7 @@ export async function measureEdits() {
         .join(".")}` + ` «${text(tile) || text(e)}»`;
     e.scrollIntoView({ block: "center" });
     await wait(60);
+    await settled(box);
     // its place, taken before the tap: a tapped key may be replaced by its choices (R5)
     const spot = e.closest("section[id], [id]") ?? box;
     const before = {
