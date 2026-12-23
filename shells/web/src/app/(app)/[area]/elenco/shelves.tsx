@@ -6,7 +6,18 @@
  * away is not offered (Q-85 (a): the Pantry needs `purchase`). Server component.
  */
 import { VERB_SERVER } from "../[type]/[id]/verb-server";
-import { AreaFilter, Box, F, List, PageHeader } from "@lifeos/kit";
+import {
+  AreaFilter,
+  Box,
+  F,
+  List,
+  PageHeader,
+  Choices,
+  Key,
+  Page,
+  Say,
+  Section,
+} from "@lifeos/kit";
 import { catalogType, kindRegistry } from "@lifeos/core/kinds";
 import { RememberArea } from "@/features/library/RememberArea";
 import { ShelfList } from "@/features/library/ShelfList";
@@ -191,36 +202,32 @@ export async function AreaShelves({
     );
   }
   return (
-    <main className="k-page has-bd">
+    <Page>
       {/* no sentence under the title: the chip that is on names the shelf (his §346, image-2;
           VIS-111) */}
       <PageHeader {...placeHead("elenco")} />
       <AreaFilter area={area} hrefs={areaHrefs("elenco")} />
       <RememberArea area={area} />
-      <nav className="k-block" aria-label={"Elenchi di " + AREA_NAME[area]}>
-        <div className="k-chips">
-          {shelves.map(({ key: k, label }) => (
-            <a
-              key={k}
-              className={"k-chip" + (k === shelf ? " on" : "")}
-              href={href(k)}
-              aria-current={k === shelf ? "page" : undefined}
-            >
-              {label}
-            </a>
-          ))}
-        </div>
-      </nav>
+      <Choices
+        look="page"
+        label={"Elenchi di " + AREA_NAME[area]}
+        options={shelves.map(({ key, label }) => ({
+          key,
+          label,
+          href: href(key),
+          on: key === shelf,
+        }))}
+      />
       {twins > 0 && (
         // His near-duplicates, reviewed once (ADR-0060 slice f).
-        <div className="k-block">
-          <a className="k-link" href={AREA_HREF[area] + "/elenco/doppioni"}>
+        <Section holds="words" ground="none">
+          <Key rank="go" href={AREA_HREF[area] + "/elenco/doppioni"}>
             Possibili doppioni ({twins}) ›
-          </a>
-        </div>
+          </Key>
+        </Section>
       )}
       {body}
-    </main>
+    </Page>
   );
 }
 
@@ -245,28 +252,26 @@ function Pantry({ foods }: { foods: PantryFood[] }) {
   );
   if (foods.length === 0)
     return (
-      <section className="k-section g2" aria-label="Dispensa vuota">
-        <p className="k-help">
+      <Section holds="rows" label="Dispensa vuota">
+        <Say as="help">
           Segna cosa compri e la dispensa si tiene da sola: quello che mangi lo toglie
           lei. Apri un ingrediente in Ingredienti e premi «Comprato».
-        </p>
-      </section>
+        </Say>
+      </Section>
     );
   return (
     <>
-      <section className="k-section g2" aria-label="Da comprare">
-        <h2>Da comprare</h2>
+      <Section title="Da comprare" holds="rows">
         {buy.length === 0 ? (
-          <p className="k-help">Niente finisce prima della prossima spesa.</p>
+          <Say as="help">Niente finisce prima della prossima spesa.</Say>
         ) : (
           <List label="Da comprare">{buy.map(row)}</List>
         )}
-      </section>
+      </Section>
       {home.length > 0 && (
-        <section className="k-section g2" aria-label="In casa">
-          <h2>In casa</h2>
+        <Section title="In casa" holds="rows">
           <List label="In casa">{home.map(row)}</List>
-        </section>
+        </Section>
       )}
     </>
   );

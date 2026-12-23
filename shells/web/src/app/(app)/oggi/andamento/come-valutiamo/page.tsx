@@ -10,8 +10,17 @@
  * a session and the day open their score where they are (Today, the gym).
  */
 import { QualitySection } from "../quality-section";
-import type { CSSProperties } from "react";
-import { Box, F, PageHeader, type BoxEntry } from "@lifeos/kit";
+import {
+  Box,
+  F,
+  PageHeader,
+  type BoxEntry,
+  Choices,
+  Skyline,
+  Page,
+  Say,
+  Section,
+} from "@lifeos/kit";
 import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
@@ -57,81 +66,52 @@ export default async function ScoresPage({
   const of = { fam: page.fam, ...(page.sub ? { sub: page.sub } : {}) };
   const score = subject?.score;
   return (
-    <main className="k-page has-bd">
+    <Page>
       <PageHeader
         title="Come valutiamo"
         context={page.name + " · dal " + F.date(page.since)}
         back={{ label: "Andamento", href: "/oggi/andamento" }}
         of={{ place: "andamento" }}
       />
-      <section className="k-section g3" aria-label="Il modello">
+      <Section label="Il modello">
         {/* one sideways row, never wrapping (everything-in-place; his §264) */}
-        <nav className="k-hrow" aria-label="Modelli di voto">
-          {MODELS.map((m) => {
-            const p = modelPage(m);
-            return (
-              <a
-                key={m.id}
-                className="k-chip"
-                href={"/oggi/andamento/come-valutiamo?modello=" + m.id}
-                aria-current={m.id === model.id ? "page" : undefined}
-                style={
-                  m.id === model.id
-                    ? { background: "var(--ink)", color: "var(--sheet)" }
-                    : undefined
-                }
-              >
-                {p.name}
-              </a>
-            );
-          })}
-        </nav>
-        <span className="k-body">{page.intro}</span>
+        <Choices
+          look="row"
+          label="Modelli di voto"
+          options={MODELS.map((m) => ({
+            key: m.id,
+            label: modelPage(m).name,
+            href: "/oggi/andamento/come-valutiamo?modello=" + m.id,
+            on: m.id === model.id,
+          }))}
+        />
+        <Say as="text" inline>
+          {page.intro}
+        </Say>
         {subject ? (
           <>
             <Box rail={false} entry={subject} />
             {score && score.parts.length > 0 && (
-              <div className={"fam-" + page.fam + (page.sub ? " sub-" + page.sub : "")}>
-                <span className="k-sky big" aria-hidden="true">
-                  {score.parts.map((q) => (
-                    <span
-                      key={q.name}
-                      className="col"
-                      style={
-                        {
-                          flexGrow: q.weight,
-                          "--mix": Math.round(22 + q.score * 40) + "%",
-                        } as CSSProperties
-                      }
-                    >
-                      <span
-                        className="fill"
-                        style={{ height: Math.round(q.score * 100) + "%" }}
-                      />
-                      <span className="w">
-                        {q.name + " " + Math.round(q.weight * 100) + " %"}
-                      </span>
-                    </span>
-                  ))}
-                  <span className="line" />
-                </span>
-              </div>
+              <Skyline
+                fam={page.fam}
+                {...(page.sub ? { sub: page.sub } : {})}
+                parts={score.parts}
+              />
             )}
-            <span className="k-meta">
+            <Say as="note">
               Lo stesso skyline dei riquadri, in grande: ogni colonna è un criterio, larga
               quanto il suo peso, piena quanto il suo voto. Il tratteggio è il 70: sopra,
               raggiunto.
-            </span>
+            </Say>
           </>
         ) : (
-          <span className="k-meta">
+          <Say as="note">
             {SUBJECT_WHERE[model.id] ??
               "Niente da mostrare negli ultimi 7 giorni: il voto compare con la prossima voce."}
-          </span>
+          </Say>
         )}
-      </section>
-      <section className="k-section g3" aria-label="I criteri">
-        <h2>I criteri e il loro peso</h2>
+      </Section>
+      <Section title="I criteri e il loro peso" label="I criteri">
         <WeightsForm
           key={model.id + (mine?.since ?? "")}
           of={of}
@@ -153,13 +133,14 @@ export default async function ScoresPage({
           save={saveWeightsForm.bind(null, model.id)}
           reset={resetWeights.bind(null, model.id)}
         />
-      </section>
-      <section className="k-section" aria-label="Le fonti">
-        <h2>Le fonti</h2>
-        <span className="k-body">{page.sources}</span>
-      </section>
+      </Section>
+      <Section title="Le fonti" holds="words">
+        <Say as="text" inline>
+          {page.sources}
+        </Say>
+      </Section>
       <QualitySection />
-    </main>
+    </Page>
   );
 }
 

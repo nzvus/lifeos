@@ -20,6 +20,7 @@ import {
   type DockStepTile,
   type DockThing,
   type GlyphOf,
+  onDock,
 } from "@lifeos/kit";
 import {
   DOCK_STEPS,
@@ -115,7 +116,7 @@ export function DayDock({
   useEffect(() => {
     if (!low) return;
     const away = (e: PointerEvent) => {
-      if (!(e.target as Element).closest?.(".k-dock")) shut();
+      if (!onDock(e.target)) shut();
     };
     document.addEventListener("pointerdown", away);
     return () => document.removeEventListener("pointerdown", away);

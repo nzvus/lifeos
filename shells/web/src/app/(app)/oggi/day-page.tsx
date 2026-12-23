@@ -26,6 +26,10 @@ import {
   weekOf,
   AreaFilter,
   type Area,
+  Key,
+  Page,
+  Say,
+  Section,
 } from "@lifeos/kit";
 import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
@@ -586,10 +590,10 @@ export async function DayPage({
     rows.length === 0 && untimed.length === 0 && water === null && planned.length === 0;
 
   return (
-    <main className="k-page has-bd">
+    <Page>
       <PendingEntries>
         {/* The day is the title; the add is the dock open (Q-273 (a)); an area: its chips (PAT-95) */}
-        <section className="k-block g3 k-top">
+        <Section ground="none" first>
           <DateNav
             day={date}
             today={today}
@@ -634,24 +638,21 @@ export async function DayPage({
               )
             }
           />
-        </section>
+        </Section>
         {routines.length > 0 && (
-          <section className="k-section g2" aria-label="Allenati">
-            <h2>Allenati</h2>
+          <Section title="Allenati" holds="rows">
             {routines.map((r) => (
-              <form key={r.id} action={startGym.bind(null, r.id)}>
-                <button type="submit" className="k-pick">
-                  <Box density="row" rail={false} entry={startEntry(r)} />
-                </button>
-              </form>
+              <Key key={r.id} rank="whole" does={startGym.bind(null, r.id)}>
+                <Box density="row" rail={false} entry={startEntry(r)} />
+              </Key>
             ))}
-            <a className="k-link" href="/palestra">
+            <Key rank="go" href="/palestra">
               Altre schede ›
-            </a>
-          </section>
+            </Key>
+          </Section>
         )}
         {food && whole && (
-          <section className="k-block g3" aria-label="Il giorno" id="oggi-giorno">
+          <Section ground="none" label="Il giorno" id="oggi-giorno">
             {/* the day's card without levels (W-47 task 4; his round 3): what is tapped grows in
               place; the old levels' goal and cost are small facts, «Ricalcola» at the hours' head
               (Q-233 (a)) */}
@@ -680,7 +681,7 @@ export async function DayPage({
                   : undefined
               }
             />
-          </section>
+          </Section>
         )}
         {food && whole && card?.e && (
           // Scrolled past, the card's score and eaten bar stay at the top, the meal in view lit
@@ -692,9 +693,9 @@ export async function DayPage({
             voto={score?.value ?? null}
           />
         )}
-        <section className="k-section g3" aria-label="La giornata">
+        <Section label="La giornata">
           {empty && date <= today ? (
-            <p className="k-empty k-meta">Niente in questa giornata.</p>
+            <Say as="empty">Niente in questa giornata.</Say>
           ) : (
             <DayView
               // another row asked for by the address: the day drawn anew, that one open
@@ -728,7 +729,7 @@ export async function DayPage({
           {area === "oggi" && date <= today && (
             <DayClose closed={closed} close={closeDay.bind(null, date)} />
           )}
-        </section>
+        </Section>
         {/* The dock (PAT-99), stuck above the bar; open, the add (Q-131 (a)) */}
         {dock && (
           <DayDock
@@ -763,6 +764,6 @@ export async function DayPage({
           nextLabel={F.dayShort(addDays(date, 1))}
         />
       </PendingEntries>
-    </main>
+    </Page>
   );
 }

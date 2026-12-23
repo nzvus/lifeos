@@ -14,6 +14,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useLeave } from "./leave";
+import { ScreenAsk } from "./ScreenAsk";
 import { WORDS } from "./words";
 
 /** True renders sheets in place (server-markup tests): no portal, no wait for the mount. */
@@ -55,23 +56,17 @@ export function Sheet({
   const { shown, leaving } = useLeave(open);
   if (!shown || (!inline && !mounted)) return null;
   const sheet = (
-    <div className={"k-sheet-wrap k-screen" + (leaving ? " is-leaving" : "")}>
-      <button
-        type="button"
-        className="k-dim"
-        aria-label={WORDS.close}
-        onClick={onClose}
-      />
-      <section className="k-sheet" role="dialog" aria-modal="true" aria-label={title}>
-        <span className="handle" />
-        <div className="k-sh">
-          <h2>{title}</h2>
-          {meta && <span className="k-meta">{meta}</span>}
-        </div>
-        {children && <div className="k-sbody">{children}</div>}
-        {foot && <div className="foot">{foot}</div>}
-      </section>
-    </div>
+    <ScreenAsk
+      title={title}
+      {...(meta ? { meta } : {})}
+      back={WORDS.close}
+      onBack={onClose}
+      modal
+      leaving={leaving}
+      foot={foot}
+    >
+      {children}
+    </ScreenAsk>
   );
   return inline ? sheet : createPortal(sheet, document.body);
 }

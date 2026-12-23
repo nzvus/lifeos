@@ -15,7 +15,7 @@
  */
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Glyph } from "@lifeos/kit";
+import { BareField, CameraView, FormError, Group, Key, Say, Section } from "@lifeos/kit";
 import { isValidGtin } from "@lifeos/core/food/barcode";
 import { NO_CAMERA, readPhoto, useBarcodeCamera } from "./barcode-camera";
 
@@ -67,135 +67,99 @@ export function BarcodeBox({
   const shown = error ?? cam.error;
 
   return (
-    <section className="k-section g2" aria-label="Codice a barre">
-      <h2>
-        <span className="k-hicon">
-          <Glyph of={{ ui: "scan" }} size="m" />
-        </span>
-        Dal codice a barre
-      </h2>
+    <Section
+      holds="rows"
+      label="Codice a barre"
+      of={{ ui: "scan" }}
+      title="Dal codice a barre"
+    >
       {code && result === "found" && (
-        <p className="k-help" role="status">
+        <Say as="help" now="status">
           Trovato su Open Food Facts: i valori sono già scritti qui sotto, controllali con
           l’etichetta prima di salvare.
-        </p>
+        </Say>
       )}
       {code && result === "found" && candidates.length > 0 && (
-        <div className="k-stack g2" aria-label="È una marca di un tuo ingrediente?">
-          <span className="k-label">È una marca di un tuo ingrediente?</span>
+        <Group label="È una marca di un tuo ingrediente?">
+          <Say as="name">È una marca di un tuo ingrediente?</Say>
           {candidates.map((c) => (
-            <a
+            <Key
               key={c.foodId}
-              className="k-btn secondary"
               href={"/cibo/prodotto/nuovo?di=" + c.foodId + "&barcode=" + code}
             >
               Sì, di «{c.name}»
-            </a>
+            </Key>
           ))}
-          <span className="k-help">
+          <Say as="help" inline>
             Altrimenti è un ingrediente nuovo: completa qui sotto.
-          </span>
-        </div>
+          </Say>
+        </Group>
       )}
       {code && result === "missing" && (
-        <p className="k-help" role="status">
+        <Say as="help" now="status">
           «{code}» non è su Open Food Facts: scrivi i valori dall’etichetta. Il codice
           resta salvato con l’ingrediente, così la prossima volta lo trova subito.
-        </p>
+        </Say>
       )}
       {code && result === "error" && (
-        <p className="k-help" role="alert">
+        <Say as="help" now="alert">
           Open Food Facts non risponde adesso, quindi non so se «{code}» c’è.{" "}
-          <button type="button" className="k-btn link" onClick={() => router.refresh()}>
+          <Key rank="quiet" onPress={() => router.refresh()}>
             Riprova
-          </button>
-        </p>
+          </Key>
+        </Say>
       )}
-      {shown && (
-        <p className="k-help" role="alert">
-          {shown}
-        </p>
-      )}
+      <FormError text={shown ?? undefined} />
       {scanning ? (
-        <div className="k-stack g2">
-          <video
+        <Group>
+          <CameraView
             ref={video}
-            muted
-            playsInline
-            onPointerDown={focusAt}
-            aria-label="Inquadra il codice; tocca per mettere a fuoco"
-            style={{ width: "100%", borderRadius: 12 }}
+            onFocusAt={focusAt}
+            label="Inquadra il codice; tocca per mettere a fuoco"
           />
-          <span className="k-help">
+          <Say as="help" inline>
             Tieni il codice a una spanna, dritto; se è sfocato tocca l’immagine.
-          </span>
-          <div className="k-line g2 wrap">
+          </Say>
+          <Group flow="wrap">
             {torch !== null && (
-              <button
-                type="button"
-                className="k-btn secondary"
-                aria-pressed={torch}
-                onClick={cam.toggleTorch}
-              >
+              <Key on={torch} onPress={cam.toggleTorch}>
                 {torch ? "Spegni la luce" : "Accendi la luce"}
-              </button>
+              </Key>
             )}
-            <button
-              type="button"
-              className="k-btn secondary"
-              onClick={() => setScanning(false)}
-            >
-              Basta
-            </button>
-          </div>
-        </div>
+            <Key onPress={() => setScanning(false)}>Basta</Key>
+          </Group>
+        </Group>
       ) : (
-        <div className="k-stack g2">
-          <div className="k-line g2 wrap">
-            <button
-              type="button"
-              className="k-btn secondary"
-              onClick={() => {
+        <Group>
+          <Group flow="wrap">
+            <Key
+              onPress={() => {
                 if (!navigator.mediaDevices?.getUserMedia) return setError(NO_CAMERA);
                 setError(null);
                 setScanning(true);
               }}
             >
               Scansiona
-            </button>
-            <label className="k-btn secondary" aria-busy={reading}>
+            </Key>
+            <Key busy={reading} onFile={(f) => void fromPhoto(f)}>
               Da una foto
-              <input
-                type="file"
-                accept="image/*"
-                hidden
-                onChange={(e) => void fromPhoto(e.target.files?.[0])}
-              />
-            </label>
-          </div>
+            </Key>
+          </Group>
           {/* Not a <form>: this box sits above the food's form. */}
-          <div className="k-line g2">
-            <input
-              className="k-text"
-              style={{ flex: 1, minWidth: 0 }}
+          <Group flow="line">
+            <BareField
+              beside
+              digits
               value={typed}
-              inputMode="numeric"
-              autoComplete="off"
               placeholder="oppure scrivi le cifre"
-              aria-label="Le cifre del codice a barre"
-              onChange={(e) => setTyped(e.target.value.replace(/\D/g, ""))}
-              onKeyDown={(e) => {
-                if (e.key !== "Enter") return;
-                e.preventDefault();
-                lookup();
-              }}
+              label="Le cifre del codice a barre"
+              onValue={(v) => setTyped(v.replace(/\D/g, ""))}
+              onEnter={lookup}
             />
-            <button type="button" className="k-btn secondary" onClick={lookup}>
-              Cerca
-            </button>
-          </div>
-        </div>
+            <Key onPress={lookup}>Cerca</Key>
+          </Group>
+        </Group>
       )}
-    </section>
+    </Section>
   );
 }

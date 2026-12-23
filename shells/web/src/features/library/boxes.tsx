@@ -27,6 +27,7 @@ import {
   energyStrip,
   brandTint,
   SHUT_ROW,
+  Say,
 } from "@lifeos/kit";
 import { boughtText, OFF_OWN, PREP_PREFIX } from "@lifeos/core/food/states";
 import { brandFace } from "@/features/box/brand-choice";
@@ -277,7 +278,7 @@ function halves(
           words={{ add: "", edit: (n) => n, remove: "" }}
         />
       ) : x.partial ? (
-        <div className="k-skel card" aria-busy="true" />
+        <Say as="waiting" />
       ) : (
         <InfoTile text={W.halves.none} />
       ),

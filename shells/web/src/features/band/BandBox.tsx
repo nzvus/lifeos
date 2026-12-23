@@ -5,7 +5,7 @@
  * Kit pieces only, but for the tiles that are links (`Tiles`).
  */
 import { useEffect, useSyncExternalStore } from "react";
-import { ActionRow, F, InfoTile, ThingBox } from "@lifeos/kit";
+import { ActionRow, F, InfoTile, ThingBox, FactRow, type Fact, Group } from "@lifeos/kit";
 import type { BandHand } from "@lifeos/app/device/band";
 import type { BandKind } from "@lifeos/core/band";
 import { VITALS_SHOWN } from "@lifeos/core/band/shown";
@@ -54,8 +54,8 @@ export function BandBox({ hand, names, fields, ...user }: BandBoxProps) {
         value: read ? W.read(on ? F.dayShort(on) : time(read)) : "—",
       }}
     >
-      <div className="k-zones">
-        {last && <Tiles tiles={tilesOf(last, readOn, names, fields)} />}
+      <Group flow="tiles">
+        {last && <FactRow label={W.last} facts={tilesOf(last, readOn, names, fields)} />}
         {s?.trouble && <InfoTile text={W.trouble[s.trouble]} doubt />}
         <ActionRow
           actions={[
@@ -67,39 +67,8 @@ export function BandBox({ hand, names, fields, ...user }: BandBoxProps) {
             },
           ]}
         />
-      </div>
+      </Group>
     </ThingBox>
-  );
-}
-
-/** A fact; `href`: the tile is the door to its row in Oggi. */
-type Tile = { key: string; label: string; shown: string; href?: string };
-
-/**
- * The kit's row of facts (`FactRow`), its tiles links. shortcut: the kit's `Fact` has no `href`,
- * so its marks are written here; they go when it has one.
- */
-function Tiles({ tiles }: { tiles: readonly Tile[] }) {
-  return (
-    <div className="k-hrow k-kinrow k-facts" role="group" aria-label={W.last}>
-      {tiles.map(({ key, label, shown, href }) => {
-        const says = (
-          <>
-            <span className="k-factlabel">{label}</span>
-            <span className="k-factv">{shown}</span>
-          </>
-        );
-        return href ? (
-          <a key={key} data-f={key} className="k-fact k-plain" href={href}>
-            {says}
-          </a>
-        ) : (
-          <span key={key} data-f={key} className="k-fact">
-            {says}
-          </span>
-        );
-      })}
-    </div>
   );
 }
 
@@ -113,8 +82,8 @@ export function tilesOf(
   readOn: string | null,
   names: BandBoxProps["names"],
   fields: BandBoxProps["fields"],
-): Tile[] {
-  const tile = (key: string, label: string, shown: string, type?: BandKind): Tile => ({
+): Fact[] {
+  const tile = (key: string, label: string, shown: string, type?: BandKind): Fact => ({
     key,
     label,
     shown,

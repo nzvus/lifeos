@@ -6,7 +6,16 @@
  * Errors in words by field; what was typed is kept.
  */
 import { useActionState, type ReactNode } from "react";
-import { Field, Glyph, PageHeader, FormError } from "@lifeos/kit";
+import {
+  Field,
+  PageHeader,
+  FormError,
+  Group,
+  Key,
+  Page,
+  Say,
+  Section,
+} from "@lifeos/kit";
 import { OFF_EXTRAS, type OffExtra } from "@lifeos/core/food/off";
 import { FOOD_FIELDS } from "./library";
 
@@ -55,7 +64,7 @@ export function FoodForm({
     (k) => (v["x." + k] ?? "") !== "",
   );
   return (
-    <form key={state.n} action={submit} className="k-page">
+    <Page key={state.n} send={submit}>
       <PageHeader
         title={
           productOf ? "Nuova marca" : isNew ? "Nuovo ingrediente" : "Modifica ingrediente"
@@ -77,13 +86,11 @@ export function FoodForm({
       {v["twinOk"] && <input type="hidden" name="twinOk" value={v["twinOk"]} />}
       {/* A new brand's format is in its food's unit. */}
       {productOf && <input type="hidden" name="unit" value={unit} />}
-      <section className="k-section g3" aria-label="Nome">
-        <h2>
-          <span className="k-hicon">
-            <Glyph of={{ section: "identity" }} size="m" />
-          </span>
-          {productOf ? "Marca" : "Nome e codici"}
-        </h2>
+      <Section
+        label="Nome"
+        of={{ section: "identity" }}
+        title={productOf ? "Marca" : "Nome e codici"}
+      >
         <Field
           name="name"
           label={productOf ? "Marca" : "Nome"}
@@ -131,22 +138,20 @@ export function FoodForm({
             />
           </>
         )}
-      </section>
-      <section className="k-section g3" aria-label="Valori">
-        <h2>
-          <span className="k-hicon">
-            <Glyph of={{ section: "values" }} size="m" />
-          </span>
-          {isNew && !productOf ? "Per 100 g o ml" : "Per 100 " + unit}
-        </h2>
-        <p className="k-help">
+      </Section>
+      <Section
+        label="Valori"
+        of={{ section: "values" }}
+        title={isNew && !productOf ? "Per 100 g o ml" : "Per 100 " + unit}
+      >
+        <Say as="help">
           {productOf
             ? "Dall’etichetta, solo quelli diversi: i vuoti restano quelli dell’ingrediente."
             : isNew
               ? "Dall’etichetta; quello che non sai lascialo vuoto."
               : "I pasti già registrati tengono i valori di allora; un valore cambiato qui diventa «modificato»."}
-        </p>
-        <div className="k-grid">
+        </Say>
+        <Group flow="grid">
           {FOOD_FIELDS.filter(([f]) => f !== "nova").map(([f, words, u]) => (
             <Field
               key={f}
@@ -160,7 +165,7 @@ export function FoodForm({
               error={e[f]}
             />
           ))}
-        </div>
+        </Group>
         <Field
           name="nova"
           label="NOVA (quanto è trasformato)"
@@ -172,9 +177,8 @@ export function FoodForm({
         />
         {/* What else Open Food Facts gave (FOOD-48): kept, each one editable. */}
         {extras.length > 0 && (
-          <details className="k-fold" open>
-            <summary>Altri valori da Open Food Facts · {extras.length}</summary>
-            <div className="k-grid">
+          <Group flow="fold" label={"Altri valori da Open Food Facts · " + extras.length}>
+            <Group flow="grid">
               {extras.map((k) => (
                 <Field
                   key={k}
@@ -188,19 +192,17 @@ export function FoodForm({
                   error={e["x." + k]}
                 />
               ))}
-            </div>
-          </details>
+            </Group>
+          </Group>
         )}
         <FormError text={e["form"]} />
-      </section>
-      <div className="k-pagefoot">
-        <a className="k-btn secondary" href={backHref}>
-          Annulla
-        </a>
-        <button type="submit" className="k-btn primary" aria-busy={pending}>
+      </Section>
+      <Group flow="foot">
+        <Key href={backHref}>Annulla</Key>
+        <Key rank="main" sends busy={pending}>
           Salva
-        </button>
-      </div>
-    </form>
+        </Key>
+      </Group>
+    </Page>
   );
 }

@@ -4,7 +4,7 @@
  * Today · Piano shows every area, an area's Piano its own. No days here: every day lives in Today
  * (his 15 Nov: «in piano a questo punto è inutile avere le giornate o cose simili», proposal §43).
  */
-import { AreaFilter, Library, PageHeader, type Area } from "@lifeos/kit";
+import { AreaFilter, Library, PageHeader, type Area, Page } from "@lifeos/kit";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { listBlocks, readCycleBook } from "@lifeos/core/plans";
@@ -22,7 +22,7 @@ export async function PlanList({ area, archived }: { area: Area; archived: boole
   ]);
   const href = area === "oggi" ? "/oggi/piano" : "/" + area + "/piano";
   return (
-    <main className="k-page has-bd">
+    <Page>
       <PageHeader {...placeHead("piano")} />
       <AreaFilter area={area} hrefs={areaHrefs("piano")} />
       <Library
@@ -35,6 +35,6 @@ export async function PlanList({ area, archived }: { area: Area; archived: boole
           area: area === "oggi" ? null : AREA_NAME[area],
         })}
       />
-    </main>
+    </Page>
   );
 }

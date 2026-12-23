@@ -5,7 +5,21 @@
  * movements day by day with each day's total. ⊕ → Shopping adds one.
  * It is Money · Progress itself (map D, architecture.md §10: `/soldi/andamento`).
  */
-import { addDays, AreaFilter, Box, F, List, PageHeader } from "@lifeos/kit";
+import {
+  addDays,
+  AreaFilter,
+  Box,
+  F,
+  List,
+  PageHeader,
+  Group,
+  Key,
+  Page,
+  Say,
+  Section,
+  Stats,
+  tint,
+} from "@lifeos/kit";
 import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
@@ -53,7 +67,7 @@ export async function MoneyPage({
   const link = (mm: string) =>
     "/soldi/andamento" + (mm === today.slice(0, 7) ? "" : "?mese=" + mm);
   return (
-    <main className="k-page has-bd">
+    <Page>
       <PageHeader
         title={placeHead("andamento").title}
         context={
@@ -63,44 +77,38 @@ export async function MoneyPage({
         of={placeHead("andamento").of}
       />
       <AreaFilter area="soldi" hrefs={areaHrefs("andamento")} />
-      <section className="k-block g3">
-        <div className="k-line between">
-          <a className="k-link" href={link(prevFirst.slice(0, 7))}>
+      <Section ground="none">
+        <Group flow="ends">
+          <Key rank="go" href={link(prevFirst.slice(0, 7))}>
             ‹ {F.month(prevFirst)}
-          </a>
+          </Key>
           {month < today.slice(0, 7) && (
-            <a className="k-link" href={link(addDays(last, 1).slice(0, 7))}>
+            <Key rank="go" href={link(addDays(last, 1).slice(0, 7))}>
               {F.month(addDays(last, 1))} ›
-            </a>
+            </Key>
           )}
-        </div>
-        <div className="k-stats">
-          <div className="k-stat">
-            <span className="k-meta">Spesi</span>
-            <span className="v">{eur(m.spentCents)}</span>
-            <span className="k-help">
-              {upTo === last ? "nel mese" : "al " + F.date(upTo)}
-            </span>
-          </div>
-          <div className="k-stat">
-            <span className="k-meta">Ritmo</span>
-            <span className="v">{pace === null ? "—" : F.signed(pace, "%")}</span>
-            <span className="k-help">
-              {pace === null
-                ? "serve il mese prima"
-                : "rispetto a " + F.month(prevFirst) + " allo stesso giorno"}
-            </span>
-          </div>
-          <div className="k-stat">
-            <span className="k-meta">Entrate</span>
-            <span className="v">{eur(m.earnedCents)}</span>
-            <span className="k-help">nel mese</span>
-          </div>
-        </div>
-      </section>
+        </Group>
+        <Stats
+          of={[
+            {
+              label: "Spesi",
+              shown: eur(m.spentCents),
+              against: upTo === last ? "nel mese" : "al " + F.date(upTo),
+            },
+            {
+              label: "Ritmo",
+              shown: pace === null ? "—" : F.signed(pace, "%"),
+              against:
+                pace === null
+                  ? "serve il mese prima"
+                  : "rispetto a " + F.month(prevFirst) + " allo stesso giorno",
+            },
+            { label: "Entrate", shown: eur(m.earnedCents), against: "nel mese" },
+          ]}
+        />
+      </Section>
       {m.byCategory.length > 0 && (
-        <section className="k-section g2" aria-label="Il mese per categoria">
-          <h2>Il mese per categoria</h2>
+        <Section title="Il mese per categoria" holds="rows">
           <List label="Il mese per categoria">
             {m.byCategory.map((c) => (
               <Box
@@ -120,30 +128,29 @@ export async function MoneyPage({
                         2,
                         Math.round((c.cents / Math.max(1, m.spentCents)) * 100),
                       ),
-                      c: "var(--muscle-shoulders)",
+                      c: tint("muscle-shoulders"),
                     },
                   ],
                 }}
               />
             ))}
           </List>
-        </section>
+        </Section>
       )}
-      <section className="k-section g2" aria-label="Uscite ed entrate">
-        <h2>Uscite ed entrate</h2>
+      <Section title="Uscite ed entrate" holds="rows">
         {m.days.length === 0 && (
-          <p className="k-help">
+          <Say as="help">
             Niente uscite né entrate nel mese: si aggiungono da ⊕ → Spesa.
-          </p>
+          </Say>
         )}
         {/* Days, not rows, are windowed: a day's movements stay together (UI-41). */}
         <List label="Uscite ed entrate per giorno" gap={3}>
           {m.days.map((d) => (
-            <div key={d.day} className="k-stack g2">
-              <div className="k-line between">
-                <span className="k-cap">{F.Day(d.day)}</span>
-                <span className="k-meta">{(d.cents < 0 ? "−" : "+") + eur(d.cents)}</span>
-              </div>
+            <Group key={d.day}>
+              <Group flow="ends">
+                <Say as="cap">{F.Day(d.day)}</Say>
+                <Say as="note">{(d.cents < 0 ? "−" : "+") + eur(d.cents)}</Say>
+              </Group>
               {d.movements.map((x) => (
                 <Box
                   key={x.id}
@@ -169,10 +176,10 @@ export async function MoneyPage({
                   }}
                 />
               ))}
-            </div>
+            </Group>
           ))}
         </List>
-      </section>
-    </main>
+      </Section>
+    </Page>
   );
 }

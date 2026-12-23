@@ -32,6 +32,8 @@ export type Fact = {
   label: string;
   /** As shown («6,8 g», «2,90 €/kg», «—» when unknown). */
   shown: string;
+  /** The tile is a door: a fact shown only (`edit` and `choose` are not read). */
+  href?: string;
   /** Changed in place: its number and its save (a refusal, or null). */
   edit?: {
     /** NaN: not known yet, the field starts empty. */
@@ -178,56 +180,63 @@ export function FactRow({
     </div>
   ) : (
     <div ref={box} className="k-hrow k-kinrow k-facts" role="group" aria-label={label}>
-      {facts.map((f) => (
-        <span
-          key={f.key}
-          data-f={f.key}
-          className={
-            "k-fact" +
-            (f.edit || f.choose ? " k-editable" : "") +
-            (f.doubt ? " doubt" : "") +
-            drawnClass(f) +
-            (f.about && about === f.key ? " on" : "")
-          }
-          // a tap on a tile with a «cos'è»; a tile whose tap changes it says it in its row of
-          // choices (Q-506 (a), Q-507 (C)): no hold explains (R6)
-          {...(f.about && !f.choose && !f.edit
-            ? { onClick: () => setAbout((k) => (k === f.key ? null : f.key)) }
-            : {})}
-        >
-          {f.drawn && (
-            <span className="k-factart" aria-hidden>
-              <Glyph of={f.drawn.glyph} size="l" />
-            </span>
-          )}
-          <span className="k-factlabel">{f.label}</span>
-          {f.choose ? (
-            <ChoiceHold
-              label={f.label}
-              shown={f.shown}
-              choose={f.choose}
-              tap
-              onHold={() => openChoices(f.key)}
-              {...(cycles(f.choose) && !f.choose.of
-                ? {}
-                : { onOpen: () => openChoices(f.key) })}
-            />
-          ) : f.edit ? (
-            <MeasureNumber
-              value={f.edit.value}
-              shown={<span className="k-factv">{f.shown}</span>}
-              label={f.label}
-              save={f.edit.save}
-              tap
-              {...(f.edit.open ? { open: true } : {})}
-              {...(f.edit.digits !== undefined ? { digits: f.edit.digits } : {})}
-            />
-          ) : (
+      {facts.map((f) =>
+        f.href ? (
+          <a key={f.key} data-f={f.key} className="k-fact k-plain" href={f.href}>
+            <span className="k-factlabel">{f.label}</span>
             <span className="k-factv">{f.shown}</span>
-          )}
-          {f.note && <span className="k-factnote">{f.note}</span>}
-        </span>
-      ))}
+          </a>
+        ) : (
+          <span
+            key={f.key}
+            data-f={f.key}
+            className={
+              "k-fact" +
+              (f.edit || f.choose ? " k-editable" : "") +
+              (f.doubt ? " doubt" : "") +
+              drawnClass(f) +
+              (f.about && about === f.key ? " on" : "")
+            }
+            // a tap on a tile with a «cos'è»; a tile whose tap changes it says it in its row of
+            // choices (Q-506 (a), Q-507 (C)): no hold explains (R6)
+            {...(f.about && !f.choose && !f.edit
+              ? { onClick: () => setAbout((k) => (k === f.key ? null : f.key)) }
+              : {})}
+          >
+            {f.drawn && (
+              <span className="k-factart" aria-hidden>
+                <Glyph of={f.drawn.glyph} size="l" />
+              </span>
+            )}
+            <span className="k-factlabel">{f.label}</span>
+            {f.choose ? (
+              <ChoiceHold
+                label={f.label}
+                shown={f.shown}
+                choose={f.choose}
+                tap
+                onHold={() => openChoices(f.key)}
+                {...(cycles(f.choose) && !f.choose.of
+                  ? {}
+                  : { onOpen: () => openChoices(f.key) })}
+              />
+            ) : f.edit ? (
+              <MeasureNumber
+                value={f.edit.value}
+                shown={<span className="k-factv">{f.shown}</span>}
+                label={f.label}
+                save={f.edit.save}
+                tap
+                {...(f.edit.open ? { open: true } : {})}
+                {...(f.edit.digits !== undefined ? { digits: f.edit.digits } : {})}
+              />
+            ) : (
+              <span className="k-factv">{f.shown}</span>
+            )}
+            {f.note && <span className="k-factnote">{f.note}</span>}
+          </span>
+        ),
+      )}
     </div>
   );
   return (

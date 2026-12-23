@@ -7,7 +7,7 @@
  * «disusato» (MOD-20; his W-78, Q-315 (a)): the same shell, five numbers.
  */
 import { useActionState, type ReactNode } from "react";
-import { Field } from "@lifeos/kit";
+import { Field, Group, Key, Say } from "@lifeos/kit";
 
 export type SettingsState = {
   errors: Record<string, string>;
@@ -36,19 +36,19 @@ function Saved({
     n: 0,
   });
   return (
-    <form key={state.n} action={submit} className="k-stack g4">
+    <Group key={state.n} holds="fields" send={submit}>
       {fields(state.values, state.errors)}
-      <div className="k-line g3">
-        <button type="submit" className="k-btn primary" aria-busy={pending}>
+      <Group flow="line" holds="things">
+        <Key rank="main" sends busy={pending}>
           Salva
-        </button>
+        </Key>
         {state.saved && (
-          <span className="k-meta" role="status">
+          <Say as="note" now="status">
             Salvato
-          </span>
+          </Say>
         )}
-      </div>
-    </form>
+      </Group>
+    </Group>
   );
 }
 

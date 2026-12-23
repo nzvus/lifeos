@@ -12,6 +12,7 @@ import {
   type ChoiceSort,
   type NutrientsData,
   type VariantFace,
+  tint,
 } from "@lifeos/kit";
 import { pickKey } from "@lifeos/core/food/states";
 import { food } from "@/i18n/food";
@@ -137,9 +138,9 @@ export function brandOptions(
     .map((m) => m.id)
     .sort();
   const tintOf = (m: BrandChoices["marche"][number], shade?: "confezione") =>
-    m.gone ? "var(--muted)" : brandTint(order.indexOf(m.id), shade);
+    m.gone ? tint("muted") : brandTint(order.indexOf(m.id), shade);
   return [
-    tile(null, null, food.meal.ingredients.noBrand, "var(--muted)"),
+    tile(null, null, food.meal.ingredients.noBrand, tint("muted")),
     ...b.marche.flatMap((m) => [
       ...[tile(m.id, null, m.name, tintOf(m), m)].filter((o) => o.value === value),
       // € a kg (or a l): cents per gram × 1000 / 100
@@ -151,7 +152,7 @@ export function brandOptions(
             m.id,
             k.id,
             k.name + " · " + m.name,
-            m.gone || k.gone ? "var(--muted)" : tintOf(m, "confezione"),
+            m.gone || k.gone ? tint("muted") : tintOf(m, "confezione"),
             m,
             k.cents,
             k.cents && k.size ? (k.cents * 10) / k.size : null,

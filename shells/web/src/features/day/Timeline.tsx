@@ -25,6 +25,8 @@ import {
   type BoxEntry,
   type DayPartName,
   type GlyphOf,
+  Key,
+  OnRail,
 } from "@lifeos/kit";
 
 export type Part = { name: DayPartName; from: number; to: number };
@@ -78,22 +80,17 @@ export function Timeline<R extends BoxEntry & { minute: number; id?: string }>({
   }, [landed, at]);
   const toggle = () => setTimes(!times);
   const mode = times ? "times" : "compact";
-  const line = now && (
-    <div key="now" className="k-now" aria-label={"Adesso, " + now.label}>
-      <span className="t">{now.label}</span>
-      <span className="line" />
-    </div>
-  );
+  const line = now && <OnRail as="now" key="now" label={now.label} />;
   // The filters and «Orari» on one line (his 19 Nov «i filtri sono spaziati male rispetto a
   // sopra»: «Orari» stood alone on a second line); «Orari» keeps the line's end.
   const chip = (
-    <div className="k-line g2 k-tlhead">
+    <OnRail as="head">
       {lead}
-      <button type="button" className="k-chip" onClick={toggle} aria-pressed={times}>
+      <Key rank="chip" onPress={toggle} on={times}>
         <Glyph of={{ ui: "time" }} size="s" />
         {times ? "Compatta" : "Orari"}
-      </button>
-    </div>
+      </Key>
+    </OnRail>
   );
   if (!parts) {
     const nowAt = now ? rows.findIndex((r) => r.minute > now.minute) : -1;
@@ -101,10 +98,10 @@ export function Timeline<R extends BoxEntry & { minute: number; id?: string }>({
       <>
         {chip}
         {rows.map((r, i) => (
-          <div key={i} className="k-stack k-tlrow">
+          <OnRail as="entry" key={i}>
             {i === nowAt && line}
             {row(r, mode, toggle)}
-          </div>
+          </OnRail>
         ))}
         {now && nowAt === -1 && line}
       </>
@@ -198,9 +195,9 @@ export function Timeline<R extends BoxEntry & { minute: number; id?: string }>({
         nowDrawn = true;
       }
       out.push(
-        <div key={"r" + p.name + i} className="k-stack k-tlrow">
+        <OnRail as="entry" key={"r" + p.name + i}>
           {row(r, mode, toggle)}
-        </div>,
+        </OnRail>,
       );
       last = r.minute;
     });

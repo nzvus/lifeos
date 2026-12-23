@@ -5,7 +5,14 @@
  * Saved by the action the page passes; a refusal comes back with what was typed and its words.
  */
 import { useActionState } from "react";
-import { ObjectForm, PageHeader, type FormFieldSpec, type FormValue } from "@lifeos/kit";
+import {
+  ObjectForm,
+  PageHeader,
+  type FormFieldSpec,
+  type FormValue,
+  Page,
+  Section,
+} from "@lifeos/kit";
 
 export type NewObjectState = {
   errors: Record<string, string>;
@@ -34,9 +41,9 @@ export function NewObjectForm({
     n: 0,
   });
   return (
-    <main className="k-page">
+    <Page still>
       <PageHeader title={title} back={back} of={{ fam }} />
-      <section className="k-section g3" aria-label={title}>
+      <Section label={title}>
         <ObjectForm
           key={state.n}
           fields={fields}
@@ -46,7 +53,7 @@ export function NewObjectForm({
           busy={pending}
           {...(state.errors["form"] ? { error: state.errors["form"] } : {})}
         />
-      </section>
-    </main>
+      </Section>
+    </Page>
   );
 }

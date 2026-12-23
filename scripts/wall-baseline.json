@@ -1,0 +1,152 @@
+{
+  "shells/web/src/app/(app)/[area]/[type]/[id]/block-extra.tsx": {
+    "className": 4,
+    "k-word": 4
+  },
+  "shells/web/src/app/(app)/[area]/[type]/[id]/cycle-extra.tsx": {
+    "className": 7,
+    "k-word": 7
+  },
+  "shells/web/src/app/(app)/[area]/[type]/[id]/exercise-extra.tsx": {
+    "className": 14,
+    "k-word": 14
+  },
+  "shells/web/src/app/(app)/[area]/[type]/[id]/extras.tsx": {
+    "className": 4,
+    "k-word": 5
+  },
+  "shells/web/src/app/(app)/[area]/[type]/[id]/food-extra.tsx": {
+    "className": 9,
+    "k-word": 9
+  },
+  "shells/web/src/app/(app)/[area]/[type]/[id]/log-recipe.tsx": {
+    "className": 1,
+    "k-word": 1
+  },
+  "shells/web/src/app/(app)/[area]/[type]/[id]/recipe-extra.tsx": {
+    "className": 5,
+    "k-word": 5
+  },
+  "shells/web/src/app/(app)/[area]/[type]/[id]/routine-extra.tsx": {
+    "className": 2,
+    "k-word": 2
+  },
+  "shells/web/src/app/(app)/[area]/andamento/[tracker]/page.tsx": {
+    "className": 14,
+    "k-word": 14
+  },
+  "shells/web/src/app/(app)/[area]/andamento/legami/page.tsx": {
+    "className": 3,
+    "k-word": 3
+  },
+  "shells/web/src/app/(app)/[area]/elenco/doppioni/page.tsx": {
+    "className": 17,
+    "k-word": 20,
+    "style": 1
+  },
+  "shells/web/src/app/(app)/aggiungi/assunzione/page.tsx": {
+    "className": 7,
+    "k-word": 8
+  },
+  "shells/web/src/app/(app)/layout.tsx": {
+    "className": 1,
+    "k-word": 1
+  },
+  "shells/web/src/app/(app)/loading.tsx": {
+    "className": 7,
+    "k-word": 7
+  },
+  "shells/web/src/app/(app)/palestra/page.tsx": {
+    "className": 6,
+    "k-word": 7
+  },
+  "shells/web/src/app/(app)/profilo/cestino/page.tsx": {
+    "className": 7,
+    "k-word": 7
+  },
+  "shells/web/src/app/(auth)/layout.tsx": {
+    "className": 5,
+    "k-word": 4
+  },
+  "shells/web/src/app/(auth)/sign-in/page.tsx": {
+    "className": 2,
+    "k-word": 2
+  },
+  "shells/web/src/app/(auth)/sign-up/page.tsx": {
+    "className": 1,
+    "k-word": 1
+  },
+  "shells/web/src/app/(trial)/layout.tsx": {
+    "className": 1,
+    "k-word": 1
+  },
+  "shells/web/src/app/(trial)/prova-banda/page.tsx": {
+    "className": 1,
+    "k-word": 1
+  },
+  "shells/web/src/app/layout.tsx": {
+    "colour": 2
+  },
+  "shells/web/src/app/manifest.ts": {
+    "colour": 2
+  },
+  "shells/web/src/features/account/AuthForm.tsx": {
+    "className": 11,
+    "k-word": 9
+  },
+  "shells/web/src/features/band-door/BandDoor.tsx": {
+    "className": 5,
+    "k-word": 6
+  },
+  "shells/web/src/features/day/EntrySheet.tsx": {
+    "className": 14,
+    "k-word": 14
+  },
+  "shells/web/src/features/food/IntakeForm.tsx": {
+    "className": 6,
+    "k-word": 6
+  },
+  "shells/web/src/features/gallery/ObjectDemo.tsx": {
+    "className": 6,
+    "k-word": 6
+  },
+  "shells/web/src/features/gallery/Pieces.tsx": {
+    "className": 21,
+    "k-word": 21
+  },
+  "shells/web/src/features/library/PantryActions.tsx": {
+    "className": 2,
+    "k-word": 2
+  },
+  "shells/web/src/features/library/RouteForm.tsx": {
+    "className": 6,
+    "k-word": 6
+  },
+  "shells/web/src/features/money/MovementForm.tsx": {
+    "className": 9,
+    "k-word": 9
+  },
+  "shells/web/src/features/objects/ObjectView.tsx": {
+    "className": 1,
+    "k-word": 1
+  },
+  "shells/web/src/features/plan/ThisTime.tsx": {
+    "className": 2,
+    "k-word": 2
+  },
+  "shells/web/src/features/progress/GoalForm.tsx": {
+    "className": 6,
+    "k-word": 6
+  },
+  "shells/web/src/features/shell/AppGo.tsx": {
+    "className": 4
+  },
+  "shells/web/src/features/shell/AppNav.tsx": {
+    "className": 1,
+    "k-word": 2
+  },
+  "shells/web/src/features/training/StartButton.tsx": {
+    "className": 1,
+    "k-word": 1
+  }
+}

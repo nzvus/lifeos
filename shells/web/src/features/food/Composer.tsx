@@ -33,6 +33,11 @@ import {
   PageHeader,
   type ComposerLine,
   type NutrientsData,
+  Choices,
+  Key,
+  Page,
+  Say,
+  Section,
 } from "@lifeos/kit";
 import {
   usualQty,
@@ -392,7 +397,7 @@ function Draft({
   });
 
   return (
-    <main className="k-page">
+    <Page still>
       <KitComposer
         action={submit}
         busy={pending}
@@ -441,14 +446,14 @@ function Draft({
               of={{ fam: "food", kind: "meal" }}
             />
             {repeatHref && (
-              <div className="k-section">
-                <a className="k-link" href={repeatHref}>
+              <Section holds="words">
+                <Key rank="go" href={repeatHref}>
                   Registra di nuovo oggi
-                </a>
-              </div>
+                </Key>
+              </Section>
             )}
             {recipeMode && (
-              <div className="k-section">
+              <Section holds="words">
                 <input type="hidden" name="saved" value="yes" />
                 <Field
                   name="recipeName"
@@ -460,7 +465,7 @@ function Draft({
                   error={e["recipeName"]}
                   onChange={setMealName}
                 />
-              </div>
+              </Section>
             )}
             <input type="hidden" name="day" value={day} />
             <input
@@ -472,27 +477,22 @@ function Draft({
             <input type="hidden" name="estimate" value={estimate ? "yes" : ""} />
             {intake && <input type="hidden" name="kind" value="intake" />}
 
-            <div className="k-section">
-              <nav className="k-tabs" aria-label="Come comporre il pasto">
-                {(
-                  [
-                    ["foods", "Ingredienti"],
-                    ["meals", "Pasti"],
-                    ["estimate", "Stima"],
-                  ] as const
-                ).map(([k, label]) => (
-                  <button
-                    key={k}
-                    type="button"
-                    className="k-tab"
-                    aria-selected={k === "estimate" ? estimate : !estimate && tab === k}
-                    onClick={() => switchTo(k)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </nav>
-            </div>
+            <Section holds="words">
+              <Choices
+                look="tabs"
+                label="Come comporre il pasto"
+                options={[
+                  {
+                    key: "foods",
+                    label: "Ingredienti",
+                    on: !estimate && tab === "foods",
+                  },
+                  { key: "meals", label: "Pasti", on: !estimate && tab === "meals" },
+                  { key: "estimate", label: "Stima", on: estimate },
+                ]}
+                onPick={(k) => switchTo(k as "foods" | "meals" | "estimate")}
+              />
+            </Section>
           </>
         }
         title={{
@@ -505,10 +505,10 @@ function Draft({
                   ? "Pasti salvati"
                   : "Ingredienti"}
               {!estimate && tab === "foods" && lines.length > 0 && (
-                <span className="k-meta">
+                <Say as="note">
                   {" "}
                   {lines.length} · {F.num(totals["kcal"] ?? 0, "kcal")}
-                </span>
+                </Say>
               )}
             </>
           ),
@@ -527,19 +527,19 @@ function Draft({
               />
             )}
             {!estimate && tab === "foods" && lines.length === 0 && (
-              <p className="k-help">
+              <Say as="help">
                 Cerca qui sotto e tocca un ingrediente; un pasto salvato è in «Pasti».
-              </p>
+              </Say>
             )}
             {!estimate && tab === "meals" && recipes.length === 0 && (
-              <p className="k-help">
+              <Say as="help">
                 Nessun pasto salvato: si salva da qui, con «Salva anche come pasto».
-              </p>
+              </Say>
             )}
             {!estimate && e["lines"] && lines.length === 0 && (
-              <p className="k-help" role="alert">
+              <Say as="help" now="alert">
                 {e["lines"]}
-              </p>
+              </Say>
             )}
           </>
         }
@@ -567,8 +567,10 @@ function Draft({
           )
         }
       >
-        <section className="k-section g3" aria-label="Il pasto">
-          <h2>{(intake ? "L’assunzione" : (roleWord ?? "Il pasto")) + ", come sarà"}</h2>
+        <Section
+          label="Il pasto"
+          title={(intake ? "L’assunzione" : (roleWord ?? "Il pasto")) + ", come sarà"}
+        >
           <Box
             rail={false}
             entry={{
@@ -593,21 +595,18 @@ function Draft({
               )}
             />
           </Box>
-        </section>
+        </Section>
 
         {fitting.length > 0 && (
-          <section className="k-section g3" aria-label="Pasti adatti">
-            <h2>
-              {"Pasti adatti " + (roleWord ? "a " + roleWord.toLowerCase() : "al piano")}{" "}
-              <span className="k-meta">dai tuoi pasti</span>
-            </h2>
+          <Section
+            label="Pasti adatti"
+            title={
+              "Pasti adatti " + (roleWord ? "a " + roleWord.toLowerCase() : "al piano")
+            }
+            aside="dai tuoi pasti"
+          >
             {fitting.map((f) => (
-              <button
-                key={f.recipe.key}
-                type="button"
-                className="k-pick"
-                onClick={() => addRecipe(f.recipe)}
-              >
+              <Key key={f.recipe.key} rank="whole" onPress={() => addRecipe(f.recipe)}>
                 <Box
                   density="row"
                   rail={false}
@@ -624,15 +623,14 @@ function Draft({
                     value: "+",
                   }}
                 />
-              </button>
+              </Key>
             ))}
-          </section>
+          </Section>
         )}
 
         {gap && (
-          <section className="k-section g3" aria-label="Per arrivare al piano">
-            <h2>Per arrivare al blocco</h2>
-            <span className="k-meta">
+          <Section title="Per arrivare al blocco" label="Per arrivare al piano">
+            <Say as="note">
               {gap.gap === 0
                 ? "Le proteine del piano ci sono."
                 : "Mancano " +
@@ -641,7 +639,7 @@ function Draft({
                   F.num(slot!.protein!, "g") +
                   ")" +
                   (gap.ideas.length ? ". Così, con quanto aggiungono:" : ".")}
-            </span>
+            </Say>
             {gap.ideas.map((x) => {
               const c = by.get(x.key);
               return (
@@ -679,12 +677,11 @@ function Draft({
                 />
               );
             })}
-          </section>
+          </Section>
         )}
 
         {dayNutrients && !recipeMode && (
-          <section className="k-section g3" aria-label="La giornata con questo pasto">
-            <h2>La giornata con questo pasto</h2>
+          <Section title="La giornata con questo pasto">
             <Box
               rail={false}
               entry={{
@@ -695,7 +692,7 @@ function Draft({
             >
               <Nutrients data={dayWithMeal(dayNutrients, totals)} />
             </Box>
-          </section>
+          </Section>
         )}
 
         {!recipeMode && (
@@ -718,7 +715,7 @@ function Draft({
         )}
 
         {!recipeMode && (
-          <div className="k-section">
+          <Section holds="words">
             <Field
               name="servings"
               label="Porzioni"
@@ -728,9 +725,9 @@ function Draft({
               error={e["servings"]}
               onChange={setServings}
             />
-          </div>
+          </Section>
         )}
       </KitComposer>
-    </main>
+    </Page>
   );
 }
