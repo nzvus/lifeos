@@ -14,11 +14,6 @@ file when «Needs you» passes 30 (Q-307 (a)).
 
 ## Needs you
 
-- **Q-655** *(23 Dec; W-243 (6), fleet P-125 (4). **Rests on:** `.claude/skills/tune-rules/SKILL.md` line 3, «apply only after he agrees»; `CLAUDE.md` 77 to 80, opened 23 Dec: `docs/PROJECT.md` is only in the archive, and no file there is the «old ledger»)* **May the rules of lifeos change on the master’s yes, without yours?** The master says yes to both; it is written here because it moves a yes that is yours.
-  - (a) **recommended:** yes for how Claude works; what the app looks or feels like, and your data, stay yours. The two dead names in `CLAUDE.md` go in the same commit.
-  - (b) no: each rule change waits for you; only the two dead names go.
-  **Answer:** «Q-655 a» (or b).
-
 ## Ready, in order
 
 Three lanes side by side, one job after the other in each; `REFRAME.md` (22 Dec) says each item's files,
@@ -141,7 +136,7 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
   **Left:** which four, read on the newest export, and what each line shows today; if it is wrong, a script the user runs (their data).
 
 - **W-243** *(22 Dec, from the reframe, not the user's words)* The house in order, docs and guards only.
-  **Left:** (1) seven change folders archived, their deltas merged into the spec: `add`, `day-card`, `macro-rings` (VIS-50 still says «four thin macro bars»), `one-collection`, `food-data`, `gym`, `edit-engine`; `send-changed` after W-183's medians; (2) `scripts/hooks/guard.py` START and PUSH: an option is read one way only, a trial of 3.000 options under 3 s (the inbox, 22 Dec); (3) `docs/spec` without «genitori» and «figli» once B1 is merged; (4) the 32 unmerged branches that are no archive looked at one by one: merged by other means, or kept as `archive/`; (6) fleet P-125’s rest: `CLAUDE.md` 77 to 80 (the old ledger and PROJECT.md it names are not there) and `tune-rules` «after he agrees» → «after the master’s yes», both held for the user’s own word. (5) done 23 Dec: one change a lane, three lanes at most. The push guard's vitest took 8 GB at once: capped by the free memory, done 22 Dec.
+  **Left:** (1) seven change folders archived, their deltas merged into the spec: `add`, `day-card`, `macro-rings` (VIS-50 still says «four thin macro bars»), `one-collection`, `food-data`, `gym`, `edit-engine`; `send-changed` after W-183's medians; (2) `scripts/hooks/guard.py` START and PUSH: an option is read one way only, a trial of 3.000 options under 3 s (the inbox, 22 Dec); (3) `docs/spec` without «genitori» and «figli» once B1 is merged; (4) the 32 unmerged branches that are no archive looked at one by one: merged by other means, or kept as `archive/`; (6) done 23 Dec (Q-655 (a)). (5) done 23 Dec: one change a lane, three lanes at most. The push guard's vitest took 8 GB at once: capped by the free memory, done 22 Dec.
 
 - **W-244** *(22 Dec, seen while proving B1, not the user's words)* A pasto whose last ingredient is swiped out leaves the Elenco: once «Annulla» is gone it is live and out of reach.
   **Left:** it stays in the Elenco, shown empty, with its bin; first seen on main for a food's line too.
@@ -329,6 +324,11 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 
 
 ## Done
+
+- **Q-655** (to Done 23 Dec) *(23 Dec; W-243 (6), fleet P-125 (4). **Rests on:** `.claude/skills/tune-rules/SKILL.md` line 3, «apply only after he agrees»; `CLAUDE.md` 77 to 80, opened 23 Dec: `docs/PROJECT.md` is only in the archive, and no file there is the «old ledger»)* **May the rules of lifeos change on the master’s yes, without yours?** The master says yes to both; it is written here because it moves a yes that is yours.
+  - (a) **recommended:** yes for how Claude works; what the app looks or feels like, and your data, stay yours. The two dead names in `CLAUDE.md` go in the same commit.
+  - (b) no: each rule change waits for you; only the two dead names go.
+  **Answered 23 Dec:** Q-655 (a), typed by the user in lifeos’s chat. Done the same hour: `tune-rules`, `CLAUDE.md`. Undo: `git revert` of that commit.
 
 - **Q-650** (to Done 23 Dec) *(23 Dec; W-251 (4). **Rests on:** `LIFEOS/review/2026-12-23/pictures/index.html`, 4 real pages at 360; `archive/2026-12-23-studies/tiles.md` on branch `w251-pictures`: 506 tiles, 7 jobs, 24 looks, one look worn by 6 of the 7 jobs)* **Which rule do the tiles follow?** Colours stay today's: it is a rule of shape, so it holds under the app's new look too.
   - (a) **recommended:** each job its own shape: to read = flat, to change = sunk, to choose = one joined strip, to do = raised; a thing keeps its rim. Weak side: the biggest change to the eye; a long list of ingredienti turns dark.

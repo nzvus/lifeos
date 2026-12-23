@@ -1,6 +1,6 @@
 ---
 name: tune-rules
-description: Turn recurring entries of RULES_LOG.md (and rules the user keeps repeating) into evidence-based changes to CLAUDE.md, .claude/rules, a skill or a guard; apply only after he agrees. Use when he says "tune the rules", when /retro finds two or more alike entries, or when he repeats a standing rule.
+description: Turn recurring entries of RULES_LOG.md (and rules the user keeps repeating) into evidence-based changes to CLAUDE.md, .claude/rules, a skill or a guard; apply only after the master's yes; what the app looks or feels like, and the user's data, stay the user's (Q-655 (a)). Use when he says "tune the rules", when /retro finds two or more alike entries, or when he repeats a standing rule.
 ---
 
 # Tune the rules
@@ -18,6 +18,6 @@ Open entries:
 
 ## Steps
 1. Go through every open entry (all of them, not a sample) and group them into patterns; for each, quote the rule that should have prevented it, or say none exists.
-2. Propose a numbered list: pattern, evidence (count + two examples), exact change (old → new), check if any, expected effect. Also what you decided not to change and why. Stop and wait.
+2. Propose a numbered list: pattern, evidence (count + two examples), exact change (old → new), check if any, expected effect. Also what you decided not to change and why. Stop and wait for the master's yes (the user's, where the change is about how the app looks or feels, or their data; Q-655 (a), 23 Dec).
 3. Apply the approved changes; run `python3 scripts/check.py`.
 4. Move the addressed entries to **Applied** with a `change:` part. Report what changed and what stays open.
