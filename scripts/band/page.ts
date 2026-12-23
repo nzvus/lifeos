@@ -83,12 +83,12 @@ export function page(d: Dry): string {
     const last = [...x.typed].sort((a, b) => +(a.at ?? 0) - +(b.at ?? 0)).at(-1);
     const why =
       x.band.steps === null
-        ? "Il braccialetto non ha passi di questo giorno: resta il tuo numero."
+        ? "La smartband non ha passi di questo giorno: resta il tuo numero."
         : total
-          ? `Hai scritto un totale senza ora: vale il tuo. Il braccialetto dice ${n(x.band.steps)}.`
+          ? `Hai scritto un totale senza ora: vale il tuo. La smartband dice ${n(x.band.steps)}.`
           : last
-            ? `Alle ${clock(last.at!)} hai scritto ${n(last.steps)}: da lì in poi si aggiungono i passi del braccialetto, che da solo ne conta ${n(x.band.steps)}.`
-            : "Li ha contati il braccialetto: qui non avevi scritto niente.";
+            ? `Alle ${clock(last.at!)} hai scritto ${n(last.steps)}: da lì in poi si aggiungono i passi della smartband, che da sola ne conta ${n(x.band.steps)}.`
+            : "Li ha contati la smartband: qui non avevi scritto niente.";
     const lost = x.band.hours?.lost
       ? ` Di ${n(x.band.hours.lost.steps)} non si sa l’ora: sono solo nel totale.`
       : "";
@@ -101,13 +101,13 @@ export function page(d: Dry): string {
     const said = b && { bed: b.startAt!, wake: b.endAt! };
     const both = b && x.before.night;
     const why = !b
-      ? "Il braccialetto non ha questa notte: resta la tua."
+      ? "La smartband non ha questa notte: resta la tua."
       : !both
-        ? "L’ha vista il braccialetto: qui non avevi scritto niente."
+        ? "L’ha vista la smartband: qui non avevi scritto niente."
         : x.nightFrom === "band"
-          ? "I tuoi orari sono entro mezz’ora: valgono quelli del braccialetto. La tua «Qualità» resta."
+          ? "I tuoi orari sono entro mezz’ora: valgono quelli della smartband. La tua «Qualità» resta."
           : x.differ
-            ? `Vale la tua. Il braccialetto dice ${clock(said!.bed)} – ${clock(said!.wake)}: più di mezz’ora di differenza, scegli tu quale tenere.`
+            ? `Vale la tua. La smartband dice ${clock(said!.bed)} – ${clock(said!.wake)}: più di mezz’ora di differenza, scegli tu quale tenere.`
             : "Vale la tua.";
     const minutes = b ? nightIn(sealOf(b)) : {};
     const list = (["deepMin", "lightMin", "remMin", "awakeMin"] as const).flatMap((k) =>
@@ -117,7 +117,7 @@ export function page(d: Dry): string {
       NAMES["sleep"] ?? "Sonno",
       span(x.before.night),
       span(x.after.night),
-      why + (list.length ? ` Il braccialetto ha segnato: ${list.join(", ")}.` : ""),
+      why + (list.length ? ` La smartband ha segnato: ${list.join(", ")}.` : ""),
     );
   };
   const vitals = (x: DayRead) => {
@@ -139,16 +139,16 @@ export function page(d: Dry): string {
         : ""
     }${steps(x)}${sleep(x)}${vitals(x)}</section>`;
 
-  return `<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Il braccialetto, prova su una copia</title><style>${CSS}</style>
-<main><h1>Cosa cambierebbe con i dati del braccialetto</h1>
+  return `<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>La smartband, prova su una copia</title><style>${CSS}</style>
+<main><h1>Cosa cambierebbe con i dati della smartband</h1>
 <p>È una prova su una copia. <b>Nell’app non è stato scritto niente.</b></p>
-<p class="soft">Dati del braccialetto fino al ${stamp(d.bandTo)}. Copia dei tuoi dati del ${stamp(d.exported)}: quello che hai scritto dopo qui manca.</p>
+<p class="soft">Dati della smartband fino al ${stamp(d.bandTo)}. Copia dei tuoi dati del ${stamp(d.exported)}: quello che hai scritto dopo qui manca.</p>
 ${d.days.map(section).join("\n")}
 <section><h2>Tutti gli altri giorni</h2><p>Si leggono come prima: ${n(d.same)} su ${n(d.old)}.</p></section>
 <section><h2>Le regole</h2><ul class="rules">
-<li><b>${NAMES["steps"] ?? "Passi"}</b> Se correggi il numero, vale il tuo da quel momento e il braccialetto va avanti da lì. Se correggi un giorno passato, il tuo è il totale.</li>
-<li><b>${NAMES["sleep"] ?? "Sonno"}</b> Se i due orari sono entro mezz’ora dai tuoi, valgono quelli del braccialetto. Se no vale la tua notte.</li>
-<li><b>Sempre</b> Quello che scrivi tu non viene mai cambiato né tolto. Una notte del braccialetto che cancelli non torna.</li></ul></section></main></html>
+<li><b>${NAMES["steps"] ?? "Passi"}</b> Se correggi il numero, vale il tuo da quel momento e la smartband va avanti da lì. Se correggi un giorno passato, il tuo è il totale.</li>
+<li><b>${NAMES["sleep"] ?? "Sonno"}</b> Se i due orari sono entro mezz’ora dai tuoi, valgono quelli della smartband. Se no vale la tua notte.</li>
+<li><b>Sempre</b> Quello che scrivi tu non viene mai cambiato né tolto. Una notte della smartband che cancelli non torna.</li></ul></section></main></html>
 `;
 }
 

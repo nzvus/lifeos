@@ -115,9 +115,12 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   **A day a device counted** is one entry: its count and, in one value, the steps of each hour from
   the person's day start and the moment it knows up to; steps whose minutes are lost are in the
   count, never at a guessed hour. WHEN the user typed too THEN a count with no hour is the day's
-  total, alone; one with an hour sets the count at that moment and the device's later hours go on
+  total, alone, where the typed ones by themselves read it (it holds more than the last typed at an
+  hour); one with an hour sets the count at that moment and the device's later hours go on
   from it. WHEN the user corrects the device's count THEN the correction is a reading of their own
-  beside it, now, or with no hour on another day; the device's row goes on (W-256, 23 Dec).
+  beside it, now, or with no hour on another day (the day's last minute, where a reading typed at
+  an hour holds as much); a typed count with no hour already there is changed instead; the device's
+  row goes on (W-256, 23 Dec).
   [BODY-32, n10, c06, BODY-01; Q-84 (a), 29 Nov; count-of-day `tables.md` §4 R1, R2, R5]
   — Today: built — every reading of the day is read (`core/energy/day.ts` `daySteps`); a
   period's readers take the last by hour (`core/engines/signals` `totalByDay`: Progress,
@@ -153,6 +156,10 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   nothing; a row the user binned stays binned. WHEN a night is both typed and the band's THEN with
   both ends within 30 minutes the band's times are read with the user's «Qualità», else the typed
   night, and the two are said to differ until one is binned; both stay stored (Q-657 (a), 23 Dec).
+  A nap typed near the night is not compared. WHEN the user corrects the band's night THEN the
+  correction stays on its row, theirs from then on: beside it, one under 30 minutes would lose to
+  the band's times; a time said again at its own minute is no correction. A night read whole over
+  its pieces keeps one row, with the «Qualità» said on another.
   Health Connect waits for a second source. [BODY-32, BODY-28, W-233] — Today: the reader, the rule
   and the verb built (`core/band`; `putBand` in `band/write.ts`); nothing calls it yet, and no
   screen marks a night that differs.

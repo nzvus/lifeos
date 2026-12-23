@@ -24,15 +24,25 @@ OBJ-85 «sonno della notte».
 - A full day is 13 rows, 14 with «Qualità» (`core/band/write.db.test.ts`): steps 1 + 2, the night
   1 + 1, the body's day 1 + 7.
 - A row is the band's when it holds that value, so a day the band never wrote is read by the same
-  rows as before, no byte more.
+  rows as before; each costs an empty «{}» or a null more, and a save no statement more.
 
 ## Decided here (Claude or the Lead; each undone by reverting its file)
 1. **Steps, by the Lead:** a typed reading with an hour sets the count at that moment and the band's
-   later hours go on from it; a typed count with no hour is the day's total, alone; none typed, the
+   later hours go on from it; a typed count with no hour is the day's total, alone, where the
+   typed ones by themselves read it (what they say with no band stays the rule); none typed, the
    band's. It replaces «the band's alone».
 2. **A correction on the band's row is the user's own reading beside it**, at the minute it is
-   typed, with no hour on another day (`core/entries/beside.ts`). The band's row goes on.
+   typed, with no hour on another day (`core/entries/beside.ts`). The band's row goes on. A typed
+   count with no hour already there is changed instead. On a day gone by, where a reading typed at
+   an hour holds as much, the correction takes the day's last minute, or it would not be read.
+   A night's correction stays on the band's row: beside it, one under 30 minutes would lose to the
+   band by Q-657 (a). A time whose minute did not change keeps its seconds and corrects nothing.
 3. **A device's value has confidence 1** (MOD-12): it is counted, as a weigh-in is weighed; the same
    count read off the wrist and typed is 1 already; under 1 the app calls a value an estimate.
 4. **A fact of a day more than 28 days back is refused** by `putBand`: the bin forgets after 30, and
    a night the user deleted must not come back.
+5. **Two bands keep each their own rows**: a print of the band's key is in the seal, and a fact takes
+   its own row first. A night read whole over its pieces keeps the «Qualità» said on one of them;
+   where two have one, both rows stay.
+6. **A typed piece under 3 hours outside the band's night is a nap**, left out when the two nights
+   are compared (`NAP_UNDER_MS`): longer, it may be half of a night the band missed.

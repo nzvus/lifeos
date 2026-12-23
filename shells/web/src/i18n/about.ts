@@ -574,7 +574,7 @@ const TYPES: Record<string, About> = {
 /** The day's entries. */
 const ENTRIES: Record<string, About> = {
   vitals: {
-    what: "Battito, stress e ossigeno nel sangue di un giorno, misurati dal braccialetto: una voce al giorno, che si scrive da sola.",
+    what: "Battito, stress e ossigeno nel sangue di un giorno, misurati dalla smartband: una voce al giorno, che si scrive da sola.",
     touches:
       "Per ora niente: non entra in un voto né nel consumo. Lo stress da 1 a 100 non è quello che dici in «Come stai».",
     judged: null,
