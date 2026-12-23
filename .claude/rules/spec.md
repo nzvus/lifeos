@@ -8,7 +8,8 @@ paths:
 - Three horizontal files (`product`, `model`, `patterns`) + `domains/` (rules, formulas) +
   `visual.md`. A rule lives in one file with its ID; elsewhere it is cited by ID, never copied.
 - Outside `changes/` the spec is edited only while a change is open (`change` skill; the hook
-  blocks it otherwise). One change per macro session (BACKLOG's table), one being built at a time (Q-309 (a), 4 Dec).
+  blocks it otherwise). One change per macro session (BACKLOG's table); one change a lane, three lanes at most: each lane's ground is written before it
+  starts, and two changes never share a spec page (W-243, 22 Dec; it answers Q-309 (a)).
 - His words go in at once, quoted with the date: in the open change's `proposal.md`, else in
   `changes/BACKLOG.md` (W-nn words, Q-nn questions only he settles; answered or moved = «Done»
   with the date). A question is settled only by a fixed mark naming it — `**Answered 4 Dec:** Q-nn (a)`,
