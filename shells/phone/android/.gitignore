@@ -1,0 +1,4 @@
+# made by shells/phone/build
+.gradle/
+build/
+src/main/res/drawable-nodpi/

@@ -1,0 +1,8 @@
+{
+  "name": "lifeos-phone",
+  "description": "Capacitor for the phone app. Here, and not in shells/phone, so that it is no workspace: the site's `npm ci` never downloads it.",
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "9.2.1"
+  }
+}

@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# shells/phone/build — the phone app as one file to install (ADR-0069, step 11 of the path).
+#
+#   shells/phone/build                   the app: <out>/lifeos.apk, signed with the user's key
+#   shells/phone/build test <address>    the same on another address (a server on the PC), open to
+#                                        the browser's tools: <out>/lifeos-test.apk
+#
+# <out> is ~/.cache/lifeos-phone/out (or $OUT). Needs Android's SDK (~/Android/Sdk or
+# $ANDROID_HOME), a JDK 21 and Gradle (the newest in ~/.gradle/wrapper/dists, or $GRADLE): they are
+# on the desktop, and this installs none of them. It downloads Capacitor by its lock file and
+# Android's libraries by Gradle, one job at a time. It puts nothing on the phone.
+#
+# The key: ~/.config/lifeos/phone.p12 and its password in phone.pass, made at the first run, 600,
+# outside every repo; never printed, never on a command line. Android updates the app only under
+# the same key: lost, the app is taken off and installed anew (sign-in and file chosen again).
+set -euo pipefail
+
+HERE=$(cd "$(dirname "$0")" && pwd)
+OUT=${OUT:-$HOME/.cache/lifeos-phone/out}
+KEYS=$HOME/.config/lifeos
+SITE=https://lifeos-8ezd.vercel.app
+export ANDROID_HOME=${ANDROID_HOME:-$HOME/Android/Sdk}
+
+mode=${1:-app}
+if [[ $mode != app && ! ($mode == test && -n ${2:-}) ]]; then
+  sed -n '2,16p' "$0"
+  exit 2
+fi
+[[ -d $ANDROID_HOME ]] || { echo "no Android SDK in $ANDROID_HOME" >&2; exit 1; }
+newest() { printf '%s\n' "$@" | sort -V | tail -n 1; }
+gradle=${GRADLE:-$(newest "$HOME"/.gradle/wrapper/dists/gradle-*/*/gradle-*/bin/gradle)}
+[[ -x $gradle ]] || { echo "no Gradle found: say where with GRADLE=" >&2; exit 1; }
+if [[ -z ${JAVA_HOME:-} && -d /usr/lib/jvm/java-21-openjdk ]]; then
+  export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
+fi
+java=${JAVA_HOME:+$JAVA_HOME/bin/}
+tools=$(newest "$ANDROID_HOME"/build-tools/*)
+
+mkdir -p "$OUT"
+cd "$HERE/android"
+npm ci --ignore-scripts --no-audit --no-fund --silent
+install -D -m 644 "$HERE/../web/public/icon-maskable-512.png" src/main/res/drawable-nodpi/icon_maskable.png
+
+if [[ $mode == test ]]; then
+  # In a copy, so that no test address can stay in the app's own files.
+  work=$(mktemp -d)
+  trap 'rm -rf "$work"' EXIT
+  cp -r . "$work/android"
+  cd "$work/android"
+  for f in capacitor.config.json public/offline.html; do
+    sed "s|$SITE|${2%/}|" "$HERE/android/src/main/assets/$f" > "src/main/assets/$f"
+  done
+  "$gradle" --quiet --console=plain assembleDebug
+  cp build/outputs/apk/debug/*-debug.apk "$OUT/lifeos-test.apk"
+  echo "$OUT/lifeos-test.apk"
+  exit
+fi
+
+"$gradle" --quiet --console=plain assembleRelease "-Pcode=$(date +%y%m%d%H)" "-Pday=$(date +%F)"
+
+umask 077
+mkdir -p "$KEYS"
+if [[ ! -e $KEYS/phone.p12 ]]; then
+  [[ -e $KEYS/phone.pass ]] || openssl rand -hex 24 > "$KEYS/phone.pass"
+  "${java}keytool" -genkeypair -alias lifeos -dname CN=lifeos -validity 20000 \
+    -keyalg EC -groupname secp256r1 -storetype PKCS12 \
+    -keystore "$KEYS/phone.p12" -storepass:file "$KEYS/phone.pass"
+  echo "a new key: $KEYS/phone.p12"
+fi
+"$tools/apksigner" sign --ks "$KEYS/phone.p12" --ks-key-alias lifeos --ks-pass "file:$KEYS/phone.pass" \
+  --v4-signing-enabled false --out "$OUT/lifeos.apk" build/outputs/apk/release/*-release-unsigned.apk
+chmod 644 "$OUT/lifeos.apk"
+"$tools/apksigner" verify --print-certs "$OUT/lifeos.apk"
+"$tools/aapt2" dump permissions "$OUT/lifeos.apk"
+du -h "$OUT/lifeos.apk"

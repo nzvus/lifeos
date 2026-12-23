@@ -28,7 +28,8 @@ if [ "${VERCEL_ENV:-}" = "production" ]; then
     exit 1
   fi
   if git diff --quiet "$BASE" HEAD -- ":(top)" ":(top,exclude)docs" ":(top,exclude).claude" \
-    ":(top,exclude).github" ":(top,exclude)*.md" ":(top,exclude)check.sh" ":(top,exclude)check.bat"; then
+    ":(top,exclude).github" ":(top,exclude)*.md" ":(top,exclude)check.sh" ":(top,exclude)check.bat" \
+    ":(top,exclude)shells/phone"; then
     echo "production: nothing of the app changed since ${BASE}: skip"
     exit 0
   fi
