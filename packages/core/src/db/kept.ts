@@ -71,16 +71,29 @@ export const keptCounts = { kept: 0, computed: 0 };
 
 class Unkeyable extends Error {}
 
-/** A value as text, equal only for equal values: a Map, a Set, a Date and a class by name. */
-function text(v: unknown, out: string[]): void {
-  if (v === null || typeof v === "boolean" || typeof v === "string") {
-    out.push(JSON.stringify(v));
+type Keys = WeakMap<object, string>;
+/**
+ * A value as text, equal only for equal values: a Map, a Set, a Date and a class by name. A value
+ * inside it that was an input itself (`keyed`) stands as its key: his foods' estimates are in the
+ * judge and in every row's context, and were written out for each (W-237 A1).
+ */
+function text(v: unknown, out: string[], keyed?: Keys): void {
+  const known = typeof v === "object" && v !== null ? keyed?.get(v) : undefined;
+  if (known !== undefined) {
+    out.push("#", known, ",");
+    return;
+  }
+  if (typeof v === "string") {
+    // its length first: no text inside it can end it, and nothing is escaped
+    out.push(`"${v.length}:${v}`);
+  } else if (v === null || typeof v === "boolean") {
+    out.push(String(v));
   } else if (typeof v === "number" || typeof v === "bigint" || v === undefined) {
     out.push(typeof v, String(v));
   } else if (Array.isArray(v)) {
     out.push("[");
     for (const x of v) {
-      text(x, out);
+      text(x, out, keyed);
       out.push(",");
     }
     out.push("]");
@@ -88,14 +101,14 @@ function text(v: unknown, out: string[]): void {
     out.push("D", String(v.getTime()));
   } else if (v instanceof Map || v instanceof Set) {
     out.push(v instanceof Map ? "M" : "S");
-    text([...v], out);
+    text([...v], out, keyed);
   } else if (typeof v === "object") {
     const name = (Object.getPrototypeOf(v) as { constructor?: { name?: string } } | null)
       ?.constructor?.name;
     out.push(name === "Object" || name === undefined ? "{" : `${name}{`);
     for (const k of Object.keys(v)) {
-      out.push(JSON.stringify(k), ":");
-      text((v as Record<string, unknown>)[k], out);
+      out.push(`"${k.length}:${k}`);
+      text((v as Record<string, unknown>)[k], out, keyed);
       out.push(",");
     }
     out.push("}");
@@ -116,7 +129,7 @@ const md5 = (parts: string[], by: KeepTools | null) => {
  * on (P3) an input is not changed after a piece first took it; `check` (under `verify`) keys
  * it again and throws when the two differ.
  */
-const keyedBy = new WeakMap<KeepTools, WeakMap<object, string>>();
+const keyedBy = new WeakMap<KeepTools, Keys>();
 
 /** The key of some arguments, null when one of them cannot be told apart by value. */
 export const keyOf = (args: unknown): string | null => keyFor(args, false, tools);
@@ -135,7 +148,9 @@ function keyFor(args: unknown, check: boolean, by: KeepTools | null): string | n
       args !== null &&
       typeof args === "object" &&
       Object.getPrototypeOf(args) === Object.prototype;
-    if (!named) text(args, out);
+    // checked, a value is written whole: what it held then may be a key now
+    const inside = check ? undefined : keyed;
+    if (!named) text(args, out, inside);
     else
       for (const k of Object.keys(args)) {
         const v = (args as Record<string, unknown>)[k];
@@ -147,7 +162,7 @@ function keyFor(args: unknown, check: boolean, by: KeepTools | null): string | n
         let had = keyed.get(v);
         if (had === undefined || check) {
           const mine: string[] = [];
-          text(v, mine);
+          text(v, mine, inside);
           const now = md5(mine, by);
           if (had !== undefined && had !== now)
             throw new Error(`a kept piece's input changed after it was keyed: ${k}`);
