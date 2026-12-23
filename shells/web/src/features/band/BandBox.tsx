@@ -32,15 +32,20 @@ export function BandBox({ hand, names, fields, ...user }: BandBoxProps) {
   const time = (at: Date) => F.time(when(at).minute);
   const read = s?.read ? new Date(s.read) : null;
   const last = BAND_WRITES ? null : s?.last;
+  // a reading of today's says its hour alone
+  const on = read && when(read).date !== when(new Date()).date ? when(read).date : null;
   return (
     <Box
       density="row"
       rail={false}
+      // the kit draws its tiles in a banded box; with no icon its head holds the name at 320
+      bands={!!last}
+      lead={!last}
       entry={{
         fam: "settings",
         sub: "data",
         title: W.title,
-        value: read ? F.DayShort(when(read).date) + " · " + time(read) : "—",
+        value: read ? (on ? F.DayShort(on) + " · " : "") + time(read) : "—",
         ...(last ? { meta: F.Day(last.day) } : {}),
         ...(s?.trouble ? { pills: [{ t: W.trouble[s.trouble], state: "warn" }] } : {}),
       }}

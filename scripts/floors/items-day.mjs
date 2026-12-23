@@ -1,5 +1,6 @@
 // The ledger's items, how each is called: Oggi, the add's forms, a voce's form, the Piano, the
 // Profilo, Come valutiamo. Arguments come from the copy by a query (items-objects.mjs).
+import { firstMonth, usualDay } from "./band.mjs";
 import { live } from "./items-objects.mjs";
 import { formData } from "./wire.mjs";
 
@@ -455,6 +456,35 @@ const add = [
   ),
 ];
 
+// The band's facts (W-233): on the app opened with the switch on (app.mjs, serve.mjs). A run with
+// nothing new asks nothing, so it has no case here: `features/band/run.test.ts` counts it.
+const BAND = "band-actions.ts#putBand";
+const me = async (c) => (await c.one('select id from "user"')).id;
+const taken = { ok: (g) => g.value?.is === "ok", bandOn: true };
+const band = [
+  act(
+    BAND,
+    "a first month of the band's",
+    async (c) => from(DAY, [await firstMonth(await me(c), Date.parse(c.now()))]),
+    { ...taken, case: "month" },
+  ),
+  act(
+    BAND,
+    "a usual day of the band's, the month there",
+    async (_c, _i, facts) => from(DAY, [facts]),
+    {
+      ...taken,
+      case: "day",
+      setup: async (c) => {
+        const { had, sent } = await usualDay(await me(c), Date.parse(c.now()));
+        const put = await run(c, BAND, DAY, [had]);
+        if (put.value?.is !== "ok") throw new Error("the month was not taken");
+        return sent;
+      },
+    },
+  ),
+];
+
 const OWN = "profilo/actions.ts#";
 const saved = (g) => g.value?.saved === true;
 const own = [
@@ -518,4 +548,4 @@ const own = [
   ),
 ];
 
-export default { day, plan, add, own };
+export default { day, plan, add, own, band };

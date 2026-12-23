@@ -39,8 +39,18 @@ function request(port, method, url, headers, body) {
   });
 }
 
-/** Starts the built app on a copy of `db` in `out`; `now`: the instant its clock starts at. */
-export async function open({ db, out, port, now, email, password, first = "page" }) {
+/** Starts the built app on a copy of `db` in `out`; `now`: the instant its clock starts at;
+ *  `bandOn`: the band's switch on, in this server alone (serve.mjs). */
+export async function open({
+  db,
+  out,
+  port,
+  now,
+  email,
+  password,
+  first = "page",
+  bandOn = false,
+}) {
   // a server left on the port would answer in this one's place, and nothing would say so
   for (const p of [port, port + 1])
     if (
@@ -61,6 +71,7 @@ export async function open({ db, out, port, now, email, password, first = "page"
       process.env.BETTER_AUTH_SECRET ?? "floors-measure-only-0123456789abcdef",
     FLOORS_NOW: now,
     FLOORS_PORT: String(port + 1),
+    FLOORS_BAND: bandOn ? "on" : "",
     NODE_ENV: "production",
     ALLOW_SIGNUP: "true",
   };

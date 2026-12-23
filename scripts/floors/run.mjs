@@ -44,13 +44,14 @@ let ctx;
 for (const s of ["SIGINT", "SIGTERM"]) process.on(s, () => process.exit(1));
 /** The app started new, for one item: a number never hangs on the items before it, so `--only` gives
  *  what a whole run gives. */
-async function start() {
+async function start(item) {
   app = await open({
     db,
     out,
     port: Number(opt("--port", "3310")),
     now: NOW,
     first: opt("--first", "page"),
+    bandOn: item.bandOn,
     email: process.env.REPLAY_EMAIL ?? "agent-preview@example.invalid",
     password: process.env.REPLAY_PASSWORD ?? "preview-password-123",
   });
@@ -210,7 +211,7 @@ for (const [name, items] of Object.entries(FAMILIES)) {
   for (const item of mine) {
     let r;
     try {
-      await start();
+      await start(item);
       r = { family: name, ...(await measure(item)) };
     } catch (e) {
       r = {
