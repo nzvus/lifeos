@@ -315,7 +315,8 @@ function MicroLine({
     open: start,
   });
   const none = useHold(typed ? undefined : onNo);
-  const { onClick: _tap, ...press } = edit.press();
+  // the row's tap is its «cos'è», its symbol's: only the hold is the edit's
+  const press = { ...edit.press(), onClick: undefined };
   const line = useRef<HTMLElement | null>(null);
   // opened by a hold on its bar, its line may be under the fold: brought in by the least
   useEffect(() => {

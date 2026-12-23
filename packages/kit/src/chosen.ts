@@ -21,8 +21,7 @@ export function useChosen() {
   const drop = (key: string, n: number) =>
     setPicks((all) => {
       if (all[key]?.n !== n) return all;
-      const { [key]: _gone, ...rest } = all;
-      return rest;
+      return Object.fromEntries(Object.entries(all).filter(([k]) => k !== key));
     });
   /** The value to draw: the pick while the caller still has the value it was made on. */
   const now = (key: string, value: string): string => {
