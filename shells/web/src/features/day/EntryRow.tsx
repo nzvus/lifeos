@@ -34,6 +34,7 @@ import {
   brandSorts,
 } from "@/features/box/brand-choice";
 import type { Brands, OnBrand } from "./brands";
+import type { Opened } from "@lifeos/core/band/opened";
 import type { Thing } from "@lifeos/core/things/things";
 import { mealPlan } from "@/features/box/meal";
 import { LineAdd } from "@/features/add/LineAdd";
@@ -136,13 +137,15 @@ export function EntryRow({
     lineScores?: Record<string, NonNullable<BoxEntry["score"]>>;
     /** «The advised» hours for each clock it opens (Q-503 (a), Q-505 (A); `advised.ts`). */
     advised?: EntryAdvised | undefined;
+    /** What the band says beside its number (BD-40, BD-44): drawn by no piece yet. */
+    band?: Opened;
   };
   status: Status;
   rail?: boolean;
   /** An entry the Piano proposes, not saved yet (Q-439 (a)): nothing to delete. */
   proposed?: boolean;
-  /** Open when first drawn: an estimate just made in the add (Q-277 (a)). */
-  startOpen?: boolean;
+  /** Open when first drawn: an estimate just made in the add (Q-277 (a)), or come for («link»). */
+  startOpen?: boolean | "link";
   mode?: "compact" | "times";
   onRail?: () => void;
   onIntent: (intent: RowIntent) => void;
@@ -270,7 +273,7 @@ export function EntryRow({
   const railing = {
     rail,
     mode,
-    ...(startOpen ? { startOpen } : {}),
+    ...(startOpen ? { startOpen: true } : {}),
     ...(onRail ? { onRail } : {}),
     ...(onTime && rail ? { onTime: () => toggle("time"), onTimeSave: onTime } : {}),
     ...(rkey && rail ? { railKey: rkey } : {}),
@@ -456,7 +459,10 @@ export function EntryRow({
         (document.querySelector(".k-dock")?.getBoundingClientRect().top ??
           window.innerHeight) - 8;
       if (r.top >= 0 && r.bottom <= floor) return;
-      window.scrollBy({ top: r.bottom - floor, behavior: still ? "auto" : "smooth" });
+      const by = r.bottom - floor;
+      // come for and taller than the screen: its head, under the day's band (96, `.k-crit`)
+      const top = startOpen === "link" ? Math.min(by, r.top - 96) : by;
+      window.scrollBy({ top, behavior: still ? "auto" : "smooth" });
     };
     const grows =
       typeof ResizeObserver === "undefined" ? null : new ResizeObserver(reveal);

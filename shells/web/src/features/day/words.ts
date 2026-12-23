@@ -104,7 +104,7 @@ export const FIELDS: Record<string, string> = {
   quantity: "Quantità",
   priceCents: "Prezzo",
   shop: "Negozio",
-  // what the band says (Q-658 (a), W-233), on no screen yet: the day's vitals, a night's minutes
+  // what the band says (Q-658 (a), W-233), on no screen of Oggi while `BAND_SHOWN` is off: the day's vitals, a night's minutes
   // (`core/band/said.ts` NIGHT_MINUTES)
   hrRest: "Battito a riposo",
   hrMean: "medio",

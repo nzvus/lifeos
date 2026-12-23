@@ -44,6 +44,7 @@ import { sessionGrown, type Grown } from "@/features/day/session-grown";
 import type { readSessionViews } from "@/features/training/session-score";
 import { entryFace } from "@/features/day/entry-face";
 import { rowValue } from "@/features/day/entry-grown";
+import { deviceTiles, openedOf } from "@/features/day/band-row";
 import { entryGrownOf, type EntryGrownData } from "@/features/day/entry-grown-read";
 import type { DayPlan } from "@lifeos/core/plans";
 
@@ -149,6 +150,8 @@ export function dayRows(p: RowsIn, pick: readonly DayItem[]) {
         momentOf(i, items),
       ),
     );
+    // the band's hours or phases, for the open row (BD-40, BD-44)
+    const band = openedOf(i, items, sctx);
     const unscored = meal
       ? undefined
       : mealUnscored(i, targets, kinds, micros, mp?.score, weights, valueRef);
@@ -182,7 +185,8 @@ export function dayRows(p: RowsIn, pick: readonly DayItem[]) {
           }
         : {}),
       trend: dose?.trend ?? null,
-      grownFacts: dose?.facts ?? [],
+      grownFacts: [...(dose?.facts ?? []), ...deviceTiles(i)],
+      ...(band ? { band } : {}),
       id: i.id,
       status: i.status,
       running: isRunning(i),
