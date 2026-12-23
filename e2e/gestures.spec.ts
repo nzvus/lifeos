@@ -74,6 +74,39 @@ test("a prep held where there is nothing to change is not put on or off (PAT-13,
   await expect(prep).toHaveAttribute("aria-pressed", "false");
 });
 
+test("the tap that sets a cooking moves nothing, the next one opens its words (PAT-13, Q-659)", async ({
+  page,
+}) => {
+  const row = page.locator("#stato .k-statorow").first();
+  const below = page.locator("#stato .k-box").first();
+  const words = page.locator("#stato").getByText("Al forno: cosa fa.");
+  const top = async () => (await below.boundingBox())!.y;
+  const cooking = row.getByRole("button", { name: "Al forno" });
+  await cooking.scrollIntoViewIfNeeded();
+  const at = await top();
+  await cooking.click();
+  await expect(cooking).toHaveAttribute("aria-pressed", "true");
+  // it takes its name, and what is below stays where it was
+  await expect(cooking.getByText("Al forno")).toBeVisible();
+  await expect(words).toHaveCount(0);
+  expect(await top()).toBe(at);
+  await cooking.click();
+  await expect(words).toBeVisible();
+  expect(await top()).toBeGreaterThan(at);
+  // its words open, another one's take their place: what is below stays again
+  const open = await top();
+  await row.getByRole("button", { name: "Scaldato" }).click();
+  await expect(words).toHaveCount(0);
+  await expect(page.locator("#stato").getByText("Scaldato: cosa fa.")).toBeVisible();
+  expect(await top()).toBe(open);
+  await row.getByRole("button", { name: "Scaldato" }).click();
+  await expect(page.locator("#stato").getByText("Scaldato: cosa fa.")).toHaveCount(0);
+  await expect(row.getByRole("button", { name: "Scaldato" })).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+});
+
 test("while a value is typed no line beside it rolls (PAT-13 «nothing moves», W-251)", async ({
   page,
 }) => {

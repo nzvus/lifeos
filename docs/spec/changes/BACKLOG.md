@@ -14,23 +14,6 @@ file when «Needs you» passes 30 (Q-307 (a)).
 
 ## Needs you
 
-- **Q-661** *(23 Dec; W-263, VIS-111, VIS-40, «a design the user has not approved is never merged». **Rests on:** `~/Projects/LIFEOS/review/2026-12-23/band-row/before-after-360.png` and `-320.png`; the check: 25 cases of `/profilo` gone, none new)* **The seven rows of Impostazioni are rebuilt as the Elenco’s rows: icon, name and value each in a tile, what the row says in a tile under it. Do they go live?**
-  - (a) **recommended:** yes, #670 is merged. The Smartband row itself stays hidden: its switch is another yes.
-  - (b) no: say what is wrong in the photo; the check of W-263 is then merged alone.
-  **Answer:** a or b.
-
-- **Q-659** *(23 Dec; W-251 (4), PAT-13 «nothing moves», your Q-319 (a) of 4 Dec and Q-413 (A). **Rests on:** `LIFEOS/review/2026-12-23/prep-words/a-c-360.png`, left (a), right (c); measured on «Gnocchi con Ragù di soia» at 320: 69 px)* **Tapping a cooking on a pasto’s line sets it and opens its words under it, so what is below moves by 69 px. When do the words open?**
-  - (a) **recommended:** not on the tap that sets it: the square takes its name and nothing moves. A tap on the named square opens the words, the next one clears it. Price: clearing takes one tap more.
-  - (b) on that same tap, but laid over what is below, until you tap elsewhere. Price: they cover the next lines.
-  - (c) as today.
-  **Answer:** a, b or c.
-
-- **Q-660** *(23 Dec; W-233, BD-44, Q-658 (a) «the day’s row «Parametri vitali»», PAT-108, VIS-111; the user’s taste of 23 Dec: «Senza essere blocchettosi....no testi e scritte libere». **Rests on:** `kinds/entry-types.ts` `vitals` (six numbers a day, `internal`: on no screen); `features/day/entry-grown.ts`: one engine already draws «Come stai» and Passi from their row, a line over the user’s own mean from four readings on; the export of 22 Dec: Oggi has 19 voci on a middle day of December, 13 to 27)* **Where do you see the heart, stress and oxygen the band measures?**
-  - (a) **recommended:** one row of Oggi, «Parametri vitali», right after Sonno. Shut: the resting pulse alone. Open: its line over 28 days on your own mean, as «Come stai», and the other five as tiles. Price: a 20th row on a day that has 19.
-  - (b) inside Sonno, opened: no new row. Price: a day with no night shows nothing, and stress and the mean pulse are of the whole day, not of the night.
-  - (c) only in Andamento, beside sleep and weight. Price: today’s number is not on Oggi.
-  It takes the look you pick in the tiles’ question, nothing is drawn before. **Answer:** a, b or c.
-
 ## Ready, in order
 
 Three lanes side by side, one job after the other in each; `REFRAME.md` (22 Dec) says each item's files,
@@ -40,6 +23,10 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 11 Andamento, goals · 12 usability · 13 process.
 
 ### Lane A · The app on the device
+
+- **W-264** *(the user’s 23 Dec, about 20:10, through fleet’s master; verbatim, whole; session 6, the day: joins W-233, Q-660, BD-44, PAT-108)* «Ma quelle vecchie del sonno passi e altro? Se tocchi le chip si espandono nei grafici di andamenti e movimenti e altro?»
+  **Decided 23 Dec (a), the user’s «Yc»:** a tap on a chip of the Smartband row (Passi, Sonno, Battito) opens that thing’s row in Oggi, on the chip’s day, already open: one home per graph. The opened rows gain what the band brings: Passi, movement hour by hour above the 7 · 30 · 90 days; Sonno, its totals in deep, light, REM and awake, never an invented order in the night; Parametri vitali, Q-660 (a). A day with no band data shows what it shows today.
+  **Left:** the pictures in look 8, seen by the user before any code of the look; the reads and the link, behind the show switch, off.
 
 - **W-237** *(his 22 Dec, fleet's master chat; his words whole under W-233; session 5 «Velocità e telefono»; joins the path's steps 6, 7, 10 and 11, ADR-0069, BD-44)* «il prima possibile, deve essere una vera e propria app in locale che posso installare sia sul PC che sul telefono, ovunque»
   **Read as (Claude):** lifeos installed on the phone and on the PC, from one code, its data on the device; and sooner than the path's order says, if that can be done. A study first: what steps 6, 7, 10 and 11 already decide, what is missing, the shortest order to a first installable one.
@@ -362,8 +349,25 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 - **18 Dec, «ap yc» run 6 (the door's two holes, the triage, the named gaps; `ap-18-dec`), each undone as said:** (1) his «yc» read as the picks of the questions the 17 Dec report showed, except Q-559 and Q-565…Q-569, which his later W-214 words hold (undo: a letter on each; all under «Done»); (2) W-214's study not started and its «ground» not measured: the second dotfiles line (Q128 (a), fleet's study) came in mid-run — the month's wait is Q-575; (3) the two door slices to one opus worker, one after the other, because both are `writer.ts` (undo: none needed); all three one-statement cuts kept, Q-576 asks; (4) Q-574 (a)'s «on Neon too» not done: production is his data and the transfer is counted (undo: his word, on a test branch); (5) «lint last» not written into the skill: the 15 Dec hook already checks it; (6) each of 23 ids given its step in `criteria.json` from its own «Left:» line, OBJ-83…85 on S8 (their lane), OBJ-86 on S9, OBJ-87 on S4 (undo: edit the ledger); (7) design.md's kit list corrected and held by `check.py` (undo: `git revert 4a1fd57c`); (8) the sender's name taken out of 22 pasted chat lines, live and archive, as the triage skill says since Q-558 (a) — the history keeps it (a rewrite is his); (9) W-204's count is due (32 code commits on main since 15 Dec) and left for the next run: the fifth job was taken. **The run's count:** 2 jobs by a worker (opus: Q-572, Q-574; 0 retries), 3 inline (triage; the answers with ADR-0070 and ROADMAP; the named gaps); 4 commits + this record (3db383ef, 384fdad3, 4a1fd57c, da8d18d0); failed checks: 0 of the worker's; 1 false red of the boss (the verbs' tests run from `packages/core`, not the root: «Can't find meta/_journal.json»), 1 guard quirk found (RULES_LOG 18 Dec).
 - **17 Dec, «yc ap» run 5 (the studies; #590), each undone as said:** (1) the three workers ran on Fable, not the skill's opus, because his 15 Dec evening words give the studies and the review to Fable (undo: the next run's briefs say opus); (2) the three ran at once in the background, not one at a time, because they share no file — the 5-hour limit cut all three before a commit, each was resumed and told to commit part by part (undo: one at a time, as the skill says; the lesson is under W-203); (3) the review's finding 1 fixed inline, 75a16046: `Writer.put` sets only the owner's row and throws on another owner's key, because isolation at the data boundary is an invariant and no screen changes (undo: `git revert 75a16046`); findings 2 and 3 are his (Q-572, Q-570); (4) Q-573 folded into Q-559, the same choice asked by two workers (undo: the review's §4 still holds its text); (5) the review lives in the rethink's archive folder, no new root file (undo: `git mv`); (6) no fifth job: step 5 waits for Q-571, the handoff's owed gym items for Q-559…Q-561.
 
-
 ## Done
+
+- **Q-661** (to Done 23 Dec) *(23 Dec; W-263, VIS-111, VIS-40, «a design the user has not approved is never merged». **Rests on:** `~/Projects/LIFEOS/review/2026-12-23/band-row/before-after-360.png` and `-320.png`; the check: 25 cases of `/profilo` gone, none new)* **The seven rows of Impostazioni are rebuilt as the Elenco’s rows: icon, name and value each in a tile, what the row says in a tile under it. Do they go live?**
+  - (a) **recommended:** yes, #670 is merged. The Smartband row itself stays hidden: its switch is another yes.
+  - (b) no: say what is wrong in the photo; the check of W-263 is then merged alone.
+  **Answered 23 Dec:** (a), the user’s «Yc», told by fleet’s master. Merged as 0ddcc1ee (#670); production serves its stylesheet, the page itself, behind the sign-in, not opened. Undo: `git revert -m 1 0ddcc1ee`.
+
+- **Q-659** (to Done 23 Dec) *(23 Dec; W-251 (4), PAT-13 «nothing moves», your Q-319 (a) of 4 Dec and Q-413 (A). **Rests on:** `LIFEOS/review/2026-12-23/prep-words/a-c-360.png`, left (a), right (c); measured on «Gnocchi con Ragù di soia» at 320: 69 px)* **Tapping a cooking on a pasto’s line sets it and opens its words under it, so what is below moves by 69 px. When do the words open?**
+  - (a) **recommended:** not on the tap that sets it: the square takes its name and nothing moves. A tap on the named square opens the words, the next one clears it. Price: clearing takes one tap more.
+  - (b) on that same tap, but laid over what is below, until you tap elsewhere. Price: they cover the next lines.
+  - (c) as today.
+  **Answered 23 Dec:** (a), the user’s «Yc», told by fleet’s master. Built in the kit’s `PrepTiles`: the first tap moves 0 px at 320 and 390 (`e2e/gestures.spec.ts`) and on a made-up meal’s line at 360, the second opens the words (69 px), the third clears. Decided by Claude: with words already open, another cooking’s take their place, since shutting them would move the lines too; a food’s own box in the Elenco, where a tap only looks, stays as it was. Undo: `git revert` of its commit.
+
+- **Q-660** (to Done 23 Dec) *(23 Dec; W-233, BD-44, Q-658 (a) «the day’s row «Parametri vitali»», PAT-108, VIS-111; the user’s taste of 23 Dec: «Senza essere blocchettosi....no testi e scritte libere». **Rests on:** `kinds/entry-types.ts` `vitals` (six numbers a day, `internal`: on no screen); `features/day/entry-grown.ts`: one engine already draws «Come stai» and Passi from their row, a line over the user’s own mean from four readings on; the export of 22 Dec: Oggi has 19 voci on a middle day of December, 13 to 27)* **Where do you see the heart, stress and oxygen the band measures?**
+  - (a) **recommended:** one row of Oggi, «Parametri vitali», right after Sonno. Shut: the resting pulse alone. Open: its line over 28 days on your own mean, as «Come stai», and the other five as tiles. Price: a 20th row on a day that has 19.
+  - (b) inside Sonno, opened: no new row. Price: a day with no night shows nothing, and stress and the mean pulse are of the whole day, not of the night.
+  - (c) only in Andamento, beside sleep and weight. Price: today’s number is not on Oggi.
+  It takes the look you pick in the tiles’ question, nothing is drawn before.
+  **Answered 23 Dec:** (a), the user’s «Yc», told by fleet’s master. Pictures first, in look 8; joins W-264.
 
 - **W-252** (to Done 23 Dec) *(23 Dec, seen while mending W-246, not the user's words; joins W-201, session 1)* On a copy of the data 4 parts of live recipes name as «preferred» a marca (2) or a confezione (2) that is deleted: older merges left them.
   **Read 23 Dec** (`LIFEOS/review/2026-12-22/w252.md`): the 4 are 2 lines of 2 archived meals, nothing wrong shows. The fault is in the code: on a line whose stored marca is gone, picking a marca and setting the stati are refused, nothing is saved; 5 lines on the export, 1 in a live meal. Run on a copy: refused, then accepted with the gone marca off.
@@ -1438,12 +1442,6 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
   - **(b)** Wait for step 8, where the goal's kind is chosen on a screen.
   - **Answer with:** «Q-556 a» (or b).
   **Answered 16 Dec:** Q-556 (a) — his «yc». **Made:** `LIFEOS/review/2026-12-16-maintain/maintain.mts` (through the door): a weight goal «maintain» at his trend weight (77,0 kg, the 7 weighings 10–16 Dec) and the food goal deficit 0 kcal, both from 16 Dec; with W-212's «Lati: insieme». **Tried on a PGlite copy with his 16 Dec export:** dry, write (2 goal rows, Lati), a second run «already in force». **His run on production:** «Waiting for you». Undo: delete the two goal rows made 16 Dec (ids printed by the run); the old goals are untouched.
-
-
-
-
-
-
 
 - **Q-537** *(the spec's words; rule 1: one word per idea, his «tutto in inglese»; **Rests on:** the live spec (`docs/spec` outside `changes/archive`) uses his screen words as its terms — counted in task 6 —; product.md §3 gets a «code» column under Q-523 (b))* After the code goes English, what the spec documents call things. (a) **recommended:** the same English words as the code (voce → entry, pasto → meal …), product.md §3 the one place that says each one's Italian on the screen; your words quoted «…» stay verbatim · (b) the spec keeps your Italian screen words; only the code is English. Answer «Q-537 a/b».
   **Answered 13 Dec:** Q-537 (a) — his «yc». The spec uses the code's English words; product.md §3 says each one's Italian on the screen; his quotes stay verbatim. Undo: write (b) here before task 6.
