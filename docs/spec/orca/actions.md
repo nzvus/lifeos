@@ -26,7 +26,7 @@
 | ACT-22 | OBJ-12 | log | on the rail: bed and wake as the night's stretch | BD-50 |
 | ACT-23 | OBJ-14 | log | its card: one tap per mood, energy, stress; again clears | DT-51 |
 | ACT-24 | OBJ-22 | log | Library: at the end of the list, a new row in place | reframe §15 |
-| ACT-25 | OBJ-22 | change | its card in Library: a value tapped becomes a field | PAT-13, PAT-30 |
+| ACT-25 | OBJ-22 | change | its card in Library: a value held is typed where it stands, tapped too where its tap says nothing | PAT-13, PAT-30 |
 | ACT-26 | OBJ-22 | merge | Library: «Possibili doppioni», one pair per card | PAT-43 |
 | ACT-27 | OBJ-22 | archive | its card in Library: «Altro» | MOD-20 |
 | ACT-28 | OBJ-22 | start from | its card in Library: «+» on its brands, a new brand from the most used (no «Parti da» on an ingredient) | MOD-20, his «No Duplica», his §217 |

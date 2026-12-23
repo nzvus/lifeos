@@ -114,6 +114,31 @@ describe("a tracker page", () => {
     expect(v.chart?.data.bandLo).toBe(8000);
   });
 
+  it("steps on a day the band counted (BD-40): the typed count, and the band's hours after it", () => {
+    const from = Date.parse("2026-10-20T02:00Z") / 1000;
+    const hours = Array.from({ length: 24 }, (_, i) => (i === 5 || i === 15 ? 1000 : 0));
+    const more = { from, to: from + 24 * 3600, hours };
+    const band = item("steps", {
+      minute: null,
+      values: {
+        steps: "2000",
+        bandRead: JSON.stringify({ print: "x", whole: true, ...more }),
+      },
+    });
+    const typed = item("steps", {
+      start: new Date("2026-10-20T10:00Z"),
+      values: { steps: "8000" },
+    });
+    const v = (list: DayItem[]) =>
+      stepsTracker({
+        days: [day("2026-10-20", list)],
+        period: ["2026-10-20"],
+        goal: null,
+      }).head.value;
+    expect(v([band])).toBe("2.000");
+    expect(v([typed, band])).toBe("9.000");
+  });
+
   it("a kind of the person's own: its first number summed per day, its rows as on Oggi", () => {
     const mine = kindRegistry([
       {

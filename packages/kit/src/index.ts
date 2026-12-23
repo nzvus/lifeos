@@ -64,7 +64,7 @@ export { Verdict } from "./Verdict";
 export { FitLine } from "./FitLine";
 export { fitScale, FIT_FLOOR } from "./fit";
 export { PartsBand } from "./PartsBand";
-export { MacroRings, type RingEditor } from "./MacroRings";
+export { MacroRings } from "./MacroRings";
 export { EnergyBars, BarPiece } from "./EnergyBars";
 export { RingBar } from "./RingBar";
 export { DayHours, type DayHoursData, type DayLane } from "./DayHours";
@@ -81,7 +81,7 @@ export {
   type EnergyData,
   type EnergyMeal,
 } from "./energy";
-export { PageSwipe, pageSwipeTo, PAGE_SWIPE_PX } from "./PageSwipe";
+export { PageSwipe } from "./PageSwipe";
 export { type BoxDetails } from "./meal-doors";
 export { PageHeader } from "./PageHeader";
 export { NavBar, AreaFilter, AREAS, PLACES, type Area, type Place } from "./NavBar";

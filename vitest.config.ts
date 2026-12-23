@@ -2,6 +2,10 @@
 import os from "node:os";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
+import { ownTmp } from "./scripts/test-tmp";
+
+// Before vitest asks for a folder of its own (the kit's config imports this file, so it too).
+ownTmp();
 
 /** The local cap on vitest's workers (the 20 Dec freeze; `scripts/guards.test.mjs`). */
 export const LOCAL_MAX_WORKERS = 6;

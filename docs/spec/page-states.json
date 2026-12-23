@@ -41,6 +41,7 @@
   "/palestra": ["vecchia", "the gym's start"],
   "/profilo": ["vecchia", ""],
   "/profilo/cestino": ["vecchia", ""],
+  "/prova-banda": ["—", "a trial, deleted after (W-233)"],
   "/sign-in": ["—", "auth"],
   "/sign-up": ["—", "auth"],
   "/voce/[id]": ["vecchia", "the voce page = the composer loaded"]

@@ -29,7 +29,7 @@ export function OpenBox({
   levelKey?: string;
   doors?: BoxDoor[];
 }) {
-  const { open, leaving, moved, toggle } = useOpenMove();
+  const { open, leaving, moved, settled, toggle } = useOpenMove();
   const moving = leaving ? "out" : moved ? "in" : undefined;
   const [door, setDoor] = useState<string | null>(null);
   const [level, next] = useLevel(levelKey ?? "", 1, doors ? 0 : 1);
@@ -40,6 +40,7 @@ export function OpenBox({
         rail={false}
         expanded={levelKey ? level === 1 : open}
         moving={levelKey ? undefined : moving}
+        settled={!levelKey && settled}
         onToggle={levelKey ? next : toggle}
         doors={doors}
         door={door}
@@ -54,7 +55,7 @@ export function OpenBox({
     <Box
       entry={entry}
       rail={false}
-      {...(canOpen ? { expanded: open, moving, onToggle: toggle } : {})}
+      {...(canOpen ? { expanded: open, moving, settled, onToggle: toggle } : {})}
     >
       {leveled && level === 0 ? compact : children}
       {leveled && (

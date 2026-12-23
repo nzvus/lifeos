@@ -38,9 +38,8 @@ import { weightProgress } from "@lifeos/core/goals";
 import { partOf } from "@lifeos/core/kinds/signals";
 import {
   done,
-  isSleep,
   num,
-  piecesOf,
+  sleepRowsOf,
   sessionPart,
   sleepOfDay,
   waterGrown as waterGrownWith,
@@ -265,8 +264,8 @@ export function nightOf(items: readonly DayItem[], ctx: ScoreContext): DayItem |
   const n = sleepOfDay(items, ctx).night;
   if (!n) return null;
   return (
-    items
-      .filter((i) => isSleep(i) && i.start! >= n.bed && i.end! <= n.wake)
+    sleepRowsOf(items, ctx)
+      .read.filter((i) => i.start! >= n.bed && i.end! <= n.wake)
       .sort((a, b) => b.end!.getTime() - a.end!.getTime())[0] ?? null
   );
 }
@@ -325,12 +324,12 @@ export function weighScore(
  * instrument sit there; a nap or another piece is described, not scored. Null otherwise.
  */
 function ownNight(s: DayItem, items: readonly DayItem[], ctx: ScoreContext) {
-  if (!isSleep(s)) return null;
-  const pieces = piecesOf(items, ctx);
+  const { pieces, read, kept } = sleepRowsOf(items, ctx);
+  if (!read.includes(s)) return null;
   const day = sleepOn(pieces, ctx.date, ctx.clock.timeZone);
   const n = day.night;
   if (!n || nightOf(items, ctx) !== s) return null;
-  return { pieces, day, n };
+  return { pieces, read, kept, day, n };
 }
 
 export function sleepScore(
@@ -340,7 +339,7 @@ export function sleepScore(
 ): BoxEntry["score"] | undefined {
   const own = ownNight(s, items, ctx);
   if (!own) return;
-  const { pieces, day, n } = own;
+  const { pieces, read, kept, day, n } = own;
   const minute = (at: Date, d: IsoDate) => dayMinute(at, d, ctx.clock);
   const before = Array.from({ length: 7 }, (_, i) => addDays(ctx.date, i - 7)).flatMap(
     (d) => {
@@ -348,10 +347,13 @@ export function sleepScore(
       return b ? [{ bed: minute(b.bed, d), wake: minute(b.wake, d) }] : [];
     },
   );
-  const quality = items
-    .filter((i) => isSleep(i) && i.start! >= n.bed && i.end! <= n.wake)
-    .map((i) => num(i.values["quality"]))
-    .filter((q): q is number => q !== null);
+  const said = (rows: readonly DayItem[]) =>
+    rows.map((i) => num(i.values["quality"])).filter((q): q is number => q !== null);
+  const here = said(read.filter((i) => i.start! >= n.bed && i.end! <= n.wake));
+  // the band's times, the user's quality: said on the band's night, else on their own beside it
+  const quality = here.length
+    ? here
+    : said(kept.filter((i) => i.start! < n.wake && i.end! > n.bed));
   // how he felt on waking: an entry whose type declares `energy`, not said in the evening
   const checkin = items.find(
     (i) => hasField(i.kind, "energy") && done(i) && i.values["moment"] !== "evening",

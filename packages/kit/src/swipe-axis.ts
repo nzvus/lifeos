@@ -1,6 +1,9 @@
 /** Pixels a finger moves before a row knows: a swipe sideways, or a scroll. */
 export const LOCK_PX = 10;
 
+/** How far a slide goes before letting go counts (px): one for a line, a strip, the page (W-258). */
+export const DRAG = 72;
+
 /**
  * The axis of a drag once it is clear, or null while it is not: a row moves only on «h», so a
  * finger scrolling the page never shifts it (his §211, §241 (b)).
@@ -9,6 +12,12 @@ export function lockAxis(mx: number, my: number): "h" | "v" | null {
   if (Math.abs(mx) > LOCK_PX && Math.abs(mx) > Math.abs(my)) return "h";
   if (Math.abs(my) > LOCK_PX) return "v";
   return null;
+}
+
+/** Where a slide of `dx`, `dy` leads, once it is clearly sideways and long enough. */
+export function slideTo(dx: number, dy: number): "prev" | "next" | null {
+  if (lockAxis(dx, dy) !== "h" || Math.abs(dx) < DRAG) return null;
+  return dx < 0 ? "next" : "prev";
 }
 
 /**

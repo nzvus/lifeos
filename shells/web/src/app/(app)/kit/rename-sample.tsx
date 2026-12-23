@@ -8,17 +8,33 @@ import { ThingBox } from "@lifeos/kit";
 
 export function RenameSample() {
   const [title, setTitle] = useState("Porridge proteico");
+  const [long, setLong] = useState("Cracker integrali ai semi di girasole");
   return (
-    <ThingBox
-      entry={{ fam: "food", title, value: "528 kcal" }}
-      doors={[]}
-      lead={false}
-      onRename={async (name) => {
-        setTitle(name);
-        return null;
-      }}
-    >
-      <p className="k-meta">Tieni premuto il titolo per rinominarlo.</p>
-    </ThingBox>
+    <>
+      <ThingBox
+        entry={{ fam: "food", title, value: "528 kcal" }}
+        doors={[]}
+        lead={false}
+        onRename={async (name) => {
+          setTitle(name);
+          return null;
+        }}
+      >
+        <p className="k-meta">Tieni premuto il titolo per rinominarlo.</p>
+      </ThingBox>
+      {/* an Elenco's row: a name longer than its tile, a number right after it. Typed, it stays in
+          its tile (the user's 23 Dec: it ran over the «82») */}
+      <ThingBox
+        entry={{ fam: "food", title: long, value: "82 volte" }}
+        doors={[]}
+        bands
+        onRename={async (name) => {
+          setLong(name);
+          return null;
+        }}
+      >
+        <p className="k-meta">Un nome lungo.</p>
+      </ThingBox>
+    </>
   );
 }

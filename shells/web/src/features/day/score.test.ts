@@ -18,6 +18,7 @@ import {
   weighScore,
   type ScoreContext,
 } from "./score";
+import { sleepRowsOf } from "@lifeos/app/day/water";
 import { weightTrend } from "./weight-trend";
 import { valueRefOf } from "./value";
 import { addDays } from "@lifeos/core/engines/time";
@@ -337,6 +338,29 @@ describe("a night's score", () => {
       meta: "a letto 22:30 · sveglia 08:00 · sveglio " + F.hm(50) + " (1 volta)",
     });
     expect(nightWordsOf(a, [a, b], c)).toBeNull();
+  });
+
+  it("typed and the band's (Q-657 (a), BD-44): one night scored, with the user's quality", () => {
+    const text = JSON.stringify({ print: "x", whole: true, minutes: { deepMin: 60 } });
+    const band = item("sleep", {
+      id: "band",
+      start: at("2026-10-22T22:40:00Z"),
+      end: at("2026-10-23T06:10:00Z"),
+      values: { bandRead: text },
+    });
+    const both = [night, band];
+    // within half an hour: the band's times, the quality said on the typed one
+    expect(nightOf(both, ctx)).toBe(band);
+    expect(sleepOfDay(both, ctx).totalMin).toBe(450);
+    expect(sleepScore(night, both, ctx)).toBeUndefined();
+    const felt = (s: ReturnType<typeof sleepScore>) =>
+      s!.parts.find((p) => p.name === "come ti senti")!.score;
+    expect(felt(sleepScore(band, both, ctx))).toBe(felt(sleepScore(night, [night], ctx)));
+    // apart: the typed one, and whoever draws the night can say they differ
+    const far = { ...band, start: at("2026-10-22T21:00:00Z") };
+    expect(nightOf([night, far], ctx)).toBe(night);
+    expect(sleepRowsOf([night, far], ctx).differ).toEqual([far]);
+    expect(sleepOfDay([night, far], ctx).totalMin).toBe(450);
   });
 
   it("a nap is described, not scored", () => {

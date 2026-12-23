@@ -15,6 +15,7 @@ import {
   THING_VERBS,
   LIBRARY_VERBS,
   MEASURE_VERBS,
+  DEVICE_VERBS,
   ACT_VERBS,
 } from "./all";
 import { readEntry } from "../entries/read";
@@ -183,7 +184,8 @@ describe("the write door (PAT-24, ADR-0070)", () => {
 
   it("every verb's name is its own, and each has random inputs here", () => {
     const all = [...SETTING_VERBS, ...SET_VERBS, ...DAY_VERBS];
-    // the entries' own inputs: verbs/entries.db.test.ts; a voce's others: verbs/entry-kinds.db.test.ts
+    // the entries' own inputs: verbs/entries.db.test.ts; a voce's others: verbs/entry-kinds.db.test.ts;
+    // a device's: band/write.db.test.ts
     expect(VERBS.size).toBe(
       all.length +
         ENTRY_VERBS.length +
@@ -192,6 +194,7 @@ describe("the write door (PAT-24, ADR-0070)", () => {
         THING_VERBS.length +
         LIBRARY_VERBS.length +
         MEASURE_VERBS.length +
+        DEVICE_VERBS.length +
         ACT_VERBS.length,
     );
     for (const v of all)

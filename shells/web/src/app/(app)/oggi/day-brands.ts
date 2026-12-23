@@ -187,6 +187,34 @@ export function stateJudge(j: MealRefs) {
     judged(prepped(c, ownEstimates(c, j), per100, preps), j);
 }
 
+/** What a food's name and group say it can go through, nothing judged. */
+function prepsBy(c: FoodChoice) {
+  const group = c.drawing?.["group"];
+  // his own on the food (W-141 M2), else its name's, else «crudo»
+  const set = c.drawing?.[START_FIELD];
+  const start = startOf(c.name, set);
+  // the preparazione (peel, bone: FD-09's share, W-83 (2)) first, then the cookings; each with the
+  // score it leaves (W-83 (1)) — the share alone is judged as today (FD-09 applies it already)
+  const prep = preparationsFor(group, c.edible ? Number(c.edible) : null);
+  // its own factors over its group's (Q-331 (a))
+  // … and a study's for this very food under them (Q-449 (a)); only his are underlined
+  const own = ownOver(measuredFor(c.name, group, start), c.own);
+  const every = [...prep, ...(group ? withOwn(prepsFor(group, start), group, own) : [])];
+  // only what some pick reaches: no keeping on a food no cottura cooks (Q-416 (a), W-141 D2)
+  const reached = new Set(
+    picksOf(every, start)
+      .flat()
+      .map((s) => s.key),
+  );
+  return { group, set, start, prep, all: every.filter((s) => reached.has(s.key)) };
+}
+
+/** Its box has a row of preps: said by the list, so the box keeps its place while it reads. */
+export function hasPreps(c: FoodChoice): boolean {
+  const { group, all } = prepsBy(c);
+  return all.length > 0 || !group;
+}
+
 /**
  * A food's preps (change 2026-12-04-stato §3b): its start guessed from the name, else «crudo»;
  * the preps its group and start take, each with what it changes and the score of every pick —
@@ -235,25 +263,8 @@ function prepsOf(c: FoodChoice, est0: Texts | undefined) {
     if (a.est && a.est !== est0) Object.freeze(a.est);
     return a;
   };
-  const group = c.drawing?.["group"];
-  // his own on the food (W-141 M2), else its name's, else «crudo»
-  const set = c.drawing?.[START_FIELD];
+  const { group, set, start, prep, all } = prepsBy(c);
   const named = startFromName(c.name);
-  const start = startOf(c.name, set);
-  // the preparazione (peel, bone: FD-09's share, W-83 (2)) first, then the cookings; each with the
-  // score it leaves (W-83 (1)) — the share alone is judged as today (FD-09 applies it already)
-  const prep = preparationsFor(group, c.edible ? Number(c.edible) : null);
-  // its own factors over its group's (Q-331 (a))
-  // … and a study's for this very food under them (Q-449 (a)); only his are underlined
-  const own = ownOver(measuredFor(c.name, group, start), c.own);
-  const every = [...prep, ...(group ? withOwn(prepsFor(group, start), group, own) : [])];
-  // only what some pick reaches: no keeping on a food no cottura cooks (Q-416 (a), W-141 D2)
-  const reached = new Set(
-    picksOf(every, start)
-      .flat()
-      .map((s) => s.key),
-  );
-  const all = every.filter((s) => reached.has(s.key));
   // no group (a barcode's food, W-165): no prep is known for it — the row says what is missing
   if (all.length === 0 && group) return null;
   const options = all.map((s) => ({

@@ -14,6 +14,7 @@
  * blocchi are then drawn as computed rows, a week with no targets as one without.
  * Node-free and shell-free: no `next/*`, no `server-only`, no action (`day-load.test.ts`).
  */
+import { withoutKept } from "@lifeos/core/band/items";
 import { readUsualShares } from "@lifeos/core/food/portion-read";
 import { dayCardOf } from "@/features/day/day-card";
 import { weekOf, type Area } from "@lifeos/kit";
@@ -333,7 +334,7 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
   );
   // Bedtime: the evening's sleep when logged on this day, else his usual (the
   // median of the 14 nights before, FOOD-40), else 23:30.
-  const sleep = items.find((i) => nightPart(i));
+  const sleep = withoutKept(items).find((i) => nightPart(i));
   const usualBed = sleep?.start
     ? null
     : usualBedMinute(

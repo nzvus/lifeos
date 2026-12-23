@@ -9,7 +9,7 @@ import { OWNED_TABLES } from "../account/export";
 import type { Db } from "../db/db";
 import type { Owner } from "../identity/owner";
 import { run, type Verb } from "./door";
-import { expectTaken, takenIn } from "./test-deletes";
+import { expectTaken, takenIn, untaken } from "./test-deletes";
 import { revert } from "./writer";
 
 /** A seeded generator (mulberry32): the same random inputs on every run. */
@@ -47,12 +47,20 @@ export async function ownerTables(db: Db, o: Owner) {
 
 type AnyVerb = Verb<unknown, unknown>;
 
+/** The runs of a loop: at least, and at most when what it must prove has not come up yet. */
+const RUNS = 60;
+const MOST_RUNS = 600;
+/** How many runs must write: more than this. */
+const WROTE = 5;
+
 /**
  * Do then undo leaves every table as it was (PAT-24, PAT-21): `verb` on 60 inputs, each undone
  * before the next, over a state that moves — every sixth run one more verb of `verbs` is kept.
  * A run refused, or thrown by the database (a key, a check), writes nothing; the other person's
  * rows never move. Answers how many runs wrote, more than 5: the floor's «enough really wrote».
- * The runs must make every loss the verb's code can (`DELETES`, W-235).
+ * The runs must make every loss the verb's code can (`DELETES`, W-235): the rows' ids are new on
+ * each run, so the inputs pick other rows, and 60 now and then miss one. The loop goes on until
+ * each came up (W-250); one that never does in 600 still fails.
  * `lifeos/no-own-undo-loop` fails on a second copy.
  */
 export async function undoLoop(
@@ -81,7 +89,9 @@ export async function undoLoop(
   const taken = new Set<string>();
   // what the last run was seen to leave: read again only once a kept verb moved it (W-215)
   let before = await ownerTables(db, a);
-  for (let i = 0; i < 60; i++) {
+  const name = opts.as ?? verb.name;
+  const proven = () => moved > WROTE && untaken(name, taken).length === 0;
+  for (let i = 0; i < RUNS || (i < MOST_RUNS && !proven()); i++) {
     if (i % 6 === 5) {
       await (opts.keep ?? keep)();
       before = await ownerTables(db, a);
@@ -104,8 +114,8 @@ export async function undoLoop(
     expect(await revert(db, a, done.changes)).toEqual({ ok: true });
     expect(await ownerTables(db, a), said).toEqual(before);
   }
-  expect(moved, "runs that wrote").toBeGreaterThan(5);
-  expectTaken(opts.as ?? verb.name, taken);
+  expect(moved, "runs that wrote").toBeGreaterThan(WROTE);
+  expectTaken(name, taken);
   expect(await ownerTables(db, b)).toEqual(others);
   return moved;
 }

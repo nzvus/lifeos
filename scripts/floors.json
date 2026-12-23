@@ -481,13 +481,6 @@
       "by": "run `2026-12-22` (`runs`)",
       "next": "4 write statements (entries, entry_values, entry_lines, changes) to one CTE, the 2 BEGIN and COMMIT with them; 2 reads before or between the writes folded into it; 8 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 28,7 KB back are whole lists' pieces, not the changed row's"
     },
-    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#recomputeTargets": {
-      "state": "open",
-      "now": "16 statements (3 write, 2 BEGIN and COMMIT) · 242 ms · 485,8 KB back with the page's lists held, 701,1 with none · 2 outside requests (a local stand-in) — the week's targets made again: no caller in the app (/oggi)",
-      "bound": "tap-changed",
-      "by": "run `2026-12-22` (`runs`)",
-      "next": "0 callers in the app (counted 22 Dec, `shells/web/src`), still an address the build answers: delete it; else 3 write statements (decisions ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 7 reads before or between the writes folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 485,8 KB back are whole lists' pieces, not the changed row's"
-    },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#removeEntry": {
       "state": "open",
       "now": "14 statements (3 write, 2 BEGIN and COMMIT) · 236 ms · 94,8 KB back with the page's lists held, 677 with none · 2 outside requests (a local stand-in) — a pasto of today deleted (/oggi)",
@@ -1047,6 +1040,13 @@
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
       "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+    },
+    "page:/prova-banda": {
+      "state": "open",
+      "now": "0 statements · 14,9 ms · 17,9 KB — /prova-banda, the trial of W-233",
+      "bound": "static-page",
+      "by": "23 Dec, `node scripts/floors/run.mjs --only page:/prova-banda` (7 calls, an empty account, the x1yoga with other jobs beside it: the ms are high)",
+      "next": "rendered at each request only to check who is signed in, 17,9 KB each time (3,9 with gzip): made at the build, then 0 B once held; not worth a cut, the page is deleted when the trial is over (W-233)"
     },
     "page:/sign-in": {
       "state": "open",

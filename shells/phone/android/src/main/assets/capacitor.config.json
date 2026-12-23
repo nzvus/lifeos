@@ -1,0 +1,14 @@
+{
+  "appId": "dev.lifeos.app",
+  "appName": "lifeos",
+  "webDir": "public",
+  "backgroundColor": "#111714",
+  "server": {
+    "url": "https://lifeos-8ezd.vercel.app",
+    "appStartPath": "/oggi",
+    "errorPath": "offline.html"
+  },
+  "plugins": {
+    "SystemBars": { "initialViewportFitValueHint": "cover" }
+  }
+}

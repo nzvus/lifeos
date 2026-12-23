@@ -10,6 +10,7 @@
 import { notTwinsOf } from "../account/not-twins";
 import { placeOf, type Place } from "../account/place";
 import { dockOf, type Dock } from "../account/dock-row";
+import { SEAL } from "../band/said";
 import { and, inArray } from "drizzle-orm";
 import { addDays, logicalDay, type DayClock, type IsoDate } from "../engines/time";
 import { pastState, timingOf, type Timing } from "../entries/timing";
@@ -204,6 +205,9 @@ export type Also = {
   status: readonly EntryRow["status"][];
 };
 
+/** A row of `also`; `plain` the band's text of it, on a row of the band's (`goals` `spansOf`). */
+export type AlsoRow = EntryRow & { plain?: Record<string, string> };
+
 /**
  * The types a place draws of its days, chosen from his registry (Q-613 (a): the water box's
  * water, sessions and every state): the days then hold only the voci of those types the day
@@ -226,7 +230,7 @@ export async function readDaysAnd(
   only?: Only,
   /** His kinds as the page already reads them (Oggi, for the add too): not read again (5e). */
   given?: Promise<UserKindRow[]>,
-): Promise<{ days: DayRows[]; also: EntryRow[] }> {
+): Promise<{ days: DayRows[]; also: AlsoRow[] }> {
   const kinds = only ? await (given ?? readUserKinds(db, owner)) : null;
   const types = only && kinds ? only(kindRegistry(kinds)) : "all";
   // Every live entry of the days whole, with what hangs from it, in one statement (PAT-114,
@@ -255,7 +259,10 @@ export async function readDaysAnd(
   const read = rows.map((r) => r.whole);
   const alsoRows = also
     ? read
-        .map((w) => w.entry)
+        .map((w): AlsoRow => {
+          const band = w.values.find((v) => v.field === SEAL)?.text;
+          return band ? { ...w.entry, plain: { [SEAL]: band } } : w.entry;
+        })
         .filter(
           (e) =>
             also.types.includes(e.kind) &&

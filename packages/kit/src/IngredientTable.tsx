@@ -1,8 +1,8 @@
 "use client";
 /**
  * IngredientTable (his §172; PAT-13, PAT-103): a whole's parts as a table of two columns — the
- * names, and the amounts, which a tap turns into a field with its cursor (no −
- * +, the cell never widens); Enter or leaving saves, Esc puts it back. A row swiped left is taken
+ * names, and the amounts, which a tap or a hold turns into a field with its cursor over the number
+ * (no − +; `MeasureNumber`, W-251); Enter or leaving saves, Esc puts it back. A row swiped left is taken
  * out. A line that is itself a whole (a pasto held by another, Q-630 (a)) is drawn by its caller —
  * the Library's own shut row — and its amount is «× k». The first row adds one. The kit knows no type (PAT-81): rows, words and callbacks.
  */
@@ -18,10 +18,11 @@ import {
 import type { CriteriaData } from "./Score";
 import { RowScore } from "./Box";
 import { ChoiceList, type ChoiceOption, type ChoiceSort } from "./ChoiceList";
+import { MeasureNumber } from "./MeasureNumber";
 import { factorsBy } from "./PrepTiles";
 import { Glyph } from "./Glyph";
 import { PRICE_LIT, usePartLight } from "./part-light";
-import { dragShift, type Drag } from "./swipe-axis";
+import { DRAG, dragShift, type Drag } from "./swipe-axis";
 
 export type IngredientRow = {
   key: string;
@@ -95,7 +96,8 @@ export function IngredientTable({
   words,
 }: {
   rows: IngredientRow[];
-  onSet: (key: string, value: number) => void;
+  /** An amount typed: a refusal in words, or null (nothing answered: it is saved). */
+  onSet: (key: string, value: number) => Promise<string | null> | void;
   onRemove: (key: string) => void;
   /** No add tile without it: a read-only table (an entry on the timeline, his §199). */
   onAdd?: () => void;
@@ -136,7 +138,7 @@ export function IngredientTable({
           priced={light?.lit === PRICE_LIT}
           onLight={() => light?.set(light.lit === r.key ? null : r.key)}
           onEdit={(on) => {
-            setEditing(on ? r.key : null);
+            setEditing((k) => (on ? r.key : k === r.key ? null : k));
             if (on) light?.set(r.key);
           }}
           onSet={(v) => onSet(r.key, v)}
@@ -167,7 +169,7 @@ function Row({
   priced: boolean;
   onLight: () => void;
   onEdit: (on: boolean) => void;
-  onSet: (v: number) => void;
+  onSet: (v: number) => Promise<string | null> | void;
   onRemove: () => void;
   words: Words;
 }) {
@@ -193,6 +195,15 @@ function Row({
     publish({ of: r.key, by: JSON.parse(sig) });
     return () => publish(null);
   }, [sig, publish, r.key]);
+  // what he just picked, on the line at once: its words and its voto (W-251)
+  const [picked, setPicked] = useState<{ to: string; from: string } | null>(null);
+  const own = r.metaChoose;
+  const now =
+    own && picked && picked.from === own.value
+      ? own.options.find((o) => o.value === picked.to)
+      : undefined;
+  const meta = now?.label ?? r.meta;
+  const score = now?.score ?? r.score;
   // its brand · confezione as one row under the whole line, open while the line is lit by a tap
   // on its name (Q-409 (c)); an amount typed lights it too, and opens nothing
   const [choosing, setChoosing] = useState(!!r.metaChoose?.open);
@@ -207,11 +218,6 @@ function Row({
   }, [choices]);
   // where the finger landed, and the axis once it is clear: a scroll never moves the row (his §241 (b))
   const start = useRef<Drag | null>(null);
-  const commit = (raw: string) => {
-    onEdit(false);
-    const v = Number(raw.replace(",", ".").trim());
-    if (Number.isFinite(v) && v > 0 && v !== r.value) onSet(v);
-  };
   // the € tile on: its share of the price in the price colour
   const bg = priced && r.cost ? priceBackground(r.cost.w) : undefined;
   const style: CSSProperties = dx ? { transform: `translateX(${dx}px)` } : {};
@@ -247,7 +253,7 @@ function Row({
           }}
           onPointerUp={(e) => {
             if (start.current) e.stopPropagation();
-            if ((start.current?.dx ?? 0) < -72) onRemove();
+            if ((start.current?.dx ?? 0) <= -DRAG) onRemove();
             start.current = null;
             setDx(0);
           }}
@@ -272,7 +278,7 @@ function Row({
               // a brand under the name, a second small line (Q-262 (a), rule 04): both read whole
               className={
                 "k-iname" +
-                (r.meta || marks.length > 0 ? " two" : "") +
+                (meta || marks.length > 0 ? " two" : "") +
                 (r.metaChoose ? " k-editable" : "")
               }
               role="cell"
@@ -286,7 +292,7 @@ function Row({
               {...(bg ? { style: { background: bg } } : {})}
             >
               <span className="k-clip">{r.name}</span>
-              {(r.meta || marks.length > 0) && (
+              {(meta || marks.length > 0) && (
                 <span className="k-meta k-clip">
                   {marks.length > 0 && (
                     <span className="k-metadraw" aria-hidden>
@@ -295,48 +301,34 @@ function Row({
                       ))}
                     </span>
                   )}
-                  {r.meta}
+                  {meta}
                 </span>
               )}
             </span>
           )}
           {/* changed on a tap: the corner at rest, its own edge while typed (PAT-13 R3, R4) */}
           <span className={"k-iqty" + (r.editable ? " k-editable" : "")} role="cell">
-            {editing ? (
-              <input
-                className="k-iinput"
-                type="text"
-                inputMode="decimal"
-                aria-label={words.edit(r.name)}
-                defaultValue={String(r.value).replace(".", ",")}
-                autoFocus
-                // only the typing cursor, at the end (his §174: «la barretta di default»)
-                onFocus={(e) => {
-                  const n = e.currentTarget.value.length;
-                  e.currentTarget.setSelectionRange(n, n);
-                }}
-                onBlur={(e) => commit(e.currentTarget.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") commit(e.currentTarget.value);
-                  if (e.key === "Escape") onEdit(false);
-                }}
-              />
-            ) : r.editable ? (
-              <button
-                type="button"
+            {r.editable ? (
+              <MeasureNumber
                 className="k-iamount"
-                aria-label={words.edit(r.name)}
-                onClick={() => onEdit(true)}
-              >
-                {r.amount}
-              </button>
+                value={r.value}
+                shown={r.amount}
+                label={r.name}
+                aria={words.edit(r.name)}
+                digits={2}
+                above
+                save={async (v) => (await onSet(v)) ?? null}
+                tap
+                onOpen={() => onEdit(true)}
+                onDone={() => onEdit(false)}
+              />
             ) : (
               <span className="k-iamount fixed">{r.amount}</span>
             )}
           </span>
-          {r.score && !r.href && (
+          {score && !r.href && (
             <span className="k-ivoto" role="cell">
-              <RowScore score={r.score} />
+              <RowScore score={score} />
             </span>
           )}
           {r.href && (
@@ -346,12 +338,12 @@ function Row({
               href={r.href}
               aria-label={
                 (words.open ? words.open(r.name) : "Apri " + r.name) +
-                (r.score?.value != null ? ", voto " + r.score.value : "")
+                (score?.value != null ? ", voto " + score.value : "")
               }
             >
               {/* its food's score on the tile that opens it (Q-184 (a)): three columns kept at 320 */}
-              {r.score ? (
-                <RowScore score={r.score} />
+              {score ? (
+                <RowScore score={score} />
               ) : (
                 <Glyph of={{ place: "libreria" }} decorative />
               )}
@@ -372,6 +364,7 @@ function Row({
           {...(r.metaChoose.stati
             ? { stati: { ...r.metaChoose.stati, part: r.key } }
             : {})}
+          onPick={(to) => setPicked({ to, from: r.metaChoose!.value })}
           onShut={shut}
         />
       )}

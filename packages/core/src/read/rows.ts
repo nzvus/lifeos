@@ -23,6 +23,7 @@ import {
   type SQL,
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
+import { SEAL } from "../band/said";
 import type { Db } from "../db/db";
 import { remembers } from "../db/kept";
 import {
@@ -39,6 +40,7 @@ import {
 import { isoWeek, type DayClock, type IsoDate, type Window } from "../engines/time";
 import { timingOf, type PastPlanned } from "../entries/timing";
 import { ownedBy, type Owner } from "../identity/owner";
+import { byDevice } from "../kinds/types";
 import type { ReadFrame, ReadRequest } from "./request";
 import { byWeeks } from "./weeks";
 import { decodeWhole, wholeOf, type Whole } from "./whole";
@@ -253,6 +255,7 @@ export async function rowsOf(db: Db, owner: Owner, req: ReadRequest): Promise<Ro
     types: req.types,
     frame: "session" in req.frame ? req.frame : windowOf(req.frame)!,
     fields: [...lineFields, "servings"],
+    ...(req.types.some(byDevice) ? { plain: [SEAL] } : {}),
     ...(wantsLines ? { lines: { fields: lineFields } } : {}),
     sets: req.fields.some((f) => SET_FIELDS.includes(f as never)),
     ...(req.choice ? { only: { choice: req.choice } } : {}),

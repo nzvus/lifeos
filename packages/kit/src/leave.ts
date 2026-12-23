@@ -43,14 +43,20 @@ export function useLeave(open: boolean): { shown: boolean; leaving: boolean } {
   return { shown: open || shown, leaving: !open && shown };
 }
 
+/** The last tile's slide ends: `--t-move` and its 160 ms of wait (`k-door-in`, kit.css). */
+const SETTLE_MS = 450;
+
 /**
  * For a thing that holds its own state (a Box): `toggle` opens at once and shuts after the way
  * out; `moved` is true once a hand has opened or shut it, so a thing drawn open does not play.
+ * `settled`: open long enough that what came with it has slid in — what is drawn after (a read's
+ * answer, a row that changes) appears where it stands, never slides again (W-251).
  */
 export function useOpenMove(start = false): {
   open: boolean;
   leaving: boolean;
   moved: boolean;
+  settled: boolean;
   toggle: () => void;
 } {
   // `out`: the way out's length while it plays, else 0
@@ -74,5 +80,17 @@ export function useOpenMove(start = false): {
     );
     return () => clearTimeout(t);
   }, [state.out]);
-  return { open: state.open, leaving: state.out > 0, moved: state.moved, toggle };
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (!state.open) return setSettled(false);
+    const t = setTimeout(() => setSettled(true), SETTLE_MS);
+    return () => clearTimeout(t);
+  }, [state.open]);
+  return {
+    open: state.open,
+    leaving: state.out > 0,
+    moved: state.moved,
+    settled: state.open && settled,
+    toggle,
+  };
 }

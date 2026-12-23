@@ -13,6 +13,7 @@
  * `sessionContext` is pure; `readCreatineLines` reads only the creatine
  * lines of the 28 days (a narrow query: the page does not load 28 days).
  */
+import { withoutKept } from "../band/items";
 import type { Db } from "../db/db";
 import type { Day, DayItem } from "../day";
 import type { Owner } from "../identity/owner";
@@ -100,7 +101,7 @@ export function sessionContext(
 ): SessionContext {
   const t = start.getTime();
   const items = days.flatMap((d) => [...d.timed, ...d.untimed]);
-  const night = items
+  const night = withoutKept(items)
     .filter(
       (i) =>
         nightPart(i) &&

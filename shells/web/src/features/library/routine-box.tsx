@@ -41,7 +41,8 @@ export function RoutinePlanBox({
       onOpened={setOpen}
       {...planBox("routine", {
         // its exercises by name only while no session draws them as chips (rule 03)
-        doors: ground ? {} : { exercises: { words: [...exercises] } },
+        doors:
+          ground || (onOpen && !view) ? {} : { exercises: { words: [...exercises] } },
         instruments: view
           ? [
               {
@@ -62,10 +63,20 @@ export function RoutinePlanBox({
                 },
               },
               ...(ground
-                ? [{ slot: "exercises", key: "ground:" + view.on, ground }]
+                ? [
+                    {
+                      slot: "exercises",
+                      key: "ground:" + view.on,
+                      kind: "routine",
+                      ground,
+                    },
+                  ]
                 : []),
             ]
-          : [],
+          : onOpen
+            ? // still read: its sessions and its ground come together, their place waits (W-251)
+              [{ slot: "exercises", key: "ground:wait", kind: "routine", ground: null }]
+            : [],
       })}
     />
   );

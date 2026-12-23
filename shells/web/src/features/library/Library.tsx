@@ -327,8 +327,8 @@ function List({
                 server: server.meal,
                 brandsOf,
                 said: (undo) => verbs.say(common.states.saved, undo),
-                saved: (answer) =>
-                  void verbs.saved(answer).then((no) => no && verbs.say(no)),
+                saved: verbs.saved,
+                refused: (why) => verbs.say(why),
                 heldRow: (id) => {
                   const x = heldAs(lists.meals, id);
                   // its kcal, whatever the list is sorted by: a line says what it brings

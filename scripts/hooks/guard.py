@@ -30,6 +30,7 @@
 The user, 6 Nov: «come ci assicuriamo che ricostruendo… non abbiamo di nuovo lo stesso
 problema?» (PROD-38). Hook input arrives as JSON on stdin (Claude Code hooks).
 """
+import fcntl
 import hashlib
 import json
 import os
@@ -208,7 +209,10 @@ def pre_push(data: dict) -> int:
               "Blocked: a whole-repo part of `npm run lint` fails, as CI's static job would "
               "(RULES_LOG 15 Dec: #578 red on 3 Italian names). Fix, then push.\n\n"
               + "\n\n".join(failures)[-3000:])
-    failures = related_checks()
+    try:
+        failures = related_checks()
+    except LaneBusy as e:
+        return refuse("lane-busy", f"Blocked: {e}, so the related tests were not run. Push again.")
     if failures:
         return refuse("push-tests",
               "Blocked: related tests or typecheck fail in a touched workspace (PAT-91; "
@@ -340,9 +344,36 @@ def other_vitest() -> bool:
                for line in p.stdout.splitlines())
 
 
-def wait_for_vitest(limit: int = 600) -> None:
+LANE = Path.home() / ".cache/lifeos-heavy.lock"
+
+
+class LaneBusy(Exception):
+    """Another heavy run holds the lane: the checks were not run."""
+
+
+def lane(limit: float = 240):
+    """The lock of the one heavy run at a time (`scripts/heavy.sh`), held until this process ends:
+    on 23 Dec these tests ran beside a build in the lane and the laptop was out of memory (W-259).
+    Not free within `limit` s: LaneBusy. The hook itself is killed at 600 s, and a killed hook
+    lets the push through unchecked, so the wait leaves room for the tests."""
+    LANE.parent.mkdir(parents=True, exist_ok=True)
+    held = LANE.open("a")
+    end = time.monotonic() + limit
+    while True:
+        try:
+            fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return held
+        except BlockingIOError:
+            if time.monotonic() >= end:
+                held.close()
+                raise LaneBusy(f"another heavy run held the lane for {limit:g} s "
+                               f"(scripts/heavy.sh, {LANE})") from None
+            time.sleep(1)
+
+
+def wait_for_vitest(limit: int = 120) -> None:
     """Two vitest runs at once froze the desktop on 20 Dec (29 workers, load 159): the hook waits
-    for another run to end (up to `limit` s), then runs its own."""
+    for another run, one outside the lane, to end (up to `limit` s), then runs its own."""
     end = time.monotonic() + limit
     while other_vitest() and time.monotonic() < end:
         time.sleep(5)
@@ -373,6 +404,7 @@ def related_checks() -> list[str]:
     stamp = STATE / "stop-passed"
     if stamp.exists() and stamp.read_text() == digest.hexdigest():
         return []
+    held = lane()  # noqa: F841  kept open: closing it frees the lane
     failures = []
     for ws in WORKSPACES:
         mine = [str(Path(f).relative_to(ws)) for f in files if workspace(f) == ws]
@@ -442,7 +474,12 @@ def prompt(data: dict) -> int:
 def stop(data: dict) -> int:
     if data.get("stop_hook_active"):
         followed(CHECK, "stop-tests", data)  # was the block answered with work, or with words?
-    failures = related_checks()
+    try:
+        failures = related_checks()
+    except LaneBusy as e:
+        # the push guard runs the same checks: a turn is not held for a busy lane
+        print(json.dumps({"systemMessage": f"Not checked at this stop: {e}."}))
+        return 0
     if not failures:
         return 0
     reason = "Related tests or typecheck fail on the changed files (PAT-91):\n\n" + \

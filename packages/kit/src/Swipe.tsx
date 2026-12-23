@@ -12,8 +12,8 @@
  */
 import { useEffect, useRef, type ReactNode } from "react";
 import { useGo } from "./go";
+import { lockAxis, slideTo, type Drag } from "./swipe-axis";
 
-const DRAG = 48;
 const WHEEL = 120;
 
 /** The pointer and wheel handlers of a strip that moves to `prev` / `next`. */
@@ -23,7 +23,7 @@ export function useSideMove(
   keys = false,
   onGo?: () => void,
 ) {
-  const x0 = useRef<number | null>(null);
+  const start = useRef<Drag | null>(null);
   const wheel = useRef({ sum: 0, at: 0 });
   // the app's move when it gave one (task 6, DT-62), else a page load
   const move = useGo();
@@ -46,13 +46,23 @@ export function useSideMove(
     return () => window.removeEventListener("keydown", onKey);
   }, [keys, prev, next, move]);
   return {
-    onPointerDown: (e: { clientX: number }) => {
-      x0.current = e.clientX;
+    onPointerDown: (e: { clientX: number; clientY: number }) => {
+      start.current = { x: e.clientX, y: e.clientY, axis: null };
     },
-    onPointerUp: (e: { clientX: number }) => {
-      const dx = x0.current === null ? 0 : e.clientX - x0.current;
-      x0.current = null;
-      if (Math.abs(dx) > DRAG) go(dx < 0 ? next : prev);
+    onPointerMove: (e: { clientX: number; clientY: number }) => {
+      const s = start.current;
+      if (s) s.axis ??= lockAxis(e.clientX - s.x, e.clientY - s.y);
+    },
+    onPointerUp: (e: { clientX: number; clientY: number }) => {
+      const s = start.current;
+      start.current = null;
+      // a finger that went up or down first is scrolling, wherever it lifts
+      if (!s || s.axis === "v") return;
+      const to = slideTo(e.clientX - s.x, e.clientY - s.y);
+      if (to) go(to === "next" ? next : prev);
+    },
+    onPointerCancel: () => {
+      start.current = null;
     },
     onWheel: (e: { deltaX: number; deltaY: number; timeStamp: number }) => {
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;

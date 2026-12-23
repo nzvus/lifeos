@@ -546,6 +546,11 @@ describe("the setup after «Parti» (TR-62; his W-105, 5 Dec)", () => {
     t.more!.onClick();
     expect(put).toEqual([1]);
     expect(setupTile(60, () => {}).more).toBeUndefined();
+    // held, typed by hand (PAT-13, W-251), never past its most
+    expect(t.typed?.value).toBe("0");
+    t.typed!.onSet(12.4);
+    t.typed!.onSet(90);
+    expect(put.slice(-2)).toEqual([12, 60]);
   });
 });
 

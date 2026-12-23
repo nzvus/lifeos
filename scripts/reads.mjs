@@ -473,6 +473,10 @@ const HELPERS = {
     "N",
     "every table of the person, the export file; profilo/esporta/route.ts:9",
   ],
+  goneBrandLines: [
+    "W",
+    "a meal's lines whose brand is no longer offered; catalog/offered.ts, food/to-library.ts",
+  ],
   hasSettings: ["N", "whether a settings row exists; no caller outside tests"],
   hasTwin: ["W", "a set's twin on the other side; training/sets.ts, side.ts"],
   itemValues: [
@@ -491,7 +495,10 @@ const HELPERS = {
     "W",
     "a live twin by name; the verbs, and productByBrand, recipeIdByName (checks in forms)",
   ],
-  lockedKind: ["W", "an entry's type, row locked (`for update`); entries/*"],
+  lockedRow: [
+    "W",
+    "an entry's type, day and source, row locked (`for update`); entries/*",
+  ],
   mergePreview: ["O", "what a merge moves; verbs/index.ts:491 and :570, actions.ts:89"],
   openDeviceRow: ["W", "the device row opened; device.ts:107"],
   outboxBatch: ["W", "the unsent changes; device.ts:175"],

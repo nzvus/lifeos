@@ -112,11 +112,21 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   **A period reads a day by its last reading by the hour** (or the closing one, with no hour,
   when it holds more), never the largest of the day — so a count typed again lower corrects
   the taps before it.
+  **A day a device counted** is one entry: its count and, in one value, the steps of each hour from
+  the person's day start and the moment it knows up to; steps whose minutes are lost are in the
+  count, never at a guessed hour. WHEN the user typed too THEN a count with no hour is the day's
+  total, alone, where the typed ones by themselves read it (it holds more than the last typed at an
+  hour); one with an hour sets the count at that moment and the device's later hours go on
+  from it. WHEN the user corrects the device's count THEN the correction is a reading of their own
+  beside it, now, or with no hour on another day (the day's last minute, where a reading typed at
+  an hour holds as much); a typed count with no hour already there is changed instead; the device's
+  row goes on (W-256, 23 Dec).
   [BODY-32, n10, c06, BODY-01; Q-84 (a), 29 Nov; count-of-day `tables.md` §4 R1, R2, R5]
   — Today: built — every reading of the day is read (`core/energy/day.ts` `daySteps`); a
   period's readers take the last by hour (`core/engines/signals` `totalByDay`: Progress,
   Goals, Links, the tracker); a count at an hour is a reading of its own, one with no
-  hour replaces the day's closing one (`core/entries` `readingOf`).
+  hour replaces the day's closing one (`core/entries` `readingOf`); a device's day by
+  `core/band/which.ts` `stepsRead`, a correction by `core/entries/beside.ts`.
 - **BD-41** Steps priced by cadence, net of 1 MET by body mass: without minute counts 30 % in walks
   (≥ 100 steps/min, 3.0–3.8 MET), the rest incidental (2.0–2.5 MET). First subtract the steps of
   runs and walks priced by distance (run 165/min; walk metres ÷ (0.415 × height)). [E4a,
@@ -140,8 +150,19 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   `daySteps`) and for its add: a route's row in the «+» panel logs it in place (ACT-18,
   `aggiungi/rank-actions.ts` `tripNow`, `core/movement` `tripEnd`); a new route is still
   made on an old page (step 5, his W-26).
-- **BD-44** A native shell reading Health Connect (steps, sleep) is a future change with its ADR,
-  after phase 4; the same readers take its pieces. [BODY-32, BODY-28] — Today: not built.
+- **BD-44** **The band** enters from the file Gadgetbridge exports (Q-624 (a)): the day's steps
+  (BD-40), the night with its minutes awake, deep, light and REM, the body's day (pulse, stress,
+  blood oxygen), at most 14 rows a day in all. Read again, nothing doubles; an older file undoes
+  nothing; a row the user binned stays binned. WHEN a night is both typed and the band's THEN with
+  both ends within 30 minutes the band's times are read with the user's «Qualità», else the typed
+  night, and the two are said to differ until one is binned; both stay stored (Q-657 (a), 23 Dec).
+  A nap typed near the night is not compared. WHEN the user corrects the band's night THEN the
+  correction stays on its row, theirs from then on: beside it, one under 30 minutes would lose to
+  the band's times; a time said again at its own minute is no correction. A night read whole over
+  its pieces keeps one row, with the «Qualità» said on another.
+  Health Connect waits for a second source. [BODY-32, BODY-28, W-233] — Today: the reader, the rule
+  and the verb built (`core/band`; `putBand` in `band/write.ts`); nothing calls it yet, and no
+  screen marks a night that differs.
 - **BD-45** **Movimento by the hour** (OBJ-48) is a state read by the signals' engine (MOD-65):
   **in moto** inside a span (a session, a trip); between two placed readings **fermo**
   when the steps made outside the spans are under 5 000 ÷ 16 an hour (the sedentary line of

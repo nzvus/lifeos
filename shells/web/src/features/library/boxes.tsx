@@ -5,6 +5,7 @@
  * per-type `FoodBox` and `ExerciseBox` (undo: them, in git before §132).
  */
 import type { Doubt } from "@lifeos/core/food/plausible";
+import { mealNutrients } from "@/features/food/composer";
 import { packOwnValue } from "@lifeos/core/food/pack-label";
 import { OFF_EXTRAS, type OffExtra } from "@lifeos/core/food/off";
 import {
@@ -38,7 +39,7 @@ import { food as foodWords } from "@/i18n/food";
 import { pickProduct, type FoodView, type LibraryRow, type Product } from "./library";
 import { useCallback, useEffect, useState } from "react";
 
-type Shown = { data: NutrientsData; nova?: number };
+type Shown = { data: NutrientsData; nova?: number; partial?: true };
 type Used = NonNullable<FoodView["food"]["usedIn"]>;
 // Its nutrients are its bars, its NOVA a fact tile (§152, §218): no doors, never twice.
 /** Each tile under its slot: its key's head («pack:<id>» → pack, «usual:<ruolo>» → usual). */
@@ -243,7 +244,14 @@ function halves(
     first: KCAL,
     panel: (picked) =>
       picked === MICRO || picked === KCAL ? (
-        <Nutrients key={picked} data={x.data} chips={false} focus={picked} {...edit} />
+        <Nutrients
+          key={picked}
+          data={x.data}
+          chips={false}
+          focus={picked}
+          partial={!!x.partial}
+          {...edit}
+        />
       ) : picked ? (
         <Nutrients
           key={picked}
@@ -268,13 +276,19 @@ function halves(
           onRemove={() => {}}
           words={{ add: "", edit: (n) => n, remove: "" }}
         />
+      ) : x.partial ? (
+        <div className="k-skel card" aria-busy="true" />
       ) : (
         <InfoTile text={W.halves.none} />
       ),
   };
 }
-/** While the box reads its bars (PAT-71): the kit draws a shimmer of what comes. */
-const waiting = { waiting: true } as const;
+/** While the box reads (PAT-71, W-251): the numbers the list already holds, drawn at once; its
+ *  micros, still read, wait in their own tile. */
+const early = (values: Readonly<Record<string, number>>): Shown => ({
+  data: { ...mealNutrients(values), kcal: { v: values["kcal"] ?? 0 } },
+  partial: true,
+});
 
 /** The facts a doubt involves, outlined «da controllare» (FD-08). */
 const marked = (fs: Fact[], ds: readonly Doubt[] | undefined): Fact[] => {
@@ -323,6 +337,7 @@ const measures = (
   save?: Save,
 ): Extract<PlanMeasures, { nutrients: unknown }> => ({
   nutrients: x.data,
+  ...(x.partial ? { partial: true } : {}),
   ...(save ? { save } : {}),
 });
 
@@ -535,7 +550,7 @@ export function FoodPlanBox({
       ...planBox("product", {
         misure: shown
           ? { slot: "nutrients", ...measures(shown, saver("product", pid)) }
-          : waiting,
+          : { slot: "nutrients", ...measures(early(p.values)) },
         // its own usual first; typed, it sets his own on the food (PAT-107)
         facts: bySlot([
           ...usualFacts(p.usual, unit, saver("food", r.foodId)),
@@ -633,7 +648,7 @@ export function FoodPlanBox({
               onEstimate && pid ? (f, n) => onEstimate(pid!, f, n) : undefined,
             ),
           }
-        : {}),
+        : { halves: halves(early(p.values), undefined, unit) }),
     };
   };
   const picked = cp.picked ?? pickProduct(ps)?.key;
@@ -685,6 +700,7 @@ export function FoodPlanBox({
       <PlanBox
         {...SHUT_ROW}
         {...(preps ? { stati: preps } : {})}
+        prepsWaiting={!view && !!r.prepped}
         {...(startOpen ? { startOpen } : {})}
         {...(onRename ? { onRename } : {})}
         // shut, the meal's strip per 100 g: the macros split by kind (his §236)
@@ -705,7 +721,9 @@ export function FoodPlanBox({
           : {})}
         // everything by slot key, through the one door (PAT-108, Q-75 (a))
         {...planBox("food", {
-          misure: own ? { slot: "nutrients", ...measures(own, ownSaver()) } : waiting,
+          misure: own
+            ? { slot: "nutrients", ...measures(own, ownSaver()) }
+            : { slot: "nutrients", ...measures(early(r.values)) },
           facts: bySlot([
             ...usualFacts(r.usual, unit, saver("food", r.foodId)),
             ...marked(
@@ -755,7 +773,7 @@ export function FoodPlanBox({
                   : undefined,
               ),
             }
-          : {})}
+          : { halves: halves(early(r.values), undefined, unit) })}
         {...(sources ? { sources } : {})}
         variantsLabel={foodWords.brands.title}
         variantWords={{

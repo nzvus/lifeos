@@ -35,7 +35,6 @@ import {
 } from "@lifeos/core/entries";
 import { logicalDay } from "@lifeos/core/engines/time";
 import { readEntryBand } from "@lifeos/core/day/hours";
-import { recomputeWeekTargets } from "@lifeos/core/energy";
 import {
   lineOnBrand,
   readFoodChoices,
@@ -70,9 +69,11 @@ export type Saved = { undo: string | null };
 async function saved<T>(
   write: (db: Db, owner: Owner) => Promise<T>,
   failed: (value: T) => boolean = (v) => v === undefined || v === null || v === false,
+  /** The owner, when the caller has already read the session (outside a render it is read anew). */
+  who?: Owner,
 ): Promise<(Saved & { value: T }) | null> {
   const db = await getDb();
-  const owner = await requireOwner();
+  const owner = who ?? (await requireOwner());
   const r = await withUndo(owner, () => write(db, owner));
   if (failed(r.value)) return null;
   revalidatePath("/", "layout");
@@ -226,7 +227,7 @@ export async function setLineBrand(
     preps,
   );
   if (!to) return null;
-  return saved((d, o) => setEntryLineBrand(d, o, id, lineId, to));
+  return saved((d, o) => setEntryLineBrand(d, o, id, lineId, to), undefined, owner);
 }
 
 /**
@@ -532,15 +533,6 @@ export async function makeEstimate(
 export async function logNow(key: string): Promise<Picked> {
   const { clock } = await ownerClock();
   return logPick(key, logicalDay(new Date(), clock), null);
-}
-
-/** «Ricalcola»: this week's automatic targets made again (core/energy; a v1 check-in stays). */
-export async function recomputeTargets(): Promise<void> {
-  const owner = await requireOwner();
-  const db = await getDb();
-  const { clock } = await ownerClock();
-  await recomputeWeekTargets(db, owner, logicalDay(new Date(), clock), clock);
-  revalidatePath("/", "layout");
 }
 
 /** The dock he edits (PAT-99): his pins of «Al volo», in his order; what was kept comes back. */

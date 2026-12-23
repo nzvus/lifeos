@@ -6,40 +6,30 @@
  * tap anywhere opens it, its head closes it, «Apri» inside it leads to its page (PAT-30 level 2).
  * `MealBox` is this with a meal's doors.
  */
-import { useState, type ReactNode } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import { useOpenMove } from "./leave";
-import {
-  Box,
-  type BoxAct,
-  type BoxBand,
-  type BoxDoor,
-  type BoxEntry,
-  type RailKey,
-} from "./Box";
+import { Box, type BoxDoor, type BoxEntry } from "./Box";
 
 /** How and where the Box sits: the same for every thing (a place passes these through). */
-export type ThingBoxPlace = {
+export type ThingBoxPlace = Pick<
+  ComponentProps<typeof Box>,
+  // what the Box says of them (`Box.tsx`); `lead` «shut»: a Library row (his 27 Nov)
+  | "acts"
+  | "verbs"
+  | "lead"
+  | "band"
+  | "onRename"
+  | "renameLabel"
+  | "onTime"
+  | "onTimeSave"
+  | "railKey"
+> & {
   /** Alone on its own page (PAT-30 level 2): open at first. */
   startOpen?: boolean;
   density?: "card" | "row";
   rail?: boolean;
   mode?: "compact" | "times";
   onRail?: () => void;
-  acts?: BoxAct[];
-  /** Open, the place's verbs on the doors' sideways row («Registra», «Cambia i cibi»). */
-  verbs?: ReactNode;
-  /** false: no icon in the head — a list of one type (his §178, VIS-30). */
-  /** «shut»: the icon only while shut — a Library row (his 27 Nov). */
-  lead?: boolean | "shut";
-  /** Open, a band over the head: its moment and a tick (a day's meal, his §205). */
-  band?: BoxBand;
-  /** A long press on the title renames it (his §241 (e)): a refusal, or null. */
-  onRename?: (name: string) => Promise<string | null>;
-  renameLabel?: string;
-  /** A tap on the rail's time opens its clock (his §244, VIS-60). */
-  onTime?: () => void;
-  /** A planned's key on its rail: tick or play (PAT-15). */
-  railKey?: RailKey;
 };
 
 /**
@@ -79,6 +69,7 @@ export function ThingBox({
   onRename,
   renameLabel,
   onTime,
+  onTimeSave,
   railKey,
 }: ThingBoxPlace & {
   /** Drawn in bands (his §169). */
@@ -91,7 +82,7 @@ export function ThingBox({
   /** Open, before the doors (a meal's four thin bars, a place's own actions). */
   children?: ReactNode;
 }) {
-  const { open, leaving, moved, toggle } = useOpenMove(startOpen);
+  const { open, leaving, moved, settled, toggle } = useOpenMove(startOpen);
   // One door open at a time; a second tap on it shuts it («Oggi a livelli»).
   const [door, setDoor] = useState<string | null>(null);
   return (
@@ -104,6 +95,7 @@ export function ThingBox({
       {...(acts ? { acts } : {})}
       expanded={open}
       moving={leaving ? "out" : moved ? "in" : undefined}
+      settled={settled}
       onToggle={toggle}
       doors={doors}
       {...(verbs ? { verbs } : {})}
@@ -116,6 +108,7 @@ export function ThingBox({
       {...(onRename ? { onRename } : {})}
       {...(renameLabel ? { renameLabel } : {})}
       {...(onTime ? { onTime } : {})}
+      {...(onTimeSave ? { onTimeSave } : {})}
       {...(railKey ? { railKey } : {})}
     >
       {children}

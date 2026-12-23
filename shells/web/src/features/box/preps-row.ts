@@ -196,7 +196,6 @@ export function prepsTiles(
       ? {
           chips: {
             title: w.buyTitle,
-            what: w.buyWhat,
             options: BOUGHT.map((b) => ({
               key: b,
               label: w.starts[b],

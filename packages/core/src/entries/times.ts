@@ -12,6 +12,8 @@ import { instantAt, localParts, type DayClock, type IsoDate } from "../engines/t
 import { ownedBy, type Owner } from "../identity/owner";
 import { call, defineVerb } from "../verbs/door";
 import type { Change } from "../verbs/writer";
+import { DEVICE } from "../band/said";
+import { deviceField } from "./beside";
 import { dayClock, time } from "./inputs";
 import { stateAt, TIMING_DEFAULTS } from "./timing";
 
@@ -51,12 +53,25 @@ async function timesOf(db: Db, owner: Owner, id: string) {
       startAt: entries.startAt,
       endAt: entries.endAt,
       status: entries.status,
+      kind: entries.kind,
+      source: entries.source,
     })
     .from(entries)
     .where(and(ownedBy(entries, owner), thisEntry(id), isNull(entries.deletedAt)))
     .for("update");
   return row;
 }
+
+/** A device's time said again at its own minute: its seconds stay, the row is still its own. */
+const unmoved = (
+  row: { source: string },
+  at: Date | null,
+  minute: number | null,
+  clock: DayClock,
+) =>
+  row.source === DEVICE &&
+  at !== null &&
+  localParts(at, clock.timeZone).minute === minute;
 
 /**
  * A live entry at another minute of its own day (his §241 (j): «nella timeline devi avere modo di
@@ -76,7 +91,9 @@ export const setEntryTimeVerb = defineVerb({
   write: async (w, { id, minute, clock, now }) => {
     if (minute !== null && !wallMinute(minute)) return undefined;
     const row = await timesOf(w.db, w.owner, id);
-    if (!row) return undefined;
+    // a day a device counts has no hour of its own (`beside.ts`)
+    if (!row || deviceField(row)) return undefined;
+    if (unmoved(row, row.startAt, minute, clock)) return minute;
     const day = row.day as IsoDate;
     // a wall time before the day's boundary is the night after (a DayMin past 1440)
     const dayMin =
@@ -128,6 +145,8 @@ export const setEntryEndVerb = defineVerb({
     if (!wallMinute(minute)) return undefined;
     const row = await timesOf(w.db, w.owner, id);
     if (!row?.startAt || !row.endAt) return undefined;
+    if (unmoved(row, end === "start" ? row.startAt : row.endAt, minute, clock))
+      return minute;
     const other = (end === "start" ? row.endAt : row.startAt).getTime();
     const at = [-2, -1, 0, 1, 2]
       .map((k) => instantAt(row.day as IsoDate, minute + 1440 * k, clock).getTime())

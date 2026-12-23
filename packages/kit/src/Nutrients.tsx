@@ -48,6 +48,7 @@ export function Nutrients({
   picked,
   onPick,
   edit: editGiven,
+  partial = false,
   cells,
   openFirst,
 }: {
@@ -81,6 +82,8 @@ export function Nutrients({
    * becomes a field, leaving it saves (PAT-13). Keyed as the cells («kcal», a macro's key).
    */
   edit?: { save: (key: string, value: number) => Promise<string | null> };
+  /** The micros are still read: their tile waits at its own height (W-251). */
+  partial?: boolean;
 }) {
   // a food's own box lit by a prep that moves grams: its macros as after it (Q-337 (a)); its
   // label's numbers are held unlit only (as the micros' amounts)
@@ -104,6 +107,8 @@ export function Nutrients({
     edit && v !== undefined
       ? { value: v, label: name, save: (n: number) => edit.save(k, n) }
       : null;
+  // a box whose numbers are not his to type: a hold says why (W-251)
+  const no = edit || partial ? null : moved ? WORDS.micros.prep : WORDS.summed;
   const energy = inline || focus === KCAL ? energyL1(data, by, lit ?? null) : null;
   // The wide cells (his §191): each on its own row, first, in order; the rest share one row,
   // the kcal a little wider so its number never wraps (§187). The picked one is in its colour,
@@ -171,6 +176,7 @@ export function Nutrients({
       aria={energy.aria}
       onClick={() => onPick(KCAL)}
       editor={editor(KCAL, data.kcal?.v, WORDS.energy)}
+      no={no}
       glyph={<Glyph of={{ nutrient: "kcal" }} size="s" />}
       num={<NumUnit v={energy.short} className="b3" />}
       verdict={mark(energy.level)}
@@ -232,6 +238,7 @@ export function Nutrients({
                 reading="food"
                 save={edit?.save}
                 foods={data.foods}
+                waiting={partial}
               />
             );
           // the picked measure says what it is first (Q-304 (a)), as the score's picked criterion
@@ -275,6 +282,7 @@ export function Nutrients({
             return l ? editor(limitField(k), rawLimit(k), l.name) : null;
           }}
           only={cells?.lit ?? null}
+          no={no}
         />
       )}
       {/* his 2 Dec «uniformare… micro e limiti»: with the rings, a box draws the day's skyline
@@ -287,6 +295,7 @@ export function Nutrients({
           reading="food"
           save={edit?.save}
           foods={data.foods}
+          waiting={partial}
         />
       )}
       {main && inline && !(onPick && rings) && (
@@ -333,7 +342,7 @@ export function Nutrients({
                 <>
                   <NumUnit v={m.short} className="b3" />
                   {inline && under[m.key] && (
-                    <span className="k-meta k-nowrap">
+                    <span className="k-meta k-nowrap k-under">
                       / <NumUnit v={under[m.key]!.v + " g"} className="b4" />
                     </span>
                   )}

@@ -254,7 +254,8 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   the scale by job (his Q-579 (B), 18 Dec, picked by hand on his S22; fleet P-104 table C): a box grows downward from its own
   top edge, its content fading in — only after a hand opened or shut it; a sheet and a toast come from the edge they live on
   and go back to it; to come `--t-move` 240 ms, to go `--t-base` 180 ms, and a closing thing stays for that time (`--t-leave`).
-  Motion explains; `prefers-reduced-motion`: every animation ends at once and nothing waits. [UI-28, UI-50, S17] — Today:
+  WHEN a box opens THEN its sideways rows slide in once, with the opening, in `--t-move`; once open (`is-settled`) what changes
+  in it stands at once (W-251). Motion explains; `prefers-reduced-motion`: every animation ends at once and nothing waits. [UI-28, UI-50, S17] — Today:
   built (`kit.css` «the moves of a thing that opens», `leave.ts`; `calm.test.ts`, `leave.test.ts`); the other rows of table C
   (a state in place, siblings, tiles making room, a press) not yet tried.
 

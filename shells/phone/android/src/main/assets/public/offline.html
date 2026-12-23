@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- What the app shows when the site cannot be reached (`server.errorPath`). -->
+<html lang="it">
+  <meta charset="utf-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  />
+  <title>lifeos</title>
+  <style>
+    body {
+      display: grid;
+      place-content: center;
+      gap: 24px;
+      min-height: 100dvh;
+      margin: 0;
+      padding: 24px;
+      box-sizing: border-box;
+      color-scheme: light dark;
+      background: light-dark(#f4f6f3, #111714);
+      color: light-dark(#111714, #f4f6f3);
+      font: 18px/1.4 system-ui;
+      text-align: center;
+    }
+    a {
+      justify-self: center;
+      padding: 14px 28px;
+      border-radius: 999px;
+      background: #2d6a4c;
+      color: #f4f6f3;
+      text-decoration: none;
+    }
+  </style>
+  <p>Nessuna rete: lifeos non si apre.</p>
+  <a href="https://lifeos-8ezd.vercel.app/oggi">Riprova</a>
+</html>

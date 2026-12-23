@@ -8,6 +8,7 @@
  * the goal; no score: the movement dossier has not decided one). Pure: the
  * page brings the days already loaded (core/day) and the scores' context.
  */
+import { stepCounts } from "@lifeos/core/band/items";
 import { F, type BoxEntry, type ChartData, type GlyphOf } from "@lifeos/kit";
 import type { Day, DayItem } from "@lifeos/core/day";
 import type { Kind } from "@lifeos/core/kinds";
@@ -407,11 +408,16 @@ export function stepsTracker(p: {
         day: d.day,
         item: i,
         n: num(i.values["steps"]) ?? 0,
-        at: i.minute,
       })),
   );
   // several readings a day are never summed: the day's is the last by its hour (BD-40)
-  const by = new Map(totalByDay(entries).map((e) => [e.day, e.n]));
+  const readings = p.days.flatMap((d) =>
+    stepCounts(
+      d.day,
+      items(d).filter((i) => stepsPart(i) && done(i)),
+    ),
+  );
+  const by = new Map(totalByDay(readings).map((e) => [e.day, e.n]));
   const logged = p.period.filter((d) => by.has(d));
   const mean = logged.length
     ? logged.reduce((a, d) => a + by.get(d)!, 0) / logged.length

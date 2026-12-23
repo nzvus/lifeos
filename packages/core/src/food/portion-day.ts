@@ -4,6 +4,7 @@
  * before and after (his «indipendentemente dalla temporalità», Q-70 (a)) — are what is taken,
  * a session near it and the hour of bed are its context. Pure: the day is the caller's.
  */
+import { withoutKept } from "../band/items";
 import type { DayItem, FoodTargets } from "../day";
 import { lineTotals } from "./totals";
 import { portionOf, portionScore, type Amounts, type Portion } from "./portion";
@@ -69,7 +70,7 @@ export function mealPortion(
   const at = meal.minute;
   const sessions = items.filter((i) => sessionPart(i) && live(i) && i.minute !== null);
   const endOf = (s: DayItem) => s.minute! + (Number(s.values["durationMin"]) || 60);
-  const bedAt = items.find((i) => nightPart(i))?.minute ?? BED;
+  const bedAt = withoutKept(items).find((i) => nightPart(i))?.minute ?? BED;
   const portion = portionOf({
     kcal: targets.kcal,
     weightKg,

@@ -4,6 +4,7 @@
  * circle with his usual times (the 14 nights before, 25–75 %), creatine's fill, and, from the
  * card's old levels (Q-233 (a)), the goal and the cost as a number and its word.
  */
+import { withoutKept } from "@lifeos/core/band/items";
 import {
   F,
   heatLevel,
@@ -58,9 +59,10 @@ export function lanesOf(a: {
   /** The caffeine line the night starts to suffer from (mg in body). */
   mark: number;
 }): DayLane[] {
+  const items = withoutKept(a.items);
   // by the kind's family (the registry, MOD-02), never its key
   const span = (family: string, fam: string) =>
-    a.items
+    items
       .filter((i) => i.status === "done" && i.start && i.end && i.kind.family === family)
       .map((i) => ({
         from: Math.max(a.frame.at, a.minuteOf(i.start!)),

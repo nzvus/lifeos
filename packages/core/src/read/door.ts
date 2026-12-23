@@ -15,6 +15,8 @@
  * relation tag (DT-12); when one is read.
  */
 import Big from "big.js";
+import { SEAL } from "../band/said";
+import { countsRead, sleepRead } from "../band/which";
 import type { Db } from "../db/db";
 import {
   metric,
@@ -35,6 +37,7 @@ import { totalByDay } from "../engines/signals/level";
 import { pairSides } from "../engines/training/sides";
 import { pastState } from "../entries/timing";
 import { lineTotals } from "../food/totals";
+import { SLEEP_KINDS } from "../goals/read";
 import type { Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
 import { requestSchema, type ReadRequest } from "./request";
@@ -134,6 +137,7 @@ export function answerOf(
 /**
  * A running total's readings (steps, BD-40) are one number a day, never their sum: of a type's
  * done readings of a day, the one `totalByDay` picks keeps the field (`readNumberFields`' rule).
+ * A device's day keeps the count `countsRead` gives, on the device's row.
  */
 function oneReadingADay(entries: readonly EntryRow[], status: (e: EntryRow) => string) {
   const kinds = kindRegistry();
@@ -148,12 +152,22 @@ function oneReadingADay(entries: readonly EntryRow[], status: (e: EntryRow) => s
                 day: e.day,
                 n: Number(e.values[key]),
                 at: e.startAt?.getTime() ?? null,
+                band: bandOf(e),
                 e,
               },
             ]
           : [],
       );
-      const kept = new Set(totalByDay(read).map((r) => r.e.id));
+      const device = new Map(read.flatMap((r) => (r.band ? [[r.day, r.e]] : [])));
+      const kept = new Set(
+        totalByDay(read.filter((r) => !device.has(r.day))).map((r) => r.e.id),
+      );
+      for (const r of device.size ? totalByDay(countsRead(read)) : []) {
+        const e = device.get(r.day);
+        if (!e) continue;
+        kept.add(e.id);
+        out.set(e.id, { ...e, values: { ...e.values, [key]: String(r.n) } });
+      }
       for (const { e } of read)
         if (!kept.has(e.id)) {
           const { [key]: _gone, ...values } = out.get(e.id)!.values;
@@ -164,14 +178,39 @@ function oneReadingADay(entries: readonly EntryRow[], status: (e: EntryRow) => s
   return entries.map((e) => out.get(e.id)!);
 }
 
+/** The band's text of a row (`band/said.ts`), when it is the band's. */
+const bandOf = (e: EntryRow) => {
+  const v = e.plain[SEAL];
+  return typeof v === "string" ? v : undefined;
+};
+
+/** The done nights the band's stand for, or that stand for the band's: kept, not read. */
+function nightsKept(
+  entries: readonly EntryRow[],
+  status: (e: EntryRow) => string,
+): Set<string> {
+  if (!entries.some((e) => bandOf(e) && e.startAt && e.endAt)) return new Set();
+  const spans = entries.flatMap((e) =>
+    e.startAt && e.endAt && status(e) === "done" && isSleepKind(e.kind)
+      ? [{ id: e.id, start: e.startAt, end: e.endAt, band: bandOf(e) }]
+      : [],
+  );
+  const read = new Set(sleepRead(spans).map((s) => s.id));
+  return new Set(spans.flatMap((s) => (read.has(s.id) ? [] : [s.id])));
+}
+const isSleepKind = (kind: string) => (SLEEP_KINDS as readonly string[]).includes(kind);
+
 function atomsOf(
   { entries: read, clock, pastPlanned }: Rows,
   now: Date,
   hourBy: "start" | "end",
 ): Atom[] {
   const today = logicalDay(now, clock);
-  const entries = oneReadingADay(read, (e) =>
-    pastState(e.status, e.day, today, pastPlanned),
+  const status = (e: EntryRow) => pastState(e.status, e.day, today, pastPlanned);
+  const kept = nightsKept(read, status);
+  const entries = oneReadingADay(
+    kept.size ? read.filter((e) => !kept.has(e.id)) : read,
+    status,
   );
   return entries.flatMap((entry) => {
     // a planned a live entry fulfils leaves the day: the day shows what happened (`composeDay`)
