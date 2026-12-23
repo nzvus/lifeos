@@ -289,7 +289,9 @@ A screen is only a composition of these pieces (PRD-18).
   Q-457 (a), Q-458 (b)). Every prep (FD-96) is one `StatoTiles` tile with three marks, from one
   mapping (`tileTouches`): its fill, what is kept of the thing it changes most, in that thing's
   colour; its border and number, the score of the thing after it. It sits under brands ·
-  packs (PlanBox's `stati` slot, PAT-108); a tap saves with no toast, a second tap undoes it.
+  packs (PlanBox's `stati` slot, PAT-108); a tap saves with no toast and moves nothing: the
+  tile takes its name; a tap on one that is on opens its words, the next one undoes it, and with
+  words open another prep's take their place (Q-659 (a), 23 Dec). In a lens the first tap opens them.
   **A meal has no prep of its own**: no preps row on a meal's box.
   **The homes.** *The food's box in the Library*: what it is when bought is set — the row's lock,
   held, turns the row itself into three chips (Dry · Frozen · Già cooked: the tile's look,
@@ -302,7 +304,7 @@ A screen is only a composition of these pieces (PRD-18).
   one tap changes it; a keeping or a warming saved before stays lit until taken off; past seven
   squares the row folds as on a day. *A line on a day*: it arrives as its meal says, and the row
   is the chain's next step — WHEN a cottura, a keeping or a warming is on THEN the other cookings
-  are not drawn and a second tap on it brings them back; keeping, then warming, are offered after it.
+  are not drawn and undoing it brings them back; keeping, then warming, are offered after it.
   **The marks.** WHEN a food is not bought raw THEN how it is bought is the row's first tile, on,
   filled whole, a small lock in its corner, never saved on a line, never «Crudo». WHEN no source
   has a number for a prep on the food's group THEN its tile has no fill and a dashed border and

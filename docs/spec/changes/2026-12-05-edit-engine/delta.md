@@ -81,8 +81,9 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
 - **PAT-113, changed — the preps as squares (his W-147, W-148; Q-413 (A), Q-414, Q-415 N1):** WHEN a row holds more
   than three preps THEN each is a square with its drawing alone (its fill and its score's border kept), the squares
   share the row and it never scrolls; the one last tapped is open: its name on the tile, its «cos'è» under the row.
-  WHEN a square that is off is tapped THEN it is set and opened; WHEN one that is on and not open is tapped THEN it
-  only opens; WHEN the open one is tapped THEN it is cleared (was: «a tap saves… a second tap undoes it»). A prep
+  WHEN a square that is off is tapped THEN it is set and named, its words shut (Q-659 (a), 23 Dec; was: opened);
+  WHEN one that is on, its words shut, is tapped THEN they open; WHEN tapped again THEN it is cleared (was: «a tap
+  saves… a second tap undoes it»). A prep
   that is off is faint (42 %), one that is on whole — never in a lens. A line's preps on are drawn first in its
   second line, open or shut; a line too long rolls (the standing rule). The line being changed has its name lit in
   the frame's colour (PAT-13's addition, Q-411 A). A saved meal in the Library has the keeping row of a day's meal
