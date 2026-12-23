@@ -14,20 +14,6 @@ file when «Needs you» passes 30 (Q-307 (a)).
 
 ## Needs you
 
-- **Q-656** *(23 Dec; W-233, BD-44. **Rests on:** `LIFEOS/review/2026-12-23/band/index.html`; `band/door.md`; the reader on branch `a5-band-reader`, 39 of 39 comparisons with `band` equal)* **May this laptop send the band’s data to the app by itself?** It needs your yes for four things: a timer here, every three hours; a key kept with the machine’s secrets; two settings on Vercel; and the app’s real data written.
-  - (a) **recommended:** yes. The key can only add or change the band’s own numbers of the last 14 days: it reads nothing and touches nothing you typed. Laptop off: nothing is lost, only late. When the app is on the phone, the phone does it and the timer goes.
-  - (b) no: wait until the app on the phone reads the file itself, after three steps not built yet.
-  **Answer:** «Q-656 a» (or b).
-- **Q-657** *(23 Dec; W-233, BD-40, MOD-65. **Rests on:** `core/band/which.ts`, 400 random sets of nights; no real typed night has met one of the band’s yet)* **When you typed a night and the band has one too, which does the app read?** Nothing you typed is ever changed or removed.
-  - (a) **recommended:** both ends within 30 minutes: the band’s times with your «Qualità». Further apart: yours, and the app says the two differ until you delete one.
-  - (b) always the band’s times, your «Qualità».
-  - (c) always yours, when there is one.
-  **Answer:** «Q-657 a» (or b, c).
-- **Q-658** *(23 Dec; W-233, product.md §3. **Rests on:** the same page; none of these words is on a screen of the app today)* **What are the band’s new numbers called?**
-  - (a) **recommended:** the day’s row «Parametri vitali»: «Battito a riposo», «medio», «minimo», «massimo», «Stress (1–100)», «Ossigeno nel sangue». In Sonno: «profondo», «leggero», «REM», «sveglio».
-  - (b) other words: say which.
-  **Answer:** «Q-658 a», or your words.
-
 ## Ready, in order
 
 Three lanes side by side, one job after the other in each; `REFRAME.md` (22 Dec) says each item's files,
@@ -49,9 +35,10 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
   **His 22 Dec, fleet's master chat (verbatim, whole; with W-237):** «in Lifos ci sono un sacco di cose che credo possano essere parallelizzate, o sbaglio? Tipo anche lo studio dello smart band, come integrarlo completamente, anche perché se in futuro, nel prossimo, anzi il prima possibile, deve essere una vera e propria app in locale che posso installare sia sul PC che sul telefono, ovunque, e magari avere cose custom anche con il loro logo, eccetera, lo smart band.»
   **Studied 22 Dec** (`archive/2026-12-22-studies/band.md`): the file Gadgetbridge exports is the richest route and costs the server no read; Health Connect gives fewer series, on the phone only. **Decided 22 Dec by fleet's master chat for the user:** Q-624 (a) and Q-625 (a), under Done.
   **Their 23 Dec, about 09:45, fleet’s master chat, dictated («Aifos» = lifeos; verbatim, whole):** «Senti, importante è l'integrazione dell'orologio con l'Aifos, intendo lo smart band Xiaomi. Inserire automaticamente i dati di sonno e tutti gli altri, i passi e tutte le altre attività, quello che è. E quindi aggiungere all'Aifos tutte le altre cose, tutti i dati che si possono aggiungere dal dall'orologio e altro. Tra l'altro lui gestisce anche messaggistica e molto altro.»
-  **Read as (the master):** before A2, A4 and W-250’s rest. Production, a key and a timer only on their yes. The messages are Gadgetbridge’s work; lifeos’s part is Q-625 (a), after the data.
   **A5 built 23 Dec**, draft #658, not merged, no migration; what is left out, and why, is on its page. The band says 0 minutes awake on both nights: not into the sleep voto before 29 Dec.
-  **Left:** the app’s reads by the rule in `which.ts` (today a typed night and the band’s would join into one). Then, once the user has answered: `putBand`, the route, the sender (`door.md`); the look on Oggi, its own round; the new row’s «cos’è» in place of its line in `about-baseline.json`, before #658 merges; the notification (Q-625 (a)); BD-40, BD-44, MOD-54 reworded; `week.py` on 29 Dec.
+  **Their 23 Dec, about 10:30, to fleet’s master (verbatim, whole):** «Per lo smartband, vorrei fosse sincronizzato ogni tot col telefono, sostanzialmentr integrare qualsiasi cosa di mi fit in lifeos, direttamente, senza pesare sulle request, su accessi, velocotà, db eccetera. Non so se mi hai capito. Se questo significa ripensare a lifeos in generale e alle funzioni va bene. Magari accompagnando il tutto da reiview di come tutto è stato pensato piu che costruito, anche costruito ovviamente, pensando all integrazione de ecosistema che faremo»
+  **Read as (the master):** the phone syncs it every so often, all the band gives, at no cost to requests, speed or database; first a review of how lifeos and the ecosystem were thought, by a fleet lead, its proposal to the user.
+  **Left:** #658 finished: the names (Q-658 (a)), the «cos’è» in place of its line in `about-baseline.json`. Nothing that ties lifeos closer to the server till the review has been answered. Then, by its result: the reads by `which.ts`, the phone’s road (`door.md` D), the look, the notification (Q-625 (a)); BD-40, BD-44, MOD-54 reworded; `week.py` on 29 Dec.
 
 ### Lane B · Ricette and food
 
@@ -338,6 +325,23 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 
 
 ## Done
+
+- **Q-656** (to Done 23 Dec) *(23 Dec; W-233, BD-44. **Rests on:** `LIFEOS/review/2026-12-23/band/index.html`; `band/door.md`; the reader on branch `a5-band-reader`, 39 of 39 comparisons with `band` equal)* **May this laptop send the band’s data to the app by itself?** It needs your yes for four things: a timer here, every three hours; a key kept with the machine’s secrets; two settings on Vercel; and the app’s real data written.
+  - (a) **recommended:** yes. The key can only add or change the band’s own numbers of the last 14 days: it reads nothing and touches nothing you typed. Laptop off: nothing is lost, only late. When the app is on the phone, the phone does it and the timer goes.
+  - (b) no: wait until the app on the phone reads the file itself, after three steps not built yet.
+  **Parked 23 Dec:** Q-656
+  By the user’s words of that morning (whole in W-233): the phone’s road, not the laptop’s. No sender, key, timer or setting is built, unless the user types «Q-656 a».
+
+- **Q-657** (to Done 23 Dec) *(23 Dec; W-233, BD-40, MOD-65. **Rests on:** `core/band/which.ts`, 400 random sets of nights; no real typed night has met one of the band’s yet)* **When you typed a night and the band has one too, which does the app read?** Nothing you typed is ever changed or removed.
+  - (a) **recommended:** both ends within 30 minutes: the band’s times with your «Qualità». Further apart: yours, and the app says the two differ until you delete one.
+  - (b) always the band’s times, your «Qualità».
+  - (c) always yours, when there is one.
+  **Answered 23 Dec:** Q-657 (a), the user’s «Yc» through fleet’s master. In the reader’s plan, nothing on production. Undo: change `which.ts`.
+
+- **Q-658** (to Done 23 Dec) *(23 Dec; W-233, product.md §3. **Rests on:** the same page; none of these words is on a screen of the app today)* **What are the band’s new numbers called?**
+  - (a) **recommended:** the day’s row «Parametri vitali»: «Battito a riposo», «medio», «minimo», «massimo», «Stress (1–100)», «Ossigeno nel sangue». In Sonno: «profondo», «leggero», «REM», «sveglio».
+  - (b) other words: say which.
+  **Answered 23 Dec:** Q-658 (a), the user’s «Yc» through fleet’s master. Undo: other words.
 
 - **W-255** (to Done 23 Dec) *(23 Dec, seen while mending W-245, not the user's words; joins W-245)* `readFoodChoices` (`core/food/catalog.ts`): a food's last and recent quantity are ordered by day and start only, so two lines at one time can swap them.
   **Built 23 Dec** (#655, f6abdd1f): on the export 6 pairs with different quantities, in 5 foods; 2 foods’ recent quantities could move, no change seen on screen. Ordered by day, start, `created_at`, id, place. Seen: the test fails on the old code; 8 orders on the disk moved 24 answers, now 0 of 8.904. Undo: `git revert f6abdd1f`. W-245’s shuffled equality goes on with A1 (W-237).
