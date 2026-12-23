@@ -31,7 +31,8 @@ const brandName = (brand: string) =>
  * Makes `goneId` a brand of `keepId` (both live foods of the owner): its
  * products move under the kept food with the label values they lacked; with
  * none, a product named `brand` takes its values. Its lines without a
- * product point at that product; then «Unisci». False when either is not a
+ * product, and the meals' lines with none offered, point at that product (one still offered
+ * first); then «Unisci». False when either is not a
  * live food or they are the same.
  */
 export const makeBrandOfVerb = defineVerb({
@@ -68,7 +69,7 @@ export const makeBrandOfVerb = defineVerb({
         ),
       );
     const products = await w.db
-      .select({ id: catalogItems.id })
+      .select({ id: catalogItems.id, archivedAt: catalogItems.archivedAt })
       .from(catalogItems)
       .where(
         and(
@@ -84,8 +85,8 @@ export const makeBrandOfVerb = defineVerb({
         { catalog: "product", name: brandName(brand), parentId: goneId },
       ]);
       main = row!.id;
-      products.push({ id: main });
-    } else main = products[0]!.id;
+      products.push({ id: main, archivedAt: null });
+    } else main = (products.find((p) => !p.archivedAt) ?? products[0]!).id;
     // Each product keeps the label it had through its food: the values it lacked.
     for (const p of products) {
       const has = await w.db
@@ -105,14 +106,19 @@ export const makeBrandOfVerb = defineVerb({
       and(eq(entryLines.itemId, goneId), isNull(entryLines.productId))!,
       { productId: main },
     );
+    const offered = products.filter((p) => !p.archivedAt);
     await w.change(
       catalogParts,
       and(
         eq(catalogParts.partItemId, goneId),
-        sql`not (${catalogParts.defaults} ? 'preferredProduct')`,
+        // no brand, or one no longer offered: shown as the plain food (W-252, `offered.ts`)
+        sql`coalesce(${catalogParts.defaults}->>'preferredProduct', '') not in (${sql.join(
+          (offered.length > 0 ? offered : products).map((p) => sql`${p.id}`),
+          sql`, `,
+        )})`,
       )!,
       {
-        defaults: sql`${catalogParts.defaults} || ${JSON.stringify({ preferredProduct: main })}::jsonb`,
+        defaults: sql`(${catalogParts.defaults} - 'preferredFormat') || ${JSON.stringify({ preferredProduct: main })}::jsonb`,
       } as never,
     );
     // an archived one: the brand stays made, «Unisci» refused (as when they were two transactions)

@@ -147,4 +147,54 @@ describe("«È una marca di…» (ADR-0060)", () => {
     );
     expect(brands.map((b) => b.brand)).toEqual(["Sol&Mar"]);
   });
+
+  it("a pasto's riga whose marca is gone takes the new marca too, as one with none; one on a live marca keeps it (W-252)", async () => {
+    const item = async (
+      catalog: string,
+      name: string,
+      parentId: string | null,
+      life: { deletedAt?: Date; archivedAt?: Date } = {},
+    ) =>
+      (
+        (await db
+          .insert(s.catalogItems)
+          .values({ userId: a.id, catalog, name, parentId, ...life })
+          .returning({ id: s.catalogItems.id })) as [{ id: string }]
+      )[0].id;
+    const at = new Date("2026-11-01T10:00:00Z");
+    const k = await item("food", "Lenticchie", null);
+    const g = await item("food", "Lenticchie (Prova)", null);
+    const shelved = await item("product", "Archiviata", g, { archivedAt: at });
+    const binned = await item("product", "Cestinata", g, { deletedAt: at });
+    const live = await item("product", "Prova", g);
+    const pack = await item("format", "400 g", binned, { deletedAt: at });
+    const meal = await item("recipe", "Zuppa di prova", null);
+    await db.insert(s.catalogParts).values(
+      [
+        {},
+        { preferredProduct: shelved },
+        { preferredProduct: binned, preferredFormat: pack, stati: ["lessato"] },
+        { preferredProduct: live },
+      ].map((defaults, position) => ({
+        userId: a.id,
+        itemId: meal,
+        position,
+        partItemId: g,
+        quantity: "50",
+        defaults,
+      })),
+    );
+    expect(await makeBrandOf(db, a, g, k, "Prova")).toBe(true);
+    const rows = await db
+      .select()
+      .from(s.catalogParts)
+      .where(eq(s.catalogParts.itemId, meal))
+      .orderBy(s.catalogParts.position);
+    expect(rows.map((p) => [p.partItemId, p.defaults])).toEqual([
+      [k, { preferredProduct: live }],
+      [k, { preferredProduct: live }],
+      [k, { preferredProduct: live, stati: ["lessato"] }],
+      [k, { preferredProduct: live }],
+    ]);
+  });
 });
