@@ -103,6 +103,9 @@ async function openAll(page: Page, url: string, level: number) {
   await page.goto(url);
   await page.evaluate(([k, v]) => localStorage.setItem(k!, v!), [HERO, String(level)]);
   await page.reload();
+  // a page that is not there has no words: it was measured as clean, and an update emptied its
+  // cases (the gallery, on a build made without KIT_GALLERY)
+  await expect(page.locator("main.k-page"), url + " is not there").toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   if (level > 0) await openBoxes(page);
   await still(page);
