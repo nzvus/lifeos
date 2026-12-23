@@ -1,0 +1,299 @@
+// W-233, BD-44: the facts planned against what is stored, and what a day reads when he typed too:
+// no typed row changed, nothing doubled. Every row here is made up: the repo is public.
+import { describe, expect, it } from "vitest";
+import { logicalDay } from "../engines/time";
+import { seeded, type Seeded } from "../verbs/property";
+import {
+  DEVICE,
+  nightsRead,
+  planBand,
+  readBand,
+  rowsOfFact,
+  SEAL,
+  sealOf,
+  stepsRead,
+  type BandRows,
+  type Fact,
+  type NightRow,
+  type StoredEntry,
+} from ".";
+import { ctx, day, minutes, night, none, read, ROME, sec } from "./test-band";
+
+/** The store as the plan would leave it. */
+function write(store: StoredEntry[], facts: readonly Fact[]): StoredEntry[] {
+  const p = planBand(facts, store);
+  const asRow = (f: Fact, id: string): StoredEntry => ({
+    id,
+    kind: f.kind,
+    source: DEVICE,
+    day: f.day,
+    startAt: f.startAt,
+    endAt: f.endAt,
+    deleted: false,
+    values: { ...f.values },
+    seal: sealOf(f),
+  });
+  const to = new Map(p.change.map((c) => [c.id, c.fact]));
+  return [
+    ...store.map((s) => {
+      if (p.bin.includes(s.id)) return { ...s, deleted: true };
+      const f = to.get(s.id);
+      return f ? asRow(f, s.id) : s;
+    }),
+    ...p.add.map((f) => asRow(f, f.id)),
+  ];
+}
+const live = (store: StoredEntry[]) => store.filter((s) => !s.deleted);
+
+describe("read again (W-233): nothing doubled, a cut night made whole, his hand respected", () => {
+  const cut = night("2026-06-10T21:00Z", "2026-06-11T02:00Z", { ended: 0, deepMin: 20 });
+  const all = night("2026-06-10T21:00Z", "2026-06-11T05:00Z");
+
+  it("the same file twice writes nothing the second time", () => {
+    const facts = read({
+      nights: [all],
+      days: [day("2026-06-09T22:00Z", 5, { hrRest: 60 }, 8)],
+      minutes: minutes("2026-06-10T04:00Z", "2026-06-10T09:00Z", {
+        "2026-06-10T08:00Z": 5,
+      }),
+    });
+    const once = write([], facts);
+    expect(planBand(facts, once)).toEqual({
+      add: [],
+      change: [],
+      left: [],
+      bin: [],
+      same: facts.map((f) => f.id),
+    });
+  });
+
+  it("a cut night becomes the whole one in its own row, its start moved or not", () => {
+    for (const bed of ["2026-06-10T21:00Z", "2026-06-10T20:40Z"]) {
+      const first = write([], read({ nights: [cut] }));
+      const then = write(first, read({ nights: [night(bed, "2026-06-11T05:00Z")] }));
+      expect(live(then)).toHaveLength(1);
+      expect(then[0]).toMatchObject({ id: first[0]!.id, values: { deepMin: 60 } });
+      expect(then[0]!.endAt!.toISOString()).toBe("2026-06-11T05:00:00.000Z");
+      // the older file come back: nothing moves
+      const back = read({ nights: [cut] });
+      expect(planBand(back, then).left).toEqual([{ id: first[0]!.id, why: "older" }]);
+    }
+  });
+
+  it("two pieces then read as one night: one row, the other in the bin", () => {
+    const pieces = [
+      night("2026-06-10T21:00Z", "2026-06-10T23:00Z"),
+      night("2026-06-11T01:00Z", "2026-06-11T05:00Z"),
+    ];
+    const store = write([], read({ nights: pieces }));
+    const then = write(store, read({ nights: [all] }));
+    expect(live(then)).toHaveLength(1);
+    expect(write(then, read({ nights: [all] }))).toEqual(then);
+  });
+
+  it("a row of the band he changed or binned stays as he left it", () => {
+    const facts = read({ nights: [cut] });
+    const [row] = write([], facts);
+    const later = read({ nights: [all] });
+    const his = { ...row!, startAt: new Date("2026-06-10T21:30Z") };
+    expect(planBand(later, [his])).toMatchObject({
+      add: [],
+      change: [],
+      left: [{ id: row!.id, why: "his" }],
+    });
+    const binned = { ...row!, deleted: true };
+    expect(planBand(later, [binned])).toMatchObject({
+      add: [],
+      change: [],
+      left: [{ id: row!.id, why: "bin" }],
+    });
+    // his quality on the band's night is no change of what the band said
+    const rated = { ...row!, values: { ...row!.values, quality: 4 } };
+    expect(planBand(later, [rated]).change).toHaveLength(1);
+  });
+
+  it("an older file's shorter night, though ended, does not shorten a longer one", () => {
+    const store = write([], read({ nights: [all] }));
+    const shorter = read({ nights: [night("2026-06-10T21:00Z", "2026-06-11T03:00Z")] });
+    expect(planBand(shorter, store)).toMatchObject({
+      add: [],
+      change: [],
+      left: [{ id: store[0]!.id, why: "older" }],
+    });
+  });
+
+  it("an id held by a typed row is left alone, whatever that row is", () => {
+    const facts = read({ nights: [all] });
+    const typed = { ...write([], facts)[0]!, source: "typed" };
+    expect(planBand(facts, [typed])).toEqual({
+      add: [],
+      change: [],
+      same: [],
+      left: [{ id: typed.id, why: "his" }],
+      bin: [],
+    });
+  });
+
+  it("a fact's rows carry its numbers and its seal", () => {
+    const [f] = read({ nights: [all] });
+    const { entry, values } = rowsOfFact(f!);
+    expect(entry).toMatchObject({ id: f!.id, source: "device", status: "done" });
+    expect(values).toContainEqual({ entryId: f!.id, field: SEAL, text: sealOf(f!) });
+    expect(values).toHaveLength(5);
+  });
+});
+
+/** A made-up band over some days, and the file as it was at an earlier moment. */
+function someBand(r: Seeded): { all: BandRows; upTo: (at: number) => BandRows } {
+  const from = sec("2026-10-22T22:00Z");
+  const list: BandRows["minutes"] = [];
+  for (let at = from; at < from + 4 * 86400; at += 60)
+    list.push({ device: 1, at, steps: r.next() < 0.03 ? r.int(1, 90) : 0 });
+  const nights = [0, 1, 2, 3].map((d) => {
+    const bed = from + d * 86400 + r.int(-120, 240) * 60;
+    return { bed, wake: bed + r.int(120, 560) * 60 };
+  });
+  const upTo = (t: number): BandRows => ({
+    ...none,
+    minutes: list.filter((m) => m.at < t),
+    days: [],
+    nights: nights
+      .filter((n) => n.bed + 3600 < t)
+      .map((n) => ({
+        device: 1,
+        at: n.bed * 1000,
+        bed: n.bed * 1000,
+        wake: Math.min(n.wake, t) * 1000,
+        ended: n.wake <= t ? 1 : 0,
+        deepMin: 10,
+        lightMin: Math.round((Math.min(n.wake, t) - n.bed) / 60),
+        remMin: 0,
+        awakeMin: 0,
+      })),
+  });
+  return { all: upTo(from + 5 * 86400), upTo };
+}
+
+describe("typed against band, on random cases (floors rule 5)", () => {
+  it("files read in any order, any times: no typed row changed, one row a fact", () => {
+    const r = seeded(233);
+    let seen = 0;
+    for (let i = 0; i < 60; i++) {
+      const { all, upTo } = someBand(r);
+      const from = all.minutes[0]!.at;
+      const typed: StoredEntry[] = Array.from({ length: r.int(1, 8) }, (_, k) => {
+        const start = new Date((from + r.int(0, 5000) * 60) * 1000);
+        const kind = r.pick(["steps", "sleep", "nap", "vitals"]);
+        const span = kind === "sleep" || kind === "nap";
+        return {
+          id: `typed-${k}`,
+          kind,
+          day: logicalDay(start, ROME),
+          startAt: start,
+          source: r.pick(["typed", "quick", "import", "derived"]),
+          endAt: span ? new Date(start.getTime() + r.int(1, 600) * 60_000) : null,
+          deleted: r.next() < 0.1,
+          values: kind === "steps" ? { steps: r.int(0, 20000) } : {},
+          seal: null,
+        };
+      });
+      const before = JSON.stringify(typed);
+      let store = typed;
+      const times = Array.from({ length: 5 }, () => from + r.int(60, 6000) * 60);
+      for (const t of times) store = write(store, readBand(upTo(t), ctx));
+      store = write(store, readBand(all, ctx));
+      const his = store.filter((s) => s.source !== DEVICE);
+      expect(JSON.stringify(his)).toBe(before);
+      seen += his.length;
+      // whatever order the files came in, the band's live rows are the whole file's facts
+      const facts = readBand(all, ctx);
+      const shape = (x: { day: string; startAt: Date | null; endAt: Date | null }) =>
+        [x.day, x.startAt?.getTime(), x.endAt?.getTime()].join(" ");
+      const band = live(store).filter((s) => s.source === DEVICE);
+      expect(band.map(shape).sort()).toEqual(facts.map(shape).sort());
+      expect(new Set(store.map((s) => s.id)).size).toBe(store.length);
+      expect(planBand(facts, store)).toMatchObject({ add: [], change: [], bin: [] });
+    }
+    expect(seen).toBeGreaterThan(100);
+  });
+
+  it("each typed night is read or kept, once; what is read never overlaps", () => {
+    const r = seeded(61);
+    const seen = { band: 0, typed: 0, differ: 0 };
+    for (let i = 0; i < 400; i++) {
+      const rows: NightRow[] = [];
+      let at = Date.parse("2026-06-10T18:00Z");
+      const put = (source: string, start: number, min: number) =>
+        rows.push({
+          id: `${source}-${rows.length}`,
+          source,
+          whole: r.next() < 0.9,
+          start: new Date(start),
+          end: new Date(start + min * 60_000),
+        });
+      for (let d = 0; d < 3; d++) {
+        const len = r.int(120, 600);
+        const off = () => r.pick([0, r.int(-30, 30), r.int(-200, 200)]);
+        if (r.next() < 0.8) put(DEVICE, at, len);
+        if (r.next() < 0.8) put("typed", at + off() * 60_000, Math.max(20, len + off()));
+        at += 24 * 3_600_000;
+      }
+      const before = JSON.stringify(rows);
+      const got = nightsRead(rows);
+      expect(JSON.stringify(rows)).toBe(before);
+      const all = got.flatMap((n) => [...n.read, ...n.kept]).map((x) => x.id);
+      for (const x of rows.filter((y) => y.source !== DEVICE))
+        expect(all.filter((id) => id === x.id)).toHaveLength(1);
+      expect(new Set(all)).toEqual(new Set(rows.map((x) => x.id)));
+      const spans = got.flatMap((n) => n.read).sort((a, b) => +a.start - +b.start);
+      spans
+        .slice(1)
+        .forEach((s, k) => expect(+s.start).toBeGreaterThanOrEqual(+spans[k]!.end));
+      for (const n of got) {
+        seen[n.from]++;
+        if (n.differ) seen.differ++;
+        // never silent: the band read over a typed night only when the two are the same
+        if (n.from === "band" && n.kept.length) expect(n.differ).toBe(false);
+      }
+    }
+    for (const n of Object.values(seen)) expect(n).toBeGreaterThan(50);
+  });
+
+  it("the rule, case by case", () => {
+    const row = (source: string, start: string, end: string, whole = true): NightRow => ({
+      id: source + start,
+      source,
+      whole,
+      start: new Date(start),
+      end: new Date(end),
+    });
+    const band = row(DEVICE, "2026-06-10T21:00Z", "2026-06-11T05:00Z");
+    const close = row("typed", "2026-06-10T21:30Z", "2026-06-11T04:40Z");
+    const far = row("typed", "2026-06-10T21:31Z", "2026-06-11T05:00Z");
+    const one = (...rows: NightRow[]) =>
+      nightsRead(rows).map((n) => [n.from, n.kept.length, n.differ]);
+    expect(one(band)).toEqual([["band", 0, false]]);
+    expect(one(close)).toEqual([["typed", 0, false]]);
+    expect(one(band, close)).toEqual([["band", 1, false]]);
+    expect(one(band, far)).toEqual([["typed", 1, true]]);
+    // not ended yet: his, and no quarrel with a night half read
+    expect(one({ ...band, whole: false }, close)).toEqual([["typed", 1, false]]);
+    // his night in two pieces is one night
+    const a = row("typed", "2026-06-10T21:00Z", "2026-06-11T01:00Z");
+    const b = row("typed", "2026-06-11T01:30Z", "2026-06-11T05:00Z");
+    expect(one(band, a, b)).toEqual([["band", 2, false]]);
+    // a nap he typed the band did not see is still his
+    const nap = row("typed", "2026-06-11T13:00Z", "2026-06-11T13:40Z");
+    expect(one(band, nap)).toEqual([
+      ["band", 0, false],
+      ["typed", 0, false],
+    ]);
+  });
+
+  it("steps: one reading of the band and the day reads the band's alone", () => {
+    const his = { source: "typed", steps: 9 };
+    const band = { source: DEVICE, steps: 5 };
+    expect(stepsRead([his])).toEqual([his]);
+    expect(stepsRead([his, band])).toEqual([band]);
+  });
+});
