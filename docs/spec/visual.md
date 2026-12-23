@@ -344,4 +344,4 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   page, full (a made-up account, `e2e/made-up.ts`), at 320 and 360, and on the `/kit` gallery, each
   with its baseline that only shrinks; a Box's name and value count too, and so do three lines in
   one tile, a tile in a tile of a head, words over a drawing, a head unlike its section's (W-263).
-  [his §251, the user's 23 Dec] — Today: the check built; 833 cases on 73 of the app's 78 pages and 499 on the gallery's 2, frozen (860 before the rows of Impostazioni).
+  [his §251, the user's 23 Dec] — Today: the check built; 833 cases on 73 of the app's 78 pages and 502 on the gallery's 2, frozen (860 before the rows of Impostazioni).
