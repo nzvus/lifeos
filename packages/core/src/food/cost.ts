@@ -34,7 +34,10 @@ const median = (xs: readonly Big[]): Big | null => {
   return s.length % 2 ? s[m]! : s[m - 1]!.plus(s[m]!).div(2);
 };
 
-/** Each format's price per 100: the median over shops of each shop's latest observation ≤ day. */
+/**
+ * Each format's price per 100: the median over shops of each shop's latest observation ≤ day; of
+ * two on one day the first given, so the readers give the last written first (W-245).
+ */
 export function formatPrices(
   obs: readonly PriceObservation[],
   day: string,

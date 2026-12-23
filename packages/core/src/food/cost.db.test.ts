@@ -9,9 +9,10 @@ import { loadDay } from "../day";
 import { checkEntry, createEntry } from "../entries";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
-import { readFoodChoices } from "./catalog";
+import { purchasesOf, readFoodChoices, readPacks } from "./catalog";
 import { checkMealLines } from "./meal";
-import { centsPer100, entryCost } from "./cost";
+import { setPackPrice } from "./edit";
+import { centsPer100, entryCost, formatPrices } from "./cost";
 
 describe("a meal keeps the price of its day (dossiers/costs.md §4, test 5)", () => {
   let db: Db;
@@ -100,6 +101,58 @@ describe("a meal keeps the price of its day (dossiers/costs.md §4, test 5)", ()
     const meal = (await loadDay(db, a, "2026-11-03")).timed.find((i) => i.id === id)!;
     expect(Number(centsPer100(meal.lines![0]!.values))).toBe(17.9);
     expect(Number(entryCost(meal.lines!).cents)).toBeCloseTo(44.75, 5);
+  });
+
+  it("two prices of a pack on one day: the last written, whatever the rows' order (W-245)", async () => {
+    const food = await item(a, "food", "Riso");
+    const product = await item(a, "product", "Coop", food);
+    const pack = await item(a, "format", "1 kg", product);
+    await db.insert(s.catalogValues).values([
+      { userId: a.id, itemId: food, field: "kcal", num: "350" },
+      { userId: a.id, itemId: pack, field: "size", num: "1000" },
+    ]);
+    const row = (cents: number, day: string, written: string) => ({
+      userId: a.id,
+      formatId: pack,
+      shop: "Coop",
+      day,
+      cents,
+      packageQty: "1000",
+      unit: "g",
+      source: "import" as const,
+      createdAt: new Date(written),
+    });
+    const older = row(500, "2026-10-01", "2026-10-09T08:00:00Z");
+    const first = row(200, "2026-10-05", "2026-10-05T08:00:00Z");
+    const last = row(300, "2026-10-05", "2026-10-06T08:00:00Z");
+    for (const rows of [
+      [older, first, last],
+      [older, last, first],
+      [first, older, last],
+      [first, last, older],
+      [last, older, first],
+      [last, first, older],
+    ]) {
+      await db.delete(s.priceObservations).where(eq(s.priceObservations.formatId, pack));
+      for (const r of rows) await db.insert(s.priceObservations).values(r);
+      const day = "2026-10-10";
+      const choices = await readFoodChoices(db, a, day);
+      expect(
+        choices.filter((c) => c.foodId === food).map((c) => c.per100["cents"]),
+      ).toEqual(["30.00", "30.00"]);
+      expect((await readPacks(db, a, day)).get(product)![0]!.cents).toBe(300);
+      const prices = formatPrices(await purchasesOf(db, a, [pack]), day);
+      expect(Number(prices.get(pack))).toBe(30);
+    }
+    // two typed on one day (a merge of packs): the price said to be before is the one shown
+    for (const [cents, at] of [
+      [410, "2026-10-08T08:00:00Z"],
+      [420, "2026-10-08T09:00:00Z"],
+    ] as const)
+      await db
+        .insert(s.priceObservations)
+        .values({ ...row(cents, "2026-10-08", at), shop: "", source: "manual" });
+    expect(await setPackPrice(db, a, pack, 430, "2026-10-08")).toEqual({ before: 420 });
   });
 
   it("fills the lines logged in v2 without a price, once, leaving v1's (migration 0005)", async () => {

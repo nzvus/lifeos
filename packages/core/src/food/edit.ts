@@ -5,7 +5,7 @@
  * removed. Logged meals keep their snapshot (ADR-0007): only what is
  * logged from now on reads the new values. Each write a verb through the door (PAT-24).
  */
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "../db/db";
 import { catalogItems, catalogValues, entryLines, priceObservations } from "../db/schema";
@@ -293,7 +293,9 @@ export const setPackPriceVerb = defineVerb({
     const [was] = await w.db
       .select({ cents: priceObservations.cents })
       .from(priceObservations)
-      .where(and(ownedBy(priceObservations, w.owner), same));
+      .where(and(ownedBy(priceObservations, w.owner), same))
+      // two after a merge of packs: the last written, the price it was read at (W-245)
+      .orderBy(desc(priceObservations.createdAt), desc(priceObservations.id));
     await w.drop(priceObservations, same);
     if (cents > 0)
       await w.add(priceObservations, [
