@@ -14,7 +14,7 @@
  * its order.
  */
 import type { Db } from "../db/db";
-import { kept } from "../db/kept";
+import { kept, remembers } from "../db/kept";
 import { addDays, isoWeekday, type IsoDate } from "../engines/time";
 import type { Owner } from "../identity/owner";
 import type { AskedRow, LineRow, Narrow, RowSpec } from "./rows";
@@ -35,6 +35,35 @@ function freeze<T>(v: T): T {
   return v;
 }
 
+/**
+ * Rows of some days that each name their day, asked by whole weeks on a device that remembers (P1
+ * and P2 above), in one statement elsewhere. Their order is not the statement's: a caller that
+ * needs one sorts them. `name`: the read's own; `ask` depends on its days alone.
+ */
+export async function daysByWeek<R extends { day: IsoDate }>(
+  db: Db,
+  owner: Owner,
+  name: string,
+  days: { from: IsoDate; to: IsoDate },
+  ask: (days: { from: IsoDate; to: IsoDate }) => Promise<R[]>,
+): Promise<R[]> {
+  if (!remembers(db)) return ask(days);
+  const out: R[] = [];
+  for (let from = monday(days.from); from <= days.to; from = addDays(from, 7)) {
+    const week = { from, to: addDays(from, 6) };
+    const rows = await kept(
+      db,
+      owner,
+      name,
+      { week },
+      async () => freeze(await ask(week)),
+      60,
+    );
+    for (const r of rows) if (r.day >= days.from && r.day <= days.to) out.push(r);
+  }
+  return out;
+}
+
 /** The spec's rows, or null: not to be asked by weeks. */
 export async function byWeeks<K extends keyof AskedRow, L extends keyof LineRow>(
   db: Db,
@@ -53,7 +82,12 @@ export async function byWeeks<K extends keyof AskedRow, L extends keyof LineRow>
   const own = (t: string) => types === "all" || types.includes(t) || under.includes(t);
   if (types !== "all" && under.some((t) => types.includes(t))) return null;
   if (types === "all" && (under.length > 0 || (also && spec.only))) return null;
-  if (also && types !== "all" && also.types.some(own)) return null;
+  // … or both frames keep the same rows of it: nothing asked but the state, and that the same
+  const { status, ...more } = spec.only ?? {};
+  const alike =
+    Object.values(more).every((x) => x === undefined) &&
+    String(status) === String(also?.status);
+  if (also && types !== "all" && also.types.some(own) && !alike) return null;
 
   const mondays = new Set<IsoDate>();
   for (const f of other ? [main, other] : [main])

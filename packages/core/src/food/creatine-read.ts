@@ -9,6 +9,7 @@ import { catalogValues, entries, entryLines, entryValues } from "../db/schema";
 import { addDays, type IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 import { EATEN_KINDS } from "../kinds";
+import { daysByWeek } from "../read/weeks";
 import { readNumbers } from "../goals/read";
 import {
   CREATINE_WEIGHT_DAYS,
@@ -23,39 +24,42 @@ export async function readCreatineDoses(
   owner: Owner,
   day: IsoDate,
 ): Promise<Map<IsoDate, number>> {
-  const rows = await db
-    .select({
-      day: entries.day,
-      quantity: entryLines.quantity,
-      per100: catalogValues.num,
-      servings: sql<string | null>`(
+  const asked = { from: addDays(day, -CREATINE_WINDOW), to: day };
+  const rows = await daysByWeek(db, owner, "creatineDoses", asked, (days) =>
+    db
+      .select({
+        day: entries.day,
+        quantity: entryLines.quantity,
+        per100: catalogValues.num,
+        servings: sql<string | null>`(
         select ${entryValues.num}::text from ${entryValues}
         where ${entryValues.entryId} = ${entries.id} and ${entryValues.field} = 'servings'
       )`,
-    })
-    .from(entryLines)
-    .innerJoin(
-      entries,
-      and(eq(entries.id, entryLines.entryId), eq(entries.userId, entryLines.userId)),
-    )
-    .innerJoin(
-      catalogValues,
-      and(
-        eq(catalogValues.itemId, entryLines.itemId),
-        eq(catalogValues.userId, entryLines.userId),
-        eq(catalogValues.field, "creatine"),
+      })
+      .from(entryLines)
+      .innerJoin(
+        entries,
+        and(eq(entries.id, entryLines.entryId), eq(entries.userId, entryLines.userId)),
+      )
+      .innerJoin(
+        catalogValues,
+        and(
+          eq(catalogValues.itemId, entryLines.itemId),
+          eq(catalogValues.userId, entryLines.userId),
+          eq(catalogValues.field, "creatine"),
+        ),
+      )
+      .where(
+        and(
+          ownedBy(entries, owner),
+          inArray(entries.kind, [...EATEN_KINDS]),
+          eq(entries.status, "done"),
+          isNull(entries.deletedAt),
+          gte(entries.day, days.from),
+          lte(entries.day, days.to),
+        ),
       ),
-    )
-    .where(
-      and(
-        ownedBy(entries, owner),
-        inArray(entries.kind, [...EATEN_KINDS]),
-        eq(entries.status, "done"),
-        isNull(entries.deletedAt),
-        gte(entries.day, addDays(day, -CREATINE_WINDOW)),
-        lte(entries.day, day),
-      ),
-    );
+  );
   return dosesByDay(
     rows.flatMap((r) => (r.per100 === null ? [] : [{ ...r, per100: r.per100 }])),
   );

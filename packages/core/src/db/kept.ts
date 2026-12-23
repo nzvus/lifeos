@@ -187,6 +187,9 @@ export async function kept<T>(
   const hash = reads ? keyFor(args, reads.verify, by) : null;
   if (!by || !reads || hash === null) return compute();
   const { seen, same } = by;
+  // awaited inside: a query handed back unasked (Drizzle's asks when it is awaited) would be
+  // asked after the piece is closed, its read never counted, and the value kept for ever
+  const made = async () => await compute();
   const key = `${name}|${owner.id}|${hash}`;
   let names = memories.get(reads.home);
   if (!names) memories.set(reads.home, (names = new Map()));
@@ -204,7 +207,7 @@ export async function kept<T>(
     }
     if (current) {
       if (reads.verify) {
-        const now = await seen.run({ reads: new Map(), opaque: false }, compute);
+        const now = await seen.run({ reads: new Map(), opaque: false }, made);
         if (!same(now, had.value))
           throw new Error(`kept value differs from the computed one: ${name}`);
       }
@@ -216,7 +219,7 @@ export async function kept<T>(
     }
   }
   const mine: Seen = { reads: new Map(), opaque: false };
-  const value = await seen.run(mine, compute);
+  const value = await seen.run(mine, made);
   keptCounts.computed += 1;
   memory.delete(key);
   if (mine.opaque) {
