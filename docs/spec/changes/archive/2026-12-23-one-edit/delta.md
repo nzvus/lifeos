@@ -16,7 +16,8 @@
   `value-place.ts`; a choice shown at once: `useChosen`. Changes Q-583 (a), Q-463 (M1), R6.
 - **PAT-71** (patterns.md, Z2) adds — WHEN a thing opens THEN what the page already holds is drawn at
   once and each piece still read waits in its own place at its own height (`MicroSky` `waiting`,
-  `PrepTilesWaiting`, `GroundSlot`), so nothing under it moves when it comes.
+  `PrepTilesWaiting`, `GroundSlot`), so nothing under it moves when it comes; a piece as high as its width
+  has that height in the server's page or before its first paint, never a fallback's (`useWidth`, `--cell`).
 - **VIS-90** (visual.md, Z3) adds — a box's sideways rows slide in once, with the opening, in `--t-move`;
   once open (`is-settled`) what changes in it stands at once.
 

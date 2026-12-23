@@ -63,7 +63,7 @@ A screen is only a composition of these pieces (PRD-18).
 | PAT-10 | Aggiungi | taps where the thing will show (PAT-100) | a search row opens there, ranked for the hour | `AddPanel` (features/add) ✓ on Today's head and its empty times (Q-58 (a)); a row that needs a form still opens its page |
 | PAT-11 | Aggiungi qui | taps the last row «+ Nuovo …» of a list | the type's form opens prefilled (MOD-51); a type with plain declared fields gets the generated form (`NewObjectForm`, `objectCreate` through `core/verbs`; cycle, blocco) | `List` ✓ |
 | PAT-12 | Apri | taps a row or box anywhere on it | its object page or entry sheet | `List`, `Box` ✓ |
-| PAT-13 | Modifica | taps a value (the name too) | it becomes editable in place; leaving saves; toast «Salvato · Annulla». No `/modifica` pages. A choice of up to four states (a yes/no; «—» counts): a tap goes to the next and saves, no drop-down; more than four: held to the drop-down (Q-51 (a)); such a tile's «cos'è» is on its hold (his W-124). **One long press for the whole app** (Q-582 (a), his W-216): one clock of 400 ms, ours (Android's own time, Q-584 (a); the tile's fill runs in the same 400) — a phone's own long press is only silenced; once a hold has acted, the finger's lift does nothing wherever it lands, and a field the hold opened keeps the focus until the lift; a hold that opens several things (a brand with its bin; a format: grams, price, bin) only shows them — nothing in their frame takes the focus until the finger has lifted and tapped the name (Q-583 (a)) | `useHold` ✓ (`hold.ts`; `useHoldAway` the same press with a key), `InPlace` ✓, `FactRow` `ChoiceHold` `cycles` ✓, a fact's tile `.k-editable` (the corner, a tap, its edge) ✓ (Q-391 (B)), a pack's price its own such tile beside its size (`VariantChip` `edit.own`) ✓ (Q-437 (a)), an entry's note a key of `ActionRow` (`note`) ✓ (Q-392 (a)), a night's bed and wake each tapped on its box to the rail's `ClockPicker` (`ChartHead` `parts`, `setEntryEnd`) ✓ (Q-387 (a)) |
+| PAT-13 | Modifica | holds a value (the name too): a finger, the mouse's left button, 400 ms; a right click; Enter on it | it is typed where it stands; leaving or Enter saves, Esc puts it back; toast «Salvato · Annulla». No `/modifica` pages. **Nothing moves** (W-251, the user's 22 Dec: «dovrebbero essere in place e non spostare la cosa da modificare»): the field takes the text's own box, type and alignment, over the text, and no piece of the box moves, on opening, typing, saving or refusing; a longer text scrolls inside. In a tile of several parts the part under the finger is typed (a ring's arc its limit; a micro's bar that micro). WHEN it is tapped THEN the tile does what it says; only a tile whose tap says nothing opens the field too (a line's grams, a price, a fact's number, the dock's count, a night's hours). WHEN he leaves it or presses Enter THEN the new value is drawn at once; a refusal puts the old one back and says why in the toast. WHEN a marca, a ricetta or a confezione is being typed THEN the row's «+» is its bin, in the same box. WHEN what is held is a sum (a pasto, the day) or a value seen after a prep THEN it says so: a micro in its tile's head line, a macro in the toast. A choice of up to four states (a yes/no; «—» counts): a tap goes to the next and saves, no drop-down; more than four, or held: the row itself becomes the choices, at the row's own height, each one's words on one line that rolls (Q-653 (a)); a line's marca opens its two rows under the line (Q-409 (c), Q-652 (a)). **One long press for the whole app** (Q-582 (a), his W-216): one clock of 400 ms, ours (Android's own time, Q-584 (a); the tile's fill runs in the same 400) — a phone's own long press is only silenced; once a hold has acted, the finger's lift does nothing wherever it lands, and the field it opened keeps the focus until the lift | `useValueEdit` ✓ (`value-edit.tsx`, the one engine; its place `value-place.ts`; a choice shown at once `useChosen`, `chosen.ts`), `useHold` ✓ (`hold.ts`; `useHoldAway` the same press with a key), `MeasureNumber` ✓ (a number, on the engine), `FactRow` `ChoiceHold` `cycles` ✓, a fact's tile `.k-editable` (the corner, a tap, its edge) ✓ (Q-391 (B)), a pack's price its own such tile beside its size (`VariantChip` `edit.own`) ✓ (Q-437 (a)), an entry's note a key of `ActionRow` (`note`) ✓ (Q-392 (a)), a night's bed and wake (`ChartHead` `parts`, `setEntryEnd`) ✓ (Q-387 (a)); `InPlace` only on the old object page. Checked in the gallery: `e2e/edit.spec.ts`, 0,75 px, no baseline |
 | PAT-14 | Salva | is composing (meal, set, new object) | one sticky primary at the bottom; «Annulla» beside it | `Composer` ✓, `ObjectForm` ✓ |
 | PAT-15 | Fatto / Salta | taps the pill on a planned row | status changes, time = now (MOD-13), toast with Annulla | the rail's ring ✓ (`railKey`; an entry the Piano proposes too, Q-439 (a)) |
 | PAT-16 | Parti da… | opens «Altro» on an object whose type's form can start from one | a new object based on it, its form prefilled (`nuovo?da=<id>`) | `ObjectActions` ✓ |
@@ -112,15 +112,14 @@ A screen is only a composition of these pieces (PRD-18).
   Today (22 Dec, change 2026-12-19-read-door and W-238): the door built (`core/read/door.ts` `ask`, `request.ts`, `rows.ts` `entryRows`, `whole.ts`); `ask` asked only by the backlog's reads (`read/measures.ts`, `read/micros.ts`, drawn nowhere until step 8); its rows taken by 12 files of `core` (the old reads, slices 3–5, `readIntakeDays`); of the 22 F reads current pages reach (`node scripts/reads.mjs`), 9 through the door's rows and 13 still hand-made, each with its gap in the change's floors table (Q-606 (a), Q-607 (a), Q-602 (a), Q-612). Not read yet, each in `door.ts`' head: a meal left out of the plan, yes / no fields and a choice field as a measure in `ask`, relation tags.
 - PAT-13, since 25 Nov (his §311, 25 Nov: «si deve poter cambiare qualsiasi tile che apporta un
   dato», «come per i titoli»): every tile that shows a stored value of the object is edited
-  where it is, on a tap, as the name — the tile becomes the kit `Field`, leaving saves, toast
-  «Salvato · Annulla». A learnt or computed tile edits the value it comes from (a «Di solito»
+  where it is, as the name (the row above: one gesture, one engine, W-251). A learnt or computed tile edits the value it comes from (a «Di solito»
   tile sets his own quantity, PAT-107), else it is no door to edit.
 
 ## 3. Object page and entry
 - **PAT-30** One piece per type at three levels (his «ap yc», 15 Nov; his «riusare le schede che si
   usano in oggi»): 0 the row = the `Box` closed (icon · name · one value · score chip), in every
   list, search, «Usato in», a meal's ingredients, Brands, Pantry; 1 the same Box open in place, its
-  doors one at a time, a value edited by a tap (PAT-13); 2 the page = the same open Box alone, plus
+  doors one at a time, a value edited where it stands (PAT-13); 2 the page = the same open Box alone, plus
   «Altro» (PAT-23). A saved meal in Library and a meal on the day are one Box: the day adds
   quanto, quando and the state (PAT-31, VIS-22). A type has one renderer and one editor; a second
   fails the guard (PAT-90). An ingredient's label values sit behind the door «Etichetta», closed at first.
@@ -405,7 +404,7 @@ A screen is only a composition of these pieces (PRD-18).
   drawing says what it is; the name is said to a screen reader); the water is two chips, 250 and
   500 ml (his two glasses); one tap logs, the toast says it with «Annulla». A chip with a count
   (the steps) has two targets, never a timed gesture (W-123): the count, tapped, is a field where
-  it is (PAT-13; no reading yet: «–»), the step beside it adds.
+  it is (PAT-13; no reading yet: «–»), the step beside it adds; held, the count is typed too (W-251).
   **A chip leaves when its thing is done for the day**: an intake taken as many times as
   he usually takes it in a day (MOD-51's standard: the median of the days he took it, from 3
   days up, else once), the water once the day's need is drunk; the steps stay — a count is
@@ -500,7 +499,11 @@ A screen is only a composition of these pieces (PRD-18).
 ## 7. States and feedback
 - **PAT-70** Empty: the type's glyph, what is missing, one action to fill it. Never a
   placeholder page. Kit ✓ `EmptyState` (3 styles to replace).
-- **PAT-71** Loading: skeleton of the level that comes; a waiting button is busy. Kit `k-skel` ✓.
+- **PAT-71** Loading: skeleton of the level that comes; a waiting button is busy. WHEN a thing opens
+  THEN what the page already holds is drawn at once and each piece still read waits in its own place at
+  its own height, so nothing under it moves when it comes (W-251); a piece as high as its width has that
+  height in the server's page or before its first paint, never a fallback's. Kit `k-skel` ✓, `MicroSky`
+  `waiting` ✓, `PrepTilesWaiting` ✓, `GroundSlot` ✓, `useWidth` ✓ (`width.ts`), the rings' `--cell` ✓.
 - **PAT-72** Error saving: banner with «Riprova», what was typed stays. Kit ✓ `Banner`.
 - **PAT-73** Confirm only what cannot be undone: a sheet asking in words, «Annulla» + the
   destructive verb. Never `window.confirm`. Kit ✓ `Confirm`.

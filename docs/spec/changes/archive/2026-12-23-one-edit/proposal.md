@@ -1,6 +1,8 @@
 # Change 2026-12-23-one-edit — one way to edit, one way to open (W-251)
 
-**Status:** built on branch `w251-edit`, not merged: the user tries it on 23 Dec, his word closes it.
+**Status:** closed 23 Dec (branch `w251-finish`). Decided by the user: a hold edits everywhere, a tap goes on editing
+grams, prices, facts, the dock's count and the night's hours; Q-652 (a), a line's marca keeps its two rows below;
+Q-653 (a), the words under gruppo and movimento on one line that rolls.
 **Zoom:** Z2 (PAT-13 Modifica, PAT-71 Loading) and Z3 (the kit's fields). No type, field or number of
 the model changes; no migration. **ORCA cells:** the action «modifica», on every attribute that has it.
 **Premises checked:** the 43 editable fields counted from the code (23 stood still, 15 moved or added
@@ -47,9 +49,9 @@ click on it said «cos'è»; only the digits, 19 by 16 px, typed. On a pasto and
   tiles; it opens in the row's own height, or by the rows under a line (Q-409 (c)). A hold opens it too.
   **A fact's choices, 23 Dec** (branch `w251-choices`): the row of choices with words was 19 px higher than
   the values' row; each choice's «cos'è» is now on one line and rolls (VIS-10), and nothing moves. This
-  changes Q-507 (C)'s «in two lines», not yet seen by the user. Undo: revert its commit.
+  changes Q-507 (C)'s «in two lines» (Q-653 (a)). Undo: revert its commit.
   **A line's marca is not changed:** the line touched stays where it is, what is under it moves 64 px (28 px of
-  marche, 28 of preps, the gaps). Drawn at 0 px, one of its nine tiles is whole in view: a question.
+  marche, 28 of preps, the gaps). Drawn at 0 px, one of its nine tiles is whole in view: kept (Q-652 (a)).
 - The gym's head and chips, the preps: their hold is a verb, not a value.
 - The clock on a tap (rail, night, drink) stays: a hold types the hour where it is. In the compact rail
   the hour is written sideways: there a hold opens the clock.
