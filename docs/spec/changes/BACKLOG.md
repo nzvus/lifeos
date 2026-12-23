@@ -131,19 +131,17 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
   **Left:** send-changed’s 7b now: the medians of the 1.140 timings in the export of 22 Dec, into the floors’ rows; Neon’s share of the month read once by the user; then each step of the local app measures its rows again with `scripts/floors/run.mjs`. **Measured 22 Dec (W-185):** 159 of 159 rows, 1 at the bound, 1 his choice, 157 open, the next cut in each row; on this PC with no network, so not yet Neon’s ms. From W-184: a session’s cost is fleet’s P-080.
 
 - **W-250** *(22 Dec, from the floors' run, not his words; session 5 «Velocità e telefono»; joins W-183, W-185, DT-63)* What the measuring found, no fix built.
-  **Left:** `recomputeTargets` deleted with its rows (`floors.py --sync`, `condense.py --save`); the core verb `recomputeWeekTargets` is then only the tests'. finishGym 563 KB and removeGym 522 KB: the score apart from the add's piece (`day-page.tsx`, after A2). An export goes out uncompressed: cause not found. Two tests that fail by luck, both on a read with no order: `entries.db.test.ts` (let `undoLoop` run on until each loss is taken) and `equal-q609.db.test.ts:355`. The deletion is ready as `~/.cache/w250/recompute.patch`; then that folder, a copy of the data, goes.
+  **Left:** finishGym 563 KB and removeGym 522 KB: the score apart from the add's piece (`day-page.tsx`, after A2). An export goes out uncompressed: cause not found. `equal-q609.db.test.ts:355` fails by luck: 0 of 24 runs on 23 Dec, cause not found, the next failure's log kept. Read in the code, not run: `acrossBrands` sorts by start only, so a use with no start goes last (42 lines on the export). Then `~/.cache/w250`, a copy of the data, goes. Done 23 Dec (#656): `recomputeTargets` deleted, no caller in the repo; `undoLoop` runs until each loss came up, at most 600 (undo: revert 70c6ef1c, f37da35c).
 
 - **W-252** *(23 Dec, seen while mending W-246, not the user's words; joins W-201, session 1)* On a copy of the data 4 parts of live recipes name as «preferred» a marca (2) or a confezione (2) that is deleted: older merges left them.
-  **Left:** which four, read on the newest export, and what each line shows today; if it is wrong, a script the user runs (their data).
+  **Read 23 Dec** (`LIFEOS/review/2026-12-22/w252.md`): the 4 are 2 lines of 2 archived meals, nothing wrong shows. The fault is in the code: on a line whose stored marca is gone, picking a marca and setting the stati are refused, nothing is saved; 5 lines on the export, 1 in a live meal. Run on a copy: refused, then accepted with the gone marca off.
+  **Left:** `setRecipeFoodBrand` (`core/food/recipes.ts` 507) and `setRecipeFoodPreps` (`core/food/preset.ts` 39) find the line as the reader shows it, a marca no longer offered counting as none; a test seen to fail. No script on the data.
 
 - **W-243** *(22 Dec, from the reframe, not the user's words)* The house in order, docs and guards only.
   **Left:** (1) seven change folders archived, their deltas merged into the spec: `add`, `day-card`, `macro-rings` (VIS-50 still says «four thin macro bars»), `one-collection`, `food-data`, `gym`, `edit-engine`; `send-changed` after W-183's medians; (2) `scripts/hooks/guard.py` START and PUSH: an option is read one way only, a trial of 3.000 options under 3 s (the inbox, 22 Dec); (3) `docs/spec` without «genitori» and «figli» once B1 is merged; (4) the 32 unmerged branches that are no archive looked at one by one: merged by other means, or kept as `archive/`; (6) done 23 Dec (Q-655 (a)). (5) done 23 Dec: one change a lane, three lanes at most. The push guard's vitest took 8 GB at once: capped by the free memory, done 22 Dec.
 
 - **W-244** *(22 Dec, seen while proving B1, not the user's words)* A pasto whose last ingredient is swiped out leaves the Elenco: once «Annulla» is gone it is live and out of reach.
   **Left:** it stays in the Elenco, shown empty, with its bin; first seen on main for a food's line too.
-
-- **W-255** *(23 Dec, seen while mending W-245, not the user's words; joins W-245)* `readFoodChoices` (`core/food/catalog.ts`): a food's last and recent quantity are ordered by day and start only, so two lines at one time can swap them.
-  **Left:** the cases counted on the export first; then a last fixed column. With it, W-245's shuffled equality run on the A1 branch (265 → 430 of 430 expected; needs `day-load.ts`, only there).
 
 - **W-246** *(22 Dec, seen while drawing C1, not the user's words)* One pasto, two kcal: the Elenco's row and its sort sum the labels' kcal, the open box counts them from the macros (465 against 487 for one, 516 against 515 for another).
   **Left:** one formula for both, chosen by what a label's kcal is worth against its macros (FD, the sources first); every pasto of the export compared before and after.
@@ -325,6 +323,9 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 
 
 ## Done
+
+- **W-255** (to Done 23 Dec) *(23 Dec, seen while mending W-245, not the user's words; joins W-245)* `readFoodChoices` (`core/food/catalog.ts`): a food's last and recent quantity are ordered by day and start only, so two lines at one time can swap them.
+  **Built 23 Dec** (#655, f6abdd1f): on the export 6 pairs with different quantities, in 5 foods; 2 foods’ recent quantities could move, no change seen on screen. Ordered by day, start, `created_at`, id, place. Seen: the test fails on the old code; 8 orders on the disk moved 24 answers, now 0 of 8.904. Undo: `git revert f6abdd1f`. W-245’s shuffled equality goes on with A1 (W-237).
 
 - **Q-655** (to Done 23 Dec) *(23 Dec; W-243 (6), fleet P-125 (4). **Rests on:** `.claude/skills/tune-rules/SKILL.md` line 3, «apply only after he agrees»; `CLAUDE.md` 77 to 80, opened 23 Dec: `docs/PROJECT.md` is only in the archive, and no file there is the «old ledger»)* **May the rules of lifeos change on the master’s yes, without yours?** The master says yes to both; it is written here because it moves a yes that is yours.
   - (a) **recommended:** yes for how Claude works; what the app looks or feels like, and your data, stay yours. The two dead names in `CLAUDE.md` go in the same commit.
