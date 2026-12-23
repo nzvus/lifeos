@@ -271,20 +271,15 @@ export async function entryRows<
   db: Db,
   owner: Owner,
   spec: RowSpec<K, L>,
+  /** One statement, on a device that remembers too (`weeks.ts` asks its weeks so). */
+  alone = false,
 ): Promise<{ entries: Narrow<K, L>[]; settings: Omit<Rows, "entries"> | null }> {
-  if (remembers(db)) {
+  if (!alone && remembers(db)) {
     const all = spec.columns ?? (OWN_COLUMNS as readonly K[]);
-    const entries = await byWeeks(db, owner, spec, all, (one) => askRows(db, owner, one));
+    const ask = (one: RowSpec<K, L>) => entryRows(db, owner, one, true);
+    const entries = await byWeeks(db, owner, spec, all, ask);
     if (entries) return { entries, settings: null };
   }
-  return askRows(db, owner, spec);
-}
-
-async function askRows<K extends keyof AskedRow, L extends keyof LineRow>(
-  db: Db,
-  owner: Owner,
-  spec: RowSpec<K, L>,
-): Promise<{ entries: Narrow<K, L>[]; settings: Omit<Rows, "entries"> | null }> {
   const numbers = (field: unknown, num: unknown) =>
     sql`coalesce(jsonb_object_agg(${field}, ${num}::text), '{}'::jsonb)`;
   const none = sql`'{}'::jsonb`;
