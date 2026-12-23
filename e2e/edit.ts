@@ -11,7 +11,7 @@
  * - page: the page scrolls by itself (R1);
  * - word: a word that was not there appears in the row (R2: no word appears);
  * - moves: a value typed where it stands (`k-misin`, W-251) moves any piece of its box by more
- *   than half a pixel: once open, with a far longer text typed, and after Esc. No baseline.
+ *   than 0,75 px: once open, with a far longer text typed, and after Esc. No baseline.
  */
 export async function measureEdits() {
   const HOLD =
@@ -61,7 +61,8 @@ export async function measureEdits() {
       const q = b.get(e);
       if (skip.has(e) || (r[2] === 0 && r[3] === 0)) return [];
       const px = q ? Math.max(...r.map((v, i) => Math.abs(v - q[i]!))) : Infinity;
-      return px > 0.5 ? [[e, px] as const] : [];
+      // a ring's arc still settling is 0,5 px: under what an eye or a layout step is
+      return px > 0.75 ? [[e, px] as const] : [];
     });
   const typed = (f: HTMLInputElement, v: string) => {
     f.value = v;

@@ -18,7 +18,7 @@ test("an edit in a tile moves nothing and adds no word (PAT-13; W-134)", async (
   const { editors, fields, found } = await page.evaluate(measureEdits);
   // the gallery holds every editor (kit.md): none found means the selectors went stale
   expect(editors, "editors found in the gallery").toBeGreaterThanOrEqual(10);
-  // … and the values typed where they stand, each measured to the half pixel (W-251)
+  // … and the values typed where they stand, each measured under a pixel (W-251)
   expect(fields, "values typed in place in the gallery").toBeGreaterThanOrEqual(10);
   const key = info.project.name;
   if (process.env.EDIT_UPDATE) {

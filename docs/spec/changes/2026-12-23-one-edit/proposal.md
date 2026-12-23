@@ -46,4 +46,7 @@ click on it said «cos'è»; only the digits, 19 by 16 px, typed. On a pasto and
 - Choices (a food's group, an exercise's pattern, a line's marca, the note): what is picked needs a row of
   tiles; it opens in the row's own height, or by one row under a line (Q-409 (c)). A hold opens it too.
 - The gym's head and chips, the preps: their hold is a verb, not a value.
-- The clock on a tap (rail, night, drink) stays: a hold types the hour where it is.
+- The clock on a tap (rail, night, drink) stays: a hold types the hour where it is. In the compact rail
+  the hour is written sideways: there a hold opens the clock.
+- In a row scrolled sideways the bin is drawn beside the tile being typed, over its neighbour: the «+» is
+  out of sight there.

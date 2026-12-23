@@ -6358,9 +6358,10 @@ html {
 :is(.k-mcell, .k-ring-sq).editable {
   box-shadow: inset 0 0 0 2px var(--fam, var(--ink));
 }
-/* a marca's, a ricetta's, a confezione's tile typed over its name: the same edge */
-.k-variant:has(+ .k-misin, + .k-variantprice + .k-misin) {
-  outline: 2px solid var(--kin, var(--ink));
+/* a marca's, a ricetta's, a confezione's tile typed over its name, a step's tile: the same edge */
+.k-variant:has(+ .k-misin, + .k-variantprice + .k-misin),
+.k-stepnum:has(+ .k-misin) {
+  outline: 2px solid var(--kin, var(--fam, var(--ink)));
   outline-offset: -2px;
 }
 /* A tile at rest says what a touch does (PAT-13; Q-462 (A) «Angoli», his «yc» 11 Dec; his W-149:
@@ -8407,6 +8408,10 @@ body > .k-page {
 .k-kinrow > .k-kinadd.k-binkey {
   z-index: 5;
   color: var(--tomato);
+}
+/* brought over another tile, it hides what is under it */
+.k-kinrow > .k-kinadd.k-binkey[style] {
+  background: color-mix(in srgb, var(--tomato) 12%, var(--sheet));
 }
 .k-kinrow > .k-kinadd.k-binkey .k-glyph {
   color: var(--tomato);
