@@ -539,7 +539,8 @@ A screen is only a composition of these pieces (PRD-18).
   the gym's redo).
 
 ## 9. The checks (each fails a PR; their baselines of 6 Nov may only shrink)
-- **PAT-90** Lint (`eslint/fitness.mjs`) fails a screen (`app/`, `features/`) with
+- **PAT-90** A page or feature writes no class, style, colour or size: it names kit pieces (`Page`, `Section`,
+  `Group`, `Say`, `Key`, `Choices`, …; `scripts/wall.mjs`, in lint, its baseline only shrinks). Lint (`eslint/fitness.mjs`) fails a screen (`app/`, `features/`) with
   `<input type="search">`, a raw `<form>`, `window.confirm`, a hand-made toast, an `<svg>`,
   inline `style`, or a comparison with a type key (`kind === "meal"`, `catalog === "food"`);
   the last also anywhere in `core/` outside `core/{food,training,money,engines,kinds}`. The
