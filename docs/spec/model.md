@@ -92,10 +92,13 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
   parent?, links[], source, confidence, note`. Status: planned · done · skipped.
   [concepts §3, PROD-07, PROD-09] — Today: `entries`, `entry_values`, `entry_lines`, `entry_links`.
 - **MOD-11** An entry's values are what happened; only he edits them. A line keeps a snapshot of the
-  catalog values it used; a later catalog change never rewrites it, it offers ↺. [ADR-0007,
-  n02] — Today: snapshot yes; ↺ (update to current values) not built in v2.
-- **MOD-12** **Source and confidence** on every value: typed 1 · weighed 1 · from a label 0.9 ·
-  estimate 0.6 · assumed (auto mode, defaults) 0.3. Assumed values are marked, never enter a
+  catalog values it used; a later catalog change never rewrites it, it offers ↺.
+  A row a device wrote is written again by its device until the day is closed; what the user says
+  on it or beside it is theirs (BD-40, BD-44). [ADR-0007, n02] — Today: snapshot yes; ↺ (update to
+  current values) not built in v2.
+- **MOD-12** **Source and confidence** on every value: typed 1 · weighed 1 · counted by a
+  device 1 (measured, as a weigh-in: under 1 is an estimate; `DEVICE_CONFIDENCE`) · from a label
+  0.9 · estimate 0.6 · assumed (auto mode, defaults) 0.3. Assumed values are marked, never enter a
   trend or a judgement until confirmed. [PRD-22, c09]
 - **MOD-13** «Fatto» on a planned entry sets its time to now unless he changes it. [n02, capture §2]
 - **MOD-15** **The time decides the state**: after now (beyond the slack) an entry is planned, at
@@ -290,8 +293,8 @@ step 8 removes it; the model from then on is MOD-68.
 - **MOD-54** **Energy**: expenditure learnt from intake and weight (calibrated, automatic,
   reversible); steps and sessions are inputs with their confidence, not separate models.
   Steps: readings of the phone's count, each typed at its hour, the last one the day's total
-  (BD-40); a native shell reading Health Connect is a future change with its ADR, after phase 4
-  (BODY-32). [n10, c06, c07, BODY-30; Q-84 (a), 29 Nov]
+  (BD-40), or the band's day (BD-44), whose calories are not taken: E is learnt from food and
+  weight. [n10, c06, c07, BODY-30; Q-84 (a), 29 Nov]
 - **MOD-56** **Motore di visualizzazione**: every number drawn in the app is a *measure* (registry) ×
   a *frame* (own · day · session · period, chosen by the place; «session» = the span of any
   activity) × a *level* (0 · 1 · 2); the engine reads the data, its references (target, band,
