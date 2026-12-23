@@ -5152,8 +5152,10 @@ body:has(> .k-shell > .k-nav):has(.k-pagefoot, .k-formfoot) .k-toastbar {
    that half's edge 2 px inside and no other ring (the chip's focus outline goes) */
 .k-dockchip.count > .k-misnum {
   align-self: stretch;
-  margin-inline-end: -8px;
-  padding-inline-end: 8px;
+  /* 4 px before the first digit too, taken from the gap: the typed edge never crosses it */
+  min-width: calc(6ch + 4px);
+  margin-inline: -4px -8px;
+  padding-inline: 4px 8px;
 }
 .k-dockchip.count > .k-misnum::before {
   content: "";
@@ -7855,8 +7857,10 @@ button.k-kname::after {
 .k-kinrow.variants > .k-variantprice.on {
   color: var(--ink);
 }
-/* the corner top right, as on every fact's tile (a chip's own `::before` starts at its left) */
+/* the corner top right, as on every fact's tile (a chip's own `::before` starts at its left, and
+   8 px over a tile 28 high: only a speck of the corner was in it) */
 .k-kinrow.variants > .k-variantprice::before {
+  top: 0;
   left: auto;
 }
 /* a barcode's preview (Q-464 (P1), PAT-13; `Preview`): what is not written yet has the
