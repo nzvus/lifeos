@@ -214,8 +214,8 @@ export function foodPreps(c: FoodChoice, j: MealRefs): Preps | null {
     const v = judged(after, j)?.value;
     if (v != null) scoreOf[k] = v;
   }
-  const voto = judged(base, j)?.value;
-  return { ...said, scoreOf, ...(voto != null ? { voto } : {}) };
+  const own = judged(base, j)?.value;
+  return { ...said, scoreOf, ...(own != null ? { voto: own } : {}) };
 }
 
 /**
