@@ -9,9 +9,9 @@
  * its own but for a caller that hands none.
  */
 import type { Rack } from "@lifeos/core/engines/training";
-import { energyStrip, F } from "@lifeos/kit";
+import { F } from "@lifeos/kit";
 import type { Db } from "@lifeos/core/db/db";
-import { kept } from "@lifeos/core/db/kept";
+import { kept, remembers } from "@lifeos/core/db/kept";
 import { DOCK_STEPS, DOCK_WATER } from "@lifeos/core/account/dock-row";
 import { addDays, localParts, logicalDay, type IsoDate } from "@lifeos/core/engines/time";
 import { readRecipeChoices } from "@lifeos/core/food/catalog";
@@ -58,7 +58,13 @@ import { MODE_WORDS } from "@/features/movement-words";
 import type { AddThing } from "@/features/add/things-view";
 import { foodScore } from "@/features/day/score";
 import { readExerciseJudged } from "@/features/training/session-score";
-import { dishBox, estimatesOf, linesData, type MealRefs } from "./elenco/meal-box";
+import {
+  dishScore,
+  dishStrip,
+  estimatesOf,
+  linesStrip,
+  type MealRefs,
+} from "./elenco/meal-box";
 
 /** The clock row as `readClock` answers it. */
 export type Known = Awaited<ReturnType<typeof readClock>>;
@@ -321,7 +327,11 @@ async function readFoodEntries(
   choices: readonly FoodChoice[],
   j: MealRefs | undefined,
 ) {
-  const recipes = await readRecipeChoices(db, owner, today, choices);
+  // a device gives another day the very same ones: their faces are held by them
+  const read = () => readRecipeChoices(db, owner, today, choices);
+  const recipes = remembers(db)
+    ? await kept(db, owner, "addRecipes", { today, choices }, read)
+    : await read();
   const foods = choices.filter((c) => c.foodId && c.key === c.foodId);
   const by = new Map(choices.map((c) => [c.key, c]));
   // a dish's row, then each other way of it
@@ -398,37 +408,71 @@ function eaten(
   };
 }
 
+/**
+ * A row less its voto, by the choice it is of: the same whatever the day's targets, so another day
+ * only judges it (W-237 A1). Held on `kept`'s own ground (P3): a choice is an input of the pieces
+ * it is in, not changed after one took it.
+ */
+const faces = new WeakMap<
+  FoodChoice | RecipeChoice,
+  { own: readonly FoodChoice[]; judged: boolean; row: FoodRow }
+>();
+function faceOf(
+  c: FoodChoice | RecipeChoice,
+  /** The choices it looks up beside itself. */
+  own: readonly FoodChoice[],
+  judged: boolean,
+  make: () => FoodRow,
+): FoodRow {
+  const had = faces.get(c);
+  if (
+    had &&
+    had.judged === judged &&
+    had.own.length === own.length &&
+    had.own.every((x, i) => x === own[i])
+  )
+    return had.row;
+  const row = make();
+  faces.set(c, { own, judged, row });
+  return row;
+}
+/** The face with its voto. */
+function withVoto(
+  [key, { entry, ...rest }]: FoodRow,
+  score: AddThing["entry"]["score"] | undefined,
+): FoodRow {
+  if (!score) return [key, { entry, ...rest }];
+  const { strip, ...said } = entry;
+  return [key, { entry: { ...said, score, ...(strip ? { strip } : {}) }, ...rest }];
+}
+
 /** A food's row: the Library's score per 100 kcal and its strip per 100 g eaten (Q-291 (a)). */
 function foodRow(c: FoodChoice, j: MealRefs | undefined): FoodRow {
+  const face = faceOf(c, [], !!j, () => foodFace(c, !!j));
+  if (!j) return face;
+  const est = estimatesOf(c, j);
+  return withVoto(
+    face,
+    foodScore(
+      weighed(c),
+      est,
+      j.targets,
+      j.micros,
+      est?.["group"],
+      j.weights,
+      j.valueRef,
+    ),
+  );
+}
+
+function foodFace(c: FoodChoice, judged: boolean): FoodRow {
   const usual = usualQty(c);
-  const est = j && estimatesOf(c, j);
-  const score = j
-    ? foodScore(
-        weighed(c),
-        est,
-        j.targets,
-        j.micros,
-        est?.["group"],
-        j.weights,
-        j.valueRef,
-      )
-    : undefined;
   // shut, the Library's strip per 100 g eaten (library-data `judge`: its label's values, no share)
-  const strip = (() => {
-    if (!j || c.intake) return undefined;
-    const own = { ...c };
-    delete own.edible;
-    const s = energyStrip(
-      linesData(
-        [{ key: c.key, quantity: "100" }],
-        new Map([[c.key, own]]),
-        j,
-        undefined,
-        true,
-      ),
-    );
-    return s.length > 0 ? s : undefined;
-  })();
+  const { edible: _edible, ...own } = c;
+  const strip =
+    judged && !c.intake
+      ? linesStrip([{ key: c.key, quantity: "100" }], new Map([[c.key, own]]))
+      : [];
   const tap = c.intake ? null : eaten(c.foodId!, c.name, [c], []);
   return [
     "item:" + c.foodId,
@@ -444,8 +488,7 @@ function foodRow(c: FoodChoice, j: MealRefs | undefined): FoodRow {
             : usual
               ? { value: F.num(usual.value, c.unit) }
               : {}),
-        ...(score ? { score } : {}),
-        ...(strip ? { strip } : {}),
+        ...(strip.length > 0 ? { strip } : {}),
       },
       ...(tap ? { voce: tap.voce } : {}),
     },
@@ -459,10 +502,16 @@ function mealRow(
   own: readonly FoodChoice[],
   j: MealRefs | undefined,
 ): FoodRow {
-  const box = j ? dishBox(r, new Map(own.map((c) => [c.key, c])), j) : undefined;
-  const score = box?.score;
-  // shut, the meal's strip as its MealBox draws it
-  const strip = box ? energyStrip(box.data) : [];
+  const by = new Map(own.map((c) => [c.key, c]));
+  const face = faceOf(r, own, !!j, () => mealFace(r, own, j ? dishStrip(r, by) : []));
+  return j ? withVoto(face, dishScore(r, by, j)) : face;
+}
+
+function mealFace(
+  r: RecipeChoice,
+  own: readonly FoodChoice[],
+  strip: ReturnType<typeof dishStrip>,
+): FoodRow {
   const usual = usualWay(r);
   // the voce is named as the day will: the row it is of
   const title = usual.recipeId === r.recipeId ? r.name : usual.name;
@@ -475,7 +524,6 @@ function mealRow(
         of: { kind: "meal" },
         title: r.name,
         value: tap?.value ?? "× 1",
-        ...(score ? { score } : {}),
         ...(strip.length > 0 ? { strip } : {}),
       },
       ...(tap ? { voce: tap.voce } : {}),
