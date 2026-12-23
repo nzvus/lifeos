@@ -5,12 +5,12 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **36** · screen components outside the kit: **118** · kit pieces: **132**
+- routes: **36** · screen components outside the kit: **118** · kit pieces: **133**
 - components that take input (a form, a field): **24**
 - components where a quantity, a time or a date is typed: **13**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **10**
 - components with an inline `style`: **0**
-- kit pieces no screen uses: **27** · components no route reaches: **1**
+- kit pieces no screen uses: **28** · components no route reaches: **1**
 
 ## 1. Where a quantity, a time or a date is typed
 One row per component. The target is one way to type each of them (VIS-86, PAT-13, PAT-61).
@@ -186,7 +186,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Preview` | 2 | app/(app)/kit/barcode-sample.tsx, features/library/boxes.tsx |
 | `RangeNav` | 2 | app/(app)/[area]/andamento/[tracker]/page.tsx, app/(app)/oggi/andamento/page.tsx |
 | `RollText` | 2 | app/(app)/layout.tsx, app/(trial)/layout.tsx |
-| `Sheet` | 2 | features/library/PantryActions.tsx, features/training/FinishSheet.tsx |
 | `SmallFacts` | 2 | app/(app)/kit/day-card-sample.tsx, app/(app)/kit/packs-sample.tsx |
 | `ThingBox` | 2 | app/(app)/kit/rename-sample.tsx, features/band/BandBox.tsx |
 | `Unknown` | 2 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx |
@@ -220,7 +219,8 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Progress` | 1 | app/(app)/kit/progress-sample.tsx |
 | `RingBar` | 1 | app/(app)/kit/day-card-sample.tsx |
 | `Score` | 1 | app/(app)/kit/pick-sample.tsx |
-| `SheetInline` | 1 | features/training/FinishSheet.tsx |
+| `ScreenAsk` | 1 | features/training/FinishSheet.tsx |
+| `Sheet` | 1 | features/library/PantryActions.tsx |
 | `SidewaysWheel` | 1 | app/(app)/layout.tsx |
 | `Skyline` | 1 | app/(app)/oggi/andamento/come-valutiamo/page.tsx |
 | `Slider` | 1 | features/progress/WeightsForm.tsx |
@@ -250,6 +250,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Recurrence` | 0 | **no screen** (inside the kit only, or unused) |
 | `RowScore` | 0 | **no screen** (inside the kit only, or unused) |
 | `ScoreBars` | 0 | **no screen** (inside the kit only, or unused) |
+| `SheetInline` | 0 | **no screen** (inside the kit only, or unused) |
 | `SleepDial` | 0 | **no screen** (inside the kit only, or unused) |
 | `StackCells` | 0 | **no screen** (inside the kit only, or unused) |
 | `StepEnds` | 0 | **no screen** (inside the kit only, or unused) |
