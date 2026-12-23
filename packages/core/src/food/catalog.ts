@@ -83,6 +83,16 @@ function recentUses(
   });
 }
 
+/**
+ * Purchases newest first; two of a pack on one day: the last written first, the one `formatPrices`
+ * keeps (W-245). The id only settles rows written in one go.
+ */
+const LAST_WRITTEN = [
+  desc(priceObservations.day),
+  desc(priceObservations.createdAt),
+  desc(priceObservations.id),
+];
+
 /** The owner's live foods and products as choices, with their use up to `today`. */
 export async function readFoodChoices(
   db: Db,
@@ -242,7 +252,8 @@ async function readChoicePrices(
         eq(catalogItems.userId, priceObservations.userId),
       ),
     )
-    .where(and(ownedBy(priceObservations, owner), isNull(catalogItems.deletedAt)));
+    .where(and(ownedBy(priceObservations, owner), isNull(catalogItems.deletedAt)))
+    .orderBy(...LAST_WRITTEN);
   if (rows.length === 0) return new Map();
   const formats = new Map(
     rows.flatMap((r) => (r.productId ? [[r.formatId, r.productId] as const] : [])),
@@ -305,7 +316,9 @@ export async function readFoodFormats(
         isNull(catalogItems.deletedAt),
         isNull(catalogItems.archivedAt),
       ),
-    );
+    )
+    // in the order made, as `readPacks` (W-245)
+    .orderBy(asc(catalogItems.createdAt), asc(catalogItems.id));
   if (formats.length === 0) return [];
   const ids = formats.map((f) => f.id);
   const [sizes, obs] = await Promise.all([
@@ -331,7 +344,7 @@ export async function readFoodFormats(
   }));
 }
 
-/** These packs' purchases, as `formatPrices` reads them (core/food/cost). */
+/** These packs' purchases, in the order `formatPrices` reads them (core/food/cost). */
 export const purchasesOf = (db: Db, owner: Owner, ids: readonly string[]) =>
   db
     .select({
@@ -347,7 +360,8 @@ export const purchasesOf = (db: Db, owner: Owner, ids: readonly string[]) =>
         ownedBy(priceObservations, owner),
         inArray(priceObservations.formatId, [...ids]),
       ),
-    );
+    )
+    .orderBy(...LAST_WRITTEN);
 
 export type Pack = {
   id: string;
