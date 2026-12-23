@@ -14,32 +14,6 @@ file when «Needs you» passes 30 (Q-307 (a)).
 
 ## Needs you
 
-- **Q-650** *(23 Dec; W-251 (4). **Rests on:** `LIFEOS/review/2026-12-23/pictures/index.html`, 4 real pages at 360; `archive/2026-12-23-studies/tiles.md` on branch `w251-pictures`: 506 tiles, 7 jobs, 24 looks, one look worn by 6 of the 7 jobs)* **Which rule do the tiles follow?** Colours stay today's: it is a rule of shape, so it holds under the app's new look too.
-  - (a) **recommended:** each job its own shape: to read = flat, to change = sunk, to choose = one joined strip, to do = raised; a thing keeps its rim. Weak side: the biggest change to the eye; a long list of ingredienti turns dark.
-  - (b) one tile for all: the calmest; what a touch does is harder to see than today.
-  - (c) two shapes, answers a touch or only to read: nearly everything ends up raised.
-  **Answer:** «Q-650 a» (or b, c).
-
-- **Q-651** *(23 Dec; W-251 (4), W-180, Q-637 (a). **Rests on:** the same page: one day, one pasto, one session of 20 Dec; 30 drawings read back from the screen add up to the voto within 0,04)* **How does the voto's big drawing show criteria and parts together?** The rows below it stay.
-  - (a) **recommended:** a bar for each part, cut by the criteria as the macro bar is, a hole where that part lost points. Weak side: points the whole pasto lost stay only in the rows; on the day the bars are nearly alike.
-  - (b) today's columns, each cut into its parts: the best on the day; in a pasto some pieces are thinner than a pixel.
-  - (c) squares, criteria across and parts down: nearly empty on the day.
-  **Answer:** «Q-651 a» (or b, c).
-- **Q-652** *(23 Dec; W-251 (2), your Q-409 (c) of 5 Dec, «preferisco sotto». **Rests on:** `LIFEOS/review/2026-12-23/choices/marca-oggi-A-B-360.png`; measured at 360, 320 and 1512: the line itself moves 0 px, what is below it 64)* **Picking the marca of a pasto's line opens two rows under it, so what is below moves: keep it?** It is the one edit left that moves something by your own choice.
-  - (a) **recommended:** keep it: every preparation is in view and the line's voto stays in sight while you try the marche.
-  - (b) the whole line turns into its choices: 0 px, but 1 of 9 is whole in view, and the amount and voto are hidden.
-  - (c) only the name turns into its choices: 0 px, amount and voto stay, 1 of 9 is whole in view, the name goes.
-  **Answer:** «Q-652 a» (or b, c).
-- **Q-653** *(23 Dec; W-251 (2), your Q-507 (C) of 13 Dec, the words in two lines. **Rests on:** `LIFEOS/review/2026-12-23/choices/ba-gruppo-movimento-360.png`, before and after; branch `w251-choices` 8ff95949)* **The words under each gruppo and movimento, in one line that rolls, so that nothing moves?** Two lines push what is below by 19 px.
-  - (a) **recommended:** one line, 0 px; its words are then cut shorter, so most need no roll.
-  - (b) two lines as now, 19 px.
-  **Answer:** «Q-653 a» (or b).
-- **Q-654** *(23 Dec; W-237, A1. **Rests on:** `a1/mend/measure-2.md`: a day asked again 26 ms, a new one about 130, on this laptop; the battery’s cost is not measured)* **On the phone, may the app prepare yesterday and tomorrow while it is idle?** A swipe to them would then cost about what a day already seen costs; days further away stay as they are.
-  - (a) **recommended:** yes, once the S22 is timed. It uses some battery, and a tap landing in the middle may wait for one computation.
-  - (b) only while the phone is charging.
-  - (c) no.
-  **Answer:** «Q-654 a» (or b, c).
-
 ## Ready, in order
 
 Three lanes side by side, one job after the other in each; `REFRAME.md` (22 Dec) says each item's files,
@@ -107,7 +81,8 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
   **Read as (Claude):** (1) the touch is approved, its branch is finished and merged (W-159, W-214); (2) one way to edit: the value where it stands, nothing round it moves; hold = edit, tap = information, a tile in parts edits the part pressed; (3) one way to open: what shows while it loads, no jump, no empty flash; (4) tile styles by category, and the voti cut by criteria and by parts: options first, no build (W-180 cut the bars by parts on 22 Dec: what they still miss is asked on a picture).
   **Built 23 Dec, branch `w251-edit` (f74b30c5), not merged:** one engine, a value typed in its own box; hold = edit everywhere, with a mouse too; a tap still edits where it says nothing else. 22 of 43 fields measured at 360, 320 and 1512: 18 values at 0 px (before, 8), a note 0, 3 choices still open their row (19, 19, 64 px): two at 0 on `w251-choices`, not in the try (Q-652, Q-653). `edit.spec.ts` fails now and then on «misure» (`k-seg`, 1 px), cause not found. The micros: only the digits, 19 by 16 px, opened the field; now the bar or its whole line does. A marca lights in 59 ms, its answer ends at 962. Openings: 191–590 px of jump → 0–12. Overrides PAT-13 R6, Q-463 (M1), Q-583 (a). Pictures: `LIFEOS/review/2026-12-23/edit/ba-*.png`.
   **Its check, 23 Dec** (branch `w251-gallery-check`, a9b710ac, on `w251-edit`, not merged): `e2e/edit.ts` failed now and then because it read a box in the slow tail of `.k-seg`’s 500 ms move after a save; now it waits for the box’s own moves to end. Same load: 2 of 11 failed before, 0 of 29 now; a real shove of 2 px still caught. Open: read right after the page loads, «misure» can still change height by 6 to 12 px (1 of 6), cause not looked for. No CI run yet.
-  **Left:** the user's word on the try (`LIFEOS/review/2026-12-23/try/try.sh`, `pc` for the mouse); then the other 21 fields measured, the spec's pages, the gallery, the merge. Strict «tap = information only» would change the grams, the prices, the facts, the dock's count, the night's hours: asked on the try. Seen beside it: an entry moved to a folded part of the day vanishes in it; `loading.tsx` has one shape for every page; in Oggi's compact view an hour opens the clock; a marca's pick reads the whole catalogue. (4) drawn 23 Dec, its two questions stand in «Needs you».
+  **The user, 23 Dec about 07:30, through fleet’s master:** «Per tutto il resto your call»; so (yc): it is finished and merged; a tap goes on editing grams, prices, facts, the dock’s count and the night’s hours, a hold edits everywhere. **Not touched by the user yet:** they tried the one before (22 Dec) and liked it, not this one. Undo: `git revert` of its merge.
+  **Left:** branch `w251-finish`: the other 21 fields measured, the spec’s pages, the gallery, the merge; then the user’s touch. Q-651’s bars after it. Seen beside it: an entry moved to a folded part of the day vanishes in it; `loading.tsx` has one shape for every page; in Oggi's compact view an hour opens the clock; a marca's pick reads the whole catalogue.
 
 - **W-214** *(his 17 Dec evening, chat, on the run's report and Q-565; dictated, verbatim, whole; session 12 «Revisione di usabilità», a pattern, the whole app — joins W-207 (Q-559), W-208 (Q-565), W-74, W-121, W-127, W-200, rule-02 condense, VIS-70, VIS-90, VIS-110, the path's step 12)* «Non lo so, allora, non lo so perché ha senso che le ricette siano Allora, va anche qui va fatto uno studio di design migliore, cioè quando andremo a rifare il design, perché infatti, quindi, secondo me, prima di lavorare su qualcosa di concreto, dovremmo unificare anche il design, come abbiamo fatto per il backend, perché tipo va pensato anche il limite che abbiamo fatto con con i dotfile, lo studio quello là sui threshold, i range, i compromessi. Anche qui, quando va bene mettere le liste in orizzontale e quando in verticale? Tipo le ricette sono un qualcosa che hanno cose molto lunghe, sia il nome, sia il voto, può essere, sia le quantità. Insomma, dipende da cosa mostro, ma sicuramente non sono come le chip, che sono piccole e possono essere messe una accanto all'altra. Questo mi viene naturale da pensare. Ovviamente possiamo accorpare questo a tantissimi livelli e funzionalità, col tocco, con animazioni coerenti, minimizzazione, espansione, tutto in modo pervasivo. E già in parte viene messo nell'app. Poi, ovviamente, dobbiamo addensare, addensare, addensare l'informazione, la visualizzazione, le funzionalità. Questo sia nei menu dei dotfile, della barra, quindi, ma anche qui, anche nell'app di Lifos.»
   History: BACKLOG_ARCHIVE.md «History of open items», moved 2026-12-21: the dated lines; then, over the size cap: the first readings and what they moved, the four inbox lines, Q-578's ask, job 1's trial build
@@ -161,7 +136,7 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
   **Left:** which four, read on the newest export, and what each line shows today; if it is wrong, a script the user runs (their data).
 
 - **W-243** *(22 Dec, from the reframe, not the user's words)* The house in order, docs and guards only.
-  **Left:** (1) seven change folders archived, their deltas merged into the spec: `add`, `day-card`, `macro-rings` (VIS-50 still says «four thin macro bars»), `one-collection`, `food-data`, `gym`, `edit-engine`; `send-changed` after W-183's medians; (2) `scripts/hooks/guard.py` START and PUSH: an option is read one way only, a trial of 3.000 options under 3 s (the inbox, 22 Dec); (3) `docs/spec` without «genitori» and «figli» once B1 is merged; (4) the 32 unmerged branches that are no archive looked at one by one: merged by other means, or kept as `archive/`; (6) fleet P-125’s rest: `CLAUDE.md` 77 to 80 (the old ledger and PROJECT.md it names are not there) and `tune-rules` «after he agrees» → «after the master’s yes», both held for the user’s own word. (5) done 23 Dec: one change a lane, three lanes at most. The push guard's vitest took 8 GB at once: capped by the free memory, done 22 Dec.
+  **Left:** (1) seven change folders archived, their deltas merged into the spec: `add`, `day-card`, `macro-rings` (VIS-50 still says «four thin macro bars»), `one-collection`, `food-data`, `gym`, `edit-engine`; `send-changed` after W-183's medians; (2) `scripts/hooks/guard.py` START and PUSH: an option is read one way only, a trial of 3.000 options under 3 s (the inbox, 22 Dec); (3) `docs/spec` without «genitori» and «figli» once B1 is merged; (4) the 32 unmerged branches that are no archive looked at one by one: merged by other means, or kept as `archive/`; (6) done 23 Dec (Q-655 (a)). (5) done 23 Dec: one change a lane, three lanes at most. The push guard's vitest took 8 GB at once: capped by the free memory, done 22 Dec.
 
 - **W-244** *(22 Dec, seen while proving B1, not the user's words)* A pasto whose last ingredient is swiped out leaves the Elenco: once «Annulla» is gone it is live and out of reach.
   **Left:** it stays in the Elenco, shown empty, with its bin; first seen on main for a food's line too.
@@ -349,6 +324,40 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 
 
 ## Done
+
+- **Q-655** (to Done 23 Dec) *(23 Dec; W-243 (6), fleet P-125 (4). **Rests on:** `.claude/skills/tune-rules/SKILL.md` line 3, «apply only after he agrees»; `CLAUDE.md` 77 to 80, opened 23 Dec: `docs/PROJECT.md` is only in the archive, and no file there is the «old ledger»)* **May the rules of lifeos change on the master’s yes, without yours?** The master says yes to both; it is written here because it moves a yes that is yours.
+  - (a) **recommended:** yes for how Claude works; what the app looks or feels like, and your data, stay yours. The two dead names in `CLAUDE.md` go in the same commit.
+  - (b) no: each rule change waits for you; only the two dead names go.
+  **Answered 23 Dec:** Q-655 (a), typed by the user in lifeos’s chat. Done the same hour: `tune-rules`, `CLAUDE.md`. Undo: `git revert` of that commit.
+
+- **Q-650** (to Done 23 Dec) *(23 Dec; W-251 (4). **Rests on:** `LIFEOS/review/2026-12-23/pictures/index.html`, 4 real pages at 360; `archive/2026-12-23-studies/tiles.md` on branch `w251-pictures`: 506 tiles, 7 jobs, 24 looks, one look worn by 6 of the 7 jobs)* **Which rule do the tiles follow?** Colours stay today's: it is a rule of shape, so it holds under the app's new look too.
+  - (a) **recommended:** each job its own shape: to read = flat, to change = sunk, to choose = one joined strip, to do = raised; a thing keeps its rim. Weak side: the biggest change to the eye; a long list of ingredienti turns dark.
+  - (b) one tile for all: the calmest; what a touch does is harder to see than today.
+  - (c) two shapes, answers a touch or only to read: nearly everything ends up raised.
+  **Answered 23 Dec:** Q-650 (a) — the user’s «Per tutto il resto your call», 23 Dec about 07:30, told by fleet’s master. Not built now, decided by Claude: (a) says its job by relief (sunk, raised), and the same hour the user called the new looks «troppo blocchettosi» and «plasticosi». The rule by job stays; its drawing comes with the new look (fleet’s research R-17), flat, in tokens. Undo: build it as drawn.
+
+- **Q-651** (to Done 23 Dec) *(23 Dec; W-251 (4), W-180, Q-637 (a). **Rests on:** the same page: one day, one pasto, one session of 20 Dec; 30 drawings read back from the screen add up to the voto within 0,04)* **How does the voto's big drawing show criteria and parts together?** The rows below it stay.
+  - (a) **recommended:** a bar for each part, cut by the criteria as the macro bar is, a hole where that part lost points. Weak side: points the whole pasto lost stay only in the rows; on the day the bars are nearly alike.
+  - (b) today's columns, each cut into its parts: the best on the day; in a pasto some pieces are thinner than a pixel.
+  - (c) squares, criteria across and parts down: nearly empty on the day.
+  **Answered 23 Dec:** Q-651 (a) — the user’s «Per tutto il resto your call», 23 Dec about 07:30, told by fleet’s master. Built first, after W-251’s merge, with no bevel or shine. Undo: `git revert` of that build.
+
+- **Q-652** (to Done 23 Dec) *(23 Dec; W-251 (2), your Q-409 (c) of 5 Dec, «preferisco sotto». **Rests on:** `LIFEOS/review/2026-12-23/choices/marca-oggi-A-B-360.png`; measured at 360, 320 and 1512: the line itself moves 0 px, what is below it 64)* **Picking the marca of a pasto's line opens two rows under it, so what is below moves: keep it?** It is the one edit left that moves something by your own choice.
+  - (a) **recommended:** keep it: every preparation is in view and the line's voto stays in sight while you try the marche.
+  - (b) the whole line turns into its choices: 0 px, but 1 of 9 is whole in view, and the amount and voto are hidden.
+  - (c) only the name turns into its choices: 0 px, amount and voto stay, 1 of 9 is whole in view, the name goes.
+  **Answered 23 Dec:** Q-652 (a) — the user’s «Per tutto il resto your call», 23 Dec about 07:30, told by fleet’s master. Nothing to build. Undo: ask again.
+
+- **Q-653** (to Done 23 Dec) *(23 Dec; W-251 (2), your Q-507 (C) of 13 Dec, the words in two lines. **Rests on:** `LIFEOS/review/2026-12-23/choices/ba-gruppo-movimento-360.png`, before and after; branch `w251-choices` 8ff95949)* **The words under each gruppo and movimento, in one line that rolls, so that nothing moves?** Two lines push what is below by 19 px.
+  - (a) **recommended:** one line, 0 px; its words are then cut shorter, so most need no roll.
+  - (b) two lines as now, 19 px.
+  **Answered 23 Dec:** Q-653 (a) — the user’s «Per tutto il resto your call», 23 Dec about 07:30, told by fleet’s master. Built on `w251-choices`, goes in with W-251. Undo: `git revert` of its commit.
+
+- **Q-654** (to Done 23 Dec) *(23 Dec; W-237, A1. **Rests on:** `a1/mend/measure-2.md`: a day asked again 26 ms, a new one about 130, on this laptop; the battery’s cost is not measured)* **On the phone, may the app prepare yesterday and tomorrow while it is idle?** A swipe to them would then cost about what a day already seen costs; days further away stay as they are.
+  - (a) **recommended:** yes, once the S22 is timed. It uses some battery, and a tap landing in the middle may wait for one computation.
+  - (b) only while the phone is charging.
+  - (c) no.
+  **Answered 23 Dec:** Q-654 (a) — the user’s «Per tutto il resto your call», 23 Dec about 07:30, told by fleet’s master. Only after the S22 is timed. Undo: leave it out.
 
 - **W-245** (to Done 23 Dec) *(22 Dec, from A1's equality test, not the user's words)* The prices of a food are read with no order (`core/food/catalog.ts`): where a pack has two prices on one day (4 of 232 in the export) the price, and the voto with it, can change by chance.
   **Built 23 Dec** (#652, e4a27ac1): the purchases read by day, then `created_at`, then `id`; of two prices on one day the last written counts. Twins mended: `setPackPrice`’s «before», `readFoodFormats`. Seen: the test fails on the old code and passes now. Worked out from the export, not seen in the app: one pack’s price changes. Decided by Claude: the last written wins; undo `git revert e4a27ac1`.

@@ -117,19 +117,6 @@ const day = [
     { ok: some },
   ),
   act(
-    TODAY_PAGE + "recomputeTargets",
-    "the week's targets made again: no caller in the app (/oggi)",
-    () => from(DAY, []),
-    {
-      // a stored week of other numbers: with the same ones nothing would change
-      setup: (c, i) =>
-        c.q(
-          "update decisions set payload = jsonb_set(payload, '{floors}', to_jsonb($1::int)) where kind = 'week_targets' and day = (select max(day) from decisions where kind = 'week_targets') returning 1 as done",
-          [i],
-        ),
-    },
-  ),
-  act(
     TODAY_PAGE + "removeEntry",
     "a pasto of today deleted (/oggi)",
     async (c, i) =>

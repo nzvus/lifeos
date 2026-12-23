@@ -74,10 +74,9 @@ then code quality, then speed — never speed first.
 - **One truth per decision:** a new document removes or archives one; a decision lives in one
   place, cited elsewhere by ID. New root-level docs need his OK.
 - **Nothing unpushed at the end of a session** (parked → `archive/` + branch name).
-- **Exports** live only in `~/Projects/LIFEOS/exports/` (his move of 9 Dec, W-157: the artefacts are off Syncthing); the old
-  ledger only in `docs/archive/` (sources).
+- **Exports** live only in `~/Projects/LIFEOS/exports/` (his move of 9 Dec, W-157: the artefacts are off Syncthing).
 - `retro` at each change's end; `ARCHITECTURE.md` (≤ 150 lines) before design or code;
-  PROJECT/ROADMAP/ADRs only when the task needs them; spec vs code → `audit`.
+  ROADMAP/ADRs only when the task needs them; spec vs code → `audit`.
 
 ## Conventions
 - Git: small commits, imperative mood, the ADR or ID when relevant (`feat(auth): add session
