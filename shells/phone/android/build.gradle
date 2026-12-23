@@ -1,0 +1,49 @@
+// lifeos on the phone: one app, Capacitor's library beside it. Run by `shells/phone/build`.
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:9.4.1' // Capacitor 9.2.1's own
+    }
+}
+
+apply plugin: 'com.android.application'
+
+repositories {
+    google()
+    mavenCentral()
+}
+
+android {
+    namespace = 'dev.lifeos.app'
+    compileSdk = 37
+    defaultConfig {
+        applicationId = 'dev.lifeos.app' // for good: another id is another app
+        minSdk = 35 // the user's phone has 36; from 35 every app runs under the phone's bars
+        targetSdk = 37
+        versionCode = (findProperty('code') ?: '1') as int
+        versionName = findProperty('name') ?: 'dev'
+        manifestPlaceholders = [cleartext: 'false']
+    }
+    buildTypes {
+        release {
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+        debug {
+            manifestPlaceholders = [cleartext: 'true'] // a server on the PC, for the tests
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+    }
+}
+
+dependencies {
+    implementation project(':capacitor-android')
+    implementation 'androidx.appcompat:appcompat:1.8.0'
+}
