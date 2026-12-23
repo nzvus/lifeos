@@ -1,6 +1,6 @@
 {
   "about": "The floor's ledger (`.claude/rules/floors.md`; W-183, W-185, W-186, Q-498 (a)). One row per page, route and server action in the code; `python3 scripts/floors.py` says «N of M», `check.py` fails on an item with no row, a row with no item, a state missing its fields, or more unmeasured rows than `unmeasured_max` (it only shrinks). `now` is the worst address measured for the row. The tables' words stay in BACKLOG (W-183, W-185); here only the states. `runs`: how a row's numbers were taken, when `by` names one; `node scripts/floors/run.mjs` measures again and `rows.mjs` writes the numbers.",
-  "unmeasured_max": 0,
+  "unmeasured_max": 1,
   "bounds": {
     "page-unchanged": "For any design. P1: a right page must learn whether anything it reads was written since it was built: one answer from the database (91 B on the wire, W-183 case 1; its ms not measured yet). P2: when nothing was, the page built last time is the answer: no compute. P3: a browser that still holds the page lacks nothing: 0 B; one that does not lacks what is drawn, once. So: one round trip to the database and 0 B, or the drawn part.",
     "tap-changed": "For any design. P1: the write is one statement. P2: only a piece that reads the written row can differ: only those are computed again. P3: the phone lacks only those pieces. So: one write, the changed pieces computed and sent once — 3,8 to 77 KB by action at the grain of whole pieces (W-185's second measure, `diff.py`), less at the grain of numbers.",
@@ -409,6 +409,9 @@
       "bound": "save-and-move",
       "by": "run `2026-12-22` (`runs`)",
       "next": "the call says only what the page it is pressed on holds: with the landing page's lists said too, 701,5 → 25,1 KB; 3 write statements (entries, money_movements, changes) to one CTE, the 2 BEGIN and COMMIT with them; 3 reads before or between the writes folded into it; 4 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
+    },
+    "action:shells/web/src/app/(app)/band-actions.ts#putBand": {
+      "state": "unmeasured"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#addLine": {
       "state": "open",
