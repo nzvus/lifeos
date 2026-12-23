@@ -21,6 +21,7 @@
   once open (`is-settled`) what changes in it stands at once.
 
 ## Checks
+- `e2e/edit.spec.ts`: round a row turned into its choices (PAT-13 R5) nothing moves by more than 0,75 px.
 - `e2e/edit.spec.ts`: each field typed in place in the gallery, every piece of its box within 0,75 px
   of where it was: open, with a longer text, after Esc; the text where the value stood; a saved number
   drawn at once. No baseline.

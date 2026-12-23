@@ -44,7 +44,12 @@ click on it said «cos'è»; only the digits, 19 by 16 px, typed. On a pasto and
 
 ## Left out, with why
 - Choices (a food's group, an exercise's pattern, a line's marca, the note): what is picked needs a row of
-  tiles; it opens in the row's own height, or by one row under a line (Q-409 (c)). A hold opens it too.
+  tiles; it opens in the row's own height, or by the rows under a line (Q-409 (c)). A hold opens it too.
+  **A fact's choices, 23 Dec** (branch `w251-choices`): the row of choices with words was 19 px higher than
+  the values' row; each choice's «cos'è» is now on one line and rolls (VIS-10), and nothing moves. This
+  changes Q-507 (C)'s «in two lines», not yet seen by the user. Undo: revert its commit.
+  **A line's marca is not changed:** the line touched stays where it is, what is under it moves 64 px (28 px of
+  marche, 28 of preps, the gaps). Drawn at 0 px, one of its nine tiles is whole in view: a question.
 - The gym's head and chips, the preps: their hold is a verb, not a value.
 - The clock on a tap (rail, night, drink) stays: a hold types the hour where it is. In the compact rail
   the hour is written sideways: there a hold opens the clock.

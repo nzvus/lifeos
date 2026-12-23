@@ -11,7 +11,8 @@
  * - page: the page scrolls by itself (R1);
  * - word: a word that was not there appears in the row (R2: no word appears);
  * - moves: a value typed where it stands (`k-misin`, W-251) moves any piece of its box by more
- *   than 0,75 px: once open, with a far longer text typed, and after Esc. No baseline.
+ *   than 0,75 px: once open, with a far longer text typed, and after Esc. No baseline. The same
+ *   for what stands round a row turned into its choices (R5).
  */
 export async function measureEdits() {
   const HOLD =
@@ -90,6 +91,7 @@ export async function measureEdits() {
       await Promise.allSettled(m.map((a) => a.finished));
   };
   let fields = 0;
+  let choices = 0;
   const found: string[] = [];
   const n = all().length;
   for (let i = 0; i < n; i++) {
@@ -124,6 +126,7 @@ export async function measureEdits() {
       words: words(row),
     };
     const rest = places(box);
+    const own = new Set<Element>([row, ...row.querySelectorAll("*")]);
     await wait(60);
     const still = new Set(apart(rest, places(box)).map(([x]) => x));
     if (hold)
@@ -156,6 +159,17 @@ export async function measureEdits() {
     if (row.isConnected) {
       const added = [...words(row)].filter((w) => !before.words.has(w)).slice(0, 3);
       if (added.length) said.push("word «" + added.join(" ") + "»");
+    }
+    // a row turned into its choices (R5): nothing round it moves, by the measure of a typed value
+    if (row.isConnected && row.matches(".choosing")) {
+      choices++;
+      const m = apart(rest, places(box), still)
+        .filter(([x]) => !own.has(x))
+        .sort((a, b) => b[1] - a[1])[0];
+      if (m)
+        said.push(
+          `its choices move ${m[1] === Infinity ? "a piece drawn anew" : Math.round(m[1] * 10) / 10 + " px"} (${m[0].className})`,
+        );
     }
     const f = field(box);
     if (f) {
@@ -238,5 +252,5 @@ export async function measureEdits() {
     }
     await wait(150);
   }
-  return { editors: n, fields, found: [...new Set(found)].sort() };
+  return { editors: n, fields, choices, found: [...new Set(found)].sort() };
 }
