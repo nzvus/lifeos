@@ -12119,11 +12119,15 @@ button.k-cubekeytile {
 /* MacroRings (W-46, his 2 Dec, round 5b approved): four square tiles in the voto's tile look,
    a ring in each, the kit's number on it in its zone's colour (--band); a thin range tile under */
 .k-rings {
+  /* a square's side, from the row's own width: right in the server's page, before any script */
+  container-type: inline-size;
+  position: relative;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
 }
 .k-ring {
+  --cell: max(40px, round(down, (round(100cqw, 1px) - 12px) / 4, 1px));
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -12139,6 +12143,7 @@ button.k-cubekeytile {
 }
 .k-ring-sq {
   position: relative;
+  height: var(--cell);
   background:
     radial-gradient(
       120% 90% at 50% 0%,
@@ -12158,6 +12163,8 @@ button.k-cubekeytile {
 }
 .k-ring-svg {
   display: block;
+  width: var(--cell);
+  height: var(--cell);
   overflow: visible;
 }
 .k-ring-track {

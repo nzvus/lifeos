@@ -186,6 +186,7 @@ export function MacroRings({
   const [ref, W] = useWidth(300);
   const rings = macroRings(data, by, lit);
   const gap = 4;
+  // the tile's own size is kit.css's `--cell`, the same sum: the server's page has it already
   const cell = Math.max(40, Math.floor((W - gap * (rings.length - 1)) / rings.length));
   const R = cell / 2 - 10;
   const c = cell / 2;
@@ -223,7 +224,7 @@ export function MacroRings({
             <Square
               className={"k-ring-sq" + (r.reached ? " ok" : "")}
               field={r.key}
-              style={{ height: cell, "--band": r.tone, "--mc": r.color } as CSSProperties}
+              style={{ "--band": r.tone, "--mc": r.color } as CSSProperties}
               aria={aria}
               pressed={onPick ? picked === r.key : undefined}
               onClick={onPick ? () => onPick(r.key) : undefined}
@@ -231,7 +232,11 @@ export function MacroRings({
               limitEditor={limEd}
               no={no}
               art={
-                <svg width={cell} height={cell} className="k-ring-svg" aria-hidden="true">
+                <svg
+                  viewBox={`0 0 ${cell} ${cell}`}
+                  className="k-ring-svg"
+                  aria-hidden="true"
+                >
                   <Lights r={r} id={gid} c={c} R={R} />
                   <Ico
                     k={r.key}
