@@ -25,7 +25,7 @@ const T = TODAY;
 const PAST = "2026-12-15";
 const porridge = idOf("recipePorridge alla mela");
 const whole = idOf("routineTotal body");
-const voce = (name: string) => "/voce/" + idOf(name);
+const entryAt = (name: string) => "/voce/" + idOf(name);
 /**
  * One address of every kind of page the app has (its `app` folder, less the redirects and the two
  * signed-out pages, which hold a form alone), by its kind: ids and days are the made-up account's.
@@ -93,16 +93,16 @@ export const PAGES: Record<string, string> = {
   "/soldi/elenco": "/soldi/elenco",
   "/soldi/categoria-di-spesa/:id":
     "/soldi/categoria-di-spesa/" + idOf("money_categoryAlimentari"),
-  "/voce/:id (pasto)": voce(`meal${T}08:10${porridge}`),
-  "/voce/:id (assunzione)": voce(`intake${T}08:20${idOf("foodCreatina monoidrato")}`),
-  "/voce/:id (acqua)": voce(`water${T}09:30`),
-  "/voce/:id (sonno)": voce(`sleep${T}07:05`),
-  "/voce/:id (umore)": voce(`checkin${T}15:30`),
-  "/voce/:id (passi)": voce(`steps${T}17:00`),
-  "/voce/:id (peso)": voce(`weigh_in${T}07:20`),
-  "/voce/:id (diario)": voce(`journal${PAST}21:30`),
-  "/voce/:id (pisolino)": voce(`nap${PAST}14:30`),
-  "/voce/:id (spesa)": voce(`movement${PAST}18:30`),
+  "/voce/:id (pasto)": entryAt(`meal${T}08:10${porridge}`),
+  "/voce/:id (assunzione)": entryAt(`intake${T}08:20${idOf("foodCreatina monoidrato")}`),
+  "/voce/:id (acqua)": entryAt(`water${T}09:30`),
+  "/voce/:id (sonno)": entryAt(`sleep${T}07:05`),
+  "/voce/:id (umore)": entryAt(`checkin${T}15:30`),
+  "/voce/:id (passi)": entryAt(`steps${T}17:00`),
+  "/voce/:id (peso)": entryAt(`weigh_in${T}07:20`),
+  "/voce/:id (diario)": entryAt(`journal${PAST}21:30`),
+  "/voce/:id (pisolino)": entryAt(`nap${PAST}14:30`),
+  "/voce/:id (spesa)": entryAt(`movement${PAST}18:30`),
   "/aggiungi/pasto": "/aggiungi/pasto",
   "/aggiungi/assunzione": "/aggiungi/assunzione",
   "/aggiungi/assunzione/nuova": "/aggiungi/assunzione/nuova",
