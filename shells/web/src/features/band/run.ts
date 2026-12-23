@@ -11,7 +11,7 @@ import { BAND_FACTS_MAX, sealOf, type Fact } from "@lifeos/core/band";
 import { printOf } from "@lifeos/core/band/id";
 import type { DayClock } from "@lifeos/core/engines/time";
 import type { BandHand, NoRows } from "@lifeos/app/device/band";
-import { readBand } from "./read";
+import { factsOfFile } from "./read";
 
 export const RUN_EVERY_MS = 60 * 60_000;
 
@@ -56,7 +56,7 @@ export type Deps = {
 /** The file read and said; its hour kept when it was read whole. */
 export async function look(d: Omit<Deps, "send" | "writes">) {
   const at = d.now();
-  const read = await readBand(d.hand, d, new Date(at));
+  const read = await factsOfFile(d.hand, d, new Date(at));
   if (read.ok) d.kept.set({ ...d.kept.get(), read: at });
   const { absent } = d.kept.get();
   if (read.ok) d.say({ trouble: absent ? "absent" : null, facts: read.facts });

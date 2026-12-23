@@ -61,7 +61,7 @@ function rowsIn(list: BandList | undefined): Record<string, unknown>[] | null {
 }
 
 /** What the file holds of the last days, oldest first; or why not. */
-export async function readBand(
+export async function factsOfFile(
   hand: BandHand,
   ctx: { owner: string; clock: DayClock },
   now: Date,
