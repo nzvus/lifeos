@@ -62,8 +62,14 @@ be asked two things). The other way, the pages inside the app, needs a static ap
 the three calls can fall apart: the page finds the hand absent, or a reason it does not know, and goes on as
 in a browser. So a call is never changed, only added to; a page that needs a newer app says so.
 **When the site's address changes**, the app shows Vercel's error: a new file is needed.
-**How the app is updated:** `shells/phone/build`, then the same `adb install -r`. Same key, so the sign-in
-and the chosen file stay. Rare: only for `Band.java`, Capacitor or the icon.
+**How it gets on the phone, and is updated** (23 Dec: the user is away from the desktop until 5 January):
+`shells/phone/build` on the desktop, the file into `~/Syncthing/Notes/phone/`, a tap on it on the phone. No cable.
+Android takes it over the old one when the certificate is the same («The system allows the update if the
+certificates match», developer.android.com/studio/publish/app-signing) and `versionCode` is not lower
+(…/publish/versioning); ours is the hour of the build, so it grows. The sign-in and the chosen file stay (seen,
+«Seen»). Samsung's Auto Blocker, when on, refuses both the first time and an update (samsung.com, ANS10003636).
+**2027:** Android will refuse apps by hand from a developer who is not registered, everywhere, no day said yet
+(developer.android.com/developer-verification); free for up to 50 devices, no document asked, and `adb` stays free. Rare: only for `Band.java`, Capacitor or the icon.
 
 ## Lost in the app, against Chrome (read in the site's code)
 | What | In the app | Where |
