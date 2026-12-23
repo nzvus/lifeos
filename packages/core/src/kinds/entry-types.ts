@@ -285,6 +285,16 @@ export const ENTRY_TYPES: readonly EntryTypeInput[] = [
       // Only when v1's bed and wake did not make a span (converter): kept as typed.
       { key: "bedAt", type: "text" },
       { key: "wakeAt", type: "text" },
+      // What the band says of the night (W-233, BD-44; `core/band`): never asked of him, on no
+      // screen until its look and words are approved.
+      ...(["awakeMin", "deepMin", "lightMin", "remMin"] as const).map((key) => ({
+        key,
+        type: "duration" as const,
+        unit: "min",
+        min: 0,
+        max: 1440,
+        internal: true,
+      })),
     ],
   },
   {
@@ -297,6 +307,31 @@ export const ENTRY_TYPES: readonly EntryTypeInput[] = [
     capture: "timer",
     head: "span",
     fields: [],
+  },
+  // The body's day as the band measured it (W-233, BD-44; `core/band`): one a day, never typed
+  // («specialised»: no add offers it), its fields on no screen until its look is approved.
+  {
+    key: "vitals",
+    form: "entry",
+    hue: "body",
+    class: "measurement",
+    domain: "body",
+    shape: "instant",
+    capture: "specialised",
+    fields: [
+      ...(["hrRest", "hrMean", "hrMax", "hrMin"] as const).map((key) => ({
+        key,
+        type: "integer" as const,
+        unit: "bpm",
+        min: 25,
+        max: 240,
+        question: "trend" as const,
+        internal: true,
+      })),
+      // the band's own 1–100, not the «stress» 1–5 he says in «Come stai»
+      { key: "stressMean", type: "integer", min: 1, max: 100, internal: true },
+      { key: "spo2Mean", type: "integer", unit: "%", min: 50, max: 100, internal: true },
+    ],
   },
   // Mind.
   {
