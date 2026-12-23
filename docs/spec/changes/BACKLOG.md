@@ -160,7 +160,7 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
   **Left:** which four, read on the newest export, and what each line shows today; if it is wrong, a script the user runs (their data).
 
 - **W-243** *(22 Dec, from the reframe, not the user's words)* The house in order, docs and guards only.
-  **Left:** (1) seven change folders archived, their deltas merged into the spec: `add`, `day-card`, `macro-rings` (VIS-50 still says «four thin macro bars»), `one-collection`, `food-data`, `gym`, `edit-engine`; `send-changed` after W-183's medians; (2) `scripts/hooks/guard.py` START and PUSH: an option is read one way only, a trial of 3.000 options under 3 s (the inbox, 22 Dec); (3) `docs/spec` without «genitori» and «figli» once B1 is merged; (4) the 32 unmerged branches that are no archive looked at one by one: merged by other means, or kept as `archive/`; (5) `/tune-rules`: «one change being built at a time» (Q-309 (a), `spec.md`, the `change` skill) against three lanes side by side. The push guard's vitest took 8 GB at once: capped by the free memory, done 22 Dec.
+  **Left:** (1) seven change folders archived, their deltas merged into the spec: `add`, `day-card`, `macro-rings` (VIS-50 still says «four thin macro bars»), `one-collection`, `food-data`, `gym`, `edit-engine`; `send-changed` after W-183's medians; (2) `scripts/hooks/guard.py` START and PUSH: an option is read one way only, a trial of 3.000 options under 3 s (the inbox, 22 Dec); (3) `docs/spec` without «genitori» and «figli» once B1 is merged; (4) the 32 unmerged branches that are no archive looked at one by one: merged by other means, or kept as `archive/`; (6) fleet P-125’s rest: `CLAUDE.md` 77 to 80 (the old ledger and PROJECT.md it names are not there) and `tune-rules` «after he agrees» → «after the master’s yes», both held for the user’s own word. (5) done 23 Dec: one change a lane, three lanes at most. The push guard's vitest took 8 GB at once: capped by the free memory, done 22 Dec.
 
 - **W-244** *(22 Dec, seen while proving B1, not the user's words)* A pasto whose last ingredient is swiped out leaves the Elenco: once «Annulla» is gone it is live and out of reach.
   **Left:** it stays in the Elenco, shown empty, with its bin; first seen on main for a food's line too.
@@ -171,7 +171,13 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 - **W-246** *(22 Dec, seen while drawing C1, not the user's words)* One pasto, two kcal: the Elenco's row and its sort sum the labels' kcal, the open box counts them from the macros (465 against 487 for one, 516 against 515 for another).
   **Left:** one formula for both, chosen by what a label's kcal is worth against its macros (FD, the sources first); every pasto of the export compared before and after.
 
+- **W-253** *(23 Dec, the inbox, from fleet P-104’s trial, not the user's words; session 12, joins W-251 (4), the app’s new look)* Texts hard to read, judged from the pixels: 137 of the gallery’s 590 and 1 of the day page’s 7 are under a contrast of 4,5; 50 are under 3, 5 of them controls switched off. 4,5 was used for all; a large text needs only 3. Worst: the white «11» on yellow, 1,29. The list: `~/.cache/fleet/trial-p104/dotfiles/p104-numbers/contrast.json` on x1yoga.
+  **Left:** the 45 under 3 opened one by one, large text apart; the mend goes with the new look’s colours, and a check in the kit photos holds it.
+
 ## Later
+
+- **W-254** *(22 Dec, fleet P-125 (6), the master's yes, not the user's words; session 13)* `autopilot` step 3 cut to what fleet's `features/lead.md` does not say.
+  **Waits on:** its reread of 17 Jan 2027 (the cost of a commit), which needs it as it is.
 
 - **W-33** *(the user's run, 29 Nov, Q-95, Q-104 (a), Q-128 (a); its item was lost when change `add` took it, found again 22 Dec by the reading of Q-1 to Q-299)* «le corse sono fatte veramente male… Mi facevano loggare il tempo due volte e poteva entrare in conflitto. Poi magari il tempo della sessione era qualche secondo… ma di fatti la corsa durava molto di più e magari aveva anche più dati, magari l'altitudine massima raggiunta… tipo robe di Strava»
   **Left:** a run is a tragitto «di corsa» (decided, TR-40): typed with its own minutes and km, with no percorso too, «pendenza» for the treadmill; the old attività's form and code gone; the old cardio sessions turned by a script, a dry run first, the user's yes for the data. After A3 (`features/day`).

@@ -15,7 +15,7 @@ paths:
   specialisation folders (`core/food`, `core/training`, `core/money`, `core/engines`) are
   the only exception.
 - Verbs (archive, delete, merge, start from…) go through `core/verbs` (PAT-24), not a new
-  per-feature server action. NavBar and ⊕ live in `(app)/layout.tsx` only (PAT-01).
+  per-feature server action. NavBar lives in `(app)/layout.tsx` only; there is no ⊕ (PAT-01).
 - UI strings come from `shells/web/src/i18n/<area>.ts`, words from `product.md` §3 (PAT-81).
 - `lint-baseline.json` may only shrink: fix the file you touch, never add to the baseline.
 - Before the PR: the `verify` skill (photos 390/360/320 dark, ui-check).
