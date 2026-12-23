@@ -6306,6 +6306,8 @@ html {
 }
 .k-missaid {
   pointer-events: none;
+  /* a longer new name ends where its tile does, as the field did */
+  overflow-x: clip;
 }
 /* in a sideways row they do not slide in as its tiles do */
 :is(.k-doors, .k-hrow) > :is(.k-misin, .k-missaid) {

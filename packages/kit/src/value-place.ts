@@ -2,16 +2,25 @@
  * Where a value's field goes (`value-edit.tsx`, PAT-13): over the value's own text, in its type,
  * out of the flow, so nothing around it can move. The field reaches to the end of the room its
  * tile leaves free, which nobody sees (it has no ground of its own): a longer text has a place to
- * go before it scrolls inside.
+ * go before it scrolls inside. It never leaves the tile, nor covers a text beside it (the user's
+ * 23 Dec: a name being typed ran over the next tile's number).
  */
 
 /** The tile a value stands in: what its field may not pass. */
 const TILE =
   ".k-editable, .k-msky-row, .k-mcell, .k-ring-sq, .k-variant, .k-head, .k-iqty, .k-kcell, .k-knums, .k-stepface, .k-rail, .k-dockchip";
+/** In a head of several tiles, the one its name stands in. */
+const NAME_TILE = ".k-hlead";
 /** Under this a number has no room to be typed: it takes the room before it instead. */
 const ROOM = 34;
 
 type Box = { left: number; right: number; top: number; bottom: number };
+
+/** Whether an element writes a text of its own, whatever it holds beside it («82 <small>volte»). */
+const writes = (el: Element) =>
+  [...el.childNodes].some(
+    (n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? "").trim() !== "",
+  );
 
 /** The first written text under an element, and what draws it. */
 function firstText(el: HTMLElement): Text | null {
@@ -76,12 +85,13 @@ export function placeField(el: HTMLElement, target: HTMLElement, host: HTMLEleme
   // a unit is smaller than its number: the line is the number's own
   const line = written ? lineOf(written) : null;
   const text = { ...seen(target), ...(line ?? {}) };
-  const tile = host.closest<HTMLElement>(TILE) ?? host;
+  const tile =
+    target.closest<HTMLElement>(NAME_TILE) ?? host.closest<HTMLElement>(TILE) ?? host;
   const others = [...tile.querySelectorAll<HTMLElement>("*")]
     .filter(
       (o) =>
         o !== el &&
-        o.childElementCount === 0 &&
+        (o.childElementCount === 0 || writes(o)) &&
         !target.contains(o) &&
         !o.contains(target) &&
         !o.closest("[aria-hidden='true']") &&
