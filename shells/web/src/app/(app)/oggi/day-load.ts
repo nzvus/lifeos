@@ -17,7 +17,7 @@
 import { readUsualShares } from "@lifeos/core/food/portion-read";
 import { dayCardOf } from "@/features/day/day-card";
 import { weekOf, type Area } from "@lifeos/kit";
-import { kept } from "@lifeos/core/db/kept";
+import { kept, remembers } from "@lifeos/core/db/kept";
 import { readWaterWeek } from "@lifeos/core/day/water-read";
 import {
   closureIn,
@@ -47,7 +47,11 @@ import { planTag, cycleWords, readDayPlans, writeDayPlanAnd } from "@lifeos/core
 import { planRows } from "./plan-rows";
 import { readDayDock } from "./dock-data";
 import { readExercises, readRoutines } from "@lifeos/core/training";
-import { readFoodChoices, readFoodEstimates } from "@lifeos/core/food/catalog";
+import {
+  readFoodChoices,
+  readFoodEstimates,
+  readFoodIds,
+} from "@lifeos/core/food/catalog";
 import { dayByMeal, foodIds } from "@/features/day/nutrients";
 import { keptScores, keptWeek } from "@/features/day/week-kept";
 import { dayScore, weekBars, weekScores, weightOn } from "@/features/day/day-score";
@@ -106,6 +110,36 @@ export type DayAt = {
   arrivedId?: string | undefined;
 };
 export type DayRead = Awaited<ReturnType<typeof loadDay>>;
+
+/**
+ * The foods to ask the estimates of beside his (`held`): those of the days' lines. A device that
+ * remembers asks every such food at once, so on another day it is the same answer, and the pieces
+ * built on it stand (W-237 A1); a piece looks a food up by its id, so the ones no line names say
+ * nothing. One not in the catalog's list (in the trash): only the lines' own.
+ */
+async function restOf(
+  db: Db,
+  owner: Owner,
+  ids: string[],
+  held: ReadonlySet<string>,
+): Promise<string[]> {
+  if (ids.length === 0 || !remembers(db)) return ids;
+  const every = (await readFoodIds(db, owner)).filter((id) => !held.has(id));
+  const there = new Set(every);
+  return ids.every((id) => there.has(id)) ? every : ids;
+}
+
+type Estimates = Map<string, Record<string, string>>;
+/** The two as one, the same object while the two are: what is kept by it is not keyed again. */
+const joined = new WeakMap<Estimates, { rest: Estimates; both: Estimates }>();
+function bothOf(his: Estimates, rest: Estimates): Estimates {
+  if (rest.size === 0) return his;
+  const had = joined.get(his);
+  if (had?.rest === rest) return had.both;
+  const both = new Map([...his, ...rest]);
+  joined.set(his, { rest, both });
+  return both;
+}
 
 export async function loadDay(db: Db, owner: Owner, of: DayAt) {
   const { date, now, area, known, write, arrivedId } = of;
@@ -169,7 +203,12 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
   // and keys only these, most days none (W-237 A1)
   const his = [...new Set(choiceIds(choices))];
   const held = new Set(his);
-  const others = [...new Set(days.flatMap(foodIds))].filter((id) => !held.has(id));
+  const others = await restOf(
+    db,
+    owner,
+    [...new Set(days.flatMap(foodIds))].filter((id) => !held.has(id)),
+    held,
+  );
   const estimatesOf = async (ids: string[]) =>
     ids.length === 0
       ? new Map<string, Record<string, string>>()
@@ -177,7 +216,7 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
           readFoodEstimates(db, owner, ids, choices),
         );
   const [ofHis, ofOthers] = await Promise.all([his, others].map(estimatesOf));
-  const kinds = ofOthers!.size > 0 ? new Map([...ofHis!, ...ofOthers!]) : ofHis!;
+  const kinds = bothOf(ofHis!, ofOthers!);
   // the two below read nothing and take no clock: kept by their inputs alone (DT-63, task 5b)
   const refIn = { foods: valueInputs(choices), kinds, targets, micros };
   const valueRef = await kept(db, owner, "valueRef", refIn, async () =>

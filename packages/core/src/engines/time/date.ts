@@ -21,7 +21,20 @@ export function formatDate(t: Date): IsoDate {
   return t.toISOString().slice(0, 10);
 }
 
+/** The dates made last, by their midnight. */
+const dates = new Map<number, IsoDate>();
 export function addDays(d: IsoDate, n: number): IsoDate {
+  if (Number.isInteger(n)) {
+    // a day of UTC is always so long
+    const ms = midnight(d) + n * 864e5;
+    let to = dates.get(ms);
+    if (to === undefined) {
+      to = formatDate(new Date(ms));
+      if (dates.size >= 2_000) dates.clear();
+      dates.set(ms, to);
+    }
+    return to;
+  }
   const t = parseDate(d);
   t.setUTCDate(t.getUTCDate() + n);
   return formatDate(t);
@@ -46,5 +59,5 @@ export function daysBetween(a: IsoDate, b: IsoDate): number {
 
 /** ISO weekday: Monday 1 … Sunday 7. */
 export function isoWeekday(d: IsoDate): number {
-  return ((parseDate(d).getUTCDay() + 6) % 7) + 1;
+  return ((new Date(midnight(d)).getUTCDay() + 6) % 7) + 1;
 }

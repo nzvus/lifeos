@@ -160,23 +160,31 @@ async function dayBrandsOf(
 /** The label values a brand's chip draws (`brandFace`). */
 const CHIP_VALUES = ["protein", "carbs", "fat", "fibre"] as const;
 
+type Texts = Record<string, string>;
+const ownEstimates = (c: FoodChoice, j: MealRefs) =>
+  lineEstimates({ itemId: c.foodId, productId: c.productId }, j.estimates);
+
+/** What the score reads of a food after some preps: the label's values and the estimated micros. */
+function prepped(
+  c: FoodChoice,
+  est0: Texts | undefined,
+  per100: Texts,
+  preps: readonly Prep[] = [],
+) {
+  const group = c.drawing?.["group"];
+  return {
+    // a prep changes the values the score reads: the label's and the estimated micros (W-83 (1))
+    est: est0 && preps.length ? applyPreps(est0, group, preps, per100) : est0,
+    per100: asBought({ ...c, per100: applyPreps(per100, group, preps) }),
+  };
+}
+const judged = ({ est, per100 }: ReturnType<typeof prepped>, j: MealRefs) =>
+  foodScore(per100, est, j.targets, j.micros, est?.["group"], j.weights, j.valueRef);
+
 /** A food judged after some preps: the label's values and its estimated micros (W-83 (1)). */
 export function stateJudge(j: MealRefs) {
-  return (c: FoodChoice, per100: Record<string, string>, preps: readonly Prep[] = []) => {
-    const est0 = lineEstimates({ itemId: c.foodId, productId: c.productId }, j.estimates);
-    const group = c.drawing?.["group"];
-    // a prep changes the values the score reads: the label's and the estimated micros (W-83 (1))
-    const est = est0 && preps.length ? applyPreps(est0, group, preps, per100) : est0;
-    return foodScore(
-      asBought({ ...c, per100: applyPreps(per100, group, preps) }),
-      est,
-      j.targets,
-      j.micros,
-      est?.["group"],
-      j.weights,
-      j.valueRef,
-    );
-  };
+  return (c: FoodChoice, per100: Texts, preps: readonly Prep[] = []) =>
+    judged(prepped(c, ownEstimates(c, j), per100, preps), j);
 }
 
 /**
@@ -185,7 +193,48 @@ export function stateJudge(j: MealRefs) {
  * a line's on the day, the food's own box in the Library (Q-336 (a)). Null: none apply.
  */
 export function foodPreps(c: FoodChoice, j: MealRefs): Preps | null {
-  const judge = stateJudge(j);
+  const est0 = ownEstimates(c, j);
+  let had = prepsMade.get(c);
+  if (had?.est0 !== est0 || !had)
+    prepsMade.set(c, (had = { est0, of: prepsOf(c, est0) }));
+  if (had.of === null) return null;
+  const { said, picks, alone, base } = had.of;
+  // the score of every pick the chain allows (stato §22): a tile shows the score the food has after
+  // its tap, the whole pick judged; the share is judged as today (FD-09 applies it already)
+  const scoreOf: Record<string, number> = {};
+  for (const [k, after] of picks) {
+    const v = judged(after, j)?.value;
+    if (v != null) scoreOf[k] = v;
+  }
+  // the food's own box reads each prep alone (a lens, Q-336 (a)): its score too, also where the
+  // chain needs a cottura first (In fridge on raw Potatoes: the label as if cooked, §27) — one look
+  // for every tile (W-94)
+  for (const [k, after] of alone) {
+    if (scoreOf[k] !== undefined) continue;
+    const v = judged(after, j)?.value;
+    if (v != null) scoreOf[k] = v;
+  }
+  const voto = judged(base, j)?.value;
+  return { ...said, scoreOf, ...(voto != null ? { voto } : {}) };
+}
+
+/**
+ * A food's preps less their scores, by the food and its estimates: they are the same whatever the
+ * day's targets, so another day only judges them (W-237 A1). Held on `kept`'s own ground (P3): a
+ * choice is an input of the pieces it is in, not changed after one took it.
+ */
+const prepsMade = new WeakMap<
+  FoodChoice,
+  { est0: Texts | undefined; of: ReturnType<typeof prepsOf> }
+>();
+
+function prepsOf(c: FoodChoice, est0: Texts | undefined) {
+  const after = (preps: readonly Prep[]) => {
+    const a = prepped(c, est0, c.per100, preps);
+    // made here: its text is then made once too (`frozen-text.ts`)
+    if (a.est && a.est !== est0) Object.freeze(a.est);
+    return a;
+  };
   const group = c.drawing?.["group"];
   // his own on the food (W-141 M2), else its name's, else «crudo»
   const set = c.drawing?.[START_FIELD];
@@ -228,36 +277,26 @@ export function foodPreps(c: FoodChoice, j: MealRefs): Preps | null {
     // turned off for this food, in the Library (W-141 M3)
     ...(c.own?.[s.key]?.off ? { hidden: true as const } : {}),
   }));
-  // the score of every pick the chain allows (stato §22): a tile shows the score the food has after
-  // its tap, the whole pick judged; the share is judged as today (FD-09 applies it already)
-  const scoreOf: Record<string, number> = {};
-  for (const pick of picksOf(all, start)) {
-    const v = judge(
-      c,
-      c.per100,
-      pick.filter((s) => s.share === undefined),
-    )?.value;
-    if (v != null) scoreOf[pickKey(pick.map((s) => s.key))] = v;
-  }
-  // the food's own box reads each prep alone (a lens, Q-336 (a)): its score too, also where the
-  // chain needs a cottura first (In fridge on raw Potatoes: the label as if cooked, §27) — one look
-  // for every tile (W-94)
-  for (const s of all) {
-    const k = pickKey([s.key]);
-    if (scoreOf[k] !== undefined || s.share !== undefined) continue;
-    const v = judge(c, c.per100, [s])?.value;
-    if (v != null) scoreOf[k] = v;
-  }
-  const base = judge(c, c.per100);
   return {
-    start,
-    bought: boughtOf(c.name, set),
-    guessed: named === null && !set,
-    ...(group ? {} : { noGroup: true as const }),
-    options,
-    on: prep.map((s) => s.key),
-    scoreOf: scoreOf,
-    ...(base?.value != null ? { voto: base.value } : {}),
+    said: {
+      start,
+      bought: boughtOf(c.name, set),
+      guessed: named === null && !set,
+      ...(group ? {} : { noGroup: true as const }),
+      options,
+      on: prep.map((s) => s.key),
+    },
+    picks: picksOf(all, start).map(
+      (pick) =>
+        [
+          pickKey(pick.map((s) => s.key)),
+          after(pick.filter((s) => s.share === undefined)),
+        ] as const,
+    ),
+    alone: all
+      .filter((s) => s.share === undefined)
+      .map((s) => [pickKey([s.key]), after([s])] as const),
+    base: after([]),
   };
 }
 
