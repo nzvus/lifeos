@@ -129,8 +129,8 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 - **W-250** *(22 Dec, from the floors' run, not his words; session 5 «Velocità e telefono»; joins W-183, W-185, DT-63)* What the measuring found, no fix built.
   **Left:** (1) when a route opens the database before any page has, pages lose what the server keeps: a sessione 1 → 18 statements, a note 8 → 71 (214 → 406 ms). `scopes` and `handles` (`core/db/client.ts`) are one a bundle, the database one a process; put them where the database is. Not seen on Vercel. (2) 11 saves that move to another page send 701–774 KB: the call names only the lists of the page it leaves; with the landing page’s lists too, 9 fall to 25–194 KB. (3) small: an export goes out uncompressed from `next start` (Vercel not seen); `recomputeTargets` has no caller; `revertChange` writes row by row, 89 to 269 statements an undo.
 
-- **W-246** *(22 Dec, from the floors' run, not his words; session 1, the Elenco; joins `core/catalog/merge.ts`)* **Merging two foods fails with an error** when both hold a child of the same name and one of the two is archived (`catalog_items_live_name_uq`; up to 43 of 7.260 pairs on a copy of his data).
-  **Left:** the archived child joined too, with a test that fails first (`mergeIn` reads only the children not archived).
+- **W-252** *(23 Dec, seen while mending W-246, not the user's words; joins W-201, session 1)* On a copy of the data 4 parts of live recipes name as «preferred» a marca (2) or a confezione (2) that is deleted: older merges left them.
+  **Left:** which four, read on the newest export, and what each line shows today; if it is wrong, a script the user runs (their data).
 
 - **W-243** *(22 Dec, from the reframe, not the user's words)* The house in order, docs and guards only.
   **Left:** (1) seven change folders archived, their deltas merged into the spec: `add`, `day-card`, `macro-rings` (VIS-50 still says «four thin macro bars»), `one-collection`, `food-data`, `gym`, `edit-engine`; `send-changed` after W-183's medians; (2) `scripts/hooks/guard.py` START and PUSH: an option is read one way only, a trial of 3.000 options under 3 s (the inbox, 22 Dec); (3) `docs/spec` without «genitori» and «figli» once B1 is merged; (4) the 32 unmerged branches that are no archive looked at one by one: merged by other means, or kept as `archive/`; (5) `/tune-rules`: «one change being built at a time» (Q-309 (a), `spec.md`, the `change` skill) against three lanes side by side. The push guard's vitest took 8 GB at once: capped by the free memory, done 22 Dec.
@@ -312,6 +312,9 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 
 
 ## Done
+
+- **W-246** (to Done 23 Dec) *(22 Dec, from the floors' run, not his words; session 1, the Elenco; joins `core/catalog/merge.ts`)* **Merging two foods fails with an error** when both hold a child of the same name and one of the two is archived (`catalog_items_live_name_uq`; up to 43 of 7.260 pairs on a copy of his data).
+  **Done 23 Dec, 28c9121c:** archived children are joined too, the live one stays, names compared as the database does; a saved pasto's confezione follows the merge as its marca did. On a copy of the data 43 of the 703 pairs sharing a marca failed, 0 after; 4.703 of 7.260 pairs counted, 0 fail; an undo puts every row back. Not seen: the key in the app. Undo: `git revert 28c9121c`.
 
 - **Q-647** (to Done 23 Dec) *(22 Dec; the local app, ADR-0070. **Rests on:** `api/sync/day.db.test.ts` on branch `a1-oggi-device`: 40 of 40 random runs equal, 4 cases kept as failing tests; today the later write of a row wins)* **You delete a pasto on one device and, before the two have met, change it on the other. What should be left?**
   - (a) **recommended:** the changed pasto stays: nothing you wrote is lost, you delete it again if you want. When both devices add an ingredient, both stay.
