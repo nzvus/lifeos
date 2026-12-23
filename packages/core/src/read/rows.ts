@@ -209,6 +209,9 @@ export type RowSpec<
   /** What hangs from a row read only for these types, empty for the others (slice 5a: one
    * request of several parts, each its own; fewer subqueries run, a null left for the others). */
   for?: Partial<Record<Hanging, readonly string[]>>;
+  /** On a device that remembers: asked by blocks of eight weeks however short its frame, so it is
+   * the statement of a longer read's (`weeks.ts`; a day's sessions and its week's). */
+  blocks?: boolean;
 };
 /** The columns a request's part may read for its own types only (`RowSpec.for`). */
 type Hanging = "values" | "plain" | "lines" | "sets" | "things";

@@ -106,7 +106,7 @@ export async function byWeeks<K extends keyof AskedRow, L extends keyof LineRow>
     String(status) === String(also?.status);
   if (also && types !== "all" && also.types.some(own) && !alike) return null;
 
-  const step = daysBetween(main.from, main.to) >= LONG ? BLOCK : WEEK;
+  const step = spec.blocks || daysBetween(main.from, main.to) >= LONG ? BLOCK : WEEK;
   const starts = new Set<IsoDate>();
   for (const f of other ? [main, other] : [main])
     for (let m = startOf(f.from, step); m <= f.to; m = addDays(m, step)) {
@@ -116,13 +116,15 @@ export async function byWeeks<K extends keyof AskedRow, L extends keyof LineRow>
   const columns = [...new Set([...all, ...PLACE])] as K[];
   const extra = PLACE.filter((c) => !(all as readonly string[]).includes(c));
   const out: Narrow<K, L>[] = [];
+  const { also: _also, ...rest } = spec;
   for (const from of [...starts].sort()) {
     const week = { from, to: addDays(from, step - 1) };
     const one: RowSpec<K, L> = {
-      ...spec,
+      ...rest,
       columns,
       frame: week,
-      ...(also && { also: { ...also, frame: week } }),
+      // every type of the week holds the other frame's: the one statement of a week whole
+      ...(also && types !== "all" && { also: { ...also, frame: week } }),
     };
     // one after the other: read at once, each would hang on what the others read (`kept`)
     const rows = await kept(

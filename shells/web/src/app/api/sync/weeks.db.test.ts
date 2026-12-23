@@ -13,6 +13,8 @@ import type { Db } from "@lifeos/core/db/db";
 import { keepFor, keptCounts } from "@lifeos/core/db/kept";
 import * as s from "@lifeos/core/db/schema";
 import { createTestDb, createTestUser } from "@lifeos/core/db/test-db";
+import { readDaysAnd } from "@lifeos/core/day/read";
+import { readEnergyRows, readSessions } from "@lifeos/core/energy/read";
 import { addDays } from "@lifeos/core/engines/time";
 import { readCreatineDoses } from "@lifeos/core/food/creatine-read";
 import { readRoleKcal } from "@lifeos/core/food/portion-read";
@@ -27,6 +29,7 @@ type Spec = RowSpec<keyof AskedRow>;
 const done = ["done"] as const;
 
 let device: Db;
+let memory: Memory;
 let plain: Db;
 let owner: Owner;
 let close: () => Promise<unknown>;
@@ -42,7 +45,7 @@ beforeAll(async () => {
   plain = drizzle({ query: client.query.bind(client) } as unknown as PGlite, {
     schema: s,
   }) as unknown as Db;
-  const memory = new Memory(client);
+  memory = new Memory(client);
   device = drizzle(client, { schema: s }) as unknown as Db;
   keepFor(device, memory.tools());
   await memory.look();
@@ -97,6 +100,7 @@ const specs = (from: string, to: string, end: string): Spec[] => [
 
 /** Days read by `readMuscleDays`: none would prove nothing. */
 let trained = 0;
+const priced = { meals: 0, moved: 0, sessions: 0 };
 const compare = async (seed: number, rounds: number) => {
   const r = seeded(seed);
   const ids = await plain
@@ -111,6 +115,15 @@ const compare = async (seed: number, rounds: number) => {
       expect((await entryRows(device, owner, spec)).entries, `${at} spec ${k}`).toEqual(
         (await entryRows(plain, owner, spec)).entries,
       );
+    // a day's price: its meals and moves out of the weeks whole, its sessions by blocks
+    const [mine, theirs] = [
+      await readEnergyRows(device, owner, from, to),
+      await readEnergyRows(plain, owner, from, to),
+    ];
+    expect(mine, at).toEqual(theirs);
+    priced.meals += theirs.meals.filter((m) => m.kcal > 0).length;
+    priced.moved += theirs.weighIns.length + theirs.steps.length + theirs.sleeps!.length;
+    priced.sessions += theirs.sessions.filter((x) => x.exercises.length > 0).length;
     const some = ids.flatMap((x) => (r.next() < 0.4 ? [x.id!] : []));
     expect(await readHistoryRows(device, owner, some, from, to), at).toEqual(
       await readHistoryRows(plain, owner, some, from, to),
@@ -140,7 +153,25 @@ describe("a device's reads by weeks", () => {
     // most weeks were asked before by another frame
     expect(keptCounts.kept).toBeGreaterThan(300);
     expect(trained).toBeGreaterThan(20);
+    expect(Math.min(...Object.values(priced)), JSON.stringify(priced)).toBeGreaterThan(5);
   }, 240_000);
+
+  it("a day's price asks nothing its week and its costs have not asked, but the closures", async () => {
+    await memory.look(); // all forgotten
+    const day = addDays(FIRST, 60);
+    const [from, end] = [addDays(day, -14), addDays(day, 1)];
+    await readDaysAnd(device, owner, addDays(day, -13), day, undefined, {
+      types: ["sleep", "nap"],
+      from,
+      to: end,
+      status: ["done"],
+    });
+    await readSessions(device, owner, addDays(day, -34), end);
+    const body = { sex: null, birthYear: null, heightCm: null };
+    const asked = memory.counts.asked;
+    await readEnergyRows(device, owner, from, day, body);
+    expect(memory.counts.asked - asked).toBeLessThanOrEqual(2);
+  });
 
   it("and so after writes, an exercise on another day than its session's among them", async () => {
     await device.execute(sql`update entries set day = day + 9 where id in
