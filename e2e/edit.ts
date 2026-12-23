@@ -150,6 +150,15 @@ export async function measureEdits() {
       const at = box.querySelector("[data-under]");
       const text = at && document.createTreeWalker(at, NodeFilter.SHOW_TEXT).nextNode();
       const type = getComputedStyle(f);
+      if (text && type.textAlign === "right") {
+        const r = document.createRange();
+        const words = text.textContent ?? "";
+        r.setStart(text, 0);
+        r.setEnd(text, words.search(/\d\D*$/) + 1);
+        const x = f.getBoundingClientRect().right - parseFloat(type.paddingRight);
+        const off = Math.abs(x - r.getBoundingClientRect().right);
+        if (off > 1) said.push(`the number ends ${Math.round(off)} px off`);
+      }
       if (text && type.textAlign !== "right") {
         const r = document.createRange();
         r.selectNode(text);

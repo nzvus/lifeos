@@ -123,9 +123,9 @@ function lineOf(t: Text): { top: number; bottom: number } | null {
   return b && b.height > 0 ? { top: b.top, bottom: b.bottom } : null;
 }
 
-/** Where a number's last digit ends, its unit after it. */
+/** Where a number's last digit ends, an hour's too, its unit after it. */
 function digitsEnd(t: Text): number | null {
-  const m = /^[^\d]*[\d.,]*\d/.exec(t.data);
+  const m = /^[^\d]*[\d.,:]*\d/.exec(t.data);
   if (!m) return null;
   const r = document.createRange();
   r.setStart(t, 0);
