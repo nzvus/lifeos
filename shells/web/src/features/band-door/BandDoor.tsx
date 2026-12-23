@@ -79,7 +79,7 @@ export function BandDoor() {
     const from = performance.now();
     let got: phone.ReadFile;
     try {
-      got = await phone.readWhole(f);
+      got = await phone.openWhole(f);
     } catch (e) {
       const trouble = troubleOf(e);
       // changed while it was read: the file is there, so the door works; read it again

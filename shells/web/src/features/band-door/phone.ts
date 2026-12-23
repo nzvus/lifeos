@@ -32,7 +32,7 @@ export const askAgain = async (f: FileDoor) =>
 export type ReadFile = { modified: number; check: FileCheck };
 
 /** The file read whole and checked. */
-export async function readWhole(f: FileDoor): Promise<ReadFile> {
+export async function openWhole(f: FileDoor): Promise<ReadFile> {
   const file = await f.getFile();
   return {
     modified: file.lastModified,
