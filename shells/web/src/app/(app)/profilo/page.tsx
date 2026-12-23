@@ -32,6 +32,7 @@ import { readUserKinds } from "@lifeos/core/day";
 import { offered } from "@lifeos/core/entries";
 import { kindRegistry } from "@lifeos/core/kinds";
 import { kindRows } from "@/features/day/entry-form";
+import { bandDoor } from "@/i18n/band-door";
 
 function Section({
   name,
@@ -276,6 +277,19 @@ export default async function SettingsPage({
             meta: "si svuota da solo dopo 30 giorni",
             href: "/profilo/cestino",
             hrefLabel: "Apri il cestino",
+          }}
+        />
+        {/* a trial, deleted after (W-233) */}
+        <Box
+          density="row"
+          rail={false}
+          entry={{
+            fam: "settings",
+            sub: "data",
+            title: bandDoor.title,
+            ...bandDoor.row,
+            href: "/prova-banda",
+            hrefLabel: "Apri la prova",
           }}
         />
       </Section>
