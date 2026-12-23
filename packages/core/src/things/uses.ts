@@ -17,9 +17,11 @@ import {
   isNotNull,
   isNull,
   lte,
+  ne,
   sql,
   type SQL,
 } from "drizzle-orm";
+import { DEVICE } from "../band/said";
 import type { Db } from "../db/db";
 import { entries, entryLines, entryValues } from "../db/schema";
 import { clockMin } from "../engines/planning";
@@ -86,6 +88,8 @@ export async function readUses(
         eq(entries.status, "done"),
         isNull(entries.deletedAt),
         isNotNull(entries.startAt),
+        // what a device counted by itself is no use of the user's (W-233)
+        ne(entries.source, DEVICE),
         isNull(entries.parentId),
         gte(entries.day, from),
         lte(entries.day, to),

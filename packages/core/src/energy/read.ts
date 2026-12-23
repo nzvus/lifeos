@@ -7,6 +7,8 @@
  * and the body in the settings. Everything `ownedBy` the owner.
  */
 import { and, eq, gte, lte } from "drizzle-orm";
+import { SEAL } from "../band/said";
+import { sleepRead, stepsRead } from "../band/which";
 import type { Db } from "../db/db";
 import { decisions, settings } from "../db/schema";
 import { CARDIO_MET } from "../engines/expenditure";
@@ -40,7 +42,8 @@ export type EnergyRows = {
     afterToilet: boolean | null;
     afterTraining: boolean | null;
   }[];
-  /** Each a reading of the phone's count (BD-40): several a day, `at` its hour when he gave one. */
+  /** Each a reading of the day's count (BD-40): several a day, `at` its hour when it has one; a
+   * device's day as `stepsRead` gives it, one an hour. */
   steps: {
     day: IsoDate;
     steps: number | null;
@@ -96,7 +99,7 @@ export const isStepsKind = (key: string) => key === STEPS;
 const TRIP = "trip";
 const SLEEPS = ["sleep", "nap"] as const;
 const MOVED = [STEPS, TRIP, ...SLEEPS] as const;
-const MOVED_FIELDS = ["steps", "level", "onFeetH", "mode", "walkingM"] as const;
+const MOVED_FIELDS = ["steps", "level", "onFeetH", "mode", "walkingM", SEAL] as const;
 const WEIGH_IN = "weigh_in";
 const WEIGH_FIELDS = ["weightKg", "fasted", "afterToilet", "afterTraining"] as const;
 
@@ -391,13 +394,21 @@ export async function readEnergyRows(
             },
           ];
     }),
-    steps: steps.map((s) => ({
-      day: s.day,
-      steps: n(s.values.get("steps")?.num),
-      level: s.values.get("level")?.text ?? null,
-      onFeetH: n(s.values.get("onFeetH")?.num),
-      at: s.startAt,
-    })),
+    steps: stepsRead(
+      steps.map((s) => {
+        const band = s.values.get(SEAL)?.text;
+        return {
+          day: s.day,
+          steps: n(s.values.get("steps")?.num),
+          level: s.values.get("level")?.text ?? null,
+          onFeetH: n(s.values.get("onFeetH")?.num),
+          at: s.startAt,
+          ...(band ? { band } : {}),
+        };
+      }),
+      // the hours on feet are the row's, said once
+      ({ day }, r) => ({ day, ...r, level: null, onFeetH: null }),
+    ).map(({ band: _band, ...s }) => s),
     trips: trips.map((t) => ({
       id: t.id,
       day: t.day,
@@ -406,13 +417,37 @@ export async function readEnergyRows(
       mode: t.values.get("mode")?.text ?? null,
       walkingM: n(t.values.get("walkingM")?.num),
     })),
-    sleeps: sleeps.map((s) => ({ day: s.day, start: s.startAt, end: s.endAt })),
+    sleeps: sleepPieces(sleeps),
     sessions,
     profile:
       p && p.sex && p.birthYear && p.heightCm
         ? { sex: p.sex, birthYear: p.birthYear, heightCm: Number(p.heightCm) }
         : null,
   };
+}
+
+/** The sleep rows read, typed against the band's (`sleepRead`); one with an end missing stays. */
+function sleepPieces(
+  rows: readonly {
+    day: IsoDate;
+    startAt: Date | null;
+    endAt: Date | null;
+    values: Map<string, Value>;
+  }[],
+): NonNullable<EnergyRows["sleeps"]> {
+  const all = rows.map((s) => ({
+    day: s.day,
+    start: s.startAt,
+    end: s.endAt,
+    band: s.values.get(SEAL)?.text,
+  }));
+  const spans = all.filter(
+    (s): s is typeof s & { start: Date; end: Date } => !!s.start && !!s.end,
+  );
+  const read = new Set<object>(sleepRead(spans));
+  return all.flatMap((s) =>
+    s.start && s.end && !read.has(s) ? [] : [{ day: s.day, start: s.start, end: s.end }],
+  );
 }
 
 /** A closure's state (v1's «complete»/«partial»; none means complete). */
