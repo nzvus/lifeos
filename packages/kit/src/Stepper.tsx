@@ -145,6 +145,8 @@ export function StepEnds(p: StepEndsProps) {
     const n = readTyped(draft);
     setDraft(null);
     if (n !== null) p.typed.onSet(n);
+    // the old one is back: said why, as every value's refusal (PAT-13)
+    else edit.say(WORDS.form.number);
   };
   const end = (e: StepEnd | undefined, sign: string) => (
     <button
@@ -204,25 +206,28 @@ export function StepEnds(p: StepEndsProps) {
             {edit.field}
           </>
         ) : p.typed ? (
-          <input
-            className="k-stepv k-steptype"
-            inputMode="decimal"
-            autoComplete="off"
-            aria-label={p.label}
-            // as wide as the number there: a longer one scrolls inside, the tile stays (W-251)
-            size={Math.max(2, p.typed.value.length)}
-            value={draft ?? p.typed.value}
-            onFocus={(e) => e.currentTarget.select()}
-            onChange={(e) => setDraft(e.target.value)}
-            onBlur={commit}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") e.currentTarget.blur();
-              if (e.key === "Escape") {
-                setDraft(null);
-                onShut?.();
-              }
-            }}
-          />
+          <>
+            <input
+              className="k-stepv k-steptype"
+              inputMode="decimal"
+              autoComplete="off"
+              aria-label={p.label}
+              // as wide as the number there: a longer one scrolls inside, the tile stays (W-251)
+              size={Math.max(2, p.typed.value.length)}
+              value={draft ?? p.typed.value}
+              onFocus={(e) => e.currentTarget.select()}
+              onChange={(e) => setDraft(e.target.value)}
+              onBlur={commit}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") e.currentTarget.blur();
+                if (e.key === "Escape") {
+                  setDraft(null);
+                  onShut?.();
+                }
+              }}
+            />
+            {edit.field}
+          </>
         ) : (
           <span className="k-stepv">{p.shown}</span>
         )}
