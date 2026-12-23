@@ -1,14 +1,24 @@
 // VIS-04, PAT-01: every place keeps one gap between its cards, no frames, and nothing stuck to
-// the bottom covers anything else, at 390 and 320 px (one project each). His 14 Nov: «il
+// the bottom covers anything else, at 390, 320 and 360 px (one project each). His 14 Nov: «il
 // padding è fatto male… alcune cose hanno i contorni altre no… non esistono tool appositi?».
-import { expect, test, type Page } from "@playwright/test";
+import {
+  devices,
+  expect,
+  test,
+  type Browser,
+  type Page,
+  type TestInfo,
+} from "@playwright/test";
 import { readFileSync, writeFileSync } from "node:fs";
+import { siblingsInPage } from "../scripts/ui-measure.mjs";
+import { giveBand, SMARTBAND } from "./band-hand";
 import {
   measureBoxLines,
   measureConformity,
   measureHeads,
   measureLayout,
 } from "./layout";
+import { MADE_UP, NOW, PAGES } from "./places";
 
 const PLACES = [
   "/oggi",
@@ -81,7 +91,7 @@ test("a row that scrolls sideways never scrolls or stretches up and down (his §
 
 // Q-62 (a), his «yc» 27 Nov (W-13, `deprecated-study.md` §4): the five rules his photos break,
 // each case listed per page and width. A case not in the baseline fails; a fixed one is taken
-// out of it — the baseline only shrinks, like lint's (CONFORMITY_UPDATE=seed writes a new place).
+// out of it — the baseline only shrinks, like lint's (CONFORMITY_UPDATE=seed writes a new place, never a case more to a page the file holds).
 // After a fix:
 //   CONFORMITY_UPDATE=1 npx playwright test e2e/layout.spec.ts -g conformity
 const BASELINE = "e2e/conformity-baseline.json";
@@ -94,13 +104,29 @@ async function openAll(page: Page, url: string, level: number) {
   await page.evaluate(([k, v]) => localStorage.setItem(k!, v!), [HERO, String(level)]);
   await page.reload();
   await page.evaluate(() => document.fonts.ready);
-  if (level > 0)
-    for (let i = 0; i < 40; i++) {
-      const closed = page.locator('main button.k-head[aria-expanded="false"]').first();
-      if (!(await closed.count())) break;
-      await closed.click();
-    }
-  await page.waitForTimeout(700);
+  if (level > 0) await openBoxes(page);
+  await still(page);
+}
+
+/** Every shut Box opened by its head; how many. */
+async function openBoxes(page: Page) {
+  let opened = 0;
+  for (; opened < 40; opened++) {
+    const closed = page.locator('main button.k-head[aria-expanded="false"]').first();
+    if (!(await closed.count())) break;
+    await closed.click();
+  }
+  return opened;
+}
+
+async function still(page: Page, first = 700) {
+  // a page or a box still loading is a skeleton with no words: it would pass as clean. The
+  // gallery shows skeletons as pieces of its own
+  if (!page.url().endsWith("/kit"))
+    await expect(page.locator(".k-skel"), page.url() + ": still loading").toHaveCount(0, {
+      timeout: 15_000,
+    });
+  await page.waitForTimeout(first);
   // a tile still sliding in (`k-door-in`, up to 660 ms) reads as cut on a slow runner: wait
   // for every animation that ends (the weather's and the shimmer's never do), 5 s at most
   await page.evaluate(() =>
@@ -116,42 +142,187 @@ async function openAll(page: Page, url: string, level: number) {
   );
 }
 
-test("conformity: no free text, no action after a list, rows fill, no scrollbar or arrow, nothing spills (VIS-111, VIS-110, VIS-06, VIS-63; W-12)", async ({
+/** Every rule's cases on the page as it stands, one line each, «×3» for the same line thrice. */
+async function measured(page: Page): Promise<string[]> {
+  const r = {
+    ...(await page.evaluate(measureConformity)),
+    // the pixels go: a case keeps its line when a font moves it by one. «empty band» stays
+    // `ui-check`'s, for the eye: on a section with little in it, it is plain air
+    siblings: (await page.evaluate(siblingsInPage, 24))
+      .filter((c) => !c.startsWith("empty band"))
+      .map((c) => c.replace(/\d+([/,×]\s?\d+)*/g, "#")),
+  };
+  return Object.entries(r).flatMap(([rule, cases]) => cases.map((c) => rule + ": " + c));
+}
+const TIMES = / ×(\d+)$/;
+/** Lines as counts: a second case with the same words is a new case. */
+function counted(lines: readonly string[]) {
+  const n = new Map<string, number>();
+  for (const l of lines) {
+    const line = l.replace(TIMES, "");
+    n.set(line, (n.get(line) ?? 0) + Number(TIMES.exec(l)?.[1] ?? 1));
+  }
+  return n;
+}
+const written = (n: Map<string, number>) =>
+  [...n]
+    .filter(([, k]) => k > 0)
+    .map(([line, k]) => (k > 1 ? `${line} ×${k}` : line))
+    .sort();
+
+/** The baseline read once and written once a test: `judge` a page's cases, then `save`. */
+function baseline() {
+  const base: Record<string, string[]> = JSON.parse(readFileSync(BASELINE, "utf8"));
+  const update = process.env.CONFORMITY_UPDATE;
+  return {
+    judge(key: string, lines: string[]) {
+      const now = counted(lines);
+      const kept = counted(base[key] ?? []);
+      // the baseline only shrinks: a new case is fixed, never written in; `seed` writes only a
+      // page or level it does not hold yet (a new place measured)
+      const seed = update === "seed" && !(key in base);
+      const added = new Map([...now].map(([l, k]) => [l, k - (kept.get(l) ?? 0)]));
+      expect
+        .soft(
+          seed ? [] : written(added),
+          key + ": new cases (fix them; the baseline only shrinks)",
+        )
+        .toEqual([]);
+      if (update)
+        base[key] = seed
+          ? written(now)
+          : written(
+              new Map([...kept].map(([l, k]) => [l, Math.min(k, now.get(l) ?? 0)])),
+            );
+    },
+    save() {
+      if (update)
+        writeFileSync(
+          BASELINE,
+          JSON.stringify(Object.fromEntries(Object.entries(base).sort()), null, 2) + "\n",
+        );
+    },
+  };
+}
+
+/** The made-up account's own browser page, its clock at the instant its server stands at. */
+async function madeUp(
+  browser: Browser,
+  info: TestInfo,
+  more: { userAgent?: string } = {},
+) {
+  const context = await browser.newContext({
+    ...devices["iPhone 13"],
+    viewport: info.project.use.viewport!,
+    colorScheme: "dark",
+    baseURL: MADE_UP.url,
+    storageState: MADE_UP.state,
+    ...more,
+  });
+  const page = await context.newPage();
+  await page.clock.setFixedTime(new Date(NOW));
+  return page;
+}
+
+test("conformity: every fact in a tile, two lines at most, nothing over a drawing, one head a section, tiles in line (VIS-111, VIS-110, VIS-06, VIS-63; W-12)", async ({
   page,
 }, info) => {
   test.setTimeout(240_000);
-  const base: Record<string, string[]> = JSON.parse(readFileSync(BASELINE, "utf8"));
+  const base = baseline();
   // the gallery too (W-12, VIS-111): every piece as it stands there, in the states it shows —
   // nothing opened by the test, the gallery opens what it means to show
   for (const url of [...PLACES, "/kit"])
     for (const level of url === "/oggi" ? [0, 1, 2] : url === "/kit" ? [0] : [0, 1]) {
       await openAll(page, url, level);
-      const r = await page.evaluate(measureConformity);
-      const now = Object.entries(r)
-        .flatMap(([rule, cases]) => cases.map((c) => rule + ": " + c))
-        .sort();
       const key = info.project.name + " " + url + (level ? " open " + level : "");
-      if (process.env.CONFORMITY_UPDATE) {
-        // the baseline only shrinks: a new case is fixed, never written in; `seed` writes only
-        // a page or level it does not hold yet (a new place measured)
-        const seed = process.env.CONFORMITY_UPDATE === "seed" && !(key in base);
-        const kept = base[key] ?? [];
-        const added = now.filter((c) => !kept.includes(c));
-        expect.soft(seed ? [] : added, key + ": new cases").toEqual([]);
-        base[key] = seed ? now : now.filter((c) => kept.includes(c));
-        if (!base[key]!.length) base[key] = [];
-        continue;
-      }
-      expect
-        .soft(
-          now.filter((c) => !(base[key] ?? []).includes(c)),
-          key + ": new cases (fix them; the baseline only shrinks)",
-        )
-        .toEqual([]);
+      base.judge(key, await measured(page));
     }
-  if (process.env.CONFORMITY_UPDATE)
-    writeFileSync(
-      BASELINE,
-      JSON.stringify(Object.fromEntries(Object.entries(base).sort()), null, 2) + "\n",
+  base.save();
+});
+
+// The guard itself: made-up markup, each rule broken once, and the same row whole.
+test("conformity: a loose word, a third line, a tile in a tile, words over a drawing and a head that differs are caught (VIS-111)", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "360", "the same at every width");
+  const T = "background: rgb(80 80 80 / 0.5); padding: 4px; display: inline-block";
+  const box = (head: string, body = "") =>
+    `<div class="k-row"><div class="k-shape"><div class="k-box" style="position: relative; background: #111">
+      <div class="k-top">${head}</div>${body}</div></div></div>`;
+  const title = (style = T) => `<span class="k-title" style="${style}">Passi</span>`;
+  const rules = async (...rows: string[]) => {
+    await page.setContent(
+      `<main class="k-page"><section class="k-section"><h2>Prova</h2>${rows.join("")}</section></main>`,
     );
+    const r = await page.evaluate(measureConformity);
+    return Object.entries(r).flatMap(([rule, cases]) => cases.map(() => rule));
+  };
+  const whole = box(title(), `<p style="${T}">28.456<br />fino alle 15:03</p>`);
+  expect(await rules(whole, whole), "a tiled row").toEqual([]);
+  expect(await rules(box(title() + "<span>Mercoledì 23</span>"))).toEqual(["text"]);
+  // a head's own name too, as a plain row's
+  expect(await rules(box(title("")))).toEqual(["text"]);
+  const three = `<p style="${T}">Passi<br />28.456<br />15:03</p>`;
+  expect(await rules(box(title(), three))).toEqual(["lines"]);
+  const button = `<span style="${T}"><button style="${T}">Scegli</button></span>`;
+  expect(await rules(box(title() + button))).toEqual(["inner"]);
+  const drawing = (opacity: number) =>
+    `<span class="k-artclip" aria-hidden="true" style="position: absolute; inset: 0; opacity: ${opacity}"><span class="k-glyph"><svg width="60" height="60"><circle cx="30" cy="30" r="30" /></svg></span></span>`;
+  expect(await rules(box(title(), drawing(0.12)))).toEqual(["art"]);
+  expect(await rules(box(title(), drawing(0))), "a drawing not shown").toEqual([]);
+  const off = box(title(T + "; margin-left: 20px"));
+  expect(await rules(whole, whole, off)).toEqual(["heads"]);
+});
+
+// The empty account above hides what a full page shows: every kind of page, a detail's too, on a
+// made-up account, as it opens and with its boxes open. Not at 390: 320 and his 360 bound it.
+test("conformity: every page, full (VIS-111)", async ({ browser }, info) => {
+  test.skip(info.project.name === "390", "measured at 320 and 360");
+  test.setTimeout(600_000);
+  const base = baseline();
+  const page = await madeUp(browser, info);
+  for (const [kind, url] of Object.entries(PAGES)) {
+    const key = `${info.project.name} full ${kind}`;
+    const answer = await page.goto(url);
+    await page.evaluate(() => document.fonts.ready);
+    // a page gone (404) would be measured as a clean one
+    expect.soft(answer?.status(), kind).toBe(200);
+    await expect.soft(page.locator(".k-page, .k-sheet").first(), kind).toBeVisible();
+    await still(page, 250);
+    base.judge(key, await measured(page));
+    if (!(await openBoxes(page))) continue;
+    await still(page, 250);
+    base.judge(key + " open", await measured(page));
+  }
+  // «Il giorno» at each of its levels; last, since the level is kept
+  for (const level of [0, 1, 2]) {
+    await openAll(page, "/oggi", level);
+    base.judge(`${info.project.name} full /oggi level ${level}`, await measured(page));
+  }
+  base.save();
+  await page.context().close();
+});
+
+// Its row shows only with the phone app's hand (W-233), so no address reaches it: a made-up file.
+test("conformity: Impostazioni with the smartband read (VIS-111, W-233)", async ({
+  browser,
+}, info) => {
+  test.skip(info.project.name === "390", "measured at 320 and 360");
+  const base = baseline();
+  const page = await madeUp(browser, info, { userAgent: SMARTBAND.userAgent });
+  await giveBand(page.context());
+  await page.goto("/profilo");
+  const row = page.locator(".k-row", {
+    has: page.locator(".k-title", { hasText: /^Smartband$/ }),
+  });
+  await expect(
+    row,
+    "the Smartband row is not on /profilo: nothing of it was measured (bandUser, app/_server/band.ts)",
+  ).toBeVisible();
+  await expect(row.getByText(SMARTBAND.shows), "the file was not read").toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await still(page);
+  base.judge(`${info.project.name} full /profilo smartband read`, await measured(page));
+  base.save();
+  await page.context().close();
 });
