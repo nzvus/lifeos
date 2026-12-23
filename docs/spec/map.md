@@ -5,7 +5,7 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **36** · screen components outside the kit: **117** · kit pieces: **115**
+- routes: **36** · screen components outside the kit: **118** · kit pieces: **115**
 - components that take input (a form, a field): **28**
 - components where a quantity, a time or a date is typed: **14**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **16**
@@ -151,18 +151,18 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | piece | used by (files) | where |
 |---|---|---|
 | `PageHeader` | 27 | app/(app)/[area]/[type]/[id]/new-forms.tsx, app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx … (27) |
-| `Box` | 26 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (26) |
+| `Box` | 25 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (25) |
 | `Field` | 17 | app/(app)/kit/clock-sample.tsx, features/account/SettingsForm.tsx, features/account/ThemePicker.tsx … (17) |
+| `PlanBox` | 13 | app/(app)/kit/measures-sample.tsx, app/(app)/kit/preps-sample.tsx, app/(app)/kit/progress-sample.tsx … (13) |
 | `List` | 12 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (12) |
-| `PlanBox` | 12 | app/(app)/kit/measures-sample.tsx, app/(app)/kit/preps-sample.tsx, app/(app)/kit/progress-sample.tsx … (12) |
 | `Glyph` | 10 | app/(app)/kit/listhead-sample.tsx, features/day/DayView.tsx, features/day/Timeline.tsx … (10) |
 | `ShutBox` | 7 | app/(app)/kit/addtile-sample.tsx, app/(app)/kit/ingredient-sample.tsx, features/add/AddThings.tsx … (7) |
 | `AreaFilter` | 6 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (6) |
-| `FactRow` | 6 | app/(app)/kit/barcode-sample.tsx, app/(app)/kit/choice-sample.tsx, app/(app)/kit/edit-sections.tsx … (6) |
+| `InfoTile` | 6 | app/(app)/kit/edit-sections.tsx, features/account/SettingsRow.tsx, features/band-door/BandDoor.tsx … (6) |
 | `ActionRow` | 5 | app/(app)/kit/action-sample.tsx, app/(app)/kit/live-sample.tsx, app/(app)/kit/note-sample.tsx … (5) |
 | `Banner` | 5 | features/gallery/Pieces.tsx, features/plan/BlockComposer.tsx, features/plan/CycleComposer.tsx … (5) |
+| `FactRow` | 5 | app/(app)/kit/barcode-sample.tsx, app/(app)/kit/choice-sample.tsx, app/(app)/kit/edit-sections.tsx … (5) |
 | `FormError` | 5 | features/account/TrackerForm.tsx, features/day/EntrySheet.tsx, features/library/ExerciseForm.tsx … (5) |
-| `InfoTile` | 5 | app/(app)/kit/edit-sections.tsx, features/band-door/BandDoor.tsx, features/library/boxes.tsx … (5) |
 | `MealBox` | 5 | app/(app)/[area]/[type]/[id]/recipe-extra.tsx, app/(app)/kit/touch-sample.tsx, features/day/EntryRow.tsx … (5) |
 | `Nutrients` | 5 | app/(app)/[area]/[type]/[id]/food-extra.tsx, app/(app)/kit/balance-sample.tsx, features/food/Composer.tsx … (5) |
 | `AddTile` | 4 | app/(app)/kit/addtile-sample.tsx, features/add/AddThings.tsx, features/add/LineAdd.tsx … (4) |
@@ -301,7 +301,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/oggi/elenco` | rifinita | a redirect since 29 Nov (W-07): the last area's Elenco | 0 | 0 |
 | `/oggi/piano` | vecchia | as /[area]/piano | 1 | 0 |
 | `/palestra` | vecchia | the gym's start | 0 | 0 |
-| `/profilo` | vecchia | — | 4 | 2 |
+| `/profilo` | vecchia | — | 5 | 2 |
 | `/profilo/cestino` | vecchia | — | 0 | 0 |
 | `/prova-banda` | — | a trial, deleted after (W-233) | 1 | 0 |
 | `/sign-in` | — | auth | 1 | 1 |
@@ -313,4 +313,4 @@ Pages: **5** rifinite · **2** in parte · **22** vecchie.
 ## 6. Components no route reaches
 Candidates to delete, each to be checked (a test, the gallery or a dynamic import may still use it).
 
-- `features/band/BandBox.tsx` (98 lines)
+- `features/band/BandBox.tsx` (99 lines)
