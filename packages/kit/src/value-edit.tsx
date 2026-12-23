@@ -141,7 +141,11 @@ export function useValueEdit<T>(
   } = {},
 ) {
   const host = useRef<HTMLElement | null>(null);
-  const setHost = useCallback((el: HTMLElement | null) => void (host.current = el), []);
+  // never set back to null: a caller's inline ref is taken off and put on again at each draw, and
+  // the field inside it, placed before its parent's ref is back, would find no piece
+  const setHost = useCallback((el: HTMLElement | null) => {
+    if (el) host.current = el;
+  }, []);
   const [state, setState] = useState<State<T>>(
     o.open && editor ? { at: "open" } : { at: "rest" },
   );

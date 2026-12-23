@@ -67,7 +67,8 @@ export function MicroSky({
       el.removeEventListener("scroll", look);
       ro.disconnect();
     };
-  }, []);
+    // the bars come after their waiting tile: looked at anew
+  }, [waiting]);
   const [about, setAbout] = useState<string | null>(null);
   // the micro a hold on its bar opened the label on, its amount then typed at once
   const [held, setHeld] = useState<string | null>(null);

@@ -67,6 +67,13 @@ export async function measureEdits() {
     f.value = v;
     f.dispatchEvent(new Event("input", { bubbles: true }));
   };
+  // the one just opened: a sample drawn open beside it never has the focus
+  const field = (box: Element) => {
+    const a = document.activeElement;
+    return a instanceof HTMLInputElement && a.matches(".k-misin") && box.contains(a)
+      ? a
+      : null;
+  };
   let fields = 0;
   const found: string[] = [];
   const n = all().length;
@@ -134,7 +141,7 @@ export async function measureEdits() {
       const added = [...words(row)].filter((w) => !before.words.has(w)).slice(0, 3);
       if (added.length) said.push("word «" + added.join(" ") + "»");
     }
-    const f = box.querySelector<HTMLInputElement>("input.k-misin");
+    const f = field(box);
     if (f) {
       fields++;
       const moves = (when: string) => {
@@ -147,7 +154,17 @@ export async function measureEdits() {
       moves("open");
       // … and what is typed starts where the value stood, in its size (a number at its tile's
       // end is written from its last digit)
-      const at = box.querySelector("[data-under]");
+      const mine = f.getBoundingClientRect();
+      const far = (u: Element) => {
+        const q = u.getBoundingClientRect();
+        return (
+          Math.abs(q.top + q.height / 2 - mine.top - mine.height / 2) +
+          Math.max(0, q.left - mine.right, mine.left - q.right)
+        );
+      };
+      const at = [...box.querySelectorAll("[data-under]")].sort(
+        (a, b) => far(a) - far(b),
+      )[0];
       const text = at && document.createTreeWalker(at, NodeFilter.SHOW_TEXT).nextNode();
       const type = getComputedStyle(f);
       if (text && type.textAlign === "right") {
@@ -173,8 +190,28 @@ export async function measureEdits() {
       moves("typing");
       f.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
       await wait(120);
-      if (box.querySelector("input.k-misin")) said.push("stays open after Esc");
+      if (f.isConnected) said.push("stays open after Esc");
       moves("shut");
+      // a number saved: the new one is drawn at once, where the old one was (W-251)
+      if (f.inputMode === "decimal" && e.isConnected) {
+        if (hold)
+          e.dispatchEvent(
+            new MouseEvent("contextmenu", { bubbles: true, cancelable: true }),
+          );
+        else (e as HTMLElement).click();
+        await wait(150);
+        const again = field(box);
+        if (again) {
+          typed(again, "7");
+          again.dispatchEvent(
+            new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
+          );
+          await wait(30);
+          const now = box.querySelector(".k-missaid");
+          if (now && !now.textContent?.includes("7"))
+            said.push("the new value is not drawn while it saves");
+        }
+      }
     }
     if (said.length) found.push(name + ": " + said.join(", "));
     const a = document.activeElement;
