@@ -92,7 +92,7 @@ export const holdDown = () => down;
  */
 export const holdOf = () => (down ? seq : 0);
 
-/** For a test: the module as at load. */
+/** No press in hand, as at load: what a key does is no finger's (`keys.ts`), and for a test. */
 export function holdReset() {
   touching = false;
   held = false;

@@ -23,6 +23,7 @@ import {
   NO_HELD,
   ToastSlot,
   useGo,
+  useUndos,
   useHeld,
   type Held,
 } from "@lifeos/kit";
@@ -205,9 +206,18 @@ export function DayView({
   const untimed = [...allUntimed, ...early.untimed].filter((r) => !gone.has(r.id));
   const [toast, setToast] = useState<Toast | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // each «Annulla» is the toast's and Ctrl+Z's, run once (`useUndos`, W-258)
+  const keep = useUndos();
   const say = (t: Toast) => {
     clearTimeout(timer.current);
-    setToast(t);
+    const undo =
+      t.undo &&
+      (keep(async () => {
+        setToast((now) => (now === shown ? null : now));
+        await t.undo!().catch(failed);
+      }) as NonNullable<Toast["undo"]>);
+    const shown: Toast = undo ? { ...t, undo } : t;
+    setToast(shown);
     timer.current = setTimeout(() => setToast(null), TOAST_MS);
   };
   // Once: the toast of what ⊕ ticked, and the address without `?fatto=` (a reload says nothing).
@@ -333,8 +343,12 @@ export function DayView({
       .catch(() => null);
     if (done === null) return food.brands.gone;
     // a prep's tap: the tile says it, a second tap undoes it; a toast over the box's rows for
-    // 5 s after each tap said it twice (stato §25 critic (3), rule 03)
-    if (quiet) return null;
+    // 5 s after each tap said it twice (stato §25 critic (3), rule 03); Ctrl+Z undoes it too
+    if (quiet) {
+      const { undo } = back(done.undo);
+      if (undo) keep(undo);
+      return null;
+    }
     say({ text: "«" + name + "»: " + label, ...back(done.undo) });
     return null;
   };
@@ -735,15 +749,7 @@ export function DayView({
                 <button
                   type="button"
                   className="k-btn link"
-                  onClick={async () => {
-                    const undo = toast.undo!;
-                    setToast(null);
-                    try {
-                      await undo();
-                    } catch {
-                      failed();
-                    }
-                  }}
+                  onClick={() => void toast.undo!()}
                 >
                   Annulla
                 </button>

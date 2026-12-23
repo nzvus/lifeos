@@ -3,7 +3,7 @@
  * Pages never mount them; which addresses show them is `features/shell/nav.ts`.
  */
 import { Suspense, type ReactNode } from "react";
-import { HeldKeep, RollText, SidewaysWheel } from "@lifeos/kit";
+import { HeldKeep, Keys, RollText, SidewaysWheel } from "@lifeos/kit";
 import { AppWords } from "@/features/shell/AppWords";
 import { AppNav } from "@/features/shell/AppNav";
 import { AppGo, AppLinks } from "@/features/shell/AppGo";
@@ -27,6 +27,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         <SidewaysWheel />
         {/* a line too long for its tile rolls in a loop instead of «…» (W-114, W-117) */}
         <RollText />
+        {/* F2 changes what has the focus, Ctrl+Z undoes (W-258) */}
+        <Keys />
         <Suspense fallback={null}>
           <AppNav />
           {/* the waits on this phone, timed and sent as the page hides (DT-64) */}

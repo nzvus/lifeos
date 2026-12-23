@@ -2,9 +2,11 @@
 /**
  * Toast (PAT-74, PAT-21): one at a time above the NavBar, 5 s, its only action «Annulla»; drawn on
  * <body> (`ToastSlot`, W-130).
- * `useToast()` gives a page `say(text, undo?)` and the `toast` element to render once.
+ * `useToast()` gives a page `say(text, undo?)` and the `toast` element to render once. Gone, its
+ * undo is still Ctrl+Z's (`keys.ts`, W-258).
  */
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { useUndos } from "./keys";
 import { useLeave } from "./leave";
 import { TOAST_MS, TOAST_START, toastReducer, type ToastData } from "./toast";
 import { ToastSlot } from "./ToastSlot";
@@ -51,9 +53,17 @@ export function useToast() {
   const [state, dispatch] = useReducer(toastReducer, TOAST_START);
   const undos = useRef(new Map<number, () => unknown>());
   const seq = useRef(1);
+  const keep = useUndos();
   const say = useCallback((text: string, undo?: () => unknown) => {
     const n = seq.current++;
-    if (undo) undos.current.set(n, undo);
+    if (undo)
+      undos.current.set(
+        n,
+        keep(() => {
+          dispatch({ type: "undo", n });
+          return undo();
+        }),
+      );
     dispatch({ type: "show", n, text, undoable: !!undo });
   }, []);
   const onExpire = useCallback((n: number) => {
@@ -63,7 +73,6 @@ export function useToast() {
   const onUndo = useCallback((n: number) => {
     const run = undos.current.get(n);
     undos.current.delete(n);
-    dispatch({ type: "undo", n });
     void run?.();
   }, []);
   const toast = <Toast toast={state.current} onUndo={onUndo} onExpire={onExpire} />;

@@ -1,5 +1,5 @@
-// One language of gestures (W-258; PAT-13, W-251), with a mouse, on the `/kit` gallery: the trial
-// G21 of fleet's table, and what was found against it.
+// One language of gestures (W-258; PAT-13, W-251), with a mouse and with the keys, on the `/kit`
+// gallery: the trials G21, G23, G24 and G25 of fleet's table, and three faults found against it.
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 // a mouse and its keys: the phone's emulation sends a finger's events
@@ -94,4 +94,88 @@ test("while a value is typed no line beside it rolls (PAT-13 «nothing moves», 
   }
   await page.keyboard.press("Escape");
   await expect.poll(places, { timeout: 8000 }).not.toBe(at);
+});
+
+test("F2 changes what has the focus, and is the field's own once typing (W-258, G24)", async ({
+  page,
+}) => {
+  const name = page.locator("#confezioni .k-variant.k-hold").first();
+  await name.focus();
+  await page.keyboard.press("F2");
+  const field = page.locator("#confezioni input.k-misin:focus");
+  await expect(field).toHaveCount(1);
+  await field.fill("Barilla");
+  await page.keyboard.press("F2");
+  await expect(field).toHaveValue("Barilla");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#confezioni input.k-misin:focus")).toHaveCount(0);
+});
+
+test("Del takes a line off, Ctrl+Z puts it back, its toast gone or not (W-258, G25)", async ({
+  page,
+}) => {
+  const table = page.locator("#ingredienti");
+  const oats = table.getByRole("button", { name: "Quanto Fiocchi d'avena" });
+  await oats.focus();
+  await page.keyboard.press("Delete");
+  await expect(oats).toHaveCount(0);
+  await page.keyboard.press("Control+z");
+  await expect(oats).toHaveCount(1);
+  await expect(page.locator(".k-toast", { hasText: "Tolto" })).toHaveCount(0);
+  // once only: nothing left to undo
+  await page.keyboard.press("Control+z");
+  await expect(oats).toHaveCount(1);
+  // two lines, and the toast's five seconds passed: the newest first
+  await oats.focus();
+  await page.keyboard.press("Delete");
+  const held = table.getByRole("button", { name: "Quanto Gelato proteico" });
+  await held.focus();
+  await page.keyboard.press("Delete");
+  await expect(held).toHaveCount(0);
+  await page.waitForTimeout(5600);
+  await page.keyboard.press("Control+z");
+  await expect(held).toHaveCount(1);
+  await expect(oats).toHaveCount(0);
+  await page.keyboard.press("Control+z");
+  await expect(oats).toHaveCount(1);
+});
+
+test("in a field Del and Ctrl+Z are the field's (W-258)", async ({ page }) => {
+  const oats = page
+    .locator("#ingredienti")
+    .getByRole("button", { name: "Quanto Fiocchi d'avena" });
+  await oats.focus();
+  await page.keyboard.press("Delete");
+  await expect(oats).toHaveCount(0);
+  const held = page
+    .locator("#ingredienti")
+    .getByRole("button", { name: "Quanto Gelato proteico" });
+  await held.focus();
+  await page.keyboard.press("F2");
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Delete");
+  await page.keyboard.press("Control+z");
+  await expect(page.locator("#ingredienti input.k-misin:focus")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(oats).toHaveCount(0);
+  await expect(held).toHaveCount(1);
+});
+
+test("Alt ↑ ↓ moves the line that has the focus, and the focus goes with it (W-258, G23)", async ({
+  page,
+}) => {
+  const list = page.locator("#compositore-ordine");
+  // its three lines; what can be added follows them
+  const order = async () => (await list.locator(".k-title").allInnerTexts()).slice(0, 3);
+  await list.getByRole("button", { name: "Togli Squat" }).focus();
+  await page.keyboard.press("Alt+ArrowDown");
+  await expect.poll(order).toEqual(["Panca piana", "Rematore con bilanciere", "Squat"]);
+  await page.keyboard.press("Alt+ArrowUp");
+  await page.keyboard.press("Alt+ArrowUp");
+  await expect.poll(order).toEqual(["Squat", "Panca piana", "Rematore con bilanciere"]);
+  // on the first there is no «Su», and nothing happens
+  await page.keyboard.press("Alt+ArrowUp");
+  await expect.poll(order).toEqual(["Squat", "Panca piana", "Rematore con bilanciere"]);
+  await page.keyboard.press("Delete");
+  await expect(list.getByRole("button", { name: "Togli Squat" })).toHaveCount(0);
 });
