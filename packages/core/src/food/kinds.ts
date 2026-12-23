@@ -104,31 +104,60 @@ export type KindLine = {
 /** Macro → kind → grams, "none" for what no estimate splits. */
 export type MacroKinds = Record<Macro, Record<string, number>>;
 
+/** The catalog fields a macro's split reads, in the kinds' order. */
+const SPLIT = MACROS.map((m) => [m, KINDS[m].map((k) => m + "_" + k)] as const);
+/** One line's grams, by macro and kind, in the order they are added. */
+type Grams = readonly (readonly [Macro, string, number])[];
+/**
+ * The lines split last, by the text of all a split reads: the same food is split for its row, its
+ * preps, the meals it is in and the reference, on every day drawn, whatever the day's targets
+ * (W-237 A1). A split is a function of these texts alone, so an old one is never wrong.
+ */
+const splits = new Map<string, Grams>();
+const MOST_SPLITS = 4_000;
+
 export function macroKinds(
   lines: readonly KindLine[],
   servings: string | null = null,
 ): MacroKinds {
   const out = Object.fromEntries(MACROS.map((m) => [m, {}])) as MacroKinds;
-  const times = new Big(servings ?? "1");
-  for (const l of lines)
-    for (const m of MACROS) {
-      const per = l.values[m];
-      if (per === undefined) continue;
-      const grams = hundredth(new Big(per).times(l.quantity).times(times));
-      if (grams.lte(0)) continue;
-      let est = KINDS[m].map(
-        (k) => [k, Number(l.estimates?.[m + "_" + k] ?? 0)] as const,
-      );
-      const listed = (l.estimates?.[FIBRE_TYPES] ?? "")
-        .split(",")
-        .flatMap((t) => (V1_FIBRE[t.trim()] ? [V1_FIBRE[t.trim()]!] : []));
-      if (m === "fibre" && est.every(([, v]) => v <= 0) && listed.length > 0)
-        est = listed.map((k) => [k, 1] as const);
-      const sum = est.reduce((a, [, v]) => a + Math.max(0, v), 0);
-      const add = (k: string, g: number) => (out[m][k] = (out[m][k] ?? 0) + g);
-      if (sum <= 0) add("none", grams.toNumber());
-      else
-        for (const [k, v] of est) if (v > 0) add(k, grams.times(v).div(sum).toNumber());
+  for (const l of lines) {
+    const est = l.estimates;
+    // a text no value holds between them: two lines that differ never share a key
+    let key = `${servings ?? "1"}\n${l.quantity}\n${est?.[FIBRE_TYPES] ?? ""}`;
+    for (const [m, fields] of SPLIT) {
+      key += `\n${l.values[m] ?? "none"}`;
+      for (const f of fields) key += `\n${est?.[f] ?? ""}`;
     }
+    let grams = splits.get(key);
+    if (!grams) {
+      if (splits.size >= MOST_SPLITS) splits.clear();
+      splits.set(key, (grams = splitLine(l, servings)));
+    }
+    for (const [m, k, g] of grams) out[m][k] = (out[m][k] ?? 0) + g;
+  }
+  return out;
+}
+
+function splitLine(l: KindLine, servings: string | null): Grams {
+  const out: [Macro, string, number][] = [];
+  const times = new Big(servings ?? "1");
+  for (const m of MACROS) {
+    const per = l.values[m];
+    if (per === undefined) continue;
+    const grams = hundredth(new Big(per).times(l.quantity).times(times));
+    if (grams.lte(0)) continue;
+    let est = KINDS[m].map((k) => [k, Number(l.estimates?.[m + "_" + k] ?? 0)] as const);
+    const listed = (l.estimates?.[FIBRE_TYPES] ?? "")
+      .split(",")
+      .flatMap((t) => (V1_FIBRE[t.trim()] ? [V1_FIBRE[t.trim()]!] : []));
+    if (m === "fibre" && est.every(([, v]) => v <= 0) && listed.length > 0)
+      est = listed.map((k) => [k, 1] as const);
+    const sum = est.reduce((a, [, v]) => a + Math.max(0, v), 0);
+    if (sum <= 0) out.push([m, "none", grams.toNumber()]);
+    else
+      for (const [k, v] of est)
+        if (v > 0) out.push([m, k, grams.times(v).div(sum).toNumber()]);
+  }
   return out;
 }

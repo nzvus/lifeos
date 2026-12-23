@@ -164,11 +164,18 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
         readFoodChoices(db, owner, today, undefined, known),
       )
     : [];
-  // the day's lines' estimates and every food's (for the reference, §325), in one read
-  const ids = [...new Set([...days.flatMap(foodIds), ...choiceIds(choices)])];
-  const kinds = await kept(db, owner, "estimates", { ids, choices }, () =>
-    readFoodEstimates(db, owner, ids, choices),
-  );
+  // every food's estimates (for the reference, §325), the same on every day, and apart from them
+  // those of the days' lines that no choice holds (a food archived since): another day then reads
+  // and keys only these, most days none (W-237 A1)
+  const his = [...new Set(choiceIds(choices))];
+  const held = new Set(his);
+  const others = [...new Set(days.flatMap(foodIds))].filter((id) => !held.has(id));
+  const estimatesOf = (ids: string[]) =>
+    kept(db, owner, "estimates", { ids, choices }, () =>
+      readFoodEstimates(db, owner, ids, choices),
+    );
+  const [ofHis, ofOthers] = await Promise.all([his, others].map(estimatesOf));
+  const kinds = ofOthers!.size > 0 ? new Map([...ofHis!, ...ofOthers!]) : ofHis!;
   // the two below read nothing and take no clock: kept by their inputs alone (DT-63, task 5b)
   const refIn = { foods: valueInputs(choices), kinds, targets, micros };
   const valueRef = await kept(db, owner, "valueRef", refIn, async () =>
