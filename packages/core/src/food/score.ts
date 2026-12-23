@@ -326,6 +326,8 @@ export function lineShares(
   lines: readonly ScoreLine[],
   servings: string | null,
   refs: DailyRefs,
+  /** `foodParts` of the same three, when the caller has it. */
+  parts = foodParts(lines, servings, refs),
 ): Record<string, number[]> {
   const times = Number(servings ?? "1");
   const amount = (l: ScoreLine, field: string) =>
@@ -360,7 +362,6 @@ export function lineShares(
     ),
     sharesOf(kinds.map((k) => k.fat["n3"] ?? 0)),
   ]);
-  const parts = foodParts(lines, servings, refs);
   const worst = parts
     ? Object.entries(parts.detail.limits).sort((a, b) => b[1] - a[1])[0]?.[0]
     : undefined;
@@ -384,9 +385,10 @@ export function lineCuts(
   lines: readonly ScoreLine[],
   servings: string | null,
   refs: DailyRefs,
+  parts?: FoodParts | null,
 ): Record<string, Cut> {
   return Object.fromEntries(
-    Object.entries(lineShares(lines, servings, refs)).map(([key, xs]) => [
+    Object.entries(lineShares(lines, servings, refs, parts)).map(([key, xs]) => [
       key,
       {
         by: "line" as const,

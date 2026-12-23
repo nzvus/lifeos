@@ -8,6 +8,7 @@ import { MICROS } from "../engines/targets";
 import { seeded } from "../verbs/property";
 import { FIBRE_TYPES, KINDS, macroKinds, MACROS, type KindLine } from "./kinds";
 import { dayMicros } from "./micros";
+import { lineTotals } from "./totals";
 
 /** The two as they were written before anything was remembered. */
 function kindsPlain(lines: readonly KindLine[], servings: string | null) {
@@ -55,8 +56,18 @@ function microsPlain(lines: readonly KindLine[], servings: string | null) {
   return Object.fromEntries([...sums].map(([m, v]) => [m, v.toNumber()]));
 }
 
+function totalsPlain(lines: readonly KindLine[], servings: string | null) {
+  const sums = new Map<string, Big>();
+  for (const l of lines)
+    for (const [f, v] of Object.entries(l.values)) {
+      const x = new Big(v).times(new Big(l.quantity).times(servings ?? "1")).div(100);
+      sums.set(f, (sums.get(f) ?? new Big(0)).plus(x));
+    }
+  return Object.fromEntries([...sums].map(([f, v]) => [f, v.toString()]));
+}
+
 describe("a line's kinds and micros, remembered", () => {
-  it("are those of the plain sum, on 6.000 random asks of few lines", () => {
+  it("and its totals are those of the plain sum, on 6.000 random asks of few lines", () => {
     const r = seeded(238);
     const num = () => `${r.int(0, 60)}${r.pick(["", ".5", ".37"])}`;
     const some = (fields: readonly string[], p: number) =>
@@ -84,6 +95,10 @@ describe("a line's kinds and micros, remembered", () => {
       const asked = Array.from({ length: r.int(1, 3) }, () => r.pick(lines));
       const servings = r.pick([null, "1", "2", "0.5"]);
       expect(macroKinds(asked, servings)).toEqual(kindsPlain(asked, servings));
+      const totals = lineTotals(asked, servings);
+      expect(totals).toEqual(totalsPlain(asked, servings));
+      expect(Object.keys(totals)).toEqual(Object.keys(totalsPlain(asked, servings)));
+      totals["kcal"] = "changed";
       const got = dayMicros([{ servings, lines: asked }]);
       const plain = microsPlain(asked, servings);
       expect(got).toEqual(plain);
