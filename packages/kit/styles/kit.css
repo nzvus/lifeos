@@ -8421,8 +8421,9 @@ body > .k-page {
 .k-kinnew.k-variantname {
   flex: 0 0 auto;
   field-sizing: content;
-  min-width: 5em;
-  max-width: 14em;
+  /* as wide as the chip it stands for, its padding in: the row it is in keeps its scroll */
+  min-width: max(5em, var(--was, 0px) - 20px);
+  max-width: max(14em, var(--was, 0px) - 20px);
   border: 0;
   background: color-mix(in oklab, var(--fam, var(--ink)) 32%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fam, var(--ink)) 60%, transparent);
@@ -8441,6 +8442,7 @@ body > .k-page {
 .k-box.bands .k-kinrow > .k-held {
   display: flex;
   flex: 1 0 auto;
+  min-width: var(--was, 0px);
   gap: var(--gap, 4px);
   padding: 0;
   border-radius: 9px;
@@ -8462,6 +8464,8 @@ body > .k-page {
 }
 /* the field as a held tile's field has been in this row: the row's tile, its rim in its tone */
 .k-held > .k-kinnew.k-variantname {
+  /* the frame holds the chip's width, not the field in it */
+  --was: 0px;
   background: var(--tile, transparent);
 }
 /* its keys are tiles of the row: the bin takes the room the row has left */

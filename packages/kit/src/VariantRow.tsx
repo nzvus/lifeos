@@ -123,15 +123,18 @@ export const variantTile = (x: Pick<VariantTile, TileOwn>): VariantTile => ({
 
 /**
  * A held tile's field and its bin as one thing (Q-461 (A) «Cornice»): one frame in the tile's
- * colour; in a sideways row it comes into view whole (the bin is its last key).
+ * colour, never narrower than the tile was (PAT-13 R1).
  */
 function Held({
   tint,
+  was,
   still,
   onAway,
   children,
 }: {
   tint: string | undefined;
+  /** The chip's own width, px: a narrower frame would pull back a row scrolled to its end. */
+  was: number;
   still: boolean;
   /** A tap elsewhere shuts the frame, unless its field is being typed in (leaving it saves). */
   onAway: () => void;
@@ -168,7 +171,14 @@ function Held({
       className="k-held"
       role="group"
       inert={pressed}
-      {...(tint ? { style: { "--kin": tint } as CSSProperties } : {})}
+      {...(tint || was
+        ? {
+            style: {
+              ...(tint ? { "--kin": tint } : {}),
+              ...(was ? { "--was": was + "px" } : {}),
+            } as CSSProperties,
+          }
+        : {})}
     >
       {children}
     </span>
@@ -311,7 +321,16 @@ export function VariantChip({
   const [editing, setEditing] = useState(still);
   // a tile with its number's own tile is held for its size or its bin; the others for any of theirs
   const holds = v.edit?.own ? v.size || v.onRemove : v.onRename || v.edit || v.onRemove;
-  const { holding, handlers } = useHold(holds ? () => setEditing(true) : undefined);
+  const chip = useRef<HTMLButtonElement>(null);
+  const [was, setWas] = useState(0);
+  const { holding, handlers } = useHold(
+    holds
+      ? () => {
+          setWas(chip.current?.offsetWidth ?? 0);
+          setEditing(true);
+        }
+      : undefined,
+  );
   const tint = v.tint ? { style: { "--kin": v.tint } as CSSProperties } : {};
   // its price tapped while it is held: the frame shuts and the price's own field opens
   const [pricing, setPricing] = useState(false);
@@ -333,7 +352,7 @@ export function VariantChip({
   });
   if (v.edit?.own && editing)
     return (
-      <Held tint={v.tint} still={still} onAway={() => setEditing(false)}>
+      <Held tint={v.tint} was={was} still={still} onAway={() => setEditing(false)}>
         {v.size ? (
           <SizeField size={v.size} close={() => setEditing(false)} />
         ) : (
@@ -364,6 +383,7 @@ export function VariantChip({
     return (
       <>
         <button
+          ref={chip}
           type="button"
           className={
             "k-chip k-hchip k-kin k-variant paired" +
@@ -405,6 +425,7 @@ export function VariantChip({
         type="text"
         defaultValue={v.label}
         aria-label={renameLabel ?? v.label}
+        {...(was ? { style: { "--was": was + "px" } as CSSProperties } : {})}
         onFocus={(e) => e.currentTarget.select()}
         {...field}
         // alone it is typed at once; with its bin beside it, only shown (Q-583 (a))
@@ -420,7 +441,7 @@ export function VariantChip({
       </button>
     );
     return bin ? (
-      <Held tint={v.tint} still={still} onAway={() => setEditing(false)}>
+      <Held tint={v.tint} was={was} still={still} onAway={() => setEditing(false)}>
         {name}
         {bin}
       </Held>
@@ -445,6 +466,7 @@ export function VariantChip({
     );
   return (
     <button
+      ref={chip}
       type="button"
       className={
         "k-chip k-hchip k-kin k-variant" +
