@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The site manifest's dark paper, at the start and behind the pages (shells/web/src/app/manifest.ts). -->
-    <color name="paper">#111714</color>
+    <!-- The site manifest's dark paper, while the app starts (shells/web/src/app/manifest.ts). -->
+    <color name="splash">#111714</color>
+    <!-- Behind the pages, so under the phone's bars: the pages' light paper; the dark one: values-night. -->
+    <color name="paper">#f4f6f3</color>
     <!-- The maskable icon's own green, to the edge. -->
     <color name="icon">#2d6a4c</color>
 
     <!-- Capacitor asks for this name. DayNight: the pages' light or dark follows the phone's. -->
     <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="android:windowBackground">@color/paper</item>
-        <item name="android:windowSplashScreenBackground">@color/paper</item>
+        <item name="android:windowSplashScreenBackground">@color/splash</item>
     </style>
 </resources>
