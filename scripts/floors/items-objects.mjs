@@ -573,7 +573,7 @@ const meals = [
   ),
 ];
 
-// two foods with no child of the same name: with one, archived on a side, the merge fails (W-185's report)
+// two foods with no child of the same name: the plain case, so the number is one merge, not several (W-246)
 const PAIR = `select a.id as a, b.id as b from (${live("food", OWN, "1").replace("order by 1", "")}) a
   join (${live("food", OWN, "1").replace("order by 1", "")}) b on a.id < b.id
   where not exists (select 1 from catalog_items x join catalog_items y on lower(y.name) = lower(x.name)

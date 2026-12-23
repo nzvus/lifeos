@@ -124,6 +124,8 @@ local one (W-187), and 5 is in `core`, for both.
    production builds, base and branch, **a seeded account, not his data** (50 cibi, 6 esercizi, 8
    days), 360 × 649 by touch, 5 runs a move, KB unpacked as the browser counts them (gzip in
    brackets), a cut fetch counted, the scripts in the browser's keep:
+   **23 Dec (W-250):** five old forms whose save lands on a current page are moved to as well
+   (`SAVES_TO_CURRENT`): the phone keeps its lists, so the save brings what changed.
 
    | Move | Before | After |
    |---|---|---|
