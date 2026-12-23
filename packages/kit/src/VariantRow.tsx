@@ -425,7 +425,7 @@ export function VariantChip({
         type="text"
         defaultValue={v.label}
         aria-label={renameLabel ?? v.label}
-        {...(was ? { style: { "--was": was + "px" } as CSSProperties } : {})}
+        {...(was && !bin ? { style: { "--was": was + "px" } as CSSProperties } : {})}
         onFocus={(e) => e.currentTarget.select()}
         {...field}
         // alone it is typed at once; with its bin beside it, only shown (Q-583 (a))
