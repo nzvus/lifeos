@@ -11,17 +11,8 @@
  */
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { lockAxis } from "./swipe-axis";
+import { DRAG, lockAxis, slideTo } from "./swipe-axis";
 import { useGo } from "./go";
-
-/** How far a finger goes before letting go moves the page (px). */
-export const PAGE_SWIPE_PX = 72;
-
-/** Where a sideways drag of `dx` leads, once it is clearly sideways and long enough. */
-export function pageSwipeTo(dx: number, dy: number): "prev" | "next" | null {
-  if (lockAxis(dx, dy) !== "h" || Math.abs(dx) < PAGE_SWIPE_PX) return null;
-  return dx < 0 ? "next" : "prev";
-}
 
 /** Pieces with their own sideways gesture: a swipe starting on them is theirs. */
 const OWN =
@@ -57,7 +48,7 @@ export function PageSwipe({
   const [dragged, setDrag] = useState(0);
   // the app's move when it gave one (task 6, DT-62), else a page load
   const go = useGo();
-  const drag = shown ? (shown === "prev" ? 1 : -1) * PAGE_SWIPE_PX : dragged;
+  const drag = shown ? (shown === "prev" ? 1 : -1) * DRAG : dragged;
   const start = useRef<{ x: number; y: number; axis: "h" | "v" | null } | null>(null);
   useEffect(() => {
     const down = (e: TouchEvent) => {
@@ -81,7 +72,7 @@ export function PageSwipe({
       start.current = null;
       setDrag(0);
       if (!s || !t || s.axis !== "h") return;
-      const to = pageSwipeTo(t.clientX - s.x, t.clientY - s.y);
+      const to = slideTo(t.clientX - s.x, t.clientY - s.y);
       const href = to === "prev" ? prev : to === "next" ? next : null;
       if (href) go(href);
     };
@@ -101,7 +92,7 @@ export function PageSwipe({
     };
   }, [prev, next, go]);
   const side = drag > 0 ? "prev" : drag < 0 ? "next" : null;
-  const reach = Math.min(1, Math.abs(drag) / PAGE_SWIPE_PX);
+  const reach = Math.min(1, Math.abs(drag) / DRAG);
   const [host, setHost] = useState<HTMLElement | null>(null);
   useEffect(() => {
     if (!shown) setHost(document.body);
