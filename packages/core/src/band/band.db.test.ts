@@ -4,7 +4,14 @@ import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { entries, entryValues } from "../db/schema";
 import { createTestDb, createTestUser, type TestDb } from "../db/test-db";
-import { planBand, readBand, rowsOfFact, SEAL, type BandRows, type StoredEntry } from ".";
+import {
+  planBand,
+  bandFacts,
+  rowsOfFact,
+  SEAL,
+  type BandRows,
+  type StoredEntry,
+} from ".";
 
 let db: TestDb;
 let close: () => Promise<void>;
@@ -73,7 +80,7 @@ async function stored(): Promise<StoredEntry[]> {
 }
 
 it("every fact is stored and read back as the band said it; read again, all the same", async () => {
-  const facts = readBand(rows, {
+  const facts = bandFacts(rows, {
     owner: userId,
     clock: { timeZone: "Europe/Rome", boundaryMin: 240 },
   });

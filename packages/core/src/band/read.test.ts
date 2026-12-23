@@ -1,7 +1,7 @@
 // W-233, BD-44: the band's rows read into facts. Every row here is made up: the repo is public.
 import { describe, expect, it } from "vitest";
 import { seeded } from "../verbs/property";
-import { bandMissing, BAND_TABLES, readBand, type BandRows } from ".";
+import { bandMissing, BAND_TABLES, bandFacts, type BandRows } from ".";
 import { factId } from "./id";
 import { ctx, day, minutes, night, none, read, sec, steps } from "./test-band";
 
@@ -149,7 +149,7 @@ describe("steps by the hour (BD-40)", () => {
         const d = new Date(Date.parse(at) + zones[k]! * 900_000).toISOString();
         return day(at, by.get(d.slice(0, 10))!, {}, zones[k]);
       });
-      const facts = readBand({ ...none, minutes: list, days }, ctx);
+      const facts = bandFacts({ ...none, minutes: list, days }, ctx);
       const total = new Map<string, number>();
       for (const f of facts)
         if ("steps" in f.values)
@@ -209,7 +209,7 @@ describe("the night and the day", () => {
     const nights = [night("2026-06-10T21:00Z", "2026-06-11T05:00Z")];
     const [a] = read({ nights });
     const as = (device: number, key: string, owner = "someone") =>
-      readBand(
+      bandFacts(
         {
           ...none,
           devices: [{ device, key }],

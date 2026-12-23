@@ -7,7 +7,7 @@ import {
   DEVICE,
   nightsRead,
   planBand,
-  readBand,
+  bandFacts,
   rowsOfFact,
   SEAL,
   sealOf,
@@ -200,13 +200,13 @@ describe("typed against band, on random cases (floors rule 5)", () => {
       const before = JSON.stringify(typed);
       let store = typed;
       const times = Array.from({ length: 5 }, () => from + r.int(60, 6000) * 60);
-      for (const t of times) store = write(store, readBand(upTo(t), ctx));
-      store = write(store, readBand(all, ctx));
+      for (const t of times) store = write(store, bandFacts(upTo(t), ctx));
+      store = write(store, bandFacts(all, ctx));
       const his = store.filter((s) => s.source !== DEVICE);
       expect(JSON.stringify(his)).toBe(before);
       seen += his.length;
       // whatever order the files came in, the band's live rows are the whole file's facts
-      const facts = readBand(all, ctx);
+      const facts = bandFacts(all, ctx);
       const shape = (x: { day: string; startAt: Date | null; endAt: Date | null }) =>
         [x.day, x.startAt?.getTime(), x.endAt?.getTime()].join(" ");
       const band = live(store).filter((s) => s.source === DEVICE);

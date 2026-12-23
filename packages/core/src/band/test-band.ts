@@ -1,6 +1,6 @@
 /** core/band/test-band.ts — made-up rows of a band, for this folder's tests only (the repo is public). */
 import type { DayClock } from "../engines/time";
-import { readBand, type BandNight, type BandRows, type Fact } from ".";
+import { bandFacts, type BandNight, type BandRows, type Fact } from ".";
 
 export const ROME: DayClock = { timeZone: "Europe/Rome", boundaryMin: 240 };
 export const ctx = { owner: "someone", clock: ROME };
@@ -49,7 +49,7 @@ export const night = (
   ...more,
 });
 export const read = (more: Partial<BandRows>, clock = ROME) =>
-  readBand({ ...none, ...more }, { ...ctx, clock });
+  bandFacts({ ...none, ...more }, { ...ctx, clock });
 export const steps = (facts: Fact[]) =>
   facts
     .filter((f) => "steps" in f.values)

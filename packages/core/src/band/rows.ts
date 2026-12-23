@@ -1,7 +1,7 @@
 /**
  * core/band/rows.ts — the rows read from Gadgetbridge's export (W-233, Q-624 (a)): which tables
  * and columns, as plain data, so each opener of the file (a script on the PC, later the app)
- * asks the same questions and hands the same rows to `readBand`. No SQLite here.
+ * asks the same questions and hands the same rows to `bandFacts`. No SQLite here.
  * Checked on an export of Gadgetbridge's schema 160 (`pragma user_version`), 23 Dec. A stamp is
  * in seconds in the minutes' table, in milliseconds in the others.
  */

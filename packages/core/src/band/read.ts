@@ -64,7 +64,7 @@ function valuesOf(kind: BandKind, given: Record<string, number | null>) {
   return out;
 }
 
-export function readBand(
+export function bandFacts(
   rows: BandRows,
   ctx: { owner: string; clock: DayClock },
 ): Fact[] {

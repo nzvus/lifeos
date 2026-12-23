@@ -7,7 +7,7 @@
  */
 import fs from "node:fs";
 import { parseArgs } from "node:util";
-import { nightsRead, readBand, type Fact } from "../../packages/core/src/band";
+import { nightsRead, bandFacts, type Fact } from "../../packages/core/src/band";
 import type { DayClock } from "../../packages/core/src/engines/time";
 import { openBand } from "./open";
 import { page, type Typed } from "./page";
@@ -60,7 +60,7 @@ const typed: Typed[] = file.tables["entries"]!.filter(
   values: numbers.get(String(e["id"])) ?? {},
 }));
 
-const facts: Fact[] = readBand(opened.rows, { owner: "dry-run", clock });
+const facts: Fact[] = bandFacts(opened.rows, { owner: "dry-run", clock });
 const spans = (kind: string) =>
   [
     ...typed.filter((t) => t.kind === kind),
