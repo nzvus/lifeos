@@ -241,7 +241,9 @@ describe("what a cibo's own box sets on its row (PAT-113, FD-96; his W-141 M2, M
       ["Surgelato", true],
       ["Già cotto", false],
     ]);
-    expect(lock.about?.what.startsWith("Tieni premuto per cambiarlo.")).toBe(true);
+    expect(
+      lock.about?.what.startsWith("Tieni premuto per cambiarlo: possono essere due."),
+    ).toBe(true);
     lock.chips!.toggle("giàCotto");
     lock.chips!.toggle("surgelato");
     expect(said).toEqual([["surgelato", "giàCotto"], []]);

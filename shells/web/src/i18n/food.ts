@@ -227,8 +227,7 @@ export const food = {
         starts: { secco: "Secco", surgelato: "Surgelato", giàCotto: "Già cotto" },
         /** What a food is when bought, the lock's chips (W-166; Q-456 (a)). */
         buyTitle: "Come lo compri",
-        buyWhat: "Tocca quello che è già quando lo compri: possono essere due.",
-        buyHold: "Tieni premuto per cambiarlo.",
+        buyHold: "Tieni premuto per cambiarlo: possono essere due.",
         startRaw: "È come lo compri: crudo.",
         /** A food with no group (a barcode's, W-165). */
         noGroup: "Senza gruppo",
