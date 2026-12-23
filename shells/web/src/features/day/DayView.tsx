@@ -141,6 +141,7 @@ export function DayView({
   water: heldWater,
   fromPlan = [],
   arrived = null,
+  opens,
   clock,
   cibi: heldFoods,
   brands: heldBrands,
@@ -164,6 +165,8 @@ export function DayView({
   /** A thing logged from ⊕ or a meal's «Registra» (capture.md §6): its toast on arrival, with
    *  «Annulla» when the address brought its token (Q-544 (a)). */
   arrived?: { text: string; undo?: string | null } | null;
+  /** The row the address asks for (`?apri=`, `band/door`): open, in sight, whatever the filter. */
+  opens?: string;
   /** The parts of the day (UI-77): the day, whether it is over, its boundary, the
    *  person's meal-role bounds and the roles already eaten (what a gap offers). */
   clock?: {
@@ -394,7 +397,10 @@ export function DayView({
           ) => rebrand(r, l, n, k, f, s, w, q),
         }
       : {}),
-    ...(actions.setTime ? { onTime: (t: string | null) => retime(r, t) } : {}),
+    // one with no hour among the timed (the body's day, `afterNight`) takes none
+    ...(actions.setTime && (r.minute === undefined || r.time)
+      ? { onTime: (t: string | null) => retime(r, t) }
+      : {}),
     ...(actions.band ? { onBand: (w: ClockFor) => actions.band!(r.id, w) } : {}),
     ...(actions.setEnd
       ? { onEnd: (e: "start" | "end", t: string) => reend(r, e, t) }
@@ -460,7 +466,7 @@ export function DayView({
     }
   };
   // the entry whose hour he changed last: the timeline shows it wherever it lands (W-251)
-  const [moved, setMoved] = useState<string | null>(null);
+  const [moved, setMoved] = useState<string | null>(opens ?? null);
   // An entry's time from its open box (his §241 (j)): saved, then «Annulla» puts the old one back.
   const minuteOf = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
   const retime = async (r: Row, time: string | null): Promise<string | null> => {
@@ -520,7 +526,7 @@ export function DayView({
     try {
       const saved = localStorage.getItem(KEY);
       // The browser's memory exists only after hydration.
-      if (saved) setSel(restore(JSON.parse(saved), offered));
+      if (saved && !opens) setSel(restore(JSON.parse(saved), offered));
     } catch {
       // No storage (private window, blocked): start with nothing chosen.
     }
@@ -580,6 +586,8 @@ export function DayView({
         ),
       };
     });
+  const starts = (id: string) =>
+    id === opens ? ("link" as const) : pending?.opened === id;
   const chips = offered.fam.length + offered.status.length > 0;
   // A day to come shows its parts even empty, each offering what to plan (PAT-97, his O7).
   const ahead = !!clock && !clock.gone && !now;
@@ -681,14 +689,14 @@ export function DayView({
                 ) : (
                   <EntryRow
                     // drawn again, open, once it is the estimate just made (Q-277 (a))
-                    key={r.id + (pending?.opened === r.id ? ":open" : "")}
+                    key={r.id + (starts(r.id) ? ":open" : "")}
                     entry={r}
                     status={r.status}
                     mode={mode}
                     onRail={onRail}
                     onIntent={(i) => act(r, i)}
                     onServings={(v) => serve(r, v)}
-                    startOpen={pending?.opened === r.id}
+                    startOpen={starts(r.id)}
                     {...lineEdits(r)}
                   />
                 )
@@ -702,13 +710,13 @@ export function DayView({
               <span className="k-meta">Senza orario</span>
               {shownUntimed.map((e) => (
                 <EntryRow
-                  key={e.id + (pending?.opened === e.id ? ":open" : "")}
+                  key={e.id + (starts(e.id) ? ":open" : "")}
                   entry={e}
                   status={e.status}
                   rail={false}
                   onIntent={(i) => act(e, i)}
                   onServings={(v) => serve(e, v)}
-                  startOpen={pending?.opened === e.id}
+                  startOpen={starts(e.id)}
                   {...lineEdits(e)}
                 />
               ))}

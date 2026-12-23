@@ -93,6 +93,7 @@ import {
   type CompoundContext,
 } from "@/features/day/compounds";
 import { isRunning, present } from "@/features/day/present";
+import { afterNight, rowToOpen } from "@/features/day/band-row";
 import { dayAnchors } from "@/features/day/advised";
 import { readSessionViews } from "@/features/training/session-score";
 import { DayView } from "@/features/day/DayView";
@@ -147,11 +148,12 @@ export async function DayPage({
   area?: Area;
   params: Promise<{ day?: string[] }>;
   /** `fatto=<id>`: a thing logged from ⊕, its toast with «Annulla», the token `undo`
-   *  (capture.md §6, Q-544 (a)). */
+   *  (capture.md §6, Q-544 (a)); `apri=<type>`: its row open and in sight (`band/door`). */
   searchParams: Promise<{
     fatto?: string | string[];
     undo?: string | string[];
     previsto?: string | string[];
+    apri?: string | string[];
   }>;
 }) {
   const owner = await requireOwner();
@@ -473,7 +475,12 @@ export async function DayPage({
     costDays: food ? wide.days : [],
   });
   // A thing logged from ⊕: its toast on arrival, with «Annulla» of its token.
-  const { fatto: done, undo, previsto: plannedParam } = await searchParams;
+  const {
+    fatto: done,
+    undo,
+    previsto: plannedParam,
+    apri: openType,
+  } = await searchParams;
   const ticked =
     typeof done === "string"
       ? items.find((i) => i.id === done && i.status === "done")
@@ -487,14 +494,22 @@ export async function DayPage({
       ? // MOD-15: saved as «fatto» at a time or on a day after now.
         { text: "Salvato come previsto: è dopo adesso" }
       : null;
-  const pickT = day.timed.filter(notWater);
-  const pickU = day.untimed.filter(notWater);
+  const [pickT, pickU] = afterNight(
+    day.timed.filter(notWater),
+    day.untimed.filter(notWater),
+    night,
+  );
+  const opens = rowToOpen(openType, [...pickT, ...pickU], items, night);
   const [rowsT = [], untimed = []] = await Promise.all(
     [pickT, pickU].map((pick) =>
       kept(db, owner, "dayRows", { rowsIn, pick }, async () => dayRows(rowsIn, pick)),
     ),
   );
-  const timedRows = rowsT.map((r, k) => ({ ...r, minute: pickT[k]!.minute! }));
+  const timedRows = rowsT.map((r, k) => ({
+    ...r,
+    // the body's day has no hour: it stands at its night's (`afterNight`)
+    minute: pickT[k]!.minute ?? night!.minute!,
+  }));
   // Each meal its own box, a role's meals one after the other (his §205: «se ci sono altri pasti
   // sempre a cena questa cosa semplicemente si ripete»); no group box any more.
   const rows = timedRows;
@@ -682,6 +697,9 @@ export async function DayPage({
             <p className="k-empty k-meta">Niente in questa giornata.</p>
           ) : (
             <DayView
+              // another row asked for by the address: the day drawn anew, that one open
+              key={opens}
+              {...(opens ? { opens } : {})}
               add={add}
               actions={dayActions}
               water={await held(water ? [water] : [])}
