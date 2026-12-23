@@ -5,7 +5,14 @@
  * Kit pieces only.
  */
 import { useEffect, useSyncExternalStore } from "react";
-import { F, PlanBox, type Fact as Tile } from "@lifeos/kit";
+import {
+  ActionRow,
+  F,
+  FactRow,
+  InfoTile,
+  ThingBox,
+  type Fact as Tile,
+} from "@lifeos/kit";
 import type { BandHand } from "@lifeos/app/device/band";
 import type { BandKind } from "@lifeos/core/band";
 import { localParts } from "@lifeos/core/engines/time";
@@ -38,35 +45,35 @@ export function BandBox({ hand, names, fields, ...user }: BandBoxProps) {
   // open where there is something to do or to look at before the switch is on
   const ask = !BAND_WRITES || (!!s && (!read || !!s.trouble));
   return (
-    <PlanBox
+    <ThingBox
       key={ask ? "ask" : "read"}
       startOpen={ask}
       density="row"
-      rail={false}
+      bands
       drawing={false}
+      doors={[]}
       entry={{
         fam: "settings",
         sub: "data",
         title: W.title,
         value: read ? W.read(on ? F.dayShort(on) : time(read)) : "—",
       }}
-      {...(last
-        ? { facts: tilesOf(last, readOn, names, fields), factsLabel: W.last }
-        : {})}
-      bands={
-        s?.trouble
-          ? [{ key: "trouble", note: { text: W.trouble[s.trouble], doubt: true } }]
-          : []
-      }
-      actions={[
-        {
-          key: "pick",
-          label: W.pick,
-          aria: W.pickAria,
-          onClick: () => void choose(hand, user),
-        },
-      ]}
-    />
+    >
+      <div className="k-zones">
+        {last && <FactRow facts={tilesOf(last, readOn, names, fields)} label={W.last} />}
+        {s?.trouble && <InfoTile text={W.trouble[s.trouble]} doubt />}
+        <ActionRow
+          actions={[
+            {
+              key: "pick",
+              label: W.pick,
+              aria: W.pickAria,
+              onClick: () => void choose(hand, user),
+            },
+          ]}
+        />
+      </div>
+    </ThingBox>
   );
 }
 
