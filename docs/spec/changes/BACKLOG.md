@@ -14,6 +14,20 @@ file when «Needs you» passes 30 (Q-307 (a)).
 
 ## Needs you
 
+- **Q-656** *(23 Dec; W-233, BD-44. **Rests on:** `LIFEOS/review/2026-12-23/band/index.html`; `band/door.md`; the reader on branch `a5-band-reader`, 39 of 39 comparisons with `band` equal)* **May this laptop send the band’s data to the app by itself?** It needs your yes for four things: a timer here, every three hours; a key kept with the machine’s secrets; two settings on Vercel; and the app’s real data written.
+  - (a) **recommended:** yes. The key can only add or change the band’s own numbers of the last 14 days: it reads nothing and touches nothing you typed. Laptop off: nothing is lost, only late. When the app is on the phone, the phone does it and the timer goes.
+  - (b) no: wait until the app on the phone reads the file itself, after three steps not built yet.
+  **Answer:** «Q-656 a» (or b).
+- **Q-657** *(23 Dec; W-233, BD-40, MOD-65. **Rests on:** `core/band/which.ts`, 400 random sets of nights; no real typed night has met one of the band’s yet)* **When you typed a night and the band has one too, which does the app read?** Nothing you typed is ever changed or removed.
+  - (a) **recommended:** both ends within 30 minutes: the band’s times with your «Qualità». Further apart: yours, and the app says the two differ until you delete one.
+  - (b) always the band’s times, your «Qualità».
+  - (c) always yours, when there is one.
+  **Answer:** «Q-657 a» (or b, c).
+- **Q-658** *(23 Dec; W-233, product.md §3. **Rests on:** the same page; none of these words is on a screen of the app today)* **What are the band’s new numbers called?**
+  - (a) **recommended:** the day’s row «Parametri vitali»: «Battito a riposo», «medio», «minimo», «massimo», «Stress (1–100)», «Ossigeno nel sangue». In Sonno: «profondo», «leggero», «REM», «sveglio».
+  - (b) other words: say which.
+  **Answer:** «Q-658 a», or your words.
+
 ## Ready, in order
 
 Three lanes side by side, one job after the other in each; `REFRAME.md` (22 Dec) says each item's files,
@@ -35,8 +49,9 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
   **His 22 Dec, fleet's master chat (verbatim, whole; with W-237):** «in Lifos ci sono un sacco di cose che credo possano essere parallelizzate, o sbaglio? Tipo anche lo studio dello smart band, come integrarlo completamente, anche perché se in futuro, nel prossimo, anzi il prima possibile, deve essere una vera e propria app in locale che posso installare sia sul PC che sul telefono, ovunque, e magari avere cose custom anche con il loro logo, eccetera, lo smart band.»
   **Studied 22 Dec** (`archive/2026-12-22-studies/band.md`): the file Gadgetbridge exports is the richest route and costs the server no read; Health Connect gives fewer series, on the phone only. **Decided 22 Dec by fleet's master chat for the user:** Q-624 (a) and Q-625 (a), under Done.
   **Their 23 Dec, about 09:45, fleet’s master chat, dictated («Aifos» = lifeos; verbatim, whole):** «Senti, importante è l'integrazione dell'orologio con l'Aifos, intendo lo smart band Xiaomi. Inserire automaticamente i dati di sonno e tutti gli altri, i passi e tutte le altre attività, quello che è. E quindi aggiungere all'Aifos tutte le altre cose, tutti i dati che si possono aggiungere dal dall'orologio e altro. Tra l'altro lui gestisce anche messaggistica e molto altro.»
-  **Read as (the master):** first in the queue, not waiting for the installable app: before A2, A4 and W-250’s rest. **Read as (Claude):** the band also passes messages; that is Gadgetbridge’s work, lifeos’s part of it is Q-625 (a), after the data. **Order:** A5 and a dry run of 21 to 23 Dec beside what they typed (being built, `a5-band-reader`) → their yes → the door; production, a key and a timer only on that yes.
-  **Left:** **A5** the reader in `core`, alone, on a copy of the file: minutes, nights and steps equal to `band`’s own, read twice with nothing doubled. Then its door: the PC with A2, the phone with A4; the notification with the app’s name and logo (Q-625 (a)); BD-40, BD-44 and MOD-54 reworded; `week.py` on 29 Dec.
+  **Read as (the master):** before A2, A4 and W-250’s rest. Production, a key and a timer only on their yes. The messages are Gadgetbridge’s work; lifeos’s part is Q-625 (a), after the data.
+  **A5 built 23 Dec**, draft #658, not merged, no migration; what is left out, and why, is on its page. The band says 0 minutes awake on both nights: not into the sleep voto before 29 Dec.
+  **Left:** the app’s reads by the rule in `which.ts` (today a typed night and the band’s would join into one). Then, once the user has answered: `putBand`, the route, the sender (`door.md`); the look on Oggi, its own round; the new row’s «cos’è» in place of its line in `about-baseline.json`, before #658 merges; the notification (Q-625 (a)); BD-40, BD-44, MOD-54 reworded; `week.py` on 29 Dec.
 
 ### Lane B · Ricette and food
 
