@@ -14,6 +14,7 @@ import { EATEN_KINDS } from "../kinds";
 import { addDays, type IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 import { entryRows, type Narrow } from "../read/rows";
+import { daysByWeek } from "../read/weeks";
 import { placed } from "../training/history";
 import type { Body } from "../day/read";
 
@@ -297,6 +298,18 @@ export async function readEnergyRows(
   // in one, each part filtered back to its types and its end day; the rows' order (day · start
   // · id, Q-608 (a)) is each part's own
   const end = addDays(to, 1);
+  const closures = (days: { from: IsoDate; to: IsoDate }) =>
+    db
+      .select({ day: decisions.day, payload: decisions.payload })
+      .from(decisions)
+      .where(
+        and(
+          ownedBy(decisions, owner),
+          eq(decisions.kind, "day_closed"),
+          gte(decisions.day, days.from),
+          lte(decisions.day, days.to),
+        ),
+      );
   const [{ entries: eaten }, { entries: rows }, closed, profile] = await Promise.all([
     entryRows(db, owner, {
       types: EATEN_KINDS,
@@ -335,17 +348,7 @@ export async function readEnergyRows(
         "things",
       ],
     }),
-    db
-      .select({ day: decisions.day, payload: decisions.payload })
-      .from(decisions)
-      .where(
-        and(
-          ownedBy(decisions, owner),
-          eq(decisions.kind, "day_closed"),
-          gte(decisions.day, from),
-          lte(decisions.day, to),
-        ),
-      ),
+    daysByWeek(db, owner, "closures", { from, to }, closures, "blocks"),
     body
       ? [body]
       : db

@@ -25,7 +25,7 @@ export async function readCreatineDoses(
   day: IsoDate,
 ): Promise<Map<IsoDate, number>> {
   const asked = { from: addDays(day, -CREATINE_WINDOW), to: day };
-  const rows = await daysByWeek(db, owner, "creatineDoses", asked, (days) =>
+  const read = (days: { from: IsoDate; to: IsoDate }) =>
     db
       .select({
         day: entries.day,
@@ -58,8 +58,8 @@ export async function readCreatineDoses(
           gte(entries.day, days.from),
           lte(entries.day, days.to),
         ),
-      ),
-  );
+      );
+  const rows = await daysByWeek(db, owner, "creatineDoses", asked, read, "blocks");
   return dosesByDay(
     rows.flatMap((r) => (r.per100 === null ? [] : [{ ...r, per100: r.per100 }])),
   );

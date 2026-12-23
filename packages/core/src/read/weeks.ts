@@ -12,20 +12,34 @@
  * and is looked at: one that is not, or whose parent is not there, and the one statement is
  * asked instead; (P3) the statement lists by day first, so the weeks one after the other are in
  * its order.
+ *
+ * A long frame (`LONG` days: a gym session's months, the creatine's window) is asked by blocks of
+ * eight weeks: each narrow statement cost more to send than to answer. P1–P3 hold for any
+ * run of days cut at fixed Mondays, a block as a week.
  */
 import type { Db } from "../db/db";
 import { kept, remembers } from "../db/kept";
-import { addDays, isoWeekday, type IsoDate } from "../engines/time";
+import { addDays, daysBetween, isoWeekday, type IsoDate } from "../engines/time";
 import type { Owner } from "../identity/owner";
 import type { AskedRow, LineRow, Narrow, RowSpec } from "./rows";
 
-/** The most weeks asked one by one: a longer frame is one statement. */
+/** The most weeks, or blocks, asked one by one: a longer frame is one statement. */
 const MOST = 14;
 /** What tells a row's place, read beside what was asked. */
 const PLACE = ["id", "day", "kind", "status", "parentId"] as const;
 type Place = Pick<AskedRow, (typeof PLACE)[number]>;
 
-const monday = (d: IsoDate) => addDays(d, 1 - isoWeekday(d));
+const WEEK = 7;
+const BLOCK = 8 * WEEK;
+/** A frame of so many days is asked by blocks. */
+const LONG = 28;
+/** The Monday the blocks are counted from. */
+const FIRST_BLOCK: IsoDate = "2024-01-01";
+/** The first day of the week, or the block, a day is in. */
+const startOf = (d: IsoDate, step: number) =>
+  step === WEEK
+    ? addDays(d, 1 - isoWeekday(d))
+    : addDays(FIRST_BLOCK, Math.floor(daysBetween(FIRST_BLOCK, d) / step) * step);
 
 function freeze<T>(v: T): T {
   if (v !== null && typeof v === "object" && !Object.isFrozen(v)) {
@@ -38,7 +52,8 @@ function freeze<T>(v: T): T {
 /**
  * Rows of some days that each name their day, asked by whole weeks on a device that remembers (P1
  * and P2 above), in one statement elsewhere. Their order is not the statement's: a caller that
- * needs one sorts them. `name`: the read's own; `ask` depends on its days alone.
+ * needs one sorts them. `name`: the read's own; `ask` depends on its days alone. `by` blocks: for
+ * a statement that costs more to send than to answer.
  */
 export async function daysByWeek<R extends { day: IsoDate }>(
   db: Db,
@@ -46,11 +61,13 @@ export async function daysByWeek<R extends { day: IsoDate }>(
   name: string,
   days: { from: IsoDate; to: IsoDate },
   ask: (days: { from: IsoDate; to: IsoDate }) => Promise<R[]>,
+  by: "weeks" | "blocks" = "weeks",
 ): Promise<R[]> {
   if (!remembers(db)) return ask(days);
   const out: R[] = [];
-  for (let from = monday(days.from); from <= days.to; from = addDays(from, 7)) {
-    const week = { from, to: addDays(from, 6) };
+  const step = by === "weeks" ? WEEK : BLOCK;
+  for (let from = startOf(days.from, step); from <= days.to; from = addDays(from, step)) {
+    const week = { from, to: addDays(from, step - 1) };
     const rows = await kept(
       db,
       owner,
@@ -89,17 +106,18 @@ export async function byWeeks<K extends keyof AskedRow, L extends keyof LineRow>
     String(status) === String(also?.status);
   if (also && types !== "all" && also.types.some(own) && !alike) return null;
 
-  const mondays = new Set<IsoDate>();
+  const step = daysBetween(main.from, main.to) >= LONG ? BLOCK : WEEK;
+  const starts = new Set<IsoDate>();
   for (const f of other ? [main, other] : [main])
-    for (let m = monday(f.from); m <= f.to; m = addDays(m, 7)) {
-      mondays.add(m);
-      if (mondays.size > MOST) return null;
+    for (let m = startOf(f.from, step); m <= f.to; m = addDays(m, step)) {
+      starts.add(m);
+      if (starts.size > MOST) return null;
     }
   const columns = [...new Set([...all, ...PLACE])] as K[];
   const extra = PLACE.filter((c) => !(all as readonly string[]).includes(c));
   const out: Narrow<K, L>[] = [];
-  for (const from of [...mondays].sort()) {
-    const week = { from, to: addDays(from, 6) };
+  for (const from of [...starts].sort()) {
+    const week = { from, to: addDays(from, step - 1) };
     const one: RowSpec<K, L> = {
       ...spec,
       columns,
