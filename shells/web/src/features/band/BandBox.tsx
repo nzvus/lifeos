@@ -5,7 +5,7 @@
  * Kit pieces only.
  */
 import { useEffect, useSyncExternalStore } from "react";
-import { Box, F, FactRow, type Fact as Tile } from "@lifeos/kit";
+import { F, PlanBox, type Fact as Tile } from "@lifeos/kit";
 import type { BandHand } from "@lifeos/app/device/band";
 import type { BandKind } from "@lifeos/core/band";
 import { localParts } from "@lifeos/core/engines/time";
@@ -33,65 +33,66 @@ export function BandBox({ hand, names, fields, ...user }: BandBoxProps) {
   const read = s?.read ? new Date(s.read) : null;
   const last = BAND_WRITES ? null : s?.last;
   // a reading of today's says its hour alone
-  const on = read && when(read).date !== when(new Date()).date ? when(read).date : null;
+  const readOn = read && when(read).date;
+  const on = readOn !== when(new Date()).date ? readOn : null;
+  // open where there is something to do or to look at before the switch is on
+  const ask = !BAND_WRITES || (!!s && (!read || !!s.trouble));
   return (
-    <Box
+    <PlanBox
+      key={ask ? "ask" : "read"}
+      startOpen={ask}
       density="row"
       rail={false}
-      // the kit draws its tiles in a banded box; with no icon its head holds the name at 320
-      bands={!!last}
-      lead={!last}
+      drawing={false}
       entry={{
         fam: "settings",
         sub: "data",
         title: W.title,
         value: read ? (on ? F.DayShort(on) + " · " : "") + time(read) : "—",
-        ...(last ? { meta: F.Day(last.day) } : {}),
-        ...(s?.trouble ? { pills: [{ t: W.trouble[s.trouble], state: "warn" }] } : {}),
       }}
-      acts={[{ label: W.pick, aria: W.pickAria, onClick: () => void choose(hand, user) }]}
-    >
-      {last && <FactRow label={W.last} facts={tilesOf(last, names, fields, time)} />}
-    </Box>
+      {...(last
+        ? { facts: tilesOf(last, readOn, names, fields), factsLabel: W.last }
+        : {})}
+      bands={
+        s?.trouble
+          ? [{ key: "trouble", note: { text: W.trouble[s.trouble], doubt: true } }]
+          : []
+      }
+      actions={[
+        {
+          key: "pick",
+          label: W.pick,
+          aria: W.pickAria,
+          onClick: () => void choose(hand, user),
+        },
+      ]}
+    />
   );
 }
 
+/**
+ * The day's facts: a label and its value, two lines a tile (VIS-111). The day itself is said only
+ * where it is not the reading's own, which the head says (PRD-29).
+ */
 function tilesOf(
-  { steps, night, vital }: LastDay,
+  { day, steps, night, vital }: LastDay,
+  readOn: string | null,
   names: BandBoxProps["names"],
   fields: BandBoxProps["fields"],
-  time: (at: Date) => string,
 ): Tile[] {
+  const tile = (key: string, label: string, shown: string): Tile => ({
+    key,
+    label,
+    shown,
+  });
   return [
-    ...(steps
-      ? [
-          {
-            key: "steps",
-            label: names.steps,
-            shown: F.n(steps.n, 0),
-            note: W.upTo(time(steps.to)),
-          },
-        ]
-      : []),
+    ...(day === readOn ? [] : [tile("day", W.day, F.DayShort(day))]),
+    ...(steps ? [tile("steps", names.steps, F.n(steps.n, 0))] : []),
     ...(night
-      ? [
-          {
-            key: "night",
-            label: names.sleep,
-            shown: F.hm((+night.to - +night.from) / 60_000),
-            note: time(night.from) + "–" + time(night.to),
-          },
-        ]
+      ? [tile("night", names.sleep, F.hm((+night.to - +night.from) / 60_000))]
       : []),
     ...(vital
-      ? [
-          {
-            key: "vitals",
-            label: names.vitals,
-            shown: F.num(vital.n, W.units[vital.field]),
-            note: fields[vital.field]!,
-          },
-        ]
+      ? [tile("vitals", fields[vital.field]!, F.num(vital.n, W.units[vital.field]))]
       : []),
   ];
 }

@@ -4,7 +4,7 @@ import type { IsoDate } from "@lifeos/core/engines/time";
 
 export type LastDay = {
   day: IsoDate;
-  steps: { n: number; to: Date } | null;
+  steps: { n: number } | null;
   /** The longest of the day: a nap has no tile. */
   night: { from: Date; to: Date } | null;
   /** The first number the band gave of the body's day: the pulse at rest, when it has it. */
@@ -16,8 +16,7 @@ export function lastDay(facts: readonly Fact[]): LastDay | null {
   if (!day) return null;
   const out: LastDay = { day, steps: null, night: null, vital: null };
   for (const { more, values, startAt, endAt } of facts.filter((f) => f.day === day)) {
-    if ("hours" in more)
-      out.steps = { n: values["steps"] ?? 0, to: new Date(more.to * 1000) };
+    if ("hours" in more) out.steps = { n: values["steps"] ?? 0 };
     else if ("minutes" in more) {
       if (!startAt || !endAt) continue;
       const was = out.night ? +out.night.to - +out.night.from : 0;
