@@ -7,7 +7,7 @@
  */
 import { readAsleepBand } from "@lifeos/core/day/hours";
 import { SLEEP_KINDS } from "@lifeos/core/goals/read";
-import { Box, F, Glyph, PageHeader, type GlyphOf } from "@lifeos/kit";
+import { F, Glyph, PageHeader, type GlyphOf } from "@lifeos/kit";
 import type { ReactNode } from "react";
 import { getSession, requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
@@ -17,6 +17,7 @@ import { readDayTargets } from "@lifeos/core/day";
 import { weekCostsReader } from "@lifeos/core/energy";
 import { logicalDay } from "@lifeos/core/engines/time";
 import { RackForm, SettingsForm, UseRuleForm } from "@/features/account/SettingsForm";
+import { SettingsRow } from "@/features/account/SettingsRow";
 import { SignOut } from "@/features/account/SignOut";
 import { ThemePicker } from "@/features/account/ThemePicker";
 import {
@@ -118,21 +119,21 @@ export default async function SettingsPage({
         of={{ fam: "body" }}
         help="Servono al motore degli obiettivi: le kcal e le proteine di ogni giorno nascono da qui."
       >
-        <Box
-          density="row"
-          rail={false}
+        <SettingsRow
           entry={{
             fam: "body",
             sub: "weight",
             title: "Obiettivi di oggi",
-            value: targets ? F.num(targets.kcal, "kcal") : "da calcolare",
-            meta: targets
-              ? (targets.protein ? F.num(targets.protein, "g") + " proteine · " : "") +
-                "dall’obiettivo e dal modello del giorno, non a mano"
-              : "servono pesate e sesso, anno e altezza qui sotto",
+            value: targets ? F.num(targets.kcal, "kcal") : "—",
             href: "/oggi/andamento/obiettivi",
             hrefLabel: "Apri gli obiettivi",
           }}
+          note={
+            targets
+              ? (targets.protein ? F.num(targets.protein, "g") + " proteine · " : "") +
+                "dall’obiettivo e dal modello del giorno"
+              : "servono pesate e sesso, anno e altezza qui sotto"
+          }
         />
         <SettingsForm
           action={saveSettingsForm}
@@ -149,31 +150,29 @@ export default async function SettingsPage({
         />
       </Section>
       <Section name="Tracker e tipi" of={{ fam: "catalog", kind: "types" }}>
-        <Box
-          density="row"
-          rail={false}
+        <SettingsRow
           entry={{
             fam: "catalog",
             title: "Ingredienti",
             value: F.n(counts.foods, 0),
-            meta: "con le loro marche",
             href: "/cibo/elenco",
             hrefLabel: "Apri gli ingredienti nell’Elenco",
           }}
+          note={"con le loro marche"}
         />
-        <Box
-          density="row"
-          rail={false}
+        <SettingsRow
           entry={{
             fam: "settings",
             title: "I tuoi tipi",
             value: F.n(counts.kinds, 0),
-            meta: counts.kinds
-              ? "tracker tuoi, oltre a quelli di base"
-              : "per ora solo quelli di base",
             href: "/oggi/elenco#tracker",
             hrefLabel: "I tuoi tracker, e uno nuovo",
           }}
+          note={
+            counts.kinds
+              ? "tracker tuoi, oltre a quelli di base"
+              : "per ora solo quelli di base"
+          }
         />
       </Section>
       <Section
@@ -232,19 +231,18 @@ export default async function SettingsPage({
         of={{ fam: "settings", kind: "data" }}
         help="Sempre tuoi: scaricali quando vuoi."
       >
-        <a className="k-plain" href="/profilo/esporta" download>
-          <Box
-            density="row"
-            rail={false}
-            entry={{
-              fam: "settings",
-              sub: "data",
-              title: "Scarica tutto",
-              value: "JSON",
-              meta: "ogni tabella, anche il cestino",
-            }}
-          />
-        </a>
+        <SettingsRow
+          entry={{
+            fam: "settings",
+            sub: "data",
+            title: "Scarica tutto",
+            value: "JSON",
+            href: "/profilo/esporta",
+            hrefLabel: "Scarica tutto, un file JSON",
+          }}
+          note={"ogni tabella, anche il cestino"}
+        />
+
         <form action="/profilo/csv" method="get" className="k-stack g1">
           <label className="k-label" htmlFor="f-csv">
             Un foglio per tipo
@@ -271,18 +269,16 @@ export default async function SettingsPage({
             </button>
           </div>
         </form>
-        <Box
-          density="row"
-          rail={false}
+        <SettingsRow
           entry={{
             fam: "settings",
             sub: "trash",
             title: "Cestino",
             value: F.n(counts.trash, 0),
-            meta: "si svuota da solo dopo 30 giorni",
             href: "/profilo/cestino",
             hrefLabel: "Apri il cestino",
           }}
+          note={"si svuota da solo dopo 30 giorni"}
         />
         {/* the smartband, only in the phone app (W-233, DT-67) */}
         {band && (
@@ -297,17 +293,15 @@ export default async function SettingsPage({
           />
         )}
         {/* a trial, deleted after (W-233) */}
-        <Box
-          density="row"
-          rail={false}
+        <SettingsRow
           entry={{
             fam: "settings",
             sub: "data",
             title: bandDoor.title,
-            ...bandDoor.row,
             href: "/prova-banda",
             hrefLabel: "Apri la prova",
           }}
+          note={bandDoor.row}
         />
       </Section>
     </main>

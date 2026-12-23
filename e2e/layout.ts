@@ -254,16 +254,27 @@ export function measureBoxLines() {
  * measured: it stays in the critic pass (design.md rule 6). Digits read «#», so a case keeps its
  * name from one day to the next (the baseline in `conformity-baseline.json`).
  *
- * - text (VIS-111): words whose nearest own surface is a card, a box or the page, not a tile;
+ * - text (VIS-111): words whose nearest own surface is a card, a box or the page, not a tile: a
+ *   Box's own name and value too (his 23 Dec, the smartband's row);
+ * - lines (VIS-111): three lines of text in one tile;
+ * - inner: a painted button inside a painted tile of a box's head;
+ * - art: words over the box's drawing, where their tile is see-through, or over their icon;
+ * - heads: a row whose head is not its section's: icon, name in a tile, where the name starts;
  * - end (VIS-110): a «+ …» / «Nuovo …» action below a list's last row;
- * - row (W-12): a row of tiles narrower than its parent, or one that leaves room at its end;
+ * - row (W-12): a row of tiles narrower than its parent, one that leaves room at its end, or
+ *   one whose tiles stand at uneven gaps;
  * - scroll (VIS-06, VIS-63): a scrollbar on touch, or ‹ › arrows to page through time;
  * - out (overflow per box): words past their box's or tile's edge, where nothing scrolls.
  */
 export function measureConformity() {
-  const main = document.querySelector("main.k-page");
+  // a form's page is a `form.k-page`; a voce's editor is a sheet with no page under it
+  const main = document.querySelector(".k-page") ?? document.querySelector(".k-sheet");
   const res = {
     text: [] as string[],
+    lines: [] as string[],
+    inner: [] as string[],
+    art: [] as string[],
+    heads: [] as string[],
     end: [] as string[],
     row: [] as string[],
     scroll: [] as string[],
@@ -323,14 +334,16 @@ export function measureConformity() {
     return hasBg || hasBorder || hasOutline || cs.backgroundImage !== "none";
   };
   // a card: a box, a section, «Il giorno» and its levels (a painted panel, not a tile)
-  const CARD = ".k-box, .k-section, .k-block, .k-elenco, .k-dh, .k-dh-level, main";
-  // allowed without a tile: headings, the page head, a box's title and value, form controls,
-  // an instrument's own labels (the week strip, the month, the time rail), a number (VIS-11: an
-  // instrument's value, a score) and what is hidden. A link or a button is a tile only when it has its own surface (painted):
-  // a plain link with a sentence is free text (the goal line, 27 Nov), and so is a box's meta line
-  // `.k-sr`: words only a screen reader hears (clipped to 1 px), never on the screen (VIS-20)
-  const FREE_OK =
-    "h1, h2, h3, input, select, textarea, label, summary, svg, [aria-hidden=true], .k-sr, .k-vh, .k-ph, .k-nav, .k-dock, .k-fab, .k-title, .k-hright, .k-dh-words, .k-sheet, .k-toastbar, .k-backdrop, .k-art, .k-week, .k-month, .k-rail, .k-num, .k-vn";
+  const CARD =
+    ".k-box, .k-section, .k-block, .k-elenco, .k-dh, .k-dh-level, .k-page, .k-sheet";
+  // allowed without a tile, each for its reason:
+  const FREE_OK = [
+    "h1, h2, h3", // a page's, a section's name: it names the tiles under it, it is no fact
+    ".k-ph, .k-nav, .k-dock, .k-fab, .k-toastbar, .k-backdrop", // the page's own frame
+    "input, select, textarea, label, summary", // a form's controls and their names
+    "svg, .k-week, .k-month, .k-rail", // an instrument's own labels: a chart, the week, the hours
+    ".k-sr", // clipped to 1 px: heard, never on the screen (VIS-20)
+  ].join(", ");
   const scrolls = (e: Element) => {
     const cs = getComputedStyle(e);
     return ["auto", "scroll"].includes(cs.overflowX) && e.scrollWidth > e.clientWidth + 1;
@@ -343,6 +356,8 @@ export function measureConformity() {
     const el = n.parentElement;
     if (!el || !n.textContent?.trim() || seenText.has(el) || !shown(el)) continue;
     if (el.closest(FREE_OK)) continue;
+    // a value and its unit are one place
+    if (el.parentElement && seenText.has(el.parentElement)) continue;
     let s: Element | null = el;
     while (s && s !== main && !painted(s)) s = s.parentElement;
     if (s && s.matches(CARD)) {
@@ -350,6 +365,169 @@ export function measureConformity() {
       res.text.push(`${name(el)} «${clean(el.textContent ?? "")}»${where(el)}`);
     }
   }
+
+  // each tile's own words (a tile inside it keeps its own): the rects of their lines
+  type Rects = DOMRect[];
+  const tiles = new Map<Element, { el: Element; rects: Rects }[]>();
+  const w3 = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+  for (let n = w3.nextNode(); n; n = w3.nextNode()) {
+    const el = n.parentElement;
+    if (!el || !n.textContent?.trim() || !shown(el)) continue;
+    // the week and the hours are instruments, as above
+    if (el.closest("svg, select, textarea, .k-sr, .k-week, .k-month, .k-rail")) continue;
+    let s: Element | null = el;
+    while (s && s !== main && !painted(s)) s = s.parentElement;
+    if (!s) continue;
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    // a long name that rolls passes over its whole window: the window is what it covers
+    const roll = el.closest("[data-roll]");
+    const rects = [...(roll ?? range).getClientRects()].filter(
+      (r) => r.width > 0 && r.height > 0,
+    );
+    tiles.set(s, [...(tiles.get(s) ?? []), { el, rects }]);
+  }
+  const words = (e: Element) => "«" + clean((e as HTMLElement).innerText ?? "") + "»";
+
+  // lines: three lines of text in one tile; words side by side are one line
+  for (const [tile, texts] of tiles) {
+    if (tile.matches(CARD)) continue;
+    const lines: { top: number; bottom: number }[] = [];
+    for (const r of texts.flatMap((t) => t.rects).sort((a, b) => a.top - b.top)) {
+      const l = lines.at(-1);
+      const both = l ? Math.min(l.bottom, r.bottom) - Math.max(l.top, r.top) : 0;
+      if (l && both > Math.min(l.bottom - l.top, r.height) / 2)
+        l.bottom = Math.max(l.bottom, r.bottom);
+      else lines.push({ top: r.top, bottom: r.bottom });
+    }
+    if (lines.length > 2) res.lines.push(`${name(tile)} ${words(tile)}${where(tile)}`);
+  }
+
+  // inner: in a box's head, a painted button inside a painted tile
+  for (const b of main.querySelectorAll(
+    ".k-top button, .k-top a, .k-top [role=button]",
+  )) {
+    if (!shown(b) || !painted(b)) continue;
+    const s = b.parentElement!.closest(".k-top, .k-top *");
+    for (let up: Element | null = s; up && !up.matches(".k-top"); up = up.parentElement)
+      if (painted(up)) {
+        res.inner.push(`${name(b)} ${words(b)} in ${name(up)}${where(b)}`);
+        break;
+      }
+  }
+
+  // art: words over an icon or the box's drawing, as painted (its turn and its clip too)
+  const opaque = (e: Element) => {
+    const cs = getComputedStyle(e);
+    const alpha = (c: string) => {
+      const a = /^rgba\(.*,\s*([\d.]+)\)$/.exec(c) ?? /\/\s*([\d.]+)\)$/.exec(c);
+      return c === "transparent" ? 0 : a ? Number(a[1]) : 1;
+    };
+    return alpha(cs.backgroundColor) === 1;
+  };
+  const seen = (e: Element) => {
+    let o = 1;
+    for (let s: Element | null = e; s && s !== main; s = s.parentElement)
+      o *= Number(getComputedStyle(s).opacity);
+    return o > 0.02;
+  };
+  const drawings = [...main.querySelectorAll(".k-glyph svg")]
+    .filter((g) => !g.closest(".k-backdrop") && seen(g))
+    .map((g) => {
+      const clip = g.closest(".k-artclip")?.getBoundingClientRect();
+      const rects = [...g.querySelectorAll("path, circle, rect, line, ellipse, polyline")]
+        .map((x) => x.getBoundingClientRect())
+        .map((r) => ({
+          left: Math.max(r.left, clip?.left ?? r.left),
+          right: Math.min(r.right, clip?.right ?? r.right),
+          top: Math.max(r.top, clip?.top ?? r.top),
+          bottom: Math.min(r.bottom, clip?.bottom ?? r.bottom),
+        }));
+      return { g, rects, box: g.closest(".k-artclip")?.parentElement ?? null };
+    });
+  for (const [tile, texts] of tiles)
+    for (const { g, rects, box } of drawings) {
+      const own = box ? box.contains(tile) : tile.contains(g);
+      if (!own) continue;
+      // a tile that is not see-through hides the drawing behind it
+      let hid = false;
+      for (let s: Element | null = tile; box && s && s !== box; s = s.parentElement)
+        if (opaque(s)) hid = true;
+      if (hid) continue;
+      const over = texts.find((t) =>
+        t.rects.some((a) =>
+          rects.some(
+            (b) =>
+              Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 &&
+              Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2,
+          ),
+        ),
+      );
+      if (over)
+        res.art.push(
+          `${name(over.el)} «${clean(over.el.textContent ?? "")}» over ${box ? "the box's drawing" : "its icon"}${where(over.el)}`,
+        );
+    }
+
+  // heads: the rows of one section, shut with shut and open with open, have one head
+  const groups = new Map<
+    string,
+    Map<string, { sig: string; left: number; row: Element }[]>
+  >();
+  const idOfEl = new Map<Element, number>();
+  const num = (e: Element | null) => {
+    if (!e) return 0;
+    if (!idOfEl.has(e)) idOfEl.set(e, idOfEl.size + 1);
+    return idOfEl.get(e)!;
+  };
+  for (const row of main.querySelectorAll(".k-row")) {
+    const title = row.querySelector(".k-shape > .k-box > .k-top .k-title");
+    if (!title || !shown(title)) continue;
+    const box = title.closest(".k-box")!;
+    const section = row.closest(".k-section, .k-block, .k-elenco, .k-sheet, .k-page");
+    const key = [num(section), num(row.parentElement!.closest(".k-box"))].join("|");
+    const icon = box.querySelector(":scope > .k-top > .k-lead .k-glyph");
+    let s: Element | null = title;
+    while (s && s !== box && !painted(s)) s = s.parentElement;
+    const tiled = !!s && s !== box;
+    const centred = getComputedStyle(title).textAlign === "center";
+    const range = document.createRange();
+    range.selectNodeContents(title);
+    const sig = [
+      icon && shown(icon) ? "icon" : "no icon",
+      tiled ? "name in a tile" : "name loose",
+      ...(centred ? ["centred"] : []),
+    ].join(", ");
+    const state = box.matches(".is-open") ? "open" : "shut";
+    const g = groups.get(key) ?? groups.set(key, new Map()).get(key)!;
+    // a centred name starts where its length says: its edge is not judged
+    const left = centred ? NaN : range.getBoundingClientRect().left;
+    g.set(state, [...(g.get(state) ?? []), { sig, left, row }]);
+  }
+  for (const g of groups.values())
+    for (const rows of g.values()) {
+      const count = (sig: string) => rows.filter((r) => r.sig === sig).length;
+      const common = rows.reduce(
+        (a, r) => (count(r.sig) > count(a) ? r.sig : a),
+        rows[0]!.sig,
+      );
+      const lefts = rows
+        .filter((r) => r.sig === common)
+        .map((r) => r.left)
+        .sort((a, b) => a - b);
+      const left = lefts[Math.floor(lefts.length / 2)]!;
+      for (const r of rows) {
+        const t = clean(r.row.querySelector(".k-title")!.textContent ?? "");
+        const sec = r.row
+          .closest(".k-section, .k-block, .k-elenco")
+          ?.querySelector("h2, h3");
+        const at = sec ? " in «" + clean(sec.textContent ?? "") + "»" : "";
+        if (r.sig !== common)
+          res.heads.push(`«${t}»: ${r.sig}, the others ${common}${at}`);
+        else if (Math.abs(r.left - left) > 2)
+          res.heads.push(`«${t}»: its name starts off the others' edge${at}`);
+      }
+    }
 
   // end: an action to make something new, under the last row of a list in its card
   const ACT = /^(\+\s*[^\d\s]|nuov[oa]\b|aggiungi\b)/i;
@@ -415,6 +593,14 @@ export function measureConformity() {
     const cs = getComputedStyle(r);
     const end = rb.right - parseFloat(cs.paddingRight);
     if (right < end - 8) res.row.push(`${name(r)} leaves room at its end${where(r)}`);
+    // side by side on one line, tiles stand at one gap
+    const line = kids
+      .map((k) => k.getBoundingClientRect())
+      .filter((k, _, all) => Math.abs(k.top - all[0]!.top) <= 2)
+      .sort((a, b) => a.left - b.left);
+    const gaps = line.slice(1).map((k, i) => k.left - line[i]!.right);
+    if (gaps.length > 1 && Math.max(...gaps) - Math.min(...gaps) > 2)
+      res.row.push(`${name(r)} has uneven gaps${where(r)}`);
     if (right > end + 1 && cs.overflowX !== "visible")
       res.row.push(`${name(r)} cuts a tile${where(r)}`);
   }
@@ -442,7 +628,7 @@ export function measureConformity() {
       !el ||
       !n.textContent?.trim() ||
       !shown(el) ||
-      el.closest("[aria-hidden=true], .k-vh, .k-art, svg")
+      el.closest("[aria-hidden=true], .k-sr, .k-vh, .k-art, svg")
     )
       continue;
     const range = document.createRange();

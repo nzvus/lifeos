@@ -15,6 +15,14 @@ export function siblingsInPage(bandPx = 24) {
   const label = (el) =>
     (typeof el.className === "string" ? el.className : "").trim().split(/\s+/)[0] ||
     el.tagName.toLowerCase();
+  // the card by its name too, so a finding says which box or section it is in
+  const cardName = (el) => {
+    const name =
+      (el.matches(".k-row") ? el : el.closest(".k-box"))?.querySelector(".k-title") ??
+      el.closest(".k-section, .k-block, .k-elenco")?.querySelector("h2, h3");
+    const words = (name?.textContent ?? "").trim().slice(0, 24);
+    return label(el) + (words ? ` «${words}»` : "");
+  };
   const siblings = [];
   const all = [...document.querySelectorAll("main *, .k-page *, .k-sheet *")].filter(
     (el) => !el.closest("svg, .k-chart, .k-sky, .k-glyph"),
@@ -84,10 +92,10 @@ export function siblingsInPage(bandPx = 24) {
       if (g !== null && g <= 24) gaps.push(g);
     }
     if (gaps.some((g) => g <= 0))
-      siblings.push(`tiles touching (${Math.min(...gaps)} px) in ${label(card)}`);
+      siblings.push(`tiles touching (${Math.min(...gaps)} px) in ${cardName(card)}`);
     const kinds = [...new Set(gaps.filter((g) => g > 0))].sort((x, y) => x - y);
     if (kinds.length && kinds.at(-1) - kinds[0] > 1)
-      siblings.push(`gaps ${kinds.join("/")} px in ${label(card)}`);
+      siblings.push(`gaps ${kinds.join("/")} px in ${cardName(card)}`);
     const rows = new Map();
     for (const t of tiles) {
       // a value tile coloured by its own meaning (the score's number, VIS-113) is not a second
@@ -105,7 +113,7 @@ export function siblingsInPage(bandPx = 24) {
     }
     for (const looks of rows.values())
       if (looks.size > 1)
-        siblings.push(`${looks.size} looks in one row of ${label(card)}`);
+        siblings.push(`${looks.size} looks in one row of ${cardName(card)}`);
     // side by side (tops within 2 px, not overlapping): one height (RULES_LOG 2 Dec, ChartHead)
     const side = (a, b) =>
       Math.abs(a.r.top - b.r.top) <= 2 &&
@@ -122,7 +130,9 @@ export function siblingsInPage(bandPx = 24) {
         )
           heights.add([a.r.height, b.r.height].map(Math.round).sort().join("/"));
     if (heights.size)
-      siblings.push(`heights ${[...heights].join(", ")} px in one row of ${label(card)}`);
+      siblings.push(
+        `heights ${[...heights].join(", ")} px in one row of ${cardName(card)}`,
+      );
     // one under the other, nearly on one column: the same left edge and width
     const cols = new Set();
     for (const a of tiles)
@@ -135,7 +145,7 @@ export function siblingsInPage(bandPx = 24) {
           cols.add(Math.round(Math.max(dl, dr)));
       }
     if (cols.size)
-      siblings.push(`column off ${[...cols].join("/")} px in ${label(card)}`);
+      siblings.push(`column off ${[...cols].join("/")} px in ${cardName(card)}`);
     // empty space beside a piece that grew (RULES_LOG 11 Dec, W-169; W-107: «a tile fills its
     // row», VIS-111): a column of stacked tiles (one left and right edge) starting level with
     // a neighbour beside it ends more than 8 px above that neighbour's foot — the column keeps
@@ -173,7 +183,7 @@ export function siblingsInPage(bandPx = 24) {
         const gap = Math.round(b.bottom - a.bottom);
         if (gap > 8)
           siblings.push(
-            `empty space ${gap} px under ${label(a.el)} beside ${label(b.el)} in ${label(card)}`,
+            `empty space ${gap} px under ${label(a.el)} beside ${label(b.el)} in ${cardName(card)}`,
           );
       }
   }

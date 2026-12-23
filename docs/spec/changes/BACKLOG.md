@@ -14,6 +14,11 @@ file when «Needs you» passes 30 (Q-307 (a)).
 
 ## Needs you
 
+- **Q-661** *(23 Dec; W-263, VIS-111, VIS-40, «a design the user has not approved is never merged». **Rests on:** `~/Projects/LIFEOS/review/2026-12-23/band-row/before-after-360.png` and `-320.png`; the check: 25 cases of `/profilo` gone, none new)* **The seven rows of Impostazioni are rebuilt as the Elenco’s rows: icon, name and value each in a tile, what the row says in a tile under it. Do they go live?**
+  - (a) **recommended:** yes, #670 is merged. The Smartband row itself stays hidden: its switch is another yes.
+  - (b) no: say what is wrong in the photo; the check of W-263 is then merged alone.
+  **Answer:** a or b.
+
 - **Q-659** *(23 Dec; W-251 (4), PAT-13 «nothing moves», your Q-319 (a) of 4 Dec and Q-413 (A). **Rests on:** `LIFEOS/review/2026-12-23/prep-words/a-c-360.png`, left (a), right (c); measured on «Gnocchi con Ragù di soia» at 320: 69 px)* **Tapping a cooking on a pasto’s line sets it and opens its words under it, so what is below moves by 69 px. When do the words open?**
   - (a) **recommended:** not on the tap that sets it: the square takes its name and nothing moves. A tap on the named square opens the words, the next one clears it. Price: clearing takes one tap more.
   - (b) on that same tap, but laid over what is below, until you tap elsewhere. Price: they cover the next lines.
@@ -170,6 +175,11 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 
 ## Later
 
+- **W-263** *(23 Dec, 17:36, fleet’s master chat, on the photo `band-row/read-off-360.png`; the user’s words, whole; a pattern, the whole app; joins VIS-111, W-233, W-169)* «Dalla foto dello smartband vedo test non in tile, e cose non conformi, dovresti saperlo ormai»
+  **Done 23 Dec** (#670): VIS-111 is measured on every page, full, at 320 and 360 (`e2e/layout.spec.ts`), red on that row before it was rebuilt (`band-row/check-before.txt`); the rows are Q-661.
+  **Left:** 833 cases on 73 of 78 pages, frozen, each page named in `band-row/count.txt` (860 before the rows; 3 of them seen by CI’s Chromium alone): 96 on `/oggi/andamento`, 62 peso, 61 sonno, 52 acqua. On the pages the user approved: the box’s drawing under words, about 32; the hatched half beside the plain one, 24; columns a few px off, 19; the gym’s number over its icon, 6. Two plain defects: the cost tile on Oggi is cut («≈ 0,90 € · 7 senza pre…», 3 pages); `InfoTile` is 48 px high where its own comment says a cell, 36 (its padding is added on top), everywhere it is used.
+  **Waits on:** the new look the user picks with fleet’s master: an approved piece is not redrawn before it.
+  **Not asked:** the look’s own question is in the user’s list already (fleet’s master, the tiles, 23 Dec), until 5 Jan.
 - **W-258** *(23 Dec, the inbox, from fleet; rests on the user’s yes of 23 Dec to three questions, (a), (a), (a); session 12; joins W-251, W-216, W-123, W-124)* One language of gestures: fleet `features/gestures.md`, `research_notes/P-120/gestures.md` part 6, steps 5 to 8.
   **Left:** one at a time: (5) waits for the new look: a tile with a few states names the next one, its hold shows all the states with «cos’è» first (`FactRow.tsx`, `ChoiceHold`; changes PAT-13, W-124); (6) done 23 Dec: one number for a slide, 72 (`DRAG` in `swipe-axis.ts`), the strips of the week and of a period ask the axis first, seen in tests, not on the S22, undo `git revert`; (7) done 23 Dec: F2, Del, Alt ↑ ↓, Ctrl+Z (PAT-13), seen in a browser, undo `git revert`; in the dock not tried; (8) comes with W-219’s study, after A3: a meal moved by the hour beside it, a held line still edits: the first twenty moves on the S22, more than one wrong and on the phone moving stays in «⋯». Trials: G06, G07, G14 to G16, G23 to G25, G27, G28.
   **Waits on:** the new look (5), and W-219 (8).
@@ -312,6 +322,7 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 
 ## Decided by Claude
 
+- **23 Dec, evening, the lead of W-263 (#670), each undone as said:** (1) all seven rows of Impostazioni rebuilt, not three: one head for the page; undo: `git revert 2c6bbe82`. (2) A row in bands with tiles under its head draws no corner drawing (`Box` `drawing`), other boxes as before; undo: the prop out. (3) Smartband’s tiles hold two lines: «fino alle 15:03» and «23:12–07:41» left, the day is a tile only when it is not the reading’s own, the hour says «letto»; undo: `BandBox.tsx` `tilesOf`. (4) A server with `KIT_GALLERY` (CI’s alone) shows the Smartband row, so the check sees it; both switches stay off; undo: the condition in `_server/band.ts`. (5) The older cases are frozen, not mended. (6) A page that is not there fails the check: an update on a build with no gallery had emptied 482 cases and passed.
 - **22 Dec, night, the desktop's lead (W-238, L5, L7), each undone as said:** (1) `readIntakeDays` moved, `readExerciseLog` held though its middle value is under 1 ms, because its 95 % bound passes it; undo: `git revert d8e80df2`. (2) L7 made smaller: W-148 is in W-214, W-221 waits for 2 Feb, so only the «?» and the word keys were counted (`archive/2026-12-22-studies/keys.md`), nothing removed. (3) L5 (the floors): the app started new for each item, because in one long run the ms climbed; the run told once in the ledger’s `runs`; seven bounds added; `/kit` measured as production has it. Undo: `git revert` of its commit. (4) Its finds are W-250 and W-246, not built: the night’s jobs were measures.
 
 - **22 Dec, evening, the reframe (`REFRAME.md`), each undone by `git revert` of its commit:** (1) 54 items judged: 19 merged with their words whole, 10 to Done, 25 kept, W-80 opened again, W-243 new. (2) The macro sessions' table and its order leave for three lanes (the table is in the archive). (3) The local app is built from now, not after 25 Dec: that count holds up only its daily use; undo: `ROADMAP.md`'s paragraph out. (4) Steps 12 and 13 are no steps any more. (5) `2026-12-17-recipes` task 2 no longer draws the refused list down.

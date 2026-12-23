@@ -270,7 +270,7 @@ describe("a run of the band (BD-44, DT-67, W-233)", () => {
     );
     expect(lastDay(facts)).toEqual({
       day: "2026-06-12",
-      steps: { n: 900, to: new Date("2026-06-12T21:00Z") },
+      steps: { n: 900 },
       night: { from: new Date("2026-06-11T21:00Z"), to: new Date("2026-06-12T05:00Z") },
       vital: { field: "hrRest", n: 55 },
     });

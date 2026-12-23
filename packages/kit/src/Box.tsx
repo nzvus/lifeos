@@ -125,6 +125,7 @@ export function Box({
   scoreElsewhere: scoreElsewhere = false,
   bands = false,
   lead = true,
+  drawing = true,
   band: boxBand,
   onRename,
   renameLabel = "Nome",
@@ -169,6 +170,11 @@ export function Box({
    * Library row, its icon telling the things apart shut, the title alone open (his 27 Nov).
    */
   lead?: boolean | "shut";
+  /**
+   * The drawing in the corner (VIS-42). Off where tiles always stand under the head: it would run
+   * under their words, and it is the icon tile's own drawing again (VIS-111).
+   */
+  drawing?: boolean;
   /**
    * Open, a band over the head in its colours (his §205: a day's meal is the Library's box with
    * one band on top): the icon, its moment's word, a tick to mark it done or not.
@@ -338,14 +344,16 @@ export function Box({
               : undefined
           }
         >
-          <span className="k-artclip" aria-hidden="true">
-            <span className="k-art a1">
-              <Glyph of={of} size="xl" />
+          {drawing && (
+            <span className="k-artclip" aria-hidden="true">
+              <span className="k-art a1">
+                <Glyph of={of} size="xl" />
+              </span>
+              <span className="k-art a2">
+                <Glyph of={{ fam: e.fam }} size="xl" />
+              </span>
             </span>
-            <span className="k-art a2">
-              <Glyph of={{ fam: e.fam }} size="xl" />
-            </span>
-          </span>
+          )}
           {/* The head's parts on one centre line (his 15 Nov «i numeri rispetto alle
               intestazioni e i bottoni sono sfalsati»): title, number, score and action. */}
           {expanded && boxBand && (
@@ -400,8 +408,9 @@ export function Box({
             {(lead === "shut" ? !expanded : lead) && (
               <span className="k-lead" aria-hidden="true">
                 {badge ? (
-                  // The tile says «this row is a link» (UI-81): a row that opens in place has none.
-                  <Glyph of={of} size="m" tile={cover} />
+                  // The tile says «this row is a link» (UI-81): a row that opens in place has none,
+                  // nor one in bands, whose icon sits in a tile already (VIS-111).
+                  <Glyph of={of} size="m" tile={cover && !bands} />
                 ) : (
                   <span className="k-glyph-lead">
                     <Glyph of={of} size="s" />

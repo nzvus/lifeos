@@ -340,6 +340,8 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   («integratore · scorte ≈ 61 % · in aumento»), pills and help paragraphs become tiles, type by
   type with H3–H5. A tile fills its row or fits the tiles beside it (W-12). Free text in a tile is two lines at most; a tile that needs more holds tiles — each further line is a tile inside it; three lines of text, never. Well spaced, legible. An exception is named where it is made. (his 29 Nov, gym proposal §14; Q-114). WHEN a text node
   sits outside a tile, or a tile row is narrower than its parent, THEN `e2e/layout.spec.ts`
-  «conformity» fails (`measureConformity`, `e2e/layout.ts`): on the pages and on the `/kit`
-  gallery, at 390 and 320, each with its baseline that only shrinks. [his §251] — Today:
-  the check built; baseline 319 cases per width on `/kit` (316 text outside a tile).
+  «conformity» fails (`measureConformity`, `e2e/layout.ts`): on every kind of
+  page, full (a made-up account, `e2e/made-up.ts`), at 320 and 360, and on the `/kit` gallery, each
+  with its baseline that only shrinks; a Box's name and value count too, and so do three lines in
+  one tile, a tile in a tile of a head, words over a drawing, a head unlike its section's (W-263).
+  [his §251, the user's 23 Dec] — Today: the check built; 833 cases on 73 of the app's 78 pages and 502 on the gallery's 2, frozen (860 before the rows of Impostazioni).

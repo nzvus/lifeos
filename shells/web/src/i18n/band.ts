@@ -4,7 +4,8 @@ export const band = {
   pick: "Scegli",
   pickAria: "Scegli il file della smartband",
   last: "Ultimo giorno letto dalla smartband",
-  upTo: (time: string) => "fino alle " + time,
+  day: "Giorno",
+  read: (when: string) => "letto " + when,
   units: {
     hrRest: "bpm",
     hrMean: "bpm",
