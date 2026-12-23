@@ -3,7 +3,7 @@
  * beside others, each is what a line never met gives, and what the plain sum of its parts gives.
  */
 import Big from "big.js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { MICROS } from "../engines/targets";
 import { seeded } from "../verbs/property";
 import { EDIBLE_FIELD } from "./edible";
@@ -16,6 +16,7 @@ import {
   type KindLine,
 } from "./kinds";
 import { dayMicros } from "./micros";
+import { foodParts, lineCuts, type DailyRefs } from "./score";
 import { lineTotals } from "./totals";
 
 /** The two as they were written before anything was remembered. */
@@ -117,6 +118,47 @@ describe("a line's kinds and micros, remembered", () => {
       // what a caller does to its answer stays its own
       for (const k of Object.keys(got)) (got as Record<string, number>)[k] = -1;
     }
+  });
+
+  it("and its parts judged for any day are those of a line met for the first time", async () => {
+    const r = seeded(240);
+    const num = () => `${r.int(0, 60)}${r.pick(["", ".5"])}`;
+    const some = (fields: readonly string[], p: number) =>
+      Object.fromEntries(fields.flatMap((f) => (r.next() < p ? [[f, num()]] : [])));
+    const lines = Array.from({ length: 50 }, (_, i) => ({
+      ...(i % 3 ? { key: `l${i}` } : {}),
+      quantity: r.pick(["100", "33.3"]),
+      values: some(["kcal", ...MACROS, "salt", "saturatedFat", "cents"], 0.85),
+      estimates: {
+        ...some(
+          MACROS.flatMap((m) => KINDS[m].map((k) => `${m}_${k}`)),
+          0.8,
+        ),
+        ...some(MICROS, 0.9),
+        ...(r.next() < 0.7 ? { group: r.pick(["veg", "grain", "meat"]) } : {}),
+      },
+    }));
+    const days: DailyRefs[] = [2000, 2778, 0].map((kcal, i) => ({
+      kcal,
+      protein: 60 * i,
+      fibre: 30,
+      micros: Object.fromEntries(MICROS.map((m) => [m, r.int(0, 50)])),
+      ...(i ? { valueRef: 2 * i } : {}),
+    }));
+    let judged = 0;
+    for (let round = 0; round < 12; round += 1) {
+      vi.resetModules();
+      const fresh = await import("./score");
+      for (let i = 0; i < 12; i += 1) {
+        const asked = Array.from({ length: r.int(1, 4) }, () => r.pick(lines));
+        const at = [asked, r.pick([null, "2"]), r.pick(days)] as const;
+        const parts = foodParts(...at);
+        expect(parts).toEqual(fresh.foodParts(...at));
+        expect(lineCuts(...at, parts)).toEqual(fresh.lineCuts(...at));
+        if (parts?.density != null) judged += 1;
+      }
+    }
+    expect(judged).toBeGreaterThan(30);
   });
 
   it("its estimates under its marca's are the same frozen as not, and one changed is read again", () => {
