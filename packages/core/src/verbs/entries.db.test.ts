@@ -10,8 +10,8 @@ import { ownerTables, seeded, strayId, undoLoop, type Seeded } from "./property"
 import { revert } from "./writer";
 
 // PAT-24, PAT-21 on a voce (the entries storage, task 5a of change 2026-12-15-write-door):
-// every verb on 60 seeded inputs over entries earlier runs left (meals with lines, an estimate,
-// a drink, a check-in, a sleep, a session with its exercises, one in the trash, one done with
+// every verb on 60 seeded inputs or more over entries earlier runs left (meals with lines,
+// an estimate, a drink, a check-in, a sleep, a session with its exercises, one in the trash, one done with
 // its planned time kept), ids of the other person's and of nothing among them: do then
 // `revert` = every `V2_TABLES` table as before; a write that throws leaves nothing; the
 // command parsed again from its JSON is the same input; the other person untouched.
