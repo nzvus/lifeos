@@ -56,7 +56,7 @@ if [[ $mode == test ]]; then
   exit
 fi
 
-"$gradle" --quiet --console=plain assembleRelease "-Pcode=$(date +%y%m%d%H)" "-Pname=$(date +%F)"
+"$gradle" --quiet --console=plain assembleRelease "-Pcode=$(date +%y%m%d%H)" "-Pday=$(date +%F)"
 
 umask 077
 mkdir -p "$KEYS"

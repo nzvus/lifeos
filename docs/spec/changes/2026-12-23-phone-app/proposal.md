@@ -68,9 +68,9 @@ and the chosen file stay. Rare: only for `Band.java`, Capacitor or the icon.
 ## Lost in the app, against Chrome (read in the site's code)
 | What | In the app | Where |
 |---|---|---|
-| **The end of a pausa with the screen off** | **does not ring**: a web view has no web push. Until step 4 (the wrist, W-233) a sessione of gym is better in Chrome. With the page on screen it beeps and buzzes as today | `pausa-push.ts` `subscribe`: no `PushManager`, returns null |
+| **The end of a pausa with the screen off** | **does not ring**: a web view has no web push. Until step 4 (the wrist, W-233) a sessione of gym is better in Chrome. With the page on screen it beeps and buzzes as today | `pausa-push.ts` `subscribe`: no `PushManager`, returns null; seen: neither `PushManager` nor `Notification` there |
 | «Esporta», the CSV | opens in the phone's browser, which has its own sign-in | `profilo/esporta/route.ts`; `MainActivity` 3 |
-| The barcode, live | works by the page's own reader; Android asks for the camera once | `barcode-camera.ts`; no `BarcodeDetector` in a web view |
+| The barcode, live | the camera opens; Android asks for it once. No code was read by it yet | `barcode-camera.ts` |
 | The barcode, from a photo | works, the phone's picker | `BarcodeBox.tsx`, a file input with no `capture` |
 | The device's store (OPFS) | works (ADR-0069, trials 1 and 2 on this phone); `persist()` answers no; it is **another store than Chrome's**: off until its link is opened in the app | `packages/app/src/device/start.ts` |
 | The bars' icons | follow the phone's light or dark, not «Tema» of Profilo | Capacitor's `SystemBars` |
@@ -89,10 +89,31 @@ and the chosen file stay. Rare: only for `Band.java`, Capacitor or the icon.
 ## Decided by Claude (each with its undo)
 1. The id `dev.lifeos.app`. Undo: before the first install only.
 2. Android 15 and later (`minSdk 35`): one phone, with 16. Undo: a number, and the bars by hand under it.
-3. No template of Capacitor's: 12 short files by hand, no Gradle wrapper, no pictures. Undo: `npx cap add android`.
+3. No template of Capacitor's: a dozen short files by hand, no Gradle wrapper, no pictures. Undo: `npx cap add android`.
 4. No copy to Google (`allowBackup` off): the sign-in stays on the phone. Undo: the manifest's line.
 5. `ask()` waits 20 s for each answer, and asks for the file even when the band is silent. Undo: two numbers.
 6. An error of the site (404, 500) shows as it is, not as «no network». Undo: `MainActivity` 2.
+
+7. What the bars show under them follows the phone's light and dark. Undo: `values-night/theme.xml`.
+
+## Seen, 23 Dec (the desktop; Android 16 with no window, its web view 133, made-up data; all taken off after)
+The signed file, 1.2 MB; it asks for the network, the camera, the vibration.
+- It opens the site's sign-in page in 0.4 s to its first window; a 404 shows as it is; back goes back; another
+  site opens in Chrome; in flight mode, from open and from shut, the line and «Riprova», which then works.
+- On a server of the PC with a made-up account: the sign-in holds after the app is stopped by force one second
+  after leaving it, and after an update. «Esporta» goes to Chrome.
+- `rows()` on 30 days: 43.200 minutes, their sum equal to the file's (2.073.599), in 24 ms; a year, 525.600 minutes
+  in 8 MB: copy 17, check 24, read 323 ms. That is a PC, not the phone. A file in WAL mode reads too. Cut at 60 %,
+  empty, a text: «cut». Deleted: «missing»; back again: read, unasked. The choice survives a stop and an update.
+- A page of another origin inside the page has no `Capacitor`; one of our own origin inside the page gets no answer.
+- The real Gadgetbridge 2026.11.1 (F-Droid), in Italian, no band: with its four switches on, `ask()` had the file
+  written in 0.7 and 1.0 s, and #658's four queries (`BAND_TABLES`) ran on that file. Its service not running, or not
+  installed: «silent» after 20 s each, «absent» at once.
+- With the app left: no service of ours, no alarm, no job.
+
+**Not seen:** the user's phone, at all; the band's own answer to «fetch» (played by hand here); a web view of 140 or
+more, where the page itself runs under the bars (the phone has 158); the time on the phone; its battery; the
+sign-in after days.
 
 ## Not in this change
 Pages with no network (A2, A3) · notifications and the wrist (step 4) · anything that runs with the app shut ·

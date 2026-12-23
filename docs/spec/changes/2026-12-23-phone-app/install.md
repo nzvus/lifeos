@@ -18,12 +18,13 @@ Una volta sola, circa 10 minuti. Telefono, cavo, il PC fisso acceso.
    - **Consenti sincronizzazione attività**
    - **Trasferisci al termine della sincronizzazione delle attività**
    - **Consenti esportazione database**
-   - **Trasmetti sull'esportazione database**
+   - **Trasmetti sull'esportazione database** (scorri un po' in giù)
 
    Poi **Impostazioni** → **Automazioni** → **Esportazione automatica del database**: deve restare accesa, con
    la sua posizione. Senza, lifeos non può chiedere il file.
 6. **Scegli il file**, quando lifeos ha la pagina della banda: tocca «scegli il file» e prendi
-   `Gadgetbridge.db`, quello che Gadgetbridge scrive già (la cartella è in «Posizione di esportazione»). Una
+   `Gadgetbridge.db`, quello che Gadgetbridge scrive già (la cartella è in «Posizione di esportazione»;
+   se non la vedi, apri il menu ☰ e scegli il nome del telefono). Una
    volta sola.
 7. Stacca il cavo e spegni **Debug USB**.
 

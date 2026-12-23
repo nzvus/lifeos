@@ -24,7 +24,7 @@ android {
         minSdk = 35 // the user's phone has 36; from 35 every app runs under the phone's bars
         targetSdk = 37
         versionCode = (findProperty('code') ?: '1') as int
-        versionName = findProperty('name') ?: 'dev'
+        versionName = findProperty('day') ?: 'dev' // «name» is Gradle's own
         manifestPlaceholders = [cleartext: 'false']
     }
     buildTypes {
