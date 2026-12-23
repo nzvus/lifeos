@@ -165,8 +165,8 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 - **W-244** *(22 Dec, seen while proving B1, not the user's words)* A pasto whose last ingredient is swiped out leaves the Elenco: once «Annulla» is gone it is live and out of reach.
   **Left:** it stays in the Elenco, shown empty, with its bin; first seen on main for a food's line too.
 
-- **W-245** *(22 Dec, from A1's equality test, not the user's words)* The prices of a food are read with no order (`core/food/catalog.ts`): where a pack has two prices on one day (4 of 232 in the export) the price, and the voto with it, can change by chance.
-  **Left:** an order by date and then by one fixed column, with a test on shuffled rows; the equality on the shuffled export back from 265 to 430 of 430.
+- **W-255** *(23 Dec, seen while mending W-245, not the user's words; joins W-245)* `readFoodChoices` (`core/food/catalog.ts`): a food's last and recent quantity are ordered by day and start only, so two lines at one time can swap them.
+  **Left:** the cases counted on the export first; then a last fixed column. With it, W-245's shuffled equality run on the A1 branch (265 → 430 of 430 expected; needs `day-load.ts`, only there).
 
 - **W-246** *(22 Dec, seen while drawing C1, not the user's words)* One pasto, two kcal: the Elenco's row and its sort sum the labels' kcal, the open box counts them from the macros (465 against 487 for one, 516 against 515 for another).
   **Left:** one formula for both, chosen by what a label's kcal is worth against its macros (FD, the sources first); every pasto of the export compared before and after.
@@ -348,6 +348,9 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 
 
 ## Done
+
+- **W-245** (to Done 23 Dec) *(22 Dec, from A1's equality test, not the user's words)* The prices of a food are read with no order (`core/food/catalog.ts`): where a pack has two prices on one day (4 of 232 in the export) the price, and the voto with it, can change by chance.
+  **Built 23 Dec** (#652, e4a27ac1): the purchases read by day, then `created_at`, then `id`; of two prices on one day the last written counts. Twins mended: `setPackPrice`’s «before», `readFoodFormats`. Seen: the test fails on the old code and passes now. Worked out from the export, not seen in the app: one pack’s price changes. Decided by Claude: the last written wins; undo `git revert e4a27ac1`.
 
 - **W-250** (1), (2) and the undo of (3) (to Done 23 Dec) *(its rest stays open under the same id)*
   **Done 23 Dec, d9fce0d7, d53e2818, 1849fd94:** what is known of a database is one a process: with a route first a sessione 18 → 1 statements, a note 70 → 7. Five old forms are moved to, not loaded: 9 saves 725–774 → 25–170 KB; changes task 6d («an old page stays a page load»), decided by Claude because their save lands on a current page. «Annulla» writes a statement a table: a pasto's 133 → 27; equal to the old path on 16.000 random lists. #644’s CI found one that was not: a list touching a row twice (moved, then dropped with its parent) now goes whole by the old path. Not seen: Vercel, the phone. Undo: `git revert` of each.
