@@ -6,7 +6,7 @@
  * coloured), pills (in line or not, what today asks), a link to where it is
  * logged. A goal nothing counts yet is faded, «nessun dato». Pure.
  */
-import { F, type BoxEntry, type State } from "@lifeos/kit";
+import { F, tint, type BoxEntry, type State } from "@lifeos/kit";
 import { isFoodGoal, type Goal, type WeightProgress } from "@lifeos/core/goals";
 import { goalText, goalTitle } from "./goals";
 
@@ -123,7 +123,7 @@ export function goalRow(
           w: Math.round(100 / prog.days.filter((x) => x.counts).length),
           c:
             d.future || d.n === null
-              ? "var(--hairline)"
+              ? tint("hairline")
               : F.tone(d.n >= target ? "good" : "warn"),
         })),
       ...(counted.length > 0 && hit.length === counted.length

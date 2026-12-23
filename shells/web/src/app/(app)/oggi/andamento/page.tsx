@@ -20,6 +20,11 @@ import {
   type BoxEntry,
   AreaFilter,
   List,
+  Group,
+  Key,
+  Page,
+  Say,
+  Section,
 } from "@lifeos/kit";
 import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
@@ -315,34 +320,34 @@ export default async function ProgressPage({
   );
   const later = addDays(end, DAYS);
   return (
-    <main className="k-page has-bd">
+    <Page>
       <PageHeader {...placeHead("andamento")} />
       <AreaFilter area="oggi" hrefs={areaHrefs("andamento")} />
-      <section className="k-section" aria-label="Obiettivi">
-        <div className="k-line wrap g4">
-          <a className="k-link" href="/oggi/andamento/obiettivi">
+      <Section holds="words" label="Obiettivi">
+        <Group flow="wrap" holds="fields">
+          <Key rank="go" href="/oggi/andamento/obiettivi">
             Obiettivi ›
-          </a>
+          </Key>
           {/* no door to an area with no chip (Q-85 (a): money is put away) */}
           {areasIn("andamento").includes("soldi") && (
-            <a className="k-link" href="/soldi/andamento">
+            <Key rank="go" href="/soldi/andamento">
               Soldi ›
-            </a>
+            </Key>
           )}
           {/* Links (correlations) only once its pairs can exist: 21 days of check-ins
               (PRD-02; product.md §4 «correlations: not now»). Qualità lives in «Come
               valutiamo» (his 15 Nov «yc»). */}
           {checkins >= LINKS_MIN_DAYS && (
-            <a className="k-link" href="/mente/andamento/legami">
+            <Key rank="go" href="/mente/andamento/legami">
               Legami ›
-            </a>
+            </Key>
           )}
-          <a className="k-link" href="/oggi/andamento/come-valutiamo">
+          <Key rank="go" href="/oggi/andamento/come-valutiamo">
             Come valutiamo ›
-          </a>
-        </div>
-      </section>
-      <section className="k-section g3" aria-label="Il periodo">
+          </Key>
+        </Group>
+      </Section>
+      <Section label="Il periodo">
         <RangeNav
           from={days[0]!}
           to={end}
@@ -391,35 +396,28 @@ export default async function ProgressPage({
         >
           {p.nutrients && <Nutrients data={p.nutrients} />}
         </OpenBox>
-      </section>
+      </Section>
       {energy && (
-        <section className="k-section g3" aria-label="Energia">
-          <h2>
-            Energia <span className="k-meta">quanto consumi, e da dove</span>
-          </h2>
+        <Section title="Energia" aside="quanto consumi, e da dove">
           <Box rail={false} entry={energy.learnt} />
           {energy.priors.map((e) => (
             <Box key={e.title} density="row" rail={false} entry={e} />
           ))}
-          <span className="k-meta">
+          <Say as="note">
             Le stime sono il punto di partenza; il trend del peso le corregge. Lo scarto
             tra la loro somma e il consumo appreso è ciò che lifeos ha imparato su di te.
-          </span>
-        </section>
+          </Say>
+        </Section>
       )}
       {domains.length > 0 && (
-        <section className="k-section g3" aria-label="Gli ambiti">
-          <h2>
-            Gli ambiti <span className="k-meta">il voto del periodo</span>
-          </h2>
+        <Section title="Gli ambiti" aside="il voto del periodo">
           {domains.map((e) => (
             <OpenBox key={e.title} entry={e} />
           ))}
-        </section>
+        </Section>
       )}
       {own.size > 0 && (
-        <section className="k-section g3" aria-label="I tuoi tracker">
-          <h2>I tuoi tracker</h2>
+        <Section title="I tuoi tracker">
           {[...own.values()].map(({ kind, n }) => (
             <Box
               key={kind.key}
@@ -436,57 +434,58 @@ export default async function ProgressPage({
               }}
             />
           ))}
-        </section>
+        </Section>
       )}
-      <section className="k-section g3" aria-label="Peso">
-        <h2>Peso</h2>
+      <Section title="Peso">
         {weight ? (
           <>
-            <div className="k-line between">
-              <span className="k-body">
+            <Group flow="ends">
+              <Say as="text" inline>
                 {F.num(weight.from, "kg")} → {F.num(weight.to, "kg")}
-              </span>
-              <span className="k-num">
+              </Say>
+              <Say as="number">
                 {(weight.delta > 0 ? "+" : "") + F.num(weight.delta, "kg")}
-              </span>
-            </div>
-            <p className="k-help">
+              </Say>
+            </Group>
+            <Say as="help">
               Media della prima e dell’ultima settimana con pesate (
               {F.plural(weight.n, "pesata", "pesate")}): una pesata sola oscilla di un
               chilo.
-            </p>
+            </Say>
           </>
         ) : (
-          <p className="k-help">Servono almeno due pesate nel periodo.</p>
+          <Say as="help">Servono almeno due pesate nel periodo.</Say>
         )}
-      </section>
-      <section className="k-section g3" aria-label="Allenamento">
-        <h2>Allenamento</h2>
+      </Section>
+      <Section title="Allenamento">
         {training.sessions === 0 ? (
-          <p className="k-help">Nessun allenamento nel periodo.</p>
+          <Say as="help">Nessun allenamento nel periodo.</Say>
         ) : (
           <>
-            <div className="k-line between">
-              <span className="k-body">
+            <Group flow="ends">
+              <Say as="text" inline>
                 {F.plural(training.sessions, "sessione", "sessioni")}
-              </span>
-              <span className="k-num">{F.n(training.perWeek, 1)} a settimana</span>
-            </div>
-            <div className="k-line between">
-              <span className="k-body">Serie allenanti</span>
-              <span className="k-num">{training.workSets}</span>
-            </div>
+              </Say>
+              <Say as="number">{F.n(training.perWeek, 1)} a settimana</Say>
+            </Group>
+            <Group flow="ends">
+              <Say as="text" inline>
+                Serie allenanti
+              </Say>
+              <Say as="number">{training.workSets}</Say>
+            </Group>
             {training.minutes > 0 && (
-              <div className="k-line between">
-                <span className="k-body">Tempo</span>
-                <span className="k-num">{F.hm(training.minutes)}</span>
-              </div>
+              <Group flow="ends">
+                <Say as="text" inline>
+                  Tempo
+                </Say>
+                <Say as="number">{F.hm(training.minutes)}</Say>
+              </Group>
             )}
           </>
         )}
-      </section>
-      <section className="k-section g3" aria-label="I giorni">
-        <h2>I giorni</h2>
+      </Section>
+      <Section title="I giorni">
         <List label="I giorni">
           {[...p.rows].reverse().map((r) => (
             <Box
@@ -508,7 +507,7 @@ export default async function ProgressPage({
             />
           ))}
         </List>
-      </section>
-    </main>
+      </Section>
+    </Page>
   );
 }

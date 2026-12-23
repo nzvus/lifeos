@@ -3,7 +3,7 @@
  * yesterday — weigh-ins, steps, nights, meals — each with how many days have it, what is
  * missing, what looks wrong (each opening its entry) and, for meals, the estimates.
  */
-import { Box, F } from "@lifeos/kit";
+import { Box, F, Group, Key, Say, Section } from "@lifeos/kit";
 import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
@@ -92,31 +92,31 @@ export async function QualitySection() {
     }),
   ];
   return (
-    <section className="k-section g3" id="qualita" aria-label="Con quali dati">
-      <h2>
-        Con quali dati{" "}
-        <span className="k-meta">{"dal " + F.date(from) + " al " + F.date(to)}</span>
-      </h2>
-      <p className="k-help">
+    <Section
+      id="qualita"
+      title="Con quali dati"
+      aside={"dal " + F.date(from) + " al " + F.date(to)}
+    >
+      <Say as="help">
         Più i dati sono completi e giusti, più i consumi, i voti e i legami sono
         affidabili. Ogni cosa strana si apre per correggerla.
-      </p>
+      </Say>
       {boxes.map((b) => (
-        <div key={b.entry.title} className="k-stack g1">
+        <Group key={b.entry.title} holds="words">
           <Box density="row" rail={false} entry={b.entry} />
           {b.lines.map((l, i) =>
             l.href ? (
-              <a key={i} className="k-link" href={l.href}>
+              <Key key={i} rank="go" href={l.href}>
                 {l.text} ›
-              </a>
+              </Key>
             ) : (
-              <span key={i} className="k-help">
+              <Say key={i} as="help" inline>
                 {l.text}
-              </span>
+              </Say>
             ),
           )}
-        </div>
+        </Group>
       ))}
-    </section>
+    </Section>
   );
 }

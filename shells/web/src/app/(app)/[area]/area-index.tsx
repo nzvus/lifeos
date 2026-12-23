@@ -5,7 +5,7 @@
  * their kind's domain). Server component.
  */
 import { notFound } from "next/navigation";
-import { AreaFilter, Box, PageHeader } from "@lifeos/kit";
+import { AreaFilter, Box, PageHeader, Page, Say, Section } from "@lifeos/kit";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { readUserKinds } from "@lifeos/core/day";
@@ -53,12 +53,12 @@ export async function AreaIndex({
       : [];
   const rows = [...AREA_INDEX[area][tab], ...own];
   return (
-    <main className="k-page">
+    <Page still>
       <PageHeader {...placeHead(tab)} />
       <AreaFilter area={area} hrefs={areaHrefs(tab)} />
-      <section className="k-section g2" aria-label={AREA_NAME[area]}>
+      <Section holds="rows" label={AREA_NAME[area]}>
         {rows.length === 0 ? (
-          <p className="k-empty k-meta">{EMPTY_TAB[tab]}</p>
+          <Say as="empty">{EMPTY_TAB[tab]}</Say>
         ) : (
           rows.map((r) => (
             <Box
@@ -69,7 +69,7 @@ export async function AreaIndex({
             />
           ))
         )}
-      </section>
-    </main>
+      </Section>
+    </Page>
   );
 }
