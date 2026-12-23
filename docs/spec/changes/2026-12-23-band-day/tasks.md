@@ -13,4 +13,4 @@
    write.
 6. [ ] What marks on screen a night whose two readings differ: `sleepRowsOf(…).differ` gives it; the
    look is a round of its own.
-7. [ ] Who calls `putBand`: the phone's road (W-237), a change of its own.
+7. [x] Who calls `putBand`: `app/(app)/band-actions.ts` (change 2026-12-23-phone-app, task 4), off until 5 is done.

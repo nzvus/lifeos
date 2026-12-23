@@ -124,16 +124,14 @@ describe("one logical day (V-01)", () => {
           startAt: new Date(`2026-10-10T${hour}:00:00.000Z`),
         }),
       );
-    await db
-      .insert(s.entryLinks)
-      .values(
-        two.map((toId) => ({
-          userId: a.id,
-          fromId: BREAKFAST,
-          toId,
-          relation: "fulfils" as const,
-        })),
-      );
+    await db.insert(s.entryLinks).values(
+      two.map((toId) => ({
+        userId: a.id,
+        fromId: BREAKFAST,
+        toId,
+        relation: "fulfils" as const,
+      })),
+    );
     const day = await loadDay(db, a, DAY);
     const all = [...day.timed, ...day.untimed].map((i) => i.id);
     for (const id of two) expect(all).not.toContain(id);

@@ -30,14 +30,14 @@ No page, look or word of the site changes.
 ## What
 1. `shells/phone`: Capacitor 9.2.1's window on `https://lifeos-8ezd.vercel.app/oggi`. Its id is
    `dev.lifeos.app`, for good. Other sites open in the phone's browser. With no network, one line and «Riprova».
-2. `Band.java`, one plugin of ours, three calls (`shells/phone/band.ts` has their types):
+2. `Band.java`, one plugin of ours, three calls (`packages/app/src/device/band.ts` has their types):
    - `choose()`: the phone's file picker, once; the permission is kept.
    - `rows()`: the file copied to the app's cache, checked (`PRAGMA quick_check`), opened read-only by
      Android's own SQLite, the page's queries run, the copy deleted.
    - `ask()`: Gadgetbridge asked to fetch from the band, then to write its file; which of the two it did.
 3. `shells/phone/build`: one command that makes the signed file, on the desktop, where Android's SDK is.
 
-## The call the page makes (for the Builder of `features/band-door`)
+## The call the page makes (`features/band`)
 ```ts
 const hand = window.Capacitor?.Plugins?.Band;        // absent in a browser
 if (!hand) return;

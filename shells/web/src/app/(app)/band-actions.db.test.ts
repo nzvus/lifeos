@@ -13,6 +13,7 @@ import { answered, fileOf, handOf, keptOf } from "@/features/band/test-hand";
 
 const state = vi.hoisted(() => ({
   on: true,
+  shown: false,
   db: null as unknown,
   owner: null as unknown,
   agent: "",
@@ -31,6 +32,9 @@ vi.mock("next/cache", () => ({ revalidatePath: () => void state.drawn++ }));
 vi.mock("@/features/band/writes", () => ({
   get BAND_WRITES() {
     return state.on;
+  },
+  get BAND_SHOWN() {
+    return state.shown;
   },
 }));
 vi.mock("@/app/_server/runtime", () => ({
@@ -74,7 +78,15 @@ afterAll(async () => {
 });
 beforeEach(async () => {
   await db.delete(entries);
-  Object.assign(state, { on: true, db, owner: a, agent: PHONE, touched: 0, drawn: 0 });
+  Object.assign(state, {
+    on: true,
+    shown: false,
+    db,
+    owner: a,
+    agent: PHONE,
+    touched: 0,
+    drawn: 0,
+  });
 });
 
 const rowsOf = async (o: Owner) => ({
@@ -158,5 +170,15 @@ describe("the band's road to the rows (BD-44, DT-67, W-233)", () => {
     state.agent = PHONE.replace("; wv", "");
     expect(await bandUser()).toBeNull();
     expect(state.touched).toBe(0);
+  });
+
+  it("both switches off: no page knows of the band; the look alone, it is read and not written", async () => {
+    state.on = false;
+    state.touched = 0;
+    expect(await bandUser()).toBeNull();
+    expect(state.touched).toBe(0);
+    state.shown = true;
+    expect(await bandUser()).toEqual({ owner: a.id, clock: ROME, send: putBand });
+    expect(await putBand([])).toEqual({ is: "off" });
   });
 });
