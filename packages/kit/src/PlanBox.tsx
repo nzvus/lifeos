@@ -28,11 +28,15 @@ import { List } from "./List";
 import { Glyph } from "./Glyph";
 import { PartLightContext, PRICE_LIT, type LitFactors } from "./part-light";
 import { SmallFacts } from "./SmallFact";
-import { VariantRow, variantTile, type VariantTile } from "./VariantRow";
+import {
+  VariantRow,
+  variantTile,
+  type VariantFace,
+  type VariantTile,
+} from "./VariantRow";
 import { FactRow, type Fact } from "./FactRow";
 import { BarcodeBand } from "./BarcodeBand";
 import { InfoTile, type InfoTileData } from "./InfoTile";
-import { KinRows } from "./KinRows";
 import { PrepTiles } from "./PrepTiles";
 import { WORDS } from "./words";
 import { useFieldSave } from "./field-save";
@@ -80,13 +84,12 @@ export type LiveGround = {
 
 /**
  * A thing's own band above the actions, as data (PAT-108): each is one kit piece's own props,
- * drawn unchanged — its kin (`KinRows`, PAT-103), a barcode asked (`BarcodeBand`, his §226),
+ * drawn unchanged — a barcode asked (`BarcodeBand`, his §226),
  * values he steps one by one (an `ActionRow` of steppers: the water's drinks, his §272), a note
  * (`InfoTile`: what does not sit together, FD-08). The state behind one (a camera, a timer, a
  * server call) is the caller's; no caller places a drawing in the box.
  */
 export type PlanBand = { key: string } & (
-  | { kin: ComponentProps<typeof KinRows> }
   | { barcode: ComponentProps<typeof BarcodeBand> }
   | { steps: PlanAction[] }
   | { note: InfoTileData }
@@ -297,7 +300,7 @@ function NoteField({
   );
 }
 
-export type PlanVariant = {
+export type PlanVariant = VariantFace & {
   key: string;
   /** Its chip: its name, and a short value beside it (a price). */
   label: string;
@@ -397,9 +400,11 @@ export function PlanBox({
   slots = [],
   variants,
   picked,
+  onPicked,
   variantsLabel = "",
   onAddVariant,
   variantWords,
+  variantKind = "brands",
   actions = [],
   instruments = [],
   onOpened,
@@ -430,12 +435,16 @@ export function PlanBox({
   variants?: PlanVariant[];
   /** The variant on at first; the first when missing. */
   picked?: string;
+  /** Told the variant on, none when the lit one is tapped: a caller whose whole box follows it. */
+  onPicked?: (key: string | undefined) => void;
   /** The variants' row's name, for a screen reader only. */
   variantsLabel?: string;
   /** «+» on the variants' row: makes one with that name; a refusal to show, or null (§197). */
   onAddVariant?: (name: string) => Promise<string | null>;
   /** The variants' «+» and its name field's words, from the caller (PAT-81). */
   variantWords?: { add: string; name: string; rename?: string };
+  /** What they are: a food's brands under its title, a meal's ways under its price (Q-646 (a)). */
+  variantKind?: "brands" | "meals";
   /** Open, first: what can be done to it here (PAT-101), from its rows in `orca/actions.md`. */
   actions?: PlanAction[];
   /** Open, in the bars' band, in order: the type's instruments, each its approved piece (PAT-108). */
@@ -580,6 +589,27 @@ export function PlanBox({
       : []),
   ];
   const rows = shown.flatMap((s) => ("words" in s && s.words.length > 0 ? [s] : []));
+  const variantRow = (vs.length > 0 || onAddVariant) && (
+    <VariantRow
+      items={vs.map(variantTile)}
+      on={key}
+      // a tap on the lit brand shows the food's own, its brands's mean (ADR-0068, W-188),
+      // as a tap on the lit confezione shows its brand's (Q-194 (a))
+      onPick={(k) => {
+        const on = nextPick(key, k);
+        setKey(on);
+        onPicked?.(on);
+      }}
+      {...(onAddVariant ? { onAdd: onAddVariant } : {})}
+      words={{
+        row: variantsLabel,
+        add: variantWords?.add ?? "+",
+        name: variantWords?.name ?? "",
+        ...(variantWords?.rename ? { rename: variantWords.rename } : {}),
+      }}
+      kind={variantKind}
+    />
+  );
   return (
     <PartLightContext.Provider
       value={{ lit: part, set: setPart, factors: preps?.lit ?? factors, setFactors }}
@@ -598,22 +628,7 @@ export function PlanBox({
         >
           {/* its brands, then the picked one's packs, under the title: every value below hangs on
             them (W-40 zone 1, his 30 Nov «la marca sopra i macro sotto il titolo») */}
-          {(vs.length > 0 || onAddVariant) && (
-            <VariantRow
-              items={vs.map(variantTile)}
-              on={key}
-              // a tap on the lit brand shows the food's own, its brands's mean (ADR-0068, W-188),
-              // as a tap on the lit confezione shows its brand's (Q-194 (a))
-              onPick={(k) => setKey(nextPick(key, k))}
-              {...(onAddVariant ? { onAdd: onAddVariant } : {})}
-              words={{
-                row: variantsLabel,
-                add: variantWords?.add ?? "+",
-                name: variantWords?.name ?? "",
-                ...(variantWords?.rename ? { rename: variantWords.rename } : {}),
-              }}
-            />
-          )}
+          {variantKind === "brands" && variantRow}
           {v?.children && (
             <VariantRow
               items={v.children.items}
@@ -689,11 +704,10 @@ export function PlanBox({
               ]}
             />
           )}
+          {variantKind === "meals" && variantRow}
           {facts && <FactRow facts={facts} label={factsLabel} />}
           {bands.map((b) =>
-            "kin" in b ? (
-              <KinRows key={b.key} {...b.kin} />
-            ) : "barcode" in b ? (
+            "barcode" in b ? (
               // the picked confezione's code in the field (FD-03, W-40 zone 7); a new pick, a new band
               <BarcodeBand
                 key={b.key + ":" + (pickedChild?.code ?? "")}

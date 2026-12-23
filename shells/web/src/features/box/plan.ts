@@ -43,14 +43,13 @@ export type Shape =
   | "panel"
   | "cube"
   | "pick"
-  | "kin"
   | "barcode"
   | "steps"
   | "note";
 
 /**
  * The instruments each shape may draw (VIS-102, PAT-108). Members are things (his §361, R4):
- * a row of member tiles — a pick among the uses' cells, the kin, the drinks stepped, the packs,
+ * a row of member tiles — a pick among the uses' cells, the drinks stepped, the packs,
  * a cube — draws a composition row. A `barcode` draws no attribute: it is an action (`ACTS`).
  */
 export const DRAWS: Record<Shape, readonly Instrument[]> = {
@@ -64,7 +63,6 @@ export const DRAWS: Record<Shape, readonly Instrument[]> = {
   tile: ["word", "parts"],
   panel: ["cells", "line", "fan", "band", "tank"],
   cube: ["parts"],
-  kin: ["parts"],
   note: ["word"],
   pick: ["cells"],
   barcode: [],
@@ -143,7 +141,7 @@ const HANDS: Record<string, Record<string, Shape>> = {
   // `label`: an estimate's typed numbers, each a tile (FD-92, Q-277 (a))
   meal: { limits: "nutrients", servings: "word", label: "tile", ...EVERY_ENTRY },
   // the Library's meal
-  recipe: { lines: "nutrients", servings: "word", context: "words", kin: "kin" },
+  recipe: { lines: "nutrients", servings: "word", context: "words" },
   water: { week: "panel", drinks: "steps" },
   // a reading's step from the one before (ATT-160)
   steps: { step: "tile" },
@@ -349,7 +347,7 @@ const instrumentShape = (i: PlanInstrument): Shape =>
       ? "cube"
       : "pick";
 const bandShape = (b: PlanBand): Shape =>
-  "kin" in b ? "kin" : "barcode" in b ? "barcode" : "steps" in b ? "steps" : "note";
+  "barcode" in b ? "barcode" : "steps" in b ? "steps" : "note";
 
 const bare = <T extends object>({ slot: _slot, ...rest }: At<T>) => rest as unknown as T;
 

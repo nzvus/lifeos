@@ -25,16 +25,20 @@ import { foodScore } from "@/features/day/score";
 import { foodPerEuro, valueRefOf } from "@/features/day/value";
 import {
   againstBest,
+  dishBox,
   estimatesOf,
   linesData,
   mealBox,
   withWhy,
+  type MealDrawn,
   type MealRefs,
 } from "./meal-box";
+import { brandScores, lineJudge, picksByFood } from "../brand-scores";
 import { foodPreps } from "../day-brands";
 import { presetChoices } from "@lifeos/core/food/choices";
+import { titledWays, waysMean } from "@lifeos/core/food/ways";
 import { originWord } from "@/i18n/food";
-import { ingredientGroups, mealKin, type KinLink } from "@/features/library/kin";
+import { foodsCents, heldAndOwn, holdersOf } from "@/features/library/held";
 import {
   SNAPSHOT_FIELDS,
   weighed,
@@ -79,6 +83,7 @@ import {
   recipeRows,
   type FoodView,
   type LibraryRow,
+  type MealInBox,
   type LibraryView,
 } from "@/features/library/library";
 
@@ -146,6 +151,8 @@ export async function readLibrary(
       ? readPreSessionUses(db, owner)
       : Promise.resolve(new Map<string, number>()),
   ]);
+  // every ricetta its own meal (MOD-21): what holds a food, what a line holds
+  const meals = titledWays(recipes);
   // each pack by its id: its name for a meal's line, its price per 100 for its cost (Q-53 (a))
   const packById = new Map([...packs.values()].flat().map((p) => [p.id, p]));
   // Read once for whichever list is judged: the foods per 100 kcal, the meals per porzione.
@@ -201,19 +208,8 @@ export async function readLibrary(
   // a meal's line: its food's (or brand's) own score, as the day's rows show it (Q-184 (a); his
   // 1 Dec «quella cosa dei voti in ingredienti anche nell'elenco, al posto delle icone»)
   const lineScore = (key: string, from: ReadonlyMap<string, FoodChoice> = by) => {
-    const c = from.get(key);
-    if (!c?.foodId || !refs) return undefined;
     // the same judge as the food's own row (one truth), read here even where the foods list is not
-    const est = estimatesOf(c, refs);
-    const sc = foodScore(
-      weighed(c),
-      est,
-      refs.targets,
-      refs.micros,
-      est?.["group"],
-      weights,
-      refs.valueRef,
-    );
+    const sc = refs ? lineJudge(from.get(key), refs) : undefined;
     return sc ? withWhy(sc) : undefined;
   };
   // its score alone: what a shut row and the brand picked first need (§130, W-10)
@@ -282,7 +278,7 @@ export async function readLibrary(
   };
   // «Usato in» (his §217, §200): each meal with this food or one of its brands, and how much
   const usedIn = (foodKey: string) =>
-    recipes.flatMap((rc) => {
+    meals.flatMap((rc) => {
       const q = rc.parts
         .filter((p) => p.key === foodKey || p.key.startsWith(foodKey + ":"))
         .reduce((n, p) => n + Number(p.quantity), 0);
@@ -378,18 +374,28 @@ export async function readLibrary(
       ),
     } satisfies FoodView;
   };
+  const picks = picksByFood(
+    meals.flatMap((rc) =>
+      rc.parts.map((p) => ({ food: p.key.split(":")[0]!, stati: p.stati })),
+    ),
+  );
   const listRow = (r: LibraryRow) => {
     const id = idOf(r);
     // not judged here (the meals's shelf): its brands still carry their packs (Q-53 (a))
-    if (!scoreFoods)
+    // and, for a food on some line, the score each would give that line (W-214, Q-646 (a))
+    if (!scoreFoods) {
+      const mine = refs && r.foodId ? picks.get(r.foodId) : undefined;
       return r.products
         ? {
             ...r,
-            products: r.products.map((p) =>
-              p.id && packs.get(p.id) ? { ...p, packs: packs.get(p.id)! } : p,
-            ),
+            products: r.products.map((p) => ({
+              ...p,
+              ...(p.id && packs.get(p.id) ? { packs: packs.get(p.id)! } : {}),
+              ...(mine ? { scores: brandScores(p.key, by, refs!, mine) } : {}),
+            })),
           }
         : r;
+    }
     const own = judge(r.key, r.values, id, r.of?.["group"]);
     // A food opens in place (PAT-30 level 1, Deliver ③); each brand redraws it when picked (§130).
     // Shut it draws its score and strip; the rest is read on open (`boxOf`, W-10).
@@ -424,40 +430,84 @@ export async function readLibrary(
     };
   }
   const food = foodRows(foods).map(listRow);
-  const kin = openMeals ? mealKin(recipes) : null;
+  // one way of a meal, whole: its box, its lines
+  const mealOf = (
+    recipe: RecipeChoice,
+    box: MealDrawn,
+  ): Pick<LibraryRow, "score" | "unscored"> & { meal: MealInBox } => {
+    const lines =
+      recipe.estimate === undefined
+        ? ingredientsOf(
+            recipe,
+            meals,
+            by,
+            packById,
+            // each line's score after its preset preps, as its day's line (Q-410 (a))
+            (
+              (eaten) => (key: string) =>
+                lineScore(key, eaten)
+            )(presetChoices(recipe.parts, by)),
+          )
+        : null;
+    return {
+      ...(box.score ? { score: box.score } : {}),
+      ...(box.unscored ? { unscored: box.unscored } : {}),
+      meal: {
+        id: recipe.recipeId,
+        estimate: recipe.estimate !== undefined,
+        data: box.data,
+        details: box.details,
+        parts: box.parts,
+        ...(lines
+          ? { ingredients: lines, heldIn: [...holdersOf(recipe.recipeId, meals)] }
+          : {}),
+      },
+    };
+  };
+  const heldNames = (m: { meal: MealInBox }) =>
+    (m.meal.ingredients?.held ?? []).map((h) => h.name);
   const meal = (only && only !== "meals" ? [] : recipeRows(recipes, foods)).map(
-    (r, i) => {
-      if (!openMeals || !refs) return r;
+    (r, i): LibraryRow => {
       const recipe = recipes[i]!;
-      const box = mealBox(recipe, by, { ...refs, preSession });
-      const k = kin?.get(recipe.recipeId);
+      const found = (names: string[]) =>
+        names.length ? { also: [r.also, ...names].filter(Boolean).join(" ") } : {};
+      if (!recipe.ways) {
+        if (!openMeals || !refs) return r;
+        const own = mealOf(recipe, mealBox(recipe, by, { ...refs, preSession }));
+        return { ...r, ...found(heldNames(own)), ...own };
+      }
+      // a dish: its numbers its ricette's mean, by use (Q-567 (a)); each found by its name
+      const ways = recipe.ways;
+      const values = recipeRows(ways, foods).map((w) => w.values);
+      const weighed = (of: (i: number) => Record<string, number>) =>
+        waysMean(ways.map((w, k) => ({ weigh: w.weigh, values: of(k) })));
+      const row = { ...r, values: weighed((k) => values[k]!) };
+      const names = ways.map((w) => w.name);
+      if (!openMeals || !refs) return { ...row, ...found(names) };
+      const box = dishBox(recipe, by, { ...refs, preSession });
+      const own = ways.map((w, k) => ({
+        name: w.name,
+        values: values[k]!,
+        ...mealOf(w, box.ways![k]!),
+      }));
+      const { cents } = weighed((k) => {
+        const g = own[k]!.meal.ingredients;
+        const c = g ? foodsCents([...g.held.flatMap((h) => h.foods), ...g.own]) : 0;
+        return c > 0 ? { cents: c } : ({} as Record<string, number>);
+      });
       return {
-        ...r,
+        ...row,
+        ...found([...names, ...own.flatMap(heldNames)]),
         ...(box.score ? { score: box.score } : {}),
         ...(box.unscored ? { unscored: box.unscored } : {}),
         meal: {
           id: recipe.recipeId,
-          estimate: recipe.estimate !== undefined,
+          estimate: false,
           data: box.data,
           details: box.details,
           parts: box.parts,
-          ...(k ? { kin: k } : {}),
-          ...(recipe.estimate === undefined
-            ? {
-                ingredients: ingredientsOf(
-                  recipe,
-                  recipes,
-                  k?.parents ?? [],
-                  by,
-                  packById,
-                  // each line's score after its preset preps, as its day's line (Q-410 (a))
-                  (
-                    (eaten) => (key: string) =>
-                      lineScore(key, eaten)
-                  )(presetChoices(recipe.parts, by)),
-                ),
-              }
-            : {}),
+          ways: own,
+          ...(cents ? { cents } : {}),
         },
       };
     },
@@ -572,16 +622,15 @@ function withObjects(rows: LibraryRow[]): LibraryRow[] {
   });
 }
 
-/** A meal's «Ingredienti» band (§169): each parent's foods, then its own, with their words. */
+/** A meal's «Ingredienti» band (§169): each held meal's foods, then its own, with their words. */
 function ingredientsOf(
   recipe: RecipeChoice,
   recipes: readonly RecipeChoice[],
-  parents: readonly KinLink[],
   by: ReadonlyMap<string, FoodChoice>,
   packById: ReadonlyMap<string, Pack> = new Map(),
   scoreFor?: (key: string) => MealFood["score"],
 ) {
-  const g = ingredientGroups(recipe, recipes, parents);
+  const g = heldAndOwn(recipe, recipes);
   const food = (x: {
     key: string;
     quantity: number;
@@ -615,13 +664,7 @@ function ingredientsOf(
       : [];
   };
   return {
-    parents: g.parents.map((p) => ({
-      id: p.id,
-      name: p.name,
-      k: p.k,
-      ...(p.stored ? { stored: true } : {}),
-      foods: p.foods.flatMap(food),
-    })),
+    held: g.held.map((h) => ({ ...h, foods: h.foods.flatMap(food) })),
     own: g.own.flatMap(food),
   };
 }

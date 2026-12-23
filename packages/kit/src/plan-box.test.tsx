@@ -8,7 +8,6 @@ import { Cube, type CubeData } from "./Cube";
 import { VariantRow } from "./VariantRow";
 import { BarcodeBand } from "./BarcodeBand";
 import { InfoTile } from "./InfoTile";
-import { KinRows } from "./KinRows";
 
 const entry = {
   fam: "food",
@@ -660,19 +659,6 @@ describe("PlanBox bands (PAT-108, PAT-81): a thing's own band is a kit piece han
       onPlus: no,
     },
   ];
-  const kin = {
-    words: {
-      parents: { row: "Genitori", add: "+ genitore" },
-      children: { row: "Figli", add: "+ figlio" },
-      find: "Cerca",
-      edit: (n: string) => "Cambia " + n,
-    },
-    hour: 12,
-    parents: [{ key: "p", name: "Pasta", k: "1,5", onGo: no }],
-    children: [],
-    candidates: [],
-    onAddChild: no,
-  };
   const facts = [{ key: "a", label: "NOVA", shown: "1" }];
 
   it("each band is its piece's own markup, in the order given, after the facts and before the actions", () => {
@@ -681,7 +667,6 @@ describe("PlanBox bands (PAT-108, PAT-81): a thing's own band is a kit piece han
       <InfoTile key="n" {...note} />,
       <BarcodeBand key="b" {...barcode} />,
       <ActionRow key="s" actions={steps} />,
-      <KinRows key="k" {...kin} />,
       <ActionRow key="a" actions={[{ key: "x", label: "Registra", onClick: no }]} />,
     ].map((x) => renderToStaticMarkup(x));
     const html = renderToStaticMarkup(
@@ -695,7 +680,6 @@ describe("PlanBox bands (PAT-108, PAT-81): a thing's own band is a kit piece han
           { key: "n", note },
           { key: "b", barcode },
           { key: "s", steps },
-          { key: "k", kin },
         ]}
       />,
     );

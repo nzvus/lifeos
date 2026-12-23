@@ -30,6 +30,7 @@ import {
 } from "./conditional";
 import type { Db } from "./db";
 import { keepWith } from "./kept";
+import { onePerProcess } from "./one";
 import * as schema from "./schema";
 
 type PgConfig = {
@@ -64,8 +65,8 @@ function parsed(
   };
 }
 
-/** A database handle whose reads are one request's (conditional.ts, step 4). */
-const scopes = new WeakMap<object, () => Db>();
+/** A database handle whose reads are one request's (conditional.ts, step 4); any bundle's (one.ts). */
+const scopes = onePerProcess("scopes", () => new WeakMap<object, () => Db>());
 
 /** What kept.ts needs of a handle's reads: an answer's md5 now, and whose memory it is. */
 export type HandleReads = {
@@ -74,7 +75,7 @@ export type HandleReads = {
   home: object;
   verify: boolean;
 };
-const handles = new WeakMap<object, HandleReads>();
+const handles = onePerProcess("handles", () => new WeakMap<object, HandleReads>());
 /** A PGlite client's reads, until its handle is made (`pgliteDb`). */
 const clients = new WeakMap<object, HandleReads>();
 /** Null for a handle that reads plain (a script, `DB_READS=plain`). */

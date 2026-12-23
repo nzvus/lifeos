@@ -62,6 +62,7 @@ the spec's own prose (English, Q-523 (b), Q-537 (a)); his words quoted «…» s
 | state of a voce | **previsto · fatto · saltato** | — | pianificato, completato | `planned` · `done` · `skipped` |
 | a thing you reuse | the type's own name: **ingrediente, marca, formato, pasto salvato, esercizio, scheda, percorso, tracker** | «una cosa che riusi» | oggetto, item | `ingredient`, `brand`, `format`, saved `meal`, `exercise`, `routine`, `route`, `tracker` |
 | a brand of an ingrediente | **marca** | «la marca che compri» (his «yc» q3, 20 Nov) | prodotto | `brand` |
+| one way of making a pasto salvato (MOD-21) | **ricetta** (the dish stays «pasto salvato») | «un modo di fare un pasto salvato» (Q-566 (a), 18 Dec) | variante | `way` |
 | a trip, and the route it repeats | **tragitto** (the voce) · **percorso** (the object) | «il percorso di casa-lavoro» | — (his «yc» q4) | `trip` · `route` |
 | money out, money in | **uscita** · **entrata**, by the sign | — | movimento (the body's, reframe §12; his «yc» q5) | `expense` · `income` |
 | a gym session model | **scheda** | «gli esercizi di una sessione» | routine, modello, workout | `routine` |

@@ -12,6 +12,7 @@ import { getDb } from "@/app/_server/runtime";
 import { readMicroTargets } from "@lifeos/core/day";
 import { readTargetsFor } from "@lifeos/core/energy";
 import { readFoodChoices, readRecipeChoices } from "@lifeos/core/food/catalog";
+import { everyWay } from "@lifeos/core/food/ways";
 import type { RecipeChoice } from "@lifeos/core/food/choices";
 import { Composer, type MealState } from "@/features/food/Composer";
 import { addContext } from "../../../aggiungi/kinds";
@@ -59,9 +60,12 @@ async function SavedComposer({
     readTargetsFor(db, owner, today, today, clock),
     readMicroTargets(db, owner, today),
   ]);
-  const recipes = await readRecipeChoices(db, owner, today, choices);
+  const dishes = await readRecipeChoices(db, owner, today, choices);
+  const recipes = everyWay(dishes);
   const base = recipes.find((r) => r.recipeId === from);
-  const start = startFrom(base, editing && base ? base.name : "");
+  // a dish keeps its own name, whatever its first way is called
+  const name = (dishes.find((r) => r.recipeId === from) ?? base)?.name;
+  const start = startFrom(base, editing && name ? name : "");
   return (
     <Composer
       choices={choices}
@@ -73,7 +77,7 @@ async function SavedComposer({
       refs={{ targets, micros, weights: (await ownerClock()).weights }}
       roleBounds={roleBounds}
       initial={start.values}
-      backLabel={editing ? (base?.name ?? "Pasto") : "Pasti salvati"}
+      backLabel={editing ? (name ?? "Pasto") : "Pasti salvati"}
       backHref={backHref}
       action={action}
       saved={{ name: start.values.recipeName }}

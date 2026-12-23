@@ -22,6 +22,7 @@ import {
   thingMark,
 } from "@lifeos/core/catalog/disused";
 import { disusedFood, preferredFood } from "@lifeos/core/food/disused";
+import { everyWay, usualWay } from "@lifeos/core/food/ways";
 import { common } from "@/i18n/common";
 import {
   usualQty,
@@ -57,7 +58,7 @@ import { MODE_WORDS } from "@/features/movement-words";
 import type { AddThing } from "@/features/add/things-view";
 import { foodScore } from "@/features/day/score";
 import { readExerciseJudged } from "@/features/training/session-score";
-import { estimatesOf, linesData, mealBox, type MealRefs } from "./elenco/meal-box";
+import { dishBox, estimatesOf, linesData, type MealRefs } from "./elenco/meal-box";
 
 /** The clock row as `readClock` answers it. */
 export type Known = Awaited<ReturnType<typeof readClock>>;
@@ -105,7 +106,7 @@ export async function readAddThings(
   // a read is named here — the day and today, his foods, the judge's refs, his pins and
   // settings; «Adesso»'s minute is the phone's (`rankAt`), outside
   const { kinds, clock, today, use, rack } = ctx;
-  const things = await kept(
+  const { things, usual } = await kept(
     db,
     owner,
     "addThings",
@@ -114,7 +115,8 @@ export async function readAddThings(
   );
   return {
     things,
-    pins: pins.map(pinKey),
+    // a dish pinned is its row, whatever way a tap on it logs
+    pins: pins.map((p) => pinKey(usual[p] ?? p)),
     rankAt: localParts(now, ctx.clock.timeZone).minute,
   };
 }
@@ -130,7 +132,7 @@ async function readThingsOf(
     pins?: readonly string[];
   },
   { kinds, clock, today, use, rack }: AddCtx,
-): Promise<AddThing[]> {
+): Promise<{ things: AddThing[]; usual: Record<string, string> }> {
   // read to today: today's entries give a kind's newest number, never «Adesso»'s days (the replay)
   // the two costly halves are kept apart from the uses (DT-63, task 5b): an entry added today
   // (a water tap) changes `readUses`' answer alone, so neither is computed again
@@ -146,9 +148,18 @@ async function readThingsOf(
   ]);
   const { recipes } = food;
   // a routine's uses are its sessions (`readUses`); an exercise's, the sessions it was done in
-  const uses = [...read, ...exerciseUses(train.history, today, clock.timeZone)].filter(
-    (u) => u.day < today,
+  // a dish's, its ricette's all (MOD-21): its row is its usual way's, what a tap logs
+  const rowOf = new Map(
+    recipes.flatMap((r) =>
+      (r.ways ?? []).map((w) => [itemKey(w.recipeId), itemKey(usualWay(r).recipeId)]),
+    ),
   );
+  const uses = [...read, ...exerciseUses(train.history, today, clock.timeZone)]
+    .filter((u) => u.day < today)
+    .flatMap((u) => {
+      const dish = rowOf.get(u.key);
+      return dish && dish !== u.key ? [u, { ...u, key: dish }] : [u];
+    });
   // a food itself, not one of its brands
   const foods = at.choices.filter((c) => c.foodId && c.key === c.foodId);
   // a day to come (Q-440 (a)): a count read now (steps) is not offered, and a routine or an
@@ -227,12 +238,21 @@ async function readThingsOf(
         type: c.intake ? ("intake" as const) : ("food" as const),
         ...gone(c.key),
       })),
-      ...recipes.map((r) => ({
-        id: r.recipeId,
-        name: r.name,
-        type: "recipe" as const,
-        ...gone(r.key),
-      })),
+      ...recipes.flatMap((r) => [
+        {
+          id: usualWay(r).recipeId,
+          name: r.name,
+          type: "recipe" as const,
+          ...gone(r.key),
+        },
+        // its other ricette set apart: one is logged from here by searching its name
+        ...otherWays(r).map((w) => ({
+          id: w.recipeId,
+          name: rowName(r, w),
+          type: "recipe" as const,
+          disused: true as const,
+        })),
+      ]),
       ...routes.map((r) => ({
         id: r.id,
         name: r.name,
@@ -258,7 +278,12 @@ async function readThingsOf(
   const starts = new Set(
     [...train.routines, ...train.exercises].map((x) => itemKey(x.id)),
   );
-  return things.map((t) => ({
+  const usual = Object.fromEntries(
+    recipes.flatMap((r) => (r.ways ? [[r.recipeId, usualWay(r).recipeId]] : [])),
+  );
+  for (const r of recipes)
+    if (r.ways) aliasesOf.set(itemKey(usualWay(r).recipeId), [usualWay(r).name]);
+  const out = things.map((t) => ({
     ...t,
     // a preferito's star, a disusato's dimmed row, as in the Library (Q-314 (a))
     entry: { ...entries.get(t.key)!, ...thingMark(t, common.list.mark) },
@@ -273,7 +298,14 @@ async function readThingsOf(
       !starts.has(t.key) &&
       (t.type !== "kind" || (tap.has(t.key) && t.key !== kindKey(DOCK_WATER))),
   }));
+  return { things: out, usual };
 }
+
+/** A dish's ricette beside its usual one, each a row of its own (MOD-21). */
+const otherWays = (r: RecipeChoice) => (r.ways ?? []).slice(1);
+/** Such a row's name, never the dish's alone: that one is its usual way's. */
+const rowName = (r: RecipeChoice, w: Pick<RecipeChoice, "name">) =>
+  r.name + " · " + w.name;
 
 /**
  * His foods and meals saved as the add's rows: each one's closed box (its score and strip as
@@ -292,15 +324,24 @@ async function readFoodEntries(
   const recipes = await readRecipeChoices(db, owner, today, choices);
   const foods = choices.filter((c) => c.foodId && c.key === c.foodId);
   const by = new Map(choices.map((c) => [c.key, c]));
-  const size = foods.length + recipes.length;
+  // a dish's row, then each other way of it
+  const rowsOf = recipes.flatMap((r) => [
+    r,
+    ...otherWays(r).map((w) => ({ ...w, name: rowName(r, w) })),
+  ]);
+  const size = foods.length + rowsOf.length;
   const rows = await Promise.all([
     ...foods.map((c) =>
       kept(db, owner, "addCibo", { c, j }, async () => foodRow(c, j), size),
     ),
-    ...recipes.map((r) => {
+    ...rowsOf.map((r) => {
       // what its row looks up: each part's choice and, for a brand, its food's (presetChoices)
       const own = [
-        ...new Set(r.parts.flatMap((p) => [p.key, by.get(p.key)?.foodId ?? p.key])),
+        ...new Set(
+          everyWay([r])
+            .flatMap((w) => w.parts)
+            .flatMap((p) => [p.key, by.get(p.key)?.foodId ?? p.key]),
+        ),
       ].flatMap((k) => (by.has(k) ? [by.get(k)!] : []));
       return kept(
         db,
@@ -411,19 +452,23 @@ function foodRow(c: FoodChoice, j: MealRefs | undefined): FoodRow {
   ];
 }
 
-/** A meal's row: its MealBox's score and strip, what one tap logs; `own` its foods alone. */
+/** A meal's row: its MealBox's score and strip, what one tap logs — of a dish with several ricette,
+ *  its usual one (MOD-21); `own` its foods alone. */
 function mealRow(
   r: RecipeChoice,
   own: readonly FoodChoice[],
   j: MealRefs | undefined,
 ): FoodRow {
-  const box = j ? mealBox(r, new Map(own.map((c) => [c.key, c])), j) : undefined;
+  const box = j ? dishBox(r, new Map(own.map((c) => [c.key, c])), j) : undefined;
   const score = box?.score;
   // shut, the meal's strip as its MealBox draws it
   const strip = box ? energyStrip(box.data) : [];
-  const tap = eaten(r.recipeId, r.name, own, [r]);
+  const usual = usualWay(r);
+  // the voce is named as the day will: the row it is of
+  const title = usual.recipeId === r.recipeId ? r.name : usual.name;
+  const tap = eaten(usual.recipeId, title, own, [r]);
   return [
-    "item:" + r.recipeId,
+    "item:" + usual.recipeId,
     {
       entry: {
         fam: "food",

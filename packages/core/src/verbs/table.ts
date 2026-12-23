@@ -130,12 +130,12 @@ export const ON: Readonly<Record<string, On>> = {
   joinPack: { on: { types: ["format"] }, actions: ["merge"] },
   removePack: { on: { types: ["format"] }, actions: ["delete"] },
   createRecipe: { on: { types: ["recipe"] }, actions: ["log"] },
+  createWay: { on: { types: ["recipe_way"] }, actions: ["log"] },
   createEstimateRecipe: { on: { types: ["recipe"] }, actions: ["log"] },
   replaceRecipe: { on: { types: ["recipe"] }, actions: ["change"] },
   setRecipeParts: { on: { types: ["recipe"] }, actions: ["change"] },
   setParentK: { on: { types: ["recipe"] }, actions: ["change"] },
   addParent: { on: { types: ["recipe"] }, actions: ["change"] },
-  addChild: { on: { types: ["recipe"] }, actions: ["startFrom"] },
   // the other catalog things (a goal has no registry key: OBJ-58)
   createGoal: { on: { orca: "OBJ-58" }, actions: ["log"] },
   createUserKind: { on: { types: ["tracker"] }, actions: ["log"] },

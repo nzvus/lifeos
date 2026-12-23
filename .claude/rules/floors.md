@@ -4,6 +4,7 @@ For every number made better — time, bytes, reads, lines, repeated lines, toke
 add, change and feature. The reel's method, standing, never asked per topic:
 
 1. **A bold target** (100 times less, half), his or tenfold at least; «a fifth less» is refused.
+   Before any code, «X → Y» says, counted, what cannot leave X (W-242).
 2. **A table per case:** Case | Bound, for any design | Before | Now | Gap. The bound is written
    as premises and a conclusion — what every right design must still do (what the phone or the
    server cannot know, the one write) — each premise opened or counted. «With this design» is
@@ -13,7 +14,9 @@ add, change and feature. The reel's method, standing, never asked per topic:
 4. **Every case, counted from the code:** `python3 scripts/floors.py` lists each page, route and
    server action against the ledger `scripts/floors.json`; a report's first line says «N of M
    measured, K at the bound». `check.py` fails on an item with no row; the unmeasured only shrink.
-   A slice that adds or speeds a page or action moves its rows in the same commit.
+   A slice that adds or speeds a page or action moves its rows in the same commit. A row whose
+   files changed after its number is «stale since <sha>» (`floors.py --stale`): measured again
+   before a report leans on it (W-242).
 5. **The cut is proven equal:** no test edited, skipped or deleted; every test run through the cut
    and the plain path and compared, plus a random-input test; before and after by one script on
    his export, kept in `LIFEOS/review/`: each slice on a sample covering every case

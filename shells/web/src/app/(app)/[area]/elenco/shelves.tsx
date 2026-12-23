@@ -185,6 +185,8 @@ export async function AreaShelves({
         // each render its own: a save refreshes the page, an open box reads itself again (W-10)
         stamp={String(Date.now())}
         {...(found ? { find: found } : {})}
+        // the ricetta it names, on when its dish opens (MOD-21)
+        {...(open ? { way: open } : {})}
       />
     );
   }

@@ -4,7 +4,7 @@
  * `CATALOG_VERBS` each, so the slices run on different workers.
  */
 import { readdirSync, readFileSync } from "node:fs";
-import { and, eq, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
@@ -58,6 +58,8 @@ export function catalogSlice(n: number) {
 
     const tables = (o: Owner) => ownerTables(db, o);
 
+    // in a fixed order: read as the heap has them, the same seed picked other rows on another
+    // run, and one in six took none of the losses (`expectTaken`; W-250)
     const itemsOf = async (o: Owner): Promise<Item[]> =>
       (
         await db
@@ -70,6 +72,11 @@ export function catalogSlice(n: number) {
           })
           .from(s.catalogItems)
           .where(eq(s.catalogItems.userId, o.id))
+          .orderBy(
+            asc(s.catalogItems.createdAt),
+            asc(s.catalogItems.catalog),
+            asc(s.catalogItems.name),
+          )
       ).map(({ deletedAt, archivedAt, ...i }) => ({
         ...i,
         live: !deletedAt && !archivedAt,
@@ -207,6 +214,12 @@ export function catalogSlice(n: number) {
       await parts(child, [
         [porridge, "1", {}],
         [rice, "10", {}],
+      ]);
+      // a ricetta of it, whose line is its own dish (MOD-21, MOD-23)
+      const fruity = await item("recipe_way", "Porridge ai frutti", porridge);
+      await parts(fruity, [
+        [porridge, "1", {}],
+        [milk, "20", {}],
       ]);
       const pizza = await item("recipe", "Pizza", null, [{ field: "kcal", num: "800" }]);
       await db

@@ -5,6 +5,7 @@
  * Library judges (`readJudgeRefs`, Q-291 (a)) — so a line's row of preps is the day's, tile by tile.
  */
 import { readRecipeChoices } from "@lifeos/core/food/catalog";
+import { everyWay } from "@lifeos/core/food/ways";
 import type { PrepsOf } from "@/features/box/preps-row";
 import { foodPreps } from "../../../oggi/day-brands";
 import { readFoodsOnOpen } from "./library-read";
@@ -15,7 +16,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 async function readMeal(id: string) {
   if (!UUID.test(id)) return null;
   const { db, owner, today, choices, judge } = await readFoodsOnOpen();
-  const meal = (await readRecipeChoices(db, owner, today, choices)).find(
+  const meal = everyWay(await readRecipeChoices(db, owner, today, choices)).find(
     (r) => r.recipeId === id,
   );
   return meal

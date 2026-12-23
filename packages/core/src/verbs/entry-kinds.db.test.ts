@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
@@ -163,6 +163,7 @@ describe("a voce's other storages through the door (PAT-24, ADR-0070)", () => {
 
   const tables = (o: Owner) => ownerTables(db, o);
 
+  // in a fixed order, so a seed picks the same rows on every run (`test-catalog.ts`)
   async function refresh() {
     pool.entries = (
       await db
@@ -174,6 +175,7 @@ describe("a voce's other storages through the door (PAT-24, ADR-0070)", () => {
         })
         .from(s.entries)
         .where(eq(s.entries.userId, a.id))
+        .orderBy(asc(s.entries.createdAt), asc(s.entries.kind), asc(s.entries.day))
     ).map(({ deletedAt, ...e }) => ({ ...e, live: deletedAt === null }));
   }
 

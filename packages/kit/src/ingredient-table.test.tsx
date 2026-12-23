@@ -1,25 +1,42 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { IngredientTable, priceBackground, shareBackground } from "./IngredientTable";
+import { ShutBox } from "./ThingBox";
+import { IngredientTable, priceBackground } from "./IngredientTable";
 import { PartLightContext, PRICE_LIT } from "./part-light";
 
 const words = { add: "Aggiungi", edit: (n: string) => "Quanto " + n, remove: "Togli" };
 const noop = () => {};
 
-describe("IngredientTable (PAT-13, PAT-103: names shared by parents, amounts typed in place)", () => {
-  it("shares a name's background among its parents in exact proportion, the rest plain", () => {
-    expect(shareBackground([])).toBeUndefined();
-    expect(
-      shareBackground([
-        { tone: 0, w: 50 },
-        { tone: 1, w: 25 },
-      ]),
-    ).toBe(
-      "linear-gradient(to right, var(--kin-t0) 0.0% 50.0%, var(--kin-t1) 50.0% 75.0%, transparent 75.0%)",
+describe("IngredientTable (PAT-13, PAT-103: names, amounts typed in place)", () => {
+  it("a pasto held is the Library's own shut row, a tap goes to it, then its «× k» typed (Q-630 (a))", () => {
+    const node = <ShutBox entry={{ fam: "food", title: "Ragù", value: "310 kcal" }} />;
+    const html = renderToStaticMarkup(
+      <IngredientTable
+        words={words}
+        onSet={noop}
+        onRemove={noop}
+        rows={[
+          {
+            key: "r",
+            name: "Ragù",
+            amount: "× 1,5",
+            value: 1.5,
+            unit: "",
+            editable: true,
+            held: { node, onOpen: noop },
+          },
+        ]}
+      />,
     );
+    // the very same markup, not a likeness of it
+    expect(html).toContain(renderToStaticMarkup(node));
+    expect(html).toContain('class="k-irow held"');
+    expect(html).toContain('aria-label="Apri Ragù"');
+    expect(html).toMatch(/aria-label="Quanto Ragù"[^>]*>× 1,5</);
+    expect(html).not.toContain("k-iname");
   });
 
-  it("an editable amount is a button to type in; one all its parents' is fixed; the add row first", () => {
+  it("an editable amount is a button to type in; one not his to change is fixed; the add row first", () => {
     const html = renderToStaticMarkup(
       <IngredientTable
         words={words}
@@ -33,7 +50,6 @@ describe("IngredientTable (PAT-13, PAT-103: names shared by parents, amounts typ
             amount: "400 ml",
             value: 400,
             unit: "ml",
-            shares: [{ tone: 0, w: 100 }],
             editable: false,
           },
           {
@@ -42,7 +58,6 @@ describe("IngredientTable (PAT-13, PAT-103: names shared by parents, amounts typ
             amount: "20 g",
             value: 20,
             unit: "g",
-            shares: [],
             editable: true,
           },
         ]}
@@ -61,7 +76,7 @@ describe("IngredientTable (PAT-13, PAT-103: names shared by parents, amounts typ
   });
 });
 
-describe("IngredientTable's search (PAT-103, his §180): under its add tile, like «+ genitore»", () => {
+describe("IngredientTable's search (PAT-103, his §180): under its add tile", () => {
   it("the add tile says it is open, the search in its window under it, the rows still below", () => {
     const html = renderToStaticMarkup(
       <IngredientTable
@@ -77,7 +92,6 @@ describe("IngredientTable's search (PAT-103, his §180): under its add tile, lik
             amount: "100 ml",
             value: 100,
             unit: "ml",
-            shares: [],
             editable: true,
           },
         ]}
@@ -95,7 +109,6 @@ describe("IngredientTable's open tiles (PAT-30, his §241 (g)): a column of tile
     amount: "60 g",
     value: 60,
     unit: "g",
-    shares: [],
     editable: false,
   };
   it("a row with a page ends in a link to it, labelled; one without has none", () => {
@@ -125,7 +138,6 @@ describe("IngredientTable's voti (Q-184 (a))", () => {
     amount: "120 g",
     value: 120,
     unit: "g",
-    shares: [],
     editable: false,
     href: "/cibo/cibo/1",
   };
@@ -165,7 +177,6 @@ describe("IngredientTable: a line's marca · confezione, one row under it (PAT-1
     amount: "50 g",
     value: 50,
     unit: "g",
-    shares: [],
     editable: true,
     ...(choose
       ? {
@@ -212,7 +223,6 @@ describe("ChoiceList as a riga's row (Q-409 (c)): one sideways row, no band, no 
             amount: "50 g",
             value: 50,
             unit: "g",
-            shares: [],
             editable: true,
             metaChoose: {
               label: "Marca di Avena",
@@ -224,7 +234,12 @@ describe("ChoiceList as a riga's row (Q-409 (c)): one sideways row, no band, no 
                 { key: "perKg", label: "€/kg" },
               ],
               options: [
-                { value: "l", label: "500 g · Lidl", tint: "red", sub: "0,89 €" },
+                {
+                  value: "l",
+                  label: "500 g · Lidl",
+                  tint: "red",
+                  face: { values: ["372 kcal"], more: ["0,89 €"], voto: 72 },
+                },
                 { value: "", label: "Nessuna marca", tint: "grey" },
               ],
             },
@@ -234,10 +249,11 @@ describe("ChoiceList as a riga's row (Q-409 (c)): one sideways row, no band, no 
     );
     expect(html).toContain('class="k-iswipe choosing"');
     expect(html).toContain('class="k-stack g1 k-choicelist row"');
-    expect(html).toContain('class="k-choices"');
+    expect(html).toContain('class="k-choices k-kinrow variants"');
     expect(html).not.toContain("k-sortband");
-    expect(html.match(/k-choicerow/g)).toHaveLength(2);
-    expect(html).toMatch(/k-variant on" aria-pressed="true"[^>]*>.*?500 g · Lidl/);
+    expect(html).not.toContain("k-choicerow");
+    expect(html).toMatch(/k-variant opens on" aria-pressed="true"[^>]*>.*?500 g · Lidl/);
+    expect(html).toContain("0,89 €");
   });
 });
 
@@ -248,7 +264,6 @@ describe("IngredientTable with the box's € tile on (Q-237 (a), W-40, FD-81)", 
     amount: "10 g",
     value: 10,
     unit: "g",
-    shares: [{ tone: 0, w: 50 }],
     editable: true,
     ...(w !== undefined ? { cost: { text: "0,10 €", w } } : {}),
   });
@@ -263,18 +278,17 @@ describe("IngredientTable with the box's € tile on (Q-237 (a), W-40, FD-81)", 
         />
       </PartLightContext.Provider>,
     );
-  it("each line's cell filled by its share of the price, in the price colour, in place of its genitori's", () => {
+  it("each line's cell filled by its share of the price, in the price colour", () => {
     expect(priceBackground(40)).toBe(
       "linear-gradient(to right, var(--price-fill) 40.0%, transparent 40.0%)",
     );
     const on = table(PRICE_LIT);
     expect(on).toContain("var(--price-fill) 40.0%");
-    // a line with no price: no fill, never its parents's while the price is on
-    expect(on).not.toContain("--kin-t0");
+    // a line with no price: no fill
+    expect(on.match(/--price-fill/g)).toHaveLength(1);
   });
-  it("off: the genitori's fill; no price line at the head, no «%» under the grams (the fill says it)", () => {
+  it("off: no fill, no price line at the head, no «%» under the grams (the fill says it)", () => {
     const off = table(null);
-    expect(off).toContain("--kin-t0");
     expect(off).not.toContain("--price-fill");
     expect(off).not.toContain("k-icost");
     expect(off).not.toMatch(/\d+ %/);

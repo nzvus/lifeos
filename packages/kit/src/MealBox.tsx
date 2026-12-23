@@ -6,12 +6,18 @@
  * full, showing only the proportions of its parts (its ingredients, or its kinds), each number
  * with its verdict's arrow; then one row of actions (PAT-101), then its other slots.
  */
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import type { BoxEntry } from "./Box";
 import { KCAL, MICRO, Nutrients } from "./Nutrients";
 import { energyStrip, type NutrientsData } from "./nutrient-rows";
 import type { Fact } from "./FactRow";
-import { PlanBox, type PlanAction, type PlanBand, type PlanSlot } from "./PlanBox";
+import {
+  PlanBox,
+  type PlanAction,
+  type PlanBand,
+  type PlanSlot,
+  type PlanVariant,
+} from "./PlanBox";
 import type { ThingBoxPlace } from "./ThingBox";
 
 /**
@@ -32,8 +38,28 @@ export function MealBox({
   price,
   save,
   onOpened,
+  variants,
+  picked,
+  onPicked,
+  variantsLabel,
+  variantWords,
+  onAddVariant,
   ...place
 }: ThingBoxPlace & {
+  /**
+   * Its ways (its ricette), one row of chips under its price, as a food's brands (W-214,
+   * Q-646 (a)): each its kcal, score and strip, the one on its price too; a tap on another
+   * redraws the box with it (`PlanVariant`).
+   */
+  variants?: PlanVariant[];
+  /** The way on at first. */
+  picked?: string;
+  /** Told the way on, none for the dish's own: the caller hands the box that way whole. */
+  onPicked?: (key: string | undefined) => void;
+  /** The row's name; its «+» and its name field's words; what «+» does. */
+  variantsLabel?: string;
+  variantWords?: NonNullable<ComponentProps<typeof PlanBox>["variantWords"]>;
+  onAddVariant?: (name: string) => Promise<string | null>;
   /** Told when it opens and shuts: what it shows only open is read then (W-10). */
   onOpened?: (open: boolean) => void;
   /** Its measures typed in place (PAT-13; a meal «stima», FD-92): keyed as the cells. */
@@ -52,7 +78,7 @@ export function MealBox({
   slots: PlanSlot[];
   /** What can be done to it here (PAT-101). */
   actions?: PlanAction[];
-  /** Open, above the actions: its own bands as data (its kin, PAT-103; PAT-108). */
+  /** Open, above the actions: its own bands as data (PAT-108). */
   bands?: PlanBand[];
   /** Its estimate, origine, context as tiles, as every entry's (ATT-144). */
   facts?: Fact[];
@@ -75,6 +101,13 @@ export function MealBox({
       misure={{ nutrients: data, byPart: true, ...(save ? { save } : {}) }}
       {...(sources ? { sources } : {})}
       {...(price ? { price } : {})}
+      variantKind="meals"
+      {...(variants ? { variants } : {})}
+      {...(picked ? { picked } : {})}
+      {...(onPicked ? { onPicked } : {})}
+      {...(variantsLabel ? { variantsLabel } : {})}
+      {...(variantWords ? { variantWords } : {})}
+      {...(onAddVariant ? { onAddVariant } : {})}
       {...(bands ? { bands } : {})}
       {...(onOpened ? { onOpened } : {})}
       {...(facts && facts.length > 0 ? { facts, factsLabel: factsLabel ?? "" } : {})}

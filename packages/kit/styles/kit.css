@@ -1367,8 +1367,7 @@ textarea {
   grid-template-columns: 40px auto 40px;
 }
 /* in a box's row the ends meet the tile's edges: no cell padding inside it */
-.k-box.bands .k-zones > .k-actrow > .k-stepends,
-.k-box.bands .k-kinrow > .k-kin > .k-stepends {
+.k-box.bands .k-zones > .k-actrow > .k-stepends {
   padding: 0;
 }
 .k-stepface {
@@ -1399,11 +1398,6 @@ textarea {
 .k-stepunit {
   font-size: var(--fs-b3);
   color: var(--muted);
-}
-.k-kin .k-stepends > .k-stepend,
-.k-kin .k-stepface :is(.k-stepv, .k-steptype) {
-  color: var(--kin);
-  font-size: var(--ctl-fs);
 }
 .k-step.big {
   height: 52px;
@@ -4735,19 +4729,9 @@ button.k-link {
   gap: var(--gap, 4px);
   overflow-x: auto;
 }
-/* the row fills its width (VIS-111; his 5 Dec «prendere tutto lo spazio in larghezza
-   proporzionalmente»): what is left is shared out among the tiles, never under their words — past
-   the width it is one sideways row still */
-.k-choices > .k-choicerow,
 .k-choices > .k-choiceopt {
   flex: 1 0 auto;
   width: auto;
-}
-.k-box.bands .k-choices > .k-kinrow.variants.k-choicerow > .k-variant {
-  flex: 1 0 auto;
-}
-.k-choices > .k-choicerow > .k-ivoto:empty {
-  display: none;
 }
 /* Q-411 A «Cornice» (his 5 Dec night: «un'espansione… tramite il bordo», «sembra infilato a
    caso»): the riga and the rows under it are one thing — at rest the wrapper is not a box; open,
@@ -6231,15 +6215,7 @@ html {
   white-space: normal;
 }
 
-/* kinship rows (PAT-103, his §157, §160): parents and children told apart by colour alone; the
-   «+» first, a chip's size; a chip's «× k» opens into − k +, its name goes to that pasto */
-.k-kinrow.parents {
-  --kin: var(--kin-parent);
-}
-.k-kinrow.children {
-  --kin: var(--kin-child);
-}
-/* a cibo's marche (his §197): the box's own hue; the one on filled with it, the rest outlined */
+/* a thing's variants (PAT-103; `VariantRow`): a cibo's marche (his §197): the box's own hue; the one on filled with it, the rest outlined */
 .k-kinrow.variants {
   --kin: var(--fam, var(--ink));
 }
@@ -6545,12 +6521,6 @@ html {
   height: var(--touch);
   translate: 0 -50%;
 }
-.k-kin.k-hchip.static {
-  gap: 4px;
-  padding-inline: 4px 10px;
-  border-color: color-mix(in oklab, var(--kin) 50%, transparent);
-}
-.k-kink,
 .k-kinname {
   position: relative;
   min-height: var(--ctl-dense);
@@ -6561,31 +6531,10 @@ html {
   cursor: pointer;
 }
 /* each zone touched at 44 around its 32 (PRD-12) */
-.k-kink::after,
 .k-kinname::after {
   content: "";
   position: absolute;
   inset: -6px 0;
-}
-.k-kink {
-  font-family: var(--font-display);
-  font-size: var(--ctl-fs);
-  color: var(--kin);
-}
-.k-kin .k-step {
-  grid-template-columns: 32px auto 32px;
-  height: var(--ctl-dense);
-  border: 0;
-  background: transparent;
-}
-.k-kin .k-step .k-btn {
-  min-width: 0;
-  border: 0;
-  background: transparent;
-  color: var(--kin);
-}
-.k-kin.open {
-  border-color: var(--kin);
 }
 .k-kinname {
   max-width: 14ch;
@@ -6628,48 +6577,33 @@ html {
   border-radius: var(--r-control);
   font-size: var(--ctl-fs);
 }
-/* «+ genitore»'s and «Aggiungi un ingrediente»'s search (`.k-findwin`): a small fixed window,
+/* «Aggiungi un ingrediente»'s search (`.k-findwin`): a small fixed window,
    its results scrolling inside, the field on top (his §163, §178, §180) */
-.k-kinfind,
 .k-findwin {
   max-height: 220px;
   overflow-y: auto;
   scrollbar-width: none;
   overscroll-behavior: contain;
   padding: 6px;
-  border: 1px solid var(--kin-parent);
+  border: 1px solid var(--find-edge);
   border-radius: var(--r-control);
   background: var(--paper);
 }
-.k-kinfind::-webkit-scrollbar,
 .k-findwin::-webkit-scrollbar {
   display: none;
 }
-.k-kinfind .k-search,
 .k-findwin .k-search {
   position: sticky;
   top: 0;
   z-index: 1;
   border-color: var(--hairline);
 }
-.k-kinfind .k-findrow,
 .k-findwin .k-findrow {
   font-size: var(--fs-b2);
-}
-/* a multiplier, button or plain, centred on the chip's line */
-.k-kink {
-  display: inline-flex;
-  align-items: center;
 }
 .k-kinname {
   display: inline-block;
   line-height: var(--ctl-dense);
-}
-/* open, the number stays its own target over the − and +'s enlarged touch areas, and wide enough */
-.k-kin .k-step .k-kink {
-  z-index: 1;
-  justify-content: center;
-  min-width: 28px;
 }
 
 /* ---------- every button (his §166, VIS-85 changed) ----------
@@ -6907,8 +6841,7 @@ html {
   padding: 0;
   gap: 0;
 }
-.k-box.bands .k-kinrow + .k-kinrow,
-.k-box.bands .k-kinrows > .k-kinfind {
+.k-box.bands .k-kinrow + .k-kinrow {
   border-top: 1.2px solid var(--line);
 }
 .k-box.bands .k-kinrow > .k-kinadd {
@@ -6919,15 +6852,6 @@ html {
   flex: 1 0 auto;
   justify-content: flex-start;
   gap: 6px;
-}
-.k-box.bands .k-kinrows > .k-kinfind {
-  max-height: 220px;
-  padding: 6px var(--cell-x);
-  border-radius: 0;
-  border-left: 0;
-  border-right: 0;
-  border-bottom: 0;
-  background: transparent;
 }
 /* the two halves: the view shown now hatched while shut, the open one filled (his §170) */
 .k-xorhalf {
@@ -6965,19 +6889,12 @@ html {
   background: color-mix(in oklab, var(--ink) 10%, transparent);
   border-radius: var(--r-control);
 }
-/* the ingredients table (his §172): names | amounts, a line between, rows split by lines; a
-   name's ground shared by its parents' tones */
+/* the ingredients table (his §172): names | amounts, a line between, rows split by lines */
 /* 3 px on every side, given and taken back (nothing moves): the room of an open riga's frame
    (Q-411 A), which the panel that scrolls the righe cut at its edge */
 .k-box.bands .k-zones > .k-xorpanel:has(.k-itable) {
   padding: 3px;
   margin: -3px;
-}
-.k-itable,
-.k-kinrows {
-  --kin-t0: color-mix(in oklab, var(--kin-parent) 52%, transparent);
-  --kin-t1: color-mix(in oklab, var(--kin-parent) 28%, transparent);
-  --kin-t2: color-mix(in oklab, var(--kin-parent) 12%, transparent);
 }
 .k-itable {
   display: flex;
@@ -7394,8 +7311,7 @@ button.k-kname::after {
   gap: var(--gap);
   background: transparent;
 }
-.k-box.bands .k-kinrow + .k-kinrow,
-.k-box.bands .k-kinrows > .k-kinfind {
+.k-box.bands .k-kinrow + .k-kinrow {
   border-top: 0;
 }
 .k-box.bands .k-kinrow {
@@ -7414,14 +7330,6 @@ button.k-kname::after {
   width: auto;
   padding: 0 var(--cell-x);
   justify-content: center;
-}
-.k-box.bands .k-kin.k-hchip.static {
-  border: 0;
-}
-.k-box.bands .k-kinrows > .k-kinfind {
-  padding: var(--gap);
-  border-radius: 8px;
-  background: var(--tile);
 }
 /* the bars' band: the five cells as tiles, the voto under them as one tile */
 .k-box.bands .k-bars {
@@ -7618,17 +7526,17 @@ button.k-kname::after {
 /* the two searches that appear in the box (his §178 «fammi vedere anche le barre di ricerca»):
    tiles like the rest — the field a tile kept on top (an opaque ground, the rows pass under it),
    each result a low tile, one gap */
-.k-box.bands :is(.k-kinfind, .k-findwin) :is(.k-find, .k-stack) {
+.k-box.bands .k-findwin :is(.k-find, .k-stack) {
   gap: var(--gap);
 }
-.k-box.bands :is(.k-kinfind, .k-findwin) .k-search {
+.k-box.bands .k-findwin .k-search {
   height: var(--cell-h);
   padding: 0 var(--cell-x);
   border: 0;
   border-radius: 8px;
   background: color-mix(in srgb, var(--fam) 16%, var(--sheet));
 }
-.k-box.bands :is(.k-kinfind, .k-findwin) .k-findrow {
+.k-box.bands .k-findwin .k-findrow {
   align-items: center;
   min-height: var(--cell-h);
   padding: 4px var(--cell-x);
@@ -7699,16 +7607,6 @@ button.k-kname::after {
   justify-content: center;
   min-width: 0;
   text-shadow: 0 0 3px var(--sheet);
-}
-/* each parent's tile in its tone: the legend of the ingredients' grounds (his §180) */
-.k-box.bands .k-kinrow.parents > .k-kin.t0 {
-  background: var(--kin-t0);
-}
-.k-box.bands .k-kinrow.parents > .k-kin.t1 {
-  background: var(--kin-t1);
-}
-.k-box.bands .k-kinrow.parents > .k-kin.t2 {
-  background: var(--kin-t2);
 }
 /* a thing's other values as tiles (his §218): the name small above, the value in the display
    face; one he can change is edited where it is (`.k-editable`: the corner, PAT-13 R4) */
@@ -7903,6 +7801,48 @@ button.k-kname::after {
 .k-box.bands .k-kinrow.variants > .k-variant {
   box-shadow: inset 3px 0 0 var(--kin);
 }
+/* small, touched it opens (W-214, Q-646 (a), PAT-103): each chip as wide as what it says — the
+   name cut at 11 letters, its values, its voto; on, the name whole — never wider than its row,
+   where the name rolls (VIS-10). The strip of the shut row at its foot, the line above it raised.
+   No snap: the row is slid under the finger (`row-slide.ts`) */
+.k-kinrow.variants:has(> .k-variant.opens) {
+  scroll-snap-type: none;
+}
+.k-kinrow.variants > .k-variant.opens {
+  flex: none;
+  gap: 7px;
+  max-width: 100%;
+}
+/* a chip alone in its row takes the row (VIS-111) */
+.k-kinrow.variants > .k-variant.opens:only-child,
+.k-kinrow.variants > .k-kinadd + .k-variant.opens:last-child {
+  flex: 1 0 auto;
+}
+.k-variant.opens > .k-kinname {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 11ch;
+}
+.k-variant.opens.on > .k-kinname {
+  max-width: none;
+}
+.k-variant.opens > :is(.k-kinmeta, .k-vn) {
+  flex: none;
+  white-space: nowrap;
+}
+.k-variant.opens > .k-vn {
+  font-size: var(--fs-b2);
+}
+.k-variant.opens:has(> .k-ribbon) > :is(.k-kinname, .k-kinmeta, .k-vn) {
+  position: relative;
+  top: -2px;
+}
+.k-variant.opens > .k-ribbon {
+  position: absolute;
+  inset: auto 9px 3px;
+  height: 3px;
+  background: transparent;
+}
 /* Q-437 (a) (his W-149 (5) «non riesco a modificare i prezzi per le confezioni»): a confezione's
    price is its own tile, joined to its size's — the corner of every fact he can change (PAT-13
    R4), a tap opens its field; the size's tap still picks */
@@ -7955,16 +7895,6 @@ button.k-kname::after {
 }
 .k-preview [data-pv="keep"] {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 55%, transparent) !important;
-}
-/* a genitore offered (Q-193 (a)): the previsto's look — outlined dashed, no fill (VIS-22) */
-.k-box.bands .k-zones .k-kinrow > .k-kin.offer {
-  outline: 1.5px dashed var(--muted);
-  outline-offset: -1.5px;
-  background: transparent;
-  color: var(--muted);
-}
-.k-box.bands .k-zones .k-kinrow > .k-kin.offer .k-kink {
-  color: var(--muted);
 }
 /* «valore» picked (Q-192), or the € tile on (Q-237 (a)): what makes the price lit — the
    confezione picked, the € tile, and the «Ingredienti» half that holds the parts — ringed as a lit
@@ -8367,6 +8297,44 @@ body > .k-page {
 .k-itable.voted .k-irow.go {
   grid-template-columns: minmax(0, 1fr) 56px 52px;
 }
+/* a pasto held as a line (Q-630 (a), PAT-110): the Elenco's own shut row, then its «× k». A line is
+   narrower than the Elenco, so the row does what a narrow list row does (above, 360 px): its value
+   goes under the name rather than cut it; the voto and the «× k» stand beside the value */
+.k-itable .k-irow.held,
+.k-itable.voted .k-irow.held {
+  grid-template-columns: minmax(0, 1fr) 56px;
+}
+.k-irow.held > [role="cell"] {
+  grid-row: 1;
+  grid-column: 1 / -1;
+}
+.k-irow.held .k-top > .k-line {
+  flex-wrap: wrap;
+}
+.k-irow.held .k-top .k-head {
+  display: contents;
+}
+.k-box.bands .k-irow.held .k-top .k-head > .k-hlead {
+  flex: 1 0 100%;
+  box-sizing: border-box;
+}
+.k-irow.held .k-top .k-head > .k-hright {
+  flex: 1 1 0;
+}
+.k-irow.held .k-top > .k-line > .k-trail {
+  margin-right: calc(56px + var(--gap));
+}
+/* over the row's second line: its box's padding (5), its strip, one gap */
+.k-irow.held > .k-iqty {
+  z-index: 1;
+  grid-column: 2;
+  align-self: end;
+  height: var(--cell-h);
+  margin: 0 5px calc(5px + var(--gap)) 0;
+}
+.k-irow.held:has(.k-lvstrip) > .k-iqty {
+  margin-bottom: calc(5px + var(--gap) + var(--track));
+}
 .k-itable.voted .k-igo {
   text-decoration: none;
 }
@@ -8462,6 +8430,12 @@ body > .k-page {
   font-family: var(--font-display);
   font-weight: 600;
 }
+/* held from its chip it starts as wide, its padding in: the row it is in keeps its scroll */
+.k-kinnew.k-variantname[style*="--was"] {
+  box-sizing: border-box;
+  min-width: var(--was);
+  max-width: max(14em, var(--was));
+}
 .k-kinnew.k-variantname[aria-invalid="true"] {
   box-shadow: inset 0 0 0 1px var(--tomato);
 }
@@ -8473,6 +8447,7 @@ body > .k-page {
 .k-box.bands .k-kinrow > .k-held {
   display: flex;
   flex: 1 0 auto;
+  min-width: var(--was, auto);
   gap: var(--gap, 4px);
   padding: 0;
   border-radius: 9px;
@@ -13988,6 +13963,35 @@ button.k-livename {
   touch-action: pan-x;
   user-select: none;
   -webkit-user-select: none;
+}
+/* small, its movement's symbol with its tool's mark, or its name cut; on, the name whole (W-214,
+   Q-646 (a)): the height, ground and ring are the row's own (PAT-102) */
+.k-livechips:not(.held) > .k-livechip {
+  align-items: center;
+  min-width: var(--touch);
+  max-width: 100%;
+}
+.k-livechips:not(.held) > .k-livechip > .n {
+  max-width: 11ch;
+}
+.k-livechips:not(.held) > .k-livechip[aria-pressed="true"] > .n {
+  max-width: 100%;
+}
+.k-livechip[aria-pressed] > .k-glyph {
+  --symbol: 20px;
+  height: var(--symbol);
+  margin-right: 6px;
+  color: var(--ink);
+}
+.k-livechip[aria-pressed] > .k-glyph > svg {
+  width: var(--symbol);
+  height: var(--symbol);
+}
+.k-livechip[aria-pressed] > .k-glyph > .k-tool {
+  right: -10px;
+  bottom: -3px;
+  background: color-mix(in srgb, var(--mu, var(--muted)) 26%, var(--paper));
+  box-shadow: none;
 }
 .k-livechip.add {
   align-items: center;

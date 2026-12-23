@@ -20,7 +20,8 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
                   band?  its value read as low · high, with source and confidence (MOD-12);
                          declared only, stored by the path's step 8 migration (Q-539 (a))
     lines?        ref(catalog type) + quantity              (meal → foods, session → exercises)
-    family rules  levels (food › product › format) | none   (catalog; a pasto's parent is a line, MOD-23)
+    family rules  levels (food › product › format; recipe › recipe_way) | none
+                  (catalog, MOD-21; a pasto inside a pasto is a line, MOD-23)
     capture       quick (one tap) | form | composer | timer
     verbs         which of patterns.md §2 apply (default: all that make sense for the family)
     list          row: title, meta, value, sort keys, search keys
@@ -29,8 +30,8 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
     relations[]   time windows that matter (§7)
     ranges[]      fasce with sources (§5)
     away          put away: he does not use it, so no place offers it; its voci, rows and code stay
-    variants?     (object) its things may have variants, and what a variant may override;
-                  declared only, the model a study before step 8 (W-159, Q-383)
+    variants?     (object) a slot no type declares and nothing reads: a pasto's ricette are a level
+                  (MOD-21, Q-565 (b)); it goes with task 6 of change 2026-12-17-recipes
     parts, from   (signal) its entry types, named subsets an engine reads, a state's start (MOD-65)
   ```
   A user's own tracker is a row with the same shape; a **signal** (caffeine rimasta, scorte, movimento,
@@ -111,39 +112,45 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
 
 ## 3. Catalog objects
 Every object, with its form, class, registry key and status, is a row of `orca/objects` (OBJ-22…37;
-ADR-0064): ingredient › brand › format (levels, ADR-0055/0060), saved meal (parents and children, MOD-23),
+ADR-0064): ingredient › brand › format (levels, ADR-0055/0060), saved meal › ricetta (levels, MOD-21; it can hold others as lines, MOD-23),
 exercise and routine, route, tracker, categoria di spesa, block (`block`, MOD-36), cycle (`cycle`). An
 intake is a saved meal logged with its dose (FD-64; the `intake_item` flag goes).
-- **MOD-20** Every catalog object has the same life: crea · parte da (based_on) · parents and
-  children where its type has a family (MOD-23; «variante di» is gone, his 27 Nov §333, R-333; his
-  9 old variant meals are children since his run of 27 Nov, an older export loads them as children) · modifica in place · unisci · archivia ·
+- **MOD-20** Every catalog object has the same life: crea · parte da (based_on) · «variante di» is gone (his
+  27 Nov §333, R-333; an older export loads an old variant meal as one holding its base, MOD-23) · modifica in place · unisci · archivia ·
   ripristina · elimina (only if unused, else archive). Archived = out of pickers, kept in history. [n03, PLAN-33, P1] — Today: 11 archive
   paths, 6 «parti da» mechanisms, restore for 3 types.
-  Meals: a parent is a line × a multiplier, kinship found, never deleted (ADR-0065; MOD-23 in the
-  open change five-places).
+  Meals: a meal held by another is a line × a multiplier (ADR-0065, MOD-23).
 - **MOD-21** `parentId` means one thing per type, declared in its family rules (levels; no type
-  has variants since R-333), never inferred from the parent's catalog. [needs n03]
+  has variants since R-333), never inferred from the parent's catalog. Two families of levels:
+  ingredient › brand › format, and saved meal › **ricetta** (OBJ-88; Q-565 (b), W-159), one way of
+  making the dish. The dish's own row holds its first way; each further one is a row under it, its
+  own catalog key `recipe_way`, its name once in its dish. WHEN a ricetta is read THEN its lines are
+  its own, whole: nothing is inherited from the dish; a line of it may be another meal, its dish
+  too (MOD-23). How far two ricette differ is never imposed. WHEN a dish has one way THEN its box,
+  row and log are a saved meal's. The first way is named as the dish until it is given a name of its
+  own (the dish's value `way`). A voce's `item_id` names the way it came from; the dish's uses and
+  life are the sum of its ways'. A ricetta archived is offered no more; WHEN the dish is archived THEN
+  none of its ricette is offered; WHEN it is then deleted (from the archive only: a dish with ricette is in
+  use) THEN they go with it, and a meal that held one keeps its foods (MOD-23). [needs n03] — Today: built (`core/food/ways.ts`, `way-verbs.ts`,
+  `recipe-choices.ts`; `traits.ts` `madeOf`, `levelOf`; `ways.db.test.ts`), a new one made from the
+  box only; «È una ricetta di…» and «Nell'Elenco» as a new ricetta are not yet (Q-568, Q-569).
 - **MOD-22** Prices are observations (format, shop, day, cents); price per kg is derived.
   Formats inside meals and the mean across brands wait for a real case. [x06, c08]
 
-- **MOD-23** **Kinship of meals** (his §157, «yc» §158; ADR-0065): a meal's parent
-  is one of its lines — another meal × a multiplier — and a meal may have several. Every reader
-  of a meal's foods expands parent lines (× k, depth ≤ 3, never a loop), so a change to a parent
-  reaches every child. WHEN every food of P is in C at P's quantity × one common k (±2 %, same
-  unit) THEN P is a parent of C with k; only the largest such P are kept; a found link is stored
-  once as a parent line, the foods unchanged and logged. WHEN a child's food is set under what a
-  stored parent brings, or taken out, or the parent meal is deleted or archived THEN that parent
-  is let go: its line leaves the child and its foods × k become the child's own, in the parent's
-  place and order, the totals unchanged (his W-28, Q-117 (a), 30 Nov; `core/food/kin.ts`
-  `detachParent`). WHEN a stored parent was archived before this rule THEN it is let go at the
-  first change of one of its lines in the child, in the same write; «Ripristina» brings the meal
-  back, not the link (Q-447 (a), 11 Dec; `core/catalog/family.ts` `letGo`, `core/food/recipes.ts`
-  `ownLines`; tests `preset.db.test.ts`, `verbs.db.test.ts`). An entry already logged never
-  changes (ADR-0007). [his 21 Nov, §157] — Today: letting go built 1 Dec (PR of `w28-detach`);
-  the parents row offering the nearest meal that still fits (Q-117 (a), second half): WHEN a
-  live meal P that is not kin has every food in C at ratios within ±10 % of each other THEN C's
-  parents row offers P × the smallest ratio, dashed, linked only by his tap, the totals
-  unchanged (Q-193 (a); `core/catalog/family.ts` `nearKin`, `core/food/kin.ts` `linkNear`).
+- **MOD-23** **A meal inside a meal** (his §157, «yc» §158; ADR-0065; Q-630 (a)): a meal can be a
+  line of another, × a multiplier, and a meal may hold several. Every reader of a meal's foods
+  expands such a line (× k, depth ≤ 3, never a loop), so a change to the held meal reaches every
+  meal that holds it. It is a line of «Ingredienti» like any other: put in from the lines' one
+  search, its × k typed, taken out with its foods; meals with the same foods and no such line are
+  not kin (the kinship found from the foods and the near one offered, Q-193 (a), are gone with the
+  rows that drew them: his 7 and 22 Dec, W-159). WHEN the held meal is deleted or archived THEN its
+  line leaves each holder and its foods × k become the holder's own, in its place and order, the
+  totals unchanged (his W-28, Q-117 (a), 30 Nov; `core/food/kin.ts` `detachIn`). WHEN a held meal was
+  archived before this rule THEN it is let go at the first change of one of its lines in the holder,
+  in the same write; «Ripristina» brings the meal back, not the line (Q-447 (a), 11 Dec;
+  `core/catalog/family.ts` `letGo`, `core/food/recipes.ts` `ownLines`; tests `preset.db.test.ts`,
+  `verbs.db.test.ts`). An entry already logged never changes (ADR-0007). [his 21 Nov, §157] — Today:
+  built (`kinship.db.test.ts`, `held.test.ts`).
 
 ## 4. Piano: blocks and cycles (replaces «Model»)
 **Out, 13 Dec** (his W-192, Q-524 (a); change `2026-12-13-rethink`, its step 8): MOD-30…MOD-36 are the
@@ -301,9 +308,9 @@ step 8 removes it; the model from then on is MOD-68.
   `readSessions` 4 → 1; the 36 helpers not named read… each in `reads.mjs`' `HELPERS`. The
   backlog's reads as requests, drawn nowhere (slice 6, 20 Dec; step 8 draws them): a goal's measure
   (`read/measures.ts` `goalRequest`), the parts of a pasto, a day and a sessione, the hours a thing
-  is usually done, the micros' mean with FD-41's coverage (`read/micros.ts`). At the change's end
-  (20 Dec, `reads.mjs`): 111 `read…` (F 31, C 31, N 14, O 35); of the F reads current pages reach,
-  21, 13 still hand-made, by name in the change's floors table.
+  is usually done, the micros' mean with FD-41's coverage (`read/micros.ts`). On 22 Dec
+  (`reads.mjs`): 112 `read…` (F 32, C 31, N 14, O 35); of the F reads current pages reach,
+  22, 13 still hand-made, by name in the change's floors table.
 - **MOD-55** Correlations: only the 6 default pairs, shown after ≥ 3 months of data. [n08, x08]
 
 - **MOD-63** **Context drawn twice** (his §284, Q-44 (a); extends MOD-53, reframe

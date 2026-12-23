@@ -20,8 +20,12 @@ import { ESTIMATE_CONFIDENCE, ESTIMATE_FIELDS, type EstimateField } from "./meal
 import { letGo, nameTooLong, type FamilyItem, type Part } from "../catalog/family";
 import { checkedLine } from "../entries/inputs";
 import { liveItem, liveTwin } from "../catalog/live";
+import { madeOf } from "../kinds/traits";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
+
+/** What is a meal made of foods, stored: a dish, and each further ricetta of it (MOD-21). */
+export const mealCatalogs = () => madeOf("food");
 
 export type RecipeNameError = "empty" | "too_long" | "taken";
 /** Pure: the name as it will be kept, or why it cannot be; `current` is the name it has now. */
@@ -114,23 +118,25 @@ async function insertParts(w: Writer, id: string, parts: readonly Part[]) {
 }
 
 /**
- * Every live meal of the owner as one family: its items, and `partsOf` — a meal's lines as
+ * Every live meal of the owner, each ricetta too, as one family: its items, and `partsOf` — a meal's lines as
  * stored (a parent line, MOD-23, left as a line), null for an item that is not a meal.
  */
 export async function readRecipeFamily(db: Db, owner: Owner) {
   const items = await db
-    .select({ id: catalogItems.id, parentId: catalogItems.parentId })
+    .select({
+      id: catalogItems.id,
+      parentId: catalogItems.parentId,
+      catalog: catalogItems.catalog,
+    })
     .from(catalogItems)
     .where(
       and(
         ownedBy(catalogItems, owner),
-        eq(catalogItems.catalog, "recipe"),
+        inArray(catalogItems.catalog, mealCatalogs()),
         isNull(catalogItems.deletedAt),
       ),
     );
-  const family = new Map<string, FamilyItem>(
-    items.map((i) => [i.id, { ...i, catalog: "recipe" }]),
-  );
+  const family = new Map<string, FamilyItem>(items.map((i) => [i.id, i]));
   const rows =
     items.length === 0
       ? []
@@ -181,13 +187,13 @@ const part = z.object({
 /**
  * A live meal's own lines written again as given (MOD-23): the one write of every change to a
  * meal's lines judged before the door (`setRecipeFood`, `setRecipeFoodBrand`, the presets, a
- * parent set, let go or linked). False when it is not his live meal.
+ * parent set, let go or linked), a ricetta's too. False when it is not his live meal.
  */
 export const setRecipePartsVerb = defineVerb({
   name: "setRecipeParts",
   input: z.object({ id: z.string(), parts: z.array(part) }),
   write: async (w, { id, parts }): Promise<boolean> => {
-    if (!(await liveItem(w.db, w.owner, id, "recipe"))) return false;
+    if (!(await liveItem(w.db, w.owner, id, mealCatalogs()))) return false;
     await rewriteParts(w, id, parts as Part[]);
     return true;
   },
@@ -237,13 +243,17 @@ export const replaceRecipeVerb = defineVerb({
   write: async (w, { id, name, checked }): Promise<"ok" | "gone" | "taken" | "empty"> => {
     if (!checked.estimate && !checked.lines.some((l) => l.itemId)) return "empty";
     const [r] = await w.db
-      .select({ name: catalogItems.name })
+      .select({
+        name: catalogItems.name,
+        catalog: catalogItems.catalog,
+        parentId: catalogItems.parentId,
+      })
       .from(catalogItems)
       .where(
         and(
           ownedBy(catalogItems, w.owner),
           eq(catalogItems.id, id),
-          eq(catalogItems.catalog, "recipe"),
+          inArray(catalogItems.catalog, mealCatalogs()),
           isNull(catalogItems.deletedAt),
         ),
       )
@@ -251,7 +261,8 @@ export const replaceRecipeVerb = defineVerb({
     if (!r) return "gone";
     if (
       r.name.toLowerCase() !== name.toLowerCase() &&
-      (await recipeNameTaken(w.db, w.owner, name))
+      // among the dishes, or among its own dish's ricette
+      (await liveTwin(w.db, w.owner, r.catalog, name, r.parentId)) !== null
     )
       return "taken";
     await w.change(catalogItems, eq(catalogItems.id, id), { name });

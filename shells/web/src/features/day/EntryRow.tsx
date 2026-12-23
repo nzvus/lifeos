@@ -219,7 +219,7 @@ export function EntryRow({
     const key = (p: string | null) => (p ? foodItem + ":" + p : foodItem);
     // Q-292 (a): only brand · confezione, each the Library's own tile; one builder with a saved
     // meal's line in the Library (W-146)
-    const options = brandOptions({ ...b, marche: ms }, value, e.unit);
+    const options = brandOptions({ ...b, marche: ms }, value, e.unit, e.stati ?? []);
     return {
       meta:
         options.find((o) => o.value === value)?.label ?? food.meal.ingredients.noBrand,
@@ -297,7 +297,9 @@ export function EntryRow({
     if (x !== null) setDx(proposed ? Math.max(0, x) : x);
   };
   const up = () => {
-    const far = drag.current?.axis === "h" ? dx / width.current : 0;
+    // the drag's own shift, not the drawn one: on a busy page it is behind (`Drag`)
+    const x = drag.current?.dx ?? 0;
+    const far = (proposed ? Math.max(0, x) : x) / width.current;
     drag.current = null;
     setDx(0);
     if (far < -REMOVE_AT) onIntent("remove");
@@ -566,7 +568,6 @@ export function EntryRow({
                           amount: l.value.split(" · ")[0] ?? l.value,
                           value: l.edit?.amount ?? 0,
                           unit: l.edit?.unit ?? "",
-                          shares: [],
                           // its food's small score, as the Library's shut row (Q-184 (a))
                           ...(l.edit && entry.lineScores?.[l.edit.id]
                             ? { score: entry.lineScores[l.edit.id] }

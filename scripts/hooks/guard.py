@@ -348,6 +348,18 @@ def wait_for_vitest(limit: int = 600) -> None:
         time.sleep(5)
 
 
+def workers() -> list[str]:
+    """Vitest's workers by the memory that is free, never one per core: on the database tests each
+    took up to 1.9 GB, and with four sessions the laptop fell under 2 GB (22 Dec). 2 GB a worker,
+    4 GB left to the rest; one at least, so no check is dropped."""
+    try:
+        kb = int(re.search(r"MemAvailable:\s+(\d+)", Path("/proc/meminfo").read_text()).group(1))
+    except (OSError, AttributeError):
+        return []
+    n = max(1, min((os.cpu_count() or 2) - 1, (kb // 1024 - 4096) // 2048))
+    return [f"--maxWorkers={n}"]
+
+
 def related_checks() -> list[str]:
     """`vitest related` then `tsc` in each workspace the branch touches, from that workspace
     (the kit's suite runs only from `packages/kit`). A state that passed is not run again."""
@@ -367,7 +379,7 @@ def related_checks() -> list[str]:
         if not mine:
             continue
         wait_for_vitest()
-        code, out = run(["npx", "--no-install", "vitest", "related", "--run",
+        code, out = run(["npx", "--no-install", "vitest", "related", "--run", *workers(),
                          "--passWithNoTests", *mine], ROOT / ws, timeout=540)
         if code != 0:
             failures.append(f"vitest related in {ws}:\n{out[-2500:]}")
@@ -380,7 +392,7 @@ def related_checks() -> list[str]:
         by_ws.setdefault(workspace(t) or ".", []).append(t)
     for ws, tests in by_ws.items():
         wait_for_vitest()
-        code, out = run(["npx", "--no-install", "vitest", "run", "--passWithNoTests",
+        code, out = run(["npx", "--no-install", "vitest", "run", *workers(), "--passWithNoTests",
                          *[t if ws == "." else str(Path(t).relative_to(ws)) for t in tests]], ROOT / ws, timeout=540)
         if code != 0:
             failures.append(f"tests naming a changed file, in {ws}:\n{out[-2500:]}")

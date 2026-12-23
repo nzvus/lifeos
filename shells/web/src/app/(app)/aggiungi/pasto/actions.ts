@@ -15,6 +15,7 @@ import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { checkEntry, createEntry } from "@lifeos/core/entries";
 import { readFoodChoices, readRecipeChoices } from "@lifeos/core/food/catalog";
+import { everyWay } from "@lifeos/core/food/ways";
 import { ESTIMATE_CONFIDENCE } from "@lifeos/core/food/meal";
 import { kindRegistry } from "@lifeos/core/kinds";
 import { errorWords } from "@/features/day/entry-form";
@@ -31,7 +32,7 @@ export async function saveMeal(prev: MealState, data: FormData): Promise<MealSta
   const lines = parseLines(form["lines"] ?? "");
   const ctx = await addContext(db, owner, form["day"]);
   const choices = await readFoodChoices(db, owner, ctx.today);
-  const recipes = await readRecipeChoices(db, owner, ctx.today, choices);
+  const recipes = everyWay(await readRecipeChoices(db, owner, ctx.today, choices));
   const checkedLines = formLines(form, lines, choices);
   const recipe = recipeOf(form, recipes, form["estimate"] === "yes");
   const entry = checkEntry(

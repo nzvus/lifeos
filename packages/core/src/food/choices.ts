@@ -419,7 +419,15 @@ export type RecipeChoice = {
   estimate?: Record<string, string>;
   /** Its parents stored as its lines, each × k (MOD-23, ADR-0065); its parts are expanded. */
   parents?: { id: string; k: number }[];
+  /**
+   * A dish made in several ways (MOD-21, Q-565 (b)): each ricetta its own choice, the most used
+   * first, whose lines are the dish's here. Absent for a dish made one way: it is its own.
+   */
+  ways?: RecipeWay[];
 };
+
+/** One ricetta of a dish: its uses in the last 90 days weigh it in the dish's means (FD-02). */
+export type RecipeWay = Omit<RecipeChoice, "ways"> & { weigh: number };
 
 export type PartRow = {
   itemId: string;

@@ -6,6 +6,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { localWorkers } from "../vitest.config";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "guards-"));
@@ -469,6 +470,62 @@ print(json.dumps([m for (_,_,_,m) in floors.check(Path(sys.argv[1]))]))`,
     expect(out.some((m) => m.includes("«none» says no `now`"))).toBe(true);
   });
 
+  it("marks a row stale when a file it runs through changed after its number (W-242)", () => {
+    const root = tmp();
+    const put = (file, text) => {
+      fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+      fs.writeFileSync(path.join(root, file), text);
+    };
+    const git = (...args) =>
+      execFileSync(
+        "git",
+        ["-C", root, "-c", "user.name=t", "-c", "user.email=t@t", ...args],
+        {
+          encoding: "utf8",
+        },
+      ).trim();
+    const commit = () => {
+      git("add", "-A");
+      git("commit", "-qm", "x", "--no-verify");
+      return git("rev-parse", "--short", "HEAD");
+    };
+    put(
+      "shells/web/src/app/(app)/oggi/page.tsx",
+      'import {\n  a,\n} from "@lifeos/core/a";\nimport type { T } from "@lifeos/core/t";\n',
+    );
+    put("shells/web/src/app/(app)/piano/page.tsx", "export default 1;\n");
+    put("packages/core/src/a.ts", 'export * from "./deep";\n');
+    put("packages/core/src/deep.ts", "export const a = 1;\n");
+    put("packages/core/src/t.ts", "export type T = 1;\n");
+    git("init", "-q");
+    const sha = commit();
+    const row = { ...open, by: "run `r` (`runs`)" };
+    put(
+      "scripts/floors.json",
+      JSON.stringify({
+        runs: { r: `code ${sha}, a build` },
+        rows: { "page:/oggi": row, "page:/piano": row },
+      }),
+    );
+    fs.copyFileSync(
+      path.join(ROOT, "scripts/floors.py"),
+      path.join(root, "scripts/floors.py"),
+    );
+    const stale = () =>
+      execFileSync("python3", [path.join(root, "scripts/floors.py"), "--stale"], {
+        encoding: "utf8",
+      });
+    put("packages/core/src/t.ts", "export type T = 2;\n"); // a type: nothing runs through it
+    commit();
+    expect(stale()).toContain("0 stale");
+    put("packages/core/src/deep.ts", "export const a = 2;\n");
+    const changed = commit();
+    put("packages/core/src/deep.ts", "export const a = 3;\n");
+    commit();
+    expect(stale()).toContain(`page:/oggi: stale since ${changed} (1 of its files)`);
+    expect(stale()).toContain("1 stale");
+  });
+
   it("fails a new unmeasured row over the ledger's count", () => {
     const rows = { "page:/oggi": open, [water]: open, [time]: { state: "unmeasured" } };
     expect(findings(rows, 0).some((m) => m.includes("1 rows unmeasured"))).toBe(true);
@@ -566,12 +623,18 @@ describe("two vitest runs at once (the 20 Dec freeze: 29 workers, load 159)", ()
     for (const f of ["vitest.config.ts", "packages/kit/vitest.config.ts"]) {
       const text = fs.readFileSync(path.join(ROOT, f), "utf8");
       expect(text, f).toMatch(
-        /process\.env\.CI \? \{\} : \{ maxWorkers: (LOCAL_MAX_WORKERS|6) \}/,
+        /process\.env\.CI \? \{\} : \{ maxWorkers: localWorkers\(\) \}/,
       );
     }
     expect(fs.readFileSync(path.join(ROOT, "vitest.config.ts"), "utf8")).toContain(
       "export const LOCAL_MAX_WORKERS = 6;",
     );
+  });
+
+  it("a run started by hand takes its workers from the free memory too (22 Dec)", () => {
+    expect([2, 6, 8, 11, 31].map((gb) => localWorkers(gb * 2 ** 30))).toEqual([
+      1, 1, 2, 3, 6,
+    ]);
   });
 
   it("the Stop hook waits for another vitest before each of its own", () => {
@@ -583,6 +646,25 @@ describe("two vitest runs at once (the 20 Dec freeze: 29 workers, load 159)", ()
       ) ?? [];
     expect(calls.length).toBeGreaterThan(0);
     expect(waited.length).toBe(calls.length);
+  });
+
+  it("each vitest of the hook takes its workers from the free memory (22 Dec, 8 GB at once)", () => {
+    const text = fs.readFileSync(path.join(ROOT, "scripts/hooks/guard.py"), "utf8");
+    const calls = text.match(/"--no-install", "vitest", [^\n]*/g) ?? [];
+    expect(calls.length).toBeGreaterThan(0);
+    for (const c of calls) expect(c).toContain("*workers()");
+    const of = (gb) =>
+      spawnSync(
+        "python3",
+        [
+          "-c",
+          `import sys, os; sys.path.insert(0, 'scripts/hooks'); import guard; os.cpu_count = lambda: 8; guard.Path.read_text = lambda self: 'MemAvailable: ${gb * 1048576} kB'; print(guard.workers()[0])`,
+        ],
+        { cwd: ROOT, encoding: "utf8" },
+      ).stdout.trim();
+    expect(of(2)).toBe("--maxWorkers=1");
+    expect(of(10)).toBe("--maxWorkers=3");
+    expect(of(64)).toBe("--maxWorkers=7");
   });
 
   it("a command past its timeout is killed with its children (the 26-minute orphan)", () => {

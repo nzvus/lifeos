@@ -28,19 +28,14 @@ import {
   SHUT_ROW,
 } from "@lifeos/kit";
 import { boughtText, OFF_OWN, PREP_PREFIX } from "@lifeos/core/food/states";
+import { brandFace } from "@/features/box/brand-choice";
 import { planBox, type At } from "@/features/box/plan";
 import { useCodeBand, type BarcodeAnswer } from "./code-band";
 import { useCodePreview } from "./code-preview";
 import { useFoodPreps } from "./food-preps";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food as foodWords } from "@/i18n/food";
-import {
-  brandSaysPerKg,
-  pickProduct,
-  type FoodView,
-  type LibraryRow,
-  type Product,
-} from "./library";
+import { pickProduct, type FoodView, type LibraryRow, type Product } from "./library";
 import { useCallback, useEffect, useState } from "react";
 
 type Shown = { data: NutrientsData; nova?: number };
@@ -266,7 +261,6 @@ function halves(
             amount: F.num(u.quantity, unit),
             value: u.quantity,
             unit,
-            shares: [],
             editable: false,
             href: u.href,
           }))}
@@ -511,8 +505,14 @@ export function FoodPlanBox({
       label: p.name,
       ...(cp.isNew(p.key) ? { planned: true as const } : {}),
       tint: brandTint(order.indexOf(p.key)),
-      // said once (Q-436 (a)): not where a confezione of it is priced
-      ...(brandSaysPerKg(p) ? { meta: F.num(p.perKg!, "€") + "/kg" } : {}),
+      // small its kcal, score and strip; touched its «€/kg» too (W-214, Q-646 (a))
+      ...brandFace(
+        p.values,
+        p.perKg === null
+          ? []
+          : [F.num(p.perKg, "€") + "/" + (unit === "ml" ? "l" : "kg")],
+        view?.products[p.key]?.score?.value ?? p.voto,
+      ),
       // its € tile (Q-237 (a)): what his usual amount of this brand costs
       ...(p.perKg !== null && p.usual
         ? {
