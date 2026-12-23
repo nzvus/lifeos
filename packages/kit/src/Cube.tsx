@@ -20,6 +20,7 @@ import {
 import { CubeKeys } from "./CubeKeys";
 import { curve } from "./curve";
 import { F } from "./format";
+import { useHoldAway } from "./hold-away";
 import type { HeatLevel } from "./nutrient-rows";
 import { Trend, type TrendData } from "./Trend";
 import { Verdict } from "./Verdict";
@@ -536,9 +537,18 @@ function Focus({
   const lit = (i: number) => (i === mark ? " lit" : "");
   // a column he can tap (a live activity): the same column, a button
   const Col = onSet ? "button" : "span";
+  // held (a right click too), it is the one the keys act on; the one that is stays (W-258)
+  const hold = useHoldAway(
+    onSet && ((k) => Number(k) !== mark && onSet(p.key, Number(k))),
+  );
   const tap = (i: number, label: string) =>
     onSet
-      ? { type: "button" as const, "aria-label": label, onClick: () => onSet(p.key, i) }
+      ? {
+          type: "button" as const,
+          "aria-label": label,
+          ...hold.on(String(i)),
+          onClick: () => onSet(p.key, i),
+        }
       : {};
   return (
     <>

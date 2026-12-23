@@ -211,7 +211,8 @@ function PrepTile({
   onHold: (() => void) | undefined;
   onClick: () => void;
 }) {
-  const { holding, handlers } = useHold(onHold);
+  // with nothing to change on it a hold does nothing: only a tap sets it or clears it (W-258)
+  const { holding, handlers } = useHold(onHold ?? null);
   return (
     <button
       type="button"

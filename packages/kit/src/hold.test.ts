@@ -1,11 +1,20 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
-import { HOLD_MS, holdActed, holdDown, holdOf, holdPress, holdReset } from "./hold";
+import {
+  followPress,
+  HOLD_MS,
+  holdActed,
+  holdDown,
+  holdHandlers,
+  holdOf,
+  holdPress,
+  holdReset,
+} from "./hold";
 
 /** The document's capture listeners, as `hold.ts` wires them; an event says what was done to it. */
 const on: Record<string, ((e: Event) => void)[]> = {};
-const send = (type: string) => {
-  const e = { preventDefault: vi.fn(), stopPropagation: vi.fn() };
+const send = (type: string, at: object = {}) => {
+  const e = { preventDefault: vi.fn(), stopPropagation: vi.fn(), ...at };
   for (const f of on[type] ?? []) f(e as unknown as Event);
   return {
     stopped: e.stopPropagation.mock.calls.length > 0,
@@ -17,6 +26,9 @@ describe("the one long press (PAT-13; Q-582 (a), W-216)", () => {
   beforeAll(() => {
     vi.stubGlobal("document", {
       addEventListener: (t: string, f: (e: Event) => void) => (on[t] ??= []).push(f),
+      removeEventListener: (t: string, f: (e: Event) => void) => {
+        on[t] = (on[t] ?? []).filter((x) => x !== f);
+      },
     });
     vi.stubGlobal("navigator", {});
   });
@@ -91,5 +103,48 @@ describe("the one long press (PAT-13; Q-582 (a), W-216)", () => {
     holdActed();
     send("keydown");
     expect(send("click").stopped).toBe(false);
+  });
+
+  describe("one press, followed on the document (W-251, W-258)", () => {
+    beforeEach(() => void vi.useFakeTimers());
+    afterEach(() => void vi.useRealTimers());
+    const at = (x: number, y = 0) => ({ clientX: x, clientY: y });
+    const press = { button: 0, pointerType: "mouse", ...at(0) };
+
+    it("a drift within 8 px holds, whatever is under the mouse by then; past it, no", () => {
+      const act = vi.fn();
+      followPress(at(0), act);
+      send("pointermove", at(7));
+      vi.advanceTimersByTime(HOLD_MS);
+      expect(act).toHaveBeenCalledTimes(1);
+      followPress(at(0), act);
+      send("pointermove", at(9));
+      vi.advanceTimersByTime(HOLD_MS);
+      followPress(at(0), act);
+      send("pointerup");
+      vi.advanceTimersByTime(HOLD_MS);
+      expect(act).toHaveBeenCalledTimes(1);
+      // nothing left listening
+      expect(on["pointermove"]).toEqual([]);
+    });
+
+    it("a right click acts at once, its button held never a second time", () => {
+      const act = vi.fn();
+      const { onPointerDown, onContextMenu } = holdHandlers(act, { current: null });
+      onPointerDown!({ ...press, button: 2 });
+      onContextMenu!({ preventDefault: () => {} });
+      vi.advanceTimersByTime(HOLD_MS);
+      expect(act).toHaveBeenCalledTimes(1);
+    });
+
+    it("a hold with nothing to change is not its tap either", () => {
+      const { onPointerDown, onContextMenu } = holdHandlers(null, { current: null });
+      expect(onContextMenu).toBeUndefined();
+      onPointerDown!(press);
+      vi.advanceTimersByTime(HOLD_MS - 1);
+      expect(send("click").stopped).toBe(false);
+      vi.advanceTimersByTime(1);
+      expect(send("click").stopped).toBe(true);
+    });
   });
 });

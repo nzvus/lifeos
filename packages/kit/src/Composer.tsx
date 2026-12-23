@@ -23,6 +23,7 @@ import {
   type ComposerLineData,
 } from "./composer";
 import { Field } from "./Field";
+import { lineKeys } from "./keys";
 import { Find, type FindItem } from "./Find";
 import { WORDS } from "./words";
 
@@ -106,60 +107,72 @@ export function Composer<T extends FindItem>({
       ) : (
         <div className="k-stack g2">
           {lines.map((l, i) => (
-            <Box
+            // the same as its keys: Alt ↑ ↓ «Su» and «Giù», Del «Togli» (W-258)
+            <div
               key={l.key + ":" + stamp}
-              density="row"
-              rail={false}
-              entry={l.entry}
-              acts={[
-                ...(counted
-                  ? []
-                  : [
-                      ...(i > 0
-                        ? [
-                            {
-                              label: WORDS.composer.up,
-                              aria: WORDS.composer.moveUp(l.entry.title),
-                              onClick: () => set(moveLine(lines, l.key, -1)),
-                            },
-                          ]
-                        : []),
-                      ...(i < lines.length - 1
-                        ? [
-                            {
-                              label: WORDS.composer.down,
-                              aria: WORDS.composer.moveDown(l.entry.title),
-                              onClick: () => set(moveLine(lines, l.key, 1)),
-                            },
-                          ]
-                        : []),
-                    ]),
-                {
-                  label: WORDS.composer.remove,
-                  aria: WORDS.composer.remove + " " + l.entry.title,
-                  onClick: () => set(removeLine(lines, l.key)),
-                },
-              ]}
+              onKeyDown={lineKeys({
+                off: () => set(removeLine(lines, l.key)),
+                up: !counted && i > 0 ? () => set(moveLine(lines, l.key, -1)) : undefined,
+                down:
+                  !counted && i < lines.length - 1
+                    ? () => set(moveLine(lines, l.key, 1))
+                    : undefined,
+              })}
             >
-              <input type="hidden" name={`line.${i}.key`} value={l.key} />
-              {counted && l.fixed && (
-                <input type="hidden" name={`line.${i}`} value={l.quantity} />
-              )}
-              {counted && !l.fixed && (
-                <Field
-                  name={`line.${i}`}
-                  label={WORDS.composer.quantity(l.entry.title)}
-                  hideLabel
-                  type="stepper"
-                  unit={l.unit}
-                  step={l.step}
-                  defaultValue={l.quantity}
-                  error={errors[`line.${i}`]}
-                  onChange={(q) => set(setQuantity(lines, l.key, q))}
-                />
-              )}
-              {l.below}
-            </Box>
+              <Box
+                density="row"
+                rail={false}
+                entry={l.entry}
+                acts={[
+                  ...(counted
+                    ? []
+                    : [
+                        ...(i > 0
+                          ? [
+                              {
+                                label: WORDS.composer.up,
+                                aria: WORDS.composer.moveUp(l.entry.title),
+                                onClick: () => set(moveLine(lines, l.key, -1)),
+                              },
+                            ]
+                          : []),
+                        ...(i < lines.length - 1
+                          ? [
+                              {
+                                label: WORDS.composer.down,
+                                aria: WORDS.composer.moveDown(l.entry.title),
+                                onClick: () => set(moveLine(lines, l.key, 1)),
+                              },
+                            ]
+                          : []),
+                      ]),
+                  {
+                    label: WORDS.composer.remove,
+                    aria: WORDS.composer.remove + " " + l.entry.title,
+                    onClick: () => set(removeLine(lines, l.key)),
+                  },
+                ]}
+              >
+                <input type="hidden" name={`line.${i}.key`} value={l.key} />
+                {counted && l.fixed && (
+                  <input type="hidden" name={`line.${i}`} value={l.quantity} />
+                )}
+                {counted && !l.fixed && (
+                  <Field
+                    name={`line.${i}`}
+                    label={WORDS.composer.quantity(l.entry.title)}
+                    hideLabel
+                    type="stepper"
+                    unit={l.unit}
+                    step={l.step}
+                    defaultValue={l.quantity}
+                    error={errors[`line.${i}`]}
+                    onChange={(q) => set(setQuantity(lines, l.key, q))}
+                  />
+                )}
+                {l.below}
+              </Box>
+            </div>
           ))}
         </div>
       )}

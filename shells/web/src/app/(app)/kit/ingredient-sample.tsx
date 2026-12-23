@@ -5,13 +5,23 @@
  * as one row of the Library's tiles under it (Q-409 (c)).
  */
 import { useState } from "react";
-import { brandTint, F, IngredientTable, ShutBox, type IngredientRow } from "@lifeos/kit";
+import {
+  brandTint,
+  F,
+  IngredientTable,
+  ShutBox,
+  useToast,
+  type IngredientRow,
+} from "@lifeos/kit";
 
 const saved = async () => null;
 
 export function IngredientSample() {
   const [oats, setOats] = useState(60);
   const [k, setK] = useState(1.5);
+  // a line slid to the left (or Del on it) goes, «Annulla» (or Ctrl+Z) puts it back
+  const [out, setOut] = useState<readonly string[]>([]);
+  const { say, toast } = useToast();
   const rows: IngredientRow[] = [
     {
       key: "held",
@@ -89,20 +99,26 @@ export function IngredientSample() {
     },
   ];
   return (
-    <IngredientTable
-      rows={rows}
-      words={{
-        add: "Aggiungi un ingrediente",
-        edit: (n) => "Quanto " + n,
-        remove: "Togli",
-        open: (n) => "Apri " + n,
-      }}
-      onAdd={() => {}}
-      onSet={(key, v) => {
-        if (key === "held") setK(v);
-        if (key === "oats") setOats(v);
-      }}
-      onRemove={() => {}}
-    />
+    <>
+      <IngredientTable
+        rows={rows.filter((r) => !out.includes(r.key))}
+        words={{
+          add: "Aggiungi un ingrediente",
+          edit: (n) => "Quanto " + n,
+          remove: "Togli",
+          open: (n) => "Apri " + n,
+        }}
+        onAdd={() => {}}
+        onSet={(key, v) => {
+          if (key === "held") setK(v);
+          if (key === "oats") setOats(v);
+        }}
+        onRemove={(key) => {
+          setOut((o) => [...o, key]);
+          say("Tolto", () => setOut((o) => o.filter((x) => x !== key)));
+        }}
+      />
+      {toast}
+    </>
   );
 }

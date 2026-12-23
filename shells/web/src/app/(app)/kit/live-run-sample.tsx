@@ -199,6 +199,8 @@ export function LiveRunSample() {
   const [reps, setReps] = useState(11);
   const [kg, setKg] = useState(40);
   const [lit, setLit] = useState("b");
+  const [bar, setBar] = useState(card.serie!.lit);
+  const [held, setHeld] = useState<string | null>(null);
   return (
     <section className="k-section g2" id="dal-vivo" aria-label="La palestra dal vivo">
       <h2>La palestra dal vivo (PAT-63, round K)</h2>
@@ -220,6 +222,26 @@ export function LiveRunSample() {
         lit={lit}
         pick={setLit}
         add={{ label: "Aggiungi", onClick: none }}
+        onHold={setHeld}
+        {...(held
+          ? {
+              held: {
+                key: held,
+                label: "Cosa fare dell'esercizio",
+                shut: "chiudi",
+                onShut: () => setHeld(null),
+                verbs: [
+                  {
+                    key: "drop",
+                    label: "Togli",
+                    icon: "minus",
+                    onClick: none,
+                    danger: true,
+                  },
+                ],
+              },
+            }
+          : {})}
         chips={[
           {
             key: "a",
@@ -276,7 +298,7 @@ export function LiveRunSample() {
       />
       {/* the card (LiveCard, W-129 (23)): the same piece as the gym and a finished session's
         box on the day; once on each view */}
-      <LiveCard {...card} />
+      <LiveCard {...card} serie={{ ...card.serie!, lit: bar, onPick: setBar }} />
       <LiveCard {...card} start={1} />
       {/* a set picked in a session's box: its steppers in the card, under the bars' row, the
         bar and its steppers in the box's colour (PAT-13 «an open piece», Q-468 (U)) */}
