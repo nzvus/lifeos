@@ -21,25 +21,47 @@ export type MicroLine = {
   estimates?: Record<string, string>;
 };
 
+/** One line's micros: each one's amount, exact, and as the number it is alone. */
+type Amounts = readonly (readonly [Micro, Big, number])[];
+/**
+ * The lines read last, by the text of all their amounts come from: a food's row, its preps and the
+ * meals it is in ask the same line, on every day drawn (as `kinds.ts` `splits`; W-237 A1).
+ */
+const amounts = new Map<string, Amounts>();
+const MOST_AMOUNTS = 4_000;
+
+function lineMicros(l: MicroLine, servings: string | null): Amounts {
+  const est = l.estimates;
+  let key = `${servings ?? "1"}\n${l.quantity}\n${l.values["salt"] ?? "none"}`;
+  for (const m of MICROS) key += `\n${est?.[m] ?? "none"}`;
+  let had = amounts.get(key);
+  if (!had) {
+    const grams = new Big(l.quantity).times(new Big(servings ?? "1"));
+    const out: [Micro, Big, number][] = [];
+    const add = (m: Micro, v: Big) => out.push([m, v, v.toNumber()]);
+    for (const m of MICROS) {
+      if (m === "na") continue;
+      const per = est?.[m];
+      if (per !== undefined) add(m, hundredth(new Big(per).times(grams)));
+    }
+    const salt = l.values["salt"];
+    if (salt !== undefined)
+      add("na", hundredth(new Big(salt).times(grams)).times(SODIUM_MG_PER_G_SALT));
+    if (amounts.size >= MOST_AMOUNTS) amounts.clear();
+    amounts.set(key, (had = out));
+  }
+  return had;
+}
+
 /** Micro → the amount eaten (mg or µg, as E5's target), only those some food carried. */
 export function dayMicros(
   entries: readonly { servings: string | null; lines: readonly MicroLine[] }[],
 ): Partial<Record<Micro, number>> {
+  const lines = entries.flatMap((e) => e.lines.map((l) => lineMicros(l, e.servings)));
+  // one line alone: its amounts are the sums
+  if (lines.length === 1) return Object.fromEntries(lines[0]!.map(([m, , n]) => [m, n]));
   const sums = new Map<Micro, Big>();
-  const add = (m: Micro, v: Big) => sums.set(m, (sums.get(m) ?? new Big(0)).plus(v));
-  for (const e of entries) {
-    const times = new Big(e.servings ?? "1");
-    for (const l of e.lines) {
-      const grams = new Big(l.quantity).times(times);
-      for (const m of MICROS) {
-        if (m === "na") continue;
-        const per = l.estimates?.[m];
-        if (per !== undefined) add(m, hundredth(new Big(per).times(grams)));
-      }
-      const salt = l.values["salt"];
-      if (salt !== undefined)
-        add("na", hundredth(new Big(salt).times(grams)).times(SODIUM_MG_PER_G_SALT));
-    }
-  }
+  for (const line of lines)
+    for (const [m, v] of line) sums.set(m, sums.get(m)?.plus(v) ?? v);
   return Object.fromEntries([...sums].map(([m, v]) => [m, v.toNumber()]));
 }

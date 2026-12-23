@@ -67,6 +67,13 @@ const HARD = (o: string): [string, unknown[]][] => [
     `select e.id, v.num::text from entries e left join entry_values v on v.entry_id = e.id and v.field = $2 where e.kind = $1 order by 1, 2`,
     ["water", "ml"],
   ],
+  // … and both: an entry whose ON turns true takes the place of the null
+  [
+    `select l.id, e.id from entry_lines l left join entries e on e.id = l.entry_id and e.status = $1 where e.kind = $2 or e.id is null order by 1`,
+    ["done", "meal"],
+  ],
+  // a condition not read beside one that is
+  [`select id from entries where kind = $1 or start_at is not null order by 1`, ["nap"]],
   // or, not, between, a case
   [
     `select id from entries where (kind = $1 and day >= $2) or (kind = $3 and not (status = $4)) order by 1`,

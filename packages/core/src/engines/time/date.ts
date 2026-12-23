@@ -27,9 +27,21 @@ export function addDays(d: IsoDate, n: number): IsoDate {
   return formatDate(t);
 }
 
+/** The dates read last, each with its midnight: one drawn day asks the same few thousands of times. */
+const midnights = new Map<IsoDate, number>();
+function midnight(d: IsoDate): number {
+  let ms = midnights.get(d);
+  if (ms === undefined) {
+    ms = parseDate(d).getTime();
+    if (midnights.size >= 2_000) midnights.clear();
+    midnights.set(d, ms);
+  }
+  return ms;
+}
+
 /** Whole days from `a` to `b` (positive when `b` is later). */
 export function daysBetween(a: IsoDate, b: IsoDate): number {
-  return Math.round((parseDate(b).getTime() - parseDate(a).getTime()) / 864e5);
+  return Math.round((midnight(b) - midnight(a)) / 864e5);
 }
 
 /** ISO weekday: Monday 1 … Sunday 7. */
