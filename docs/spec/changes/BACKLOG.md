@@ -153,6 +153,11 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 
 ## Later
 
+- **W-256** *(23 Dec, fleet’s Lead, from its review; not the user’s words; joins W-233, W-185)* The band’s steps stored as one entry a day, its 24 hours in one text value, not one entry an hour. Reckoned by fleet, not counted here: 14 rows a day against 60, 5.110 a year against 21.900; the whole database holds 48.919 (`floors.json`, `/api/sync/load`), and each new device loads it all.
+  **Read as (Claude), a guess till the code is tried:** the day’s one entry is the better shape, and also puts one thing on the day’s line, not 24. Its cost: MOD-65 «by reading» and `readingOf` read inside the value; a typed day keeps its own rows. Today no migration, after the first real write one: so it is settled before #658 merges. With it: MOD-12 has no level for a value a device counted (`plan.ts` writes 1 by itself), and MOD-11 «only he edits» is not true of a device’s own row.
+  **Waits on:** the user’s answer to fleet’s review (`research_notes/P-120/ecosystem.md`).
+  **Not asked:** the master asks it with the review’s own questions, until 2027-01-06
+
 - **W-254** *(22 Dec, fleet P-125 (6), the master's yes, not the user's words; session 13)* `autopilot` step 3 cut to what fleet's `features/lead.md` does not say.
   **Waits on:** its reread of 17 Jan 2027 (the cost of a commit), which needs it as it is.
 
