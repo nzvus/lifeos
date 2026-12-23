@@ -430,7 +430,7 @@ export const nextPick = (lit: string | undefined, tapped: string): string | unde
 export function PlanBox({
   entry,
   stati: preps,
-  statiWaiting,
+  prepsWaiting,
   slots = [],
   variants,
   picked,
@@ -509,7 +509,7 @@ export function PlanBox({
    */
   stati?: ComponentProps<typeof PrepTiles> & { lit: LitFactors | null };
   /** Its preps are still read: their row waits at its own height (W-251). */
-  statiWaiting?: boolean;
+  prepsWaiting?: boolean;
 }) {
   // One state for the measures, the score and the halves (his §170, §172, §191): a measure picked
   // lights the criteria it feeds; a criterion picked lights its measures; the part touched lights
@@ -676,7 +676,7 @@ export function PlanBox({
               kind="packs"
             />
           )}
-          {preps ? <PrepTiles {...preps} /> : statiWaiting && <PrepTilesWaiting />}
+          {preps ? <PrepTiles {...preps} /> : prepsWaiting && <PrepTilesWaiting />}
           {/* zones 2 and 3 in one band: the type's bar and the score in full (his §161, §172) */}
           <div className="k-stack g2 k-bars">
             {(childOwn?.misure ?? v?.misure ?? measures) &&

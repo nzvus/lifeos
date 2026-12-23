@@ -2,7 +2,7 @@
 // writes, the room its field takes. That nothing moves is measured in the browser (`e2e/edit.ts`).
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { nameEditor, numberEditor, readTime, timeEditor } from "./value-edit";
+import { nameEditor, numberEditor, typedTime, timeEditor } from "./value-edit";
 import { roomOf, sayIn } from "./value-place";
 import { MeasureNumber } from "./MeasureNumber";
 
@@ -19,14 +19,14 @@ describe("what is typed, as a value", () => {
     expect(n.said(1250)).toBe("1.250");
   });
   it("a time: with a colon, a dot, no sign, hours alone; never a time that is not", () => {
-    expect(["8:30", "8.30", "830", "0830", "8"].map(readTime)).toEqual([
+    expect(["8:30", "8.30", "830", "0830", "8"].map(typedTime)).toEqual([
       "08:30",
       "08:30",
       "08:30",
       "08:30",
       "08:00",
     ]);
-    expect(["24:00", "12:60", "", "ora", "12345"].map(readTime)).toEqual([
+    expect(["24:00", "12:60", "", "ora", "12345"].map(typedTime)).toEqual([
       null,
       null,
       null,

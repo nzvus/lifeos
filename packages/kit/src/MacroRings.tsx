@@ -10,12 +10,12 @@
  * number where it is (`editor`, PAT-13); a hold that starts on the red arc edits that limit
  * (sugars, saturi; `limitEditor`, W-52 (1), Q-239 (a): every value edited where it is drawn).
  */
-import { useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { ICONS } from "./icons.generated";
 import { NumUnit } from "./NumUnit";
 import { F } from "./format";
 import { useWidth } from "./width";
-import { measureEditor, type MeasureEditor } from "./MeasureNumber";
+import { EditTile, measureEditor, type MeasureEditor } from "./MeasureNumber";
 import { useValueEdit } from "./value-edit";
 import type { NutrientsData } from "./nutrient-rows";
 import {
@@ -140,33 +140,15 @@ function Square({
         {num}
       </div>
     );
-  const press = edit.press(onClick);
   return (
-    <>
-      <button
-        ref={edit.host}
-        type="button"
-        {...press}
-        onPointerDown={(e: PointerEvent) => {
-          if (!edit.editing) setOnArc(!!(e.target as Element).closest?.("[data-limit]"));
-          press.onPointerDown?.(e);
-        }}
-        className={
-          className +
-          (editor || limitEditor ? " k-hold" : "") +
-          (edit.holding ? " holding" : "") +
-          (edit.editing ? " editable" : "")
-        }
-        aria-label={aria}
-        {...(pressed !== undefined ? { "aria-pressed": pressed } : {})}
-        style={style}
-        data-f={field}
-      >
-        {art}
-        {num}
-      </button>
-      {edit.field}
-    </>
+    <EditTile
+      {...{ edit, className, field, style, aria, pressed, onClick }}
+      holds={!!(editor || limitEditor)}
+      onPart={(at) => setOnArc(!!at.closest("[data-limit]"))}
+    >
+      {art}
+      {num}
+    </EditTile>
   );
 }
 

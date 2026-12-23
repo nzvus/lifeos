@@ -168,8 +168,9 @@ export type LibraryRow = {
   /** A food's brands, most used first: listed in its open box (his 20 Nov, §129). */
   products?: Product[];
   /** A food: shut, its strip per 100 g (his §236); open, `FoodView`, read then (W-10). */
-  /** `preps`: its box has their row, kept while it reads (W-251). */
-  food?: { strip: { w: number; c: string }[]; preps?: true };
+  food?: { strip: { w: number; c: string }[] };
+  /** A food whose box has a row of preps: its place is kept while the box reads (W-251). */
+  prepped?: true;
   /** He hardly uses it (MOD-20, Q-300 (a)): under «Disusati», found by its name. */
   disused?: true;
   /** One of his preferiti by use (MOD-20, Q-313 (a)): a star on its row. */

@@ -402,12 +402,10 @@ export async function readLibrary(
     return {
       ...r,
       ...(own.score ? { score: own.score } : {}),
-      food: {
-        strip: energyStrip(own.data),
-        ...(refs && by.has(r.key) && hasPreps(by.get(r.key)!)
-          ? { preps: true as const }
-          : {}),
-      },
+      food: { strip: energyStrip(own.data) },
+      ...(refs && by.has(r.key) && hasPreps(by.get(r.key)!)
+        ? { prepped: true as const }
+        : {}),
       ...(r.products
         ? {
             products: r.products.map((p) => {

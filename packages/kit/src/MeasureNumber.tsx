@@ -133,6 +133,49 @@ export function MeasureCell({
     of: second ? ".k-under .k-num" : ".k-num",
     no,
   });
+  return (
+    <EditTile
+      {...{ edit, className, field, style, aria, pressed, onClick }}
+      holds={!!editor}
+      onPart={(at) => under && setSecond(!!at.closest(".k-under"))}
+    >
+      <FitLine className="k-line g1">
+        {glyph}
+        {num}
+        {verdict}
+      </FitLine>
+      {children}
+    </EditTile>
+  );
+}
+
+/**
+ * A measure's tile: a button that picks it and, held, types one of its numbers where it is
+ * (a cell's, a ring's). `onPart` hears where the finger landed, so the part under it is typed.
+ */
+export function EditTile({
+  edit,
+  holds,
+  className,
+  field,
+  style,
+  aria,
+  pressed,
+  onClick,
+  onPart,
+  children,
+}: {
+  edit: ReturnType<typeof useValueEdit>;
+  holds: boolean;
+  className: string;
+  field?: string | undefined;
+  style?: CSSProperties | undefined;
+  aria: string;
+  pressed?: boolean | undefined;
+  onClick?: (() => void) | undefined;
+  onPart: (at: Element) => void;
+  children: ReactNode;
+}) {
   const press = edit.press(onClick);
   return (
     <>
@@ -141,13 +184,12 @@ export function MeasureCell({
         type="button"
         {...press}
         onPointerDown={(e) => {
-          if (!edit.editing && under)
-            setSecond(!!(e.target as Element).closest?.(".k-under"));
+          if (!edit.editing) onPart(e.target as Element);
           press.onPointerDown?.(e);
         }}
         className={
           className +
-          (editor ? " k-hold" : "") +
+          (holds ? " k-hold" : "") +
           (edit.holding ? " holding" : "") +
           (edit.editing ? " editable" : "")
         }
@@ -156,11 +198,6 @@ export function MeasureCell({
         style={style}
         data-f={field}
       >
-        <FitLine className="k-line g1">
-          {glyph}
-          {num}
-          {verdict}
-        </FitLine>
         {children}
       </button>
       {edit.field}

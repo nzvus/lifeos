@@ -700,7 +700,7 @@ export function FoodPlanBox({
       <PlanBox
         {...SHUT_ROW}
         {...(preps ? { stati: preps } : {})}
-        statiWaiting={!view && !!r.food.preps}
+        prepsWaiting={!view && !!r.prepped}
         {...(startOpen ? { startOpen } : {})}
         {...(onRename ? { onRename } : {})}
         // shut, the meal's strip per 100 g: the macros split by kind (his §236)

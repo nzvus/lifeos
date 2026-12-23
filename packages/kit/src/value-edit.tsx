@@ -90,7 +90,7 @@ export function nameEditor(e: {
 }
 
 /** What he types for a time: «8:30», «8.30», «830», «8» → «08:30», «08:00»; null: no time. Pure. */
-export function readTime(raw: string): string | null {
+export function typedTime(raw: string): string | null {
   const m = /^(\d{1,2})(?:[:., ]?(\d{2}))?$/.exec(raw.trim());
   if (!m || Number(m[1]) > 23 || Number(m[2] ?? 0) > 59) return null;
   return m[1]!.padStart(2, "0") + ":" + (m[2] ?? "00");
@@ -105,7 +105,7 @@ export function timeEditor(e: {
   return {
     ...nameEditor(e),
     parse: (raw) => {
-      const t = readTime(raw);
+      const t = typedTime(raw);
       return t ? { ok: t } : { refused: WORDS.form.time };
     },
     mode: "numeric",
