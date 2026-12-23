@@ -7,4 +7,6 @@ mkdir -p "$HOME/.cache"
 exec 9>>"$HOME/.cache/lifeos-heavy.lock"
 flock 9
 while [ "$(free -m | awk '/^Mem/{print $7}')" -lt 6000 ]; do sleep 10; done
-"$@" 9>&-
+# half the cores: a laptop on all of them reached 97 °C (23 Dec)
+half=$(( ($(nproc) + 1) / 2 ))
+taskset -c "0-$((half - 1))" "$@" 9>&-
