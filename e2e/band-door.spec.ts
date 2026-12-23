@@ -1,7 +1,29 @@
 // The trial `/prova-banda` (W-233; deleted with it): the file chosen once is read again by the
 // page alone, and nothing leaves the page. The picker cannot be driven: it gives a made-up file of
 // the browser's own private folder, whose handle is kept as a real one.
-import { expect, test, type Page } from "@playwright/test";
+import { chromium, expect, test as base, type Page } from "@playwright/test";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+// A profile on disk, as a phone's: in a private context Chromium 153 (CI's) dies whole when a
+// page reads a file's handle back from IndexedDB, on any page (23 Dec; Chrome 159 does not).
+const test = base.extend({
+  context: async ({ baseURL, viewport, colorScheme, userAgent, storageState }, use) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "band-door-"));
+    const context = await chromium.launchPersistentContext(dir, {
+      baseURL: baseURL!,
+      viewport,
+      colorScheme,
+      userAgent: userAgent!,
+    });
+    const signedIn = JSON.parse(fs.readFileSync(storageState as string, "utf8"));
+    await context.addCookies(signedIn.cookies);
+    await use(context);
+    await context.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  },
+});
 
 type Stub = { hours?: number; permission?: "prompt"; api?: false; bytes?: number };
 
