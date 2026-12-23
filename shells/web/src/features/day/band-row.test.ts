@@ -19,6 +19,12 @@ vi.mock("@/features/band/writes", () => ({
     return state.shown;
   },
 }));
+vi.mock("@lifeos/core/band/shown", () => ({
+  get VITALS_SHOWN() {
+    return state.shown;
+  },
+  unseen: () => false,
+}));
 beforeEach(() => void (state.shown = true));
 
 const DAY = "2026-06-11" as IsoDate;

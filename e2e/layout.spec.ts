@@ -314,6 +314,10 @@ test("conformity: Impostazioni with the smartband read (VIS-111, W-233)", async 
   const base = baseline();
   const page = await madeUp(browser, info, { userAgent: SMARTBAND.userAgent });
   await giveBand(page.context());
+  // what the row sends is not written: the account is every page's, measured as it was made
+  await page.route("**/*", (r) =>
+    r.request().headers()["next-action"] ? r.abort() : r.fallback(),
+  );
   await page.goto("/profilo");
   const row = page.locator(".k-row", {
     has: page.locator(".k-title", { hasText: /^Smartband$/ }),
@@ -322,7 +326,10 @@ test("conformity: Impostazioni with the smartband read (VIS-111, W-233)", async 
     row,
     "the Smartband row is not on /profilo: nothing of it was measured (bandUser, app/_server/band.ts)",
   ).toBeVisible();
-  await expect(row.getByText(SMARTBAND.shows), "the file was not read").toBeVisible();
+  // read, it stands shut: opened by its head
+  await expect(row.getByText(/^letto /), "the file was not read").toBeVisible();
+  await row.locator(".k-top").click();
+  await expect(row.getByText(SMARTBAND.shows), "its day is not shown").toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await still(page);
   base.judge(`${info.project.name} full /profilo smartband read`, await measured(page));

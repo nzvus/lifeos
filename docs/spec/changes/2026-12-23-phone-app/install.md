@@ -18,12 +18,17 @@ Una volta sola, circa 10 minuti, **solo con il telefono**: niente cavo, niente P
    Poi **Impostazioni** → **Automazioni** → **Esportazione automatica del database**: deve restare accesa, con
    la sua posizione. Senza, lifeos non può chiedere il file.
 
-Il passo 5 può aspettare: serve solo quando lifeos leggerà la smartband.
+6. **lifeos**, una volta sola: **Impostazioni** → riga **Smartband** → toccala → **Scegli** → cartella
+   **Syncthing** → **Band** → **Gadgetbridge.db**. La riga dice **«letto»** con l'ora, e mostra Passi, Sonno e
+   Battito a riposo. Da lì lifeos legge da solo quando lo apri, al massimo una volta all'ora.
+7. Tocca **Passi** o **Sonno** nella riga: si apre la loro riga in Oggi.
 
 ## Cosa non va ancora
 
-- **La smartband non entra ancora in lifeos.** Prima guardi la prova sulla copia e dici sì. Poi, una volta
-  sola, scegli nell'app il file `Gadgetbridge.db`.
+- **Battito, stress e ossigeno** sono salvati ma non hanno ancora una riga in Oggi: prima vedi il disegno.
+  Lo stesso per i passi ora per ora e le fasi del sonno.
+- **Quello che hai scritto tu non cambia mai.** Se hai scritto una notte e la smartband ne ha un'altra, vale la
+  tua quando le due sono diverse.
 - **La fine della pausa in palestra non suona a schermo spento.** Per la palestra usa ancora Chrome.
 - **Senza internet non si apre niente:** compare una riga con «Riprova».
 - **«Esporta»** si apre in Chrome, dove devi essere già dentro.

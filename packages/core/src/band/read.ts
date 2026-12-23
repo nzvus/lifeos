@@ -236,7 +236,7 @@ export const nightDay = (wake: Date, clock: DayClock) =>
 function nightFacts(nights: readonly BandNight[], clock: DayClock): Made[] {
   const read = nights
     .flatMap((n) => {
-      if (n.wake === null) return [];
+      if (n.wake === null || unslept(n)) return [];
       const [bed, wake] = [seconds(n.bed || n.at), seconds(n.wake)];
       return wake > bed && wake - bed <= NIGHT_MAX_H * HOUR ? [{ n, bed, wake }] : [];
     })
@@ -260,6 +260,12 @@ function nightFacts(nights: readonly BandNight[], clock: DayClock): Made[] {
     whole: n.ended === 1,
   }));
 }
+
+/**
+ * Begun, never ended, not a minute in any phase: the band looked for a sleep and found none (23
+ * Dec: 27 minutes of an afternoon). Read again once it ends or has a minute.
+ */
+const unslept = (n: BandNight) => n.ended !== 1 && !NIGHT_MINUTES.some((k) => n[k]);
 
 /** The minutes the band gave, those that can be: none is guessed. */
 const nightMinutes = (n: BandNight) =>

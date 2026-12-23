@@ -5,7 +5,7 @@ import { tilesOf } from "./BandBox";
 
 const names = { steps: "Passi", sleep: "Sonno", vitals: "Parametri vitali" };
 
-it("each thing's tile opens its row on its own day; what the band did not give has no tile", () => {
+it("each thing's tile opens its row on its own day, if it has one on screen; what the band did not give has no tile", () => {
   const last = {
     day: "2026-06-11",
     steps: { n: 1200 },
@@ -18,7 +18,8 @@ it("each thing's tile opens its row on its own day; what the band did not give h
     ["day", undefined],
     ["steps", "/oggi/2026-06-11?apri=steps"],
     ["night", "/oggi/2026-06-11?apri=sleep"],
-    ["vitals", "/oggi/2026-06-11?apri=vitals"],
+    // its row is on no screen yet (`VITALS_SHOWN`): a tile, no door
+    ["vitals", undefined],
   ]);
   expect(tilesOf({ ...last, night: null }, last.day, names, {})[1]!.key).toBe("vitals");
 });
