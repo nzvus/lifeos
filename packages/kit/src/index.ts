@@ -64,7 +64,7 @@ export { Verdict } from "./Verdict";
 export { FitLine } from "./FitLine";
 export { fitScale, FIT_FLOOR } from "./fit";
 export { PartsBand } from "./PartsBand";
-export { MacroRings, type RingEditor } from "./MacroRings";
+export { MacroRings } from "./MacroRings";
 export { EnergyBars, BarPiece } from "./EnergyBars";
 export { RingBar } from "./RingBar";
 export { DayHours, type DayHoursData, type DayLane } from "./DayHours";

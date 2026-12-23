@@ -7,11 +7,11 @@
  * itself: Enter (or leaving it) makes the new one, Esc puts the «+» back; a refusal is written
  * under the row. A tile held (his §311: «si deve poter cambiare qualsiasi tile che apporta un
  * dato», «come per i titoli», PAT-13) is a field with its name where it was: Enter or leaving
- * renames it through `onRename`, Esc puts it back; a tap still picks. Held, a tile that can go
- * has its bin beside its field, the two in one frame of its colour (Q-463 (M1), Q-461 (A); his
- * W-163 «Non si possono eliminare singole marche o singole porzioni»): a brand's name and its
- * bin; a confezione's grams typed in its place, its price as it is, its bin. The kit knows no
- * type (PAT-81): words and callbacks come from the caller.
+ * renames it through `onRename`, Esc puts it back; a tap still picks. The field lies over the name
+ * itself, no tile of the row moves (`useValueEdit`, W-251): a brand's name, a confezione's grams;
+ * its price is a tile of its own. While it is typed the row's «+» is its bin (his W-163 «Non si
+ * possono eliminare singole marche o singole porzioni»), in the same box, brought where he looks.
+ * The kit knows no type (PAT-81): words and callbacks come from the caller.
  *
  * Small, touched it opens (W-214, Q-646 (a)): a tile with `values` says its name cut short, those
  * values, its score and its strip; the one on, its whole name and `more` too. The tap is the
@@ -19,16 +19,22 @@
  * (`row-slide.ts`). `VariantChip` is the one chip: a line's brands (`ChoiceList` `row`) and a
  * session's exercises (`LiveChips`, `place`) are drawn by it too.
  */
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { useAway } from "./away";
-import { useFieldSave } from "./field-save";
 import { F } from "./format";
-import { holdDown, useHold } from "./hold";
+import { useHold } from "./hold";
 import { useNaming } from "./ListHead";
 import { Glyph } from "./Glyph";
 import { resolveGlyph, type GlyphOf } from "./glyph";
 import { ICONS } from "./icons.generated";
 import { MeasureNumber } from "./MeasureNumber";
+import { nameEditor, numberEditor, useValueEdit, type ValueEditor } from "./value-edit";
 import { useRowSlide } from "./row-slide";
 import { WORDS } from "./words";
 
@@ -82,8 +88,8 @@ export type VariantTile = VariantFace & {
   /** Its barcode (a confezione's, FD-03): the box's band shows it when this one is picked. */
   code?: string;
   /**
-   * Held, its bin stands beside its field (Q-463 (M1)): the caller deletes or archives it and
-   * says so, with its «Annulla».
+   * Held, the row's «+» is its bin while it is typed (W-251): the caller deletes or archives it
+   * and says so, with its «Annulla».
    */
   onRemove?: () => void;
   /**
@@ -120,119 +126,6 @@ export const variantTile = (x: Pick<VariantTile, TileOwn>): VariantTile => ({
   ...(x.tint ? { tint: x.tint } : {}),
   ...(x.planned ? { planned: x.planned } : {}),
 });
-
-/**
- * A held tile's field and its bin as one thing (Q-461 (A) «Cornice»): one frame in the tile's
- * colour, never narrower than the tile was (PAT-13 R1).
- */
-function Held({
-  tint,
-  was,
-  still,
-  onAway,
-  children,
-}: {
-  tint: string | undefined;
-  /** The chip's own width, px: a narrower frame would pull back a row scrolled to its end. */
-  was: number;
-  still: boolean;
-  /** A tap elsewhere shuts the frame, unless its field is being typed in (leaving it saves). */
-  onAway: () => void;
-  children: ReactNode;
-}) {
-  const box = useRef<HTMLSpanElement>(null);
-  // Only shown (Q-583 (a)): while the finger of the hold that opened it is still down, nothing in
-  // the frame can take the focus. Just before its own long press a phone puts the focus on what
-  // is under the finger — here the name's field, and the keyboard rose (his S22, fourth try, 3 of
-  // 4); or the bin, and the frame then counted as typed in.
-  const [pressed, setPressed] = useState(() => !still && holdDown());
-  useEffect(() => {
-    if (!pressed) return;
-    const lifted = () => setPressed(false);
-    document.addEventListener("pointerup", lifted, true);
-    document.addEventListener("pointercancel", lifted, true);
-    return () => {
-      document.removeEventListener("pointerup", lifted, true);
-      document.removeEventListener("pointercancel", lifted, true);
-    };
-  }, [pressed]);
-  useAway(
-    box,
-    still
-      ? undefined
-      : () => {
-          const at = document.activeElement;
-          if (!(at instanceof HTMLInputElement && box.current?.contains(at))) onAway();
-        },
-  );
-  return (
-    <span
-      ref={box}
-      className="k-held"
-      role="group"
-      inert={pressed}
-      {...(tint || was
-        ? {
-            style: {
-              ...(tint ? { "--kin": tint } : {}),
-              ...(was ? { "--was": was + "px" } : {}),
-            } as CSSProperties,
-          }
-        : {})}
-    >
-      {children}
-    </span>
-  );
-}
-
-/** The bin of a held tile: the field keeps the focus under the finger (leaving it would save). */
-function Bin({ label, onRemove }: { label: string; onRemove: () => void }) {
-  return (
-    <button
-      type="button"
-      className="k-chip k-hchip k-binkey"
-      aria-label={WORDS.verbs.delete + " " + label}
-      onMouseDown={(e) => e.preventDefault()}
-      onClick={onRemove}
-    >
-      <Glyph of={{ ui: "delete" }} decorative />
-    </button>
-  );
-}
-
-/** A held tile's own number typed where its name was (a confezione's grams). */
-function SizeField({
-  size,
-  close,
-}: {
-  size: NonNullable<VariantTile["size"]>;
-  close: () => void;
-}) {
-  const opened = F.input(size.value, 0);
-  const field = useFieldSave({
-    value: size.value,
-    opened,
-    parse: (raw) => {
-      const n = Number(raw.trim().replace(",", "."));
-      return Number.isFinite(n) && n > 0 ? { ok: n } : { refused: WORDS.form.number };
-    },
-    save: size.save,
-    close,
-  });
-  return (
-    <input
-      className="k-kinnew k-variantname"
-      type="text"
-      inputMode="decimal"
-      defaultValue={opened}
-      aria-label={size.label}
-      onFocus={(e) => e.currentTarget.select()}
-      {...field}
-      // its frame holds its price and its bin too: nothing takes the focus (Q-583 (a))
-      autoFocus={false}
-    />
-  );
-}
 
 /** Whether a tile opens when it is the one on: it has something to show small or open. */
 const opens = (v: VariantTile) =>
@@ -299,7 +192,27 @@ function Face({
   );
 }
 
-/** One variant's tile: a tap picks it, a hold renames it (`HoldHead`'s way, his §241 (e)). */
+/** What a held tile types where its name is: a confezione's grams, a name, a number of its own. */
+function heldEditor(v: VariantTile, renameLabel: string | undefined) {
+  if (v.size)
+    return numberEditor({
+      value: v.size.value,
+      aria: v.size.label,
+      save: v.size.save,
+      digits: 0,
+      above: true,
+    });
+  if (v.edit && !v.edit.own)
+    return numberEditor({ ...v.edit, aria: v.edit.label + ": " + WORDS.verbs.edit });
+  return v.onRename
+    ? nameEditor({ value: v.label, aria: renameLabel ?? v.label, save: v.onRename })
+    : null;
+}
+
+/**
+ * One variant's tile: a tap picks it, a hold types over its name (`HoldHead`'s way, his §241 (e)).
+ * `onHeld` tells the row it is being typed, so its «+» is this tile's bin.
+ */
 export function VariantChip({
   v,
   on,
@@ -307,6 +220,7 @@ export function VariantChip({
   renameLabel,
   lone = false,
   place,
+  onHeld,
 }: {
   v: VariantTile;
   on: boolean;
@@ -316,91 +230,44 @@ export function VariantChip({
   lone?: boolean;
   /** A place with its own chip's shape and hold (a live session's row): its class, its handlers. */
   place?: { className: string; handlers: object };
+  onHeld?: (held: boolean) => void;
 }) {
   const still = !!v.held;
-  const [editing, setEditing] = useState(still);
-  // a tile with its number's own tile is held for its size or its bin; the others for any of theirs
-  const holds = v.edit?.own ? v.size || v.onRemove : v.onRename || v.edit || v.onRemove;
-  const chip = useRef<HTMLButtonElement>(null);
-  const [was, setWas] = useState(0);
-  const { holding, handlers } = useHold(
-    holds
-      ? () => {
-          setWas(chip.current?.offsetWidth ?? 0);
-          setEditing(true);
-        }
-      : undefined,
-  );
-  const tint = v.tint ? { style: { "--kin": v.tint } as CSSProperties } : {};
-  // its price tapped while it is held: the frame shuts and the price's own field opens
-  const [pricing, setPricing] = useState(false);
-  const bin = v.onRemove && (
-    <Bin
-      label={v.label}
-      onRemove={() => {
-        setEditing(false);
-        v.onRemove!();
-      }}
-    />
-  );
-  const field = useFieldSave({
-    value: v.label,
-    // an empty name puts the old one back
-    parse: (raw) => ({ ok: raw.trim() || v.label }),
-    save: v.onRename ?? (() => Promise.resolve(null)),
-    close: () => setEditing(false),
+  // a tile that can only go is held for its bin: nothing of it is typed
+  const editor: ValueEditor<string> | ValueEditor<number> | null = place
+    ? null
+    : heldEditor(v, renameLabel);
+  const edit = useValueEdit(editor as ValueEditor<string | number> | null, {
+    of: v.edit && !v.edit.own ? ".k-kinmeta" : ".k-kinname",
+    open: still,
+    still,
+    onOpen: () => onHeld?.(true),
+    onDone: () => onHeld?.(false),
   });
-  if (v.edit?.own && editing)
-    return (
-      <Held tint={v.tint} was={was} still={still} onAway={() => setEditing(false)}>
-        {v.size ? (
-          <SizeField size={v.size} close={() => setEditing(false)} />
-        ) : (
-          <button
-            type="button"
-            className="k-chip k-hchip k-kin k-variant paired"
-            onClick={() => setEditing(false)}
-          >
-            <span className="k-kinname">{v.label}</span>
-          </button>
-        )}
-        <button
-          type="button"
-          className={"k-chip k-hchip k-kin k-variantprice k-editable" + (on ? " on" : "")}
-          aria-label={v.edit.label}
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => {
-            setEditing(false);
-            setPricing(true);
-          }}
-        >
-          {v.meta ?? v.edit.own.none}
-        </button>
-        {bin}
-      </Held>
-    );
+  // nothing of it typed (a pack with no grams): the hold is for its bin alone
+  const binOnly = !editor && !place && !!v.onRemove;
+  const toBin = useHold(binOnly ? () => onHeld?.(true) : undefined);
+  const holds = !!editor || binOnly;
+  const tint = v.tint ? { style: { "--kin": v.tint } as CSSProperties } : {};
+  const held =
+    (holds ? " k-hold" : "") + (edit.holding || toBin.holding ? " holding" : "");
   if (v.edit?.own)
     return (
       <>
         <button
-          ref={chip}
+          ref={edit.host}
           type="button"
-          className={
-            "k-chip k-hchip k-kin k-variant paired" +
-            (on ? " on" : "") +
-            (holds ? " k-hold" : "") +
-            (holding ? " holding" : "")
-          }
+          className={"k-chip k-hchip k-kin k-variant paired" + (on ? " on" : "") + held}
           aria-pressed={on}
-          onClick={onPick}
           {...tint}
-          {...handlers}
+          {...toBin.handlers}
+          {...edit.press(onPick)}
         >
           <span className="k-kinname">{v.label}</span>
         </button>
         <span
           className={"k-chip k-hchip k-kin k-variantprice k-editable" + (on ? " on" : "")}
-          {...(v.tint ? { style: { "--kin": v.tint } as CSSProperties } : {})}
+          {...tint}
         >
           <MeasureNumber
             value={v.edit.value}
@@ -409,46 +276,11 @@ export function VariantChip({
             {...(v.edit.digits !== undefined ? { digits: v.edit.digits } : {})}
             shown={v.meta ?? v.edit.own.none}
             tap
-            {...(pricing ? { open: true, onDone: () => setPricing(false) } : {})}
           />
         </span>
+        {edit.field}
       </>
     );
-  if (editing && v.edit)
-    return (
-      <MeasureNumber {...v.edit} shown={null} open onDone={() => setEditing(false)} />
-    );
-  if (editing) {
-    const name = v.onRename ? (
-      <input
-        className="k-kinnew k-variantname"
-        type="text"
-        defaultValue={v.label}
-        aria-label={renameLabel ?? v.label}
-        {...(was && !bin ? { style: { "--was": was + "px" } as CSSProperties } : {})}
-        onFocus={(e) => e.currentTarget.select()}
-        {...field}
-        // alone it is typed at once; with its bin beside it, only shown (Q-583 (a))
-        autoFocus={!still && !bin}
-      />
-    ) : (
-      <button
-        type="button"
-        className="k-chip k-hchip k-kin k-variant"
-        onClick={() => setEditing(false)}
-      >
-        <span className="k-kinname">{v.label}</span>
-      </button>
-    );
-    return bin ? (
-      <Held tint={v.tint} was={was} still={still} onAway={() => setEditing(false)}>
-        {name}
-        {bin}
-      </Held>
-    ) : (
-      name
-    );
-  }
   // the name its symbol stands for stays the button's own
   const named = lone && v.symbol && !on ? { "aria-label": v.label } : {};
   if (place)
@@ -465,26 +297,55 @@ export function VariantChip({
       </button>
     );
   return (
-    <button
-      ref={chip}
-      type="button"
-      className={
-        "k-chip k-hchip k-kin k-variant" +
-        (opens(v) ? " opens" : "") +
-        (on ? " on" : "") +
-        (v.planned ? " planned" : "") +
-        (holds ? " k-hold" : "") +
-        (holding ? " holding" : "")
-      }
-      aria-pressed={on}
-      {...named}
-      onClick={onPick}
-      {...(v.tint ? { style: { "--kin": v.tint } as CSSProperties } : {})}
-      {...handlers}
-    >
-      <Face v={v} on={on} lone={lone} />
-    </button>
+    <>
+      <button
+        ref={edit.host}
+        type="button"
+        className={
+          "k-chip k-hchip k-kin k-variant" +
+          (opens(v) ? " opens" : "") +
+          (on ? " on" : "") +
+          (v.planned ? " planned" : "") +
+          held
+        }
+        aria-pressed={on}
+        {...named}
+        {...tint}
+        {...toBin.handlers}
+        {...edit.press(onPick)}
+      >
+        <Face v={v} on={on} lone={lone} />
+      </button>
+      {edit.field}
+    </>
   );
+}
+
+/** The least a bin is drawn, its icon and a finger's edge. */
+const BIN_PX = 34;
+
+/**
+ * The bin brought in sight in a row scrolled sideways: beside the tile being typed, on the side
+ * with more room, as narrow as that room; where the tile fills the row, over its far end (what
+ * stood there is not seen while it is typed). Only a drawing: its place in the row stays, so no
+ * tile moves.
+ */
+function showBin(row: HTMLElement, bin: HTMLElement) {
+  const r = row.getBoundingClientRect();
+  const b = bin.getBoundingClientRect();
+  const t = row.querySelector("[data-under]")?.closest(".k-variant");
+  const tile = t?.getBoundingClientRect();
+  if (b.left >= r.left - 1 || !tile) return;
+  const before = tile.left - r.left - 4;
+  const after = r.right - tile.right - 4;
+  const w = Math.min(b.width, Math.max(BIN_PX, before, after));
+  const x = before >= Math.min(b.width, after) && before >= BIN_PX ? r.left : r.right - w;
+  bin.style.transform = `translateX(${x - b.left}px)`;
+  if (w >= b.width) return;
+  bin.style.clipPath = `inset(0 ${b.width - w}px 0 0 round var(--r-control))`;
+  bin.style.width = b.width + "px";
+  bin.style.justifyContent = "flex-start";
+  bin.style.paddingLeft = (w - 16) / 2 + "px";
 }
 
 export function VariantRow({
@@ -512,6 +373,22 @@ export function VariantRow({
   const slide = useRowSlide(row, on, !items.some(opens));
   const lone = loneSymbols(items);
   const { naming, setNaming, busy, error, setError, make: save } = useNaming(onAdd);
+  // the tile being typed: the row's «+» is its bin meanwhile, in the same box
+  const [held, setHeld] = useState(() => items.find((v) => v.held)?.key);
+  const going = items.find((v) => v.key === held && v.onRemove);
+  // held for its bin alone, a tap anywhere else puts the «+» back
+  useAway(
+    row,
+    going && !heldEditor(going, words.rename) ? () => setHeld(undefined) : undefined,
+  );
+  const first = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const r = row.current;
+    const b = first.current;
+    if (!r || !b || !going) return;
+    showBin(r, b);
+    return () => b.removeAttribute("style");
+  }, [!!going]);
   return (
     <div className="k-stack g1 k-kinrows">
       <div
@@ -538,6 +415,26 @@ export function VariantRow({
               }}
               onBlur={(e) => void save(e.currentTarget.value)}
             />
+          ) : going ? (
+            <button
+              ref={first}
+              type="button"
+              className="k-chip k-hchip k-kinadd k-binkey"
+              aria-label={WORDS.verbs.delete + " " + going.label}
+              // the field keeps the focus under the finger: leaving it would save
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                setHeld(undefined);
+                going.onRemove!();
+              }}
+            >
+              <Glyph of={{ ui: "delete" }} decorative />
+              {/* the «+»'s own width kept */}
+              <Glyph
+                of={kind === "meals" ? { kind: "meal", fam: "food" } : { ui: kind }}
+                decorative
+              />
+            </button>
           ) : (
             <button
               type="button"
@@ -559,8 +456,12 @@ export function VariantRow({
             v={v}
             on={v.key === on}
             lone={lone.has(v.key)}
-            onPick={() => onPick(v.key)}
+            onPick={() => {
+              setHeld(undefined);
+              onPick(v.key);
+            }}
             renameLabel={words.rename ?? words.name}
+            onHeld={(h) => setHeld((k) => (h ? v.key : k === v.key ? undefined : k))}
           />
         ))}
       </div>

@@ -16,6 +16,7 @@
  * Library's brands (W-214, Q-646 (a)): small, each its `face`; the one picked is the open one.
  */
 import { useAway } from "./away";
+import { useChosen } from "./chosen";
 import { useRef, useState } from "react";
 import { RowScore } from "./Box";
 import { collect, type Way } from "./collection";
@@ -79,10 +80,11 @@ export function choiceRows<O extends ChoiceOption>(
 
 export function ChoiceList({
   label,
-  value,
+  value: given,
   options,
   none,
   save,
+  onPick,
   onShut,
   sorts = [],
   stati: preps,
@@ -98,6 +100,8 @@ export function ChoiceList({
   sorts?: readonly ChoiceSort[];
   /** A pick: a refusal to show, null when saved. */
   save: (value: string) => Promise<string | null>;
+  /** Told at the tap what is picked, and what is put back when it is refused. */
+  onPick?: (value: string) => void;
   /** Shut: after a pick, on Esc, on a tap outside. */
   onShut: () => void;
   /** The line's preps, a row under the tiles (change 2026-12-04-stato §3b). */
@@ -106,8 +110,9 @@ export function ChoiceList({
   row?: boolean;
 }) {
   const [query, setQuery] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  // the pick shows at once, the caller's value corrects it (W-251)
+  const chosen = useChosen();
+  const value = chosen.now("", given);
   const first = sorts[0];
   const [by, setBy] = useState(
     first ? { sort: first.key, way: first.way ?? ("down" as Way) } : undefined,
@@ -118,15 +123,17 @@ export function ChoiceList({
   const slide = useRowSlide(line, value, !(row && options.some((o) => o.face)));
   // a tap outside shuts it unchanged
   useAway(box, row ? undefined : onShut);
-  const pick = async (v: string) => {
-    if (busy) return;
+  const pick = (v: string) => {
     // a line's row stays open after a pick, to try another (Q-411); its line's name shuts it
     if (v === value) return row ? undefined : onShut();
-    setBusy(true);
-    const refused = await save(v);
-    setBusy(false);
-    setError(refused);
-    if (!refused && !row) onShut();
+    onPick?.(v);
+    chosen.pick("", given, v, (to) =>
+      save(to).then((why) => {
+        if (why) onPick?.(given);
+        return why;
+      }),
+    );
+    if (!row) onShut();
   };
   const rows = choiceRows(options, query, none, by);
   const tiles = rows.map((o) => {
@@ -142,7 +149,7 @@ export function ChoiceList({
             ...(o.face ?? (o.sub ? { meta: o.sub } : {})),
           }}
           on={on}
-          onPick={() => void pick(o.value)}
+          onPick={() => pick(o.value)}
         />
       );
       if (row) return chip;
@@ -160,8 +167,7 @@ export function ChoiceList({
         type="button"
         className={"k-chip k-hchip k-choiceopt" + (on ? " on" : "")}
         aria-pressed={on}
-        disabled={busy}
-        onClick={() => void pick(o.value)}
+        onClick={() => pick(o.value)}
       >
         {o.label}
         {o.sub && <span className="k-choicesub">{o.sub}</span>}
@@ -232,11 +238,7 @@ export function ChoiceList({
         </List>
       )}
       {preps && <PrepTiles {...preps} />}
-      {error && (
-        <p className="k-kinerr" role="alert">
-          {error}
-        </p>
-      )}
+      {chosen.toast}
     </div>
   );
 }

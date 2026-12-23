@@ -98,6 +98,7 @@ export function EntryRow({
   brands = {},
   onBrand,
   serie: set,
+  onRefused,
   onSetFail: onSetFail,
 }: {
   /** `l0`: a meal's thin macro bars (the boards' L0); `details`: what the open box shows. */
@@ -151,19 +152,24 @@ export function EntryRow({
    * Its time changed from the rail (his §244): a tap on the rail's time opens the clock under the
    * entry; «HH:MM», or null for none; saved by the day.
    */
-  onTime?: (time: string | null) => void;
+  onTime?: (time: string | null) => Promise<string | null>;
   /**
    * One end of its span changed on its open box (a sleep's bed or wake, Q-387 (a)): a tap on
    * that time opens the rail's clock under the entry; «HH:MM», saved by the day.
    */
-  onEnd?: (end: "start" | "end", time: string) => void;
+  onEnd?: (end: "start" | "end", time: string) => Promise<string | null>;
   /** His hours for the time its clock opens on, read then (Q-493 C3): 24 shares, or none. */
   onBand?: (which: ClockFor) => Promise<number[] | null>;
   /**
    * An ingredient's amount typed in the open box (his §261, as in the Library): its line, its name,
    * the line's new quantity (the typed amount ÷ porzioni) and the amount as shown; saved by the day.
    */
-  onLine?: (lineId: string, name: string, quantity: number, shown: string) => void;
+  onLine?: (
+    lineId: string,
+    name: string,
+    quantity: number,
+    shown: string,
+  ) => Promise<string | null>;
   /** A stored number changed on its tile (his §311): answers a refusal, or null. */
   onField?: (field: string, label: string, value: number) => Promise<string | null>;
   /** A yes/no or a choice changed on its tile (Q-51 (a), Q-386 (a)): a refusal, or null. */
@@ -194,6 +200,8 @@ export function EntryRow({
   /** A done set's numbers changed on its cube (W-129 (23)), and the words of a refusal. */
   serie?: SetActions;
   onSetFail?: (error: string) => void;
+  /** Says a refusal its own piece cannot (the clock is shut by then). */
+  onRefused?: (why: string) => void;
 }) {
   // a finished session drawn as the gym draws it, its set changed in place (W-129 (23))
   const ground = useSessionGround({
@@ -253,6 +261,7 @@ export function EntryRow({
     entry.time ?? null,
     !!onEnd,
     onBand,
+    onEnd,
   );
   // the rail, the same on both boxes: its mode, and a tap on its time opens the clock (VIS-60)
   // a planned's one key, on its rail and on a slide to the right (PAT-15)
@@ -263,7 +272,7 @@ export function EntryRow({
     mode,
     ...(startOpen ? { startOpen } : {}),
     ...(onRail ? { onRail } : {}),
-    ...(onTime && rail ? { onTime: () => toggle("time") } : {}),
+    ...(onTime && rail ? { onTime: () => toggle("time"), onTimeSave: onTime } : {}),
     ...(rkey && rail ? { railKey: rkey } : {}),
   };
   // Shown at once, the server's value when it comes back (optimistic, UI-59).
@@ -429,6 +438,8 @@ export function EntryRow({
           },
         ]),
   ];
+  const told = (saved: Promise<string | null>) =>
+    void saved.then((why) => why && onRefused?.(why));
   const [open, setOpen] = useState(false);
   // an entry just added starts open: the page scrolls until its last row, the amount, is 8 px
   // above the dock (his W-119, Q-382 (a)); already in sight, nothing moves. Drawn first as the
@@ -618,7 +629,7 @@ export function EntryRow({
                         onSet={(key, total) => {
                           const l = entry.details?.lines.find((x) => x.edit?.id === key);
                           if (!l?.edit || !onLine || !(total > 0)) return;
-                          onLine(
+                          return onLine(
                             l.edit.id,
                             l.label,
                             +(total / l.edit.servings).toFixed(2),
@@ -743,15 +754,14 @@ export function EntryRow({
             onSave={(t) => {
               setClock(null);
               if (t === clockAt) return;
-              if (clockOf === "time") onTime!(t);
-              else onEnd!(clockOf, t);
+              told(clockOf === "time" ? onTime!(t) : onEnd!(clockOf, t));
             }}
             // a span's end must stay: no «Senza orario» there
             {...(clockOf === "time"
               ? {
                   onClear: () => {
                     setClock(null);
-                    if (entry.time) onTime!(null);
+                    if (entry.time) told(onTime!(null));
                   },
                 }
               : {})}

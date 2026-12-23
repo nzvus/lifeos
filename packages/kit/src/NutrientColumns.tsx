@@ -68,6 +68,7 @@ function Name({ r }: { r: ColumnRow }) {
             shown={r.origin}
             label={r.originEdit.label}
             save={r.originEdit.save}
+            tap
           />
         </span>
       ) : (
@@ -132,7 +133,7 @@ function SideColumns({ side, rows }: { side: string; rows: ColumnRow[] }) {
           {rows.map((r) =>
             r.edit ? (
               <span key={r.key} className="k-num b3">
-                <MeasureNumber {...r.edit} shown={r.v} />
+                <MeasureNumber {...r.edit} shown={r.v} tap />
               </span>
             ) : (
               <span key={r.key} className="k-num b3">

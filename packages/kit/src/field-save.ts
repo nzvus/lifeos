@@ -1,7 +1,8 @@
 /**
- * A field typed in place (PAT-13): Enter or leaving saves through `save`, which answers a refusal
- * (kept in the field, marked) or null; Esc puts it back; the same value, or the text it opened with, just shuts. One for a
- * measure's number (`MeasureNumber`) and a box's title (`HoldHead`, his §241 (e)).
+ * What a field typed in place does with its keys and its focus (PAT-13): Enter or leaving saves,
+ * Esc puts it back; the same value, or the text it opened with, just shuts. It never waits: the
+ * field shuts and the new value shows at once, a refusal puts the old one back (W-251). One for
+ * every value (`useValueEdit`) and an entry's note.
  */
 import { useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
 import { holdOf } from "./hold";
@@ -27,6 +28,7 @@ export function useFieldSave<T>({
   value,
   parse,
   save,
+  refuse,
   close,
   opened,
 }: {
@@ -35,37 +37,38 @@ export function useFieldSave<T>({
   opened?: string;
   /** The typed text as a value, or a refusal in words. */
   parse: (raw: string) => { ok: T } | { refused: string };
-  save: (value: T) => Promise<string | null>;
+  /** Shuts the field and saves; the new value shows at once (`useValueEdit`). */
+  save: (value: T) => void;
+  /** What is typed is no value: shuts the field, the old one back, and says why. */
+  refuse: (why: string) => void;
   close: () => void;
 }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   /** The hold that opened it (0: none, it was tapped open or drawn open). */
   const [mine] = useState(holdOf);
   const back = useRef(0);
-  const shut = () => {
-    setError(null);
-    close();
+  // Enter shuts the field, and a field taken off the page may still tell it lost the focus
+  const over = useRef(false);
+  const end = (act: () => void) => {
+    if (over.current) return;
+    over.current = true;
+    act();
   };
-  const commit = async (raw: string) => {
-    if (busy) return;
-    const p = fieldCommit(raw, value, parse, opened);
-    if ("refused" in p) return setError(p.refused);
-    if ("same" in p) return shut();
-    setBusy(true);
-    const refused = await save(p.save);
-    setBusy(false);
-    setError(refused);
-    if (!refused) close();
-  };
+  const commit = (raw: string) =>
+    end(() => {
+      const p = fieldCommit(raw, value, parse, opened);
+      if ("refused" in p) refuse(p.refused);
+      else if ("same" in p) close();
+      else save(p.save);
+    });
   return {
-    "aria-invalid": !!error,
-    ...(error ? { title: error } : {}),
-    disabled: busy,
-    autoFocus: true,
     onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => {
-      if (e.key === "Enter") void commit(e.currentTarget.value);
-      if (e.key === "Escape") shut();
+      if (e.key === "Enter") {
+        e.preventDefault();
+        commit(e.currentTarget.value);
+      }
+      if (e.key === "Escape") end(close);
+      // its keys are its own: never the entry's «Canc» or the row's Esc around it
+      e.stopPropagation();
     },
     onBlur: (e: FocusEvent<HTMLInputElement>) => {
       // the hold that opened it still has its finger down: the focus was taken, not left (`hold.ts`)
@@ -73,10 +76,12 @@ export function useFieldSave<T>({
       if (mine && holdOf() === mine) {
         const el = e.currentTarget;
         cancelAnimationFrame(back.current);
-        back.current = requestAnimationFrame(() => el.isConnected && el.focus());
+        back.current = requestAnimationFrame(
+          () => el.isConnected && el.focus({ preventScroll: true }),
+        );
         return;
       }
-      void commit(e.currentTarget.value);
+      commit(e.currentTarget.value);
     },
   };
 }

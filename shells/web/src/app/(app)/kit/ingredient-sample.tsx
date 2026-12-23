@@ -98,7 +98,10 @@ export function IngredientSample() {
         open: (n) => "Apri " + n,
       }}
       onAdd={() => {}}
-      onSet={(key, v) => (key === "held" ? setK(v) : key === "oats" && setOats(v))}
+      onSet={(key, v) => {
+        if (key === "held") setK(v);
+        if (key === "oats") setOats(v);
+      }}
       onRemove={() => {}}
     />
   );

@@ -149,12 +149,21 @@ export const WORDS = {
   form: {
     required: "Serve un valore",
     number: "Scrivi un numero",
+    time: "Scrivi un’ora, come 8:30",
     whole: "Scrivi un numero intero",
     date: "Scegli un giorno",
     between: (min: string, max: string) => `Scrivi un valore tra ${min} e ${max}`,
     yes: "Sì",
     no: "No",
+    failed: "Non è stato salvato. Riprova.",
   },
+  /** Held where a value is worked out, not kept (W-251). */
+  micros: {
+    sum: "Una somma: si cambia nel cibo",
+    prep: "Con una preparazione: spegnila per cambiarlo",
+  },
+  /** The same for a macro of a meal or a day. */
+  summed: "È la somma dei cibi: si cambia nel cibo",
   confidence: {
     typed: "scritto da te",
     weighed: "pesato",

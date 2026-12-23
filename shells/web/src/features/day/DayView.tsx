@@ -216,7 +216,8 @@ export function DayView({
     say({ text: arrived.text, ...back(arrived.undo ?? null) });
     window.history.replaceState(null, "", window.location.pathname);
   }, []);
-  const failed = () => say({ text: "Non è stato salvato. Riprova." });
+  const FAILED = "Non è stato salvato. Riprova.";
+  const failed = () => say({ text: FAILED });
   /** The toast's «Annulla» for a write's token (PAT-21, Q-544 (a)); `then` once put back. */
   const back = (token: string | null, then?: () => void) =>
     token
@@ -308,15 +309,12 @@ export function DayView({
     name: string,
     quantity: number,
     shown: string,
-  ) => {
-    if (!actions.setLineQuantity) return;
-    try {
-      const done = await actions.setLineQuantity(r.id, lineId, quantity);
-      if (done === null) return failed();
-      say({ text: "«" + name + "» " + shown, ...back(done.undo) });
-    } catch {
-      failed();
-    }
+  ): Promise<string | null> => {
+    if (!actions.setLineQuantity) return null;
+    const done = await actions.setLineQuantity(r.id, lineId, quantity).catch(() => null);
+    if (done === null) return FAILED;
+    say({ text: "«" + name + "» " + shown, ...back(done.undo) });
+    return null;
   };
   // A line on another brand and pack (Q-238 (a)): saved, «Annulla» puts back the line it was.
   const rebrand = async (
@@ -353,6 +351,7 @@ export function DayView({
   const lineEdits = (r: Row & { minute?: number }) => ({
     ...(actions.toLibrary ? { onToLibrary: () => shelve(r) } : {}),
     cibi: foods,
+    onRefused: (why: string) => say({ text: why }),
     // its foods ranked for its own time, an untimed entry for now
     ...(r.minute !== undefined ? { rankAt: r.minute % 1440 } : {}),
     ...(actions.addLine && actions.removeLine
@@ -446,41 +445,29 @@ export function DayView({
     }
   };
   // An entry's time from its open box (his §241 (j)): saved, then «Annulla» puts the old one back.
-  const retime = async (r: Row, time: string | null) => {
-    if (!actions.setTime) return;
-    const minute = (t: string | null) =>
-      t === null ? null : Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
-    try {
-      const done = await actions.setTime(r.id, minute(time));
-      if (done === null) return failed();
-      say({
-        text: "«" + r.title + "» " + (time ? "alle " + time : "senza orario"),
-        ...back(done.undo),
-      });
-    } catch {
-      failed();
-    }
+  const minuteOf = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  const retime = async (r: Row, time: string | null): Promise<string | null> => {
+    const done = await actions
+      .setTime?.(r.id, time === null ? null : minuteOf(time))
+      .catch(() => null);
+    if (!done) return FAILED;
+    say({
+      text: "«" + r.title + "» " + (time ? "alle " + time : "senza orario"),
+      ...back(done.undo),
+    });
+    return null;
   };
   // One end of a span from its open box (Q-387 (a)): saved, «Annulla» puts the old one back.
-  const reend = async (r: Row, end: "start" | "end", time: string) => {
-    if (!actions.setEnd) return;
-    const minute = Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
-    try {
-      const done = await actions.setEnd(r.id, end, minute);
-      if (done === null) return failed();
-      say({
-        text:
-          "«" +
-          r.title +
-          "» " +
-          (end === "start" ? "a letto" : "sveglia") +
-          " alle " +
-          time,
-        ...back(done.undo),
-      });
-    } catch {
-      failed();
-    }
+  const reend = async (
+    r: Row,
+    end: "start" | "end",
+    time: string,
+  ): Promise<string | null> => {
+    const done = await actions.setEnd?.(r.id, end, minuteOf(time)).catch(() => null);
+    if (!done) return FAILED;
+    const word = end === "start" ? "a letto" : "sveglia";
+    say({ text: "«" + r.title + "» " + word + " alle " + time, ...back(done.undo) });
+    return null;
   };
   // Every planned row of the day, filtered or not: the action says how many.
   const plannedIds = [...rows, ...untimed]
