@@ -51,10 +51,11 @@ export type PrepOption = {
   /**
    * Held, the row turns into these chips, in place (how a food is bought, on its lock: his W-165
    * «tenendo premuto», W-166 «i chip con le icone»): a tap sets one on or off, more can be on.
+   * No text under them: it pushed the rest of the box by 52 px (PAT-13 «nothing moves», W-251);
+   * the tile's own «cos'è» says how it is changed.
    */
   chips?: {
     title: string;
-    what: string;
     options: readonly { key: string; label: string; drawing: string; on: boolean }[];
     toggle: (key: string) => void;
   };
@@ -100,32 +101,29 @@ export function PrepTiles({
   const chosen = options.find((o) => o.key === choosing)?.chips;
   if (chosen)
     return (
-      <>
-        <div className="k-hrow k-statorow" role="group" aria-label={chosen.title}>
-          {chosen.options.map((c) => (
-            <PrepTile
-              key={c.key}
-              o={{
-                key: c.key,
-                label: c.label,
-                group: "start",
-                drawing: c.drawing,
-                touches: c.on ? [{ key: "all", family: "all", kept: 100 }] : [],
-                locked: c.on,
-              }}
-              on={c.on}
-              open={false}
-              worst={c.on ? { key: "all", family: "all", kept: 100 } : null}
-              onHold={() => setChoosing(null)}
-              onClick={() => {
-                chosen.toggle(c.key);
-                setChoosing(null);
-              }}
-            />
-          ))}
-        </div>
-        <InfoTile title={chosen.title} text={chosen.what} />
-      </>
+      <div className="k-hrow k-statorow" role="group" aria-label={chosen.title}>
+        {chosen.options.map((c) => (
+          <PrepTile
+            key={c.key}
+            o={{
+              key: c.key,
+              label: c.label,
+              group: "start",
+              drawing: c.drawing,
+              touches: c.on ? [{ key: "all", family: "all", kept: 100 }] : [],
+              locked: c.on,
+            }}
+            on={c.on}
+            open={false}
+            worst={c.on ? { key: "all", family: "all", kept: 100 } : null}
+            onHold={() => setChoosing(null)}
+            onClick={() => {
+              chosen.toggle(c.key);
+              setChoosing(null);
+            }}
+          />
+        ))}
+      </div>
     );
   // the names of more than three do not fit a phone's row (320: six tiles in 226 px)
   const squares = options.length > 3;
