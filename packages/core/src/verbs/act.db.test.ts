@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
@@ -227,14 +227,29 @@ describe("act through the door, «Annulla» = revert (PAT-24, PAT-21, Q-544 (a))
 
   async function poolOf(o: Owner) {
     const mine = eq(s.catalogItems.userId, o.id);
-    const items = await db.select().from(s.catalogItems).where(mine);
-    const entries = await db.select().from(s.entries).where(eq(s.entries.userId, o.id));
-    const kinds = await db.select().from(s.kinds).where(eq(s.kinds.userId, o.id));
+    // each in a fixed order, so a seed picks the same rows on every run (`test-catalog.ts`)
+    const byAge = [asc(s.catalogItems.createdAt), asc(s.catalogItems.name)];
+    const items = await db
+      .select()
+      .from(s.catalogItems)
+      .where(mine)
+      .orderBy(...byAge);
+    const entries = await db
+      .select()
+      .from(s.entries)
+      .where(eq(s.entries.userId, o.id))
+      .orderBy(asc(s.entries.createdAt), asc(s.entries.kind));
+    const kinds = await db
+      .select()
+      .from(s.kinds)
+      .where(eq(s.kinds.userId, o.id))
+      .orderBy(asc(s.kinds.createdAt), asc(s.kinds.key));
     const held = await db
       .select({ id: s.catalogParts.partItemId })
       .from(s.catalogParts)
       .innerJoin(s.catalogItems, eq(s.catalogItems.id, s.catalogParts.partItemId))
-      .where(and(mine, eq(s.catalogItems.catalog, "recipe")));
+      .where(and(mine, eq(s.catalogItems.catalog, "recipe")))
+      .orderBy(...byAge);
     return {
       items: items.map(({ id, catalog }) => ({ id, catalog })),
       entries: entries.map(({ id, kind }) => ({ id, kind })),

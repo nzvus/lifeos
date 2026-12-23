@@ -9,7 +9,8 @@ A change is one or more **rounds** of the method (`docs/decisions/0064-*`): Disc
 (**stop A**: his word on the ORCA rows and the conflicts) → Develop → Deliver (**stop B**: his word
 on the photos). Every round covers every object in its scope — never one thing first.
 
-One change per macro session, one being built at a time (Q-309 (a), 4 Dec); the spec (`docs/spec/` outside `changes/`) is edited only while one
+One change per macro session; one change a lane, three lanes at most: each lane's ground is written before it
+starts, and two changes never share a spec page (W-243, 22 Dec; it answers Q-309 (a)); the spec (`docs/spec/` outside `changes/`) is edited only while one
 is open (the `pre-edit` hook blocks it otherwise).
 
 ## 0. Triage (every request of his, before anything else)

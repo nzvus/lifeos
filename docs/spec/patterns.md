@@ -67,7 +67,7 @@ A screen is only a composition of these pieces (PRD-18).
 | PAT-14 | Salva | is composing (meal, set, new object) | one sticky primary at the bottom; «Annulla» beside it | `Composer` ✓, `ObjectForm` ✓ |
 | PAT-15 | Fatto / Salta | taps the pill on a planned row | status changes, time = now (MOD-13), toast with Annulla | the rail's ring ✓ (`railKey`; an entry the Piano proposes too, Q-439 (a)) |
 | PAT-16 | Parti da… | opens «Altro» on an object whose type's form can start from one | a new object based on it, its form prefilled (`nuovo?da=<id>`) | `ObjectActions` ✓ |
-| PAT-17 | Variante | — gone (his 27 Nov §333, R-333): no type has it; parents and children instead (MOD-23). Gone from `core/verbs`, the registry schema and the kit's `ObjectActions` (R-333's last slice, 27 Nov); an old call is refused (`verbs.db.test.ts`) | — | — |
+| PAT-17 | Variante | — gone (his 27 Nov §333, R-333): no type has it; a pasto's ricette (MOD-21) and a pasto held as a line (MOD-23) instead. Gone from `core/verbs`, the registry schema and the kit's `ObjectActions` (R-333's last slice, 27 Nov); an old call is refused (`verbs.db.test.ts`) | — | — |
 | PAT-18 | Unisci | opens «Altro» or a «doppioni» hint | pick the other, preview what moves, confirm (PAT-73) | `MergeSheet` ✓ |
 | PAT-19 | Archivia / Ripristina | opens «Altro» | archived at once + toast Annulla; Library has an «Archiviati» filter to restore | `ObjectActions` ✓, `Elenco` filter ✓ |
 | PAT-20 | Elimina | opens «Altro» | an entry: trash + toast Annulla; an object: only if unused, else offer Archivia | `ObjectActions` ✓ |
@@ -154,7 +154,7 @@ A screen is only a composition of these pieces (PRD-18).
   verb is an icon at the row's end (Elimina = the trash icon, its word the aria-label), never a
   word button. A **entry's** actions touch only that entry (a snapshot, ADR-0007: portions, lines,
   ora, salta, elimina, «salva come pasto», «ripeti…»); a **catalog object's** are its life (MOD-20:
-  rinomina, collega, unisci, variante, parte da, archivia), the same row in its Library card —
+  rinomina, collega, unisci, parte da, archivia), the same row in its Library card —
   `ObjectActions`' «Altro» becomes this row. The same for every type: a type gives its rows in
   `actions.md`, never a hand-made button (PAT-81). WHEN a Box opens THEN its actions row comes
   from `actions.md`, and no value shows twice. WHEN a part of the box is an entry of its own (a
@@ -179,13 +179,23 @@ A screen is only a composition of these pieces (PRD-18).
   never changes and the row slides to keep the chip whole and under the finger. Where: a food's marche,
   a line's marca · confezione, a session's and a scheda's esercizi, a pasto's ricette. Confezioni and
   sessioni have nothing more to open. Kit: `VariantChip` (`VariantRow`, `ChoiceList` `row`, `LiveChips`).
+  **A pasto's ricette** (MOD-21, Q-565 (b), W-159) are that row in its box, as a food's marche: never a
+  list down (refused 22 Dec). «+» first («Nuova ricetta», wide while there is one way only): its name
+  typed in the row makes it, its lines copied from the most used, and it is on at once. Shut, the pasto
+  is the mean of its ricette (FD-02); open, the most used is on and the whole box is that ricetta's:
+  numbers, voto, price, «Ingredienti», edited there. A tap on another redraws the box; a tap on the one on
+  shows the mean, which has no «Ingredienti». «Registra» logs the one on, or the most used. Held, a
+  chip is its name and its bin (unused it is deleted, used it is archived, one «Annulla»); the first
+  way's has no bin: it goes with the pasto. The Elenco lists pasti, found by a ricetta's name too; the add
+  has one row a pasto, a tap on it logging the most used, and another ricetta its own row («Pasto ·
+  ricetta») only when searched. Web: `features/library/ways.tsx` `MealWays`; kit `MealBox` `variants`.
 
 - **PAT-104** **An entry's name is the door to its object** (his «yc», §156, §158):
   open, the line naming the catalog object an entry came from («Gnocchi alla sorrentina») links to
   that object's Box in the Library; an entry from no object has no such line. Kit: ✗.
 
 - **PAT-105** **The box as a grid** (his §169, §172): open, a Box is horizontal bands —
-  head (icon | title | value, + the mini score shut) · bars and score · parents and children · actions ·
+  head (icon | title | value, + the mini score shut) · bars and score · the row of chips (PAT-103) · actions ·
   the two halves «Nutrienti | Ingredienti» and the band one opens — each line the contour's own,
   edge to edge; inside, cells as rounded tiles on a faint ground of the box's colour, one small
   gap, no lines (his pick C, §176); colour only on icons and grounds; everything centred in its
@@ -193,11 +203,11 @@ A screen is only a composition of these pieces (PRD-18).
   fat · fibre · micro; his §178), text above and parts below; the kcal picked shows where they
   come from, by macro and by ingredient; open, the head keeps only the title when the kcal has its
   tile; the title's tile darker (his pick B, §180). Shut: the strip split by kinds with the mini
-  score over it (§180). A parent's tile in its tone, the legend of the ingredients' grounds. Every row of cells, the two halves and the actions too, is tiles; whatever appears in the
+  score over it (§180). Every row of cells, the two halves and the actions too, is tiles; whatever appears in the
   box (a band, a search) is capped and scrolls inside (220 px a search, 320 a band). No «›» to the
   thing's page: everything is in the box (his §130, §178; changes PAT-101). The bars and the two halves are one state: a macro
   picked shows its kinds (bars and «Nutrienti»), none picked the ingredients. Kit: `PlanBox`
-  (`bands`), `IngredientTable`. Changes PAT-102's zone order (kin above the actions, his §161).
+  (`bands`), `IngredientTable`. Changes PAT-102's zone order (the row of chips above the actions, his §161).
   *Since the five-places change —* adds **the filter between measures and score** (his §181, F1 + F3): a measure picked
   lights the criteria it feeds (FD-51; `MISURA_FEEDS` in `features/food/lines-score.ts`) and dims
   the rest, the 100-point bar too; a criterion picked lights the measures that feed it. Its piece of
@@ -344,8 +354,8 @@ A screen is only a composition of these pieces (PRD-18).
   diversi); «Unisci» on an object's page is the `MergeSheet` (PAT-18). Kit ✓ `Elenco`, detector
   `core/catalog/twins.ts`, read by `features/library/twins.ts` for ingredients and exercises. WHEN he taps
   a row THEN it opens in place (PAT-30 level 1) and «Apri» goes to its page; children are nested
-  under their parent (MOD-21): an ingredient's brands, each with its formats;
-  brands and formats have no shelf of their own. The Pantry is a filter of Library (the formats in
+  under their parent (MOD-21): an ingredient's brands, each with its formats, a saved meal's
+  ricette; brands, formats and ricette have no shelf of their own. The Pantry is a filter of Library (the formats in
   home; product.md §4).
 
 ## 5. Numbers

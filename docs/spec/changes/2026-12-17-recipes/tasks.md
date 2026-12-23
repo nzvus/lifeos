@@ -10,13 +10,19 @@ Stop A passed: Q-565 (b), 18 Dec. No slice needs a migration (`archive/2026-12-2
 1. [x] The papers (22 Dec, W-159 slice 0): the delta final for (b), its ORCA rows (OBJ-88, ATT-169), the
    stale lines of W-159 and W-208; ATT-161 and ATT-162 were each used for two things: «presa a dosi» is
    ATT-167 and «preferito» ATT-168 in `2026-11-29-add`. Tests: none (no code).
-2. [ ] The look, shown first: the ricette in the marche's own row (`VariantRow`, W-159), never as a list down
-   (refused 22 Dec), and Q-568 (a)'s two tiles. **Stop B: his word on the round.**
-3. [x] (22 Dec, branch `b2-ricette`; the spec's text of MOD-21 is left) Core: the type `ricetta` (levels, parent `recipe`), MOD-21; readers list the ways under the dish; a
+2. [x] The look: the ricette in the marche's own row (`VariantRow`, W-159; the chip Q-646 (a)), never as a
+   list down (refused 22 Dec). **Stop B passed 22 Dec:** touched by the user, «Mi piace» (W-251; what is to
+   adjust there, editing and opening, is that item's).
+   2b. [ ] Q-568 (a)'s two tiles, drawn as photos before task 4b is built.
+3. [x] (22 Dec, branch `b2-ricette`; spec 23 Dec: MOD-21, MOD-01, OBJ-88) Core: the type `ricetta` (levels, parent `recipe`), MOD-21; readers list the ways under the dish; a
    voce's `item_id` names its way. Its own catalog key, or `family.ts` `variantsToKin` (the export's loader)
    turns it into a child. Proof: the replay sample equal.
-4. [ ] Verbs, through the door (PAT-24): a new ricetta (from a voce by `toLibrary`, from the box); «È una
-   ricetta di…», one undo. The `kin` refusal goes for «a new ricetta».
-5. [x] (22 Dec, branch `b2-ricette`; FD-02's text is left) The dish's voto = the mean of its ways by use (Q-567 (a)); the Elenco lists dishes.
-6. [ ] Out: `kinAddChild`, `kinLinkNear`, `linkNear`, `nearKin`; MOD-01's `variants` slot
-   (`kinds/catalog-type.ts:71`); a meal goes inside from the lines' search.
+4. [x] (22 Dec, branch `b2-ricette`) Verbs, through the door (PAT-24): a new ricetta from the box
+   (`way-verbs.ts` `createWay`, the action `wayAdd`), renamed and binned from its chip held; one undo each.
+   4b. [ ] A new ricetta from a voce (`toLibrary`, Q-568 (a)), where the `kin` refusal goes; «È una ricetta
+   di…» (Q-569 (a)), one undo.
+5. [x] (22 Dec, branch `b2-ricette`; spec 23 Dec: FD-02, ATT-169) The dish's voto = the mean of its ways by use (Q-567 (a)); the Elenco lists dishes.
+6. [x] (22 Dec, B1 and `b2-ricette`; spec: MOD-23, PAT-103) Out: `kinAddChild`, `kinLinkNear`, `linkNear`,
+   `nearKin`; a meal goes inside from the lines' search.
+   6b. [ ] MOD-01's `variants` slot out (`kinds/catalog-type.ts:71`), with its half of the test in
+   `types.test.ts`.

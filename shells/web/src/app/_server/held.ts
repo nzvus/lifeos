@@ -8,9 +8,11 @@
  */
 import { cookies, headers } from "next/headers";
 import { HELD_COOKIE } from "@lifeos/kit";
+import { onePerProcess } from "@lifeos/core/db/one";
 import { heldMarks, heldMemory, holdList, type Held } from "@lifeos/core/held";
 
-const memory = heldMemory();
+/** One a process: a list sent by one bundle's page is known to the other's (core/db/one.ts). */
+const memory = onePerProcess("held", heldMemory);
 
 export async function held<T>(list: readonly T[]): Promise<Held<T>> {
   const flight = (await headers()).get("sec-fetch-dest") === "empty";
