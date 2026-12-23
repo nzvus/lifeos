@@ -14,6 +14,9 @@ import {
   PageHeader,
   type ComposerLine,
   type FindItem,
+  Page,
+  Say,
+  Section,
 } from "@lifeos/kit";
 import { plan } from "@/i18n/plan";
 import { KIND_KEY } from "./block-keys";
@@ -108,7 +111,7 @@ function Draft({
   const e = state.errors;
   const rotation = lines.length > 1;
   return (
-    <main className="k-page">
+    <Page still>
       <Composer
         lines={lines}
         onLines={setLines}
@@ -129,9 +132,9 @@ function Draft({
             <PageHeader title={title} back={back} of={{ fam: "day" }} />
             {e["form"] && <Banner text={e["form"]} />}
             {rotation && (
-              <div className="k-block">
-                <p className="k-help">{w.rotationHelp}</p>
-              </div>
+              <Section holds="words" ground="none">
+                <Say as="help">{w.rotationHelp}</Say>
+              </Section>
             )}
           </>
         }
@@ -139,13 +142,13 @@ function Draft({
           label: rotation ? w.rotation : w.what,
           node: rotation ? w.rotation : w.what,
         }}
-        empty={<p className="k-help">{e["lines"] ?? w.nothing}</p>}
+        empty={<Say as="help">{e["lines"] ?? w.nothing}</Say>}
         errors={e}
         saveLabel={w.save}
         cancelHref={back.href}
         action={submit}
         busy={pending}
       />
-    </main>
+    </Page>
   );
 }

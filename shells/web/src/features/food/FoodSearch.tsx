@@ -6,7 +6,7 @@
  * eaten (FD-93). Meals: his saved meals, each base with its variants. Beside it the barcode;
  * when nothing matches, «Crea «…»».
  */
-import { find, Find, F, Glyph, type FindItem } from "@lifeos/kit";
+import { find, Find, F, Glyph, type FindItem, Group, Key } from "@lifeos/kit";
 import {
   fold,
   searchFoods,
@@ -111,7 +111,7 @@ export function FoodSearch({
   );
   const none = query.trim() !== "" && find(items, query, { hour }).length === 0;
   return (
-    <div className="k-stack g2">
+    <Group>
       <Find
         items={items}
         idle={idle}
@@ -121,16 +121,12 @@ export function FoodSearch({
         onQuery={onQuery}
         onPick={(r) => r.food && onFood(pickedFood(r.food, free, query))}
       />
-      <div className="k-line g2 wrap">
-        <a className="k-btn secondary" href={scanHref}>
+      <Group flow="wrap">
+        <Key href={scanHref}>
           <Glyph of={{ ui: "scan" }} decorative /> Dal codice a barre
-        </a>
-        {none && (
-          <a className="k-btn secondary" href={createHref(query.trim())}>
-            Crea «{query.trim()}»
-          </a>
-        )}
-      </div>
-    </div>
+        </Key>
+        {none && <Key href={createHref(query.trim())}>Crea «{query.trim()}»</Key>}
+      </Group>
+    </Group>
   );
 }

@@ -6,7 +6,7 @@
  * brands only when the words name one; saved meals show their variants
  * right under their base.
  */
-import { F } from "@lifeos/kit";
+import { F, BareField } from "@lifeos/kit";
 import { fold, type FoodChoice, type RecipeChoice } from "@lifeos/core/food/choices";
 import { mealTotals } from "./composer";
 
@@ -26,28 +26,28 @@ export function BrandSelect({
   if (brands.length === 0) return null;
   const generic = family.find((c) => c.productId === null);
   return (
-    <label className="k-line g2 k-brandpick">
-      <span className="k-meta">Marca</span>
-      <select
-        className="k-select"
-        value={current.key}
-        onChange={(e) => onPick(e.target.value)}
-        aria-label={"Marca di " + current.name}
-      >
-        {generic && (
-          <option value={generic.key}>
-            {brands.length > 1 ? "media delle " + brands.length + " marche" : "qualsiasi"}
-          </option>
-        )}
-        {[...brands]
+    <BareField
+      word="Marca"
+      label={"Marca di " + current.name}
+      value={current.key}
+      onValue={onPick}
+      options={[
+        ...(generic
+          ? [
+              {
+                value: generic.key,
+                label:
+                  brands.length > 1
+                    ? "media delle " + brands.length + " marche"
+                    : "qualsiasi",
+              },
+            ]
+          : []),
+        ...[...brands]
           .sort((a, b) => b.uses - a.uses)
-          .map((b) => (
-            <option key={b.key} value={b.key}>
-              {b.brand}
-            </option>
-          ))}
-      </select>
-    </label>
+          .map((b) => ({ value: b.key, label: b.brand ?? "" })),
+      ]}
+    />
   );
 }
 
