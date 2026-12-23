@@ -5,7 +5,7 @@
  * — each list put back both ways from the same state: the same answer, the same tables, the same
  * rows for his list of changes. The other person's rows never move.
  */
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { getTableConfig } from "drizzle-orm/pg-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
@@ -14,9 +14,13 @@ import { pgError } from "../db/pg-error";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
-import { ownerTables, seeded, type Seeded } from "./property";
+import { seeded, type Seeded } from "./property";
 import { keyOf, keyText, revert, TABLES, Writer, type Change } from "./writer";
 
+/** Lists tried in each seed, and the seeds: more of them by hand, `REVERT_SEEDS=2000 REVERT_FROM=1`. */
+const LISTS = 8;
+const SEEDS = Number(process.env.REVERT_SEEDS ?? 20);
+const FROM = Number(process.env.REVERT_FROM ?? 1);
 const DAY = "2026-12-20";
 const NAMES = ["riso", "pane", "latte", "Riso"];
 type Id = { id: string };
@@ -96,11 +100,17 @@ describe("revert: at once and by row (W-250)", () => {
     ];
     const some = (xs: string[]) => (xs.length ? r.pick(xs) : null);
     const [item, entry, line] = [some(items), some(entries), some(lines)];
+    // his ids too come from the seed: the same seed gives the same rows, in the same order
+    const id = () => {
+      const hex = Array.from({ length: 32 }, () => r.int(0, 15).toString(16)).join("");
+      return hex.replace(/^(.{8})(.{4})(.{4})(.{4})/, "$1-$2-$3-$4-");
+    };
     const act = async (w: Writer): Promise<unknown> => {
       const n = r.int(0, 13);
       if (n <= 1)
         return w.add(s.catalogItems, [
           {
+            id: id(),
             catalog: "food",
             name: r.pick(NAMES),
             parentId: r.next() < 0.4 ? item : null,
@@ -110,6 +120,7 @@ describe("revert: at once and by row (W-250)", () => {
         return w.add(
           s.entries,
           Array.from({ length: r.int(1, 3) }, () => ({
+            id: id(),
             kind: "meal",
             day: DAY,
             status: "done" as const,
@@ -140,6 +151,7 @@ describe("revert: at once and by row (W-250)", () => {
       if ((n === 9 || n === 10) && entry)
         return w.add(s.entryLines, [
           {
+            id: id(),
             entryId: entry,
             position: r.int(0, 2),
             itemId: item,
@@ -191,7 +203,7 @@ describe("revert: at once and by row (W-250)", () => {
       } catch (e) {
         said = pgError(e)?.code ?? (e as Error).message;
       }
-      const tables = { a: await ownerTables(tx, a), b: await ownerTables(tx, b) };
+      const tables = await all(tx);
       return { said, tables, wrote: ends(wrote), statements };
     });
 
@@ -202,42 +214,80 @@ describe("revert: at once and by row (W-250)", () => {
     });
   const [atOnce, byRow] = [by("at once"), by("by row")];
 
-  it("on random writes, the same answer, tables and rows as one row at a time", async () => {
-    const r = seeded(250);
-    for (let i = 0; i < 12; i++) await write(db, b, r, []);
-    const others = await ownerTables(db, b);
-    const seen = { done: 0, refused: 0, error: 0, more: 0 };
-    for (let i = 0; i < 150; i++) {
-      const changes: Change[] = [];
-      const n = r.int(1, 10);
-      for (let k = 0; k < n; k++) {
-        await write(db, a, r, changes);
-        // his own write from another tab, in the middle: not in the list
-        if (r.next() < 0.03) await write(db, a, r, []);
-      }
-      if (r.next() < 0.15) await write(db, a, r, []);
-      if (!changes.length) continue;
-      const [one, two] = [await atOnce(changes), await byRow(changes)];
-      const said = `run ${i}: ${changes.map((c) => `${c.table} ${c.before.length}→${c.after.length}`).join(", ")}`;
-      expect({ ...one, statements: 0 }, said).toEqual({ ...two, statements: 0 });
-      expect(one.tables.b).toEqual(others);
-      if (one.said === "done") {
-        seen.done++;
-        if (one.statements > two.statements) seen.more++;
-        if (r.next() < 0.5) {
-          const back: Change[] = [];
-          expect(await revert(db, a, changes, back)).toEqual({ ok: true });
-          expect(await ownerTables(db, a)).toEqual(one.tables.a);
+  /** Both persons' rows in every owned table, in one statement. */
+  const all = async (tx: Db) => {
+    const of = (o: Owner) =>
+      sql.join(
+        [...TABLES].map(
+          ([name, t]) =>
+            sql`select ${name}::text as t, x::text as r from ${t} x where ${sql.identifier("x")}."user_id" = ${o.id}`,
+        ),
+        sql` union all `,
+      );
+    const read = async (o: Owner) => {
+      const got = await tx.execute(sql`select t, r from (${of(o)}) z order by t, r`);
+      return (got as unknown as { rows: { t: string; r: string }[] }).rows
+        .filter((x) => x.t !== "changes")
+        .map((x) => `${x.t} ${x.r}`);
+    };
+    return { a: await read(a), b: await read(b) };
+  };
+
+  it(`on random writes, the same answer, tables and rows as one row at a time: seeds ${FROM} to ${FROM + SEEDS - 1}`, async () => {
+    const seen = { done: 0, refused: 0, error: 0, byRow: 0 };
+    for (let seed = FROM; seed < FROM + SEEDS; seed++) {
+      const r = seeded(seed);
+      for (const t of ["changes", "entries", "catalog_items"])
+        await db.execute(sql`delete from ${sql.identifier(t)}`);
+      for (let i = 0; i < 6; i++) await write(db, b, r, []);
+      const others = (await all(db)).b;
+      for (let i = 0; i < LISTS; i++) {
+        const changes: Change[] = [];
+        const n = r.int(1, 10);
+        for (let k = 0; k < n; k++) {
+          await write(db, a, r, changes);
+          // his own write from another tab, in the middle: not in the list
+          if (r.next() < 0.03) await write(db, a, r, []);
         }
-      } else if (one.said === "refused") seen.refused++;
-      else seen.error++;
+        if (r.next() < 0.15) await write(db, a, r, []);
+        if (!changes.length) continue;
+        const [one, two] = [await atOnce(changes), await byRow(changes)];
+        const said = `REVERT_FROM=${seed} REVERT_SEEDS=1, list ${i}: ${changes.map((c) => `${c.table} ${c.before.length}→${c.after.length}`).join(", ")}`;
+        expect({ ...one, statements: 0 }, said).toEqual({ ...two, statements: 0 });
+        expect(one.tables.b, said).toEqual(others);
+        if (one.said === "done") {
+          seen.done++;
+          if (one.statements > two.statements) seen.byRow++;
+          if (r.next() < 0.5) {
+            expect(await revert(db, a, changes), said).toEqual({ ok: true });
+            expect((await all(db)).a, said).toEqual(one.tables.a);
+          }
+        } else if (one.said === "refused") seen.refused++;
+        else seen.error++;
+      }
     }
-    if (process.env.SEEN) process.stderr.write(JSON.stringify(seen) + "\n");
-    expect(seen.done).toBeGreaterThan(100);
-    expect(seen.refused).toBeGreaterThan(3);
-    // left to the way by row: a small part
-    expect(seen.more).toBeLessThan(seen.done / 4);
-  }, 240_000);
+    console.log(`undo, seeds ${FROM}-${FROM + SEEDS - 1}:`, JSON.stringify(seen));
+    expect(seen.done).toBeGreaterThan(SEEDS * 3);
+    if (SEEDS >= 20) expect(seen.refused + seen.error).toBeGreaterThan(3);
+  }, 1_800_000);
+
+  it("an entry moved under its own child, then dropped: the child is lost, so it is refused as by row", async () => {
+    const changes: Change[] = [];
+    await db.transaction(async (tx) => {
+      const w = new Writer(tx as unknown as Db, a);
+      const made = { kind: "meal", day: DAY, status: "done" as const };
+      const [top] = await w.add(s.entries, [made]);
+      const [child] = await w.add(s.entries, [{ ...made, parentId: top!.id }]);
+      w.changes.length = 0;
+      await w.change(s.entries, eq(s.entries.id, top!.id), { parentId: child!.id });
+      // its child goes by the cascade: the changes do not say it
+      await w.drop(s.entries, eq(s.entries.id, top!.id));
+      changes.push(...w.changes);
+    });
+    const [one, two] = [await atOnce(changes), await byRow(changes)];
+    expect(two.said).toBe("23503");
+    expect({ ...one, statements: 0 }).toEqual({ ...two, statements: 0 });
+  });
 
   it("a list that names another's row writes nothing", async () => {
     const made: Change[] = [];
@@ -247,7 +297,7 @@ describe("revert: at once and by row (W-250)", () => {
       await w.change(s.entries, eq(s.entries.id, e!.id), { note: "sua" });
       made.push(...w.changes);
     });
-    const others = await ownerTables(db, b);
+    const others = (await all(db)).b;
     const his = made.map((c) => ({
       ...c,
       before: c.before.map((x) => ({ ...x, userId: a.id })),

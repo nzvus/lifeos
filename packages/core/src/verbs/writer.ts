@@ -431,10 +431,15 @@ class OneByOne extends Error {}
 const MOST = 60_000;
 const same = (a: Row | null, b: Row | null) => JSON.stringify(a) === JSON.stringify(b);
 
-/** A row as it was before the first of the changes, and as the last left it (null: no row). */
+/** A row as it was before its change, and as the change left it (null: no row). */
 type Net = { was: Row | null; left: Row | null };
 
-/** The changes as one, by table and key: each row's next change starts where its last one ended. */
+/**
+ * The changes as one, by table and key. Only a list that touches each row once: a row touched
+ * twice had a version in between, which the way by row writes again and may be refused on (its
+ * parent lost by a cascade, its name taken since) — folded away here, the undo would say done
+ * with that row's child still lost. With one change a row, both ways write the same versions.
+ */
 function netOf(owner: Owner, changes: Change[]): Map<OwnedTable, Map<string, Net>> {
   const out = new Map<OwnedTable, Map<string, Net>>();
   for (const c of changes) {
@@ -449,10 +454,9 @@ function netOf(owner: Owner, changes: Change[]): Map<OwnedTable, Map<string, Net
     out.set(table, rows);
     for (const k of new Set([...before.keys(), ...after.keys()])) {
       const from = before.get(k) ?? null;
-      const had = rows.get(k);
-      if (had && !same(had.left, from)) throw new OneByOne();
+      if (rows.has(k)) throw new OneByOne();
       if (from && from["userId"] !== owner.id) throw new OneByOne();
-      rows.set(k, { was: had ? had.was : from, left: after.get(k) ?? null });
+      rows.set(k, { was: from, left: after.get(k) ?? null });
     }
     if (rows.size * Object.keys(getTableColumns(table)).length > MOST)
       throw new OneByOne();
