@@ -376,6 +376,8 @@ export function LiveSet({
   lit: number;
   onPick?: (i: number) => void;
 }) {
+  // held (a right click too), a set is the one the keys change; the one that is stays (W-258)
+  const hold = useHoldAway(onPick && ((k) => Number(k) !== lit && onPick(Number(k))));
   return (
     <div className="k-liveserie" role="group" aria-label={label}>
       {icon && (
@@ -406,6 +408,7 @@ export function LiveSet({
             className={"bar" + (i === lit ? " lit" : "")}
             aria-label={b.aria}
             aria-pressed={i === lit}
+            {...hold.on(String(i))}
             onClick={() => onPick?.(i)}
           >
             <i

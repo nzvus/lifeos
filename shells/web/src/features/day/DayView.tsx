@@ -23,6 +23,7 @@ import {
   NO_HELD,
   ToastSlot,
   useGo,
+  useUndos,
   useHeld,
   type Held,
 } from "@lifeos/kit";
@@ -205,9 +206,19 @@ export function DayView({
   const untimed = [...allUntimed, ...early.untimed].filter((r) => !gone.has(r.id));
   const [toast, setToast] = useState<Toast | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // each «Annulla» is the toast's and Ctrl+Z's, run once (`useUndos`, W-258)
+  const keep = useUndos();
   const say = (t: Toast) => {
     clearTimeout(timer.current);
-    setToast(t);
+    const undo = keep(
+      t.undo &&
+        (async () => {
+          setToast((now) => (now === shown ? null : now));
+          await t.undo!().catch(failed);
+        }),
+    ) as Toast["undo"];
+    const shown: Toast = undo ? { ...t, undo } : t;
+    setToast(shown);
     timer.current = setTimeout(() => setToast(null), TOAST_MS);
   };
   // Once: the toast of what ⊕ ticked, and the address without `?fatto=` (a reload says nothing).
@@ -333,8 +344,12 @@ export function DayView({
       .catch(() => null);
     if (done === null) return food.brands.gone;
     // a prep's tap: the tile says it, a second tap undoes it; a toast over the box's rows for
-    // 5 s after each tap said it twice (stato §25 critic (3), rule 03)
-    if (quiet) return null;
+    // 5 s after each tap said it twice (stato §25 critic (3), rule 03); Ctrl+Z undoes it too
+    if (quiet) {
+      const { undo } = back(done.undo);
+      if (undo) keep(undo);
+      return null;
+    }
     say({ text: "«" + name + "»: " + label, ...back(done.undo) });
     return null;
   };
@@ -444,6 +459,8 @@ export function DayView({
       failed();
     }
   };
+  // the entry whose hour he changed last: the timeline shows it wherever it lands (W-251)
+  const [moved, setMoved] = useState<string | null>(null);
   // An entry's time from its open box (his §241 (j)): saved, then «Annulla» puts the old one back.
   const minuteOf = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
   const retime = async (r: Row, time: string | null): Promise<string | null> => {
@@ -451,6 +468,7 @@ export function DayView({
       .setTime?.(r.id, time === null ? null : minuteOf(time))
       .catch(() => null);
     if (!done) return FAILED;
+    setMoved(r.id);
     say({
       text: "«" + r.title + "» " + (time ? "alle " + time : "senza orario"),
       ...back(done.undo),
@@ -465,6 +483,7 @@ export function DayView({
   ): Promise<string | null> => {
     const done = await actions.setEnd?.(r.id, end, minuteOf(time)).catch(() => null);
     if (!done) return FAILED;
+    setMoved(r.id);
     const word = end === "start" ? "a letto" : "sveglia";
     say({ text: "«" + r.title + "» " + word + " alle " + time, ...back(done.undo) });
     return null;
@@ -630,6 +649,7 @@ export function DayView({
               rows={shown}
               now={now}
               lead={filters}
+              moved={moved}
               {...(parts && gap && clock
                 ? {
                     parts,
@@ -730,15 +750,7 @@ export function DayView({
                 <button
                   type="button"
                   className="k-btn link"
-                  onClick={async () => {
-                    const undo = toast.undo!;
-                    setToast(null);
-                    try {
-                      await undo();
-                    } catch {
-                      failed();
-                    }
-                  }}
+                  onClick={() => void toast.undo!()}
                 >
                   Annulla
                 </button>

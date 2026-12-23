@@ -33,7 +33,6 @@
     "shells/web/src/**/*.tsx",
     "scripts/**/*.ts",
     "e2e/**/*.ts",
-    "shells/phone/*.ts",
     "*.config.ts",
     "shells/web/*.config.ts",
     "shells/web/.next/types/**/*.ts",

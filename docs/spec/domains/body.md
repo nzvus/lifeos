@@ -161,8 +161,9 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   the band's times; a time said again at its own minute is no correction. A night read whole over
   its pieces keeps one row, with the «Qualità» said on another.
   Health Connect waits for a second source. [BODY-32, BODY-28, W-233] — Today: the reader, the rule
-  and the verb built (`core/band`; `putBand` in `band/write.ts`); nothing calls it yet, and no
-  screen marks a night that differs.
+  and the verb built (`core/band`); the phone app's page reads the file on opening and on return, at
+  most once an hour, and sends only what is new (`features/band`), off until the user's yes
+  (`BAND_WRITES`); no screen marks a night that differs.
 - **BD-45** **Movimento by the hour** (OBJ-48) is a state read by the signals' engine (MOD-65):
   **in moto** inside a span (a session, a trip); between two placed readings **fermo**
   when the steps made outside the spans are under 5 000 ÷ 16 an hour (the sedentary line of

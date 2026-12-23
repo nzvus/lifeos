@@ -1,14 +1,16 @@
 /**
- * shells/phone/band.ts — what a page of the site may ask the phone app about the band (W-233):
- * the types of `Band.java`, and the one way to reach it. The app puts `window.Capacitor` in the
- * page before its scripts run, so the site needs no Capacitor package. In a browser: null.
+ * device/band.ts — what a page of the site may ask the phone app about the band (W-233, DT-67):
+ * the types of `shells/phone`'s `Band.java`, and the one way to reach it. The app puts
+ * `window.Capacitor` in the page before its scripts run, so the site needs no Capacitor package.
+ * In a browser: null. Here, not in `shells/phone`: the web shell calls it, and a change in that
+ * folder alone builds no site (`scripts/vercel-ignore.sh`).
  *
  * On opening: `ask()`, then `rows()`. `ask` answers within 40 s and never fails for silence, so
  * `rows` is worth calling first too, for what the file already holds.
  */
 
 /** No file chosen yet · moved or deleted · Android lets us no more · half written · anything else. */
-type NoRows = "none" | "missing" | "refused" | "cut" | "unreadable";
+export type NoRows = "none" | "missing" | "refused" | "cut" | "unreadable";
 type No<R> = { ok: false; reason: R };
 
 /** `at`: when the file was last written, in ms. Null: its keeper does not say. */

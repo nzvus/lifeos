@@ -491,8 +491,10 @@ export function EntryRow({
         onKeyDown={(e) => {
           if (
             !proposed &&
-            e.target === e.currentTarget &&
-            (e.key === "Delete" || e.key === "Backspace")
+            // a click leaves the focus on its head: Del is the entry's there too (W-258)
+            (e.target === e.currentTarget
+              ? e.key === "Delete" || e.key === "Backspace"
+              : e.key === "Delete" && !!(e.target as Element).closest(".k-head"))
           )
             onIntent("remove");
         }}

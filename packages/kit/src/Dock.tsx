@@ -16,6 +16,7 @@
 import type { ReactNode } from "react";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
+import { lineKeys } from "./keys";
 import { MeasureNumber } from "./MeasureNumber";
 import { StepEnds } from "./Stepper";
 
@@ -136,7 +137,16 @@ function Chip({ c }: { c: DockChip }) {
 /** A chip of the strip while he edits: «‹» (never on the first), its name, «×». */
 function Placed({ t, first, edit }: { t: DockThing; first: boolean; edit: DockEdit }) {
   return (
-    <span className="k-chip k-dockchip placed" role="group" aria-label={t.name}>
+    <span
+      className="k-chip k-dockchip placed"
+      role="group"
+      aria-label={t.name}
+      // its two keys: Alt ↑ «‹», Del «×» (W-258)
+      onKeyDown={lineKeys({
+        off: () => edit.onOut(t.key),
+        up: first ? undefined : () => edit.onBack(t.key),
+      })}
+    >
       {!first && (
         <button
           type="button"
