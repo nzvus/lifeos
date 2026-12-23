@@ -108,6 +108,7 @@ export function DayCard({ d }: { d: DayCardData }) {
         data={d.nutrients}
         id="giorno"
         picked={pick}
+        no={WORDS.summed}
         onPick={(k) => setPick((p) => (p === k ? null : k))}
       />
       {pick && <RingBar data={d.nutrients} k={pick} />}

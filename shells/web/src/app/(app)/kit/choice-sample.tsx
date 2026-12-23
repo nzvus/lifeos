@@ -38,7 +38,8 @@ export function ChoiceSample() {
                   value: "veg",
                   options: groups,
                   save,
-                  ...(open ? { open } : {}),
+                  // shut, its row of choices says each one's words (Q-507 (C)): `edit.spec.ts` opens it
+                  ...(open ? { open } : { of: "group" }),
                 },
               },
               { key: "salt", label: "Sale", shown: "0 g" },

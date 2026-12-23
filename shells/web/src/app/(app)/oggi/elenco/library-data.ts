@@ -34,7 +34,7 @@ import {
   type MealRefs,
 } from "./meal-box";
 import { brandScores, lineJudge, picksByFood } from "../brand-scores";
-import { foodPreps } from "../day-brands";
+import { foodPreps, hasPreps } from "../day-brands";
 import { presetChoices } from "@lifeos/core/food/choices";
 import { titledWays, waysMean } from "@lifeos/core/food/ways";
 import { originWord } from "@/i18n/food";
@@ -403,6 +403,9 @@ export async function readLibrary(
       ...r,
       ...(own.score ? { score: own.score } : {}),
       food: { strip: energyStrip(own.data) },
+      ...(refs && by.has(r.key) && hasPreps(by.get(r.key)!)
+        ? { prepped: true as const }
+        : {}),
       ...(r.products
         ? {
             products: r.products.map((p) => {

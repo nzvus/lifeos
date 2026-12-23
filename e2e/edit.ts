@@ -9,7 +9,10 @@
  * - grows: the box around the editor changes its height (R1: nothing moves);
  * - row: the editor's own row changes its height, or scrolls sideways by itself (R1);
  * - page: the page scrolls by itself (R1);
- * - word: a word that was not there appears in the row (R2: no word appears).
+ * - word: a word that was not there appears in the row (R2: no word appears);
+ * - moves: a value typed where it stands (`k-misin`, W-251) moves any piece of its box by more
+ *   than 0,75 px: once open, with a far longer text typed, and after Esc. No baseline. The same
+ *   for what stands round a row turned into its choices (R5).
  */
 export async function measureEdits() {
   const HOLD =
@@ -42,6 +45,53 @@ export async function measureEdits() {
   };
   const text = (e: Element) =>
     ((e as HTMLElement).innerText ?? "").replace(/\s+/g, " ").trim().slice(0, 18);
+  // where each piece of a box stands, from the box's own corner; what moves by itself at rest
+  // (a liquid, a glow) is left out by reading it twice
+  const places = (box: Element) => {
+    const o = box.getBoundingClientRect();
+    return new Map(
+      [box, ...box.querySelectorAll("*:not(svg *, .k-misin, .k-missaid)")].map((e) => {
+        const r = e.getBoundingClientRect();
+        return [e, [r.x - o.x, r.y - o.y, r.width, r.height] as const];
+      }),
+    );
+  };
+  type Places = ReturnType<typeof places>;
+  const apart = (a: Places, b: Places, skip = new Set<Element>()) =>
+    [...a].flatMap(([e, r]) => {
+      const q = b.get(e);
+      if (skip.has(e) || (r[2] === 0 && r[3] === 0)) return [];
+      const px = q ? Math.max(...r.map((v, i) => Math.abs(v - q[i]!))) : Infinity;
+      // a ring's arc still settling is 0,5 px: under what an eye or a layout step is
+      return px > 0.75 ? [[e, px] as const] : [];
+    });
+  const typed = (f: HTMLInputElement, v: string) => {
+    f.value = v;
+    f.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  // the one just opened: a sample drawn open beside it never has the focus
+  const field = (box: Element) => {
+    const a = document.activeElement;
+    return a instanceof HTMLInputElement && a.matches(".k-misin") && box.contains(a)
+      ? a
+      : null;
+  };
+  // at rest: every move that ends has ended. The save before this editor redraws the box's own bars,
+  // `.k-seg`'s width in 500 ms: a place read in that move's slow tail passes for still, then is 1 px off
+  const settled = async (box: Element) => {
+    const moving = () =>
+      box
+        .getAnimations({ subtree: true })
+        .filter(
+          (a) =>
+            a.playState === "running" &&
+            Number.isFinite(a.effect?.getComputedTiming().endTime),
+        );
+    for (let m = moving(); m.length; m = moving())
+      await Promise.allSettled(m.map((a) => a.finished));
+  };
+  let fields = 0;
+  let choices = 0;
   const found: string[] = [];
   const n = all().length;
   for (let i = 0; i < n; i++) {
@@ -62,6 +112,7 @@ export async function measureEdits() {
         .join(".")}` + ` «${text(tile) || text(e)}»`;
     e.scrollIntoView({ block: "center" });
     await wait(60);
+    await settled(box);
     // its place, taken before the tap: a tapped key may be replaced by its choices (R5)
     const spot = e.closest("section[id], [id]") ?? box;
     const before = {
@@ -74,6 +125,10 @@ export async function measureEdits() {
       at: spot.getBoundingClientRect().top,
       words: words(row),
     };
+    const rest = places(box);
+    const own = new Set<Element>([row, ...row.querySelectorAll("*")]);
+    await wait(60);
+    const still = new Set(apart(rest, places(box)).map(([x]) => x));
     if (hold)
       e.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
     else (e as HTMLElement).click();
@@ -105,6 +160,89 @@ export async function measureEdits() {
       const added = [...words(row)].filter((w) => !before.words.has(w)).slice(0, 3);
       if (added.length) said.push("word «" + added.join(" ") + "»");
     }
+    // a row turned into its choices (R5): nothing round it moves, by the measure of a typed value
+    if (row.isConnected && row.matches(".choosing")) {
+      choices++;
+      const m = apart(rest, places(box), still)
+        .filter(([x]) => !own.has(x))
+        .sort((a, b) => b[1] - a[1])[0];
+      if (m)
+        said.push(
+          `its choices move ${m[1] === Infinity ? "a piece drawn anew" : Math.round(m[1] * 10) / 10 + " px"} (${m[0].className})`,
+        );
+    }
+    const f = field(box);
+    if (f) {
+      fields++;
+      const moves = (when: string) => {
+        const m = apart(rest, places(box), still).sort((a, b) => b[1] - a[1])[0];
+        if (m)
+          said.push(
+            `moves ${m[1] === Infinity ? "a piece drawn anew" : Math.round(m[1] * 10) / 10 + " px"} ${when} (${m[0].className})`,
+          );
+      };
+      moves("open");
+      // … and what is typed starts where the value stood, in its size (a number at its tile's
+      // end is written from its last digit)
+      const mine = f.getBoundingClientRect();
+      const far = (u: Element) => {
+        const q = u.getBoundingClientRect();
+        return (
+          Math.abs(q.top + q.height / 2 - mine.top - mine.height / 2) +
+          Math.max(0, q.left - mine.right, mine.left - q.right)
+        );
+      };
+      const at = [...box.querySelectorAll("[data-under]")].sort(
+        (a, b) => far(a) - far(b),
+      )[0];
+      const text = at && document.createTreeWalker(at, NodeFilter.SHOW_TEXT).nextNode();
+      const type = getComputedStyle(f);
+      if (text && type.textAlign === "right") {
+        const r = document.createRange();
+        const words = text.textContent ?? "";
+        r.setStart(text, 0);
+        r.setEnd(text, words.search(/\d\D*$/) + 1);
+        const x = f.getBoundingClientRect().right - parseFloat(type.paddingRight);
+        const off = Math.abs(x - r.getBoundingClientRect().right);
+        if (off > 1) said.push(`the number ends ${Math.round(off)} px off`);
+      }
+      if (text && type.textAlign !== "right") {
+        const r = document.createRange();
+        r.selectNode(text);
+        const x = f.getBoundingClientRect().left + parseFloat(type.paddingLeft);
+        const off = Math.abs(x - r.getBoundingClientRect().left);
+        if (off > 1) said.push(`the text starts ${Math.round(off)} px off`);
+        if (type.fontSize !== getComputedStyle(text.parentElement!).fontSize)
+          said.push("another size of type");
+      }
+      typed(f, f.value + (f.inputMode === "text" ? " molto molto lungo" : "123456"));
+      await wait(60);
+      moves("typing");
+      f.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      await wait(120);
+      if (f.isConnected) said.push("stays open after Esc");
+      moves("shut");
+      // a number saved: the new one is drawn at once, where the old one was (W-251)
+      if (f.inputMode === "decimal" && e.isConnected) {
+        if (hold)
+          e.dispatchEvent(
+            new MouseEvent("contextmenu", { bubbles: true, cancelable: true }),
+          );
+        else (e as HTMLElement).click();
+        await wait(150);
+        const again = field(box);
+        if (again) {
+          typed(again, "7");
+          again.dispatchEvent(
+            new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
+          );
+          await wait(30);
+          const now = box.querySelector(".k-missaid");
+          if (now && !now.textContent?.includes("7"))
+            said.push("the new value is not drawn while it saves");
+        }
+      }
+    }
     if (said.length) found.push(name + ": " + said.join(", "));
     const a = document.activeElement;
     if (a instanceof HTMLElement && a !== document.body) {
@@ -114,5 +252,5 @@ export async function measureEdits() {
     }
     await wait(150);
   }
-  return { editors: n, found: [...new Set(found)].sort() };
+  return { editors: n, fields, choices, found: [...new Set(found)].sort() };
 }

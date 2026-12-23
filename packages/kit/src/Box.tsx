@@ -15,6 +15,7 @@ import { NumUnit } from "./NumUnit";
 import type { ReactNode } from "react";
 import { Glyph } from "./Glyph";
 import { HoldHead } from "./HoldHead";
+import { Rail } from "./Rail";
 import type { GlyphOf } from "./glyph";
 import { Score, ScoreBars, type CriteriaData } from "./Score";
 import { F, MET, PART, type State } from "./format";
@@ -115,6 +116,7 @@ export function Box({
   children,
   expanded,
   moving,
+  settled,
   onToggle,
   doors,
   verbs,
@@ -127,6 +129,7 @@ export function Box({
   onRename,
   renameLabel = "Nome",
   onTime,
+  onTimeSave,
   railKey,
 }: {
   entry: BoxEntry;
@@ -143,6 +146,8 @@ export function Box({
    * by kit.css; a box drawn open has neither and does not play.
    */
   moving?: "in" | "out" | undefined;
+  /** Its opening is over: what comes later stands at once, no slide (`useOpenMove`, W-251). */
+  settled?: boolean;
   onToggle?: () => void;
   /**
    * Levels (VIS-40, «Oggi a livelli»): closed = the head and its strip, nothing else but
@@ -177,6 +182,8 @@ export function Box({
    * lateralmente nella timeline»): the caller opens its clock; wins over `onRail` (VIS-60).
    */
   onTime?: () => void;
+  /** Its time typed where it stands on the rail, on a hold (W-251). */
+  onTimeSave?: (time: string) => Promise<string | null>;
   /** A planned's key on its rail: tick or play (PAT-15). */
   railKey?: RailKey;
 }) {
@@ -303,31 +310,7 @@ export function Box({
           </span>
         </button>
       )}
-      {rail && (
-        <button
-          type="button"
-          className="k-rail"
-          onClick={onTime ?? onRail}
-          aria-label={
-            (e.time ?? "") +
-            " " +
-            e.title +
-            (e.planned ? ", previsto" : "") +
-            ": tocca per " +
-            (onTime
-              ? "cambiare l'ora"
-              : mode === "times"
-                ? "compattare"
-                : "mostrare gli orari")
-          }
-        >
-          <span className="bar" />
-          <span className="t">{e.time}</span>
-          <span className="ico">
-            <Glyph of={of} size="s" />
-          </span>
-        </button>
-      )}
+      {rail && <Rail {...{ e, of, mode, onTime, onTimeSave, onRail }} />}
       <div className={"k-shape" + fam + (e.planned ? " planned" : "")}>
         <div
           className={
@@ -335,6 +318,7 @@ export function Box({
             e.fam +
             (e.sub ? " " + e.sub : "") +
             (expanded ? " is-open" : "") +
+            (settled ? " is-settled" : "") +
             (moving === "in"
               ? " is-moved"
               : moving === "out"

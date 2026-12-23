@@ -20,6 +20,7 @@ import { ESTIMATE_CONFIDENCE, ESTIMATE_FIELDS, type EstimateField } from "./meal
 import { letGo, nameTooLong, type FamilyItem, type Part } from "../catalog/family";
 import { checkedLine } from "../entries/inputs";
 import { liveItem, liveTwin } from "../catalog/live";
+import { lineAsShown } from "../catalog/offered";
 import { madeOf } from "../kinds/traits";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
@@ -429,10 +430,9 @@ export async function setRecipeFood(
   if (!own) return false;
   const { mine, food, product } = own;
   if (quantity !== null && !(quantity > 0 && quantity <= 5000)) return false;
-  const at = mine.findIndex(
-    (p) =>
-      p.partItemId === food && (!product || p.defaults["preferredProduct"] === product),
-  );
+  const shown = await lineAsShown(db, owner, mine, food, product ?? null);
+  // the food alone, its only line on a brand (picked again in the add): that line
+  const at = shown < 0 && !product ? mine.findIndex((p) => p.partItemId === food) : shown;
   const q = quantity === null ? null : String(+quantity.toFixed(2));
   let next: Part[];
   if (q === null) {
@@ -500,13 +500,9 @@ export async function setRecipeFoodBrand(
   const own = await ownLines(db, owner, id, key);
   if (!own || (format !== null && product === null)) return false;
   const { mine, food, product: from } = own;
-  const brandOf = (p: Part) =>
-    (p.defaults["preferredProduct"] as string | undefined) ?? null;
   const packOf = (p: Part) =>
     (p.defaults["preferredFormat"] as string | undefined) ?? null;
-  const at = mine.findIndex(
-    (p) => p.partItemId === food && brandOf(p) === (from ?? null),
-  );
+  const at = await lineAsShown(db, owner, mine, food, from ?? null);
   if (at < 0) return false;
   // the same brand and pack: nothing to change
   if ((from ?? null) === product && packOf(mine[at]!) === format) return false;
@@ -524,13 +520,10 @@ export async function setRecipeFoodBrand(
     ...(product ? { preferredProduct: product } : {}),
     ...(format ? { preferredFormat: format } : {}),
   };
-  const twin = mine.findIndex(
-    (p, i) =>
-      i !== at &&
-      p.partItemId === food &&
-      brandOf(p) === product &&
-      product !== (from ?? null),
-  );
+  const twin =
+    product === (from ?? null)
+      ? -1
+      : await lineAsShown(db, owner, mine, food, product, at);
   const next: Part[] =
     twin < 0
       ? mine.map((p, i) => (i === at ? { ...p, defaults } : p))

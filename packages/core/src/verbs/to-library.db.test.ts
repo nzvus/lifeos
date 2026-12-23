@@ -377,4 +377,111 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
     expect(await toLibrary(db, o, theirs.byHand)).toMatchObject({ refused: "gone" });
     expect(await ownerTables(db, o)).toEqual(before);
   });
+
+  it.each(["deletedAt", "archivedAt"] as const)(
+    "a riga whose marca is gone (%s) counts as one with none: the same, updated with its stati, held by a genitore (W-252)",
+    async (gone) => {
+      const { o, meal, parent, rice, egg, oil, brand } = await person();
+      const other = (
+        (await createProduct(db, o, rice, "Altra", { kcal: "340" })) as { id: string }
+      ).id;
+      const defaults = { preferredProduct: brand, stati: ["lessato"] };
+      await setRecipeParts(db, o, meal, [
+        { partItemId: rice, quantity: "80", unit: "g", defaults },
+        { partItemId: egg, quantity: "120", unit: "g", defaults: {} },
+      ]);
+      await db
+        .update(s.catalogItems)
+        .set({ [gone]: NOW })
+        .where(eq(s.catalogItems.id, brand));
+      // put on a day, the riga lands on the food's usual marca, another one
+      const day = (itemId: string, x: number, more: ReturnType<typeof line>[] = []) =>
+        createEntry(
+          db,
+          o,
+          {
+            kind: "meal",
+            day: DAY,
+            status: "done",
+            startAt: T,
+            endAt: null,
+            note: "",
+            values: [],
+            lines: [
+              line(rice, "Riso", String(x), other),
+              line(egg, "Uova", itemId === parent ? "240" : "120"),
+              ...more,
+            ],
+            itemId,
+          },
+          NOW,
+        );
+      const before = await ownerTables(db, o);
+      const same = await day(meal, 80);
+      const held = await day(parent, 160, [line(oil, "Olio", "25")]);
+      const parts = async (id: string) =>
+        (
+          await db
+            .select()
+            .from(s.catalogParts)
+            .where(eq(s.catalogParts.itemId, id))
+            .orderBy(s.catalogParts.position)
+        ).map((p) => [p.partItemId, Number(p.quantity), p.defaults]);
+      expect(await toLibrary(db, o, same)).toMatchObject({ did: "same" });
+      expect((await ownerTables(db, o))["catalog_parts"]).toEqual(
+        before["catalog_parts"],
+      );
+      expect(await toLibrary(db, o, held)).toMatchObject({ ok: true, did: "updated" });
+      expect(await parts(parent)).toEqual([
+        [meal, 2, {}],
+        [oil, 25, {}],
+      ]);
+      expect(await toLibrary(db, o, await day(meal, 90))).toMatchObject({
+        did: "updated",
+      });
+      expect(await parts(meal)).toEqual([
+        [rice, 90, defaults],
+        [egg, 120, {}],
+      ]);
+    },
+  );
+
+  it("a voce on the gone marca itself and one on a live one: each riga its own, the same (W-252)", async () => {
+    const { o, meal, rice, brand } = await person();
+    const other = (
+      (await createProduct(db, o, rice, "Altra", { kcal: "340" })) as { id: string }
+    ).id;
+    await setRecipeParts(
+      db,
+      o,
+      meal,
+      [brand, other].map((b) => ({
+        partItemId: rice,
+        quantity: "50",
+        unit: "g",
+        defaults: { preferredProduct: b },
+      })),
+    );
+    await db
+      .update(s.catalogItems)
+      .set({ archivedAt: NOW })
+      .where(eq(s.catalogItems.id, brand));
+    const e = await createEntry(
+      db,
+      o,
+      {
+        kind: "meal",
+        day: DAY,
+        status: "done",
+        startAt: T,
+        endAt: null,
+        note: "",
+        values: [],
+        lines: [line(rice, "Riso", "50", other), line(rice, "Riso", "50", brand)],
+        itemId: meal,
+      },
+      NOW,
+    );
+    expect(await toLibrary(db, o, e)).toMatchObject({ did: "same" });
+  });
 });

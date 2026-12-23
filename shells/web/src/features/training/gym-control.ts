@@ -182,6 +182,11 @@ export function setupTile(setupS: number, put: (setupS: number) => void): DockSt
     ...(setupS < SETUP_MAX_S
       ? { more: { aria: W.setupMore, onClick: () => put(setupS + 1) } }
       : {}),
+    // held, typed as the pausa's (W-251): a hold on it was only its «cos'è»
+    typed: {
+      value: String(setupS),
+      onSet: (s: number) => put(Math.min(SETUP_MAX_S, Math.round(s))),
+    },
   };
 }
 

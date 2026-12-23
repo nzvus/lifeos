@@ -10,12 +10,13 @@
  * number where it is (`editor`, PAT-13); a hold that starts on the red arc edits that limit
  * (sugars, saturi; `limitEditor`, W-52 (1), Q-239 (a): every value edited where it is drawn).
  */
-import { useRef, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { ICONS } from "./icons.generated";
 import { NumUnit } from "./NumUnit";
 import { F } from "./format";
 import { useWidth } from "./width";
-import { MeasureNumber, useMeasureHold } from "./MeasureNumber";
+import { EditTile, measureEditor, type MeasureEditor } from "./MeasureNumber";
+import { useValueEdit } from "./value-edit";
 import type { NutrientsData } from "./nutrient-rows";
 import {
   GAP_PX,
@@ -93,17 +94,9 @@ function Lights({ r, id, c, R }: { r: Ring; id: string; c: number; R: number }) 
   );
 }
 
-/** A number edited where it is (PAT-13): its value, its name, and how it is saved. */
-export type RingEditor = {
-  value: number;
-  label: string;
-  save: (n: number) => Promise<string | null>;
-} | null;
-
 /**
  * A ring's square: drawn alone, or in a box a button that picks its macro and, held, turns its
- * number into a field (`MisuraCell`'s way: a field cannot sit in a button, so the square is then
- * a group). Held from the red arc (`[data-limit]`), the field is the limit's.
+ * number into a field over it (`useValueEdit`). Held from the red arc (`[data-limit]`), the field is the limit's.
  */
 function Square({
   className,
@@ -114,6 +107,7 @@ function Square({
   onClick,
   editor,
   limitEditor,
+  no,
   art,
   num,
 }: {
@@ -124,36 +118,21 @@ function Square({
   aria: string;
   pressed?: boolean | undefined;
   onClick?: (() => void) | undefined;
-  editor: RingEditor;
-  limitEditor: RingEditor;
+  editor: MeasureEditor;
+  limitEditor: MeasureEditor;
+  no?: string | null | undefined;
   art: ReactNode;
   num: ReactNode;
 }) {
   // which number the hold edits: where the finger landed (the arc, or anywhere else)
-  const onArc = useRef(false);
-  const hold = useMeasureHold(editor ?? limitEditor);
-  const target = onArc.current && limitEditor ? limitEditor : (editor ?? limitEditor);
-  if (target && hold.editing)
-    return (
-      <div
-        className={className + " editable"}
-        style={style}
-        role="group"
-        aria-label={aria}
-        data-f={field}
-      >
-        {art}
-        <MeasureNumber
-          {...target}
-          shown={num}
-          open
-          onDone={() => {
-            onArc.current = false;
-            hold.done();
-          }}
-        />
-      </div>
-    );
+  const [onArc, setOnArc] = useState(false);
+  const limit = limitEditor && (onArc || !editor);
+  const edit = useValueEdit(measureEditor(limit ? limitEditor : editor), {
+    of: ".k-num",
+    // the limit is typed over the macro's number, which is not its own
+    quiet: !!limit,
+    no,
+  });
   if (!onClick && !editor && !limitEditor)
     return (
       <div className={className} style={style} data-f={field}>
@@ -161,20 +140,15 @@ function Square({
         {num}
       </div>
     );
-  const b = hold.button(className, aria, pressed, onClick);
   return (
-    <button
-      {...b}
-      onPointerDown={(e: PointerEvent) => {
-        onArc.current = !!(e.target as Element).closest?.("[data-limit]");
-        b.onPointerDown?.(e);
-      }}
-      style={style}
-      data-f={field}
+    <EditTile
+      {...{ edit, className, field, style, aria, pressed, onClick }}
+      holds={!!(editor || limitEditor)}
+      onPart={(at) => setOnArc(!!at.closest("[data-limit]"))}
     >
       {art}
       {num}
-    </button>
+    </EditTile>
   );
 }
 
@@ -187,6 +161,7 @@ export function MacroRings({
   onPick,
   editor,
   limitEditor,
+  no,
   only = null,
 }: {
   data: NutrientsData;
@@ -200,15 +175,18 @@ export function MacroRings({
   picked?: string | null;
   onPick?: (key: string) => void;
   /** In a box, the measures he edits (a food's, a brand's per 100): a tile held edits its number. */
-  editor?: (key: string) => RingEditor;
+  editor?: (key: string) => MeasureEditor;
   /** In a box, the limit riding a ring (sugars, saturi per 100): held from its red arc. */
-  limitEditor?: (key: "sugars" | "sat") => RingEditor;
+  limitEditor?: (key: "sugars" | "sat") => MeasureEditor;
+  /** Not his to type (a sum): what a hold says (W-251). */
+  no?: string | null;
   /** The tiles lit beside the score (its criterion picked, his §189): the others dimmed. */
   only?: string[] | null;
 }) {
   const [ref, W] = useWidth(300);
   const rings = macroRings(data, by, lit);
   const gap = 4;
+  // the tile's own size is kit.css's `--cell`, the same sum: the server's page has it already
   const cell = Math.max(40, Math.floor((W - gap * (rings.length - 1)) / rings.length));
   const R = cell / 2 - 10;
   const c = cell / 2;
@@ -246,14 +224,19 @@ export function MacroRings({
             <Square
               className={"k-ring-sq" + (r.reached ? " ok" : "")}
               field={r.key}
-              style={{ height: cell, "--band": r.tone, "--mc": r.color } as CSSProperties}
+              style={{ "--band": r.tone, "--mc": r.color } as CSSProperties}
               aria={aria}
               pressed={onPick ? picked === r.key : undefined}
               onClick={onPick ? () => onPick(r.key) : undefined}
               editor={editor?.(r.key) ?? null}
               limitEditor={limEd}
+              no={no}
               art={
-                <svg width={cell} height={cell} className="k-ring-svg" aria-hidden="true">
+                <svg
+                  viewBox={`0 0 ${cell} ${cell}`}
+                  className="k-ring-svg"
+                  aria-hidden="true"
+                >
                   <Lights r={r} id={gid} c={c} R={R} />
                   <Ico
                     k={r.key}

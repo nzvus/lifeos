@@ -24,6 +24,7 @@ import {
 import { ownedBy, type Owner } from "../identity/owner";
 import { expandParts, NAME_MAX, type Part } from "../catalog/family";
 import { liveTwin } from "../catalog/live";
+import { goneBrandLines, storedBrand } from "../catalog/offered";
 import { linkEntryItemVerb } from "../entries/write";
 import { defineVerb, run, within } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
@@ -55,31 +56,48 @@ type Line = {
   unit: string;
 };
 
-const brandOf = (p: Part) => {
-  const x = p.defaults["preferredProduct"];
-  return typeof x === "string" ? x : null;
-};
-/** A part holds the line: its food, and its brand where the meal names one. */
-const fits = (p: Part, l: Line) =>
-  p.partItemId === l.itemId && (!brandOf(p) || brandOf(p) === l.productId);
+/** The parts' stored brands no longer offered (`food:brand`): each counts as none (W-252). */
+type Gone = ReadonlySet<string>;
+const nameOn = (p: Part) => p.partItemId + ":" + storedBrand(p);
+
+/** A part holds the line: its food, and its brand where the meal names one still offered. */
+const fits = (p: Part, l: Line, gone: Gone) =>
+  p.partItemId === l.itemId &&
+  (!storedBrand(p) || storedBrand(p) === l.productId || gone.has(nameOn(p)));
+/** The one that names just the line's brand first, a gone one too, else the first that fits. */
+function bestFit<T>(xs: readonly T[], ok: (x: T) => boolean, named: (x: T) => boolean) {
+  const i = xs.findIndex((x) => ok(x) && named(x));
+  return i >= 0 ? i : xs.findIndex(ok);
+}
+const names = (p: Part, l: Line) => storedBrand(p) === l.productId;
 
 /** Each line a part at its amount, no part left over (`parts` expanded, MOD-23). */
-function sameLines(lines: readonly Line[], parts: readonly Part[]): boolean {
+function sameLines(lines: readonly Line[], parts: readonly Part[], gone: Gone): boolean {
   if (lines.length !== parts.length) return false;
   const left = [...parts];
   return lines.every((l) => {
-    const i = left.findIndex(
-      (p) => fits(p, l) && Number(p.quantity) === Number(l.quantity),
+    const i = bestFit(
+      left,
+      (p) => fits(p, l, gone) && Number(p.quantity) === Number(l.quantity),
+      (p) => names(p, l),
     );
     return i >= 0 && !!left.splice(i, 1).length;
   });
 }
 
 /** The voce's lines as the meal's: a part that holds a line keeps its presets, at the line's amount. */
-function partsFrom(lines: readonly Line[], old: readonly Part[]): Part[] {
+function partsFrom(
+  lines: readonly Line[],
+  old: readonly Part[],
+  gone: Gone = new Set(),
+): Part[] {
   const left = [...old];
   return lines.map((l) => {
-    const i = left.findIndex((p) => fits(p, l));
+    const i = bestFit(
+      left,
+      (p) => fits(p, l, gone),
+      (p) => names(p, l),
+    );
     const was = i < 0 ? null : left.splice(i, 1)[0]!;
     if (was) return { ...was, quantity: l.quantity };
     return {
@@ -104,13 +122,21 @@ function keepParents(
   own: readonly Part[],
   isMeal: (id: string) => boolean,
   partsOf: (id: string) => readonly Part[] | null,
+  gone: Gone,
 ): Part[] | null {
   const left = lines.map((l) => ({ ...l, q: Number(l.quantity) }));
   const parents = own.filter((p) => isMeal(p.partItemId));
   for (const p of parents)
     for (const f of expandParts(p.partItemId, partsOf)) {
       const need = Number(f.quantity ?? 0) * Number(p.quantity ?? 1);
-      const l = left.find((x) => fits(f, x) && x.q >= need - 0.005);
+      const l =
+        left[
+          bestFit(
+            left,
+            (x) => fits(f, x, gone) && x.q >= need - 0.005,
+            (x) => names(f, x),
+          )
+        ];
       if (!l) return null;
       l.q -= need;
     }
@@ -122,6 +148,7 @@ function keepParents(
     ...partsFrom(
       rest,
       own.filter((p) => !isMeal(p.partItemId)),
+      gone,
     ),
   ];
 }
@@ -248,8 +275,17 @@ export const toLibraryVerb = defineVerb({
         });
         return { ...done, did: "updated" };
       }
-      if (sameLines(foods, expandParts(saved, partsOf))) return { ...done, did: "same" };
-      const parts = keepParents(foods, partsOf(saved)!, (x) => family.has(x), partsOf);
+      const held = expandParts(saved, partsOf);
+      if (sameLines(foods, held, new Set())) return { ...done, did: "same" };
+      const gone = new Set([...(await goneBrandLines(w.db, w.owner, held))].map(nameOn));
+      if (sameLines(foods, held, gone)) return { ...done, did: "same" };
+      const parts = keepParents(
+        foods,
+        partsOf(saved)!,
+        (x) => family.has(x),
+        partsOf,
+        gone,
+      );
       if (!parts) return { ok: false, refused: "kin", name };
       await within(w, setRecipePartsVerb, { id: saved, parts });
       return { ...done, did: "updated" };

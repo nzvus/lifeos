@@ -9,6 +9,15 @@ import type { ReactNode } from "react";
 import { F } from "./format";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
+import { timeEditor, useValueEdit } from "./value-edit";
+
+type ChartPart = {
+  text: string;
+  label: string;
+  onTap?: () => void;
+  open?: boolean;
+  save?: (time: string) => Promise<string | null>;
+};
 
 export type ChartHeadValue = {
   value: string;
@@ -24,10 +33,33 @@ export type ChartHeadValue = {
   /**
    * The value in parts, each changed by its own tap (a night's «00:43–08:44», Q-387 (a)); a part
    * with no tap is read only. With a tap, each part is its own cell with the corner, no «–»
-   * (Q-494 (B)); `open` while what its tap opened shows (its edge, `aria-expanded`).
+   * (Q-494 (B)); `open` while what its tap opened shows (its edge, `aria-expanded`). `save`: a
+   * time, held it is typed where it is (W-251).
    */
-  parts?: { text: string; label: string; onTap?: () => void; open?: boolean }[];
+  parts?: ChartPart[];
 };
+
+/** A time of a span: a tap opens its clock, a hold types it where it is. */
+function TimePart({ p }: { p: ChartPart }) {
+  const edit = useValueEdit(
+    p.save ? timeEditor({ value: p.text, aria: p.label, save: p.save }) : null,
+  );
+  return (
+    <>
+      <button
+        ref={edit.host}
+        type="button"
+        className="k-misnum"
+        aria-label={p.label + " " + p.text}
+        aria-expanded={!!p.open}
+        {...edit.press(p.onTap)}
+      >
+        {p.text}
+      </button>
+      {edit.field}
+    </>
+  );
+}
 
 export function ChartHead({
   glyph,
@@ -62,19 +94,7 @@ export function ChartHead({
               ? head.parts.map((p, i) => (
                   <span key={p.label}>
                     {i > 0 && !ends && "–"}
-                    {p.onTap ? (
-                      <button
-                        type="button"
-                        className="k-misnum"
-                        aria-label={p.label + " " + p.text}
-                        aria-expanded={!!p.open}
-                        onClick={p.onTap}
-                      >
-                        {p.text}
-                      </button>
-                    ) : (
-                      p.text
-                    )}
+                    {p.onTap ? <TimePart p={p} /> : p.text}
                   </span>
                 ))
               : head.value}

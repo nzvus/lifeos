@@ -199,7 +199,17 @@ export function ExercisePlanBox({
               ]
             : []),
           // that session as the gym draws it, cut to it (W-129 (24); Q-422 (a))
-          ...(ground ? [{ slot: "cube", key: "ground:" + (picked ?? ""), ground }] : []),
+          // (still read: its place waits, W-251)
+          ...(ground || (picked && onOpen && !view)
+            ? [
+                {
+                  slot: "cube",
+                  key: "ground:" + (picked ?? ""),
+                  kind: "exercise",
+                  ground,
+                },
+              ]
+            : []),
         ],
         ...(set
           ? {
