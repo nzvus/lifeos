@@ -162,9 +162,6 @@ function Held({
           if (!(at instanceof HTMLInputElement && box.current?.contains(at))) onAway();
         },
   );
-  useEffect(() => {
-    if (!still) box.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }, [still]);
   return (
     <span
       ref={box}
