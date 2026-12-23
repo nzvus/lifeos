@@ -35,7 +35,12 @@ export {
   type PlanVariant,
 } from "./PlanBox";
 export { ChipRow, type ChipItem } from "./ChipRow";
-export { VariantChip, VariantRow, type VariantTile } from "./VariantRow";
+export {
+  VariantChip,
+  VariantRow,
+  type VariantFace,
+  type VariantTile,
+} from "./VariantRow";
 export { FactRow, type Fact } from "./FactRow";
 export {
   Dock,
@@ -54,8 +59,7 @@ export type { Term } from "./terms";
 export { ListHead } from "./ListHead";
 export { AddTile, addResults, type AddResult } from "./AddTile";
 export { MergeInPlace } from "./MergeInPlace";
-export { KinRows, type KinChip, type KinWords } from "./KinRows";
-export { IngredientTable, shareBackground, type IngredientRow } from "./IngredientTable";
+export { IngredientTable, type IngredientRow } from "./IngredientTable";
 export { Verdict } from "./Verdict";
 export { FitLine } from "./FitLine";
 export { fitScale, FIT_FLOOR } from "./fit";
@@ -111,6 +115,7 @@ export { KCAL, MICRO, Nutrients } from "./Nutrients";
 export { MicroSky } from "./MicroSky";
 export { Score, ScoreBars, type CriteriaData, type CriteriaFilter } from "./Score";
 export { Trend, type TrendData } from "./Trend";
+export { energyL1 } from "./energy-rows";
 export { ChartHead, type ChartHeadValue } from "./ChartHead";
 export { Forms, type FormItem, type FormLook } from "./Forms";
 export { MeasureTree, MeasureDays, type MNode } from "./MeasureTree";

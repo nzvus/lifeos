@@ -81,3 +81,5 @@
 | REL-78 | OBJ-08 | details | OBJ-09 | 0..n | BD-43, his W-20 «come quei determinati passi sono stati compiuti» |
 | REL-79 | OBJ-05 | details | OBJ-09 | 0..n | BD-41 (a run or a walk in a session); MOD-65 |
 | REL-80 | OBJ-48 | derived from | OBJ-08 | 0..n | MOD-65 (a trip is a span of movimento; a session the same; REL-51 stands for steps) |
+| REL-81 | OBJ-25 | contains | OBJ-88 | 0..n | MOD-21 (levels), Q-565 (b): the ways after the first, which is the dish's own row |
+| REL-82 | OBJ-88 | made of | OBJ-39 | 1..n | MOD-21 (its own lines, whole) |

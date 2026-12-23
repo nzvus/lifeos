@@ -3,7 +3,6 @@ import type { FoodChoice } from "@lifeos/core/food/choices";
 import { inLibrary } from "@lifeos/core/kinds/catalog";
 import type { LibraryRow } from "./library";
 import {
-  brandSaysPerKg,
   exerciseRows,
   exerciseUsual,
   setsWords,
@@ -92,12 +91,6 @@ describe("Libreria's lists", () => {
     });
     expect(foodRows([savoiardi, brandOf(true)])[0]!.products![0]!.perKg).toBe(4.5);
     expect(foodRows([savoiardi, brandOf(false)])[0]!.products![0]!.perKg).toBeNull();
-  });
-  it("a marca says its €/kg only when no confezione of it is priced (Q-436 (a), W-149 (5))", () => {
-    expect(brandSaysPerKg({ perKg: 1.7, packs: [{ cents: 136 }] })).toBe(false);
-    expect(brandSaysPerKg({ perKg: 1.7, packs: [{ cents: null }, {}] })).toBe(true);
-    expect(brandSaysPerKg({ perKg: 1.7 })).toBe(true);
-    expect(brandSaysPerKg({ perKg: null, packs: [] })).toBe(false);
   });
   it("sorts by a nutrient, per 100 kcal, use or name; no value last", () => {
     const rows = foodRows(foods);

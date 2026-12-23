@@ -14,6 +14,7 @@ import { loggedHref } from "@/app/_server/undo";
 import { ownerClock } from "@/app/_server/clock";
 import { logicalDay } from "@lifeos/core/engines/time";
 import { readFoodChoices, readRecipeChoices } from "@lifeos/core/food/catalog";
+import { everyWay } from "@lifeos/core/food/ways";
 import {
   createEstimateRecipe,
   createRecipe,
@@ -67,7 +68,7 @@ export async function createSaved(
   if (await recipeNameTaken(r.db, r.owner, r.name.name))
     return r.again({ recipeName: RECIPE_WORDS.taken });
   // «Parti da…» only from a live saved meal of the person's own.
-  const recipes = await readRecipeChoices(r.db, r.owner, r.today, r.choices);
+  const recipes = everyWay(await readRecipeChoices(r.db, r.owner, r.today, r.choices));
   const base = recipes.some((x) => x.recipeId === basedOn) ? basedOn : null;
   const id = r.checked.estimate
     ? await createEstimateRecipe(r.db, r.owner, r.name.name, r.checked.lines[0]!.per100)

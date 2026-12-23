@@ -126,7 +126,6 @@ describe("a line as planned, by rule (PAT-108, MOD-58)", () => {
   it("R4: a row of member tiles draws a composition row", () => {
     expect(odd("exercise", "cube", "cube")).toBeNull();
     expect(odd("exercise", "uses", "pick")).toBeNull();
-    expect(odd("recipe", "kin", "kin")).toBeNull();
     expect(odd("water", "drinks", "steps")).toBeNull();
     expect(odd("food", "packs", "tile")).toBeNull();
     // a confezione's size, price and value are one member tile (ATT-150)

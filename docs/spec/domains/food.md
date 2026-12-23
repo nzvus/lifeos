@@ -15,6 +15,10 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   own value only where no brand holds the field; a line with no product reads that. [ADR-0068, Q-512 (a); supersedes
   «no mean» (x06, c08)] — Today: built in the add (`choices.ts`) and on view (`overBrands`, the micros, kinds and
   compounds of every page with choices; #567); not yet in the box (food-data §9 step 3).
+  A saved meal with several ricette (MOD-21) reads the same mean (Q-567 (a)): voto, criteria, kcal, macros, micros and
+  price, each ricetta weighted by its uses in 90 days, one never used counting once, one without the number left out;
+  on read, never stored, the same in the Elenco and the add. — Today: built (`core/food/ways.ts` `waysMean`,
+  `meanPortion`; web `meal-box.ts` `dishBox`; `ways.db.test.ts`).
 - **FD-03** A barcode belongs to the format (GS1: new GTIN per net content); a format has its weight,
   a free name (default its size) and own values only where its label differs; no formats in meals (x06); a
   cooked version stays a brand «Cotte» (Q-153 (a)). [FOOD-48, objects §3–§4, ADR-0060, MOD-22] — Today: built.
@@ -105,13 +109,11 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
 
 - **FD-33** Limits (salt, free sugars, saturated) are judged on the day and on the 7-day mean; the score uses
   the mean; the bar shows the week's mean as a tick. [ranges §5 §9.4, E5 «Week»] — Today: built.
-- **FD-34** A day still going is judged on eaten + planned; an «at least» number is not called short before
-  the day ends («giornata incompleta»). Fallbacks: no weight → protein 10–35 % E (EFSA/IOM); carbs' floor
-  never past 45 % of E; salt without a sweat allowance (said on the bar). [ranges §7 §8b §9.3] — Today:
-  built.
-- **FD-35** A meal gets bands only where evidence is per meal: protein from 0.25 g/kg (0.25–0.4, ISSN 2017),
-  leucine ≈ 2.5 g; the rest shows its share of the slot or day. [FOOD-02, ranges §5] — Today: partial
-  (leucine not judged).
+- **FD-34** A day still going is judged on eaten + planned; an «at least» number is not called short before the day
+  ends («giornata incompleta»). Fallbacks: no weight → protein 10–35 % E (EFSA/IOM); carbs' floor never past 45 % of
+  E; salt without a sweat allowance (said on the bar). [ranges §7 §8b §9.3] — Today: built.
+- **FD-35** A meal gets bands only where evidence is per meal: protein from 0.25 g/kg (0.25–0.4, ISSN 2017), leucine ≈
+  2.5 g; the rest shows its share of the slot or day. [FOOD-02, ranges §5] — Today: partial (leucine not judged).
 - **FD-36** Kinds judged: free sugars, SFA, trans, omega-3 ≥ 0.5 % E, omega-6 4–10 % E (EFSA 2010),
   inulin+FOS; the other kinds are shown, unjudged. No macro is judged by origin or absorption beyond DIAAS
   protein quality (x07). [ranges §8b, FOOD-30, n11] — Today: built.
@@ -126,10 +128,9 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   below, «non so»; the summary counts judged ones. [n11, FOOD-30, Q-620 (a)] — Today: the period's in `read/micros.ts`, drawn nowhere; Oggi judges any known value (not built).
 
 ## 6. The meal score (MOD-43)
-- **FD-50** Scope: a meal (sum of its lines) or a food, on 100 kcal of it (food page, Library sort «Voto»).
-  No score under 5 kcal («senza voto»: a coffee), for herbs and spices, for an intake, or without density
-  (limits alone never make a good score). [FOOD-01, FOOD-03, meal-score §8] — Today: built
-  (`core/food/score.ts`).
+- **FD-50** Scope: a meal (sum of its lines) or a food, on 100 kcal of it (food page, Library sort «Voto»). No score
+  under 5 kcal («senza voto»: a coffee), for herbs and spices, for an intake, or without density (limits alone never
+  make a good score). [FOOD-01, FOOD-03, meal-score §8] — Today: built (`core/food/score.ts`).
 - **FD-51** Parts with fixed weights (adjustable: not now, x10). \* = the app's own numbers (FD-30), no source sets
   them: the voto says «dell'app*» (W-162; `registry.ts` `own`). [FOOD-01, meal-score §8 §9] — Today: built.
 
@@ -167,9 +168,8 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   Today: built (`core/food/portion*.ts`, `FLOOR`; Today's score; `mealL0`); a meal's kcal verdict and its share of the spend (Q-72 (a)) wait for the band on top (W-17).
 
 ## 7. Caffeine, creatine and intakes
-- **FD-60** A dose is the compound on the line (mg caffeine, g creatine per 100 × grams), never a name; a
-  line with no time counts at noon; the day reads the 60 days before it. [FOOD-18, FOOD-21, compounds §4] —
-  Today: built.
+- **FD-60** A dose is the compound on the line (mg caffeine, g creatine per 100 × grams), never a name; a line with no
+  time counts at noon; the day reads the 60 days before it. [FOOD-18, FOOD-21, compounds §4] — Today: built.
 - **FD-61** Caffeine left(t) = Σ dose × ½^(h / 5 h). Bedtime = that evening's sleep, else the median of his
   last 14 nights, else 23:30 said «di solito». A personal half-life 3/5/7 h waits for BODY-11. [FOOD-40,
   compounds §5; EFSA 2015] — Today: built.

@@ -50,7 +50,6 @@ import { CollectionSection } from "./collection-sample";
 import { ChoiceListSection } from "./choicelist-sample";
 import { PrepsSection } from "./preps-sample";
 import { ListSection } from "./list-sample";
-import { KinSample } from "./kin-sample";
 import { PacksSample } from "./packs-sample";
 import { FootSamples } from "./foot-samples";
 import { PickSample } from "./pick-sample";
@@ -58,6 +57,7 @@ import { BalanceSample } from "./balance-sample";
 import { RingsSample } from "./rings-sample";
 import { DayCardSample } from "./day-card-sample";
 import { SwipeSample } from "./swipe-sample";
+import { TouchSample } from "./touch-sample";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { ownerClock } from "@/app/_server/clock";
@@ -675,11 +675,7 @@ export default async function KitPage({
         <h2>Marche e confezioni</h2>
         <PacksSample />
       </section>
-
-      <section className="k-section g2" id="kin" aria-label="Genitori e figli">
-        <h2>Genitori e figli</h2>
-        <KinSample />
-      </section>
+      <TouchSample />
 
       <RingsSample />
       <DayCardSample />

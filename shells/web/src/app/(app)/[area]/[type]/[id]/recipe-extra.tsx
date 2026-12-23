@@ -17,6 +17,7 @@ import {
   readFoodEstimates,
   readRecipeChoices,
 } from "@lifeos/core/food/catalog";
+import { everyWay } from "@lifeos/core/food/ways";
 import { mealPage } from "@/features/library/library";
 import { LogRecipe } from "./log-recipe";
 import { mealCost, mealPlan } from "@/features/box/meal";
@@ -30,7 +31,7 @@ export const recipeExtra: Build = async (db, owner, id) => {
   const { clock, weights } = await ownerClock();
   const today = logicalDay(new Date(), clock);
   const foods = await readFoodChoices(db, owner, today);
-  const recipes = await readRecipeChoices(db, owner, today, foods);
+  const recipes = everyWay(await readRecipeChoices(db, owner, today, foods));
   const page = mealPage(foods, recipes, id);
   const recipe = recipes.find((r) => r.recipeId === id);
   if (!page || !recipe) return null;

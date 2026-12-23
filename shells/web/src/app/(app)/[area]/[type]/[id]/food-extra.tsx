@@ -15,6 +15,7 @@ import {
   readFoodFormats,
   readRecipeChoices,
 } from "@lifeos/core/food/catalog";
+import { everyWay } from "@lifeos/core/food/ways";
 import { dayMicros } from "@lifeos/core/food/micros";
 import { readPantry } from "@lifeos/core/pantry";
 import { OpenBox } from "@/features/day/OpenBox";
@@ -47,7 +48,11 @@ export const foodExtra: Build = async (db, owner, id, query) => {
   const { clock, weights } = await ownerClock();
   const today = logicalDay(new Date(), clock);
   const foods = await readFoodChoices(db, owner, today);
-  const page = foodPage(foods, await readRecipeChoices(db, owner, today, foods), id);
+  const page = foodPage(
+    foods,
+    everyWay(await readRecipeChoices(db, owner, today, foods)),
+    id,
+  );
   if (!page) return null;
   const [formats, targets, micros, estimates, pantry] = await Promise.all([
     readFoodFormats(db, owner, id, today),

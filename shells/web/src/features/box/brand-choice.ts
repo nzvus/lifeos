@@ -3,17 +3,62 @@
  * builder for a day's line and a saved meal's in the Library (his 5 Dec, W-146: «perché non lo
  * fai esattamente uguale alla timeline? … unifica il codice e i comportamenti di tutto»). Pure.
  */
-import { brandTint, F, type ChoiceOption, type ChoiceSort } from "@lifeos/kit";
+import {
+  brandTint,
+  energyL1,
+  energyStrip,
+  F,
+  type ChoiceOption,
+  type ChoiceSort,
+  type NutrientsData,
+  type VariantFace,
+} from "@lifeos/kit";
+import { pickKey } from "@lifeos/core/food/states";
 import { food } from "@/i18n/food";
 
+/** A brand's macros per 100, as its label says them: its chip's kcal and strip. */
+export type BrandValues = Readonly<
+  Partial<Record<"protein" | "carbs" | "fat" | "fibre", number>>
+>;
+
 /**
- * A food's choices: each brand with its packs. No score on a choice (his 5 Dec night: «è
- * ripetitivo perché sta sopra»): a pick changes the line's own score, right above.
+ * What a brand's chip says (W-214, Q-646 (a)), one builder for a food's brands and a line's: small
+ * its kcal as its box counts them (`energyL1`, from its macros), its score and the strip of those
+ * macros by their energy; touched, `more` too (its price).
  */
+export function brandFace(
+  values: BrandValues | undefined,
+  more: readonly string[],
+  score?: number,
+): VariantFace {
+  const v = (k: keyof BrandValues) => values?.[k] ?? 0;
+  const data: NutrientsData = {
+    macros: [
+      { key: "protein", v: v("protein") },
+      { key: "carbs", v: v("carbs") },
+      { key: "fat", v: v("fat") },
+      { key: "fiber", v: v("fibre") },
+    ],
+  };
+  const strip = energyStrip(data);
+  const kcal = energyL1(data)?.short;
+  return {
+    ...(kcal ? { values: [kcal] } : {}),
+    ...(more.length ? { more } : {}),
+    ...(score === undefined ? {} : { voto: score }),
+    ...(strip.length ? { strip } : {}),
+  };
+}
+
+/** A food's choices: each brand with its packs, and what its chip says of it. */
 export type BrandChoices = {
   marche: readonly {
     id: string;
     name: string;
+    /** Its macros per 100: its kcal and its strip. */
+    values?: BrandValues;
+    /** The score the line would have with it, by the line's preps (`pickKey`; «» none). */
+    scores?: Readonly<Record<string, number>>;
     /**
      * Archived or deleted since a line named it (MOD-20): no choice any more — shown only on
      * the line that has it, so the day keeps its name.
@@ -48,31 +93,40 @@ export const brandSorts = (): ChoiceSort[] => [
 /**
  * The tiles: «Nessuna marca», then each confezione as «confezione · marca» (the size first: a cut
  * name still tells two apart) in its brand's colour, a lighter shade per confezione, with its
- * price and € a kg (or a l); a bare brand only where it is this line's own (`value`).
+ * price and € a kg (or a l); a bare brand only where it is this line's own (`value`). `preps`: the
+ * line's own, whose score each brand says; not told, a score only where no line of the food has any.
  */
 export function brandOptions(
   b: BrandChoices,
   value: string,
   unit: string,
+  preps?: readonly string[],
 ): ChoiceOption[] {
+  const scoreOf = (m: BrandChoices["marche"][number]) => {
+    if (preps) return m.scores?.[pickKey(preps)];
+    return Object.keys(m.scores ?? {}).every((k) => k === "")
+      ? m.scores?.[""]
+      : undefined;
+  };
   const per = unit === "ml" ? "l" : "kg";
   const tile = (
     p: string | null,
     f: string | null,
     label: string,
     tint: string,
+    m?: BrandChoices["marche"][number],
     cents?: number,
     perKg: number | null = null,
   ): ChoiceOption => {
-    const sub = [
+    const more = [
       ...(cents ? [F.num(cents / 100, "€")] : []),
       ...(perKg === null ? [] : [F.num(perKg, "€") + "/" + per]),
-    ].join(" · ");
+    ];
     return {
       value: brandPick(p, f),
       label,
       tint,
-      ...(sub ? { sub } : {}),
+      face: brandFace(m?.values, more, m && scoreOf(m)),
       ...(f ? { values: { perKg } } : {}),
     };
   };
@@ -87,7 +141,7 @@ export function brandOptions(
   return [
     tile(null, null, food.meal.ingredients.noBrand, "var(--muted)"),
     ...b.marche.flatMap((m) => [
-      ...[tile(m.id, null, m.name, tintOf(m))].filter((o) => o.value === value),
+      ...[tile(m.id, null, m.name, tintOf(m), m)].filter((o) => o.value === value),
       // € a kg (or a l): cents per gram × 1000 / 100
       ...m.packs
         // one that is gone only where it is this line's own
@@ -98,6 +152,7 @@ export function brandOptions(
             k.id,
             k.name + " · " + m.name,
             m.gone || k.gone ? "var(--muted)" : tintOf(m, "confezione"),
+            m,
             k.cents,
             k.cents && k.size ? (k.cents * 10) / k.size : null,
           ),

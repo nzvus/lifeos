@@ -8,9 +8,16 @@
  * pick does.
  */
 import { useEffect, useState } from "react";
-import { AddTile, RowScore, type BoxEntry } from "@lifeos/kit";
+import { AddTile, RowScore, ShutBox, type BoxEntry } from "@lifeos/kit";
 import { disusedChips, disusedFilter } from "@lifeos/core/catalog/disused";
-import { LINE_TYPES, rankNow, thingFacts, type Thing } from "@lifeos/core/things/things";
+import {
+  canBeHeld,
+  HELD_TYPES,
+  LINE_TYPES,
+  rankNow,
+  thingFacts,
+  type Thing,
+} from "@lifeos/core/things/things";
 import { add } from "@/i18n/add";
 import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
@@ -19,9 +26,10 @@ const W = add.inPlace;
 
 /**
  * The line's own cells (Q-291 (a), Q-272 (a)): name · what a tap adds · score, as the line it
- * becomes — no box in the box. Also a meal offered as a parent inside a meal's box (Q-380 (a)).
+ * becomes — no box in the box. A meal is never drawn so: it is the Library's own shut row
+ * wherever it is offered or held (`ShutBox`, PAT-110).
  */
-export function LineCells({
+function LineCells({
   name,
   value,
   score,
@@ -53,6 +61,9 @@ export type LineFood = Pick<
 > & {
   entry: BoxEntry;
 };
+
+/** What the search can offer, in its chips' order: the lines' types, then a saved meal. */
+const OFFERED = [...LINE_TYPES, ...HELD_TYPES];
 
 /** The minute now, «Adesso»'s rank when the place gives none. */
 const nowMinute = () => new Date().getHours() * 60 + new Date().getMinutes();
@@ -86,9 +97,13 @@ export function LineAdd({
         ...disusedChips(t),
         ...thingFacts(t, at),
         thing: t,
-        node: <LineCells name={t.name} value={t.entry.value} score={t.entry.score} />,
+        node: canBeHeld(t) ? (
+          <ShutBox entry={t.entry} />
+        ) : (
+          <LineCells name={t.name} value={t.entry.value} score={t.entry.score} />
+        ),
       }))}
-      types={LINE_TYPES.filter((k) => foods.some((t) => t.type === k)).map((k) => ({
+      types={OFFERED.filter((k) => foods.some((t) => t.type === k)).map((k) => ({
         key: k,
         label: W.types[k],
       }))}
@@ -111,8 +126,11 @@ export function LineAdd({
   );
 }
 
-/** What a place that reads its foods on open is given: the read (`VerbServer.food.lines`). */
-export type ReadLines = () => Promise<{ cibi: LineFood[]; rankAt: number }>;
+/** What a place that reads its foods on open is given: the read (`VerbServer.food.lines`);
+ *  `meals`: the saved meals too, where a meal can hold one. */
+export type ReadLines = (
+  meals?: boolean,
+) => Promise<{ cibi: LineFood[]; rankAt: number }>;
 
 /**
  * `LineAdd` where the page did not send the foods (the Library, W-10): mounted when «+» opens it,
@@ -120,21 +138,29 @@ export type ReadLines = () => Promise<{ cibi: LineFood[]; rankAt: number }>;
  */
 export function LineAddRead({
   read,
+  meals = false,
+  not,
   busy = false,
   ...rest
-}: Omit<Parameters<typeof LineAdd>[0], "cibi" | "rankAt"> & { read: ReadLines }) {
+}: Omit<Parameters<typeof LineAdd>[0], "cibi" | "rankAt"> & {
+  read: ReadLines;
+  /** The saved meals offered too (MOD-23, Q-630 (a)): in a saved meal's own box. */
+  meals?: boolean;
+  /** The ids not offered here: the meal itself, what it holds, what holds it (no loop). */
+  not?: ReadonlySet<string>;
+}) {
   const [got, setGot] = useState<Awaited<ReturnType<ReadLines>> | null>(null);
   useEffect(() => {
     let on = true;
-    void read().then((r) => on && setGot(r));
+    void read(meals).then((r) => on && setGot(r));
     return () => {
       on = false;
     };
-  }, [read]);
+  }, [read, meals]);
   return (
     <LineAdd
       {...rest}
-      cibi={got?.cibi ?? []}
+      cibi={(got?.cibi ?? []).filter((c) => !not?.has(c.id))}
       rankAt={got?.rankAt}
       busy={busy || got === null}
     />

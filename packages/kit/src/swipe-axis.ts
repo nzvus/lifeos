@@ -11,8 +11,12 @@ export function lockAxis(mx: number, my: number): "h" | "v" | null {
   return null;
 }
 
-/** Where a finger landed, and its axis once clear. */
-export type Drag = { x: number; y: number; axis: "h" | "v" | null };
+/**
+ * Where a finger landed, its axis once clear, and the shift of its last move (`dx`): the lift
+ * reads that, never the one drawn. On a busy page the last moves and the lift come before React
+ * draws, and a whole swipe was lost.
+ */
+export type Drag = { x: number; y: number; axis: "h" | "v" | null; dx?: number };
 
 /**
  * One move of a row's swipe: locks the axis (and captures the pointer on «h»), then the shift the
@@ -30,5 +34,6 @@ export function dragShift(
     d.axis = lockAxis(mx, e.clientY - d.y);
     if (d.axis === "h") e.currentTarget.setPointerCapture(e.pointerId);
   }
-  return d.axis === "h" ? (both ? mx : Math.min(0, mx)) : null;
+  if (d.axis !== "h") return null;
+  return (d.dx = both ? mx : Math.min(0, mx));
 }

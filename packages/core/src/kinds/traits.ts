@@ -18,7 +18,8 @@ export const isState = (k: Declared) => classOf(k) === "state";
 
 /**
  * A stored catalog is the top of its levels (MOD-21: a brand and a pack climb to their food): some
- * type stored in it declares the family rule `levels` with no parent.
+ * type stored in it declares the family rule `levels` with no parent. A thing made of others (a
+ * dish, `lines`) is the top of its ricette, never the food something climbs to.
  */
 export const isLevelsRoot = (catalog: string) =>
   CATALOG_TYPES.some(
@@ -26,7 +27,19 @@ export const isLevelsRoot = (catalog: string) =>
       t.storage.table === "catalog_items" &&
       t.storage.catalog === catalog &&
       t.family.rule === "levels" &&
-      t.family.parent === null,
+      t.family.parent === null &&
+      !t.lines,
+  );
+
+/**
+ * The stored catalogs whose things are made of `type` (`lines`): a dish and its ricette are made of
+ * food (MOD-21), a routine of exercises.
+ */
+export const madeOf = (type: string): string[] =>
+  CATALOG_TYPES.flatMap((t) =>
+    t.lines?.type === type && t.storage.table === "catalog_items"
+      ? [t.storage.catalog]
+      : [],
   );
 
 /**

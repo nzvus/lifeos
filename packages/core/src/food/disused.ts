@@ -55,7 +55,7 @@ export function disusedFood(
   foods: readonly Pick<FoodChoice, "key" | "foodId" | "life">[],
   recipes: readonly Pick<
     RecipeChoice,
-    "key" | "recipeId" | "parts" | "parents" | "life"
+    "key" | "recipeId" | "parts" | "parents" | "life" | "ways"
   >[],
   today: IsoDate,
   /** Ids kept whatever their use (his preferiti). */
@@ -63,7 +63,9 @@ export function disusedFood(
   rule: UseRule = USE_RULE,
 ): Set<string> {
   const kept = new Set(keep);
-  for (const r of recipes) {
+  for (const r of recipes.flatMap(
+    (x): readonly Pick<RecipeChoice, "recipeId" | "parts" | "parents">[] => x.ways ?? [x],
+  )) {
     // a part's key is its food's id, or «cibo:marca»
     for (const p of r.parts) kept.add(p.key.split(":")[0]!);
     for (const p of r.parents ?? []) kept.add(p.id);

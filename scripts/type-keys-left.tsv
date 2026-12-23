@@ -4,7 +4,7 @@ packages/core/src/account/csv.ts	1	one type's own code: a meal's CSV, a row per 
 packages/core/src/account/dock-row.ts	1	the water's step, a `keyof DockStep`	not scheduled: a map typed by type key (rule 3)
 packages/core/src/entries/estimate.ts	1	one type's own code: a meal's label numbers (FD-92)	not scheduled: a map typed by type key (rule 3)
 packages/core/src/food/choices.ts	1	the intake flag's own field (rule 4)	FD-64's flag
-packages/core/src/food/intake-moves.ts	6	FD-64's one move, run 30 Nov (rule 4)	FD-64's flag
+packages/core/src/food/intake-moves.ts	4	FD-64's one move, run 30 Nov (rule 4)	FD-64's flag
 packages/core/src/goals/write.ts	2	Obiettivi, a page to redo whole (rule 12)	step 8, session 11
 shells/web/src/app/(app)/aggiungi/pasto/actions.ts	1	an old page (rule 12, W-42)	step 9
 shells/web/src/app/(app)/aggiungi/pasto/meal-input.ts	1	an old page (rule 12, W-42)	step 9

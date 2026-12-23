@@ -10,6 +10,7 @@
  *   ruolo goes (an intake has none, FD-64).
  * Pure: the script (`scripts/intake-as-dose.ts`) reads, prints and writes.
  */
+import { madeOf } from "../kinds/traits";
 import { intakeOf } from "./intake";
 
 export type MoveEntry = {
@@ -40,6 +41,7 @@ export function intakeMoves(t: {
   entryValues: readonly MoveEntryValue[];
 }): { unlink: string[]; toIntake: string[]; kept: { id: string; why: string }[] } {
   const catalog = new Map(t.items.map((i) => [i.id, i.catalog]));
+  const isMeal = (id: string) => madeOf("food").includes(catalog.get(id) ?? "");
   const stored = new Map<string, Record<string, string | boolean>>();
   const compounds = new Map<string, Record<string, string>>();
   for (const v of t.values) {
@@ -67,8 +69,7 @@ export function intakeMoves(t: {
   const kept: { id: string; why: string }[] = [];
   for (const e of t.entries) {
     if (e.deletedAt) continue;
-    if (e.kind === "intake" && e.itemId && catalog.get(e.itemId) === "recipe")
-      unlink.push(e.id);
+    if (e.kind === "intake" && e.itemId && isMeal(e.itemId)) unlink.push(e.id);
     if (e.kind !== "meal") continue;
     const ls = lines.get(e.id) ?? [];
     if (ls.length === 0 || !ls.every((l) => byDose(l.itemId))) continue;
@@ -81,7 +82,7 @@ export function intakeMoves(t: {
     else {
       toIntake.push(e.id);
       // a meal logged from «CAFFÉ» moves and forgets it in the same run (twice = nothing)
-      if (e.itemId && catalog.get(e.itemId) === "recipe") unlink.push(e.id);
+      if (e.itemId && isMeal(e.itemId)) unlink.push(e.id);
     }
   }
   return { unlink, toIntake, kept };

@@ -63,7 +63,7 @@ import {
   setPackPriceVerb,
   setPackSizeVerb,
 } from "../food/edit";
-import { addChildVerb, addParentVerb, setParentKVerb } from "../food/kin";
+import { addParentVerb, setParentKVerb } from "../food/kin";
 import {
   createEstimateRecipeVerb,
   createRecipeVerb,
@@ -72,6 +72,7 @@ import {
 } from "../food/recipes";
 import { removeBrandVerb, removePackVerb } from "../food/remove";
 import { toLibraryVerb } from "../food/to-library";
+import { createWayVerb } from "../food/way-verbs";
 import { createGoalVerb } from "../goals/write";
 import { recordTimingsVerb } from "../measures/timings";
 import { createUserKindVerb } from "../kinds/user";
@@ -170,8 +171,8 @@ export const CATALOG_VERBS = [
   setIntakeVerb,
   setParentKVerb,
   addParentVerb,
-  addChildVerb,
   createRecipeVerb,
+  createWayVerb,
   replaceRecipeVerb,
   createEstimateRecipeVerb,
   setRecipePartsVerb,

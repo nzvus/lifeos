@@ -22,7 +22,6 @@ import type { ExerciseRecords } from "@lifeos/core/training";
 import type { ExerciseSet } from "./exercise-rows";
 import { LABEL_FIELDS, type SortKey } from "@lifeos/core/kinds/catalog";
 import { objects } from "@/i18n/objects";
-import type { MealKin } from "./kin";
 
 /** A brand of a food as its open box shows it; `box` from the page, when the list is judged. */
 export type Product = {
@@ -47,6 +46,8 @@ export type Product = {
   values: Record<string, number>;
   /** Its score per 100 kcal, when the list is judged: which brand shows first (§130). */
   voto?: number;
+  /** The score a meal's line would have with it, by the line's preps (`brandScores`, W-214). */
+  scores?: Record<string, number>;
   /** Its own usual quantity (PAT-107); his own value is the food's. */
   usual?: LibraryRow["usual"];
 };
@@ -106,7 +107,8 @@ export type LibraryRow = {
   name: string;
   /** A food's products, or a saved meal's foods. */
   sub: string;
-  /** Words it is found by and not shown: the names merged into it («Unisci»). */
+  /** Words it is found by and not shown: the names merged into it («Unisci»), and those of the
+   *  meals it holds (Q-630 (a)): searching one shows every meal it is in. */
   also?: string;
   uses: number;
   /** Field → number: per 100 for a food, per serving for a saved meal. */
@@ -179,27 +181,36 @@ export type LibraryRow = {
   /** Its object, for the verbs of its box's actions row (PAT-101, MOD-20). */
   obj?: { type: string; id: string; verbs: string[]; newHref: string; typeName: string };
   /** A saved meal: what its box holds when it opens in place (PAT-43), from the page. */
-  meal?: {
-    id: string;
-    estimate: boolean;
-    data: NutrientsData;
-    details: BoxDetails;
-    parts: MealPart[];
-    /** Its parents and children (MOD-23, PAT-103). */
-    kin?: MealKin;
-    /** Its foods for the «Ingredienti» band (§169): each parent's, then its own, edited in place. */
-    ingredients?: {
-      /** `stored`: a line of the meal (its foods not its own); else found by MOD-23's rule. */
-      parents: {
-        id: string;
-        name: string;
-        k: number;
-        stored?: boolean;
-        foods: MealFood[];
-      }[];
-      own: MealFood[];
-    };
+  meal?: MealInBox & {
+    /**
+     * A dish made in several ways (MOD-21, Q-565 (b)): its ricette, the most used first, each its
+     * own box; the dish's is their mean (Q-567 (a)), with what they cost on average.
+     */
+    ways?: MealWay[];
+    cents?: number;
   };
+};
+
+/** One ricetta of a dish, as its chip and the box it redraws need it. */
+export type MealWay = Pick<LibraryRow, "values" | "score" | "unscored"> & {
+  name: string;
+  meal: MealInBox;
+};
+
+export type MealInBox = {
+  id: string;
+  estimate: boolean;
+  data: NutrientsData;
+  details: BoxDetails;
+  parts: MealPart[];
+  /** Its lines for the «Ingredienti» band (§169): each meal it holds × k with the foods it
+   *  brings (MOD-23, Q-630 (a)), then its own foods, edited in place. */
+  ingredients?: {
+    held: { id: string; name: string; k: number; foods: MealFood[] }[];
+    own: MealFood[];
+  };
+  /** The meals that hold it, at any depth: never offered inside it (no loop). */
+  heldIn?: string[];
 };
 
 /** A food of a meal in its «Ingredienti» band: the choice's key, its words and its amount. */
@@ -276,9 +287,10 @@ function usualOf(f: FoodChoice): Pick<LibraryRow, "usual"> {
   return { usual: { value: u.value, set, roles: differ } };
 }
 
-/** The name today of the row with this object id (`?apri=`, his §369), or undefined. */
+/** The name today of the row with this object id (`?apri=`, his §369), or of the dish whose
+ *  ricetta it is; or undefined. */
 export const nameOfId = (rows: readonly LibraryRow[], id: string) =>
-  rows.find((r) => r.obj?.id === id)?.name;
+  rows.find((r) => r.obj?.id === id || r.meal?.ways?.some((w) => w.meal.id === id))?.name;
 
 /** The foods, each once: its products (ADR-0055) are counted under it, their uses added. */
 export function foodRows(foods: readonly FoodChoice[]): LibraryRow[] {
@@ -496,16 +508,6 @@ const withEdible = (c: FoodChoice): Record<string, string> =>
 /** Cents per 100 g/ml → euro per kg/l. */
 export const perKg = (centsPer100: string | undefined | null): number | null =>
   centsPer100 == null || centsPer100 === "" ? null : Number(centsPer100) / 10;
-
-/**
- * Whether a brand's tile says its «€/kg» (Q-436 (a), rule 03, his W-149 (5) «il prezzo… più volte
- * su varie tile»): only when none of its packs is priced — a priced confezione says the price
- * he typed, and the «€/kg» is computed from it.
- */
-export const brandSaysPerKg = (p: {
-  perKg: number | null;
-  packs?: readonly { cents?: number | null }[];
-}): boolean => p.perKg !== null && !(p.packs ?? []).some((k) => (k.cents ?? 0) > 0);
 
 /** A food's page (V-07, first part): its values, its products, the saved meals that use it. */
 export function foodPage(

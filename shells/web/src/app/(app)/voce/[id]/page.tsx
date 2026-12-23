@@ -17,6 +17,7 @@ import {
   readFoodEstimates,
   readRecipeChoices,
 } from "@lifeos/core/food/catalog";
+import { everyWay } from "@lifeos/core/food/ways";
 import { lineChoices } from "@lifeos/core/food/choices";
 import { typedEstimate } from "@lifeos/core/food/meal";
 import { EntrySheet } from "@/features/day/EntrySheet";
@@ -65,7 +66,7 @@ export default async function EntryEditPage({
     const role = item.values["role"];
     // no choices on this old page (rule 12, session 11): a food reads its own values, not its brands's
     const kinds = await readFoodEstimates(db, owner, foodIds(dayData), []);
-    const recipes = await readRecipeChoices(db, owner, ctx.today, choices);
+    const recipes = everyWay(await readRecipeChoices(db, owner, ctx.today, choices));
     // A meal typed as an estimate opens as typed.
     const est = typedEstimate(item.values, item.lines);
     const typed = est

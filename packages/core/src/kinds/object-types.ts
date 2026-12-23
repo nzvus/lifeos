@@ -79,6 +79,9 @@ const EDIBLE = {
   question: "name",
 } as const;
 
+/** A dish's own value naming its first way (its row's own lines, OBJ-88). */
+export const WAY_FIELD = "way";
+
 const PRICE = {
   key: "cents",
   type: "number",
@@ -141,13 +144,32 @@ export const OBJECT_TYPES: ObjectTypeInput[] = [
     area: "Cibo",
     hue: "food",
     storage: { table: "catalog_items", catalog: "recipe" },
-    // no variants: parents e children, a parent is a line (his §333, R-333; MOD-23)
-    family: { rule: "none" },
+    // the top of two levels, the dish and its ricette (MOD-21, Q-565 (b)); a meal inside a meal is
+    // a line (MOD-23), never a level
+    family: { rule: "levels", parent: null },
+    // the name of its first way, its own lines (OBJ-88); unset, the dish's own name
+    fields: [{ key: WAY_FIELD, type: "text", internal: true }],
     lines: { type: "food" },
     capture: "composer",
     verbs: [...ALL, "saveAs"],
     list: EATEN,
     savedFrom: { kind: "meal", parts: "lines" },
+    specialisation: "core/food",
+  },
+  {
+    // one way of making a dish (OBJ-88, Q-565 (b), Q-566 (a)): its own name and whole lines. Its
+    // own catalog key: the export's loader turns a meal under a meal into a held one (R-333)
+    key: "recipe_way",
+    form: "object",
+    name: "ricetta",
+    area: "Cibo",
+    hue: "food",
+    storage: { table: "catalog_items", catalog: "recipe_way" },
+    family: { rule: "levels", parent: "recipe" },
+    lines: { type: "food" },
+    capture: "composer",
+    verbs: ["create", "startFrom", "edit", "archive", "restore", "delete", "undo"],
+    list: { sort: ["use", "name"], search: ["name"] },
     specialisation: "core/food",
   },
   {
