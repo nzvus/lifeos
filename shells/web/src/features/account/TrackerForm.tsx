@@ -7,7 +7,7 @@
  * checks it and the errors come back by field.
  */
 import { useActionState, useState } from "react";
-import { Field, FormError } from "@lifeos/kit";
+import { Field, FormError, Group, Key, Say, BareField } from "@lifeos/kit";
 import { tracker } from "@/i18n/tracker";
 
 export type TrackerState = { errors: Record<string, string>; n: number };
@@ -29,7 +29,7 @@ export function TrackerForm({
   const set = (id: number, k: keyof Row, v: string) =>
     setRows((rs) => rs.map((r) => (r.id === id ? { ...r, [k]: v } : r)));
   return (
-    <form action={submit} className="k-stack g3">
+    <Group holds="things" send={submit}>
       <input
         type="hidden"
         name="fields"
@@ -61,76 +61,60 @@ export function TrackerForm({
         options={[...tracker.shapes]}
         error={e["shape"]}
       />
-      <div className="k-stack g2">
-        <span className="k-label">Cosa segni</span>
+      <Group>
+        <Say as="name">Cosa segni</Say>
         {rows.length === 0 && (
-          <p className="k-help">
+          <Say as="help">
             Senza campi è un segno solo: «fatto», con la sua ora. Aggiungi un campo per un
             numero, un voto, una scelta.
-          </p>
+          </Say>
         )}
         {rows.map((r, i) => (
-          <div key={r.id} className="k-panel k-stack g2">
-            <div className="k-line g2">
-              <input
-                className="k-text"
-                style={{ flex: 1, minWidth: 0 }}
+          <Group key={r.id} flow="panel">
+            <Group flow="line">
+              <BareField
+                beside
                 placeholder="la parola, per esempio: Intensità"
-                aria-label={"Campo " + (i + 1) + ": la parola"}
+                label={"Campo " + (i + 1) + ": la parola"}
                 value={r.label}
-                onChange={(x) => set(r.id, "label", x.target.value)}
+                onValue={(v) => set(r.id, "label", v)}
               />
-              <button
-                type="button"
-                className="k-btn act danger"
-                aria-label={"Togli il campo " + (i + 1)}
-                onClick={() => setRows((rs) => rs.filter((x) => x.id !== r.id))}
+              <Key
+                rank="danger"
+                label={"Togli il campo " + (i + 1)}
+                onPress={() => setRows((rs) => rs.filter((x) => x.id !== r.id))}
               >
                 Togli
-              </button>
-            </div>
-            <select
-              className="k-select"
-              aria-label={"Campo " + (i + 1) + ": il tipo"}
+              </Key>
+            </Group>
+            <BareField
+              label={"Campo " + (i + 1) + ": il tipo"}
               value={r.type}
-              onChange={(x) => set(r.id, "type", x.target.value)}
-            >
-              {TYPES.map(([v, l]) => (
-                <option key={v} value={v}>
-                  {l}
-                </option>
-              ))}
-            </select>
+              onValue={(v) => set(r.id, "type", v)}
+              options={TYPES.map(([value, label]) => ({ value, label }))}
+            />
             {(r.type === "number" || r.type === "integer") && (
-              <input
-                className="k-text"
+              <BareField
                 placeholder="unità (facoltativa): ml, km, pagine…"
-                aria-label={"Campo " + (i + 1) + ": l'unità"}
+                label={"Campo " + (i + 1) + ": l'unità"}
                 value={r.unit}
-                onChange={(x) => set(r.id, "unit", x.target.value)}
+                onValue={(v) => set(r.id, "unit", v)}
               />
             )}
             {r.type === "choice" && (
-              <input
-                className="k-text"
+              <BareField
                 placeholder="le opzioni, separate da virgole"
-                aria-label={"Campo " + (i + 1) + ": le opzioni"}
+                label={"Campo " + (i + 1) + ": le opzioni"}
                 value={r.choices}
-                onChange={(x) => set(r.id, "choices", x.target.value)}
+                onValue={(v) => set(r.id, "choices", v)}
               />
             )}
-            {e["field." + i] && (
-              <p className="k-help" role="alert">
-                {e["field." + i]}
-              </p>
-            )}
-          </div>
+            <FormError text={e["field." + i]} />
+          </Group>
         ))}
         {rows.length < MAX && (
-          <button
-            type="button"
-            className="k-btn secondary"
-            onClick={() => {
+          <Key
+            onPress={() => {
               setRows((rs) => [
                 ...rs,
                 { id: next, label: "", type: "number", unit: "", choices: "" },
@@ -139,13 +123,13 @@ export function TrackerForm({
             }}
           >
             + campo
-          </button>
+          </Key>
         )}
-      </div>
+      </Group>
       <FormError text={e["form"]} />
-      <button type="submit" className="k-btn primary" aria-busy={pending}>
+      <Key rank="main" sends busy={pending}>
         Crea il tracker
-      </button>
-    </form>
+      </Key>
+    </Group>
   );
 }
