@@ -58,6 +58,7 @@ describe("the band on this phone (BD-44, DT-67, W-233)", () => {
       "rows",
       "ask",
       "rows",
+      "at",
     ]);
     expect(sent).toEqual([]);
   });
@@ -67,6 +68,8 @@ describe("the band on this phone (BD-44, DT-67, W-233)", () => {
     const { hand } = handOf([file]);
     await Promise.all([opened(hand, user("a")), opened(hand, user("a"))]);
     expect(sent).toHaveLength(1);
+    // the row says what the server took, never only that the file was read
+    expect(shownNow()).toMatchObject({ days: [midnight] });
   });
 
   it("the picker shut with nothing chosen changes nothing; a file refused is said", async () => {

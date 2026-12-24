@@ -5420,6 +5420,9 @@ a.k-pill.link::after {
    pressed, nothing jumps or flashes. A press on a box's own button darkens only that button. */
 html {
   -webkit-tap-highlight-color: transparent;
+  /* a finger moved right is the day before (PageSwipe, PAT-54), never the browser's «back»:
+     Chrome on a touch laptop took it and went to the page seen last */
+  overscroll-behavior-x: none;
 }
 .k-box:not(.is-open):has(button.k-head) {
   cursor: pointer;
@@ -6487,8 +6490,9 @@ html {
   justify-content: center;
 }
 
-/* the actions row's coloured icons (his §169): «Registra» the colour of adding, «?» its own */
-.k-btn.act.icon.log {
+/* the actions row's coloured icons (his §169): «Registra» and «Nell'Elenco» the colour of adding,
+   «?» its own */
+.k-btn.act.icon:is(.log, .library) {
   color: var(--herb);
   border-color: color-mix(in oklab, var(--herb) 55%, transparent);
 }
@@ -9344,6 +9348,10 @@ body > .k-page {
   margin-inline: calc(-1 * var(--sp-3));
   padding-inline: var(--sp-3);
   scroll-padding-inline: var(--sp-3);
+}
+/* and a key under the tile it answers has no air of its own: the section's one gap (W-233) */
+.k-section > .k-infotile + .k-actrow {
+  padding-block: 0;
 }
 /* the day's filters are a sideways row (his 27 Nov, W-15: «non scorre, o interferisce tra lo
    scorrimento delle giornate»): they fill the line beside «Orari» and scroll when they are more

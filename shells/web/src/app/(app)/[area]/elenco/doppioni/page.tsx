@@ -6,11 +6,10 @@
  */
 import { notFound } from "next/navigation";
 import { PageHeader } from "@lifeos/kit";
-import { ownerClock } from "@/app/_server/clock";
+import { ownerToday } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { readNotTwins } from "@lifeos/core/account/not-twins";
-import { logicalDay } from "@lifeos/core/engines/time";
 import { readFoodChoices } from "@lifeos/core/food/catalog";
 import { exerciseTwins, twinPairs } from "@/features/library/twins";
 import { readExercises } from "@lifeos/core/training";
@@ -25,7 +24,7 @@ export default async function TwinsPage({
   if (area !== "cibo" && area !== "corpo") notFound();
   const owner = await requireOwner();
   const db = await getDb();
-  const today = logicalDay(new Date(), (await ownerClock()).clock);
+  const today = await ownerToday();
   const foods = await readFoodChoices(db, owner, today);
   const not = await readNotTwins(db, owner);
   const pairs = twinPairs(foods, not);

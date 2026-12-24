@@ -6,7 +6,7 @@
  * logged from now on reads the new values. Each write a verb through the door (PAT-24).
  */
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { catalogItems, catalogValues, entryLines, priceObservations } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
@@ -19,6 +19,7 @@ import { call, defineVerb } from "../verbs/door";
 import { SNAPSHOT_FIELDS } from "./choices";
 import { KIND_FIELDS } from "./kinds";
 import { MICRO_FIELDS } from "./micros";
+import { isPackName } from "./pack-name";
 import { OWN_FACTOR_FIELDS } from "./states";
 
 /** The fields a food or a brand carries as estimates per 100: kinds and micros (his §224). */
@@ -66,6 +67,36 @@ export function checkFood(
 const typedValues = z.record(z.string(), z.string());
 const unit = z.enum(["g", "ml"]);
 
+/** Where each value comes from (MOD-12), by field; one not named is typed. */
+export type ValueSources = Record<string, { source: string; confidence: string }>;
+const valueSources: z.ZodType<ValueSources> = z.record(
+  z.string(),
+  z.object({ source: z.string(), confidence: z.string() }),
+);
+
+/**
+ * Pure: a food's or a brand's label values to copy onto a new brand, each with its own source and
+ * confidence (W-201): a copy is never «typed» unless what it copies was.
+ */
+export function labelCopy(
+  rows: readonly {
+    field: string;
+    num: string | null;
+    source: string;
+    confidence: string;
+  }[],
+): { values: Partial<Record<FoodField, string>>; sources: ValueSources } {
+  const values: Partial<Record<FoodField, string>> = {};
+  const sources: ValueSources = {};
+  for (const f of SNAPSHOT_FIELDS) {
+    const r = rows.find((x) => x.field === f);
+    if (!r || r.num === null) continue;
+    values[f] = r.num;
+    sources[f] = { source: r.source, confidence: r.confidence };
+  }
+  return { values, sources };
+}
+
 /** A new food with its unit (g or ml) and typed values; "taken" if a live food has the name. */
 export const createFoodVerb = defineVerb({
   name: "createFood",
@@ -75,6 +106,7 @@ export const createFoodVerb = defineVerb({
     values: typedValues,
     barcode: z.string().nullable(),
     extra: typedValues,
+    sources: valueSources.optional(),
   }),
   write: async (w, f, given): Promise<{ id: string } | "taken"> => {
     if (await liveTwin(w.db, w.owner, "food", f.name, null)) return "taken";
@@ -89,6 +121,7 @@ export const createFoodVerb = defineVerb({
         itemId: id,
         field,
         num,
+        ...f.sources?.[field],
       })),
     ]);
     return { id };
@@ -105,19 +138,36 @@ export function createFood(
   barcode: string | null = null,
   /** Values beyond the label's eight (micros, caffeine, package size), checked by the caller. */
   extra: Readonly<Record<string, string>> = {},
+  /** Where each value read elsewhere comes from; one not named is typed (MOD-12). */
+  sources?: ValueSources,
 ): Promise<{ id: string } | "taken"> {
-  return call(db, owner, createFoodVerb, { name, unit, values, barcode, extra });
+  return call(db, owner, createFoodVerb, {
+    name,
+    unit,
+    values,
+    barcode,
+    extra,
+    ...(sources ? { sources } : {}),
+  });
 }
 
 /**
  * A new product of a food (ADR-0055): its brand as its name, the values its
  * label gives (the others are the food's); "taken" if the food has a live
- * product with that name, "gone" if the food is not a live one of the owner.
+ * product with that name, "gone" if the food is not a live one of the owner. A value copied
+ * from elsewhere names its source in `sources`; the others are typed (W-201). `barcode`: a code
+ * that came with no size, so with no pack to hold it (`readFoodByBarcode` finds it here too).
  */
 export const createProductVerb = defineVerb({
   name: "createProduct",
-  input: z.object({ foodId: z.string(), brand: z.string(), values: typedValues }),
-  write: async (w, { foodId, brand, values }, given) => {
+  input: z.object({
+    foodId: z.string(),
+    brand: z.string(),
+    values: typedValues,
+    sources: valueSources.optional(),
+    barcode: z.string().optional(),
+  }),
+  write: async (w, { foodId, brand, values, sources, barcode }, given) => {
     const food = await liveItem(w.db, w.owner, foodId, "food");
     if (!food) return "gone" as const;
     if (await liveTwin(w.db, w.owner, "product", brand, foodId)) return "taken" as const;
@@ -130,10 +180,15 @@ export const createProductVerb = defineVerb({
       },
     ]);
     const id = row!.id;
-    await w.add(
-      catalogValues,
-      Object.entries(values).map(([field, num]) => ({ itemId: id, field, num })),
-    );
+    await w.add(catalogValues, [
+      ...Object.entries(values).map(([field, num]) => ({
+        itemId: id,
+        field,
+        num,
+        ...sources?.[field],
+      })),
+      ...(barcode ? [{ itemId: id, field: "barcode", text: barcode }] : []),
+    ]);
     return { id };
   },
 });
@@ -144,14 +199,23 @@ export function createProduct(
   foodId: string,
   brand: string,
   values: Partial<Record<FoodField, string>>,
+  sources?: ValueSources,
+  barcode?: string | null,
 ): Promise<{ id: string } | "taken" | "gone"> {
-  return call(db, owner, createProductVerb, { foodId, brand, values });
+  return call(db, owner, createProductVerb, {
+    foodId,
+    brand,
+    values,
+    ...(sources ? { sources } : {}),
+    ...(barcode ? { barcode } : {}),
+  });
 }
 
 /**
  * «+» on a food's brands (his §197): a new product named `brand`, its label's values copied from
  * `fromId` — the most used brand, picked by the caller — when that is a live product of this food;
- * else only the food's. Its price and its formats stay its own (bought, scanned).
+ * else only the food's. Each value keeps its source (W-201). Its price and its formats stay its
+ * own (bought, scanned).
  */
 export async function createProductFrom(
   db: Db,
@@ -160,10 +224,15 @@ export async function createProductFrom(
   brand: string,
   fromId: string | null,
 ): Promise<{ id: string } | "taken" | "gone"> {
-  const values: Partial<Record<FoodField, string>> = {};
+  let copy: ReturnType<typeof labelCopy> = { values: {}, sources: {} };
   if (fromId) {
     const rows = await db
-      .select({ field: catalogValues.field, num: catalogValues.num })
+      .select({
+        field: catalogValues.field,
+        num: catalogValues.num,
+        source: catalogValues.source,
+        confidence: catalogValues.confidence,
+      })
       .from(catalogValues)
       .innerJoin(catalogItems, eq(catalogItems.id, catalogValues.itemId))
       .where(
@@ -175,12 +244,9 @@ export async function createProductFrom(
           isNull(catalogItems.deletedAt),
         ),
       );
-    const fields = new Set<string>(SNAPSHOT_FIELDS);
-    for (const r of rows)
-      if (r.num !== null && fields.has(r.field))
-        values[r.field as FoodField] = String(r.num);
+    copy = labelCopy(rows);
   }
-  return createProduct(db, owner, foodId, brand, values);
+  return createProduct(db, owner, foodId, brand, copy.values, copy.sources);
 }
 
 /** A kind's or micro's value before it was changed, to put it back (his §224: «Annulla»). */
@@ -330,12 +396,17 @@ export function setPackPrice(
 
 /**
  * A pack's size changed in place (his §221): its size and its name («750 g») together; false
- * when the format is not a live one of the owner.
+ * when the format is not a live one of the owner, "name" when the name is not a weight (W-201) nor
+ * the one it has.
  */
 export const setPackSizeVerb = defineVerb({
   name: "setPackSize",
   input: z.object({ formatId: z.string(), size: z.string(), name: z.string() }),
-  write: async (w, { formatId, size, name }): Promise<boolean> => {
+  write: async (w, { formatId, size, name }): Promise<boolean | "name"> => {
+    if (!isPackName(name)) {
+      const was = await liveItem(w.db, w.owner, formatId, "format");
+      if (was?.name !== name) return was ? "name" : false;
+    }
     const [f] = await w.change(
       catalogItems,
       and(
@@ -361,7 +432,7 @@ export function setPackSize(
   formatId: string,
   size: string,
   name: string,
-): Promise<boolean> {
+): Promise<boolean | "name"> {
   return call(db, owner, setPackSizeVerb, { formatId, size, name });
 }
 
@@ -432,9 +503,15 @@ export async function readFoodByBarcode(
   return at && isLevelsRoot(at.catalog) ? at.id : null;
 }
 
+type PackRefused = "taken" | "name";
+/** Whether `createFormat` made the pack: else no live brand, a size it has, a name not a weight. */
+export const packMade = (r: string | null | PackRefused): r is string =>
+  r !== null && r !== "taken" && r !== "name";
+
 /**
  * A format of a product (ADR-0055, ADR-0060): its name («500 g»), its size in
- * the food's unit and its barcode; null when the product is not a live one.
+ * the food's unit and its barcode; null when the product is not a live one, "name" when the name
+ * is not a weight (W-201).
  */
 export const createFormatVerb = defineVerb({
   name: "createFormat",
@@ -445,9 +522,10 @@ export const createFormatVerb = defineVerb({
     size: z.string().nullable(),
     barcode: z.string().nullable(),
   }),
-  write: async (w, { productId, ...f }, given): Promise<string | null | "taken"> => {
+  write: async (w, { productId, ...f }, given): Promise<string | null | PackRefused> => {
     const product = await liveItem(w.db, w.owner, productId, "product");
     if (!product) return null;
+    if (!isPackName(f.name)) return "name";
     // one pack per size and brand (his §317: a second «250 g» crashed the save)
     if (await liveTwin(w.db, w.owner, "format", f.name, productId)) return "taken";
     const [row] = await w.add(catalogItems, [
@@ -473,7 +551,7 @@ export function createFormat(
   owner: Owner,
   productId: string,
   f: { name: string; unit: "g" | "ml"; size: string | null; barcode: string | null },
-): Promise<string | null | "taken"> {
+): Promise<string | null | PackRefused> {
   return call(db, owner, createFormatVerb, { productId, ...f });
 }
 

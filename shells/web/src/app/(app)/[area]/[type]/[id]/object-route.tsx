@@ -21,14 +21,13 @@ import {
 import { EXTRAS } from "./extras";
 import { NEW_FORMS } from "./new-forms";
 import { readRefs } from "./refs";
+import { UUID } from "@lifeos/core/shapes";
 
 export type Query = Readonly<Record<string, string | string[] | undefined>>;
 const one = (q: Query) =>
   Object.fromEntries(
     Object.entries(q).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]),
   ) as Record<string, string | undefined>;
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** The page of one object at `/{area}/{type}/{id}` (also mounted by `oggi/[type]/[id]`). */
 export async function objectRoute(

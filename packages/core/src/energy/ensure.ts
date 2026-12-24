@@ -9,7 +9,7 @@
  * day the person fixed, is never replaced.
  */
 import { and, eq, sql } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { decisions } from "../db/schema";
 import type { GoalKind } from "../engines/targets";

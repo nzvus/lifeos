@@ -218,9 +218,9 @@ describe("a count corrected on the band's day (BD-40)", () => {
       startAt: bed,
       endAt: new Date("2026-06-11T03:59:17Z"),
     });
-    // the same minute typed on a tile moves nothing either
+    // the same minute typed on a tile, or on the rail (the waking), moves nothing either
     await setEntryEnd(db, a, row!.id, "start", 23 * 60, ROME);
-    await setEntryTime(db, a, row!.id, 23 * 60, ROME, new Date("2026-06-11T12:00Z"));
+    await setEntryTime(db, a, row!.id, 5 * 60 + 59, ROME, new Date("2026-06-11T12:00Z"));
     expect(await put("2026-06-11T05:00:09Z")).toMatchObject({ changed: 1, left: 0 });
     // one end moved: the other keeps its seconds, and the night is the user's
     const moved = { ...e, startAt: new Date("2026-06-10T21:20Z") };

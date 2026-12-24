@@ -6,7 +6,7 @@
 import { USE_RANGE, USE_RULE, useRuleOf, type UseRule } from "../catalog/disused";
 import type { Db } from "../db/db";
 import type { Owner } from "../identity/owner";
-import { z } from "zod";
+import * as z from "zod";
 import { call, defineVerb } from "../verbs/door";
 import { putPref } from "./prefs";
 

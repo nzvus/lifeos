@@ -21,11 +21,11 @@ import {
   type EnergyData,
   type Stretch,
 } from "./energy";
+import { ten } from "./numbers";
 
 const P = (v: number) => Math.max(0, Math.min(100, v)) + "%";
 /** An icon on a part only where it fits (round 4). */
 const ICON_MIN_PX = 14;
-const ten = (n: number) => Math.round(n / 10) * 10;
 export const signed = (n: number) =>
   (n > 0 ? "+" : n < 0 ? "−" : "") + F.n(Math.abs(n), 0);
 

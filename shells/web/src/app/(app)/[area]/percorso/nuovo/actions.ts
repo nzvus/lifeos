@@ -2,6 +2,7 @@
 /** «Nuovo percorso»: the typed route checked (core/movement), written, back where it came from. */
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { formOf } from "@/app/_server/form";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { checkRoute, createRoute, type RouteError } from "@lifeos/core/movement/routes";
@@ -24,8 +25,7 @@ export async function saveRoute(
   data: FormData,
 ): Promise<RouteState> {
   const owner = await requireOwner();
-  const form: Record<string, string> = {};
-  for (const [k, v] of data.entries()) if (typeof v === "string") form[k] = v;
+  const form = formOf(data);
   const again = (errors: Record<string, string>) => ({
     errors,
     values: form,

@@ -144,7 +144,8 @@ export type PlanAction = { key: string; label: string } & (
        * «done» the tick that marks it done, on when `pressed` (an intake's, §273).
        */
       // «log» the meal saved's «Registra» (PAT-60); «refresh» an archived «Ripristina» (Q-465)
-      icon?: "merge" | "done" | "log" | "refresh";
+      // «library» the day's «Nell'Elenco», the bar's own icon of that place (W-207)
+      icon?: "merge" | "done" | "log" | "refresh" | "library";
       /** What it opens in place, under the row, while on (PAT-100, rule 05: no pop-up; Q-381 (a)). */
       opened?: ReactNode;
       /** It acts on the step open in the row above (a drink's 🗑, Q-511 (a)): a tap keeps it open. */
@@ -260,7 +261,10 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
               title={a.label}
               onClick={a.onClick}
             >
-              <Glyph of={{ ui: a.icon }} decorative />
+              <Glyph
+                of={a.icon === "library" ? { place: "libreria" } : { ui: a.icon }}
+                decorative
+              />
             </button>
           ) : a.danger ? (
             <button
