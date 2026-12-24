@@ -30,6 +30,7 @@ import {
   type Owner,
 } from "@lifeos/core/identity/owner";
 import { recordTimings } from "@lifeos/core/measures/timings";
+import { readAside } from "@lifeos/core/sync/outbox";
 import { logEstimate, logThing } from "@lifeos/core/things/log";
 import { defineVerb, run } from "@lifeos/core/verbs/door";
 import { act } from "@lifeos/core/verbs/index";
@@ -391,54 +392,58 @@ describe("the send loop (DT-66)", () => {
     expect(await drawn(p.db, o)).toEqual(await drawn(server, o));
   });
 
-  it("a 409 «conflict» stops sending: the outbox kept whole, the reason in its state, a kick sends nothing (Q-594 (a); Q-597 (a): nothing drawn)", async () => {
+  it("a cibo of one name made on both: the phone's goes aside, kept, and the rest is sent (Q-683 (a), over Q-594 (a))", async () => {
     const o = await person();
     const p = await phone(o);
     await p.device.kick();
     await food(p.db, o, "Pane");
-    await water(p.db, o);
+    const mine = await water(p.db, o);
     await food(server, o, "Pane");
     await p.device.kick();
-    const box = await outbox(p.db, p.device, o);
-    expect(box).toHaveLength(2);
-    expect(p.device.state).toMatchObject({
-      at: "stopped",
-      why: "conflict",
-      changeId: box.find((c) => c.rows.some((r) => r.table === "catalog_items"))!
-        .changeId,
-      outbox: 2,
-    });
-    if (p.device.state.at === "stopped") expect(p.device.state.detail).toMatch(/^23505/);
-    const sends = p.net.sends;
-    await p.device.kick();
+    expect(p.device.state).toMatchObject({ at: "synced", outbox: 0, aside: 1 });
+    const [kept, ...more] = await readAside(p.db, o);
+    expect(more).toEqual([]);
+    expect(kept!.why).toMatch(/^23505/);
+    const made = kept!.rows.find((c) => c.table === "catalog_items")!.after[0]!;
+    expect(made["name"]).toBe("Pane");
+    const entries = await server.select().from(s.entries).where(ownedBy(s.entries, o));
+    expect(entries.map((e) => e.id)).toEqual([
+      mine.find((c) => c.table === "entries")!.after[0]!["id"],
+    ]);
+    expect(await drawn(p.db, o)).toEqual(await drawn(server, o));
+    // the next write goes as ever
     await water(p.db, o);
     await p.device.kick();
-    expect(p.net.sends).toBe(sends);
-    expect(await outbox(p.db, p.device, o)).toHaveLength(3);
-    expect(p.retries).toEqual([]);
+    expect(p.device.state).toMatchObject({ at: "synced", outbox: 0, aside: 1 });
+    expect(await drawn(p.db, o)).toEqual(await drawn(server, o));
   });
 
-  it("refused, then the app opened again: every write still there; the clash mended, each is stored once (Q-594 (a), W-237)", async () => {
+  it("a phone stopped by a refusal that names no change, the app opened again: every write still there, each stored once (Q-594 (a), W-237)", async () => {
     const o = await person();
     const p = await phone(o);
     await p.device.kick();
-    const theirs = await food(server, o, "Pane");
-    const mine = [await food(p.db, o, "Pane"), await water(p.db, o)];
-    await p.device.kick();
-    expect(p.device.state).toMatchObject({ at: "stopped", outbox: 2 });
+    const mine = [await water(p.db, o), await water(p.db, o, 500)];
     const held = await drawn(p.db, o);
-    // opened anew over the same store: nothing was put back, and it is refused and kept again
-    const { net, transport } = network(o);
+    const refusing = {
+      sync: async () => ({ status: 409, body: { ok: false, refused: "conflict" } }),
+      load: async () => ({ status: 500, body: null }),
+    };
     const later = () => () => {};
-    const again = new Device(p.db, transport, { later });
-    await again.open();
-    await again.kick();
-    expect([net.sends, again.state]).toMatchObject([1, { at: "stopped", outbox: 2 }]);
-    expect(await drawn(p.db, o)).toEqual(held);
-    // the other «Pane» goes to the bin on the server: the next opening sends all of it
-    const bread = theirs.find((c) => c.table === "catalog_items")!.after[0]!;
-    const gone = await act(server, o, "delete", "food", String(bread["id"]), {} as never);
-    expect(gone).toMatchObject({ ok: true });
+    let sends = 0;
+    for (let i = 0; i < 2; i++) {
+      const again = new Device(
+        p.db,
+        { ...refusing, sync: () => (sends++, refusing.sync()) },
+        { later },
+      );
+      await again.open();
+      await again.kick();
+      // a kick after a stop sends nothing
+      await again.kick();
+      expect([sends, again.state]).toMatchObject([i + 1, { at: "stopped", outbox: 2 }]);
+      expect(await drawn(p.db, o)).toEqual(held);
+    }
+    const { transport } = network(o);
     const last = new Device(p.db, transport, { later });
     await last.open();
     await last.kick();
@@ -449,7 +454,9 @@ describe("the send loop (DT-66)", () => {
         .from(s.entries)
         .where(ownedBy(s.entries, o))
     ).map((e) => e.id);
-    expect(ids).toEqual([mine[1]!.find((c) => c.table === "entries")!.after[0]!["id"]]);
+    expect(ids.sort()).toEqual(
+      mine.map((m) => m.find((c) => c.table === "entries")!.after[0]!["id"]).sort(),
+    );
     expect(await drawn(p.db, o)).toEqual(await drawn(server, o));
   });
 
@@ -622,7 +629,7 @@ describe("random writes on both, under losses, late sends and lost answers (DT-6
         );
         return l.ok ? l.undo : null;
       }
-      // a name per side: the same name made on both is a conflict, Q-594's (its own test above)
+      // a name per side: the same name made on both goes aside (its own test above)
       if (pick === 2 || !choices.length)
         return food(db, o, `${db === server ? "S" : "T"} ${r.int(1, 99_999)}`);
       const id = r.pick(choices).foodId;

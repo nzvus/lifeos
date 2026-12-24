@@ -22,10 +22,14 @@
  *   rows and outbox stay for him, the other has the server's pages.
  * - **When it cannot:** offline or a server error (500, a body it cannot read) → again later,
  *   5 s doubling to 5 min, or at the next kick; no session (401) → waits for a kick (a sign-in);
- *   a refusal — `invalid` 400, `not_owner` 403, `conflict` 409, or two writes no rule joins
- *   (`Clash`), or an answer the device cannot take (a table its build does not know) — stops
- *   sending until the next open, the outbox kept whole, the reason in its state (Q-594 (a); its
- *   «da inviare» mark on screen is slice 8's). Nothing is dropped but by the server's answer or a `reset`.
+ *   a refusal that names no change — `invalid` 400, `not_owner` 403 (another signed in), or an
+ *   answer the device cannot take (`Clash`, a table its build does not know) — stops sending until
+ *   the next open, the outbox kept whole, the reason in its state (Q-594 (a)). Nothing leaves the
+ *   outbox but by the server's answer, a `reset` or the next line.
+ * - **A change refused by its id** (`conflict` 409, or by the join: a drink undone elsewhere): it
+ *   is set aside alone, with the later ones that stand on it, kept in `device.aside`, and all the
+ *   others are sent in the same sync (Q-683 (a), over Q-594 (a) on this point; `core/sync/rebase.ts`
+ *   `takeUnder`). The state says how many are aside; the page says it once (`start.ts` `asideToSay`).
  */
 import type { Db } from "@lifeos/core/db/db";
 import { ownerFromVerifiedSession, type Owner } from "@lifeos/core/identity/owner";
@@ -34,6 +38,7 @@ import { Clash, takeUnder } from "@lifeos/core/sync/rebase";
 import { recordAs } from "@lifeos/core/sync/list";
 import { loadAnswer } from "@lifeos/core/sync/load";
 import {
+  asideCount,
   dropSent,
   keepDeviceRow,
   openDeviceRow,
@@ -60,8 +65,12 @@ export type Transport = {
   load: () => Promise<Answer>;
 };
 
-/** The loop's state, for a screen to read later (slice 8); `outbox`: changes not yet stored. */
-export type DeviceState =
+/**
+ * The loop's state, for a screen to read later (slice 8); `outbox`: changes not yet stored;
+ * `aside`: how many were refused and set aside (Q-683 (a)), left out when none.
+ */
+export type DeviceState = At & { aside?: number };
+type At =
   | { at: "closed" }
   | { at: "loading" }
   | { at: "syncing"; outbox: number }
@@ -71,7 +80,6 @@ export type DeviceState =
       at: "stopped";
       why: "signed_out" | "invalid" | "not_owner" | "conflict";
       detail: string;
-      changeId?: string;
       outbox: number;
     };
 
@@ -103,6 +111,7 @@ export class Device {
   private running: Promise<void> | null = null;
   private again = false;
   private tries = 0;
+  private aside = 0;
   private cancel: (() => void) | null = null;
   private closed = false;
 
@@ -117,6 +126,7 @@ export class Device {
     this.kept = await openDeviceRow(this.db);
     this.id = this.kept.device;
     recordAs(this.db, this.id);
+    await this.countAside();
     // not loaded yet: «closed» until the first load (a screen draws nothing from it before)
     if (this.kept.mark !== null)
       this.set({ at: "synced", mark: this.kept.mark, outbox: await this.pending() });
@@ -206,11 +216,17 @@ export class Device {
     const refused = REFUSED[got.status];
     if (refused) {
       const b = (got.body ?? {}) as { detail?: unknown; changeId?: unknown };
-      return this.stop(
-        refused,
-        String(b.detail ?? ""),
-        typeof b.changeId === "string" ? b.changeId : undefined,
-      );
+      const it = sent.find((c) => c.changeId === b.changeId);
+      if (!it) return this.stop(refused, String(b.detail ?? ""));
+      // nothing of the batch was stored: that one aside, the others at once
+      const { changeId } = it;
+      const why = `${refused}: ${String(b.detail ?? "")}`;
+      const none = { changes: [], stored: [] };
+      await takeUnder(this.db, owner, none, undefined, { changeId, why });
+      await this.countAside();
+      this.opts.took?.();
+      this.again = true;
+      return;
     }
     const answer = got.status === 200 ? syncAnswer.safeParse(got.body) : null;
     if (!answer?.success) return this.wait("server");
@@ -223,6 +239,7 @@ export class Device {
     const { changes, stored, mark, behind } = answer.data;
     const keep = { ...this.kept, mark };
     const ids = behind ? [] : sent.map((c) => c.changeId);
+    let aside = 0;
     if (sent.length && !behind && changes.length) {
       // a server from before `joins`: the batch is stored over the others' changes already
       await takeChanges(this.db, owner, answer.data);
@@ -231,14 +248,14 @@ export class Device {
     } else
       try {
         // the rows, what is still to send and the mark, all or nothing
-        await takeUnder(this.db, owner, { changes, stored: [...stored, ...ids] }, (t) =>
-          keepDeviceRow(t, keep),
-        );
+        const took = { changes, stored: [...stored, ...ids] };
+        aside = await takeUnder(this.db, owner, took, (t) => keepDeviceRow(t, keep));
       } catch (e) {
         if (!(e instanceof Clash)) throw e; // `sync` stops it
-        return this.stop("conflict", e.detail, e.changeId);
+        return this.stop("conflict", e.message);
       }
     this.kept = keep;
+    if (aside) await this.countAside();
     if (changes.length) this.opts.took?.();
     if (behind) {
       // nothing of it was stored: joined to the others' now, it goes at once
@@ -293,23 +310,18 @@ export class Device {
     await keepDeviceRow(this.db, this.kept);
   }
 
-  private set(s: DeviceState) {
-    this.state = s;
-    this.opts.tell?.(s);
+  private async countAside(): Promise<void> {
+    const owner = this.owner();
+    this.aside = owner ? await asideCount(this.db, owner) : 0;
   }
 
-  private async stop(
-    why: Extract<DeviceState, { at: "stopped" }>["why"],
-    detail: string,
-    changeId?: string,
-  ) {
-    this.set({
-      at: "stopped",
-      why,
-      detail,
-      ...(changeId && { changeId }),
-      outbox: await this.pending(),
-    });
+  private set(s: At) {
+    this.state = this.aside ? { ...s, aside: this.aside } : s;
+    this.opts.tell?.(this.state);
+  }
+
+  private async stop(why: Extract<At, { at: "stopped" }>["why"], detail: string) {
+    this.set({ at: "stopped", why, detail, outbox: await this.pending() });
   }
 
   private async wait(why: "offline" | "server") {
