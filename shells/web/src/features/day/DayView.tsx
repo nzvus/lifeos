@@ -12,6 +12,7 @@
  */
 import type { SetActions } from "./set-fix";
 import { food } from "@/i18n/food";
+import { wayLabels } from "@lifeos/core/food/ways";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   F,
@@ -97,6 +98,7 @@ export type DayActions = PlanLog & {
   toLibrary?: (
     id: string,
     as?: Which,
+    to?: string,
   ) => Promise<(Shelved & { undo: string | null }) | null>;
   /** «tieni le 20:00»: the planned time back on an entry ticked done; its time and undo. */
   swapTime?: (id: string) => Promise<{ at: string; undo: string | null } | null>;
@@ -376,11 +378,19 @@ export function DayView({
   // what an open entry changes in place, the same on the timed and the untimed rows
   // «Nell'Elenco» (W-56, Q-263 (a)): the toast says what it did, «Annulla» when it wrote
   // true: it asks which ricetta first, on the voce (Q-568 (a))
-  const shelve = async (r: Row, as?: Which) => {
-    const done = await actions.toLibrary!(r.id, as).catch(() => null);
+  const shelve = async (r: Row, as?: Which, to?: string) => {
+    const done = await actions.toLibrary!(r.id, as, to).catch(() => null);
     if (!done) return failed();
     const w = food.library;
-    if (done.ok && done.did === "asks") return true;
+    if (done.ok && done.did === "asks") {
+      const { ways, itemId: on } = done;
+      // the dish's own row is the one with no other above it: its name is the title
+      return { dish: done.dish, on, ways };
+    }
+    if (done.ok && done.dish && done.dish !== done.name) {
+      const way = wayLabels(done.dish, [{ id: "", name: done.name, foods: [] }]).get("")!;
+      return say({ text: w.way[done.did](done.dish, way), ...back(done.undo) });
+    }
     if (done.ok) return say({ text: w[done.did](done.name), ...back(done.undo) });
     if (done.refused === "gone") return failed();
     say({ text: done.refused === "empty" ? w.empty : w[done.refused](done.name ?? "") });
@@ -389,7 +399,7 @@ export function DayView({
     say({ text, ...back(undo, then) });
   const repeats = useRef<RepeatsKept>(new Map());
   const lineEdits = (r: Row & { minute?: number }) => ({
-    ...(actions.toLibrary ? { onToLibrary: (as?: Which) => shelve(r, as) } : {}),
+    ...(actions.toLibrary ? { onToLibrary: () => shelve(r) } : {}),
     ...(actions.repeat
       ? { repeating: { actions: actions.repeat, say: told, kept: repeats.current } }
       : {}),

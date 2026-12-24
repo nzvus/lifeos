@@ -201,6 +201,10 @@ export type LibraryRow = {
 export type MealWay = Pick<LibraryRow, "values" | "score" | "unscored"> & {
   name: string;
   meal: MealInBox;
+  /** Its own uses, where they are known: said while it is being joined. */
+  uses?: number;
+  /** In the dish once joined, not yet (2026-12-24-recipe-rough, R1). */
+  planned?: true;
 };
 
 export type MealInBox = {

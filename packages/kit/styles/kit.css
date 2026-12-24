@@ -14651,3 +14651,74 @@ button.k-blockhead[aria-pressed="true"] > span {
     animation-iteration-count: infinite !important;
   }
 }
+
+/* 2026-12-24-recipe-rough: a value asked for, not known yet: the «not there yet» outline of every
+   «+» (`.k-kinadd`), nothing filled; a tap types it where it stands. Its drawing over its unit. */
+.k-box.bands .k-zones :is(button, .k-nkcal > button).k-missing {
+  border: 0;
+  outline: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
+  outline-offset: -1px;
+  background: transparent;
+  box-shadow: none;
+}
+.k-box.bands .k-nkcal > .k-mcell {
+  justify-content: flex-start;
+}
+.k-box.bands .k-zones .k-missing::before,
+.k-box.bands .k-zones .k-missing::after,
+.k-missing :is(.k-ring-track, .k-ring-range, [data-limit]) {
+  display: none;
+}
+.k-missing .k-ring-svg {
+  transform: translateY(-9px) scale(0.8);
+}
+.k-missing .k-ring-svg path {
+  stroke: var(--mc);
+}
+.k-ring-sq.k-missing > .k-num {
+  inset: auto 0 6px;
+}
+.k-ring-sq.k-missing > .k-num,
+.k-mcell.k-missing .k-num,
+.k-sfact.k-missing > b {
+  color: var(--ink);
+  font-size: var(--fs-b2);
+  font-weight: 600;
+  text-shadow: none;
+}
+/* kcal typed and nothing known of what makes them: no empty bar */
+.k-nkcal > .k-mcell > .k-track:empty {
+  display: none;
+}
+/* no micros under them: the zones' own gap */
+.k-nkcal + .k-rings:last-child {
+  margin-bottom: 0;
+}
+.k-box.bands .k-zones > .k-asks {
+  padding: 0;
+}
+.k-askpart {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  border-radius: 8px;
+  color: var(--ink);
+}
+/* one ricetta alone in its row has the row: its name whole */
+.k-kinrow.variants
+  > .k-kinadd
+  + .k-variant.opens:nth-last-child(1 of .k-chip)
+  > .k-kinname {
+  max-width: none;
+}
+/* a change drawn before it is done: the tick that does it, the cross that leaves it */
+.k-btn.act.icon.close {
+  color: var(--muted);
+}
+/* one of his own is picked here, none is made: no «+» that would do nothing */
+.k-mergein .k-listhead .k-kinadd {
+  display: none;
+}

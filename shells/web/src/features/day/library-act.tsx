@@ -1,34 +1,47 @@
 "use client";
 /**
- * «Nell'Elenco» of a voce that asks (Q-568 (a), W-159): the voce of a saved meal whose lines changed
- * opens, in place under its actions row (rule 05), the kit's own choice (`ChoiceList`, PAT-111): two
- * tiles, «Questa ricetta» (its lines become the day's) and «Nuova ricetta» (a new one of the same
- * dish). A tap saves; a tap outside or Esc shuts it, nothing written.
+ * «Nell'Elenco» of a voce whose foods are not its saved meal's any more (W-159; change
+ * 2026-12-24-recipe-rough). R1: it asks nothing, the foods pick (`toLibrary` «auto»), the toast says
+ * which. R2: the dish's own row of ricette opens in place under the icon (rule 05), as in its box in
+ * the Elenco: a chip takes these foods, «+» is a new one.
  */
 import { useState } from "react";
-import { ChoiceList } from "@lifeos/kit";
+import { brandTint, VariantRow } from "@lifeos/kit";
+import { wayLabels, type NamedWay } from "@lifeos/core/food/ways";
+import { useRoughLook } from "@/features/box/rough-look";
 import { food } from "@/i18n/food";
-import { libraryAct, type ToLibrary, type Which } from "./entry-acts";
+import { libraryAct, type ToLibrary } from "./entry-acts";
 
-const w = food.library.which;
-const TILES: readonly { value: Which; label: string }[] = [
-  { value: "this", label: w.this },
-  { value: "new", label: w.new },
-];
+const w = food.meal.ways;
 
 export function useLibraryAct(type: string | undefined, save: ToLibrary | undefined) {
-  const [asking, setAsking] = useState(false);
+  const look = useRoughLook();
+  const [asked, setAsked] = useState<Asked | null>(null);
+  const put = (as?: "new", to?: string) =>
+    void save!(as ?? "this", to).then(() => setAsked(null));
+  const labels = asked && wayLabels(asked.dish, asked.ways);
+  const order = asked ? asked.ways.map((x) => x.id).sort() : [];
   return libraryAct(
     type,
-    save && (() => void save().then((asks) => setAsking(!!asks))),
-    asking && save && (
-      <ChoiceList
-        label={w.label}
-        value=""
-        options={TILES}
-        save={(as) => save(as as Which).then(() => null)}
-        onShut={() => setAsking(false)}
+    save &&
+      (() =>
+        asked
+          ? setAsked(null)
+          : void save(look.r === "r1" ? "auto" : "ask").then((a) => setAsked(a ?? null))),
+    asked && save && (
+      <VariantRow
+        kind="meals"
+        items={asked.ways.map((x) => ({
+          key: x.id,
+          label: labels!.get(x.id) ?? x.name,
+          tint: brandTint(order.indexOf(x.id)),
+        }))}
+        on={asked.on}
+        onPick={(id) => put(undefined, id)}
+        find={{ open: false, onToggle: () => put("new") }}
+        words={{ row: w.row(asked.dish), add: w.add, name: w.name }}
       />
     ),
   );
 }
+export type Asked = { dish: string; on: string; ways: NamedWay[] };

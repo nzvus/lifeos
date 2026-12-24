@@ -81,6 +81,57 @@ export const titledWays = (recipes: readonly RecipeChoice[]): RecipeChoice[] =>
     r.ways ? r.ways.map((w) => ({ ...w, name: wayTitle(r, w) })) : [r],
   );
 
+/** A ricetta with its foods, as its short name reads them. */
+export type NamedWay = {
+  id: string;
+  name: string;
+  foods: readonly { id: string; name: string; quantity: number; unit: string }[];
+};
+
+/**
+ * What each ricetta is called beside its dish's title, which says the dish already: its own name
+ * less the dish's («Insalata di riso, Mela» → «Mela»); where nothing or a number is left
+ * («Insalata di riso 2»), the foods the others have not, two at most, else its first amount that
+ * differs. By id. Pure; nothing is written.
+ */
+export function wayLabels(dish: string, ways: readonly NamedWay[]): Map<string, string> {
+  const big = (s: string) => s.charAt(0).toLocaleUpperCase("it") + s.slice(1);
+  // one alone has no other to differ from
+  if (ways.length === 1 && ways[0]!.foods.length > 0)
+    return new Map([[ways[0]!.id, ways[0]!.name]]);
+  return new Map(
+    ways.map((w) => {
+      const under = w.name.toLowerCase().startsWith(dish.toLowerCase());
+      const left = (under ? w.name.slice(dish.length) : w.name).replace(
+        /^[\s,·:–-]+/,
+        "",
+      );
+      if (left && !/^\d+$/.test(left)) return [w.id, big(left)];
+      const others = ways.filter((o) => o.id !== w.id).map((o) => o.foods);
+      const own = w.foods.filter(
+        (f) => !others.some((o) => o.some((x) => x.id === f.id)),
+      );
+      if (own.length)
+        return [
+          w.id,
+          own
+            .slice(0, 2)
+            .map((f) => f.name)
+            .join(", "),
+        ];
+      const moved = w.foods.find((f) =>
+        others.some((o) => o.some((x) => x.id === f.id && x.quantity !== f.quantity)),
+      );
+      return [
+        w.id,
+        moved
+          ? `${moved.name} ${String(moved.quantity).replace(".", ",")} ${moved.unit}`
+          : w.name,
+      ];
+    }),
+  );
+}
+
 /** What a tap on a dish logs: its most used ricetta (`withWays` puts it first), or itself. */
 export const usualWay = (r: RecipeChoice): RecipeChoice => r.ways?.[0] ?? r;
 

@@ -501,7 +501,8 @@ export function mealL0(
   if (!hasField(meal.kind, "role")) return null;
   const sums = lineTotals(meal.lines, storedServings(meal));
   const v = (f: string) => Number(sums[f] ?? 0);
-  if (MACROS.every(([, f]) => v(f) === 0)) return null;
+  // one whose ingredients are not known shows what is missing, not nothing (recipe-rough, S2)
+  if (!isMealEstimate(meal) && MACROS.every(([, f]) => v(f) === 0)) return null;
   // a measure no line carries is unknown, never 0: drawn «—», unjudged (FOOD-41, Q-280 (a))
   const unknown = (f: string) =>
     sums[f] === undefined
@@ -549,7 +550,9 @@ export function mealL0(
     foods,
     // no verdict on a meal's kcal: its ruolo's would sit beside the meal's own number and
     // read as the meal's (28 Nov, «yc»); it waits for the band on top (W-17). The macros keep it.
-    kcal: { v: v("kcal"), t: targets?.kcal ?? null },
+    ...(mealEstimate && sums["kcal"] === undefined
+      ? {}
+      : { kcal: { v: v("kcal"), t: targets?.kcal ?? null } }),
     macros: MACROS.map(([key, f]) => ({
       key,
       v: v(f),

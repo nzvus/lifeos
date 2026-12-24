@@ -27,6 +27,7 @@ import { ThingBox, type ThingBoxPlace } from "./ThingBox";
 import { Box, type BoxDoor, type BoxEntry } from "./Box";
 import { List } from "./List";
 import { Glyph } from "./Glyph";
+import type { GlyphOf } from "./glyph";
 import { PartLightContext, PRICE_LIT, type LitFactors } from "./part-light";
 import { SmallFacts, type FactEdit } from "./SmallFact";
 import {
@@ -96,6 +97,16 @@ export type PlanBand = { key: string } & (
   | { barcode: ComponentProps<typeof BarcodeBand> }
   | { steps: PlanAction[] }
   | { note: InfoTileData }
+  // a part put in one that has none yet: the dashed «+» of every head, what it opens under it
+  | {
+      add: {
+        label: string;
+        glyph: GlyphOf;
+        open: boolean;
+        onToggle: () => void;
+        node?: ReactNode;
+      };
+    }
 );
 
 /** Says the box opened, and shut again: mounted only while it is open (W-10, read on open). */
@@ -123,6 +134,8 @@ export type PlanMeasures =
       nutrients: NutrientsData;
       byPart?: boolean;
       partial?: boolean;
+      /** Its kcal and macros not known are asked for: dashed, empty, typed there. */
+      asks?: boolean;
       save?: (key: string, value: number) => Promise<string | null>;
     };
 
@@ -145,7 +158,8 @@ export type PlanAction = { key: string; label: string } & (
        */
       // «log» the meal saved's «Registra» (PAT-60); «refresh» an archived «Ripristina» (Q-465)
       // «library» the day's «Nell'Elenco», the bar's own icon of that place (W-207)
-      icon?: "merge" | "done" | "log" | "refresh" | "library";
+      // «close» leaves what is drawn and not done yet (2026-12-24-recipe-rough, R1)
+      icon?: "merge" | "done" | "log" | "refresh" | "library" | "close";
       /** What it opens in place, under the row, while on (PAT-100, rule 05: no pop-up; Q-381 (a)). */
       opened?: ReactNode;
       /** It acts on the step open in the row above (a drink's 🗑, Q-511 (a)): a tap keeps it open. */
@@ -443,6 +457,9 @@ export function PlanBox({
   onAddVariant,
   variantWords,
   variantKind = "brands",
+  variantFind,
+  wordless,
+  openParts,
   actions = [],
   instruments = [],
   onOpened,
@@ -483,6 +500,11 @@ export function PlanBox({
   onAddVariant?: (name: string) => Promise<string | null>;
   /** The variants' «+» and its name field's words, from the caller (PAT-81). */
   variantWords?: { add: string; name: string; rename?: string };
+  /** Its «+» looks among things already there first (`VariantRow` `find`). */
+  variantFind?: ComponentProps<typeof VariantRow>["find"];
+  wordless?: boolean;
+  /** The half of its parts opens by itself when this comes on (a change drawn before it is done). */
+  openParts?: boolean;
   /** What they are: a food's brands under its title, a meal's ways under its price (Q-646 (a)). */
   variantKind?: "brands" | "meals";
   /** Open, first: what can be done to it here (PAT-101), from its rows in `orca/actions.md`. */
@@ -526,6 +548,14 @@ export function PlanBox({
   // the lit part's preps as factors, published by its preps row (Q-334 A)
   const [factors, setFactors] = useState<LitFactors | null>(null);
   const [open, setOpen] = useState(false);
+  const [wasParts, setWasParts] = useState(openParts);
+  if (openParts !== wasParts) {
+    setWasParts(openParts);
+    if (openParts) {
+      setOpen(true);
+      setPickedM(null);
+    }
+  }
   const priceOn = part === PRICE_LIT;
   const fed =
     pickedM && sources
@@ -582,6 +612,7 @@ export function PlanBox({
         {...(link.cells ? { cells: link.cells } : {})}
         {...(m.save ? { edit: { save: m.save } } : {})}
         {...(m.partial ? { partial: true } : {})}
+        {...(m.asks ? { asks: true } : {})}
       />
     );
   const half = pickedM ? "made" : "parts";
@@ -632,7 +663,7 @@ export function PlanBox({
       : []),
   ];
   const rows = shown.flatMap((s) => ("words" in s && s.words.length > 0 ? [s] : []));
-  const variantRow = (vs.length > 0 || onAddVariant) && (
+  const variantRow = (vs.length > 0 || onAddVariant || variantFind) && (
     <VariantRow
       items={vs.map(variantTile)}
       on={key}
@@ -651,6 +682,8 @@ export function PlanBox({
         ...(variantWords?.rename ? { rename: variantWords.rename } : {}),
       }}
       kind={variantKind}
+      {...(variantFind ? { find: variantFind } : {})}
+      {...(wordless ? { wordless } : {})}
     />
   );
   return (
@@ -755,6 +788,20 @@ export function PlanBox({
                 {...b.barcode}
                 {...(pickedChild?.code ? { known: pickedChild.code } : {})}
               />
+            ) : "add" in b ? (
+              <div key={b.key} className="k-stack g1 k-asks">
+                <button
+                  type="button"
+                  className="k-missing k-askpart"
+                  aria-label={b.add.label}
+                  aria-expanded={b.add.open}
+                  onClick={b.add.onToggle}
+                >
+                  <Glyph of={{ ui: "add" }} decorative />
+                  <Glyph of={b.add.glyph} decorative />
+                </button>
+                {b.add.open && b.add.node}
+              </div>
             ) : "steps" in b ? (
               <ActionRow key={b.key} actions={b.steps} />
             ) : (

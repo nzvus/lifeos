@@ -55,6 +55,12 @@ export const food = {
     same: (n: string) => "«" + n + "» è già così nell’Elenco",
     taken: (n: string) => "Hai già un pasto «" + n + "» nell’Elenco",
     empty: "Nessun ingrediente da salvare nell’Elenco",
+    /** Which ricetta of the dish took the day's foods (2026-12-24-recipe-rough). */
+    way: {
+      made: (dish: string, way: string) => dish + " · nuova ricetta: " + way,
+      updated: (dish: string, way: string) => dish + " · ricetta aggiornata: " + way,
+      same: (dish: string, way: string) => dish + " · è già la ricetta: " + way,
+    },
   },
   brands: {
     title: "Marche",
@@ -200,12 +206,14 @@ export const food = {
       add: "Nuova ricetta",
       name: "Nome della nuova ricetta",
       rename: "Nome della ricetta",
-      /** «È una ricetta di…» (Q-569 (a)): its key, its search, its toast. */
-      of: {
-        key: "È una ricetta di…",
+      /** Two saved meals as one dish (2026-12-24-recipe-rough): for a reader, and the toast. */
+      join: {
+        key: "Unisci a un altro pasto",
         find: "Cerca un pasto",
-        done: (name: string, dish: string) =>
-          "«" + name + "» è una ricetta di «" + dish + "»",
+        do: "Unisci",
+        leave: "Lascia com’era",
+        one: (dish: string) => dish + " · uniti in uno",
+        two: (dish: string, n: number) => dish + " · ora ha " + n + " ricette",
       },
     },
     ingredients: {

@@ -32,7 +32,9 @@ import { ExercisePlanBox } from "./exercise-box";
 import { LibraryMealBox, mealPrice } from "./MealIngredients";
 import { undoOf } from "@/features/add/things-view";
 import { MakeInPlace } from "./MakeInPlace";
-import { useWayOf } from "./way-of";
+import { joined, likeness, useJoin, waysOf } from "./way-of";
+import { useRoughLook } from "@/features/box/rough-look";
+import { LineAddRead } from "@/features/add/LineAdd";
 import { heldAs, MealWays, type WayRow, type WayVerbs } from "./ways";
 import { mealPlan } from "@/features/box/meal";
 import { catalogType } from "@lifeos/core/kinds/catalog";
@@ -160,7 +162,10 @@ function List({
   stamp?: string;
 }) {
   const verbs = useObjectVerbs(server);
-  const wayOf = useWayOf(server, verbs.say);
+  const look = useRoughLook();
+  const join = useJoin(server, verbs.say, look.r);
+  // the meal with no ingredients whose first one is being looked for (S1)
+  const [asking, setAsking] = useState<string | null>(null);
   const [query, setQuery] = useState(find ?? "");
   // the row he came for, open at once (his §210); the one just made in place too (K2)
   const [openName, setOpenName] = useState(find);
@@ -247,29 +252,42 @@ function List({
         ),
   });
   // Each box's actions row (PAT-101): its object's verbs (MOD-20), «Altro» gone.
-  const acts = (r: LibraryRow): PlanAction[] => {
-    const o = r.obj;
-    if (!o) return [];
-    // each its closed box, as the list draws it shut (Q-381 (a), PAT-109), the most used first
-    const others = [...lists[tab]]
-      .sort((a, b) => b.uses - a.uses)
+  const waysCount = (dish: string) =>
+    lists.meals.find((x) => x.meal?.id === dish)?.meal?.ways?.length ?? 1;
+  // each its closed box, as the list draws it shut (Q-381 (a), PAT-109), the most used first
+  const othersOf = (r: LibraryRow) =>
+    [...lists[tab]]
+      // a meal's: the ones most like it first (its foods they share), then the most used
+      .sort((a, b) => likeness(r, b) - likeness(r, a) || b.uses - a.uses)
       .flatMap((x) =>
         x.obj && x.key !== r.key
           ? [
               {
                 id: x.obj.id,
                 name: x.name,
-                node: shut(x),
+                ways: x.meal?.ways?.length ?? 1,
+                // a meal's name whole: the ones to tell apart begin alike
+                node: shut(x, r.meal ? null : value(x)),
                 ...(x.archived ? { archived: true as const } : {}),
               },
             ]
           : [],
       );
+  const acts = (r: LibraryRow): PlanAction[] => {
+    const o = r.obj;
+    if (!o) return [];
+    const others = othersOf(r);
+    const mine =
+      r.meal && !r.archived
+        ? join.actions({ id: o.id, title: r.name, ways: waysCount(o.id) }, others)
+        : [];
+    // one drawn in it: only «do it» and «leave it»
+    if (mine.length === 2) return mine;
     return [
-      ...(r.meal && !r.archived ? wayOf({ id: r.meal.id, title: r.name }, others) : []),
+      ...mine,
       ...verbs.actions(
         { ...o, title: r.name, others, ...(r.archived ? { archived: true } : {}) },
-        o.verbs,
+        r.meal ? o.verbs.filter((v) => v !== "merge") : o.verbs,
       ),
     ];
   };
@@ -309,9 +327,45 @@ function List({
   const mealEstimateBox = (r: LibraryRow, meal: MealInBox) => {
     const set = verbs.editEstimate;
     const cents = r.values["cents"];
-    const v = cents === undefined ? "—" : F.num(cents / 100, "€");
+    const v = cents === undefined ? "+ €" : F.num(cents / 100, "€");
+    const lines = server.food?.lines;
     return {
-      usedIn: <UsedIn used={meal.usedIn} amount={(k) => "×\u00a0" + F.input(k, 2)} />,
+      asks: true,
+      ...(meal.usedIn?.length
+        ? {
+            usedIn: (
+              <UsedIn used={meal.usedIn} amount={(k) => "×\u00a0" + F.input(k, 2)} />
+            ),
+          }
+        : {}),
+      // its ingredients, if he comes to know them: a tile of the box, never a step before it
+      ...(look.s === "s1" && lines && server.meal
+        ? {
+            bands: [
+              {
+                key: "parts",
+                add: {
+                  label: food.meal.ingredients.add,
+                  glyph: { kind: "ingredient", fam: "food" } as const,
+                  open: asking === meal.id,
+                  onToggle: () => setAsking((a) => (a === meal.id ? null : meal.id)),
+                  node: (
+                    <LineAddRead
+                      read={lines}
+                      onPick={(c) => {
+                        setAsking(null);
+                        void verbs
+                          .saved(server.meal!.food(meal.id, c.id, "usual"))
+                          .then((no) => no && verbs.say(no));
+                      }}
+                      onClose={() => setAsking(null)}
+                    />
+                  ),
+                },
+              },
+            ],
+          }
+        : {}),
       price: {
         v,
         w: "",
@@ -319,6 +373,7 @@ function List({
           ? {
               edit: {
                 value: cents === undefined ? NaN : cents / 100,
+                asks: cents === undefined,
                 label: common.doors.cost,
                 save: (n: number) => set(meal.id, "cents", Math.round(n * 100)),
               },
@@ -342,6 +397,7 @@ function List({
     r: LibraryRow,
     ways: WayRow = {},
     log?: { id: string; name: string },
+    joining = false,
   ) => {
     const meal = r.meal!;
     return (
@@ -360,12 +416,13 @@ function List({
         data={meal.data}
         {...(meal.estimate ? mealEstimateBox(r, meal) : priceOf(meal))}
         {...ways}
+        {...(joining ? { startOpen: true } : {})}
         // «Registra» an icon beside «?» and the trash; «Cambia i cibi» and «Parti da» gone:
         // its foods change in place (his §167).
         actions={[
           // logged now in one tap, «Annulla» in the toast (PAT-60, Q-178 (a)): no form
           // — nothing to log in one with no food left (W-244)
-          ...(server.log && canLog(meal)
+          ...(server.log && canLog(meal) && !joining
             ? [logAction(log?.id ?? meal.id, log?.name ?? r.name)]
             : []),
           ...acts(r).filter((a) => a.key !== "startFrom"),
@@ -378,6 +435,7 @@ function List({
         {...(server.meal
           ? {
               table: {
+                still: joining,
                 readFoods: server.food?.lines,
                 server: server.meal,
                 brandsOf,
@@ -409,8 +467,11 @@ function List({
     );
   };
   // each row its type's own closed box (PAT-30)
-  const nodeOf = (r: LibraryRow) =>
-    r.archived ? (
+  const nodeOf = (r: LibraryRow) => {
+    const other = r.meal && join.pickedIn(r.meal.id);
+    const its = other && lists.meals.find((x) => x.meal?.id === other.id);
+    const coming = its ? joined(r, its) : null;
+    return r.archived ? (
       // archived (Q-465 (D1)): open, only the archive's two — «Ripristina» and «Elimina»
       <PlanBox
         key={r.key}
@@ -423,11 +484,23 @@ function List({
       <MealWays
         // the one he came for from another's line opens, though it was already in the list
         key={r.key + (opened(r).startOpen ? ":open:" + cameFor : "")}
-        r={r}
+        r={coming ? coming.row : look.r === "r2" && !r.meal.estimate ? asDish(r) : r}
+        {...(coming ? { joining: coming.on } : {})}
         {...(cameFor ? { first: cameFor } : {})}
-        {...(wayVerbs ? { verbs: wayVerbs } : {})}
+        {...(wayVerbs && !r.meal.estimate ? { verbs: wayVerbs } : {})}
+        {...(look.r === "r2"
+          ? {
+              find: (make, came) =>
+                join.find(
+                  { id: r.meal!.id, title: r.name, ways: waysCount(r.meal!.id) },
+                  othersOf(r),
+                  make,
+                  came,
+                ),
+            }
+          : {})}
       >
-        {mealNode}
+        {(x, ways, log) => mealNode(x, ways, log, !!coming)}
       </MealWays>
     ) : r.exercise ? (
       // An exercise opens in place (PAT-30 level 1, Deliver ③): facts, e1RM trend.
@@ -520,10 +593,22 @@ function List({
     ) : (
       <Box key={r.key} density="row" rail={false} entry={row(tab, r, value(r))} />
     );
+  };
+  // a dish made one way, its ricetta said too: the row its «+» is at the head of (R2)
+  const asDish = (r: LibraryRow): LibraryRow => ({
+    ...r,
+    meal: { ...r.meal!, ways: waysOf(r) },
+  });
+  // the list as it will be: the meal drawn in another's box is no row of its own
+  const rows = lists[tab].filter(
+    (r) =>
+      !r.meal ||
+      !lists.meals.some((x) => x.meal && join.pickedIn(x.meal.id)?.id === r.meal!.id),
+  );
   return (
     <Section label="Catalogo">
       <Collection
-        rows={collectionRows(lists[tab], keys, nodeOf)}
+        rows={collectionRows(rows, keys, nodeOf)}
         // what he hardly uses, out until this is on or the search names it (MOD-20, Q-300 (a))
         chips={disusedFilter(lists[tab], W.disused)}
         sorts={keys.map((k) => ({ key: k, label: SORTS[k] }))}

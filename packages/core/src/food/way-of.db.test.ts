@@ -21,7 +21,8 @@ import { ownerTables } from "../verbs/property";
 import { revert } from "../verbs/writer";
 import { readFoodChoices, readRecipeChoices } from "./catalog";
 import { lineTotals } from "./totals";
-import { createWay, makeWayOf, makeWayOfVerb } from "./way-verbs";
+import { createWay, joinMeal, joinMealVerb, makeWayOf, makeWayOfVerb } from "./way-verbs";
+import { wayLabels } from "./ways";
 
 const TODAY = "2026-12-20";
 const CLOCK: DayClock = { timeZone: "Europe/Rome", boundaryMin: 240 };
@@ -229,6 +230,56 @@ it("a line inside other meals: they keep their foods, one holding the dish too, 
   expect((await read()).find((r) => r.name === "Coppa")!.parents).toEqual([
     { id: id["Gelato alle noci"], k: 2 },
   ]);
+});
+
+it("joined (recipe-rough, R1): other foods stay two ricette; the same foods and amounts become one, «Annulla» puts all back", async () => {
+  await parts(await item("recipe", "Gelato 2"), [[id["Latte"]!, "200"]]);
+  await eaten(id["Gelato 2"]!, DAYS[2]!, "10");
+  const before = await ownerTables(db, o);
+  const done = await run(db, o, joinMealVerb, {
+    mealId: id["Gelato 2"],
+    dishId: id["Gelato"],
+    at: new Date(),
+  });
+  if (!done.ok) throw new Error(done.refused);
+  expect(done.value).toBe("same");
+  expect((await read()).map((r) => r.name).sort()).toEqual([
+    "Gelato",
+    "Gelato alle noci",
+  ]);
+  // no voce lost: the one that stays has them all
+  expect((await read()).find((r) => r.name === "Gelato")!.life!.uses).toBe(2);
+  expect(await revert(db, o, done.changes)).toEqual({ ok: true });
+  expect(await ownerTables(db, o)).toEqual(before);
+  expect(await joinMeal(db, o, id["Gelato alle noci"]!, id["Gelato"]!)).toBe("way");
+  expect((await waysOf("Gelato"))!.length).toBe(2);
+});
+
+it("a chip is named by the food the others have not, never by a number (W-159)", () => {
+  const f = (n: string, quantity: number) => ({ id: n, name: n, quantity, unit: "g" });
+  const names = (...w: [string, ReturnType<typeof f>[]][]) => [
+    ...wayLabels(
+      "Gelato",
+      w.map(([name, foods]) => ({ id: name, name, foods })),
+    ).values(),
+  ];
+  expect(
+    names(
+      ["Gelato", [f("Latte", 200), f("Miele", 5)]],
+      ["Gelato 2", [f("Latte", 200), f("Noci", 30)]],
+    ),
+  ).toEqual(["Miele", "Noci"]);
+  expect(names(["Gelato", [f("Latte", 200)]], ["Gelato 2", [f("Latte", 150)]])).toEqual([
+    "Latte 200 g",
+    "Latte 150 g",
+  ]);
+  expect(
+    names(
+      ["Gelato", [f("Latte", 200)]],
+      ["Gelato, Noci", [f("Latte", 200), f("Noci", 30)]],
+    )[1],
+  ).toBe("Noci");
+  expect(names(["Gelato", [f("Latte", 200)]])).toEqual(["Gelato"]);
 });
 
 it("one name twice under the dish is refused, nothing written", async () => {

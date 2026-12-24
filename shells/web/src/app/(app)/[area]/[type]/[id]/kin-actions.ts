@@ -19,7 +19,7 @@ import {
 import { readFoodChoices } from "@lifeos/core/food/catalog";
 import { newLineQty } from "@lifeos/core/food/choices";
 import { setRecipeFoodPreps } from "@lifeos/core/food/preset";
-import { createWay, makeWayOf } from "@lifeos/core/food/way-verbs";
+import { createWay, joinMeal } from "@lifeos/core/food/way-verbs";
 import { readUsualBrand } from "@lifeos/core/food/usual-brand";
 import type { Db } from "@lifeos/core/db/db";
 import type { Owner } from "@lifeos/core/identity/owner";
@@ -77,21 +77,21 @@ export async function wayAdd(
   return { ok: true, undo, made: value.id };
 }
 
-/**
- * «È una ricetta di…» (Q-569 (a), MOD-21): the saved meal a ricetta of the dish picked, its days and
- * the meals holding it as they were; with its undo.
- */
-export async function wayOf(mealId: string, dishId: string): Promise<VerbAnswer> {
+/** Two saved meals as one dish (`joinMeal`): one ricetta or two, said back, with its undo. */
+export async function mealJoin(
+  mealId: string,
+  dishId: string,
+): Promise<VerbAnswer & { did?: "same" | "way" }> {
   if (!UUID.test(mealId) || !UUID.test(dishId)) return { ok: false, refused: "invalid" };
   const owner = await requireOwner();
   const db = await getDb();
   const { value, undo } = await withUndo(owner, () =>
-    makeWayOf(db, owner, mealId, dishId),
+    joinMeal(db, owner, mealId, dishId),
   );
-  if (value !== "ok")
+  if (value === "taken" || value === "gone")
     return { ok: false, refused: value === "taken" ? "name_taken" : "not_found" };
   revalidatePath("/", "layout");
-  return { ok: true, undo };
+  return { ok: true, undo, did: value };
 }
 
 /**

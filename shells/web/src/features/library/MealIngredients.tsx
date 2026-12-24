@@ -159,7 +159,10 @@ export function MealIngredients({
   onHeld,
   not,
   stati: preps,
+  still = false,
 }: {
+  /** Shown and not changed here (a meal being joined, not yet). */
+  still?: boolean;
   /** Its foods's preps and each line's pick, held by its box (`PastoBox`); none: no preps. */
   stati?: MealPreps;
   /** «Salvato · Annulla» after a change, by the door's own undo (PAT-13, PAT-21); a refusal in
@@ -191,7 +194,7 @@ export function MealIngredients({
     amount: "×\u00a0" + F.input(h.k, 2),
     value: h.k,
     unit: "",
-    editable: true,
+    editable: !still,
     held: { node: heldRow(h.id) ?? h.name, onOpen: () => onHeld(h.id) },
   }));
   const lines = lineIds(ingredients.own);
@@ -202,11 +205,11 @@ export function MealIngredients({
       line: lines[i]!,
       name: f.name,
       ...(f.brand ? { meta: f.brand } : {}),
-      ...brandChoice(f),
+      ...(still ? {} : brandChoice(f)),
       amount: F.num(f.quantity, f.unit),
       value: +f.quantity.toFixed(1),
       unit: f.unit,
-      editable: true,
+      editable: !still,
       ...(f.href ? { href: f.href } : {}),
       ...(f.score ? { score: f.score } : {}),
       ...(c !== null && priced > 0
@@ -281,7 +284,7 @@ export function MealIngredients({
     <IngredientTable
       rows={[...heldLines, ...rows]}
       words={{ add: w.add, edit: w.edit, remove: w.swipe, open: w.open }}
-      {...(readFoods ? { onAdd: () => setAdding((a) => !a) } : {})}
+      {...(readFoods && !still ? { onAdd: () => setAdding((a) => !a) } : {})}
       finding={
         adding &&
         readFoods && (

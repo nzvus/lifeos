@@ -149,7 +149,7 @@ export const DELETES: Record<string, readonly string[]> = {
   joinPack: ["catalog_values:barcode"],
   setIntake: ["catalog_values:dose", "catalog_values:doseName"],
   replaceRecipe: ["catalog_parts", "catalog_values:estimate", "catalog_values:kcal"],
-  setRecipeParts: ["catalog_parts"],
+  setRecipeParts: ["catalog_parts", "catalog_values:estimate", "catalog_values:kcal"],
   setParentK: ["catalog_parts"],
   // a meal that held the one gone is written again with its foods
   mergeItems: ["catalog_parts again"],

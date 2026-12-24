@@ -276,6 +276,9 @@
       "by": "run `2026-12-22` (`runs`)",
       "next": "3 write statements (catalog_parts ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 11 reads before or between the writes folded into it; 2 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 74,2 KB back are whole lists' pieces, not the changed row's"
     },
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealJoin": {
+      "state": "unmeasured"
+    },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#newMeal": {
       "state": "open",
       "now": "35 statements (5 write, 4 BEGIN and COMMIT) · 296 ms · 27,3 KB back with the page's lists held, 655,7 with none — a pasto of one food (/cibo/elenco?vista=pasti)",

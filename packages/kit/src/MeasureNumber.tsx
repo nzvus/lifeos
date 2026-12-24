@@ -111,8 +111,11 @@ export function MeasureCell({
   num,
   verdict,
   under,
+  tap,
   children,
 }: {
+  /** A tap types it: it has nothing to say yet (a number asked for). */
+  tap?: boolean;
   className: string;
   /** The value it shows, for a preview's marks (`Preview`, Q-464 (P1)). */
   field?: string;
@@ -134,6 +137,7 @@ export function MeasureCell({
   const [second, setSecond] = useState(false);
   const edit = useValueEdit(measureEditor(second && under ? under : editor), {
     of: second ? ".k-under .k-num" : ".k-num",
+    tap,
     no,
   });
   return (

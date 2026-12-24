@@ -110,7 +110,10 @@ function Square({
   no,
   art,
   num,
+  asks = false,
 }: {
+  /** Not known yet and asked for: a tap types it. */
+  asks?: boolean;
   className: string;
   /** The macro it shows, for a preview's marks (`Preview`). */
   field: string;
@@ -131,6 +134,7 @@ function Square({
     of: ".k-num",
     // the limit is typed over the macro's number, which is not its own
     quiet: !!limit,
+    tap: asks,
     no,
   });
   if (!onClick && !editor && !limitEditor)
@@ -163,7 +167,10 @@ export function MacroRings({
   limitEditor,
   no,
   only = null,
+  asks = false,
 }: {
+  /** The ones not known are asked for: dashed and empty, a tap types them. */
+  asks?: boolean;
   data: NutrientsData;
   /** The parts: the macro's kinds, or the foods (a box's ingredients, the day's meals). */
   by?: "kinds" | "foods";
@@ -222,7 +229,12 @@ export function MacroRings({
             {...(live ? {} : { "aria-label": aria })}
           >
             <Square
-              className={"k-ring-sq" + (r.reached ? " ok" : "")}
+              className={
+                "k-ring-sq" +
+                (r.reached ? " ok" : "") +
+                (asks && r.unknown ? " k-missing" : "")
+              }
+              asks={asks && !!r.unknown}
               field={r.key}
               style={{ "--band": r.tone, "--mc": r.color } as CSSProperties}
               aria={aria}
@@ -353,7 +365,9 @@ export function MacroRings({
                 <NumUnit
                   v={
                     r.unknown
-                      ? "—"
+                      ? asks
+                        ? "+ g"
+                        : "—"
                       : (r.atLeast ? "≥\u00a0" : "") + F.num(Math.round(r.v), "g")
                   }
                   className={"k-ring-v" + (r.ahead > 0 ? " ahead" : "")}

@@ -412,7 +412,7 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
     const { o, ids, meal } = await person();
     const before = await ownerTables(db, o);
     const asks = { ok: true, did: "asks", itemId: meal, name: "Riso e uova" };
-    expect(await toLibrary(db, o, ids.changed, undefined, "ask")).toEqual(asks);
+    expect(await toLibrary(db, o, ids.changed, undefined, "ask")).toMatchObject(asks);
     for (const c of ["same", "savedEstimate"] as const)
       expect(await toLibrary(db, o, ids[c], undefined, "ask")).toMatchObject({
         did: "same",
@@ -435,11 +435,23 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
     });
   });
 
+  it("auto (recipe-rough, R1): other foods make a ricetta beside, the dish keeps its own; the same ones change nothing", async () => {
+    const { o, ids, meal } = await person();
+    const kept = await partsOf(o, meal);
+    expect(await toLibrary(db, o, ids.changed, undefined, "auto")).toMatchObject({
+      did: "made",
+    });
+    expect(await partsOf(o, meal)).toEqual(kept);
+    expect(await toLibrary(db, o, ids.same, undefined, "auto")).toMatchObject({
+      did: "same",
+    });
+  });
+
   it("a new ricetta: the dish keeps its lines, the new one has the voce's, the voce names it, the day's lines are the same rows (MOD-21)", async () => {
     const { o, ids, meal, brand } = await person();
     const before = await ownerTables(db, o);
     const made = "10000000-0000-4000-8000-000000000002";
-    expect(await toLibrary(db, o, ids.changed, made, "new")).toEqual({
+    expect(await toLibrary(db, o, ids.changed, made, "new")).toMatchObject({
       ok: true,
       did: "made",
       itemId: made,

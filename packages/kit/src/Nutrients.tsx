@@ -51,7 +51,13 @@ export function Nutrients({
   partial = false,
   cells,
   openFirst,
+  asks = false,
 }: {
+  /**
+   * A meal whose ingredients are not known: its kcal and macros still missing are drawn dashed and
+   * empty, typed where they stand; no micro is shown while none is known.
+   */
+  asks?: boolean;
   data: NutrientsData;
   part?: "all" | "main" | "rest";
   /** The part lit by its place, the rest dimmed (a meal in its day, §143); overrides a tap. */
@@ -135,7 +141,7 @@ export function Nutrients({
   // the «—» says «not judged» beside judged tiles; where nothing is judged it says nothing (Q-192)
   const judged = !!energy?.level || macros.some((m) => m.level);
   const mark = (level: Parameters<typeof Verdict>[0]["level"]) =>
-    judged ? <Verdict level={level} /> : null;
+    judged && !asks ? <Verdict level={level} /> : null;
   // by kinds («Nutrienti» picked, his 1 Dec): the kcal line is the macros' own pieces — each
   // macro its share of the kcal, cut as its tile cuts it, in its colours; by foods, the foods'
   const kcalSegs =
@@ -189,6 +195,21 @@ export function Nutrients({
       </span>
     </MeasureCell>
   );
+  const kcalAsked = asks && edit && (
+    <MeasureCell
+      className="k-mcell kcal k-missing"
+      field={KCAL}
+      aria={WORDS.energy + ": non noto"}
+      tap
+      editor={editor(KCAL, NaN, WORDS.energy)}
+      glyph={<Glyph of={{ nutrient: "kcal" }} size="s" />}
+      num={<NumUnit v="+ kcal" className="b3" />}
+      verdict={null}
+    >
+      {null}
+    </MeasureCell>
+  );
+  const anyMicro = !!data.micros?.groups.some((g) => g.items.some((x) => !x.unknown));
   return (
     <div className="k-stack g3">
       {main && kcal && !inline && focus === undefined && (
@@ -261,7 +282,11 @@ export function Nutrients({
             </>
           ) : null;
         })()}
-      {main && rings && kcalCell && <div className="k-nkcal">{kcalCell}</div>}
+      {main && rings && (kcalCell || kcalAsked) && (
+        <div className="k-nkcal">
+          {asks && data.kcal === undefined ? kcalAsked : kcalCell}
+        </div>
+      )}
       {main && rings && (
         <MacroRings
           data={data}
@@ -283,12 +308,13 @@ export function Nutrients({
           }}
           only={cells?.lit ?? null}
           no={no}
+          asks={asks}
         />
       )}
       {/* his 2 Dec «uniformare… micro e limiti»: with the rings, a box draws the day's skyline
           (vitamins, minerals, sale) in place of the micro tile and the three limit tiles —
           sugars and saturi are already the rings' arcs (rule 03) */}
-      {main && inline && onPick && rings && (
+      {main && inline && onPick && rings && !(asks && !anyMicro) && (
         <MicroSky
           micros={data.micros}
           limits={data.limits}

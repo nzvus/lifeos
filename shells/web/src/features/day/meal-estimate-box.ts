@@ -44,6 +44,7 @@ export function mealEstimateBox(
       : {}),
     ...(onField
       ? {
+          asks: true,
           save: (key: string, n: number) => {
             const field = typedField(key);
             // sodium is read from the salt (Q-550 (a))
@@ -55,10 +56,11 @@ export function mealEstimateBox(
             return type(field, word, n);
           },
           price: {
-            v: Number.isNaN(euros) ? "—" : F.num(euros, "€"),
+            v: Number.isNaN(euros) ? "+ €" : F.num(euros, "€"),
             w: "",
             edit: {
               value: euros,
+              asks: Number.isNaN(euros),
               label: common.doors.cost,
               save: (n: number) => type("cents", common.doors.cost, n * 100),
             },

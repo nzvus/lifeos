@@ -311,13 +311,12 @@ export async function removeEntry(at: Place, id: string): Promise<Saved | null> 
 export async function saveToLibrary(
   at: Place,
   id: string,
-  as: "ask" | "this" | "new" = "ask",
 ): Promise<(Shelved & Saved) | null> {
-  if (!UUID.test(id) || !["ask", "this", "new"].includes(as)) return null;
+  if (!UUID.test(id)) return null;
   const made = crypto.randomUUID();
   const r = await saved(
     at,
-    () => toLibrary(at.db, at.owner, id, made, as),
+    () => toLibrary(at.db, at.owner, id, made, "auto"),
     () => false,
   );
   return r && { ...r.value, undo: r.undo };

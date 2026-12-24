@@ -10,9 +10,11 @@ import { liveItem, liveTwin } from "../catalog/live";
 import type { Db } from "../db/db";
 import { catalogItems, catalogParts, catalogValues } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
+import { time } from "../entries/inputs";
 import { WAY_FIELD } from "../kinds/object-types";
-import { call, defineVerb } from "../verbs/door";
-import { ESTIMATE_MARK } from "./recipes";
+import { call, defineVerb, within } from "../verbs/door";
+import { mergeIn } from "../catalog/merge";
+import { ESTIMATE_MARK, readRecipeFamily } from "./recipes";
 import { MEAL_ESTIMATE_FIELDS } from "./meal-estimate";
 
 export const createWayVerb = defineVerb({
@@ -148,3 +150,48 @@ export const makeWayOf = (
   mealId: string,
   dishId: string,
 ): Promise<"ok" | "taken" | "gone"> => call(db, owner, makeWayOfVerb, { mealId, dishId });
+
+/** The same foods in the same amounts, in any order: one ricetta written twice. */
+export function sameFoods(
+  a: readonly { partItemId: string; quantity: string | null }[] | null,
+  b: readonly { partItemId: string; quantity: string | null }[] | null,
+): boolean {
+  const said = (xs: typeof a) =>
+    (xs ?? [])
+      .map((p) => p.partItemId + ":" + Number(p.quantity ?? 0))
+      .sort()
+      .join("|");
+  return !!a?.length && said(a) === said(b);
+}
+
+/**
+ * Two saved meals that are one dish (change 2026-12-24-recipe-rough, R1 and R2), asked of no kind:
+ * the meal made as the dish, or as one of its ricette, becomes that one, its days with it; made
+ * otherwise, it is a ricetta beside them (`makeWayOf`). «Annulla» puts either back.
+ */
+export const joinMealVerb = defineVerb({
+  name: "joinMeal",
+  input: z.object({ mealId: z.string(), dishId: z.string(), at: time }),
+  write: async (
+    w,
+    { mealId, dishId, at },
+  ): Promise<"same" | "way" | "taken" | "gone"> => {
+    const { family, partsOf } = await readRecipeFamily(w.db, w.owner);
+    const under = (id: string) =>
+      [...family].filter(([, i]) => i.parentId === id).map(([x]) => x);
+    const mine = partsOf(mealId);
+    const twin =
+      under(mealId).length > 0
+        ? undefined
+        : [dishId, ...under(dishId)].find((x) => sameFoods(mine, partsOf(x)));
+    if (twin === dishId) return (await mergeIn(w, dishId, mealId, at)) ? "same" : "gone";
+    const r = await within(w, makeWayOfVerb, { mealId, dishId });
+    if (r !== "ok") return r;
+    if (twin === undefined) return "way";
+    return (await mergeIn(w, twin, mealId, at)) ? "same" : "gone";
+  },
+});
+
+/** The saved meal `mealId` and the dish `dishId` as one dish (`joinMealVerb`). */
+export const joinMeal = (db: Db, owner: Owner, mealId: string, dishId: string) =>
+  call(db, owner, joinMealVerb, { mealId, dishId, at: new Date() });

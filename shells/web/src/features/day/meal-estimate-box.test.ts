@@ -51,8 +51,8 @@ describe("a stima typed in its box on the day (W-56)", () => {
     expect(await b.save!("micro:na", 3)).toMatch(/sale/);
     expect(said).toEqual([]);
   });
-  it("its price in euro, «—» with none (FD-06)", async () => {
-    expect(box(entry()).b.price!.v).toBe("—");
+  it("its price in euro, asked for with none (FD-06)", async () => {
+    expect(box(entry()).b.price!.v).toBe("+ €");
     const { said, b } = box(entry(1, 850));
     expect(b.price!.v.replace("\u00a0", " ")).toBe("8,50 €");
     await b.price!.edit.save(9);

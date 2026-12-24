@@ -63,6 +63,8 @@ export type FactEdit = {
   value: number;
   label: string;
   save: (value: number) => Promise<string | null>;
+  /** Not known yet and asked for: dashed and empty, typed where it stands. */
+  asks?: boolean;
 };
 
 const C = 22;
@@ -109,7 +111,9 @@ function Typed({ f, edit: of }: { f: SmallFactData; edit: FactEdit }) {
       <button
         ref={edit.host}
         type="button"
-        className={"k-sfact" + (edit.holding ? " holding" : "")}
+        className={
+          "k-sfact" + (edit.holding ? " holding" : "") + (of.asks ? " k-missing" : "")
+        }
         aria-label={of.label + ": " + f.v}
         {...edit.press()}
       >

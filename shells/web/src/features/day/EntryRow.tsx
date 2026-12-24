@@ -63,6 +63,7 @@ import type { EntryAdvised } from "./advised";
 import type { Details } from "./details";
 import { STATUS_LABEL, type Status } from "./filter";
 import { mealEstimateBox } from "./meal-estimate-box";
+import { NAMES } from "./words";
 import { stepServings, typedServings } from "./servings";
 
 export type { Brands } from "./brands";
@@ -510,7 +511,11 @@ export function EntryRow({
             {...mealEstimate}
             entry={asMeal(shown, entry.l0.kcal?.v, !!mealEstimate?.onRename)}
             band={{
-              label: shown.title,
+              // no moment yet (nothing typed): its name is the title under it, never twice
+              label:
+                mealEstimate && shown.title === entry.details?.lines[0]?.label
+                  ? NAMES.meal!
+                  : shown.title,
               done: status === "done",
               tick: status === "done" ? STATUS_LABEL.planned : STATUS_LABEL.done,
               // a planned's key is the ring on its rail, said once (Q-404 (a), rule 03)

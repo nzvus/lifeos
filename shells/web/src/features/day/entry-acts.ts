@@ -13,6 +13,7 @@ import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
 import type { Details } from "./details";
 import type { Status } from "./filter";
+import type { Asked } from "./library-act";
 
 type Acting = {
   id?: string;
@@ -64,9 +65,9 @@ export function noteAct(
 }
 
 /** What was tapped where «Nell'Elenco» asks (Q-568 (a)): this ricetta, or a new one of its dish. */
-export type Which = "this" | "new";
+export type Which = "ask" | "auto" | "this" | "new";
 /** «Nell'Elenco» of a voce: true when it asks which ricetta first, nothing written yet. */
-export type ToLibrary = (as?: Which) => Promise<true | void>;
+export type ToLibrary = (as?: Which, to?: string) => Promise<Asked | void>;
 
 /**
  * «Nell'Elenco» (W-56, Q-263 (a)): an icon of the actions row, the Elenco's own (PAT-101: «salva
