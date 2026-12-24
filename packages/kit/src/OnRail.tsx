@@ -10,6 +10,7 @@ export function OnRail({
   label,
   id,
   wide = false,
+  moved = false,
   children,
 }: {
   as: "head" | "entry" | "clock" | "now" | "untimed" | "spot";
@@ -18,13 +19,17 @@ export function OnRail({
   id?: string;
   /** The rail shows its hours. */
   wide?: boolean;
+  /** `entry`: a hand has just opened the part it is in: it comes in (VIS-90). */
+  moved?: boolean;
   children?: ReactNode;
 }) {
   switch (as) {
     case "head":
       return <div className="k-line g2 k-tlhead">{children}</div>;
     case "entry":
-      return <div className="k-stack k-tlrow">{children}</div>;
+      return (
+        <div className={"k-stack k-tlrow" + (moved ? " is-moved" : "")}>{children}</div>
+      );
     case "clock":
       return <div className={"k-railed" + (wide ? " wide" : "")}>{children}</div>;
     case "now":

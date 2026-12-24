@@ -270,9 +270,9 @@ textarea {
   transform: rotate(90deg);
   transition:
     transform var(--t-box) var(--ease),
-    font-size var(--t-box),
-    left var(--t-box),
-    color var(--t-box);
+    font-size var(--t-box) var(--ease),
+    left var(--t-box) var(--ease),
+    color var(--t-box) var(--ease);
 }
 .k-rail .ico {
   position: absolute;
@@ -393,7 +393,7 @@ textarea {
   background: var(--sheet);
   transition:
     padding var(--t-box) var(--ease),
-    border-radius var(--t-box);
+    border-radius var(--t-box) var(--ease);
 }
 .k-row.times .k-box {
   padding-top: 8px;
@@ -585,7 +585,6 @@ textarea {
 .k-box.is-open .k-art.a2 {
   opacity: 0.09;
   transform: var(--big);
-  transition-duration: 0.55s;
 }
 .k-box.food .k-art {
   --times: rotate(-100deg) scale(0.9);
@@ -1847,7 +1846,7 @@ textarea {
   border-right: 2px solid var(--muted);
   border-bottom: 2px solid var(--muted);
   transform: rotate(45deg);
-  transition: transform 0.15s;
+  transition: transform var(--t-base) var(--ease);
 }
 .k-fold[open] > summary::after {
   transform: rotate(225deg);
@@ -4117,7 +4116,7 @@ button.k-link {
   left: 0;
 }
 .k-backdrop > div {
-  animation: k-art-in calc(var(--t-box) * 2) var(--ease) backwards;
+  animation: k-art-in var(--t-box) var(--ease) backwards;
 }
 @media (prefers-reduced-motion: reduce) {
   .k-box .k-art.a1,
@@ -4409,7 +4408,7 @@ button.k-link {
   opacity: 0.6;
 }
 .k-part .body {
-  animation: k-rise calc(var(--t-box) * 2) var(--ease) backwards;
+  animation: k-rise var(--t-box) var(--ease) backwards;
 }
 @keyframes k-rise {
   from {
@@ -8704,7 +8703,7 @@ body > .k-page {
 /* a level's content fades in where it will stay: no slide, so nothing moves under a measure */
 .k-at-under,
 .k-at-ground {
-  animation: k-at-in var(--t-box, 0.5s) ease both;
+  animation: k-at-in var(--t-box) var(--ease) both;
 }
 @keyframes k-at-in {
   from {
@@ -8874,8 +8873,8 @@ body > .k-page {
     color-mix(in srgb, var(--fam) 85%, transparent)
   );
   transform-origin: bottom;
-  animation: k-at-grow 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  animation-delay: calc(var(--i, 0) * 35ms);
+  animation: k-at-grow var(--t-box) var(--ease) both;
+  animation-delay: min(var(--i, 0) * 35ms, 160ms);
 }
 @keyframes k-at-grow {
   from {
@@ -8951,8 +8950,8 @@ body > .k-page {
   aspect-ratio: 1;
   border-radius: 999px;
   background: color-mix(in srgb, var(--ink) 7%, transparent);
-  animation: k-at-pop 0.4s cubic-bezier(0.2, 0.8, 0.2, 1.4) both;
-  animation-delay: calc(var(--i, 0) * 18ms);
+  animation: k-at-pop var(--t-box) var(--ease) both;
+  animation-delay: min(var(--i, 0) * 18ms, 160ms);
 }
 .k-at-strip .cells i.good {
   box-shadow: 0 0 6px color-mix(in srgb, var(--herb) 50%, transparent);
@@ -9060,7 +9059,7 @@ body > .k-page {
   position: absolute;
   inset: auto 0 0 0;
   background: color-mix(in srgb, var(--fam) 30%, var(--sheet));
-  animation: k-at-fill 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: k-at-fill var(--t-box) var(--ease) both;
 }
 .k-at.g-tank .wave {
   position: absolute;
@@ -9128,9 +9127,10 @@ body > .k-page {
   text-align: right;
   color: var(--muted);
 }
+/* a liquid rises from under its tile's floor, the tile cuts it: moved, never laid out again */
 @keyframes k-at-fill {
   from {
-    height: 0;
+    transform: translateY(100%);
   }
 }
 @keyframes k-at-wave {
@@ -9167,7 +9167,8 @@ body > .k-page {
       transparent 18%
     ),
     color-mix(in srgb, var(--fam) 55%, transparent);
-  animation: k-at-fill 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  transform-origin: bottom;
+  animation: k-at-grow var(--t-box) var(--ease) both;
 }
 .k-at .glass.today {
   border-color: var(--fam);
@@ -9259,10 +9260,10 @@ body > .k-page {
   background: linear-gradient(90deg, var(--moment-dinner), var(--moment-breakfast));
   opacity: 0.7;
   transform-origin: left;
-  animation: k-at-draw 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: k-at-draw var(--t-box) var(--ease) both;
 }
 .k-at .t:nth-child(n) {
-  animation-delay: calc(var(--i, 0) * 30ms);
+  animation-delay: min(var(--i, 0) * 30ms, 160ms);
 }
 .k-at .t.last {
   height: 5px;
@@ -9352,7 +9353,7 @@ body > .k-page {
 /* every bar: a soft track, its segments lit from above, sweeping in once */
 .k-track {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 5%, transparent);
-  animation: k-sweep 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: k-sweep var(--t-box) var(--ease) both;
 }
 .k-track .k-seg {
   position: relative;
@@ -9388,7 +9389,7 @@ body > .k-page {
     transparent 65%
   );
   transform-origin: bottom;
-  animation: k-at-grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: k-at-grow var(--t-box) var(--ease) both;
 }
 .k-sky .col:nth-child(2n) .fill,
 .k-vsky .col:nth-child(2n) .fill {
@@ -9412,7 +9413,7 @@ body > .k-page {
   filter: drop-shadow(0 0 4px color-mix(in srgb, var(--herb) 60%, transparent));
   stroke-dasharray: 2000;
   stroke-dashoffset: 0;
-  animation: k-draw 1.2s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  animation: k-draw var(--t-box) var(--ease) both;
 }
 .k-chart .pt {
   opacity: 0.55;
@@ -9499,7 +9500,7 @@ body > .k-page {
   height: 14px;
   margin-left: -7px;
   border-radius: 999px;
-  animation: k-rise 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: k-rise var(--t-box) var(--ease) both;
 }
 .k-dh-sky .sun {
   background: var(--macro-carbs);
@@ -9942,7 +9943,7 @@ body > .k-page {
   inset: auto 0 0 0;
   z-index: -1;
   background: color-mix(in srgb, var(--g) 34%, var(--sheet));
-  animation: k-at-fill 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: k-at-fill var(--t-box) var(--ease) both;
 }
 .k-gfill.warn {
   --g: var(--warn);
@@ -10124,7 +10125,7 @@ body > .k-page {
   flex-direction: column;
   gap: 4px;
   height: 168px;
-  animation: k-at-in var(--t-box, 0.5s) ease both;
+  animation: k-at-in var(--t-box) var(--ease) both;
 }
 /* the sets: bars against the record line, a faint tick for the last time, a dashed frame for the plan */
 .k-cubesets {
@@ -10170,7 +10171,7 @@ body > .k-page {
   border-bottom: 2px solid var(--mu);
   background: none;
   cursor: pointer;
-  transition: opacity var(--t-box, 0.5s);
+  transition: opacity var(--t-box) var(--ease);
 }
 .k-cubepart .col {
   position: relative;
@@ -10202,7 +10203,7 @@ body > .k-page {
   opacity: var(--o, 0.85);
   box-shadow: 0 0 8px color-mix(in srgb, var(--mu) 45%, transparent);
   transform-origin: bottom;
-  animation: k-cube-grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: k-cube-grow var(--t-box) var(--ease) both;
 }
 .k-cubepart .bar.warm {
   background: color-mix(in srgb, var(--mu) 30%, var(--sheet));
@@ -10321,7 +10322,7 @@ body > .k-page {
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: opacity var(--t-box, 0.5s);
+  transition: opacity var(--t-box) var(--ease);
 }
 .k-cubetile .nm,
 .k-cubemu .nm {
@@ -10441,8 +10442,8 @@ body > .k-page {
   height: 100%;
   opacity: 0.62;
   transform-origin: bottom;
-  animation: k-cube-grow 0.6s ease both;
-  animation-delay: calc(var(--i, 0) * 15ms);
+  animation: k-cube-grow var(--t-box) var(--ease) both;
+  animation-delay: min(var(--i, 0) * 15ms, 160ms);
 }
 .k-cubetime .col.today {
   opacity: 1;
@@ -10649,7 +10650,7 @@ body > .k-page {
   opacity: var(--o, 0.9);
   box-shadow: 0 0 10px color-mix(in srgb, var(--mu) 40%, transparent);
   transform-origin: bottom;
-  animation: k-cube-grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: k-cube-grow var(--t-box) var(--ease) both;
 }
 .k-cubesets.wide .col.warm .bar {
   background: color-mix(in srgb, var(--mu) 30%, var(--sheet));
@@ -11191,9 +11192,9 @@ body > .k-page {
 .k-voto-fan path,
 .k-voto-bars rect {
   transition:
-    d var(--t-box),
-    y var(--t-box),
-    height var(--t-box);
+    d var(--t-box) var(--ease),
+    y var(--t-box) var(--ease),
+    height var(--t-box) var(--ease);
 }
 @media (prefers-reduced-motion: reduce) {
   .k-voto-fan path,
@@ -13304,7 +13305,7 @@ button.k-ring-sq > .k-num {
   min-height: 1px;
   border-radius: 2px;
   background: var(--c);
-  transition: height var(--t-box);
+  transition: height var(--t-box) var(--ease);
 }
 /* a limit's week mean (FD-36): a dot on its bar, so it never reads as the limit's own line
    (Q-480 (a): the lid) */
@@ -15106,6 +15107,10 @@ button.k-blockhead[aria-pressed="true"] > span {
     height: 0;
     opacity: 0;
   }
+}
+/* the entries of a part of the day a hand opened: they fade in where they stand */
+.k-tlrow.is-moved {
+  animation: k-lv-in var(--t-move) var(--ease) backwards;
 }
 /* a layer over the page comes from the edge it lives on and goes back to it */
 .k-sheet-wrap.k-screen {
