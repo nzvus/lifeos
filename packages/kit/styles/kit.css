@@ -4191,7 +4191,7 @@ button.k-link {
   column-gap: 8px;
   align-items: center;
 }
-.k-more > div:has(> .k-acts) > :not(.k-acts) {
+.k-more > div:has(> .k-acts) > :is(.k-ribbon, .k-bpills, .k-icons) {
   grid-column: 1;
 }
 /* a line with its actions is one line of the box: --sp-2 under the one above, as tall as the
@@ -4200,7 +4200,7 @@ button.k-link {
   margin-top: var(--sp-2);
   row-gap: var(--sp-2);
 }
-.k-more > div:has(> .k-acts) > * {
+.k-more > div:has(> .k-acts) > :is(.k-ribbon, .k-bpills, .k-icons, .k-acts) {
   margin-top: 0;
 }
 .k-more > div:has(> .k-acts) > .k-ribbon {
@@ -4212,7 +4212,7 @@ button.k-link {
   flex-wrap: nowrap;
   margin: 0;
 }
-.k-more > div:has(> .k-ribbon):has(> .k-acts) > :not(.k-ribbon):not(.k-acts) {
+.k-more > div:has(> .k-ribbon):has(> .k-acts) > :is(.k-bpills, .k-icons) {
   grid-column: 1 / -1;
 }
 .k-row.times .k-more:has(.k-acts) {
@@ -4916,10 +4916,13 @@ button.k-link {
   margin-inline: auto;
   box-sizing: border-box;
 }
-.k-page:has(+ .k-nav) > :nth-last-child(2 of :not(.k-toastbar)) {
+/* «Before the bar» is `.k-shell > .k-page:not(:last-child)`, and no rule under a `:has()` ends in
+   «any element»: one that did had the browser style the whole page again, 900 elements, at each
+   thing that opened (VIS-90; `restyle.test.ts`) */
+.k-shell > .k-page:not(:last-child) > :nth-last-child(2 of :not(.k-toastbar)) {
   margin-bottom: 0;
 }
-.k-page:has(+ .k-nav) > :nth-last-child(1 of :not(.k-toastbar)) {
+.k-shell > .k-page:not(:last-child) > :nth-last-child(1 of :not(.k-toastbar)) {
   margin-bottom: var(--space-panel);
 }
 .k-shell {
@@ -5029,7 +5032,7 @@ body:has(> .k-shell > .k-nav):has(.k-pagefoot, .k-formfoot) .k-toastbar {
   min-width: 0;
 }
 /* a tile before the gear (the day's «+», Q-58 (a)) sits beside it at the row's end */
-.k-dnpage .top.lv > h1 + :not(a) {
+.k-dnpage .top.lv > :where(h1:first-child ~ :nth-child(2)):not(a) {
   margin-left: auto;
 }
 .k-dnpage .top.lv .ttl {
@@ -5297,10 +5300,12 @@ body:has(> .k-shell > .k-nav):has(.k-pagefoot, .k-formfoot) .k-toastbar {
 .k-page:has(> .k-dock) {
   min-height: calc(100dvh - var(--nav-h, 65px));
 }
-.k-page:has(+ .k-nav) > .k-dock:nth-last-child(1 of :not(.k-toastbar)) {
+.k-shell > .k-page:not(:last-child) > .k-dock:nth-last-child(1 of :not(.k-toastbar)) {
   margin-bottom: 0;
 }
-.k-page:has(+ .k-nav):has(> .k-dock) > :nth-last-child(2 of :not(.k-toastbar)) {
+.k-shell
+  > .k-page:not(:last-child):has(> .k-dock)
+  > .k-section:nth-last-child(2 of :not(.k-toastbar)) {
   margin-bottom: var(--space-panel);
 }
 body:has(> .k-shell > .k-nav):has(.k-dock) .k-toastbar {
@@ -7012,10 +7017,6 @@ html {
   background: transparent;
   animation: none;
 }
-.k-box.bands .k-zones > .k-hrow:not(.k-actrow, .k-statorow) > * + *,
-.k-box.bands .k-doorbar .k-doors > * + * {
-  border-left: 1.2px solid var(--line);
-}
 .k-box.bands .k-doorbar {
   margin: 0;
   padding: 0;
@@ -7168,7 +7169,7 @@ html {
   text-align: center;
 }
 .k-kcell + .k-kcell,
-.k-knums > * + * {
+.k-knums > :where(:not(:first-child)) {
   border-top: 1px solid color-mix(in srgb, var(--line, var(--hairline)) 50%, transparent);
 }
 .k-kcell .k-kname {
@@ -7289,8 +7290,8 @@ button.k-kname::after {
 .k-box.bands .k-doorbar .k-doors {
   gap: var(--gap);
 }
-.k-box.bands .k-zones > .k-hrow:not(.k-actrow, .k-statorow) > * + *,
-.k-box.bands .k-doorbar .k-doors > * + * {
+.k-box.bands .k-zones > .k-hrow:not(.k-actrow, .k-statorow) > :where(:not(:first-child)),
+.k-box.bands .k-doorbar .k-doors > :where(:not(:first-child)) {
   border-left: 0;
 }
 .k-box.bands .k-doorbar {
@@ -7459,9 +7460,9 @@ button.k-kname::after {
   height: var(--cell-h);
 }
 .k-box.bands .k-kcell + .k-kcell,
-.k-box.bands .k-knums > * + *,
+.k-box.bands .k-knums > :where(:not(:first-child)),
 .k-dc .k-kcell + .k-kcell,
-.k-dc .k-knums > * + * {
+.k-dc .k-knums > :where(:not(:first-child)) {
   border-top: 0;
 }
 /* the side label centred both ways in its tile (his §176) */
