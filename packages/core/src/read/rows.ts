@@ -120,7 +120,14 @@ export type AskedRow = EntryRow & {
    */
   shown: boolean;
 };
-const ASKED_ONLY = ["createdAt", "parentItemId", "things", "whole", "shown"] as const;
+const ASKED_ONLY = [
+  "createdAt",
+  "parentItemId",
+  "things",
+  "whole",
+  "shown",
+  "template",
+] as const;
 
 export type Rows = {
   entries: EntryRow[];
@@ -414,6 +421,9 @@ export async function entryRows<
         where ${catalogItems.id} = ${outer("item_id")} and ${ownedBy(catalogItems, owner)})`
       : sql<string | null>`null`,
     createdAt: entries.createdAt,
+    // one planned and still so: the only one `pastState` asks about; it comes with the clock
+    template: sql<true | null>`nullif(${entries.source} = 'template'
+      and ${entries.status} = 'planned', false)`,
     parentItemId: sql<string | null>`(select pp.item_id from entries pp
       where pp.id = ${outer("parent_id")} and pp.user_id = ${owner.id})`,
     things:
@@ -473,9 +483,7 @@ export async function entryRows<
             timeZone: settings.timezone,
             boundaryMin: settings.dayBoundaryMin,
             timing: sql<unknown>`${settings.prefs} -> 'timing'`,
-            // one planned and still so: the only one `pastState` asks about
-            template: sql<true | null>`nullif(${entries.source} = 'template'
-              and ${entries.status} = 'planned', false)`,
+            template: COLUMNS.template,
           }
         : {}),
     } as Record<string, SQL>)

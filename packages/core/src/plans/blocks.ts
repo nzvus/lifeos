@@ -409,20 +409,15 @@ export type BlockSeed = {
   what: BlockWhatInput;
 };
 
-/**
- * An entry of his as the seed of a blocco (PL-44, «Ripeti»): a meal, a routine or a route it
- * is of, with its servings — else its type, with an activity's category. Null when not his.
- */
-export async function blockSeedOf(
-  db: Db,
-  owner: Owner,
-  entryId: string,
-): Promise<BlockSeed | null> {
-  const [v] = await db
+/** A live entry with the thing it is of: what a blocco made from it starts from. */
+export async function entryHead(db: Db, owner: Owner, id: string) {
+  const [e] = await db
     .select({
       kind: entries.kind,
       day: entries.day,
       startAt: entries.startAt,
+      parentId: entries.parentId,
+      blockId: entries.blockId,
       itemId: entries.itemId,
       name: catalogItems.name,
       catalog: catalogItems.catalog,
@@ -432,9 +427,20 @@ export async function blockSeedOf(
       catalogItems,
       and(eq(catalogItems.id, entries.itemId), eq(catalogItems.userId, entries.userId)),
     )
-    .where(
-      and(ownedBy(entries, owner), eq(entries.id, entryId), isNull(entries.deletedAt)),
-    );
+    .where(and(ownedBy(entries, owner), eq(entries.id, id), isNull(entries.deletedAt)));
+  return e;
+}
+
+/**
+ * An entry of his as the seed of a blocco (PL-44, «Ripeti»): a meal, a routine or a route it
+ * is of, with its servings — else its type, with an activity's category. Null when not his.
+ */
+export async function blockSeedOf(
+  db: Db,
+  owner: Owner,
+  entryId: string,
+): Promise<BlockSeed | null> {
+  const v = await entryHead(db, owner, entryId);
   if (!v) return null;
   const values = await db
     .select({ field: entryValues.field, num: entryValues.num, text: entryValues.text })

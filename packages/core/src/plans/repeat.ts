@@ -32,7 +32,7 @@ import { isoDay, parseRecurrence } from "../kinds/recurrence";
 import { hasLines } from "../kinds/traits";
 import { call, defineVerb, within } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
-import { blockWhen, FROM, OF, PART } from "./blocks";
+import { blockWhen, entryHead, FROM, OF, PART } from "./blocks";
 import { clockText } from "./day-type";
 import {
   LOOSE,
@@ -77,73 +77,39 @@ const registry = kindRegistry();
 /** A meal's words that are not what was eaten: how its role was chosen. */
 const NOT_KEPT = new Set(["roleSource"]);
 
+/** The user's live entry of the day, not a part of another. */
 async function entryRow(db: Db, owner: Owner, id: string) {
-  const [e] = await db
-    .select({
-      kind: entries.kind,
-      day: entries.day,
-      blockId: entries.blockId,
-      itemId: entries.itemId,
-      itemName: catalogItems.name,
-      catalog: catalogItems.catalog,
-    })
-    .from(entries)
-    .leftJoin(
-      catalogItems,
-      and(eq(catalogItems.id, entries.itemId), eq(catalogItems.userId, entries.userId)),
-    )
-    .where(
-      and(
-        ownedBy(entries, owner),
-        eq(entries.id, id),
-        isNull(entries.parentId),
-        isNull(entries.deletedAt),
-      ),
-    );
-  return e;
+  const e = await entryHead(db, owner, id);
+  return e?.parentId === null ? e : undefined;
 }
 type EntryRow = NonNullable<Awaited<ReturnType<typeof entryRow>>>;
 
-/** An entry's lines, as a blocco repeats them. */
+/** An entry's lines, as a blocco repeats them: each with its values, one read. */
 async function linesOf(db: Db, owner: Owner, id: string): Promise<RepeatLine[]> {
   const rows = await db
     .select({
-      id: entryLines.id,
-      itemId: entryLines.itemId,
-      productId: entryLines.productId,
-      formatId: entryLines.formatId,
-      name: entryLines.name,
-      quantity: entryLines.quantity,
-      unit: entryLines.unit,
-    })
-    .from(entryLines)
-    .where(and(ownedBy(entryLines, owner), eq(entryLines.entryId, id)))
-    .orderBy(entryLines.position);
-  if (rows.length === 0) return [];
-  const values = await db
-    .select({
-      lineId: entryLineValues.lineId,
+      line: entryLines,
       field: entryLineValues.field,
       num: entryLineValues.num,
     })
-    .from(entryLineValues)
-    .where(
-      and(
-        ownedBy(entryLineValues, owner),
-        inArray(
-          entryLineValues.lineId,
-          rows.map((r) => r.id),
-        ),
-      ),
-    );
-  return rows.map(({ id: line, ...l }) =>
-    repeatLine({
-      ...l,
-      values: Object.fromEntries(
-        values.flatMap((v) => (v.lineId === line ? [[v.field, String(v.num)]] : [])),
-      ),
-    }),
-  );
+    .from(entryLines)
+    .leftJoin(
+      entryLineValues,
+      and(ownedBy(entryLineValues, owner), eq(entryLineValues.lineId, entryLines.id)),
+    )
+    .where(and(ownedBy(entryLines, owner), eq(entryLines.entryId, id)))
+    .orderBy(entryLines.position);
+  const lines = new Map<string, Parameters<typeof repeatLine>[0]>();
+  for (const { line, field, num } of rows) {
+    const { itemId, productId, formatId, name, quantity, unit } = line;
+    const l = lines.get(line.id) ?? {
+      ...{ itemId, productId, formatId, name, quantity, unit },
+      values: {},
+    };
+    if (field !== null) l.values[field] = String(num);
+    lines.set(line.id, l);
+  }
+  return [...lines.values()].map(repeatLine);
 }
 
 /** What the entry repeats, or null when it is neither foods nor a routine. */
@@ -159,7 +125,7 @@ async function whatOf(
     const t = e.catalog ? typeOfItem(e.catalog) : undefined;
     return e.itemId && t?.savedFrom?.kind === e.kind && t.savedFrom.parts === "children"
       ? {
-          name: e.itemName ?? kind.name,
+          name: e.name ?? kind.name ?? "",
           area: t.area,
           kind: null,
           of: e.itemId,
@@ -193,7 +159,7 @@ async function whatOf(
   return {
     name:
       values["label"] ||
-      e.itemName ||
+      e.name ||
       lines
         .map((l) => l.name)
         .filter(Boolean)

@@ -160,12 +160,12 @@ describe("«Ripeti» on an entry (PL-44)", () => {
   });
 
   it("a meal of several foods with its saved meal and its servings; an estimate with no food; an intake", async () => {
-    const avena = await item("food", "Avena", "370");
+    const oats = await item("food", "Avena", "370");
     const milk = await item("food", "Latte", "47");
     const saved = await item("recipe", "Porridge");
     const meal = await eaten(
       [
-        line(avena, "Avena", "60"),
+        line(oats, "Avena", "60"),
         line(null, "Miele di Ada", "10", "300"),
         line(milk, "Latte", "200", "47"),
       ],
@@ -405,63 +405,65 @@ describe("«Ripeti» on an entry (PL-44)", () => {
     expect(await state()).toEqual(before);
   });
 
-  it("each verb undone leaves every table as it was, on random runs (PAT-21, W-225)", async () => {
-    const b = await user();
-    const foods = [await item("food", "Avena"), await item("food", "Latte")];
-    const push = await item("routine", "Push");
-    const own = [
-      await eaten([line(foods[0]!, "Avena", "60"), line(foods[1]!, "Latte", "200")]),
-      await eaten([line(null, "Stima", "100")]),
-      await eaten([line(foods[1]!, "Latte", "150")], { kind: "intake" }),
-    ];
-    for (const id of own) await repeat(id);
-    await stopRepeat(db, a, own[1]!, TODAY);
-    await repeat(own[2]!, { days: EVERY_DAY, at: { part: "evening" } });
-    await writeDayPlan(db, a, TOMORROW, clock);
-    // today's row with fewer foods than its repeat, taken as the new amounts
-    const first = (await rows(TOMORROW)).find((x) => x.kind === "meal")!;
-    const [last] = await db
-      .select({ id: s.entryLines.id })
-      .from(s.entryLines)
-      .where(and(eq(s.entryLines.entryId, first.id), eq(s.entryLines.position, 1)));
-    await db.delete(s.entryLines).where(eq(s.entryLines.id, last!.id));
-    const ids = [...own, ...(await rows(TOMORROW)).map((x) => x.id)];
-    const r = seeded(20261224);
-    const anId = () => (r.next() < 0.05 ? strayId(r) : r.pick(ids));
-    const input = (name: string) =>
-      name === "writePlannedSession"
-        ? {
-            e: {
-              kind: "session",
-              day: r.pick([TODAY, TOMORROW]),
-              status: "planned",
-              startAt: null,
-              endAt: null,
-              note: "",
-              values: [],
-              itemId: push,
-            },
-            exercises: foods.slice(0, r.int(0, 2)),
-          }
-        : name === "stopRepeat"
-          ? { id: anId(), today: TOMORROW, at: "2026-11-12T10:00:00.000Z" }
-          : {
-              id: anId(),
-              when: {
-                days: r.pick([EVERY_DAY, [1], [6, 7]]),
-                at: r.pick([{ minute: r.int(0, 1439) }, { part: "morning" }]),
+  it.each([
+    ["repeatEntry", repeatEntryVerb],
+    ["stopRepeat", stopRepeatVerb],
+    ["writePlannedSession", writePlannedSessionVerb],
+  ] as unknown as [string, Verb<unknown, unknown>][])(
+    "%s undone leaves every table as it was, on random runs (PAT-21, W-225)",
+    async (_, verb) => {
+      const b = await user();
+      const foods = [await item("food", "Avena"), await item("food", "Latte")];
+      const push = await item("routine", "Push");
+      const own = [
+        await eaten([line(foods[0]!, "Avena", "60"), line(foods[1]!, "Latte", "200")]),
+        await eaten([line(null, "Stima", "100")]),
+        await eaten([line(foods[1]!, "Latte", "150")], { kind: "intake" }),
+      ];
+      for (const id of own) await repeat(id);
+      await stopRepeat(db, a, own[1]!, TODAY);
+      await repeat(own[2]!, { days: EVERY_DAY, at: { part: "evening" } });
+      await writeDayPlan(db, a, TOMORROW, clock);
+      // today's row with fewer foods than its repeat, taken as the new amounts
+      const first = (await rows(TOMORROW)).find((x) => x.kind === "meal")!;
+      const [last] = await db
+        .select({ id: s.entryLines.id })
+        .from(s.entryLines)
+        .where(and(eq(s.entryLines.entryId, first.id), eq(s.entryLines.position, 1)));
+      await db.delete(s.entryLines).where(eq(s.entryLines.id, last!.id));
+      const ids = [...own, ...(await rows(TOMORROW)).map((x) => x.id)];
+      const r = seeded(20261224);
+      const anId = () => (r.next() < 0.05 ? strayId(r) : r.pick(ids));
+      const input = (name: string) =>
+        name === "writePlannedSession"
+          ? {
+              e: {
+                kind: "session",
+                day: r.pick([TODAY, TOMORROW]),
+                status: "planned",
+                startAt: null,
+                endAt: null,
+                note: "",
+                values: [],
+                itemId: push,
               },
-              amounts: r.next() < 0.5,
-              today: TOMORROW,
-              clock,
-            };
-    const verbs = [repeatEntryVerb, stopRepeatVerb, writePlannedSessionVerb] as Verb<
-      unknown,
-      unknown
-    >[];
-    for (const v of verbs)
-      await undoLoop({ db, a, b }, verbs, v, r, input, { keep: async () => {} });
-  }, 60_000);
+              exercises: foods.slice(0, r.int(0, 2)),
+            }
+          : name === "stopRepeat"
+            ? { id: anId(), today: TOMORROW, at: "2026-11-12T10:00:00.000Z" }
+            : {
+                id: anId(),
+                when: {
+                  days: r.pick([EVERY_DAY, [1], [6, 7]]),
+                  at: r.pick([{ minute: r.int(0, 1439) }, { part: "morning" }]),
+                },
+                amounts: r.next() < 0.5,
+                today: TOMORROW,
+                clock,
+              };
+      await undoLoop({ db, a, b }, [verb], verb, r, input, { keep: async () => {} });
+    },
+  );
 
   it("left untapped on a day gone: planned, with no kcal and nothing done, even with «confermato» (PL-41, PL-42)", async () => {
     const { id } = await oats();

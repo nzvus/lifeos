@@ -21,7 +21,7 @@ export const LOOSE = "lines";
 /** One line of what a blocco repeats, in the entry's order. */
 export type RepeatLine = CheckedLine & {
   /** Its preps (Q-332 (a)), when it carries some. */
-  stati?: string[];
+  preps?: string[];
 };
 
 /** A blocco's part as stored (`catalog_parts`). */
@@ -43,12 +43,12 @@ export function repeatLine(
   l: Omit<CheckedLine, "per100"> & { values: Record<string, string> },
 ): RepeatLine {
   const { values, ...line } = l;
-  const stati = linePreps(values);
+  const preps = linePreps(values);
   return {
     ...line,
     quantity: String(Number(l.quantity)),
     per100: values,
-    ...(stati.length ? { stati } : {}),
+    ...(preps.length ? { preps } : {}),
   };
 }
 
@@ -62,17 +62,17 @@ export function storedLines(lines: readonly RepeatLine[]) {
       l.itemId
         ? [
             {
-              position,
               partItemId: l.itemId,
-              quantity: l.quantity,
-              unit: l.unit,
               defaults: {
                 ...(l.productId ? { preferredProduct: l.productId } : {}),
                 ...(l.formatId ? { preferredFormat: l.formatId } : {}),
-                ...(l.stati ? { [PRESET_FIELD]: l.stati } : {}),
+                ...(l.preps ? { [PRESET_FIELD]: l.preps } : {}),
                 name: l.name,
                 per100: l.per100,
               },
+              position,
+              quantity: l.quantity,
+              unit: l.unit,
             },
           ]
         : [],
@@ -104,7 +104,7 @@ export function readLines(
   const at = [
     ...parts.map((p) => {
       const was = worth.safeParse(p.defaults);
-      const stati = presetPreps(p.defaults);
+      const preps = presetPreps(p.defaults);
       return {
         position: p.position,
         line: {
@@ -115,7 +115,7 @@ export function readLines(
           quantity: String(Number(p.quantity ?? 0)),
           unit: p.unit ?? "g",
           per100: was.success ? was.data.per100 : {},
-          ...(stati ? { stati: [...stati] } : {}),
+          ...(preps ? { preps: [...preps] } : {}),
         },
       };
     }),
@@ -140,7 +140,7 @@ export async function linesOn(
   choices: readonly FoodChoice[],
 ): Promise<CheckedLine[]> {
   const byKey = new Map(choices.map((c) => [c.key, c]));
-  const now = lines.map(({ stati, ...was }) => {
+  const now = lines.map(({ preps, ...was }) => {
     const branded = was.itemId + ":" + was.productId;
     const key = byKey.has(branded) ? branded : was.itemId;
     const format = key === branded ? was.formatId : null;
@@ -153,15 +153,15 @@ export async function linesOn(
               key,
               quantity: was.quantity,
               ...(format ? { format } : {}),
-              ...(stati ? { stati } : {}),
+              ...(preps ? { stati: preps } : {}),
             },
           ],
         },
         byKey,
       );
     return got
-      ? { line: got.lines[0]!, stati: got.stati[0] }
-      : { line: was, stati: undefined };
+      ? { line: got.lines[0]!, preps: got.stati[0] }
+      : { line: was, preps: undefined };
   });
   return onUsualBrand(
     db,
@@ -169,6 +169,6 @@ export async function linesOn(
     day,
     now.map((x) => x.line),
     choices,
-    now.map((x) => x.stati),
+    now.map((x) => x.preps),
   );
 }
