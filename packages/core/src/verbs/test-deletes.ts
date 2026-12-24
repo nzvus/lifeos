@@ -106,6 +106,7 @@ export const DELETES: Record<string, readonly string[]> = {
   setEntryNote: ["entries.note"],
   moveEntry: ["entries.endAt"],
   setEntryTime: ["entries.startAt", "entries.endAt"],
+  swapPlannedStart: ["entry_values:tickedStart"],
   restoreEntry: ["entries.deletedAt"],
   removeEntryLine: ["entry_lines", "entry_line_values:*"],
   setEntryLineBrand: [
@@ -146,6 +147,8 @@ export const DELETES: Record<string, readonly string[]> = {
   replaceRecipe: ["catalog_parts", "catalog_values:estimate", "catalog_values:kcal"],
   setRecipeParts: ["catalog_parts"],
   setParentK: ["catalog_parts"],
+  // a meal that held the one gone is written again with its foods
+  mergeItems: ["catalog_parts again"],
   // the things past the foods
   saveExerciseSettings: ["catalog_values:restS", "catalog_values:setupS"],
   saveRoutineFromSession: ["catalog_parts"],

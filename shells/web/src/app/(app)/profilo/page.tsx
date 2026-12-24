@@ -46,7 +46,6 @@ import { BAND_FIELDS } from "@lifeos/core/band";
 import { BandRow } from "@/features/band/Band";
 import { FIELDS, NAMES } from "@/features/day/words";
 import { bandUser } from "@/app/_server/band";
-import { bandDoor } from "@/i18n/band-door";
 
 export default async function SettingsPage({
   searchParams,
@@ -261,17 +260,6 @@ export default async function SettingsPage({
             fields={Object.fromEntries(BAND_FIELDS.vitals.map((k) => [k, FIELDS[k]!]))}
           />
         )}
-        {/* a trial, deleted after (W-233) */}
-        <SettingsRow
-          entry={{
-            fam: "settings",
-            sub: "data",
-            title: bandDoor.title,
-            href: "/prova-banda",
-            hrefLabel: "Apri la prova",
-          }}
-          note={bandDoor.row}
-        />
       </Section>
     </Page>
   );

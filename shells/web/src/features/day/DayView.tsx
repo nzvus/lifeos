@@ -128,7 +128,7 @@ export type DayActions = PlanLog & {
 };
 type Toast = {
   text: string;
-  undo?: () => Promise<unknown>;
+  undo?: () => unknown;
   /** A second choice beside «Annulla» (PAT-74 changed, proposal §23 Q2). */
   alt?: { label: string; run: () => Promise<unknown> };
 };
@@ -220,18 +220,22 @@ export function DayView({
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // each «Annulla» is the toast's and Ctrl+Z's, run once (`useUndos`, W-258)
   const keep = useUndos();
-  const say = (t: Toast) => {
+  const show = (t: Toast) => {
     clearTimeout(timer.current);
-    const undo = keep(
-      t.undo &&
-        (async () => {
-          setToast((now) => (now === shown ? null : now));
-          await t.undo!().catch(failed);
-        }),
-    ) as Toast["undo"];
-    const shown: Toast = undo ? { ...t, undo } : t;
-    setToast(shown);
+    setToast(t);
     timer.current = setTimeout(() => setToast(null), TOAST_MS);
+  };
+  const say = ({ undo: run, ...t }: Toast) => {
+    const undo = keep(
+      run &&
+        (() => {
+          setToast((now) => (now?.undo === undo ? null : now));
+          return run();
+        }),
+      // not done: why, and the same «Annulla» again when it was lost on the way
+      (text, again) => show({ text, ...(again ? { undo: again } : {}) }),
+    );
+    show({ ...t, ...(undo ? { undo } : {}) });
   };
   // Once: the toast of what ⊕ ticked, and the address without `?fatto=` (a reload says nothing).
   useEffect(() => {
@@ -246,7 +250,9 @@ export function DayView({
     token
       ? {
           undo: async () => {
-            if ((await actions.revert(token)) && then) then();
+            const done = await actions.revert(token);
+            if (done) then?.();
+            return done;
           },
         }
       : {};

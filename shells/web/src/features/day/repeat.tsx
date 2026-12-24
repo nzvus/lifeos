@@ -6,7 +6,7 @@
  * once the server has it: a save that failed leaves what was chosen on the screen.
  */
 import { useState } from "react";
-import { recurrenceText, Repeat, type PlanAction } from "@lifeos/kit";
+import { recurrenceText, Repeat, stored, type PlanAction } from "@lifeos/kit";
 import type { RepeatNow, RepeatWhen } from "@lifeos/core/plans/repeat";
 import { repeat as W } from "@/i18n/repeat";
 import type { RepeatRow } from "./repeat-row";
@@ -59,15 +59,21 @@ export function useRepeat(
       });
   };
   const write = async <T extends Undoable>(
-    answer: Promise<T | null>,
+    save: () => Promise<T | null>,
     said: (done: T) => string,
   ) => {
     setSaving(true);
-    const done = await answer.catch(() => null);
+    await stored(
+      async () => {
+        const done = await save();
+        if (!done) return false;
+        setOpen(false);
+        p.say(said(done), done.undo);
+        return true;
+      },
+      (why) => p.say(why, null),
+    );
     setSaving(false);
-    if (!done) return failed();
-    setOpen(false);
-    p.say(said(done), done.undo);
   };
   const hour = entry.time ? minuteOf(entry.time) : MORNING;
   return [
@@ -89,11 +95,17 @@ export function useRepeat(
                 differs={!!now?.differs}
                 saving={saving}
                 onSave={(days, at, amounts) =>
-                  void write(p.actions.save(id, { days, at }, amounts), (d) =>
-                    W[d.did](title, daysText(days), atText(at)),
+                  void write(
+                    () => p.actions.save(id, { days, at }, amounts),
+                    (d) => W[d.did](title, daysText(days), atText(at)),
                   )
                 }
-                onStop={() => void write(p.actions.stop(id), () => W.stopped(title))}
+                onStop={() =>
+                  void write(
+                    () => p.actions.stop(id),
+                    () => W.stopped(title),
+                  )
+                }
               />
             ),
           }

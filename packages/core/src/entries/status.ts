@@ -25,12 +25,22 @@ const INSTANT = new Set(
 
 export type Status = CheckedEntry["status"] | "skipped";
 
-/** The planned time kept when «Fatto» moves an entry to the tick's time (ISO text). */
+/**
+ * The planned time kept when «Fatto» moves an entry to the tick's time (ISO text); while
+ * «tieni le 20:00» has put it back on the row, the tick's own is in `tickedStart`.
+ */
 export const PLANNED_START = "plannedStart";
+const TICKED_START = "tickedStart";
 
 const thisEntry = (id: string) => eq(entries.id, id);
+const valueOf = (id: string, field: string) =>
+  and(eq(entryValues.entryId, id), eq(entryValues.field, field))!;
+/** Both times a tick can keep: gone with the tick. */
 const keptStart = (id: string) =>
-  and(eq(entryValues.entryId, id), eq(entryValues.field, PLANNED_START))!;
+  and(
+    eq(entryValues.entryId, id),
+    inArray(entryValues.field, [PLANNED_START, TICKED_START]),
+  )!;
 
 /**
  * Planned ↔ done, or skipped; returns the status it had, or null if not
@@ -61,7 +71,7 @@ export const setEntryStatusVerb = defineVerb({
       .for("update");
     if (!before) return null;
     const vals = await w.db
-      .select({ field: entryValues.field, num: entryValues.num, text: entryValues.text })
+      .select({ field: entryValues.field, text: entryValues.text })
       .from(entryValues)
       .where(
         and(
@@ -73,6 +83,10 @@ export const setEntryStatusVerb = defineVerb({
     const kept = vals.find((v) => v.field === PLANNED_START)?.text ?? null;
     const fixed = vals.some((v) => v.field === "timeMode" && v.text === "fixed");
     let startAt: Date | null | undefined;
+    // planned again by its hour or its sheet: the hour it has is the planned one, what an
+    // earlier tick kept is past
+    const past = before.status === "planned" && kept !== null;
+    if (past && status !== "planned") await w.drop(entryValues, keptStart(id));
     if (
       tick &&
       status === "done" &&
@@ -83,13 +97,18 @@ export const setEntryStatusVerb = defineVerb({
       INSTANT.has(before.kind)
     ) {
       startAt = tick.at;
-      if (before.startAt && kept === null)
+      if (before.startAt)
         await w.add(
           entryValues,
           [{ entryId: id, field: PLANNED_START, text: before.startAt.toISOString() }],
           { orNothing: true },
         );
-    } else if (status === "planned" && kept !== null && INSTANT.has(before.kind)) {
+    } else if (
+      status === "planned" &&
+      kept !== null &&
+      !past &&
+      INSTANT.has(before.kind)
+    ) {
       startAt = new Date(kept);
       await w.drop(entryValues, keptStart(id));
     } else if (
@@ -132,13 +151,19 @@ export const swapPlannedStartVerb = defineVerb({
       .where(and(ownedBy(entries, w.owner), thisEntry(id), isNull(entries.deletedAt)))
       .for("update");
     if (!row?.startAt || row.status !== "done") return null;
-    const [kept] = await w.db
-      .select({ text: entryValues.text })
+    const kept = await w.db
+      .select({ field: entryValues.field, text: entryValues.text })
       .from(entryValues)
       .where(and(ownedBy(entryValues, w.owner), keptStart(id)));
-    if (!kept?.text) return null;
-    const next = new Date(kept.text);
-    await w.change(entryValues, keptStart(id), { text: row.startAt.toISOString() });
+    const of = (field: string) => kept.find((v) => v.field === field)?.text;
+    const [planned, ticked] = [of(PLANNED_START), of(TICKED_START)];
+    if (!planned) return null;
+    const next = new Date(ticked ?? planned);
+    if (ticked) await w.drop(entryValues, valueOf(id, TICKED_START));
+    else
+      await w.add(entryValues, [
+        { entryId: id, field: TICKED_START, text: row.startAt.toISOString() },
+      ]);
     await w.change(entries, thisEntry(id), { startAt: next });
     return next.toISOString();
   },

@@ -1,6 +1,6 @@
 # migrate.yml — apply the committed migrations (drizzle/) to the Neon
 # branch `prod`, only when a human presses the button (ADR-0004, ADR-0057).
-# 1) encrypted backup first, kept 90 days; 2) migrate; 3) re-run the PRs'
+# 1) encrypted backup first, in private storage, kept; 2) migrate; 3) re-run the PRs'
 # migration gates (ci.yml) that waited for it. (v1's migrate.yml retired 6 Nov.)
 # Run it: Actions -> migrate -> Run workflow -> type "migrate".
 # (Named migrate-v2.yml until 14 Dec, Q-529 (a); its old runs stay under that name.)
@@ -46,16 +46,14 @@ jobs:
       - name: 1. Backup before touching anything
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL_DIRECT }}
-          AGE_RECIPIENT: ${{ vars.AGE_RECIPIENT }}
+          AGE_RECIPIENT: ${{ vars.DUMPS_AGE_RECIPIENT }}
           PGSSLROOTCERT: system
         run: scripts/backup.sh out
 
-      - uses: actions/upload-artifact@v7
-        with:
-          name: pre-migration-backup-prod-${{ github.run_id }}
-          path: out/*.dump.age
-          retention-days: 90
-          if-no-files-found: error
+      - name: Store it in private storage (no migration without it)
+        env:
+          DUMPS_DEPLOY_KEY: ${{ secrets.DUMPS_DEPLOY_KEY }}
+        run: scripts/store-dump.sh pre-migration out
 
       - name: 2. Apply committed migrations (drizzle/*.sql)
         env:

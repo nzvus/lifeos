@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { DayItem } from "@lifeos/core/day";
 import { item as entry } from "@lifeos/core/day/test-day";
 import type { TrainingHistory } from "@lifeos/core/training/history";
+import { gymCard } from "./GymK";
 import { cubeOfExercise, sessionCube, WEEK_BAND } from "./session-cube";
 import { drawnAsCube, drawnAsRoutine } from "./session-score";
 
@@ -19,9 +20,13 @@ const set = (reps: number, kg: string, more: Record<string, unknown> = {}) =>
     done: true,
     ...more,
   }) as unknown as DayItem["sets"][number];
-const hist = (sets: { reps: number; loadKg: string }[], day: string) => ({
+const hist = (
+  sets: { reps: number; loadKg: string }[],
+  day: string,
+  sessionId = "s",
+) => ({
   day,
-  sessionId: "s",
+  sessionId,
   before: 0,
   place: 0,
   sets: sets.map((x) => ({
@@ -56,14 +61,17 @@ describe("a session as its cube (PAT-106; MOD-62, TR-21, TR-25)", () => {
       ["row", [hist([{ reps: 10, loadKg: "50" }], "2026-11-01")]],
     ]),
     sessions: [],
-    past: new Map(),
+    past: new Map([["s", { day: "2026-11-01", routine: "push", work: 2 }]]),
   };
   const muscles = new Map([
     ["bench", ["chest", "triceps"]],
     ["row", ["upper_back"]],
   ]);
   const cube = sessionCube(
-    item({ children: [bench, row] }),
+    item({
+      item: { id: "push", name: "Push" } as DayItem["item"],
+      children: [bench, row],
+    }),
     history,
     muscles,
     [
@@ -134,6 +142,76 @@ describe("a session as its cube (PAT-106; MOD-62, TR-21, TR-25)", () => {
       { work: 980, parts: { [b!]: 480, [r!]: 500 } },
       { work: 1480, today: true, parts: { [b!]: 980, [r!]: 500 } },
     ]);
+  });
+});
+
+describe("the sessions over time are its routine's (VIS-115, Q-182 (a); found 24 Dec)", () => {
+  // made up: a Push and a Pull share the shoulder raise; the Pull came last
+  const of = (id: string, sets: DayItem["sets"] = []) =>
+    item({ id, item: { id, name: id } as DayItem["item"], sets });
+  const at = (day: string, routine: string | null) => ({
+    day: day as `${number}-${number}-${number}`,
+    routine,
+    work: 1,
+  });
+  const history: TrainingHistory = {
+    byExercise: new Map([
+      ["press", [hist([{ reps: 10, loadKg: "50" }], "2026-11-01", "push-1")]],
+      [
+        "raise",
+        [
+          hist([{ reps: 10, loadKg: "10" }], "2026-11-01", "push-1"),
+          hist([{ reps: 10, loadKg: "12" }], "2026-11-03", "pull-1"),
+          hist([{ reps: 10, loadKg: "14" }], "2026-11-04", "none-1"),
+          // the same day as a Pull: two sessions, never one column
+          hist([{ reps: 10, loadKg: "20" }], "2026-11-05", "push-2"),
+          hist([{ reps: 10, loadKg: "30" }], "2026-11-05", "pull-2"),
+        ],
+      ],
+    ]),
+    sessions: [],
+    past: new Map([
+      ["push-1", at("2026-11-01", "push")],
+      ["pull-1", at("2026-11-03", "pull")],
+      ["none-1", at("2026-11-04", null)],
+      ["push-2", at("2026-11-05", "push")],
+      ["pull-2", at("2026-11-05", "pull")],
+    ]),
+  };
+  const cubeOf = (routine: string | null) =>
+    sessionCube(
+      item({
+        item: routine ? ({ id: routine, name: routine } as DayItem["item"]) : null,
+        children: [of("press"), of("raise", [set(10, "15")])],
+      }),
+      history,
+      new Map(),
+      [],
+      "2026-11-08",
+    );
+
+  it("a Push stands beside the Pushes, never a Pull that shares an exercise", () => {
+    expect(cubeOf("push").sessions.map((s) => s.work)).toEqual([600, 200, 150]);
+  });
+  it("a session of no routine stands alone: no other is known to be the same", () => {
+    expect(cubeOf(null).sessions).toEqual([
+      { work: 150, today: true, parts: { "press:0": 0, "raise:1": 150 } },
+    ]);
+  });
+  it("the gym says no «l'ultima» when there is none, and the right one when there is (TR-22)", () => {
+    const unit = (cube: ReturnType<typeof cubeOf>) =>
+      gymCard({
+        cube,
+        at: 0,
+        x: undefined,
+        exercises: [],
+        title: "Push",
+        lit: -1,
+        rest: { work: 90, warm: 60 },
+        onPick: () => {},
+      }).session!.heads[0]!.unit;
+    expect(unit(cubeOf("push"))).toBe("0,2 t l’ultima");
+    expect(unit(cubeOf(null))).toBe("t");
   });
 });
 
@@ -216,17 +294,32 @@ describe("cubeOfExercise (PAT-106 in an esercizio's box, his 27 Nov)", () => {
     ],
     words: {} as never,
   };
-  it("keeps its part, its share of each session it was in, and its main muscle", () => {
-    const c = cubeOfExercise(d, "a")!;
+  // newest first, as `readExerciseLog` gives it
+  const log = [
+    { day: "2026-11-09", sets: [{ reps: 10, loadKg: "99" }] },
+    {
+      day: "2026-11-05",
+      sets: [
+        { reps: 10, loadKg: "60" },
+        { reps: 5, loadKg: "40" },
+      ],
+    },
+    { day: "2026-11-03", sets: [{ reps: 12, loadKg: null }] },
+    { day: "2026-11-01", sets: [{ reps: 10, loadKg: "50" }] },
+    { day: "2026-07-01", sets: [{ reps: 10, loadKg: "40" }] },
+  ];
+  it("keeps its part, its main muscle, and its own sessions of any routine in the 12 weeks", () => {
+    const c = cubeOfExercise(d, "a", log, "2026-11-08")!;
     expect(c.parts.map((p) => p.key)).toEqual(["a:0"]);
     expect(c.groups.map((g) => g.name)).toEqual(["petto"]);
     expect(c.sessions).toEqual([
-      { work: 600, parts: { "a:0": 600 } },
+      { work: 500, parts: { "a:0": 500 } },
+      { work: 800, parts: { "a:0": 800 } },
       { work: 600, today: true, parts: { "a:0": 600 } },
     ]);
   });
   it("is null for an esercizio the session does not hold", () => {
-    expect(cubeOfExercise(d, "z")).toBeNull();
+    expect(cubeOfExercise(d, "z", log, "2026-11-08")).toBeNull();
   });
 });
 
