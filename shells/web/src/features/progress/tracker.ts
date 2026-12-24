@@ -27,6 +27,7 @@ import {
 } from "@/features/day/score";
 import { averageScore } from "./average";
 import { partOf } from "@lifeos/core/kinds/signals";
+import { numOf } from "@lifeos/core/entries/stored";
 
 // The entries each engine reads, declared once on their signal (MOD-65, Q-541 (a)).
 const stepsPart = partOf("steps_day");
@@ -51,7 +52,6 @@ export type TrackerView = {
 
 const items = (d: Day) => [...d.timed, ...d.untimed];
 const done = (i: DayItem) => i.status === "done";
-const num = (v: unknown) => (typeof v === "string" && v !== "" ? Number(v) : null);
 /** Day numbers under the chart, thinned to about eight. */
 const labels = (days: readonly string[]) => {
   const k = Math.ceil(days.length / 8);
@@ -81,11 +81,11 @@ export function weightTracker(p: {
 }): TrackerView {
   const ws = p.days.flatMap((d) =>
     items(d)
-      .filter((i) => weighPart(i) && done(i) && num(i.values["weightKg"]))
+      .filter((i) => weighPart(i) && done(i) && numOf(i.values["weightKg"]))
       .map((i) => ({
         day: d.day,
         item: i,
-        kg: num(i.values["weightKg"])!,
+        kg: numOf(i.values["weightKg"])!,
         fasted: i.values["fasted"] === true || i.values["fasted"] === "true",
         score: weighScore(i, items(d), p.ctxOf(d.day)),
       })),
@@ -407,7 +407,7 @@ export function stepsTracker(p: {
       .map((i) => ({
         day: d.day,
         item: i,
-        n: num(i.values["steps"]) ?? 0,
+        n: numOf(i.values["steps"]) ?? 0,
       })),
   );
   // several readings a day are never summed: the day's is the last by its hour (BD-40)
@@ -536,7 +536,7 @@ export function kindTracker(p: {
   for (const e of entries)
     by.set(
       e.day,
-      (by.get(e.day) ?? 0) + (head ? (num(e.item.values[head.key]) ?? 0) : 1),
+      (by.get(e.day) ?? 0) + (head ? (numOf(e.item.values[head.key]) ?? 0) : 1),
     );
   const logged = p.period.filter((d) => by.has(d));
   const y = p.period.map((d) => by.get(d) ?? 0);

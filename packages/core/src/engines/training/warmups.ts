@@ -12,7 +12,7 @@
  * 29 Nov: by replay on his 29 sessions the rule above asked a ramp on 124
  * exercises and he did 42). Pure.
  */
-import { median } from "./stats";
+import { median } from "../stats";
 
 export type RampStep = { pct: number; reps: number };
 export type WarmupSet = { reps: number; loadKg: number };

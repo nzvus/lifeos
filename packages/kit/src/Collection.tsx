@@ -19,6 +19,7 @@ import { InfoTile } from "./InfoTile";
 import { List } from "./List";
 import { ListHead } from "./ListHead";
 import { WORDS } from "./words";
+import { HeadChip } from "./HeadChip";
 
 export type CollectionItem = CollectionRow & {
   /** Its own closed box, drawn by the caller. */
@@ -33,8 +34,6 @@ export type CollectionChip = { key: string; label: string; group?: string; apart
 
 /** What he picked on a collection: the sort key, its way, the chips on. */
 export type CollectionPick = { sort: string; way: Way; chips: readonly string[] };
-
-const ARROW: Record<Way, string> = { down: "↓", up: "↑" };
 
 /** The sort key tapped: another key goes its first way, the one on turns round (W-21). Pure. */
 export function pickSort(p: CollectionPick, key: string): CollectionPick {
@@ -171,41 +170,26 @@ export function Collection<T extends CollectionItem>({
           role="group"
           aria-label={WORDS.sortBy}
         >
-          {keys.map((k) => {
-            const on = k.key === pick.sort;
-            return (
-              <button
-                key={"s" + k.key}
-                type="button"
-                className={"k-chip k-hchip" + (on ? " on" : "")}
-                aria-pressed={on}
-                {...(on
-                  ? { "aria-label": k.label + ", " + WORDS.sortWay[pick.way] }
-                  : {})}
-                onClick={() => set(pickSort(pick, k.key))}
-              >
-                {k.label}
-                {on ? " " + ARROW[pick.way] : ""}
-              </button>
-            );
-          })}
+          {keys.map((k) => (
+            <HeadChip
+              key={"s" + k.key}
+              label={k.label}
+              on={k.key === pick.sort}
+              way={pick.way}
+              onTap={() => set(pickSort(pick, k.key))}
+            />
+          ))}
           {chips.length > 0 && keys.length > 0 && (
             <span className="k-doorsep" aria-hidden="true" />
           )}
-          {chips.map((c) => {
-            const on = pick.chips.includes(c.key);
-            return (
-              <button
-                key={"c" + c.key}
-                type="button"
-                className={"k-chip k-hchip" + (on ? " on" : "")}
-                aria-pressed={on}
-                onClick={() => set(pickChip(pick, c, chips))}
-              >
-                {c.label}
-              </button>
-            );
-          })}
+          {chips.map((c) => (
+            <HeadChip
+              key={"c" + c.key}
+              label={c.label}
+              on={pick.chips.includes(c.key)}
+              onTap={() => set(pickChip(pick, c, chips))}
+            />
+          ))}
         </div>
       )}
       {shown.length === 0 ? (

@@ -47,6 +47,7 @@ export type DayBars = {
 };
 import { addDays, monthOf, weekOf } from "./calendar";
 import { F } from "./format";
+import { cssShare } from "./numbers";
 
 export function DateNav({
   day,
@@ -159,6 +160,27 @@ export function DateNav({
       </span>
     </button>
   );
+  const said = (d: string) =>
+    F.day(d) +
+    (tags[d] ? ", " + tags[d] : "") +
+    (scores[d] !== undefined ? ", voto " + scores[d] : "");
+  // the title is the key that opens the month
+  const heading = (words: ReactNode) => (
+    <button
+      type="button"
+      className="ttl"
+      onClick={() => setMonth(!month)}
+      aria-expanded={month}
+      aria-label={title + ". Tocca per " + (month ? "chiudere" : "aprire") + " il mese"}
+    >
+      {words}
+    </button>
+  );
+  const dated = heading(
+    <>
+      {title} <small>{sub}</small>
+    </>,
+  );
   // every link in it (the days, the month, «↩ oggi», the arrows) a move by the app's script
   const follow = useGoLinks();
   return (
@@ -168,17 +190,7 @@ export function DateNav({
           <div className="top lv">
             <h1 className="k-ph-t">
               {page.of && <Glyph of={page.of} size="l" />}
-              <button
-                type="button"
-                className="ttl"
-                onClick={() => setMonth(!month)}
-                aria-expanded={month}
-                aria-label={
-                  title + ". Tocca per " + (month ? "chiudere" : "aprire") + " il mese"
-                }
-              >
-                {title}
-              </button>
+              {heading(title)}
             </h1>
             {page.add}
             <a
@@ -208,17 +220,7 @@ export function DateNav({
         </header>
       ) : levelKey ? (
         <div className="top lv">
-          <button
-            type="button"
-            className="ttl"
-            onClick={() => setMonth(!month)}
-            aria-expanded={month}
-            aria-label={
-              title + ". Tocca per " + (month ? "chiudere" : "aprire") + " il mese"
-            }
-          >
-            {title} <small>{sub}</small>
-          </button>
+          {dated}
           {away && (
             <a className="back" href={week && weekBase ? weekBase + today : href(today)}>
               {week ? "↩ questa settimana" : "↩ oggi"}
@@ -235,17 +237,7 @@ export function DateNav({
           >
             ‹
           </a>
-          <button
-            type="button"
-            className="ttl"
-            onClick={() => setMonth(!month)}
-            aria-expanded={month}
-            aria-label={
-              title + ". Tocca per " + (month ? "chiudere" : "aprire") + " il mese"
-            }
-          >
-            {title} <small>{sub}</small>
-          </button>
+          {dated}
           <a
             className="nav"
             href={step(1)}
@@ -287,11 +279,7 @@ export function DateNav({
               aria-current={current ? "date" : undefined}
               className={levelKey && d === today ? "today" : undefined}
               draggable={levelKey ? false : undefined}
-              aria-label={
-                F.day(d) +
-                (tags[d] ? ", " + tags[d] : "") +
-                (scores[d] !== undefined ? ", voto " + scores[d] : "")
-              }
+              aria-label={said(d)}
               style={{
                 color: current
                   ? "var(--sheet)"
@@ -347,11 +335,7 @@ export function DateNav({
                   className={
                     "c" + (d === today ? " today" : "") + (d > today ? " future" : "")
                   }
-                  aria-label={
-                    F.day(d) +
-                    (tags[d] ? ", " + tags[d] : "") +
-                    (scores[d] !== undefined ? ", voto " + scores[d] : "")
-                  }
+                  aria-label={said(d)}
                 >
                   <span>{Number(d.slice(8))}</span>
                   <span
@@ -411,7 +395,7 @@ const LEVELS = ["i giorni", "i giorni e le barre", "le barre e le 24 ore"];
 
 /** A day's 24 hours in its cell, from midnight at the top: sleep, meals, sessions, now. */
 function DayColumn({ r, now }: { r: Rhythm | undefined; now: number | null }) {
-  const y = (m: number) => Math.round((m / 1440) * 1000) / 10 + "%";
+  const y = (m: number) => cssShare(m / 1440);
   return (
     <span className="k-day24" aria-hidden="true">
       {[360, 720, 1080].map((g) => (

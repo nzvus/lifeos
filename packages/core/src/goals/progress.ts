@@ -9,8 +9,16 @@
  * - A per-day count at least (steps): this week's days on target, of the
  *   days counted so far (weekdays only when the goal says so).
  */
-import { addDays, daysBetween, type IsoDate } from "../engines/time";
+import {
+  addDays,
+  daysBetween,
+  daysOf,
+  isoWeek,
+  isoWeekday,
+  type IsoDate,
+} from "../engines/time";
 import { slope } from "../engines/training/stats";
+import { mean } from "../engines/stats";
 
 export type Weighing = { day: IsoDate; kg: number };
 
@@ -26,8 +34,6 @@ export type WeightProgress = {
   eta: IsoDate | null;
   onTrack: boolean | null;
 };
-
-const mean = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
 export function weightProgress(
   ws: readonly Weighing[],
@@ -73,13 +79,9 @@ export function weekDaysOnTarget(
   today: IsoDate,
   weekdaysOnly: boolean,
 ): { hit: number; of: number; mean: number | null } {
-  const t = new Date(today + "T00:00:00Z").getUTCDay();
-  const monday = addDays(today, -((t + 6) % 7));
-  const days: IsoDate[] = [];
-  for (let d = monday; d <= today; d = addDays(d, 1)) {
-    const wd = new Date(d + "T00:00:00Z").getUTCDay();
-    if (!weekdaysOnly || (wd >= 1 && wd <= 5)) days.push(d);
-  }
+  const days = daysOf({ from: isoWeek(today).from, to: today }).filter(
+    (d) => !weekdaysOnly || isoWeekday(d) <= 5,
+  );
   const by = new Map<IsoDate, number>();
   for (const c of counts) by.set(c.day, (by.get(c.day) ?? 0) + c.n);
   const logged = days.filter((d) => by.has(d));
