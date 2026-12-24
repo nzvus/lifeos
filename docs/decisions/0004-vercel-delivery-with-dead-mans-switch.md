@@ -211,6 +211,13 @@ a merge of data) moves to private storage, one private GitHub repository that ho
 `scripts/store-dump.sh` pushes each dump as a branch of its own with a deploy key that opens that
 repository only, kept as a secret of the environment `prod`.
 
+- **Why:** this ADR counted on a private repository, and this one is public. Until 24 Dec the dumps
+  were its Actions artifacts, which by GitHub's rules any signed-in user can download. They were
+  always encrypted, and the key was never in the repository; but a copy taken then would open if
+  that key ever leaked. GitHub shows no count of downloads.
+- **The old ones:** all 91 (29 Sep to 24 Dec) were copied as they were to the private repository's
+  branch `archive/actions-artifacts`, outside the daily rotation, read back equal by sha256 (91 of
+  91), then deleted here.
 - **Not taken:** the private repository's artifacts (an upload from here needs an account token,
   wider than a deploy key); Cloudflare R2 (one more account).
 - **It fails closed:** no key, no dump, a dump not encrypted, a storage a stranger can read, or a
