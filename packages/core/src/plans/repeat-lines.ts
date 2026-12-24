@@ -96,7 +96,7 @@ export function storedLines(lines: readonly RepeatLine[]) {
 const text = (v: unknown) => (typeof v === "string" ? v : null);
 
 /** `storedLines` read back; null when the blocco repeats no lines. */
-export function readLines(
+export function keptLines(
   parts: readonly RepeatPart[],
   defaults: Readonly<Record<string, unknown>>,
 ): RepeatLine[] | null {

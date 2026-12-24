@@ -370,6 +370,8 @@ const GROUP = {
   readPantry: ["F", "tracked foods · stock (bought − used) · at now"],
   readBlocks: ["O", "catalog · every blocco (old Piano) · own"],
   readBlockWhat: ["O", "catalog · one blocco's parts (old Piano) · own"],
+  readRepeat: ["O", "catalog · the blocco an entry repeats by, its days and hour · own"],
+  readEntryRepeat: ["C", "readRepeat, asked by the entry's key in Oggi (PL-44)"],
   readCycles: ["O", "catalog · every ciclo (old Piano) · own"],
   readCycleBook: ["O", "catalog · cicli with steps and items (old Piano) · own"],
   readPlanInput: ["C", "readBlocks + 28 days of voci → the old Piano's input · one day"],
@@ -464,6 +466,10 @@ const HELPERS = {
   changesSince: [
     "W",
     "the changes after a mark; the sync answer beside storeBatch (batch.ts:293)",
+  ],
+  entryHead: [
+    "W",
+    "the entry a blocco is made from; blockSeedOf, repeatEntry (plans/repeat.ts)",
   ],
   checkDatabase: ["N", "`select 1`; /api/health"],
   createProductFrom: ["W", "a product made from another; food-actions.ts:229"],

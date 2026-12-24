@@ -36,7 +36,7 @@ import { blockWhen, entryHead, FROM, OF, PART } from "./blocks";
 import { clockText } from "./day-type";
 import {
   LOOSE,
-  readLines,
+  keptLines,
   repeatLine,
   storedLines,
   type RepeatLine,
@@ -477,7 +477,7 @@ async function changed(
         ),
       ),
   ]);
-  const kept = readLines(parts, defaults);
+  const kept = keptLines(parts, defaults);
   if (!kept) return false;
   const said = (ls: readonly RepeatLine[], n: unknown) =>
     JSON.stringify([
