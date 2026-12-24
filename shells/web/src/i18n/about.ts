@@ -600,9 +600,6 @@ export const ABOUT: Readonly<Record<string, About>> = Object.fromEntries([
   ...keyed("kind", ENTRIES),
 ]);
 
-export const aboutOf = (family: string, key: string): About | undefined =>
-  ABOUT[family + ":" + key];
-
 /**
  * The texts as the kit's pieces ask for them (`AboutWords`): the kit names two nutrients its own
  * way («fiber», «sat»; `nutrient-rows.ts`), and a fibre's kinds «fiber_<kind>», so they are given

@@ -92,5 +92,4 @@ export const catalogTypeSchema = catalogObject.refine(
 );
 
 export type SortKey = (typeof SORT_KEYS)[number];
-export type CatalogTypeInput = z.input<typeof catalogTypeSchema>;
 export type CatalogType = z.output<typeof catalogTypeSchema>;

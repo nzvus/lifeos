@@ -241,10 +241,6 @@ export function arcPath(cx: number, cy: number, R: number, a: number, b: number)
   return `M${x0} ${y0} A${R} ${R} 0 ${large} 1 ${x1} ${y1}`;
 }
 
-/** Smooth both ways (the kit's `--ease` is an ease-out; this one reads well in reverse too). */
-export const ease = (t: number) =>
-  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-
 /** The ring's stroke and the gap between parts (px). */
 export const SW = 7;
 export const GAP_PX = 2.5;

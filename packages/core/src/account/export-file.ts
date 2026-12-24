@@ -70,12 +70,6 @@ export type V2File = {
  * The old Piano tables a file may still carry (an export before 0011, v1's conversion): read
  * only to make their cicli, never loaded (migration 0011, his «yc» on Q-25 (a)).
  */
-export const LEGACY_TABLES = [
-  "templates",
-  "template_blocks",
-  "cycles_state",
-  "week_layouts",
-];
 export type Legacy = {
   templates?: {
     id?: string;
@@ -127,10 +121,4 @@ export function withCycleItems(t: V2Tables, legacy: Legacy, at: string): V2Table
     ],
     catalog_values: [...t.catalog_values, ...values],
   };
-}
-
-export function emptyTables(): V2Tables {
-  return Object.fromEntries(
-    Object.keys(V2_TABLES).map((k) => [k, []]),
-  ) as unknown as V2Tables;
 }

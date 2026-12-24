@@ -101,7 +101,7 @@ export { SwipeRow } from "./SwipeRow";
 export { OnRail } from "./OnRail";
 export { dockTop, onDock } from "./found";
 export { tint, type Tint } from "./tint";
-export { NavBar, AreaFilter, AREAS, PLACES, type Area, type Place } from "./NavBar";
+export { NavBar, AreaFilter, PLACES, type Area, type Place } from "./NavBar";
 export { DateNav, type DayBars, type Rhythm } from "./DateNav";
 export { useLevel, nextLevel, readLevel } from "./levels";
 export { useHeld, HeldKeep, heldStore, NO_HELD, type Held } from "./held";

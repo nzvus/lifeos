@@ -1,6 +1,5 @@
 /**
- * E3 Planning — applying a day model to a date, and swapping it mid-day
- * (engines.md E3, concepts §5).
+ * E3 Planning — applying a day's blocks to a date (engines.md E3, concepts §5).
  * - `apply` writes planned entries linked to their blocks (`fromBlock`); a
  *   block that already has an entry on that day is not planned again.
  * - Relative blocks resolve against the day's actual entries first, then
@@ -140,32 +139,4 @@ export function defaultTime(b: Block, ctx: DayContext): DayMin | undefined {
     last(past.filter((e) => e.kind === b.kind)) ??
     ctx.kindDefault?.get(b.kind)
   );
-}
-
-type Swap = {
-  remove: DayEntry[];
-  add: DayEntry[];
-  /** Applying it puts the day back: delete what was added, restore what was removed. */
-  undo: { remove: string[]; restore: DayEntry[] };
-};
-
-/**
- * Swap the day's model mid-day: done and skipped entries stay, and so do planned ones
- * typed by hand and those already behind `now`; planned entries from a model ahead of
- * `now` are replaced by the new model's blocks ahead of `now`. An unknown time is at the
- * end of the day. For a future day pass `now = -Infinity`.
- */
-export function swap(
-  blocks: readonly Block[],
-  ctx: DayContext,
-  now: DayMin,
-  newId: () => string,
-): Swap {
-  const ahead = (e: DayEntry) => (e.at ?? Infinity) > now;
-  const remove = ctx.entries.filter(
-    (e) => e.status === "planned" && e.fromBlock !== undefined && ahead(e),
-  );
-  const kept = ctx.entries.filter((e) => !remove.includes(e));
-  const add = apply(blocks, { ...ctx, entries: kept }, newId).filter(ahead);
-  return { remove, add, undo: { remove: add.map((e) => e.id), restore: remove } };
 }

@@ -20,12 +20,6 @@ export type FoodParams = {
   fatGPerKg: number | null;
 };
 
-export const NO_FOOD_PARAMS: FoodParams = {
-  deficitKcal: null,
-  proteinGPerKg: null,
-  fatGPerKg: null,
-};
-
 /** True for a goal that feeds the day's targets (its row says so instead of a progress). */
 export const isFoodGoal = (g: Pick<Goal, "source">) =>
   (Object.values(FOOD_GOALS) as string[]).includes(g.source);

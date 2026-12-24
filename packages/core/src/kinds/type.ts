@@ -54,5 +54,3 @@ export type Type = z.output<typeof typeSchema>;
 export type EntryTypeInput = z.input<typeof entryType>;
 export type EntryType = z.output<typeof entryType>;
 export type ObjectTypeInput = z.input<typeof objectType>;
-export type ObjectType = z.output<typeof objectType>;
-export type SignalType = z.output<typeof signalType>;

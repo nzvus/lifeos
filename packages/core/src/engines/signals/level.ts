@@ -12,9 +12,6 @@ export type Span = { at: number; end: number };
 /** A reading of a running total (BD-40): `at` null = the frame's closing total, never placed. */
 export type Reading = { at: number | null; amount: number };
 
-/** Under this many placed parts, what is read from their distribution says «non so» (MOD-65). */
-export const PLACED_MIN = 3;
-
 /** How much of a part has happened by `m`: all of an instant, a span's share of its time. */
 export function spreadBy(p: Part, m: number): number {
   if (p.end === undefined || p.end <= p.at) return p.at <= m ? p.amount : 0;
