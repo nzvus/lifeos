@@ -485,7 +485,7 @@ export async function ownLines(
  * when it has none), null takes it out. A food that comes from a parent line is not its own: its
  * parent's multiplier or the parent itself changes it (MOD-23). False when the meal is not a live one of the owner, or the change is not
  * one (≤ 0 or over 5 kg, or a food it does not have to take out). `change`: the amount of a line it
- * has; one that is there no more (another brand's since) is refused, never a second line.
+ * has; a food there on another brand's line since is refused, never a second line.
  * Lines changed by another hand meanwhile: judged again on the new ones, so neither is lost.
  */
 export async function setRecipeFood(
@@ -541,7 +541,7 @@ async function foodSet(
     if (at < 0) return null;
     next = mine.filter((_, i) => i !== at);
   } else if (at >= 0) next = mine.map((p, i) => (i === at ? { ...p, quantity: q } : p));
-  else if (change) return null;
+  else if (change && mine.some((p) => p.partItemId === food)) return null;
   else {
     const to = (await usual?.(food, product)) ?? null;
     const brand = to?.product ?? product;

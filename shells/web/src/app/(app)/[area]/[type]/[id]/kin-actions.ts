@@ -88,7 +88,7 @@ export async function mealFood(
 ): Promise<VerbAnswer> {
   return write(async (db, owner) => {
     const grams = quantity === "usual" ? await usualGrams(db, owner, key) : quantity;
-    // an amount typed is a line's of the box; only a pick adds one
+    // an amount typed is a line's of the box: only a pick adds a second line of a food
     const change = quantity !== "usual";
     return setRecipeFood(db, owner, id, key, grams, await usualOf(db, owner), change);
   });

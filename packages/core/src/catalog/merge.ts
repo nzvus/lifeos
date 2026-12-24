@@ -6,7 +6,8 @@
  * continues on the kept one. The kept one takes the values it lacked and the
  * other's name as an alias; the other is archived with `mergedInto`, never
  * deleted. A recipe's own parts stay with it (they are its composition, not a
- * reference); one that goes into a meal holding it leaves its foods there. One verb through the door (PAT-24): one transaction, owned by the owner.
+ * reference); one that goes into a meal holding it leaves its foods there. One verb through the
+ * door (PAT-24): one transaction, owned by the owner.
  */
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -80,7 +81,7 @@ export const mergeItemsVerb = defineVerb({
   name: "mergeItems",
   input: z.object({ keepId: z.string(), goneId: z.string(), at: time }),
   write: (w, { keepId, goneId, at }): Promise<MergeResult> =>
-    keepId === goneId ? Promise.resolve(null) : mergeIn(w, keepId, goneId, at),
+    keepId === goneId ? Promise.resolve(null) : mergeIn(w, keepId, goneId, at, foodsStay),
 });
 
 export async function mergeItems(
@@ -95,12 +96,16 @@ export async function mergeItems(
 
 type Item = { id: string; name: string };
 
-/** «Unisci» through the verb's Writer (`makeBrandOf` ends with it); `at` stamps the one gone. */
+/**
+ * «Unisci» through the verb's Writer (`makeBrandOf` ends with it); `at` stamps the one gone.
+ * `held`: what is done where a meal holds the one gone (`foodsStay`); two foods hold nothing.
+ */
 export async function mergeIn(
   w: Writer,
   keepId: string,
   goneId: string,
   at: Date,
+  held?: typeof foodsStay,
 ): Promise<MergeResult> {
   const both = await w.db
     .select()
@@ -116,7 +121,7 @@ export async function mergeIn(
   const keep = both.find((i) => i.id === keepId);
   const gone = both.find((i) => i.id === goneId);
   if (!keep || !gone || keep.catalog !== gone.catalog) return null;
-  return fold(w, keep, gone, at);
+  return fold(w, keep, gone, at, held);
 }
 
 /**
@@ -167,6 +172,7 @@ async function fold(
   keep: Item,
   gone: Item,
   at: Date,
+  held?: typeof foodsStay,
 ): Promise<NonNullable<MergeResult>> {
   const db = w.db;
   const owner = w.owner;
@@ -205,7 +211,7 @@ async function fold(
     );
     if (!twin) continue;
     const [stays, goes] = staying(twin, g);
-    await fold(w, stays, goes, at);
+    await fold(w, stays, goes, at, held);
     // Fully merged: out of the live names, so the parent's move below finds no clash.
     await w.change(catalogItems, eq(catalogItems.id, goes.id), { deletedAt: at });
   }
@@ -234,7 +240,7 @@ async function fold(
   const steps = await w.change(cycleStepItems, eq(cycleStepItems.itemId, goneId), {
     itemId: keepId,
   });
-  await foodsStay(w, keepId, goneId);
+  await held?.(w, keepId, goneId);
   // Other items using it (a recipe's ingredient, a reference value, a variant, «Parti da»).
   await w.change(catalogParts, eq(catalogParts.partItemId, goneId), {
     partItemId: keepId,

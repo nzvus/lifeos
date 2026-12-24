@@ -137,7 +137,7 @@ it("the composer keeps a line's pack and preps, and the meals held (door-5)", as
   ]);
 });
 
-it("an amount typed for a line that is there no more adds none (devices-5)", async () => {
+it("an amount typed for a line on another brand since adds no second one (devices-5)", async () => {
   const { oats, brandA, brandB } = foods;
   const id = await meal(part(oats, "100", { preferredProduct: brandB }));
   const typed = (key: string) =>
@@ -146,6 +146,10 @@ it("an amount typed for a line that is there no more adds none (devices-5)", asy
   expect(await lines(id)).toEqual([[oats, 100, { preferredProduct: brandB }]]);
   expect(await typed(oats + ":" + brandB)).toBe(true);
   expect(await lines(id)).toEqual([[oats, 120, { preferredProduct: brandB }]]);
+  // taken out altogether, its amount typed brings it back
+  await setRecipeParts(db, a, id, []);
+  expect(await typed(oats)).toBe(true);
+  expect(await lines(id)).toEqual([[oats, 120, {}]]);
 });
 
 it("two changes at the same moment are both kept (devices-6)", async () => {
