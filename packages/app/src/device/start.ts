@@ -5,7 +5,7 @@
  * today. On: the device's worker starts once per page load, hears «show» when the page is shown
  * again, and its last word is `deviceState()`. Slice 8: the page asks it (`ask`, `asks.ts`) and
  * hears each word (`heard`): Oggi's water box is drawn from it (`features/day/water-here.ts`).
- * Its `failed` (the store did not open) or `off` (a newer tab's worker took the store, `hold.ts`)
+ * Its `failed` (the store did not open, or its script did not load) or `off` (a newer tab's worker took the store, `hold.ts`)
  * ends it: every ask then answers `off` at once, those waiting too, and the page takes the server's
  * way until it is loaded again.
  * A second level (W-237 A2), `?locale=oggi`: all of the first, and Oggi drawn whole from the
@@ -181,7 +181,7 @@ type Early = { lifeosEarly?: [Worker, MessageEvent<FromWorker>[]] | undefined };
  * opens meanwhile, and `startDevice` takes the worker over with the words it said.
  */
 export const EARLY = WORKER
-  ? `try{if(localStorage.getItem("${KEY}")==="oggi"&&!/[?&]locale=/.test(location.search)){var w=new Worker(${JSON.stringify(WORKER)},{type:"module"}),q=[];w.onmessage=function(e){q.push(e)};window.lifeosEarly=[w,q]}}catch(e){}`
+  ? `try{if(localStorage.getItem("${KEY}")==="oggi"&&!/[?&]locale=/.test(location.search)){var w=new Worker(${JSON.stringify(WORKER)},{type:"module"}),q=[];w.onmessage=function(e){q.push(e)};w.onerror=function(){q.length||q.push({data:{failed:"not loaded"}})};window.lifeosEarly=[w,q]}}catch(e){}`
   : "";
 
 export function startDevice(): void {
@@ -217,6 +217,11 @@ export function startDevice(): void {
     last = [...last.slice(-19), m];
     if ("failed" in m || "off" in m) end();
     ears.forEach((ear) => ear(m));
+  };
+  // its script did not load, so no word ever comes; once it spoke, an error of it ends nothing
+  worker.onerror = () => {
+    if (!last.length)
+      worker?.onmessage?.({ data: { failed: "not loaded" } } as MessageEvent<FromWorker>);
   };
   // a word may end it: the rest are then nobody's
   for (const e of said) worker?.onmessage?.(e);

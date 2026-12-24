@@ -282,6 +282,12 @@ describe("the worker begun by the page itself, before its scripts (W-237)", () =
     void askDay({ day: null, now: "2026-12-16T12:00:00Z", area: "oggi" });
     expect(w.sent).toHaveLength(1);
   });
+  it("its script not loaded, before the page's own were in: its end too", async () => {
+    const { deviceOn, startDevice } = await run("oggi");
+    FakeWorker.made[0]!.onerror?.({});
+    startDevice();
+    expect([deviceOn(), FakeWorker.made.length]).toEqual([false, 1]);
+  });
   it("its end, said before: no other starts on this page", async () => {
     const { deviceOn, startDevice } = await run("oggi");
     const w = FakeWorker.made[0]!;
@@ -313,6 +319,27 @@ describe("the device's end on the page (DT-60)", () => {
       expect(FakeWorker.made).toHaveLength(1);
     });
   }
+
+  it("its script does not load: as «failed», the waiting ask answers off; an error once it spoke ends nothing", async () => {
+    const { ask, deviceOn, heard, startDevice } = await import("./start");
+    startDevice();
+    const w = FakeWorker.made[0]!;
+    const words: FromWorker[] = [];
+    heard((m) => words.push(m));
+    const waiting = ask(read);
+    w.onerror?.({});
+    await expect(waiting).resolves.toEqual({ off: true });
+    expect([deviceOn(), w.ended]).toEqual([false, true]);
+    expect(words).toEqual([{ failed: expect.any(String) }]);
+
+    vi.resetModules();
+    const spoke = await import("./start");
+    spoke.startDevice();
+    const it = FakeWorker.made.at(-1)!;
+    it.say({ state: { at: "loading" } });
+    it.onerror?.({});
+    expect(spoke.deviceOn()).toBe(true);
+  });
 
   it("a state word keeps it on", async () => {
     const { ask, deviceOn, startDevice } = await import("./start");

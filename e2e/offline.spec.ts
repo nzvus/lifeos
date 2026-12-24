@@ -209,6 +209,22 @@ const drawnHere = (at: Page) =>
     )
     .toBe(true);
 
+test("the device's worker does not load: the server's day, not a page that waits", async () => {
+  const other = await context.newPage();
+  await other.addInitScript(() => {
+    const Real = window.Worker;
+    window.Worker = class extends Real {
+      constructor(url: string | URL, o?: WorkerOptions) {
+        super(String(url) + ".missing", o);
+      }
+    };
+  });
+  await other.goto(URL0 + TODAY).catch(() => {});
+  await other.waitForURL((u) => u.search === "?via=server", { timeout: 20_000 });
+  await expect(other.locator(".k-wxt")).toBeVisible();
+  await other.close();
+});
+
 test("«Esci» shuts the diary at once, with no network too; signed in again, it comes back", async () => {
   await drawnHere(page);
   await page.goto(URL0 + "/profilo");
