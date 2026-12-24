@@ -8,6 +8,7 @@
  * lost: tapped again it goes with the same id, and is stored once (`one-add.ts`). The dock's pins and
  * a skip, whose actions have no such answer, throw. An «Annulla» not taken throws too, as one lost on its way to the
  * server: it is offered again (`kit/keys.ts`). A server's «Annulla» token is not the device's: false.
+ * «Ripeti» is not here yet, so its key is not drawn (PL-44).
  * The gym's own (a serie changed, a session started) answer «not saved»: its files are not Oggi's.
  */
 import { askAct } from "@lifeos/app/device/start";
@@ -60,6 +61,7 @@ export const deviceActs: DayActs = {
     undo: null,
   })),
   toLibrary: as<Day["toLibrary"]>("saveToLibrary", none),
+  repeat: undefined,
   revert,
   pick,
   serie: { change: async () => common.dock.failed, side: async () => false },
