@@ -115,7 +115,8 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   the taps before it.
   **A day a device counted** is one entry: its count and, in one value, the steps of each hour from
   the person's day start and the moment it knows up to; steps whose minutes are lost are in the
-  count, never at a guessed hour. WHEN the user typed too THEN a count with no hour is the day's
+  count, never at a guessed hour; WHEN those minutes come later THEN each step is counted once, on
+  the day of its hour. WHEN the user typed too THEN a count with no hour is the day's
   total, alone, where the typed ones by themselves read it (it holds more than the last typed at an
   hour); one with an hour sets the count at that moment and the device's later hours go on
   from it. WHEN the user corrects the device's count THEN the correction is a reading of their own
@@ -157,7 +158,8 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   (BD-40), the night with its minutes awake, deep, light and REM, the body's day (pulse, stress,
   blood oxygen), at most 14 rows a day with one sleep, 2 more for each other one. A sleep begun, not ended and with no
   minute in any phase is none. Read again, nothing doubles; an older file undoes
-  nothing; a row the user binned stays binned. WHEN a night is both typed and the band's THEN with
+  nothing; a row the user binned stays binned, and restored it takes what the band has said since.
+  A piece binned as its night was joined is the plan's, not the user's. WHEN a night is both typed and the band's THEN with
   both ends within 30 minutes the band's times are read with the user's «Qualità», else the typed
   night, and the two are said to differ until one is binned; both stay stored (Q-657 (a), 23 Dec).
   A nap typed near the night is not compared. WHEN the user corrects the band's night THEN the

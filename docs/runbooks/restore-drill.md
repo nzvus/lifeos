@@ -34,6 +34,21 @@ Pass = counts match (production may be slightly ahead if you logged food since
 the backup ran), and `migrations applied` equals the number of files in
 `drizzle/` at that time.
 
+## Put production back
+
+Never done on production. After the restore of a dump into it, and before anyone opens the app, run
+this once, with a number far above any the changes ever had:
+
+```sql
+alter table changes alter column seq restart with 1000000;
+```
+
+Why: a phone that keeps its own data asks «what changed since number N». A dump is older, so its count
+starts again below N, and once it passes N the phone takes the old rows it holds as current (backup-1 of
+`docs/spec/audit-2026-12/data-loss-2026-12-24.md`). Tried on a test database (PGlite), a phone at 120 and
+a dump at 100: after 25 writes it is told to load everything again only with this line; emptying
+`changes` is not enough, the count goes on from where it was. The next time, a number ten times bigger.
+
 ## Drill log
 
 | Date | Backup | Result | By |

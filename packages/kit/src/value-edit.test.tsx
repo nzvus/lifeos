@@ -18,6 +18,28 @@ describe("what is typed, as a value", () => {
     expect(g.parse("0")).toHaveProperty("refused");
     expect(n.said(1250)).toBe("1.250");
   });
+  it("a count or a weight takes the dot of its thousands, as it is written; else a decimal (door-7)", () => {
+    const n = (raw: string, o: object) => {
+      const r = numberEditor({ value: 1, aria: "x", save, ...o }).parse(raw);
+      return "ok" in r ? r.ok : null;
+    };
+    for (const whole of [{ digits: 0 }, { digits: 2, grouped: true }]) {
+      expect(n("12.000", whole)).toBe(12000);
+      expect(n(" 1.234.567 ", whole)).toBe(1234567);
+      expect(n("1.234,5", whole)).toBe(1234.5);
+      expect(n("12000", whole)).toBe(12000);
+      // not three digits, or a zero first: a decimal, as before
+      expect(n("1.5", whole)).toBe(1.5);
+      expect(n("12.5000", whole)).toBe(12.5);
+      expect(n("0.125", whole)).toBe(0.125);
+    }
+    // a distance, a load, a factor: three decimals are his to type
+    expect(n("1.250", {})).toBe(1.25);
+    expect(n("1.125", { digits: 2 })).toBe(1.125);
+    expect(n("1,250", {})).toBe(1.25);
+    for (const bad of ["1.5.2", "1.00,5", "1,5,2", "12.000 passi"])
+      expect(n(bad, { digits: 0 }), bad).toBeNull();
+  });
   it("a time: with a colon, a dot, no sign, hours alone; never a time that is not", () => {
     expect(["8:30", "8.30", "830", "0830", "8"].map(typedTime)).toEqual([
       "08:30",
