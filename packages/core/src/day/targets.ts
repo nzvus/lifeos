@@ -13,7 +13,7 @@
  * No day model lends targets any more (PL-61, change 2026-11-07-piano).
  * Maxima a decision does not hold come from its kcal (E5 `dayMaxima`).
  */
-import { and, desc, eq, gte, inArray, lte } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lte, type SQL } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { decisions, settings } from "../db/schema";
 import { addDays, type IsoDate } from "../engines/time";
@@ -29,6 +29,7 @@ import {
   type FoodParams,
   type GoalRow,
 } from "../goals";
+import { numOf } from "../entries/stored";
 
 export type FoodTargets = {
   /** Which decision they come from: the day's own or the week's. */
@@ -124,11 +125,11 @@ export function dynamicTargets(
 ): FoodTargets | null {
   const p = week?.payload;
   if (!week || !p || p["source"] !== "auto") return null;
-  const E = num(p["expenditureKcal"]);
-  const W = num(p["trendKg"]);
-  const bmr = num(p["bmr"]);
+  const E = numOf(p["expenditureKcal"]);
+  const W = numOf(p["trendKg"]);
+  const bmr = numOf(p["bmr"]);
   if (E === null || W === null || bmr === null) return null;
-  const paceDeficit = num(p["deficitKcal"]);
+  const paceDeficit = numOf(p["deficitKcal"]);
   const deficit = paceDeficit ?? params.deficitKcal ?? DEFAULT_DYNAMIC.deficitKcal;
   const wanted = Math.round(E - deficit);
   const weekKcal = Math.max(Math.round(bmr), wanted);
@@ -153,11 +154,11 @@ export function dynamicTargets(
     ...dayMaxima(kcal),
     basis: {
       expenditureKcal: E,
-      sigmaKcal: num(p["sigmaKcal"]) ?? 0,
+      sigmaKcal: numOf(p["sigmaKcal"]) ?? 0,
       deficitKcal: deficit,
       deficitFrom:
         paceDeficit !== null ? "pace" : params.deficitKcal !== null ? "goal" : "none",
-      ratePctWeek: num(p["ratePctWeek"]),
+      ratePctWeek: numOf(p["ratePctWeek"]),
       trendKg: W,
       floored: weekKcal > wanted || (shared?.floored ?? false),
       ...priorSum(p["priors"]),
@@ -174,30 +175,27 @@ export type TargetDecision = {
   payload: Record<string, unknown>;
 };
 
-const num = (v: unknown): number | null =>
-  (typeof v === "string" && v !== "") || typeof v === "number" ? Number(v) : null;
-
 function fromPayload(
   from: FoodTargets["from"],
   { day: since, payload: p }: TargetDecision,
   shift = 0,
 ): FoodTargets | null {
-  const base = num(p["kcal"]);
+  const base = numOf(p["kcal"]);
   if (base === null) return null;
   const kcal = base + shift;
-  const carbs = num(p["carbs"]);
+  const carbs = numOf(p["carbs"]);
   const maxima = dayMaxima(kcal);
   return {
     from,
     since,
     kcal,
-    protein: num(p["protein"]),
+    protein: numOf(p["protein"]),
     carbs: carbs === null ? null : Math.max(0, carbs + Math.round(shift / 4)),
-    fat: num(p["fat"]),
-    fibre: num(p["fibre"]),
-    sugars: num(p["sugars"]) ?? maxima.sugars,
-    saturatedFat: num(p["saturatedFat"]) ?? maxima.saturatedFat,
-    salt: num(p["salt"]) ?? maxima.salt,
+    fat: numOf(p["fat"]),
+    fibre: numOf(p["fibre"]),
+    sugars: numOf(p["sugars"]) ?? maxima.sugars,
+    saturatedFat: numOf(p["saturatedFat"]) ?? maxima.saturatedFat,
+    salt: numOf(p["salt"]) ?? maxima.salt,
   };
 }
 
@@ -229,9 +227,16 @@ function weekPayload(week: TargetDecision, day: IsoDate): FoodTargets | null {
   const shifts = Array.isArray(week.payload["shifts"])
     ? (week.payload["shifts"] as { day?: unknown; shiftKcal?: unknown }[])
     : [];
-  const shift = num(shifts.find((s) => s.day === day)?.shiftKcal) ?? 0;
+  const shift = numOf(shifts.find((s) => s.day === day)?.shiftKcal) ?? 0;
   return fromPayload("week", week, shift);
 }
+
+/** The owner's decisions on his targets, those `where` keeps. */
+const targetRows = (db: Db, owner: Owner, ...where: SQL[]) =>
+  db
+    .select({ kind: decisions.kind, day: decisions.day, payload: decisions.payload })
+    .from(decisions)
+    .where(and(ownedBy(decisions, owner), ...where));
 
 /** The owner's targets on `day`: two small queries on `decisions` and his goals. */
 export async function readDayTargets(
@@ -244,26 +249,8 @@ export async function readDayTargets(
   goalRows?: Promise<GoalRow[]>,
 ): Promise<FoodTargets | null> {
   const [own, week, goals] = await Promise.all([
-    db
-      .select({ kind: decisions.kind, day: decisions.day, payload: decisions.payload })
-      .from(decisions)
-      .where(
-        and(
-          ownedBy(decisions, owner),
-          eq(decisions.kind, "day_targets"),
-          eq(decisions.day, day),
-        ),
-      ),
-    db
-      .select({ kind: decisions.kind, day: decisions.day, payload: decisions.payload })
-      .from(decisions)
-      .where(
-        and(
-          ownedBy(decisions, owner),
-          eq(decisions.kind, "week_targets"),
-          lte(decisions.day, day),
-        ),
-      )
+    targetRows(db, owner, eq(decisions.kind, "day_targets"), eq(decisions.day, day)),
+    targetRows(db, owner, eq(decisions.kind, "week_targets"), lte(decisions.day, day))
       .orderBy(desc(decisions.day))
       .limit(1),
     goalRows ?? readGoalRows(db, owner),
@@ -312,22 +299,13 @@ export async function readRangeDecisions(
   rough: Map<IsoDate, RoughDay>;
 }> {
   const goals = goalRows ?? readGoalRows(db, owner);
-  const rows = await db
-    .select({ kind: decisions.kind, day: decisions.day, payload: decisions.payload })
-    .from(decisions)
-    .where(
-      and(
-        ownedBy(decisions, owner),
-        inArray(decisions.kind, [
-          "day_targets",
-          "week_targets",
-          "day_closed",
-          "day_rough",
-        ]),
-        lte(decisions.day, to),
-        gte(decisions.day, addDays(from, -6)),
-      ),
-    );
+  const rows = await targetRows(
+    db,
+    owner,
+    inArray(decisions.kind, ["day_targets", "week_targets", "day_closed", "day_rough"]),
+    lte(decisions.day, to),
+    gte(decisions.day, addDays(from, -6)),
+  );
   const [all, weeks] = await Promise.all([
     goals,
     costsOf ? costsOf(autoWeeks(rows as TargetDecision[])) : [],

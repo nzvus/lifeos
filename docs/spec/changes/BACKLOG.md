@@ -17,6 +17,27 @@ file when «Needs you» passes 30 (Q-307 (a)).
 
 ## Ready, in order
 
+### Version one: closed, 24 Dec (Q-681 (a))
+
+These seven, in this order, and nothing else. **Work outside them stops**, but for a fault that loses data, #679 (approved by the
+user) and the import of the band's past, part of the second. A new idea goes to the next list, or takes the place of one of the
+seven: the user says which. It ends after a week of the user's own use, not at our ticks (`2026-12-24-one-app/proposal.md` §5). Then
+the trial card of the week. A look not yet seen by the user still waits for their eyes.
+
+| # | What | Owner | What is left |
+|---|---|---|---|
+| 1 | What repeats is on the day, one tap (PL-40, PL-44) | the lead of `plan-repeat` (lifeos 1) | built in part (aa86a9d4), its tests green, no pull request: the floors' rows, the whole path in a browser, the pictures, the user's eyes, merge |
+| 2 | The band in Oggi, today too (W-233) | the lead of `band-seen` (lifeos 1) | 9bcfa6f3 says in Oggi when no file is chosen and sends before Gadgetbridge is asked: typecheck, build, the simulated phone (being mended) to prove the step that broke; #675 after the first real read. To build: read the file at each opening when it is newer; «Smartband» says up to which hour. The past, from the user's files: a dry run, the counts by month to the user, the write after their yes |
+| 3 | A rough kcal total for a day not closed | built, draft #690 (W-266): waits for the user's eyes and «migrate» | all: how it is typed on the day; that it holds what is already logged; what it does to the voto and the week's mean. The calendar's mark is on the next list |
+| 4 | Adding never opens an old page (W-42) | free: the food's lead ended; branch `data-w42` | esercizi built, wait for the user's eyes; assunzioni and percorsi, each stopped by a field no box edits (dose and unit; the Maps link); the schede's «+» |
+| 5 | From the day to the Elenco with one icon (W-159, W-56) | free: the food's lead ended; `data-w159`, `data-w56` | both built, neither seen on a screen: photos, the user's eyes, merge. «Nell'Elenco» as a word was refused: an icon |
+| 6 | Food values to trust (W-201, W-246) | free: the food's lead ended; `data-w201`, `data-w246`, `data-w246-foods` | three branches to merge, two after the user's eyes; the milk's and four other labels read by the user; one fill they run; sources for the values that name none |
+| 7 | The app opens and changes day without waiting (W-237) | lifeos 2 (24 Dec, #650 and `a2-oggi-offline`); #677 with lifeos 1 | #650 (day change): the phone, the user's look, merge. `a2-oggi-offline` (Oggi drawn from the device at once): the start measured on the simulated phone, part by part; build, look, merge. Ready and not merged: Oggi light after a gym session (`gym-answers`, 43d00145), the add's scores split (471 → 99 KB, given to #650's lead). #677: the pixel noise, the swipe, merge |
+
+**The next list** is everything below this line, in the three lanes and in «Later», and with it: the steps hour by hour and all the
+band gives (N of M); the calendar's mark for days not closed; the gym's save page; writing with no network (`a3-oggi-writes`);
+#678; the holds, the copy of a voce, the gym (W-216, W-219, W-34, W-211); the one app's slices 0 to 7. Nothing there starts before version one ends.
+
 Three lanes side by side, one job after the other in each; `REFRAME.md` (22 Dec) says each item's files,
 what it comes after and how it is judged. **B1 lands first**, then `kit.css` is lane C's and `features/day`
 lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the items as names: 1 food's data ·
@@ -328,6 +349,9 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 ## Decided by Claude
 
 - **24 Dec, the lead of W-266 (`rough-day`), each undone as said:** six choices in `2026-12-24-rough-day/proposal.md` «Decided by Claude»: its own decision kind and so a migration; the range stored as shown; four levels; ± half the range, 30 % at least; closed, the mark waits; the usual day kept in the week's decision. Undo of all: `git revert` of the branch's merge, the rows stay unread.
+
+- **24 Dec, the lead of the one-app study (documents only), undone by `git revert`:** (1) ten tries counted, not every wish: a try is a plan for the whole app that began. (2) The quick planning's block stays in the one app: one word and no new table; undo: slice 4 of the change. (3) Proposed in Q-680 and approved the same day: Oggi from the device inside version one, writing with no network after slice 4. (4) The items outside the seven are not moved one by one: a line above them makes them the next list; undo: the line out. (4) Three pairs of real screens shown, not a picture for every piece: only where the same fact has two drawings that can be photographed.
+
 - **23 Dec, night, the sixteenth lead (#674, #676, W-265), each undone as said:** (1) a sleep of the band that never ended is not written; undo: `unslept` out of `band/read.ts`. (2) Up to 14 band rows a day and 2 more for each other sleep (fleet’s master); undo: one sleep a day. (3) The seam and the switch for two looks are not live: with one drawing they add up to 6 KB of JS a page for nothing; whole on the local branch `look8`; undo: merge its commits. (4) Look 8’s drawings are kept, not pushed: the push guard refuses them (357 duplicated lines against 228); six local branches and `LIFEOS/review/2026-12-23/face/look8-parked-23-dec.bundle` on x1yoga. (5) The hooks moved out of the drawings for look 8 are not brought to main: never compared pixel by pixel. (6) The gym’s «Finire?» stays as it was, as the piece `ScreenAsk`; undo: `Sheet` in `FinishSheet.tsx`. (7) A heavy run takes half the cores (on `look8`, not yet in main).
 
 - **23 Dec, evening, the lead of W-263 (#670), each undone as said:** (1) all seven rows of Impostazioni rebuilt, not three: one head for the page; undo: `git revert 2c6bbe82`. (2) A row in bands with tiles under its head draws no corner drawing (`Box` `drawing`), other boxes as before; undo: the prop out. (3) Smartband’s tiles hold two lines: «fino alle 15:03» and «23:12–07:41» left, the day is a tile only when it is not the reading’s own, the hour says «letto»; undo: `BandBox.tsx` `tilesOf`. (4) A server with `KIT_GALLERY` (CI’s alone) shows the Smartband row, so the check sees it; both switches stay off; undo: the condition in `_server/band.ts`. (5) The older cases are frozen, not mended. (6) A page that is not there fails the check: an update on a build with no gallery had emptied 482 cases and passed.
@@ -371,6 +395,13 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 - **17 Dec, «yc ap» run 5 (the studies; #590), each undone as said:** (1) the three workers ran on Fable, not the skill's opus, because his 15 Dec evening words give the studies and the review to Fable (undo: the next run's briefs say opus); (2) the three ran at once in the background, not one at a time, because they share no file — the 5-hour limit cut all three before a commit, each was resumed and told to commit part by part (undo: one at a time, as the skill says; the lesson is under W-203); (3) the review's finding 1 fixed inline, 75a16046: `Writer.put` sets only the owner's row and throws on another owner's key, because isolation at the data boundary is an invariant and no screen changes (undo: `git revert 75a16046`); findings 2 and 3 are his (Q-572, Q-570); (4) Q-573 folded into Q-559, the same choice asked by two workers (undo: the review's §4 still holds its text); (5) the review lives in the rethink's archive folder, no new root file (undo: `git mv`); (6) no fifth job: step 5 waits for Q-571, the handoff's owed gym items for Q-559…Q-561.
 
 ## Done
+
+- **Q-680** (to Done 24 Dec) **One app: the road** *(24 Dec; change 2026-12-24-one-app; the page `from-lifeos/one-app/2-plan.html`)* Version one is closed first, then the pages are written new from one set of pieces. (a) in this app, page by page *(Claude's pick)* · (b) a new app beside this one. **Rests on:** the change's §3; `~/Projects/LIFEOS/review/2026-12-24/one-app/readers/back.md` (both roads redo the same screens; they differ in when the user sees them). It changes Q-524 (a) (what repeats is on the day by itself), Q-531 (a) (the blocks stay), Q-643 (a) and ROADMAP's path (Oggi from the device first; writing with no network, the gym and the Elenco on it after the Piano).
+  **Answered 24 Dec, about 13:50:** (a), the user’s «yc», «1a 2a 3a», through fleet’s master. Undo: one word of the user.
+- **Q-681** (to Done 24 Dec) **One app: the seven things that close version one** *(24 Dec; same change, §5)* (a) these seven, then a week of use with only defects mended *(Claude's pick)* · (b) one out, one in: the user names both. **Rests on:** `history.md`: six of ten tries were overtaken by a wider plan.
+  **Answered 24 Dec, about 13:50:** (a), the user’s «yc», «1a 2a 3a», through fleet’s master. Undo: one word of the user.
+- **Q-682** (to Done 24 Dec) **One app: which drawing stays where there are two** *(24 Dec; same change, §4; the three pairs on the page are real screens, made-up data)* (a) Oggi's, all three *(Claude's pick)* · (b) the user names the pairs to turn. **Rests on:** `facts-map.tsv`; `readers/facts.md` there: 32 of 119 facts drawn two ways.
+  **Answered 24 Dec, about 13:50:** (a), the user’s «yc», «1a 2a 3a», through fleet’s master. Undo: one word of the user.
 
 - **Q-662** *(23 Dec; W-264, Q-660 (a), VIS-60 (the time rail), VIS-111, PAT-108. **Rests on:** `~/Projects/LIFEOS/review/2026-12-23/band-rows/index.html`: made-up values, drawn from the look you chose; at 360 the open rows are 654 px high (Passi), 634 (Parametri vitali), 730 (Sonno), your phone shows 705)* **Passi, Sonno and Parametri vitali, opened, in the new look: are they built like this, and where do they stand on the day?** They are the first rows of Oggi in that look.
   - (a) **recommended:** yes, beside today’s time rail (`rail.png`): narrower, the day’s hours stay where you read them. Passi and Parametri vitali of the band have no hour of their own: Passi stays at the day’s end, full width; the vitals stand right after Sonno.

@@ -27,6 +27,7 @@ import { deficitKcal, planPace, type GoalKind } from "../engines/targets";
 import { addDays, localParts, type DayClock, type IsoDate } from "../engines/time";
 import { priceDay } from "./day";
 import type { EnergyRows } from "./read";
+import { mean } from "../engines/stats";
 
 export const WINDOW_DAYS = 56;
 export const RECOMP_MAX_DEFICIT = 500;
@@ -60,8 +61,6 @@ export type WeekEnergy = {
    */
   priors: { bmr: number; everyday: number; steps: number; training: number; tef: number };
 };
-
-const mean = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
 const biggest = (rows: EnergyRows, day: IsoDate) =>
   Math.max(0, ...rows.meals.filter((m) => m.day === day).map((m) => m.kcal));

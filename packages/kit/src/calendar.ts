@@ -3,10 +3,13 @@
  * (kit.md §6: the boards once showed 15 October 2026 as a Wednesday).
  * ISO dates in, ISO dates out; Monday first.
  */
-const iso = (s: string) => {
+/** A day as UTC's midnight. */
+export const iso = (s: string) => {
   const [y, m, d] = s.split("-").map(Number);
   return new Date(Date.UTC(y!, m! - 1, d!));
 };
+/** A day as text; whether it exists is not said here. */
+export const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const out = (t: Date) => t.toISOString().slice(0, 10);
 
 export function addDays(s: string, n: number): string {

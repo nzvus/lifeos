@@ -8,6 +8,8 @@
  *   between levels   the edge is half-way between their two centres, so the ranges touch
  * Two such meals in a day is this app's own assumption, not the study's.
  */
+import { mean } from "../stats";
+
 export const FULL_MEAL_KCAL = 1584;
 export const MAX_MEAL_KCAL = 3113;
 /** A typed number over it is a slip. */
@@ -23,8 +25,6 @@ export type UsualDay = { kcal: number; sd: number; meal: number; days: number };
 export type KcalRange = { low: number; high: number };
 /** The mark as said: the level tapped with the range it showed, or a number (`low` = `high`). */
 export type RoughDay = KcalRange & { level: RoughLevel | null };
-
-const mean = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
 export function usualDay(
   days: readonly { kcal: number; meal: number }[],

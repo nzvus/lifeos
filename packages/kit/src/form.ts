@@ -7,6 +7,7 @@
 import type { FieldProps } from "./Field";
 import { readRecurrence } from "./recurrence";
 import { WORDS } from "./words";
+import { ISO_DAY } from "./calendar";
 
 export type FormFieldSpec = {
   key: string;
@@ -41,7 +42,7 @@ export type FormValue = string | number | boolean | null;
 const asText = (v: FormValue | undefined): string => {
   if (v === null || v === undefined) return "";
   if (typeof v === "boolean") return v ? "yes" : "no";
-  return typeof v === "number" ? String(v).replace(".", ",") : v;
+  return typeof v === "number" ? fmt(v) : v;
 };
 
 /** Each declared field as the kit's `Field`. */
@@ -149,7 +150,7 @@ export function readForm(
       values[f.key] = raw;
     } else if (f.type === "date") {
       // A day from its native picker (PAT-61): ISO, never typed by hand.
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(raw) || Number.isNaN(Date.parse(raw)))
+      if (!ISO_DAY.test(raw) || Number.isNaN(Date.parse(raw)))
         errors[f.key] = WORDS.form.date;
       values[f.key] = raw;
     } else if (f.type === "recurrence") {

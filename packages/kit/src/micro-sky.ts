@@ -15,6 +15,7 @@ import {
   type HeatLevel,
   type NutrientsData,
 } from "./nutrient-rows";
+import { HEAT_COLOR } from "./heat";
 
 type Micros = NonNullable<NutrientsData["micros"]>;
 type Limits = NonNullable<NutrientsData["limits"]>;
@@ -70,12 +71,6 @@ const SYM: Record<string, string> = {
   Creatina: "Cr",
   Taurina: "Tau",
 };
-const LEVEL_COLOR: Record<HeatLevel, string> = {
-  good: "var(--heat-good)",
-  fair: "var(--heat-fair)",
-  bad: "var(--heat-bad)",
-  danger: "var(--heat-danger)",
-};
 const LEVEL_WORD: Record<HeatLevel, string> = {
   good: "bene",
   fair: "quasi",
@@ -117,7 +112,7 @@ export function microSky(
       h: salt.unknown ? 0 : fill(salt.v / salt.t),
       plan: saltPlan ? fill(v / salt.t) : null,
       band: reading === "day" ? { lo: 0, hi: 1 / M } : null,
-      color: salt.unknown ? "transparent" : level ? LEVEL_COLOR[level] : "var(--tomato)",
+      color: salt.unknown ? "transparent" : level ? HEAT_COLOR[level] : "var(--tomato)",
       level,
       // under a gram two decimals: «0 g» beside «1%» read as a contradiction (W-93)
       amount: salt.unknown
@@ -183,7 +178,7 @@ export function microSky(
         h: i.t && !i.unknown ? fill(i.v / i.t) : 0,
         plan: planned > 0 && share !== null ? fill(share) : null,
         band,
-        color: level ? LEVEL_COLOR[level] : microShade(gi, ii, g.items.length),
+        color: level ? HEAT_COLOR[level] : microShade(gi, ii, g.items.length),
         level,
         amount,
         // «≥» once, on its amount: the share follows it (rule 03)
