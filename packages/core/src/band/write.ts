@@ -117,7 +117,7 @@ export const putBandVerb = defineVerb({
       added.map((r) => r.entry),
     );
     // a changed row keeps what the user said on it: only what the band says is written again
-    const changed = plan.change.map(({ id, fact }) => rowsOfFact(fact, id));
+    const changed = plan.change.map(({ id, fact, bed }) => rowsOfFact(fact, id, bed));
     const was = new Map(stored.map((s) => [s.id, s]));
     for (const { entry: e } of changed) {
       const s = was.get(e.id)!;

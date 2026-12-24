@@ -211,6 +211,130 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
     expect((await undo(db, a, early.undo!)).ok).toBe(true);
   });
 
+  /** The values one tap stores after `had`, as `[field, value]`; the rows are taken back. */
+  const tapped = async (
+    kind: string,
+    had: (typeof s.entries.$inferInsert & {
+      with?: { field: string; num?: string; text?: string; bool?: boolean }[];
+    })[],
+    at: Partial<LogContext> = {},
+  ) => {
+    const ids: string[] = [];
+    for (const { with: v, ...row } of had) {
+      const [e] = await db.insert(s.entries).values(row).returning();
+      ids.push(e!.id);
+      if (v?.length)
+        await db
+          .insert(s.entryValues)
+          .values(v.map((x) => ({ ...x, userId: a.id, entryId: e!.id })));
+    }
+    const c = { ...ctx, ...at };
+    const r = await logThing(
+      db,
+      a,
+      { key: "kind:" + kind, day: c.today, minute: null },
+      c,
+    );
+    if (!r.ok) throw new Error(r.refused);
+    const { e, values } = await entry(r.id);
+    await undo(db, a, r.undo);
+    for (const id of ids) await db.delete(s.entries).where(eq(s.entries.id, id));
+    return {
+      values: values.map((v) => [v.field, v.num === null ? (v.text ?? v.bool) : +v.num]),
+      span: [e.startAt?.toISOString(), e.endAt?.toISOString()],
+    };
+  };
+  const row = (kind: string, day: string, startAt: string | null, endAt?: string) => ({
+    userId: a.id,
+    kind,
+    day,
+    status: "done" as const,
+    startAt: startAt ? new Date(startAt) : null,
+    endAt: endAt ? new Date(endAt) : null,
+    source: "typed" as const,
+  });
+
+  it("«Peso» again is the kg alone, from the last weighing with an hour (MOD-12, Q-178 (a))", async () => {
+    const got = await tapped("weigh_in", [
+      {
+        ...row("weigh_in", "2026-12-03", "2026-12-03T07:00:00Z"),
+        with: [
+          { field: "weightKg", num: "76" },
+          { field: "waistCm", num: "90" },
+          { field: "bodyFatPct", num: "20" },
+          { field: "fasted", bool: true },
+        ],
+      },
+      {
+        ...row("weigh_in", "2026-11-15", null),
+        with: [{ field: "weightKg", num: "80" }],
+      },
+    ]);
+    expect(got.values).toEqual([["weightKg", 76]]);
+  });
+
+  it("no answer, score or measure of another moment is stored as said now (MOD-12)", async () => {
+    const said = [
+      { field: "mood", num: "4" },
+      { field: "moment", text: "evening" },
+    ];
+    const last = "2026-12-02T20:00:00Z";
+    expect(
+      (await tapped("checkin", [{ ...row("checkin", "2026-12-02", last), with: said }]))
+        .values,
+    ).toEqual([]);
+    expect(
+      (
+        await tapped("measurements", [
+          {
+            ...row("measurements", "2026-12-02", last),
+            with: [{ field: "bodyFatPct", num: "20" }],
+          },
+        ])
+      ).values,
+    ).toEqual([]);
+    // a night: its clock times, not its quality nor what a device wrote on it
+    const night = await tapped("sleep", [
+      {
+        ...row("sleep", "2026-12-03", "2026-12-02T22:30:00Z", "2026-12-03T06:15:00Z"),
+        source: "device",
+        with: [
+          { field: "quality", num: "4" },
+          { field: "bandRead", text: "{}" },
+        ],
+      },
+    ]);
+    expect(night.values).toEqual([]);
+    expect(night.span).toEqual(["2026-12-02T22:30:00.000Z", "2026-12-03T06:15:00.000Z"]);
+  });
+
+  it("a nap the band wrote is not the last night (BD-44, Q-508 (a))", async () => {
+    const got = await tapped("sleep", [
+      row("sleep", "2026-12-02", "2026-12-01T22:30:00Z", "2026-12-02T06:15:00Z"),
+      {
+        ...row("sleep", "2026-12-02", "2026-12-02T14:00:00Z", "2026-12-02T14:40:00Z"),
+        source: "device",
+      },
+    ]);
+    expect(got.span).toEqual(["2026-12-02T22:30:00.000Z", "2026-12-03T06:15:00.000Z"]);
+  });
+
+  it("a night keeps its clock times over a clock change (Q-508 (a))", async () => {
+    // Rome goes from +1 to +2 in the night of 28 Mar 2027, and back in that of 31 Oct
+    const spring = await tapped(
+      "sleep",
+      [row("sleep", "2027-03-28", "2027-03-27T22:30:00Z", "2027-03-28T05:30:00Z")],
+      { now: new Date("2027-03-29T08:00:00Z"), today: "2027-03-29" },
+    );
+    expect(spring.span).toEqual(["2027-03-28T21:30:00.000Z", "2027-03-29T05:30:00.000Z"]);
+    const autumn = await tapped(
+      "sleep",
+      [row("sleep", "2027-10-31", "2027-10-30T21:30:00Z", "2027-10-31T06:30:00Z")],
+      { now: new Date("2027-11-01T09:00:00Z"), today: "2027-11-01" },
+    );
+    expect(autumn.span).toEqual(["2027-10-31T22:30:00.000Z", "2027-11-01T06:30:00.000Z"]);
+  });
+
   it("an assunzione at its dose, a cibo alone a pasto of one riga at his «Di solito»", async () => {
     const c = await logThing(
       db,

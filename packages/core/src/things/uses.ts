@@ -29,7 +29,7 @@ import type { DayClock, IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 import { dayMinute } from "../day/timeline";
 import { kindRegistry, type Kind, type KindRegistry } from "../kinds";
-import { mainField, newestFirst } from "./log";
+import { mainField, newestFirst, repeated } from "./log";
 import { itemKey, kindKey, type Use } from "./things";
 
 /** An entry made of lines (a meal, an intake), as the registry declares it. */
@@ -41,7 +41,8 @@ const hasLines = (k: {
 export function tapField(k: Kind): string | null {
   if (k.composite || k.child || k.shape === "interval") return null;
   const main = mainField(k);
-  return main && !k.fields.some((f) => f.key === main && f.running) ? main : null;
+  const taps = main !== null && repeated(k).includes(main);
+  return taps && !k.fields.some((f) => f.key === main && f.running) ? main : null;
 }
 
 /** `CASE kind WHEN 'water' THEN 'ml' … END`: each entry's main field, one join row at most. */
