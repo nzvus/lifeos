@@ -209,6 +209,17 @@ const drawnHere = (at: Page) =>
     )
     .toBe(true);
 
+test("a newer tab takes the device: the older one goes to the server's day, by itself", async () => {
+  await drawnHere(page);
+  const newer = await context.newPage();
+  await newer.goto(URL0 + TODAY);
+  await expect(newer.locator(".k-week")).toBeVisible();
+  await page.waitForURL((u) => u.search === "?via=server", { timeout: 20_000 });
+  await expect(page.locator(".k-wxt")).toBeVisible();
+  expect(await kept(newer)).toBe(true);
+  await newer.close();
+});
+
 test("the device's worker does not load: the server's day, not a page that waits", async () => {
   const other = await context.newPage();
   await other.addInitScript(() => {

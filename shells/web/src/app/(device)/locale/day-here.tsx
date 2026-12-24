@@ -24,6 +24,7 @@ import { useRouter } from "next/navigation";
 import { Group, heldHere, isHere, Key, Page, Say, Section, useToast } from "@lifeos/kit";
 import {
   askDay,
+  deviceOn,
   heard,
   isShut,
   localLevel,
@@ -164,10 +165,11 @@ export function DayHere({ say }: { say: WaterSay }) {
       }),
       waterWrote(() => again.current()),
     ];
-    // nobody signed in, or another, or its sync refused: the day here would stay old, so the
-    // server draws it; what was written here waits in the outbox
+    // nobody signed in, or another, its sync refused, its worker gone (a newer tab's took the
+    // store): the day here would stay old and take no write, so the server draws it; what was
+    // written here waits in the outbox
     const leave = () => {
-      const aside = standsAside() && navigator.onLine;
+      const aside = (standsAside() || !deviceOn()) && navigator.onLine;
       if (aside) router.replace(serverWay(here(), window.location.href));
       // shut in another tab («Esci»), no network: the diary goes from the screen here too
       else if (isShut()) setNone(true);
@@ -177,7 +179,8 @@ export function DayHere({ say }: { say: WaterSay }) {
     let mark = syncedMark();
     ends.push(
       heard((m) => {
-        if (!("state" in m)) return;
+        // a day asked for just now gets «off» too: that move goes to the server by itself (`show`)
+        if (!("state" in m)) return void (drawn.current && !moving.current && leave());
         const { state } = m;
         if (state.at === "synced") {
           // his rows written elsewhere came in, or his own went out
