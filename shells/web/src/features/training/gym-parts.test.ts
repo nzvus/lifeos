@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DoneSet, GymExercise } from "./Gym";
-import { afterSet, restAfterLast } from "./gym-parts";
+import { afterSet, restAfterLast, resumed } from "./gym-parts";
 
 const set = (position: number, endedAt: number, warmup = false): DoneSet => ({
   position,
@@ -76,5 +76,26 @@ describe("after a set: where to go and how long to rest (TR-12)", () => {
       words: "cambio esercizio · tua media",
     });
     expect(afterSet([named("a", 2), named("b", 3)], 0, false, s).next).toBe(-1);
+  });
+});
+
+describe("a set begun before a reload (TR-07; gym-5)", () => {
+  const two = [{ entryId: "a" }, { entryId: "b" }, { entryId: "c" }];
+  const NOW = 1_800_000_000_000;
+  it("goes on on its own exercise, not on the first one open", () => {
+    expect(resumed({ entryId: "c", from: NOW - 30_000 }, two, NOW)).toEqual({
+      at: 2,
+      from: NOW - 30_000,
+      setup: false,
+    });
+    expect(resumed({ entryId: "b", from: NOW + 3_000 }, two, NOW)).toMatchObject({
+      at: 1,
+      setup: true,
+    });
+  });
+  it("none kept, its exercise gone, or left there long ago: nothing", () => {
+    expect(resumed(null, two, NOW)).toBeNull();
+    expect(resumed({ entryId: "x", from: NOW }, two, NOW)).toBeNull();
+    expect(resumed({ entryId: "a", from: NOW - 20 * 60_000 }, two, NOW)).toBeNull();
   });
 });

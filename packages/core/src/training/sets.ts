@@ -88,7 +88,30 @@ type SaveOpts = {
 };
 
 /**
- * Saves a ticked set at its position (replacing what was there); false if not this owner's.
+ * Where a new set goes: its own place when it was stored already (tried again, `id`), the place
+ * asked, or, when another screen saved a set there since, after the last one.
+ */
+async function placeFor(
+  w: Writer,
+  entryId: string,
+  id: string,
+  asked: number,
+  rows: 1 | 2,
+) {
+  const there = await w.db
+    .select({ id: trainingSets.id, position: trainingSets.position })
+    .from(trainingSets)
+    .where(and(ownedBy(trainingSets, w.owner), eq(trainingSets.entryId, entryId)));
+  const own = there.find((r) => r.id === id);
+  if (own) return own.position;
+  const taken = there.some((r) => r.position >= asked && r.position < asked + rows);
+  return taken ? Math.max(...there.map((r) => r.position)) + 1 : asked;
+}
+
+/**
+ * Saves a ticked set at its position; its position, or null if not this owner's. With the id the
+ * screen made for it (`addSet`) it is a new set, and never replaces another (`placeFor`); with
+ * none it replaces what was there.
  * With `sides` (TR-13, one side at a time): two rows, sx then dx at the next position, each
  * its own clock — sx from the start to `leftEnd`, dx from `rightStart` to `at` —, the same
  * numbers on both, save each side's own count (its reps, or its seconds) when `left` or `right`
@@ -115,10 +138,14 @@ export const saveSetVerb = defineVerb({
       })
       .default({}),
   }),
-  write: async (w, { exerciseEntryId, position, set, at, opts }) => {
+  write: async (w, { exerciseEntryId, position: asked, set, at, opts }, given) => {
     const owner = w.owner;
     const x = await liveEntry(w.db, owner, exerciseEntryId, "session_exercise");
-    if (!x || position < 0 || position > 99) return false;
+    if (!x) return null;
+    const position = given
+      ? await placeFor(w, exerciseEntryId, given, asked, opts.sides ? 2 : 1)
+      : asked;
+    if (position < 0 || position > 99) return null;
     const two = opts.sides;
     const paired =
       !!two &&
@@ -178,15 +205,21 @@ export const saveSetVerb = defineVerb({
     for (const [i, r] of rows.entries())
       await w.put(
         trainingSets,
-        { entryId: exerciseEntryId, position: position + i, ...r },
+        {
+          ...(given && i === 0 ? { id: given } : {}),
+          entryId: exerciseEntryId,
+          position: position + i,
+          ...r,
+        },
         r,
         ["entryId", "position"],
       );
-    return true;
+    return position;
   },
 });
 
-export function saveSet(
+/** A set saved at its position, replacing what was there; false if not this owner's. */
+export async function saveSet(
   db: Db,
   owner: Owner,
   exerciseEntryId: string,
@@ -195,12 +228,29 @@ export function saveSet(
   at: Date,
   opts: SaveOpts = {},
 ): Promise<boolean> {
-  return call(db, owner, saveSetVerb, { exerciseEntryId, position, set, at, opts });
+  const input = { exerciseEntryId, position, set, at, opts };
+  return (await call(db, owner, saveSetVerb, input)) !== null;
+}
+
+/** A new set, its id made by the screen: where it went; null if not this owner's. */
+export function addSet(
+  db: Db,
+  owner: Owner,
+  id: string,
+  exerciseEntryId: string,
+  position: number,
+  set: CheckedSet,
+  at: Date,
+  opts: SaveOpts = {},
+): Promise<number | null> {
+  const input = { exerciseEntryId, position, set, at, opts };
+  return call(db, owner, saveSetVerb, input, undefined, id);
 }
 
 /**
  * Changes a saved set's numbers where it is (ACT-13, PAT-13): its reps, load, RIR, seconds —
  * never its times, so the rests around it stay as measured (TR-06; `saveSet` stamps «now»).
+ * Only the numbers given are written: another one changed meanwhile stays.
  * A pair's two rows take the same numbers (TR-13) — but a count left as the pair reads (its RIR
  * or load changed) keeps each side's own. False if this owner has no such set in a live exercise.
  */
@@ -209,25 +259,24 @@ export const changeSetVerb = defineVerb({
   input: z.object({
     exerciseEntryId: z.string(),
     position: z.number().int(),
-    set: checkedSet,
+    set: checkedSet.partial(),
   }),
   write: async (w, { exerciseEntryId, position, set }) => {
     const x = await liveEntry(w.db, w.owner, exerciseEntryId, "session_exercise");
     if (!x) return false;
     const twin = await hasTwin(w.db, w.owner, exerciseEntryId, position);
-    const changed = await w.change(
-      trainingSets,
-      at2(exerciseEntryId, position, !!twin)!,
-      {
-        ...(twin && twin.reps === set.reps ? {} : { reps: set.reps }),
-        loadKg: set.loadKg,
-        loadEntry: set.loadEntry,
-        rir: set.rir,
-        ...(twin && twin.durationS === set.durationS ? {} : { durationS: set.durationS }),
-        warmup: set.warmup,
-      },
+    const { reps, durationS, ...rest } = set;
+    const to = Object.fromEntries(
+      Object.entries({
+        ...rest,
+        ...(twin && twin.reps === reps ? {} : { reps }),
+        ...(twin && twin.durationS === durationS ? {} : { durationS }),
+      }).filter(([, v]) => v !== undefined),
     );
-    return changed.length > 0;
+    // the pair's own count, said again: nothing to write
+    if (Object.keys(to).length === 0) return !!twin;
+    const at = at2(exerciseEntryId, position, !!twin)!;
+    return (await w.change(trainingSets, at, to)).length > 0;
   },
 });
 
@@ -236,7 +285,7 @@ export function changeSet(
   owner: Owner,
   exerciseEntryId: string,
   position: number,
-  set: CheckedSet,
+  set: Partial<CheckedSet>,
 ): Promise<boolean> {
   return call(db, owner, changeSetVerb, { exerciseEntryId, position, set });
 }

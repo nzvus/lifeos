@@ -11,14 +11,26 @@
  *   the band never says (a night's «Qualità») is no change of what it said.
  * - A night whose bed alone they corrected keeps their bed; its waking still comes from the band.
  * - A night read whole over its pieces keeps one row; what the user said on another goes with it.
- * - An older file (a copy come back late) never undoes a newer one: `older`.
+ * - A piece of a night this plan binned itself (`joined`) is not one the user binned.
+ * - An older file (a copy come back late) never undoes a newer one: `older`. A day's count goes
+ *   down only by lost steps whose minutes came late, in the hours of the day before.
  * A row emptied from the bin after 30 days is not remembered: `write.ts` takes the facts of
  * fewer days than that.
  */
+import { addDays } from "../engines/time";
 import type { BandKind, Fact } from "./read";
 import { BAND_FIELDS } from "./read";
 import { printOf } from "./id";
-import { DEVICE, DEVICE_CONFIDENCE, SEAL, saidIn, type More, type Said } from "./said";
+import {
+  DEVICE,
+  DEVICE_CONFIDENCE,
+  hoursIn,
+  SEAL,
+  saidIn,
+  type Hours,
+  type More,
+  type Said,
+} from "./said";
 
 /** An entry as the plan reads it: its row, its numbers by field, its text. */
 export type StoredEntry = {
@@ -29,6 +41,8 @@ export type StoredEntry = {
   startAt: Date | null;
   endAt: Date | null;
   deleted: boolean;
+  /** Binned by this plan, a piece of a night read whole in another row (`said.ts`). */
+  joined?: boolean;
   values: Record<string, number>;
   /** The value `SEAL` as stored. */
   seal: string | null;
@@ -43,7 +57,8 @@ export type BandPlan = {
    * user's own start, kept over the fact's. */
   change: { id: string; fact: Fact; bed?: Date }[];
   same: string[];
-  left: { id: string; why: "his" | "bin" | "older" }[];
+  /** `behind`: the fact a binned row would take once restored: the phone has to send it again. */
+  left: { id: string; why: "his" | "bin" | "older"; behind?: string }[];
   /** Pieces of a night now read whole in another row: to the bin, never dropped. */
   bin: string[];
   /** What the user said on such a piece, copied to the row that is read. */
@@ -113,9 +128,17 @@ export function planBand(
       continue;
     }
     taken.add(row.id);
-    const again = !touched(row) && saidIn(row.seal)!.print === printed(f.kind, f);
-    const bed = again ? null : theirBed(f, row);
-    const why = again ? null : bed ? staysShort(f, row) : keeps(f, row);
+    // a binned row is judged as it would be out of the bin, then left in it
+    const out = { ...row, deleted: false };
+    const late = (lost: Hours["lost"]) => foundBefore(f, lost, facts, byId);
+    const again = !touched(out) && saidIn(row.seal)!.print === printed(f.kind, f);
+    const bed = again ? null : theirBed(f, out);
+    const why = again ? null : bed ? staysShort(f, out) : keeps(f, out, late);
+    if (row.deleted) {
+      const behind = !again && !why;
+      plan.left.push({ id: row.id, why: "bin", ...(behind ? { behind: f.id } : {}) });
+      continue;
+    }
     if (why) {
       plan.left.push({ id: row.id, why });
       continue;
@@ -152,8 +175,9 @@ function rowsOf(f: Fact, at: StoredEntry | undefined, own: readonly StoredEntry[
       s.endAt > start,
   );
   // a night they corrected answers for the pieces beside it; then the fact's own row; then a
-  // binned one (with a row of its own live, that is a piece this plan binned)
+  // binned one, before a live one; last, a piece this plan binned
   const first = (s: StoredEntry) => {
+    if (s.deleted && s.joined) return -1;
     const why = touched(s);
     return why === "his" ? 3 : s === at ? 2 : why ? 1 : 0;
   };
@@ -165,7 +189,7 @@ function touched(s: StoredEntry): "his" | "bin" | null {
   if (s.deleted) return "bin";
   const said = saidIn(s.seal);
   if (!said || !isBand(s.kind)) return "his";
-  const { print, whole, by: _by, ...more } = said;
+  const { print, whole, by: _by, joined: _joined, ...more } = said;
   return printed(s.kind, { ...s, whole, more }) === print ? null : "his";
 }
 
@@ -174,6 +198,31 @@ function known(steps: number | undefined, x: More | Said): number[] {
   if (!("hours" in x)) return "to" in x ? [x.to] : [];
   const heard = x.hours.filter((n) => n !== null);
   return [steps ?? 0, x.to, heard.reduce((a, n) => a + n, 0), heard.length];
+}
+
+/** The steps heard in the hours the lost ones may have been in. */
+const heardIn = ({ from, hours }: Hours, lost: NonNullable<Hours["lost"]>) =>
+  hours.reduce<number>((a, n, i) => {
+    const at = from + i * 3600;
+    return at < lost.to && at + 3600 > lost.from ? a + (n ?? 0) : a;
+  }, 0);
+
+/**
+ * A summary's steps are lost on its calendar date, and those after midnight are the day before's
+ * by the person's clock: how many more this reading hears there than the store does (fewer: < 0).
+ */
+function foundBefore(
+  f: Fact,
+  lost: Hours["lost"],
+  facts: readonly Fact[],
+  byId: ReadonlyMap<string, StoredEntry>,
+): number {
+  if (!lost) return 0;
+  const eve = addDays(f.day, -1);
+  const g = facts.find((x) => x.kind === f.kind && x.band === f.band && x.day === eve);
+  if (!g || !("hours" in g.more)) return 0;
+  const was = hoursIn(byId.get(g.id)?.seal);
+  return heardIn(g.more, lost) - (was ? heardIn(was, lost) : 0);
 }
 
 /**
@@ -191,17 +240,23 @@ const staysShort = (f: Fact, s: StoredEntry) =>
   olderThan(f, s) ?? (printed(f.kind, f) === saidIn(s.seal)!.print ? "his" : null);
 
 /** Why a stored row stays as it is, whatever the fact says; null: the fact may change it. */
-function keeps(f: Fact, s: StoredEntry): "his" | "bin" | "older" | null {
-  return touched(s) ?? olderThan(f, s);
+function keeps(f: Fact, s: StoredEntry, late?: Late): "his" | "bin" | "older" | null {
+  return touched(s) ?? olderThan(f, s, late);
 }
 
+/** `foundBefore` of a fact, by the steps lost. */
+type Late = (lost: Hours["lost"]) => number;
+
 /** Whether the fact knows less than the row already says. */
-function olderThan(f: Fact, s: StoredEntry): "older" | null {
+function olderThan(f: Fact, s: StoredEntry, late: Late = () => 0): "older" | null {
   const said = saidIn(s.seal)!;
+  const lost = (x: More | Said) => ("hours" in x ? x.lost : undefined);
+  const found = Math.max(0, late(lost(said)));
   const was = known(s.values["steps"], said);
   const older =
     // a count only grows, a night only gets longer; a file knows a day up to a moment
-    known(f.values["steps"], f.more).some((n, i) => n < was[i]!) ||
+    known((f.values["steps"] ?? 0) + found, f.more).some((n, i) => n < was[i]!) ||
+    late(lost(f.more)) < 0 ||
     (f.endAt && s.endAt && f.endAt < s.endAt) ||
     (!f.whole && said.whole);
   return older ? "older" : null;
