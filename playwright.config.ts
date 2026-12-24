@@ -22,7 +22,7 @@ const channel = process.env.E2E_CHANNEL;
 const reuseExistingServer = !!process.env.E2E_REUSE;
 export default defineConfig({
   testDir: "e2e",
-  testIgnore: "offline.spec.ts", // its own config: a build with the device's worker
+  testIgnore: /offline(-writes)?\.spec\.ts/, // its own config: a build with the device's worker
   globalSetup: "./e2e/setup.ts",
   timeout: 60_000,
   // One worker: the sign-up and the sheets share one database and one server.

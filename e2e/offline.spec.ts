@@ -5,141 +5,42 @@
  * no request at all; back and forward work; what needs the network says so and the page stays.
  * Made-up data (`made-up.ts`), the clock at `NOW`; run by `playwright.offline.config.ts`.
  */
-import { spawn, spawnSync, type ChildProcess } from "node:child_process";
-import { mkdtempSync, openSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { chromium, expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { MADE_UP, NOW } from "./places";
+import { expect, test, type Page } from "@playwright/test";
+import {
+  begin,
+  context,
+  finish,
+  kept,
+  open,
+  says,
+  serverDown,
+  serverUp,
+  signIn,
+  turnOn,
+  URL0,
+} from "./offline";
 
-const PORT = Number(process.env.E2E_PORT ?? 3231);
-const URL0 = `http://localhost:${PORT}`;
-const DIR = "node_modules/.cache/offline-db";
 const TODAY = "/oggi";
 const BEFORE = "/oggi/2026-12-15";
-const channel = process.env.E2E_CHANNEL;
-
-let server: ChildProcess | null = null;
-async function serverUp() {
-  const log = openSync("node_modules/.cache/offline-server.log", "a");
-  server = spawn(
-    process.execPath,
-    [
-      ...["--import", "./scripts/floors/serve.mjs", "node_modules/next/dist/bin/next"],
-      ...["start", "shells/web", "-p", String(PORT)],
-    ],
-    {
-      stdio: ["ignore", log, log],
-      env: {
-        ...process.env,
-        PGLITE_DIR: DIR,
-        FLOORS_NOW: NOW,
-        BETTER_AUTH_URL: URL0,
-        BETTER_AUTH_SECRET: "e2e-secret-only-for-the-kit-photos-0123456789",
-        NEXT_TELEMETRY_DISABLED: "1",
-      },
-    },
-  );
-  await expect
-    .poll(
-      () =>
-        fetch(URL0 + "/sign-in").then(
-          (r) => r.status,
-          () => 0,
-        ),
-      { timeout: 60_000 },
-    )
-    .toBe(200);
-}
-async function serverDown() {
-  const gone = server && new Promise((r) => server!.once("exit", r));
-  server?.kill();
-  await gone;
-  server = null;
-}
-
-let profile = "";
-let context: BrowserContext;
-/** The browser itself started anew on the same profile: a cold tab. */
-async function open(offline: boolean): Promise<Page> {
-  context = await chromium.launchPersistentContext(profile, {
-    ...(channel ? { channel } : {}),
-    viewport: { width: 360, height: 780 },
-    colorScheme: "dark",
-    hasTouch: true,
-  });
-  await context.clock.setFixedTime(new Date(NOW));
-  await context.setOffline(offline);
-  return context.pages()[0] ?? context.newPage();
-}
-
-/** Whether the page on screen is the one kept on the device, its day drawn. */
-const kept = (page: Page) =>
-  page.evaluate(
-    () =>
-      !!document.querySelector("meta[name=lifeos-files]") &&
-      !!document.querySelector("h1"),
-  );
-
-/** What the day says, top to bottom; the weather (the network's) and the minute now apart. */
-const says = (page: Page) =>
-  page.evaluate(() => {
-    const main = document.querySelector("main")!.cloneNode(true) as HTMLElement;
-    main.querySelectorAll(".k-wxt, .k-wxt-wrap").forEach((e) => e.remove());
-    const out: string[] = [];
-    const walk = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
-    while (walk.nextNode()) {
-      const t = walk.currentNode.textContent!.trim();
-      if (t) out.push(t);
-    }
-    return out;
-  });
 
 test.describe.configure({ mode: "serial" });
 let page: Page;
 const drawn: Record<string, string[]> = {};
 
 test.beforeAll(async () => {
-  spawnSync("npx", ["tsx", "e2e/made-up.ts", DIR], { stdio: "inherit" });
-  profile = mkdtempSync(join(tmpdir(), "lifeos-offline-"));
-  await serverUp();
-  page = await open(false);
+  page = await begin();
 });
-test.afterAll(async () => {
-  await context?.close();
-  await serverDown();
-  rmSync(profile, { recursive: true, force: true });
-});
+test.afterAll(finish);
 
 test("once with the network: the server's days, then the level turned on", async () => {
-  await page.goto(URL0 + "/sign-in");
-  await page.fill("input[type=email]", MADE_UP.email);
-  await page.fill("input[type=password]", MADE_UP.password);
-  await page.click("button[type=submit]");
-  await page.waitForURL((u) => u.pathname === TODAY);
+  await signIn(page);
   for (const day of [TODAY, BEFORE]) {
     await page.goto(URL0 + day);
     await page.waitForLoadState("networkidle");
     drawn[day] = await says(page);
     expect(drawn[day]!.length).toBeGreaterThan(80);
   }
-  await page.goto(URL0 + TODAY + "?locale=oggi");
-  await expect
-    .poll(() => page.evaluate(async () => (await caches.keys()).includes("oggi-now")), {
-      timeout: 90_000,
-    })
-    .toBe(true);
-  // the store loaded too: the page kept on the device draws, by itself
-  await expect
-    .poll(
-      async () => {
-        await page.goto(URL0 + TODAY);
-        await page.waitForTimeout(1500);
-        return (await kept(page)) && new URL(page.url()).search === "";
-      },
-      { timeout: 60_000 },
-    )
-    .toBe(true);
+  await turnOn(page);
 });
 
 test("the server stopped, no network, the browser started again: both days as the server drew them", async () => {
