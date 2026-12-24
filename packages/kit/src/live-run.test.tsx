@@ -10,6 +10,8 @@ import {
   LiveSteps,
   LiveViews,
   PairTiles,
+  type LiveBar,
+  type LiveKey,
 } from "./LiveRun";
 
 const noop = () => {};
