@@ -4,6 +4,7 @@
  */
 import type { PointerEventHandler, ReactNode, Ref } from "react";
 import { onHead } from "./found";
+import { besideOwn } from "./swipe-axis";
 
 export function SwipeRow({
   ref,
@@ -49,7 +50,9 @@ export function SwipeRow({
         )
           onRemove();
       }}
-      onPointerDown={finger.down}
+      onPointerDown={(e) => {
+        if (!besideOwn(e.currentTarget, e.clientY)) finger.down(e);
+      }}
       onPointerMove={finger.move}
       onPointerUp={finger.up}
       onPointerCancel={finger.up}

@@ -27,6 +27,7 @@ vi.mock("./Toast", () => ({
 }));
 
 import { ClockPicker } from "./ClockPicker";
+import { SwipeRow } from "./SwipeRow";
 import { Repeat, type RepeatAt, type RepeatDraft } from "./Repeat";
 
 afterEach(() => fake.leave());
@@ -155,16 +156,18 @@ describe("VIS-86: a finger on the clock", () => {
   it("typed, no time: the field stays, refused, till it is right; left so, the old one and why", () => {
     const c = clock();
     const field = () => c.see().find((p) => p["inputMode"] === "numeric");
+    const select = vi.fn();
     const type = () => {
       c.send("onPointerDown", 120, 50, { target: { closest: () => ({}) } });
       c.send("onPointerUp", 120, 50);
     };
     const key = (k: string, value: string) =>
-      call(field()!, "onKeyDown", { key: k, currentTarget: { value } });
+      call(field()!, "onKeyDown", { key: k, currentTarget: { value, select } });
     type();
     expect(field()!["aria-invalid"]).toBeUndefined();
     key("Enter", "2575");
     expect([field()!["aria-invalid"], c.at(), c.moves]).toEqual([true, "12:00", []]);
+    expect(select).toHaveBeenCalledOnce();
     call(field()!, "onChange");
     expect(field()!["aria-invalid"]).toBeUndefined();
     key("Enter", "715");
@@ -188,6 +191,23 @@ describe("VIS-86: a finger on the clock", () => {
         .see()
         .some((p) => p["className"] === "k-clock-acts"),
     ).toBe(false);
+  });
+});
+
+describe("a row that slides, with such a piece in it", () => {
+  it("a finger landing level with the piece, beside it too, never starts the row; above and below it does", () => {
+    const down = vi.fn();
+    const finger = { down, move: () => {}, up: () => {} };
+    const row = SwipeRow({
+      ...{ by: 0, under: { right: undefined, left: "Elimina" }, finger, children: null },
+    }).props as Props;
+    const piece = { getBoundingClientRect: () => ({ top: 200, bottom: 276 }) };
+    const currentTarget = { querySelectorAll: () => [piece] };
+    for (const y of [200, 240, 276])
+      call(row, "onPointerDown", { currentTarget, clientY: y });
+    expect(down).not.toHaveBeenCalled();
+    for (const y of [150, 300]) call(row, "onPointerDown", { currentTarget, clientY: y });
+    expect(down).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -264,6 +284,25 @@ describe("PL-44: «Ripeti»'s block", () => {
     expect([b.stopped.mock.calls.length, b.saved.length]).toEqual([1, 1]);
     b.tap("domenica");
     expect(b.tick()["aria-pressed"]).toBe(true);
+  });
+
+  it("pressed with no hour in the clock's field, the tick neither stops nor saves", () => {
+    const b = block({ repeats: true });
+    const field = { value: "2575" as string };
+    let there: typeof field | null = field;
+    (b.see()[0]!["ref"] as { current: unknown }).current = { querySelector: () => there };
+    const press = () => {
+      call(b.tick(), "onPointerDown");
+      b.save();
+    };
+    press();
+    expect([b.stopped.mock.calls.length, b.saved.length]).toEqual([0, 0]);
+    // the field left, the next press is the tick's own; so is one with an hour typed
+    there = null;
+    press();
+    there = { value: "2110" };
+    press();
+    expect(b.stopped).toHaveBeenCalledTimes(2);
   });
 
   it("«con le quantità di qui» only where they differ, and it is a change", () => {

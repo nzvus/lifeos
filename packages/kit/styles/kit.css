@@ -8105,13 +8105,12 @@ body > .k-page {
   flex-direction: column;
   gap: var(--sp-1);
 }
-/* in a box, its rows stand edge to edge as the box's own; the box's margin beside them is the
-   block's too, so a finger that lands there does not slide the entry away */
+/* in a box, its rows stand edge to edge as the box's own */
 .k-box.bands .k-zones > .k-repeat {
-  margin-inline: calc(-1 * var(--gap));
-  padding: 0 var(--gap);
+  padding: 0;
 }
 .k-repeat > .k-skel {
+  border: 0;
   height: var(--touch-dense);
   border-radius: var(--r-control);
 }

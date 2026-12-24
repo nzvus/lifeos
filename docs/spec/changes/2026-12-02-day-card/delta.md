@@ -183,7 +183,9 @@
   deleted, no day turns, wherever the clock stands. A tap jumps there, as it lifts; one on the time
   types it. ← → on the ruler move the time, not the day. Its right end is the day's last five
   minutes, never its start again. What is typed and is no time leaves the field open, edged as any
-  refused field; left so, the old time is back and the toast says why (PAT-13). Today: built (kit
+  refused field; left so, the old time is back and the toast says why (PAT-13), and the key pressed to
+  leave it does nothing else (the lit tick stopped the repeat). A finger that lands beside the block
+  or the clock, level with it, is theirs too: a row slid away from the box's edge. Today: built (kit
   `ClockPicker`, `swipe-axis.ts` `OWN_FINGER`; test `finger.test.tsx`).
 - **PAT-13** (patterns.md) adds *(24 Dec)*: **what a tap outside shuts, shuts after that tap has had
   its click**: a step open that shut as the finger landed moved its row, and the click fell on

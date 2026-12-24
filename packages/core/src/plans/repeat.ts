@@ -386,6 +386,11 @@ async function itsBlock(db: Db, owner: Owner, id: string, e: EntryRow, clock: Da
   return { blockId, old: blockId ? await blockRow(db, owner, blockId) : null };
 }
 
+/** An entry that stood for a blocco is that one's from now on, so its key finds it again. */
+async function link(w: Writer, id: string, e: EntryRow, blockId: string) {
+  if (!e.blockId) await w.change(entries, eq(entries.id, id), { blockId });
+}
+
 const madeOne = (rows: readonly Change[]) =>
   rows.some((c) => c.table === "catalog_items" && !c.before.length);
 
@@ -433,8 +438,7 @@ export const repeatEntryVerb = defineVerb({
         await w.change(catalogItems, eq(catalogItems.id, its), { archivedAt: null });
       await writeWhen(w, its, p.when, addDays(today, 1));
       await moveRows(w, its, today, p.when, p.clock, p.at);
-      // it stood for that one: from now on it is its own
-      if (!e.blockId) await w.change(entries, eq(entries.id, p.id), { blockId: its });
+      await link(w, p.id, e, its);
       return said;
     }
     // stored before, and its blocco deleted since
@@ -455,7 +459,7 @@ export const repeatEntryVerb = defineVerb({
       addDays(e.day > today ? (e.day as IsoDate) : today, 1),
     );
     // an entry a ciclo's blocco wrote stays that one's: its day would write it again
-    if (!e.blockId) await w.change(entries, eq(entries.id, p.id), { blockId });
+    await link(w, p.id, e, blockId);
     return { ok: true, did: "made", blockId, name, before };
   },
 });
@@ -485,6 +489,7 @@ export const stopRepeatVerb = defineVerb({
     if (it?.done) return it.before;
     if (!it?.blockId || !it.old?.live) return false;
     await w.change(catalogItems, eq(catalogItems.id, it.blockId), { archivedAt: at });
+    await link(w, p.id, it.e, it.blockId);
     const rows = await w.db
       .select({ id: entries.id })
       .from(entries)

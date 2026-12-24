@@ -542,10 +542,14 @@ describe("«Ripeti» on an entry (PL-44)", () => {
       expect([await readBlocks(db, a), await rows(TOMORROW)]).toEqual(before);
     });
 
-    it("its tick stops that one", async () => {
+    it("its tick stops that one; started again, it is the same one", async () => {
       const { own } = await stands();
+      const [its] = await readBlocks(db, a);
       expect(await stop(own, TOMORROW)).toEqual([]);
       expect(await readBlocks(db, a)).toEqual([]);
+      expect(await readRepeat(db, a, own, clock)).toBeNull();
+      await repeat(own, at10, false, TOMORROW);
+      expect((await readBlocks(db, a)).map((b) => b.id)).toEqual([its!.id]);
     });
 
     it("a second of the same day, a weekday with no row, a type's blocco: a new one, as before", async () => {

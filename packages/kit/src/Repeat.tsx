@@ -8,7 +8,7 @@
  * and a tap stops it. It keeps its fingers (`OWN_FINGER`). It knows no entry: its place saves.
  */
 import { useEffect, useRef, useState } from "react";
-import { ClockPicker } from "./ClockPicker";
+import { ClockPicker, useHourKey } from "./ClockPicker";
 import { PartSun } from "./DayPart";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
@@ -118,6 +118,7 @@ export function Repeat({
     });
   // one place, one key: untouched it stops, a change or a new one is saved
   const stops = repeats && !amounts && same([days, at], [days0, at0]);
+  const tick = useHourKey(self, () => (stops ? onStop() : onSave(days, at, amounts)));
   return (
     <div
       ref={self}
@@ -187,7 +188,7 @@ export function Repeat({
           aria-pressed={stops}
           disabled={saving || days.length === 0}
           aria-label={stops ? W.stop : W.save}
-          onClick={() => (stops ? onStop() : onSave(days, at, amounts))}
+          {...tick}
         >
           <Glyph of={{ ui: "done" }} size="s" decorative />
         </button>

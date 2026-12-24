@@ -23,6 +23,16 @@ export const OWN_FINGER = {
   onPointerDown: (e: { stopPropagation: () => void }) => e.stopPropagation(),
 };
 
+/**
+ * Whether a finger landed level with such a piece of the row: beside it, in the box's margin or on
+ * its edge, it is the piece's too, or a drag that missed it by a pixel would delete the row.
+ */
+export const besideOwn = (row: Element, y: number) =>
+  [...row.querySelectorAll("[data-own-swipe]")].some((piece) => {
+    const { top, bottom } = piece.getBoundingClientRect();
+    return y >= top && y <= bottom;
+  });
+
 /** Where a slide of `dx`, `dy` leads, once it is clearly sideways and long enough. */
 export function slideTo(dx: number, dy: number): "prev" | "next" | null {
   if (lockAxis(dx, dy) !== "h" || Math.abs(dx) < DRAG) return null;

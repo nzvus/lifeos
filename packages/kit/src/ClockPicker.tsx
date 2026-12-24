@@ -8,7 +8,7 @@
  * ritardo»), and moves nothing under the clock; one that goes up or down scrolls the page and the
  * time stays; a tap jumps there. − and + at its ends move 15 minutes; a tap on the time types it:
  * one that is no time keeps the field open, edged as any refused field; left so, the old time is
- * back and the toast says why (PAT-13).
+ * back and the toast says why (PAT-13), and the key pressed to leave it does nothing else.
  * Under it three keys: save, no time, cancel — only save writes; with `onMove` its place saves and
  * no key is drawn. The look every box shares (`--vt`), ink, no hue (his 13 Dec
  * «perché l'hai fatto verde… prendere gli stili generali»).
@@ -20,6 +20,7 @@ import {
   type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
+  type RefObject,
 } from "react";
 import { Glyph } from "./Glyph";
 import { lockAxis, OWN_FINGER } from "./swipe-axis";
@@ -121,6 +122,25 @@ export function advisedRuns(
   return out;
 }
 
+/**
+ * A key that saves the hour of the clock in `box`: pressed with no hour in its field, that is what
+ * the press says (the field is left, the old hour back), never the old one saved or a repeat stopped.
+ */
+export function useHourKey(box: RefObject<Element | null>, act: () => void) {
+  const none = useRef(false);
+  return {
+    // before the field is left: the click finds it gone
+    onPointerDown: () => {
+      const field = box.current?.querySelector<HTMLInputElement>("input.k-clock-at");
+      none.current = !!field && typedClock(field.value) === null;
+    },
+    onClick: () => {
+      if (!none.current) act();
+      none.current = false;
+    },
+  };
+}
+
 /** Pixels sideways before the time follows: a tap's wobble stays a tap. */
 const MOVES = 4;
 
@@ -178,6 +198,7 @@ export function ClockPicker({
     if (reveal) self.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
   }, [reveal]);
 
+  const saves = useHourKey(self, () => "onSave" in told && told.onSave(show(v)));
   const at = (((v / 60 - day.from + 24) % 24) / 24) * 100;
   const setV = (x: number) => {
     setTime(x);
@@ -211,9 +232,13 @@ export function ClockPicker({
     setTyping(false);
     setRefused(false);
   };
-  const typed = (t: string, left: boolean) => {
-    const x = typedClock(t);
-    if (x === null && !left) return setRefused(true);
+  const typed = (field: HTMLInputElement, left: boolean) => {
+    const x = typedClock(field.value);
+    if (x === null && !left) {
+      // the next digits take its place
+      field.select();
+      return setRefused(true);
+    }
     if (x === null) say(WORDS.form.time);
     else setV(x);
     shut();
@@ -326,9 +351,10 @@ export function ClockPicker({
               onFocus={(e) => e.currentTarget.select()}
               aria-invalid={refused || undefined}
               onChange={() => setRefused(false)}
-              onBlur={(e) => typed(e.currentTarget.value, true)}
+              onClick={(e) => refused && e.currentTarget.select()}
+              onBlur={(e) => typed(e.currentTarget, true)}
               onKeyDown={(e) => {
-                if (e.key === "Enter") typed(e.currentTarget.value, false);
+                if (e.key === "Enter") typed(e.currentTarget, false);
                 if (e.key === "Escape") shut();
               }}
             />
@@ -363,7 +389,7 @@ export function ClockPicker({
             className="k-btn act icon k-clock-save"
             aria-label={words.save}
             title={words.save}
-            onClick={() => told.onSave(show(v))}
+            {...saves}
           >
             <Glyph of={{ ui: "done" }} decorative />
           </button>
