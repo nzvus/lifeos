@@ -36,6 +36,7 @@ import {
 } from "./kin-actions";
 import { mealPreps } from "./meal-preps";
 import { logNow, revertChange } from "@/app/(app)/oggi/[[...day]]/actions";
+import { newExercise } from "./exercise-actions";
 import { exerciseView } from "./exercise-view";
 import { foodView } from "./food-view";
 import { routineView } from "./routine-view";
@@ -61,7 +62,12 @@ export const VERB_SERVER = {
     way: wayAdd,
   },
   log: { now: logNow, revert: revertChange },
-  make: { cibo: newFood, foodFromCode: newFoodFromCode, pasto: newMeal },
+  make: {
+    cibo: newFood,
+    foodFromCode: newFoodFromCode,
+    pasto: newMeal,
+    esercizio: newExercise,
+  },
   brand: {
     add: addBrand,
     addPack,
