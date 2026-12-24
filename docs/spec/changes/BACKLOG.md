@@ -14,6 +14,12 @@ file when «Needs you» passes 30 (Q-307 (a)).
 
 ## Needs you
 
+- **Q-680 One app: the road** *(24 Dec; change 2026-12-24-one-app; the page `from-lifeos/one-app/2-plan.html`)* Version one is closed first, then the pages are written new from one set of pieces. (a) in this app, page by page *(Claude's pick)* · (b) a new app beside this one. **Rests on:** the change's §3; `~/Projects/LIFEOS/review/2026-12-24/one-app/readers/back.md` (32,300 lines to redo in b; 24 old pages to take away in a). Changes Q-524 (a): what the user sets to repeat is on the day by itself.
+  **Answer:** `a` or `b`
+- **Q-681 One app: the seven things that close version one** *(24 Dec; same change, §5)* (a) these seven, then a week of use with only defects mended *(Claude's pick)* · (b) one out, one in: the user names both. **Rests on:** `history.md`: seven of ten tries were overtaken by a wider plan.
+  **Answer:** `a` or `b`
+- **Q-682 One app: which drawing stays where there are two** *(24 Dec; same change, §4; the three pairs on the page are real screens, made-up data)* (a) Oggi's, all three *(Claude's pick)* · (b) the user names the pairs to turn. **Rests on:** `facts-map.tsv`; `readers/facts.md` there: 32 of 119 facts drawn two ways.
+  **Answer:** `a` or `b`
 
 ## Ready, in order
 
@@ -318,6 +324,8 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
   **Waits on:** the desktop (awake from 09:00 and 21:00).
 
 ## Decided by Claude
+
+- **24 Dec, the lead of the one-app study (documents only), undone by `git revert`:** (1) ten tries counted, not every wish: a try is a plan for the whole app that began. (2) The quick planning's block stays in the one app: one word and no new table; undo: slice 4 of the change. (3) The app with no network comes after slice 4, #650 before: else the timeline is written twice; undo: the line in the change's §5. (4) Three pairs of real screens shown, not a picture for every piece: only where the same fact has two drawings that can be photographed.
 
 - **23 Dec, night, the sixteenth lead (#674, #676, W-265), each undone as said:** (1) a sleep of the band that never ended is not written; undo: `unslept` out of `band/read.ts`. (2) Up to 14 band rows a day and 2 more for each other sleep (fleet’s master); undo: one sleep a day. (3) The seam and the switch for two looks are not live: with one drawing they add up to 6 KB of JS a page for nothing; whole on the local branch `look8`; undo: merge its commits. (4) Look 8’s drawings are kept, not pushed: the push guard refuses them (357 duplicated lines against 228); six local branches and `LIFEOS/review/2026-12-23/face/look8-parked-23-dec.bundle` on x1yoga. (5) The hooks moved out of the drawings for look 8 are not brought to main: never compared pixel by pixel. (6) The gym’s «Finire?» stays as it was, as the piece `ScreenAsk`; undo: `Sheet` in `FinishSheet.tsx`. (7) A heavy run takes half the cores (on `look8`, not yet in main).
 
