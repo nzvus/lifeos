@@ -1,6 +1,6 @@
 // W-201: the screens that make a confezione name it by its weight, never «confezione» — the real
 // actions on real tables, Open Food Facts answered by the test.
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNotNull, isNull } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Db } from "@lifeos/core/db/db";
 import * as s from "@lifeos/core/db/schema";
@@ -8,12 +8,14 @@ import { createTestDb, createTestUser } from "@lifeos/core/db/test-db";
 import { readFoodByBarcode } from "@lifeos/core/food/edit";
 import type { OffPrefill } from "@lifeos/core/food/off";
 import { ownerFromVerifiedSession, type Owner } from "@lifeos/core/identity/owner";
+import { act } from "@lifeos/core/verbs";
 import { ownerTables } from "@lifeos/core/verbs/property";
 import { revertToken } from "@/app/_server/undo";
 import { food as W } from "@/i18n/food";
 import {
   addBrandFromCode,
   addPack,
+  estimateSet,
   newFoodFromCode,
   offerFromCode,
   saveFood,
@@ -133,6 +135,43 @@ describe("a confezione made on a screen (W-201, FD-03)", () => {
       await named("food", "Brodo finto"),
     );
     expect(await packs()).toEqual(["400 g"]);
+  });
+
+  it("a value read by a code says so; typed over, it is the user's (MOD-12)", async () => {
+    const values = async (id: string) =>
+      Object.fromEntries(
+        (
+          await db
+            .select()
+            .from(s.catalogValues)
+            .where(and(eq(s.catalogValues.itemId, id), isNotNull(s.catalogValues.num)))
+        ).map((v) => [v.field, [Number(v.num), v.source, Number(v.confidence)]]),
+      );
+    const by = (code: string) => (n: number) => [n, "Open Food Facts " + code, 0.8];
+    off({ description: "Letta", extras: { ca: "120" } });
+    expect(await addBrandFromCode(soup, "4006381333931", ["salt"])).toMatchObject({
+      ok: true,
+    });
+    const label = { kcal: 50, protein: 2, carbs: 8, sugars: 3, fat: 1, fibre: 1 };
+    const all = { ...label, saturatedFat: 0.2 };
+    const read = (code: string, of: Record<string, number>) =>
+      Object.fromEntries(Object.entries(of).map(([f, n]) => [f, by(code)(n)]));
+    expect(await values((await named("product", "Letta"))!)).toEqual(
+      read("4006381333931", all),
+    );
+    off({ name: "Crema letta", extras: { ca: "120" } });
+    await newFoodFromCode("5901234123457");
+    const cream = (await named("food", "Crema letta"))!;
+    const was = read("5901234123457", { ...all, salt: 0.7, ca: 120 });
+    expect(await values(cream)).toEqual(was);
+    const edit = await act(db, a, "edit", "food", cream, { values: { kcal: 60 } });
+    expect(edit.ok).toBe(true);
+    await estimateSet(cream, "ca", 90);
+    expect(await values(cream)).toEqual({
+      ...was,
+      kcal: [60, "typed", 1],
+      ca: [90, "typed", 1],
+    });
   });
 
   it("the forms ask the size of a code, and write nothing until it is typed", async () => {
