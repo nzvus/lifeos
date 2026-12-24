@@ -32,6 +32,7 @@ import {
   type OwnFactors,
   type Start,
 } from "./states";
+import { STIMA_GRAMS, stimaFood, stimaKey } from "./stima";
 import { levelOf } from "../kinds/traits";
 
 /** The values a meal line keeps: the nutrients parity compares, and NOVA. */
@@ -413,11 +414,13 @@ export type RecipeChoice = {
     stati?: string[];
     /** The marca it stores, no longer offered: shown as its plain food (W-252), a line of its own. */
     gone?: string;
+    /** A stima it holds (W-56, MOD-23): its totals as a cibo of 100 g, no cibo of his behind it. */
+    stima?: FoodChoice;
   }[];
   uses: number;
   /** Its life in his log — uses ever, the newest's day, the day it was made (MOD-20). */
   life?: Life;
-  /** A saved estimate's typed totals (it has no parts); absent for a recipe of foods. */
+  /** A saved estimate's typed totals, its price and micros too (`STIMA_FIELDS`); absent for a recipe of foods. */
   estimate?: Record<string, string>;
   /** Its parents stored as its lines, each × k (MOD-23, ADR-0065); its parts are expanded. */
   parents?: { id: string; k: number }[];
@@ -462,8 +465,17 @@ export function recipeChoices(
   /** Each recipe's life, when the reader counted it (MOD-20 «disusato»). */
   lives: ReadonlyMap<string, Life> = new Map(),
   empty = false,
+  /** The names of the stime a pasto may hold, by id. */
+  names: ReadonlyMap<string, string> = new Map(recipes.map((r) => [r.id, r.name])),
 ): RecipeChoice[] {
   const known = new Set(foods.map((f) => f.key));
+  // the stime some pasto holds, archived ones too (MOD-23)
+  const stime = new Map(
+    [...estimates].map(([id, totals]) => {
+      const key = stimaKey(id);
+      return [id, stimaFood({ key, name: names.get(id) ?? "" }, totals)] as const;
+    }),
+  );
   return recipes
     .map((r) => ({
       key: "recipe:" + r.id,
@@ -472,7 +484,12 @@ export function recipeChoices(
       parts: parts
         .filter((p) => p.itemId === r.id && p.quantity !== null)
         .sort((a, b) => a.position - b.position)
-        .flatMap((p) => {
+        .flatMap((p): RecipeChoice["parts"] => {
+          const stima = stime.get(p.partItemId);
+          if (stima) {
+            const grams = String(+(Number(p.quantity) * STIMA_GRAMS).toFixed(2));
+            return [{ key: stima.key, quantity: grams, stima }];
+          }
           const product = p.defaults["preferredProduct"];
           const withProduct =
             typeof product === "string" ? p.partItemId + ":" + product : null;
@@ -539,12 +556,13 @@ export function prepsFood(
  * Elenco read after them»): with a preset, per 100 g as eaten after its preps — the share inside,
  * so no part edibile left to apply, each prep a number as on a day's line (`lineEstimates` then
  * reads its micros after them); else its choice as it is. A preset the chain no longer allows is
- * left out, as when the meal is logged.
+ * left out, as when the meal is logged. A stima it holds is its own choice (W-56).
  */
 export function eatenLine(
-  p: Pick<RecipeChoice["parts"][number], "key" | "stati">,
+  p: Pick<RecipeChoice["parts"][number], "key" | "stati" | "stima">,
   by: ReadonlyMap<string, FoodChoice>,
 ): FoodChoice | undefined {
+  if (p.stima) return p.stima;
   const c = by.get(p.key);
   if (!p.stati || !c) return c;
   const eaten = eatenWith(
@@ -561,16 +579,21 @@ export function eatenLine(
 /**
  * A meal's lines and their choices by key, each as eaten (`eatenLine`), for what reads lines by
  * their key. Two lines of one food, one on a gone marca, share its key (W-252): when their presets
- * differ, the later one gets a key of its own, so each counts after its own (W-260). Totals = parts.
+ * differ, the later one gets a key of its own, so each counts after its own (W-260). A stima it
+ * holds is among them (W-56). Totals = parts.
  */
 export function presetChoices(
   parts: RecipeChoice["parts"],
   by: ReadonlyMap<string, FoodChoice>,
 ): { parts: RecipeChoice["parts"]; by: ReadonlyMap<string, FoodChoice> } {
-  if (!parts.some((p) => p.stati)) return { parts, by };
+  if (!parts.some((p) => p.stati || p.stima)) return { parts, by };
   const out = new Map(by);
   const first = new Map<string, string>();
   const lines = parts.map((p) => {
+    if (p.stima) {
+      out.set(p.key, p.stima);
+      return p;
+    }
     const pick = (p.stati ?? []).join("+");
     const had = first.get(p.key) ?? pick;
     first.set(p.key, had);

@@ -7,6 +7,7 @@
  */
 import { F, type BoxEntry } from "@lifeos/kit";
 import type { DayItem } from "@lifeos/core/day";
+import { typedEstimate } from "@lifeos/core/food/meal";
 import { lineTotals } from "@lifeos/core/food/totals";
 import { ACTIVITY, MEAL_ROLE_WORDS, NAMES } from "./words";
 import { MODE_WORDS } from "@/features/movement-words";
@@ -33,6 +34,8 @@ const label = (i: DayItem) =>
 /** What a meal is made of, in words: its saved meal's name, its label, else its foods. */
 function mealContents(i: DayItem): string {
   return (
+    // a stima's own name, typed on the voce, before the saved one it came from (W-56)
+    typedEstimate(i.values, i.lines)?.name ||
     i.item?.name ||
     label(i) ||
     i.lines

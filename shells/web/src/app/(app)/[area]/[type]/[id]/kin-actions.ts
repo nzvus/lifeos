@@ -9,6 +9,7 @@ import { getDb } from "@/app/_server/runtime";
 import { withUndo } from "@/app/_server/undo";
 import { addParent, setParentK } from "@lifeos/core/food/kin";
 import {
+  createEstimateRecipe,
   createRecipe,
   recipeName,
   recipeNameTaken,
@@ -158,13 +159,18 @@ export async function mealFoodPreps(
  */
 export async function newMeal(
   name: string,
-  firstKey: string,
+  firstKey: string | null,
 ): Promise<{ made: string } | { refused: string }> {
   const n = recipeName(name);
   if (!n.ok) return { refused: RECIPE_WORDS[n.error] };
   const db = await getDb();
   const owner = await requireOwner();
   if (await recipeNameTaken(db, owner, n.name)) return { refused: RECIPE_WORDS.taken };
+  if (firstKey === null) {
+    await createEstimateRecipe(db, owner, n.name, {});
+    revalidatePath("/", "layout");
+    return { made: n.name };
+  }
   // the food picked is checked before the meal is made: never an empty one left behind
   const { clock } = await ownerClock();
   const foods = await readFoodChoices(db, owner, logicalDay(new Date(), clock));

@@ -8,7 +8,12 @@
  * `variantsToKin` can turn an old one into a child (the script, an old export loaded). Pure.
  */
 
-export type FamilyItem = { id: string; catalog: string; parentId: string | null };
+export type FamilyItem = {
+  id: string;
+  catalog: string;
+  parentId: string | null;
+  name?: string;
+};
 
 /** How deep variants may go (ADR-0060 tripwire: past three, rethink). */
 export const MAX_VARIANT_DEPTH = 3;
@@ -84,7 +89,8 @@ export const lineKey = (p: Part) =>
  * A meal's foods with its parent lines expanded (MOD-23, ADR-0065): a line whose item is another
  * meal counts as that meal's foods × the line's quantity, at any depth up to three; a line in a
  * loop or deeper is left out. Equal foods (same unit and product) are summed, in first-seen order.
- * `partsOf` gives a meal's own parts, null for an item that is not a meal. Pure.
+ * `partsOf` gives a meal's own parts, null for an item that is not a meal of foods: a food, or a
+ * stima, a line of its own × k (W-56). Pure.
  */
 export function expandParts(
   id: string,

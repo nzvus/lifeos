@@ -46,6 +46,7 @@ import { lineEstimates, macroKinds } from "@lifeos/core/food/kinds";
 import { dayMicros } from "@lifeos/core/food/micros";
 import { lineTotals } from "@lifeos/core/food/totals";
 import { compoundItems } from "./compound-items";
+import { floors, isStima } from "./floors";
 import { mealCompounds } from "@lifeos/core/food/compounds";
 import { isEaten } from "@lifeos/core/kinds";
 import { foodScore } from "./score";
@@ -166,7 +167,10 @@ export function presentDay(
       ...(estimates.size > 0
         ? {
             micros: withOthers(
-              microsOf(eatenMicros, microTargets, undefined, false, plannedMicros),
+              floors(
+                microsOf(eatenMicros, microTargets, undefined, false, plannedMicros),
+                meals,
+              ),
               meals,
               estimates,
             ),
@@ -435,8 +439,10 @@ function mealMicros(
   estimates: ReadonlyMap<string, Record<string, string>>,
   targets: readonly MicroTarget[] | null,
 ): NutrientsData["micros"] | undefined {
-  if (estimates.size === 0) return undefined;
-  const m = microsOf(dayMicros([food(meal, estimates)]), targets);
+  // a stima's are typed here: every one, «—» while unknown, as a food's own box (W-56, W-171)
+  const stima = isStima(meal);
+  if (estimates.size === 0 && !stima) return undefined;
+  const m = microsOf(dayMicros([food(meal, estimates)]), targets, undefined, stima);
   if (m.groups.length === 0) return undefined;
   const lacks = (k: string | undefined) =>
     !!k && meal.lines.some((l) => lineEstimates(l, estimates)?.[k] === undefined);
@@ -445,14 +451,18 @@ function mealMicros(
     summary: m.summary,
     groups: m.groups.map((g) => ({
       name: g.name,
-      items: g.items.map(({ key, name, v, t, unit }) => ({
+      items: g.items.map(({ key, name, v, t, unit, unknown }) => ({
         ...(key ? { key } : {}),
         name,
         v,
         t,
         unit,
         // a line whose food does not carry it (an estimate carries none): a floor (Q-283 (a))
-        ...(lacks(key ?? MICRO_KEY.get(name)) ? { atLeast: true } : {}),
+        ...(unknown
+          ? { unknown }
+          : !stima && lacks(key ?? MICRO_KEY.get(name))
+            ? { atLeast: true }
+            : {}),
       })),
     })),
   };
@@ -499,7 +509,10 @@ export function mealL0(
     servingsOf(meal),
   );
   const foods = mealFoods(meal, estimates, targets, microTargets);
-  const known = estimates.size > 0;
+  const stima = isStima(meal);
+  const known = estimates.size > 0 || stima;
+  // a stima's sugars are the label's until its free ones are typed
+  const free = known && !(stima && meal.lines[0]!.values["carbs_free"] === undefined);
   const micros = mealMicros(meal, estimates, microTargets);
   // Its limits, against the day's targets (his 20 Nov «dovrebbero portarli»); its macros judged
   // against the day's ranges scaled to its energy (§146, `share`).
@@ -509,8 +522,11 @@ export function mealL0(
     const others = part ? part.got[f] - v(f) : 0;
     return others > 0.5 ? { others } : {};
   };
-  const limits = mealLimits(v, known ? (kinds.carbs["free"] ?? 0) : null, targets).map(
-    (l) => ({ ...l, ...unknown(LIMIT_FIELD[l.key]) }),
+  const limits = mealLimits(v, free ? (kinds.carbs["free"] ?? 0) : null, targets).map(
+    (l) => ({
+      ...l,
+      ...unknown(stima && l.name ? "carbs_free" : LIMIT_FIELD[l.key]),
+    }),
   );
   const NOTE = {
     protein: () => leucineNote(kinds.protein),

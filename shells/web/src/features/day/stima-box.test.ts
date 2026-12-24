@@ -1,0 +1,70 @@
+import { describe, expect, it } from "vitest";
+import type { Details } from "./details";
+import { stimaBox } from "./stima-box";
+
+// W-56: «vorrei renderle più precise con la possibilità di poter modificare più cose»
+
+const entry = (servings = 1, cents?: number, lines = 1) => ({
+  details: {
+    lines: Array.from({ length: lines }, () => ({
+      label: "Panino",
+      value: "stima",
+      ...(cents === undefined ? {} : { cents }),
+      edit: { id: "l", servings, stima: true },
+    })),
+  } as unknown as Details,
+  l0: {
+    macros: [],
+    micros: {
+      summary: "",
+      groups: [
+        {
+          name: "Vitamine",
+          items: [{ key: "vitC", name: "C", v: 0, t: 80, unit: "mg" }],
+        },
+      ],
+    },
+  },
+});
+const box = (e: ReturnType<typeof entry>) => {
+  const said: unknown[][] = [];
+  const save = (...a: unknown[]) => (said.push(a), Promise.resolve(null));
+  return { said, b: stimaBox(e, save, save)! };
+};
+
+describe("a stima typed in its box on the day (W-56)", () => {
+  it("its name, a measure, a limit, a micro, a kind: each its line's own field", async () => {
+    const { said, b } = box(entry());
+    await b.onRename!("Panino al bar");
+    for (const k of ["fiber", "saturatedFat", "micro:vitC", "kind:carbs:free"])
+      await b.save!(k, 3);
+    expect(said).toEqual([
+      ["stima:name", "Nome del pasto", "Panino al bar"],
+      ["stima:fibre", "Fibre", 3],
+      ["stima:saturatedFat", "Saturi", 3],
+      ["stima:vitC", "C", 3],
+      ["stima:carbs_free", "Zuccheri liberi", 3],
+    ]);
+  });
+  it("sodium is the salt's: refused, nothing saved (Q-550 (a))", async () => {
+    const { said, b } = box(entry());
+    expect(await b.save!("micro:na", 3)).toMatch(/sale/);
+    expect(said).toEqual([]);
+  });
+  it("its price in euro, «—» with none (FD-06)", async () => {
+    expect(box(entry()).b.price!.v).toBe("—");
+    const { said, b } = box(entry(1, 850));
+    expect(b.price!.v.replace("\u00a0", " ")).toBe("8,50 €");
+    await b.price!.edit.save(9);
+    expect(said).toEqual([["stima:cents", "Costo", 900]]);
+  });
+  it("with 2 porzioni, what is typed is the two's: the line holds one", async () => {
+    const { said, b } = box(entry(2, 1700));
+    await b.save!("kcal", 1000);
+    await b.price!.edit.save(10);
+    expect(said.map((x) => x[2])).toEqual([500, 500]);
+  });
+  it("a pasto of cibi and a stima is not one", () => {
+    expect(stimaBox(entry(1, 0, 2))).toBeUndefined();
+  });
+});

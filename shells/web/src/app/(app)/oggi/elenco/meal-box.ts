@@ -25,11 +25,13 @@ import {
   mealTotals,
 } from "@/features/food/composer";
 import { lineEstimates } from "@lifeos/core/food/kinds";
+import { STIMA_GRAMS, stimaFood } from "@lifeos/core/food/stima";
 import { meanPortion, waysMean } from "@lifeos/core/food/ways";
 import { linesScore, linesUnscored } from "@/features/food/lines-score";
 import { MOMENT_USES, type Moment } from "@lifeos/core/food/moment";
 import { MOMENT_WORDS } from "@/i18n/judgements";
 import { whyOf } from "@/i18n/judgements";
+import { originWord } from "@/i18n/food";
 import { LIMIT_FIELD, mealLimits, microsOf } from "@/features/day/nutrients";
 import { dayMicros } from "@lifeos/core/food/micros";
 import type { LibraryRow } from "@/features/library/library";
@@ -44,6 +46,8 @@ export type MealRefs = {
   /** «Valore per euro»'s full value: the 80th percentile of his priced foods (his Q-55 (a)). */
   valueRef?: number | undefined;
   weights?: WeightBook;
+  /** Where each kind and micro of a food, or of a saved stima, comes from (his §224). */
+  sources?: ReadonlyMap<string, Record<string, string>>;
   /** Each saved meal's uses before a session (`readPreSessionUses`, FD-51). */
   preSession?: ReadonlyMap<string, number>;
 };
@@ -122,11 +126,7 @@ export function mealBox(
     return f ? [{ line: l, food: f }] : [];
   });
   const data = recipe.estimate
-    ? boxNutrients(
-        Object.fromEntries(
-          Object.entries(recipe.estimate).map(([f, v]) => [f, Number(v)]),
-        ),
-      )
+    ? stimaData(recipe, recipe.estimate, refs)
     : linesData(lines, by, refs);
   const judged = used.map((u) => {
     // a line naming its pack is priced by it, for «valore» as for the cost (Q-53, Q-55)
@@ -234,6 +234,33 @@ export function estimatesOf(
   );
 }
 
+/**
+ * A saved stima's box: a cibo's (rings, limits, every micro, each one's origin; W-56), the numbers
+ * the whole stima's; one not typed is «—», to be typed (FD-06).
+ */
+function stimaData(
+  stima: Pick<RecipeChoice, "key" | "name" | "recipeId">,
+  totals: Record<string, string>,
+  refs: MealRefs,
+): NutrientsData {
+  const from = Object.entries(refs.sources?.get(stima.recipeId) ?? {});
+  const data = linesData(
+    [{ key: stima.key, quantity: String(STIMA_GRAMS) }],
+    new Map([[stima.key, stimaFood(stima, totals)]]),
+    refs,
+    Object.fromEntries(from.map(([f, s]) => [f, originWord(s)])),
+    true,
+  );
+  return {
+    ...data,
+    // its own kcal, never what its macros make (W-246)
+    ...(totals["kcal"] === undefined ? {} : { kcal: { v: Number(totals["kcal"]) } }),
+    macros: data.macros.map((m) =>
+      totals[CATALOG_MACRO[m.key] ?? m.key] === undefined ? { ...m, unknown: true } : m,
+    ),
+  };
+}
+
 /** The kit's macro keys → the catalog's («fiber» is «fibre» there). */
 const CATALOG_MACRO: Record<string, string> = { fiber: "fibre" };
 
@@ -260,6 +287,15 @@ export function linesData(
   // a pasto with no food left: nothing is known of it, so each number is «—», never 0 (FD-06, W-244)
   const none = used.length === 0;
   if (none) base.macros = base.macros.map((m) => ({ ...m, unknown: true }));
+  // a stima held says less than a cibo: a sum it has no number for is a floor, «≥» (FD-06, W-56)
+  const floor = (f: string) =>
+    used.some((u) => u.line.stima && u.food.per100[f] === undefined)
+      ? { atLeast: true }
+      : {};
+  base.macros = base.macros.map((m) => ({
+    ...m,
+    ...floor(CATALOG_MACRO[m.key] ?? m.key),
+  }));
   return {
     ...base,
     ...(origins
@@ -277,7 +313,10 @@ export function linesData(
       : {}),
     // its limits against the day's, for the «limiti» side of «Micro» (his §183, FD-33)
     ...(() => {
-      const known = used.some((u) => u.food.estimates);
+      // a stima's sugars are the label's until its free ones are typed
+      const known = used.some((u) =>
+        u.food.foodId ? u.food.estimates : u.food.per100["carbs_free"] !== undefined,
+      );
       const limits = mealLimits(
         (f) => totals[f] ?? 0,
         known ? (kinds.carbs["free"] ?? 0) : null,
@@ -286,30 +325,45 @@ export function linesData(
         // a food's own box: a limit it does not store is «—», typed in place, never a 0 (W-171)
         (eaten || none) && !l.name && totals[LIMIT_FIELD[l.key]] === undefined
           ? { ...l, unknown: true }
-          : l,
+          : { ...l, ...floor(l.name ? "carbs_free" : LIMIT_FIELD[l.key]) },
       );
       return limits.length ? { limits } : {};
     })(),
     // its vitamins and minerals, for the «Micro» cell (his §174), against the day's need
-    micros: microsOf(
-      dayMicros([
-        {
-          servings: null,
-          lines: used.map((u) => ({
-            quantity: u.line.quantity,
-            values: weighed(u.food),
-            ...(estimatesOf(u.food, refs, eaten)
-              ? { estimates: estimatesOf(u.food, refs, eaten)! }
-              : {}),
-          })),
-        },
-      ]),
-      refs.micros,
-      origins,
-      eaten || none,
+    micros: withFloor(
+      microsOf(
+        dayMicros([
+          {
+            servings: null,
+            lines: used.map((u) => ({
+              quantity: u.line.quantity,
+              values: weighed(u.food),
+              ...(estimatesOf(u.food, refs, eaten)
+                ? { estimates: estimatesOf(u.food, refs, eaten)! }
+                : {}),
+            })),
+          },
+        ]),
+        refs.micros,
+        origins,
+        eaten || none,
+      ),
+      (m) => floor(m === "na" ? "salt" : m),
     ),
   };
 }
+
+/** Each micro some line has no number for, said as a floor. */
+const withFloor = (
+  m: NonNullable<NutrientsData["micros"]>,
+  floor: (field: string) => { atLeast?: boolean },
+): typeof m => ({
+  ...m,
+  groups: m.groups.map((g) => ({
+    ...g,
+    items: g.items.map((x) => (x.key ? { ...x, ...floor(x.key) } : x)),
+  })),
+});
 
 /** Each criterion of a food score with what «Come valutiamo» says of it, for its tile when picked
  *  (his §195) — a meal's and a food's alike (his §241 (h)). */

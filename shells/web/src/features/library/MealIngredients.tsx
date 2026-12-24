@@ -88,6 +88,7 @@ export function LibraryMealBox({
   groups,
   server,
   table,
+  usedIn,
   onOpenChange,
   ...box
 }: Omit<ComponentProps<typeof MealBox>, "ingredients"> & {
@@ -98,6 +99,8 @@ export function LibraryMealBox({
   onOpenChange?: (open: boolean) => void;
   /** Its «Ingredienti» band, given its preps; none: no two halves. */
   table?: Omit<ComponentProps<typeof MealIngredients>, "stati" | "id" | "ingredients">;
+  /** A stima has no ingredienti: its second half is «Usato in», as a food's (W-56). */
+  usedIn?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const onOpened = useCallback(
@@ -137,7 +140,9 @@ export function LibraryMealBox({
               />
             ),
           }
-        : {})}
+        : usedIn
+          ? { ingredients: usedIn }
+          : {})}
     />
   );
 }
