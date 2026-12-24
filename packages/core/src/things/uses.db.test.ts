@@ -1,8 +1,10 @@
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
+import { kindKey, lastNumbers } from "./things";
 import { readUses } from "./uses";
 
 const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };
@@ -87,5 +89,45 @@ describe("when each thing was logged (PAT-42, PAT-109)", () => {
       { key: "kind:steps", day: "2026-11-29", minute: 20 * 60 },
     ]);
     expect(await readUses(db, b, "2026-11-28", "2026-11-30", clock)).toEqual([]);
+  });
+
+  it("two glasses in one minute: the first made is the row's number, however the rows lie (W-257)", async () => {
+    const at = (h: string) => new Date("2026-11-30T" + h + "Z");
+    const glasses = [
+      { start: at("10:00:00"), made: at("10:00:05"), ml: "330" },
+      { start: at("18:20:00"), made: at("18:20:10"), ml: "250" },
+      { start: at("18:20:00"), made: at("18:20:20"), ml: "500" },
+      { start: at("18:20:00"), made: at("18:20:30"), ml: "750" },
+    ];
+    // every order of the four on the disk
+    const orders = (xs: typeof glasses): (typeof glasses)[] =>
+      xs.length < 2
+        ? [xs]
+        : xs.flatMap((x, i) =>
+            orders(xs.filter((_, k) => k !== i)).map((r) => [x, ...r]),
+          );
+    const said: (number | undefined)[] = [];
+    for (const rows of orders(glasses)) {
+      await db.delete(s.entries).where(eq(s.entries.userId, b.id));
+      for (const g of rows) {
+        const [e] = await db
+          .insert(s.entries)
+          .values({
+            userId: b.id,
+            kind: "water",
+            day: "2026-11-30",
+            status: "done",
+            startAt: g.start,
+            createdAt: g.made,
+          })
+          .returning({ id: s.entries.id });
+        await db
+          .insert(s.entryValues)
+          .values({ userId: b.id, entryId: e!.id, field: "ml", num: g.ml });
+      }
+      const uses = await readUses(db, b, "2026-11-28", "2026-11-30", clock);
+      said.push(lastNumbers(uses).get(kindKey("water")));
+    }
+    expect(said).toEqual(Array(24).fill(250));
   });
 });

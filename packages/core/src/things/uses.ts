@@ -11,6 +11,7 @@
  */
 import {
   and,
+  asc,
   eq,
   gte,
   inArray,
@@ -94,7 +95,10 @@ export async function readUses(
         gte(entries.day, from),
         lte(entries.day, to),
       ),
-    );
+    )
+    // two of a kind in one minute: the first made comes first, and `lastNumbers` keeps it, however
+    // the rows lie on the disk; the id only settles rows made in one go (W-257)
+    .orderBy(asc(entries.createdAt), asc(entries.id));
   const ofLines = entryRows.filter(
     (v) => !v.itemId && kinds.has(v.kind) && hasLines(kinds.get(v.kind)),
   );
