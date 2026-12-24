@@ -9,9 +9,9 @@ import {
   NAME,
   TONES,
   heatLevel,
-  pct,
   type NutrientsData,
 } from "./nutrient-rows";
+import { pct } from "./numbers";
 
 /**
  * The kcal as a sixth cell among the macros' (his §178: «aggiungendo le calorie… dovrebbe
