@@ -5,7 +5,7 @@ export const band = {
   pickAria: "Scegli il file della smartband",
   last: "Ultimo giorno letto dalla smartband",
   day: "Giorno",
-  unsaved: "letto, non salvato",
+  unsaved: "non salvato",
   saved: (n: number) => (n === 1 ? "1 giorno salvato" : n + " giorni salvati"),
   upTo: "Salvato fino a",
   /** Who does not answer, and the one thing to do; the switches by Gadgetbridge's own names. */

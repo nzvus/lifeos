@@ -5,7 +5,7 @@
  * Impostazioni (`BandBox`). With the file read there is nothing here: the day's rows speak.
  */
 import { useSyncExternalStore } from "react";
-import { ActionRow, Group, InfoTile } from "@lifeos/kit";
+import { ActionRow, InfoTile } from "@lifeos/kit";
 import type { BandHand } from "@lifeos/app/device/band";
 import { band as W } from "@/i18n/band";
 import { choose, hear, shownNow, type BandUser, type Shown } from "./here";
@@ -53,9 +53,6 @@ export function BandAsk({ hand, ...user }: BandUser & { hand: BandHand }) {
   const now = useSyncExternalStore(hear, shownNow, () => null);
   const trouble = saidInDay(now, user.owner);
   if (!trouble) return null;
-  return (
-    <Group flow="tiles">
-      <PickFile hand={hand} user={user} trouble={trouble} title={W.title} />
-    </Group>
-  );
+  // the section's own rows, no box's group: there the key ended 4 px short of the tile (VIS-63)
+  return <PickFile hand={hand} user={user} trouble={trouble} title={W.title} />;
 }
