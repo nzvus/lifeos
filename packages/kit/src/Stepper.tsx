@@ -8,7 +8,7 @@ import { WORDS } from "./words";
  * markup of `Field`'s stepper, shared with «Ogni quanto» (Recurrence). Controlled: the caller
  * holds the value.
  */
-export type StepperProps = {
+type StepperProps = {
   id: string;
   name: string;
   label: string;

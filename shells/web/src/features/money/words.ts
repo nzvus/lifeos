@@ -2,7 +2,7 @@
  * features/money/words.ts — v1's money categories (named in English in the
  * data) in Italian; a category of the person's own keeps its name.
  */
-export const CATEGORY_WORDS: Record<string, string> = {
+const CATEGORY_WORDS: Record<string, string> = {
   "Other income": "Altre entrate",
   Groceries: "Spesa alimentare",
   "Gifts received": "Regali ricevuti",

@@ -25,7 +25,7 @@ import { useLevel } from "./levels";
 import { cssShare } from "./numbers";
 
 type Tone = "good" | "warn" | "bad";
-export type ProgressPanel =
+type ProgressPanel =
   | {
       p: "ground";
       smooth: number[];

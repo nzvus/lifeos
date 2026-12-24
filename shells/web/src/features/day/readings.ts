@@ -18,7 +18,7 @@ type Entry = {
 };
 
 /** The day's done entries of a running total (the registry's `running` field, MOD-02): its readings. */
-export const readingsOf = (items: readonly Entry[]): Reading[] =>
+const readingsOf = (items: readonly Entry[]): Reading[] =>
   items.flatMap((i) => {
     const f = i.kind.fields.find((x) => x.running);
     if (!f || i.status !== "done") return [];

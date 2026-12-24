@@ -6,21 +6,12 @@
  *   the goal's start; the actual pace is the least-squares slope of the last
  *   28 days' weighings, in kg a week; the pace needed reaches the target by
  *   its date.
- * - A per-day count at least (steps): this week's days on target, of the
- *   days counted so far (weekdays only when the goal says so).
  */
-import {
-  addDays,
-  daysBetween,
-  daysOf,
-  isoWeek,
-  isoWeekday,
-  type IsoDate,
-} from "../engines/time";
+import { addDays, daysBetween, type IsoDate } from "../engines/time";
 import { slope } from "../engines/training/stats";
 import { mean } from "../engines/stats";
 
-export type Weighing = { day: IsoDate; kg: number };
+type Weighing = { day: IsoDate; kg: number };
 
 export type WeightProgress = {
   start: number | null;
@@ -68,26 +59,4 @@ export function weightProgress(
         : Math.sign(pace) === Math.sign(needed) &&
           Math.abs(pace) >= Math.abs(needed) * 0.8;
   return { start, now, target, done, pace, needed, eta, onTrack };
-}
-
-export type DailyCount = { day: IsoDate; n: number };
-
-/** This week's days at or over `value`, of the days counted so far (Monday to today). */
-export function weekDaysOnTarget(
-  counts: readonly DailyCount[],
-  value: number,
-  today: IsoDate,
-  weekdaysOnly: boolean,
-): { hit: number; of: number; mean: number | null } {
-  const days = daysOf({ from: isoWeek(today).from, to: today }).filter(
-    (d) => !weekdaysOnly || isoWeekday(d) <= 5,
-  );
-  const by = new Map<IsoDate, number>();
-  for (const c of counts) by.set(c.day, (by.get(c.day) ?? 0) + c.n);
-  const logged = days.filter((d) => by.has(d));
-  return {
-    hit: days.filter((d) => (by.get(d) ?? 0) >= value).length,
-    of: days.length,
-    mean: logged.length === 0 ? null : mean(logged.map((d) => by.get(d)!)),
-  };
 }

@@ -54,7 +54,7 @@ export type Water = {
  * +250 and +500 ml as two actions (the box's and the dock's): one tap logs, the toast offers
  * «Annulla» (its own short time, the kit's toast).
  */
-export function useWaterSteps(
+function useWaterSteps(
   addMl: Water["add"],
   revert: Water["revert"],
   say: (text: string, undo?: () => unknown) => void,
@@ -78,7 +78,7 @@ export function useWaterSteps(
  * PAT-101's stepper tile): its time quieter before its ml; a tap opens − ml + in place, a change
  * saved after a short pause. The box says when it shuts (`onOpened`).
  */
-export function useDrinkSteps(
+function useDrinkSteps(
   drinks: Water["drinks"],
   setMl: Water["setMl"],
   water?: Pick<Water, "setTime" | "remove" | "revert" | "band">,

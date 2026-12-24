@@ -5,7 +5,7 @@
  */
 import { WORDS } from "./words";
 
-export type Confidence = keyof typeof WORDS.confidence;
+type Confidence = keyof typeof WORDS.confidence;
 
 export type WhyDeclaration = {
   /** What the number is («Proteine di oggi»). */
@@ -24,7 +24,7 @@ export type WhyDeclaration = {
   version: string;
 };
 
-export type WhySection = {
+type WhySection = {
   title: string;
   rows: { label: string; value: string; note?: string }[];
 };

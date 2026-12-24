@@ -41,7 +41,7 @@ const NOVELTY = 0.5;
 const SECONDS_PER_REP = 4;
 const ZERO: Range = { low: 0, high: 0 };
 
-export type PricedSession = {
+type PricedSession = {
   id: string;
   /** Its span, when it has one: where the hours place it (`hours.ts`). */
   start?: Date | null;
@@ -55,7 +55,7 @@ export type PricedSession = {
 };
 
 /** A stretch on foot that details the day's readings (BD-43): a trip, a session's run or walk. */
-export type FootSpan = {
+type FootSpan = {
   id: string;
   from: "trip" | "session";
   start: Date | null;
@@ -66,7 +66,7 @@ export type FootSpan = {
 };
 
 /** The day's steps as BD-40 reads them. */
-export type DaySteps = {
+type DaySteps = {
   /** The day's total: the last reading, or the spans on foot when they hold more; null with neither. */
   total: number | null;
   readings: { at: Date | null; steps: number }[];
@@ -91,7 +91,7 @@ export type PricedDay = {
   sleeps: { start: Date; end: Date }[];
 };
 
-export type DayBody = { sex: Sex; kg: number; heightCm: number; age: number };
+type DayBody = { sex: Sex; kg: number; heightCm: number; age: number };
 
 /** One session's cost: lifted sets set by set, cardio by its band over its minutes. */
 export function priceSession(
@@ -186,7 +186,7 @@ const stepsOnFoot = (metres: number, minutes: number, heightCm: number) =>
  * its own minutes are not known. 80 m/min ≈ 4,8 km/h, the usual walking speed of adults
  * (Bohannon & Andrews 2011), inside the ACSM walking equation's 50–100 m/min.
  */
-export const USUAL_WALK_M_PER_MIN = 80;
+const USUAL_WALK_M_PER_MIN = 80;
 const WHOLLY_ON_FOOT = new Set(["walk", "run"]);
 
 /**
@@ -402,7 +402,7 @@ export function priceDay(
 }
 
 /** A planned gym session's sets are not known yet: the Compendium's band, 02054 to 02052. */
-export const PLANNED_SESSION_MET: Range = { low: 3.5, high: 5 };
+const PLANNED_SESSION_MET: Range = { low: 3.5, high: 5 };
 const PLANNED_DEFAULT_MIN = 60;
 
 /**

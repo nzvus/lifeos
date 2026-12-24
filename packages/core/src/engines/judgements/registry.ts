@@ -314,9 +314,6 @@ export const REGISTRY: readonly ScoringModel[] = [
   DAY,
 ];
 
-/** Declared in the spec with parts but no weights yet: listed so the score's page can say so. */
-export const PENDING = ["distribution", "recoveryFull"] as const;
-
 /** A model's criterion as declared (its reference, MOD-43; whose its numbers are), by the model's id. */
 export function partDef(model: string, key: string): PartDef | undefined {
   return REGISTRY.find((m) => m.id === model)?.parts.find((p) => p.key === key);

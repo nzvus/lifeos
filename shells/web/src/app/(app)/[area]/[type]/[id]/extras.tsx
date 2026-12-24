@@ -15,7 +15,7 @@ import { exerciseExtra } from "./exercise-extra";
 import { recipeExtra } from "./recipe-extra";
 import { routineExtra } from "./routine-extra";
 
-export type Extra = {
+type Extra = {
   /** Said under the title, after the type's name. */
   meta?: string;
   /** Under its values: their summary (a food's score, a meal's porzione and «Registra»). */

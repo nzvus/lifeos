@@ -137,7 +137,7 @@ export function sessionByExerciseRequest(sessionId: string): ReadRequest {
  * their end, a night's wake); its own thing's hours when he did it at least 5 times, else its
  * type's. One request: the hours of the type, each cut by thing (`parts`).
  */
-export function usualHoursRequest(
+function usualHoursRequest(
   kind: string,
   which: "time" | "start" | "end",
   today: IsoDate,
@@ -154,7 +154,7 @@ export function usualHoursRequest(
 }
 
 /** Pure: the band from the door's answer to `usualHoursRequest` (`bandOf`'s 24 shares). */
-export function usualHoursOf(
+function usualHoursOf(
   answer: Extract<ReadAnswer, { ok: true }>,
   itemId: string | null,
 ): Band | null {

@@ -39,7 +39,7 @@ import { useWaterHere } from "./water-here";
 
 const W = common.dock;
 
-export type Quick = {
+type Quick = {
   foodId: string;
   name: string;
   /** «1 capsula», «3 g». */

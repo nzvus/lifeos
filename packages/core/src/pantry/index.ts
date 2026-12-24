@@ -33,7 +33,7 @@ const STOCK = entriesOf("food_stock");
 const IN = new Set(entriesOf("food_stock", "in"));
 
 /** «Faccio la spesa ogni N giorni» (§9.3); a setting later, a week for now. */
-export const SHOP_EVERY_DAYS = 7;
+const SHOP_EVERY_DAYS = 7;
 const WINDOW = 28;
 
 export type PantryFood = {

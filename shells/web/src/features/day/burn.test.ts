@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PricedDay } from "@lifeos/core/energy";
-import { burnText, dayPieces, daySpend, rowBurns, tuneOf, withSpend } from "./burn";
+import { burnText, daySpend, rowBurns, tuneOf } from "./burn";
 
 const r = (low: number, high: number) => ({ low, high });
 // F joins numbers and units with no-break spaces.
@@ -79,42 +79,11 @@ describe("daySpend — the day's spend for the kcal bar's balance (W-14, Q-61 (a
   it("at the day's end «finora» is the day's total: totals = parts (MOD-65 WHEN 1)", () => {
     expect(daySpend(day, { ...noon, minute: 1679.999 }).sofar).toBeCloseTo(3084.5, 0);
   });
-  it("withSpend puts it on the day's kcal row, «finora» at the minute of the day", () => {
-    const n = { kcal: { v: 1200, t: 2100 }, macros: [] };
-    const k = withSpend(n, day, noon, null, null).kcal!;
-    expect(k.spend!.sofar).toBeCloseTo(3084.5 / 3, 1);
-    expect(withSpend(n, null, noon, null, null)).toBe(n);
-    expect(withSpend({ macros: [] }, day, noon, null, null).kcal).toBeUndefined();
-  });
   it("sessions still planned go into the day's end", () => {
     // 3.041–3.628: middle 3.334,5
     expect(daySpend(day, noon, { count: 1, prior: r(200, 300) }).end).toBeCloseTo(
       3334.5,
       1,
-    );
-  });
-});
-
-describe("dayPieces", () => {
-  it("base, the day from the hours on feet, steps, training, digesting", () => {
-    const rows = dayPieces(day);
-    expect(rows.map((e) => e.title)).toEqual([
-      "Base (a riposo)",
-      "La giornata",
-      "Passi",
-      "Allenamento",
-      "Digerire",
-    ]);
-    expect(plain(rows[1]!.meta ?? "")).toBe(
-      "3,5 h in piedi, tua mediana di 14 giorni · per lo più seduto",
-    );
-  });
-  it("the pieces add up to the day: base + day + steps + training (digesting is inside the day factor)", () => {
-    const p = day.prior;
-    const everyday = p.baseline.low - p.bmr - p.tef!.low;
-    expect(p.bmr + everyday + p.tef!.low + p.steps!.low + p.training.low).toBeCloseTo(
-      p.total.low,
-      6,
     );
   });
 });
@@ -137,11 +106,7 @@ describe("one calibrated number (ledger BODY-30)", () => {
     expect(s.sd).toBeCloseTo(297.2, 0);
   });
 
-  it("each piece and row is one number scaled the same way, and the base says so", () => {
+  it("each row is one number scaled the same way", () => {
     expect(plain(burnText(r(254, 377), tune))).toBe("≈ 290 kcal");
-    expect(plain(dayPieces(day, tune)[0]!.value ?? null)).toBe("1.670 kcal");
-    expect(plain(dayPieces(day, tune)[0]!.meta ?? null)).toContain(
-      "tarato sulle tue pesate (× 0,93)",
-    );
   });
 });

@@ -36,9 +36,9 @@ export type Verb<I, R> = {
 };
 
 /** What a phone sends and the outbox keeps (ADR-0070): enough to run the verb again. */
-export type Command = { verb: string; input: unknown; id: string | null };
+type Command = { verb: string; input: unknown; id: string | null };
 
-export type Ran<R> =
+type Ran<R> =
   | { ok: true; value: R; command: Command; changes: Change[] }
   | { ok: false; refused: "invalid"; detail: string };
 

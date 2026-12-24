@@ -9,8 +9,8 @@ import { F, type NutrientsData } from "@lifeos/kit";
 import { mean, meanOrNull } from "@lifeos/core/engines/stats";
 import { addDays } from "@lifeos/core/engines/time";
 
-export type PeriodDay = { day: string; nutrients: NutrientsData | null };
-export type PeriodRow = {
+type PeriodDay = { day: string; nutrients: NutrientsData | null };
+type PeriodRow = {
   day: string;
   kcal: number | null;
   t: number | null;
@@ -56,7 +56,7 @@ export function period(days: readonly PeriodDay[]): {
  * targets the period ends with), the sources summed. So the period's panel
  * is Today's, read over days.
  */
-export function meanNutrients(all: readonly NutrientsData[]): NutrientsData {
+function meanNutrients(all: readonly NutrientsData[]): NutrientsData {
   const last = all.at(-1)!;
   const meanParts = (key: string) => {
     const sum = new Map<string, number>();
@@ -138,7 +138,7 @@ export function meanNutrients(all: readonly NutrientsData[]): NutrientsData {
   };
 }
 
-export type Weighing = { day: string; kg: number };
+type Weighing = { day: string; kg: number };
 
 /**
  * The period's weight: the mean of the first and of the last seven days
@@ -157,7 +157,7 @@ export function weightChange(
   return { from, to, delta: to - from, n: ws.length };
 }
 
-export type TrainingDay = { sessions: number; workSets: number; minutes: number };
+type TrainingDay = { sessions: number; workSets: number; minutes: number };
 
 /** The period's training: sessions done, working sets (no warm-ups), minutes; per week. */
 export function trainingOf(days: readonly TrainingDay[]): {

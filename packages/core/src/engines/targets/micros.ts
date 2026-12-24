@@ -83,7 +83,7 @@ export const MICROS: readonly Micro[] = [
  * Schlemmer 2009's ranges; not in USDA's tables), ≈ 1 200 with his nuts and chocolate: 900, the
  * level below. Decided by Claude 12 Dec; undo: this number.
  */
-export const ZINC_PHYTATE = 900;
+const ZINC_PHYTATE = 900;
 /** Phytate level → [AR, PRI] in mg, men and women (EFSA 2017 summary, tables 4–7). */
 export const ZINC_BY_PHYTATE: Record<
   number,
@@ -155,7 +155,7 @@ export function microTargets(p: {
   ];
 }
 
-export type MicroState = "short" | "met" | "over";
+type MicroState = "short" | "met" | "over";
 
 /**
  * Micros the body mostly makes itself: the food's share is shown, never counted among the day's

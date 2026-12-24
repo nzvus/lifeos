@@ -37,7 +37,7 @@ export const OWNED_TABLES = {
   timings: s.timings,
 } as const;
 
-export type Export = {
+type Export = {
   format: "lifeos-v2-export";
   version: 1;
   exportedAt: string;

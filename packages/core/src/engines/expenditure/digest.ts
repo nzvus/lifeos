@@ -19,7 +19,7 @@
 import { TEF_SHARE, type Range } from "./everyday";
 
 /** Each macro's thermic share of its own energy (Westerterp 2004). */
-export const TEF_OF: Record<"protein" | "carbs" | "fat", Range> = {
+const TEF_OF: Record<"protein" | "carbs" | "fat", Range> = {
   protein: { low: 0.2, high: 0.3 },
   carbs: { low: 0.05, high: 0.1 },
   fat: { low: 0, high: 0.03 },

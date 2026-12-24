@@ -12,11 +12,11 @@
  */
 import type { IsoDate } from "../time/date";
 
-export const WEEK_CARRY_CAP = 0.3;
+const WEEK_CARRY_CAP = 0.3;
 const IRREGULAR = 0.3;
 
-export const AVERAGED = ["fibre", "salt", "sugars", "saturatedFat"] as const;
-export type Averaged = (typeof AVERAGED)[number];
+const AVERAGED = ["fibre", "salt", "sugars", "saturatedFat"] as const;
+type Averaged = (typeof AVERAGED)[number];
 
 export type WeekDay = {
   day: IsoDate;
