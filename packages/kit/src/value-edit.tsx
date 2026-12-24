@@ -54,7 +54,7 @@ const GROUPED = /^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/;
  * meant (a comma after it, or two dots) or where the field is `grouped`: a count or a weight in
  * grams, never typed to three decimals (door-7). null: not a number. Pure.
  */
-export function readNumber(raw: string, grouped = false): number | null {
+export function typedNumber(raw: string, grouped = false): number | null {
   const t = raw.trim();
   const dots = GROUPED.test(t) && (grouped || t.includes(",") || t.split(".").length > 2);
   const n = Number((dots ? t.replaceAll(".", "") : t).replace(",", "."));
@@ -76,7 +76,7 @@ export function numberEditor(e: {
     value: e.value,
     text: Number.isFinite(e.value) ? F.input(e.value, digits) : "",
     parse: (raw) => {
-      const n = readNumber(raw, e.grouped ?? digits === 0);
+      const n = typedNumber(raw, e.grouped ?? digits === 0);
       return n === null || n < 0 || (e.above && n === 0)
         ? { refused: WORDS.form.number }
         : { ok: n };

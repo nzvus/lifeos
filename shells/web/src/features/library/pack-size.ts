@@ -1,5 +1,5 @@
 import { parseQuantity } from "@lifeos/core/food/off";
-import { readNumber } from "@lifeos/kit";
+import { typedNumber } from "@lifeos/kit";
 
 /** Grams as people write them, for `parseQuantity`'s units. */
 const GRAMS = /^(gr|grammi|grammo)$/;
@@ -14,7 +14,7 @@ export function packSize(typed: string, unit: "g" | "ml"): number | null {
   if (!m) return null;
   const said = m[2]!.toLowerCase() || unit;
   const u = GRAMS.test(said) ? "g" : said;
-  const n = readNumber(m[1]!, u !== "kg" && u !== "l");
+  const n = typedNumber(m[1]!, u !== "kg" && u !== "l");
   const size = n === null ? null : parseQuantity(n + " " + u);
   return size?.unit === unit && Number(size.amount) > 0 ? Number(size.amount) : null;
 }

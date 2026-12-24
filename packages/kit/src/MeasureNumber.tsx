@@ -42,7 +42,7 @@ export function MeasureNumber({
   digits?: number;
   /** 0 is refused too (a line's weight). */
   above?: boolean;
-  /** «1.000» is a thousand (`readNumber`): a weight in grams. */
+  /** «1.000» is a thousand (`typedNumber`): a weight in grams. */
   grouped?: boolean;
   /** Already a field: the number to type first. */
   open?: boolean;
