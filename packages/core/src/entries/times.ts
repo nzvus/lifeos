@@ -77,7 +77,8 @@ const unmoved = (
  * A live entry at another minute of its own day (his §241 (j): «nella timeline devi avere modo di
  * modificare l'orario»; ACT on OBJ entry, PAT-13), `minute` its wall clock 0…1439, or with no
  * time (null: «Senza orario»). Its
- * end moves with it, its day stays; the time decides the state again (MOD-15), skipped kept.
+ * end moves with it, its day stays; the time decides the state again (MOD-15), skipped kept, and
+ * a planned one its blocco wrote (PL-40): moved to an hour gone by, only its tick says done.
  * Answers the minute it had (null: none), for «Annulla»; undefined when there is no such entry.
  */
 export const setEntryTimeVerb = defineVerb({
@@ -106,7 +107,10 @@ export const setEntryTimeVerb = defineVerb({
     await w.change(entries, thisEntry(id), {
       startAt,
       endAt,
-      status: stateAt(row.status, startAt, TIMING_DEFAULTS.slackMin, now),
+      status:
+        row.source === "template" && row.status === "planned"
+          ? row.status
+          : stateAt(row.status, startAt, TIMING_DEFAULTS.slackMin, now),
     });
     return row.startAt ? localParts(row.startAt, clock.timeZone).minute : null;
   },

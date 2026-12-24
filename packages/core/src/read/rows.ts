@@ -101,6 +101,8 @@ export type EntryRow = {
   sets: SetRow[];
   /** A live entry of its day fulfils it: the day shows that one (`composeDay`). */
   fulfilled: boolean;
+  /** Written from a blocco (`pastState`); said only when it is, with the clock. */
+  template?: true;
 };
 /** Keys a row carries only when `RowSpec.columns` names them (slice 3c): fewer bytes. */
 export type AskedRow = EntryRow & {
@@ -471,6 +473,9 @@ export async function entryRows<
             timeZone: settings.timezone,
             boundaryMin: settings.dayBoundaryMin,
             timing: sql<unknown>`${settings.prefs} -> 'timing'`,
+            // one planned and still so: the only one `pastState` asks about
+            template: sql<true | null>`nullif(${entries.source} = 'template'
+              and ${entries.status} = 'planned', false)`,
           }
         : {}),
     } as Record<string, SQL>)
@@ -489,6 +494,7 @@ export async function entryRows<
     { timeZone?: string; boundaryMin?: number; timing?: unknown } | undefined;
   return {
     entries: rows.map(({ timeZone: _z, boundaryMin: _b, timing: _t, ...e }) => {
+      if (e["template"] === null) delete e["template"];
       if ("whole" in e) e.whole = decodeWhole(e.whole);
       // a part's column on another part's row leaves the database as null (cheaper than JSON)
       for (const k of Object.keys(spec.for ?? {}))

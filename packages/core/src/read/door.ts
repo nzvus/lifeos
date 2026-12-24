@@ -206,7 +206,8 @@ function atomsOf(
   hourBy: "start" | "end",
 ): Atom[] {
   const today = logicalDay(now, clock);
-  const status = (e: EntryRow) => pastState(e.status, e.day, today, pastPlanned);
+  const status = (e: EntryRow) =>
+    pastState(e.status, e.day, today, pastPlanned, e.template);
   const kept = nightsKept(read, status);
   const entries = oneReadingADay(
     kept.size ? read.filter((e) => !kept.has(e.id)) : read,
@@ -219,7 +220,7 @@ function atomsOf(
     const base = {
       entry,
       // a planned whose day is over reads as his setting says (`readDays`, Q-406 (a))
-      status: pastState(entry.status, entry.day, today, pastPlanned),
+      status: status(entry),
       minute: at ? localParts(at, clock.timeZone).minute : undefined,
     };
     const thing = entry.itemId ? { id: entry.itemId, name: entry.itemName } : null;

@@ -13,6 +13,7 @@ import { isoDay } from "../kinds/recurrence";
 import { kindRegistry } from "../kinds";
 import { call, defineVerb } from "../verbs/door";
 import type { CheckedEntry } from "./check";
+import { DAY_PART } from "./day-part";
 import { time } from "./inputs";
 
 /** The built-in kinds logged at one instant: «Fatto» moves them to the tick. */
@@ -36,6 +37,7 @@ const keptStart = (id: string) =>
  * found. «Ora della spunta» (capture.md §4): with `tick`, a planned instant
  * entry of today ticked done takes the tick's time and keeps the planned one
  * in `plannedStart`; back to planned (Undo, «Ripristina») it gets it back.
+ * One planned for a part of the day goes back to no hour (`day-part.ts`).
  * An entry marked `timeMode = fixed` (an appointment) keeps its time.
  */
 export const setEntryStatusVerb = defineVerb({
@@ -65,7 +67,7 @@ export const setEntryStatusVerb = defineVerb({
         and(
           ownedBy(entryValues, w.owner),
           eq(entryValues.entryId, id),
-          inArray(entryValues.field, [PLANNED_START, "timeMode"]),
+          inArray(entryValues.field, [PLANNED_START, "timeMode", DAY_PART]),
         ),
       );
     const kept = vals.find((v) => v.field === PLANNED_START)?.text ?? null;
@@ -90,7 +92,12 @@ export const setEntryStatusVerb = defineVerb({
     } else if (status === "planned" && kept !== null) {
       startAt = new Date(kept);
       await w.drop(entryValues, keptStart(id));
-    }
+    } else if (
+      status === "planned" &&
+      before.status === "done" &&
+      vals.some((v) => v.field === DAY_PART)
+    )
+      startAt = null;
     await w.change(entries, thisEntry(id), {
       status,
       ...(startAt !== undefined ? { startAt } : {}),
