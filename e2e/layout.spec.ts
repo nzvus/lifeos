@@ -275,6 +275,14 @@ test("conformity: a loose word, a third line, a tile in a tile, words over a dra
   expect(await rules(box(title(), drawing(0))), "a drawing not shown").toEqual([]);
   const off = box(title(T + "; margin-left: 20px"));
   expect(await rules(whole, whole, off)).toEqual(["heads"]);
+  // a long name on its way sideways (`RollText`) starts where it rests
+  const long = box(
+    `<span class="k-title" data-roll="" style="${T}; width: 40px; overflow: hidden; white-space: nowrap">Palestra, serie per serie</span>`,
+  );
+  await rules(long, long, long);
+  await page.evaluate(() => (document.querySelector("[data-roll]")!.scrollLeft = 20));
+  const rolled = await page.evaluate(measureConformity);
+  expect(rolled.heads, "a name while it rolls").toEqual([]);
 });
 
 // The empty account above hides what a full page shows: every kind of page, a detail's too, on a
