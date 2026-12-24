@@ -21,7 +21,7 @@ export async function putBand(
   if (!put.ok) return { is: "refused", id: put.id };
   // the page open now is drawn again only when a row changed
   if (put.added + put.changed + put.binned > 0) at.landed();
-  return { is: "ok" };
+  return { is: "ok", ...(put.behind.length ? { behind: put.behind } : {}) };
 }
 
 /** Whose rows the device holds and when their day starts (the server's: `_server/band.ts`). */

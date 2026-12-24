@@ -50,6 +50,17 @@ describe("what an open box shows", () => {
     expect(d.lines.map((l) => l.label)).not.toContain("Orario");
   });
 
+  it("a count's tile takes the dot of the thousands, a weight's does not (door-7)", () => {
+    const whole = (d: ReturnType<typeof details>) =>
+      d.stats.filter((x) => x.whole).map((x) => x.key);
+    expect(whole(details(item("steps", { values: { steps: "8000" } })))).toContain(
+      "steps",
+    );
+    expect(whole(details(item("weigh_in", { values: { weightKg: "75.6" } })))).toEqual(
+      [],
+    );
+  });
+
   it("a weigh-in: every field it asks a tile, in its order, an empty one «—» (Q-387 (a))", () => {
     const d = details(item("weigh_in", { values: { weightKg: "75.6", fasted: true } }));
     // The weight is the box's own number: first, with its number — open, its tile is where
@@ -278,6 +289,15 @@ describe("a pasto «stima» typed in its box (FD-92, Q-277 (a))", () => {
     expect(
       estimateWaits(estimate({ kcal: "450", protein: "9", carbs: "54", fat: "21" })),
     ).toBe(false);
+  });
+  it("its tiles say the total of its porzioni, as its head does (estimates-3)", () => {
+    const two = estimate({ kcal: "300" });
+    two.values["servings"] = "2.0000";
+    expect(details(two).stats.find((x) => x.key === "stima:kcal")).toMatchObject({
+      value: F.num(600, "kcal"),
+      num: 600,
+    });
+    expect(present(two).value).toBe("600");
   });
   it("its head says its kcal or nothing, never the riga's placeholder «100 g»", () => {
     expect(present(estimate({})).value).toBe("");

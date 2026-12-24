@@ -43,7 +43,7 @@ export function plannedOn(rule: Recurrence, d: IsoDate): boolean {
   }
 }
 
-export type Progress = { done: number; due: number; met: boolean };
+type Progress = { done: number; due: number; met: boolean };
 
 /**
  * How a window went against the rule. Fixed rules: the planned days done, out of the planned days.

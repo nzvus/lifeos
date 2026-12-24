@@ -340,7 +340,7 @@ function Choices({ fact: f, onShut }: { fact: Fact; onShut: () => void }) {
  * fact's tile on its tap (`tap`, R6: its row of choices, R5), an ingredient's brand on its hold
  * (`face` its words' class; the list under its line, PAT-111).
  */
-export function ChoiceHold({
+function ChoiceHold({
   label,
   shown,
   choose,

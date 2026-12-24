@@ -19,7 +19,7 @@ export type Kv = {
   ) => Promise<void>;
 };
 
-export type PackedOptions = {
+type PackedOptions = {
   /** Runs a write after the answer has gone out (the platform's `waitUntil`). */
   later?: (work: Promise<unknown>) => void;
   /** The largest item, in characters; a larger answer is not stored. */

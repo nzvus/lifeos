@@ -51,7 +51,7 @@ export type GlyphOf = {
   field?: string;
 };
 
-export type Resolved = {
+type Resolved = {
   /** The drawing's path, or "" when nothing matches. */
   d: string;
   label: string;

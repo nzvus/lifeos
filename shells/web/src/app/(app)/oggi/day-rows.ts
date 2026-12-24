@@ -55,7 +55,7 @@ const mealWhy = <S extends { parts: { key?: string; why?: string }[] }>(
 const withScore = <T>(s: T | undefined) => (s === undefined ? {} : { score: s });
 
 /** What the rows read: the day and what the page read for it, data only (no function). */
-export type RowsIn = {
+type RowsIn = {
   date: IsoDate;
   items: readonly DayItem[];
   series: readonly { day: IsoDate; kg: number }[];

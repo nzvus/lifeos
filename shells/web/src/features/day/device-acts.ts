@@ -4,14 +4,14 @@
  * them after. The page draws the day again after each answer (`locale/day-here.tsx`).
  *
  * A write the worker did not take (ended, not loaded yet, thrown) answers as the server's action
- * does when it saves nothing, so the page says «not saved»; the dock's pins and a skip, whose
- * actions have no such answer, throw. An «Annulla» not taken throws too, as one lost on its way to the
+ * does when it saves nothing, so the page says «not saved»; an add throws, as one whose answer was
+ * lost: tapped again it goes with the same id, and is stored once (`one-add.ts`). The dock's pins and
+ * a skip, whose actions have no such answer, throw. An «Annulla» not taken throws too, as one lost on its way to the
  * server: it is offered again (`kit/keys.ts`). A server's «Annulla» token is not the device's: false.
  * The gym's own (a serie changed, a session started) answer «not saved»: its files are not Oggi's.
  */
 import { askAct } from "@lifeos/app/device/start";
 import { DEVICE_TOKEN } from "@lifeos/app/device/token";
-import type { Picked } from "@/features/add/things-view";
 import { common } from "@/i18n/common";
 import type { DayActs } from "./day-acts";
 
@@ -21,7 +21,6 @@ async function run<T>(name: string, args: unknown[], not: () => T): Promise<T> {
   return "value" in a ? (a.value as T) : not();
 }
 const none = () => null;
-const refused = (): Picked => ({ refused: "unsaved" });
 const lost = (): never => {
   throw new Error("not saved on the device");
 };
@@ -37,7 +36,7 @@ const as =
 type Day = Required<DayActs>;
 type Add = Required<DayActs["add"]>;
 
-const pick = as<Add["pick"]>("logPick", refused);
+const pick = as<Day["pick"]>("logPick", lost);
 const revert = async (token: string) =>
   token.startsWith(DEVICE_TOKEN) && (await run<boolean>("revert", [token], lost));
 
@@ -64,10 +63,10 @@ export const deviceActs: DayActs = {
   revert,
   pick,
   serie: { change: async () => common.dock.failed, side: async () => false },
-  addWater: as<Day["addWater"]>("addWater", none),
+  addWater: as<Day["addWater"]>("addWater", lost),
   setDrinkMl: as<Day["setDrinkMl"]>("setDrinkMl", () => undefined),
-  logIntake: as<Day["logIntake"]>("logIntake", none),
-  logSteps: as<Day["logSteps"]>("logSteps", none),
+  logIntake: as<Day["logIntake"]>("logIntake", lost),
+  logSteps: as<Day["logSteps"]>("logSteps", lost),
   saveDockPins: as<Day["saveDockPins"]>("saveDockPins", lost),
   closeDay: as<Day["closeDay"]>("closeDay", () => false),
   skipStep: as<Day["skipStep"]>("skipStep", lost),
@@ -75,7 +74,7 @@ export const deviceActs: DayActs = {
   add: {
     pick,
     revert,
-    make: as<Add["make"]>("makeEstimate", refused),
+    make: as<Add["make"]>("makeEstimate", lost),
     start: async () => common.dock.failed,
   },
 };

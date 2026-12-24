@@ -351,6 +351,7 @@ function Row({
                 aria={words.edit(r.name)}
                 digits={2}
                 above
+                grouped={r.unit === "g" || r.unit === "ml"}
                 save={async (v) => (await onSet(v)) ?? null}
                 tap
                 onOpen={() => onEdit(true)}

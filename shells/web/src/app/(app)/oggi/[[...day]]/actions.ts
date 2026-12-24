@@ -12,7 +12,7 @@ import type { Closure } from "@lifeos/core/day";
 import type { Status } from "@lifeos/core/entries";
 import { logicalDay } from "@lifeos/core/engines/time";
 import type { Shelved } from "@lifeos/core/food/to-library";
-import type { Made, Picked } from "@/features/add/things-view";
+import type { Made, Picked, StepsAsk, Tap } from "@/features/add/things-view";
 import * as acts from "../day-acts";
 import type { Saved } from "../day-acts";
 
@@ -106,8 +106,12 @@ export async function closeDay(day: string, state: Closure | null): Promise<bool
   return acts.closeDay(await here(), day, state);
 }
 
-export async function addWater(day: string, ml: 250 | 500): Promise<Made | null> {
-  return acts.addWater(await here(), day, ml);
+export async function addWater(
+  day: string,
+  ml: 250 | 500,
+  tap?: Tap,
+): Promise<Made | null> {
+  return acts.addWater(await here(), day, ml, tap);
 }
 
 export async function setDrinkMl(
@@ -137,8 +141,12 @@ export async function saveEntryChoice(
   return acts.saveEntryChoice(await here(), id, field, value);
 }
 
-export async function logIntake(day: string, foodId: string): Promise<Made | null> {
-  return acts.logIntake(await here(), day, foodId);
+export async function logIntake(
+  day: string,
+  foodId: string,
+  tap?: Tap,
+): Promise<Made | null> {
+  return acts.logIntake(await here(), day, foodId, tap);
 }
 
 export async function logPick(
@@ -146,16 +154,18 @@ export async function logPick(
   day: string,
   minute: number | null,
   block?: string,
+  tap?: Tap,
 ): Promise<Picked> {
-  return acts.logPick(await here(), key, day, minute, block);
+  return acts.logPick(await here(), key, day, minute, block, tap);
 }
 
 export async function makeEstimate(
   name: string,
   day: string,
   minute: number | null,
+  tap?: Tap,
 ): Promise<Picked> {
-  return acts.makeEstimate(await here(), name, day, minute);
+  return acts.makeEstimate(await here(), name, day, minute, tap);
 }
 
 /**
@@ -173,7 +183,8 @@ export async function saveDockPins(dock: Dock): Promise<Dock> {
 
 export async function logSteps(
   day: string,
-  total: number,
-): Promise<{ id: string; undo: string | null } | null> {
-  return acts.logSteps(await here(), day, total);
+  count: StepsAsk,
+  tap?: Tap,
+): Promise<{ id: string; undo: string | null; count: number } | null> {
+  return acts.logSteps(await here(), day, count, tap);
 }

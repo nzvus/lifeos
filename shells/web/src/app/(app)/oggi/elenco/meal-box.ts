@@ -86,9 +86,7 @@ export function dishBox(
 type Score = NonNullable<BoxEntry["score"]>;
 
 /** Several voti as one: the value and each criterion, the marche's own mean; none known, none. */
-export function scoresMean(
-  of: readonly { weigh: number; score: Score }[],
-): Score | undefined {
+function scoresMean(of: readonly { weigh: number; score: Score }[]): Score | undefined {
   const known = of.filter((x) => x.score.value !== null);
   const [first] = known;
   if (!first) return undefined;

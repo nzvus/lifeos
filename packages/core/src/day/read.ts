@@ -47,11 +47,11 @@ import type { Rack } from "../engines/training/equipment";
 /** A day's rows leave out their owner: it is the reader, and its id on every row was transfer. */
 type Own<T> = Omit<T, "userId">;
 export type EntryRow = Own<typeof entries.$inferSelect>;
-export type ValueRow = Own<typeof entryValues.$inferSelect>;
-export type LineRow = Own<typeof entryLines.$inferSelect>;
-export type LineValueRow = Own<typeof entryLineValues.$inferSelect>;
+type ValueRow = Own<typeof entryValues.$inferSelect>;
+type LineRow = Own<typeof entryLines.$inferSelect>;
+type LineValueRow = Own<typeof entryLineValues.$inferSelect>;
 export type SetRow = Own<typeof trainingSets.$inferSelect>;
-export type LinkRow = Own<typeof entryLinks.$inferSelect>;
+type LinkRow = Own<typeof entryLinks.$inferSelect>;
 export type MoneyRow = Own<typeof moneyMovements.$inferSelect>;
 
 export type DayRows = {
@@ -78,7 +78,7 @@ export const DRAWING_FIELDS = ["pattern", "equipment", "group", "dish"] as const
 const DEFAULT_CLOCK: DayClock = { timeZone: "Europe/Rome", boundaryMin: 240 };
 
 /** The meal-role bounds kept in prefs (v1's lunchFrom…), each only if it is a clock minute. */
-export function roleBoundsOf(prefs: Record<string, unknown>): RoleBounds {
+function roleBoundsOf(prefs: Record<string, unknown>): RoleBounds {
   const pick = (k: keyof RoleBounds) => {
     const v = prefs[k];
     return typeof v === "number" && Number.isInteger(v) && v >= 0 && v < 1440
@@ -206,7 +206,7 @@ export type Also = {
 };
 
 /** A row of `also`; `plain` the band's text of it, on a row of the band's (`goals` `spansOf`). */
-export type AlsoRow = EntryRow & { plain?: Record<string, string> };
+type AlsoRow = EntryRow & { plain?: Record<string, string> };
 
 /**
  * The types a place draws of its days, chosen from his registry (Q-613 (a): the water box's

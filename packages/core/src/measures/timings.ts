@@ -21,7 +21,7 @@ const timing = z.object({
   bytes: z.number().int().min(0).max(2_000_000_000).nullable(),
   device: z.enum(TIMING_DEVICES),
 });
-export type Timing = z.infer<typeof timing>;
+type Timing = z.infer<typeof timing>;
 
 /** The timings of a batch, each checked alone: a bad one is dropped, the rest kept. */
 export function parseTimings(body: unknown): Timing[] {

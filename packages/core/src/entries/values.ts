@@ -34,7 +34,7 @@ export async function lockedKind(db: Db, owner: Owner, id: string) {
  * through the verb's Writer. Answers the value it had (null: none), for «Annulla»; undefined
  * when nothing changed.
  */
-export async function replaceNum(
+async function replaceNum(
   w: Writer,
   id: string,
   field: string,

@@ -77,7 +77,7 @@ export type CubeGroup = {
 };
 
 /** The activity's sessions of the same kind over time (a routine's), today last. */
-export type CubeSession = {
+type CubeSession = {
   work: number;
   today?: boolean;
   /** Each part's work in it, by the part's key: the column is stacked by their muscle. */

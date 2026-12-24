@@ -142,3 +142,98 @@ it("a band's night whose bed was corrected keeps the bed and still gets its waki
   ]);
   await inStep();
 });
+
+/** The rows an id names: on the device, on the server. */
+const named = async (id: string) =>
+  Promise.all(
+    [p.db, server].map((db) => db.select().from(s.entries).where(eq(s.entries.id, id))),
+  );
+
+it("an add whose answer was lost, tapped again with its id, is stored once (devices-4, ADR-0070)", async () => {
+  const adds: [string, ...unknown[]][] = [
+    ["addWater", DAY, 250],
+    ["logPick", "kind:weigh_in", DAY, 600, undefined],
+    ["makeEstimate", "Pizza", DAY, 780],
+  ];
+  for (const [name, ...args] of adds) {
+    const id = crypto.randomUUID();
+    const count = async () => (await p.db.select().from(s.entries)).length;
+    const before = await count();
+    expect(await act(name, ...args, { id }), name).toMatchObject({ id });
+    expect(await act(name, ...args, { id }), name).toMatchObject({ id, undo: null });
+    expect((await count()) - before, name).toBe(1);
+    await inStep();
+    expect((await named(id)).map((r) => r.length)).toEqual([1, 1]);
+  }
+});
+
+it("an add the device kept and the server took too, by its one id, is one (devices-4)", async () => {
+  const id = crypto.randomUUID();
+  // stored here, its answer lost; the page then falls back on the server's action
+  await act("addWater", DAY, 500, { id });
+  const { logThing } = await import("@lifeos/core/things");
+  await logThing(
+    server,
+    owner,
+    { key: "kind:water", day: DAY as never, minute: null, amount: 500 },
+    { clock: ROME, now: new Date(now), today: DAY as never, choices: [], id },
+  );
+  await inStep();
+  expect((await named(id)).map((r) => r.length)).toEqual([1, 1]);
+});
+
+it("a page left open over the night: a tap is of the day it is now (time-1)", async () => {
+  const late = async (tap?: object) => {
+    const a = await asks.answerAct({
+      name: "addWater",
+      args: [DAY, 250, tap],
+      now: "2026-06-12T07:00:00.000Z",
+    });
+    const made = (a as unknown as { value: { id: string; day?: string } }).value;
+    const [e] = (await named(made.id))[0]!;
+    return [made.day, e!.day];
+  };
+  expect(await late({ drawnToday: true })).toEqual(["2026-06-12", "2026-06-12"]);
+  // a day gone, opened as such, keeps its own
+  expect(await late()).toEqual([undefined, DAY]);
+  await inStep();
+});
+
+it("«+500» steps go over the count stored since, and it is answered (devices-7)", async () => {
+  expect(await act("logSteps", DAY, 6000)).toMatchObject({ count: 6000 });
+  expect(await act("logSteps", DAY, { by: 500, shown: 4000 })).toMatchObject({
+    count: 6500,
+  });
+  await inStep();
+});
+
+it("a fact its binned row lacks is named, so the phone sends it again (band-2)", async () => {
+  const facts = (wake: string) =>
+    bandFacts(
+      { ...none, nights: [night("2026-06-08T21:00Z", wake)] },
+      { owner: owner.id, clock: ROME },
+    );
+  await act("putBand", facts("2026-06-09T04:00Z"));
+  const [e] = await p.db
+    .select()
+    .from(s.entries)
+    .where(and(eq(s.entries.kind, "sleep"), eq(s.entries.day, "2026-06-09")));
+  await act("removeEntry", e!.id);
+  const again = await act("putBand", facts("2026-06-09T05:30Z"));
+  expect(again).toMatchObject({ is: "ok", behind: [expect.any(String)] });
+  await inStep();
+});
+
+it("a number typed on an estimate is its total, whatever its porzioni (estimates-3)", async () => {
+  const { id } = (await act("makeEstimate", "Lasagne", DAY, 800)) as { id: string };
+  await act("saveEntryNum", id, "stima:kcal", 300);
+  await act("setServings", id, "2");
+  await act("saveEntryNum", id, "stima:kcal", 700);
+  const [l] = await p.db
+    .select({ per100: s.entryLineValues.num, grams: s.entryLines.quantity })
+    .from(s.entryLineValues)
+    .innerJoin(s.entryLines, eq(s.entryLineValues.lineId, s.entryLines.id))
+    .where(and(eq(s.entryLines.entryId, id), eq(s.entryLineValues.field, "kcal")));
+  expect((Number(l!.per100) * Number(l!.grams) * 2) / 100).toBeCloseTo(700, 1);
+  await inStep();
+});

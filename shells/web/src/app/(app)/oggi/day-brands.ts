@@ -182,7 +182,7 @@ const judged = ({ est, per100 }: ReturnType<typeof prepped>, j: MealRefs) =>
   foodScore(per100, est, j.targets, j.micros, est?.["group"], j.weights, j.valueRef);
 
 /** A food judged after some preps: the label's values and its estimated micros (W-83 (1)). */
-export function stateJudge(j: MealRefs) {
+function stateJudge(j: MealRefs) {
   return (c: FoodChoice, per100: Texts, preps: readonly Prep[] = []) =>
     judged(prepped(c, ownEstimates(c, j), per100, preps), j);
 }

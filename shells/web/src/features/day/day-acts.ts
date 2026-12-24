@@ -4,7 +4,7 @@
  * with its actions (`oggi/day-page.tsx`), the device's with `device-acts.ts` (W-237, ADR-0070).
  */
 import type { AddPick } from "@/features/add/AddThings";
-import type { Made } from "@/features/add/things-view";
+import type { Made, Tap } from "@/features/add/things-view";
 import type { DockPrefs, DockSteps } from "./DayDock";
 import type { DayActions } from "./DayView";
 import type { DayClose } from "./DayClose";
@@ -15,9 +15,9 @@ type Closing = Parameters<Parameters<typeof DayClose>[0]["close"]>[0];
 export type DayActs = DayActions & {
   setTime: NonNullable<DayActions["setTime"]>;
   band: NonNullable<DayActions["band"]>;
-  addWater: (day: string, ml: 250 | 500) => Promise<Made | null>;
+  addWater: (day: string, ml: 250 | 500, tap?: Tap) => Promise<Made | null>;
   setDrinkMl: Water["setMl"];
-  logIntake: (day: string, foodId: string) => Promise<Made | null>;
+  logIntake: (day: string, foodId: string, tap?: Tap) => Promise<Made | null>;
   logSteps: DockSteps;
   saveDockPins: (dock: DockPrefs) => Promise<DockPrefs>;
   closeDay: (day: string, state: Closing) => Promise<boolean>;

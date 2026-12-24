@@ -27,7 +27,7 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { addChange, addWithChange, sideOf } from "../sync/list";
 
 /** A table that holds the owner's rows. */
-export type OwnedTable = PgTable & { userId: PgColumn };
+type OwnedTable = PgTable & { userId: PgColumn };
 type Row = Record<string, unknown>;
 /** The rows one write touched, before and after (an added row has no before, a dropped no after). */
 export type Change = { table: string; before: Row[]; after: Row[] };

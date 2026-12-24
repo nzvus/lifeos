@@ -13,7 +13,7 @@
  * - A drink not yet on the server is drawn like any other («Decided here» 4).
  * Framework-free and small: the page's own script carries it (the worker holds the rest).
  */
-import type { Made } from "@/features/add/things-view";
+import type { Made, Tap } from "@/features/add/things-view";
 import type { AskBody as Body } from "@lifeos/app/device/asks";
 import { ask, heard, localLevel, standsAside } from "@lifeos/app/device/start";
 import { DEVICE_TOKEN } from "@lifeos/app/device/token";
@@ -30,12 +30,16 @@ let dirty = false;
 /** At the level «oggi», the device's sync refused: the box is the server's, as the whole day. */
 const aside = () => localLevel() === "oggi" && standsAside();
 
-/** An ask for the day; the box it carries drawn; its value, or null when the device did not take it. */
-async function write(day: string, body: Body): Promise<unknown> {
+/** An ask for the day; the box it carries drawn; its value, or `not` when the device did not take it. */
+async function write(
+  day: string,
+  body: Body,
+  not: () => null = () => null,
+): Promise<unknown> {
   const say = watched.get(day)?.say;
-  if (!say || aside()) return null;
+  if (!say || aside()) return not();
   const a = await ask({ ...body, day, now: new Date().toISOString(), say });
-  if (!("view" in a)) return null;
+  if (!("view" in a)) return not();
   views.set(day, a.view);
   ears.forEach((ear) => ear());
   if (body.do !== "read") {
@@ -97,7 +101,20 @@ export function watch(day: string, say: WaterSay, refresh: () => void): () => vo
 
 function actsOf(day: string) {
   return {
-    add: (ml: 250 | 500) => write(day, { do: "add", ml }) as Promise<Made | null>,
+    add: (ml: 250 | 500, tap?: Tap) =>
+      write(
+        day,
+        {
+          do: "add",
+          ml,
+          ...(tap?.id ? { id: tap.id } : {}),
+          ...(tap?.drawnToday ? { drawnToday: true } : {}),
+        },
+        // no answer: tapped again it goes with the same id, stored once (`one-add.ts`)
+        () => {
+          throw new Error("not saved on the device");
+        },
+      ) as Promise<Made | null>,
     setMl: async (id: string, ml: number) =>
       // not taken: «refused», as the server's action answers it
       ((await write(day, { do: "setMl", id, ml })) ?? undefined) as

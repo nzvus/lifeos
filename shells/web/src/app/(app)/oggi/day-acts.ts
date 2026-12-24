@@ -30,7 +30,7 @@ import {
   type Status,
   setEntryLineBrand,
 } from "@lifeos/core/entries";
-import { logicalDay, type DayClock } from "@lifeos/core/engines/time";
+import { logicalDay, type DayClock, type IsoDate } from "@lifeos/core/engines/time";
 import { readEntryBand } from "@lifeos/core/day/hours";
 import {
   lineOnBrand,
@@ -45,11 +45,12 @@ import {
   kindKey,
   logEstimate,
   logThing,
+  tapDay,
   type LogAsk,
   type LogContext,
   type Logged,
 } from "@lifeos/core/things";
-import type { Made, Picked } from "@/features/add/things-view";
+import type { Made, Picked, StepsAsk, Tap } from "@/features/add/things-view";
 import { readBlocks, setCycleSkip } from "@lifeos/core/plans";
 import { saveDock, type Dock } from "@lifeos/core/account/dock";
 
@@ -363,9 +364,10 @@ export async function addWater(
   at: Place,
   day: string,
   ml: 250 | 500,
+  tap?: Tap,
 ): Promise<Made | null> {
   if (!ISO.test(day) || (ml !== 250 && ml !== 500)) return null;
-  return logHere(at, { key: kindKey("water"), day, minute: null, amount: ml });
+  return logHere(at, { key: kindKey("water"), day, minute: null, amount: ml }, tap);
 }
 
 /** A drink's ml changed from the water's box (MOD-11; his 15 Nov «modificare le quantità»). */
@@ -466,19 +468,39 @@ export async function logIntake(
   at: Place,
   day: string,
   foodId: string,
+  tap?: Tap,
 ): Promise<Made | null> {
   if (!ISO.test(day) || !UUID.test(foodId)) return null;
-  return logHere(at, { key: itemKey(foodId), day, minute: null }, (c) =>
+  return logHere(at, { key: itemKey(foodId), day, minute: null }, tap, (c) =>
     c.some((x) => x.key === foodId && x.intake),
   );
 }
 
-/** What the one verb wrote, as the screen takes it: its id and undo, or why not. */
-async function made(at: Place, log: () => Promise<Logged>): Promise<Picked> {
+type Asked = Pick<LogAsk, "day" | "minute" | "drawnToday">;
+
+/** What came with an add (it comes from outside: each checked): for the ask, and for its context. */
+const tapped = (tap: Tap | undefined) => ({
+  ask: tap?.drawnToday === true ? { drawnToday: true } : {},
+  ctx: typeof tap?.id === "string" && UUID.test(tap.id) ? { id: tap.id } : {},
+});
+
+/** What the one verb wrote, as the screen takes it: its id, undo and count, or why not. */
+async function made(
+  at: Place,
+  ask: Asked,
+  today: IsoDate,
+  log: () => Promise<Logged>,
+): Promise<Picked & { count?: number }> {
   const { value: r, undo } = await at.keep(log);
   if (!r.ok) return { refused: r.refused };
   at.landed();
-  return { id: r.id, undo };
+  const day = tapDay(ask, today);
+  return {
+    id: r.id,
+    undo,
+    ...(day === ask.day ? {} : { day }),
+    ...(r.count === undefined ? {} : { count: r.count }),
+  };
 }
 
 /**
@@ -488,18 +510,22 @@ async function made(at: Place, log: () => Promise<Logged>): Promise<Picked> {
 async function logHere(
   at: Place,
   ask: LogAsk,
+  tap?: Tap,
   only?: (choices: readonly FoodChoice[]) => boolean,
-): Promise<Made | null> {
-  const r = await logged(at, ask, only);
+): Promise<(Made & { count?: number }) | null> {
+  const r = await logged(at, ask, tap, only);
   return "id" in r ? r : null;
 }
 
 async function logged(
   at: Place,
-  ask: LogAsk,
+  thing: LogAsk,
+  tap?: Tap,
   only?: (choices: readonly FoodChoice[]) => boolean,
   toCome = false,
-): Promise<Picked> {
+): Promise<Picked & { count?: number }> {
+  const t = tapped(tap);
+  const ask = { ...thing, ...t.ask };
   const day = await loggingDay(at, ask.day, toCome);
   if (!day) return { refused: "future" };
   const { db, owner } = at;
@@ -507,8 +533,8 @@ async function logged(
   const choices = item ? await readFoodChoices(db, owner, day.today) : [];
   if (only && !only(choices)) return { refused: "unknown" };
   const recipes = item ? await readRecipeChoices(db, owner, day.today, choices) : [];
-  const ctx: LogContext = { ...day, choices, recipes };
-  return made(at, () => logThing(db, owner, ask, ctx));
+  const ctx: LogContext = { ...day, choices, recipes, ...t.ctx };
+  return made(at, ask, day.today, () => logThing(db, owner, ask, ctx));
 }
 
 const THING = /^(item:[0-9a-f-]{36}|kind:[a-z_]{1,40})$/i;
@@ -524,6 +550,7 @@ export async function logPick(
   day: string,
   minute: number | null,
   block?: string,
+  tap?: Tap,
 ): Promise<Picked> {
   if (typeof key !== "string" || !THING.test(key) || !ISO.test(day))
     return { refused: "unknown" };
@@ -534,7 +561,7 @@ export async function logPick(
   // the add, not the dock: on a day to come the pick is saved planned (Q-438 (a))
   const given = block === undefined ? {} : await blockGiven(at, block, key);
   if (!given) return { refused: "unknown" };
-  return logged(at, { key, day, minute, given }, undefined, true);
+  return logged(at, { key, day, minute, given }, tap, undefined, true);
 }
 
 /** A blocco's defaults as values, when it is of the kind picked; null when not his or not that. */
@@ -561,14 +588,17 @@ export async function makeEstimate(
   name: string,
   day: string,
   minute: number | null,
+  tap?: Tap,
 ): Promise<Picked> {
   if (typeof name !== "string" || !ISO.test(day)) return { refused: "unknown" };
   if (minute !== null && !(Number.isInteger(minute) && minute >= 0 && minute < 2880))
     return { refused: "invalid" };
   const when = await loggingDay(at, day, true);
   if (!when) return { refused: "future" };
-  return made(at, () =>
-    logEstimate(at.db, at.owner, { name, day, minute }, { ...when, choices: [] }),
+  const t = tapped(tap);
+  const ask = { name, day, minute, ...t.ask };
+  return made(at, ask, when.today, () =>
+    logEstimate(at.db, at.owner, ask, { ...when, choices: [], ...t.ctx }),
   );
 }
 
@@ -581,19 +611,35 @@ export async function saveDockPins(at: Place, dock: Dock): Promise<Dock> {
 
 /**
  * The day's steps from the dock (ACT-19, BD-40; his 29 Nov: «modificabile per intero, ma anche
- * con incrementi»): `total` is the count as it is now — typed whole, or the count shown plus
- * his step. Today it is the reading of this minute, never a sum of taps: the day reads its
+ * con incrementi»): `count` is the count as it is now, typed whole, or his step over the count
+ * shown (over the one stored, when another screen added to it since). Today it is the reading of this minute, never a sum of taps: the day reads its
  * last. On a day gone there is no minute: it is the day's closing count. Answers the reading's
- * id and its undo (a new reading taken away, or the one replaced put back); null when refused.
+ * id and its undo (a new reading taken away, or the one replaced put back), and the
+ * count now; null when refused.
  */
 export async function logSteps(
   at: Place,
   day: string,
-  total: number,
-): Promise<{ id: string; undo: string | null } | null> {
-  if (!ISO.test(day) || !Number.isInteger(total)) return null;
+  count: StepsAsk,
+  tap?: Tap,
+): Promise<{ id: string; undo: string | null; count: number } | null> {
+  const whole = typeof count === "number";
+  const numbers = whole ? [count] : [count?.by, count?.shown];
+  if (!ISO.test(day) || !numbers.every((n) => Number.isInteger(n))) return null;
   // the one verb (`core/things`, PAT-60): the reading of this minute, or the day's closing one
-  return logHere(at, { key: kindKey("steps"), day, minute: null, amount: total });
+  const r = await logHere(
+    at,
+    {
+      key: kindKey("steps"),
+      day,
+      minute: null,
+      ...(whole ? { amount: count } : { more: { by: count.by, shown: count.shown } }),
+    },
+    tap,
+  );
+  // no count: tried again, and stored the first time
+  const stands = r?.count ?? (whole ? count : count.shown + count.by);
+  return r && { id: r.id, undo: r.undo, count: stands };
 }
 
 /** Today's «Salta» (PL-43): one ciclo's step skipped this day only, or back. */

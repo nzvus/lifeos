@@ -23,16 +23,23 @@ import { isTraining, rankNow, thingFacts } from "@lifeos/core/things/things";
 import { common } from "@/i18n/common";
 import { add as W } from "@/i18n/add";
 import { usePending } from "./pending";
-import { undoOf, type AddThing, type Made, type Picked } from "./things-view";
+import { oneAdd } from "./one-add";
+import { undoOf, type AddThing, type Made, type Picked, type Tap } from "./things-view";
 import { withScores, type DayScore } from "./day-bound";
 import { whole, type Vote, type VoteWords } from "./votes";
 
 export type AddPick = {
-  pick: (key: string, day: string, minute: number | null) => Promise<Picked>;
+  pick: (
+    key: string,
+    day: string,
+    minute: number | null,
+    block?: undefined,
+    tap?: Tap,
+  ) => Promise<Picked>;
   /** «Annulla» of a pick: its token reverted (PAT-21, Q-544 (a)). */
   revert: (token: string) => Promise<boolean>;
   /** «+» with a name: a meal «stima» at the spot's minute (Q-277 (a)). */
-  make?: (name: string, day: string, minute: number | null) => Promise<Picked>;
+  make?: (name: string, day: string, minute: number | null, tap?: Tap) => Promise<Picked>;
   /** A routine or an exercise: its session starts and the gym opens; a refusal, else it goes
    *  (Q-296 (a)). */
   start?: (key: string) => Promise<string | null>;
@@ -78,6 +85,7 @@ export function AddThings({
   voti: scores,
   pins,
   day,
+  drawnToday = false,
   rankAt,
   at,
   acts,
@@ -91,6 +99,8 @@ export function AddThings({
   /** His preferiti, as thing keys, in his order (the dock's pins). */
   pins: readonly string[];
   day: string;
+  /** The day was today when the page was drawn (`Tap`). */
+  drawnToday?: boolean;
   /** The minute «Adesso» ranks for: now, or the empty time's. */
   rankAt: number;
   /** The minute a pick is logged at: null = now (the day's head). */
@@ -155,9 +165,12 @@ export function AddThings({
         : null;
     onPicked?.();
     start(async () => {
-      const p = await acts.pick(r.thing.key, day, at).catch(() => null);
+      const p = await oneAdd([r.thing.key, day, at], (id) =>
+        acts.pick(r.thing.key, day, at, undefined, { id, drawnToday }),
+      );
       const m = p && "id" in p ? p : null;
-      if (tmp) pending!.settle(tmp, m?.id ?? null);
+      // on another day than the page's: not on its rail
+      if (tmp) pending!.settle(tmp, m && !m.day ? m.id : null);
       // the new entry opens on the rail, lit by the open box's halo, its amount ready (Q-382 (a))
       if (m) pending?.open(m.id);
       if (m) say(r.name + " · " + W.inPlace.logged, undoPick(m));
@@ -166,7 +179,9 @@ export function AddThings({
   };
   const make = acts.make
     ? async (name: string) => {
-        const p = await acts.make!(name, day, at).catch(() => null);
+        const p = await oneAdd(["make", name, day, at], (id) =>
+          acts.make!(name, day, at, { id, drawnToday }),
+        );
         if (!p || !("id" in p)) return W.inPlace.failed;
         pending?.open(p.id);
         say(name + " · " + W.inPlace.logged, undoPick(p));

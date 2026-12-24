@@ -315,7 +315,6 @@ export const food = {
     whole: "Il pasto",
     estimate: "Una stima a mano: registrandolo conta come stima, con questi totali.",
     foods: "Ingredienti",
-    openFood: (name: string) => "Apri " + name,
     open: "Apri",
   },
 } as const;

@@ -9,6 +9,7 @@ export { dragShift, lockAxis, type Drag } from "./swipe-axis";
 export { resolveGlyph, type GlyphOf, type IconRegistry } from "./glyph";
 export { ICONS } from "./icons.generated";
 export { Glyph, type GlyphSize } from "./Glyph";
+export { useWaits } from "./waits";
 export {
   Box,
   MiniScore,
@@ -102,7 +103,7 @@ export { SHELL_LOOK } from "./shell-look";
 export { OnRail } from "./OnRail";
 export { dockTop, onDock } from "./found";
 export { tint, type Tint } from "./tint";
-export { NavBar, AreaFilter, AREAS, PLACES, type Area, type Place } from "./NavBar";
+export { NavBar, AreaFilter, PLACES, type Area, type Place } from "./NavBar";
 export { DateNav, type DayBars, type Rhythm } from "./DateNav";
 export { useLevel, nextLevel, readLevel } from "./levels";
 export { useHeld, HeldKeep, heldHere, heldStore, NO_HELD, type Held } from "./held";
@@ -218,6 +219,7 @@ export {
   type StepEnd,
   type StepEndsProps,
 } from "./Stepper";
+export { typedNumber } from "./value-edit";
 export { InPlace } from "./InPlace";
 export { MergeSheet } from "./MergeSheet";
 export { Library, type LibraryRow, type LibrarySection } from "./Library";

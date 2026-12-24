@@ -227,7 +227,11 @@ export const DRAWS: Record<ActName, Draw> = {
     days(r, today),
     r.pick(["complete", "partial", null]),
   ],
-  addWater: async (_db, _o, r, today) => [days(r, today), r.pick([250, 500])],
+  addWater: async (_db, _o, r, today) => [
+    days(r, today),
+    r.pick([250, 500]),
+    { drawnToday: r.next() < 0.5 },
+  ],
   setDrinkMl: async (db, o, r) => {
     const e = await entry(db, o, r, (x) => ["water"].includes(x.kind));
     return e && [e.id, r.int(100, 900)];
@@ -269,7 +273,11 @@ export const DRAWS: Record<ActName, Draw> = {
   saveDockPins: async (_db, _o, r) => [
     { pins: [r.pick(["water", "steps"])], off: [], step: { steps: r.int(100, 900) } },
   ],
-  logSteps: async (_db, _o, r, today) => [days(r, today), r.int(100, 9000)],
+  logSteps: async (_db, _o, r, today) => [
+    days(r, today),
+    r.next() < 0.5 ? r.int(100, 9000) : { by: 500, shown: r.int(0, 9000) },
+    { drawnToday: r.next() < 0.5 },
+  ],
   skipStep: async (db, o, r, today) => {
     const c = await thing(db, o, r, "cycle");
     return c && [days(r, today), c.id, r.next() < 0.6];

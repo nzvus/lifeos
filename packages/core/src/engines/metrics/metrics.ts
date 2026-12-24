@@ -10,7 +10,7 @@ export function exactSum(values: readonly (string | number)[]): string {
   return values.reduce<Big>((a, v) => a.plus(v), new Big(0)).toString();
 }
 
-export type WindowResult = "met" | "missed" | "excused" | "unknown";
+type WindowResult = "met" | "missed" | "excused" | "unknown";
 
 /**
  * Consecutive windows meeting the target, counted back from the latest.

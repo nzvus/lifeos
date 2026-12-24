@@ -143,11 +143,8 @@ export type VerbServer = {
       unit: "g" | "ml",
     ) => Promise<string | null>;
     setPack: (formatId: string, size: number, unit: "g" | "ml") => Promise<Answer>;
-    /** A pack's price in € typed in its box (his Q-52 (a)): a purchase today; `before` for undo. */
-    packPrice?: (
-      formatId: string,
-      euros: number,
-    ) => Promise<{ refused: string } | { before: number | null }>;
+    /** A pack's price in € typed in its box (his Q-52 (a)): a purchase today. */
+    packPrice?: (formatId: string, euros: number) => Promise<Answer>;
     /** A barcode asked in the band, and the brand Open Food Facts gives for it (his §226). */
     lookup: (code: string) => Promise<BarcodeAnswer>;
     /** «Conferma» on the preview: written, the fields in `keep` left the food's (Q-464 (P1)). */
@@ -165,27 +162,13 @@ export type VerbServer = {
       /** «Annulla»: the token the bin answered (PAT-21, Q-544 (a)). */
       back: (token: string) => Promise<boolean>;
     };
-    /** A kind or micro per 100 typed in place (his §224); `before` puts it back. */
-    estimate: (
-      itemId: string,
-      field: string,
-      value: number | null,
-      before?: { num: string | null; source: string | null; confidence: string | null },
-    ) => Promise<
-      | {
-          before: {
-            num: string | null;
-            source: string | null;
-            confidence: string | null;
-          };
-        }
-      | { refused: string }
-    >;
+    /** A kind or micro per 100 typed in place (his §224). */
+    estimate: (itemId: string, field: string, value: number | null) => Promise<Answer>;
   };
 };
 
 /** The object a verb is done on. */
-export type VerbTarget = {
+type VerbTarget = {
   type: string;
   id: string;
   title: string;
@@ -371,16 +354,9 @@ export function useObjectVerbs(server: VerbServer) {
         // null: the value taken away (a prep turned on again for the food, W-141 M3)
         value: number | null,
       ): Promise<string | null> => {
-        const b = server.brand!;
-        const r = await b.estimate(itemId, field, value).catch(() => null);
+        const r = await server.brand!.estimate(itemId, field, value).catch(() => null);
         if (!r) return refusal("lost");
-        if ("refused" in r) return r.refused;
-        say(
-          common.states.saved,
-          undoing(() => b.estimate(itemId, field, null, r.before)),
-        );
-        router.refresh();
-        return null;
+        return r.ok ? saved(Promise.resolve(r)) : r.refused;
       }
     : undefined;
 

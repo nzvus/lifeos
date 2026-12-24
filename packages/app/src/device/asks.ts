@@ -51,7 +51,8 @@ export type Ask = { day: IsoDate; now: string; say: WaterSay } & AskBody;
 /** What an ask does: read the box, or one of its writes. */
 export type AskBody =
   | { do: "read" }
-  | { do: "add"; ml: 250 | 500 }
+  /** `id`: its entry's; `drawnToday`: `core/things` `LogAsk`. */
+  | { do: "add"; ml: 250 | 500; id?: string; drawnToday?: boolean }
   | { do: "setMl"; id: string; ml: number }
   | { do: "setTime"; id: string; minute: number | null }
   | { do: "remove"; id: string }
@@ -213,8 +214,20 @@ export class Asks {
     const r = await logThing(
       db,
       owner,
-      { key: kindKey("water"), day: ask.day, minute: null, amount: ask.ml },
-      { clock, now, today, choices: [] },
+      {
+        key: kindKey("water"),
+        day: ask.day,
+        minute: null,
+        amount: ask.ml,
+        drawnToday: ask.drawnToday === true,
+      },
+      {
+        clock,
+        now,
+        today,
+        choices: [],
+        ...(ask.id && UUID.test(ask.id) ? { id: ask.id } : {}),
+      },
     );
     return r.ok ? { id: r.id, undo: this.undos.keep(r.undo) } : null;
   }

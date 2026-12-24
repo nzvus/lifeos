@@ -46,6 +46,7 @@ export function dayLists(d: DayRead, acts: DayActs, say: WaterSay) {
     ? [
         {
           day: d.date,
+          drawnToday: d.date === d.today,
           say,
           entry: d.water.entry,
           grown: d.water.grown,
@@ -117,7 +118,15 @@ export function DayDrawn({
   const { date, today, area, nowMinute, rows, untimed, planned, energy } = d;
   const water = d.water !== null;
   const { things, words, votes } = lists;
-  const add = { ...d.adds, acts: acts.add, voti: lists.voti, things, words, votes };
+  const add = {
+    ...d.adds,
+    drawnToday: date === today,
+    acts: acts.add,
+    voti: lists.voti,
+    things,
+    words,
+    votes,
+  };
   const empty =
     rows.length === 0 && untimed.length === 0 && !water && planned.length === 0;
 
@@ -251,6 +260,7 @@ export function DayDrawn({
         {d.dock && (
           <DayDock
             day={date}
+            drawnToday={date === today}
             row={d.dockRow}
             whole={d.dockWhole}
             all={d.intakes}

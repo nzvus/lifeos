@@ -19,7 +19,7 @@ export type QualityEntry = {
   estimated?: boolean | undefined;
 };
 
-export type Issue =
+type Issue =
   | { type: "missing"; days: IsoDate[] }
   | {
       type: "outOfRange";

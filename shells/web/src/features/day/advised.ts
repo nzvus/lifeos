@@ -20,7 +20,7 @@ import { partOf } from "@lifeos/core/kinds/signals";
 import { compoundsOf, type CompoundContext } from "./compounds";
 import { servingsOf } from "./present";
 
-export type ClockFor = "time" | "start" | "end";
+type ClockFor = "time" | "start" | "end";
 export type EntryAdvised = Partial<Record<ClockFor, ClockSpan[]>>;
 
 type Anchors = Omit<DayAnchors, "lastDose">;

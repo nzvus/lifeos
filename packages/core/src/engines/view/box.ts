@@ -13,7 +13,7 @@ import { INSTRUMENT_OF, type Instrument } from "./readings";
 import { kindRegistry, type Question } from "../../kinds";
 import type { Level } from "./view";
 
-export type BoxSlot = {
+type BoxSlot = {
   /** Its row in `orca/attributes.md`. */
   att: string;
   /** The code's name for it: the field's key, or the computed value's. */

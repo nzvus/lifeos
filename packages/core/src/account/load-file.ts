@@ -33,7 +33,7 @@ const LATER: Partial<Record<V2TableKey, string[]>> = {
 const CHUNK = 500;
 
 /** Parents before children, for a table whose rows point at rows of the same table. */
-export function parentsFirst<T extends Record<string, unknown>>(
+function parentsFirst<T extends Record<string, unknown>>(
   rows: readonly T[],
   refs: readonly string[],
 ): T[] {
@@ -64,7 +64,7 @@ type Row = Record<string, unknown>;
  * × 1 and what it adds (or its resolved lines), its parent cleared, its base kept as `basedOnId`.
  * The foods every meal counts stay the same. A file with none comes back as it is. Pure.
  */
-export function withoutVariants<
+function withoutVariants<
   T extends { catalog_items: unknown[]; catalog_parts: unknown[] },
 >(tables: T): T {
   const rows = tables.catalog_items as Row[];

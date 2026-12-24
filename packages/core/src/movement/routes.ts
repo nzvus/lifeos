@@ -21,9 +21,9 @@ import { call, defineVerb } from "../verbs/door";
 import type { Change } from "../verbs/writer";
 
 export const MODES = ["walk", "run", "bike", "bus", "train", "car", "mixed"] as const;
-export type Mode = (typeof MODES)[number];
+type Mode = (typeof MODES)[number];
 
-export type Route = {
+type Route = {
   id: string;
   name: string;
   mode: Mode;
@@ -37,7 +37,7 @@ export type Route = {
   life: Life;
 };
 
-export type RouteInput = {
+type RouteInput = {
   name: string;
   mode: string;
   distanceKm: string;
@@ -249,9 +249,10 @@ export const logTripVerb = defineVerb({
     minutes: z.number(),
     status: z.enum(["done", "planned"]),
   }),
-  write: async (w, { route, day, end, minutes, status }) => {
+  write: async (w, { route, day, end, minutes, status }, given) => {
     const [row] = await w.add(entries, [
       {
+        ...(given ? { id: given } : {}),
         kind: "trip",
         day,
         status,
@@ -292,6 +293,8 @@ export function logTrip(
   status: "done" | "planned" = "done",
   /** The rows it wrote are added here (`call`'s `into`). */
   into?: Change[],
+  /** Its id, when the caller has one (ADR-0070). */
+  given?: string,
 ): Promise<string> {
   const { id, mode, distanceKm, walkingM } = route;
   return call(
@@ -306,5 +309,6 @@ export function logTrip(
       status,
     },
     into,
+    given,
   );
 }

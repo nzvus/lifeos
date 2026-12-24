@@ -37,6 +37,7 @@ import { useCodePreview } from "./code-preview";
 import { useFoodPreps } from "./food-preps";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food as foodWords } from "@/i18n/food";
+import { packSize } from "./pack-size";
 import { pickProduct, type FoodView, type LibraryRow, type Product } from "./library";
 import { useCallback, useEffect, useState } from "react";
 
@@ -600,8 +601,8 @@ export function FoodPlanBox({
         ...(onPack && pid
           ? {
               onAdd: (name: string) => {
-                const n = Number(name.replace(",", ".").replace(/[^0-9.]/g, ""));
-                return n > 0
+                const n = packSize(name, unit);
+                return n !== null
                   ? onPack.addPack(pid!, n, unit)
                   : Promise.resolve(W.facts.packNeedsSize);
               },

@@ -9,7 +9,7 @@
  */
 import type { Kind } from "../kinds/kind";
 
-export const PAST_PLANNED = ["unconfirmed", "confirmed"] as const;
+const PAST_PLANNED = ["unconfirmed", "confirmed"] as const;
 export type PastPlanned = (typeof PAST_PLANNED)[number];
 export type Timing = { slackMin: number; pastPlanned: PastPlanned };
 

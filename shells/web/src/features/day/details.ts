@@ -27,6 +27,8 @@ export type Details = {
     value: string;
     /** Its stored number, when the tile is one he can change where it is (his §311). */
     num?: number;
+    /** A whole number (steps, ml): «12.000» typed is twelve thousand (door-7). */
+    whole?: true;
 
     /**
      * A yes/no or a choice he can change where it is (Q-51 (a); Q-386 (a)): its value and its
@@ -97,7 +99,7 @@ const SOURCE_WORDS: Record<string, string> = {
 const EDITED = new Set(["number", "integer", "scale"]);
 
 /** «9, 9, 5 × 60 kg · 7 × 55 kg»: the working sets in order, the reps of a run at one load together. */
-export function setsText(sets: DayItem["sets"]): string {
+function setsText(sets: DayItem["sets"]): string {
   const runs: { load: string | null; reps: string[] }[] = [];
   for (const s of sets.filter((x) => !x.warmup)) {
     const reps =
@@ -148,6 +150,9 @@ const FIELD_FAM: Record<string, string> = {
   afterToilet: "water",
   afterTraining: "train",
 };
+
+const isWhole = (i: DayItem, key: string) =>
+  i.kind.fields.some((f) => f.key === key && f.type === "integer");
 
 /** The field types its box shows as tiles and changes where they are (Q-387 (a)). */
 const IN_BOX = ["number", "integer", "scale", "boolean", "choice"];
@@ -234,6 +239,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
     stats.sort((a, b) => at(a.key) - at(b.key));
   }
   for (const x of stats) {
+    if (x.num !== undefined && isWhole(i, x.key)) x.whole = true;
     const fam = FIELD_FAM[x.key];
     if (fam) x.drawn = { field: x.key, fam, quiet: x.value === "no" || x.value === "—" };
   }
@@ -294,22 +300,24 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
   }
 
   // a meal «stima» of one line with no food (FD-92, Q-277 (a)): its label numbers, each a tile
-  // typed where it is (PAT-13), «—» while unknown, kcal first
+  // typed where it is (PAT-13), «—» while unknown, kcal first; the total of its porzioni, as its
+  // head and its box say it and as it is saved (estimates-3)
   const typed = typedEstimate(i.values, i.lines);
   if (typed) {
     const sums = typed.totals;
+    const times = Number(storedServings(i)) || 1;
     for (const [f, label, unit] of [
       ["kcal", "Kcal", "kcal"],
       ["protein", "Proteine", "g"],
       ["carbs", "Carboidrati", "g"],
       ["fat", "Grassi", "g"],
     ] as const) {
-      const v = sums[f];
+      const v = sums[f] === undefined ? NaN : Number(sums[f]) * times;
       stats.push({
         key: "stima:" + f,
         label,
-        value: v !== undefined ? F.num(Number(v), unit) : "—",
-        num: v !== undefined ? Number(v) : NaN,
+        value: Number.isNaN(v) ? "—" : F.num(v, unit),
+        num: v,
       });
     }
   }
