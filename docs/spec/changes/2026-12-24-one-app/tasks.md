@@ -1,9 +1,9 @@
 # Tasks — 2026-12-24-one-app
 
 a. [x] The history, the facts counted, the plan. Places: none (documents).
-b. [ ] Stop A: Q-680, Q-681, Q-682.
+b. [x] Stop A: Q-680 (a), Q-681 (a), Q-682 (a), 24 Dec.
 c. [ ] Version one: the seven things live, then seven days of use. Places: other leads' branches.
-d. [ ] The open pull requests and `2026-12-17-front-uniform` closed (proposal §5); `ROADMAP.md` rewritten.
+d. [ ] The open pull requests and `2026-12-17-front-uniform` closed (proposal §5); `ROADMAP.md` «Now» says the new order (done 24 Dec).
 
 0. [ ] The trial: the day's card at a week, on the user's phone. Nothing deleted. First commit: `check.py` counts the old pages left.
 1. [ ] The card at a week and a month; the back's rows marked 1. Out: `/oggi/andamento`, `/[area]/andamento` (Soldi's month kept until

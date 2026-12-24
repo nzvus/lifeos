@@ -1,6 +1,7 @@
 # Change 2026-12-24-one-app — one app from one set of pieces
 
-**Status:** a study and a plan, 24 Dec. **No app code.** Nothing is built until the user answers Q-680, Q-681, Q-682.
+**Status:** a study and a plan, 24 Dec. **No app code.** **Answered 24 Dec:** Q-680 (a), Q-681 (a),
+Q-682 (a), the user's «yc», about 13:50. Version one comes first; its table, with owners, is at the head of `BACKLOG.md` «Ready».
 **Zoom:** Z2 (places and measures, `product.md` PRD-01…04, PRD-16; one back function a fact, `model.md` MOD-40…43)
 and Z3 (`patterns.md` PAT-90, PAT-108, PAT-114). No detail is decided here.
 **ORCA cells:** none added. Read: the entry, the goal, the block (MOD-36), the measure. `cycle` and the day type go
@@ -159,8 +160,8 @@ writes a normal planned entry; one tap makes it done. Rows and data stay: slice 
   stay after. One plan, not two: `ROADMAP.md` is rewritten the day Q-680 is answered.
 - Q-532 (a) holds: its five empty tables go at slice 7, with `invites` and the two old cycle tables (old rows, to a file first).
 
-**Before slice 0, what is open is closed:** #650, #675, #681, #682 merged by their leads; #677, #678 merged or closed; #679 stays
-parked and is closed at slice 1, which deletes its pages; `2026-12-17-front-uniform` archived (its tasks 4, 6, 7 end here, 5 is #678).
+**Before slice 0, what is open is closed:** #650, #675, #681, #682 merged by their leads; #677, #678 merged or closed; #679 goes live as it is
+(the user's yes, 24 Dec), and slice 1 deletes its pages; `2026-12-17-front-uniform` archived (its tasks 4, 6, 7 end here, 5 is #678).
 
 ## Why this one ends
 | What stopped the past tries | Here |
@@ -195,4 +196,4 @@ month (slice 0 and 1 show it, one revert undoes it); other leads add pages (the 
 ## Not in this change
 App code; a new look; receipts, bank, runs, signals, portions; the tables' new names (Q-523) before slice 7.
 ## Stop
-Stop A: Q-680, Q-681, Q-682. Stop B: once a slice, on the user's phone.
+Stop A: passed, 24 Dec. Stop B: once a slice, on the user's phone.

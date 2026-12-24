@@ -65,7 +65,7 @@ the dock · the engines, the registry, the write door, the read door's rows, the
 Week strip and week rows of the Piano · polygon, ridge, measure tree · a second drawing of the macros · the generic
 Tile · the kcal track in a pasto's band · numbers added on the gym's bars · the pencil on a name · big tall tiles
 · weather as separate tiles · «Nell'Elenco» as a word · lists turned down · words where a number or a drawing
-stands · the four looks of 22 and 23 Dec, look 8 · Andamento's mend (#679), not now.
+stands · the four looks of 22 and 23 Dec, look 8 · more work on Andamento's look after #679.
 
 ## The rule
 A version is a short closed list. While it is open a new idea goes on the next list or takes the place of one
