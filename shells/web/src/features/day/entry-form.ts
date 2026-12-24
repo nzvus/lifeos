@@ -24,7 +24,7 @@ import type { Field, Kind } from "@lifeos/core/kinds";
 import { CHOICES, FIELDS, keyWords, NAMES } from "./words";
 
 /** Form names: a kind's field is "v.<key>", so it never meets the sheet's own. */
-export const VALUE = "v.";
+const VALUE = "v.";
 
 const STEP: Record<string, number> = {
   ml: 250,
@@ -149,7 +149,7 @@ export function readEntryForm(
 }
 
 /** A span placed by its end, as minutes of the page's day (start before end, under 24 h). */
-export function placeByEnd(
+function placeByEnd(
   form: Record<string, string>,
   boundaryMin: number,
   nowMin: number | null,

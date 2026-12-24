@@ -162,7 +162,7 @@ async function dayBrandsOf(
 const CHIP_VALUES = ["protein", "carbs", "fat", "fibre"] as const;
 
 /** A food judged after some preps: the label's values and its estimated micros (W-83 (1)). */
-export function stateJudge(j: MealRefs) {
+function stateJudge(j: MealRefs) {
   return (c: FoodChoice, per100: Record<string, string>, preps: readonly Prep[] = []) => {
     const est0 = lineEstimates({ itemId: c.foodId, productId: c.productId }, j.estimates);
     const group = c.drawing?.["group"];

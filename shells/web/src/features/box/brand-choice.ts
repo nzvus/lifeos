@@ -18,7 +18,7 @@ import { pickKey } from "@lifeos/core/food/states";
 import { food } from "@/i18n/food";
 
 /** A brand's macros per 100, as its label says them: its chip's kcal and strip. */
-export type BrandValues = Readonly<
+type BrandValues = Readonly<
   Partial<Record<"protein" | "carbs" | "fat" | "fibre", number>>
 >;
 

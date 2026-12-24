@@ -626,7 +626,7 @@ export function Box({
 }
 
 const SCORE_WORD = { met: "bene", part: "così così", no: "male", none: "" } as const;
-export const band = (v: number) =>
+const band = (v: number) =>
   v >= MET ? "var(--heat-good)" : v >= PART ? "var(--heat-fair)" : "var(--heat-bad)";
 
 /** A head's value: its number, its unit a size smaller (his §161). */

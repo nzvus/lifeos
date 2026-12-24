@@ -36,7 +36,7 @@ const weighPart = partOf("weight_trend");
 export const TRACKERS = ["peso", "sonno", "acqua", "passi"] as const;
 export type Tracker = (typeof TRACKERS)[number];
 
-export type TrackerView = {
+type TrackerView = {
   title: string;
   of: GlyphOf;
   context: string;

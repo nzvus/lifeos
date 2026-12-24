@@ -185,7 +185,7 @@ export type VerbServer = {
 };
 
 /** The object a verb is done on. */
-export type VerbTarget = {
+type VerbTarget = {
   type: string;
   id: string;
   title: string;

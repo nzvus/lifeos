@@ -24,7 +24,7 @@ import type { GlyphOf } from "./glyph";
 import { useLevel } from "./levels";
 
 type Tone = "good" | "warn" | "bad";
-export type ProgressPanel =
+type ProgressPanel =
   | {
       p: "ground";
       smooth: number[];

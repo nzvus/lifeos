@@ -8,7 +8,7 @@
  */
 import { WORDS } from "./words";
 
-export type SortWay = "down" | "up";
+type SortWay = "down" | "up";
 const ARROW: Record<SortWay, string> = { down: "↓", up: "↑" };
 
 export function SortChips({

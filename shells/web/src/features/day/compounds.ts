@@ -173,7 +173,7 @@ function caffeineNotes(
  * nothing else: no meta line, no pills, no «Composti» (each fact once, §272 (1)).
  * Only for an entry with no energy (a meal's compounds stay its pills).
  */
-export type IntakeDose = { gauge: NonNullable<BoxEntry["gauge"]>; at: ProgressData };
+type IntakeDose = { gauge: NonNullable<BoxEntry["gauge"]>; at: ProgressData };
 
 export function intakeDose(i: DayItem, ctx: CompoundContext): IntakeDose | null {
   const c = compoundsOf(i, ctx.compounds);

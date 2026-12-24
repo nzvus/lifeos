@@ -308,7 +308,7 @@ export const pct = (v: number, of: number) => ((v / of) * 100).toFixed(1) + "%";
 const g = (v: number) => F.n(v, 1);
 
 /** `dim`: another food is highlighted (L2). */
-export type Seg = { w: string; bg: string; planned: boolean; dim: boolean };
+type Seg = { w: string; bg: string; planned: boolean; dim: boolean };
 
 const total = (o: Record<string, number> | undefined) =>
   Object.values(o ?? {}).reduce((a, v) => a + v, 0);

@@ -14,10 +14,10 @@ import {
 import type { IsoDate } from "@lifeos/core/engines/time";
 
 export type Measure = { key: string; words: string; byDay: ReadonlyMap<IsoDate, number> };
-export type LinkPair = { x: string; y: string; lag: 0 | 1; words: string };
+type LinkPair = { x: string; y: string; lag: 0 | 1; words: string };
 
 /** The default pairs (kinds.md relations): sleep and the morning, the day and the night after. */
-export const LINK_PAIRS: readonly LinkPair[] = [
+const LINK_PAIRS: readonly LinkPair[] = [
   { x: "sleepH", y: "energy", lag: 0, words: "le ore di sonno e l’energia del mattino" },
   { x: "sleepH", y: "mood", lag: 0, words: "le ore di sonno e l’umore" },
   {
@@ -41,7 +41,7 @@ export const LINK_PAIRS: readonly LinkPair[] = [
   { x: "stress", y: "sleepH", lag: 1, words: "lo stress e il sonno della notte dopo" },
 ];
 
-export type LinkRow =
+type LinkRow =
   | { pair: LinkPair; ready: true; c: Correlation; says: string }
   | { pair: LinkPair; ready: false; have: number; need: number };
 

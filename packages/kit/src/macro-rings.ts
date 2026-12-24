@@ -17,7 +17,7 @@ import {
   type NutrientsData,
 } from "./nutrient-rows";
 
-export type RingPart = {
+type RingPart = {
   key: string;
   /** Grams where the part starts and ends, from zero along the macro. */
   g0: number;
@@ -197,7 +197,7 @@ function sum(m: Record<string, number> | undefined) {
   return Object.values(m ?? {}).reduce((a, v) => a + v, 0);
 }
 
-export type Stretch = {
+type Stretch = {
   /** Share of the piece, 0–1. */
   w: number;
   level: HeatLevel;

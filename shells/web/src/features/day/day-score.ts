@@ -323,7 +323,7 @@ export function weekScores(
 }
 
 /** One day's bars in the week strip (the developer's pick, 2026-10-25). */
-export type WeekBar = {
+type WeekBar = {
   /** The day's food against its targets, 0–1 (its score's «obiettivi del giorno»). */
   food: number | null;
   /** The worst limit as a share of its allowance (1 = at the limit). */

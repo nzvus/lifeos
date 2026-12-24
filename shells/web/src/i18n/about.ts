@@ -9,7 +9,7 @@
  */
 import { MODEL_WORDS } from "./judgements";
 
-export type About = {
+type About = {
   /** «Cos'è»: one sentence. */
   what: string;
   /** «Cosa tocca»: where the app uses it. */

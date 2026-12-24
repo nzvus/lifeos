@@ -18,7 +18,7 @@ export type Held<T> = { m: string; ms?: string[]; add?: Record<string, T> };
 const KEEP = 64;
 const TOLD = 16;
 
-export type HeldStore = {
+type HeldStore = {
   /** The list, from what came and what is held; null: this phone lacks a piece of it. */
   take: <T>(h: Held<T>) => readonly T[] | null;
   /** The newest lists' marks, as the cookie's text. */

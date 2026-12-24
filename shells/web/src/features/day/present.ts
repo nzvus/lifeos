@@ -20,7 +20,7 @@ import { OWN, minutesBetween, num, short } from "./boxes";
  * with no meal (14 named otherwise than their food), 16 a meal of one line; every item of a
  * kind of food lines is a meal (259 meals, 4 batches).
  */
-export function mealHref(i: DayItem): { nameHref?: string } {
+function mealHref(i: DayItem): { nameHref?: string } {
   // a kind of food lines (the registry's `composite.lines`, MOD-02): its item is a meal
   if (!hasLines(i.kind)) return {};
   if (i.item) return { nameHref: inLibrary("pasti", i.item.id) };

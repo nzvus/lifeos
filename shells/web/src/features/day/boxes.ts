@@ -14,7 +14,7 @@ import { MODE_WORDS } from "@/features/movement-words";
 type Pills = NonNullable<BoxEntry["pills"]>;
 
 /** One type's own parts of its box; each one missing falls back to the shared rule. */
-export type OwnBox = {
+type OwnBox = {
   title?: (i: DayItem) => string;
   value?: (i: DayItem) => string;
   meta?: (i: DayItem) => string;

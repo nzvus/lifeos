@@ -89,7 +89,7 @@ export function useUndos() {
 }
 
 /** What a line's keys run: the functions its slide and its «Su» and «Giù» run; none, no key. */
-export type LineKeys = {
+type LineKeys = {
   off?: (() => void) | undefined;
   up?: (() => void) | undefined;
   down?: (() => void) | undefined;

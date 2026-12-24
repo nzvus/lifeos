@@ -76,7 +76,7 @@ const WX_LAYERS: Record<
 const LEVEL_WORDS = ["il giorno", "macro e criteri", "tutti i nutrienti e l'energia"];
 
 /** The forecast's drawing behind a whole card: clouds, rain, snow, fog, a flash (VIS-75). */
-export function WeatherSky({
+function WeatherSky({
   sky,
 }: {
   sky: NonNullable<DayHeroData["weather"]>["sky"] | undefined;
