@@ -30,6 +30,8 @@ export type IngredientRow = {
   /**
    * The line itself, where `key` says what is on it and so changes with a pick (a saved meal's
    * food and brand): the same before and after, its row stays as it is, open and lit (Q-411).
+   * What the callbacks are given, and no two rows share it: two lines of one food can share `key`,
+   * the part they light (W-260).
    */
   line?: string;
   name: string;
@@ -82,6 +84,22 @@ type Words = {
   open?: (name: string) => string;
 };
 
+const lineOf = (r: Pick<IngredientRow, "key" | "line">) => r.line ?? r.key;
+
+/**
+ * The one row lit where two are the same part (`key`): the row last touched, `at`; a row with a
+ * part of its own is lit whenever its part is.
+ */
+export function rowLit(
+  r: Pick<IngredientRow, "key" | "line">,
+  rows: readonly Pick<IngredientRow, "key" | "line">[],
+  lit: string | null | undefined,
+  at: string | null,
+): boolean {
+  if (lit !== r.key) return false;
+  return lineOf(r) === at || !rows.some((x) => x.key === r.key && lineOf(x) === at);
+}
+
 /** The name cell's background for its share of the price (Q-237 (a)): the price colour, the rest plain. */
 export function priceBackground(w: number): string {
   const at = Math.max(0, Math.min(100, w)).toFixed(1);
@@ -98,8 +116,8 @@ export function IngredientTable({
 }: {
   rows: IngredientRow[];
   /** An amount typed: a refusal in words, or null (nothing answered: it is saved). */
-  onSet: (key: string, value: number) => Promise<string | null> | void;
-  onRemove: (key: string) => void;
+  onSet: (line: string, value: number) => Promise<string | null> | void;
+  onRemove: (line: string) => void;
   /** No add tile without it: a read-only table (an entry on the timeline, his §199). */
   onAdd?: () => void;
   /**
@@ -112,6 +130,7 @@ export function IngredientTable({
   const [editing, setEditing] = useState<string | null>(null);
   // a touched or edited ingredient lights its pieces in the box's bars (A4)
   const light = usePartLight();
+  const [at, setAt] = useState<string | null>(null);
   return (
     // one column for the scores down the table, a row without one keeping its icon (Q-184 (a))
     <div
@@ -130,23 +149,32 @@ export function IngredientTable({
         </button>
       )}
       {finding && <div className="k-findwin">{finding}</div>}
-      {rows.map((r) => (
-        <Row
-          key={r.line ?? r.key}
-          r={r}
-          editing={editing === r.key}
-          lit={light?.lit === r.key}
-          priced={light?.lit === PRICE_LIT}
-          onLight={() => light?.set(light.lit === r.key ? null : r.key)}
-          onEdit={(on) => {
-            setEditing((k) => (on ? r.key : k === r.key ? null : k));
-            if (on) light?.set(r.key);
-          }}
-          onSet={(v) => onSet(r.key, v)}
-          onRemove={() => onRemove(r.key)}
-          words={words}
-        />
-      ))}
+      {rows.map((r) => {
+        const line = lineOf(r);
+        const lit = rowLit(r, rows, light?.lit, at);
+        return (
+          <Row
+            key={line}
+            r={r}
+            editing={editing === line}
+            lit={lit}
+            priced={light?.lit === PRICE_LIT}
+            onLight={() => {
+              setAt(line);
+              light?.set(lit ? null : r.key);
+            }}
+            onEdit={(on) => {
+              setEditing((k) => (on ? line : k === line ? null : k));
+              if (!on) return;
+              setAt(line);
+              light?.set(r.key);
+            }}
+            onSet={(v) => onSet(line, v)}
+            onRemove={() => onRemove(line)}
+            words={words}
+          />
+        );
+      })}
     </div>
   );
 }

@@ -327,7 +327,6 @@ function List({
                 readFoods: server.food?.lines,
                 server: server.meal,
                 brandsOf,
-                said: (undo) => verbs.say(common.states.saved, undo),
                 saved: verbs.saved,
                 refused: (why) => verbs.say(why),
                 heldRow: (id) => {

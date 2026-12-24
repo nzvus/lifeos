@@ -464,7 +464,7 @@ const meals = [
       const l = await c.one(LINE);
       return from(MEALS, [l.id, l.food, 111 + i]);
     },
-    { ok: yes },
+    { ok: said },
   ),
   act(
     "kin-actions.ts",
@@ -477,7 +477,7 @@ const meals = [
       );
       return from(MEALS, [l.id, l.food, l.product]);
     },
-    { ok: yes },
+    { ok: said },
   ),
   act(
     "kin-actions.ts",

@@ -232,6 +232,8 @@ export type MealFood = {
   score?: BoxEntry["score"];
   /** Its preset preps, the pick's keys (Q-410 (a)); none: the line as weighed. */
   stati?: string[];
+  /** The marca it stores, no longer offered: which line it is (`lineAt`, W-260). */
+  gone?: string;
 };
 
 /** One food of a meal, as its row says it. */

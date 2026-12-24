@@ -411,6 +411,8 @@ export type RecipeChoice = {
     format?: string;
     /** Its preset preps (Q-410 (a)): a day's line starts as eaten after them. */
     stati?: string[];
+    /** The marca it stores, no longer offered: shown as its plain food (W-252), a line of its own. */
+    gone?: string;
   }[];
   uses: number;
   /** Its life in his log — uses ever, the newest's day, the day it was made (MOD-20). */
@@ -482,6 +484,9 @@ export function recipeChoices(
                     ? { format: pack }
                     : {}),
                   ...(preps ? { stati: preps } : {}),
+                  ...(withProduct && key !== withProduct
+                    ? { gone: product as string }
+                    : {}),
                 },
               ]
             : [];

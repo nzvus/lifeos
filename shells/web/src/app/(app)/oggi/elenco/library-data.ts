@@ -639,6 +639,7 @@ function ingredientsOf(
     quantity: number;
     format?: string;
     stati?: string[];
+    gone?: string;
   }): MealFood[] => {
     const f = by.get(x.key);
     const pack = x.format ? packById.get(x.format) : undefined;
@@ -662,6 +663,7 @@ function ingredientsOf(
             ...(cents ? { centsPer100: cents } : {}),
             ...(scoreFor?.(x.key) ? { score: scoreFor(x.key)! } : {}),
             ...(x.stati ? { stati: x.stati } : {}),
+            ...(x.gone ? { gone: x.gone } : {}),
           },
         ]
       : [];
