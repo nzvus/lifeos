@@ -18,7 +18,8 @@ export const SMARTBAND = {
   shows: "28.456",
 };
 
-export async function giveBand(context: BrowserContext) {
+/** `none`: the file never chosen. */
+export async function giveBand(context: BrowserContext, unchosen?: "none") {
   const file = fileOf({
     ...none,
     minutes: minutes(at(3, "23:00"), NOW, {
@@ -32,7 +33,7 @@ export async function giveBand(context: BrowserContext) {
     ],
     nights: [night(at(1, "22:12"), at(0, "06:41"))],
   });
-  const { hand } = handOf([file], answered("yes"));
+  const { hand } = handOf([unchosen ?? file], answered("yes"));
   await context.exposeFunction("__band", (what: keyof typeof hand, asked: never) =>
     hand[what](asked),
   );

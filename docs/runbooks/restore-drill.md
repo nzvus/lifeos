@@ -3,14 +3,15 @@
 ADR-0003: "an untested backup is only a promise". This drill restores a real
 backup into an **empty** throwaway database and compares row counts with
 production. Do it once after setup, then every few months, and after any
-change to `scripts/backup.sh` or the workflows.
+change to `scripts/backup.sh`, `scripts/store-dump.sh` or the workflows.
 
 ## Steps (local, no root needed)
 
 ```bash
-# 1. Download the newest backup artifact (web UI: Actions -> backup -> run -> Artifacts,
-#    or with GitHub CLI):
-gh run download --name db-backup-prod-RUN_ID --dir /tmp/drill
+# 1. Fetch the newest daily dump from private storage (each dump is a branch, `daily/<name>`;
+#    before a migration: `pre-migration/<name>`):
+b=$(gh api --paginate repos/nzvus/lifeos-dumps/git/matching-refs/heads/daily/ -q '.[].ref' | sort | tail -1)
+gh repo clone nzvus/lifeos-dumps /tmp/drill -- --depth 1 --branch "${b#refs/heads/}"
 
 # 2. Start a throwaway Postgres in /tmp (does not touch any system database):
 initdb -D /tmp/drill-pg -U drill --auth=trust

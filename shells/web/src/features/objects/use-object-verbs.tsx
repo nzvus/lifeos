@@ -100,14 +100,14 @@ export type VerbServer = {
       mealId: string,
       key: string,
       quantity: number | null | "usual",
-    ) => Promise<boolean>;
+    ) => Promise<Answer>;
     /** A food's brand changed in the meal's box, null = none (his §311, Q-51 (a)). */
     brand?: (
       mealId: string,
       key: string,
       product: string | null,
       format?: string | null,
-    ) => Promise<boolean>;
+    ) => Promise<Answer>;
     /** A line's preset preps set in the meal's box, the pick's keys (Q-410 (a)); false: refused. */
     stati?: (mealId: string, key: string, preps: readonly string[]) => Promise<boolean>;
     /** Each of the meal's foods with its preps, by food, read when its lines open (W-10). */
@@ -142,7 +142,7 @@ export type VerbServer = {
       size: number,
       unit: "g" | "ml",
     ) => Promise<string | null>;
-    setPack: (formatId: string, size: number, unit: "g" | "ml") => Promise<string | null>;
+    setPack: (formatId: string, size: number, unit: "g" | "ml") => Promise<Answer>;
     /** A pack's price in € typed in its box (his Q-52 (a)): a purchase today; `before` for undo. */
     packPrice?: (
       formatId: string,
@@ -231,8 +231,20 @@ export function rowVerbs(
 export const refusal = (r: string) =>
   objects.refused[r as keyof typeof objects.refused] ?? objects.refused.other;
 
+/** An answer that never came (no network): a refusal as any other, said by who asked. */
+const heard = (answer: Promise<Answer>): Promise<Answer> =>
+  answer.catch(() => ({ ok: false, refused: "lost" }));
+
 export function useObjectVerbs(server: VerbServer) {
   const router = useRouter();
+  /** A toast's «Annulla»: run, then the page read again; its answer goes to the toast. */
+  const undoing = (run: () => Promise<Answer | boolean | object>) => async () => {
+    const r = await run();
+    router.refresh();
+    return typeof r === "object" && "ok" in r ? r.ok : r;
+  };
+  const undoOf = (token: string | null) =>
+    token ? undoing(() => server.revert(token)) : undefined;
   const { say, toast } = useToast();
   const [merging, setMerging] = useState<VerbTarget | null>(null);
   // «Unisci» on a box: open in place under its actions row, never a sheet (Q-381 (a), rule 05)
@@ -243,7 +255,7 @@ export function useObjectVerbs(server: VerbServer) {
     let v = verb;
     if (v === "merge") return setMerging(t);
     if (v === "startFrom") return router.push(`${t.newHref}?da=${t.id}`);
-    let r = await server.run(t.type, t.id, v);
+    let r = await heard(server.run(t.type, t.id, v));
     // The trash absorbs «Archivia» (his §169): a thing already used is archived, not refused
     // (MOD-20: delete only if unused, else archive); the toast says which, with «Annulla».
     if (
@@ -254,17 +266,13 @@ export function useObjectVerbs(server: VerbServer) {
       r.offer === "archive"
     ) {
       v = "archive";
-      r = await server.run(t.type, t.id, v);
+      r = await heard(server.run(t.type, t.id, v));
     }
     if (!r.ok)
       return say(
         r.refused === "held" && r.detail ? objects.heldIn(r.detail) : refusal(r.refused),
       );
-    const u = r.undo;
-    say(
-      DONE[v] ?? common.states.saved,
-      u ? () => server.revert(u).then(() => router.refresh()) : undefined,
-    );
+    say(DONE[v] ?? common.states.saved, undoOf(r.undo));
     return v;
   };
 
@@ -339,13 +347,9 @@ export function useObjectVerbs(server: VerbServer) {
 
   /** A change made in place (PAT-13): «Salvato · Annulla»; a refusal in his words, or null. */
   const saved = async (answer: Promise<Answer>): Promise<string | null> => {
-    const r = await answer;
+    const r = await heard(answer);
     if (!r.ok) return refusal(r.refused);
-    const u = r.undo;
-    say(
-      common.states.saved,
-      u ? () => server.revert(u).then(() => router.refresh()) : undefined,
-    );
+    say(common.states.saved, undoOf(r.undo));
     router.refresh();
     return null;
   };
@@ -368,10 +372,12 @@ export function useObjectVerbs(server: VerbServer) {
         value: number | null,
       ): Promise<string | null> => {
         const b = server.brand!;
-        const r = await b.estimate(itemId, field, value);
+        const r = await b.estimate(itemId, field, value).catch(() => null);
+        if (!r) return refusal("lost");
         if ("refused" in r) return r.refused;
-        say(common.states.saved, () =>
-          b.estimate(itemId, field, null, r.before).then(() => router.refresh()),
+        say(
+          common.states.saved,
+          undoing(() => b.estimate(itemId, field, null, r.before)),
         );
         router.refresh();
         return null;
@@ -385,13 +391,14 @@ export function useObjectVerbs(server: VerbServer) {
   const bins = server.brand?.bin;
   const bin = bins
     ? async (which: "brand" | "pack", id: string, name: string): Promise<void> => {
-        const r = await bins[which](id);
+        const r = await bins[which](id).catch(() => null);
+        if (!r) return say(refusal("lost"));
         if ("refused" in r) return say(r.refused);
         say(
           name +
             " · " +
             (r.how === "deleted" ? common.states.deleted : common.states.archived),
-          r.undo ? () => bins.back(r.undo!).then(() => router.refresh()) : undefined,
+          r.undo ? undoing(() => bins.back(r.undo!)) : undefined,
         );
         router.refresh();
       }

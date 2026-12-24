@@ -51,13 +51,21 @@ export type TrashedEntry = { id: string; kind: string; day: IsoDate; deletedAt: 
 /** How long the trash keeps what was removed (V-01: «the 30-day trash»). */
 export const TRASH_DAYS = 30;
 
-/** The owner's entries removed in the last 30 days, the latest first (top-level only). */
+/** What the trash holds: the owner's entries removed in the last 30 days (top-level only). */
+export const inTrash = (owner: Owner, now: Date) =>
+  and(
+    ownedBy(entries, owner),
+    isNull(entries.parentId),
+    isNotNull(entries.deletedAt),
+    gte(entries.deletedAt, new Date(now.getTime() - TRASH_DAYS * 86_400_000)),
+  );
+
+/** The trash's entries, the latest first. */
 export async function readTrash(
   db: Db,
   owner: Owner,
   now: Date,
 ): Promise<TrashedEntry[]> {
-  const since = new Date(now.getTime() - TRASH_DAYS * 86_400_000);
   const rows = await db
     .select({
       id: entries.id,
@@ -66,15 +74,7 @@ export async function readTrash(
       deletedAt: entries.deletedAt,
     })
     .from(entries)
-    .where(
-      and(
-        ownedBy(entries, owner),
-        isNull(entries.parentId),
-        isNotNull(entries.deletedAt),
-        gte(entries.deletedAt, since),
-      ),
-    )
-    .orderBy(desc(entries.deletedAt))
-    .limit(200);
+    .where(inTrash(owner, now))
+    .orderBy(desc(entries.deletedAt));
   return rows.map((r) => ({ ...r, deletedAt: r.deletedAt! }));
 }

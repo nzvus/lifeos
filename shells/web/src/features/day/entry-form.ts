@@ -257,10 +257,7 @@ const typed = (n: string) => {
 };
 const clockOf = (t: Date | null, timeZone: string) => {
   if (!t) return "";
-  const m = localParts(t, timeZone).minute;
-  return (
-    String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0")
-  );
+  return F.time(localParts(t, timeZone).minute);
 };
 
 /** A logged entry as its sheet's starting values (the form's names). */
@@ -282,4 +279,31 @@ export function formOf(item: DayItem, timeZone: string): Record<string, string> 
           : v;
   }
   return out;
+}
+
+/** What the sheet was opened with, carried through its refusals (never a field of the form). */
+export const OPENED = "opened";
+
+/**
+ * The sheet as it is to be saved (MOD-11, BD-44): what was typed on it, and every field left as it
+ * was opened as the entry holds it now — changed since on another device or by the band, an old
+ * sheet never puts it back.
+ */
+export function typedOver(
+  prev: { values: Record<string, string>; n: number },
+  form: Record<string, string>,
+  now: Record<string, string>,
+): { form: Record<string, string>; opened: string } {
+  const opened =
+    prev.n === 0 ? JSON.stringify(prev.values) : (prev.values[OPENED] ?? "{}");
+  const was = JSON.parse(opened) as Record<string, string>;
+  return {
+    form: Object.fromEntries(
+      Object.entries(form).map(([k, v]) => [
+        k,
+        v === (was[k] ?? "") ? (now[k] ?? "") : v,
+      ]),
+    ),
+    opened,
+  };
 }

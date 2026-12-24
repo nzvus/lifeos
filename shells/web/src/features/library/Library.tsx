@@ -35,6 +35,7 @@ import { catalogType } from "@lifeos/core/kinds/catalog";
 import { WAY_FIELD } from "@lifeos/core/kinds/object-types";
 import { disusedFilter, thingMark } from "@lifeos/core/catalog/disused";
 import {
+  canLog,
   firstPick,
   headValue,
   nameOfId,
@@ -231,8 +232,9 @@ function List({
     onClick: () =>
       void server
         .log!.now("item:" + id)
+        .catch(() => null)
         .then((p) =>
-          "id" in p
+          p && "id" in p
             ? verbs.say(name + " · " + add.inPlace.logged, undoOf(server.log!.revert, p))
             : verbs.say(add.inPlace.failed),
         ),
@@ -265,9 +267,10 @@ function List({
     verbs.rename &&
     verbs.editValue && {
       add: async (dish, name, from) => {
-        const a = await addWay(dish, name, from);
-        const no = await verbs.saved(Promise.resolve(a));
-        return a.ok && a.made ? { made: a.made } : { refused: no ?? "" };
+        const made = addWay(dish, name, from);
+        const no = await verbs.saved(made);
+        const a = no === null ? await made : null;
+        return a?.ok && a.made ? { made: a.made } : { refused: no ?? "" };
       },
       rename: (id, name, first) =>
         first
@@ -317,7 +320,10 @@ function List({
         // its foods change in place (his §167).
         actions={[
           // logged now in one tap, «Annulla» in the toast (PAT-60, Q-178 (a)): no form
-          ...(server.log ? [logAction(log?.id ?? meal.id, log?.name ?? r.name)] : []),
+          // — nothing to log in one with no food left (W-244)
+          ...(server.log && canLog(meal)
+            ? [logAction(log?.id ?? meal.id, log?.name ?? r.name)]
+            : []),
           ...acts(r).filter((a) => a.key !== "startFrom"),
         ]}
         words={w.views}
@@ -327,7 +333,6 @@ function List({
                 readFoods: server.food?.lines,
                 server: server.meal,
                 brandsOf,
-                said: (undo) => verbs.say(common.states.saved, undo),
                 saved: verbs.saved,
                 refused: (why) => verbs.say(why),
                 heldRow: (id) => {
@@ -421,19 +426,9 @@ function List({
               onPack: {
                 addPack: server.brand.addPack,
                 // a confezione's grams typed on its held tile (Q-463 (M1)): «Salvato · Annulla»
-                setPack: async (
-                  id: string,
-                  size: number,
-                  unit: "g" | "ml",
-                  before: number,
-                ) => {
-                  const refused = await server.brand!.setPack(id, size, unit);
-                  if (!refused)
-                    verbs.say(
-                      common.states.saved,
-                      () => void server.brand!.setPack(id, before, unit),
-                    );
-                  return refused;
+                setPack: async (id: string, size: number, unit: "g" | "ml") => {
+                  const a = await server.brand!.setPack(id, size, unit);
+                  return a.ok ? verbs.saved(Promise.resolve(a)) : a.refused;
                 },
               },
               onCode: server.brand,
@@ -452,9 +447,8 @@ function List({
                 const r = await server.brand!.packPrice!(formatId, euros);
                 if ("refused" in r) return r.refused;
                 // «Annulla»: what that day had, or none
-                verbs.say(
-                  common.states.saved,
-                  () => void server.brand!.packPrice!(formatId, (r.before ?? 0) / 100),
+                verbs.say(common.states.saved, () =>
+                  server.brand!.packPrice!(formatId, (r.before ?? 0) / 100),
                 );
                 return null;
               },
@@ -469,6 +463,7 @@ function List({
             }
           : {})}
         {...(verbs.editEstimate ? { onEstimate: verbs.editEstimate } : {})}
+        onRefused={(why) => verbs.say(why)}
         {...(verbs.bin ? { onBin: (w, id, name) => void verbs.bin!(w, id, name) } : {})}
       />
     ) : (

@@ -26,7 +26,7 @@ export type SleepPeriod = {
 };
 
 export const JOIN_GAP_MIN = 120;
-const MAX_PIECE_MIN = 14 * 60;
+export const MAX_PIECE_MIN = 14 * 60;
 const DAY_MS = 86_400_000;
 const minutes = (a: Date, b: Date) => (b.getTime() - a.getTime()) / 60_000;
 

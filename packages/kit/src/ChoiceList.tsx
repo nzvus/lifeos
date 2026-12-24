@@ -28,6 +28,7 @@ import { VariantChip, type VariantFace } from "./VariantRow";
 import { PrepTiles } from "./PrepTiles";
 import type { CriteriaData } from "./Score";
 import { WORDS } from "./words";
+import { HeadChip } from "./HeadChip";
 
 /** An option as the app's tile (Q-292 (a)): its icon, its word, its price, its score. */
 export type ChoiceOption = FieldOption & {
@@ -46,8 +47,6 @@ export type ChoiceOption = FieldOption & {
 
 /** A key of the choice's own band, with the way it starts (PAT-42: a price from the lowest). */
 export type ChoiceSort = { key: string; label: string; way?: Way };
-
-const ARROW: Record<Way, string> = { down: "↓", up: "↑" };
 
 /** Past this many options, a search at the head (PAT-111). */
 export const CHOICE_SEARCH_FROM = 10;
@@ -202,22 +201,19 @@ export function ChoiceList({
           {keys.map((k) => {
             const on = k.key === by.sort;
             return (
-              <button
+              <HeadChip
                 key={k.key}
-                type="button"
-                className={"k-chip k-hchip" + (on ? " on" : "")}
-                aria-pressed={on}
-                onClick={() =>
+                label={k.label}
+                on={on}
+                way={by.way}
+                onTap={() =>
                   setBy(
                     on
                       ? pickSort({ ...by, chips: [] }, k.key)
                       : { sort: k.key, way: k.way ?? "down" },
                   )
                 }
-              >
-                {k.label}
-                {on ? " " + ARROW[by.way] : ""}
-              </button>
+              />
             );
           })}
         </div>

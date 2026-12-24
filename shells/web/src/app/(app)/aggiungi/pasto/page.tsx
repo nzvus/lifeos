@@ -27,8 +27,7 @@ import { repeatLines } from "@/features/food/composer";
 import { addContext } from "../kinds";
 import { usualQty } from "@lifeos/core/food/choices";
 import { saveMeal } from "./actions";
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { UUID } from "@lifeos/core/shapes";
 
 const ROLES = new Set(["breakfast", "lunch", "snack", "dinner"]);
 

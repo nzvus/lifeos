@@ -2,7 +2,7 @@
  * core/entries/inputs.ts — what a voce's verbs take (PAT-24, ADR-0070): the checked entry and
  * line of `check.ts` as schemas, so a command sent as JSON (times as text) runs the same.
  */
-import { z } from "zod";
+import * as z from "zod";
 import { isoDay } from "../kinds/recurrence";
 
 /** A time in a command: a Date here, its ISO text once sent (ADR-0070). */

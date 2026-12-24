@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
   "description": "lifeos v2's kit (docs/spec/patterns.md): one stylesheet, one icon registry, one formatter, the components every screen is made of.",
   "exports": {
     ".": "./src/index.ts",

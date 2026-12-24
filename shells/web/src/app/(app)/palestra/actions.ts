@@ -37,10 +37,10 @@ import {
 import type { Db } from "@lifeos/core/db/db";
 import type { Owner } from "@lifeos/core/identity/owner";
 import { add } from "@/i18n/add";
+import { ISO_DAY, UUID } from "@lifeos/core/shapes";
 
 const NOT_YOURS = add.inPlace.startGone;
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const WORDS: Record<SetError, string> = {
   reps: "Le ripetizioni sono un numero intero.",
   loadKg: "Scrivi il carico in kg, per esempio 22,5.",
@@ -49,13 +49,18 @@ const WORDS: Record<SetError, string> = {
   empty: "Scrivi le ripetizioni (o i secondi).",
 };
 
-/** Starts a session today, from one of the person's routines or from none. */
-export async function startGym(routineId: string): Promise<void> {
+/** Whose gym, and when: the session is his day's, started at this instant. */
+async function gymNow() {
   const owner = await requireOwner();
   const db = await getDb();
   const { clock } = await ownerClock();
   const now = new Date();
-  const today = logicalDay(now, clock);
+  return { owner, db, now, today: logicalDay(now, clock) };
+}
+
+/** Starts a session today, from one of the person's routines or from none. */
+export async function startGym(routineId: string): Promise<void> {
+  const { owner, db, now, today } = await gymNow();
   const routine = routineId
     ? (await readRoutines(db, owner, today, await readExercises(db, owner))).find(
         (r) => r.id === routineId,
@@ -64,6 +69,7 @@ export async function startGym(routineId: string): Promise<void> {
   const id = await startSession(db, owner, {
     day: today,
     startAt: now,
+    tappedAt: now,
     routineId: routine?.id ?? null,
     exerciseIds: routine?.exercises.map((e) => e.exerciseId) ?? [],
   });
@@ -79,11 +85,7 @@ export async function startGym(routineId: string): Promise<void> {
 export async function startThing(key: string): Promise<string | null> {
   const id = key.startsWith("item:") ? key.slice(5) : "";
   if (!UUID.test(id)) return NOT_YOURS;
-  const owner = await requireOwner();
-  const db = await getDb();
-  const { clock } = await ownerClock();
-  const now = new Date();
-  const today = logicalDay(now, clock);
+  const { owner, db, now, today } = await gymNow();
   const exercises = await readExercises(db, owner);
   const routine = (await readRoutines(db, owner, today, exercises)).find(
     (r) => r.id === id,
@@ -93,6 +95,7 @@ export async function startThing(key: string): Promise<string | null> {
   const session = await startSession(db, owner, {
     day: today,
     startAt: now,
+    tappedAt: now,
     routineId: routine?.id ?? null,
     exerciseIds: routine ? routine.exercises.map((e) => e.exerciseId) : [id],
   });
@@ -239,34 +242,30 @@ export async function setsGym(entryId: string, value: number | null): Promise<bo
   return done;
 }
 
-/** An exercise's own rest, changed from the gym (TR-07, Q-123 (a)): kept for that exercise. */
-export async function restGym(exerciseId: string, restS: number): Promise<boolean> {
+/** One of an exercise's own settings, kept for that exercise; false if not found. */
+async function keepOwn(
+  exerciseId: string,
+  own: Parameters<typeof saveExerciseSettings>[3],
+): Promise<boolean> {
   if (!UUID.test(exerciseId)) return false;
   const done = await saveExerciseSettings(
     await getDb(),
     await requireOwner(),
     exerciseId,
-    {
-      restS,
-    },
+    own,
   );
   revalidatePath("/corpo/sessione", "layout");
   return done;
 }
 
+/** An exercise's own rest, changed from the gym (TR-07, Q-123 (a)): kept for that exercise. */
+export async function restGym(exerciseId: string, restS: number): Promise<boolean> {
+  return keepOwn(exerciseId, { restS });
+}
+
 /** An exercise's own setup seconds, stepped from the gym (TR-62): kept for that exercise. */
 export async function setupGym(exerciseId: string, setupS: number): Promise<boolean> {
-  if (!UUID.test(exerciseId)) return false;
-  const done = await saveExerciseSettings(
-    await getDb(),
-    await requireOwner(),
-    exerciseId,
-    {
-      setupS,
-    },
-  );
-  revalidatePath("/corpo/sessione", "layout");
-  return done;
+  return keepOwn(exerciseId, { setupS });
 }
 
 /** Ends the session. */
@@ -324,7 +323,7 @@ export async function reopenGym(sessionId: string): Promise<void> {
 
 /** «Elimina la sessione»: to the trash (30 days, Settings → Trash), back to its day. */
 export async function removeGym(day: string, sessionId: string): Promise<void> {
-  if (!UUID.test(sessionId) || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
+  if (!UUID.test(sessionId) || !ISO_DAY.test(day)) return;
   await trashEntry(await getDb(), await requireOwner(), sessionId);
   revalidatePath("/", "layout");
   redirect("/oggi/" + day);

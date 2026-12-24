@@ -13,7 +13,7 @@
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { and, eq, isNull } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import { nightsRead } from "../../packages/core/src/band/which";
 import { DEVICE, saidIn, SEAL } from "../../packages/core/src/band/said";
 import { createDb, createLocalDb } from "../../packages/core/src/db/client";

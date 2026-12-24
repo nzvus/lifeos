@@ -6,6 +6,7 @@
  */
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { formOf } from "@/app/_server/form";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { loggedHref } from "@/app/_server/undo";
@@ -36,9 +37,13 @@ export async function newIntake(
   prev: IntakeFormState,
   data: FormData,
 ): Promise<IntakeFormState> {
-  const form: Record<string, string> = {};
-  for (const [k, v] of data.entries())
-    if (typeof v === "string") form[k] = v.trim().replace(",", ".");
+  const form = Object.fromEntries(
+    // a comma is a decimal's only in a number
+    Object.entries(formOf(data)).map(([k, v]) => [
+      k,
+      /^[\d.,\s]*$/.test(v) ? v.trim().replace(",", ".") : v.trim(),
+    ]),
+  );
   const errors: Record<string, string> = {};
   const name = recipeName(form["name"] ?? "");
   if (!name.ok) errors["name"] = "Dai un nome, per esempio Caffè o Magnesio.";

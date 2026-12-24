@@ -2,6 +2,7 @@
 // functions. F2, Ctrl+Z and the focus are tried in a browser (`e2e/gestures.spec.ts`).
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { keepUndo, lineKeys, undoLast } from "./keys";
+import { WORDS } from "./words";
 
 const off = vi.fn();
 const up = vi.fn();
@@ -66,6 +67,34 @@ describe("the page's undos (W-258, PAT-21)", () => {
     b?.();
     expect([undoLast(), undoLast()]).toEqual([true, false]);
     expect(ran).toEqual(["b", "a"]);
+  });
+
+  it("one lost on the way is told and stays; sent, it is not sent twice (undo-3)", async () => {
+    keepUndo(undefined);
+    const run = vi.fn().mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    const undone = vi.fn();
+    const undo = keepUndo(run, undone);
+    const sent = undo?.();
+    expect(undoLast()).toBe(false);
+    await sent;
+    expect(undone.mock.calls).toEqual([[WORDS.form.failed, undo]]);
+    await undo?.();
+    await undo?.();
+    expect([run.mock.calls.length, undone.mock.calls.length]).toEqual([2, 1]);
+    expect(undoLast()).toBe(false);
+  });
+
+  it("one refused, in each way a save says no, is told and spent (undo-3)", async () => {
+    for (const [no, why] of [
+      [false, WORDS.undone],
+      ["Non c'è più", "Non c'è più"],
+      [{ refused: "Non c'è più" }, "Non c'è più"],
+    ] as const) {
+      const undone = vi.fn();
+      await keepUndo(() => no, undone)?.();
+      expect(undone.mock.calls).toEqual([[why, undefined]]);
+      expect(undoLast()).toBe(false);
+    }
   });
 
   it("an act with no undo leaves nothing: the key never undoes the one before it", () => {

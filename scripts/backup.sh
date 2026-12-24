@@ -11,6 +11,7 @@
 #   3. Encrypt with `age` to a PUBLIC key. Whoever runs this (e.g. GitHub's
 #      servers) can encrypt but cannot decrypt: only your private key, which
 #      never leaves your machine, can. The plaintext dump is deleted.
+# Then scripts/store-dump.sh puts it in private storage.
 #
 # Usage:  DATABASE_URL=... AGE_RECIPIENT=age1... scripts/backup.sh OUT_DIR
 # DATABASE_URL: use Neon's DIRECT url (no "-pooler"): pg_dump needs a real session.

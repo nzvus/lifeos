@@ -10,7 +10,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { and, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { z } from "zod";
+import * as z from "zod";
 import { Device, overHttp } from "@lifeos/app/device/device";
 import { migrateDevice } from "@lifeos/app/device/migrate";
 import {
