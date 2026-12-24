@@ -29,7 +29,7 @@ import type { DayClock, IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 import { dayMinute } from "../day/timeline";
 import { kindRegistry, type Kind, type KindRegistry } from "../kinds";
-import { mainField } from "./log";
+import { mainField, newestFirst } from "./log";
 import { itemKey, kindKey, type Use } from "./things";
 
 /** An entry made of lines (a meal, an intake), as the registry declares it. */
@@ -55,6 +55,7 @@ function mainOf(kinds: KindRegistry): SQL | null {
     : sql`case ${entries.kind}${sql.join(whens, sql``)} end`;
 }
 
+/** His uses in the window, newest first. */
 export async function readUses(
   db: Db,
   owner: Owner,
@@ -94,7 +95,9 @@ export async function readUses(
         gte(entries.day, from),
         lte(entries.day, to),
       ),
-    );
+    )
+    // the order the tap takes its last by, so `lastNumbers` says what it logs (W-257)
+    .orderBy(...newestFirst());
   const ofLines = entryRows.filter(
     (v) => !v.itemId && kinds.has(v.kind) && hasLines(kinds.get(v.kind)),
   );

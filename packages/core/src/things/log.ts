@@ -22,7 +22,7 @@
  * no time, MOD-15) — a routine or an exercise too, its session planned, the gym not started;
  * only a count read now (steps) is refused there (`future`).
  */
-import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { entries, entryValues } from "../db/schema";
 import { checkEntry, type CheckedLine } from "../entries/check";
@@ -482,8 +482,18 @@ async function estimateOne(
   );
 }
 
-/** The values of his last done entry of the kind, as typed text: what one tap repeats. */
-/** His last done of a kind: its values and, for a span, its times. */
+/**
+ * The newest entry first, one order for what a row shows (`readUses`, `lastNumbers`) and what its
+ * tap logs again (`lastOf`): the latest by its time, of two in one minute the last made; the id
+ * only settles rows made in one go; one with no time is never the newest (W-257).
+ */
+export const newestFirst = () => [
+  sql`${entries.startAt} desc nulls last`,
+  desc(entries.createdAt),
+  desc(entries.id),
+];
+
+/** His last done of a kind: its values as typed text (what one tap repeats) and a span's times. */
 async function lastOf(
   db: Db,
   owner: Owner,
@@ -508,7 +518,7 @@ async function lastOf(
         isNull(entries.deletedAt),
       ),
     )
-    .orderBy(desc(entries.startAt), desc(entries.createdAt))
+    .orderBy(...newestFirst())
     .limit(1);
   if (!last) return null;
   const rows = await db

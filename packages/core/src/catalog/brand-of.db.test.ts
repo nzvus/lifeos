@@ -31,7 +31,7 @@ describe("«È una marca di…» (ADR-0060)", () => {
     gone = ids[1]!.id;
     await db.insert(s.catalogValues).values([
       { userId: a.id, itemId: keep, field: "kcal", num: "30" },
-      { userId: a.id, itemId: gone, field: "kcal", num: "36" },
+      { userId: a.id, itemId: gone, field: "kcal", num: "36", source: "off" },
     ]);
     const [e] = (await db
       .insert(s.entries)
@@ -73,6 +73,12 @@ describe("«È una marca di…» (ADR-0060)", () => {
     const mutti = c.find((x) => x.brand === "Mutti");
     expect(mutti?.foodId).toBe(keep);
     expect(Number(mutti?.per100["kcal"])).toBe(36);
+    // its 36 keeps where it came from (MOD-12, W-201)
+    const [own] = await db
+      .select()
+      .from(s.catalogValues)
+      .where(eq(s.catalogValues.itemId, mutti!.productId!));
+    expect(own?.source).toBe("off");
     expect(c.some((x) => x.key === gone)).toBe(false);
     const [l] = await db.select().from(s.entryLines).where(eq(s.entryLines.id, line));
     expect([l?.itemId, l?.productId]).toEqual([keep, mutti?.productId]);
