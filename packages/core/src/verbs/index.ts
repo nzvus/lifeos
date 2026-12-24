@@ -30,6 +30,7 @@ import { liveTwin } from "../catalog/live";
 import { time } from "../entries/inputs";
 import { restoreEntryVerb, trashEntryVerb } from "../entries/trash";
 import { detachIn } from "../food/kin";
+import { isPackName } from "../food/pack-name";
 import { readRecipeFamily } from "../food/recipes";
 import { ownedBy, type Owner } from "../identity/owner";
 import { catalogType, valuesSchema, type CatalogType, type Verb } from "../kinds/catalog";
@@ -374,6 +375,7 @@ async function create(
   const values = valuesSchema(t).safeParse(p?.values ?? {});
   if (!name || nameTooLong(name) || !values.success)
     return refuse("invalid", values.error?.message);
+  if (t.named === "weight" && !isPackName(name)) return refuse("invalid", "name");
   if (t.fields.some((f) => f.required && (p.values?.[f.key] ?? null) === null))
     return refuse("invalid", "required");
   const parentId = p.parentId ?? null;
@@ -438,6 +440,9 @@ async function edit(
   if (!values.success) return refuse("invalid", values.error.message);
   const name = p?.name === undefined ? undefined : cleanName(p.name);
   if (name === "" || (name && nameTooLong(name, item.name)))
+    return refuse("invalid", "name");
+  // a new pack name is its weight; the word it has stays (W-201)
+  if (name && t.named === "weight" && name !== item.name && !isPackName(name))
     return refuse("invalid", "name");
   if (name && (await nameTaken(w, item.catalog, item.parentId, name, item.id)))
     return refuse("name_taken");

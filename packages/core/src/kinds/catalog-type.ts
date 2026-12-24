@@ -69,6 +69,8 @@ export const catalogObject = z.object({
    * yet; the variants' model is a study before step 8.
    */
   variants: z.object({ overrides: z.array(z.string()).min(1) }).optional(),
+  /** What a new name of its things must be, when not free words (FD-03, W-201: a pack's weight). */
+  named: z.literal("weight").optional(),
   /** Its parts: another catalog type with a quantity (a meal's foods, a routine's exercises). */
   lines: z.object({ type: key }).optional(),
   capture: z.enum(["quick", "form", "composer", "timer"]),

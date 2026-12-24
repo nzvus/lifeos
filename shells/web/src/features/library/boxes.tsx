@@ -391,13 +391,7 @@ export function FoodPlanBox({
   onStart?: (foodId: string, start: string) => Promise<string | null>;
   /** A brand's packs in place (his §221). */
   onPack?: Pick<NonNullable<VerbServer["brand"]>, "addPack"> & {
-    /** `before`: the grams it had, for the toast's «Annulla». */
-    setPack: (
-      formatId: string,
-      size: number,
-      unit: "g" | "ml",
-      before: number,
-    ) => Promise<string | null>;
+    setPack: (formatId: string, size: number, unit: "g" | "ml") => Promise<string | null>;
   };
   /** A pack's price in € typed in place, «Salvato · Annulla» said (his Q-52 (a)). */
   onPackPrice?: (formatId: string, euros: number) => Promise<string | null>;
@@ -592,7 +586,7 @@ export function FoodPlanBox({
                 size: {
                   value: k.size,
                   label: W.facts.packSize,
-                  save: (n: number) => onPack.setPack(k.id, n, unit, k.size!),
+                  save: (n: number) => onPack.setPack(k.id, n, unit),
                 },
               }
             : {}),

@@ -153,14 +153,13 @@ export function thingFacts(
   return { uses: t.uses.length, near: d.near, days: d.all, ...(fav >= 0 ? { fav } : {}) };
 }
 
-/** A kind's newest number in the window read: what one tap logs again (`logThing`). */
+/**
+ * A kind's newest number in the window read: what one tap logs again (`logThing`). `uses` newest
+ * first, as `readUses` gives them: the order is the tap's own, never sorted again here (W-257).
+ */
 export function lastNumbers(uses: readonly Use[]): Map<string, number> {
   const newest = new Map<string, Use>();
-  for (const u of uses) {
-    const was = newest.get(u.key);
-    if (!was || u.day > was.day || (u.day === was.day && u.minute > was.minute))
-      newest.set(u.key, u);
-  }
+  for (const u of uses) if (!newest.has(u.key)) newest.set(u.key, u);
   const out = new Map<string, number>();
   for (const [k, u] of newest) if (u.value !== undefined) out.set(k, u.value);
   return out;
