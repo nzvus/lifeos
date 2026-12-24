@@ -35,7 +35,7 @@ apps) · 59.685 on 6 Nov · 91.176 on 1 Dec · 118.556 on 13 Dec · 136.234 on 2
 |---|---|---|---|---|---|
 | 1 | 4 Oct | paraphrase only: similar things live in several places (ADR-0038) | S13, six steps | 2 to 5 built that day; 1 «map and unify every page» and 6 not seen | replaced by the refactor (15c146c7, 9 Oct) |
 | 2 | 9 Oct | «forse va rifatto tutto da capo» (ROADMAP «phases 2b–3», 10 Oct) | phases 0 to 6 | 0 to 4 and part of 6 | the spec, then v2, both 15 Oct (6ac65786, ADR-0053) |
-| 3 | 15 Oct | «astrarre e unificare al massimo… anche a livello di pagine e di ui» (ADR-0053) | v2: engines, schema, slices, switch | engines by 17 Oct; 157 of 280 live requests built on 6 Nov, 101 partly | «completamente inusabile» (`archive/spec-v2/design-register.md` §V, 29 Oct); «la specifica è un casino» (`ledger.md`:51, 6 Nov) |
+| 3 | 15 Oct | «astrarre e unificare al massimo… anche a livello di pagine e di ui» (ADR-0053) | v2: engines, schema, slices, switch | engines by 17 Oct; 157 of 280 live requests built on 6 Nov, 101 partly; it took v1's place that day and is today's app | «completamente inusabile» (`archive/spec-v2/design-register.md` §V, 29 Oct); «la specifica è un casino» (`ledger.md`:51, 6 Nov) |
 | 4 | 30 Oct | «ripensare da capo… prendendo il meglio dalle 2 versioni» | map D, five steps | 1 to 3 | inferred: the requests of 3 Nov, then 6 Nov |
 | 5 | 6 Nov | «come ci assicuriamo che… non abbiamo di nuovo lo stesso problema» (ADR-0061) | one spec, one registry, v1 off, type by type | done by 12 Nov, every task but two by hand | finished; the same day «still redundunt and confusing, and messy, and slow» (AR five-places/proposal.md:7). The week of use planned (Q-20) was skipped (W-02) |
 | 6 | 13 Nov | «devi rifare tutto da capo» (same file:19) | five places, then ORCA rounds, then one Tile | 3 of 14 tasks; 42 of 67 sub-items | inferred: each new frame took over (20, 24, 27 Nov); «È estenuante» (:4586); closed by a summary, 28 Nov |
@@ -45,7 +45,7 @@ apps) · 59.685 on 6 Nov · 91.176 on 1 Dec · 118.556 on 13 Dec · 136.234 on 2
 | 10 | 15 to 23 Dec | «adesso è arrivato il momento di uniformare veramente» (W-207) | one front, then look 8 | 3 of 8 tasks (the wall, 357 classes to 0, stays) | look 8 refused, 23 Dec 23:16 (W-265) |
 
 **What repeats.** Work judged by a test ended (engines, registry, write door, the wall). Work judged by the
-user's eye ended when it used pieces already liked, and began again when it was drawn new. Seven of ten were
+user's eye ended when it used pieces already liked, and began again when it was drawn new. Six of ten were
 overtaken by a wider plan, not by a failure. No try wrote when a version is finished; try 5 did reach its
 list, and the list was not the user's use. **Against it:** many single pieces were tried and liked the same
 week (the ricette chips, edit in place, the moves, the push), and no data was lost.
