@@ -36,7 +36,7 @@ export const food = {
     taken: "Hai già un ingrediente con questo nome.",
     noName: "Open Food Facts non dà un nome: scrivilo tu.",
     /** An assunzione is made with its dose: «+» asks both in one line (W-42). */
-    intakeName: "Nome e dose, per esempio Magnesio 3 g",
+    intakeName: "Nome e dose (3 g)",
     noDose: "Scrivi anche quanto pesa una dose, in g o ml: per esempio «Magnesio 3 g».",
     foodGone: "Questo ingrediente non c’è più: scegline un altro.",
   },
