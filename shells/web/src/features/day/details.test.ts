@@ -279,6 +279,15 @@ describe("a pasto «stima» typed in its box (FD-92, Q-277 (a))", () => {
       estimateWaits(estimate({ kcal: "450", protein: "9", carbs: "54", fat: "21" })),
     ).toBe(false);
   });
+  it("its tiles say the total of its porzioni, as its head does (estimates-3)", () => {
+    const two = estimate({ kcal: "300" });
+    two.values["servings"] = "2.0000";
+    expect(details(two).stats.find((x) => x.key === "stima:kcal")).toMatchObject({
+      value: F.num(600, "kcal"),
+      num: 600,
+    });
+    expect(present(two).value).toBe("600");
+  });
   it("its head says its kcal or nothing, never the riga's placeholder «100 g»", () => {
     expect(present(estimate({})).value).toBe("");
     expect(present(estimate({ kcal: "450" })).value).toBe("450");

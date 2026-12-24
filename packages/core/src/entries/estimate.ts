@@ -5,7 +5,7 @@
 import { and, eq } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
-import { entryLines, entryLineValues } from "../db/schema";
+import { entryLines, entryLineValues, entryValues } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { call, defineVerb } from "../verbs/door";
 import { lockedKind } from "./values";
@@ -24,8 +24,9 @@ const ESTIMATE_MAX: Record<string, number> = {
 
 /**
  * One label number of a meal «stima» typed in its box (FD-92, Q-277 (a)): the entry's one line
- * with no food holds it per 100 of its amount. Answers what it held (null: unknown) for
- * «Annulla»; undefined when not an estimate or out of bounds.
+ * with no food holds it per 100 of its amount. `value` is the meal's total, as its box shows it:
+ * the line holds one serving, so it is divided by the porzioni here (estimates-3). Answers the
+ * total it had (null: unknown); undefined when not an estimate or one serving is out of bounds.
  */
 export const setEstimateNumVerb = defineVerb({
   name: "setEstimateNum",
@@ -33,8 +34,20 @@ export const setEstimateNumVerb = defineVerb({
   write: async (w, { id, field, value }) => {
     const max = ESTIMATE_MAX[field];
     if (max === undefined) return undefined;
-    if (value !== null && !(value >= 0 && value <= max)) return undefined;
     if ((await lockedKind(w.db, w.owner, id)) !== "meal") return undefined;
+    const [s] = await w.db
+      .select({ num: entryValues.num })
+      .from(entryValues)
+      .where(
+        and(
+          ownedBy(entryValues, w.owner),
+          eq(entryValues.entryId, id),
+          eq(entryValues.field, "servings"),
+        ),
+      );
+    // none stored is one (FOOD-38)
+    const servings = Number(s?.num) || 1;
+    if (value !== null && !(value >= 0 && value / servings <= max)) return undefined;
     const lines = await w.db
       .select({ id: entryLines.id, itemId: entryLines.itemId, q: entryLines.quantity })
       .from(entryLines)
@@ -42,6 +55,8 @@ export const setEstimateNumVerb = defineVerb({
     const [l] = lines;
     if (lines.length !== 1 || !l || l.itemId !== null || !(Number(l.q) > 0))
       return undefined;
+    // what a number per 100 is multiplied by to be the total shown
+    const times = (Number(l.q) / 100) * servings;
     const where = and(
       eq(entryLineValues.lineId, l.id),
       eq(entryLineValues.field, field),
@@ -56,10 +71,11 @@ export const setEstimateNumVerb = defineVerb({
         {
           lineId: l.id,
           field,
-          num: String(+((value * 100) / Number(l.q)).toFixed(2)),
+          // the column's 4 decimals: a third of a total comes back as the total typed
+          num: String(+(value / times).toFixed(4)),
         },
       ]);
-    return was ? +((Number(was.num) * Number(l.q)) / 100).toFixed(2) : null;
+    return was ? +(Number(was.num) * times).toFixed(2) : null;
   },
 });
 
