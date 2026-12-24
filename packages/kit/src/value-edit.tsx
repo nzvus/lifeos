@@ -46,6 +46,21 @@ export type ValueEditor<T> = {
   mode: "decimal" | "numeric" | "text";
 };
 
+/** Thousands as the app writes them: «12.000», «1.234,5»; never «0.125». */
+const GROUPED = /^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/;
+
+/**
+ * A typed number: a decimal comma or dot, and the dot of the thousands where nothing else can be
+ * meant (a comma after it, or two dots) or where the field is `grouped`: a count or a weight in
+ * grams, never typed to three decimals (door-7). null: not a number. Pure.
+ */
+export function typedNumber(raw: string, grouped = false): number | null {
+  const t = raw.trim();
+  const dots = GROUPED.test(t) && (grouped || t.includes(",") || t.split(".").length > 2);
+  const n = Number((dots ? t.replaceAll(".", "") : t).replace(",", "."));
+  return t !== "" && Number.isFinite(n) ? n : null;
+}
+
 /** A number typed in place: a decimal comma, never under 0; `above` refuses 0 too (a weight). */
 export function numberEditor(e: {
   value: number;
@@ -53,14 +68,16 @@ export function numberEditor(e: {
   save: (value: number) => Promise<string | null>;
   digits?: number | undefined;
   above?: boolean | undefined;
+  /** «1.000» is a thousand here; so it is in a whole number (`digits` 0). */
+  grouped?: boolean | undefined;
 }): ValueEditor<number> {
   const digits = e.digits ?? 1;
   return {
     value: e.value,
     text: Number.isFinite(e.value) ? F.input(e.value, digits) : "",
     parse: (raw) => {
-      const n = Number(raw.trim().replace(",", "."));
-      return raw.trim() === "" || !Number.isFinite(n) || n < 0 || (e.above && n === 0)
+      const n = typedNumber(raw, e.grouped ?? digits === 0);
+      return n === null || n < 0 || (e.above && n === 0)
         ? { refused: WORDS.form.number }
         : { ok: n };
     },

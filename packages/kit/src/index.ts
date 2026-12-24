@@ -218,6 +218,7 @@ export {
   type StepEnd,
   type StepEndsProps,
 } from "./Stepper";
+export { typedNumber } from "./value-edit";
 export { InPlace } from "./InPlace";
 export { MergeSheet } from "./MergeSheet";
 export { Library, type LibraryRow, type LibrarySection } from "./Library";
