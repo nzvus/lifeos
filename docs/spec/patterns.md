@@ -194,6 +194,12 @@ A screen is only a composition of these pieces (PRD-18).
   way's has no bin: it goes with the pasto. The Elenco lists pasti, found by a ricetta's name too; the add
   has one row a pasto, a tap on it logging the most used, and another ricetta its own row («Pasto ·
   ricetta») only when searched. Web: `features/library/ways.tsx` `MealWays`; kit `MealBox` `variants`.
+  **Two more doors to a ricetta** (Q-568 (a), Q-569 (a), W-159; look not yet approved), each opened in
+  place under the actions row (PAT-101 `opened`). «Nell'Elenco» on a voce of a saved pasto whose lines
+  changed asks once: two tiles of the kit's one choice (PAT-111, `ChoiceList`), «Questa ricetta» and
+  «Nuova ricetta»; every other voce is saved at the first tap. «È una ricetta di…» in a pasto's box
+  opens the add tile's search over the other pasti (`AddTile`, as «Unisci»): a tap joins it. Web:
+  `features/day/library-act.tsx`, `features/library/way-of.tsx`.
 
 - **PAT-104** **An entry's name is the door to its object** (his «yc», §156, §158):
   open, the line naming the catalog object an entry came from («Gnocchi alla sorrentina») links to

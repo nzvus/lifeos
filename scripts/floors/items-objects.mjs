@@ -458,6 +458,17 @@ const meals = [
   ),
   act(
     "kin-actions.ts",
+    "wayOf",
+    "a pasto a ricetta of another (/cibo/elenco?vista=pasti)",
+    async (c, i) => {
+      const meal = await c.one(MEAL, i);
+      const dish = await c.one(live("recipe", `and i.id <> '${meal.id}'`));
+      return from(MEALS, [meal.id, dish.id]);
+    },
+    { ok: said },
+  ),
+  act(
+    "kin-actions.ts",
     "mealFood",
     "a pasto's food, its grams (/cibo/elenco?vista=pasti)",
     async (c, i) => {

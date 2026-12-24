@@ -282,16 +282,21 @@ export async function removeEntry(id: string): Promise<Saved | null> {
 
 /**
  * «Nell'Elenco» on a food voce (W-56, Q-263 (a)): what the verb did or why not, and its undo;
- * a new saved meal's id made here, the command's (ADR-0070).
+ * a new saved meal's id made here, the command's (ADR-0070). A saved meal changed on the day asks
+ * first which ricetta takes its lines (Q-568 (a)): `as` is what was tapped.
  */
-export async function saveToLibrary(id: string): Promise<(Shelved & Saved) | null> {
-  if (!UUID.test(id)) return null;
+export async function saveToLibrary(
+  id: string,
+  as: "ask" | "this" | "new" = "ask",
+): Promise<(Shelved & Saved) | null> {
+  if (!UUID.test(id) || !["ask", "this", "new"].includes(as)) return null;
   const made = crypto.randomUUID();
-  const r = await saved(
-    (db, owner) => toLibrary(db, owner, id, made),
-    () => false,
-  );
-  return r && { ...r.value, undo: r.undo };
+  const db = await getDb();
+  const owner = await requireOwner();
+  const { value, undo } = await withUndo(owner, () => toLibrary(db, owner, id, made, as));
+  // asked, refused or the same: nothing written, no page to draw again
+  if (undo) revalidatePath("/", "layout");
+  return { ...value, undo };
 }
 
 /** «Togli i previsti (n)»: the day's planned rows to the trash; which went, and the undo. */

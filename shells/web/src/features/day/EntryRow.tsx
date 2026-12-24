@@ -54,7 +54,8 @@ import { CRITERION_SOURCES } from "@/features/food/lines-score";
 import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
 
-import { libraryAct, noteAct, railKey } from "./entry-acts";
+import { noteAct, railKey, type ToLibrary } from "./entry-acts";
+import { useLibraryAct } from "./library-act";
 import { useEntryClock, type ClockFor } from "./entry-clock";
 import type { EntryAdvised } from "./advised";
 import type { Details } from "./details";
@@ -190,7 +191,7 @@ export function EntryRow({
   onAddLine?: (key: string, name: string) => void;
   onRemoveLine?: (lineId: string, name: string) => void;
   /** «Nell'Elenco» (W-56, Q-263 (a)): a key of its actions row where its type has it. */
-  onToLibrary?: () => void;
+  onToLibrary?: ToLibrary;
   /**
    * The foods a line is added from: each with its closed box, ranked «Adesso» here (PAT-109,
    * PAT-42) — the add's own rows, so a meal's lines add as Today's head does (S5).
@@ -411,6 +412,7 @@ export function EntryRow({
   // Opened, the meal's actions row (PAT-101, ACT-03, ACT-49): the porzioni once, as a stepper,
   // and the trash at its end; deleting is also a swipe to the left (FOOD-47).
   const stepping = served !== null && !!onServings;
+  const shelving = useLibraryAct(entry.type, onToLibrary);
   const actions: PlanAction[] = [
     ...(stepping
       ? [
@@ -431,7 +433,7 @@ export function EntryRow({
           },
         ]
       : []),
-    ...(proposed ? [] : libraryAct(entry.type, onToLibrary)),
+    ...(proposed ? [] : shelving),
     ...(proposed
       ? []
       : [

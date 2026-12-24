@@ -29,6 +29,7 @@ import { ExercisePlanBox } from "./exercise-box";
 import { LibraryMealBox, mealPrice } from "./MealIngredients";
 import { undoOf } from "@/features/add/things-view";
 import { MakeInPlace } from "./MakeInPlace";
+import { useWayOf } from "./way-of";
 import { heldAs, MealWays, type WayRow, type WayVerbs } from "./ways";
 import { mealPlan } from "@/features/box/meal";
 import { catalogType } from "@lifeos/core/kinds/catalog";
@@ -154,6 +155,7 @@ function List({
   stamp?: string;
 }) {
   const verbs = useObjectVerbs(server);
+  const wayOf = useWayOf(server, verbs.say);
   const [query, setQuery] = useState(find ?? "");
   // the row he came for, open at once (his §210); the one just made in place too (K2)
   const [openName, setOpenName] = useState(find);
@@ -251,14 +253,18 @@ function List({
                 id: x.obj.id,
                 name: x.name,
                 node: shut(x),
+                ...(x.archived ? { archived: true as const } : {}),
               },
             ]
           : [],
       );
-    return verbs.actions(
-      { ...o, title: r.name, others, ...(r.archived ? { archived: true } : {}) },
-      o.verbs,
-    );
+    return [
+      ...(r.meal && !r.archived ? wayOf({ id: r.meal.id, title: r.name }, others) : []),
+      ...verbs.actions(
+        { ...o, title: r.name, others, ...(r.archived ? { archived: true } : {}) },
+        o.verbs,
+      ),
+    ];
   };
   const addWay = server.meal?.way;
   const wayVerbs: WayVerbs | undefined = addWay &&
