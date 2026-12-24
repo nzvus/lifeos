@@ -23,20 +23,13 @@ import { MICRO_FIELDS } from "./micros";
 import { isPackName } from "./pack-name";
 import { OWN_FACTOR_FIELDS } from "./states";
 
-/** The fields a food or a brand carries as estimates per 100: kinds and micros (his §224). */
+/** The fields a food or a brand carries as estimates per 100: kinds, micros and an assunzione's compounds (his §224, W-42). */
 const ESTIMATE_FIELDS = new Set<string>([
   ...KIND_FIELDS,
   ...MICRO_FIELDS,
   ...COMPOUND_FIELDS,
 ]);
-import { ESTIMATE_CONFIDENCE } from "./meal";
-import {
-  mealCatalogs,
-  readRecipeFamily,
-  recipeName,
-  type RecipeNameError,
-} from "./recipes";
-import { mealEstimateFits } from "./meal-estimate";
+import { recipeName, type RecipeNameError } from "./recipes";
 
 export type FoodField = (typeof SNAPSHOT_FIELDS)[number];
 export type FoodValueError = "number" | "too_much" | "nova";
@@ -270,8 +263,7 @@ export type EstimateBefore = {
 
 /**
  * One kind, micro or compound per 100 of a live food or brand, typed in place (his §224): stored as yours
- * (source «typed», confidence 1); null removes it. On a brand it stays on that brand. On a stima,
- * any of its totals (W-56), as the estimate it is (0.6, MOD-12). Answers
+ * (source «typed», confidence 1); null removes it. On a brand it stays on that brand. Answers
  * what was there before, or "gone" / "field" when the item or the field is not one of these.
  */
 export const setEstimateVerb = defineVerb({
@@ -280,7 +272,7 @@ export const setEstimateVerb = defineVerb({
     itemId: z.string(),
     field: z.string(),
     num: z.string().nullable(),
-    as: z.object({ source: z.string(), confidence: z.string() }).optional(),
+    as: z.object({ source: z.string(), confidence: z.string() }),
   }),
   write: async (
     w,
@@ -288,15 +280,7 @@ export const setEstimateVerb = defineVerb({
   ): Promise<EstimateBefore | "gone" | "field"> => {
     // a food's own factor per prep (Q-336 (a)): % kept, on the food only (its brands read it)
     const factor = OWN_FACTOR_FIELDS.includes(field);
-    const meal = await liveItem(w.db, w.owner, itemId, mealCatalogs());
-    if (meal && !(await readRecipeFamily(w.db, w.owner)).mealEstimates.has(itemId))
-      return "gone";
-    if (
-      meal
-        ? !mealEstimateFits(field, Number(num ?? 0))
-        : !ESTIMATE_FIELDS.has(field) && !factor
-    )
-      return "field";
+    if (!ESTIMATE_FIELDS.has(field) && !factor) return "field";
     // sodium is read from the label's salt (micros.ts, the EU rule): a stored copy is never
     // read, so only its removal passes (Q-550 (a))
     if (field === "na" && num !== null) return "field";
@@ -309,15 +293,11 @@ export const setEstimateVerb = defineVerb({
         and(
           ownedBy(catalogItems, w.owner),
           eq(catalogItems.id, itemId),
-          inArray(
-            catalogItems.catalog,
-            factor ? ["food"] : ["food", "product", ...mealCatalogs()],
-          ),
+          inArray(catalogItems.catalog, factor ? ["food"] : ["food", "product"]),
           isNull(catalogItems.deletedAt),
         ),
       );
     if (!item) return "gone";
-    const typed = meal ? { confidence: ESTIMATE_CONFIDENCE } : {};
     const at = and(eq(catalogValues.itemId, itemId), eq(catalogValues.field, field))!;
     const [old] = await w.db
       .select({
@@ -328,10 +308,7 @@ export const setEstimateVerb = defineVerb({
       .from(catalogValues)
       .where(at);
     await w.drop(catalogValues, at);
-    if (num !== null)
-      await w.add(catalogValues, [
-        { itemId, field, num, source: "typed", confidence: "1", ...typed, ...as },
-      ]);
+    if (num !== null) await w.add(catalogValues, [{ itemId, field, num, ...as }]);
     return {
       num: old?.num ?? null,
       source: old?.source ?? null,
@@ -346,9 +323,9 @@ export function setEstimate(
   itemId: string,
   field: string,
   num: string | null,
-  as?: { source: string; confidence: string },
+  as: { source: string; confidence: string } = { source: "typed", confidence: "1" },
 ): Promise<EstimateBefore | "gone" | "field"> {
-  return call(db, owner, setEstimateVerb, { itemId, field, num, ...(as ? { as } : {}) });
+  return call(db, owner, setEstimateVerb, { itemId, field, num, as });
 }
 
 /**

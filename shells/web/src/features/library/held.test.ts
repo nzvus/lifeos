@@ -117,28 +117,3 @@ describe("a line keeps its place when its brand changes (Q-411)", () => {
     expect(at("latte:c", "latte:b", "pere")).toEqual(two);
   });
 });
-
-describe("a stima held (W-56)", () => {
-  it("is one line of its totals × k: its price counts, nothing is left as the pasto's own", () => {
-    const mealEstimate = meal("Dolce", [], { estimate: { kcal: "400", cents: "300" } });
-    const whole = meal(
-      "Pranzo",
-      [
-        ["recipe:Dolce", "200"],
-        ["rice", "80"],
-      ],
-      { parents: [{ id: "Dolce", k: 2 }] },
-    );
-    expect(heldAndOwn(whole, [mealEstimate, whole])).toEqual({
-      held: [
-        {
-          id: "Dolce",
-          name: "Dolce",
-          k: 2,
-          foods: [{ key: "recipe:Dolce", quantity: 200 }],
-        },
-      ],
-      own: [{ key: "rice", quantity: 80 }],
-    });
-  });
-});

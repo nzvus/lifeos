@@ -58,7 +58,7 @@ export { AboutTile, AboutWords, useAbout, type AboutText } from "./About";
 export type { Term } from "./terms";
 export { ListHead } from "./ListHead";
 export { AddTile, addResults, type AddResult } from "./AddTile";
-export { MergeInPlace, PickInPlace } from "./MergeInPlace";
+export { MergeInPlace } from "./MergeInPlace";
 export { IngredientTable, type IngredientRow } from "./IngredientTable";
 export { Verdict } from "./Verdict";
 export { FitLine } from "./FitLine";

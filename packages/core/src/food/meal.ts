@@ -6,13 +6,6 @@
  * checked as any entry's (core/entries `checkEntry`).
  */
 import type { CheckedLine } from "../entries";
-import {
-  ESTIMATE_FIELDS,
-  MEAL_ESTIMATE_GRAMS,
-  mealEstimateFits,
-  type EstimateField,
-} from "./meal-estimate";
-export { ESTIMATE_FIELDS, type EstimateField };
 import { weighed, type FoodChoice, type RecipeChoice } from "./choices";
 import { lineTotals } from "./totals";
 
@@ -58,41 +51,51 @@ export function checkMealLines(
  * A meal saved as a day's lines (pure; the one way for a tap and for the Piano, Q-410 (a)):
  * each at its saved amount, on the pack its ingredient names (Q-302 (a)), and beside them each
  * line's preset preps — the writer (`onUsualBrand`) turns its snapshot into «as eaten after
- * them» (FD-96). A stima it holds × k is a line of its totals, with no food (W-56): the voce is
- * then an estimate. Null when a part is no longer a valid line.
+ * them» (FD-96). Null when a part is no longer a valid line.
  */
 export function recipeLines(
   r: Pick<RecipeChoice, "parts">,
   choices: ReadonlyMap<string, FoodChoice>,
 ): { lines: CheckedLine[]; stati: (readonly string[] | undefined)[] } | null {
-  const weighed = r.parts.filter((p) => !p.mealEstimate);
   const checked = checkMealLines(
-    weighed.map((p) => ({ key: p.key, quantity: p.quantity })),
+    r.parts.map((p) => ({ key: p.key, quantity: p.quantity })),
     choices,
   );
-  if (!checked.ok && (weighed.length > 0 || r.parts.length === 0)) return null;
-  const foods = checked.ok ? [...checked.lines] : [];
+  if (!checked.ok) return null;
   return {
-    lines: r.parts.map((p) => {
-      if (p.mealEstimate)
-        return mealEstimateLine(p.mealEstimate.name, p.mealEstimate.per100, p.quantity);
-      const l = foods.shift()!;
-      return p.format ? { ...l, formatId: p.format } : l;
+    lines: checked.lines.map((l, i) => {
+      const pack = r.parts[i]?.format;
+      return pack ? { ...l, formatId: pack } : l;
     }),
     stati: r.parts.map((p) => p.stati),
   };
 }
 
-/** A stima as a voce's line: no food, its totals the values per 100 of its 100 g (FOOD-41). */
-export const mealEstimateLine = (
-  name: string,
-  per100: Record<string, string>,
-  quantity = String(MEAL_ESTIMATE_GRAMS),
-): CheckedLine => ({ itemId: null, productId: null, name, quantity, unit: "g", per100 });
-
+/** The totals a person may type for a meal they cannot compose (migration.md "estimated"). */
+export const ESTIMATE_FIELDS = [
+  "kcal",
+  "protein",
+  "carbs",
+  "sugars",
+  "fat",
+  "saturatedFat",
+  "fibre",
+  "salt",
+] as const;
+export type EstimateField = (typeof ESTIMATE_FIELDS)[number];
 export type EstimateError = "required" | "number" | "too_much";
 /** An estimate's confidence, as v1's estimated meals were converted. */
 export const ESTIMATE_CONFIDENCE = "0.60";
+const ESTIMATE_MAX: Record<EstimateField, number> = {
+  kcal: 10000,
+  protein: 1000,
+  carbs: 1000,
+  sugars: 1000,
+  fat: 1000,
+  saturatedFat: 1000,
+  fibre: 500,
+  salt: 100,
+};
 
 /**
  * Typed totals as the meal's one line (migration.md): no food, 100 g, the
@@ -115,13 +118,20 @@ export function checkEstimate(
       continue;
     }
     if (!/^\d+(\.\d{1,2})?$/.test(raw)) at[f] = "number";
-    else if (!mealEstimateFits(f, Number(raw))) at[f] = "too_much";
+    else if (Number(raw) > ESTIMATE_MAX[f]) at[f] = "too_much";
     else per100[f] = raw;
   }
   if (Object.keys(at).length > 0) return { ok: false, at };
   return {
     ok: true,
-    line: mealEstimateLine(name.trim() || "Stima", per100),
+    line: {
+      itemId: null,
+      productId: null,
+      name: name.trim() || "Stima",
+      quantity: "100",
+      unit: "g",
+      per100,
+    },
   };
 }
 

@@ -6,7 +6,6 @@
  * waits for the first ritmo that writes an entry (Q-402 (a); `from-tag.ts` kept). No row of keys
  * of its own in any state: «Ripeti nel Piano» is gone (his W-164, 11 Dec, over Q-401's park).
  */
-import type { ReactNode } from "react";
 import type { PlanAction, RailKey } from "@lifeos/kit";
 import { actionsOf } from "@lifeos/core/verbs/table";
 import { common } from "@/i18n/common";
@@ -63,30 +62,16 @@ export function noteAct(
     : [];
 }
 
-/** What was tapped where «Nell'Elenco» asks (Q-568 (a)): this ricetta, or a new one of its dish. */
-export type Which = "this" | "new";
-/** «Nell'Elenco» of a voce: true when it asks which ricetta first, nothing written yet. */
-export type ToLibrary = (as?: Which) => Promise<true | void>;
-
 /**
- * «Nell'Elenco» (W-56, Q-263 (a)): an icon of the actions row, the Elenco's own (PAT-101: «salva
- * come pasto»; W-207: never a word key) on a type the verbs' table gives the action, never a type named here (MOD-02). `asking`: what it
- * opens in place under the row (`library-act.tsx`).
+ * «Nell'Elenco» (W-56, Q-263 (a)): the Elenco's own icon in the actions row (PAT-101: «salva come
+ * pasto»; W-207: never a word key),
+ * on a type the verbs' table gives the action, never a type named here (MOD-02).
  */
 export function libraryAct(
   type: string | undefined,
   onClick: (() => void) | undefined,
-  asking?: ReactNode,
 ): PlanAction[] {
   return onClick && type && actionsOf(type).some((r) => r.action === "toLibrary")
-    ? [
-        {
-          key: "toLibrary",
-          label: food.library.key,
-          icon: "library",
-          onClick,
-          ...(asking ? { opened: asking } : {}),
-        },
-      ]
+    ? [{ key: "toLibrary", label: food.library.key, icon: "library", onClick }]
     : [];
 }

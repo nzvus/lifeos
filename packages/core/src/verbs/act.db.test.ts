@@ -12,7 +12,7 @@ import { revert } from "./writer";
 
 // PAT-24, PAT-21, Q-544 (a) (task 6b-2 of change 2026-12-15-write-door): `act` is one verb of
 // the door, its «Annulla» the rows it wrote. Every action on 60 seeded inputs over a person's
-// catalog and days (foods with a brand and a pack, a meal held by another, an archived food,
+// catalog and days (foods with a brand and a pack, meals as parent and child, an archived food,
 // exercises and a routine, a route, a tracker, a meal and a session logged, one in the trash),
 // types, ids of the other person's and of nothing among them: do then `revert` = every
 // `V2_TABLES` table as before; refused or thrown = nothing written; the command parsed again

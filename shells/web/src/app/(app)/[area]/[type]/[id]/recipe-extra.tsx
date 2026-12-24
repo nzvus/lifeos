@@ -5,7 +5,7 @@
  * behind its doors every nutrient, its foods (each a row that opens its food) and what it costs —
  * open at first, alone on its page. Under it «Registra» (the one primary) and «Cambia i cibi»
  * (its Composer, PAT-62). «Parti da» and Archivia are the page's verbs (PAT-16, PAT-19); no
- * «Famiglia» since the varianti went (his 27 Nov §333, R-333).
+ * «Famiglia» since the varianti became children (his 27 Nov §333, R-333).
  */
 import { F, MealBox } from "@lifeos/kit";
 import { ownerClock } from "@/app/_server/clock";

@@ -19,7 +19,7 @@ import { eatenWith, pickKey, preparationsFor, PRESET_FIELD } from "./states";
  * edibile among them when its share is on). The chain's rule is the day's (FD-96, `eatenWith`): a
  * pick it refuses on this food is not saved. The pick a line has by itself — only its part
  * edibile, or nothing on a food with none — is no preset: the key goes, the line as weighed.
- * Only its own line: a held meal's food changes in that meal (MOD-23). False when the meal is
+ * Only its own line: a parent's food changes in the parent (MOD-23). False when the meal is
  * not his live one, it has no such own line, the food is gone, or the pick is refused. It reads
  * and judges, then writes through one verb (`setRecipeParts`, PAT-24).
  */

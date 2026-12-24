@@ -116,7 +116,6 @@ export const DELETES: Record<string, readonly string[]> = {
   setEntryChoice: ["entry_values:*"],
   setEntryServings: ["entry_values:servings"],
   setEstimateNum: ["entry_line_values:*"],
-  setEstimateName: ["entry_values:label again"],
   // its other storages
   setExerciseSets: ["entry_values:sets"],
   setReadiness: ["entry_values:readiness"],
@@ -160,9 +159,7 @@ export const DELETES: Record<string, readonly string[]> = {
     "entries.deletedAt",
   ],
   "toLibrary changed": ["catalog_parts again"],
-  "toLibrary kin": ["catalog_parts", "catalog_parts again"],
   "toLibrary kinMore": ["catalog_parts again"],
-  "toLibrary heldMealEstimate": ["catalog_parts again"],
   "toLibrary savedEstimate": ["catalog_values:*"],
 };
 

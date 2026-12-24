@@ -54,7 +54,7 @@ export type Details = {
       unit: string;
       servings: number;
       /** An estimate's line (Q-281 (a)): its amount is not typed, it reads «stima». */
-      mealEstimate?: boolean;
+      stima?: boolean;
       /** Its food, brand and pack, for the «marca · confezione» drop-down (Q-238 (a)). */
       item: string | null;
       product: string | null;
@@ -278,7 +278,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
           product: l.productId,
           pack: l.formatId ?? null,
           ...(hasLinePreps(l.values) ? { stati: linePreps(l.values) } : {}),
-          ...(estimate ? { mealEstimate: true } : {}),
+          ...(estimate ? { stima: true } : {}),
         },
       });
     }

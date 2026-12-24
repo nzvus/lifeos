@@ -114,13 +114,13 @@ describe("core/verbs: one function per verb (PAT-24, MOD-20)", () => {
     const e = ok(
       await act(db, a, "edit", "route", r.id, {
         name: "Stazione nord",
-        values: { distanceKm: 1.5, mapsUrl: "https://maps.app.goo.gl/x" },
+        values: { distanceKm: 1.5, mapsUrl: "https://maps.example/x" },
       }),
     );
     expect((await item(r.id)).name).toBe("Stazione nord");
     expect(await values(r.id)).toMatchObject({
       distanceKm: 1.5,
-      mapsUrl: "https://maps.app.goo.gl/x",
+      mapsUrl: "https://maps.example/x",
     });
     ok(await undo(db, a, e.undo!));
     expect((await item(r.id)).name).toBe("Stazione");
@@ -496,7 +496,7 @@ describe("core/verbs: one function per verb (PAT-24, MOD-20)", () => {
         [oil, 10],
       ].sort(),
     );
-    // the held one goes; its foods × 2 are now the holder's own
+    // the parent goes; its foods × 2 are now the child's own
     ok(await act(db, a, "delete", "recipe", base, {}));
     expect((await item(base)).deletedAt).not.toBeNull();
     expect(await parts(child)).toEqual(

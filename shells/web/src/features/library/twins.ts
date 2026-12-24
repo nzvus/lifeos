@@ -3,8 +3,8 @@
  * near-duplicates; Q-11 «a», 7 Nov): the one name detector (`core/catalog/twins.ts`) for foods
  * and exercises — the same words in any order, one thing to merge — and beside it the food
  * proposals: a food with a brand in its name is a brand of the other. Never a pair he said are
- * different. No meal is proposed as a variant since the varianti went (R-333): a ricetta
- * is joined to its dish by hand, from its box (MOD-21). Pure.
+ * different. No meal is proposed as a variant since the varianti became children (R-333): kinship
+ * finds a meal's parents by itself (MOD-23). Pure.
  */
 import { brandInName } from "@lifeos/core/catalog/brand-of";
 import { nameKey, nameTwins, pairKey } from "@lifeos/core/catalog/twins";

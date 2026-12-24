@@ -46,12 +46,11 @@ export const food = {
   /** «Nell'Elenco» on a food voce (W-56, Q-263 (a)): its key, and its toast by what it did. */
   library: {
     key: "Nell’Elenco",
-    /** A saved meal changed on the day: which ricetta takes its lines (Q-568 (a)). */
-    which: { label: "Quale ricetta", this: "Questa ricetta", new: "Nuova ricetta" },
     made: (n: string) => "«" + n + "» salvato nell’Elenco",
     updated: (n: string) => "«" + n + "» aggiornato nell’Elenco",
     same: (n: string) => "«" + n + "» è già così nell’Elenco",
     taken: (n: string) => "Hai già un pasto «" + n + "» nell’Elenco",
+    kin: (n: string) => "«" + n + "» contiene un altro pasto: cambialo nell’Elenco",
     empty: "Nessun ingrediente da salvare nell’Elenco",
   },
   brands: {
@@ -198,13 +197,6 @@ export const food = {
       add: "Nuova ricetta",
       name: "Nome della nuova ricetta",
       rename: "Nome della ricetta",
-      /** «È una ricetta di…» (Q-569 (a)): its key, its search, its toast. */
-      of: {
-        key: "È una ricetta di…",
-        find: "Cerca un pasto",
-        done: (name: string, dish: string) =>
-          "«" + name + "» è una ricetta di «" + dish + "»",
-      },
     },
     ingredients: {
       add: "Aggiungi un ingrediente",

@@ -6,7 +6,6 @@
  */
 import { lifeOf } from "../catalog/disused";
 import { brandMean, useWeight } from "./brands";
-import { MEAL_ESTIMATE_GRAMS, mealEstimateFood } from "./meal-estimate";
 import { hasFood, type FoodChoice, type RecipeChoice, type RecipeWay } from "./choices";
 
 /**
@@ -130,7 +129,7 @@ export function meanPortion(
   for (const w of ways) {
     const share = useWeight(w.weigh) / uses;
     if (w.estimate) {
-      add(w.key, mealEstimateFood(w, w.estimate), MEAL_ESTIMATE_GRAMS * share);
+      add(w.key, estimateFood(w, w.estimate), 100 * share);
       continue;
     }
     for (const p of w.parts) {
@@ -144,3 +143,16 @@ export function meanPortion(
     by,
   };
 }
+
+/** A stima's totals as a food of 100 g, as its voce's one line is (FOOD-41). */
+const estimateFood = (w: RecipeWay, per100: Record<string, string>): FoodChoice => ({
+  key: w.key,
+  foodId: null,
+  productId: null,
+  name: w.name,
+  brand: null,
+  unit: "g",
+  per100,
+  uses: 0,
+  lastQty: null,
+});

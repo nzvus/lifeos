@@ -5,21 +5,24 @@
  * list opens its own box, where every value is changed in place (PAT-13). A food: a likely
  * duplicate is said once; digits, or the camera tile, ask the barcode under the row, whose Open
  * Food Facts hit «Crea da qui» makes the food from its label. A meal: its name, then its first
- * food in the search window under the row, made with 100 g — never an empty
- * meal, which no list shows —, or «Stima», a pasto with no ingredienti, its box typed (W-56). An
- * exercise: its name alone; an intake: its name and dose (W-42). Undo: its box's «Elimina».
+ * food in the search window under the row (as «+ genitore»), made with 100 g — never an empty
+ * meal, which no list shows. An exercise: its name alone; an intake: its
+ * name and dose (W-42). Undo: its box's «Elimina».
  */
 import { useState } from "react";
 import { Glyph, ListHead, Group, Key, Say } from "@lifeos/kit";
 import { LineAddRead, type ReadLines } from "@/features/add/LineAdd";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
-import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
 import { training } from "@/i18n/training";
 import { CodeBand } from "./code-band";
 
 const W = food.make;
-const EXERCISE = training.exercise.make;
+/** What is made from one typed line: the word of its «+», and what to type. */
+const BY_NAME = {
+  exercise: { add: training.exercise.make.add, name: training.exercise.make.add },
+  intake: { add: W.assunzione, name: W.intakeName },
+};
 const DIGITS = /^\d{8,14}$/;
 
 export function MakeInPlace({
@@ -32,7 +35,7 @@ export function MakeInPlace({
   readFoods: readFoods,
   onMade,
 }: {
-  kind: "cibo" | "pasto" | "esercizio" | "assunzione";
+  kind: "cibo" | "pasto" | keyof typeof BY_NAME;
   make: NonNullable<VerbServer["make"]>;
   lookup?: NonNullable<VerbServer["brand"]>["lookup"];
   /** The list's search, held by the list (it filters the rows). */
@@ -51,21 +54,13 @@ export function MakeInPlace({
   const [scan, setScan] = useState<{ camera: boolean; code?: string } | null>(null);
   const [mealName, setMealName] = useState<string | null>(null);
   const [pickError, setPickError] = useState<string | null>(null);
-  // `first` null: a stima
-  const makeMeal = (first: string | null) =>
-    void make.pasto(mealName!, first).then((r) => {
-      if ("made" in r) {
-        setMealName(null);
-        onMade(r.made);
-      } else setPickError(r.refused);
-    });
   if (kind === "pasto")
     return (
       <ListHead
         query={query}
         onQuery={onQuery}
         words={{ search, add: W.pasto, name: W.mealName }}
-        // its name kept, then its first food in the search's window under the row
+        // its name kept, then its first food in the search's window under the row (as «+ genitore»)
         onMake={async (name) => {
           setMealName(name);
           return false;
@@ -73,12 +68,18 @@ export function MakeInPlace({
         band={
           mealName && (
             <Group flow="window">
-              <Key onPress={() => makeMeal(null)}>{common.slots["estimate"]}</Key>
               {readFoods && (
                 <LineAddRead
                   read={readFoods}
                   search={W.first}
-                  onPick={(c) => makeMeal(c.id)}
+                  onPick={(c) =>
+                    void make.pasto(mealName, c.id).then((r) => {
+                      if ("made" in r) {
+                        setMealName(null);
+                        onMade(r.made);
+                      } else setPickError(r.refused);
+                    })
+                  }
                   onClose={() => setMealName(null)}
                 />
               )}
@@ -93,13 +94,11 @@ export function MakeInPlace({
       />
     );
   if (kind !== "cibo") {
-    const [add, name] =
-      kind === "esercizio" ? [EXERCISE.add, EXERCISE.add] : [W.assunzione, W.intakeName];
     return (
       <ListHead
         query={query}
         onQuery={onQuery}
-        words={{ search, add, name }}
+        words={{ search, ...BY_NAME[kind] }}
         onMake={async (name) => {
           const r = await make[kind](name);
           if (!("made" in r)) return r.refused;

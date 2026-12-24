@@ -107,7 +107,7 @@ it("a pasto's food changed in place: set, added, taken out; never a parent's foo
   expect(await setRecipeFood(db, a, toast, bread, null)).toBe(true);
   expect(await setRecipeFood(db, a, toast, bread, null)).toBe(false); // not there
   expect(await setRecipeFood(db, a, toast, ham, 0)).toBe(false);
-  expect(await setRecipeFood(db, a, big, toast, 2)).toBe(false); // a held meal, not a food
+  expect(await setRecipeFood(db, a, big, toast, 2)).toBe(false); // a parent, not a food
 
   const foods = await readFoodChoices(db, a, "2026-11-21");
   const recipes = await readRecipeChoices(db, a, "2026-11-21", foods);
@@ -118,7 +118,7 @@ it("a pasto's food changed in place: set, added, taken out; never a parent's foo
         .parts.map((p) => [p.key, Number(p.quantity)]),
     );
   expect(of(toast)).toEqual({ [ham]: 40, [cheese]: 20 });
-  // the holder follows the held one (MOD-23)
+  // the child follows its parent (MOD-23)
   expect(of(big)).toEqual({ [ham]: 40, [cheese]: 20 });
 });
 
@@ -145,7 +145,7 @@ it("a pasto's food takes another of its marche, its quantity kept; a twin line t
   expect(await setRecipeFoodBrand(db, a, porridge, oats + ":" + quaker, other)).toBe(
     false,
   ); // not its brand
-  expect(await setRecipeFoodBrand(db, a, big, porridge, null)).toBe(false); // a held meal, not a food
+  expect(await setRecipeFoodBrand(db, a, big, porridge, null)).toBe(false); // a parent, not a food
 
   const of = async (id: string) => {
     const foods = await readFoodChoices(db, a, "2026-11-21");

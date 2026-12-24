@@ -157,10 +157,6 @@ export const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
       fromId: r.next() < 0.6 ? dishId : anItem(r, p, "recipe_way", "recipe"),
     };
   },
-  makeWayOf: (r, p) => ({
-    mealId: r.next() < 0.3 ? named(p, "Porridge") : anItem(r, p, "recipe", "recipe_way"),
-    dishId: anItem(r, p, "recipe"),
-  }),
   replaceRecipe: (r, p) => {
     const estimate = r.next() < 0.3;
     return {

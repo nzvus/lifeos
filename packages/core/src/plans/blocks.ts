@@ -278,8 +278,6 @@ export async function listBlocks(
 
 /** The catalog types a blocco may hold (PL-01): a meal, a routine, a route. */
 export const BLOCK_OBJECTS = ["recipe", "routine", "route"] as const;
-/** What one may name: those, and a meal joined to a dish since (MOD-21, Q-569 (a)): its ricetta. */
-const HELD_OBJECTS: readonly string[] = [...BLOCK_OBJECTS, "recipe_way"];
 
 export type BlockWhatInput =
   | { kind: string; defaults?: Readonly<Record<string, string>> }
@@ -318,7 +316,7 @@ export async function setBlockWhat(
           and(
             ownedBy(catalogItems, owner),
             inArray(catalogItems.id, ids),
-            inArray(catalogItems.catalog, [...HELD_OBJECTS]),
+            inArray(catalogItems.catalog, [...BLOCK_OBJECTS]),
             isNull(catalogItems.deletedAt),
           ),
         );
@@ -420,7 +418,9 @@ export async function blockSeedOf(
     );
   const of = (f: string) => values.find((x) => x.field === f);
   const object =
-    v.itemId !== null && v.catalog !== null && HELD_OBJECTS.includes(v.catalog);
+    v.itemId !== null &&
+    v.catalog !== null &&
+    (BLOCK_OBJECTS as readonly string[]).includes(v.catalog);
   const servings = Number(of("servings")?.num ?? of("servings")?.text ?? "") || null;
   const category = of("category")?.text ?? null;
   return {

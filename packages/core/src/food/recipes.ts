@@ -16,8 +16,7 @@ import type { Db } from "../db/db";
 import { catalogItems, catalogParts, catalogValues } from "../db/schema";
 import type { CheckedLine } from "../entries";
 import { ownedBy, type Owner } from "../identity/owner";
-import { ESTIMATE_CONFIDENCE, ESTIMATE_FIELDS } from "./meal";
-import { MEAL_ESTIMATE_FIELDS, mealEstimateKey } from "./meal-estimate";
+import { ESTIMATE_CONFIDENCE, ESTIMATE_FIELDS, type EstimateField } from "./meal";
 import { letGo, nameTooLong, type FamilyItem, type Part } from "../catalog/family";
 import { checkedLine } from "../entries/inputs";
 import { liveItem, liveTwin } from "../catalog/live";
@@ -121,8 +120,7 @@ async function insertParts(w: Writer, id: string, parts: readonly Part[]) {
 
 /**
  * Every live meal of the owner, each ricetta too, as one family: its items, and `partsOf` — a meal's lines as
- * stored (a held meal, MOD-23, left as a line), null for an item that is not a meal of foods: a
- * food, or a stima, which is held whole (W-56).
+ * stored (a parent line, MOD-23, left as a line), null for an item that is not a meal.
  */
 export async function readRecipeFamily(db: Db, owner: Owner) {
   const items = await db
@@ -130,18 +128,8 @@ export async function readRecipeFamily(db: Db, owner: Owner) {
       id: catalogItems.id,
       parentId: catalogItems.parentId,
       catalog: catalogItems.catalog,
-      name: catalogItems.name,
-      mealEstimate: catalogValues.bool,
     })
     .from(catalogItems)
-    .leftJoin(
-      catalogValues,
-      and(
-        eq(catalogValues.itemId, catalogItems.id),
-        eq(catalogValues.userId, catalogItems.userId),
-        eq(catalogValues.field, ESTIMATE_MARK),
-      ),
-    )
     .where(
       and(
         ownedBy(catalogItems, owner),
@@ -175,10 +163,8 @@ export async function readRecipeFamily(db: Db, owner: Owner) {
         unit: r.unit,
         defaults: (r.defaults ?? {}) as Record<string, unknown>,
       }));
-  const mealEstimates = new Set(items.flatMap((i) => (i.mealEstimate ? [i.id] : [])));
-  const partsOf = (id: string) =>
-    family.has(id) && !mealEstimates.has(id) ? own(id) : null;
-  return { family, partsOf, mealEstimates };
+  const partsOf = (id: string) => (family.has(id) ? own(id) : null);
+  return { family, partsOf };
 }
 
 /** A meal's parts written again, its old ones gone, through the verb's Writer. */
@@ -202,7 +188,7 @@ const part = z.object({
 /**
  * A live meal's own lines written again as given (MOD-23): the one write of every change to a
  * meal's lines judged before the door (`setRecipeFood`, `setRecipeFoodBrand`, the presets, a
- * held meal set, let go or put in), a ricetta's too. False when it is not his live meal.
+ * parent set, let go or linked), a ricetta's too. False when it is not his live meal.
  */
 export const setRecipePartsVerb = defineVerb({
   name: "setRecipeParts",
@@ -224,65 +210,26 @@ export function setRecipeParts(
   return call(db, owner, setRecipePartsVerb, { id, parts });
 }
 
-/** A stima's typed totals, its price and micros too (`MEAL_ESTIMATE_FIELDS`). */
-export type MealEstimateTotals = Readonly<Record<string, string>>;
-
-/** A stima's totals among `fields`, as rows, at the estimate's confidence (MOD-12). */
-const totalRows = (
-  id: string,
-  totals: MealEstimateTotals,
-  fields = MEAL_ESTIMATE_FIELDS,
-) =>
-  fields.flatMap((field) =>
-    totals[field] === undefined
-      ? []
-      : [{ itemId: id, field, num: totals[field], confidence: ESTIMATE_CONFIDENCE }],
-  );
-const markRow = (id: string) => ({ itemId: id, field: ESTIMATE_MARK, bool: true });
-
-/** A saved stima written over: only the `fields` that changed, the others keep their source (W-201). */
-async function rewriteEstimate(
+/** A saved estimate's values: the mark and its typed totals at the estimate's confidence. */
+async function writeEstimate(
   w: Writer,
   id: string,
-  totals: MealEstimateTotals,
-  fields: readonly string[],
+  totals: Partial<Record<EstimateField, string>>,
 ): Promise<void> {
-  const was = new Map(
-    (
-      await w.db
-        .select({ field: catalogValues.field, num: catalogValues.num })
-        .from(catalogValues)
-        .where(
-          and(
-            ownedBy(catalogValues, w.owner),
-            eq(catalogValues.itemId, id),
-            inArray(catalogValues.field, [ESTIMATE_MARK, ...fields]),
-          ),
-        )
-    ).map((v) => [v.field, v.num]),
-  );
-  const moved = fields.filter((f) =>
-    totals[f] === undefined
-      ? was.has(f)
-      : !was.has(f) || Number(was.get(f)) !== Number(totals[f]),
-  );
-  const old = moved.filter((f) => was.has(f));
-  if (old.length > 0)
-    await w.drop(
-      catalogValues,
-      and(eq(catalogValues.itemId, id), inArray(catalogValues.field, old))!,
-    );
   await w.add(catalogValues, [
-    ...(was.has(ESTIMATE_MARK) ? [] : [markRow(id)]),
-    ...totalRows(id, totals, moved),
+    { itemId: id, field: ESTIMATE_MARK, bool: true },
+    ...ESTIMATE_FIELDS.flatMap((field) =>
+      totals[field] === undefined
+        ? []
+        : [{ itemId: id, field, num: totals[field], confidence: ESTIMATE_CONFIDENCE }],
+    ),
   ]);
 }
 
 /**
  * A saved meal written again from the composer (ledger FOOD-42): its name,
  * then either its foods (parts, each with its preferred product) or, for an
- * estimate, its typed totals — the old ones replaced, either way; the composer types eight of
- * them, so the others stay unless all are given (`whole`). Meals
+ * estimate, its typed totals — the old ones replaced, either way. Meals
  * already logged keep their lines (ADR-0007). "taken" when another live
  * recipe has the name, "gone" when it is not a live recipe, "empty" with
  * no food that can be a part.
@@ -292,11 +239,7 @@ export const replaceRecipeVerb = defineVerb({
   input: z.object({
     id: z.string(),
     name: z.string(),
-    checked: z.object({
-      lines: z.array(checkedLine),
-      estimate: z.boolean(),
-      whole: z.boolean().optional(),
-    }),
+    checked: z.object({ lines: z.array(checkedLine), estimate: z.boolean() }),
   }),
   write: async (w, { id, name, checked }): Promise<"ok" | "gone" | "taken" | "empty"> => {
     if (!checked.estimate && !checked.lines.some((l) => l.itemId)) return "empty";
@@ -325,19 +268,15 @@ export const replaceRecipeVerb = defineVerb({
       return "taken";
     await w.change(catalogItems, eq(catalogItems.id, id), { name });
     await w.drop(catalogParts, eq(catalogParts.itemId, id));
-    if (checked.estimate) {
-      const fields = checked.whole ? MEAL_ESTIMATE_FIELDS : ESTIMATE_FIELDS;
-      await rewriteEstimate(w, id, checked.lines[0]!.per100, fields);
-    } else {
-      await w.drop(
-        catalogValues,
-        and(
-          eq(catalogValues.itemId, id),
-          inArray(catalogValues.field, [ESTIMATE_MARK, ...MEAL_ESTIMATE_FIELDS]),
-        )!,
-      );
-      await insertParts(w, id, asParts(checked.lines));
-    }
+    await w.drop(
+      catalogValues,
+      and(
+        eq(catalogValues.itemId, id),
+        inArray(catalogValues.field, [ESTIMATE_MARK, ...ESTIMATE_FIELDS]),
+      )!,
+    );
+    if (checked.estimate) await writeEstimate(w, id, checked.lines[0]!.per100);
+    else await insertParts(w, id, asParts(checked.lines));
     return "ok";
   },
 });
@@ -355,7 +294,7 @@ export function replaceRecipe(
 /** The field marking a recipe as a saved estimate (its totals are values, not parts). */
 export const ESTIMATE_MARK = "estimate";
 
-/** Creates a saved estimate: the totals typed so far (none: all unknown); returns its id. */
+/** Creates a saved estimate: the meal's typed totals, kcal at least; returns its id. */
 export const createEstimateRecipeVerb = defineVerb({
   name: "createEstimateRecipe",
   input: z.object({ name: z.string(), totals: z.record(z.string(), z.string()) }),
@@ -364,7 +303,7 @@ export const createEstimateRecipeVerb = defineVerb({
       { ...(given ? { id: given } : {}), catalog: "recipe", name },
     ]);
     const id = row!.id;
-    await w.add(catalogValues, [markRow(id), ...totalRows(id, totals)]);
+    await writeEstimate(w, id, totals);
     return id;
   },
 });
@@ -373,7 +312,7 @@ export function createEstimateRecipe(
   db: Db,
   owner: Owner,
   name: string,
-  totals: MealEstimateTotals,
+  totals: Partial<Record<EstimateField, string>>,
 ): Promise<string> {
   return call(db, owner, createEstimateRecipeVerb, { name, totals });
 }
@@ -429,8 +368,8 @@ export async function readRecipe(
 
 /**
  * A meal's own lines and the food and brand a choice's key names (`food` or `food:product`);
- * null when the meal is not a live one of the owner, or the key names a meal (a held
- * one: changed in that meal, MOD-23). An archived one is let go here (Q-447 (a), his
+ * null when the meal is not a live one of the owner, or the key names a meal (a parent's
+ * line: changed in the parent, MOD-23). An archived parent is let go here (Q-447 (a), his
  * W-141: «non riesco proprio a eliminarlo»): its foods × k are among the lines given, so the
  * change that follows writes them as the meal's own — nothing is written when it is refused.
  */
@@ -442,8 +381,6 @@ export async function ownLines(
 ): Promise<{ mine: Part[]; food: string; product: string | undefined } | null> {
   const { family, partsOf } = await readRecipeFamily(db, owner);
   const stored = partsOf(id);
-  // a stima held is a held pasto's line, its × k typed there (`setParentK`)
-  if (key === mealEstimateKey(key.split(":")[1] ?? "")) return null;
   const [food, product] = key.split(":") as [string, string | undefined];
   if (!stored || family.has(food)) return null;
   const held = stored.map((p) => p.partItemId).filter((x) => family.has(x));
@@ -470,8 +407,8 @@ export async function ownLines(
 /**
  * A meal's food changed in place (his §169: «le quantità devono poter essere modificate… in
  * place»): `key` is the choice's key (`food` or `food:product`); a quantity sets it (adding the food
- * when it has none), null takes it out. A food that comes from a held meal is not its own: that
- * line's × k or the held meal itself changes it (MOD-23). False when the meal is not a live one of the owner, or the change is not
+ * when it has none), null takes it out. A food that comes from a parent line is not its own: its
+ * parent's multiplier or the parent itself changes it (MOD-23). False when the meal is not a live one of the owner, or the change is not
  * one (≤ 0 or over 5 kg, or a food it does not have to take out).
  */
 export async function setRecipeFood(
@@ -548,7 +485,7 @@ async function liveChild(
  * A meal's food changed to another of its brands, or to none (his §311: «nome marca» edited on
  * its tile; Q-51 (a)): its own line `key` (`food` or `food:product`) now names `product` (null:
  * «marca non indicata»), its quantity kept; a line already there with that brand takes both
- * quantities. Only its own line: a held meal's food changes in that meal (MOD-23). False when the
+ * quantities. Only its own line: a parent's food changes in the parent (MOD-23). False when the
  * meal is not his live one, it has no such own line, or the brand is the same.
  */
 export async function setRecipeFoodBrand(

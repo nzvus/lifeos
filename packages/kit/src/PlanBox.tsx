@@ -28,7 +28,7 @@ import { Box, type BoxDoor, type BoxEntry } from "./Box";
 import { List } from "./List";
 import { Glyph } from "./Glyph";
 import { PartLightContext, PRICE_LIT, type LitFactors } from "./part-light";
-import { SmallFacts, type FactEdit } from "./SmallFact";
+import { SmallFacts } from "./SmallFact";
 import {
   VariantRow,
   variantTile,
@@ -466,8 +466,6 @@ export function PlanBox({
     w: string;
     shares?: number[];
     costs?: readonly { label: string; shown: string }[];
-    /** Typed in place (a stima's: it has no parts to light). */
-    edit?: FactEdit;
   };
   entry: BoxEntry;
   /** In the plan's order; a slot with no data is left out by the caller (PRD-22). */
@@ -734,7 +732,6 @@ export function PlanBox({
                   glyph: { fam: "money" },
                   v: (v?.price ?? price)!.v,
                   w: (v?.price ?? price)!.w,
-                  ...(!v?.price && price?.edit ? { edit: price.edit } : {}),
                   ...(price?.shares ? { parts: price.shares } : {}),
                   // its costs under it, unless the half «Ingredienti» already shows them (Q-469 (S))
                   ...(price?.costs && !(open && half === "parts")

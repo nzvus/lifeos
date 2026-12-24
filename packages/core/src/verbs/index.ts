@@ -169,7 +169,7 @@ async function actIn(
     case "merge":
       return merge(w, t, item, payload as Payloads["merge"], at);
     case "archive":
-      // the meals holding an archived one let it go, as a deleted one does (Q-447 (a), MOD-23):
+      // an archived meal lets go of its children, as a deleted one does (Q-447 (a), MOD-23):
       // restored, it comes back without its links
       for (const h of await mealHolders(w, item.id)) await detachIn(w, h.id, item.id);
       return setState(w, item, { archivedAt: at });
@@ -474,14 +474,14 @@ async function setState(
   return done(item.id);
 }
 
-/** The items that hold this one as a line (a meal its foods, or another meal). */
+/** The items that hold this one as a line (a meal its foods, a child its parent). */
 const holdersOf = (w: Writer, id: string) =>
   w.db
     .select({ id: catalogParts.itemId })
     .from(catalogParts)
     .where(and(ownedBy(catalogParts, w.owner), eq(catalogParts.partItemId, id)));
 
-/** The meals holding a meal as a line; none for anything that is not a meal. */
+/** The children of a meal, by its stored lines in them; none for anything that is not a meal. */
 async function mealHolders(w: Writer, id: string) {
   const holders = await holdersOf(w, id);
   return holders.length > 0 && (await readRecipeFamily(w.db, w.owner)).family.has(id)
@@ -511,10 +511,10 @@ async function remove(w: Writer, item: Item, at: Date): Promise<VerbResult> {
   // held as a line by something, and not a meal (a food in a meal): refused before any change
   if (holders.length > 0 && !(await readRecipeFamily(w.db, w.owner)).family.has(item.id))
     return refuse("in_use", undefined, "archive");
-  // a meal only held by others: each lets it go, its foods their own (W-28, Q-117
+  // a meal that is only others' parent: each lets it go, its foods their own (W-28, Q-117
   // (a), his 30 Nov «non riesco… a eliminare… pasti perché entrano in conflitto con i
   // genitori»); anything else held as a part (a food in a meal) stays refused. Restored, the
-  // meal comes back without its links: the lines' search puts it back in.
+  // meal comes back without its links: «+ genitore» puts one back.
   for (const h of holders)
     if (!(await detachIn(w, h.id, item.id)))
       return refuse("in_use", undefined, "archive");
@@ -553,7 +553,7 @@ async function restoreOwnParts(w: Writer, id: string, gone: Date) {
  * the days' use no longer holds it — they keep its name and numbers, its row stays (ADR-0007).
  * Its brands and packs go with it, one stamp «Ripristina» puts back. A meal holding it,
  * or one of its brands, as a part, or a ciclo naming it, still refuses: they would change. A
- * meal only held by others is let go by them, as `remove` (W-28). Never offers «Archivia».
+ * meal that is only others' parent lets them go, as `remove` (W-28). Never offers «Archivia».
  */
 async function removeArchived(w: Writer, item: Item, at: Date): Promise<VerbResult> {
   const own = await ownParts(w, item.id);

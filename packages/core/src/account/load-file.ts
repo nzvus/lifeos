@@ -10,7 +10,7 @@
  * (v1's conversion, a v2 export before 0006) gets their catalog rows first (`withCycleItems`).
  * An item's `basedOnId` is provenance only (core/catalog/family.ts) and may close a loop — a
  * meal based on its own variant, his export of 6 Nov — so it is written after the rows are in,
- * and unhooked before they go (DT-40, DT-41). A file made before his varianti became lines (his
+ * and unhooked before they go (DT-40, DT-41). A file made before his varianti became children (his
  * export of 27 Nov 06:01; R-333) gets them converted as `npm run variants:kin` did (`withoutVariants`).
  * The replace also empties the owner's list of changes (DT-66, Q-590 (a)): a device's mark is then
  * gone from it, so the device loads everything again at its next sync (`sync/list.ts`).

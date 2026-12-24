@@ -20,7 +20,7 @@ import {
 } from "../engines/planning";
 import { addDays, type DayClock, type IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
-import { loggedAs } from "../kinds/catalog";
+import { typeOfItem } from "../kinds/catalog";
 import { blocksOn, readBlocks, type Block } from "./blocks";
 
 /** An entry as the Piano reads it: what it is of, when, and how it went. */
@@ -346,7 +346,7 @@ async function readPlanItems(
       {
         name: r.name,
         catalog: r.catalog,
-        kind: loggedAs(r.catalog)?.kind ?? null,
+        kind: typeOfItem(r.catalog)?.savedFrom?.kind ?? null,
         live: r.archivedAt === null && r.deletedAt === null,
       },
     ]),

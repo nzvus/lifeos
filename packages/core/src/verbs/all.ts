@@ -16,7 +16,7 @@ import { setClosureVerb } from "../day/closure";
 import { ensureWeekTargetsVerb, recomputeWeekTargetsVerb } from "../energy/ensure";
 import { changeSetVerb, removeSetVerb, saveSetVerb } from "../training/sets";
 import { changeSideVerb } from "../training/side";
-import { setEstimateNameVerb, setEstimateNumVerb } from "../entries/estimate";
+import { setEstimateNumVerb } from "../entries/estimate";
 import {
   addEntryLineVerb,
   removeEntryLineVerb,
@@ -73,7 +73,7 @@ import {
 } from "../food/recipes";
 import { removeBrandVerb, removePackVerb } from "../food/remove";
 import { toLibraryVerb } from "../food/to-library";
-import { createWayVerb, makeWayOfVerb } from "../food/way-verbs";
+import { createWayVerb } from "../food/way-verbs";
 import { createGoalVerb } from "../goals/write";
 import { recordTimingsVerb } from "../measures/timings";
 import { createUserKindVerb } from "../kinds/user";
@@ -137,7 +137,6 @@ export const ENTRY_VERBS = [
   setEntryChoiceVerb,
   setEntryServingsVerb,
   setEstimateNumVerb,
-  setEstimateNameVerb,
 ] as const;
 
 /** A voce of its own storage: a session and its exercises, an activity, a trip, money, pantry. */
@@ -175,7 +174,6 @@ export const CATALOG_VERBS = [
   addParentVerb,
   createRecipeVerb,
   createWayVerb,
-  makeWayOfVerb,
   replaceRecipeVerb,
   createEstimateRecipeVerb,
   setRecipePartsVerb,
