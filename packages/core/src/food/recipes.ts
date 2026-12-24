@@ -226,15 +226,21 @@ export function setRecipeParts(
 /** A stima's typed totals, its price and micros too (`STIMA_FIELDS`). */
 export type StimaTotals = Readonly<Record<string, string>>;
 
-/**
- * A saved estimate's values: the mark and the totals typed, at the estimate's confidence. Over an
- * old one only the `fields` that changed are written: the others keep their source (W-201).
- */
-async function writeEstimate(
+/** A stima's totals among `fields`, as rows, at the estimate's confidence (MOD-12). */
+const totalRows = (id: string, totals: StimaTotals, fields = STIMA_FIELDS) =>
+  fields.flatMap((field) =>
+    totals[field] === undefined
+      ? []
+      : [{ itemId: id, field, num: totals[field], confidence: ESTIMATE_CONFIDENCE }],
+  );
+const markRow = (id: string) => ({ itemId: id, field: ESTIMATE_MARK, bool: true });
+
+/** A saved stima written over: only the `fields` that changed, the others keep their source (W-201). */
+async function rewriteEstimate(
   w: Writer,
   id: string,
   totals: StimaTotals,
-  fields: readonly string[] = STIMA_FIELDS,
+  fields: readonly string[],
 ): Promise<void> {
   const was = new Map(
     (
@@ -262,12 +268,8 @@ async function writeEstimate(
       and(eq(catalogValues.itemId, id), inArray(catalogValues.field, old))!,
     );
   await w.add(catalogValues, [
-    ...(was.has(ESTIMATE_MARK) ? [] : [{ itemId: id, field: ESTIMATE_MARK, bool: true }]),
-    ...moved.flatMap((field) =>
-      totals[field] === undefined
-        ? []
-        : [{ itemId: id, field, num: totals[field], confidence: ESTIMATE_CONFIDENCE }],
-    ),
+    ...(was.has(ESTIMATE_MARK) ? [] : [markRow(id)]),
+    ...totalRows(id, totals, moved),
   ]);
 }
 
@@ -320,7 +322,7 @@ export const replaceRecipeVerb = defineVerb({
     await w.drop(catalogParts, eq(catalogParts.itemId, id));
     if (checked.estimate) {
       const fields = checked.whole ? STIMA_FIELDS : ESTIMATE_FIELDS;
-      await writeEstimate(w, id, checked.lines[0]!.per100, fields);
+      await rewriteEstimate(w, id, checked.lines[0]!.per100, fields);
     } else {
       await w.drop(
         catalogValues,
@@ -357,7 +359,7 @@ export const createEstimateRecipeVerb = defineVerb({
       { ...(given ? { id: given } : {}), catalog: "recipe", name },
     ]);
     const id = row!.id;
-    await writeEstimate(w, id, totals);
+    await w.add(catalogValues, [markRow(id), ...totalRows(id, totals)]);
     return id;
   },
 });
