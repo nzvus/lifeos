@@ -14,7 +14,7 @@
  */
 import { EQUIPMENT, SIDES, type Sides } from "../engines/training/equipment";
 import { and, eq, inArray, isNull } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import {
   catalogItems,

@@ -6,7 +6,7 @@
  * typed («12,50», «12.5», «-3»). Every read and write is the owner's.
  */
 import { and, eq, gte, inArray, isNull, lte } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { catalogItems, catalogValues, entries, moneyMovements } from "../db/schema";
 import type { IsoDate } from "../engines/time";

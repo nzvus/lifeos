@@ -5,12 +5,12 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **33** · screen components outside the kit: **117** · kit pieces: **134**
+- routes: **33** · screen components outside the kit: **116** · kit pieces: **133**
 - components that take input (a form, a field): **21**
 - components where a quantity, a time or a date is typed: **11**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **8**
 - components with an inline `style`: **0**
-- kit pieces no screen uses: **28** · components no route reaches: **1**
+- kit pieces no screen uses: **28** · components no route reaches: **2**
 
 ## 1. Where a quantity, a time or a date is typed
 One row per component. The target is one way to type each of them (VIS-86, PAT-13, PAT-61).
@@ -131,8 +131,8 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Field` | 14 | app/(app)/kit/clock-sample.tsx, features/account/SettingsForm.tsx, features/account/ThemePicker.tsx … (14) |
 | `PlanBox` | 12 | app/(app)/kit/measures-sample.tsx, app/(app)/kit/preps-sample.tsx, app/(app)/kit/progress-sample.tsx … (12) |
 | `List` | 11 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (11) |
+| `InfoTile` | 8 | app/(app)/kit/edit-sections.tsx, features/account/SettingsRow.tsx, features/band-door/BandDoor.tsx … (8) |
 | `FormError` | 7 | features/account/TrackerForm.tsx, features/day/EntrySheet.tsx, features/food/MealWhen.tsx … (7) |
-| `InfoTile` | 7 | app/(app)/kit/edit-sections.tsx, features/account/SettingsRow.tsx, features/band-door/BandDoor.tsx … (7) |
 | `ShutBox` | 7 | app/(app)/kit/addtile-sample.tsx, app/(app)/kit/ingredient-sample.tsx, features/add/AddThings.tsx … (7) |
 | `ActionRow` | 6 | app/(app)/kit/action-sample.tsx, app/(app)/kit/live-sample.tsx, app/(app)/kit/note-sample.tsx … (6) |
 | `AreaFilter` | 6 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (6) |
@@ -159,7 +159,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `VariantRow` | 3 | app/(app)/kit/barcode-sample.tsx, app/(app)/kit/packs-sample.tsx, app/(app)/kit/touch-sample.tsx |
 | `BarcodeBand` | 2 | app/(app)/kit/barcode-sample.tsx, features/library/code-band.tsx |
 | `Chart` | 2 | app/(app)/[area]/andamento/[tracker]/page.tsx, app/(app)/kit/page.tsx |
-| `ChoiceList` | 2 | app/(app)/kit/choicelist-sample.tsx, features/day/library-act.tsx |
 | `Confirm` | 2 | features/gallery/Pieces.tsx, features/training/Gym.tsx |
 | `DayCard` | 2 | app/(app)/kit/day-card-sample.tsx, features/day/HeldDayCard.tsx |
 | `DayPart` | 2 | features/day/Timeline.tsx, app/(app)/kit/page.tsx |
@@ -188,6 +187,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `BandBar` | 1 | features/gallery/Pieces.tsx |
 | `CameraView` | 1 | features/library/BarcodeBox.tsx |
 | `Capture` | 1 | features/gallery/Pieces.tsx |
+| `ChoiceList` | 1 | app/(app)/kit/choicelist-sample.tsx |
 | `ContextLine` | 1 | features/gallery/Pieces.tsx |
 | `Cube` | 1 | app/(app)/kit/progress-sample.tsx |
 | `DateNav` | 1 | app/(app)/oggi/day-page.tsx |
@@ -208,7 +208,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `MergeInPlace` | 1 | features/objects/use-object-verbs.tsx |
 | `MicroSky` | 1 | app/(app)/kit/page.tsx |
 | `NavBar` | 1 | features/shell/AppNav.tsx |
-| `PickInPlace` | 1 | features/library/way-of.tsx |
 | `PrepTiles` | 1 | app/(app)/kit/preps-sample.tsx |
 | `Progress` | 1 | app/(app)/kit/progress-sample.tsx |
 | `RingBar` | 1 | app/(app)/kit/day-card-sample.tsx |
@@ -269,7 +268,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/[area]/andamento/[tracker]` | vecchia | Peso, Sonno, Passi | 1 | 0 |
 | `/[area]/andamento/legami` | vecchia | — | 0 | 0 |
 | `/[area]/ciclo/[id]` | — | redirect | 0 | 0 |
-| `/[area]/elenco` | rifinita | his «vanno bene» 20 Nov; tiles §237, sort #376 | 37 | 10 |
+| `/[area]/elenco` | rifinita | his «vanno bene» 20 Nov; tiles §237, sort #376 | 36 | 10 |
 | `/[area]/elenco/doppioni` | vecchia | — | 0 | 0 |
 | `/[area]/piano` | vecchia | Piano = a day of Oggi in the future (§32) | 1 | 0 |
 | `/[area]/sessione/[id]` | vecchia | the gym running; tasks E (§59) | 5 | 0 |
@@ -300,4 +299,5 @@ Pages: **5** rifinite · **2** in parte · **19** vecchie.
 ## 6. Components no route reaches
 Candidates to delete, each to be checked (a test, the gallery or a dynamic import may still use it).
 
-- `features/band/BandBox.tsx` (111 lines)
+- `features/band/BandAsk.tsx` (59 lines)
+- `features/band/BandBox.tsx` (138 lines)

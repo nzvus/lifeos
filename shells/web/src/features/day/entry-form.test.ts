@@ -11,7 +11,9 @@ import {
   kindRows,
   managedFields,
   nightWords,
+  OPENED,
   readEntryForm,
+  typedOver,
 } from "./entry-form";
 
 const reg = kindRegistry();
@@ -229,6 +231,24 @@ describe("editing a logged entry", () => {
         "Europe/Rome",
       ),
     ).toMatchObject({ "v.weightKg": "75,6", "v.fasted": "true" });
+  });
+
+  it("an old sheet saves what was typed on it, never what changed since (devices-9, band-1)", () => {
+    const opened = { status: "done", start: "23:40", end: "05:50", note: "" };
+    // the band completed the night, a quality was given on the phone; here only a note is typed
+    const now = { ...opened, end: "07:20", "v.quality": "4" };
+    const form = { ...opened, note: "sveglio due volte", "v.quality": "" };
+    const first = typedOver({ values: opened, n: 0 }, form, now);
+    const saved = { ...now, note: "sveglio due volte" };
+    expect(first.form).toEqual(saved);
+    // refused once and sent again: still against what it was opened with
+    const again = { values: { ...form, [OPENED]: first.opened }, n: 1 };
+    expect(typedOver(again, form, now).form).toEqual(saved);
+    // a value typed, or taken away, wins
+    expect(
+      typedOver({ values: now, n: 0 }, { ...now, end: "07:00", "v.quality": "" }, now)
+        .form,
+    ).toEqual({ ...now, end: "07:00", "v.quality": "" });
   });
 
   it("writes only the fields its sheet shows", () => {

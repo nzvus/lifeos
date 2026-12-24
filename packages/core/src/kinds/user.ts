@@ -9,7 +9,7 @@
  * repository writes and reads the `kinds` rows.
  */
 import { and, eq } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { kinds } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";

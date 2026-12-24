@@ -5,7 +5,7 @@
 import { and, eq } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { trainingSets } from "../db/schema";
-import { z } from "zod";
+import * as z from "zod";
 import type { Owner } from "../identity/owner";
 import { call, defineVerb } from "../verbs/door";
 import { hasTwin } from "./pair";

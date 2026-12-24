@@ -6,7 +6,7 @@
  * meal and `childId` its holder: the names stay, the changes stored carry them.
  */
 import { and, eq, inArray, isNull, max } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { catalogItems, catalogParts } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";

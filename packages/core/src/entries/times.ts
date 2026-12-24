@@ -5,7 +5,7 @@
  * same row.
  */
 import { and, eq, isNull } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { readClock } from "../day/read";
 import { entries, entryValues } from "../db/schema";

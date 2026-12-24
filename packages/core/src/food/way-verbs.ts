@@ -5,7 +5,7 @@
  * Through the verbs' door (PAT-24), so «Annulla» takes it back.
  */
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import { liveItem, liveTwin } from "../catalog/live";
 import type { Db } from "../db/db";
 import { catalogItems, catalogParts, catalogValues } from "../db/schema";

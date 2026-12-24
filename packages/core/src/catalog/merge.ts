@@ -9,7 +9,7 @@
  * reference). One verb through the door (PAT-24): one transaction, owned by the owner.
  */
 import { and, eq, isNull, sql } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import {
   catalogItems,

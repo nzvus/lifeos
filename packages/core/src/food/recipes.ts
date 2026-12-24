@@ -11,7 +11,7 @@
  * Each write a verb through the door (PAT-24), its rows through the Writer.
  */
 import { and, asc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { catalogItems, catalogParts, catalogValues } from "../db/schema";
 import type { CheckedLine } from "../entries";

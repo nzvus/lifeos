@@ -31,7 +31,9 @@ import {
   Say,
   Section,
 } from "@lifeos/kit";
+import { bandUser } from "@/app/_server/band";
 import { ownerClock } from "@/app/_server/clock";
+import { BandDay } from "@/features/band/Band";
 import { requireOwner } from "@/app/_server/owner";
 import { held } from "@/app/_server/held";
 import { getDb } from "@/app/_server/runtime";
@@ -569,6 +571,7 @@ export async function DayPage({
         band: entryBand,
       }
     : null;
+  const band = area === "oggi" && date <= today ? await bandUser() : null;
   const planned = fromPlan.filter((r) => area === "oggi" || areaOfFam(r.fam) === area);
   const todayStep = (plans.get(date)?.cycles ?? []).find(
     (c) => !c.rest && !c.skipped,
@@ -694,6 +697,8 @@ export async function DayPage({
           />
         )}
         <Section label="La giornata">
+          {/* in the phone app alone: why the band brings nothing, and its file's choice (BD-44) */}
+          {band && <BandDay {...band} />}
           {empty && date <= today ? (
             <Say as="empty">Niente in questa giornata.</Say>
           ) : (

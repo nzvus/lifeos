@@ -97,7 +97,9 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
 - **MOD-12** **Source and confidence** on every value: typed 1 · weighed 1 · counted by a
   device 1 (measured, as a weigh-in: under 1 is an estimate; `DEVICE_CONFIDENCE`) · from a label
   0.9 · estimate 0.6 · assumed (auto mode, defaults) 0.3. Assumed values are marked, never enter a
-  trend or a judgement until confirmed. [PRD-22, c09]
+  trend or a judgement until confirmed. One tap «as the last one» repeats what the thing is and the
+  number it logs (a weighing: the kg; a span: its clock times), never another measure or answer of
+  that moment (a waist, a yes or no, a score): they stay empty. [PRD-22, c09; Q-178 (a), Q-508 (a)]
 - **MOD-13** «Fatto» on a planned entry sets its time to now unless he changes it. [n02, capture §2]
 - **MOD-15** **The time decides the state**: after now (beyond the slack) an entry is planned, at
   now or before it is done, whatever was tapped; no control asks it (PAT-60's «Adesso · Previsto ·
