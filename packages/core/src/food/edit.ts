@@ -504,14 +504,15 @@ export async function readFoodByBarcode(
 }
 
 type PackRefused = "taken" | "name";
-/** Whether `createFormat` made the pack: else no live brand, a size it has, a name not a weight. */
+/** Whether `createFormat` answers a pack: else no live brand, a size it has, a name not a weight. */
 export const packMade = (r: string | null | PackRefused): r is string =>
   r !== null && r !== "taken" && r !== "name";
 
 /**
  * A format of a product (ADR-0055, ADR-0060): its name («500 g»), its size in
  * the food's unit and its barcode; null when the product is not a live one, "name" when the name
- * is not a weight (W-201).
+ * is not a weight (W-201). A size it has is "taken", but for a barcode: the pack there answers its
+ * id when it has that one, or none and takes it; another is never written over (door-3).
  */
 export const createFormatVerb = defineVerb({
   name: "createFormat",
@@ -527,7 +528,23 @@ export const createFormatVerb = defineVerb({
     if (!product) return null;
     if (!isPackName(f.name)) return "name";
     // one pack per size and brand (his §317: a second «250 g» crashed the save)
-    if (await liveTwin(w.db, w.owner, "format", f.name, productId)) return "taken";
+    const there = await liveTwin(w.db, w.owner, "format", f.name, productId);
+    if (there) {
+      if (!f.barcode) return "taken";
+      const [has] = await w.db
+        .select({ code: catalogValues.text })
+        .from(catalogValues)
+        .where(
+          and(
+            ownedBy(catalogValues, w.owner),
+            eq(catalogValues.itemId, there),
+            eq(catalogValues.field, "barcode"),
+          ),
+        );
+      if (has) return has.code === f.barcode ? there : "taken";
+      await w.add(catalogValues, [{ itemId: there, field: "barcode", text: f.barcode }]);
+      return there;
+    }
     const [row] = await w.add(catalogItems, [
       {
         ...(given ? { id: given } : {}),

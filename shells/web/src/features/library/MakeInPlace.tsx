@@ -66,12 +66,15 @@ export function MakeInPlace({
                   read={readFoods}
                   search={W.first}
                   onPick={(c) =>
-                    void make.pasto(mealName, c.id).then((r) => {
-                      if ("made" in r) {
-                        setMealName(null);
-                        onMade(r.made);
-                      } else setPickError(r.refused);
-                    })
+                    void make
+                      .pasto(mealName, c.id)
+                      .catch(() => ({ refused: W.lost }))
+                      .then((r) => {
+                        if ("made" in r) {
+                          setMealName(null);
+                          onMade(r.made);
+                        } else setPickError(r.refused);
+                      })
                   }
                   onClose={() => setMealName(null)}
                 />

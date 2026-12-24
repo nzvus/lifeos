@@ -5,7 +5,8 @@
  *
  * A write the worker did not take (ended, not loaded yet, thrown) answers as the server's action
  * does when it saves nothing, so the page says «not saved»; the dock's pins and a skip, whose
- * actions have no such answer, throw. A server's «Annulla» token is not the device's: false.
+ * actions have no such answer, throw. An «Annulla» not taken throws too, as one lost on its way to the
+ * server: it is offered again (`kit/keys.ts`). A server's «Annulla» token is not the device's: false.
  * The gym's own (a serie changed, a session started) answer «not saved»: its files are not Oggi's.
  */
 import { askAct } from "@lifeos/app/device/start";
@@ -38,7 +39,7 @@ type Add = Required<DayActs["add"]>;
 
 const pick = as<Add["pick"]>("logPick", refused);
 const revert = async (token: string) =>
-  token.startsWith(DEVICE_TOKEN) && (await run("revert", [token], () => false));
+  token.startsWith(DEVICE_TOKEN) && (await run<boolean>("revert", [token], lost));
 
 export const deviceActs: DayActs = {
   changeStatus: as<Day["changeStatus"]>("changeStatus", none),

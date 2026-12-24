@@ -38,7 +38,11 @@ export async function newIntake(
   data: FormData,
 ): Promise<IntakeFormState> {
   const form = Object.fromEntries(
-    Object.entries(formOf(data)).map(([k, v]) => [k, v.trim().replace(",", ".")]),
+    // a comma is a decimal's only in a number
+    Object.entries(formOf(data)).map(([k, v]) => [
+      k,
+      /^[\d.,\s]*$/.test(v) ? v.trim().replace(",", ".") : v.trim(),
+    ]),
   );
   const errors: Record<string, string> = {};
   const name = recipeName(form["name"] ?? "");

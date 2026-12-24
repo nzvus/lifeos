@@ -1,6 +1,6 @@
 # merge-exercises.yml — W-213, Q-633 (a): the 12 twin esercizi merged on the Neon branch `prod`,
 # only when a human presses the button, the same door as migrate.yml (ADR-0004): the prod
-# environment, an encrypted backup first, kept 90 days, then `scripts/merge-exercises.ts`.
+# environment, an encrypted backup first, in private storage, then `scripts/merge-exercises.ts`.
 # A dry run unless the word «merge» is typed. The repo is public and so is this log: `--public`
 # prints no scheda, no session count, no account.
 # Run it: Actions -> merge-exercises -> Run workflow. Once the merges are seen, this file goes.
@@ -51,16 +51,14 @@ jobs:
       - name: 1. Backup before touching anything
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL_DIRECT }}
-          AGE_RECIPIENT: ${{ vars.AGE_RECIPIENT }}
+          AGE_RECIPIENT: ${{ vars.DUMPS_AGE_RECIPIENT }}
           PGSSLROOTCERT: system
         run: scripts/backup.sh out
 
-      - uses: actions/upload-artifact@v7
-        with:
-          name: pre-merge-backup-prod-${{ github.run_id }}
-          path: out/*.dump.age
-          retention-days: 90
-          if-no-files-found: error
+      - name: Store it in private storage (no merge without it)
+        env:
+          DUMPS_DEPLOY_KEY: ${{ secrets.DUMPS_DEPLOY_KEY }}
+        run: scripts/store-dump.sh pre-merge out
 
       # The inputs reach the shell as variables, never pasted into the script.
       - name: 2. The merges (a dry run unless «merge» was typed)

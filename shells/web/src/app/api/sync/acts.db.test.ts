@@ -270,6 +270,11 @@ describe("each act on the device and on the server (W-237 A3)", () => {
           expect(e.message).toBe("not saved on the device"),
         );
     expect(new Set(names)).toEqual(new Set(ACTS));
+    // an «Annulla» lost on its way is no refusal: it throws, so the page offers it again
+    for (const lost of [{ off: true }, { failed: true }] as const) {
+      state.asked = async () => lost;
+      await expect(deviceActs.revert(made!.undo!)).rejects.toThrow("not saved");
+    }
     state.asked = (act) => asks.answerAct(act);
     await inStep("after");
   });

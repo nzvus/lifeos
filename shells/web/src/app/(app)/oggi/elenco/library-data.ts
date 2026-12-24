@@ -68,7 +68,7 @@ import { NEW_FORMS } from "../../[area]/[type]/[id]/new-forms";
 import { EQUIPMENT_WORDS, PATTERN_WORDS } from "@/i18n/training";
 import { MUSCLE_WORDS } from "@/features/training/present";
 import { readExerciseScores } from "@/features/training/session-score";
-import { mealKinds, mealNutrients } from "@/features/food/composer";
+import { boxNutrients, mealKinds } from "@/features/food/composer";
 import {
   readExerciseLog,
   disusedTraining,
@@ -274,7 +274,7 @@ export async function readLibrary(
             originsOf(id, choice?.productId ?? undefined),
             true,
           )
-        : mealNutrients(values, mealKinds([{ key, quantity: "100" }], drawn)),
+        : boxNutrients(values, mealKinds([{ key, quantity: "100" }], drawn)),
       ...(values["nova"] ? { nova: values["nova"] } : {}),
     };
   };
