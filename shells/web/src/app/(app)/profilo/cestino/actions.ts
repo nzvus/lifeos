@@ -4,8 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { restoreEntry } from "@lifeos/core/entries";
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { UUID } from "@lifeos/core/shapes";
 
 export async function restoreFromTrash(id: string): Promise<void> {
   if (!UUID.test(id)) return;
