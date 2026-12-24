@@ -293,23 +293,23 @@ export async function packPrice(
   return r;
 }
 
+/** A pack's size changed: its undo gives back its name too, a word stored before (W-201). */
 export async function setPack(
   formatId: string,
   size: number,
   unit: "g" | "ml",
-): Promise<string | null> {
-  if (!(size > 0)) return foodWords.brands.packBad;
-  const ok = await setPackSize(
-    await getDb(),
-    await requireOwner(),
-    formatId,
-    String(size),
-    F.num(size, unit),
+): Promise<{ ok: true; undo: string | null } | { ok: false; refused: string }> {
+  const no = (refused: string) => ({ ok: false as const, refused });
+  if (!(size > 0)) return no(foodWords.brands.packBad);
+  const owner = await requireOwner();
+  const db = await getDb();
+  const { value, undo } = await withUndo(owner, () =>
+    setPackSize(db, owner, formatId, String(size), F.num(size, unit)),
   );
-  if (ok === "name") return foodWords.brands.packBad;
-  if (!ok) return foodWords.brands.gone;
+  if (value === "name") return no(foodWords.brands.packBad);
+  if (!value) return no(foodWords.brands.gone);
   revalidatePath("/", "layout");
-  return null;
+  return { ok: true, undo };
 }
 
 /**

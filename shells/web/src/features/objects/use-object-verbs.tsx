@@ -142,7 +142,7 @@ export type VerbServer = {
       size: number,
       unit: "g" | "ml",
     ) => Promise<string | null>;
-    setPack: (formatId: string, size: number, unit: "g" | "ml") => Promise<string | null>;
+    setPack: (formatId: string, size: number, unit: "g" | "ml") => Promise<Answer>;
     /** A pack's price in € typed in its box (his Q-52 (a)): a purchase today; `before` for undo. */
     packPrice?: (
       formatId: string,
