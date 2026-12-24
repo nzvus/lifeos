@@ -222,13 +222,13 @@ describe("a pasto's ruolo follows its hour when the hour gave it (FD-10)", () =>
 
 it("«Annulla» after it gives every row back equal (PAT-21)", async () => {
   const id = await add("sleep", "2026-06-10T21:30Z", "2026-06-11T05:00Z");
-  const pasto = await add("meal", "2026-06-11T11:00Z", null);
+  const meal = await add("meal", "2026-06-11T11:00Z", null);
   await db.insert(entryValues).values([
-    { userId: a.id, entryId: pasto, field: "role", text: "lunch" },
-    { userId: a.id, entryId: pasto, field: "roleSource", text: "auto" },
+    { userId: a.id, entryId: meal, field: "role", text: "lunch" },
+    { userId: a.id, entryId: meal, field: "roleSource", text: "auto" },
   ]);
   const input = (r: Seeded) => ({
-    id: r.pick([id, pasto]),
+    id: r.pick([id, meal]),
     minute: r.pick([null, r.int(0, 1439)]),
     clock: ROME,
     now: NOW,
