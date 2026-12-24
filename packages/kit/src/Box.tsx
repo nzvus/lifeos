@@ -227,6 +227,7 @@ export function Box({
   const shown = members.slice(0, members.length > 8 ? 7 : 8);
   // A row's icon is a size larger than a card's (UI-81); its tile is the head's (PAT-105).
   const badge = dense && members.length === 0;
+  const gauge = !expanded && e.gauge;
   // the head's title and its value: the same inside a button, a link or a plain line
   const headInner = (
     <>
@@ -234,11 +235,14 @@ export function Box({
         <span className="k-label k-title">{e.title}</span>
         {e.mark && e.markLabel && <span className="k-sr">, {e.markLabel}</span>}
       </span>
-      <span className={"k-hright" + (e.gauge && !expanded ? " k-gauge" : "")}>
-        {e.gauge && !expanded && <Gauge g={e.gauge} />}
-        {chip}
-        <HeadValue v={e.value} />
-      </span>
+      {/* no value, no tile: an empty one is a head that measures as wrapped */}
+      {(gauge || chip || e.value) && (
+        <span className={"k-hright" + (gauge ? " k-gauge" : "")}>
+          {gauge && <Gauge g={gauge} />}
+          {chip}
+          <HeadValue v={e.value} />
+        </span>
+      )}
     </>
   );
   // One short action fits the head; more, or a long one («Ancora +500?»), get their
