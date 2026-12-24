@@ -1,22 +1,17 @@
 // PL-44, PRD-22: which entries can be repeated, and where one planned for a part of the day stands.
 import { describe, expect, it } from "vitest";
 import type { DayItem } from "@lifeos/core/day";
-import { DEFAULT_ROLE_BOUNDS, kindRegistry } from "@lifeos/core/kinds";
+import { item as madeItem, line } from "@lifeos/core/day/test-day";
+import { DEFAULT_ROLE_BOUNDS } from "@lifeos/core/kinds";
 import { atItsPart, inTheirPart, repeatRow } from "./repeat-row";
 
-const kinds = kindRegistry();
-const item = (over: Partial<DayItem> & { id: string }, kind = "meal") =>
-  ({
-    kind: kinds.get(kind),
+const item = (over: Partial<DayItem>, kind = "meal") =>
+  madeItem(kind, {
     status: "planned",
-    minute: null,
-    item: null,
-    blockId: null,
     source: "typed",
-    values: {},
-    lines: [{}],
+    lines: [line("Avena", "60")],
     ...over,
-  }) as unknown as DayItem;
+  });
 const DAY = { boundaryMin: 240, roleBounds: DEFAULT_ROLE_BOUNDS };
 const minute = (i: DayItem) => i.minute!;
 const inPart = (id: string, dayPart: string) => item({ id, values: { dayPart } });
