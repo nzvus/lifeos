@@ -73,6 +73,8 @@ for (const to of ["/oggi", "/cibo/elenco", "/corpo/elenco"])
       await expect.poll(() => loads).toBe(1);
       await page.waitForLoadState("networkidle");
       await expect(drawn(page)).toHaveText(/\S/);
+      // while it streams in it is there and hidden: its words then have no lines
+      await expect(drawn(page)).toBeVisible();
       expect(await text()).toBe(whole);
       expect(errors).toEqual([]);
       expect(loads).toBe(1);
