@@ -14,7 +14,14 @@ import { getDb } from "@/app/_server/runtime";
 import { revertToken, sealed, withUndo } from "@/app/_server/undo";
 import type { Db } from "@lifeos/core/db/db";
 import type { Owner } from "@lifeos/core/identity/owner";
-import { dayMinute, setClosure, type Closure } from "@lifeos/core/day";
+import {
+  dayMinute,
+  roughInput,
+  setClosure,
+  setRough,
+  type Closure,
+} from "@lifeos/core/day";
+import type { RoughDay } from "@lifeos/core/engines/body";
 import {
   setEntryChoice,
   setEntryNote,
@@ -310,6 +317,17 @@ export async function closeDay(day: string, state: Closure | null): Promise<bool
   const { clock } = await ownerClock();
   if (day > logicalDay(new Date(), clock)) return false;
   await setClosure(await getDb(), await requireOwner(), day, state);
+  revalidatePath("/", "layout");
+  return true;
+}
+
+/** A day not closed said roughly (BD-46), or its mark taken back (null); never a day to come. */
+export async function sayDay(day: string, rough: RoughDay | null): Promise<boolean> {
+  const said = roughInput.nullable().safeParse(rough);
+  if (!ISO.test(day) || !said.success) return false;
+  const { clock } = await ownerClock();
+  if (day > logicalDay(new Date(), clock)) return false;
+  await setRough(await getDb(), await requireOwner(), day, said.data);
   revalidatePath("/", "layout");
   return true;
 }

@@ -33,7 +33,7 @@ import {
   dayMinute,
   loadDays,
   readMicroTargets,
-  readRangeTargets,
+  readRangeDecisions,
 } from "@lifeos/core/day";
 import { ensureWeekTargets, mondayOf, weekCostsReader } from "@lifeos/core/energy";
 import { energyBoxes } from "@/features/progress/energy";
@@ -138,9 +138,9 @@ export default async function ProgressPage({
   ]);
   // the foods, for «Valore per euro»'s reference as Today reads it (his Q-55 (a), §325)
   const choices = await readFoodChoices(db, owner, today);
-  const [targets, estimates, micros, weighings, goals, nights, profile] =
+  const [{ targets, rough }, estimates, micros, weighings, goals, nights, profile] =
     await Promise.all([
-      readRangeTargets(
+      readRangeDecisions(
         db,
         owner,
         days[0]!,
@@ -172,6 +172,7 @@ export default async function ProgressPage({
     estimates,
     micros,
     weighings: series,
+    rough,
   });
   const goal = goals.find(
     (g) => g.source === "weight" && g.target === "reach" && g.value !== null,
@@ -193,6 +194,7 @@ export default async function ProgressPage({
     ctx: ctxOf(end),
     today,
     nowMinute,
+    rough,
   });
   // «Gli ambiti» (the Progress board): each domain's score, its parts averaged over the period.
   const domain = (

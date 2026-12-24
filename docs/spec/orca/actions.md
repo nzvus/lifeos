@@ -51,3 +51,4 @@
 | ACT-47 | OBJ-66 | compare | the window widened: day → week → month | reframe §3, §4 |
 | ACT-48 | OBJ-73 | filter | the area chips Food · Body; each list by its type's sort keys (use, score where judged, name, its numbers), each both ways | PAT-95, PAT-42; his W-21, 29 Nov |
 | ACT-49 | OBJ-01 | delete | its card's actions row: the trash icon at the end; or a swipe left (any entry) | PAT-101, FOOD-47 |
+| ACT-50 | OBJ-66 | change | «Quanto hai mangiato in tutto, più o meno?»: a level or a number for a day not closed; the same tap takes it back | BD-46 |

@@ -10,6 +10,8 @@
  *   habits      of what was planned (from a model, or folded into what was
  *               done), meals and drinks apart, the share done; a day still going counts only what
  *               is due by now
+ * A day said roughly (BD-46) is judged on neither `dayTargets` nor the protein spread: its log
+ * is not its food; its night and its habits still count, and it is in no other day's mean.
  * Built from the day box's data (`presentDay`), so the bars and the score
  * read the same numbers.
  */
@@ -160,11 +162,13 @@ export function dayScore(p: {
   weightKg?: number | null;
   /** The person's weights for the scores (V-16). */
   weights?: WeightBook;
+  /** Said roughly (BD-46): its food is not judged. */
+  rough?: boolean;
 }): BoxEntry["score"] | undefined {
   const items = [...p.day.timed, ...p.day.untimed];
-  const targets = targetsCut(p.nutrients, p.now !== null);
+  const targets = targetsCut(p.rough ? null : p.nutrients, p.now !== null);
   const habits = habitsCut(items, p.now);
-  const spread = proteinSpread(items, p.weightKg ?? null, p.now !== null);
+  const spread = proteinSpread(p.rough ? [] : items, p.weightKg ?? null, p.now !== null);
   const s = score(
     DAY,
     {
@@ -213,7 +217,10 @@ export type WeekIn = {
   estimates: ReadonlyMap<string, Record<string, string>>;
   micros: readonly MicroTarget[] | null;
   weighings: readonly { day: IsoDate; kg: number }[];
+  /** The days said roughly (BD-46): in no other day's mean. */
+  rough?: RoughDays;
 };
+type RoughDays = { has: (day: IsoDate) => boolean };
 
 /**
  * Every loaded day's box data (`presentDay`), each with its own targets and
@@ -233,7 +240,7 @@ export function presentWeek(p: WeekIn): Map<IsoDate, Present> {
     );
     if (x) out.set(d.day, x);
   }
-  return withMeans(out);
+  return withMeans(out, p.rough);
 }
 
 /**
@@ -241,8 +248,13 @@ export function presentWeek(p: WeekIn): Map<IsoDate, Present> {
  * given (dossiers/ranges.md §5). A day's box is copied, never changed: a kept one (DT-63,
  * `week-kept.ts`) is given again on the next load.
  */
-export function withMeans(out: Map<IsoDate, Present>): Map<IsoDate, Present> {
-  const fed = [...out.entries()].filter(([, x]) => (x.nutrients.kcal?.v ?? 0) > 0);
+export function withMeans(
+  out: Map<IsoDate, Present>,
+  rough?: RoughDays,
+): Map<IsoDate, Present> {
+  const fed = [...out.entries()].filter(
+    ([d, x]) => (x.nutrients.kcal?.v ?? 0) > 0 && !rough?.has(d),
+  );
   for (const [day, x] of out) {
     // The 7 days up to this one (dossiers/ranges.md §5), of the days loaded.
     const before = fed
@@ -274,6 +286,8 @@ export type ScoresIn = {
   nowMinute: number | null;
   /** Every weigh-in, for each day's reference weight (else the context's). */
   weighings?: readonly { day: IsoDate; kg: number }[];
+  /** The days said roughly (BD-46). */
+  rough?: RoughDays;
 };
 type Scores = Map<IsoDate, NonNullable<BoxEntry["score"]>>;
 
@@ -285,6 +299,7 @@ export function scoreInputs(d: Day, p: ScoresIn) {
     nutrients: p.present.get(d.day)?.nutrients ?? null,
     c: { ...p.ctx, date: d.day, now } as ScoreContext,
     weightKg: weightOn(p.weighings ?? p.ctx.weighings ?? [], d.day),
+    ...(p.rough?.has(d.day) ? { rough: true } : {}),
   };
 }
 
@@ -299,6 +314,7 @@ export function dayScoreOn(x: ReturnType<typeof scoreInputs>) {
     now: x.c.now,
     weightKg: x.weightKg,
     ...(x.c.weights ? { weights: x.c.weights } : {}),
+    ...(x.rough ? { rough: true } : {}),
   });
   return s && s.value !== null ? s : undefined;
 }

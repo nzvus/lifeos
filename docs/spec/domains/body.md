@@ -26,7 +26,8 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
 - **BD-04** Intake certainty per day, for the filter: closed complete ±10 % weighed, ±30 %
   estimates · closed partial: at least what was logged, else the neighbours, ±30 % · not closed:
   logged ≥ 60 % of the day's prior → as complete + 10 %, else as partial · unlogged: mean of the
-  trusted days within ±7, ±35 %. [ADR-0041, ADR-0042, E4] — Today: built (`filter.ts`).
+  trusted days within ±7, ±35 % · not closed but **said roughly**: BD-46. [ADR-0041, ADR-0042, E4]
+  — Today: built (`filter.ts`).
 - **BD-05** k (estimated food): prior 1.15 ± 0.15; learnt only while estimates ≤ 50 % of logged
   kcal, else k = 1 and estimates only widen σ. If k settles outside 0.9–1.4: one advice (MOD-52)
   «le tue stime sono corte: aggiungi ~X %». [ADR-0042, BODY-18 F] — Today: partial: k learnt;
@@ -180,6 +181,21 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   was read, **non so** — never a guess (PRD-22). WHEN the day has under three placed readings
   or spans THEN nothing is read from their distribution (MOD-65). — Today: built
   (`core/engines/signals` `motionSpans`, `core/energy/hours.ts`); drawn nowhere yet (step 7).
+
+- **BD-46** **A day not closed, said roughly** (W-266): on Oggi, today or a day gone, one tap says how
+  much was eaten in the WHOLE day, what is logged included: «come al solito», «più del solito»,
+  «abbuffata», «abbuffata enorme», each with its kcal, or a number typed; another tap changes it, the
+  same one takes it back. The usual day is the mean ± SD of the person's own trusted days (BD-04; from
+  five up, over the week's 56 days, kept in its decision); a feast is that day with its biggest voce
+  eaten to the limit, 3 113 kcal, an enormous one two of them (Hengist 2020; two is the app's own
+  guess); between two levels the edge is half-way. Stored as shown, a decision (MOD-44), never an
+  entry, never macros; never read under what is logged. WHEN the day is not closed THEN the filter
+  takes the range's middle, ± half its width, 30 % at least, and the day is not among the trusted; its
+  food is not judged («obiettivi», «proteine»: MOD-43) and it is in no 7-day mean of the limits; its
+  night and habits are. WHEN the day is closed THEN the mark waits and says nothing. The week's
+  targets read no day's food (BD-30, BD-31): no day pays for a feast. — Today: built
+  (`core/engines/body/rough.ts`, `core/day/rough.ts`, `features/day/DayRough.tsx`); how the calendar
+  draws such a day: not built.
 
 ## 6. Sleep
 - **BD-50** A night from pieces: pieces with 0 < length ≤ 14 h; overlaps merge (union); pieces

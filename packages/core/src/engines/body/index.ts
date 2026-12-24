@@ -2,4 +2,5 @@
 export * from "./weigh-in";
 export * from "./density";
 export * from "./filter";
+export * from "./rough";
 export * from "./weighing";

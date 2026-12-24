@@ -233,8 +233,8 @@ step 8 removes it; the model from then on is MOD-68.
   *Since the one-model change —* adds: a part judged in its whole's frame names its share and
   what moved it (MOD-64) in «Perché?» and in the open score. Today: the criterion's text in
   «Come valutiamo»; the moves by name on the tile: not built.
-- **MOD-44** **Decision**: what formulas must not rewrite (a closed day, a frozen target, a
-  skipped entry), stored as rows. [concepts §9]
+- **MOD-44** **Decision**: what formulas must not rewrite (a closed day, a day said
+  roughly (BD-46), a frozen target, a skipped entry), stored as rows. [concepts §9]
 
 - **MOD-61** **A whole's score from its parts** (§140–§141): a part and its whole are
   scored by the same model, and the whole's criterion inputs are its parts' amounts added up (a

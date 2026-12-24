@@ -67,7 +67,8 @@ export const ON: Readonly<Record<string, On>> = {
   saveTiming: { on: { orca: "OBJ-65" }, actions: ["change"] },
   saveUseRule: { on: { orca: "OBJ-65" }, actions: ["change"] },
   saveWeights: { on: { orca: "OBJ-65" }, actions: ["change"] },
-  // a day's decisions: the day closed (ACT-44), the week's targets (OBJ-59)
+  // a day's decisions: the day closed (ACT-44) or said roughly, the week's targets (OBJ-59)
+  setRough: { on: { orca: "OBJ-66" }, actions: ["change"] },
   setClosure: { on: { orca: "OBJ-66" }, actions: ["change"] },
   ensureWeekTargets: { on: { orca: "OBJ-59" }, actions: ["change"] },
   recomputeWeekTargets: { on: { orca: "OBJ-59" }, actions: ["change"] },

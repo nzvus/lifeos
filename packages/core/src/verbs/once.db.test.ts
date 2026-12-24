@@ -10,6 +10,7 @@ import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { setClosureVerb } from "../day/closure";
+import { setRoughVerb } from "../day/rough";
 import { ensureWeekTargetsVerb } from "../energy/ensure";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { addChange, recordAs, sideOf } from "../sync/list";
@@ -213,6 +214,9 @@ describe("a verb that writes once: its row and its line in one statement (DT-66,
     expect(await count(setClosureVerb, { day: "2026-12-25", state: "complete" })).toBe(1);
     expect(await count(setClosureVerb, { day: "2026-12-25", state: "partial" })).toBe(1);
     expect(await count(setClosureVerb, { day: "2026-12-25", state: null })).toBe(1);
+    const rough = { level: "feast", low: 4300, high: 6200 };
+    expect(await count(setRoughVerb, { day: "2026-12-25", rough })).toBe(1);
+    expect(await count(setRoughVerb, { day: "2026-12-25", rough: null })).toBe(1);
     expect(
       await count(ensureWeekTargetsVerb, { monday: "2026-12-28", week: { kcal: 2400 } }),
     ).toBe(1);

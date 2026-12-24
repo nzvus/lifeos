@@ -19,7 +19,9 @@ import { decisions, settings } from "../db/schema";
 import { addDays, type IsoDate } from "../engines/time";
 import { dayMaxima, microTargets, type MicroTarget } from "../engines/targets";
 import { ownedBy, type Owner } from "../identity/owner";
+import type { RoughDay } from "../engines/body";
 import type { Body } from "./read";
+import { roughIn } from "./rough";
 import {
   foodParams,
   inForce,
@@ -296,6 +298,13 @@ export async function readMicroTargets(
 
 /** The owner's targets on each day of a range, from two queries. */
 export async function readRangeTargets(
+  ...p: Parameters<typeof readRangeDecisions>
+): Promise<Map<IsoDate, FoodTargets | null>> {
+  return (await readRangeDecisions(...p)).targets;
+}
+
+/** The same, and in the same statement the range's days said roughly (BD-46). */
+export async function readRangeDecisions(
   db: Db,
   owner: Owner,
   from: IsoDate,
@@ -304,7 +313,10 @@ export async function readRangeTargets(
   goalRows?: Promise<GoalRow[]>,
   // BD-31: reads the weeks' costs (`core/energy` `weekCostsReader`); none → each week's flat kcal
   costsOf?: CostsOf,
-): Promise<Map<IsoDate, FoodTargets | null>> {
+): Promise<{
+  targets: Map<IsoDate, FoodTargets | null>;
+  rough: Map<IsoDate, RoughDay>;
+}> {
   const goals = goalRows ?? readGoalRows(db, owner);
   const rows = await db
     .select({ kind: decisions.kind, day: decisions.day, payload: decisions.payload })
@@ -312,7 +324,12 @@ export async function readRangeTargets(
     .where(
       and(
         ownedBy(decisions, owner),
-        inArray(decisions.kind, ["day_targets", "week_targets"]),
+        inArray(decisions.kind, [
+          "day_targets",
+          "week_targets",
+          "day_closed",
+          "day_rough",
+        ]),
         lte(decisions.day, to),
         gte(decisions.day, addDays(from, -6)),
       ),
@@ -327,7 +344,7 @@ export async function readRangeTargets(
       d,
       targetsOn(rows as TargetDecision[], d, foodParams(inForce(all, d)), weeks),
     );
-  return out;
+  return { targets: out, rough: roughIn(rows) };
 }
 
 /** The week's priors summed (bmr + everyday + steps + training + tef), when the decision has them. */
