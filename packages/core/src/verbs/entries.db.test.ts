@@ -352,6 +352,12 @@ describe("a voce through the door (PAT-24, ADR-0070)", () => {
       { field: "ml", num: "250" },
       { field: "plannedStart", text: t(-90).toISOString() },
     ]);
+    // one put back at its planned hour already: the next swap takes `tickedStart` away
+    await entry({ kind: "water", day: TODAY, status: "done", startAt: t(-120) }, [
+      { field: "ml", num: "250" },
+      { field: "plannedStart", text: t(-120).toISOString() },
+      { field: "tickedStart", text: t(-40).toISOString() },
+    ]);
     // one planned for a part of the day (PL-44): back to planned, it has no hour again
     await entry({ kind: "water", day: TODAY, status: "done", startAt: t(-20) }, [
       { field: "ml", num: "250" },

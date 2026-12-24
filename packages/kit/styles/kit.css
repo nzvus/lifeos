@@ -8704,6 +8704,11 @@ body > .k-page {
   padding: var(--sp-1) 0;
   scroll-padding: 0;
 }
+/* a scroll begun on a day is the page's: a sideways row's `overscroll-behavior: none` keeps it (as
+   strong as that rule, which counts its longest name) */
+.k-repeat > .k-repeat-line > .k-hrow.k-hrow {
+  overscroll-behavior-y: auto;
+}
 .k-repeat-key {
   position: relative;
   display: flex;
