@@ -440,7 +440,8 @@ class Merge {
       if (table !== "catalog_items" || was || !saved.has(id) || lines.has(id)) continue;
       const { catalog, name, parentId } = left as Record<string, string | null>;
       const there = await liveTwin(this.t, this.owner, catalog!, name!, parentId, id);
-      if (there) this.twin.set(id, there);
+      // one this device takes away leaves its name to the new one
+      if (there && !this.gone.has(there)) this.twin.set(id, there);
     }
   }
 

@@ -550,6 +550,23 @@ describe("what two sides do to one pasto (the findings of 22 Dec, W-237 A1; Q-64
     expect(await server.select().from(s.catalogItems).where(saved)).toHaveLength(1);
   });
 
+  it("a saved pasto taken away here and another saved under its name, unsent: the new one is there", async () => {
+    const { o, p, id } = await withMeal();
+    await toLibrary(p.db, o, id);
+    const first = await lastRows(p.db, o);
+    await p.device.kick();
+    expect(await revert(p.db, o, first)).toEqual({ ok: true });
+    const pizza = { name: "Pizza", day: TODAY, minute: null };
+    const other = await logEstimate(p.db, o, pizza, await ctx(p.db, o));
+    if (!other.ok) throw new Error("refused");
+    const made = await toLibrary(p.db, o, other.id);
+    if (!made.ok) throw new Error("refused");
+    await WRITES["water"]!(server, o, seeded(1), "S");
+    await after(o, p);
+    const [e] = await server.select().from(s.entries).where(eq(s.entries.id, other.id));
+    expect(e!.itemId).toBe(made.itemId);
+  });
+
   it("one pasto changed on both, a field each: both changes stay (Q-647 (a))", async () => {
     const { o, p, id } = await withMeal();
     await setEntryNote(server, o, id, "server");
