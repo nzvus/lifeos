@@ -192,6 +192,46 @@ describe("a whole day asked of the device (W-237 A2)", () => {
   });
 });
 
+describe("the worker begun by the page itself, before its scripts (W-237)", () => {
+  const run = async (level: string | null, search = "") => {
+    if (level) store.set("lifeos.locale", level);
+    else store.delete("lifeos.locale");
+    vi.stubGlobal("location", { search });
+    vi.stubGlobal("window", globalThis);
+    const m = await import("./start");
+    new Function(m.EARLY)();
+    return m;
+  };
+  afterEach(() => {
+    delete (globalThis as { lifeosEarly?: unknown }).lifeosEarly;
+  });
+  it("only at the level «oggi», and not while the switch is turned", async () => {
+    await run(null);
+    await run("on");
+    await run("oggi", "?locale=no");
+    expect(FakeWorker.made).toHaveLength(0);
+  });
+  it("is the page's one worker, and what it said before is heard", async () => {
+    const { deviceState, dayReady, startDevice, askDay } = await run("oggi");
+    const w = FakeWorker.made[0]!;
+    w.say({ state: { at: "synced", mark: 7, outbox: 0 } });
+    startDevice();
+    expect(FakeWorker.made).toHaveLength(1);
+    expect(deviceState()).toEqual([{ state: { at: "synced", mark: 7, outbox: 0 } }]);
+    expect(dayReady()).toBe(true);
+    void askDay({ day: null, now: "2026-12-16T12:00:00Z", area: "oggi" });
+    expect(w.sent).toHaveLength(1);
+  });
+  it("its end, said before: no other starts on this page", async () => {
+    const { deviceOn, startDevice } = await run("oggi");
+    const w = FakeWorker.made[0]!;
+    w.say({ failed: "store held" });
+    startDevice();
+    startDevice();
+    expect([deviceOn(), w.ended, FakeWorker.made.length]).toEqual([false, true, 1]);
+  });
+});
+
 describe("the device's end on the page (DT-60)", () => {
   for (const word of [{ off: "taken" }, { failed: "store held" }] as FromWorker[]) {
     it(`«${Object.keys(word)[0]}»: the waiting ask answers off, the worker ends, none starts again`, async () => {

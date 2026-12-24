@@ -157,9 +157,23 @@ function end() {
   days.clear();
 }
 
+/** The worker a kept page began by itself, and what it said until its scripts were in. */
+type Early = { lifeosEarly?: [Worker, MessageEvent<FromWorker>[]] | undefined };
+
+/**
+ * What the page kept on the device runs before its scripts are read (level «oggi»): the store
+ * opens meanwhile, and `startDevice` takes the worker over with the words it said.
+ */
+export const EARLY = WORKER
+  ? `try{if(localStorage.getItem("${KEY}")==="oggi"&&!/[?&]locale=/.test(location.search)){var w=new Worker(${JSON.stringify(WORKER)},{type:"module"}),q=[];w.onmessage=function(e){q.push(e)};window.lifeosEarly=[w,q]}}catch(e){}`
+  : "";
+
 export function startDevice(): void {
   if (worker || ended || !WORKER || !localOn()) return;
-  worker = new Worker(/* turbopackIgnore: true */ WORKER, { type: "module" });
+  const own = globalThis as Early;
+  const [begun, said] = own.lifeosEarly ?? [null, []];
+  own.lifeosEarly = undefined;
+  worker = begun ?? new Worker(/* turbopackIgnore: true */ WORKER, { type: "module" });
   last = [];
   worker.onmessage = (e: MessageEvent<FromWorker>) => {
     const m = e.data;
@@ -188,6 +202,8 @@ export function startDevice(): void {
     if ("failed" in m || "off" in m) end();
     ears.forEach((ear) => ear(m));
   };
+  // a word may end it: the rest are then nobody's
+  for (const e of said) worker?.onmessage?.(e);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible")
       worker?.postMessage("show" satisfies ToWorker);
