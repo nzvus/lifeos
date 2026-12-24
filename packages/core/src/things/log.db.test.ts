@@ -255,21 +255,25 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
   });
 
   it("«Peso» again is the kg alone, from the last weighing with an hour (MOD-12, Q-178 (a))", async () => {
-    const got = await tapped("weigh_in", [
-      {
-        ...row("weigh_in", "2026-12-03", "2026-12-03T07:00:00Z"),
-        with: [
-          { field: "weightKg", num: "76" },
-          { field: "waistCm", num: "90" },
-          { field: "bodyFatPct", num: "20" },
-          { field: "fasted", bool: true },
-        ],
-      },
-      {
-        ...row("weigh_in", "2026-11-15", null),
-        with: [{ field: "weightKg", num: "80" }],
-      },
-    ]);
+    const got = await tapped(
+      "weigh_in",
+      [
+        {
+          ...row("weigh_in", "2026-12-04", "2026-12-04T07:00:00Z"),
+          with: [
+            { field: "weightKg", num: "76" },
+            { field: "waistCm", num: "90" },
+            { field: "bodyFatPct", num: "20" },
+            { field: "fasted", bool: true },
+          ],
+        },
+        {
+          ...row("weigh_in", "2026-11-15", null),
+          with: [{ field: "weightKg", num: "80" }],
+        },
+      ],
+      { now: new Date("2026-12-04T09:00:00Z"), today: "2026-12-04" },
+    );
     expect(got.values).toEqual([["weightKg", 76]]);
   });
 
