@@ -90,7 +90,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 |---|---|---|---|---|
 | `features/plan/BlockComposer.tsx` | 155 | Banner, Composer, Find, Page, PageHeader, Say, Section | — | 5 |
 | `features/plan/CycleComposer.tsx` | 139 | Banner, Composer, Find, Group, Key, Page, PageHeader, Say | — | 5 |
-| `features/plan/ThisTime.tsx` | 147 | Box, Field | — | 2 |
+| `features/plan/ThisTime.tsx` | 143 | Box, Field | — | 2 |
 
 ### features/progress (1)
 | component | lines | kit pieces | by hand | routes |

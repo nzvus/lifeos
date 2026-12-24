@@ -97,7 +97,7 @@ const SOURCE_WORDS: Record<string, string> = {
 const EDITED = new Set(["number", "integer", "scale"]);
 
 /** «9, 9, 5 × 60 kg · 7 × 55 kg»: the working sets in order, the reps of a run at one load together. */
-export function setsText(sets: DayItem["sets"]): string {
+function setsText(sets: DayItem["sets"]): string {
   const runs: { load: string | null; reps: string[] }[] = [];
   for (const s of sets.filter((x) => !x.warmup)) {
     const reps =

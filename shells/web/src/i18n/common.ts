@@ -5,22 +5,7 @@
  */
 export const common = {
   verbs: {
-    add: "Aggiungi",
-    open: "Apri",
-    edit: "Modifica",
-    save: "Salva",
-    cancel: "Annulla",
-    undo: "Annulla",
     done: "Fatto",
-    skip: "Salta",
-    startFrom: "Parti da…",
-    merge: "Unisci",
-    archive: "Archivia",
-    restore: "Ripristina",
-    trash: "Elimina",
-    delete: "Elimina",
-    saveAs: "Salva come…",
-    more: "Altro",
     retry: "Riprova",
   },
   /** A list of the Library: its head and its empty states, the same in every list (W-21). */
@@ -56,15 +41,8 @@ export const common = {
   },
   /** The doors of an open entry («Oggi a livelli», VIS-40): one panel at a time. */
   doors: {
-    nutrients: "Nutrienti",
-    foods: "Ingredienti",
     cost: "Costo",
-    details: "Dettagli",
-    limits: "Limiti e micro",
-    energy: "Energia e obiettivo",
   },
-  /** A meal's bars at two levels, a tap between them (drill down · roll up; his 21 Nov, §143). */
-  levels: { day: "Nella giornata", meal: "Il pasto" },
   /** A Box's slots by their key in the plan (`core/engines/view/box.ts`; Deliver ③, §132). */
   slots: {
     step: "Da prima",
@@ -88,9 +66,5 @@ export const common = {
     archived: "Archiviato",
     restored: "Ripristinato",
     deleted: "Eliminato",
-    pending: "da inviare",
-    unknown: "non so",
-    why: "Perché?",
-    archivedFilter: "Archiviati",
   },
 } as const;

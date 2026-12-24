@@ -25,7 +25,7 @@ export type EntryInput = {
   note: string;
 };
 
-export type FieldError =
+type FieldError =
   | "required"
   | "number"
   | "integer"
@@ -38,7 +38,7 @@ export type EntryErrors = Partial<
   Record<string, FieldError | "start_required" | "end_before_start">
 >;
 
-export type EntryValue = {
+type EntryValue = {
   field: string;
   num?: string;
   text?: string;

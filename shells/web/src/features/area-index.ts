@@ -9,7 +9,7 @@ import type { BoxEntry } from "@lifeos/kit";
 import type { DomainArea } from "./places";
 
 export type IndexTab = "elenco" | "andamento";
-export type IndexRow = Pick<BoxEntry, "fam" | "title" | "meta" | "href"> & {
+type IndexRow = Pick<BoxEntry, "fam" | "title" | "meta" | "href"> & {
   sub?: string;
 };
 

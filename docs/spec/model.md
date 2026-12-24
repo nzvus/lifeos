@@ -354,7 +354,7 @@ step 8 removes it; the model from then on is MOD-68.
   the next is replaced by it (Q-186); asleep, the base runs at 0,95 × BMR and the steps before a reading start at the last waking
   (the sleep spans read with the day, W-31 slice 2); water, caffeine,
   creatine and the day's kcal curve still have their own formula (steps 5, 7; caffeine's is
-  tested equal to the engine's decay); `core/kinds/signals.ts` is read by one test.
+  tested equal to the engine's decay).
 
 ## 7. Time relations
 - **MOD-60** Relations are declared on types and computed, never typed: before/after with a gap

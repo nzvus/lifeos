@@ -5,7 +5,7 @@
  * script (from the tap to the new page drawn), a tap's action (from the press to its answer read
  * and drawn). Browser only; no React.
  */
-export type Timed = {
+type Timed = {
   at: number;
   kind: "load" | "move" | "tap";
   path: string;

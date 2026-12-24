@@ -60,7 +60,7 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const STATUSES: readonly Status[] = ["planned", "done", "skipped"];
 
 /** A write saved: its «Annulla» token (null: it wrote nothing). */
-export type Saved = { undo: string | null };
+type Saved = { undo: string | null };
 
 /**
  * A write of the owner's through the door, with its undo; null when it answered `failed`

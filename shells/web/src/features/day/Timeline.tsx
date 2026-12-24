@@ -30,7 +30,7 @@ import {
 } from "@lifeos/kit";
 
 export type Part = { name: DayPartName; from: number; to: number };
-export const GAP_MIN = 120;
+const GAP_MIN = 120;
 
 export function Timeline<R extends BoxEntry & { minute: number; id?: string }>({
   rows,

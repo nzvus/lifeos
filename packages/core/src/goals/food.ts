@@ -8,7 +8,7 @@
 import type { Goal } from "./read";
 
 /** The goals' `metric.source` (decided by the agent: one goal per number, as MOD-42 lists them). */
-export const FOOD_GOALS = {
+const FOOD_GOALS = {
   deficitKcal: "foodDeficit",
   proteinGPerKg: "proteinPerKg",
   fatGPerKg: "fatPerKg",
@@ -18,12 +18,6 @@ export type FoodParams = {
   deficitKcal: number | null;
   proteinGPerKg: number | null;
   fatGPerKg: number | null;
-};
-
-export const NO_FOOD_PARAMS: FoodParams = {
-  deficitKcal: null,
-  proteinGPerKg: null,
-  fatGPerKg: null,
 };
 
 /** True for a goal that feeds the day's targets (its row says so instead of a progress). */

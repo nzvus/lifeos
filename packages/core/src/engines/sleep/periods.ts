@@ -13,8 +13,8 @@
  */
 import { localParts, type IsoDate } from "../time";
 
-export type Piece = { start: Date; end: Date };
-export type SleepPeriod = {
+type Piece = { start: Date; end: Date };
+type SleepPeriod = {
   bed: Date;
   wake: Date;
   /** Minutes asleep: the pieces' union. */
@@ -25,7 +25,7 @@ export type SleepPeriod = {
   pieces: number;
 };
 
-export const JOIN_GAP_MIN = 120;
+const JOIN_GAP_MIN = 120;
 export const MAX_PIECE_MIN = 14 * 60;
 const DAY_MS = 86_400_000;
 const minutes = (a: Date, b: Date) => (b.getTime() - a.getTime()) / 60_000;

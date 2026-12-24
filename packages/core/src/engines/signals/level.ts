@@ -12,9 +12,6 @@ export type Span = { at: number; end: number };
 /** A reading of a running total (BD-40): `at` null = the frame's closing total, never placed. */
 export type Reading = { at: number | null; amount: number };
 
-/** Under this many placed parts, what is read from their distribution says «non so» (MOD-65). */
-export const PLACED_MIN = 3;
-
 /** How much of a part has happened by `m`: all of an instant, a span's share of its time. */
 export function spreadBy(p: Part, m: number): number {
   if (p.end === undefined || p.end <= p.at) return p.at <= m ? p.amount : 0;
@@ -111,7 +108,7 @@ export function totalByDay<T extends { day: string; n: number; at?: number | nul
  * A reading this soon after the one before replaces it: a correction typed late, not a stretch
  * of walking (his Q-186 (a), 1 Dec; on 30 Nov 13:42 → 13:43).
  */
-export const REPLACES_WITHIN_MIN = 15;
+const REPLACES_WITHIN_MIN = 15;
 
 /**
  * The placed readings in time order, each with the step from the one before (his «incrementi»);
@@ -137,7 +134,7 @@ export type Motion = "moving" | "still" | "unknown";
  * Under this many steps an hour a stretch between two readings is «fermo»: 5 000 steps a day,
  * the sedentary line (Tudor-Locke & Bassett 2004), over 16 waking hours.
  */
-export const STILL_STEPS_PER_HOUR = 5000 / 16;
+const STILL_STEPS_PER_HOUR = 5000 / 16;
 
 /**
  * Movimento as a state (OBJ-48): in moto inside a span (a session, a trip); between two

@@ -2,22 +2,13 @@
  * NavBar (ADR-0063, PAT-01) — the five places by action, Today in the middle, the
  * current one with the tick: prepare on the left (Library, Piano), learn on the
  * right (Progress, Goals). No ⊕ (PAT-01, Q-58 (a)): everything is added where it
- * will show. Hrefs are the app's, passed in once. The areas (`AREAS`) are no
- * longer places: an area is a filter (PAT-95).
+ * will show. Hrefs are the app's, passed in once. The areas
+ * are no longer places: an area is a filter (PAT-95).
  */
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
 
 export type Area = "corpo" | "cibo" | "oggi" | "mente" | "soldi";
-
-/** The bar's order and words (ADR-0059); the drawings are their domains' (decided by the agent, 31 Oct). */
-export const AREAS: [Area, string, GlyphOf][] = [
-  ["corpo", "Corpo", { fam: "train" }],
-  ["cibo", "Cibo", { fam: "food" }],
-  ["oggi", "Oggi", { place: "oggi" }],
-  ["mente", "Mente", { fam: "mind" }],
-  ["soldi", "Soldi", { fam: "money" }],
-];
 
 export type Place = "elenco" | "piano" | "oggi" | "andamento" | "obiettivi";
 

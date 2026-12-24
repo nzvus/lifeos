@@ -10,7 +10,7 @@ import * as z from "zod";
 import { call, defineVerb } from "../verbs/door";
 import { putPref } from "./prefs";
 
-export type UseRuleError = Partial<Record<keyof UseRule, "invalid" | "range">>;
+type UseRuleError = Partial<Record<keyof UseRule, "invalid" | "range">>;
 
 /** Pure: the form as a rule, or which number is wrong; an empty field takes its default. */
 export function checkUseRule(

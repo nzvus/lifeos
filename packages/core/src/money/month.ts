@@ -8,7 +8,7 @@
 import type { IsoDate } from "../engines/time";
 import type { Category, Movement } from "./index";
 
-export type MonthMoney = {
+type MonthMoney = {
   spentCents: number;
   earnedCents: number;
   /** Spent in the month before up to the same day of the month; null without it. */

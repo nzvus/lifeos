@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import keys from "../../../../eslint/type-keys.json";
 import { BUILTIN_KINDS } from "./builtins";
 import { CATALOG_TYPES } from "./catalog";
-import { SIGNALS } from "./signals";
+import { TYPES } from "./types";
 
 describe("type keys of the lint rule (MOD-02)", () => {
   it("lists every built-in voce kind and nothing else", () => {
@@ -20,6 +20,10 @@ describe("type keys of the lint rule (MOD-02)", () => {
   });
 
   it("lists every signal and nothing else (MOD-01: a signal is a registry entry)", () => {
-    expect([...keys.signal].sort()).toEqual(SIGNALS.map((s) => s.key).sort());
+    expect([...keys.signal].sort()).toEqual(
+      TYPES.filter((t) => t.form === "signal")
+        .map((t) => t.key)
+        .sort(),
+    );
   });
 });

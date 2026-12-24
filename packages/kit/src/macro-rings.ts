@@ -19,7 +19,7 @@ import {
 } from "./nutrient-rows";
 import { r2 } from "./numbers";
 
-export type RingPart = {
+type RingPart = {
   key: string;
   /** Grams where the part starts and ends, from zero along the macro. */
   g0: number;
@@ -198,7 +198,7 @@ function sum(m: Record<string, number> | undefined) {
   return Object.values(m ?? {}).reduce((a, v) => a + v, 0);
 }
 
-export type Stretch = {
+type Stretch = {
   /** Share of the piece, 0–1. */
   w: number;
   level: HeatLevel;
@@ -241,10 +241,6 @@ export function arcPath(cx: number, cy: number, R: number, a: number, b: number)
   const large = (bb - a) * 360 > 180 ? 1 : 0;
   return `M${x0} ${y0} A${R} ${R} 0 ${large} 1 ${x1} ${y1}`;
 }
-
-/** Smooth both ways (the kit's `--ease` is an ease-out; this one reads well in reverse too). */
-export const ease = (t: number) =>
-  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
 /** The ring's stroke and the gap between parts (px). */
 export const SW = 7;

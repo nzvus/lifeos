@@ -8,7 +8,7 @@
  */
 import { MACRO_KEYS } from "./energy";
 
-export const STEP_MIN = 10;
+const STEP_MIN = 10;
 
 /** The minutes sampled, from `from` to `to` (both in). */
 export function samples(from: number, to: number, step = STEP_MIN): number[] {

@@ -18,7 +18,7 @@ describe("scrollbars (VIS-06)", () => {
 
   it("every sideways row fades at its edges instead", () => {
     const rule = css.match(/([^{}]*)\{\s*animation: k-doors-edge/);
-    for (const row of [".k-doors", ".k-hrow", ".k-dockrow", ".k-tabs", ".k-findbar"])
+    for (const row of [".k-doors", ".k-hrow", ".k-dockrow", ".k-tabs"])
       expect(rule?.[1]).toContain(row);
   });
 });
