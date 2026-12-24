@@ -7,6 +7,7 @@
  */
 import { gunzipSync } from "node:zlib";
 import { expect, test, type Page } from "@playwright/test";
+import { giveBand } from "./band-hand";
 import { idOf, TODAY } from "./places";
 import {
   begin,
@@ -42,6 +43,9 @@ const lineOf = (page: Page, id: string, name: string) =>
   rowOf(page, id).locator(".k-iswipe").filter({ hasText: name });
 const said = (page: Page, text: string) =>
   expect(page.getByRole("status").filter({ hasText: text })).toBeVisible();
+/** The afternoon, folded once it is past, opened: its rows are drawn only then. */
+const openAfternoon = (page: Page) =>
+  page.getByRole("button", { name: /^Pomeriggio, .*tocca per aprire/ }).click();
 async function openLunch(page: Page) {
   await rowOf(page, LUNCH).locator(".k-box").first().click();
   await expect(rowOf(page, LUNCH).locator(".k-itable")).toBeVisible();
@@ -71,6 +75,7 @@ test("the level turned on with the network", async () => {
 test("no network, the server stopped: every write drawn at once", async () => {
   await context.setOffline(true);
   await serverDown();
+  await openAfternoon(page);
   await openLunch(page);
 
   const amount = lineOf(page, LUNCH, "Riso basmati").locator("button.k-iamount");
@@ -114,10 +119,11 @@ test("the browser started again, still offline: all of it is there", async () =>
   page = await open(true);
   hear(page);
   await page.goto(URL0 + "/oggi");
-  await expect(rowOf(page, LUNCH)).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("h1")).toBeVisible({ timeout: 20_000 });
   expect(await kept(page)).toBe(true);
   written = await says(page);
   await expect(page.getByRole("button", { name: /: segna fatto/ })).toHaveCount(0);
+  await openAfternoon(page);
   await expect(rowOf(page, SNACK)).toBeVisible();
   await openLunch(page);
   await expect(lineOf(page, LUNCH, "Riso basmati")).toContainText(/95\s*g/);
@@ -154,5 +160,64 @@ test("the network back: the server holds each once, and its page says the same",
   await page.waitForLoadState("networkidle");
   expect(await kept(page)).toBe(false);
   expect(await says(page)).toEqual(written);
+  expect(errors).toEqual([]);
+});
+
+test("the phone app's band is read here too, its facts sent with the device's writes", async () => {
+  const band = async () =>
+    (await onServer())["entries"]!.filter((e) => e["source"] === "device").length;
+  expect(await band()).toBe(0);
+  await giveBand(context);
+  await page.goto(URL0 + "/oggi");
+  await expect(page.locator(".k-week")).toBeVisible();
+  expect(await kept(page)).toBe(true);
+  await expect.poll(band, { timeout: 60_000 }).toBeGreaterThan(0);
+  // no action of the server's page ran: the day is still the device's
+  expect(await kept(page)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test("a sync refused: with the network the server draws the day, by itself and once; what was written waits, and is sent once taken", async () => {
+  const drinks = async () =>
+    (await onServer())["entries"]!.filter((e) => e["kind"] === "water").length;
+  const had = await drinks();
+  await context.route("**/api/sync", (r) =>
+    r.fulfill({
+      status: 409,
+      json: { ok: false, refused: "conflict", detail: "made up" },
+    }),
+  );
+  const loads: string[] = [];
+  page.on("request", (r) => {
+    if (r.isNavigationRequest() && r.frame() === page.mainFrame()) loads.push(r.url());
+  });
+  await page.getByRole("button", { name: "Aggiungi 250 ml di acqua" }).click();
+  await page.waitForURL((u) => u.search === "?via=server");
+  await expect(page.locator(".k-week")).toBeVisible();
+  expect(await kept(page)).toBe(false);
+  await page.waitForTimeout(3000);
+  expect(loads).toEqual([]);
+  expect(await drinks()).toBe(had);
+
+  // the app opened again while still refused: the server's day, one page load
+  await page.goto(URL0 + "/oggi");
+  await page.waitForURL((u) => u.search === "?via=server");
+  await expect(page.locator(".k-week")).toBeVisible();
+  await page.waitForTimeout(3000);
+  expect(loads).toEqual([URL0 + "/oggi"]);
+
+  // no network: the device's day, the glass in it
+  await context.setOffline(true);
+  await page.goto(URL0 + "/oggi");
+  await expect(page.locator("h1")).toBeVisible({ timeout: 20_000 });
+  expect(await kept(page)).toBe(true);
+  await context.setOffline(false);
+
+  await context.unroute("**/api/sync");
+  await page.goto(URL0 + "/oggi?via=server");
+  await expect.poll(drinks, { timeout: 30_000 }).toBe(had + 1);
+  await page.goto(URL0 + "/oggi");
+  await expect(page.locator("h1")).toBeVisible({ timeout: 20_000 });
+  expect(await kept(page)).toBe(true);
   expect(errors).toEqual([]);
 });

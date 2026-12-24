@@ -11,15 +11,15 @@
 import { localLevel, type Level } from "./start";
 
 const PLAIN = "/sw.js";
-const OGGI = "/sw.js?oggi";
+const KEEPER = "/sw.js?oggi";
 /** The caches it keeps begin so (`sw.js` `KEPT`); the push's is «pausa». */
 const KEPT = "oggi-";
 
-const isOggi = (w: ServiceWorker | null | undefined) => !!w?.scriptURL.endsWith(OGGI);
+const isKeeper = (w: ServiceWorker | null | undefined) => !!w?.scriptURL.endsWith(KEEPER);
 
 /** Whether this page's files and Oggi's address are answered from the device. */
 export const shellHere = () =>
-  "serviceWorker" in navigator && isOggi(navigator.serviceWorker.controller);
+  "serviceWorker" in navigator && isKeeper(navigator.serviceWorker.controller);
 
 let tended = false;
 
@@ -36,14 +36,14 @@ export async function tendShell(level: Level | null = localLevel()): Promise<voi
     for (const name of await caches.keys())
       if (name.startsWith(KEPT)) await caches.delete(name);
     const reg = await sw.getRegistration("/");
-    if (isOggi(reg?.active) || isOggi(reg?.waiting)) await sw.register(PLAIN);
+    if (isKeeper(reg?.active) || isKeeper(reg?.waiting)) await sw.register(PLAIN);
     return;
   }
   tended = true;
   const keep = async () => {
-    await sw.register(OGGI);
+    await sw.register(KEEPER);
     const { active } = await sw.ready;
-    if (isOggi(active)) active!.postMessage("renew");
+    if (isKeeper(active)) active!.postMessage("renew");
   };
   // the gym's registration took its place, or ours has just come to life
   sw.addEventListener("controllerchange", () => void keep().catch(() => {}));

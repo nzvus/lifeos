@@ -13,7 +13,7 @@ import { MADE_UP, NOW } from "./places";
 const PORT = Number(process.env.E2E_PORT ?? 3231);
 export const URL0 = `http://localhost:${PORT}`;
 const DIR = "node_modules/.cache/offline-db";
-const channel = process.env.E2E_CHANNEL;
+export const channel = process.env.E2E_CHANNEL;
 
 let server: ChildProcess | null = null;
 export async function serverUp() {

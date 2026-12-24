@@ -5,9 +5,11 @@
  * no request at all; back and forward work; what needs the network says so and the page stays.
  * Made-up data (`made-up.ts`), the clock at `NOW`; run by `playwright.offline.config.ts`.
  */
-import { expect, test, type Page } from "@playwright/test";
+import { chromium, expect, test, type Page } from "@playwright/test";
+import { NOW } from "./places";
 import {
   begin,
+  channel,
   context,
   finish,
   kept,
@@ -22,14 +24,6 @@ import {
 
 const TODAY = "/oggi";
 const BEFORE = "/oggi/2026-12-15";
-
-const signIn = async (page: Page) => {
-  await page.goto(URL0 + "/sign-in");
-  await page.fill("input[type=email]", MADE_UP.email);
-  await page.fill("input[type=password]", MADE_UP.password);
-  await page.click("button[type=submit]");
-  await page.waitForURL((u) => u.pathname === TODAY);
-};
 
 /** 250 ml drunk on the page, saved. */
 const drink = async (page: Page) => {
@@ -177,14 +171,18 @@ test("what another device wrote comes by itself: nothing moves, the open box sta
 
 test("with the network, a device that cannot draw: the server's day, by itself, once", async () => {
   await page.evaluate(() => localStorage.setItem("lifeos.locale.out", "1"));
+  // a page load is a document asked for; the router's own moves write only the address
   const loads: string[] = [];
-  page.on("framenavigated", (f) => loads.push(new URL(f.url()).search));
+  page.on("request", (r) => {
+    if (r.isNavigationRequest() && r.frame() === page.mainFrame())
+      loads.push(new URL(r.url()).search);
+  });
   await page.goto(URL0 + BEFORE).catch(() => {});
   await page.waitForURL((u) => u.search === "?via=server");
   // the weather is only the server's to draw
   await expect(page.locator(".k-wxt")).toBeVisible();
   await page.waitForTimeout(3000);
-  expect(loads).toEqual(["", "?via=server"]);
+  expect(loads).toEqual([""]);
 });
 
 test("no network and a device that cannot draw: it says so, and does not load again", async () => {

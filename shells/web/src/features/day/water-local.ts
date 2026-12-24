@@ -15,7 +15,7 @@
  */
 import type { Made } from "@/features/add/things-view";
 import type { AskBody as Body } from "@lifeos/app/device/asks";
-import { ask, heard } from "@lifeos/app/device/start";
+import { ask, heard, localLevel, standsAside } from "@lifeos/app/device/start";
 import { DEVICE_TOKEN } from "@lifeos/app/device/token";
 import type { WaterSay, WaterView } from "@lifeos/app/day/water";
 
@@ -27,10 +27,13 @@ const writers = new Set<() => void>();
 /** A write made since the server's page was last refreshed. */
 let dirty = false;
 
+/** At the level «oggi», the device's sync refused: the box is the server's, as the whole day. */
+const aside = () => localLevel() === "oggi" && standsAside();
+
 /** An ask for the day; the box it carries drawn; its value, or null when the device did not take it. */
 async function write(day: string, body: Body): Promise<unknown> {
   const say = watched.get(day)?.say;
-  if (!say) return null;
+  if (!say || aside()) return null;
   const a = await ask({ ...body, day, now: new Date().toISOString(), say });
   if (!("view" in a)) return null;
   views.set(day, a.view);
@@ -43,8 +46,12 @@ async function write(day: string, body: Body): Promise<unknown> {
 }
 
 heard((m) => {
-  // the worker ended (`start.ts`): the server's box and actions from now on
-  if ("failed" in m || "off" in m) {
+  // the worker ended (`start.ts`), or stands aside: the server's box and actions from now on
+  if (
+    "failed" in m ||
+    "off" in m ||
+    ("state" in m && m.state.at === "stopped" && aside())
+  ) {
     views.clear();
     ears.forEach((ear) => ear());
     return;

@@ -57,22 +57,37 @@ export const localOn = () => localLevel() !== null;
  * a sync goes through again. Kept, so a page opened later with no network draws none either.
  */
 const OUT = "lifeos.locale.out";
-function hearSession(m: FromWorker) {
+/**
+ * The server refused what this device sends, or the two cannot be joined (`device.ts`): the outbox
+ * stays whole, but nothing written elsewhere comes in any more. While the network is there the
+ * server draws the day, so it is never an old one; with none, the device does.
+ */
+const REFUSED = "lifeos.locale.refused";
+function hearSync(m: FromWorker) {
   if (!("state" in m)) return;
   const { state } = m;
   const before = last.at(-1);
-  if (state.at === "stopped" && (state.why === "signed_out" || state.why === "not_owner"))
-    localStorage.setItem(OUT, "1");
+  if (state.at === "stopped") {
+    const out = state.why === "signed_out" || state.why === "not_owner";
+    localStorage.setItem(out ? OUT : REFUSED, "1");
+  }
   // «synced» is also the store's first word, before it asked the server: only after a send
   else if (state.at === "synced" && before && "state" in before)
-    if (before.state.at === "syncing") localStorage.removeItem(OUT);
+    if (before.state.at === "syncing") {
+      localStorage.removeItem(OUT);
+      localStorage.removeItem(REFUSED);
+    }
 }
+
+/** Whether the device, its rows loaded or not, leaves the day to the server (level «oggi»). */
+export const standsAside = () =>
+  !!localStorage.getItem(OUT) || (!!localStorage.getItem(REFUSED) && navigator.onLine);
 
 /** The worker's address, built apart from the pages (`scripts/device-worker.mjs`, Q-595 (a)). */
 const WORKER = process.env.LIFEOS_DEVICE_WORKER;
 
 /** Whether the device holds his rows and may draw a day of them now (level «oggi»). */
-export const dayReady = () => worker !== null && loaded && !localStorage.getItem(OUT);
+export const dayReady = () => worker !== null && loaded && !standsAside();
 
 /** Whether this page's worker runs (the switch on, the worker built). */
 export const deviceOn = () => worker !== null;
@@ -113,9 +128,9 @@ export function askAct(act: ActAsk): Promise<Acted> {
   });
 }
 
-/** An ask for a whole day (`day.ts`); `off` when no worker runs, or nobody is signed in. */
+/** An ask for a whole day (`day.ts`); `off` when no worker runs, or the device stands aside. */
 export function askDay(req: DayAsk): Promise<DayAnswered> {
-  if (!worker || localStorage.getItem(OUT)) return Promise.resolve({ off: true });
+  if (!worker || standsAside()) return Promise.resolve({ off: true });
   const n = ++asked;
   return new Promise((done) => {
     days.set(n, done);
@@ -163,7 +178,7 @@ export function startDevice(): void {
       days.delete(m.dayAnswer);
       return;
     }
-    if (localLevel() === "oggi") hearSession(m);
+    if (localLevel() === "oggi") hearSync(m);
     if ("state" in m && m.state.at === "synced") {
       loaded = true;
       syncedAt = performance.now();

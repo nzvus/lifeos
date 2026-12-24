@@ -167,6 +167,29 @@ describe("a whole day asked of the device (W-237 A2)", () => {
     void later.askDay(day);
     expect(later.w.sent).toHaveLength(1);
   });
+  it("a sync refused: with the network the day is the server's, on a later page too; with none the device's; a sync that goes through ends it", async () => {
+    const net = { onLine: true };
+    vi.stubGlobal("navigator", net);
+    const { askDay, dayReady, w } = await start();
+    w.say({ state: { at: "synced", mark: 1, outbox: 1 } });
+    w.say({ state: { at: "syncing", outbox: 1 } });
+    w.say({ state: { at: "stopped", why: "conflict", detail: "23505", outbox: 1 } });
+    expect(dayReady()).toBe(false);
+    await expect(askDay(day)).resolves.toEqual({ off: true });
+    vi.resetModules();
+    FakeWorker.made = [];
+    const later = await start();
+    later.w.say({ state: { at: "synced", mark: 1, outbox: 1 } });
+    await expect(later.askDay(day)).resolves.toEqual({ off: true });
+    net.onLine = false;
+    expect(later.dayReady()).toBe(true);
+    void later.askDay(day);
+    expect(later.w.sent).toHaveLength(1);
+    net.onLine = true;
+    later.w.say({ state: { at: "syncing", outbox: 1 } });
+    later.w.say({ state: { at: "synced", mark: 2, outbox: 0 } });
+    expect(later.dayReady()).toBe(true);
+  });
 });
 
 describe("the device's end on the page (DT-60)", () => {

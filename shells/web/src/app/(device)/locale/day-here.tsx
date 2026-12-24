@@ -7,7 +7,7 @@
  * and when the app is shown again. The weather is the server's to fetch: none here.
  *
  * When the device cannot draw (not loaded yet, its store taken by a newer tab, failed, nobody
- * signed in) the router asks the server for the same day (`serverWay`), once. When the server does
+ * signed in, its sync refused) the router asks the server for the same day (`serverWay`), once. When the server does
  * not answer, that move ends as a page load, which the service worker lets through and, failed,
  * answers with this page again: `via` in the address says the server was tried, so it says there
  * is no network and stays: no loop.
@@ -26,6 +26,7 @@ import {
   askDay,
   heard,
   localLevel,
+  standsAside,
   startDevice,
   syncedMark,
   syncNow,
@@ -47,6 +48,7 @@ import { common } from "@/i18n/common";
 import { DayDrawn, dayLists, type HeldLists } from "../../(app)/oggi/day-drawn";
 import type { DayRead } from "../../(app)/oggi/day-load";
 import Loading from "../../(app)/loading";
+import { BandHere } from "./band-here";
 
 /**
  * How a day came to be asked: the page load, a move from another page, a move from a day, the
@@ -161,6 +163,13 @@ export function DayHere({ say }: { say: WaterSay }) {
       }),
       waterWrote(() => again.current()),
     ];
+    // nobody signed in, or another, or its sync refused: the day here would stay old, so the
+    // server draws it; what was written here waits in the outbox
+    const leave = () => {
+      const aside = standsAside() && navigator.onLine;
+      if (aside) router.replace(serverWay(here(), window.location.href));
+      return aside;
+    };
     // come by a move, the worker has synced already: its next «synced» may bring something
     let mark = syncedMark();
     ends.push(
@@ -172,10 +181,7 @@ export function DayHere({ say }: { say: WaterSay }) {
           if (mark !== null && mark !== state.mark) again.current();
           mark = state.mark;
         }
-        const out = state.at === "stopped" && /^(signed_out|not_owner)$/.test(state.why);
-        // nobody signed in, or another: the server says what to do
-        if (out && navigator.onLine)
-          router.replace(serverWay(here(), window.location.href));
+        if (state.at === "stopped") leave();
       }),
     );
     const back = () => {
@@ -184,14 +190,16 @@ export function DayHere({ say }: { say: WaterSay }) {
       if (dayAt(pathname + search, href)) void show(pathname + search, "back");
     };
     const seen = () => {
-      if (document.visibilityState === "visible") again.current();
+      if (document.visibilityState === "visible" && !leave()) again.current();
     };
     window.addEventListener("popstate", back);
+    window.addEventListener("online", leave);
     document.addEventListener("visibilitychange", seen);
     return () => {
       asked.current += 1;
       ends.forEach((end) => end());
       window.removeEventListener("popstate", back);
+      window.removeEventListener("online", leave);
       document.removeEventListener("visibilitychange", seen);
     };
   }, [router, show, tell]);
@@ -243,6 +251,7 @@ export function DayHere({ say }: { say: WaterSay }) {
         weather={null}
         arrived={null}
       />
+      <BandHere wrote={redraw} />
       {toast}
     </Again>
   );
