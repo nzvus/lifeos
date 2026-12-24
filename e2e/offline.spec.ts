@@ -196,6 +196,33 @@ test("no network and a device that cannot draw: it says so, and does not load ag
   await context.setOffline(false);
 });
 
+/** The page kept on the device, once its worker's sync has gone through. */
+const drawnHere = (at: Page) =>
+  expect
+    .poll(
+      async () => {
+        await at.goto(URL0 + TODAY);
+        await at.waitForTimeout(1500);
+        return (await kept(at)) && new URL(at.url()).search === "";
+      },
+      { timeout: 60_000 },
+    )
+    .toBe(true);
+
+test("«Esci» shuts the diary at once, with no network too; signed in again, it comes back", async () => {
+  await drawnHere(page);
+  await page.goto(URL0 + "/profilo");
+  await page.getByRole("button", { name: "Esci", exact: true }).click();
+  await page.waitForURL((u) => u.pathname === "/sign-in");
+  await context.setOffline(true);
+  await page.goto(URL0 + TODAY);
+  await expect(page.getByText("La rete non risponde.")).toBeVisible();
+  await expect(page.locator("h1")).toHaveCount(0);
+  await context.setOffline(false);
+  await signIn(page);
+  await drawnHere(page);
+});
+
 test("«?locale=no»: the server's page again, the push's worker stays, nothing kept", async () => {
   await page.goto(URL0 + TODAY + "?locale=no");
   await expect

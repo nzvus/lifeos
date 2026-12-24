@@ -25,6 +25,7 @@ import { Group, heldHere, isHere, Key, Page, Say, Section, useToast } from "@lif
 import {
   askDay,
   heard,
+  isShut,
   localLevel,
   standsAside,
   startDevice,
@@ -168,7 +169,9 @@ export function DayHere({ say }: { say: WaterSay }) {
     const leave = () => {
       const aside = standsAside() && navigator.onLine;
       if (aside) router.replace(serverWay(here(), window.location.href));
-      return aside;
+      // shut in another tab («Esci»), no network: the diary goes from the screen here too
+      else if (isShut()) setNone(true);
+      return aside || isShut();
     };
     // come by a move, the worker has synced already: its next «synced» may bring something
     let mark = syncedMark();
@@ -194,12 +197,15 @@ export function DayHere({ say }: { say: WaterSay }) {
     };
     window.addEventListener("popstate", back);
     window.addEventListener("online", leave);
+    // another tab shut it, or opened it
+    window.addEventListener("storage", leave);
     document.addEventListener("visibilitychange", seen);
     return () => {
       asked.current += 1;
       ends.forEach((end) => end());
       window.removeEventListener("popstate", back);
       window.removeEventListener("online", leave);
+      window.removeEventListener("storage", leave);
       document.removeEventListener("visibilitychange", seen);
     };
   }, [router, show, tell]);
