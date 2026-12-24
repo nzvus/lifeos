@@ -110,9 +110,17 @@ function lineInsert(
   const changeId = at.changeId ?? crypto.randomUUID();
   return sql`insert into ${changes} (user_id, device, change_id, rows)
       select ${owner.id}::uuid, ${at.device}::text, ${changeId}::uuid, ${rows}
-      from (select pg_advisory_xact_lock(hashtextextended(${owner.id}::text, 0))) as owner_lock${from}
+      from (select ${ownerLock(owner)}) as owner_lock${from}
       on conflict (user_id, device, change_id) do nothing
       returning ${back}`;
+}
+
+const ownerLock = (owner: Owner) =>
+  sql`pg_advisory_xact_lock(hashtextextended(${owner.id}::text, 0))`;
+
+/** The owner's lock alone, held to the end of the caller's transaction. */
+export async function lockOwner(db: Db, owner: Owner): Promise<void> {
+  await db.execute(sql`select ${ownerLock(owner)}`);
 }
 
 const rowsOf = (res: unknown): unknown[] =>

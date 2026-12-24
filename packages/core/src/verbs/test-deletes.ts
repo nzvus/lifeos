@@ -90,6 +90,9 @@ export const DELETES: Record<string, readonly string[]> = {
   ],
   removeSet: ["training_sets"],
   setClosure: ["decisions"],
+  setCycleSkip: ["decisions"],
+  setCycleOverride: ["decisions"],
+  setCycleTime: ["decisions"],
   recomputeWeekTargets: ["decisions"],
   // a voce
   updateEntry: [

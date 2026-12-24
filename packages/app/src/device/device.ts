@@ -12,19 +12,22 @@
  *   (`replaceTables`); a `reset` (a restore on the server) does the same: what was not sent is
  *   dropped, the restore wins (Q-590 (a)).
  * - **The send loop** (`sync`): the outbox, oldest first, with the mark, to `/api/sync`; the
- *   answer taken (`takeChanges`) while the batch is still in the outbox, then the batch dropped
- *   and the mark kept (the order of `core/sync/batch.ts` `sync`, `answer.db.test.ts`). One send at
- *   a time; a write during it sends again at once. Run after a write, when the device is online
+ *   answer taken, the batch out of the outbox and the mark kept in one transaction. The server
+ *   stores a batch only when nothing else changed since the mark; else it answers `behind`: the
+ *   others' rows are taken, this device's writes joined to them (`core/sync/rebase.ts`, Q-647
+ *   (a)) and sent again at once. One send at a time; a write during it sends again at once. Run after a write, when the device is online
  *   again and when the page is shown (`kick`).
  * - **When it cannot:** offline or a server error (500, a body it cannot read) → again later,
  *   5 s doubling to 5 min, or at the next kick; no session (401) → waits for a kick (a sign-in);
- *   a refusal — `invalid` 400, `not_owner` 403, `conflict` 409 — stops sending until the next
+ *   a refusal — `invalid` 400, `not_owner` 403, `conflict` 409, or two writes no rule joins
+ *   (`Clash`) — stops sending until the next
  *   open, the outbox kept whole, the reason in its state (Q-594 (a); its «da inviare» mark on
  *   screen is slice 8's). Nothing is dropped but by the server's answer or a `reset`.
  */
 import type { Db } from "@lifeos/core/db/db";
 import { ownerFromVerifiedSession, type Owner } from "@lifeos/core/identity/owner";
 import { syncAnswer, takeChanges } from "@lifeos/core/sync/batch";
+import { Clash, takeUnder } from "@lifeos/core/sync/rebase";
 import { recordAs } from "@lifeos/core/sync/list";
 import { loadAnswer } from "@lifeos/core/sync/load";
 import {
@@ -43,6 +46,8 @@ export type SyncBody = {
   device: string;
   mark: number;
   changes: { changeId: string; rows: unknown }[];
+  /** This device joins its writes to the others' itself (`core/sync/rebase.ts`). */
+  joins: true;
 };
 /** How the device reaches the server: `overHttp` in the worker, the route's handlers in tests. */
 export type Transport = {
@@ -180,6 +185,7 @@ export class Device {
         device: this.id,
         mark: this.kept.mark!,
         changes: sent,
+        joins: true,
       });
     } catch {
       return this.wait("offline");
@@ -202,19 +208,34 @@ export class Device {
       this.again = true;
       return;
     }
-    // taken while the batch is still in the outbox: its rows, later than the others', win here
-    await takeChanges(this.db, owner, answer.data);
-    if (answer.data.changes.length) this.opts.took?.();
-    await dropSent(
-      this.db,
-      owner,
-      this.id,
-      sent.map((c) => c.changeId),
-    );
-    await this.keep({ mark: answer.data.mark });
+    const { changes, stored, mark, behind } = answer.data;
+    const keep = { ...this.kept, mark };
+    const ids = behind ? [] : sent.map((c) => c.changeId);
+    if (sent.length && !behind && changes.length) {
+      // a server from before `joins`: the batch is stored over the others' changes already
+      await takeChanges(this.db, owner, answer.data);
+      await dropSent(this.db, owner, this.id, ids);
+      await keepDeviceRow(this.db, keep);
+    } else
+      try {
+        // the rows, what is still to send and the mark, all or nothing
+        await takeUnder(this.db, owner, { changes, stored: [...stored, ...ids] }, (t) =>
+          keepDeviceRow(t, keep),
+        );
+      } catch (e) {
+        if (!(e instanceof Clash)) throw e;
+        return this.stop("conflict", e.detail, e.changeId);
+      }
+    this.kept = keep;
+    if (changes.length) this.opts.took?.();
+    if (behind) {
+      // nothing of it was stored: joined to the others' now, it goes at once
+      this.again = true;
+      return;
+    }
     this.tries = 0;
     const left = await this.pending();
-    this.set({ at: "synced", mark: answer.data.mark, outbox: left });
+    this.set({ at: "synced", mark, outbox: left });
     if (left) this.again = true;
   }
 

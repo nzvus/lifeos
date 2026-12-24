@@ -21,6 +21,7 @@
     "band-send": "For any design. P1: only the phone holds the file, and it can know what the server took last: with nothing new it asks nothing. P2: the server must know who sends: one read of the session (0 while the signed cookie still vouches for it). P3: the rows of those days are read before they are written over (what the user corrected or binned stays theirs), and one statement can read them, write the facts and their line in the list of changes (a CTE, `sync-batch` P2). P4: a fact crosses the network once, when it is new or changed, compressed. P5: the page open lacks only the pieces that read a written row. So: 0 requests with nothing new; else one request, two statements, the changed facts sent once, those pieces back once."
   },
   "runs": {
+    "2026-12-24-locale": "`node scripts/floors/run.mjs --only page:/locale` (W-185), code 54336556, made-up data (`e2e/made-up.ts`), else as the run `2026-12-22`.",
     "2026-12-22": "`node scripts/floors/run.mjs` (W-185), code 5ba4dd59, `next build` and `next start` on an Intel i5-14600K, node v26.15.1, PGlite on the disk, no network in any number. His data of 20 Dec, 20 migrations applied, ANALYZEd, the clock at 20 Dec 21:00. The app started new for each item; one call not counted, then 7: the median of the ms, of the statements (every one that reached the database: BEGIN and COMMIT too, and the check of what the server keeps) and of the bytes, uncompressed. An action is called as the app's script calls it from the page it is pressed on, that page just loaded; its effect seen in the tables, all put back before the next. An outside service is a local stand-in. The server's database was opened by a page first; opened by a route first (`--first route`) a page and an action's answer read again everything (the report of W-185, job L5). Raw: `LIFEOS/review/2026-12-22/l5/raw/full/`.",
     "2026-12-23": "As `2026-12-22`, on the x1yoga (i7-1185G7), other jobs beside it: the statements and the bytes hold, the ms are high (2 to 4 times) and only read against the other build of the same run. Code cbdd6544 (the ricette) against main 87d83de9, a copy of the user's data up to 21 Dec, ANALYZEd, 7 calls an item; the pages by the same app and clock (`scripts/floors/app.mjs`), four addresses.",
     "2026-12-23-band": "As `2026-12-22`, on the x1yoga (i7-1185G7), one heavy job at a time, on mains: a made-up account with no other row, made-up facts (`scripts/floors/band.mjs`), the band's switch on in the measured server alone (`FLOORS_BAND`, serve.mjs). The page's bytes are an empty account's: with the user's day they are more. Code 13dc853f. Raw: `LIFEOS/review/2026-12-23/band-row/work/floors/`.",
@@ -1100,6 +1101,13 @@
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
       "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
       "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 294 → 210 KB packed, 921 → 657 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
+    },
+    "page:/locale": {
+      "state": "open",
+      "now": "0 statements · 1,2 ms · 22,5 KB (4,7 with gzip) — the page the device keeps, nothing of the user's in it; at the level «oggi» only",
+      "bound": "static-page",
+      "by": "run `2026-12-24-locale` (`runs`)",
+      "next": "made at the build and kept by the service worker, so asked once a build: 22,5 KB then, mostly the names of its scripts and the frame drawn before the day; 304 when nothing changed"
     },
     "page:/sign-in": {
       "state": "open",

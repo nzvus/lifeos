@@ -22,6 +22,8 @@ import {
   startOf,
   prepsOfLine,
 } from "./states";
+import { frozenPair, frozenText } from "./frozen-text";
+import { hundredth } from "./hundredth";
 
 export type Macro = "protein" | "carbs" | "fat" | "fibre";
 
@@ -51,31 +53,37 @@ export function lineEstimates(
 ): Record<string, string> | undefined {
   const food = l.itemId ? estimates.get(l.itemId) : undefined;
   const brand = l.productId ? estimates.get(l.productId) : undefined;
-  const est = brand ? { ...food, ...brand } : food;
+  const read = () => (brand ? { ...food, ...brand } : food);
+  const prepped = l.values && hasLinePreps(l.values) ? l.values : null;
+  // the same two foods read whole, on every line of theirs: made once, while neither can change
+  if (!eaten && !prepped && (food || brand))
+    return frozenPair(food, brand, () => {
+      const est = read()!;
+      return asWeighed(est, est[EDIBLE_FIELD]);
+    });
+  const est = read();
   // per 100 g as weighed: its «parte edibile» (FD-09), resolved like any field, brand over food;
   // «eaten»: per 100 g eaten, as its own box shows and edits them
-  if (!est || eaten) return est;
+  if (!est || eaten || !prepped) return est;
   // a line with its preps: as eaten after them — the share it keeps, the micros each keeps; the
   // resistant starch is in its snapshot's fibre, split here by the kinds' shares
-  if (l.values && hasLinePreps(l.values))
-    return applyPreps(
-      est,
-      est["group"] ?? "-",
-      prepsOfLine(
-        l.values,
-        est["group"],
-        // a study's factors for this very food under his own (Q-449 (a)); the name is the food's
-        ownOver(
-          measuredFor(
-            food?.[NAME_FIELD],
-            est["group"],
-            startOf(food?.[NAME_FIELD] ?? "", food?.[START_FIELD]),
-          ),
-          ownOf(est),
+  return applyPreps(
+    est,
+    est["group"] ?? "-",
+    prepsOfLine(
+      prepped,
+      est["group"],
+      // a study's factors for this very food under his own (Q-449 (a)); the name is the food's
+      ownOver(
+        measuredFor(
+          food?.[NAME_FIELD],
+          est["group"],
+          startOf(food?.[NAME_FIELD] ?? "", food?.[START_FIELD]),
         ),
+        ownOf(est),
       ),
-    );
-  return asWeighed(est, est[EDIBLE_FIELD]);
+    ),
+  );
 }
 export const KIND_FIELDS: readonly string[] = MACROS.flatMap((m) =>
   KINDS[m].map((k) => m + "_" + k),
@@ -103,31 +111,63 @@ export type KindLine = {
 /** Macro → kind → grams, "none" for what no estimate splits. */
 export type MacroKinds = Record<Macro, Record<string, number>>;
 
+/** The catalog fields a macro's split reads, in the kinds' order. */
+const SPLIT = MACROS.map((m) => [m, KINDS[m].map((k) => m + "_" + k)] as const);
+/** One line's grams, by macro and kind, in the order they are added. */
+type Grams = readonly (readonly [Macro, string, number])[];
+/**
+ * The lines split last, by the text of all a split reads: the same food is split for its row, its
+ * preps, the meals it is in and the reference, on every day drawn, whatever the day's targets
+ * (W-237 A1). A split is a function of these texts alone, so an old one is never wrong.
+ */
+const splits = new Map<string, Grams>();
+const MOST_SPLITS = 4_000;
+/** The estimates' part of that text: fibre's types, then each macro's kinds. */
+const splitText = frozenText((est) => {
+  let text = est?.[FIBRE_TYPES] ?? "";
+  for (const [, fields] of SPLIT) for (const f of fields) text += `\n${est?.[f] ?? ""}`;
+  return text;
+});
+
 export function macroKinds(
   lines: readonly KindLine[],
   servings: string | null = null,
 ): MacroKinds {
   const out = Object.fromEntries(MACROS.map((m) => [m, {}])) as MacroKinds;
-  const times = new Big(servings ?? "1");
-  for (const l of lines)
-    for (const m of MACROS) {
-      const per = l.values[m];
-      if (per === undefined) continue;
-      const grams = new Big(per).times(l.quantity).times(times).div(100);
-      if (grams.lte(0)) continue;
-      let est = KINDS[m].map(
-        (k) => [k, Number(l.estimates?.[m + "_" + k] ?? 0)] as const,
-      );
-      const listed = (l.estimates?.[FIBRE_TYPES] ?? "")
-        .split(",")
-        .flatMap((t) => (V1_FIBRE[t.trim()] ? [V1_FIBRE[t.trim()]!] : []));
-      if (m === "fibre" && est.every(([, v]) => v <= 0) && listed.length > 0)
-        est = listed.map((k) => [k, 1] as const);
-      const sum = est.reduce((a, [, v]) => a + Math.max(0, v), 0);
-      const add = (k: string, g: number) => (out[m][k] = (out[m][k] ?? 0) + g);
-      if (sum <= 0) add("none", grams.toNumber());
-      else
-        for (const [k, v] of est) if (v > 0) add(k, grams.times(v).div(sum).toNumber());
+  for (const l of lines) {
+    // a text no value holds between them: two lines that differ never share a key
+    let key = `${servings ?? "1"}\n${l.quantity}`;
+    for (const [m] of SPLIT) key += `\n${l.values[m] ?? "none"}`;
+    key += `\n${splitText(l.estimates)}`;
+    let grams = splits.get(key);
+    if (!grams) {
+      if (splits.size >= MOST_SPLITS) splits.clear();
+      splits.set(key, (grams = splitLine(l, servings)));
     }
+    for (const [m, k, g] of grams) out[m][k] = (out[m][k] ?? 0) + g;
+  }
+  return out;
+}
+
+function splitLine(l: KindLine, servings: string | null): Grams {
+  const out: [Macro, string, number][] = [];
+  const times = new Big(servings ?? "1");
+  for (const m of MACROS) {
+    const per = l.values[m];
+    if (per === undefined) continue;
+    const grams = hundredth(new Big(per).times(l.quantity).times(times));
+    if (grams.lte(0)) continue;
+    let est = KINDS[m].map((k) => [k, Number(l.estimates?.[m + "_" + k] ?? 0)] as const);
+    const listed = (l.estimates?.[FIBRE_TYPES] ?? "")
+      .split(",")
+      .flatMap((t) => (V1_FIBRE[t.trim()] ? [V1_FIBRE[t.trim()]!] : []));
+    if (m === "fibre" && est.every(([, v]) => v <= 0) && listed.length > 0)
+      est = listed.map((k) => [k, 1] as const);
+    const sum = est.reduce((a, [, v]) => a + Math.max(0, v), 0);
+    if (sum <= 0) out.push([m, "none", grams.toNumber()]);
+    else
+      for (const [k, v] of est)
+        if (v > 0) out.push([m, k, grams.times(v).div(sum).toNumber()]);
+  }
   return out;
 }
