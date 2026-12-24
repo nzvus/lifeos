@@ -43,7 +43,7 @@ const WEB = path.join(ROOT, "shells/web");
 const OUT = path.resolve(o.out);
 const PORT = Number(o.port);
 const [PROXY, PG, CHILD] = [PORT + 1, PORT + 2, PORT + 3];
-const NOW = "2026-12-16T17:30:00.000Z"; // e2e/places.ts
+let now = "2026-12-16T17:30:00.000Z"; // e2e/places.ts
 const WHO = { email: "made-up@example.invalid", password: "made-up-password-123" };
 const KV = path.join(OUT, "kv");
 const TOLD = path.join(OUT, "told.json");
@@ -127,6 +127,7 @@ if (fresh) {
 const RTT = Number(o.rtt);
 let awake = 0; // when it is up; Infinity: asleep, nobody asked yet
 let asked = null;
+let sentOut = 0; // the bytes Postgres sent since the last count, before TLS
 const [KEY, CERT] = ["key.pem", "cert.pem"].map((f) => path.join(OUT, f));
 if (!fs.existsSync(CERT))
   execFileSync(
@@ -177,6 +178,7 @@ net
         b.write(first);
         pass(safe, b, () => 0);
         pass(b, safe, () => 0);
+        b.on("data", (d) => (sentOut += d.length));
         safe.resume();
       });
     });
@@ -204,7 +206,7 @@ function start() {
     DATABASE_URL: `postgres://lifeos:lifeos@localhost:${PROXY}/lifeos?sslmode=no-verify`,
     BETTER_AUTH_SECRET: "floors-measure-only-0123456789abcdef",
     BETTER_AUTH_URL: `http://localhost:${PORT}`,
-    REPLAY_NOW: NOW,
+    REPLAY_NOW: now,
     COLD_LAUNCHER: o.launcher,
     COLD_OUTSIDE: o.outside,
     COLD_KV: o.kv,
@@ -284,6 +286,7 @@ http
 function ask(url, headers = {}, method = "GET", body) {
   return new Promise((ok, no) => {
     const t0 = performance.now();
+    sentOut = 0;
     const req = http.request(
       {
         ...{ host: "127.0.0.1", port: PORT, path: url, method },
@@ -297,6 +300,7 @@ function ask(url, headers = {}, method = "GET", body) {
           ok({
             ...{ t0, first, status: res.statusCode, headers: res.headers, chunks },
             end: performance.now() - t0,
+            out: sentOut,
             text: Buffer.concat(chunks.map((x) => x.c)).toString("utf8"),
           }),
         );
@@ -353,6 +357,7 @@ function parts(got, t) {
     "page: last answer": round(Math.max(...page.map((x) => x.to))),
     "page: statements": b.n,
     "page: one after another": b.longest,
+    "KB from the database": Math.round(got.out / 102.4) / 10,
     "page: ms with one out": round(b.busy),
     "page: ms with none out": round(
       Math.max(...page.map((x) => x.to)) - (page[0]?.from ?? 0) - b.busy,
@@ -392,8 +397,12 @@ const page = { cookie, "sec-fetch-dest": "document", accept: "text/html" };
 // what other visits left: the day's rows written once, the answers in the shared store
 for (let i = 0; i < 2; i++) await ask("/oggi", page);
 
+// what a server writes after its answer went out (the answers, their list) is let end
+const written = () => wait(2600);
+await written();
 const cold = [];
 const warm = [];
+const newDay = [];
 let texts = null;
 for (let i = 0; i < Number(o.turns); i++) {
   await sleep();
@@ -410,7 +419,22 @@ for (let i = 0; i < Number(o.turns); i++) {
     three.push(parts(g, await told()));
   }
   warm.push(three.at(-1));
+  await written();
 }
+// the first opening of a morning: each turn a day nobody has opened yet
+const today = now;
+for (let i = 1; i <= Number(o.turns); i++) {
+  now = new Date(Date.parse("2026-12-16T05:30:00Z") + i * 864e5).toISOString();
+  await sleep();
+  fs.rmSync(TOLD, { force: true });
+  const got = await ask("/oggi", page);
+  const t = await told();
+  if (got.status !== 200 || !got.text.includes("oggi-giorno"))
+    throw new Error(`/oggi of a new day ${got.status}: no day in it`);
+  newDay.push(parts(got, t));
+  await written();
+}
+now = today;
 fs.writeFileSync(
   path.join(OUT, `last-${o.launcher}.json`),
   JSON.stringify(texts, null, 1),
@@ -420,6 +444,8 @@ console.log(
 );
 print("cold, ms from the process asked", cold);
 print("warm (the fourth load; ms from the process's own start)", warm);
+
+print("cold, a new day, ms from the process asked", newDay);
 
 if (o.browser) {
   const { chromium } = await import("playwright");

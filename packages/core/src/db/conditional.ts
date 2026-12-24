@@ -28,7 +28,8 @@
  *      second statement is asked, and step 4's sweep checks them in one statement. Nothing is
  *      used that the sweep did not find equal: the list says only what to ask for. It is read
  *      only by who asks the same first statement with the same owner's id, and an answer in it
- *      whose values do not hold that id is left out.
+ *      whose values do not hold that id is left out. On another day than the list's, the same
+ *      statements are then read with their days moved on, together, as the page will ask them.
  *
  * It sits under Drizzle, on the driver's `query` (client.ts, test-db.ts): reads inside a
  * transaction use the transaction's own client and never pass here, nor does any write.
@@ -228,6 +229,31 @@ type Scope = {
   telling?: boolean;
 };
 
+const DAY = /^\d{4}-\d{2}-\d{2}(?=$|T| )/;
+/** How many days on a statement is asked than when it was remembered; 0: the same day. */
+function daysOn(then: unknown[], now: unknown[]): number {
+  for (const [i, a] of then.entries()) {
+    const b = now[i];
+    if (typeof a !== "string" || typeof b !== "string" || a === b) continue;
+    if (DAY.test(a) && DAY.test(b))
+      return Math.round(
+        (Date.parse(b.slice(0, 10)) - Date.parse(a.slice(0, 10))) / 864e5,
+      );
+  }
+  return 0;
+}
+/** The same values `days` on; null when none is a day. */
+function movedOn(params: unknown[], days: number): unknown[] | null {
+  let any = false;
+  const moved = params.map((v) => {
+    if (typeof v !== "string" || !DAY.test(v)) return v;
+    any = true;
+    const day = new Date(Date.parse(v.slice(0, 10)) + days * 864e5);
+    return day.toISOString().slice(0, 10) + v.slice(10);
+  });
+  return any ? moved : null;
+}
+
 /** A key's statement and values; null when it is no key. */
 function partsOf(key: string): { text: string; params: unknown[] } | null {
   const at = key.indexOf("|[");
@@ -331,7 +357,13 @@ export function conditionalReads<C>(
   }
 
   /** Step 6: the answers of the request that went on as this one does, all asked at once. */
-  async function together(scope: Scope, first: First, text: string, ctx: C) {
+  async function together(
+    scope: Scope,
+    first: First,
+    text: string,
+    params: unknown[],
+    ctx: C,
+  ) {
     const got = await first.after;
     const rows = got?.text === "after" && Array.isArray(got.rows) ? got.rows : [];
     const known = rows.filter((l) => l.every((k) => typeof k === "string")) as string[][];
@@ -347,6 +379,19 @@ export function conditionalReads<C>(
     );
     const lsn = await position(scope, ctx);
     if (lsn !== null) await sweep(lsn, ctx);
+    // another day: the same statements with their days moved on, before the page asks them, each
+    // an ordinary read of this request with yesterday's answer as the base of its delta
+    const days = daysOn(partsOf(list[0]!)!.params, params);
+    if (days === 0) return;
+    await Promise.all(
+      list.slice(0, ANSWERS).map(async (key) => {
+        const its = kept.has(key) ? partsOf(key) : null;
+        const moved = its && movedOn(its.params, days);
+        if (!its || !moved || TIMED.test(its.text)) return;
+        const next = `${its.text}|${JSON.stringify(moved)}`;
+        if (!kept.has(next)) await answer(next, its.text, moved, ctx, scope);
+      }),
+    );
   }
 
   /** Step 6 for one read of a request: what it waits for, null when there is nothing to. */
@@ -366,7 +411,7 @@ export function conditionalReads<C>(
     scope.used.add(key);
     if (first.after)
       first.together ??= Promise.race([
-        together(scope, first, text, ctx).catch(() => undefined),
+        together(scope, first, text, params, ctx).catch(() => undefined),
         new Promise<void>((done) => setTimeout(done, TOGETHER_MS)),
       ]);
     if (!scope.telling && !lists.get(first.key)?.some((l) => l.includes(key))) {
@@ -547,9 +592,19 @@ export function conditionalReads<C>(
     } catch {
       return null;
     }
-    const timed = TIMED.test(text);
     const wait = scope && gather(scope, key, text, params, ctx);
     if (wait) await wait;
+    return answer(key, text, params, ctx, scope);
+  }
+
+  async function answer(
+    key: string,
+    text: string,
+    params: unknown[],
+    ctx: C,
+    scope: Scope | null,
+  ): Promise<Kept> {
+    const timed = TIMED.test(text);
     const lsn = scope && !timed ? await position(scope, ctx) : null;
     const had = kept.get(key) ?? (await stored(key, text, params, timed));
     if (had) {
