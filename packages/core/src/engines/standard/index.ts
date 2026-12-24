@@ -4,6 +4,8 @@
  * up; else of his last 8 in any context; else his last one; else the type's default («stima»,
  * PRD-22). Never the last single value when three or more exist (`standards-study.md` §3).
  */
+import { median as middle, round2 } from "../stats";
+
 export const STANDARD_LAST = 8;
 export const STANDARD_MIN = 3;
 
@@ -13,12 +15,7 @@ export type Standard = { value: number; source: StandardSource; n: number };
 export type Use<C extends string = string> = { value: number; ctx: C | null };
 
 /** The median, to 2 decimals: an odd count gives one of his own values (a 7,2 g capsule stays 7,2). */
-export function median(xs: readonly number[]): number {
-  const s = [...xs].sort((a, b) => a - b);
-  const m = s.length / 2;
-  const v = s.length % 2 ? s[Math.floor(m)]! : (s[m - 1]! + s[m]!) / 2;
-  return Math.round(v * 100) / 100;
-}
+export const median = (xs: readonly number[]): number => round2(middle(xs));
 
 export function standardOf<C extends string>(p: {
   set?: number | null | undefined;
