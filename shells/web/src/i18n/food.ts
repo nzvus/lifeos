@@ -332,5 +332,7 @@ export const originWord = (source: string): string => {
   if (s.startsWith("estimate")) return "stima";
   // a food's field read from n of its brands (ADR-0068, Q-512 (a))
   if (s.startsWith("brands:")) return "media di " + s.slice(7) + " marche";
+  // a label read by its barcode (`offSource`)
+  if (s.startsWith("open food facts")) return ORIGIN["off"]!;
   return ORIGIN[s] ?? (s.includes("usda") ? "USDA" : "stima");
 };

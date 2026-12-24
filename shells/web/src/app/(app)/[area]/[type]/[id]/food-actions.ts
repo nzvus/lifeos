@@ -27,6 +27,7 @@ import {
   setPackPrice,
   setPackSize,
   type EstimateBefore,
+  type ValueSources,
   type FoodValueError,
 } from "@lifeos/core/food/edit";
 import { removeBrand, removePack, type Removed } from "@lifeos/core/food/remove";
@@ -35,10 +36,9 @@ import { isValidGtin } from "@lifeos/core/food/barcode";
 import { isPackName } from "@lifeos/core/food/pack-name";
 import { fetchOff } from "@/app/_server/openfoodfacts";
 import { dryRun } from "@lifeos/core/db/dry-run";
-import type { OffPrefill } from "@lifeos/core/food/off";
 import { readLibrary } from "../../../oggi/elenco/library-data";
 import type { BarcodeAnswer, CodeOffer } from "@/features/library/code-band";
-import { OFF_EXTRAS } from "@lifeos/core/food/off";
+import { OFF_EXTRAS, offSource, type OffPrefill } from "@lifeos/core/food/off";
 import { ownerClock } from "@/app/_server/clock";
 import { logicalDay } from "@lifeos/core/engines/time";
 import { readFoodChoices } from "@lifeos/core/food/catalog";
@@ -387,6 +387,10 @@ export async function barcodeLookup(code: string): Promise<BarcodeAnswer> {
   return { status: "found", name: off.prefill.name, brand: off.prefill.description };
 }
 
+/** Each value read from Open Food Facts by `code`, with where it comes from (MOD-12, W-201). */
+const readBy = (code: string, values: Readonly<Record<string, string>>): ValueSources =>
+  Object.fromEntries(Object.keys(values).map((f) => [f, offSource(code)]));
+
 /**
  * «Aggiungi come marca» (his §226): the product Open Food Facts gives for `code` becomes a brand
  * of this food — its label's values, its pack and the code on it (ADR-0060); a field in `keep`
@@ -409,7 +413,8 @@ async function brandFromCode(
   );
   const sized = packName(prefill.packageSize, prefill.unit) !== null;
   const code = sized ? null : barcode;
-  const made = await createProduct(db, owner, foodId, brand, values, undefined, code);
+  const from = readBy(barcode, values);
+  const made = await createProduct(db, owner, foodId, brand, values, from, code);
   if (made === "gone") return made;
   if (made === "taken" && !sized) return "size" as const;
   // a brand of that name already there: the code goes on it, its values stay as they are
@@ -590,7 +595,8 @@ export async function newFoodFromCode(code: string): Promise<MadeInPlace> {
   const extras = Object.fromEntries(
     Object.entries(p.extras).filter(([, v]) => v && /^\d{1,6}(\.\d{1,3})?$/.test(v)),
   ) as Record<string, string>;
-  const made = await createFood(db, owner, name, p.unit, values, null, extras);
+  const from = readBy(code, { ...extras, ...values });
+  const made = await createFood(db, owner, name, p.unit, values, null, extras, from);
   if (made === "taken") return { refused: foodWords.make.taken };
   await addBrandFormat(
     db,

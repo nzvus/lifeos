@@ -106,6 +106,7 @@ export const createFoodVerb = defineVerb({
     values: typedValues,
     barcode: z.string().nullable(),
     extra: typedValues,
+    sources: valueSources.optional(),
   }),
   write: async (w, f, given): Promise<{ id: string } | "taken"> => {
     if (await liveTwin(w.db, w.owner, "food", f.name, null)) return "taken";
@@ -120,6 +121,7 @@ export const createFoodVerb = defineVerb({
         itemId: id,
         field,
         num,
+        ...f.sources?.[field],
       })),
     ]);
     return { id };
@@ -136,8 +138,17 @@ export function createFood(
   barcode: string | null = null,
   /** Values beyond the label's eight (micros, caffeine, package size), checked by the caller. */
   extra: Readonly<Record<string, string>> = {},
+  /** Where each value read elsewhere comes from; one not named is typed (MOD-12). */
+  sources?: ValueSources,
 ): Promise<{ id: string } | "taken"> {
-  return call(db, owner, createFoodVerb, { name, unit, values, barcode, extra });
+  return call(db, owner, createFoodVerb, {
+    name,
+    unit,
+    values,
+    barcode,
+    extra,
+    ...(sources ? { sources } : {}),
+  });
 }
 
 /**
