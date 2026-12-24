@@ -21,6 +21,44 @@ import { WORDS } from "./words";
 
 const localToday = () => new Date().toLocaleDateString("sv");
 
+/** The weekdays as chips, Monday 1 … Sunday 7: «Ogni quanto»'s own, and «Ripeti»'s (PL-44). */
+export function WeekDays({
+  name,
+  label,
+  days,
+  onChange,
+}: {
+  name: string;
+  label: string;
+  days: readonly number[];
+  onChange: (days: number[]) => void;
+}) {
+  const w = WORDS.recurrence;
+  return (
+    <div className="k-chips days" role="group" aria-label={label}>
+      {w.days.map((d, i) => (
+        <label key={d} className="k-chip">
+          <input
+            type="checkbox"
+            name={name}
+            value={i + 1}
+            checked={days.includes(i + 1)}
+            aria-label={w.daysLong[i]}
+            onChange={(e) => {
+              const next = e.target.checked
+                ? [...days, i + 1]
+                : days.filter((x) => x !== i + 1);
+              // At least one day: unticking the last one keeps it.
+              if (next.length > 0) onChange(next.sort());
+            }}
+          />
+          {d}
+        </label>
+      ))}
+    </div>
+  );
+}
+
 export function Recurrence({
   id,
   name,
@@ -64,27 +102,12 @@ export function Recurrence({
         ))}
       </select>
       {r?.type === "weekdays" && (
-        <div className="k-chips days" role="group" aria-label={label}>
-          {w.days.map((d, i) => (
-            <label key={d} className="k-chip">
-              <input
-                type="checkbox"
-                name={name + ".day"}
-                value={i + 1}
-                checked={r.days.includes(i + 1)}
-                aria-label={w.daysLong[i]}
-                onChange={(e) => {
-                  const days = e.target.checked
-                    ? [...r.days, i + 1]
-                    : r.days.filter((x) => x !== i + 1);
-                  // At least one day: unticking the last one keeps it.
-                  if (days.length > 0) set({ type: "weekdays", days: days.sort() });
-                }}
-              />
-              {d}
-            </label>
-          ))}
-        </div>
+        <WeekDays
+          name={name + ".day"}
+          label={label}
+          days={r.days}
+          onChange={(days) => set({ type: "weekdays", days })}
+        />
       )}
       {r?.type === "everyN" && (
         <>

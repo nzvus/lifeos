@@ -36,6 +36,14 @@ const LINES = `select l.id, l.entry_id as entry, l.quantity from entry_lines l j
    where e.kind = 'meal' and e.deleted_at is null and e.day = $1 and l.item_id is not null order by e.id, l.position`;
 const run = (c, path, page, args) => c.app.act(APP + path, page, args);
 const at = (h, m) => String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+const REPEAT = "oggi/[[...day]]/repeat-actions.ts#";
+const DAILY = { days: [1, 2, 3, 4, 5, 6, 7], at: { minute: 480 } };
+/** A pasto of the last day repeated through the app: its id, what is read and stopped. */
+const repeated = async (c, i) => {
+  const { id } = await c.one(entry("meal"), i);
+  await run(c, REPEAT + "saveEntryRepeat", DAY, [id, DAILY, false]);
+  return id;
+};
 const tomorrow = (c) => new Date(Date.parse(c.today) + 864e5).toISOString().slice(0, 10);
 /** A food with a dose of its own, made through the app: his copy has none marked. */
 const dosed = async (c, i) => {
@@ -205,6 +213,24 @@ const day = [
       return from("/oggi/" + e.day, [e.id]);
     },
     { ok: (g) => g.value?.ok },
+  ),
+  act(
+    REPEAT + "readEntryRepeat",
+    "how a pasto repeats, its panel opened (/oggi)",
+    (c, i, id) => from(DAY, [id]),
+    { reads: true, setup: repeated, ok: some },
+  ),
+  act(
+    REPEAT + "saveEntryRepeat",
+    "a pasto repeated every day (/oggi)",
+    async (c, i) => from(DAY, [(await c.one(entry("meal"), i)).id, DAILY, false]),
+    { ok: some },
+  ),
+  act(
+    REPEAT + "stopEntryRepeat",
+    "a pasto no longer repeated (/oggi)",
+    (c, i, id) => from(DAY, [id]),
+    { setup: repeated, ok: some },
   ),
   act(
     TODAY_PAGE + "setDrinkMl",

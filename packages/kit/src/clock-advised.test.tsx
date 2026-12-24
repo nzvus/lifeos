@@ -49,4 +49,11 @@ describe("Q-505 (A) the advised strip under his bars", () => {
     );
     expect(none).not.toContain("k-clock-advised");
   });
+  it("with no hour to pick (a part of the day, PL-44) only its keys are drawn", () => {
+    const html = renderToStaticMarkup(
+      <ClockPicker value={null} onSave={noop} onCancel={noop} reveal={false} timeless />,
+    );
+    expect(html).not.toContain("k-clock-ruler");
+    expect(html).toContain("k-clock-save");
+  });
 });
