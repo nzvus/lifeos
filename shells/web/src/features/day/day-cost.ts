@@ -8,21 +8,15 @@ import type { DayItem } from "@lifeos/core/day";
 import { isEaten } from "@lifeos/core/kinds";
 import { entryCost, sumCosts, type Cost } from "@lifeos/core/food/cost";
 import type { IsoDate } from "@lifeos/core/engines/time";
+import { mean } from "@lifeos/core/engines/stats";
+import { numOf, storedServings } from "@lifeos/core/entries/stored";
 
 /** The cost of the day's eaten entries with one of `status`. */
 export function foodCost(items: readonly DayItem[], ...status: string[]): Cost {
   return sumCosts(
     items
       .filter((i) => isEaten(i.kind.key) && status.includes(i.status))
-      .map((i) =>
-        entryCost(
-          i.lines,
-          typeof i.values["servings"] === "string" ? i.values["servings"] : null,
-          typeof i.values["priceCents"] === "string"
-            ? Number(i.values["priceCents"])
-            : null,
-        ),
-      ),
+      .map((i) => entryCost(i.lines, storedServings(i), numOf(i.values["priceCents"]))),
   );
 }
 
@@ -48,15 +42,15 @@ export function costTrend(
     }));
   const got = rows.flatMap((r) => (r.eur === null ? [] : [r.eur]));
   if (got.length < 3) return null;
-  const mean = got.reduce((a, v) => a + v, 0) / got.length;
+  const usual = mean(got);
   const today = rows.find((r) => r.day === date)?.eur ?? null;
   return {
     days: rows.map((r) => r.day),
     lines: [
-      { key: "costo", name: "€", values: rows.map((r) => r.eur), band: [mean, mean] },
+      { key: "costo", name: "€", values: rows.map((r) => r.eur), band: [usual, usual] },
     ],
     windows: [7, 14],
-    words: { window: "ultimi {n} giorni", chart: "Costo, media " + F.n(mean, 2) + " €" },
+    words: { window: "ultimi {n} giorni", chart: "Costo, media " + F.n(usual, 2) + " €" },
     glyph: { fam: "money" },
     ...(today !== null
       ? {
@@ -67,8 +61,8 @@ export function costTrend(
                 minimumFractionDigits: 2,
               }),
             unit: "€",
-            arrow: today > mean ? ("up" as const) : ("down" as const),
-            tone: today > mean * 1.1 ? ("warn" as const) : ("good" as const),
+            arrow: today > usual ? ("up" as const) : ("down" as const),
+            tone: today > usual * 1.1 ? ("warn" as const) : ("good" as const),
           },
         }
       : {}),
