@@ -4,7 +4,7 @@
  * verbs of `core/verbs` (PAT-24) read it instead of comparing type keys; kept for their callers
  * until they read `Type` (the path's step 3).
  */
-import { z } from "zod";
+import * as z from "zod";
 import { catalogTypeSchema, type CatalogType } from "./catalog-type";
 import { parseRecurrence } from "./recurrence";
 import { TYPES } from "./types";
