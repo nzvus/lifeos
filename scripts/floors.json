@@ -1079,14 +1079,6 @@
       "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
       "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 294 → 210 KB packed, 921 → 657 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
     },
-    "page:/prova-banda": {
-      "state": "open",
-      "now": "0 statements · 14,9 ms · 17,9 KB — /prova-banda, the trial of W-233",
-      "bound": "static-page",
-      "by": "23 Dec, `node scripts/floors/run.mjs --only page:/prova-banda` (7 calls, an empty account, the x1yoga with other jobs beside it: the ms are high)",
-      "next": "rendered at each request only to check who is signed in, 17,9 KB each time (3,9 with gzip): made at the build, then 0 B once held; not worth a cut, the page is deleted when the trial is over (W-233) · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
-      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 284 → 211 KB packed, 892 → 663 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
-    },
     "page:/sign-in": {
       "state": "open",
       "now": "0 statements · 3,7 ms · 12,1 KB — /sign-in, signed out",
