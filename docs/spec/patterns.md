@@ -211,8 +211,8 @@ A screen is only a composition of these pieces (PRD-18).
   score over it (§180). Every row of cells, the two halves and the actions too, is tiles; whatever appears in the
   box (a band, a search) is capped and scrolls inside (220 px a search, 320 a band). No «›» to the
   thing's page: everything is in the box (his §130, §178; changes PAT-101). The bars and the two halves are one state: a macro
-  picked shows its kinds (bars and «Nutrienti»), none picked the ingredients. Kit: `PlanBox`
-  (`bands`), `IngredientTable`. Changes PAT-102's zone order (the row of chips above the actions, his §161).
+  picked shows its kinds (bars and «Nutrienti»), none picked the ingredients. Kit: every `Box`
+  (`PlanBox` fills it), `IngredientTable`. Changes PAT-102's zone order (the row of chips above the actions, his §161).
   *Since the five-places change —* adds **the filter between measures and score** (his §181, F1 + F3): a measure picked
   lights the criteria it feeds (FD-51; `MISURA_FEEDS` in `features/food/lines-score.ts`) and dims
   the rest, the 100-point bar too; a criterion picked lights the measures that feed it. Its piece of

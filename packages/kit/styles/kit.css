@@ -7154,6 +7154,10 @@ button.k-kname::after {
 .k-box.bands .k-doorbar .k-doors > * + * {
   border-left: 0;
 }
+/* the door that is open is lit, as every chip (its words are the sheet's colour) */
+.k-box.bands .k-doorbar .k-doors > [aria-pressed="true"] {
+  background: var(--ink);
+}
 .k-box.bands .k-doorbar {
   border-top: 0;
   padding: 0 var(--gap) var(--gap);
@@ -7439,6 +7443,19 @@ button.k-kname::after {
   padding: 0;
   background: transparent;
   overflow: hidden;
+}
+/* a number stands on it: the bands' ground is that tile's own, no longer the drawing's (VIS-111);
+   the same three tints at the same heights (`BANDS` on `zoom`, 5 % seen at 45 %) */
+.k-box.bands:not(.is-open) .k-top > .k-line > .k-trail:has(> .k-sky.mini + .k-vn) {
+  background: linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--heat-bad) 2.25%, transparent) 25%,
+    color-mix(in srgb, var(--heat-fair) 2.25%, transparent) 25% 55%,
+    color-mix(in srgb, var(--heat-good) 2.25%, transparent) 55%
+  );
+}
+.k-box.bands:not(.is-open) .k-trail:has(> .k-vn) .k-voto-bars > rect {
+  display: none;
 }
 .k-box.bands:not(.is-open) .k-trail > .k-sky.mini {
   width: 60px;
@@ -7958,14 +7975,20 @@ button.k-kname::after {
   > .k-top {
   padding-bottom: 0;
 }
-/* an action in the head is its own tile, as tall as the name's */
+/* an action in the head is its own tile, as tall as the name's, on one line or two */
 .k-box.bands .k-top > .k-line > .k-trail:has(> .k-btn) {
   padding: 0;
   background: none;
   box-shadow: none;
 }
 .k-box.bands .k-top > .k-line > .k-trail > .k-btn {
-  height: var(--cell-h);
+  align-self: stretch;
+  height: auto;
+  min-height: var(--cell-h);
+}
+/* the foods to light in the nutrients, one gap apart as the box's other tiles (VIS-63) */
+.k-box.says .k-chips:has(> .k-nfood) {
+  gap: var(--gap);
 }
 
 /* ---------- §205: less room around every box — the rims thin and close to the contour, the
