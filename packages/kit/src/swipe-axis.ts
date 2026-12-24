@@ -1,5 +1,9 @@
-/** Pixels a finger moves before a row knows: a swipe sideways, or a scroll. */
-export const LOCK_PX = 10;
+/**
+ * Pixels a finger may drift and still be still: up to it a press is a hold (`hold.ts`), past it a
+ * swipe sideways or a scroll. One number for both, so a press never does the two (W-216: a finger
+ * that rests drifts up to 12 px; at 8 the hold was dropped and its lift did the tap's job).
+ */
+export const LOCK_PX = 12;
 
 /** How far a slide goes before letting go counts (px): one for a line, a strip, the page (W-258). */
 export const DRAG = 72;

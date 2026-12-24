@@ -10,6 +10,7 @@ import {
   holdPress,
   holdReset,
 } from "./hold";
+import { lockAxis } from "./swipe-axis";
 
 /** The document's capture listeners, as `hold.ts` wires them; an event says what was done to it. */
 const on: Record<string, ((e: Event) => void)[]> = {};
@@ -111,14 +112,14 @@ describe("the one long press (PAT-13; Q-582 (a), W-216)", () => {
     const at = (x: number, y = 0) => ({ clientX: x, clientY: y });
     const press = { button: 0, pointerType: "mouse", ...at(0) };
 
-    it("a drift within 8 px holds, whatever is under the mouse by then; past it, no", () => {
+    it("a drift within 12 px holds (W-216, C2), whatever is under the mouse by then; past it, no", () => {
       const act = vi.fn();
       followPress(at(0), act);
-      send("pointermove", at(7));
+      send("pointermove", at(12));
       vi.advanceTimersByTime(HOLD_MS);
       expect(act).toHaveBeenCalledTimes(1);
       followPress(at(0), act);
-      send("pointermove", at(9));
+      send("pointermove", at(13));
       vi.advanceTimersByTime(HOLD_MS);
       followPress(at(0), act);
       send("pointerup");
@@ -126,6 +127,18 @@ describe("the one long press (PAT-13; Q-582 (a), W-216)", () => {
       expect(act).toHaveBeenCalledTimes(1);
       // nothing left listening
       expect(on["pointermove"]).toEqual([]);
+    });
+
+    it("no drift is both a hold and a row's swipe (W-216, C2)", () => {
+      for (let x = 0; x <= 40; x++) {
+        const act = vi.fn();
+        followPress(at(0), act);
+        send("pointermove", at(x));
+        vi.advanceTimersByTime(HOLD_MS);
+        expect([x, act.mock.calls.length, lockAxis(x, 0)]).toEqual(
+          x <= 12 ? [x, 1, null] : [x, 0, "h"],
+        );
+      }
     });
 
     it("a right click acts at once, its button held never a second time", () => {

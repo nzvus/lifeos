@@ -16,12 +16,11 @@
  *   hold opens is often drawn where the finger still is, and a piece drawn anew has no memory.
  */
 import { useEffect, useRef, useState } from "react";
+import { LOCK_PX } from "./swipe-axis";
 
 /** Android's own long-press time (`ViewConfiguration`); his taps end by 151 ms, his holds start
  *  at 350 (160 presses on his S22, Q-584 (a)). The tile's fill in kit.css runs in the same time. */
 export const HOLD_MS = 400;
-/** How far the finger may drift before it is a scroll, not a hold. */
-const SLOP = 8;
 
 /** A finger is (or was last) down on a held piece: the phone's own long press is silenced. */
 let touching = false;
@@ -104,14 +103,14 @@ type Press = { button?: number; pointerType?: string; clientX: number; clientY: 
 
 /**
  * One press followed to its end, for every held piece: `act` runs once it has been still for
- * HOLD_MS; a drift past SLOP, the lift or a cancel ends it before, wherever the pointer is by
+ * HOLD_MS; a drift past LOCK_PX, the lift or a cancel ends it before, wherever the pointer is by
  * then (a mouse sends its moves to what is under it, so they are heard on the document). `over`
  * hears the end, either way. Answers what stops it.
  */
 export function followPress(from: Press, act: () => void, over?: () => void) {
   const moved = (e: Event) => {
     const { clientX, clientY } = e as globalThis.PointerEvent;
-    if (Math.hypot(clientX - from.clientX, clientY - from.clientY) > SLOP) stop();
+    if (Math.hypot(clientX - from.clientX, clientY - from.clientY) > LOCK_PX) stop();
   };
   const ends = ["pointerup", "pointercancel"];
   const stop = () => {
