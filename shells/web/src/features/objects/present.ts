@@ -16,6 +16,7 @@ import {
   SIDES_WORDS,
 } from "@/i18n/training";
 import { MODE_WORDS } from "../movement-words";
+import { ISO_DAY } from "@lifeos/core/shapes";
 
 /** The words of a `choice` field's values, per type and field. */
 const CHOICE_WORDS: Record<string, Record<string, Record<string, string>>> = {
@@ -92,7 +93,7 @@ export function objectFields(
               ? v
                 ? objects.yes
                 : objects.no
-              : f.type === "date" && /^\d{4}-\d{2}-\d{2}$/.test(v)
+              : f.type === "date" && ISO_DAY.test(v)
                 ? F.date(v)
                 : f.type === "recurrence"
                   ? recurrenceText(readRecurrence(v)) || v

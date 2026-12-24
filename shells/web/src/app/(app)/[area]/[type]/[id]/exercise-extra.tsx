@@ -5,8 +5,7 @@
  * the routines that use it («Usato in»). Name and guide are its fields, edited in place.
  */
 import { Box, F, List } from "@lifeos/kit";
-import { ownerClock } from "@/app/_server/clock";
-import { logicalDay } from "@lifeos/core/engines/time";
+import { ownerToday } from "@/app/_server/clock";
 import { exerciseTrend } from "@lifeos/core/engines/training";
 import {
   readExerciseLog,
@@ -22,7 +21,7 @@ const SHOWN = 20;
 const w = training.exercise;
 
 export const exerciseExtra: Build = async (db, owner, id) => {
-  const today = logicalDay(new Date(), (await ownerClock()).clock);
+  const today = await ownerToday();
   const all = await readExercises(db, owner);
   if (!all.some((e) => e.id === id)) return null;
   const [log, routines] = await Promise.all([

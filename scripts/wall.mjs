@@ -11,6 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { relTo, walk } from "./source.mjs";
 
 /** Folders with no baseline, ever: what is drawn anew starts clean. */
 const CLEAN = ["shells/web/src/app/(magi)/"];
@@ -31,14 +32,7 @@ const MARKS = {
   px: /["'`][^"'`\n]*\b\d+px/g,
 };
 
-const walk = (dir) =>
-  fs.existsSync(dir)
-    ? fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-        const f = path.join(dir, e.name);
-        return e.isDirectory() ? walk(f) : [f];
-      })
-    : [];
-const rel = (f) => path.relative(ROOT, f).replaceAll(path.sep, "/");
+const rel = relTo(ROOT);
 const counted = (f) =>
   /\.tsx?$/.test(f) &&
   !/\.test\.tsx?$|\/testing\//.test(f) &&

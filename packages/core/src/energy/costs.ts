@@ -12,15 +12,11 @@ import type { Owner } from "../identity/owner";
 import { entryRows } from "../read/rows";
 import { plannedSessionCost, priceSession } from "./day";
 import { readSessions, type EnergyRows } from "./read";
+import { numOf } from "../entries/stored";
 
 /** The done sessions before a week that set his usual length (BD-16). */
 const USUAL_DAYS = 28;
 const mid = (r: Range) => (r.low + r.high) / 2;
-const num = (v: unknown) =>
-  (typeof v === "number" || (typeof v === "string" && v !== "")) &&
-  Number.isFinite(Number(v))
-    ? Number(v)
-    : null;
 
 /** Pure: a week's 7 costs, Monday first, from its sessions done and the planned ones' days. */
 export function weekCosts(
@@ -29,8 +25,8 @@ export function weekCosts(
   plannedDays: readonly IsoDate[],
   today: IsoDate,
 ): WeekCosts {
-  const kg = num(week.payload["trendKg"]);
-  const bmr = num(week.payload["bmr"]);
+  const kg = numOf(week.payload["trendKg"]);
+  const bmr = numOf(week.payload["bmr"]);
   const days = Array.from({ length: 7 }, (_, i) => addDays(week.day, i));
   if (kg === null || bmr === null) return { monday: week.day, costs: days.map(() => 0) };
   const planned = mid(

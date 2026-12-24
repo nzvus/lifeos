@@ -15,17 +15,13 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import ts from "typescript";
+import { parse, relTo, resolver, walk } from "./source.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const SRC = path.join(ROOT, "shells/web/src");
 const CORE = path.join(ROOT, "packages/core/src");
 const KIT = path.join(ROOT, "packages/kit/src");
-const rel = (f) => path.relative(ROOT, f).replaceAll(path.sep, "/");
-const walk = (dir) =>
-  fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-    const f = path.join(dir, e.name);
-    return e.isDirectory() ? (e.name === "node_modules" ? [] : walk(f)) : [f];
-  });
+const rel = relTo(ROOT);
 const isTs = (f) => /\.(ts|tsx|mts)$/.test(f) && !f.endsWith(".d.ts");
 const isTest = (f) => /\.test\.(ts|tsx)$|\/e2e\//.test(f);
 const all = [...walk(SRC), ...walk(CORE), ...walk(KIT)].filter(isTs);
@@ -33,31 +29,7 @@ const code = all.filter((f) => !isTest(f) && !f.endsWith(".generated.ts"));
 const tests = [...all.filter(isTest), ...walk(path.join(ROOT, "e2e")).filter(isTs)];
 const scripts = walk(path.join(ROOT, "scripts")).filter(isTs);
 
-const resolve = (from, spec) => {
-  let base = null;
-  if (spec.startsWith("@/")) base = path.join(SRC, spec.slice(2));
-  else if (spec.startsWith("@lifeos/core/"))
-    base = path.join(CORE, spec.slice("@lifeos/core/".length));
-  else if (spec.startsWith(".")) base = path.resolve(path.dirname(from), spec);
-  if (!base) return null;
-  for (const c of [
-    base,
-    base + ".ts",
-    base + ".tsx",
-    base + "/index.ts",
-    base + "/index.tsx",
-  ])
-    if (fs.existsSync(c) && fs.statSync(c).isFile()) return c;
-  return null;
-};
-const parse = (f) =>
-  ts.createSourceFile(
-    f,
-    fs.readFileSync(f, "utf8"),
-    ts.ScriptTarget.Latest,
-    true,
-    f.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
-  );
+const resolve = resolver(SRC, CORE);
 
 // The kit's index: each exported name → the file that holds it.
 const kitName = new Map();

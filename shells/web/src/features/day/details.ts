@@ -17,6 +17,7 @@ import { CHOICES, FIELDS, keyWords, TAGS } from "./words";
 import { inLibrary, isEaten } from "@lifeos/core/kinds";
 import { HEADLINE, SHOWN_ELSEWHERE } from "@/features/box/plan";
 import { notAsked } from "./entry-form";
+import { numOf, storedServings } from "@lifeos/core/entries/stored";
 
 export type Details = {
   /** `key`: the field it is, or «cost», «servings» — the slot its tile goes under (PAT-108). */
@@ -94,7 +95,6 @@ const SOURCE_WORDS: Record<string, string> = {
 };
 /** The field types a tile changes in place: `setEntryNum` takes these. */
 const EDITED = new Set(["number", "integer", "scale"]);
-const num = (v: unknown) => (typeof v === "string" && v !== "" ? Number(v) : null);
 
 /** «9, 9, 5 × 60 kg · 7 × 55 kg»: the working sets in order, the reps of a run at one load together. */
 export function setsText(sets: DayItem["sets"]): string {
@@ -124,7 +124,7 @@ function fieldValue(i: DayItem, key: string, v: unknown): string | null {
   if (f.type === "choice") return CHOICES[key]?.[String(v)] ?? String(v);
   if (f.type === "scale") return F.n(Number(v), 0) + "/" + f.scale;
   if (f.type === "ref") return null;
-  const n = num(v);
+  const n = numOf(v);
   if (n !== null && ["number", "integer", "duration"].includes(f.type))
     return F.num(n, f.unit ?? "");
   return typeof v === "string" ? v : null;
@@ -203,7 +203,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
     const value = fieldValue(i, key, v);
     const f = i.kind.fields.find((x) => x.key === key);
     const label = FIELDS[key] ?? f?.label;
-    const n = f && EDITED.has(f.type) ? num(v) : null;
+    const n = f && EDITED.has(f.type) ? numOf(v) : null;
     // the head's own number first: open, its tile is where it is changed (R7, his §311)
     if (value !== null)
       stats[HEADLINE[i.kind.key] === key ? "unshift" : "push"]({
@@ -239,8 +239,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
   }
 
   if (hasLines(i.kind)) {
-    const servings =
-      typeof i.values["servings"] === "string" ? i.values["servings"] : null;
+    const servings = storedServings(i);
     // «senza prezzo» only in a meal where something has a price: else it would be every line.
     const anyPrice = entryCost(i.lines, servings).pricedKcal.gt(0);
     const guessed = i.values["estimated"] === true;
@@ -283,7 +282,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
         },
       });
     }
-    const paid = num(i.values["priceCents"]);
+    const paid = numOf(i.values["priceCents"]);
     const cost = costWords(entryCost(i.lines, servings, paid));
     if (cost) stats.push({ key: "cost", label: "Costo", value: cost });
     if (servings !== null && Number(servings) !== 1)

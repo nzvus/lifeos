@@ -25,6 +25,8 @@ import type { WeightBook } from "@lifeos/core/account/weights";
 import { COMPOUNDS_GROUP, presentDay } from "./nutrients";
 import { nightOf, sleepScore, type ScoreContext } from "./score";
 import { partOf } from "@lifeos/core/kinds/signals";
+import { mean, meanOrNull } from "@lifeos/core/engines/stats";
+import { storedServings } from "@lifeos/core/entries/stored";
 
 // The entries each engine reads, declared once on their signal (MOD-65, Q-541 (a)).
 const sessionPart = partOf("sessions_done");
@@ -41,9 +43,6 @@ const SHORT: Record<string, string> = {
   proteinSpread: "proteine",
 };
 
-const mean = (xs: readonly number[]) =>
-  xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
-
 /** «Obiettivi» by nutrient (MOD-61): each macro, each limit, each compound, the micros as one. */
 export function targetsCut(n: NutrientsData | null, ongoing: boolean) {
   const judge = (v: number, zones: HeatZone[] | undefined) =>
@@ -52,7 +51,7 @@ export function targetsCut(n: NutrientsData | null, ongoing: boolean) {
   const soFar = (x: { v: number; planned?: number }) =>
     x.v + (ongoing ? (x.planned ?? 0) : 0);
   const groups = n?.micros?.groups ?? [];
-  const micros = mean(
+  const micros = meanOrNull(
     groups
       .filter((g) => g.name !== COMPOUNDS_GROUP)
       .flatMap((g) => g.items.flatMap((i) => judge(soFar(i), i.zones))),
@@ -133,8 +132,7 @@ export function proteinSpread(
   for (const m of items) {
     if (!hasField(m.kind, "role")) continue;
     if (m.status !== "done" && !(ongoing && m.status === "planned")) continue;
-    const servings =
-      typeof m.values["servings"] === "string" ? m.values["servings"] : null;
+    const servings = storedServings(m);
     const key = m.subcategory ?? m.id;
     meals.set(
       key,
@@ -198,7 +196,7 @@ export function weightOn(
   weighings: readonly { day: IsoDate; kg: number }[],
   day: IsoDate,
 ): number | null {
-  return mean(
+  return meanOrNull(
     weighings.filter((w) => w.day > addDays(day, -7) && w.day <= day).map((w) => w.kg),
   );
 }
@@ -253,7 +251,7 @@ export function withMeans(out: Map<IsoDate, Present>): Map<IsoDate, Present> {
       const vs = before.flatMap((ls) =>
         ls.filter((o) => o.key === l.key).map((o) => o.v),
       );
-      return vs.length ? { ...l, mean: mean(vs)!, meanDays: vs.length } : l;
+      return vs.length ? { ...l, mean: mean(vs), meanDays: vs.length } : l;
     });
     out.set(day, { ...x, nutrients: { ...x.nutrients, limits } });
   }
