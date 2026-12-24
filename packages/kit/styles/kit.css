@@ -9438,8 +9438,8 @@ body > .k-page {
   padding-inline: var(--sp-3);
   scroll-padding-inline: var(--sp-3);
 }
-/* and a row of keys has no air of its own: the section's one gap (W-233) */
-.k-section > .k-actrow {
+/* and a key under the tile it answers has no air of its own: the section's one gap (W-233) */
+.k-section > .k-infotile + .k-actrow {
   padding-block: 0;
 }
 /* the day's filters are a sideways row (his 27 Nov, W-15: «non scorre, o interferisce tra lo
