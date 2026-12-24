@@ -199,7 +199,7 @@ export { ObjectPage } from "./ObjectPage";
 export { EntryHeader, type EntryStatus } from "./EntryHeader";
 export { formFields, readForm, type FormFieldSpec, type FormValue } from "./form";
 export { ObjectForm } from "./ObjectForm";
-export { Recurrence } from "./Recurrence";
+export { Recurrence, WeekDays } from "./Recurrence";
 export {
   RECURRENCE_KINDS,
   readRecurrence,

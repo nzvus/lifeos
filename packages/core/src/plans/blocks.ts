@@ -21,6 +21,8 @@ import type { IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 import { ownsItem, textValues } from "./items";
 import { BUILTIN_KINDS } from "../kinds/builtins";
+import { dayPartOf, type DayPart } from "../entries/day-part";
+import { readLines, type RepeatLine } from "./repeat-lines";
 import { AREAS, BLOCK_WHEN, type Area } from "../kinds/catalog";
 
 export { parseRecurrence };
@@ -29,7 +31,9 @@ export type BlockWhen =
   | { kind: "none" }
   | { kind: "time"; atMin: number }
   | { kind: "after" | "before"; anchorId: string; offsetMin: number }
-  | { kind: "wake" | "bed"; offsetMin: number };
+  | { kind: "wake" | "bed"; offsetMin: number }
+  /** A part of the day, no hour in it (PL-10): never one made up. */
+  | { kind: "part"; part: DayPart };
 
 export type BlockItem = { itemId: string; quantity: string | null };
 
@@ -41,6 +45,12 @@ export type Block = {
   items: BlockItem[];
   /** A type with defaults (an entry kind or his tracker), when it has no object (PL-01, PL-03). */
   kind: string | null;
+  /** The foods it repeats, with its kind (PL-44): not a rotation, all of them each time. */
+  lines?: RepeatLine[] | null;
+  /** The saved meal those foods are of, when the entry was one's. */
+  of?: string | null;
+  /** The first day it plans (PL-44: the day after «Ripeti»); none: every day. */
+  from?: IsoDate | null;
   defaults: Record<string, unknown>;
   when: BlockWhen;
   durationMin: number | null;
@@ -52,10 +62,17 @@ const hhmm = (s: string | undefined) => {
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 };
 
+/** A blocco's values that «Ripeti» writes (PL-44): its first day, its part of the day, its meal. */
+export const FROM = "from";
+export const PART = "part";
+export const OF = "of";
+
 /** A blocco's when from its values (PL-10); an incomplete one is «none» (PL-12 then decides). */
 export function blockWhen(v: Readonly<Record<string, string | undefined>>): BlockWhen {
   const w = BLOCK_WHEN.find((x) => x === v["when"]);
   const off = Number(v["offsetMin"] ?? 0) || 0;
+  const part = dayPartOf(v[PART]);
+  if (part && w === undefined) return { kind: "part", part };
   if (w === "time") {
     const at = hhmm(v["at"]);
     return at === null ? { kind: "none" } : { kind: "time", atMin: at };
@@ -101,6 +118,8 @@ export async function readBlocks(db: Db, owner: Owner): Promise<Block[]> {
         position: catalogParts.position,
         partItemId: catalogParts.partItemId,
         quantity: catalogParts.quantity,
+        unit: catalogParts.unit,
+        defaults: catalogParts.defaults,
       })
       .from(catalogParts)
       .where(and(ownedBy(catalogParts, owner), inArray(catalogParts.itemId, ids)))
@@ -125,15 +144,20 @@ export async function readBlocks(db: Db, owner: Owner): Promise<Block[]> {
     } catch {
       defaults = {};
     }
+    const mine = parts.filter((p) => p.itemId === r.id);
+    const lines = v["kind"] ? readLines(mine, defaults) : null;
     return [
       {
         id: r.id,
         name: r.name,
         area,
-        items: parts
-          .filter((p) => p.itemId === r.id)
-          .map((p) => ({ itemId: p.partItemId, quantity: p.quantity })),
+        items: lines
+          ? []
+          : mine.map((p) => ({ itemId: p.partItemId, quantity: p.quantity })),
         kind: v["kind"] ?? null,
+        lines,
+        of: v[OF] ?? null,
+        from: v[FROM] ?? null,
         defaults,
         when: blockWhen(v),
         durationMin: v["durationMin"] ? Number(v["durationMin"]) : null,
@@ -158,7 +182,7 @@ export function blocksOn(
   live?: ReadonlySet<string>,
 ): BlockDue[] {
   return blocks
-    .filter((b) => plannedOn(b.recurrence, day))
+    .filter((b) => plannedOn(b.recurrence, day) && (!b.from || day >= b.from))
     .map((b) => {
       const items = live ? b.items.filter((i) => live.has(i.itemId)) : b.items;
       if (items.length === 0) return { block: b, itemId: null };
@@ -175,6 +199,8 @@ export type BlockWhat = {
   kind: string | null;
   /** The type's default values (an activity's category), when it is a type. */
   defaults: Record<string, string>;
+  /** It repeats these foods whole (PL-44): `items` are not a rotation. */
+  repeats?: true;
 };
 
 /** A blocco's `defaults` JSON as text values; anything else is none. */
@@ -214,7 +240,11 @@ export async function readBlockWhat(
       .orderBy(catalogParts.position),
     typeOf(db, owner, id),
   ]);
-  return { items, ...kind };
+  return {
+    items,
+    ...kind,
+    ...(kind.kind !== null && items.length > 0 ? { repeats: true } : {}),
+  };
 }
 
 /** A blocco's type and its default values, when it holds a type (PL-01, PL-03). */
@@ -379,20 +409,15 @@ export type BlockSeed = {
   what: BlockWhatInput;
 };
 
-/**
- * An entry of his as the seed of a blocco (PL-44, «Ripeti»): a meal, a routine or a route it
- * is of, with its servings — else its type, with an activity's category. Null when not his.
- */
-export async function blockSeedOf(
-  db: Db,
-  owner: Owner,
-  entryId: string,
-): Promise<BlockSeed | null> {
-  const [v] = await db
+/** A live entry with the thing it is of: what a blocco made from it starts from. */
+export async function entryHead(db: Db, owner: Owner, id: string) {
+  const [e] = await db
     .select({
       kind: entries.kind,
       day: entries.day,
       startAt: entries.startAt,
+      parentId: entries.parentId,
+      blockId: entries.blockId,
       itemId: entries.itemId,
       name: catalogItems.name,
       catalog: catalogItems.catalog,
@@ -402,9 +427,20 @@ export async function blockSeedOf(
       catalogItems,
       and(eq(catalogItems.id, entries.itemId), eq(catalogItems.userId, entries.userId)),
     )
-    .where(
-      and(ownedBy(entries, owner), eq(entries.id, entryId), isNull(entries.deletedAt)),
-    );
+    .where(and(ownedBy(entries, owner), eq(entries.id, id), isNull(entries.deletedAt)));
+  return e;
+}
+
+/**
+ * An entry of his as the seed of a blocco (PL-44, «Ripeti»): a meal, a routine or a route it
+ * is of, with its servings — else its type, with an activity's category. Null when not his.
+ */
+export async function blockSeedOf(
+  db: Db,
+  owner: Owner,
+  entryId: string,
+): Promise<BlockSeed | null> {
+  const v = await entryHead(db, owner, entryId);
   if (!v) return null;
   const values = await db
     .select({ field: entryValues.field, num: entryValues.num, text: entryValues.text })

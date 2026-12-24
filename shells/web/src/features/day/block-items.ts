@@ -7,6 +7,7 @@
  * not a plan any more; one with no time stays, at the end of the day (PL-12). Pure.
  */
 import { F, readRecurrence, recurrenceText, type BoxEntry } from "@lifeos/kit";
+import type { DayPart } from "@lifeos/core/entries/day-part";
 import type { PlanItem, PlannedBlock } from "@lifeos/core/plans";
 import { plan } from "@/i18n/plan";
 
@@ -16,7 +17,9 @@ export type PlanRow = BoxEntry & {
   /** Its flow is the gym's: a play on its rail, as a session planned (Q-439 (a), PAT-15). */
   session?: true;
   /** A blocco of a kind: its ring logs it in place (`logPick`, W-42), no page. */
-  block?: { id: string; kind: string };
+  block?: { id: string; kind: string; repeats?: true };
+  /** The part of the day it is for, when it has no hour (`repeat-row.ts` places it). */
+  part?: DayPart;
 };
 
 /** Where a row with no time sits: the end of the day (PL-12). */
@@ -104,8 +107,15 @@ export function blockItems(p: {
         planned: true,
         ...(b.itemId && LOG_FLOW[b.kind] ? { session: true as const } : {}),
         ...(b.block?.kind && !href
-          ? { block: { id: b.block.id, kind: b.block.kind } }
+          ? {
+              block: {
+                id: b.block.id,
+                kind: b.block.kind,
+                ...(b.block.lines ? { repeats: true as const } : {}),
+              },
+            }
           : {}),
+        ...(b.part && b.minute === null ? { part: b.part } : {}),
         ...(href ? { href } : {}),
         hrefLabel: w.open(title),
       };

@@ -124,6 +124,7 @@ export function ClockPicker({
   advised,
   words = WORDS.clock,
   reveal = true,
+  timeless = false,
 }: {
   /** «HH:MM», or null for none (it starts at the hour of now). */
   value: string | null;
@@ -139,6 +140,8 @@ export function ClockPicker({
   words?: ClockWords;
   /** Opened by a tap: scrolled into view whole. false where it is drawn open (the gallery). */
   reveal?: boolean;
+  /** No hour to pick (a part of the day is picked beside it, PL-44): its keys alone. */
+  timeless?: boolean;
 }) {
   const start = parseClock(value);
   const [v, setV] = useState(
@@ -189,123 +192,125 @@ export function ClockPicker({
       role="group"
       aria-label={words.hours}
     >
-      <div className="k-clock-day">
-        <button
-          type="button"
-          className="k-clock-end"
-          aria-label={words.earlier}
-          onClick={() => step(-15)}
-        >
-          −
-        </button>
-        <div
-          ref={ruler}
-          className="k-clock-ruler"
-          role="slider"
-          tabIndex={0}
-          aria-label={words.hours}
-          aria-valuemin={0}
-          aria-valuemax={DAY - 1}
-          aria-valuenow={v}
-          aria-valuetext={show(v)}
-          onKeyDown={keys}
-          onPointerDown={(e) => {
-            if (typing) return;
-            e.currentTarget.setPointerCapture?.(e.pointerId);
-            // on the ruler the time jumps to the finger; on the time it waits: a tap types it
-            const onTime = !!(e.target as Element).closest(".k-clock-at");
-            press.current = { x: e.clientX, moved: !onTime };
-            if (!onTime) follow(e);
-          }}
-          onPointerMove={(e) => {
-            const p = press.current;
-            if (!p || !e.currentTarget.hasPointerCapture?.(e.pointerId)) return;
-            if (!p.moved && Math.abs(e.clientX - p.x) < 4) return;
-            p.moved = true;
-            follow(e);
-          }}
-          onPointerUp={() => {
-            // a press on the time that never moved: type it
-            if (press.current && !press.current.moved) setTyping(true);
-            press.current = null;
-          }}
-          onPointerCancel={() => (press.current = null)}
-        >
-          {day.bars.length > 0 && (
-            <div className="k-clock-sky" aria-hidden="true">
-              {day.bars.map((x, i) => (
-                <i
-                  key={i}
-                  className={day.lit[i] ? "lit" : undefined}
-                  style={
-                    { "--h": Math.max(4, Math.round(x * 100)) + "%" } as CSSProperties
-                  }
-                />
+      {!timeless && (
+        <div className="k-clock-day">
+          <button
+            type="button"
+            className="k-clock-end"
+            aria-label={words.earlier}
+            onClick={() => step(-15)}
+          >
+            −
+          </button>
+          <div
+            ref={ruler}
+            className="k-clock-ruler"
+            role="slider"
+            tabIndex={0}
+            aria-label={words.hours}
+            aria-valuemin={0}
+            aria-valuemax={DAY - 1}
+            aria-valuenow={v}
+            aria-valuetext={show(v)}
+            onKeyDown={keys}
+            onPointerDown={(e) => {
+              if (typing) return;
+              e.currentTarget.setPointerCapture?.(e.pointerId);
+              // on the ruler the time jumps to the finger; on the time it waits: a tap types it
+              const onTime = !!(e.target as Element).closest(".k-clock-at");
+              press.current = { x: e.clientX, moved: !onTime };
+              if (!onTime) follow(e);
+            }}
+            onPointerMove={(e) => {
+              const p = press.current;
+              if (!p || !e.currentTarget.hasPointerCapture?.(e.pointerId)) return;
+              if (!p.moved && Math.abs(e.clientX - p.x) < 4) return;
+              p.moved = true;
+              follow(e);
+            }}
+            onPointerUp={() => {
+              // a press on the time that never moved: type it
+              if (press.current && !press.current.moved) setTyping(true);
+              press.current = null;
+            }}
+            onPointerCancel={() => (press.current = null)}
+          >
+            {day.bars.length > 0 && (
+              <div className="k-clock-sky" aria-hidden="true">
+                {day.bars.map((x, i) => (
+                  <i
+                    key={i}
+                    className={day.lit[i] ? "lit" : undefined}
+                    style={
+                      { "--h": Math.max(4, Math.round(x * 100)) + "%" } as CSSProperties
+                    }
+                  />
+                ))}
+              </div>
+            )}
+            {runs.length > 0 && (
+              <div className="k-clock-advised" aria-hidden="true">
+                {runs.map((r) => (
+                  <i
+                    key={r.left}
+                    className={r.sure ? "sure" : undefined}
+                    style={{ "--l": r.left + "%", "--w": r.width + "%" } as CSSProperties}
+                  />
+                ))}
+              </div>
+            )}
+            <div className="k-clock-ticks" aria-hidden="true">
+              {[0, 6, 12, 18].map((h) => (
+                <span key={h} style={{ "--at": (h / 24) * 100 + "%" } as CSSProperties}>
+                  {pad((h + day.from) % 24)}
+                </span>
               ))}
             </div>
-          )}
-          {runs.length > 0 && (
-            <div className="k-clock-advised" aria-hidden="true">
-              {runs.map((r) => (
-                <i
-                  key={r.left}
-                  className={r.sure ? "sure" : undefined}
-                  style={{ "--l": r.left + "%", "--w": r.width + "%" } as CSSProperties}
-                />
-              ))}
-            </div>
-          )}
-          <div className="k-clock-ticks" aria-hidden="true">
-            {[0, 6, 12, 18].map((h) => (
-              <span key={h} style={{ "--at": (h / 24) * 100 + "%" } as CSSProperties}>
-                {pad((h + day.from) % 24)}
-              </span>
-            ))}
-          </div>
-          <span
-            className="k-clock-mark"
-            style={{ "--at": at + "%" } as CSSProperties}
-            aria-hidden="true"
-          />
-          {typing ? (
-            <input
-              className="k-clock-at k-editable typing"
+            <span
+              className="k-clock-mark"
               style={{ "--at": at + "%" } as CSSProperties}
-              inputMode="numeric"
-              aria-label={words.type}
-              defaultValue={show(v)}
-              autoFocus
-              onFocus={(e) => e.currentTarget.select()}
-              onBlur={(e) => typed(e.currentTarget.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") typed(e.currentTarget.value);
-                if (e.key === "Escape") setTyping(false);
-              }}
+              aria-hidden="true"
             />
-          ) : (
-            <button
-              type="button"
-              className="k-clock-at k-editable"
-              style={{ "--at": at + "%" } as CSSProperties}
-              aria-label={words.type + " " + show(v)}
-              // a keyboard's Enter types it; a finger's tap does through the ruler's pointer
-              onClick={(e) => {
-                if (e.detail === 0) setTyping(true);
-              }}
-            >
-              {show(v)}
-            </button>
-          )}
+            {typing ? (
+              <input
+                className="k-clock-at k-editable typing"
+                style={{ "--at": at + "%" } as CSSProperties}
+                inputMode="numeric"
+                aria-label={words.type}
+                defaultValue={show(v)}
+                autoFocus
+                onFocus={(e) => e.currentTarget.select()}
+                onBlur={(e) => typed(e.currentTarget.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") typed(e.currentTarget.value);
+                  if (e.key === "Escape") setTyping(false);
+                }}
+              />
+            ) : (
+              <button
+                type="button"
+                className="k-clock-at k-editable"
+                style={{ "--at": at + "%" } as CSSProperties}
+                aria-label={words.type + " " + show(v)}
+                // a keyboard's Enter types it; a finger's tap does through the ruler's pointer
+                onClick={(e) => {
+                  if (e.detail === 0) setTyping(true);
+                }}
+              >
+                {show(v)}
+              </button>
+            )}
+          </div>
+          <button
+            type="button"
+            className="k-clock-end"
+            aria-label={words.later}
+            onClick={() => step(15)}
+          >
+            +
+          </button>
         </div>
-        <button
-          type="button"
-          className="k-clock-end"
-          aria-label={words.later}
-          onClick={() => step(15)}
-        >
-          +
-        </button>
-      </div>
+      )}
       <div className="k-clock-acts">
         <button
           type="button"

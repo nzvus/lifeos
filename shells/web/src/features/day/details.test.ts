@@ -43,6 +43,12 @@ describe("what an open box shows", () => {
     expect(details(item("steps", { source: "import" })).voce).toEqual({});
   });
 
+  it("foods of a blocco say no origine: their «Ripeti» key does (PL-44)", () => {
+    const of = (blockId: string | null) =>
+      details(item("meal", { source: "template", blockId })).voce.origin;
+    expect([of("b1"), of(null)]).toEqual([undefined, "da una scheda"]);
+  });
+
   it("no «Orario» line: the rail says a voce's time (rule 3)", () => {
     const start = new Date("2026-11-10T07:10:00Z");
     const end = new Date("2026-11-10T07:40:00Z");

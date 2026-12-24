@@ -337,7 +337,10 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
     ...(Number(i.confidence) < 1
       ? { estimate: F.num(Number(i.confidence) * 100, "%") }
       : {}),
-    ...(ORIGIN_SAYS.has(i.source) ? { origin: SOURCE_WORDS[i.source]! } : {}),
+    // foods of a blocco: their «Ripeti» key says it (PL-44, rule 03: nothing twice)
+    ...(ORIGIN_SAYS.has(i.source) && !(i.blockId && hasLines(i.kind))
+      ? { origin: SOURCE_WORDS[i.source]! }
+      : {}),
     ...(i.tags.length > 0
       ? { context: i.tags.map((t) => TAGS[t] ?? t).join(" · ") }
       : {}),
