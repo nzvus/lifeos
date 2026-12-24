@@ -145,8 +145,8 @@ const DAY_INPUTS: Record<string, (r: R) => unknown> = {
     day: r.pick(DAYS),
     rough: r.pick([
       null,
-      { level: "feast" as const, low: r.int(3000, 4000), high: r.int(3900, 6000) },
-      { level: null, low: 5000, high: 5000 },
+      { low: r.int(3000, 4000), high: r.int(3900, 6000) },
+      { low: 5000, high: 5000 },
     ]),
   }),
   ensureWeekTargets: (r) => ({ monday: r.pick(MONDAYS), week: aWeek(r) }),

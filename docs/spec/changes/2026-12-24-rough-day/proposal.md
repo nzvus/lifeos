@@ -1,7 +1,7 @@
 # Change 2026-12-24-rough-day — a day not closed, said roughly
 
-**Status:** opened 24 Dec by a lead, the third of version one's seven (Q-681 (a)). Built, not merged:
-its look and its migration wait for the user.
+**Status:** opened 24 Dec by a lead, the third of version one's seven (Q-681 (a)). Its look approved on
+the pictures the same day («la roba delle calorie va bene, il range»), built; its migration waits.
 **Zoom:** Z2 (what a day not closed says of its food: `domains/body.md` BD-04, BD-46; `model.md` MOD-44).
 **ORCA cells:** ACT-50 (OBJ-66 change), ATT-170 (OBJ-66), REL-54.
 **Premises checked:** § «Rests on».
@@ -20,15 +20,12 @@ quante calorie mangerò, probabilmente moltissime in certi giorni.»
 ## Rests on
 - BD-04 today: a day not closed with under 60 % of its cost logged is read as the days around it. A feast
   is then read as a usual day while the scale goes up, so the expenditure is read lower than it is.
-- Export of 20 Dec: 67 days closed (65 whole). The levels are computed from the person's own trusted
-  days at run time; none of their numbers is in the code.
-- Feasts: Hengist et al. 2020, *The physiological responses to maximal eating in men*, Br J Nutr
-  (doi 10.1017/S0007114520001270), 14 men, pizza: comfortably full 1 584 kcal (95 % CI 1 364–1 804), «could
-  not eat another bite» 3 113 (2 620–3 605). Read: the abstract, on the University of Bath and Bristol
-  portals; the full text was not reachable. Beside it, the «6 000 calories» of a Christmas day in Mason et
-  al. 2018 (BMJ 363:k4867) is a «might», not a measure: not used.
-- **Assumed by this app, not by a source:** a feast day is their usual day with its biggest voce
-  eaten to the limit; an enormous one, two such meals.
+- Export of 20 Dec: 67 days closed, 65 whole, 2 «in part».
+- Study R-35 (`research`, 2026-12-24-rough-day-calories). Taken from it: said days mend a lean only when
+  the days left empty are the big ones, as the user says theirs will be; a person's day swings ±25 % and
+  a logged one is itself wrong by ±10 to 30 %, so half the range is its error and never under 30 %; after
+  one feast the next day's eating is not lower, so nothing is taken off it; it is shown as rough, «≈»,
+  never as a logged day. Its three taps with their numbers are not used: the range is the user's own.
 
 ## What it does today and the least change
 - **The day's voto:** a day with a breakfast logged is judged on it as if it were the whole day. With the
@@ -38,16 +35,31 @@ quante calorie mangerò, probabilmente moltissime in certi giorni.»
   never the food eaten: no day pays for a feast.
 - Each meal logged keeps its own score.
 
+## The look (the user, 24 Dec 19:20 and 21:15)
+«ci sono giorni in cui metto tutto e sono più o meno esatti […] preferirei se fossero due range
+configurabili su un'unica tile, di quelle con le barre […] Drag and drop? […] nemmeno chiudi giornata non
+mi è mai piaciuto […] sono tutte scritte […] i testi non mi piacciono.» Of three drawings (branch
+`redraw`, b1 to b3): «la roba delle calorie va bene, il range» = b2, the day's own bar.
+
 ## Decided by Claude (each undone as said)
 1. Its own decision kind, `day_rough`, not a state of `day_closed`: a program that does not know the mark
-   would read the day as closed whole. Cost: one migration that widens a check. Undo: `git revert`;
-   the rows stay, read by nothing.
-2. The range shown when tapped is what is stored: a frozen fact (MOD-44). Undo: store the level alone.
-3. Four levels. Undo: `ROUGH_LEVELS`.
-4. Its error is half its range, 30 % at least, as an estimate's (BD-04). Undo: `roughIntake`.
-5. It counts while the day is not closed; closed, it waits, and is back when the day is opened again.
-6. The usual day is kept in the week's decision (56 days), so weeks of feasts do not empty it and no
-   page reads more; a week stored before this takes the days closed whole among the 15 the page holds.
+   would read the day as closed whole. Cost: one migration that widens a check. Undo: `undo-0020.sql`.
+2. The range as pulled is what is stored (MOD-44); food logged later moves its low end when read, never
+   the row. Undo: `notUnder`.
+3. Its error is half its range, 30 % at least, as an estimate's (BD-04). Undo: `roughIntake`.
+4. A day closed whole reads as closed and nothing else; saying a range, or opening the day again, takes
+   that closure away, so no old mark comes back later. Undo: `sayDay` in `oggi/[[...day]]/actions.ts`.
+5. A day an older version closed «in part» is drawn open and keeps its row; a range said on it is read
+   first. Undo: `saidOf`, `roughIn`, `kindOf`.
+6. The bar grows past 8 000 kcal for a day near it or over it (the drawing ended there: such a day had
+   nowhere to pull). Undo: `dayTotalTop`.
+7. Of the celebration (W-152) the coriandoli, the tile's fill and the score's swell stay; the tick, sun
+   and moon drawn in the old words tile go: at rest they would change the approved look. Undo: git.
+
+## The migration
+`drizzle/0020_day_rough.sql` drops the check on `decisions.kind` and puts it back with one word more; no
+row is touched. With the code live and the migration not, only a range fails: it says «Non è stato
+salvato. Riprova.» and nothing is written; closing the day, opening it and every page work.
 
 ## Not here
 How a day not closed is drawn in the calendar: one item for the one app (BACKLOG, W-266).

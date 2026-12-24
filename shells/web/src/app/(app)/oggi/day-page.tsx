@@ -66,7 +66,6 @@ import {
 import {
   ensureWeekTargets,
   plannedSessionCost,
-  usualFor,
   weekCostsReader,
 } from "@lifeos/core/energy";
 import { dayNow, rowBurns, tuneOf } from "@/features/day/burn";
@@ -112,7 +111,6 @@ import { kindScores } from "./add-scores";
 import {
   addWater,
   setDrinkMl,
-  closeDay,
   sayDay,
   removeEntry,
   revertChange,
@@ -123,8 +121,8 @@ import {
   saveDockPins,
 } from "./[[...day]]/actions";
 import { dayActions } from "./day-actions";
-import { DayClose } from "@/features/day/DayClose";
-import { DayRough } from "@/features/day/DayRough";
+import { SayDay } from "@/features/day/SayDay";
+import { loggedMeals, saidOf } from "@/features/day/said-day";
 import { AREA_HREF, areaOf, areaOfFam } from "@/features/places";
 import { areaHrefs } from "@/features/area-chips";
 import { costWords } from "@lifeos/core/food/cost";
@@ -193,7 +191,7 @@ export async function DayPage({
   // The water box's read, the device's too (FD-72, acqua-local slice 3), widened: the days from
   // 13 before, the day card's cost grown (Q-241 (a), PRD-31); the nights from 14 before, his
   // usual bedtime (FOOD-40). His body, city and dock ride on the clock's row (read-door 5e)
-  const [wide, micros, plans, energyWeek] = await Promise.all([
+  const [wide, micros, plans] = await Promise.all([
     readWaterWeek(db, owner, date, {
       known,
       kinds: userKinds,
@@ -747,14 +745,12 @@ export async function DayPage({
             />
           )}
           {area === "oggi" && date <= today && (
-            <DayClose closed={closed} close={closeDay.bind(null, date)} />
-          )}
-          {area === "oggi" && date <= today && !closed && (
-            <DayRough
-              usual={usualFor(energyWeek, energyRows, date)}
-              eaten={whole?.nutrients.kcal?.v ?? 0}
-              said={rough.get(date) ?? null}
+            <SayDay
+              key={date}
+              meals={loggedMeals(card?.e.pasti)}
+              said={saidOf(closed, rough.get(date))}
               say={sayDay.bind(null, date)}
+              revert={revertChange}
             />
           )}
         </Section>

@@ -129,27 +129,27 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 |---|---|---|
 | `PageHeader` | 26 | app/(app)/[area]/[type]/[id]/new-forms.tsx, app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx … (26) |
 | `Box` | 24 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (24) |
-| `Key` | 24 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/elenco/shelves.tsx, app/(app)/oggi/andamento/quality-section.tsx … (24) |
-| `Say` | 24 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (24) |
-| `Group` | 22 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/oggi/andamento/quality-section.tsx, features/account/SettingsForm.tsx … (22) |
+| `Say` | 23 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (23) |
+| `Key` | 22 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/elenco/shelves.tsx, app/(app)/oggi/andamento/quality-section.tsx … (22) |
 | `Section` | 22 | app/(app)/[area]/[type]/[id]/new-forms.tsx, app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx … (22) |
+| `Group` | 20 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/oggi/andamento/quality-section.tsx, features/account/SettingsForm.tsx … (20) |
 | `Page` | 19 | app/(app)/[area]/[type]/[id]/new-forms.tsx, app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx … (19) |
 | `Field` | 17 | app/(app)/kit/clock-sample.tsx, features/account/SettingsForm.tsx, features/account/ThemePicker.tsx … (17) |
 | `PlanBox` | 12 | app/(app)/kit/measures-sample.tsx, app/(app)/kit/preps-sample.tsx, app/(app)/kit/progress-sample.tsx … (12) |
 | `List` | 11 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (11) |
 | `FormError` | 8 | features/account/TrackerForm.tsx, features/day/EntrySheet.tsx, features/food/MealWhen.tsx … (8) |
-| `InfoTile` | 8 | app/(app)/kit/edit-sections.tsx, features/account/SettingsRow.tsx, features/band/BandAsk.tsx … (8) |
+| `InfoTile` | 7 | app/(app)/kit/edit-sections.tsx, features/account/SettingsRow.tsx, features/band/BandAsk.tsx … (7) |
 | `ShutBox` | 7 | app/(app)/kit/addtile-sample.tsx, app/(app)/kit/ingredient-sample.tsx, features/add/AddThings.tsx … (7) |
 | `ActionRow` | 6 | app/(app)/kit/action-sample.tsx, app/(app)/kit/live-sample.tsx, app/(app)/kit/note-sample.tsx … (6) |
 | `AreaFilter` | 6 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (6) |
-| `Choices` | 6 | app/(app)/[area]/elenco/shelves.tsx, features/day/DayRough.tsx, features/day/DayView.tsx … (6) |
 | `FactRow` | 6 | app/(app)/kit/barcode-sample.tsx, app/(app)/kit/choice-sample.tsx, app/(app)/kit/edit-sections.tsx … (6) |
 | `Banner` | 5 | features/gallery/Pieces.tsx, features/plan/BlockComposer.tsx, features/plan/CycleComposer.tsx … (5) |
-| `BareField` | 5 | features/account/TrackerForm.tsx, features/day/DayRough.tsx, features/food/LinePicks.tsx … (5) |
+| `Choices` | 5 | app/(app)/[area]/elenco/shelves.tsx, features/day/DayView.tsx, features/food/Composer.tsx … (5) |
 | `Glyph` | 5 | app/(app)/kit/listhead-sample.tsx, features/day/Timeline.tsx, features/food/FoodSearch.tsx … (5) |
 | `MealBox` | 5 | app/(app)/[area]/[type]/[id]/recipe-extra.tsx, app/(app)/kit/touch-sample.tsx, features/day/EntryRow.tsx … (5) |
 | `Nutrients` | 5 | app/(app)/[area]/[type]/[id]/food-extra.tsx, app/(app)/kit/balance-sample.tsx, features/food/Composer.tsx … (5) |
 | `AddTile` | 4 | app/(app)/kit/addtile-sample.tsx, features/add/AddThings.tsx, features/add/LineAdd.tsx … (4) |
+| `BareField` | 4 | features/account/TrackerForm.tsx, features/food/LinePicks.tsx, features/library/BarcodeBox.tsx … (4) |
 | `ClockKey` | 4 | app/(app)/kit/live-run-sample.tsx, app/(app)/kit/live-sample.tsx, features/training/Gym.tsx … (4) |
 | `Composer` | 4 | features/gallery/Pieces.tsx, features/plan/BlockComposer.tsx, features/plan/CycleComposer.tsx … (4) |
 | `Find` | 4 | features/food/FoodSearch.tsx, features/gallery/Pieces.tsx, features/plan/BlockComposer.tsx … (4) |
@@ -168,6 +168,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Confirm` | 2 | features/gallery/Pieces.tsx, features/training/Gym.tsx |
 | `DayCard` | 2 | app/(app)/kit/day-card-sample.tsx, features/day/HeldDayCard.tsx |
 | `DayPart` | 2 | features/day/Timeline.tsx, app/(app)/kit/page.tsx |
+| `DayTotal` | 2 | app/(app)/kit/day-total-sample.tsx, features/day/SayDay.tsx |
 | `Dock` | 2 | app/(app)/kit/dock-sample.tsx, features/day/DayDock.tsx |
 | `EmptyState` | 2 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx |
 | `EmptyTime` | 2 | features/day/Timeline.tsx, app/(app)/kit/page.tsx |
@@ -204,7 +205,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `EntryHeader` | 1 | features/gallery/Pieces.tsx |
 | `Forms` | 1 | app/(app)/kit/page.tsx |
 | `Go` | 1 | features/shell/AppGo.tsx |
-| `HolidayTile` | 1 | features/day/DayClose.tsx |
 | `Judge` | 1 | features/gallery/Pieces.tsx |
 | `KeyToast` | 1 | features/day/DayView.tsx |
 | `LineCells` | 1 | features/add/LineAdd.tsx |
@@ -268,7 +268,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | route | state | note | screen files reached | of which take input |
 |---|---|---|---|---|
 | `/` | — | redirect | 0 | 0 |
-| `/[area]/[[...day]]` | rifinita | Oggi of an area; his «vanno bene» 20 Nov; H3 sonno · pesata · acqua still to do | 17 | 0 |
+| `/[area]/[[...day]]` | rifinita | Oggi of an area; his «vanno bene» 20 Nov; H3 sonno · pesata · acqua still to do | 16 | 0 |
 | `/[area]/[type]/[id]` | in parte | the ingrediente's and pasto's box redone (#374, #378); other types old | 34 | 14 |
 | `/[area]/[type]/[id]/componi` | vecchia | the composer of 12 Nov | 20 | 11 |
 | `/[area]/andamento` | vecchia | — | 2 | 0 |
@@ -285,9 +285,9 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/aggiungi/assunzione/nuova` | vecchia | §236 | 1 | 1 |
 | `/aggiungi/pasto` | vecchia | the composer | 5 | 4 |
 | `/aggiungi/spesa` | vecchia | — | 1 | 1 |
-| `/kit` | — | the gallery (PAT-94) | 29 | 2 |
+| `/kit` | — | the gallery (PAT-94) | 30 | 2 |
 | `/kit/oggetto` | — | the gallery | 1 | 0 |
-| `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 17 | 0 |
+| `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 16 | 0 |
 | `/oggi/[type]/[id]` | in parte | as /[area]/[type]/[id] | 34 | 14 |
 | `/oggi/[type]/[id]/componi` | vecchia | the composer | 20 | 11 |
 | `/oggi/andamento` | vecchia | — | 1 | 0 |

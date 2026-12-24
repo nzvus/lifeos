@@ -16,10 +16,10 @@ import type { Db } from "@lifeos/core/db/db";
 import type { Owner } from "@lifeos/core/identity/owner";
 import {
   dayMinute,
+  readClosure,
   roughInput,
   setClosure,
   setRough,
-  type Closure,
 } from "@lifeos/core/day";
 import type { RoughDay } from "@lifeos/core/engines/body";
 import {
@@ -312,25 +312,29 @@ export async function removePlanned(
   return r ? { gone: r.value, undo: r.undo } : { gone: [], undo: null };
 }
 
-/** «Chiudi la giornata» (S-T28): complete, partial, or reopened (null); never a day still to come. */
-export async function closeDay(day: string, state: Closure | null): Promise<boolean> {
-  if (!ISO.test(day) || ![null, "complete", "partial"].includes(state)) return false;
+/**
+ * A day's whole food said (BD-46, ACT-44, ACT-50): «whole», all of it is logged; a range; null, the
+ * day opened again. Never a day to come. Answers its undo; null if not saved.
+ */
+export async function sayDay(
+  day: string,
+  said: "whole" | RoughDay | null,
+): Promise<Saved | null> {
+  const range = roughInput.nullable().safeParse(said === "whole" ? null : said);
+  if (!ISO.test(day) || !range.success) return null;
   const { clock } = await ownerClock();
-  if (day > logicalDay(new Date(), clock)) return false;
-  await setClosure(await getDb(), await requireOwner(), day, state);
-  revalidatePath("/", "layout");
-  return true;
-}
-
-/** A day not closed said roughly (BD-46), or its mark taken back (null); never a day to come. */
-export async function sayDay(day: string, rough: RoughDay | null): Promise<boolean> {
-  const said = roughInput.nullable().safeParse(rough);
-  if (!ISO.test(day) || !said.success) return false;
-  const { clock } = await ownerClock();
-  if (day > logicalDay(new Date(), clock)) return false;
-  await setRough(await getDb(), await requireOwner(), day, said.data);
-  revalidatePath("/", "layout");
-  return true;
+  if (day > logicalDay(new Date(), clock)) return null;
+  return saved(
+    async (db, owner) => {
+      if (said === "whole") return setClosure(db, owner, day, "complete");
+      const whole = (await readClosure(db, owner, day)) === "complete";
+      await setRough(db, owner, day, range.data);
+      // the last word holds, a day closed whole on another screen too; after the range is in, so a
+      // failure between the two loses neither. One closed «in part» by an older version stays
+      if (whole) await setClosure(db, owner, day, null);
+    },
+    () => false,
+  );
 }
 
 /**

@@ -7895,11 +7895,14 @@ body > .k-page {
    shares (--vt / --vs), his hours as ink bars behind it (the middle half lit), the time a light
    tile riding the line; drawn thin, touched at 44 (PRD-12). No transition: the time follows the
    finger at once (his «nessun ritardo»). */
-.k-clock {
+.k-clock,
+.k-daytotal {
   --vt:
     linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent), transparent 55%),
     color-mix(in srgb, var(--ink) 7%, transparent);
   --vs: inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.k-clock {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -8234,6 +8237,146 @@ body > .k-page {
 }
 [aria-pressed="true"] > .k-partsun.evening > .sun {
   fill: var(--macro-carbs);
+}
+
+/* the day's whole food (BD-46): the day's own bar, going on where the log stops; its number over it,
+   never under the finger; the tick «Ripeti»'s, as tall as the tile */
+.k-daytotal {
+  display: flex;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+.k-daytotal-tile {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  height: calc(var(--touch) + var(--sp-2));
+  padding: var(--sp-1) var(--sp-2) var(--ring);
+  border-radius: var(--r-control);
+  background: var(--vt);
+  box-shadow: var(--vs);
+}
+.k-daytotal.said > .k-daytotal-tile {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--herb) 55%, transparent);
+}
+.k-daytotal > .k-repeat-key {
+  height: auto;
+}
+.k-daytotal:not(.said) > .k-repeat-key {
+  background: var(--vt);
+}
+/* 44 wide to a finger: into the gap on one side, into the row's edge on the other */
+.k-daytotal > .k-repeat-key::after {
+  inset: 0 calc(-1 * var(--sp-1));
+}
+.k-daytotal-says {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  height: var(--lh-b4);
+  margin-bottom: var(--ring);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--fs-b2);
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.k-daytotal-says > small {
+  color: var(--muted);
+  font-size: var(--fs-b3);
+}
+.k-daytotal-bar {
+  position: relative;
+  height: var(--sp-4);
+  border-radius: var(--r-mark);
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  /* up and down is the page's: a scroll begun here moves no end */
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: ew-resize;
+}
+.k-daytotal.said .k-daytotal-bar {
+  cursor: default;
+}
+/* touched on the whole tile */
+.k-daytotal-bar::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--sp-5) + var(--sp-1)) calc(-1 * var(--sp-2))
+    calc(-1 * var(--sp-4));
+}
+.k-daytotal-bar > .k-mbar-part {
+  bottom: 0;
+  box-shadow: inset -1px 0 0 var(--sheet);
+  pointer-events: none;
+}
+.k-daytotal-bar > .k-mbar-part:first-child {
+  border-radius: var(--r-mark) 0 0 var(--r-mark);
+}
+.k-daytotal-span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--from);
+  width: calc(var(--to) - var(--from));
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--ink) 45%, transparent) 0 var(--ring),
+    transparent var(--ring) var(--sp-1)
+  );
+}
+/* each end stands outside what it bounds: two handles from the start, never one */
+.k-daytotal-end {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--from);
+  z-index: 2;
+  width: var(--sp-1);
+  margin-left: calc(-1 * var(--sp-1) - 1px);
+  border-radius: var(--ring);
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--sheet);
+}
+.k-daytotal-end.high {
+  left: var(--to);
+  margin-left: 1px;
+}
+/* nothing pulled yet: the way it goes */
+.k-daytotal.point:not(.said) .k-daytotal-end.high::after {
+  content: "›";
+  position: absolute;
+  top: 50%;
+  left: var(--tile-r);
+  transform: translateY(-55%);
+  color: var(--ink);
+  font-size: var(--fs-b2);
+  line-height: 1;
+}
+.k-daytotal.said .k-daytotal-end {
+  opacity: 0;
+}
+/* one value said roughly: its mark stays */
+.k-daytotal.said.point.rough .k-daytotal-end.low {
+  margin-left: calc(-1 * var(--ring));
+  opacity: 1;
+}
+.k-daytotal-bar > small {
+  position: absolute;
+  bottom: calc(-1 * var(--lh-b4));
+  transform: translateX(-50%);
+  color: var(--muted);
+  font-size: var(--fs-b4);
+  line-height: var(--lh-b4);
+  font-variant-numeric: tabular-nums;
+}
+.k-daytotal-bar > small:first-of-type {
+  transform: none;
 }
 
 /* FD-08: a value that does not sit with the others — outlined in the warning colour, never refused;
@@ -14423,76 +14566,9 @@ button.k-blockhead[aria-pressed="true"] > span {
   width: 36px;
 }
 
-/* ---------- FestaTile (W-152, Q-488 (f)): a thing done whole — lit at rest; with `.go`, once, the
-   ground fills, the tick is drawn, the sun sets and the moon rises, the coriandoli fly. The one
-   motion on its own clock (VIS-90's named exception: 1,5 s, his «animazione di festa»). ---------- */
-.k-infotile.k-festa {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  padding-right: 56px;
-  /* its words give way before the row spills (320: two lines, rule 04) */
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.k-infotile.k-festa::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: color-mix(in srgb, var(--herb) 34%, transparent);
-  opacity: 0.35;
-}
-.k-festa-marks > * {
-  position: absolute;
-  top: 50%;
-}
-.k-festa-marks > svg {
-  right: 34px;
-  width: 16px;
-  height: 16px;
-  margin-top: -8px;
-  fill: none;
-  stroke: var(--herb);
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 16;
-}
-.k-festa-marks > :is(.sun, .moon) {
-  right: 14px;
-  width: 14px;
-  height: 14px;
-  margin-top: -7px;
-  border-radius: 50%;
-}
-.k-festa-marks > .sun {
-  background: var(--moment-breakfast);
-  box-shadow: 0 0 10px var(--moment-breakfast);
-  opacity: 0;
-}
-.k-festa-marks > .moon {
-  box-shadow: inset -4px 0 0 0 var(--moment-dinner);
-}
-.k-festa-marks > .star {
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: var(--ink);
-  opacity: 0.9;
-}
-.k-festa-marks > .s1 {
-  right: 36px;
-  top: 8px;
-}
-.k-festa-marks > .s2 {
-  right: 8px;
-  top: 30px;
-}
-.k-festa-marks > .s3 {
-  right: 30px;
-  top: 34px;
-}
+/* ---------- a thing done whole, celebrated once on its tap (`useHoliday`, W-152, Q-488 (f)): the
+   ground fills and empties, the coriandoli fly, the band's score swells. The one motion on its own
+   clock (VIS-90's named exception: his «animazione di festa»); at rest nothing is left. ---------- */
 .k-festa-sky {
   position: fixed;
   inset: 0;
@@ -14506,23 +14582,16 @@ button.k-blockhead[aria-pressed="true"] > span {
   animation: k-festa-fly 1.4s both;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .k-festa.go::before {
+  .k-festa-go > .k-daytotal-tile::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--herb) 34%, transparent);
     animation: k-festa-fill 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
-  .k-festa.go .k-festa-marks > svg {
-    animation: k-festa-tick 0.8s both;
-  }
-  .k-festa.go .k-festa-marks > .sun {
-    animation: k-festa-set 0.7s cubic-bezier(0.5, 0, 0.9, 0.6) both;
-  }
-  .k-festa.go .k-festa-marks > .moon {
-    animation: k-festa-moon 1.5s cubic-bezier(0.1, 0.7, 0.3, 1) both;
-  }
-  .k-festa.go .k-festa-marks > .star {
-    animation: k-festa-star 1.5s both;
-  }
   /* the day's voto in the band swells once with it */
-  body:has(.k-festa.go) .k-band-in > .k-voto-num {
+  body:has(.k-festa-go) .k-band-in > .k-voto-num {
     animation: k-festa-pop 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 }
@@ -14537,48 +14606,7 @@ button.k-blockhead[aria-pressed="true"] > span {
   }
   to {
     clip-path: inset(0 0 0 0);
-    opacity: 0.35;
-  }
-}
-@keyframes k-festa-tick {
-  from,
-  35% {
-    stroke-dashoffset: 16;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes k-festa-set {
-  from {
-    transform: none;
-    opacity: 1;
-  }
-  to {
-    transform: translate(-18px, 48px);
     opacity: 0;
-  }
-}
-@keyframes k-festa-moon {
-  from,
-  40% {
-    transform: translate(18px, 48px);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-@keyframes k-festa-star {
-  from,
-  65% {
-    transform: scale(0);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-    opacity: 0.9;
   }
 }
 @keyframes k-festa-pop {

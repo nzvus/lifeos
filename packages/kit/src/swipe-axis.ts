@@ -14,8 +14,18 @@ export function lockAxis(mx: number, my: number): "h" | "v" | null {
   return null;
 }
 
+/** Pixels sideways before a slider follows: a tap's wobble stays a tap. */
+const MOVES = 4;
+
 /**
- * On a piece whose fingers are its own (the clock, «Ripeti»'s block), wherever it stands: a drag
+ * The axis of a finger on a slider (the clock, the day's total): sideways at once, sooner than a
+ * row's swipe; up or down it is the page's scroll and the value stays.
+ */
+export const sliderAxis = (mx: number, my: number): "h" | "v" | null =>
+  Math.abs(mx) >= MOVES && Math.abs(mx) > Math.abs(my) ? "h" : lockAxis(mx, my);
+
+/**
+ * On a piece whose fingers are its own (the clock, «Ripeti»'s block, the day's total), wherever it stands: a drag
  * begun on it moves neither the row under it (which would delete it) nor the page (`PageSwipe`).
  */
 export const OWN_FINGER = {

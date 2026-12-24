@@ -1,29 +1,34 @@
 /**
- * core/day/rough.ts — a day not closed, said roughly (BD-46): its own `day_rough` decision
- * (MOD-44), one a day, with the range as it was shown when tapped (`engines/body/rough.ts`).
- * Never an entry, no macros; it counts only while the day is not closed, and a day closed and
- * opened again has it back.
+ * core/day/rough.ts — a day not all logged, said roughly (BD-46): its own `day_rough` decision
+ * (MOD-44), one a day, the range as the person pulled it (`engines/body/rough.ts`). Never an entry,
+ * no macros. A day closed whole is read as closed and nothing else; one an older version closed
+ * «in part» is an open day, so its range counts.
  */
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "../db/db";
 import { decisions } from "../db/schema";
-import { ROUGH_LEVELS, ROUGH_MAX_KCAL, type RoughDay } from "../engines/body/rough";
+import { ROUGH_MAX_KCAL, type RoughDay } from "../engines/body/rough";
 import type { IsoDate } from "../engines/time";
 import type { Owner } from "../identity/owner";
 import { isoDay } from "../kinds/recurrence";
 import { call, defineVerb } from "../verbs/door";
+import { isPartial } from "./closure";
 
 const kcal = z.number().int().min(0).max(ROUGH_MAX_KCAL);
 export const roughInput = z
-  .object({ level: z.enum(ROUGH_LEVELS).nullable(), low: kcal, high: kcal })
+  .object({ low: kcal, high: kcal })
   .refine((r) => r.low <= r.high && r.high > 0);
 
 type Row = { kind: string; day: IsoDate; payload: unknown };
 
-/** The marks in force among a range's decisions: a closed day's is not. */
+/** The ranges in force among some days' decisions: a day closed whole has none. */
 export function roughIn(rows: readonly Row[]): Map<IsoDate, RoughDay> {
-  const closed = new Set(rows.filter((r) => r.kind === "day_closed").map((r) => r.day));
+  const closed = new Set(
+    rows
+      .filter((r) => r.kind === "day_closed" && !isPartial(r.payload))
+      .map((r) => r.day),
+  );
   return new Map(
     rows.flatMap((r) => {
       if (r.kind !== "day_rough" || closed.has(r.day)) return [];

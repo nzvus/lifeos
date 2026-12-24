@@ -10,6 +10,7 @@ import { and, gte, inArray, lte } from "drizzle-orm";
 import { SEAL } from "../band/said";
 import { sleepRead, stepsRead } from "../band/which";
 import type { Db } from "../db/db";
+import { isPartial } from "../day/closure";
 import { roughIn } from "../day/rough";
 import { decisions, settings } from "../db/schema";
 import { CARDIO_MET } from "../engines/expenditure";
@@ -36,7 +37,7 @@ export type EnergyRows = {
   /** Days closed as «ho segnato tutto»; `partial`: closed as «manca qualcosa» (E4 filter.ts). */
   closed: IsoDate[];
   partial: IsoDate[];
-  /** Days not closed whose whole food was said roughly (BD-46); absent with none. */
+  /** Days not closed whole whose food was said roughly (BD-46); absent with none. */
   rough?: ReadonlyMap<IsoDate, RoughDay>;
   weighIns: {
     day: IsoDate;
@@ -456,7 +457,3 @@ function sleepPieces(
     s.start && s.end && !read.has(s) ? [] : [{ day: s.day, start: s.start, end: s.end }],
   );
 }
-
-/** A closure's state (v1's «complete»/«partial»; none means complete). */
-const isPartial = (p: unknown) =>
-  typeof p === "object" && p !== null && (p as { state?: unknown }).state === "partial";

@@ -20,7 +20,7 @@ import {
   type PointerEvent,
 } from "react";
 import { Glyph } from "./Glyph";
-import { lockAxis, OWN_FINGER } from "./swipe-axis";
+import { OWN_FINGER, sliderAxis } from "./swipe-axis";
 import { WORDS } from "./words";
 
 export type ClockWords = {
@@ -117,9 +117,6 @@ export function advisedRuns(
   }
   return out;
 }
-
-/** Pixels sideways before the time follows: a tap's wobble stays a tap. */
-const MOVES = 4;
 
 /** One finger on the ruler: where it landed, the time it found, the way it went. */
 type Press = {
@@ -244,9 +241,7 @@ export function ClockPicker({
           onPointerMove={(e) => {
             const p = press.current;
             if (!p || !e.isPrimary) return;
-            const [mx, my] = [e.clientX - p.x, e.clientY - p.y];
-            const aside = Math.abs(mx) >= MOVES && Math.abs(mx) > Math.abs(my);
-            p.axis ??= aside ? "h" : lockAxis(mx, my);
+            p.axis ??= sliderAxis(e.clientX - p.x, e.clientY - p.y);
             if (p.axis === "h") follow(e);
           }}
           onPointerUp={(e) => {

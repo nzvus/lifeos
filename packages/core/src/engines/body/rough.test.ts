@@ -1,51 +1,33 @@
 import { describe, expect, it } from "vitest";
 import { addDays } from "../time";
 import { bodyState, intakeOf, type BodyDay } from "./filter";
-import { notUnder, roughIntake, roughLevels, usualDay } from "./rough";
-
-const usual = { kcal: 2600, sd: 350, meal: 750, days: 40 };
+import { notUnder, roughIntake } from "./rough";
 
 describe("a day not closed, said roughly (BD-46)", () => {
-  it("the usual day is the mean ± SD of their own trusted days, none under five", () => {
-    const of = (xs: number[]) => usualDay(xs.map((kcal) => ({ kcal, meal: kcal / 4 })));
-    expect(of([2000, 2200, 2400, 2600])).toBeNull();
-    expect(of([2000, 2200, 2400, 2600, 2800])).toEqual({
-      kcal: 2400,
-      sd: 316,
-      meal: 600,
-      days: 5,
-    });
+  it("food logged after it moves the low end up, never lowers the high; passed, both are the log", () => {
+    const r = { low: 2300, high: 3000 };
+    expect(notUnder(r, 1800)).toEqual(r);
+    expect(notUnder(r, 2700.4)).toEqual({ low: 2700, high: 3000 });
+    expect(notUnder(r, 3400)).toEqual({ low: 3400, high: 3400 });
   });
 
-  it("the levels touch and rise, the first their usual day, the feast round one meal to the limit", () => {
-    const l = roughLevels(usual);
-    expect(l.map((x) => x.level)).toEqual(["usual", "more", "feast", "huge"]);
-    expect(l[0]).toMatchObject({ low: 2300, high: 3000 });
-    l.slice(1).forEach((x, i) => expect(x.low).toBe(l[i]!.high));
-    const feast = 2600 - 750 + 3113;
-    expect(l[2]!.low).toBeLessThan(feast);
-    expect(l[2]!.high).toBeGreaterThan(feast);
-  });
-
-  it("they rise for any usual day, and none is under what is logged", () => {
-    for (const kcal of [1200, 2600, 4500])
-      for (const sd of [0, 300, 1800])
-        for (const meal of [100, 900, 2500])
-          for (const eaten of [0, 1900, 3500, 9000]) {
-            const l = roughLevels({ kcal, sd, meal, days: 9 }, eaten);
-            for (const x of l) expect(x.high).toBeGreaterThan(x.low);
-            for (const x of l) expect(x.low).toBeGreaterThanOrEqual(eaten);
-            l.slice(1).forEach((x, i) => expect(x.low).toBe(l[i]!.high));
-          }
-  });
-
-  it("logged later, the day is never under it; its error is half the range, 30 % at least", () => {
-    expect(notUnder({ low: 2300, high: 3000 }, 3400)).toEqual({ low: 3400, high: 3400 });
-    expect(roughIntake({ low: 4000, high: 8000 }, 500, 0.3)).toEqual({
-      kcal: 6000,
-      sd: 2000,
-    });
-    expect(roughIntake({ low: 5000, high: 5000 }, 500, 0.3).sd).toBe(1500);
+  it("its error is half the range, 30 % at least: never surer than a day logged as estimates", () => {
+    const of = (low: number, high: number, eaten = 500) =>
+      roughIntake({ low, high }, eaten, 0.3);
+    expect(of(4000, 8000)).toEqual({ kcal: 6000, sd: 2000 });
+    expect(of(5000, 5000)).toEqual({ kcal: 5000, sd: 1500 });
+    for (const eaten of [0, 1700, 2950, 5200])
+      for (const [low, high] of [
+        [2900, 3000],
+        [2000, 2000],
+        [1700, 8000],
+      ] as const) {
+        const r = of(low, high, eaten);
+        const logged = intakeOf([
+          day(0, { eatenKcal: r.kcal, estimatedKcal: r.kcal }),
+        ]).get("2026-10-01")!;
+        expect(r.sd).toBeGreaterThanOrEqual(logged.sd);
+      }
   });
 
   const cost = { baseline: 2500, training: 0, steps: 0, estimatedKcal: 0 };
@@ -57,7 +39,7 @@ describe("a day not closed, said roughly (BD-46)", () => {
     ...p,
   });
 
-  it("the filter takes it only on a day not closed, and never as a day like the others", () => {
+  it("the filter takes it only on a day not closed whole, and never as a day like the others", () => {
     const rough = { low: 4000, high: 6000 };
     const i = intakeOf([
       day(0, {}),
@@ -65,13 +47,18 @@ describe("a day not closed, said roughly (BD-46)", () => {
       day(2, { rough }),
       day(3, { eatenKcal: null, closed: null, rough }),
       day(4, { eatenKcal: null, closed: null }),
+      day(5, { eatenKcal: 400, closed: "partial", rough }),
+      day(6, { eatenKcal: 400, closed: "partial" }),
     ]);
     const at = (n: number) => i.get(addDays("2026-10-01", n))!;
     expect(at(1)).toEqual({ weighed: 5000, estimated: 0, sd: 1500, kind: "rough" });
     expect(at(2)).toMatchObject({ weighed: 2500, kind: "complete" });
     expect(at(3)).toMatchObject({ weighed: 5000, kind: "rough" });
-    // the feast is not the usual food of the days around it
+    // the feast is not the usual food of the days around it, and nothing is taken off the day after
     expect(at(4)).toMatchObject({ weighed: 2500, kind: "none" });
+    // closed «in part» by an older version: its range when one was said, else as it always was
+    expect(at(5)).toEqual(at(1));
+    expect(at(6)).toMatchObject({ weighed: 2500, sd: 750, kind: "partial" });
   });
 
   it("a week of feasts said roughly is not read as a slower body", () => {

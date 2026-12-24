@@ -108,6 +108,7 @@ export { useLevel, nextLevel, readLevel } from "./levels";
 export { useHeld, HeldKeep, heldStore, NO_HELD, type Held } from "./held";
 export { HELD_COOKIE } from "./held-name";
 export { DayPart, EmptyTime, type DayPartName } from "./DayPart";
+export { DayTotal, type DaySaid } from "./DayTotal";
 export { DayHero, type DayHeroData } from "./DayHero";
 export { skyAt, skyStyle } from "./sky";
 export { RangeNav, type RangePreset } from "./RangeNav";
@@ -274,5 +275,4 @@ export {
   type ClockWords,
 } from "./ClockPicker";
 export { brandTint } from "./brand-tint";
-export { HolidayTile, holidayPieces } from "./HolidayTile";
 export { PrepTiles, factorsBy, type PrepOption, type PrepTouch } from "./PrepTiles";

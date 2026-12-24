@@ -442,19 +442,12 @@
       "by": "W-185, 13 Dec: `LIFEOS/review/2026-12-13/speed/acts.py` → `actions.json`",
       "next": "change 2026-12-13-send-changed tasks 2–5 (DT-62)"
     },
-    "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#closeDay": {
-      "state": "open",
-      "now": "its write (setClosure) 1 statement, its line in the list of changes in it (2 → 1; a reopening 2 → 1); PGlite, core only: the session's read, the clock's and the answer (the layout revalidated) not measured",
-      "bound": "tap-changed",
-      "by": "18 Dec, acqua-local task 5b (Q-591 (a)): `LIFEOS/review/2026-12-18/door/door4/measure.db.test.ts` → `pre-5b.json`, `5b.json`; held by `verbs/once.db.test.ts` (one statement a write)",
-      "next": "the answer's KB and ms on a production build (W-185's `acts.py`): the whole layout is computed again, not only the pieces reading the closed day (tap-changed P2)"
-    },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#sayDay": {
       "state": "open",
-      "now": "its write (setRough) 1 statement, its line in the list of changes in it; the pages read the mark in statements they made already (`readRangeDecisions`, `readEnergyRows`), none more; core only: the answer (the layout revalidated) not measured",
+      "now": "all logged: 1 statement (setClosure), its line in the list of changes in it; a range, or the day opened again: the closure read, then 1 (setRough), and 1 more (setClosure) where the day was closed whole; the pages read the mark in statements they made already (`readRangeDecisions`, `readEnergyRows`), none more; PGlite, core only: the session's read, the clock's and the answer (the layout revalidated) not measured",
       "bound": "tap-changed",
-      "by": "24 Dec, BD-46: held by `verbs/once.db.test.ts` (one statement a write) and `(app)/reads.db.test.ts` (the pages' reads)",
-      "next": "closeDay's: the whole layout is computed again, not only the pieces reading the day (tap-changed P2)"
+      "by": "24 Dec, BD-46: held by `verbs/once.db.test.ts` (one statement a write) and `(app)/reads.db.test.ts` (the pages' reads); before, closeDay's: 18 Dec, acqua-local task 5b (Q-591 (a)), `LIFEOS/review/2026-12-18/door/door4/measure.db.test.ts` → `pre-5b.json`, `5b.json`",
+      "next": "the answer's KB and ms on a production build (W-185's `acts.py`): the whole layout is computed again, not only the pieces reading the day (tap-changed P2); and the closure's read, which the page already holds"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#entryBand": {
       "state": "open",
