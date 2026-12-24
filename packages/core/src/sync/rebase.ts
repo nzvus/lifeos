@@ -354,6 +354,18 @@ class Merge {
         this.kept.add(String(n.was!["id"]));
         this.gone.delete(String(n.was!["id"]));
       }
+    // what stays keeps what it names: a pasto its saved pasto, that one its ingredients
+    for (let more = true; more;) {
+      more = false;
+      for (const n of this.mine.values()) {
+        if (n.left || !meets(this.family.of(n.table, n.was!), this.kept)) continue;
+        for (const id of named(n.was!))
+          if (this.gone.delete(id)) {
+            this.kept.add(id);
+            more = true;
+          }
+      }
+    }
   }
 
   /** What another took away and this device changed since: back, with all that left with it. */

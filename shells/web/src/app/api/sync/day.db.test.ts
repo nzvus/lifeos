@@ -534,6 +534,22 @@ describe("what two sides do to one pasto (the findings of 22 Dec, W-237 A1; Q-64
     await after(o, p);
   });
 
+  it("a pasto and the one it saved in the Elenco taken back here, its line changed there: both stay", async () => {
+    const { o, p, id, rows } = await withMeal();
+    await toLibrary(p.db, o, id);
+    const made = await lastRows(p.db, o);
+    await p.device.kick();
+    expect(await revert(p.db, o, made)).toEqual({ ok: true });
+    expect(await revert(p.db, o, rows)).toEqual({ ok: true });
+    const l = and(ownedBy(s.entryLines, o), eq(s.entryLines.entryId, id));
+    const [one] = await server.select().from(s.entryLines).where(l);
+    await setEntryLineQuantity(server, o, id, one!.id, 345);
+    await after(o, p);
+    const [e] = await server.select().from(s.entries).where(eq(s.entries.id, id));
+    const saved = eq(s.catalogItems.id, e!.itemId!);
+    expect(await server.select().from(s.catalogItems).where(saved)).toHaveLength(1);
+  });
+
   it("one pasto changed on both, a field each: both changes stay (Q-647 (a))", async () => {
     const { o, p, id } = await withMeal();
     await setEntryNote(server, o, id, "server");
