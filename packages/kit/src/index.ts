@@ -98,6 +98,7 @@ export { ScreenAsk } from "./ScreenAsk";
 export { Drop } from "./Drop";
 export { Stats } from "./Stats";
 export { SwipeRow } from "./SwipeRow";
+export { SHELL_LOOK } from "./shell-look";
 export { OnRail } from "./OnRail";
 export { dockTop, onDock } from "./found";
 export { tint, type Tint } from "./tint";

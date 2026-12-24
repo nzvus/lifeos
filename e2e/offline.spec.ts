@@ -129,7 +129,10 @@ test("what another device wrote comes by itself: nothing moves, the open box sta
       .toEqual(await server());
 
     // on screen, a box open and the page scrolled: shown again, the news is drawn in place
-    const box = page.locator("main .k-head[aria-expanded]").last();
+    // the water's: a pasto's head, once open, is a link that says no «expanded»
+    const box = page
+      .locator("main .k-head[aria-expanded]")
+      .filter({ has: page.getByText("Acqua", { exact: true }) });
     await box.click();
     await expect(box).toHaveAttribute("aria-expanded", "true");
     await box.evaluate((e) => e.scrollIntoView({ block: "center" }));

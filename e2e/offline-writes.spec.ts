@@ -48,6 +48,10 @@ const openAfternoon = (page: Page) =>
   page.getByRole("button", { name: /^Pomeriggio, .*tocca per aprire/ }).click();
 async function openLunch(page: Page) {
   await rowOf(page, LUNCH).locator(".k-box").first().click();
+  // the box opens on its measures: the ingredients are the band's other half
+  await rowOf(page, LUNCH)
+    .getByRole("button", { name: "Ingredienti", exact: true })
+    .click();
   await expect(rowOf(page, LUNCH).locator(".k-itable")).toBeVisible();
 }
 

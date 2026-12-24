@@ -34,7 +34,7 @@ const things = (judge: (i: number, k: number) => number): AddThing[] =>
                 refs: ["fixed"],
                 score: judge(i, k),
                 weight: 0.25,
-                ...(i % 10 === 1 ? { split: { ["item:" + i]: 0.4, altro: 0.6 } } : {}),
+                ...(i % 10 === 1 ? { split: { ["item:" + i]: 0.4, other: 0.6 } } : {}),
               })),
               missing: [NAMES[i % 5] + " (mancano i dati)"],
               how: "/oggi/andamento/come-valutiamo?modello=food",

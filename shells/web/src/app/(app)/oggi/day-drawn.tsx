@@ -112,8 +112,8 @@ export function DayDrawn({
 }) {
   const { date, today, area, nowMinute, rows, untimed, planned, energy } = d;
   const water = d.water !== null;
-  const { voti, things, words, votes } = lists;
-  const add = { ...d.adds, acts: acts.add, voti, things, words, votes };
+  const { things, words, votes } = lists;
+  const add = { ...d.adds, acts: acts.add, voti: lists.voti, things, words, votes };
   const empty =
     rows.length === 0 && untimed.length === 0 && !water && planned.length === 0;
 

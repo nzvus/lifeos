@@ -258,15 +258,18 @@ const addLine = (db: Db, o: Owner, id: string, grams: number) =>
 /** Random runs; more by hand: `SYNC_RUNS=40`. */
 const RUNS = Number(process.env["SYNC_RUNS"] ?? 6);
 
-/** A side's entries out of the bin, and its lines, by id: what a write may take away. */
-async function there(db: Db, o: Owner): Promise<Set<string>> {
+/** A side's entries out of the bin (null) and its lines (their entry), by id: what a write may take away. */
+async function there(db: Db, o: Owner): Promise<Map<string, string | null>> {
   const live = and(ownedBy(s.entries, o), isNull(s.entries.deletedAt));
   const entries = await db.select({ id: s.entries.id }).from(s.entries).where(live);
   const lines = await db
-    .select({ id: s.entryLines.id })
+    .select({ id: s.entryLines.id, of: s.entryLines.entryId })
     .from(s.entryLines)
     .where(ownedBy(s.entryLines, o));
-  return new Set([...entries, ...lines].map((x) => x.id));
+  return new Map([
+    ...entries.map((x) => [x.id, null] as const),
+    ...lines.map((x) => [x.id, x.of] as const),
+  ]);
 }
 
 /** Every side equal: each table row by row, by id none missing and none twice. */
@@ -310,7 +313,8 @@ describe("two devices and the server write what Oggi writes (DT-66, ADR-0070)", 
       const offline = new Map<Phone, number>();
       const deck: string[] = [];
       // every entry and line ever there, and those some write took away
-      const [ever, taken] = [await there(server, o), new Set<string>()];
+      const [ever, taken] = [new Set((await there(server, o)).keys()), new Set<string>()];
+      const under = new Map<string, string>();
       for (let i = 0; i < 160; i++) {
         const x = r.next();
         if (x < 0.72) {
@@ -323,8 +327,10 @@ describe("two devices and the server write what Oggi writes (DT-66, ADR-0070)", 
           // the value before may be empty text: only a refusal is none
           const did = got !== false && got !== null;
           const left = await there(side.db, o);
-          for (const id of left) ever.add(id);
-          for (const id of before) if (!left.has(id)) taken.add(id);
+          for (const id of left.keys()) ever.add(id);
+          for (const id of before.keys()) if (!left.has(id)) taken.add(id);
+          // the lines a pasto had where it was taken away go with it
+          for (const [id, of] of before) if (of && !left.has(of)) under.set(id, of);
           log.push(`${side.name}:${name}${did ? "" : "-"}`);
           if (did) saw(name);
         } else if (x < 0.78) await r.pick(phones).net.land((n) => r.int(0, n - 1));
@@ -353,7 +359,10 @@ describe("two devices and the server write what Oggi writes (DT-66, ADR-0070)", 
       await expectEqual(o, phones, log.join(" "));
       // none lost: what is no longer there, a write on some side took away
       const end = await there(server, o);
-      const lost = [...ever].filter((id) => !end.has(id) && !taken.has(id));
+      // a line that was in its pasto when that was taken away is gone with it («…a line added
+      // here and then the bin: gone on both», below), unless the pasto is there: then so is the line
+      const went = (id: string) => under.has(id) && !end.has(under.get(id)!);
+      const lost = [...ever].filter((id) => !end.has(id) && !taken.has(id) && !went(id));
       expect(lost, log.join(" ")).toEqual([]);
       for (const p of phones) await p.close();
       for (const [k, n] of Object.entries(seen)) met[k] = (met[k] ?? 0) + n;

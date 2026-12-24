@@ -4,7 +4,7 @@
  * server draws (`(app)/layout.tsx`) and for Oggi's page kept on the device (`(device)`, W-237 A2).
  */
 import { Suspense, type ReactNode } from "react";
-import { HeldKeep, Keys, RollText, SidewaysWheel } from "@lifeos/kit";
+import { HeldKeep, Keys, RollText, SHELL_LOOK, SidewaysWheel } from "@lifeos/kit";
 import { DeviceStart } from "@lifeos/app/device/DeviceStart";
 import { AppGo, AppLinks } from "./AppGo";
 import { AppNav } from "./AppNav";
@@ -29,7 +29,7 @@ export function AppFrame({
     // a move between pages by the router, not a page load: the pages', their links', the bar's
     // tabs' (task 6, DT-62)
     <AppGo>
-      <AppLinks className="k-shell">
+      <AppLinks {...SHELL_LOOK}>
         {/* every piece's «cos'è», given once to the page (Q-304 (a)), from the script (task 3) */}
         <AppWords>
           {/* which lists this phone holds, told on every page and forgotten with it (DT-62); a
