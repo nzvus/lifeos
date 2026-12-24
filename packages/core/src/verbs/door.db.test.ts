@@ -155,11 +155,12 @@ const DAY_INPUTS: Record<string, (r: R) => unknown> = {
   }),
 };
 /** A row an earlier day left: a day closed, a week made by E4, or a v1 check-in (never replaced). */
-const keptDecision = (r: R, userId: string) =>
+const keptDecision = (r: R, userId: string, verb?: string) =>
   r.pick([
     {
       userId,
-      kind: "day_closed" as const,
+      // the day's own verb meets a row of its own kind
+      kind: verb === "setRough" ? ("day_rough" as const) : ("day_closed" as const),
       day: r.pick(DAYS),
       payload: { state: r.pick(["complete", "partial"]) },
     },
@@ -365,7 +366,7 @@ describe("the write door (PAT-24, ADR-0070)", () => {
         if (i % 5 === 0)
           await db
             .insert(s.decisions)
-            .values(keptDecision(r, a.id))
+            .values(keptDecision(r, a.id, verb.name))
             .onConflictDoNothing();
         const before = await tables(a);
         const input = DAY_INPUTS[verb.name]!(r);
