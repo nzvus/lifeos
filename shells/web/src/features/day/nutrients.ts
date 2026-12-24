@@ -50,6 +50,7 @@ import { floors, isMealEstimate } from "./floors";
 import { mealCompounds } from "@lifeos/core/food/compounds";
 import { isEaten } from "@lifeos/core/kinds";
 import { foodScore } from "./score";
+import { storedServings } from "@lifeos/core/entries/stored";
 
 /** The kit's macro → the field the snapshot and the targets use. */
 const MACROS: [MacroKey, "protein" | "carbs" | "fat" | "fibre"][] = [
@@ -263,8 +264,7 @@ function withOthers(
   for (const i of meals) {
     const to = i.status === "done" ? sum : i.status === "planned" ? plan : null;
     if (!to) continue;
-    const servings =
-      typeof i.values["servings"] === "string" ? i.values["servings"] : null;
+    const servings = storedServings(i);
     const c = mealCompounds(i.lines, servings, estimates);
     to.caffeine += c.caffeine;
     to.creatine += c.creatine;
@@ -384,6 +384,18 @@ function fibreNote(parts: Record<string, number> | undefined) {
     : {};
 }
 
+/** A food's macros as its row draws them: by kind when the estimates are known, else whole. */
+const foodMacros = (k: ReturnType<typeof macroKinds>, known: boolean) => {
+  const whole = (m: Record<string, number>) =>
+    known ? m : { all: Object.values(m).reduce((a, v) => a + v, 0) };
+  return {
+    protein: whole(k.protein),
+    carbs: whole(k.carbs),
+    fat: whole(k.fat),
+    fiber: whole(k.fibre),
+  };
+};
+
 /**
  * A meal's foods for its window (L2): each line with its grams per macro and
  * kind. Without any estimate the kinds are unknown: each macro is one piece
@@ -396,12 +408,10 @@ function mealFoods(
   targets: FoodTargets | null = null,
   microTargets: readonly MicroTarget[] | null = null,
 ): NonNullable<NutrientsData["foods"]> {
-  const servings = servingsOf(meal);
+  const servings = storedServings(meal);
   return meal.lines.map((l) => {
     const est = lineEstimates(l, estimates);
     const k = macroKinds([{ ...l, ...(est ? { estimates: est } : {}) }], servings);
-    const whole = (m: Record<string, number>) =>
-      estimates.size > 0 ? m : { all: Object.values(m).reduce((a, v) => a + v, 0) };
     const kcal = Number(lineTotals([l], servings)["kcal"] ?? 0);
     const own = foodScore(l.values, est, targets, microTargets, est?.["group"])?.value;
     return {
@@ -412,12 +422,7 @@ function mealFoods(
         F.num(Number(l.quantity) * Number(servings ?? "1"), l.unit) +
         (kcal > 0 ? " · " + F.n(kcal, 0) + " kcal" : ""),
       kcal,
-      macros: {
-        protein: whole(k.protein),
-        carbs: whole(k.carbs),
-        fat: whole(k.fat),
-        fiber: whole(k.fibre),
-      },
+      macros: foodMacros(k, estimates.size > 0),
       // its micros as eaten (after its preps): the box's micro columns show it when it is lit (Q-334 A)
       ...(est
         ? {
@@ -494,7 +499,7 @@ export function mealL0(
   part: { portion: Portion; got: Record<keyof Portion["ranges"], number> } | null = null,
 ): NutrientsData | null {
   if (!hasField(meal.kind, "role")) return null;
-  const sums = lineTotals(meal.lines, servingsOf(meal));
+  const sums = lineTotals(meal.lines, storedServings(meal));
   const v = (f: string) => Number(sums[f] ?? 0);
   if (MACROS.every(([, f]) => v(f) === 0)) return null;
   // a measure no line carries is unknown, never 0: drawn «—», unjudged (FOOD-41, Q-280 (a))
@@ -511,7 +516,7 @@ export function mealL0(
       const est = lineEstimates(l, estimates);
       return est ? { ...l, estimates: est } : l;
     }),
-    servingsOf(meal),
+    storedServings(meal),
   );
   const foods = mealFoods(meal, estimates, targets, microTargets);
   const mealEstimate = isMealEstimate(meal);
@@ -562,9 +567,6 @@ export function mealL0(
     ...(limits.length ? { limits } : {}),
   };
 }
-
-const servingsOf = (i: DayItem) =>
-  typeof i.values["servings"] === "string" ? i.values["servings"] : null;
 
 /** The foods a day's meals were made of, for their kind estimates. */
 export function foodIds(day: Day): string[] {
@@ -723,15 +725,13 @@ export function dayByMeal(
   name: (i: DayItem) => string,
 ): NutrientsData {
   const known = estimates.size > 0;
-  const whole = (m: Record<string, number>) =>
-    known ? m : { all: Object.values(m).reduce((a, v) => a + v, 0) };
   return {
     ...day,
     foods: items
       // What was eaten or will be, made of lines (a meal; a coffee has none).
       .filter((i) => isEaten(i.kind.key) && i.lines.length > 0 && i.status !== "skipped")
       .map((i) => {
-        const servings = servingsOf(i);
+        const servings = storedServings(i);
         const k = macroKinds(
           i.lines.map((l) => {
             const est = lineEstimates(l, estimates);
@@ -745,12 +745,7 @@ export function dayByMeal(
           name: name(i),
           amount: F.num(Math.round(kcal), "kcal"),
           kcal,
-          macros: {
-            protein: whole(k.protein),
-            carbs: whole(k.carbs),
-            fat: whole(k.fat),
-            fiber: whole(k.fibre),
-          },
+          macros: foodMacros(k, known),
         };
       }),
   };

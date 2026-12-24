@@ -29,6 +29,7 @@ import {
   range,
   type Ring,
 } from "./macro-rings";
+import { r2 } from "./numbers";
 
 const LIMIT_WORD = { sugars: "zuccheri", sat: "saturi" } as const;
 
@@ -49,9 +50,8 @@ function Ico({
   const name = (ICONS.nutrients as Record<string, [string, string]>)[k]?.[1];
   const d = name ? (ICONS.g as Record<string, string>)[name] : undefined;
   if (!d) return null;
-  const r = (n: number) => Math.round(n * 100) / 100;
   return (
-    <g transform={`translate(${r(x - sz / 2)} ${r(y - sz / 2)}) scale(${r(sz / 24)})`}>
+    <g transform={`translate(${r2(x - sz / 2)} ${r2(y - sz / 2)}) scale(${r2(sz / 24)})`}>
       <path
         d={d}
         fill="none"

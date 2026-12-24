@@ -48,7 +48,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ### features/day (1)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/day/EntrySheet.tsx` | 157 | Field, FormError | 2 input, 1 form | 1 |
+| `features/day/EntrySheet.tsx` | 145 | Field, FormError | 2 input, 1 form | 1 |
 
 ### features/food (4)
 | component | lines | kit pieces | by hand | routes |
@@ -72,12 +72,12 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ### features/money (1)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/money/MovementForm.tsx` | 147 | Field, FormError, PageHeader | 1 input, 1 select, 1 form | 2 |
+| `features/money/MovementForm.tsx` | 137 | Field, FormError, PageHeader | 1 input, 1 select, 1 form | 2 |
 
 ### features/objects (2)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/objects/NewObjectForm.tsx` | 60 | ObjectForm, Page, PageHeader, Section | — | 5 |
+| `features/objects/NewObjectForm.tsx` | 52 | ObjectForm, Page, PageHeader, Section | — | 5 |
 | `features/objects/ObjectView.tsx` | 133 | InPlace, ObjectActions, ObjectPage | — | 2 |
 
 ### features/plan (3)
@@ -90,7 +90,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ### features/progress (1)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/progress/GoalForm.tsx` | 130 | Field, PageHeader | 1 form | 1 |
+| `features/progress/GoalForm.tsx` | 124 | Field, PageHeader | 1 form | 1 |
 
 ### features/training (1)
 | component | lines | kit pieces | by hand | routes |

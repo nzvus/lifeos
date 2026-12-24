@@ -7,7 +7,8 @@
  */
 import type { CSSProperties } from "react";
 import { F } from "./format";
-import { heatLevel, type HeatZone } from "./nutrient-rows";
+import { heatLevel, type HeatLevel, type HeatZone } from "./nutrient-rows";
+import { HEAT_COLOR, HEAT_MARK } from "./heat";
 
 export type FormItem = {
   name: string;
@@ -19,19 +20,6 @@ export type FormItem = {
 };
 export type FormLook = "thin" | "tiles" | "rings";
 
-const LEVEL_COLOR: Record<string, string> = {
-  good: "var(--heat-good)",
-  fair: "var(--heat-fair)",
-  bad: "var(--heat-bad)",
-  danger: "var(--heat-danger)",
-};
-const MARK: Record<string, string> = {
-  good: "met",
-  fair: "part",
-  bad: "no",
-  danger: "no",
-};
-
 /** One item's numbers: its scale (room past the target), its share, its zone. */
 function measure(i: FormItem) {
   const scale = Math.max(i.v * 1.05, i.t * 1.5);
@@ -42,7 +30,7 @@ function measure(i: FormItem) {
     return {
       left: (from / scale) * 100,
       w: ((to - from) / scale) * 100,
-      c: LEVEL_COLOR[z.level]!,
+      c: HEAT_COLOR[z.level],
     };
   });
   return {
@@ -50,7 +38,7 @@ function measure(i: FormItem) {
     target: (i.t / scale) * 100,
     share: Math.round((i.v / i.t) * 100),
     level,
-    tone: LEVEL_COLOR[level]!,
+    tone: HEAT_COLOR[level],
     bands,
     aria: `${i.name}: ${F.num(i.v, i.unit)} su ${F.num(i.t, i.unit)}`,
   };
@@ -71,8 +59,8 @@ function Bands({ bands }: { bands: ReturnType<typeof measure>["bands"] }) {
   );
 }
 
-function Mark({ level }: { level: string }) {
-  return <span className={"k-st " + (MARK[level] ?? "part")} aria-hidden="true" />;
+function Mark({ level }: { level: HeatLevel }) {
+  return <span className={"k-st " + HEAT_MARK[level]} aria-hidden="true" />;
 }
 
 /** V1: one thin line of words, a hair bar under it whose background is its zones. */

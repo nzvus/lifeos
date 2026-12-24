@@ -37,9 +37,9 @@ import {
   weightTracker,
   type Tracker,
 } from "@/features/progress/tracker";
+import { ISO_DAY } from "@lifeos/core/shapes";
 
 const RANGES = [7, 30, 90] as const;
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
 /** The E7 model each tracker's rows are scored by («Come valutiamo»). */
 const SCORED: Partial<Record<Tracker, string>> = {
   peso: "weighing",
@@ -79,7 +79,7 @@ export default async function TrackerPage({
   const today = logicalDay(new Date(), known.clock);
   const { fino: until, giorni: daysParam } = await searchParams;
   const end =
-    typeof until === "string" && ISO.test(until) && until < today ? until : today;
+    typeof until === "string" && ISO_DAY.test(until) && until < today ? until : today;
   const DAYS = RANGES.find((n) => String(n) === daysParam) ?? 30;
   const period = Array.from({ length: DAYS }, (_, i) => addDays(end, i - DAYS + 1));
   const start = period[0]!;

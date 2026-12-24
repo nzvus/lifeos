@@ -11,6 +11,7 @@ import { typedEstimate } from "@lifeos/core/food/meal";
 import { lineTotals } from "@lifeos/core/food/totals";
 import { ACTIVITY, MEAL_ROLE_WORDS, NAMES } from "./words";
 import { MODE_WORDS } from "@/features/movement-words";
+import { numOf, storedServings } from "@lifeos/core/entries/stored";
 
 type Pills = NonNullable<BoxEntry["pills"]>;
 
@@ -23,7 +24,6 @@ export type OwnBox = {
   href?: (i: DayItem, title: string) => { href: string; hrefLabel: string };
 };
 
-export const num = (v: unknown) => (typeof v === "string" && v !== "" ? Number(v) : null);
 export const short = (s: string, max = 80) =>
   s.length > max ? s.slice(0, max - 1) + "…" : s;
 export const minutesBetween = (a: Date | null, b: Date | null) =>
@@ -48,7 +48,7 @@ function mealContents(i: DayItem): string {
 /** A meal with no energy (one line: a coffee, creatine): a drink or a supplement, named as itself. */
 function noEnergy(i: DayItem): boolean {
   if (i.lines.length !== 1) return false;
-  const servings = typeof i.values["servings"] === "string" ? i.values["servings"] : null;
+  const servings = storedServings(i);
   const kcal = lineTotals(i.lines, servings)["kcal"];
   return kcal === undefined || Number(kcal) === 0;
 }
@@ -111,7 +111,7 @@ export const OWN: Readonly<Record<string, OwnBox>> = {
           .flatMap((c) => c.sets)
           .filter((s) => s.done && !s.warmup)
           .reduce((a, s) => a + (s.durationS ?? 0), 0) / 60;
-      const open = num(i.values["durationMin"]) ?? minutesBetween(i.start, i.end);
+      const open = numOf(i.values["durationMin"]) ?? minutesBetween(i.start, i.end);
       const min = open === null && timed === 0 ? null : Math.max(open ?? 0, timed);
       return min === null ? "" : F.num(Math.round(min), "min");
     },
@@ -144,8 +144,8 @@ export const OWN: Readonly<Record<string, OwnBox>> = {
   chore: { title: (i) => i.note || NAMES.chore!, meta: () => "" },
   checkin: {
     meta: (i) =>
-      CHECKIN_WORDS.filter(([, k]) => num(i.values[k]) !== null)
-        .map(([w, k]) => w + " " + F.n(num(i.values[k])!, 0) + "/5")
+      CHECKIN_WORDS.filter(([, k]) => numOf(i.values[k]) !== null)
+        .map(([w, k]) => w + " " + F.n(numOf(i.values[k])!, 0) + "/5")
         .join(" · "),
   },
 };

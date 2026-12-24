@@ -15,7 +15,8 @@
  *             else rising or falling, with the slope as % a month
  */
 import { daysBetween, type IsoDate } from "../time/date";
-import { median, ols } from "./stats";
+import { median } from "../stats";
+import { ols } from "./stats";
 
 export const GAP_DAYS = 21;
 export const WINDOW_DAYS = 42;

@@ -13,9 +13,11 @@ import {
   heatLevel,
   shade,
   type HeatLevel,
+  type HeatZone,
   type MacroKey,
   type NutrientsData,
 } from "./nutrient-rows";
+import { r2 } from "./numbers";
 
 export type RingPart = {
   key: string;
@@ -69,7 +71,11 @@ const LIMIT_ON: Partial<Record<MacroKey, "sugars" | "sat">> = {
   fat: "sat",
 };
 
-const r2 = (n: number) => Math.round(n * 100) / 100;
+/** Where the good zone starts and ends; null where it has no such edge. */
+const goodZone = (z: readonly HeatZone[] = []) => {
+  const i = z.findIndex((q) => q.level === "good");
+  return i < 0 ? { lo: null, hi: null } : { lo: z[i]!.from, hi: z[i + 1]?.from ?? null };
+};
 
 /** Tones of the foods' parts in turn, so two meals side by side always differ. */
 const FOOD_TONES = [1, 0.62, 0.82, 0.45];
@@ -81,10 +87,7 @@ export function macroRings(
 ): Ring[] {
   return d.macros.map((m) => {
     if (m.unknown) {
-      const z = m.zones ?? [];
-      const gi = z.findIndex((q) => q.level === "good");
-      const lo = gi >= 0 ? z[gi]!.from : null;
-      const hi = gi >= 0 ? (z[gi + 1]?.from ?? null) : null;
+      const { lo, hi } = goodZone(m.zones);
       return {
         key: m.key,
         v: 0,
@@ -105,9 +108,7 @@ export function macroRings(
     const planned = m.planned ?? 0;
     const v = m.v + planned;
     const z = m.zones ?? [];
-    const gi = z.findIndex((q) => q.level === "good");
-    const lo = gi >= 0 ? z[gi]!.from : null;
-    const hi = gi >= 0 ? (z[gi + 1]?.from ?? null) : null;
+    const { lo, hi } = goodZone(z);
     const scale = Math.max(v * 1.05, (hi ?? m.t ?? v) * 1.15) || 1;
     // a floor is judged only once it already reaches the good zone: below, the rest may (Q-282 (a))
     const level =

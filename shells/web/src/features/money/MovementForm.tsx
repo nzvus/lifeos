@@ -4,14 +4,10 @@
  * the categories are), where, what, the day and the time. The server action
  * checks it (core/money) and writes the movement with its entry.
  */
-import { useActionState } from "react";
 import { Field, PageHeader, FormError } from "@lifeos/kit";
+import { usePosted, type PostAction, type Posted } from "../posted";
 
-export type MovementState = {
-  errors: Record<string, string>;
-  values: Record<string, string>;
-  n: number;
-};
+export type MovementState = Posted;
 export type CategoryOption = { id: string; name: string; group: string; kind: string };
 
 export function MovementForm({
@@ -28,18 +24,12 @@ export function MovementForm({
   remove?: () => Promise<void>;
   initial: Record<string, string>;
   backHref: string;
-  action: (s: MovementState, d: FormData) => Promise<MovementState>;
+  action: PostAction;
 }) {
-  const [state, submit, pending] = useActionState(action, {
-    errors: {},
-    values: initial,
-    n: 0,
-  });
-  const v = state.values;
-  const e = state.errors;
+  const { v, e, n, submit, pending } = usePosted(action, initial);
   const groups = [...new Set(categories.map((c) => c.group))];
   return (
-    <form key={state.n} action={submit} className="k-page">
+    <form key={n} action={submit} className="k-page">
       <PageHeader
         title="Spesa"
         context="un’uscita o un’entrata"
