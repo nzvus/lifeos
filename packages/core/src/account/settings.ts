@@ -5,7 +5,7 @@
  * what "today" means). One row per person, made on the first save.
  */
 import { eq } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { settings } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";

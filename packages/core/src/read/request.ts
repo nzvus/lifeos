@@ -4,7 +4,7 @@
  * the aggregate, the parts. Parsed as the write door parses a verb's input (PAT-24): a request
  * that does not hold is refused `invalid` and nothing is read.
  */
-import { z } from "zod";
+import * as z from "zod";
 import type { IsoDate } from "../engines/time";
 
 /** The whole a measure is read over (MOD-56): days, one day, the ISO week of a day, or a session. */

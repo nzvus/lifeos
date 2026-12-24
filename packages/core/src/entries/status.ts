@@ -4,7 +4,7 @@
  * verb through the door (PAT-24), its writes through the Writer.
  */
 import { and, eq, inArray, isNull } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { entries, entryValues } from "../db/schema";
 import type { IsoDate } from "../engines/time";
@@ -25,7 +25,7 @@ const INSTANT = new Set(
 export type Status = CheckedEntry["status"] | "skipped";
 
 /** The planned time kept when «Fatto» moves an entry to the tick's time (ISO text). */
-const PLANNED_START = "plannedStart";
+export const PLANNED_START = "plannedStart";
 
 const thisEntry = (id: string) => eq(entries.id, id);
 const keptStart = (id: string) =>
@@ -87,7 +87,7 @@ export const setEntryStatusVerb = defineVerb({
           [{ entryId: id, field: PLANNED_START, text: before.startAt.toISOString() }],
           { orNothing: true },
         );
-    } else if (status === "planned" && kept !== null) {
+    } else if (status === "planned" && kept !== null && INSTANT.has(before.kind)) {
       startAt = new Date(kept);
       await w.drop(entryValues, keptStart(id));
     }

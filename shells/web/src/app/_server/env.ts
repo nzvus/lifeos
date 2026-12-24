@@ -5,7 +5,7 @@
  * The list and what each means: .env.example.
  */
 import "server-only";
-import { z } from "zod";
+import * as z from "zod";
 
 const schema = z
   .object({

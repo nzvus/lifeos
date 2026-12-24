@@ -6,8 +6,8 @@
  * the rows it wrote (PAT-21, Q-544 (a): «Annulla» reverts them). Before it, each type had its own server action
  * (`addWater`, `logIntake`, …: proposal §12).
  *
- * Built so far: a kind logged by itself (water, weight, steps: its last values, the amount on its
- * main number), an intake (its dose), a food alone (a meal of one line at his «Di solito»),
+ * Built so far: a kind logged by itself (water, weight, steps: what `repeated` says of the last
+ * one, never a measure or an answer of another moment, MOD-12; the amount on its main number), an intake (its dose), a food alone (a meal of one line at his «Di solito»),
  * a meal saved (its lines at their saved amounts, the amount its porzioni; a saved estimate
  * its totals), a route (its trip, or its run: `tripNow`'s rule, ACT-18, TRAIN-37).
  * A count that runs through the day (steps, ACT-19) is a reading: the amount is the count now,
@@ -22,7 +22,9 @@
  * no time, MOD-15) — a routine or an exercise too, its session planned, the gym not started;
  * only a count read now (steps) is refused there (`future`).
  */
-import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
+import { DEVICE } from "../band/said";
+import { NAP_UNDER_MS } from "../band/which";
 import type { Db } from "../db/db";
 import { entries, entryValues } from "../db/schema";
 import { checkEntry, type CheckedLine } from "../entries/check";
@@ -41,7 +43,7 @@ import { addDays, instantAt, type DayClock, type IsoDate } from "../engines/time
 import { logTrip, readRoutes, tripEnd } from "../movement/routes";
 import { logActivity, readExercises, readRoutines, startSession } from "../training";
 import { ownedBy, type Owner } from "../identity/owner";
-import { kindRegistry, type Kind, type KindRegistry } from "../kinds";
+import { classOf, kindRegistry, type Kind, type KindRegistry } from "../kinds";
 import { dayMinute } from "../day/timeline";
 import type { Undo } from "../verbs";
 import type { Change } from "../verbs/writer";
@@ -99,6 +101,21 @@ async function withUndo(fn: (into: Change[]) => Promise<Wrote>): Promise<Logged>
 export function mainField(kind: Kind): string | null {
   const nums = kind.fields.filter((f) => f.type === "number" || f.type === "integer");
   return (nums.find((f) => f.required) ?? nums[0])?.key ?? null;
+}
+
+/**
+ * The fields one tap repeats from the last one: what the thing is (a required value, an item of a
+ * catalog) and the number it logs. All else was said of that moment (a waist, a yes or no, a
+ * score, a night's quality; what a device wrote): left empty, never stored as said now (MOD-12).
+ * A span repeats its clock times (Q-508 (a)), so no number; a body's measure that is not required
+ * is taken again.
+ */
+export function repeated(kind: Kind): string[] {
+  const taps = kind.shape !== "interval" && classOf(kind) !== "measurement";
+  const main = taps ? mainField(kind) : null;
+  return kind.fields
+    .filter((f) => !f.internal && (f.required || f.type === "ref" || f.key === main))
+    .map((f) => f.key);
 }
 
 /** The spot's minute: its own, else now on today, else none (a day gone). */
@@ -340,7 +357,13 @@ async function logKind(
   // a running count is what he reads now: never on a day to come (Q-440 (a)), never repeated
   if (running && ask.day > ctx.today) return no("future");
   const last = running ? null : await lastOf(db, owner, kind.key);
-  const values = { ...(last?.values ?? {}), ...(ask.given ?? {}) };
+  const keep = repeated(kind);
+  const values = {
+    ...Object.fromEntries(
+      Object.entries(last?.values ?? {}).filter(([k]) => keep.includes(k)),
+    ),
+    ...(ask.given ?? {}),
+  };
   if (ask.amount !== undefined) {
     if (!main) return no("invalid");
     values[main] = numText(ask.amount);
@@ -382,8 +405,14 @@ function spanAgain(
   ctx: Pick<LogContext, "clock" | "now" | "today">,
 ): { start: number; end: number | null } | null {
   if (!last) return spot === null ? null : { start: spot, end: null };
-  const length = Math.round((last.endAt.getTime() - last.startAt.getTime()) / 60_000);
   const own = dayMinute(last.endAt, last.day, ctx.clock);
+  // by the clock, not by the hours slept: the two differ on the night the clock changes; in its
+  // repeated hour the clock may read backwards, then the hours
+  const byClock = own - dayMinute(last.startAt, last.day, ctx.clock);
+  const length =
+    byClock > 0
+      ? byClock
+      : Math.round((last.endAt.getTime() - last.startAt.getTime()) / 60_000);
   const end = day === ctx.today ? Math.min(own, dayMinute(ctx.now, day, ctx.clock)) : own;
   return { start: end - length, end };
 }
@@ -493,7 +522,7 @@ export const newestFirst = () => [
   desc(entries.id),
 ];
 
-/** His last done of a kind: its values as typed text (what one tap repeats) and a span's times. */
+/** The last done of a kind: its values as typed text (`repeated`: which a tap takes), a span's times. */
 async function lastOf(
   db: Db,
   owner: Owner,
@@ -516,6 +545,11 @@ async function lastOf(
         eq(entries.kind, kind),
         eq(entries.status, "done"),
         isNull(entries.deletedAt),
+        // a nap a device wrote is no night to repeat (BD-44)
+        or(
+          ne(entries.source, DEVICE),
+          sql`${entries.endAt} - ${entries.startAt} >= make_interval(secs => ${NAP_UNDER_MS / 1000})`,
+        ),
       ),
     )
     .orderBy(...newestFirst())

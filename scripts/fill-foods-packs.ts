@@ -5,11 +5,24 @@
  * pack that has prices already, and a food or brand renamed. Each step is kept when its effect is
  * there already, so a second run writes nothing.
  */
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { Db } from "../packages/core/src/db/db";
-import { catalogValues, priceObservations } from "../packages/core/src/db/schema";
+import {
+  catalogItems,
+  catalogParts,
+  catalogValues,
+  entryLines,
+  priceObservations,
+} from "../packages/core/src/db/schema";
 import { isValidGtin } from "../packages/core/src/food/barcode";
-import { createFormat, packMade, setPackPrice } from "../packages/core/src/food/edit";
+import {
+  createFormat,
+  createProductFrom,
+  packMade,
+  productByBrand,
+  setPackPrice,
+  setPackSize,
+} from "../packages/core/src/food/edit";
 import type { Owner } from "../packages/core/src/identity/owner";
 import { ownedBy } from "../packages/core/src/identity/owner";
 import { act } from "../packages/core/src/verbs";
@@ -31,12 +44,42 @@ export type Packs = {
   }[];
   /** A receipt's purchase, added even when the pack has prices (the app's own «manual» price). */
   purchases?: (PackRef & { cents: number; day: string; source: string })[];
+  /**
+   * A pack named with a word takes its weight for a name (W-201: «impedisci di mettere nomi e
+   * lettere ma solo numeri […] e trasferisci la cosa nella marca, cioè usiamo due marche
+   * diverse»). With `to` it moves to a marca of that name, made from its own marca's values;
+   * its price, barcode and lines go with it. `size` only where the pack has none.
+   */
+  packWords?: (PackRef & { pack: string; to?: string; why: string })[];
   /** A food (no brand) or a brand renamed, through the edit verb. */
   renames?: { cibo: string; marca?: string; to: string; why: string }[];
 };
 
 type Item = { id: string; name: string; catalog: string; parentId: string | null };
 type Step = { what: string; run: (tx: Db) => Promise<void> };
+
+/** A pack under another marca of its food, with the lines and the saved meals that name it. */
+async function movePack(tx: Db, owner: Owner, packId: string, brandId: string) {
+  await tx
+    .update(catalogItems)
+    .set({ parentId: brandId })
+    .where(and(ownedBy(catalogItems, owner), eq(catalogItems.id, packId)));
+  await tx
+    .update(entryLines)
+    .set({ productId: brandId })
+    .where(and(ownedBy(entryLines, owner), eq(entryLines.formatId, packId)));
+  await tx
+    .update(catalogParts)
+    .set({
+      defaults: sql`${catalogParts.defaults} || ${JSON.stringify({ preferredProduct: brandId })}::jsonb`,
+    })
+    .where(
+      and(
+        ownedBy(catalogParts, owner),
+        sql`${catalogParts.defaults}->>'preferredFormat' = ${packId}`,
+      ),
+    );
+}
 
 export async function packSteps(
   db: Db,
@@ -107,6 +150,38 @@ export async function packSteps(
           name: r.to,
         });
         if (!x.ok) throw new Error(`rename ${it.name}: ${x.refused}`);
+      },
+    });
+  }
+
+  for (const r of data.packWords ?? []) {
+    const { c, b } = brandOf(r.cibo, r.marca);
+    const pack = packOf(r);
+    if (!c || !b || !pack) {
+      kept.push(`${label(r)}: no such pack (named by its weight already?)`);
+      continue;
+    }
+    const own = Number(has.get(pack.id)?.get("size") ?? 0);
+    const size = own > 0 ? own : r.size;
+    if (!size) {
+      kept.push(`${label(r)}: no size, to read on the pack (kept)`);
+      continue;
+    }
+    const name = F.num(size, String(has.get(pack.id)?.get("unit") ?? "g"));
+    steps.push({
+      what: `PACK ${label(r)} → ${r.to ? `marca «${r.to}», ` : ""}«${name}»  [${r.why}]`,
+      run: async (tx) => {
+        if (r.to) {
+          const made = await createProductFrom(tx, owner, c.id, r.to, b.id);
+          const to =
+            typeof made === "string"
+              ? await productByBrand(tx, owner, c.id, r.to)
+              : made.id;
+          if (!to) throw new Error(`${label(r)}: marca «${r.to}» ${String(made)}`);
+          await movePack(tx, owner, pack.id, to);
+        }
+        if ((await setPackSize(tx, owner, pack.id, String(size), name)) !== true)
+          throw new Error(`${label(r)}: gone, or «${name}» is no weight`);
       },
     });
   }

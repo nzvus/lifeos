@@ -3,7 +3,7 @@
  * person's row made on the first save. A verb through the door (PAT-24).
  */
 import { sql } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import { settings } from "../db/schema";
 import { defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";

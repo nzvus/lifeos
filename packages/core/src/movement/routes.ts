@@ -14,7 +14,7 @@ import { instantAt, localParts, type DayClock, type IsoDate } from "../engines/t
 import type { Life } from "../catalog/disused";
 import { lifeFrom, readItemUses } from "../catalog/uses";
 import { ownedBy, type Owner } from "../identity/owner";
-import { z } from "zod";
+import * as z from "zod";
 import { time } from "../entries/inputs";
 import { isoDay } from "../kinds/recurrence";
 import { call, defineVerb } from "../verbs/door";

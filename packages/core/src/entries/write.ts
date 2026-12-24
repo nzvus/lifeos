@@ -11,7 +11,7 @@
  * value (`values.ts`) — re-exported here; the entry itself, whole, is here.
  */
 import { and, eq, inArray, isNull, ne, type SQL } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import { DEVICE } from "../band/said";
 import type { Db } from "../db/db";
 import { entries, entryLines, entryLineValues, entryValues } from "../db/schema";

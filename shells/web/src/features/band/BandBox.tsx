@@ -1,18 +1,20 @@
 "use client";
 /**
- * «Smartband» in Impostazioni (W-233, BD-44): when the file was last read, the file's choice, and
- * the file's last day, each thing a door to its row in Oggi (W-264).
+ * «Smartband» in Impostazioni (W-233, BD-44): how many days the server has and up to when, never
+ * only that the file was read; when that is old, who did not answer and what to do; the file's
+ * choice, and its last day, each thing a door to its row in Oggi (W-264).
  * Kit pieces only, but for the tiles that are links (`Tiles`).
  */
 import { useEffect, useSyncExternalStore } from "react";
-import { ActionRow, F, InfoTile, ThingBox, FactRow, type Fact, Group } from "@lifeos/kit";
+import { F, ThingBox, FactRow, type Fact, Group, InfoTile } from "@lifeos/kit";
 import type { BandHand } from "@lifeos/app/device/band";
 import type { BandKind } from "@lifeos/core/band";
 import { VITALS_SHOWN } from "@lifeos/core/band/shown";
 import { localParts } from "@lifeos/core/engines/time";
 import { band as W } from "@/i18n/band";
+import { PickFile } from "./BandAsk";
 import { inDay } from "./door";
-import { choose, hear, looked, shownNow, type BandUser } from "./here";
+import { hear, looked, opened, shownNow, type BandUser, type Shown } from "./here";
 import type { LastDay } from "./last-day";
 import { BAND_WRITES } from "./writes";
 
@@ -28,17 +30,17 @@ export function BandBox({ hand, names, fields, ...user }: BandBoxProps) {
   const s = now?.owner === user.owner ? now : null;
   const { owner, clock } = user;
   useEffect(() => {
-    void looked(hand, user);
-  }, [owner]); // the row's opening, once an owner
+    // the row's opening, once an owner; a file newer than the last run is sent too
+    void looked(hand, user).then(() => opened(hand, user));
+  }, [owner]);
   const when = (at: Date) => localParts(at, clock.timeZone);
   const time = (at: Date) => F.time(when(at).minute);
-  const read = s?.read ? new Date(s.read) : null;
+  const read = !!s?.read;
   const last = s?.last;
-  // a reading of today's says its hour, an older one its day: the name keeps its room at 320
-  const readOn = read && when(read).date;
-  const on = readOn !== when(new Date()).date ? readOn : null;
+  const to = s?.to ? new Date(s.to) : null;
+  const mute = s ? muteNow(s, Date.now()) : null;
   // open where there is something to do or to look at before the switch is on
-  const ask = !BAND_WRITES || (!!s && (!read || !!s.trouble));
+  const ask = !BAND_WRITES || (!!s && (!read || !!s.trouble || !!mute));
   return (
     <ThingBox
       key={ask ? "ask" : "read"}
@@ -51,35 +53,60 @@ export function BandBox({ hand, names, fields, ...user }: BandBoxProps) {
         fam: "settings",
         sub: "data",
         title: W.title,
-        value: read ? W.read(on ? F.dayShort(on) : time(read)) : "—",
+        value: s?.days.length ? W.saved(s.days.length) : read ? W.unsaved : "—",
       }}
     >
       <Group flow="tiles">
-        {last && <FactRow label={W.last} facts={tilesOf(last, readOn, names, fields)} />}
-        {s?.trouble && <InfoTile text={W.trouble[s.trouble]} doubt />}
-        <ActionRow
-          actions={[
-            {
-              key: "pick",
-              label: W.pick,
-              aria: W.pickAria,
-              onClick: () => void choose(hand, user),
-            },
-          ]}
-        />
+        {to && (
+          <FactRow
+            label={W.upTo}
+            facts={[
+              {
+                key: "to",
+                label: W.upTo,
+                shown: F.dayShort(when(to).date) + " · " + time(to),
+                doubt: !!mute,
+              },
+            ]}
+          />
+        )}
+        {mute && <InfoTile {...W.mute[mute]} doubt />}
+        {mute === "gadgetbridge" && (
+          <FactRow
+            label={W.switches}
+            facts={W.switch.map(([label, shown]) => ({
+              key: shown!,
+              label: label!,
+              shown: shown!,
+            }))}
+          />
+        )}
+        {last && (
+          <FactRow
+            label={W.last}
+            facts={tilesOf(last, to && when(to).date, names, fields)}
+          />
+        )}
+        <PickFile hand={hand} user={user} trouble={s?.trouble ?? null} />
       </Group>
     </ThingBox>
   );
 }
 
+/** Older than this, what the server has is late: Gadgetbridge writes its file every hour or three. */
+export const LATE_MS = 4 * 3_600_000;
+/** Who did not answer, said only while what the server has is late. */
+export const muteNow = ({ mute, to }: Pick<Shown, "mute" | "to">, now: number) =>
+  now - (to ?? 0) > LATE_MS ? mute : null;
+
 /**
  * The day's facts: a label and its value, two lines a tile (VIS-111). The day itself is said only
- * where it is not the reading's own, which the head says (PRD-29). A thing's tile opens its row in
+ * where it is not the last one saved, which the tile above says (PRD-29). A thing's tile opens its row in
  * Oggi, on this day (BD-44).
  */
 export function tilesOf(
   { day, steps, night, vital }: LastDay,
-  readOn: string | null,
+  savedOn: string | null,
   names: BandBoxProps["names"],
   fields: BandBoxProps["fields"],
 ): Fact[] {
@@ -90,7 +117,7 @@ export function tilesOf(
     ...(type ? { href: inDay(day, type) } : {}),
   });
   return [
-    ...(day === readOn ? [] : [tile("day", W.day, F.DayShort(day))]),
+    ...(day === savedOn ? [] : [tile("day", W.day, F.DayShort(day))]),
     ...(steps ? [tile("steps", names.steps, F.n(steps.n, 0), "steps")] : []),
     ...(night
       ? [tile("night", names.sleep, F.hm((+night.to - +night.from) / 60_000), "sleep")]

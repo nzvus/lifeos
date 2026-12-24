@@ -10,7 +10,7 @@
  * The declarations are `entry-types.ts`, `object-types.ts` and `signal-types.ts`, gathered in
  * `types.ts`; `Kind`, `CatalogType` and `Signal` are views read from them until their callers move.
  */
-import { z } from "zod";
+import * as z from "zod";
 import { catalogObject } from "./catalog-type";
 import { CLASSES, FAMILIES, kindObject } from "./kind";
 

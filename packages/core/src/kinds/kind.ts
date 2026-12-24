@@ -8,7 +8,7 @@
  * when it has them, its **subcategories**: either fixed (a weigh-in is
  * "weight") or read from a field (a meal's role).
  */
-import { z } from "zod";
+import * as z from "zod";
 
 export const FAMILIES = [
   "food",

@@ -1,0 +1,2639 @@
+{
+  "renames": [
+    {
+      "cibo": "Gnocchi di patate",
+      "marca": "Nonna Mia",
+      "to": "Nonna Mia gnocchi",
+      "why": "W-201, the user 14 Dec: «impedisci di mettere nomi e lettere ma solo numeri […] usiamo due marche diverse»"
+    },
+    {
+      "cibo": "Sale",
+      "marca": "marca non indicata",
+      "to": "Sale fino",
+      "why": "W-201, the user 14 Dec: «impedisci di mettere nomi e lettere ma solo numeri […] usiamo due marche diverse»"
+    }
+  ],
+  "packWords": [
+    {
+      "cibo": "Gnocchi di patate",
+      "marca": "Nonna Mia",
+      "pack": "gnocchi",
+      "why": "W-201, the user 14 Dec: «impedisci di mettere nomi e lettere ma solo numeri […] usiamo due marche diverse»"
+    },
+    {
+      "cibo": "Gnocchi di patate",
+      "marca": "Nonna Mia",
+      "pack": "gnocchetti",
+      "to": "Nonna Mia gnocchetti",
+      "why": "W-201, the user 14 Dec: «impedisci di mettere nomi e lettere ma solo numeri […] usiamo due marche diverse»"
+    },
+    {
+      "cibo": "Sale",
+      "marca": "marca non indicata",
+      "pack": "fino",
+      "why": "W-201, the user 14 Dec: «impedisci di mettere nomi e lettere ma solo numeri […] usiamo due marche diverse»"
+    },
+    {
+      "cibo": "Sale",
+      "marca": "marca non indicata",
+      "pack": "grosso",
+      "to": "Sale grosso",
+      "why": "W-201, the user 14 Dec: «impedisci di mettere nomi e lettere ma solo numeri […] usiamo due marche diverse»"
+    }
+  ],
+  "label": [
+    {
+      "cibo": "Uova",
+      "values": {
+        "kcal": "128",
+        "fat": "8.7",
+        "saturatedFat": "4",
+        "carbs": "0.5",
+        "sugars": "0.5",
+        "fibre": "0",
+        "protein": "12",
+        "salt": "0.34"
+      },
+      "source": "label Naturelle «6 uova fresche grandi», per 100 g without shell (≈ 2 eggs), photo 29 Nov (W-29); carbs and sugars «<0,5 g» stored as 0,5; fibre not on it"
+    },
+    {
+      "cibo": "Noci",
+      "marca": "Alesto",
+      "values": {
+        "kcal": "712",
+        "fat": "69.1",
+        "saturatedFat": "6.8",
+        "carbs": "3.7",
+        "sugars": "3",
+        "fibre": "6.8",
+        "protein": "15.5",
+        "salt": "0.02"
+      },
+      "source": "Open Food Facts 20005733 «Cerneaux de Noix», Alesto 200 g, read 24 Dec 2026"
+    },
+    {
+      "cibo": "Salsa di soia",
+      "marca": "Lidl",
+      "values": {
+        "kcal": "70",
+        "protein": "8",
+        "carbs": "6.5",
+        "sugars": "1.5",
+        "fat": "0",
+        "saturatedFat": "0",
+        "salt": "14.1"
+      },
+      "source": "label Lidl soy sauce, photo 12 Dec (W-176)"
+    }
+  ],
+  "correct": [
+    {
+      "cibo": "Amido di riso",
+      "field": "vitA",
+      "num": "0",
+      "was": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»",
+      "source": "estimate: nearest generic, USDA SR Legacy 169698 «Cornstarch»",
+      "before": "0"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "vitC",
+      "num": "0",
+      "was": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»",
+      "source": "estimate: nearest generic, USDA SR Legacy 169698 «Cornstarch»",
+      "before": "0"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "vitD",
+      "num": "0",
+      "was": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»",
+      "source": "estimate: nearest generic, USDA SR Legacy 169698 «Cornstarch»",
+      "before": "0"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "b12",
+      "num": "0",
+      "was": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»",
+      "source": "estimate: nearest generic, USDA SR Legacy 169698 «Cornstarch»",
+      "before": "0"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "folate",
+      "num": "0",
+      "was": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»",
+      "source": "estimate: nearest generic, USDA SR Legacy 169698 «Cornstarch»",
+      "before": "4"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "ca",
+      "num": "2",
+      "was": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»",
+      "source": "estimate: nearest generic, USDA SR Legacy 169698 «Cornstarch»",
+      "before": "10"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "fe",
+      "num": "0.47",
+      "was": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»",
+      "source": "estimate: nearest generic, USDA SR Legacy 169698 «Cornstarch»",
+      "before": "0.35"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "mg",
+      "num": "3",
+      "was": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»",
+      "source": "estimate: nearest generic, USDA SR Legacy 169698 «Cornstarch»",
+      "before": "35"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "k",
+      "num": "3",
+      "was": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»",
+      "source": "estimate: nearest generic, USDA SR Legacy 169698 «Cornstarch»",
+      "before": "76"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "se",
+      "num": "2.8",
+      "was": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»",
+      "source": "estimate: nearest generic, USDA SR Legacy 169698 «Cornstarch»",
+      "before": "15.1"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "fibre",
+      "num": "0",
+      "was": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»",
+      "source": "CIQUAL 96781 «Rice starch» (ANSES-CIQUAL 2020)",
+      "before": "2.4"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "vitE",
+      "num": "0",
+      "was": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»",
+      "source": "estimate: nearest generic, USDA SR Legacy 169698 «Cornstarch»",
+      "before": "0.11"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "vitK",
+      "num": "0",
+      "was": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»",
+      "source": "estimate: nearest generic, USDA SR Legacy 169698 «Cornstarch»",
+      "before": "0"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "choline",
+      "num": "0.4",
+      "was": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»",
+      "source": "estimate: nearest generic, USDA SR Legacy 169698 «Cornstarch»",
+      "before": "5.8"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "zn",
+      "num": "0.06",
+      "was": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»",
+      "source": "estimate: nearest generic, USDA SR Legacy 169698 «Cornstarch»",
+      "before": "0.8"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "fat_mufa",
+      "num": null,
+      "was": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched» · scaled to his fat ×0.493",
+      "source": "W-201: not known, rice starch holds no fat",
+      "before": "0.22"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "fat_pufa6",
+      "num": null,
+      "was": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched» · scaled to his fat ×0.493",
+      "source": "W-201: not known, rice starch holds no fat",
+      "before": "0.15"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "fat_n3",
+      "num": null,
+      "was": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched» · scaled to his fat ×0.493",
+      "source": "W-201: not known, rice starch holds no fat",
+      "before": "0.03"
+    },
+    {
+      "cibo": "Muffins",
+      "field": "vitC",
+      "num": "0.6",
+      "was": "estimate: nearest generic, USDA SR Legacy 172765 «Muffins, blueberry, commercially prepared (Includes mini-muffins)»",
+      "source": "CIQUAL 23950 «Muffin, with blueberry or chocolate» (ANSES-CIQUAL 2020)",
+      "before": "0.9"
+    },
+    {
+      "cibo": "Muffins",
+      "field": "b12",
+      "num": "0.46",
+      "was": "estimate: nearest generic, USDA SR Legacy 172765 «Muffins, blueberry, commercially prepared (Includes mini-muffins)»",
+      "source": "CIQUAL 23950 «Muffin, with blueberry or chocolate» (ANSES-CIQUAL 2020)",
+      "before": "0.16"
+    },
+    {
+      "cibo": "Muffins",
+      "field": "mg",
+      "num": "18.7",
+      "was": "estimate: nearest generic, USDA SR Legacy 172765 «Muffins, blueberry, commercially prepared (Includes mini-muffins)»",
+      "source": "CIQUAL 23950 «Muffin, with blueberry or chocolate» (ANSES-CIQUAL 2020)",
+      "before": "10"
+    },
+    {
+      "cibo": "Muffins",
+      "field": "k",
+      "num": "100",
+      "was": "estimate: nearest generic, USDA SR Legacy 172765 «Muffins, blueberry, commercially prepared (Includes mini-muffins)»",
+      "source": "CIQUAL 23950 «Muffin, with blueberry or chocolate» (ANSES-CIQUAL 2020)",
+      "before": "121"
+    },
+    {
+      "cibo": "Muffins",
+      "field": "se",
+      "num": "3.2",
+      "was": "estimate: nearest generic, USDA SR Legacy 172765 «Muffins, blueberry, commercially prepared (Includes mini-muffins)»",
+      "source": "CIQUAL 23950 «Muffin, with blueberry or chocolate» (ANSES-CIQUAL 2020)",
+      "before": "8.2"
+    },
+    {
+      "cibo": "Muffins",
+      "field": "fibre",
+      "num": "1.55",
+      "was": "estimate: nearest generic, USDA SR Legacy 172765 «Muffins, blueberry, commercially prepared (Includes mini-muffins)»",
+      "source": "CIQUAL 23950 «Muffin, with blueberry or chocolate» (ANSES-CIQUAL 2020)",
+      "before": "1.1"
+    },
+    {
+      "cibo": "Muffins",
+      "field": "fat_mufa",
+      "num": "9.634",
+      "was": "estimate: nearest generic, USDA SR Legacy 172765 «Muffins, blueberry, commercially prepared (Includes mini-muffins)» · scaled to his fat ×1.574",
+      "source": "CIQUAL 23950 «Muffin, with blueberry or chocolate» (ANSES-CIQUAL 2020) · scaled to what the label's fat leaves without its saturates ×0.892",
+      "before": "7.59"
+    },
+    {
+      "cibo": "Muffins",
+      "field": "fat_pufa6",
+      "num": "2.81",
+      "was": "estimate: nearest generic, USDA SR Legacy 172765 «Muffins, blueberry, commercially prepared (Includes mini-muffins)» · scaled to his fat ×1.574",
+      "source": "CIQUAL 23950 «Muffin, with blueberry or chocolate» (ANSES-CIQUAL 2020) · scaled to what the label's fat leaves without its saturates ×0.892",
+      "before": "10.88"
+    },
+    {
+      "cibo": "Muffins",
+      "field": "fat_n3",
+      "num": "0.898",
+      "was": "estimate: nearest generic, USDA SR Legacy 172765 «Muffins, blueberry, commercially prepared (Includes mini-muffins)» · scaled to his fat ×1.574",
+      "source": "CIQUAL 23950 «Muffin, with blueberry or chocolate» (ANSES-CIQUAL 2020) · scaled to what the label's fat leaves without its saturates ×0.892",
+      "before": "1.62"
+    },
+    {
+      "cibo": "Muffins",
+      "field": "fat_trans",
+      "num": null,
+      "was": "estimate: nearest generic, USDA SR Legacy 172765 «Muffins, blueberry, commercially prepared (Includes mini-muffins)» · scaled to his fat ×1.574",
+      "source": "W-201: not known, the better row has it not",
+      "before": "0.31"
+    },
+    {
+      "cibo": "Muffins",
+      "field": "fat_sfa",
+      "num": "8.1",
+      "was": "estimate: nearest generic, USDA SR Legacy 172765 «Muffins, blueberry, commercially prepared (Includes mini-muffins)» · label saturates",
+      "source": "CIQUAL 23950 «Muffin, with blueberry or chocolate» (ANSES-CIQUAL 2020) · label saturates",
+      "before": "8.1"
+    },
+    {
+      "cibo": "Panettone with cream and chocolate",
+      "field": "fat_mufa",
+      "num": "2.277",
+      "was": "estimate: nearest generic, USDA SR Legacy 172704 «Cake, pound, commercially prepared, butter (includes fresh and frozen)» · scaled to his fat ×1.325",
+      "source": "USDA SR Legacy 172704 «Cake, pound, commercially prepared, butter (includes fresh and frozen)» · scaled to what the label's fat leaves without its saturates ×0.754",
+      "before": "4"
+    },
+    {
+      "cibo": "Panettone with cream and chocolate",
+      "field": "fat_pufa6",
+      "num": "2.183",
+      "was": "estimate: nearest generic, USDA SR Legacy 172704 «Cake, pound, commercially prepared, butter (includes fresh and frozen)» · scaled to his fat ×1.325",
+      "source": "USDA SR Legacy 172704 «Cake, pound, commercially prepared, butter (includes fresh and frozen)» · scaled to what the label's fat leaves without its saturates ×0.754",
+      "before": "3.84"
+    },
+    {
+      "cibo": "Panettone with cream and chocolate",
+      "field": "fat_n3",
+      "num": "0.29",
+      "was": "estimate: nearest generic, USDA SR Legacy 172704 «Cake, pound, commercially prepared, butter (includes fresh and frozen)» · scaled to his fat ×1.325",
+      "source": "USDA SR Legacy 172704 «Cake, pound, commercially prepared, butter (includes fresh and frozen)» · scaled to what the label's fat leaves without its saturates ×0.754",
+      "before": "0.51"
+    },
+    {
+      "cibo": "Panettone with cream and chocolate",
+      "field": "fat_trans",
+      "num": "0.145",
+      "was": "estimate: nearest generic, USDA SR Legacy 172704 «Cake, pound, commercially prepared, butter (includes fresh and frozen)» · scaled to his fat ×1.325",
+      "source": "USDA SR Legacy 172704 «Cake, pound, commercially prepared, butter (includes fresh and frozen)» · scaled to what the label's fat leaves without its saturates ×0.754",
+      "before": "0.25"
+    },
+    {
+      "cibo": "Panettone with cream and chocolate",
+      "field": "fat_sfa",
+      "num": "11.6",
+      "was": "estimate: nearest generic, USDA SR Legacy 172704 «Cake, pound, commercially prepared, butter (includes fresh and frozen)» · label saturates",
+      "source": "USDA SR Legacy 172704 «Cake, pound, commercially prepared, butter (includes fresh and frozen)» · label saturates",
+      "before": "11.6"
+    },
+    {
+      "cibo": "Waffle con cioccolato al latte",
+      "field": "b12",
+      "num": "0.37",
+      "was": "estimate: nearest generic, USDA SR Legacy 167524 «Waffles, chocolate chip, frozen, ready-to-heat»",
+      "source": "CIQUAL 23850 «Waffle, from bakery» (ANSES-CIQUAL 2020)",
+      "before": "1.7"
+    },
+    {
+      "cibo": "Waffle con cioccolato al latte",
+      "field": "mg",
+      "num": "18",
+      "was": "estimate: nearest generic, USDA SR Legacy 167524 «Waffles, chocolate chip, frozen, ready-to-heat»",
+      "source": "CIQUAL 23850 «Waffle, from bakery» (ANSES-CIQUAL 2020)",
+      "before": "16"
+    },
+    {
+      "cibo": "Waffle con cioccolato al latte",
+      "field": "k",
+      "num": "160",
+      "was": "estimate: nearest generic, USDA SR Legacy 167524 «Waffles, chocolate chip, frozen, ready-to-heat»",
+      "source": "CIQUAL 23850 «Waffle, from bakery» (ANSES-CIQUAL 2020)",
+      "before": "74"
+    },
+    {
+      "cibo": "Waffle con cioccolato al latte",
+      "field": "fibre",
+      "num": "1.9",
+      "was": "estimate: nearest generic, USDA SR Legacy 167524 «Waffles, chocolate chip, frozen, ready-to-heat»",
+      "source": "CIQUAL 23850 «Waffle, from bakery» (ANSES-CIQUAL 2020)",
+      "before": "1.5"
+    },
+    {
+      "cibo": "Waffle con cioccolato al latte",
+      "field": "fat_mufa",
+      "num": "9.274",
+      "was": "estimate: nearest generic, USDA SR Legacy 167524 «Waffles, chocolate chip, frozen, ready-to-heat» · scaled to his fat ×2.792",
+      "source": "CIQUAL 23850 «Waffle, from bakery» (ANSES-CIQUAL 2020) · scaled to what the label's fat leaves without its saturates ×1.727",
+      "before": "7.16"
+    },
+    {
+      "cibo": "Waffle con cioccolato al latte",
+      "field": "fat_pufa6",
+      "num": "2.867",
+      "was": "estimate: nearest generic, USDA SR Legacy 167524 «Waffles, chocolate chip, frozen, ready-to-heat» · scaled to his fat ×2.792",
+      "source": "CIQUAL 23850 «Waffle, from bakery» (ANSES-CIQUAL 2020) · scaled to what the label's fat leaves without its saturates ×1.727",
+      "before": "8.14"
+    },
+    {
+      "cibo": "Waffle con cioccolato al latte",
+      "field": "fat_n3",
+      "num": "0.708",
+      "was": "estimate: nearest generic, USDA SR Legacy 167524 «Waffles, chocolate chip, frozen, ready-to-heat» · scaled to his fat ×2.792",
+      "source": "CIQUAL 23850 «Waffle, from bakery» (ANSES-CIQUAL 2020) · scaled to what the label's fat leaves without its saturates ×1.727",
+      "before": "0.97"
+    },
+    {
+      "cibo": "Waffle con cioccolato al latte",
+      "field": "fat_trans",
+      "num": null,
+      "was": "estimate: nearest generic, USDA SR Legacy 167524 «Waffles, chocolate chip, frozen, ready-to-heat» · scaled to his fat ×2.792",
+      "source": "W-201: not known, the better row has it not",
+      "before": "0.56"
+    },
+    {
+      "cibo": "Waffle con cioccolato al latte",
+      "field": "fat_sfa",
+      "num": "13.9",
+      "was": "estimate: nearest generic, USDA SR Legacy 167524 «Waffles, chocolate chip, frozen, ready-to-heat» · label saturates",
+      "source": "CIQUAL 23850 «Waffle, from bakery» (ANSES-CIQUAL 2020) · label saturates",
+      "before": "13.9"
+    },
+    {
+      "cibo": "Torta sbrisolona",
+      "field": "vitC",
+      "num": "0",
+      "was": "estimate: nearest generic, USDA SR Legacy 174967 «Cookies, shortbread, commercially prepared, plain»",
+      "source": "CIQUAL 24049 «Biscuit shortbread, with butter» (ANSES-CIQUAL 2020)",
+      "before": "0"
+    },
+    {
+      "cibo": "Torta sbrisolona",
+      "field": "b12",
+      "num": "0",
+      "was": "estimate: nearest generic, USDA SR Legacy 174967 «Cookies, shortbread, commercially prepared, plain»",
+      "source": "CIQUAL 24049 «Biscuit shortbread, with butter» (ANSES-CIQUAL 2020)",
+      "before": "0"
+    },
+    {
+      "cibo": "Torta sbrisolona",
+      "field": "mg",
+      "num": "14",
+      "was": "estimate: nearest generic, USDA SR Legacy 174967 «Cookies, shortbread, commercially prepared, plain»",
+      "source": "CIQUAL 24049 «Biscuit shortbread, with butter» (ANSES-CIQUAL 2020)",
+      "before": "14"
+    },
+    {
+      "cibo": "Torta sbrisolona",
+      "field": "k",
+      "num": "88",
+      "was": "estimate: nearest generic, USDA SR Legacy 174967 «Cookies, shortbread, commercially prepared, plain»",
+      "source": "CIQUAL 24049 «Biscuit shortbread, with butter» (ANSES-CIQUAL 2020)",
+      "before": "88"
+    },
+    {
+      "cibo": "Torta sbrisolona",
+      "field": "fat_mufa",
+      "num": "9.948",
+      "was": "estimate: nearest generic, USDA SR Legacy 174967 «Cookies, shortbread, commercially prepared, plain» · scaled to his fat ×0.877",
+      "source": "CIQUAL 24049 «Biscuit shortbread, with butter» (ANSES-CIQUAL 2020) · scaled to what the label's fat leaves without its saturates ×1.812",
+      "before": "5.88"
+    },
+    {
+      "cibo": "Torta sbrisolona",
+      "field": "fat_pufa6",
+      "num": "2.356",
+      "was": "estimate: nearest generic, USDA SR Legacy 174967 «Cookies, shortbread, commercially prepared, plain» · scaled to his fat ×0.877",
+      "source": "CIQUAL 24049 «Biscuit shortbread, with butter» (ANSES-CIQUAL 2020) · scaled to what the label's fat leaves without its saturates ×1.812",
+      "before": "6.36"
+    },
+    {
+      "cibo": "Torta sbrisolona",
+      "field": "fat_n3",
+      "num": "0.207",
+      "was": "estimate: nearest generic, USDA SR Legacy 174967 «Cookies, shortbread, commercially prepared, plain» · scaled to his fat ×0.877",
+      "source": "CIQUAL 24049 «Biscuit shortbread, with butter» (ANSES-CIQUAL 2020) · scaled to what the label's fat leaves without its saturates ×1.812",
+      "before": "0.78"
+    },
+    {
+      "cibo": "Torta sbrisolona",
+      "field": "fat_trans",
+      "num": null,
+      "was": "estimate: nearest generic, USDA SR Legacy 174967 «Cookies, shortbread, commercially prepared, plain» · scaled to his fat ×0.877",
+      "source": "W-201: not known, the better row has it not",
+      "before": "0.63"
+    },
+    {
+      "cibo": "Torta sbrisolona",
+      "field": "fat_sfa",
+      "num": "8.5",
+      "was": "estimate: nearest generic, USDA SR Legacy 174967 «Cookies, shortbread, commercially prepared, plain» · label saturates",
+      "source": "CIQUAL 24049 «Biscuit shortbread, with butter» (ANSES-CIQUAL 2020) · label saturates",
+      "before": "8.5"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "vitC",
+      "num": "0",
+      "was": "estimate: nearest generic, USDA SR Legacy 172821 «Cookies, ladyfingers, without lemon juice and rind»",
+      "source": "CIQUAL 24430 «Biscuit (cookie), sponge fingers or Lady fingers» (ANSES-CIQUAL 2020)",
+      "before": "0"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "b12",
+      "num": "0.36",
+      "was": "estimate: nearest generic, USDA SR Legacy 172821 «Cookies, ladyfingers, without lemon juice and rind»",
+      "source": "CIQUAL 24430 «Biscuit (cookie), sponge fingers or Lady fingers» (ANSES-CIQUAL 2020)",
+      "before": "0.75"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "mg",
+      "num": "14.3",
+      "was": "estimate: nearest generic, USDA SR Legacy 172821 «Cookies, ladyfingers, without lemon juice and rind»",
+      "source": "CIQUAL 24430 «Biscuit (cookie), sponge fingers or Lady fingers» (ANSES-CIQUAL 2020)",
+      "before": "12"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "k",
+      "num": "109",
+      "was": "estimate: nearest generic, USDA SR Legacy 172821 «Cookies, ladyfingers, without lemon juice and rind»",
+      "source": "CIQUAL 24430 «Biscuit (cookie), sponge fingers or Lady fingers» (ANSES-CIQUAL 2020)",
+      "before": "113"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "fibre",
+      "num": "1.37",
+      "was": "estimate: nearest generic, USDA SR Legacy 172821 «Cookies, ladyfingers, without lemon juice and rind»",
+      "source": "CIQUAL 24430 «Biscuit (cookie), sponge fingers or Lady fingers» (ANSES-CIQUAL 2020)",
+      "before": "1"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "zn",
+      "num": null,
+      "was": "estimate: nearest generic, USDA SR Legacy 172821 «Cookies, ladyfingers, without lemon juice and rind»",
+      "source": "W-201: not known, CIQUAL 24430 «Biscuit (cookie), sponge fingers or Lady fingers» (ANSES-CIQUAL 2020) says under 1",
+      "before": "1.14"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "fat_mufa",
+      "num": "1.197",
+      "was": "estimate: nearest generic, USDA SR Legacy 172821 «Cookies, ladyfingers, without lemon juice and rind» · scaled to his fat ×0.418",
+      "source": "CIQUAL 24430 «Biscuit (cookie), sponge fingers or Lady fingers» (ANSES-CIQUAL 2020) · scaled to what the label's fat leaves without its saturates ×0.973",
+      "before": "1.56"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "fat_pufa6",
+      "num": "0.671",
+      "was": "estimate: nearest generic, USDA SR Legacy 172821 «Cookies, ladyfingers, without lemon juice and rind» · scaled to his fat ×0.418",
+      "source": "CIQUAL 24430 «Biscuit (cookie), sponge fingers or Lady fingers» (ANSES-CIQUAL 2020) · scaled to what the label's fat leaves without its saturates ×0.973",
+      "before": "0.5"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "fat_n3",
+      "num": "0.057",
+      "was": "estimate: nearest generic, USDA SR Legacy 172821 «Cookies, ladyfingers, without lemon juice and rind» · scaled to his fat ×0.418",
+      "source": "CIQUAL 24430 «Biscuit (cookie), sponge fingers or Lady fingers» (ANSES-CIQUAL 2020) · scaled to what the label's fat leaves without its saturates ×0.973",
+      "before": "0.03"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "fat_sfa",
+      "num": "1.1",
+      "was": "estimate: nearest generic, USDA SR Legacy 172821 «Cookies, ladyfingers, without lemon juice and rind» · label saturates",
+      "source": "CIQUAL 24430 «Biscuit (cookie), sponge fingers or Lady fingers» (ANSES-CIQUAL 2020) · label saturates",
+      "before": "1.1"
+    },
+    {
+      "cibo": "Pane grattugiato",
+      "field": "b12",
+      "num": "0",
+      "was": "USDA SR Legacy 174928 «Bread, crumbs, dry, grated, plain»",
+      "source": "CIQUAL 7500 «Breadcrumbs» (ANSES-CIQUAL 2020)",
+      "before": "0.35"
+    },
+    {
+      "cibo": "Pane grattugiato",
+      "field": "k",
+      "num": "270",
+      "was": "USDA SR Legacy 174928 «Bread, crumbs, dry, grated, plain»",
+      "source": "CIQUAL 7500 «Breadcrumbs» (ANSES-CIQUAL 2020)",
+      "before": "196"
+    },
+    {
+      "cibo": "Pane grattugiato",
+      "field": "mg",
+      "num": "55.5",
+      "was": "USDA SR Legacy 174928 «Bread, crumbs, dry, grated, plain»",
+      "source": "CIQUAL 7500 «Breadcrumbs» (ANSES-CIQUAL 2020)",
+      "before": "43"
+    },
+    {
+      "cibo": "Pane grattugiato",
+      "field": "fat_mufa",
+      "num": "1.406",
+      "was": "USDA SR Legacy 174928 «Bread, crumbs, dry, grated, plain» · scaled to his fat ×1",
+      "source": "CIQUAL 7500 «Breadcrumbs» (ANSES-CIQUAL 2020) · scaled to what the label's fat leaves without its saturates ×1.449",
+      "before": "1.023"
+    },
+    {
+      "cibo": "Pane grattugiato",
+      "field": "fat_pufa6",
+      "num": "0.855",
+      "was": "USDA SR Legacy 174928 «Bread, crumbs, dry, grated, plain» · scaled to his fat ×1",
+      "source": "CIQUAL 7500 «Breadcrumbs» (ANSES-CIQUAL 2020) · scaled to what the label's fat leaves without its saturates ×1.449",
+      "before": "1.874"
+    },
+    {
+      "cibo": "Pane grattugiato",
+      "field": "fat_n3",
+      "num": "0.043",
+      "was": "USDA SR Legacy 174928 «Bread, crumbs, dry, grated, plain» · scaled to his fat ×1",
+      "source": "CIQUAL 7500 «Breadcrumbs» (ANSES-CIQUAL 2020) · scaled to what the label's fat leaves without its saturates ×1.449",
+      "before": "0.186"
+    },
+    {
+      "cibo": "Pane grattugiato",
+      "field": "fat_sfa",
+      "num": "1.2",
+      "was": "USDA SR Legacy 174928 «Bread, crumbs, dry, grated, plain» · label saturates",
+      "source": "CIQUAL 7500 «Breadcrumbs» (ANSES-CIQUAL 2020) · label saturates",
+      "before": "1.2"
+    },
+    {
+      "cibo": "Pesto alla genovese",
+      "field": "ca",
+      "num": "150",
+      "was": "USDA SR Legacy 171579 «Sauce, pesto, ready-to-serve, refrigerated»",
+      "source": "CIQUAL 11179 «Sauce, pesto, prepacked» (ANSES-CIQUAL 2020)",
+      "before": "306"
+    },
+    {
+      "cibo": "Pesto alla genovese",
+      "field": "fe",
+      "num": "0.59",
+      "was": "USDA SR Legacy 171579 «Sauce, pesto, ready-to-serve, refrigerated»",
+      "source": "CIQUAL 11179 «Sauce, pesto, prepacked» (ANSES-CIQUAL 2020)",
+      "before": "0.57"
+    },
+    {
+      "cibo": "Pesto alla genovese",
+      "field": "mg",
+      "num": "36",
+      "was": "USDA SR Legacy 171579 «Sauce, pesto, ready-to-serve, refrigerated»",
+      "source": "CIQUAL 11179 «Sauce, pesto, prepacked» (ANSES-CIQUAL 2020)",
+      "before": "47"
+    },
+    {
+      "cibo": "Pesto alla genovese",
+      "field": "k",
+      "num": "200",
+      "was": "USDA SR Legacy 171579 «Sauce, pesto, ready-to-serve, refrigerated»",
+      "source": "CIQUAL 11179 «Sauce, pesto, prepacked» (ANSES-CIQUAL 2020)",
+      "before": "560"
+    },
+    {
+      "cibo": "Pesto alla genovese",
+      "field": "vitE",
+      "num": "17.9",
+      "was": "USDA SR Legacy 171579 «Sauce, pesto, ready-to-serve, refrigerated»",
+      "source": "CIQUAL 11179 «Sauce, pesto, prepacked» (ANSES-CIQUAL 2020)",
+      "before": "7.27"
+    },
+    {
+      "cibo": "Pesto alla genovese",
+      "field": "vitK",
+      "num": "127",
+      "was": "USDA SR Legacy 171579 «Sauce, pesto, ready-to-serve, refrigerated»",
+      "source": "CIQUAL 11179 «Sauce, pesto, prepacked» (ANSES-CIQUAL 2020)",
+      "before": "151.1"
+    },
+    {
+      "cibo": "Pesto alla genovese",
+      "field": "zn",
+      "num": "0.66",
+      "was": "USDA SR Legacy 171579 «Sauce, pesto, ready-to-serve, refrigerated»",
+      "source": "CIQUAL 11179 «Sauce, pesto, prepacked» (ANSES-CIQUAL 2020)",
+      "before": "1.33"
+    },
+    {
+      "cibo": "Pesto alla genovese",
+      "field": "fat_mufa",
+      "num": "27.63",
+      "was": "USDA SR Legacy 171579 «Sauce, pesto, ready-to-serve, refrigerated» · scaled to his fat ×1.5",
+      "source": "CIQUAL 11179 «Sauce, pesto, prepacked» (ANSES-CIQUAL 2020) · scaled to what the label's fat leaves without its saturates ×1.561",
+      "before": "33.232"
+    },
+    {
+      "cibo": "Pesto alla genovese",
+      "field": "fat_pufa6",
+      "num": "18.108",
+      "was": "USDA SR Legacy 171579 «Sauce, pesto, ready-to-serve, refrigerated» · scaled to his fat ×1.5",
+      "source": "CIQUAL 11179 «Sauce, pesto, prepacked» (ANSES-CIQUAL 2020) · scaled to what the label's fat leaves without its saturates ×1.561",
+      "before": "7.174"
+    },
+    {
+      "cibo": "Pesto alla genovese",
+      "field": "fat_n3",
+      "num": "0.094",
+      "was": "USDA SR Legacy 171579 «Sauce, pesto, ready-to-serve, refrigerated» · scaled to his fat ×1.5",
+      "source": "CIQUAL 11179 «Sauce, pesto, prepacked» (ANSES-CIQUAL 2020) · scaled to what the label's fat leaves without its saturates ×1.561",
+      "before": "1.911"
+    },
+    {
+      "cibo": "Pesto alla genovese",
+      "field": "fat_trans",
+      "num": null,
+      "was": "USDA SR Legacy 171579 «Sauce, pesto, ready-to-serve, refrigerated» · scaled to his fat ×1.5",
+      "source": "W-201: not known, the better row has it not",
+      "before": "0.6"
+    },
+    {
+      "cibo": "Pesto alla genovese",
+      "field": "fat_sfa",
+      "num": "8",
+      "was": "USDA SR Legacy 171579 «Sauce, pesto, ready-to-serve, refrigerated» · label saturates",
+      "source": "CIQUAL 11179 «Sauce, pesto, prepacked» (ANSES-CIQUAL 2020) · label saturates",
+      "before": "8"
+    },
+    {
+      "cibo": "Pesto alla genovese",
+      "field": "vitC",
+      "num": null,
+      "was": "USDA SR Legacy 171579 «Sauce, pesto, ready-to-serve, refrigerated»",
+      "source": "W-201: not known, 0 in the US row and 92.6 (an additive) in CIQUAL 11179",
+      "before": "0"
+    },
+    {
+      "cibo": "Proteine del siero (whey)",
+      "field": "vitA",
+      "num": "0",
+      "was": "USDA SR Legacy 173177 «Beverages, Whey protein powder isolate»",
+      "source": "USDA SR Legacy 173180 «Beverages, Protein powder whey based»",
+      "before": "872"
+    },
+    {
+      "cibo": "Proteine del siero (whey)",
+      "field": "vitC",
+      "num": "0",
+      "was": "USDA SR Legacy 173177 «Beverages, Whey protein powder isolate»",
+      "source": "USDA SR Legacy 173180 «Beverages, Protein powder whey based»",
+      "before": "34.9"
+    },
+    {
+      "cibo": "Proteine del siero (whey)",
+      "field": "b12",
+      "num": "2.45",
+      "was": "USDA SR Legacy 173177 «Beverages, Whey protein powder isolate»",
+      "source": "USDA SR Legacy 173180 «Beverages, Protein powder whey based»",
+      "before": "3.49"
+    },
+    {
+      "cibo": "Proteine del siero (whey)",
+      "field": "mg",
+      "num": "195",
+      "was": "USDA SR Legacy 173177 «Beverages, Whey protein powder isolate»",
+      "source": "USDA SR Legacy 173180 «Beverages, Protein powder whey based»",
+      "before": "233"
+    },
+    {
+      "cibo": "Proteine del siero (whey)",
+      "field": "k",
+      "num": "500",
+      "was": "USDA SR Legacy 173177 «Beverages, Whey protein powder isolate»",
+      "source": "USDA SR Legacy 173180 «Beverages, Protein powder whey based»",
+      "before": "872"
+    },
+    {
+      "cibo": "Proteine del siero (whey)",
+      "field": "vitE",
+      "num": "0",
+      "was": "USDA SR Legacy 173177 «Beverages, Whey protein powder isolate»",
+      "source": "USDA SR Legacy 173180 «Beverages, Protein powder whey based»",
+      "before": "7.85"
+    },
+    {
+      "cibo": "Proteine del siero (whey)",
+      "field": "vitK",
+      "num": "0",
+      "was": "USDA SR Legacy 173177 «Beverages, Whey protein powder isolate»",
+      "source": "USDA SR Legacy 173180 «Beverages, Protein powder whey based»",
+      "before": "46.5"
+    },
+    {
+      "cibo": "Proteine del siero (whey)",
+      "field": "choline",
+      "num": "224",
+      "was": "USDA SR Legacy 173177 «Beverages, Whey protein powder isolate»",
+      "source": "USDA SR Legacy 173180 «Beverages, Protein powder whey based»",
+      "before": "225"
+    },
+    {
+      "cibo": "Proteine del siero (whey)",
+      "field": "zn",
+      "num": "6.18",
+      "was": "USDA SR Legacy 173177 «Beverages, Whey protein powder isolate»",
+      "source": "USDA SR Legacy 173180 «Beverages, Protein powder whey based»",
+      "before": "8.72"
+    },
+    {
+      "cibo": "Proteine del siero (whey)",
+      "field": "fat_mufa",
+      "num": "0.325",
+      "was": "USDA SR Legacy 173177 «Beverages, Whey protein powder isolate» · scaled to his fat ×3.017",
+      "source": "USDA SR Legacy 173180 «Beverages, Protein powder whey based» · scaled to what the label's fat leaves without its saturates ×2.054",
+      "before": "0.45"
+    },
+    {
+      "cibo": "Proteine del siero (whey)",
+      "field": "fat_pufa6",
+      "num": "0.542",
+      "was": "USDA SR Legacy 173177 «Beverages, Whey protein powder isolate» · scaled to his fat ×3.017",
+      "source": "USDA SR Legacy 173180 «Beverages, Protein powder whey based» · scaled to what the label's fat leaves without its saturates ×2.054",
+      "before": "0.054"
+    },
+    {
+      "cibo": "Proteine del siero (whey)",
+      "field": "fat_n3",
+      "num": "0.07",
+      "was": "USDA SR Legacy 173177 «Beverages, Whey protein powder isolate» · scaled to his fat ×3.017",
+      "source": "USDA SR Legacy 173180 «Beverages, Protein powder whey based» · scaled to what the label's fat leaves without its saturates ×2.054",
+      "before": "0.009"
+    },
+    {
+      "cibo": "Proteine del siero (whey)",
+      "field": "fat_trans",
+      "num": "0",
+      "was": "USDA SR Legacy 173177 «Beverages, Whey protein powder isolate» · scaled to his fat ×3.017",
+      "source": "USDA SR Legacy 173180 «Beverages, Protein powder whey based» · scaled to what the label's fat leaves without its saturates ×2.054",
+      "before": "0"
+    },
+    {
+      "cibo": "Proteine del siero (whey)",
+      "field": "fat_sfa",
+      "num": "1.9",
+      "was": "USDA SR Legacy 173177 «Beverages, Whey protein powder isolate» · label saturates",
+      "source": "USDA SR Legacy 173180 «Beverages, Protein powder whey based» · label saturates",
+      "before": "1.9"
+    },
+    {
+      "cibo": "Parmigiano Reggiano grattugiato",
+      "field": "vitC",
+      "num": "0",
+      "was": "USDA SR Legacy 171247 «Cheese, parmesan, grated»",
+      "source": "CREA 166000 «Parmigiano Reggiano DOP»",
+      "before": "0"
+    },
+    {
+      "cibo": "Parmigiano Reggiano grattugiato",
+      "field": "b12",
+      "num": "1.7",
+      "was": "USDA SR Legacy 171247 «Cheese, parmesan, grated»",
+      "source": "CREA 166000 «Parmigiano Reggiano DOP»",
+      "before": "1.4"
+    },
+    {
+      "cibo": "Parmigiano Reggiano grattugiato",
+      "field": "folate",
+      "num": "56",
+      "was": "USDA SR Legacy 171247 «Cheese, parmesan, grated»",
+      "source": "CREA 166000 «Parmigiano Reggiano DOP»",
+      "before": "6"
+    },
+    {
+      "cibo": "Parmigiano Reggiano grattugiato",
+      "field": "ca",
+      "num": "1159",
+      "was": "USDA SR Legacy 171247 «Cheese, parmesan, grated»",
+      "source": "CREA 166000 «Parmigiano Reggiano DOP»",
+      "before": "853"
+    },
+    {
+      "cibo": "Parmigiano Reggiano grattugiato",
+      "field": "fe",
+      "num": "0.2",
+      "was": "USDA SR Legacy 171247 «Cheese, parmesan, grated»",
+      "source": "CREA 166000 «Parmigiano Reggiano DOP»",
+      "before": "0.49"
+    },
+    {
+      "cibo": "Parmigiano Reggiano grattugiato",
+      "field": "mg",
+      "num": "43",
+      "was": "USDA SR Legacy 171247 «Cheese, parmesan, grated»",
+      "source": "CREA 166000 «Parmigiano Reggiano DOP»",
+      "before": "34"
+    },
+    {
+      "cibo": "Parmigiano Reggiano grattugiato",
+      "field": "k",
+      "num": "102",
+      "was": "USDA SR Legacy 171247 «Cheese, parmesan, grated»",
+      "source": "CREA 166000 «Parmigiano Reggiano DOP»",
+      "before": "180"
+    },
+    {
+      "cibo": "Parmigiano Reggiano grattugiato",
+      "field": "se",
+      "num": "12",
+      "was": "CIQUAL 12120 «Parmesan cheese, from cow's milk» (ANSES-CIQUAL 2020)",
+      "source": "CREA 166000 «Parmigiano Reggiano DOP»",
+      "before": "20"
+    },
+    {
+      "cibo": "Parmigiano Reggiano grattugiato",
+      "field": "vitE",
+      "num": "0.55",
+      "was": "USDA SR Legacy 171247 «Cheese, parmesan, grated»",
+      "source": "CREA 166000 «Parmigiano Reggiano DOP»",
+      "before": "0.53"
+    },
+    {
+      "cibo": "Parmigiano Reggiano grattugiato",
+      "field": "zn",
+      "num": "4",
+      "was": "USDA SR Legacy 171247 «Cheese, parmesan, grated»",
+      "source": "CREA 166000 «Parmigiano Reggiano DOP»",
+      "before": "4.2"
+    },
+    {
+      "cibo": "Formaggio Grattugiato Italiano",
+      "field": "vitC",
+      "num": "0",
+      "was": "USDA SR Legacy 171247 «Cheese, parmesan, grated»",
+      "source": "CREA 162410 «Grana Padano, DOP»",
+      "before": "0"
+    },
+    {
+      "cibo": "Formaggio Grattugiato Italiano",
+      "field": "vitD",
+      "num": "0.5",
+      "was": "USDA SR Legacy 171247 «Cheese, parmesan, grated»",
+      "source": "CREA 162410 «Grana Padano, DOP»",
+      "before": "0.5"
+    },
+    {
+      "cibo": "Formaggio Grattugiato Italiano",
+      "field": "b12",
+      "num": "3",
+      "was": "USDA SR Legacy 171247 «Cheese, parmesan, grated»",
+      "source": "CREA 162410 «Grana Padano, DOP»",
+      "before": "1.4"
+    },
+    {
+      "cibo": "Formaggio Grattugiato Italiano",
+      "field": "folate",
+      "num": "55",
+      "was": "USDA SR Legacy 171247 «Cheese, parmesan, grated»",
+      "source": "CREA 162410 «Grana Padano, DOP»",
+      "before": "6"
+    },
+    {
+      "cibo": "Formaggio Grattugiato Italiano",
+      "field": "ca",
+      "num": "1165",
+      "was": "USDA SR Legacy 171247 «Cheese, parmesan, grated»",
+      "source": "CREA 162410 «Grana Padano, DOP»",
+      "before": "853"
+    },
+    {
+      "cibo": "Formaggio Grattugiato Italiano",
+      "field": "fe",
+      "num": "0.1",
+      "was": "USDA SR Legacy 171247 «Cheese, parmesan, grated»",
+      "source": "CREA 162410 «Grana Padano, DOP»",
+      "before": "0.49"
+    },
+    {
+      "cibo": "Formaggio Grattugiato Italiano",
+      "field": "mg",
+      "num": "63",
+      "was": "USDA SR Legacy 171247 «Cheese, parmesan, grated»",
+      "source": "CREA 162410 «Grana Padano, DOP»",
+      "before": "34"
+    },
+    {
+      "cibo": "Formaggio Grattugiato Italiano",
+      "field": "k",
+      "num": "120",
+      "was": "USDA SR Legacy 171247 «Cheese, parmesan, grated»",
+      "source": "CREA 162410 «Grana Padano, DOP»",
+      "before": "180"
+    },
+    {
+      "cibo": "Formaggio Grattugiato Italiano",
+      "field": "se",
+      "num": "12",
+      "was": "USDA SR Legacy 171247 «Cheese, parmesan, grated»",
+      "source": "CREA 162410 «Grana Padano, DOP»",
+      "before": "34.4"
+    },
+    {
+      "cibo": "Formaggio Grattugiato Italiano",
+      "field": "vitE",
+      "num": "0.21",
+      "was": "USDA SR Legacy 171247 «Cheese, parmesan, grated»",
+      "source": "CREA 162410 «Grana Padano, DOP»",
+      "before": "0.53"
+    },
+    {
+      "cibo": "Formaggio Grattugiato Italiano",
+      "field": "zn",
+      "num": "11",
+      "was": "USDA SR Legacy 171247 «Cheese, parmesan, grated»",
+      "source": "CREA 162410 «Grana Padano, DOP»",
+      "before": "4.2"
+    },
+    {
+      "cibo": "Filone rustico (Certossa)",
+      "field": "vitA",
+      "num": "0",
+      "was": "USDA SR Legacy 174913 «Bread, Italian»",
+      "source": "USDA SR Legacy 168013 «Bread, multi-grain (includes whole-grain)»",
+      "before": "0"
+    },
+    {
+      "cibo": "Filone rustico (Certossa)",
+      "field": "vitC",
+      "num": "0.1",
+      "was": "USDA SR Legacy 174913 «Bread, Italian»",
+      "source": "USDA SR Legacy 168013 «Bread, multi-grain (includes whole-grain)»",
+      "before": "0"
+    },
+    {
+      "cibo": "Filone rustico (Certossa)",
+      "field": "vitD",
+      "num": "0",
+      "was": "USDA SR Legacy 174913 «Bread, Italian»",
+      "source": "USDA SR Legacy 168013 «Bread, multi-grain (includes whole-grain)»",
+      "before": "0"
+    },
+    {
+      "cibo": "Filone rustico (Certossa)",
+      "field": "b12",
+      "num": "0",
+      "was": "USDA SR Legacy 174913 «Bread, Italian»",
+      "source": "USDA SR Legacy 168013 «Bread, multi-grain (includes whole-grain)»",
+      "before": "0"
+    },
+    {
+      "cibo": "Filone rustico (Certossa)",
+      "field": "folate",
+      "num": "75",
+      "was": "USDA SR Legacy 174913 «Bread, Italian»: folate, food 102 µg (without its 18 µg of added folic acid; Italian flour is not enriched, §322)",
+      "source": "USDA SR Legacy 168013 «Bread, multi-grain (includes whole-grain)»",
+      "before": "102"
+    },
+    {
+      "cibo": "Filone rustico (Certossa)",
+      "field": "mg",
+      "num": "78",
+      "was": "USDA SR Legacy 174913 «Bread, Italian»",
+      "source": "USDA SR Legacy 168013 «Bread, multi-grain (includes whole-grain)»",
+      "before": "26"
+    },
+    {
+      "cibo": "Filone rustico (Certossa)",
+      "field": "k",
+      "num": "230",
+      "was": "USDA SR Legacy 174913 «Bread, Italian»",
+      "source": "USDA SR Legacy 168013 «Bread, multi-grain (includes whole-grain)»",
+      "before": "124"
+    },
+    {
+      "cibo": "Filone rustico (Certossa)",
+      "field": "se",
+      "num": "32.9",
+      "was": "USDA SR Legacy 174913 «Bread, Italian»",
+      "source": "USDA SR Legacy 168013 «Bread, multi-grain (includes whole-grain)»",
+      "before": "17.2"
+    },
+    {
+      "cibo": "Filone rustico (Certossa)",
+      "field": "fat_mufa",
+      "num": "1.562",
+      "was": "USDA SR Legacy 174913 «Bread, Italian» · scaled to his fat ×2.857",
+      "source": "USDA SR Legacy 168013 «Bread, multi-grain (includes whole-grain)» · scaled to what the label's fat leaves without its saturates ×2.055",
+      "before": "1.41"
+    },
+    {
+      "cibo": "Filone rustico (Certossa)",
+      "field": "fat_pufa6",
+      "num": "3.426",
+      "was": "USDA SR Legacy 174913 «Bread, Italian» · scaled to his fat ×2.857",
+      "source": "USDA SR Legacy 168013 «Bread, multi-grain (includes whole-grain)» · scaled to what the label's fat leaves without its saturates ×2.055",
+      "before": "3.34"
+    },
+    {
+      "cibo": "Filone rustico (Certossa)",
+      "field": "fat_n3",
+      "num": "0.421",
+      "was": "USDA SR Legacy 174913 «Bread, Italian» · scaled to his fat ×2.857",
+      "source": "USDA SR Legacy 168013 «Bread, multi-grain (includes whole-grain)» · scaled to what the label's fat leaves without its saturates ×2.055",
+      "before": "0.39"
+    },
+    {
+      "cibo": "Filone rustico (Certossa)",
+      "field": "fat_trans",
+      "num": "0",
+      "was": "USDA SR Legacy 174913 «Bread, Italian» · scaled to his fat ×2.857",
+      "source": "USDA SR Legacy 168013 «Bread, multi-grain (includes whole-grain)» · scaled to what the label's fat leaves without its saturates ×2.055",
+      "before": "0.05"
+    },
+    {
+      "cibo": "Filone rustico (Certossa)",
+      "field": "fat_sfa",
+      "num": "0.9",
+      "was": "USDA SR Legacy 174913 «Bread, Italian» · label saturates",
+      "source": "USDA SR Legacy 168013 «Bread, multi-grain (includes whole-grain)» · label saturates",
+      "before": "0.9"
+    },
+    {
+      "cibo": "Oats instant",
+      "field": "fat_mufa",
+      "num": "1.61",
+      "was": "USDA SR Legacy 173904 «Cereals, oats, regular and quick, not fortified, dry» · scaled to his fat ×2.147",
+      "source": "USDA SR Legacy 173904 «Cereals, oats, regular and quick, not fortified, dry» · scaled to what the label's fat leaves without its saturates ×0.813",
+      "before": "4.25"
+    },
+    {
+      "cibo": "Oats instant",
+      "field": "fat_pufa6",
+      "num": "1.789",
+      "was": "USDA SR Legacy 173904 «Cereals, oats, regular and quick, not fortified, dry» · scaled to his fat ×2.147",
+      "source": "USDA SR Legacy 173904 «Cereals, oats, regular and quick, not fortified, dry» · scaled to what the label's fat leaves without its saturates ×0.813",
+      "before": "4.72"
+    },
+    {
+      "cibo": "Oats instant",
+      "field": "fat_n3",
+      "num": "0.081",
+      "was": "USDA SR Legacy 173904 «Cereals, oats, regular and quick, not fortified, dry» · scaled to his fat ×2.147",
+      "source": "USDA SR Legacy 173904 «Cereals, oats, regular and quick, not fortified, dry» · scaled to what the label's fat leaves without its saturates ×0.813",
+      "before": "0.21"
+    },
+    {
+      "cibo": "Panna fresca",
+      "field": "fat_mufa",
+      "num": "6.28",
+      "was": "USDA SR Legacy 170859 «Cream, fluid, heavy whipping» · scaled to his fat ×0.998",
+      "source": "USDA SR Legacy 170859 «Cream, fluid, heavy whipping» · scaled to what the label's fat leaves without its saturates ×0.69",
+      "before": "9.081"
+    },
+    {
+      "cibo": "Panna fresca",
+      "field": "fat_pufa6",
+      "num": "0.603",
+      "was": "USDA SR Legacy 170859 «Cream, fluid, heavy whipping» · scaled to his fat ×0.998",
+      "source": "USDA SR Legacy 170859 «Cream, fluid, heavy whipping» · scaled to what the label's fat leaves without its saturates ×0.69",
+      "before": "0.872"
+    },
+    {
+      "cibo": "Panna fresca",
+      "field": "fat_n3",
+      "num": "0.104",
+      "was": "USDA SR Legacy 170859 «Cream, fluid, heavy whipping» · scaled to his fat ×0.998",
+      "source": "USDA SR Legacy 170859 «Cream, fluid, heavy whipping» · scaled to what the label's fat leaves without its saturates ×0.69",
+      "before": "0.151"
+    },
+    {
+      "cibo": "Panna fresca",
+      "field": "fat_trans",
+      "num": "0.853",
+      "was": "USDA SR Legacy 170859 «Cream, fluid, heavy whipping» · scaled to his fat ×0.998",
+      "source": "USDA SR Legacy 170859 «Cream, fluid, heavy whipping» · scaled to what the label's fat leaves without its saturates ×0.69",
+      "before": "1.23"
+    },
+    {
+      "cibo": "Sottilette proteiche (formaggio fuso a fette)",
+      "field": "b12",
+      "num": "0.56",
+      "was": "USDA SR Legacy 171290 «Cheese, pasteurized process, American, without added vitamin D»",
+      "source": "CIQUAL 12300 «Processed cheese, in slices» (ANSES-CIQUAL 2020)",
+      "before": "1.5"
+    },
+    {
+      "cibo": "Sottilette proteiche (formaggio fuso a fette)",
+      "field": "ca",
+      "num": "490",
+      "was": "USDA SR Legacy 171290 «Cheese, pasteurized process, American, without added vitamin D»",
+      "source": "CIQUAL 12300 «Processed cheese, in slices» (ANSES-CIQUAL 2020)",
+      "before": "1045"
+    },
+    {
+      "cibo": "Sottilette proteiche (formaggio fuso a fette)",
+      "field": "fe",
+      "num": "0.12",
+      "was": "USDA SR Legacy 171290 «Cheese, pasteurized process, American, without added vitamin D»",
+      "source": "CIQUAL 12300 «Processed cheese, in slices» (ANSES-CIQUAL 2020)",
+      "before": "0.63"
+    },
+    {
+      "cibo": "Sottilette proteiche (formaggio fuso a fette)",
+      "field": "k",
+      "num": "370",
+      "was": "USDA SR Legacy 171290 «Cheese, pasteurized process, American, without added vitamin D»",
+      "source": "CIQUAL 12300 «Processed cheese, in slices» (ANSES-CIQUAL 2020)",
+      "before": "132"
+    },
+    {
+      "cibo": "Sottilette proteiche (formaggio fuso a fette)",
+      "field": "mg",
+      "num": "25",
+      "was": "USDA SR Legacy 171290 «Cheese, pasteurized process, American, without added vitamin D»",
+      "source": "CIQUAL 12300 «Processed cheese, in slices» (ANSES-CIQUAL 2020)",
+      "before": "26"
+    },
+    {
+      "cibo": "Sottilette proteiche (formaggio fuso a fette)",
+      "field": "vitD",
+      "num": null,
+      "was": "USDA SR Legacy 171290 «Cheese, pasteurized process, American, without added vitamin D»",
+      "source": "W-201: not known, CIQUAL 12300 «Processed cheese, in slices» (ANSES-CIQUAL 2020) says under 0.25",
+      "before": "0.6"
+    },
+    {
+      "cibo": "Sottilette proteiche (formaggio fuso a fette)",
+      "field": "fat_mufa",
+      "num": "1.121",
+      "was": "USDA SR Legacy 171290 «Cheese, pasteurized process, American, without added vitamin D» · scaled to his fat ×0.17",
+      "source": "CIQUAL 12300 «Processed cheese, in slices» (ANSES-CIQUAL 2020) · scaled to what the label's fat leaves without its saturates ×0.259",
+      "before": "1.399"
+    },
+    {
+      "cibo": "Sottilette proteiche (formaggio fuso a fette)",
+      "field": "fat_pufa6",
+      "num": "0.078",
+      "was": "USDA SR Legacy 171290 «Cheese, pasteurized process, American, without added vitamin D» · scaled to his fat ×0.17",
+      "source": "CIQUAL 12300 «Processed cheese, in slices» (ANSES-CIQUAL 2020) · scaled to what the label's fat leaves without its saturates ×0.259",
+      "before": "0.134"
+    },
+    {
+      "cibo": "Sottilette proteiche (formaggio fuso a fette)",
+      "field": "fat_n3",
+      "num": "0.021",
+      "was": "USDA SR Legacy 171290 «Cheese, pasteurized process, American, without added vitamin D» · scaled to his fat ×0.17",
+      "source": "CIQUAL 12300 «Processed cheese, in slices» (ANSES-CIQUAL 2020) · scaled to what the label's fat leaves without its saturates ×0.259",
+      "before": "0.03"
+    },
+    {
+      "cibo": "Sottilette proteiche (formaggio fuso a fette)",
+      "field": "fat_sfa",
+      "num": "3.8",
+      "was": "USDA SR Legacy 171290 «Cheese, pasteurized process, American, without added vitamin D» · label saturates",
+      "source": "CIQUAL 12300 «Processed cheese, in slices» (ANSES-CIQUAL 2020) · label saturates",
+      "before": "3.8"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "field": "vitA",
+      "num": "1",
+      "was": "USDA SR Legacy 173757 «Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt»",
+      "source": "USDA SR Legacy 173800 «Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids»",
+      "before": "1"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "field": "vitC",
+      "num": "0.1",
+      "was": "USDA SR Legacy 173757 «Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt»",
+      "source": "USDA SR Legacy 173800 «Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids»",
+      "before": "1.3"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "field": "vitD",
+      "num": "0",
+      "was": "USDA SR Legacy 173757 «Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt»",
+      "source": "USDA SR Legacy 173800 «Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids»",
+      "before": "0"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "field": "b12",
+      "num": "0",
+      "was": "USDA SR Legacy 173757 «Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt»",
+      "source": "USDA SR Legacy 173800 «Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids»",
+      "before": "0"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "field": "folate",
+      "num": "48",
+      "was": "USDA SR Legacy 173757 «Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt»",
+      "source": "USDA SR Legacy 173800 «Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids»",
+      "before": "172"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "field": "ca",
+      "num": "45",
+      "was": "USDA SR Legacy 173757 «Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt»",
+      "source": "USDA SR Legacy 173800 «Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids»",
+      "before": "49"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "field": "fe",
+      "num": "1.07",
+      "was": "USDA SR Legacy 173757 «Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt»",
+      "source": "USDA SR Legacy 173800 «Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids»",
+      "before": "2.89"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "field": "mg",
+      "num": "26",
+      "was": "USDA SR Legacy 173757 «Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt»",
+      "source": "USDA SR Legacy 173800 «Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids»",
+      "before": "48"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "field": "k",
+      "num": "126",
+      "was": "USDA SR Legacy 173757 «Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt»",
+      "source": "USDA SR Legacy 173800 «Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids»",
+      "before": "291"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "field": "se",
+      "num": "3.1",
+      "was": "CIQUAL 20532 «Chick pea, canned, drained» (ANSES-CIQUAL 2020)",
+      "source": "USDA SR Legacy 173800 «Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids»",
+      "before": "23.3"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "field": "vitE",
+      "num": "0.29",
+      "was": "USDA SR Legacy 173757 «Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt»",
+      "source": "USDA SR Legacy 173800 «Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids»",
+      "before": "0.35"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "field": "vitK",
+      "num": "3.4",
+      "was": "USDA SR Legacy 173757 «Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt»",
+      "source": "USDA SR Legacy 173800 «Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids»",
+      "before": "4"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "field": "zn",
+      "num": "0.63",
+      "was": "USDA SR Legacy 173757 «Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt»",
+      "source": "USDA SR Legacy 173800 «Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids»",
+      "before": "1.53"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "field": "fat_mufa",
+      "num": "0.363",
+      "was": "USDA SR Legacy 173757 «Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt» · scaled to his fat ×0.927",
+      "source": "USDA SR Legacy 173800 «Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids» · scaled to what the label's fat leaves without its saturates ×0.744",
+      "before": "0.54"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "field": "fat_pufa6",
+      "num": "0.693",
+      "was": "USDA SR Legacy 173757 «Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt» · scaled to his fat ×0.927",
+      "source": "USDA SR Legacy 173800 «Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids» · scaled to what the label's fat leaves without its saturates ×0.744",
+      "before": "1.031"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "field": "fat_n3",
+      "num": "0.027",
+      "was": "USDA SR Legacy 173757 «Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt» · scaled to his fat ×0.927",
+      "source": "USDA SR Legacy 173800 «Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids» · scaled to what the label's fat leaves without its saturates ×0.744",
+      "before": "0.04"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "field": "fat_trans",
+      "num": "0",
+      "was": "USDA SR Legacy 173757 «Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt» · scaled to his fat ×0.927",
+      "source": "USDA SR Legacy 173800 «Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids» · scaled to what the label's fat leaves without its saturates ×0.744",
+      "before": "0"
+    },
+    {
+      "cibo": "Ceci lessati",
+      "field": "fat_sfa",
+      "num": "0.5",
+      "was": "USDA SR Legacy 173757 «Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt» · label saturates",
+      "source": "USDA SR Legacy 173800 «Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids» · label saturates",
+      "before": "0.5"
+    },
+    {
+      "cibo": "farro alla mediterranea",
+      "field": "vitC",
+      "num": "0",
+      "was": "estimate: nearest generic, USDA SR Legacy 169746 «Spelt, cooked»",
+      "source": "CREA 000025 «Farro perlato, cotto, bollito»",
+      "before": "0"
+    },
+    {
+      "cibo": "farro alla mediterranea",
+      "field": "ca",
+      "num": "15",
+      "was": "estimate: nearest generic, USDA SR Legacy 169746 «Spelt, cooked»",
+      "source": "CREA 000025 «Farro perlato, cotto, bollito»",
+      "before": "10"
+    },
+    {
+      "cibo": "farro alla mediterranea",
+      "field": "fe",
+      "num": "0.6",
+      "was": "estimate: nearest generic, USDA SR Legacy 169746 «Spelt, cooked»",
+      "source": "CREA 000025 «Farro perlato, cotto, bollito»",
+      "before": "1.67"
+    },
+    {
+      "cibo": "farro alla mediterranea",
+      "field": "mg",
+      "num": "23",
+      "was": "estimate: nearest generic, USDA SR Legacy 169746 «Spelt, cooked»",
+      "source": "CREA 000025 «Farro perlato, cotto, bollito»",
+      "before": "49"
+    },
+    {
+      "cibo": "farro alla mediterranea",
+      "field": "k",
+      "num": "50",
+      "was": "estimate: nearest generic, USDA SR Legacy 169746 «Spelt, cooked»",
+      "source": "CREA 000025 «Farro perlato, cotto, bollito»",
+      "before": "143"
+    },
+    {
+      "cibo": "Crostatine cacaomb · Mulino Bianco",
+      "field": "vitC",
+      "num": "0",
+      "was": "estimate: nearest generic, USDA SR Legacy 167521 «Pie Crust, Cookie-type, Chocolate, Ready Crust»",
+      "source": "CREA 208500 «Crostata, con crema al cacao, industriale»",
+      "before": "0"
+    },
+    {
+      "cibo": "Crostatine cacaomb · Mulino Bianco",
+      "field": "k",
+      "num": "228",
+      "was": "estimate: nearest generic, USDA SR Legacy 167521 «Pie Crust, Cookie-type, Chocolate, Ready Crust»",
+      "source": "CREA 208500 «Crostata, con crema al cacao, industriale»",
+      "before": "187"
+    },
+    {
+      "cibo": "Crostatine cacaomb · Mulino Bianco",
+      "field": "b12",
+      "num": null,
+      "was": "estimate: nearest generic, USDA SR Legacy 167521 «Pie Crust, Cookie-type, Chocolate, Ready Crust»",
+      "source": "W-201: not known, the label has egg, butter and milk (Open Food Facts 8076809514842)",
+      "before": "0"
+    },
+    {
+      "cibo": "Salsa teriyaki al sesamo",
+      "field": "fat_mufa",
+      "num": null,
+      "was": "estimate: nearest generic, USDA SR Legacy 171167 «Sauce, teriyaki, ready-to-serve» · scaled to his fat ×120",
+      "source": "W-201: not known, the row has no fat and the sauce has sesame",
+      "before": "0"
+    },
+    {
+      "cibo": "Salsa teriyaki al sesamo",
+      "field": "fat_pufa6",
+      "num": null,
+      "was": "estimate: nearest generic, USDA SR Legacy 171167 «Sauce, teriyaki, ready-to-serve» · scaled to his fat ×120",
+      "source": "W-201: not known, the row has no fat and the sauce has sesame",
+      "before": "0"
+    },
+    {
+      "cibo": "Salsa teriyaki al sesamo",
+      "field": "fat_n3",
+      "num": null,
+      "was": "estimate: nearest generic, USDA SR Legacy 171167 «Sauce, teriyaki, ready-to-serve» · scaled to his fat ×120",
+      "source": "W-201: not known, the row has no fat and the sauce has sesame",
+      "before": "0"
+    },
+    {
+      "cibo": "Salsa teriyaki al sesamo",
+      "field": "fat_trans",
+      "num": null,
+      "was": "estimate: nearest generic, USDA SR Legacy 171167 «Sauce, teriyaki, ready-to-serve» · scaled to his fat ×120",
+      "source": "W-201: not known, the row has no fat and the sauce has sesame",
+      "before": "0"
+    },
+    {
+      "cibo": "Coca-Cola Zero",
+      "field": "vitA",
+      "num": "0",
+      "was": "USDA SR Legacy 174851 «Beverages, carbonated, cola, without caffeine»",
+      "source": "USDA SR Legacy 174850 «Beverages, carbonated, low calorie, cola or pepper-type, with aspartame, without caffeine»",
+      "before": "0"
+    },
+    {
+      "cibo": "Aglio",
+      "field": "ca",
+      "num": "15",
+      "was": "USDA SR Legacy 169230 «Garlic, raw»",
+      "source": "CREA 005000 «Aglio»",
+      "before": "181"
+    },
+    {
+      "cibo": "Merluzzo, filetti surgelati",
+      "field": "se",
+      "num": "33.1",
+      "was": "CIQUAL 26043 «Cod, raw» (ANSES-CIQUAL 2020)",
+      "source": "USDA SR Legacy 171955 «Fish, cod, Atlantic, raw»",
+      "before": "136"
+    },
+    {
+      "cibo": "Cioccolato fondente",
+      "field": "fe",
+      "num": "5",
+      "was": "USDA SR Legacy 170271 «Chocolate, dark, 45- 59% cacao solids»",
+      "source": "CREA 203020 «Cioccolato, fondente»",
+      "before": "8.02"
+    },
+    {
+      "cibo": "Cioccolato fondente 50%",
+      "field": "fe",
+      "num": "5",
+      "was": "USDA SR Legacy 170271 «Chocolate, dark, 45- 59% cacao solids»",
+      "source": "CREA 203020 «Cioccolato, fondente»",
+      "before": "8.02"
+    },
+    {
+      "cibo": "Crema di nocciole e cacao",
+      "field": "folate",
+      "num": "14",
+      "was": "CIQUAL 31032 «Chocolate spread with hazelnuts» (ANSES-CIQUAL 2020)",
+      "source": "USDA SR Legacy 168000 «Chocolate-flavored hazelnut spread»",
+      "before": "73"
+    },
+    {
+      "cibo": "Crema di nocciole e cacao",
+      "field": "b12",
+      "num": "0.27",
+      "was": "CIQUAL 31032 «Chocolate spread with hazelnuts» (ANSES-CIQUAL 2020)",
+      "source": "USDA SR Legacy 168000 «Chocolate-flavored hazelnut spread»",
+      "before": "0"
+    },
+    {
+      "cibo": "Passata di pomodoro",
+      "field": "fe",
+      "num": "0.6",
+      "was": "USDA SR Legacy 170460 «Tomato products, canned, puree, without salt added»",
+      "source": "CIQUAL 20170 «Tomato puree, canned» (ANSES-CIQUAL 2020)",
+      "before": "1.78"
+    },
+    {
+      "cibo": "Maionese",
+      "field": "vitE",
+      "num": "20.3",
+      "was": "USDA SR Legacy 171009 «Salad dressing, mayonnaise, regular»",
+      "source": "CIQUAL 11054 «Mayonnaise (70% fat and more), prepacked» (ANSES-CIQUAL 2020)",
+      "before": "3.28"
+    },
+    {
+      "cibo": "Maionese",
+      "field": "vitK",
+      "num": "75",
+      "was": "USDA SR Legacy 171009 «Salad dressing, mayonnaise, regular»",
+      "source": "CIQUAL 11054 «Mayonnaise (70% fat and more), prepacked» (ANSES-CIQUAL 2020)",
+      "before": "163"
+    },
+    {
+      "cibo": "Burro d'arachidi in polvere",
+      "field": "vitE",
+      "num": null,
+      "was": "USDA SR Legacy 174267 «Peanut flour, defatted»",
+      "source": "W-201: not known, the row is defatted and the powder is not",
+      "before": "0.05"
+    },
+    {
+      "cibo": "Clementine",
+      "field": "carbs",
+      "num": "10.32",
+      "was": "USDA SR Legacy 168195 «Clementines, raw» (the net has no nutrition label)",
+      "source": "USDA SR Legacy 168195 «Clementines, raw»: carbs − fibre (EU label)",
+      "before": "12.02"
+    },
+    {
+      "cibo": "Arance",
+      "field": "carbs",
+      "num": "10.34",
+      "was": "USDA SR Legacy 169917 «Oranges, raw, navels» (the net has no nutrition label)",
+      "source": "USDA SR Legacy 169917 «Oranges, raw, navels (Includes foods for USDA's Food Distribution Program)»: carbs − fibre (EU label)",
+      "before": "12.54"
+    },
+    {
+      "cibo": "Pistacchi sgusciati",
+      "field": "carbs",
+      "num": "16.57",
+      "was": "W-179: USDA SR Legacy 170184 «Nuts, pistachio nuts, raw», carbs 27.5 − fibre 10.3 (EU label)",
+      "source": "USDA SR Legacy 170184 «Nuts, pistachio nuts, raw»: carbs − fibre (EU label)",
+      "before": "17.2"
+    },
+    {
+      "cibo": "Aceto balsamico di Modena",
+      "field": "carbs_whole",
+      "num": null,
+      "was": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+      "source": "W-201: no starch in it: carbs − sugars of a US row is its fibre and acids, no whole food",
+      "before": "2"
+    },
+    {
+      "cibo": "Aceto di vino",
+      "field": "carbs_whole",
+      "num": null,
+      "was": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+      "source": "W-201: no starch in it: carbs − sugars of a US row is its fibre and acids, no whole food",
+      "before": "0.3"
+    },
+    {
+      "cibo": "Confettura extra di fragole",
+      "field": "carbs_whole",
+      "num": null,
+      "was": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+      "source": "W-201: no starch in it: carbs − sugars of a US row is its fibre and acids, no whole food",
+      "before": "2.2"
+    },
+    {
+      "cibo": "Marmellata di arance",
+      "field": "carbs_whole",
+      "num": null,
+      "was": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+      "source": "W-201: no starch in it: carbs − sugars of a US row is its fibre and acids, no whole food",
+      "before": "0.2"
+    },
+    {
+      "cibo": "Melone cantalupo",
+      "field": "carbs_whole",
+      "num": null,
+      "was": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+      "source": "W-201: no starch in it: carbs − sugars of a US row is its fibre and acids, no whole food",
+      "before": "0.3"
+    },
+    {
+      "cibo": "Menta fresca",
+      "field": "carbs_whole",
+      "num": null,
+      "was": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+      "source": "W-201: no starch in it: carbs − sugars of a US row is its fibre and acids, no whole food",
+      "before": "6.9"
+    },
+    {
+      "cibo": "Miele",
+      "field": "carbs_whole",
+      "num": null,
+      "was": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+      "source": "W-201: no starch in it: carbs − sugars of a US row is its fibre and acids, no whole food",
+      "before": "0.3"
+    },
+    {
+      "cibo": "Sciroppo d'acero",
+      "field": "carbs_whole",
+      "num": null,
+      "was": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+      "source": "W-201: no starch in it: carbs − sugars of a US row is its fibre and acids, no whole food",
+      "before": "6.5"
+    },
+    {
+      "cibo": "Succo di limone",
+      "field": "carbs_whole",
+      "num": null,
+      "was": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+      "source": "W-201: no starch in it: carbs − sugars of a US row is its fibre and acids, no whole food",
+      "before": "4.4"
+    },
+    {
+      "cibo": "Sottilette proteiche (formaggio fuso a fette)",
+      "field": "carbs_whole",
+      "num": null,
+      "was": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+      "source": "W-201: no starch in it: carbs − sugars of a US row is its fibre and acids, no whole food",
+      "before": "2.3"
+    },
+    {
+      "cibo": "Stracchino proteico",
+      "field": "carbs_whole",
+      "num": null,
+      "was": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+      "source": "W-201: no starch in it: carbs − sugars of a US row is its fibre and acids, no whole food",
+      "before": "0.8"
+    },
+    {
+      "cibo": "Yogurt greco 0%",
+      "field": "carbs_whole",
+      "num": null,
+      "was": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+      "source": "W-201: no starch in it: carbs − sugars of a US row is its fibre and acids, no whole food",
+      "before": "0.4"
+    },
+    {
+      "cibo": "Mozzarella proteica",
+      "field": "carbs_whole",
+      "num": null,
+      "was": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+      "source": "W-201: no starch in it: carbs − sugars of a US row is its fibre and acids, no whole food",
+      "before": "0.5"
+    },
+    {
+      "cibo": "Proteine del siero (whey)",
+      "field": "carbs_whole",
+      "num": null,
+      "was": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+      "source": "W-201: no starch in it: carbs − sugars of a US row is its fibre and acids, no whole food",
+      "before": "3"
+    },
+    {
+      "cibo": "Aglio",
+      "field": "carbs_whole",
+      "num": null,
+      "was": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+      "source": "W-201: its carbs are fructans (CREA 005000: starch 0), no kind of the four",
+      "before": "30"
+    },
+    {
+      "cibo": "Aglio",
+      "field": "carbs_intrinsic",
+      "num": null,
+      "was": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+      "source": "W-201: its carbs are fructans (CREA 005000: starch 0), no kind of the four",
+      "before": "1"
+    },
+    {
+      "cibo": "Crema proteica di arachidi al caramello",
+      "field": "carbs_whole",
+      "num": null,
+      "was": "derived from its own carbs − sugars (starch) + rule grain whole: the intact food (FoodEx2, EFSA 2015)",
+      "source": "W-201: not known, 16 g cannot be the peanuts' starch (CREA 009010: 3.3) and no label was found",
+      "before": "16.2"
+    },
+    {
+      "cibo": "Crema proteica di arachidi al caramello",
+      "field": "carbs_free",
+      "num": null,
+      "was": "derived from its own sugars + rule WHO free sugars, free: caramel, sugar added (WHO 2015)",
+      "source": "W-201: not known, 16 g cannot be the peanuts' starch (CREA 009010: 3.3) and no label was found",
+      "before": "2.8"
+    },
+    {
+      "cibo": "Crusca in bastoncini",
+      "field": "carbs_intrinsic",
+      "num": null,
+      "was": "derived from its own sugars + rule WHO free sugars, intrinsic: fruit, vegetable, milk or the food itself, nothing added (WHO 2015)",
+      "source": "W-201: the wrong class, now carbs_free",
+      "before": "10"
+    },
+    {
+      "cibo": "Pane grattugiato",
+      "field": "carbs_free",
+      "num": null,
+      "was": "derived from its own sugars + rule WHO free sugars, free: sugar added to the dough (WHO 2015)",
+      "source": "W-201: the wrong class, now carbs_intrinsic",
+      "before": "6.2"
+    },
+    {
+      "cibo": "Pistacchi sgusciati",
+      "field": "protein_low",
+      "num": null,
+      "was": "derived from its own protein + rule DIAAS band low (nuts group: roasted peanuts 0.434, Rutherfurd 2015; almonds 0.40, Phillips 2017; bands FAO 2013)",
+      "source": "W-201: the wrong class, now protein_medium",
+      "before": "20.2"
+    },
+    {
+      "cibo": "Proteine di soia testurizzate",
+      "field": "na",
+      "num": null,
+      "was": "label salt 0,13 g ÷ 2,5",
+      "source": "W-201: read from the label's salt (Q-550 (a))",
+      "before": "52"
+    },
+    {
+      "cibo": "Creatina",
+      "field": "vitA",
+      "num": null,
+      "was": "a pure compound or fibre: no vitamin A (none on its label)",
+      "source": "W-201: no table holds it",
+      "before": "0"
+    },
+    {
+      "cibo": "Inulina in polvere",
+      "field": "vitA",
+      "num": null,
+      "was": "a pure compound or fibre: no vitamin A (none on its label)",
+      "source": "W-201: no table holds it",
+      "before": "0"
+    },
+    {
+      "cibo": "Psillio (bucce)",
+      "field": "vitA",
+      "num": null,
+      "was": "a pure compound or fibre: no vitamin A (none on its label)",
+      "source": "W-201: no table holds it",
+      "before": "0"
+    },
+    {
+      "cibo": "Uova",
+      "field": "fat_sfa",
+      "num": "4",
+      "was": "label saturates",
+      "source": "label Naturelle «6 uova fresche grandi», photo 29 Nov (W-29): saturates",
+      "before": "4"
+    },
+    {
+      "cibo": "Noci",
+      "marca": "Alesto",
+      "field": "fat_n3",
+      "num": "9.9",
+      "was": "label Alesto: «Acidi grassi Omega-3 (acido alfa-linolenico): 9,9 g/100 g»",
+      "source": "Open Food Facts 20005733 «Cerneaux de Noix», Alesto 200 g: alpha-linolenic acid, read 24 Dec 2026",
+      "before": "9.9"
+    },
+    {
+      "cibo": "Macinato misto di suino e bovino",
+      "field": "fat_sfa",
+      "num": "7.5",
+      "was": "estimate: nearest generic, mean of USDA SR Legacy 167902 «Pork, fresh, ground, raw» + USDA SR Legacy 174036 «Beef, ground, 80% lean meat / 20% fat, raw» · label saturates",
+      "source": "label Lidl «Macinato misto di suino e bovino» 0,800 kg, photo 29 Nov: saturates",
+      "before": "6.6"
+    },
+    {
+      "cibo": "Carote",
+      "marca": "Cotte",
+      "field": "vitC",
+      "num": "3.835",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3455 «VEG,ROOTS,ETC,BLD,DRAIND,WTR COVER» 65%",
+      "source": "USDA SR Legacy 170393 «Carrots, raw» × USDA retention factors R6 3455 «VEG,ROOTS,ETC,BLD,DRAIND,WTR COVER» 65%",
+      "before": "1.33"
+    },
+    {
+      "cibo": "Carote",
+      "marca": "Cotte",
+      "field": "vitD",
+      "num": null,
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3455 «VEG,ROOTS,ETC,BLD,DRAIND,WTR COVER» 100%",
+      "source": "W-201: as the raw food's, no factor in the table",
+      "before": "0"
+    },
+    {
+      "cibo": "Carote",
+      "marca": "Cotte",
+      "field": "b12",
+      "num": "0",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3455 «VEG,ROOTS,ETC,BLD,DRAIND,WTR COVER» 100%",
+      "source": "USDA SR Legacy 170393 «Carrots, raw» × USDA retention factors R6 3455 «VEG,ROOTS,ETC,BLD,DRAIND,WTR COVER» 100%",
+      "before": "0"
+    },
+    {
+      "cibo": "Carote",
+      "marca": "Cotte",
+      "field": "folate",
+      "num": "12.35",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3455 «VEG,ROOTS,ETC,BLD,DRAIND,WTR COVER» 65%",
+      "source": "USDA SR Legacy 170393 «Carrots, raw» × USDA retention factors R6 3455 «VEG,ROOTS,ETC,BLD,DRAIND,WTR COVER» 65%",
+      "before": "38.61"
+    },
+    {
+      "cibo": "Carote",
+      "marca": "Cotte",
+      "field": "ca",
+      "num": "31.35",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3455 «VEG,ROOTS,ETC,BLD,DRAIND,WTR COVER» 95%",
+      "source": "USDA SR Legacy 170393 «Carrots, raw» × USDA retention factors R6 3455 «VEG,ROOTS,ETC,BLD,DRAIND,WTR COVER» 95%",
+      "before": "23.75"
+    },
+    {
+      "cibo": "Carote",
+      "marca": "Cotte",
+      "field": "fe",
+      "num": "0.285",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3455 «VEG,ROOTS,ETC,BLD,DRAIND,WTR COVER» 95%",
+      "source": "USDA SR Legacy 170393 «Carrots, raw» × USDA retention factors R6 3455 «VEG,ROOTS,ETC,BLD,DRAIND,WTR COVER» 95%",
+      "before": "0.23"
+    },
+    {
+      "cibo": "Carote",
+      "marca": "Cotte",
+      "field": "mg",
+      "num": "11.4",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3455 «VEG,ROOTS,ETC,BLD,DRAIND,WTR COVER» 95%",
+      "source": "USDA SR Legacy 170393 «Carrots, raw» × USDA retention factors R6 3455 «VEG,ROOTS,ETC,BLD,DRAIND,WTR COVER» 95%",
+      "before": "9.5"
+    },
+    {
+      "cibo": "Carote",
+      "marca": "Cotte",
+      "field": "k",
+      "num": "288",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3455 «VEG,ROOTS,ETC,BLD,DRAIND,WTR COVER» 90%",
+      "source": "USDA SR Legacy 170393 «Carrots, raw» × USDA retention factors R6 3455 «VEG,ROOTS,ETC,BLD,DRAIND,WTR COVER» 90%",
+      "before": "207"
+    },
+    {
+      "cibo": "Carote",
+      "marca": "Cotte",
+      "field": "se",
+      "num": null,
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3455 «VEG,ROOTS,ETC,BLD,DRAIND,WTR COVER» 100%",
+      "source": "W-201: the raw food holds none",
+      "before": "0.5"
+    },
+    {
+      "cibo": "Broccoli surgelati",
+      "marca": "Cotti",
+      "field": "vitC",
+      "num": "45.12",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 80%",
+      "source": "USDA SR Legacy 169968 «Broccoli, frozen, chopped, unprepared» × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 80%",
+      "before": "49.84"
+    },
+    {
+      "cibo": "Broccoli surgelati",
+      "marca": "Cotti",
+      "field": "vitD",
+      "num": null,
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 100%",
+      "source": "W-201: as the raw food's, no factor in the table",
+      "before": "0"
+    },
+    {
+      "cibo": "Broccoli surgelati",
+      "marca": "Cotti",
+      "field": "b12",
+      "num": "0",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 100%",
+      "source": "USDA SR Legacy 169968 «Broccoli, frozen, chopped, unprepared» × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 100%",
+      "before": "0"
+    },
+    {
+      "cibo": "Broccoli surgelati",
+      "marca": "Cotti",
+      "field": "folate",
+      "num": "46.9",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 70%",
+      "source": "USDA SR Legacy 169968 «Broccoli, frozen, chopped, unprepared» × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 70%",
+      "before": "56.35"
+    },
+    {
+      "cibo": "Broccoli surgelati",
+      "marca": "Cotti",
+      "field": "ca",
+      "num": "53.2",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 95%",
+      "source": "USDA SR Legacy 169968 «Broccoli, frozen, chopped, unprepared» × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 95%",
+      "before": "46.08"
+    },
+    {
+      "cibo": "Broccoli surgelati",
+      "marca": "Cotti",
+      "field": "fe",
+      "num": "0.77",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 95%",
+      "source": "USDA SR Legacy 169968 «Broccoli, frozen, chopped, unprepared» × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 95%",
+      "before": "0.73"
+    },
+    {
+      "cibo": "Broccoli surgelati",
+      "marca": "Cotti",
+      "field": "mg",
+      "num": "17.1",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 95%",
+      "source": "USDA SR Legacy 169968 «Broccoli, frozen, chopped, unprepared» × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 95%",
+      "before": "16.15"
+    },
+    {
+      "cibo": "Broccoli surgelati",
+      "marca": "Cotti",
+      "field": "k",
+      "num": "190.8",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 90%",
+      "source": "USDA SR Legacy 169968 «Broccoli, frozen, chopped, unprepared» × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 90%",
+      "before": "207.9"
+    },
+    {
+      "cibo": "Broccoli surgelati",
+      "marca": "Cotti",
+      "field": "se",
+      "num": null,
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 100%",
+      "source": "W-201: as the raw food's, no factor in the table",
+      "before": "2.8"
+    },
+    {
+      "cibo": "Lamponi surgelati",
+      "marca": "Cotti",
+      "field": "vitC",
+      "num": "12.32",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 70%",
+      "source": "USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened» × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 70%",
+      "before": "13.09"
+    },
+    {
+      "cibo": "Lamponi surgelati",
+      "marca": "Cotti",
+      "field": "vitD",
+      "num": null,
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 100%",
+      "source": "W-201: as the raw food's, no factor in the table",
+      "before": "0"
+    },
+    {
+      "cibo": "Lamponi surgelati",
+      "marca": "Cotti",
+      "field": "b12",
+      "num": "0",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 100%",
+      "source": "USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened» × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 100%",
+      "before": "0"
+    },
+    {
+      "cibo": "Lamponi surgelati",
+      "marca": "Cotti",
+      "field": "folate",
+      "num": "14",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 50%",
+      "source": "USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened» × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 50%",
+      "before": "19.05"
+    },
+    {
+      "cibo": "Lamponi surgelati",
+      "marca": "Cotti",
+      "field": "ca",
+      "num": "22.8",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 95%",
+      "source": "USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened» × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 95%",
+      "before": "15.2"
+    },
+    {
+      "cibo": "Lamponi surgelati",
+      "marca": "Cotti",
+      "field": "fe",
+      "num": "0.76",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 100%",
+      "source": "USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened» × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 100%",
+      "before": "0.4"
+    },
+    {
+      "cibo": "Lamponi surgelati",
+      "marca": "Cotti",
+      "field": "mg",
+      "num": "23",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 100%",
+      "source": "USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened» × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 100%",
+      "before": "20"
+    },
+    {
+      "cibo": "Lamponi surgelati",
+      "marca": "Cotti",
+      "field": "k",
+      "num": "165.6",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 90%",
+      "source": "USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened» × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 90%",
+      "before": "153"
+    },
+    {
+      "cibo": "Lamponi surgelati",
+      "marca": "Cotti",
+      "field": "se",
+      "num": null,
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 100%",
+      "source": "W-201: the raw food holds none",
+      "before": "0.2"
+    },
+    {
+      "cibo": "Zucchine fresche",
+      "marca": "Cotte",
+      "field": "vitA",
+      "num": "9",
+      "was": "its cibo's own value (USDA SR Legacy 169291 «Squash, summer, z) × USDA retention factors R6 3785 «VEG,OTHER,STIR FRY» 90%",
+      "source": "USDA SR Legacy 169291 «Squash, summer, zucchini, includes skin, raw» × USDA retention factors R6 3785 «VEG,OTHER,STIR FRY» 90%",
+      "before": "9"
+    },
+    {
+      "cibo": "Zucchine fresche",
+      "marca": "Cotte",
+      "field": "vitC",
+      "num": "15.215",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3785 «VEG,OTHER,STIR FRY» 85%",
+      "source": "USDA SR Legacy 169291 «Squash, summer, zucchini, includes skin, raw» × USDA retention factors R6 3785 «VEG,OTHER,STIR FRY» 85%",
+      "before": "14.88"
+    },
+    {
+      "cibo": "Zucchine fresche",
+      "marca": "Cotte",
+      "field": "vitD",
+      "num": null,
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3785 «VEG,OTHER,STIR FRY» 100%",
+      "source": "W-201: as the raw food's, no factor in the table",
+      "before": "0"
+    },
+    {
+      "cibo": "Zucchine fresche",
+      "marca": "Cotte",
+      "field": "b12",
+      "num": "0",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3785 «VEG,OTHER,STIR FRY» 100%",
+      "source": "USDA SR Legacy 169291 «Squash, summer, zucchini, includes skin, raw» × USDA retention factors R6 3785 «VEG,OTHER,STIR FRY» 100%",
+      "before": "0"
+    },
+    {
+      "cibo": "Zucchine fresche",
+      "marca": "Cotte",
+      "field": "folate",
+      "num": "19.2",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3785 «VEG,OTHER,STIR FRY» 80%",
+      "source": "USDA SR Legacy 169291 «Squash, summer, zucchini, includes skin, raw» × USDA retention factors R6 3785 «VEG,OTHER,STIR FRY» 80%",
+      "before": "28.8"
+    },
+    {
+      "cibo": "Zucchine fresche",
+      "marca": "Cotte",
+      "field": "ca",
+      "num": "16",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3785 «VEG,OTHER,STIR FRY» 100%",
+      "source": "USDA SR Legacy 169291 «Squash, summer, zucchini, includes skin, raw» × USDA retention factors R6 3785 «VEG,OTHER,STIR FRY» 100%",
+      "before": "18.7"
+    },
+    {
+      "cibo": "Zucchine fresche",
+      "marca": "Cotte",
+      "field": "fe",
+      "num": "0.37",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3785 «VEG,OTHER,STIR FRY» 100%",
+      "source": "USDA SR Legacy 169291 «Squash, summer, zucchini, includes skin, raw» × USDA retention factors R6 3785 «VEG,OTHER,STIR FRY» 100%",
+      "before": "0.36"
+    },
+    {
+      "cibo": "Zucchine fresche",
+      "marca": "Cotte",
+      "field": "mg",
+      "num": "18",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3785 «VEG,OTHER,STIR FRY» 100%",
+      "source": "USDA SR Legacy 169291 «Squash, summer, zucchini, includes skin, raw» × USDA retention factors R6 3785 «VEG,OTHER,STIR FRY» 100%",
+      "before": "17.5"
+    },
+    {
+      "cibo": "Zucchine fresche",
+      "marca": "Cotte",
+      "field": "k",
+      "num": "261",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3785 «VEG,OTHER,STIR FRY» 100%",
+      "source": "USDA SR Legacy 169291 «Squash, summer, zucchini, includes skin, raw» × USDA retention factors R6 3785 «VEG,OTHER,STIR FRY» 100%",
+      "before": "262"
+    },
+    {
+      "cibo": "Zucchine fresche",
+      "marca": "Cotte",
+      "field": "se",
+      "num": null,
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3785 «VEG,OTHER,STIR FRY» 100%",
+      "source": "W-201: as the raw food's, no factor in the table",
+      "before": "0.58"
+    },
+    {
+      "cibo": "Cuori di carciofo surgelati",
+      "marca": "Cotti",
+      "field": "vitA",
+      "num": "7.2",
+      "was": "its cibo's own value (USDA SR Legacy 168387 «Artichokes, (glob) × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 90%",
+      "source": "USDA SR Legacy 168387 «Artichokes, (globe or french), frozen, unprepared» × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 90%",
+      "before": "7.2"
+    },
+    {
+      "cibo": "Cuori di carciofo surgelati",
+      "marca": "Cotti",
+      "field": "vitC",
+      "num": "4.24",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 80%",
+      "source": "USDA SR Legacy 168387 «Artichokes, (globe or french), frozen, unprepared» × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 80%",
+      "before": "16"
+    },
+    {
+      "cibo": "Cuori di carciofo surgelati",
+      "marca": "Cotti",
+      "field": "vitD",
+      "num": null,
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 100%",
+      "source": "W-201: as the raw food's, no factor in the table",
+      "before": "0"
+    },
+    {
+      "cibo": "Cuori di carciofo surgelati",
+      "marca": "Cotti",
+      "field": "b12",
+      "num": "0",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 100%",
+      "source": "USDA SR Legacy 168387 «Artichokes, (globe or french), frozen, unprepared» × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 100%",
+      "before": "0"
+    },
+    {
+      "cibo": "Cuori di carciofo surgelati",
+      "marca": "Cotti",
+      "field": "folate",
+      "num": "88.2",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 70%",
+      "source": "USDA SR Legacy 168387 «Artichokes, (globe or french), frozen, unprepared» × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 70%",
+      "before": "28"
+    },
+    {
+      "cibo": "Cuori di carciofo surgelati",
+      "marca": "Cotti",
+      "field": "ca",
+      "num": "18.05",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 95%",
+      "source": "USDA SR Legacy 168387 «Artichokes, (globe or french), frozen, unprepared» × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 95%",
+      "before": "28.5"
+    },
+    {
+      "cibo": "Cuori di carciofo surgelati",
+      "marca": "Cotti",
+      "field": "fe",
+      "num": "0.475",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 95%",
+      "source": "USDA SR Legacy 168387 «Artichokes, (globe or french), frozen, unprepared» × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 95%",
+      "before": "0.57"
+    },
+    {
+      "cibo": "Cuori di carciofo surgelati",
+      "marca": "Cotti",
+      "field": "mg",
+      "num": "25.65",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 95%",
+      "source": "USDA SR Legacy 168387 «Artichokes, (globe or french), frozen, unprepared» × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 95%",
+      "before": "14.25"
+    },
+    {
+      "cibo": "Cuori di carciofo surgelati",
+      "marca": "Cotti",
+      "field": "k",
+      "num": "223.2",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 90%",
+      "source": "USDA SR Legacy 168387 «Artichokes, (globe or french), frozen, unprepared» × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 90%",
+      "before": "225"
+    },
+    {
+      "cibo": "Cuori di carciofo surgelati",
+      "marca": "Cotti",
+      "field": "se",
+      "num": null,
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3789 «VEG,OTHER,CKD FROM FRZN(BLD,DRAIND)» 100%",
+      "source": "W-201: the raw food holds none",
+      "before": "0.5"
+    },
+    {
+      "cibo": "Cipolla",
+      "marca": "Cotta",
+      "field": "vitA",
+      "num": "0",
+      "was": "its cibo's own value (USDA SR Legacy 170000 «Onions, raw») × USDA retention factors R6 3460 «VEG,ROOTS,ETC,SAUTEED» 85%",
+      "source": "USDA SR Legacy 170000 «Onions, raw» × USDA retention factors R6 3460 «VEG,ROOTS,ETC,SAUTEED» 85%",
+      "before": "0"
+    },
+    {
+      "cibo": "Cipolla",
+      "marca": "Cotta",
+      "field": "vitC",
+      "num": "5.55",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3460 «VEG,ROOTS,ETC,SAUTEED» 75%",
+      "source": "USDA SR Legacy 170000 «Onions, raw» × USDA retention factors R6 3460 «VEG,ROOTS,ETC,SAUTEED» 75%",
+      "before": "2.92"
+    },
+    {
+      "cibo": "Cipolla",
+      "marca": "Cotta",
+      "field": "vitD",
+      "num": null,
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3460 «VEG,ROOTS,ETC,SAUTEED» 100%",
+      "source": "W-201: as the raw food's, no factor in the table",
+      "before": "0"
+    },
+    {
+      "cibo": "Cipolla",
+      "marca": "Cotta",
+      "field": "b12",
+      "num": "0",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3460 «VEG,ROOTS,ETC,SAUTEED» 100%",
+      "source": "USDA SR Legacy 170000 «Onions, raw» × USDA retention factors R6 3460 «VEG,ROOTS,ETC,SAUTEED» 100%",
+      "before": "0"
+    },
+    {
+      "cibo": "Cipolla",
+      "marca": "Cotta",
+      "field": "folate",
+      "num": "13.3",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3460 «VEG,ROOTS,ETC,SAUTEED» 70%",
+      "source": "USDA SR Legacy 170000 «Onions, raw» × USDA retention factors R6 3460 «VEG,ROOTS,ETC,SAUTEED» 70%",
+      "before": "20.72"
+    },
+    {
+      "cibo": "Cipolla",
+      "marca": "Cotta",
+      "field": "ca",
+      "num": "23",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3460 «VEG,ROOTS,ETC,SAUTEED» 100%",
+      "source": "USDA SR Legacy 170000 «Onions, raw» × USDA retention factors R6 3460 «VEG,ROOTS,ETC,SAUTEED» 100%",
+      "before": "25"
+    },
+    {
+      "cibo": "Cipolla",
+      "marca": "Cotta",
+      "field": "fe",
+      "num": "0.21",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3460 «VEG,ROOTS,ETC,SAUTEED» 100%",
+      "source": "USDA SR Legacy 170000 «Onions, raw» × USDA retention factors R6 3460 «VEG,ROOTS,ETC,SAUTEED» 100%",
+      "before": "0"
+    },
+    {
+      "cibo": "Cipolla",
+      "marca": "Cotta",
+      "field": "mg",
+      "num": "10",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3460 «VEG,ROOTS,ETC,SAUTEED» 100%",
+      "source": "USDA SR Legacy 170000 «Onions, raw» × USDA retention factors R6 3460 «VEG,ROOTS,ETC,SAUTEED» 100%",
+      "before": "9"
+    },
+    {
+      "cibo": "Cipolla",
+      "marca": "Cotta",
+      "field": "k",
+      "num": "146",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3460 «VEG,ROOTS,ETC,SAUTEED» 100%",
+      "source": "USDA SR Legacy 170000 «Onions, raw» × USDA retention factors R6 3460 «VEG,ROOTS,ETC,SAUTEED» 100%",
+      "before": "190"
+    },
+    {
+      "cibo": "Cipolla",
+      "marca": "Cotta",
+      "field": "se",
+      "num": null,
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3460 «VEG,ROOTS,ETC,SAUTEED» 100%",
+      "source": "W-201: as the raw food's, no factor in the table",
+      "before": "2.3"
+    },
+    {
+      "cibo": "Patate",
+      "marca": "Cotte",
+      "field": "vitA",
+      "num": null,
+      "was": "its cibo's own value (USDA SR Legacy 170026 «Potatoes, flesh a) × USDA retention factors R6 3308 «POTATOES,BOILED(PARED)DRAIN» 100%",
+      "source": "W-201: the raw food holds none",
+      "before": "0"
+    },
+    {
+      "cibo": "Patate",
+      "marca": "Cotte",
+      "field": "vitC",
+      "num": "14.775",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3308 «POTATOES,BOILED(PARED)DRAIN» 75%",
+      "source": "USDA SR Legacy 170026 «Potatoes, flesh and skin, raw» × USDA retention factors R6 3308 «POTATOES,BOILED(PARED)DRAIN» 75%",
+      "before": "14.18"
+    },
+    {
+      "cibo": "Patate",
+      "marca": "Cotte",
+      "field": "vitD",
+      "num": null,
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3308 «POTATOES,BOILED(PARED)DRAIN» 100%",
+      "source": "W-201: as the raw food's, no factor in the table",
+      "before": "0"
+    },
+    {
+      "cibo": "Patate",
+      "marca": "Cotte",
+      "field": "b12",
+      "num": "0",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3308 «POTATOES,BOILED(PARED)DRAIN» 100%",
+      "source": "USDA SR Legacy 170026 «Potatoes, flesh and skin, raw» × USDA retention factors R6 3308 «POTATOES,BOILED(PARED)DRAIN» 100%",
+      "before": "0"
+    },
+    {
+      "cibo": "Patate",
+      "marca": "Cotte",
+      "field": "folate",
+      "num": "11.25",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3308 «POTATOES,BOILED(PARED)DRAIN» 75%",
+      "source": "USDA SR Legacy 170026 «Potatoes, flesh and skin, raw» × USDA retention factors R6 3308 «POTATOES,BOILED(PARED)DRAIN» 75%",
+      "before": "19.5"
+    },
+    {
+      "cibo": "Patate",
+      "marca": "Cotte",
+      "field": "ca",
+      "num": "11.4",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3308 «POTATOES,BOILED(PARED)DRAIN» 95%",
+      "source": "USDA SR Legacy 170026 «Potatoes, flesh and skin, raw» × USDA retention factors R6 3308 «POTATOES,BOILED(PARED)DRAIN» 95%",
+      "before": "13.58"
+    },
+    {
+      "cibo": "Patate",
+      "marca": "Cotte",
+      "field": "fe",
+      "num": "0.77",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3308 «POTATOES,BOILED(PARED)DRAIN» 95%",
+      "source": "USDA SR Legacy 170026 «Potatoes, flesh and skin, raw» × USDA retention factors R6 3308 «POTATOES,BOILED(PARED)DRAIN» 95%",
+      "before": "0.86"
+    },
+    {
+      "cibo": "Patate",
+      "marca": "Cotte",
+      "field": "mg",
+      "num": "21.85",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3308 «POTATOES,BOILED(PARED)DRAIN» 95%",
+      "source": "USDA SR Legacy 170026 «Potatoes, flesh and skin, raw» × USDA retention factors R6 3308 «POTATOES,BOILED(PARED)DRAIN» 95%",
+      "before": "20.9"
+    },
+    {
+      "cibo": "Patate",
+      "marca": "Cotte",
+      "field": "k",
+      "num": "382.5",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3308 «POTATOES,BOILED(PARED)DRAIN» 90%",
+      "source": "USDA SR Legacy 170026 «Potatoes, flesh and skin, raw» × USDA retention factors R6 3308 «POTATOES,BOILED(PARED)DRAIN» 90%",
+      "before": "376.2"
+    },
+    {
+      "cibo": "Patate",
+      "marca": "Cotte",
+      "field": "se",
+      "num": null,
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 3308 «POTATOES,BOILED(PARED)DRAIN» 100%",
+      "source": "W-201: the raw food holds none",
+      "before": "0.4"
+    },
+    {
+      "cibo": "Mirtilli surgelati",
+      "marca": "Cotti",
+      "field": "vitA",
+      "num": "1.5",
+      "was": "its cibo's own value (USDA SR Legacy 173950 «Blueberries, froz) × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 75%",
+      "source": "USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 75%",
+      "before": "1.5"
+    },
+    {
+      "cibo": "Mirtilli surgelati",
+      "marca": "Cotti",
+      "field": "vitC",
+      "num": "1.75",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 70%",
+      "source": "USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 70%",
+      "before": "6.79"
+    },
+    {
+      "cibo": "Mirtilli surgelati",
+      "marca": "Cotti",
+      "field": "vitD",
+      "num": null,
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 100%",
+      "source": "W-201: as the raw food's, no factor in the table",
+      "before": "0"
+    },
+    {
+      "cibo": "Mirtilli surgelati",
+      "marca": "Cotti",
+      "field": "b12",
+      "num": "0",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 100%",
+      "source": "USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 100%",
+      "before": "0"
+    },
+    {
+      "cibo": "Mirtilli surgelati",
+      "marca": "Cotti",
+      "field": "folate",
+      "num": "3.5",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 50%",
+      "source": "USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 50%",
+      "before": "3"
+    },
+    {
+      "cibo": "Mirtilli surgelati",
+      "marca": "Cotti",
+      "field": "ca",
+      "num": "7.6",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 95%",
+      "source": "USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 95%",
+      "before": "5.7"
+    },
+    {
+      "cibo": "Mirtilli surgelati",
+      "marca": "Cotti",
+      "field": "fe",
+      "num": "0.18",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 100%",
+      "source": "USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 100%",
+      "before": "0.28"
+    },
+    {
+      "cibo": "Mirtilli surgelati",
+      "marca": "Cotti",
+      "field": "mg",
+      "num": "5",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 100%",
+      "source": "USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 100%",
+      "before": "6"
+    },
+    {
+      "cibo": "Mirtilli surgelati",
+      "marca": "Cotti",
+      "field": "k",
+      "num": "48.6",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 90%",
+      "source": "USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 90%",
+      "before": "69.3"
+    },
+    {
+      "cibo": "Mirtilli surgelati",
+      "marca": "Cotti",
+      "field": "se",
+      "num": null,
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 100%",
+      "source": "W-201: as the raw food's, no factor in the table",
+      "before": "0"
+    },
+    {
+      "cibo": "Frutti di bosco surgelati",
+      "marca": "Cotti",
+      "field": "vitC",
+      "num": "11.27",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 70%",
+      "source": "mean of USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened» + USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» + USDA SR Legacy 171710 «Blackberries, frozen, unsweetened» + USDA SR Legacy 168173 «Strawberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 70%",
+      "before": "16.19"
+    },
+    {
+      "cibo": "Frutti di bosco surgelati",
+      "marca": "Cotti",
+      "field": "vitD",
+      "num": null,
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 100%",
+      "source": "W-201: as the raw food's, no factor in the table",
+      "before": "0"
+    },
+    {
+      "cibo": "Frutti di bosco surgelati",
+      "marca": "Cotti",
+      "field": "b12",
+      "num": "0",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 100%",
+      "source": "mean of USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened» + USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» + USDA SR Legacy 171710 «Blackberries, frozen, unsweetened» + USDA SR Legacy 168173 «Strawberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 100%",
+      "before": "0"
+    },
+    {
+      "cibo": "Frutti di bosco surgelati",
+      "marca": "Cotti",
+      "field": "folate",
+      "num": "10.75",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 50%",
+      "source": "mean of USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened» + USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» + USDA SR Legacy 171710 «Blackberries, frozen, unsweetened» + USDA SR Legacy 168173 «Strawberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 50%",
+      "before": "20"
+    },
+    {
+      "cibo": "Frutti di bosco surgelati",
+      "marca": "Cotti",
+      "field": "ca",
+      "num": "18.288",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 95%",
+      "source": "mean of USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened» + USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» + USDA SR Legacy 171710 «Blackberries, frozen, unsweetened» + USDA SR Legacy 168173 «Strawberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 95%",
+      "before": "16.86"
+    },
+    {
+      "cibo": "Frutti di bosco surgelati",
+      "marca": "Cotti",
+      "field": "fe",
+      "num": "0.623",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 100%",
+      "source": "mean of USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened» + USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» + USDA SR Legacy 171710 «Blackberries, frozen, unsweetened» + USDA SR Legacy 168173 «Strawberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 100%",
+      "before": "0.32"
+    },
+    {
+      "cibo": "Frutti di bosco surgelati",
+      "marca": "Cotti",
+      "field": "mg",
+      "num": "15.25",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 100%",
+      "source": "mean of USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened» + USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» + USDA SR Legacy 171710 «Blackberries, frozen, unsweetened» + USDA SR Legacy 168173 «Strawberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 100%",
+      "before": "14.5"
+    },
+    {
+      "cibo": "Frutti di bosco surgelati",
+      "marca": "Cotti",
+      "field": "k",
+      "num": "118.35",
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 90%",
+      "source": "mean of USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened» + USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» + USDA SR Legacy 171710 «Blackberries, frozen, unsweetened» + USDA SR Legacy 168173 «Strawberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 90%",
+      "before": "132.08"
+    },
+    {
+      "cibo": "Frutti di bosco surgelati",
+      "marca": "Cotti",
+      "field": "se",
+      "num": null,
+      "was": "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED» 100%",
+      "source": "W-201: the raw food holds none",
+      "before": "0.15"
+    }
+  ],
+  "fill": [
+    {
+      "cibo": "Crusca in bastoncini",
+      "field": "carbs_free",
+      "num": "10",
+      "source": "derived from its own sugars + rule WHO free sugars, free: sugar, glucose syrup and malt added (Open Food Facts 8004263688229; WHO 2015)"
+    },
+    {
+      "cibo": "Pane grattugiato",
+      "field": "carbs_intrinsic",
+      "num": "6.2",
+      "source": "derived from its own sugars + rule WHO free sugars, intrinsic: the flour's own, no sugar added (Open Food Facts 8001120971388; WHO 2015)"
+    },
+    {
+      "cibo": "Pistacchi sgusciati",
+      "field": "protein_medium",
+      "num": "20.2",
+      "source": "derived from its own protein + rule DIAAS band medium (pistachio raw 86, roasted 83, Bailey 2020; bands FAO 2013)"
+    }
+  ],
+  "brands": []
+}

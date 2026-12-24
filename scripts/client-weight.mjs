@@ -1,0 +1,65 @@
+// What a page asks the browser to load, weighed on a build (W-237): every script its manifests
+// name, each packed with gzip.
+//
+//   npm run build && node scripts/client-weight.mjs          the pages, and red on one too heavy
+//   node scripts/client-weight.mjs <another .next folder>    the same, of a build kept aside
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
+
+/** The most a page may weigh, KB packed: 24 Dec's build and about 2 % over (the first line that
+ *  names it; the last is every other page's). Raised only for something the page gained. */
+export const MOST = [
+  [/\]\/elenco$|\/\[\[\.\.\.day\]\]$/, 383],
+  [/\/\[type\]\/\[id\]$|^\/kit$/, 352],
+  [/\/sessione\/\[id\]$/, 335],
+  [/\/componi$|^\/voce\/|^\/aggiungi\/pasto$/, 320],
+  [/./, 246],
+];
+const most = (page) => MOST.find(([is]) => is.test(page))[1];
+
+const names = (file) =>
+  fs.readFileSync(file, "utf8").matchAll(/static\/chunks\/([^"\\]+\.js)/g);
+
+/** Every page of a build: its scripts, their KB as they are and packed. */
+export function weigh(build) {
+  const app = path.join(build, "server/app");
+  const packed = new Map();
+  const size = (name) => {
+    if (!packed.has(name)) {
+      const bytes = fs.readFileSync(path.join(build, "static/chunks", name));
+      packed.set(name, [bytes.length, gzipSync(bytes).length]);
+    }
+    return packed.get(name);
+  };
+  return fs
+    .globSync("**/page_client-reference-manifest.js", { cwd: app })
+    .map((at) => {
+      const dir = path.dirname(at);
+      const all = new Set(
+        [at, path.join(dir, "page/build-manifest.json")].flatMap((f) =>
+          [...names(path.join(app, f))].map((m) => m[1]),
+        ),
+      );
+      const sum = (i) => [...all].reduce((n, name) => n + size(name)[i], 0) / 1024;
+      const page = "/" + dir.replace(/\([^)]*\)\/?/g, "");
+      return { page, files: all.size, kb: sum(0), packed: sum(1) };
+    })
+    .sort((a, b) => b.packed - a.packed);
+}
+
+export const tooHeavy = (pages) => pages.filter((p) => p.packed > most(p.page));
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const pages = weigh(process.argv[2] ?? "shells/web/.next");
+  if (!pages.length) throw new Error("no page found: build the app first");
+  for (const p of pages)
+    console.log(
+      `${p.page.padEnd(34)} ${p.files} files, ${p.kb.toFixed(1)} KB, ${p.packed.toFixed(1)} packed`,
+    );
+  const over = tooHeavy(pages);
+  for (const p of over)
+    console.error(`${p.page}: ${p.packed.toFixed(1)} KB packed, at most ${most(p.page)}`);
+  if (over.length) process.exit(1);
+}
