@@ -88,6 +88,9 @@ jobs:
         run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: "1"
+      # Red when a page asks the browser for more script than its most (W-237).
+      - name: The pages' weight
+        run: node scripts/client-weight.mjs
 
   # The kit gallery photographed against the committed images (PAT-94,
   # docs/runbooks/ui-audit.md): a production build on PGlite, no secret.

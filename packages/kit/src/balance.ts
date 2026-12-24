@@ -6,12 +6,10 @@
  * Pure.
  */
 import { F } from "./format";
+import { pct, ten } from "./numbers";
 
 /** What the day spends: at its end, its ±, and so far (today only). */
 export type Spend = { end: number; sd: number; sofar?: number | null };
-
-const pct = (v: number, of: number) => ((v / of) * 100).toFixed(1) + "%";
-const ten = (v: number) => Math.round(v / 10) * 10;
 
 export function kcalBalance(
   sp: Spend,

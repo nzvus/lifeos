@@ -1,0 +1,143 @@
+// W-201, W-205, PRD-22: every value of the repo's own catalogue is its source's, and no label breaks
+// its own sum.
+import { describe, expect, it } from "vitest";
+import { faults, fills, held, sources } from "./food-values.ts";
+
+const ROWS = {
+  "USDA SR Legacy 101": {
+    name: "Oranges, raw (Includes foods for USDA's Food Distribution Program)",
+    carbs: 12.5,
+    fibre: 2.2,
+    vitC: 59.1,
+    na: 100,
+  },
+  "USDA SR Legacy 102": { name: "Oranges, dried", vitC: 40 },
+  "USDA retention factors R6 109": { name: "FRUIT,STEWED", vitC: 70 },
+};
+const one = (field, num, source, more = {}) =>
+  faults(
+    held([{ file: "f", fill: [{ cibo: "Arance", field, num, source }], ...more }]),
+    ROWS,
+  ).map((f) => `${f.kind} ${f.item} ${f.field}: ${f.why}`);
+const RAW = "USDA SR Legacy 101 «Oranges, raw»";
+
+describe("a value against the row it cites (W-201)", () => {
+  it.each([
+    ["vitC", "59.1", RAW],
+    ["salt", "0.25", RAW],
+    ["carbs", "10.3", RAW],
+    ["vitC", "49.55", `mean of ${RAW} + USDA SR Legacy 102 «Oranges, dried»`],
+    ["vitC", "41.37", `${RAW} × USDA retention factors R6 109 «FRUIT,STEWED» 70%`],
+    ["vitC", "88.65", `${RAW} · scaled to his fat ×1.5`],
+  ])("%s %s holds", (f, n, s) => expect(one(f, n, s)).toEqual([]));
+
+  it.each([
+    ["vitC", "95.1", RAW, "value Arance vitC: its row gives 59.1"],
+    // the US carbs hold the fibre
+    ["carbs", "12.5", RAW, "value Arance carbs: its row gives 10.3"],
+    ["zn", "1", RAW, "row Arance zn: the row holds no zn"],
+    [
+      "vitC",
+      "40",
+      "USDA SR Legacy 102 «Oranges, raw»",
+      "row Arance vitC: USDA SR Legacy 102 is «Oranges, dried», not «Oranges, raw»",
+    ],
+    [
+      "vitC",
+      "4",
+      "CREA 007310 «Arance»",
+      "row Arance vitC: CREA 007310 is not in food-sources.json",
+    ],
+    ["vitC", "4", "valori tipici", "source Arance vitC: its source names no row"],
+  ])("%s %s is a fault", (f, n, s, why) => expect(one(f, n, s)).toEqual([why]));
+});
+
+describe("a label against its own sum (FD-08)", () => {
+  const photo = "label Zuppa, photo 1 Dec";
+  const label = (values) => [{ cibo: "Zuppa", marca: "Una", values, source: photo }];
+  const of = (values) =>
+    faults(held([{ file: "f", label: label(values) }]), ROWS).map((f) => f.why);
+  it("4·P + 4·C + 9·G + 2·F is its kcal, and 100 g hold no more", () => {
+    const good = { kcal: "128", protein: "12", carbs: "0.5", fat: "8.7", fibre: "0" };
+    expect(of(good)).toEqual([]);
+    expect(of({ ...good, kcal: "280" })).toEqual(["its macros make 128 kcal"]);
+    expect(of({ protein: "60", carbs: "50" })).toEqual([
+      "protein + carbs: 110 g in 100 g",
+    ]);
+  });
+});
+
+describe("the fat kinds of a food against its fat (W-201)", () => {
+  const rows = { "CIQUAL 101": { name: "Muffin", fat: 20, fat_mufa: 10, fat_sfa: 5 } };
+  const of = (mufa, source) =>
+    faults(
+      held([
+        {
+          file: "f",
+          fill: [
+            { cibo: "Dolce", field: "fat_mufa", num: mufa, source },
+            {
+              cibo: "Dolce",
+              field: "fat_sfa",
+              num: "16",
+              source: "CIQUAL 101 «Muffin» · label saturates",
+            },
+          ],
+        },
+      ]),
+      rows,
+    ).map((f) => f.why);
+  it("all fitted to the whole fat beside the label's own saturates make too much", () => {
+    expect(of("10", "CIQUAL 101 «Muffin» · scaled to his fat ×1")).toEqual([
+      "its fat kinds make 26 g of 20 g of fat",
+    ]);
+    const left = "scaled to what the label's fat leaves without its saturates ×0.267";
+    expect(of("2.67", `CIQUAL 101 «Muffin» · ${left}`)).toEqual([]);
+  });
+});
+
+describe("the fills one after the other", () => {
+  it("a correction wins, on a marca too; a value taken out is gone; a rename keeps the rest", () => {
+    const left = held([
+      {
+        file: "a",
+        fill: [
+          { cibo: "Latte X", field: "ca", num: "2000", source: "s" },
+          { cibo: "Latte X", field: "i", num: "9", source: "s" },
+        ],
+        brands: [
+          {
+            cibo: "Latte X",
+            name: "Una",
+            estimates: { ca: { num: "1", source: "s" } },
+          },
+        ],
+      },
+      {
+        file: "b",
+        renames: [{ cibo: "Latte X", to: "Latte" }],
+        correct: [
+          { cibo: "Latte", field: "ca", num: "120", was: "s", source: "t" },
+          { cibo: "Latte", field: "i", num: null, was: "s", source: "t" },
+          { cibo: "Latte", marca: "Una", field: "ca", num: "2", was: "s", source: "t" },
+        ],
+      },
+    ]);
+    expect(left.map((h) => [h.item, h.field, h.num])).toEqual([
+      ["Latte", "ca", 120],
+      ["Latte › Una", "ca", 2],
+    ]);
+  });
+});
+
+describe("the repo's catalogue (scripts/data)", () => {
+  it("every value has its source's number, and no fault is left", () => {
+    const all = held(fills());
+    expect(all.length).toBeGreaterThan(2000);
+    expect(
+      faults(all, sources()).map(
+        (f) => `${f.item} · ${f.field} = ${f.num}: ${f.why} [${f.file}]`,
+      ),
+    ).toEqual([]);
+  });
+});

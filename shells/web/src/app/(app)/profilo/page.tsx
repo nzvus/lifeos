@@ -7,8 +7,17 @@
  */
 import { readAsleepBand } from "@lifeos/core/day/hours";
 import { SLEEP_KINDS } from "@lifeos/core/goals/read";
-import { F, Glyph, PageHeader, type GlyphOf } from "@lifeos/kit";
-import type { ReactNode } from "react";
+import {
+  F,
+  PageHeader,
+  Group,
+  Key,
+  Page,
+  Say,
+  Section,
+  BareField,
+  FormError,
+} from "@lifeos/kit";
 import { getSession, requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { readSettingsCounts } from "@lifeos/core/account/counts";
@@ -37,31 +46,6 @@ import { BAND_FIELDS } from "@lifeos/core/band";
 import { BandRow } from "@/features/band/Band";
 import { FIELDS, NAMES } from "@/features/day/words";
 import { bandUser } from "@/app/_server/band";
-
-function Section({
-  name,
-  of,
-  help,
-  children,
-}: {
-  name: string;
-  of: GlyphOf;
-  help?: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className="k-section g3" aria-label={name}>
-      <h2>
-        <span className="k-hicon">
-          <Glyph of={of} size="m" />
-        </span>
-        {name}
-      </h2>
-      {help && <span className="k-meta">{help}</span>}
-      {children}
-    </section>
-  );
-}
 
 export default async function SettingsPage({
   searchParams,
@@ -100,24 +84,26 @@ export default async function SettingsPage({
     })),
   ];
   return (
-    <main className="k-page has-bd">
+    <Page>
       <PageHeader
         title="Profilo"
         context="tu, i tuoi dati e ciò che vale per ogni giorno"
         back={{ label: "Oggi", href: "/oggi" }}
         of={{ place: "impostazioni" }}
       />
-      <Section name="Account" of={{ fam: "settings", kind: "account" }}>
-        <div className="k-line between">
-          <span className="k-body">{session?.user.email}</span>
+      <Section title="Account" of={{ fam: "settings", kind: "account" }}>
+        <Group flow="ends">
+          <Say as="text" inline>
+            {session?.user.email}
+          </Say>
           <SignOut />
-        </div>
+        </Group>
       </Section>
-      <Section
-        name="Corpo e giornata"
-        of={{ fam: "body" }}
-        help="Servono al motore degli obiettivi: le kcal e le proteine di ogni giorno nascono da qui."
-      >
+      <Section title="Corpo e giornata" of={{ fam: "body" }}>
+        <Say as="note">
+          Servono al motore degli obiettivi: le kcal e le proteine di ogni giorno nascono
+          da qui.
+        </Say>
         <SettingsRow
           entry={{
             fam: "body",
@@ -148,7 +134,7 @@ export default async function SettingsPage({
           }}
         />
       </Section>
-      <Section name="Tracker e tipi" of={{ fam: "catalog", kind: "types" }}>
+      <Section title="Tracker e tipi" of={{ fam: "catalog", kind: "types" }}>
         <SettingsRow
           entry={{
             fam: "catalog",
@@ -174,11 +160,10 @@ export default async function SettingsPage({
           }
         />
       </Section>
-      <Section
-        name="Preferiti e disusati"
-        of={{ ui: "star" }}
-        help="La stella e la riga spenta nell’Elenco si calcolano dall’uso, con questi numeri."
-      >
+      <Section title="Preferiti e disusati" of={{ ui: "star" }}>
+        <Say as="note">
+          La stella e la riga spenta nell’Elenco si calcolano dall’uso, con questi numeri.
+        </Say>
         <UseRuleForm
           action={saveUseRuleForm}
           initial={Object.fromEntries(
@@ -186,50 +171,42 @@ export default async function SettingsPage({
           )}
         />
       </Section>
-      <Section
-        name="Il tempo"
-        of={{ fam: "env", kind: "weather" }}
-        help="La tua città: su Oggi la temperatura, l’umidità, l’aria e la luce del giorno (Open-Meteo)."
-      >
-        <form action={savePlaceForm} className="k-line g2">
-          <input
-            className="k-text"
-            style={{ flex: 1, minWidth: 0 }}
+      <Section title="Il tempo" of={{ fam: "env", kind: "weather" }}>
+        <Say as="note">
+          La tua città: su Oggi la temperatura, l’umidità, l’aria e la luce del giorno
+          (Open-Meteo).
+        </Say>
+        <Group flow="line" send={savePlaceForm}>
+          <BareField
+            beside
             name="city"
-            defaultValue={place?.name ?? ""}
+            start={place?.name ?? ""}
             placeholder="per esempio: Bologna"
-            aria-label="La tua città"
+            label="La tua città"
           />
-          <button type="submit" className="k-btn secondary">
-            Salva
-          </button>
-        </form>
+          <Key sends>Salva</Key>
+        </Group>
         {placeParam === "nontrovato" && (
-          <p className="k-help" role="alert">
-            Non trovo questa città: prova col nome in italiano o in inglese.
-          </p>
+          <FormError text="Non trovo questa città: prova col nome in italiano o in inglese." />
         )}
         {placeParam === "ok" && place && (
-          <p className="k-help" role="status">
+          <Say as="help" now="status">
             Fatto: {place.name}.
-          </p>
+          </Say>
         )}
       </Section>
-      <Section
-        name="Manubri"
-        of={{ fam: "train", kind: "session" }}
-        help="I manubri della tua palestra, kg ciascuno: il passo propone il prossimo che hai. «2–10» vuol dire ogni kg."
-      >
+      <Section title="Manubri" of={{ fam: "train", kind: "session" }}>
+        <Say as="note">
+          I manubri della tua palestra, kg ciascuno: il passo propone il prossimo che hai.
+          «2–10» vuol dire ogni kg.
+        </Say>
         <RackForm action={saveRackForm} initial={{ rack: rack ? rackText(rack) : "" }} />
       </Section>
-      <Section name="Aspetto" of={{ ui: "theme" }}>
+      <Section title="Aspetto" of={{ ui: "theme" }}>
         <ThemePicker />
       </Section>
-      <Section
-        name="I tuoi dati"
-        of={{ fam: "settings", kind: "data" }}
-        help="Sempre tuoi: scaricali quando vuoi."
-      >
+      <Section title="I tuoi dati" of={{ fam: "settings", kind: "data" }}>
+        <Say as="note">Sempre tuoi: scaricali quando vuoi.</Say>
         <SettingsRow
           entry={{
             fam: "settings",
@@ -242,32 +219,24 @@ export default async function SettingsPage({
           note={"ogni tabella, anche il cestino"}
         />
 
-        <form action="/profilo/csv" method="get" className="k-stack g1">
-          <label className="k-label" htmlFor="f-csv">
+        <Group holds="words" send={{ get: "/profilo/csv" }}>
+          <Say as="name" to="f-csv">
             Un foglio per tipo
-          </label>
-          <span className="k-help">
+          </Say>
+          <Say as="help" inline>
             Le voci di un tipo come foglio di calcolo (CSV): una riga per voce, un pasto
             una riga per cibo con i suoi valori.
-          </span>
-          <div className="k-line g2">
-            <select
+          </Say>
+          <Group flow="line">
+            <BareField
+              beside
               id="f-csv"
               name="tipo"
-              className="k-select"
-              style={{ flex: 1, minWidth: 0 }}
-            >
-              {csvKinds.map((k) => (
-                <option key={k.key} value={k.key}>
-                  {k.title}
-                </option>
-              ))}
-            </select>
-            <button type="submit" className="k-btn secondary">
-              Scarica
-            </button>
-          </div>
-        </form>
+              options={csvKinds.map((k) => ({ value: k.key, label: k.title }))}
+            />
+            <Key sends>Scarica</Key>
+          </Group>
+        </Group>
         <SettingsRow
           entry={{
             fam: "settings",
@@ -292,6 +261,6 @@ export default async function SettingsPage({
           />
         )}
       </Section>
-    </main>
+    </Page>
   );
 }

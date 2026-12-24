@@ -14,20 +14,28 @@ export function acrossBrands(
     uses: number;
     recentQty: (string | null)[] | null;
     recentAt: (string | number | null)[] | null;
+    /** Each one's day, a count of days: what places a use with no start (W-250). */
+    recentDay: (string | number | null)[] | null;
   }[],
   /** How many of the newest are kept. */
   keep: number,
 ): Map<string, { qty: (string | null)[]; at: (string | number | null)[] }> {
-  const pairs = new Map<string, { q: string | null; t: string | number | null }[]>();
+  type Use = { q: string | null; t: string | number | null; day: number };
+  const pairs = new Map<string, Use[]>();
   const branded = new Set<string>();
   for (const u of uses) {
     if (u.itemId === null || u.uses === 0) continue;
     if (u.productId !== null) branded.add(u.itemId);
     pairs.set(u.itemId, [
       ...(pairs.get(u.itemId) ?? []),
-      ...(u.recentQty ?? []).map((q, i) => ({ q, t: u.recentAt?.[i] ?? null })),
+      ...(u.recentQty ?? []).map((q, i) => ({
+        q,
+        t: u.recentAt?.[i] ?? null,
+        day: Number(u.recentDay?.[i] ?? 0),
+      })),
     ]);
   }
+  // as the read orders one group: the day first, then the start, none last in its own day
   const when = (t: string | number | null) => (t === null ? -Infinity : Number(t));
   const out = new Map<
     string,
@@ -35,7 +43,7 @@ export function acrossBrands(
   >();
   for (const id of branded) {
     const newest = [...pairs.get(id)!]
-      .sort((a, b) => when(b.t) - when(a.t))
+      .sort((a, b) => b.day - a.day || (a.t === b.t ? 0 : when(b.t) - when(a.t)))
       .slice(0, keep);
     out.set(id, { qty: newest.map((p) => p.q), at: newest.map((p) => p.t) });
   }

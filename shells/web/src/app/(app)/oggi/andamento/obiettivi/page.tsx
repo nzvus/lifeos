@@ -6,14 +6,14 @@
  * days coloured), a week's hours (study); a goal nothing counts yet faded.
  * «+ Nuovo obiettivo» opens the editor.
  */
-import { Box, F, PageHeader } from "@lifeos/kit";
-import { ownerClock } from "@/app/_server/clock";
+import { Box, F, PageHeader, Key, Page, Say, Section } from "@lifeos/kit";
+import { ownerToday } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { readDayTargets } from "@lifeos/core/day";
 import { weekCostsReader } from "@lifeos/core/energy";
 import { targetWords } from "@/features/day/nutrients";
-import { addDays, logicalDay } from "@lifeos/core/engines/time";
+import { addDays, isoWeek } from "@lifeos/core/engines/time";
 import {
   readGoals,
   readMinutes,
@@ -69,8 +69,7 @@ async function progressOf(
     g.value !== null
   ) {
     const [kind, field, text] = hours;
-    const t = new Date(today + "T00:00:00Z").getUTCDay();
-    const monday = addDays(today, -((t + 6) % 7));
+    const monday = isoWeek(today).from;
     return {
       type: "hours",
       minutes: await readMinutes(db, owner, kind, field, text, monday, today),
@@ -82,7 +81,7 @@ async function progressOf(
 export default async function GoalsPage() {
   const owner = await requireOwner();
   const db = await getDb();
-  const today = logicalDay(new Date(), (await ownerClock()).clock);
+  const today = await ownerToday();
   const goals = await readGoals(db, owner, today);
   const weight = goals.some((g) => g.source === "weight");
   const [all, targets] = await Promise.all([
@@ -99,19 +98,17 @@ export default async function GoalsPage() {
     isFoodGoal(g) || (p !== null && !kinds.get(HOURS[g.source]?.[0] ?? "").away);
   const shown = all.filter((s) => counted(s.g, s.p));
   return (
-    <main className="k-page has-bd">
+    <Page>
       <PageHeader
         title="Obiettivi"
         context={F.plural(shown.length, "obiettivo", "obiettivi")}
         back={{ label: "Andamento", href: "/oggi/andamento" }}
         of={{ fam: "goal" }}
       />
-      <section className="k-section g3" aria-label="I tuoi obiettivi">
+      <Section label="I tuoi obiettivi">
         {/* at the head, never after the list (VIS-110) */}
-        <a className="k-btn secondary" href="/oggi/andamento/obiettivi/nuovo">
-          + Nuovo obiettivo
-        </a>
-        {shown.length === 0 && <p className="k-help">Nessun obiettivo in corso.</p>}
+        <Key href="/oggi/andamento/obiettivi/nuovo">+ Nuovo obiettivo</Key>
+        {shown.length === 0 && <Say as="help">Nessun obiettivo in corso.</Say>}
         {shown.map(({ g, p }) => (
           <Box
             key={g.id}
@@ -126,8 +123,8 @@ export default async function GoalsPage() {
         ))}
         {/* Where today's kcal and grams come from: moved here from «Il giorno» (his 15 Nov: «il
             resto del testo… dovrebbe essere mostrato negli obiettivi no?»). */}
-        <p className="k-help">Oggi: {targetWords(targets)}</p>
-      </section>
-    </main>
+        <Say as="help">Oggi: {targetWords(targets)}</Say>
+      </Section>
+    </Page>
   );
 }

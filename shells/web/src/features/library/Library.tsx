@@ -18,6 +18,7 @@ import {
   type CollectionPick,
   type PlanAction,
   SHUT_ROW,
+  Section,
 } from "@lifeos/kit";
 import { useObjectVerbs, type VerbServer } from "@/features/objects/use-object-verbs";
 import { common } from "@/i18n/common";
@@ -34,6 +35,7 @@ import { catalogType } from "@lifeos/core/kinds/catalog";
 import { WAY_FIELD } from "@lifeos/core/kinds/object-types";
 import { disusedFilter, thingMark } from "@lifeos/core/catalog/disused";
 import {
+  canLog,
   firstPick,
   headValue,
   nameOfId,
@@ -316,7 +318,10 @@ function List({
         // its foods change in place (his §167).
         actions={[
           // logged now in one tap, «Annulla» in the toast (PAT-60, Q-178 (a)): no form
-          ...(server.log ? [logAction(log?.id ?? meal.id, log?.name ?? r.name)] : []),
+          // — nothing to log in one with no food left (W-244)
+          ...(server.log && canLog(meal)
+            ? [logAction(log?.id ?? meal.id, log?.name ?? r.name)]
+            : []),
           ...acts(r).filter((a) => a.key !== "startFrom"),
         ]}
         words={w.views}
@@ -326,7 +331,6 @@ function List({
                 readFoods: server.food?.lines,
                 server: server.meal,
                 brandsOf,
-                said: (undo) => verbs.say(common.states.saved, undo),
                 saved: verbs.saved,
                 refused: (why) => verbs.say(why),
                 heldRow: (id) => {
@@ -420,19 +424,9 @@ function List({
               onPack: {
                 addPack: server.brand.addPack,
                 // a confezione's grams typed on its held tile (Q-463 (M1)): «Salvato · Annulla»
-                setPack: async (
-                  id: string,
-                  size: number,
-                  unit: "g" | "ml",
-                  before: number,
-                ) => {
-                  const refused = await server.brand!.setPack(id, size, unit);
-                  if (!refused)
-                    verbs.say(
-                      common.states.saved,
-                      () => void server.brand!.setPack(id, before, unit),
-                    );
-                  return refused;
+                setPack: async (id: string, size: number, unit: "g" | "ml") => {
+                  const a = await server.brand!.setPack(id, size, unit);
+                  return a.ok ? verbs.saved(Promise.resolve(a)) : a.refused;
                 },
               },
               onCode: server.brand,
@@ -474,7 +468,7 @@ function List({
       <Box key={r.key} density="row" rail={false} entry={row(tab, r, value(r))} />
     );
   return (
-    <section className="k-section g3" aria-label="Catalogo">
+    <Section label="Catalogo">
       <Collection
         rows={collectionRows(lists[tab], keys, nodeOf)}
         // what he hardly uses, out until this is on or the search names it (MOD-20, Q-300 (a))
@@ -520,6 +514,6 @@ function List({
       />
       {verbs.sheet}
       {verbs.toast}
-    </section>
+    </Section>
   );
 }

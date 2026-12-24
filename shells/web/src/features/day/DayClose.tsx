@@ -6,7 +6,7 @@
  * (W-152, Q-488 (f)): the kit's `HolidayTile`; «manca qualcosa» stays plain.
  */
 import { useState, useTransition } from "react";
-import { HolidayTile } from "@lifeos/kit";
+import { HolidayTile, Group, Key, Say } from "@lifeos/kit";
 import type { Closure } from "@lifeos/core/day";
 
 const WORDS: Record<Closure, string> = {
@@ -37,58 +37,43 @@ export function DayClose({
   if (closed)
     return (
       // outside the rail: one full-width row of tiles (his §333, W-11, W-12; VIS-111)
-      <div className="k-fillrow">
+      <Group flow="keys">
         {closed === "complete" ? (
           <HolidayTile go={party}>Giornata chiusa: {WORDS[closed]}</HolidayTile>
         ) : (
-          <span className="k-infotile">Giornata chiusa: {WORDS[closed]}</span>
+          <Say as="tile">Giornata chiusa: {WORDS[closed]}</Say>
         )}
-        <button
-          type="button"
-          className="k-btn act"
-          disabled={pending}
-          onClick={() => send(null)}
-        >
+        <Key rank="act" off={pending} onPress={() => send(null)}>
           Riapri
-        </button>
-      </div>
+        </Key>
+      </Group>
     );
   return (
-    <div className="k-stack g3">
+    <Group holds="things">
       {asking ? (
         <>
-          <span className="k-infotile">Il cibo di questa giornata è tutto qui?</span>
-          <div className="k-fillrow">
-            <button
-              type="button"
-              className="k-btn act do"
-              disabled={pending}
-              onClick={() => send("complete")}
-            >
+          <Say as="tile">Il cibo di questa giornata è tutto qui?</Say>
+          <Group flow="keys">
+            <Key rank="do" off={pending} onPress={() => send("complete")}>
               Ho segnato tutto
-            </button>
-            <button
-              type="button"
-              className="k-btn act"
-              disabled={pending}
-              onClick={() => send("partial")}
-            >
+            </Key>
+            <Key rank="act" off={pending} onPress={() => send("partial")}>
               Manca qualcosa
-            </button>
-          </div>
-          <span className="k-infotile">
+            </Key>
+          </Group>
+          <Say as="tile">
             Il dispendio si calcola dai giorni chiusi: uno con qualcosa in meno conta solo
             per quello che c&apos;è.
-          </span>
+          </Say>
         </>
       ) : (
-        <div className="k-fillrow">
-          <button type="button" className="k-btn act do" onClick={() => setAsking(true)}>
+        <Group flow="keys">
+          <Key rank="do" onPress={() => setAsking(true)}>
             Chiudi la giornata
-          </button>
-        </div>
+          </Key>
+        </Group>
       )}
-      {failed && <span className="k-infotile">Non è stato salvato. Riprova.</span>}
-    </div>
+      {failed && <Say as="tile">Non è stato salvato. Riprova.</Say>}
+    </Group>
   );
 }

@@ -11,7 +11,8 @@ import { hasField, hasLines, hasParts } from "@lifeos/core/kinds/traits";
 import { lineTotals } from "@lifeos/core/food/totals";
 import { typedEstimate } from "@lifeos/core/food/meal";
 import { NAMES, TAGS } from "./words";
-import { OWN, minutesBetween, num, short } from "./boxes";
+import { OWN, minutesBetween, short } from "./boxes";
+import { numOf } from "@lifeos/core/entries/stored";
 
 /**
  * Where a meal's name goes when its box is open (his §160, §210; W-50 (1)): its meal, or the one
@@ -61,15 +62,15 @@ function value(i: DayItem): string {
     return min === null ? "" : F.hm(min);
   }
   if (head) {
-    const x = num(v[head.field]);
+    const x = numOf(v[head.field]);
     const unit = head.unit ?? i.kind.fields.find((f) => f.key === head.field)?.unit ?? "";
     return x === null ? "" : F.num(x / (head.per ?? 1), unit);
   }
   // A kind of the person's own: its first number, with its unit.
   const f = i.kind.fields.find(
-    (x) => ["number", "integer"].includes(x.type) && num(v[x.key]) !== null,
+    (x) => ["number", "integer"].includes(x.type) && numOf(v[x.key]) !== null,
   );
-  return f ? F.num(num(v[f.key])!, f.unit ?? "") : "";
+  return f ? F.num(numOf(v[f.key])!, f.unit ?? "") : "";
 }
 
 function meta(i: DayItem): string {
@@ -86,7 +87,7 @@ function meta(i: DayItem): string {
 function userMeta(i: DayItem): string {
   const v = i.values;
   const head = i.kind.fields.find(
-    (x) => ["number", "integer"].includes(x.type) && num(v[x.key]) !== null,
+    (x) => ["number", "integer"].includes(x.type) && numOf(v[x.key]) !== null,
   );
   const parts = i.kind.fields.flatMap((f) => {
     const x = v[f.key];

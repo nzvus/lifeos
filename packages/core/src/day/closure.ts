@@ -6,7 +6,7 @@
  * closures were converted; reopening removes it.
  */
 import { and, eq } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { decisions } from "../db/schema";
 import type { IsoDate } from "../engines/time";

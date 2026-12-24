@@ -19,7 +19,14 @@ import { lineChoices } from "@lifeos/core/food/choices";
 import { ESTIMATE_CONFIDENCE, typedEstimate } from "@lifeos/core/food/meal";
 import { isEaten, kindRegistry } from "@lifeos/core/kinds";
 import type { SaveState } from "@/features/day/EntrySheet";
-import { errorWords, managedFields, readEntryForm } from "@/features/day/entry-form";
+import {
+  errorWords,
+  formOf as asForm,
+  managedFields,
+  OPENED,
+  readEntryForm,
+  typedOver,
+} from "@/features/day/entry-form";
 import type { MealState } from "@/features/food/Composer";
 import { mealErrors, parseLines } from "@/features/food/composer";
 import { addContext } from "../../aggiungi/kinds";
@@ -45,15 +52,16 @@ export async function updateSheet(
 ): Promise<SaveState> {
   const owner = await requireOwner();
   const db = await getDb();
-  const form = formOf(data);
+  const typed = formOf(data);
+  const item = await readEntry(db, owner, id);
+  if (!item) return { errors: { form: GONE }, values: typed, n: prev.n + 1 };
+  const ctx = await addContext(db, owner, item.day);
+  const { form, opened } = typedOver(prev, typed, asForm(item, ctx.clock.timeZone));
   const again = (errors: Record<string, string>) => ({
     errors,
-    values: form,
+    values: { ...typed, [OPENED]: opened },
     n: prev.n + 1,
   });
-  const item = await readEntry(db, owner, id);
-  if (!item) return again({ form: GONE });
-  const ctx = await addContext(db, owner, item.day);
   const kind = ctx.kinds.find((k) => k.key === item.kind.key);
   if (!kind) return again({ form: "Questo tipo non si modifica da qui." });
   const checked = checkEntry(

@@ -25,6 +25,9 @@ import {
   type NutrientsData,
   type PlanAction,
   useGo,
+  SwipeRow,
+  OnRail,
+  dockTop,
 } from "@lifeos/kit";
 import { usePrepsRows } from "@/features/box/preps-row";
 import {
@@ -455,9 +458,7 @@ export function EntryRow({
     const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const reveal = () => {
       const r = el.getBoundingClientRect();
-      const floor =
-        (document.querySelector(".k-dock")?.getBoundingClientRect().top ??
-          window.innerHeight) - 8;
+      const floor = dockTop() - 8;
       if (r.top >= 0 && r.bottom <= floor) return;
       const by = r.bottom - floor;
       // come for and taller than the screen: its head, under the day's band (96, `.k-crit`)
@@ -483,277 +484,256 @@ export function EntryRow({
 
   return (
     <>
-      <div
+      <SwipeRow
         ref={self}
-        className={"k-swipe" + (dx !== 0 ? " moving" : "")}
-        {...(entry.l0 && entry.id ? { "data-part": entry.id } : {})}
-        tabIndex={0}
+        by={dx}
+        under={{ right: rkey?.word, left: "Elimina" }}
+        {...(entry.l0 && entry.id ? { part: entry.id } : {})}
         {...(proposed
           ? {}
           : {
-              "aria-label": entry.title + ": Canc per eliminare",
-              "aria-keyshortcuts": "Delete",
+              label: entry.title + ": Canc per eliminare",
+              onRemove: () => onIntent("remove"),
             })}
-        onKeyDown={(e) => {
-          if (
-            !proposed &&
-            // a click leaves the focus on its head: Del is the entry's there too (W-258)
-            (e.target === e.currentTarget
-              ? e.key === "Delete" || e.key === "Backspace"
-              : e.key === "Delete" && !!(e.target as Element).closest(".k-head"))
-          )
-            onIntent("remove");
-        }}
-        onPointerDown={down}
-        onPointerMove={move}
-        onPointerUp={up}
-        onPointerCancel={up}
+        finger={{ down, move, up }}
       >
-        <span className={"under" + (dx > 0 ? " act" : "")} aria-hidden="true">
-          {dx > 0 ? rkey?.word : "Elimina"}
-        </span>
-        <div
-          className="over"
-          style={{ transform: dx ? `translateX(${dx}px)` : undefined }}
-        >
-          {entry.l0 ? (
-            // A meal: the one box of every place (PAT-30); the day adds its porzioni and «Elimina».
-            <MealBox
-              // the Library's box (his §205): its dish is the title, its moment and a tick in a
-              // band over it when open, its moment's icon first when shut
-              entry={asMeal(shown, entry.l0.kcal?.v)}
-              band={{
-                label: shown.title,
-                done: status === "done",
-                tick: status === "done" ? STATUS_LABEL.planned : STATUS_LABEL.done,
-                // a planned's key is the ring on its rail, said once (Q-404 (a), rule 03)
-                ...(rkey ? {} : { onTick: flip }),
-              }}
-              data={entry.l0}
-              // its estimate, origine, context as every entry's tiles, its note a band (ATT-144)
-              {...mealPlan("meal", {
-                details: entry.details ?? null,
-                stepper: true,
-                facts: facts.filter((f) => f.slot in (about ?? {})),
-                ...(about?.note
-                  ? { bands: [{ slot: "note", key: "note", note: { text: about.note } }] }
-                  : {}),
-              })}
-              factsLabel={shown.title}
-              // an estimate's numbers typed in its measures (FD-92, Q-277 (a)): its one line's
-              {...(onField && facts.some((f) => f.slot === "label")
+        {entry.l0 ? (
+          // A meal: the one box of every place (PAT-30); the day adds its porzioni and «Elimina».
+          <MealBox
+            // the Library's box (his §205): its dish is the title, its moment and a tick in a
+            // band over it when open, its moment's icon first when shut
+            entry={asMeal(shown, entry.l0.kcal?.v)}
+            band={{
+              label: shown.title,
+              done: status === "done",
+              tick: status === "done" ? STATUS_LABEL.planned : STATUS_LABEL.done,
+              // a planned's key is the ring on its rail, said once (Q-404 (a), rule 03)
+              ...(rkey ? {} : { onTick: flip }),
+            }}
+            data={entry.l0}
+            // its estimate, origine, context as every entry's tiles, its note a band (ATT-144)
+            {...mealPlan("meal", {
+              details: entry.details ?? null,
+              stepper: true,
+              facts: facts.filter((f) => f.slot in (about ?? {})),
+              ...(about?.note
+                ? { bands: [{ slot: "note", key: "note", note: { text: about.note } }] }
+                : {}),
+            })}
+            factsLabel={shown.title}
+            // an estimate's numbers typed in its measures (FD-92, Q-277 (a)): its one line's
+            {...(onField && facts.some((f) => f.slot === "label")
+              ? {
+                  save: (k: string, n: number) =>
+                    onField(
+                      "stima:" + (k === "fiber" ? "fibre" : k),
+                      ESTIMATE_WORDS[k] ?? k,
+                      n,
+                    ),
+                }
+              : {})}
+            // shut, the Library's row: its mini score with the number over it, the kcal with its unit
+            density="row"
+            {...railing}
+            actions={actions}
+            // the same box as the Library's (his §199): the measures linked to the score, its
+            // ingredients as the second half — read only here until an entry's lines change in
+            // place (ADR-0007)
+            sources={CRITERION_SOURCES}
+            {...(() => {
+              const c = entry.details?.stats.find((s) => s.key === "cost");
+              return c
                 ? {
-                    save: (k: string, n: number) =>
-                      onField(
-                        "stima:" + (k === "fiber" ? "fibre" : k),
-                        ESTIMATE_WORDS[k] ?? k,
-                        n,
-                      ),
+                    price: {
+                      v: c.value,
+                      w: "",
+                      shares: (entry.details?.lines ?? []).map((l) => l.cents ?? 0),
+                      costs: (entry.details?.lines ?? []).map((l) => ({
+                        label: l.label,
+                        shown: l.cents === undefined ? "—" : F.num(l.cents / 100, "€"),
+                      })),
+                    },
                   }
-                : {})}
-              // shut, the Library's row: its mini score with the number over it, the kcal with its unit
-              density="row"
-              {...railing}
-              actions={actions}
-              // the same box as the Library's (his §199): the measures linked to the score, its
-              // ingredients as the second half — read only here until an entry's lines change in
-              // place (ADR-0007)
-              sources={CRITERION_SOURCES}
-              {...(() => {
-                const c = entry.details?.stats.find((s) => s.key === "cost");
-                return c
-                  ? {
-                      price: {
-                        v: c.value,
-                        w: "",
-                        shares: (entry.details?.lines ?? []).map((l) => l.cents ?? 0),
-                        costs: (entry.details?.lines ?? []).map((l) => ({
-                          label: l.label,
-                          shown: l.cents === undefined ? "—" : F.num(l.cents / 100, "€"),
+                : {};
+            })()}
+            {...(entry.details?.lines.length
+              ? {
+                  words: food.meal.views,
+                  ingredients: (
+                    <IngredientTable
+                      rows={entry.details.lines.map((l, i) => ({
+                        key: l.edit?.id ?? l.label + ":" + i,
+                        name: l.label,
+                        // only the amount: its kcal and price are in the measures and the cost
+                        amount: l.value.split(" · ")[0] ?? l.value,
+                        value: l.edit?.amount ?? 0,
+                        unit: l.edit?.unit ?? "",
+                        // its food's small score, as the Library's shut row (Q-184 (a))
+                        ...(l.edit && entry.lineScores?.[l.edit.id]
+                          ? { score: entry.lineScores[l.edit.id] }
+                          : {}),
+                        // typed in place, as in the Library (his §261): only this entry changes
+                        editable: !!(l.edit && onLine && !l.edit.stima),
+                        // its «marca · confezione», changed in place as in the Library (Q-238 (a))
+                        ...brandChoice(l),
+                        ...(l.href ? { href: l.href } : {}),
+                        ...(l.cents !== undefined &&
+                        entry.details!.lines.some((x) => x.cents)
+                          ? {
+                              cost: {
+                                text: F.num(l.cents / 100, "€"),
+                                w:
+                                  (l.cents /
+                                    entry.details!.lines.reduce(
+                                      (a, x) => a + (x.cents ?? 0),
+                                      0,
+                                    )) *
+                                  100,
+                              },
+                            }
+                          : {}),
+                      }))}
+                      words={{
+                        add: food.meal.ingredients.add,
+                        edit: food.meal.ingredients.edit,
+                        remove: food.meal.ingredients.swipe,
+                      }}
+                      {...(onAddLine && foods.length > 0
+                        ? { onAdd: () => setAdding((a) => !a) }
+                        : {})}
+                      finding={
+                        adding &&
+                        onAddLine && (
+                          <LineAdd
+                            cibi={foods}
+                            rankAt={rankAt}
+                            onPick={(t) => {
+                              setAdding(false);
+                              onAddLine(t.id, t.name);
+                            }}
+                            onClose={() => setAdding(false)}
+                          />
+                        )
+                      }
+                      onSet={(key, total) => {
+                        const l = entry.details?.lines.find((x) => x.edit?.id === key);
+                        if (!l?.edit || !onLine || !(total > 0)) return;
+                        return onLine(
+                          l.edit.id,
+                          l.label,
+                          +(total / l.edit.servings).toFixed(2),
+                          F.num(total, l.edit.unit),
+                        );
+                      }}
+                      onRemove={(key) => {
+                        const l = entry.details?.lines.find((x) => x.edit?.id === key);
+                        if (l?.edit && onRemoveLine) onRemoveLine(l.edit.id, l.label);
+                      }}
+                    />
+                  ),
+                }
+              : {})}
+          />
+        ) : (
+          // Every other entry, the dose's grammar (his §272–§273; Q-33 (a), target.md §8.4;
+          // PAT-108, types-left §4): one line shut, its value's tile the instrument when it
+          // has one; open, the same line, the tile grown under it, its other values and what
+          // every entry has as tiles, one actions row with the tick — no sentence, no page.
+          <PlanBox
+            // open, the head drops a value a tile below says and edits: said once (rule 03;
+            // his 1 Dec, the steps's «8.000» twice)
+            entry={
+              open &&
+              shown.value &&
+              (facts.some((f) => f.shown === shown.value && "edit" in f) ||
+                // an estimate's kcal: its tile below says it and takes it (rule 03)
+                facts.some((f) => f.slot === "label"))
+                ? { ...shown, value: "", ...(noteSaid ? { meta: "" } : {}) }
+                : open && noteSaid
+                  ? { ...shown, meta: "" }
+                  : shown
+            }
+            onOpened={setOpen}
+            {...(() => {
+              const c = entry.details?.stats.find((s) => s.key === "cost");
+              return c ? { price: { v: c.value, w: "" } } : {};
+            })()}
+            density="row"
+            {...railing}
+            // its instrument and its other values (a weigh-in's conditions, its waist: one
+            // sideways row of tiles) as data, by slot key: the box draws the approved pieces
+            // (PAT-108)
+            {...planBox(type, {
+              ...(lines.length > 0
+                ? {
+                    doors: {
+                      lines: {
+                        rows: lines.map((l) => ({
+                          fam: entry.fam,
+                          title: l.label,
+                          value: l.value,
                         })),
                       },
-                    }
-                  : {};
-              })()}
-              {...(entry.details?.lines.length
-                ? {
-                    words: food.meal.views,
-                    ingredients: (
-                      <IngredientTable
-                        rows={entry.details.lines.map((l, i) => ({
-                          key: l.edit?.id ?? l.label + ":" + i,
-                          name: l.label,
-                          // only the amount: its kcal and price are in the measures and the cost
-                          amount: l.value.split(" · ")[0] ?? l.value,
-                          value: l.edit?.amount ?? 0,
-                          unit: l.edit?.unit ?? "",
-                          // its food's small score, as the Library's shut row (Q-184 (a))
-                          ...(l.edit && entry.lineScores?.[l.edit.id]
-                            ? { score: entry.lineScores[l.edit.id] }
-                            : {}),
-                          // typed in place, as in the Library (his §261): only this entry changes
-                          editable: !!(l.edit && onLine && !l.edit.stima),
-                          // its «marca · confezione», changed in place as in the Library (Q-238 (a))
-                          ...brandChoice(l),
-                          ...(l.href ? { href: l.href } : {}),
-                          ...(l.cents !== undefined &&
-                          entry.details!.lines.some((x) => x.cents)
-                            ? {
-                                cost: {
-                                  text: F.num(l.cents / 100, "€"),
-                                  w:
-                                    (l.cents /
-                                      entry.details!.lines.reduce(
-                                        (a, x) => a + (x.cents ?? 0),
-                                        0,
-                                      )) *
-                                    100,
-                                },
-                              }
-                            : {}),
-                        }))}
-                        words={{
-                          add: food.meal.ingredients.add,
-                          edit: food.meal.ingredients.edit,
-                          remove: food.meal.ingredients.swipe,
-                        }}
-                        {...(onAddLine && foods.length > 0
-                          ? { onAdd: () => setAdding((a) => !a) }
-                          : {})}
-                        finding={
-                          adding &&
-                          onAddLine && (
-                            <LineAdd
-                              cibi={foods}
-                              rankAt={rankAt}
-                              onPick={(t) => {
-                                setAdding(false);
-                                onAddLine(t.id, t.name);
-                              }}
-                              onClose={() => setAdding(false)}
-                            />
-                          )
-                        }
-                        onSet={(key, total) => {
-                          const l = entry.details?.lines.find((x) => x.edit?.id === key);
-                          if (!l?.edit || !onLine || !(total > 0)) return;
-                          return onLine(
-                            l.edit.id,
-                            l.label,
-                            +(total / l.edit.servings).toFixed(2),
-                            F.num(total, l.edit.unit),
-                          );
-                        }}
-                        onRemove={(key) => {
-                          const l = entry.details?.lines.find((x) => x.edit?.id === key);
-                          if (l?.edit && onRemoveLine) onRemoveLine(l.edit.id, l.label);
-                        }}
-                      />
-                    ),
+                    },
                   }
-                : {})}
-            />
-          ) : (
-            // Every other entry, the dose's grammar (his §272–§273; Q-33 (a), target.md §8.4;
-            // PAT-108, types-left §4): one line shut, its value's tile the instrument when it
-            // has one; open, the same line, the tile grown under it, its other values and what
-            // every entry has as tiles, one actions row with the tick — no sentence, no page.
-            <PlanBox
-              // open, the head drops a value a tile below says and edits: said once (rule 03;
-              // his 1 Dec, the steps's «8.000» twice)
-              entry={
-                open &&
-                shown.value &&
-                (facts.some((f) => f.shown === shown.value && "edit" in f) ||
-                  // an estimate's kcal: its tile below says it and takes it (rule 03)
-                  facts.some((f) => f.slot === "label"))
-                  ? { ...shown, value: "", ...(noteSaid ? { meta: "" } : {}) }
-                  : open && noteSaid
-                    ? { ...shown, meta: "" }
-                    : shown
-              }
-              onOpened={setOpen}
-              {...(() => {
-                const c = entry.details?.stats.find((s) => s.key === "cost");
-                return c ? { price: { v: c.value, w: "" } } : {};
-              })()}
-              density="row"
-              {...railing}
-              // its instrument and its other values (a weigh-in's conditions, its waist: one
-              // sideways row of tiles) as data, by slot key: the box draws the approved pieces
-              // (PAT-108)
-              {...planBox(type, {
-                ...(lines.length > 0
-                  ? {
-                      doors: {
-                        lines: {
-                          rows: lines.map((l) => ({
-                            fam: entry.fam,
-                            title: l.label,
-                            value: l.value,
-                          })),
-                        },
-                      },
-                    }
-                  : {}),
-                instruments: entry.cube
+                : {}),
+              instruments: entry.cube
+                ? [
+                    {
+                      slot: grownSlot(type) ?? "grown",
+                      key: "cube",
+                      ...(ground ? { ground } : { cube: entry.cube }),
+                    },
+                  ]
+                : entry.trend
                   ? [
                       {
                         slot: grownSlot(type) ?? "grown",
-                        key: "cube",
-                        ...(ground ? { ground } : { cube: entry.cube }),
+                        key: "trend",
+                        trend: entry.trend,
                       },
                     ]
-                  : entry.trend
+                  : entry.grown
                     ? [
                         {
                           slot: grownSlot(type) ?? "grown",
-                          key: "trend",
-                          trend: entry.trend,
+                          key: "grown",
+                          andamento: grown!,
                         },
                       ]
-                    : entry.grown
-                      ? [
-                          {
-                            slot: grownSlot(type) ?? "grown",
-                            key: "grown",
-                            andamento: grown!,
-                          },
-                        ]
-                      : [],
-                ...(facts.length > 0 ? { facts } : {}),
-                // a diario's title is its note: said once (rule 3)
-                ...(noteBand
-                  ? {
-                      bands: [
-                        {
-                          slot: "note",
-                          key: "note",
-                          note: { text: about?.note ?? "" },
-                        },
-                      ],
-                    }
-                  : {}),
-              })}
-              {...(facts.length > 0 ? { factsLabel: entry.title } : {})}
-              actions={[
-                ...actions,
-                ...noteAct(about?.note ?? "", editsNote ? onNote : undefined),
-                // a done's way back; a planned's key is on its rail, a session's too (Q-405 (a))
-                ...(rkey ? [] : [null]).map(() => ({
-                  key: "tick",
-                  label: status === "done" ? STATUS_LABEL.planned : STATUS_LABEL.done,
-                  icon: "done" as const,
-                  pressed: status === "done",
-                  onClick: flip,
-                })),
-              ]}
-            />
-          )}
-        </div>
-      </div>
+                    : [],
+              ...(facts.length > 0 ? { facts } : {}),
+              // a diario's title is its note: said once (rule 3)
+              ...(noteBand
+                ? {
+                    bands: [
+                      {
+                        slot: "note",
+                        key: "note",
+                        note: { text: about?.note ?? "" },
+                      },
+                    ],
+                  }
+                : {}),
+            })}
+            {...(facts.length > 0 ? { factsLabel: entry.title } : {})}
+            actions={[
+              ...actions,
+              ...noteAct(about?.note ?? "", editsNote ? onNote : undefined),
+              // a done's way back; a planned's key is on its rail, a session's too (Q-405 (a))
+              ...(rkey ? [] : [null]).map(() => ({
+                key: "tick",
+                label: status === "done" ? STATUS_LABEL.planned : STATUS_LABEL.done,
+                icon: "done" as const,
+                pressed: status === "done",
+                onClick: flip,
+              })),
+            ]}
+          />
+        )}
+      </SwipeRow>
       {clockOf && (clockOf === "time" ? onTime : onEnd) && (
-        <div className={"k-railed" + (mode === "times" ? " wide" : "")}>
+        <OnRail as="clock" wide={mode === "times"}>
           <ClockPicker
             key={clockOf}
             value={clockAt}
@@ -775,7 +755,7 @@ export function EntryRow({
               : {})}
             onCancel={() => setClock(null)}
           />
-        </div>
+        </OnRail>
       )}
     </>
   );

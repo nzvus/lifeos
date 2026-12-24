@@ -18,6 +18,7 @@
  */
 import { gradeOf } from "../judgements/cuts";
 import { bandScore } from "../judgements/model";
+import { mean } from "../stats";
 
 export type Night = { bed: number; wake: number };
 
@@ -29,7 +30,6 @@ const MIN_NIGHTS = 3;
 const GOOD_WASO_MIN = 20;
 const WASO_TOLERANCE_MIN = 40;
 
-const mean = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const scale5 = (x: number) => Math.min(1, Math.max(0, (x - 1) / 4));
 
 /** «Come ti senti» by its answers (MOD-61): the night's quality, the morning's energy. */

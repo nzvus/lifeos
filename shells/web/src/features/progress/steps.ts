@@ -5,7 +5,7 @@
  * of the days logged, the days at the goal (its days only: weekdays for a
  * weekday goal), each day a cell of the strip. Pure.
  */
-import { F, type BoxEntry } from "@lifeos/kit";
+import { F, tint, type BoxEntry } from "@lifeos/kit";
 import { totalByDay } from "@lifeos/core/engines/signals";
 import { isoWeekday } from "@lifeos/core/engines/time";
 
@@ -35,10 +35,10 @@ export function stepsDomain(
     strip: days.map((d) => ({
       w: Math.max(1, Math.round(100 / days.length)),
       c: !by.has(d)
-        ? "var(--hairline)"
+        ? tint("hairline")
         : goal && counts(d)
           ? F.tone(by.get(d)! >= goal.value ? "good" : "warn")
-          : "var(--muted)",
+          : tint("muted"),
     })),
   };
 }

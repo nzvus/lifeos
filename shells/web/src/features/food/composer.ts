@@ -7,7 +7,7 @@
  * asks for. Plus the words for core's line errors.
  */
 import type { MacroKey, NutrientsData } from "@lifeos/kit";
-import { F } from "@lifeos/kit";
+import { F, tint } from "@lifeos/kit";
 import {
   usualQty,
   weighed,
@@ -125,6 +125,20 @@ export function mealNutrients(
       ...(kinds ? { parts: kinds[f as keyof MacroKinds] } : {}),
     })),
   };
+}
+
+/**
+ * The same for a box's measures, its kcal among them: the lines' own (FD-07, FD-50), as its row and
+ * its sort say them — what the macros make is only a doubt (FD-08), never the number (W-246). A kcal
+ * no line carries stays unknown (FD-06): the kit then counts it from the macros.
+ */
+export function boxNutrients(
+  t: Record<string, number>,
+  kinds?: MacroKinds,
+  foods?: NutrientsData["foods"],
+): NutrientsData {
+  const data = mealNutrients(t, kinds, foods);
+  return t["kcal"] === undefined ? data : { ...data, kcal: { v: t["kcal"] } };
 }
 
 /** A meal block's targets for the composer (plain numbers from the page). */
@@ -406,10 +420,10 @@ export function repeatLines(
 /** A food's energy by macro, as the board's ribbon under each ingredient. */
 export function macroStrip(per100: Record<string, string>): { w: number; c: string }[] {
   const kcal = [
-    ["protein", 4, "var(--macro-protein)"],
-    ["carbs", 4, "var(--macro-carbs)"],
-    ["fat", 9, "var(--macro-fat)"],
-    ["fibre", 2, "var(--macro-fiber)"],
+    ["protein", 4, tint("macro-protein")],
+    ["carbs", 4, tint("macro-carbs")],
+    ["fat", 9, tint("macro-fat")],
+    ["fibre", 2, tint("macro-fiber")],
   ].map(([k, f, c]) => ({
     v: Number(per100[k as string] ?? 0) * (f as number),
     c: c as string,

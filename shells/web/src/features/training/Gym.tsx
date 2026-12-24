@@ -19,6 +19,8 @@ import {
   type BoxEntry,
   type CubeData,
   type Fact,
+  Page,
+  Section,
 } from "@lifeos/kit";
 import type { SetInput } from "@lifeos/core/training/write";
 import { nextPosition } from "@lifeos/core/engines/training/sides";
@@ -58,10 +60,8 @@ import type { DoneSet, GymActions, GymExercise, Phase, Sides } from "./gym-types
 const W = training.gym;
 
 export type { DoneSet, GymActions, GymExercise, Phase } from "./gym-types";
-
 type Ref = { entryId: string; position: number };
 type Typed = { key: string; reps?: number; kg?: number; dur?: number };
-const round = (v: number) => Math.round(v * 100) / 100;
 
 export function Gym({
   session,
@@ -388,7 +388,7 @@ export function Gym({
   // the server at each tap, its times kept (ACT-13) — both numbers sent, so a tap never
   // overwrites the one before it.
   const put = (k: "reps" | "dur" | "kg", v: number) => {
-    const t: Typed = { ...mine, [k]: round(v) };
+    const t: Typed = { ...mine, [k]: Math.round(v * 100) / 100 };
     setTyped(t);
     if (!fixed) return;
     const s = (n: number | undefined) => (n === undefined ? undefined : String(n));
@@ -650,8 +650,8 @@ export function Gym({
     const now = { session, exercises, phase: phase.kind };
     const running = phase.kind === "set" || phase.kind === "setup";
     return (
-      <main className="k-page k-liverun fam-train">
-        <section className="k-liveground" aria-label={W.place}>
+      <Page running="train">
+        <Section ground="live" label={W.place}>
           <GymHead
             entry={session.entry}
             parts={adv.parts}
@@ -741,7 +741,7 @@ export function Gym({
               );
             }}
           />
-        </section>
+        </Section>
         <GymFoot label={label || W.row} hue={cube.parts[at]?.hue} steps={foot} now={now}>
           <ClockKey
             {...main}
@@ -768,7 +768,7 @@ export function Gym({
         )}
         {confirm}
         {toast}
-      </main>
+      </Page>
     );
   }
 

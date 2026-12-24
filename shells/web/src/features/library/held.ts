@@ -10,7 +10,16 @@ export type IngredientLine = {
   format?: string;
   /** Its preset preps (Q-410 (a)). */
   stati?: string[];
+  /** The marca it stores, no longer offered (`RecipeChoice`). */
+  gone?: string;
 };
+
+/**
+ * Which stored line it is, as the writers find it (`lineAsShown`): its food and the marca it
+ * stores, a gone one too — two lines shown as one plain food are two (W-260).
+ */
+export const lineAt = (p: Pick<IngredientLine, "key" | "gone">): string =>
+  p.gone ? p.key + ":" + p.gone : p.key;
 /** A meal held as a line, with the foods it brings, × its multiplier. */
 export type HeldMeal = { id: string; name: string; k: number; foods: IngredientLine[] };
 
@@ -23,7 +32,7 @@ export function heldAndOwn(
   recipe: RecipeChoice,
   recipes: readonly RecipeChoice[],
 ): { held: HeldMeal[]; own: IngredientLine[] } {
-  const left = new Map(recipe.parts.map((p) => [p.key, Number(p.quantity)]));
+  const left = new Map(recipe.parts.map((p) => [lineAt(p), Number(p.quantity)]));
   const held = (recipe.parents ?? []).flatMap(({ id, k }) => {
     const meal = recipes.find((r) => r.recipeId === id);
     if (!meal) return [];
@@ -34,11 +43,11 @@ export function heldAndOwn(
     }));
     // the exact amount, not the one shown: 0,05 g of rounding is no food of its own
     for (const p of meal.parts)
-      left.set(p.key, (left.get(p.key) ?? 0) - Number(p.quantity) * k);
+      left.set(lineAt(p), (left.get(lineAt(p)) ?? 0) - Number(p.quantity) * k);
     return [{ id, name: meal.name, k, foods }];
   });
   const own = recipe.parts.flatMap((p) => {
-    const q = left.get(p.key) ?? 0;
+    const q = left.get(lineAt(p)) ?? 0;
     return q > 0.005
       ? [
           {
@@ -46,6 +55,7 @@ export function heldAndOwn(
             quantity: +q.toFixed(1),
             ...(p.format ? { format: p.format } : {}),
             ...(p.stati ? { stati: p.stati } : {}),
+            ...(p.gone ? { gone: p.gone } : {}),
           },
         ]
       : [];

@@ -11,6 +11,7 @@
  */
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { formOf } from "@/app/_server/form";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { checkEntry, createEntry } from "@lifeos/core/entries";
@@ -27,8 +28,7 @@ import { formLines, mealExtras, mealInput, recipeOf, saveAsRecipe } from "./meal
 export async function saveMeal(prev: MealState, data: FormData): Promise<MealState> {
   const owner = await requireOwner();
   const db = await getDb();
-  const form: Record<string, string> = {};
-  for (const [k, v] of data.entries()) if (typeof v === "string") form[k] = v;
+  const form = formOf(data);
   const lines = parseLines(form["lines"] ?? "");
   const ctx = await addContext(db, owner, form["day"]);
   const choices = await readFoodChoices(db, owner, ctx.today);

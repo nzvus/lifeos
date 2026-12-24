@@ -4,7 +4,7 @@
  * not a timing is dropped, never written; at most `MAX` a batch.
  * Written through the door like every write (PAT-24, Q-552 (a)): `recordTimingsVerb`.
  */
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { TIMING_DEVICES, TIMING_KINDS } from "../db/schema/measures";

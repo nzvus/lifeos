@@ -5,7 +5,7 @@
  * role (from the time unless chosen), a note, «Salva anche come pasto»
  * with its name. Inputs of the composer's form; the state is the composer's.
  */
-import { Field } from "@lifeos/kit";
+import { Field, Choices, FormError, Group, Section } from "@lifeos/kit";
 import { MEAL_ROLE_WORDS as ROLE_WORDS } from "@/features/day/words";
 
 export function MealWhen({
@@ -44,8 +44,7 @@ export function MealWhen({
   onSaveAs: (v: boolean) => void;
 }) {
   return (
-    <section className="k-section g4" aria-label="Quando">
-      <h2>Quando</h2>
+    <Section title="Quando" holds="fields">
       <input type="hidden" name="status" value={status} />
       <Field
         name="start"
@@ -78,18 +77,18 @@ export function MealWhen({
         error={errors["note"]}
       />
       {canSave && (
-        <div className="k-stack g2">
+        <Group>
           <input type="hidden" name="saveAs" value={saveAs ? "yes" : ""} />
-          <div className="k-chips">
-            <button
-              type="button"
-              className="k-chip"
-              aria-pressed={saveAs}
-              onClick={() => onSaveAs(!saveAs)}
-            >
-              {estimate ? "Salva anche in Libreria" : "Salva anche come pasto"}
-            </button>
-          </div>
+          <Choices
+            options={[
+              {
+                key: "save",
+                label: estimate ? "Salva anche in Libreria" : "Salva anche come pasto",
+                on: saveAs,
+              },
+            ]}
+            onPick={() => onSaveAs(!saveAs)}
+          />
           {saveAs && (
             <Field
               name="recipeName"
@@ -109,13 +108,9 @@ export function MealWhen({
               }
             />
           )}
-        </div>
+        </Group>
       )}
-      {errors["form"] && (
-        <p className="k-help" role="alert">
-          {errors["form"]}
-        </p>
-      )}
-    </section>
+      <FormError text={errors["form"]} />
+    </Section>
   );
 }

@@ -1,10 +1,4 @@
-/** Small statistics for E6. */
-export function median(xs: readonly number[]): number {
-  if (xs.length === 0) return NaN;
-  const s = [...xs].sort((a, b) => a - b);
-  const m = Math.floor(s.length / 2);
-  return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2;
-}
+/** The lines fitted for E6. */
 
 /** Least-squares slope of y over x; null with fewer than two distinct x. */
 export function slope(points: readonly { x: number; y: number }[]): number | null {

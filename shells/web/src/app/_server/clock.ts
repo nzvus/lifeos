@@ -7,9 +7,13 @@
 import "server-only";
 import { cache } from "react";
 import { readClock } from "@lifeos/core/day";
+import { logicalDay } from "@lifeos/core/engines/time";
 import { requireOwner } from "./owner";
 import { getDb } from "./runtime";
 
 export const ownerClock = cache(async () =>
   readClock(await getDb(), await requireOwner()),
 );
+
+/** The day the owner is in now, by that clock. */
+export const ownerToday = async () => logicalDay(new Date(), (await ownerClock()).clock);

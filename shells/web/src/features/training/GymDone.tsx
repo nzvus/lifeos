@@ -17,6 +17,8 @@ import {
   type CubeData,
   type Fact,
   type PlanAction,
+  Page,
+  Section,
 } from "@lifeos/kit";
 import { at as under, planBox } from "@/features/box/plan";
 import { training } from "@/i18n/training";
@@ -64,8 +66,8 @@ export function GymDone({
       ? { title: W.adviceAdd, text: toAdd[0] }
       : null;
   return (
-    <main className="k-page">
-      <section className="k-section g2" aria-label={W.place}>
+    <Page still>
+      <Section holds="rows" label={W.place}>
         <LiveStrip
           label={W.session}
           count={{ label: W.count, shown: count }}
@@ -111,12 +113,12 @@ export function GymDone({
           })}
           factsLabel={W.row}
         />
-      </section>
+      </Section>
       <LiveFoot label={W.row} fam={entry.fam} steps={[]} stepsLabel="">
         <ClockKey {...main} share={1} />
         <ActionRow actions={verbs} />
       </LiveFoot>
       {children}
-    </main>
+    </Page>
   );
 }

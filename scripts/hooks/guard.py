@@ -313,6 +313,7 @@ def changed_files() -> list[str]:
 LINT_PARTS = (
     ["node", "scripts/cpd.mjs"],
     ["node", "scripts/replaced.mjs"],
+    ["node", "scripts/wall.mjs"],
     ["npx", "--no-install", "tsx", "scripts/rename/left.ts", "--check"],
     ["python3", "scripts/css-check.py"],
     # not in `npm run lint`: CI's `reads.test.mjs` runs it (2,4 s; 22 Dec, red on a new reader with no kind)
@@ -345,6 +346,7 @@ def other_vitest() -> bool:
 
 
 LANE = Path.home() / ".cache/lifeos-heavy.lock"
+PUSH_NEXT = "lifeos-push.lock"  # beside it
 
 
 class LaneBusy(Exception):
@@ -357,18 +359,29 @@ def lane(limit: float = 240):
     Not free within `limit` s: LaneBusy. The hook itself is killed at 600 s, and a killed hook
     lets the push through unchecked, so the wait leaves room for the tests."""
     LANE.parent.mkdir(parents=True, exist_ok=True)
-    held = LANE.open("a")
-    end = time.monotonic() + limit
-    while True:
-        try:
-            fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            return held
-        except BlockingIOError:
-            if time.monotonic() >= end:
-                held.close()
-                raise LaneBusy(f"another heavy run held the lane for {limit:g} s "
-                               f"(scripts/heavy.sh, {LANE})") from None
-            time.sleep(1)
+    # a push goes next: `heavy.sh` gives the lane up while PUSH_NEXT is held. Waited for in the
+    # kernel's line, not asked once a second: the lane passes from one waiting run to the next, so
+    # a push that only asked never had it while anyone waited (24 Dec, two pushes of 240 s).
+    first, held = LANE.with_name(PUSH_NEXT).open("a"), LANE.open("a")
+
+    def late(*_):
+        raise BlockingIOError
+
+    how = fcntl.LOCK_EX if limit else fcntl.LOCK_EX | fcntl.LOCK_NB  # a timer of 0 is no timer
+    before = signal.signal(signal.SIGALRM, late)
+    signal.setitimer(signal.ITIMER_REAL, limit)
+    try:
+        fcntl.flock(first, how)
+        fcntl.flock(held, how)
+        return held
+    except BlockingIOError:
+        held.close()
+        raise LaneBusy(f"another heavy run held the lane for {limit:g} s "
+                       f"(scripts/heavy.sh, {LANE})") from None
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, before)
+        first.close()
 
 
 def wait_for_vitest(limit: int = 120) -> None:

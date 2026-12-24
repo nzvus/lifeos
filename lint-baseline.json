@@ -32,16 +32,6 @@
       "count": 7
     }
   },
-  "shells/web/src/app/(app)/oggi/andamento/come-valutiamo/page.tsx": {
-    "lifeos/no-inline-style": {
-      "count": 3
-    }
-  },
-  "shells/web/src/app/(app)/oggi/day-page.tsx": {
-    "lifeos/no-raw-form": {
-      "count": 1
-    }
-  },
   "shells/web/src/app/(app)/palestra/page.tsx": {
     "lifeos/no-raw-form": {
       "count": 2
@@ -50,14 +40,6 @@
   "shells/web/src/app/(app)/profilo/cestino/page.tsx": {
     "lifeos/no-raw-form": {
       "count": 1
-    }
-  },
-  "shells/web/src/app/(app)/profilo/page.tsx": {
-    "lifeos/no-inline-style": {
-      "count": 2
-    },
-    "lifeos/no-raw-form": {
-      "count": 2
     }
   },
   "shells/web/src/app/(app)/voce/[id]/page.tsx": {
@@ -70,63 +52,12 @@
       "count": 1
     }
   },
-  "shells/web/src/features/account/SettingsForm.tsx": {
-    "lifeos/no-raw-form": {
-      "count": 1
-    }
-  },
-  "shells/web/src/features/account/TrackerForm.tsx": {
-    "lifeos/no-inline-style": {
-      "count": 1
-    },
-    "lifeos/no-raw-form": {
-      "count": 1
-    }
-  },
-  "shells/web/src/features/day/DayPlanBar.tsx": {
-    "lifeos/no-inline-style": {
-      "count": 3
-    }
-  },
-  "shells/web/src/features/day/DayView.tsx": {
-    "lifeos/no-hand-toast": {
-      "count": 2
-    }
-  },
-  "shells/web/src/features/day/EntryRow.tsx": {
-    "lifeos/no-inline-style": {
-      "count": 1
-    }
-  },
   "shells/web/src/features/day/EntrySheet.tsx": {
     "lifeos/no-raw-form": {
       "count": 1
     }
   },
-  "shells/web/src/features/day/WeatherCard.tsx": {
-    "lifeos/no-inline-style": {
-      "count": 2
-    },
-    "lifeos/no-svg": {
-      "count": 3
-    }
-  },
   "shells/web/src/features/food/IntakeForm.tsx": {
-    "lifeos/no-raw-form": {
-      "count": 1
-    }
-  },
-  "shells/web/src/features/library/BarcodeBox.tsx": {
-    "lifeos/no-inline-style": {
-      "count": 2
-    }
-  },
-  "shells/web/src/features/library/ExerciseForm.tsx": {
-    "lifeos/no-raw-form": {
-      "count": 1
-    }
-  },
-  "shells/web/src/features/library/FoodForm.tsx": {
     "lifeos/no-raw-form": {
       "count": 1
     }
@@ -147,19 +78,6 @@
     },
     "lifeos/no-type-key-compare": {
       "count": 3
-    }
-  },
-  "shells/web/src/features/progress/WeightsForm.tsx": {
-    "lifeos/no-inline-style": {
-      "count": 1
-    },
-    "lifeos/no-raw-form": {
-      "count": 1
-    }
-  },
-  "shells/web/src/features/training/FinishSheet.tsx": {
-    "lifeos/no-inline-style": {
-      "count": 1
     }
   }
 }

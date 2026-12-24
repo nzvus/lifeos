@@ -6,9 +6,10 @@
  * coloured), pills (in line or not, what today asks), a link to where it is
  * logged. A goal nothing counts yet is faded, «nessun dato». Pure.
  */
-import { F, type BoxEntry, type State } from "@lifeos/kit";
+import { F, tint, type BoxEntry, type State } from "@lifeos/kit";
 import { isFoodGoal, type Goal, type WeightProgress } from "@lifeos/core/goals";
 import { goalText, goalTitle } from "./goals";
+import { daysOf, isoWeek } from "@lifeos/core/engines/time";
 
 export type GoalProgress =
   | { type: "weight"; p: WeightProgress | null }
@@ -123,7 +124,7 @@ export function goalRow(
           w: Math.round(100 / prog.days.filter((x) => x.counts).length),
           c:
             d.future || d.n === null
-              ? "var(--hairline)"
+              ? tint("hairline")
               : F.tone(d.n >= target ? "good" : "warn"),
         })),
       ...(counted.length > 0 && hit.length === counted.length
@@ -156,17 +157,12 @@ export function weekDays(
   today: string,
   weekdaysOnly: boolean,
 ): Extract<GoalProgress, { type: "days" }>["days"] {
-  const t = new Date(today + "T00:00:00Z").getUTCDay();
-  const monday = new Date(Date.parse(today) - ((t + 6) % 7) * 864e5);
   const by = new Map<string, number>();
   for (const c of counts) by.set(c.day, (by.get(c.day) ?? 0) + c.n);
-  return Array.from({ length: 7 }, (_, i) => {
-    const day = new Date(monday.getTime() + i * 864e5).toISOString().slice(0, 10);
-    return {
-      day,
-      n: by.get(day) ?? null,
-      future: day > today,
-      counts: !weekdaysOnly || i < 5,
-    };
-  });
+  return daysOf(isoWeek(today)).map((day, i) => ({
+    day,
+    n: by.get(day) ?? null,
+    future: day > today,
+    counts: !weekdaysOnly || i < 5,
+  }));
 }
