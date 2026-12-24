@@ -70,6 +70,12 @@ describe("what the device's worker runs (ADR-0070)", () => {
     expect(files).toBeGreaterThan(150);
     expect(found).toEqual([]);
   });
+  it("the page kept on the device reaches no server action, whatever it draws (W-237 A2)", () => {
+    const { files, found } = banned("shells/web/src/app/(device)/locale/day-here.tsx");
+    expect(files).toBeGreaterThan(100);
+    // the router's own hooks run in the browser
+    expect(found.filter((f) => !f.startsWith("next/navigation in "))).toEqual([]);
+  });
   it("the walk finds them where they are: the server's page", () => {
     const { found } = banned(HERE + "day-page.tsx");
     expect(found.some((f) => f.startsWith("next/"))).toBe(true);

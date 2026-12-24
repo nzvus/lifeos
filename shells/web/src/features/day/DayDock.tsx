@@ -52,6 +52,13 @@ const SAVE_MS = 600;
 const STEPS_OF: GlyphOf = { fam: "train", kind: "steps" };
 const WATER_OF: GlyphOf = { fam: "drink", kind: "water" };
 
+export type { DockPrefs };
+/** The day's steps read anew: the reading's id and its «Annulla» token. */
+export type DockSteps = (
+  day: string,
+  total: number,
+) => Promise<{ id: string; undo: string | null } | null>;
+
 export function DayDock({
   day,
   row,
@@ -83,11 +90,7 @@ export function DayDock({
   actions: {
     /** A thing logged: its id and its «Annulla» token (Q-544 (a)). */
     logIntake: (day: string, foodId: string) => Promise<Made | null>;
-    /** The reading's id and its «Annulla» token. */
-    logSteps: (
-      day: string,
-      total: number,
-    ) => Promise<{ id: string; undo: string | null } | null>;
+    logSteps: DockSteps;
     addWater: (ml: 250 | 500) => Promise<Made | null>;
     /** «Annulla» of a write that answered its token (PAT-21, Q-544 (a)). */
     revert: (token: string) => Promise<boolean>;

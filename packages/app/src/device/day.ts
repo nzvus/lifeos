@@ -12,8 +12,16 @@ import { readClock } from "@lifeos/core/day/read";
 import { logicalDay, type IsoDate } from "@lifeos/core/engines/time";
 import type { Owner } from "@lifeos/core/identity/owner";
 
-/** The day asked (null: today), the page's clock (an ISO instant), the area drawn. */
-export type DayAsk = { day: IsoDate | null; now: string; area: Area };
+/**
+ * The day asked (null: today), the page's clock (an ISO instant), the area drawn; `openType`: the
+ * type whose row the address opens (`apri=<type>`, `band/door`).
+ */
+export type DayAsk = {
+  day: IsoDate | null;
+  now: string;
+  area: Area;
+  openType?: string | undefined;
+};
 
 /** What the loader is asked for: the day resolved, the clock row it came from. */
 export type DayReader = (
@@ -24,6 +32,7 @@ export type DayReader = (
     now: Date;
     area: Area;
     known: Awaited<ReturnType<typeof readClock>>;
+    openType?: string | undefined;
   },
 ) => Promise<unknown>;
 
@@ -47,6 +56,7 @@ export async function dayAsked(
   const known = await readClock(db, owner);
   const now = new Date(ask.now);
   const date = ask.day ?? logicalDay(now, known.clock);
-  const day = await reader(db, owner, { date, now, area: ask.area, known });
+  const { area, openType } = ask;
+  const day = await reader(db, owner, { date, now, area, known, openType });
   return { day, ms: Math.round((performance.now() - t0) * 10) / 10 };
 }

@@ -3,8 +3,8 @@
  * schermata Home»), as v1's (ADR-0019): its name, icons and a window
  * without the browser's bars. Colours are the dark paper: the phone reads
  * this file at install, without knowing the theme, and a dark splash is
- * gentler than a white flash. No service worker: pages and data always
- * come from the network, which is what v2 does today.
+ * gentler than a white flash. Pages and data come from the network, but where the device draws
+ * Oggi (the switch's level «oggi», W-237 A2: `public/sw.js`).
  */
 import type { MetadataRoute } from "next";
 
