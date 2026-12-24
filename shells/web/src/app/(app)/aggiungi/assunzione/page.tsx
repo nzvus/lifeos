@@ -37,7 +37,7 @@ export default async function IntakePage({
         of={{ fam: "drink", kind: "supplement" }}
       />
       <section className="k-section g2" aria-label="Le tue assunzioni">
-        <form action={waterAndBack.bind(null, day)}>
+        <form action={waterAndBack.bind(null, day, day === today)}>
           <button type="submit" className="k-pick">
             <Box
               density="row"
@@ -59,7 +59,10 @@ export default async function IntakePage({
         ) : (
           <List label="Le tue assunzioni">
             {items.map((c) => (
-              <form key={c.key} action={logIntakeAndBack.bind(null, day, c.foodId!)}>
+              <form
+                key={c.key}
+                action={logIntakeAndBack.bind(null, day, day === today, c.foodId!)}
+              >
                 <button type="submit" className="k-pick">
                   <Box
                     density="row"
