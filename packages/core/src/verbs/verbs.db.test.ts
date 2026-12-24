@@ -496,7 +496,7 @@ describe("core/verbs: one function per verb (PAT-24, MOD-20)", () => {
         [oil, 10],
       ].sort(),
     );
-    // the parent goes; its foods × 2 are now the child's own
+    // the held one goes; its foods × 2 are now the holder's own
     ok(await act(db, a, "delete", "recipe", base, {}));
     expect((await item(base)).deletedAt).not.toBeNull();
     expect(await parts(child)).toEqual(

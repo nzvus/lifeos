@@ -417,7 +417,7 @@ export type RecipeChoice = {
   life?: Life;
   /** A saved estimate's typed totals (it has no parts); absent for a recipe of foods. */
   estimate?: Record<string, string>;
-  /** Its parents stored as its lines, each × k (MOD-23, ADR-0065); its parts are expanded. */
+  /** The meals it holds as lines, each × k (MOD-23, ADR-0065); its parts are expanded. */
   parents?: { id: string; k: number }[];
   /**
    * A dish made in several ways (MOD-21, Q-565 (b)): each ricetta its own choice, the most used

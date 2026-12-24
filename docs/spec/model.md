@@ -30,8 +30,6 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
     relations[]   time windows that matter (§7)
     ranges[]      fasce with sources (§5)
     away          put away: he does not use it, so no place offers it; its voci, rows and code stay
-    variants?     (object) a slot no type declares and nothing reads: a pasto's ricette are a level
-                  (MOD-21, Q-565 (b)); it goes with task 6 of change 2026-12-17-recipes
     parts, from   (signal) its entry types, named subsets an engine reads, a state's start (MOD-65)
   ```
   A user's own tracker is a row with the same shape; a **signal** (caffeine rimasta, scorte, movimento,

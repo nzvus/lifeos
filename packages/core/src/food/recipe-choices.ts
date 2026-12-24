@@ -28,7 +28,7 @@ export async function readRecipeChoices(
   foods: readonly FoodChoice[],
   days = USE_DAYS,
 ): Promise<RecipeChoice[]> {
-  // Archived ones too: an archived parent still gives its children its foods (MOD-23).
+  // Archived ones too: an archived meal still gives its foods to the ones holding it (MOD-23).
   const all = await db
     .select({
       id: catalogItems.id,
@@ -94,7 +94,7 @@ export async function readRecipeChoices(
       .filter((x) => x.itemId === id)
       .sort((a, b) => a.position - b.position)
       .map((x) => ({ ...x, unit: null }));
-  // A parent line counts as its parent's foods × k (MOD-23, ADR-0065).
+  // A held meal's line counts as its foods × k (MOD-23, ADR-0065).
   const partsOf = (id: string) => (family.has(id) ? own(id) : null);
   const resolved = recipes.flatMap((r) =>
     expandParts(r.id, partsOf).map((x, position) => ({

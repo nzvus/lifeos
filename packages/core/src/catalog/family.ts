@@ -1,11 +1,11 @@
 /**
  * core/catalog/family.ts — the family model of every catalog object
  * (dossiers/objects.md §4–§5). An item's `parentId` is a *level*: its parent is in the catalog
- * above (food › product › format). A meal's parents are its lines (parents e children: MOD-23,
+ * above (food › product › format). The meals a meal holds are its lines (MOD-23,
  * ADR-0065), `basedOnId` is provenance only («Parti da…»). The old *variant* — a parent in the
  * same catalog, storing only its differences (ADR-0060) — is no longer made or read by the app
  * (his 27 Nov §333, R-333): `basesOf`, `variantParts` and `resolveParts` stay only so that
- * `variantsToKin` can turn an old one into a child (the script, an old export loaded). Pure.
+ * `variantsToKin` can turn an old one into a line (the script, an old export loaded). Pure.
  */
 
 export type FamilyItem = { id: string; catalog: string; parentId: string | null };
@@ -69,7 +69,7 @@ export function resolveParts(
   return variantParts(parts, partsOf(id));
 }
 
-/** How deep parent lines expand (ADR-0065, the same bound as variants). */
+/** How deep a held meal's line expands (ADR-0065, the same bound as variants). */
 export const MAX_KIN_DEPTH = 3;
 
 const productOf = (p: Part) => {
@@ -81,7 +81,7 @@ export const lineKey = (p: Part) =>
   p.partItemId + "|" + (p.unit ?? "g") + "|" + (productOf(p) ?? "");
 
 /**
- * A meal's foods with its parent lines expanded (MOD-23, ADR-0065): a line whose item is another
+ * A meal's foods with its held meals expanded (MOD-23, ADR-0065): a line whose item is another
  * meal counts as that meal's foods × the line's quantity, at any depth up to three; a line in a
  * loop or deeper is left out. Equal foods (same unit and product) are summed, in first-seen order.
  * `partsOf` gives a meal's own parts, null for an item that is not a meal. Pure.
@@ -114,9 +114,9 @@ export function expandParts(
 }
 
 /**
- * A meal's lines once a stored parent is let go (MOD-23; his W-28, Q-117 (a)): the parent's line
+ * A meal's lines once a held meal is let go (MOD-23; his W-28, Q-117 (a)): the held one's line
  * leaves and its foods × k become the meal's own, added to the same food where it had one — the
- * foods unchanged, only the link gone. Null when the parent is not a meal held as a line. Pure.
+ * foods unchanged, only the link gone. Null when it is not a meal held as a line. Pure.
  */
 export function letGo(
   mine: readonly Part[],
@@ -124,12 +124,12 @@ export function letGo(
   partsOf: (id: string) => readonly Part[] | null,
 ): Part[] | null {
   const line = mine.find((p) => p.partItemId === parentId);
-  // only a meal is a parent: a food held as a line has no foods to give back
+  // only a meal is let go: a food held as a line has no foods to give back
   if (!line || partsOf(parentId) === null) return null;
   const k = Number(line.quantity ?? 1);
   const at = mine.indexOf(line);
   const next: Part[] = mine.filter((p) => p !== line).map((p) => ({ ...p }));
-  // the foods it had no line of take the parent's place, in the parent's order
+  // the foods it had no line of take the held meal's place, in its order
   const fresh: Part[] = [];
   for (const food of expandParts(parentId, partsOf)) {
     const q = Number(food.quantity ?? 0) * k;
@@ -155,10 +155,10 @@ export const nameTooLong = (name: string, current?: string | null) =>
 /**
  * An old variant as kin (his 27 Nov §333, R-333, Q-60 (a): «adesso esistono genitori e figli, non
  * "versioni"»): the lines it should hold so that `expandParts` gives what `resolveParts` gave.
- * When it only adds to its base — every base food kept, same unit and brand, never less — it is a
- * **child**: the base × 1, then what it adds (a food it raises, by the difference). Otherwise
+ * When it only adds to its base — every base food kept, same unit and brand, never less — it
+ * **holds** it: the base × 1, then what it adds (a food it raises, by the difference). Otherwise
  * (a food removed or lowered, another brand) its resolved lines become its own: a meal among
- * them is then its parent line (Purè e Ragù: Ragù × 1, Purè × 1). Pure.
+ * them is then a held one's line (Purè e Ragù: Ragù × 1, Purè × 1). Pure.
  */
 export function variantAsKin(
   baseId: string,
@@ -189,7 +189,7 @@ export function variantAsKin(
   };
 }
 
-/** An old variant converted: its new lines, whether it is a child, the base it was a variant of. */
+/** An old variant converted: its new lines, whether it holds its base (`child`), the base it was a variant of. */
 export type KinPlan = { id: string; baseId: string; lines: Part[]; child: boolean };
 
 /**

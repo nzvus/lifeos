@@ -24,5 +24,5 @@ Stop A passed: Q-565 (b), 18 Dec. No slice needs a migration (`archive/2026-12-2
 5. [x] (22 Dec, branch `b2-ricette`; spec 23 Dec: FD-02, ATT-169) The dish's voto = the mean of its ways by use (Q-567 (a)); the Elenco lists dishes.
 6. [x] (22 Dec, B1 and `b2-ricette`; spec: MOD-23, PAT-103) Out: `kinAddChild`, `kinLinkNear`, `linkNear`,
    `nearKin`; a meal goes inside from the lines' search.
-   6b. [ ] MOD-01's `variants` slot out (`kinds/catalog-type.ts:71`), with its half of the test in
+   6b. [x] (24 Dec, branch `data-w159`) MOD-01's `variants` slot out (`kinds/catalog-type.ts:71`), with its half of the test in
    `types.test.ts`.
