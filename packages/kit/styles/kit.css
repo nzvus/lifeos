@@ -638,30 +638,8 @@ textarea {
   color: inherit;
   font: inherit;
 }
-.k-head > .k-hlead {
-  /* the title keeps about six letters before the head wraps; above that it shrinks with «…» */
-  flex: 1 1 8em;
-  /* every head's first line is one height (the skyline's 28), so title, score, number and «›»
-     share one centre, wrapped or not */
-  min-height: 28px;
-}
-.k-head > .k-hright {
-  margin-left: auto;
-}
-/* a list row (tile, name, value, score) stays on one line above 360: its name may shrink further */
-.k-row.dense .k-head > .k-hlead {
-  flex-basis: 5em;
-}
-/* a head that wrapped keeps its actions and «›» on the title's line: the line starts at the
-   top, the trail as tall as the head's first line (28; a list row's tile 32) */
 .k-top > .k-line:has(> .k-trail) {
   align-items: flex-start;
-}
-.k-top > .k-line > .k-trail {
-  min-height: 28px;
-}
-.k-row.dense .k-top > .k-line > .k-trail {
-  min-height: 32px;
 }
 .k-head:focus-visible {
   outline: var(--ring) solid var(--fam);
@@ -1015,10 +993,6 @@ textarea {
 .k-act.danger {
   border-color: var(--tomato);
   color: var(--tomato);
-}
-.k-sub {
-  display: block;
-  margin-top: 0;
 }
 
 /* ---------- page header, sections, stats, sheets ---------- */
@@ -1744,9 +1718,6 @@ textarea {
 .k-row.dense .k-art {
   display: none;
 }
-.k-row.dense .k-more > div {
-  padding-left: 38px;
-}
 .k-section > h2 {
   justify-content: flex-start;
   align-items: center;
@@ -1931,31 +1902,6 @@ textarea {
   line-height: 0;
   color: var(--fam, var(--ink));
 }
-/* UI-81: a tile is filled, and only where the icon is a button; rows draw the icon bare */
-.k-glyph.tile {
-  background: var(--fam, var(--ink));
-  color: var(--sheet);
-}
-.k-glyph.tile.g-s {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--r-control);
-}
-.k-glyph.tile.g-m {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--r-control);
-}
-.k-glyph.tile.g-l {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--r-row);
-}
-.k-glyph.tile.g-xl {
-  width: 96px;
-  height: 96px;
-  border-radius: var(--r-sheet);
-}
 .k-glyph .k-tool {
   right: -4px;
   bottom: -4px;
@@ -2004,15 +1950,9 @@ textarea {
 .k-hlead.badged {
   align-items: center;
 }
-.k-top.badged > .k-lead > .k-glyph:not(.tile) {
+.k-top.badged > .k-lead > .k-glyph {
   width: 32px;
   height: 32px;
-}
-.k-row.dense .k-more > div {
-  padding-left: 40px;
-}
-.k-row.dense .k-box:not(:has(.k-hlead.badged)) .k-more > div {
-  padding-left: 0;
 }
 .k-art .k-glyph,
 .k-art .k-glyph svg {
@@ -2734,13 +2674,9 @@ textarea {
 }
 .k-slot-l0,
 .k-bribbon,
-.k-bstrip,
 .k-bpills,
 .k-baction {
   margin-top: var(--sp-2);
-}
-.k-bstrip {
-  height: var(--track);
 }
 .k-blegend {
   gap: 4px 12px;
@@ -4020,65 +3956,11 @@ button.k-link {
 .k-row.times .k-glyph-lead {
   display: none;
 }
-/* The head's icon is centred on the title and its meta line while the box is shut (also when
-   the head wraps at 320); open, it stays on the first line, or it would drift down a tall box
-   (his 16 Nov, VIS-40). The head and the meta are indented by the icon and its gap; the head
-   reaches under the icon, so the whole left edge still opens the box. */
-.k-top {
-  --indent: 24px;
-}
-.k-top.badged {
-  --indent: 40px;
-}
-.k-row.times .k-top:not(.badged) {
-  --indent: 0px;
-}
 /* the icon sits on the first line, closed and open: it never moves when the box opens (his
-   19 Nov «le icone in alto a sinistra è meglio che stiano ferme»; replaces his 16 Nov centring) */
+   19 Nov «le icone in alto a sinistra è meglio che stiano ferme»; VIS-40) */
 .k-top > .k-lead {
-  position: absolute;
-  left: 0;
-  top: 0;
-  height: max(28px, var(--indent) - 8px);
   z-index: 1;
-  width: calc(var(--indent) - 8px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   pointer-events: none;
-}
-.k-top .k-head {
-  padding-left: var(--indent);
-}
-/* the words under the title start at the box's edge, under the icon, a step below the head
-   (his 20 Nov «allineate completamente a sinistra, anche sotto l'icona… spaziati bene», §129) */
-.k-top > .k-sub {
-  padding-left: 0;
-  margin-top: var(--sp-2);
-}
-/* a list row's first line is as tall as its tile (32), so the name and the tile share a centre */
-.k-top.badged .k-hlead {
-  min-height: 32px;
-}
-/* beside an action pill (36) the first line is as tall as the pill, so both share a centre */
-.k-top > .k-line:has(> .k-trail > .k-btn) .k-hlead {
-  min-height: 36px;
-}
-/* the icon left the title's span: the widths at which a head wraps count it as before */
-.k-top .k-head > .k-hlead {
-  flex-basis: calc(6em - var(--indent));
-}
-.k-row.dense .k-top .k-head > .k-hlead {
-  flex-basis: calc(5em - var(--indent));
-}
-@media (max-width: 360px) {
-  .k-row.dense .k-top .k-head > .k-hlead {
-    flex-basis: calc(7em - var(--indent));
-  }
-  /* a list row's value that wrapped starts under the name, never at the far edge */
-  .k-row.dense .k-top.badged .k-hright {
-    margin-left: 0;
-  }
 }
 /* UI-79: the drawing behind, in the free corner under the value, never under words;
    only where the box has room (lines under the head, or open); it turns in once on load */
@@ -4203,17 +4085,11 @@ button.k-link {
 .k-more > div:has(> .k-acts) > * {
   margin-top: 0;
 }
-.k-more > div:has(> .k-acts) > .k-ribbon {
-  width: 100% !important;
-}
 .k-acts {
   grid-column: 2;
   grid-row: 1;
   flex-wrap: nowrap;
   margin: 0;
-}
-.k-more > div:has(> .k-ribbon):has(> .k-acts) > :not(.k-ribbon):not(.k-acts) {
-  grid-column: 1 / -1;
 }
 .k-row.times .k-more:has(.k-acts) {
   grid-template-rows: 1fr;
@@ -4230,10 +4106,6 @@ button.k-link {
   min-width: 0;
 }
 /* the drawing's corner stays free of words: the lines under the head stop before it (UI-79) */
-.k-row:not(.dense)
-  .k-box:is(:has(> .k-bin), :has(.k-top > .k-sub), .day):not(.is-open)
-  .k-top
-  > .k-sub,
 .k-row:not(.dense)
   .k-box:is(:has(> .k-bin), :has(.k-top > .k-sub), .day):not(.is-open)
   .k-bpills {
@@ -4657,14 +4529,6 @@ button.k-link {
   .k-vsky .col,
   .k-trail .k-sky.mini .col {
     min-width: 3px;
-  }
-  /* a list row keeps its name readable: the value goes under it rather than cut it to «La…» */
-  .k-row.dense .k-head {
-    flex-wrap: wrap;
-    row-gap: 2px;
-  }
-  .k-row.dense .k-hlead {
-    flex: 1 1 7em;
   }
   .k-month,
   .k-week {
@@ -5443,7 +5307,6 @@ body:has(> .k-shell > .k-nav):has(.k-dock) .k-toastbar {
 }
 .k-doorpanel {
   position: relative;
-  margin-top: var(--sp-2);
   padding-top: 12px;
   border-top: 1px solid var(--hairline);
 }
@@ -6565,9 +6428,6 @@ html {
 .k-head > .k-hright {
   gap: 12px;
 }
-.k-row.dense .k-top > .k-line > .k-trail {
-  margin-left: 8px;
-}
 /* an empty kin row: its «+» alone, square, the row's width, its words written (his §163) */
 .k-kinadd.k-hchip {
   gap: 2px;
@@ -6767,9 +6627,6 @@ html {
 .k-box.bands .k-head > .k-hright:empty,
 .k-box.bands .k-top > .k-line > .k-trail:empty {
   display: none;
-}
-.k-box.bands > .k-lvstrip {
-  margin: 0 var(--cell-x) 8px;
 }
 .k-box.bands .k-bin {
   margin-top: 0;
@@ -8048,13 +7905,60 @@ button.k-kname::after {
   flex: 1 1 0;
   min-width: 0;
 }
+/* its second line: one quiet tile under them, two lines at most; longer, a tap shows it whole */
 .k-box.bands > .k-top > .k-sub {
   flex: 1 0 100%;
+  box-sizing: border-box;
   min-width: 0;
+  margin: 0;
+  padding: 3px var(--cell-x);
+  border: 0;
+  border-radius: 8px;
+  background: var(--vtile);
+  text-align: left;
+}
+.k-box.bands > .k-top > .k-sub > span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-align: center;
+}
+.k-box.bands > .k-top > .k-sub.whole > span {
+  display: block;
+}
+/* a box with nothing more to open is read here: its name whole, on two lines if it must */
+.k-box.says .k-head > .k-hlead {
+  padding-inline: 4px;
+}
+.k-box.says .k-top .k-head > .k-hlead > .k-title {
+  min-width: 0;
+  white-space: normal;
+}
+.k-box.says > .k-more > div:has(> *) {
+  margin-top: 0;
+  row-gap: 0;
+}
+.k-box.says > .k-more > div > * {
+  margin-top: 0;
+  padding-top: var(--gap);
+}
+/* the strip closes the box: the lines over it keep their gap below, not above */
+.k-box.says:has(> .k-lvstrip) > .k-more > div > * {
+  padding-block: 0 var(--gap);
+}
+/* a holder of hidden fields alone is no line */
+.k-box.says:not(.is-open):not(:has(> .k-bin > :not(input[type="hidden"]), > .k-lvstrip))
+  > .k-top {
+  padding-bottom: 0;
+}
+/* an action in the head is its own tile, as tall as the name's */
+.k-box.bands .k-top > .k-line > .k-trail:has(> .k-btn) {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.k-box.bands .k-top > .k-line > .k-trail > .k-btn {
+  height: var(--cell-h);
 }
 
 /* ---------- §205: less room around every box — the rims thin and close to the contour, the
@@ -8167,7 +8071,7 @@ a.k-head.k-namego {
   left: -14px;
 }
 /* shut, the strip sits as the tiles do: one gap from the contour on every side (his §212) */
-.k-box.bands:not(.is-open) > .k-lvstrip {
+.k-box.bands > .k-lvstrip {
   margin: 0;
 }
 .k-box.bands:not(.is-open):not(:has(> :is(.k-lvstrip, .k-bin))) > .k-top {
@@ -13526,7 +13430,7 @@ button.k-ring-sq > .k-num {
 .k-favmark {
   position: absolute;
   /* on the icon tile's top right corner, 5 px out */
-  left: calc(var(--indent) - 18px);
+  left: calc(var(--cell-h) - 10px);
   top: -4px;
   /* over the box's corner drawing (`.k-artclip`, 3) */
   z-index: 4;
@@ -13538,9 +13442,6 @@ button.k-ring-sq > .k-num {
   background: var(--sheet);
   color: var(--ink);
   pointer-events: none;
-}
-.k-box.bands > .k-top > .k-favmark {
-  left: calc(var(--cell-h) - 10px);
 }
 /* an archived thing: the bin in the star's place (Q-465 (D1)) */
 .k-favmark.bin {

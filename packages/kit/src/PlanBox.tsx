@@ -651,7 +651,7 @@ export function PlanBox({
     <PartLightContext.Provider
       value={{ lit: part, set: setPart, factors: preps?.lit ?? factors, setFactors }}
     >
-      <ThingBox {...place} entry={headEntry} doors={doors} scoreElsewhere bands>
+      <ThingBox drawing {...place} entry={headEntry} doors={doors} scoreElsewhere>
         {onOpened && <Opened on={onOpened} />}
         {/* The zones in one column, one gap between any two (PAT-102; his §148: bars always had
           nothing between them and what came under). */}

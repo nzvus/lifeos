@@ -295,13 +295,7 @@ function Row({
 }) {
   return (
     // the head in tiles and what it adds a tile under it, as in Impostazioni (VIS-111)
-    <Box
-      density="row"
-      rail={false}
-      bands
-      drawing={false}
-      entry={{ fam: "settings", of: { ui }, title, value }}
-    >
+    <Box density="row" rail={false} entry={{ fam: "settings", of: { ui }, title, value }}>
       {meta && (
         <div className="k-zones">
           <InfoTile text={meta} />

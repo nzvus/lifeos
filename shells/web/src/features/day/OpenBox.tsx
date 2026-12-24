@@ -9,11 +9,11 @@ export function OpenBox({ entry, children }: { entry: BoxEntry; children?: React
   return (
     <Box
       entry={entry}
+      density="row"
       rail={false}
       {...(entry.score ? { expanded: open, moving, settled, onToggle: toggle } : {})}
     >
-      {/* with nothing to hold it still has its place: the drawing behind stands by it */}
-      {children ?? []}
+      {children}
     </Box>
   );
 }

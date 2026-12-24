@@ -12,7 +12,7 @@ export function SettingsRow({
   note: string;
 }) {
   return (
-    <Box density="row" rail={false} bands drawing={false} entry={entry}>
+    <Box density="row" rail={false} entry={entry}>
       <Group flow="tiles">
         <InfoTile text={note} />
       </Group>
