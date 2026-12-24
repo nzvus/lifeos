@@ -24,7 +24,7 @@
     "2026-12-22": "`node scripts/floors/run.mjs` (W-185), code 5ba4dd59, `next build` and `next start` on an Intel i5-14600K, node v26.15.1, PGlite on the disk, no network in any number. His data of 20 Dec, 20 migrations applied, ANALYZEd, the clock at 20 Dec 21:00. The app started new for each item; one call not counted, then 7: the median of the ms, of the statements (every one that reached the database: BEGIN and COMMIT too, and the check of what the server keeps) and of the bytes, uncompressed. An action is called as the app's script calls it from the page it is pressed on, that page just loaded; its effect seen in the tables, all put back before the next. An outside service is a local stand-in. The server's database was opened by a page first; opened by a route first (`--first route`) a page and an action's answer read again everything (the report of W-185, job L5). Raw: `LIFEOS/review/2026-12-22/l5/raw/full/`.",
     "2026-12-23": "As `2026-12-22`, on the x1yoga (i7-1185G7), other jobs beside it: the statements and the bytes hold, the ms are high (2 to 4 times) and only read against the other build of the same run. Code cbdd6544 (the ricette) against main 87d83de9, a copy of the user's data up to 21 Dec, ANALYZEd, 7 calls an item; the pages by the same app and clock (`scripts/floors/app.mjs`), four addresses.",
     "2026-12-23-band": "As `2026-12-22`, on the x1yoga (i7-1185G7), one heavy job at a time, on mains: a made-up account with no other row, made-up facts (`scripts/floors/band.mjs`), the band's switch on in the measured server alone (`FLOORS_BAND`, serve.mjs). The page's bytes are an empty account's: with the user's day they are more. Code 13dc853f. Raw: `LIFEOS/review/2026-12-23/band-row/work/floors/`.",
-    "2026-12-24-adding": "As `2026-12-22`, on the archlinux desktop, other jobs beside it: the statements and the bytes hold, the ms are not a quiet machine's. The made-up account of `e2e/made-up.ts`, not the user's data. Branch `adding-24`, 7 calls an item."
+    "2026-12-24-adding": "As `2026-12-22`, on the archlinux desktop, other jobs beside it: the statements and the bytes hold, the ms are not a quiet machine's. The made-up account of `e2e/made-up.ts`, not the user's data. Branch `adding-alone`, code 26656bd7, 7 calls an item."
   },
   "rows": {
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectCreate": {
@@ -92,10 +92,10 @@
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/exercise-actions.ts#newExercise": {
       "state": "open",
-      "now": "11 statements (3 write) · 65 ms · 21,1 KB back with the page's lists held, 38,4 with none — an esercizio of only its name (/corpo/elenco)",
+      "now": "11 statements (3 write) · 66 ms · 20,3 KB back with the page's lists held, 37,6 with none — an esercizio of only its name (/corpo/elenco)",
       "bound": "tap-changed",
       "by": "run `2026-12-24-adding` (`runs`)",
-      "next": "3 write statements (catalog_items, catalog_values, changes) to one CTE; the reads of the page after the write, of which only those the written rows touch; the 21,1 KB back are whole lists' pieces, not the changed row's"
+      "next": "3 write statements (catalog_items, catalog_values, changes) to one CTE; the reads of the page after the write, of which only those the written rows touch; the 20,3 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/exercise-view.ts#exerciseView": {
       "state": "open",
@@ -190,10 +190,10 @@
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#newIntake": {
       "state": "open",
-      "now": "18 statements (6 write) · 65 ms · 21,1 KB back with the page's lists held, 30,3 with none — an assunzione of its name and dose (/cibo/elenco?vista=assunzioni)",
+      "now": "18 statements (6 write) · 63,6 ms · 20,4 KB back with the page's lists held, 29,6 with none — an assunzione of its name and dose (/cibo/elenco?vista=assunzioni)",
       "bound": "tap-changed",
       "by": "run `2026-12-24-adding` (`runs`)",
-      "next": "two commands, the cibo and its dose, to one: 6 write statements to one CTE; the reads of the page after the write, of which only those the written rows touch; the 21,1 KB back are whole lists' pieces, not the changed row's"
+      "next": "two commands, the cibo and its dose, to one: 6 write statements to one CTE; the reads of the page after the write, of which only those the written rows touch; the 20,4 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/food-actions.ts#offerFromCode": {
       "state": "open",
@@ -324,10 +324,10 @@
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/route-actions.ts#newRoute": {
       "state": "open",
-      "now": "10 statements (3 write) · 52 ms · 20,9 KB back with the page's lists held, 20,9 with none — a percorso of only its name (/corpo/elenco?vista=percorsi)",
+      "now": "10 statements (3 write) · 50,6 ms · 20,2 KB back with the page's lists held, 20,2 with none — a percorso of only its name (/corpo/elenco?vista=percorsi)",
       "bound": "tap-changed",
       "by": "run `2026-12-24-adding` (`runs`)",
-      "next": "3 write statements (catalog_items, catalog_values, changes) to one CTE; the reads of the page after the write, of which only those the written rows touch; the 20,9 KB back are the whole page: its list is not one the phone can say it holds"
+      "next": "3 write statements (catalog_items, catalog_values, changes) to one CTE; the reads of the page after the write, of which only those the written rows touch; the 20,2 KB back are the whole page: its list is not one the phone can say it holds"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/routine-actions.ts#saveRoutine": {
       "state": "open",
