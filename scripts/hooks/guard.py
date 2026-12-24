@@ -81,7 +81,8 @@ def root_for(data: dict) -> Path:
         for to in (re.findall(rf"{START}cd\s+({WORD})", body[:push.start()])
                    + re.findall(rf"\s-C\s+({WORD})", push.group())):
             at = at / Path(to.strip("'\"")).expanduser()
-    while not at.is_dir() and at != at.parent:
+    # os.path: a path too long is no folder; Path.is_dir raises on it before Python 3.14 (CI)
+    while not os.path.isdir(at) and at != at.parent:
         at = at.parent
     here, main = git_dirs(at), git_dirs(ROOT)
     return here[0] if here and main and here[1] == main[1] else ROOT
