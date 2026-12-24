@@ -9,7 +9,7 @@
  * and a device may run it.
  */
 import { and, eq } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import { ownsItem } from "./items";
 import type { Db } from "../db/db";
 import { decisions } from "../db/schema";

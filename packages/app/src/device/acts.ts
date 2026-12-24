@@ -34,14 +34,18 @@ type Place = {
 };
 type Act = (at: Place, ...args: never[]) => Promise<unknown>;
 
-let acts: Readonly<Record<string, Act>> = {};
-export function setActs(all: Readonly<Record<string, Act>>): void {
-  acts = all;
-}
-
 /** The runs of the write under way: a device has one at a time (`asks.ts`'s queue). */
 let runs: Change[] | null = null;
-onRun((changes) => void runs?.push(...changes));
+let hears = false;
+
+let acts: Readonly<Record<string, Act>> = {};
+/** The shell's acts, from its worker; the writer's runs are heard from here on, once. */
+export function setActs(all: Readonly<Record<string, Act>>): void {
+  acts = all;
+  if (hears) return;
+  hears = true;
+  onRun((changes) => void runs?.push(...changes));
+}
 
 /** What «Annulla» puts back, by its token; the water box's writes and the acts' share it. */
 export class Undos {
