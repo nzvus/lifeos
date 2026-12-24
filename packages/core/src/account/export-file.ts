@@ -39,14 +39,14 @@ export type V2TableKey = keyof typeof V2_TABLES;
 type Json<T> = {
   [K in keyof T]: Exclude<T[K], Date> | (Date extends T[K] ? string : never);
 };
-export type RowOf<K extends V2TableKey> = Json<
+type RowOf<K extends V2TableKey> = Json<
   Omit<(typeof V2_TABLES)[K]["$inferInsert"], "userId">
 >;
 export type V2Tables = { [K in V2TableKey]: RowOf<K>[] };
 
-export type Dropped = { table: string; rows: number; why: string };
+type Dropped = { table: string; rows: number; why: string };
 
-export type Report = {
+type Report = {
   from: { format: string; version: number; exportedAt: string; refined: boolean };
   /** Rows per v2 table. */
   counts: Record<V2TableKey, number>;
@@ -70,12 +70,6 @@ export type V2File = {
  * The old Piano tables a file may still carry (an export before 0011, v1's conversion): read
  * only to make their cicli, never loaded (migration 0011, his «yc» on Q-25 (a)).
  */
-export const LEGACY_TABLES = [
-  "templates",
-  "template_blocks",
-  "cycles_state",
-  "week_layouts",
-];
 export type Legacy = {
   templates?: {
     id?: string;
@@ -127,10 +121,4 @@ export function withCycleItems(t: V2Tables, legacy: Legacy, at: string): V2Table
     ],
     catalog_values: [...t.catalog_values, ...values],
   };
-}
-
-export function emptyTables(): V2Tables {
-  return Object.fromEntries(
-    Object.keys(V2_TABLES).map((k) => [k, []]),
-  ) as unknown as V2Tables;
 }

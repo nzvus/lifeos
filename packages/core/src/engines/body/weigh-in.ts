@@ -13,7 +13,7 @@
 import type { IsoDate } from "../time/date";
 import { daysBetween } from "../time/date";
 
-export type WeighInClue =
+type WeighInClue =
   | "after_food"
   | "after_training"
   | "before_toilet"
@@ -34,7 +34,7 @@ const CLUE_FACTOR: Record<Exclude<WeighInClue, "implausible">, number> = {
   salt_up: 0.85,
   short_night: 0.9,
 };
-export const IMPLAUSIBLE = 0.02;
+const IMPLAUSIBLE = 0.02;
 const UNKNOWN = 0.75;
 const FLOOR = 0.25;
 /** kcal eaten before the scale that count as "after food" (a coffee doesn't). */
@@ -46,7 +46,7 @@ const SWING = 0.3;
 /** Hours under which a night is short (v1 sleep.ts). */
 const SHORT_NIGHT_H = 6;
 
-export type WeighInFacts = {
+type WeighInFacts = {
   /** What the person said; null when nothing. */
   said: {
     fasted: boolean | null;

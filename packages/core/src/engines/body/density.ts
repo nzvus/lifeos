@@ -9,8 +9,8 @@
  * under resistance training.
  */
 
-export const FAT_KCAL_PER_KG = 9440;
-export const LEAN_KCAL_PER_KG = 1820;
+const FAT_KCAL_PER_KG = 9440;
+const LEAN_KCAL_PER_KG = 1820;
 /** Forbes's constant, kg. */
 const FORBES = 10.4;
 
@@ -39,7 +39,7 @@ export function estimatedBodyFatPct(
   return 1.2 * bmi + 0.23 * age - 10.8 * (sex === "male" ? 1 : 0) - 5.4;
 }
 
-export type Density = { loss: number; gain: number };
+type Density = { loss: number; gain: number };
 
 /** The density of loss and gain for a body: Forbes's share for both unless given. */
 export function bodyDensity(

@@ -19,7 +19,7 @@ import { Rail } from "./Rail";
 import type { GlyphOf } from "./glyph";
 import { Score, ScoreBars, type CriteriaData } from "./Score";
 import { SecondLine } from "./SecondLine";
-import { F, MET, PART, type State } from "./format";
+import { F, type State } from "./format";
 
 export type BoxEntry = {
   fam: string;
@@ -622,8 +622,6 @@ export function Box({
 }
 
 const SCORE_WORD = { met: "bene", part: "così così", no: "male", none: "" } as const;
-export const band = (v: number) =>
-  v >= MET ? "var(--heat-good)" : v >= PART ? "var(--heat-fair)" : "var(--heat-bad)";
 
 /** A head's value: its number, its unit a size smaller (his §161). */
 /** The value's tile filled to its share (his §273): the liquid, a wave, the trend's arrow. */

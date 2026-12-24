@@ -25,15 +25,10 @@ export const tracker = {
     ["duration", "minuti"],
   ] as [string, string][],
   page: {
-    what: "Che cos'è",
     fields: "Campi",
     noFields: "Nessun campo: basta un segno",
     open: "Apri",
     newTitle: "Nuovo tracker",
-    add: "Nuovo tracker",
-    section: "Tracker",
-    empty: "Nessun tracker tuo: creane uno.",
-    emptyArchived: "Nessun tracker archiviato.",
   },
 } as const;
 

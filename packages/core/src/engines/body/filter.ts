@@ -43,17 +43,17 @@ export type BodyDay = {
 
 export type WeighIn = { day: IsoDate; kg: number; reliability: number };
 
-export type BodyPrior = {
+type BodyPrior = {
   /** Measured, or estimated (density.ts `estimatedBodyFatPct`). */
   bodyFatPct: number;
   /** A leaner fat share for a gain, when E6 knows the gain is trained. */
   gainFatShare?: number | undefined;
 };
 
-export type Estimate = { value: number; sigma: number };
-export type IntakeKind = "complete" | "likely" | "partial" | "half" | "none";
+type Estimate = { value: number; sigma: number };
+type IntakeKind = "complete" | "likely" | "partial" | "half" | "none";
 
-export type BodyStateDay = {
+type BodyStateDay = {
   day: IsoDate;
   /** The trend weight that morning, after its weigh-ins. */
   weight: Estimate;
@@ -62,7 +62,7 @@ export type BodyStateDay = {
   intake: Estimate & { kind: IntakeKind };
 };
 
-export type BodyState = {
+type BodyState = {
   /** One per day from the first weigh-in on; empty without weigh-ins. */
   days: BodyStateDay[];
   c: Estimate;

@@ -204,6 +204,31 @@ rebuilds the same commit, so the ignore script's diff was empty and it skipped.
 The script now builds production when the commit is the last deployment's
 (a redeploy). Undo: drop that `if` in `scripts/vercel-ignore.sh`.
 
+## Update 2026-12-24 — the dumps move to private storage
+
+The user's yes of 24 Dec: every encrypted dump of production (daily, before a migration, before
+a merge of data) moves to private storage, one private GitHub repository that holds nothing else.
+`scripts/store-dump.sh` pushes each dump as a branch of its own with a deploy key that opens that
+repository only, kept as a secret of the environment `prod`.
+
+- **Why:** this ADR counted on a private repository, and this one is public. Until 24 Dec the dumps
+  were its Actions artifacts, which by GitHub's rules any signed-in user can download. They were
+  always encrypted, and the key was never in the repository; but a copy taken then would open if
+  that key ever leaked. GitHub shows no count of downloads.
+- **The old ones:** all 91 (29 Sep to 24 Dec) were copied as they were to the private repository's
+  branch `archive/actions-artifacts`, outside the daily rotation, read back equal by sha256 (91 of
+  91), then deleted here.
+- **Not taken:** the private repository's artifacts (an upload from here needs an account token,
+  wider than a deploy key); Cloudflare R2 (one more account).
+- **It fails closed:** no key, no dump, a dump not encrypted, a storage a stranger can read, or a
+  storage that does not answer with the same commit stops the job. A migration is a later step of
+  that job, so it does not start.
+- **Kept:** daily dumps 60 days and never fewer than the newest 30; the others for good.
+- **`AGE_RECIPIENT` is now `DUMPS_AGE_RECIPIENT`:** a branch older than this change runs its own
+  old `migrate.yml`; with the old name gone it stops at the backup. Merge main into it first.
+- **Price:** the key can also delete from that repository (GitHub has no write-only deploy key).
+- **Undo:** `git revert`, and the variable under its old name.
+
 ## What I learned
 
 Drafted by the agent from this session, pending the developer's edit.

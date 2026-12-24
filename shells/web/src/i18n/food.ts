@@ -37,6 +37,8 @@ export const food = {
       name +
       "»: se è una sua marca, aggiungila nel suo box. Se è un’altra cosa, premi di nuovo Invio.",
     taken: "Hai già un ingrediente con questo nome.",
+    /** No answer from the server. */
+    lost: "Non è stato salvato. Riprova.",
     noName: "Open Food Facts non dà un nome: scrivilo tu.",
     foodGone: "Questo ingrediente non c’è più: scegline un altro.",
   },
@@ -313,7 +315,6 @@ export const food = {
     whole: "Il pasto",
     estimate: "Una stima a mano: registrandolo conta come stima, con questi totali.",
     foods: "Ingredienti",
-    openFood: (name: string) => "Apri " + name,
     open: "Apri",
   },
 } as const;

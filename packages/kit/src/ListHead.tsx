@@ -11,6 +11,7 @@
  */
 import { useRef, useState, type ReactNode } from "react";
 import { Glyph } from "./Glyph";
+import { WORDS } from "./words";
 
 /**
  * A name made from a row of tiles (ListHead, VariantRow): an empty name shuts the field; a
@@ -27,7 +28,7 @@ export function useNaming(onMake?: (name: string) => Promise<string | null | fal
       return;
     }
     setBusy(true);
-    const refused = await onMake(name.trim());
+    const refused = await onMake(name.trim()).catch(() => WORDS.form.failed);
     setBusy(false);
     setError(refused || null);
     if (refused === null) setNaming(false);

@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Db } from "@lifeos/core/db/db";
 import * as s from "@lifeos/core/db/schema";
 import { createTestDb, createTestUser } from "@lifeos/core/db/test-db";
-import { readFoodByBarcode } from "@lifeos/core/food/edit";
+import { createProduct, readFoodByBarcode } from "@lifeos/core/food/edit";
 import type { OffPrefill } from "@lifeos/core/food/off";
 import { ownerFromVerifiedSession, type Owner } from "@lifeos/core/identity/owner";
 import { act } from "@lifeos/core/verbs";
@@ -126,6 +126,43 @@ describe("a confezione made on a screen (W-201, FD-03)", () => {
     expect(await addBrandFromCode(soup, "96385074")).toMatchObject({ ok: true });
     expect(await packs()).toEqual(["400 g"]);
     expect(await readFoodByBarcode(db, a, "96385074")).toBe(soup);
+  });
+
+  it("door-3: a pack there already takes the code when it has none, never over another", async () => {
+    const codes = async () =>
+      (
+        await db
+          .select({ name: s.catalogItems.name, code: s.catalogValues.text })
+          .from(s.catalogValues)
+          .innerJoin(s.catalogItems, eq(s.catalogItems.id, s.catalogValues.itemId))
+          .where(
+            and(
+              eq(s.catalogValues.field, "barcode"),
+              eq(s.catalogItems.catalog, "format"),
+            ),
+          )
+      ).map((r) => [r.name.replace(/\s/g, " "), r.code]);
+    const was = await codes();
+    off({ description: "Scaffale", packageSize: "500" });
+    const brand = await createProduct(db, a, soup, "Scaffale", {});
+    expect(await addPack((brand as { id: string }).id, 500, "g")).toBeNull();
+    expect(await addBrandFromCode(soup, "12345670")).toEqual({
+      ok: true,
+      say: W.brands.code.onBrand("Scaffale"),
+    });
+    expect(await codes()).toEqual([...was, ["500 g", "12345670"]]);
+    // another code for the same pack: the first stays, and nothing says it was added
+    const no = W.brands.packTaken;
+    expect(await addBrandFromCode(soup, "65833254")).toEqual({ ok: false, say: no });
+    expect(await offerFromCode(soup, "65833254", [])).toEqual({ say: no });
+    const typed = { name: "Scaffale", barcode: "65833254", packageSize: "500" };
+    expect((await saveProduct(soup, START, form(typed))).errors).toEqual({
+      packageSize: no,
+    });
+    expect(await codes()).toEqual([...was, ["500 g", "12345670"]]);
+    await db
+      .delete(s.catalogItems)
+      .where(eq(s.catalogItems.parentId, (brand as { id: string }).id));
   });
 
   it("a new cibo from a code with no size keeps the code too", async () => {

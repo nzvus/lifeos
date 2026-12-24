@@ -26,7 +26,7 @@ import { checkedEntry, time } from "./inputs";
 import { writeLines } from "./lines";
 import { stateAt, TIMING_DEFAULTS } from "./timing";
 
-export { lockedKind, setEntryChoice, setEntryNum, setEntryServings } from "./values";
+export { setEntryChoice, setEntryNum, setEntryServings } from "./values";
 export { setEntryStatus, swapPlannedStart, type Status } from "./status";
 export { moveEntry, setEntryEnd, setEntryTime } from "./times";
 export { restoreEntry, trashEntry, trashPlanned } from "./trash";
@@ -35,7 +35,6 @@ export {
   removeEntryLine,
   setEntryLineBrand,
   setEntryLineQuantity,
-  type LineBrand,
 } from "./lines";
 
 /**

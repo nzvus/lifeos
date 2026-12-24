@@ -51,6 +51,8 @@ export const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
       ["Latte", "Latte intero"],
       ["Riso", "Passata (Mutti)"],
       ["Lidl", "Granarolo"],
+      // a meal into one that holds it
+      ["Porridge (2)", "Porridge"],
     ]);
     return r.next() < 0.6
       ? { keepId: named(p, pair[0]!), goneId: named(p, pair[1]!), at: iso(r) }

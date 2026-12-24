@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
-import { readEntry, setEntryStatus, setEntryTime } from "../entries";
+import { readEntry, readTrash, setEntryStatus, setEntryTime } from "../entries";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { finishSession, reopenSession, saveSet, startSession } from "./index";
 
@@ -126,6 +126,38 @@ describe("a session keeps the start and the end it had", () => {
     const live = await session("18:00");
     await live.tick(0, "18:12");
     expect((await said(live.id)).start).toBe(at("18:00").toISOString());
+  });
+
+  it("tapped twice, a routine begins one session (gym-10)", async () => {
+    const tap = (tappedAt: Date, exerciseIds = [bench]) =>
+      startSession(db, a, {
+        day: DAY,
+        startAt: tappedAt,
+        tappedAt,
+        routineId: null,
+        exerciseIds,
+      });
+    const now = new Date();
+    const [one, two] = await Promise.all([tap(now), tap(new Date(now.getTime() + 400))]);
+    expect(two).toBe(one);
+    expect((await readEntry(db, a, one))!.children).toHaveLength(1);
+    // another thing tapped at once, and the same one later, are their own
+    expect(await tap(now, [])).not.toBe(one);
+    expect(await tap(new Date(now.getTime() + 60_000))).not.toBe(one);
+  });
+
+  it("the bin lists every entry it holds (undo-4)", async () => {
+    const now = new Date();
+    await db.insert(s.entries).values(
+      Array.from({ length: 201 }, () => ({
+        userId: a.id,
+        kind: "water",
+        day: DAY,
+        status: "done" as const,
+        deletedAt: now,
+      })),
+    );
+    expect(await readTrash(db, a, now)).toHaveLength(201);
   });
 
   it("given another hour while in progress or planned: not done by it (gym-7)", async () => {

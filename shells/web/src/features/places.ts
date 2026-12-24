@@ -33,7 +33,7 @@ export const placeHead = (place: Place) => {
 };
 
 /** The four areas besides Today, for the dynamic `[area]` routes. */
-export const AREAS_OF_DOMAINS = ["corpo", "cibo", "mente", "soldi"] as const;
+const AREAS_OF_DOMAINS = ["corpo", "cibo", "mente", "soldi"] as const;
 export type DomainArea = (typeof AREAS_OF_DOMAINS)[number];
 export const isDomainArea = (s: string): s is DomainArea =>
   (AREAS_OF_DOMAINS as readonly string[]).includes(s);

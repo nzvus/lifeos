@@ -31,7 +31,7 @@ export type LitFactors = {
   save?: (micro: string, kept: number) => Promise<string | null>;
 };
 
-export type PartLight = {
+type PartLight = {
   lit: string | null;
   set: (key: string | null) => void;
   factors?: LitFactors | null;

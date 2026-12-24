@@ -1,24 +1,8 @@
 /**
- * core/kinds/signals.ts — the signals as `Signal`s: a view of the registry's signal types
- * (`signal-types.ts`, MOD-01), kept for their callers until they read `Type` (the path's step 3).
+ * core/kinds/signals.ts — the entries a signal of the registry reads (`signal-types.ts`,
+ * MOD-01, MOD-65).
  */
-import type { KindClass } from "./kind";
 import { TYPES } from "./types";
-
-export type Signal = {
-  key: string;
-  /** His word for it. */
-  name: string;
-  class: KindClass | null;
-  /** Derived from entries (with their keys), typed by him, or read from outside. */
-  source: { derived: readonly string[] } | "typed" | "read";
-};
-
-export const SIGNALS: readonly Signal[] = TYPES.flatMap((t) =>
-  t.form === "signal"
-    ? [{ key: t.key, name: t.name, class: t.class, source: t.source }]
-    : [],
-);
 
 /** What `partOf` reads of an entry: its type, and for a state its start. */
 type Picked = { kind: { key: string }; start?: unknown; minute?: number | null };

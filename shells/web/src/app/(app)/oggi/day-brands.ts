@@ -101,7 +101,7 @@ async function dayBrandsOf(
   own.forEach((c, i) => {
     if (preps[i]) brands[c.key] = { marche: [], stati: preps[i] };
   });
-  // each brand's chip under a line: its macros, the score the line would have (W-214)
+  // each brand's chip under a line: its kcal and macros, the score the line would have (W-214)
   const by = new Map(choices.map((c) => [c.key, c]));
   const picks = picksByFood(
     items.flatMap((i) =>
@@ -159,10 +159,10 @@ async function dayBrandsOf(
 }
 
 /** The label values a brand's chip draws (`brandFace`). */
-const CHIP_VALUES = ["protein", "carbs", "fat", "fibre"] as const;
+const CHIP_VALUES = ["kcal", "protein", "carbs", "fat", "fibre"] as const;
 
 /** A food judged after some preps: the label's values and its estimated micros (W-83 (1)). */
-export function stateJudge(j: MealRefs) {
+function stateJudge(j: MealRefs) {
   return (c: FoodChoice, per100: Record<string, string>, preps: readonly Prep[] = []) => {
     const est0 = lineEstimates({ itemId: c.foodId, productId: c.productId }, j.estimates);
     const group = c.drawing?.["group"];

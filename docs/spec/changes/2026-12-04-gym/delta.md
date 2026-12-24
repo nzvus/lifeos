@@ -115,7 +115,7 @@
   hatch (VIS-22), the last time a grey bar beside (W-54 (4)) — with **the pausa before each as a
   block**, judged too, the legend in three tiles, then the exercise's time chart (VIS-115, Strength ·
   Volume, 30 · 90 days); (2) the session in tiles (W-113): its routine's sessions as stacked cells
-  (today live, ringed), the muscles' week (four rows: name · bar with its range and today's planned
+  (today live, ringed; a session of no routine: today alone, no «l'ultima»), the muscles' week (four rows: name · bar with its range and today's planned
   hatched · «n+m»; never red while the week runs, FD-34), the exercises' tonnage against the last
   time. **The foot**: one-line tiles, − and + round at the ends, icon · number · word in the middle;
   rip and kg on the muscle's colour, pausa and «in posizione» on the tile's; what is asked (RIR, how

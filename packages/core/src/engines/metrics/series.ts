@@ -16,7 +16,7 @@ import type { MetricDefinition, MetricEntry, MetricPoint } from "./metric";
 import { bucketValue } from "./metric";
 
 /** A known value on a day. */
-export type SeriesPoint = { day: IsoDate; value: number };
+type SeriesPoint = { day: IsoDate; value: number };
 
 /**
  * One point per session in the window: the metric over the entries whose `parent` is that
@@ -54,7 +54,7 @@ export function toSeries(points: readonly MetricPoint[]): SeriesPoint[] {
   );
 }
 
-export type TrendPoint = SeriesPoint & { trend: number; sigma: number };
+type TrendPoint = SeriesPoint & { trend: number; sigma: number };
 
 /** EMA with a half-life in days; σ is the moving SD of the residuals (0 on the first point). */
 export function trend(

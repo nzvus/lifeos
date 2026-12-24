@@ -39,7 +39,7 @@ const TEF_UNTIL_MIN = 10 * 60;
 export const DAY_TAGS = ["base", "giornata", "passi", "allenamento", "digerire"] as const;
 export type DayTag = (typeof DAY_TAGS)[number];
 
-export type DayHours = {
+type DayHours = {
   frame: Span;
   /** The steps counted by this minute (BD-40: the last reading, the spans on foot). */
   stepsAt: (m: number) => number;

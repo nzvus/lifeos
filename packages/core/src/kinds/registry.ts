@@ -38,7 +38,7 @@ export type KindRegistry = {
 };
 
 /** The kind an entry falls back to when its kind is unknown or broken. */
-export function fallbackKind(key: string): Kind {
+function fallbackKind(key: string): Kind {
   return kindSchema.parse({
     key: /^[a-z][a-z0-9_]*$/.test(key) ? key : "unknown",
     family: "habit",

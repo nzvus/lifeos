@@ -16,9 +16,9 @@ import { readClock, readDaysAnd, type Only } from "./read";
 import { composeDay } from "./timeline";
 
 /** The days from `from` to `to`, both included. */
-export type Frame = { from: IsoDate; to: IsoDate };
+type Frame = { from: IsoDate; to: IsoDate };
 /** What `readClock` answers: the clock, the weights and the sex come from its one row. */
-export type Known = Awaited<ReturnType<typeof readClock>>;
+type Known = Awaited<ReturnType<typeof readClock>>;
 
 const earlier = (a: IsoDate, b: IsoDate) => (a < b ? a : b);
 const later = (a: IsoDate, b: IsoDate) => (a > b ? a : b);
