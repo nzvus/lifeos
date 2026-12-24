@@ -1,4 +1,9 @@
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import net from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Worker } from "node:worker_threads";
 import { sql } from "drizzle-orm";
 import { afterEach, expect, test, vi } from "vitest";
 import { createDb } from "@lifeos/core/db/client";
@@ -60,6 +65,7 @@ test("the database is asked as the server starts, before any request; the first 
   const base = await counting();
   await start(base.url);
   await vi.waitFor(() => expect(base.sockets).toHaveLength(1));
+  await new Promise((r) => setTimeout(r, 100));
   expect(base.statements).toEqual([]);
   await createDb(base.url).execute(sql`select 1`);
   expect(base.statements).toEqual([1]);
@@ -73,6 +79,62 @@ test("a first read that comes while it still wakes waits for the same connection
   await createDb(base.url).execute(sql`select 1`);
   expect(base.statements).toHaveLength(1);
   base.close();
+});
+
+/** A database on another thread: it hears while this one is busy. `heard`: the first word came. */
+const ELSEWHERE = `
+const { workerData: w, parentPort } = require("node:worker_threads");
+const net = require("node:net"), tls = require("node:tls");
+const heard = () => { Atomics.store(w.heard, 0, 1); Atomics.notify(w.heard, 0); };
+net.createServer((s) => {
+  s.on("error", () => {});
+  s.once("data", () => {
+    if (!w.key) return heard();
+    s.write("S");
+    const safe = new tls.TLSSocket(s, { isServer: true, key: w.key, cert: w.cert });
+    safe.on("error", () => {});
+    safe.once("data", heard);
+  });
+}).listen(0, "127.0.0.1", function () { parentPort.postMessage(this.address().port); });`;
+
+test.each(["disable", "no-verify"])(
+  "the asking has left before the modules load, however busy they keep the process (sslmode=%s)",
+  async (sslmode) => {
+    const heard = new Int32Array(new SharedArrayBuffer(4));
+    const pair: { key?: string; cert?: string } = {};
+    if (sslmode !== "disable") {
+      const dir = mkdtempSync(join(tmpdir(), "wake-"));
+      const [key, cert] = [join(dir, "key"), join(dir, "cert")];
+      const ec = ["-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes"];
+      execFileSync(
+        "openssl",
+        ["req", "-x509", ...ec, "-subj", "/CN=d", "-keyout", key, "-out", cert],
+        { stdio: "ignore" },
+      );
+      pair.key = readFileSync(key, "utf8");
+      pair.cert = readFileSync(cert, "utf8");
+      rmSync(dir, { recursive: true });
+    }
+    const base = new Worker(ELSEWHERE, { eval: true, workerData: { heard, ...pair } });
+    const port = await new Promise<number>((ok) => base.once("message", ok));
+    await start(`postgres://u:p@127.0.0.1:${port}/d?sslmode=${sslmode}`);
+    // this thread does nothing else from here, as while it loads modules
+    Atomics.wait(heard, 0, 0, 1000);
+    expect(heard[0]).toBe(1);
+    await base.terminate();
+  },
+);
+
+test("a database that is silent holds the start 200 ms at most", async () => {
+  const mute = net.createServer(() => {});
+  await new Promise<void>((ok) => mute.listen(0, "127.0.0.1", ok));
+  const { port } = mute.address() as net.AddressInfo;
+  const from = performance.now();
+  await start(`postgres://u:p@127.0.0.1:${port}/d?sslmode=no-verify`);
+  const held = performance.now() - from;
+  expect(held).toBeGreaterThan(150);
+  expect(held).toBeLessThan(1000);
+  mute.close();
 });
 
 test("a database that does not answer never stops the start: the read says it", async () => {

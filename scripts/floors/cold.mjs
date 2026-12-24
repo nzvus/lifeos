@@ -6,7 +6,7 @@
 //   npm run build && node scripts/floors/cold.mjs --out <folder> [--turns 3] [--browser]
 //     --launcher server|adapter   which of Vercel's two (cold-child.mjs)
 //     --rtt 5      ms there and back to the database, on every statement and every handshake
-//     --wake 500   ms the sleeping database takes to take its first connection
+//     --wake 500   ms the sleeping database takes from the first word it hears to its answer
 //     --kv 5       ms an answer of the Runtime Cache takes
 //     --outside 70 ms the weather's service takes
 //     --cores 1    how many processors the function has
@@ -17,6 +17,7 @@ import fs from "node:fs";
 import http from "node:http";
 import net from "node:net";
 import path from "node:path";
+import tls from "node:tls";
 import { parseArgs } from "node:util";
 import { brotliCompressSync } from "node:zlib";
 import { median } from "./wire.mjs";
@@ -119,31 +120,76 @@ if (fresh) {
   await from.close();
 }
 
-// — the network to it, and its sleep
+// — the network to it, and its sleep. As Neon's door: the address looked up, TCP, the asking for
+// TLS, TLS 1.3, and only then the first word that names the database, which is what wakes it. So
+// the client needs a free turn of its own loop at each step, and a process busy loading modules
+// asks late.
 const RTT = Number(o.rtt);
 let awake = 0; // when it is up; Infinity: asleep, nobody asked yet
 let asked = null;
+const [KEY, CERT] = ["key.pem", "cert.pem"].map((f) => path.join(OUT, f));
+if (!fs.existsSync(CERT))
+  execFileSync(
+    "openssl",
+    [
+      ...["req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1"],
+      ...[
+        "-nodes",
+        "-days",
+        "30",
+        "-subj",
+        "/CN=localhost",
+        "-keyout",
+        KEY,
+        "-out",
+        CERT,
+      ],
+    ],
+    { stdio: "ignore" },
+  );
+const pass = (x, y, ms) => {
+  x.on("data", (d) => setTimeout(() => y.destroyed || y.write(d), ms()));
+  x.on("close", () => setTimeout(() => y.destroy(), RTT / 2));
+  x.on("error", () => {});
+};
+const DOOR = path.join(OUT, "door.sock");
+fs.rmSync(DOOR, { force: true });
 net
-  .createServer(async (a) => {
+  .createServer((s) => {
+    s.on("error", () => {});
+    s.once("data", () => {
+      s.write("S");
+      const safe = new tls.TLSSocket(s, {
+        isServer: true,
+        key: fs.readFileSync(KEY),
+        cert: fs.readFileSync(CERT),
+      });
+      safe.on("error", () => {});
+      safe.once("data", async (first) => {
+        safe.pause();
+        if (awake === Infinity) {
+          asked = performance.now();
+          awake = asked + Number(o.wake);
+        }
+        await wait(Math.max(awake - performance.now(), 0));
+        const b = net.connect(PG, "127.0.0.1");
+        b.setNoDelay(true);
+        b.write(first);
+        pass(safe, b, () => 0);
+        pass(b, safe, () => 0);
+        safe.resume();
+      });
+    });
+  })
+  .listen(DOOR);
+net
+  .createServer((a) => {
     a.setNoDelay(true);
-    a.pause();
-    a.on("error", () => {});
-    if (awake === Infinity) {
-      asked = performance.now();
-      awake = asked + Number(o.wake);
-    }
-    // TCP, the asking for TLS and TLS 1.3: three turns before Postgres's own first word
-    await wait(Math.max(awake - performance.now(), 0) + RTT * 3);
-    const b = net.connect(PG, "127.0.0.1");
-    b.setNoDelay(true);
-    b.on("error", () => a.destroy());
-    const pass = (x, y) => {
-      x.on("data", (d) => setTimeout(() => y.destroyed || y.write(d), RTT / 2));
-      x.on("close", () => setTimeout(() => y.destroy(), RTT / 2));
-    };
-    pass(a, b);
-    pass(b, a);
-    a.resume();
+    const b = net.connect(DOOR);
+    let first = true;
+    // the first word leaves once TCP's own turn is done
+    pass(a, b, () => RTT / 2 + (first ? ((first = false), RTT) : 0));
+    pass(b, a, () => RTT / 2);
   })
   .listen(PROXY, "127.0.0.1");
 
@@ -155,7 +201,7 @@ function start() {
     ...process.env,
     NODE_ENV: "production",
     NEXT_TELEMETRY_DISABLED: "1",
-    DATABASE_URL: URL_OF(PROXY),
+    DATABASE_URL: `postgres://lifeos:lifeos@localhost:${PROXY}/lifeos?sslmode=no-verify`,
     BETTER_AUTH_SECRET: "floors-measure-only-0123456789abcdef",
     BETTER_AUTH_URL: `http://localhost:${PORT}`,
     REPLAY_NOW: NOW,
@@ -173,7 +219,11 @@ function start() {
     ["-c", cores, process.execPath, path.join(import.meta.dirname, "cold-child.mjs")],
     { cwd: WEB, env, stdio: ["ignore", log, log, "ipc"] },
   );
-  up = new Promise((ok) => child.once("message", ok));
+  up = new Promise((ok, no) => {
+    child.once("message", ok);
+    // a function that dies as it starts is said, not waited for
+    child.once("exit", () => no(new Error("the function died: child.log")));
+  });
 }
 async function sleep() {
   if (child) {
@@ -291,6 +341,9 @@ function parts(got, t) {
     "launcher ready, listens": round(m["listens"]),
     "request in the process": round(lag),
     "first connection asked": round(t.connects[0]?.from),
+    "the database hears of it": round(
+      asked === null ? undefined : asked + performance.timeOrigin - t.origin,
+    ),
     "first connection open": round(t.connects[0]?.to),
     "connections opened": t.connects.length,
     "first statement sent": round(t.statements[0]?.from),

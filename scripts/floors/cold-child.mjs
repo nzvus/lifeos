@@ -18,7 +18,14 @@ import { standIn } from "./stand-in.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const WEB = path.join(ROOT, "shells/web");
-const told = { marks: {}, connects: [], statements: [], outside: [], modules: [] };
+const told = {
+  origin: performance.timeOrigin,
+  marks: {},
+  connects: [],
+  statements: [],
+  outside: [],
+  modules: [],
+};
 const mark = (name) => (told.marks[name] ??= performance.now());
 mark("node up");
 
@@ -50,7 +57,8 @@ Module._load = function (id, ...rest) {
   }
   const ms = performance.now() - from;
   if (ms > 5) told.modules.push({ id: String(id).slice(-90), depth, from, ms });
-  if (id === "pg" && !got.__watched) watch(got);
+  // Next's build names it `pg-<hash>`, and an `import` asks by the file
+  if (/^pg(-[0-9a-f]+)?$|[/]pg[/]lib[/]index\.js$/.test(id) && !got.__watched) watch(got);
   return got;
 };
 function watch(pg) {
@@ -88,7 +96,7 @@ const dist = path.join(WEB, ".next");
 const json = (f) => JSON.parse(fs.readFileSync(path.join(dist, f), "utf8"));
 let handler;
 if (process.env.COLD_LAUNCHER === "adapter") {
-  need("next/setup-node-env");
+  need("next/dist/build/adapter/setup-node-env.external"); // `next/setup-node-env` on Vercel
   const { dynamicRoutes, staticRoutes } = json("routes-manifest.json");
   const files = Object.fromEntries(
     Object.entries(json("app-path-routes-manifest.json")).map(([k, v]) => [v, k]),
