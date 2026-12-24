@@ -71,6 +71,6 @@ export function libraryAct(
   onClick: (() => void) | undefined,
 ): PlanAction[] {
   return onClick && type && actionsOf(type).some((r) => r.action === "toLibrary")
-    ? [{ key: "toLibrary", label: food.library.key, onClick }]
+    ? [{ key: "toLibrary", label: food.library.key, icon: "library", onClick }]
     : [];
 }
