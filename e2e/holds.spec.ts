@@ -34,7 +34,7 @@ const toast =
   (text: string): On =>
   (page) =>
     page.locator(".k-toast", { hasText: text });
-const patate = "#stato > .k-statorow >> nth=0 >> ";
+const potato = "#stato > .k-statorow >> nth=0 >> ";
 const lamponi = "#stato .k-box >> nth=1 >> ";
 
 const KINDS: Kind[] = [
@@ -78,9 +78,9 @@ const KINDS: Kind[] = [
   },
   {
     kind: "a prep with nothing to change",
-    at: at(patate + '[aria-label^="Al forno"]'),
+    at: at(potato + '[aria-label^="Al forno"]'),
     held: null,
-    tap: at(patate + '[aria-label^="Al forno"][aria-pressed=true]'),
+    tap: at(potato + '[aria-label^="Al forno"][aria-pressed=true]'),
   },
   {
     kind: "a yes/no: its choices",
