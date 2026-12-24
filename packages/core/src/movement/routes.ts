@@ -244,9 +244,10 @@ export const logTripVerb = defineVerb({
     minutes: z.number(),
     status: z.enum(["done", "planned"]),
   }),
-  write: async (w, { route, day, end, minutes, status }) => {
+  write: async (w, { route, day, end, minutes, status }, given) => {
     const [row] = await w.add(entries, [
       {
+        ...(given ? { id: given } : {}),
         kind: "trip",
         day,
         status,
@@ -287,6 +288,8 @@ export function logTrip(
   status: "done" | "planned" = "done",
   /** The rows it wrote are added here (`call`'s `into`). */
   into?: Change[],
+  /** Its id, when the caller has one (ADR-0070). */
+  given?: string,
 ): Promise<string> {
   const { id, mode, distanceKm, walkingM } = route;
   return call(
@@ -301,5 +304,6 @@ export function logTrip(
       status,
     },
     into,
+    given,
   );
 }

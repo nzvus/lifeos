@@ -7,7 +7,8 @@
 import { add as W } from "@/i18n/add";
 import type { usePending } from "@/features/add/pending";
 import type { PlanRow } from "./block-items";
-import { undoOf, type Picked } from "@/features/add/things-view";
+import { oneAdd } from "@/features/add/one-add";
+import { undoOf, type Picked, type Tap } from "@/features/add/things-view";
 
 /** What the day passes for it (`DayActions`). */
 export type PlanLog = {
@@ -17,6 +18,7 @@ export type PlanLog = {
     day: string,
     minute: number | null,
     block?: string,
+    tap?: Tap,
   ) => Promise<Picked>;
 };
 
@@ -33,13 +35,14 @@ export function tapPlanned(
     return;
   }
   const { id, kind } = r.block;
-  void acts.pick("kind:" + kind, day, r.minute < 1439 ? r.minute : null, id).then(
-    (p) => {
-      if (!("id" in p)) return say({ text: W.inPlace.failed });
-      pending?.open(p.id);
-      const undo = undoOf(acts.revert, p);
-      say({ text: r.title + " · " + W.inPlace.logged, ...(undo ? { undo } : {}) });
-    },
-    () => say({ text: W.inPlace.failed }),
-  );
+  const { pick } = acts;
+  const at = r.minute < 1439 ? r.minute : null;
+  void oneAdd([id, day, at], (made) =>
+    pick("kind:" + kind, day, at, id, { id: made }),
+  ).then((p) => {
+    if (!p || !("id" in p)) return say({ text: W.inPlace.failed });
+    pending?.open(p.id);
+    const undo = undoOf(acts.revert, p);
+    say({ text: r.title + " · " + W.inPlace.logged, ...(undo ? { undo } : {}) });
+  });
 }

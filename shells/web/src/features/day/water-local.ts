@@ -13,7 +13,7 @@
  * - A drink not yet on the server is drawn like any other («Decided here» 4).
  * Framework-free and small: the page's own script carries it (the worker holds the rest).
  */
-import type { Made } from "@/features/add/things-view";
+import type { Made, Tap } from "@/features/add/things-view";
 import type { AskBody as Body } from "@lifeos/app/device/asks";
 import { ask, heard } from "@lifeos/app/device/start";
 import { DEVICE_TOKEN } from "@lifeos/app/device/token";
@@ -80,7 +80,13 @@ export function watch(day: string, say: WaterSay, refresh: () => void): () => vo
 
 function actsOf(day: string) {
   return {
-    add: (ml: 250 | 500) => write(day, { do: "add", ml }) as Promise<Made | null>,
+    add: (ml: 250 | 500, tap?: Tap) =>
+      write(day, {
+        do: "add",
+        ml,
+        ...(tap?.id ? { id: tap.id } : {}),
+        ...(tap?.drawnToday ? { drawnToday: true } : {}),
+      }) as Promise<Made | null>,
     setMl: async (id: string, ml: number) =>
       // not taken: «refused», as the server's action answers it
       ((await write(day, { do: "setMl", id, ml })) ?? undefined) as
