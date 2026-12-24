@@ -132,8 +132,8 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Box` | 25 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (25) |
 | `Say` | 24 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (24) |
 | `Key` | 23 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/elenco/shelves.tsx, app/(app)/oggi/andamento/quality-section.tsx … (23) |
-| `Group` | 22 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/oggi/andamento/quality-section.tsx, features/account/SettingsForm.tsx … (22) |
 | `Section` | 22 | app/(app)/[area]/[type]/[id]/new-forms.tsx, app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx … (22) |
+| `Group` | 21 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/oggi/andamento/quality-section.tsx, features/account/SettingsForm.tsx … (21) |
 | `Page` | 19 | app/(app)/[area]/[type]/[id]/new-forms.tsx, app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx … (19) |
 | `Field` | 17 | app/(app)/kit/clock-sample.tsx, features/account/SettingsForm.tsx, features/account/ThemePicker.tsx … (17) |
 | `List` | 12 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (12) |
@@ -309,5 +309,5 @@ Pages: **5** rifinite · **2** in parte · **22** vecchie.
 ## 6. Components no route reaches
 Candidates to delete, each to be checked (a test, the gallery or a dynamic import may still use it).
 
-- `features/band/BandAsk.tsx` (62 lines)
+- `features/band/BandAsk.tsx` (59 lines)
 - `features/band/BandBox.tsx` (138 lines)
