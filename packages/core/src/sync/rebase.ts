@@ -25,6 +25,7 @@ import { liveTwin } from "../catalog/live";
 import type { Db } from "../db/db";
 import { changes } from "../db/schema/changes";
 import { ownedBy, type Owner } from "../identity/owner";
+import { typeOfItem } from "../kinds";
 import {
   byKey,
   keyOf,
@@ -429,16 +430,15 @@ class Merge {
    */
   private async twins() {
     const all = [...this.mine.values()];
-    const names = (of: string) =>
-      new Set(
-        all.flatMap((n) => (n.table === of && n.left ? idIn(n.left, "itemId") : [])),
-      );
-    // a cibo is named by its entry's line too: that one is no pasto saved
-    const [saved, lines] = [names("entries"), names("entry_lines")];
+    const saved = new Set(
+      all.flatMap((n) => (n.table === "entries" && n.left ? idIn(n.left, "itemId") : [])),
+    );
     for (const { table, was, left } of all) {
       const id = String(left?.["id"]);
-      if (table !== "catalog_items" || was || !saved.has(id) || lines.has(id)) continue;
+      if (table !== "catalog_items" || was || !saved.has(id)) continue;
       const { catalog, name, parentId } = left as Record<string, string | null>;
+      // saved from an entry's lines, by its type; two cibi of one name are a clash
+      if (typeOfItem(catalog!)?.savedFrom?.parts !== "lines") continue;
       const there = await liveTwin(this.t, this.owner, catalog!, name!, parentId, id);
       // one this device takes away leaves its name to the new one
       if (there && !this.gone.has(there)) this.twin.set(id, there);

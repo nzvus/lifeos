@@ -533,6 +533,32 @@ describe("what two sides do to one pasto (the findings of 22 Dec, W-237 A1; Q-64
     expect(e!.itemId).toBe(saved[0]!.id);
   });
 
+  it("a pasto saved on both under one name, here a line of another pasto too: one, and the line names it", async () => {
+    const { o, p, id } = await withMeal();
+    const there = await toLibrary(server, o, id);
+    const made = await toLibrary(p.db, o, id);
+    if (!there.ok || !made.ok) throw new Error("refused");
+    const other = await logEstimate(
+      p.db,
+      o,
+      { name: "Panino", day: TODAY, minute: null },
+      await ctx(p.db, o),
+    );
+    if (!other.ok) throw new Error("refused");
+    await addEntryLine(p.db, o, other.id, {
+      itemId: made.itemId,
+      productId: null,
+      name: "Pizza",
+      quantity: "50",
+      unit: "g",
+      per100: { kcal: "100" },
+    });
+    await after(o, p);
+    const l = and(ownedBy(s.entryLines, o), eq(s.entryLines.entryId, other.id));
+    const lines = await server.select().from(s.entryLines).where(l);
+    expect(lines.map((x) => x.itemId)).toContain(there.itemId);
+  });
+
   it("a saved pasto taken away and saved again here, unsent, while the server wrote: taken", async () => {
     const { o, p, id } = await withMeal();
     await toLibrary(server, o, id);
