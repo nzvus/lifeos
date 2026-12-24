@@ -11,11 +11,10 @@ before his pick: the slices are written from the option he takes (proposal «Opt
 2. [x] The page code writes no class: 357 → 0 in the 46 files the current pages reach; 17 kit pieces
    (`Page`, `Section`, `Group`, `Say`, `Key`, `Choices`, `BareField`, and ten drawings moved whole);
    `scripts/wall.mjs` in lint. Places: every current page; the live look unchanged.
-3. [ ] The switch, the seam inside the kit, the shared `Shell`, the list of addresses. Places: `next.config.ts`,
-   the root layouts, `app/(magi)`, each public piece of the kit.
-4. [ ] `packages/face`: tokens, states, the 16 pieces, a gallery of each in each state. Places: none live.
-5. [ ] The gate: a full day beside today’s (height, facts, first-load bytes, tap to open).
-6. [ ] Every address of the list in the new drawing, at 360 and 320. Places: the list (`plan.md` 13.3).
-7. [ ] The user tries it on their phone by the switch, and says yes or what to change.
-8. [ ] The old look goes: its drawings, `kit.css`, the seam, the props of `packages/face/props.md`; the check
-   fails if one stays. After the user has seen the list of old pages.
+3. [ ] **Look 8 refused, 23 Dec 23:16 (W-265); today’s look is made right instead.** The switch, the seam and the
+   drawings are parked on the local branch `look8`; `plan.md` is the plan of the refused look, its closed list of
+   pieces and its wall still hold. Places: none live.
+4. [ ] One head for every box. Places: Andamento, Obiettivi, Soldi, Corpo › Andamento.
+5. [ ] One held state, one motion (W-262, VIS-90). Places: every piece held or opened.
+6. [ ] The other causes, biggest first, the count after each. Places: the shared pieces.
+7. [ ] Speed with nothing seen changed. Places: every page’s first load, the day change.
