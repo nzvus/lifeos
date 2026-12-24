@@ -98,13 +98,15 @@ export async function createEntry(
   now: Date = new Date(),
   /** The rows it wrote are added here (`call`'s `into`). */
   into?: Change[],
+  /** Its id, when the caller has one (ADR-0070). */
+  id?: string,
 ): Promise<string> {
   // An entry a ritmo writes (blockId) keeps its planned: only what he typed takes its state from
   // the time.
   const status = e.blockId
     ? e.status
     : statusAt(e.status, e.startAt, now, (await readTiming(db, owner)).slackMin);
-  return call(db, owner, createEntryVerb, { ...e, status }, into);
+  return call(db, owner, createEntryVerb, { ...e, status }, into, id);
 }
 
 /**

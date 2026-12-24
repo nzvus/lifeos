@@ -369,13 +369,13 @@ const add = [
   act(
     DOSES + "logIntakeAndBack",
     "an assunzione logged from its page, then the day (/aggiungi/assunzione)",
-    (c, i, id) => from("/aggiungi/assunzione", [c.today, id]),
+    (c, i, id) => from("/aggiungi/assunzione", [c.today, true, id]),
     { setup: dosed },
   ),
   act(
     DOSES + "waterAndBack",
     "250 ml from the assunzioni's page, then the day (/aggiungi/assunzione)",
-    (c) => from("/aggiungi/assunzione", [c.today]),
+    (c) => from("/aggiungi/assunzione", [c.today, true]),
   ),
   act(DOSES + "newIntake", "a new assunzione (/aggiungi/assunzione/nuova)", (c, i) =>
     from("/aggiungi/assunzione/nuova", [

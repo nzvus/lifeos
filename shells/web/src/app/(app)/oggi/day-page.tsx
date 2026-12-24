@@ -548,6 +548,7 @@ export async function DayPage({
   // score on the day (Q-291 (a)) beside them, so the things are the same on every day (task 6)
   const add = {
     ...adds,
+    drawnToday: date === today,
     voti: await held(kindScores(items, sctx)),
     things: await held(adds.things),
   };
@@ -562,6 +563,7 @@ export async function DayPage({
   const water = waterNow
     ? {
         day: date,
+        drawnToday: date === today,
         say: WATER_SAY,
         entry: waterNow.entry,
         grown: waterNow.grown,
@@ -746,6 +748,7 @@ export async function DayPage({
         {dock && (
           <DayDock
             day={date}
+            drawnToday={date === today}
             row={dockLeft(dockWhole, {
               taken: takenToday,
               usual: usualADay(intakeDays ?? []),

@@ -109,11 +109,12 @@ export const startSessionVerb = defineVerb({
     /** Begun by a tap at this moment: one tap tried again begins none (`ONE_TAP_MS`). */
     tappedAt: time.optional(),
   }),
-  write: async (w, p) => {
+  write: async (w, p, given) => {
     const same = p.tappedAt && (await justBegun(w, p, p.tappedAt));
     if (same) return same;
     const [s] = await w.add(entries, [
       {
+        ...(given ? { id: given } : {}),
         kind: "session",
         day: p.day,
         status: "planned",
@@ -140,8 +141,10 @@ export function startSession(
   },
   /** The rows it wrote are added here (`call`'s `into`). */
   into?: Change[],
+  /** Its id, when the caller has one (ADR-0070). */
+  id?: string,
 ): Promise<string> {
-  return call(db, owner, startSessionVerb, p, into);
+  return call(db, owner, startSessionVerb, p, into, id);
 }
 
 /** Adds an exercise at the end of a live session; its entry id, or null. */
