@@ -19,7 +19,8 @@ import { withWays } from "./ways";
 /**
  * The owner's live dishes as choices over `foods`, with how often each was logged in the window. One
  * with several ricette carries them (`ways`, `withWays`): its uses are theirs, and a ricetta is never
- * a dish of the list (MOD-21, W-159). An archived dish's ricette are not offered.
+ * a dish of the list (MOD-21, W-159). An archived dish's ricette are not offered. `empty`: those left
+ * with no food too, for the Elenco alone (W-244).
  */
 export async function readRecipeChoices(
   db: Db,
@@ -27,6 +28,7 @@ export async function readRecipeChoices(
   today: IsoDate,
   foods: readonly FoodChoice[],
   days = USE_DAYS,
+  empty = false,
 ): Promise<RecipeChoice[]> {
   // Archived ones too: an archived parent still gives its children its foods (MOD-23).
   const all = await db
@@ -124,6 +126,7 @@ export async function readRecipeChoices(
         return [r.id, lifeFrom(u, r.createdAt)] as const;
       }),
     ),
+    empty,
   ).map((c) => {
     const parents = stored(c.recipeId);
     return parents.length > 0 ? { ...c, parents } : c;

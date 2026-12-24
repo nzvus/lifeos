@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { parse, relTo, resolver, walk } from "./source.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = path.join(ROOT, "shells/web/src");
@@ -20,13 +21,8 @@ const named = (f) =>
     .replace(/^packages\/core\/src\//, "core/");
 const KIT = path.join(ROOT, "packages/kit/src");
 const OUT = path.join(ROOT, "docs/spec/map.md");
-const rel = (f) => path.relative(ROOT, f).replaceAll(path.sep, "/");
+const rel = relTo(ROOT);
 
-const walk = (dir) =>
-  fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-    const f = path.join(dir, e.name);
-    return e.isDirectory() ? walk(f) : [f];
-  });
 const isCode = (f) =>
   /\.(ts|tsx)$/.test(f) && !/\.test\.(ts|tsx)$/.test(f) && !f.endsWith(".d.ts");
 const files = [...walk(SRC), ...walk(CORE)]
@@ -49,35 +45,13 @@ for (const m of kitIndex.matchAll(/export\s*\{([^}]*)\}\s*from\s*"\.\/([^"]+)"/g
   }
 }
 
-const resolve = (from, spec) => {
-  let base = null;
-  if (spec.startsWith("@/")) base = path.join(SRC, spec.slice(2));
-  else if (spec.startsWith("@lifeos/core/"))
-    base = path.join(CORE, spec.slice("@lifeos/core/".length));
-  else if (spec.startsWith(".")) base = path.resolve(path.dirname(from), spec);
-  if (!base) return null;
-  for (const c of [
-    base,
-    base + ".ts",
-    base + ".tsx",
-    path.join(base, "index.ts"),
-    path.join(base, "index.tsx"),
-  ])
-    if (fs.existsSync(c) && fs.statSync(c).isFile()) return c;
-  return null;
-};
+const resolve = resolver(SRC, CORE);
 
 const RAW = ["input", "select", "textarea", "button", "form"];
 const info = new Map();
 for (const f of files) {
-  const text = fs.readFileSync(f, "utf8");
-  const sf = ts.createSourceFile(
-    f,
-    text,
-    ts.ScriptTarget.Latest,
-    true,
-    f.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
-  );
+  const sf = parse(f);
+  const text = sf.getFullText();
   const imports = new Set();
   const kit = new Set();
   const kitNames = new Set();

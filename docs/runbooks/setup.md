@@ -122,6 +122,9 @@ Follow [restore-drill.md](restore-drill.md) with an artifact `db-backup-prod-…
   `foods-fill-2026-12-12-micros.json`, from the tool's modes «micros» (the four new ones, and each
   old unnamed estimate replaced by its record: «correct» with `was` = the old source) and
   «near-micros», joined in one file.
+  A new fill is checked before it runs, and in CI: `npx tsx scripts/food-values.ts` computes each
+  number again from the row it cites and fails on one with no row, another number or a broken sum
+  (W-201). A row not cited before: `scripts/data/make-food-sources.py` first (its head says how).
 - **His assunzioni into one shape (FD-64, Q-145 (a)):** `npm run intake:dose -- --export
   <lifeos-….json>` (a dry run on an export, no database), then `DATABASE_URL='<direct URL>'
   npm run intake:dose -- --email <email>` (dry run) and `--write` (one transaction; a second

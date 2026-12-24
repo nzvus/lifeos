@@ -6,7 +6,7 @@
  * words for the held one and its holder; no screen says them (W-159).
  */
 import { and, eq, inArray, isNull, max } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { catalogItems, catalogParts } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";

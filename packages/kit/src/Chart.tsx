@@ -7,6 +7,7 @@
  */
 import { curve } from "./curve";
 import { F } from "./format";
+import { pct } from "./numbers";
 
 export type ChartData = {
   /** One label per point or bar ("12"). */
@@ -45,7 +46,6 @@ export function chartGeometry(type: "trend" | "bars", d: ChartData) {
   const xOf = (i: number) => L + (n <= 1 ? 0 : (i * (W - L - R)) / (n - 1));
   const f = (v: number) => F.n(v, d.decimals ?? 1);
   const fx = (v: number) => v.toFixed(1);
-  const pct = (v: number, of: number) => ((v / of) * 100).toFixed(1) + "%";
   const ticks = d.ticks ?? [d.hi - span * 0.25, d.lo + span * 0.25];
   const clampY = (v: number) => Math.min(H - B, Math.max(T, yOf(v)));
   const bw = n > 0 ? (W - L - R) / n : 0;

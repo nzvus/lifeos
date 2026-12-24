@@ -63,7 +63,8 @@ export function noteAct(
 }
 
 /**
- * «Nell'Elenco» (W-56, Q-263 (a)): a word key of the actions row (PAT-101: «salva come pasto»)
+ * «Nell'Elenco» (W-56, Q-263 (a)): the Elenco's own icon in the actions row (PAT-101: «salva come
+ * pasto»; W-207: never a word key),
  * on a type the verbs' table gives the action, never a type named here (MOD-02).
  */
 export function libraryAct(
@@ -71,6 +72,6 @@ export function libraryAct(
   onClick: (() => void) | undefined,
 ): PlanAction[] {
   return onClick && type && actionsOf(type).some((r) => r.action === "toLibrary")
-    ? [{ key: "toLibrary", label: food.library.key, onClick }]
+    ? [{ key: "toLibrary", label: food.library.key, icon: "library", onClick }]
     : [];
 }

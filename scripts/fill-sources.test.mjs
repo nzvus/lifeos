@@ -13,7 +13,7 @@ describe("namesARow (W-205, PRD-22)", () => {
     "USDA FDC 170393 Carrots, raw: sodium 69 mg/100 g × 2.5 = 0.17 g salt",
     "estimate: nearest generic, mean of USDA SR Legacy 168139 «Popcorn»",
     "USDA R6 0155 «FRUITS,FRESH(NOT CITRUS),STEWED»",
-    "CREA 000070 «Pasta di semola»",
+    "CREA 000800 «Pasta di semola»",
     "CIQUAL 20047",
     "Open Food Facts 4335619031630 (Lidl label), read 14 Dec 2026",
     "label Lidl «Macinato misto» 0,800 kg, photo 29 Nov (Q-146 (a))",
@@ -41,6 +41,7 @@ describe("unsourced (W-205)", () => {
       "fill Riso · i: stima dell'agente",
       "correct Pane · folate: §322",
       "foods Tofu: typical",
+      "brand Latte › label: (no source)",
       "brand Latte › ca: valori tipici",
     ]);
   });

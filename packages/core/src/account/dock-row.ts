@@ -6,11 +6,13 @@
  * guesses fill; what leaves the row when it is done for the day. `dock.ts` keeps them in his
  * settings.
  */
+import { median } from "../engines/stats";
+import { UUID } from "../shapes";
+
 /** More than this is a list, not a dock. */
 export const DOCK_MAX = 8;
 /** The «assunzioni» in the row while he pinned fewer: the guesses fill it up to here. */
 export const DOCK_ROW = 4;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** The two things of the dock that are no «assunzione»: the day's steps, the water. */
 export const DOCK_STEPS = "steps";
@@ -117,10 +119,7 @@ export function usualADay(
   return new Map(
     [...by].map(([id, ns]) => {
       if (ns.length < 3) return [id, 1];
-      const s = [...ns].sort((a, b) => a - b);
-      const k = s.length >> 1;
-      const median = s.length % 2 ? s[k]! : (s[k - 1]! + s[k]!) / 2;
-      return [id, Math.max(1, Math.round(median))];
+      return [id, Math.max(1, Math.round(median(ns)))];
     }),
   );
 }

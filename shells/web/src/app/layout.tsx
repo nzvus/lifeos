@@ -7,6 +7,7 @@
  */
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
+import { preload } from "react-dom";
 import "@lifeos/kit/styles/tokens.css";
 import "@lifeos/kit/styles/kit.css";
 import "./app.css";
@@ -32,7 +33,24 @@ export const viewport: Viewport = {
 // The device's choice (Settings → Tema) if any, else the system's.
 const THEME = `(function(){var t;try{t=localStorage.getItem("theme")}catch(e){}document.documentElement.dataset.theme=t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"})()`;
 
+// The four files every page draws (Barlow 400 and 600, Condensed 600 and 700), asked for with the
+// page itself: found in the stylesheet only, they came last and the words were drawn twice.
+const FONTS = [
+  new URL("@lifeos/kit/styles/fonts/barlow-latin-400-normal.woff2", import.meta.url),
+  new URL("@lifeos/kit/styles/fonts/barlow-latin-600-normal.woff2", import.meta.url),
+  new URL(
+    "@lifeos/kit/styles/fonts/barlow-condensed-latin-600-normal.woff2",
+    import.meta.url,
+  ),
+  new URL(
+    "@lifeos/kit/styles/fonts/barlow-condensed-latin-700-normal.woff2",
+    import.meta.url,
+  ),
+].map(String);
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  for (const url of FONTS)
+    preload(url, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   return (
     <html lang="it" suppressHydrationWarning>
       <body>

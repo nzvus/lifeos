@@ -7,7 +7,7 @@
  * door wrote (Q-544 (a)). Each a verb through the door (PAT-24); the time it stamps is in its input.
  */
 import { and, eq, inArray, isNull, or } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { catalogItems, entryLines, priceObservations } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";

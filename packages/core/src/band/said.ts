@@ -11,7 +11,7 @@
  * never wrote costs them an empty «{}» (or a null) and no more. Pure, Node-free: read on the
  * phone too.
  */
-import { z } from "zod";
+import * as z from "zod";
 
 /** The value that holds it (declared `internal` in the registry, on no sheet and no box). */
 export const SEAL = "bandRead";
