@@ -3,11 +3,9 @@
  * person's row made on the first save. A verb through the door (PAT-24).
  */
 import { sql } from "drizzle-orm";
-import { z } from "zod";
-import type { Db } from "../db/db";
+import * as z from "zod";
 import { settings } from "../db/schema";
-import type { Owner } from "../identity/owner";
-import { call, defineVerb } from "../verbs/door";
+import { defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
 
 /** Sets one key of the prefs, inside a verb that owns the Writer. */
@@ -26,12 +24,3 @@ export const savePrefVerb = defineVerb({
   input: z.object({ key: z.string(), value: z.unknown() }),
   write: (w, { key, value }) => putPref(w, key, value),
 });
-
-export async function savePref(
-  db: Db,
-  owner: Owner,
-  key: string,
-  value: unknown,
-): Promise<void> {
-  await call(db, owner, savePrefVerb, { key, value });
-}

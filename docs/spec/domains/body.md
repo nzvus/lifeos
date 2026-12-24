@@ -162,7 +162,8 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   night, and the two are said to differ until one is binned; both stay stored (Q-657 (a), 23 Dec).
   A nap typed near the night is not compared. WHEN the user corrects the band's night THEN the
   correction stays on its row, theirs from then on: beside it, one under 30 minutes would lose to
-  the band's times; a time said again at its own minute is no correction. A night read whole over
+  the band's times; a time said again at its own minute is no correction. WHEN the bed alone was
+  corrected THEN it stays theirs and the waking still comes from the band. A night read whole over
   its pieces keeps one row, with the «Qualità» said on another.
   Health Connect waits for a second source. [BODY-32, BODY-28, W-233] — Today: the reader, the rule
   and the verb built (`core/band`); the phone app's page reads the file on opening and on return, at

@@ -17,6 +17,7 @@ A row's state:
 A number is of its day (W-242): a row is «stale since <sha>» when a file it runs through (what its
 own file imports, all the way down; no test, no type) changed after the code it was measured on: the
 sha a run names in `runs`, else the day `by` says. A mark, never an error: it says measure again.
+A page's row may say `seen`: the medians the app timed by itself in use (`floors/seen.mjs`).
 `bound` is a key of the ledger's `bounds`: premises and a conclusion, for any design.
 """
 import datetime

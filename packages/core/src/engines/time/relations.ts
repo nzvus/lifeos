@@ -23,9 +23,9 @@ export type GapRule = {
 };
 
 /** During: an instant of `from` inside a span of `to`. */
-export type DuringRule = { from: string; to: string; tag: string };
+type DuringRule = { from: string; to: string; tag: string };
 
-export type Relations = {
+type Relations = {
   tags: string[];
   /** The nearest entry of each related kind, with its signed gap in minutes. */
   nearest: { kind: string; id: string; gapMin: number }[];

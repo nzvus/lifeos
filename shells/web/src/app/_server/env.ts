@@ -5,7 +5,7 @@
  * The list and what each means: .env.example.
  */
 import "server-only";
-import { z } from "zod";
+import * as z from "zod";
 
 const schema = z
   .object({
@@ -26,7 +26,7 @@ const schema = z
     message: "set exactly one of DATABASE_URL and PGLITE_DIR",
   });
 
-export type Env = z.infer<typeof schema> & { baseURL: string; trustedOrigins: string[] };
+type Env = z.infer<typeof schema> & { baseURL: string; trustedOrigins: string[] };
 
 let cached: Env | undefined;
 

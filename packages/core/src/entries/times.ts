@@ -5,11 +5,18 @@
  * same row.
  */
 import { and, eq, isNull } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { readClock } from "../day/read";
 import { entries, entryValues } from "../db/schema";
-import { instantAt, localParts, type DayClock, type IsoDate } from "../engines/time";
+import {
+  instantAt,
+  localParts,
+  logicalDay,
+  type DayClock,
+  type IsoDate,
+} from "../engines/time";
+import { MAX_PIECE_MIN } from "../engines/sleep";
 import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry, mealRoleAt } from "../kinds";
 import { call, defineVerb } from "../verbs/door";
@@ -17,7 +24,7 @@ import type { Change, Writer } from "../verbs/writer";
 import { DEVICE } from "../band/said";
 import { deviceField } from "./beside";
 import { dayClock, time } from "./inputs";
-import { stateAt, TIMING_DEFAULTS } from "./timing";
+import { stateOf, TIMING_DEFAULTS } from "./timing";
 
 const thisEntry = (id: string) => eq(entries.id, id);
 
@@ -99,7 +106,8 @@ const unmoved = (
  * A live entry at another minute of its own day (his §241 (j): «nella timeline devi avere modo di
  * modificare l'orario»; ACT on OBJ entry, PAT-13), `minute` its wall clock 0…1439, or with no
  * time (null: «Senza orario»). Its
- * end moves with it, its day stays; the time decides the state again (MOD-15), skipped kept; a
+ * end moves with it, its day stays; the time decides the state again (MOD-15), skipped kept, and
+ * a planned one its blocco wrote (PL-40): moved to an hour gone by, only its tick says done. A
  * pasto's ruolo follows (FD-10). A kind the rail shows at its end (`anchor`: a night's waking,
  * VIS-60) has that end typed, as on its tile (`setEntryEnd`): its bed stays.
  * Answers the minute it had (null: none), for «Annulla»; undefined when there is no such entry.
@@ -124,16 +132,30 @@ export const setEntryTimeVerb = defineVerb({
     // a wall time before the day's boundary is the night after (a DayMin past 1440)
     const dayMin =
       minute === null ? null : minute < clock.boundaryMin ? minute + 1440 : minute;
-    const startAt = dayMin === null ? null : instantAt(day, dayMin, clock);
+    // filed under another day's start or time zone than today's: its hour moves from where it
+    // is, never a day away (its day stays)
+    const filed = !row.startAt || logicalDay(row.startAt, clock) === day;
+    const startAt =
+      dayMin === null
+        ? null
+        : filed
+          ? instantAt(day, dayMin, clock)
+          : nearest(row.startAt!, minute!, day, clock);
     const endAt =
       startAt && row.startAt && row.endAt
         ? new Date(row.endAt.getTime() + startAt.getTime() - row.startAt.getTime())
         : null;
-    await w.change(entries, thisEntry(id), {
-      startAt,
-      endAt,
-      status: stateAt(row.status, startAt, TIMING_DEFAULTS.slackMin, now),
-    });
+    const status =
+      row.source === "template" && row.status === "planned"
+        ? row.status
+        : stateOf(
+            kindRegistry().get(row.kind),
+            row.status,
+            startAt,
+            TIMING_DEFAULTS.slackMin,
+            now,
+          );
+    await w.change(entries, thisEntry(id), { startAt, endAt, status });
     if (startAt) await roleFollows(w, id, row.kind, startAt);
     const was = atEnd ? row.endAt : row.startAt;
     return was ? localParts(was, clock.timeZone).minute : null;
@@ -154,7 +176,22 @@ export async function setEntryTime(
   return call(db, owner, setEntryTimeVerb, { id, minute, clock, now }, into);
 }
 
-/** One end of a span at a wall minute, against its other end; the minute it had. */
+/** The instants a wall minute has around a day. */
+const around = (day: IsoDate, minute: number, clock: DayClock) =>
+  [-2, -1, 0, 1, 2].map((k) => instantAt(day, minute + 1440 * k, clock));
+
+/** The instant of a wall minute nearest to where the entry was. */
+const nearest = (was: Date, minute: number, day: IsoDate, clock: DayClock) =>
+  around(day, minute, clock).reduce((a, b) =>
+    Math.abs(b.getTime() - was.getTime()) < Math.abs(a.getTime() - was.getTime()) ? b : a,
+  );
+
+/**
+ * One end of a span at a wall minute, against its other end; the minute it had. Where the two
+ * would hold more than a sleep can (`MAX_PIECE_MIN`), the hour is of the other side: a waking
+ * typed before the bed is a night that began the evening before, its bed still to be typed. The
+ * whole span moves there with its length, never into the day after.
+ */
 async function moveEnd(
   w: Writer,
   id: string,
@@ -167,12 +204,26 @@ async function moveEnd(
   const was = end === "start" ? row.startAt : row.endAt;
   if (unmoved(row, was, minute, clock)) return minute;
   const other = (end === "start" ? row.endAt : row.startAt).getTime();
-  const at = [-2, -1, 0, 1, 2]
-    .map((k) => instantAt(row.day as IsoDate, minute + 1440 * k, clock).getTime())
+  const day = row.day as IsoDate;
+  const at = around(day, minute, clock)
+    .map((t) => t.getTime())
     .filter((t) => (end === "start" ? t < other : t > other));
   if (at.length === 0) return undefined;
-  const t = new Date(end === "start" ? Math.max(...at) : Math.min(...at));
-  await w.change(entries, thisEntry(id), end === "start" ? { startAt: t } : { endAt: t });
+  const t = end === "start" ? Math.max(...at) : Math.min(...at);
+  const length = row.endAt.getTime() - row.startAt.getTime();
+  const long = Math.abs(t - other);
+  if (long > MAX_PIECE_MIN * 60_000 && long > length) {
+    const moved = nearest(was, minute, day, clock).getTime();
+    await w.change(entries, thisEntry(id), {
+      startAt: new Date(end === "start" ? moved : moved - length),
+      endAt: new Date(end === "start" ? moved + length : moved),
+    });
+  } else
+    await w.change(
+      entries,
+      thisEntry(id),
+      end === "start" ? { startAt: new Date(t) } : { endAt: new Date(t) },
+    );
   return localParts(was, clock.timeZone).minute;
 }
 

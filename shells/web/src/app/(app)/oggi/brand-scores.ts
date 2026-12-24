@@ -4,7 +4,7 @@
  * line's preps, per 100 kcal — so the chip on says what the line says. By the preps asked
  * (`pickKey`; «» none). Pure.
  */
-import { presetChoices, weighed, type FoodChoice } from "@lifeos/core/food/choices";
+import { eatenLine, weighed, type FoodChoice } from "@lifeos/core/food/choices";
 import { pickKey } from "@lifeos/core/food/states";
 import { foodScore } from "@/features/day/score";
 import { estimatesOf, type MealRefs } from "./elenco/meal-box";
@@ -33,10 +33,8 @@ export function brandScores(
 ): Record<string, number> {
   const out: Record<string, number> = {};
   for (const preps of picks) {
-    const eaten = preps.length
-      ? presetChoices([{ key, quantity: "100", stati: [...preps] }], by)
-      : by;
-    const v = lineJudge(eaten.get(key), refs)?.value;
+    const line = preps.length ? { key, stati: [...preps] } : { key };
+    const v = lineJudge(eatenLine(line, by), refs)?.value;
     if (v != null) out[pickKey(preps)] = v;
   }
   return out;

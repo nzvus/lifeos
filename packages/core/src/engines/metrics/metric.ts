@@ -52,7 +52,7 @@ export type Aggregate =
   /** The sum of the entries matching `part`, out of the sum of all of them (0…1). */
   | { type: "share"; part: Filter };
 
-export type Transform =
+type Transform =
   /** Divides by another metric over the same bucket; a zero denominator is unknown. */
   | { type: "ratio"; denominator: MetricDefinition }
   /** Divides by the bucket's mean trend weight (kg per day, from E4). */

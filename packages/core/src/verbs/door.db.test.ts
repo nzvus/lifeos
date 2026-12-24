@@ -14,6 +14,7 @@ import {
   CATALOG_VERBS,
   THING_VERBS,
   LIBRARY_VERBS,
+  PLAN_VERBS,
   MEASURE_VERBS,
   DEVICE_VERBS,
   ACT_VERBS,
@@ -24,7 +25,7 @@ import { createEntryVerb } from "../entries/write";
 import { setEntryChoiceVerb } from "../entries/values";
 import { defineVerb, run, type Verb } from "./door";
 import { revert } from "./writer";
-import { z } from "zod";
+import * as z from "zod";
 import { ownerTables, seeded, strayId as uuid, type Seeded as R } from "./property";
 import { expectTaken, takenIn } from "./test-deletes";
 
@@ -194,7 +195,7 @@ describe("the write door (PAT-24, ADR-0070)", () => {
   it("every verb's name is its own, and each has random inputs here", () => {
     const all = [...SETTING_VERBS, ...SET_VERBS, ...DAY_VERBS];
     // the entries' own inputs: verbs/entries.db.test.ts; a voce's others: verbs/entry-kinds.db.test.ts;
-    // a device's: band/write.db.test.ts
+    // a device's: band/write.db.test.ts; «Ripeti»'s and the Piano's: plans/repeat.db.test.ts
     expect(VERBS.size).toBe(
       all.length +
         ENTRY_VERBS.length +
@@ -202,6 +203,7 @@ describe("the write door (PAT-24, ADR-0070)", () => {
         CATALOG_VERBS.length +
         THING_VERBS.length +
         LIBRARY_VERBS.length +
+        PLAN_VERBS.length +
         MEASURE_VERBS.length +
         DEVICE_VERBS.length +
         ACT_VERBS.length,

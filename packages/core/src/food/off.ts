@@ -51,6 +51,15 @@ export const OFF_EXTRAS = {
 } as const;
 export type OffExtra = keyof typeof OFF_EXTRAS;
 
+/**
+ * Where a value read from it comes from (MOD-12, W-201): its name and the product's code, so the
+ * row can be found again (W-205), at the confidence the fills store it with.
+ */
+export const offSource = (barcode: string) => ({
+  source: "Open Food Facts " + barcode,
+  confidence: "0.8",
+});
+
 /** Fields to ask for (smaller answers). */
 export const OFF_FIELDS = [
   "product_name",

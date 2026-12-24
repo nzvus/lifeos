@@ -99,7 +99,9 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
 - **MOD-12** **Source and confidence** on every value: typed 1 · weighed 1 · counted by a
   device 1 (measured, as a weigh-in: under 1 is an estimate; `DEVICE_CONFIDENCE`) · from a label
   0.9 · estimate 0.6 · assumed (auto mode, defaults) 0.3. Assumed values are marked, never enter a
-  trend or a judgement until confirmed. [PRD-22, c09]
+  trend or a judgement until confirmed. One tap «as the last one» repeats what the thing is and the
+  number it logs (a weighing: the kg; a span: its clock times), never another measure or answer of
+  that moment (a waist, a yes or no, a score): they stay empty. [PRD-22, c09; Q-178 (a), Q-508 (a)]
 - **MOD-13** «Fatto» on a planned entry sets its time to now unless he changes it. [n02, capture §2]
 - **MOD-15** **The time decides the state**: after now (beyond the slack) an entry is planned, at
   now or before it is done, whatever was tapped; no control asks it (PAT-60's «Adesso · Previsto ·
@@ -352,7 +354,7 @@ step 8 removes it; the model from then on is MOD-68.
   the next is replaced by it (Q-186); asleep, the base runs at 0,95 × BMR and the steps before a reading start at the last waking
   (the sleep spans read with the day, W-31 slice 2); water, caffeine,
   creatine and the day's kcal curve still have their own formula (steps 5, 7; caffeine's is
-  tested equal to the engine's decay); `core/kinds/signals.ts` is read by one test.
+  tested equal to the engine's decay).
 
 ## 7. Time relations
 - **MOD-60** Relations are declared on types and computed, never typed: before/after with a gap

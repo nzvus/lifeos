@@ -4,7 +4,7 @@
  * on the error caught. One reader for every place that answers a code (DT-66's `conflict`,
  * PL-40's «another tab wrote it first»).
  */
-export type PgError = { code: string; message: string };
+type PgError = { code: string; message: string };
 
 /** The SQLSTATE code and message of a failed statement, or null when `e` is not one. */
 export function pgError(e: unknown): PgError | null {

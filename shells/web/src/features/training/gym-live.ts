@@ -86,6 +86,31 @@ export function asInput(
   };
 }
 
+/** A saved set's numbers as stepped on the keys; `key`: which set they are of. */
+export type Typed = { key: string; reps?: number; kg?: number; dur?: number };
+
+/** The set with every number stepped on it, so a tap never overwrites the one before (ACT-13). */
+export function typedInput(d: DoneSet, { reps, kg, dur }: Typed): SetInput {
+  return asInput(d, {
+    ...(reps !== undefined ? { reps: String(reps) } : {}),
+    ...(kg !== undefined ? { loadKg: String(kg) } : {}),
+    ...(dur !== undefined ? { durationS: String(dur) } : {}),
+  });
+}
+
+/** `o` without `k`, while it still holds `v`: a later tap on it is not undone. */
+export function without<T extends object>(o: T, k: keyof T, v: unknown): T {
+  if (o[k] !== v) return o;
+  const { [k]: _gone, ...rest } = o;
+  return rest as T;
+}
+
+/** A number of the set `key` not stored: it goes, and the page's own shows. */
+export const untyped =
+  <T extends Typed>(key: string, k: keyof T, v: unknown) =>
+  (now: T): T =>
+    now.key === key ? without(now, k, v) : now;
+
 /** The exercise's index a cube part's key names (`id:index`, `session-cube.ts`). */
 export const partIndex = (key: string) => Number(key.slice(key.lastIndexOf(":") + 1));
 export const partKey = (x: GymExercise, i: number) => (x.exerciseId ?? "") + ":" + i;

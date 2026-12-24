@@ -36,9 +36,9 @@ export type Verb<I, R> = {
 };
 
 /** What a phone sends and the outbox keeps (ADR-0070): enough to run the verb again. */
-export type Command = { verb: string; input: unknown; id: string | null };
+type Command = { verb: string; input: unknown; id: string | null };
 
-export type Ran<R> =
+type Ran<R> =
   | { ok: true; value: R; command: Command; changes: Change[] }
   | { ok: false; refused: "invalid"; detail: string };
 
@@ -117,8 +117,10 @@ export async function call<I, R>(
   verb: Verb<I, R>,
   input: unknown,
   into?: Change[],
+  /** The id of the row it makes, when the caller has one (ADR-0070). */
+  id?: string,
 ) {
-  const r = await run(db, owner, verb, input);
+  const r = await run(db, owner, verb, input, id === undefined ? {} : { id });
   if (!r.ok) throw new Error(`${verb.name}: ${r.refused} ${r.detail}`);
   into?.push(...r.changes);
   return r.value;

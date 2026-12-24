@@ -22,17 +22,17 @@ import type { Owner } from "../identity/owner";
 import { EATEN_KINDS, isEaten, kindRegistry } from "../kinds";
 
 /** FD-41: the share of the day's kcal the lines carrying a micro must make for it to be judged. */
-export const MICRO_COVERAGE = new Big("0.8");
+const MICRO_COVERAGE = new Big("0.8");
 
 /**
  * Q-620 (a), FD-41 over a period: a micro's mean is known only when its judged days are at least
  * MICRO_COVERAGE of the period's logged days; below, «non so» (null), the counts still given.
  */
-export function judgedEnough(judged: number, logged: number): boolean {
+function judgedEnough(judged: number, logged: number): boolean {
   return judged > 0 && new Big(judged).gte(MICRO_COVERAGE.times(logged));
 }
 
-export type MicroDay = {
+type MicroDay = {
   day: IsoDate;
   /** What the done voci brought, the micros some food carried (`dayMicros`). */
   done: Partial<Record<Micro, number>>;
@@ -42,7 +42,7 @@ export type MicroDay = {
   covered: Partial<Record<Micro, string>>;
 };
 
-export type MicroMeans = {
+type MicroMeans = {
   days: MicroDay[];
   /** Per micro: the mean of its judged days, null when none («non so»), and the counts. */
   means: Record<
@@ -56,7 +56,7 @@ const carries = (l: FoodEntry["lines"][number], m: Micro) =>
   m === "na" ? l.values["salt"] !== undefined : l.estimates?.[m] !== undefined;
 
 /** Pure: the days' micros and their means, from the days composed and the foods' estimates. */
-export function microMeansOf(
+function microMeansOf(
   days: readonly Day[],
   estimates: ReadonlyMap<string, Record<string, string>>,
   frame: { from: IsoDate; to: IsoDate },

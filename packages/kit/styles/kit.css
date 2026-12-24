@@ -54,7 +54,6 @@
   --fs-b4: 11px;
   --lh-b4: 14px;
   --fs-hero: 40px;
-  --lh-hero: 42px;
   --touch: 44px;
   --touch-dense: 36px;
   /* controls drawn smaller than their target (his 20 Nov «diminuire le proporzioni generali di
@@ -160,11 +159,9 @@ textarea {
 /* A control is as tall as its token, its border inside it (bars-study §23.2: a 1 px border made
    the 36 px chips 38 px; one scale, 44 and 36, his «yc» 20 Nov). */
 .k-chip,
-.k-act,
 .k-btn,
 .k-icon-btn,
 .k-primary,
-.k-secondary,
 .k-search,
 .k-step,
 .k-tab,
@@ -678,29 +675,7 @@ textarea {
   grid-template-rows: 0fr;
   opacity: 0;
 }
-/* the four bars use the box's width, grams on its right edge, like every other nutrient bar
-   (VIS-50; his 19 Nov: at 54 % the bars were short with a wide gap to the grams) */
-.k-slot-l0 {
-  width: 100%;
-}
-
 /* ---------- skyline ---------- */
-.k-skybg {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 46%;
-  pointer-events: none;
-  transition: bottom var(--t-box) var(--ease);
-}
-.k-box.is-open .k-skybg,
-.k-box.day .k-skybg {
-  bottom: auto;
-  height: 60px;
-  -webkit-mask: linear-gradient(#000 60%, #0000);
-  mask: linear-gradient(#000 60%, #0000);
-}
 .k-sky {
   position: relative;
   display: flex;
@@ -999,23 +974,6 @@ textarea {
   gap: 8px;
   flex-shrink: 0;
 }
-.k-act {
-  min-width: var(--touch);
-  height: var(--touch-dense);
-  padding: 0 12px;
-  border-radius: var(--r-pill);
-  border: 1px solid var(--hairline);
-  background: var(--sheet);
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.k-act.danger {
-  border-color: var(--tomato);
-  color: var(--tomato);
-}
 .k-sub {
   display: block;
   margin-top: 0;
@@ -1030,9 +988,6 @@ textarea {
   font-family: var(--font-body);
   display: flex;
   flex-direction: column;
-}
-.k-pad {
-  padding: 0 16px;
 }
 .k-ph {
   display: flex;
@@ -1195,24 +1150,6 @@ textarea {
   font-family: var(--font-display);
   font-size: var(--fs-d3);
   line-height: var(--lh-d3);
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  text-decoration: none;
-  cursor: pointer;
-}
-.k-secondary {
-  height: var(--touch);
-  padding: 0 16px;
-  border: var(--rule-medium) solid var(--ink);
-  border-radius: var(--r-control);
-  background: var(--sheet);
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: var(--fs-d4);
-  line-height: var(--lh-d4);
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -1486,23 +1423,6 @@ textarea {
   color: var(--ink);
   width: 100%;
 }
-.k-timer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 16px;
-  border: var(--rule-medium) solid var(--ink);
-  border-radius: var(--r-row);
-  background: var(--sheet);
-}
-.k-timer .v {
-  font-family: var(--font-display);
-  font-size: var(--fs-hero);
-  line-height: var(--lh-hero);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
 .k-range {
   position: relative;
   height: 28px;
@@ -1529,11 +1449,6 @@ textarea {
   width: 100%;
   height: auto;
   overflow: visible;
-}
-.k-chart .ax {
-  font-family: var(--font-body);
-  font-size: var(--fs-b4);
-  fill: var(--muted);
 }
 .k-chart .grid {
   stroke: var(--hairline);
@@ -1728,19 +1643,7 @@ textarea {
   opacity: 1;
 }
 
-/* ---------- more to the eye: icon badges on rows, accents on sections ---------- */
-.k-badge {
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--r-control);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: color-mix(in srgb, var(--fam) 14%, var(--sheet));
-  color: var(--fam);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fam) 28%, transparent);
-}
+/* ---------- more to the eye: accents on sections ---------- */
 .k-row.dense .k-art {
   display: none;
 }
@@ -1791,17 +1694,6 @@ textarea {
   align-items: center;
   gap: 4px;
   margin-top: var(--sp-2);
-}
-.k-icons .k-ico {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--r-control);
-  color: var(--fam, var(--ink));
-  background: color-mix(in srgb, var(--fam, var(--ink)) 12%, var(--sheet));
 }
 
 /* a section that folds: <details class="k-section k-fold"><summary>title <span class="k-meta">what it holds</span></summary><div class="k-foldbody">…</div></details>; dense parts start closed */
@@ -1863,19 +1755,7 @@ textarea {
   gap: 8px;
   padding-top: 8px;
 }
-/* a section header with its icon (icons.json «sections»): the icon takes the place of the colour bar */
-.k-fold.has-icon > summary::before {
-  display: none;
-}
-.k-fold > summary > .k-sicon {
-  display: inline-flex;
-  flex-shrink: 0;
-  color: var(--fam, var(--herb));
-}
 /* the equipment mark in an icon's corner (bilanciere, manubri, cavi, macchina, sbarra) */
-.k-badge {
-  position: relative;
-}
 .k-tool {
   position: absolute;
   right: -4px;
@@ -1890,14 +1770,8 @@ textarea {
   color: var(--ink);
   box-shadow: 0 0 0 1px var(--hairline);
 }
-.k-icons .k-ico .k-tool {
-  right: -3px;
-  bottom: -3px;
-  width: 12px;
-  height: 12px;
-}
 
-/* ---------- icons (docs/archive/spec-v2/icons.md): one hue per domain, the Glyph sizes, the backdrop ---------- */
+/* ---------- icons (docs/archive/spec-v2/icons.md): one hue per domain, the Glyph sizes ---------- */
 .fam-sleep {
   --fam: var(--moment-dinner);
 }
@@ -1966,21 +1840,8 @@ textarea {
   width: 12px;
   height: 12px;
 }
-/* the backdrop: the page's domain, large and faint, top-right, still while the page scrolls */
-.k-backdrop {
-  position: sticky;
-  top: 0;
-  height: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: visible;
-}
-.k-backdrop > div {
-  position: absolute;
-  top: 28px;
-  right: -72px;
-  opacity: 0.06;
-}
+/* a page with sky behind it: its pieces above the ground (the backdrop's drawing is gone;
+   `:not(.k-backdrop)` keeps the rule's weight) */
 .k-page.has-bd > *:not(.k-backdrop) {
   position: relative;
   z-index: 1;
@@ -1988,11 +1849,6 @@ textarea {
 /* the header's own controls (Oggi's «Giornata ▾» panel) open over the page */
 .k-page.has-bd > .k-ph {
   z-index: 3;
-}
-@media (prefers-reduced-motion: reduce) {
-  .k-backdrop > div {
-    transition: none;
-  }
 }
 /* a badge sits on the title's first line: 32 px tile, 20 px line → the line starts 6 px down (icons.md §5) */
 .k-hlead {
@@ -2095,17 +1951,11 @@ textarea {
   width: var(--touch);
   padding: 0;
 }
-/* states: pressed · focus · disabled · busy (the .is-* classes only draw a state on a board).
+/* states: pressed · focus · disabled · busy.
    Pressed never moves anything, and on touch draws nothing: a finger that lands to scroll is
    :active at once, and the tiles jumped and flashed under it (his §211). */
-:is(.k-btn, .k-primary, .k-secondary, .k-act, .k-icon-btn, .k-chip).is-pressed {
-  background-image: linear-gradient(
-    color-mix(in srgb, var(--ink) 10%, transparent),
-    color-mix(in srgb, var(--ink) 10%, transparent)
-  );
-}
 @media (hover: hover) {
-  :is(.k-btn, .k-primary, .k-secondary, .k-act, .k-icon-btn, .k-chip):active {
+  :is(.k-btn, .k-primary, .k-icon-btn, .k-chip):active {
     background-image: linear-gradient(
       color-mix(in srgb, var(--ink) 10%, transparent),
       color-mix(in srgb, var(--ink) 10%, transparent)
@@ -2115,8 +1965,6 @@ textarea {
 :is(
   .k-btn,
   .k-primary,
-  .k-secondary,
-  .k-act,
   .k-icon-btn,
   .k-chip,
   .k-tab,
@@ -2124,24 +1972,21 @@ textarea {
   .k-text,
   .k-select,
   .k-step button
-):is(:focus-visible, .is-focus) {
+):is(:focus-visible) {
   outline: var(--ring) solid var(--focus);
   outline-offset: 2px;
 }
-:is(.k-btn, .k-primary, .k-secondary, .k-act, .k-icon-btn, .k-chip):is(
-  :disabled,
-  [aria-disabled="true"]
-) {
+:is(.k-btn, .k-primary, .k-icon-btn, .k-chip):is(:disabled, [aria-disabled="true"]) {
   opacity: 0.4;
   cursor: not-allowed;
   transform: none;
   background-image: none;
 }
-:is(.k-btn, .k-primary, .k-secondary, .k-act):is([aria-busy="true"]) {
+:is(.k-btn, .k-primary):is([aria-busy="true"]) {
   cursor: progress;
   color: transparent;
 }
-:is(.k-btn, .k-primary, .k-secondary, .k-act):is([aria-busy="true"])::after {
+:is(.k-btn, .k-primary):is([aria-busy="true"])::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -2154,14 +1999,7 @@ textarea {
   border-right-color: transparent;
   animation: k-spin 0.8s linear infinite;
 }
-:is(
-    .k-btn.secondary,
-    .k-btn.act,
-    .k-btn.link,
-    .k-btn.icon,
-    .k-secondary,
-    .k-act
-  )[aria-busy="true"]::after {
+:is(.k-btn.secondary, .k-btn.act, .k-btn.link, .k-btn.icon)[aria-busy="true"]::after {
   border-color: var(--ink);
   border-right-color: transparent;
 }
@@ -2268,17 +2106,6 @@ textarea {
   margin-left: 4px;
   border-radius: 50%;
   background: var(--herb);
-}
-.k-reset {
-  align-self: flex-end;
-  border: 0;
-  background: transparent;
-  padding: 0;
-  font-family: var(--font-body);
-  font-size: var(--fs-b3);
-  line-height: var(--lh-b3);
-  color: var(--muted);
-  cursor: pointer;
 }
 .k-body {
   font-family: var(--font-body);
@@ -2453,17 +2280,11 @@ textarea {
 .k-line.top {
   align-items: flex-start;
 }
-.k-line.stretch {
-  align-items: stretch;
-}
 .k-line.between {
   justify-content: space-between;
 }
 .k-line.end {
   justify-content: flex-end;
-}
-.k-line.center {
-  justify-content: center;
 }
 .k-grid {
   display: grid;
@@ -2485,18 +2306,9 @@ textarea {
 .g4 {
   gap: var(--sp-4);
 }
-.g5 {
-  gap: var(--sp-5);
-}
-.g6 {
-  gap: var(--sp-6);
-}
 .k-grow {
   flex: 1 1 0;
   min-width: 0;
-}
-.k-push {
-  margin-top: auto;
 }
 .k-right {
   text-align: right;
@@ -2520,10 +2332,6 @@ textarea {
   white-space: nowrap;
 }
 /* numbers by step; k-num alone inherits the size */
-.k-num.d1 {
-  font-size: var(--fs-d1);
-  line-height: var(--lh-d1);
-}
 .k-num.d2 {
   font-size: var(--fs-d2);
   line-height: var(--lh-d2);
@@ -2548,17 +2356,6 @@ textarea {
   font-size: var(--fs-b2);
   line-height: var(--lh-b2);
 }
-/* the footer of a page or a sheet: the primary at the bottom (shapes.md §4) */
-.k-foot {
-  position: sticky;
-  bottom: 0;
-  display: flex;
-  gap: 8px;
-  margin-top: auto;
-  padding: 12px 16px 16px;
-  background: var(--paper);
-  border-top: 1px solid var(--hairline);
-}
 .k-page > .k-nav {
   margin-top: auto;
 }
@@ -2575,55 +2372,6 @@ textarea {
   margin-top: var(--sp-3);
 }
 
-/* ---------- board furniture (Map, Icons, Shapes, Content): the boards that explain the rules ---------- */
-.kb-page {
-  padding: 24px 24px 32px;
-  gap: 32px;
-}
-.kb-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--fs-d1);
-  line-height: var(--lh-d1);
-  font-weight: 700;
-}
-.kb-h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--fs-d2);
-  line-height: var(--lh-d2);
-  font-weight: 700;
-  border-bottom: var(--rule-strong) solid var(--ink);
-  padding-bottom: 4px;
-}
-.kb-name {
-  font-family: var(--font-display);
-  font-size: var(--fs-d4);
-  line-height: var(--lh-d4);
-  font-weight: 700;
-  color: var(--ink);
-}
-.kb-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid var(--hairline);
-  border-radius: var(--r-row);
-  background: var(--sheet);
-}
-.kb-dim {
-  display: inline-flex;
-  align-self: flex-start;
-  padding: 0 4px;
-  border-radius: var(--r-mark);
-  background: color-mix(in srgb, var(--tomato) 14%, var(--sheet));
-  color: var(--tomato);
-  font-family: var(--font-body);
-  font-size: var(--fs-b3);
-  line-height: var(--lh-b3);
-  font-weight: 600;
-}
 /* Nutrients parts */
 .k-nrow {
   display: flex;
@@ -2664,18 +2412,6 @@ textarea {
   padding-left: 16px;
 }
 .k-clip {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.k-nlims {
-  gap: 12px;
-  border-top: 1px solid var(--hairline);
-  padding-top: 8px;
-}
-.k-nlims .k-nlim {
-  font-size: var(--fs-b3);
-  line-height: 16px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2732,24 +2468,15 @@ textarea {
 .k-bin {
   margin-top: var(--sp-2);
 }
-.k-slot-l0,
-.k-bribbon,
 .k-bstrip,
-.k-bpills,
-.k-baction {
+.k-bpills {
   margin-top: var(--sp-2);
 }
 .k-bstrip {
   height: var(--track);
 }
-.k-blegend {
-  gap: 4px 12px;
-}
 .k-st {
   vertical-align: -1px;
-}
-.k-fixed {
-  flex: 0 0 auto;
 }
 .k-figure {
   margin: 0;
@@ -2767,14 +2494,6 @@ textarea {
 }
 .k-inh {
   color: inherit;
-}
-.k-urow {
-  padding: 8px 0;
-  border-top: 1px solid var(--hairline);
-}
-.k-ulvl {
-  width: 28px;
-  flex-shrink: 0;
 }
 /* Oggi: the "now" line on the time rail; content aligned past the rail (20 + 8) */
 .k-now {
@@ -2820,9 +2539,6 @@ textarea {
 .k-railed.wide {
   margin-left: 72px;
 }
-.k-pill.k-muted {
-  color: var(--muted);
-}
 /* the backdrop is cropped by the page, never widens it; clip keeps it sticky */
 .k-page.has-bd {
   overflow-x: clip;
@@ -2857,34 +2573,6 @@ textarea {
   margin-right: -8px;
   color: var(--muted);
 }
-/* the camera: always dark, in both themes */
-.k-viewfinder {
-  position: relative;
-  height: 220px;
-  border-radius: var(--r-card);
-  background: #111714;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.k-viewfinder .frame {
-  width: 70%;
-  height: 88px;
-  border: var(--ring) solid #7cc39b;
-  border-radius: var(--r-control);
-}
-.k-viewfinder .cap {
-  position: absolute;
-  bottom: 12px;
-  font-family: var(--font-body);
-  font-size: var(--fs-b2);
-  line-height: var(--lh-b2);
-  color: #d6dcd8;
-}
-.k-lock {
-  display: inline-flex;
-  color: var(--muted);
-}
 .k-tabs {
   overflow-x: auto;
   scrollbar-width: none;
@@ -2892,61 +2580,11 @@ textarea {
 .k-tab {
   flex-shrink: 0;
 }
-.k-foot.cols3 {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.k-foot.cols3 {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.kb-place {
-  border: var(--rule-medium) solid var(--ink);
-}
-.kb-placehead {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  border-bottom: var(--rule-strong) solid var(--ink);
-  padding-bottom: 4px;
-}
-.kb-bare {
-  border: 0;
-  padding: 0;
-}
-.kb-chain {
-  display: grid;
-  gap: 12px;
-  align-items: center;
-}
-.kb-fam {
-  color: var(--fam);
-}
-.kb-step {
-  height: 28px;
-  font-size: var(--fs-b2);
-  line-height: var(--lh-b2);
-  border-color: color-mix(in srgb, var(--fam) 50%, var(--hairline));
-}
-.kb-arrow {
-  color: var(--muted);
-  font-size: var(--fs-d4);
-  line-height: var(--lh-d4);
-}
-.kb-gap {
-  margin-left: 16px;
-}
-.kb-center {
-  text-align: center;
-}
 .k-scale button {
   padding: 0 4px;
 }
 .k-line.bottom {
   align-items: flex-end;
-}
-.k-stack.center {
-  align-items: center;
 }
 .k-grid.top {
   align-items: start;
@@ -2966,41 +2604,6 @@ textarea {
 }
 .k-find .k-search input {
   min-width: 0;
-}
-.k-findbar {
-  display: flex;
-  gap: var(--sp-2);
-  overflow-x: auto;
-  scrollbar-width: none;
-  margin: 0 -16px;
-  padding: 0 16px;
-}
-.k-findbar .k-chip {
-  flex-shrink: 0;
-}
-
-.k-findquick {
-  border-color: var(--herb);
-  background: color-mix(in srgb, var(--herb) 8%, var(--sheet));
-}
-.k-findpanel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-3);
-  padding: var(--sp-3);
-  border: 1px solid var(--hairline);
-  border-radius: var(--r-card);
-  background: var(--sheet);
-  box-shadow: var(--shadow-1);
-}
-.k-findgroup {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-  padding-top: var(--sp-2);
-  border-bottom: 1px solid var(--hairline);
-  padding-bottom: var(--sp-1);
 }
 .k-chip[aria-pressed="true"] .k-meta {
   color: inherit;
@@ -3236,11 +2839,6 @@ span.k-head {
   color: inherit;
   cursor: pointer;
 }
-/* a micronutrient row: the name, its bar, "v / target unit" (the boards' 72 · bar · 88) */
-.k-krow.k-microw {
-  grid-template-columns: 72px minmax(0, 1fr) 96px;
-}
-
 /* A link that is a button (opens a part of the page): looks like .k-link */
 button.k-link {
   background: none;
@@ -3403,17 +3001,6 @@ button.k-link {
 .k-bar.zoned > b {
   z-index: 1;
 }
-.k-heatkey {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.k-heatkey > b {
-  display: inline-block;
-  width: var(--tick);
-  height: 12px;
-  background: var(--ink);
-}
 /* the heat strip's own colours: four levels told apart by hue and lightness, not only by a word */
 :root,
 [data-theme="light"] {
@@ -3506,24 +3093,6 @@ button.k-link {
   align-items: center;
   gap: 8px;
   flex: 0 0 auto;
-}
-.k-skyc {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 26px;
-  box-sizing: border-box;
-  padding: 3px 4px 3px 7px;
-  border: 1px solid color-mix(in srgb, var(--fam) 35%, var(--hairline));
-  border-radius: 7px;
-  background: color-mix(in srgb, var(--fam) 6%, var(--sheet));
-}
-.k-skyc > b {
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
 }
 .k-sky.chip {
   width: 44px;
@@ -3706,9 +3275,6 @@ button.k-link {
   font-size: var(--fs-b3);
   line-height: var(--lh-b3);
 }
-.k-wxline .mut {
-  color: var(--muted);
-}
 .k-wxline .warn {
   color: var(--warn);
 }
@@ -3803,78 +3369,7 @@ button.k-link {
     animation: none;
   }
 }
-/* gym mode, one thing at a time (2026-10-25): the exercises as dots, the sets as rows, the clock's state */
-.k-gdots {
-  display: flex;
-  flex-direction: row;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.k-gdots > button {
-  width: 14px;
-  height: 14px;
-  padding: 0;
-  border-radius: 50%;
-  border: 1.5px solid var(--muscle-chest);
-  background: transparent;
-  cursor: pointer;
-}
-.k-gdots > button.done {
-  background: var(--muscle-chest);
-}
-.k-gdots > button.now {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--muscle-chest) 30%, transparent);
-  background: color-mix(in srgb, var(--muscle-chest) 45%, var(--sheet));
-}
-.k-gsets {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.k-gsets > li {
-  display: grid;
-  grid-template-columns: 24px auto 1fr auto;
-  gap: 8px;
-  align-items: center;
-  min-height: 40px;
-  padding: 4px 8px;
-  border-radius: var(--r-row);
-  border: 1px solid var(--hairline);
-  color: var(--muted);
-  background: var(--sheet);
-}
-.k-gsets > li > .n {
-  font-family: var(--font-display);
-  font-weight: 700;
-  text-align: center;
-}
-.k-gsets > li > b {
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
-.k-gsets > li > em {
-  font-style: normal;
-  font-size: var(--fs-b3);
-  line-height: var(--lh-b3);
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.k-gsets > li.done {
-  color: var(--ink);
-  background: color-mix(in srgb, var(--heat-good) 9%, var(--sheet));
-}
-.k-gsets > li.warm {
-  opacity: 0.75;
-}
-.k-gsets > li.now {
-  color: var(--ink);
-  border: 2px solid var(--muscle-chest);
-}
+/* gym mode, one thing at a time (2026-10-25): the clock's state */
 .k-gstate {
   display: flex;
   flex-direction: column;
@@ -4107,19 +3602,8 @@ button.k-link {
     transform: rotate(-50deg) scale(0.6);
   }
 }
-/* the page's drawing stays at the top, behind the header and the date, and scrolls away */
-.k-backdrop {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-}
-.k-backdrop > div {
-  animation: k-art-in calc(var(--t-box) * 2) var(--ease) backwards;
-}
 @media (prefers-reduced-motion: reduce) {
-  .k-box .k-art.a1,
-  .k-backdrop > div {
+  .k-box .k-art.a1 {
     animation: none;
   }
 }
@@ -4263,14 +3747,6 @@ button.k-link {
     animation: none;
   }
 }
-/* the level switch at a box's foot: words and dots, at the right, a 44 px target */
-.k-lvbtn {
-  align-self: flex-end;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: var(--touch);
-}
 /* ---------- the score (UI-75, 30 Oct): unframed skyline by band, the number and its word ---------- */
 .k-vh {
   display: inline-flex;
@@ -4326,15 +3802,6 @@ button.k-link {
   left: 0;
   right: 0;
   border-top: 1px dashed color-mix(in srgb, var(--ink) 40%, transparent);
-}
-.k-say {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-top: 4px;
-}
-.k-row:not(.times) .k-box:has(.k-glyph-lead) > .k-say {
-  padding-left: 24px;
 }
 /* ---------- the parts of the day (UI-77, 30 Oct): a band of the part's sky, empty time dashed ---------- */
 .k-part {
@@ -5405,7 +4872,6 @@ body:has(> .k-shell > .k-nav):has(.k-dock) .k-toastbar {
   .k-livekeys,
   .k-dockrow,
   .k-tabs,
-  .k-findbar,
   .k-choices {
     animation: k-doors-edge linear both;
     animation-timeline: scroll(self inline);
@@ -5557,6 +5023,9 @@ a.k-pill.link::after {
    pressed, nothing jumps or flashes. A press on a box's own button darkens only that button. */
 html {
   -webkit-tap-highlight-color: transparent;
+  /* a finger moved right is the day before (PageSwipe, PAT-54), never the browser's «back»:
+     Chrome on a touch laptop took it and went to the page seen last */
+  overscroll-behavior-x: none;
 }
 .k-box:not(.is-open):has(button.k-head) {
   cursor: pointer;
@@ -5592,32 +5061,6 @@ html {
 .k-tlhead > .k-chip:last-child {
   margin-left: auto;
   flex: 0 0 auto;
-}
-/* a criterion's colour, as a macro's swatch */
-.k-cid {
-  display: inline-block;
-  flex: 0 0 auto;
-  width: 10px;
-  height: 10px;
-  border-radius: var(--r-bar);
-  background: var(--id);
-  vertical-align: -1px;
-}
-.k-cfull {
-  margin: 0;
-  font-size: var(--fs-b3);
-  line-height: var(--lh-b3);
-}
-.k-critfoot {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 4px var(--sp-2);
-}
-/* micros are macro rows (his 19 Nov): no indent of their own */
-.k-kinds.flat {
-  padding-left: 0;
 }
 /* ---------- forms without words on the bar (bars study §6, his 19 Nov): proposals ---------- */
 .k-fthin {
@@ -6613,7 +6056,6 @@ html {
 /* ---------- every button (his §166, VIS-85 changed) ----------
    squared: the control's corner, never a pill or a circle */
 .k-chip,
-.k-act,
 .k-btn.act,
 .k-kinadd.k-hchip {
   border-radius: var(--r-control);
@@ -6627,8 +6069,9 @@ html {
   justify-content: center;
 }
 
-/* the actions row's coloured icons (his §169): «Registra» the colour of adding, «?» its own */
-.k-btn.act.icon.log {
+/* the actions row's coloured icons (his §169): «Registra» and «Nell'Elenco» the colour of adding,
+   «?» its own */
+.k-btn.act.icon:is(.log, .library) {
   color: var(--herb);
   border-color: color-mix(in oklab, var(--herb) 55%, transparent);
 }
@@ -8223,7 +7666,6 @@ a.k-head.k-namego {
    elastic while the page scrolled (his §241 (b), 23 Nov). One rule for every sideways row. */
 :is(
   .k-tabs,
-  .k-findbar,
   .k-dockrow,
   .k-doors,
   .k-hrow,
@@ -8258,7 +7700,6 @@ body > .k-page {
 .k-navbar {
   padding-bottom: calc(12px + var(--safe-bottom));
 }
-.k-foot,
 .k-sheet .foot,
 .k-page > .k-pagefoot {
   padding-bottom: calc(16px + var(--safe-bottom));
@@ -8465,7 +7906,10 @@ body > .k-page {
   padding: var(--sp-2);
   border-radius: 8px;
   background: color-mix(in srgb, var(--ink) 6%, var(--sheet));
-  /* the bar, ⊕ or a sticky «Salva» below: room for them when it scrolls into view */
+}
+/* the bar, ⊕ or a sticky «Salva» below: room for them when it scrolls into view */
+.k-clock,
+.k-repeat {
   scroll-margin-bottom: calc(var(--nav-h, 65px) + 96px);
 }
 .k-clock-day {
@@ -8492,7 +7936,8 @@ body > .k-page {
   flex: 1;
   min-width: 0;
   margin: 0 6px;
-  touch-action: none;
+  /* up and down is the page's: a scroll begun here never moves the time */
+  touch-action: pan-y;
   -webkit-user-select: none;
   user-select: none;
   cursor: ew-resize;
@@ -8650,6 +8095,147 @@ body > .k-page {
   color: var(--herb);
 }
 
+/* «Ripeti»'s open block (PL-44): two lines of the box's tiles, 36 high, touched at 44 (PRD-12);
+   what is chosen is a previsto, so hatched (VIS-22) */
+.k-repeat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+/* in a box, its rows stand edge to edge as the box's own */
+.k-box.bands .k-zones > .k-repeat {
+  padding: 0;
+}
+/* the key that opened it stays lit */
+.k-box.bands .k-actrow > .k-btn.act.icon.refresh[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--fam) 26%, transparent);
+}
+.k-repeat-line {
+  display: flex;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+.k-repeat-line > .k-mtile {
+  flex: none;
+  flex-direction: column;
+  gap: var(--ring);
+  width: var(--touch-dense);
+  color: var(--fam);
+}
+.k-repeat-week {
+  display: flex;
+  gap: 1px;
+}
+.k-repeat-week > i {
+  width: var(--rule-heavy);
+  height: var(--rule-heavy);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--fam) 60%, transparent);
+}
+.k-repeat-week > .on {
+  background: var(--ink);
+}
+/* the days slide; the touch strip above and below a day stays inside what slides */
+.k-repeat-line > .k-hrow {
+  flex: 1 1 0;
+  gap: var(--sp-1);
+  margin: calc(-1 * var(--sp-1)) 0;
+  padding: var(--sp-1) 0;
+  scroll-padding: 0;
+}
+/* a scroll begun on a day is the page's: a sideways row's `overscroll-behavior: none` keeps it (as
+   strong as that rule, which counts its longest name) */
+.k-repeat > .k-repeat-line > .k-hrow.k-hrow {
+  overscroll-behavior-y: auto;
+}
+.k-repeat-key {
+  position: relative;
+  display: flex;
+  flex: 1 0 var(--touch);
+  align-items: center;
+  justify-content: center;
+  height: var(--touch-dense);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-control);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--edge, var(--hairline));
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: var(--fs-b2);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.k-repeat-key::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--sp-1)) calc(-1 * var(--ring));
+}
+.k-repeat-key[aria-pressed="true"] {
+  background:
+    repeating-linear-gradient(
+      135deg,
+      transparent 0 var(--tile-r),
+      color-mix(in srgb, var(--fam) 30%, transparent) var(--tile-r) var(--sp-2)
+    ),
+    color-mix(in srgb, var(--fam) 30%, var(--paper));
+  --edge: color-mix(in srgb, var(--fam) 45%, transparent);
+  color: var(--ink);
+}
+/* the hour as wide as the clock's own */
+.k-repeat-key.k-editable {
+  flex: 0 0 calc(var(--touch) + var(--sp-2));
+}
+.k-repeat-key:has(> .k-partsun) {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.k-repeat-key:is(.tick, .k-hrow + *) {
+  flex: 0 0 var(--touch-dense);
+}
+/* a day is never narrower than a finger: what does not fit slides */
+.k-hrow > .k-repeat-key {
+  min-width: var(--touch);
+}
+/* what the days slide in ends with its last day, no strip past it */
+.k-hrow > .k-repeat-key:last-child::after {
+  right: 0;
+}
+.k-repeat-key.tick {
+  --edge: color-mix(in srgb, var(--herb) 55%, transparent);
+  color: var(--herb);
+}
+.k-repeat-key.tick[aria-pressed="true"] {
+  background: var(--herb);
+  color: var(--paper);
+}
+.k-repeat-key:disabled {
+  opacity: 0.35;
+}
+/* a part of the day on its key, the band's sun (`DayPart`) */
+.k-partsun {
+  width: min(var(--sp-5), calc(100% - var(--sp-2)));
+}
+.k-partsun > .arc,
+.k-partsun > .hz {
+  fill: none;
+  stroke: currentColor;
+  opacity: 0.75;
+}
+.k-partsun > .arc {
+  stroke-dasharray: 2 2.5;
+}
+.k-partsun > .sun {
+  fill: var(--macro-carbs);
+}
+.k-partsun.evening > .sun {
+  fill: var(--warn);
+}
+[aria-pressed="true"] > .k-partsun.evening > .sun {
+  fill: var(--macro-carbs);
+}
+
 /* FD-08: a value that does not sit with the others — outlined in the warning colour, never refused;
    the reason in an info tile beside it («Da controllare: …») */
 .k-fact.doubt {
@@ -8730,18 +8316,6 @@ body > .k-page {
   inset: 0;
   width: 100%;
   height: 100%;
-}
-.k-at-words {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 8px 12px;
-}
-.k-at-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
 }
 .k-at .nm {
   font-size: var(--fs-b3);
@@ -9438,6 +9012,10 @@ body > .k-page {
   padding-inline: var(--sp-3);
   scroll-padding-inline: var(--sp-3);
 }
+/* and a key under the tile it answers has no air of its own: the section's one gap (W-233) */
+.k-section > .k-infotile + .k-actrow {
+  padding-block: 0;
+}
 /* the day's filters are a sideways row (his 27 Nov, W-15: «non scorre, o interferisce tra lo
    scorrimento delle giornate»): they fill the line beside «Orari» and scroll when they are more
    than it holds, never squeezed; an overflowing row keeps its own swipe (PageSwipe, PAT-54) */
@@ -10103,8 +9681,7 @@ body > .k-page {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fam) 16%, transparent);
 }
 .k-cubecuts,
-.k-cubelegend,
-.k-cubepick {
+.k-cubelegend {
   gap: 4px;
 }
 .k-cubecuts .k-chip {
@@ -10386,29 +9963,6 @@ body > .k-page {
   border: 1px dashed color-mix(in srgb, var(--ink) 50%, transparent);
   border-bottom: 0;
 }
-/* a muscle's ring: the band of enough a soft arc, its sets the bright one */
-.k-cubering svg {
-  width: 52px;
-  height: 52px;
-  transform: rotate(-90deg);
-}
-.k-cubering .track {
-  stroke: color-mix(in srgb, var(--ink) 8%, transparent);
-}
-.k-cubering .fill {
-  stroke: var(--mu);
-  stroke-linecap: round;
-  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--mu) 60%, transparent));
-}
-.k-cubering > b {
-  position: absolute;
-  top: 22px;
-  font-family: var(--font-display);
-  font-size: var(--fs-b2);
-}
-.k-cubering.high > b {
-  color: var(--warn);
-}
 /* the sessions over time: columns, today lit, the trend dashed across */
 .k-cubetime {
   display: flex;
@@ -10555,35 +10109,7 @@ body > .k-page {
 .k-page:has(> .k-livefoot) .k-box .k-artclip {
   display: none;
 }
-.k-cubeset {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  justify-content: center;
-  padding: 4px 8px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--mu) 14%, var(--sheet));
-  box-shadow: inset 2px 0 0 var(--mu);
-}
-.k-cubeset b {
-  font-family: var(--font-display);
-  font-size: var(--fs-b3);
-  white-space: nowrap;
-}
-.k-cubeset span {
-  font-size: var(--fs-b4);
-  color: var(--muted);
-  white-space: nowrap;
-}
-.k-cubeset.warm b {
-  color: var(--muted);
-}
-.k-cubeset.record {
-  box-shadow:
-    inset 2px 0 0 var(--mu),
-    inset 0 0 0 1px var(--herb);
-}
-:is(.k-cubepart, .k-cubetile, .k-cubering).dim {
+:is(.k-cubepart, .k-cubetile).dim {
   opacity: 0.25;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -15171,7 +14697,7 @@ button.k-blockhead[aria-pressed="true"] > span {
     animation-iteration-count: 1 !important;
   }
   .k-bspin,
-  :is(.k-btn, .k-primary, .k-secondary, .k-act):is([aria-busy="true"])::after {
+  :is(.k-btn, .k-primary):is([aria-busy="true"])::after {
     animation-duration: 0.8s !important;
     animation-iteration-count: infinite !important;
   }

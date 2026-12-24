@@ -40,6 +40,7 @@ import {
   weighScore,
   type ScoreContext,
 } from "@/features/day/score";
+import { repeatRow } from "@/features/day/repeat-row";
 import { sessionGrown, type Grown } from "@/features/day/session-grown";
 import type { readSessionViews } from "@/features/training/session-score";
 import { entryFace } from "@/features/day/entry-face";
@@ -55,7 +56,7 @@ const mealWhy = <S extends { parts: { key?: string; why?: string }[] }>(
 const withScore = <T>(s: T | undefined) => (s === undefined ? {} : { score: s });
 
 /** What the rows read: the day and what the page read for it, data only (no function). */
-export type RowsIn = {
+type RowsIn = {
   date: IsoDate;
   items: readonly DayItem[];
   series: readonly { day: IsoDate; kg: number }[];
@@ -192,6 +193,7 @@ export function dayRows(p: RowsIn, pick: readonly DayItem[]) {
       running: isRunning(i),
       // where a planned comes from: the first tile of its action row (PAT-97, Q-180)
       origin: from,
+      ...repeatRow(i),
       type: i.kind.key,
       session: hasParts(i.kind),
       advised: entryAdvised(i, p.anchors, kinds, ctx.timeZone ?? "Europe/Rome"),

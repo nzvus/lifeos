@@ -4,9 +4,11 @@
  * semplice… range di fasce orarie… più probabili»; R10; VIS-86). It opens under the time it changes:
  * a ruler of the day, 24 hours across, his own hours drawn behind it (how often he did that thing at
  * each hour; the middle half lit), the time a small tile riding the line where it sits in his day.
- * A finger dragged on the ruler moves the time at once, 5 minutes a step (his «nessun ritardo»);
- * − and + at its ends move 15 minutes; a tap on the time types it. Under it three keys: save, no
- * time, cancel — only save writes. The look every box shares (`--vt`), ink, no hue (his 13 Dec
+ * A finger dragged sideways on the ruler moves the time at once, 5 minutes a step (his «nessun
+ * ritardo»), and moves nothing under the clock; one that goes up or down scrolls the page and the
+ * time stays; a tap jumps there. − and + at its ends move 15 minutes; a tap on the time types it.
+ * Under it three keys: save, no time, cancel — only save writes; with `onMove` its place saves and
+ * no key is drawn. The look every box shares (`--vt`), ink, no hue (his 13 Dec
  * «perché l'hai fatto verde… prendere gli stili generali»).
  */
 import {
@@ -18,6 +20,7 @@ import {
   type PointerEvent,
 } from "react";
 import { Glyph } from "./Glyph";
+import { lockAxis, OWN_FINGER } from "./swipe-axis";
 import { WORDS } from "./words";
 
 export type ClockWords = {
@@ -115,22 +118,28 @@ export function advisedRuns(
   return out;
 }
 
+/** Pixels sideways before the time follows: a tap's wobble stays a tap. */
+const MOVES = 4;
+
+/** One finger on the ruler: where it landed, the time it found, the way it went. */
+type Press = {
+  x: number;
+  y: number;
+  was: number;
+  onTime: boolean;
+  axis: "h" | "v" | null;
+};
+
 export function ClockPicker({
   value,
-  onSave,
-  onClear,
-  onCancel,
   band,
   advised,
   words = WORDS.clock,
   reveal = true,
+  ...told
 }: {
   /** «HH:MM», or null for none (it starts at the hour of now). */
   value: string | null;
-  onSave: (time: string) => void;
-  /** «Senza orario»: the time taken away. None where a time must stay (a span's end). */
-  onClear?: () => void;
-  onCancel: () => void;
   /** His hours for this thing: 24 shares, index = the hour (how often he did it then). */
   band?: readonly number[] | undefined;
   /** «The advised» hours (Q-505 (A)): a strip on the bars' foot, solid where sure, hatched where
@@ -139,14 +148,23 @@ export function ClockPicker({
   words?: ClockWords;
   /** Opened by a tap: scrolled into view whole. false where it is drawn open (the gallery). */
   reveal?: boolean;
-}) {
+} & (
+  | {
+      onSave: (time: string) => void;
+      /** «Senza orario»: the time taken away. None where a time must stay (a span's end). */
+      onClear?: () => void;
+      onCancel: () => void;
+    }
+  /** Told at each move: its place saves («Ripeti», PL-44). */
+  | { onMove: (time: string) => void }
+)) {
   const start = parseClock(value);
-  const [v, setV] = useState(
+  const [v, setTime] = useState(
     start ? start[0] * 60 + start[1] : new Date().getHours() * 60,
   );
   const [typing, setTyping] = useState(false);
   const ruler = useRef<HTMLDivElement>(null);
-  const press = useRef<{ x: number; moved: boolean } | null>(null);
+  const press = useRef<Press | null>(null);
   const self = useRef<HTMLDivElement>(null);
   const day = clockDay(band);
   const runs = advised?.length ? advisedRuns(advised, day.from) : [];
@@ -156,7 +174,11 @@ export function ClockPicker({
   }, [reveal]);
 
   const at = (((v / 60 - day.from + 24) % 24) / 24) * 100;
-  const step = (d: number) => setV((x) => (((x + d) % DAY) + DAY) % DAY);
+  const setV = (x: number) => {
+    setTime(x);
+    if ("onMove" in told) told.onMove(show(x));
+  };
+  const step = (d: number) => setV((((v + d) % DAY) + DAY) % DAY);
   const follow = (e: PointerEvent) => {
     const b = ruler.current?.getBoundingClientRect();
     if (!b || b.width === 0) return;
@@ -174,6 +196,8 @@ export function ClockPicker({
     }[e.key];
     if (d === undefined) return;
     e.preventDefault();
+    // the page's own ← → turn the day
+    e.stopPropagation();
     step(d);
   };
   const typed = (t: string) => {
@@ -188,6 +212,7 @@ export function ClockPicker({
       className={"k-clock" + (runs.length ? " advised" : "")}
       role="group"
       aria-label={words.hours}
+      {...OWN_FINGER}
     >
       <div className="k-clock-day">
         <button
@@ -210,26 +235,36 @@ export function ClockPicker({
           aria-valuetext={show(v)}
           onKeyDown={keys}
           onPointerDown={(e) => {
-            if (typing) return;
+            if (typing || !e.isPrimary) return;
             e.currentTarget.setPointerCapture?.(e.pointerId);
-            // on the ruler the time jumps to the finger; on the time it waits: a tap types it
+            // nothing moves yet: it may be a scroll
             const onTime = !!(e.target as Element).closest(".k-clock-at");
-            press.current = { x: e.clientX, moved: !onTime };
-            if (!onTime) follow(e);
+            press.current = { x: e.clientX, y: e.clientY, was: v, onTime, axis: null };
           }}
           onPointerMove={(e) => {
             const p = press.current;
-            if (!p || !e.currentTarget.hasPointerCapture?.(e.pointerId)) return;
-            if (!p.moved && Math.abs(e.clientX - p.x) < 4) return;
-            p.moved = true;
-            follow(e);
+            if (!p || !e.isPrimary) return;
+            const [mx, my] = [e.clientX - p.x, e.clientY - p.y];
+            const aside = Math.abs(mx) >= MOVES && Math.abs(mx) > Math.abs(my);
+            p.axis ??= aside ? "h" : lockAxis(mx, my);
+            if (p.axis === "h") follow(e);
           }}
-          onPointerUp={() => {
-            // a press on the time that never moved: type it
-            if (press.current && !press.current.moved) setTyping(true);
+          onPointerUp={(e) => {
+            const p = press.current;
+            if (!p || !e.isPrimary) return;
             press.current = null;
+            if (p.axis !== null) return;
+            // a tap: on the time it types it, on the ruler the time jumps there
+            if (p.onTime) setTyping(true);
+            else follow(e);
           }}
-          onPointerCancel={() => (press.current = null)}
+          onPointerCancel={(e) => {
+            const p = press.current;
+            if (!p || !e.isPrimary) return;
+            press.current = null;
+            // the page took the finger to scroll: the time is the one it found
+            if (p.axis === "h") setV(p.was);
+          }}
         >
           {day.bars.length > 0 && (
             <div className="k-clock-sky" aria-hidden="true">
@@ -306,37 +341,39 @@ export function ClockPicker({
           +
         </button>
       </div>
-      <div className="k-clock-acts">
-        <button
-          type="button"
-          className="k-btn act icon k-clock-save"
-          aria-label={words.save}
-          title={words.save}
-          onClick={() => onSave(show(v))}
-        >
-          <Glyph of={{ ui: "done" }} decorative />
-        </button>
-        {onClear && (
+      {"onSave" in told && (
+        <div className="k-clock-acts">
           <button
             type="button"
-            className="k-btn act icon danger"
-            aria-label={words.clear}
-            title={words.clear}
-            onClick={onClear}
+            className="k-btn act icon k-clock-save"
+            aria-label={words.save}
+            title={words.save}
+            onClick={() => told.onSave(show(v))}
           >
-            <Glyph of={{ ui: "delete" }} decorative />
+            <Glyph of={{ ui: "done" }} decorative />
           </button>
-        )}
-        <button
-          type="button"
-          className="k-btn act icon"
-          aria-label={words.cancel}
-          title={words.cancel}
-          onClick={onCancel}
-        >
-          <Glyph of={{ ui: "close" }} decorative />
-        </button>
-      </div>
+          {told.onClear && (
+            <button
+              type="button"
+              className="k-btn act icon danger"
+              aria-label={words.clear}
+              title={words.clear}
+              onClick={told.onClear}
+            >
+              <Glyph of={{ ui: "delete" }} decorative />
+            </button>
+          )}
+          <button
+            type="button"
+            className="k-btn act icon"
+            aria-label={words.cancel}
+            title={words.cancel}
+            onClick={told.onCancel}
+          >
+            <Glyph of={{ ui: "close" }} decorative />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -12,9 +12,9 @@ import type { IsoDate } from "../time/date";
 import { isRest, type Cycle, type Occurrence, type Step } from "./cycle";
 
 /** PL-52: not done in its last 4 turns. */
-export const IDLE_TURNS = 4;
+const IDLE_TURNS = 4;
 
-export type IdleStep = {
+type IdleStep = {
   step: Step;
   /** Occurrences of the ciclo's other steps since this one's last («0 delle ultime 19»). */
   others: number;

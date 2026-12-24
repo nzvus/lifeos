@@ -5,7 +5,7 @@
  * on: the new one starts today and the old one of the same metric stays in
  * the history (`inForce` reads the latest).
  */
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { goals } from "../db/schema";
 import type { IsoDate } from "../engines/time";
@@ -13,10 +13,10 @@ import type { Owner } from "../identity/owner";
 import { isoDay } from "../kinds/recurrence";
 import { call, defineVerb } from "../verbs/door";
 
-export const GOAL_KINDS = ["weight", "steps", "study"] as const;
-export type GoalKind = (typeof GOAL_KINDS)[number];
-export type GoalInput = { kind: string; value: string; by: string; weekdays: string };
-export type GoalError = "kind" | "value" | "by";
+const GOAL_KINDS = ["weight", "steps", "study"] as const;
+type GoalKind = (typeof GOAL_KINDS)[number];
+type GoalInput = { kind: string; value: string; by: string; weekdays: string };
+type GoalError = "kind" | "value" | "by";
 
 const LIMITS: Record<GoalKind, [number, number]> = {
   weight: [30, 250],

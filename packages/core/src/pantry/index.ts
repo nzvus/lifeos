@@ -8,7 +8,7 @@
  * transfer, and a food never bought has no stock to show (§8.5).
  */
 import { and, eq, gte, inArray, isNull, lte } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import {
   catalogItems,
@@ -33,7 +33,7 @@ const STOCK = entriesOf("food_stock");
 const IN = new Set(entriesOf("food_stock", "in"));
 
 /** «Faccio la spesa ogni N giorni» (§9.3); a setting later, a week for now. */
-export const SHOP_EVERY_DAYS = 7;
+const SHOP_EVERY_DAYS = 7;
 const WINDOW = 28;
 
 export type PantryFood = {

@@ -1,5 +1,5 @@
 /** Pixels a finger moves before a row knows: a swipe sideways, or a scroll. */
-export const LOCK_PX = 10;
+const LOCK_PX = 10;
 
 /** How far a slide goes before letting go counts (px): one for a line, a strip, the page (W-258). */
 export const DRAG = 72;
@@ -13,6 +13,15 @@ export function lockAxis(mx: number, my: number): "h" | "v" | null {
   if (Math.abs(my) > LOCK_PX) return "v";
   return null;
 }
+
+/**
+ * On a piece whose fingers are its own (the clock, «Ripeti»'s block), wherever it stands: a drag
+ * begun on it moves neither the row under it (which would delete it) nor the page (`PageSwipe`).
+ */
+export const OWN_FINGER = {
+  "data-own-swipe": "",
+  onPointerDown: (e: { stopPropagation: () => void }) => e.stopPropagation(),
+};
 
 /** Where a slide of `dx`, `dy` leads, once it is clearly sideways and long enough. */
 export function slideTo(dx: number, dy: number): "prev" | "next" | null {

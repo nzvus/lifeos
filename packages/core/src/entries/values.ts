@@ -5,7 +5,7 @@
  * door (PAT-24), its writes through the Writer.
  */
 import { and, eq, isNull } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { entries, entryValues } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
@@ -34,7 +34,7 @@ export async function lockedKind(db: Db, owner: Owner, id: string) {
  * through the verb's Writer. Answers the value it had (null: none), for «Annulla»; undefined
  * when nothing changed.
  */
-export async function replaceNum(
+async function replaceNum(
   w: Writer,
   id: string,
   field: string,

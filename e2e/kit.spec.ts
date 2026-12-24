@@ -29,6 +29,8 @@ const SECTIONS = [
   "rinomina",
   // the 24-hour clock (his §244): a time field, the clock open
   "orologio",
+  // «Ripeti»'s open block (PL-44): new, its hour open, a part of the day, one that repeats
+  "ripeti",
   // the values, one «da controllare» (FD-08)
   "da-controllare",
   "scelta",

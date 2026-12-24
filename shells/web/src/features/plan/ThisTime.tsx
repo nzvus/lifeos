@@ -8,8 +8,8 @@
  * 15 Nov found it kept the old one). Its icon is the page's to give (VIS-30), its words
  * `i18n/plan` (PAT-81).
  */
-import { Box, Field } from "@lifeos/kit";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { Box, Field, useWaits } from "@lifeos/kit";
+import { useState, useTransition } from "react";
 import { plan } from "@/i18n/plan";
 
 const w = plan.thisTime;
@@ -50,18 +50,11 @@ export function ThisTime({
   const [door, setDoor] = useState<string | null>("passo");
   const key = (p: number | null) => (p === null ? "rest" : String(p));
   const now = steps.find((s) => s.position === current);
-  // The time is saved after a short pause, not at every digit typed.
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current);
-    },
-    [],
-  );
+  // The time is saved after a short pause, not at every digit typed; left before, at once.
+  const time = useWaits<string>((v) => start(() => move?.(v)), PAUSE_MS);
   const later = (v: string) => {
-    if (timer.current) clearTimeout(timer.current);
-    if (!move || !CLOCK.test(v) || v === at) return;
-    timer.current = setTimeout(() => start(() => move(v)), PAUSE_MS);
+    if (!CLOCK.test(v) || v === at) time.drop();
+    else time.keep(v);
   };
   return (
     <Box
@@ -130,7 +123,10 @@ export function ThisTime({
                         className="k-btn link"
                         aria-label={w.back}
                         disabled={pending}
-                        onClick={() => start(() => move(""))}
+                        onClick={() => {
+                          time.drop();
+                          start(() => move(""));
+                        }}
                       >
                         ↺
                       </button>

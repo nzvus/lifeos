@@ -22,6 +22,30 @@ const SKY: Record<DayPartName | "Fine giornata", [string, string, number | null]
   "Fine giornata": ["--moment-dinner", "--hairline", null],
 };
 
+const PART = { morning: "Mattina", afternoon: "Pomeriggio", evening: "Sera" } as const;
+
+/** A part's sky, small, on a key that picks it («Ripeti», PL-44): the same sun on the same arc. */
+export function PartSun({ part }: { part: keyof typeof PART }) {
+  const x = SKY[PART[part]][2]!;
+  return (
+    <svg className={"k-partsun " + part} viewBox="0 0 36 21" aria-hidden="true">
+      <path className="arc" d="M4 18 A14 13 0 0 1 32 18" />
+      {part === "evening" ? (
+        // half under the horizon
+        <path className="sun" d="M22 17.5 A5 5 0 0 1 32 17.5 Z" />
+      ) : (
+        <circle
+          className="sun"
+          cx={r2(4 + 28 * x)}
+          cy={r2(18 - 13 * Math.sin(Math.PI * x))}
+          r="4"
+        />
+      )}
+      <line className="hz" x1="1" x2="35" y1="18" y2="18" />
+    </svg>
+  );
+}
+
 export function DayPart({
   name,
   label,

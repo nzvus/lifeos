@@ -6,7 +6,7 @@
  * trend reads it like any session. The check is pure; the write is a verb
  * through the door (PAT-24).
  */
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { entries, entryValues, trainingSets } from "../db/schema";
 import type { IsoDate } from "../engines/time";
@@ -65,7 +65,7 @@ export const logActivityVerb = defineVerb({
     routeId: z.string().optional(),
     status: z.enum(["done", "planned"]).optional(),
   }),
-  write: async (w, p) => {
+  write: async (w, p, given) => {
     const { minutes, km, rpe } = p.activity;
     const start = new Date(p.end.getTime() - minutes * 60_000);
     const base = {
@@ -74,7 +74,13 @@ export const logActivityVerb = defineVerb({
       source: "typed" as const,
     };
     const [s] = await w.add(entries, [
-      { ...base, kind: "session", startAt: start, endAt: p.end },
+      {
+        ...(given ? { id: given } : {}),
+        ...base,
+        kind: "session",
+        startAt: start,
+        endAt: p.end,
+      },
     ]);
     const [x] = await w.add(entries, [
       { ...base, kind: "session_exercise", parentId: s!.id, itemId: p.exerciseId },
@@ -120,6 +126,8 @@ export function logActivity(
   },
   /** The rows it wrote are added here (`call`'s `into`). */
   into?: Change[],
+  /** Its id, when the caller has one (ADR-0070). */
+  id?: string,
 ): Promise<string> {
-  return call(db, owner, logActivityVerb, p, into);
+  return call(db, owner, logActivityVerb, p, into, id);
 }

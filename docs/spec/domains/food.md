@@ -19,9 +19,9 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   price, each ricetta weighted by its uses in 90 days, one never used counting once, one without the number left out;
   on read, never stored, the same in the Elenco and the add. — Today: built (`core/food/ways.ts` `waysMean`,
   `meanPortion`; web `meal-box.ts` `dishBox`; `ways.db.test.ts`).
-- **FD-03** A barcode belongs to the format (GS1: new GTIN per net content); a format has its weight,
-  a free name (default its size) and own values only where its label differs; no formats in meals (x06); a
-  cooked version stays a brand «Cotte» (Q-153 (a)). [FOOD-48, objects §3–§4, ADR-0060, MOD-22] — Today: built.
+- **FD-03** A barcode belongs to the format (GS1: new GTIN per net content); one that comes with no size stays on its marca. A format has its
+  weight, and its name is that weight, a number and a unit, never a word (two things of one maker are two marche; a word stored before stays until its size is typed; W-201), and own values only where its label
+  differs; no formats in meals (x06); a cooked version stays a brand «Cotte» (Q-153 (a)). [FOOD-48, objects §3–§4, ADR-0060, MOD-22] — Today: built.
 - **FD-04** A food carries ~40 nutrients per 100 g/ml (MOD §8) plus: food group (~16 from EFSA FoodEx2 L1),
   DIAAS band (high ≥ 100, medium 75–99, low < 75; group default), leucine, fatty acids (SFA, MUFA, PUFA n-6,
   ALA, EPA+DHA, trans), free vs intrinsic sugars, whole/refined grain, GI when published, water, caffeine mg

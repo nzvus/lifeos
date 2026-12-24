@@ -22,8 +22,22 @@ export type AddThing = Thing & {
   starts?: true;
 };
 
-/** A thing logged: its entry's id, which the screen opens, and its «Annulla» token (Q-544 (a)). */
-export type Made = { id: string; undo: string | null };
+/**
+ * A thing logged: its entry's id, which the screen opens, and its «Annulla» token (Q-544 (a)).
+ * `day`: it went on another day than the page's (`Tap`).
+ */
+export type Made = { id: string; undo: string | null; day?: string };
+
+/** What an add carries beside its thing. */
+export type Tap = {
+  /** Its entry's id, made here (`one-add.ts`): tried again, it is stored once. */
+  id?: string;
+  /** The page was drawn when its day was today: with no minute, it is of the day it is now. */
+  drawnToday?: boolean;
+};
+
+/** The dock's steps: the count typed whole, or so many more than the one shown. */
+export type StepsAsk = number | { by: number; shown: number };
 
 /** What a pick answers: the thing logged, or why not, the form to open then. */
 export type Picked = Made | { refused: string };

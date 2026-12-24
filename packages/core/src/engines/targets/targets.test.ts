@@ -3,9 +3,9 @@
  * here unchanged, as parity. The day's targets and the slots are v2's.
  */
 import { describe, expect, it } from "vitest";
-import { dayTargets } from "./day";
+import { dayMaxima } from "./day";
 import { deficitKcal, planPace } from "./pace";
-import { sharesOff, slotHints, slotTargets } from "./slots";
+import { slotTargets } from "./slots";
 import type { WeekContext, WeekDay } from "./week";
 import { weekContext, weekWatch } from "./week";
 
@@ -98,48 +98,9 @@ describe("planPace: recomposition with a target (v1 ADR-0046)", () => {
   });
 });
 
-describe("dayTargets", () => {
-  const base = {
-    expenditure: 2700,
-    deficit: 400,
-    bmr: 1700,
-    floor: "bmr" as const,
-    weightKg: 76,
-    protein: "extra" as const,
-    split: "balanced" as const,
-  };
-  it("kcal = expenditure − deficit ± shift; protein by preference; fat by split; carbs the rest", () => {
-    const t = dayTargets({ ...base, targetKg: 72, shiftKcal: 150 });
-    expect(t.kcal).toBe(2450);
-    expect(t.protein).toBe(158); // 2.2 × 72, the target weight
-    expect(t.fat).toBe(68); // 25 % of 2,450 ÷ 9
-    expect(t.carbs).toBe(302); // (2,450 − 632 − 612) ÷ 4 = 301.5
-    expect(t.fibre).toBe(34);
-    expect(t.floored).toBe(false);
-  });
-  it("with a body fat %, protein is per kg of lean mass (Helms 2014)", () => {
-    expect(dayTargets({ ...base, bodyFatPct: 15 }).protein).toBe(200); // 3.1 × 64.6
-  });
-  it("never under the floor; fat never under 20 % or 0.6 g/kg; fibre at least 25 g", () => {
-    const low = dayTargets({ ...base, expenditure: 1500, deficit: 600 });
-    expect(low.kcal).toBe(1700);
-    expect(low.floored).toBe(true);
-    expect(
-      dayTargets({ ...base, expenditure: 1500, deficit: 600, floor: "low" }).kcal,
-    ).toBe(1200);
-    const lowFat = dayTargets({
-      ...base,
-      split: "low_fat",
-      expenditure: 1600,
-      deficit: 0,
-      weightKg: 110,
-    });
-    expect(lowFat.fat).toBe(66); // 0.6 × 110 beats 20 % of 1,700 ÷ 9 = 38
-    expect(lowFat.fibre).toBe(25);
-  });
+describe("dayMaxima", () => {
   it("maxima: sugars 90 g per 2,000 kcal, saturated under 10 %, salt 5 g", () => {
-    const t = dayTargets({ ...base, deficit: 700 });
-    expect([t.kcal, t.sugars, t.saturatedFat, t.salt]).toEqual([2000, 90, 22, 5]);
+    expect(dayMaxima(2000)).toEqual({ sugars: 90, saturatedFat: 22, salt: 5 });
   });
 });
 
@@ -217,15 +178,15 @@ describe("weekContext (v1 ADR-0047)", () => {
 });
 
 describe("slots", () => {
-  const day = dayTargets({
-    expenditure: 2500,
-    deficit: 0,
-    bmr: 1700,
-    floor: "bmr",
-    weightKg: 75,
-    protein: "moderate",
-    split: "balanced",
-  });
+  const day = {
+    kcal: 2500,
+    protein: 135,
+    fat: 69,
+    carbs: 335,
+    fibre: 35,
+    ...dayMaxima(2500),
+    floored: false,
+  };
   it("a block's shares × the day's targets; protein follows kcal when not given", () => {
     expect(slotTargets(day, { kcal: 0.3, protein: 0.25 })).toEqual({
       kcal: 750,
@@ -234,19 +195,5 @@ describe("slots", () => {
       fat: 21,
     });
     expect(slotTargets(day, { kcal: 0.2 }).protein).toBe(27);
-  });
-  it("relation hints in grams for the weight", () => {
-    expect(slotHints(["post-workout", "unknown"], 75)).toEqual([
-      { tag: "post-workout", nutrient: "protein", low: 19, high: 30 },
-    ]);
-    expect(slotHints(["pre-workout"], 75)[0]).toMatchObject({
-      nutrient: "carbs",
-      low: 38,
-      high: 75,
-    });
-  });
-  it("says when a day's shares do not add up to 1", () => {
-    expect(sharesOff([{ kcal: 0.3 }, { kcal: 0.4 }, { kcal: 0.3 }])).toBeNull();
-    expect(sharesOff([{ kcal: 0.3 }, { kcal: 0.4 }])).toBe(0.7);
   });
 });

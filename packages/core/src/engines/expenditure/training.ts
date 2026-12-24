@@ -27,7 +27,7 @@ import { add, mid, netKcal, range, scale } from "./everyday";
 export type ExerciseClass = "lowerCompound" | "upperCompound" | "isolation" | "core";
 
 /** MET on work time at the reference intensity (≈ 75 % of 1RM, about a 10RM). */
-export const CLASS_MET: Record<ExerciseClass, Range> = {
+const CLASS_MET: Record<ExerciseClass, Range> = {
   lowerCompound: { low: 6, high: 6 },
   upperCompound: { low: 5, high: 5 },
   isolation: { low: 3.5, high: 4 },
@@ -40,15 +40,15 @@ const TIME_S: Record<ExerciseClass, Range> = {
   isolation: { low: 2.5, high: 3 },
   core: { low: 2.5, high: 3 },
 };
-export const REST_MET: Range = { low: 1.5, high: 2 };
+const REST_MET: Range = { low: 1.5, high: 2 };
 /** 2024 Adult Compendium 02054, a whole session of resistance training: the floor. */
-export const SESSION_FLOOR_MET: Range = { low: 3.5, high: 3.5 };
+const SESSION_FLOOR_MET: Range = { low: 3.5, high: 3.5 };
 const REFERENCE_INTENSITY = 0.75;
 /** The MET's scaling by intensity stays within these bounds. */
 const INTENSITY_SCALE = { min: 0.6, max: 1.3 };
 const EPOC = { min: 0.05, max: 0.15 };
 const TAIL_OF_BMR = { low: 0.03, high: 0.05 };
-export const COMPENSATION = 0.75;
+const COMPENSATION = 0.75;
 const G = 9.81;
 const EFFICIENCY: Range = { low: 0.2, high: 0.25 };
 const J_PER_KCAL = 4184;
@@ -68,7 +68,7 @@ export type SetDone = {
   romM?: number | undefined;
 };
 
-export type SessionCost = {
+type SessionCost = {
   workMin: number;
   restMin: number;
   work: Range;

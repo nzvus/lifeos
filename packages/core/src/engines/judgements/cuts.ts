@@ -108,7 +108,7 @@ export function roundedTo(xs: readonly number[], total: number): number[] {
   return out;
 }
 
-export type WrittenScore = {
+type WrittenScore = {
   value: number;
   parts: {
     key: string;

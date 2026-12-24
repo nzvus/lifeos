@@ -5,7 +5,7 @@
  * (PAT-24), its writes through the Writer.
  */
 import { and, desc, eq } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { entryLines, entryLineValues } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
@@ -155,7 +155,7 @@ export function removeEntryLine(
 }
 
 /** What a line is on its brand: its ids, name, unit and snapshot per 100 (ADR-0007). */
-export type LineBrand = {
+type LineBrand = {
   itemId: string;
   productId: string | null;
   formatId: string | null;

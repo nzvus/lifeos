@@ -20,7 +20,7 @@ import { defineVerb, run } from "../verbs/door";
 import { act } from "../verbs/index";
 import { ownerTables, seeded, type Seeded } from "../verbs/property";
 import { revert, type Change } from "../verbs/writer";
-import { z } from "zod";
+import * as z from "zod";
 import { changesSince, storeBatch, takeChanges, type Batch } from "./batch";
 import { recordAs, SERVER } from "./list";
 

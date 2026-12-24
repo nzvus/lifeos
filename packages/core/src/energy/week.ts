@@ -30,7 +30,7 @@ import type { EnergyRows } from "./read";
 import { mean } from "../engines/stats";
 
 export const WINDOW_DAYS = 56;
-export const RECOMP_MAX_DEFICIT = 500;
+const RECOMP_MAX_DEFICIT = 500;
 
 export type WeekGoal = {
   kind: GoalKind;

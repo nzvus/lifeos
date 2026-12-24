@@ -5,6 +5,7 @@ describe("originWord: where a cibo's number comes from, in his words (his §224;
   it("a named table is its name; an estimate is «stima» even when it names a table (his Q-54)", () => {
     expect(originWord("typed")).toBe("tuo");
     expect(originWord("off")).toBe("etichetta");
+    expect(originWord("Open Food Facts 4335619031630")).toBe("etichetta");
     expect(originWord("USDA SR Legacy 170393 «Carrots, raw»")).toBe("USDA");
     expect(
       originWord("estimate: valori tipici (CREA, CIQUAL, USDA), stima dell'agente"),

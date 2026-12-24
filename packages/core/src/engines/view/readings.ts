@@ -13,20 +13,18 @@ import {
   type Question,
 } from "../../kinds";
 
-export const READINGS = [
-  "amount",
-  "time",
-  "rating",
-  "done",
-  "category",
-  "presence",
-  "composition",
-  "score",
-] as const;
-export type Reading = (typeof READINGS)[number];
+export type Reading =
+  | "amount"
+  | "time"
+  | "rating"
+  | "done"
+  | "category"
+  | "presence"
+  | "composition"
+  | "score";
 
 /** The family that draws a reading (bars-study §18.3); a kit piece per family. */
-export type ViewFamily = "bar" | "span" | "mark" | "cells" | "shares" | "split" | "chip";
+type ViewFamily = "bar" | "span" | "mark" | "cells" | "shares" | "split" | "chip";
 
 type Rule = { aggregates: Aggregate["type"][]; family: ViewFamily };
 export const RULES: Record<Reading, Rule> = {
@@ -65,7 +63,7 @@ export function readingOf(f: Pick<Field, "type">): Reading | null {
 }
 
 /** A reading's question when the field does not say one (MOD-58). */
-export const DEFAULT_QUESTION: Record<Reading, Question> = {
+const DEFAULT_QUESTION: Record<Reading, Question> = {
   amount: "reach",
   time: "rhythm",
   rating: "name",
@@ -100,7 +98,7 @@ export function questionOf(f: Pick<Field, "type" | "question">): Question | null
   return r ? DEFAULT_QUESTION[r] : null;
 }
 
-export type Measure = {
+type Measure = {
   /** The field it reads; none for the entry's own span or its lines. */
   field?: string;
   reading: Reading;

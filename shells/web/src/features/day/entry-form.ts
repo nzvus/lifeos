@@ -24,7 +24,7 @@ import type { Field, Kind } from "@lifeos/core/kinds";
 import { CHOICES, FIELDS, keyWords, NAMES } from "./words";
 
 /** Form names: a kind's field is "v.<key>", so it never meets the sheet's own. */
-export const VALUE = "v.";
+const VALUE = "v.";
 
 const STEP: Record<string, number> = {
   ml: 250,
@@ -149,7 +149,7 @@ export function readEntryForm(
 }
 
 /** A span placed by its end, as minutes of the page's day (start before end, under 24 h). */
-export function placeByEnd(
+function placeByEnd(
   form: Record<string, string>,
   boundaryMin: number,
   nowMin: number | null,
@@ -279,4 +279,31 @@ export function formOf(item: DayItem, timeZone: string): Record<string, string> 
           : v;
   }
   return out;
+}
+
+/** What the sheet was opened with, carried through its refusals (never a field of the form). */
+export const OPENED = "opened";
+
+/**
+ * The sheet as it is to be saved (MOD-11, BD-44): what was typed on it, and every field left as it
+ * was opened as the entry holds it now — changed since on another device or by the band, an old
+ * sheet never puts it back.
+ */
+export function typedOver(
+  prev: { values: Record<string, string>; n: number },
+  form: Record<string, string>,
+  now: Record<string, string>,
+): { form: Record<string, string>; opened: string } {
+  const opened =
+    prev.n === 0 ? JSON.stringify(prev.values) : (prev.values[OPENED] ?? "{}");
+  const was = JSON.parse(opened) as Record<string, string>;
+  return {
+    form: Object.fromEntries(
+      Object.entries(form).map(([k, v]) => [
+        k,
+        v === (was[k] ?? "") ? (now[k] ?? "") : v,
+      ]),
+    ),
+    opened,
+  };
 }

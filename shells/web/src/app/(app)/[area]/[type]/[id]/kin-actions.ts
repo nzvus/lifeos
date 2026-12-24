@@ -79,18 +79,19 @@ export async function wayAdd(
 /**
  * A meal's food changed in its box (his §169): grams set, a food added, or taken out (null).
  * `"usual"`: a food picked in the add, no amount typed — it starts at his «Di solito» (MOD-51).
+ * With its undo.
  */
 export async function mealFood(
   id: string,
   key: string,
   quantity: number | null | "usual",
-): Promise<boolean> {
-  const db = await getDb();
-  const owner = await requireOwner();
-  const grams = quantity === "usual" ? await usualGrams(db, owner, key) : quantity;
-  const ok = await setRecipeFood(db, owner, id, key, grams, await usualOf(db, owner));
-  if (ok) revalidatePath("/", "layout");
-  return ok;
+): Promise<VerbAnswer> {
+  return write(async (db, owner) => {
+    const grams = quantity === "usual" ? await usualGrams(db, owner, key) : quantity;
+    // an amount typed is a line's of the box: only a pick adds a second line of a food
+    const change = quantity !== "usual";
+    return setRecipeFood(db, owner, id, key, grams, await usualOf(db, owner), change);
+  });
 }
 
 /** How much of a food a meal's new line starts with: his «Di solito» today (MOD-51, PAT-107). */
@@ -107,23 +108,14 @@ async function usualOf(db: Db, owner: Owner) {
     readUsualBrand(db, owner, today, food, product);
 }
 
-/** A meal's food on another of its brands, or none (his §311, Q-51 (a)); false when not. */
+/** A meal's food on another of its brands, or none (his §311, Q-51 (a)); with its undo. */
 export async function mealFoodBrand(
   id: string,
   key: string,
   product: string | null,
   format: string | null = null,
-): Promise<boolean> {
-  const ok = await setRecipeFoodBrand(
-    await getDb(),
-    await requireOwner(),
-    id,
-    key,
-    product,
-    format,
-  );
-  if (ok) revalidatePath("/", "layout");
-  return ok;
+): Promise<VerbAnswer> {
+  return write((db, owner) => setRecipeFoodBrand(db, owner, id, key, product, format));
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

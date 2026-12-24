@@ -55,10 +55,11 @@ import {
   kindKey,
   logEstimate,
   logThing,
+  tapDay,
   type LogAsk,
   type Logged,
 } from "@lifeos/core/things";
-import type { Made, Picked } from "@/features/add/things-view";
+import type { Made, Picked, StepsAsk, Tap } from "@/features/add/things-view";
 import { readBlocks } from "@lifeos/core/plans";
 import { saveDock, type Dock } from "@lifeos/core/account/dock";
 
@@ -67,7 +68,7 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const STATUSES: readonly Status[] = ["planned", "done", "skipped"];
 
 /** A write saved: its «Annulla» token (null: it wrote nothing). */
-export type Saved = { undo: string | null };
+type Saved = { undo: string | null };
 
 /**
  * A write of the owner's through the door, with its undo; null when it answered `failed`
@@ -350,9 +351,13 @@ async function loggingDay(day: string, toCome = false) {
  * «+250 ml», «+500 ml» (kinds.md: water is quick): a water entry, now today, else the day only.
  * Answers its id and the toast's «Annulla» token (his 15 Nov: no «Ancora +500?»); null when none.
  */
-export async function addWater(day: string, ml: 250 | 500): Promise<Made | null> {
+export async function addWater(
+  day: string,
+  ml: 250 | 500,
+  tap?: Tap,
+): Promise<Made | null> {
   if (!ISO.test(day) || (ml !== 250 && ml !== 500)) return null;
-  return logHere({ key: kindKey("water"), day, minute: null, amount: ml });
+  return logHere({ key: kindKey("water"), day, minute: null, amount: ml }, tap);
 }
 
 /** A drink's ml changed from the water's box (MOD-11; his 15 Nov «modificare le quantità»). */
@@ -438,16 +443,34 @@ export async function saveEntryChoice(
  * as one line with today's catalog values (the snapshot, ADR-0007). Answers the
  * new entry's id and its «Annulla» token; null when nothing was logged.
  */
-export async function logIntake(day: string, foodId: string): Promise<Made | null> {
+export async function logIntake(
+  day: string,
+  foodId: string,
+  tap?: Tap,
+): Promise<Made | null> {
   if (!ISO.test(day) || !UUID.test(foodId)) return null;
-  return logHere({ key: itemKey(foodId), day, minute: null }, (c) =>
+  return logHere({ key: itemKey(foodId), day, minute: null }, tap, (c) =>
     c.some((x) => x.key === foodId && x.intake),
   );
 }
 
 /** What the one verb answered, as the screen takes it: the rows it wrote sealed, or why not. */
-const made = (owner: Owner, r: Logged): Picked =>
-  r.ok ? { id: r.id, undo: sealed(owner, r.undo) } : { refused: r.refused };
+const made = (owner: Owner, r: Logged, ask: Asked, today: string): Picked => {
+  if (!r.ok) return { refused: r.refused };
+  const day = tapDay(ask, today);
+  return {
+    id: r.id,
+    undo: sealed(owner, r.undo),
+    ...(day === ask.day ? {} : { day }),
+  };
+};
+type Asked = Pick<LogAsk, "day" | "minute" | "drawnToday">;
+
+/** What came with an add (a public endpoint: each checked): for the ask, and for its context. */
+const tapped = (tap: Tap | undefined) => ({
+  ask: tap?.drawnToday === true ? { drawnToday: true } : {},
+  ctx: typeof tap?.id === "string" && UUID.test(tap.id) ? { id: tap.id } : {},
+});
 
 /**
  * One thing logged by the one verb (`core/things` `logThing`, PAT-60, Q-264 (a)): its id and
@@ -455,17 +478,21 @@ const made = (owner: Owner, r: Logged): Picked =>
  */
 async function logHere(
   ask: LogAsk,
+  tap?: Tap,
   only?: (choices: readonly FoodChoice[]) => boolean,
 ): Promise<Made | null> {
-  const r = await logged(ask, only);
+  const r = await logged(ask, tap, only);
   return "id" in r ? r : null;
 }
 
 async function logged(
-  ask: LogAsk,
+  thing: LogAsk,
+  tap?: Tap,
   only?: (choices: readonly FoodChoice[]) => boolean,
   toCome = false,
 ): Promise<Picked> {
+  const t = tapped(tap);
+  const ask = { ...thing, ...t.ask };
   const at = await loggingDay(ask.day, toCome);
   if (!at) return { refused: "future" };
   const { owner, db, clock, now, today } = at;
@@ -473,9 +500,16 @@ async function logged(
   const choices = item ? await readFoodChoices(db, owner, today) : [];
   if (only && !only(choices)) return { refused: "unknown" };
   const recipes = item ? await readRecipeChoices(db, owner, today, choices) : [];
-  const r = await logThing(db, owner, ask, { clock, now, today, choices, recipes });
+  const r = await logThing(db, owner, ask, {
+    clock,
+    now,
+    today,
+    choices,
+    recipes,
+    ...t.ctx,
+  });
   if (r.ok) revalidatePath("/", "layout");
-  return made(owner, r);
+  return made(owner, r, ask, today);
 }
 
 const THING = /^(item:[0-9a-f-]{36}|kind:[a-z_]{1,40})$/i;
@@ -490,6 +524,7 @@ export async function logPick(
   day: string,
   minute: number | null,
   block?: string,
+  tap?: Tap,
 ): Promise<Picked> {
   if (typeof key !== "string" || !THING.test(key) || !ISO.test(day))
     return { refused: "unknown" };
@@ -500,7 +535,7 @@ export async function logPick(
   // the add, not the dock: on a day to come the pick is saved planned (Q-438 (a))
   const given = block === undefined ? {} : await blockGiven(block, key);
   if (!given) return { refused: "unknown" };
-  return logged({ key, day, minute, given }, undefined, true);
+  return logged({ key, day, minute, given }, tap, undefined, true);
 }
 
 /** A blocco's defaults as values, when it is of the kind picked; null when not his or not that. */
@@ -527,6 +562,7 @@ export async function makeEstimate(
   name: string,
   day: string,
   minute: number | null,
+  tap?: Tap,
 ): Promise<Picked> {
   if (typeof name !== "string" || !ISO.test(day)) return { refused: "unknown" };
   if (minute !== null && !(Number.isInteger(minute) && minute >= 0 && minute < 2880))
@@ -534,14 +570,17 @@ export async function makeEstimate(
   const at = await loggingDay(day, true);
   if (!at) return { refused: "future" };
   const { owner, db, clock, now, today } = at;
-  const r = await logEstimate(
-    db,
-    owner,
-    { name, day, minute },
-    { clock, now, today, choices: [] },
-  );
+  const t = tapped(tap);
+  const ask = { name, day, minute, ...t.ask };
+  const r = await logEstimate(db, owner, ask, {
+    clock,
+    now,
+    today,
+    choices: [],
+    ...t.ctx,
+  });
   if (r.ok) revalidatePath("/", "layout");
-  return made(owner, r);
+  return made(owner, r, ask, today);
 }
 
 /**
@@ -563,27 +602,40 @@ export async function saveDockPins(dock: Dock): Promise<Dock> {
 
 /**
  * The day's steps from the dock (ACT-19, BD-40; his 29 Nov: «modificabile per intero, ma anche
- * con incrementi»): `total` is the count as it is now — typed whole, or the count shown plus
- * his step. Today it is the reading of this minute, never a sum of taps: the day reads its
+ * con incrementi»): `count` is the count as it is now, typed whole, or his step over the count
+ * shown (over the one stored, when another screen added to it since). Today it is the reading of this minute, never a sum of taps: the day reads its
  * last. On a day gone there is no minute: it is the day's closing count. Answers the reading's
- * id and its undo (a new reading taken away, or the one replaced put back); null when refused.
+ * id and its undo (a new reading taken away, or the one replaced put back), and the count now; null when
+ * refused.
  */
 export async function logSteps(
   day: string,
-  total: number,
-): Promise<{ id: string; undo: string | null } | null> {
-  if (!ISO.test(day) || !Number.isInteger(total)) return null;
+  count: StepsAsk,
+  tap?: Tap,
+): Promise<{ id: string; undo: string | null; count: number } | null> {
+  const whole = typeof count === "number";
+  const numbers = whole ? [count] : [count?.by, count?.shown];
+  if (!ISO.test(day) || !numbers.every((n) => Number.isInteger(n))) return null;
   const at = await loggingDay(day);
   if (!at) return null;
   const { owner, db, clock, now, today } = at;
+  const t = tapped(tap);
   // the one verb (`core/things`, PAT-60): the reading of this minute, or the day's closing one
   const r = await logThing(
     db,
     owner,
-    { key: kindKey("steps"), day, minute: null, amount: total },
-    { clock, now, today, choices: [] },
+    {
+      key: kindKey("steps"),
+      day,
+      minute: null,
+      ...(whole ? { amount: count } : { more: { by: count.by, shown: count.shown } }),
+      ...t.ask,
+    },
+    { clock, now, today, choices: [], ...t.ctx },
   );
   if (!r.ok) return null;
   revalidatePath("/", "layout");
-  return { id: r.id, undo: sealed(owner, r.undo) };
+  // no count: tried again, and stored the first time
+  const stands = r.count ?? (whole ? count : count.shown + count.by);
+  return { id: r.id, undo: sealed(owner, r.undo), count: stands };
 }
