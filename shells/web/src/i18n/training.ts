@@ -94,6 +94,63 @@ export const training = {
     set: (n: number, of: number) => "serie " + n + " di " + of,
     warm: (n: number, of: number) => "riscaldamento " + n + " di " + of,
     side: ["cambia lato", "lato 1", "lato 2"],
+    /** Why a proposed set asks what it asks (W-211): said when it is touched, two lines at most.
+     * Never «sale»: the tile draws it as the nutrient (`ABOUT_TERMS`). `kg` and `from` are
+     * written already («2 × 8 kg»); the rule ends the sentence. */
+    why: {
+      range: (range: string) => "· fascia " + range,
+      repsRange: (range: string) => range + " ripetizioni",
+      rises: (hi: number) =>
+        "il carico aumenta quando tutte le serie arrivano a " + hi + ".",
+      risesHeavy: (hi: number, kg: string) =>
+        "il carico aumenta quando le serie a " + kg + " arrivano a " + hi + ".",
+      risesOne: (hi: number) =>
+        "il carico aumenta quando arrivano tutte a " + hi + " allo stesso peso.",
+      repsOnly: (hi: number) =>
+        "qui salgono le ripetizioni, fino a " + hi + " per serie.",
+      more: (reps: string, n: number) =>
+        reps + ", " + (n === 1 ? "una" : n) + " in più: ",
+      same: (reps: string) => reps + " come l’ultima volta: ",
+      top: (reps: string) => reps + ", già in cima: ",
+      again: (reps: string, were: string) =>
+        reps + ", come la serie prima: l’ultima volta erano " + were + ".",
+      up: (kg: string, from: string, hi: number, reps: string, heavy: boolean) =>
+        kg +
+        " invece di " +
+        from +
+        (heavy ? ": le più pesanti" : ": tutte le serie") +
+        " erano arrivate a " +
+        hi +
+        ". Ora bastano " +
+        reps +
+        ".",
+      lighter: (kg: string) =>
+        kg + ", come l’ultima volta: aumenta solo il carico delle serie prima.",
+      down: (kg: string, from: string, lo: number, half: boolean) =>
+        (half ? "Metà carico, " : "Meno carico, ") +
+        kg +
+        " invece di " +
+        from +
+        ": per due volte una serie al limite sotto le " +
+        lo +
+        ".",
+      addLoad: (hi: number, reps: string) =>
+        "Erano tutte a " + hi + ": aggiungi peso, così bastano " + reps + ".",
+      effort: (reps: string, lo: number) =>
+        reps +
+        ", stesso carico: l’ultima volta una serie era al limite sotto le " +
+        lo +
+        ".",
+      start: "Si parte dal basso della fascia, con un carico che ne lasci 2 o 3.",
+      startTime: "Si parte dal basso della fascia.",
+      free: "Un punto di partenza: il carico lo scegli tu.",
+      asIs: "Come l’ultima volta: per questo esercizio l’app non ha una fascia.",
+      time: (now: string, was: string, pct: number) =>
+        now + " invece di " + was + ", " + pct + " % in più.",
+      timeTop: (now: string) => now + ": il massimo che l’app propone.",
+      warm: (kg: string, pct: number) =>
+        kg + ", " + pct + " % della prima serie vera: prepara, non conta nel volume.",
+    },
     rest: "pausa",
     restOver: "pausa finita",
     restLess: "pausa: 15 secondi in meno",

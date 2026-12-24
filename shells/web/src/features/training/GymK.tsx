@@ -67,7 +67,9 @@ export function GymHead({
 }
 
 /** What the card reads of an exercise: its drawing, its sides, today skipped, its time chart. */
-export type CardExercise = Pick<GymExercise, "of" | "unilateral" | "skipped" | "trend">;
+export type CardExercise = Pick<GymExercise, "of" | "unilateral" | "skipped" | "trend"> &
+  // the gym's own exercise: what was proposed and from what (W-211); a finished session has none
+  Partial<Pick<GymExercise, "pattern" | "proposed" | "lastSets" | "dumbbells">>;
 
 /** The card's data (W-111…W-113): the lit exercise's set, the legend and its time chart; then
  * the session's blocks. The gym and a finished session's box on the day draw it alike (W-129 (23)). */
@@ -95,6 +97,11 @@ export function gymCard({
 }): LiveCardData {
   const p = cube.parts[at];
   const view = sessionView(cube);
+  const { pattern, proposed, lastSets, dumbbells = false } = x ?? {};
+  const of =
+    pattern !== undefined && proposed && lastSets
+      ? { pattern, proposed, lastSets, dumbbells }
+      : undefined;
   const trend = x?.trend ? trendData(x.trend, { fam: "train", ...x.of }) : null;
   return {
     hue: p?.hue,
@@ -103,7 +110,7 @@ export function gymCard({
       ? {
           serie: {
             label: W.bars,
-            bars: setBars(p, rest, !!x?.unilateral, aim ? { aim } : {}),
+            bars: setBars(p, rest, !!x?.unilateral, { ...(aim ? { aim } : {}), of }),
             ...(x ? { icon: { fam: "train", ...x.of } } : {}),
             lit,
             onPick,

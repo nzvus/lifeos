@@ -48,6 +48,24 @@ describe("LiveCard (PAT-63, W-129 (23))", () => {
     expect(at("k-livekeys3")).toBeGreaterThan(at("k-livesteps"));
     expect(renderToStaticMarkup(<LiveCard {...card} />)).not.toContain("k-livesteps");
   });
+  it("W-211: at rest a bar's words are not there; the lit done bar says its own, one to do none", () => {
+    const says = { title: "serie 1 di 3", text: "Perché così" };
+    const one = (done: boolean, lit: number) =>
+      renderToStaticMarkup(
+        <LiveCard
+          {...card}
+          serie={{ ...card.serie!, lit, bars: [{ ...card.serie!.bars[0]!, done, says }] }}
+        />,
+      );
+    expect(one(false, 0)).not.toContain("Perché così");
+    expect(one(true, -1)).not.toContain("Perché così");
+    expect(one(true, 0)).toContain("Perché così");
+    // under the legend, where the legend's own words open (PAT-112)
+    expect(one(true, 0).indexOf("Perché così")).toBeGreaterThan(
+      one(true, 0).indexOf("k-livekeys3"),
+    );
+    expect(one(false, 0)).toContain('aria-expanded="false"');
+  });
   it("opens on the sessione's blocks when asked (the gallery's second photo)", () => {
     const html = renderToStaticMarkup(<LiveCard {...card} start={1} />);
     expect(html).toContain("Settimana");

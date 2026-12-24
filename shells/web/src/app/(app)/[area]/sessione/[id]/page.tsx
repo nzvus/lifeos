@@ -174,7 +174,12 @@ export default async function GymPage({
     // TR-20, TR-23: the last time at this place set by set, the most reps at each load before today
     const lastSets = a.last
       .filter((t) => !t.warmup)
-      .map((t) => ({ reps: t.reps, loadKg: t.loadKg }));
+      .map((t) => ({
+        reps: t.reps,
+        loadKg: t.loadKg,
+        ...(t.durationS !== null ? { durationS: t.durationS } : {}),
+        ...(t.rir !== null ? { rir: t.rir } : {}),
+      }));
     const records: Record<string, number> = {};
     for (const past of h)
       for (const t of past.sets)

@@ -359,7 +359,12 @@ export type LiveBar = {
   };
   /** Said whole for a screen reader («serie 2: 11 × 40 kg, fatta»). */
   aria: string;
+  /** What a tap on it says, in the legend's «cos'è» place (`LiveCard`; W-211). */
+  says?: Pick<InfoTileData, "title" | "text" | "note">;
 };
+
+/** The three marks of the legend; one touched is `LiveCard`'s. */
+export type LiveKey = "done" | "plan" | "last";
 
 export function LiveSet({
   label,
@@ -367,9 +372,12 @@ export function LiveSet({
   lit,
   onPick,
   icon,
+  open,
 }: {
   label: string;
   bars: readonly LiveBar[];
+  /** The bar whose words are open under the legend (`LiveCard`). */
+  open?: number | null;
   /** The thing's own icon, drawn large and faint behind the bars (W-117). */
   icon?: GlyphOf | undefined;
   /** The bar the keys act on: ringed. */
@@ -408,6 +416,7 @@ export function LiveSet({
             className={"bar" + (i === lit ? " lit" : "")}
             aria-label={b.aria}
             aria-pressed={i === lit}
+            {...(b.says ? { "aria-expanded": i === open } : {})}
             {...hold.on(String(i))}
             onClick={() => onPick?.(i)}
           >
@@ -456,15 +465,19 @@ export function LiveKeys({
   plan,
   last,
   about,
+  open,
+  setOpen,
 }: {
   done: string;
   plan: string;
   last: string;
   /** Each mark's «cos'è» (`AboutWords`' keys): a tap shows it under the legend, a tap again
    * folds it (PAT-112, Q-375 (a)). */
-  about?: { done: string; plan: string; last: string };
+  about?: Record<LiveKey, string>;
+  /** The key touched, and what a tap on one sets (`LiveCard`). */
+  open?: LiveKey | null;
+  setOpen?: (key: LiveKey | null) => void;
 }) {
-  const [open, setOpen] = useState<"done" | "plan" | "last" | null>(null);
   const words = { done, plan, last };
   const marks = {
     done: (
@@ -487,7 +500,7 @@ export function LiveKeys({
               key={k}
               type="button"
               aria-pressed={open === k}
-              onClick={() => setOpen((o) => (o === k ? null : k))}
+              onClick={() => setOpen?.(open === k ? null : k)}
             >
               {marks[k]}
               <span className="w">{words[k]}</span>
@@ -505,7 +518,7 @@ export function LiveKeys({
           <AboutTile
             of={about[open]}
             title={words[open]}
-            shut={{ run: () => setOpen(null), keep: rowBefore(".k-liveabout") }}
+            shut={{ run: () => setOpen?.(null), keep: rowBefore(".k-liveabout") }}
           />
         </div>
       )}

@@ -5,7 +5,8 @@
  * cells, the week's bands, today's pairs). One piece for the gym and for a finished session's
  * box on the day (W-129 (23), his 6 Dec «riutilizzare gli stessi elementi grafici… identici»).
  */
-import { Fragment, type ComponentProps } from "react";
+import { Fragment, useState, type ComponentProps } from "react";
+import { InfoTile } from "./InfoTile";
 import {
   BandRows,
   BlockHead,
@@ -15,6 +16,7 @@ import {
   LiveViews,
   PairTiles,
   StackCells,
+  type LiveKey,
 } from "./LiveRun";
 import { Trend, type TrendData } from "./Trend";
 
@@ -23,8 +25,8 @@ export type LiveCardData = {
   hue?: string | undefined;
   /** «Vista successiva». */
   label: string;
-  serie?: ComponentProps<typeof LiveSet>;
-  keys: ComponentProps<typeof LiveKeys>;
+  serie?: Omit<ComponentProps<typeof LiveSet>, "open">;
+  keys: Omit<ComponentProps<typeof LiveKeys>, "open" | "setOpen">;
   trend?: TrendData | null;
   session: {
     heads: readonly [
@@ -54,6 +56,12 @@ export function LiveCard({
   steps?: Omit<ComponentProps<typeof LiveSteps>, "children"> | undefined;
 }) {
   const [h1, h2, h3] = session.heads;
+  // the one thing touched, a bar (its place) or a key of the legend: its words under the legend,
+  // one tile at a time (PAT-112, W-211). A done bar lit says its own while nothing else is
+  const [touched, setTouched] = useState<LiveKey | number | null>(null);
+  const bars = set?.bars ?? [];
+  const at = touched ?? (set && bars[set.lit]?.done ? set.lit : null);
+  const says = typeof at === "number" ? bars[at]?.says : undefined;
   return (
     <LiveViews
       hue={hue}
@@ -61,9 +69,40 @@ export function LiveCard({
       {...(start !== undefined ? { start } : {})}
       views={[
         <Fragment key="serie">
-          {set && <LiveSet {...set} />}
+          {set && (
+            <LiveSet
+              {...set}
+              open={says ? (at as number) : null}
+              onPick={(i) => {
+                setTouched((t) => (t === i ? null : i));
+                set.onPick?.(i);
+              }}
+            />
+          )}
           {steps && <LiveSteps {...steps}>{null}</LiveSteps>}
-          <LiveKeys {...keys} />
+          <LiveKeys
+            {...keys}
+            open={typeof touched === "string" ? touched : null}
+            setOpen={setTouched}
+          />
+          {says && (
+            <div className="k-liveabout">
+              <InfoTile
+                key={at}
+                {...says}
+                explain={{}}
+                {...(touched !== null
+                  ? {
+                      shut: {
+                        run: () => setTouched(null),
+                        keep: (t) =>
+                          t.closest(".k-liveviews")?.querySelector(".k-liveserie"),
+                      },
+                    }
+                  : {})}
+              />
+            </div>
+          )}
           {trend && <Trend d={trend} />}
         </Fragment>,
         <Fragment key="sessione">

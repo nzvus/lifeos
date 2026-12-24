@@ -2,6 +2,7 @@
 export * from "./sets";
 export * from "./rests";
 export * from "./progression";
+export * from "./why";
 export * from "./session";
 export * from "./trend";
 export * from "./expected";

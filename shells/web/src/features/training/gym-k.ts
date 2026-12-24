@@ -21,6 +21,7 @@ import { REST_BAND, restVerdict, WARMUP_REST } from "@lifeos/core/engines/traini
 import { equipmentOf, type Equipment } from "@lifeos/core/engines/training/equipment";
 import { training } from "@/i18n/training";
 import type { SetPart } from "./done-set";
+import { warmText, whyTexts, type Proposal } from "./set-why";
 
 const W = training.gym;
 
@@ -210,8 +211,13 @@ export function setBars(
   twoSides = false,
   /** The plan of the set the keys are on (Q-432 (a)): under it, the keys' number wears the
    * colour the bar would get. */
-  more: { aim?: { reps: number; load?: string | null | undefined } | null } = {},
+  more: {
+    aim?: { reps: number; load?: string | null | undefined } | null;
+    /** The exercise as proposed: each set to do then says why (W-211, `set-why.ts`). */
+    of?: Proposal | undefined;
+  } = {},
 ): LiveBar[] {
+  const whys = more.of ? whyTexts(more.of) : [];
   const cols = columns(p);
   const warm = cols.filter((c) => c.s.warmup).length;
   const work = cols.length - warm;
@@ -244,6 +250,12 @@ export function setBars(
       done && !s.warmup ? setJudged(s.reps, plan?.reps, loads(s, plan)) : undefined;
     const nth = s.warmup ? W.warm(++w, warm) : W.set(++k, work);
     const halves = halvesOf(s, plan, twoSides);
+    // what a tap on it says: by the plan's own set, whatever the keys show meanwhile
+    const says = done
+      ? undefined
+      : s.warmup
+        ? more.of && warmText(kilos(s.load), more.of)
+        : whys[k - 1];
     // his most reps at this load before today; a set a tempo has none
     const best = s.warmup || s.reps == null ? undefined : p.records?.[s.load ?? ""];
     const reaches = !!best && s.reps != null && s.reps >= best;
@@ -287,6 +299,7 @@ export function setBars(
           }
         : {}),
       aria: nth + ": " + s.label + (done ? "" : ", " + W.toDo),
+      ...(says ? { says: { title: nth, ...says } } : {}),
     };
   });
 }
