@@ -72,10 +72,10 @@ describe("the browser's part stays small (W-237)", () => {
     ]);
     expect(tooHeavy(pages).map((p) => p.page)).toEqual(["/profilo"]);
   });
-  it("the fonts stay cut (`scripts/fonts.py`)", () => {
+  it("the six fonts never grow; their hints stay, CI draws with them", () => {
     const files = fs.readdirSync(path.join(ROOT, FONTS));
     const bytes = files.map((f) => fs.statSync(path.join(ROOT, FONTS, f)).size);
     expect(files).toHaveLength(6);
-    expect(bytes.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(82_264);
+    expect(bytes.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(133_348);
   });
 });
