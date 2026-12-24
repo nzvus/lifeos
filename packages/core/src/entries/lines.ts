@@ -5,7 +5,7 @@
  * (PAT-24), its writes through the Writer.
  */
 import { and, desc, eq } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { entryLines, entryLineValues } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";

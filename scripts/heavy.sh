@@ -13,4 +13,6 @@ while flock 9 && ! flock -n 8; do
 done
 flock -u 8
 while [ "$(free -m | awk '/^Mem/{print $7}')" -lt 6000 ]; do sleep 10; done
-"$@" 9>&- 8>&-
+# half the cores: a laptop on all of them reached 97 °C (23 Dec)
+half=$(( ($(nproc) + 1) / 2 ))
+taskset -c "0-$((half - 1))" "$@" 9>&- 8>&-

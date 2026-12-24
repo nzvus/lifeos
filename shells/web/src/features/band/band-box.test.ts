@@ -1,7 +1,19 @@
 // BD-44: a tile of the Smartband row is the door to its thing's row in Oggi, on the day the tile
 // speaks of; the day's own tile is no thing. Made-up values.
 import { expect, it } from "vitest";
-import { tilesOf } from "./BandBox";
+import { LATE_MS, muteNow, tilesOf } from "./BandBox";
+
+it("who did not answer is said only while what is saved is late", () => {
+  const now = Date.parse("2026-06-12T12:00Z");
+  const at = (ago: number | null, mute: "gadgetbridge" | null = "gadgetbridge") =>
+    muteNow({ mute, to: ago === null ? null : now - ago }, now);
+  expect([at(LATE_MS), at(LATE_MS + 1), at(null)]).toEqual([
+    null,
+    "gadgetbridge",
+    "gadgetbridge",
+  ]);
+  expect(at(null, null)).toBeNull(); // it answered: the band itself has nothing newer
+});
 
 const names = { steps: "Passi", sleep: "Sonno", vitals: "Parametri vitali" };
 

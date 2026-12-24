@@ -187,6 +187,7 @@ export { Find, type FindItem } from "./Find";
 export { TOAST_MS, toastReducer, type ToastData } from "./toast";
 export { Toast, useToast } from "./Toast";
 export { Keys, useUndos } from "./keys";
+export { stored } from "./saving";
 export { ToastSlot } from "./ToastSlot";
 export { Sheet, SheetInline } from "./Sheet";
 export { useLeave, useOpenMove } from "./leave";

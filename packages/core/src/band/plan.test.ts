@@ -33,12 +33,12 @@ function write(store: StoredEntry[], facts: readonly Fact[]): StoredEntry[] {
     values: { ...f.values },
     seal: sealOf(f),
   });
-  const to = new Map(p.change.map((c) => [c.id, c.fact]));
+  const to = new Map(p.change.map((c) => [c.id, c]));
   return [
     ...store.map((s) => {
       if (p.bin.includes(s.id)) return { ...s, deleted: true };
-      const f = to.get(s.id);
-      return f ? asRow(f, s.id) : s;
+      const c = to.get(s.id);
+      return c ? { ...asRow(c.fact, s.id), ...(c.bed ? { startAt: c.bed } : {}) } : s;
     }),
     ...p.add.map((f) => asRow(f, f.id)),
   ];
@@ -97,7 +97,7 @@ describe("read again (W-233): nothing doubled, a cut night made whole, his hand 
     const facts = read({ nights: [cut] });
     const [row] = write([], facts);
     const later = read({ nights: [all] });
-    const his = { ...row!, startAt: new Date("2026-06-10T21:30Z") };
+    const his = { ...row!, endAt: new Date("2026-06-11T02:30Z") };
     expect(planBand(later, [his])).toMatchObject({
       add: [],
       change: [],
@@ -112,6 +112,28 @@ describe("read again (W-233): nothing doubled, a cut night made whole, his hand 
     // his quality on the band's night is no change of what the band said
     const rated = { ...row!, values: { ...row!.values, quality: 4 } };
     expect(planBand(later, [rated]).change).toHaveLength(1);
+  });
+
+  it("a night whose bed alone was corrected keeps it, and still gets its waking (BD-44)", () => {
+    const [row] = write([], read({ nights: [cut] }));
+    const bed = new Date("2026-06-10T21:30Z");
+    const store = [{ ...row!, startAt: bed }];
+    // the same cut night again: nothing new to say
+    expect(planBand(read({ nights: [cut] }), store).change).toEqual([]);
+    const whole = read({ nights: [all] });
+    const then = write(store, whole);
+    expect(live(then)).toHaveLength(1);
+    expect(then[0]!.startAt).toEqual(bed);
+    expect(then[0]!.endAt!.toISOString()).toBe("2026-06-11T05:00:00.000Z");
+    // read again, and an older file come back: nothing moves
+    expect(planBand(whole, then).change).toEqual([]);
+    expect(write(then, read({ nights: [cut] }))).toEqual(then);
+    // bed and waking both corrected: theirs, whole
+    const both = { ...row!, startAt: bed, endAt: new Date("2026-06-11T02:30Z") };
+    expect(planBand(whole, [both])).toMatchObject({
+      change: [],
+      left: [{ id: row!.id, why: "his" }],
+    });
   });
 
   it("an older file's shorter night, though ended, does not shorten a longer one", () => {

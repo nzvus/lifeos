@@ -5,7 +5,7 @@
  * per-type `FoodBox` and `ExerciseBox` (undo: them, in git before §132).
  */
 import type { Doubt } from "@lifeos/core/food/plausible";
-import { mealNutrients } from "@/features/food/composer";
+import { boxNutrients } from "@/features/food/composer";
 import { packOwnValue } from "@lifeos/core/food/pack-label";
 import { OFF_EXTRAS, type OffExtra } from "@lifeos/core/food/off";
 import {
@@ -287,7 +287,7 @@ function halves(
 /** While the box reads (PAT-71, W-251): the numbers the list already holds, drawn at once; its
  *  micros, still read, wait in their own tile. */
 const early = (values: Readonly<Record<string, number>>): Shown => ({
-  data: { ...mealNutrients(values), kcal: { v: values["kcal"] ?? 0 } },
+  data: boxNutrients(values),
   partial: true,
 });
 
@@ -364,6 +364,7 @@ export function FoodPlanBox({
   onBin,
   onGroup,
   onStart,
+  onRefused,
   onOpen,
   stamp,
 }: {
@@ -389,6 +390,8 @@ export function FoodPlanBox({
   ) => Promise<string | null>;
   /** How the food is bought, set on it (W-141 M2). */
   onStart?: (foodId: string, start: string) => Promise<string | null>;
+  /** Says a refusal no field shows (how it is bought, a prep off). */
+  onRefused?: (why: string) => void;
   /** A brand's packs in place (his §221). */
   onPack?: Pick<NonNullable<VerbServer["brand"]>, "addPack"> & {
     setPack: (formatId: string, size: number, unit: "g" | "ml") => Promise<string | null>;
@@ -461,10 +464,12 @@ export function FoodPlanBox({
   const own = view?.food;
   const isHeld = (field: string) => own?.held?.includes(field) ?? false;
   const unit = r.unit === "ml" ? "ml" : "g";
+  const tell = (answer: Promise<string | null>) =>
+    void answer.then((why) => why && onRefused?.(why));
   // what it is when bought, set whole from its lock's chips (W-166; Q-456 (a))
   const buy =
     onStart && r.foodId
-      ? (marks: readonly string[]) => void onStart(r.foodId!, boughtText(marks))
+      ? (marks: readonly string[]) => tell(onStart(r.foodId!, boughtText(marks)))
       : undefined;
   const preps = useFoodPreps(
     r.name,
@@ -479,10 +484,8 @@ export function FoodPlanBox({
       ...(onEstimate && r.foodId
         ? {
             off: (key: string, off: boolean) =>
-              void onEstimate(
-                r.foodId!,
-                PREP_PREFIX + key + "." + OFF_OWN,
-                off ? 1 : null,
+              tell(
+                onEstimate(r.foodId!, PREP_PREFIX + key + "." + OFF_OWN, off ? 1 : null),
               ),
           }
         : {}),

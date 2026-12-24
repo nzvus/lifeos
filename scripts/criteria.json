@@ -4,6 +4,7 @@
     "Data": ["drizzle/**", "drizzle.config.ts", "packages/core/src/db/schema/**"],
     "Security, privacy, backup": [
       "scripts/backup.sh",
+      "scripts/store-dump.sh",
       "scripts/restore-drill.sh",
       ".github/workflows/backup.yml",
       ".github/workflows/migrate.yml",

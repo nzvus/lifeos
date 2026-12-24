@@ -3,13 +3,17 @@
  * a ticked set saved, its numbers changed, one side's count, a set taken out. Each keeps the
  * rules it had in `write.ts` and `side.ts` (TR-06, TR-13, ACT-13), and writes through the Writer.
  */
-import { and, eq } from "drizzle-orm";
-import { z } from "zod";
+import { and, eq, gt, isNull } from "drizzle-orm";
+import * as z from "zod";
 import type { Db } from "../db/db";
-import { trainingSets } from "../db/schema";
-import type { Owner } from "../identity/owner";
+import { readClock } from "../day/read";
+import { entries, entryValues, trainingSets } from "../db/schema";
+import { logicalDay } from "../engines/time";
+import { ownedBy, type Owner } from "../identity/owner";
 import { time } from "../entries/inputs";
+import { PLANNED_START } from "../entries/status";
 import { call, defineVerb } from "../verbs/door";
+import type { Writer } from "../verbs/writer";
 import { at2, hasTwin } from "./pair";
 import type { CheckedSet } from "./set-input";
 import { liveEntry } from "./write";
@@ -22,6 +26,56 @@ const checkedSet = z.object({
   durationS: z.number().nullable(),
   warmup: z.boolean(),
 });
+
+/** Whether the session ever had a set; with `after`, one still there that ended later. */
+export async function anySet(w: Writer, sessionId: string, after?: Date) {
+  const [set] = await w.db
+    .select({ id: trainingSets.id })
+    .from(trainingSets)
+    .innerJoin(entries, eq(entries.id, trainingSets.entryId))
+    .where(
+      and(
+        ownedBy(trainingSets, w.owner),
+        eq(entries.parentId, sessionId),
+        after
+          ? and(gt(trainingSets.endedAt, after), isNull(entries.deletedAt))
+          : undefined,
+      ),
+    )
+    .limit(1);
+  return !!set;
+}
+
+/**
+ * A session planned ahead starts with its first set, not at the hour it was planned for: that hour
+ * goes to `plannedStart`, as a tick keeps it (`entries/status.ts`). One begun in the gym has its
+ * start stamped when it is made, so never after its row; one trained on another day than its own
+ * keeps its hour, or it would leave its day.
+ */
+async function trulyStarts(w: Writer, sessionId: string | null, at: Date) {
+  if (!sessionId) return;
+  const [s] = await w.db
+    .select({
+      day: entries.day,
+      startAt: entries.startAt,
+      createdAt: entries.createdAt,
+      status: entries.status,
+    })
+    .from(entries)
+    .where(and(ownedBy(entries, w.owner), eq(entries.id, sessionId)));
+  const begun = s?.startAt && s.startAt.getTime() <= s.createdAt.getTime() + 60_000;
+  if (!s || s.status !== "planned" || begun) return;
+  if (await anySet(w, sessionId)) return;
+  const { clock } = await readClock(w.db, w.owner);
+  if (logicalDay(at, clock) !== s.day) return;
+  if (s.startAt)
+    await w.add(
+      entryValues,
+      [{ entryId: sessionId, field: PLANNED_START, text: s.startAt.toISOString() }],
+      { orNothing: true },
+    );
+  await w.change(entries, eq(entries.id, sessionId), { startAt: at });
+}
 
 type SaveOpts = {
   startedAt?: Date | null;
@@ -111,6 +165,7 @@ export const saveSetVerb = defineVerb({
           },
         ]
       : [row];
+    await trulyStarts(w, x.parentId, rows[0]!.startedAt ?? rows[0]!.endedAt);
     // a set saved again as one row leaves no dx behind
     if (!paired && (await hasTwin(w.db, owner, exerciseEntryId, position)))
       await w.drop(

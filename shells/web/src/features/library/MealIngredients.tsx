@@ -13,7 +13,7 @@ import {
   type ComponentProps,
   type ReactNode,
 } from "react";
-import { F, IngredientTable, MealBox, type IngredientRow } from "@lifeos/kit";
+import { F, IngredientTable, MealBox, stored, type IngredientRow } from "@lifeos/kit";
 import {
   brandOf,
   brandOptions,
@@ -223,6 +223,9 @@ export function MealIngredients({
     (await saved(answer)) === null ? null : food.brands.gone;
   const tell = (answer: Promise<string | null>) =>
     void answer.then((why) => why && refused(why));
+  /** A food picked goes in at its usual amount: no toast, its line is seen. */
+  const pickFood = async (foodId: string) =>
+    (await server.food(id, foodId, "usual")).ok || food.brands.gone;
   // its line on another of its food's brands, or none; a held meal's line changes in that meal
   function brandChoice(f: MealFood): Partial<IngredientRow> {
     const [foodKey, product] = f.key.split(":") as [string, string | undefined];
@@ -252,7 +255,11 @@ export function MealIngredients({
                 st,
                 f.stati,
                 async (on) =>
-                  (await setPreps(id, lineAt(f), on)) ? null : food.brands.gone,
+                  (await stored(async () => {
+                    return (await setPreps(id, lineAt(f), on)) || food.brands.gone;
+                  }, refused))
+                    ? null
+                    : food.brands.gone,
                 RICETTA,
               ),
             }
@@ -280,7 +287,7 @@ export function MealIngredients({
             onPick={(c) => {
               setAdding(false);
               if (canBeHeld(c)) tell(saved(server.hold(id, c.id)));
-              else void server.food(id, c.id, "usual");
+              else void stored(() => pickFood(c.id), refused);
             }}
             onClose={() => setAdding(false)}
           />

@@ -1,0 +1,40 @@
+/**
+ * A save that fails is said (the audit of 24 Dec, «a failed or refused save says nothing»): the
+ * one place that reads a save's answer. An answer says no as the app's saves do — `false`, the
+ * refusal in words, or `{ refused }` —; a throw is no network or the server down.
+ */
+import { WORDS } from "./words";
+
+/** Why an answer is a no, in words; null when it was done. A bare no: `plain`. */
+export function whyNot(
+  answer: unknown,
+  plain: string = WORDS.form.failed,
+): string | null {
+  if (answer === false) return plain;
+  if (typeof answer === "string") return answer;
+  const no = answer && typeof answer === "object" && "refused" in answer;
+  return no ? String(answer.refused) : null;
+}
+
+/** The server sending to another page also throws (Next's redirect): done, and Next's to take. */
+const goesElsewhere = (e: unknown) =>
+  String((e as { digest?: unknown } | null)?.digest).startsWith("NEXT_REDIRECT");
+
+/**
+ * Runs a save; not stored, `no` gets why, in words: there the caller puts back what it drew
+ * before the answer, and says it. True when it was stored.
+ */
+export async function stored(
+  save: () => unknown,
+  no: (why: string) => void,
+): Promise<boolean> {
+  let why: string | null;
+  try {
+    why = whyNot(await save());
+  } catch (e) {
+    if (goesElsewhere(e)) throw e;
+    why = WORDS.form.failed;
+  }
+  if (why !== null) no(why);
+  return why === null;
+}
