@@ -18,9 +18,10 @@ Una volta sola, circa 10 minuti, **solo con il telefono**: niente cavo, niente P
    Poi **Impostazioni** → **Automazioni** → **Esportazione automatica del database**: deve restare accesa, con
    la sua posizione. Senza, lifeos non può chiedere il file.
 
-6. **lifeos**, una volta sola: **Impostazioni** → riga **Smartband** → toccala → **Scegli** → cartella
-   **Syncthing** → **Band** → **Gadgetbridge.db**. La riga dice **«letto»** con l'ora, e mostra Passi, Sonno e
-   Battito a riposo. Da lì lifeos legge da solo quando lo apri, al massimo una volta all'ora.
+6. **lifeos**, una volta sola: in **Oggi** la tile **«Smartband: nessun file scelto»** → **Scegli** → le tre
+   righe in alto a sinistra → il nome del telefono → **Syncthing** → **Band** → **Gadgetbridge.db**. Lo stesso
+   tasto è in **Impostazioni** → riga **Smartband**, che poi dice **«letto»** con l'ora. Da lì lifeos legge da
+   solo quando lo apri, al massimo una volta all'ora. La tile torna solo se il file non si legge, e dice perché.
 7. Tocca **Passi** o **Sonno** nella riga: si apre la loro riga in Oggi.
 
 ## Cosa non va ancora

@@ -1,12 +1,19 @@
 // W-233, BD-44, DT-67: one run of the band on the phone — what it asks, what it sends, when it
 // sends nothing. Made-up rows in a real SQLite, a made-up hand, clock and server.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { bandFacts, BAND_DAYS_BACK, type BandRows, type Fact } from "@lifeos/core/band";
 import { day, minutes, night, none, ROME } from "@lifeos/core/band/test-band";
 import type { NoRows } from "@lifeos/app/device/band";
 import { keptFor, keyOf } from "./kept";
 import { lastDay } from "./last-day";
-import { bandRun, RUN_EVERY_MS, type Deps, type Said, type Sent } from "./run";
+import {
+  bandRun,
+  NOTHING_KEPT,
+  RUN_EVERY_MS,
+  type Deps,
+  type Said,
+  type Sent,
+} from "./run";
 import { ABSENT, answered, fileOf, handOf, keptOf } from "./test-hand";
 
 const NOW = Date.parse("2026-06-13T10:00Z");
@@ -27,6 +34,16 @@ const LATER: BandRows = {
     ...minutes("2026-06-13T09:00Z", "2026-06-13T09:30Z", { "2026-06-13T09:05Z": 40 }),
   ],
 };
+
+const grown = (to: string, steps: number): BandRows => ({
+  ...ROWS,
+  minutes: [
+    ...ROWS.minutes,
+    ...minutes("2026-06-13T09:00Z", to, { "2026-06-13T09:05Z": steps }),
+  ],
+});
+const MORE = grown("2026-06-13T10:30Z", 60);
+const MOST = grown("2026-06-13T10:50Z", 90);
 
 function phone(
   files: Parameters<typeof handOf>[0],
@@ -73,13 +90,82 @@ describe("a run of the band (BD-44, DT-67, W-233)", () => {
   });
 
   it("one request a run, the newer file's; then with nothing new no request", async () => {
-    const p = phone([fileOf(ROWS), fileOf(LATER)], {}, answered("yes"));
-    await p.run();
-    expect(p.calls).toEqual(["rows", "ask", "rows"]);
+    const p = phone([fileOf(LATER)], {}, answered("yes"));
+    await p.run(); // the first of all: every day is new
     expect(p.sent).toHaveLength(1);
-    expect(p.sent[0]!.at(-1)).toMatchObject({ day: "2026-06-13", values: { steps: 40 } });
+    // the days are known, only today's steps grow
+    p.deps.hand.rows = handOf([fileOf(MORE), fileOf(MOST)]).hand.rows;
     await p.next();
-    expect(p.sent).toHaveLength(1);
+    expect(p.sent).toHaveLength(2);
+    expect(p.sent[1]!.at(-1)).toMatchObject({ day: "2026-06-13", values: { steps: 90 } });
+    await p.next();
+    expect(p.sent).toHaveLength(2);
+  });
+
+  it("a day the server never took goes before Gadgetbridge is asked: its silence outlasts the visit", async () => {
+    const p = phone([fileOf(ROWS), fileOf(LATER)]);
+    let answer = (_: ReturnType<typeof answered>) => {};
+    p.deps.hand.ask = () => new Promise((r) => (answer = r));
+    const run = p.run();
+    await vi.waitFor(() => expect(p.sent).toHaveLength(1));
+    // what the newer file adds goes after, alone
+    answer(answered("yes"));
+    await run;
+    expect(p.sent[1]!.map((f) => [f.kind, f.day])).toEqual([["steps", "2026-06-13"]]);
+  });
+
+  it("a run left undone is taken up at the next opening, not an hour later, and Gadgetbridge asked once", async () => {
+    // no network at first
+    let up = false;
+    const sent: Fact[][] = [];
+    const send = async (facts: Fact[]): Promise<Sent> => {
+      if (!up) throw new Error("no network");
+      return (sent.push(facts), { is: "ok" });
+    };
+    const p = phone([fileOf(ROWS)], { send });
+    await p.run();
+    up = true;
+    await p.run();
+    expect(sent).toHaveLength(1);
+    expect(p.calls.filter((c) => c === "ask")).toHaveLength(1);
+    // done: within its hour nothing more is read
+    const calls = p.calls.length;
+    await p.run();
+    expect(p.calls).toHaveLength(calls);
+
+    // a good file with nothing new, then one half written on asking: no trouble is said
+    p.deps.hand.rows = handOf([fileOf(ROWS), "cut"]).hand.rows;
+    p.deps.hand.ask = async () => answered("yes");
+    await p.next();
+    expect(p.said.at(-1)).toEqual({ trouble: null });
+
+    // the file not there yet, then there
+    const q = phone(["missing", fileOf(ROWS)]);
+    await q.run();
+    await q.run();
+    expect(q.sent).toHaveLength(1);
+    // never chosen: said at each opening, so Oggi can ask for it
+    const n = phone(["none"]);
+    await n.run();
+    await n.run();
+    expect(n.said).toEqual([{ trouble: "none" }, { trouble: "none" }]);
+    // the app shut while Gadgetbridge was asked: what was not sent goes at the next opening
+    const shut = phone([fileOf(ROWS)], {
+      kept: keptOf({ ...NOTHING_KEPT, ran: NOW - 60_000, undone: true }),
+    });
+    await shut.run();
+    expect(shut.calls).toEqual(["rows"]);
+    expect(shut.sent).toHaveLength(1);
+  });
+
+  it("a file cut twice, or cut as it is chosen, is no file of Gadgetbridge's: said", async () => {
+    const p = phone(["cut"]);
+    await p.run();
+    await p.run();
+    expect(p.said).toEqual([{ trouble: null }, { trouble: "cut" }]);
+    const chosen = phone(["cut"]);
+    await bandRun(chosen.deps, true);
+    expect(chosen.said).toEqual([{ trouble: "cut" }]);
   });
 
   it("only what changed is sent: an hour more of steps is one fact", async () => {

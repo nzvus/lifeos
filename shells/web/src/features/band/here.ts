@@ -53,6 +53,6 @@ export async function choose(hand: BandHand, user: BandUser): Promise<void> {
   const got = await hand.choose().catch(() => null);
   if (!got || (!got.ok && got.reason === "cancelled")) return;
   if (!got.ok) return d.say({ trouble: "refused" });
-  await look(d);
+  await look(d, true);
   void inLine(() => bandRun(d, true));
 }

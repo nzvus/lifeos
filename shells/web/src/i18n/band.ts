@@ -1,4 +1,4 @@
-/** The words of «Smartband» in Impostazioni (W-233, PAT-81): the user's own word for it. */
+/** The words of «Smartband» in Impostazioni and Oggi (W-233, PAT-81): the user's own word for it. */
 export const band = {
   title: "Smartband",
   pick: "Scegli",
@@ -15,9 +15,10 @@ export const band = {
     spo2Mean: "%",
   },
   trouble: {
-    none: "nessun file",
+    none: "nessun file scelto",
     missing: "file non trovato",
     refused: "permesso negato",
+    cut: "non è il file di Gadgetbridge, o è incompleto",
     unreadable: "file non leggibile",
     absent: "Gadgetbridge non installato",
   },

@@ -1,12 +1,13 @@
 "use client";
 /**
- * The band's two places on the page (W-233): its run, started where the page is (`BandStart`, in
- * the signed-in layout), and its row in Impostazioni (`BandRow`). Both do nothing without the
+ * The band's three places on the page (W-233): its run, started where the page is (`BandStart`, in
+ * the signed-in layout), its row in Impostazioni (`BandRow`), and in Oggi the tile that says why
+ * nothing of it is there (`BandDay`). All do nothing without the
  * phone app's hand (DT-67); what they need comes by an import of its own only then, so no page
  * of a browser carries it.
  */
 import { useEffect, useState, type ComponentType } from "react";
-import { bandHand } from "@lifeos/app/device/band";
+import { bandHand, type BandHand } from "@lifeos/app/device/band";
 import type { BandUser } from "./here";
 import type { BandBoxProps } from "./BandBox";
 
@@ -36,15 +37,26 @@ export function BandStart(user: BandUser) {
   return null;
 }
 
-export function BandRow(props: Omit<BandBoxProps, "hand">) {
-  const [Row, setRow] = useState<ComponentType<BandBoxProps> | null>(null);
-  const [hand] = useState(bandHand);
-  useEffect(() => {
-    if (hand)
-      void import("./BandBox").then(
-        (m) => setRow(() => m.BandBox),
-        () => {},
-      );
-  }, [hand]);
-  return hand && Row ? <Row {...props} hand={hand} /> : null;
+/** A piece of the band's, its script asked for only where the hand is. */
+function withHand<P extends object>(load: () => Promise<ComponentType<P & Hand>>) {
+  return function WithHand(props: P) {
+    const [Piece, setPiece] = useState<ComponentType<P & Hand> | null>(null);
+    const [hand] = useState(bandHand);
+    useEffect(() => {
+      if (hand)
+        void load().then(
+          (it) => setPiece(() => it),
+          () => {},
+        );
+    }, [hand]);
+    return hand && Piece ? <Piece {...props} hand={hand} /> : null;
+  };
 }
+type Hand = { hand: BandHand };
+
+export const BandRow = withHand<Omit<BandBoxProps, "hand">>(() =>
+  import("./BandBox").then((m) => m.BandBox),
+);
+export const BandDay = withHand<BandUser>(() =>
+  import("./BandAsk").then((m) => m.BandAsk),
+);

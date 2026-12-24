@@ -8,6 +8,7 @@ import { NOTHING_KEPT, type Kept } from "./run";
 const shape = z.object({
   ran: z.number().nullable(),
   read: z.number().nullable(),
+  undone: z.boolean().default(false), // a store of before 24 Dec has none
   absent: z.boolean(),
   seals: z.record(z.string(), z.string()),
   aside: z.array(z.string()),

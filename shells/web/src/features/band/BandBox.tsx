@@ -5,14 +5,15 @@
  * Kit pieces only, but for the tiles that are links (`Tiles`).
  */
 import { useEffect, useSyncExternalStore } from "react";
-import { ActionRow, F, InfoTile, ThingBox, FactRow, type Fact, Group } from "@lifeos/kit";
+import { F, ThingBox, FactRow, type Fact, Group } from "@lifeos/kit";
 import type { BandHand } from "@lifeos/app/device/band";
 import type { BandKind } from "@lifeos/core/band";
 import { VITALS_SHOWN } from "@lifeos/core/band/shown";
 import { localParts } from "@lifeos/core/engines/time";
 import { band as W } from "@/i18n/band";
+import { PickFile } from "./BandAsk";
 import { inDay } from "./door";
-import { choose, hear, looked, shownNow, type BandUser } from "./here";
+import { hear, looked, shownNow, type BandUser } from "./here";
 import type { LastDay } from "./last-day";
 import { BAND_WRITES } from "./writes";
 
@@ -56,17 +57,7 @@ export function BandBox({ hand, names, fields, ...user }: BandBoxProps) {
     >
       <Group flow="tiles">
         {last && <FactRow label={W.last} facts={tilesOf(last, readOn, names, fields)} />}
-        {s?.trouble && <InfoTile text={W.trouble[s.trouble]} doubt />}
-        <ActionRow
-          actions={[
-            {
-              key: "pick",
-              label: W.pick,
-              aria: W.pickAria,
-              onClick: () => void choose(hand, user),
-            },
-          ]}
-        />
+        <PickFile hand={hand} user={user} trouble={s?.trouble ?? null} />
       </Group>
     </ThingBox>
   );
