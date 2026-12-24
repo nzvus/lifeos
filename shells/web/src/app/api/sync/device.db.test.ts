@@ -87,6 +87,8 @@ async function person(): Promise<Owner> {
  */
 function network(o: Owner) {
   const net = {
+    /** Whose session the browser has: another's, once he signed in here. */
+    as: o,
     offline: false,
     signedIn: true,
     fault: (): "lost" | "answer-lost" | "late" | null => null,
@@ -108,7 +110,7 @@ function network(o: Owner) {
   };
   const get = (async (url: string, init?: RequestInit) => {
     if (net.offline) throw new TypeError("Failed to fetch");
-    state.session = net.signedIn ? { user: { id: o.id } } : null;
+    state.session = net.signedIn ? { user: { id: net.as.id } } : null;
     const req = new Request("http://localhost" + url, init);
     if (url === "/api/sync/load") {
       net.loads++;
@@ -449,6 +451,53 @@ describe("the send loop (DT-66)", () => {
     ).map((e) => e.id);
     expect(ids).toEqual([mine[1]!.find((c) => c.table === "entries")!.after[0]!["id"]]);
     expect(await drawn(p.db, o)).toEqual(await drawn(server, o));
+  });
+
+  it("another person signs in on this device: nothing of either goes to the other, the first one's unsent writes stay and go once he is back (W-237)", async () => {
+    const [o, other] = [await person(), await person()];
+    await water(server, o);
+    await water(server, other);
+    const p = await phone(o);
+    await p.device.kick();
+    await water(p.db, o, 500);
+    const [here, his] = [await drawn(p.db, o), await drawn(server, other)];
+    p.net.as = other;
+    await p.device.kick();
+    expect(p.device.state).toMatchObject({ at: "stopped", why: "not_owner", outbox: 1 });
+    expect(p.net.loads).toBe(1);
+    expect(p.device.owner()?.id).toBe(o.id);
+    expect(await drawn(p.db, o)).toEqual(here);
+    expect(await drawn(server, other)).toEqual(his);
+    // the first one again, the app opened anew
+    const { transport } = network(o);
+    const again = new Device(p.db, transport, { later: () => () => {} });
+    await again.open();
+    await again.kick();
+    expect(again.state).toMatchObject({ at: "synced", outbox: 0 });
+    expect(await drawn(server, o)).toEqual(await drawn(p.db, o));
+  });
+
+  it("a load asked for again that brings another's rows is not taken (W-237)", async () => {
+    const [o, other] = [await person(), await person()];
+    await water(server, o);
+    const p = await phone(o);
+    await p.device.kick();
+    const file = {
+      format: V2_FORMAT,
+      version: V2_VERSION,
+      exportedAt: now.toISOString(),
+      account: null,
+      tables: Object.fromEntries(Object.keys(V2_TABLES).map((k) => [k, []])) as never,
+      report: null as never,
+    } as V2File;
+    await replaceFile(server as never, file, o.id);
+    await water(p.db, o, 500);
+    const here = await drawn(p.db, o);
+    // «reset» is answered to the first, then the other signs in, before the load
+    p.net.during = async () => void (p.net.as = other);
+    await p.device.kick();
+    expect(p.device.state).toMatchObject({ at: "stopped", why: "not_owner", outbox: 1 });
+    expect(await drawn(p.db, o)).toEqual(here);
   });
 
   it("a restore on the server answers «reset»: the phone loads everything again, its unsent change dropped (Q-590 (a))", async () => {

@@ -306,6 +306,8 @@ export const syncInput = batchInput.extend({
   mark: z.number().int().min(0),
   /** It joins its writes to the others' itself: told `behind`, never stored over them. */
   joins: z.boolean().optional(),
+  /** Whose rows the device holds: another signed in there is refused, nothing read or stored. */
+  owner: z.string().optional(),
 });
 
 /** The route's answer, as the device reads it (slice 7). */
@@ -348,7 +350,9 @@ export async function sync(db: Db, owner: Owner, input: unknown): Promise<Synced
       refused: "invalid",
       detail: parsed.error.issues[0]?.message ?? "",
     };
-  const { device, mark, changes: sent, joins } = parsed.data;
+  const { device, mark, changes: sent, joins, owner: whose } = parsed.data;
+  if (whose !== undefined && whose !== owner.id)
+    return { ok: false, refused: "not_owner", detail: "a device with another's rows" };
   const since = await changesSince(db, owner, device, mark);
   if (since.reset) return { ok: true, reset: true };
   const behind = { behind: true as const, sent: { stored: 0, known: 0 } };
