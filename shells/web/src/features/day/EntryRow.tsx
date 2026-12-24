@@ -7,14 +7,12 @@
  */
 import { useSessionGround, type SetActions } from "./set-fix";
 import type { SetPart } from "@/features/training/done-set";
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   F,
   ClockPicker,
   IngredientTable,
   type IngredientRow,
-  dragShift,
-  type Drag,
   MealBox,
   PlanBox,
   type ProgressData,
@@ -25,7 +23,7 @@ import {
   type NutrientsData,
   type PlanAction,
   useGo,
-  SwipeRow,
+  DragRow,
   OnRail,
   dockTop,
 } from "@lifeos/kit";
@@ -298,25 +296,7 @@ export function EntryRow({
     setServed(next);
     onServings(next);
   };
-  const [dx, setDx] = useState(0);
-  const drag = useRef<Drag | null>(null);
-  const width = useRef(1);
-
-  const down = (e: PointerEvent<HTMLDivElement>) => {
-    drag.current = { x: e.clientX, y: e.clientY, axis: null };
-    width.current = e.currentTarget.offsetWidth || 1;
-  };
-  const move = (e: PointerEvent<HTMLDivElement>) => {
-    // a planned slides to the right too: its rail's key (PAT-15)
-    const x = dragShift(drag.current, e, !!rkey);
-    if (x !== null) setDx(proposed ? Math.max(0, x) : x);
-  };
-  const up = () => {
-    // the drag's own shift, not the drawn one: on a busy page it is behind (`Drag`)
-    const x = drag.current?.dx ?? 0;
-    const far = (proposed ? Math.max(0, x) : x) / width.current;
-    drag.current = null;
-    setDx(0);
+  const slid = (far: number) => {
     if (far < -REMOVE_AT) onIntent("remove");
     else if (far > REMOVE_AT) rkey?.onClick();
   };
@@ -484,9 +464,8 @@ export function EntryRow({
 
   return (
     <>
-      <SwipeRow
+      <DragRow
         ref={self}
-        by={dx}
         under={{ right: rkey?.word, left: "Elimina" }}
         {...(entry.l0 && entry.id ? { part: entry.id } : {})}
         {...(proposed
@@ -495,7 +474,9 @@ export function EntryRow({
               label: entry.title + ": Canc per eliminare",
               onRemove: () => onIntent("remove"),
             })}
-        finger={{ down, move, up }}
+        // a planned slides to the right too: its rail's key (PAT-15)
+        goes={{ right: !!rkey, left: !proposed }}
+        onSlide={slid}
       >
         {entry.l0 ? (
           // A meal: the one box of every place (PAT-30); the day adds its porzioni and «Elimina».
@@ -731,7 +712,7 @@ export function EntryRow({
             ]}
           />
         )}
-      </SwipeRow>
+      </DragRow>
       {clockOf && (clockOf === "time" ? onTime : onEnd) && (
         <OnRail as="clock" wide={mode === "times"}>
           <ClockPicker

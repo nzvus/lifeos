@@ -270,9 +270,9 @@ textarea {
   transform: rotate(90deg);
   transition:
     transform var(--t-box) var(--ease),
-    font-size var(--t-box),
-    left var(--t-box),
-    color var(--t-box);
+    font-size var(--t-box) var(--ease),
+    left var(--t-box) var(--ease),
+    color var(--t-box) var(--ease);
 }
 .k-rail .ico {
   position: absolute;
@@ -393,7 +393,7 @@ textarea {
   background: var(--sheet);
   transition:
     padding var(--t-box) var(--ease),
-    border-radius var(--t-box);
+    border-radius var(--t-box) var(--ease);
 }
 .k-row.times .k-box {
   padding-top: 8px;
@@ -585,7 +585,6 @@ textarea {
 .k-box.is-open .k-art.a2 {
   opacity: 0.09;
   transform: var(--big);
-  transition-duration: 0.55s;
 }
 .k-box.food .k-art {
   --times: rotate(-100deg) scale(0.9);
@@ -1847,7 +1846,7 @@ textarea {
   border-right: 2px solid var(--muted);
   border-bottom: 2px solid var(--muted);
   transform: rotate(45deg);
-  transition: transform 0.15s;
+  transition: transform var(--t-base) var(--ease);
 }
 .k-fold[open] > summary::after {
   transform: rotate(225deg);
@@ -3188,8 +3187,10 @@ span.k-head {
   position: relative;
   transition: transform var(--t-box) var(--ease);
 }
-.k-swipe.moving > .over {
+.k-swipe.moving > .over,
+.k-iswipe.moving > .k-irow {
   transition: none;
+  will-change: transform;
 }
 /* every toast on <body> in one slot (kit `ToastSlot`, W-130): the newest shows, one at a time */
 .k-toasts > :not(:last-child) {
@@ -4115,7 +4116,7 @@ button.k-link {
   left: 0;
 }
 .k-backdrop > div {
-  animation: k-art-in calc(var(--t-box) * 2) var(--ease) backwards;
+  animation: k-art-in var(--t-box) var(--ease) backwards;
 }
 @media (prefers-reduced-motion: reduce) {
   .k-box .k-art.a1,
@@ -4191,7 +4192,7 @@ button.k-link {
   column-gap: 8px;
   align-items: center;
 }
-.k-more > div:has(> .k-acts) > :not(.k-acts) {
+.k-more > div:has(> .k-acts) > :is(.k-ribbon, .k-bpills, .k-icons) {
   grid-column: 1;
 }
 /* a line with its actions is one line of the box: --sp-2 under the one above, as tall as the
@@ -4200,7 +4201,7 @@ button.k-link {
   margin-top: var(--sp-2);
   row-gap: var(--sp-2);
 }
-.k-more > div:has(> .k-acts) > * {
+.k-more > div:has(> .k-acts) > :is(.k-ribbon, .k-bpills, .k-icons, .k-acts) {
   margin-top: 0;
 }
 .k-more > div:has(> .k-acts) > .k-ribbon {
@@ -4212,7 +4213,7 @@ button.k-link {
   flex-wrap: nowrap;
   margin: 0;
 }
-.k-more > div:has(> .k-ribbon):has(> .k-acts) > :not(.k-ribbon):not(.k-acts) {
+.k-more > div:has(> .k-ribbon):has(> .k-acts) > :is(.k-bpills, .k-icons) {
   grid-column: 1 / -1;
 }
 .k-row.times .k-more:has(.k-acts) {
@@ -4407,7 +4408,7 @@ button.k-link {
   opacity: 0.6;
 }
 .k-part .body {
-  animation: k-rise calc(var(--t-box) * 2) var(--ease) backwards;
+  animation: k-rise var(--t-box) var(--ease) backwards;
 }
 @keyframes k-rise {
   from {
@@ -4916,10 +4917,13 @@ button.k-link {
   margin-inline: auto;
   box-sizing: border-box;
 }
-.k-page:has(+ .k-nav) > :nth-last-child(2 of :not(.k-toastbar)) {
+/* «Before the bar» is `.k-shell > .k-page:not(:last-child)`, and no rule under a `:has()` ends in
+   «any element»: one that did had the browser style the whole page again, 900 elements, at each
+   thing that opened (VIS-90; `restyle.test.ts`) */
+.k-shell > .k-page:not(:last-child) > :nth-last-child(2 of :not(.k-toastbar)) {
   margin-bottom: 0;
 }
-.k-page:has(+ .k-nav) > :nth-last-child(1 of :not(.k-toastbar)) {
+.k-shell > .k-page:not(:last-child) > :nth-last-child(1 of :not(.k-toastbar)) {
   margin-bottom: var(--space-panel);
 }
 .k-shell {
@@ -5029,7 +5033,7 @@ body:has(> .k-shell > .k-nav):has(.k-pagefoot, .k-formfoot) .k-toastbar {
   min-width: 0;
 }
 /* a tile before the gear (the day's «+», Q-58 (a)) sits beside it at the row's end */
-.k-dnpage .top.lv > h1 + :not(a) {
+.k-dnpage .top.lv > :where(h1:first-child ~ :nth-child(2)):not(a) {
   margin-left: auto;
 }
 .k-dnpage .top.lv .ttl {
@@ -5168,9 +5172,8 @@ body:has(> .k-shell > .k-nav):has(.k-pagefoot, .k-formfoot) .k-toastbar {
   clip-path: polygon(0 0, 100% 0, 100% 100%);
   pointer-events: none;
 }
-.k-dockchip.count > .k-misnum:has(> [data-under]) {
+.k-dockchip.count > .k-misnum[data-press] {
   border-radius: 4px 0 0 4px;
-  box-shadow: inset 0 0 0 2px var(--fam, var(--ink));
 }
 .k-dockchip.count:has(> .k-misin) {
   outline: none;
@@ -5297,10 +5300,12 @@ body:has(> .k-shell > .k-nav):has(.k-pagefoot, .k-formfoot) .k-toastbar {
 .k-page:has(> .k-dock) {
   min-height: calc(100dvh - var(--nav-h, 65px));
 }
-.k-page:has(+ .k-nav) > .k-dock:nth-last-child(1 of :not(.k-toastbar)) {
+.k-shell > .k-page:not(:last-child) > .k-dock:nth-last-child(1 of :not(.k-toastbar)) {
   margin-bottom: 0;
 }
-.k-page:has(+ .k-nav):has(> .k-dock) > :nth-last-child(2 of :not(.k-toastbar)) {
+.k-shell
+  > .k-page:not(:last-child):has(> .k-dock)
+  > .k-section:nth-last-child(2 of :not(.k-toastbar)) {
   margin-bottom: var(--space-panel);
 }
 body:has(> .k-shell > .k-nav):has(.k-dock) .k-toastbar {
@@ -6352,22 +6357,6 @@ html {
 .k-editable > .k-misnum::after {
   inset: -2px 0;
 }
-.k-editable:has(> .k-misin) {
-  box-shadow: inset 0 0 0 2px var(--fam, var(--ink));
-}
-/* the same look on a tile whose hold changes its number (a misura's cell, a macro's ring:
-   `MisuraCell`, `MacroRings` — the tile then a group, `.editable`): its own 2 px edge, the field
-   with no rim of its own, the number in its own face (R3; before, a white-rimmed field, measured
-   12 Dec on Carote's rings) */
-:is(.k-mcell, .k-ring-sq).editable {
-  box-shadow: inset 0 0 0 2px var(--fam, var(--ink));
-}
-/* a marca's, a ricetta's, a confezione's tile typed over its name, a step's tile: the same edge */
-.k-variant:has(+ .k-misin, + .k-variantprice + .k-misin),
-.k-stepnum:has(+ .k-misin) {
-  outline: 2px solid var(--kin, var(--fam, var(--ink)));
-  outline-offset: -2px;
-}
 /* A tile at rest says what a touch does (PAT-13; Q-462 (A) «Angoli», his «yc» 11 Dec; his W-149:
    «va capito al volo cosa fanno se le tocco, cioè va intuito anche solo al vederle»). The corner
    is one language, in the tile's own colour: top right a tap changes this value (`.k-editable`,
@@ -6388,7 +6377,7 @@ html {
   .k-chead > .k-chead-line:first-of-type,
   .k-opens
 )::after,
-.k-hold:not(.k-head, .k-stato, .k-misnum, .k-steptap, .k-dockchip, .holding)::after {
+.k-hold:not(.k-head, .k-stato, .k-misnum, .k-steptap, .k-dockchip)::after {
   content: "";
   position: absolute;
   z-index: 3;
@@ -6413,14 +6402,14 @@ html {
   border-bottom-right-radius: inherit;
   clip-path: polygon(100% 0, 100% 100%, 0 100%);
 }
-.k-hold:not(.k-head, .k-stato, .k-misnum, .k-steptap, .k-dockchip, .holding)::after {
+.k-hold:not(.k-head, .k-stato, .k-misnum, .k-steptap, .k-dockchip)::after {
   top: 0;
   left: 0;
   border-top-left-radius: inherit;
   clip-path: polygon(0 0, 100% 0, 0 100%);
 }
 /* a marca's and a confezione's tile: the mark in the marca's own tint */
-.k-variant.k-hold:not(.holding)::after {
+.k-variant.k-hold::after {
   background: var(--kin, var(--fam, currentColor));
 }
 /* the pieces with no place of their own to hang the corner on */
@@ -6933,6 +6922,7 @@ html {
   color: var(--ink);
   font-size: var(--fs-b2);
   touch-action: pan-y;
+  transition: transform var(--t-box) var(--ease);
 }
 .k-iadd {
   display: flex;
@@ -7011,10 +7001,6 @@ html {
   border-radius: 0;
   background: transparent;
   animation: none;
-}
-.k-box.bands .k-zones > .k-hrow:not(.k-actrow, .k-statorow) > * + *,
-.k-box.bands .k-doorbar .k-doors > * + * {
-  border-left: 1.2px solid var(--line);
 }
 .k-box.bands .k-doorbar {
   margin: 0;
@@ -7168,7 +7154,7 @@ html {
   text-align: center;
 }
 .k-kcell + .k-kcell,
-.k-knums > * + * {
+.k-knums > :where(:not(:first-child)) {
   border-top: 1px solid color-mix(in srgb, var(--line, var(--hairline)) 50%, transparent);
 }
 .k-kcell .k-kname {
@@ -7289,8 +7275,8 @@ button.k-kname::after {
 .k-box.bands .k-doorbar .k-doors {
   gap: var(--gap);
 }
-.k-box.bands .k-zones > .k-hrow:not(.k-actrow, .k-statorow) > * + *,
-.k-box.bands .k-doorbar .k-doors > * + * {
+.k-box.bands .k-zones > .k-hrow:not(.k-actrow, .k-statorow) > :where(:not(:first-child)),
+.k-box.bands .k-doorbar .k-doors > :where(:not(:first-child)) {
   border-left: 0;
 }
 .k-box.bands .k-doorbar {
@@ -7459,9 +7445,9 @@ button.k-kname::after {
   height: var(--cell-h);
 }
 .k-box.bands .k-kcell + .k-kcell,
-.k-box.bands .k-knums > * + *,
+.k-box.bands .k-knums > :where(:not(:first-child)),
 .k-dc .k-kcell + .k-kcell,
-.k-dc .k-knums > * + * {
+.k-dc .k-knums > :where(:not(:first-child)) {
   border-top: 0;
 }
 /* the side label centred both ways in its tile (his §176) */
@@ -8367,46 +8353,11 @@ body > .k-page {
   color: var(--muted);
 }
 
-/* §241 (e), his §251 and §253: a long press edits. While the finger holds, the title's own tile
-   (`.k-hlead`) fills like a bar from its start in its family's tone, behind the words, in
-   HOLD_MS (hold.ts): clipped to the tile's rounded shape, its moving edge rounded the same way —
-   never a rectangle over the head, never a white outline. No text selection nor the phone's
-   callout on a tile that holds. */
+/* no text selection nor the phone's callout on a tile that holds */
 .k-hold {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
-}
-.k-hold.holding > .k-hlead {
-  position: relative;
-  isolation: isolate;
-}
-.k-hold.holding > .k-hlead::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: color-mix(in oklab, var(--fam, var(--ink)) 34%, transparent);
-  clip-path: inset(0 100% 0 0 round var(--r-control));
-  pointer-events: none;
-  animation: k-hold 0.4s cubic-bezier(0.4, 0, 0.6, 1) forwards;
-}
-/* his §311: a marca's tile held fills the same way, then is a field with its name */
-.k-variant.k-hold.holding {
-  position: relative;
-  isolation: isolate;
-}
-.k-variant.k-hold.holding::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: color-mix(in oklab, var(--fam, var(--ink)) 34%, transparent);
-  clip-path: inset(0 100% 0 0 round var(--r-control));
-  pointer-events: none;
-  animation: k-hold 0.4s cubic-bezier(0.4, 0, 0.6, 1) forwards;
 }
 /* a tile's bin (W-163): the row's «+» while the tile is typed, the same box, brought in sight
    over the row (VariantRow `showBin`) */
@@ -8423,25 +8374,6 @@ body > .k-page {
 }
 .k-kinrow > .k-kinadd.k-binkey .k-glyph + .k-glyph {
   visibility: hidden;
-}
-@keyframes k-hold {
-  to {
-    clip-path: inset(0 0 0 0 round var(--r-control));
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .k-hold.holding > .k-hlead::after,
-  .k-variant.k-hold.holding::after {
-    animation: none;
-    clip-path: inset(0 0 0 0 round var(--r-control));
-  }
-}
-/* §241 (e): a box's title held is typed over itself; its tile keeps the tone it was held into
-   (his §251), a quiet ring for the caret */
-.k-head:has(+ .k-misin) > .k-hlead {
-  border-radius: var(--r-control);
-  background: color-mix(in oklab, var(--fam, var(--ink)) 32%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fam, var(--ink)) 60%, transparent);
 }
 .k-misin::selection {
   background: color-mix(in oklab, var(--fam, var(--ink)) 65%, transparent);
@@ -8700,7 +8632,7 @@ body > .k-page {
 /* a level's content fades in where it will stay: no slide, so nothing moves under a measure */
 .k-at-under,
 .k-at-ground {
-  animation: k-at-in var(--t-box, 0.5s) ease both;
+  animation: k-at-in var(--t-box) var(--ease) both;
 }
 @keyframes k-at-in {
   from {
@@ -8870,8 +8802,8 @@ body > .k-page {
     color-mix(in srgb, var(--fam) 85%, transparent)
   );
   transform-origin: bottom;
-  animation: k-at-grow 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  animation-delay: calc(var(--i, 0) * 35ms);
+  animation: k-at-grow var(--t-box) var(--ease) both;
+  animation-delay: min(var(--i, 0) * 35ms, 160ms);
 }
 @keyframes k-at-grow {
   from {
@@ -8947,8 +8879,8 @@ body > .k-page {
   aspect-ratio: 1;
   border-radius: 999px;
   background: color-mix(in srgb, var(--ink) 7%, transparent);
-  animation: k-at-pop 0.4s cubic-bezier(0.2, 0.8, 0.2, 1.4) both;
-  animation-delay: calc(var(--i, 0) * 18ms);
+  animation: k-at-pop var(--t-box) var(--ease) both;
+  animation-delay: min(var(--i, 0) * 18ms, 160ms);
 }
 .k-at-strip .cells i.good {
   box-shadow: 0 0 6px color-mix(in srgb, var(--herb) 50%, transparent);
@@ -9056,7 +8988,7 @@ body > .k-page {
   position: absolute;
   inset: auto 0 0 0;
   background: color-mix(in srgb, var(--fam) 30%, var(--sheet));
-  animation: k-at-fill 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: k-at-fill var(--t-box) var(--ease) both;
 }
 .k-at.g-tank .wave {
   position: absolute;
@@ -9124,9 +9056,10 @@ body > .k-page {
   text-align: right;
   color: var(--muted);
 }
+/* a liquid rises from under its tile's floor, the tile cuts it: moved, never laid out again */
 @keyframes k-at-fill {
   from {
-    height: 0;
+    transform: translateY(100%);
   }
 }
 @keyframes k-at-wave {
@@ -9163,7 +9096,8 @@ body > .k-page {
       transparent 18%
     ),
     color-mix(in srgb, var(--fam) 55%, transparent);
-  animation: k-at-fill 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  transform-origin: bottom;
+  animation: k-at-grow var(--t-box) var(--ease) both;
 }
 .k-at .glass.today {
   border-color: var(--fam);
@@ -9255,10 +9189,10 @@ body > .k-page {
   background: linear-gradient(90deg, var(--moment-dinner), var(--moment-breakfast));
   opacity: 0.7;
   transform-origin: left;
-  animation: k-at-draw 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: k-at-draw var(--t-box) var(--ease) both;
 }
 .k-at .t:nth-child(n) {
-  animation-delay: calc(var(--i, 0) * 30ms);
+  animation-delay: min(var(--i, 0) * 30ms, 160ms);
 }
 .k-at .t.last {
   height: 5px;
@@ -9348,7 +9282,7 @@ body > .k-page {
 /* every bar: a soft track, its segments lit from above, sweeping in once */
 .k-track {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 5%, transparent);
-  animation: k-sweep 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: k-sweep var(--t-box) var(--ease) both;
 }
 .k-track .k-seg {
   position: relative;
@@ -9384,7 +9318,7 @@ body > .k-page {
     transparent 65%
   );
   transform-origin: bottom;
-  animation: k-at-grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: k-at-grow var(--t-box) var(--ease) both;
 }
 .k-sky .col:nth-child(2n) .fill,
 .k-vsky .col:nth-child(2n) .fill {
@@ -9408,7 +9342,7 @@ body > .k-page {
   filter: drop-shadow(0 0 4px color-mix(in srgb, var(--herb) 60%, transparent));
   stroke-dasharray: 2000;
   stroke-dashoffset: 0;
-  animation: k-draw 1.2s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  animation: k-draw var(--t-box) var(--ease) both;
 }
 .k-chart .pt {
   opacity: 0.55;
@@ -9495,7 +9429,7 @@ body > .k-page {
   height: 14px;
   margin-left: -7px;
   border-radius: 999px;
-  animation: k-rise 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: k-rise var(--t-box) var(--ease) both;
 }
 .k-dh-sky .sun {
   background: var(--macro-carbs);
@@ -9724,10 +9658,12 @@ body > .k-page {
     color var(--t-box) var(--ease);
 }
 .k-pgswipe.prev .pill {
-  left: calc(-120px + var(--reach) * 132px);
+  left: -120px;
+  transform: translateX(calc(var(--reach) * 132px));
 }
 .k-pgswipe.next .pill {
-  right: calc(-120px + var(--reach) * 132px);
+  right: -120px;
+  transform: translateX(calc(var(--reach) * -132px));
 }
 .k-pgswipe.go .pill {
   background: var(--ink);
@@ -9936,7 +9872,7 @@ body > .k-page {
   inset: auto 0 0 0;
   z-index: -1;
   background: color-mix(in srgb, var(--g) 34%, var(--sheet));
-  animation: k-at-fill 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: k-at-fill var(--t-box) var(--ease) both;
 }
 .k-gfill.warn {
   --g: var(--warn);
@@ -10118,7 +10054,7 @@ body > .k-page {
   flex-direction: column;
   gap: 4px;
   height: 168px;
-  animation: k-at-in var(--t-box, 0.5s) ease both;
+  animation: k-at-in var(--t-box) var(--ease) both;
 }
 /* the sets: bars against the record line, a faint tick for the last time, a dashed frame for the plan */
 .k-cubesets {
@@ -10164,7 +10100,7 @@ body > .k-page {
   border-bottom: 2px solid var(--mu);
   background: none;
   cursor: pointer;
-  transition: opacity var(--t-box, 0.5s);
+  transition: opacity var(--t-box) var(--ease);
 }
 .k-cubepart .col {
   position: relative;
@@ -10196,7 +10132,7 @@ body > .k-page {
   opacity: var(--o, 0.85);
   box-shadow: 0 0 8px color-mix(in srgb, var(--mu) 45%, transparent);
   transform-origin: bottom;
-  animation: k-cube-grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: k-cube-grow var(--t-box) var(--ease) both;
 }
 .k-cubepart .bar.warm {
   background: color-mix(in srgb, var(--mu) 30%, var(--sheet));
@@ -10315,7 +10251,7 @@ body > .k-page {
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: opacity var(--t-box, 0.5s);
+  transition: opacity var(--t-box) var(--ease);
 }
 .k-cubetile .nm,
 .k-cubemu .nm {
@@ -10435,8 +10371,8 @@ body > .k-page {
   height: 100%;
   opacity: 0.62;
   transform-origin: bottom;
-  animation: k-cube-grow 0.6s ease both;
-  animation-delay: calc(var(--i, 0) * 15ms);
+  animation: k-cube-grow var(--t-box) var(--ease) both;
+  animation-delay: min(var(--i, 0) * 15ms, 160ms);
 }
 .k-cubetime .col.today {
   opacity: 1;
@@ -10643,7 +10579,7 @@ body > .k-page {
   opacity: var(--o, 0.9);
   box-shadow: 0 0 10px color-mix(in srgb, var(--mu) 40%, transparent);
   transform-origin: bottom;
-  animation: k-cube-grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: k-cube-grow var(--t-box) var(--ease) both;
 }
 .k-cubesets.wide .col.warm .bar {
   background: color-mix(in srgb, var(--mu) 30%, var(--sheet));
@@ -11185,9 +11121,9 @@ body > .k-page {
 .k-voto-fan path,
 .k-voto-bars rect {
   transition:
-    d var(--t-box),
-    y var(--t-box),
-    height var(--t-box);
+    d var(--t-box) var(--ease),
+    y var(--t-box) var(--ease),
+    height var(--t-box) var(--ease);
 }
 @media (prefers-reduced-motion: reduce) {
   .k-voto-fan path,
@@ -13298,7 +13234,7 @@ button.k-ring-sq > .k-num {
   min-height: 1px;
   border-radius: 2px;
   background: var(--c);
-  transition: height var(--t-box);
+  transition: height var(--t-box) var(--ease);
 }
 /* a limit's week mean (FD-36): a dot on its bar, so it never reads as the limit's own line
    (Q-480 (a): the lid) */
@@ -13357,12 +13293,9 @@ button.k-ring-sq > .k-num {
   inset: 0;
 }
 /* a micro he can change (Q-490 (A), his «yc» 13 Dec; W-126): the row is a `.k-editable` tile —
-   its corner, no dashed line, the field with no rim; typed, the row's own edge 2 px inside */
+   its corner, no dashed line, the field with no rim */
 .k-msky-row.k-editable .k-misnum {
   border-bottom: 0;
-}
-.k-msky-row.k-editable:has(.k-misin) {
-  box-shadow: inset 0 0 0 2px var(--fam, var(--ink));
 }
 .k-msky-row > .k-num:has(button) {
   position: relative;
@@ -13418,7 +13351,7 @@ button.k-ring-sq > .k-num {
 .k-msky-row:has(.k-misin) .k-msky-band {
   display: inline;
 }
-.k-msky-row:has(.k-misin) .k-msky-band ~ * {
+.k-msky-row[data-press="open"] .k-msky-band ~ * {
   display: none;
 }
 .k-msky-pct.factor.own,
@@ -13663,11 +13596,6 @@ button.k-ring-sq > .k-num {
   width: 9px;
   height: 9px;
 }
-/* held (a cibo's own box: its start chosen, a stato off for it): the tile's edge while the
-   finger stays, the kit's one hold (`useHold`) */
-.k-statorow > .k-stato.k-hchip.k-hold.holding {
-  box-shadow: inset 0 0 0 2px var(--ink);
-}
 /* a start with no tile of its own (bought raw): only its lock, in the tile's middle */
 .k-statorow > .k-stato.k-hchip.bare.locked:not(.open) > .k-statolock {
   position: static;
@@ -13723,6 +13651,7 @@ button.k-ring-sq > .k-num {
 /* the name: the save tile's mirror at the other end — its rim, tint and colour — as wide as
    its name (W-117) */
 .k-livename {
+  --kin: var(--heat-good);
   display: flex;
   flex: none;
   align-items: center;
@@ -13744,11 +13673,10 @@ button.k-livename {
   user-select: none;
   -webkit-user-select: none;
 }
-/* held: ringed as a held chip is; a long name shortens before its verbs do */
+/* held: a long name shortens before its verbs do */
 .k-livehead.held > .k-livename {
   flex: 0 1 auto;
   min-width: var(--touch);
-  box-shadow: inset 0 0 0 var(--ring) var(--ink);
 }
 .k-livehead.held > .k-livename > span {
   overflow: hidden;
@@ -14456,9 +14384,6 @@ button.k-livename {
   border-radius: var(--r-control);
   background: none;
 }
-.k-livestep .k-steptap.holding {
-  background: color-mix(in srgb, var(--ink) 12%, transparent);
-}
 /* its «cos'è» open: the tile ringed once (the focus ring is that ring), the text under the tiles */
 /* a finger's tap; the keyboard keeps its ring (:focus-visible) */
 .k-livestep > .k-step:has(.k-steptap):not(:has(:focus-visible)):focus-within {
@@ -15076,6 +15001,80 @@ button.k-blockhead[aria-pressed="true"] > span {
     opacity: 0;
   }
 }
+/* ---------- a thing held, a thing being changed (W-262, PAT-13; `press-mark.ts`) ----------
+   One drawing for the whole app, on the tile that is seen, in its own colour; no piece adds its
+   own (`press-mark.test.ts`). The finger stays: the tile fills like a bar behind its words, in
+   HOLD_MS, clipped to its corners — the first 150 ms nothing, so a tap or a scroll that starts
+   there never lights it. The hold acts: full, its edge 2 px inside. What it opened is there: the
+   edge alone. Gone, it fades in --t-base. All in one ::after, so nothing of the tile changes. */
+:where([data-press]) {
+  position: relative;
+  border-radius: var(--r-control);
+}
+[data-press] {
+  isolation: isolate;
+}
+/* a tile that is itself the value being typed keeps its ground: only its words are not seen */
+[data-under][data-press] {
+  visibility: visible;
+  -webkit-text-fill-color: transparent;
+}
+[data-under][data-press] > * {
+  visibility: hidden;
+}
+/* the edge says it is typed: no focus ring round it too */
+[data-press="open"]:focus-within {
+  outline: none !important;
+}
+/* `#press` is no element: its weight, over the corner a tile may have there */
+:is([data-press], #press)::after {
+  --press: var(--kin, var(--mu, var(--fam, var(--ink))));
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: auto;
+  height: auto;
+  border-radius: inherit;
+  background: transparent;
+  box-shadow: inset 0 0 0 2px transparent;
+  clip-path: none;
+  pointer-events: none;
+  transition:
+    background-color var(--t-base) var(--ease),
+    box-shadow var(--t-base) var(--ease);
+}
+:is([data-press="down"], #press)::after {
+  background: color-mix(in oklab, var(--press) 34%, transparent);
+  animation: k-hold 0.4s both;
+}
+:is([data-press="held"], #press)::after {
+  background: color-mix(in oklab, var(--press) 34%, transparent);
+  box-shadow: inset 0 0 0 2px var(--press);
+}
+:is([data-press="open"], #press)::after {
+  box-shadow: inset 0 0 0 2px var(--press);
+}
+/* reduced motion: no fill to watch, so nothing lights before the hold has acted */
+@media (prefers-reduced-motion: reduce) {
+  :is([data-press="down"], #press)::after {
+    background: none;
+  }
+}
+/* a bar is all colour: over it, not behind */
+.bar:is([data-press], #press)::after {
+  z-index: 1;
+}
+@keyframes k-hold {
+  0%,
+  38% {
+    clip-path: inset(0 100% 0 0 round var(--r-control));
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  100% {
+    clip-path: inset(0 0 0 0 round var(--r-control));
+  }
+}
 /* ---------- the moves of a thing that opens (VIS-90; his Q-579 (B), 18 Dec) ----------
    By what the change is, on the scale by job: Move to come, Base to go (one step faster).
    A thing leaving stays for `--t-leave` (`leave.ts`): 0 under reduced motion, so nothing waits. */
@@ -15100,6 +15099,10 @@ button.k-blockhead[aria-pressed="true"] > span {
     height: 0;
     opacity: 0;
   }
+}
+/* the entries of a part of the day a hand opened: they fade in where they stand */
+.k-tlrow.is-moved {
+  animation: k-lv-in var(--t-move) var(--ease) backwards;
 }
 /* a layer over the page comes from the edge it lives on and goes back to it */
 .k-sheet-wrap.k-screen {

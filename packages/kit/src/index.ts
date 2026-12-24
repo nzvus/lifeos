@@ -5,7 +5,7 @@
  */
 export { F, MET, PART, type Level, type State } from "./format";
 export { addDays, monthOf, weekOf } from "./calendar";
-export { dragShift, lockAxis, type Drag } from "./swipe-axis";
+export { lockAxis } from "./swipe-axis";
 export { resolveGlyph, type GlyphOf, type IconRegistry } from "./glyph";
 export { ICONS } from "./icons.generated";
 export { Glyph, type GlyphSize } from "./Glyph";
@@ -97,7 +97,7 @@ export { KeyToast } from "./KeyToast";
 export { ScreenAsk } from "./ScreenAsk";
 export { Drop } from "./Drop";
 export { Stats } from "./Stats";
-export { SwipeRow } from "./SwipeRow";
+export { DragRow, SwipeRow } from "./SwipeRow";
 export { OnRail } from "./OnRail";
 export { dockTop, onDock } from "./found";
 export { tint, type Tint } from "./tint";

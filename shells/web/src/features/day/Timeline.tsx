@@ -195,7 +195,7 @@ export function Timeline<R extends BoxEntry & { minute: number; id?: string }>({
         nowDrawn = true;
       }
       out.push(
-        <OnRail as="entry" key={"r" + p.name + i}>
+        <OnRail as="entry" moved={!!flip[p.name]} key={"r" + p.name + i}>
           {row(r, mode, toggle)}
         </OnRail>,
       );

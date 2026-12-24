@@ -25,6 +25,7 @@ import {
 } from "react";
 import { useFieldSave } from "./field-save";
 import { useHold } from "./hold";
+import { markPress, tileOf, unmark } from "./press-mark";
 import { F } from "./format";
 import { useToast } from "./Toast";
 import { WORDS } from "./words";
@@ -162,9 +163,7 @@ export function useValueEdit<T>(
     setState({ at: "open" });
     o.onOpen?.();
   };
-  const { holding, handlers } = useHold(
-    editor ? begin : o.no ? () => say(o.no!) : undefined,
-  );
+  const handlers = useHold(editor ? begin : o.no ? () => say(o.no!) : undefined);
   const close = () => {
     setState({ at: "rest" });
     done.current?.();
@@ -232,7 +231,6 @@ export function useValueEdit<T>(
   return {
     host: setHost,
     editing: state.at === "open",
-    holding,
     press,
     field,
     begin,
@@ -274,6 +272,13 @@ function EditField<T>({
     close,
   });
   usePlaced(ref, host, of);
+  // the tile it is typed in is marked while it is (W-262)
+  useLayoutEffect(() => {
+    if (!host.current) return;
+    const tile = tileOf(host.current);
+    markPress(tile, "open");
+    return () => unmark(tile);
+  }, []);
   useLayoutEffect(() => {
     const el = ref.current;
     if (still || !el) return;

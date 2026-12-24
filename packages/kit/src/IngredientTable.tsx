@@ -12,7 +12,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type CSSProperties,
   type ReactNode,
 } from "react";
 import type { CriteriaData } from "./Score";
@@ -23,7 +22,8 @@ import { factorsBy } from "./PrepTiles";
 import { Glyph } from "./Glyph";
 import { PRICE_LIT, usePartLight } from "./part-light";
 import { lineKeys } from "./keys";
-import { DRAG, dragShift, type Drag } from "./swipe-axis";
+import { DRAG } from "./swipe-axis";
+import { useRowDrag } from "./row-drag";
 
 export type IngredientRow = {
   key: string;
@@ -174,7 +174,6 @@ function Row({
   onRemove: () => void;
   words: Words;
 }) {
-  const [dx, setDx] = useState(0);
   // lit, its preps's factors go to the box's micro columns, open list or not (Q-334 A)
   const light = usePartLight();
   // another key on the same line (`line`): the light goes on with it, before it is painted
@@ -217,18 +216,26 @@ function Row({
     if (!choices || !byHand.current) return;
     swipe.current?.nextElementSibling?.scrollIntoView?.({ block: "nearest" });
   }, [choices]);
-  // where the finger landed, and the axis once it is clear: a scroll never moves the row (his §241 (b))
-  const start = useRef<Drag | null>(null);
+  // a scroll never moves the row (his §241 (b)); its swipe is its own: never the entry's around it
+  // (on the day, his §261)
+  const { by, busy, down, move, up, cancel } = useRowDrag({
+    off: !r.editable || editing,
+    onEnd: (dx) => dx <= -DRAG && onRemove(),
+  });
   // the € tile on: its share of the price in the price colour
   const bg = priced && r.cost ? priceBackground(r.cost.w) : undefined;
-  const style: CSSProperties = dx ? { transform: `translateX(${dx}px)` } : {};
   return (
     // the line and the rows under it, one thing (Q-411 A, his 5 Dec night: «un'espansione…
     // tramite il bordo»): open, the line's changing edge (R3) goes around them all
     <div className={"k-iriga" + (choices ? " choosing" : "")} role="presentation">
       <div
         ref={swipe}
-        className={"k-iswipe" + (lit ? " lit" : "") + (choices ? " choosing" : "")}
+        className={
+          "k-iswipe" +
+          (by !== 0 ? " moving" : "") +
+          (lit ? " lit" : "") +
+          (choices ? " choosing" : "")
+        }
         role="row"
         onKeyDown={(e) => {
           if (e.key === "Escape") shut();
@@ -244,29 +251,20 @@ function Row({
         )}
         <div
           className={"k-irow" + (r.held ? " held" : r.href ? " go" : "")}
-          style={style}
+          style={by ? { transform: `translateX(${by}px)` } : {}}
           onPointerDown={(e) => {
-            if (r.editable && !editing) {
-              start.current = { x: e.clientX, y: e.clientY, axis: null };
-              // a row's swipe is its own: never the entry's around it (on the day, his §261)
-              e.stopPropagation();
-            }
+            down(e);
+            if (busy()) e.stopPropagation();
           }}
           onPointerMove={(e) => {
-            if (start.current) e.stopPropagation();
-            const x = dragShift(start.current, e);
-            if (x !== null) setDx(x);
+            if (busy()) e.stopPropagation();
+            move(e);
           }}
           onPointerUp={(e) => {
-            if (start.current) e.stopPropagation();
-            if ((start.current?.dx ?? 0) <= -DRAG) onRemove();
-            start.current = null;
-            setDx(0);
+            if (busy()) e.stopPropagation();
+            up(e);
           }}
-          onPointerCancel={() => {
-            start.current = null;
-            setDx(0);
-          }}
+          onPointerCancel={cancel}
         >
           {r.held ? (
             <span role="cell">

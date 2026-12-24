@@ -193,11 +193,7 @@ export function StepEnds(p: StepEndsProps) {
             <button
               ref={edit.host}
               type="button"
-              className={
-                "k-stepv k-steptap k-hold" +
-                (edit.holding ? " holding" : "") +
-                (p.on ? " on" : "")
-              }
+              className={"k-stepv k-steptap k-hold" + (p.on ? " on" : "")}
               aria-expanded={!!p.on}
               {...edit.press(p.tap)}
             >

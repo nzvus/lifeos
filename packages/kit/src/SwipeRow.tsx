@@ -2,8 +2,9 @@
  * A row a finger moves aside: what the side it uncovers says, and the row over it. The
  * caller reads the finger and says how far; Del, or Backspace on the row itself, takes it away.
  */
-import type { PointerEventHandler, ReactNode, Ref } from "react";
+import type { ComponentProps, PointerEventHandler, ReactNode, Ref } from "react";
 import { onHead } from "./found";
+import { useRowDrag } from "./row-drag";
 
 export function SwipeRow({
   ref,
@@ -62,4 +63,25 @@ export function SwipeRow({
       </div>
     </div>
   );
+}
+
+/**
+ * The same, its finger read here: at each move only this frame is drawn again, never the entry
+ * in it (376 ms of script and 279 of style for one short slide on the day, 23 Dec).
+ */
+export function DragRow({
+  goes,
+  onSlide,
+  ...row
+}: Omit<ComponentProps<typeof SwipeRow>, "by" | "finger"> & {
+  /** The ways it goes: to the right it does, to the left it takes away. */
+  goes: { right: boolean; left: boolean };
+  /** Let go: how far it was, a part of its width, less than 0 to the left. */
+  onSlide: (far: number) => void;
+}) {
+  const { by, down, move, up } = useRowDrag({
+    ...goes,
+    onEnd: (dx, width) => onSlide(dx / width),
+  });
+  return <SwipeRow {...row} by={by} finger={{ down, move, up }} />;
 }

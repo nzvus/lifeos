@@ -364,20 +364,20 @@ export function ChoiceHold({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const flip = useHold(tap || byTap ? onHold : undefined);
-  const { holding, handlers } = useHold(byTap ? undefined : onOpen);
+  const held = useHold(byTap ? undefined : onOpen);
   if (tap) {
     const states = statesOf(choose);
     const next = states[(states.indexOf(choose.value) + 1) % states.length]!;
     return (
       <button
         type="button"
-        className={"k-misnum k-hold" + (flip.holding ? " holding" : "")}
+        className="k-misnum k-hold"
         aria-label={label + ": " + shown}
         aria-busy={busy}
         aria-invalid={!!error}
         {...(error ? { title: error } : {})}
         disabled={busy}
-        {...flip.handlers}
+        {...flip}
         onClick={async () => {
           setBusy(true);
           setError(await choose.save(next));
@@ -391,13 +391,9 @@ export function ChoiceHold({
   return (
     <button
       type="button"
-      className={
-        byTap
-          ? "k-misnum k-tap" + (flip.holding ? " holding" : "")
-          : "k-misnum k-hold" + (holding ? " holding" : "")
-      }
+      className={byTap ? "k-misnum k-tap" : "k-misnum k-hold"}
       aria-label={label + ": " + shown}
-      {...(byTap ? flip.handlers : handlers)}
+      {...(byTap ? flip : held)}
       // held: the keyboard's Enter is an edit too (detail 0), a finger's tap is not
       onClick={(e) => (byTap || e.detail === 0) && onOpen?.()}
     >

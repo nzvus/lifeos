@@ -5,12 +5,12 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **36** · screen components outside the kit: **118** · kit pieces: **133**
+- routes: **36** · screen components outside the kit: **118** · kit pieces: **134**
 - components that take input (a form, a field): **24**
 - components where a quantity, a time or a date is typed: **13**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **10**
 - components with an inline `style`: **0**
-- kit pieces no screen uses: **28** · components no route reaches: **1**
+- kit pieces no screen uses: **29** · components no route reaches: **1**
 
 ## 1. Where a quantity, a time or a date is typed
 One row per component. The target is one way to type each of them (VIS-86, PAT-13, PAT-61).
@@ -200,6 +200,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `DateNav` | 1 | app/(app)/oggi/day-page.tsx |
 | `DayHero` | 1 | app/(app)/kit/progress-sample.tsx |
 | `DayHours` | 1 | app/(app)/kit/day-card-sample.tsx |
+| `DragRow` | 1 | features/day/EntryRow.tsx |
 | `Drop` | 1 | features/day/DayPlanBar.tsx |
 | `EnergyBars` | 1 | app/(app)/kit/day-card-sample.tsx |
 | `EntryHeader` | 1 | features/gallery/Pieces.tsx |
@@ -227,7 +228,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `SortChips` | 1 | features/gallery/Pieces.tsx |
 | `Stats` | 1 | app/(app)/[area]/andamento/money-page.tsx |
 | `StepTiles` | 1 | app/(app)/kit/live-sample.tsx |
-| `SwipeRow` | 1 | features/day/EntryRow.tsx |
 | `Timer` | 1 | features/gallery/Pieces.tsx |
 | `Trend` | 1 | app/(app)/kit/progress-sample.tsx |
 | `Weather` | 1 | features/day/WeatherCard.tsx |
@@ -256,6 +256,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `StepEnds` | 0 | **no screen** (inside the kit only, or unused) |
 | `Stepper` | 0 | **no screen** (inside the kit only, or unused) |
 | `Swipe` | 0 | **no screen** (inside the kit only, or unused) |
+| `SwipeRow` | 0 | **no screen** (inside the kit only, or unused) |
 | `TimeField` | 0 | **no screen** (inside the kit only, or unused) |
 | `Toast` | 0 | **no screen** (inside the kit only, or unused) |
 | `ToastSlot` | 0 | **no screen** (inside the kit only, or unused) |
