@@ -4,7 +4,7 @@
  * verb through the door (PAT-24), its writes through the Writer.
  */
 import { and, eq, inArray, isNull } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { entries, entryValues } from "../db/schema";
 import type { IsoDate } from "../engines/time";

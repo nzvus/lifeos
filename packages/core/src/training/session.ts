@@ -5,8 +5,8 @@
  * `write.ts` (V-05, TR-07, Q-417 (a)) and writes through the Writer; the times it stamps are in
  * its input, so a command replays the same rows (ADR-0070).
  */
-import { and, count, eq, gt, inArray, isNotNull, isNull, not, sql } from "drizzle-orm";
-import { z } from "zod";
+import { and, count, eq, inArray, isNotNull, isNull, not, sql } from "drizzle-orm";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { catalogItems, entries, entryValues, trainingSets } from "../db/schema";
 import type { IsoDate } from "../engines/time";
@@ -15,6 +15,7 @@ import { isoDay } from "../kinds/recurrence";
 import { time } from "../entries/inputs";
 import { call, defineVerb } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
+import { anySet } from "./sets";
 import { liveEntry } from "./write";
 
 /** One number of an entry, made or replaced (`entry_values`' key: entry and field). */
@@ -206,19 +207,7 @@ async function endItHad(w: Writer, sessionId: string): Promise<Date | null> {
   const finished = s?.status === "done" || kept.some((v) => v.field === "durationMin");
   const had = text ? new Date(text) : finished ? (s?.endAt ?? null) : null;
   if (!had) return null;
-  const [after] = await w.db
-    .select({ id: trainingSets.id })
-    .from(trainingSets)
-    .innerJoin(entries, eq(entries.id, trainingSets.entryId))
-    .where(
-      and(
-        ownedBy(trainingSets, w.owner),
-        childrenOf(sessionId),
-        gt(trainingSets.endedAt, had),
-      ),
-    )
-    .limit(1);
-  return after ? null : had;
+  return (await anySet(w, sessionId, had)) ? null : had;
 }
 
 /**
