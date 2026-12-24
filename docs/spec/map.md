@@ -5,7 +5,7 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **35** · screen components outside the kit: **120** · kit pieces: **134**
+- routes: **35** · screen components outside the kit: **120** · kit pieces: **135**
 - components that take input (a form, a field): **24**
 - components where a quantity, a time or a date is typed: **13**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **10**
@@ -185,6 +185,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Preview` | 2 | app/(app)/kit/barcode-sample.tsx, features/library/boxes.tsx |
 | `RangeNav` | 2 | app/(app)/[area]/andamento/[tracker]/page.tsx, app/(app)/oggi/andamento/page.tsx |
 | `Repeat` | 2 | app/(app)/kit/repeat-sample.tsx, features/day/repeat.tsx |
+| `RepeatWait` | 2 | app/(app)/kit/repeat-sample.tsx, features/day/repeat.tsx |
 | `SmallFacts` | 2 | app/(app)/kit/day-card-sample.tsx, app/(app)/kit/packs-sample.tsx |
 | `ThingBox` | 2 | app/(app)/kit/rename-sample.tsx, features/band/BandBox.tsx |
 | `Unknown` | 2 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx |

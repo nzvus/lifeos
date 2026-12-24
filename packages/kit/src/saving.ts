@@ -22,18 +22,20 @@ const goesElsewhere = (e: unknown) =>
 
 /**
  * Runs a save; not stored, `no` gets why, in words: there the caller puts back what it drew
- * before the answer, and says it. True when it was stored.
+ * before the answer, and says it. True when it was stored. `lost`: what to say when no answer
+ * came, where one may be stored all the same.
  */
 export async function stored(
   save: () => unknown,
   no: (why: string) => void,
+  lost: string = WORDS.form.failed,
 ): Promise<boolean> {
   let why: string | null;
   try {
     why = whyNot(await save());
   } catch (e) {
     if (goesElsewhere(e)) throw e;
-    why = WORDS.form.failed;
+    why = lost;
   }
   if (why !== null) no(why);
   return why === null;

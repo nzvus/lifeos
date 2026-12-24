@@ -9,7 +9,7 @@ const fake = vi.hoisted(() => {
   return {
     react: {
       useState: (init: unknown) => {
-        const s = slot(init);
+        const s = slot(typeof init === "function" ? init() : init);
         return [s.v, (v: unknown) => void (s.v = typeof v === "function" ? v(s.v) : v)];
       },
       useRef: (v: unknown) => slot({ current: v }).v,
@@ -21,8 +21,13 @@ const fake = vi.hoisted(() => {
 });
 vi.mock("react", async (orig) => ({ ...(await orig<object>()), ...fake.react }));
 
+const said = vi.hoisted(() => [] as string[]);
+vi.mock("./Toast", () => ({
+  useToast: () => ({ say: (t: string) => void said.push(t), toast: null }),
+}));
+
 import { ClockPicker } from "./ClockPicker";
-import { Repeat, type RepeatAt } from "./Repeat";
+import { Repeat, type RepeatAt, type RepeatDraft } from "./Repeat";
 
 afterEach(() => fake.leave());
 
@@ -134,6 +139,49 @@ describe("VIS-86: a finger on the clock", () => {
     expect(c.at()).toBe("12:05");
   });
 
+  it("dragged past its right end it is the day's last step, never its start again", () => {
+    const c = clock();
+    drag(c, [
+      [120, 50],
+      [200, 50],
+      [240, 50],
+      [400, 50],
+    ]);
+    expect(c.at()).toBe("23:55");
+    c.send("onPointerMove", -30, 50);
+    expect(c.at()).toBe("00:00");
+  });
+
+  it("typed, no time: the field stays, refused, till it is right; left so, the old one and why", () => {
+    const c = clock();
+    const field = () => c.see().find((p) => p["inputMode"] === "numeric");
+    const type = () => {
+      c.send("onPointerDown", 120, 50, { target: { closest: () => ({}) } });
+      c.send("onPointerUp", 120, 50);
+    };
+    const key = (k: string, value: string) =>
+      call(field()!, "onKeyDown", { key: k, currentTarget: { value } });
+    type();
+    expect(field()!["aria-invalid"]).toBeUndefined();
+    key("Enter", "2575");
+    expect([field()!["aria-invalid"], c.at(), c.moves]).toEqual([true, "12:00", []]);
+    call(field()!, "onChange");
+    expect(field()!["aria-invalid"]).toBeUndefined();
+    key("Enter", "715");
+    expect([field(), c.at(), said]).toEqual([undefined, "07:15", []]);
+    type();
+    call(field()!, "onBlur", { currentTarget: { value: "99" } });
+    expect([field(), c.at(), said.splice(0)]).toEqual([
+      undefined,
+      "07:15",
+      ["Scrivi un’ora, come 8:30"],
+    ]);
+    type();
+    key("Enter", "x");
+    key("Escape", "x");
+    expect([field(), c.at(), said]).toEqual([undefined, "07:15", []]);
+  });
+
   it("where its place saves it draws no key", () => {
     expect(
       clock()
@@ -225,6 +273,20 @@ describe("PL-44: «Ripeti»'s block", () => {
     b.tap("Con le quantità di qui");
     b.save();
     expect(b.saved[0]![2]).toBe(true);
+  });
+
+  it("what is chosen and left is told to its place, and it opens on it", () => {
+    const told: RepeatDraft[] = [];
+    const b = block({ onDraft: (d) => told.push(d) });
+    b.tap("martedì");
+    b.tap("Sera");
+    const left = told.at(-1)!;
+    expect(left).toMatchObject({ days: [1, 3, 4, 5, 6, 7], at: { part: "evening" } });
+    fake.leave();
+    const again = block({ draft: () => left });
+    expect(again.key("martedì")!["aria-pressed"]).toBe(false);
+    again.save();
+    expect(again.saved).toEqual([[[1, 3, 4, 5, 6, 7], { part: "evening" }, false]]);
   });
 
   it("while a save is on its way its tick waits", () => {

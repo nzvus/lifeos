@@ -16,6 +16,14 @@ import { OWN_FINGER } from "./swipe-axis";
 import { WORDS } from "./words";
 
 const W = WORDS.repeat;
+/** What is chosen and not saved yet. */
+export type RepeatDraft = {
+  days: number[];
+  at: RepeatAt;
+  /** The hour a part of the day goes back to. */
+  hour: number;
+  amounts: boolean;
+};
 const PARTS = ["morning", "afternoon", "evening"] as const;
 /** A clock minute (0…1439) or a part of the day. */
 export type RepeatAt = { minute: number } | { part: (typeof PARTS)[number] };
@@ -39,6 +47,14 @@ const Lead = ({ of, days }: { of: GlyphOf; days?: readonly number[] }) => (
   </span>
 );
 
+/** The block while how it repeats is read: its two lines, as high as they will be. */
+export const RepeatWait = () => (
+  <div className="k-repeat" aria-busy="true" {...OWN_FINGER}>
+    <div className="k-skel" />
+    <div className="k-skel" />
+  </div>
+);
+
 export function Repeat({
   days: days0,
   at: at0,
@@ -46,6 +62,8 @@ export function Repeat({
   repeats,
   differs = false,
   saving = false,
+  draft,
+  onDraft,
   reveal = true,
   clock = false,
   onSave,
@@ -62,6 +80,9 @@ export function Repeat({
   differs?: boolean;
   /** A save is on its way: its tick waits. */
   saving?: boolean;
+  /** What was chosen and left unsaved, asked as it opens; `onDraft` is told each choice. */
+  draft?: () => RepeatDraft | undefined;
+  onDraft?: (draft: RepeatDraft) => void;
   /** Opened by a tap: brought into view. false where it is drawn open (the gallery). */
   reveal?: boolean;
   /** The clock open at first (the gallery). */
@@ -69,23 +90,32 @@ export function Repeat({
   onSave: (days: number[], at: RepeatAt, amounts: boolean) => void;
   onStop: () => void;
 }) {
-  const [days, setDays] = useState([...days0]);
-  const [at, setAt] = useState(at0);
-  const [hour, setHour] = useState("minute" in at0 ? at0.minute : hour0);
+  const [chosen, setChosen] = useState<RepeatDraft>(
+    () =>
+      draft?.() ?? {
+        ...{ days: [...days0], at: at0, amounts: false },
+        hour: "minute" in at0 ? at0.minute : hour0,
+      },
+  );
+  const { days, at, hour } = chosen;
+  const amounts = differs && chosen.amounts;
+  const choose = (part: Partial<RepeatDraft>) => {
+    const next = { ...chosen, ...part };
+    setChosen(next);
+    onDraft?.(next);
+  };
   const [clockOpen, setClockOpen] = useState(clock);
-  const [amounts, setAmounts] = useState(false);
   const self = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (reveal) self.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
   }, [reveal]);
 
   const timed = "minute" in at;
-  const toHour = (minute: number) => {
-    setHour(minute);
-    setAt({ minute });
-  };
+  const toHour = (minute: number) => choose({ hour: minute, at: { minute } });
   const flip = (n: number) =>
-    setDays(days.includes(n) ? days.filter((d) => d !== n) : [...days, n].sort());
+    choose({
+      days: days.includes(n) ? days.filter((d) => d !== n) : [...days, n].sort(),
+    });
   // one place, one key: untouched it stops, a change or a new one is saved
   const stops = repeats && !amounts && same([days, at], [days0, at0]);
   return (
@@ -118,7 +148,7 @@ export function Repeat({
             className="k-repeat-key"
             aria-pressed={amounts}
             aria-label={W.amounts}
-            onClick={() => setAmounts((x) => !x)}
+            onClick={() => choose({ amounts: !amounts })}
           >
             <Glyph of={{ icon: "scale-outline" }} size="s" decorative />
           </button>
@@ -145,7 +175,7 @@ export function Repeat({
               className="k-repeat-key"
               aria-pressed={on}
               aria-label={W.parts[part]}
-              onClick={() => (on ? toHour(hour) : setAt({ part }))}
+              onClick={() => (on ? toHour(hour) : choose({ at: { part } }))}
             >
               <PartSun part={part} />
             </button>

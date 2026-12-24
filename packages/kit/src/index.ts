@@ -202,7 +202,7 @@ export { EntryHeader, type EntryStatus } from "./EntryHeader";
 export { formFields, readForm, type FormFieldSpec, type FormValue } from "./form";
 export { ObjectForm } from "./ObjectForm";
 export { Recurrence } from "./Recurrence";
-export { Repeat, type RepeatAt } from "./Repeat";
+export { Repeat, RepeatWait, type RepeatAt, type RepeatDraft } from "./Repeat";
 export {
   RECURRENCE_KINDS,
   readRecurrence,

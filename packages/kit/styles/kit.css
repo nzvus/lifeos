@@ -8072,6 +8072,9 @@ body > .k-page {
   outline: 0;
   box-shadow: inset 0 0 0 2px var(--muted);
 }
+.k-clock-at[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 var(--ring) var(--tomato);
+}
 .k-clock-acts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
@@ -8102,9 +8105,15 @@ body > .k-page {
   flex-direction: column;
   gap: var(--sp-1);
 }
-/* in a box, its rows stand edge to edge as the box's own */
+/* in a box, its rows stand edge to edge as the box's own; the box's margin beside them is the
+   block's too, so a finger that lands there does not slide the entry away */
 .k-box.bands .k-zones > .k-repeat {
-  padding: 0;
+  margin-inline: calc(-1 * var(--gap));
+  padding: 0 var(--gap);
+}
+.k-repeat > .k-skel {
+  height: var(--touch-dense);
+  border-radius: var(--r-control);
 }
 /* the key that opened it stays lit */
 .k-box.bands .k-actrow > .k-btn.act.icon.refresh[aria-pressed="true"] {
