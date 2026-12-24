@@ -5,7 +5,7 @@
  * per-type `FoodBox` and `ExerciseBox` (undo: them, in git before §132).
  */
 import type { Doubt } from "@lifeos/core/food/plausible";
-import { mealNutrients } from "@/features/food/composer";
+import { boxNutrients } from "@/features/food/composer";
 import { packOwnValue } from "@lifeos/core/food/pack-label";
 import { OFF_EXTRAS, type OffExtra } from "@lifeos/core/food/off";
 import {
@@ -287,7 +287,7 @@ function halves(
 /** While the box reads (PAT-71, W-251): the numbers the list already holds, drawn at once; its
  *  micros, still read, wait in their own tile. */
 const early = (values: Readonly<Record<string, number>>): Shown => ({
-  data: { ...mealNutrients(values), kcal: { v: values["kcal"] ?? 0 } },
+  data: boxNutrients(values),
   partial: true,
 });
 

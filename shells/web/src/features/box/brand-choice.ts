@@ -17,15 +17,15 @@ import {
 import { pickKey } from "@lifeos/core/food/states";
 import { food } from "@/i18n/food";
 
-/** A brand's macros per 100, as its label says them: its chip's kcal and strip. */
+/** A brand's kcal and macros per 100, as its label says them: its chip's kcal and strip. */
 export type BrandValues = Readonly<
-  Partial<Record<"protein" | "carbs" | "fat" | "fibre", number>>
+  Partial<Record<"kcal" | "protein" | "carbs" | "fat" | "fibre", number>>
 >;
 
 /**
  * What a brand's chip says (W-214, Q-646 (a)), one builder for a food's brands and a line's: small
- * its kcal as its box counts them (`energyL1`, from its macros), its score and the strip of those
- * macros by their energy; touched, `more` too (its price).
+ * its kcal as its box says them (`energyL1`: its label's; from its macros only when it has none,
+ * W-246), its score and the strip of its macros by their energy; touched, `more` too (its price).
  */
 export function brandFace(
   values: BrandValues | undefined,
@@ -34,6 +34,7 @@ export function brandFace(
 ): VariantFace {
   const v = (k: keyof BrandValues) => values?.[k] ?? 0;
   const data: NutrientsData = {
+    ...(values?.kcal === undefined ? {} : { kcal: { v: values.kcal } }),
     macros: [
       { key: "protein", v: v("protein") },
       { key: "carbs", v: v("carbs") },
@@ -56,7 +57,7 @@ export type BrandChoices = {
   marche: readonly {
     id: string;
     name: string;
-    /** Its macros per 100: its kcal and its strip. */
+    /** Its kcal and macros per 100: its kcal and its strip. */
     values?: BrandValues;
     /** The score the line would have with it, by the line's preps (`pickKey`; «» none). */
     scores?: Readonly<Record<string, number>>;
