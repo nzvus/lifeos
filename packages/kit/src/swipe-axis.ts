@@ -14,6 +14,15 @@ export function lockAxis(mx: number, my: number): "h" | "v" | null {
   return null;
 }
 
+/**
+ * On a piece whose fingers are its own (the clock, «Ripeti»'s block), wherever it stands: a drag
+ * begun on it moves neither the row under it (which would delete it) nor the page (`PageSwipe`).
+ */
+export const OWN_FINGER = {
+  "data-own-swipe": "",
+  onPointerDown: (e: { stopPropagation: () => void }) => e.stopPropagation(),
+};
+
 /** Where a slide of `dx`, `dy` leads, once it is clearly sideways and long enough. */
 export function slideTo(dx: number, dy: number): "prev" | "next" | null {
   if (lockAxis(dx, dy) !== "h" || Math.abs(dx) < DRAG) return null;

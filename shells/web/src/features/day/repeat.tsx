@@ -1,20 +1,12 @@
 "use client";
 /**
  * «Ripeti» on an entry (PL-44; PAT-15, PAT-100, PAT-101): an icon key of its actions row that opens,
- * in place under the row, the pieces already used for days and an hour — every day at its own hour,
- * so a second tap is enough — or a part of the day in place of the hour. On one that repeats
- * already the same key shows how, changes it and stops it.
+ * in place under the row, the kit's `Repeat` — every day at its own hour, so a second tap is
+ * enough. On one that repeats already the same key shows how, changes it and stops it. It shuts
+ * once the server has it: a save that failed leaves what was chosen on the screen.
  */
 import { useState } from "react";
-import {
-  ClockPicker,
-  Choices,
-  OnRail,
-  WeekDays,
-  recurrenceText,
-  type PlanAction,
-} from "@lifeos/kit";
-import { DAY_PARTS, type DayPart } from "@lifeos/core/entries/day-part";
+import { recurrenceText, Repeat, type PlanAction } from "@lifeos/kit";
 import type { RepeatNow, RepeatWhen } from "@lifeos/core/plans/repeat";
 import { repeat as W } from "@/i18n/repeat";
 import type { RepeatRow } from "./repeat-row";
@@ -23,6 +15,8 @@ const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
 const text = (m: number) =>
   String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
 const minuteOf = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+/** Where one with no hour starts: 08:00. */
+const MORNING = 480;
 
 type Undoable = { undo: string | null };
 /** The day's server actions for it (`oggi/[[...day]]/repeat-actions.ts`). */
@@ -50,6 +44,7 @@ export function useRepeat(
   const [open, setOpen] = useState(false);
   // how it repeats now, read as the key opens; undefined until it is known
   const [now, setNow] = useState<RepeatNow | null | undefined>(undefined);
+  const [saving, setSaving] = useState(false);
   const { id, title } = entry;
   if (!p || !id || !entry.repeat) return [];
   const failed = () => p.say(W.failed, null);
@@ -64,14 +59,17 @@ export function useRepeat(
       });
   };
   const write = async <T extends Undoable>(
-    saving: Promise<T | null>,
+    answer: Promise<T | null>,
     said: (done: T) => string,
   ) => {
+    setSaving(true);
+    const done = await answer.catch(() => null);
+    setSaving(false);
+    if (!done) return failed();
     setOpen(false);
-    const done = await saving.catch(() => null);
-    if (done) p.say(said(done), done.undo);
-    else failed();
+    p.say(said(done), done.undo);
   };
+  const hour = entry.time ? minuteOf(entry.time) : MORNING;
   return [
     {
       key: "repeat",
@@ -83,16 +81,19 @@ export function useRepeat(
       ...(open && now !== undefined
         ? {
             opened: (
-              <RepeatPanel
-                now={now}
-                time={entry.time ?? null}
-                onSave={(when, amounts) =>
-                  void write(p.actions.save(id, when, amounts), (d) =>
-                    W[d.did](title, daysText(when.days), atText(when.at)),
+              <Repeat
+                days={now?.days ?? EVERY_DAY}
+                at={now?.at ?? { minute: hour }}
+                hour={hour}
+                repeats={!!now}
+                differs={!!now?.differs}
+                saving={saving}
+                onSave={(days, at, amounts) =>
+                  void write(p.actions.save(id, { days, at }, amounts), (d) =>
+                    W[d.did](title, daysText(days), atText(at)),
                   )
                 }
                 onStop={() => void write(p.actions.stop(id), () => W.stopped(title))}
-                onCancel={() => setOpen(false)}
               />
             ),
           }
@@ -104,54 +105,3 @@ export function useRepeat(
 const daysText = (days: number[]) => recurrenceText({ type: "weekdays", days });
 const atText = (at: RepeatWhen["at"]) =>
   "part" in at ? W.inPart[at.part] : W.at(text(at.minute));
-
-function RepeatPanel({
-  now,
-  time,
-  onSave,
-  onStop,
-  onCancel,
-}: {
-  now: RepeatNow | null;
-  /** The entry's own hour: where a new one starts. */
-  time: string | null;
-  onSave: (when: RepeatWhen, amounts: boolean) => void;
-  onStop: () => void;
-  onCancel: () => void;
-}) {
-  const [days, setDays] = useState(now?.days ?? EVERY_DAY);
-  const [part, setPart] = useState<DayPart | null>(
-    now?.at && "part" in now.at ? now.at.part : null,
-  );
-  const [amounts, setAmounts] = useState(false);
-  const start = now?.at && "minute" in now.at ? text(now.at.minute) : time;
-  return (
-    <OnRail as="spot">
-      <WeekDays name="repeat-day" label={W.days} days={days} onChange={setDays} />
-      <Choices
-        label={W.when}
-        options={[
-          { key: "", label: W.hour, on: part === null },
-          ...DAY_PARTS.map((x) => ({ key: x, label: W.parts[x], on: part === x })),
-        ]}
-        onPick={(k) => setPart(DAY_PARTS.find((x) => x === k) ?? null)}
-      />
-      {now?.differs && (
-        <Choices
-          options={[{ key: "amounts", label: W.amounts, on: amounts }]}
-          onPick={() => setAmounts((x) => !x)}
-        />
-      )}
-      <ClockPicker
-        value={start}
-        words={W.clock}
-        timeless={part !== null}
-        onSave={(t) =>
-          onSave({ days, at: part ? { part } : { minute: minuteOf(t) } }, amounts)
-        }
-        {...(now ? { onClear: onStop } : {})}
-        onCancel={onCancel}
-      />
-    </OnRail>
-  );
-}

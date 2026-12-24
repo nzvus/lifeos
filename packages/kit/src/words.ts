@@ -63,6 +63,16 @@ export const WORDS = {
     later: "15 minuti dopo",
     type: "Scrivi l'ora",
   },
+  /** «Ripeti» on an entry (PL-44): said by its icons, read by a screen reader. */
+  repeat: {
+    block: "Ripeti",
+    days: "In che giorni",
+    hour: (time: string) => "A un’ora, " + time,
+    parts: { morning: "Mattina", afternoon: "Pomeriggio", evening: "Sera" },
+    amounts: "Con le quantità di qui",
+    save: "Ripeti",
+    stop: "Si ripete: tocca per smettere",
+  },
   verbs: {
     startFrom: "Parti da…",
     merge: "Unisci",

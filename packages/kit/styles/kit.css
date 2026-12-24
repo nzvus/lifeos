@@ -8496,7 +8496,8 @@ body > .k-page {
   flex: 1;
   min-width: 0;
   margin: 0 6px;
-  touch-action: none;
+  /* up and down is the page's: a scroll begun here never moves the time */
+  touch-action: pan-y;
   -webkit-user-select: none;
   user-select: none;
   cursor: ew-resize;
@@ -8652,6 +8653,118 @@ body > .k-page {
 }
 .k-clock-save {
   color: var(--herb);
+}
+
+/* «Ripeti»'s open block (PL-44): two lines of the box's tiles, 36 high, touched at 44 (PRD-12);
+   what is chosen is a previsto, so hatched (VIS-22) */
+.k-repeat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  scroll-margin-bottom: calc(var(--nav-h, 65px) + 96px);
+}
+.k-repeat-line {
+  display: flex;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+.k-repeat-line > .k-mtile {
+  flex: none;
+  flex-direction: column;
+  gap: var(--ring);
+  width: var(--touch-dense);
+  color: var(--fam);
+}
+.k-repeat-week {
+  display: flex;
+  gap: 1px;
+}
+.k-repeat-week > i {
+  width: var(--rule-heavy);
+  height: var(--rule-heavy);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--fam) 60%, transparent);
+}
+.k-repeat-week > .on {
+  background: var(--ink);
+}
+/* the days slide; the touch strip above and below a day stays inside what slides */
+.k-repeat-line > .k-hrow {
+  flex: 1 1 0;
+  gap: var(--sp-1);
+  margin: calc(-1 * var(--sp-1)) 0;
+  padding: var(--sp-1) 0;
+  scroll-padding: 0;
+}
+.k-repeat .k-chip {
+  flex: 1 0 var(--touch);
+  justify-content: center;
+  height: var(--touch-dense);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  color: var(--muted);
+}
+.k-repeat .k-chip[aria-pressed="true"] {
+  background:
+    repeating-linear-gradient(
+      135deg,
+      transparent 0 var(--tile-r),
+      color-mix(in srgb, var(--fam) 30%, transparent) var(--tile-r) var(--sp-2)
+    ),
+    color-mix(in srgb, var(--fam) 30%, var(--paper));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fam) 45%, transparent);
+  color: var(--ink);
+}
+/* the hour as wide as the clock's own; its corner takes the chip's `::before` */
+.k-repeat .k-chip.k-editable {
+  flex: 0 0 52px;
+}
+.k-repeat .k-chip.k-editable::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--sp-1)) 0;
+}
+.k-repeat .k-chip:has(> .k-partsun) {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.k-repeat .k-chip:is(.k-repeat-tick, .k-hrow + *) {
+  flex: 0 0 var(--touch-dense);
+}
+.k-repeat .k-repeat-tick {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--herb) 55%, transparent);
+  color: var(--herb);
+}
+.k-repeat .k-repeat-tick[aria-pressed="true"] {
+  background: var(--herb);
+  color: var(--paper);
+}
+.k-repeat-tick:disabled {
+  opacity: 0.35;
+}
+/* a part of the day on its key, the band's sun (`DayPart`) */
+.k-partsun {
+  width: min(var(--sp-5), calc(100% - var(--sp-2)));
+}
+.k-partsun > .arc,
+.k-partsun > .hz {
+  fill: none;
+  stroke: currentColor;
+  opacity: 0.75;
+}
+.k-partsun > .arc {
+  stroke-dasharray: 2 2.5;
+}
+.k-partsun > .sun {
+  fill: var(--macro-carbs);
+}
+.k-partsun.evening > .sun {
+  fill: var(--warn);
+}
+[aria-pressed="true"] > .k-partsun.evening > .sun {
+  fill: var(--macro-carbs);
 }
 
 /* FD-08: a value that does not sit with the others — outlined in the warning colour, never refused;
