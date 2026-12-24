@@ -98,6 +98,7 @@ import {
 } from "@/features/day/compounds";
 import { isRunning, present } from "@/features/day/present";
 import { afterNight, rowToOpen } from "@/features/day/band-row";
+import { atItsPart, inTheirPart } from "@/features/day/repeat-row";
 import { dayAnchors } from "@/features/day/advised";
 import { readSessionViews } from "@/features/training/session-score";
 import { DayView } from "@/features/day/DayView";
@@ -498,10 +499,15 @@ export async function DayPage({
       ? // MOD-15: saved as «fatto» at a time or on a day after now.
         { text: "Salvato come previsto: è dopo adesso" }
       : null;
-  const [pickT, pickU] = afterNight(
-    day.timed.filter(notWater),
-    day.untimed.filter(notWater),
-    night,
+  const {
+    timed: pickT,
+    untimed: pickU,
+    minuteOf,
+  } = inTheirPart(
+    ...afterNight(day.timed.filter(notWater), day.untimed.filter(notWater), night),
+    { boundaryMin: clock.boundaryMin, roleBounds: known.roleBounds, now: nowMinute },
+    // the body's day has no hour: it stands at its night's (`afterNight`)
+    (i) => i.minute ?? night!.minute!,
   );
   const opens = rowToOpen(openType, [...pickT, ...pickU], items, night);
   const [rowsT = [], untimed = []] = await Promise.all(
@@ -511,8 +517,7 @@ export async function DayPage({
   );
   const timedRows = rowsT.map((r, k) => ({
     ...r,
-    // the body's day has no hour: it stands at its night's (`afterNight`)
-    minute: pickT[k]!.minute ?? night!.minute!,
+    minute: minuteOf(pickT[k]!),
   }));
   // Each meal its own box, a role's meals one after the other (his §205: «se ci sono altri pasti
   // sempre a cena questa cosa semplicemente si ripete»); no group box any more.
@@ -569,7 +574,9 @@ export async function DayPage({
         band: entryBand,
       }
     : null;
-  const planned = fromPlan.filter((r) => area === "oggi" || areaOfFam(r.fam) === area);
+  const planned = fromPlan
+    .filter((r) => area === "oggi" || areaOfFam(r.fam) === area)
+    .map(atItsPart({ boundaryMin: clock.boundaryMin, roleBounds: known.roleBounds }));
   const todayStep = (plans.get(date)?.cycles ?? []).find(
     (c) => !c.rest && !c.skipped,
   )?.label;

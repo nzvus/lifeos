@@ -52,23 +52,27 @@ import { WaterRow, type Water } from "./WaterRow";
 import { AddThings, type HeldAdd } from "@/features/add/AddThings";
 import { pendingRows, usePending } from "@/features/add/pending";
 import { tapPlanned, type PlanLog } from "./plan-tap";
+import type { RepeatActions } from "./repeat";
+import type { RepeatRow } from "./repeat-row";
+import { repeat as REPEAT } from "@/i18n/repeat";
 import type { Shelved } from "@lifeos/core/food/to-library";
 
-type Row = BoxEntry & {
-  id: string;
-  status: Status;
-  l0?: NutrientsData | null;
-  /** A session in progress (features/day/present `isRunning`). */
-  running?: boolean;
-  /** A planned's ritmo or blocco (`fromTag`): the first tile of its action row. */
-  origin?: { t: string; href: string } | null;
-  /** A session: «Inizia» instead of «Fatto». */
-  session?: boolean;
-  /** A meal or intake: its multiplier ("1" when none), set by −/+ when open. */
-  servings?: string | null;
-  /** Meals of one role together: the entries inside, and where to add one more. */
-  addHref?: string;
-};
+type Row = BoxEntry &
+  RepeatRow & {
+    id: string;
+    status: Status;
+    l0?: NutrientsData | null;
+    /** A session in progress (features/day/present `isRunning`). */
+    running?: boolean;
+    /** A planned's ritmo or blocco (`fromTag`): the first tile of its action row. */
+    origin?: { t: string; href: string } | null;
+    /** A session: «Inizia» instead of «Fatto». */
+    session?: boolean;
+    /** A meal or intake: its multiplier ("1" when none), set by −/+ when open. */
+    servings?: string | null;
+    /** Meals of one role together: the entries inside, and where to add one more. */
+    addHref?: string;
+  };
 
 /** A write saved: its «Annulla» token (PAT-21, Q-544 (a)); null when not saved. */
 type Saved = { undo: string | null } | null;
@@ -87,6 +91,7 @@ export type DayActions = PlanLog & {
   /** «Togli i previsti»: the ids that went to the trash, and the undo. */
   removePlanned: (ids: string[]) => Promise<{ gone: string[]; undo: string | null }>;
   /** «Nell'Elenco» on a food voce (W-56, Q-263 (a)): what it did or why not, and its undo. */
+  repeat?: RepeatActions;
   toLibrary?: (id: string) => Promise<(Shelved & { undo: string | null }) | null>;
   /** «tieni le 20:00»: the planned time back on an entry ticked done; its time and undo. */
   swapTime?: (id: string) => Promise<{ at: string; undo: string | null } | null>;
@@ -264,7 +269,7 @@ export function DayView({
           return;
         }
         say({
-          text: "«" + r.title + "» eliminato",
+          text: r.comesBack ? REPEAT.skipped(r.title) : "«" + r.title + "» eliminato",
           ...back(gone.undo, () => hide(r.id, false)),
         });
         return;
@@ -370,8 +375,10 @@ export function DayView({
     if (done.refused === "gone") return failed();
     say({ text: done.refused === "empty" ? w.empty : w[done.refused](done.name ?? "") });
   };
+  const told = (text: string, undo: string | null) => say({ text, ...back(undo) });
   const lineEdits = (r: Row & { minute?: number }) => ({
     ...(actions.toLibrary ? { onToLibrary: () => shelve(r) } : {}),
+    ...(actions.repeat ? { repeating: { actions: actions.repeat, say: told } } : {}),
     cibi: foods,
     onRefused: (why: string) => say({ text: why }),
     // its foods ranked for its own time, an untimed entry for now
@@ -402,7 +409,7 @@ export function DayView({
         }
       : {}),
     // one with no hour among the timed (the body's day, `afterNight`) takes none
-    ...(actions.setTime && (r.minute === undefined || r.time)
+    ...(actions.setTime && (r.minute === undefined || r.time || r.inPart)
       ? { onTime: (t: string | null) => retime(r, t) }
       : {}),
     ...(actions.band ? { onBand: (w: ClockFor) => actions.band!(r.id, w) } : {}),
