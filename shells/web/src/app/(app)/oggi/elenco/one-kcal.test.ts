@@ -1,4 +1,4 @@
-// W-246: a thing says one kcal wherever it is drawn — the label's, summed over its lines (FD-50),
+// W-246: a thing says one kcal wherever it is drawn — the label's (FD-07), summed over its lines (FD-50),
 // never what its macros make (FD-08 only marks that) — in the row, the sort, the box and the chip.
 import { describe, expect, it } from "vitest";
 import { energyL1 } from "@lifeos/kit";
@@ -101,7 +101,7 @@ describe("a pasto says one kcal everywhere (W-246)", () => {
     const { data } = dishBox({ ...meal(PARTS), ways } as RecipeChoice, by, refs);
     expect(data.kcal!.v).toBeCloseTo(mean["kcal"]!, 2);
   });
-  it("a kcal no line carries is never 0: the macros'", () => {
+  it("a kcal no line carries is never 0: the macros' (FD-06)", () => {
     const c = food("c", { protein: "10", carbs: "10" });
     const { data } = dishBox(
       meal([{ key: "c", quantity: "100" }]),
