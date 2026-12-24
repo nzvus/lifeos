@@ -59,7 +59,12 @@ export const makeBrandOfVerb = defineVerb({
       );
     if (foods.length !== 2) return false;
     const own = await w.db
-      .select({ field: catalogValues.field, num: catalogValues.num })
+      .select({
+        field: catalogValues.field,
+        num: catalogValues.num,
+        source: catalogValues.source,
+        confidence: catalogValues.confidence,
+      })
       .from(catalogValues)
       .where(
         and(
@@ -98,7 +103,7 @@ export const makeBrandOfVerb = defineVerb({
       );
       await w.add(
         catalogValues,
-        missing.map((v) => ({ itemId: p.id, field: v.field, num: v.num })),
+        missing.map((v) => ({ itemId: p.id, ...v })),
       );
     }
     await w.change(

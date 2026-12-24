@@ -169,6 +169,18 @@ describe("a food's formats and their price per kg (ADR-0055, ADR-0060)", () => {
     ]);
   });
 
+  it("the one door for any type refuses a word too (W-201)", async () => {
+    const brand = await item("product", "Finta ancora", food);
+    const make = (name: string) =>
+      act(db, a, "create", "format", null, { name, parentId: brand, values: {} });
+    expect(await make("confezione")).toMatchObject({ ok: false });
+    expect(await make("400 g")).toMatchObject({ ok: true });
+    const [pack] = (await readPacks(db, a)).get(brand)!;
+    const rename = (name: string) => act(db, a, "edit", "format", pack!.id, { name });
+    expect(await rename("grosso")).toMatchObject({ ok: false });
+    expect(await rename("450 g")).toMatchObject({ ok: true });
+  });
+
   it("a pack named with a word before stays whole: its price, its size, its undo (W-201)", async () => {
     const brand = await item("product", "Finta vecchia", food);
     const id = await item("format", "grosso", brand);
