@@ -75,7 +75,6 @@ export async function readTrash(
     })
     .from(entries)
     .where(inTrash(owner, now))
-    .orderBy(desc(entries.deletedAt))
-    .limit(200);
+    .orderBy(desc(entries.deletedAt));
   return rows.map((r) => ({ ...r, deletedAt: r.deletedAt! }));
 }
