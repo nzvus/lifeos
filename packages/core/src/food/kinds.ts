@@ -137,8 +137,20 @@ export function macroKinds(
       const sum = est.reduce((a, [, v]) => a + Math.max(0, v), 0);
       const add = (k: string, g: number) => (out[m][k] = (out[m][k] ?? 0) + g);
       if (sum <= 0) add("none", grams.toNumber());
-      else
-        for (const [k, v] of est) if (v > 0) add(k, grams.times(v).div(sum).toNumber());
+      else {
+        // a stima's kinds are grams he typed, in its own snapshot: what they leave stays unsplit (W-56)
+        const typed = est.some(([k]) => l.values[m + "_" + k] !== undefined);
+        const all = typed ? Math.max(sum, Number(per)) : sum;
+        for (const [k, v] of est) if (v > 0) add(k, grams.times(v).div(all).toNumber());
+        if (all > sum)
+          add(
+            "none",
+            grams
+              .times(all - sum)
+              .div(all)
+              .toNumber(),
+          );
+      }
     }
   return out;
 }

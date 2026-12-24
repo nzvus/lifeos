@@ -5,6 +5,7 @@ import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import * as estimate from "../entries/estimate";
+import { macroKinds, type KindLine } from "./kinds";
 import { logThing } from "../things/log";
 import { act, undo } from "../verbs";
 import { readFoodChoices, readFoodEstimates, readRecipeChoices } from "./catalog";
@@ -311,5 +312,21 @@ describe("a stima (W-56, W-55, FD-92)", () => {
     expect(lines[0]!.values).toEqual(old);
     expect(await microsIn(e)).toEqual({ na: 800 });
     expect(entryCost(lines).missing).toEqual(["Panino fuori"]);
+  });
+
+  it("14 a kind typed is its own grams, the rest unsplit; a cibo's kinds stay shares", () => {
+    const values = { carbs: "70", carbs_free: "5" };
+    const split = (l: KindLine) => macroKinds([l]).carbs;
+    expect(split({ quantity: "100", values, estimates: { carbs_free: "5" } })).toEqual({
+      free: 5,
+      none: 65,
+    });
+    expect(
+      split({
+        quantity: "100",
+        values: { carbs: "70" },
+        estimates: { carbs_free: "5" },
+      }),
+    ).toEqual({ free: 70 });
   });
 });
