@@ -66,13 +66,13 @@ const REFUSED = "lifeos.locale.refused";
 function hearSync(m: FromWorker) {
   if (!("state" in m)) return;
   // at «on» the server draws the page, so with no session there is none: only another's rows count
-  const oggi = localLevel() === "oggi";
+  const whole = localLevel() === "oggi";
   const { state } = m;
   const before = last.at(-1);
   if (state.at === "stopped") {
-    if (state.why === "not_owner" || (oggi && state.why === "signed_out"))
+    if (state.why === "not_owner" || (whole && state.why === "signed_out"))
       localStorage.setItem(OUT, "1");
-    else if (oggi) localStorage.setItem(REFUSED, "1");
+    else if (whole) localStorage.setItem(REFUSED, "1");
   }
   // «synced» is also the store's first word, before it asked the server: only after a send
   else if (state.at === "synced" && before && "state" in before)
