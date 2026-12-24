@@ -418,7 +418,9 @@ export async function revert(
     into?.push(...wrote);
     return { ok: true };
   } catch (e) {
-    if (e instanceof Changed) return { ok: false, refused: "changed" };
+    // a row put back finds its place taken since: changed too
+    if (e instanceof Changed || pgError(e)?.code === "23505")
+      return { ok: false, refused: "changed" };
     throw e;
   }
 }

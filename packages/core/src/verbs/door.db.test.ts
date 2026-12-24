@@ -466,6 +466,33 @@ describe("the write door (PAT-24, ADR-0070)", () => {
     expect(await tables(a)).toEqual(start);
   });
 
+  it("undo of a row taken away, its place taken since: refused «changed», nothing moves", async () => {
+    const [food] = await db
+      .insert(s.catalogItems)
+      .values({ userId: a.id, catalog: "food", name: "Orzo" })
+      .returning();
+    const kcal = { itemId: food!.id, field: "kcal" };
+    const at = eq(s.catalogValues.itemId, food!.id);
+    const put = defineVerb({
+      name: "test.put",
+      input: z.string(),
+      write: (w, num) => w.add(s.catalogValues, [{ ...kcal, num }]),
+    });
+    const away = defineVerb({
+      name: "test.away",
+      input: z.null(),
+      write: (w) => w.drop(s.catalogValues, at),
+    });
+    await run(db, a, put, "100");
+    const gone = await run(db, a, away, null);
+    if (!gone.ok) throw new Error("refused");
+    await run(db, a, put, "200");
+    const later = await tables(a);
+    expect(await revert(db, a, gone.changes)).toEqual({ ok: false, refused: "changed" });
+    expect(await tables(a)).toEqual(later);
+    await db.delete(s.catalogItems).where(eq(s.catalogItems.id, food!.id));
+  });
+
   it("put never sets a row of another owner (ADR-0057; the review of 17 Dec, finding 1)", async () => {
     const pref = defineVerb({
       name: "test.put",
