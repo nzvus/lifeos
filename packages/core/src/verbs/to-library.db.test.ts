@@ -41,7 +41,7 @@ type Case =
   | "intake"
   | "kin"
   | "kinMore"
-  | "heldStima"
+  | "heldMealEstimate"
   | "taken"
   | "noLines"
   | "trashed";
@@ -54,7 +54,7 @@ const WRITES: readonly Case[] = [
   "intake",
   "kin",
   "kinMore",
-  "heldStima",
+  "heldMealEstimate",
 ];
 /** A changed saved meal, asked and answered (Q-568 (a)): its voce's case, and what was tapped. */
 const ASKED: readonly (readonly [Case, "ask" | "new"])[] = [
@@ -97,8 +97,8 @@ async function seed(db: Db, o: Owner) {
     protein: "30",
   });
   // a pasto with a stima × 2 among its lines (W-56)
-  const withStima = await createRecipe(db, o, "Uova e panino", []);
-  await setRecipeParts(db, o, withStima, [
+  const withMealEstimate = await createRecipe(db, o, "Uova e panino", []);
+  await setRecipeParts(db, o, withMealEstimate, [
     { partItemId: egg, quantity: "60", unit: "g", defaults: {} },
     { partItemId: est, quantity: "2", unit: null, defaults: {} },
   ]);
@@ -154,12 +154,12 @@ async function seed(db: Db, o: Owner) {
       ],
       { itemId: parent },
     ),
-    heldStima: await entry(
+    heldMealEstimate: await entry(
       [
         line(egg, "Uova", "90"),
         line(null, "Panino fuori", "300", null, { kcal: "650", protein: "30" }),
       ],
-      { itemId: withStima, values: estimated },
+      { itemId: withMealEstimate, values: estimated },
     ),
     taken: await entry([line(egg, "Uova", "60")], {
       values: [{ field: "label", text: "Riso e uova" } as never],

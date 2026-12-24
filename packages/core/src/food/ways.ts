@@ -6,7 +6,7 @@
  */
 import { lifeOf } from "../catalog/disused";
 import { brandMean, useWeight } from "./brands";
-import { STIMA_GRAMS, stimaFood } from "./stima";
+import { MEAL_ESTIMATE_GRAMS, mealEstimateFood } from "./meal-estimate";
 import { hasFood, type FoodChoice, type RecipeChoice, type RecipeWay } from "./choices";
 
 /**
@@ -130,7 +130,7 @@ export function meanPortion(
   for (const w of ways) {
     const share = useWeight(w.weigh) / uses;
     if (w.estimate) {
-      add(w.key, stimaFood(w, w.estimate), STIMA_GRAMS * share);
+      add(w.key, mealEstimateFood(w, w.estimate), MEAL_ESTIMATE_GRAMS * share);
       continue;
     }
     for (const p of w.parts) {

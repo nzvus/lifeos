@@ -114,13 +114,13 @@ describe("core/verbs: one function per verb (PAT-24, MOD-20)", () => {
     const e = ok(
       await act(db, a, "edit", "route", r.id, {
         name: "Stazione nord",
-        values: { distanceKm: 1.5, mapsUrl: "https://maps.example/x" },
+        values: { distanceKm: 1.5, mapsUrl: "https://maps.app.goo.gl/x" },
       }),
     );
     expect((await item(r.id)).name).toBe("Stazione nord");
     expect(await values(r.id)).toMatchObject({
       distanceKm: 1.5,
-      mapsUrl: "https://maps.example/x",
+      mapsUrl: "https://maps.app.goo.gl/x",
     });
     ok(await undo(db, a, e.undo!));
     expect((await item(r.id)).name).toBe("Stazione");

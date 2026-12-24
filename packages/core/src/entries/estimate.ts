@@ -6,14 +6,14 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "../db/db";
 import { entryLines, entryLineValues, entryValues } from "../db/schema";
-import { stimaFits } from "../food/stima";
+import { mealEstimateFits } from "../food/meal-estimate";
 import { ownedBy, type Owner } from "../identity/owner";
 import { call, defineVerb } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
 import { lockedKind } from "./values";
 
 /** A meal's one line with no food, its row locked with the entry; null: not a live «stima». */
-async function stimaOf(w: Writer, id: string) {
+async function mealEstimateOf(w: Writer, id: string) {
   if ((await lockedKind(w.db, w.owner, id)) !== "meal") return null;
   const lines = await w.db
     .select({
@@ -30,7 +30,7 @@ async function stimaOf(w: Writer, id: string) {
 
 /**
  * One number of a meal «stima» typed in its box (FD-92, Q-277 (a)) — its label, a kind, a micro,
- * its price (`STIMA_FIELDS`, W-55, W-56): the entry's one line
+ * its price (`MEAL_ESTIMATE_FIELDS`, W-55, W-56): the entry's one line
  * with no food holds it per 100 of its amount. Answers what it held (null: unknown) for
  * «Annulla»; undefined when not an estimate or out of bounds.
  */
@@ -38,8 +38,8 @@ export const setEstimateNumVerb = defineVerb({
   name: "setEstimateNum",
   input: z.object({ id: z.string(), field: z.string(), value: z.number().nullable() }),
   write: async (w, { id, field, value }) => {
-    if (!stimaFits(field, value ?? 0)) return undefined;
-    const l = await stimaOf(w, id);
+    if (!mealEstimateFits(field, value ?? 0)) return undefined;
+    const l = await mealEstimateOf(w, id);
     if (!l) return undefined;
     const where = and(
       eq(entryLineValues.lineId, l.id),
@@ -88,7 +88,7 @@ export const setEstimateNameVerb = defineVerb({
   write: async (w, { id, name: typed }): Promise<string | undefined> => {
     const name = typed.trim().replace(/\s+/g, " ");
     if (!name || name.length > NAME_MAX) return undefined;
-    const l = await stimaOf(w, id);
+    const l = await mealEstimateOf(w, id);
     if (!l) return undefined;
     const label = and(eq(entryValues.entryId, id), eq(entryValues.field, "label"))!;
     await w.change(entryLines, eq(entryLines.id, l.id), { name });

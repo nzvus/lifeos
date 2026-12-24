@@ -220,18 +220,18 @@ describe("a stima (W-56, W-55, FD-92)", () => {
     expect(Number((await row(id, "kcal"))!.num)).toBe(600);
   });
 
-  const withStima = async (k = 2) => {
-    const stima = await saved();
+  const withMealEstimate = async (k = 2) => {
+    const mealEstimate = await saved();
     const meal = await createRecipe(db, a, "Riso e panino", []);
     await setRecipeFood(db, a, meal, rice, 100);
-    expect(await addParent(db, a, meal, stima)).toBe(true);
-    if (k !== 1) expect(await setParentK(db, a, meal, stima, k)).toBe(true);
-    return { stima, meal };
+    expect(await addParent(db, a, meal, mealEstimate)).toBe(true);
+    if (k !== 1) expect(await setParentK(db, a, meal, mealEstimate, k)).toBe(true);
+    return { mealEstimate, meal };
   };
 
   it("8 a line × k of another pasto: logged, its totals sum with the cibi's, unknown stays unknown (MOD-23, FD-06)", async () => {
-    const { meal, stima } = await withStima(1.5);
-    expect((await one(meal)).parents).toEqual([{ id: stima, k: 1.5 }]);
+    const { meal, mealEstimate } = await withMealEstimate(1.5);
+    expect((await one(meal)).parents).toEqual([{ id: mealEstimate, k: 1.5 }]);
     const e = await log(meal);
     const lines = await linesOf(e);
     expect(lines).toHaveLength(2);
@@ -247,7 +247,7 @@ describe("a stima (W-56, W-55, FD-92)", () => {
   });
 
   it("9 a pasto holding one, logged and put back: the same, and still held", async () => {
-    const { meal, stima } = await withStima(2);
+    const { meal, mealEstimate } = await withMealEstimate(2);
     const e = await log(meal);
     expect(await toLibrary(db, a, e)).toMatchObject({ ok: true, did: "same" });
     const [r] = await db
@@ -260,20 +260,20 @@ describe("a stima (W-56, W-55, FD-92)", () => {
       .where(eq(s.entryLines.id, r!.id));
     expect(await toLibrary(db, a, e)).toMatchObject({ ok: true, did: "updated" });
     const m = await one(meal);
-    expect(m.parents).toEqual([{ id: stima, k: 2 }]);
+    expect(m.parents).toEqual([{ id: mealEstimate, k: 2 }]);
     expect(m.parts.find((p) => p.key === rice)!.quantity).toBe("120.00");
   });
 
   it("10 held, it is not let go for nothing: archived it still counts, deleted is refused (MOD-23)", async () => {
-    const { meal, stima } = await withStima(1);
-    expect(await act(db, a, "delete", "recipe", stima, {})).toMatchObject({
+    const { meal, mealEstimate } = await withMealEstimate(1);
+    expect(await act(db, a, "delete", "recipe", mealEstimate, {})).toMatchObject({
       ok: false,
       refused: "in_use",
     });
-    expect((await act(db, a, "archive", "recipe", stima, {})).ok).toBe(true);
+    expect((await act(db, a, "archive", "recipe", mealEstimate, {})).ok).toBe(true);
     const e = await log(meal);
     expect(Number(lineTotals(await linesOf(e))["kcal"])).toBe(1250);
-    expect(await act(db, a, "delete", "recipe", stima, {})).toMatchObject({
+    expect(await act(db, a, "delete", "recipe", mealEstimate, {})).toMatchObject({
       ok: false,
     });
     // nothing is put inside a stima: it has no ingredienti

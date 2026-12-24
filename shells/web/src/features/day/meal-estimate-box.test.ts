@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Details } from "./details";
-import { stimaBox } from "./stima-box";
+import { mealEstimateBox } from "./meal-estimate-box";
 
 // W-56: «vorrei renderle più precise con la possibilità di poter modificare più cose»
 
@@ -10,7 +10,7 @@ const entry = (servings = 1, cents?: number, lines = 1) => ({
       label: "Panino",
       value: "stima",
       ...(cents === undefined ? {} : { cents }),
-      edit: { id: "l", servings, stima: true },
+      edit: { id: "l", servings, mealEstimate: true },
     })),
   } as unknown as Details,
   l0: {
@@ -29,7 +29,7 @@ const entry = (servings = 1, cents?: number, lines = 1) => ({
 const box = (e: ReturnType<typeof entry>) => {
   const said: unknown[][] = [];
   const save = (...a: unknown[]) => (said.push(a), Promise.resolve(null));
-  return { said, b: stimaBox(e, save, save)! };
+  return { said, b: mealEstimateBox(e, save, save)! };
 };
 
 describe("a stima typed in its box on the day (W-56)", () => {
@@ -65,6 +65,6 @@ describe("a stima typed in its box on the day (W-56)", () => {
     expect(said.map((x) => x[2])).toEqual([500, 500]);
   });
   it("a pasto of cibi and a stima is not one", () => {
-    expect(stimaBox(entry(1, 0, 2))).toBeUndefined();
+    expect(mealEstimateBox(entry(1, 0, 2))).toBeUndefined();
   });
 });

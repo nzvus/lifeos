@@ -1,5 +1,5 @@
 /**
- * core/food/stima.ts — what a stima carries (FD-92, W-56, W-55): a pasto with no ingredienti, its
+ * core/food/meal-estimate.ts — what a stima carries (FD-92, W-56, W-55): a pasto with no ingredienti, its
  * totals typed. Every field a cibo is typed with but its NOVA (a cibo's, not a dish's): the label's,
  * the kinds, the micros (sodium read from the salt), its price. All are the whole stima's, held as
  * the values per 100 of a line of 100 g, so every sum reads it as a cibo's line (FOOD-41); a field
@@ -23,14 +23,14 @@ export const ESTIMATE_FIELDS = [
 ] as const;
 export type EstimateField = (typeof ESTIMATE_FIELDS)[number];
 
-export const STIMA_FIELDS: readonly string[] = [
+export const MEAL_ESTIMATE_FIELDS: readonly string[] = [
   ...ESTIMATE_FIELDS,
   ...KIND_FIELDS,
   ...MICRO_FIELDS.filter((m) => m !== "na"),
   PRICE_FIELD,
 ];
-const KNOWN = new Set(STIMA_FIELDS);
-export const isStimaField = (f: string): boolean => KNOWN.has(f);
+const KNOWN = new Set(MEAL_ESTIMATE_FIELDS);
+export const isMealEstimateField = (f: string): boolean => KNOWN.has(f);
 
 /** The most one number of a stima may be: a slip of the finger is refused; no judgement (FD-08). */
 const MAX: Record<string, number> = {
@@ -42,19 +42,19 @@ const MAX: Record<string, number> = {
 };
 const MICROS = new Set(MICRO_FIELDS);
 /** A number a stima's field can hold. */
-export const stimaFits = (field: string, n: number): boolean =>
-  isStimaField(field) &&
+export const mealEstimateFits = (field: string, n: number): boolean =>
+  isMealEstimateField(field) &&
   n >= 0 &&
   n <= (MAX[field] ?? (MICROS.has(field) ? 100_000 : 1000));
 
 /** A whole stima, in the grams of its line. */
-export const STIMA_GRAMS = 100;
+export const MEAL_ESTIMATE_GRAMS = 100;
 
 /** The key of a saved stima where it stands among cibi: its row's in the lists. */
-export const stimaKey = (id: string): string => "recipe:" + id;
+export const mealEstimateKey = (id: string): string => "recipe:" + id;
 
 /** A saved stima as a cibo of 100 g: what a line × k of it is, wherever cibi are summed. */
-export function stimaFood(
+export function mealEstimateFood(
   s: { key: string; name: string },
   totals: Record<string, string>,
 ): FoodChoice {

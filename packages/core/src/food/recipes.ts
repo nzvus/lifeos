@@ -17,7 +17,7 @@ import { catalogItems, catalogParts, catalogValues } from "../db/schema";
 import type { CheckedLine } from "../entries";
 import { ownedBy, type Owner } from "../identity/owner";
 import { ESTIMATE_CONFIDENCE, ESTIMATE_FIELDS } from "./meal";
-import { STIMA_FIELDS, stimaKey } from "./stima";
+import { MEAL_ESTIMATE_FIELDS, mealEstimateKey } from "./meal-estimate";
 import { letGo, nameTooLong, type FamilyItem, type Part } from "../catalog/family";
 import { checkedLine } from "../entries/inputs";
 import { liveItem, liveTwin } from "../catalog/live";
@@ -131,7 +131,7 @@ export async function readRecipeFamily(db: Db, owner: Owner) {
       parentId: catalogItems.parentId,
       catalog: catalogItems.catalog,
       name: catalogItems.name,
-      stima: catalogValues.bool,
+      mealEstimate: catalogValues.bool,
     })
     .from(catalogItems)
     .leftJoin(
@@ -175,9 +175,10 @@ export async function readRecipeFamily(db: Db, owner: Owner) {
         unit: r.unit,
         defaults: (r.defaults ?? {}) as Record<string, unknown>,
       }));
-  const stime = new Set(items.flatMap((i) => (i.stima ? [i.id] : [])));
-  const partsOf = (id: string) => (family.has(id) && !stime.has(id) ? own(id) : null);
-  return { family, partsOf, stime };
+  const mealEstimates = new Set(items.flatMap((i) => (i.mealEstimate ? [i.id] : [])));
+  const partsOf = (id: string) =>
+    family.has(id) && !mealEstimates.has(id) ? own(id) : null;
+  return { family, partsOf, mealEstimates };
 }
 
 /** A meal's parts written again, its old ones gone, through the verb's Writer. */
@@ -223,11 +224,15 @@ export function setRecipeParts(
   return call(db, owner, setRecipePartsVerb, { id, parts });
 }
 
-/** A stima's typed totals, its price and micros too (`STIMA_FIELDS`). */
-export type StimaTotals = Readonly<Record<string, string>>;
+/** A stima's typed totals, its price and micros too (`MEAL_ESTIMATE_FIELDS`). */
+export type MealEstimateTotals = Readonly<Record<string, string>>;
 
 /** A stima's totals among `fields`, as rows, at the estimate's confidence (MOD-12). */
-const totalRows = (id: string, totals: StimaTotals, fields = STIMA_FIELDS) =>
+const totalRows = (
+  id: string,
+  totals: MealEstimateTotals,
+  fields = MEAL_ESTIMATE_FIELDS,
+) =>
   fields.flatMap((field) =>
     totals[field] === undefined
       ? []
@@ -239,7 +244,7 @@ const markRow = (id: string) => ({ itemId: id, field: ESTIMATE_MARK, bool: true 
 async function rewriteEstimate(
   w: Writer,
   id: string,
-  totals: StimaTotals,
+  totals: MealEstimateTotals,
   fields: readonly string[],
 ): Promise<void> {
   const was = new Map(
@@ -321,14 +326,14 @@ export const replaceRecipeVerb = defineVerb({
     await w.change(catalogItems, eq(catalogItems.id, id), { name });
     await w.drop(catalogParts, eq(catalogParts.itemId, id));
     if (checked.estimate) {
-      const fields = checked.whole ? STIMA_FIELDS : ESTIMATE_FIELDS;
+      const fields = checked.whole ? MEAL_ESTIMATE_FIELDS : ESTIMATE_FIELDS;
       await rewriteEstimate(w, id, checked.lines[0]!.per100, fields);
     } else {
       await w.drop(
         catalogValues,
         and(
           eq(catalogValues.itemId, id),
-          inArray(catalogValues.field, [ESTIMATE_MARK, ...STIMA_FIELDS]),
+          inArray(catalogValues.field, [ESTIMATE_MARK, ...MEAL_ESTIMATE_FIELDS]),
         )!,
       );
       await insertParts(w, id, asParts(checked.lines));
@@ -368,7 +373,7 @@ export function createEstimateRecipe(
   db: Db,
   owner: Owner,
   name: string,
-  totals: StimaTotals,
+  totals: MealEstimateTotals,
 ): Promise<string> {
   return call(db, owner, createEstimateRecipeVerb, { name, totals });
 }
@@ -438,7 +443,7 @@ export async function ownLines(
   const { family, partsOf } = await readRecipeFamily(db, owner);
   const stored = partsOf(id);
   // a stima held is a held pasto's line, its × k typed there (`setParentK`)
-  if (key === stimaKey(key.split(":")[1] ?? "")) return null;
+  if (key === mealEstimateKey(key.split(":")[1] ?? "")) return null;
   const [food, product] = key.split(":") as [string, string | undefined];
   if (!stored || family.has(food)) return null;
   const held = stored.map((p) => p.partItemId).filter((x) => family.has(x));

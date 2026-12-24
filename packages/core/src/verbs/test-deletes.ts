@@ -162,7 +162,7 @@ export const DELETES: Record<string, readonly string[]> = {
   "toLibrary changed": ["catalog_parts again"],
   "toLibrary kin": ["catalog_parts", "catalog_parts again"],
   "toLibrary kinMore": ["catalog_parts again"],
-  "toLibrary heldStima": ["catalog_parts again"],
+  "toLibrary heldMealEstimate": ["catalog_parts again"],
   "toLibrary savedEstimate": ["catalog_values:*"],
 };
 

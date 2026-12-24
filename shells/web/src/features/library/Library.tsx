@@ -304,7 +304,7 @@ function List({
     return price ? { price } : {};
   };
   // a stima's box is typed as a food's (W-56): every measure, limit, kind and micro, its price
-  const stimaBox = (r: LibraryRow, meal: MealInBox) => {
+  const mealEstimateBox = (r: LibraryRow, meal: MealInBox) => {
     const set = verbs.editEstimate;
     const cents = r.values["cents"];
     const v = cents === undefined ? "—" : F.num(cents / 100, "€");
@@ -356,7 +356,7 @@ function List({
         // No foods as a sentence under its name: the bar shows them (his §157, VIS-106).
         entry={row(tab, r, value(r), false)}
         data={meal.data}
-        {...(meal.estimate ? stimaBox(r, meal) : priceOf(meal))}
+        {...(meal.estimate ? mealEstimateBox(r, meal) : priceOf(meal))}
         {...ways}
         // «Registra» an icon beside «?» and the trash; «Cambia i cibi» and «Parti da» gone:
         // its foods change in place (his §167).

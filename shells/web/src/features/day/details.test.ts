@@ -293,8 +293,8 @@ describe("a pasto «stima» typed in its box (FD-92, Q-277 (a))", () => {
     });
     const [s0, n0] = details(mixed).lines;
     expect(plain(s0!.value)).toBe("stima · 450 kcal");
-    expect(s0!.edit?.stima).toBe(true);
-    expect(n0!.edit?.stima).toBeUndefined();
+    expect(s0!.edit?.mealEstimate).toBe(true);
+    expect(n0!.edit?.mealEstimate).toBeUndefined();
     expect(estimateWaits(mixed)).toBe(false);
   });
   it("a pasto of cibi is no stima", () => {

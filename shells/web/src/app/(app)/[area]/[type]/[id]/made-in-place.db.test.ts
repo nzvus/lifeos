@@ -53,7 +53,7 @@ describe("«+ Nuova assunzione»", () => {
       {
         name: "Caffè moka",
         unit: "g",
-        per100: { kcal: "0" },
+        per100: { kcal: "0.0000" },
         intake: { dose: "7.2", doseName: null, chosen: true },
       },
     ]);
@@ -77,7 +77,7 @@ describe("«+ Nuova assunzione»", () => {
     ] as const)
       expect(await estimateSet(id, field, value), field).toHaveProperty("before");
     expect(await intakes()).toMatchObject([
-      { per100: { kcal: "2" }, intake: { dose: "8", doseName: "capsula" } },
+      { per100: { kcal: "2.0000" }, intake: { dose: "8", doseName: "capsula" } },
     ]);
     // what the open box reads
     expect((await foodView(id))!.food.intake).toEqual({

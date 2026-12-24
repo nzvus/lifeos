@@ -32,7 +32,7 @@ import { goneBrandLines, storedBrand } from "../catalog/offered";
 import { linkEntryItemVerb } from "../entries/write";
 import { defineVerb, run, within } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
-import { stimaLine } from "./meal";
+import { mealEstimateLine } from "./meal";
 import {
   createEstimateRecipeVerb,
   createRecipeVerb,
@@ -42,7 +42,11 @@ import {
   replaceRecipeVerb,
   setRecipePartsVerb,
 } from "./recipes";
-import { isStimaField, STIMA_FIELDS, STIMA_GRAMS } from "./stima";
+import {
+  isMealEstimateField,
+  MEAL_ESTIMATE_FIELDS,
+  MEAL_ESTIMATE_GRAMS,
+} from "./meal-estimate";
 import { createWayVerb } from "./way-verbs";
 
 export type Shelved =
@@ -178,9 +182,15 @@ function heldLines(
     if (l.itemId !== null) return [l];
     const same = left.findIndex((h) => h.name.toLowerCase() === l.name.toLowerCase());
     const i = same < 0 && bare === 1 && held.length === 1 ? 0 : same;
-    const [stima] = i < 0 ? [] : left.splice(i, 1);
-    return stima
-      ? [{ ...l, itemId: stima.id, quantity: round(Number(l.quantity) / STIMA_GRAMS) }]
+    const [mealEstimate] = i < 0 ? [] : left.splice(i, 1);
+    return mealEstimate
+      ? [
+          {
+            ...l,
+            itemId: mealEstimate.id,
+            quantity: round(Number(l.quantity) / MEAL_ESTIMATE_GRAMS),
+          },
+        ]
       : [];
   });
 }
@@ -211,14 +221,14 @@ function* wayNames(
   dish: string,
   lines: readonly Line[],
   was: readonly Part[],
-  stime: { has: (id: string) => boolean },
+  mealEstimates: { has: (id: string) => boolean },
 ) {
   const had = (l: Line) => was.filter((p) => p.partItemId === l.itemId);
   const added = lines.filter((l) => had(l).length === 0).map((l) => l.name.trim());
   const moved = lines
     .filter((l) => !had(l).some((p) => Number(p.quantity) === Number(l.quantity)))
     .map((l) =>
-      stime.has(l.itemId!)
+      mealEstimates.has(l.itemId!)
         ? `${l.name.trim()} × ${amount(l.quantity)}`
         : `${l.name.trim()} ${amount(l.quantity)} ${l.unit}`,
     );
@@ -271,7 +281,7 @@ async function readEntryRows(w: Writer, id: string) {
     : [];
   const totals: Record<string, string> = {};
   for (const v of per100)
-    if (isStimaField(v.field))
+    if (isMealEstimateField(v.field))
       totals[v.field] = round((Number(v.num) * Number(one!.quantity)) / 100);
   return {
     itemId: e.itemId,
@@ -290,12 +300,14 @@ async function savedTotals(w: Writer, id: string) {
       and(
         ownedBy(catalogValues, w.owner),
         eq(catalogValues.itemId, id),
-        inArray(catalogValues.field, [ESTIMATE_MARK, ...STIMA_FIELDS]),
+        inArray(catalogValues.field, [ESTIMATE_MARK, ...MEAL_ESTIMATE_FIELDS]),
       ),
     );
   if (!rows.some((r) => r.field === ESTIMATE_MARK)) return null;
   return Object.fromEntries(
-    rows.flatMap((r) => (isStimaField(r.field) ? [[r.field, round(Number(r.num))]] : [])),
+    rows.flatMap((r) =>
+      isMealEstimateField(r.field) ? [[r.field, round(Number(r.num))]] : [],
+    ),
   );
 }
 
@@ -310,14 +322,14 @@ export const toLibraryVerb = defineVerb({
   write: async (w, { id, as }, given): Promise<Shelved> => {
     const entry = await readEntryRows(w, id);
     if (!entry) return { ok: false, refused: "gone" };
-    const { family, partsOf, stime } = await readRecipeFamily(w.db, w.owner);
+    const { family, partsOf, mealEstimates } = await readRecipeFamily(w.db, w.owner);
     const saved = entry.itemId && family.has(entry.itemId) ? entry.itemId : null;
     const savedEst = saved ? await savedTotals(w, saved) : null;
     const held = saved && !savedEst ? expandParts(saved, partsOf) : [];
     const foods = heldLines(
       entry.lines,
       held.flatMap((p) =>
-        stime.has(p.partItemId)
+        mealEstimates.has(p.partItemId)
           ? [{ id: p.partItemId, name: family.get(p.partItemId)!.name ?? "" }]
           : [],
       ),
@@ -338,7 +350,11 @@ export const toLibraryVerb = defineVerb({
         await within(w, replaceRecipeVerb, {
           id: saved,
           name,
-          checked: { lines: [stimaLine(name, estimate)], estimate: true, whole: true },
+          checked: {
+            lines: [mealEstimateLine(name, estimate)],
+            estimate: true,
+            whole: true,
+          },
         });
         return { ...done, did: "updated" };
       }
@@ -374,7 +390,7 @@ export const toLibraryVerb = defineVerb({
         return { ...done, did: "updated" };
       }
       if (!dish) return { ok: false, refused: "gone" };
-      for (const called of wayNames(dish.name, foods, held, stime)) {
+      for (const called of wayNames(dish.name, foods, held, mealEstimates)) {
         const way = { dishId: dish.id, name: called, fromId: saved };
         const made = await within(w, createWayVerb, way, given);
         if (made === "gone") return { ok: false, refused: "gone" };

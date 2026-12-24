@@ -6,7 +6,12 @@
  * checked as any entry's (core/entries `checkEntry`).
  */
 import type { CheckedLine } from "../entries";
-import { ESTIMATE_FIELDS, STIMA_GRAMS, stimaFits, type EstimateField } from "./stima";
+import {
+  ESTIMATE_FIELDS,
+  MEAL_ESTIMATE_GRAMS,
+  mealEstimateFits,
+  type EstimateField,
+} from "./meal-estimate";
 export { ESTIMATE_FIELDS, type EstimateField };
 import { weighed, type FoodChoice, type RecipeChoice } from "./choices";
 import { lineTotals } from "./totals";
@@ -60,17 +65,18 @@ export function recipeLines(
   r: Pick<RecipeChoice, "parts">,
   choices: ReadonlyMap<string, FoodChoice>,
 ): { lines: CheckedLine[]; stati: (readonly string[] | undefined)[] } | null {
-  const foods = r.parts.filter((p) => !p.stima);
+  const weighed = r.parts.filter((p) => !p.mealEstimate);
   const checked = checkMealLines(
-    foods.map((p) => ({ key: p.key, quantity: p.quantity })),
+    weighed.map((p) => ({ key: p.key, quantity: p.quantity })),
     choices,
   );
-  if (!checked.ok && (foods.length > 0 || r.parts.length === 0)) return null;
-  const cibi = checked.ok ? [...checked.lines] : [];
+  if (!checked.ok && (weighed.length > 0 || r.parts.length === 0)) return null;
+  const foods = checked.ok ? [...checked.lines] : [];
   return {
     lines: r.parts.map((p) => {
-      if (p.stima) return stimaLine(p.stima.name, p.stima.per100, p.quantity);
-      const l = cibi.shift()!;
+      if (p.mealEstimate)
+        return mealEstimateLine(p.mealEstimate.name, p.mealEstimate.per100, p.quantity);
+      const l = foods.shift()!;
       return p.format ? { ...l, formatId: p.format } : l;
     }),
     stati: r.parts.map((p) => p.stati),
@@ -78,10 +84,10 @@ export function recipeLines(
 }
 
 /** A stima as a voce's line: no food, its totals the values per 100 of its 100 g (FOOD-41). */
-export const stimaLine = (
+export const mealEstimateLine = (
   name: string,
   per100: Record<string, string>,
-  quantity = String(STIMA_GRAMS),
+  quantity = String(MEAL_ESTIMATE_GRAMS),
 ): CheckedLine => ({ itemId: null, productId: null, name, quantity, unit: "g", per100 });
 
 export type EstimateError = "required" | "number" | "too_much";
@@ -109,13 +115,13 @@ export function checkEstimate(
       continue;
     }
     if (!/^\d+(\.\d{1,2})?$/.test(raw)) at[f] = "number";
-    else if (!stimaFits(f, Number(raw))) at[f] = "too_much";
+    else if (!mealEstimateFits(f, Number(raw))) at[f] = "too_much";
     else per100[f] = raw;
   }
   if (Object.keys(at).length > 0) return { ok: false, at };
   return {
     ok: true,
-    line: stimaLine(name.trim() || "Stima", per100),
+    line: mealEstimateLine(name.trim() || "Stima", per100),
   };
 }
 

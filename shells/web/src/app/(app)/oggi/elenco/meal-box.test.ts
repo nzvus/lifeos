@@ -138,7 +138,7 @@ describe("a stima's box is a cibo's, the numbers the whole stima's (W-56)", () =
     sources: new Map([["s", { vitC: "typed" }]]),
   } as never;
   const totals = { kcal: "600", protein: "20", vitC: "40", salt: "1" };
-  const stima: RecipeChoice = {
+  const mealEstimate: RecipeChoice = {
     key: "recipe:s",
     recipeId: "s",
     name: "Panino",
@@ -149,7 +149,7 @@ describe("a stima's box is a cibo's, the numbers the whole stima's (W-56)", () =
   const item = (d: ReturnType<typeof mealBox>["data"], k: string) =>
     d.micros!.groups.flatMap((g) => g.items).find((i) => i.key === k);
   it("what is typed is said with where it is from; the rest is unknown, never 0 (FD-06)", () => {
-    const { data } = mealBox(stima, new Map(), refs);
+    const { data } = mealBox(mealEstimate, new Map(), refs);
     expect(data.kcal).toEqual({ v: 600 });
     expect(data.macros.map((m) => [m.key, m.v, !!m.unknown])).toEqual([
       ["protein", 20, false],
@@ -182,17 +182,17 @@ describe("a stima's box is a cibo's, the numbers the whole stima's (W-56)", () =
       per100: totals,
       estimates: { vitC: "40" },
     };
-    const pasto: RecipeChoice = {
-      ...stima,
+    const dish: RecipeChoice = {
+      ...mealEstimate,
       key: "recipe:p",
       recipeId: "p",
       parts: [
         { key: "r", quantity: "100" },
-        { key: "recipe:s", quantity: "200", stima: held },
+        { key: "recipe:s", quantity: "200", mealEstimate: held },
       ],
     };
-    delete pasto.estimate;
-    const { data } = mealBox(pasto, new Map([["r", rice]]), {
+    delete dish.estimate;
+    const { data } = mealBox(dish, new Map([["r", rice]]), {
       ...(refs as object),
       estimates: new Map([["r", { fe: "2" }]]),
     } as never);

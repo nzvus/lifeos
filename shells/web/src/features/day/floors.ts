@@ -7,7 +7,7 @@ import { typedEstimate } from "@lifeos/core/food/meal";
 import type { NutrientsData } from "@lifeos/kit";
 
 /** Whether a voce is a stima, its one line typed (FD-92). */
-export const isStima = (i: DayItem) => typedEstimate(i.values, i.lines) !== null;
+export const isMealEstimate = (i: DayItem) => typedEstimate(i.values, i.lines) !== null;
 
 /**
  * The day's micros with a stima among its pasti: each one it does not say is a floor, «≥», not

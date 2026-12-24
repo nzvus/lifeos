@@ -79,7 +79,13 @@ export const objects = {
     },
     cycle: { advance: "Avanza", onSkip: "Se salti", start: "Dal giorno" },
     recipe: { way: "Nome della prima ricetta" },
-    food: { ...LABEL, dose: "Di solito (tuo)", group: "Gruppo", start: "Comprato" },
+    food: {
+      ...LABEL,
+      dose: "Di solito (tuo)",
+      doseName: "Nome della dose",
+      group: "Gruppo",
+      start: "Comprato",
+    },
     product: LABEL,
     format: LABEL,
     route: {

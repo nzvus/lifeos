@@ -1,5 +1,5 @@
 /**
- * features/day/stima-box.ts — a stima's box on the day (FD-92, W-56): what a hold types there — its
+ * features/day/meal-estimate-box.ts — a stima's box on the day (FD-92, W-56): what a hold types there — its
  * name on the title, every measure, limit, kind and micro, its price — each its one line's. Pure.
  */
 import { F, type NutrientsData } from "@lifeos/kit";
@@ -24,14 +24,14 @@ const ESTIMATE_WORDS: Record<string, string> = {
 type Save<T> = (field: string, label: string, value: T) => Promise<string | null>;
 
 /** Undefined where the voce is not one line with no food; the numbers only once the day saves them. */
-export function stimaBox(
+export function mealEstimateBox(
   entry: { details?: Details | null; l0?: NutrientsData | null },
   onField?: Save<number>,
   onChoice?: Save<string | boolean | null>,
 ) {
   const lines = entry.details?.lines ?? [];
   const [line] = lines;
-  if (lines.length !== 1 || !line?.edit?.stima) return undefined;
+  if (lines.length !== 1 || !line?.edit?.mealEstimate) return undefined;
   // what the box shows is for its porzioni, what the line holds for one
   const type = (field: string, label: string, n: number) =>
     onField!("stima:" + field, label, n / (line.edit?.servings || 1));

@@ -13,7 +13,7 @@ import { WAY_FIELD } from "../kinds/object-types";
 import { levelOf } from "../kinds/traits";
 import { recipeChoices, USE_DAYS, type FoodChoice, type RecipeChoice } from "./choices";
 import { ESTIMATE_MARK, mealCatalogs } from "./recipes";
-import { STIMA_FIELDS } from "./stima";
+import { MEAL_ESTIMATE_FIELDS } from "./meal-estimate";
 import { withWays } from "./ways";
 
 /**
@@ -86,7 +86,11 @@ export async function readRecipeChoices(
         and(
           ownedBy(catalogValues, owner),
           inArray(catalogValues.itemId, ids),
-          inArray(catalogValues.field, [ESTIMATE_MARK, WAY_FIELD, ...STIMA_FIELDS]),
+          inArray(catalogValues.field, [
+            ESTIMATE_MARK,
+            WAY_FIELD,
+            ...MEAL_ESTIMATE_FIELDS,
+          ]),
         ),
       ),
   ]);

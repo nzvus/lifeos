@@ -3,7 +3,7 @@
  * Q-630 (a)): the meals it holds, each a line × k, then its own foods. Pure.
  */
 import type { RecipeChoice } from "@lifeos/core/food/choices";
-import { STIMA_GRAMS, stimaKey } from "@lifeos/core/food/stima";
+import { MEAL_ESTIMATE_GRAMS, mealEstimateKey } from "@lifeos/core/food/meal-estimate";
 
 export type IngredientLine = {
   key: string;
@@ -39,7 +39,7 @@ export function heldAndOwn(
     if (!meal) return [];
     // a stima brings itself: one line of its totals (W-56)
     const brings: RecipeChoice["parts"] = meal.estimate
-      ? [{ key: stimaKey(id), quantity: String(STIMA_GRAMS) }]
+      ? [{ key: mealEstimateKey(id), quantity: String(MEAL_ESTIMATE_GRAMS) }]
       : meal.parts;
     const foods = brings.map((p) => ({
       key: p.key,

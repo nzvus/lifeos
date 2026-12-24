@@ -174,9 +174,9 @@ export async function readLibrary(
         )
       : null;
   // each saved stima's origins, as a food's (W-56): read only when he has one
-  const stime = meals.flatMap((r) => (r.estimate ? [r.recipeId] : []));
-  if (refs && openMeals && stime.length > 0)
-    for (const [id, from] of await readEstimateSources(db, owner, stime, []))
+  const mealEstimates = meals.flatMap((r) => (r.estimate ? [r.recipeId] : []));
+  if (refs && openMeals && mealEstimates.length > 0)
+    for (const [id, from] of await readEstimateSources(db, owner, mealEstimates, []))
       refs.sources.set(id, from);
   const by = new Map(foods.map((f) => [f.key, f]));
   // each pack's «Valore per euro», 0–100, from its own price (his Q-55 (a))
@@ -676,7 +676,7 @@ function ingredientsOf(
     stati?: string[];
     gone?: string;
   }): MealFood[] => {
-    const f = by.get(x.key) ?? recipe.parts.find((p) => p.key === x.key)?.stima;
+    const f = by.get(x.key) ?? recipe.parts.find((p) => p.key === x.key)?.mealEstimate;
     const pack = x.format ? packById.get(x.format) : undefined;
     const score = f && scoreFor?.(x);
     // its pack's own price when it names one, else FD-81's (W-40 zone 5)

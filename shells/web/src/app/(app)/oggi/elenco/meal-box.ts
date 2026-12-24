@@ -25,7 +25,7 @@ import {
   mealTotals,
 } from "@/features/food/composer";
 import { lineEstimates } from "@lifeos/core/food/kinds";
-import { STIMA_GRAMS, stimaFood } from "@lifeos/core/food/stima";
+import { MEAL_ESTIMATE_GRAMS, mealEstimateFood } from "@lifeos/core/food/meal-estimate";
 import { meanPortion, waysMean } from "@lifeos/core/food/ways";
 import { linesScore, linesUnscored } from "@/features/food/lines-score";
 import { MOMENT_USES, type Moment } from "@lifeos/core/food/moment";
@@ -126,7 +126,7 @@ export function mealBox(
     return f ? [{ line: l, food: f }] : [];
   });
   const data = recipe.estimate
-    ? stimaData(recipe, recipe.estimate, refs)
+    ? mealEstimateData(recipe, recipe.estimate, refs)
     : linesData(lines, by, refs);
   const judged = used.map((u) => {
     // a line naming its pack is priced by it, for «valore» as for the cost (Q-53, Q-55)
@@ -238,15 +238,15 @@ export function estimatesOf(
  * A saved stima's box: a cibo's (rings, limits, every micro, each one's origin; W-56), the numbers
  * the whole stima's; one not typed is «—», to be typed (FD-06).
  */
-function stimaData(
-  stima: Pick<RecipeChoice, "key" | "name" | "recipeId">,
+function mealEstimateData(
+  mealEstimate: Pick<RecipeChoice, "key" | "name" | "recipeId">,
   totals: Record<string, string>,
   refs: MealRefs,
 ): NutrientsData {
-  const from = Object.entries(refs.sources?.get(stima.recipeId) ?? {});
+  const from = Object.entries(refs.sources?.get(mealEstimate.recipeId) ?? {});
   const data = linesData(
-    [{ key: stima.key, quantity: String(STIMA_GRAMS) }],
-    new Map([[stima.key, stimaFood(stima, totals)]]),
+    [{ key: mealEstimate.key, quantity: String(MEAL_ESTIMATE_GRAMS) }],
+    new Map([[mealEstimate.key, mealEstimateFood(mealEstimate, totals)]]),
     refs,
     Object.fromEntries(from.map(([f, s]) => [f, originWord(s)])),
     true,
@@ -289,7 +289,7 @@ export function linesData(
   if (none) base.macros = base.macros.map((m) => ({ ...m, unknown: true }));
   // a stima held says less than a cibo: a sum it has no number for is a floor, «≥» (FD-06, W-56)
   const floor = (f: string) =>
-    used.some((u) => u.line.stima && u.food.per100[f] === undefined)
+    used.some((u) => u.line.mealEstimate && u.food.per100[f] === undefined)
       ? { atLeast: true }
       : {};
   base.macros = base.macros.map((m) => ({

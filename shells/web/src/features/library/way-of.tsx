@@ -8,7 +8,7 @@
  */
 import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { AddTile, WORDS, type PlanAction } from "@lifeos/kit";
+import { PickInPlace, type PlanAction } from "@lifeos/kit";
 import { refusal, type VerbServer } from "@/features/objects/use-object-verbs";
 import { food } from "@/i18n/food";
 
@@ -45,22 +45,15 @@ export function useWayOf(
         ...(open === meal.id
           ? {
               opened: (
-                <div className="k-mergein">
-                  <AddTile
-                    results={others
-                      .filter((d) => !d.archived)
-                      .map((d) => ({ ...d, type: "recipe" }))}
-                    onPick={(d) => void pick(d)}
-                    onClose={() => setOpen(null)}
-                    words={{
-                      add: w.key,
-                      search: w.find,
-                      name: w.find,
-                      close: WORDS.close,
-                      none: WORDS.noMatch,
-                    }}
-                  />
-                </div>
+                <PickInPlace
+                  candidates={others
+                    .filter((d) => !d.archived)
+                    .map((d) => ({ ...d, type: "recipe" }))}
+                  add={w.key}
+                  search={w.find}
+                  onPick={(d) => void pick(d)}
+                  onClose={() => setOpen(null)}
+                />
               ),
             }
           : {}),

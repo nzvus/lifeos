@@ -60,7 +60,7 @@ import { useEntryClock, type ClockFor } from "./entry-clock";
 import type { EntryAdvised } from "./advised";
 import type { Details } from "./details";
 import { STATUS_LABEL, type Status } from "./filter";
-import { stimaBox } from "./stima-box";
+import { mealEstimateBox } from "./meal-estimate-box";
 import { stepServings, typedServings } from "./servings";
 
 export type { Brands } from "./brands";
@@ -401,7 +401,7 @@ export function EntryRow({
   const lines = hands(type)["lines"] === "rows" ? (entry.details?.lines ?? []) : [];
 
   // a stima's name, numbers and price are typed in its box (W-56)
-  const stima = stimaBox(entry, onField, onChoice);
+  const mealEstimate = mealEstimateBox(entry, onField, onChoice);
 
   // Opened, the meal's actions row (PAT-101, ACT-03, ACT-49): the porzioni once, as a stepper,
   // and the trash at its end; deleting is also a swipe to the left (FOOD-47).
@@ -499,8 +499,8 @@ export function EntryRow({
             // the Library's box (his §205): its dish is the title, its moment and a tick in a
             // band over it when open, its moment's icon first when shut
             // a stima's title is typed (a hold), so it is no link while open
-            {...stima}
-            entry={asMeal(shown, entry.l0.kcal?.v, !!stima?.onRename)}
+            {...mealEstimate}
+            entry={asMeal(shown, entry.l0.kcal?.v, !!mealEstimate?.onRename)}
             band={{
               label: shown.title,
               done: status === "done",
@@ -529,7 +529,7 @@ export function EntryRow({
             sources={CRITERION_SOURCES}
             {...(() => {
               const c = entry.details?.stats.find((s) => s.key === "cost");
-              if (stima?.price) return {};
+              if (mealEstimate?.price) return {};
               return c
                 ? {
                     price: {
@@ -561,7 +561,7 @@ export function EntryRow({
                           ? { score: entry.lineScores[l.edit.id] }
                           : {}),
                         // typed in place, as in the Library (his §261): only this entry changes
-                        editable: !!(l.edit && onLine && !l.edit.stima),
+                        editable: !!(l.edit && onLine && !l.edit.mealEstimate),
                         // its «marca · confezione», changed in place as in the Library (Q-238 (a))
                         ...brandChoice(l),
                         ...(l.href ? { href: l.href } : {}),
@@ -643,8 +643,8 @@ export function EntryRow({
             }
             onOpened={setOpen}
             // a stima still waiting for its numbers, renamed where its name is the title
-            {...(stima?.onRename && shown.title === entry.details?.lines[0]?.label
-              ? { onRename: stima.onRename }
+            {...(mealEstimate?.onRename && shown.title === entry.details?.lines[0]?.label
+              ? { onRename: mealEstimate.onRename }
               : {})}
             {...(() => {
               const c = entry.details?.stats.find((s) => s.key === "cost");

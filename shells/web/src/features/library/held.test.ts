@@ -120,7 +120,7 @@ describe("a line keeps its place when its brand changes (Q-411)", () => {
 
 describe("a stima held (W-56)", () => {
   it("is one line of its totals × k: its price counts, nothing is left as the pasto's own", () => {
-    const stima = meal("Dolce", [], { estimate: { kcal: "400", cents: "300" } });
+    const mealEstimate = meal("Dolce", [], { estimate: { kcal: "400", cents: "300" } });
     const whole = meal(
       "Pranzo",
       [
@@ -129,7 +129,7 @@ describe("a stima held (W-56)", () => {
       ],
       { parents: [{ id: "Dolce", k: 2 }] },
     );
-    expect(heldAndOwn(whole, [stima, whole])).toEqual({
+    expect(heldAndOwn(whole, [mealEstimate, whole])).toEqual({
       held: [
         {
           id: "Dolce",

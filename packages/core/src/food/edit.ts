@@ -36,7 +36,7 @@ import {
   recipeName,
   type RecipeNameError,
 } from "./recipes";
-import { stimaFits } from "./stima";
+import { mealEstimateFits } from "./meal-estimate";
 
 export type FoodField = (typeof SNAPSHOT_FIELDS)[number];
 export type FoodValueError = "number" | "too_much" | "nova";
@@ -289,9 +289,12 @@ export const setEstimateVerb = defineVerb({
     // a food's own factor per prep (Q-336 (a)): % kept, on the food only (its brands read it)
     const factor = OWN_FACTOR_FIELDS.includes(field);
     const meal = await liveItem(w.db, w.owner, itemId, mealCatalogs());
-    if (meal && !(await readRecipeFamily(w.db, w.owner)).stime.has(itemId)) return "gone";
+    if (meal && !(await readRecipeFamily(w.db, w.owner)).mealEstimates.has(itemId))
+      return "gone";
     if (
-      meal ? !stimaFits(field, Number(num ?? 0)) : !ESTIMATE_FIELDS.has(field) && !factor
+      meal
+        ? !mealEstimateFits(field, Number(num ?? 0))
+        : !ESTIMATE_FIELDS.has(field) && !factor
     )
       return "field";
     // sodium is read from the label's salt (micros.ts, the EU rule): a stored copy is never
