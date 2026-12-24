@@ -36,7 +36,7 @@ export type EnergyRows = {
   /** Days closed as «ho segnato tutto»; `partial`: closed as «manca qualcosa» (E4 filter.ts). */
   closed: IsoDate[];
   partial: IsoDate[];
-  /** Days not closed whose whole food was said roughly (BD-46). */
+  /** Days not closed whose whole food was said roughly (BD-46); absent with none. */
   rough?: ReadonlyMap<IsoDate, RoughDay>;
   weighIns: {
     day: IsoDate;
@@ -377,6 +377,7 @@ export async function readEnergyRows(
   );
   const p = profile[0];
   const closed = said.filter((c) => c.kind === "day_closed");
+  const rough = roughIn(said);
   const steps = moved.filter((m) => m.kind === STEPS && m.day <= to);
   const trips = moved.filter((m) => m.kind === TRIP && m.day <= to);
   const sleeps = moved.filter((m) => (SLEEPS as readonly string[]).includes(m.kind));
@@ -384,7 +385,7 @@ export async function readEnergyRows(
     meals,
     closed: closed.filter((c) => !isPartial(c.payload)).map((c) => c.day),
     partial: closed.filter((c) => isPartial(c.payload)).map((c) => c.day),
-    rough: roughIn(said),
+    ...(rough.size ? { rough } : {}),
     weighIns: weighIns.flatMap((w) => {
       const kg = n(w.values.get("weightKg")?.num);
       return kg === null

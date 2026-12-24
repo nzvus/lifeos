@@ -28,7 +28,7 @@ describe("a day said roughly (BD-46)", () => {
 
   /** As the filter and as a page read it: the same. */
   const said = async (o: Owner) => {
-    const energy = (await readEnergyRows(db, o, from, to)).rough;
+    const energy = (await readEnergyRows(db, o, from, to)).rough ?? new Map();
     const page = (await readRangeDecisions(db, o, from, to)).rough;
     expect(page).toEqual(energy);
     return Object.fromEntries(page);
