@@ -7,11 +7,17 @@ export const repeat = {
   aria: (title: string) => "Ripeti " + title,
   days: "In che giorni",
   when: "Quando",
-  hour: "A un'ora",
+  hour: "A un’ora",
   parts: {
     morning: "Mattina",
     afternoon: "Pomeriggio",
     evening: "Sera",
+  } satisfies Record<DayPart, string>,
+  /** A part of the day in a sentence: «ogni giorno di mattina». */
+  inPart: {
+    morning: "di mattina",
+    afternoon: "di pomeriggio",
+    evening: "di sera",
   } satisfies Record<DayPart, string>,
   amounts: "Con le quantità di qui",
   clock: { ...WORDS.clock, save: "Ripeti", clear: "Non ripetere più" },

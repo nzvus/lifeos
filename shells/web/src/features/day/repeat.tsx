@@ -103,7 +103,7 @@ export function useRepeat(
 
 const daysText = (days: number[]) => recurrenceText({ type: "weekdays", days });
 const atText = (at: RepeatWhen["at"]) =>
-  "part" in at ? W.parts[at.part].toLowerCase() : W.at(text(at.minute));
+  "part" in at ? W.inPart[at.part] : W.at(text(at.minute));
 
 function RepeatPanel({
   now,
