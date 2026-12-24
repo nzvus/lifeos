@@ -110,13 +110,13 @@ export function waysMean(
 /**
  * The dish as one portion of the mean way: every ricetta's lines, each at its share of the uses, so
  * whatever is a sum over lines (a macro's kinds, a micro, a limit) comes out as the ways' mean by the
- * one reader of a meal's lines. `eaten` gives a way's choices as its own lines are eaten (its
- * presets): the same food prepared two ways stays two lines. A stima is a line of its totals. A way
+ * one reader of a meal's lines. `eaten` gives a line's choice as it is eaten (its presets):
+ * the same food prepared two ways stays two lines, in one ricetta too (W-260). A stima is a line of its totals. A way
  * with no food is unknown, never 0: it has no share (FD-06, W-244).
  */
 export function meanPortion(
   all: readonly RecipeWay[],
-  eaten: (way: RecipeWay) => ReadonlyMap<string, FoodChoice>,
+  eaten: (line: RecipeWay["parts"][number]) => FoodChoice | undefined,
 ): { parts: RecipeChoice["parts"]; by: ReadonlyMap<string, FoodChoice> } {
   const ways = all.filter(hasFood);
   const uses = ways.reduce((n, w) => n + useWeight(w.weigh), 0);
@@ -132,9 +132,8 @@ export function meanPortion(
       add(w.key, estimateFood(w, w.estimate), 100 * share);
       continue;
     }
-    const foods = eaten(w);
     for (const p of w.parts) {
-      const food = foods.get(p.key);
+      const food = eaten(p);
       if (food)
         add(p.key + "|" + (p.stati ?? []).join("+"), food, Number(p.quantity) * share);
     }

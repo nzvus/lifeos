@@ -9,8 +9,8 @@ import { disusedChips } from "@lifeos/core/catalog/disused";
 import type { Doubt } from "@lifeos/core/food/plausible";
 import { F, type BoxDetails, type BoxEntry, type NutrientsData } from "@lifeos/kit";
 import {
+  eatenLine,
   fold,
-  presetChoices,
   usualQty,
   weighed,
   type FoodChoice,
@@ -363,9 +363,8 @@ export function recipeRows(
         values: nums(r.estimate),
       };
     // a line with a preset counts as eaten after it, as the box reads it (Q-410 (a))
-    const eaten = presetChoices(r.parts, by);
     const parts = r.parts.flatMap((p) => {
-      const f = eaten.get(p.key);
+      const f = eatenLine(p, by);
       return f ? [{ quantity: p.quantity, values: weighed(f), name: f.name }] : [];
     });
     return {
