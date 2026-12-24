@@ -131,7 +131,7 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   mean (≥ 5 points, else 7 %); «stabile» when |change| < 2 × TE / √n, else «in crescita» /
   «in calo» with %/mese. [TRAIN-04, TRAIN-11, tr §5.2, n06; Hopkins 2000] — Today: partial
   (`trend.ts` fits all positions, with an order regressor at ≥ 8 points).
-- **TR-25** Tonnage is work done, never progress. Volume = working sets per muscle per ISO
+- **TR-25** Tonnage is work done, never progress, and never drawn as «Volume» (Q-172 (a)). Volume = working sets per muscle per ISO
   week (indirect sets × 0,5) against the band 10–20. [TRAIN-04, TRAIN-06, TRAIN-16;
   Schoenfeld 2017, Pelland 2024] — Today: built (`session.ts` `weeklySets`).
 - **TR-26** **Context** (MOD-53, MOD-60 windows): night ended ≤ 18 h before; kcal 24 h and

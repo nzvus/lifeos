@@ -154,6 +154,9 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   **A pasto's voto not known** (Q-636 (a), 22 Dec): the same tile, the known criteria at their grade, the
   unknown ones dashed and empty, no number, no word; a thing that never gets a voto keeps no tile.
   — Today: built (`linesUnscored`), the Elenco's and Oggi's pasti; a cibo's row draws nothing.
+  *Since the score element (archive/2026-11-29-add, W-41) —* shut and open are VIS-113's: the bars strip
+  with the number tile, the fan or the bars, the criteria's grid. `CriteriaTiles` and the box's own mini
+  skyline are gone; a closed row keeps the strip small, never gone.
 
 ## 6. Nutrient bar and zones ruler
 - **VIS-50** One `Nutrients`, one shape {eaten, planned, band, target, state}: L0-box (four thin macro
@@ -275,7 +278,7 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   (done solid, plan hatched, a forecast widening) · trend → a **line over the range band** · yes/no →
   **cells** · rhythm → the **rail** (VIS-60) and its lanes (VIS-64) · stock → the **tank** · comparison
   → the **ghost** on any of them · composition → **parts on the whole's scale** · source → **ordered
-  rows** · spread → a **band** · verdict → the **skyline chip** (VIS-43) · name → a word. Any of them
+  rows** · spread → a **band** · verdict → the **score element** (VIS-113; shut, its strip) · name → a word. Any of them
   with many members becomes **cells** (VIS-50's strip). A reference (target, band, goal, mean, past
   self, record) is never a card: it is a channel of the instrument it judges. [bars-study §21.3;
   `round-1.md` D1–D2] — Today: bar, rail, cells, skyline, rows, line built; fan in Weight; tank, lanes
@@ -311,7 +314,7 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   behind the bar's door. [his 21 Nov]
 - **VIS-107** **The score bar** (§139–§140): under the type's bar and drawn unlike it —
   the skyline's columns (one per criterion, as wide as its weight, as full as its score, in its
-  band's colour, VIS-43) — each column split by part, a part's piece its share of that criterion's
+  band's colour: the score element's bars, VIS-113) — each column split by part, a part's piece its share of that criterion's
   input (MOD-61); each part carries its own score chip; a touched or edited part lights its pieces
   in both bars at once; while editing, the score is recomputed live; «senza questo: 64 → 71» lives
   in the «Perché?» (PAT-51), not on the bar. A criterion that does not come from the parts (a
@@ -345,3 +348,31 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   with its baseline that only shrinks; a Box's name and value count too, and so do three lines in
   one tile, a tile in a tile of a head, words over a drawing, a head unlike its section's (W-263).
   [his §251, the user's 23 Dec] — Today: the check built; 833 cases on 73 of the app's 78 pages and 502 on the gallery's 2, frozen (860 before the rows of Impostazioni).
+- **VIS-112** *(Z3)* **A row of tiles takes its tile's whole width** (his 1 Dec, Q-175: «prendi tutta la
+  lunghezza della tile, questa deve essere una regola in generale»): a row of tiles or a key inside a
+  tile is spread over the whole width, its items centred in equal parts; never packed to the left with
+  an empty right. Measured by `ui-check` (rule 09). — Today: the score's and the cube's keys.
+- **VIS-113** *(Z3; ATT-05, ATT-18, ATT-36, ATT-42, ATT-56, ATT-116)* **The score element** (his 30 Nov «se
+  riformuliamo l'elemento del voto, va riformulato ovunque»; Q-166…Q-175): one element for every score —
+  food, meal, exercise, session, the day. **Shut**: the bars strip (width = weight, height = score), each
+  criterion's icon see-through over its bar, and the number tile, filled from the bottom by a wave to its
+  percentage in its judgement colour. **Open**: the chart on top — the **fan** from 5 criteria (angle =
+  weight, reach = score), else the **bars** (Q-168) — on one zoom of the scale for every score: 0–40 the
+  inner quarter, 40–70 the next 30 %, 70–100 the outer 45 % (Q-173); it reaches only to the 70 when
+  nothing passes it (Q-177 (a)). The 70 is one crisp light line over the fill, the 40 a faint dash; each
+  criterion's icon is inside its sector. **Under it**: a side column (fan · the number · bars) as tall as
+  the grid, and the criteria as VIS-114's grid, by points lost, scrolling past 5 rows. WHEN a row, a
+  wedge or a bar is tapped THEN it is ringed, the rest dims and its «Come valutiamo» tile opens in place
+  (PAT-51); the number shuts it. **Compared** (a brand with the best of its other brands, a thing with
+  itself in a moment, MOD-43): hatched only where the other is higher, its edge alone where lower, a key
+  under the chart («meglio» · «peggio», only those drawn · the other named once with its score). No time
+  on a food's score (Q-168); an exercise's is VIS-115. — Today: built (kit `Score`; `score.test.tsx`).
+- **VIS-114** *(Z3; ATT-05, OBJ-22)* **One grid for every list of measures** (Q-171, Q-173): nutrients,
+  ingredients and criteria are one grid (`k-kcols`) — rows 28 px, the name 11 px with its icon over a
+  3 px bar, gaps 3 px, the number column 13 px centred («−26/35»), the list as tall as its rows.
+  — Today: built (`kit.css` «one grid for every list of measures»; `score.test.tsx`).
+- **VIS-115** *(Z3; OBJ-27, OBJ-45, ATT-116)* **A thing's time chart** (Q-169, Q-171…Q-175): its lines over
+  time together, each in its colour on its own range, on a ground of weekly lines with the months named;
+  7 · 30 · 90 a column at its left spanning its height; 7 days shows points with their dates. For an
+  exercise, under the cube in place of the score's fan and bars: **Forza** (e1RM, TR-21), **Volume** (work
+  sets per week, TR-25) and **Voto**; then the criteria. — Today: built (kit `Trend`; `trend.test.tsx`).

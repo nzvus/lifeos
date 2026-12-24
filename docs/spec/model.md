@@ -8,7 +8,7 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
 - **MOD-01** Every type of thing is declared once in a **registry** in code, with one shape:
   ```
   Type
-    key, name (his word), area (Corpo|Cibo|Oggi|Mente|Soldi), icon, colour
+    key, name (his word), aliases (his other words for it, at most eight), area (Corpo|Cibo|Oggi|Mente|Soldi), icon, colour
     form          voce (logged in time) | object (reused) | part (inside one) | signal (a level over time)
                   (code: one `Type` in `core/kinds/types.ts`, `form` its discriminant; `Kind`,
                   `CatalogType` and `Signal` are read from it until their callers move)
@@ -39,6 +39,8 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
   the rail (VIS-64). The list of every type, with its relationships, actions and attributes, is
   `orca/` (ADR-0064); the registry in code must match `orca/objects` (`check.py`).
   WHEN a type is declared THEN it is declared once, in that shape (`types.ts` throws on a key twice).
+  WHEN he types one of a type's **aliases** («peso», the weigh-in) in the add THEN the type is among
+  the results, by the one search (PAT-41; Q-271 (a), 3 Dec).
   WHEN a type is **away** THEN the add, the area chips, the Library's lists and the goals do not
   offer it; WHEN an entry of it was logged THEN it still shows on its day and opens. A tracker of
   his own is away while the type «tracker» is. Away since 29 Nov (Q-85 (a), counted on his 27
