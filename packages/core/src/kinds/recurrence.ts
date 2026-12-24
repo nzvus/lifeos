@@ -3,7 +3,7 @@
  * `Recurrence` stored as JSON text, checked with one schema wherever it is written (the
  * registry's `valuesSchema`) or read (`core/plans/blocks.ts`).
  */
-import { z } from "zod";
+import * as z from "zod";
 import type { Recurrence } from "../engines/time/recurrence";
 
 /** A day as `YYYY-MM-DD` (an `IsoDate`), in a schema: a recurrence's dates, a verb's day. */

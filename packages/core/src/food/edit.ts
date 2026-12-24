@@ -6,7 +6,7 @@
  * logged from now on reads the new values. Each write a verb through the door (PAT-24).
  */
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { catalogItems, catalogValues, entryLines, priceObservations } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";

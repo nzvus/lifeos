@@ -73,8 +73,54 @@ for (const to of ["/oggi", "/cibo/elenco", "/corpo/elenco"])
       await expect.poll(() => loads).toBe(1);
       await page.waitForLoadState("networkidle");
       await expect(drawn(page)).toHaveText(/\S/);
+      // while it streams in it is there and hidden: its words then have no lines
+      await expect(drawn(page)).toBeVisible();
       expect(await text()).toBe(whole);
       expect(errors).toEqual([]);
       expect(loads).toBe(1);
     },
   );
+
+test("a finger moved sideways on a day is the day beside it, never the browser's «back» (PAT-54)", async ({
+  page,
+}) => {
+  // a page seen before: what Chrome's own swipe to the right would go back to
+  await page.goto("/profilo");
+  await page.goto("/oggi/2026-12-15");
+  await page.waitForLoadState("networkidle");
+  const finger = await page.context().newCDPSession(page);
+  const swipe = async (from: number, to: number) => {
+    // a height where no piece keeps the finger for itself (`PageSwipe`)
+    const y = await page.evaluate((x) => {
+      const own = ".k-swipe, .k-iswipe, .k-week, .k-month, .k-band, input, textarea";
+      for (let at = 60; at < innerHeight - 90; at += 12) {
+        const it = document.elementFromPoint(x, at);
+        if (!it?.closest("main") || it.closest(own)) continue;
+        let free = true;
+        for (let e: Element | null = it; e && e !== document.body; e = e.parentElement)
+          if (
+            /auto|scroll/.test(getComputedStyle(e).overflowX) &&
+            e.scrollWidth > e.clientWidth + 1
+          )
+            free = false;
+        if (free) return at;
+      }
+      throw new Error("no free place for the finger");
+    }, from);
+    const send = (type: "touchStart" | "touchMove" | "touchEnd", x?: number) =>
+      finger.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: x === undefined ? [] : [{ x, y }],
+      });
+    await send("touchStart", from);
+    for (let i = 1; i <= 12; i++) await send("touchMove", from + ((to - from) * i) / 12);
+    await send("touchEnd");
+  };
+  await swipe(60, 290);
+  await page.waitForURL("**/oggi/2026-12-14");
+  // the day itself: a finger on the grey page that loads loses its piece when the day comes
+  await expect(page.getByRole("button", { name: /^Lunedì 14/ })).toBeVisible();
+  await expect(page.locator(".k-skel")).toHaveCount(0);
+  await swipe(260, 30);
+  await page.waitForURL("**/oggi/2026-12-15");
+});

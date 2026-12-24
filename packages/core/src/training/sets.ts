@@ -4,7 +4,7 @@
  * rules it had in `write.ts` and `side.ts` (TR-06, TR-13, ACT-13), and writes through the Writer.
  */
 import { and, eq } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { readClock } from "../day/read";
 import { entries, entryValues, trainingSets } from "../db/schema";

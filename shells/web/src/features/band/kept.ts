@@ -2,7 +2,7 @@
  * What a run remembers on this phone (`run.ts`), by owner: two people on one phone never mix.
  * Hours and prints only, no fact of theirs (DT-60). Browser only.
  */
-import { z } from "zod";
+import * as z from "zod";
 import { NOTHING_KEPT, type Kept } from "./run";
 
 const shape = z.object({
