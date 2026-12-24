@@ -1,0 +1,122 @@
+id	fact	piece	state	places today	forms today
+F001	voto of a day (0-100)	Voto	fits	5	number
+F002	average voto of a period	Voto	fits	1	number
+F003	kcal eaten in a day	Energy	fits	3	bar,words
+F004	kcal target / range of a day	Energy	fits	4	bar,number,words
+F005	energy spent in a day (total, with uncertainty)	Energy	fits	1	bar
+F006	energy spent by part (base, day, steps, training, digesting)	Energy	new form	3	bar,number,words
+F007	learnt daily expenditure (kcal +- sigma)	Energy	new form	2	number,words
+F008	energy balance / deficit of a day or of the goal	Energy	new form	2	number,words
+F009	kcal of a part of the day or list group	Energy	fits	1	words
+F010	protein, carbs, fat, fibre of a day against target	Nutrients	new form	4	ring,words
+F011	micronutrients of a day, covered against reference	Nutrients	new form	2	cells
+F012	sugars, saturated fat, salt of a day against limit	Nutrients	new form	2	ring
+F013	caffeine, creatine, taurine of a day	Nutrients	fits	2	cells,words
+F014	kcal of a meal or food entry	Box	fits	3	number
+F015	nutrients of a meal (macros, micros, limits)	Nutrients	fits	5	ring
+F016	voto of a meal (with its criteria)	Voto	fits	3	number
+F017	amount of an ingredient in a meal	Parts	fits	3	number
+F018	kcal of an ingredient line	Parts	fits	2	number
+F019	voto of an ingredient line	Parts	fits	2	number
+F020	cost of an ingredient line and its share	Parts	fits	2	number
+F021	cost of a meal (entry or saved)	Fact	fits	4	number,words
+F022	food cost of a day	Fact	fits	1	number
+F023	food cost per day over 14 days	Line	fits	1	line
+F024	kcal of one portion of a saved meal	Box	fits	3	number,words
+F025	voto of a saved meal	Voto	fits	4	number
+F026	times a saved meal was eaten	Fact	fits	1	words
+F027	meals a food is used in, with quantity	Parts	fits	2	number
+F028	kcal / nutrients per 100 g or ml of a food	Nutrients	fits	3	number,ring
+F029	voto of a food (per 100 kcal)	Voto	fits	4	number
+F030	price per kg or l of a food or brand	Fact	fits	4	number,words
+F031	price of a pack and its size	Fact	fits	3	number,words
+F032	price of the usual amount of a food	Fact	fits	2	number
+F033	value-for-money of a pack (0-100)	Voto	fits	1	number
+F034	usual quantity of a food (per role)	Fact	fits	1	number
+F035	NOVA group and edible share of a food	Fact	fits	1	number
+F036	what a preparation keeps or loses	Fact	fits	1	words
+F037	times a food was used	Fact	fits	3	number,words
+F038	number of brands and kcal spread of a food	Fact	fits	1	words
+F039	amount left in the pantry and days left	Fact	fits	2	number
+F040	data doubts and barcode of a food	Fact	fits	1	words
+F041	hour (and length) of an entry	Box	fits	1	number
+F042	empty time between entries and the now line	Box	fits	1	words
+F043	water drunk in a day against need	Line	new form	4	bar,columns,number
+F044	time and amount of one drink	Fact	fits	2	number,words
+F045	voto of the water of a day	Voto	fits	3	columns,number
+F046	water per day over a period, need, days reaching it	Line	new form	2	number
+F047	steps of a day	Fact	fits	3	bar,number
+F048	steps goal and days reaching it	Line	new form	3	words
+F049	mean steps over a period, maximum, hours on feet	Line	new form	3	number
+F050	dose of an intake and share of the daily maximum	Fact	fits	4	bar,words
+F051	caffeine left in the body / at bed	Line	new form	2	line,words
+F052	creatine stores (%) and direction	Line	new form	2	bar,line
+F053	hours slept in a night	Fact	fits	5	bar,number,ring
+F054	bed time, wake time, awake time, awakenings, naps	Fact	fits	3	words
+F055	voto of a night	Voto	fits	4	columns,number
+F056	hours slept night by night	Line	new form	2	columns,line
+F057	mean hours slept over a period, short nights, longest	Line	new form	3	number,words
+F058	weight of a weigh-in (with fasted)	Fact	fits	4	number,words
+F059	weight trend (smoothed)	Line	new form	4	line,number
+F060	weight change from a period start to its end	Line	new form	4	number,words
+F061	weight pace (kg a week) and pace needed	Line	new form	4	number,words
+F062	goal weight progress (now to target, date)	Line	new form	4	bar,line,number
+F063	arrival date of the weight goal / forecast a week ahead	Line	new form	2	line,words
+F064	waist over time	Line	new form	1	line
+F065	voto of a weigh-in	Voto	fits	4	columns,number
+F066	body, mood and other measured fields of an entry	Fact	fits	2	words
+F067	mood, energy, stress of a check-in against own mean	Line	fits	2	line,words
+F068	how two of his measures go together (rho, days)	none	the user's word	1	number
+F069	minutes of a session	Fact	fits	5	number,words
+F070	time left / exercises done in a session	Set	fits	3	bar,cells,words
+F071	voto of a session	Voto	fits	3	number
+F072	sets and kg lifted of a session	Fact	fits	3	words
+F073	muscle split of a session	Fact	fits	1	words
+F074	one set done (reps x load, time)	Set	fits	2	columns,words
+F075	planned / proposed set and last time	Set	fits	2	columns,words
+F076	rest between sets (planned and taken)	Set	fits	3	columns,number
+F077	estimated strength (e1RM) of an exercise	Line	fits	4	line,number
+F078	records of an exercise (max load, reps at load)	Fact	fits	2	cells,words
+F079	strength, volume, voto of an exercise over 90 days	Line	fits	3	line
+F080	voto of an exercise (last session)	Voto	fits	3	number
+F081	past sessions of an exercise, set by set	Line	fits	2	cells,words
+F082	direction of an exercise (percent a month)	Line	new form	1	words
+F083	sets per muscle in 7 days against 10-20	Set	fits	2	cells,words
+F084	tonnes lifted per session / part	Line	new form	2	columns,number
+F085	what came before a session (sleep, kcal, carbs, coffee, creatine)	Fact	fits	2	words
+F086	one advice now / what to add	Fact	fits	2	words
+F087	how he feels before a session, RIR	Set	fits	1	words
+F088	pattern, equipment, muscles, load step, rest, setup of an exercise	Fact	fits	2	words
+F089	times a routine was done	Fact	fits	4	number,words
+F090	exercises of a routine and their number	Parts	fits	4	cells,words
+F091	sessions, per week, work sets, minutes of a period	Line	new form	1	words
+F092	mode, km, minutes, walking of a route or trip	Fact	fits	3	number,words
+F093	times a route was used	Fact	fits	1	number
+F094	cycle step due on a day	Days	fits	6	words
+F095	what is planned (blocks, cycles, their recurrence)	Box	fits	4	words
+F096	history of a cycle step (done days)	Days	new form	1	words
+F097	planned entries still to do on a day	Box	fits	2	words
+F098	energy of the planned session still to come	Energy	fits	1	bar
+F099	whether the day is closed / complete	frame	frame	1	words
+F100	number of entries per family and status	frame	frame	1	number
+F101	weather, temperature, humidity, air, daylight	Sky	fits	2	words
+F102	rhythm of a week (sleep, meals, sessions by hour)	Hours	fits	1	lanes
+F103	four per-day bars (food, limits, train, habits)	Days	fits	1	columns
+F104	money spent, income and pace of a month	none	the user's word	1	number
+F105	spend per category and share	none	the user's word	1	number
+F106	money total of a day	none	the user's word	1	number
+F107	amount of one movement	Box	fits	3	number
+F108	days goal progress (hit of counted)	Line	new form	1	words
+F109	hours goal progress of a week	Line	new form	1	words
+F110	today targets derived from the goal	Energy	new form	1	words
+F111	pace a new weight goal would need	Line	new form	1	words
+F112	weight of each criterion in a voto	frame	frame	1	bar
+F113	data quality (days logged, outliers, estimates share)	frame	frame	1	words
+F114	counts of foods, kinds, trash	frame	frame	1	number
+F115	removed entries and their day	frame	frame	1	words
+F116	profile values (sex, year, height, time zone, rack, city)	frame	frame	1	words
+F117	values of the person's own tracker (total, days, max)	Line	new form	3	number,words
+F118	possible duplicate names	frame	frame	1	words
+F119	band trial readings (file time, ms)	none	goes	1	words
+F120	kcal hour by hour, eaten against spent, running balance	Hours	fits	1	line
+F121	the day in lanes: sleep, training, caffeine by hour	Hours	fits	1	lanes

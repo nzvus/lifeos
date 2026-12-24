@@ -5,6 +5,7 @@
  */
 import { F } from "@lifeos/kit";
 import type { Goal } from "@lifeos/core/goals";
+import { ISO_DAY } from "@lifeos/core/shapes";
 
 const PER: Record<string, string> = {
   day: "al giorno",
@@ -51,7 +52,7 @@ export function neededPace(
 ): { kgWeek: number; pctWeek: number } | null {
   const target = Number(value.trim().replace(",", "."));
   if (nowKg === null || !Number.isFinite(target) || target <= 0) return null;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(by) || by <= today) return null;
+  if (!ISO_DAY.test(by) || by <= today) return null;
   const weeks = (Date.parse(by) - Date.parse(today)) / (7 * 864e5);
   const kgWeek = (target - nowKg) / weeks;
   return { kgWeek, pctWeek: (kgWeek / nowKg) * 100 };

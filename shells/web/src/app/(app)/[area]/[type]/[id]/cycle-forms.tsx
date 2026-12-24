@@ -5,11 +5,11 @@
  * blocchi «nel ciclo» first, then his routines (Q-18 (a)).
  */
 import { notFound } from "next/navigation";
-import { ownerClock } from "@/app/_server/clock";
+import { ownerClock, ownerToday } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { catalogType } from "@lifeos/core/kinds/catalog";
-import { localParts, logicalDay } from "@lifeos/core/engines/time";
+import { localParts } from "@lifeos/core/engines/time";
 import { readCycleBook } from "@lifeos/core/plans";
 import { NewObjectForm } from "@/features/objects/NewObjectForm";
 import { newFields } from "@/features/objects/present";
@@ -21,7 +21,7 @@ import { stepCandidates, stepMeta } from "./cycle-steps";
 import type { NewFormRender } from "./new-forms";
 
 export const newCycle: NewFormRender = async (back) => {
-  const today = logicalDay(new Date(), (await ownerClock()).clock);
+  const today = await ownerToday();
   return (
     <NewObjectForm
       title={plan.cycle.newTitle}

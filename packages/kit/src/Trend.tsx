@@ -18,10 +18,11 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { AboutTile } from "./About";
 import { ChartHead, type ChartHeadValue } from "./ChartHead";
-import { F } from "./format";
+import { F, MONTHS } from "./format";
 import type { GlyphOf } from "./glyph";
 import { useShutOutside } from "./shut-outside";
 import { useWidth } from "./width";
+import { f2 } from "./numbers";
 
 export type TrendData = {
   /** One ISO day per point, oldest first. */
@@ -55,21 +56,6 @@ export type TrendData = {
 
 const DAY = 864e5;
 const H = 64;
-const f2 = (x: number) => x.toFixed(2);
-const MONTHS = [
-  "gen",
-  "feb",
-  "mar",
-  "apr",
-  "mag",
-  "giu",
-  "lug",
-  "ago",
-  "set",
-  "ott",
-  "nov",
-  "dic",
-];
 
 /** The height of a day with no value (Q-580 (a)): on the way between the values around it, or the
  * nearest one's at an end; null when the line has none. A place to stand, never a value. */
@@ -161,7 +147,7 @@ export function Trend({ d }: { d: TrendData }) {
       ground.push(
         <g key={"m" + m.getTime()}>
           <line x1={f2(xx)} x2={f2(xx)} y1={top} y2={bottom} className="mo" />
-          {at < 0 && label("t", xx, MONTHS[m.getMonth()]!)}
+          {at < 0 && label("t", xx, MONTHS[m.getMonth()]!.slice(0, 3))}
         </g>,
       );
     }

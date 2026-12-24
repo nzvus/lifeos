@@ -53,7 +53,7 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
 ## 2. Meals in time
 - **FD-10** Role from the time when not chosen: lunch from 11:00, spuntino from 15:00, dinner from 18:30,
   else breakfast (day boundary 04:00, MOD-10); stored at save with source `auto` | `manual`; moving the
-  bounds never rewrites the past. A role is a name, not a container (MOD-60, PRD-24). [FOOD-23, FOOD-03,
+  bounds never rewrites the past; a meal moved to another hour takes the new hour's while its source is `auto`. A role is a name, not a container (MOD-60, PRD-24). [FOOD-23, FOOD-03,
   capture §4 §9.1, n04 (he chose a role 3 times in 55)] — Today: built.
 - **FD-11** Meals sit on the timeline by time; meals of one role form a group only when neighbours (≤ 60 min
   apart, nothing between); a snack shows where its time is. [FOOD-35, capture §5] — Today: built

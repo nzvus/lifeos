@@ -4,8 +4,7 @@
  * Composer, PAT-62), then its exercises in order, each opening its page.
  */
 import { Box, List } from "@lifeos/kit";
-import { ownerClock } from "@/app/_server/clock";
-import { logicalDay } from "@lifeos/core/engines/time";
+import { ownerToday } from "@/app/_server/clock";
 import { readExercises, readRoutines } from "@lifeos/core/training";
 import { StartButton } from "@/features/training/StartButton";
 import { training } from "@/i18n/training";
@@ -15,7 +14,7 @@ import type { Build } from "./extras";
 const w = training.routine;
 
 export const routineExtra: Build = async (db, owner, id) => {
-  const today = logicalDay(new Date(), (await ownerClock()).clock);
+  const today = await ownerToday();
   const r = (await readRoutines(db, owner, today, await readExercises(db, owner))).find(
     (x) => x.id === id,
   );

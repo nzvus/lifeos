@@ -19,6 +19,7 @@ import { useWidth } from "./width";
 import { balanceTone, pieceBg, dimmed, type EnergyData } from "./energy";
 import { eatenLayers, rates, samples, stacked, valueAt, type Meal } from "./day-hours";
 import { signed } from "./EnergyBars";
+import { ten } from "./numbers";
 
 export type DayLane = {
   key: string;
@@ -53,7 +54,6 @@ const LANE = 22;
 const GAP = 4;
 const BH = 12;
 const HOURS = [6, 9, 12, 15, 18, 21, 24].map((h) => h * 60);
-const ten = (n: number) => Math.round(n / 10) * 10;
 
 export function DayHours({
   d,

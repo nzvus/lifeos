@@ -8,6 +8,7 @@
 import type { CSSProperties } from "react";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
+import { r2 } from "./numbers";
 
 export type DayPartName = "Mattina" | "Pomeriggio" | "Sera" | "Notte";
 
@@ -49,8 +50,6 @@ export function DayPart({
   icons?: (GlyphOf & { planned?: boolean })[];
 }) {
   const [a, b, f] = SKY[name];
-  // Rounded: the server and the browser must write the same numbers (hydration).
-  const r2 = (n: number) => Math.round(n * 100) / 100;
   const at = (x: number) => ({
     x: r2(10 + 100 * x),
     y: r2(40 - 30 * Math.sin(Math.PI * x)),
