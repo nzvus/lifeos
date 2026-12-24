@@ -54,10 +54,10 @@ test("a mouse that leaves a small piece by a few px still holds it (PAT-13, W-25
     await page.clock.runFor(600);
     await page.mouse.up();
   };
-  // pressed 2 px inside its edge: 16 px away it is a drag, 10 px out of it still a hold (12 px)
-  await drift(-16);
-  await expect(field).toHaveCount(0);
+  // pressed 2 px inside its edge: 12 px away it is a drag, 5 px out of it still a hold (8 px)
   await drift(-12);
+  await expect(field).toHaveCount(0);
+  await drift(-5);
   await expect(field).toHaveCount(1);
 });
 

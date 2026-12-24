@@ -111,7 +111,8 @@ A screen is only a composition of these pieces (PRD-18).
   equal the whole exactly (DT-10, MOD-61). [MOD-56, MOD-61, Q-601, Q-602; the rethink's row 5] —
   Today (22 Dec, change 2026-12-19-read-door and W-238): the door built (`core/read/door.ts` `ask`, `request.ts`, `rows.ts` `entryRows`, `whole.ts`); `ask` asked only by the backlog's reads (`read/measures.ts`, `read/micros.ts`, drawn nowhere until step 8); its rows taken by 12 files of `core` (the old reads, slices 3–5, `readIntakeDays`); of the 22 F reads current pages reach (`node scripts/reads.mjs`), 9 through the door's rows and 13 still hand-made, each with its gap in the change's floors table (Q-606 (a), Q-607 (a), Q-602 (a), Q-612). Not read yet, each in `door.ts`' head: a meal left out of the plan, yes / no fields and a choice field as a measure in `ask`, relation tags.
 - PAT-13, since 23 Dec (W-251, W-258): **a press** is followed on the page, not on the piece: within
-  12 px it is a hold, past it a swipe or a scroll, never both (W-216), off a small piece too; a right click is a hold on every held piece; a hold with
+  12 px (a mouse 8) it is a hold, off a small piece too; past it a swipe or a scroll, never both, and
+  held there past the 400 ms it does nothing; a hold that acted slides no row (W-216); a right click is a hold on every held piece; a hold with
   nothing to change does nothing, nor its tap's job. No line rolls while a value is typed. A voce whose
   hour changes opens the part it lands in. **Keys**, on what has the focus, never in a field: F2 = the
   hold, Del = «Togli», Alt ↑ ↓ = «Su» and «Giù», Ctrl+Z = the page's last «Annulla», its toast gone or

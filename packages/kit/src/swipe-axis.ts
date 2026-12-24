@@ -1,9 +1,4 @@
-/**
- * Pixels a finger may drift and still be still: up to it a press is a hold (`hold.ts`), past it a
- * swipe sideways or a scroll. One number for both, so a press never does the two (W-216: a finger
- * that rests drifts up to 12 px; at 8 the hold was dropped and its lift did the tap's job).
- */
-export const LOCK_PX = 12;
+import { holdDown, LOCK_PX } from "./hold";
 
 /** How far a slide goes before letting go counts (px): one for a line, a strip, the page (W-258). */
 export const DRAG = 72;
@@ -34,14 +29,14 @@ export type Drag = { x: number; y: number; axis: "h" | "v" | null; dx?: number }
 /**
  * One move of a row's swipe: locks the axis (and captures the pointer on «h»), then the shift the
  * row takes — to the left only, or with `both` to the right too (a planned slid to the right is
- * done, PAT-15) — or null while it must stay put.
+ * done, PAT-15) — or null while it must stay put: a finger whose hold has acted slides nothing.
  */
 export function dragShift(
   d: Drag | null,
   e: { clientX: number; clientY: number; pointerId: number; currentTarget: Element },
   both = false,
 ): number | null {
-  if (!d) return null;
+  if (!d || holdDown()) return null;
   const mx = e.clientX - d.x;
   if (d.axis === null) {
     d.axis = lockAxis(mx, e.clientY - d.y);

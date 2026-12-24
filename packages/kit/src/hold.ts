@@ -16,11 +16,20 @@
  *   hold opens is often drawn where the finger still is, and a piece drawn anew has no memory.
  */
 import { useEffect, useRef, useState } from "react";
-import { LOCK_PX } from "./swipe-axis";
 
 /** Android's own long-press time (`ViewConfiguration`); his taps end by 151 ms, his holds start
  *  at 350 (160 presses on his S22, Q-584 (a)). The tile's fill in kit.css runs in the same time. */
 export const HOLD_MS = 400;
+/**
+ * Pixels a finger may drift and still be still: up to it a press is a hold, past it a row's swipe
+ * or a scroll (`swipe-axis.ts`). One number for both, so a press never does the two (W-216: a
+ * finger at rest drifts up to 12 px; at 8 the hold was dropped and its lift did the tap's job).
+ */
+export const LOCK_PX = 12;
+/** A mouse at rest does not drift as a finger does. */
+const MOUSE_PX = 8;
+const isFinger = (e: { pointerType?: string }) =>
+  e.pointerType === "touch" || e.pointerType === "pen";
 
 /** A finger is (or was last) down on a held piece: the phone's own long press is silenced. */
 let touching = false;
@@ -63,7 +72,7 @@ function wire() {
 /** A press lands on a held piece. */
 export function holdPress(e: { pointerType?: string }) {
   wire();
-  touching = e.pointerType === "touch" || e.pointerType === "pen";
+  touching = isFinger(e);
 }
 
 /** A hold acts: from now the lift does nothing, wherever it lands. */
@@ -103,25 +112,32 @@ type Press = { button?: number; pointerType?: string; clientX: number; clientY: 
 
 /**
  * One press followed to its end, for every held piece: `act` runs once it has been still for
- * HOLD_MS; a drift past LOCK_PX, the lift or a cancel ends it before, wherever the pointer is by
+ * HOLD_MS; a drift too far, the lift or a cancel ends it before, wherever the pointer is by
  * then (a mouse sends its moves to what is under it, so they are heard on the document). `over`
- * hears the end, either way. Answers what stops it.
+ * hears the end, either way. A press that drifted too far and stays down past HOLD_MS does
+ * nothing, nor its tap's job (W-216). Answers what stops it.
  */
 export function followPress(from: Press, act: () => void, over?: () => void) {
+  const still = isFinger(from) ? LOCK_PX : MOUSE_PX;
+  let drifted = false;
   const moved = (e: Event) => {
     const { clientX, clientY } = e as globalThis.PointerEvent;
-    if (Math.hypot(clientX - from.clientX, clientY - from.clientY) > LOCK_PX) stop();
+    if (drifted || Math.hypot(clientX - from.clientX, clientY - from.clientY) <= still)
+      return;
+    drifted = true;
+    over?.();
   };
   const ends = ["pointerup", "pointercancel"];
   const stop = () => {
     clearTimeout(clock);
     document.removeEventListener("pointermove", moved, true);
     for (const t of ends) document.removeEventListener(t, stop, true);
-    over?.();
+    if (!drifted) over?.();
   };
   const clock = setTimeout(() => {
     stop();
-    act();
+    if (drifted) held = true;
+    else act();
   }, HOLD_MS);
   document.addEventListener("pointermove", moved, true);
   for (const t of ends) document.addEventListener(t, stop, true);

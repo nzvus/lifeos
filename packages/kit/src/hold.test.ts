@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import {
   followPress,
   HOLD_MS,
+  LOCK_PX,
   holdActed,
   holdDown,
   holdHandlers,
@@ -10,7 +11,7 @@ import {
   holdPress,
   holdReset,
 } from "./hold";
-import { lockAxis } from "./swipe-axis";
+import { dragShift, lockAxis } from "./swipe-axis";
 
 /** The document's capture listeners, as `hold.ts` wires them; an event says what was done to it. */
 const on: Record<string, ((e: Event) => void)[]> = {};
@@ -112,14 +113,14 @@ describe("the one long press (PAT-13; Q-582 (a), W-216)", () => {
     const at = (x: number, y = 0) => ({ clientX: x, clientY: y });
     const press = { button: 0, pointerType: "mouse", ...at(0) };
 
-    it("a drift within 12 px holds (W-216, C2), whatever is under the mouse by then; past it, no", () => {
+    it("a drift within 8 px holds, whatever is under the mouse by then; past it, no", () => {
       const act = vi.fn();
       followPress(at(0), act);
-      send("pointermove", at(12));
+      send("pointermove", at(7));
       vi.advanceTimersByTime(HOLD_MS);
       expect(act).toHaveBeenCalledTimes(1);
       followPress(at(0), act);
-      send("pointermove", at(13));
+      send("pointermove", at(9));
       vi.advanceTimersByTime(HOLD_MS);
       followPress(at(0), act);
       send("pointerup");
@@ -129,16 +130,48 @@ describe("the one long press (PAT-13; Q-582 (a), W-216)", () => {
       expect(on["pointermove"]).toEqual([]);
     });
 
-    it("no drift is both a hold and a row's swipe (W-216, C2)", () => {
+    it("a finger's hold is kept over 12 px, and no drift is both a hold and a swipe (W-216)", () => {
       for (let x = 0; x <= 40; x++) {
         const act = vi.fn();
-        followPress(at(0), act);
+        followPress({ ...at(0), pointerType: "touch" }, act);
         send("pointermove", at(x));
         vi.advanceTimersByTime(HOLD_MS);
         expect([x, act.mock.calls.length, lockAxis(x, 0)]).toEqual(
-          x <= 12 ? [x, 1, null] : [x, 0, "h"],
+          x <= LOCK_PX ? [x, 1, null] : [x, 0, "h"],
         );
       }
+    });
+
+    it("a finger that drifted too far and stayed does nothing, nor its tap's job (W-216)", () => {
+      const [act, over] = [vi.fn(), vi.fn()];
+      const drift = (ms: number) => {
+        send("pointerdown");
+        holdPress({ pointerType: "touch" });
+        followPress({ ...at(0), pointerType: "touch" }, act, over);
+        send("pointermove", at(20));
+        send("pointermove", at(2)); // back where it was: still no hold
+        vi.advanceTimersByTime(ms);
+        send("pointerup");
+        return send("click").stopped;
+      };
+      expect(drift(HOLD_MS)).toBe(true);
+      expect(over).toHaveBeenCalledTimes(1);
+      // a quick one is as before: the piece's own business
+      expect(drift(HOLD_MS - 1)).toBe(false);
+      expect(act).not.toHaveBeenCalled();
+      expect(on["pointermove"]).toEqual([]);
+    });
+
+    it("a finger whose hold has acted slides no row, until it lifts (W-216)", () => {
+      const drag = { x: 100, y: 100, axis: null };
+      const row = { setPointerCapture: () => {} } as unknown as Element;
+      const e = { clientX: 20, clientY: 100, pointerId: 1, currentTarget: row };
+      holdPress({ pointerType: "touch" });
+      holdActed();
+      expect(dragShift(drag, e)).toBeNull();
+      expect(drag).toEqual({ x: 100, y: 100, axis: null });
+      send("pointerup");
+      expect(dragShift(drag, e)).toBe(-80);
     });
 
     it("a right click acts at once, its button held never a second time", () => {
