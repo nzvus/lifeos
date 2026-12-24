@@ -21,16 +21,18 @@ export function RepeatSample() {
     <section className="k-section g2" id="ripeti" aria-label="Ripeti">
       <h2>Ripeti</h2>
       {SAMPLES.map(({ key, repeats = false, ...s }) => (
-        <div key={key} className="k-box food breakfast bands">
-          <Repeat
-            {...s}
-            hour={490}
-            repeats={repeats}
-            differs={repeats}
-            reveal={false}
-            onSave={() => {}}
-            onStop={() => {}}
-          />
+        <div key={key} className="k-box food sub-breakfast bands">
+          <div className="k-zones">
+            <Repeat
+              {...s}
+              hour={490}
+              repeats={repeats}
+              differs={repeats}
+              reveal={false}
+              onSave={() => {}}
+              onStop={() => {}}
+            />
+          </div>
         </div>
       ))}
     </section>

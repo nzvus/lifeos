@@ -8663,6 +8663,14 @@ body > .k-page {
   gap: var(--sp-1);
   scroll-margin-bottom: calc(var(--nav-h, 65px) + 96px);
 }
+/* in a box, its rows stand edge to edge as the box's own */
+.k-box.bands .k-zones > .k-repeat {
+  padding: 0;
+}
+/* the key that opened it stays lit */
+.k-box.bands .k-actrow > .k-btn.act.icon.refresh[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--fam) 26%, transparent);
+}
 .k-repeat-line {
   display: flex;
   gap: var(--sp-1);
@@ -8696,17 +8704,31 @@ body > .k-page {
   padding: var(--sp-1) 0;
   scroll-padding: 0;
 }
-.k-repeat .k-chip {
+.k-repeat-key {
+  position: relative;
+  display: flex;
   flex: 1 0 var(--touch);
+  align-items: center;
   justify-content: center;
   height: var(--touch-dense);
   padding: 0;
   border: 0;
+  border-radius: var(--r-control);
   background: transparent;
   box-shadow: inset 0 0 0 1px var(--hairline);
   color: var(--muted);
+  font-family: var(--font-display);
+  font-size: var(--fs-b2);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
 }
-.k-repeat .k-chip[aria-pressed="true"] {
+.k-repeat-key::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--sp-1)) calc(-1 * var(--ring));
+}
+.k-repeat-key[aria-pressed="true"] {
   background:
     repeating-linear-gradient(
       135deg,
@@ -8717,31 +8739,34 @@ body > .k-page {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fam) 45%, transparent);
   color: var(--ink);
 }
-/* the hour as wide as the clock's own; its corner takes the chip's `::before` */
-.k-repeat .k-chip.k-editable {
+/* the hour as wide as the clock's own */
+.k-repeat-key.k-editable {
   flex: 0 0 52px;
 }
-.k-repeat .k-chip.k-editable::after {
-  content: "";
-  position: absolute;
-  inset: calc(-1 * var(--sp-1)) 0;
-}
-.k-repeat .k-chip:has(> .k-partsun) {
+.k-repeat-key:has(> .k-partsun) {
   flex: 1 1 0;
   min-width: 0;
 }
-.k-repeat .k-chip:is(.k-repeat-tick, .k-hrow + *) {
+.k-repeat-key:is(.tick, .k-hrow + *) {
   flex: 0 0 var(--touch-dense);
 }
-.k-repeat .k-repeat-tick {
+/* a day is never narrower than a finger: what does not fit slides */
+.k-hrow > .k-repeat-key {
+  min-width: var(--touch);
+}
+/* what the days slide in ends with its last day, no strip past it */
+.k-hrow > .k-repeat-key:last-child::after {
+  right: 0;
+}
+.k-repeat-key.tick {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--herb) 55%, transparent);
   color: var(--herb);
 }
-.k-repeat .k-repeat-tick[aria-pressed="true"] {
+.k-repeat-key.tick[aria-pressed="true"] {
   background: var(--herb);
   color: var(--paper);
 }
-.k-repeat-tick:disabled {
+.k-repeat-key:disabled {
   opacity: 0.35;
 }
 /* a part of the day on its key, the band's sun (`DayPart`) */

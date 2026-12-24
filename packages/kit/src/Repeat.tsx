@@ -103,7 +103,7 @@ export function Repeat({
             <button
               key={d}
               type="button"
-              className="k-chip"
+              className="k-repeat-key"
               aria-pressed={days.includes(i + 1)}
               aria-label={WORDS.recurrence.daysLong[i]}
               onClick={() => flip(i + 1)}
@@ -115,7 +115,7 @@ export function Repeat({
         {differs && (
           <button
             type="button"
-            className="k-chip"
+            className="k-repeat-key"
             aria-pressed={amounts}
             aria-label={W.amounts}
             onClick={() => setAmounts((x) => !x)}
@@ -128,7 +128,7 @@ export function Repeat({
         <Lead of={{ ui: "time" }} />
         <button
           type="button"
-          className="k-chip k-editable"
+          className="k-repeat-key k-editable"
           aria-pressed={timed}
           aria-expanded={timed && clockOpen}
           aria-label={W.hour(show(hour))}
@@ -142,7 +142,7 @@ export function Repeat({
             <button
               key={part}
               type="button"
-              className="k-chip"
+              className="k-repeat-key"
               aria-pressed={on}
               aria-label={W.parts[part]}
               onClick={() => (on ? toHour(hour) : setAt({ part }))}
@@ -153,7 +153,7 @@ export function Repeat({
         })}
         <button
           type="button"
-          className="k-chip k-repeat-tick"
+          className="k-repeat-key tick"
           aria-pressed={stops}
           disabled={saving || days.length === 0}
           aria-label={stops ? W.stop : W.save}

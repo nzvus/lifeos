@@ -162,7 +162,8 @@ describe("PL-44: «Ripeti»'s block", () => {
         ),
       );
     const key = (name: string) => see().find((p) => p["aria-label"] === name);
-    const tick = () => see().find((p) => /k-repeat-tick/.test(String(p["className"])))!;
+    const tick = () =>
+      see().find((p) => /k-repeat-key tick/.test(String(p["className"])))!;
     const save = () => call(tick(), "onClick");
     return {
       save,
