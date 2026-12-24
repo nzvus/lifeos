@@ -2,7 +2,6 @@
 import type { EnergyRows } from "@lifeos/core/energy";
 
 type Meals = {
-  tone: string;
   pasti: { key: string; kcal: number; sub?: string | null }[];
 };
 
@@ -16,7 +15,7 @@ export function redrawDay(
     meals: (e?.pasti ?? []).map((p) => ({
       key: p.key,
       kcal: p.kcal,
-      tone: p.sub ? `var(--moment-${p.sub})` : (e?.tone ?? "var(--ink)"),
+      moment: p.sub ?? null,
     })),
     past: days
       .map((d) => rows!.meals.filter((m) => m.day === d).reduce((a, m) => a + m.kcal, 0))

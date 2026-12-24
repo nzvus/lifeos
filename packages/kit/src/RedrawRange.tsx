@@ -10,7 +10,7 @@ import {
 import { F } from "./format";
 import { Glyph } from "./Glyph";
 
-export type RedrawMeal = { key: string; kcal: number; tone: string };
+export type RedrawMeal = { key: string; kcal: number; moment: string | null };
 export type RedrawSaid = { low: number; high: number } | "whole" | null;
 type End = "low" | "high";
 const MAX = 8000;
@@ -221,7 +221,11 @@ export function RedrawRange({
                 <i
                   key={m.key}
                   className="k-mbar-part"
-                  style={{ left: pc(starts[i]!), width: pc(m.kcal), background: m.tone }}
+                  style={{
+                    left: pc(starts[i]!),
+                    width: pc(m.kcal),
+                    background: m.moment ? `var(--moment-${m.moment})` : "var(--ink)",
+                  }}
                 />
               ))}
               {body}
