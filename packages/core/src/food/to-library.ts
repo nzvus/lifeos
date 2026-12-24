@@ -4,7 +4,8 @@
  * a voce of a saved meal whose lines changed → that meal's lines written again as the voce's
  * (a meal it holds kept while the voce holds its foods, MOD-23);
  * lines with no saved meal → a new saved meal of those lines, named as the voce, the voce
- * linked to it; a stima (one line, no food) → a saved stima of its totals, linked. The same
+ * linked to it; a stima (one line, no food) → a saved stima of its totals, its price and micros
+ * too, linked; a stima its saved meal holds is that line × k (W-56). The same
  * lines (or totals) as its saved meal → nothing written (`same`). Every write is an existing
  * verb run on this verb's Writer (`within`): `createRecipe`, `setRecipeParts`,
  * `createEstimateRecipe`, `replaceRecipe`, `linkEntryItem` (PAT-24). The new meal's id is the
@@ -28,7 +29,7 @@ import { goneBrandLines, storedBrand } from "../catalog/offered";
 import { linkEntryItemVerb } from "../entries/write";
 import { defineVerb, run, within } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
-import { ESTIMATE_FIELDS, type EstimateField } from "./meal";
+import { stimaLine } from "./meal";
 import {
   createEstimateRecipeVerb,
   createRecipeVerb,
@@ -38,6 +39,7 @@ import {
   replaceRecipeVerb,
   setRecipePartsVerb,
 } from "./recipes";
+import { isStimaField, STIMA_FIELDS, STIMA_GRAMS } from "./stima";
 
 export type Shelved =
   | { ok: true; did: "made" | "updated" | "same"; itemId: string; name: string }
@@ -153,9 +155,28 @@ function keepParents(
   ];
 }
 
-const isTotal = (f: string): f is EstimateField =>
-  (ESTIMATE_FIELDS as readonly string[]).includes(f);
-const round = (n: number) => String(+n.toFixed(2));
+const round = (n: number) => String(+n.toFixed(4));
+
+/**
+ * The voce's lines a meal can hold: its cibi's, and each stima of the saved meal, × k. A stima's
+ * line names no item: found by its name, or as the only one on both sides (renamed since).
+ */
+function heldLines(
+  lines: readonly Line[],
+  held: readonly { id: string; name: string }[],
+): Line[] {
+  const left = [...held];
+  const bare = lines.filter((l) => l.itemId === null).length;
+  return lines.flatMap((l) => {
+    if (l.itemId !== null) return [l];
+    const same = left.findIndex((h) => h.name.toLowerCase() === l.name.toLowerCase());
+    const i = same < 0 && bare === 1 && held.length === 1 ? 0 : same;
+    const [stima] = i < 0 ? [] : left.splice(i, 1);
+    return stima
+      ? [{ ...l, itemId: stima.id, quantity: round(Number(l.quantity) / STIMA_GRAMS) }]
+      : [];
+  });
+}
 
 /**
  * A new meal's name: the voce's label, else its foods' names as far as the Elenco's 40
@@ -213,7 +234,7 @@ async function readEntryRows(w: Writer, id: string) {
     : [];
   const totals: Record<string, string> = {};
   for (const v of per100)
-    if (isTotal(v.field))
+    if (isStimaField(v.field))
       totals[v.field] = round((Number(v.num) * Number(one!.quantity)) / 100);
   return {
     itemId: e.itemId,
@@ -232,12 +253,12 @@ async function savedTotals(w: Writer, id: string) {
       and(
         ownedBy(catalogValues, w.owner),
         eq(catalogValues.itemId, id),
-        inArray(catalogValues.field, [ESTIMATE_MARK, ...ESTIMATE_FIELDS]),
+        inArray(catalogValues.field, [ESTIMATE_MARK, ...STIMA_FIELDS]),
       ),
     );
   if (!rows.some((r) => r.field === ESTIMATE_MARK)) return null;
   return Object.fromEntries(
-    rows.flatMap((r) => (isTotal(r.field) ? [[r.field, round(Number(r.num))]] : [])),
+    rows.flatMap((r) => (isStimaField(r.field) ? [[r.field, round(Number(r.num))]] : [])),
   );
 }
 
@@ -251,12 +272,21 @@ export const toLibraryVerb = defineVerb({
   write: async (w, { id }, given): Promise<Shelved> => {
     const entry = await readEntryRows(w, id);
     if (!entry) return { ok: false, refused: "gone" };
-    const foods = entry.lines.filter((l) => l.itemId !== null);
-    const { estimate } = entry;
-    if (!estimate && foods.length === 0) return { ok: false, refused: "empty" };
-    const { family, partsOf } = await readRecipeFamily(w.db, w.owner);
+    const { family, partsOf, stime } = await readRecipeFamily(w.db, w.owner);
     const saved = entry.itemId && family.has(entry.itemId) ? entry.itemId : null;
     const savedEst = saved ? await savedTotals(w, saved) : null;
+    const held = saved && !savedEst ? expandParts(saved, partsOf) : [];
+    const foods = heldLines(
+      entry.lines,
+      held.flatMap((p) =>
+        stime.has(p.partItemId)
+          ? [{ id: p.partItemId, name: family.get(p.partItemId)!.name ?? "" }]
+          : [],
+      ),
+    );
+    // a pasto of one stima × k is that pasto's voce, not a stima's
+    const estimate = foods.length > 0 ? null : entry.estimate;
+    if (!estimate && foods.length === 0) return { ok: false, refused: "empty" };
     // its own saved meal, of the same kind (a stima's a saved stima)
     if (saved && !!estimate === !!savedEst) {
       const [row] = await w.db
@@ -267,22 +297,20 @@ export const toLibraryVerb = defineVerb({
       const done = { ok: true as const, itemId: saved, name };
       if (estimate) {
         if (sameTotals(estimate, savedEst!)) return { ...done, did: "same" };
-        const line = { itemId: null, productId: null, name, quantity: "100", unit: "g" };
         await within(w, replaceRecipeVerb, {
           id: saved,
           name,
-          checked: { lines: [{ ...line, per100: estimate }], estimate: true },
+          checked: { lines: [stimaLine(name, estimate)], estimate: true, whole: true },
         });
         return { ...done, did: "updated" };
       }
-      const held = expandParts(saved, partsOf);
       if (sameLines(foods, held, new Set())) return { ...done, did: "same" };
       const gone = new Set([...(await goneBrandLines(w.db, w.owner, held))].map(nameOn));
       if (sameLines(foods, held, gone)) return { ...done, did: "same" };
       const parts = keepParents(
         foods,
         partsOf(saved)!,
-        (x) => family.has(x),
+        (x) => partsOf(x) !== null,
         partsOf,
         gone,
       );

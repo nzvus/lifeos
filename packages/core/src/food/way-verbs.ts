@@ -11,8 +11,8 @@ import { catalogItems, catalogParts, catalogValues } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { WAY_FIELD } from "../kinds/object-types";
 import { call, defineVerb } from "../verbs/door";
-import { ESTIMATE_FIELDS } from "./meal";
 import { ESTIMATE_MARK } from "./recipes";
+import { STIMA_FIELDS } from "./stima";
 
 export const createWayVerb = defineVerb({
   name: "createWay",
@@ -23,7 +23,7 @@ export const createWayVerb = defineVerb({
       fromId === dishId ? dish : await liveItem(w.db, w.owner, fromId, "recipe_way");
     if (!dish || !from || (fromId !== dishId && from.parentId !== dishId))
       return "gone" as const;
-    const copied = [ESTIMATE_MARK, ...ESTIMATE_FIELDS];
+    const copied = [ESTIMATE_MARK, ...STIMA_FIELDS];
     const values = await w.db
       .select()
       .from(catalogValues)

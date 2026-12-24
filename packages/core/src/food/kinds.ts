@@ -11,6 +11,7 @@
  */
 import Big from "big.js";
 import { asWeighed, EDIBLE_FIELD } from "./edible";
+import { MICRO_FIELDS } from "./micros";
 import {
   applyPreps,
   hasLinePreps,
@@ -37,7 +38,8 @@ export const MACROS = Object.keys(KINDS) as Macro[];
 /**
  * A line's estimates per 100 g as weighed (kinds, micros, compounds): its brand's own for each field it has,
  * else its food's — a brand stores only its differences (PAT-17); his 26 Nov: a «cotte» brand
- * «così che considero meno vitamine» (R-312). Pure.
+ * «così che considero meno vitamine» (R-312). A line with no food (a stima's) says its own, held in
+ * its snapshot (FD-07, W-56). Pure.
  */
 export function lineEstimates(
   l: {
@@ -49,6 +51,7 @@ export function lineEstimates(
   estimates: ReadonlyMap<string, Record<string, string>>,
   eaten = false,
 ): Record<string, string> | undefined {
+  if (!l.itemId && !l.productId) return l.values && ownEstimates(l.values);
   const food = l.itemId ? estimates.get(l.itemId) : undefined;
   const brand = l.productId ? estimates.get(l.productId) : undefined;
   const est = brand ? { ...food, ...brand } : food;
@@ -80,6 +83,14 @@ export function lineEstimates(
 export const KIND_FIELDS: readonly string[] = MACROS.flatMap((m) =>
   KINDS[m].map((k) => m + "_" + k),
 );
+const ESTIMATED = new Set([...KIND_FIELDS, ...MICRO_FIELDS]);
+/** The kinds and micros among some values; undefined when they hold none. Pure. */
+export function ownEstimates(
+  values: Readonly<Record<string, string>>,
+): Record<string, string> | undefined {
+  const own = Object.entries(values).filter(([f]) => ESTIMATED.has(f));
+  return own.length > 0 ? Object.fromEntries(own) : undefined;
+}
 /** v1's categorical fibre types of a food, a text field ("insoluble,pectin"). */
 export const FIBRE_TYPES = "fibreTypes";
 /** v1's names → kinds.md's. Psyllium has no kind: alone it stays none, in a list the others share it. */

@@ -34,7 +34,7 @@ import {
   type FoodChoice,
   type RecipeChoice,
 } from "../food/choices";
-import { ESTIMATE_CONFIDENCE, recipeLines } from "../food/meal";
+import { ESTIMATE_CONFIDENCE, recipeLines, stimaLine } from "../food/meal";
 import { onUsualBrand } from "../food/usual-brand";
 import { everyWay } from "../food/ways";
 import { addDays, instantAt, type DayClock, type IsoDate } from "../engines/time";
@@ -191,27 +191,23 @@ export function foodTap(
       return {
         kind: "meal",
         values: { servings, estimated: "true" },
-        lines: [
-          {
-            itemId: null,
-            productId: null,
-            name: r.name,
-            quantity: "100",
-            unit: "g",
-            per100: r.estimate,
-          },
-        ],
+        lines: [stimaLine(r.name, r.estimate)],
         of: { itemId: r.recipeId, confidence: ESTIMATE_CONFIDENCE },
       };
     // each line on the pack its ingredient names (Q-302 (a)); the rest: `onUsualBrand`
     const recipeRows = recipeLines(r, new Map(choices.map((x) => [x.key, x])));
     if (!recipeRows) return "invalid";
+    // a stima among its lines makes the voce one too (W-56, MOD-12)
+    const stima = r.parts.some((p) => p.stima);
     return {
       kind: "meal",
-      values: { servings },
+      values: { servings, ...(stima ? { estimated: "true" } : {}) },
       lines: recipeRows.lines,
       ...(recipeRows.stati.some((x) => x) ? { stati: recipeRows.stati } : {}),
-      of: { itemId: r.recipeId },
+      of: {
+        itemId: r.recipeId,
+        ...(stima ? { confidence: ESTIMATE_CONFIDENCE } : {}),
+      },
     };
   }
   const c = choices.find((x) => x.key === id && x.foodId === id);
@@ -477,7 +473,7 @@ async function estimateOne(
     { estimated: "true" },
     ctx,
     into,
-    [{ itemId: null, productId: null, name, quantity: "100", unit: "g", per100: {} }],
+    [stimaLine(name, {})],
     { confidence: ESTIMATE_CONFIDENCE },
   );
 }

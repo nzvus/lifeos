@@ -32,6 +32,7 @@ import {
   type OwnFactors,
   type Start,
 } from "./states";
+import { STIMA_GRAMS, stimaFood, stimaKey } from "./stima";
 import { levelOf } from "../kinds/traits";
 
 /** The values a meal line keeps: the nutrients parity compares, and NOVA. */
@@ -413,11 +414,13 @@ export type RecipeChoice = {
     stati?: string[];
     /** The marca it stores, no longer offered: shown as its plain food (W-252), a line of its own. */
     gone?: string;
+    /** A stima it holds (W-56, MOD-23): its totals as a cibo of 100 g, no cibo of his behind it. */
+    stima?: FoodChoice;
   }[];
   uses: number;
   /** Its life in his log — uses ever, the newest's day, the day it was made (MOD-20). */
   life?: Life;
-  /** A saved estimate's typed totals (it has no parts); absent for a recipe of foods. */
+  /** A saved estimate's typed totals, its price and micros too (`STIMA_FIELDS`); absent for a recipe of foods. */
   estimate?: Record<string, string>;
   /** Its parents stored as its lines, each × k (MOD-23, ADR-0065); its parts are expanded. */
   parents?: { id: string; k: number }[];
@@ -462,8 +465,17 @@ export function recipeChoices(
   /** Each recipe's life, when the reader counted it (MOD-20 «disusato»). */
   lives: ReadonlyMap<string, Life> = new Map(),
   empty = false,
+  /** The names of the stime a pasto may hold, by id. */
+  names: ReadonlyMap<string, string> = new Map(recipes.map((r) => [r.id, r.name])),
 ): RecipeChoice[] {
   const known = new Set(foods.map((f) => f.key));
+  // the stime some pasto holds, archived ones too (MOD-23)
+  const stime = new Map(
+    [...estimates].map(([id, totals]) => {
+      const key = stimaKey(id);
+      return [id, stimaFood({ key, name: names.get(id) ?? "" }, totals)] as const;
+    }),
+  );
   return recipes
     .map((r) => ({
       key: "recipe:" + r.id,
@@ -472,7 +484,12 @@ export function recipeChoices(
       parts: parts
         .filter((p) => p.itemId === r.id && p.quantity !== null)
         .sort((a, b) => a.position - b.position)
-        .flatMap((p) => {
+        .flatMap((p): RecipeChoice["parts"] => {
+          const stima = stime.get(p.partItemId);
+          if (stima) {
+            const grams = String(+(Number(p.quantity) * STIMA_GRAMS).toFixed(2));
+            return [{ key: stima.key, quantity: grams, stima }];
+          }
           const product = p.defaults["preferredProduct"];
           const withProduct =
             typeof product === "string" ? p.partItemId + ":" + product : null;
@@ -539,15 +556,17 @@ export function prepsFood(
  * Elenco read after them»): each part with a preset reads its choice per 100 g as eaten after its
  * preps — the share inside, so no part edibile left to apply, each prep a number as on a day's
  * line (`lineEstimates` then reads its micros after them). The other choices as they are; a
- * preset the chain no longer allows is left out, as when the meal is logged. Totals = parts.
+ * preset the chain no longer allows is left out, as when the meal is logged. A stima it holds is
+ * among them (W-56). Totals = parts.
  */
 export function presetChoices(
   parts: RecipeChoice["parts"],
   by: ReadonlyMap<string, FoodChoice>,
 ): ReadonlyMap<string, FoodChoice> {
-  if (!parts.some((p) => p.stati)) return by;
+  if (!parts.some((p) => p.stati || p.stima)) return by;
   const out = new Map(by);
   for (const p of parts) {
+    if (p.stima) out.set(p.key, p.stima);
     const c = by.get(p.key);
     if (!p.stati || !c) continue;
     const eaten = eatenWith(

@@ -16,7 +16,7 @@ import { setClosureVerb } from "../day/closure";
 import { ensureWeekTargetsVerb, recomputeWeekTargetsVerb } from "../energy/ensure";
 import { changeSetVerb, removeSetVerb, saveSetVerb } from "../training/sets";
 import { changeSideVerb } from "../training/side";
-import { setEstimateNumVerb } from "../entries/estimate";
+import { setEstimateNameVerb, setEstimateNumVerb } from "../entries/estimate";
 import {
   addEntryLineVerb,
   removeEntryLineVerb,
@@ -137,6 +137,7 @@ export const ENTRY_VERBS = [
   setEntryChoiceVerb,
   setEntryServingsVerb,
   setEstimateNumVerb,
+  setEstimateNameVerb,
 ] as const;
 
 /** A voce of its own storage: a session and its exercises, an activity, a trip, money, pantry. */

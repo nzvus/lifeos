@@ -89,6 +89,8 @@ export const addParentVerb = defineVerb({
     const { db, owner } = w;
     const meals = await liveMeals(db, owner);
     if (childId === parentId || !meals.has(childId) || !meals.has(parentId)) return false;
+    // a stima has no ingredienti: nothing goes inside it (W-56)
+    if ((await readRecipeFamily(db, owner)).partsOf(childId) === null) return false;
     if ((await heldBy(db, owner, parentId, meals)).has(childId)) return false;
     if ((await heldBy(db, owner, childId, meals)).has(parentId)) return false;
     const [last] = await db
