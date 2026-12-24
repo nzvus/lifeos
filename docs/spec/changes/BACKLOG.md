@@ -121,10 +121,12 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
   **Left:** the cause, then 0 px, held by a check.
 
 - **W-260** *(23 Dec, from W-252’s Builder, read in the code, not the user’s words; joins W-201)* A meal’s line changed on its page and taken back with «Annulla» is not stored as it was: after a marca, the gone marca’s name is lost; after a removal, the line comes back last, on the usual marca, without its stati. And two lines of one food, one on a gone marca and one on none, have one key: a tap on the first changes the second.
-  **Left:** `MealIngredients.tsx` uses the door’s own undo, as `heldSet` does; a line’s own id in the key; tests seen to fail.
+  **Built 24 Dec:** the door’s own undo; each line’s own name in the table, the gone marca’s in it. 11 of 12 new tests (`meal-lines.db.test.ts`) fail on the old code; after each «Annulla» every table is as before. Not seen in a browser. Undo: `git revert`.
+  **Left:** two lines of one food with different stati, one on a gone marca: `presetChoices` is keyed by food, so the pasto counts one line’s stati for both (read in the code, not run).
 
 - **W-257** *(23 Dec, from A1’s equality run, not the user’s words; joins W-245)* The value of a water row in the add’s list still depends on the order of the rows: on a shuffled device 428 of 430 asks are equal (26 Oct and 24 Nov differ); 265 before W-245.
-  **Left:** the read with no order, found with `a1/mend/mixed-two.mts`; then 430 of 430.
+  **Built 24 Dec:** `readUses` had no order: now by when it was made, then id; two glasses in one minute give one number in 24 of 24 orders on the disk.
+  **Left:** 430 of 430, with `a1/mend/mixed-two.mts` on x1yoga. Found: the water row shows the first glass made in a minute, a tap logs the last (`lastOf`, `things/log.ts`): one of the two, the newest, for both.
 
 - **W-183** *(his 13 Dec, chat, on Q-495; verbatim, whole, two messages; session 5, joins W-182, W-10, W-03, Q-138; the reel: `~/Syncthing/Hints/instagram/2026-12-11 hassan.builds_ DgwJk9zvRnI.md`)* «Comunque non ci siamo affatto Questa cosa del consumo di neon, degli alert eccetera non va affatto bene. Usa il consiglio dei prompt delusionali per diminuire al minimo possibile dimostrabile il consumo di queste cose. Lo stesso lo applicheremo per la velocità e altre altri parametri non funzionali» «Sì, comunque il consiglio non riguardava solo quello. È un reel recente su quello che riprende quel, quel post. Ma lo amplifica, nel senso che ne parla di più e dà ulteriori consigli»
   **Read as (Claude):** Q-495's «cut a fifth» is refused as too timid; the method is the reel's, for this and then for every non-functional number (speed first): (1) a bold target (100 times less); (2) where it is not met, the floor proven, not claimed; (3) no test edited, skipped or deleted; (4) measured before and after, on his export.
