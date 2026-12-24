@@ -499,6 +499,7 @@ const HELPERS = {
     "W",
     "an entry's type, day and source, row locked (`for update`); entries/*",
   ],
+  lockOwner: ["W", "the owner's lock, no row read; the sync's batch (sync/batch.ts:200)"],
   mergePreview: ["O", "what a merge moves; verbs/index.ts:491 and :570, actions.ts:89"],
   openDeviceRow: ["W", "the device row opened; device.ts:107"],
   outboxBatch: ["W", "the unsent changes; device.ts:175"],
