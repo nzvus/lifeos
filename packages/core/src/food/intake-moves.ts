@@ -30,7 +30,7 @@ export type MoveValue = {
 export type MoveEntryValue = { entryId: string; field: string; text: string | null };
 
 /** Values a meal may carry and still be moved: the app's ruolo and the planned hour. */
-const MOVABLE = new Set(["role", "roleSource", "plannedStart"]);
+const MOVABLE = new Set(["role", "roleSource", "plannedStart", "tickedStart"]);
 const COMPOUNDS = new Set(["caffeine", "creatine", "taurine"]);
 
 export function intakeMoves(t: {

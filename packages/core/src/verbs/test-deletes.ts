@@ -105,6 +105,7 @@ export const DELETES: Record<string, readonly string[]> = {
   setEntryNote: ["entries.note"],
   moveEntry: ["entries.endAt"],
   setEntryTime: ["entries.startAt", "entries.endAt"],
+  swapPlannedStart: ["entry_values:tickedStart"],
   restoreEntry: ["entries.deletedAt"],
   removeEntryLine: ["entry_lines", "entry_line_values:*"],
   setEntryLineBrand: [
