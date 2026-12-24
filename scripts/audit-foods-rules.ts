@@ -152,8 +152,8 @@ export function audit(t: Tables, ref: Reference = new Map()): Finding[] {
       for (const [f, v] of own(x.id)) if (v.num !== null) n[f] = Number(v.num);
     return n;
   };
-  const known = (cibo: Item, field: string) => {
-    const r = ref.get(`${cibo.name.toLowerCase()}|${field}`);
+  const known = (food: Item, field: string) => {
+    const r = ref.get(`${food.name.toLowerCase()}|${field}`);
     return r && { value: text(r.value), source: r.source };
   };
   const brandsOf = (food: Item) =>
@@ -391,9 +391,9 @@ type Named = { cibo?: string; name?: string; source?: string };
 export function reference(files: readonly Record<string, unknown>[]): Reference {
   const out = new Map<string, { value: number; source: string }>();
   const put = (e: Named, field: string, num: unknown) => {
-    const cibo = e.cibo ?? e.name;
-    if (cibo && num != null && num !== "" && namesARow(e.source ?? ""))
-      out.set(`${cibo.toLowerCase()}|${field}`, {
+    const food = e.cibo ?? e.name;
+    if (food && num != null && num !== "" && namesARow(e.source ?? ""))
+      out.set(`${food.toLowerCase()}|${field}`, {
         value: Number(num),
         source: e.source!,
       });
