@@ -11,7 +11,7 @@
  *                    (Robinson 2024; ACSM 2026: near failure or 2–3 in
  *                    reserve) — compounds 1–3, isolation 0–2
  */
-import { median } from "./stats";
+import { median } from "../stats";
 
 export type EffortRole = "compound" | "isolation" | "core" | "cardio";
 export const RIR_BAND: Record<EffortRole, [number, number]> = {

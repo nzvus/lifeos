@@ -7,6 +7,8 @@
  * The boards' `trend` and `pace` are not here: in the app the engines
  * compute them (E4, E5), and F only writes the result.
  */
+import { iso } from "./calendar";
+
 const NB = " ";
 const MINUS = "−";
 /** Decimals per unit; grams get one decimal under 100 (0,2 g of salt), none above. */
@@ -29,7 +31,7 @@ const DEC: Record<string, number> = {
   "": 1,
 };
 const SMALL: Record<string, number> = { g: 100 };
-const MONTHS = [
+export const MONTHS = [
   "gennaio",
   "febbraio",
   "marzo",
@@ -72,10 +74,6 @@ function n(v: number, d: number, keep = false): string {
  * «perché c'è questo carattere strano?»). */
 const shown = (unit: string) => (unit === "l" ? "L" : unit);
 const u = (s: string, unit: string) => (unit ? s + NB + shown(unit) : s);
-const iso = (s: string) => {
-  const [y, m, d] = s.split("-").map(Number);
-  return new Date(Date.UTC(y!, m! - 1, d!));
-};
 function isoWeek(s: string): number {
   const t = iso(s);
   const day = (t.getUTCDay() + 6) % 7;

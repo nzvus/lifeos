@@ -3,8 +3,7 @@
  * times). An old address goes to the day it named.
  */
 import { redirect } from "next/navigation";
-
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
+import { ISO_DAY } from "@lifeos/core/shapes";
 
 export default async function OldAdd({
   searchParams,
@@ -12,5 +11,5 @@ export default async function OldAdd({
   searchParams: Promise<{ giorno?: string | string[] }>;
 }) {
   const { giorno: day } = await searchParams;
-  redirect(typeof day === "string" && ISO.test(day) ? "/oggi/" + day : "/oggi");
+  redirect(typeof day === "string" && ISO_DAY.test(day) ? "/oggi/" + day : "/oggi");
 }

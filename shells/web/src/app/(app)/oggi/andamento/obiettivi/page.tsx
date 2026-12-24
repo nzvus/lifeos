@@ -7,13 +7,13 @@
  * «+ Nuovo obiettivo» opens the editor.
  */
 import { Box, F, PageHeader, Key, Page, Say, Section } from "@lifeos/kit";
-import { ownerClock } from "@/app/_server/clock";
+import { ownerToday } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { readDayTargets } from "@lifeos/core/day";
 import { weekCostsReader } from "@lifeos/core/energy";
 import { targetWords } from "@/features/day/nutrients";
-import { addDays, logicalDay } from "@lifeos/core/engines/time";
+import { addDays, isoWeek } from "@lifeos/core/engines/time";
 import {
   readGoals,
   readMinutes,
@@ -69,8 +69,7 @@ async function progressOf(
     g.value !== null
   ) {
     const [kind, field, text] = hours;
-    const t = new Date(today + "T00:00:00Z").getUTCDay();
-    const monday = addDays(today, -((t + 6) % 7));
+    const monday = isoWeek(today).from;
     return {
       type: "hours",
       minutes: await readMinutes(db, owner, kind, field, text, monday, today),
@@ -82,7 +81,7 @@ async function progressOf(
 export default async function GoalsPage() {
   const owner = await requireOwner();
   const db = await getDb();
-  const today = logicalDay(new Date(), (await ownerClock()).clock);
+  const today = await ownerToday();
   const goals = await readGoals(db, owner, today);
   const weight = goals.some((g) => g.source === "weight");
   const [all, targets] = await Promise.all([
