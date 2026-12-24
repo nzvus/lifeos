@@ -92,7 +92,7 @@ export type DayActions = PlanLog & {
   /** «Togli i previsti»: the ids that went to the trash, and the undo. */
   removePlanned: (ids: string[]) => Promise<{ gone: string[]; undo: string | null }>;
   /** «Nell'Elenco» on a food voce (W-56, Q-263 (a)): what it did or why not, and its undo. */
-  repeat?: RepeatActions;
+  repeat?: RepeatActions | undefined;
   toLibrary?: (id: string) => Promise<(Shelved & { undo: string | null }) | null>;
   /** «tieni le 20:00»: the planned time back on an entry ticked done; its time and undo. */
   swapTime?: (id: string) => Promise<{ at: string; undo: string | null } | null>;
