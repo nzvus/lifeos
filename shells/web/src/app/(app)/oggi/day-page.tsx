@@ -124,6 +124,7 @@ import { dayActions } from "./day-actions";
 import { DayClose } from "@/features/day/DayClose";
 import { DayRough } from "@/features/day/DayRough";
 import { RedrawDay } from "@/features/day/RedrawDay";
+import { redrawDay } from "@/features/day/redraw-day";
 import { AREA_HREF, areaOf, areaOfFam } from "@/features/places";
 import { areaHrefs } from "@/features/area-chips";
 import { costWords } from "@lifeos/core/food/cost";
@@ -743,12 +744,7 @@ export async function DayPage({
           {area === "oggi" && date <= today && (
             <RedrawDay
               eaten={whole?.nutrients.kcal?.v ?? 0}
-              usual={usualFor(energyWeek, energyRows, date)}
-              meals={(card?.e?.pasti ?? []).map((p) => ({
-                key: p.key,
-                kcal: p.kcal,
-                tone: p.sub ? `var(--moment-${p.sub})` : (card?.e?.tone ?? "var(--ink)"),
-              }))}
+              {...redrawDay(card?.e, energyRows, date)}
               closed={closed}
               said={rough.get(date) ?? null}
             >

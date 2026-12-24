@@ -24,25 +24,44 @@ const FROM = 240;
 const pad = (n: number) => String(n).padStart(2, "0");
 const show = (m: number) => pad(Math.floor(m / 60) % 24) + ":" + pad(m % 60);
 const parse = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
-const partOf = (m: number) => {
-  const x = m < FROM ? m + 1440 : m;
-  return PARTS.find((p) => x >= p.from && x < p.to)!.key;
-};
-
-/** The sky band's own drawing (`DayPart`), small: the sun at its height on the day's arc. */
-function Sun({ f }: { f: number }) {
+/** The sky band's own drawing (`DayPart`), small: the sun on the day's arc, half set by evening. */
+function Sun({ part }: { part: Part }) {
+  const f = part.sun;
   return (
-    <svg className="rd-sun" viewBox="0 0 36 21" aria-hidden="true">
+    <svg className={"rd-sun " + part.key} viewBox="0 0 36 21" aria-hidden="true">
       <path className="arc" d="M4 18 A14 13 0 0 1 32 18" />
+      {part.key === "evening" ? (
+        <path className="sun" d="M22 17.5 A5 5 0 0 1 32 17.5 Z" />
+      ) : (
+        <circle
+          className="sun"
+          cx={4 + 28 * f}
+          cy={18 - 13 * Math.sin(Math.PI * f)}
+          r="4"
+        />
+      )}
       <line className="hz" x1="1" x2="35" y1="18" y2="18" />
-      <circle cx={4 + 28 * f} cy={18 - 13 * Math.sin(Math.PI * f)} r="3.6" />
     </svg>
   );
 }
 
-const Lead = ({ of }: { of: GlyphOf }) => (
+/** A slider in a row a finger moves aside keeps its finger: else the row's swipe deletes it. */
+const own = {
+  "data-own-swipe": "",
+  onPointerDown: (e: PointerEvent) => e.stopPropagation(),
+};
+
+/** The tile that begins a line; the days' own holds the whole week, seven dots, the chosen lit. */
+const Lead = ({ of, days }: { of: GlyphOf; days?: number[] }) => (
   <span className="rd-lead">
     <Glyph of={of} size="s" decorative />
+    {days && (
+      <span className="rd-dots" aria-hidden="true">
+        {WORDS.recurrence.days.map((d, i) => (
+          <i key={d} className={days.includes(i + 1) ? "on" : undefined} />
+        ))}
+      </span>
+    )}
   </span>
 );
 
@@ -97,13 +116,25 @@ function SkyRuler({
       aria-valuenow={hour}
       aria-valuetext={timed ? show(hour) : PARTS.find((p) => p.key === at.part)!.word}
       onKeyDown={(e) => {
-        const d = { ArrowLeft: -5, ArrowRight: 5, PageDown: -60, PageUp: 60 }[e.key];
-        if (d) onAt({ minute: (hour + d + 1440) % 1440 });
+        const d = {
+          ArrowLeft: -5,
+          ArrowDown: -5,
+          ArrowRight: 5,
+          ArrowUp: 5,
+          PageDown: -60,
+          PageUp: 60,
+        }[e.key];
+        const end = { Home: FROM, End: FROM - 5 }[e.key];
+        if (d === undefined && end === undefined) return;
+        e.preventDefault();
+        onAt({ minute: end ?? (hour + d! + 1440) % 1440 });
       }}
+      data-own-swipe=""
       onPointerDown={(e) => {
-        const t = (e.target as Element).closest<HTMLElement>("[data-part]");
+        e.stopPropagation();
+        const t = (e.target as Element).closest<HTMLElement>("[data-sky]");
         e.currentTarget.setPointerCapture(e.pointerId);
-        press.current = { x: e.clientX, moved: false, part: t?.dataset["part"] ?? null };
+        press.current = { x: e.clientX, moved: false, part: t?.dataset["sky"] ?? null };
       }}
       onPointerMove={(e) => {
         const p = press.current;
@@ -115,8 +146,8 @@ function SkyRuler({
         const p = press.current;
         press.current = null;
         if (!p || p.moved) return;
-        // the time's own flag tapped: back to the hour; a sky tapped: the whole part
-        if (p.part) onAt({ part: p.part as RedrawPart });
+        // a sky tapped: the whole part; tapped again, or the flag: back to the hour
+        if (p.part && (timed || p.part !== at.part)) onAt({ part: p.part as RedrawPart });
         else onAt({ minute: hour });
       }}
       onPointerCancel={() => (press.current = null)}
@@ -124,15 +155,62 @@ function SkyRuler({
       {PARTS.map((p) => (
         <span
           key={p.key}
-          data-part={p.key}
+          data-sky={p.key}
           className={"rd-skypart " + p.key + (!timed && at.part === p.key ? " on" : "")}
           style={{ flexGrow: p.to - p.from }}
         >
-          <Sun f={p.sun} />
+          <Sun part={p} />
+        </span>
+      ))}
+      {[360, 720, 1080, 1440].map((m) => (
+        <span
+          key={m}
+          className="rd-tick"
+          style={{ left: ((m - FROM) / 1440) * 100 + "%" }}
+        >
+          {pad((m / 60) % 24)}
         </span>
       ))}
       <span className="rd-pin" />
-      <span className="rd-flag">{show(hour)}</span>
+      {timed && <span className="rd-flag">{show(hour)}</span>}
+    </div>
+  );
+}
+
+/** The week as the plan draws it: a day a column, what repeats a block at its hour or part. */
+function Week({
+  days,
+  at,
+  onFlip,
+}: {
+  days: number[];
+  at: RedrawAt;
+  onFlip: (n: number) => void;
+}) {
+  const p = "part" in at ? PARTS.find((x) => x.key === at.part)! : null;
+  const from = p
+    ? p.from
+    : FROM + ((("minute" in at ? at.minute : 0) - FROM + 1440) % 1440);
+  const y = (m: number) => (((m - FROM) / 1440) * 100).toFixed(1) + "%";
+  const place = {
+    "--y": y(from),
+    "--tall": p ? y(p.to - p.from + FROM) : "0%",
+  } as CSSProperties;
+  return (
+    <div className="rd-days" role="group" aria-label="In che giorni">
+      {WORDS.recurrence.days.map((d, i) => (
+        <button
+          key={d}
+          type="button"
+          className="rd-col"
+          aria-pressed={days.includes(i + 1)}
+          aria-label={WORDS.recurrence.daysLong[i]}
+          onClick={() => onFlip(i + 1)}
+        >
+          {d[0]!.toUpperCase()}
+          <span style={place}>{days.includes(i + 1) && <i />}</span>
+        </button>
+      ))}
     </div>
   );
 }
@@ -164,23 +242,22 @@ export function RedrawRepeat({
     setAt(a);
     if ("minute" in a) setHour(a.minute);
   };
-  // at least one day stays
   const flip = (n: number) => {
-    const next = days.includes(n) ? days.filter((x) => x !== n) : [...days, n].sort();
-    if (next.length) setDays(next);
+    setDays(days.includes(n) ? days.filter((x) => x !== n) : [...days, n].sort());
   };
   const timed = "minute" in at;
-  const part = timed ? partOf(hour) : at.part;
   // one place, one key: what repeats untouched can be stopped, a change (or a new one) is said
   const stops = repeats && JSON.stringify([days, at]) === JSON.stringify([d0, a0]);
   const keys = (
     <button
       type="button"
-      className={"rd-key " + (stops ? "stop" : "save")}
-      aria-label={stops ? "Non ripetere più" : "Ripeti"}
+      className={"rd-key save" + (stops ? " on" : "")}
+      aria-pressed={stops}
+      disabled={!days.length}
+      aria-label={stops ? "Si ripete: tocca per smettere" : "Ripeti"}
       onClick={() => (stops ? onStop() : onSave(days, at))}
     >
-      <Glyph of={{ ui: stops ? "refresh" : "done" }} size="s" decorative />
+      <Glyph of={{ ui: "done" }} size="s" decorative />
     </button>
   );
   const clock = (
@@ -199,7 +276,7 @@ export function RedrawRepeat({
     </button>
   );
   const opened = ruler && timed && (
-    <div className="rd-ruler">
+    <div className="rd-ruler" {...own}>
       <ClockPicker
         value={show(hour)}
         onSave={() => {}}
@@ -209,65 +286,47 @@ export function RedrawRepeat({
       />
     </div>
   );
+  const time = (
+    <div className="rd-line">
+      <Lead of={{ ui: "time" }} />
+      {look === "a2" ? (
+        <SkyRuler at={at} hour={hour} onAt={put} />
+      ) : (
+        <>
+          {clock}
+          {PARTS.map((p) => {
+            const on = !timed && at.part === p.key;
+            return (
+              <button
+                key={p.key}
+                type="button"
+                className="rd-chip sun"
+                aria-pressed={on}
+                aria-label={p.word}
+                onClick={() => put(on ? { minute: hour } : { part: p.key })}
+              >
+                <Sun part={p} />
+              </button>
+            );
+          })}
+          {keys}
+        </>
+      )}
+    </div>
+  );
   return (
     <div ref={self} className={"rd rd-" + look} role="group" aria-label="Ripeti">
       <div className="rd-line">
-        <Lead of={{ place: "piano" }} />
-        {look === "a3" ? clock : <Days days={days} onFlip={flip} />}
-        {look !== "a1" && keys}
+        <Lead of={{ place: "piano" }} {...(look === "a3" ? {} : { days })} />
+        {look === "a3" ? (
+          <Week days={days} at={at} onFlip={flip} />
+        ) : (
+          <Days days={days} onFlip={flip} />
+        )}
+        {look === "a2" && keys}
       </div>
-      {look === "a1" && (
-        <div className="rd-line">
-          <Lead of={{ ui: "time" }} />
-          {clock}
-          {PARTS.map((p) => (
-            <button
-              key={p.key}
-              type="button"
-              className="rd-chip sun"
-              aria-pressed={!timed && at.part === p.key}
-              aria-label={p.word}
-              onClick={() => put({ part: p.key })}
-            >
-              <Sun f={p.sun} />
-            </button>
-          ))}
-          {keys}
-        </div>
-      )}
-      {look === "a2" && (
-        <div className="rd-line">
-          <Lead of={{ ui: "time" }} />
-          <SkyRuler at={at} hour={hour} onAt={put} />
-        </div>
-      )}
+      {time}
       {opened}
-      {look === "a3" &&
-        PARTS.map((p) => (
-          <div key={p.key} className={"rd-line rd-week" + (part === p.key ? " on" : "")}>
-            <button
-              type="button"
-              className="rd-lead"
-              aria-label={p.word}
-              aria-pressed={!timed && part === p.key}
-              onClick={() => put({ part: p.key })}
-            >
-              <Sun f={p.sun} />
-            </button>
-            {WORDS.recurrence.days.map((d, i) => (
-              <button
-                key={d}
-                type="button"
-                className="rd-cell"
-                aria-label={WORDS.recurrence.daysLong[i] + ", " + p.word}
-                aria-pressed={part === p.key && days.includes(i + 1)}
-                onClick={() => (part === p.key ? flip(i + 1) : put({ part: p.key }))}
-              >
-                {part === p.key ? d[0]!.toUpperCase() : ""}
-              </button>
-            ))}
-          </div>
-        ))}
     </div>
   );
 }

@@ -427,6 +427,15 @@ for (let n = 30; n >= 0; n--) {
   const plate = rice.map(([f, g]): [string, number] => [f, Math.round(g * size)]);
   if (!now) await meal(day, "20:15", "dinner", bowl, plate);
 }
+// TRIAL (redraw): the days closed whole, all but yesterday, the one the pictures close
+await db.insert(s.decisions).values(
+  Array.from({ length: 29 }, (_, i) => ({
+    userId,
+    kind: "day_closed" as const,
+    day: back(i + 2),
+    payload: { state: "complete" },
+  })),
+);
 await meal(TODAY, "20:15", "dinner", bowl, rice, { status: "planned" });
 await entry("nap", back(1), "14:30", {}, { endAt: instant(back(1), "14:50") });
 await entry("journal", back(1), "21:30", {}, { note: "Una giornata inventata." });

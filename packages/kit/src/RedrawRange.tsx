@@ -15,21 +15,22 @@ export type RedrawSaid = { low: number; high: number } | "whole" | null;
 type End = "low" | "high";
 const MAX = 8000;
 const STEP = 100;
+const BIN = 250;
 const pc = (v: number) => ((Math.min(MAX, v) / MAX) * 100).toFixed(2) + "%";
 const n = (v: number) => F.n(v, 0);
 
 export function RedrawRange({
   look,
   eaten: raw,
-  usual,
+  past,
   meals,
   said,
   onSay,
 }: {
   look: string;
   eaten: number;
-  /** Their usual day, one SD each side: where a normal day lies. */
-  usual: { low: number; high: number } | null;
+  /** Their past closed days' totals, kcal: the columns b3's window slides over. */
+  past: number[];
   meals: RedrawMeal[];
   said: RedrawSaid;
   onSay: (r: RedrawSaid) => void;
@@ -39,13 +40,13 @@ export function RedrawRange({
     said && said !== "whole" ? said : { low: eaten, high: eaten },
   );
   const [on, setOn] = useState(said !== null);
-  const [live, setLive] = useState<End | "both" | null>(null);
+  const [live, setLive] = useState<End | null>(null);
   const el = useRef<HTMLDivElement>(null);
   const hold = useRef<{
     x: number;
     low: number;
     high: number;
-    who: End | "both" | null;
+    who: End | null;
     moved: boolean;
   } | null>(null);
   const snap = (v: number) =>
@@ -62,18 +63,17 @@ export function RedrawRange({
     );
   const down = (e: PointerEvent) => {
     const b = el.current!.getBoundingClientRect();
+    e.stopPropagation();
     e.currentTarget.setPointerCapture(e.pointerId);
     const a = b.left + (r.low / MAX) * b.width;
     const z = b.left + (r.high / MAX) * b.width;
-    // the two at one place: the way the finger goes picks; far apart, the middle moves both
+    // close together: the way the finger goes picks the end; else the nearest one
     const who =
-      z - a < 1
+      z - a < 32
         ? null
-        : z - a > 96 && Math.abs(e.clientX - (a + z) / 2) < (z - a) / 2 - 32
-          ? "both"
-          : Math.abs(e.clientX - a) < Math.abs(e.clientX - z)
-            ? "low"
-            : "high";
+        : Math.abs(e.clientX - a) < Math.abs(e.clientX - z)
+          ? "low"
+          : "high";
     hold.current = { x: e.clientX, ...r, who, moved: false };
   };
   const move = (e: PointerEvent) => {
@@ -82,12 +82,9 @@ export function RedrawRange({
     if (!h || (!h.moved && Math.abs(px) < 4)) return;
     h.moved = true;
     const d = (px / el.current!.getBoundingClientRect().width) * MAX;
-    h.who ??= d > 0 ? "high" : "low";
+    h.who ??= d > 0 || h.low === eaten ? "high" : "low";
     setLive(h.who);
-    if (h.who !== "both") return put(h.who, h, h[h.who] + d);
-    const wide = h.high - h.low;
-    const low = snap(Math.min(h.low + d, MAX - wide));
-    change({ low, high: Math.min(MAX, low + wide) });
+    put(h.who, h, h[h.who] + d);
   };
   const up = (e: PointerEvent) => {
     const h = hold.current;
@@ -101,10 +98,10 @@ export function RedrawRange({
   };
   const point = r.low === r.high;
   const whole = point && r.low === eaten;
-  const text = point ? n(r.low) : n(r.low) + "–" + n(r.high);
+  const text = point ? n(r.low) : "≈ " + n(r.low) + "–" + n(r.high);
   const thumb = (who: End) => (
     <span
-      className={"rd-grip " + who + (live === who || live === "both" ? " live" : "")}
+      className={"rd-grip " + who + (live === who ? " live" : "")}
       role="slider"
       tabIndex={0}
       aria-label={who === "low" ? "Almeno" : "Al massimo"}
@@ -116,9 +113,10 @@ export function RedrawRange({
         const d = { ArrowLeft: -STEP, ArrowDown: -STEP, ArrowRight: STEP, ArrowUp: STEP }[
           e.key
         ];
-        if (d === undefined) return;
+        const end = { Home: eaten, End: MAX }[e.key];
+        if (d === undefined && end === undefined) return;
         e.preventDefault();
-        put(who, r, r[who] + d);
+        put(who, r, end ?? r[who] + d!);
       }}
     />
   );
@@ -127,15 +125,18 @@ export function RedrawRange({
     onPointerDown: down,
     onPointerMove: move,
     onPointerUp: up,
+    "data-own-swipe": "",
+    // the page took the finger to scroll: what it moved goes back
     onPointerCancel: () => {
+      const h = hold.current;
       hold.current = null;
+      if (h?.moved) setR({ low: h.low, high: h.high });
       setLive(null);
     },
     style: {
       "--from": pc(r.low),
       "--to": pc(r.high),
       "--eaten": pc(eaten),
-      ...(usual ? { "--u0": pc(usual.low), "--u1": pc(usual.high) } : {}),
     } as CSSProperties,
   };
   const tick = (
@@ -148,7 +149,7 @@ export function RedrawRange({
           ? "Riapri la giornata"
           : whole
             ? "Chiudi la giornata: ho segnato tutto"
-            : "Segna circa " + text + " kcal"
+            : "Segna circa " + n(r.low) + "–" + n(r.high) + " kcal"
       }
       onClick={() => {
         setOn(!on);
@@ -166,10 +167,21 @@ export function RedrawRange({
   const body = (
     <>
       <i className="rd-span" />
-      {usual && <i className="rd-usual" />}
       {thumb("low")}
       {thumb("high")}
     </>
+  );
+  const ticks = [0, 2000, 4000, 6000].map((v) => (
+    <span key={v} className={"rd-tick" + (v ? "" : " first")} style={{ left: pc(v) }}>
+      {n(v)}
+    </span>
+  ));
+  const says = (
+    <span className="rd-says">
+      <Glyph of={{ nutrient: "kcal" }} size="xs" decorative />
+      <b>{text}</b>
+      <small>kcal</small>
+    </span>
   );
   const cls =
     "rd rd-day rd-" +
@@ -188,11 +200,7 @@ export function RedrawRange({
             <div className="rd-track" {...drag}>
               <i className="rd-logged" />
               {body}
-              {[0, 2000, 4000, 6000].map((v) => (
-                <span key={v} className="rd-tick" style={{ left: pc(v) }}>
-                  {n(v)}
-                </span>
-              ))}
+              {ticks}
               <span className="rd-flag low">{n(r.low)}</span>
               {!point && <span className="rd-flag high">{n(r.high)}</span>}
             </div>
@@ -207,11 +215,7 @@ export function RedrawRange({
       <div className={cls} {...name}>
         <div className="rd-line">
           <div className="rd-tile">
-            <span className="rd-says">
-              <Glyph of={{ nutrient: "kcal" }} size="xs" decorative />
-              <b>{text}</b>
-              <small>kcal</small>
-            </span>
+            {says}
             <div className="rd-bar" {...drag}>
               {meals.map((m, i) => (
                 <i
@@ -221,6 +225,7 @@ export function RedrawRange({
                 />
               ))}
               {body}
+              {ticks}
             </div>
           </div>
           {tick}
@@ -228,19 +233,34 @@ export function RedrawRange({
       </div>
     );
   }
+  // b3: how often a day came to each total, as the clock draws their hours; the window over it
+  const bars = Array.from(
+    { length: MAX / BIN },
+    (_, i) =>
+      past.filter((v) => Math.min(MAX - 1, v) >= i * BIN && v < (i + 1) * BIN).length,
+  );
+  const top = Math.max(1, ...bars);
   return (
     <div className={cls} {...name}>
       <div className="rd-line">
-        {lead}
-        <span className="rd-total">
-          <b>{text}</b>
-          <small>kcal</small>
-        </span>
+        <div className="rd-tile">
+          {says}
+          <div className="rd-cols" {...drag}>
+            {bars.map((x, i) => (
+              <i
+                key={i}
+                className={
+                  "rd-col1" + ((i + 1) * BIN > r.low && i * BIN < r.high ? " in" : "")
+                }
+                style={{ left: pc(i * BIN), height: x ? 20 + (80 * x) / top + "%" : 0 }}
+              />
+            ))}
+            <i className="rd-logged" />
+            {body}
+            {ticks}
+          </div>
+        </div>
         {tick}
-      </div>
-      <div className="rd-thin" {...drag}>
-        <i className="rd-logged" />
-        {body}
       </div>
     </div>
   );

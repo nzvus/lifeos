@@ -4,19 +4,19 @@
 import type { ReactNode } from "react";
 import { RedrawRange, type RedrawMeal } from "@lifeos/kit";
 import type { Closure } from "@lifeos/core/day";
-import type { RoughDay, UsualDay } from "@lifeos/core/engines/body/rough";
+import type { RoughDay } from "@lifeos/core/engines/body/rough";
 import { useRedraw } from "./redraw-look";
 
 export function RedrawDay({
   eaten,
-  usual,
+  past,
   meals,
   closed,
   said,
   children,
 }: {
   eaten: number;
-  usual: UsualDay | null;
+  past: number[];
   meals: RedrawMeal[];
   closed: Closure | null;
   said: RoughDay | null;
@@ -29,7 +29,7 @@ export function RedrawDay({
       key={look}
       look={look}
       eaten={eaten}
-      usual={usual && { low: usual.kcal - usual.sd, high: usual.kcal + usual.sd }}
+      past={past}
       meals={meals}
       said={closed ? "whole" : said}
       onSay={() => {}}
