@@ -7,7 +7,7 @@ import {
   type CSSProperties,
   type PointerEvent,
 } from "react";
-import { ClockPicker } from "./ClockPicker";
+import { ClockPicker, typedClock } from "./ClockPicker";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
 import { WORDS } from "./words";
@@ -45,7 +45,8 @@ function Sun({ part }: { part: Part }) {
   );
 }
 
-/** A slider in a row a finger moves aside keeps its finger: else the row's swipe deletes it. */
+/** The block stands in a row a finger moves aside: it keeps its fingers, else a drag begun on any
+ * of its tiles deletes the meal. */
 const own = {
   "data-own-swipe": "",
   onPointerDown: (e: PointerEvent) => e.stopPropagation(),
@@ -66,8 +67,18 @@ const Lead = ({ of, days }: { of: GlyphOf; days?: number[] }) => (
 );
 
 function Days({ days, onFlip }: { days: number[]; onFlip: (n: number) => void }) {
+  const [end, setEnd] = useState(false);
   return (
-    <div className="rd-scroll" role="group" aria-label="In che giorni">
+    <div
+      className={"rd-scroll" + (end ? " end" : "")}
+      role="group"
+      aria-label="In che giorni"
+      onScroll={(e) => {
+        const r = e.currentTarget;
+        // `end` takes the padding away (16): asked with it, so it never flickers
+        setEnd(r.scrollLeft + r.clientWidth >= r.scrollWidth - (end ? 20 : 17));
+      }}
+    >
       {WORDS.recurrence.days.map((d, i) => (
         <button
           key={d}
@@ -95,13 +106,19 @@ function SkyRuler({
   onAt: (a: RedrawAt) => void;
 }) {
   const el = useRef<HTMLDivElement>(null);
-  const press = useRef<{ x: number; moved: boolean; part: string | null } | null>(null);
+  const [typing, setTyping] = useState(false);
+  const press = useRef<{
+    x: number;
+    moved: boolean;
+    on: string | null;
+    was: RedrawAt;
+  } | null>(null);
   const timed = "minute" in at;
   const spot = ((((hour - FROM + 1440) % 1440) / 1440) * 100).toFixed(2) + "%";
   const follow = (e: PointerEvent) => {
     const b = el.current!.getBoundingClientRect();
-    const f = Math.min(0.999, Math.max(0, (e.clientX - b.left) / b.width));
-    onAt({ minute: (Math.round((f * 1440) / 5) * 5 + FROM) % 1440 });
+    const f = Math.max(0, (e.clientX - b.left) / b.width);
+    onAt({ minute: (Math.min(1435, Math.round((f * 1440) / 5) * 5) + FROM) % 1440 });
   };
   return (
     <div
@@ -116,6 +133,13 @@ function SkyRuler({
       aria-valuenow={hour}
       aria-valuetext={timed ? show(hour) : PARTS.find((p) => p.key === at.part)!.word}
       onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return;
+        // the hour, then each part, then the hour: what a tap on a sky does
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          const next = PARTS[timed ? 0 : PARTS.findIndex((p) => p.key === at.part) + 1];
+          return onAt(next ? { part: next.key } : { minute: hour });
+        }
         const d = {
           ArrowLeft: -5,
           ArrowDown: -5,
@@ -131,10 +155,14 @@ function SkyRuler({
       }}
       data-own-swipe=""
       onPointerDown={(e) => {
-        e.stopPropagation();
+        if (typing) return;
         const t = (e.target as Element).closest<HTMLElement>("[data-sky]");
         e.currentTarget.setPointerCapture(e.pointerId);
-        press.current = { x: e.clientX, moved: false, part: t?.dataset["sky"] ?? null };
+        // the mark under the finger is the hour itself, never the sky behind it
+        const b = e.currentTarget.getBoundingClientRect();
+        const mark = b.left + (parseFloat(spot) / 100) * b.width;
+        const on = Math.abs(e.clientX - mark) < 12 ? null : (t?.dataset["sky"] ?? null);
+        press.current = { x: e.clientX, moved: false, on, was: at };
       }}
       onPointerMove={(e) => {
         const p = press.current;
@@ -146,11 +174,16 @@ function SkyRuler({
         const p = press.current;
         press.current = null;
         if (!p || p.moved) return;
-        // a sky tapped: the whole part; tapped again, or the flag: back to the hour
-        if (p.part && (timed || p.part !== at.part)) onAt({ part: p.part as RedrawPart });
+        // a sky tapped: the whole part; tapped again, or its mark: the hour; the hour tapped is typed
+        if (p.on && (timed || p.on !== at.part)) onAt({ part: p.on as RedrawPart });
+        else if (timed && !p.on) setTyping(true);
         else onAt({ minute: hour });
       }}
-      onPointerCancel={() => (press.current = null)}
+      onPointerCancel={() => {
+        // the page took the finger to scroll: what it moved goes back
+        if (press.current?.moved) onAt(press.current.was);
+        press.current = null;
+      }}
     >
       {PARTS.map((p) => (
         <span
@@ -162,7 +195,7 @@ function SkyRuler({
           <Sun part={p} />
         </span>
       ))}
-      {[360, 720, 1080, 1440].map((m) => (
+      {[480, 900, 1320].map((m) => (
         <span
           key={m}
           className="rd-tick"
@@ -172,7 +205,23 @@ function SkyRuler({
         </span>
       ))}
       <span className="rd-pin" />
-      {timed && <span className="rd-flag">{show(hour)}</span>}
+      {timed && !typing && <span className="rd-flag k-editable">{show(hour)}</span>}
+      {typing && (
+        <input
+          className="rd-flag k-editable"
+          inputMode="numeric"
+          aria-label="Scrivi l’ora"
+          defaultValue={show(hour)}
+          autoFocus
+          onFocus={(e) => e.currentTarget.select()}
+          onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+          onBlur={(e) => {
+            const m = typedClock(e.currentTarget.value);
+            if (m !== null) onAt({ minute: m });
+            setTyping(false);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -220,6 +269,7 @@ export function RedrawRepeat({
   days: d0,
   at: a0,
   repeats,
+  differs = false,
   onSave,
   onStop,
 }: {
@@ -227,13 +277,16 @@ export function RedrawRepeat({
   days: number[];
   at: RedrawAt;
   repeats: boolean;
-  onSave: (days: number[], at: RedrawAt) => void;
+  /** This entry's amounts are not those that repeat: a tile asks to take them. */
+  differs?: boolean;
+  onSave: (days: number[], at: RedrawAt, amounts: boolean) => void;
   onStop: () => void;
 }) {
   const [days, setDays] = useState(d0);
   const [at, setAt] = useState<RedrawAt>(a0);
   const [hour, setHour] = useState("minute" in a0 ? a0.minute : 480);
   const [ruler, setRuler] = useState(false);
+  const [amounts, setAmounts] = useState(false);
   const self = useRef<HTMLDivElement>(null);
   useEffect(() => {
     self.current?.scrollIntoView?.({ block: "nearest" });
@@ -247,7 +300,8 @@ export function RedrawRepeat({
   };
   const timed = "minute" in at;
   // one place, one key: what repeats untouched can be stopped, a change (or a new one) is said
-  const stops = repeats && JSON.stringify([days, at]) === JSON.stringify([d0, a0]);
+  const stops =
+    repeats && !amounts && JSON.stringify([days, at]) === JSON.stringify([d0, a0]);
   const keys = (
     <button
       type="button"
@@ -255,7 +309,7 @@ export function RedrawRepeat({
       aria-pressed={stops}
       disabled={!days.length}
       aria-label={stops ? "Si ripete: tocca per smettere" : "Ripeti"}
-      onClick={() => (stops ? onStop() : onSave(days, at))}
+      onClick={() => (stops ? onStop() : onSave(days, at, amounts))}
     >
       <Glyph of={{ ui: "done" }} size="s" decorative />
     </button>
@@ -276,7 +330,7 @@ export function RedrawRepeat({
     </button>
   );
   const opened = ruler && timed && (
-    <div className="rd-ruler" {...own}>
+    <div className="rd-ruler">
       <ClockPicker
         value={show(hour)}
         onSave={() => {}}
@@ -315,13 +369,24 @@ export function RedrawRepeat({
     </div>
   );
   return (
-    <div ref={self} className={"rd rd-" + look} role="group" aria-label="Ripeti">
+    <div ref={self} className={"rd rd-" + look} role="group" aria-label="Ripeti" {...own}>
       <div className="rd-line">
         <Lead of={{ place: "piano" }} {...(look === "a3" ? {} : { days })} />
         {look === "a3" ? (
           <Week days={days} at={at} onFlip={flip} />
         ) : (
           <Days days={days} onFlip={flip} />
+        )}
+        {differs && (
+          <button
+            type="button"
+            className="rd-chip amounts"
+            aria-pressed={amounts}
+            aria-label="Con le quantità di qui"
+            onClick={() => setAmounts((x) => !x)}
+          >
+            <Glyph of={{ icon: "scale-outline" }} size="s" decorative />
+          </button>
         )}
         {look === "a2" && keys}
       </div>

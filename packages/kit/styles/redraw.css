@@ -110,8 +110,17 @@
   mask-image: linear-gradient(90deg, black calc(100% - var(--sp-5)), transparent);
 }
 .rd-sun {
-  width: var(--sp-5);
+  width: min(var(--sp-5), calc(100% - var(--sp-2)));
   height: auto;
+}
+/* slid to its end nothing more is cut: the last day ends on the row's edge */
+.rd-scroll > :last-child::after {
+  right: 0;
+}
+.rd-scroll.end {
+  padding-right: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 .rd-sun .arc,
 .rd-sun .hz {
@@ -142,7 +151,7 @@
   width: var(--rule-heavy);
   height: var(--rule-heavy);
   border-radius: 50%;
-  background: color-mix(in srgb, var(--rd-c) 35%, transparent);
+  background: color-mix(in srgb, var(--rd-c) 60%, transparent);
 }
 .rd-dots i.on {
   background: var(--ink);
@@ -153,7 +162,7 @@
   position: relative;
   display: flex;
   flex: 1 1 0;
-  gap: var(--ring);
+  gap: var(--sp-1);
   height: var(--rd-tall);
   touch-action: pan-y;
   user-select: none;
@@ -162,9 +171,9 @@
 .rd-skypart {
   display: flex;
   flex: 1 1 0;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: center;
-  padding-bottom: var(--lh-b4);
+  padding-top: var(--sp-1);
   border-radius: var(--r-control);
   box-shadow: var(--rd-vs);
   color: var(--ink);
@@ -216,7 +225,7 @@
 }
 
 .rd-flag {
-  --w: 48px;
+  --w: 52px;
   position: absolute;
   top: var(--ring);
   left: clamp(
@@ -238,6 +247,9 @@
 }
 .rd-sky:not(.timed) .rd-pin {
   opacity: 0.5;
+}
+.rd-sky:not(.timed) .rd-tick {
+  color: var(--ink);
 }
 
 /* a3: the week as the plan draws it: a day a column, the block at its hour or over its part */
@@ -317,7 +329,7 @@
   border-radius: var(--ring);
   background: var(--ink);
   box-shadow: 0 0 0 1px var(--sheet);
-  z-index: 1;
+  z-index: 2;
 }
 .rd-grip.high {
   left: var(--to);
@@ -337,9 +349,8 @@
 .rd-day.said .rd-grip {
   opacity: 0;
 }
-/* said: only the tick, tapped again, opens it */
 .rd-day.said :is(.rd-track, .rd-bar, .rd-cols) {
-  pointer-events: none;
+  cursor: default;
 }
 .rd-day.said :is(.rd-tile, .rd-scale) {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--herb) 55%, transparent);
@@ -472,8 +483,18 @@
   box-shadow: inset -1px 0 0 var(--sheet);
 }
 .rd-b2 .rd-grip {
-  top: calc(-1 * var(--ring));
-  bottom: calc(-1 * var(--ring));
+  top: 0;
+  bottom: 0;
+}
+.rd-b2 .rd-says {
+  height: var(--lh-b4);
+  margin-bottom: var(--ring);
+}
+.rd-b2 .rd-tile {
+  padding-bottom: var(--ring);
+}
+.rd-b2 .k-mbar-part:first-child {
+  border-radius: var(--r-mark) 0 0 var(--r-mark);
 }
 
 /* b3: their past days as columns, as the clock draws their hours; a window with two sides */
@@ -482,17 +503,19 @@
 }
 .rd-cols {
   flex: 1;
+  margin-top: var(--sp-1);
   margin-bottom: var(--sp-3);
   border-bottom: 1px solid var(--hairline);
 }
 .rd-day .rd-col1 {
   bottom: 0;
+  z-index: 1;
   width: 3%;
   border-radius: var(--ring) var(--ring) 0 0;
-  background: color-mix(in srgb, var(--ink) 22%, transparent);
+  background: color-mix(in srgb, var(--ink) 48%, transparent);
 }
 .rd-day .rd-col1.in {
-  background: color-mix(in srgb, var(--ink) 70%, transparent);
+  background: color-mix(in srgb, var(--ink) 90%, transparent);
 }
 .rd-b3 .rd-logged {
   bottom: 0;
@@ -515,6 +538,18 @@
 /* the key that opened it stays lit, as a chip that is on */
 .k-btn.act.icon.refresh[aria-pressed="true"] {
   background: color-mix(in srgb, var(--fam) 26%, transparent);
+}
+.rd-flag.k-editable {
+  position: absolute;
+}
+.rd-chip.amounts {
+  flex: none;
+  min-width: var(--touch-dense);
+}
+input.rd-flag {
+  padding: 0;
+  border: 0;
+  outline: var(--ring) solid var(--focus);
 }
 .rd-chip.sun {
   flex: 1 1 0;

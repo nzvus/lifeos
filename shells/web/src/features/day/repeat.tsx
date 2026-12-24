@@ -135,7 +135,8 @@ function RepeatPanel({
         days={days}
         at={now?.at ?? { minute: time ? minuteOf(time) : 480 }}
         repeats={!!now}
-        onSave={(d, at) => onSave({ days: d, at }, amounts)}
+        differs={!!now?.differs}
+        onSave={(d, at, own) => onSave({ days: d, at }, own)}
         onStop={onStop}
       />
     );

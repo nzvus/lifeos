@@ -64,12 +64,14 @@ export function RedrawRange({
   const down = (e: PointerEvent) => {
     const b = el.current!.getBoundingClientRect();
     e.stopPropagation();
+    // said: only the tick opens it again
+    if (on) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     const a = b.left + (r.low / MAX) * b.width;
     const z = b.left + (r.high / MAX) * b.width;
-    // close together: the way the finger goes picks the end; else the nearest one
+    // at one place the way the finger goes picks the end; else the nearest one
     const who =
-      z - a < 32
+      z - a < 1
         ? null
         : Math.abs(e.clientX - a) < Math.abs(e.clientX - z)
           ? "low"
@@ -98,18 +100,21 @@ export function RedrawRange({
   };
   const point = r.low === r.high;
   const whole = point && r.low === eaten;
-  const text = point ? n(r.low) : "≈ " + n(r.low) + "–" + n(r.high);
+  const size = point ? n(r.low) : n(r.low) + "–" + n(r.high);
+  const text = (whole ? "" : "≈ ") + size;
   const thumb = (who: End) => (
     <span
       className={"rd-grip " + who + (live === who ? " live" : "")}
       role="slider"
-      tabIndex={0}
+      tabIndex={on ? -1 : 0}
+      aria-disabled={on}
       aria-label={who === "low" ? "Almeno" : "Al massimo"}
       aria-valuemin={who === "low" ? eaten : r.low}
       aria-valuemax={who === "low" ? r.high : MAX}
       aria-valuenow={r[who]}
       aria-valuetext={n(r[who]) + " kcal"}
       onKeyDown={(e: KeyboardEvent) => {
+        if (on) return;
         const d = { ArrowLeft: -STEP, ArrowDown: -STEP, ArrowRight: STEP, ArrowUp: STEP }[
           e.key
         ];
@@ -149,7 +154,7 @@ export function RedrawRange({
           ? "Riapri la giornata"
           : whole
             ? "Chiudi la giornata: ho segnato tutto"
-            : "Segna circa " + n(r.low) + "–" + n(r.high) + " kcal"
+            : "Segna circa " + size + " kcal"
       }
       onClick={() => {
         setOn(!on);
@@ -201,7 +206,7 @@ export function RedrawRange({
               <i className="rd-logged" />
               {body}
               {ticks}
-              <span className="rd-flag low">{n(r.low)}</span>
+              <span className="rd-flag low">{point ? text : n(r.low)}</span>
               {!point && <span className="rd-flag high">{n(r.high)}</span>}
             </div>
           </div>
