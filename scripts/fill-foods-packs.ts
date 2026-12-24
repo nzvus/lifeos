@@ -9,11 +9,7 @@ import { and, eq } from "drizzle-orm";
 import type { Db } from "../packages/core/src/db/db";
 import { catalogValues, priceObservations } from "../packages/core/src/db/schema";
 import { isValidGtin } from "../packages/core/src/food/barcode";
-import {
-  createFormat,
-  createProduct,
-  setPackPrice,
-} from "../packages/core/src/food/edit";
+import { createFormat, setPackPrice } from "../packages/core/src/food/edit";
 import type { Owner } from "../packages/core/src/identity/owner";
 import { ownedBy } from "../packages/core/src/identity/owner";
 import { act } from "../packages/core/src/verbs";
@@ -50,7 +46,8 @@ export async function packSteps(
     items: Item[];
     cibi: ReadonlyMap<string, Item>;
     has: ReadonlyMap<string, ReadonlyMap<string, string | null>>;
-    labelOf: (cId: string) => Record<string, string>;
+    /** A new brand from its food's label values, each with its source (W-201); its id. */
+    makeBrand: (tx: Db, foodId: string, name: string) => Promise<string>;
   },
   out: { steps: Step[]; kept: string[]; missing: Set<string> },
 ) {
@@ -181,13 +178,7 @@ export async function packSteps(
         `NEW pack ${p.cibo} › ${p.marca}${b ? "" : " (new marca)"} › ${name}` +
         `${p.barcode ? ` barcode ${p.barcode}` : ""}  [${p.why}]`,
       run: async (tx) => {
-        let brandId = b?.id;
-        if (!brandId) {
-          const made = await createProduct(tx, owner, c.id, p.marca, ctx.labelOf(c.id));
-          if (typeof made === "string")
-            throw new Error(`${p.cibo} › ${p.marca}: ${made}`);
-          brandId = made.id;
-        }
+        const brandId = b?.id ?? (await ctx.makeBrand(tx, c.id, p.marca));
         const made = await createFormat(tx, owner, brandId, {
           name,
           unit: p.unit,

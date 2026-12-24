@@ -41,6 +41,7 @@ describe("unsourced (W-205)", () => {
       "fill Riso · i: stima dell'agente",
       "correct Pane · folate: §322",
       "foods Tofu: typical",
+      "brand Latte › label: (no source)",
       "brand Latte › ca: valori tipici",
     ]);
   });

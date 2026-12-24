@@ -54,8 +54,11 @@ export function unsourced(data: Record<string, unknown>): string[] {
   for (const k of ["fill", "correct", "label", "foods"])
     for (const e of list(k))
       if (!(k === "correct" && e.num === null)) check(`${k} ${nameOf(e)}`, e.source);
-  for (const b of list("brands"))
+  for (const b of list("brands")) {
+    // its own label, copied onto the new brand (W-201)
+    if (b.label) check(`brand ${nameOf(b)} › label`, b.labelSource as string | undefined);
     for (const [k, v] of Object.entries((b.estimates ?? {}) as Record<string, Entry>))
       check(`brand ${nameOf(b)} › ${k}`, v.source);
+  }
   return bad;
 }

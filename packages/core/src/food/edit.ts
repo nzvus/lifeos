@@ -66,6 +66,36 @@ export function checkFood(
 const typedValues = z.record(z.string(), z.string());
 const unit = z.enum(["g", "ml"]);
 
+/** Where each value comes from (MOD-12), by field; one not named is typed. */
+export type ValueSources = Record<string, { source: string; confidence: string }>;
+const valueSources: z.ZodType<ValueSources> = z.record(
+  z.string(),
+  z.object({ source: z.string(), confidence: z.string() }),
+);
+
+/**
+ * Pure: a food's or a brand's label values to copy onto a new brand, each with its own source and
+ * confidence (W-201): a copy is never «typed» unless what it copies was.
+ */
+export function labelCopy(
+  rows: readonly {
+    field: string;
+    num: string | null;
+    source: string;
+    confidence: string;
+  }[],
+): { values: Partial<Record<FoodField, string>>; sources: ValueSources } {
+  const values: Partial<Record<FoodField, string>> = {};
+  const sources: ValueSources = {};
+  for (const f of SNAPSHOT_FIELDS) {
+    const r = rows.find((x) => x.field === f);
+    if (!r || r.num === null) continue;
+    values[f] = r.num;
+    sources[f] = { source: r.source, confidence: r.confidence };
+  }
+  return { values, sources };
+}
+
 /** A new food with its unit (g or ml) and typed values; "taken" if a live food has the name. */
 export const createFoodVerb = defineVerb({
   name: "createFood",
@@ -112,12 +142,18 @@ export function createFood(
 /**
  * A new product of a food (ADR-0055): its brand as its name, the values its
  * label gives (the others are the food's); "taken" if the food has a live
- * product with that name, "gone" if the food is not a live one of the owner.
+ * product with that name, "gone" if the food is not a live one of the owner. A value copied
+ * from elsewhere names its source in `sources`; the others are typed (W-201).
  */
 export const createProductVerb = defineVerb({
   name: "createProduct",
-  input: z.object({ foodId: z.string(), brand: z.string(), values: typedValues }),
-  write: async (w, { foodId, brand, values }, given) => {
+  input: z.object({
+    foodId: z.string(),
+    brand: z.string(),
+    values: typedValues,
+    sources: valueSources.optional(),
+  }),
+  write: async (w, { foodId, brand, values, sources }, given) => {
     const food = await liveItem(w.db, w.owner, foodId, "food");
     if (!food) return "gone" as const;
     if (await liveTwin(w.db, w.owner, "product", brand, foodId)) return "taken" as const;
@@ -132,7 +168,12 @@ export const createProductVerb = defineVerb({
     const id = row!.id;
     await w.add(
       catalogValues,
-      Object.entries(values).map(([field, num]) => ({ itemId: id, field, num })),
+      Object.entries(values).map(([field, num]) => ({
+        itemId: id,
+        field,
+        num,
+        ...sources?.[field],
+      })),
     );
     return { id };
   },
@@ -144,14 +185,21 @@ export function createProduct(
   foodId: string,
   brand: string,
   values: Partial<Record<FoodField, string>>,
+  sources?: ValueSources,
 ): Promise<{ id: string } | "taken" | "gone"> {
-  return call(db, owner, createProductVerb, { foodId, brand, values });
+  return call(db, owner, createProductVerb, {
+    foodId,
+    brand,
+    values,
+    ...(sources ? { sources } : {}),
+  });
 }
 
 /**
  * «+» on a food's brands (his §197): a new product named `brand`, its label's values copied from
  * `fromId` — the most used brand, picked by the caller — when that is a live product of this food;
- * else only the food's. Its price and its formats stay its own (bought, scanned).
+ * else only the food's. Each value keeps its source (W-201). Its price and its formats stay its
+ * own (bought, scanned).
  */
 export async function createProductFrom(
   db: Db,
@@ -160,10 +208,15 @@ export async function createProductFrom(
   brand: string,
   fromId: string | null,
 ): Promise<{ id: string } | "taken" | "gone"> {
-  const values: Partial<Record<FoodField, string>> = {};
+  let copy: ReturnType<typeof labelCopy> = { values: {}, sources: {} };
   if (fromId) {
     const rows = await db
-      .select({ field: catalogValues.field, num: catalogValues.num })
+      .select({
+        field: catalogValues.field,
+        num: catalogValues.num,
+        source: catalogValues.source,
+        confidence: catalogValues.confidence,
+      })
       .from(catalogValues)
       .innerJoin(catalogItems, eq(catalogItems.id, catalogValues.itemId))
       .where(
@@ -175,12 +228,9 @@ export async function createProductFrom(
           isNull(catalogItems.deletedAt),
         ),
       );
-    const fields = new Set<string>(SNAPSHOT_FIELDS);
-    for (const r of rows)
-      if (r.num !== null && fields.has(r.field))
-        values[r.field as FoodField] = String(r.num);
+    copy = labelCopy(rows);
   }
-  return createProduct(db, owner, foodId, brand, values);
+  return createProduct(db, owner, foodId, brand, copy.values, copy.sources);
 }
 
 /** A kind's or micro's value before it was changed, to put it back (his §224: «Annulla»). */

@@ -34,6 +34,7 @@ import {
   createFormat,
   createProduct,
   joinPack,
+  labelCopy,
   productByBrand,
   setEstimate,
   setPackPrice,
@@ -107,6 +108,8 @@ type Data = Packs & {
     estimates: Record<string, Value>;
     /** Its own label (a photo), when it differs from its food's; else the food's (PAT-17). */
     label?: Record<string, string>;
+    /** Where that label was read (W-201, W-205): refused without it. */
+    labelSource?: string;
   }[];
   /**
    * A value Claude's own fill wrote, corrected (his §322: a US enriched record's iron and folate
@@ -227,7 +230,7 @@ const norm = (s: string) =>
     .trim()
     .toLowerCase();
 const has = new Map<string, Map<string, string | null>>();
-const sourceOf = new Map<string, string | null>();
+const sourceOf = new Map<string, { source: string; confidence: string }>();
 for (const v of await db
   .select({
     itemId: catalogValues.itemId,
@@ -235,25 +238,35 @@ for (const v of await db
     num: catalogValues.num,
     text: catalogValues.text,
     source: catalogValues.source,
+    confidence: catalogValues.confidence,
   })
   .from(catalogValues)
   .where(ownedBy(catalogValues, owner))) {
   if (!has.has(v.itemId)) has.set(v.itemId, new Map());
-  sourceOf.set(`${v.itemId}:${v.field}`, v.source);
+  sourceOf.set(`${v.itemId}:${v.field}`, v);
   // a number, or a text such as the group
   has.get(v.itemId)!.set(v.field, v.num ?? v.text);
 }
 
-/** A food's label values, so a new brand only differs by its own (PAT-17). */
-const labelOf = (cId: string) =>
-  Object.fromEntries(
-    SNAPSHOT_FIELDS.flatMap((k) => {
-      const n = has.get(cId)?.get(k);
-      return n === undefined || n === null ? [] : [[k, n]];
-    }),
+/** A food's label values, so a new brand only differs by its own (PAT-17), each with its source. */
+type Label = ReturnType<typeof labelCopy>;
+const labelOf = (cId: string): Label =>
+  labelCopy(
+    [...(has.get(cId) ?? [])].map(([field, num]) => ({
+      field,
+      num,
+      ...sourceOf.get(`${cId}:${field}`)!,
+    })),
   );
 
 type Tx = NonNullable<typeof db>;
+/** A new brand of a food, from its food's label unless it has its own; its id. */
+const makeBrand = async (tx: Tx, foodId: string, name: string, own?: Label) => {
+  const from = own ?? labelOf(foodId);
+  const r = await createProduct(tx, owner, foodId, name, from.values, from.sources);
+  if (typeof r === "string") throw new Error(`marca ${name}: ${r}`);
+  return r.id;
+};
 type Step = { what: string; run: (tx: Tx) => Promise<void> };
 const steps: Step[] = [];
 const kept: string[] = [];
@@ -314,6 +327,7 @@ for (const l of data.label ?? []) {
   for (const [k, v] of diff) {
     if (!has.has(c.id)) has.set(c.id, new Map());
     has.get(c.id)!.set(k, v);
+    sourceOf.set(`${c.id}:${k}`, as(l.source));
   }
   steps.push({
     what:
@@ -572,7 +586,7 @@ for (const k of data.correct ?? []) {
     continue;
   }
   const now = has.get(c.id)?.get(k.field);
-  const from = sourceOf.get(`${c.id}:${k.field}`);
+  const from = sourceOf.get(`${c.id}:${k.field}`)?.source;
   if (from !== k.was) {
     kept.push(
       `${k.cibo} · ${k.field} = ${now ?? "–"} (${
@@ -627,15 +641,12 @@ for (const b of data.brands) {
     run: async (tx) => {
       let id = twin?.id;
       if (!id) {
-        const made = await createProduct(
-          tx,
-          owner,
-          c.id(),
-          b.name,
-          b.label ?? (c.isNew ? {} : labelOf(c.id())),
+        const read = as(b.labelSource!);
+        const sources = Object.fromEntries(
+          Object.keys(b.label ?? {}).map((k) => [k, read]),
         );
-        if (typeof made === "string") throw new Error(`${b.cibo} › ${b.name}: ${made}`);
-        id = made.id;
+        const own = b.label && { values: b.label, sources };
+        id = await makeBrand(tx, c.id(), b.name, own);
       }
       for (const [field, v] of todo) {
         const r = await setEstimate(tx, owner, id, field, v.num, as(v.source));
@@ -668,7 +679,7 @@ for (const g of data.groups ?? []) {
   });
 }
 
-await packSteps(db, owner, data, { items, cibi: knownFoods, has, labelOf }, {
+await packSteps(db, owner, data, { items, cibi: knownFoods, has, makeBrand }, {
   steps,
   kept,
   missing,
@@ -724,17 +735,7 @@ for (const p of data.prices ?? []) {
         brand?.id ??
         // a brand an earlier step of this run made (its brands list)
         (await productByBrand(tx, owner, c.id(), p.marca));
-      if (!brandId) {
-        const made = await createProduct(
-          tx,
-          owner,
-          c.id(),
-          p.marca,
-          c.isNew ? {} : labelOf(c.id()),
-        );
-        if (typeof made === "string") throw new Error(`${p.cibo} › ${p.marca}: ${made}`);
-        brandId = made.id;
-      }
+      if (!brandId) brandId = await makeBrand(tx, c.id(), p.marca);
       let packId = pack?.id;
       if (!packId) {
         const made = await createFormat(tx, owner, brandId, {
