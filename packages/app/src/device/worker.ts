@@ -18,6 +18,7 @@ import type { Db } from "@lifeos/core/db/db";
 import { keepFor } from "@lifeos/core/db/kept";
 import * as schema from "@lifeos/core/db/schema";
 import { readHeld } from "@lifeos/core/sync/outbox";
+import type { ActAsk, Acted } from "./acts";
 import { Asks, type Answered, type Ask } from "./asks";
 import type { DayAnswered, DayAsk } from "./day";
 import { Device, overHttp, type DeviceState } from "./device";
@@ -50,10 +51,16 @@ export type FromWorker =
   /** The answer to the page's ask number `answer` (`asks.ts`, slice 8). */
   | { answer: number; value: Answered }
   /** The answer to the page's ask for a whole day (`day.ts`). */
-  | { dayAnswer: number; value: DayAnswered };
+  | { dayAnswer: number; value: DayAnswered }
+  /** The answer to the page's ask for one of Oggi's writes (`acts.ts`). */
+  | { actAnswer: number; value: Acted };
 
 /** What the page tells the worker: shown again, or an ask with its number (a day's: `day.ts`). */
-export type ToWorker = "show" | { ask: number; req: Ask } | { ask: number; day: DayAsk };
+export type ToWorker =
+  | "show"
+  | { ask: number; req: Ask }
+  | { ask: number; day: DayAsk }
+  | { ask: number; act: ActAsk };
 
 const tell = (m: FromWorker) => postMessage(m);
 
@@ -162,6 +169,12 @@ async function start() {
         (value) => tell({ dayAnswer: m.ask, value }),
         () => tell({ dayAnswer: m.ask, value: { failed: true } }),
       );
+    else if ("act" in m)
+      void asks.answerAct(m.act).then(
+        (value) => tell({ actAnswer: m.ask, value }),
+        // thrown: nothing was written
+        () => tell({ actAnswer: m.ask, value: { failed: true } }),
+      );
     else
       void asks.answer(m.req).then(
         (value) => tell({ answer: m.ask, value }),
@@ -177,7 +190,8 @@ async function start() {
     hear = (m) => {
       if (m === "show") return;
       const value = { off: true } as const;
-      tell("day" in m ? { dayAnswer: m.ask, value } : { answer: m.ask, value });
+      if ("act" in m) tell({ actAnswer: m.ask, value });
+      else tell("day" in m ? { dayAnswer: m.ask, value } : { answer: m.ask, value });
     };
     await asks.settled();
     await device.close();

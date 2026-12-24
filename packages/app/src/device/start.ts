@@ -9,6 +9,7 @@
  * ends it: every ask then answers `off` at once, those waiting too, and the page takes the server's
  * way until it is loaded again.
  */
+import type { ActAsk, Acted } from "./acts";
 import type { Answered, Ask } from "./asks";
 import type { DeviceState } from "./device";
 import type { FromWorker, ToWorker } from "./worker";
@@ -20,6 +21,7 @@ let ended = false;
 let last: FromWorker[] = [];
 let asked = 0;
 const waiting = new Map<number, (a: Answered) => void>();
+const acting = new Map<number, (a: Acted) => void>();
 const ears = new Set<(m: FromWorker) => void>();
 
 /** The worker's words since it started (its open, then its states), for a screen and a check. */
@@ -49,6 +51,16 @@ export function ask(req: Ask): Promise<Answered> {
   });
 }
 
+/** One of Oggi's writes asked of the worker (`acts.ts`); `off` when none runs. */
+export function askAct(act: ActAsk): Promise<Acted> {
+  if (!worker) return Promise.resolve({ off: true });
+  const n = ++asked;
+  return new Promise((done) => {
+    acting.set(n, done);
+    worker!.postMessage({ ask: n, act } satisfies ToWorker);
+  });
+}
+
 /** Each word the worker says from now on; answers the way to stop hearing. */
 export function heard(ear: (m: FromWorker) => void): () => void {
   ears.add(ear);
@@ -62,6 +74,8 @@ function end() {
   ended = true;
   waiting.forEach((done) => done({ off: true }));
   waiting.clear();
+  acting.forEach((done) => done({ off: true }));
+  acting.clear();
 }
 
 export function startDevice(): void {
@@ -73,6 +87,11 @@ export function startDevice(): void {
     if ("answer" in m) {
       waiting.get(m.answer)?.(m.value);
       waiting.delete(m.answer);
+      return;
+    }
+    if ("actAnswer" in m) {
+      acting.get(m.actAnswer)?.(m.value);
+      acting.delete(m.actAnswer);
       return;
     }
     last = [...last.slice(-19), m];

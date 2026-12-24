@@ -86,4 +86,30 @@ describe("the device's end on the page (DT-60)", () => {
     await expect(waiting).resolves.toEqual({ off: true });
     expect(w.ended).toBe(false);
   });
+
+  it("an act: asked by its number, answered apart from an ask; off when the worker goes", async () => {
+    const { ask, askAct, heard, startDevice } = await import("./start");
+    const act = {
+      name: "addWater",
+      args: ["2026-12-18", 250],
+      now: "2026-12-18T12:00:00Z",
+    };
+    await expect(askAct(act)).resolves.toEqual({ off: true });
+    startDevice();
+    const w = FakeWorker.made[0]!;
+    const words: FromWorker[] = [];
+    heard((m) => words.push(m));
+    const box = ask(read);
+    const one = askAct(act);
+    expect(w.sent.at(-1)).toEqual({ ask: 2, act });
+    const value = { value: { id: "x", undo: "device:t" }, wrote: true, ms: 3 };
+    w.say({ actAnswer: 2, value });
+    await expect(one).resolves.toEqual(value);
+    // its answer is no word of the device's state
+    expect(words).toEqual([]);
+    const two = askAct(act);
+    w.say({ off: "taken" });
+    await expect(two).resolves.toEqual({ off: true });
+    await expect(box).resolves.toEqual({ off: true });
+  });
 });
