@@ -339,8 +339,9 @@ export function Box({
                 ? " is-moved is-leaving"
                 : "") +
             " bands" +
-            // nothing more to open: its name and its second line are read here, whole
-            (levels ? "" : " says")
+            // nothing more to open: its name and its second line are read here, whole; a thing's
+            // shut row (it asks for the drawing) keeps the Library's one line
+            (levels || drawing ? "" : " says")
           }
           // Closed, the whole box opens it, not only its head (his 19 Nov: «interagibili per
           // intero»); a tap on its own buttons and links stays theirs. Open, only the head

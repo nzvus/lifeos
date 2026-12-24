@@ -7931,6 +7931,9 @@ button.k-kname::after {
   padding-inline: 4px;
 }
 .k-box.says .k-top .k-head > .k-hlead > .k-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   min-width: 0;
   white-space: normal;
 }
