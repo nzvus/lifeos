@@ -69,8 +69,8 @@ export type Which = "this" | "new";
 export type ToLibrary = (as?: Which) => Promise<true | void>;
 
 /**
- * «Nell'Elenco» (W-56, Q-263 (a)): a word key of the actions row (PAT-101: «salva come pasto»)
- * on a type the verbs' table gives the action, never a type named here (MOD-02). `asking`: what it
+ * «Nell'Elenco» (W-56, Q-263 (a)): an icon of the actions row, the Elenco's own (PAT-101: «salva
+ * come pasto»; W-207: never a word key) on a type the verbs' table gives the action, never a type named here (MOD-02). `asking`: what it
  * opens in place under the row (`library-act.tsx`).
  */
 export function libraryAct(
@@ -83,6 +83,7 @@ export function libraryAct(
         {
           key: "toLibrary",
           label: food.library.key,
+          icon: "library",
           onClick,
           ...(asking ? { opened: asking } : {}),
         },
