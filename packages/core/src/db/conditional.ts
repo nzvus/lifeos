@@ -22,6 +22,13 @@
  *      A server that starts knowing nothing takes an answer from there and asks the database
  *      its md5 before using it (step 2), never trusting it on the position: a woken server
  *      costs one md5 per read, not the rows.
+ *   6. Those md5s came one after another, as the page asks its reads: 30 turns to the database.
+ *      So the store also holds, beside a request's first statement, which answers that request
+ *      went on to use (`after`). A server that holds nothing takes them all together as the
+ *      second statement is asked, and step 4's sweep checks them in one statement. Nothing is
+ *      used that the sweep did not find equal: the list says only what to ask for. It is read
+ *      only by who asks the same first statement with the same owner's id, and an answer in it
+ *      whose values do not hold that id is left out.
  *
  * It sits under Drizzle, on the driver's `query` (client.ts, test-db.ts): reads inside a
  * transaction use the transaction's own client and never pass here, nor does any write.
@@ -110,7 +117,19 @@ export type Stored = {
 export type Store = {
   get: (key: string) => Promise<Stored | null>;
   set: (key: string, entry: Stored) => void;
+  /** Holds the server up until some work ends after the answer went out (step 6's list). */
+  later?: ((work: Promise<unknown>) => void) | undefined;
 };
+
+/** Step 6: an owner's or a thing's id, as Postgres prints a uuid. */
+const ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+/** Step 6: the requests remembered after one first statement, and the answers of each. */
+const REQUESTS = 4;
+const ANSWERS = 150;
+/** A request's list is written this long after its first read, when it has read its page. */
+const LIST_AFTER_MS = 2000;
+/** The longest a server that starts waits for all of them; then it asks one by one (step 5). */
+const TOGETHER_MS = 400;
 
 const STAMP = "__stamp";
 const HASH = `md5(coalesce(string_agg(__c::text, chr(10)), ''))`;
@@ -193,7 +212,32 @@ type Kept = {
   own?: boolean;
 };
 
-type Scope = { lsn: Promise<string | null> | null; sweep: boolean };
+/** Step 6: a request's first statement, the ids among its values, the list kept beside it. */
+type First = {
+  key: string;
+  own: unknown[];
+  after: Promise<Stored | null> | null;
+  together?: Promise<void>;
+};
+type Scope = {
+  lsn: Promise<string | null> | null;
+  sweep: boolean;
+  first?: First;
+  /** The keys read after the first; `telling`: they will be written for the next server. */
+  used: Set<string>;
+  telling?: boolean;
+};
+
+/** A key's statement and values; null when it is no key. */
+function partsOf(key: string): { text: string; params: unknown[] } | null {
+  const at = key.indexOf("|[");
+  if (at < 0) return null;
+  try {
+    return { text: key.slice(0, at), params: JSON.parse(key.slice(at + 1)) as unknown[] };
+  } catch {
+    return null;
+  }
+}
 
 export function conditionalReads<C>(
   send: Send<C>,
@@ -211,6 +255,8 @@ export function conditionalReads<C>(
   const noDelta = new Set<string>();
   const only = new Set<string>();
   const canMove = new Map<string, boolean>();
+  /** Step 6: the lists as this process knows them, by first statement; the newest first. */
+  const lists = new Map<string, string[][]>();
   let held = 0;
   let noPosition = false;
 
@@ -267,6 +313,74 @@ export function conditionalReads<C>(
     };
     keep(key, entry);
     return kept.get(key);
+  }
+
+  const listKey = (first: string) => `after|${first}`;
+
+  /** Step 6: which answers a request used, for the next server: the newest request first. */
+  function remember(first: string, used: Set<string>) {
+    const mine = [...used].slice(0, ANSWERS);
+    if (lists.get(first)?.some((l) => mine.every((k) => l.includes(k)))) return;
+    // the same page on another day, or after a write: its second statement's text is its name
+    const name = (l: string[]) => partsOf(l[0] ?? "")?.text;
+    const others = (lists.get(first) ?? []).filter((l) => name(l) !== name(mine));
+    const rows = [mine, ...others].slice(0, REQUESTS);
+    lists.set(first, rows);
+    const entry = { text: "after", params: [], stamp: "", rows, fields: undefined };
+    options.store?.set(listKey(first), entry);
+  }
+
+  /** Step 6: the answers of the request that went on as this one does, all asked at once. */
+  async function together(scope: Scope, first: First, text: string, ctx: C) {
+    const got = await first.after;
+    const rows = got?.text === "after" && Array.isArray(got.rows) ? got.rows : [];
+    const known = rows.filter((l) => l.every((k) => typeof k === "string")) as string[][];
+    if (!lists.has(first.key)) lists.set(first.key, known);
+    const list = known.find((l) => partsOf(l[0] ?? "")?.text === text);
+    if (!list) return;
+    await Promise.all(
+      list.slice(0, ANSWERS).map(async (key) => {
+        const its = kept.has(key) ? null : partsOf(key);
+        if (its?.params.some((v) => first.own.includes(v)))
+          await stored(key, its.text, its.params, TIMED.test(its.text));
+      }),
+    );
+    const lsn = await position(scope, ctx);
+    if (lsn !== null) await sweep(lsn, ctx);
+  }
+
+  /** Step 6 for one read of a request: what it waits for, null when there is nothing to. */
+  function gather(scope: Scope, key: string, text: string, params: unknown[], ctx: C) {
+    if (!options.store) return null;
+    if (!scope.first) {
+      const own = params.filter((v) => typeof v === "string" && ID.test(v));
+      const cold = own.length > 0 && !kept.has(key);
+      scope.first = {
+        ...{ key, own },
+        after: cold ? options.store.get(listKey(key)).catch(() => null) : null,
+      };
+      return null;
+    }
+    const { first } = scope;
+    if (key === first.key || first.own.length === 0) return null;
+    scope.used.add(key);
+    if (first.after)
+      first.together ??= Promise.race([
+        together(scope, first, text, ctx).catch(() => undefined),
+        new Promise<void>((done) => setTimeout(done, TOGETHER_MS)),
+      ]);
+    if (!scope.telling && !lists.get(first.key)?.some((l) => l.includes(key))) {
+      scope.telling = true;
+      const work = new Promise<void>((done) => {
+        const timer = setTimeout(() => {
+          if (scope.used.size > 3) remember(first.key, scope.used);
+          done();
+        }, LIST_AFTER_MS);
+        if (!options.store?.later) (timer as { unref?: () => void }).unref?.();
+      });
+      options.store.later?.(work);
+    }
+    return first.together ?? null;
   }
 
   function touch(key: string, entry: Kept): Kept {
@@ -434,6 +548,8 @@ export function conditionalReads<C>(
       return null;
     }
     const timed = TIMED.test(text);
+    const wait = scope && gather(scope, key, text, params, ctx);
+    if (wait) await wait;
     const lsn = scope && !timed ? await position(scope, ctx) : null;
     const had = kept.get(key) ?? (await stored(key, text, params, timed));
     if (had) {
@@ -462,10 +578,12 @@ export function conditionalReads<C>(
     return entry;
   }
 
+  const newScope = (): Scope => ({ lsn: null, sweep: true, used: new Set() });
+
   const via =
     (scope: Scope | null): Send<C> =>
     async (text, params, array, ctx) => {
-      const mine = scope ?? (options.each ? { lsn: null, sweep: true } : null);
+      const mine = scope ?? (options.each ? newScope() : null);
       if (!READ.test(text) || plain.has(text)) {
         opaque();
         if (scope) scope.lsn = null;
@@ -508,7 +626,7 @@ export function conditionalReads<C>(
   const stampVia =
     (scope: Scope | null): Stamp<C> =>
     async (text, params, ctx) => {
-      const mine = scope ?? (options.each ? { lsn: null, sweep: true } : null);
+      const mine = scope ?? (options.each ? newScope() : null);
       try {
         return (await read(text, params, false, ctx, mine))?.stamp ?? null;
       } catch {
@@ -520,7 +638,7 @@ export function conditionalReads<C>(
     stamp: stampVia(null),
     verify: options.verify === true,
     scope: () => {
-      const scope: Scope = { lsn: null, sweep: true };
+      const scope = newScope();
       return Object.assign(via(scope), {
         stamp: stampVia(scope),
         reset: () => {

@@ -60,6 +60,7 @@ export function packedStore(kv: Kv, options: PackedOptions = {}): Store {
   const waitMs = options.waitMs ?? 1500;
   const later = options.later ?? ((work) => void work);
   return {
+    later: options.later,
     async get(key) {
       let timer: ReturnType<typeof setTimeout> | undefined;
       const slow = new Promise<null>((done) => {
