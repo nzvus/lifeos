@@ -98,9 +98,23 @@ function without(list: Change[], skip: Set<string>): Change[] {
     .filter((c) => c.before.length || c.after.length);
 }
 
+/** Rows in their order, together while they carry the same columns: all of them, but for a write
+ *  recorded by a build from before a migration. */
+function alike(cols: string[], list: Row[]): { carried: string[]; rows: Row[] }[] {
+  const out: { carried: string[]; rows: Row[] }[] = [];
+  for (const r of list) {
+    const carried = cols.filter((k) => r[k] !== undefined);
+    const last = out.at(-1);
+    if (last && last.carried.join() === carried.join()) last.rows.push(r);
+    else out.push({ carried, rows: [r] });
+  }
+  return out;
+}
+
 /**
  * One change's rows written as they are, in the caller's transaction: per table, one delete
- * for the «before» rows with no «after», one upsert for the «after» rows. A key held by
+ * for the «before» rows with no «after», one upsert for the «after» rows. A column a row does not
+ * carry keeps what is there (a new row: its default). A key held by
  * another person's row sets nothing (`setWhere`) and throws, so the transaction leaves nothing.
  */
 export async function applyRows(t: Db, owner: Owner, list: Change[]) {
@@ -115,23 +129,25 @@ export async function applyRows(t: Db, owner: Owner, list: Change[]) {
         .where(and(ownedBy(table, owner), or(...gone.map((r) => byKey(table, r)))));
     if (!c.after.length) continue;
     const cols = getTableColumns(table) as Record<string, PgColumn>;
-    // every column but the key from the row sent: a column named in `set` is never `$onUpdate`'s
-    const set = Object.fromEntries(
-      Object.entries(cols)
-        .filter(([k]) => !keys.includes(k))
-        .map(([k, col]) => [k, sql.raw(`excluded."${col.name}"`)]),
-    );
-    const done = await t
-      .insert(table)
-      .values(c.after as never)
-      .onConflictDoUpdate({
-        target: keys.map((k) => cols[k]!),
-        set: set as never,
-        setWhere: ownedBy(table, owner),
-      })
-      .returning({ userId: (table as PgTable & { userId: PgColumn }).userId });
-    if (done.length !== c.after.length)
-      throw new NotOwner(`${c.table}: a key not the owner's`);
+    for (const { carried, rows } of alike(Object.keys(cols), c.after)) {
+      // every column but the key from the row sent: a column named in `set` is never `$onUpdate`'s
+      const set = Object.fromEntries(
+        carried
+          .filter((k) => !keys.includes(k))
+          .map((k) => [k, sql.raw(`excluded."${cols[k]!.name}"`)]),
+      );
+      const done = await t
+        .insert(table)
+        .values(rows as never)
+        .onConflictDoUpdate({
+          target: keys.map((k) => cols[k]!),
+          set: set as never,
+          setWhere: ownedBy(table, owner),
+        })
+        .returning({ userId: (table as PgTable & { userId: PgColumn }).userId });
+      if (done.length !== rows.length)
+        throw new NotOwner(`${c.table}: a key not the owner's`);
+    }
   }
 }
 
@@ -290,6 +306,8 @@ export const syncInput = batchInput.extend({
   mark: z.number().int().min(0),
   /** It joins its writes to the others' itself: told `behind`, never stored over them. */
   joins: z.boolean().optional(),
+  /** Whose rows the device holds: another signed in there is refused, nothing read or stored. */
+  owner: z.string().optional(),
 });
 
 /** The route's answer, as the device reads it (slice 7). */
@@ -332,7 +350,9 @@ export async function sync(db: Db, owner: Owner, input: unknown): Promise<Synced
       refused: "invalid",
       detail: parsed.error.issues[0]?.message ?? "",
     };
-  const { device, mark, changes: sent, joins } = parsed.data;
+  const { device, mark, changes: sent, joins, owner: whose } = parsed.data;
+  if (whose !== undefined && whose !== owner.id)
+    return { ok: false, refused: "not_owner", detail: "a device with another's rows" };
   const since = await changesSince(db, owner, device, mark);
   if (since.reset) return { ok: true, reset: true };
   const behind = { behind: true as const, sent: { stored: 0, known: 0 } };

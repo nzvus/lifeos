@@ -15,7 +15,7 @@
  */
 import type { Made, Tap } from "@/features/add/things-view";
 import type { AskBody as Body } from "@lifeos/app/device/asks";
-import { ask, heard, localLevel, standsAside } from "@lifeos/app/device/start";
+import { ask, heard, isShut, localLevel, standsAside } from "@lifeos/app/device/start";
 import { DEVICE_TOKEN } from "@lifeos/app/device/token";
 import type { WaterSay, WaterView } from "@lifeos/app/day/water";
 
@@ -27,8 +27,8 @@ const writers = new Set<() => void>();
 /** A write made since the server's page was last refreshed. */
 let dirty = false;
 
-/** At the level «oggi», the device's sync refused: the box is the server's, as the whole day. */
-const aside = () => localLevel() === "oggi" && standsAside();
+/** Shut, or at the level «oggi» its sync refused: the box is the server's, as the whole day. */
+const aside = () => isShut() || (localLevel() === "oggi" && standsAside());
 
 /** An ask for the day; the box it carries drawn; its value, or `not` when the device did not take it. */
 async function write(
