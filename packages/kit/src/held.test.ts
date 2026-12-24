@@ -55,7 +55,16 @@ describe("the phone's held lists (ADR-0066, DT-62)", () => {
   it("a gym's twenty sets, three new lists each, leave Oggi's lists told", () => {
     const s = heldStore();
     const one = (m: string): Held<string> => ({ m, ms: [m], add: { [m]: m } });
-    const today = ["things", "words", "votes", "card", "water", "rows", "untimed", "voti"];
+    const today = [
+      "things",
+      "words",
+      "votes",
+      "card",
+      "water",
+      "rows",
+      "untimed",
+      "voti",
+    ];
     for (const m of today) s.take(one(m));
     for (let n = 0; n <= 20; n++)
       for (const place of ["parts", "sessions", "exercises"]) {
