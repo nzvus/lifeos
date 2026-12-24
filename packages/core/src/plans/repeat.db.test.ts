@@ -463,6 +463,8 @@ describe("«Ripeti» on an entry (PL-44)", () => {
               };
       await undoLoop({ db, a, b }, [verb], verb, r, input, { keep: async () => {} });
     },
+    // the loop runs 19 to 38 s on a busy machine, as band/write's
+    120_000,
   );
 
   it("repeated today, it still stands for the older blocco it fulfilled: nothing new today", async () => {
