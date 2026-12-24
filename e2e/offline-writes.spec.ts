@@ -167,6 +167,26 @@ test("the network back: the server holds each once, and its page says the same",
   expect(errors).toEqual([]);
 });
 
+test("the band's file never chosen: the day drawn here says so, not one to come (BD-44)", async () => {
+  await giveBand(context, "none");
+  await page.goto(URL0 + "/oggi");
+  await expect(page.locator(".k-week")).toBeVisible();
+  const pick = page.getByRole("button", { name: "Scegli il file della smartband" });
+  await expect(pick).toBeVisible();
+  expect(await kept(page)).toBe(true);
+  const next = new Date(Date.parse(TODAY) + 864e5).toISOString().slice(0, 10);
+  await page.goto(URL0 + "/oggi/" + next);
+  await expect(page.locator(".k-week")).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(pick).toHaveCount(0);
+  expect(await kept(page)).toBe(true);
+  expect(errors).toEqual([]);
+  // another hand for the next test: the browser anew
+  await context.close();
+  page = await open(false);
+  hear(page);
+});
+
 test("the phone app's band is read here too, its facts sent with the device's writes", async () => {
   const band = async () =>
     (await onServer())["entries"]!.filter((e) => e["source"] === "device").length;
