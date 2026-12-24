@@ -16,15 +16,9 @@
   "/[area]/ciclo/[id]": ["—", "redirect"],
   "/[area]/elenco": ["rifinita", "his «vanno bene» 20 Nov; tiles §237, sort #376"],
   "/[area]/elenco/doppioni": ["vecchia", ""],
-  "/[area]/percorso/nuovo": [
-    "vecchia",
-    "a percorso created on a page of its own (RouteForm); 6 deleted routes taken off 13 Dec (rethink phase 1)"
-  ],
   "/[area]/piano": ["vecchia", "Piano = a day of Oggi in the future (§32)"],
   "/[area]/sessione/[id]": ["vecchia", "the gym running; tasks E (§59)"],
   "/aggiungi": ["vecchia", "⊕'s sheet; PAT-60 one grammar not yet"],
-  "/aggiungi/assunzione": ["vecchia", "the assunzioni: talk first (§236)"],
-  "/aggiungi/assunzione/nuova": ["vecchia", "§236"],
   "/aggiungi/pasto": ["vecchia", "the composer"],
   "/aggiungi/spesa": ["vecchia", ""],
   "/kit": ["—", "the gallery (PAT-94)"],

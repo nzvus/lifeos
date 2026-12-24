@@ -32,28 +32,17 @@ export const FORMS = [
   WEB + "/features/account/TrackerForm.tsx",
   WEB + "/features/day/EntrySheet.tsx",
   WEB + "/features/food/Composer.tsx",
-  WEB + "/features/food/IntakeForm.tsx",
   WEB + "/features/library/FoodForm.tsx",
-  WEB + "/features/library/RouteForm.tsx",
   WEB + "/features/objects/NewObjectForm.tsx",
   WEB + "/features/plan/BlockComposer.tsx",
   WEB + "/features/plan/CycleComposer.tsx",
   WEB + "/features/training/RoutineComposer.tsx",
 ];
-const LIBRARY = WEB + "/features/library/Library.tsx";
 const DATA = APP + "/oggi/elenco/library-data.ts";
 const FROM =
   "where «Parti da…» would open its type's form: no row of the Library offers that verb";
 /** What stays, by file and by the text found: why. */
 export const ALLOWED = {
-  [LIBRARY]: {
-    "/aggiungi/assunzione":
-      "an assunzione needs a dose, and no box edits its dose's name, unit or compounds: the user's choice (W-42)",
-  },
-  [WEB + "/features/library/RouteShelf.tsx"]: {
-    "/corpo/percorso/nuovo":
-      "a percorso's Maps link is typed only there, no box edits it: the user's choice (W-42)",
-  },
   [APP + "/[area]/elenco/shelves.tsx"]: {
     "/corpo/scheda/nuovo":
       "a scheda is its exercises in order, put together only there (`features/training`)",
