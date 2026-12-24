@@ -76,7 +76,7 @@ describe("«+ Nuova assunzione»", () => {
       ["caffeine", 1000],
       ["creatine", 1],
     ] as const)
-      expect(await estimateSet(id, field, value), field).toHaveProperty("before");
+      expect(await estimateSet(id, field, value), field).toMatchObject({ ok: true });
     expect(await intakes()).toMatchObject([
       { per100: { kcal: "2.0000" }, intake: { dose: "8", doseName: "capsula" } },
     ]);
