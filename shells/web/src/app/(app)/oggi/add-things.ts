@@ -345,7 +345,7 @@ async function readFoodEntries(
       kept(db, owner, "addCibo", { c, j }, async () => foodRow(c, j), size),
     ),
     ...rowsOf.map((r) => {
-      // what its row looks up: each part's choice and, for a brand, its food's (presetChoices)
+      // what its row looks up: each part's choice and, for a brand, its food's (eatenLine)
       const own = [
         ...new Set(
           everyWay([r])

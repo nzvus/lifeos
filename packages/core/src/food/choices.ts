@@ -411,6 +411,8 @@ export type RecipeChoice = {
     format?: string;
     /** Its preset preps (Q-410 (a)): a day's line starts as eaten after them. */
     stati?: string[];
+    /** The marca it stores, no longer offered: shown as its plain food (W-252), a line of its own. */
+    gone?: string;
   }[];
   uses: number;
   /** Its life in his log — uses ever, the newest's day, the day it was made (MOD-20). */
@@ -429,6 +431,13 @@ export type RecipeChoice = {
 /** One ricetta of a dish: its uses in the last 90 days weigh it in the dish's means (FD-02). */
 export type RecipeWay = Omit<RecipeChoice, "ways"> & { weigh: number };
 
+/**
+ * Something to log in it: a food, or a stima's totals. A pasto left with none stays in the Elenco, to
+ * be filled again or binned (W-244), and is offered nowhere else.
+ */
+export const hasFood = (r: Pick<RecipeChoice, "parts" | "estimate">): boolean =>
+  r.parts.length > 0 || r.estimate !== undefined;
+
 export type PartRow = {
   itemId: string;
   position: number;
@@ -441,7 +450,8 @@ export type PartRow = {
  * Pure: the live recipes as choices. Each part names its food's choice, or
  * its preferred product's when that product is still a choice; a part whose
  * food left the catalog, or with no quantity, is not added. A saved estimate
- * (in `estimates`, by recipe) carries its totals instead of parts.
+ * (in `estimates`, by recipe) carries its totals instead of parts. A recipe left with neither
+ * (`hasFood`) is no choice, unless asked for (`empty`: the Elenco, W-244).
  */
 export function recipeChoices(
   recipes: readonly { id: string; name: string }[],
@@ -451,6 +461,7 @@ export function recipeChoices(
   estimates: ReadonlyMap<string, Record<string, string>> = new Map(),
   /** Each recipe's life, when the reader counted it (MOD-20 «disusato»). */
   lives: ReadonlyMap<string, Life> = new Map(),
+  empty = false,
 ): RecipeChoice[] {
   const known = new Set(foods.map((f) => f.key));
   return recipes
@@ -482,6 +493,9 @@ export function recipeChoices(
                     ? { format: pack }
                     : {}),
                   ...(preps ? { stati: preps } : {}),
+                  ...(withProduct && key !== withProduct
+                    ? { gone: product as string }
+                    : {}),
                 },
               ]
             : [];
@@ -490,7 +504,7 @@ export function recipeChoices(
       ...(lives.has(r.id) ? { life: lives.get(r.id)! } : {}),
       ...(estimates.has(r.id) ? { estimate: estimates.get(r.id)! } : {}),
     }))
-    .filter((r) => r.parts.length > 0 || r.estimate !== undefined)
+    .filter((r) => empty || hasFood(r))
     .sort((a, b) => a.name.localeCompare(b.name, "it"));
 }
 
@@ -521,32 +535,51 @@ export function prepsFood(
 }
 
 /**
- * A meal's choices as its lines are eaten (pure; Q-410 (a): «the pasto's voto and values in the
- * Elenco read after them»): each part with a preset reads its choice per 100 g as eaten after its
- * preps — the share inside, so no part edibile left to apply, each prep a number as on a day's
- * line (`lineEstimates` then reads its micros after them). The other choices as they are; a
- * preset the chain no longer allows is left out, as when the meal is logged. Totals = parts.
+ * A saved line's choice as it is eaten (pure; Q-410 (a): «the pasto's voto and values in the
+ * Elenco read after them»): with a preset, per 100 g as eaten after its preps — the share inside,
+ * so no part edibile left to apply, each prep a number as on a day's line (`lineEstimates` then
+ * reads its micros after them); else its choice as it is. A preset the chain no longer allows is
+ * left out, as when the meal is logged.
+ */
+export function eatenLine(
+  p: Pick<RecipeChoice["parts"][number], "key" | "stati">,
+  by: ReadonlyMap<string, FoodChoice>,
+): FoodChoice | undefined {
+  const c = by.get(p.key);
+  if (!p.stati || !c) return c;
+  const eaten = eatenWith(
+    c.per100,
+    prepsFood(c, c.foodId ? by.get(c.foodId) : undefined),
+    p.stati,
+  );
+  if (!eaten) return c;
+  const { edible: _share, ...rest } = c;
+  void _share;
+  return { ...rest, per100: eaten };
+}
+
+/**
+ * A meal's lines and their choices by key, each as eaten (`eatenLine`), for what reads lines by
+ * their key. Two lines of one food, one on a gone marca, share its key (W-252): when their presets
+ * differ, the later one gets a key of its own, so each counts after its own (W-260). Totals = parts.
  */
 export function presetChoices(
   parts: RecipeChoice["parts"],
   by: ReadonlyMap<string, FoodChoice>,
-): ReadonlyMap<string, FoodChoice> {
-  if (!parts.some((p) => p.stati)) return by;
+): { parts: RecipeChoice["parts"]; by: ReadonlyMap<string, FoodChoice> } {
+  if (!parts.some((p) => p.stati)) return { parts, by };
   const out = new Map(by);
-  for (const p of parts) {
-    const c = by.get(p.key);
-    if (!p.stati || !c) continue;
-    const eaten = eatenWith(
-      c.per100,
-      prepsFood(c, c.foodId ? by.get(c.foodId) : undefined),
-      p.stati,
-    );
-    if (!eaten) continue;
-    const { edible: _share, ...rest } = c;
-    void _share;
-    out.set(p.key, { ...rest, per100: eaten });
-  }
-  return out;
+  const first = new Map<string, string>();
+  const lines = parts.map((p) => {
+    const pick = (p.stati ?? []).join("+");
+    const had = first.get(p.key) ?? pick;
+    first.set(p.key, had);
+    const line = had === pick ? p : { ...p, key: p.key + "|" + pick };
+    const eaten = eatenLine(p, by);
+    if (eaten) out.set(line.key, eaten);
+    return line;
+  });
+  return { parts: lines, by: out };
 }
 
 /** Pure: the recipes whose name holds every word typed, most used first; none typed, the most used. */

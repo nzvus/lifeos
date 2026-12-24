@@ -15,6 +15,7 @@
     {
       "cibo": "Latte",
       "name": "Lidl",
+      "label": { "kcal": "46" },
       "estimates": { "ca": { "num": "120", "source": "valori tipici" } }
     }
   ]

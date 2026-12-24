@@ -1,12 +1,20 @@
 // W-233, BD-44, DT-67: one run of the band on the phone — what it asks, what it sends, when it
 // sends nothing. Made-up rows in a real SQLite, a made-up hand, clock and server.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { bandFacts, BAND_DAYS_BACK, type BandRows, type Fact } from "@lifeos/core/band";
 import { day, minutes, night, none, ROME } from "@lifeos/core/band/test-band";
 import type { NoRows } from "@lifeos/app/device/band";
 import { keptFor, keyOf } from "./kept";
 import { lastDay } from "./last-day";
-import { bandRun, RUN_EVERY_MS, type Deps, type Said, type Sent } from "./run";
+import {
+  bandRun,
+  NOTHING_KEPT,
+  RUN_EVERY_MS,
+  SEND_TRIES,
+  type Deps,
+  type Said,
+  type Sent,
+} from "./run";
 import { ABSENT, answered, fileOf, handOf, keptOf } from "./test-hand";
 
 const NOW = Date.parse("2026-06-13T10:00Z");
@@ -27,6 +35,16 @@ const LATER: BandRows = {
     ...minutes("2026-06-13T09:00Z", "2026-06-13T09:30Z", { "2026-06-13T09:05Z": 40 }),
   ],
 };
+
+const grown = (to: string, steps: number): BandRows => ({
+  ...ROWS,
+  minutes: [
+    ...ROWS.minutes,
+    ...minutes("2026-06-13T09:00Z", to, { "2026-06-13T09:05Z": steps }),
+  ],
+});
+const MORE = grown("2026-06-13T10:30Z", 60);
+const MOST = grown("2026-06-13T10:50Z", 90);
 
 function phone(
   files: Parameters<typeof handOf>[0],
@@ -72,14 +90,116 @@ describe("a run of the band (BD-44, DT-67, W-233)", () => {
     expect(p.deps.kept.get().seals).toEqual({});
   });
 
-  it("one request a run, the newer file's; then with nothing new no request", async () => {
+  it("a request only for what is new: what the file holds, then what the newer one adds", async () => {
     const p = phone([fileOf(ROWS), fileOf(LATER)], {}, answered("yes"));
     await p.run();
     expect(p.calls).toEqual(["rows", "ask", "rows"]);
-    expect(p.sent).toHaveLength(1);
-    expect(p.sent[0]!.at(-1)).toMatchObject({ day: "2026-06-13", values: { steps: 40 } });
+    expect(p.sent).toHaveLength(2);
+    expect(p.sent[1]!.map((f) => [f.kind, f.day, f.values])).toEqual([
+      ["steps", "2026-06-13", { steps: 40 }],
+    ]);
     await p.next();
-    expect(p.sent).toHaveLength(1);
+    expect(p.sent).toHaveLength(2);
+  });
+
+  it("today grows within the hour: a file written since is read and its news sent, Gadgetbridge not asked", async () => {
+    const p = phone([fileOf(ROWS)]);
+    await p.run();
+    for (const [i, [rows, n]] of (
+      [
+        [MORE, 60],
+        [MOST, 90],
+      ] as const
+    ).entries()) {
+      p.clock.now += 60_000;
+      const { hand, calls } = handOf([fileOf(rows)]);
+      p.deps.hand.rows = hand.rows;
+      await p.run();
+      expect(p.sent.at(-1)!.map((f) => [f.kind, f.day, f.values["steps"]])).toEqual([
+        ["steps", "2026-06-13", n],
+      ]);
+      await p.run(); // the same file: only its hour is asked
+      expect(calls).toEqual(["at", "rows", "at"]);
+      expect(p.sent).toHaveLength(i + 2);
+    }
+    expect(p.calls.filter((c) => c === "ask")).toHaveLength(1);
+    // up to when the server knows today: the last minute of the last file
+    expect(p.deps.kept.get().to).toBe(Date.parse("2026-06-13T10:50Z"));
+    expect(p.deps.kept.get().days).toEqual(["2026-06-11", "2026-06-12", "2026-06-13"]);
+  });
+
+  it("the app stopped while Gadgetbridge is waited for: the days are saved, and stay so", async () => {
+    const held = new Map<string, string>();
+    const store = {
+      getItem: (k: string) => held.get(k) ?? null,
+      setItem: (k: string, v: string) => void held.set(k, v),
+    };
+    const file = fileOf(ROWS);
+    const p = phone([file], { kept: keptFor("a", store) });
+    p.deps.hand.ask = () => new Promise(() => {}); // the app is gone before any answer
+    void p.run();
+    await vi.waitFor(() => expect(p.sent).toHaveLength(1));
+    await vi.waitFor(() => expect(keptFor("a", store).get().undone).toBe(false));
+    expect(keptFor("a", store).get().days).toEqual(["2026-06-11", "2026-06-12"]);
+    // opened again within the hour: nothing is lost, nothing is sent twice
+    const again = phone([file], { kept: keptFor("a", store) });
+    await again.run();
+    expect(again.calls).toEqual(["at"]);
+    expect(again.sent).toEqual([]);
+  });
+
+  it("a run left undone is taken up at the next opening, not an hour later, and Gadgetbridge asked once", async () => {
+    // no network at first
+    let up = false;
+    const sent: Fact[][] = [];
+    const send = async (facts: Fact[]): Promise<Sent> => {
+      if (!up) throw new Error("no network");
+      return (sent.push(facts), { is: "ok" });
+    };
+    const p = phone([fileOf(ROWS)], { send });
+    await p.run();
+    up = true;
+    await p.run();
+    expect(sent).toHaveLength(1);
+    expect(p.calls.filter((c) => c === "ask")).toHaveLength(1);
+    // done: within its hour nothing more is read
+    const calls = p.calls.length;
+    await p.run();
+    expect(p.calls.slice(calls)).toEqual(["at"]);
+
+    // a good file with nothing new, then one half written on asking: no trouble is said
+    p.deps.hand.rows = handOf([fileOf(ROWS), "cut"]).hand.rows;
+    p.deps.hand.ask = async () => answered("yes");
+    await p.next();
+    expect(p.said.at(-1)).toEqual({ trouble: null });
+
+    // the file not there yet, then there
+    const q = phone(["missing", fileOf(ROWS)]);
+    await q.run();
+    await q.run();
+    expect(q.sent).toHaveLength(1);
+    // never chosen: said at each opening, so Oggi can ask for it
+    const n = phone(["none"]);
+    await n.run();
+    await n.run();
+    expect(n.said).toEqual([{ trouble: "none" }, { trouble: "none" }]);
+    // the app shut while Gadgetbridge was asked: what was not sent goes at the next opening
+    const shut = phone([fileOf(ROWS)], {
+      kept: keptOf({ ...NOTHING_KEPT, ran: NOW - 60_000, undone: true }),
+    });
+    await shut.run();
+    expect(shut.calls).toEqual(["rows"]);
+    expect(shut.sent).toHaveLength(1);
+  });
+
+  it("a file cut twice, or cut as it is chosen, is no file of Gadgetbridge's: said", async () => {
+    const p = phone(["cut"]);
+    await p.run();
+    await p.run();
+    expect(p.said).toEqual([{ trouble: null }, { trouble: "cut" }]);
+    const chosen = phone(["cut"]);
+    await bandRun(chosen.deps, true);
+    expect(chosen.said).toEqual([{ trouble: "cut" }]);
   });
 
   it("only what changed is sent: an hour more of steps is one fact", async () => {
@@ -90,18 +210,18 @@ describe("a run of the band (BD-44, DT-67, W-233)", () => {
     expect(p.sent[1]!.map((f) => [f.kind, f.day])).toEqual([["steps", "2026-06-13"]]);
   });
 
-  it("twice in an hour is one run; the user's choice of a file is not made to wait", async () => {
+  it("twice in an hour is one asking, and the same file is not read again; the user's choice of a file is not made to wait", async () => {
     const p = phone([fileOf(ROWS)]);
     await p.run();
     p.clock.now += RUN_EVERY_MS - 1;
     await p.run();
-    expect(p.calls).toEqual(["rows", "ask"]);
+    expect(p.calls).toEqual(["rows", "ask", "at"]);
     await bandRun(p.deps, true);
-    expect(p.calls).toHaveLength(4);
+    expect(p.calls.slice(3)).toEqual(["rows", "ask"]);
     // the phone's clock put back does not stop the runs
     p.clock.now = NOW - 10 * RUN_EVERY_MS;
     await p.run();
-    expect(p.calls).toHaveLength(6);
+    expect(p.calls.slice(5)).toEqual(["rows", "ask"]);
   });
 
   it.each<[NoRows, Said["trouble"], string[]]>([
@@ -170,25 +290,56 @@ describe("a run of the band (BD-44, DT-67, W-233)", () => {
     expect(sent).toHaveLength(1);
   });
 
-  it("a refused fact is left out until the others are in, then tried again", async () => {
-    const sent: string[][] = [];
-    let bad = "";
+  it("every refused fact is left out in the one run, whatever their number; they are tried again when nothing else is new", async () => {
+    for (const all of [false, true]) {
+      const sent: string[][] = [];
+      let bad: string[] = [];
+      const p = phone([fileOf(ROWS)], {
+        send: async (facts) => {
+          const ids = facts.map((f) => f.id);
+          if (!sent.length) bad = ids.slice(1);
+          sent.push(ids);
+          const no = ids.filter((id) => bad.includes(id));
+          if (!no.length) return { is: "ok" };
+          return { is: "refused", id: no[0]!, ...(all ? { ids: no } : {}) };
+        },
+      });
+      await p.run();
+      // one request for each it names, all of them in one when the server names them all
+      const first = all ? 2 : bad.length + 1;
+      expect(bad.length).toBeGreaterThan(1);
+      expect(sent).toHaveLength(first);
+      expect(sent.at(-1)).toEqual([sent[0]![0]]); // the good one is in
+      expect(p.deps.kept.get().undone).toBe(false);
+      await p.next(); // nothing else is new: a run with no request, then another try
+      expect(sent).toHaveLength(first);
+      await p.next();
+      expect(sent[first]).toEqual(bad);
+    }
+  });
+
+  it("a server that refuses without end: a run stops at its bound, and the next opening goes on", async () => {
+    let asked = 0;
     const p = phone([fileOf(ROWS)], {
-      send: async (facts) => {
-        bad ||= facts[1]!.id;
-        sent.push(facts.map((f) => f.id));
-        return facts.some((f) => f.id === bad)
-          ? { is: "refused", id: bad }
-          : { is: "ok" };
-      },
+      send: async () => (asked++, { is: "refused", id: "no fact of these" }),
     });
     await p.run();
-    await p.next();
-    expect(sent[1]).toEqual(sent[0]!.filter((id) => id !== bad));
-    await p.next();
-    expect(sent[2]).toEqual([bad]);
-    await p.next(); // alone and refused again: a run with no request, then another try
-    expect(sent).toHaveLength(3);
+    expect(asked).toBe(SEND_TRIES);
+    expect(p.deps.kept.get().undone).toBe(true);
+  });
+
+  it("who is silent is remembered, and forgotten when it answers", async () => {
+    const p = phone([fileOf(ROWS)]);
+    for (const [ask, mute] of [
+      [answered("silent", "silent"), "gadgetbridge"],
+      [answered("failed"), "export"],
+      [answered("yes", "silent"), "band"],
+      [answered("yes"), null],
+    ] as const) {
+      p.deps.hand.ask = async () => ask;
+      await p.next();
+      expect(p.deps.kept.get().mute).toBe(mute);
+    }
   });
 
   it("two owners on one phone never mix: their hour, their prints, their ids", async () => {
@@ -222,7 +373,7 @@ describe("a run of the band (BD-44, DT-67, W-233)", () => {
     const p = phone([fileOf(ROWS)], { kept: keptFor("a", { getItem: no, setItem: no }) });
     await p.run();
     await p.run();
-    expect(p.calls).toEqual(["rows", "ask"]);
+    expect(p.calls).toEqual(["rows", "ask", "at"]);
   });
 
   it("a column gone from the file: unreadable, never a day made of its name", async () => {

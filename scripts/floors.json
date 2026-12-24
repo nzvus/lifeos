@@ -833,230 +833,256 @@
       "now": "299 ms · 819 KB (/cibo)",
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)",
-      "since": "Q-631 (a), 22 Dec: one statement more (`readMuscleDays`) where a session or an exercise's voti are shown, none on an empty account; about half the time of `readTrainingHistory` beside it (15 against 32 ms, median of 41, PGlite on his 21 Dec export, the laptop busy; `LIFEOS/review/2026-12-22/w162/time.txt`); the page's ms and KB over HTTP not timed again"
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): zod, about 31 KB packed, is in the browser only to check the registry's types (`core/kinds`) — next cut: the types' data apart from their schemas",
+      "since": "Q-631 (a), 22 Dec: one statement more (`readMuscleDays`) where a session or an exercise's voti are shown, none on an empty account; about half the time of `readTrainingHistory` beside it (15 against 32 ms, median of 41, PGlite on his 21 Dec export, the laptop busy; `LIFEOS/review/2026-12-22/w162/time.txt`); the page's ms and KB over HTTP not timed again · the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 438 → 371 KB packed, 1457 → 1139 unpacked (built files, main and branch by one script); over HTTP on a made-up account, main and branch in turn, two rounds of 9: /cibo 41 · 33 → 35 · 37 ms, 192,2 → 192,8 KB"
     },
     "page:/[area]/[type]/[id]": {
       "state": "open",
       "now": "47 ms · 109 KB (/cibo/cibo/ffb0b407-a537-5899-a864-3a911a44e6c7)",
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)",
-      "since": "Q-631 (a), 22 Dec: one statement more (`readMuscleDays`) where a session or an exercise's voti are shown, none on an empty account; about half the time of `readTrainingHistory` beside it (15 against 32 ms, median of 41, PGlite on his 21 Dec export, the laptop busy; `LIFEOS/review/2026-12-22/w162/time.txt`); the page's ms and KB over HTTP not timed again"
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): zod, about 31 KB packed, is in the browser only to check the registry's types (`core/kinds`) — next cut: the types' data apart from their schemas",
+      "since": "Q-631 (a), 22 Dec: one statement more (`readMuscleDays`) where a session or an exercise's voti are shown, none on an empty account; about half the time of `readTrainingHistory` beside it (15 against 32 ms, median of 41, PGlite on his 21 Dec export, the laptop busy; `LIFEOS/review/2026-12-22/w162/time.txt`); the page's ms and KB over HTTP not timed again · the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 444 → 344 KB packed, 1498 → 1067 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
     },
     "page:/[area]/[type]/[id]/componi": {
       "state": "open",
       "now": "31 ms · 375 KB (/cibo/pasto/f6d0212f-ac77-40e4-9168-db8dcf0acaf4/componi)",
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): zod, about 31 KB packed, is in the browser only to check the registry's types (`core/kinds`) — next cut: the types' data apart from their schemas",
+      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 441 → 313 KB packed, 1489 → 970 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
     },
     "page:/[area]/andamento": {
       "state": "open",
       "now": "17 ms · 72 KB (/soldi/andamento)",
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
+      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 294 → 221 KB packed, 921 → 687 unpacked (built files, main and branch by one script); over HTTP on a made-up account, main and branch in turn, two rounds of 9: /corpo/andamento 6 · 5 → 6 · 5 ms, 45,8 → 46,1 KB"
     },
     "page:/[area]/andamento/[tracker]": {
       "state": "open",
       "now": "80 ms · 293 KB (/corpo/andamento/sonno)",
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
+      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 295 → 225 KB packed, 921 → 699 unpacked (built files, main and branch by one script); over HTTP on a made-up account, main and branch in turn, two rounds of 9: /corpo/andamento/sonno 48 · 36 → 34 · 33 ms, 269,8 → 269,7 KB"
     },
     "page:/[area]/andamento/legami": {
       "state": "open",
       "now": "26 ms · 103 KB (/mente/andamento/legami)",
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
+      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 294 → 221 KB packed, 921 → 686 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
     },
     "page:/[area]/ciclo/[id]": {
       "state": "open",
       "now": "18 ms · 100 KB (/oggi/ciclo/a272b0ab-10d1-408a-8909-094e4bbbd735)",
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
+      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 294 → 210 KB packed, 921 → 657 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
     },
     "page:/[area]/elenco": {
       "state": "open",
       "now": "158 ms · 522 KB (/cibo/elenco)",
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)",
-      "since": "read-door slice 5a, 20 Dec: `readEnergyRows` (the week's targets) 6 → 4 statements: /cibo/elenco 18 → 16 on an empty account (`reads.db.test.ts`, `reads-baseline.json`); the read on a copy of his 18 Dec export 1,00–1,01× the bytes, −0,9 … +0,5 ms (`LIFEOS/review/2026-12-20/read-door/slice5/5a.json`); the page's ms and KB over HTTP not timed again · read-door slice 5c, 20 Dec: `readTargetsFor` reads his goal rows once, for the week it makes and the day (`goalRows`): 16 → 15 on an empty account (`reads.db.test.ts`, `reads-baseline.json`); on his visits −1 only on the first of a week (the week made), the same count after; on a copy of his 18 Dec export 12 → 11 (11 → 10 on 20 Nov) with the week made, 0,99× the bytes, −0,35 … −0,68 ms; the week found 6 · 6 · 5 the same, −0,04 … +0,41 ms (`LIFEOS/review/2026-12-20/read-door/slice5c/5c.json`); the page's ms and KB over HTTP not timed again · read-door slice 5e, 20 Dec (Q-614 (a)): the settings ride in `readClock`'s one row (his body for the micros and E5, his foods' clock), the doubles counted from the foods and exercises the list reads: /cibo/elenco 15 → 12, /corpo/elenco 6 → 5 on an empty account (`reads.db.test.ts`, `reads-baseline.json`); the page whole on a copy of his 18 Dec export 28 → 21 (cibi, pasti) and 18 → 16 statements, 0,76–0,92× the bytes, the tree handed to the client equal (`LIFEOS/review/2026-12-20/read-door/slice5e/5e.json`); the page's ms and KB over HTTP not timed again · send-changed task 6d, 22 Dec: a link or key to it is the app's move, not a page load; on a seeded account, not his data (`tasks.md` 6d, unpacked KB): from Oggi 80,8 → 41,9, a shelf's chip 74,9 → 40,2, a code already his 80,5 → 12,2 · Q-631 (a), 22 Dec: one statement more (`readMuscleDays`) where a session or an exercise's voti are shown, none on an empty account; about half the time of `readTrainingHistory` beside it (15 against 32 ms, median of 41, PGlite on his 21 Dec export, the laptop busy; `LIFEOS/review/2026-12-22/w162/time.txt`); the page's ms and KB over HTTP not timed again · the ricette, 23 Dec (W-159, run `2026-12-23`): /cibo/elenco 500 → 499,8 KB, its pasti 814,8 → 813,6, with no pasto of several ricette yet; one statement each, the page kept by the server"
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): zod, about 31 KB packed, is in the browser only to check the registry's types (`core/kinds`) — next cut: the types' data apart from their schemas",
+      "since": "read-door slice 5a, 20 Dec: `readEnergyRows` (the week's targets) 6 → 4 statements: /cibo/elenco 18 → 16 on an empty account (`reads.db.test.ts`, `reads-baseline.json`); the read on a copy of his 18 Dec export 1,00–1,01× the bytes, −0,9 … +0,5 ms (`LIFEOS/review/2026-12-20/read-door/slice5/5a.json`); the page's ms and KB over HTTP not timed again · read-door slice 5c, 20 Dec: `readTargetsFor` reads his goal rows once, for the week it makes and the day (`goalRows`): 16 → 15 on an empty account (`reads.db.test.ts`, `reads-baseline.json`); on his visits −1 only on the first of a week (the week made), the same count after; on a copy of his 18 Dec export 12 → 11 (11 → 10 on 20 Nov) with the week made, 0,99× the bytes, −0,35 … −0,68 ms; the week found 6 · 6 · 5 the same, −0,04 … +0,41 ms (`LIFEOS/review/2026-12-20/read-door/slice5c/5c.json`); the page's ms and KB over HTTP not timed again · read-door slice 5e, 20 Dec (Q-614 (a)): the settings ride in `readClock`'s one row (his body for the micros and E5, his foods' clock), the doubles counted from the foods and exercises the list reads: /cibo/elenco 15 → 12, /corpo/elenco 6 → 5 on an empty account (`reads.db.test.ts`, `reads-baseline.json`); the page whole on a copy of his 18 Dec export 28 → 21 (cibi, pasti) and 18 → 16 statements, 0,76–0,92× the bytes, the tree handed to the client equal (`LIFEOS/review/2026-12-20/read-door/slice5e/5e.json`); the page's ms and KB over HTTP not timed again · send-changed task 6d, 22 Dec: a link or key to it is the app's move, not a page load; on a seeded account, not his data (`tasks.md` 6d, unpacked KB): from Oggi 80,8 → 41,9, a shelf's chip 74,9 → 40,2, a code already his 80,5 → 12,2 · Q-631 (a), 22 Dec: one statement more (`readMuscleDays`) where a session or an exercise's voti are shown, none on an empty account; about half the time of `readTrainingHistory` beside it (15 against 32 ms, median of 41, PGlite on his 21 Dec export, the laptop busy; `LIFEOS/review/2026-12-22/w162/time.txt`); the page's ms and KB over HTTP not timed again · the ricette, 23 Dec (W-159, run `2026-12-23`): /cibo/elenco 500 → 499,8 KB, its pasti 814,8 → 813,6, with no pasto of several ricette yet; one statement each, the page kept by the server · the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 471 → 375 KB packed, 1566 → 1150 unpacked (built files, main and branch by one script); over HTTP on a made-up account, main and branch in turn, two rounds of 9: /cibo/elenco 12 · 12 → 15 · 16 ms, 68,5 → 68,2 KB; the browser's own work on a load, CPU / 4: 677 · 702 → 536 · 585 ms"
     },
     "page:/[area]/elenco/doppioni": {
       "state": "open",
       "now": "31 ms · 68 KB (/cibo/elenco/doppioni)",
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
+      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 294 → 210 KB packed, 921 → 657 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
     },
     "page:/[area]/percorso/nuovo": {
       "state": "open",
       "now": "4 ms · 70 KB (/corpo/percorso/nuovo)",
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
+      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 295 → 222 KB packed, 923 → 691 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
     },
     "page:/[area]/piano": {
       "state": "open",
       "now": "19 ms · 71 KB (/cibo/piano)",
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
+      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 294 → 211 KB packed, 921 → 660 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
     },
     "page:/[area]/sessione/[id]": {
       "state": "open",
       "now": "1 statement (9 at this server's first) · 60 ms · 148,5 KB — /corpo/sessione/[id], the last session; 1 statement (14 at this server's first) · 60 ms · 154,5 KB — /corpo/sessione/[id], the session of most sets; 1 statement (14 at this server's first) · 30 ms · 144,3 KB — /corpo/sessione/[id], the session of most exercises",
       "bound": "page-unchanged",
       "by": "run `2026-12-22` (`runs`)",
-      "next": "one statement when nothing was written, as the bound; the page is computed and sent again whole: a page answered 304, or kept by the phone, when its position did not move (the statements at the first opening: one round trip)"
+      "next": "one statement when nothing was written, as the bound; the page is computed and sent again whole: a page answered 304, or kept by the phone, when its position did not move (the statements at the first opening: one round trip) · the scripts (W-237): zod, about 31 KB packed, is in the browser only to check the registry's types (`core/kinds`) — next cut: the types' data apart from their schemas",
+      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 413 → 328 KB packed, 1388 → 1025 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
     },
     "page:/aggiungi": {
       "state": "open",
       "now": "0 statements · 4,2 ms · 17,4 KB — /aggiungi?giorno= (a redirect to the day)",
       "bound": "redirect",
       "by": "run `2026-12-22` (`runs`)",
-      "next": "the shell leaves first (200), the move follows inside it: 17,4 KB; an address rule in next.config with `has: giorno` answers 307 with no body; or the page deleted, if no address leads there any more"
+      "next": "the shell leaves first (200), the move follows inside it: 17,4 KB; an address rule in next.config with `has: giorno` answers 307 with no body; or the page deleted, if no address leads there any more · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
+      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 294 → 210 KB packed, 921 → 657 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
     },
     "page:/aggiungi/assunzione": {
       "state": "open",
       "now": "24 ms · 87 KB (/aggiungi/assunzione?giorno=2026-12-12)",
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
+      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 294 → 221 KB packed, 921 → 687 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
     },
     "page:/aggiungi/assunzione/nuova": {
       "state": "open",
       "now": "5 ms · 71 KB (/aggiungi/assunzione/nuova)",
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
+      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 295 → 222 KB packed, 923 → 691 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
     },
     "page:/aggiungi/pasto": {
       "state": "open",
       "now": "34 ms · 371 KB (/aggiungi/pasto)",
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): zod, about 31 KB packed, is in the browser only to check the registry's types (`core/kinds`) — next cut: the types' data apart from their schemas",
+      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 407 → 300 KB packed, 1378 → 937 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
     },
     "page:/aggiungi/spesa": {
       "state": "open",
       "now": "9 ms · 80 KB (/aggiungi/spesa)",
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
+      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 295 → 222 KB packed, 923 → 691 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
     },
     "page:/kit": {
       "state": "open",
       "now": "0 statements · 1,3 ms · 15,1 KB — /kit, as production has it: a «not found»",
       "bound": "missing-file",
       "by": "run `2026-12-22` (`runs`)",
-      "next": "made at the build, nothing asked nor computed: only the 15,1 KB of a «not found» inside the app's shell are left (3,1 with gzip; 304 and 0 B once held); the gallery out of the production build, its address missing as any other"
+      "next": "made at the build, nothing asked nor computed: only the 15,1 KB of a «not found» inside the app's shell are left (3,1 with gzip; 304 and 0 B once held); the gallery out of the production build, its address missing as any other · the scripts (W-237): zod, about 31 KB packed, is in the browser only to check the registry's types (`core/kinds`) — next cut: the types' data apart from their schemas",
+      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 408 → 342 KB packed, 1385 → 1073 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
     },
     "page:/kit/oggetto": {
       "state": "open",
       "now": "0 statements · 1,2 ms · 14,7 KB — /kit/oggetto, as production has it: a «not found»",
       "bound": "missing-file",
       "by": "run `2026-12-22` (`runs`)",
-      "next": "as /kit: 14,7 KB of shell around a «not found»"
+      "next": "as /kit: 14,7 KB of shell around a «not found» · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
+      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 295 → 215 KB packed, 922 → 670 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
     },
     "page:/oggi/[[...day]]": {
       "state": "open",
       "now": "363 ms · 1024 KB (/oggi/2026-12-07)",
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "of a move to a new day's 142 KB, 121 are that day's voci (94) and card (27), which the phone cannot know; a voce's 7 KB drawn data is the next cut (W-178, condensed); then task 7, timed on his phone · Q-505 (A), 13 Dec: «the advised» hours add 1,5 KB to a day's rows (14 fields on his 10 Dec, local, `LIFEOS/review/2026-12-13/advised/bytes.mjs`); their bound is the day's anchors (≈ 150 B) and a tag per coffee or snack voce, which the phone cannot know — next cut: send those once and run the rules on the phone · BD-31 (step 1, 13 Dec): the day's share of its week reads the week's sessions, +6 statements (2 → 8), +15 ms on a PGlite copy of his export (5), `LIFEOS/review/2026-12-13/food-follows-day/count.mts` — next cut: one read of the sessions shared with `readPricedDay` (step 5, one read door)",
-      "since": "DT-63 slices 5a–5e, 13 Dec: the page's compute alone 256 → 49 ms nothing written, 375 → 178 after a water change, 347 → 178 after a riga's grams (`LIFEOS/review/2026-12-13/speed/5c/t5c.txt`, PGlite, the weather answered once, median of 7); over HTTP on a production build and Postgres, /oggi/2026-12-12 (`5c/pgtime.py`, `pgtime.txt`, median of 7, two runs): before 5c 79 · 182 · 238 ms (78 · 156 · 238), after 5d 75 · 146 · 163 (74 · 142 · 160); 5e not timed over HTTP; task 6, 13 Dec: a move between days by the week's strip, the month, «↩ oggi» or a swipe is the app's script, not a page load (`LIFEOS/review/2026-12-13/speed/t6/`, `wt/.held-move.mjs`, a production build, Postgres, bytes decoded as the browser counts them): to the 11th from the 12th 838,9 → 157,2 KB (its own lists new to the phone), back to the 12th 931,8 → 17,8, «↩ oggi» to the 13th 661,7 → 45,2; a swipe to a day not held 201,1 against a load's 932; task 6b: the add's things the same on every day (the form's link without the day, the day's voti a held list beside them): to the 11th 157,2 → 142,4 KB, «↩ oggi» 45,2 → 31,5, a swipe 201,1 → 186,2, back to a held day 17,8 → 17,9 (`speed/t6b/`, bytes counted to the browser's cut); task 6c: the dock's tabs move by script: to Oggi from Elenco 662,7 → 15,7 KB (`speed/t6b/tabs.txt`); acqua-local slice 3, 18 Dec: the water box's read shared with the device (`core/day/water-read.ts`), his sex read with the clock's row — 39 → 38 statements on an empty account (`reads.db.test.ts`, `reads-baseline.json`), the replay on the Oggi sample equal (`LIFEOS/review/2026-12-18/acqua-local/slice3/`) · read-door slice 5a, 20 Dec: `readEnergyRows` 6 → 4 statements (the weigh-ins, movement and sessions in one request through the door; the meals apart, Q-607 (a)): 36 → 34 on an empty account (`reads.db.test.ts`, `reads-baseline.json`), on his visits `readPricedDay` −2; the read on a copy of his 18 Dec export 1,00–1,01× the bytes, −0,9 … +0,5 ms (`LIFEOS/review/2026-12-20/read-door/slice5/5a.json`); the page's ms and KB over HTTP not timed again · read-door slice 5b, 20 Dec: the weigh-ins read once from the day −28 (`readNumberFields`), the creatine stores sized from them (`readCreatineDoses` + `creatineOf`, `readCreatine` left to the gym): 34 → 33 on an empty account (`reads.db.test.ts`, `reads-baseline.json`); the two reads on a copy of his 18 Dec export 3 → 2 statements, 0,73–0,77× the bytes, −0,75 … −0,99 ms (`LIFEOS/review/2026-12-20/read-door/slice5b/5b.json`); the page's ms and KB over HTTP not timed again · read-door slice 5c, 20 Dec: the grown boxes (water, trip, steps, come stai) one request for every grown type (`readNumbersByKind`), not one a type: on a copy of his 18 Dec export 2 · 3 · 2 → 1 on 18 Dec · 14 Dec · 20 Nov, 1,14–1,15× the bytes (the kind's column), −0,25 … +0,25 ms (`LIFEOS/review/2026-12-20/read-door/slice5c/5c.json`); none on an empty account (33 stays); the page's ms and KB over HTTP not timed again · read-door slice 5e, 20 Dec (Q-614 (a)): the settings ride in `readClock`'s one row (his body for `readMicroTargets` and E5, his city, his dock, the foods' clock), the add takes the kinds the week read, the day's closure from the priced day's: 33 → 28 on an empty account (`reads.db.test.ts`, `reads-baseline.json`); the page whole on a copy of his 18 Dec export 92 · 63 · 78 → 85 · 56 · 71 statements on 18 Dec · 14 Dec · 20 Nov, 0,999× the bytes, the tree handed to the client equal (`LIFEOS/review/2026-12-20/read-door/slice5e/5e.json`); the page's ms and KB over HTTP not timed again · read-door slice 5f, 20 Dec (Q-616 (a)): today's Piano input read once (`writeDayPlanAnd` hands it to `planRows`, the blocchi it wrote joined): 28 → 25 on an empty account (`reads.db.test.ts`, `reads-baseline.json`); the page whole on a copy of his 18 Dec export 85 → 79 statements on 18 Dec, 0,978× the bytes, 14 Dec · 20 Nov · a day to come the same, the tree handed to the client equal (`LIFEOS/review/2026-12-20/read-door/slice5f/5f.txt`); the page's ms and KB over HTTP not timed again · read-door slice 5g, 20 Dec (Q-617 (a)): a gym day's session reads its history once for the two its box draws (`readHistoryRows` + `historyOf`): the page whole on a copy of his 18 Dec export 79 · 56 · 71 → 73 · 56 · 65 statements on 18 Dec · 14 Dec · 20 Nov, 0,905 · 1,003 · 0,928× the bytes, and on his 20 Dec export (today 20 Dec) 71 · 71 · 79 → 65 · 65 · 73 on 18 · 19 · 20 Dec, 0,90× the bytes, −9 … −28 ms (old and new in turn, two rounds), the tree handed to the client equal in all 6; the session's two reads 12 → 6 statements, 0,51–0,52× the bytes, −14 … −21 ms; none on an empty account (25 stays) (`LIFEOS/review/2026-12-20/read-door/slice5g/summary.txt`, `turns.txt`); the page's ms and KB over HTTP not timed again · Q-631 (a), 22 Dec: one statement more (`readMuscleDays`) where a session or an exercise's voti are shown, none on an empty account; about half the time of `readTrainingHistory` beside it (15 against 32 ms, median of 41, PGlite on his 21 Dec export, the laptop busy; `LIFEOS/review/2026-12-22/w162/time.txt`); the page's ms and KB over HTTP not timed again · the marche's chips, 23 Dec (W-214, run `2026-12-23`): a day's lines carry each marca's macros and voto: 7 Dec 1001 → 1002,9 KB, 19 Dec 937,2 → 939,2; one statement each, the page kept by the server"
+      "next": "of a move to a new day's 142 KB, 121 are that day's voci (94) and card (27), which the phone cannot know; a voce's 7 KB drawn data is the next cut (W-178, condensed); then task 7, timed on his phone · Q-505 (A), 13 Dec: «the advised» hours add 1,5 KB to a day's rows (14 fields on his 10 Dec, local, `LIFEOS/review/2026-12-13/advised/bytes.mjs`); their bound is the day's anchors (≈ 150 B) and a tag per coffee or snack voce, which the phone cannot know — next cut: send those once and run the rules on the phone · BD-31 (step 1, 13 Dec): the day's share of its week reads the week's sessions, +6 statements (2 → 8), +15 ms on a PGlite copy of his export (5), `LIFEOS/review/2026-12-13/food-follows-day/count.mts` — next cut: one read of the sessions shared with `readPricedDay` (step 5, one read door) · the scripts (W-237): zod, about 31 KB packed, is in the browser only to check the registry's types (`core/kinds`) — next cut: the types' data apart from their schemas",
+      "since": "DT-63 slices 5a–5e, 13 Dec: the page's compute alone 256 → 49 ms nothing written, 375 → 178 after a water change, 347 → 178 after a riga's grams (`LIFEOS/review/2026-12-13/speed/5c/t5c.txt`, PGlite, the weather answered once, median of 7); over HTTP on a production build and Postgres, /oggi/2026-12-12 (`5c/pgtime.py`, `pgtime.txt`, median of 7, two runs): before 5c 79 · 182 · 238 ms (78 · 156 · 238), after 5d 75 · 146 · 163 (74 · 142 · 160); 5e not timed over HTTP; task 6, 13 Dec: a move between days by the week's strip, the month, «↩ oggi» or a swipe is the app's script, not a page load (`LIFEOS/review/2026-12-13/speed/t6/`, `wt/.held-move.mjs`, a production build, Postgres, bytes decoded as the browser counts them): to the 11th from the 12th 838,9 → 157,2 KB (its own lists new to the phone), back to the 12th 931,8 → 17,8, «↩ oggi» to the 13th 661,7 → 45,2; a swipe to a day not held 201,1 against a load's 932; task 6b: the add's things the same on every day (the form's link without the day, the day's voti a held list beside them): to the 11th 157,2 → 142,4 KB, «↩ oggi» 45,2 → 31,5, a swipe 201,1 → 186,2, back to a held day 17,8 → 17,9 (`speed/t6b/`, bytes counted to the browser's cut); task 6c: the dock's tabs move by script: to Oggi from Elenco 662,7 → 15,7 KB (`speed/t6b/tabs.txt`); acqua-local slice 3, 18 Dec: the water box's read shared with the device (`core/day/water-read.ts`), his sex read with the clock's row — 39 → 38 statements on an empty account (`reads.db.test.ts`, `reads-baseline.json`), the replay on the Oggi sample equal (`LIFEOS/review/2026-12-18/acqua-local/slice3/`) · read-door slice 5a, 20 Dec: `readEnergyRows` 6 → 4 statements (the weigh-ins, movement and sessions in one request through the door; the meals apart, Q-607 (a)): 36 → 34 on an empty account (`reads.db.test.ts`, `reads-baseline.json`), on his visits `readPricedDay` −2; the read on a copy of his 18 Dec export 1,00–1,01× the bytes, −0,9 … +0,5 ms (`LIFEOS/review/2026-12-20/read-door/slice5/5a.json`); the page's ms and KB over HTTP not timed again · read-door slice 5b, 20 Dec: the weigh-ins read once from the day −28 (`readNumberFields`), the creatine stores sized from them (`readCreatineDoses` + `creatineOf`, `readCreatine` left to the gym): 34 → 33 on an empty account (`reads.db.test.ts`, `reads-baseline.json`); the two reads on a copy of his 18 Dec export 3 → 2 statements, 0,73–0,77× the bytes, −0,75 … −0,99 ms (`LIFEOS/review/2026-12-20/read-door/slice5b/5b.json`); the page's ms and KB over HTTP not timed again · read-door slice 5c, 20 Dec: the grown boxes (water, trip, steps, come stai) one request for every grown type (`readNumbersByKind`), not one a type: on a copy of his 18 Dec export 2 · 3 · 2 → 1 on 18 Dec · 14 Dec · 20 Nov, 1,14–1,15× the bytes (the kind's column), −0,25 … +0,25 ms (`LIFEOS/review/2026-12-20/read-door/slice5c/5c.json`); none on an empty account (33 stays); the page's ms and KB over HTTP not timed again · read-door slice 5e, 20 Dec (Q-614 (a)): the settings ride in `readClock`'s one row (his body for `readMicroTargets` and E5, his city, his dock, the foods' clock), the add takes the kinds the week read, the day's closure from the priced day's: 33 → 28 on an empty account (`reads.db.test.ts`, `reads-baseline.json`); the page whole on a copy of his 18 Dec export 92 · 63 · 78 → 85 · 56 · 71 statements on 18 Dec · 14 Dec · 20 Nov, 0,999× the bytes, the tree handed to the client equal (`LIFEOS/review/2026-12-20/read-door/slice5e/5e.json`); the page's ms and KB over HTTP not timed again · read-door slice 5f, 20 Dec (Q-616 (a)): today's Piano input read once (`writeDayPlanAnd` hands it to `planRows`, the blocchi it wrote joined): 28 → 25 on an empty account (`reads.db.test.ts`, `reads-baseline.json`); the page whole on a copy of his 18 Dec export 85 → 79 statements on 18 Dec, 0,978× the bytes, 14 Dec · 20 Nov · a day to come the same, the tree handed to the client equal (`LIFEOS/review/2026-12-20/read-door/slice5f/5f.txt`); the page's ms and KB over HTTP not timed again · read-door slice 5g, 20 Dec (Q-617 (a)): a gym day's session reads its history once for the two its box draws (`readHistoryRows` + `historyOf`): the page whole on a copy of his 18 Dec export 79 · 56 · 71 → 73 · 56 · 65 statements on 18 Dec · 14 Dec · 20 Nov, 0,905 · 1,003 · 0,928× the bytes, and on his 20 Dec export (today 20 Dec) 71 · 71 · 79 → 65 · 65 · 73 on 18 · 19 · 20 Dec, 0,90× the bytes, −9 … −28 ms (old and new in turn, two rounds), the tree handed to the client equal in all 6; the session's two reads 12 → 6 statements, 0,51–0,52× the bytes, −14 … −21 ms; none on an empty account (25 stays) (`LIFEOS/review/2026-12-20/read-door/slice5g/summary.txt`, `turns.txt`); the page's ms and KB over HTTP not timed again · Q-631 (a), 22 Dec: one statement more (`readMuscleDays`) where a session or an exercise's voti are shown, none on an empty account; about half the time of `readTrainingHistory` beside it (15 against 32 ms, median of 41, PGlite on his 21 Dec export, the laptop busy; `LIFEOS/review/2026-12-22/w162/time.txt`); the page's ms and KB over HTTP not timed again · the marche's chips, 23 Dec (W-214, run `2026-12-23`): a day's lines carry each marca's macros and voto: 7 Dec 1001 → 1002,9 KB, 19 Dec 937,2 → 939,2; one statement each, the page kept by the server · the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 438 → 371 KB packed, 1457 → 1139 unpacked (built files, main and branch by one script); over HTTP on a made-up account, main and branch in turn, two rounds of 9: /oggi 38 · 40 → 36 · 41 ms, 223,7 → 224,5 KB; the browser's own work on a load, CPU / 4: 893 · 862 → 621 · 701 ms"
     },
     "page:/oggi/[type]/[id]": {
       "state": "open",
       "now": "1 statement (13 at this server's first) · 8,8 ms · 53,5 KB — /oggi/ciclo/[id]; 1 statement (8 at this server's first) · 6,8 ms · 33 KB — /oggi/blocco/[id]; 0 statements · 5 ms · 26 KB — /oggi/tracker/nuovo",
       "bound": "page-unchanged",
       "by": "run `2026-12-22` (`runs`)",
-      "next": "one statement at most when nothing was written, as the bound; the 26 to 53,5 KB are computed and sent again: 0 B when the phone holds the page"
+      "next": "one statement at most when nothing was written, as the bound; the 26 to 53,5 KB are computed and sent again: 0 B when the phone holds the page · the scripts (W-237): zod, about 31 KB packed, is in the browser only to check the registry's types (`core/kinds`) — next cut: the types' data apart from their schemas",
+      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 444 → 344 KB packed, 1498 → 1067 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
     },
     "page:/oggi/[type]/[id]/componi": {
       "state": "open",
       "now": "16 ms · 91 KB (/oggi/ciclo/35134eff-6a30-448b-9997-56b985a30e4d/componi)",
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): zod, about 31 KB packed, is in the browser only to check the registry's types (`core/kinds`) — next cut: the types' data apart from their schemas",
+      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 441 → 313 KB packed, 1489 → 970 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
     },
     "page:/oggi/andamento": {
       "state": "open",
       "now": "713 ms · 689 KB (/oggi/andamento?giorni=90)",
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · BD-31 (step 1, 13 Dec): the day's share of its week reads the week's sessions, +6 statements (2 → 8), +15 ms on a PGlite copy of his export (5), `LIFEOS/review/2026-12-13/food-follows-day/count.mts` — next cut: one read of the sessions shared with `readPricedDay` (step 5, one read door)"
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · BD-31 (step 1, 13 Dec): the day's share of its week reads the week's sessions, +6 statements (2 → 8), +15 ms on a PGlite copy of his export (5), `LIFEOS/review/2026-12-13/food-follows-day/count.mts` — next cut: one read of the sessions shared with `readPricedDay` (step 5, one read door) · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
+      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 295 → 240 KB packed, 921 → 744 unpacked (built files, main and branch by one script); over HTTP on a made-up account, main and branch in turn, two rounds of 9: /oggi/andamento 28 · 30 → 29 · 32 ms, 208,3 → 208,5 KB; the browser's own work on a load, CPU / 4: 666 · 774 → 530 · 506 ms"
     },
     "page:/oggi/andamento/come-valutiamo": {
       "state": "open",
       "now": "20 ms · 114 KB (/oggi/andamento/come-valutiamo?modello=weighing)",
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · 18 Dec: with a model open, one statement fewer (his sex comes with the clock's row, no second read of settings): 8 → 7 (water), 10 → 9 (weighing), 9 → 8 (sleep), an empty account, the reads test's harness; the ms not measured again",
-      "since": "read-door slice 5d, 20 Dec: «Con quali dati»'s four kinds in one request (`readQualityKinds`), the sleep model's pieces on the week's request (`loadDaysAnd` with `also`): 5 → 2 on an empty account (`reads.db.test.ts`, `reads-baseline.json`), by model food 5 → 2, weighing 9 → 6, sleep 8 → 4, water 7 → 4; on a copy of his 18 Dec export the four 4 → 1, 1,10× the bytes, −1,48 … −1,81 ms, the week and pieces 5 → 4, 1,00–1,01×, −0,38 … −0,70 ms (`LIFEOS/review/2026-12-20/read-door/slice5d/5d.json`); the page's ms and KB over HTTP not timed again · send-changed task 6d, 22 Dec: a link or key to it is the app's move, not a page load; on a seeded account, not his data (`tasks.md` 6d, unpacked KB): from the Elenco 59,3 → 22,5, a model's chip 56,8 → 19,9"
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · 18 Dec: with a model open, one statement fewer (his sex comes with the clock's row, no second read of settings): 8 → 7 (water), 10 → 9 (weighing), 9 → 8 (sleep), an empty account, the reads test's harness; the ms not measured again · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
+      "since": "read-door slice 5d, 20 Dec: «Con quali dati»'s four kinds in one request (`readQualityKinds`), the sleep model's pieces on the week's request (`loadDaysAnd` with `also`): 5 → 2 on an empty account (`reads.db.test.ts`, `reads-baseline.json`), by model food 5 → 2, weighing 9 → 6, sleep 8 → 4, water 7 → 4; on a copy of his 18 Dec export the four 4 → 1, 1,10× the bytes, −1,48 … −1,81 ms, the week and pieces 5 → 4, 1,00–1,01×, −0,38 … −0,70 ms (`LIFEOS/review/2026-12-20/read-door/slice5d/5d.json`); the page's ms and KB over HTTP not timed again · send-changed task 6d, 22 Dec: a link or key to it is the app's move, not a page load; on a seeded account, not his data (`tasks.md` 6d, unpacked KB): from the Elenco 59,3 → 22,5, a model's chip 56,8 → 19,9 · the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 295 → 223 KB packed, 922 → 693 unpacked (built files, main and branch by one script); over HTTP on a made-up account, main and branch in turn, two rounds of 9: /oggi/andamento/come-valutiamo 7 · 8 → 9 · 9 ms, 73,1 → 72,9 KB"
     },
     "page:/oggi/andamento/obiettivi": {
       "state": "open",
       "now": "6 ms · 98 KB (/oggi/andamento/obiettivi)",
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
+      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 294 → 221 KB packed, 921 → 686 unpacked (built files, main and branch by one script); over HTTP on a made-up account, main and branch in turn, two rounds of 9: /oggi/andamento/obiettivi 7 · 8 → 7 · 7 ms, 38,5 → 38,5 KB"
     },
     "page:/oggi/andamento/obiettivi/nuovo": {
       "state": "open",
       "now": "7 ms · 70 KB (/oggi/andamento/obiettivi/nuovo)",
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
+      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 296 → 222 KB packed, 923 → 691 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
     },
     "page:/oggi/elenco": {
       "state": "open",
       "now": "0 statements · 3,8 ms · 18,3 KB — /oggi/elenco (a redirect to the last area's Elenco)",
       "bound": "redirect",
       "by": "run `2026-12-22` (`runs`)",
-      "next": "the shell leaves first (200), the move follows inside it: 18,3 KB; the bar can link the last area's Elenco itself (the phone holds the cookie), or a next.config rule on the cookie"
+      "next": "the shell leaves first (200), the move follows inside it: 18,3 KB; the bar can link the last area's Elenco itself (the phone holds the cookie), or a next.config rule on the cookie · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
+      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 294 → 210 KB packed, 921 → 657 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
     },
     "page:/oggi/piano": {
       "state": "open",
       "now": "14 ms · 72 KB (/oggi/piano)",
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
+      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 294 → 211 KB packed, 921 → 660 unpacked (built files, main and branch by one script); over HTTP on a made-up account, main and branch in turn, two rounds of 9: /oggi/piano 5 · 6 → 6 · 5 ms, 28,2 → 28,2 KB"
     },
     "page:/palestra": {
       "state": "open",
       "now": "10 ms · 127 KB (/palestra)",
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)",
-      "since": "send-changed task 6d, 22 Dec: a link or key to it is the app's move, not a page load; on a seeded account, not his data (`tasks.md` 6d, unpacked KB): from Oggi 35,7 → 12,3"
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
+      "since": "send-changed task 6d, 22 Dec: a link or key to it is the app's move, not a page load; on a seeded account, not his data (`tasks.md` 6d, unpacked KB): from Oggi 35,7 → 12,3 · the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 294 → 221 KB packed, 921 → 686 unpacked (built files, main and branch by one script); over HTTP on a made-up account, main and branch in turn, two rounds of 9: /palestra 6 · 6 → 5 · 5 ms, 36,8 → 36,9 KB"
     },
     "page:/profilo": {
       "state": "open",
       "now": "20 ms · 131 KB (/profilo)",
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
+      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 308 → 241 KB packed, 958 → 744 unpacked (built files, main and branch by one script); over HTTP on a made-up account, main and branch in turn, two rounds of 9: /profilo 10 · 12 → 9 · 10 ms, 74,1 → 73,8 KB"
     },
     "page:/profilo/cestino": {
       "state": "open",
       "now": "13 ms · 123 KB (/profilo/cestino)",
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
+      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 294 → 210 KB packed, 921 → 657 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
     },
     "page:/prova-banda": {
       "state": "open",
       "now": "0 statements · 14,9 ms · 17,9 KB — /prova-banda, the trial of W-233",
       "bound": "static-page",
       "by": "23 Dec, `node scripts/floors/run.mjs --only page:/prova-banda` (7 calls, an empty account, the x1yoga with other jobs beside it: the ms are high)",
-      "next": "rendered at each request only to check who is signed in, 17,9 KB each time (3,9 with gzip): made at the build, then 0 B once held; not worth a cut, the page is deleted when the trial is over (W-233)"
+      "next": "rendered at each request only to check who is signed in, 17,9 KB each time (3,9 with gzip): made at the build, then 0 B once held; not worth a cut, the page is deleted when the trial is over (W-233) · the scripts (W-237): 172 KB packed are what an empty page loads too (React, Next, the layout), zod is not among them; the rest is the kit's pieces, not looked at one by one yet",
+      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 284 → 211 KB packed, 892 → 663 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
     },
     "page:/locale": {
       "state": "open",
@@ -1084,7 +1110,8 @@
       "now": "15 ms · 71 KB (/voce/57487ef1-9b3c-4036-96f9-29c85d4b2ebe)",
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3) · the scripts (W-237): zod, about 31 KB packed, is in the browser only to check the registry's types (`core/kinds`) — next cut: the types' data apart from their schemas",
+      "since": "the scripts, 24 Dec (W-237, `node scripts/client-weight.mjs`): 410 → 302 KB packed, 1385 → 944 unpacked (built files, main and branch by one script); the page's ms and KB over HTTP not timed again"
     },
     "route:/api/auth/[...all]": {
       "state": "open",

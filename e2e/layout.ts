@@ -501,7 +501,9 @@ export function measureConformity() {
     const state = box.matches(".is-open") ? "open" : "shut";
     const g = groups.get(key) ?? groups.set(key, new Map()).get(key)!;
     // a centred name starts where its length says: its edge is not judged
-    const left = centred ? NaN : range.getBoundingClientRect().left;
+    // and one that rolls (`RollText`) has slid by its scroll: its edge is where it rests
+    const slid = title.closest("[data-roll]")?.scrollLeft ?? 0;
+    const left = centred ? NaN : range.getBoundingClientRect().left + slid;
     g.set(state, [...(g.get(state) ?? []), { sig, left, row }]);
   }
   for (const g of groups.values())

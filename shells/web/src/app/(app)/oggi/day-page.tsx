@@ -14,7 +14,9 @@
  */
 import { notFound } from "next/navigation";
 import type { Area } from "@lifeos/kit";
+import { bandUser } from "@/app/_server/band";
 import { ownerClock } from "@/app/_server/clock";
+import { BandDay } from "@/features/band/Band";
 import { requireOwner } from "@/app/_server/owner";
 import { held } from "@/app/_server/held";
 import { getDb } from "@/app/_server/runtime";
@@ -94,7 +96,7 @@ export async function DayPage({
     previsto: plannedParam,
     apri: openType,
   } = await searchParams;
-  const [d, weather] = await Promise.all([
+  const [d, weather, band] = await Promise.all([
     // everything the day is drawn from, the device's too (`day-load.ts`)
     loadDay(db, owner, {
       date,
@@ -113,6 +115,7 @@ export async function DayPage({
           )
         : null,
     ),
+    area === "oggi" && date <= today ? bandUser() : null,
   ]);
   // A thing logged from ⊕: its toast on arrival, with «Annulla» of its token.
   const arrived =
@@ -137,5 +140,6 @@ export async function DayPage({
     acts: ACTS,
     weather,
     arrived,
+    band: band && <BandDay {...band} />,
   });
 }

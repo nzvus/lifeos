@@ -184,6 +184,10 @@ export async function readFoodChoices(
         recentAt: sql<
           (string | number | null)[]
         >`(array_agg(extract(epoch from ${entries.startAt})::bigint ${newestFirst}) filter (where ${recently}))[1:${RECENT}]`,
+        // each one's day as a count of days: `acrossBrands` puts a use with no start in its day
+        recentDay: sql<
+          (string | number | null)[]
+        >`(array_agg(${entries.day} - ${today}::date ${newestFirst}) filter (where ${recently}))[1:${RECENT}]`,
       })
       .from(entryLines)
       .innerJoin(entries, LINE_ENTRY)
@@ -199,7 +203,7 @@ export async function readFoodChoices(
   ]);
   const { clock, roleBounds } = known ?? (await readClock(db, owner));
   const whole = acrossBrands(uses, RECENT);
-  const rows = uses.flatMap(({ recentQty, recentAt, ...u }) => {
+  const rows = uses.flatMap(({ recentQty, recentAt, recentDay: _day, ...u }) => {
     if (u.itemId === null) return [];
     const all = u.productId === null ? whole.get(u.itemId) : undefined;
     if (all) whole.delete(u.itemId);

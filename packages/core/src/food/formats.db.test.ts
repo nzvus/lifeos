@@ -5,8 +5,19 @@ import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { readFoodChoices, readFoodFormats, readPacks } from "./catalog";
-import { createFormat, joinPack, readFoodByBarcode, setPackSize } from "./edit";
+import {
+  createFormat,
+  createProduct,
+  joinPack,
+  packMade,
+  readFoodByBarcode,
+  setPackPrice,
+  setPackSize,
+  setPackSizeVerb,
+} from "./edit";
 import { act } from "../verbs";
+import { run } from "../verbs/door";
+import { revert } from "../verbs/writer";
 
 // objects.md §8 test 4: his Gnocchi Grandma Mia, two formats, two prices per kg.
 describe("a food's formats and their price per kg (ADR-0055, ADR-0060)", () => {
@@ -114,7 +125,6 @@ describe("a food's formats and their price per kg (ADR-0055, ADR-0060)", () => {
   });
 
   it("a pack's price typed in place is a purchase today; again the same day replaces it (his Q-52 (a))", async () => {
-    const { setPackPrice } = await import("./edit");
     const [packs] = [...(await readPacks(db, a, "2026-11-26")).values()];
     const pack = packs!.find((p) => p.size)!;
     expect(await setPackPrice(db, a, pack.id, 300, "2026-11-26")).toEqual({
@@ -143,6 +153,75 @@ describe("a food's formats and their price per kg (ADR-0055, ADR-0060)", () => {
     const other = { id: "00000000-0000-0000-0000-000000000000" } as never;
     expect(await setPackSize(db, other, first!.id, "1", "1 g")).toBe(false);
     await setPackSize(db, a, first!.id, String(first!.size), first!.name);
+  });
+
+  it("a new pack's name is a weight, never a word (W-201)", async () => {
+    const brand = await item("product", "Finta", food);
+    const pack = { unit: "g" as const, size: "500", barcode: null };
+    for (const name of ["confezione", "gnocchi", "500 g grosso", "500", "0 g"])
+      expect(await createFormat(db, a, brand, { ...pack, name })).toBe("name");
+    expect((await readPacks(db, a)).get(brand)).toBeUndefined();
+    const made = await createFormat(db, a, brand, { ...pack, name: "500\u00a0g" });
+    expect(packMade(made)).toBe(true);
+    expect(await setPackSize(db, a, made!, "750", "grosso")).toBe("name");
+    expect((await readPacks(db, a)).get(brand)).toMatchObject([
+      { name: "500\u00a0g", size: 500 },
+    ]);
+  });
+
+  it("the one door for any type refuses a word too (W-201)", async () => {
+    const brand = await item("product", "Finta ancora", food);
+    const make = (name: string) =>
+      act(db, a, "create", "format", null, { name, parentId: brand, values: {} });
+    expect(await make("confezione")).toMatchObject({ ok: false });
+    expect(await make("400 g")).toMatchObject({ ok: true });
+    const [pack] = (await readPacks(db, a)).get(brand)!;
+    const rename = (name: string) => act(db, a, "edit", "format", pack!.id, { name });
+    expect(await rename("grosso")).toMatchObject({ ok: false });
+    expect(await rename("450 g")).toMatchObject({ ok: true });
+  });
+
+  it("a pack named with a word before stays whole: its price, its size, its undo (W-201)", async () => {
+    const brand = await item("product", "Finta vecchia", food);
+    const id = await item("format", "grosso", brand);
+    await db
+      .insert(s.catalogValues)
+      .values({ userId: a.id, itemId: id, field: "size", num: "1000" });
+    const held = async () => (await readPacks(db, a)).get(brand)?.[0];
+    expect(await setPackPrice(db, a, id, 90, "2026-11-20")).toEqual({ before: null });
+    expect(await held()).toMatchObject({ name: "grosso", size: 1000 });
+    // its own name again passes; another word does not
+    expect(await setPackSize(db, a, id, "900", "grosso")).toBe(true);
+    expect(await setPackSize(db, a, id, "900", "fino")).toBe("name");
+    expect(await held()).toMatchObject({ name: "grosso", size: 900 });
+    // its label edited with no name, then renamed by its size, then put back as it was
+    expect(await act(db, a, "edit", "format", id, { values: { salt: 1 } })).toMatchObject(
+      {
+        ok: true,
+      },
+    );
+    const named = await run(db, a, setPackSizeVerb, {
+      formatId: id,
+      size: "750",
+      name: "750 g",
+    });
+    expect(await held()).toMatchObject({ name: "750 g", size: 750 });
+    expect(await revert(db, a, named.ok ? named.changes : [])).toBeTruthy();
+    expect(await held()).toMatchObject({ name: "grosso", size: 900 });
+  });
+
+  it("a code with no size is kept on its new brand, and a scan finds it (W-201)", async () => {
+    const made = await createProduct(
+      db,
+      a,
+      food,
+      "Finta col codice",
+      {},
+      undefined,
+      "40170725",
+    );
+    expect(typeof made).toBe("object");
+    expect(await readFoodByBarcode(db, a, "40170725")).toBe(food);
   });
 
   it("a barcode lives on its format and a scan finds the food through it (objects.md §8 test 6)", async () => {
@@ -180,12 +259,11 @@ describe("a food's formats and their price per kg (ADR-0055, ADR-0060)", () => {
 
   it("a pack split in two is joined: the barcode onto the sized one, the sizeless one gone (FD-01, Q-99 (a))", async () => {
     const brand = await item("product", "Lidl", food);
-    const sizeless = await createFormat(db, a, brand, {
-      name: "confezione",
-      unit: "g",
-      size: null,
-      barcode: "20849054",
-    });
+    // made before names were weights (W-201)
+    const sizeless = await item("format", "confezione", brand);
+    await db
+      .insert(s.catalogValues)
+      .values({ userId: a.id, itemId: sizeless, field: "barcode", text: "20849054" });
     const sized = await createFormat(db, a, brand, {
       name: "750 g",
       unit: "g",

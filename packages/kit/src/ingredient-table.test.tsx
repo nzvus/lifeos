@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ShutBox } from "./ThingBox";
-import { IngredientTable, priceBackground } from "./IngredientTable";
+import { rowLit, IngredientTable, priceBackground } from "./IngredientTable";
 import { PartLightContext, PRICE_LIT } from "./part-light";
 
 const words = { add: "Aggiungi", edit: (n: string) => "Quanto " + n, remove: "Togli" };
@@ -292,5 +292,24 @@ describe("IngredientTable with the box's € tile on (Q-237 (a), W-40, FD-81)", 
     expect(off).not.toContain("--price-fill");
     expect(off).not.toContain("k-icost");
     expect(off).not.toMatch(/\d+ %/);
+  });
+});
+
+describe("two rows of one part (W-260): one food on two lines of a pasto", () => {
+  const rows = [
+    { key: "rice", line: "rice#0" },
+    { key: "rice", line: "rice#1" },
+    { key: "milk", line: "milk#0" },
+  ];
+  const lit = (part: string | null, at: string | null) =>
+    rows.filter((r) => rowLit(r, rows, part, at)).map((r) => r.line);
+  it("a tap lights the row touched, never its twin", () => {
+    expect(lit("rice", "rice#0")).toEqual(["rice#0"]);
+    expect(lit("rice", "rice#1")).toEqual(["rice#1"]);
+  });
+  it("a part alone on its row is lit whatever was touched before; none lit, none", () => {
+    expect(lit("milk", "rice#0")).toEqual(["milk#0"]);
+    expect(lit("milk", null)).toEqual(["milk#0"]);
+    expect(lit(null, "rice#0")).toEqual([]);
   });
 });

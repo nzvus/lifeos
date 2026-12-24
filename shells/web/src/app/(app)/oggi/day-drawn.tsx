@@ -5,6 +5,7 @@
  * nothing and knows neither, so both draw the same day. It runs in the browser too: no `next/*`,
  * no server action imported here — they come as `acts`.
  */
+import type { ReactNode } from "react";
 import { startEntry } from "@/features/training/present";
 import {
   AreaFilter,
@@ -98,6 +99,7 @@ export function DayDrawn({
   acts,
   weather,
   arrived,
+  band,
 }: {
   d: DayRead;
   lists: HeldLists;
@@ -109,6 +111,8 @@ export function DayDrawn({
   weather: { p: { name: string }; w: DayChips; hour: number } | null;
   /** A thing logged from ⊕: its toast on arrival, with «Annulla» of its token. */
   arrived: { text: string; undo?: string | null } | null;
+  /** In the phone app alone: why the band brings nothing, and its file's choice (BD-44). */
+  band: ReactNode;
 }) {
   const { date, today, area, nowMinute, rows, untimed, planned, energy } = d;
   const water = d.water !== null;
@@ -209,6 +213,7 @@ export function DayDrawn({
           />
         )}
         <Section label="La giornata">
+          {band}
           {empty && date <= today ? (
             <Say as="empty">Niente in questa giornata.</Say>
           ) : (

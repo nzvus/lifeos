@@ -48,7 +48,7 @@ import { common } from "@/i18n/common";
 import { DayDrawn, dayLists, type HeldLists } from "../../(app)/oggi/day-drawn";
 import type { DayRead } from "../../(app)/oggi/day-load";
 import Loading from "../../(app)/loading";
-import { BandHere } from "./band-here";
+import { useBandHere } from "./band-here";
 
 /**
  * How a day came to be asked: the page load, a move from another page, a move from a day, the
@@ -213,6 +213,7 @@ export function DayHere({ say }: { say: WaterSay }) {
   }, [shown]);
 
   const redraw = useCallback(() => again.current(), []);
+  const band = useBandHere(redraw);
   // the water written here even while its box is shut in the timeline: the dock's two glasses
   const day = shown?.d.water ? shown.d.date : null;
   useEffect(() => (day ? watch(day, say, redraw) : undefined), [day, say, redraw]);
@@ -250,8 +251,10 @@ export function DayHere({ say }: { say: WaterSay }) {
         acts={acts}
         weather={null}
         arrived={null}
+        // as the server's page: not on a day to come
+        band={shown.d.date <= shown.d.today && band.day}
       />
-      <BandHere wrote={redraw} />
+      {band.start}
       {toast}
     </Again>
   );
