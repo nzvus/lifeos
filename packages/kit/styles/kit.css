@@ -5173,7 +5173,9 @@ body:has(> .k-shell > .k-nav):has(.k-pagefoot, .k-formfoot) .k-toastbar {
   pointer-events: none;
 }
 .k-dockchip.count > .k-misnum[data-press] {
-  border-radius: 4px 0 0 4px;
+  /* the fill's corners too */
+  --press-r: 4px 0 0 4px;
+  border-radius: var(--press-r);
 }
 .k-dockchip.count:has(> .k-misin) {
   outline: none;
@@ -15061,18 +15063,21 @@ button.k-blockhead[aria-pressed="true"] > span {
     background: none;
   }
 }
-/* a bar is all colour: over it, not behind */
+/* a bar is all colour: over it, not behind, its words and its star over the mark */
 .bar:is([data-press], #press)::after {
   z-index: 1;
+}
+.bar[data-press] > i :is(em, u, .star) {
+  z-index: 2;
 }
 @keyframes k-hold {
   0%,
   38% {
-    clip-path: inset(0 100% 0 0 round var(--r-control));
+    clip-path: inset(0 100% 0 0 round var(--press-r, var(--r-control)));
     animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
   }
   100% {
-    clip-path: inset(0 0 0 0 round var(--r-control));
+    clip-path: inset(0 0 0 0 round var(--press-r, var(--r-control)));
   }
 }
 /* ---------- the moves of a thing that opens (VIS-90; his Q-579 (B), 18 Dec) ----------
