@@ -3,7 +3,7 @@
  * storage, family rule, verbs and list. The entries are declared in `object-types.ts` as the
  * registry's `Type` (form «object»); `catalog.ts` reads them back in this shape.
  */
-import { z } from "zod";
+import * as z from "zod";
 import { FAMILIES, fieldSchema } from "./kind";
 
 export const AREAS = ["Corpo", "Cibo", "Oggi", "Mente", "Soldi"] as const;
