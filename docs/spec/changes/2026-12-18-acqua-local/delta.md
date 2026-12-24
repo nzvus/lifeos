@@ -16,6 +16,8 @@ whole»; the rest holds under every option.
   arrival wins; WHEN others changed something since the device's mark THEN nothing is stored and the
   device joins its unsent writes to theirs before it sends again: a changed pasto stays, two lines
   added both stay, one field changed on both is this device's (Q-647 (a); `core/sync/rebase.ts`);
+  WHEN a change is refused, or changes a drink undone elsewhere, THEN it alone is set aside and kept
+  on the device, with the later ones on its rows, and all the others are sent (Q-683 (a));
   WHEN a device asks with its mark THEN it gets what changed on the server since, and a
   new mark. WHEN a device and the server have seen the same changes THEN their tables are equal, row
   for row (the random-input test: losses, repeats, reorders; ADR-0069 trial 4). [ADR-0070; Q-570
@@ -28,8 +30,9 @@ whole»; the rest holds under every option.
   18 Dec): `packages/app/src/device/device.ts` — its id and mark in its own row, the outbox its rows
   of `changes` (`recordAs`), the first load from `GET /api/sync/load` (`core/sync/load.ts`
   `readLoad`: the export's tables and the mark in one snapshot) put in place by `replaceTables`, the
-  send loop (the answer taken before the batch leaves the outbox; a refusal stops it with the
-  outbox kept, Q-594 (a); offline or 500 again later; `reset` loads again), its database reached
+  send loop (the answer taken before the batch leaves the outbox; a change refused by its id is
+  set aside alone in `device.aside`, said once, and the others are sent, Q-683 (a); a refusal that
+  names none stops it with the outbox kept, Q-594 (a); `app/api/sync/aside.db.test.ts`; offline or 500 again later; `reset` loads again), its database reached
   through `core/sync/outbox.ts` (ADR-0057); `app/api/sync/device.db.test.ts`,
   `app/api/sync/load/route.db.test.ts` (the load is the owner's only, DT-30); the worker packed
   apart from the pages by esbuild (`scripts/device-worker.mjs`, Q-595 (a)), seen syncing in
@@ -112,7 +115,7 @@ whole»; the rest holds under every option.
   app, 18 Dec); tests `device/migrate.test.ts`, `app/api/sync/device.db.test.ts`. At
   `?locale=oggi` (W-237) Oggi whole is drawn and written there (`(device)/locale`): the worker
   begins before the page's scripts, the band's facts go in by the device (W-233), and a sync
-  refused leaves the day to the server while there is network, the outbox kept (Q-594 (a));
+  stopped leaves the day to the server while there is network, the outbox kept (Q-594 (a));
   tests `device/start.test.ts`, `app/api/sync/band.db.test.ts`, `e2e/offline*.spec.ts`.
 
 ## REMOVED
