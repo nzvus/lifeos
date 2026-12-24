@@ -244,6 +244,22 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
     expect(html.match(/<u>/g)).toHaveLength(3);
   });
 
+  it("W-54: the legend's key touched lights its marks alone; with none of them nothing dims", () => {
+    const todo = { size: 0.5, done: false, aria: "serie 2" };
+    const was = { size: 0.5, done: true, was: "10", aria: "serie 1" };
+    const cls = (bars: readonly LiveBar[], only?: LiveKey) =>
+      renderToStaticMarkup(
+        <LiveSet label="Le serie" bars={bars} lit={0} {...(only ? { only } : {})} />,
+      ).match(/^<div class="([^"]*)"/)?.[1];
+    expect(cls([was, todo])).toBe("k-liveserie");
+    for (const k of ["done", "plan", "last"] as const)
+      expect(cls([was, todo], k)).toBe("k-liveserie only-" + k);
+    // nothing done yet, no last time: the key says what it is, the bars stay as they are
+    expect(cls([todo], "done")).toBe("k-liveserie");
+    expect(cls([todo], "last")).toBe("k-liveserie");
+    expect(cls([was], "plan")).toBe("k-liveserie");
+  });
+
   it("the legend says fatto · previsto · l'ultima volta, each with its mark (W-54 (4))", () => {
     const html = renderToStaticMarkup(
       <LiveKeys done="fatto" plan="previsto" last="l'ultima volta" />,

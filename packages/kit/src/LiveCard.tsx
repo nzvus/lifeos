@@ -25,7 +25,7 @@ export type LiveCardData = {
   hue?: string | undefined;
   /** «Vista successiva». */
   label: string;
-  serie?: Omit<ComponentProps<typeof LiveSet>, "open">;
+  serie?: Omit<ComponentProps<typeof LiveSet>, "open" | "only">;
   keys: Omit<ComponentProps<typeof LiveKeys>, "open" | "setOpen">;
   trend?: TrendData | null;
   session: {
@@ -61,6 +61,7 @@ export function LiveCard({
   const [touched, setTouched] = useState<LiveKey | number | null>(null);
   const bars = set?.bars ?? [];
   const at = touched ?? (set && bars[set.lit]?.done ? set.lit : null);
+  const key = typeof touched === "string" ? touched : null;
   const says = typeof at === "number" ? bars[at]?.says : undefined;
   return (
     <LiveViews
@@ -73,6 +74,7 @@ export function LiveCard({
             <LiveSet
               {...set}
               open={says ? (at as number) : null}
+              only={key}
               onPick={(i) => {
                 setTouched((t) => (t === i ? null : i));
                 set.onPick?.(i);
@@ -82,7 +84,7 @@ export function LiveCard({
           {steps && <LiveSteps {...steps}>{null}</LiveSteps>}
           <LiveKeys
             {...keys}
-            open={typeof touched === "string" ? touched : null}
+            open={key}
             setOpen={setTouched}
           />
           {says && (

@@ -366,6 +366,13 @@ export type LiveBar = {
 /** The three marks of the legend; one touched is `LiveCard`'s. */
 export type LiveKey = "done" | "plan" | "last";
 
+/** Whether a bar, or the wait before it, carries a mark of the legend. */
+const bears: Record<LiveKey, (b: LiveBar) => boolean | undefined> = {
+  done: (b) => b.done || b.gap?.done || b.halves?.some((h) => h.done),
+  plan: (b) => !b.done || (b.gap && !b.gap.done),
+  last: (b) => !!b.was || !!b.gap?.was,
+};
+
 export function LiveSet({
   label,
   bars,
@@ -373,9 +380,13 @@ export function LiveSet({
   onPick,
   icon,
   open,
+  only,
 }: {
   label: string;
   bars: readonly LiveBar[];
+  /** The legend's key touched: its marks stay lit, the others dim, as a trend's line alone
+   * (W-54); no such mark yet: nothing dims. */
+  only?: LiveKey | null;
   /** The bar whose words are open under the legend (`LiveCard`). */
   open?: number | null;
   /** The thing's own icon, drawn large and faint behind the bars (W-117). */
@@ -387,7 +398,11 @@ export function LiveSet({
   // held (a right click too), a set is the one the keys change; the one that is stays (W-258)
   const hold = useHoldAway(onPick && ((k) => Number(k) !== lit && onPick(Number(k))));
   return (
-    <div className="k-liveserie" role="group" aria-label={label}>
+    <div
+      className={"k-liveserie" + (only && bars.some(bears[only]) ? " only-" + only : "")}
+      role="group"
+      aria-label={label}
+    >
       {icon && (
         <span className="k-liveseriebg" aria-hidden="true">
           <Glyph of={icon} size="l" decorative />
