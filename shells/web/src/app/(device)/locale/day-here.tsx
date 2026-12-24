@@ -22,7 +22,14 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { Group, heldHere, isHere, Key, Page, Say, Section, useToast } from "@lifeos/kit";
-import { askDay, heard, localLevel, startDevice } from "@lifeos/app/device/start";
+import {
+  askDay,
+  heard,
+  localLevel,
+  startDevice,
+  syncedMark,
+  syncNow,
+} from "@lifeos/app/device/start";
 import type { WaterSay } from "@lifeos/app/day/water";
 import { Again } from "@/features/day/again";
 import type { DayActs } from "@/features/day/day-acts";
@@ -46,6 +53,8 @@ import Loading from "../../(app)/loading";
  * browser's back or forward (or «Riprova»), once more.
  */
 type How = "load" | "arrive" | "move" | "back" | "again";
+/** On his way from day to day, the server is asked for news once in this long. */
+const NEWS_MS = 60_000;
 type Shown = { d: DayRead; to: string; how: How; from: number };
 
 /** The day's address: the page's own, or the one a move brought after the kept page's `#`. */
@@ -91,6 +100,10 @@ export function DayHere({ say }: { say: WaterSay }) {
       const at = dayAt(to, window.location.href)!;
       const n = ++asked.current;
       if (how !== "again") moving.current = true;
+      // drawn from what is here, at once; what the server has and the device lacks comes after, and
+      // the day is drawn again (`heard`, below). A page load's worker asks by itself as it opens.
+      if (how === "arrive") syncNow();
+      if (how === "move" || how === "back") syncNow(NEWS_MS);
       const now = new Date().toISOString();
       const a = await askDay({ day: at.day, openType: at.openType, now, area: "oggi" });
       if (n !== asked.current) return;
@@ -148,7 +161,8 @@ export function DayHere({ say }: { say: WaterSay }) {
       }),
       waterWrote(() => again.current()),
     ];
-    let mark: number | null = null;
+    // come by a move, the worker has synced already: its next «synced» may bring something
+    let mark = syncedMark();
     ends.push(
       heard((m) => {
         if (!("state" in m)) return;

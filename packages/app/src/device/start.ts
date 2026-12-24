@@ -24,6 +24,8 @@ let ended = false;
 let last: FromWorker[] = [];
 /** His rows are in the store: said by «synced», undone while a load puts them there. */
 let loaded = false;
+/** When the last «synced» was heard, by `performance.now()`. */
+let syncedAt = -Infinity;
 let asked = 0;
 const waiting = new Map<number, (a: Answered) => void>();
 const days = new Map<number, (a: DayAnswered) => void>();
@@ -72,6 +74,22 @@ export const dayReady = () => worker !== null && loaded && !localStorage.getItem
 
 /** Whether this page's worker runs (the switch on, the worker built). */
 export const deviceOn = () => worker !== null;
+
+/** The mark of his rows here, the last sync's; null: none said yet on this page load. */
+export function syncedMark(): number | null {
+  for (const m of [...last].reverse())
+    if ("state" in m && m.state.at === "synced") return m.state.mark;
+  return null;
+}
+
+/**
+ * A sync asked now, unless one ended less than `older` ms ago: what the server has and the device
+ * lacks (written by another device, or by a page the server draws) comes, said by «synced».
+ */
+export function syncNow(older = 0): void {
+  if (navigator.onLine && performance.now() - syncedAt >= older)
+    worker?.postMessage("show" satisfies ToWorker);
+}
 
 /** An ask to the worker; `off` when none runs. */
 export function ask(req: Ask): Promise<Answered> {
@@ -127,7 +145,10 @@ export function startDevice(): void {
       return;
     }
     if (localLevel() === "oggi") hearSession(m);
-    if ("state" in m && m.state.at === "synced") loaded = true;
+    if ("state" in m && m.state.at === "synced") {
+      loaded = true;
+      syncedAt = performance.now();
+    }
     if ("state" in m && m.state.at === "loading") loaded = false;
     last = [...last.slice(-19), m];
     if ("failed" in m || "off" in m) end();
