@@ -8,9 +8,13 @@
  * Its `failed` (the store did not open) or `off` (a newer tab's worker took the store, `hold.ts`)
  * ends it: every ask then answers `off` at once, those waiting too, and the page takes the server's
  * way until it is loaded again.
+ * A second level (W-237 A2), `?locale=oggi`: all of the first, and Oggi drawn whole from the
+ * device (`askDay`; the web shell's `locale/`), kept by the service worker so it opens with no
+ * network (`shell.ts`). `?locale=si` goes back to the first, `?locale=no` takes both off.
  */
 import type { ActAsk, Acted } from "./acts";
 import type { Answered, Ask } from "./asks";
+import type { DayAnswered, DayAsk } from "./day";
 import type { DeviceState } from "./device";
 import type { FromWorker, ToWorker } from "./worker";
 
@@ -19,24 +23,54 @@ let worker: Worker | null = null;
 /** Ended by its `failed` or `off`: never started again before the page is loaded again. */
 let ended = false;
 let last: FromWorker[] = [];
+/** His rows are in the store: said by «synced», undone while a load puts them there. */
+let loaded = false;
 let asked = 0;
 const waiting = new Map<number, (a: Answered) => void>();
 const acting = new Map<number, (a: Acted) => void>();
+const days = new Map<number, (a: DayAnswered) => void>();
 const ears = new Set<(m: FromWorker) => void>();
 
 /** The worker's words since it started (its open, then its states), for a screen and a check. */
 export const deviceState = (): readonly FromWorker[] => last;
 
-/** Whether this browser holds his data (the switch). */
-export function localOn(): boolean {
+/** «on»: the water box; «oggi»: that, and Oggi whole, with no network too. */
+export type Level = "on" | "oggi";
+const LEVELS: Record<string, Level> = { si: "on", oggi: "oggi" };
+
+/** The level this browser was turned to; null: off. */
+export function localLevel(): Level | null {
   const q = new URLSearchParams(location.search).get("locale");
-  if (q === "si") localStorage.setItem(KEY, "on");
+  if (q !== null && Object.hasOwn(LEVELS, q)) localStorage.setItem(KEY, LEVELS[q]!);
   if (q === "no") localStorage.removeItem(KEY);
-  return localStorage.getItem(KEY) === "on";
+  const kept = localStorage.getItem(KEY);
+  return kept === "on" || kept === "oggi" ? kept : null;
+}
+
+/** Whether this browser holds his data (the switch, either level). */
+export const localOn = () => localLevel() !== null;
+
+/**
+ * The server said nobody is signed in here, or somebody else: the device then draws no day until
+ * a sync goes through again. Kept, so a page opened later with no network draws none either.
+ */
+const OUT = "lifeos.locale.out";
+function hearSession(m: FromWorker) {
+  if (!("state" in m)) return;
+  const { state } = m;
+  const before = last.at(-1);
+  if (state.at === "stopped" && (state.why === "signed_out" || state.why === "not_owner"))
+    localStorage.setItem(OUT, "1");
+  // «synced» is also the store's first word, before it asked the server: only after a send
+  else if (state.at === "synced" && before && "state" in before)
+    if (before.state.at === "syncing") localStorage.removeItem(OUT);
 }
 
 /** The worker's address, built apart from the pages (`scripts/device-worker.mjs`, Q-595 (a)). */
 const WORKER = process.env.LIFEOS_DEVICE_WORKER;
+
+/** Whether the device holds his rows and may draw a day of them now (level «oggi»). */
+export const dayReady = () => worker !== null && loaded && !localStorage.getItem(OUT);
 
 /** Whether this page's worker runs (the switch on, the worker built). */
 export const deviceOn = () => worker !== null;
@@ -61,6 +95,16 @@ export function askAct(act: ActAsk): Promise<Acted> {
   });
 }
 
+/** An ask for a whole day (`day.ts`); `off` when no worker runs, or nobody is signed in. */
+export function askDay(req: DayAsk): Promise<DayAnswered> {
+  if (!worker || localStorage.getItem(OUT)) return Promise.resolve({ off: true });
+  const n = ++asked;
+  return new Promise((done) => {
+    days.set(n, done);
+    worker!.postMessage({ ask: n, day: req } satisfies ToWorker);
+  });
+}
+
 /** Each word the worker says from now on; answers the way to stop hearing. */
 export function heard(ear: (m: FromWorker) => void): () => void {
   ears.add(ear);
@@ -76,6 +120,8 @@ function end() {
   waiting.clear();
   acting.forEach((done) => done({ off: true }));
   acting.clear();
+  days.forEach((done) => done({ off: true }));
+  days.clear();
 }
 
 export function startDevice(): void {
@@ -94,6 +140,14 @@ export function startDevice(): void {
       acting.delete(m.actAnswer);
       return;
     }
+    if ("dayAnswer" in m) {
+      days.get(m.dayAnswer)?.(m.value);
+      days.delete(m.dayAnswer);
+      return;
+    }
+    if (localLevel() === "oggi") hearSession(m);
+    if ("state" in m && m.state.at === "synced") loaded = true;
+    if ("state" in m && m.state.at === "loading") loaded = false;
     last = [...last.slice(-19), m];
     if ("failed" in m || "off" in m) end();
     ears.forEach((ear) => ear(m));

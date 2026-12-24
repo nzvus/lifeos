@@ -12,7 +12,16 @@ import { Component, createElement, useEffect, useState, type ReactNode } from "r
 import { HELD_COOKIE } from "./held-name";
 
 /** A list as it travels: `m` alone when the phone holds it; else its pieces' marks and the new ones. */
-export type Held<T> = { m: string; ms?: string[]; add?: Record<string, T> };
+export type Held<T> = {
+  m: string;
+  ms?: string[];
+  add?: Record<string, T>;
+  /** The list itself, made on this phone (`heldHere`): nothing travelled, nothing to keep. */
+  here?: readonly T[];
+};
+
+/** A list the phone made itself (the device draws the page, W-237 A2). */
+export const heldHere = <T>(list: readonly T[]): Held<T> => ({ m: "", here: list });
 
 /** Lists kept in memory; the cookie names the newest. */
 const KEEP = 64;
@@ -92,7 +101,7 @@ export class HeldLost extends Error {
 export function useHeld<T>(h: Held<T>): readonly T[] {
   const onPhone = typeof document !== "undefined";
   let list: readonly T[] | null;
-  if (h.m === "") list = NONE;
+  if (h.m === "") list = h.here ?? NONE;
   else if (onPhone) {
     store ??= heldStore();
     list = store.take(h);

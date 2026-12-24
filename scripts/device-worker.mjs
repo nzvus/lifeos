@@ -9,8 +9,11 @@
  * `immutable` (next.config's headers()), so a name is never reused for other bytes:
  *   e-<hash>/  the engine's three files, named by their bytes: a deploy that changes only our code
  *              keeps them on the phone, an open pulls 0 B (proposal «Decided by Claude» 6);
+ *   z-<hash>/  the barcode reader's own file, from the package installed, so its version is the
+ *              reader's (it came from jsDelivr; W-237 A2);
  *   w/         the worker and its chunks, each named by its bytes (the engine's folder is in them).
- * The worker's address goes to the pages through `.device-worker.json` (next.config's `env`).
+ * The worker's address, the reader's and the list of them all go to the pages through
+ * `.device-worker.json` (next.config's `env`); the list is what the service worker keeps (`sw.js`).
  */
 import { createHash } from "node:crypto";
 import {
@@ -21,7 +24,8 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { relative, resolve } from "node:path";
+import { createRequire } from "node:module";
+import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
@@ -30,13 +34,26 @@ const OUT = at("shells/web/public/device");
 const ENGINE = at("node_modules/@electric-sql/pglite/dist");
 const FILES = ["pglite.wasm", "pglite.data", "initdb.wasm"];
 
+// the copy the reader itself resolves: `zxing-wasm` is `barcode-detector`'s own dependency
+const ZXING = dirname(
+  createRequire(
+    createRequire(at("shells/web/package.json")).resolve("barcode-detector/ponyfill"),
+  ).resolve("zxing-wasm/reader/zxing_reader.wasm"),
+);
+
 rmSync(OUT, { recursive: true, force: true });
 
-const sum = createHash("sha256");
-for (const f of FILES) sum.update(readFileSync(`${ENGINE}/${f}`));
-const engine = `e-${sum.digest("hex").slice(0, 12)}`;
-mkdirSync(`${OUT}/${engine}`, { recursive: true });
-for (const f of FILES) copyFileSync(`${ENGINE}/${f}`, `${OUT}/${engine}/${f}`);
+/** Files copied as they are, into a folder named by their bytes. */
+function byBytes(letter, from, files) {
+  const sum = createHash("sha256");
+  for (const f of files) sum.update(readFileSync(`${from}/${f}`));
+  const folder = `${letter}-${sum.digest("hex").slice(0, 12)}`;
+  mkdirSync(`${OUT}/${folder}`, { recursive: true });
+  for (const f of files) copyFileSync(`${from}/${f}`, `${OUT}/${folder}/${f}`);
+  return folder;
+}
+const engine = byBytes("e", ENGINE, FILES);
+const barcode = `/device/${byBytes("z", ZXING, ["zxing_reader.wasm"])}/zxing_reader.wasm`;
 
 /**
  * The shell's and the kit's own files, found by their exact name: esbuild matches a file's name
@@ -102,8 +119,17 @@ const out = await build({
 });
 
 const [entry] = Object.entries(out.metafile.outputs).filter(([, o]) => o.entryPoint);
-const worker = "/" + relative(at("shells/web/public"), at(entry[0]));
-writeFileSync(at("shells/web/.device-worker.json"), JSON.stringify({ worker }) + "\n");
+const address = (f) => "/" + relative(at("shells/web/public"), at(f));
+const worker = address(entry[0]);
+const files = [
+  ...Object.keys(out.metafile.outputs).map(address),
+  ...FILES.map((f) => `/device/${engine}/${f}`),
+  barcode,
+];
+writeFileSync(
+  at("shells/web/.device-worker.json"),
+  JSON.stringify({ worker, barcode, files }) + "\n",
+);
 const bytes = Object.values(out.metafile.outputs).reduce((a, o) => a + o.bytes, 0);
 console.log(
   `device worker: ${worker} (${bytes} B of code, ${Date.now() - t0} ms), engine /device/${engine}/`,

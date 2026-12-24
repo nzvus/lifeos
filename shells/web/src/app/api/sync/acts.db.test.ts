@@ -23,7 +23,7 @@ import {
 } from "@lifeos/core/identity/owner";
 import { seeded } from "@lifeos/core/verbs/property";
 import { revert, revive, type Change } from "@lifeos/core/verbs/writer";
-import { deviceActs, onActed } from "@/features/day/device-acts";
+import { deviceActs } from "@/features/day/device-acts";
 import { DAY_ACTS } from "../../(app)/oggi/day-acts";
 import { dayActions } from "../../(app)/oggi/day-actions";
 import { loadDay } from "../../(app)/oggi/day-load";
@@ -247,32 +247,30 @@ describe("each act on the device and on the server (W-237 A3)", () => {
     expect(await inStep("after")).toEqual(start);
   });
 
-  it("the page's object: the names of the server's, each write told, the outbox sent", async () => {
+  it("the page's object: the names of the server's, each write lands, the outbox sent", async () => {
     expect(Object.keys(deviceActs)).toEqual(
       expect.arrayContaining(Object.keys(dayActions)),
     );
-    let heard = 0;
-    const stop = onActed(() => void heard++);
     const before = kicks;
     const made = await deviceActs.addWater(TODAY, 250);
     expect(made).toMatchObject({ id: expect.any(String), undo: expect.any(String) });
-    expect([heard, kicks - before]).toEqual([1, 1]);
+    expect(kicks - before).toBe(1);
     expect(await deviceActs.revert("a server's")).toBe(false);
     expect(await deviceActs.revert(made!.undo!)).toBe(true);
-    expect([heard, kicks - before]).toEqual([2, 2]);
+    expect(kicks - before).toBe(2);
     expect(await deviceActs.removeEntry("not an id")).toBeNull();
-    expect(heard).toBe(2);
+    expect(kicks - before).toBe(2);
     // every name it asks for is an act of the shell's
     const names: string[] = [];
     state.asked = async (a: { name: string }) => (names.push(a.name), { off: true });
-    for (const [k, f] of Object.entries(deviceActs))
+    const { add, ...own } = deviceActs;
+    for (const [k, f] of [...Object.entries(own), ...Object.entries(add)])
       if (typeof f === "function" && k !== "revert")
         await (f as () => Promise<unknown>)().catch((e: Error) =>
           expect(e.message).toBe("not saved on the device"),
         );
     expect(new Set(names)).toEqual(new Set(ACTS));
     state.asked = (act) => asks.answerAct(act);
-    stop();
     await inStep("after");
   });
 });

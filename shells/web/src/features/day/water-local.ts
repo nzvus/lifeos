@@ -23,6 +23,7 @@ const views = new Map<string, WaterView>();
 const ears = new Set<() => void>();
 const watched = new Map<string, { n: number; say: WaterSay }>();
 const refreshers = new Set<() => void>();
+const writers = new Set<() => void>();
 /** A write made since the server's page was last refreshed. */
 let dirty = false;
 
@@ -34,7 +35,10 @@ async function write(day: string, body: Body): Promise<unknown> {
   if (!("view" in a)) return null;
   views.set(day, a.view);
   ears.forEach((ear) => ear());
-  if (body.do !== "read") dirty = true;
+  if (body.do !== "read") {
+    dirty = true;
+    writers.forEach((ear) => ear());
+  }
   return a.value;
 }
 
@@ -53,6 +57,12 @@ heard((m) => {
     [...refreshers][0]?.();
   }
 });
+
+/** Told after each write the device made: a page the device draws is drawn again (W-237 A2). */
+export const waterWrote = (ear: () => void) => {
+  writers.add(ear);
+  return () => void writers.delete(ear);
+};
 
 export const subscribe = (ear: () => void) => {
   ears.add(ear);
