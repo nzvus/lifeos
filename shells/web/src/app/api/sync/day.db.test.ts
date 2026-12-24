@@ -170,7 +170,10 @@ const WRITES: Record<string, Write> = {
   },
   servings: async (db, o, r) => {
     const id = await entry(db, o, r, EATEN);
-    return id && setEntryServings(db, o, id, r.pick(["0.5", "2", "3"]));
+    // null: it had none before; only undefined is a refusal
+    return (
+      !!id && (await setEntryServings(db, o, id, r.pick(["0.5", "2", "3"]))) !== undefined
+    );
   },
   note: async (db, o, r, side) => {
     const id = await entry(db, o, r);
@@ -360,8 +363,17 @@ describe("two devices and the server write what Oggi writes (DT-66, ADR-0070)", 
       // none lost: what is no longer there, a write on some side took away
       const end = await there(server, o);
       // a line that was in its pasto when that was taken away is gone with it («…a line added
-      // here and then the bin: gone on both», below), unless the pasto is there: then so is the line
-      const went = (id: string) => under.has(id) && !end.has(under.get(id)!);
+      // here and then the bin: gone on both», below); a pasto that is there has each line the
+      // server ever held. Not held: the pasto deleted there, binned here with a line never sent,
+      // and brought back by a third side, comes without that line
+      const list = await server.select().from(s.changes).where(ownedBy(s.changes, o));
+      const held = new Set(
+        list.flatMap((c) =>
+          (c.rows as Change[]).flatMap((x) => x.after.map((y) => y["id"])),
+        ),
+      );
+      const went = (id: string) =>
+        under.has(id) && (!end.has(under.get(id)!) || !held.has(id));
       const lost = [...ever].filter((id) => !end.has(id) && !taken.has(id) && !went(id));
       expect(lost, log.join(" ")).toEqual([]);
       for (const p of phones) await p.close();
