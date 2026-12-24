@@ -4,6 +4,7 @@ import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
+import { logThing, type LogAsk } from "./log";
 import { kindKey, lastNumbers } from "./things";
 import { readUses } from "./uses";
 
@@ -91,7 +92,7 @@ describe("when each thing was logged (PAT-42, PAT-109)", () => {
     expect(await readUses(db, b, "2026-11-28", "2026-11-30", clock)).toEqual([]);
   });
 
-  it("two glasses in one minute: the first made is the row's number, however the rows lie (W-257)", async () => {
+  it("two glasses in one minute: the last made is the row's number, however the rows lie (W-257)", async () => {
     const at = (h: string) => new Date("2026-11-30T" + h + "Z");
     const glasses = [
       { start: at("10:00:00"), made: at("10:00:05"), ml: "330" },
@@ -128,6 +129,76 @@ describe("when each thing was logged (PAT-42, PAT-109)", () => {
       const uses = await readUses(db, b, "2026-11-28", "2026-11-30", clock);
       said.push(lastNumbers(uses).get(kindKey("water")));
     }
-    expect(said).toEqual(Array(24).fill(250));
+    expect(said).toEqual(Array(24).fill(750));
+  });
+
+  it("what the row shows is what its tap logs: in one minute, after midnight, with no time (W-257)", async () => {
+    const now = new Date("2026-11-30T23:50:00Z"); // 00:50 in Rome, the logical day still the 30th
+    const ctx = {
+      clock,
+      now,
+      today: "2026-11-30",
+
+      choices: [],
+      recipes: [],
+    };
+    // [its time, when it was made, its ml], the last made last on the disk or first
+    const at = (t: string) => new Date("2026-11-30T" + t + "Z");
+    const cases: [string, [string | null, string, string][], number][] = [
+      [
+        "one minute",
+        [
+          ["18:20", "18:20:10", "250"],
+          ["18:20", "18:20:20", "500"],
+        ],
+        500,
+      ],
+      [
+        "after midnight",
+        [
+          ["23:30", "23:30:05", "330"],
+          ["18:20", "18:20:10", "250"],
+        ],
+        330,
+      ],
+      [
+        "no time",
+        [
+          ["18:20", "18:20:10", "250"],
+          [null, "20:00:00", "900"],
+        ],
+        250,
+      ],
+    ];
+    for (const [name, glasses, ml] of cases)
+      for (const rows of [glasses, [...glasses].reverse()]) {
+        await db.delete(s.entries).where(eq(s.entries.userId, b.id));
+        for (const [start, made, num] of rows) {
+          const [e] = await db
+            .insert(s.entries)
+            .values({
+              userId: b.id,
+              kind: "water",
+              day: "2026-11-30",
+              status: "done",
+              startAt: start === null ? null : at(start + ":00"),
+              createdAt: at(made),
+            })
+            .returning({ id: s.entries.id });
+          await db
+            .insert(s.entryValues)
+            .values({ userId: b.id, entryId: e!.id, field: "ml", num });
+        }
+        const uses = await readUses(db, b, "2026-11-28", "2026-11-30", clock);
+        expect(lastNumbers(uses).get(kindKey("water")), name).toBe(ml);
+        const ask: LogAsk = { key: kindKey("water"), day: "2026-11-30", minute: null };
+        const r = await logThing(db, b, ask, ctx);
+        if (!r.ok) throw new Error(r.refused);
+        const [v] = await db
+          .select({ num: s.entryValues.num })
+          .from(s.entryValues)
+          .where(eq(s.entryValues.entryId, r.id));
+        expect(Number(v!.num), name + ", the tap").toBe(ml);
+      }
   });
 });
