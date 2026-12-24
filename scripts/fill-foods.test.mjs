@@ -124,6 +124,24 @@ describe("a marca made by a fill keeps its values' sources (W-201)", () => {
     expect(await valuesOf("Cinque")).toEqual({ ...copied, salt: [0.5, OFF, 0.8] });
   }, 120_000);
 
+  it("a marca's label read again gives a number with no source the label's, and keeps a named one", async () => {
+    fill({
+      label: [
+        {
+          cibo: "Zuppa finta",
+          marca: "Una",
+          values: { kcal: "50", fat: "2", salt: "0.7" },
+          source: OFF,
+        },
+      ],
+    });
+    expect(await valuesOf("Una")).toEqual({
+      kcal: [50, OFF, 0.8],
+      fat: [2, OFF, 0.8],
+      salt: [0.7, USDA, 0.8],
+    });
+  }, 120_000);
+
   it("a marca's label with no source is refused before anything is written", async () => {
     expect(() =>
       fill({
@@ -133,5 +151,97 @@ describe("a marca made by a fill keeps its values' sources (W-201)", () => {
       }),
     ).toThrow(/name no row/);
     expect(await valuesOf("Sei")).toEqual({});
+  }, 120_000);
+});
+
+describe("a pack named with a word, and a value that does not hold (W-201)", () => {
+  it("the word goes to a marca of its own, the pack takes its weight, its line follows", async () => {
+    const ids = await withDb(async (db) => {
+      const [u] = await db.select().from(s.user);
+      const [food] = await db
+        .select()
+        .from(s.catalogItems)
+        .where(eq(s.catalogItems.name, "Zuppa finta"));
+      const item = async (catalog, name, parentId) =>
+        (
+          await db
+            .insert(s.catalogItems)
+            .values({ userId: u.id, catalog, name, parentId })
+            .returning()
+        )[0].id;
+      const brand = await item("product", "Nonna", food.id);
+      const big = await item("format", "grande", brand);
+      const small = await item("format", "piccola", brand);
+      await item("format", "ignota", brand);
+      await db.insert(s.catalogValues).values([
+        { userId: u.id, itemId: brand, field: "salt", num: "0.9", source: OFF },
+        ...[big, small].flatMap((itemId) => [
+          { userId: u.id, itemId, field: "unit", text: "g" },
+          { userId: u.id, itemId, field: "size", num: "1000" },
+        ]),
+      ]);
+      const [entry] = await db
+        .insert(s.entries)
+        .values({ userId: u.id, kind: "meal", day: "2026-12-01", status: "done" })
+        .returning();
+      await db.insert(s.entryLines).values({
+        userId: u.id,
+        entryId: entry.id,
+        position: 0,
+        itemId: food.id,
+        productId: brand,
+        formatId: small,
+        name: "Zuppa finta",
+        quantity: "100",
+        unit: "g",
+      });
+      return { brand, big, small };
+    });
+    const word = (pack, more) => ({
+      cibo: "Zuppa finta",
+      marca: "Nonna",
+      pack,
+      why: "x",
+      ...more,
+    });
+    const data = {
+      packWords: [
+        word("grande"),
+        word("piccola", { to: "Nonna piccola" }),
+        word("ignota"),
+      ],
+    };
+    expect(fill(data)).toMatch(/ignota: no size, to read on the pack/);
+    const at = await withDb(async (db) => {
+      const rows = await db.select().from(s.catalogItems);
+      const of = (id) => rows.find((r) => r.id === id);
+      const [line] = await db.select().from(s.entryLines);
+      return {
+        big: [of(ids.big).name, of(ids.big).parentId === ids.brand],
+        small: [of(ids.small).name, of(of(ids.small).parentId).name],
+        line: of(line.productId).name,
+      };
+    });
+    expect(at).toEqual({
+      big: ["1.000\u00a0g", true],
+      small: ["1.000\u00a0g", "Nonna piccola"],
+      line: "Nonna piccola",
+    });
+    expect(await valuesOf("Nonna piccola")).toEqual({ salt: [0.9, OFF, 1] });
+    expect(fill(data)).toMatch(/0 to write/);
+  }, 120_000);
+
+  it("a value of a marca is corrected only while its source is the one named", async () => {
+    const to = { cibo: "Zuppa finta", marca: "Nonna", field: "salt", num: "0.4" };
+    fill({ correct: [{ ...to, was: "typed", source: USDA }] });
+    expect((await valuesOf("Nonna")).salt).toEqual([0.9, OFF, 1]);
+    fill({ correct: [{ ...to, was: OFF, source: USDA }] });
+    expect((await valuesOf("Nonna")).salt).toEqual([0.4, USDA, 0.8]);
+  }, 120_000);
+
+  it("a number its row does not give stops the run", () => {
+    const source = "USDA SR Legacy 170393 «Carrots, raw»";
+    const fills = [{ cibo: "Zuppa finta", field: "vitC", num: "59", source }];
+    expect(() => fill({ fill: fills })).toThrow(/do not hold[^]*its row gives 5.9/);
   }, 120_000);
 });
