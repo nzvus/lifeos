@@ -239,6 +239,7 @@ export const SHOWN_ELSEWHERE = new Set([
   "role",
   "roleSource",
   "plannedStart",
+  "finishedAt",
   "timeMode",
   "estimated",
 ]);

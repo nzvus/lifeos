@@ -5,7 +5,7 @@
  * `write.ts` (V-05, TR-07, Q-417 (a)) and writes through the Writer; the times it stamps are in
  * its input, so a command replays the same rows (ADR-0070).
  */
-import { and, count, eq, isNotNull, isNull, not, sql } from "drizzle-orm";
+import { and, count, eq, inArray, isNotNull, isNull, not, sql } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import { catalogItems, entries, entryValues, trainingSets } from "../db/schema";
@@ -15,6 +15,7 @@ import { isoDay } from "../kinds/recurrence";
 import { time } from "../entries/inputs";
 import { call, defineVerb } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
+import { anySet } from "./sets";
 import { liveEntry } from "./write";
 
 /** One number of an entry, made or replaced (`entry_values`' key: entry and field). */
@@ -180,18 +181,53 @@ const childrenOf = (sessionId: string) =>
 // An exercise with a set; the outer row named by hand (a column in a subquery prints unqualified).
 const hasSets = sql`exists (select 1 from ${trainingSets} where ${trainingSets.entryId} = "entries"."id")`;
 
-/** Ends a live session at `endAt`: it and its exercises are done, with its minutes. */
+/** The end a reopened session had (ISO text), its own again when no set is added (`finishSession`). */
+const FINISHED_AT = "finishedAt";
+const valueOf = (sessionId: string, field: string) =>
+  and(eq(entryValues.entryId, sessionId), eq(entryValues.field, field))!;
+
+/** The end the session already had, if no set was done after it; null: none, or it went on. */
+async function endItHad(w: Writer, sessionId: string): Promise<Date | null> {
+  const [s] = await w.db
+    .select({ status: entries.status, endAt: entries.endAt })
+    .from(entries)
+    .where(and(ownedBy(entries, w.owner), eq(entries.id, sessionId)));
+  const kept = await w.db
+    .select({ field: entryValues.field, text: entryValues.text })
+    .from(entryValues)
+    .where(
+      and(
+        ownedBy(entryValues, w.owner),
+        eq(entryValues.entryId, sessionId),
+        inArray(entryValues.field, [FINISHED_AT, "durationMin"]),
+      ),
+    );
+  const text = kept.find((v) => v.field === FINISHED_AT)?.text;
+  // its minutes say it was finished, also when the day's tick made it planned again
+  const finished = s?.status === "done" || kept.some((v) => v.field === "durationMin");
+  const had = text ? new Date(text) : finished ? (s?.endAt ?? null) : null;
+  if (!had) return null;
+  return (await anySet(w, sessionId, had)) ? null : had;
+}
+
+/**
+ * Ends a live session at `endAt`: it and its exercises are done, with its minutes. One finished
+ * before keeps the end it had, unless a set was done after it: a second «Finisci» is no training.
+ */
 export const finishSessionVerb = defineVerb({
   name: "finishSession",
   input: z.object({ sessionId: z.string(), endAt: time }),
   write: async (w, { sessionId, endAt }) => {
     const s = await liveEntry(w.db, w.owner, sessionId, "session");
     if (!s) return false;
-    const start = s.startAt && s.startAt < endAt ? s.startAt : null;
+    const had = await endItHad(w, sessionId);
+    const end = had && had < endAt ? had : endAt;
+    const start = s.startAt && s.startAt < end ? s.startAt : null;
     await w.change(entries, eq(entries.id, sessionId), {
       status: "done",
-      ...(start ? { endAt } : {}),
+      ...(start ? { endAt: end } : {}),
     });
+    await w.drop(entryValues, valueOf(sessionId, FINISHED_AT));
     // An exercise with no set was not done: skipped, so «last time» never points at it.
     await w.change(entries, and(childrenOf(sessionId), hasSets)!, { status: "done" });
     await w.change(entries, and(childrenOf(sessionId), not(hasSets))!, {
@@ -202,7 +238,7 @@ export const finishSessionVerb = defineVerb({
         w,
         sessionId,
         "durationMin",
-        String(Math.round((endAt.getTime() - start.getTime()) / 60_000)),
+        String(Math.round((end.getTime() - start.getTime()) / 60_000)),
       );
     return true;
   },
@@ -217,22 +253,32 @@ export function finishSession(
   return call(db, owner, finishSessionVerb, { sessionId, endAt });
 }
 
-/** «Riprendi»: a finished session is in progress again — no end, no minutes, its exercises open. */
+/** «Riprendi»: a finished session is in progress again — no end, no minutes, its exercises open;
+ *  the end it had is kept aside, for a «Finisci» with no new set. */
 export const reopenSessionVerb = defineVerb({
   name: "reopenSession",
   input: z.object({ sessionId: z.string() }),
   write: async (w, { sessionId }) => {
     const s = await liveEntry(w.db, w.owner, sessionId, "session");
     if (!s || s.status !== "done") return false;
+    const [{ endAt } = { endAt: null }] = await w.db
+      .select({ endAt: entries.endAt })
+      .from(entries)
+      .where(and(ownedBy(entries, w.owner), eq(entries.id, sessionId)));
+    if (endAt) {
+      const text = endAt.toISOString();
+      await w.put(
+        entryValues,
+        { entryId: sessionId, field: FINISHED_AT, text },
+        { text },
+      );
+    }
     await w.change(entries, eq(entries.id, sessionId), {
       status: "planned",
       endAt: null,
     });
     await w.change(entries, childrenOf(sessionId), { status: "planned" });
-    await w.drop(
-      entryValues,
-      and(eq(entryValues.entryId, sessionId), eq(entryValues.field, "durationMin"))!,
-    );
+    await w.drop(entryValues, valueOf(sessionId, "durationMin"));
     return true;
   },
 });
