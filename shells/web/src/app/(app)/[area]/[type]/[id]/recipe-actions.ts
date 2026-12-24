@@ -8,11 +8,11 @@
  */
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { formOf } from "@/app/_server/form";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { loggedHref } from "@/app/_server/undo";
-import { ownerClock } from "@/app/_server/clock";
-import { logicalDay } from "@lifeos/core/engines/time";
+import { ownerToday } from "@/app/_server/clock";
 import { readFoodChoices, readRecipeChoices } from "@lifeos/core/food/catalog";
 import { everyWay } from "@lifeos/core/food/ways";
 import {
@@ -34,10 +34,9 @@ const NO_FOOD = "Aggiungi almeno un ingrediente, o scrivi una stima.";
 async function read(prev: MealState, data: FormData, id?: string) {
   const owner = await requireOwner();
   const db = await getDb();
-  const form: Record<string, string> = {};
-  for (const [k, v] of data.entries()) if (typeof v === "string") form[k] = v;
+  const form = formOf(data);
   const lines = parseLines(form["lines"] ?? "");
-  const today = logicalDay(new Date(), (await ownerClock()).clock);
+  const today = await ownerToday();
   const choices = await readFoodChoices(db, owner, today);
   const checked = formLines(form, lines, choices);
   const name = recipeName(
