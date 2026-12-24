@@ -259,7 +259,7 @@ export const DRAWS: Record<ActName, Draw> = {
       if (b) return ["kind:water", today, 780, b.id];
     }
     const x = await thing(db, o, r, "food", "recipe");
-    return x && [`item:${x.id}`, addDays(today, r.pick([0, 0, 1])), HOURS(r)];
+    return x && ["item:" + x.id, addDays(today, r.pick([0, 0, 1])), HOURS(r)];
   },
   makeEstimate: async (_db, _o, r, today) => [
     r.pick(["Pizza", "Panino"]),
