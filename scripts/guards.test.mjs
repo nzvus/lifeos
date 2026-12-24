@@ -219,6 +219,51 @@ describe("Claude Code hooks (PAT-91)", () => {
     }
   }, 60_000);
 
+  it("a push has the lane next, however many runs wait for it (scripts/heavy.sh)", () => {
+    const code = `
+import importlib.util, os, subprocess, sys, tempfile, time
+from pathlib import Path
+spec = importlib.util.spec_from_file_location("guard", sys.argv[1])
+g = importlib.util.module_from_spec(spec); spec.loader.exec_module(g)
+home = Path(tempfile.mkdtemp())
+(home / ".cache").mkdir()
+g.LANE = home / ".cache/lifeos-heavy.lock"
+env = {**os.environ, "HOME": str(home)}
+run = lambda n: subprocess.Popen(["bash", sys.argv[2], "sleep", n], env=env)
+line = [run("1.5")]
+time.sleep(0.4)
+line += [run("0.7") for _ in range(8)]
+time.sleep(0.4)
+t = time.monotonic()
+try:
+    held = g.lane(4); print("held", time.monotonic() - t < 2)
+    held.close()
+except g.LaneBusy: print("never")
+[p.wait() for p in line]
+print("all ran", [p.returncode for p in line] == [0] * 9)
+line = [run("5")]
+time.sleep(0.4)
+try: g.lane(0.5); print("held")
+except g.LaneBusy: print("busy")
+[p.kill() for p in line]
+`;
+    const r = spawnSync(
+      "python3",
+      [
+        "-c",
+        code,
+        path.join(ROOT, "scripts/hooks/guard.py"),
+        path.join(ROOT, "scripts/heavy.sh"),
+      ],
+      { encoding: "utf8" },
+    );
+    expect(r.stdout.trim().split("\n"), r.stderr).toEqual([
+      "held True",
+      "all ran True",
+      "busy",
+    ]);
+  }, 30_000);
+
   it("blocks a sed -i substitution with no address and no count of one (P-039)", () => {
     const env = { CLAUDE_PROJECT_DIR: tmp() };
     const run = (command) => hook("pre-push", { tool_input: { command } }, env).status;
