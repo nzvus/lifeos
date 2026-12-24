@@ -17,7 +17,7 @@ import type { Change, Writer } from "../verbs/writer";
 import { DEVICE } from "../band/said";
 import { deviceField } from "./beside";
 import { dayClock, time } from "./inputs";
-import { stateAt, TIMING_DEFAULTS } from "./timing";
+import { stateOf, TIMING_DEFAULTS } from "./timing";
 
 const thisEntry = (id: string) => eq(entries.id, id);
 
@@ -136,7 +136,13 @@ export const setEntryTimeVerb = defineVerb({
       status:
         row.source === "template" && row.status === "planned"
           ? row.status
-          : stateAt(row.status, startAt, TIMING_DEFAULTS.slackMin, now),
+          : stateOf(
+              kindRegistry().get(row.kind),
+              row.status,
+              startAt,
+              TIMING_DEFAULTS.slackMin,
+              now,
+            ),
     });
     if (startAt) await roleFollows(w, id, row.kind, startAt);
     const was = atEnd ? row.endAt : row.startAt;

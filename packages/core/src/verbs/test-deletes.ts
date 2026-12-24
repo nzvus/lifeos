@@ -120,6 +120,7 @@ export const DELETES: Record<string, readonly string[]> = {
   // its other storages
   setExerciseSets: ["entry_values:sets"],
   setReadiness: ["entry_values:readiness"],
+  finishSession: ["entry_values:finishedAt"],
   reopenSession: ["entries.endAt", "entry_values:durationMin"],
   dropExercise: ["entries.deletedAt"],
   updateMovement: [
