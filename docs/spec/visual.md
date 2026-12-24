@@ -240,7 +240,7 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
 - **VIS-85** Primary filled herb (one per screen, PRD-14; ⊕ counts) · secondary ink outline · link herb
   «›» in a section title, 44 px · act round 36 in a row · icon 44 with aria label; pressed 1 px down +
   10 % ink, focus ring, disabled 40 %, busy spinner. Segmented ≤ 4 short options, else drop-down; a
-  choice that can grow (a list he extends: steps, groups, categories) is always a drop-down, never a
+  choice that can grow (a list he extends: steps, groups, categories) is always a drop-down — the kit's own (PAT-111), never the system's `<select>` — never a
   row of chips that breaks the layout (`Field` `grows`; his 15 Nov «tendine per scelte che si
   possono espandere», proposal §37; old kit.md §7); chips ink when on; tabs text with a 2 px tick; ⊕ the only filled circle. [UI-21, UI-22, UI-33, UI-89, UI-90,
   S8] — Today: built as classes (no `Button`).

@@ -316,29 +316,21 @@ A screen is only a composition of these pieces (PRD-18).
   `stati-row.test.ts`, kit `stato-tiles.test.tsx`).
 
 ## 4. Lists and search
-- **PAT-40** Every list is `List`: 8 rows, then the rest on one line that names every item («e
-  altri 14: A · C · …», two lines at most) and opens in place, its state kept per
-  piece (VIS-70); the whole row is the target. Inside a piece the same rule: rows for what matters
-  (worst first: a score's lost points, micros not fine), the rest on one condensed line (a score's
-  «Pieni» and «Non contano», micros «A posto»). A list without names keeps «Mostra altri (n)».
-  Kit ✓ (16 uses; Library names its rows). [UI-41, UI-100; his pick of 19 Nov «condensare
-  l'informazione ma mostrarla anche interamente», «anche i "Non contano"»]
-  *Since the five-places change —* changes (his §239, «il sostituto di "mostra altri" come anche la versione vecchia,
-  fanno schifo… scorrere ad oltranza cliccando una tile che dice +10»): every `List` shows its first
-  10 rows, then a **«+10»** tile at its end (fewer when fewer are left: «+4»); each tap adds the
-  next ten to the page, until the list is whole. «Mostra altri (n)», «Mostra meno», the inner
-  scrolling box and the list's «e altri n: A · B · …» line go. The rows are already on the page (a
-  list reads them in its one request), so a tap asks the server nothing; no cap. Inside a piece
-  the condensed line stays (a score's «Pieni» and «Non contano»: `CriteriaTiles`, VIS-43; micros
-  «A posto»: their skyline, Q-236 (a)); the old `Condensed` piece, unused since, deleted 12 Dec (W-122).
-  VIS-110's one exception: the list's next rows sit at its end (they continue it, they do not
-  act on it; his pick, 21 Nov). The «+10» tile is **as wide as the list** (his W-09, 27 Nov:
-  «dovrebbe prendere tutto lo schermo in larghezza»; W-12).
-- **PAT-41** Every search is `Find`: one field, one matcher (accent-folding, aliases, typos),
-  ranking «di solito a quest'ora» then use count then name; filters as chips; one typo forgiven
-  from four letters on. For a short choice it may list every item with nothing typed (`all`,
-  «Unisci»), or given rows (`idle`, ⊕'s types). Kit ✓ `Find` (5 fields, 4 matchers, 3 `fold`
-  to replace). [find.md, needs §3; change 2026-11-06-kit-patterns]
+- **PAT-40** Every list is `List` (his §239 «scorrere ad oltranza cliccando una tile che dice +10»): its first
+  10 rows, then a **«+10»** tile at its end, as wide as the list (his W-09, 27 Nov; W-12), fewer when fewer are
+  left («+4»); each tap adds the next ten to the page, until the list is whole. The rows are already on
+  the page, so a tap asks the server nothing. VIS-110's one exception: the next rows continue the list,
+  they do not act on it (his pick, 21 Nov). Inside a piece the rows are what matters, worst first, and the rest is
+  one condensed thing: a score's grid scrolls past 5 (VIS-113), the micros are their skyline (VIS-50).
+  A sideways row of his things was to show 6 tiles, then «+n», and a window that scrolls down to hold a capped
+  list (W-58, Q-267 (a)): the engine counts it (`capOf` «side»), no row uses it yet. Kit ✓ `List`, `list.ts`.
+  [UI-41, UI-100]
+- **PAT-41** Every search is the kit's one matcher (`find.ts`: accent-folding, aliases, one typo forgiven from
+  four letters on), the best match first: the name that starts with it, then every word matched, then a match by
+  another word of it. With nothing typed it shows the collection in its place's order. Every search on a current page is
+  `AddTile`'s or a `Collection`'s (PAT-109, PAT-110); `Find`'s own rows live only on the obsolete pages (PRD-55:
+  the composers, the object page's `MergeSheet`) and go with each. Kit ✓. [find.md, needs §3; W-117; change
+  2026-11-06-kit-patterns]
 - **PAT-42** Sort is a chip row of the type's declared sort keys, never a drop-down. Kit ✓
   `SortChips`.
   *Since the five-places change —* adds (his §239, «"ordina per" e la tendina dovrebbero essere tiles sulla stessa
@@ -352,8 +344,36 @@ A screen is only a composition of these pieces (PRD-18).
   tile says the way (↓ from the highest, ↑ from the lowest; a name ↑ from A). Whatever the way,
   a row with no value for the key is last. Kit ✓ `SortChips` (`way`).
   *Since the add's change (archive/2026-11-29-add) —* adds (Q-130 (a), Q-290 (a)): a list opened to add
-  has one key more, first, **Adesso** — his preferiti (MOD-67), then what he logs at this hour (± 90
+  has one key more, first, **Adesso** — what he put in the dock (MOD-67), then what he logs at this hour (± 90
   min, MOD-51), then use; it has no way to turn. Kit ✓ `Collection` (`collection.ts` `NOW`).
+- **PAT-110** *(Z3)* **Collection: one piece for every list of his things** (W-59 «tipizzare, astrarre e uniformare
+  tutto», §239, Q-286 (a)). The head (`ListHead`: the search, «+», the place's own tile) · **one band** of chips
+  that scrolls sideways and never wraps, the sort keys first, the one on saying its way, a thin line, then the
+  filters (Q-290 (a)) · the rows, 10 then «+10» (PAT-40) · «nothing found» a tile. A place is a preset of it: which
+  types, which chips on, which key first — a Library list its type's first key, the add «Adesso».
+  **The rows** (Q-291 (a)): each its type's shut row in the Library — icon · name · the number of the key on
+  («Adesso»: what a tap logs) · score; inside a meal's lines the same facts in the line's own cells, never a box in a
+  box (Q-272 (a)). **A chip may set its rows apart** (Q-300 (a)): WHEN it is off THEN its rows are out of the list
+  unless the search matches their name; WHEN it is on THEN only they are shown; «Disusati» is the one today
+  (MOD-20), last on the band, only where a list has one. **A row says what the thing is in his use, taking no
+  room** (W-78, W-79, Q-314 (a)): a preferito a star on its icon tile's free corner, a disusato's row dimmed with its
+  voto in colour, an archived one's dimmed with a bin in the star's place (Q-465); each said in words to a screen
+  reader (VIS-20). WHEN he picks a key or a chip THEN it holds until the page is left; keeping it per
+  place in his settings (Q-288 (a), `lists.<place>`) is not built. — Today: built (kit `Collection`; tests
+  `collection-piece.test.tsx`, `thing-box.test.tsx`).
+- **PAT-111** *(Z3)* **No system drop-down: a choice is the app's own** (his 3 Dec «nello stile dell'app, non
+  renderizzati a caso con librerie standard»). WHEN a value is chosen among options THEN they open in place, right
+  under the field, as the app's tiles: the current one marked, 10 then «+10», a search at the head past 10; a tap saves
+  (PAT-13) and shuts it, Esc or a tap outside shuts it unchanged. A short fixed choice (≤ 4) stays segmented (VIS-85).
+  **A line's marca** (Q-292 (a), Q-409 (c)) is chosen with its confezione, one sideways row under the line: each
+  tile a marca · confezione with its price and its marca's voto, the row by €/kg first; a bare marca is never
+  offered; the row stays until the line shuts. **Where a line starts** (W-65, Q-302 (a)): WHEN a new line is made —
+  a food tapped in the add, a line added to a meal, a saved meal logged — and it names no marca, or no confezione,
+  THEN it starts on the marca he used most (in the days uses count, then ever, then the first made) and on its
+  confezione by the same rule, that confezione's label and price in its snapshot (FD-01, FD-82); what he named
+  is kept; a food with no marca stays on itself; «Nessuna marca» only where he puts it. Kit `ChoiceList` ✓ (a line's
+  marca; `core/food/usual-brand.ts`); four `<select>` left: `BareField`, `Field`, `Recurrence`, the money
+  form ✗.
 - **PAT-43** Library of an area = its types as `List` sections + «Archiviati» + «Possibili
   doppioni» hint WHEN a detector finds some: the one name detector (`core/catalog/twins.ts`:
   the same words without accents, case, punctuation, small words or order) for every type, and

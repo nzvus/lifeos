@@ -88,6 +88,18 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
   one with varianti (routine, route; «Parti da»), and its place in time as a **movement window**
   it details (reframe §12, BODY-31). The box, the instruments and the cuts are the same for every
   activity (MOD-02, PAT-30). WHEN an activity type lacks its lines' rule THEN a test fails.
+- **MOD-66** *(Z2; MOD-01 `list`, ACT-48)* **A type's collection is declared once** (W-59, Q-268 (a), Q-287 (a)).
+  WHEN a type is listed, searched or added THEN one engine does it (kit `collection.ts`): match (PAT-41), the chips
+  on, the declared key and its way (PAT-42), the cap (PAT-40); the type's registry entry's `list` gives its sort
+  keys and `core/things` each thing's facts (uses, days near now, preferito, its numbers). No screen sorts,
+  filters or matches his things itself. — Today: built for the Library's lists, the add and a line's marca (tests
+  kit `collection.test.ts`, web `collection-parity.test.ts`). Not yet: `list.search` is declared and not read (the
+  words come from the caller), the chips and the nested children are not declared, the old composers match by
+  `Find`, no lint rule holds it.
+- **MOD-67** *(Z2)* **Preferiti.** A thing is one of his preferiti by use (MOD-20, Q-313 (a), over the mark set by a
+  hold of Q-135 (a) and Q-289 (a)). In «Adesso» the things he put in the dock come first, in his order (PAT-99,
+  PAT-42), then the rest by the days near now; a preferito is not put in the dock. His own choice by hand: W-80.
+  — Today: built (`core/catalog/disused.ts`; test kit `collection.test.ts`).
 
 ## 2. Entry (an entry)
 - **MOD-10** An entry: `type, start, end?, day (logical, boundary 04:00), status, values, lines[],
