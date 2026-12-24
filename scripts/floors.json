@@ -23,7 +23,8 @@
   "runs": {
     "2026-12-22": "`node scripts/floors/run.mjs` (W-185), code 5ba4dd59, `next build` and `next start` on an Intel i5-14600K, node v26.15.1, PGlite on the disk, no network in any number. His data of 20 Dec, 20 migrations applied, ANALYZEd, the clock at 20 Dec 21:00. The app started new for each item; one call not counted, then 7: the median of the ms, of the statements (every one that reached the database: BEGIN and COMMIT too, and the check of what the server keeps) and of the bytes, uncompressed. An action is called as the app's script calls it from the page it is pressed on, that page just loaded; its effect seen in the tables, all put back before the next. An outside service is a local stand-in. The server's database was opened by a page first; opened by a route first (`--first route`) a page and an action's answer read again everything (the report of W-185, job L5). Raw: `LIFEOS/review/2026-12-22/l5/raw/full/`.",
     "2026-12-23": "As `2026-12-22`, on the x1yoga (i7-1185G7), other jobs beside it: the statements and the bytes hold, the ms are high (2 to 4 times) and only read against the other build of the same run. Code cbdd6544 (the ricette) against main 87d83de9, a copy of the user's data up to 21 Dec, ANALYZEd, 7 calls an item; the pages by the same app and clock (`scripts/floors/app.mjs`), four addresses.",
-    "2026-12-23-band": "As `2026-12-22`, on the x1yoga (i7-1185G7), one heavy job at a time, on mains: a made-up account with no other row, made-up facts (`scripts/floors/band.mjs`), the band's switch on in the measured server alone (`FLOORS_BAND`, serve.mjs). The page's bytes are an empty account's: with the user's day they are more. Code 13dc853f. Raw: `LIFEOS/review/2026-12-23/band-row/work/floors/`."
+    "2026-12-23-band": "As `2026-12-22`, on the x1yoga (i7-1185G7), one heavy job at a time, on mains: a made-up account with no other row, made-up facts (`scripts/floors/band.mjs`), the band's switch on in the measured server alone (`FLOORS_BAND`, serve.mjs). The page's bytes are an empty account's: with the user's day they are more. Code 13dc853f. Raw: `LIFEOS/review/2026-12-23/band-row/work/floors/`.",
+    "2026-12-24-repeat": "As `2026-12-22`, on the same i5-14600K, a made-up account (`e2e/made-up.ts`, ANALYZEd), the clock at 16 Dec 17:30 UTC, 7 calls an item, code c94181d6; other jobs beside it, not alone in the timing lane: the statements and the bytes hold, the ms are only an order of size."
   },
   "rows": {
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectCreate": {
@@ -622,6 +623,27 @@
       "bound": "tap-changed",
       "by": "run `2026-12-22` (`runs`)",
       "next": "1 read before the write folded into it; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the page goes back whole (28,9 KB): it has no list the phone can say it holds (ADR-0066); its write is outside the door (known: patterns.md, front-uniform)"
+    },
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/repeat-actions.ts#readEntryRepeat": {
+      "state": "open",
+      "now": "6 statements · 9,4 ms · 0,1 KB back — how a pasto repeats, its panel opened (/oggi)",
+      "bound": "box-open",
+      "by": "run `2026-12-24-repeat` (`runs`)",
+      "next": "6 statements to one: the entry with its blocco's values, its parts and its own lines in one select"
+    },
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/repeat-actions.ts#saveEntryRepeat": {
+      "state": "open",
+      "now": "25 statements (10 write, 2 BEGIN and COMMIT) · 91 ms · 31,7 KB back with the page's lists held, 143,6 with none · 2 outside requests (a local stand-in) — a pasto repeated every day (/oggi)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-24-repeat` (`runs`)",
+      "next": "10 write statements (the blocco, its parts and values, the entry's link, changes) to one CTE, the BEGIN and COMMIT with them; the 31,7 KB back are whole pieces of the page, where only the row's key and the coming days read what was written"
+    },
+    "action:shells/web/src/app/(app)/oggi/[[...day]]/repeat-actions.ts#stopEntryRepeat": {
+      "state": "open",
+      "now": "12 statements (2 write, 2 BEGIN and COMMIT) · 69 ms · 26,2 KB back with the page's lists held, 138,5 with none · 2 outside requests (a local stand-in) — a pasto no longer repeated (/oggi)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-24-repeat` (`runs`)",
+      "next": "2 write statements and the reads before them to one CTE; the 26,2 KB back are whole pieces of the page, not the rows gone"
     },
     "action:shells/web/src/app/(app)/oggi/andamento/come-valutiamo/actions.ts#resetWeights": {
       "state": "open",
