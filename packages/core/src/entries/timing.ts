@@ -49,18 +49,15 @@ export function stateAt(
 /**
  * What a planned shows once its day is over and it was never done (reframe §11; Q-406 (a)): still
  * planned («da confermare»), or done at its planned time («confermato»). Derived when the
- * day is read, never stored: changing the setting changes the past days too. One a blocco wrote
- * (`repeated`: its source is «template») was never typed by the user: with no tick it stays
- * planned whatever the setting, so no day gone by says he ate it (PL-41, PL-42).
+ * day is read, never stored: changing the setting changes the past days too.
  */
 export function pastState(
   status: Status,
   day: string,
   today: string,
   policy: PastPlanned,
-  repeated = false,
 ): Status {
-  if (status !== "planned" || day >= today || repeated) return status;
+  if (status !== "planned" || day >= today) return status;
   return policy === "confirmed" ? "done" : "planned";
 }
 

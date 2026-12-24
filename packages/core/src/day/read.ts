@@ -312,7 +312,7 @@ async function daysOf(
   const policy = timing.pastPlanned;
   const dayEntries = whole.map(({ entry: e }) => ({
     ...e,
-    status: pastState(e.status, e.day, today, policy, e.source === "template"),
+    status: pastState(e.status, e.day, today, policy),
   }));
   const days: IsoDate[] = [];
   for (let d = from; d <= to; d = addDays(d, 1)) days.push(d);

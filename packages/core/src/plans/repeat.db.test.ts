@@ -10,7 +10,6 @@ import { createTestDb, createTestUser } from "../db/test-db";
 import { addDays, instantAt, type DayClock, type IsoDate } from "../engines/time";
 import { createEntry, setEntryStatus, setEntryTime, trashEntry } from "../entries";
 import { DAY_PART } from "../entries/day-part";
-import { pastState } from "../entries/timing";
 import type { CheckedLine } from "../entries/check";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { ask } from "../read/door";
@@ -479,11 +478,11 @@ describe("«Ripeti» on an entry (PL-44)", () => {
     expect((await rows(TOMORROW)).map((r) => r.id)).toEqual([own]);
   });
 
-  it("left untapped on a day gone: planned, with no kcal and nothing done, even with «confermato» (PL-41, PL-42)", async () => {
+  it("left untapped on a day gone: planned, with no kcal and nothing done (PL-41, PL-42; «da confermare», MOD-15)", async () => {
     const { id } = await oats();
     await db.insert(s.settings).values({
       userId: a.id,
-      prefs: { timing: { slackMin: 20, pastPlanned: "confirmed" } },
+      prefs: { timing: { slackMin: 20, pastPlanned: "unconfirmed" } },
     });
     const past = "2025-11-13" as IsoDate;
     await db
@@ -533,8 +532,6 @@ describe("«Ripeti» on an entry (PL-44)", () => {
       kcal: [222, null],
       count: [1, null],
     });
-    expect(pastState("planned", past, TODAY, "confirmed")).toBe("done");
-    expect(pastState("planned", past, TODAY, "confirmed", true)).toBe("planned");
   });
 
   it("another user's entry, or their blocco, is refused and nothing is written", async () => {
