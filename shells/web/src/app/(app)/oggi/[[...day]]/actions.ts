@@ -19,6 +19,7 @@ import {
   setEntryChoice,
   setEntryNote,
   setEntryNum,
+  setEstimateName,
   setEstimateNum,
   setEntryLineQuantity,
   addEntryLine,
@@ -409,6 +410,14 @@ export async function saveEntryChoice(
     !(value === null || typeof value === "string" || typeof value === "boolean")
   )
     return null;
+  // a stima's name (`stima:name`) is its one line's and the voce's (W-56)
+  if (field === "stima:name")
+    return typeof value !== "string"
+      ? null
+      : saved(
+          (db, owner) => setEstimateName(db, owner, id, value),
+          (v) => v === undefined,
+        );
   return saved(
     (db, owner) => setEntryChoice(db, owner, id, field, value),
     (v) => v === undefined,

@@ -123,3 +123,86 @@ describe("a pasto read after its righe's preset stati (Q-410 (a), FD-96)", () =>
     expect(box(["inFrigo"])).toEqual(raw);
   });
 });
+
+describe("a stima's box is a cibo's, the numbers the whole stima's (W-56)", () => {
+  const micro = (m: string, value: number) => ({
+    micro: m,
+    value,
+    unit: "mg",
+    kind: "PRI",
+  });
+  const refs = {
+    targets: { kcal: 2000, salt: 5 },
+    micros: [micro("vitC", 80), micro("fe", 11)],
+    estimates: new Map(),
+    sources: new Map([["s", { vitC: "typed" }]]),
+  } as never;
+  const totals = { kcal: "600", protein: "20", vitC: "40", salt: "1" };
+  const stima: RecipeChoice = {
+    key: "recipe:s",
+    recipeId: "s",
+    name: "Panino",
+    parts: [],
+    uses: 0,
+    estimate: totals,
+  };
+  const item = (d: ReturnType<typeof mealBox>["data"], k: string) =>
+    d.micros!.groups.flatMap((g) => g.items).find((i) => i.key === k);
+  it("what is typed is said with where it is from; the rest is unknown, never 0 (FD-06)", () => {
+    const { data } = mealBox(stima, new Map(), refs);
+    expect(data.kcal).toEqual({ v: 600 });
+    expect(data.macros.map((m) => [m.key, m.v, !!m.unknown])).toEqual([
+      ["protein", 20, false],
+      ["carbs", 0, true],
+      ["fat", 0, true],
+      ["fiber", 0, true],
+    ]);
+    expect(data.limits!.find((l) => l.key === "salt")).toMatchObject({ v: 1 });
+    expect(data.limits!.find((l) => l.key === "sat")).toMatchObject({ unknown: true });
+    expect(item(data, "vitC")).toMatchObject({ v: 40, origin: "tuo" });
+    expect(item(data, "fe")).toMatchObject({ unknown: true });
+  });
+  it("held × 2 by a pasto of cibi: summed, and what it does not say makes a floor", () => {
+    const rice: FoodChoice = {
+      key: "r",
+      foodId: "r",
+      productId: null,
+      name: "Riso",
+      brand: null,
+      unit: "g",
+      per100: { kcal: "350", protein: "7", carbs: "78", fat: "1" },
+      uses: 0,
+      lastQty: null,
+    };
+    const held = {
+      ...rice,
+      key: "recipe:s",
+      foodId: null,
+      name: "Panino",
+      per100: totals,
+      estimates: { vitC: "40" },
+    };
+    const pasto: RecipeChoice = {
+      ...stima,
+      key: "recipe:p",
+      recipeId: "p",
+      parts: [
+        { key: "r", quantity: "100" },
+        { key: "recipe:s", quantity: "200", stima: held },
+      ],
+    };
+    delete pasto.estimate;
+    const { data } = mealBox(pasto, new Map([["r", rice]]), {
+      ...(refs as object),
+      estimates: new Map([["r", { fe: "2" }]]),
+    } as never);
+    expect(data.kcal).toEqual({ v: 1550 });
+    const macro = (k: string) => data.macros.find((m) => m.key === k)!;
+    expect(macro("protein")).toMatchObject({ v: 47 });
+    expect(macro("protein").atLeast).toBeUndefined();
+    expect(macro("carbs")).toMatchObject({ v: 78, atLeast: true });
+    expect(item(data, "vitC")).toMatchObject({ v: 80 });
+    expect(item(data, "vitC")!.atLeast).toBeUndefined();
+    expect(item(data, "fe")).toMatchObject({ v: 2, atLeast: true });
+  });
+});

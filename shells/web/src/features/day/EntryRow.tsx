@@ -59,6 +59,7 @@ import { useEntryClock, type ClockFor } from "./entry-clock";
 import type { EntryAdvised } from "./advised";
 import type { Details } from "./details";
 import { STATUS_LABEL, type Status } from "./filter";
+import { stimaBox } from "./stima-box";
 import { stepServings, typedServings } from "./servings";
 
 export type { Brands } from "./brands";
@@ -66,16 +67,6 @@ export type { Brands } from "./brands";
 export type RowIntent = "done" | "skipped" | "planned" | "remove";
 
 const REMOVE_AT = 0.35;
-
-/** An estimate's measures, as its toast names them (Q-277 (a)). */
-const ESTIMATE_WORDS: Record<string, string> = {
-  kcal: "Kcal",
-  protein: "Proteine",
-  carbs: "Carboidrati",
-  fat: "Grassi",
-  fiber: "Fibre",
-  salt: "Sale",
-};
 
 export function EntryRow({
   entry,
@@ -408,6 +399,9 @@ export function EntryRow({
   // a cucinato's lines behind their door, read only (ATT-70)
   const lines = hands(type)["lines"] === "rows" ? (entry.details?.lines ?? []) : [];
 
+  // a stima's name, numbers and price are typed in its box (W-56)
+  const stima = stimaBox(entry, onField, onChoice);
+
   // Opened, the meal's actions row (PAT-101, ACT-03, ACT-49): the porzioni once, as a stepper,
   // and the trash at its end; deleting is also a swipe to the left (FOOD-47).
   const stepping = served !== null && !!onServings;
@@ -502,7 +496,9 @@ export function EntryRow({
           <MealBox
             // the Library's box (his §205): its dish is the title, its moment and a tick in a
             // band over it when open, its moment's icon first when shut
-            entry={asMeal(shown, entry.l0.kcal?.v)}
+            // a stima's title is typed (a hold), so it is no link while open
+            {...stima}
+            entry={asMeal(shown, entry.l0.kcal?.v, !!stima?.onRename)}
             band={{
               label: shown.title,
               done: status === "done",
@@ -521,17 +517,6 @@ export function EntryRow({
                 : {}),
             })}
             factsLabel={shown.title}
-            // an estimate's numbers typed in its measures (FD-92, Q-277 (a)): its one line's
-            {...(onField && facts.some((f) => f.slot === "label")
-              ? {
-                  save: (k: string, n: number) =>
-                    onField(
-                      "stima:" + (k === "fiber" ? "fibre" : k),
-                      ESTIMATE_WORDS[k] ?? k,
-                      n,
-                    ),
-                }
-              : {})}
             // shut, the Library's row: its mini score with the number over it, the kcal with its unit
             density="row"
             {...railing}
@@ -542,6 +527,7 @@ export function EntryRow({
             sources={CRITERION_SOURCES}
             {...(() => {
               const c = entry.details?.stats.find((s) => s.key === "cost");
+              if (stima?.price) return {};
               return c
                 ? {
                     price: {
@@ -654,6 +640,10 @@ export function EntryRow({
                   : shown
             }
             onOpened={setOpen}
+            // a stima still waiting for its numbers, renamed where its name is the title
+            {...(stima?.onRename && shown.title === entry.details?.lines[0]?.label
+              ? { onRename: stima.onRename }
+              : {})}
             {...(() => {
               const c = entry.details?.stats.find((s) => s.key === "cost");
               return c ? { price: { v: c.value, w: "" } } : {};
@@ -764,11 +754,12 @@ export function EntryRow({
 /** A day's meal as the Library's box (his §205): its dish the title, the moment goes to the band. */
 function asMeal<
   T extends { title: string; meta?: string; value?: string; nameHref?: string },
->(e: T, kcal?: number): T {
+>(e: T, kcal?: number, named = false): T {
   const dish = e.meta?.split(" · ")[0];
   const value = kcal !== undefined ? { value: F.num(Math.round(kcal), "kcal") } : {};
   if (!dish) return { ...e, ...value };
-  const { meta: _meta, ...rest } = e;
+  const { meta: _meta, nameHref: _href, ...rest } = e;
+  if (named) return { ...rest, title: dish, ...value } as unknown as T;
   // open, its name goes to its meal or its one food, by id (`mealHref`, W-50 (1)); else the
   // name searched in the meals (his §160, §210)
   const nameHref =

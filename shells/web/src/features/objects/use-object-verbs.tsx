@@ -129,9 +129,10 @@ export type VerbServer = {
     foodFromCode: (
       code: string,
     ) => Promise<{ made: string } | { refused: string; twin?: true }>;
+    /** `firstKey` null: a stima, its totals typed in its box (W-56). */
     pasto: (
       name: string,
-      firstKey: string,
+      firstKey: string | null,
     ) => Promise<{ made: string } | { refused: string }>;
   };
   brand?: {

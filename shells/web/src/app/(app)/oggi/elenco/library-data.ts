@@ -172,6 +172,11 @@ export async function readLibrary(
           given.known?.body,
         )
       : null;
+  // each saved stima's origins, as a food's (W-56): read only when he has one
+  const stime = meals.flatMap((r) => (r.estimate ? [r.recipeId] : []));
+  if (refs && openMeals && stime.length > 0)
+    for (const [id, from] of await readEstimateSources(db, owner, stime, []))
+      refs.sources.set(id, from);
   const by = new Map(foods.map((f) => [f.key, f]));
   // each pack's «Valore per euro», 0–100, from its own price (his Q-55 (a))
   const valued = (key: string, ps: readonly Pack[]) => {
@@ -465,10 +470,26 @@ export async function readLibrary(
         parts: box.parts,
         ...(lines
           ? { ingredients: lines, heldIn: [...holdersOf(recipe.recipeId, meals)] }
-          : {}),
+          : { usedIn: holding(recipe.recipeId) }),
       },
     };
   };
+  // «Usato in» of a stima, as a food's: each pasto whose line it is, and its × k (W-56)
+  const holding = (id: string) =>
+    meals.flatMap((m) =>
+      (m.parents ?? []).flatMap((p) =>
+        p.id === id
+          ? [
+              {
+                key: m.key,
+                name: m.name,
+                quantity: p.k,
+                href: inLibrary("pasti", m.recipeId),
+              },
+            ]
+          : [],
+      ),
+    );
   const heldNames = (m: { meal: MealInBox }) =>
     (m.meal.ingredients?.held ?? []).map((h) => h.name);
   const meal = (only && only !== "meals" ? [] : recipeRows(recipes, foods)).map(
@@ -644,7 +665,7 @@ function ingredientsOf(
     stati?: string[];
     gone?: string;
   }): MealFood[] => {
-    const f = by.get(x.key);
+    const f = by.get(x.key) ?? recipe.parts.find((p) => p.key === x.key)?.stima;
     const pack = x.format ? packById.get(x.format) : undefined;
     // its pack's own price when it names one, else FD-81's (W-40 zone 5)
     const cents =

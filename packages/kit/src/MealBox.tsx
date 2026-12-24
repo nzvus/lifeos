@@ -11,6 +11,7 @@ import type { BoxEntry } from "./Box";
 import { KCAL, MICRO, Nutrients } from "./Nutrients";
 import { energyStrip, type NutrientsData } from "./nutrient-rows";
 import type { Fact } from "./FactRow";
+import type { FactEdit } from "./SmallFact";
 import {
   PlanBox,
   type PlanAction,
@@ -70,6 +71,8 @@ export function MealBox({
     w: string;
     shares?: number[];
     costs?: readonly { label: string; shown: string }[];
+    /** Typed in place: a stima's (W-56). */
+    edit?: FactEdit;
   };
   entry: BoxEntry;
   /** The meal's nutrients, each ingredient a part (`foods`), each macro with its zones. */
@@ -91,6 +94,8 @@ export function MealBox({
   /** Each criterion's measures, from the caller's model (`PlanBox` `sources`). */
   sources?: Record<string, string[]>;
 }) {
+  // the kinds and micros in depth are typed there too, as a food's (his §224)
+  const edit = save ? { edit: { save } } : {};
   return (
     <PlanBox
       {...place}
@@ -120,7 +125,13 @@ export function MealBox({
               first: KCAL,
               panel: (picked: string | null) =>
                 picked === MICRO || picked === KCAL ? (
-                  <Nutrients key={picked} data={data} chips={false} focus={picked} />
+                  <Nutrients
+                    key={picked}
+                    data={data}
+                    chips={false}
+                    focus={picked}
+                    {...edit}
+                  />
                 ) : picked ? (
                   <Nutrients
                     key={picked}
@@ -128,6 +139,7 @@ export function MealBox({
                     part="main"
                     chips={false}
                     focus={picked}
+                    {...edit}
                   />
                 ) : (
                   ingredients

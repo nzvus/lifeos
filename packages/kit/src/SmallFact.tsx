@@ -15,6 +15,7 @@ import { Progress, type ProgressData } from "./Progress";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
 import { priceBackground } from "./IngredientTable";
+import { numberEditor, useValueEdit } from "./value-edit";
 
 export type FactDraw =
   | {
@@ -48,12 +49,20 @@ export type SmallFactData = {
   spark?: TrendData;
   /** No chart: a switch of its box (the € tile, Q-237 (a)): on, it lights what makes it. */
   press?: { on: boolean; set: (on: boolean) => void };
+  /** Its number typed where it is (a stima's price; PAT-13): NaN while unknown. */
+  edit?: FactEdit;
   /** Its parts' shares, a thin split line filling the rest of the tile (look B, his 2 Dec). */
   parts?: number[];
   /** Those parts named, in `parts`' order: on, they open right under the tile as tiles, the
    * largest first, each filled by its size against the largest, one frame with the tile
    * (PAT-13 «an open piece», Q-469 (S)). */
   own?: readonly { label: string; shown: string }[];
+};
+
+export type FactEdit = {
+  value: number;
+  label: string;
+  save: (value: number) => Promise<string | null>;
 };
 
 const C = 22;
@@ -86,6 +95,30 @@ export function SleepDial({ s }: { s: Extract<FactDraw, { kind: "dial" }> }) {
       )}
       <path d={arc(s.bed, s.wake, 15)} className={"night" + (s.ok ? " ok" : "")} />
     </svg>
+  );
+}
+
+/** The € tile whose number is typed in place (PAT-13): a tap edits, it has no parts to light. */
+function Typed({ f, edit: of }: { f: SmallFactData; edit: FactEdit }) {
+  const edit = useValueEdit(
+    numberEditor({ value: of.value, aria: of.label, digits: 2, save: of.save }),
+    { of: "b", tap: true },
+  );
+  return (
+    <>
+      <button
+        ref={edit.host}
+        type="button"
+        className={"k-sfact" + (edit.holding ? " holding" : "")}
+        aria-label={of.label + ": " + f.v}
+        {...edit.press()}
+      >
+        {f.glyph && <Glyph of={f.glyph} size="xs" />}
+        <b>{f.v}</b>
+        {f.w && <span>{f.w}</span>}
+      </button>
+      {edit.field}
+    </>
   );
 }
 
@@ -252,9 +285,13 @@ export function SmallFacts({ facts }: { facts: SmallFactData[] }) {
   return (
     <div className={"k-sfacts" + (grown ? " open" : "") + (owner ? " owning" : "")}>
       {grown && <Grown f={grown} onTap={() => tog(grown.key)} />}
-      {rest.map((f) => (
-        <Shut key={f.key} f={f} onTap={() => tog(f.key)} />
-      ))}
+      {rest.map((f) =>
+        f.edit ? (
+          <Typed key={f.key} f={f} edit={f.edit} />
+        ) : (
+          <Shut key={f.key} f={f} onTap={() => tog(f.key)} />
+        ),
+      )}
       {owner && <OwnTiles f={owner} />}
     </div>
   );

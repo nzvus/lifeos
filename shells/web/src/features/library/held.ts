@@ -3,6 +3,7 @@
  * Q-630 (a)): the meals it holds, each a line × k, then its own foods. Pure.
  */
 import type { RecipeChoice } from "@lifeos/core/food/choices";
+import { STIMA_GRAMS, stimaKey } from "@lifeos/core/food/stima";
 
 export type IngredientLine = {
   key: string;
@@ -36,13 +37,17 @@ export function heldAndOwn(
   const held = (recipe.parents ?? []).flatMap(({ id, k }) => {
     const meal = recipes.find((r) => r.recipeId === id);
     if (!meal) return [];
-    const foods = meal.parts.map((p) => ({
+    // a stima brings itself: one line of its totals (W-56)
+    const brings: RecipeChoice["parts"] = meal.estimate
+      ? [{ key: stimaKey(id), quantity: String(STIMA_GRAMS) }]
+      : meal.parts;
+    const foods = brings.map((p) => ({
       key: p.key,
       quantity: +(Number(p.quantity) * k).toFixed(1),
       ...(p.stati ? { stati: p.stati } : {}),
     }));
     // the exact amount, not the one shown: 0,05 g of rounding is no food of its own
-    for (const p of meal.parts)
+    for (const p of brings)
       left.set(lineAt(p), (left.get(lineAt(p)) ?? 0) - Number(p.quantity) * k);
     return [{ id, name: meal.name, k, foods }];
   });

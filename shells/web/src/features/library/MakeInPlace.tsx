@@ -6,12 +6,13 @@
  * duplicate is said once; digits, or the camera tile, ask the barcode under the row, whose Open
  * Food Facts hit «Crea da qui» makes the food from its label. A meal: its name, then its first
  * food in the search window under the row (as «+ genitore»), made with 100 g — never an empty
- * meal, which no list shows. Undo: its box's «Elimina».
+ * meal, which no list shows —, or «Stima», a pasto with no ingredienti, its box typed (W-56). Undo: its box's «Elimina».
  */
 import { useState } from "react";
 import { Glyph, ListHead, Group, Key, Say } from "@lifeos/kit";
 import { LineAddRead, type ReadLines } from "@/features/add/LineAdd";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
+import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
 import { CodeBand } from "./code-band";
 
@@ -47,6 +48,14 @@ export function MakeInPlace({
   const [scan, setScan] = useState<{ camera: boolean; code?: string } | null>(null);
   const [mealName, setMealName] = useState<string | null>(null);
   const [pickError, setPickError] = useState<string | null>(null);
+  // `first` null: a stima
+  const makeMeal = (first: string | null) =>
+    void make.pasto(mealName!, first).then((r) => {
+      if ("made" in r) {
+        setMealName(null);
+        onMade(r.made);
+      } else setPickError(r.refused);
+    });
   if (kind === "pasto")
     return (
       <ListHead
@@ -61,18 +70,12 @@ export function MakeInPlace({
         band={
           mealName && (
             <Group flow="window">
+              <Key onPress={() => makeMeal(null)}>{common.slots["estimate"]}</Key>
               {readFoods && (
                 <LineAddRead
                   read={readFoods}
                   search={W.first}
-                  onPick={(c) =>
-                    void make.pasto(mealName, c.id).then((r) => {
-                      if ("made" in r) {
-                        setMealName(null);
-                        onMade(r.made);
-                      } else setPickError(r.refused);
-                    })
-                  }
+                  onPick={(c) => makeMeal(c.id)}
                   onClose={() => setMealName(null)}
                 />
               )}
