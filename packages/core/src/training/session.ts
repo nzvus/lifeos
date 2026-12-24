@@ -6,7 +6,7 @@
  * its input, so a command replays the same rows (ADR-0070).
  */
 import { and, count, eq, isNotNull, isNull, not, sql } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { catalogItems, entries, entryValues, trainingSets } from "../db/schema";
 import type { IsoDate } from "../engines/time";

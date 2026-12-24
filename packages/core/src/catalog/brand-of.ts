@@ -9,7 +9,7 @@
  * (PAT-24): the brand made and «Unisci» in one transaction.
  */
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { catalogItems, catalogParts, catalogValues, entryLines } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";

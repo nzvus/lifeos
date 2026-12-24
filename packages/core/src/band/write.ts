@@ -8,7 +8,7 @@
  * where no database does.
  */
 import { and, eq, gte, inArray, lte, or } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import { readClock } from "../day/read";
 import { entries, entryValues } from "../db/schema";
 import { addDays, logicalDay, type DayClock } from "../engines/time";

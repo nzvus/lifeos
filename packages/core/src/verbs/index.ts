@@ -14,7 +14,7 @@
  * `kinds`) get archive, restore and their name here, the rest of their verbs when they move.
  */
 import { and, asc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import {
   catalogItems,
