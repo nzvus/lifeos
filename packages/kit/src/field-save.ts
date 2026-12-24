@@ -4,8 +4,16 @@
  * field shuts and the new value shows at once, a refusal puts the old one back (W-251). One for
  * every value (`useValueEdit`) and an entry's note.
  */
-import { useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FocusEvent,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
 import { holdOf } from "./hold";
+import { waits } from "./waits";
 
 /**
  * What leaving a field does with its text: nothing when it is the text it opened with (`opened`:
@@ -48,9 +56,15 @@ export function useFieldSave<T>({
   const back = useRef(0);
   // Enter shuts the field, and a field taken off the page may still tell it lost the focus
   const over = useRef(false);
+  // what is typed, saved too when the page itself is left (a reload says no blur). Not when only
+  // the field is taken off: a bin does that, and must not rename what it deletes
+  const last = useRef<(raw: string) => void>(() => {});
+  const [typing] = useState(() => waits<string>((raw) => last.current(raw)));
+  useEffect(() => () => typing.drop(), [typing]);
   const end = (act: () => void) => {
     if (over.current) return;
     over.current = true;
+    typing.drop();
     act();
   };
   const commit = (raw: string) =>
@@ -60,7 +74,9 @@ export function useFieldSave<T>({
       else if ("same" in p) close();
       else save(p.save);
     });
+  last.current = commit;
   return {
+    onInput: (e: FormEvent<HTMLInputElement>) => typing.keep(e.currentTarget.value),
     onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => {
       if (e.key === "Enter") {
         e.preventDefault();

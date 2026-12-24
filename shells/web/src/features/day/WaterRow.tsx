@@ -18,6 +18,7 @@ import {
   F,
   PlanBox,
   useToast,
+  useWaits,
   type ProgressData,
   type BoxEntry,
   type PlanAction,
@@ -50,6 +51,10 @@ export type Water = {
   band?: (id: string, which: "time") => Promise<number[] | null>;
 };
 
+const FAILED = "Non è stato salvato. Riprova.";
+/** A drink's stepped ml is saved when the taps pause this long. */
+const PAUSE_MS = 700;
+
 /**
  * +250 and +500 ml as two actions (the box's and the dock's): one tap logs, the toast offers
  * «Annulla» (its own short time, the kit's toast).
@@ -67,7 +72,7 @@ export function useWaterSteps(
       start(async () => {
         const made = await addMl(ml).catch(() => null);
         if (made) say("Acqua · " + ml + " ml", undoOf(revert, made));
-        else say("Non è stato salvato. Riprova.");
+        else say(FAILED);
       }),
   });
   return { busy, steps: [act(250), act(500)] };
@@ -76,7 +81,8 @@ export function useWaterSteps(
 /**
  * Each drink as a stepper tile, handed to the box as data (PAT-108; his §272: no tall rows;
  * PAT-101's stepper tile): its time quieter before its ml; a tap opens − ml + in place, a change
- * saved after a short pause. The box says when it shuts (`onOpened`).
+ * saved after a short pause, or at once when its box is shut or the page left (`useWaits`). The
+ * box says when it shuts (`onOpened`).
  */
 export function useDrinkSteps(
   drinks: Water["drinks"],
@@ -104,33 +110,47 @@ export function useDrinkSteps(
   }, [clockId]);
   // what he stepped since the box opened; a drink not stepped shows what the day holds
   const [ml, setMlState] = useState(() => new Map<string, number>());
-  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
-  useEffect(() => {
-    const t = timers.current;
-    return () => t.forEach(clearTimeout);
-  }, []);
-  // shut, the band is gone: as when it was a piece of its own, what waits is dropped
-  const onOpened = useCallback((open: boolean) => {
-    if (open) return;
-    setOpenId(null);
-    setClockId(null);
-    timers.current.forEach(clearTimeout);
-    timers.current.clear();
-    setMlState(new Map());
-  }, []);
+  // each drink's ml last sent; answered, the day holds it
+  const sent = useRef(new Map<string, { n: number; answered: boolean }>());
+  const waiting = useWaits<number>((n, id) => {
+    const mine = { n, answered: false };
+    sent.current.set(id, mine);
+    void setMl(id, n)
+      .catch(() => undefined)
+      .then((was) => {
+        mine.answered = true;
+        if (was !== undefined || sent.current.get(id) !== mine) return;
+        sent.current.delete(id);
+        // a newer one still waits: its own answer speaks for the drink
+        if (waiting.has(id)) return;
+        setMlState((m) => new Map([...m].filter(([k]) => k !== id)));
+        say?.(FAILED);
+      });
+  }, PAUSE_MS);
+  const onOpened = useCallback(
+    (open: boolean) => {
+      if (open) {
+        // opened again it shows what the day holds, but for a save still on its way
+        const s = sent.current;
+        s.forEach((x, id) => x.answered && s.delete(id));
+        setMlState((m) => new Map([...m].filter(([id]) => s.has(id))));
+        return;
+      }
+      setOpenId(null);
+      setClockId(null);
+      waiting.flush();
+    },
+    [waiting],
+  );
   const step = (d: Water["drinks"][number], by: number) =>
     setTo(d, (ml.get(d.id) ?? d.ml) + by);
-  /** A drink's ml, stepped or typed (W-48): never under 50, saved when the taps pause. */
+  /** A drink's ml, stepped or typed (W-48): never under 50; the one it already has writes nothing. */
   const setTo = (d: Water["drinks"][number], to: number) => {
     const { id } = d;
     const n = Math.max(50, Math.round(to));
     setMlState((m) => new Map(m).set(id, n));
-    const t = timers.current;
-    if (t.has(id)) clearTimeout(t.get(id));
-    t.set(
-      id,
-      setTimeout(() => void setMl(id, n), 700),
-    );
+    if (n === (sent.current.get(id)?.n ?? d.ml)) waiting.drop(id);
+    else waiting.keep(n, id);
   };
   const steps: PlanAction[] = drinks.map((d) => ({
     key: d.id,
@@ -146,7 +166,11 @@ export function useDrinkSteps(
     typed: {
       value: String(ml.get(d.id) ?? d.ml),
       unit: "ml",
-      onSet: (n: number) => setTo(d, n),
+      // typed, it is whole: no other tap to wait for
+      onSet: (n: number) => {
+        setTo(d, n);
+        waiting.flush(d.id);
+      },
     },
     onOpen: (o: boolean) => setOpenId((x) => (o ? d.id : x === d.id ? null : x)),
     ...(water?.setTime
@@ -166,8 +190,9 @@ export function useDrinkSteps(
     setTime: NonNullable<Water["setTime"]>,
   ) {
     const minute = Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+    waiting.flush(d.id);
     const r = await setTime(d.id, minute);
-    if (!r) return "Non è stato salvato. Riprova.";
+    if (!r) return FAILED;
     say?.("Acqua alle " + t, water && undoOf(water.revert, r));
     return null;
   }
@@ -201,6 +226,8 @@ export function useDrinkSteps(
             onClick: () => {
               setOpenId(null);
               setClockId(null);
+              // first its ml, so «Annulla» gives back the drink as it was seen
+              waiting.flush(open.id);
               void water.remove(open.id).then(
                 (r) =>
                   r
@@ -208,8 +235,8 @@ export function useDrinkSteps(
                         "Acqua delle " + open.time + " eliminata",
                         undoOf(water.revert, r),
                       )
-                    : say("Non è stato salvato. Riprova."),
-                () => say("Non è stato salvato. Riprova."),
+                    : say(FAILED),
+                () => say(FAILED),
               );
             },
           },
