@@ -23,6 +23,20 @@ import {
 const TODAY = "/oggi";
 const BEFORE = "/oggi/2026-12-15";
 
+const signIn = async (page: Page) => {
+  await page.goto(URL0 + "/sign-in");
+  await page.fill("input[type=email]", MADE_UP.email);
+  await page.fill("input[type=password]", MADE_UP.password);
+  await page.click("button[type=submit]");
+  await page.waitForURL((u) => u.pathname === TODAY);
+};
+
+/** 250 ml drunk on the page, saved. */
+const drink = async (page: Page) => {
+  await page.getByRole("button", { name: "Aggiungi 250 ml di acqua" }).click();
+  await expect(page.getByText("Acqua · 250 ml")).toBeVisible();
+};
+
 test.describe.configure({ mode: "serial" });
 let page: Page;
 const drawn: Record<string, string[]> = {};
@@ -80,8 +94,7 @@ test("what needs the network says so and the page stays; water is written here",
   await expect(page.getByText("La rete non risponde.")).toBeVisible();
   await expect(page).toHaveURL(URL0 + TODAY);
   const before = await says(page);
-  await page.getByRole("button", { name: "Aggiungi 250 ml di acqua" }).click();
-  await expect(page.getByText("Acqua · 250 ml")).toBeVisible();
+  await drink(page);
   await expect.poll(() => says(page)).not.toEqual(before);
 });
 
@@ -98,6 +111,68 @@ test("from another page the tab opens the day on the device, by a move and not a
   await expect(page.locator(".k-week")).toBeVisible();
   expect(await kept(page)).toBe(true);
   expect(await page.evaluate(() => (window as { stays?: boolean }).stays)).toBe(true);
+});
+
+test("what another device wrote comes by itself: nothing moves, the open box stays open", async () => {
+  // the other device: a browser at the level off, its pages the server's
+  const browser = await chromium.launch(channel ? { channel } : {});
+  try {
+    const its = await browser.newContext({
+      viewport: { width: 360, height: 780 },
+      colorScheme: "dark",
+    });
+    await its.clock.setFixedTime(new Date(NOW));
+    const other = await its.newPage();
+    await signIn(other);
+    const server = async () => {
+      await other.goto(URL0 + TODAY);
+      await other.waitForLoadState("networkidle");
+      return says(other);
+    };
+    // the water written here with no network has reached the server
+    await expect
+      .poll(async () => await says(page), { timeout: 20_000 })
+      .toEqual(await server());
+
+    // on screen, a box open and the page scrolled: shown again, the news is drawn in place
+    const box = page.locator("main .k-head[aria-expanded]").last();
+    await box.click();
+    await expect(box).toHaveAttribute("aria-expanded", "true");
+    await box.evaluate((e) => e.scrollIntoView({ block: "center" }));
+    await page.waitForTimeout(800);
+    const top = () => box.evaluate((e) => Math.round(e.getBoundingClientRect().top));
+    const [was, at, y] = [
+      await says(page),
+      await top(),
+      await page.evaluate(() => scrollY),
+    ];
+    expect(y).toBeGreaterThan(100);
+    await drink(other);
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await expect.poll(() => says(page)).not.toEqual(was);
+    await expect(box).toHaveAttribute("aria-expanded", "true");
+    expect(Math.abs((await top()) - at)).toBeLessThan(2);
+
+    // by a move from another page, its worker synced before the other device wrote
+    await page.goto(URL0 + "/oggi/andamento/come-valutiamo");
+    await expect(page.locator("h1")).toBeVisible();
+    await page.waitForTimeout(4000);
+    await drink(other);
+    const news = await server();
+    await page.locator('.k-nav a[href="/oggi"]').click();
+    await expect(page.locator(".k-week")).toBeVisible();
+    expect(await kept(page)).toBe(true);
+    await expect.poll(() => says(page)).toEqual(news);
+
+    // and by a page load
+    await drink(other);
+    const more = await server();
+    await page.goto(URL0 + TODAY);
+    await expect.poll(() => says(page)).toEqual(more);
+    expect(await kept(page)).toBe(true);
+  } finally {
+    await browser.close();
+  }
 });
 
 test("with the network, a device that cannot draw: the server's day, by itself, once", async () => {
