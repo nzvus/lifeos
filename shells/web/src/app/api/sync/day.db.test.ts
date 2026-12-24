@@ -605,6 +605,56 @@ describe("what two sides do to one pasto (the findings of 22 Dec, W-237 A1; Q-64
     expect(e!.itemId).toBe(made.itemId);
   });
 
+  it("a saved pasto taken away here, joined and not heard, then its entry changed there: it stays with its ingredients", async () => {
+    const o = await person();
+    await furnish(server, o, TODAY);
+    const p = await phoneOf(o);
+    await p.device.kick();
+    const planned = and(eq(s.entries.kind, "meal"), eq(s.entries.status, "planned"));
+    const [e] = await server
+      .select()
+      .from(s.entries)
+      .where(and(ownedBy(s.entries, o), planned));
+    const made = await toLibrary(p.db, o, e!.id);
+    if (!made.ok) throw new Error("refused");
+    const saved = await lastRows(p.db, o);
+    await p.device.kick();
+    expect(await revert(p.db, o, saved)).toEqual({ ok: true });
+    // the server wrote meanwhile: the phone joins, and what it sends then is lost
+    await WRITES["water"]!(server, o, seeded(1), "S");
+    let sends = 0;
+    p.net.fault = () => (sends++ ? "lost" : null);
+    await p.device.kick();
+    expect(sends).toBe(2);
+    await setEntryNote(server, o, e!.id, "server");
+    await after(o, p);
+    const parts = eq(s.catalogParts.itemId, made.itemId);
+    for (const db of [server, p.db])
+      expect(await db.select().from(s.catalogParts).where(parts)).toHaveLength(1);
+  });
+
+  it("a pasto taken away there with the one it saved, that name saved again, a line added here: back, on the one there", async () => {
+    const { o, p, id, rows } = await withMeal();
+    await toLibrary(server, o, id);
+    const saved = await lastRows(server, o);
+    const there = await phoneOf(o);
+    for (const x of [p, there]) await x.device.kick();
+    // both taken away by another device in one change: joined to a glass of the server's
+    expect(await revert(there.db, o, saved)).toEqual({ ok: true });
+    expect(await revert(there.db, o, rows)).toEqual({ ok: true });
+    await WRITES["water"]!(server, o, seeded(1), "S");
+    await there.settle();
+    const pizza = { name: "Pizza", day: TODAY, minute: null };
+    const other = await logEstimate(server, o, pizza, await ctx(server, o));
+    if (!other.ok) throw new Error("refused");
+    const made = await toLibrary(server, o, other.id);
+    if (!made.ok) throw new Error("refused");
+    await addLine(p.db, o, id, 50);
+    await after(o, p);
+    const [e] = await server.select().from(s.entries).where(eq(s.entries.id, id));
+    expect(e!.itemId).toBe(made.itemId);
+  });
+
   it("one pasto changed on both, a field each: both changes stay (Q-647 (a))", async () => {
     const { o, p, id } = await withMeal();
     await setEntryNote(server, o, id, "server");

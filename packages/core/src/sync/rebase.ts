@@ -426,7 +426,8 @@ class Merge {
 
   /**
    * Two things of one name, one on each side: the one there, for both, when this device made its
-   * own from an entry (a pasto put in the Elenco): what it is made of is in the entry's lines.
+   * own from an entry (a pasto put in the Elenco): what it is made of is in the entry's lines. So
+   * too one that comes back (`comeBack`) after its name was taken there.
    */
   private async twins() {
     const all = [...this.mine.values()];
@@ -435,23 +436,43 @@ class Merge {
     );
     for (const { table, was, left } of all) {
       const id = String(left?.["id"]);
-      if (table !== "catalog_items" || was || !saved.has(id)) continue;
-      const { catalog, name, parentId } = left as Record<string, string | null>;
-      // saved from an entry's lines, by its type; two cibi of one name are a clash
-      if (typeOfItem(catalog!)?.savedFrom?.parts !== "lines") continue;
-      const there = await liveTwin(this.t, this.owner, catalog!, name!, parentId, id);
-      // one this device takes away leaves its name to the new one
-      if (there && !this.gone.has(there)) this.twin.set(id, there);
+      if (table === "catalog_items" && !was && saved.has(id)) await this.twinOf(left!);
     }
+    const back = [...this.out.values()];
+    for (const { table, was, left } of back)
+      if (table === "catalog_items" && !was && left) await this.twinOf(left);
+    if (!this.twin.size) return;
+    for (const { table, left } of back)
+      if (left)
+        this.put(table, this.dropped(table, left) ? null : this.renamed(left), left);
+  }
+
+  /** The live thing there of this saved one's name, kept for both; none: it stays its own. */
+  private async twinOf(left: Row) {
+    const id = String(left["id"]);
+    const { catalog, name, parentId } = left as Record<string, string | null>;
+    // saved from an entry's lines, by its type; two cibi of one name are a clash
+    if (left[BIN] || typeOfItem(catalog!)?.savedFrom?.parts !== "lines") return;
+    const there = await liveTwin(this.t, this.owner, catalog!, name!, parentId, id);
+    // one this device takes away leaves its name to the new one
+    if (there && !this.gone.has(there)) this.twin.set(id, there);
   }
 
   private dropped = (table: string, r: Row) => meets(this.family.of(table, r), this.twin);
 
-  /** The sets written here whole: what is there of them goes. */
+  /** In the bin here, deleted there: gone, and what this device put under it. */
+  private away = (ids: Iterable<string>) =>
+    [...ids].some((id) => this.gone.has(id) && this.deleted.has(id));
+
+  /**
+   * The sets written here whole: what is there of them goes. A thing taken away here has its set
+   * taken away row by row too, never left to the schema's cascade: a later merge that keeps the
+   * thing puts back only the rows its change holds.
+   */
   private sets() {
     for (const w of this.whole) {
       const of = this.family.all([w.id]);
-      if (meets(of, this.kept) || meets(of, this.gone) || meets(of, this.twin)) continue;
+      if (meets(of, this.kept) || this.away(of) || meets(of, this.twin)) continue;
       const own = new Set(w.rows.map((r) => placeOf(w.table, r)));
       for (const [p, r] of [...this.now])
         if (p.startsWith(w.table + "[") && r[w.by] === w.id && !own.has(p))
@@ -481,9 +502,7 @@ class Merge {
       return this.put(table, null, r);
     }
     const stays = binned({ table, was, left }) && this.kept.has(String(left["id"]));
-    // in the bin here, deleted there: gone, and what this device put under it
-    const away = (id: string) => this.gone.has(id) && this.deleted.has(id);
-    if (!there && [...this.family.of(table, r)].some(away)) return;
+    if (!there && this.away(this.family.of(table, r))) return;
     const to = this.renamed(stays ? { ...left, [BIN]: null } : left);
     if (
       stays &&
