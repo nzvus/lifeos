@@ -187,6 +187,8 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   nella timeline… sia in versione timeline compressa che estesa»): a tap on an entry's rail opens
   its clock under it (VIS-86), compact and «Orari» alike; the rail no longer switches the mode,
   only the «Orari» chip does (a rail without an entry's time, the water, keeps the switch).
+  WHEN an hour is typed there THEN it is the one the rail shows: a night's waking, its bed kept (24 Dec);
+  any other span's start, its end moving with it (`entries/times.ts`).
 - **VIS-61** Parts of the day: full-width sky bands (morning · afternoon · evening · night; lunch and snack share «pomeriggio», his 16 Nov) from his meal-role bounds (MOD-60),
   sun on the arc, moon at night, rising once; they cut the rail; drawn only when begun or holding
   something; empty passed parts merge into «niente». A band that holds something closes: WHEN he taps it THEN
