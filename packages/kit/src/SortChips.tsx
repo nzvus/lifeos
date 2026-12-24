@@ -9,8 +9,6 @@
 import { HeadChip, type SortWay } from "./HeadChip";
 import { WORDS } from "./words";
 
-export type { SortWay };
-
 export function SortChips({
   keys,
   value,

@@ -76,7 +76,7 @@ const DECLARED: Record<
 };
 const KINDS = kindRegistry();
 /** The lists he is offered (MOD-02): none of a type or a kind put away. */
-export const shelvesOf = (area: string) =>
+const shelvesOf = (area: string) =>
   (DECLARED[area] ?? []).filter(
     (s) => !(s.type && catalogType(s.type)?.away) && !(s.kind && KINDS.get(s.kind).away),
   );

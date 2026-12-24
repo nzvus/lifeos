@@ -7,7 +7,7 @@
 import { F, type BoxEntry } from "@lifeos/kit";
 import type { QualityReport } from "@lifeos/core/engines/quality";
 
-export type QualityLine = { text: string; href: string | null };
+type QualityLine = { text: string; href: string | null };
 
 export function qualityBox(p: {
   fam: string;

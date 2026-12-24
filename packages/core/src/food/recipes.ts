@@ -17,7 +17,14 @@ import { catalogItems, catalogParts, catalogValues } from "../db/schema";
 import type { CheckedLine } from "../entries";
 import { ownedBy, type Owner } from "../identity/owner";
 import { ESTIMATE_CONFIDENCE, ESTIMATE_FIELDS, type EstimateField } from "./meal";
-import { letGo, nameTooLong, type FamilyItem, type Part } from "../catalog/family";
+import {
+  expandParts,
+  letGo,
+  lineKey,
+  nameTooLong,
+  type FamilyItem,
+  type Part,
+} from "../catalog/family";
 import { checkedLine } from "../entries/inputs";
 import { liveItem, liveTwin } from "../catalog/live";
 import { lineAsShown } from "../catalog/offered";
@@ -192,9 +199,33 @@ const part = z.object({
  */
 export const setRecipePartsVerb = defineVerb({
   name: "setRecipeParts",
-  input: z.object({ id: z.string(), parts: z.array(part) }),
-  write: async (w, { id, parts }): Promise<boolean> => {
+  input: z.object({
+    id: z.string(),
+    parts: z.array(part),
+    /** The lines the change was judged on: others there by now, and nothing is written. */
+    was: z.array(part).optional(),
+  }),
+  write: async (w, { id, parts, was }): Promise<boolean> => {
     if (!(await liveItem(w.db, w.owner, id, mealCatalogs()))) return false;
+    if (was) {
+      // one change at a time on a meal: the second waits here, then sees the first's lines
+      await w.db
+        .select({ id: catalogItems.id })
+        .from(catalogItems)
+        .where(and(ownedBy(catalogItems, w.owner), eq(catalogItems.id, id)))
+        .for("update");
+      const { partsOf } = await readRecipeFamily(w.db, w.owner);
+      const text = (lines: readonly Part[] | null) =>
+        JSON.stringify(
+          lines?.map((p) => [
+            p.partItemId,
+            p.quantity,
+            p.unit,
+            Object.entries(p.defaults),
+          ]),
+        );
+      if (text(partsOf(id)) !== text(was as Part[])) return false;
+    }
     await rewriteParts(w, id, parts as Part[]);
     return true;
   },
@@ -206,8 +237,9 @@ export function setRecipeParts(
   owner: Owner,
   id: string,
   parts: readonly Part[],
+  was?: readonly Part[],
 ): Promise<boolean> {
-  return call(db, owner, setRecipePartsVerb, { id, parts });
+  return call(db, owner, setRecipePartsVerb, { id, parts, ...(was ? { was } : {}) });
 }
 
 /** A saved estimate's values: the mark and its typed totals at the estimate's confidence. */
@@ -224,6 +256,34 @@ async function writeEstimate(
         : [{ itemId: id, field, num: totals[field], confidence: ESTIMATE_CONFIDENCE }],
     ),
   ]);
+}
+
+/**
+ * The composer's lines as parts, with what it does not show kept from the stored ones: the same
+ * foods and amounts are the lines there were (its packs, preps and held meals); a line of the same
+ * food and brand keeps its pack and preps. A held meal whose foods were changed becomes those
+ * foods. Pure.
+ */
+function keptParts(
+  id: string,
+  partsOf: (id: string) => readonly Part[] | null,
+  typed: Part[],
+): readonly Part[] {
+  const stored = partsOf(id) ?? [];
+  const foods = expandParts(id, partsOf);
+  // the composer rounds what it shows to two decimals
+  const text = (parts: readonly Part[]) =>
+    parts
+      .map((p) => lineKey(p) + "|" + Number(p.quantity).toFixed(2))
+      .sort()
+      .join();
+  if (text(foods) === text(typed)) return stored;
+  const left = [...foods];
+  return typed.map((p) => {
+    const i = left.findIndex((x) => lineKey(x) === lineKey(p));
+    const [had] = i < 0 ? [] : left.splice(i, 1);
+    return had ? { ...p, defaults: { ...had.defaults, ...p.defaults } } : p;
+  });
 }
 
 /**
@@ -266,6 +326,8 @@ export const replaceRecipeVerb = defineVerb({
       (await liveTwin(w.db, w.owner, r.catalog, name, r.parentId)) !== null
     )
       return "taken";
+    const was = (await readRecipeFamily(w.db, w.owner)).partsOf;
+    const parts = checked.estimate ? [] : keptParts(id, was, asParts(checked.lines));
     await w.change(catalogItems, eq(catalogItems.id, id), { name });
     await w.drop(catalogParts, eq(catalogParts.itemId, id));
     await w.drop(
@@ -276,7 +338,7 @@ export const replaceRecipeVerb = defineVerb({
       )!,
     );
     if (checked.estimate) await writeEstimate(w, id, checked.lines[0]!.per100);
-    else await insertParts(w, id, asParts(checked.lines));
+    else await insertParts(w, id, parts);
     return "ok";
   },
 });
@@ -366,6 +428,13 @@ export async function readRecipe(
   return { name: r.name, parts };
 }
 
+/** A food's usual brand and pack, or the named brand's pack (Q-302 (a), `readUsualBrand`). */
+type UsualBrand = (
+  food: string,
+  product?: string,
+) => Promise<{ product: string; format: string | null } | null>;
+type OwnLines = NonNullable<Awaited<ReturnType<typeof ownLines>>>;
+
 /**
  * A meal's own lines and the food and brand a choice's key names (`food` or `food:product`);
  * null when the meal is not a live one of the owner, or the key names a meal (a parent's
@@ -378,7 +447,13 @@ export async function ownLines(
   owner: Owner,
   id: string,
   key: string,
-): Promise<{ mine: Part[]; food: string; product: string | undefined } | null> {
+): Promise<{
+  mine: Part[];
+  /** Its lines as stored, for the write to find them still there (`setRecipePartsVerb`). */
+  was: readonly Part[];
+  food: string;
+  product: string | undefined;
+} | null> {
   const { family, partsOf } = await readRecipeFamily(db, owner);
   const stored = partsOf(id);
   const [food, product] = key.split(":") as [string, string | undefined];
@@ -401,7 +476,7 @@ export async function ownLines(
     (lines, g) => letGo(lines, g.id, partsOf) ?? lines,
     [...stored],
   );
-  return { mine, food, product };
+  return { mine, was: stored, food, product };
 }
 
 /**
@@ -409,7 +484,9 @@ export async function ownLines(
  * place»): `key` is the choice's key (`food` or `food:product`); a quantity sets it (adding the food
  * when it has none), null takes it out. A food that comes from a parent line is not its own: its
  * parent's multiplier or the parent itself changes it (MOD-23). False when the meal is not a live one of the owner, or the change is not
- * one (≤ 0 or over 5 kg, or a food it does not have to take out).
+ * one (≤ 0 or over 5 kg, or a food it does not have to take out). `change`: the amount of a line it
+ * has; a food there on another brand's line since is refused, never a second line.
+ * Lines changed by another hand meanwhile: judged again on the new ones, so neither is lost.
  */
 export async function setRecipeFood(
   db: Db,
@@ -417,28 +494,54 @@ export async function setRecipeFood(
   id: string,
   key: string,
   quantity: number | null,
+  usual?: UsualBrand,
+  change = false,
+): Promise<boolean> {
+  return onItsLines(db, owner, id, key, (own) =>
+    foodSet(db, owner, own, quantity, usual, change),
+  );
+}
+
+/** A change judged on a meal's lines, then written if they are still those; else judged again. */
+async function onItsLines(
+  db: Db,
+  owner: Owner,
+  id: string,
+  key: string,
+  next: (own: OwnLines) => Promise<readonly Part[] | null>,
+): Promise<boolean> {
+  for (let tries = 0; tries < 3; tries++) {
+    const own = await ownLines(db, owner, id, key);
+    const parts = own && (await next(own));
+    if (!parts) return false;
+    if (await setRecipeParts(db, owner, id, parts, own.was)) return true;
+  }
+  return false;
+}
+
+async function foodSet(
+  db: Db,
+  owner: Owner,
+  { mine, food, product }: OwnLines,
+  quantity: number | null,
   /**
    * Where a new ingredient starts (Q-302 (a), `readUsualBrand`): the food's usual brand and
    * pack, or the named brand's pack. None given, or none found: as the key says.
    */
-  usual?: (
-    food: string,
-    product?: string,
-  ) => Promise<{ product: string; format: string | null } | null>,
-): Promise<boolean> {
-  const own = await ownLines(db, owner, id, key);
-  if (!own) return false;
-  const { mine, food, product } = own;
-  if (quantity !== null && !(quantity > 0 && quantity <= 5000)) return false;
+  usual: UsualBrand | undefined,
+  change: boolean,
+): Promise<Part[] | null> {
+  if (quantity !== null && !(quantity > 0 && quantity <= 5000)) return null;
   const shown = await lineAsShown(db, owner, mine, food, product ?? null);
   // the food alone, its only line on a brand (picked again in the add): that line
   const at = shown < 0 && !product ? mine.findIndex((p) => p.partItemId === food) : shown;
   const q = quantity === null ? null : String(+quantity.toFixed(2));
   let next: Part[];
   if (q === null) {
-    if (at < 0) return false;
+    if (at < 0) return null;
     next = mine.filter((_, i) => i !== at);
   } else if (at >= 0) next = mine.map((p, i) => (i === at ? { ...p, quantity: q } : p));
+  else if (change && mine.some((p) => p.partItemId === food)) return null;
   else {
     const to = (await usual?.(food, product)) ?? null;
     const brand = to?.product ?? product;
@@ -455,7 +558,7 @@ export async function setRecipeFood(
       },
     ];
   }
-  return setRecipeParts(db, owner, id, next);
+  return next;
 }
 
 /** One of his live items of this catalog under this parent (a brand of a food, a pack of a brand). */
@@ -497,20 +600,30 @@ export async function setRecipeFoodBrand(
   /** Its pack of that brand too (his Q-53 (a)); null: none named. */
   format: string | null = null,
 ): Promise<boolean> {
-  const own = await ownLines(db, owner, id, key);
-  if (!own || (format !== null && product === null)) return false;
-  const { mine, food, product: from } = own;
+  if (format !== null && product === null) return false;
+  return onItsLines(db, owner, id, key, (own) =>
+    brandSet(db, owner, own, product, format),
+  );
+}
+
+async function brandSet(
+  db: Db,
+  owner: Owner,
+  { mine, food, product: from }: OwnLines,
+  product: string | null,
+  format: string | null,
+): Promise<Part[] | null> {
   const packOf = (p: Part) =>
     (p.defaults["preferredFormat"] as string | undefined) ?? null;
   const at = await lineAsShown(db, owner, mine, food, from ?? null);
-  if (at < 0) return false;
+  if (at < 0) return null;
   // the same brand and pack: nothing to change
-  if ((from ?? null) === product && packOf(mine[at]!) === format) return false;
+  if ((from ?? null) === product && packOf(mine[at]!) === format) return null;
   if (format !== null && !(await liveChild(db, owner, format, product!, "format")))
-    return false;
+    return null;
   // the brand must be one of this food's, live, of his
   if (product !== null && !(await liveChild(db, owner, product, food, "product")))
-    return false;
+    return null;
   const moved = mine[at]!;
   const { preferredProduct: _gone, preferredFormat: _pack, ...rest } = moved.defaults;
   void _gone;
@@ -541,5 +654,5 @@ export async function setRecipeFoodBrand(
                 ]
               : [p],
         );
-  return setRecipeParts(db, owner, id, next);
+  return next;
 }

@@ -39,7 +39,7 @@ import { useWaterHere } from "./water-here";
 
 const W = common.dock;
 
-export type Quick = {
+type Quick = {
   foodId: string;
   name: string;
   /** «1 capsula», «3 g». */
@@ -188,7 +188,17 @@ export function DayDock({
     say(W.steps + " · " + F.num(total, ""), async () => {
       setCount(was);
       setGuessed(guess);
-      if (r.undo) await actions.revert(r.undo);
+      let done = false;
+      try {
+        done = !r.undo || (await actions.revert(r.undo));
+      } finally {
+        // not put back: the day still has this reading
+        if (!done) {
+          setCount(total);
+          setGuessed(false);
+        }
+      }
+      return done;
     });
     return null;
   };

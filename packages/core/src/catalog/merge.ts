@@ -6,7 +6,8 @@
  * continues on the kept one. The kept one takes the values it lacked and the
  * other's name as an alias; the other is archived with `mergedInto`, never
  * deleted. A recipe's own parts stay with it (they are its composition, not a
- * reference). One verb through the door (PAT-24): one transaction, owned by the owner.
+ * reference); one that goes into a meal holding it leaves its foods there. One verb through the
+ * door (PAT-24): one transaction, owned by the owner.
  */
 import { and, eq, isNull, sql } from "drizzle-orm";
 import * as z from "zod";
@@ -23,8 +24,11 @@ import {
 } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { time } from "../entries/inputs";
+import { ESTIMATE_FIELDS } from "../food/meal";
+import { ESTIMATE_MARK, readRecipeFamily, rewriteParts } from "../food/recipes";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
+import { letGo, type Part } from "./family";
 
 /** The names an item answers to besides its own, one per line. */
 export const ALIASES = "aliases";
@@ -77,7 +81,7 @@ export const mergeItemsVerb = defineVerb({
   name: "mergeItems",
   input: z.object({ keepId: z.string(), goneId: z.string(), at: time }),
   write: (w, { keepId, goneId, at }): Promise<MergeResult> =>
-    keepId === goneId ? Promise.resolve(null) : mergeIn(w, keepId, goneId, at),
+    keepId === goneId ? Promise.resolve(null) : mergeIn(w, keepId, goneId, at, foodsStay),
 });
 
 export async function mergeItems(
@@ -92,12 +96,16 @@ export async function mergeItems(
 
 type Item = { id: string; name: string };
 
-/** «Unisci» through the verb's Writer (`makeBrandOf` ends with it); `at` stamps the one gone. */
+/**
+ * «Unisci» through the verb's Writer (`makeBrandOf` ends with it); `at` stamps the one gone.
+ * `held`: what is done where a meal holds the one gone (`foodsStay`); two foods hold nothing.
+ */
 export async function mergeIn(
   w: Writer,
   keepId: string,
   goneId: string,
   at: Date,
+  held?: typeof foodsStay,
 ): Promise<MergeResult> {
   const both = await w.db
     .select()
@@ -113,7 +121,7 @@ export async function mergeIn(
   const keep = both.find((i) => i.id === keepId);
   const gone = both.find((i) => i.id === goneId);
   if (!keep || !gone || keep.catalog !== gone.catalog) return null;
-  return fold(w, keep, gone, at);
+  return fold(w, keep, gone, at, held);
 }
 
 /**
@@ -127,12 +135,44 @@ function staying(kept: Child, other: Child): [Child, Child] {
 }
 type Child = Item & { archived: boolean; merged: boolean };
 
+/**
+ * A meal that goes into one that holds it, straight or through another meal: moved like the rest,
+ * its line would make the kept meal a part of itself, and its foods would be in none (MOD-23). So
+ * each meal on that way lets it go: its foods × the line's amount stay as the meal's own.
+ */
+async function foodsStay(w: Writer, keepId: string, goneId: string): Promise<void> {
+  const { family, partsOf } = await readRecipeFamily(w.db, w.owner);
+  if (!family.has(keepId) || !family.has(goneId)) return;
+  const seen = new Set<string>();
+  const walk = (id: string) => {
+    if (seen.has(id) || id === goneId) return;
+    seen.add(id);
+    for (const p of partsOf(id) ?? []) if (family.has(p.partItemId)) walk(p.partItemId);
+  };
+  walk(keepId);
+  for (const id of seen) {
+    // a meal may hold it on more than one line
+    let mine: readonly Part[] = partsOf(id) ?? [];
+    let held = false;
+    for (
+      let next = letGo(mine, goneId, partsOf);
+      next;
+      next = letGo(mine, goneId, partsOf)
+    ) {
+      mine = next;
+      held = true;
+    }
+    if (held) await rewriteParts(w, id, mine);
+  }
+}
+
 /** `gone` into `keep`, two items of one owner and catalog, live or archived. */
 async function fold(
   w: Writer,
   keep: Item,
   gone: Item,
   at: Date,
+  held?: typeof foodsStay,
 ): Promise<NonNullable<MergeResult>> {
   const db = w.db;
   const owner = w.owner;
@@ -171,7 +211,7 @@ async function fold(
     );
     if (!twin) continue;
     const [stays, goes] = staying(twin, g);
-    await fold(w, stays, goes, at);
+    await fold(w, stays, goes, at, held);
     // Fully merged: out of the live names, so the parent's move below finds no clash.
     await w.change(catalogItems, eq(catalogItems.id, goes.id), { deletedAt: at });
   }
@@ -200,6 +240,7 @@ async function fold(
   const steps = await w.change(cycleStepItems, eq(cycleStepItems.itemId, goneId), {
     itemId: keepId,
   });
+  await held?.(w, keepId, goneId);
   // Other items using it (a recipe's ingredient, a reference value, a variant, «Parti da»).
   await w.change(catalogParts, eq(catalogParts.partItemId, goneId), {
     partItemId: keepId,
@@ -221,10 +262,20 @@ async function fold(
       ),
     );
   const has = new Set(values.filter((v) => v.itemId === keepId).map((v) => v.field));
+  const [composed] = values.some((v) => v.itemId === goneId && v.field === ESTIMATE_MARK)
+    ? await db
+        .select({ id: catalogParts.itemId })
+        .from(catalogParts)
+        .where(and(ownedBy(catalogParts, owner), eq(catalogParts.itemId, keepId)))
+        .limit(1)
+    : [];
+  const estimated = new Set<string>([ESTIMATE_MARK, ...ESTIMATE_FIELDS]);
   const take = values.filter(
     (v) =>
       v.itemId === goneId &&
       !has.has(v.field) &&
+      // a meal of foods never becomes the estimate folded into it
+      !(composed && estimated.has(v.field)) &&
       v.field !== ALIASES &&
       v.field !== MERGED_INTO,
   );

@@ -28,7 +28,7 @@
     "set… functions in core": 29,
     "server actions": 111,
     "comment lines of history": 1108,
-    "css rules styling a piece by its place": 842
+    "css rules styling a piece by its place": 831
   },
   "size": {
     "lines app": 17412,
@@ -37,7 +37,7 @@
     "lines i18n": 2077,
     "lines kit": 22501,
     "comment bytes": 970932,
-    "lines css": 15176,
+    "lines css": 14551,
     "lines in all": 123970
   }
 }

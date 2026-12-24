@@ -10,15 +10,15 @@
 import type { Reading } from "./readings";
 
 /** The whole a measure is drawn against, chosen by the page (MOD-56). */
-export type Frame = "own" | "day" | "session" | "period";
+type Frame = "own" | "day" | "session" | "period";
 /** How much is shown: 0 a glance, 1 open (references, parts with their names), 2 everything. */
 export type Level = 0 | 1 | 2;
 export type ViewRequest = { frame: Frame; level: Level };
 
-export type ZoneLevel = "danger" | "bad" | "fair" | "good";
-export type Zone = { from: number; level: ZoneLevel };
+type ZoneLevel = "danger" | "bad" | "fair" | "good";
+type Zone = { from: number; level: ZoneLevel };
 
-export type Part = {
+type Part = {
   name: string;
   short?: string;
   v: number;
@@ -58,7 +58,7 @@ export type MeasureInput = {
   coverage?: { have: number; need: number; missing: string[] };
 };
 
-export type ViewNode = {
+type ViewNode = {
   name: string;
   short?: string;
   v: number;
@@ -71,7 +71,7 @@ export type ViewNode = {
   children?: { adds: boolean; nodes: ViewNode[] };
 };
 
-export type View =
+type View =
   /** A bar on the frame's scale; its parts under it from level 1 (MeasureTree). */
   | { piece: "tree"; level: Level; node: ViewNode; depth: number }
   /** The same measure over a period, a column a day (MeasureDays). */
@@ -110,7 +110,7 @@ export type View =
 
 const INK = "var(--ink)";
 /** A score's ruler: «in parte» from 40, «raggiunto» from 70 (PAT-52). */
-export const SCORE_ZONES: Zone[] = [
+const SCORE_ZONES: Zone[] = [
   { from: 0, level: "bad" },
   { from: 40, level: "fair" },
   { from: 70, level: "good" },

@@ -45,6 +45,7 @@ export const objects = {
     held: "È ancora in un pasto o in un ciclo: toglilo da lì",
     name_taken: "Esiste già con questo nome",
     not_found: "Non c'è più",
+    lost: "Non è stato salvato. Riprova.",
     other: "Non riuscito",
   },
   /** The same, with the meal that holds it. */

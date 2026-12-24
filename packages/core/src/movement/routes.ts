@@ -22,9 +22,9 @@ import type { Change } from "../verbs/writer";
 import { isMapsUrl } from "./maps";
 
 export const MODES = ["walk", "run", "bike", "bus", "train", "car", "mixed"] as const;
-export type Mode = (typeof MODES)[number];
+type Mode = (typeof MODES)[number];
 
-export type Route = {
+type Route = {
   id: string;
   name: string;
   mode: Mode;
@@ -38,7 +38,7 @@ export type Route = {
   life: Life;
 };
 
-export type RouteInput = {
+type RouteInput = {
   name: string;
   mode: string;
   distanceKm: string;

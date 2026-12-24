@@ -77,7 +77,7 @@ e2e/              Playwright: photos of /kit against committed images (PAT-94), 
                   layout and conformity checks of every kit piece (PRD-31)
 eslint/           fitness rules (PAT-90) + lint-baseline.json at the root
 scripts/          check.py, map.mjs (docs/spec/map.md), hooks/ (Claude Code guards),
-                  backup.sh, restore-drill.sh, vercel-ignore.sh, cpd.mjs, load-export.ts
+                  backup.sh, store-dump.sh, restore-drill.sh, vercel-ignore.sh, cpd.mjs, load-export.ts
                   (a local account), replay/ (every page on his export, equal before and after), ui-check.mjs
 docs/             spec/ (the truth: product, model, patterns, visual, domains/, orca/,
                   changes/ with BACKLOG.md), decisions/ (ADRs), runbooks/, archive/
@@ -116,8 +116,8 @@ Schema: `packages/core/src/db/schema/*` → `npm run db:generate` → read the S
 migration gate finds that run → merge. Never `drizzle-kit push` on a shared database.
 
 Backups: `backup.yml` daily → `scripts/backup.sh` (pg_dump -Fc, verified, encrypted with
-age) of branch `prod` (GitHub environment `prod`) → artifact `db-backup-prod-…` (`db-backup-v2-…` before 14 Dec), 30 days; a missing
-secret fails the run. Restore: `scripts/restore-drill.sh` into an empty database only.
+age) of branch `prod` (GitHub environment `prod`) → `scripts/store-dump.sh`: private storage, 60 days (pre-migration: kept); a missing
+secret or a dump not stored fails the run. Restore: `scripts/restore-drill.sh` into an empty database only.
 Export/import: Profilo → Esporta (DT-40); `scripts/load-export.ts` for a whole file.
 
 ## Delivery

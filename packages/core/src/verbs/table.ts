@@ -150,7 +150,7 @@ export const ON: Readonly<Record<string, On>> = {
 };
 
 /** One way to do an action: a door verb; `act` with its verb and the catalog type it runs on. */
-export type Doing = {
+type Doing = {
   verb: string;
   act?: CatalogVerb;
   on?: string;
@@ -159,7 +159,7 @@ export type Doing = {
 };
 
 /** A row of the table: a registry type (or a keyless ORCA object) × an action. */
-export type Row = { type: string; action: Action; does: readonly Doing[] };
+type Row = { type: string; action: Action; does: readonly Doing[] };
 
 /** `act`'s verbs as actions (PAT-16…22, MOD-20); «undo» is every verb's `revert` (Q-544 (a)). */
 const ACT_ACTION: Partial<Record<CatalogVerb, Action>> = {

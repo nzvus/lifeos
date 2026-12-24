@@ -5,13 +5,12 @@
  * This engine reads them on the anchors given — the day's own (its night, its session), else his
  * usual: the caller decides. Pure. The science: `LIFEOS/review/2026-12-13/hours/reports/`.
  */
-export type Strength =
-  "guideline" | "meta-analysis" | "position" | "convention" | "stima";
+type Strength = "guideline" | "meta-analysis" | "position" | "convention" | "stima";
 
 /** The points of a day a rule hangs on; `lastDose` is the day's last harmless coffee for this dose. */
-export type Anchor = "wake" | "bed" | "sessionStart" | "sessionEnd" | "lastDose";
+type Anchor = "wake" | "bed" | "sessionStart" | "sessionEnd" | "lastDose";
 
-export type AdvisedEnd = {
+type AdvisedEnd = {
   at: Anchor;
   min: number;
   /** Less the entry's own length (a session ends before the margin, not starts). */
@@ -36,7 +35,7 @@ export type DayAnchors = {
   lastDose: Date | null;
 };
 
-export type AdvisedSpan = {
+type AdvisedSpan = {
   from: Date;
   to: Date;
   rule: string;

@@ -23,7 +23,7 @@ export type NewFormRender = (
  * A type's create form. `from`: the verbs it can start from an object (PAT-16 «Parti da»:
  * `?da=<id>`; «Variante» gone, R-333); the generic page offers only those.
  */
-export type NewForm = {
+type NewForm = {
   render: NewFormRender;
   from?: readonly "startFrom"[];
 };

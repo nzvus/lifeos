@@ -7,7 +7,7 @@
 import { useMemo } from "react";
 import { DayCard, useHeld, type DayCardData, type Held } from "@lifeos/kit";
 
-export type CardFields = Omit<DayCardData, "weather">;
+type CardFields = Omit<DayCardData, "weather">;
 export type CardField = {
   [K in keyof CardFields]: readonly [K, CardFields[K]];
 }[keyof CardFields];

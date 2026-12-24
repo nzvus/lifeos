@@ -30,7 +30,7 @@ import { unseen } from "../band/shown";
 import { subcategoryOf, type Family, type Kind, type KindRegistry } from "../kinds";
 import type { DayRows, EntryRow, MoneyRow, SetRow } from "./read";
 
-export type Value = string | boolean;
+type Value = string | boolean;
 
 export type DayLine = {
   id: string;

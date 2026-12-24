@@ -51,7 +51,7 @@ export const MOMENT_WORDS: Record<
   },
 };
 
-export type ModelWords = {
+type ModelWords = {
   name: string;
   fam: string;
   sub: string;
@@ -230,7 +230,7 @@ export const MODEL_WORDS: Record<string, ModelWords> = {
 };
 
 /** Each criterion's icon (the kit's registry), in its sector and its row (VIS-113). */
-export const CRITERION_ICONS: Record<string, string> = {
+const CRITERION_ICONS: Record<string, string> = {
   density: "nmicro",
   limits: "alert-triangle",
   value: "wallet",

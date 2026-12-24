@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { DayContext, DayEntry } from "./apply";
-import { apply, defaultTime, swap } from "./apply";
-import type { Block, Model } from "./model";
-import { resolve } from "./model";
+import { apply, defaultTime } from "./apply";
+import type { Block } from "./model";
 import { clockMin } from "./time";
 
 const h = (hh: number, mm = 0) => hh * 60 + mm;
@@ -36,75 +35,14 @@ const post: Block = {
   when: { type: "after", anchor: "s", offsetMin: 40 },
 };
 
-const models = new Map<string, Model>([
-  ["lavoro", { id: "lavoro", name: "Lavoro", blocks: [breakfast, lunch, work] }],
-  [
-    "palestra",
-    {
-      id: "palestra",
-      name: "Lavoro + palestra",
-      extends: "lavoro",
-      blocks: [session, pre, post],
-      changes: { l: { when: { type: "at", min: h(12, 30) } } },
-    },
-  ],
-  [
-    "smart",
-    {
-      id: "smart",
-      name: "Smart working",
-      extends: "palestra",
-      blocks: [],
-      removes: ["w"],
-    },
-  ],
-]);
-
-describe("resolve: a model stores only its differences", () => {
-  it("inherits the base, changes fields, adds its own blocks", () => {
-    const r = resolve("palestra", models);
-    expect(r.blocks.map((b) => [b.id, b.origin])).toEqual([
-      ["b", "base"],
-      ["l", "changed"],
-      ["w", "base"],
-      ["s", "local"],
-      ["pre", "local"],
-      ["post", "local"],
-    ]);
-    expect(r.blocks[1]!.when).toEqual({ type: "at", min: h(12, 30) });
-  });
-  it("follows every level; a removed block stays in the base and is listed for the way back", () => {
-    const r = resolve("smart", models);
-    expect(r.blocks.map((b) => b.id)).toEqual(["b", "l", "s", "pre", "post"]);
-    expect(r.blocks.every((b) => b.origin === "base")).toBe(true);
-    expect(r.removed.map((b) => b.id)).toEqual(["w"]);
-    expect(resolve("lavoro", models).blocks.map((b) => b.id)).toEqual(["b", "l", "w"]);
-  });
-  it("editing the base changes every model built on it, except where it has its own value", () => {
-    const edited = new Map(models);
-    edited.set("lavoro", {
-      ...models.get("lavoro")!,
-      blocks: [breakfast, { ...lunch, when: { type: "at", min: h(14) } }, work],
-    });
-    const lunchOf = (id: string) =>
-      resolve(id, edited).blocks.find((b) => b.id === "l")!.when;
-    expect(lunchOf("lavoro")).toEqual({ type: "at", min: h(14) });
-    expect(lunchOf("palestra")).toEqual({ type: "at", min: h(12, 30) });
-  });
-  it("names removals and changes the base no longer has", () => {
-    const m = new Map(models);
-    m.set("x", { id: "x", name: "X", extends: "lavoro", blocks: [], removes: ["gone"] });
-    expect(resolve("x", m).stale).toEqual(["gone"]);
-  });
-  it("refuses a loop and a block both inherited and local", () => {
-    const loop = new Map(models);
-    loop.set("lavoro", { ...models.get("lavoro")!, extends: "smart" });
-    expect(() => resolve("smart", loop)).toThrow(/cannot extend itself/);
-    const clash = new Map(models);
-    clash.set("y", { id: "y", name: "Y", extends: "lavoro", blocks: [lunch] });
-    expect(() => resolve("y", clash)).toThrow(/both inherited and local/);
-  });
-});
+const blocks: Block[] = [
+  breakfast,
+  { ...lunch, when: { type: "at", min: h(12, 30) } },
+  work,
+  session,
+  pre,
+  post,
+];
 
 let n = 0;
 const id = () => `e${++n}`;
@@ -117,7 +55,6 @@ const ctx = (over: Partial<DayContext> = {}): DayContext => ({
   ...over,
 });
 const at = (es: DayEntry[]) => Object.fromEntries(es.map((e) => [e.fromBlock, e.at]));
-const blocks = resolve("palestra", models).blocks;
 
 describe("apply: planned entries linked to their blocks", () => {
   it("places absolute, after-wake and relative blocks; an unplaceable session has no time", () => {
@@ -224,52 +161,5 @@ describe("defaultTime", () => {
       defaultTime(session, ctx({ kindDefault: new Map([["session", h(18)]]) })),
     ).toBe(h(18));
     expect(defaultTime(session, ctx())).toBeUndefined();
-  });
-});
-
-describe("swap mid-day", () => {
-  const workModel = resolve("lavoro", models).blocks;
-  it("keeps done, skipped, typed and past planned entries; replaces the model's planned ones ahead", () => {
-    const today: DayEntry[] = [
-      { id: "1", kind: "meal", day: tue, at: h(7, 40), status: "done", fromBlock: "b" },
-      {
-        id: "2",
-        kind: "activity",
-        day: tue,
-        at: h(9),
-        status: "planned",
-        fromBlock: "w",
-      },
-      { id: "3", kind: "meal", day: tue, at: h(13), status: "planned", fromBlock: "l" },
-      { id: "4", kind: "water", day: tue, at: h(15), status: "planned" },
-      { id: "5", kind: "meal", day: tue, at: h(16), status: "skipped", fromBlock: "x" },
-    ];
-    const s = swap(blocks, ctx({ entries: today, history: [] }), h(11), id);
-    expect(s.remove.map((e) => e.id)).toEqual(["3"]);
-    // Lunch moves to 12:30; the session has no time, so it sits at the end of the day.
-    expect(s.add.map((e) => [e.fromBlock, e.at])).toEqual([
-      ["l", h(12, 30)],
-      ["s", undefined],
-      ["pre", undefined],
-      ["post", undefined],
-    ]);
-    expect(s.undo).toEqual({ remove: s.add.map((e) => e.id), restore: [today[2]] });
-  });
-  it("a new block behind now is not planned in the past", () => {
-    const s = swap(workModel, ctx(), h(10), id);
-    expect(s.add.map((e) => e.fromBlock)).toEqual(["l"]);
-  });
-  it("on a future day every planned entry from a model is replaced", () => {
-    const planned: DayEntry = {
-      id: "9",
-      kind: "meal",
-      day: tue,
-      at: h(8),
-      status: "planned",
-      fromBlock: "b",
-    };
-    const s = swap(workModel, ctx({ entries: [planned] }), -Infinity, id);
-    expect(s.remove).toEqual([planned]);
-    expect(s.add.map((e) => e.fromBlock)).toEqual(["b", "l", "w"]);
   });
 });

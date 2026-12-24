@@ -19,7 +19,7 @@ export const HOURLY = [
 ] as const;
 export const AIR = ["pm2_5", "pm10", "european_aqi"] as const;
 
-export type Place = { latitude: number; longitude: number; timeZone: string };
+type Place = { latitude: number; longitude: number; timeZone: string };
 
 /** What every request asks: the place, `what`, the days (times come back local to `timeZone`). */
 const asked = (p: Place, what: Record<string, string>, from: IsoDate, to: IsoDate) =>
@@ -40,7 +40,7 @@ export const airUrl = (p: Place, from: IsoDate, to: IsoDate): string =>
   `https://air-quality-api.open-meteo.com/v1/air-quality?${asked(p, { hourly: AIR.join(",") }, from, to)}`;
 
 /** One imported hour: local date and hour, the values that came, and where from. */
-export type WeatherHour = {
+type WeatherHour = {
   day: IsoDate;
   hour: number;
   values: Record<string, number>;
@@ -94,7 +94,7 @@ export function mergeHours(
   );
 }
 
-export type DayWeather = {
+type DayWeather = {
   day: IsoDate;
   /** The day's highest apparent temperature, °C (E10's heat margin). */
   maxApparent: number | null;

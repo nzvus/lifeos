@@ -10,8 +10,7 @@
 import type { IsoDate } from "../engines/time";
 
 /** What it is, for the words and the glyph: the catalog's type, or a kind logged by itself. */
-export type ThingType =
-  "food" | "intake" | "recipe" | "routine" | "exercise" | "route" | "kind";
+type ThingType = "food" | "intake" | "recipe" | "routine" | "exercise" | "route" | "kind";
 
 /** What can be a line of a meal: a food, or one taken at a dose (his §261; S5). Declared
  *  once, as `EATEN_KINDS` (MOD-02), never compared where it is used. */
@@ -27,10 +26,7 @@ export const canBeHeld = (t: Pick<Thing, "type">) =>
 
 /** What a tap starts as a session rather than logs (Q-296 (a)): a routine, an exercise; one
  *  filter chip, «Allenamenti». Declared once, never compared where it is used (MOD-02). */
-export const TRAIN_TYPES = [
-  "routine",
-  "exercise",
-] as const satisfies readonly ThingType[];
+const TRAIN_TYPES = ["routine", "exercise"] as const satisfies readonly ThingType[];
 export const isTraining = (t: Pick<Thing, "type">) =>
   (TRAIN_TYPES as readonly ThingType[]).includes(t.type);
 
@@ -98,7 +94,7 @@ export function buildThings(input: {
 }
 
 /** «At this hour»: ± 90 minutes, across midnight (MOD-51, the replay of 29 Nov). */
-export const NEAR_MIN = 90;
+const NEAR_MIN = 90;
 
 const near = (a: number, b: number) => {
   const d = Math.abs(a - b);

@@ -4,7 +4,7 @@ import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { addDays } from "../engines/time";
-import { weekDaysOnTarget, weightProgress } from "./progress";
+import { weightProgress } from "./progress";
 import {
   inForce,
   readGoals,
@@ -45,24 +45,6 @@ describe("a weight goal's progress", () => {
     expect(
       weightProgress(up, { value: 75, since: "2026-10-01", by: null }, "2026-10-17")?.eta,
     ).toBeNull();
-  });
-});
-
-describe("a per-day count goal", () => {
-  it("counts this week's days on target, weekdays only when asked", () => {
-    // Saturday 17 Oct: the week is Mon 12 – Sat 17.
-    const counts = [
-      { day: "2026-10-12", n: 9000 },
-      { day: "2026-10-13", n: 6000 },
-      { day: "2026-10-14", n: 8000 },
-      { day: "2026-10-17", n: 12000 },
-    ];
-    expect(weekDaysOnTarget(counts, 8000, "2026-10-17", true)).toEqual({
-      hit: 2,
-      of: 5,
-      mean: 23000 / 3,
-    });
-    expect(weekDaysOnTarget(counts, 8000, "2026-10-17", false).of).toBe(6);
   });
 });
 

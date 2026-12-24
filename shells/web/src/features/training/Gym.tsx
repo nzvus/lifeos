@@ -21,6 +21,7 @@ import {
   type Fact,
   Page,
   Section,
+  stored,
 } from "@lifeos/kit";
 import type { SetInput } from "@lifeos/core/training/write";
 import { nextPosition } from "@lifeos/core/engines/training/sides";
@@ -48,11 +49,21 @@ import {
 import { chipVerbs, gymVerbs, headVerbs } from "./gym-keys";
 import { liveChips, restPlan } from "./gym-k";
 import { footSteps, GymAdd, GymCard, GymFoot, GymHead } from "./GymK";
-import { asInput, forecastReps, nextSet, partIndex, partKey, planAim } from "./gym-live";
+import {
+  forecastReps,
+  nextSet,
+  partIndex,
+  partKey,
+  planAim,
+  typedInput,
+  untyped,
+  type Typed,
+} from "./gym-live";
 import { afterSet, recallSet, rememberSet, restAfterLast, workDone } from "./gym-parts";
 import { askedSteps, footCounts, usePairSteps, useSets, type AskStep } from "./gym-tiles";
 import { loadKeys, timed } from "./present";
 import { signal, useAwake, useNow, usePausaPush, useSide } from "./use-gym";
+import { useOwn } from "./use-own";
 import { usePoi } from "./use-poi";
 import { flownSet, shownCube, useRir, whoseRir } from "./use-rir";
 import type { DoneSet, GymActions, GymExercise, Phase, Sides } from "./gym-types";
@@ -61,13 +72,12 @@ const W = training.gym;
 
 export type { DoneSet, GymActions, GymExercise, Phase } from "./gym-types";
 type Ref = { entryId: string; position: number };
-type Typed = { key: string; reps?: number; kg?: number; dur?: number };
 
 export function Gym({
   session,
   exercises: read,
   catalog,
-  actions,
+  actions: sent,
   onOpen,
 }: {
   session: {
@@ -103,6 +113,14 @@ export function Gym({
   onOpen?: (entryId: string | null) => void;
 }) {
   const live = !session.done;
+  const [error, setError] = useState<string | null>(null);
+  // the word of a change not stored goes at the next one sent
+  const actions = Object.fromEntries(
+    Object.entries(sent).map(([k, act]) => [
+      k,
+      (...a: unknown[]) => (setError(null), (act as (...a: unknown[]) => unknown)(...a)),
+    ]),
+  ) as unknown as GymActions;
   const [exercises, setSets] = useSets(read, actions.sets);
   const open = (e: GymExercise) =>
     !e.skipped && workDone(e) < Math.max(1, e.proposed.length);
@@ -119,7 +137,6 @@ export function Gym({
   >([]);
   // RIR as he steps it (W-129 (3)): on the set just done, saved or still on its way
   const { change, changeRir, withRir, land, carried } = useRir(actions);
-  const [error, setError] = useState<string | null>(null);
   const { say, toast } = useToast();
   // «Finisci» opens the summary; the session ends only from there.
   const [ending, setEnding] = useState(false);
@@ -135,19 +152,22 @@ export function Gym({
   const [finding, setFinding] = useState<"add" | "swap" | null>(null);
   // An exercise's chip held (Q-364 (a)): its verbs in the row's place.
   const [held, setHeld] = useState(false);
-  // The pausa's length as he stepped it, by exercise (Q-123 (a)): shown at once, saved on it.
-  const [restBy, setRestBy] = useState<Record<string, number>>({});
-  const restOf = (e: GymExercise) => restBy[e.entryId] ?? e.restS;
-  // The setup's length as he stepped it, by exercise (TR-62): shown at once, saved on it.
-  const [setupBy, setSetupBy] = useState<Record<string, number>>({});
-  const setupOf = (e: GymExercise) => setupBy[e.entryId] ?? e.setupS;
   const setStart = useRef<number | null>(null);
+  // the pausa's and the setup's length as stepped, by exercise
+  const { restOf, setupOf, putRest, putSetup } = useOwn({
+    sessionId: session.id,
+    phase,
+    setPhase,
+    setStart,
+    actions,
+    failed: setError,
+  });
   const firstFrom = useRef<number | null>(null);
   // one side at a time (TR-13): when the first side ended — the set is saved as two rows
   const firstEnd = useRef<number | null>(null);
   // what sx reached, kept at the first tap: from then on the keys set dx's (TR-13)
   const firstCount = useRef<number | null>(null);
-  const poi = usePoi({ actions, catalog, say });
+  const poi = usePoi({ actions, catalog, say, no: setError });
 
   const x = exercises[Math.min(at, exercises.length - 1)];
   useLayoutEffect(() => onOpen?.(x?.entryId ?? null), [onOpen, x?.entryId]);
@@ -350,10 +370,12 @@ export function Gym({
       const err = await sent;
       if (err) return back(err);
       say(W.saved(warm) + " · " + e.name, async () => {
-        if (await actions.untick(e.entryId, position)) {
+        const off = await actions.untick(e.entryId, position);
+        if (off) {
           setJust(null);
           setPhase({ kind: "idle" });
         }
+        return off;
       });
     } catch {
       back(W.notSaved);
@@ -386,21 +408,18 @@ export function Gym({
 
   // − / +: the next set's numbers stay on the phone until it is done; a saved one's go to
   // the server at each tap, its times kept (ACT-13) — both numbers sent, so a tap never
-  // overwrites the one before it.
+  // overwrites the one before it. Not stored: the page's own number again, and why.
   const put = (k: "reps" | "dur" | "kg", v: number) => {
     const t: Typed = { ...mine, [k]: Math.round(v * 100) / 100 };
     setTyped(t);
     if (!fixed) return;
-    const s = (n: number | undefined) => (n === undefined ? undefined : String(n));
-    const sent = { reps: s(t.reps), loadKg: s(t.kg), durationS: s(t.dur) };
-    void change(
-      fixed.e,
-      fixed.d,
-      asInput(
-        fixed.d,
-        Object.fromEntries(Object.entries(sent).filter(([, n]) => n !== undefined)),
-      ),
-    ).then((err: string | null) => err && setError(err));
+    void stored(
+      () => change(fixed.e, fixed.d, typedInput(fixed.d, t)),
+      (why) => {
+        setTyped(untyped(key, k, t[k]));
+        setError(why);
+      },
+    );
   };
   const steps =
     live && x && (past || next)
@@ -431,34 +450,11 @@ export function Gym({
   // the last time beside each number: that working set of his last time (§20)
   const li = past ? (past.d.warmup ? -1 : nth(past) - 1) : lastIndex(next);
   // a done pair lit: its reps as two tiles, sx · dx (TR-13)
-  const failed = () => setError(W.notSaved);
   const shownSteps = withLast(
-    usePairSteps({ steps, fixed, save: actions.side, failed }),
+    usePairSteps({ steps, fixed, save: actions.side, failed: setError }),
     li >= 0 ? (past?.e ?? x)?.lastSets[li] : undefined,
     perDb,
   );
-  // the pausa's length, after the key: none while a set runs or a past one is lit
-  const putRest = (seconds: number) => {
-    if (!x) return;
-    const was = restOf(x);
-    setRestBy({ ...restBy, [x.entryId]: seconds });
-    // the pausa that runs follows, when it is this exercise's own
-    if (phase.kind === "rest" && phase.seconds === was) setPhase({ ...phase, seconds });
-    if (x.exerciseId)
-      void actions.rest(x.exerciseId, seconds).then((ok) => ok || setError(W.notSaved));
-  };
-  // the setup's length while it runs (TR-62): − / + kept for the exercise
-  const putSetup = (seconds: number) => {
-    if (!x) return;
-    setSetupBy({ ...setupBy, [x.entryId]: seconds });
-    if (phase.kind === "setup") {
-      setStart.current = phase.from + seconds * 1000;
-      rememberSet(session.id, { entryId: x.entryId, from: phase.from + seconds * 1000 });
-      setPhase({ ...phase, seconds });
-    }
-    if (x.exerciseId)
-      void actions.setup(x.exerciseId, seconds).then((ok) => ok || setError(W.notSaved));
-  };
   const nowPart = session.cube.parts[at];
   // after a reload: the last set that ended, as the rest is rebuilt from it
   const lastEnded = lastEndedOf(exercises);
@@ -484,8 +480,7 @@ export function Gym({
     readiness: session.readiness,
     change: changeRir,
     failed: setError,
-    ready: (v) =>
-      void actions.readiness(session.id, v).then((ok) => ok || setError(W.notSaved)),
+    ready: (v) => void stored(() => actions.readiness(session.id, v), setError),
   });
 
   // The key that is the clock: its word is what a tap does (TR-07).
@@ -495,14 +490,17 @@ export function Gym({
     poi.setSwapping(null);
     setFinding(finding === "add" ? null : "add");
   };
+  /** The session finished, reopened, deleted: the server opens its page; not done, said, and the
+   * key is there again. */
+  const leave = async (go: () => Promise<void>) => {
+    setBusy(true);
+    if (!(await stored(go, say))) setBusy(false);
+  };
   const main = !live
     ? {
         label: W.resume,
         busy,
-        onClick: async () => {
-          setBusy(true);
-          await actions.reopen(session.id);
-        },
+        onClick: () => leave(() => actions.reopen(session.id)),
       }
     : fixed
       ? {
@@ -609,10 +607,7 @@ export function Gym({
       verb={W.remove}
       busy={busy}
       onCancel={() => setRemoving(false)}
-      onConfirm={async () => {
-        setBusy(true);
-        await actions.remove(session.id);
-      }}
+      onConfirm={() => leave(() => actions.remove(session.id))}
     />
   );
 
@@ -627,7 +622,7 @@ export function Gym({
           ramp: ramp.length,
           warmDone,
           warmable,
-          sets: (n) => setSets(x.entryId, n, () => setError(W.notSaved)),
+          sets: (n) => setSets(x.entryId, n, setError),
           warm: (n) => setWarmN({ ...warmN, [x.entryId]: n }),
         })
       : [];
@@ -638,10 +633,10 @@ export function Gym({
       shownSteps,
       x && !fixed
         ? [
-            restTile(restOf(x), putRest),
+            restTile(restOf(x), (s) => putRest(x, s)),
             // the setup's length, changed in every state (TR-62; W-129 (1): it was there only
             // while a set ran)
-            setupTile(setupOf(x), putSetup),
+            setupTile(setupOf(x), (s) => putSetup(x, s)),
           ]
         : [],
       [...asked, ...counts],
@@ -714,7 +709,7 @@ export function Gym({
               onPick={async (id) => {
                 setFinding(null);
                 if (await poi.swapTo(id)) return;
-                if (await actions.add(session.id, id)) goTo(exercises.length);
+                if (await poi.add(session.id, id)) goTo(exercises.length);
               }}
             />
           )}
@@ -756,14 +751,11 @@ export function Gym({
             exercises={exercises}
             toAdd={session.toAdd}
             routine={session.routine}
-            onSaveRoutine={() => actions.saveRoutine(session.id)}
+            onSaveRoutine={() => stored(() => actions.saveRoutine(session.id), say)}
             minutes={minutes}
             busy={busy}
             onBack={() => setEnding(false)}
-            onFinish={async () => {
-              setBusy(true);
-              await actions.finish(session.id);
-            }}
+            onFinish={() => leave(() => actions.finish(session.id))}
           />
         )}
         {confirm}

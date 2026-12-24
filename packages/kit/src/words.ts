@@ -18,11 +18,12 @@ export const WORDS = {
   limits: "limiti",
   /** A picked cell's name (his §184). */
   energy: "Energia",
-  microAll: "Vitamine e minerali",
   ofKcal: (pct: number) => `${pct} % kcal`,
   /** The day card's legend (Q-480 (a); W-142 «un po' più una legenda»). */
   legend: { done: "fatto", planned: "previsto", need: "fabbisogno", limit: "limite" },
   undo: "Annulla",
+  /** An «Annulla» refused: what it puts back changed since. */
+  undone: "Non riuscito",
   cancel: "Annulla",
   close: "Chiudi",
   more: "Altro",
@@ -42,11 +43,8 @@ export const WORDS = {
   less: "Meno",
   mean: "media",
   score: "Voto",
-  scoreMissing: "Non contano",
-  scoreFull: "Pieni",
   fine: "A posto",
   scoreHow: "Come valutiamo ›",
-  weighs: (pct: number) => `pesa ${pct} %`,
   plus: "Di più",
   status: { planned: "previsto", done: "fatto", skipped: "saltato" },
   /** A yes / no day with nothing logged or planned (Done). */

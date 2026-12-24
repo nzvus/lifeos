@@ -36,7 +36,7 @@ export type Cycle = {
   onSkip: "lose" | "shift";
 };
 
-export type CycleDay = {
+type CycleDay = {
   day: IsoDate;
   /** The step due; a rest when it has no keys. */
   step: Step;

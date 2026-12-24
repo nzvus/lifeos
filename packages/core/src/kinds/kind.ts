@@ -58,7 +58,7 @@ export const QUESTIONS = [
 export type Question = (typeof QUESTIONS)[number];
 
 /** A tracker's class when it does not say one: from its family (MOD-57). */
-export const FAMILY_CLASS: Record<Family, KindClass> = {
+const FAMILY_CLASS: Record<Family, KindClass> = {
   food: "intake",
   drink: "intake",
   train: "activity",
@@ -80,7 +80,7 @@ export const DOMAINS = [
   "home",
 ] as const;
 
-export const FIELD_TYPES = [
+const FIELD_TYPES = [
   "number",
   "integer",
   "duration",

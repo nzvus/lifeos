@@ -344,7 +344,7 @@ export function usePrepsRows() {
 }
 
 /** A band in words, as the micro columns show it beside a factor («0,25–0,75», «7 cibi»). */
-export function bandWords(b: { lo: number; hi: number; n?: number }): string {
+function bandWords(b: { lo: number; hi: number; n?: number }): string {
   const f = food.meal.ingredients.stati.factor;
   const bare = (k: number) => f.times(k).slice(1);
   return f.band(bare(b.lo), bare(b.hi), "", b.n);

@@ -17,9 +17,9 @@ import { round2 } from "../stats";
 export type Sex = "male" | "female";
 
 /** EFSA 2010 adequate intake of total water, litres a day. */
-export const EFSA_TOTAL_L: Record<Sex, number> = { male: 2.5, female: 2.0 };
+const EFSA_TOTAL_L: Record<Sex, number> = { male: 2.5, female: 2.0 };
 /** The usual share of total water that comes from food, when the catalogue does not say. */
-export const FOOD_SHARE = 0.2;
+const FOOD_SHARE = 0.2;
 /** The 2 h before bed when little is drunk (nocturia: AAFP 2025, ICS; consensus). */
 export const BED_TAPER_MIN = 120;
 /** Sweat, litres per hour, at 20 °C apparent, by intensity. */
@@ -45,12 +45,12 @@ export function sweatL(s: Session): number {
   return (Math.min(SWEAT_RANGE.max, Math.max(SWEAT_RANGE.min, rate)) * s.minutes) / 60;
 }
 
-export type Reason =
+type Reason =
   | { type: "base"; litres: number }
   | { type: "training"; litres: number; minutes: number; apparentC: number | null }
   | { type: "heat"; litres: number; maxApparentC: number };
 
-export type Need = {
+type Need = {
   /** What to drink today, litres: total need minus food water. */
   drinks: number;
   total: number;
@@ -102,7 +102,7 @@ export function afterTraining(
   return { low: round2(lost * REPLACE.low), high: round2(lost * REPLACE.high) };
 }
 
-export type Drink = { minute: number; litres: number };
+type Drink = { minute: number; litres: number };
 
 /** Litres due by `now`: the drinks need spread evenly over the waking hours (the «previsto»
  * of the day's water, his §287–§290). */

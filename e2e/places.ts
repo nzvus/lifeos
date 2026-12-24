@@ -106,6 +106,5 @@ export const PAGES: Record<string, string> = {
   "/palestra": "/palestra",
   "/profilo": "/profilo",
   "/profilo/cestino": "/profilo/cestino",
-  "/prova-banda": "/prova-banda",
   "/kit/oggetto": "/kit/oggetto",
 };

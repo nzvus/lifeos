@@ -72,14 +72,6 @@
     "className": 1,
     "k-word": 1
   },
-  "shells/web/src/app/(trial)/layout.tsx": {
-    "className": 1,
-    "k-word": 1
-  },
-  "shells/web/src/app/(trial)/prova-banda/page.tsx": {
-    "className": 1,
-    "k-word": 1
-  },
   "shells/web/src/app/layout.tsx": {
     "colour": 2
   },
@@ -89,10 +81,6 @@
   "shells/web/src/features/account/AuthForm.tsx": {
     "className": 11,
     "k-word": 9
-  },
-  "shells/web/src/features/band-door/BandDoor.tsx": {
-    "className": 5,
-    "k-word": 6
   },
   "shells/web/src/features/day/EntrySheet.tsx": {
     "className": 14,

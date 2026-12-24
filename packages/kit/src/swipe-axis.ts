@@ -1,5 +1,5 @@
 /** Pixels a finger moves before a row knows: a swipe sideways, or a scroll. */
-export const LOCK_PX = 10;
+const LOCK_PX = 10;
 
 /** How far a slide goes before letting go counts (px): one for a line, a strip, the page (W-258). */
 export const DRAG = 72;

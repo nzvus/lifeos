@@ -33,7 +33,7 @@
  */
 import { ZINC_BY_PHYTATE, type MicroTarget } from "./micros";
 
-export type Level = "danger" | "bad" | "fair" | "good";
+type Level = "danger" | "bad" | "fair" | "good";
 export type Zone = { from: number; level: Level };
 export type Range = { unit: string; zones: Zone[]; source: string };
 

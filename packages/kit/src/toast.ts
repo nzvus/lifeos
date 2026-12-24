@@ -6,8 +6,8 @@
 export const TOAST_MS = 5000;
 
 export type ToastData = { n: number; text: string; undoable: boolean };
-export type ToastState = { current: ToastData | null };
-export type ToastEvent =
+type ToastState = { current: ToastData | null };
+type ToastEvent =
   | { type: "show"; n: number; text: string; undoable: boolean }
   | { type: "expire"; n: number }
   | { type: "undo"; n: number };

@@ -65,12 +65,12 @@ export function hoursOnFeet(
  * Steps by cadence band (Tudor-Locke 2018), net of one MET, by body mass:
  * incidental bouts under 100 steps/min at 2.0–2.5 MET; walks of 100 or more at 3.0–3.8.
  */
-export const INCIDENTAL_MET: Range = { low: 2.0, high: 2.5 };
-export const WALK_MET: Range = { low: 3.0, high: 3.8 };
+const INCIDENTAL_MET: Range = { low: 2.0, high: 2.5 };
+const WALK_MET: Range = { low: 3.0, high: 3.8 };
 /** Cadences used to turn steps into minutes when only counts are known (assumed mid-band). */
 const INCIDENTAL_CADENCE = 70;
 const WALK_CADENCE = 110;
-export const BRISK_CADENCE = 100;
+const BRISK_CADENCE = 100;
 
 export type Steps =
   /** The phone's minute counts: each minute's steps. */

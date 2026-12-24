@@ -188,7 +188,10 @@ export async function saveProduct(
     if (made === "taken")
       return again({ name: "Questo ingrediente ha già questa marca." });
   }
-  if (size) await addBrandFormat(db, owner, foodId, unit, checked.name, size, barcode);
+  const pack = size
+    ? await addBrandFormat(db, owner, foodId, unit, checked.name, size, barcode)
+    : null;
+  if (pack === "taken") return again({ packageSize: foodWords.brands.packTaken });
   revalidatePath("/", "layout");
   redirect("/cibo/cibo/" + foodId);
 }
@@ -197,7 +200,8 @@ export async function saveProduct(
  * The format a scan or a package brings (ADR-0060): under the food's product of
  * that brand (made when missing; «marca non indicata» with no brand), named by
  * its size («500 g»), with the barcode. A code with no size (Open Food Facts gives none) makes no
- * pack: it stays on the brand made here (W-201). Nothing when there is neither.
+ * pack: it stays on the brand made here (W-201). Nothing when there is neither. "taken": that
+ * pack is there with another barcode, and keeps it.
  */
 async function addBrandFormat(
   db: Awaited<ReturnType<typeof getDb>>,
@@ -207,24 +211,20 @@ async function addBrandFormat(
   brand: string,
   size: string | null,
   barcode: string | null,
-): Promise<void> {
-  if (!brand && !size && !barcode) return;
+): Promise<"taken" | null> {
+  if (!brand && !size && !barcode) return null;
   const name = brand || "marca non indicata";
   const pack = packName(size, unit);
   let product = await productByBrand(db, owner, foodId, name);
   if (!product) {
     const code = pack ? null : barcode;
     const made = await createProduct(db, owner, foodId, name, {}, undefined, code);
-    if (typeof made !== "object") return;
+    if (typeof made !== "object") return null;
     product = made.id;
   }
-  if (!pack) return;
-  await createFormat(db, owner, product, {
-    name: pack,
-    unit,
-    size,
-    barcode,
-  });
+  if (!pack) return null;
+  const f = { name: pack, unit, size, barcode };
+  return (await createFormat(db, owner, product, f)) === "taken" ? "taken" : null;
 }
 
 /**
@@ -397,7 +397,8 @@ const readBy = (code: string, values: Readonly<Record<string, string>>): ValueSo
  * «Aggiungi come marca» (his §226): the product Open Food Facts gives for `code` becomes a brand
  * of this food — its label's values, its pack and the code on it (ADR-0060); a field in `keep`
  * stays the food's (Q-464 (P1): a tile tapped in the preview keeps his value). "size": the brand
- * is there already and the code came with no size, so with no pack to go on (W-201).
+ * is there already and the code came with no size, so with no pack to go on (W-201); "taken": its
+ * pack has another code.
  */
 async function brandFromCode(
   db: Awaited<ReturnType<typeof getDb>>,
@@ -420,7 +421,7 @@ async function brandFromCode(
   if (made === "gone") return made;
   if (made === "taken" && !sized) return "size" as const;
   // a brand of that name already there: the code goes on it, its values stay as they are
-  await addBrandFormat(
+  const pack = await addBrandFormat(
     db,
     owner,
     foodId,
@@ -429,7 +430,7 @@ async function brandFromCode(
     prefill.packageSize || null,
     barcode,
   );
-  return { brand, made };
+  return pack ?? { brand, made };
 }
 
 /**
@@ -453,6 +454,7 @@ export async function offerFromCode(
     const r = await brandFromCode(tx, owner, foodId, off.prefill, code, keep);
     if (r === "gone") return { say: W.gone };
     if (r === "size") return { say: W.packBad };
+    if (r === "taken") return { say: W.packTaken };
     const lib = await readLibrary(
       tx,
       owner,
@@ -489,6 +491,7 @@ export async function addBrandFromCode(
   const r = await brandFromCode(db, owner, foodId, off.prefill, code, keep);
   if (r === "gone") return { ok: false, say: W.gone };
   if (r === "size") return { ok: false, say: W.packBad };
+  if (r === "taken") return { ok: false, say: W.packTaken };
   revalidatePath("/", "layout");
   return { ok: true, say: r.made === "taken" ? W.code.onBrand(r.brand) : W.code.added };
 }

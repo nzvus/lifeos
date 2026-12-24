@@ -12,7 +12,7 @@ import { UUID } from "../shapes";
 /** More than this is a list, not a dock. */
 export const DOCK_MAX = 8;
 /** The «assunzioni» in the row while he pinned fewer: the guesses fill it up to here. */
-export const DOCK_ROW = 4;
+const DOCK_ROW = 4;
 
 /** The two things of the dock that are no «assunzione»: the day's steps, the water. */
 export const DOCK_STEPS = "steps";

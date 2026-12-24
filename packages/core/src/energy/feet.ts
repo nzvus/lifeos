@@ -7,20 +7,20 @@
  */
 import { addDays, type IsoDate } from "../engines/time";
 
-export const LEVEL_HOURS: Readonly<Record<string, number>> = {
+const LEVEL_HOURS: Readonly<Record<string, number>> = {
   sitting: 2,
   mixed: 5,
   on_feet: 8,
 };
-export const FEET_DEFAULT_H = 3;
-export const FEET_MAX_H = 16;
+const FEET_DEFAULT_H = 3;
+const FEET_MAX_H = 16;
 const LOOKBACK_DAYS = 14;
 
 export type FeetDay = { day: IsoDate; onFeetH?: number | null; level?: string | null };
 export type Feet = { hours: number; source: "said" | "level" | "median" | "default" };
 
 /** What a day says about itself, if anything. */
-export function saidHours(d: FeetDay | undefined): Feet | null {
+function saidHours(d: FeetDay | undefined): Feet | null {
   if (d?.onFeetH != null && Number.isFinite(d.onFeetH))
     return { hours: Math.min(FEET_MAX_H, Math.max(0, d.onFeetH)), source: "said" };
   const h = d?.level ? LEVEL_HOURS[d.level] : undefined;
