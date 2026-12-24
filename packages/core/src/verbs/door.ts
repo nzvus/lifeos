@@ -117,8 +117,10 @@ export async function call<I, R>(
   verb: Verb<I, R>,
   input: unknown,
   into?: Change[],
+  /** The id of the row it makes, when the caller has one (ADR-0070). */
+  id?: string,
 ) {
-  const r = await run(db, owner, verb, input);
+  const r = await run(db, owner, verb, input, id === undefined ? {} : { id });
   if (!r.ok) throw new Error(`${verb.name}: ${r.refused} ${r.detail}`);
   into?.push(...r.changes);
   return r.value;

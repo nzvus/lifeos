@@ -32,6 +32,6 @@ describe("a planned row's ring tapped", () => {
   it("a blocco of a kind is logged in place, no move (W-42)", () => {
     const { went, picked } = tap({ block: { id: "b1", kind: "water" }, href: "/x" });
     expect(went).toEqual([]);
-    expect(picked).toEqual([["kind:water", DAY, 480, "b1"]]);
+    expect(picked).toEqual([["kind:water", DAY, 480, "b1", { id: expect.any(String) }]]);
   });
 });

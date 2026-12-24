@@ -15,15 +15,19 @@ import { recipeName } from "@lifeos/core/food/recipes";
 import type { IntakeFormState } from "@/features/food/IntakeForm";
 import { addWater, logIntake } from "../../oggi/[[...day]]/actions";
 
-export async function logIntakeAndBack(day: string, foodId: string): Promise<void> {
-  const made = await logIntake(day, foodId);
-  redirect(made ? loggedHref("/oggi/" + day, made) : "/oggi/" + day);
+export async function logIntakeAndBack(
+  day: string,
+  drawnToday: boolean,
+  foodId: string,
+): Promise<void> {
+  const made = await logIntake(day, foodId, { drawnToday });
+  redirect(made ? loggedHref("/oggi/" + (made.day ?? day), made) : "/oggi/" + day);
 }
 
 /** Water from the same door: the water kind (E10), 250 ml. */
-export async function waterAndBack(day: string): Promise<void> {
-  await addWater(day, 250);
-  redirect("/oggi/" + day);
+export async function waterAndBack(day: string, drawnToday: boolean): Promise<void> {
+  const made = await addWater(day, 250, { drawnToday });
+  redirect("/oggi/" + (made?.day ?? day));
 }
 
 const NUM = /^\d{1,5}(\.\d{1,3})?$/;
