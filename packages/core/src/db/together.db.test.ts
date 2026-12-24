@@ -233,7 +233,7 @@ describe("a woken server takes the last answers together", () => {
             userId: who,
             metric: "abcd"[rnd(4)]!,
             target: "reach",
-            value: rnd(9),
+            value: String(rnd(9)),
             sinceDay: D,
           });
       }
