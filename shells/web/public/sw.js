@@ -83,7 +83,8 @@ self.addEventListener("notificationclick", (e) => {
  * every file of it is here does Oggi open on it; one file missing, and the old one stays. The
  * build before stays one more look, for a page still open on it: then it goes.
  */
-if (new URL(self.location.href).searchParams.has("oggi")) {
+// read as a text: the push above must work whatever stands here
+if (/[?&]oggi(?:[=&]|$)/.test(self.location?.href ?? "")) {
   const SHELL = "/locale";
   const KEPT = "oggi-";
   /** Which build is whole and in use: a cache's name, in a cache of its own. */
