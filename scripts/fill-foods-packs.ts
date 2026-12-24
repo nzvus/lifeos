@@ -9,7 +9,7 @@ import { and, eq } from "drizzle-orm";
 import type { Db } from "../packages/core/src/db/db";
 import { catalogValues, priceObservations } from "../packages/core/src/db/schema";
 import { isValidGtin } from "../packages/core/src/food/barcode";
-import { createFormat, setPackPrice } from "../packages/core/src/food/edit";
+import { createFormat, packMade, setPackPrice } from "../packages/core/src/food/edit";
 import type { Owner } from "../packages/core/src/identity/owner";
 import { ownedBy } from "../packages/core/src/identity/owner";
 import { act } from "../packages/core/src/verbs";
@@ -185,8 +185,7 @@ export async function packSteps(
           size: String(p.size),
           barcode: p.barcode ?? null,
         });
-        if (made === null || made === "taken")
-          throw new Error(`${p.cibo} ${name}: ${made}`);
+        if (!packMade(made)) throw new Error(`${p.cibo} ${name}: ${made}`);
       },
     });
   }

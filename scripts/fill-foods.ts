@@ -35,6 +35,7 @@ import {
   createProduct,
   joinPack,
   labelCopy,
+  packMade,
   productByBrand,
   setEstimate,
   setPackPrice,
@@ -67,15 +68,13 @@ type Data = Packs & {
    * this size, the sizeless one deleted.
    */
   joinPacks?: { cibo: string; marca: string; into: number; why: string }[];
-  /** A sizeless pack's size, as he read it on the pack (Q-99 (a)); its name follows («500 g»). */
+  /** A sizeless pack's size, as he read it on the pack (Q-99 (a)); its name follows («500 g», W-201). */
   packSizes?: {
     cibo: string;
     marca: string;
     pack: string;
     size: number;
     why: string;
-    /** A name kept in place of the size («fino» beside «grosso», both 1 kg). */
-    name?: string;
   }[];
   /** A pack put by mistake under the wrong food, deleted with its price (W-36). */
   dropPacks?: { cibo: string; marca: string; size: number; why: string }[];
@@ -432,7 +431,7 @@ for (const z of data.packSizes ?? []) {
     continue;
   }
   const unit = String(has.get(pack.id)?.get("unit") ?? "g");
-  const name = z.name ?? F.num(z.size, unit);
+  const name = F.num(z.size, unit);
   // the prices below find it by its new size or name
   if (!has.has(pack.id)) has.set(pack.id, new Map());
   has.get(pack.id)!.set("size", String(z.size));
@@ -441,8 +440,8 @@ for (const z of data.packSizes ?? []) {
   steps.push({
     what: `SIZE ${z.cibo} › ${z.marca} › «${was}» → «${name}» (${z.size} ${unit})  [${z.why}]`,
     run: async (tx) => {
-      if (!(await setPackSize(tx, owner, pack.id, String(z.size), name)))
-        throw new Error(`${z.cibo} › ${z.pack}: gone`);
+      if ((await setPackSize(tx, owner, pack.id, String(z.size), name)) !== true)
+        throw new Error(`${z.cibo} › ${z.pack}: gone, or «${name}» is no weight`);
     },
   });
 }
@@ -744,8 +743,7 @@ for (const p of data.prices ?? []) {
           size: String(p.size),
           barcode: p.barcode ?? null,
         });
-        if (made === null || made === "taken")
-          throw new Error(`${p.cibo} ${name}: ${made}`);
+        if (!packMade(made)) throw new Error(`${p.cibo} ${name}: ${made}`);
         packId = made;
       }
       const r = await setPackPrice(tx, owner, packId, p.cents, p.day);

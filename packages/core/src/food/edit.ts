@@ -19,6 +19,7 @@ import { call, defineVerb } from "../verbs/door";
 import { SNAPSHOT_FIELDS } from "./choices";
 import { KIND_FIELDS } from "./kinds";
 import { MICRO_FIELDS } from "./micros";
+import { isPackName } from "./pack-name";
 import { OWN_FACTOR_FIELDS } from "./states";
 
 /** The fields a food or a brand carries as estimates per 100: kinds and micros (his §224). */
@@ -143,7 +144,8 @@ export function createFood(
  * A new product of a food (ADR-0055): its brand as its name, the values its
  * label gives (the others are the food's); "taken" if the food has a live
  * product with that name, "gone" if the food is not a live one of the owner. A value copied
- * from elsewhere names its source in `sources`; the others are typed (W-201).
+ * from elsewhere names its source in `sources`; the others are typed (W-201). `barcode`: a code
+ * that came with no size, so with no pack to hold it (`readFoodByBarcode` finds it here too).
  */
 export const createProductVerb = defineVerb({
   name: "createProduct",
@@ -152,8 +154,9 @@ export const createProductVerb = defineVerb({
     brand: z.string(),
     values: typedValues,
     sources: valueSources.optional(),
+    barcode: z.string().optional(),
   }),
-  write: async (w, { foodId, brand, values, sources }, given) => {
+  write: async (w, { foodId, brand, values, sources, barcode }, given) => {
     const food = await liveItem(w.db, w.owner, foodId, "food");
     if (!food) return "gone" as const;
     if (await liveTwin(w.db, w.owner, "product", brand, foodId)) return "taken" as const;
@@ -166,15 +169,15 @@ export const createProductVerb = defineVerb({
       },
     ]);
     const id = row!.id;
-    await w.add(
-      catalogValues,
-      Object.entries(values).map(([field, num]) => ({
+    await w.add(catalogValues, [
+      ...Object.entries(values).map(([field, num]) => ({
         itemId: id,
         field,
         num,
         ...sources?.[field],
       })),
-    );
+      ...(barcode ? [{ itemId: id, field: "barcode", text: barcode }] : []),
+    ]);
     return { id };
   },
 });
@@ -186,12 +189,14 @@ export function createProduct(
   brand: string,
   values: Partial<Record<FoodField, string>>,
   sources?: ValueSources,
+  barcode?: string | null,
 ): Promise<{ id: string } | "taken" | "gone"> {
   return call(db, owner, createProductVerb, {
     foodId,
     brand,
     values,
     ...(sources ? { sources } : {}),
+    ...(barcode ? { barcode } : {}),
   });
 }
 
@@ -380,12 +385,17 @@ export function setPackPrice(
 
 /**
  * A pack's size changed in place (his §221): its size and its name («750 g») together; false
- * when the format is not a live one of the owner.
+ * when the format is not a live one of the owner, "name" when the name is not a weight (W-201) nor
+ * the one it has.
  */
 export const setPackSizeVerb = defineVerb({
   name: "setPackSize",
   input: z.object({ formatId: z.string(), size: z.string(), name: z.string() }),
-  write: async (w, { formatId, size, name }): Promise<boolean> => {
+  write: async (w, { formatId, size, name }): Promise<boolean | "name"> => {
+    if (!isPackName(name)) {
+      const was = await liveItem(w.db, w.owner, formatId, "format");
+      if (was?.name !== name) return was ? "name" : false;
+    }
     const [f] = await w.change(
       catalogItems,
       and(
@@ -411,7 +421,7 @@ export function setPackSize(
   formatId: string,
   size: string,
   name: string,
-): Promise<boolean> {
+): Promise<boolean | "name"> {
   return call(db, owner, setPackSizeVerb, { formatId, size, name });
 }
 
@@ -482,9 +492,15 @@ export async function readFoodByBarcode(
   return at && isLevelsRoot(at.catalog) ? at.id : null;
 }
 
+type PackRefused = "taken" | "name";
+/** Whether `createFormat` made the pack: else no live brand, a size it has, a name not a weight. */
+export const packMade = (r: string | null | PackRefused): r is string =>
+  r !== null && r !== "taken" && r !== "name";
+
 /**
  * A format of a product (ADR-0055, ADR-0060): its name («500 g»), its size in
- * the food's unit and its barcode; null when the product is not a live one.
+ * the food's unit and its barcode; null when the product is not a live one, "name" when the name
+ * is not a weight (W-201).
  */
 export const createFormatVerb = defineVerb({
   name: "createFormat",
@@ -495,9 +511,10 @@ export const createFormatVerb = defineVerb({
     size: z.string().nullable(),
     barcode: z.string().nullable(),
   }),
-  write: async (w, { productId, ...f }, given): Promise<string | null | "taken"> => {
+  write: async (w, { productId, ...f }, given): Promise<string | null | PackRefused> => {
     const product = await liveItem(w.db, w.owner, productId, "product");
     if (!product) return null;
+    if (!isPackName(f.name)) return "name";
     // one pack per size and brand (his §317: a second «250 g» crashed the save)
     if (await liveTwin(w.db, w.owner, "format", f.name, productId)) return "taken";
     const [row] = await w.add(catalogItems, [
@@ -523,7 +540,7 @@ export function createFormat(
   owner: Owner,
   productId: string,
   f: { name: string; unit: "g" | "ml"; size: string | null; barcode: string | null },
-): Promise<string | null | "taken"> {
+): Promise<string | null | PackRefused> {
   return call(db, owner, createFormatVerb, { productId, ...f });
 }
 

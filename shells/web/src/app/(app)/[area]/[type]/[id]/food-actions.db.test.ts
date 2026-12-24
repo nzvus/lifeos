@@ -1,0 +1,168 @@
+// W-201: the screens that make a confezione name it by its weight, never «confezione» — the real
+// actions on real tables, Open Food Facts answered by the test.
+import { and, eq, isNull } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import type { Db } from "@lifeos/core/db/db";
+import * as s from "@lifeos/core/db/schema";
+import { createTestDb, createTestUser } from "@lifeos/core/db/test-db";
+import { readFoodByBarcode } from "@lifeos/core/food/edit";
+import type { OffPrefill } from "@lifeos/core/food/off";
+import { ownerFromVerifiedSession, type Owner } from "@lifeos/core/identity/owner";
+import { food as W } from "@/i18n/food";
+import {
+  addBrandFromCode,
+  addPack,
+  newFoodFromCode,
+  offerFromCode,
+  saveFood,
+  saveProduct,
+  setPack,
+} from "./food-actions";
+
+const state = vi.hoisted(() => ({}) as { db?: unknown; owner?: unknown; off?: unknown });
+vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
+vi.mock("next/navigation", () => ({
+  redirect: (to: string) => {
+    throw new Error("redirect " + to);
+  },
+}));
+vi.mock("@/app/_server/runtime", () => ({ getDb: async () => state.db }));
+vi.mock("@/app/_server/owner", () => ({ requireOwner: async () => state.owner }));
+vi.mock("@/app/_server/env", () => ({
+  env: () => ({ BETTER_AUTH_SECRET: "a-secret-only-for-this-test-0123456789" }),
+}));
+vi.mock("@/app/_server/openfoodfacts", () => ({
+  fetchOff: async () => ({ status: "found", prefill: state.off }),
+}));
+
+let db: Db;
+let close: () => Promise<void>;
+let a: Owner;
+let soup: string;
+
+const off = (over: Partial<OffPrefill>) => {
+  state.off = {
+    barcode: "",
+    name: "Zuppa",
+    description: "",
+    unit: "g",
+    kcal: "50",
+    protein: "2",
+    carbs: "8",
+    sugars: "3",
+    fat: "1",
+    saturatedFat: "0.2",
+    fibre: "1",
+    salt: "0.7",
+    packageSize: "",
+    nova: "",
+    extras: {},
+    ...over,
+  };
+};
+const form = (of: Record<string, string>) => {
+  const f = new FormData();
+  for (const [k, v] of Object.entries(of)) f.set(k, v);
+  return f;
+};
+const START = { errors: {}, values: {}, n: 0 };
+const named = async (catalog: string, name: string) =>
+  (
+    await db
+      .select({ id: s.catalogItems.id })
+      .from(s.catalogItems)
+      .where(and(eq(s.catalogItems.catalog, catalog), eq(s.catalogItems.name, name)))
+  )[0]?.id;
+/** The names of every live pack, as shown (a plain space). */
+const packs = async () =>
+  (
+    await db
+      .select({ name: s.catalogItems.name })
+      .from(s.catalogItems)
+      .where(and(eq(s.catalogItems.catalog, "format"), isNull(s.catalogItems.deletedAt)))
+  )
+    .map((r) => r.name.replace(/\s/g, " "))
+    .sort();
+
+beforeAll(async () => {
+  const t = await createTestDb();
+  db = state.db = t.db as unknown as Db;
+  close = t.close;
+  a = state.owner = ownerFromVerifiedSession(
+    await createTestUser(t.db, "a@example.test"),
+  );
+  [{ id: soup }] = (await db
+    .insert(s.catalogItems)
+    .values({ userId: a.id, catalog: "food", name: "Zuppa finta" })
+    .returning({ id: s.catalogItems.id })) as [{ id: string }];
+  await db
+    .insert(s.catalogValues)
+    .values({ userId: a.id, itemId: soup, field: "unit", text: "g" });
+});
+afterAll(() => close());
+
+describe("a confezione made on a screen (W-201, FD-03)", () => {
+  it("a code whose size Open Food Facts does not give stays on the new marca", async () => {
+    off({ description: "Finta" });
+    expect(await addBrandFromCode(soup, "40170725")).toMatchObject({ ok: true });
+    expect(await readFoodByBarcode(db, a, "40170725")).toBe(soup);
+    expect(await packs()).toEqual([]);
+    // the marca is there: a second code with no size asks for the size, and writes nothing
+    expect(await addBrandFromCode(soup, "96385074")).toEqual({
+      ok: false,
+      say: W.brands.packBad,
+    });
+    expect(await offerFromCode(soup, "96385074", [])).toEqual({ say: W.brands.packBad });
+    expect(await readFoodByBarcode(db, a, "96385074")).toBeNull();
+  });
+
+  it("with its size, the pack is its weight and holds the code", async () => {
+    off({ description: "Finta", packageSize: "400" });
+    expect(await addBrandFromCode(soup, "96385074")).toMatchObject({ ok: true });
+    expect(await packs()).toEqual(["400 g"]);
+    expect(await readFoodByBarcode(db, a, "96385074")).toBe(soup);
+  });
+
+  it("a new cibo from a code with no size keeps the code too", async () => {
+    off({ name: "Brodo finto" });
+    expect(await newFoodFromCode("20849054")).toEqual({ made: "Brodo finto" });
+    expect(await readFoodByBarcode(db, a, "20849054")).toBe(
+      await named("food", "Brodo finto"),
+    );
+    expect(await packs()).toEqual(["400 g"]);
+  });
+
+  it("the forms ask the size of a code, and write nothing until it is typed", async () => {
+    const bad = { packageSize: W.brands.packBad };
+    const ask = { name: "Tisana", brand: "Finta", barcode: "73513537" };
+    expect((await saveFood(null, START, form(ask))).errors).toEqual(bad);
+    expect(await named("food", "Tisana")).toBeUndefined();
+    const brand = { name: "Altra", barcode: "73513537" };
+    for (const packageSize of ["", "0", "grande"])
+      expect(
+        (await saveProduct(soup, START, form({ ...brand, packageSize }))).errors,
+      ).toEqual(bad);
+    expect(await named("product", "Altra")).toBeUndefined();
+    await expect(
+      saveProduct(soup, START, form({ ...brand, packageSize: "1500", unit: "ml" })),
+    ).rejects.toThrow("redirect");
+    expect(await packs()).toEqual(["1.500 ml", "400 g"]);
+    await expect(
+      saveFood(null, START, form({ ...ask, barcode: "", packageSize: "12,5" })),
+    ).rejects.toThrow("redirect");
+    expect(await packs()).toEqual(["1.500 ml", "12,5 g", "400 g"]);
+  });
+
+  it("a size typed on a held pack, or a new one: every size from 1 g makes a name", async () => {
+    const brand = (await named("product", "Altra"))!;
+    for (const unit of ["g", "ml"] as const)
+      for (const size of [1, 8.6, 98.6, 100, 999, 1000, 12_500, 1_000_000])
+        expect(await addPack(brand, size, unit), `${size} ${unit}`).toBeNull();
+    const pack = (await named("format", "999\u00a0g"))!;
+    expect(await setPack(pack, 998, "g")).toBeNull();
+    // under half a decigram it reads «0 g»: refused in words
+    expect(await setPack(pack, 0.01, "g")).toBe(W.brands.packBad);
+    expect(await addPack(brand, 0.01, "g")).toBe(W.brands.packBad);
+  });
+});
