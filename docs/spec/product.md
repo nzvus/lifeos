@@ -77,6 +77,8 @@ the spec's own prose (English, Q-523 (b), Q-537 (a)); his words quoted «…» s
 | a range with a source | **fascia**: da evitare · pessimo · ok · ottimo (FD-30) | «dove sta il numero» | range, soglia | `band` |
 | a number the app computed | **stima** (pill) | «calcolato da …» | — | `estimate` |
 | a food you buy and combine (the type) | **ingrediente** | «l'ingrediente di un pasto» (his 23 Nov, proposal §241) | cibo (as the type: «Cibo» is only the area) | `ingredient` |
+| a thing he hardly uses, hidden but not archived (MOD-20) | **disusato** | «una cosa che non usi quasi mai» | nascosto, vecchio (his «300 a», 4 Dec) | `disused` |
+| a thing he uses most, first in its list (MOD-20) | **preferito** | «le cose che usi di più, prima» (W-24, Q-313 (a)) | — | `fav` |
 | the areas (a filter, never a page) | **Cibo · Corpo · Mente · Soldi** | — | Libreria | `food` · `body` · `mind` · `money` |
 | the kcal, a macro, the micros: a tile of a thing's box | **misura** | «un numero della cosa» | nutriente (the half's name) (his «yc» 21 Nov, §183, §189) | `measure` |
 | a view that answers one question (VIS-102) | **strumento** | — | feature | `tool` |

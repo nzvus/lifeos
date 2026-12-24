@@ -137,6 +137,15 @@ intake is a saved meal logged with its dose (FD-64; the `intake_item` flag goes)
   ripristina · elimina (only if unused, else archive). Archived = out of pickers, kept in history. [n03, PLAN-33, P1] — Today: 11 archive
   paths, 6 «parti da» mechanisms, restore for 3 types.
   Meals: a meal held by another is a line × a multiplier (ADR-0065, MOD-23).
+  **Disusato and preferito** are never stored (W-63, W-78, Q-300 (a), Q-313 (a)): computed on each read from his log, for
+  every type of the Library (an exercise's use is a done session with a work set of it, a routine's a done session, a
+  route's a trip), so a thing logged again comes back by itself. WHEN a thing was never used and was made 30 days ago
+  or more, or was used at most twice and not in the last 60 days, THEN it is disusato — unless a live saved meal, or a
+  routine that is not itself disusata, holds it (W-65). WHEN it is among the five of its type logged on the most days
+  of the last 28, two at least (level: the one used more ever), THEN it is a preferito. Never both. The five numbers are
+  his, in Impostazioni (`settings.prefs.use`, Q-315 (a)); unset or out of range, each is its default. Shown by PAT-110.
+  — Today: built (`core/catalog/disused.ts`, `core/training/disused.ts`; tests `disused.test.ts`); his own choice per
+  thing, by hand, is not (W-80).
 - **MOD-21** `parentId` means one thing per type, declared in its family rules (levels; no type
   has variants since R-333), never inferred from the parent's catalog. Two families of levels:
   ingredient › brand › format, and saved meal › **ricetta** (OBJ-88; Q-565 (b), W-159), one way of
@@ -297,7 +306,8 @@ step 8 removes it; the model from then on is MOD-68.
   context (a food by the meal's role, an exercise by routine and position), from 3 up; else the
   median of his last 8 in any context, from 3 up; else his last one; else the type's default,
   shown as «stima» (PRD-22). Never the last single value when 3 or more exist. One engine
-  (`core/engines/standard`); every prefill reads it.
+  (`core/engines/standard`); every prefill reads it. A food's standard reads all its lines, whatever their marca: the
+  marca is where a line starts (PAT-111), not another thing with its own habit (Q-302 (a)).
 - **MOD-52** **Consiglio** (advice): a sentence when a metric is outside its band or a goal
   is off pace, with the fix as one tap (add, move, swap). Never more than one per box.
   [n06, PROD-41]
