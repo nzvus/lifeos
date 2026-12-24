@@ -44,105 +44,12 @@ import {
 import { act } from "../packages/core/src/verbs";
 import { ownerByEmailForLocalScript } from "../packages/core/src/identity/local-admin";
 import { ownedBy } from "../packages/core/src/identity/owner";
-import { unitSteps, type Unit } from "./fill-foods-units";
-import { packSteps, type Packs } from "./fill-foods-packs";
+import type { Data } from "./fill-foods-data";
+import { unitSteps } from "./fill-foods-units";
+import { packSteps } from "./fill-foods-packs";
 import { unsourced } from "./fill-sources";
+import { faults, held, sources } from "./food-values";
 import { readScores, scoreLines } from "./fill-scores";
-
-type Value = { num: string; source: string };
-type Data = Packs & {
-  /** A food made when no live food has its name (Q-118): its unit, label values and group. */
-  foods?: {
-    name: string;
-    unit: "g" | "ml";
-    group: string;
-    label: Record<string, string>;
-    source: string;
-  }[];
-  /** An archived food brought back first, so the steps after it see it (W-36). */
-  restore?: { cibo: string; why: string }[];
-  /** A food's label values set to a photo's, his own included, on his word (Q-146 (a)). */
-  label?: { cibo: string; values: Record<string, string>; source: string }[];
-  /**
-   * A pack split in two joined (Q-99 (a)): the sizeless pack's barcode onto its brand's pack of
-   * this size, the sizeless one deleted.
-   */
-  joinPacks?: { cibo: string; marca: string; into: number; why: string }[];
-  /** A sizeless pack's size, as he read it on the pack (Q-99 (a)); its name follows («500 g», W-201). */
-  packSizes?: {
-    cibo: string;
-    marca: string;
-    pack: string;
-    size: number;
-    why: string;
-  }[];
-  /** A pack put by mistake under the wrong food, deleted with its price (W-36). */
-  dropPacks?: { cibo: string; marca: string; size: number; why: string }[];
-  /**
-   * A day's lines of one food moved to another (Q-147 (a)): each taken out and put back on the
-   * same entry with the other food, its snapshot (ADR-0007) the other food's values.
-   */
-  moveLines?: {
-    from: string;
-    to: string;
-    day: string;
-    why: string;
-    /** The other food's price per 100 (`cost.ts` choicePrices), for a line that had one. */
-    cents?: string;
-  }[];
-  /**
-   * A food's unit set to how he measures it (W-38, his 30 Nov: «La teriyaki sauce viene misurata
-   * in grammi»): the food's unit and the unit of every line and meal saved's line of it; the
-   * numbers stay (a total reads quantity × per 100, never the unit word).
-   */
-  units?: Unit[];
-  /** A food archived, never deleted (W-35: «archiviare, se non eliminare»). */
-  archive?: { cibo: string; why: string }[];
-  /** One value per food and field, filled only where his is empty. */
-  fill: { cibo: string; field: string; num: string; source: string }[];
-  /** A brand under a food, made when missing, with its own estimates. */
-  brands: {
-    cibo: string;
-    name: string;
-    estimates: Record<string, Value>;
-    /** Its own label (a photo), when it differs from its food's; else the food's (PAT-17). */
-    label?: Record<string, string>;
-    /** Where that label was read (W-201, W-205): refused without it. */
-    labelSource?: string;
-  }[];
-  /**
-   * A value Claude's own fill wrote, corrected (his §322: a US enriched record's iron and folate
-   * are not an Italian bread's): only while its source is still `was` — a value he typed is
-   * never touched; `num` null takes it out.
-   */
-  correct?: {
-    cibo: string;
-    field: string;
-    num: string | null;
-    was: string;
-    source: string;
-  }[];
-  /** A food's group (the icons' list), set only where it has none or «?» (his §324). */
-  groups?: { cibo: string; group: string; source: string }[];
-  /**
-   * A shop's price of a pack (his §324: «metti i costi medi della lidl»): the brand and the pack
-   * made when missing, the price a «manual» purchase on the day the source shows it (Q-52 (a));
-   * a pack with any price of his is kept.
-   */
-  prices?: {
-    cibo: string;
-    marca: string;
-    size: number;
-    unit: "g" | "ml";
-    cents: number;
-    day: string;
-    source: string;
-    /** The pack's barcode, set when the pack is made here. */
-    barcode?: string;
-    /** The pack by its name, where two packs of the brand share a size («fino», «grosso»). */
-    pack?: string;
-  }[];
-};
 
 const args = process.argv.slice(2);
 const opt = (name: string) => {
@@ -176,6 +83,18 @@ const guessed = unsourced(data);
 if (guessed.length) {
   console.error(
     `${guessed.length} values name no row (W-205):\n  ` + guessed.join("\n  "),
+  );
+  process.exit(1);
+}
+
+// W-201: and each number is what its row gives, each label makes its own sum.
+const wrong = faults(held([{ file, ...data }]), sources()).filter(
+  (f) => f.kind !== "source",
+);
+if (wrong.length) {
+  console.error(
+    `${wrong.length} values do not hold (scripts/food-values.ts):\n  ` +
+      wrong.map((f) => `${f.item} · ${f.field} = ${f.num}: ${f.why}`).join("\n  "),
   );
   process.exit(1);
 }
@@ -308,10 +227,23 @@ for (const r of data.restore ?? []) {
   });
 }
 
+/** A live food, or its live marca when one is named, and what to call it. */
+const holderOf = (r: { cibo: string; marca?: string }) => {
+  const c = knownFoods.get(r.cibo.toLowerCase());
+  const at = r.marca ? `${r.cibo} › ${r.marca}` : r.cibo;
+  const b = items.find(
+    (i) =>
+      i.catalog === "product" &&
+      i.parentId === c?.id &&
+      norm(i.name) === norm(r.marca ?? ""),
+  );
+  return { at, c: r.marca ? b : c, type: r.marca ? "product" : "food" } as const;
+};
+
 for (const l of data.label ?? []) {
-  const c = knownFoods.get(l.cibo.toLowerCase());
+  const { c, at, type } = holderOf(l);
   if (!c) {
-    missing.add(l.cibo);
+    missing.add(at);
     continue;
   }
   const mine = new Map(has.get(c.id) ?? []);
@@ -319,7 +251,7 @@ for (const l of data.label ?? []) {
     ([k, v]) => Number(mine.get(k) ?? NaN) !== Number(v),
   );
   if (diff.length === 0) {
-    kept.push(`${l.cibo}: label as the photo already`);
+    kept.push(`${at}: label as the photo already`);
     continue;
   }
   // the moved lines below take these values (their snapshot)
@@ -330,17 +262,17 @@ for (const l of data.label ?? []) {
   }
   steps.push({
     what:
-      `LABEL ${l.cibo}: ` +
+      `LABEL ${at}: ` +
       diff
         .map(([k, v]) => `${k} ${mine.get(k) == null ? "–" : Number(mine.get(k))} → ${v}`)
         .join(", ") +
       `  [${l.source}]`,
     run: async (tx) => {
-      const r = await act(tx, owner, "edit", "food", c.id, {
+      const r = await act(tx, owner, "edit", type, c.id, {
         values: Object.fromEntries(diff.map(([k, v]) => [k, Number(v)])),
         sources: Object.fromEntries(diff.map(([k]) => [k, as(l.source)])),
       });
-      if (!r.ok) throw new Error(`${l.cibo} label: ${r.refused}`);
+      if (!r.ok) throw new Error(`${at} label: ${r.refused}`);
     },
   });
 }
@@ -579,16 +511,16 @@ for (const f of data.fill) {
 }
 
 for (const k of data.correct ?? []) {
-  const c = knownFoods.get(k.cibo.toLowerCase());
+  const { c, at, type } = holderOf(k);
   if (!c) {
-    missing.add(k.cibo);
+    missing.add(at);
     continue;
   }
   const now = has.get(c.id)?.get(k.field);
   const from = sourceOf.get(`${c.id}:${k.field}`)?.source;
   if (from !== k.was) {
     kept.push(
-      `${k.cibo} · ${k.field} = ${now ?? "–"} (${
+      `${at} · ${k.field} = ${now ?? "–"} (${
         from === k.source || (now === undefined && k.num === null)
           ? "corrected"
           : "not Claude's fill"
@@ -597,10 +529,18 @@ for (const k of data.correct ?? []) {
     continue;
   }
   steps.push({
-    what: `${k.cibo} · ${k.field}: ${now} → ${k.num ?? "none"}  [${k.source}]`,
+    what: `${at} · ${k.field}: ${now} → ${k.num ?? "none"}  [${k.source}]`,
     run: async (tx) => {
+      if (k.num !== null && (SNAPSHOT_FIELDS as readonly string[]).includes(k.field)) {
+        const e = await act(tx, owner, "edit", type, c.id, {
+          values: { [k.field]: Number(k.num) },
+          sources: { [k.field]: as(k.source) },
+        });
+        if (!e.ok) throw new Error(`${at} ${k.field}: ${e.refused}`);
+        return;
+      }
       const r = await setEstimate(tx, owner, c.id, k.field, k.num, as(k.source));
-      if (r === "gone" || r === "field") throw new Error(`${k.cibo} ${k.field}: ${r}`);
+      if (r === "gone" || r === "field") throw new Error(`${at} ${k.field}: ${r}`);
     },
   });
 }
