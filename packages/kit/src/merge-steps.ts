@@ -4,6 +4,7 @@
  * page, obsolete, PRD-55): first which one, then what moves and the confirm. One state, two looks.
  */
 import { useState } from "react";
+import { WORDS } from "./words";
 
 export type MergeSteps<T> = {
   /** What moves when `other` goes into the one kept, one sentence each. */
@@ -45,7 +46,7 @@ export function useMergeSteps<T>({
   const confirm = async () => {
     if (other === null) return;
     setBusy(true);
-    const refused = await onConfirm(other);
+    const refused = await onConfirm(other).catch(() => WORDS.form.failed);
     setBusy(false);
     if (refused) setError(refused);
     else close();

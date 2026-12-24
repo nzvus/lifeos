@@ -5,7 +5,18 @@
  * `write.ts` (V-05, TR-07, Q-417 (a)) and writes through the Writer; the times it stamps are in
  * its input, so a command replays the same rows (ADR-0070).
  */
-import { and, count, eq, inArray, isNotNull, isNull, not, sql } from "drizzle-orm";
+import {
+  and,
+  count,
+  eq,
+  gt,
+  inArray,
+  isNotNull,
+  isNull,
+  lte,
+  not,
+  sql,
+} from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import { catalogItems, entries, entryValues, trainingSets } from "../db/schema";
@@ -46,6 +57,46 @@ async function addChild(
   return x!.id;
 }
 
+/** Two taps this close on the same routine are one: no session is trained in between. */
+const ONE_TAP_MS = 15_000;
+
+/** The session the first of two taps began, of the same exercises; the second waits for it here. */
+async function justBegun(
+  w: Writer,
+  p: { day: string; routineId: string | null; exerciseIds: string[] },
+  at: Date,
+) {
+  await w.db.execute(sql`select pg_advisory_xact_lock(hashtext(${w.owner.id}))`);
+  const had = await w.db
+    .select({ id: entries.id })
+    .from(entries)
+    .where(
+      and(
+        ownedBy(entries, w.owner),
+        eq(entries.kind, "session"),
+        eq(entries.day, p.day),
+        eq(entries.status, "planned"),
+        isNull(entries.deletedAt),
+        p.routineId ? eq(entries.itemId, p.routineId) : isNull(entries.itemId),
+        gt(entries.startAt, new Date(at.getTime() - ONE_TAP_MS)),
+        lte(entries.startAt, new Date(at.getTime() + ONE_TAP_MS)),
+        // begun by a tap, not planned for this minute
+        gt(entries.createdAt, new Date(at.getTime() - ONE_TAP_MS)),
+      ),
+    );
+  for (const { id } of had) {
+    const parts = await w.db
+      .select({ itemId: entries.itemId })
+      .from(entries)
+      .where(and(ownedBy(entries, w.owner), eq(entries.parentId, id)));
+    const [mine, theirs] = [p.exerciseIds, parts.map((x) => x.itemId)].map((x) =>
+      [...x].sort().join(),
+    );
+    if (mine === theirs) return id;
+  }
+  return null;
+}
+
 /** Starts a session on `day` at `startAt` with these exercises in order; its id. One
  *  planned on a day to come may have no time (`startAt` null; Q-440 (a), MOD-15). */
 export const startSessionVerb = defineVerb({
@@ -55,8 +106,12 @@ export const startSessionVerb = defineVerb({
     startAt: time.nullable(),
     routineId: z.string().nullable(),
     exerciseIds: z.array(z.string()),
+    /** Begun by a tap at this moment: one tap tried again begins none (`ONE_TAP_MS`). */
+    tappedAt: time.optional(),
   }),
   write: async (w, p) => {
+    const same = p.tappedAt && (await justBegun(w, p, p.tappedAt));
+    if (same) return same;
     const [s] = await w.add(entries, [
       {
         kind: "session",
@@ -81,6 +136,7 @@ export function startSession(
     startAt: Date | null;
     routineId: string | null;
     exerciseIds: readonly string[];
+    tappedAt?: Date;
   },
   /** The rows it wrote are added here (`call`'s `into`). */
   into?: Change[],

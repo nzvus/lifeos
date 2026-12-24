@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { Field } from "./Field";
 import { formFields, type FormFieldSpec, type FormValue } from "./form";
 import { inPlaceCommit } from "./inplace";
+import { WORDS } from "./words";
 
 export function InPlace({
   spec,
@@ -46,7 +47,7 @@ export function InPlace({
     if (c.kind === "error") return setError(c.error);
     if (c.kind === "same") return close();
     setBusy(true);
-    const refused = await onSave(c.value);
+    const refused = await onSave(c.value).catch(() => WORDS.form.failed);
     setBusy(false);
     if (refused) setError(refused);
     else close();

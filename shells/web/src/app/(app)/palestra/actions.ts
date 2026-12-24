@@ -69,6 +69,7 @@ export async function startGym(routineId: string): Promise<void> {
   const id = await startSession(db, owner, {
     day: today,
     startAt: now,
+    tappedAt: now,
     routineId: routine?.id ?? null,
     exerciseIds: routine?.exercises.map((e) => e.exerciseId) ?? [],
   });
@@ -94,6 +95,7 @@ export async function startThing(key: string): Promise<string | null> {
   const session = await startSession(db, owner, {
     day: today,
     startAt: now,
+    tappedAt: now,
     routineId: routine?.id ?? null,
     exerciseIds: routine ? routine.exercises.map((e) => e.exerciseId) : [id],
   });

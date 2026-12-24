@@ -3,11 +3,12 @@
  * Gym's RIR as he steps it (TR-32; W-129 (3)): shown at once, and a set still being saved
  * takes its changes once it has landed — never the set before it. Split from Gym.tsx.
  */
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import type { SetInput } from "@lifeos/core/training/write";
 import type { CubeData } from "@lifeos/kit";
 import { liveCube, withShown, type Shown } from "./gym-control";
 import { training } from "@/i18n/training";
+import { useShown } from "./use-shown";
 import { workDone } from "./gym-parts";
 import type { DoneSet, GymActions, GymExercise } from "./gym-types";
 
@@ -33,7 +34,7 @@ export function carriedRir(
 }
 
 export function useRir(actions: Pick<GymActions, "change">) {
-  const [rirBy, setRirBy] = useState<Record<string, number | null>>({});
+  const [rirBy, put] = useShown<number | null>();
   const landing = useRef(new Map<string, Promise<unknown>>());
   /** A set's numbers changed (ACT-13): one still being saved, once it is there. */
   const change = async (e: GymExercise, d: DoneSet, input: SetInput) => {
@@ -53,10 +54,15 @@ export function useRir(actions: Pick<GymActions, "change">) {
       ),
     changeRir: async (e: GymExercise, d: DoneSet, input: SetInput) => {
       const k = keyOf(e.entryId, d.position);
-      setRirBy((b) => ({ ...b, [k]: input.rir === "" ? null : Number(input.rir) }));
-      const err = await change(e, d, input);
-      if (err) setRirBy(({ [k]: _gone, ...b }) => b);
-      return err;
+      let no: string | null = null;
+      const rir = input.rir === "" ? null : Number(input.rir);
+      await put(
+        k,
+        rir,
+        () => change(e, d, input),
+        (why) => (no = why),
+      );
+      return no;
     },
     /** A set with the RIR he stepped on it, before the page reads it back. */
     withRir: <R extends RepSet | null>(r: R): R => {

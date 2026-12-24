@@ -13,7 +13,8 @@ import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
 import { call, type Verb } from "../verbs/door";
 import { seeded, undoLoop, type Seeded } from "../verbs/property";
-import { moveEntry, setEntryTime, setEntryTimeVerb } from "./times";
+import { setEntryStatus, swapPlannedStart } from "./status";
+import { moveEntry, setEntryEnd, setEntryTime, setEntryTimeVerb } from "./times";
 
 let db: Db;
 let close: () => Promise<void>;
@@ -133,6 +134,63 @@ describe("the hour typed on the rail is the one it shows (VIS-60)", () => {
       new Date("2026-06-11T21:30Z"),
       new Date("2026-06-12T05:10Z"),
     ]);
+  });
+
+  it("a night typed waking first, then bed, is the night before (time-2)", async () => {
+    const id = await add("sleep", "2026-06-11T02:00Z", "2026-06-11T09:00Z"); // 04:00–11:00
+    await type(id, "03:30");
+    // the waking typed is this morning's, with the length it had till the bed is typed
+    expect(await span(id)).toEqual([
+      "2026-06-10T18:30:00.000Z",
+      "2026-06-11T01:30:00.000Z",
+      DAY,
+    ]);
+    await setEntryEnd(db, a, id, "start", m("23:00"), ROME);
+    expect(await span(id)).toEqual([
+      "2026-06-10T21:00:00.000Z",
+      "2026-06-11T01:30:00.000Z",
+      DAY,
+    ]);
+    // the bed typed after the waking: the same, the other way
+    const nap = await add("nap", "2026-06-11T12:00Z", "2026-06-11T12:40Z"); // 14:00–14:40
+    await setEntryEnd(db, a, nap, "start", m("15:00"), ROME);
+    expect((await span(nap)).slice(0, 2)).toEqual([
+      "2026-06-11T13:00:00.000Z",
+      "2026-06-11T13:40:00.000Z",
+    ]);
+  });
+
+  it("filed under another start of the day, it moves by minutes, not a day (time-3)", async () => {
+    // 02:00 of the 12th, filed on the 11th while the day began at 04:00
+    const id = await add("water", "2026-06-12T00:00Z", null);
+    const midnight = { ...ROME, boundaryMin: 0 };
+    await setEntryTime(db, a, id, m("02:10"), midnight, new Date("2026-06-12T10:00Z"));
+    expect(await span(id)).toEqual(["2026-06-12T00:10:00.000Z", null, DAY]);
+  });
+
+  it("back to «previsto» is the planned hour, whatever was swapped or moved (undo-1)", async () => {
+    const plan = "2026-06-11T18:00:00.000Z"; // 20:00
+    const tick = new Date("2026-06-11T18:40Z");
+    const on = (id: string, at = tick) =>
+      setEntryStatus(db, a, id, "done", { at, today: DAY });
+    const off = (id: string) => setEntryStatus(db, a, id, "planned");
+    const start = async (id: string) => (await span(id))[0];
+    const id = await add("water", plan, null, { status: "planned" });
+    for (const swaps of [0, 1, 2, 3]) {
+      await on(id);
+      for (let i = 0; i < swaps; i++) await swapPlannedStart(db, a, id);
+      expect([swaps, await start(id)]).toEqual([
+        swaps,
+        swaps % 2 ? plan : tick.toISOString(),
+      ]);
+      await off(id);
+      expect([swaps, await start(id)]).toEqual([swaps, plan]);
+    }
+    // ticked, moved to 21:00 (planned again), ticked again: «tieni le 21:00» is 21:00
+    await on(id);
+    await setEntryTime(db, a, id, m("21:00"), ROME, new Date("2026-06-11T18:35Z"));
+    await on(id, new Date("2026-06-11T19:05Z"));
+    expect(await swapPlannedStart(db, a, id)).toBe("2026-06-11T19:00:00.000Z");
   });
 
   it("the band's night: its waking corrected wins, its bed keeps the band's seconds (BD-44)", async () => {

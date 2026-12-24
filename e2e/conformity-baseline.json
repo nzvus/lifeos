@@ -1331,7 +1331,6 @@
   "320 full /profilo/cestino": [
     "text: span.k-body «Acqua · del ‹giorno› #»"
   ],
-  "320 full /prova-banda": [],
   "320 full /soldi": [
     "text: p.k-empty.k-meta «Niente in questa giornata.»",
     "text: span.k-cap.k-monthname «‹mese› #»",
@@ -2760,7 +2759,6 @@
   "360 full /profilo/cestino": [
     "text: span.k-body «Acqua · del ‹giorno› #»"
   ],
-  "360 full /prova-banda": [],
   "360 full /soldi": [
     "text: p.k-empty.k-meta «Niente in questa giornata.»",
     "text: span.k-cap.k-monthname «‹mese› #»",

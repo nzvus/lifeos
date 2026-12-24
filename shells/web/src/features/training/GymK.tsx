@@ -129,7 +129,10 @@ export function gymCard({
         {
           icon: { icon: "chart-donut" },
           name: W.sessions(title),
-          unit: W.tonLast(F.n(view.before, 1)),
+          // no earlier session of it: no last time to say (TR-22)
+          unit: cube.sessions.some((s) => !s.today)
+            ? W.tonLast(F.n(view.before, 1))
+            : cube.words.ton,
           about: "chart:sessions",
         },
         { icon: { icon: "target" }, name: W.week, unit: W.weekUnit, about: "chart:week" },

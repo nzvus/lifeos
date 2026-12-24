@@ -232,8 +232,9 @@ function List({
     onClick: () =>
       void server
         .log!.now("item:" + id)
+        .catch(() => null)
         .then((p) =>
-          "id" in p
+          p && "id" in p
             ? verbs.say(name + " · " + add.inPlace.logged, undoOf(server.log!.revert, p))
             : verbs.say(add.inPlace.failed),
         ),
@@ -266,9 +267,10 @@ function List({
     verbs.rename &&
     verbs.editValue && {
       add: async (dish, name, from) => {
-        const a = await addWay(dish, name, from);
-        const no = await verbs.saved(Promise.resolve(a));
-        return a.ok && a.made ? { made: a.made } : { refused: no ?? "" };
+        const made = addWay(dish, name, from);
+        const no = await verbs.saved(made);
+        const a = no === null ? await made : null;
+        return a?.ok && a.made ? { made: a.made } : { refused: no ?? "" };
       },
       rename: (id, name, first) =>
         first
@@ -445,9 +447,8 @@ function List({
                 const r = await server.brand!.packPrice!(formatId, euros);
                 if ("refused" in r) return r.refused;
                 // «Annulla»: what that day had, or none
-                verbs.say(
-                  common.states.saved,
-                  () => void server.brand!.packPrice!(formatId, (r.before ?? 0) / 100),
+                verbs.say(common.states.saved, () =>
+                  server.brand!.packPrice!(formatId, (r.before ?? 0) / 100),
                 );
                 return null;
               },
@@ -462,6 +463,7 @@ function List({
             }
           : {})}
         {...(verbs.editEstimate ? { onEstimate: verbs.editEstimate } : {})}
+        onRefused={(why) => verbs.say(why)}
         {...(verbs.bin ? { onBin: (w, id, name) => void verbs.bin!(w, id, name) } : {})}
       />
     ) : (

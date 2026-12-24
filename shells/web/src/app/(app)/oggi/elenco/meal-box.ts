@@ -17,13 +17,7 @@ import {
   type RecipeChoice,
 } from "@lifeos/core/food/choices";
 import { costWords, entryCost } from "@lifeos/core/food/cost";
-import {
-  boxNutrients,
-  mealFoods,
-  mealKinds,
-  mealNutrients,
-  mealTotals,
-} from "@/features/food/composer";
+import { boxNutrients, mealFoods, mealKinds, mealTotals } from "@/features/food/composer";
 import { lineEstimates } from "@lifeos/core/food/kinds";
 import { meanPortion, waysMean } from "@lifeos/core/food/ways";
 import { linesScore, linesUnscored } from "@/features/food/lines-score";
@@ -250,11 +244,7 @@ export function linesData(
   });
   const totals = mealTotals(lines, by);
   const kinds = mealKinds(lines, by);
-  const base = (eaten ? mealNutrients : boxNutrients)(
-    totals,
-    kinds,
-    mealFoods(lines, by),
-  );
+  const base = boxNutrients(totals, kinds, mealFoods(lines, by));
   // a pasto with no food left: nothing is known of it, so each number is «—», never 0 (FD-06, W-244)
   const none = used.length === 0;
   if (none) base.macros = base.macros.map((m) => ({ ...m, unknown: true }));
