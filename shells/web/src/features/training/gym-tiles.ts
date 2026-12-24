@@ -6,7 +6,7 @@ import { stored, type DockStepTile } from "@lifeos/kit";
 import { training } from "@/i18n/training";
 import type { SetInput } from "@lifeos/core/training/write";
 import type { DoneSet, GymActions, GymExercise } from "./Gym";
-import { asInput } from "./gym-live";
+import { changed } from "./gym-live";
 import { rampStep, stepTiles, type Ramp } from "./gym-control";
 import { sizeSets } from "@lifeos/core/training/plan";
 import { workDone } from "./gym-parts";
@@ -14,7 +14,11 @@ import { useShown } from "./use-shown";
 
 const W = training.gym;
 
-type Change = (e: GymExercise, d: DoneSet, input: SetInput) => Promise<string | null>;
+type Change = (
+  e: GymExercise,
+  d: DoneSet,
+  input: Partial<SetInput>,
+) => Promise<string | null>;
 /** The foot's step tile (PAT-63): its icon and its «cos'è» (PAT-112). */
 export type AskStep = DockStepTile & { icon: string; about: string };
 
@@ -173,7 +177,7 @@ export function useSets(
 export const rirStep = <E>(
   e: E,
   d: DoneSet,
-  change: (e: E, d: DoneSet, input: SetInput) => Promise<string | null>,
+  change: (e: E, d: DoneSet, input: Partial<SetInput>) => Promise<string | null>,
   failed: (error: string) => void,
   /** Which set it is of («serie 3 di 3», W-129 (3)): said with its name. */
   whose?: string,
@@ -186,11 +190,7 @@ export const rirStep = <E>(
     value: d.rir,
     least: 0,
     most: 4,
-    save: (v) =>
-      void stored(
-        () => change(e, d, asInput(d, { rir: v === null ? "" : String(v) })),
-        failed,
-      ),
+    save: (v) => void stored(() => change(e, d, changed(d, { rir: v })), failed),
   });
 
 /** What is asked beside the key (W-116): RIR on a lit past set and after a work set, in its

@@ -20,7 +20,7 @@ export type DoneSet = {
   restBeforeS: number | null;
   /** When it ended (epoch ms): a reload resumes the rest after the last set. */
   endedAt: number | null;
-  /** When it began: a set taken off is put back with its own times («Annulla», Q-417 (a)). */
+  /** When it began. */
   startedAt?: number | null;
   /** One side at a time (TR-13): stored as two rows, sx then dx — when sx ended and dx began. */
   sides?: Sides | null;
@@ -80,15 +80,24 @@ export type GymExercise = {
   };
 };
 export type GymActions = {
-  /** Saves a set; the error in words, or null. */
+  /** Saves a new set: where it went (another screen may have taken its place), or why not. */
   tick: (
     entryId: string,
     position: number,
     input: SetInput,
-    timing?: { startedAt?: number | null; endedAt?: number | null; sides?: Sides | null },
+    timing: {
+      id: string;
+      startedAt?: number | null;
+      endedAt?: number | null;
+      sides?: Sides | null;
+    },
+  ) => Promise<{ position: number } | { refused: string }>;
+  /** Changes the numbers given of a saved set, its times kept (ACT-13). */
+  change: (
+    entryId: string,
+    position: number,
+    input: Partial<SetInput>,
   ) => Promise<string | null>;
-  /** Changes a saved set's numbers, its times kept (ACT-13). */
-  change: (entryId: string, position: number, input: SetInput) => Promise<string | null>;
   /** One side's count of a done pair, changed by itself (TR-13). */
   side: (
     entryId: string,
@@ -96,7 +105,10 @@ export type GymActions = {
     side: "left" | "right",
     count: number,
   ) => Promise<boolean>;
-  untick: (entryId: string, position: number) => Promise<boolean>;
+  /** Takes a set off: its «Annulla» token; false when there was none. */
+  untick: (entryId: string, position: number) => Promise<{ undo: string | null } | false>;
+  /** «Annulla» by its token: the rows as they were (W-260). */
+  revert: (token: string) => Promise<boolean>;
   add: (sessionId: string, exerciseId: string) => Promise<boolean>;
   finish: (sessionId: string) => Promise<void>;
   /** «Salta» an exercise for today (true), or put it back (false). */

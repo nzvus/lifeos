@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readyStep } from "./gym-tiles";
 import type { DoneSet, GymExercise } from "./Gym";
-import { asInput, forecastReps, nextSet, partIndex } from "./gym-live";
+import { changed, forecastReps, nextSet, partIndex } from "./gym-live";
 
 const set = (position: number, reps: number, kg: string, warmup = false): DoneSet => ({
   position,
@@ -77,14 +77,10 @@ describe("Palestra's row of tiles (PAT-63, TR-07)", () => {
 
   it("ACT-13: a saved set goes back as typed, with the one value changed", () => {
     const d = { ...set(2, 9, "40"), loadEntry: "per_dumbbell", rir: 1 };
-    expect(asInput(d, { reps: "10" })).toEqual({
-      reps: "10",
-      loadKg: "20",
-      rir: "1",
-      durationS: "",
-      warmup: false,
-      perDumbbell: true,
-    });
+    // only what changed goes: the page may not have read back the tap before (gym-2)
+    expect(changed(d, { reps: 10 })).toEqual({ reps: "10" });
+    expect(changed(d, { kg: 22.5 })).toEqual({ loadKg: "22.5", perDumbbell: true });
+    expect(changed(d, { rir: null })).toEqual({ rir: "" });
     expect(partIndex("abc-def:3")).toBe(3);
   });
 

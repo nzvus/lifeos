@@ -1,0 +1,173 @@
+// A set saved or changed while another screen, or the tap before, changed it too (audit of 24 Dec:
+// gym-2, gym-3, devices-3, undo-5). TR-13, ACT-13, ADR-0070, W-260.
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { asc, eq } from "drizzle-orm";
+import type { Db } from "../db/db";
+import { trainingSets } from "../db/schema";
+import { createTestDb, createTestUser } from "../db/test-db";
+import { readEntry } from "../entries/read";
+import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
+import { revert, type Change } from "../verbs/writer";
+import { call } from "../verbs/door";
+import {
+  addSet,
+  changeSet,
+  checkChange,
+  checkSet,
+  createExercise,
+  startSession,
+} from ".";
+import { removeSetVerb } from "./sets";
+
+const T0 = Date.parse("2026-12-23T17:00:00Z");
+const at = (s: number) => new Date(T0 + s * 1000);
+const set = (reps: number, kg = "40") => {
+  const c = checkSet({
+    reps: String(reps),
+    loadKg: kg,
+    rir: "",
+    durationS: "",
+    warmup: false,
+  });
+  if (!c.ok) throw new Error(c.error);
+  return c.set;
+};
+const id = () => crypto.randomUUID();
+
+describe("a set saved or changed from two screens", () => {
+  let db: Db;
+  let close: () => Promise<void>;
+  let a: Owner;
+  let b: Owner;
+  let ex: string;
+  beforeAll(async () => {
+    const t = await createTestDb();
+    db = t.db as unknown as Db;
+    close = t.close;
+    a = ownerFromVerifiedSession(await createTestUser(t.db, "a@example.test"));
+    b = ownerFromVerifiedSession(await createTestUser(t.db, "b@example.test"));
+  });
+  afterAll(() => close());
+  let n = 0;
+  beforeEach(async () => {
+    const made = await createExercise(db, a, "Rematore " + n++, {
+      pattern: null,
+      equipment: null,
+      sides: "both",
+    });
+    if (made === "taken") throw new Error("taken");
+    const sid = await startSession(db, a, {
+      day: "2026-12-23",
+      startAt: at(0),
+      routineId: null,
+      exerciseIds: [made.id],
+    });
+    ex = (await readEntry(db, a, sid))!.children[0]!.id;
+  });
+  const rows = () =>
+    db
+      .select()
+      .from(trainingSets)
+      .where(eq(trainingSets.entryId, ex))
+      .orderBy(asc(trainingSets.position));
+  const counts = async () => (await rows()).map((r) => [r.position, r.reps, r.rir]);
+  const change = async (c: Parameters<typeof checkChange>[0], position = 0) => {
+    const r = checkChange(c);
+    if (!r.ok) throw new Error(r.error);
+    return changeSet(db, a, ex, position, r.set);
+  };
+
+  it("each number changed alone keeps the others as stored (gym-2)", async () => {
+    await addSet(db, a, id(), ex, 0, set(8), at(40));
+    expect(await change({ reps: "9" })).toBe(true);
+    expect(await change({ rir: "2" })).toBe(true);
+    expect(await change({ loadKg: "22,5", perDumbbell: true })).toBe(true);
+    expect((await rows())[0]).toMatchObject({
+      reps: 9,
+      rir: 2,
+      loadKg: "45.00",
+      loadEntry: "per_dumbbell",
+      durationS: null,
+      warmup: false,
+    });
+    expect(await change({ rir: "" })).toBe(true);
+    expect(await counts()).toEqual([[0, 9, null]]);
+    expect(await change({ rir: "1" }, 7)).toBe(false);
+  });
+
+  it("a change is checked: a count taken away, a bad number, nothing at all", () => {
+    expect(checkChange({ reps: "" })).toEqual({ ok: false, error: "empty" });
+    expect(checkChange({ durationS: " " })).toEqual({ ok: false, error: "empty" });
+    expect(checkChange({ perDumbbell: true })).toEqual({ ok: false, error: "empty" });
+    expect(checkChange({ reps: "9,5" })).toEqual({ ok: false, error: "reps" });
+    expect(checkChange({ rir: "11" })).toEqual({ ok: false, error: "rir" });
+    expect(checkChange({ durationS: "30" })).toEqual({
+      ok: true,
+      set: { durationS: 30 },
+    });
+  });
+
+  it("the RIR said of a pair keeps each side's count (gym-3)", async () => {
+    await addSet(db, a, id(), ex, 0, set(10), at(90), {
+      startedAt: at(0),
+      sides: { leftEnd: at(40), rightStart: at(50), left: 8 },
+    });
+    await change({ rir: "1" });
+    expect(await counts()).toEqual([
+      [0, 8, 1],
+      [1, 10, 1],
+    ]);
+  });
+
+  it("a set ticked on a page that has not read the last one goes after it (devices-3)", async () => {
+    for (const p of [0, 1, 2]) await addSet(db, a, id(), ex, p, set(10 - p), at(40 + p));
+    expect(await addSet(db, a, id(), ex, 2, set(5), at(300))).toBe(3);
+    // a pair takes two places: neither may be another's
+    const sides = { leftEnd: at(420), rightStart: at(430) };
+    const pair = { startedAt: at(400), sides };
+    expect(await addSet(db, a, id(), ex, 3, set(4), at(450), pair)).toBe(4);
+    expect(await counts()).toEqual([
+      [0, 10, null],
+      [1, 9, null],
+      [2, 8, null],
+      [3, 5, null],
+      [4, 4, null],
+      [5, 4, null],
+    ]);
+  });
+
+  it("the same set sent twice is one, wherever it went", async () => {
+    await addSet(db, a, id(), ex, 0, set(10), at(40));
+    const mine = id();
+    expect(await addSet(db, a, mine, ex, 0, set(8), at(100))).toBe(1);
+    expect(await addSet(db, a, mine, ex, 0, set(7), at(110))).toBe(1);
+    expect(await counts()).toEqual([
+      [0, 10, null],
+      [1, 7, null],
+    ]);
+    expect(await addSet(db, b, id(), ex, 2, set(7), at(120))).toBeNull();
+  });
+
+  it("a set taken off and put back is the same row, all of it (undo-5)", async () => {
+    await db.insert(trainingSets).values({
+      userId: a.id,
+      entryId: ex,
+      position: 0,
+      reps: 12,
+      loadText: "elastico rosso",
+      loadApprox: true,
+      distanceM: "400.0",
+      speedKmh: "9.50",
+      inclinePct: "1.5",
+      done: true,
+    });
+    const before = await rows();
+    const into: Change[] = [];
+    expect(
+      await call(db, a, removeSetVerb, { exerciseEntryId: ex, position: 0 }, into),
+    ).toBe(true);
+    expect(await rows()).toEqual([]);
+    expect((await revert(db, a, into)).ok).toBe(true);
+    expect(await rows()).toEqual(before);
+  });
+});
