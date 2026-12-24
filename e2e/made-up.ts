@@ -422,7 +422,10 @@ for (let n = 30; n >= 0; n--) {
       }
     }
   }
-  if (!now) await meal(day, "20:15", "dinner", bowl, rice);
+  // TRIAL (redraw): dinners of unlike size, so a usual day has a width; yesterday's as it was
+  const size = n > 1 ? 0.6 + ((n * 37) % 10) / 5 : 1;
+  const plate = rice.map(([f, g]): [string, number] => [f, Math.round(g * size)]);
+  if (!now) await meal(day, "20:15", "dinner", bowl, plate);
 }
 await meal(TODAY, "20:15", "dinner", bowl, rice, { status: "planned" });
 await entry("nap", back(1), "14:30", {}, { endAt: instant(back(1), "14:50") });

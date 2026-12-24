@@ -123,6 +123,7 @@ import {
 import { dayActions } from "./day-actions";
 import { DayClose } from "@/features/day/DayClose";
 import { DayRough } from "@/features/day/DayRough";
+import { RedrawDay } from "@/features/day/RedrawDay";
 import { AREA_HREF, areaOf, areaOfFam } from "@/features/places";
 import { areaHrefs } from "@/features/area-chips";
 import { costWords } from "@lifeos/core/food/cost";
@@ -740,15 +741,27 @@ export async function DayPage({
             />
           )}
           {area === "oggi" && date <= today && (
-            <DayClose closed={closed} close={closeDay.bind(null, date)} />
-          )}
-          {area === "oggi" && date <= today && !closed && (
-            <DayRough
-              usual={usualFor(energyWeek, energyRows, date)}
+            <RedrawDay
               eaten={whole?.nutrients.kcal?.v ?? 0}
+              usual={usualFor(energyWeek, energyRows, date)}
+              meals={(card?.e?.pasti ?? []).map((p) => ({
+                key: p.key,
+                kcal: p.kcal,
+                tone: p.sub ? `var(--moment-${p.sub})` : (card?.e?.tone ?? "var(--ink)"),
+              }))}
+              closed={closed}
               said={rough.get(date) ?? null}
-              say={sayDay.bind(null, date)}
-            />
+            >
+              <DayClose closed={closed} close={closeDay.bind(null, date)} />
+              {!closed && (
+                <DayRough
+                  usual={usualFor(energyWeek, energyRows, date)}
+                  eaten={whole?.nutrients.kcal?.v ?? 0}
+                  said={rough.get(date) ?? null}
+                  say={sayDay.bind(null, date)}
+                />
+              )}
+            </RedrawDay>
           )}
         </Section>
         {/* The dock (PAT-99), stuck above the bar; open, the add (Q-131 (a)) */}

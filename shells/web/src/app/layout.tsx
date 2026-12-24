@@ -9,6 +9,7 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import "@lifeos/kit/styles/tokens.css";
 import "@lifeos/kit/styles/kit.css";
+import "@lifeos/kit/styles/redraw.css";
 import "./app.css";
 
 // The manifest (manifest.ts) and the icons (icon.svg, apple-icon.png) are

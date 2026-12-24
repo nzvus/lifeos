@@ -10,6 +10,7 @@ import {
   ClockPicker,
   Choices,
   OnRail,
+  RedrawRepeat,
   WeekDays,
   recurrenceText,
   type PlanAction,
@@ -17,6 +18,7 @@ import {
 import { DAY_PARTS, type DayPart } from "@lifeos/core/entries/day-part";
 import type { RepeatNow, RepeatWhen } from "@lifeos/core/plans/repeat";
 import { repeat as W } from "@/i18n/repeat";
+import { useRedraw } from "./redraw-look";
 import type { RepeatRow } from "./repeat-row";
 
 const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
@@ -125,6 +127,18 @@ function RepeatPanel({
   );
   const [amounts, setAmounts] = useState(false);
   const start = now?.at && "minute" in now.at ? text(now.at.minute) : time;
+  const look = useRedraw("a");
+  if (look)
+    return (
+      <RedrawRepeat
+        look={look}
+        days={days}
+        at={now?.at ?? { minute: time ? minuteOf(time) : 480 }}
+        repeats={!!now}
+        onSave={(d, at) => onSave({ days: d, at }, amounts)}
+        onStop={onStop}
+      />
+    );
   return (
     <OnRail as="spot">
       <WeekDays name="repeat-day" label={W.days} days={days} onChange={setDays} />

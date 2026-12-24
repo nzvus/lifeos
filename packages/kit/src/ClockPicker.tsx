@@ -125,6 +125,7 @@ export function ClockPicker({
   words = WORDS.clock,
   reveal = true,
   timeless = false,
+  onMove,
 }: {
   /** «HH:MM», or null for none (it starts at the hour of now). */
   value: string | null;
@@ -142,6 +143,8 @@ export function ClockPicker({
   reveal?: boolean;
   /** No hour to pick (a part of the day is picked beside it, PL-44): its keys alone. */
   timeless?: boolean;
+  /** TRIAL: told at each move; its place saves, so it draws no keys. */
+  onMove?: (time: string) => void;
 }) {
   const start = parseClock(value);
   const [v, setV] = useState(
@@ -153,6 +156,15 @@ export function ClockPicker({
   const self = useRef<HTMLDivElement>(null);
   const day = clockDay(band);
   const runs = advised?.length ? advisedRuns(advised, day.from) : [];
+  const told = useRef(onMove);
+  useEffect(() => {
+    told.current = onMove;
+  });
+  const first = useRef(true);
+  useEffect(() => {
+    if (!first.current) told.current?.(show(v));
+    first.current = false;
+  }, [v]);
   // opened low on the page, it comes up whole: never under a sticky «Salva» or the bar
   useEffect(() => {
     if (reveal) self.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
@@ -311,37 +323,39 @@ export function ClockPicker({
           </button>
         </div>
       )}
-      <div className="k-clock-acts">
-        <button
-          type="button"
-          className="k-btn act icon k-clock-save"
-          aria-label={words.save}
-          title={words.save}
-          onClick={() => onSave(show(v))}
-        >
-          <Glyph of={{ ui: "done" }} decorative />
-        </button>
-        {onClear && (
+      {!onMove && (
+        <div className="k-clock-acts">
           <button
             type="button"
-            className="k-btn act icon danger"
-            aria-label={words.clear}
-            title={words.clear}
-            onClick={onClear}
+            className="k-btn act icon k-clock-save"
+            aria-label={words.save}
+            title={words.save}
+            onClick={() => onSave(show(v))}
           >
-            <Glyph of={{ ui: "delete" }} decorative />
+            <Glyph of={{ ui: "done" }} decorative />
           </button>
-        )}
-        <button
-          type="button"
-          className="k-btn act icon"
-          aria-label={words.cancel}
-          title={words.cancel}
-          onClick={onCancel}
-        >
-          <Glyph of={{ ui: "close" }} decorative />
-        </button>
-      </div>
+          {onClear && (
+            <button
+              type="button"
+              className="k-btn act icon danger"
+              aria-label={words.clear}
+              title={words.clear}
+              onClick={onClear}
+            >
+              <Glyph of={{ ui: "delete" }} decorative />
+            </button>
+          )}
+          <button
+            type="button"
+            className="k-btn act icon"
+            aria-label={words.cancel}
+            title={words.cancel}
+            onClick={onCancel}
+          >
+            <Glyph of={{ ui: "close" }} decorative />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
