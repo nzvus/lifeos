@@ -22,7 +22,7 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { ownsItem, textValues } from "./items";
 import { BUILTIN_KINDS } from "../kinds/builtins";
 import { dayPartOf, type DayPart } from "../entries/day-part";
-import { readLines, type RepeatLine } from "./repeat-lines";
+import { keptLines, type RepeatLine } from "./repeat-lines";
 import { AREAS, BLOCK_WHEN, type Area } from "../kinds/catalog";
 
 export { parseRecurrence };
@@ -145,7 +145,7 @@ export async function readBlocks(db: Db, owner: Owner): Promise<Block[]> {
       defaults = {};
     }
     const mine = parts.filter((p) => p.itemId === r.id);
-    const lines = v["kind"] ? readLines(mine, defaults) : null;
+    const lines = v["kind"] ? keptLines(mine, defaults) : null;
     return [
       {
         id: r.id,
