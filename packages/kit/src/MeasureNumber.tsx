@@ -23,6 +23,7 @@ export function MeasureNumber({
   open = false,
   digits,
   above,
+  grouped,
   still = false,
   tap = false,
   className = "k-misnum",
@@ -41,6 +42,8 @@ export function MeasureNumber({
   digits?: number;
   /** 0 is refused too (a line's weight). */
   above?: boolean;
+  /** «1.000» is a thousand (`typedNumber`): a weight in grams. */
+  grouped?: boolean;
   /** Already a field: the number to type first. */
   open?: boolean;
   /** Drawn open for a photo (the gallery): it never takes the focus, so the page stays put. */
@@ -53,7 +56,7 @@ export function MeasureNumber({
   onDone?: () => void;
 }) {
   const aria = named ?? label + ": " + WORDS.verbs.edit;
-  const edit = useValueEdit(numberEditor({ value, aria, save, digits, above }), {
+  const edit = useValueEdit(numberEditor({ value, aria, save, digits, above, grouped }), {
     tap,
     open,
     still,

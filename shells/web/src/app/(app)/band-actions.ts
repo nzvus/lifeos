@@ -19,5 +19,5 @@ export async function putBand(facts: Fact[]): Promise<Sent> {
   if (!put.ok) return { is: "refused", id: put.id };
   // the page open now is sent again only when a row changed
   if (put.added + put.changed + put.binned > 0) revalidatePath("/", "layout");
-  return { is: "ok" };
+  return { is: "ok", ...(put.behind.length ? { behind: put.behind } : {}) };
 }

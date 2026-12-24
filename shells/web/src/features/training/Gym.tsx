@@ -50,16 +50,24 @@ import { chipVerbs, gymVerbs, headVerbs } from "./gym-keys";
 import { liveChips, restPlan } from "./gym-k";
 import { footSteps, GymAdd, GymCard, GymFoot, GymHead } from "./GymK";
 import {
+  changed,
   forecastReps,
   nextSet,
   partIndex,
   partKey,
   planAim,
-  typedInput,
   untyped,
   type Typed,
 } from "./gym-live";
-import { afterSet, recallSet, rememberSet, restAfterLast, workDone } from "./gym-parts";
+import {
+  afterSet,
+  recallSet,
+  rememberSet,
+  restAfterLast,
+  resumed,
+  workDone,
+} from "./gym-parts";
+import { oneAdd } from "@/features/add/one-add";
 import { askedSteps, footCounts, usePairSteps, useSets, type AskStep } from "./gym-tiles";
 import { loadKeys, timed } from "./present";
 import { signal, useAwake, useNow, usePausaPush, useSide } from "./use-gym";
@@ -190,18 +198,19 @@ export function Gym({
 
   // The ramp: the proposed one, or the length he stepped to (TR-03).
   const ramps = x ? rampChoices(x.warmups, x.ramps) : [];
-  const warmDone = x
-    ? x.done.filter((d) => d.warmup).length + flying(x).filter((v) => v.s.warmup).length
-    : 0;
+  // the lit exercise with its sets on their way too: what comes next follows them, and stays when
+  // they land (a number stepped meanwhile is the next set's)
+  const soon = x && { ...x, done: [...x.done, ...flying(x).map((v) => v.d)] };
+  const warmDone = soon ? soon.done.filter((d) => d.warmup).length : 0;
   const warmLen = x ? (warmN[x.entryId] ?? x.warmups.length) : 0;
   const ramp = ramps.find((r) => r.length === warmLen) ?? x?.warmups ?? [];
-  const warmable = !!x && workDone(x) === 0 && !x.skipped;
-  const next = x ? nextSet({ ...x, warmups: [...ramp] }) : null;
+  const warmable = !!soon && workDone(soon) === 0 && !soon.skipped;
+  const next = soon ? nextSet({ ...soon, warmups: [...ramp] }) : null;
 
   const key = fixed
     ? "fix:" + fixed.e.entryId + ":" + fixed.d.position
-    : x && next
-      ? x.entryId + ":" + x.done.length + ":" + next.warmup + ":" + ramp.length
+    : soon && next
+      ? soon.entryId + ":" + soon.done.length + ":" + next.warmup + ":" + ramp.length
       : "";
   const mine: Typed = typed.key === key ? typed : { key };
   const perDb = past ? past.d.loadEntry === "per_dumbbell" : !!x?.dumbbells;
@@ -212,7 +221,10 @@ export function Gym({
     ? { reps: past.d.reps, dur: past.d.durationS, kg: past.d.loadKg }
     : {
         // on the forecast from the set just done (Q-429 (a)); the plan judges it (`aim`)
-        reps: (x && next && !next.warmup ? forecastReps(x) : null) ?? next?.reps ?? null,
+        reps:
+          (soon && next && !next.warmup ? forecastReps(soon) : null) ??
+          next?.reps ??
+          null,
         dur: next?.durationS ?? null,
         kg: next?.loadKg ?? null,
       };
@@ -249,21 +261,16 @@ export function Gym({
   // On opening: a set begun before a reload goes on; else the rest after the last saved set.
   useEffect(() => {
     if (!live) return;
-    const begun = recallSet(session.id);
-    const cur = exercises[at];
-    if (begun && cur && begun.entryId === cur.entryId) {
+    const begun = resumed(recallSet(session.id), exercises);
+    if (begun) {
+      const { from } = begun;
+      setAt(begun.at);
+      setStart.current = from;
       // still in its setup (TR-62)
-      if (begun.from > Date.now()) {
-        const seconds = setupOf(cur);
-        setStart.current = begun.from;
-        setPhase({ kind: "setup", from: begun.from - seconds * 1000, seconds });
-        return;
-      }
-      if (Date.now() - begun.from < 20 * 60_000) {
-        setStart.current = begun.from;
-        setPhase({ kind: "set", from: begun.from });
-        return;
-      }
+      const seconds = setupOf(exercises[begun.at]!);
+      if (begun.setup) setPhase({ kind: "setup", from: from - seconds * 1000, seconds });
+      else setPhase({ kind: "set", from });
+      return;
     }
     const rest = restAfterLast(exercises, session);
     if (rest) setPhase({ kind: "rest", ...rest });
@@ -360,26 +367,26 @@ export function Gym({
       setPhase({ kind: "idle" });
       setError(word);
     };
-    try {
-      const sent = actions.tick(e.entryId, position, input, {
-        startedAt,
-        endedAt,
-        sides,
-      });
-      land(e.entryId, position, sent);
-      const err = await sent;
-      if (err) return back(err);
-      say(W.saved(warm) + " · " + e.name, async () => {
-        const off = await actions.untick(e.entryId, position);
-        if (off) {
-          setJust(null);
-          setPhase({ kind: "idle" });
-        }
-        return off;
-      });
-    } catch {
-      back(W.notSaved);
-    }
+    const sent = oneAdd(["set", e.entryId, position], (id) =>
+      actions.tick(e.entryId, position, input, { id, startedAt, endedAt, sides }),
+    );
+    // its place there: another when a second screen saved a set in this one
+    const stood = sent.then((r) => (r && "position" in r ? r.position : position));
+    land(e.entryId, position, stood);
+    const r = await sent;
+    if (!r || "refused" in r) return back(r ? r.refused : W.notSaved);
+    const there = await stood;
+    setJust((j) =>
+      j?.entryId === e.entryId && j.position === position ? { ...j, position: there } : j,
+    );
+    say(W.saved(warm) + " · " + e.name, async () => {
+      const off = await actions.untick(e.entryId, there);
+      if (off) {
+        setJust(null);
+        setPhase({ kind: "idle" });
+      }
+      return off;
+    });
   };
   const tick = async () => {
     if (!x) return;
@@ -407,14 +414,14 @@ export function Gym({
   const side = sideStage(!!x?.unilateral, phase.kind, firstFrom.current !== null);
 
   // − / +: the next set's numbers stay on the phone until it is done; a saved one's go to
-  // the server at each tap, its times kept (ACT-13) — both numbers sent, so a tap never
+  // the server at each tap, its times kept (ACT-13) — that number alone, so a tap never
   // overwrites the one before it. Not stored: the page's own number again, and why.
   const put = (k: "reps" | "dur" | "kg", v: number) => {
     const t: Typed = { ...mine, [k]: Math.round(v * 100) / 100 };
     setTyped(t);
     if (!fixed) return;
     void stored(
-      () => change(fixed.e, fixed.d, typedInput(fixed.d, t)),
+      () => change(fixed.e, fixed.d, changed(fixed.d, { [k]: t[k] })),
       (why) => {
         setTyped(untyped(key, k, t[k]));
         setError(why);

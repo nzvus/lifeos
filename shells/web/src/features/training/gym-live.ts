@@ -1,6 +1,6 @@
 /**
  * Gym, the session live (PAT-63, TR-07; Q-101 (a)): the set that comes now, a saved
- * set as the form sends it, the cube's part keys. Pure: the clock and the taps are `Gym.tsx`'s.
+ * set's change as it is sent, the cube's part keys. Pure: the clock and the taps are `Gym.tsx`'s.
  */
 import type { SetInput } from "@lifeos/core/training/write";
 import type { DoneSet, GymExercise } from "./Gym";
@@ -69,33 +69,25 @@ export const planAim = (next: NextSet | null) =>
 /** The load as a record's key: «30», «62.5». */
 export const loadKey = (kg: string | null) => String(Number(kg ?? 0));
 
-/** A saved set as the form sends it, with what changed (ACT-13): the load as he types it. */
-export function asInput(
-  d: DoneSet,
-  change: Partial<Pick<SetInput, "reps" | "loadKg" | "rir" | "durationS">> = {},
-): SetInput {
-  const perDumbbell = d.loadEntry === "per_dumbbell";
-  return {
-    reps: d.reps === null ? "" : String(d.reps),
-    loadKg: d.loadKg === null ? "" : String(Number(d.loadKg) / (perDumbbell ? 2 : 1)),
-    rir: d.rir == null ? "" : String(d.rir),
-    durationS: d.durationS === null ? "" : String(d.durationS),
-    warmup: d.warmup,
-    perDumbbell,
-    ...change,
-  };
-}
-
 /** A saved set's numbers as stepped on the keys; `key`: which set they are of. */
 export type Typed = { key: string; reps?: number; kg?: number; dur?: number };
 
-/** The set with every number stepped on it, so a tap never overwrites the one before (ACT-13). */
-export function typedInput(d: DoneSet, { reps, kg, dur }: Typed): SetInput {
-  return asInput(d, {
-    ...(reps !== undefined ? { reps: String(reps) } : {}),
-    ...(kg !== undefined ? { loadKg: String(kg) } : {}),
-    ...(dur !== undefined ? { durationS: String(dur) } : {}),
-  });
+/**
+ * What changed of a saved set, and nothing else (ACT-13): the page may not have read back the tap
+ * before, nor another screen's. The load as he types it.
+ */
+export function changed(
+  d: Pick<DoneSet, "loadEntry">,
+  c: { reps?: number; kg?: number; dur?: number; rir?: number | null },
+): Partial<SetInput> {
+  return {
+    ...(c.reps !== undefined ? { reps: String(c.reps) } : {}),
+    ...(c.kg !== undefined
+      ? { loadKg: String(c.kg), perDumbbell: d.loadEntry === "per_dumbbell" }
+      : {}),
+    ...(c.dur !== undefined ? { durationS: String(c.dur) } : {}),
+    ...(c.rir !== undefined ? { rir: c.rir === null ? "" : String(c.rir) } : {}),
+  };
 }
 
 /** `o` without `k`, while it still holds `v`: a later tap on it is not undone. */

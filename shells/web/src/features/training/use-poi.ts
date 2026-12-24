@@ -8,12 +8,11 @@ import { useState } from "react";
 import { stored } from "@lifeos/kit";
 import { training } from "@/i18n/training";
 import type { DoneSet, GymActions, GymExercise } from "./Gym";
-import { asInput } from "./gym-live";
 
 const W = training.gym;
 
 export function usePoi(p: {
-  actions: Pick<GymActions, "swap" | "skip" | "drop" | "untick" | "tick" | "add">;
+  actions: Pick<GymActions, "swap" | "skip" | "drop" | "untick" | "revert" | "add">;
   catalog: readonly { id: string; name: string }[];
   /** The page's toast (`useToast`). */
   say: (text: string, undo?: () => unknown) => void;
@@ -52,17 +51,17 @@ export function usePoi(p: {
     return true;
   };
 
-  /** «Togli» a set: «Annulla» saves it again in its place, with its numbers and its times. */
+  /** «Togli» a set: «Annulla» puts its row back as it was stored (W-260). */
   const take = async (e: GymExercise, d: DoneSet): Promise<boolean> => {
-    if (!(await stored(() => p.actions.untick(e.entryId, d.position), p.no)))
-      return false;
-    p.say(W.taken(e.name), () =>
-      p.actions.tick(e.entryId, d.position, asInput(d), {
-        startedAt: d.startedAt ?? null,
-        endedAt: d.endedAt,
-        sides: d.sides ?? null,
-      }),
-    );
+    const got: { undo: string | null } = { undo: null };
+    const off = async () => {
+      const r = await p.actions.untick(e.entryId, d.position);
+      if (r) got.undo = r.undo;
+      return !!r;
+    };
+    if (!(await stored(off, p.no))) return false;
+    const { undo } = got;
+    p.say(W.taken(e.name), undo ? () => p.actions.revert(undo) : undefined);
     return true;
   };
 
