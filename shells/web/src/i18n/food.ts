@@ -4,6 +4,9 @@
  */
 import { F } from "@lifeos/kit";
 
+/** «×1,25»: made once, a new one at each call took 28 ms of a day's change on a slow phone. */
+const TIMES = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 2 });
+
 export const food = {
   per100: (unit: string) => `valori per 100 ${unit}`,
   uses: (n: number) =>
@@ -279,8 +282,7 @@ export const food = {
         /** A factor in the micro columns (Q-334 A, stato §24): «×0,75», the studies' band. */
         factor: {
           /** «×0,75». */
-          times: (kept: number) =>
-            "×" + (kept / 100).toLocaleString("it-IT", { minimumFractionDigits: 2 }),
+          times: (kept: number) => "×" + TIMES.format(kept / 100),
           /** The studies' band, lowest–highest («0,25–0,75», «4,3–7 %»); one value: how many foods gave it. */
           band: (lo: string, hi: string, unit: string, n?: number) =>
             lo !== hi
@@ -332,5 +334,7 @@ export const originWord = (source: string): string => {
   if (s.startsWith("estimate")) return "stima";
   // a food's field read from n of its brands (ADR-0068, Q-512 (a))
   if (s.startsWith("brands:")) return "media di " + s.slice(7) + " marche";
+  // a label read by its barcode (`offSource`)
+  if (s.startsWith("open food facts")) return ORIGIN["off"]!;
   return ORIGIN[s] ?? (s.includes("usda") ? "USDA" : "stima");
 };

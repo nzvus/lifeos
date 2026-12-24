@@ -5,12 +5,12 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **36** · screen components outside the kit: **119** · kit pieces: **134**
+- routes: **36** · screen components outside the kit: **120** · kit pieces: **134**
 - components that take input (a form, a field): **24**
 - components where a quantity, a time or a date is typed: **13**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **10**
 - components with an inline `style`: **0**
-- kit pieces no screen uses: **28** · components no route reaches: **1**
+- kit pieces no screen uses: **28** · components no route reaches: **2**
 
 ## 1. Where a quantity, a time or a date is typed
 One row per component. The target is one way to type each of them (VIS-86, PAT-13, PAT-61).
@@ -50,7 +50,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ### features/day (1)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/day/EntrySheet.tsx` | 157 | Field, FormError | 2 input, 1 form | 1 |
+| `features/day/EntrySheet.tsx` | 145 | Field, FormError | 2 input, 1 form | 1 |
 
 ### features/food (5)
 | component | lines | kit pieces | by hand | routes |
@@ -77,12 +77,12 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ### features/money (1)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/money/MovementForm.tsx` | 147 | Field, FormError, PageHeader | 1 input, 1 select, 1 form | 2 |
+| `features/money/MovementForm.tsx` | 137 | Field, FormError, PageHeader | 1 input, 1 select, 1 form | 2 |
 
 ### features/objects (2)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/objects/NewObjectForm.tsx` | 60 | ObjectForm, Page, PageHeader, Section | — | 5 |
+| `features/objects/NewObjectForm.tsx` | 52 | ObjectForm, Page, PageHeader, Section | — | 5 |
 | `features/objects/ObjectView.tsx` | 133 | InPlace, ObjectActions, ObjectPage | — | 2 |
 
 ### features/plan (3)
@@ -95,7 +95,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ### features/progress (1)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/progress/GoalForm.tsx` | 130 | Field, PageHeader | 1 form | 1 |
+| `features/progress/GoalForm.tsx` | 124 | Field, PageHeader | 1 form | 1 |
 
 ### features/training (1)
 | component | lines | kit pieces | by hand | routes |
@@ -139,7 +139,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `List` | 12 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (12) |
 | `PlanBox` | 12 | app/(app)/kit/measures-sample.tsx, app/(app)/kit/preps-sample.tsx, app/(app)/kit/progress-sample.tsx … (12) |
 | `FormError` | 8 | features/account/TrackerForm.tsx, features/day/EntrySheet.tsx, features/food/MealWhen.tsx … (8) |
-| `InfoTile` | 7 | app/(app)/kit/edit-sections.tsx, features/account/SettingsRow.tsx, features/band-door/BandDoor.tsx … (7) |
+| `InfoTile` | 8 | app/(app)/kit/edit-sections.tsx, features/account/SettingsRow.tsx, features/band-door/BandDoor.tsx … (8) |
 | `ShutBox` | 7 | app/(app)/kit/addtile-sample.tsx, app/(app)/kit/ingredient-sample.tsx, features/add/AddThings.tsx … (7) |
 | `ActionRow` | 6 | app/(app)/kit/action-sample.tsx, app/(app)/kit/live-sample.tsx, app/(app)/kit/note-sample.tsx … (6) |
 | `AreaFilter` | 6 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (6) |
@@ -269,7 +269,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | route | state | note | screen files reached | of which take input |
 |---|---|---|---|---|
 | `/` | — | redirect | 0 | 0 |
-| `/[area]/[[...day]]` | rifinita | Oggi of an area; his «vanno bene» 20 Nov; H3 sonno · pesata · acqua still to do | 15 | 0 |
+| `/[area]/[[...day]]` | rifinita | Oggi of an area; his «vanno bene» 20 Nov; H3 sonno · pesata · acqua still to do | 16 | 0 |
 | `/[area]/[type]/[id]` | in parte | the ingrediente's and pasto's box redone (#374, #378); other types old | 34 | 14 |
 | `/[area]/[type]/[id]/componi` | vecchia | the composer of 12 Nov | 20 | 11 |
 | `/[area]/andamento` | vecchia | — | 2 | 0 |
@@ -288,7 +288,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/aggiungi/spesa` | vecchia | — | 1 | 1 |
 | `/kit` | — | the gallery (PAT-94) | 28 | 2 |
 | `/kit/oggetto` | — | the gallery | 1 | 0 |
-| `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 15 | 0 |
+| `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 16 | 0 |
 | `/oggi/[type]/[id]` | in parte | as /[area]/[type]/[id] | 34 | 14 |
 | `/oggi/[type]/[id]/componi` | vecchia | the composer | 20 | 11 |
 | `/oggi/andamento` | vecchia | — | 1 | 0 |
@@ -310,4 +310,5 @@ Pages: **5** rifinite · **2** in parte · **22** vecchie.
 ## 6. Components no route reaches
 Candidates to delete, each to be checked (a test, the gallery or a dynamic import may still use it).
 
-- `features/band/BandBox.tsx` (111 lines)
+- `features/band/BandAsk.tsx` (59 lines)
+- `features/band/BandBox.tsx` (138 lines)

@@ -18,6 +18,7 @@
  * are the app's own numbers, a convention (W-162): loads from 30 to 100 % of
  * 1RM grow muscle alike (ACSM 2026).
  */
+import { round2 } from "../stats";
 
 export type Guide = {
   role: "compound" | "isolation" | "core" | "cardio";
@@ -135,8 +136,6 @@ function tooHard(guide: Guide, work: readonly LastSet[]): boolean {
       !(guide.role === "isolation" && i === work.length - 1),
   );
 }
-
-const round2 = (x: number) => Math.round(x * 100) / 100;
 
 /**
  * The lighter sets at the end of a session (a back-off), when at least two heavier sets come

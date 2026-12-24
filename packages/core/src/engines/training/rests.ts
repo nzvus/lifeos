@@ -18,7 +18,8 @@
  */
 import type { IsoDate } from "../time/date";
 import { daysBetween } from "../time/date";
-import { median, slope } from "./stats";
+import { median } from "../stats";
+import { slope } from "./stats";
 
 export type Role = "compound" | "isolation" | "core" | "cardio";
 export type RestS = { low: number; high: number };

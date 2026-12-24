@@ -276,6 +276,7 @@ describe("a voce through the door (PAT-24, ADR-0070)", () => {
       },
       [
         { field: "role", text: "lunch" },
+        { field: "roleSource", text: "auto" },
         { field: "servings", num: "2" },
       ],
     );

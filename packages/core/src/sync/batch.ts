@@ -13,7 +13,7 @@
  */
 import { and, asc, eq, getTableColumns, gte, inArray, or, sql } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { pgError } from "../db/pg-error";
 import { changes } from "../db/schema/changes";

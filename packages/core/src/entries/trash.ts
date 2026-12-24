@@ -4,7 +4,7 @@
  * Writer; the time it is trashed at is in the input, so a command replays the same rows.
  */
 import { and, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { entries } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";

@@ -25,7 +25,7 @@ import { createEntryVerb } from "../entries/write";
 import { setEntryChoiceVerb } from "../entries/values";
 import { defineVerb, run, type Verb } from "./door";
 import { revert } from "./writer";
-import { z } from "zod";
+import * as z from "zod";
 import { ownerTables, seeded, strayId as uuid, type Seeded as R } from "./property";
 import { expectTaken, takenIn } from "./test-deletes";
 

@@ -18,6 +18,7 @@ import {
 } from "./recurrence";
 import { Stepper } from "./Stepper";
 import { WORDS } from "./words";
+import { addDays } from "./calendar";
 
 const localToday = () => new Date().toLocaleDateString("sv");
 
@@ -187,10 +188,7 @@ export function Recurrence({
               className="k-btn link"
               onClick={() => {
                 const last = r.dates[r.dates.length - 1] ?? today ?? localToday();
-                const next = new Date(Date.parse(last + "T00:00:00Z") + 864e5)
-                  .toISOString()
-                  .slice(0, 10);
-                set({ type: "onDates", dates: [...r.dates, next] });
+                set({ type: "onDates", dates: [...r.dates, addDays(last, 1)] });
               }}
             >
               {w.addDate}

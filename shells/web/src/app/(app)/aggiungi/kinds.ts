@@ -16,8 +16,7 @@ import { offered } from "@lifeos/core/entries";
 import { logicalDay, type DayClock, type IsoDate } from "@lifeos/core/engines/time";
 import type { Owner } from "@lifeos/core/identity/owner";
 import { kindRegistry, type Kind, type RoleBounds } from "@lifeos/core/kinds";
-
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
+import { ISO_DAY } from "@lifeos/core/shapes";
 
 export async function addContext(
   db: Db,
@@ -46,6 +45,6 @@ export async function addContext(
   const kinds = all.filter((k) => offered(k) && !archived.has(k.key));
   const away = new Set(all.filter((k) => k.away).map((k) => k.key));
   const today = logicalDay(new Date(), clock);
-  const day = typeof dayParam === "string" && ISO.test(dayParam) ? dayParam : today;
+  const day = typeof dayParam === "string" && ISO_DAY.test(dayParam) ? dayParam : today;
   return { kinds, away, clock, roleBounds, timing, use, rack, today, day };
 }

@@ -9,8 +9,7 @@ import { everyWay } from "@lifeos/core/food/ways";
 import type { PrepsOf } from "@/features/box/preps-row";
 import { foodPreps } from "../../../oggi/day-brands";
 import { readFoodsOnOpen } from "./library-read";
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { UUID } from "@lifeos/core/shapes";
 
 /** The meal among his live ones, his choices by key, and the Library's judge (lazy). */
 async function readMeal(id: string) {

@@ -1,8 +1,10 @@
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
+import { act } from "../verbs";
 import {
   checkFood,
   createFood,
@@ -91,6 +93,45 @@ describe("a food's editor", () => {
       (c) => c.brand === "Esselunga",
     );
     expect(p).toMatchObject({ foodId: oats, per100: { protein: "13.0000" } });
+  });
+
+  it("a copied marca keeps each value's own source; one typed over is typed (W-201)", async () => {
+    const from = await createProduct(
+      db,
+      a,
+      oats,
+      "Alce",
+      { kcal: "370", salt: "0.02", fibre: "9" },
+      { salt: { source: "Open Food Facts 4335619031630", confidence: "0.8" } },
+    );
+    if (typeof from !== "object") throw new Error("not made");
+    await db.insert(s.catalogValues).values({
+      userId: a.id,
+      itemId: from.id,
+      field: "sugars",
+      num: "1",
+      source: "v1",
+      confidence: "0.5",
+    });
+    const copy = await createProductFrom(db, a, oats, "Alce due", from.id);
+    if (typeof copy !== "object") throw new Error("not made");
+    const sources = async () =>
+      Object.fromEntries(
+        (
+          await db
+            .select()
+            .from(s.catalogValues)
+            .where(eq(s.catalogValues.itemId, copy.id))
+        ).map((v) => [v.field, [Number(v.num), v.source, Number(v.confidence)]]),
+      );
+    expect(await sources()).toEqual({
+      kcal: [370, "typed", 1],
+      fibre: [9, "typed", 1],
+      salt: [0.02, "Open Food Facts 4335619031630", 0.8],
+      sugars: [1, "v1", 0.5],
+    });
+    await act(db, a, "edit", "product", copy.id, { values: { salt: 0.03 } });
+    expect((await sources())["salt"]).toEqual([0.03, "typed", 1]);
   });
 
   it("a micro typed on a marca stays on it, as yours; «Annulla» puts it back (his §224)", async () => {
