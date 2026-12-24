@@ -119,8 +119,9 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
 ## 5. Micros
 - **FD-40** EFSA references by sex and age: pessimo < AR, ok AR–PRI (or < AI: an AI-only nutrient is never
   pessimo), ottimo PRI–UL, da evitare > UL only when the UL's scope is total intake (magnesium's is
-  supplements); sodium 2 g upper aim; vitamin D «dal cibo; il sole non è contato». [FOOD-02, FOOD-29, E5;
-  IOM 2000 doi:10.17226/9956; EFSA DRV 2017, UL v11 2025] — Today: built (AR only for A, C, folate, Ca, Fe).
+  supplements); sodium 2 g upper aim; vitamin D «dal cibo; il sole non è contato», so shown and never counted
+  among the day's «coperti» (Q-408 (a)). Sixteen micros (Q-486 (a)), E, K1, choline and zinc
+  (at 900 mg of phytate a day) among them. [FOOD-02, FOOD-29, E5; IOM 2000 doi:10.17226/9956; EFSA DRV 2017, UL v11 2025] — Today: built (`micros.ts`; AR only for A, C, folate, Ca, Fe, Zn).
 - **FD-41** Coverage (MOD-41, PRD-23): a micro is judged on a day only when the foods carrying a value for it make
   ≥ 80 % of the day's kcal, over a period when its judged days are ≥ 80 % of the logged (judged · logged · of shown);
   below, «non so»; the summary counts judged ones. [n11, FOOD-30, Q-620 (a)] — Today: the period's in `read/micros.ts`, drawn nowhere; Oggi judges any known value (not built).
@@ -131,6 +132,9 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   make a good score). [FOOD-01, FOOD-03, meal-score §8] — Today: built (`core/food/score.ts`).
 - **FD-51** Parts with fixed weights (adjustable: not now, x10). \* = the app's own numbers (FD-30), no source sets
   them: the voto says «dell'app*» (W-162; `registry.ts` `own`). [FOOD-01, meal-score §8 §9] — Today: built.
+  **«Prima di una sessione»** (MOD-43's moment; Q-181 (a), Q-484 (a)): a session, done or planned, starts 0–90 minutes after
+  the meal: carbs quality = 1 − its own score, satiety = 1 − its fibre half (protein not counted against), density weighs
+  half. [ISSN 2017; Burdon 2017: no clear benefit of low GI, so never lowers] — Today: built (`moment.ts`).
 
 | Part | Weight | 0 → 1 | Source |
 |---|---|---|---|
@@ -150,7 +154,7 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
 - **FD-54** The day score's food parts: «obiettivi del giorno» (40) = the mean of each macro's and limit's
   band score with the micros as one item (FD-41 applies); «distribuzione proteine» (15) = eaten meals with
   ≥ 0.3 g/kg protein (25 g without a weight), three or more full, none with fewer than two meals (Areta
-  2013). [ranges §5, meal-score §9 «DAY v2», FOOD-10] — Today: built (micros' coverage as FD-41 not).
+  2013); while the day goes its planned meals count too (FD-34, Q-482 (a)), a skipped one never. [ranges §5, meal-score §9 «DAY v2», FOOD-10] — Today: built (micros' coverage as FD-41 not).
 - **FD-55** **«Porzione»: a meal's ranges in its day** (MOD-64; his §369, §371; Q-69…Q-71, Q-73, Q-74 (a), 28 Nov).
   A ruolo's meals of a day are one part, on the screen too: a meal's macro chevrons are its ruolo's. Share u =
   the median of the ruolo's share of the day's kcal over his last 8 days with it (≥ 1 200 kcal eaten; from 3,

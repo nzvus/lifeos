@@ -119,7 +119,8 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
   now or before it is done, whatever was tapped; no control asks it (PAT-60's «Adesso · Previsto ·
   Prima» and the composer's «Mangiato · Previsto» go); an entry with no time is planned until done.
   The slack is a setting, 20 minutes by default; a past planned never done follows a setting:
-  skipped (default) · da confermare · confermato. In a folded part of the day a planned's icon is
+  «da confermare» (default: it stays planned until he ticks or deletes it) · «confermato» (done at its time); it
+  never turns skipped by itself (W-139, Q-406 (a)): «skipped» is a stored state (MOD-10) nothing sets today. In a folded part of the day a planned's icon is
   drawn dashed. [his 15 Nov «essere sicuri che quando si pianifica qualcosa in un orario futuro…
   sia sempre pianificato», his 20 Nov; reframe §11, proposal §38–§39, §108–§111] — Today: built
   (`core/entries/timing.ts`, `core/account/timing.ts`, `readDays`); the forms' state controls still
@@ -256,6 +257,13 @@ step 8 removes it; the model from then on is MOD-68.
   *Since the one-model change —* adds: a part judged in its whole's frame names its share and
   what moved it (MOD-64) in «Perché?» and in the open score. Today: the criterion's text in
   «Come valutiamo»; the moves by name on the tile: not built.
+  *Since the day card's change (archive/2026-12-02-day-card) —* adds a named context, **the «momento»** (his
+  W-25, 29 Nov; Q-181 (a)): a score mixes what a thing is, known in the Library, and what it is for, known only on a
+  day. In a moment some criteria are read their own way and some weigh their own way; they say «rispetto al
+  momento». **A moment never lowers** (Q-484 (a)): the thing takes the higher of its score alone and in the moment.
+  In the Library it shows its score alone and, for a moment he used it in 3 times or more that reads it better, that
+  score beside it, VIS-113's compare (Q-485 (a)). Today: built for a meal before a session (FD-51;
+  `core/food/moment.ts`, its test); a food's moment and the composer's «come sarà»: not built.
 - **MOD-44** **Decision**: what formulas must not rewrite (a closed day, a frozen target, a
   skipped entry), stored as rows. [concepts §9]
 
@@ -367,7 +375,9 @@ step 8 removes it; the model from then on is MOD-68.
   (PRD-23; on his 27 Nov export his usual day misses a real one by 12–15 points of the day's
   kcal at every hour, no better than a straight line). It has no word of its own on a screen:
   a lane is named by its quantity (Q-89 (a)). WHEN a signal's total on its frame is shown THEN
-  it equals its parts read by its way of growing, at every hour. WHEN a signal has under three
+  it equals its parts read by its way of growing, at every hour. A signal that grows by rate keeps each
+  part's piece (the kcal spese: base, day, steps, training, digest): WHEN its level is read by piece THEN the
+  pieces add up to the level at every minute, and each to its piece of the bar at the frame's end. WHEN a signal has under three
   placed parts in the day THEN what is read from their distribution says «non so». — Today:
   partial — the engine is built (`core/engines/signals`: by sum, by reading, by decay, by
   rate, the state); its first readers are the day's steps, the spend by the hour and
