@@ -10,14 +10,14 @@
  */
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
+import { ownsItem } from "./items";
 import type { Db } from "../db/db";
 import { decisions } from "../db/schema";
-import type { IsoDate } from "../engines/time";
-import { ownedBy, type Owner } from "../identity/owner";
 import { isoDay } from "../kinds/recurrence";
+import { ownedBy, type Owner } from "../identity/owner";
+import type { IsoDate } from "../engines/time";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
-import { ownsItem } from "./items";
 
 /** A ciclo of his in the catalog (MOD-36), archived ones too (a past day may be changed). */
 const ownsCycle = (w: Writer, id: string) => ownsItem(w.db, w.owner, id, "cycle");

@@ -1,15 +1,15 @@
 /**
  * No row lost or doubled between devices and the server over what Oggi writes (DT-66; ADR-0070,
- * W-237 A1). The rule of today (ADR-0070 «Amended», `core/sync/batch.ts`): the changed rows
- * travel whole, and on one row the later arrival at the server wins, on every side; a change
- * the schema refuses stops the device's sends, its outbox kept whole (Q-594 (a)).
+ * W-237 A1, A3). What two sides wrote on one pasto is joined on the device (`core/sync/rebase.ts`,
+ * Q-647 (a)): the changed pasto stays, two lines added both stay, of one field the later arrival at
+ * the server wins, on every side. What no rule joins stops the device's sends, its outbox kept
+ * whole (Q-594 (a)).
  *
- * The random runs keep off what the schema refuses — two sides adding a line to one pasto, one
- * side taking an entry away for good («Annulla» of an add) that another still writes under —
- * and hold everything else. What happens there is the last block's, a case each: the ones marked
- * `fails` are the findings of 22 Dec, for A3 to decide.
+ * The random runs draw every write and every act of Oggi (`oggi/day-acts.ts`), and the undo of any
+ * of them, on two devices and the server, each on whatever its database holds; sends are lost,
+ * repeated and out of order, and a device stays offline for long spells.
  */
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { setClosure } from "@lifeos/core/day/closure";
 import type { Db } from "@lifeos/core/db/db";
@@ -30,6 +30,7 @@ import {
 } from "@lifeos/core/entries";
 import { saveDock } from "@lifeos/core/account/dock";
 import { readFoodChoices } from "@lifeos/core/food/catalog";
+import { toLibrary } from "@lifeos/core/food/to-library";
 import {
   ownedBy,
   ownerFromVerifiedSession,
@@ -39,6 +40,8 @@ import { logEstimate, logThing } from "@lifeos/core/things/log";
 import { act } from "@lifeos/core/verbs/index";
 import { seeded, type Seeded } from "@lifeos/core/verbs/property";
 import { revert, revive, type Change } from "@lifeos/core/verbs/writer";
+import { ACTS, DRAWS, furnish, placeOf, runAct } from "./test-acts";
+import type { Place } from "../../(app)/oggi/day-acts";
 import { drawn, ids, phone, type Fault, type Phone, type Routes } from "./test-phone";
 
 const state = vi.hoisted(() => ({
@@ -96,9 +99,7 @@ async function lastRows(db: Db, o: Owner): Promise<Change[]> {
 
 /** What Oggi writes, by name: each on `db` as its page or worker would; false: nothing to do. */
 type Write = (db: Db, o: Owner, r: Seeded, side: string) => Promise<unknown>;
-/** The entries each side made (by id): only it touches their lines. */
-const madeBy = new Map<string, string>();
-const entry = async (db: Db, o: Owner, r: Seeded, kinds?: string[], side?: string) => {
+const entry = async (db: Db, o: Owner, r: Seeded, kinds?: string[]) => {
   const rows = await db
     .select({ id: s.entries.id })
     .from(s.entries)
@@ -109,18 +110,14 @@ const entry = async (db: Db, o: Owner, r: Seeded, kinds?: string[], side?: strin
         ...(kinds ? [inArray(s.entries.kind, kinds)] : []),
       ),
     );
-  const ids = rows
-    .map((x) => x.id)
-    .filter((id) => !side || madeBy.get(id) === side)
-    .sort();
+  const ids = rows.map((x) => x.id).sort();
   return ids.length ? r.pick(ids) : null;
 };
-const lineOf = async (db: Db, o: Owner, r: Seeded, side: string) => {
-  const all = await db
+const lineOf = async (db: Db, o: Owner, r: Seeded) => {
+  const rows = await db
     .select({ id: s.entryLines.id, entryId: s.entryLines.entryId })
     .from(s.entryLines)
     .where(ownedBy(s.entryLines, o));
-  const rows = all.filter((l) => madeBy.get(l.entryId) === side);
   return rows.length ? r.pick(rows.sort((a, b) => a.id.localeCompare(b.id))) : null;
 };
 const ctx = async (db: Db, o: Owner) => ({
@@ -179,16 +176,16 @@ const WRITES: Record<string, Write> = {
     const id = await entry(db, o, r);
     return id && setEntryNote(db, o, id, side + r.int(0, 99));
   },
-  quantity: async (db, o, r, side) => {
-    const l = await lineOf(db, o, r, side);
+  quantity: async (db, o, r) => {
+    const l = await lineOf(db, o, r);
     return l && setEntryLineQuantity(db, o, l.entryId, l.id, r.int(1, 400));
   },
-  addLine: async (db, o, r, side) => {
-    const id = await entry(db, o, r, EATEN, side);
+  addLine: async (db, o, r) => {
+    const id = await entry(db, o, r, EATEN);
     return id && addLine(db, o, id, r.int(1, 300));
   },
-  removeLine: async (db, o, r, side) => {
-    const l = await lineOf(db, o, r, side);
+  removeLine: async (db, o, r) => {
+    const l = await lineOf(db, o, r);
     return l && removeEntryLine(db, o, l.entryId, l.id);
   },
   trash: async (db, o, r) => {
@@ -202,10 +199,10 @@ const WRITES: Record<string, Write> = {
   },
   dock: async (db, o, r) =>
     saveDock(db, o, { pins: [r.pick(["water", "steps"])], off: [], step: {} }),
-  // of a change; an add's is `tapAndBack`, before another side can write under it
+  // of the side's last write, an add too
   undo: async (db, o) => {
     const rows = await lastRows(db, o);
-    if (!rows.length || rows.some((c) => c.before.length < c.after.length)) return false;
+    if (!rows.length) return false;
     return (await revert(db, o, rows)).ok;
   },
   tapAndBack: async (db, o, r, side) => {
@@ -213,6 +210,41 @@ const WRITES: Record<string, Write> = {
     return !!made && (await revert(db, o, await lastRows(db, o))).ok;
   },
 };
+// every act of the page, on what the database holds; its «Annulla» any time later (`act:undo`)
+const undos = new WeakMap<Db, { of: string; held: Change[][] }>();
+/** One person at a time on a database: another's start afresh. */
+const undosOf = (db: Db, o: Owner) => {
+  const had = undos.get(db);
+  if (had?.of === o.id) return had.held;
+  const held: Change[][] = [];
+  undos.set(db, { of: o.id, held });
+  return held;
+};
+for (const name of ACTS)
+  WRITES[`act:${name}`] = async (db, o, r) => {
+    const args = await DRAWS[name](db, o, r, TODAY);
+    if (!args) return false;
+    const held = undosOf(db, o);
+    const before = await db.$count(s.changes, ownedBy(s.changes, o));
+    const keep: Place["keep"] = async (write) => {
+      const value = await write();
+      // a device's list is squashed by a merge between writes, never during one
+      if ((await db.$count(s.changes, ownedBy(s.changes, o))) > before)
+        held.push(await lastRows(db, o));
+      return { value, undo: null };
+    };
+    await runAct(await placeOf(db, o, now, keep), name, args);
+    return (
+      name === "entryBand" || (await db.$count(s.changes, ownedBy(s.changes, o))) > before
+    );
+  };
+WRITES["act:undo"] = async (db, o, r) => {
+  const held = undosOf(db, o);
+  if (!held.length) return false;
+  const [rows] = held.splice(r.int(0, held.length - 1), 1);
+  return (await revert(db, o, rows!)).ok;
+};
+const plainKeep: Place["keep"] = async (write) => ({ value: await write(), undo: null });
 const addLine = (db: Db, o: Owner, id: string, grams: number) =>
   addEntryLine(db, o, id, {
     itemId: null,
@@ -225,6 +257,17 @@ const addLine = (db: Db, o: Owner, id: string, grams: number) =>
 
 /** Random runs; more by hand: `SYNC_RUNS=40`. */
 const RUNS = Number(process.env["SYNC_RUNS"] ?? 6);
+
+/** A side's entries out of the bin, and its lines, by id: what a write may take away. */
+async function there(db: Db, o: Owner): Promise<Set<string>> {
+  const live = and(ownedBy(s.entries, o), isNull(s.entries.deletedAt));
+  const entries = await db.select({ id: s.entries.id }).from(s.entries).where(live);
+  const lines = await db
+    .select({ id: s.entryLines.id })
+    .from(s.entryLines)
+    .where(ownedBy(s.entryLines, o));
+  return new Set([...entries, ...lines].map((x) => x.id));
+}
 
 /** Every side equal: each table row by row, by id none missing and none twice. */
 async function expectEqual(o: Owner, phones: Phone[], what: string) {
@@ -243,6 +286,7 @@ describe("two devices and the server write what Oggi writes (DT-66, ADR-0070)", 
     "random run %i",
     async (seed) => {
       const o = await person();
+      await furnish(server, o, TODAY);
       const r = seeded(2_237 + seed);
       const phones = [await phone(o, routes), await phone(o, routes)];
       const seen: Record<string, number> = {};
@@ -263,22 +307,35 @@ describe("two devices and the server write what Oggi writes (DT-66, ADR-0070)", 
         { db: phones[1]!.db, name: "U" },
       ];
       const log: string[] = [];
+      const offline = new Map<Phone, number>();
+      const deck: string[] = [];
+      // every entry and line ever there, and those some write took away
+      const [ever, taken] = [await there(server, o), new Set<string>()];
       for (let i = 0; i < 160; i++) {
         const x = r.next();
         if (x < 0.72) {
           const side = r.pick(sides);
-          const name = r.pick(Object.keys(WRITES));
-          const did = await WRITES[name]!(side.db, o, r, side.name);
+          // each write in turn, shuffled again when all were drawn: none is left out by chance
+          if (!deck.length) deck.push(...Object.keys(WRITES).sort(() => r.next() - 0.5));
+          const name = deck.pop()!;
+          const before = await there(side.db, o);
+          const got = await WRITES[name]!(side.db, o, r, side.name);
+          // the value before may be empty text: only a refusal is none
+          const did = got !== false && got !== null;
+          const left = await there(side.db, o);
+          for (const id of left) ever.add(id);
+          for (const id of before) if (!left.has(id)) taken.add(id);
           log.push(`${side.name}:${name}${did ? "" : "-"}`);
           if (did) saw(name);
-          const mine = await side.db
-            .select({ id: s.entries.id })
-            .from(s.entries)
-            .where(ownedBy(s.entries, o));
-          for (const { id } of mine) if (!madeBy.has(id)) madeBy.set(id, side.name);
         } else if (x < 0.78) await r.pick(phones).net.land((n) => r.int(0, n - 1));
         else {
           const p = r.pick(phones);
+          if (i < (offline.get(p) ?? 0)) continue;
+          if (r.next() < 0.08) {
+            offline.set(p, i + r.int(30, 70));
+            saw("offline");
+            continue;
+          }
           log.push(`${p === phones[0] ? "T" : "U"}:kick`);
           await p.device.kick().catch((e) => {
             throw new Error(`${log.join(" ")}\n${String(e?.cause ?? e)}`);
@@ -294,6 +351,10 @@ describe("two devices and the server write what Oggi writes (DT-66, ADR-0070)", 
       for (const p of phones)
         expect(p.device.state, log.join(" ")).toMatchObject({ at: "synced", outbox: 0 });
       await expectEqual(o, phones, log.join(" "));
+      // none lost: what is no longer there, a write on some side took away
+      const end = await there(server, o);
+      const lost = [...ever].filter((id) => !end.has(id) && !taken.has(id));
+      expect(lost, log.join(" ")).toEqual([]);
       for (const p of phones) await p.close();
       for (const [k, n] of Object.entries(seen)) met[k] = (met[k] ?? 0) + n;
     },
@@ -301,7 +362,7 @@ describe("two devices and the server write what Oggi writes (DT-66, ADR-0070)", 
 
   it("the runs held every write and every fault", () => {
     console.log("[oggi sync]", JSON.stringify(met));
-    const all = [...Object.keys(WRITES), "lost", "late", "answer-lost"];
+    const all = [...Object.keys(WRITES), "lost", "late", "answer-lost", "offline"];
     expect(all.filter((k) => !met[k])).toEqual([]);
   });
 });
@@ -321,15 +382,15 @@ async function withMeal() {
   return { o, p, id: made.id, rows: made.undo };
 }
 
-describe("one entry written on both sides before a sync: the later arrival wins (ADR-0070)", () => {
-  it("edited there and trashed here: the trash, sent later, wins on both; no row goes", async () => {
+describe("one entry written on both sides before a sync: the changed pasto stays (Q-647 (a))", () => {
+  it("edited there and trashed here: the changed pasto stays on both (Q-647 (a)); no row goes", async () => {
     const { o, p, id } = await withMeal();
     await setEntryNote(server, o, id, "server");
     await trashEntry(p.db, o, id);
     await p.settle();
-    await expectEqual(o, [p], "trash after edit");
+    await expectEqual(o, [p], "trash and edit");
     const [e] = await server.select().from(s.entries).where(eq(s.entries.id, id));
-    expect([e!.deletedAt !== null, e!.note]).toEqual([true, ""]);
+    expect([e!.deletedAt !== null, e!.note]).toEqual([false, "server"]);
   });
 
   it("trashed there and edited here: the edit, sent later, brings it back on both", async () => {
@@ -343,7 +404,7 @@ describe("one entry written on both sides before a sync: the later arrival wins 
   });
 });
 
-describe("what the schema refuses: findings of 22 Dec (W-237 A1; for A3)", () => {
+describe("what two sides do to one pasto (the findings of 22 Dec, W-237 A1; Q-647 (a))", () => {
   const line = async (db: Db, o: Owner, id: string, grams: number) => {
     const made = await addLine(db, o, id, grams);
     if (!made) throw new Error("line refused");
@@ -355,17 +416,18 @@ describe("what the schema refuses: findings of 22 Dec (W-237 A1; for A3)", () =>
     await expectEqual(o, [p], "after");
   };
 
-  it("a line added to one pasto on both: refused `conflict`, the phone stops, both rows kept (Q-594 (a))", async () => {
+  it("a line added to one pasto on both: both stay, the phone's after the server's", async () => {
     const { o, p, id } = await withMeal();
-    await line(server, o, id, 10);
+    const theirs = await line(server, o, id, 10);
     const mine = await line(p.db, o, id, 20);
-    await p.device.kick();
-    expect(p.device.state).toMatchObject({ at: "stopped", why: "conflict", outbox: 1 });
-    expect((await ids(p.db, o))["entry_lines"]).toContain(mine);
-    // opened again it stops again: nothing of the phone's goes until someone decides
-    await p.device.open();
-    await p.device.kick();
-    expect(p.device.state).toMatchObject({ at: "stopped", why: "conflict", outbox: 1 });
+    await after(o, p);
+    const lines = await server
+      .select({ id: s.entryLines.id, position: s.entryLines.position })
+      .from(s.entryLines)
+      .where(eq(s.entryLines.entryId, id));
+    const at = new Map(lines.map((l) => [l.id, l.position]));
+    expect(lines).toHaveLength(3);
+    expect(at.get(mine)!).toBeGreaterThan(at.get(theirs)!);
   });
 
   it("the Piano of today written on both: refused, so the device only reads it (`day-load.ts`)", async () => {
@@ -391,50 +453,132 @@ describe("what the schema refuses: findings of 22 Dec (W-237 A1; for A3)", () =>
     expect(p.device.state).toMatchObject({ at: "stopped", why: "conflict" });
   });
 
-  it("the same, seen from the phone: the take throws, its row is on the server, it stays «syncing»", async () => {
+  it("the same, the server's line gone again: the phone's is sent once, and more comes down", async () => {
     const { o, p, id } = await withMeal();
     await removeEntryLine(server, o, id, await line(server, o, id, 10));
     const mine = await line(p.db, o, id, 20);
-    for (let k = 0; k < 2; k++) {
-      await expect(p.device.kick()).rejects.toThrow("entry_lines");
-      expect(p.device.state.at).toBe("syncing");
-    }
-    // nothing lost or doubled: sent again each time, stored once; but nothing more comes down
+    await after(o, p);
     expect((await ids(server, o))["entry_lines"]).toContain(mine);
-    expect(await p.outbox()).toHaveLength(1);
     await setEntryNote(server, o, id, "dal server");
-    await expect(p.device.kick()).rejects.toThrow("entry_lines");
+    await after(o, p);
     const [e] = await p.db.select().from(s.entries).where(eq(s.entries.id, id));
-    expect(e!.note).toBe("");
+    expect(e!.note).toBe("dal server");
   });
 
-  it.fails(
-    "a line added and taken away there, one added here: the phone takes the server's changes",
-    async () => {
-      const { o, p, id } = await withMeal();
-      await removeEntryLine(server, o, id, await line(server, o, id, 10));
-      await line(p.db, o, id, 20);
-      await after(o, p);
-    },
-  );
+  it("a line added and taken away there, one added here: the phone takes the server's changes", async () => {
+    const { o, p, id } = await withMeal();
+    await removeEntryLine(server, o, id, await line(server, o, id, 10));
+    await line(p.db, o, id, 20);
+    await after(o, p);
+  });
 
-  it.fails(
-    "a pasto taken back there («Annulla»), a value changed here: the phone's write lands",
-    async () => {
-      const { o, p, id, rows } = await withMeal();
-      expect(await revert(server, o, rows)).toEqual({ ok: true });
-      await setEntryServings(p.db, o, id, "2");
-      await after(o, p);
-    },
-  );
+  it("a pasto taken back there («Annulla»), a value changed here: the phone's write lands", async () => {
+    const { o, p, id, rows } = await withMeal();
+    expect(await revert(server, o, rows)).toEqual({ ok: true });
+    await setEntryServings(p.db, o, id, "2");
+    await after(o, p);
+    // it is there on both, with what was changed
+    expect((await ids(server, o))["entries"]).toEqual([id]);
+  });
 
-  it.fails(
-    "a pasto taken back here («Annulla»), a line added there: the phone takes the change",
-    async () => {
-      const { o, p, id, rows } = await withMeal();
-      await line(server, o, id, 10);
-      expect(await revert(p.db, o, rows)).toEqual({ ok: true });
-      await after(o, p);
-    },
-  );
+  it("a pasto taken back here («Annulla»), a line added there: the phone takes the change", async () => {
+    const { o, p, id, rows } = await withMeal();
+    await line(server, o, id, 10);
+    expect(await revert(p.db, o, rows)).toEqual({ ok: true });
+    await after(o, p);
+    expect((await ids(server, o))["entries"]).toEqual([id]);
+  });
+
+  it("a pasto taken back there («Annulla»), a line added here and then the bin: gone on both", async () => {
+    const { o, p, id, rows } = await withMeal();
+    expect(await revert(server, o, rows)).toEqual({ ok: true });
+    await line(p.db, o, id, 20);
+    await trashEntry(p.db, o, id);
+    await after(o, p);
+    expect((await ids(server, o))["entries"] ?? []).toEqual([]);
+  });
+
+  it("a pasto saved in the Elenco on both under one name: one, and both pasti name it", async () => {
+    const { o, p, id } = await withMeal();
+    const made = [await toLibrary(server, o, id), await toLibrary(p.db, o, id)];
+    expect(made).toEqual([expect.anything(), expect.anything()]);
+    await after(o, p);
+    const saved = await server
+      .select({ id: s.catalogItems.id })
+      .from(s.catalogItems)
+      .where(and(ownedBy(s.catalogItems, o), eq(s.catalogItems.catalog, "recipe")));
+    expect(saved).toHaveLength(1);
+    const [e] = await server.select().from(s.entries).where(eq(s.entries.id, id));
+    expect(e!.itemId).toBe(saved[0]!.id);
+  });
+
+  it("a saved pasto taken away and saved again here, unsent, while the server wrote: taken", async () => {
+    const { o, p, id } = await withMeal();
+    await toLibrary(server, o, id);
+    await p.device.kick();
+    const first = await server.select().from(s.changes).where(ownedBy(s.changes, o));
+    const saved = first.sort((a, b) => a.seq - b.seq).at(-1)!;
+    const back = saved.rows.map((c) => revive(c as Change));
+    expect(await revert(p.db, o, back)).toEqual({ ok: true });
+    await toLibrary(p.db, o, id);
+    await setEntryNote(server, o, id, "server");
+    await after(o, p);
+  });
+
+  it("one pasto changed on both, a field each: both changes stay (Q-647 (a))", async () => {
+    const { o, p, id } = await withMeal();
+    await setEntryNote(server, o, id, "server");
+    await setEntryStatus(p.db, o, id, "skipped", { at: now, today: TODAY });
+    await after(o, p);
+    const [e] = await server.select().from(s.entries).where(eq(s.entries.id, id));
+    expect([e!.note, e!.status]).toEqual(["server", "skipped"]);
+  });
+
+  it("a planned blocco ticked offline and on the server too: the sync goes on", async () => {
+    const o = await person();
+    await furnish(server, o, TODAY);
+    const p = await phoneOf(o);
+    await p.device.kick();
+    const [planned] = await server
+      .select()
+      .from(s.entries)
+      .where(and(ownedBy(s.entries, o), isNotNull(s.entries.blockId)));
+    // its entry was there: the same row on both, done once
+    for (const [db, at] of [
+      [server, now],
+      [p.db, new Date(+now + 60_000)],
+    ] as const)
+      expect(
+        await runAct(await placeOf(db, o, at, plainKeep), "changeStatus", [
+          planned!.id,
+          "done",
+        ]),
+      ).toMatchObject({ was: "planned" });
+    await after(o, p);
+    // a day whose entry the server had not written yet: the device picks the blocco's thing, the
+    // server writes the Piano's entry and ticks it
+    const day = addDays(TODAY, 1);
+    await runAct(await placeOf(p.db, o, now, plainKeep), "logPick", [
+      "kind:water",
+      day,
+      780,
+      planned!.blockId,
+    ]);
+    const { id: _id, createdAt: _c, updatedAt: _u, ...row } = planned!;
+    const [theirs] = await server
+      .insert(s.entries)
+      .values({ ...row, day, status: "planned" })
+      .returning();
+    await runAct(await placeOf(server, o, now, plainKeep), "changeStatus", [
+      theirs!.id,
+      "done",
+    ]);
+    await after(o, p);
+    const there = await server
+      .select({ blockId: s.entries.blockId })
+      .from(s.entries)
+      .where(and(ownedBy(s.entries, o), eq(s.entries.day, day)));
+    // both kept, one of them the blocco's: he takes one away if he wants
+    expect(there.map((e) => e.blockId !== null).sort()).toEqual([false, true]);
+  });
 });

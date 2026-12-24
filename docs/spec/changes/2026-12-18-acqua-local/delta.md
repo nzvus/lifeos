@@ -13,7 +13,10 @@ whole»; the rest holds under every option.
   the server says it is stored; WHEN the sync route gets a batch THEN it checks the session's owner
   owns every row and every table, stores the rows (an «after» set by its key, a «before» with no
   «after» removed) in one transaction, and a change id it already stored changes nothing; the later
-  arrival wins; WHEN a device asks with its mark THEN it gets what changed on the server since, and a
+  arrival wins; WHEN others changed something since the device's mark THEN nothing is stored and the
+  device joins its unsent writes to theirs before it sends again: a changed pasto stays, two lines
+  added both stay, one field changed on both is this device's (Q-647 (a); `core/sync/rebase.ts`);
+  WHEN a device asks with its mark THEN it gets what changed on the server since, and a
   new mark. WHEN a device and the server have seen the same changes THEN their tables are equal, row
   for row (the random-input test: losses, repeats, reorders; ADR-0069 trial 4). [ADR-0070; Q-570
   (a), Q-571 (a)] WHERE a verb's rows are drawn on no device (the timings, Q-592 (a)) THEN they
