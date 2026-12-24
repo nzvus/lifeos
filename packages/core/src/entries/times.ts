@@ -7,17 +7,38 @@
 import { and, eq, isNull } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
-import { entries } from "../db/schema";
+import { readClock } from "../day/read";
+import { entries, entryValues } from "../db/schema";
 import { instantAt, localParts, type DayClock, type IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
+import { kindRegistry, mealRoleAt } from "../kinds";
 import { call, defineVerb } from "../verbs/door";
-import type { Change } from "../verbs/writer";
+import type { Change, Writer } from "../verbs/writer";
 import { DEVICE } from "../band/said";
 import { deviceField } from "./beside";
 import { dayClock, time } from "./inputs";
 import { stateAt, TIMING_DEFAULTS } from "./timing";
 
 const thisEntry = (id: string) => eq(entries.id, id);
+
+/**
+ * A pasto's ruolo follows its hour while the hour gave it (FD-10: «from the time when not chosen»,
+ * `roleSource` «auto»); one the user chose, or whose source is not said, stays.
+ */
+async function roleFollows(w: Writer, id: string, kind: string, at: Date) {
+  const { fields } = kindRegistry().get(kind);
+  if (!fields.some((f) => f.key === "roleSource")) return;
+  const of = (field: string) =>
+    and(eq(entryValues.entryId, id), eq(entryValues.field, field))!;
+  const [source] = await w.db
+    .select({ text: entryValues.text })
+    .from(entryValues)
+    .where(and(ownedBy(entryValues, w.owner), of("roleSource")));
+  if (source?.text !== "auto") return;
+  const { clock, roleBounds } = await readClock(w.db, w.owner);
+  const text = mealRoleAt(localParts(at, clock.timeZone).minute, roleBounds);
+  await w.change(entryValues, of("role"), { text });
+}
 
 /** «Sposta»: a planned entry at another time (start and end together); false when not a live planned one. */
 export const moveEntryVerb = defineVerb({
@@ -29,6 +50,7 @@ export const moveEntryVerb = defineVerb({
       and(thisEntry(id), eq(entries.status, "planned"), isNull(entries.deletedAt))!,
       { startAt, endAt },
     );
+    if (rows[0]) await roleFollows(w, id, rows[0].kind, startAt);
     return rows.length > 0;
   },
 });
@@ -77,7 +99,9 @@ const unmoved = (
  * A live entry at another minute of its own day (his §241 (j): «nella timeline devi avere modo di
  * modificare l'orario»; ACT on OBJ entry, PAT-13), `minute` its wall clock 0…1439, or with no
  * time (null: «Senza orario»). Its
- * end moves with it, its day stays; the time decides the state again (MOD-15), skipped kept.
+ * end moves with it, its day stays; the time decides the state again (MOD-15), skipped kept; a
+ * pasto's ruolo follows (FD-10). A kind the rail shows at its end (`anchor`: a night's waking,
+ * VIS-60) has that end typed, as on its tile (`setEntryEnd`): its bed stays.
  * Answers the minute it had (null: none), for «Annulla»; undefined when there is no such entry.
  */
 export const setEntryTimeVerb = defineVerb({
@@ -93,6 +117,8 @@ export const setEntryTimeVerb = defineVerb({
     const row = await timesOf(w.db, w.owner, id);
     // a day a device counts has no hour of its own (`beside.ts`)
     if (!row || deviceField(row)) return undefined;
+    const atEnd = row.endAt !== null && kindRegistry().get(row.kind).anchor === "end";
+    if (atEnd && minute !== null) return moveEnd(w, id, row, "end", minute, clock);
     if (unmoved(row, row.startAt, minute, clock)) return minute;
     const day = row.day as IsoDate;
     // a wall time before the day's boundary is the night after (a DayMin past 1440)
@@ -108,7 +134,9 @@ export const setEntryTimeVerb = defineVerb({
       endAt,
       status: stateAt(row.status, startAt, TIMING_DEFAULTS.slackMin, now),
     });
-    return row.startAt ? localParts(row.startAt, clock.timeZone).minute : null;
+    if (startAt) await roleFollows(w, id, row.kind, startAt);
+    const was = atEnd ? row.endAt : row.startAt;
+    return was ? localParts(was, clock.timeZone).minute : null;
   },
 });
 
@@ -124,6 +152,28 @@ export async function setEntryTime(
 ): Promise<number | null | undefined> {
   if (minute !== null && !wallMinute(minute)) return undefined;
   return call(db, owner, setEntryTimeVerb, { id, minute, clock, now }, into);
+}
+
+/** One end of a span at a wall minute, against its other end; the minute it had. */
+async function moveEnd(
+  w: Writer,
+  id: string,
+  row: NonNullable<Awaited<ReturnType<typeof timesOf>>>,
+  end: "start" | "end",
+  minute: number,
+  clock: DayClock,
+): Promise<number | undefined> {
+  if (!row.startAt || !row.endAt) return undefined;
+  const was = end === "start" ? row.startAt : row.endAt;
+  if (unmoved(row, was, minute, clock)) return minute;
+  const other = (end === "start" ? row.endAt : row.startAt).getTime();
+  const at = [-2, -1, 0, 1, 2]
+    .map((k) => instantAt(row.day as IsoDate, minute + 1440 * k, clock).getTime())
+    .filter((t) => (end === "start" ? t < other : t > other));
+  if (at.length === 0) return undefined;
+  const t = new Date(end === "start" ? Math.max(...at) : Math.min(...at));
+  await w.change(entries, thisEntry(id), end === "start" ? { startAt: t } : { endAt: t });
+  return localParts(was, clock.timeZone).minute;
 }
 
 /**
@@ -144,21 +194,7 @@ export const setEntryEndVerb = defineVerb({
   write: async (w, { id, end, minute, clock }) => {
     if (!wallMinute(minute)) return undefined;
     const row = await timesOf(w.db, w.owner, id);
-    if (!row?.startAt || !row.endAt) return undefined;
-    if (unmoved(row, end === "start" ? row.startAt : row.endAt, minute, clock))
-      return minute;
-    const other = (end === "start" ? row.endAt : row.startAt).getTime();
-    const at = [-2, -1, 0, 1, 2]
-      .map((k) => instantAt(row.day as IsoDate, minute + 1440 * k, clock).getTime())
-      .filter((t) => (end === "start" ? t < other : t > other));
-    if (at.length === 0) return undefined;
-    const t = new Date(end === "start" ? Math.max(...at) : Math.min(...at));
-    await w.change(
-      entries,
-      thisEntry(id),
-      end === "start" ? { startAt: t } : { endAt: t },
-    );
-    return localParts(end === "start" ? row.startAt : row.endAt, clock.timeZone).minute;
+    return row && moveEnd(w, id, row, end, minute, clock);
   },
 });
 
