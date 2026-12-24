@@ -76,8 +76,7 @@ import {
 import { readCreatine } from "@lifeos/core/food/creatine-read";
 import { readExerciseJudged } from "@/features/training/session-score";
 import { hasParts } from "@lifeos/core/kinds/traits";
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { UUID } from "@lifeos/core/shapes";
 
 export default async function GymPage({
   params,

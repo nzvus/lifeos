@@ -31,8 +31,7 @@ import { changeMovement, removeMovement } from "../../aggiungi/spesa/actions";
 import { readCategories } from "@lifeos/core/money";
 import { MovementForm } from "@/features/money/MovementForm";
 import { categoryOptions } from "@/features/money/options";
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { UUID } from "@lifeos/core/shapes";
 
 export default async function EntryEditPage({
   params,

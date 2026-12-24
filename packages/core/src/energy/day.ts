@@ -32,6 +32,7 @@ import { onceEach, readingTotal, type Part, type Reading } from "../engines/sign
 import { addDays, type IsoDate } from "../engines/time";
 import { hoursOnFeetOn, type Feet } from "./feet";
 import type { EnergyRows } from "./read";
+import { median } from "../engines/stats";
 
 const WALK_SHARE = 0.3;
 /** A trained person repeating sessions: half the next-day tail of new work. */
@@ -280,10 +281,7 @@ export function offSpanRate(
     if (hours >= 1 && r.steps > walked) rates.push((r.steps - walked) / hours);
   }
   if (rates.length < USUAL_MIN_DAYS) return null;
-  rates.sort((a, b) => a - b);
-  const mid = rates.length >> 1;
-  const median = rates.length % 2 ? rates[mid]! : (rates[mid - 1]! + rates[mid]!) / 2;
-  return Math.min(OFF_SPAN_PER_HOUR.high, Math.max(OFF_SPAN_PER_HOUR.low, median));
+  return Math.min(OFF_SPAN_PER_HOUR.high, Math.max(OFF_SPAN_PER_HOUR.low, median(rates)));
 }
 
 /** The day's usual steps beyond its spans, when no reading came after them (Q-478 (a)). */

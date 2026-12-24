@@ -5,16 +5,16 @@
  * (advance, on skip, start) are its values, edited in place; paused = Archivia (PL-70).
  */
 import { Box, F, List, type BoxEntry } from "@lifeos/kit";
-import { ownerClock } from "@/app/_server/clock";
-import { addDays, logicalDay } from "@lifeos/core/engines/time";
+import { ownerToday } from "@/app/_server/clock";
+import { addDays } from "@lifeos/core/engines/time";
 import { typeOfItem } from "@lifeos/core/kinds/catalog";
 import { readCycleBook, readDayPlans, readSessionKeys } from "@lifeos/core/plans";
 import { plan } from "@/i18n/plan";
 import type { Build } from "./extras";
 import { ThisTime } from "@/features/plan/ThisTime";
 import { chooseStep, moveStep, skipStep } from "../../../oggi/[[...day]]/plan-actions";
+import { ISO_DAY } from "@lifeos/core/shapes";
 
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const CLOCK = /^\d{2}:\d{2}$/;
 const LINE = /^(step|[0-9a-f-]{36})$/;
 
@@ -22,7 +22,7 @@ const w = plan.cycle;
 const HISTORY_DAYS = 14;
 
 export const cycleExtra: Build = async (db, owner, id, query) => {
-  const today = logicalDay(new Date(), (await ownerClock()).clock);
+  const today = await ownerToday();
   const [book, plans, done] = await Promise.all([
     readCycleBook(db, owner),
     readDayPlans(db, owner, today, today, today),
@@ -65,7 +65,7 @@ export const cycleExtra: Build = async (db, owner, id, query) => {
       value: w.done,
     }));
   // Reached from a line's tag on a day (proposal §32, slice 2): «Questa volta» for that day.
-  const day = query["giorno"] && ISO.test(query["giorno"]) ? query["giorno"] : null;
+  const day = query["giorno"] && ISO_DAY.test(query["giorno"]) ? query["giorno"] : null;
   const that = day
     ? (await readDayPlans(db, owner, day, day, today))
         .get(day)

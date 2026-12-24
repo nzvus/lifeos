@@ -9,11 +9,10 @@
  */
 import { notFound, redirect } from "next/navigation";
 import { F } from "@lifeos/kit";
-import { ownerClock } from "@/app/_server/clock";
+import { ownerToday } from "@/app/_server/clock";
 import { fetchOff } from "@/app/_server/openfoodfacts";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
-import { logicalDay } from "@lifeos/core/engines/time";
 import { isValidGtin } from "@lifeos/core/food/barcode";
 import { readFoodChoices } from "@lifeos/core/food/catalog";
 import { SNAPSHOT_FIELDS } from "@lifeos/core/food/choices";
@@ -27,7 +26,7 @@ import type { NewFormRender } from "./new-forms";
 /** Only back to the composer: anything else in `torna` is ignored. */
 const BACK = /^\/aggiungi\/pasto(\?giorno=\d{4}-\d{2}-\d{2})?$/;
 
-const today = async () => logicalDay(new Date(), (await ownerClock()).clock);
+const today = ownerToday;
 
 /** A food's own values per 100 as the form's starting text («Parti da», PAT-16). */
 async function valuesOf(id: string): Promise<Record<string, string> | null> {

@@ -13,8 +13,7 @@ import { RoutineComposer } from "@/features/training/RoutineComposer";
 import { training } from "@/i18n/training";
 import type { NewFormRender } from "./new-forms";
 import { saveRoutine } from "./routine-actions";
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { UUID } from "@lifeos/core/shapes";
 
 async function context() {
   const owner = await requireOwner();
