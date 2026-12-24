@@ -264,6 +264,11 @@ step 8 removes it; the model from then on is MOD-68.
   In the Library it shows its score alone and, for a moment he used it in 3 times or more that reads it better, that
   score beside it, VIS-113's compare (Q-485 (a)). Today: built for a meal before a session (FD-51;
   `core/food/moment.ts`, its test); a food's moment and the composer's «come sarà»: not built.
+  *Since the gym's change (archive/2026-12-04-gym) —* adds (his W-162; Q-446 (a), 11 Dec): **his usual never judges alone
+  where a standard exists**: a part read on «history» also takes a fixed band WHEN the evidence has one, the worse of the
+  two counts; one left on «history» alone says why. **A label says what a number stands on** (22 Dec): WHEN a criterion's
+  numbers are set by no source THEN it is declared `own` and its words end «I numeri sono dell'app*». Built
+  (`judgements/registry.ts`; `judgements.test.ts`, core and `i18n`).
 - **MOD-44** **Decision**: what formulas must not rewrite (a closed day, a frozen target, a
   skipped entry), stored as rows. [concepts §9]
 

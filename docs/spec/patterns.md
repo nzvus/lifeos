@@ -132,7 +132,7 @@ A screen is only a composition of these pieces (PRD-18).
   A `ref` field is a row, a choice of his live objects of its catalog (`readRefs`); a field marked
   `internal` is stored, never a row. Kit: `ObjectPage` ✓; the shared Box from the registry ◐
   (Deliver ③): the plan `core/engines/view/box.ts` ✓, `ThingBox` ✓ (`MealBox` is it with a
-  meal's doors), an ingredient in Library ✓; Today, exercises, routines, goals not yet.
+  meal's doors), an ingredient in Library ✓; a session, a routine and an exercise share the gym's pieces (PAT-106); goals not yet.
 - **PAT-31** **Entry header**, the same for every type: quanto (× servings / quantity) · quando
   (time, previsto/fatto/saltato) · ↺ only when its catalog object changed after it · «⋯».
   The body below edits in place. Kit ✓ `EntryHeader`. [n02, FOOD-38, FOOD-47]
@@ -241,6 +241,13 @@ A screen is only a composition of these pieces (PRD-18).
   (W-139, Q-407 (a)): each set the gym proposes for today dashed, the last time behind, the record above, no voto;
   its head says the expected minutes («≈ 53 min»), its time chart has no point for today until a working set is
   done. — Today: built (`session-score.ts` `drawnAsRoutine`; `session-score.test.ts`).
+  **A session and an exercise are drawn by the gym's pieces** (Q-422 (a), Q-435 (a), 10 Dec, over the cube there; his «andrebbe
+  tutto conformato sia nella sessione live, sia nella timeline, sia nell elenco»): on the day, done or going, in a routine's
+  box and in an exercise's own, WHEN it is open THEN it is PAT-63's chips and card, from the one reader of a session.
+  On the day only a done session's sets are changed there, their step tiles under the bars, times kept (Q-468 (U)); one going
+  is read, the gym changes it. A routine's box starts its row of sessions with «La prossima», what it will ask next time, every
+  set to do. The cube stays for a session whose sets cannot be read. — Today: built (`ground.ts`, `routine-next.ts`,
+  `library/routine-box.tsx`; tests cite Q-435).
 
 - **PAT-107** **«Di solito»** (Q-50 (a)): an object that has standards shows
   them as the first tiles of its own value row (FactRow), no new frame: «Di solito» (or
@@ -516,42 +523,39 @@ A screen is only a composition of these pieces (PRD-18).
 - **PAT-63** **Timer** capture for interval types (set,
   rest, run, study): states, saved instants, resume after closing; without network the entries
   wait on the phone and leave by themselves when it returns, shown «da inviare». **A live
-  activity takes the whole screen, in its type's own look** (his 29 Nov, §9, §12, §14:
-  «tutto lo schermo» · «riprendere lo stile del tipo, aggiungere una UI più da controllo,
-  da sessione live e basta» · «lo sfondo principale sia B, G, H»): no page header, no
-  section title. **The ground** is what the type's Box shows — for a session the cube
-  (PAT-106: done solid, proposed dashed, the last time behind; a tap on a bar lights that
-  set, ACT-13), the exercises' chips (a tap goes there) and the score's row. **The
-  control** is one thing over it, designed whole by priority (VIS-110): the clock, the
-  lit set's numbers, the one primary and the other verbs, with the facts a hand needs
-  beside them. Its controls are the kit's size (VIS-05: drawn small, touched at 44),
-  never enlarged; every text in a tile (VIS-111). No dots row, no «Da fare» list, no auto
-  mode. **Three parts** (his §16, his «yc» on Q-119 (a), §18): *over the ground*, what
-  informs — the activity's advancement (for a session «serie n di N» and one segment per
-  exercise in its muscle's colour, as wide as its sets, full when done, the one of now
-  marked) and the way out; *the ground*, with the lit set ringed; *under it, fixed at
-  the foot*, the control — the lit set's numbers as step tiles (− n +), then **one
-  primary that is the clock**: its word is what a tap does, its number the rest left (the
-  set's seconds while it runs, «+m:ss» past the rest), and it fills as the rest passes;
-  the rare verbs after it. What the ground already says (the last time, the record) is
-  not repeated in the control (PRD-29). A fact never has a key's look. **What is asked
-  beside the key is a tile** (a choice, never a key): for a session RIR on a lit past
-  set and after an exercise's last one, «come ti senti» before the first. **Under the
-  score's row, one tile**: the criterion that lost most points and what to do about it,
-  with «?» small at its end, the way to «Come valutiamo» (PAT-51; his §16, Q-121 (a)) —
-  no «?» key of its own. [Q-101 (a) as answered at stop B, then §12, §14, §16, §18]
-  **The look** (his §20, his «yc» on Q-125 (1), §23): the control stands on the page's
-  own ground — no band, no state tint — with the strip's tiles; **the key's colour is the
-  state**: dim and filling in the type's colour while he waits, green when a tap starts
-  (before a set, and from the instant the wait is over, counting up), the type's colour
-  while he works (VIS-85: still the one filled primary). The strip has a second line: the
-  part of now by name in its colour, and the time left. **The last time is behind and
-  beside the present**: a faint bar with a dotted top behind each column of the cube
-  (done and to do), and after each number's name on the lit set's step tiles
-  («···· 10»). **The wait's length is a step tile after the key** (Q-123 (a)).
-  — Today: built (kit `LiveStrip` with `note`, `LiveFoot`, `ClockKey` with `tone`,
-  `StepTiles` with `was`, the `Cube`'s `mark` and last-time bar, `InfoTile`'s `why`;
-  `features/training/Gym.tsx`, `gym-control.ts`).
+  activity takes the whole screen, in its type's own look** (his 29 Nov; his «mi piace» of 5 Dec on round K; W-107…W-117,
+  Q-363…Q-365, Q-370, Q-373): fixed, the nav hidden, no page header, no box, four parts 6 px apart; every text in a tile
+  (VIS-111), its controls the kit's size (VIS-05). For a session:
+  **the head**, 44 high: the name in a tile at the far left; the score's row tile (a tap opens the score under the head,
+  small); the strip — a segment an exercise in its muscle's colour, as wide as its sets, the muscle of now and the time
+  left; the save, an icon in the key's green. WHEN the name is held THEN its verb takes the head's place: «Elimina la sessione»,
+  asked first, 30 days in the bin, none while a set runs (Q-581 (a));
+  **the exercises' row**: the add first (`AddTile`, PAT-109: only exercises), then a chip each, a mark a set: a warm-up small,
+  a done set in its judged colour, one to do a ring. A tap goes there. WHEN a chip is held THEN its verbs take the row's
+  place: Cambia (not begun), Togli (its sets with it, «Annulla»; Q-417 (a)); nothing on a row takes more than the row;
+  **the card**, two views a tap apart: the lit exercise's sets as bars (height the load, reps at the foot, solid in the
+  judged colour or outline and hatch while to do, VIS-22), the pausa before each a block judged too (TR-63), **the last
+  time a section at the foot of each** with its number (Q-426 (a)), a star on a set that reached his most reps at that load
+  (Q-432 (a)), the legend in three tiles, the exercise's time chart (VIS-115); then the session: its routine's sessions as
+  stacked cells, the week's muscles against their range, each exercise's tonnage beside the last time's;
+  **the foot**: one-line step tiles, − at one end, + at the other, the number large over its faint icon, no word (a tap
+  on the number: its «cos'è», PAT-112; a hold types it): reps and kg on the muscle's colour, the pausa and the setup
+  (TR-62) on the tile's, while no set runs how many sets and warm-ups (Q-376 (a); the sets kept on the entry,
+  Q-379 (a), and the score counts against them), and what is asked — RIR, «come ti senti» — as a step tile that says «—» until
+  said. Under them **one primary that is the clock**: its word is what a tap does, its number the rest left (the set's
+  seconds while it runs, «+m:ss» past the rest), filling as the rest passes; its colour is the state: dim while he waits,
+  green when a tap starts, the type's colour while he works. «Togli» or «Annulla» beside it only while they apply.
+  **The advice of now** (Q-433 (b), MOD-52, TR-26): WHEN no set runs and there is something to say THEN one explained tile
+  stands above the key: before the first set what was logged before it, the low ones first; then the criterion that lost
+  most and what to do; nothing lost, what to add (TR-34).
+  **The judging**: a set against its plan, one at another load read first as its reps at the planned load (TR-21; Q-427
+  (a)), as the score reads it; the next set's reps start on the forecast, the set just done less his usual drop (Q-429 (a)),
+  their number in the colour the bar would get when under the plan; the plan itself never moves live.
+  **The pausa's end when the app is hidden** (W-132, Q-555 (a)): the phone sends its push subscription and the wait, the
+  server sends one push at the end; nothing is stored; a pausa over 290 s is told on return.
+  The gym never repeats a fact (PRD-29) and a fact never has a key's look.
+  — Today: built (kit `LiveRun.tsx`, `Live.tsx`; `features/training/Gym.tsx`, `GymK.tsx`, `gym-k.ts`, `gym-control.ts`, `gym-keys.ts`;
+  `app/api/pausa`, `public/sw.js`). Not yet: a reorder of the exercises, the pausa in a chart of its own.
 - **PAT-64** **Scanner**: one barcode reader (camera, file) for every type with a barcode. [FOOD-43]
 
 ## 7. States and feedback
@@ -585,8 +589,8 @@ A screen is only a composition of these pieces (PRD-18).
   lists every declared thing; one with no text stands in `about-baseline.json`, which only shrinks.
   It is shown in place by the kit `About` (`AboutTile`, W-51's `InfoTile` `explain`): a second tap
   gives the whole text, never a pop-up (PAT-100). [prep change §4–§6, archive] — Today: built for
-  gruppi, nutrients, the macros' kinds, the preps; the rest in the baseline (exercise values with
-  the gym's redo).
+  gruppi, nutrients, the macros' kinds, the preps; the exercise values, the chart's parts; the rest in the baseline.
+  Each text names the criterion of «Come valutiamo» that reads it.
 
 ## 9. The checks (each fails a PR; their baselines of 6 Nov may only shrink)
 - **PAT-90** A page or feature writes no class, style, colour or size: it names kit pieces (`Page`, `Section`,

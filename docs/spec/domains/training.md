@@ -11,21 +11,25 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
 - **TR-01** A **session** (entry, interval) holds its exercises in the order actually done
   (position rewritten on reorder), each holding **set**. A set: reps, load, RIR
   (optional), warm-up, side (sx/dx for a one-side exercise), start, end, confirmed. The
-  exercise's kind sets what a set asks: carico × ripetizioni · corpo libero (ripetizioni) ·
-  a tempo (secondi) · cardio (one bout: duration, distanza, velocità, pendenza).
+  exercise's **type** sets what a set asks: **carico** (reps × kg, «totale» or «per manubrio», TR-02) ·
+  **corpo libero** (reps; a kg typed is its **zavorra**, added weight, Q-348 (a)) · **a tempo** (seconds, the clock
+  fills them; Q-349 (a)) · **cardio** (one bout: duration, distanza, velocità, pendenza). «Un lato alla volta»
+  makes a set two sides (TR-13); a warm-up is a set marked so (TR-03).
   [TRAIN-27, kinds «Training and movement», se §4, MOD-01] — Today: built, but the gym opens any
   exercise with a tap on its chip (W-129 (32)) and writes no position, and no screen calls
-  `reorderExercises`: the order done is read from the sets' clock (TR-20).
+  `reorderExercises`: the order done is read from the sets' clock (TR-20); «a tempo» is no choice of an exercise's
+  type yet, and a zavorra is a load as any other (Q-444 (a), not now: none on his export).
 - **TR-02** Loads are typed as lifted: «totale», «per manubrio» (× 2 shown), «per lato»; the
   stored load is always the total, with the text as typed and a «circa» flag. Load step:
-  2,5 kg from 20 kg, else 1 kg. Dumbbells step by the rack's next pair: 1 kg a dumbbell under
-  10 kg, 2 kg from 10 kg (the total moves by twice that). An exercise's own «Salto di carico»
+  2,5 kg from 20 kg, else 1 kg. Dumbbells step by the rack's next pair: his own rack where he typed it
+  (Settings «Manubri», kg each, `settings.prefs.rack`; Q-361 (a): the next dumbbell he has, up and down, beyond the list
+  its last gap), else 1 kg a dumbbell under 10 kg, 2 kg from 10 kg (the total moves by twice that). An exercise's own «Salto di carico»
   wins; else dumbbells as above; else the step his own working loads show (the smallest gap
   between three or more distinct loads, 0,5–10 kg; his 25 Nov «yes, as many other types of
   exercises», `learnStep`); else by its equipment: dumbbells as above, machine 5 kg, cables 2,5 kg, anything else the
   default (`target.md` §7.4, his «ap yc» of 17 Nov). Its «Lati»: insieme · un lato alla volta
   (TR-13) · insieme with the load typed per side. [TRAIN-19, TRAIN-27, TRAIN-31, E6]
-  — Today: built (`schema/facts.ts` `loadEntry`, `equipment.ts` `stepFor`, `sidesOf`); «carico
+  — Today: built (`schema/facts.ts` `loadEntry`, `equipment.ts` `stepFor`, `rackStep`, `sidesOf`); «carico
   per lato» not yet read by the gym's set form.
 - **TR-03** **Warm-ups are generated**, skippable. An
   exercise he did at least four times gets a ramp only when he did one in at least half of
@@ -58,20 +62,24 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   TRAIN-17, TRAIN-26, TRAIN-34] — Today: partial (derived rests built; chain edit not built).
 - **TR-07** The gym timer (a PAT-63 instance) has two
   states while it runs, **set** and **pausa**, between prima and finita (⇄ Riprendi); one
-  primary per state («Serie fatta» · the next set's tile). The next set starts when he taps
-  it or its bar; its stored start is that instant. No «Inizia» with a setup countdown.
+  primary per state («Serie fatta» · the next set's tile). The next set starts at his tap on the
+  key, then the setup runs (TR-62); a tap on a bar only lights its set (W-129 (4)).
   Rebuilt from saved instants on every load. **A past set** (a tap on its bar, ACT-13)
-  is changed with its times kept, taken, or **done again** («Rifai», his §16, Q-120 (a)):
-  it goes back «to do» in its place with its numbers; its stored times are replaced only
-  when it is done again; no other set's times or the running rest move. At rest − / +
-  act on the next set (Q-116 (a)). [Q-101 (a); Q-116, Q-120] — Today: built
-  (`Gym.tsx`: «Rifai» is kept on the phone until the set is done again, then saved in
-  its own place; a reload before that leaves the set as it was). **The pausa's length
+  is changed in place with its times kept, or taken («Togli», with «Annulla»); one more is the next set. «Rifai» is
+  gone (his W-129 (5), over Q-120 (a): «Ha senso solo eliminarla oppure modificarla»). At rest − / +
+  act on the next set (Q-116 (a)). [Q-101 (a); Q-116] — Today: built (`Gym.tsx`, `gym-keys.ts` `gymVerbs`). **The pausa's length
   is his** (his §20, Q-123 (a)): shown after the key and stepped 15 s a tap (15 s to 10
   min); it is the exercise's own rest (`restS`, kept for it from then on), and the pausa
-  that runs follows when it is that exercise's. No countdown before a set. The strip's
+  that runs follows when it is that exercise's. The strip's
   time left: each working set to do at his own seconds a rep, the pausa after it, the
   change between exercises (`secondsLeft`; warm-ups not counted).
+- **TR-62** **The setup before a set** [Q-140 (a), Q-351 (a); his W-105, 5 Dec, over Q-355 (a): «quando finisce la pausa
+  premo parti e c'è qualche secondo iniziale per settarmi… che in realtà mi conta anche alla fine della serie»]: WHEN the
+  pausa is over THEN the key says «Parti»; WHEN he taps it THEN the exercise's setup counts down (its own seconds, 5 where
+  he set none), one buzz «via», and the set's clock starts there: its stored seconds are the reps alone. WHEN he taps
+  «Serie fatta» THEN the stored end is the tap minus the same seconds, never before its start. Its − / + is beside the
+  pausa's in every state, kept for that exercise. Between two sides the same (TR-13). — Today: built (`gym-control.ts`
+  `setupEnd`, `setEnd`, `setupTile`).
 
 ## 2. Rests and auto mode
 - **TR-10** **Planned rest** of a working set: a rest set on the exercise wins; else his
@@ -87,13 +95,26 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   session and his learnt rest climbed 79 → 124 s); −15 s (not below 60 s) when they never fell in the last 3 and
   the last set's RIR was ≥ 2. Proposed, shown with the change. [TRAIN-03, TRAIN-11, tr §5.4]
   — Today: built (`adaptRest`).
-- **TR-12** After a warm-up set: his median rest after warm-ups (≥ 5), else 45 s, within
-  30–120 s; the same before the first work set, not a longer one. Between exercises: his
-  median transition (≥ 5), else 90 s. [se §5.1 (59 s, n 43), TRAIN-05] — Today: built.
-- **TR-13** **One side at a time:** between the two sides only the setup (the exercise's,
-  default 5 s, at most 10 s); after the pair, the planned rest minus the other side's set
-  time, at least 30 s. Each side is timed on the set's clock. [TRAIN-05, TRAIN-31, TRAIN-32,
-  tr §5.4] — Today: built (`unilateralRests`).
+- **TR-12** After a warm-up set, the first work set's too: his median rest after warm-ups (≥ 5), else 60 s, within
+  60–120 s [Q-353 (a): the studies used 60–120 s]. Between exercises: his median transition (≥ 5), else 90 s.
+  [se §5.1, TRAIN-05] — Today: built (`rests.ts` `WARMUP_REST`).
+- **TR-13** **One side at a time** [Q-141 (a), Q-350 (a)]: a set is two rows, sx then dx, at consecutive positions, one
+  load, each side its own clock, read as one set by volume, score, records and the cube (its reps the lower of the two;
+  its RIR one for the pair). WHEN he taps «Serie fatta» THEN sx ends, the setup runs (TR-62), dx's clock starts; a second
+  tap ends the set. The reps tile follows the side — sx's until the first tap, dx's after it from the same number (Q-420
+  (a)) — lit on that side's half, no word (Q-434 (a)). A done pair lit has two reps tiles, sx and dx, each changed by
+  itself (Q-421 (a)). After the pair, the planned rest minus the other side's set time, at least 30 s. The bar is two
+  halves, sx · dx, each in its judged colour; one number when equal, one in each half when they differ (Q-419 (a)); the
+  day's narrow cube keeps one column. [TRAIN-05, TRAIN-31, TRAIN-32, tr §5.4] — Today: built (`unilateralRests`,
+  `sides.ts` `pairSides`, `core/training/side.ts` `changeSide`, `gym-k.ts` `halvesOf`). A reload between the two
+  taps shows the first side again.
+- **TR-63** **The verdict of a pausa and of a set's pace** [Q-352 (a), Q-354 (a); Singer 2024, Schoenfeld 2015, Enes 2025; ACSM
+  2026 gives no number for a rest]. A measured working rest is **corta** under 60 s, **nella fascia** 60 s – 3 min,
+  **lunga** over (its time, never an error): one band for every exercise. A set is **lenta** over 10 s a rep, **troppo
+  veloce** under 0,5 s whatever his usual (Q-445 (a)), **più veloce del solito** under 70 % of his median on that exercise
+  (his last 20 inside 0,5–10 s, from 5; per side; Q-442 (a)); slower than usual has no mark. — Today: built
+  (`rests.ts` `REST_BAND`, `restVerdict`, `paceVerdict`), the pausa in its colour (`gym-k.ts` `restJudged`); the
+  pace's mark is drawn nowhere: its look is not decided.
 - **TR-18** A break > 3 × the planned rest and > 10 min is flagged, not counted as a rest.
   [TRAIN-26] — Today: not built.
 
@@ -111,15 +132,18 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   `changes/archive/2026-12-22-studies/order.md`] — Today: built (`core/training/place.ts`
   `placesOf`, `comparable`; `advice.ts` `now`, `last`), without «similar load»; an exercise
   opened before one planned earlier takes its real place once its first set is saved.
-- **TR-21** **e1RM** = load × (1 + reps / 30) (Epley), 1–12 reps; RIR **not** added (on ~12 %
-  of sets: mixing breaks comparability). Corpo libero: reps; a tempo: seconds. [n06, TRAIN-25;
-  Reynolds 2006] — Today: built (`sets.ts` `e1rm`, RIR removed 17 Nov).
+- **TR-21** **e1RM** = load × (1 + reps / 30) (Epley); RIR **not** added (on ~12 %
+  of sets: mixing breaks comparability). A day's «forza stimata» comes from its best set when that has **1–10 reps**
+  (Q-356 (a), Q-443 (a); Reynolds 2006, Mayhew 2008); WHEN the best set is longer THEN the day has none, a gap in the
+  trend, and its progress is read in reps at the load. One set brought to another load keeps 1–12. Corpo libero: reps;
+  a tempo: seconds. Decided, not built: for a whole-body exercise (sbarra, parallele) the load is his nearest weigh-in
+  + the zavorra (Q-348 (a); Q-444 (a), not now). [n06, TRAIN-25] — Today: built (`sets.ts` `e1rm`, `dayE1rm`).
 - **TR-22** A set's comparison with the last time is
-  **drawn, never a sentence and never a %**: on the cube the last time is a faint bar
-  behind each set (ACT-14, PAT-106), and on the lit set's step tiles its number stands
-  after the name («···· 10», PAT-63). With no comparable: nothing. [his §16–§18: the
+  **drawn, never a sentence and never a %**: on the bars the last time is a
+  section at the foot of each set and each pausa, with its number (Q-426 (a), PAT-63), a warm-up beside a warm-up, a
+  working set beside that working set (W-129 (26)). With no comparable: nothing. [his §16–§18: the
   tiles «l'ultima volta · record» taken away as a repeat of the cube (PRD-29); §23, C;
-  n06, MOD-50] — Today: built (`session-cube.ts` `last`, `gym-control.ts` `withLast`).
+  n06, MOD-50] — Today: built (`session-cube.ts` `last`, `gym-k.ts` `serieBars`).
 - **TR-23** **Records** per exercise, from confirmed working sets, all time, from its 3rd
   session: «forza stimata» (best e1RM, TR-21), «carico massimo», and «record a 40 kg»
   (most reps at that load); corpo libero: most reps; a tempo: longest. Presunte and «circa»
@@ -131,6 +155,9 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   mean (≥ 5 points, else 7 %); «stabile» when |change| < 2 × TE / √n, else «in crescita» /
   «in calo» with %/mese. [TRAIN-04, TRAIN-11, tr §5.2, n06; Hopkins 2000] — Today: partial
   (`trend.ts` fits all positions, with an order regressor at ≥ 8 points).
+- **TR-64** **Fermo** [Q-358 (a), W-104; no study defines a stall]: WHEN an exercise's best e1RM (TR-21) and its reps at its top
+  load have not risen in its last 4 sessions THEN its box shows «fermo da n», with the cause when known (a step over
+  10 %, TR-30; a lighter last set, Q-344 (a)). — Today: not built.
 - **TR-25** Tonnage is work done, never progress, and never drawn as «Volume» (Q-172 (a)). Volume = working sets per muscle per ISO
   week (indirect sets × 0,5) against the band 10–20. [TRAIN-04, TRAIN-06, TRAIN-16;
   Schoenfeld 2017, Pelland 2024] — Today: built (`session.ts` `weeklySets`).
@@ -156,6 +183,9 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   Q-103 (a): by replay the rule before (first set at the top, none under the range, twice)
   asked more load on 18 exercises and he took it on 5; this one on 8, taken on 5]
   — Today: built (`progression.ts` `nextTarget`).
+  **The step too big** [Q-357 (a), W-104; ACSM 2009: +2–10 % a step]: WHEN the next step is over 10 % of the load THEN
+  the load stays until every working set reaches the range's top + 3, then only the first set steps up; the box names it
+  («il carico sale del 50 %: prima più ripetizioni»). — Today: not built (`nextTarget` steps up at the top).
 - **TR-31** **When the load stays, the sets are his
   last time's, set by set**: each with its own load (a set he did lighter stays lighter) and
   its reps — the better of his last two times where that set had the same load, so one bad
@@ -175,14 +205,17 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   on the last set with its reps inside the range is in the band (Q-553 (a), his 16 Dec «se metto 0 non
   dovrebbe essere meglio?»; 0 is not better, only not marked down). [TRAIN-03, TRAIN-21, n06; Robinson
   2024, Refalo 2023] — Today: built.
+  It is asked after **every** working set, and a new set starts on the RIR of the working set before it on the same
+  exercise, saved with it; none on the first (Q-365 (a), Q-423 (a)). — Today: built (`use-rir.ts` `carriedRir`).
 - **TR-33** A **readiness 1–2** typed at the start (or a night < 6 h): same load, one set fewer,
   said with its reason (MOD-52). [TRAIN-05, TRAIN-03, se §5.3] — Today: partial (readiness
   wired, removes the set without saying why; the night not used).
 - **TR-34** **Cosa aggiungere**: a muscle under 10 weekly sets → one of *his* exercises for it,
-  only in the summary and the routine, never during sets; over 20 → nothing added.
-  [TRAIN-08, se §5.4] — Today: built (`missingVolume`).
-- **TR-35** Order proposals, never automatic: «Fai dopo» moves the next exercise sharing no
-  primary group; «Cambia» (another of his exercises, not begun); superset offered when the
+  in the summary, in the routine and, live, as the advice of now (PAT-63), only when the score has lost nothing and
+  never while a set runs (W-129 (30)); over 20 → nothing added.
+  [TRAIN-08, se §5.4] — Today: built (`missingVolume`, `gym-control.ts` `liveAdvice`).
+- **TR-35** Order proposals, never automatic: a tap on another exercise's chip does that one first (W-129
+  (32); «Dopo» is gone); «Cambia» (another of his exercises, not begun); superset offered when the
   estimate exceeds the time left. [TRAIN-08, se §5.2] — Today: partial (no time-short offer).
 - **TR-36** **Incoherence checks** before saving: load or e1RM ≥ 60 % above the trend →
   «per manubrio o totale?»; reps > 1,5 × (reps to failure at the trend) + 3; tonnage per set

@@ -42,7 +42,8 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
 ## 2. Type and numbers
 - **VIS-10** Barlow for text, Barlow Condensed for titles and numbers; `--fs-d1…d4` 30/24/19/16,
   `--fs-b1…b3` 16/14/12, `--fs-hero` 40; 14 meta, 12 help/marks/axes, nothing under 12; a title gives
-  way, never under 4 em; a line too long for its tile rolls in a loop, never «…» (delta W-117), a
+  way, never under 4 em; a line too long for its tile rolls in a loop, never «…» (W-114, W-117: it rests 1,5 s, slides
+  to its end at 30 px/s and back; kit `RollText`, mounted once; under reduced motion the «…» stays), a
   small chip's name cut at 11 letters too (PAT-103). [UI-19, S3, L4, UI-84, UI-89] — Today: built in tokens; partial
   in pages.
 - **VIS-11** A number's look (all through `F`, PAT-50): decimal comma, thousands dot, «−»; decimals by
@@ -117,6 +118,8 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   double rim, breakfast cup, spuntino bite, dinner three rims, sleep moon bite — never padding or a side;
   none where it breaks the row. [UI-79 «certe sagome rompono un po' troppo», UI-83 agent, CONTRA-03;
   supersedes UI-20] — Today: built.
+  An open box of every type has one soft halo of its hue under it, kept by the silhouettes' own rims (Q-366 (a), W-106);
+  the live gym has none: it is no box. — Today: built (`kit.css` `--halo`).
 - **VIS-42** The box drawing (`k-art`): free bottom-right corner, only in boxes with lines under the
   head, never under words or in dense rows; turns in once on load; on open grows ≈ 1.9× into a richer
   cousin. [UI-50, UI-79 «mi piacevano anche i disegni in sfondo con animazioni… ripensa a come

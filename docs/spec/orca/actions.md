@@ -14,9 +14,9 @@
 | ACT-10 | OBJ-03 | log | the water card: +250 · +500 on the bar | FD-72, PAT-99 |
 | ACT-11 | OBJ-05 | log | on the rail at its hour: a routine from the search row starts Gym | reframe §15, PAT-63 |
 | ACT-12 | OBJ-05 | plan | the rail at a later hour, or what a cycle writes | PL-40 |
-| ACT-13 | OBJ-05 | change | Gym: the lit set on its two step tiles (− n +), the next one by default; a past set by a tap on its bar of the cube — changed with its times kept, taken («Togli»), or done again in its place («Rifai») | PAT-63, PAT-106, TR-07; Q-101 (a), Q-116 (a), Q-120 (a), his «yc» 29 and 30 Nov |
-| ACT-14 | OBJ-05 | compare | Gym: on the cube — the last time behind each bar, the record's line; never repeated as tiles in the control (PRD-29) | TR-20, TR-23, PAT-106; Q-101 (a), his «yc» 29 Nov; gym proposal §17 |
-| ACT-15 | OBJ-06 | skip | Gym: «Salta», «Dopo», «Cambia» in the screen's row of verbs, on an exercise not begun | TR-05, TR-35; Q-101 (a) |
+| ACT-13 | OBJ-05 | change | Gym: the lit set on its two step tiles (− n +), the next one by default; a past set by a tap on its bar of the cube — changed with its times kept, or taken («Togli», with «Annulla») | PAT-63, PAT-106, TR-07; Q-101 (a), Q-116 (a), W-129 (5) |
+| ACT-14 | OBJ-05 | compare | Gym: on the bars — the last time a section at each foot, a star where his most reps are reached; never repeated as tiles in the control (PRD-29) | TR-20, TR-23, PAT-106; Q-101 (a), his «yc» 29 Nov; gym proposal §17 |
+| ACT-15 | OBJ-06 | skip | Gym: an exercise with no set at the end is skipped; its chip held gives «Cambia» (not begun) and «Togli» | TR-05, TR-35, PAT-63; Q-417 (a), W-129 (32) |
 | ACT-16 | OBJ-07 | log | Gym: the primary at the foot (or the next set's dashed bar of the cube) starts it, «Serie fatta» ends it | PAT-63, TR-07; Q-101 (a) |
 | ACT-17 | OBJ-07 | change | Gym: reps and load on their step tiles, − n + (as ACT-13) | PAT-63; Q-101 (a), Q-119 (a) |
 | ACT-18 | OBJ-08 | log | on the rail at its hour, from a route in the search row | BD-43, reframe §15 |
