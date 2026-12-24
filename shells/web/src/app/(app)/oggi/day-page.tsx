@@ -41,7 +41,7 @@ import {
   closureIn,
   dayMinute,
   readClosure,
-  readRangeTargets,
+  readRangeDecisions,
   readMicroTargets,
   readUserKinds,
 } from "@lifeos/core/day";
@@ -64,6 +64,7 @@ import {
 import {
   ensureWeekTargets,
   plannedSessionCost,
+  usualFor,
   weekCostsReader,
 } from "@lifeos/core/energy";
 import { dayNow, rowBurns, tuneOf } from "@/features/day/burn";
@@ -110,6 +111,7 @@ import {
   addWater,
   setDrinkMl,
   closeDay,
+  sayDay,
   removeEntry,
   revertChange,
   setTime,
@@ -120,6 +122,7 @@ import {
 } from "./[[...day]]/actions";
 import { dayActions } from "./day-actions";
 import { DayClose } from "@/features/day/DayClose";
+import { DayRough } from "@/features/day/DayRough";
 import { AREA_HREF, areaOf, areaOfFam } from "@/features/places";
 import { areaHrefs } from "@/features/area-chips";
 import { costWords } from "@lifeos/core/food/cost";
@@ -188,7 +191,7 @@ export async function DayPage({
   // The water box's read, the device's too (FD-72, acqua-local slice 3), widened: the days from
   // 13 before, the day card's cost grown (Q-241 (a), PRD-31); the nights from 14 before, his
   // usual bedtime (FOOD-40). His body, city and dock ride on the clock's row (read-door 5e)
-  const [wide, micros, plans] = await Promise.all([
+  const [wide, micros, plans, energyWeek] = await Promise.all([
     readWaterWeek(db, owner, date, {
       known,
       kinds: userKinds,
@@ -205,7 +208,7 @@ export async function DayPage({
   // week in one read, not one per day (Q-266 (b): 14 statements were 2)
   const span = [...scored, date].sort();
   // BD-31: each day's share of its week's kcal, by the sessions it holds
-  const dayTargets = await readRangeTargets(
+  const { targets: dayTargets, rough } = await readRangeDecisions(
     db,
     owner,
     span[0]!,
@@ -309,6 +312,7 @@ export async function DayPage({
     estimates: kinds,
     micros,
     weighings: series,
+    rough,
   };
   // each day kept by its own inputs: a write to today computes today's box alone (task 5c)
   const boxes = await keptWeek(db, owner, weekIn);
@@ -425,6 +429,7 @@ export async function DayPage({
     night: nightScore,
     now: nowMinute,
     weightKg: weightOn(series, date),
+    rough: rough.has(date),
   });
   const weekInput = {
     days,
@@ -433,6 +438,7 @@ export async function DayPage({
     today,
     nowMinute: date === today ? nowMinute : dayMinute(now, today, clock),
     weighings: series,
+    rough,
   };
   // each day's score once for the strip's numbers and bars, kept by its inputs (task 5d)
   const dayScores = await keptScores(db, owner, weekInput);
@@ -735,6 +741,14 @@ export async function DayPage({
           )}
           {area === "oggi" && date <= today && (
             <DayClose closed={closed} close={closeDay.bind(null, date)} />
+          )}
+          {area === "oggi" && date <= today && !closed && (
+            <DayRough
+              usual={usualFor(energyWeek, energyRows, date)}
+              eaten={whole?.nutrients.kcal?.v ?? 0}
+              said={rough.get(date) ?? null}
+              say={sayDay.bind(null, date)}
+            />
           )}
         </Section>
         {/* The dock (PAT-99), stuck above the bar; open, the add (Q-131 (a)) */}

@@ -44,7 +44,7 @@ export async function keptWeek(
     const x = each[i];
     if (x) out.set(d.day, x);
   });
-  return withMeans(out);
+  return withMeans(out, p.rough);
 }
 
 /**

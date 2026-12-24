@@ -28,7 +28,7 @@ the trial card of the week. A look not yet seen by the user still waits for thei
 |---|---|---|---|
 | 1 | What repeats is on the day, one tap (PL-40, PL-44) | the lead of `plan-repeat` (lifeos 1) | built in part (aa86a9d4), its tests green, no pull request: the floors' rows, the whole path in a browser, the pictures, the user's eyes, merge |
 | 2 | The band in Oggi, today too (W-233) | the lead of `band-seen` (lifeos 1) | 9bcfa6f3 says in Oggi when no file is chosen and sends before Gadgetbridge is asked: typecheck, build, the simulated phone (being mended) to prove the step that broke; #675 after the first real read. To build: read the file at each opening when it is newer; «Smartband» says up to which hour. The past, from the user's files: a dry run, the counts by month to the user, the write after their yes |
-| 3 | A rough kcal total for a day not closed | free: nobody holds it | all: how it is typed on the day; that it holds what is already logged; what it does to the voto and the week's mean. The calendar's mark is on the next list |
+| 3 | A rough kcal total for a day not closed | built, draft #690 (W-266): waits for the user's eyes and «migrate» | all: how it is typed on the day; that it holds what is already logged; what it does to the voto and the week's mean. The calendar's mark is on the next list |
 | 4 | Adding never opens an old page (W-42) | free: the food's lead ended; branch `data-w42` | esercizi built, wait for the user's eyes; assunzioni and percorsi, each stopped by a field no box edits (dose and unit; the Maps link); the schede's «+» |
 | 5 | From the day to the Elenco with one icon (W-159, W-56) | free: the food's lead ended; `data-w159`, `data-w56` | both built, neither seen on a screen: photos, the user's eyes, merge. «Nell'Elenco» as a word was refused: an icon |
 | 6 | Food values to trust (W-201, W-246) | free: the food's lead ended; `data-w201`, `data-w246`, `data-w246-foods` | three branches to merge, two after the user's eyes; the milk's and four other labels read by the user; one fill they run; sources for the values that name none |
@@ -46,6 +46,10 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 
 ### Lane A · The app on the device
 
+- **W-266** *(the user, 24 Dec about 10:22, dictated, through fleet's master; whole in `2026-12-24-rough-day/proposal.md`; version one's third; joins BD-04, MOD-44)* «per le giornate che non abbiamo chiuso, dobbiamo poter mettere a segnare un qualcosa di grossolano, ovvero le calorie più o meno che si sono mangiate in totale, […] comprese quelle già segnate»
+  **Built 24 Dec**, branch `rough-day`, not merged: BD-46. Its migration (0020) widens one check, adds nothing else.
+  **Left:** the user's eyes on the pictures (`~/Syncthing/.fleet-carry/from-lifeos/rough-day/`), «migrate», then the merge.
+  **Yours:** look at the pictures; then «migrate».
 - **W-237** *(his 22 Dec, fleet's master chat; his words whole under W-233; session 5 «Velocità e telefono»; joins the path's steps 6, 7, 10 and 11, ADR-0069, BD-44)* «il prima possibile, deve essere una vera e propria app in locale che posso installare sia sul PC che sul telefono, ovunque»
   **Read as (Claude):** lifeos installed on the phone and on the PC, from one code, its data on the device; and sooner than the path's order says, if that can be done. A study first: what steps 6, 7, 10 and 11 already decide, what is missing, the shortest order to a first installable one.
   **Studied 22 Dec** (`archive/2026-12-22-studies/app.md`): it installs from Chrome today on both, but needs the network; the first version that works without it is step 7 (Oggi drawn on the device), after 5 and 6. Capacitor on the phone and Chrome's installed app on the PC stay.
@@ -182,6 +186,9 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 
 ## Later
 
+- **W-267** *(24 Dec, the second half of W-266's words; for the one app, `2026-12-24-one-app`)* «Anche nella visualizzazione delle giornate non chiuse, come dovrebbero essere visualizzate nel calendario? Bisogna creare una visualizzazione al riguardo. Vabbè, forse ci penseremo quando faremo il front-end, però, ciao.»
+  **Read as (Claude):** a day not closed has its own drawing in the calendar and the week, and one said roughly shows its level (BD-46), wide, never as a judged day. Not drawn now: drawn once, with the one app's pieces.
+  **Waits on:** the one app's page of the day and its calendar.
 - **W-265** *(the user’s 23 Dec, 23:16 and about 23:25, after trying look 8 (MAGI) for real on the laptop; dictated, through fleet’s master, verbatim; a pattern, the whole app: joins W-207, W-262, W-237, VIS-111)* «non mi piace per niente. Troppo grosso tutto quanto, troppo blocchettoso, troppe righe tagliate, incasinate, troppo testo libero e niente tile, barre che sono grosse e orribili. Tutto troppo lento. E poi […] c'è uno sfondo nero e poi le cose […] non ha senso, non mi piace.» Then: «mi piace in realtà come è già adesso […] Non mi fa impazzire, però mi piace già come adesso […] Vorrei tutto più smooth […] la cosa dell'auto-miglioramento devi applicarlo anche qui, cioè, a livello di design, vedi tutti gli errori, le cose brutte e aggiustale, rivaluta, riscrivi»
   **Refused 23 Dec:** look 8, and with it Q-662 as drawn. **Read as:** today’s look stays and is made right, by piece, never by page: same colours, corners and sizes, no page longer.
   **Found:** VIS-111’s 833 cases (1.777 lines at two widths) come from 81 causes. A third of the lines is one cause: a box’s head is drawn two ways, the approved one (Oggi, the Elenco) and an older one with loose words (Andamento, Obiettivi, Soldi). **Order:** one head (`mend-head`), one held state and one motion (`mend-smooth`), speed with nothing seen changed (`mend-speed`), P-129’s group rule in the check (`check-tile`); then the other causes, biggest first, after the user has seen the first photos. What is seen merges only after their eyes.
@@ -340,6 +347,8 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
   **Waits on:** the desktop (awake from 09:00 and 21:00).
 
 ## Decided by Claude
+
+- **24 Dec, the lead of W-266 (`rough-day`), each undone as said:** six choices in `2026-12-24-rough-day/proposal.md` «Decided by Claude»: its own decision kind and so a migration; the range stored as shown; four levels; ± half the range, 30 % at least; closed, the mark waits; the usual day kept in the week's decision. Undo of all: `git revert` of the branch's merge, the rows stay unread.
 
 - **24 Dec, the lead of the one-app study (documents only), undone by `git revert`:** (1) ten tries counted, not every wish: a try is a plan for the whole app that began. (2) The quick planning's block stays in the one app: one word and no new table; undo: slice 4 of the change. (3) Proposed in Q-680 and approved the same day: Oggi from the device inside version one, writing with no network after slice 4. (4) The items outside the seven are not moved one by one: a line above them makes them the next list; undo: the line out. (4) Three pairs of real screens shown, not a picture for every piece: only where the same fact has two drawings that can be photographed.
 

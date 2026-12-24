@@ -36,6 +36,31 @@ const n = (d: Day, t: FoodTargets | null = null) =>
   presentDay(d, t, new Map(), null, 75.6)?.nutrients ?? null;
 
 describe("the day's score (dossiers/ranges.md §5)", () => {
+  it("a day said roughly is not judged on its food, and is in no other day's mean (BD-46)", () => {
+    const d = day([food]);
+    const p = { day: d, nutrients: n(d), night: 80, now: null };
+    expect(dayScore(p)!.parts.map((x) => x.name)).toContain("obiettivi del giorno");
+    const said = dayScore({ ...p, rough: true })!;
+    expect(said.parts.map((x) => x.name)).toEqual(["recupero"]);
+    expect(said.value).toBe(80);
+    const days = [
+      { ...d, day: "2026-12-24" },
+      { ...d, day: "2026-12-25" },
+      { ...d, day: "2026-12-26" },
+    ];
+    const week = (rough?: Set<string>) =>
+      presentWeek({
+        days,
+        targets: new Map(),
+        estimates: new Map(),
+        micros: null,
+        weighings: [],
+        ...(rough ? { rough } : {}),
+      }).get("2026-12-26")!.nutrients.limits!;
+    expect(week()[0]!.meanDays).toBe(3);
+    expect(week(new Set(["2026-12-25"]))[0]!.meanDays).toBe(2);
+  });
+
   it("dayTargets: the mean of each number's zone score", () => {
     const part = targetsPart(n(day([food])), false)!;
     // protein, carbs good (1); fat 38 g fair under 48.8; fibre fair under 30.8;

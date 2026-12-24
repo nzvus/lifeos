@@ -141,6 +141,14 @@ const DAY_INPUTS: Record<string, (r: R) => unknown> = {
     day: r.next() < 0.05 ? "2026-12-1" : r.pick(DAYS),
     state: r.pick(["complete", "partial", null] as const),
   }),
+  setRough: (r) => ({
+    day: r.pick(DAYS),
+    rough: r.pick([
+      null,
+      { level: "feast" as const, low: r.int(3000, 4000), high: r.int(3900, 6000) },
+      { level: null, low: 5000, high: 5000 },
+    ]),
+  }),
   ensureWeekTargets: (r) => ({ monday: r.pick(MONDAYS), week: aWeek(r) }),
   recomputeWeekTargets: (r) => ({
     monday: r.pick(MONDAYS),
@@ -148,11 +156,12 @@ const DAY_INPUTS: Record<string, (r: R) => unknown> = {
   }),
 };
 /** A row an earlier day left: a day closed, a week made by E4, or a v1 check-in (never replaced). */
-const keptDecision = (r: R, userId: string) =>
+const keptDecision = (r: R, userId: string, verb?: string) =>
   r.pick([
     {
       userId,
-      kind: "day_closed" as const,
+      // the day's own verb meets a row of its own kind
+      kind: verb === "setRough" ? ("day_rough" as const) : ("day_closed" as const),
       day: r.pick(DAYS),
       payload: { state: r.pick(["complete", "partial"]) },
     },
@@ -359,7 +368,7 @@ describe("the write door (PAT-24, ADR-0070)", () => {
         if (i % 5 === 0)
           await db
             .insert(s.decisions)
-            .values(keptDecision(r, a.id))
+            .values(keptDecision(r, a.id, verb.name))
             .onConflictDoNothing();
         const before = await tables(a);
         const input = DAY_INPUTS[verb.name]!(r);
@@ -528,12 +537,12 @@ describe("the write door (PAT-24, ADR-0070)", () => {
     expect(JSON.stringify(left)).not.toContain("Orzo2");
     await db.delete(s.catalogItems).where(eq(s.catalogItems.name, "Orzo"));
     expect(await tables(a)).toEqual(start);
-    // the two verbs marked so (setClosure, ensureWeekTargets) and no other
+    // the verbs marked so (setClosure, setRough, ensureWeekTargets) and no other
     expect(
       [...VERBS.values()]
         .filter((v) => v.once)
         .map((v) => v.name)
         .sort(),
-    ).toEqual(["ensureWeekTargets", "setClosure"]);
+    ).toEqual(["ensureWeekTargets", "setClosure", "setRough"]);
   });
 });

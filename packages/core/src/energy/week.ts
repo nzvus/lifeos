@@ -15,8 +15,11 @@ import {
   bodyState,
   estimatedBodyFatPct,
   implausibleWeighIns,
+  intakeOf,
+  usualDay,
   readWeighIn,
   type BodyDay,
+  type UsualDay,
   type WeighIn,
 } from "../engines/body";
 import { bmr, filterInputs, type Range } from "../engines/expenditure";
@@ -50,12 +53,37 @@ export type WeekEnergy = {
   ratePctWeek: number | null;
   /** Days with food logged, of the window. */
   loggedDays: number;
+  /** Their trusted days' food (BD-46), the ranges of a day said roughly; absent with too few. */
+  usual?: UsualDay;
   /**
    * What the priors say a day costs, the mean of the window's last 7 days, kcal
    * (Progress → Energy: the estimates next to what was learnt).
    */
   priors: { bmr: number; everyday: number; steps: number; training: number; tef: number };
 };
+
+const biggest = (rows: EnergyRows, day: IsoDate) =>
+  Math.max(0, ...rows.meals.filter((m) => m.day === day).map((m) => m.kcal));
+
+/** Their usual day for a page: the stored week's, else (a week made before BD-46) the days
+ * closed whole among the rows it holds, the day itself out. */
+export function usualFor(
+  week: Record<string, unknown> | null,
+  rows: EnergyRows | null,
+  day: IsoDate,
+): UsualDay | null {
+  const kept = week?.["usual"] as UsualDay | undefined;
+  if (kept) return kept;
+  if (!rows) return null;
+  return usualDay(
+    rows.closed
+      .filter((d) => d !== day && rows.meals.some((m) => m.day === d))
+      .map((d) => ({
+        kcal: rows.meals.filter((m) => m.day === d).reduce((a, m) => a + m.kcal, 0),
+        meal: biggest(rows, d),
+      })),
+  );
+}
 
 export function weekEnergy(
   rows: EnergyRows,
@@ -104,6 +132,7 @@ export function weekEnergy(
       eatenKcal: eaten,
       estimatedKcal: meals.filter((m) => m.estimated).reduce((a, m) => a + m.kcal, 0),
       closed: closed.has(d) ? "complete" : partial.has(d) ? "partial" : null,
+      rough: rows.rough?.get(d),
       ...filterInputs(prior),
     });
   }
@@ -137,6 +166,13 @@ export function weekEnergy(
   const expenditure = mean(last.map((d) => d.expenditure.value));
   const sigma = mean(last.map((d) => d.expenditure.sigma));
 
+  const intake = intakeOf(days);
+  const usual = usualDay(
+    days
+      .filter((d) => ["complete", "likely"].includes(intake.get(d.day)!.kind))
+      .map((d) => ({ kcal: d.eatenKcal!, meal: biggest(rows, d.day) })),
+  );
+
   let deficit: number | null = null;
   let rate: number | null = null;
   if (p.goal) {
@@ -156,6 +192,7 @@ export function weekEnergy(
     deficitKcal: deficit,
     ratePctWeek: rate,
     loggedDays: days.filter((d) => d.eatenKcal !== null).length,
+    ...(usual ? { usual } : {}),
     priors: (() => {
       const week = parts.slice(-7);
       const avg = (k: keyof WeekEnergy["priors"]) =>
