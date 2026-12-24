@@ -6,6 +6,8 @@
  * day's Nutrients as Today computes them.
  */
 import { F, type NutrientsData } from "@lifeos/kit";
+import { mean, meanOrNull } from "@lifeos/core/engines/stats";
+import { addDays } from "@lifeos/core/engines/time";
 
 type PeriodDay = { day: string; nutrients: NutrientsData | null };
 type PeriodRow = {
@@ -15,11 +17,10 @@ type PeriodRow = {
   protein: number | null;
 };
 
-const avg = (xs: readonly number[]) =>
-  xs.length === 0 ? 0 : xs.reduce((a, b) => a + b, 0) / xs.length;
+const avg = (xs: readonly number[]) => meanOrNull(xs) ?? 0;
 const avgOrNull = (xs: readonly (number | null | undefined)[]) => {
   const ok = xs.filter((x): x is number => typeof x === "number");
-  return ok.length === 0 ? null : avg(ok);
+  return meanOrNull(ok);
 };
 
 /** Logged = some kcal eaten. */
@@ -149,19 +150,11 @@ export function weightChange(
 ): { from: number; to: number; delta: number; n: number } | null {
   if (ws.length < 2) return null;
   const sorted = [...ws].sort((a, b) => (a.day < b.day ? -1 : 1));
-  const mean = (xs: readonly Weighing[]) => xs.reduce((a, w) => a + w.kg, 0) / xs.length;
   const head = sorted.filter((w) => w.day <= addDays(sorted[0]!.day, 6));
   const tail = sorted.filter((w) => w.day >= addDays(sorted.at(-1)!.day, -6));
-  const from = mean(head);
-  const to = mean(tail);
+  const from = mean(head.map((w) => w.kg));
+  const to = mean(tail.map((w) => w.kg));
   return { from, to, delta: to - from, n: ws.length };
-}
-
-/** "2026-10-15" + n days (kept here: the page's dates are plain strings). */
-function addDays(d: string, n: number): string {
-  const t = new Date(d + "T00:00:00Z");
-  t.setUTCDate(t.getUTCDate() + n);
-  return t.toISOString().slice(0, 10);
 }
 
 type TrainingDay = { sessions: number; workSets: number; minutes: number };

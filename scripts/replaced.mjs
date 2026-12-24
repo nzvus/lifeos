@@ -7,6 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { relTo, walk } from "./source.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -15,15 +16,8 @@ const ROOT = path.resolve(args.find((a) => !a.startsWith("--")) ?? path.join(HER
 const LIST = path.join(HERE, "replaced.json");
 const KIT = "packages/kit/src";
 
-const walk = (dir) =>
-  fs.existsSync(dir)
-    ? fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-        const f = path.join(dir, e.name);
-        return e.isDirectory() ? walk(f) : [f];
-      })
-    : [];
 const isCode = (f) => /\.(ts|tsx)$/.test(f) && !/\.test\.(ts|tsx)$/.test(f);
-const rel = (f) => path.relative(ROOT, f).replaceAll(path.sep, "/");
+const rel = relTo(ROOT);
 const noExt = (f) => f.replace(/\.(ts|tsx)$/, "");
 
 // Every import of every file: [file, names, specifier resolved to a repo path or left as is].

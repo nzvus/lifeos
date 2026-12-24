@@ -26,6 +26,7 @@
 import type { IsoDate } from "../time/date";
 import { daysBetween } from "../time/date";
 import { bodyDensity } from "./density";
+import { meanOrNull } from "../stats";
 
 export type BodyDay = {
   day: IsoDate;
@@ -101,11 +102,10 @@ export function intakeOf(
 ): Map<IsoDate, { weighed: number; estimated: number; sd: number; kind: IntakeKind }> {
   const kinds = new Map(days.map((d) => [d.day, kindOf(d)]));
   const trusted = days.filter((d) => ["complete", "likely"].includes(kinds.get(d.day)!));
-  const mean = (xs: number[]) => xs.reduce((a, x) => a + x, 0) / xs.length;
   const nearby = (d: BodyDay): number | null => {
     const near = trusted.filter((x) => Math.abs(daysBetween(x.day, d.day)) <= FILL_DAYS);
     const pool = near.length ? near : trusted;
-    return pool.length ? mean(pool.map((x) => x.eatenKcal!)) : null;
+    return meanOrNull(pool.map((x) => x.eatenKcal!));
   };
   const out = new Map<
     IsoDate,

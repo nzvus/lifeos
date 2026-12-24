@@ -8,19 +8,13 @@
  */
 import type { Db } from "../db/db";
 import { bandOf, BAND_DAYS, BAND_OWN_MIN, type Band } from "../day/hours";
-import { addDays, type IsoDate } from "../engines/time";
+import { addDays, isoWeek, type IsoDate } from "../engines/time";
 import type { Goal } from "../goals/read";
 import type { Owner } from "../identity/owner";
 import { EATEN_KINDS } from "../kinds/builtins";
 import { ask, type ReadAnswer } from "./door";
 import type { ReadRequest } from "./request";
 import { SET_FIELDS, SPAN_FIELD } from "./rows";
-
-/** The Monday of `day`'s ISO week. */
-const mondayOf = (day: IsoDate) => {
-  const t = new Date(day + "T00:00:00Z").getUTCDay();
-  return addDays(day, -((t + 6) % 7));
-};
 
 /**
  * A goal's measure as the door's request, over the frame its progress reads (`progressOf`):
@@ -64,7 +58,7 @@ const GOAL_MEASURES: Record<
     ask: {
       types: ["activity"],
       fields: [SPAN_FIELD],
-      frame: { from: mondayOf(today), to: today },
+      frame: { from: isoWeek(today).from, to: today },
       per: "frame",
       aggregate: { type: "sum" },
       choice: { field: "category", is: "study" },

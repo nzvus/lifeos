@@ -9,7 +9,7 @@
  * Each needs ≥ 5 measurements, else E6's defaults. A naive sum with these
  * was already within −8…+16 % (IQR) of the developer's logged minutes.
  */
-import { median } from "./stats";
+import { median } from "../stats";
 
 export type TimedSet = {
   reps: number | null;

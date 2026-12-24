@@ -2,7 +2,7 @@
  * One smooth line for every chart of the kit (his §262–§263: «molto piu belli»): Catmull-Rom
  * through the points as cubic Béziers, so a line breathes instead of breaking at each value. Pure.
  */
-const r2 = (n: number) => Math.round(n * 100) / 100;
+import { r2 } from "./numbers";
 
 export function curve(p: [number, number][]): string {
   if (p.length < 2) return "";

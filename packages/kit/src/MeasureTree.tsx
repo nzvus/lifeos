@@ -10,6 +10,7 @@
 import type { CSSProperties } from "react";
 import { F } from "./format";
 import { heatLevel, type HeatZone } from "./nutrient-rows";
+import { HEAT_MARK } from "./heat";
 
 export type MNode = {
   name: string;
@@ -31,12 +32,6 @@ export type MNode = {
 };
 
 const STEP: Record<string, number> = { danger: 4, bad: 7, fair: 12, good: 20 };
-const MARK: Record<string, string> = {
-  good: "met",
-  fair: "part",
-  bad: "no",
-  danger: "no",
-};
 
 function scaleOf(n: MNode) {
   return Math.max((n.v + (n.plan ?? 0)) * 1.05, (n.t ?? n.v) * 1.3, n.max ?? 0, 1);
@@ -128,7 +123,7 @@ function Cells({ nodes }: { nodes: MNode[] }) {
         return (
           <span
             key={c.name}
-            className={"cell " + MARK[level] + (c.plan ? " planned" : "")}
+            className={"cell " + HEAT_MARK[level] + (c.plan ? " planned" : "")}
             style={{ "--c": c.color } as CSSProperties}
           >
             <i />

@@ -12,6 +12,7 @@
  * The water score's parts (E7 "water") are computed here as 0–1 values.
  */
 import { shareCut } from "../judgements/cuts";
+import { round2 } from "../stats";
 
 export type Sex = "male" | "female";
 
@@ -175,5 +176,3 @@ export function waterParts(p: WaterIn): {
   }
   return { expected, afterTraining: after, spread };
 }
-
-const round2 = (x: number) => Math.round(x * 100) / 100;

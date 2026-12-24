@@ -6,10 +6,8 @@
  * it round (his W-21: «sia in modo crescente che decrescente per ognuno»): the caller gets the
  * same key again and flips.
  */
+import { HeadChip, type SortWay } from "./HeadChip";
 import { WORDS } from "./words";
-
-type SortWay = "down" | "up";
-const ARROW: Record<SortWay, string> = { down: "↓", up: "↑" };
 
 export function SortChips({
   keys,
@@ -26,22 +24,15 @@ export function SortChips({
 }) {
   return (
     <div className="k-hrow k-sortband" role="group" aria-label={WORDS.sortBy}>
-      {keys.map((k) => {
-        const on = k.key === value;
-        return (
-          <button
-            key={k.key}
-            type="button"
-            className={"k-chip k-hchip" + (on ? " on" : "")}
-            aria-pressed={on}
-            {...(on && way ? { "aria-label": k.label + ", " + WORDS.sortWay[way] } : {})}
-            onClick={() => onChange(k.key)}
-          >
-            {k.label}
-            {on && way ? " " + ARROW[way] : ""}
-          </button>
-        );
-      })}
+      {keys.map((k) => (
+        <HeadChip
+          key={k.key}
+          label={k.label}
+          on={k.key === value}
+          way={way}
+          onTap={() => onChange(k.key)}
+        />
+      ))}
     </div>
   );
 }

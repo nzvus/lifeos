@@ -5,6 +5,7 @@
  * parts end where its total does. Drawn by `EnergyBars`; the hours by `DayHours`.
  */
 import type { GlyphOf } from "./glyph";
+import { ten } from "./numbers";
 
 export type EnergyMeal = {
   key: string;
@@ -64,7 +65,6 @@ export type BarPart = {
 
 export type Stretch = { from: number; to: number; bg: string; on?: boolean };
 
-const ten = (n: number) => Math.round(n / 10) * 10;
 const clamp = (v: number) => Math.max(0, Math.min(100, v));
 
 /** The use's pieces in their families' colours (kit.css `.fam-*`); base grey. */

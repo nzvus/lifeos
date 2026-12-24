@@ -9,6 +9,7 @@
  */
 import { addDays, daysBetween, type IsoDate } from "../engines/time";
 import { slope } from "../engines/training/stats";
+import { mean } from "../engines/stats";
 
 type Weighing = { day: IsoDate; kg: number };
 
@@ -24,8 +25,6 @@ export type WeightProgress = {
   eta: IsoDate | null;
   onTrack: boolean | null;
 };
-
-const mean = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
 export function weightProgress(
   ws: readonly Weighing[],
