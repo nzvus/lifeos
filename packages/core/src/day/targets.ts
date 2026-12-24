@@ -296,14 +296,8 @@ export async function readMicroTargets(
   return age >= 18 ? microTargets({ sex: s.sex, age }) : null;
 }
 
-/** The owner's targets on each day of a range, from two queries. */
-export async function readRangeTargets(
-  ...p: Parameters<typeof readRangeDecisions>
-): Promise<Map<IsoDate, FoodTargets | null>> {
-  return (await readRangeDecisions(...p)).targets;
-}
-
-/** The same, and in the same statement the range's days said roughly (BD-46). */
+/** The owner's targets on each day of a range, from two queries, and in the same statement the
+ * range's days said roughly (BD-46). */
 export async function readRangeDecisions(
   db: Db,
   owner: Owner,
