@@ -15,6 +15,53 @@ export const SPAN = 40;
 
 const STATUSES = ["done", "done", "done", "planned", "skipped"] as const;
 
+/** What every seeder writes with: the ids it made, a thing, a voce, a voce's value. */
+function seeding(db: Db, who: Owner, r: Seeded) {
+  const ids = new Set<string>();
+  const keep = (id: string) => (ids.add(id), id);
+  return {
+    ids,
+    keep,
+    at: (day: IsoDate) => {
+      const d = new Date(`${day}T00:00:00Z`);
+      d.setUTCMinutes(r.int(0, 1439));
+      return d;
+    },
+    make: async (
+      catalog: string,
+      name: string,
+      values: Record<string, string>,
+      as: "num" | "text",
+    ) => {
+      const [row] = await db
+        .insert(s.catalogItems)
+        .values({ userId: who.id, catalog, name })
+        .returning({ id: s.catalogItems.id });
+      for (const [field, v] of Object.entries(values))
+        await db
+          .insert(s.catalogValues)
+          .values({ userId: who.id, itemId: row!.id, field, [as]: v });
+      return keep(row!.id);
+    },
+    put: async (
+      kind: string,
+      day: IsoDate,
+      values: Omit<typeof s.entries.$inferInsert, "userId" | "kind" | "day">,
+    ) => {
+      const [row] = await db
+        .insert(s.entries)
+        .values({ userId: who.id, kind, day, ...values })
+        .returning({ id: s.entries.id });
+      return keep(row!.id);
+    },
+    value: (
+      entryId: string,
+      field: string,
+      v: { num?: string; text?: string; bool?: boolean },
+    ) => db.insert(s.entryValues).values({ userId: who.id, entryId, field, ...v }),
+  };
+}
+
 /** `count` random voci of `who` over the span; every id made, to tell whose a row is. */
 export async function seedEntries(
   db: Db,
@@ -22,54 +69,32 @@ export async function seedEntries(
   r: Seeded,
   count: number,
 ): Promise<Set<string>> {
-  const ids = new Set<string>();
-  const keep = (id: string) => (ids.add(id), id);
+  const { ids, keep, at, make, put, value } = seeding(db, who, r);
   const number = (max: number) => `${r.int(0, max)}.${r.int(0, 9999)}`;
-  const thing = async (name: string, values: Record<string, string>) => {
-    const [row] = await db
-      .insert(s.catalogItems)
-      .values({ userId: who.id, catalog: "food", name })
-      .returning({ id: s.catalogItems.id });
-    for (const [field, num] of Object.entries(values))
-      await db
-        .insert(s.catalogValues)
-        .values({ userId: who.id, itemId: row!.id, field, num });
-    return { id: keep(row!.id), name };
-  };
+  const thing = async (name: string, values: Record<string, string>) => ({
+    id: await make("food", name, values, "num"),
+    name,
+  });
   const foods = [
     await thing("Riso", { kcal: "350" }),
     await thing("Creatina monoidrato", { creatine: "100" }),
     await thing("Whey", { creatine: "0.5", kcal: "400" }),
     null,
   ];
-  const at = (day: IsoDate) => {
-    const d = new Date(`${day}T00:00:00Z`);
-    d.setUTCMinutes(r.int(0, 1439));
-    return d;
-  };
   const entry = async (
     kind: string,
     day: IsoDate,
     more: Record<string, unknown> = {},
   ) => {
     const start = r.next() < 0.85 ? at(day) : null;
-    const [row] = await db
-      .insert(s.entries)
-      .values({
-        userId: who.id,
-        kind,
-        day,
-        status: r.pick(STATUSES),
-        startAt: start,
-        confidence: r.pick(["1", "1", "0.5"]),
-        deletedAt: r.next() < 0.06 ? new Date() : null,
-        ...more,
-      })
-      .returning({ id: s.entries.id });
-    return keep(row!.id);
+    return put(kind, day, {
+      status: r.pick(STATUSES),
+      startAt: start,
+      confidence: r.pick(["1", "1", "0.5"]),
+      deletedAt: r.next() < 0.06 ? new Date() : null,
+      ...more,
+    });
   };
-  const value = (entryId: string, field: string, v: { num?: string; text?: string }) =>
-    db.insert(s.entryValues).values({ userId: who.id, entryId, field, ...v });
   const eaten = (role: boolean) => async (kind: string, day: IsoDate) => {
     const saved = r.next() < 0.15 ? foods[0]!.id : null;
     const e = await entry(kind, day, { itemId: saved });
@@ -151,20 +176,10 @@ export async function seedTraining(
   r: Seeded,
   count: number,
 ): Promise<{ ids: Set<string>; exercises: string[]; routines: string[] }> {
-  const ids = new Set<string>();
-  const keep = (id: string) => (ids.add(id), id);
+  const { ids, keep, at, make, put, value } = seeding(db, who, r);
   const number = (max: number) => `${r.int(0, max)}.${r.int(0, 9)}`;
-  const item = async (catalog: string, name: string, words: Record<string, string>) => {
-    const [row] = await db
-      .insert(s.catalogItems)
-      .values({ userId: who.id, catalog, name })
-      .returning({ id: s.catalogItems.id });
-    for (const [field, text] of Object.entries(words))
-      await db
-        .insert(s.catalogValues)
-        .values({ userId: who.id, itemId: row!.id, field, text });
-    return keep(row!.id);
-  };
+  const item = (catalog: string, name: string, words: Record<string, string>) =>
+    make(catalog, name, words, "text");
   const exercises = [
     await item("exercise", "Panca", {
       pattern: "horizontal_push",
@@ -179,27 +194,8 @@ export async function seedTraining(
     }),
   ];
   const routines = [await item("routine", "A", {}), await item("routine", "B", {})];
-  const at = (day: IsoDate) => {
-    const d = new Date(`${day}T00:00:00Z`);
-    d.setUTCMinutes(r.int(0, 1439));
-    return d;
-  };
-  const entry = async (
-    kind: string,
-    day: IsoDate,
-    more: Record<string, unknown> = {},
-  ) => {
-    const [row] = await db
-      .insert(s.entries)
-      .values({ userId: who.id, kind, day, status: r.pick(STATUSES), ...more })
-      .returning({ id: s.entries.id });
-    return keep(row!.id);
-  };
-  const value = (
-    entryId: string,
-    field: string,
-    v: { num?: string; text?: string; bool?: boolean },
-  ) => db.insert(s.entryValues).values({ userId: who.id, entryId, field, ...v });
+  const entry = (kind: string, day: IsoDate, more: Record<string, unknown> = {}) =>
+    put(kind, day, { status: r.pick(STATUSES), ...more });
   /** A clock to the millisecond, or to the microsecond as the database's own `now()`. */
   const clock = (t: Date) =>
     r.next() < 0.3

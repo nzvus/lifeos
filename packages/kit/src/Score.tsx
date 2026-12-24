@@ -18,6 +18,8 @@ import { useWidth } from "./width";
 import { ScoreAsk } from "./ScoreAsk";
 import { BARS_ICON, FAN_ICON } from "./score-icons";
 import { F, MET as MET100, PART as PART100 } from "./format";
+import { f2 } from "./numbers";
+import { scoreColor } from "./heat";
 
 /** The bands on 0–1, the scale every score here is on. */
 const MET = MET100 / 100;
@@ -100,10 +102,8 @@ const topOf = (parts: { score: number; k: string }[], c?: CriteriaData["compare"
       ? 1
       : MET,
   );
-const band = (s: number) =>
-  s >= MET ? "var(--heat-good)" : s >= PART ? "var(--heat-fair)" : "var(--heat-bad)";
+const band = (s: number) => scoreColor(s * 100);
 const crit = (i: number) => `var(--crit-${(i % 6) + 1})`;
-const f2 = (x: number) => x.toFixed(2);
 const lostOf = (q: { weight: number; score: number }) => q.weight * 100 * (1 - q.score);
 const iconOf = (name?: string) => (name ? ICONS.g[name] : undefined);
 

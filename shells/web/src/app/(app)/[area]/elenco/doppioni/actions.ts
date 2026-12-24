@@ -7,8 +7,8 @@ import { getDb } from "@/app/_server/runtime";
 import { addNotTwins } from "@lifeos/core/account/not-twins";
 import { makeBrandOf } from "@lifeos/core/catalog/brand-of";
 import { mergeItems } from "@lifeos/core/catalog/merge";
+import { UUID } from "@lifeos/core/shapes";
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const done = () => {
   revalidatePath("/", "layout");
   redirect("/cibo/elenco/doppioni");
