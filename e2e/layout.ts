@@ -256,6 +256,8 @@ export function measureBoxLines() {
  *
  * - text (VIS-111): words whose nearest own surface is a card, a box or the page, not a tile: a
  *   Box's own name and value too (his 23 Dec, the smartband's row);
+ * - group (P-129): words whose nearest surface stands round two things to press or more: a group's
+ *   ground is not their tile;
  * - lines (VIS-111): three lines of text in one tile;
  * - inner: a painted button inside a painted tile of a box's head;
  * - art: words over the box's drawing, where their tile is see-through, or over their icon;
@@ -271,6 +273,7 @@ export function measureConformity() {
   const main = document.querySelector(".k-page") ?? document.querySelector(".k-sheet");
   const res = {
     text: [] as string[],
+    group: [] as string[],
     lines: [] as string[],
     inner: [] as string[],
     art: [] as string[],
@@ -349,6 +352,23 @@ export function measureConformity() {
     return ["auto", "scroll"].includes(cs.overflowX) && e.scrollWidth > e.clientWidth + 1;
   };
 
+  // a shape round two things to press or more is a group (P-129): it is no one's tile. A thing
+  // inside a thing to press is the same thing
+  const PRESS =
+    "button, a[href], [role=button], [role=tab], [role=switch], input, select, textarea, summary";
+  const held = new Map<Element, boolean>();
+  const group = (e: Element) => {
+    if (e.closest(PRESS)) return false;
+    if (!held.has(e))
+      held.set(
+        e,
+        [...e.querySelectorAll(PRESS)].filter(
+          (p) => shown(p) && !p.parentElement!.closest(PRESS),
+        ).length > 1,
+      );
+    return held.get(e)!;
+  };
+
   // text: every visible text node, to its nearest painted ancestor
   const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
   const seenText = new Set<Element>();
@@ -363,6 +383,11 @@ export function measureConformity() {
     if (s && s.matches(CARD)) {
       seenText.add(el);
       res.text.push(`${name(el)} «${clean(el.textContent ?? "")}»${where(el)}`);
+    } else if (s && s !== main && group(s)) {
+      seenText.add(el);
+      res.group.push(
+        `${name(el)} «${clean(el.textContent ?? "")}» on ${name(s)}${where(el)}`,
+      );
     }
   }
 

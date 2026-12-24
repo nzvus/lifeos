@@ -91,7 +91,8 @@ test("a row that scrolls sideways never scrolls or stretches up and down (his §
 
 // Q-62 (a), his «yc» 27 Nov (W-13, `deprecated-study.md` §4): the five rules his photos break,
 // each case listed per page and width. A case not in the baseline fails; a fixed one is taken
-// out of it — the baseline only shrinks, like lint's (CONFORMITY_UPDATE=seed writes a new place, never a case more to a page the file holds).
+// out of it — the baseline only shrinks, like lint's (CONFORMITY_UPDATE=seed writes a new place, never a case more to a page the file holds;
+// seed:<rule> writes a new rule's cases, once).
 // After a fix:
 //   CONFORMITY_UPDATE=1 npx playwright test e2e/layout.spec.ts -g conformity
 const BASELINE = "e2e/conformity-baseline.json";
@@ -184,6 +185,9 @@ function baseline() {
       // the baseline only shrinks: a new case is fixed, never written in; `seed` writes only a
       // page or level it does not hold yet (a new place measured)
       const seed = update === "seed" && !(key in base);
+      // `seed:<rule>`, once, with the commit that writes the rule: what stood before it
+      const rule = update?.startsWith("seed:") && update.slice(5) + ": ";
+      if (rule) for (const [l, k] of now) if (l.startsWith(rule)) kept.set(l, k);
       const added = new Map([...now].map(([l, k]) => [l, k - (kept.get(l) ?? 0)]));
       expect
         .soft(
@@ -273,6 +277,15 @@ test("conformity: a loose word, a third line, a tile in a tile, words over a dra
     `<span class="k-artclip" aria-hidden="true" style="position: absolute; inset: 0; opacity: ${opacity}"><span class="k-glyph"><svg width="60" height="60"><circle cx="30" cy="30" r="30" /></svg></span></span>`;
   expect(await rules(box(title(), drawing(0.12)))).toEqual(["art"]);
   expect(await rules(box(title(), drawing(0))), "a drawing not shown").toEqual([]);
+  // P-129: a shape round two things to press or more is a group, never their tile
+  const rows = (ground: string, names: string[]) =>
+    `<div class="unlisted" style="background: #222">${names.map((n) => `<button style="display: block; border: 0; background: ${ground}">${n}</button>`).join("")}</div>`;
+  expect(await rules(rows("none", ["Mela", "Riso"]))).toEqual(["group", "group"]);
+  expect(await rules(rows("none", ["Mela", "Riso", "Noci"]))).toEqual([
+    ...["group", "group", "group"],
+    "lines",
+  ]);
+  expect(await rules(rows("#444", ["Mela", "Riso", "Noci"])), "each its own").toEqual([]);
   const off = box(title(T + "; margin-left: 20px"));
   expect(await rules(whole, whole, off)).toEqual(["heads"]);
 });
