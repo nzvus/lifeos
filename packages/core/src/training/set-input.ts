@@ -25,10 +25,38 @@ export type SetError = "reps" | "loadKg" | "rir" | "durationS" | "empty";
 const INT = /^\d+$/;
 const KG = /^\d+([.,]\d{1,2})?$/;
 
+type Checked<T> = { ok: true; set: T } | { ok: false; error: SetError };
+
+/**
+ * Pure: what changed of a saved set, or what is wrong with it: only the fields given, so a change
+ * never sends back what the page last read (ACT-13). The load comes with how it is typed.
+ */
+export function checkChange(c: Partial<SetInput>): Checked<Partial<CheckedSet>> {
+  if (c.reps?.trim() === "" || c.durationS?.trim() === "")
+    return { ok: false, error: "empty" };
+  // a count is asked of a whole set only
+  const all = checkSet({
+    loadKg: "",
+    rir: "",
+    durationS: "",
+    warmup: false,
+    ...c,
+    reps: c.reps ?? "1",
+  });
+  if (!all.ok) return all;
+  const { reps, loadKg, loadEntry, rir, durationS, warmup } = all.set;
+  const set = {
+    ...(c.reps !== undefined ? { reps } : {}),
+    ...(c.loadKg !== undefined ? { loadKg, loadEntry } : {}),
+    ...(c.rir !== undefined ? { rir } : {}),
+    ...(c.durationS !== undefined ? { durationS } : {}),
+    ...(c.warmup !== undefined ? { warmup } : {}),
+  };
+  return Object.keys(set).length > 0 ? { ok: true, set } : { ok: false, error: "empty" };
+}
+
 /** Pure: a typed set, or what is wrong with it. A set needs reps or a time. */
-export function checkSet(
-  s: SetInput,
-): { ok: true; set: CheckedSet } | { ok: false; error: SetError } {
+export function checkSet(s: SetInput): Checked<CheckedSet> {
   const t = (x: string) => x.trim();
   const reps = t(s.reps);
   const kg = t(s.loadKg).replace(",", ".");
