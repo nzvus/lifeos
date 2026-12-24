@@ -7,7 +7,9 @@
  * the clock, the store and the request are handed in, so it is tried with made-up ones.
  *
  * What the phone remembers is the owner's own (`kept.ts`): when it ran, and a print of each fact
- * the server took, never the fact. Off (`writes.ts`) or refused, nothing is remembered as taken.
+ * the server took, never the fact. One left out of a row in the bin that has less is not taken: it
+ * goes with each run, for the row to be whole if the user restores it. Off (`writes.ts`) or
+ * refused, nothing is remembered as taken.
  */
 import { BAND_FACTS_MAX, sealOf, type Fact } from "@lifeos/core/band";
 import { printOf } from "@lifeos/core/band/id";
@@ -58,9 +60,14 @@ export const NOTHING_KEPT: Kept = {
   mute: null,
 };
 
-/** The server's answer. `ids`: every refused one, when it names them all. */
+/**
+ * The server's answer. `behind`: facts not taken, their row in the bin; `ids`: every refused one,
+ * when it names them all.
+ */
 export type Sent =
-  { is: "off" } | { is: "ok" } | { is: "refused"; id: string; ids?: string[] };
+  | { is: "off" }
+  | { is: "ok"; behind?: string[] }
+  | { is: "refused"; id: string; ids?: string[] };
 export type Send = (facts: Fact[]) => Promise<Sent>;
 
 /**
@@ -175,7 +182,9 @@ async function sendNew(d: Deps, read: Read): Promise<"off" | void> {
     });
     const still = aside.filter((a) => fresh.some((f) => asRefused(f.id) === a));
     const next = { ...d.kept.get(), seals: Object.fromEntries(now), aside: still };
-    d.kept.set(withTaken(next, facts));
+    const taken = withTaken(next, facts);
+    const whole = now.filter(([id]) => !answer.behind?.includes(id));
+    d.kept.set({ ...taken, seals: Object.fromEntries(whole) });
     return done();
   }
 }
