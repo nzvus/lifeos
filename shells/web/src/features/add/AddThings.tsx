@@ -9,7 +9,15 @@
  * drawn first as a round); with no `make`, no «+».
  */
 import { useMemo, useTransition } from "react";
-import { AddTile, ShutBox, useToast, type AddResult, type Held } from "@lifeos/kit";
+import {
+  AddTile,
+  NO_HELD,
+  ShutBox,
+  useHeld,
+  useToast,
+  type AddResult,
+  type Held,
+} from "@lifeos/kit";
 import { disusedChips, disusedFilter } from "@lifeos/core/catalog/disused";
 import { isTraining, rankNow, thingFacts } from "@lifeos/core/things/things";
 import { common } from "@/i18n/common";
@@ -17,6 +25,7 @@ import { add as W } from "@/i18n/add";
 import { usePending } from "./pending";
 import { undoOf, type AddThing, type Made, type Picked } from "./things-view";
 import { withScores, type DayScore } from "./day-bound";
+import { whole, type Vote, type VoteWords } from "./votes";
 
 export type AddPick = {
   pick: (key: string, day: string, minute: number | null) => Promise<Picked>;
@@ -38,7 +47,31 @@ export type HeldAdd<Left extends string> = Omit<
   Parameters<typeof AddThings>[0],
   "things" | "voti" | Left
   // the scores taken where the things are, not when the add opens: else never held (DT-62)
-> & { things: Held<AddThing>; voti?: Held<DayScore> };
+> & {
+  things: Held<AddThing>;
+  /** The things' scores apart: the criteria's words, the numbers (`votes.ts`). */
+  words: Held<VoteWords>;
+  votes: Held<Vote>;
+  voti?: Held<DayScore>;
+};
+
+/** The add's things with their scores, and the kinds' on the day: taken where the page is drawn. */
+export function useAddThings(
+  add:
+    | HeldAdd<never>
+    | HeldAdd<"onClose">
+    | HeldAdd<"onClose" | "rankAt" | "at">
+    | undefined,
+) {
+  const things = useHeld(add?.things ?? NO_HELD);
+  const words = useHeld(add?.words ?? NO_HELD);
+  const votes = useHeld(add?.votes ?? NO_HELD);
+  const scores = useHeld(add?.voti ?? NO_HELD);
+  return {
+    things: useMemo(() => whole(things, words, votes), [things, words, votes]),
+    scores,
+  };
+}
 
 export function AddThings({
   things: sent,

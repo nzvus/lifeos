@@ -11,7 +11,6 @@ import { addDays, type IsoDate } from "@lifeos/core/engines/time";
 import { readIntakeDays } from "@lifeos/core/food/catalog";
 import type { FoodChoice } from "@lifeos/core/food/choices";
 import type { Owner } from "@lifeos/core/identity/owner";
-import { isLine } from "@lifeos/core/things";
 import { doseWords } from "@/features/day/intake-words";
 import { readAddThings, type Known } from "./add-things";
 import type { MealRefs } from "./elenco/meal-box";
@@ -78,7 +77,5 @@ export async function readDayDock(
     })),
     day: date,
   };
-  // the foods an entry's open box adds from (his §261): the add's own rows (PAT-109, S5)
-  const foods = adds.things.filter(isLine);
-  return { dock, intakeDays, intakes, whole, adds, cibi: foods };
+  return { dock, intakeDays, intakes, whole, adds };
 }

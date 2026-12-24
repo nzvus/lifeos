@@ -498,7 +498,6 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
     intakes,
     whole: dockWhole,
     adds,
-    cibi: dayFoods,
   } = await readDayDock(db, owner, {
     today,
     date,
@@ -574,7 +573,6 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
     // the add and the dock
     adds,
     voti: kindScores(items, sctx),
-    cibi: dayFoods,
     dock,
     dockRow: dockLeft(dockWhole, {
       taken: takenToday,

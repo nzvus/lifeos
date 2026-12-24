@@ -25,6 +25,7 @@ import type { WaterSay } from "@lifeos/app/day/water";
 import { WeatherCard } from "@/features/day/WeatherCard";
 import { DayDock } from "@/features/day/DayDock";
 import { PendingEntries } from "@/features/add/pending";
+import { apart } from "@/features/add/votes";
 import { DayPlanBar } from "@/features/day/DayPlanBar";
 import { DayView, type DayActions } from "@/features/day/DayView";
 import { HeldDayCard, type CardField } from "@/features/day/HeldDayCard";
@@ -71,14 +72,17 @@ export function dayLists(d: DayRead, acts: DayActs, say: WaterSay) {
         ["facts", d.facts],
       ]
     : [];
+  // their scores apart: a session moves the numbers of half of them (`votes.ts`)
+  const { things, words, votes } = apart(d.adds.things);
   return {
     // a tap's answer brings these lists' marks alone when the phone holds them (DT-62); a kind's
     // score on the day (Q-291 (a)) beside them, so the things are the same on every day (task 6)
     voti: d.voti,
-    things: d.adds.things,
+    things,
+    words,
+    votes,
     fields,
     water,
-    cibi: d.cibi,
     brands: Object.entries(d.brands),
     rows: d.rows,
     untimed: d.untimed,
@@ -108,7 +112,8 @@ export function DayDrawn({
 }) {
   const { date, today, area, nowMinute, rows, untimed, planned, energy } = d;
   const water = d.water !== null;
-  const add = { ...d.adds, acts: acts.add, voti: lists.voti, things: lists.things };
+  const { voti, things, words, votes } = lists;
+  const add = { ...d.adds, acts: acts.add, voti, things, words, votes };
   const empty =
     rows.length === 0 && untimed.length === 0 && !water && planned.length === 0;
 
@@ -214,7 +219,6 @@ export function DayDrawn({
               add={add}
               actions={actions}
               water={lists.water}
-              cibi={lists.cibi}
               brands={lists.brands}
               fromPlan={planned}
               arrived={arrived}

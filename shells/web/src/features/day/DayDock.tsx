@@ -13,8 +13,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   Dock,
   F,
-  NO_HELD,
-  useHeld,
   useToast,
   type DockChip,
   type DockStepTile,
@@ -31,7 +29,7 @@ import {
   type Dock as DockPrefs,
   type DockStep,
 } from "@lifeos/core/account/dock-row";
-import { AddThings, type HeldAdd } from "@/features/add/AddThings";
+import { AddThings, useAddThings, type HeldAdd } from "@/features/add/AddThings";
 import { undoOf, type Made } from "@/features/add/things-view";
 import { common } from "@/i18n/common";
 import { add as AW } from "@/i18n/add";
@@ -98,8 +96,7 @@ export function DayDock({
   };
 }) {
   // taken here, not when the add opens: the phone holds the list from the page's first paint
-  const things = useHeld(add?.things ?? NO_HELD);
-  const scores = useHeld(add?.voti ?? NO_HELD);
+  const { things, scores } = useAddThings(add);
   const { say, toast } = useToast();
   // the two glasses write on the device when it holds his data (acqua-local slice 8)
   const glasses = useWaterHere(day)?.acts ?? {
