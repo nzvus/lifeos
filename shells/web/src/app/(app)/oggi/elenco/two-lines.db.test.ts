@@ -27,7 +27,7 @@ const item = async (catalog: string, name: string, more = {}) =>
       .values({ userId: a.id, catalog, name, ...more })
       .returning({ id: s.catalogItems.id })) as [{ id: string }]
   )[0].id;
-const pasto = async (name: string, ...of: Line[]) => {
+const meal = async (name: string, ...of: Line[]) => {
   const itemId = await item("recipe", name);
   await db.insert(s.catalogParts).values(
     of.map(([q, defaults], position) => ({
@@ -81,12 +81,12 @@ beforeAll(async () => {
   const boiled: Line = [300, { preferredProduct: gone, stati: ["lessato"] }];
   const plain: Line = [100, {}];
   const fried: Line = [100, { stati: ["fritto"] }];
-  await pasto("lessate", [300, { stati: ["lessato"] }]);
-  await pasto("così", plain);
-  await pasto("fritte", fried);
-  await pasto("lessate + così", boiled, plain);
-  await pasto("così + lessate", plain, boiled);
-  await pasto("lessate + fritte", boiled, fried);
+  await meal("lessate", [300, { stati: ["lessato"] }]);
+  await meal("così", plain);
+  await meal("fritte", fried);
+  await meal("lessate + così", boiled, plain);
+  await meal("così + lessate", plain, boiled);
+  await meal("lessate + fritte", boiled, fried);
 });
 afterAll(() => {
   vi.useRealTimers();
@@ -115,10 +115,10 @@ describe("two lines of one food, each made its own way", () => {
         alone.reduce((n, r) => n + r.values![f]!, 0),
         1,
       );
-    const voti = (n: string) =>
+    const scores = (n: string) =>
       row(n).meal!.ingredients!.own.map((l) => l.score?.value ?? null);
-    expect(voti(name)).toEqual(alone.flatMap((r) => voti(r.name)));
-    expect(voti(name)).not.toContain(null);
+    expect(scores(name)).toEqual(alone.flatMap((r) => scores(r.name)));
+    expect(scores(name)).not.toContain(null);
   });
 
   it.each(PAIRS)("%s: the box, and a dish of it, are the two", async (name, of) => {
