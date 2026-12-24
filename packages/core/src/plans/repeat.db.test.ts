@@ -462,6 +462,8 @@ describe("«Ripeti» on an entry (PL-44)", () => {
               };
       await undoLoop({ db, a, b }, [verb], verb, r, input, { keep: async () => {} });
     },
+    // about 4 s alone; past 30 with other runs beside it (24 Dec)
+    120_000,
   );
 
   it("repeated today, it still stands for the older blocco it fulfilled: nothing new today", async () => {
