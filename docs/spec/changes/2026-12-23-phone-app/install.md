@@ -20,8 +20,9 @@ Una volta sola, circa 10 minuti, **solo con il telefono**: niente cavo, niente P
 
 6. **lifeos**, una volta sola: in **Oggi** la tile **«Smartband: nessun file scelto»** → **Scegli** → le tre
    righe in alto a sinistra → il nome del telefono → **Syncthing** → **Band** → **Gadgetbridge.db**. Lo stesso
-   tasto è in **Impostazioni** → riga **Smartband**, che poi dice **«letto»** con l'ora. Da lì lifeos legge da
-   solo quando lo apri, al massimo una volta all'ora. La tile torna solo se il file non si legge, e dice perché.
+   tasto è in **Impostazioni** → riga **Smartband**, che poi dice quanti **giorni** sono **salvati** e fino a
+   che ora. Da lì lifeos guarda il file ogni volta che lo apri, e se è nuovo lo salva subito. La tile torna solo
+   se il file non si legge, e dice perché.
 7. Tocca **Passi** o **Sonno** nella riga: si apre la loro riga in Oggi.
 
 ## Cosa non va ancora

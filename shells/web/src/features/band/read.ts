@@ -21,7 +21,9 @@ import {
 } from "@lifeos/core/engines/time";
 import type { BandHand, BandList, NoRows } from "@lifeos/app/device/band";
 
-export type Read = { ok: true; facts: Fact[] } | { ok: false; reason: NoRows };
+/** `mark`: which writing of the file it was; null when its keeper does not say. */
+export type Read =
+  { ok: true; facts: Fact[]; mark: string | null } | { ok: false; reason: NoRows };
 
 type Name = keyof typeof BAND_TABLES;
 const LISTS = Object.keys(BAND_TABLES) as Name[];
@@ -79,5 +81,20 @@ export async function factsOfFile(
   if (missing.length || lists.some(([, rows]) => !rows))
     return { ok: false, reason: "unreadable" };
   const facts = bandFacts(Object.fromEntries(lists) as unknown as BandRows, ctx);
-  return { ok: true, facts: facts.filter((f) => f.day >= first) };
+  return { ok: true, facts: facts.filter((f) => f.day >= first), mark: markOf(got) };
+}
+
+const markOf = ({ at, size }: { at: number | null; size: number | null }) =>
+  at === null ? null : at + ":" + size;
+
+/**
+ * Whether the file was written again since `mark`. No question is asked of it, so no row crosses
+ * to the page. One that cannot be read is news too: the reading says why. Of a keeper that gives
+ * no hour nothing is known, and it is no news.
+ */
+export async function fileIsNew(hand: BandHand, mark: string | null): Promise<boolean> {
+  const got = await hand.rows({ queries: {} }).catch(() => null);
+  if (!got?.ok) return true;
+  const now = markOf(got);
+  return now !== null && now !== mark;
 }

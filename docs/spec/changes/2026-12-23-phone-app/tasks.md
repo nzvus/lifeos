@@ -11,8 +11,9 @@
    most once an hour, one request and only when something is new. Both switches on since the user's yes
    (`features/band/writes.ts`). Places: a row in Impostazioni, in the phone app only.
    [x] The user saw the copy and said yes (23 Dec, «App ok band yes»): `BAND_WRITES` true.
-   [x] 24 Dec: a file never chosen or not read is said in Oggi, with its choice; new days are sent before
-   Gadgetbridge is asked, and a run left undone is taken up at the next opening (`features/band/run.ts`).
+   [x] 24 Dec: a file never chosen or not read is said in Oggi, with its choice; the file is looked at
+   at each opening and return, and what is new is sent at once; the hour is kept for asking Gadgetbridge alone, last
+   (`features/band/run.ts`). The Smartband row says the days saved and up to when.
    [ ] On the phone: the agent holds «; wv)», the time to read a month, the open page redrawn after a write.
 5. [ ] 7 mornings: last night there within a minute of opening; the sign-in holds; the file read unasked; the
    phone's battery page before and after. One missed: why, first.

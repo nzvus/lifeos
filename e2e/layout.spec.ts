@@ -326,8 +326,11 @@ test("conformity: Impostazioni with the smartband read (VIS-111, W-233)", async 
     row,
     "the Smartband row is not on /profilo: nothing of it was measured (bandUser, app/_server/band.ts)",
   ).toBeVisible();
-  // read, it stands shut: opened by its head
-  await expect(row.getByText(/^letto /), "the file was not read").toBeVisible();
+  // read, it stands shut: opened by its head; nothing was sent, so nothing is said to be saved
+  await expect(
+    row.getByText("letto, non salvato"),
+    "the file was not read",
+  ).toBeVisible();
   await row.locator(".k-top").click();
   await expect(row.getByText(SMARTBAND.shows), "its day is not shown").toBeVisible();
   await page.evaluate(() => document.fonts.ready);
