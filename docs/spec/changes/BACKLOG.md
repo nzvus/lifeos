@@ -152,9 +152,6 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 - **W-243** *(22 Dec, from the reframe, not the user's words)* The house in order, docs and guards only.
   **Left:** (1) seven change folders archived, their deltas merged into the spec: `add`, `day-card`, `macro-rings` (VIS-50 still says «four thin macro bars»), `one-collection`, `food-data`, `gym`, `edit-engine`; `send-changed` after W-183's medians; (2) `scripts/hooks/guard.py` START and PUSH: an option is read one way only, a trial of 3.000 options under 3 s (the inbox, 22 Dec); (3) `docs/spec` without «genitori» and «figli» once B1 is merged; (4) the 32 unmerged branches that are no archive looked at one by one: merged by other means, or kept as `archive/`; (6) done 23 Dec (Q-655 (a)). (5) done 23 Dec: one change a lane, three lanes at most. The push guard's vitest took 8 GB at once: capped by the free memory, done 22 Dec.
 
-- **W-244** *(22 Dec, seen while proving B1, not the user's words)* A pasto whose last ingredient is swiped out leaves the Elenco: once «Annulla» is gone it is live and out of reach.
-  **Left:** it stays in the Elenco, shown empty, with its bin; first seen on main for a food's line too.
-
 - **W-246** *(22 Dec, seen while drawing C1, not the user's words)* One pasto, two kcal: the Elenco's row and its sort sum the labels' kcal, the open box counts them from the macros (465 against 487 for one, 516 against 515 for another).
   **Left:** one formula for both, chosen by what a label's kcal is worth against its macros (FD, the sources first); every pasto of the export compared before and after.
 
@@ -365,6 +362,7 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 
 ## Done
 
+- **W-244** (to Done 24 Dec) *(22 Dec, seen while proving B1, not the user's words)* A pasto whose last ingredient is swiped out left the Elenco. Now a pasto, or a ricetta, with no food left stays there, its numbers unknown («—», FD-06), with its bin and the ingredient add; the day's add does not offer it. `empty-meal.db.test.ts`, 4 of 4, all red on the old code; seen on the built app at 360. Decided by Claude: no «Registra» and no star while it is empty. Undo: `git revert`.
 - **Q-662** *(23 Dec; W-264, Q-660 (a), VIS-60 (the time rail), VIS-111, PAT-108. **Rests on:** `~/Projects/LIFEOS/review/2026-12-23/band-rows/index.html`: made-up values, drawn from the look you chose; at 360 the open rows are 654 px high (Passi), 634 (Parametri vitali), 730 (Sonno), your phone shows 705)* **Passi, Sonno and Parametri vitali, opened, in the new look: are they built like this, and where do they stand on the day?** They are the first rows of Oggi in that look.
   - (a) **recommended:** yes, beside today’s time rail (`rail.png`): narrower, the day’s hours stay where you read them. Passi and Parametri vitali of the band have no hour of their own: Passi stays at the day’s end, full width; the vitals stand right after Sonno.
   - (b) yes, at full width, the rail gone and the hour in the shut row (`tap.png`). Price: the whole of Oggi changes with them.
