@@ -124,6 +124,24 @@ describe("a marca made by a fill keeps its values' sources (W-201)", () => {
     expect(await valuesOf("Cinque")).toEqual({ ...copied, salt: [0.5, OFF, 0.8] });
   }, 120_000);
 
+  it("a marca's label read again gives a number with no source the label's, and keeps a named one", async () => {
+    fill({
+      label: [
+        {
+          cibo: "Zuppa finta",
+          marca: "Una",
+          values: { kcal: "50", fat: "2", salt: "0.7" },
+          source: OFF,
+        },
+      ],
+    });
+    expect(await valuesOf("Una")).toEqual({
+      kcal: [50, OFF, 0.8],
+      fat: [2, OFF, 0.8],
+      salt: [0.7, USDA, 0.8],
+    });
+  }, 120_000);
+
   it("a marca's label with no source is refused before anything is written", async () => {
     expect(() =>
       fill({

@@ -47,7 +47,7 @@ import { ownedBy } from "../packages/core/src/identity/owner";
 import type { Data } from "./fill-foods-data";
 import { unitSteps } from "./fill-foods-units";
 import { packSteps } from "./fill-foods-packs";
-import { unsourced } from "./fill-sources";
+import { namesARow, unsourced } from "./fill-sources";
 import { faults, held, sources } from "./food-values";
 import { readScores, scoreLines } from "./fill-scores";
 
@@ -248,7 +248,10 @@ for (const l of data.label ?? []) {
   }
   const mine = new Map(has.get(c.id) ?? []);
   const diff = Object.entries(l.values).filter(
-    ([k, v]) => Number(mine.get(k) ?? NaN) !== Number(v),
+    ([k, v]) =>
+      Number(mine.get(k) ?? NaN) !== Number(v) ||
+      // the same number with no source gets the label's (W-201)
+      !namesARow(sourceOf.get(`${c.id}:${k}`)?.source ?? ""),
   );
   if (diff.length === 0) {
     kept.push(`${at}: label as the photo already`);

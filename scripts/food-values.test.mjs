@@ -67,6 +67,35 @@ describe("a label against its own sum (FD-08)", () => {
   });
 });
 
+describe("the fat kinds of a food against its fat (W-201)", () => {
+  const rows = { "CIQUAL 101": { name: "Muffin", fat: 20, fat_mufa: 10, fat_sfa: 5 } };
+  const of = (mufa, source) =>
+    faults(
+      held([
+        {
+          file: "f",
+          fill: [
+            { cibo: "Dolce", field: "fat_mufa", num: mufa, source },
+            {
+              cibo: "Dolce",
+              field: "fat_sfa",
+              num: "16",
+              source: "CIQUAL 101 «Muffin» · label saturates",
+            },
+          ],
+        },
+      ]),
+      rows,
+    ).map((f) => f.why);
+  it("all fitted to the whole fat beside the label's own saturates make too much", () => {
+    expect(of("10", "CIQUAL 101 «Muffin» · scaled to his fat ×1")).toEqual([
+      "its fat kinds make 26 g of 20 g of fat",
+    ]);
+    const left = "scaled to what the label's fat leaves without its saturates ×0.267";
+    expect(of("2.67", `CIQUAL 101 «Muffin» · ${left}`)).toEqual([]);
+  });
+});
+
 describe("the fills one after the other", () => {
   it("a correction wins, on a marca too; a value taken out is gone; a rename keeps the rest", () => {
     const left = held([

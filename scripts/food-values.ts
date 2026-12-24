@@ -43,12 +43,19 @@ export type Fill = { file: string } & Record<string, unknown>;
 
 const LABEL = ["protein", "carbs", "fat", "fibre", "kcal", "salt", "sugars"];
 
-/** What the fills leave, in the order they were run: a later value over an earlier one. */
-export function held(fills: readonly Fill[]): Held[] {
+/**
+ * What the fills leave, in the order they were run: a later value over an earlier one; `trusted`
+ * passes over a value whose source fails it.
+ */
+export function held(
+  fills: readonly Fill[],
+  trusted: (source: string) => boolean = () => true,
+): Held[] {
   const out = new Map<string, Held>();
   for (const f of fills) {
     const list = (k: string) => (Array.isArray(f[k]) ? (f[k] as Entry[]) : []);
     const put = (item: string, field: string, num: string, source = "") =>
+      trusted(source) &&
       out.set(`${item}|${field}`, {
         item,
         field,
@@ -90,6 +97,10 @@ const CITED =
   /\b(USDA SR Legacy \d+|CIQUAL \d+|CREA \d{6}|USDA retention factors R6 \d+) «([^»]*)»/g;
 const NOTE = / \(Includes foods for USDA's Food Distribution Program\)/;
 
+/** A row's fat kinds fitted to the food's own fat, whole or without its saturates. */
+const SCALE = /scaled to [^×]*fat[^×]*×([\d.]+)/;
+const WHOLE_FAT = /scaled to (?:his|the label's) fat ×([\d.]+)/;
+
 /** The value its source's rows give, or why they give none; null where the source is no table's. */
 export function computed(
   h: Held,
@@ -121,7 +132,7 @@ export function computed(
   // the US carbs hold the fibre, the EU label's do not (Reg. 1169/2011)
   if (h.field === "carbs" && foods.some((c) => c.key.startsWith("USDA")))
     value -= read("fibre") ?? 0;
-  const scale = /scaled to (?:his|the label's) fat ×([\d.]+)/.exec(h.source);
+  const scale = SCALE.exec(h.source);
   if (scale) value *= Number(scale[1]);
   for (const c of cited.filter((x) => x.key.includes("retention"))) {
     const kept = rows[c.key]![h.field];
@@ -155,6 +166,21 @@ export function faults(all: readonly Held[], rows: Rows): Fault[] {
       });
   }
   for (const of of items.values()) {
+    const kinds = of.filter((h) => h.field.startsWith("fat_"));
+    const total = kinds.reduce((a, h) => a + h.num, 0);
+    for (const h of kinds) {
+      const scale = WHOLE_FAT.exec(h.source);
+      const row = rows[[...h.source.matchAll(CITED)][0]?.[1] ?? ""];
+      if (!scale || typeof row?.fat !== "number") continue;
+      const fat = row.fat * Number(scale[1]);
+      if (total > fat * 1.03 + 0.3)
+        out.push({
+          ...h,
+          kind: "sum",
+          why: `its fat kinds make ${Math.round(total * 10) / 10} g of ${Math.round(fat * 10) / 10} g of fat`,
+        });
+      break;
+    }
     const v = Object.fromEntries(of.map((h) => [h.field, h.num]));
     for (const d of doubts(v)) {
       const h = of.find((x) => x.field === d.fields[0])!;

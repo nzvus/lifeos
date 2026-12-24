@@ -10,6 +10,7 @@ import { isPackName } from "../packages/core/src/food/pack-name";
 import { doubts } from "../packages/core/src/food/plausible";
 import { LABEL_FIELDS } from "../packages/core/src/kinds/catalog";
 import { namesARow } from "./fill-sources";
+import { held, type Fill } from "./food-values";
 
 export type Item = {
   id: string;
@@ -386,26 +387,13 @@ export function sourceKind(source: string): string {
   return /stima|estimate|tipici/i.test(source) ? "an estimate with no row" : "other";
 }
 
-type Named = { cibo?: string; name?: string; source?: string };
-/** The values the repo's fill files name, the later file over the earlier; only named rows. */
-export function reference(files: readonly Record<string, unknown>[]): Reference {
-  const out = new Map<string, { value: number; source: string }>();
-  const put = (e: Named, field: string, num: unknown) => {
-    const food = e.cibo ?? e.name;
-    if (food && num != null && num !== "" && namesARow(e.source ?? ""))
-      out.set(`${food.toLowerCase()}|${field}`, {
-        value: Number(num),
-        source: e.source!,
-      });
-  };
-  for (const f of files) {
-    const list = <T>(k: string) => (Array.isArray(f[k]) ? (f[k] as (Named & T)[]) : []);
-    for (const e of list<{ label?: Record<string, string> }>("foods"))
-      for (const [k, v] of Object.entries(e.label ?? {})) put(e, k, v);
-    for (const k of ["fill", "correct"])
-      for (const e of list<{ field: string; num: unknown }>(k)) put(e, e.field, e.num);
-    for (const e of list<{ values: Record<string, string> }>("label"))
-      for (const [k, v] of Object.entries(e.values)) put(e, k, v);
-  }
-  return out;
-}
+/** The values the repo's fill files leave on each cibo (`food-values.ts`); only named rows. */
+export const reference = (files: readonly Fill[]): Reference =>
+  new Map(
+    held(files, namesARow)
+      .filter((h) => !h.item.includes(" › "))
+      .map((h) => [
+        `${h.item.toLowerCase()}|${h.field}`,
+        { value: h.num, source: h.source },
+      ]),
+  );
