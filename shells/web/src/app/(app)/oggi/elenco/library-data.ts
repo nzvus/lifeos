@@ -35,7 +35,7 @@ import {
 } from "./meal-box";
 import { brandScores, lineJudge, picksByFood } from "../brand-scores";
 import { foodPreps, hasPreps } from "../day-brands";
-import { presetChoices } from "@lifeos/core/food/choices";
+import { eatenLine } from "@lifeos/core/food/choices";
 import { titledWays, waysMean } from "@lifeos/core/food/ways";
 import { originWord } from "@/i18n/food";
 import { foodsCents, heldAndOwn, holdersOf } from "@/features/library/held";
@@ -209,9 +209,9 @@ export async function readLibrary(
   };
   // a meal's line: its food's (or brand's) own score, as the day's rows show it (Q-184 (a); his
   // 1 Dec «quella cosa dei voti in ingredienti anche nell'elenco, al posto delle icone»)
-  const lineScore = (key: string, from: ReadonlyMap<string, FoodChoice> = by) => {
+  const lineScore = (food: FoodChoice | undefined) => {
     // the same judge as the food's own row (one truth), read here even where the foods list is not
-    const sc = refs ? lineJudge(from.get(key), refs) : undefined;
+    const sc = refs ? lineJudge(food, refs) : undefined;
     return sc ? withWhy(sc) : undefined;
   };
   // its score alone: what a shut row and the brand picked first need (§130, W-10)
@@ -448,10 +448,7 @@ export async function readLibrary(
             by,
             packById,
             // each line's score after its preset preps, as its day's line (Q-410 (a))
-            (
-              (eaten) => (key: string) =>
-                lineScore(key, eaten)
-            )(presetChoices(recipe.parts, by)),
+            (line) => lineScore(eatenLine(line, by)),
           )
         : null;
     return {
@@ -634,7 +631,7 @@ function ingredientsOf(
   recipes: readonly RecipeChoice[],
   by: ReadonlyMap<string, FoodChoice>,
   packById: ReadonlyMap<string, Pack> = new Map(),
-  scoreFor?: (key: string) => MealFood["score"],
+  scoreFor?: (line: { key: string; stati?: string[] }) => MealFood["score"],
 ) {
   const g = heldAndOwn(recipe, recipes);
   const food = (x: {
@@ -646,6 +643,7 @@ function ingredientsOf(
   }): MealFood[] => {
     const f = by.get(x.key);
     const pack = x.format ? packById.get(x.format) : undefined;
+    const score = f && scoreFor?.(x);
     // its pack's own price when it names one, else FD-81's (W-40 zone 5)
     const cents =
       pack?.cents && pack.size
@@ -664,7 +662,7 @@ function ingredientsOf(
             unit: f.unit,
             ...(f.foodId ? { href: inLibrary("cibi", f.foodId) } : {}),
             ...(cents ? { centsPer100: cents } : {}),
-            ...(scoreFor?.(x.key) ? { score: scoreFor(x.key)! } : {}),
+            ...(score ? { score } : {}),
             ...(x.stati ? { stati: x.stati } : {}),
             ...(x.gone ? { gone: x.gone } : {}),
           },
