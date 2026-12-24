@@ -67,9 +67,13 @@ export const ON: Readonly<Record<string, On>> = {
   saveTiming: { on: { orca: "OBJ-65" }, actions: ["change"] },
   saveUseRule: { on: { orca: "OBJ-65" }, actions: ["change"] },
   saveWeights: { on: { orca: "OBJ-65" }, actions: ["change"] },
-  // a day's decisions: the day closed (ACT-44) or said roughly, the week's targets (OBJ-59)
+  // a day's decisions: the day closed (ACT-44) or said roughly (ACT-50), a ciclo's step that day
+  // (PL-32, PL-43), the week's targets (OBJ-59)
   setRough: { on: { orca: "OBJ-66" }, actions: ["change"] },
   setClosure: { on: { orca: "OBJ-66" }, actions: ["change"] },
+  setCycleSkip: { on: { orca: "OBJ-66" }, actions: ["skip"] },
+  setCycleOverride: { on: { orca: "OBJ-66" }, actions: ["change"] },
+  setCycleTime: { on: { orca: "OBJ-66" }, actions: ["change"] },
   ensureWeekTargets: { on: { orca: "OBJ-59" }, actions: ["change"] },
   recomputeWeekTargets: { on: { orca: "OBJ-59" }, actions: ["change"] },
   // a serie (OBJ-07: a part with no key; ACT-13, ACT-16, ACT-17)

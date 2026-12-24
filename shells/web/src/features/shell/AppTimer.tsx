@@ -8,12 +8,13 @@ import { useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { flushTimed, loadReady, moveDrawn, wrapFetch } from "./timer";
 
-export function AppTimer() {
+/** `load` false: the page itself says when it is ready (`loadReady`), the day drawn. */
+export function AppTimer({ load = true }: { load?: boolean }) {
   const path = usePathname();
   const query = useSearchParams().toString();
   useEffect(() => {
     wrapFetch();
-    window.requestAnimationFrame(loadReady);
+    if (load) window.requestAnimationFrame(loadReady);
     const hide = () => {
       if (document.visibilityState === "hidden") flushTimed();
     };

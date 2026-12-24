@@ -9,8 +9,8 @@ import type { RoleBounds } from "@lifeos/core/kinds";
 import { hasLines, hasParts } from "@lifeos/core/kinds/traits";
 
 export type RepeatRow = {
-  /** It can be repeated: `kept` when it is of a repeat already, read as its key opens. */
-  repeat?: "new" | "kept";
+  /** It can be repeated; how it does now is read as its key opens. */
+  repeat?: true;
   /** Written by its repeat and not done: deleting it skips this day only. */
   comesBack?: true;
   /** Planned for a part of the day, with no hour: its rail still takes one. */
@@ -24,7 +24,7 @@ const partOf = (i: DayItem): DayPart | null =>
 export function repeatRow(i: DayItem): RepeatRow {
   const can = hasLines(i.kind) ? i.lines.length > 0 : hasParts(i.kind) && !!i.item;
   return {
-    ...(can ? { repeat: i.blockId ? "kept" : "new" } : {}),
+    ...(can ? { repeat: true } : {}),
     ...(can && i.source === "template" && i.status === "planned"
       ? { comesBack: true }
       : {}),

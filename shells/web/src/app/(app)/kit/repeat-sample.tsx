@@ -1,6 +1,7 @@
 "use client";
-/** «Ripeti»'s open block in the gallery (PL-44): new, its hour open, a part, one that repeats. */
-import { Repeat, type RepeatAt } from "@lifeos/kit";
+/** «Ripeti»'s open block in the gallery (PL-44): new, its hour open, a part, one that repeats, how it
+ * waits while that is read. */
+import { Repeat, RepeatWait, type RepeatAt } from "@lifeos/kit";
 
 const WEEK = [1, 2, 3, 4, 5, 6, 7];
 const SAMPLES: {
@@ -35,6 +36,11 @@ export function RepeatSample() {
           </div>
         </div>
       ))}
+      <div className="k-box food sub-breakfast bands">
+        <div className="k-zones">
+          <RepeatWait />
+        </div>
+      </div>
     </section>
   );
 }

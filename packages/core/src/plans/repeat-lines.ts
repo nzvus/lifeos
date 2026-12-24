@@ -5,7 +5,7 @@
  * its amount, brand, pack and preps, and what it was named and worth: written again it takes its
  * food's values of that day (ADR-0007), and those it had only when the food has left the lists.
  */
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import type { IsoDate } from "../engines/time";
 import type { CheckedLine } from "../entries/check";

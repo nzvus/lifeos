@@ -13,8 +13,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   Dock,
   F,
-  NO_HELD,
-  useHeld,
   useToast,
   type DockChip,
   type DockStepTile,
@@ -31,7 +29,7 @@ import {
   type Dock as DockPrefs,
   type DockStep,
 } from "@lifeos/core/account/dock-row";
-import { AddThings, type HeldAdd } from "@/features/add/AddThings";
+import { AddThings, useAddThings, type HeldAdd } from "@/features/add/AddThings";
 import { oneAdd } from "@/features/add/one-add";
 import { undoOf, type Made, type StepsAsk, type Tap } from "@/features/add/things-view";
 import { common } from "@/i18n/common";
@@ -52,6 +50,14 @@ type Quick = {
 const SAVE_MS = 600;
 const STEPS_OF: GlyphOf = { fam: "train", kind: "steps" };
 const WATER_OF: GlyphOf = { fam: "drink", kind: "water" };
+
+export type { DockPrefs };
+/** The day's steps read anew: the reading's id, its «Annulla» token and the count now. */
+export type DockSteps = (
+  day: string,
+  count: StepsAsk,
+  tap?: Tap,
+) => Promise<{ id: string; undo: string | null; count: number } | null>;
 
 export function DayDock({
   day,
@@ -87,12 +93,7 @@ export function DayDock({
   actions: {
     /** A thing logged: its id and its «Annulla» token (Q-544 (a)). */
     logIntake: (day: string, foodId: string, tap?: Tap) => Promise<Made | null>;
-    /** The reading's id, its «Annulla» token and the count now. */
-    logSteps: (
-      day: string,
-      count: StepsAsk,
-      tap?: Tap,
-    ) => Promise<{ id: string; undo: string | null; count: number } | null>;
+    logSteps: DockSteps;
     addWater: (ml: 250 | 500, tap?: Tap) => Promise<Made | null>;
     /** «Annulla» of a write that answered its token (PAT-21, Q-544 (a)). */
     revert: (token: string) => Promise<boolean>;
@@ -100,8 +101,7 @@ export function DayDock({
   };
 }) {
   // taken here, not when the add opens: the phone holds the list from the page's first paint
-  const things = useHeld(add?.things ?? NO_HELD);
-  const scores = useHeld(add?.voti ?? NO_HELD);
+  const { things, scores } = useAddThings(add);
   const { say, toast } = useToast();
   // the two glasses write on the device when it holds his data (acqua-local slice 8)
   const glasses = useWaterHere(day)?.acts ?? {

@@ -48,7 +48,7 @@ mi è mai piaciuto […] sono tutte scritte […] i testi non mi piacciono.» Of
    the row. Undo: `notUnder`.
 3. Its error is half its range, 30 % at least, as an estimate's (BD-04). Undo: `roughIntake`.
 4. A day closed whole reads as closed and nothing else; saying a range, or opening the day again, takes
-   that closure away, so no old mark comes back later. Undo: `sayDay` in `oggi/[[...day]]/actions.ts`.
+   that closure away, so no old mark comes back later. Undo: `sayDay` in `oggi/day-acts.ts`.
 5. A day an older version closed «in part» is drawn open and keeps its row; a range said on it is read
    first. Undo: `saidOf`, `roughIn`, `kindOf`.
 6. The bar grows past 8 000 kcal for a day near it or over it (the drawing ended there: such a day had
@@ -60,6 +60,10 @@ mi è mai piaciuto […] sono tutte scritte […] i testi non mi piacciono.» Of
 `drizzle/0020_day_rough.sql` drops the check on `decisions.kind` and puts it back with one word more; no
 row is touched. With the code live and the migration not, only a range fails: it says «Non è stato
 salvato. Riprova.» and nothing is written; closing the day, opening it and every page work.
+A phone at the switch's level «oggi» (ADR-0070; off unless switched on) is another matter: its own
+database already has the word, so it takes the range, the server refuses the batch as a `conflict`
+(`sync/batch.ts`) and the phone stops sending (`device.ts` `stop`) until the migration has run. So:
+«migrate» first, or nobody at that level (read in the code, not tried).
 
 ## Not here
 How a day not closed is drawn in the calendar: one item for the one app (BACKLOG, W-266).

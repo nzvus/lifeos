@@ -19,5 +19,7 @@ export const repeat = {
   /** Deleted while planned: this day only. */
   skipped: (title: string) => "«" + title + "» tolto per questo giorno",
   ahead: (title: string) => "«" + title + "» si conferma quel giorno",
-  failed: "Non è stato salvato. Riprova.",
+  /** No answer came: it may be stored; tapped again it is stored once. */
+  unanswered: "Nessuna risposta: non so se è salvato. Riprova.",
+  unread: "Non riesco a leggere come si ripete. Riprova.",
 };

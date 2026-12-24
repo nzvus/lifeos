@@ -48,10 +48,6 @@
     "className": 7,
     "k-word": 8
   },
-  "shells/web/src/app/(app)/layout.tsx": {
-    "className": 1,
-    "k-word": 1
-  },
   "shells/web/src/app/(app)/loading.tsx": {
     "className": 7,
     "k-word": 7

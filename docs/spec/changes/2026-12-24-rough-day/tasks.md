@@ -8,6 +8,7 @@
    Places: Oggi, Andamento.
 4. [x] The first control, four levels in words: refused by the user, out.
 5. [x] The day's own bar, the drawing the user approved (kit `DayTotal`, `features/day/SayDay.tsx`);
-   `DayClose`, `DayRough` and the four levels out. Places: `oggi/day-page.tsx`; the gallery.
+   `DayClose`, `DayRough` and the four levels out. Places: `oggi/day-drawn.tsx`, for the server's page and the device's; the act is
+   `sayDay` in `oggi/day-acts.ts`, run by both; the gallery.
 6. [x] The migration's undo, tried on a local copy (`undo-0020.sql`).
 7. [ ] «migrate», then the merge.

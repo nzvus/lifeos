@@ -6,7 +6,9 @@
  * each hour; the middle half lit), the time a small tile riding the line where it sits in his day.
  * A finger dragged sideways on the ruler moves the time at once, 5 minutes a step (his «nessun
  * ritardo»), and moves nothing under the clock; one that goes up or down scrolls the page and the
- * time stays; a tap jumps there. − and + at its ends move 15 minutes; a tap on the time types it.
+ * time stays; a tap jumps there. − and + at its ends move 15 minutes; a tap on the time types it:
+ * one that is no time keeps the field open, edged as any refused field; left so, the old time is
+ * back and the toast says why (PAT-13), and the key pressed to leave it does nothing else.
  * Under it three keys: save, no time, cancel — only save writes; with `onMove` its place saves and
  * no key is drawn. The look every box shares (`--vt`), ink, no hue (his 13 Dec
  * «perché l'hai fatto verde… prendere gli stili generali»).
@@ -18,9 +20,11 @@ import {
   type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
+  type RefObject,
 } from "react";
 import { Glyph } from "./Glyph";
 import { OWN_FINGER, sliderAxis } from "./swipe-axis";
+import { useToast } from "./Toast";
 import { WORDS } from "./words";
 
 export type ClockWords = {
@@ -118,6 +122,25 @@ export function advisedRuns(
   return out;
 }
 
+/**
+ * A key that saves the hour of the clock in `box`: pressed with no hour in its field, that is what
+ * the press says (the field is left, the old hour back), never the old one saved or a repeat stopped.
+ */
+export function useHourKey(box: RefObject<Element | null>, act: () => void) {
+  const none = useRef(false);
+  return {
+    // before the field is left: the click finds it gone
+    onPointerDown: () => {
+      const field = box.current?.querySelector<HTMLInputElement>("input.k-clock-at");
+      none.current = !!field && typedClock(field.value) === null;
+    },
+    onClick: () => {
+      if (!none.current) act();
+      none.current = false;
+    },
+  };
+}
+
 /** One finger on the ruler: where it landed, the time it found, the way it went. */
 type Press = {
   x: number;
@@ -160,6 +183,8 @@ export function ClockPicker({
     start ? start[0] * 60 + start[1] : new Date().getHours() * 60,
   );
   const [typing, setTyping] = useState(false);
+  const [refused, setRefused] = useState(false);
+  const { say, toast } = useToast();
   const ruler = useRef<HTMLDivElement>(null);
   const press = useRef<Press | null>(null);
   const self = useRef<HTMLDivElement>(null);
@@ -170,6 +195,7 @@ export function ClockPicker({
     if (reveal) self.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
   }, [reveal]);
 
+  const saves = useHourKey(self, () => "onSave" in told && told.onSave(show(v)));
   const at = (((v / 60 - day.from + 24) % 24) / 24) * 100;
   const setV = (x: number) => {
     setTime(x);
@@ -180,7 +206,9 @@ export function ClockPicker({
     const b = ruler.current?.getBoundingClientRect();
     if (!b || b.width === 0) return;
     const f = Math.min(1, Math.max(0, (e.clientX - b.left) / b.width));
-    setV((Math.round((f * DAY) / 5) * 5 + day.from * 60) % DAY);
+    // its right end is the day's last step, not its start again
+    const on = Math.min(DAY - 5, Math.round((f * DAY) / 5) * 5);
+    setV((on + day.from * 60) % DAY);
   };
   const keys = (e: KeyboardEvent) => {
     const d = {
@@ -197,10 +225,20 @@ export function ClockPicker({
     e.stopPropagation();
     step(d);
   };
-  const typed = (t: string) => {
-    const x = typedClock(t);
-    if (x !== null) setV(x);
+  const shut = () => {
     setTyping(false);
+    setRefused(false);
+  };
+  const typed = (field: HTMLInputElement, left: boolean) => {
+    const x = typedClock(field.value);
+    if (x === null && !left) {
+      // the next digits take its place
+      field.select();
+      return setRefused(true);
+    }
+    if (x === null) say(WORDS.form.time);
+    else setV(x);
+    shut();
   };
 
   return (
@@ -306,10 +344,13 @@ export function ClockPicker({
               defaultValue={show(v)}
               autoFocus
               onFocus={(e) => e.currentTarget.select()}
-              onBlur={(e) => typed(e.currentTarget.value)}
+              aria-invalid={refused || undefined}
+              onChange={() => setRefused(false)}
+              onClick={(e) => refused && e.currentTarget.select()}
+              onBlur={(e) => typed(e.currentTarget, true)}
               onKeyDown={(e) => {
-                if (e.key === "Enter") typed(e.currentTarget.value);
-                if (e.key === "Escape") setTyping(false);
+                if (e.key === "Enter") typed(e.currentTarget, false);
+                if (e.key === "Escape") shut();
               }}
             />
           ) : (
@@ -343,7 +384,7 @@ export function ClockPicker({
             className="k-btn act icon k-clock-save"
             aria-label={words.save}
             title={words.save}
-            onClick={() => told.onSave(show(v))}
+            {...saves}
           >
             <Glyph of={{ ui: "done" }} decorative />
           </button>
@@ -369,6 +410,7 @@ export function ClockPicker({
           </button>
         </div>
       )}
+      {toast}
     </div>
   );
 }

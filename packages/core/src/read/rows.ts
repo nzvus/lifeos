@@ -25,6 +25,7 @@ import {
 import { alias } from "drizzle-orm/pg-core";
 import { SEAL } from "../band/said";
 import type { Db } from "../db/db";
+import { remembers } from "../db/kept";
 import {
   catalogItems,
   catalogValues,
@@ -41,6 +42,7 @@ import { timingOf, type PastPlanned } from "../entries/timing";
 import { ownedBy, type Owner } from "../identity/owner";
 import { byDevice } from "../kinds/types";
 import type { ReadFrame, ReadRequest } from "./request";
+import { byWeeks } from "./weeks";
 import { decodeWhole, wholeOf, type Whole } from "./whole";
 
 /**
@@ -118,6 +120,24 @@ export type AskedRow = EntryRow & {
    */
   shown: boolean;
 };
+/** The columns of a row that names none. */
+const OWN_COLUMNS: readonly (keyof EntryRow)[] = [
+  "id",
+  "kind",
+  "day",
+  "status",
+  "startAt",
+  "endAt",
+  "confidence",
+  "parentId",
+  "itemId",
+  "itemName",
+  "values",
+  "plain",
+  "lines",
+  "sets",
+  "fulfilled",
+];
 const ASKED_ONLY = ["createdAt", "parentItemId", "things", "whole", "shown"] as const;
 
 export type Rows = {
@@ -191,6 +211,9 @@ export type RowSpec<
   /** What hangs from a row read only for these types, empty for the others (slice 5a: one
    * request of several parts, each its own; fewer subqueries run, a null left for the others). */
   for?: Partial<Record<Hanging, readonly string[]>>;
+  /** On a device that remembers: asked by blocks of eight weeks however short its frame, so it is
+   * the statement of a longer read's (`weeks.ts`; a day's sessions and its week's). */
+  blocks?: boolean;
 };
 /** The columns a request's part may read for its own types only (`RowSpec.for`). */
 type Hanging = "values" | "plain" | "lines" | "sets" | "things";
@@ -254,7 +277,15 @@ export async function entryRows<
   db: Db,
   owner: Owner,
   spec: RowSpec<K, L>,
+  /** One statement, on a device that remembers too (`weeks.ts` asks its weeks so). */
+  alone = false,
 ): Promise<{ entries: Narrow<K, L>[]; settings: Omit<Rows, "entries"> | null }> {
+  if (!alone && remembers(db)) {
+    const all = spec.columns ?? (OWN_COLUMNS as readonly K[]);
+    const ask = (one: RowSpec<K, L>) => entryRows(db, owner, one, true);
+    const entries = await byWeeks(db, owner, spec, all, ask);
+    if (entries) return { entries, settings: null };
+  }
   const numbers = (field: unknown, num: unknown) =>
     sql`coalesce(jsonb_object_agg(${field}, ${num}::text), '{}'::jsonb)`;
   const none = sql`'{}'::jsonb`;
@@ -493,11 +524,13 @@ export async function entryRows<
       // a part's column on another part's row leaves the database as null (cheaper than JSON)
       for (const k of Object.keys(spec.for ?? {}))
         if (e[k] === null) e[k] = k === "lines" || k === "sets" ? [] : {};
+      // on copies: the rows given may be remembered and asked again (the device, W-237 A1)
       if (Array.isArray(e.sets))
-        for (const x of e.sets as SetRow[]) {
-          if ("startedAt" in x) x.startedAt = when(x.startedAt);
-          if ("endedAt" in x) x.endedAt = when(x.endedAt);
-        }
+        e.sets = (e.sets as SetRow[]).map((x) => ({
+          ...x,
+          ...("startedAt" in x ? { startedAt: when(x.startedAt) } : {}),
+          ...("endedAt" in x ? { endedAt: when(x.endedAt) } : {}),
+        }));
       return e as Narrow<K, L>;
     }),
     settings: spec.clock

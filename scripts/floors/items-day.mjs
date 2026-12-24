@@ -38,10 +38,12 @@ const run = (c, path, page, args) => c.app.act(APP + path, page, args);
 const at = (h, m) => String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
 const REPEAT = "oggi/[[...day]]/repeat-actions.ts#";
 const DAILY = { days: [1, 2, 3, 4, 5, 6, 7], at: { minute: 480 } };
+/** A command as the screen asks it: an id of its own, none before it lost. */
+const asked = () => ({ id: crypto.randomUUID(), lost: [] });
 /** A pasto of the last day repeated through the app: its id, what is read and stopped. */
 const repeated = async (c, i) => {
   const { id } = await c.one(entry("meal"), i);
-  await run(c, REPEAT + "saveEntryRepeat", DAY, [id, DAILY, false]);
+  await run(c, REPEAT + "saveEntryRepeat", DAY, [id, DAILY, false, asked()]);
   return id;
 };
 const tomorrow = (c) => new Date(Date.parse(c.today) + 864e5).toISOString().slice(0, 10);
@@ -223,13 +225,14 @@ const day = [
   act(
     REPEAT + "saveEntryRepeat",
     "a pasto repeated every day (/oggi)",
-    async (c, i) => from(DAY, [(await c.one(entry("meal"), i)).id, DAILY, false]),
+    async (c, i) =>
+      from(DAY, [(await c.one(entry("meal"), i)).id, DAILY, false, asked()]),
     { ok: some },
   ),
   act(
     REPEAT + "stopEntryRepeat",
     "a pasto no longer repeated (/oggi)",
-    (c, i, id) => from(DAY, [id]),
+    (c, i, id) => from(DAY, [id, asked()]),
     { setup: repeated, ok: some },
   ),
   act(

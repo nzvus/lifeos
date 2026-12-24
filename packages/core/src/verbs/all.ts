@@ -14,6 +14,11 @@ import { saveUseRuleVerb } from "../account/use-rule";
 import { saveWeightsVerb } from "../account/weights";
 import { setClosureVerb } from "../day/closure";
 import { setRoughVerb } from "../day/rough";
+import {
+  setCycleOverrideVerb,
+  setCycleSkipVerb,
+  setCycleTimeVerb,
+} from "../plans/day-changes";
 import { ensureWeekTargetsVerb, recomputeWeekTargetsVerb } from "../energy/ensure";
 import { changeSetVerb, removeSetVerb, saveSetVerb } from "../training/sets";
 import { changeSideVerb } from "../training/side";
@@ -111,10 +116,14 @@ export const SET_VERBS = [
   removeSetVerb,
 ] as const;
 
-/** A day's decision (a day closed, or said roughly, a week's automatic targets). */
+/** A day's decision (a day closed, or said roughly, a ciclo's step changed that day, a week's
+ * automatic targets). */
 export const DAY_VERBS = [
   setClosureVerb,
   setRoughVerb,
+  setCycleSkipVerb,
+  setCycleOverrideVerb,
+  setCycleTimeVerb,
   ensureWeekTargetsVerb,
   recomputeWeekTargetsVerb,
 ] as const;

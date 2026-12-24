@@ -99,13 +99,14 @@ export { ScreenAsk } from "./ScreenAsk";
 export { Drop } from "./Drop";
 export { Stats } from "./Stats";
 export { SwipeRow } from "./SwipeRow";
+export { SHELL_LOOK } from "./shell-look";
 export { OnRail } from "./OnRail";
 export { dockTop, onDock } from "./found";
 export { tint, type Tint } from "./tint";
 export { NavBar, AreaFilter, PLACES, type Area, type Place } from "./NavBar";
 export { DateNav, type DayBars, type Rhythm } from "./DateNav";
 export { useLevel, nextLevel, readLevel } from "./levels";
-export { useHeld, HeldKeep, heldStore, NO_HELD, type Held } from "./held";
+export { useHeld, HeldKeep, heldHere, heldStore, NO_HELD, type Held } from "./held";
 export { HELD_COOKIE } from "./held-name";
 export { DayPart, EmptyTime, type DayPartName } from "./DayPart";
 export { DayTotal, type DaySaid } from "./DayTotal";
@@ -203,7 +204,7 @@ export { EntryHeader, type EntryStatus } from "./EntryHeader";
 export { formFields, readForm, type FormFieldSpec, type FormValue } from "./form";
 export { ObjectForm } from "./ObjectForm";
 export { Recurrence } from "./Recurrence";
-export { Repeat, type RepeatAt } from "./Repeat";
+export { Repeat, RepeatWait, type RepeatAt, type RepeatDraft } from "./Repeat";
 export {
   RECURRENCE_KINDS,
   readRecurrence,

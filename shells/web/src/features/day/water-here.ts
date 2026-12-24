@@ -5,10 +5,10 @@
  * and writes (`water-local.ts`), the server's page refreshed after the sync. One hook for the box
  * (`WaterRow`) and the dock's two glasses.
  */
-import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { WaterSay } from "@lifeos/app/day/water";
 import { deviceOn, startDevice } from "@lifeos/app/device/start";
+import { useAgain } from "./again";
 import { acts, subscribe, viewOf, watch } from "./water-local";
 
 const deaf = () => () => {};
@@ -19,15 +19,15 @@ const deaf = () => () => {};
  */
 export function useWaterHere(day: string, say?: WaterSay) {
   const [on, setOn] = useState(false);
-  const router = useRouter();
+  const again = useAgain();
   useEffect(() => {
     // a child's effect runs before the layout's `DeviceStart`: started here too (once)
     startDevice();
     setOn(deviceOn());
   }, []);
   useEffect(
-    () => (on && say ? watch(day, say, () => router.refresh()) : undefined),
-    [on, day, say, router],
+    () => (on && say ? watch(day, say, again) : undefined),
+    [on, day, say, again],
   );
   const view = useSyncExternalStore(
     on ? subscribe : deaf,

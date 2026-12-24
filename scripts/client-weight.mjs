@@ -11,7 +11,8 @@ import { gzipSync } from "node:zlib";
 /** The most a page may weigh, KB packed: 24 Dec's build and about 2 % over (the first line that
  *  names it; the last is every other page's). Raised only for something the page gained. */
 export const MOST = [
-  [/\]\/elenco$|\/\[\[\.\.\.day\]\]$/, 383],
+  // `/locale` is Oggi too, drawn on the device
+  [/\]\/elenco$|\/\[\[\.\.\.day\]\]$|^\/locale$/, 383],
   [/\/\[type\]\/\[id\]$|^\/kit$/, 352],
   [/\/sessione\/\[id\]$/, 335],
   [/\/componi$|^\/voce\/|^\/aggiungi\/pasto$/, 320],

@@ -4,7 +4,10 @@ import type { DayItem } from "@lifeos/core/day";
 import { item } from "@lifeos/core/day/test-day";
 import { adviseExercise } from "@lifeos/core/training";
 import type { HistorySession, HistorySet } from "@lifeos/core/training/history";
+import { seeded } from "@lifeos/core/verbs/property";
+import { stepOf } from "./present";
 import {
+  adviser,
   exerciseScores,
   pastProgressions,
   placesToday,
@@ -277,5 +280,74 @@ describe("like with like (TR-20, Q-638 (a))", () => {
         .find((v) => v.day === day)!
         .score.parts.find((p) => p.key === "progression")!;
     expect(share("2026-11-11")).toMatchObject({ score: 1 });
+  });
+});
+
+// W-237 A1: an advice is given from memory only where it is the one made now
+describe("adviser, remembered", () => {
+  it("gives what adviseExercise gives, on 3.000 asks of few histories", () => {
+    const r = seeded(241);
+    const at = (n: number) => Date.UTC(2026, 9, 1) + n * 1000;
+    const histories = Array.from({ length: 6 }, (_, k) =>
+      Array.from({ length: 7 }, (_, i): HistorySession => {
+        // some with their sets' clock, so the exercise knows its own pace; some without
+        const timed = k % 2 === 0;
+        return {
+          day: `2026-10-${String(1 + i * 4).padStart(2, "0")}`,
+          sessionId: `s${k}-${i}`,
+          before: r.int(0, 6),
+          place: r.int(0, 1),
+          sets: Array.from({ length: r.int(1, 4) }, (_, j) => ({
+            ...set(r.int(5, 12), r.pick(["50", "60", "62.5"])),
+            rir: r.pick([null, 1, 3]),
+            startedAt: timed ? at(i * 9_000 + j * 200) : null,
+            endedAt: timed ? at(i * 9_000 + j * 200 + r.int(20, 60)) : null,
+          })),
+        };
+      }),
+    );
+    const exercise = (id: string, unilateral: boolean, restS: number | null) =>
+      ({
+        id,
+        name: id,
+        pattern: r.pick(["horizontal_press", "curl", null]),
+        unilateral,
+        equipment: r.pick(["dumbbell", "barbell", null]),
+        loadStepKg: null,
+        restS,
+        setupS: null,
+      }) as never as Parameters<typeof adviser>[0] extends ReadonlyMap<string, infer E>
+        ? E
+        : never;
+    const byId = new Map(
+      ["a", "b", "c", "d"].map((id, i) => [
+        id,
+        exercise(id, i % 2 === 0, i === 3 ? 90 : null),
+      ]),
+    );
+    const paces = new Set<number>();
+    for (let i = 0; i < 3_000; i += 1) {
+      const id = r.pick([...byId.keys(), "none"]);
+      const e = byId.get(id);
+      const upTo = r.int(0, 7);
+      // as a new read gives them: other objects, equal
+      const h = structuredClone(r.pick(histories).slice(0, upTo));
+      const now = { place: r.int(0, 1), day: "2026-11-02" };
+      const timing = { ...DEFAULT_TIMING, secPerRep: r.pick([2.5, 3, 4.2]) };
+      const got = adviser(byId, timing, null)(id, h, now);
+      paces.add(got.secPerRep);
+      expect(got).toEqual(
+        adviseExercise({
+          pattern: e?.pattern ?? null,
+          unilateral: e?.unilateral ?? false,
+          step: stepOf(e?.name ?? "", e, h, null),
+          history: h,
+          now,
+          timing,
+          settings: { restS: e?.restS ?? undefined, setupS: undefined },
+        }),
+      );
+    }
+    expect(paces.size).toBeGreaterThan(4);
   });
 });

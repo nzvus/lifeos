@@ -18,7 +18,6 @@ import {
   ClockPicker,
   F,
   PlanBox,
-  useToast,
   useWaits,
   type ProgressData,
   type BoxEntry,
@@ -254,17 +253,19 @@ export function WaterRow({
   mode = "compact",
   onRail,
   rail = true,
+  say,
 }: {
   water: Water;
   mode?: "compact" | "times";
   onRail?: () => void;
   /** Off at the top of the day (P4, visual.md §5): no time rail there. */
   rail?: boolean;
+  /** The day's toast: a drink's new hour moves this row, which would take its own with it. */
+  say: (text: string, undo?: () => unknown) => void;
 }) {
   // the device's box and writes when it holds his data (acqua-local slice 8), else the page's
   const here = useWaterHere(fromServer.day, fromServer.say);
   const water: Water = here ? { ...fromServer, ...here.view, ...here.acts } : fromServer;
-  const { say, toast } = useToast();
   const { busy, steps } = useWaterSteps(water, say);
   const stepped = useDrinkSteps(water.drinks, water.setMl, water, say);
   // The meal's box (his §272–§276; target §8.4 (2)): one line shut, its value's tile filled to
@@ -272,37 +273,34 @@ export function WaterRow({
   // score, each drink, and +250 · +500 in the one actions row (the dock keeps them one tap away
   // shut). A drink opened: its time opens the entry's clock, its 🗑 ends the row (Q-511 (a)).
   return (
-    <>
-      <PlanBox
-        entry={water.entry}
-        density="row"
-        rail={rail}
-        mode={mode}
-        {...(onRail ? { onRail } : {})}
-        // the week's glasses and each drink's stepper, by slot key (PAT-108)
-        {...planBox("water", {
-          instruments: water.grown
-            ? [{ slot: "week", key: "grown", andamento: water.grown }]
+    <PlanBox
+      entry={water.entry}
+      density="row"
+      rail={rail}
+      mode={mode}
+      {...(onRail ? { onRail } : {})}
+      // the week's glasses and each drink's stepper, by slot key (PAT-108)
+      {...planBox("water", {
+        instruments: water.grown
+          ? [{ slot: "week", key: "grown", andamento: water.grown }]
+          : [],
+        bands:
+          water.drinks.length > 0
+            ? [{ slot: "drinks", key: "drinks", steps: stepped.steps }]
             : [],
-          bands:
-            water.drinks.length > 0
-              ? [{ slot: "drinks", key: "drinks", steps: stepped.steps }]
-              : [],
-        })}
-        onOpened={stepped.onOpened}
-        // while a tap is saved they stay in place, dimmed (Q-403 (a): no «tile fantasma»)
-        actions={[
-          ...steps.map((a) => ({
-            key: a.label,
-            label: a.label,
-            aria: a.aria,
-            onClick: a.onClick,
-            disabled: busy,
-          })),
-          ...stepped.bin,
-        ]}
-      />
-      {toast}
-    </>
+      })}
+      onOpened={stepped.onOpened}
+      // while a tap is saved they stay in place, dimmed (Q-403 (a): no «tile fantasma»)
+      actions={[
+        ...steps.map((a) => ({
+          key: a.label,
+          label: a.label,
+          aria: a.aria,
+          onClick: a.onClick,
+          disabled: busy,
+        })),
+        ...stepped.bin,
+      ]}
+    />
   );
 }

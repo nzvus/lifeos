@@ -5,7 +5,7 @@
  * «in part» is an open day, so its range counts.
  */
 import { and, eq } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { decisions } from "../db/schema";
 import { ROUGH_MAX_KCAL, type RoughDay } from "../engines/body/rough";

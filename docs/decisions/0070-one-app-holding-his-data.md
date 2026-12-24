@@ -84,5 +84,24 @@ still holds it.
   says whether anything reads it.
 - Undo: before step 6 builds on it, «Q-570 b» and `git revert` of this section.
 
+## Amended 24 Dec: what two devices wrote on one thing is joined on the device (Q-647 (a))
+The rows travelled whole and the later arrival at the server won: a line added to one pasto on two
+devices, or a pasto taken away on one and changed on the other, was refused by the schema and
+stopped the sync (3 findings of 22 Dec). The user's answer: «the changed pasto stays: nothing you
+wrote is lost, you delete it again if you want. When both devices add an ingredient, both stay.»
+- **The server stores a batch only from a device that has seen every change before it.** Else it
+  stores nothing and answers `behind` with the changes; the device takes its own unsent writes back,
+  applies the others', puts its own on top (`core/sync/rebase.ts`) and sends again at once. Each join
+  is made in one place, with both sides known; the server stays a store of rows.
+- **The joins:** one row changed on both: what this device changed of it, field by field for an
+  entry, a line, the settings and a ciclo's day, whole for any other row; taken away on one and
+  changed on the other: it stays, with the change; a line added on both: both, this device's last; a
+  pasto saved in the Elenco under one name on both: the one already there.
+- **Still stopped, the outbox whole (Q-594 (a)):** a cibo of one name made on both, two entries of
+  one blocco.
+- An «Annulla» kept from before a join answers «not undone» when the join changed its rows.
+- No migration. A device from before (no `joins` in its body) is served as it was.
+- Undo: `git revert` of the commit; the device's outbox and mark keep their form.
+
 ## What I learned
 <!-- developer: write 1–3 sentences in your own words -->

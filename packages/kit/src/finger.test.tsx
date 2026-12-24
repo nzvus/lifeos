@@ -9,7 +9,7 @@ const fake = vi.hoisted(() => {
   return {
     react: {
       useState: (init: unknown) => {
-        const s = slot(init);
+        const s = slot(typeof init === "function" ? init() : init);
         return [s.v, (v: unknown) => void (s.v = typeof v === "function" ? v(s.v) : v)];
       },
       useRef: (v: unknown) => slot({ current: v }).v,
@@ -21,9 +21,15 @@ const fake = vi.hoisted(() => {
 });
 vi.mock("react", async (orig) => ({ ...(await orig<object>()), ...fake.react }));
 
+const said = vi.hoisted(() => [] as string[]);
+vi.mock("./Toast", () => ({
+  useToast: () => ({ say: (t: string) => void said.push(t), toast: null }),
+}));
+
 import { ClockPicker } from "./ClockPicker";
 import { DayTotal, dayTotalTop, type DaySaid } from "./DayTotal";
-import { Repeat, type RepeatAt } from "./Repeat";
+import { SwipeRow } from "./SwipeRow";
+import { Repeat, type RepeatAt, type RepeatDraft } from "./Repeat";
 
 afterEach(() => fake.leave());
 
@@ -135,12 +141,74 @@ describe("VIS-86: a finger on the clock", () => {
     expect(c.at()).toBe("12:05");
   });
 
+  it("dragged past its right end it is the day's last step, never its start again", () => {
+    const c = clock();
+    drag(c, [
+      [120, 50],
+      [200, 50],
+      [240, 50],
+      [400, 50],
+    ]);
+    expect(c.at()).toBe("23:55");
+    c.send("onPointerMove", -30, 50);
+    expect(c.at()).toBe("00:00");
+  });
+
+  it("typed, no time: the field stays, refused, till it is right; left so, the old one and why", () => {
+    const c = clock();
+    const field = () => c.see().find((p) => p["inputMode"] === "numeric");
+    const select = vi.fn();
+    const type = () => {
+      c.send("onPointerDown", 120, 50, { target: { closest: () => ({}) } });
+      c.send("onPointerUp", 120, 50);
+    };
+    const key = (k: string, value: string) =>
+      call(field()!, "onKeyDown", { key: k, currentTarget: { value, select } });
+    type();
+    expect(field()!["aria-invalid"]).toBeUndefined();
+    key("Enter", "2575");
+    expect([field()!["aria-invalid"], c.at(), c.moves]).toEqual([true, "12:00", []]);
+    expect(select).toHaveBeenCalledOnce();
+    call(field()!, "onChange");
+    expect(field()!["aria-invalid"]).toBeUndefined();
+    key("Enter", "715");
+    expect([field(), c.at(), said]).toEqual([undefined, "07:15", []]);
+    type();
+    call(field()!, "onBlur", { currentTarget: { value: "99" } });
+    expect([field(), c.at(), said.splice(0)]).toEqual([
+      undefined,
+      "07:15",
+      ["Scrivi un’ora, come 8:30"],
+    ]);
+    type();
+    key("Enter", "x");
+    key("Escape", "x");
+    expect([field(), c.at(), said]).toEqual([undefined, "07:15", []]);
+  });
+
   it("where its place saves it draws no key", () => {
     expect(
       clock()
         .see()
         .some((p) => p["className"] === "k-clock-acts"),
     ).toBe(false);
+  });
+});
+
+describe("a row that slides, with such a piece in it", () => {
+  it("a finger landing level with the piece, beside it too, never starts the row; above and below it does", () => {
+    const down = vi.fn();
+    const finger = { down, move: () => {}, up: () => {} };
+    const row = SwipeRow({
+      ...{ by: 0, under: { right: undefined, left: "Elimina" }, finger, children: null },
+    }).props as Props;
+    const piece = { getBoundingClientRect: () => ({ top: 200, bottom: 276 }) };
+    const currentTarget = { querySelectorAll: () => [piece] };
+    for (const y of [200, 240, 276])
+      call(row, "onPointerDown", { currentTarget, clientY: y });
+    expect(down).not.toHaveBeenCalled();
+    for (const y of [150, 300]) call(row, "onPointerDown", { currentTarget, clientY: y });
+    expect(down).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -219,6 +287,25 @@ describe("PL-44: «Ripeti»'s block", () => {
     expect(b.tick()["aria-pressed"]).toBe(true);
   });
 
+  it("pressed with no hour in the clock's field, the tick neither stops nor saves", () => {
+    const b = block({ repeats: true });
+    const field = { value: "2575" as string };
+    let there: typeof field | null = field;
+    (b.see()[0]!["ref"] as { current: unknown }).current = { querySelector: () => there };
+    const press = () => {
+      call(b.tick(), "onPointerDown");
+      b.save();
+    };
+    press();
+    expect([b.stopped.mock.calls.length, b.saved.length]).toEqual([0, 0]);
+    // the field left, the next press is the tick's own; so is one with an hour typed
+    there = null;
+    press();
+    there = { value: "2110" };
+    press();
+    expect(b.stopped).toHaveBeenCalledTimes(2);
+  });
+
   it("«con le quantità di qui» only where they differ, and it is a change", () => {
     expect(block({ repeats: true }).key("Con le quantità di qui")).toBeUndefined();
     fake.leave();
@@ -226,6 +313,20 @@ describe("PL-44: «Ripeti»'s block", () => {
     b.tap("Con le quantità di qui");
     b.save();
     expect(b.saved[0]![2]).toBe(true);
+  });
+
+  it("what is chosen and left is told to its place, and it opens on it", () => {
+    const told: RepeatDraft[] = [];
+    const b = block({ onDraft: (d) => told.push(d) });
+    b.tap("martedì");
+    b.tap("Sera");
+    const left = told.at(-1)!;
+    expect(left).toMatchObject({ days: [1, 3, 4, 5, 6, 7], at: { part: "evening" } });
+    fake.leave();
+    const again = block({ draft: () => left });
+    expect(again.key("martedì")!["aria-pressed"]).toBe(false);
+    again.save();
+    expect(again.saved).toEqual([[[1, 3, 4, 5, 6, 7], { part: "evening" }, false]]);
   });
 
   it("while a save is on its way its tick waits", () => {

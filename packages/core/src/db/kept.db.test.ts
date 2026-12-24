@@ -41,6 +41,30 @@ describe("keyOf", () => {
     expect(new Set(apart.map(keyOf)).size).toBe(apart.length);
   });
 
+  it("writes a text that looks like another value's as itself", () => {
+    const apart: unknown[] = [
+      ["a", "b"],
+      ['a"1:b'],
+      ["#1,"],
+      { "a:1": "b" },
+      { a: "1:b" },
+      { a: 'x"1:b"1:c' },
+      { a: "x", b: "c" },
+    ];
+    expect(new Set(apart.map(keyOf)).size).toBe(apart.length);
+  });
+
+  it("tells two values apart by what is inside, keyed before or not", () => {
+    const foods = (kcal: string) => new Map([["f", { kcal }]]);
+    const [one, two] = [foods("1"), foods("2")];
+    // each an input itself first: inside another it then stands as its key
+    expect(keyOf({ foods: one })).not.toBe(keyOf({ foods: two }));
+    const judge = (of: unknown) => ({ judge: { at: 1, foods: of } });
+    expect(keyOf(judge(one))).toBe(keyOf(judge(one)));
+    expect(keyOf(judge(one))).not.toBe(keyOf(judge(two)));
+    expect(keyOf(judge(one))).not.toBe(keyOf({ judge: { at: 2, foods: one } }));
+  });
+
   it("has no key for a function: what it does is not in its text", () => {
     expect(keyOf({ f: () => 1 })).toBeNull();
   });
