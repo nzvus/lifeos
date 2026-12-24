@@ -261,17 +261,20 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
 ## 11. Controls (look only; what they do: `patterns.md` §2, §6)
 - **VIS-85** Primary filled herb (one per screen, PRD-14; ⊕ counts) · secondary ink outline · link herb
   «›» in a section title, 44 px · act round 36 in a row · icon 44 with aria label; pressed 1 px down +
-  10 % ink, focus ring, disabled 40 %, busy spinner. Segmented ≤ 4 short options, else drop-down; a
-  choice that can grow (a list he extends: steps, groups, categories) is always a drop-down — the kit's own (PAT-111), never the system's `<select>` — never a
-  row of chips that breaks the layout (`Field` `grows`; his 15 Nov «tendine per scelte che si
-  possono espandere», proposal §37; old kit.md §7); chips ink when on; tabs text with a 2 px tick; ⊕ the only filled circle. [UI-21, UI-22, UI-33, UI-89, UI-90,
+  10 % ink, focus ring, disabled 40 %, busy spinner. Segmented ≤ 4 short options; a
+  choice of more turns its own row into the choices as tiles, its tile pinned at the left, no size moved (Q-393 (a),
+  PAT-13), or opens as the kit's list (PAT-111), never the system's `<select>`; chips ink when on; tabs text with a 2 px tick; ⊕ the only filled circle. [UI-21, UI-22, UI-33, UI-89, UI-90,
   S8] — Today: built as classes (no `Button`).
 - **VIS-86** Fields: label 4 above, help 4 below; 44 high; error turns frame and help tomato; edited by
   him = herb dot + base value with «↺». [UI-24] — Today: built (`Field`).
   *Since the five-places change —* adds (his 24 Nov, «cambia in formato 24 ore tutta l'app», and §244): every typed
-  time is the 24-hour clock (`ClockPicker`) opening under it: hours on two rings 0–11 · 12–23,
-  then minutes 0–59, under it three icon tiles save · no time · cancel; never the browser's
-  picker. An entry's time has no tile in its actions row.
+  time is the app's one 24-hour clock, opening under it, never the browser's picker. An entry's time has no tile in its
+  actions row. **The clock is a ruler of his day** (Q-493 C3 «Sull'ora», 13 Dec; his W-133 «troppo grosso e il design troppo
+  semplice»): 24 hours in the box's own look, ink, no hue, 110 px high; behind it, as bars, the hours he did that thing (its
+  own from 5 uses in 90 days, else its kind's; the middle half lit), the ruler starting 12 h from his peak; the time a
+  tile riding the line: typed by a tap («7», «0730»), moved by a drag, 5 minutes a step, by − and + 15. On the bars' foot
+  **the advised hours** (MOD-60), a 4 px strip, solid where the rule is sure, hatched where it is an estimate (Q-505 (A)). Under it save ·
+  no time · cancel; only save writes. — Today: built (kit `ClockPicker`; `core/day/hours.ts`).
 
 ## 12. Motion
 - **VIS-90** One timing `--t-box` ≈ 0.5 s on `--ease` for every change in place (bars grow, accordions open, the rail widens,
@@ -316,7 +319,8 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   left are one kit piece on the measured scale (VIS-105). [his §101, bars-study §21.7]
 - **VIS-105** **Foundations**: spacing 4 · 8 · 12 · 16 · 24 · 40 (2 only for seams); six type sizes,
   each with one line height, weights 400 · 600 · 700; radii 2 · 4 · 8 · 12 · 16 · 20 · 999; controls
-  drawn 40 (primary, secondary) and 32 (a pill, a chip, a door) with 14 px words, a field 44, every
+  drawn 40 (primary, secondary) and 32 (a pill, a chip, a door) with 14 px words, 28 with 12 px words for a line's rows and the
+  band of sort keys (Q-411 (A), Q-489 (A)), a field 44, every
   one touched over 44 (an invisible strip, PRD-12; his 20 Nov «diminuire le proporzioni generali di
   tutti i bottoni», §131), filled · outlined · quiet; identity colours
   and herb · warn · tomato at one OKLCH lightness and chroma (L 0.78 · C 0.112 in dark), only the hue

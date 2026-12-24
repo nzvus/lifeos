@@ -135,8 +135,12 @@ exercise and routine, route, tracker, categoria di spesa, block (`block`, MOD-36
 intake is a saved meal logged with its dose (FD-64; the `intake_item` flag goes).
 - **MOD-20** Every catalog object has the same life: crea · parte da (based_on) · «variante di» is gone (his
   27 Nov §333, R-333; an older export loads an old variant meal as one holding its base, MOD-23) · modifica in place · unisci · archivia ·
-  ripristina · elimina (only if unused, else archive). Archived = out of pickers, kept in history. [n03, PLAN-33, P1] — Today: 11 archive
-  paths, 6 «parti da» mechanisms, restore for 3 types.
+  ripristina · elimina. Archived = out of pickers, kept in history. **Elimina** (Q-466 (a), his W-163 «irraggiungibili e non
+  posso nemmeno eliminarli»): the first bin deletes a thing never used and archives a used one; the second, from the
+  archive, hides it from every list with its row kept (`deleted_at`): its days keep its name and numbers (ADR-0007), the
+  export keeps it. A food's brands and packs go and come back with it; a meal or a cycle that holds it refuses, named; a
+  thing merged into another is not listed (`core/catalog/archived.ts`, `removeArchived`). [n03, PLAN-33, P1] — Today: 6 «parti da»
+  mechanisms; the archive reached for foods, saved meals and exercises, not for cycles.
   Meals: a meal held by another is a line × a multiplier (ADR-0065, MOD-23).
   **Disusato and preferito** are never stored (W-63, W-78, Q-300 (a), Q-313 (a)): computed on each read from his log, for
   every type of the Library (an exercise's use is a done session with a work set of it, a routine's a done session, a
@@ -399,6 +403,15 @@ step 8 removes it; the model from then on is MOD-68.
   They show as labels, feed metric filters and the context line. Meal roles come from the time;
   pre/post are labels, not roles. [n04, c03, FOOD-34, PROD-14] — Today: built
   (`core/engines/time/relations.ts`); FOOD-19 and ADR-0044's extra moments are superseded.
+  *Since the edit engine's change (archive/2026-12-05-edit-engine) —* adds (Q-503 (a), Q-504 (a), his W-133): a type's **advised
+  hours**, a relation on an anchor (the day's wake, its bed, a session's start or end) with a gap, its source and its
+  strength; a weak one is an estimate (PRD-22). The anchors come from the day itself, else his usual (the middle of his last
+  30 nights), never a default hour. Bed at his usual, ± 30 min (est.) · wake bed + 7–9 h (AASM/SRS 2015, NSF 2015) · weigh-in
+  wake → + 60 min · a meal session − 3 h → start (est.), session end → + 2 h, up to bed − 2 h (est.) · coffee up to bed −
+  9 h, 13 h above 150 mg (Gardiner 2023) · water up to bed − 2 h · a session ending 2 h or more before bed (est.) · a protein
+  snack, a meal with 30 g protein or more giving at least half its kcal, in the last hour before bed (ISSN 2017). Creatine
+  and the rest: none (Candow 2022). Drawn on the clock (VIS-86). Built: `core/kinds/advised.ts`,
+  `core/engines/time/advised.ts`, `features/day/advised.ts`.
 
 ## 8. Specialisations (the only places a type gets its own code)
 | Specialisation | Why | Folder |

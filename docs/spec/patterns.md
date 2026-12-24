@@ -69,8 +69,8 @@ A screen is only a composition of these pieces (PRD-18).
 | PAT-16 | Parti da… | opens «Altro» on an object whose type's form can start from one | a new object based on it, its form prefilled (`nuovo?da=<id>`) | `ObjectActions` ✓ |
 | PAT-17 | Variante | — gone (his 27 Nov §333, R-333): no type has it; a pasto's ricette (MOD-21) and a pasto held as a line (MOD-23) instead. Gone from `core/verbs`, the registry schema and the kit's `ObjectActions` (R-333's last slice, 27 Nov); an old call is refused (`verbs.db.test.ts`) | — | — |
 | PAT-18 | Unisci | opens «Altro» or a «doppioni» hint | pick the other, preview what moves, confirm (PAT-73) | `MergeSheet` ✓ |
-| PAT-19 | Archivia / Ripristina | opens «Altro» | archived at once + toast Annulla; Library has an «Archiviati» filter to restore | `ObjectActions` ✓, `Elenco` filter ✓ |
-| PAT-20 | Elimina | opens «Altro» | an entry: trash + toast Annulla; an object: only if unused, else offer Archivia | `ObjectActions` ✓ |
+| PAT-19 | Archivia / Ripristina | opens «Altro» | archived at once + toast Annulla; in the Library the archived stand under «Disusati», the bin in the star's place; open, «Ripristina» and «Elimina» alone (Q-465 (D1), Q-474 (a)) | `ObjectActions` ✓, `Elenco` filter ✓ |
+| PAT-20 | Elimina | opens «Altro» | an entry: trash + toast Annulla; an object: unused, deleted; used, archived; from the archive, deleted for good from every list (MOD-20) | `ObjectActions` ✓ |
 | PAT-21 | Annulla | taps the toast's action within 5 s | the last change is reverted exactly (the verb's undo, PAT-24) | `Toast` ✓ (4 copies to replace) |
 | PAT-22 | Salva come … | opens «Altro» on an entry | MOD-14 | `ObjectActions` ✓ |
 | PAT-23 | Altro | taps «⋯» on a row or page | a sheet with the rare verbs, destructive last, in tomato | `Sheet` ✓ |
@@ -113,13 +113,40 @@ A screen is only a composition of these pieces (PRD-18).
 - PAT-13, since 23 Dec (W-251, W-258): **a press** is followed on the page, not on the piece: within
   8 px it is a hold, off a small piece too; a right click is a hold on every held piece; a hold with
   nothing to change does nothing, nor its tap's job. No line rolls while a value is typed. A voce whose
-  hour changes opens the part it lands in. **Keys**, on what has the focus, never in a field: F2 = the
+  hour changes opens the part it lands in. **Being changed** has one look, the tile's own 2 px edge inside in its colour,
+  the field with no rim and no glow; no word appears that was not there (Q-391 (B), W-134). **Keys**, on what has the focus, never in a field: F2 = the
   hold, Del = «Togli», Alt ↑ ↓ = «Su» and «Giù», Ctrl+Z = the page's last «Annulla», its toast gone or
   not; an act with no «Annulla» empties the list; a delete for good has no key (kit `keys.ts`).
 - PAT-13, since 25 Nov (his §311, 25 Nov: «si deve poter cambiare qualsiasi tile che apporta un
   dato», «come per i titoli»): every tile that shows a stored value of the object is edited
   where it is, as the name (the row above: one gesture, one engine, W-251). A learnt or computed tile edits the value it comes from (a «Di solito»
   tile sets his own quantity, PAT-107), else it is no door to edit.
+- PAT-13, *since the edit engine's change (archive/2026-12-05-edit-engine):*
+  **At rest a tile says what a touch does** (Q-462 (A) «Angoli», his W-149 «va capito al volo cosa fanno se le tocco»): a
+  small corner in the tile's colour — top right, this value is changed here; bottom right, a tap opens a piece under
+  it; top left, a hold does more. A row where every tile opens has the mark once, on its first tile. No mark on a pick
+  (it fills when on), an action (its icon), the box's halves (tabs), a box's title, a prep's hold, the views' dots, the live
+  gym's steppers, the dock's chips that add. No dashed line under a number (W-126): a micro's row, the dock's count, a night's two
+  ends are each a cell with the corner (Q-490 (A), Q-491 (B), Q-494 (B)).
+  **A hold means one thing**: it changes the thing itself — its name, its number, its bin — never a second pick, never its
+  «cos'è» (Q-506 (a)). WHEN a choice has words THEN its tap opens its row of choices, whatever their count, each with its own
+  «cos'è» in two lines, read before it is picked (Q-507 (C)).
+  **An open piece says whose it is** (Q-461 (A) «Cornice»; his W-148): the key has the 2 px edge, its piece a frame in the
+  same colour, one frame around both where they touch; a piece opened inside it the same at 1 px; what the pick changed
+  glows in that colour. It opens right under its key's row or in the key's place, whole in view inside a panel that
+  scrolls, and what stands beside a container that grows fills the new room (his W-169 «deve valere sempre»). A line and
+  the rows under it (Q-411 (A)): one height, one left edge, open after a pick. A set's steppers under its bar
+  (Q-468 (U)), a meal's costs under its cost tile (Q-469 (S)), a criterion's words under its row (Q-470 (V)).
+  **A brand's or a pack's bin** follows MOD-20: never on a line and never priced, deleted; else archived, out of every
+  choice, its days kept: the day's own line still reads its name, a saved meal that preferred it reads its food with no
+  brand; a brand takes its packs with it, one «Annulla» (Q-463 (M1)).
+  **A change shown before it is written** (Q-464 (P1), W-163): WHEN a source brings values to a food (a barcode) THEN its box
+  shows itself as it would be: what is new dashed, each tile that would change yellowed (`--warn`), a tap keeps his
+  value (a thin edge); «Conferma» writes, the close key leaves all as it was.
+  **The advised value back** (Q-394 (c), W-136): a «↺» in the tile's lower left corner where he set a value the app has an
+  advice for.
+  Today: all but «↺» (not built) and one toast wording for every save (more than one today) — kit `FactRow`, `ScoreAsk`,
+  `SmallFacts` `own`, `LiveCard` `steps`, `Preview`; `core/food/remove.ts`, `core/db/dry-run.ts`.
 
 ## 3. Object page and entry
 - **PAT-30** One piece per type at three levels (his «ap yc», 15 Nov; his «riusare le schede che si
@@ -200,7 +227,8 @@ A screen is only a composition of these pieces (PRD-18).
 
 - **PAT-104** **An entry's name is the door to its object** (his «yc», §156, §158):
   open, the line naming the catalog object an entry came from («Gnocchi alla sorrentina») links to
-  that object's Box in the Library; an entry from no object has no such line. Kit: ✗.
+  that object's Box in the Library; an entry from no object has no such line. Its icon, tapped in an open box, is to be the same
+  door (Q-395 (a)). Kit: ✗.
 
 - **PAT-105** **The box as a grid** (his §169, §172): open, a Box is horizontal bands —
   head (icon | title | value, + the mini score shut) · bars and score · the row of chips (PAT-103) · actions ·
@@ -302,7 +330,7 @@ A screen is only a composition of these pieces (PRD-18).
   riguarda i valori fissi… nella composizione dei pasti… sarà diverso»; Q-452 (a), Q-456 (a),
   Q-457 (a), Q-458 (b)). Every prep (FD-96) is one `StatoTiles` tile with three marks, from one
   mapping (`tileTouches`): its fill, what is kept of the thing it changes most, in that thing's
-  colour; its border and number, the score of the thing after it. It sits under brands ·
+  colour; its border, the score of the thing after it (no number: Q-411 (A)). It sits under brands ·
   packs (PlanBox's `stati` slot, PAT-108); a tap saves with no toast and moves nothing: the
   tile takes its name; a tap on one that is on opens its words, the next one undoes it, and with
   words open another prep's take their place (Q-659 (a), 23 Dec). In a lens the first tap opens them.
@@ -328,6 +356,9 @@ A screen is only a composition of these pieces (PRD-18).
   [`archive/2026-12-04-stato` §26–§32; `archive/2026-12-11-stati-2`] — Today: built
   (`features/box/stati-row.ts` `statiTiles`, `RICETTA`, `UNFOLDED`; kit `StatoTiles`; tests
   `stati-row.test.ts`, kit `stato-tiles.test.tsx`).
+  **More than three are squares** (Q-413 (A), Q-415 N1, W-147): the drawing alone, sharing the row, which never scrolls; the
+  one last tapped wears its name. Off 42 %, on whole; a lens dims none. The preps on are drawn first in the line's second
+  row, open or shut, and the line being changed has its name lit in the frame's colour (Q-414 (a)).
 
 ## 4. Lists and search
 - **PAT-40** Every list is `List` (his §239 «scorrere ad oltranza cliccando una tile che dice +10»): its first
@@ -360,6 +391,10 @@ A screen is only a composition of these pieces (PRD-18).
   *Since the add's change (archive/2026-11-29-add) —* adds (Q-130 (a), Q-290 (a)): a list opened to add
   has one key more, first, **Adesso** — what he put in the dock (MOD-67), then what he logs at this hour (± 90
   min, MOD-51), then use; it has no way to turn. Kit ✓ `Collection` (`collection.ts` `NOW`).
+  *Since the edit engine's change (archive/2026-12-05-edit-engine) —* changes (Q-489 (A) «Sottile», his W-145 «quasi sempre
+  troppo grosse»): the band is thin: keys and the filter chips that share it 28 px high, words 12 px, 4 px apart, the band no
+  taller than its keys, each touched over 44; the keys first, a line, then the filters (Q-290 (a)). The areas (PAT-95) and
+  the Library's shelves are navigation, not this band.
 - **PAT-110** *(Z3)* **Collection: one piece for every list of his things** (W-59 «tipizzare, astrarre e uniformare
   tutto», §239, Q-286 (a)). The head (`ListHead`: the search, «+», the place's own tile) · **one band** of chips
   that scrolls sideways and never wraps, the sort keys first, the one on saying its way, a thin line, then the
@@ -415,8 +450,12 @@ A screen is only a composition of these pieces (PRD-18).
   declaration: formula in words, inputs with sources and confidence, coverage, source of the
   band, formula version. No page writes an explanation by hand; where the day's targets come from
   («dispendio ≈ … per il ritmo dell'obiettivo») is said once, in Goals (his 15 Nov). From a score it is
-  first the criterion's «Come valutiamo» tile, in place (VIS-113); its «?» opens the page. Kit ✓
-  `Why`. [n05, MOD-40]
+  first the criterion's «Come valutiamo» tile, in place (VIS-113). Kit ✓ `Why`. [n05, MOD-40]
+  **A «cos'è» tile** (kit `InfoTile` `explain`; Q-471 (A), Q-472 (b), Q-473 (C); his W-131, W-150): the title and two lines; a
+  tap shows the whole text and its source in place, a tap again folds it; the corner «opens» only where there is more; no
+  «?». WHEN he opened it and taps outside it THEN it shuts, and that tap does its own job; a scroll keeps it; the tiles
+  nobody opened stay (the gym's advice, «Come valutiamo»). Its words wear the app's own look: a nutrient its colour and
+  icon, a criterion its type, a judged number its mark (VIS-21); a rule's percentage stays plain.
 - **PAT-98** A score is its number in the judgement's colour, with no word beside it; WHEN the app
   cannot score (PRD-23) THEN «–», the reason in its «Perché?». Kit: ✗.
 - **PAT-52** One judgement chip (`F.judge`): mark + number, no word beside it (PAT-98); one band bar
