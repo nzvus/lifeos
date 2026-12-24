@@ -8,7 +8,6 @@
  * `gymCard`, `restPlan`, `stepTiles`, `usePairSteps`, `rirStep`): one look for a session, live or done.
  */
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { stored, type CubeData, type LiveGround } from "@lifeos/kit";
 import type { SetPart } from "@/features/training/done-set";
 import type { GymActions } from "@/features/training/gym-types";
@@ -20,6 +19,7 @@ import { groundChips, readGround } from "@/features/training/ground";
 import { rirStep, usePairSteps } from "@/features/training/gym-tiles";
 import { loadKeys } from "@/features/training/present";
 import { training } from "@/i18n/training";
+import { useAgain } from "./again";
 
 const W = training.gym;
 
@@ -41,8 +41,7 @@ export function useSessionGround(c: {
   actions: SetActions | undefined;
   failed: (error: string) => void;
 }): LiveGround | null {
-  const router = useRouter();
-  const saved = () => router.refresh();
+  const saved = useAgain();
   // the exercise shown (its chip lit) and its set lit, by its place among its set
   const [at, setAt] = useState(0);
   const [lit, setLit] = useState<number | null>(null);

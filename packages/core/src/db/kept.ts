@@ -20,13 +20,40 @@
  * test database) computes again at each kept answer and throws when the two differ; there the
  * kept value is frozen, so a caller that changes it throws too.
  */
-import { createHash } from "node:crypto";
-import { isDeepStrictEqual } from "node:util";
 import type { Owner } from "@lifeos/core/identity/owner";
-import { readsOf } from "./client";
-import { seen, type Seen, type SeenRead } from "./conditional";
+import type { HandleReads } from "./client";
+import type { Seen, SeenRead } from "./conditional";
 import type { Db } from "./db";
 import { onePerProcess } from "./one";
+
+/**
+ * What keeping needs of the server: Node's md5 and compare, the reads of a handle and the list
+ * of those a computation made (AsyncLocalStorage). Given by `client.ts`, which makes every
+ * database of the server (`keepWith`), so this file imports no `node:` module and the device's
+ * worker runs the same callers (ADR-0070, W-237 A1): it gives its own for its one database
+ * (`keepFor`, `app/device/memory.ts`), where a stamp is a number, another for each answer that
+ * differs, and `md5` any text equal only for equal texts. With none given nothing is kept and
+ * `kept` computes each time — the same value, by the argument above.
+ */
+export type KeepTools = {
+  md5: (text: string) => string;
+  same: (a: unknown, b: unknown) => boolean;
+  readsOf: (db: Db) => HandleReads | null;
+  seen: { getStore: () => Seen | undefined; run: <T>(s: Seen, f: () => T) => T };
+};
+let tools: KeepTools | null = null;
+/** The server's tools, given once by `client.ts`. */
+export function keepWith(given: KeepTools): void {
+  tools = given;
+}
+const own = new WeakMap<object, KeepTools>();
+/** One database's own tools, in place of the server's (the device's). */
+export function keepFor(db: Db, given: KeepTools): void {
+  own.set(db, given);
+}
+
+/** Whether this database is a device's, that remembers its answers (`keepFor`). */
+export const remembers = (db: Db): boolean => own.has(db);
 
 type Entry = { reads: SeenRead[]; value: unknown };
 /** Per database, per name: each name its own room, so a piece kept per row (a food of the
@@ -44,16 +71,29 @@ export const keptCounts = { kept: 0, computed: 0 };
 
 class Unkeyable extends Error {}
 
-/** A value as text, equal only for equal values: a Map, a Set, a Date and a class by name. */
-function text(v: unknown, out: string[]): void {
-  if (v === null || typeof v === "boolean" || typeof v === "string") {
-    out.push(JSON.stringify(v));
+type Keys = WeakMap<object, string>;
+/**
+ * A value as text, equal only for equal values: a Map, a Set, a Date and a class by name. A value
+ * inside it that was an input itself (`keyed`) stands as its key: his foods' estimates are in the
+ * judge and in every row's context, and were written out for each (W-237 A1).
+ */
+function text(v: unknown, out: string[], keyed?: Keys): void {
+  const known = typeof v === "object" && v !== null ? keyed?.get(v) : undefined;
+  if (known !== undefined) {
+    out.push("#", known, ",");
+    return;
+  }
+  if (typeof v === "string") {
+    // its length first: no text inside it can end it, and nothing is escaped
+    out.push(`"${v.length}:${v}`);
+  } else if (v === null || typeof v === "boolean") {
+    out.push(String(v));
   } else if (typeof v === "number" || typeof v === "bigint" || v === undefined) {
     out.push(typeof v, String(v));
   } else if (Array.isArray(v)) {
     out.push("[");
     for (const x of v) {
-      text(x, out);
+      text(x, out, keyed);
       out.push(",");
     }
     out.push("]");
@@ -61,14 +101,14 @@ function text(v: unknown, out: string[]): void {
     out.push("D", String(v.getTime()));
   } else if (v instanceof Map || v instanceof Set) {
     out.push(v instanceof Map ? "M" : "S");
-    text([...v], out);
+    text([...v], out, keyed);
   } else if (typeof v === "object") {
     const name = (Object.getPrototypeOf(v) as { constructor?: { name?: string } } | null)
       ?.constructor?.name;
     out.push(name === "Object" || name === undefined ? "{" : `${name}{`);
     for (const k of Object.keys(v)) {
-      out.push(JSON.stringify(k), ":");
-      text((v as Record<string, unknown>)[k], out);
+      out.push(`"${k.length}:${k}`);
+      text((v as Record<string, unknown>)[k], out, keyed);
       out.push(",");
     }
     out.push("}");
@@ -78,8 +118,10 @@ function text(v: unknown, out: string[]): void {
   }
 }
 
-const md5 = (parts: string[]) =>
-  createHash("md5").update(parts.join(""), "utf8").digest("hex");
+const md5 = (parts: string[], by: KeepTools | null) => {
+  if (!by) throw new Error("kept: no md5 without client.ts");
+  return by.md5(parts.join(""));
+};
 
 /**
  * The md5 of each named input already keyed, by the object itself: a page gives the same
@@ -87,20 +129,28 @@ const md5 = (parts: string[]) =>
  * on (P3) an input is not changed after a piece first took it; `check` (under `verify`) keys
  * it again and throws when the two differ.
  */
-const keyed = new WeakMap<object, string>();
+const keyedBy = new WeakMap<KeepTools, Keys>();
 
 /** The key of some arguments, null when one of them cannot be told apart by value. */
-export const keyOf = (args: unknown): string | null => keyFor(args, false);
+export const keyOf = (args: unknown): string | null => keyFor(args, false, tools);
 
 /** `keyOf`; arguments given as an object of named inputs are keyed input by input (`keyed`). */
-function keyFor(args: unknown, check: boolean): string | null {
+function keyFor(args: unknown, check: boolean, by: KeepTools | null): string | null {
   const out: string[] = [];
+  // each tools' keys apart: the same object may be an input on two databases
+  let keyed = by ? keyedBy.get(by) : undefined;
+  if (!keyed) {
+    keyed = new WeakMap();
+    if (by) keyedBy.set(by, keyed);
+  }
   try {
     const named =
       args !== null &&
       typeof args === "object" &&
       Object.getPrototypeOf(args) === Object.prototype;
-    if (!named) text(args, out);
+    // checked, a value is written whole: what it held then may be a key now
+    const inside = check ? undefined : keyed;
+    if (!named) text(args, out, inside);
     else
       for (const k of Object.keys(args)) {
         const v = (args as Record<string, unknown>)[k];
@@ -112,8 +162,8 @@ function keyFor(args: unknown, check: boolean): string | null {
         let had = keyed.get(v);
         if (had === undefined || check) {
           const mine: string[] = [];
-          text(v, mine);
-          const now = md5(mine);
+          text(v, mine, inside);
+          const now = md5(mine, by);
           if (had !== undefined && had !== now)
             throw new Error(`a kept piece's input changed after it was keyed: ${k}`);
           keyed.set(v, (had = now));
@@ -124,7 +174,7 @@ function keyFor(args: unknown, check: boolean): string | null {
     if (e instanceof Unkeyable) return null;
     throw e;
   }
-  return md5(out);
+  return md5(out, by);
 }
 
 function freeze<T>(v: T): T {
@@ -151,9 +201,14 @@ export async function kept<T>(
   /** The most values kept under this name: one per row for a piece kept row by row. */
   size = MAX,
 ): Promise<T> {
-  const reads = readsOf(db);
-  const hash = reads ? keyFor(args, reads.verify) : null;
-  if (!reads || hash === null) return compute();
+  const by = own.get(db) ?? tools;
+  const reads = by?.readsOf(db);
+  const hash = reads ? keyFor(args, reads.verify, by) : null;
+  if (!by || !reads || hash === null) return compute();
+  const { seen, same } = by;
+  // awaited inside: a query handed back unasked (Drizzle's asks when it is awaited) would be
+  // asked after the piece is closed, its read never counted, and the value kept for ever
+  const made = async () => await compute();
   const key = `${name}|${owner.id}|${hash}`;
   let names = memories.get(reads.home);
   if (!names) memories.set(reads.home, (names = new Map()));
@@ -171,8 +226,8 @@ export async function kept<T>(
     }
     if (current) {
       if (reads.verify) {
-        const now = await seen.run({ reads: new Map(), opaque: false }, compute);
-        if (!isDeepStrictEqual(now, had.value))
+        const now = await seen.run({ reads: new Map(), opaque: false }, made);
+        if (!same(now, had.value))
           throw new Error(`kept value differs from the computed one: ${name}`);
       }
       memory.delete(key);
@@ -183,7 +238,7 @@ export async function kept<T>(
     }
   }
   const mine: Seen = { reads: new Map(), opaque: false };
-  const value = await seen.run(mine, compute);
+  const value = await seen.run(mine, made);
   keptCounts.computed += 1;
   memory.delete(key);
   if (mine.opaque) {

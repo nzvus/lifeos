@@ -51,6 +51,8 @@ shells/web/        the Next app (@lifeos/web), run from the root: next … shell
     (auth)/       /sign-in, /sign-up
     (app)/        every signed-in page; layout.tsx mounts the one NavBar (PAT-01);
                   reads.db.test.ts counts each current page's database reads
+    (device)/     /locale: Oggi's page kept on the device, drawn from it by oggi/day-drawn.tsx,
+                  the server page's own drawing (W-237 A2); made by the build, no session
     api/          auth/[...all], health (DT-34), sync (+ sync/load: a device's first load), tempi
   src/features/   presenters and client components (account, add, day, food, library =
                   the Elenco, money, objects, plan, progress, shell, training,
@@ -136,7 +138,9 @@ and from the `app-health` job (`/api/health`, a real query): silence is the alar
 - **Auth:** Better Auth, email + password, DB sessions; sign-up only with `ALLOW_SIGNUP=true`.
 - **Time:** «today» from the user's timezone, never the server's clock.
 - **PWA:** `app/manifest.ts`, installable; no user data on the device (DT-60) unless `?locale=si`
-  turned this browser on (`packages/app`, Q-585 (a)).
+  turned this browser on (`packages/app`, Q-585 (a)); `?locale=oggi`: Oggi whole from the device,
+  with no network too — `public/sw.js`, registered as `/sw.js?oggi`, keeps `/locale` and its
+  files; its sync refused, the server draws it while there is network, the outbox kept.
 - **Testing:** Vitest next to the code (`*.test.ts`, DB tests on PGlite with the real
   migrations); Playwright only for the kit photos; Claude Code hooks run related tests,
   typecheck and lint on edits (PAT-91).

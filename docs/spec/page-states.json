@@ -23,6 +23,10 @@
   "/aggiungi/spesa": ["vecchia", ""],
   "/kit": ["—", "the gallery (PAT-94)"],
   "/kit/oggetto": ["—", "the gallery"],
+  "/locale": [
+    "—",
+    "Oggi's page kept on the device, at the switch's level «oggi» (W-237 A2); drawn as /oggi/[[...day]]"
+  ],
   "/oggi/[[...day]]": ["rifinita", "his «vanno bene» 20 Nov; H3, H4, H5 still to do"],
   "/oggi/[type]/[id]": ["in parte", "as /[area]/[type]/[id]"],
   "/oggi/[type]/[id]/componi": ["vecchia", "the composer"],

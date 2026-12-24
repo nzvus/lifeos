@@ -68,6 +68,10 @@ export function moveDrawn() {
   end();
 }
 
+/** A day drawn on the device (W-237 A2): from the touch to its frame, nothing over the network. */
+export const movedHere = (from: number) =>
+  window.requestAnimationFrame(() => put("move", from, null));
+
 /** The page load: from the page asked to the app ready, its bytes once the browser counted them. */
 export function loadReady() {
   const ms = Math.round(performance.now());

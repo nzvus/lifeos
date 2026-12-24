@@ -17,17 +17,24 @@ loadEnvConfig(ROOT, process.env.NODE_ENV !== "production", undefined, true);
 
 // The device's worker, built apart by `scripts/device-worker.mjs` before `next dev` and `next
 // build` (Q-595 (a)): its address, given to `start.ts`; none (a bare `next build`) = no worker.
-function deviceWorker(): string {
+// With it the barcode reader's file and the list of all the device's files (`locale/page.tsx`).
+type Device = { worker: string; barcode: string; files: string[] };
+function deviceFiles(): Device {
   try {
     const file = new URL(".device-worker.json", import.meta.url);
-    return (JSON.parse(readFileSync(file, "utf8")) as { worker: string }).worker;
+    return JSON.parse(readFileSync(file, "utf8")) as Device;
   } catch {
-    return "";
+    return { worker: "", barcode: "", files: [] };
   }
 }
+const device = deviceFiles();
 
 const config: NextConfig = {
-  env: { LIFEOS_DEVICE_WORKER: deviceWorker() },
+  env: {
+    LIFEOS_DEVICE_WORKER: device.worker,
+    LIFEOS_BARCODE_WASM: device.barcode,
+    LIFEOS_DEVICE_FILES: device.files.join(" "),
+  },
   // Postgres drivers stay plain Node modules: pg's optional native bindings,
   // and PGlite's WASM and data files, which a bundle would break.
   serverExternalPackages: ["pg", "@electric-sql/pglite"],

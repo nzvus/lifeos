@@ -29,10 +29,11 @@ import type { IsoDate } from "@lifeos/core/engines/time";
 import type { Owner } from "@lifeos/core/identity/owner";
 import { kindKey } from "@lifeos/core/things/things";
 import { logThing } from "@lifeos/core/things/log";
-import { revert, type Change } from "@lifeos/core/verbs/writer";
+import type { Change } from "@lifeos/core/verbs/writer";
 import { dayMinute } from "@lifeos/core/day/timeline";
 import { waterTypes, waterView, type WaterSay, type WaterView } from "../day/water";
-import { DEVICE_TOKEN } from "./token";
+import { acted, Undos, type ActAsk, type Acted } from "./acts";
+import { dayAsked, type DayAnswered, type DayAsk } from "./day";
 
 /** A week of water as `readWaterWeek` reads it, and the clock row it was read by. */
 type WaterWeek = Awaited<ReturnType<typeof readWaterWeek>> & {
@@ -73,7 +74,7 @@ export type Answered =
 
 /** The device's side of the page's asks, over its database as `owner()` (null: not loaded). */
 export class Asks {
-  private undo = new Map<string, Change[]>();
+  private readonly undos = new Undos();
   /**
    * The week last drawn, kept between asks (Q-598 (a)): a water write changes only its own day,
    * so after one only that day is read again. Dropped by `forget` (rows taken from elsewhere).
@@ -101,6 +102,27 @@ export class Asks {
   /** One ask, after the ones before it. */
   answer(ask: Ask): Promise<Answered> {
     const next = this.queue.then(() => this.one(ask));
+    this.queue = next.catch(() => {});
+    return next;
+  }
+
+  /** A whole day (`day.ts`), after the asks before it: never read between a write's rows. */
+  answerDay(ask: DayAsk): Promise<DayAnswered> {
+    const next = this.queue.then(() => dayAsked(this.db, this.owner(), ask));
+    this.queue = next.catch(() => {});
+    return next;
+  }
+
+  /** One of Oggi's writes (`acts.ts`), after the asks before it; sent at once, as the box's. */
+  answerAct(ask: ActAsk): Promise<Acted> {
+    const next = this.queue.then(async () => {
+      const got = await acted(this.db, this.owner(), this.undos, ask);
+      if ("wrote" in got && got.wrote) {
+        this.forget();
+        this.wrote();
+      }
+      return got;
+    });
     this.queue = next.catch(() => {});
     return next;
   }
@@ -162,23 +184,9 @@ export class Asks {
     return kept.days.map((d) => (d.day === day && now ? now : d));
   }
 
-  /** A token for the rows a write made, kept for its «Annulla»; null when it wrote none. */
-  private keep(changes: Change[]): string | null {
-    if (!changes.length) return null;
-    const token = DEVICE_TOKEN + crypto.randomUUID();
-    this.undo.set(token, changes);
-    return token;
-  }
-
   private async write(owner: Owner, ask: Exclude<Ask, { do: "read" }>) {
     const db = this.db;
-    if (ask.do === "revert") {
-      const changes = this.undo.get(ask.token);
-      if (!changes) return false;
-      const r = await revert(db, owner, changes);
-      if (r.ok) this.undo.delete(ask.token);
-      return r.ok;
-    }
+    if (ask.do === "revert") return this.undos.back(db, owner, ask.token);
     if (ask.do === "setMl") {
       if (!UUID.test(ask.id)) return undefined;
       // as the server's `setDrinkMl`: no «Annulla» (the stepper is its own way back)
@@ -188,7 +196,7 @@ export class Asks {
     if (ask.do === "remove") {
       if (!UUID.test(ask.id)) return null;
       return (await trashEntry(db, owner, ask.id, into))
-        ? { undo: this.keep(into) }
+        ? { undo: this.undos.keep(into) }
         : null;
     }
     const now = new Date(ask.now);
@@ -196,7 +204,7 @@ export class Asks {
     if (ask.do === "setTime") {
       if (!UUID.test(ask.id)) return null;
       const was = await setEntryTime(db, owner, ask.id, ask.minute, clock, now, into);
-      return was === undefined ? null : { undo: this.keep(into) };
+      return was === undefined ? null : { undo: this.undos.keep(into) };
     }
     // +250, +500 (PAT-99's two glasses; FD-73): the server's `addWater`, now on today, else
     // the day only; never a day to come (`loggingDay`)
@@ -221,6 +229,6 @@ export class Asks {
         ...(ask.id && UUID.test(ask.id) ? { id: ask.id } : {}),
       },
     );
-    return r.ok ? { id: r.id, undo: this.keep(r.undo) } : null;
+    return r.ok ? { id: r.id, undo: this.undos.keep(r.undo) } : null;
   }
 }

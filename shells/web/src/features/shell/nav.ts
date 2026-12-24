@@ -21,6 +21,8 @@ function placeOf(
   area: Area | null,
 ): Place | null {
   if (first === "andamento") return "andamento";
+  // Oggi's page kept on the device, by its own address: the router may still say it (W-237 A2)
+  if (first === "locale") return "oggi";
   if (first === "palestra" || first === "aggiungi" || first === "voce") return "oggi";
   if (!area || !isArea(first)) return null;
   if (second === "elenco") return "elenco";
