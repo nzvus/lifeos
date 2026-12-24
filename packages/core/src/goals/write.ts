@@ -5,7 +5,7 @@
  * on: the new one starts today and the old one of the same metric stays in
  * the history (`inForce` reads the latest).
  */
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { goals } from "../db/schema";
 import type { IsoDate } from "../engines/time";

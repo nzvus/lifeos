@@ -127,6 +127,20 @@ export function mealNutrients(
   };
 }
 
+/**
+ * The same for a box's measures, its kcal among them: the lines' own (FD-07, FD-50), as its row and
+ * its sort say them — what the macros make is only a doubt (FD-08), never the number (W-246). A kcal
+ * no line carries stays unknown (FD-06): the kit then counts it from the macros.
+ */
+export function boxNutrients(
+  t: Record<string, number>,
+  kinds?: MacroKinds,
+  foods?: NutrientsData["foods"],
+): NutrientsData {
+  const data = mealNutrients(t, kinds, foods);
+  return t["kcal"] === undefined ? data : { ...data, kcal: { v: t["kcal"] } };
+}
+
 /** A meal block's targets for the composer (plain numbers from the page). */
 export type Slot = {
   kcal: number;

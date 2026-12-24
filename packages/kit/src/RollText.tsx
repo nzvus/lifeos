@@ -30,6 +30,19 @@ export function rollAt(t: number, over: number): number {
   return over - ((p - 2 * ROLL_REST - run) / run) * over;
 }
 
+/** How long a line hidden by `over` px still rests, `t` ms after it began to roll; 0 = it slides. */
+export function restLeft(t: number, over: number): number {
+  if (!(over > 0)) return Infinity;
+  const run = (over / ROLL_SPEED) * 1000;
+  const p = Math.max(0, t) % (2 * (ROLL_REST + run));
+  if (p < ROLL_REST) return ROLL_REST - p;
+  const end = p - ROLL_REST - run;
+  return end >= 0 && end < ROLL_REST ? ROLL_REST - end : 0;
+}
+
+/** While a value is typed, how often it is looked whether it still is (ms). */
+const TYPED_MS = 100;
+
 /** The field of a value typed where it stands (`value-edit.tsx`). */
 const TYPED = ".k-misin";
 
@@ -57,14 +70,42 @@ const taken = (el: Element) => Object.keys(el).some((k) => k.startsWith(REACT_KE
 export function RollText() {
   useEffect(() => {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const rolling = new Map<HTMLElement, number>(); // the line → when it began
+    // the line: when it began, the px it hides, where it stands, whether the screen shows it.
+    // Kept, never read again at each frame: 60 layouts a second for as long as a page was open.
+    type Line = { began: number; over: number; at: number; shown: boolean };
+    const rolling = new Map<HTMLElement, Line>();
     let frame = 0;
+    let rest = 0; // the sleep while no line on the screen slides
     let wait = 0;
     let last = 0; // the frame before
     const since = performance.now();
 
-    const stop = (el: HTMLElement) => {
+    const wake = () => {
+      window.clearTimeout(rest);
+      rest = 0;
+      if (rolling.size && !frame) frame = requestAnimationFrame(tick);
+    };
+    const sized = new ResizeObserver((all) => {
+      for (const { target } of all) {
+        const line = rolling.get(target as HTMLElement);
+        if (line) line.over = target.scrollWidth - target.clientWidth;
+      }
+      wake();
+    });
+    const onScreen = new IntersectionObserver((all) => {
+      for (const { target, isIntersecting } of all) {
+        const line = rolling.get(target as HTMLElement);
+        if (line) line.shown = isIntersecting;
+      }
+      wake();
+    });
+    const forget = (el: HTMLElement) => {
       rolling.delete(el);
+      sized.unobserve(el);
+      onScreen.unobserve(el);
+    };
+    const stop = (el: HTMLElement) => {
+      forget(el);
       el.removeAttribute("data-roll");
       el.scrollLeft = 0;
     };
@@ -74,16 +115,20 @@ export function RollText() {
       // the time a value was typed is not the lines' (a gap in the frames neither, once typing)
       const waits = document.activeElement?.matches(TYPED) ? now - last : 0;
       last = now;
-      for (const [el, began] of rolling) {
-        const from = began + waits;
-        if (waits) rolling.set(el, from);
+      let sleep = Infinity;
+      for (const [el, line] of rolling) {
+        line.began += waits;
         if (!el.isConnected) {
-          rolling.delete(el);
+          forget(el);
           continue;
         }
-        el.scrollLeft = Math.round(rollAt(now - from, el.scrollWidth - el.clientWidth));
+        if (!line.shown) continue;
+        const at = Math.round(rollAt(now - line.began, line.over));
+        if (at !== line.at) el.scrollLeft = line.at = at;
+        sleep = Math.min(sleep, waits ? TYPED_MS : restLeft(now - line.began, line.over));
       }
-      if (rolling.size) frame = requestAnimationFrame(tick);
+      if (sleep === 0) frame = requestAnimationFrame(tick);
+      else if (sleep < Infinity) rest = window.setTimeout(wake, sleep);
     };
 
     const look = () => {
@@ -109,14 +154,20 @@ export function RollText() {
           const bare =
             cs.backgroundImage === "none" && cs.backgroundColor === "rgba(0, 0, 0, 0)";
           el.setAttribute("data-roll", bare ? "fade" : "");
-          rolling.set(el, performance.now());
+          rolling.set(el, {
+            began: performance.now(),
+            over: el.scrollWidth - el.clientWidth,
+            at: 0,
+            shown: false,
+          });
+          sized.observe(el);
+          onScreen.observe(el);
         }
       }
       for (const el of [...rolling.keys()]) if (!found.has(el)) stop(el);
-      if (rolling.size && !frame) {
-        last = performance.now();
-        frame = requestAnimationFrame(tick);
-      }
+      // a text changed in a line of the same size: no resize says it
+      for (const [el, line] of rolling) line.over = el.scrollWidth - el.clientWidth;
+      wake();
       if (early) soon();
     };
 
@@ -133,7 +184,10 @@ export function RollText() {
       window.removeEventListener("resize", soon);
       still.removeEventListener("change", soon);
       window.clearTimeout(wait);
+      window.clearTimeout(rest);
       cancelAnimationFrame(frame);
+      sized.disconnect();
+      onScreen.disconnect();
       for (const el of [...rolling.keys()]) stop(el);
     };
   }, []);

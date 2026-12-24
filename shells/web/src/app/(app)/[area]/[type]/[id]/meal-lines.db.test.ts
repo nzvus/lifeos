@@ -1,0 +1,279 @@
+// W-260 (MOD-23, PAT-21): a pasto's riga changed in its box and taken back with «Annulla» — the real
+// table's callbacks, the real actions, the tables as they were.
+import { createElement, type ComponentProps } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { eq } from "drizzle-orm";
+import type { IngredientTable } from "@lifeos/kit";
+import type { Db } from "@lifeos/core/db/db";
+import * as s from "@lifeos/core/db/schema";
+import { createTestDb, createTestUser } from "@lifeos/core/db/test-db";
+import { readClock } from "@lifeos/core/day";
+import { ownerFromVerifiedSession, type Owner } from "@lifeos/core/identity/owner";
+import { ownerTables } from "@lifeos/core/verbs/property";
+import { brandPick } from "@/features/box/brand-choice";
+import { MealIngredients } from "@/features/library/MealIngredients";
+import { usePrepsRows } from "@/features/box/preps-row";
+import type { Answer } from "@/features/objects/use-object-verbs";
+import { revertToken } from "@/app/_server/undo";
+import { readLibrary } from "../../../oggi/elenco/library-data";
+import { heldAdd, heldSet, mealFood, mealFoodBrand, mealFoodPreps } from "./kin-actions";
+import { mealPreps } from "./meal-preps";
+
+type Table = ComponentProps<typeof IngredientTable>;
+const state = vi.hoisted(
+  () => ({}) as { db?: unknown; owner?: unknown; table?: unknown },
+);
+vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
+vi.mock("@/app/_server/runtime", () => ({ getDb: async () => state.db }));
+vi.mock("@/app/_server/owner", () => ({ requireOwner: async () => state.owner }));
+vi.mock("@/app/_server/env", () => ({
+  env: () => ({ BETTER_AUTH_SECRET: "a-secret-only-for-this-test-0123456789" }),
+}));
+vi.mock("@lifeos/kit", async (orig) => ({
+  ...(await orig<typeof import("@lifeos/kit")>()),
+  IngredientTable: (p: unknown) => {
+    state.table = p;
+    return null;
+  },
+}));
+
+const TODAY = "2026-12-20";
+let db: Db;
+let close: () => Promise<void>;
+let a: Owner;
+let rice: string;
+let milk: string;
+let gone: string;
+let goneToo: string;
+let live: string;
+let meal: string;
+
+const item = async (catalog: string, name: string, parentId?: string, more = {}) =>
+  (
+    (await db
+      .insert(s.catalogItems)
+      .values({ userId: a.id, catalog, name, parentId: parentId ?? null, ...more })
+      .returning({ id: s.catalogItems.id })) as [{ id: string }]
+  )[0].id;
+
+/** The pasto's righe written as given, in order: the food, its grams, what it stores. */
+const lines = async (...of: [string, number, Record<string, unknown>][]) => {
+  await db.delete(s.catalogParts).where(eq(s.catalogParts.itemId, meal));
+  await db.insert(s.catalogParts).values(
+    of.map(([partItemId, q, defaults], position) => ({
+      userId: a.id,
+      itemId: meal,
+      position,
+      partItemId,
+      quantity: String(q),
+      defaults,
+    })),
+  );
+};
+const stored = async () =>
+  (
+    await db
+      .select()
+      .from(s.catalogParts)
+      .where(eq(s.catalogParts.itemId, meal))
+      .orderBy(s.catalogParts.position)
+  ).map((p) => [p.partItemId, Number(p.quantity), p.defaults]);
+
+/** The box's table as the page draws it now, and the «Annulla» of its last change. */
+async function box() {
+  const { clock } = await readClock(db, a);
+  const all = await readLibrary(
+    db,
+    a,
+    TODAY,
+    clock,
+    undefined,
+    false,
+    true,
+    false,
+    "meals",
+  );
+  const own = all.lists.meals.find((m) => m.obj?.id === meal)!.meal!.ingredients!;
+  let undo: (() => unknown) | undefined;
+  const sent: Promise<unknown>[] = [];
+  const kept =
+    <A extends unknown[], R>(f: (...x: A) => Promise<R>) =>
+    (...x: A) => {
+      const p = f(...x);
+      sent.push(p);
+      return p;
+    };
+  const prepsOf = await mealPreps(meal);
+  const Drawn = () =>
+    createElement(MealIngredients, {
+      stati: { prepsOf, row: usePrepsRows() },
+      id: meal,
+      ingredients: own,
+      server: {
+        hold: heldAdd,
+        held: heldSet,
+        food: kept(mealFood),
+        brand: kept(mealFoodBrand),
+        stati: kept(mealFoodPreps),
+      },
+      brandsOf: new Map([
+        [rice, { marche: [{ id: live, name: "Marca viva", packs: [] }] }],
+      ]),
+      // as `useObjectVerbs` does: the answer's token is the toast's «Annulla»
+      saved: async (answer: Promise<Answer>) => {
+        const r = await answer;
+        if (!r.ok) return r.refused;
+        undo = () => revertToken(r.undo);
+        return null;
+      },
+      refused: () => {},
+      heldRow: () => null,
+      onHeld: () => {},
+      not: new Set<string>(),
+    } as ComponentProps<typeof MealIngredients>);
+  renderToStaticMarkup(createElement(Drawn));
+  const table = state.table as Table;
+  /** What the kit's row `i` hands its callbacks: its own line, else its key. */
+  const row = (i: number) => table.rows[i]!;
+  const name = (i: number) => row(i).line ?? row(i).key;
+  return {
+    rows: table.rows,
+    name,
+    amount: (i: number, v: number) => table.onSet(name(i), v),
+    brand: (i: number, product: string | null) =>
+      row(i).metaChoose!.save(brandPick(product, null)),
+    prep: async (i: number, key: string) => {
+      row(i).metaChoose!.stati!.onToggle(key);
+      await Promise.all(sent);
+    },
+    out: async (i: number) => {
+      table.onRemove(name(i));
+      await vi.waitFor(() => expect(undo).toBeDefined());
+    },
+    undo: async () => {
+      await undo!();
+      await Promise.all(sent);
+    },
+  };
+}
+type Box = Awaited<ReturnType<typeof box>>;
+
+/** A change of the box, what it stored, then its «Annulla»: every table as before. */
+async function back(change: (b: Box) => Promise<unknown>) {
+  const before = await ownerTables(db, a);
+  const was = await stored();
+  const b = await box();
+  await change(b);
+  const after = await stored();
+  expect(after, "it wrote").not.toEqual(was);
+  await b.undo();
+  expect(await stored()).toEqual(was);
+  expect(await ownerTables(db, a)).toEqual(before);
+  return after;
+}
+
+beforeAll(async () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date(TODAY + "T12:00:00Z") });
+  const t = await createTestDb();
+  db = t.db as unknown as Db;
+  close = t.close;
+  a = ownerFromVerifiedSession(await createTestUser(t.db, "lines@example.test"));
+  Object.assign(state, { db, owner: a });
+  const at = new Date("2026-12-01T09:00:00Z");
+  rice = await item("food", "Riso di prova");
+  milk = await item("food", "Latte di prova");
+  await db.insert(s.catalogValues).values([
+    { userId: a.id, itemId: rice, field: "kcal", num: "350" },
+    { userId: a.id, itemId: rice, field: "group", text: "grains_whole" },
+    { userId: a.id, itemId: milk, field: "kcal", num: "48" },
+  ]);
+  gone = await item("product", "Marca tolta", rice, { deletedAt: at });
+  goneToo = await item("product", "Marca in archivio", rice, { archivedAt: at });
+  live = await item("product", "Marca viva", rice);
+  meal = await item("recipe", "Ciotola di prova");
+});
+afterAll(() => {
+  vi.useRealTimers();
+  return close();
+});
+
+describe("a pasto's riga changed, then «Annulla» (W-260)", () => {
+  it("on a marca no longer there, moved to another: the gone one is on it again", async () => {
+    await lines([rice, 80, { preferredProduct: gone }], [milk, 200, {}]);
+    expect(await back((b) => b.brand(0, live))).toEqual([
+      [rice, 80, { preferredProduct: live }],
+      [milk, 200, {}],
+    ]);
+  });
+
+  it("taken out: it comes back in its place", async () => {
+    await lines([rice, 80, { preferredProduct: live }], [milk, 200, {}]);
+    expect(await back((b) => b.out(0))).toEqual([[milk, 200, {}]]);
+  });
+
+  it("taken out: it comes back on its own marca, or none, never the usual one", async () => {
+    await lines([milk, 200, {}], [rice, 80, {}]);
+    await back((b) => b.out(1));
+    await lines([milk, 200, {}], [rice, 80, { preferredProduct: gone }]);
+    await back((b) => b.out(1));
+  });
+
+  it("taken out: it comes back with its stati", async () => {
+    await lines(
+      [milk, 200, {}],
+      [rice, 80, { preferredProduct: live, stati: ["lessato"] }],
+    );
+    await back((b) => b.out(1));
+  });
+
+  it("its amount typed: the stored one again, not the one shown", async () => {
+    await lines([rice, 80.25, {}], [milk, 200, {}]);
+    expect(await back((b) => Promise.resolve(b.amount(0, 90)))).toEqual([
+      [rice, 90, {}],
+      [milk, 200, {}],
+    ]);
+  });
+});
+
+describe("two righe of one food, one on a marca no longer there and one on none (W-260)", () => {
+  beforeEach(() =>
+    lines(
+      [rice, 80, { preferredProduct: gone }],
+      [rice, 30, {}],
+      [rice, 5, { preferredProduct: goneToo }],
+    ),
+  );
+
+  it("each shows its own amount, and no two share a name", async () => {
+    const b = await box();
+    expect(b.rows.map((r) => r.value)).toEqual([80, 30, 5]);
+    expect(new Set([0, 1, 2].map(b.name)).size).toBe(3);
+  });
+
+  it.each([0, 1, 2])(
+    "riga %i: its amount, its marca and its way out are its own",
+    async (i) => {
+      const was = await stored();
+      const but = (to: unknown[][]) => was.flatMap((r, k) => (k === i ? to : [r]));
+      const [food, q, d] = was[i] as [string, number, object];
+      expect(await back((b) => Promise.resolve(b.amount(i, 44)))).toEqual(
+        but([[food, 44, d]]),
+      );
+      expect(await back((b) => b.brand(i, live))).toEqual(
+        but([[food, q, { preferredProduct: live }]]),
+      );
+      expect(await back((b) => b.out(i))).toEqual(but([]));
+    },
+  );
+
+  it.each([0, 1, 2])("riga %i: its stati are its own", async (i) => {
+    const was = await stored();
+    const [food, q, d] = was[i] as [string, number, object];
+    await (await box()).prep(i, "lessato");
+    expect(await stored()).toEqual(
+      was.map((r, k) => (k === i ? [food, q, { ...d, stati: ["lessato"] }] : r)),
+    );
+  });
+});

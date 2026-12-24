@@ -6,6 +6,7 @@
  */
 import { F } from "./format";
 import { WORDS } from "./words";
+import { ISO_DAY } from "./calendar";
 
 export type Recurrence =
   | { type: "daily" }
@@ -26,7 +27,6 @@ export const RECURRENCE_KINDS: readonly RecurrenceKind[] = [
   "inCycle",
 ];
 
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const whole = (x: unknown, lo: number, hi: number): x is number =>
   typeof x === "number" && Number.isInteger(x) && x >= lo && x <= hi;
 
@@ -52,7 +52,7 @@ export function readRecurrence(raw: string | null | undefined): Recurrence | nul
     case "everyN":
       return whole(r["n"], 1, 366) &&
         typeof r["start"] === "string" &&
-        ISO.test(r["start"])
+        ISO_DAY.test(r["start"])
         ? { type: "everyN", n: r["n"], start: r["start"] }
         : null;
     case "timesPerWeek":
@@ -62,7 +62,7 @@ export function readRecurrence(raw: string | null | undefined): Recurrence | nul
       if (
         !Array.isArray(dates) ||
         dates.length === 0 ||
-        !dates.every((d) => typeof d === "string" && ISO.test(d))
+        !dates.every((d) => typeof d === "string" && ISO_DAY.test(d))
       )
         return null;
       return { type: "onDates", dates: [...new Set(dates as string[])].sort() };

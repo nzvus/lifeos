@@ -81,12 +81,13 @@ describe("«Adesso» (PAT-42)", () => {
 describe("lastNumbers: what one tap logs again, on a kind's row (PAT-107, PAT-60)", () => {
   it("the newest voce's number, today's included; a newest one with none gives none", () => {
     const n = lastNumbers([
-      { key: kindKey("water"), day: "2026-11-29", minute: 600, value: 500 },
+      // newest first, as `readUses` gives them
+      { key: itemKey("noci"), day: "2026-11-30", minute: 960 },
       { key: kindKey("water"), day: "2026-11-30", minute: 480, value: 300 },
       { key: kindKey("water"), day: "2026-11-30", minute: 420, value: 750 },
-      { key: kindKey("weigh_in"), day: "2026-11-28", minute: 400, value: 76.4 },
       { key: kindKey("weigh_in"), day: "2026-11-30", minute: 400 },
-      { key: itemKey("noci"), day: "2026-11-30", minute: 960 },
+      { key: kindKey("water"), day: "2026-11-29", minute: 600, value: 500 },
+      { key: kindKey("weigh_in"), day: "2026-11-28", minute: 400, value: 76.4 },
     ]);
     expect([...n]).toEqual([[kindKey("water"), 300]]);
   });

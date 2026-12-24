@@ -130,6 +130,7 @@ export const OBJECT_TYPES: ObjectTypeInput[] = [
     hue: "food",
     storage: { table: "catalog_items", catalog: "format" },
     family: { rule: "levels", parent: "product" },
+    named: "weight",
     // its own label, only where it differs from its brand's (Q-153 (a), Q-194 (a))
     fields: [...LABEL_FIELDS],
     capture: "form",

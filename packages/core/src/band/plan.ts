@@ -9,6 +9,7 @@
  * - A row of the band the user changed or put in the bin is theirs: left as it is. It is told by
  *   the print of what the band had said, kept in the row's one text value (`said.ts`). A value
  *   the band never says (a night's «Qualità») is no change of what it said.
+ * - A night whose bed alone they corrected keeps their bed; its waking still comes from the band.
  * - A night read whole over its pieces keeps one row; what the user said on another goes with it.
  * - An older file (a copy come back late) never undoes a newer one: `older`.
  * A row emptied from the bin after 30 days is not remembered: `write.ts` takes the facts of
@@ -38,8 +39,9 @@ export type StoredEntry = {
 
 export type BandPlan = {
   add: Fact[];
-  /** `id`: the stored row's; the fact's own may be another (a night whose start moved). */
-  change: { id: string; fact: Fact }[];
+  /** `id`: the stored row's; the fact's own may be another (a night whose start moved). `bed`: the
+   * user's own start, kept over the fact's. */
+  change: { id: string; fact: Fact; bed?: Date }[];
   same: string[];
   left: { id: string; why: "his" | "bin" | "older" }[];
   /** Pieces of a night now read whole in another row: to the bin, never dropped. */
@@ -112,13 +114,14 @@ export function planBand(
     }
     taken.add(row.id);
     const again = !touched(row) && saidIn(row.seal)!.print === printed(f.kind, f);
-    const why = again ? null : keeps(f, row);
+    const bed = again ? null : theirBed(f, row);
+    const why = again ? null : bed ? staysShort(f, row) : keeps(f, row);
     if (why) {
       plan.left.push({ id: row.id, why });
       continue;
     }
     if (again) plan.same.push(row.id);
-    else plan.change.push({ id: row.id, fact: f });
+    else plan.change.push({ id: row.id, fact: f, ...(bed ? { bed } : {}) });
     const filled = new Set(row.theirs);
     for (const p of pieces) {
       taken.add(p.id);
@@ -173,10 +176,27 @@ function known(steps: number | undefined, x: More | Said): number[] {
   return [steps ?? 0, x.to, heard.reduce((a, n) => a + n, 0), heard.length];
 }
 
+/**
+ * The bed the user gave a night of the band's, when it is all they changed: the row with this
+ * reading's bed in its place is what the band had said. A band that moved its own bed since
+ * cannot be told from a second correction: null, the row stays theirs.
+ */
+function theirBed(f: Fact, s: StoredEntry): Date | null {
+  if (touched(s) !== "his" || !s.startAt || !f.startAt || !f.endAt) return null;
+  return s.startAt < f.endAt && !touched({ ...s, startAt: f.startAt }) ? s.startAt : null;
+}
+
+/** A night with the user's bed: theirs still, unless this reading says more of its waking. */
+const staysShort = (f: Fact, s: StoredEntry) =>
+  olderThan(f, s) ?? (printed(f.kind, f) === saidIn(s.seal)!.print ? "his" : null);
+
 /** Why a stored row stays as it is, whatever the fact says; null: the fact may change it. */
 function keeps(f: Fact, s: StoredEntry): "his" | "bin" | "older" | null {
-  const why = touched(s);
-  if (why) return why;
+  return touched(s) ?? olderThan(f, s);
+}
+
+/** Whether the fact knows less than the row already says. */
+function olderThan(f: Fact, s: StoredEntry): "older" | null {
   const said = saidIn(s.seal)!;
   const was = known(s.values["steps"], said);
   const older =
@@ -188,14 +208,14 @@ function keeps(f: Fact, s: StoredEntry): "his" | "bin" | "older" | null {
 }
 
 /** A fact as the rows that store it (`entries`, `entry_values`), the owner's id still to add. */
-export function rowsOfFact(f: Fact, id: string = f.id) {
+export function rowsOfFact(f: Fact, id: string = f.id, bed: Date | null = f.startAt) {
   return {
     entry: {
       id,
       kind: f.kind,
       day: f.day,
       status: "done" as const,
-      startAt: f.startAt,
+      startAt: bed,
       endAt: f.endAt,
       source: DEVICE,
       confidence: DEVICE_CONFIDENCE,

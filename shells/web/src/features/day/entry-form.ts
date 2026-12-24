@@ -257,10 +257,7 @@ const typed = (n: string) => {
 };
 const clockOf = (t: Date | null, timeZone: string) => {
   if (!t) return "";
-  const m = localParts(t, timeZone).minute;
-  return (
-    String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0")
-  );
+  return F.time(localParts(t, timeZone).minute);
 };
 
 /** A logged entry as its sheet's starting values (the form's names). */
