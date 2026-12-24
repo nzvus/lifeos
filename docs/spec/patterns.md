@@ -171,7 +171,7 @@ A screen is only a composition of these pieces (PRD-18).
   while it is open, «Annulla» in the toast (Q-511 (a)). Today: `WaterRow.tsx` `useDrinkSteps`;
   kit `StepAction` `onOpen`, `prefixTap`, `opened`, a 🗑's `keepsStep`. [his 20 Nov, proposal §135]
 
-- **PAT-103** **A pasto held as a line** (Q-630 (a), W-159; §157's «Genitori» and «Figli» rows and
+- **PAT-103** **A pasto held as a line** (Q-630 (a), W-159; the two rows of kin of §157 and
   their keys are gone: his 7 and 22 Dec «li avremmo banditi»): open, a meal's «Ingredienti» lists
   first each meal it holds — the Library's own shut row (PAT-110, `ShutBox`), its name on the whole
   first line, its kcal and voto under it beside «× k», typed in place as a food's grams (PAT-13) —

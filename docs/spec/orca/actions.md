@@ -34,7 +34,7 @@
 | ACT-30 | OBJ-23 | log | inside its ingredient's box, «+» at the head of the brands' row | FD-01, PAT-103, Q-134 (a) |
 | ACT-31 | OBJ-24 | log | inside its ingredient's box, «+» at the head of the packs' row | FD-01, PAT-103, Q-134 (a) |
 | ACT-32 | OBJ-25 | change | its card in Library: lines as in a meal | PAT-62, reframe §15 |
-| ACT-33 | OBJ-25 | start from | its card: «Parti da…» («variante» gone, R-333; «+ figlio», W-159) | MOD-20, MOD-23 |
+| ACT-33 | OBJ-25 | start from | its card: «Parti da…» («variante» gone, R-333; a meal made as another's kin gone, W-159) | MOD-20, MOD-23 |
 | ACT-34 | OBJ-27 | change | its card in Library: its facts as fields | proposal §62 |
 | ACT-35 | OBJ-27 | merge | Library: «Possibili doppioni» | PAT-43 |
 | ACT-36 | OBJ-27 | drill | its card: e1RM trend, records | TR-24 |
