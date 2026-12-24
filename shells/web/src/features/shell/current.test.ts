@@ -40,7 +40,7 @@ describe("a link to a current page is the app's move (DT-62, PRD-55)", () => {
       "/oggi/blocco/1",
       "/cibo/cibo/1",
       "/cibo/elenco/doppioni",
-      "/corpo/esercizio/nuovo",
+      "/corpo/percorso/nuovo",
       "/cibo/pasto/nuovo",
       "/cibo/pasto/1/componi",
       "/aggiungi/assunzione/nuova",

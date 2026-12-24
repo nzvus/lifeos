@@ -5,8 +5,8 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **36** · screen components outside the kit: **118** · kit pieces: **133**
-- components that take input (a form, a field): **24**
+- routes: **36** · screen components outside the kit: **117** · kit pieces: **133**
+- components that take input (a form, a field): **23**
 - components where a quantity, a time or a date is typed: **13**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **10**
 - components with an inline `style`: **0**
@@ -66,10 +66,9 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 |---|---|---|---|---|
 | `features/gallery/Pieces.tsx` | 535 | BandBar, Banner, Capture, Composer, Confirm, ContextLine, EmptyState, EntryHeader, Find, InPlace, Judge, Library, MergeSheet, ObjectActions, ObjectForm, SortChips, Timer, Unknown, Why | — | 1 |
 
-### features/library (4)
+### features/library (3)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/library/ExerciseForm.tsx` | 84 | Field, FormError, Group, Key, Page, PageHeader, Section | — | 5 |
 | `features/library/FoodForm.tsx` | 209 | Field, FormError, Group, Key, Page, PageHeader, Say, Section | 3 input | 5 |
 | `features/library/PantryActions.tsx` | 56 | ObjectForm, Sheet | — | 2 |
 | `features/library/RouteForm.tsx` | 112 | Field, PageHeader | 1 form | 1 |
@@ -128,17 +127,17 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ## 4. The kit's pieces and who uses them
 | piece | used by (files) | where |
 |---|---|---|
-| `PageHeader` | 27 | app/(app)/[area]/[type]/[id]/new-forms.tsx, app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx … (27) |
+| `PageHeader` | 26 | app/(app)/[area]/[type]/[id]/new-forms.tsx, app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx … (26) |
 | `Box` | 25 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (25) |
 | `Say` | 24 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (24) |
-| `Key` | 23 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/elenco/shelves.tsx, app/(app)/oggi/andamento/quality-section.tsx … (23) |
-| `Section` | 22 | app/(app)/[area]/[type]/[id]/new-forms.tsx, app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx … (22) |
-| `Group` | 21 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/oggi/andamento/quality-section.tsx, features/account/SettingsForm.tsx … (21) |
-| `Page` | 19 | app/(app)/[area]/[type]/[id]/new-forms.tsx, app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx … (19) |
-| `Field` | 17 | app/(app)/kit/clock-sample.tsx, features/account/SettingsForm.tsx, features/account/ThemePicker.tsx … (17) |
+| `Key` | 22 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/elenco/shelves.tsx, app/(app)/oggi/andamento/quality-section.tsx … (22) |
+| `Section` | 21 | app/(app)/[area]/[type]/[id]/new-forms.tsx, app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx … (21) |
+| `Group` | 20 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/oggi/andamento/quality-section.tsx, features/account/SettingsForm.tsx … (20) |
+| `Page` | 18 | app/(app)/[area]/[type]/[id]/new-forms.tsx, app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx … (18) |
+| `Field` | 16 | app/(app)/kit/clock-sample.tsx, features/account/SettingsForm.tsx, features/account/ThemePicker.tsx … (16) |
 | `List` | 12 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (12) |
 | `PlanBox` | 12 | app/(app)/kit/measures-sample.tsx, app/(app)/kit/preps-sample.tsx, app/(app)/kit/progress-sample.tsx … (12) |
-| `FormError` | 8 | features/account/TrackerForm.tsx, features/day/EntrySheet.tsx, features/food/MealWhen.tsx … (8) |
+| `FormError` | 7 | features/account/TrackerForm.tsx, features/day/EntrySheet.tsx, features/food/MealWhen.tsx … (7) |
 | `InfoTile` | 7 | app/(app)/kit/edit-sections.tsx, features/account/SettingsRow.tsx, features/band-door/BandDoor.tsx … (7) |
 | `ShutBox` | 7 | app/(app)/kit/addtile-sample.tsx, app/(app)/kit/ingredient-sample.tsx, features/add/AddThings.tsx … (7) |
 | `ActionRow` | 6 | app/(app)/kit/action-sample.tsx, app/(app)/kit/live-sample.tsx, app/(app)/kit/note-sample.tsx … (6) |
@@ -269,13 +268,13 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 |---|---|---|---|---|
 | `/` | — | redirect | 0 | 0 |
 | `/[area]/[[...day]]` | rifinita | Oggi of an area; his «vanno bene» 20 Nov; H3 sonno · pesata · acqua still to do | 14 | 0 |
-| `/[area]/[type]/[id]` | in parte | the ingrediente's and pasto's box redone (#374, #378); other types old | 34 | 14 |
-| `/[area]/[type]/[id]/componi` | vecchia | the composer of 12 Nov | 20 | 11 |
+| `/[area]/[type]/[id]` | in parte | the ingrediente's and pasto's box redone (#374, #378); other types old | 33 | 13 |
+| `/[area]/[type]/[id]/componi` | vecchia | the composer of 12 Nov | 19 | 10 |
 | `/[area]/andamento` | vecchia | — | 2 | 0 |
 | `/[area]/andamento/[tracker]` | vecchia | Peso, Sonno, Passi | 1 | 0 |
 | `/[area]/andamento/legami` | vecchia | — | 0 | 0 |
 | `/[area]/ciclo/[id]` | — | redirect | 0 | 0 |
-| `/[area]/elenco` | rifinita | his «vanno bene» 20 Nov; tiles §237, sort #376 | 37 | 11 |
+| `/[area]/elenco` | rifinita | his «vanno bene» 20 Nov; tiles §237, sort #376 | 36 | 10 |
 | `/[area]/elenco/doppioni` | vecchia | — | 0 | 0 |
 | `/[area]/percorso/nuovo` | vecchia | a percorso created on a page of its own (RouteForm); 6 deleted routes taken off 13 Dec (rethink phase 1) | 1 | 1 |
 | `/[area]/piano` | vecchia | Piano = a day of Oggi in the future (§32) | 1 | 0 |
@@ -288,8 +287,8 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/kit` | — | the gallery (PAT-94) | 28 | 2 |
 | `/kit/oggetto` | — | the gallery | 1 | 0 |
 | `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 14 | 0 |
-| `/oggi/[type]/[id]` | in parte | as /[area]/[type]/[id] | 34 | 14 |
-| `/oggi/[type]/[id]/componi` | vecchia | the composer | 20 | 11 |
+| `/oggi/[type]/[id]` | in parte | as /[area]/[type]/[id] | 33 | 13 |
+| `/oggi/[type]/[id]/componi` | vecchia | the composer | 19 | 10 |
 | `/oggi/andamento` | vecchia | — | 1 | 0 |
 | `/oggi/andamento/come-valutiamo` | rifinita | his «vanno bene» 20 Nov | 2 | 0 |
 | `/oggi/andamento/obiettivi` | vecchia | — | 0 | 0 |

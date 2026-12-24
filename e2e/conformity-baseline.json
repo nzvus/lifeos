@@ -855,10 +855,6 @@
     "text: span.k-num «#,# kg» in «Andamento»",
     "text: span.k-num «#,# kg» in «Sessioni» ×6"
   ],
-  "320 full /corpo/esercizio/nuovo": [
-    "text: span.k-help «Con i manubri il carico si scriv»",
-    "text: span.k-help «Decide serie, ripetizioni e recu»"
-  ],
   "320 full /corpo/percorso/:id": [
     "text: span.k-body.v «—»",
     "text: span.k-label «Link alla mappa»"
@@ -2288,10 +2284,6 @@
     "text: span.k-num «# ripetizioni» in «Andamento»",
     "text: span.k-num «#,# kg» in «Andamento»",
     "text: span.k-num «#,# kg» in «Sessioni» ×6"
-  ],
-  "360 full /corpo/esercizio/nuovo": [
-    "text: span.k-help «Con i manubri il carico si scriv»",
-    "text: span.k-help «Decide serie, ripetizioni e recu»"
   ],
   "360 full /corpo/percorso/:id": [
     "text: span.k-body.v «—»",

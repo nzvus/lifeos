@@ -120,7 +120,8 @@ export type VerbServer = {
     now: (key: string) => Promise<Picked>;
     revert: (token: string) => Promise<boolean>;
   };
-  /** A food or a meal made in place in the Library (his §226–§228, K2): its name, or why not. */
+  /** A food, a meal or an exercise made in place in the Library (his §226–§228, K2; W-42): its
+   *  name, or why not. */
   make?: {
     cibo: (
       name: string,
@@ -133,6 +134,7 @@ export type VerbServer = {
       name: string,
       firstKey: string,
     ) => Promise<{ made: string } | { refused: string }>;
+    esercizio: (name: string) => Promise<{ made: string } | { refused: string }>;
   };
   brand?: {
     add: (foodId: string, name: string, fromId: string | null) => Promise<string | null>;

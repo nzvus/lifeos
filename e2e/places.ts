@@ -74,7 +74,6 @@ export const PAGES: Record<string, string> = {
   "/corpo/elenco?vista=percorsi": "/corpo/elenco?vista=percorsi",
   "/corpo/esercizio/:id":
     "/corpo/esercizio/" + idOf("exercisePanca piana con bilanciere"),
-  "/corpo/esercizio/nuovo": "/corpo/esercizio/nuovo",
   "/corpo/scheda/:id": "/corpo/scheda/" + whole,
   "/corpo/scheda/:id/componi": `/corpo/scheda/${whole}/componi`,
   "/corpo/scheda/nuovo": "/corpo/scheda/nuovo",

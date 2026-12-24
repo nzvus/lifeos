@@ -137,13 +137,10 @@ const objects = [
   ),
   act(
     "exercise-actions.ts",
-    "saveExercise",
-    "a new esercizio (/corpo/esercizio/nuovo)",
-    (c, i) =>
-      from("/corpo/esercizio/nuovo", [
-        NEW,
-        formData({ name: "Misura " + i, equipment: "barbell", sides: "both" }),
-      ]),
+    "newExercise",
+    "an esercizio of only its name (/corpo/elenco)",
+    (c, i) => from("/corpo/elenco", ["Misura " + i]),
+    { ok: made },
   ),
   act(
     "routine-actions.ts",

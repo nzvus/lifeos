@@ -24,6 +24,7 @@ import { useObjectVerbs, type VerbServer } from "@/features/objects/use-object-v
 import { common } from "@/i18n/common";
 import { add } from "@/i18n/add";
 import { food } from "@/i18n/food";
+import { training } from "@/i18n/training";
 import { FoodPlanBox } from "./boxes";
 import { ExercisePlanBox } from "./exercise-box";
 import { LibraryMealBox, mealPrice } from "./MealIngredients";
@@ -47,18 +48,20 @@ import {
 
 const w = food.meal;
 const W = common.list;
-/** «+» of a list not made in place yet: its word and its page. */
-const NEW_HREF: Record<Tab, string> = {
-  foods: "/cibo/cibo/nuovo",
-  intakes: "/aggiungi/assunzione",
-  meals: "/cibo/pasto/nuovo",
-  exercises: "/corpo/esercizio/nuovo",
-};
+/** «+» of the list not made in place yet (W-42): its page, for the dose its box cannot take. */
+const INTAKE_HREF = "/aggiungi/assunzione";
+/** What «+» makes in place, by list; the intakes' opens their page. */
+const MAKES = {
+  foods: "cibo",
+  meals: "pasto",
+  exercises: "esercizio",
+  intakes: null,
+} as const satisfies Record<Tab, string | null>;
 const NEW_WORD: Record<Tab, string> = {
   foods: food.make.cibo,
   intakes: food.make.assunzione,
   meals: food.make.pasto,
-  exercises: "Nuovo esercizio",
+  exercises: training.exercise.make.add,
 };
 /** Each list's word, its catalog type (whose sort keys it reads) and where one is made. */
 const TABS = {
@@ -169,13 +172,14 @@ function List({
       ? { onRename: (name: string) => verbs.rename!(r.obj!.type, r.obj!.id, name) }
       : {}),
   });
-  // «+» at the head of the foods or the meals (VIS-110, his §233): made, its own box opens
+  // «+» at the head of a list (VIS-110, his §233): made, its own box opens
   const made = (name: string) => {
     setOpenName(name);
     setQuery(name);
   };
   // the type's declared keys (MOD-66); the pick held here: each row's number says the key on
   const keys = catalogType(TABS[tab].type)!.list.sort;
+  const makes = MAKES[tab];
   const [pick, setPick] = useState<CollectionPick>(() => firstPick(keys));
   const sort = pick.sort as SortKey;
   // each food's brands, for a meal line's brand held (his §311, Q-51 (a))
@@ -383,11 +387,7 @@ function List({
       // An exercise opens in place (PAT-30 level 1, Deliver ③): facts, e1RM trend.
       <ExercisePlanBox
         key={r.key}
-        {...(r.obj && verbs.rename
-          ? {
-              onRename: (name: string) => verbs.rename!(r.obj!.type, r.obj!.id, name),
-            }
-          : {})}
+        {...opened(r)}
         {...(r.obj && verbs.editValue
           ? {
               onEdit: (key: string, v: string | number | boolean | null) =>
@@ -480,11 +480,11 @@ function List({
         query={query}
         onQuery={setQuery}
         head={({ query, onQuery: setQuery }) =>
-          server.make && (tab === "foods" || tab === "meals") ? (
+          server.make && makes ? (
             // the list's actions at its head, with its search (VIS-110, his §233)
             <MakeInPlace
               key={"make-" + tab}
-              kind={tab === "foods" ? "cibo" : "pasto"}
+              kind={makes}
               make={server.make}
               {...(server.brand ? { lookup: server.brand.lookup } : {})}
               query={query}
@@ -494,11 +494,11 @@ function List({
               onMade={made}
             />
           ) : (
-            // not made in place yet (an exercise): the same head, «+» opens where one is made
+            // not made in place yet (an intake): the same head, «+» opens where one is made
             <ListHead
               query={query}
               onQuery={setQuery}
-              addHref={NEW_HREF[tab]}
+              addHref={INTAKE_HREF}
               words={{ search: W.search, add: NEW_WORD[tab], name: NEW_WORD[tab] }}
             />
           )

@@ -177,6 +177,13 @@ export const training = {
     },
   },
   exercise: {
+    /** One made in place in the Library (W-42): the old form's own words. */
+    make: {
+      add: "Nuovo esercizio",
+      noName: "Dai un nome all’esercizio.",
+      long: "Al massimo 80 caratteri.",
+      taken: "Hai già un esercizio con questo nome.",
+    },
     sessions: (n: number) => F.plural(n, "sessione", "sessioni"),
     best: "Forza stimata",
     maxLoad: "Carico massimo",
