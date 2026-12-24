@@ -15,11 +15,16 @@ import { PGlite } from "@electric-sql/pglite";
 import { OpfsAhpFS } from "@electric-sql/pglite/opfs-ahp";
 import { drizzle } from "drizzle-orm/pglite";
 import type { Db } from "@lifeos/core/db/db";
+import { keepFor } from "@lifeos/core/db/kept";
 import * as schema from "@lifeos/core/db/schema";
 import { readHeld } from "@lifeos/core/sync/outbox";
+import type { ActAsk, Acted } from "./acts";
 import { Asks, type Answered, type Ask } from "./asks";
+import type { DayAnswered, DayAsk } from "./day";
 import { Device, overHttp, type DeviceState } from "./device";
+import { sized } from "./files";
 import { holdStore } from "./hold";
+import { Memory } from "./memory";
 import { migrateDevice } from "./migrate";
 
 /** The store's folder on the origin's private files. */
@@ -44,10 +49,18 @@ export type FromWorker =
   /** A newer page's worker took the store: this one closed it, its page takes the server's way. */
   | { off: "taken" }
   /** The answer to the page's ask number `answer` (`asks.ts`, slice 8). */
-  | { answer: number; value: Answered };
+  | { answer: number; value: Answered }
+  /** The answer to the page's ask for a whole day (`day.ts`). */
+  | { dayAnswer: number; value: DayAnswered }
+  /** The answer to the page's ask for one of Oggi's writes (`acts.ts`). */
+  | { actAnswer: number; value: Acted };
 
-/** What the page tells the worker: shown again, or an ask with its number. */
-export type ToWorker = "show" | { ask: number; req: Ask };
+/** What the page tells the worker: shown again, or an ask with its number (a day's: `day.ts`). */
+export type ToWorker =
+  | "show"
+  | { ask: number; req: Ask }
+  | { ask: number; day: DayAsk }
+  | { ask: number; act: ActAsk };
 
 const tell = (m: FromWorker) => postMessage(m);
 
@@ -104,7 +117,7 @@ async function start() {
     engineFile("pglite.data").then((r) => r.blob()),
   ]);
   const client = new PGlite({
-    fs: new OpfsAhpFS(STORE, { initialPoolSize: 2500, maintainedPoolSize: 200 }),
+    fs: new (sized(OpfsAhpFS))(STORE, { initialPoolSize: 2500, maintainedPoolSize: 200 }),
     pgliteWasmModule,
     initdbWasmModule,
     fsBundle,
@@ -120,7 +133,9 @@ async function start() {
       kept: engine.every((f) => f.wireBytes === 0),
     },
   });
+  const memory = new Memory(client);
   const db = drizzle(client, { schema }) as unknown as Db;
+  keepFor(db, memory.tools());
   await migrateDevice(db);
   // `asks` is made just below; a load or a sync that brings rows drops the week it keeps
   let forget = () => {};
@@ -129,6 +144,8 @@ async function start() {
     took: () => forget(),
   });
   await device.open();
+  // every table is there now (the migrations', the device's own): from here on asks are remembered
+  await memory.look();
   // the phone's tables for `scripts/phone-tables.ts` (change `2026-12-19-read-door` slice 0,
   // Q-600 (a)), reached over CDP: two sends first (a sent batch's answer has the mark from before
   // it, `core/sync/batch.ts` `sync`), then what it holds as JSON; null before the first load
@@ -147,6 +164,17 @@ async function start() {
   addEventListener("online", () => void device.kick());
   hear = (m) => {
     if (m === "show") void device.kick();
+    else if ("day" in m)
+      void asks.answerDay(m.day).then(
+        (value) => tell({ dayAnswer: m.ask, value }),
+        () => tell({ dayAnswer: m.ask, value: { failed: true } }),
+      );
+    else if ("act" in m)
+      void asks.answerAct(m.act).then(
+        (value) => tell({ actAnswer: m.ask, value }),
+        // thrown: nothing was written
+        () => tell({ actAnswer: m.ask, value: { failed: true } }),
+      );
     else
       void asks.answer(m.req).then(
         (value) => tell({ answer: m.ask, value }),
@@ -159,7 +187,12 @@ async function start() {
     letGo = null;
     delete hook.lifeosHeld;
     // from now every ask is `off` (the page then takes the server's way); those taken run to the end
-    hear = (m) => void (m !== "show" && tell({ answer: m.ask, value: { off: true } }));
+    hear = (m) => {
+      if (m === "show") return;
+      const value = { off: true } as const;
+      if ("act" in m) tell({ actAnswer: m.ask, value });
+      else tell("day" in m ? { dayAnswer: m.ask, value } : { answer: m.ask, value });
+    };
     await asks.settled();
     await device.close();
     await client.close();

@@ -416,6 +416,41 @@ describe("the send loop (DT-66)", () => {
     expect(p.retries).toEqual([]);
   });
 
+  it("refused, then the app opened again: every write still there; the clash mended, each is stored once (Q-594 (a), W-237)", async () => {
+    const o = await person();
+    const p = await phone(o);
+    await p.device.kick();
+    const theirs = await food(server, o, "Pane");
+    const mine = [await food(p.db, o, "Pane"), await water(p.db, o)];
+    await p.device.kick();
+    expect(p.device.state).toMatchObject({ at: "stopped", outbox: 2 });
+    const held = await drawn(p.db, o);
+    // opened anew over the same store: nothing was put back, and it is refused and kept again
+    const { net, transport } = network(o);
+    const later = () => () => {};
+    const again = new Device(p.db, transport, { later });
+    await again.open();
+    await again.kick();
+    expect([net.sends, again.state]).toMatchObject([1, { at: "stopped", outbox: 2 }]);
+    expect(await drawn(p.db, o)).toEqual(held);
+    // the other «Pane» goes to the bin on the server: the next opening sends all of it
+    const bread = theirs.find((c) => c.table === "catalog_items")!.after[0]!;
+    const gone = await act(server, o, "delete", "food", String(bread["id"]), {} as never);
+    expect(gone).toMatchObject({ ok: true });
+    const last = new Device(p.db, transport, { later });
+    await last.open();
+    await last.kick();
+    expect(last.state).toMatchObject({ at: "synced", outbox: 0 });
+    const ids = (
+      await server
+        .select({ id: s.entries.id })
+        .from(s.entries)
+        .where(ownedBy(s.entries, o))
+    ).map((e) => e.id);
+    expect(ids).toEqual([mine[1]!.find((c) => c.table === "entries")!.after[0]!["id"]]);
+    expect(await drawn(p.db, o)).toEqual(await drawn(server, o));
+  });
+
   it("a restore on the server answers «reset»: the phone loads everything again, its unsent change dropped (Q-590 (a))", async () => {
     const o = await person();
     await water(server, o);

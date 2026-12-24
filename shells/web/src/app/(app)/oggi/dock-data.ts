@@ -1,19 +1,18 @@
 /**
  * What the day's dock holds (PAT-99; change 2026-11-29-movimento): his pins first, then the
  * «assunzioni» taken most in 28 days, the steps, the water. What is done for the day leaves
- * the row in the page (`dockLeft`). Server only.
+ * the row in the loader (`dockLeft`). Read by the server's page and the device (`day-load.ts`);
+ * the add's actions are the page's.
  */
-import { DOCK_STEPS, dockRow, type Dock } from "@lifeos/core/account/dock";
+import { DOCK_STEPS, dockRow } from "@lifeos/core/account/dock";
 import type { UserKindRow } from "@lifeos/core/kinds";
 import type { Db } from "@lifeos/core/db/db";
 import { addDays, type IsoDate } from "@lifeos/core/engines/time";
 import { readIntakeDays } from "@lifeos/core/food/catalog";
 import type { FoodChoice } from "@lifeos/core/food/choices";
 import type { Owner } from "@lifeos/core/identity/owner";
-import { isLine } from "@lifeos/core/things";
 import { doseWords } from "@/features/day/intake-words";
-import { ADD_PICK } from "../aggiungi/add-acts";
-import { readAddThings } from "./add-things";
+import { readAddThings, type Known } from "./add-things";
 import type { MealRefs } from "./elenco/meal-box";
 
 export async function readDayDock(
@@ -28,8 +27,9 @@ export async function readDayDock(
     choices: FoodChoice[];
     /** What the day judges its lines with: the add's rows judged the same (Q-291 (a)). */
     judge?: MealRefs;
-    /** His dock as the page's clock row read it (`readClock`): no read of its own (5e). */
-    dock: Dock;
+    /** The clock row the page read (`readClock`): his dock, his rules; no read of its own (5e). */
+    known: Known;
+    now: Date;
     /** His kinds as the page's week read them (`readWaterWeek`): not read again (5e). */
     kinds?: readonly UserKindRow[] | undefined;
   },
@@ -43,7 +43,7 @@ export async function readDayDock(
   const taken = intakeDays && new Map<string, number>();
   for (const d of intakeDays ?? [])
     taken!.set(d.itemId, (taken!.get(d.itemId) ?? 0) + d.n);
-  const dock = past && (food || area === "corpo") ? at.dock : null;
+  const dock = past && (food || area === "corpo") ? at.known.dock : null;
   const pins = dock?.pins ?? [];
   const intakes =
     taken && (taken.size > 0 || pins.length > 0)
@@ -70,11 +70,12 @@ export async function readDayDock(
   ).filter((id) => id !== DOCK_STEPS || area !== "cibo");
   // the add, the dock open (PAT-99, Q-265 (a)): its things come with the page
   const adds = {
-    ...(await readAddThings(db, owner, date, choices, dock?.pins ?? [], judge, at.kinds)),
+    ...(await readAddThings(db, owner, date, choices, dock?.pins ?? [], judge, {
+      kinds: at.kinds,
+      known: at.known,
+      now: at.now,
+    })),
     day: date,
-    acts: ADD_PICK,
   };
-  // the foods an entry's open box adds from (his §261): the add's own rows (PAT-109, S5)
-  const foods = adds.things.filter(isLine);
-  return { dock, intakeDays, intakes, whole, adds, cibi: foods };
+  return { dock, intakeDays, intakes, whole, adds };
 }

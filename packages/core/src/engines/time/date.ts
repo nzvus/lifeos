@@ -21,18 +21,43 @@ export function formatDate(t: Date): IsoDate {
   return t.toISOString().slice(0, 10);
 }
 
+/** The dates made last, by their midnight. */
+const dates = new Map<number, IsoDate>();
 export function addDays(d: IsoDate, n: number): IsoDate {
+  if (Number.isInteger(n)) {
+    // a day of UTC is always so long
+    const ms = midnight(d) + n * 864e5;
+    let to = dates.get(ms);
+    if (to === undefined) {
+      to = formatDate(new Date(ms));
+      if (dates.size >= 2_000) dates.clear();
+      dates.set(ms, to);
+    }
+    return to;
+  }
   const t = parseDate(d);
   t.setUTCDate(t.getUTCDate() + n);
   return formatDate(t);
 }
 
+/** The dates read last, each with its midnight: one drawn day asks the same few thousands of times. */
+const midnights = new Map<IsoDate, number>();
+function midnight(d: IsoDate): number {
+  let ms = midnights.get(d);
+  if (ms === undefined) {
+    ms = parseDate(d).getTime();
+    if (midnights.size >= 2_000) midnights.clear();
+    midnights.set(d, ms);
+  }
+  return ms;
+}
+
 /** Whole days from `a` to `b` (positive when `b` is later). */
 export function daysBetween(a: IsoDate, b: IsoDate): number {
-  return Math.round((parseDate(b).getTime() - parseDate(a).getTime()) / 864e5);
+  return Math.round((midnight(b) - midnight(a)) / 864e5);
 }
 
 /** ISO weekday: Monday 1 … Sunday 7. */
 export function isoWeekday(d: IsoDate): number {
-  return ((parseDate(d).getUTCDay() + 6) % 7) + 1;
+  return ((new Date(midnight(d)).getUTCDay() + 6) % 7) + 1;
 }

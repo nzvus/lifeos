@@ -28,6 +28,8 @@ const fake = vi.hoisted(() => {
       useRef: (v: unknown) => slot(() => ({ current: v })).v,
       useCallback: (f: unknown) => f,
       useMemo: (f: () => unknown) => f(),
+      // no provider is drawn: a context's own first value
+      useContext: (c: { _currentValue: unknown }) => c._currentValue,
       useEffect: () => {},
       useLayoutEffect: () => {},
     },
