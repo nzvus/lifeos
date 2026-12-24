@@ -138,6 +138,9 @@ export type VerbServer = {
       firstKey: string | null,
     ) => Promise<{ made: string } | { refused: string }>;
     esercizio: (name: string) => Promise<{ made: string } | { refused: string }>;
+    /** Its name and its dose, as typed («Magnesio 3 g»). */
+    assunzione: (typed: string) => Promise<{ made: string } | { refused: string }>;
+    percorso: (name: string) => Promise<{ made: string } | { refused: string }>;
   };
   brand?: {
     add: (foodId: string, name: string, fromId: string | null) => Promise<string | null>;

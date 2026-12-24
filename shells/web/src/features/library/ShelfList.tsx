@@ -17,13 +17,21 @@ export function ShelfList({
   sorts,
   rows,
   add,
+  query,
+  onQuery,
 }: {
   label: string;
   /** The type's declared sort keys (its registry entry). */
   sorts: readonly SortKey[];
   rows: readonly (SortRow & { key: string; node: ReactNode })[];
-  /** «+»: its word and where one is made. */
-  add: { label: string; href: string };
+  /** «+»: its word and where one is made, or what makes it here with the name typed (W-42). */
+  add: { label: string } & (
+    | { href: string }
+    | { name: string; make: (name: string) => Promise<string | null> }
+  );
+  /** The search, held by the caller (the one just made is found by its name). */
+  query?: string;
+  onQuery?: (q: string) => void;
 }) {
   const W = common.list;
   return (
@@ -34,11 +42,12 @@ export function ShelfList({
         chips={disusedFilter(rows, W.disused)}
         sorts={sorts.map((k) => ({ key: k, label: SORTS[k] }))}
         preset={{ sort: sorts[0]! }}
-        addHref={add.href}
+        {...("href" in add ? { addHref: add.href } : { onMake: add.make })}
+        {...(query !== undefined && onQuery ? { query, onQuery } : {})}
         words={{
           search: W.search,
           add: add.label,
-          name: add.label,
+          name: "name" in add ? add.name : add.label,
           rows: label,
           none: W.none,
           empty: W.empty,

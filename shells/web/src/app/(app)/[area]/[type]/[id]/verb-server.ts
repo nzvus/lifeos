@@ -20,6 +20,7 @@ import {
   binBrand,
   binPack,
   newFood,
+  newIntake,
   newFoodFromCode,
   estimateSet,
   setPack,
@@ -38,6 +39,7 @@ import {
 import { mealPreps } from "./meal-preps";
 import { logNow, revertChange } from "@/app/(app)/oggi/[[...day]]/actions";
 import { newExercise } from "./exercise-actions";
+import { newRoute } from "./route-actions";
 import { exerciseView } from "./exercise-view";
 import { foodView } from "./food-view";
 import { routineView } from "./routine-view";
@@ -69,6 +71,8 @@ export const VERB_SERVER = {
     foodFromCode: newFoodFromCode,
     pasto: newMeal,
     esercizio: newExercise,
+    assunzione: newIntake,
+    percorso: newRoute,
   },
   brand: {
     add: addBrand,

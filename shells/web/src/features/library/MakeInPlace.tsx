@@ -7,7 +7,7 @@
  * Food Facts hit «Crea da qui» makes the food from its label. A meal: its name, then its first
  * food in the search window under the row, made with 100 g — never an empty
  * meal, which no list shows —, or «Stima», a pasto with no ingredienti, its box typed (W-56). An
- * exercise: its name alone (W-42). Undo: its box's «Elimina».
+ * exercise: its name alone; an intake: its name and dose (W-42). Undo: its box's «Elimina».
  */
 import { useState } from "react";
 import { Glyph, ListHead, Group, Key, Say } from "@lifeos/kit";
@@ -32,7 +32,7 @@ export function MakeInPlace({
   readFoods: readFoods,
   onMade,
 }: {
-  kind: "cibo" | "pasto" | "esercizio";
+  kind: "cibo" | "pasto" | "esercizio" | "assunzione";
   make: NonNullable<VerbServer["make"]>;
   lookup?: NonNullable<VerbServer["brand"]>["lookup"];
   /** The list's search, held by the list (it filters the rows). */
@@ -92,20 +92,23 @@ export function MakeInPlace({
         }
       />
     );
-  if (kind === "esercizio")
+  if (kind !== "cibo") {
+    const [add, name] =
+      kind === "esercizio" ? [EXERCISE.add, EXERCISE.add] : [W.assunzione, W.intakeName];
     return (
       <ListHead
         query={query}
         onQuery={onQuery}
-        words={{ search, add: EXERCISE.add, name: EXERCISE.add }}
+        words={{ search, add, name }}
         onMake={async (name) => {
-          const r = await make.esercizio(name);
+          const r = await make[kind](name);
           if (!("made" in r)) return r.refused;
           onMade(r.made);
           return null;
         }}
       />
     );
+  }
   return (
     <ListHead
       query={query}

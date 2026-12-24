@@ -35,6 +35,9 @@ export const food = {
       "»: se è una sua marca, aggiungila nel suo box. Se è un’altra cosa, premi di nuovo Invio.",
     taken: "Hai già un ingrediente con questo nome.",
     noName: "Open Food Facts non dà un nome: scrivilo tu.",
+    /** An assunzione is made with its dose: «+» asks both in one line (W-42). */
+    intakeName: "Nome e dose, per esempio Magnesio 3 g",
+    noDose: "Scrivi anche quanto pesa una dose, in g o ml: per esempio «Magnesio 3 g».",
     foodGone: "Questo ingrediente non c’è più: scegline un altro.",
   },
   /** «Nell'Elenco» on a food voce (W-56, Q-263 (a)): its key, and its toast by what it did. */
@@ -91,6 +94,9 @@ export const food = {
       /** «Di solito» (PAT-107): his usual quantity; the tile's small label says its source. */
       usual: "Di solito",
       mine: "Di solito · tuo",
+      /** An assunzione's dose (FD-64): what it is called, what one carries. */
+      doseName: "Nome della dose",
+      inDose: { caffeine: "Caffeina in una dose", creatine: "Creatina in una dose" },
       roles: {
         breakfast: "Colazione",
         lunch: "Pranzo",

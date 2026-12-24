@@ -17,13 +17,18 @@ import { time } from "../entries/inputs";
 import { liveItem, liveTwin } from "../catalog/live";
 import { call, defineVerb } from "../verbs/door";
 import { SNAPSHOT_FIELDS } from "./choices";
+import { COMPOUND_FIELDS } from "./compounds";
 import { KIND_FIELDS } from "./kinds";
 import { MICRO_FIELDS } from "./micros";
 import { isPackName } from "./pack-name";
 import { OWN_FACTOR_FIELDS } from "./states";
 
 /** The fields a food or a brand carries as estimates per 100: kinds and micros (his §224). */
-const ESTIMATE_FIELDS = new Set<string>([...KIND_FIELDS, ...MICRO_FIELDS]);
+const ESTIMATE_FIELDS = new Set<string>([
+  ...KIND_FIELDS,
+  ...MICRO_FIELDS,
+  ...COMPOUND_FIELDS,
+]);
 import { ESTIMATE_CONFIDENCE } from "./meal";
 import {
   mealCatalogs,
@@ -264,7 +269,7 @@ export type EstimateBefore = {
 };
 
 /**
- * One kind or micro per 100 of a live food or brand, typed in place (his §224): stored as yours
+ * One kind, micro or compound per 100 of a live food or brand, typed in place (his §224): stored as yours
  * (source «typed», confidence 1); null removes it. On a brand it stays on that brand. On a stima,
  * any of its totals (W-56), as the estimate it is (0.6, MOD-12). Answers
  * what was there before, or "gone" / "field" when the item or the field is not one of these.

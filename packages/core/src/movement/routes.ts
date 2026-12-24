@@ -19,6 +19,7 @@ import { time } from "../entries/inputs";
 import { isoDay } from "../kinds/recurrence";
 import { call, defineVerb } from "../verbs/door";
 import type { Change } from "../verbs/writer";
+import { isMapsUrl } from "./maps";
 
 export const MODES = ["walk", "run", "bike", "bus", "train", "car", "mixed"] as const;
 export type Mode = (typeof MODES)[number];
@@ -72,13 +73,7 @@ export function checkRoute(
   const walk = num(i.walkingM);
   if (Number.isNaN(walk) || (walk !== null && walk > 100000)) errors.push("walkingM");
   const url = i.mapsUrl.trim();
-  if (
-    url &&
-    !/^https:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps)/.test(
-      url,
-    )
-  )
-    errors.push("mapsUrl");
+  if (url && !isMapsUrl(url)) errors.push("mapsUrl");
   if (errors.length) return { ok: false, errors };
   return {
     ok: true,

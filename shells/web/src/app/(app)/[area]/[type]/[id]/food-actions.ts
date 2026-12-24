@@ -24,6 +24,7 @@ import {
   readFoodByBarcode,
   readFoodName,
   setEstimate,
+  setIntake,
   setPackPrice,
   setPackSize,
   type EstimateBefore,
@@ -33,6 +34,7 @@ import {
 import { removeBrand, removePack, type Removed } from "@lifeos/core/food/remove";
 import { revertToken, withUndo } from "@/app/_server/undo";
 import { isValidGtin } from "@lifeos/core/food/barcode";
+import { typedIntake } from "@lifeos/core/food/intake";
 import { isPackName } from "@lifeos/core/food/pack-name";
 import { fetchOff } from "@/app/_server/openfoodfacts";
 import { dryRun } from "@lifeos/core/db/dry-run";
@@ -563,6 +565,28 @@ export async function newFood(name: string, twinOk: boolean): Promise<MadeInPlac
   if (near) return { refused: foodWords.make.twin(near), twin: true };
   const made = await createFood(db, owner, checked.name, "g", {});
   if (made === "taken") return { refused: foodWords.make.taken };
+  revalidatePath("/", "layout");
+  return { made: checked.name };
+}
+
+/**
+ * «+ Nuova assunzione» (W-42, PAT-60, FD-64): its name and what one dose weighs, in one line; the
+ * dose's name, its caffeina, creatina and kcal are then typed in its box (PAT-13).
+ */
+export async function newIntake(typed: string): Promise<MadeInPlace> {
+  const t = typedIntake(typed);
+  if (!t) return { refused: foodWords.make.noDose };
+  const checked = checkFood(t.name, {});
+  if (!checked.ok)
+    return {
+      refused: RECIPE_WORDS[checked.name ?? "empty"].replace("pasto", "cibo"),
+    };
+  const db = await getDb();
+  const owner = await requireOwner();
+  // no kcal, as the old form's empty field: energy-free until typed (FD-64)
+  const made = await createFood(db, owner, checked.name, t.unit, { kcal: "0" });
+  if (made === "taken") return { refused: foodWords.make.taken };
+  await setIntake(db, owner, made.id, { intake: true, dose: t.dose, doseName: null });
   revalidatePath("/", "layout");
   return { made: checked.name };
 }

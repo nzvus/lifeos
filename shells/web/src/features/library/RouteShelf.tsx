@@ -2,19 +2,21 @@
 /**
  * «Percorsi» in the Library (PAT-43): the list's one head, then each route as its box
  * (`RoutePlanBox`), its verbs and its edits in place answered by the toast with «Annulla»
- * (PAT-13, PAT-21). «+» still opens the old page: adding is redone whole in step 5 (his W-26).
+ * (PAT-13, PAT-21). «+» asks the name in the head and opens the new one's box (W-42, VIS-110).
  */
+import { useState } from "react";
 import { useObjectVerbs, type VerbServer } from "@/features/objects/use-object-verbs";
 import { markedBy, thingMark } from "@lifeos/core/catalog/disused";
 import { catalogType } from "@lifeos/core/kinds/catalog";
 import { common } from "@/i18n/common";
+import { objects } from "@/i18n/objects";
 import { pageVerbs } from "@/features/objects/present";
 import { ShutBox } from "@lifeos/kit";
 import { RoutePlanBox, routeEntry, type RouteRow } from "./route-box";
 import { ShelfList } from "./ShelfList";
 
 const TYPE = catalogType("route")!;
-const NEW = "/corpo/percorso/nuovo";
+const W = objects.route.make;
 
 export function RouteShelf({
   routes,
@@ -31,13 +33,28 @@ export function RouteShelf({
   server: VerbServer;
 }) {
   const verbs = useObjectVerbs(server);
+  const [query, setQuery] = useState("");
+  const [made, setMade] = useState<string | null>(null);
+  const make = server.make?.percorso;
   const marked = markedBy(new Set(away), new Set(favs));
   return (
     <>
       <ShelfList
         label="I tuoi percorsi"
         sorts={TYPE.list.sort}
-        add={{ label: "Nuovo percorso", href: NEW }}
+        query={query}
+        onQuery={setQuery}
+        add={{
+          label: W.add,
+          name: W.name,
+          make: async (name) => {
+            const r = await make!(name);
+            if (!("made" in r)) return r.refused;
+            setMade(r.made);
+            setQuery(r.made);
+            return null;
+          },
+        }}
         rows={routes.map((r) => ({
           key: r.id,
           name: r.name,
@@ -46,13 +63,14 @@ export function RouteShelf({
           node: (
             <RoutePlanBox
               r={r}
+              {...(r.name === made ? { startOpen: true } : {})}
               mark={thingMark(marked(r.id), common.list.mark)}
               actions={verbs.actions(
                 {
                   type: TYPE.key,
                   id: r.id,
                   title: r.name,
-                  newHref: NEW,
+                  newHref: "",
                   typeName: TYPE.name,
                   // each its closed box (Q-381 (a), PAT-109)
                   others: routes.flatMap((o) =>

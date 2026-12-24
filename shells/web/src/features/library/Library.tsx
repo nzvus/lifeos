@@ -52,15 +52,13 @@ import {
 
 const w = food.meal;
 const W = common.list;
-/** «+» of the list not made in place yet (W-42): its page, for the dose its box cannot take. */
-const INTAKE_HREF = "/aggiungi/assunzione";
-/** What «+» makes in place, by list; the intakes' opens their page. */
+/** What «+» makes in place, by list. */
 const MAKES = {
   foods: "cibo",
   meals: "pasto",
   exercises: "esercizio",
-  intakes: null,
-} as const satisfies Record<Tab, string | null>;
+  intakes: "assunzione",
+} as const satisfies Record<Tab, string>;
 const NEW_WORD: Record<Tab, string> = {
   foods: food.make.cibo,
   intakes: food.make.assunzione,
@@ -511,6 +509,12 @@ function List({
                 verbs.editValue!("food", id, "start", s),
             }
           : {})}
+        {...(verbs.editValue
+          ? {
+              onDoseName: (id: string, n: string) =>
+                verbs.editValue!("food", id, "doseName", n.slice(0, 30)),
+            }
+          : {})}
         {...(verbs.editEstimate ? { onEstimate: verbs.editEstimate } : {})}
         {...(verbs.bin ? { onBin: (w, id, name) => void verbs.bin!(w, id, name) } : {})}
       />
@@ -530,7 +534,7 @@ function List({
         query={query}
         onQuery={setQuery}
         head={({ query, onQuery: setQuery }) =>
-          server.make && makes ? (
+          server.make ? (
             // the list's actions at its head, with its search (VIS-110, his §233)
             <MakeInPlace
               key={"make-" + tab}
@@ -544,11 +548,9 @@ function List({
               onMade={made}
             />
           ) : (
-            // not made in place yet (an intake): the same head, «+» opens where one is made
             <ListHead
               query={query}
               onQuery={setQuery}
-              addHref={INTAKE_HREF}
               words={{ search: W.search, add: NEW_WORD[tab], name: NEW_WORD[tab] }}
             />
           )

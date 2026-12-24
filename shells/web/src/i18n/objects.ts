@@ -22,7 +22,18 @@ const LABEL = {
 
 export const objects = {
   /** A route's box: its map, a link in its actions row. */
-  route: { maps: "Mappa" },
+  route: {
+    maps: "Mappa",
+    /** «+» on the percorsi (W-42): its name, then its values on its box's tiles. */
+    make: {
+      add: "Nuovo percorso",
+      name: "Nome, per esempio Casa → palestra",
+      noName: "Un nome di 2–60 caratteri, per esempio Casa → palestra.",
+      taken: "Hai già un percorso con questo nome.",
+    },
+    noMap: "Un link di Google Maps (maps.app.goo.gl o google.com/maps).",
+    hasMap: "Google Maps",
+  },
   values: "Valori",
   name: "Nome",
   yes: "sì",

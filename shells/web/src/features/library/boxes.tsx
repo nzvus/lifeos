@@ -6,6 +6,7 @@
  */
 import type { Doubt } from "@lifeos/core/food/plausible";
 import { mealNutrients } from "@/features/food/composer";
+import { per100Of, perDose } from "@lifeos/core/food/intake";
 import { packOwnValue } from "@lifeos/core/food/pack-label";
 import { OFF_EXTRAS, type OffExtra } from "@lifeos/core/food/off";
 import {
@@ -213,6 +214,52 @@ function usualFacts(
   ];
 }
 
+/** «Caffeina», «Creatina» of an assunzione's dose: each with its unit (FD-65). */
+const CARRIED = [
+  ["caffeine", "mg"],
+  ["creatine", "g"],
+] as const;
+
+/**
+ * An assunzione's dose (FD-64, W-42), after «Di solito», which is what one weighs: what it is
+ * called, and what it carries, typed for one dose and kept per 100.
+ */
+export function doseFacts(
+  intake: NonNullable<FoodView["food"]["intake"]>,
+  dose: number,
+  edible: number | undefined,
+  save: {
+    name?: (name: string) => Promise<string | null>;
+    carried?: (field: string, per100: number) => Promise<string | null>;
+  },
+): Fact[] {
+  return [
+    {
+      key: "doseName",
+      label: W.facts.doseName,
+      shown: intake.doseName ?? "—",
+      ...(save.name ? { text: { value: intake.doseName ?? "", save: save.name } } : {}),
+    },
+    ...CARRIED.map(([key, unit]): Fact => {
+      const per100 = intake.per100[key];
+      const now = per100 === undefined ? undefined : perDose(per100, dose, edible);
+      return {
+        key,
+        label: W.facts.inDose[key],
+        shown: now === undefined ? "—" : F.num(now, unit),
+        ...(save.carried
+          ? {
+              edit: {
+                value: now ?? NaN,
+                save: (n: number) => save.carried!(key, per100Of(n, dose, edible)),
+              },
+            }
+          : {}),
+      };
+    }),
+  ];
+}
+
 /** «Nutrienti» (the measure picked, in depth) | «Usato in» (the meals with it), his §217. */
 function halves(
   x: Shown,
@@ -361,6 +408,7 @@ export function FoodPlanBox({
   onBin,
   onGroup,
   onStart,
+  onDoseName,
   onOpen,
   stamp,
 }: {
@@ -386,6 +434,8 @@ export function FoodPlanBox({
   ) => Promise<string | null>;
   /** How the food is bought, set on it (W-141 M2). */
   onStart?: (foodId: string, start: string) => Promise<string | null>;
+  /** What an assunzione's dose is called, typed on its tile (W-42): a refusal, or null. */
+  onDoseName?: (foodId: string, name: string) => Promise<string | null>;
   /** A brand's packs in place (his §221). */
   onPack?: Pick<NonNullable<VerbServer["brand"]>, "addPack"> & {
     setPack: (formatId: string, size: number, unit: "g" | "ml") => Promise<string | null>;
@@ -718,6 +768,21 @@ export function FoodPlanBox({
             : { slot: "nutrients", ...measures(early(r.values)) },
           facts: bySlot([
             ...usualFacts(r.usual, unit, saver("food", r.foodId)),
+            ...(own?.intake && r.usual
+              ? doseFacts(own.intake, r.usual.value, r.values["edible"], {
+                  ...(onDoseName && r.foodId
+                    ? { name: (n: string) => onDoseName(r.foodId!, n) }
+                    : {}),
+                  ...(onEstimate && r.foodId
+                    ? {
+                        carried: (f: string, n: number) =>
+                          isHeld(f)
+                            ? Promise.resolve(foodWords.brands.held)
+                            : onEstimate(r.foodId!, f, n),
+                      }
+                    : {}),
+                })
+              : []),
             ...marked(
               facts(
                 r.values,

@@ -4,6 +4,7 @@
  * against today's targets only when their list is shown. Server only.
  */
 import type { Rack } from "@lifeos/core/engines/training";
+import { COMPOUND_FIELDS } from "@lifeos/core/food/compounds";
 import { doubts } from "@lifeos/core/food/plausible";
 import { readPreSessionUses } from "@lifeos/core/food/moment-read";
 import { energyStrip, F } from "@lifeos/kit";
@@ -340,6 +341,19 @@ export async function readLibrary(
         ...(used.length ? { usedIn: used } : {}),
         ...(odd.length ? { doubts: odd } : {}),
         ...(preps ? { stati: preps } : {}),
+        ...(choice?.intake
+          ? {
+              intake: {
+                doseName: choice.intake.doseName,
+                per100: Object.fromEntries(
+                  COMPOUND_FIELDS.flatMap((f) => {
+                    const v = refs?.estimates.get(id ?? "")?.[f];
+                    return v === undefined ? [] : [[f, Number(v)]];
+                  }),
+                ),
+              },
+            }
+          : {}),
       },
       // its score's «valore» from its cheapest priced pack (his Q-55 (a)); each brand read
       // against the best of the others (VIS-113, the W-41 study: «another marca»)
