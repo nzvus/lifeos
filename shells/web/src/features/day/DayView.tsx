@@ -366,6 +366,8 @@ export function DayView({
     const done = await actions.toLibrary!(r.id).catch(() => null);
     if (!done) return failed();
     const w = food.library;
+    // asked which ricetta (Q-568 (a)): the screen does not ask yet
+    if (done.ok && done.did === "asks") return;
     if (done.ok) return say({ text: w[done.did](done.name), ...back(done.undo) });
     if (done.refused === "gone") return failed();
     say({ text: done.refused === "empty" ? w.empty : w[done.refused](done.name ?? "") });

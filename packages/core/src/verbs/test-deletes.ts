@@ -159,6 +159,7 @@ export const DELETES: Record<string, readonly string[]> = {
     "entries.deletedAt",
   ],
   "toLibrary changed": ["catalog_parts again"],
+  "toLibrary kin": ["catalog_parts", "catalog_parts again"],
   "toLibrary kinMore": ["catalog_parts again"],
   "toLibrary savedEstimate": ["catalog_values:*"],
 };
