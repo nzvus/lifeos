@@ -121,7 +121,7 @@ async function insertParts(w: Writer, id: string, parts: readonly Part[]) {
 
 /**
  * Every live meal of the owner, each ricetta too, as one family: its items, and `partsOf` — a meal's lines as
- * stored (a parent line, MOD-23, left as a line), null for an item that is not a meal of foods: a
+ * stored (a held meal, MOD-23, left as a line), null for an item that is not a meal of foods: a
  * food, or a stima, which is held whole (W-56).
  */
 export async function readRecipeFamily(db: Db, owner: Owner) {
@@ -201,7 +201,7 @@ const part = z.object({
 /**
  * A live meal's own lines written again as given (MOD-23): the one write of every change to a
  * meal's lines judged before the door (`setRecipeFood`, `setRecipeFoodBrand`, the presets, a
- * parent set, let go or linked), a ricetta's too. False when it is not his live meal.
+ * held meal set, let go or put in), a ricetta's too. False when it is not his live meal.
  */
 export const setRecipePartsVerb = defineVerb({
   name: "setRecipeParts",
@@ -424,8 +424,8 @@ export async function readRecipe(
 
 /**
  * A meal's own lines and the food and brand a choice's key names (`food` or `food:product`);
- * null when the meal is not a live one of the owner, or the key names a meal (a parent's
- * line: changed in the parent, MOD-23). An archived parent is let go here (Q-447 (a), his
+ * null when the meal is not a live one of the owner, or the key names a meal (a held
+ * one: changed in that meal, MOD-23). An archived one is let go here (Q-447 (a), his
  * W-141: «non riesco proprio a eliminarlo»): its foods × k are among the lines given, so the
  * change that follows writes them as the meal's own — nothing is written when it is refused.
  */
@@ -465,8 +465,8 @@ export async function ownLines(
 /**
  * A meal's food changed in place (his §169: «le quantità devono poter essere modificate… in
  * place»): `key` is the choice's key (`food` or `food:product`); a quantity sets it (adding the food
- * when it has none), null takes it out. A food that comes from a parent line is not its own: its
- * parent's multiplier or the parent itself changes it (MOD-23). False when the meal is not a live one of the owner, or the change is not
+ * when it has none), null takes it out. A food that comes from a held meal is not its own: that
+ * line's × k or the held meal itself changes it (MOD-23). False when the meal is not a live one of the owner, or the change is not
  * one (≤ 0 or over 5 kg, or a food it does not have to take out).
  */
 export async function setRecipeFood(
@@ -543,7 +543,7 @@ async function liveChild(
  * A meal's food changed to another of its brands, or to none (his §311: «nome marca» edited on
  * its tile; Q-51 (a)): its own line `key` (`food` or `food:product`) now names `product` (null:
  * «marca non indicata»), its quantity kept; a line already there with that brand takes both
- * quantities. Only its own line: a parent's food changes in the parent (MOD-23). False when the
+ * quantities. Only its own line: a held meal's food changes in that meal (MOD-23). False when the
  * meal is not his live one, it has no such own line, or the brand is the same.
  */
 export async function setRecipeFoodBrand(

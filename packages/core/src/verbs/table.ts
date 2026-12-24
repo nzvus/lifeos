@@ -135,6 +135,7 @@ export const ON: Readonly<Record<string, On>> = {
   removePack: { on: { types: ["format"] }, actions: ["delete"] },
   createRecipe: { on: { types: ["recipe"] }, actions: ["log"] },
   createWay: { on: { types: ["recipe_way"] }, actions: ["log"] },
+  makeWayOf: { on: { types: ["recipe"] }, actions: ["merge"] },
   createEstimateRecipe: { on: { types: ["recipe"] }, actions: ["log"] },
   replaceRecipe: { on: { types: ["recipe"] }, actions: ["change"] },
   setRecipeParts: { on: { types: ["recipe"] }, actions: ["change"] },

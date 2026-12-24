@@ -24,7 +24,7 @@ import { recipeLines } from "../food/meal";
 import { onUsualBrand } from "../food/usual-brand";
 import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry, type Kind } from "../kinds";
-import { typeOfItem } from "../kinds/catalog";
+import { loggedAs } from "../kinds/catalog";
 import {
   dayBlocks,
   readPlanInput,
@@ -110,11 +110,11 @@ export async function writeDayPlanAnd(
   }).filter((p) => p.block !== null);
   if (planned.length === 0) return { wrote: 0, input };
   const registry = kindRegistry(await readUserKinds(db, owner));
-  // How an object's entry is made, from its catalog type (MOD-14 `savedFrom`): a meal's with
+  // How an object's entry is made, from its catalog type (MOD-14, `loggedAs`): a meal's with
   // its lines, a routine's as a plain session; another object (a route) is not written.
   const madeOf = (itemId: string) => {
     const it = input.items.get(itemId);
-    return it ? (typeOfItem(it.catalog)?.savedFrom?.parts ?? null) : null;
+    return it ? (loggedAs(it.catalog)?.parts ?? null) : null;
   };
   const needsFood = planned.some((p) => p.itemId && madeOf(p.itemId) === "lines");
   const choices = needsFood ? await readFoodChoices(db, owner, day) : [];

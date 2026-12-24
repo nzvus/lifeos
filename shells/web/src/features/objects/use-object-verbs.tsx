@@ -95,6 +95,8 @@ export type VerbServer = {
       name: string,
       fromId: string,
     ) => Promise<Answer & { made?: string }>;
+    /** «È una ricetta di…» (Q-569 (a)): the meal a ricetta of the dish picked. */
+    wayOf?: (mealId: string, dishId: string) => Promise<Answer>;
     /** A food's grams set, added, or taken out (null) in the meal's box (§169). */
     food: (
       mealId: string,

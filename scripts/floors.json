@@ -23,7 +23,8 @@
   "runs": {
     "2026-12-22": "`node scripts/floors/run.mjs` (W-185), code 5ba4dd59, `next build` and `next start` on an Intel i5-14600K, node v26.15.1, PGlite on the disk, no network in any number. His data of 20 Dec, 20 migrations applied, ANALYZEd, the clock at 20 Dec 21:00. The app started new for each item; one call not counted, then 7: the median of the ms, of the statements (every one that reached the database: BEGIN and COMMIT too, and the check of what the server keeps) and of the bytes, uncompressed. An action is called as the app's script calls it from the page it is pressed on, that page just loaded; its effect seen in the tables, all put back before the next. An outside service is a local stand-in. The server's database was opened by a page first; opened by a route first (`--first route`) a page and an action's answer read again everything (the report of W-185, job L5). Raw: `LIFEOS/review/2026-12-22/l5/raw/full/`.",
     "2026-12-23": "As `2026-12-22`, on the x1yoga (i7-1185G7), other jobs beside it: the statements and the bytes hold, the ms are high (2 to 4 times) and only read against the other build of the same run. Code cbdd6544 (the ricette) against main 87d83de9, a copy of the user's data up to 21 Dec, ANALYZEd, 7 calls an item; the pages by the same app and clock (`scripts/floors/app.mjs`), four addresses.",
-    "2026-12-23-band": "As `2026-12-22`, on the x1yoga (i7-1185G7), one heavy job at a time, on mains: a made-up account with no other row, made-up facts (`scripts/floors/band.mjs`), the band's switch on in the measured server alone (`FLOORS_BAND`, serve.mjs). The page's bytes are an empty account's: with the user's day they are more. Code 13dc853f. Raw: `LIFEOS/review/2026-12-23/band-row/work/floors/`."
+    "2026-12-23-band": "As `2026-12-22`, on the x1yoga (i7-1185G7), one heavy job at a time, on mains: a made-up account with no other row, made-up facts (`scripts/floors/band.mjs`), the band's switch on in the measured server alone (`FLOORS_BAND`, serve.mjs). The page's bytes are an empty account's: with the user's day they are more. Code 13dc853f. Raw: `LIFEOS/review/2026-12-23/band-row/work/floors/`.",
+    "2026-12-24": "As `2026-12-22`, on the archlinux desktop (i5-14600K), other jobs beside it: the statements and the bytes hold, the ms are not a quiet machine's. The made-up account of `e2e/made-up.ts`, not the user's data: the bytes are a small account's, with the user's they are more. Branch `data-w159`, 7 calls an item."
   },
   "rows": {
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectCreate": {
@@ -278,6 +279,13 @@
       "bound": "tap-changed",
       "by": "run `2026-12-23` (`runs`)",
       "next": "3 write statements (catalog_items, catalog_parts, changes) to one CTE, the 2 BEGIN and COMMIT with them; 4 reads before or between the writes folded into it; 4 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 75,4 KB back are whole lists' pieces, not the changed row's"
+    },
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#wayOf": {
+      "state": "open",
+      "now": "11 statements (3 write, 2 BEGIN and COMMIT) · 62 ms · 34,4 KB back with the page's lists held, 42,1 with none — a pasto a ricetta of another (/cibo/elenco?vista=pasti)",
+      "bound": "tap-changed",
+      "by": "run `2026-12-24` (`runs`)",
+      "next": "3 write statements (catalog_items ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 3 reads before the writes folded into it; 3 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 1 statement more); the 34,4 KB back are whole lists' pieces, not the changed row's"
     },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/line-foods.ts#lineFoods": {
       "state": "open",

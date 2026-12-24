@@ -2,8 +2,8 @@
  * core/food/kin.ts — a meal held as a line of another (MOD-23, ADR-0065): the line is the held
  * meal × k, its foods counted in the holder by the expansion. Its multiplier typed, a meal put
  * inside, a line taken out. Never a loop: a meal cannot hold itself, at any depth. Only live meals
- * of the owner. Each write a verb through the door (PAT-24). «Parent» and «child» are the code's
- * words for the held one and its holder; no screen says them (W-159).
+ * of the owner. Each write a verb through the door (PAT-24). In the commands `parentId` is the held
+ * meal and `childId` its holder: the names stay, the changes stored carry them.
  */
 import { and, eq, inArray, isNull, max } from "drizzle-orm";
 import { z } from "zod";

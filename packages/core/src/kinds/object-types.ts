@@ -193,7 +193,7 @@ export const OBJECT_TYPES: ObjectTypeInput[] = [
     area: "Corpo",
     hue: "train",
     storage: { table: "catalog_items", catalog: "exercise" },
-    family: { rule: "none" }, // no «Variante»: parents e children (his §333, R-333); none of his exercises had one
+    family: { rule: "none" }, // no «Variante» (his §333, R-333); none of his exercises had one
     // What gym mode reads of it (target.md §7.4, his «ap yc» of 17 Nov): declared here so its
     // page shows and edits them (MOD-01); empty = learnt or from the equipment (TR-02, TR-10).
     fields: [
@@ -219,7 +219,7 @@ export const OBJECT_TYPES: ObjectTypeInput[] = [
     area: "Corpo",
     hue: "train",
     storage: { table: "catalog_items", catalog: "routine" },
-    family: { rule: "none" }, // no «Variante»: parents e children (his §333, R-333); none of his routines had one
+    family: { rule: "none" }, // no «Variante» (his §333, R-333); none of his routines had one
     lines: { type: "exercise" },
     capture: "composer",
     verbs: [...ALL, "saveAs"],

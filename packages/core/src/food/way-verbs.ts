@@ -1,9 +1,10 @@
 /**
  * core/food/way-verbs.ts — a new ricetta of a dish (MOD-21, OBJ-88, Q-565 (b)), as «+» on a food's
  * brands makes one (`createProductFrom`): its name, and whole lines copied from the ricetta he starts
- * from. Through the verbs' door (PAT-24), so «Annulla» takes it back.
+ * from; and a saved meal of his joined to a dish as one (`makeWayOf`, «È una ricetta di…», Q-569 (a)).
+ * Through the verbs' door (PAT-24), so «Annulla» takes it back.
  */
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { liveItem, liveTwin } from "../catalog/live";
 import type { Db } from "../db/db";
@@ -79,3 +80,71 @@ export const createWay = (
   fromId: string,
 ): Promise<{ id: string } | "taken" | "gone"> =>
   call(db, owner, createWayVerb, { dishId, name, fromId });
+
+/**
+ * «È una ricetta di…» (Q-569 (a), MOD-21): a saved meal of his becomes a ricetta of another dish. Its
+ * row stays the same row, one level down, so nothing that names it moves: its voci (their name and
+ * totals), the meals holding it as a line, a blocco. Its own ricette go under the dish beside it, an
+ * archived one still archived. «taken»: two of them, or one and the dish's first way, have one name.
+ * «gone»: not two different live meals out of the archive (a joined one would come back unasked, or
+ * leave the lists with its dish).
+ */
+export const makeWayOfVerb = defineVerb({
+  name: "makeWayOf",
+  input: z.object({ mealId: z.string(), dishId: z.string() }),
+  write: async (w, { mealId, dishId }): Promise<"ok" | "taken" | "gone"> => {
+    const both = [mealId, dishId];
+    const dishes = await w.db
+      .select({ id: catalogItems.id, name: sql<string>`lower(${catalogItems.name})` })
+      .from(catalogItems)
+      .where(
+        and(
+          ownedBy(catalogItems, w.owner),
+          inArray(catalogItems.id, both),
+          eq(catalogItems.catalog, "recipe"),
+          isNull(catalogItems.deletedAt),
+          isNull(catalogItems.archivedAt),
+        ),
+      );
+    const meal = dishes.find((d) => d.id === mealId);
+    const dish = dishes.find((d) => d.id === dishId);
+    if (!meal || !dish || mealId === dishId) return "gone";
+    const ways = await w.db
+      .select({ name: sql<string>`lower(${catalogItems.name})` })
+      .from(catalogItems)
+      .where(
+        and(
+          ownedBy(catalogItems, w.owner),
+          inArray(catalogItems.parentId, both),
+          isNull(catalogItems.deletedAt),
+        ),
+      );
+    const [first] = await w.db
+      .select({ name: sql<string>`lower(${catalogValues.text})` })
+      .from(catalogValues)
+      .where(
+        and(
+          ownedBy(catalogValues, w.owner),
+          eq(catalogValues.itemId, dishId),
+          eq(catalogValues.field, WAY_FIELD),
+        ),
+      );
+    const names = [first?.name ?? dish.name, meal.name, ...ways.map((x) => x.name)];
+    if (new Set(names).size < names.length) return "taken";
+    // the binned ones too: put back, each is under the dish
+    await w.change(catalogItems, eq(catalogItems.parentId, mealId), { parentId: dishId });
+    await w.change(catalogItems, eq(catalogItems.id, mealId), {
+      catalog: "recipe_way",
+      parentId: dishId,
+    });
+    return "ok";
+  },
+});
+
+/** The saved meal `mealId` a ricetta of the dish `dishId` (`makeWayOfVerb`). */
+export const makeWayOf = (
+  db: Db,
+  owner: Owner,
+  mealId: string,
+  dishId: string,
+): Promise<"ok" | "taken" | "gone"> => call(db, owner, makeWayOfVerb, { mealId, dishId });

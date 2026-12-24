@@ -5,7 +5,7 @@
  * list opens its own box, where every value is changed in place (PAT-13). A food: a likely
  * duplicate is said once; digits, or the camera tile, ask the barcode under the row, whose Open
  * Food Facts hit «Crea da qui» makes the food from its label. A meal: its name, then its first
- * food in the search window under the row (as «+ genitore»), made with 100 g — never an empty
+ * food in the search window under the row, made with 100 g — never an empty
  * meal, which no list shows —, or «Stima», a pasto with no ingredienti, its box typed (W-56). An
  * exercise: its name alone (W-42). Undo: its box's «Elimina».
  */
@@ -65,7 +65,7 @@ export function MakeInPlace({
         query={query}
         onQuery={onQuery}
         words={{ search, add: W.pasto, name: W.mealName }}
-        // its name kept, then its first food in the search's window under the row (as «+ genitore»)
+        // its name kept, then its first food in the search's window under the row
         onMake={async (name) => {
           setMealName(name);
           return false;
