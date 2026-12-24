@@ -3,7 +3,7 @@
  * no food holds the label numbers per 100 of its amount. A verb through the door (PAT-24).
  */
 import { and, eq } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { entryLines, entryLineValues } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
