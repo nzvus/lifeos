@@ -300,22 +300,24 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
   }
 
   // a meal «stima» of one line with no food (FD-92, Q-277 (a)): its label numbers, each a tile
-  // typed where it is (PAT-13), «—» while unknown, kcal first
+  // typed where it is (PAT-13), «—» while unknown, kcal first; the total of its porzioni, as its
+  // head and its box say it and as it is saved (estimates-3)
   const typed = typedEstimate(i.values, i.lines);
   if (typed) {
     const sums = typed.totals;
+    const times = Number(storedServings(i)) || 1;
     for (const [f, label, unit] of [
       ["kcal", "Kcal", "kcal"],
       ["protein", "Proteine", "g"],
       ["carbs", "Carboidrati", "g"],
       ["fat", "Grassi", "g"],
     ] as const) {
-      const v = sums[f];
+      const v = sums[f] === undefined ? NaN : Number(sums[f]) * times;
       stats.push({
         key: "stima:" + f,
         label,
-        value: v !== undefined ? F.num(Number(v), unit) : "—",
-        num: v !== undefined ? Number(v) : NaN,
+        value: Number.isNaN(v) ? "—" : F.num(v, unit),
+        num: v,
       });
     }
   }
