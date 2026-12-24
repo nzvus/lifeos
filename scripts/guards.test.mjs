@@ -192,6 +192,33 @@ describe("Claude Code hooks (PAT-91)", () => {
     expect(hook("pre-push", { tool_input: said }, env).status).toBe(0);
   });
 
+  it("reads a command of 3.000 options in under 3 s, a push after them still seen (W-243)", () => {
+    const root = tmp();
+    fs.mkdirSync(path.join(root, "scripts"));
+    fs.writeFileSync(path.join(root, "scripts/map.mjs"), "process.exit(1);\n");
+    const run = (command) =>
+      spawnSync("python3", [path.join(ROOT, "scripts/hooks/guard.py"), "pre-push"], {
+        input: JSON.stringify({ tool_input: { command } }),
+        encoding: "utf8",
+        env: { ...process.env, CLAUDE_PROJECT_DIR: root },
+        timeout: 3000,
+      }).status;
+    // each option that could be read two ways, repeated: 25 of the first hung the hook
+    for (const [before, option] of [
+      ["git", "--no-pager"],
+      ["git", "--a=b"],
+      ["git", "-c"],
+      ["git", "-C --x"],
+      ["timeout", "-k"],
+      ["timeout", "-k -s"],
+    ]) {
+      const many = `${before} ${`${option} `.repeat(3000)}`;
+      expect(run(`${many}status`), `${option}, no push`).toBe(0);
+      const end = before === "git" ? "push" : "5 git push";
+      expect(run(many + end), `${option}, a push`).toBe(2);
+    }
+  }, 60_000);
+
   it("blocks a sed -i substitution with no address and no count of one (P-039)", () => {
     const env = { CLAUDE_PROJECT_DIR: tmp() };
     const run = (command) => hook("pre-push", { tool_input: { command } }, env).status;

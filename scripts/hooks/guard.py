@@ -143,8 +143,16 @@ def pre_edit(data: dict) -> int:
 # What may stand before the program (`timeout 100`, `X=1`, `then`), and git's own options before
 # `push`: `timeout 60 git push` and `git -c … push` went unseen (RULES_LOG 22 Dec, 10 pushes).
 WORD = r"""(?:[^\s'";&|]|'[^']*'|"[^"]*")+"""
-START = rf"(?:^|[;&|(]|\n)\s*(?:(?:then|do|time|nohup|env|timeout(?:\s+-[ks]\s+\S+|\s+-\S+)*\s+[\d.]+[smh]?|\w+={WORD})\s+)*"
-PUSH = re.compile(rf"{START}git\s+(?:(?:-[Cc]\s+{WORD}|--?[\w-]+(?:={WORD})?)\s+)*push\b")
+# Each option is read one way only: `--x` was both `--` + `x` and `-` + `-x`, and `-c` both an option
+# alone and one with a value, so 25 options took minutes and a killed hook lets the push through
+# (W-243). An option with a value (`-c`, `-C`, `-k`, `-s`) takes the next word unless that is an
+# option; a run of them goes in pairs, as it did.
+LIMIT = r"""(?:\s+-[ks]\s+-[ks](?=\s)(?:\s+(?!-\S)\S+)??|\s+-[ks](?=\s)(?!\s+-[ks]\s)(?:\s+(?!-\S)\S+)?|\s+(?!-[ks]\s)-\S+)*"""
+START = rf"(?:^|[;&|(]|\n)\s*(?:(?:then|do|time|nohup|env|timeout{LIMIT}\s+[\d.]+[smh]?|\w+={WORD})\s+)*"
+FLAG = rf"-[\w-]+(?:={WORD})?"
+VALUE = rf"(?!{FLAG}\s){WORD}\s+"
+OPTIONS = rf"(?:-[Cc]\s+-[Cc]\s+(?:{VALUE})??|-[Cc]\s+(?!-[Cc]\s)(?:{VALUE})?|(?!-[Cc]\s){FLAG}\s+)*"
+PUSH = re.compile(rf"{START}git\s+{OPTIONS}push\b")
 
 
 # `sed -i` starting a command; its first argument is the script
