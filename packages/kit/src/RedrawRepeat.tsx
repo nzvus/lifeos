@@ -9,6 +9,7 @@ import {
 } from "react";
 import { ClockPicker, typedClock } from "./ClockPicker";
 import { Glyph } from "./Glyph";
+import { own } from "./redraw-own";
 import type { GlyphOf } from "./glyph";
 import { WORDS } from "./words";
 
@@ -45,13 +46,6 @@ function Sun({ part }: { part: Part }) {
   );
 }
 
-/** The block stands in a row a finger moves aside: it keeps its fingers, else a drag begun on any
- * of its tiles deletes the meal. */
-const own = {
-  "data-own-swipe": "",
-  onPointerDown: (e: PointerEvent) => e.stopPropagation(),
-};
-
 /** The tile that begins a line; the days' own holds the whole week, seven dots, the chosen lit. */
 const Lead = ({ of, days }: { of: GlyphOf; days?: number[] }) => (
   <span className="rd-lead">
@@ -68,13 +62,15 @@ const Lead = ({ of, days }: { of: GlyphOf; days?: number[] }) => (
 
 function Days({ days, onFlip }: { days: number[]; onFlip: (n: number) => void }) {
   const [end, setEnd] = useState(false);
+  const [past, setPast] = useState(false);
   return (
     <div
-      className={"rd-scroll" + (end ? " end" : "")}
+      className={"rd-scroll" + (end ? " end" : "") + (past ? " past" : "")}
       role="group"
       aria-label="In che giorni"
       onScroll={(e) => {
         const r = e.currentTarget;
+        setPast(r.scrollLeft > 2);
         // `end` takes the padding away (16): asked with it, so it never flickers
         setEnd(r.scrollLeft + r.clientWidth >= r.scrollWidth - (end ? 20 : 17));
       }}
@@ -155,7 +151,10 @@ function SkyRuler({
       }}
       data-own-swipe=""
       onPointerDown={(e) => {
-        if (typing) return;
+        // one finger; a sky tapped while the hour is typed is still the sky
+        if (!e.isPrimary || (e.target as Element).closest("input")) return;
+        // on a phone the text would lose the focus after the tap, and win over it
+        if (typing) el.current?.focus();
         const t = (e.target as Element).closest<HTMLElement>("[data-sky]");
         e.currentTarget.setPointerCapture(e.pointerId);
         // the mark under the finger is the hour itself, never the sky behind it
@@ -165,7 +164,7 @@ function SkyRuler({
         press.current = { x: e.clientX, moved: false, on, was: at };
       }}
       onPointerMove={(e) => {
-        const p = press.current;
+        const p = e.isPrimary ? press.current : null;
         if (!p || (!p.moved && Math.abs(e.clientX - p.x) < 5)) return;
         p.moved = true;
         follow(e);
@@ -189,7 +188,16 @@ function SkyRuler({
         <span
           key={p.key}
           data-sky={p.key}
-          className={"rd-skypart " + p.key + (!timed && at.part === p.key ? " on" : "")}
+          className={
+            "rd-skypart " +
+            p.key +
+            (!timed && at.part === p.key ? " on" : "") +
+            // the flag and a sun, half their widths: 17 % of the ruler at 360
+            (timed &&
+            Math.abs((p.from + p.to) / 2 - FROM - (parseFloat(spot) / 100) * 1440) < 245
+              ? " under"
+              : "")
+          }
           style={{ flexGrow: p.to - p.from }}
         >
           <Sun part={p} />
@@ -214,7 +222,10 @@ function SkyRuler({
           defaultValue={show(hour)}
           autoFocus
           onFocus={(e) => e.currentTarget.select()}
-          onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") e.currentTarget.value = "";
+            if (e.key === "Enter" || e.key === "Escape") el.current?.focus();
+          }}
           onBlur={(e) => {
             const m = typedClock(e.currentTarget.value);
             if (m !== null) onAt({ minute: m });

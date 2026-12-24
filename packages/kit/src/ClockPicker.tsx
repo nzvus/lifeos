@@ -11,6 +11,7 @@
  */
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -157,11 +158,12 @@ export function ClockPicker({
   const day = clockDay(band);
   const runs = advised?.length ? advisedRuns(advised, day.from) : [];
   const told = useRef(onMove);
-  useEffect(() => {
+  useLayoutEffect(() => {
     told.current = onMove;
   });
   const first = useRef(true);
-  useEffect(() => {
+  // in the same step as the change: the tap that ends the typing may be on «save»
+  useLayoutEffect(() => {
     if (!first.current) told.current?.(show(v));
     first.current = false;
   }, [v]);

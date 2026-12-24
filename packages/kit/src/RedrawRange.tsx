@@ -9,6 +9,7 @@ import {
 } from "react";
 import { F } from "./format";
 import { Glyph } from "./Glyph";
+import { own } from "./redraw-own";
 
 export type RedrawMeal = { key: string; kcal: number; moment: string | null };
 export type RedrawSaid = { low: number; high: number } | "whole" | null;
@@ -63,9 +64,8 @@ export function RedrawRange({
     );
   const down = (e: PointerEvent) => {
     const b = el.current!.getBoundingClientRect();
-    e.stopPropagation();
-    // said: only the tick opens it again
-    if (on) return;
+    // one finger; said: only the tick opens it again
+    if (on || !e.isPrimary) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     const a = b.left + (r.low / MAX) * b.width;
     const z = b.left + (r.high / MAX) * b.width;
@@ -79,7 +79,7 @@ export function RedrawRange({
     hold.current = { x: e.clientX, ...r, who, moved: false };
   };
   const move = (e: PointerEvent) => {
-    const h = hold.current;
+    const h = e.isPrimary ? hold.current : null;
     const px = h ? e.clientX - h.x : 0;
     if (!h || (!h.moved && Math.abs(px) < 4)) return;
     h.moved = true;
@@ -130,7 +130,8 @@ export function RedrawRange({
     onPointerDown: down,
     onPointerMove: move,
     onPointerUp: up,
-    "data-own-swipe": "",
+    // a tap near its end is its own, never the tick's beside it (the browser asks who takes taps)
+    onClick: () => {},
     // the page took the finger to scroll: what it moved goes back
     onPointerCancel: () => {
       const h = hold.current;
@@ -193,8 +194,9 @@ export function RedrawRange({
     look +
     (on ? " said" : "") +
     (point ? " point" : "") +
+    (whole ? "" : " rough") +
     (live ? " live" : "");
-  const name = { role: "group", "aria-label": "Il cibo di tutta la giornata" };
+  const name = { role: "group", "aria-label": "Il cibo di tutta la giornata", ...own };
 
   if (look === "b1")
     return (
