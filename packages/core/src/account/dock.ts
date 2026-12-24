@@ -7,7 +7,7 @@
  * (`dockStep`) are kept in the settings' prefs. The rules are pure, in `dock-row.ts`.
  */
 import { eq, sql } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { settings } from "../db/schema";
 import type { Owner } from "../identity/owner";

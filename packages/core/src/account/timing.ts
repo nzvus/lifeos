@@ -7,7 +7,7 @@ import type { Db } from "../db/db";
 import { settings } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { timingOf, type Timing } from "../entries/timing";
-import { z } from "zod";
+import * as z from "zod";
 import { call, defineVerb } from "../verbs/door";
 import { putPref } from "./prefs";
 

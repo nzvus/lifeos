@@ -6,7 +6,7 @@
  * trend reads it like any session. The check is pure; the write is a verb
  * through the door (PAT-24).
  */
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { entries, entryValues, trainingSets } from "../db/schema";
 import type { IsoDate } from "../engines/time";
