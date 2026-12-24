@@ -1,6 +1,6 @@
 /**
  * What a run remembers on this phone (`run.ts`), by owner: two people on one phone never mix.
- * Hours and prints only, no fact of theirs (DT-60). Browser only.
+ * Hours, days and prints only, no fact of theirs (DT-60). Browser only.
  */
 import * as z from "zod";
 import { NOTHING_KEPT, type Kept } from "./run";
@@ -8,9 +8,14 @@ import { NOTHING_KEPT, type Kept } from "./run";
 const shape = z.object({
   ran: z.number().nullable(),
   read: z.number().nullable(),
+  undone: z.boolean().default(false), // a store of before 24 Dec has none of these
   absent: z.boolean(),
   seals: z.record(z.string(), z.string()),
   aside: z.array(z.string()),
+  mark: z.string().nullable().default(null),
+  days: z.array(z.string()).default([]),
+  to: z.number().nullable().default(null),
+  mute: z.enum(["gadgetbridge", "export", "band"]).nullable().default(null),
 });
 
 export const keyOf = (owner: string) => "lifeos.band." + owner;

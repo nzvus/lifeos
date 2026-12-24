@@ -334,13 +334,35 @@ test("conformity: Impostazioni with the smartband read (VIS-111, W-233)", async 
     row,
     "the Smartband row is not on /profilo: nothing of it was measured (bandUser, app/_server/band.ts)",
   ).toBeVisible();
-  // read, it stands shut: opened by its head
-  await expect(row.getByText(/^letto /), "the file was not read").toBeVisible();
+  // read, it stands shut: opened by its head; nothing was sent, so nothing is said to be saved
+  await expect(row.getByText("non salvato"), "the file was not read").toBeVisible();
   await row.locator(".k-top").click();
   await expect(row.getByText(SMARTBAND.shows), "its day is not shown").toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await still(page);
   base.judge(`${info.project.name} full /profilo smartband read`, await measured(page));
+  base.save();
+  await page.context().close();
+});
+
+// Said in Oggi itself, only in the phone app and only while the file is not read (BD-44).
+test("conformity: Oggi with the smartband's file never chosen (VIS-111, W-233)", async ({
+  browser,
+}, info) => {
+  test.skip(info.project.name === "390", "measured at 320 and 360");
+  const base = baseline();
+  const page = await madeUp(browser, info, { userAgent: SMARTBAND.userAgent });
+  await giveBand(page.context(), "none");
+  await page.goto("/oggi");
+  const day = page.locator("[aria-label='La giornata']");
+  await expect(day.getByText("nessun file scelto")).toBeVisible();
+  await expect(
+    day.getByRole("button", { name: "Scegli il file della smartband" }),
+  ).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await still(page);
+  // Oggi itself with the band's two pieces in it: its own known cases, not one more
+  base.judge(`${info.project.name} full /oggi`, await measured(page));
   base.save();
   await page.context().close();
 });

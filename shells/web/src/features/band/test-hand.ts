@@ -49,7 +49,16 @@ export const answered = (
 ): Asked => ({ ok: true, synced, wrote, ms: { sync: 1, write: 1 } });
 export const ABSENT: Asked = { ok: false, reason: "absent" };
 
-/** `files`: what each `rows` finds in turn, the last one from then on; `ask`: its answer. */
+/** When each made-up file was written: one hour of its own, the same at every look. */
+const written = new WeakMap<DatabaseSync, number>();
+let hour = 0;
+const atOf = (db: DatabaseSync) =>
+  written.get(db) ?? (written.set(db, ++hour * 3_600_000), written.get(db)!);
+
+/**
+ * `files`: what each `rows` finds in turn, the last one from then on; `ask`: its answer. Called
+ * with no question («at»), it says when the file it would read next was written.
+ */
 export function handOf(
   files: (DatabaseSync | NoRows)[],
   ask: Asked = answered("silent"),
@@ -61,11 +70,12 @@ export function handOf(
       return { ok: true, name: "Gadgetbridge.db", size: 1, at: null };
     },
     async rows({ queries }) {
-      calls.push("rows");
-      const file = files.length > 1 ? files.shift()! : files[0]!;
+      const none = Object.keys(queries).length === 0;
+      calls.push(none ? "at" : "rows");
+      const file = files.length > 1 && !none ? files.shift()! : files[0]!;
       if (typeof file === "string") return { ok: false, reason: file };
       const ms = { copy: 1, check: 1, read: 1 };
-      const about = { name: "Gadgetbridge.db", size: 1, at: null };
+      const about = { name: "Gadgetbridge.db", size: 1, at: atOf(file) };
       return { ok: true, ...about, ms, lists: listsOf(file, queries) };
     },
     async ask() {
