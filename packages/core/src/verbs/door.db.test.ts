@@ -163,12 +163,6 @@ const keptDecision = (r: R, userId: string) =>
       day: r.pick(DAYS),
       payload: { state: r.pick(["complete", "partial"]) },
     },
-    {
-      userId,
-      kind: "day_rough" as const,
-      day: r.pick(DAYS),
-      payload: { level: "usual", low: 2300, high: 3000 },
-    },
     { userId, kind: "week_targets" as const, day: r.pick(MONDAYS), payload: aWeek(r) },
     {
       userId,
