@@ -8,7 +8,14 @@
  * load is always answered whole. The page is never drawn from the missing list (W-236): `useHeld`
  * throws, and `HeldKeep`, around every page, shows the wait and loads.
  */
-import { Component, createElement, useEffect, useState, type ReactNode } from "react";
+import {
+  Component,
+  createElement,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { HELD_COOKIE } from "./held-name";
 
 /** A list as it travels: `m` alone when the phone holds it; else its pieces' marks and the new ones. */
@@ -30,7 +37,9 @@ const TOLD = 16;
 export type HeldStore = {
   /** The list, from what came and what is held; null: this phone lacks a piece of it. */
   take: <T>(h: Held<T>) => readonly T[] | null;
-  /** The newest lists' marks, as the cookie's text. */
+  /** `mark` was drawn in this place and another list is now: told after the lists in use. */
+  past: (mark: string) => void;
+  /** The marks of the lists in use, then of the newest past ones, as the cookie's text. */
   told: () => string;
 };
 
@@ -38,12 +47,16 @@ export function heldStore(keep = KEEP, told = TOLD): HeldStore {
   const lists = new Map<string, readonly unknown[]>();
   const pieces = new Map<string, unknown>();
   const marks = new Map<string, readonly string[]>();
+  // the lists another took the place of: a gym set makes three, and six sets pushed out Oggi's
+  const gone = new Set<string>();
   const trim = () => {
     if (lists.size <= keep) return;
-    for (const k of lists.keys()) {
+    // the past ones first: a long session's lists never push out a page's
+    for (const k of [...gone, ...lists.keys()]) {
       if (lists.size <= keep) break;
       lists.delete(k);
       marks.delete(k);
+      gone.delete(k);
     }
     const used = new Set<string>();
     for (const ms of marks.values()) for (const k of ms) used.add(k);
@@ -51,6 +64,7 @@ export function heldStore(keep = KEEP, told = TOLD): HeldStore {
   };
   return {
     take<T>(h: Held<T>) {
+      gone.delete(h.m);
       const had = lists.get(h.m);
       if (had) return had as readonly T[];
       if (!h.ms) return null;
@@ -66,7 +80,13 @@ export function heldStore(keep = KEEP, told = TOLD): HeldStore {
       trim();
       return out;
     },
-    told: () => [...lists.keys()].slice(-told).join("."),
+    past: (mark) => void (lists.has(mark) && gone.add(mark)),
+    told: () => {
+      const all = [...lists.keys()];
+      return [...all.filter((k) => gone.has(k)), ...all.filter((k) => !gone.has(k))]
+        .slice(-told)
+        .join(".");
+    },
   };
 }
 
@@ -107,6 +127,7 @@ export function useHeld<T>(h: Held<T>): readonly T[] {
     list = store.take(h);
   } else list = h.ms && h.add ? h.ms.map((k) => h.add![k] as T) : null;
   if (list === null) throw new HeldLost();
+  const drawnHere = useRef(h.m);
   // after every draw, not only a new list: another tab may have rewritten or cleared the cookie
   useEffect(() => {
     if (!drawn) {
@@ -114,7 +135,10 @@ export function useHeld<T>(h: Held<T>): readonly T[] {
       drawn = true;
       sessionStorage.removeItem(AGAIN_KEY);
     }
-    const now = (store ??= heldStore()).told();
+    store ??= heldStore();
+    if (drawnHere.current !== h.m) store.past(drawnHere.current);
+    drawnHere.current = h.m;
+    const now = store.told();
     if (told() !== now) tell(now);
   });
   return list;

@@ -6,15 +6,12 @@
  * 0.5–1 % a week that keeps muscle (Helms 2014; ISSN 2017). Saved by the
  * action the page passes; errors in words; what was typed kept.
  */
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { F, Field, PageHeader } from "@lifeos/kit";
 import { neededPace } from "./goals";
+import { usePosted, type PostAction, type Posted } from "../posted";
 
-export type GoalFormState = {
-  errors: Record<string, string>;
-  values: Record<string, string>;
-  n: number;
-};
+export type GoalFormState = Posted;
 
 export function GoalForm({
   nowKg,
@@ -24,21 +21,18 @@ export function GoalForm({
   /** The mean of the last 7 days' weighings; null without any. */
   nowKg: number | null;
   today: string;
-  action: (s: GoalFormState, d: FormData) => Promise<GoalFormState>;
+  action: PostAction;
 }) {
-  const [state, submit, pending] = useActionState(action, {
-    errors: {},
-    values: { kind: "weight", weekdays: "yes" },
-    n: 0,
+  const { v, e, n, submit, pending } = usePosted(action, {
+    kind: "weight",
+    weekdays: "yes",
   });
-  const v = state.values;
-  const e = state.errors;
   const [kind, setKind] = useState(v["kind"] ?? "weight");
   const [value, setValue] = useState(v["value"] ?? "");
   const [by, setBy] = useState(v["by"] ?? "");
   const pace = kind === "weight" ? neededPace(nowKg, value, by, today) : null;
   return (
-    <form key={state.n} action={submit} className="k-page">
+    <form key={n} action={submit} className="k-page">
       <PageHeader
         title="Nuovo obiettivo"
         back={{ label: "Obiettivi", href: "/oggi/andamento/obiettivi" }}

@@ -679,7 +679,7 @@
       "now": "23 statements (5 write, 2 BEGIN and COMMIT) · 471 ms · 736,7 KB back, 541,3 when the page it lands on was held too · 2 outside requests (a local stand-in) — the session ended (/corpo/sessione/[id], one set done)",
       "bound": "save-and-move",
       "by": "run `2026-12-22` (`runs`)",
-      "next": "the call says only what the page it is pressed on holds: with the landing page's lists said too, 736,7 → 541,3 KB; 5 write statements (entries ×3, entry_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 13 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
+      "next": "The big part is the add's list, the landing held or not: a session moves the day's targets (BD-31), so one number changes in about 110 of 227 things' scores and each goes again with its criteria's words (397,2 of 474,6 KB, main 72fb4687, 24 Dec, a copy with less on the day than `2026-12-22`): the numbers apart from the words, on Oggi's page. And the phone names its 16 newest lists only: after 4 to 6 sets none of Oggi's is told (the store simulated), so a real session's end is the first number; 5 write statements (entries ×3, entry_values, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read before or between the writes folded into it; 13 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#readinessGym": {
       "state": "open",
@@ -693,7 +693,7 @@
       "now": "8 statements (3 write, 2 BEGIN and COMMIT) · 205 ms · 701,1 KB back, 500,7 when the page it lands on was held too · 2 outside requests (a local stand-in) — a session deleted (/corpo/sessione/[id])",
       "bound": "save-and-move",
       "by": "run `2026-12-22` (`runs`)",
-      "next": "the call says only what the page it is pressed on holds: with the landing page's lists said too, 701,1 → 500,7 KB; 3 write statements (entries ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
+      "next": "The big part is the add's list, the landing held or not: a session moves the day's targets (BD-31), so one number changes in about 110 of 227 things' scores and each goes again with its criteria's words (393,2 of 435,9 KB, main 72fb4687, 24 Dec, a copy with less on the day than `2026-12-22`): the numbers apart from the words, on Oggi's page. And the phone names its 16 newest lists only: after 4 to 6 sets none of Oggi's is told (the store simulated), so a real session's end is the first number; 3 write statements (entries ×2, changes) to one CTE, the 2 BEGIN and COMMIT with them; 1 read of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more)"
     },
     "action:shells/web/src/app/(app)/palestra/actions.ts#reopenGym": {
       "state": "open",

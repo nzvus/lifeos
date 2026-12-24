@@ -26,6 +26,7 @@ import { bandScore, gradeOf, shareCut } from "../judgements";
 import { daysBetween, type IsoDate } from "../time/date";
 import { repsAtLoad, RIR_BAND, vsExpected, type EffortRole } from "./expected";
 import { REST_BAND } from "./rests";
+import { mean } from "../stats";
 
 export type ScoredExercise = {
   role: EffortRole;
@@ -61,9 +62,6 @@ export const restScore = (seconds: number) =>
   seconds < REST_BAND.low
     ? bandScore(seconds, { low: REST_BAND.low }, REST_BAND.low / 2)
     : bandScore(seconds, { high: REST_BAND.high }, 120);
-
-const mean = (xs: readonly number[]) =>
-  xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
 
 /** The days a muscle was trained, and the first day of the log: before it nothing is known. */
 export type MuscleDays = { days: readonly string[]; first: string | null };
@@ -139,7 +137,7 @@ export function sessionCuts(exercises: readonly ScoredExercise[]) {
         const kg = (x: string | null | undefined) => (x == null ? null : Number(x));
         return [vsExpected(repsAtLoad(d.reps, kg(d.loadKg), kg(p.loadKg)), p.reps).diff];
       });
-      return diffs.length ? [bandScore(mean(diffs)!, { low: -1 }, 3)] : [];
+      return diffs.length ? [bandScore(mean(diffs), { low: -1 }, 3)] : [];
     }),
     volume: shareCut(
       "exercise",
