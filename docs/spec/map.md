@@ -309,4 +309,4 @@ Pages: **5** rifinite · **2** in parte · **22** vecchie.
 ## 6. Components no route reaches
 Candidates to delete, each to be checked (a test, the gallery or a dynamic import may still use it).
 
-- `features/band/BandBox.tsx` (111 lines)
+- `features/band/BandBox.tsx` (109 lines)
