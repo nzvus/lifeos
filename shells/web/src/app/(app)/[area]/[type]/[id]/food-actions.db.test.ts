@@ -8,6 +8,8 @@ import { createTestDb, createTestUser } from "@lifeos/core/db/test-db";
 import { readFoodByBarcode } from "@lifeos/core/food/edit";
 import type { OffPrefill } from "@lifeos/core/food/off";
 import { ownerFromVerifiedSession, type Owner } from "@lifeos/core/identity/owner";
+import { ownerTables } from "@lifeos/core/verbs/property";
+import { revertToken } from "@/app/_server/undo";
 import { food as W } from "@/i18n/food";
 import {
   addBrandFromCode,
@@ -160,9 +162,30 @@ describe("a confezione made on a screen (W-201, FD-03)", () => {
       for (const size of [1, 8.6, 98.6, 100, 999, 1000, 12_500, 1_000_000])
         expect(await addPack(brand, size, unit), `${size} ${unit}`).toBeNull();
     const pack = (await named("format", "999\u00a0g"))!;
-    expect(await setPack(pack, 998, "g")).toBeNull();
+    expect(await setPack(pack, 998, "g")).toMatchObject({ ok: true });
     // under half a decigram it reads «0 g»: refused in words
-    expect(await setPack(pack, 0.01, "g")).toBe(W.brands.packBad);
+    expect(await setPack(pack, 0.01, "g")).toEqual({
+      ok: false,
+      refused: W.brands.packBad,
+    });
     expect(await addPack(brand, 0.01, "g")).toBe(W.brands.packBad);
+  });
+
+  it("«Annulla» of a size gives a pack named with a word its name back too", async () => {
+    const brand = (await named("product", "Altra"))!;
+    const [pack] = await db
+      .insert(s.catalogItems)
+      .values({ userId: a.id, catalog: "format", name: "grosso", parentId: brand })
+      .returning({ id: s.catalogItems.id });
+    await db.insert(s.catalogValues).values([
+      { userId: a.id, itemId: pack!.id, field: "size", num: "250" },
+      { userId: a.id, itemId: pack!.id, field: "unit", text: "g" },
+    ]);
+    const before = await ownerTables(db, a);
+    const r = await setPack(pack!.id, 300, "g");
+    expect(await named("format", "300\u00a0g")).toBe(pack!.id);
+    expect(await revertToken(r.ok && r.undo)).toBe(true);
+    expect(await named("format", "grosso")).toBe(pack!.id);
+    expect(await ownerTables(db, a)).toEqual(before);
   });
 });

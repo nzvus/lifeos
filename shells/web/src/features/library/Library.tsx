@@ -424,19 +424,9 @@ function List({
               onPack: {
                 addPack: server.brand.addPack,
                 // a confezione's grams typed on its held tile (Q-463 (M1)): «Salvato · Annulla»
-                setPack: async (
-                  id: string,
-                  size: number,
-                  unit: "g" | "ml",
-                  before: number,
-                ) => {
-                  const refused = await server.brand!.setPack(id, size, unit);
-                  if (!refused)
-                    verbs.say(
-                      common.states.saved,
-                      () => void server.brand!.setPack(id, before, unit),
-                    );
-                  return refused;
+                setPack: async (id: string, size: number, unit: "g" | "ml") => {
+                  const a = await server.brand!.setPack(id, size, unit);
+                  return a.ok ? verbs.saved(Promise.resolve(a)) : a.refused;
                 },
               },
               onCode: server.brand,
