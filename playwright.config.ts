@@ -42,6 +42,8 @@ export default defineConfig({
   projects: [390, 320, 360].map((width) => ({
     name: String(width),
     ...(width === 360 ? { testMatch: "layout.spec.ts" } : {}),
+    // it sets its own width, his phone's: once is enough
+    ...(width === 320 ? { testIgnore: "holds.spec.ts" } : {}),
     use: {
       ...devices["iPhone 13"],
       viewport: { width, height: 844 },

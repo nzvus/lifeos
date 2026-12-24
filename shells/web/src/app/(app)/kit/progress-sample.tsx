@@ -610,7 +610,7 @@ const ws = (
   reps,
   ...more,
 });
-const CUBE: CubeData = {
+export const CUBE: CubeData = {
   parts: [
     {
       key: "panca",

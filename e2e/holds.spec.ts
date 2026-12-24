@@ -1,0 +1,344 @@
+// Every kind of hold the kit has, pressed with a real touch on the `/kit` gallery (W-216, PAT-13:
+// «one long press for the whole app»): it acts, and nothing the finger does after undoes it. One
+// row a kind, from the code: each use of `useHold` and `useHoldAway`, and each piece on the engine
+// of a value typed in place (`useValueEdit`). One is not here, since no page reaches it: a
+// choice opened by a hold alone (`FactRow` `ChoiceHold` without `tap`).
+import { expect, test, type CDPSession, type Locator, type Page } from "@playwright/test";
+import { HOLD_MS, LOCK_PX } from "../packages/kit/src/hold";
+
+// his phone's: 360 wide, what Chrome leaves of its height
+test.use({ viewport: { width: 360, height: 649 } });
+
+type On = (page: Page) => Locator;
+type Kind = {
+  kind: string;
+  /** The piece pressed, in its middle. */
+  at: On;
+  /** Seen once the hold has acted, never before; null: there is nothing to change, it does nothing. */
+  held: On | null;
+  /** Seen once it is tapped, never before; null: its tap has nothing to do in the gallery. */
+  tap: On | null;
+  /** What to open first. */
+  first?: On;
+};
+
+const at =
+  (selector: string, n = 0): On =>
+  (page) =>
+    page.locator(selector).nth(n);
+/** A piece in one of the samples made for this check (`holds-sample.tsx`). */
+const own = (name: string, selector: string, n = 0) =>
+  at(`[data-hold="${name}"] ${selector}`, n);
+const FIELD = "input.k-misin";
+const toast =
+  (text: string): On =>
+  (page) =>
+    page.locator(".k-toast", { hasText: text });
+const patate = "#stato > .k-statorow >> nth=0 >> ";
+const lamponi = "#stato .k-box >> nth=1 >> ";
+
+const KINDS: Kind[] = [
+  // useHold
+  {
+    kind: "the rail sideways: its clock",
+    at: own("rail", ".k-rail"),
+    held: own("rail", "p"),
+    tap: own("rail", "p"),
+  },
+  {
+    kind: "the gym's name: the session's verbs",
+    at: at("#tenuti button.k-livename[aria-expanded=false]"),
+    held: at("#tenuti .k-livehead.held"),
+    tap: null,
+  },
+  {
+    kind: "the micros' bars: the one under the finger typed",
+    at: own("micro", ".k-msky-bars"),
+    held: own("micro", FIELD),
+    tap: own("micro", ".k-msky-label"),
+  },
+  {
+    kind: "a micro's line of a sum: why it is not typed",
+    at: own("micro-sum", ".k-msky-name"),
+    held: (page) =>
+      page.locator('[data-hold="micro-sum"] [role=status]', { hasText: "somma" }),
+    tap: own("micro-sum", ".k-msky-name[aria-expanded=true]"),
+  },
+  {
+    kind: "a pack that can only go: its bin",
+    at: own("bin", ".k-variant", 1),
+    held: own("bin", ".k-binkey"),
+    tap: own("bin", ".k-variant:last-child[aria-pressed=true]"),
+  },
+  {
+    kind: "a food's start: its choices",
+    at: at(lamponi + ".k-stato", 0),
+    held: at('#stato [aria-label="Come lo compri"]'),
+    tap: (page) => page.locator("#stato").getByText("Surgelato: cosa fa."),
+  },
+  {
+    kind: "a prep with nothing to change",
+    at: at(patate + '[aria-label^="Al forno"]'),
+    held: null,
+    tap: at(patate + '[aria-label^="Al forno"][aria-pressed=true]'),
+  },
+  {
+    kind: "a yes/no: its choices",
+    at: at('#scelta button[aria-label^="A digiuno"]'),
+    held: at('#scelta .choosing[aria-label="Pesata"]'),
+    tap: null,
+  },
+  {
+    kind: "a long choice: its choices, as its tap",
+    at: at('#scelta button.k-misnum[aria-label^="Gruppo"]'),
+    held: at("#scelta .choosing", 1),
+    tap: at("#scelta .choosing", 1),
+  },
+  // useHoldAway
+  {
+    kind: "a gym's exercise: its verbs",
+    at: at('#dal-vivo .k-livechip:has-text("Lat pulldown")'),
+    held: at('#dal-vivo .k-livechips.held:has-text("Lat pulldown")'),
+    tap: at('#dal-vivo .k-livechip[aria-pressed=true]:has-text("Lat pulldown")'),
+  },
+  {
+    kind: "a gym's set: the one the keys change",
+    at: at('#dal-vivo .k-liveserie >> nth=0 >> [aria-label="serie 1"]'),
+    held: at('#dal-vivo .k-liveserie >> nth=0 >> [aria-label="serie 1"].lit'),
+    tap: at('#dal-vivo .k-liveserie >> nth=0 >> [aria-label="serie 1"].lit'),
+  },
+  {
+    kind: "a set of the cube",
+    at: own("cube", "button.col", 2),
+    held: own("cube", "button.col:nth-of-type(3).lit"),
+    tap: own("cube", "button.col:nth-of-type(3).lit"),
+  },
+  {
+    kind: "a part of the cube's row: its verbs",
+    at: own("cube", ".k-cubekey", 1),
+    held: own("cube", ".k-cubelegend.held"),
+    tap: own("cube", ".k-cubekey:nth-of-type(2)[aria-pressed=true]"),
+  },
+  // useValueEdit: the field over the value
+  {
+    kind: "the rail's time written out",
+    at: own("rail-times", ".k-rail"),
+    held: own("rail-times", FIELD),
+    tap: null,
+  },
+  {
+    kind: "a night's end",
+    at: own("night", "button.k-misnum"),
+    held: own("night", FIELD),
+    tap: null,
+  },
+  {
+    kind: "a box's name",
+    at: at("#rinomina button.k-head"),
+    held: at("#rinomina " + FIELD),
+    tap: at("#rinomina button.k-head[aria-expanded=true]"),
+  },
+  {
+    kind: "a line's grams",
+    at: at("#ingredienti button.k-iamount"),
+    held: at("#ingredienti " + FIELD),
+    tap: at("#ingredienti " + FIELD),
+  },
+  {
+    kind: "the dock's count",
+    at: at("#dock .k-misnum.k-hold"),
+    held: at("#dock .k-dock >> nth=0 >> " + FIELD),
+    tap: null,
+  },
+  {
+    kind: "a food's cell",
+    at: own("limits", ".k-mcell.k-hold"),
+    held: own("limits", FIELD),
+    tap: own("limits", ".k-mcell.k-hold[aria-pressed=true]"),
+  },
+  {
+    kind: "a sum's cell: why it is not typed",
+    at: own("limits-sum", ".k-mcell.salt"),
+    held: toast("somma"),
+    tap: null,
+  },
+  {
+    kind: "a macro's ring",
+    at: at("#misure .k-ring-sq"),
+    held: at("#misure " + FIELD),
+    tap: at("#misure .k-ring-sq[aria-pressed=true]"),
+  },
+  {
+    kind: "a sum's ring: why it is not typed",
+    at: own("limits-sum", ".k-ring-sq"),
+    held: toast("somma"),
+    tap: own("limits-sum", ".k-ring-sq[aria-pressed=true]"),
+  },
+  {
+    kind: "a micro's line",
+    first: own("micro", ".k-msky-bars"),
+    at: own("micro", ".k-msky-name"),
+    held: own("micro", FIELD),
+    tap: own("micro", ".k-msky-name[aria-expanded=true]"),
+  },
+  {
+    kind: "the gym's number",
+    at: at("#tenuti .k-steptap"),
+    held: at("#tenuti .k-livestep " + FIELD),
+    tap: at("#tenuti .k-steptap[aria-expanded=true]"),
+  },
+  {
+    kind: "a drink's step",
+    at: own("step", ".k-stepv"),
+    held: own("step", FIELD),
+    tap: own("step", ".k-stepends"),
+  },
+  {
+    kind: "a drink's time",
+    at: own("step", ".k-steppre"),
+    held: own("step", FIELD),
+    tap: own("step", ".k-stepends"),
+  },
+  {
+    kind: "a brand's name",
+    at: at("#confezioni .k-variant.k-hold", 1),
+    held: at("#confezioni .k-kinrow >> nth=0 >> " + FIELD),
+    tap: at("#confezioni .k-variant.k-hold:last-child[aria-pressed=true]"),
+  },
+];
+
+/** A finger on the piece: what it does, and what the browser made of it. */
+async function finger(page: Page, k: Kind) {
+  const cdp: CDPSession = await page.context().newCDPSession(page);
+  await page.goto("/kit");
+  await page.waitForLoadState("networkidle");
+  if (k.first) await k.first(page).tap();
+  const piece = k.at(page);
+  await piece.evaluate((e) => e.scrollIntoView({ block: "center", inline: "center" }));
+  const r = (await piece.boundingBox())!;
+  // whole pixels: 12 is 12
+  const [x, y] = [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)];
+  const hit = await piece.evaluate(
+    (e, [x, y]) => e.contains(document.elementFromPoint(x!, y!)),
+    [x, y],
+  );
+  expect(hit, "the finger is on the piece").toBe(true);
+  await page.evaluate(() => {
+    const w = window as unknown as { cancels: number };
+    w.cancels = 0;
+    document.addEventListener("pointercancel", () => (w.cancels += 1), true);
+  });
+  const send = (type: "touchStart" | "touchMove" | "touchEnd", dx = 0, dy = 0) =>
+    cdp.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: type === "touchEnd" ? [] : [{ x: x + dx, y: y + dy }],
+    });
+  return {
+    down: () => send("touchStart"),
+    /** In steps, as a finger goes: at once, so before the hold's time on any machine. */
+    slide: async (dx: number, dy: number, from = 0) => {
+      for (let i = 1; i <= 4; i++)
+        await send("touchMove", from + ((dx - from) * i) / 4, (dy * i) / 4);
+    },
+    up: () => send("touchEnd"),
+    cancels: () =>
+      page.evaluate(() => (window as unknown as { cancels: number }).cancels),
+  };
+}
+
+const seen = (page: Page, on: On | null, n: 0 | 1, why: string) =>
+  on ? expect(on(page), why).toHaveCount(n) : Promise.resolve();
+/** Long enough for what a lift sets off (a late click, a focus lost, a move) to have been. */
+const SETTLED = 300;
+const PAST = HOLD_MS + 150;
+
+for (const k of KINDS)
+  test.describe("held: " + k.kind, () => {
+    for (const [press, dx, dy, ms] of [
+      ["still", 0, 0, 0],
+      ["drifted 12 px sideways", LOCK_PX, 0, 0],
+      ["drifted 12 px down", 0, LOCK_PX, 0],
+      ["kept 2,5 s", 0, 0, 2500 - HOLD_MS],
+    ] as const)
+      test(press, async ({ page }) => {
+        const f = await finger(page, k);
+        await seen(page, k.held, 0, "nothing before the press");
+        await f.down();
+        if (dx || dy) await f.slide(dx, dy);
+        if (k.held) await seen(page, k.held, 1, "the hold acts, the finger still down");
+        else await page.waitForTimeout(PAST);
+        await page.waitForTimeout(ms);
+        await seen(page, k.held, 1, "it stands while the finger stays");
+        await f.up();
+        await page.waitForTimeout(SETTLED);
+        await seen(page, k.held, 1, "it stands once the finger has lifted");
+        // the hold's lift is no tap; where both do the same thing there is nothing to tell apart
+        if (!k.held || (k.tap && k.tap(page).toString() !== k.held(page).toString()))
+          await seen(page, k.tap, 0, "the tap's job is not done too");
+        expect(await f.cancels(), "the browser took the press for a scroll").toBe(0);
+      });
+
+    test("16 px sideways, then still: neither a hold nor a tap", async ({ page }) => {
+      const f = await finger(page, k);
+      await f.down();
+      await f.slide(LOCK_PX + 4, 0);
+      await page.waitForTimeout(PAST);
+      await f.up();
+      await page.waitForTimeout(SETTLED);
+      await seen(page, k.held, 0, "no hold");
+      await seen(page, k.tap, 0, "no tap");
+    });
+
+    test("tapped: its own job, never the hold's", async ({ page }) => {
+      const f = await finger(page, k);
+      await seen(page, k.tap, 0, "nothing before the tap");
+      await f.down();
+      await f.up();
+      await seen(page, k.tap, 1, "the tap's job");
+      await page.waitForTimeout(PAST);
+      if (k.held && (!k.tap || k.tap(page).toString() !== k.held(page).toString()))
+        await seen(page, k.held, 0, "the hold's is not done too");
+    });
+  });
+
+test("held, then slid: no row goes and no page turns (PAT-13, PAT-54, W-216)", async ({
+  page,
+}) => {
+  const grams = KINDS.find((k) => k.kind === "a line's grams")!;
+  const lines = page.locator("#ingredienti .k-irow");
+  let f = await finger(page, grams);
+  const all = await lines.count();
+  await f.down();
+  await seen(page, grams.held, 1, "the hold acts");
+  await f.slide(-100, 0);
+  const moved = await lines.evaluateAll(
+    (all) => all.filter((e) => (e as HTMLElement).style.transform).length,
+  );
+  expect(moved, "no line moved aside").toBe(0);
+  await f.up();
+  await page.waitForTimeout(SETTLED);
+  await expect(lines).toHaveCount(all);
+  await seen(page, grams.held, 1, "the field is still open");
+  // the same slide with no hold before it takes the line away
+  f = await finger(page, grams);
+  await f.down();
+  await f.slide(-100, 0);
+  await f.up();
+  await expect(lines).toHaveCount(all - 1);
+
+  // where no row is under the finger the slide is the page's: the gallery's leads to «#scorri»
+  const name = KINDS.find((k) => k.kind === "a box's name")!;
+  f = await finger(page, name);
+  await f.down();
+  await seen(page, name.held, 1, "the hold acts");
+  await f.slide(-100, 0);
+  await f.up();
+  await page.waitForTimeout(SETTLED);
+  expect(new URL(page.url()).hash).toBe("");
+  await seen(page, name.held, 1, "the field is still open");
+  f = await finger(page, name);
+  await f.down();
+  await f.slide(-100, 0);
+  await f.up();
+  await expect.poll(() => new URL(page.url()).hash).toBe("#scorri");
+});
