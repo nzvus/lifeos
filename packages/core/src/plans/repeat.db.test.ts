@@ -465,6 +465,20 @@ describe("«Ripeti» on an entry (PL-44)", () => {
     },
   );
 
+  it("repeated today, it still stands for the older blocco it fulfilled: nothing new today", async () => {
+    const oats = await item("food", "Avena");
+    const first = await eaten([line(oats, "Avena", "60")]);
+    await repeat(first);
+    // the day after he eats it before the day's Piano is written, and repeats that one too
+    const own = await eaten([line(oats, "Avena", "80")], {
+      day: TOMORROW,
+      startAt: instantAt(TOMORROW, 470, clock),
+    });
+    await repeat(own, at8, false, TOMORROW);
+    await writeDayPlan(db, a, TOMORROW, clock);
+    expect((await rows(TOMORROW)).map((r) => r.id)).toEqual([own]);
+  });
+
   it("left untapped on a day gone: planned, with no kcal and nothing done, even with «confermato» (PL-41, PL-42)", async () => {
     const { id } = await oats();
     await db.insert(s.settings).values({

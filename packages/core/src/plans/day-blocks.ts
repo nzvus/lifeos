@@ -90,6 +90,10 @@ const sameFoods = (b: Block, v: PlanEntry) => {
   return own.length > 0 && !!v.foods && own.sort().join() === [...v.foods].sort().join();
 };
 
+/** The blocchi that have started by the day: an entry linked to another stands for any it covers. */
+export const runningOn = (blocks: readonly Block[], day: IsoDate): ReadonlySet<string> =>
+  new Set(blocks.filter((b) => !b.from || day >= b.from).map((b) => b.id));
+
 /**
  * An entry covers a blocco when it is of one of its objects, or of its type (and category); one of
  * foods (PL-44) when it is of the same saved meal or the same foods, never by its type alone.
@@ -194,6 +198,7 @@ export function dayBlocks(p: {
       when: movedTo(s, "step") ?? ({ type: "unset" } as When),
     })),
   ];
+  const running = runningOn(p.blocks, p.day);
   // Which entry covers which blocco (one entry, one blocco): the engine reads it as `fromBlock`.
   const coverOf = (planEntries: readonly PlanEntry[], withSteps: boolean) => {
     const used = new Map<string, string>();
@@ -201,8 +206,10 @@ export function dayBlocks(p: {
       const v = planEntries.find((x) => !used.has(x.id) && fits(x));
       if (v) used.set(v.id, key);
     };
-    // An entry written from a blocco is that blocco's, whatever it holds now.
-    for (const v of planEntries) if (v.blockId) used.set(v.id, "block:" + v.blockId);
+    // An entry written from a blocco is that blocco's, whatever it holds now; one repeated by hand
+    // (PL-44) still stands for another's: its own starts the day after, or was stopped.
+    for (const v of planEntries)
+      if (v.blockId && running.has(v.blockId)) used.set(v.id, "block:" + v.blockId);
     for (const { block: b } of due) take("block:" + b.id, (v) => covers(b, v));
     if (withSteps)
       for (const s of stepRows) {

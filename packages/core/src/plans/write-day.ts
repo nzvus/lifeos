@@ -40,6 +40,7 @@ import { call, defineVerb } from "../verbs/door";
 import {
   dayBlocks,
   readPlanInput,
+  runningOn,
   type PlanEntry,
   type DayBlocksInput,
   type PlannedBlock,
@@ -303,7 +304,7 @@ function entryOf(
 }
 
 /**
- * The foods of the day's entries no blocco wrote, when a blocco of foods is there to be covered by
+ * The foods of the day's entries no running blocco has, when a blocco of foods is there to be covered by
  * one (PL-44): one narrow read, none on a day with no such blocco or no such entry.
  */
 async function foodsOf(
@@ -313,7 +314,12 @@ async function foodsOf(
   { blocks }: DayBlocksInput,
 ): Promise<PlanEntry[]> {
   const kinds = new Set(blocks.flatMap((b) => (b.lines ? [b.kind] : [])));
-  const ids = dayEntries.flatMap((v) => (!v.blockId && kinds.has(v.kind) ? [v.id] : []));
+  if (kinds.size === 0) return dayEntries;
+  const ids = dayEntries.flatMap((v) =>
+    kinds.has(v.kind) && !(v.blockId && runningOn(blocks, v.day).has(v.blockId))
+      ? [v.id]
+      : [],
+  );
   if (ids.length === 0) return dayEntries;
   const rows = await db
     .select({ entryId: entryLines.entryId, itemId: entryLines.itemId })
