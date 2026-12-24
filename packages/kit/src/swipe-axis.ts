@@ -1,3 +1,4 @@
+"use client";
 import { holdDown, LOCK_PX } from "./hold";
 
 /** How far a slide goes before letting go counts (px): one for a line, a strip, the page (W-258). */
