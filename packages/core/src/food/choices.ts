@@ -431,6 +431,13 @@ export type RecipeChoice = {
 /** One ricetta of a dish: its uses in the last 90 days weigh it in the dish's means (FD-02). */
 export type RecipeWay = Omit<RecipeChoice, "ways"> & { weigh: number };
 
+/**
+ * Something to log in it: a food, or a stima's totals. A pasto left with none stays in the Elenco, to
+ * be filled again or binned (W-244), and is offered nowhere else.
+ */
+export const hasFood = (r: Pick<RecipeChoice, "parts" | "estimate">): boolean =>
+  r.parts.length > 0 || r.estimate !== undefined;
+
 export type PartRow = {
   itemId: string;
   position: number;
@@ -443,7 +450,8 @@ export type PartRow = {
  * Pure: the live recipes as choices. Each part names its food's choice, or
  * its preferred product's when that product is still a choice; a part whose
  * food left the catalog, or with no quantity, is not added. A saved estimate
- * (in `estimates`, by recipe) carries its totals instead of parts.
+ * (in `estimates`, by recipe) carries its totals instead of parts. A recipe left with neither
+ * (`hasFood`) is no choice, unless asked for (`empty`: the Elenco, W-244).
  */
 export function recipeChoices(
   recipes: readonly { id: string; name: string }[],
@@ -453,6 +461,7 @@ export function recipeChoices(
   estimates: ReadonlyMap<string, Record<string, string>> = new Map(),
   /** Each recipe's life, when the reader counted it (MOD-20 «disusato»). */
   lives: ReadonlyMap<string, Life> = new Map(),
+  empty = false,
 ): RecipeChoice[] {
   const known = new Set(foods.map((f) => f.key));
   return recipes
@@ -495,7 +504,7 @@ export function recipeChoices(
       ...(lives.has(r.id) ? { life: lives.get(r.id)! } : {}),
       ...(estimates.has(r.id) ? { estimate: estimates.get(r.id)! } : {}),
     }))
-    .filter((r) => r.parts.length > 0 || r.estimate !== undefined)
+    .filter((r) => empty || hasFood(r))
     .sort((a, b) => a.name.localeCompare(b.name, "it"));
 }
 

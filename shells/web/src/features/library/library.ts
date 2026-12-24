@@ -215,6 +215,12 @@ export type MealInBox = {
   heldIn?: string[];
 };
 
+/** Whether «Registra» has something to log: a food or a stima's totals, in its usual ricetta (W-244). */
+export const canLog = (m: NonNullable<LibraryRow["meal"]>): boolean => {
+  const usual = m.ways?.[0]?.meal ?? m;
+  return usual.estimate || usual.parts.length > 0;
+};
+
 /** A food of a meal in its «Ingredienti» band: the choice's key, its words and its amount. */
 export type MealFood = {
   key: string;

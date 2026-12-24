@@ -35,6 +35,7 @@ import { catalogType } from "@lifeos/core/kinds/catalog";
 import { WAY_FIELD } from "@lifeos/core/kinds/object-types";
 import { disusedFilter, thingMark } from "@lifeos/core/catalog/disused";
 import {
+  canLog,
   firstPick,
   headValue,
   nameOfId,
@@ -317,7 +318,10 @@ function List({
         // its foods change in place (his §167).
         actions={[
           // logged now in one tap, «Annulla» in the toast (PAT-60, Q-178 (a)): no form
-          ...(server.log ? [logAction(log?.id ?? meal.id, log?.name ?? r.name)] : []),
+          // — nothing to log in one with no food left (W-244)
+          ...(server.log && canLog(meal)
+            ? [logAction(log?.id ?? meal.id, log?.name ?? r.name)]
+            : []),
           ...acts(r).filter((a) => a.key !== "startFrom"),
         ]}
         words={w.views}

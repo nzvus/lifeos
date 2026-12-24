@@ -247,6 +247,9 @@ export function linesData(
   const totals = mealTotals(lines, by);
   const kinds = mealKinds(lines, by);
   const base = mealNutrients(totals, kinds, mealFoods(lines, by));
+  // a pasto with no food left: nothing is known of it, so each number is «—», never 0 (FD-06, W-244)
+  const none = used.length === 0;
+  if (none) base.macros = base.macros.map((m) => ({ ...m, unknown: true }));
   return {
     ...base,
     ...(origins
@@ -271,7 +274,7 @@ export function linesData(
         refs.targets,
       ).map((l) =>
         // a food's own box: a limit it does not store is «—», typed in place, never a 0 (W-171)
-        eaten && !l.name && totals[LIMIT_FIELD[l.key]] === undefined
+        (eaten || none) && !l.name && totals[LIMIT_FIELD[l.key]] === undefined
           ? { ...l, unknown: true }
           : l,
       );
@@ -293,7 +296,7 @@ export function linesData(
       ]),
       refs.micros,
       origins,
-      eaten,
+      eaten || none,
     ),
   };
 }

@@ -40,6 +40,7 @@ import { titledWays, waysMean } from "@lifeos/core/food/ways";
 import { originWord } from "@/i18n/food";
 import { foodsCents, heldAndOwn, holdersOf } from "@/features/library/held";
 import {
+  hasFood,
   SNAPSHOT_FIELDS,
   weighed,
   type FoodChoice,
@@ -135,7 +136,8 @@ export async function readLibrary(
     : [];
   const [recipes, exercises, log, packs, preSession] = await Promise.all([
     needFoods
-      ? readRecipeChoices(db, owner, today, foods, LIBRARY_USE_DAYS)
+      ? // one with no food left too: in the list to be filled again or binned (W-244)
+        readRecipeChoices(db, owner, today, foods, LIBRARY_USE_DAYS, true)
       : Promise.resolve([] as RecipeChoice[]),
     needExercises
       ? (given.exercises ?? readExercises(db, owner, today))
@@ -555,7 +557,8 @@ export async function readLibrary(
   const marked = markedBy(
     away,
     new Set([
-      ...preferredFood(foods, recipes, today, use),
+      // the add's own stars: a pasto with no food is not offered there (W-244)
+      ...preferredFood(foods, recipes.filter(hasFood), today, use),
       ...preferredIds(exercises, today, use),
     ]),
   );
