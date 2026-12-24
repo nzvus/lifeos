@@ -52,7 +52,7 @@ export function Rail({
           ": tocca per " +
           word
         }
-        {...clock.handlers}
+        {...clock}
         {...edit.press(onTime ?? onRail)}
       >
         <span className="bar" />

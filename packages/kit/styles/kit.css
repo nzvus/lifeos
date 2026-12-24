@@ -5172,9 +5172,8 @@ body:has(> .k-shell > .k-nav):has(.k-pagefoot, .k-formfoot) .k-toastbar {
   clip-path: polygon(0 0, 100% 0, 100% 100%);
   pointer-events: none;
 }
-.k-dockchip.count > .k-misnum:has(> [data-under]) {
+.k-dockchip.count > .k-misnum[data-press] {
   border-radius: 4px 0 0 4px;
-  box-shadow: inset 0 0 0 2px var(--fam, var(--ink));
 }
 .k-dockchip.count:has(> .k-misin) {
   outline: none;
@@ -6358,22 +6357,6 @@ html {
 .k-editable > .k-misnum::after {
   inset: -2px 0;
 }
-.k-editable:has(> .k-misin) {
-  box-shadow: inset 0 0 0 2px var(--fam, var(--ink));
-}
-/* the same look on a tile whose hold changes its number (a misura's cell, a macro's ring:
-   `MisuraCell`, `MacroRings` — the tile then a group, `.editable`): its own 2 px edge, the field
-   with no rim of its own, the number in its own face (R3; before, a white-rimmed field, measured
-   12 Dec on Carote's rings) */
-:is(.k-mcell, .k-ring-sq).editable {
-  box-shadow: inset 0 0 0 2px var(--fam, var(--ink));
-}
-/* a marca's, a ricetta's, a confezione's tile typed over its name, a step's tile: the same edge */
-.k-variant:has(+ .k-misin, + .k-variantprice + .k-misin),
-.k-stepnum:has(+ .k-misin) {
-  outline: 2px solid var(--kin, var(--fam, var(--ink)));
-  outline-offset: -2px;
-}
 /* A tile at rest says what a touch does (PAT-13; Q-462 (A) «Angoli», his «yc» 11 Dec; his W-149:
    «va capito al volo cosa fanno se le tocco, cioè va intuito anche solo al vederle»). The corner
    is one language, in the tile's own colour: top right a tap changes this value (`.k-editable`,
@@ -6394,7 +6377,7 @@ html {
   .k-chead > .k-chead-line:first-of-type,
   .k-opens
 )::after,
-.k-hold:not(.k-head, .k-stato, .k-misnum, .k-steptap, .k-dockchip, .holding)::after {
+.k-hold:not(.k-head, .k-stato, .k-misnum, .k-steptap, .k-dockchip)::after {
   content: "";
   position: absolute;
   z-index: 3;
@@ -6419,14 +6402,14 @@ html {
   border-bottom-right-radius: inherit;
   clip-path: polygon(100% 0, 100% 100%, 0 100%);
 }
-.k-hold:not(.k-head, .k-stato, .k-misnum, .k-steptap, .k-dockchip, .holding)::after {
+.k-hold:not(.k-head, .k-stato, .k-misnum, .k-steptap, .k-dockchip)::after {
   top: 0;
   left: 0;
   border-top-left-radius: inherit;
   clip-path: polygon(0 0, 100% 0, 0 100%);
 }
 /* a marca's and a confezione's tile: the mark in the marca's own tint */
-.k-variant.k-hold:not(.holding)::after {
+.k-variant.k-hold::after {
   background: var(--kin, var(--fam, currentColor));
 }
 /* the pieces with no place of their own to hang the corner on */
@@ -8370,46 +8353,11 @@ body > .k-page {
   color: var(--muted);
 }
 
-/* §241 (e), his §251 and §253: a long press edits. While the finger holds, the title's own tile
-   (`.k-hlead`) fills like a bar from its start in its family's tone, behind the words, in
-   HOLD_MS (hold.ts): clipped to the tile's rounded shape, its moving edge rounded the same way —
-   never a rectangle over the head, never a white outline. No text selection nor the phone's
-   callout on a tile that holds. */
+/* no text selection nor the phone's callout on a tile that holds */
 .k-hold {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
-}
-.k-hold.holding > .k-hlead {
-  position: relative;
-  isolation: isolate;
-}
-.k-hold.holding > .k-hlead::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: color-mix(in oklab, var(--fam, var(--ink)) 34%, transparent);
-  clip-path: inset(0 100% 0 0 round var(--r-control));
-  pointer-events: none;
-  animation: k-hold 0.4s cubic-bezier(0.4, 0, 0.6, 1) forwards;
-}
-/* his §311: a marca's tile held fills the same way, then is a field with its name */
-.k-variant.k-hold.holding {
-  position: relative;
-  isolation: isolate;
-}
-.k-variant.k-hold.holding::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: color-mix(in oklab, var(--fam, var(--ink)) 34%, transparent);
-  clip-path: inset(0 100% 0 0 round var(--r-control));
-  pointer-events: none;
-  animation: k-hold 0.4s cubic-bezier(0.4, 0, 0.6, 1) forwards;
 }
 /* a tile's bin (W-163): the row's «+» while the tile is typed, the same box, brought in sight
    over the row (VariantRow `showBin`) */
@@ -8426,25 +8374,6 @@ body > .k-page {
 }
 .k-kinrow > .k-kinadd.k-binkey .k-glyph + .k-glyph {
   visibility: hidden;
-}
-@keyframes k-hold {
-  to {
-    clip-path: inset(0 0 0 0 round var(--r-control));
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .k-hold.holding > .k-hlead::after,
-  .k-variant.k-hold.holding::after {
-    animation: none;
-    clip-path: inset(0 0 0 0 round var(--r-control));
-  }
-}
-/* §241 (e): a box's title held is typed over itself; its tile keeps the tone it was held into
-   (his §251), a quiet ring for the caret */
-.k-head:has(+ .k-misin) > .k-hlead {
-  border-radius: var(--r-control);
-  background: color-mix(in oklab, var(--fam, var(--ink)) 32%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fam, var(--ink)) 60%, transparent);
 }
 .k-misin::selection {
   background: color-mix(in oklab, var(--fam, var(--ink)) 65%, transparent);
@@ -13364,12 +13293,9 @@ button.k-ring-sq > .k-num {
   inset: 0;
 }
 /* a micro he can change (Q-490 (A), his «yc» 13 Dec; W-126): the row is a `.k-editable` tile —
-   its corner, no dashed line, the field with no rim; typed, the row's own edge 2 px inside */
+   its corner, no dashed line, the field with no rim */
 .k-msky-row.k-editable .k-misnum {
   border-bottom: 0;
-}
-.k-msky-row.k-editable:has(.k-misin) {
-  box-shadow: inset 0 0 0 2px var(--fam, var(--ink));
 }
 .k-msky-row > .k-num:has(button) {
   position: relative;
@@ -13425,7 +13351,7 @@ button.k-ring-sq > .k-num {
 .k-msky-row:has(.k-misin) .k-msky-band {
   display: inline;
 }
-.k-msky-row:has(.k-misin) .k-msky-band ~ * {
+.k-msky-row[data-press="open"] .k-msky-band ~ * {
   display: none;
 }
 .k-msky-pct.factor.own,
@@ -13670,11 +13596,6 @@ button.k-ring-sq > .k-num {
   width: 9px;
   height: 9px;
 }
-/* held (a cibo's own box: its start chosen, a stato off for it): the tile's edge while the
-   finger stays, the kit's one hold (`useHold`) */
-.k-statorow > .k-stato.k-hchip.k-hold.holding {
-  box-shadow: inset 0 0 0 2px var(--ink);
-}
 /* a start with no tile of its own (bought raw): only its lock, in the tile's middle */
 .k-statorow > .k-stato.k-hchip.bare.locked:not(.open) > .k-statolock {
   position: static;
@@ -13730,6 +13651,7 @@ button.k-ring-sq > .k-num {
 /* the name: the save tile's mirror at the other end — its rim, tint and colour — as wide as
    its name (W-117) */
 .k-livename {
+  --kin: var(--heat-good);
   display: flex;
   flex: none;
   align-items: center;
@@ -13751,11 +13673,10 @@ button.k-livename {
   user-select: none;
   -webkit-user-select: none;
 }
-/* held: ringed as a held chip is; a long name shortens before its verbs do */
+/* held: a long name shortens before its verbs do */
 .k-livehead.held > .k-livename {
   flex: 0 1 auto;
   min-width: var(--touch);
-  box-shadow: inset 0 0 0 var(--ring) var(--ink);
 }
 .k-livehead.held > .k-livename > span {
   overflow: hidden;
@@ -14463,9 +14384,6 @@ button.k-livename {
   border-radius: var(--r-control);
   background: none;
 }
-.k-livestep .k-steptap.holding {
-  background: color-mix(in srgb, var(--ink) 12%, transparent);
-}
 /* its «cos'è» open: the tile ringed once (the focus ring is that ring), the text under the tiles */
 /* a finger's tap; the keyboard keeps its ring (:focus-visible) */
 .k-livestep > .k-step:has(.k-steptap):not(:has(:focus-visible)):focus-within {
@@ -15081,6 +14999,80 @@ button.k-blockhead[aria-pressed="true"] > span {
   to {
     transform: translate(calc(var(--x) * 1.3), calc(var(--y) + var(--f))) rotate(var(--r));
     opacity: 0;
+  }
+}
+/* ---------- a thing held, a thing being changed (W-262, PAT-13; `press-mark.ts`) ----------
+   One drawing for the whole app, on the tile that is seen, in its own colour; no piece adds its
+   own (`press-mark.test.ts`). The finger stays: the tile fills like a bar behind its words, in
+   HOLD_MS, clipped to its corners — the first 150 ms nothing, so a tap or a scroll that starts
+   there never lights it. The hold acts: full, its edge 2 px inside. What it opened is there: the
+   edge alone. Gone, it fades in --t-base. All in one ::after, so nothing of the tile changes. */
+:where([data-press]) {
+  position: relative;
+  border-radius: var(--r-control);
+}
+[data-press] {
+  isolation: isolate;
+}
+/* a tile that is itself the value being typed keeps its ground: only its words are not seen */
+[data-under][data-press] {
+  visibility: visible;
+  -webkit-text-fill-color: transparent;
+}
+[data-under][data-press] > * {
+  visibility: hidden;
+}
+/* the edge says it is typed: no focus ring round it too */
+[data-press="open"]:focus-within {
+  outline: none !important;
+}
+/* `#press` is no element: its weight, over the corner a tile may have there */
+:is([data-press], #press)::after {
+  --press: var(--kin, var(--mu, var(--fam, var(--ink))));
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: auto;
+  height: auto;
+  border-radius: inherit;
+  background: transparent;
+  box-shadow: inset 0 0 0 2px transparent;
+  clip-path: none;
+  pointer-events: none;
+  transition:
+    background-color var(--t-base) var(--ease),
+    box-shadow var(--t-base) var(--ease);
+}
+:is([data-press="down"], #press)::after {
+  background: color-mix(in oklab, var(--press) 34%, transparent);
+  animation: k-hold 0.4s both;
+}
+:is([data-press="held"], #press)::after {
+  background: color-mix(in oklab, var(--press) 34%, transparent);
+  box-shadow: inset 0 0 0 2px var(--press);
+}
+:is([data-press="open"], #press)::after {
+  box-shadow: inset 0 0 0 2px var(--press);
+}
+/* reduced motion: no fill to watch, so nothing lights before the hold has acted */
+@media (prefers-reduced-motion: reduce) {
+  :is([data-press="down"], #press)::after {
+    background: none;
+  }
+}
+/* a bar is all colour: over it, not behind */
+.bar:is([data-press], #press)::after {
+  z-index: 1;
+}
+@keyframes k-hold {
+  0%,
+  38% {
+    clip-path: inset(0 100% 0 0 round var(--r-control));
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  100% {
+    clip-path: inset(0 0 0 0 round var(--r-control));
   }
 }
 /* ---------- the moves of a thing that opens (VIS-90; his Q-579 (B), 18 Dec) ----------

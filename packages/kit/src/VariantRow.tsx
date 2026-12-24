@@ -249,8 +249,7 @@ export function VariantChip({
   const toBin = useHold(binOnly ? () => onHeld?.(true) : undefined);
   const holds = !!editor || binOnly;
   const tint = v.tint ? { style: { "--kin": v.tint } as CSSProperties } : {};
-  const held =
-    (holds ? " k-hold" : "") + (edit.holding || toBin.holding ? " holding" : "");
+  const held = holds ? " k-hold" : "";
   if (v.edit?.own)
     return (
       <>
@@ -260,7 +259,7 @@ export function VariantChip({
           className={"k-chip k-hchip k-kin k-variant paired" + (on ? " on" : "") + held}
           aria-pressed={on}
           {...tint}
-          {...toBin.handlers}
+          {...toBin}
           {...edit.press(onPick)}
         >
           <span className="k-kinname">{v.label}</span>
@@ -311,7 +310,7 @@ export function VariantChip({
         aria-pressed={on}
         {...named}
         {...tint}
-        {...toBin.handlers}
+        {...toBin}
         {...edit.press(onPick)}
       >
         <Face v={v} on={on} lone={lone} />

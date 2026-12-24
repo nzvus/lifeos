@@ -67,7 +67,7 @@ export function LiveHead({
 }) {
   const [open, setOpen] = useState(false);
   const [on, setOn] = useState(false);
-  const { handlers } = useHold(held && (() => setOn(true)));
+  const hold = useHold(held && (() => setOn(true)));
   const none = !held;
   // the verbs gone (a set starts): the head is back, and stays so when they return
   useEffect(() => {
@@ -79,6 +79,7 @@ export function LiveHead({
       <button
         type="button"
         className="k-livename"
+        data-press="open"
         aria-label={name + ": " + held.shut}
         aria-expanded="true"
         onClick={() => setOn(false)}
@@ -89,7 +90,7 @@ export function LiveHead({
     </div>
   );
   const title = held ? (
-    <button type="button" className="k-livename" aria-expanded="false" {...handlers}>
+    <button type="button" className="k-livename" aria-expanded="false" {...hold}>
       {name}
     </button>
   ) : (
@@ -231,6 +232,7 @@ export function LiveChips({
           <button
             type="button"
             className={"k-livechip on" + mu(c.hue) + (c.off ? " off" : "")}
+            data-press="open"
             aria-label={c.name + ": " + held.shut}
             aria-expanded="true"
             onClick={held.onShut}
