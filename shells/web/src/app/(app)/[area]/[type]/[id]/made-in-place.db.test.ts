@@ -21,6 +21,7 @@ vi.mock("@/app/_server/env", () => ({
   env: () => ({ BETTER_AUTH_SECRET: "a-secret-only-for-this-test-0123456789" }),
 }));
 vi.mock("@/app/_server/clock", async () => ({
+  ownerToday: async () => "2026-12-24",
   ownerClock: async () => ({
     clock: { zone: "Europe/Rome", dayStartMinute: 0 },
     weights: {},
