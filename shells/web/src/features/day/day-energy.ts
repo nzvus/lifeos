@@ -5,7 +5,7 @@
  * are the hours' pieces at the day's end (totals = parts). Sessions still planned add to
  * «allenamento» from now to the day's end, as `daySpend` counts them.
  */
-import type { DayHoursData, DayLane, EnergyData } from "@lifeos/kit";
+import { tint, type DayHoursData, type DayLane, type EnergyData } from "@lifeos/kit";
 import { DAY_TAGS, dayHours, type DayTag, type PricedDay } from "@lifeos/core/energy";
 import type { FoodTargets } from "@lifeos/core/day";
 import { daySpend, type DayNow, type Tune } from "./burn";
@@ -163,7 +163,7 @@ export function dayEnergy(a: {
                   {
                     m: p.m,
                     kcal: p.kcal,
-                    c: p.sub ? `var(--moment-${p.sub})` : a.tone,
+                    c: p.sub ? tint(`moment-${p.sub}`) : a.tone,
                     mk: p.mk ?? {},
                     ...(p.planned ? { planned: true } : {}),
                   },

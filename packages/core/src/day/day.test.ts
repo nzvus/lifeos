@@ -115,6 +115,28 @@ describe("one logical day (V-01)", () => {
     expect(day.timed.find((i) => i.id === BREAKFAST)!.fulfils).toBe(planned);
   });
 
+  it("folds both planned entries one done fulfils, as the read door does (W-263)", async () => {
+    const two = [];
+    for (const hour of ["07", "08"])
+      two.push(
+        await add(a, {
+          status: "planned",
+          startAt: new Date(`2026-10-10T${hour}:00:00.000Z`),
+        }),
+      );
+    await db.insert(s.entryLinks).values(
+      two.map((toId) => ({
+        userId: a.id,
+        fromId: BREAKFAST,
+        toId,
+        relation: "fulfils" as const,
+      })),
+    );
+    const day = await loadDay(db, a, DAY);
+    const all = [...day.timed, ...day.untimed].map((i) => i.id);
+    for (const id of two) expect(all).not.toContain(id);
+  });
+
   it("shows another person nothing of mine, and me nothing of theirs", async () => {
     const theirs = await add(b, { startAt: new Date("2026-10-10T10:00:00.000Z") });
     const mine = await loadDay(db, a, DAY);

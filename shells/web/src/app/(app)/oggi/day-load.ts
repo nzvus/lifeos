@@ -75,6 +75,7 @@ import {
   type CompoundContext,
 } from "@/features/day/compounds";
 import { isRunning, present } from "@/features/day/present";
+import { afterNight, rowToOpen } from "@/features/day/band-row";
 import { dayAnchors } from "@/features/day/advised";
 import { readSessionViews } from "@/features/training/session-score";
 import { readDayBrands } from "./day-brands";
@@ -109,6 +110,8 @@ export type DayAt = {
   write: boolean;
   /** The entry just logged from ⊕ (`fatto=<id>`), named for its toast. */
   arrivedId?: string | undefined;
+  /** The type whose row the address opens (`apri=<type>`, `band/door`). */
+  openType?: string | string[] | undefined;
 };
 export type DayRead = Awaited<ReturnType<typeof loadDay>>;
 
@@ -143,7 +146,7 @@ function bothOf(his: Estimates, rest: Estimates): Estimates {
 }
 
 export async function loadDay(db: Db, owner: Owner, of: DayAt) {
-  const { date, now, area, known, write, arrivedId } = of;
+  const { date, now, area, known, write, arrivedId, openType } = of;
   const { clock } = known;
   const today = logicalDay(now, clock);
   // The week up to today (and the viewed day, when it is ahead): one set of queries.
@@ -467,14 +470,22 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
   const ticked = arrivedId
     ? items.find((i) => i.id === arrivedId && i.status === "done")
     : undefined;
-  const pickT = day.timed.filter(notWater);
-  const pickU = day.untimed.filter(notWater);
+  const [pickT, pickU] = afterNight(
+    day.timed.filter(notWater),
+    day.untimed.filter(notWater),
+    night,
+  );
+  const opens = rowToOpen(openType, [...pickT, ...pickU], items, night);
   const [rowsT = [], untimed = []] = await Promise.all(
     [pickT, pickU].map((pick) =>
       kept(db, owner, "dayRows", { rowsIn, pick }, async () => dayRows(rowsIn, pick)),
     ),
   );
-  const timedRows = rowsT.map((r, k) => ({ ...r, minute: pickT[k]!.minute! }));
+  const timedRows = rowsT.map((r, k) => ({
+    ...r,
+    // the body's day has no hour: it stands at its night's (`afterNight`)
+    minute: pickT[k]!.minute ?? night!.minute!,
+  }));
   // Each meal its own box, a role's meals one after the other (his §205: «se ci sono altri pasti
   // sempre a cena questa cosa semplicemente si ripete»); no group box any more.
   const rows = timedRows;
@@ -552,6 +563,7 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
     planned,
     brands,
     water: waterNow,
+    opens,
     arrivedTitle: ticked ? present(ticked).title : null,
     closed,
     boundaryMin: clock.boundaryMin,

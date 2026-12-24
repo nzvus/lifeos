@@ -13,6 +13,9 @@ import {
   PageHeader,
   type ComposerLine,
   type FindItem,
+  Page,
+  Say,
+  Section,
 } from "@lifeos/kit";
 import { training } from "@/i18n/training";
 
@@ -80,7 +83,7 @@ function Draft({
   );
   const e = state.errors;
   return (
-    <main className="k-page">
+    <Page still>
       <Composer
         counted={false}
         lines={lines}
@@ -93,7 +96,7 @@ function Draft({
           <>
             <PageHeader title={title} back={back} of={{ fam: "train" }} />
             {e["form"] && <Banner text={e["form"]} />}
-            <div className="k-section">
+            <Section holds="words">
               <Field
                 name="name"
                 label={w.name}
@@ -103,11 +106,11 @@ function Draft({
                 defaultValue={state.name}
                 error={e["name"]}
               />
-            </div>
+            </Section>
           </>
         }
         title={{ label: w.exercises, node: w.exercises }}
-        empty={<p className="k-help">{e["lines"] ?? w.empty}</p>}
+        empty={<Say as="help">{e["lines"] ?? w.empty}</Say>}
         errors={e}
         canSave
         saveLabel={w.save}
@@ -115,6 +118,6 @@ function Draft({
         action={submit}
         busy={pending}
       />
-    </main>
+    </Page>
   );
 }

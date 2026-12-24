@@ -126,7 +126,9 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   period's readers take the last by hour (`core/engines/signals` `totalByDay`: Progress,
   Goals, Links, the tracker); a count at an hour is a reading of its own, one with no
   hour replaces the day's closing one (`core/entries` `readingOf`); a device's day by
-  `core/band/which.ts` `stepsRead`, a correction by `core/entries/beside.ts`.
+  `core/band/which.ts` `stepsRead`, a correction by `core/entries/beside.ts`. Its hours reach its own
+  row in Oggi (`core/band/opened.ts` `openedSteps`: only with the count they make, never beside a
+  typed one), off (`BAND_SHOWN`), drawn by nothing yet.
 - **BD-41** Steps priced by cadence, net of 1 MET by body mass: without minute counts 30 % in walks
   (≥ 100 steps/min, 3.0–3.8 MET), the rest incidental (2.0–2.5 MET). First subtract the steps of
   runs and walks priced by distance (run 165/min; walk metres ÷ (0.415 × height)). [E4a,
@@ -152,7 +154,8 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   made on an old page (step 5, his W-26).
 - **BD-44** **The band** enters from the file Gadgetbridge exports (Q-624 (a)): the day's steps
   (BD-40), the night with its minutes awake, deep, light and REM, the body's day (pulse, stress,
-  blood oxygen), at most 14 rows a day in all. Read again, nothing doubles; an older file undoes
+  blood oxygen), at most 14 rows a day with one sleep, 2 more for each other one. A sleep begun, not ended and with no
+  minute in any phase is none. Read again, nothing doubles; an older file undoes
   nothing; a row the user binned stays binned. WHEN a night is both typed and the band's THEN with
   both ends within 30 minutes the band's times are read with the user's «Qualità», else the typed
   night, and the two are said to differ until one is binned; both stay stored (Q-657 (a), 23 Dec).
@@ -161,8 +164,15 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   the band's times; a time said again at its own minute is no correction. A night read whole over
   its pieces keeps one row, with the «Qualità» said on another.
   Health Connect waits for a second source. [BODY-32, BODY-28, W-233] — Today: the reader, the rule
-  and the verb built (`core/band`; `putBand` in `band/write.ts`); nothing calls it yet, and no
-  screen marks a night that differs.
+  and the verb built (`core/band`); the phone app's page reads the file on opening and on return, at
+  most once an hour, and sends only what is new (`features/band`), on since the user's yes of 23
+  Dec (`BAND_WRITES`); no screen marks a night that differs. `/oggi/<day>?apri=steps|sleep` opens
+  that row, the address of the Smartband row's tiles in Impostazioni (`features/band/door.ts`). A
+  night's phases are handed to its row (`openedNight`; what the band gives no phase for is said
+  apart), drawn by nothing yet. The body's day is written and on no screen (`core/band/shown.ts`)
+  until its picture is seen (Q-662): built, right after the night, among the untimed with no night
+  (Q-660 (a), `features/day/band-row.ts`). `scripts/band/rows.ts` counts the band's rows and takes
+  them all to the bin.
 - **BD-45** **Movimento by the hour** (OBJ-48) is a state read by the signals' engine (MOD-65):
   **in moto** inside a span (a session, a trip); between two placed readings **fermo**
   when the steps made outside the spans are under 5 000 ÷ 16 an hour (the sedentary line of

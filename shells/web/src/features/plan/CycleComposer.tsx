@@ -15,6 +15,10 @@ import {
   PageHeader,
   type ComposerLine,
   type FindItem,
+  Group,
+  Key,
+  Page,
+  Say,
 } from "@lifeos/kit";
 import { plan } from "@/i18n/plan";
 import { newStepKey } from "./cycle-keys";
@@ -94,7 +98,7 @@ function Draft({
     ]);
   const e = state.errors;
   return (
-    <main className="k-page">
+    <Page still>
       <Composer
         counted={false}
         lines={lines}
@@ -103,7 +107,7 @@ function Draft({
         hour={hour}
         findLabel={w.find}
         search={
-          <div className="k-stack g2">
+          <Group>
             <Find
               items={candidates}
               label={w.find}
@@ -111,14 +115,8 @@ function Draft({
               clearOnPick
               onPick={(x) => add(x.id, x.name, x.meta)}
             />
-            <button
-              type="button"
-              className="k-btn secondary"
-              onClick={() => add(null, w.rest)}
-            >
-              {w.addRest}
-            </button>
-          </div>
+            <Key onPress={() => add(null, w.rest)}>{w.addRest}</Key>
+          </Group>
         }
         head={
           <>
@@ -127,7 +125,7 @@ function Draft({
           </>
         }
         title={{ label: w.steps, node: w.steps }}
-        empty={<p className="k-help">{e["lines"] ?? w.empty}</p>}
+        empty={<Say as="help">{e["lines"] ?? w.empty}</Say>}
         errors={e}
         canSave
         saveLabel={w.save}
@@ -135,6 +133,6 @@ function Draft({
         action={submit}
         busy={pending}
       />
-    </main>
+    </Page>
   );
 }

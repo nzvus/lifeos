@@ -5,7 +5,7 @@
 export const bandDoor = {
   title: "Prova smartband",
   context: "Chrome riapre da solo un file scelto una volta?",
-  row: { value: "3 aperture", meta: "in 2 giorni: il file si riapre da solo?" },
+  row: "3 aperture in 2 giorni: il file si riapre da solo?",
   now: "Adesso",
   list: "Aperture",
   pick: "Scegli il file della smartband",

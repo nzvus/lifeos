@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { PlanBox } from "./PlanBox";
+import { Box } from "./Box";
 import { SHUT_ROW, ShutBox, ThingBox } from "./ThingBox";
 
 const entry = {
@@ -71,6 +72,16 @@ describe("ShutBox and SHUT_ROW (PAT-109, PAT-110 the rows: one shut row for the 
     const shut = renderToStaticMarkup(<ShutBox entry={judged} />);
     const library = renderToStaticMarkup(<PlanBox {...SHUT_ROW} entry={judged} />);
     expect(classes(shut)).toBe(classes(library));
+  });
+  it("a row in bands that is a link has the same icon: its cell is the tile (VIS-111, UI-81)", () => {
+    const link = { ...entry, href: "/profilo/cestino" };
+    const icon = (html: string) => /k-lead.*?<svg/.exec(html)![0];
+    const banded = renderToStaticMarkup(
+      <Box density="row" rail={false} bands entry={link} />,
+    );
+    const plain = renderToStaticMarkup(<Box density="row" rail={false} entry={link} />);
+    expect(icon(banded)).toBe(icon(renderToStaticMarkup(<ShutBox entry={entry} />)));
+    expect(icon(plain)).not.toBe(icon(banded));
   });
 });
 

@@ -3,7 +3,7 @@
  * (PAT-90). A type with plain declared fields will get the generated `ObjectForm` here; a type
  * with a specialisation brings its own editor (PAT-61).
  */
-import { PageHeader } from "@lifeos/kit";
+import { PageHeader, Page, Section } from "@lifeos/kit";
 import { TrackerForm } from "@/features/account/TrackerForm";
 import { tracker } from "@/i18n/tracker";
 import { ExerciseForm } from "@/features/library/ExerciseForm";
@@ -31,12 +31,12 @@ export type NewForm = {
 };
 
 const trackerNew: NewFormRender = (back) => (
-  <main className="k-page">
+  <Page still>
     <PageHeader title={tracker.page.newTitle} back={back} of={{ fam: "habit" }} />
-    <section className="k-section g3" aria-label={tracker.page.newTitle}>
+    <Section label={tracker.page.newTitle}>
       <TrackerForm action={createTracker} />
-    </section>
-  </main>
+    </Section>
+  </Page>
 );
 
 export const NEW_FORMS: Record<string, NewForm> = {

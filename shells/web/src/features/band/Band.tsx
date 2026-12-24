@@ -1,0 +1,50 @@
+"use client";
+/**
+ * The band's two places on the page (W-233): its run, started where the page is (`BandStart`, in
+ * the signed-in layout), and its row in Impostazioni (`BandRow`). Both do nothing without the
+ * phone app's hand (DT-67); what they need comes by an import of its own only then, so no page
+ * of a browser carries it.
+ */
+import { useEffect, useState, type ComponentType } from "react";
+import { bandHand } from "@lifeos/app/device/band";
+import type { BandUser } from "./here";
+import type { BandBoxProps } from "./BandBox";
+
+export function BandStart(user: BandUser) {
+  const { owner, send } = user;
+  const { timeZone, boundaryMin } = user.clock;
+  useEffect(() => {
+    const hand = bandHand();
+    if (!hand) return;
+    const clock = { timeZone, boundaryMin };
+    const seen = () => {
+      if (document.visibilityState !== "visible") return;
+      // after the page is drawn: reading a month of minutes is work on the page's own thread
+      window.requestIdleCallback(
+        () =>
+          void import("./here").then(
+            (m) => m.opened(hand, { owner, clock, send }),
+            () => {}, // no network: at the next return
+          ),
+        { timeout: 5000 },
+      );
+    };
+    seen();
+    document.addEventListener("visibilitychange", seen);
+    return () => document.removeEventListener("visibilitychange", seen);
+  }, [owner, timeZone, boundaryMin, send]);
+  return null;
+}
+
+export function BandRow(props: Omit<BandBoxProps, "hand">) {
+  const [Row, setRow] = useState<ComponentType<BandBoxProps> | null>(null);
+  const [hand] = useState(bandHand);
+  useEffect(() => {
+    if (hand)
+      void import("./BandBox").then(
+        (m) => setRow(() => m.BandBox),
+        () => {},
+      );
+  }, [hand]);
+  return hand && Row ? <Row {...props} hand={hand} /> : null;
+}

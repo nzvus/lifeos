@@ -12,7 +12,7 @@ import {
   type Equipment,
   type Rack,
 } from "@lifeos/core/engines/training";
-import { F, type BoxEntry, type Fact } from "@lifeos/kit";
+import { F, tint, type BoxEntry, type Fact } from "@lifeos/kit";
 import { training } from "@/i18n/training";
 import {
   dayE1rm,
@@ -315,7 +315,7 @@ export function sessionBox(
       : {}),
     ...(split.length
       ? {
-          strip: split.map((m) => ({ w: m.pct, c: "var(--muscle-" + m.key + ")" })),
+          strip: split.map((m) => ({ w: m.pct, c: tint(`muscle-${m.key}`) })),
           pills: split.map((m) => ({ t: m.label + " " + F.num(m.pct, "%") })),
         }
       : {}),

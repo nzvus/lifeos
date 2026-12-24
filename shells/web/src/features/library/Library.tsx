@@ -18,6 +18,7 @@ import {
   type CollectionPick,
   type PlanAction,
   SHUT_ROW,
+  Section,
 } from "@lifeos/kit";
 import { useObjectVerbs, type VerbServer } from "@/features/objects/use-object-verbs";
 import { common } from "@/i18n/common";
@@ -474,7 +475,7 @@ function List({
       <Box key={r.key} density="row" rail={false} entry={row(tab, r, value(r))} />
     );
   return (
-    <section className="k-section g3" aria-label="Catalogo">
+    <Section label="Catalogo">
       <Collection
         rows={collectionRows(lists[tab], keys, nodeOf)}
         // what he hardly uses, out until this is on or the search names it (MOD-20, Q-300 (a))
@@ -520,6 +521,6 @@ function List({
       />
       {verbs.sheet}
       {verbs.toast}
-    </section>
+    </Section>
   );
 }

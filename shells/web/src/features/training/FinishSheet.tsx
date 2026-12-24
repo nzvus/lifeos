@@ -5,7 +5,7 @@
  * only from here; «Continua» goes back.
  */
 import { useState } from "react";
-import { F } from "@lifeos/kit";
+import { F, Key, Say, ScreenAsk, Group } from "@lifeos/kit";
 import type { GymExercise } from "./Gym";
 import { workDone } from "./gym-parts";
 
@@ -35,85 +35,63 @@ export function FinishSheet({
   const warm = exercises.reduce((n, e) => n + e.done.filter((d) => d.warmup).length, 0);
   const untouched = exercises.filter((e) => e.done.length === 0);
   return (
-    <div className="k-sheet-wrap k-screen">
-      <button
-        type="button"
-        className="k-dim"
-        aria-label="Torna all’allenamento"
-        onClick={onBack}
-      />
-      <section className="k-sheet" role="dialog" aria-label="Finire l’allenamento">
-        <span className="handle" />
-        <div className="k-sh">
-          <h2>Finire l’allenamento?</h2>
-          {minutes !== null && <span className="k-meta">{F.num(minutes, "min")}</span>}
-        </div>
-        <div className="k-sbody">
-          <p className="k-body">
-            {F.plural(work, "serie fatta", "serie fatte")} in{" "}
-            {F.plural(exercises.length - untouched.length, "esercizio", "esercizi")}
-            {warm > 0 && (
-              <>, più {F.plural(warm, "di riscaldamento", "di riscaldamento")}</>
-            )}
-            .
-          </p>
-          {untouched.length > 0 && (
-            <p className="k-body">
-              Senza serie, segnati come saltati: {untouched.map((e) => e.name).join(", ")}
-              .
-            </p>
-          )}
-          {toAdd.length > 0 && (
-            <div className="k-stack g1">
-              <p className="k-body">Sotto le 10 serie a settimana:</p>
-              <ul className="k-help" style={{ margin: 0, paddingLeft: 18 }}>
-                {toAdd.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ul>
-              <p className="k-help">
-                Se hai tempo, aggiungilo ora da «Poi», o mettilo nella routine.
-              </p>
-            </div>
-          )}
-          {(routine || saved) && (
-            <div className="k-stack g1">
-              <p className="k-body">
-                Oggi esercizi o ordine diversi da «{routine?.name ?? saved}».
-              </p>
-              {saved ? (
-                <p className="k-help" role="status">
-                  Salvati in «{saved}».
-                </p>
-              ) : (
-                <button
-                  type="button"
-                  className="k-btn secondary"
-                  onClick={async () => {
-                    if (routine && (await onSaveRoutine())) setSaved(routine.name);
-                  }}
-                >
-                  Salva nella routine
-                </button>
-              )}
-            </div>
-          )}
-          <p className="k-help">Potrai riprenderlo dopo, dalla sessione.</p>
-        </div>
-        <div className="foot">
-          <button type="button" className="k-btn secondary k-grow" onClick={onBack}>
+    <ScreenAsk
+      label="Finire l’allenamento"
+      back="Torna all’allenamento"
+      title="Finire l’allenamento?"
+      {...(minutes !== null ? { meta: F.num(minutes, "min") } : {})}
+      onBack={onBack}
+      foot={
+        <>
+          <Key wide onPress={onBack}>
             Continua
-          </button>
-          <button
-            type="button"
-            className="k-btn primary k-grow"
-            aria-busy={busy}
-            onClick={onFinish}
-          >
+          </Key>
+          <Key rank="main" wide busy={busy} onPress={onFinish}>
             Finisci
-          </button>
-        </div>
-      </section>
-    </div>
+          </Key>
+        </>
+      }
+    >
+      <Say as="text">
+        {F.plural(work, "serie fatta", "serie fatte")} in{" "}
+        {F.plural(exercises.length - untouched.length, "esercizio", "esercizi")}
+        {warm > 0 && <>, più {F.plural(warm, "di riscaldamento", "di riscaldamento")}</>}.
+      </Say>
+      {untouched.length > 0 && (
+        <Say as="text">
+          Senza serie, segnati come saltati: {untouched.map((e) => e.name).join(", ")}.
+        </Say>
+      )}
+      {toAdd.length > 0 && (
+        <Group holds="words">
+          <Say as="text">Sotto le 10 serie a settimana:</Say>
+          <Say as="help" list={toAdd} />
+          <Say as="help">
+            Se hai tempo, aggiungilo ora da «Poi», o mettilo nella routine.
+          </Say>
+        </Group>
+      )}
+      {(routine || saved) && (
+        <Group holds="words">
+          <Say as="text">
+            Oggi esercizi o ordine diversi da «{routine?.name ?? saved}».
+          </Say>
+          {saved ? (
+            <Say as="help" now="status">
+              Salvati in «{saved}».
+            </Say>
+          ) : (
+            <Key
+              onPress={async () => {
+                if (routine && (await onSaveRoutine())) setSaved(routine.name);
+              }}
+            >
+              Salva nella routine
+            </Key>
+          )}
+        </Group>
+      )}
+      <Say as="help">Potrai riprenderlo dopo, dalla sessione.</Say>
+    </ScreenAsk>
   );
 }

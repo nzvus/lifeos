@@ -26,6 +26,7 @@ import {
 } from "../engines/time";
 import { clockMin, type DayMin } from "../engines/planning";
 import { pairSides, type RepSet } from "../engines/training/sides";
+import { unseen } from "../band/shown";
 import { subcategoryOf, type Family, type Kind, type KindRegistry } from "../kinds";
 import type { DayRows, EntryRow, MoneyRow, SetRow } from "./read";
 
@@ -106,11 +107,15 @@ export function composeDay(rows: DayRows, registry: KindRegistry): Day {
     if (v.text) drawing.set(v.itemId, { ...drawing.get(v.itemId), [v.field]: v.text });
   const live = new Set(rows.entries.map((e) => e.id));
 
-  // done → the planned entry it fulfils; the planned one leaves the day.
+  // done → the planned entry it fulfils; every planned one fulfilled leaves the day, two of one
+  // done too, as the read door has it (W-263).
   const fulfils = new Map<string, string>();
+  const folded = new Set<string>();
   for (const l of rows.links)
-    if (l.relation === "fulfils" && live.has(l.toId)) fulfils.set(l.fromId, l.toId);
-  const folded = new Set(fulfils.values());
+    if (l.relation === "fulfils" && live.has(l.toId)) {
+      fulfils.set(l.fromId, l.toId);
+      folded.add(l.toId);
+    }
 
   const toItem = (e: EntryRow): DayItem => {
     const kind = registry.get(e.kind);
@@ -168,9 +173,11 @@ export function composeDay(rows: DayRows, registry: KindRegistry): Day {
     };
   };
 
-  const byCreation = [...rows.entries].sort(
-    (a, b) => a.createdAt.getTime() - b.createdAt.getTime() || a.id.localeCompare(b.id),
-  );
+  const byCreation = rows.entries
+    .filter((e) => !unseen(e.kind))
+    .sort(
+      (a, b) => a.createdAt.getTime() - b.createdAt.getTime() || a.id.localeCompare(b.id),
+    );
   const items = new Map(
     byCreation.filter((e) => !folded.has(e.id)).map((e) => [e.id, toItem(e)]),
   );

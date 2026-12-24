@@ -21,6 +21,7 @@ import {
   type LivePart,
   type LiveStep,
   type LiveVerb,
+  Group,
 } from "@lifeos/kit";
 import { add } from "@/i18n/add";
 import { training } from "@/i18n/training";
@@ -273,7 +274,7 @@ export function GymAdd({
       node: <ShutBox entry={c.entry} />,
     }));
   return (
-    <div className="k-liveadd">
+    <Group flow="live">
       <AddTile
         results={results}
         onPick={(r) => onPick(r.id)}
@@ -286,6 +287,6 @@ export function GymAdd({
           none: add.inPlace.none,
         }}
       />
-    </div>
+    </Group>
   );
 }

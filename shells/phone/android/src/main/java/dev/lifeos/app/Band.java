@@ -38,7 +38,8 @@ import org.json.JSONObject;
 /**
  * The hand that reads the band (W-233): Gadgetbridge's file, chosen once, read here and handed to
  * the page as rows; and the two things Gadgetbridge can be asked, by its own intents
- * (gadgetbridge.org/internals/automations/intents). The page's side is `shells/phone/band.ts`.
+ * (gadgetbridge.org/internals/automations/intents). The page's side is
+ * `packages/app/src/device/band.ts`.
  *
  * Every trouble is an answer, {ok: false, reason}, never a crash. Nothing here uses the network.
  * Who may call: only pages of `server.url`, in the main frame; the web view itself checks it

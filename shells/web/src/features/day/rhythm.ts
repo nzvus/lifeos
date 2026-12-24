@@ -5,7 +5,7 @@
  * their time in their role's colour, the sessions done. Minutes of the clock
  * day, 0–1440. Pure.
  */
-import type { Rhythm } from "@lifeos/kit";
+import { tint, type Rhythm } from "@lifeos/kit";
 import { dayMinute, type Day, type DayItem } from "@lifeos/core/day";
 import { addDays, type DayClock } from "@lifeos/core/engines/time";
 import { sleepOfDay, type ScoreContext } from "./score";
@@ -16,10 +16,10 @@ const mealPart = partOf("kcal_eaten", "meals");
 const sessionPart = partOf("sessions_done");
 
 const ROLE: Record<string, string> = {
-  breakfast: "var(--moment-breakfast)",
-  lunch: "var(--moment-lunch)",
-  dinner: "var(--moment-dinner)",
-  snack: "var(--moment-snack)",
+  breakfast: tint("moment-breakfast"),
+  lunch: tint("moment-lunch"),
+  dinner: tint("moment-dinner"),
+  snack: tint("moment-snack"),
 };
 
 export function weekRhythm(
@@ -43,7 +43,7 @@ export function weekRhythm(
         .filter((i) => mealPart(i) && done(i) && i.minute !== null)
         .map((i) => ({
           at: Math.min(1440, i.minute!),
-          c: ROLE[String(i.values["role"] ?? i.subcategory ?? "")] ?? "var(--kcal)",
+          c: ROLE[String(i.values["role"] ?? i.subcategory ?? "")] ?? tint("kcal"),
         })),
       sessions: items
         .filter((i) => sessionPart(i) && done(i) && i.start && i.end)

@@ -15,16 +15,21 @@ import { food } from "@/i18n/food";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   F,
-  Glyph,
   ICONS,
   type BoxEntry,
   type GlyphOf,
   type NutrientsData,
   NO_HELD,
-  ToastSlot,
   useGo,
+  useUndos,
   useHeld,
   type Held,
+  Choices,
+  KeyToast,
+  OnRail,
+  Group,
+  Key,
+  Say,
 } from "@lifeos/kit";
 import type { PlanRow } from "./block-items";
 import { EntryRow, type Brands, type RowIntent } from "./EntryRow";
@@ -140,6 +145,7 @@ export function DayView({
   water: heldWater,
   fromPlan = [],
   arrived = null,
+  opens,
   clock,
   cibi: heldFoods,
   brands: heldBrands,
@@ -163,6 +169,8 @@ export function DayView({
   /** A thing logged from ⊕ or a meal's «Registra» (capture.md §6): its toast on arrival, with
    *  «Annulla» when the address brought its token (Q-544 (a)). */
   arrived?: { text: string; undo?: string | null } | null;
+  /** The row the address asks for (`?apri=`, `band/door`): open, in sight, whatever the filter. */
+  opens?: string;
   /** The parts of the day (UI-77): the day, whether it is over, its boundary, the
    *  person's meal-role bounds and the roles already eaten (what a gap offers). */
   clock?: {
@@ -205,9 +213,19 @@ export function DayView({
   const untimed = [...allUntimed, ...early.untimed].filter((r) => !gone.has(r.id));
   const [toast, setToast] = useState<Toast | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // each «Annulla» is the toast's and Ctrl+Z's, run once (`useUndos`, W-258)
+  const keep = useUndos();
   const say = (t: Toast) => {
     clearTimeout(timer.current);
-    setToast(t);
+    const undo = keep(
+      t.undo &&
+        (async () => {
+          setToast((now) => (now === shown ? null : now));
+          await t.undo!().catch(failed);
+        }),
+    ) as Toast["undo"];
+    const shown: Toast = undo ? { ...t, undo } : t;
+    setToast(shown);
     timer.current = setTimeout(() => setToast(null), TOAST_MS);
   };
   // Once: the toast of what ⊕ ticked, and the address without `?fatto=` (a reload says nothing).
@@ -333,8 +351,12 @@ export function DayView({
       .catch(() => null);
     if (done === null) return food.brands.gone;
     // a prep's tap: the tile says it, a second tap undoes it; a toast over the box's rows for
-    // 5 s after each tap said it twice (stato §25 critic (3), rule 03)
-    if (quiet) return null;
+    // 5 s after each tap said it twice (stato §25 critic (3), rule 03); Ctrl+Z undoes it too
+    if (quiet) {
+      const { undo } = back(done.undo);
+      if (undo) keep(undo);
+      return null;
+    }
     say({ text: "«" + name + "»: " + label, ...back(done.undo) });
     return null;
   };
@@ -379,7 +401,10 @@ export function DayView({
           ) => rebrand(r, l, n, k, f, s, w, q),
         }
       : {}),
-    ...(actions.setTime ? { onTime: (t: string | null) => retime(r, t) } : {}),
+    // one with no hour among the timed (the body's day, `afterNight`) takes none
+    ...(actions.setTime && (r.minute === undefined || r.time)
+      ? { onTime: (t: string | null) => retime(r, t) }
+      : {}),
     ...(actions.band ? { onBand: (w: ClockFor) => actions.band!(r.id, w) } : {}),
     ...(actions.setEnd
       ? { onEnd: (e: "start" | "end", t: string) => reend(r, e, t) }
@@ -444,6 +469,8 @@ export function DayView({
       failed();
     }
   };
+  // the entry whose hour he changed last: the timeline shows it wherever it lands (W-251)
+  const [moved, setMoved] = useState<string | null>(opens ?? null);
   // An entry's time from its open box (his §241 (j)): saved, then «Annulla» puts the old one back.
   const minuteOf = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
   const retime = async (r: Row, time: string | null): Promise<string | null> => {
@@ -451,6 +478,7 @@ export function DayView({
       .setTime?.(r.id, time === null ? null : minuteOf(time))
       .catch(() => null);
     if (!done) return FAILED;
+    setMoved(r.id);
     say({
       text: "«" + r.title + "» " + (time ? "alle " + time : "senza orario"),
       ...back(done.undo),
@@ -465,6 +493,7 @@ export function DayView({
   ): Promise<string | null> => {
     const done = await actions.setEnd?.(r.id, end, minuteOf(time)).catch(() => null);
     if (!done) return FAILED;
+    setMoved(r.id);
     const word = end === "start" ? "a letto" : "sveglia";
     say({ text: "«" + r.title + "» " + word + " alle " + time, ...back(done.undo) });
     return null;
@@ -501,7 +530,7 @@ export function DayView({
     try {
       const saved = localStorage.getItem(KEY);
       // The browser's memory exists only after hydration.
-      if (saved) setSel(restore(JSON.parse(saved), offered));
+      if (saved && !opens) setSel(restore(JSON.parse(saved), offered));
     } catch {
       // No storage (private window, blocked): start with nothing chosen.
     }
@@ -561,57 +590,42 @@ export function DayView({
         ),
       };
     });
+  const starts = (id: string) =>
+    id === opens ? ("link" as const) : pending?.opened === id;
   const chips = offered.fam.length + offered.status.length > 0;
   // A day to come shows its parts even empty, each offering what to plan (PAT-97, his O7).
   const ahead = !!clock && !clock.gone && !now;
 
   const filters = chips ? (
-    <nav className="k-chips" aria-label="Filtra la giornata">
-      {offered.fam.map((f) => {
-        const label = ICONS.domains[f.value]?.label ?? f.value;
-        return (
-          <button
-            key={f.value}
-            type="button"
-            className="k-chip"
-            aria-pressed={sel.fam.includes(f.value)}
-            aria-label={label + ", " + f.count}
-            onClick={() => choose("fam", f.value)}
-          >
-            <Glyph of={{ fam: f.value }} size="s" />
-            <span className="k-meta">{f.count}</span>
-          </button>
-        );
-      })}
-      {offered.status.map((s) => (
-        <button
-          key={s.value}
-          type="button"
-          className="k-chip"
-          aria-pressed={sel.status.includes(s.value)}
-          onClick={() => choose("status", s.value)}
-        >
-          {STATUS_LABEL[s.value as Status]}
-          <span className="k-meta">{s.count}</span>
-        </button>
-      ))}
-      {active && (
-        <button
-          type="button"
-          className="k-chip"
-          onClick={() => {
-            setSel(NONE);
-            try {
-              localStorage.removeItem(KEY);
-            } catch {
-              // Nothing remembered to clear.
-            }
-          }}
-        >
-          Azzera
-        </button>
-      )}
-    </nav>
+    <Choices
+      label="Filtra la giornata"
+      options={[
+        ...offered.fam.map((f) => ({
+          key: "fam:" + f.value,
+          label: ICONS.domains[f.value]?.label ?? f.value,
+          of: { fam: f.value },
+          count: f.count,
+          on: sel.fam.includes(f.value),
+        })),
+        ...offered.status.map((s) => ({
+          key: "status:" + s.value,
+          label: STATUS_LABEL[s.value as Status],
+          count: s.count,
+          on: sel.status.includes(s.value),
+        })),
+        ...(active ? [{ key: "none", label: "Azzera" }] : []),
+      ]}
+      onPick={(key) => {
+        const [of, value] = key.split(":");
+        if (value !== undefined) return choose(of as "fam" | "status", value);
+        setSel(NONE);
+        try {
+          localStorage.removeItem(KEY);
+        } catch {
+          // Nothing remembered to clear.
+        }
+      }}
+    />
   ) : null;
 
   return (
@@ -619,7 +633,7 @@ export function DayView({
       {shown.length === 0 && shownUntimed.length === 0 && !ahead ? (
         <>
           {filters}
-          <p className="k-empty k-meta">Nessuna voce con questi filtri.</p>
+          <Say as="empty">Nessuna voce con questi filtri.</Say>
         </>
       ) : (
         <>
@@ -630,6 +644,7 @@ export function DayView({
               rows={shown}
               now={now}
               lead={filters}
+              moved={moved}
               {...(parts && gap && clock
                 ? {
                     parts,
@@ -641,9 +656,9 @@ export function DayView({
                 : {})}
               row={(r, mode, onRail) =>
                 r === waterRow && water ? (
-                  <div id="acqua" className="k-anchor">
+                  <OnRail as="spot" id="acqua">
                     <WaterRow water={water} mode={mode} onRail={onRail} />
-                  </div>
+                  </OnRail>
                 ) : ghostIds.has(r.id) ? (
                   // an entry the Piano proposes: the piece every saved planned uses, its ring
                   // too (Q-439 (a), D2; PAT-15) — not an entry yet, so the ring opens the flow
@@ -661,14 +676,14 @@ export function DayView({
                 ) : (
                   <EntryRow
                     // drawn again, open, once it is the estimate just made (Q-277 (a))
-                    key={r.id + (pending?.opened === r.id ? ":open" : "")}
+                    key={r.id + (starts(r.id) ? ":open" : "")}
                     entry={r}
                     status={r.status}
                     mode={mode}
                     onRail={onRail}
                     onIntent={(i) => act(r, i)}
                     onServings={(v) => serve(r, v)}
-                    startOpen={pending?.opened === r.id}
+                    startOpen={starts(r.id)}
                     {...lineEdits(r)}
                   />
                 )
@@ -678,74 +693,57 @@ export function DayView({
           {shownUntimed.length > 0 && (
             // Below the day's end, aligned with the bands, with no rail (UI-77); the same
             // card as a timed entry, its icon bare (UI-81: a tile only on button rows).
-            <section className="k-stack g3 k-untimed" aria-label="Senza orario">
-              <span className="k-meta">Senza orario</span>
+            <OnRail as="untimed" label="Senza orario">
               {shownUntimed.map((e) => (
                 <EntryRow
-                  key={e.id + (pending?.opened === e.id ? ":open" : "")}
+                  key={e.id + (starts(e.id) ? ":open" : "")}
                   entry={e}
                   status={e.status}
                   rail={false}
                   onIntent={(i) => act(e, i)}
                   onServings={(v) => serve(e, v)}
-                  startOpen={pending?.opened === e.id}
+                  startOpen={starts(e.id)}
                   {...lineEdits(e)}
                 />
               ))}
-            </section>
+            </OnRail>
           )}
         </>
       )}
       {plannedIds.length > 0 && (
         // outside the rail: full width, no rail indent (his §333, W-11, W-12)
-        <div className="k-fillrow" aria-label="Azioni sulla giornata">
-          <button type="button" className="k-btn act" onClick={clearPlanned}>
+        <Group flow="keys" label="Azioni sulla giornata">
+          <Key rank="act" onPress={clearPlanned}>
             Togli i previsti ({plannedIds.length})
-          </button>
-        </div>
+          </Key>
+        </Group>
       )}
       {toast && (
-        <ToastSlot stamp={toast}>
-          <div className="k-toastbar">
-            <div className="k-toast" role="status">
-              <span>{toast.text}</span>
-              {toast.alt && (
-                <button
-                  type="button"
-                  className="k-btn link"
-                  onClick={async () => {
-                    const alt = toast.alt!;
-                    setToast(null);
-                    try {
-                      await alt.run();
-                    } catch {
-                      failed();
-                    }
-                  }}
-                >
-                  {toast.alt.label}
-                </button>
-              )}
-              {toast.undo && (
-                <button
-                  type="button"
-                  className="k-btn link"
-                  onClick={async () => {
-                    const undo = toast.undo!;
-                    setToast(null);
-                    try {
-                      await undo();
-                    } catch {
-                      failed();
-                    }
-                  }}
-                >
-                  Annulla
-                </button>
-              )}
-            </div>
-          </div>
-        </ToastSlot>
+        <KeyToast
+          stamp={toast}
+          text={toast.text}
+          keys={[
+            ...(toast.alt
+              ? [
+                  {
+                    label: toast.alt.label,
+                    onPress: async () => {
+                      const alt = toast.alt!;
+                      setToast(null);
+                      try {
+                        await alt.run();
+                      } catch {
+                        failed();
+                      }
+                    },
+                  },
+                ]
+              : []),
+            ...(toast.undo
+              ? [{ label: "Annulla", onPress: () => void toast.undo!() }]
+              : []),
+          ]}
+        />
       )}
     </>
   );

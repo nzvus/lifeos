@@ -8170,7 +8170,7 @@ a.k-head.k-namego {
 .k-box.bands:not(.is-open) > .k-lvstrip {
   margin: 0;
 }
-.k-box.bands:not(.is-open):not(:has(> .k-lvstrip)) > .k-top {
+.k-box.bands:not(.is-open):not(:has(> :is(.k-lvstrip, .k-bin))) > .k-top {
   padding-bottom: 0;
 }
 .k-box.bands.is-open .k-art.a2 {

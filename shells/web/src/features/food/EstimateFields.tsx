@@ -5,7 +5,7 @@
  * the meal's name only when it is a day's meal (a saved meal has its own).
  * And the composer's foot: the servings (none for a saved meal) and «Salva».
  */
-import { Field } from "@lifeos/kit";
+import { Field, Group, Say } from "@lifeos/kit";
 import { ESTIMATE_FIELDS, type EstimateField } from "@lifeos/core/food/meal";
 
 const ESTIMATE_LABELS: Record<EstimateField, [string, string]> = {
@@ -46,10 +46,8 @@ export function EstimateFields({
   onTyped: (f: EstimateField, v: string) => void;
 }) {
   return (
-    <div className="k-stack g3">
-      <p className="k-help">
-        Scrivi i totali del pasto, anche a occhio: conta come stima.
-      </p>
+    <Group holds="things">
+      <Say as="help">Scrivi i totali del pasto, anche a occhio: conta come stima.</Say>
       {named && (
         <Field
           name="estName"
@@ -75,6 +73,6 @@ export function EstimateFields({
           onChange={(x) => onTyped(f, x)}
         />
       ))}
-    </div>
+    </Group>
   );
 }

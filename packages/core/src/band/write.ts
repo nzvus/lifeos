@@ -1,9 +1,9 @@
 /**
  * core/band/write.ts — the verb `putBand` (W-233, BD-44; PAT-24): the band's facts into the
- * user's rows. No route and no page calls it yet. It believes no fact: each is checked as the
- * reader makes it (`read.ts`) — its type, its bounds, its day by the user's own clock, its id made
- * again from the user's own — and one that does not hold refuses them all, before a row is
- * written. Then the stored rows of those days, `planBand`, one transaction, the door's; the list
+ * user's rows. The phone's run calls it (`features/band`), behind its switch. It believes no fact:
+ * each is checked as the reader makes it (`read.ts`) — its type, its bounds, its day by the user's
+ * own clock, its id made again from the user's own — and one that does not hold refuses them all,
+ * before a row is written. Then the stored rows of those days, `planBand`, one transaction, the door's; the list
  * of changes takes them to every device as any write (DT-66). Not in `index.ts`: the reader goes
  * where no database does.
  */
@@ -18,6 +18,8 @@ import { defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
 import { planBand, rowsOfFact, type StoredEntry } from "./plan";
 import {
+  BAND_DAYS_BACK,
+  BAND_FACTS_MAX,
   BAND_FIELDS,
   dayEnds,
   idOf,
@@ -28,11 +30,6 @@ import {
 } from "./read";
 import { DEVICE, hoursSchema, nightSchema, SEAL, vitalsSchema } from "./said";
 
-/**
- * A fact of a day further back is refused: the bin forgets a row 30 days after it went there, so
- * within these a row the user deleted is always remembered and never comes back.
- */
-export const BAND_DAYS_BACK = 28;
 /** How far the band's clock may run ahead of this one. */
 const AHEAD_MS = 5 * 60_000;
 
@@ -100,7 +97,7 @@ export function refusedFact(
 
 export const putBandVerb = defineVerb({
   name: "putBand",
-  input: z.object({ facts: z.array(factSchema).max(200), now: time }),
+  input: z.object({ facts: z.array(factSchema).max(BAND_FACTS_MAX), now: time }),
   write: async (w, { facts, now }): Promise<Put> => {
     const { clock } = await readClock(w.db, w.owner);
     const ids = new Set<string>();

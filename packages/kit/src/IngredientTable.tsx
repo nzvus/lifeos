@@ -22,6 +22,7 @@ import { MeasureNumber } from "./MeasureNumber";
 import { factorsBy } from "./PrepTiles";
 import { Glyph } from "./Glyph";
 import { PRICE_LIT, usePartLight } from "./part-light";
+import { lineKeys } from "./keys";
 import { DRAG, dragShift, type Drag } from "./swipe-axis";
 
 export type IngredientRow = {
@@ -229,7 +230,12 @@ function Row({
         ref={swipe}
         className={"k-iswipe" + (lit ? " lit" : "") + (choices ? " choosing" : "")}
         role="row"
-        onKeyDown={(e) => e.key === "Escape" && shut()}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") shut();
+          // Del: what the slide to the left does (W-258)
+          else lineKeys({ off: r.editable ? onRemove : undefined })(e);
+        }}
+        {...(r.editable ? { "aria-keyshortcuts": "Delete" } : {})}
       >
         {r.editable && (
           <span className="k-iunder" aria-hidden="true">

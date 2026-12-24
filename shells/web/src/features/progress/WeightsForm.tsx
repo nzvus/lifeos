@@ -7,7 +7,7 @@
  * its minimum.
  */
 import { useState, useSyncExternalStore } from "react";
-import { F, Glyph, InfoTile, type GlyphOf } from "@lifeos/kit";
+import { F, InfoTile, type GlyphOf, Group, Key, Say, Slider, tint } from "@lifeos/kit";
 
 export type WeightPart = {
   key: string;
@@ -52,63 +52,37 @@ export function WeightsForm({
   const total = Object.values(w).reduce((a, b) => a + b, 0) || 1;
   const changed = parts.some((p) => w[p.key] !== p.value);
   return (
-    <form action={save} className="k-stack g3">
+    <Group holds="things" send={save}>
       {parts.map((p, i) => (
         // its own part, where a score's «?» leads (`#c-<key>`; Q-304 (a), W-51)
-        <div
+        <Slider
           key={p.key}
           id={"c-" + p.key}
-          className={
-            "k-field k-stack g1 k-crit" + (asked === "#c-" + p.key ? " lit" : "")
-          }
+          asked={asked === "#c-" + p.key}
+          name={p.key}
+          of={of}
+          word={p.name}
+          fixed={p.locked ? "minimo bloccato" : undefined}
+          shown={F.num((w[p.key]! / total) * 100, "%")}
+          value={w[p.key]}
+          from={p.min}
+          to={p.max}
+          said={"Peso di " + p.name + ", tra " + p.min + " e " + p.max}
+          onValue={(v) => setW({ ...w, [p.key]: v })}
         >
-          <div className="k-line between">
-            <label className="k-label k-line g1" htmlFor={"w-" + p.key}>
-              <Glyph of={of} size="s" />
-              {p.name}
-              {p.locked && (
-                <span role="img" aria-label="minimo bloccato">
-                  <Glyph of={{ ui: "lock" }} size="xs" />
-                </span>
-              )}
-            </label>
-            <span className="k-num d4">{F.num((w[p.key]! / total) * 100, "%")}</span>
-          </div>
-          <div className="k-range">
-            <span
-              className="ok"
-              style={{ left: p.min + "%", width: p.max - p.min + "%" }}
-            />
-            <input
-              id={"w-" + p.key}
-              name={p.key}
-              type="range"
-              min={0}
-              max={100}
-              step={1}
-              value={w[p.key]}
-              aria-label={"Peso di " + p.name + ", tra " + p.min + " e " + p.max}
-              onChange={(e) =>
-                setW({
-                  ...w,
-                  [p.key]: Math.min(p.max, Math.max(p.min, Number(e.target.value))),
-                })
-              }
-            />
-          </div>
           {/* the same tile as in the score, shown whole here (W-51: «si vedesse tutto il testo») */}
           <InfoTile
             text={p.why}
-            explain={{ tone: `var(--crit-${(i % 6) + 1})`, open: true }}
+            explain={{ tone: tint(`crit-${(i % 6) + 1}`), open: true }}
           />
           {p.now != null && (
-            <span className="k-help">
-              Voto ora: <span className="k-num">{Math.round(p.now * 100)}</span>
-            </span>
+            <Say as="help" inline>
+              Voto ora: <Say as="number">{Math.round(p.now * 100)}</Say>
+            </Say>
           )}
-        </div>
+        </Slider>
       ))}
-      <span className="k-help">
+      <Say as="help" inline>
         I pesi si muovono solo dentro il tratto verde; le parti col lucchetto non scendono
         sotto il loro minimo.{" "}
         {since
@@ -116,17 +90,17 @@ export function WeightsForm({
             F.date(since) +
             ": i voti sono ricalcolati con questi."
           : "Ora valgono i valori consigliati."}
-      </span>
-      <div className="k-fillrow">
-        <button type="submit" className="k-btn act do" disabled={!changed}>
+      </Say>
+      <Group flow="keys">
+        <Key rank="do" sends off={!changed}>
           Salva i pesi
-        </button>
+        </Key>
         {since && (
-          <button type="submit" formAction={reset} className="k-btn act">
+          <Key rank="act" sends={reset}>
             Valori consigliati
-          </button>
+          </Key>
         )}
-      </div>
-    </form>
+      </Group>
+    </Group>
   );
 }

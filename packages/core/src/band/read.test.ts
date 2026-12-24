@@ -266,6 +266,15 @@ describe("the night and the day", () => {
     expect(read({ nights: [{ ...all, wake: null }] })).toEqual([]);
   });
 
+  it("a sleep begun, not ended, with no minute in any phase is none; ended or with a minute it is", () => {
+    const none = { deepMin: 0, lightMin: 0, remMin: 0, awakeMin: 0 };
+    const nap = (more: object) =>
+      read({ nights: [night("2026-06-11T14:00Z", "2026-06-11T14:27Z", more)] }).length;
+    expect(nap({ ...none, ended: 0 })).toBe(0);
+    expect(nap({ ...none, ended: 0, lightMin: 12 })).toBe(1);
+    expect(nap({ ...none, ended: 1 })).toBe(1);
+  });
+
   it("the day's numbers: what the band did not measure is absent, never 0", () => {
     const d = day("2026-06-09T22:00Z", null, { hrRest: 60, hrMax: 255, spo2Mean: 0 }, 8);
     const [f] = read({ days: [d] });

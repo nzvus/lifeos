@@ -30,14 +30,14 @@ No page, look or word of the site changes.
 ## What
 1. `shells/phone`: Capacitor 9.2.1's window on `https://lifeos-8ezd.vercel.app/oggi`. Its id is
    `dev.lifeos.app`, for good. Other sites open in the phone's browser. With no network, one line and «Riprova».
-2. `Band.java`, one plugin of ours, three calls (`shells/phone/band.ts` has their types):
+2. `Band.java`, one plugin of ours, three calls (`packages/app/src/device/band.ts` has their types):
    - `choose()`: the phone's file picker, once; the permission is kept.
    - `rows()`: the file copied to the app's cache, checked (`PRAGMA quick_check`), opened read-only by
      Android's own SQLite, the page's queries run, the copy deleted.
    - `ask()`: Gadgetbridge asked to fetch from the band, then to write its file; which of the two it did.
 3. `shells/phone/build`: one command that makes the signed file, on the desktop, where Android's SDK is.
 
-## The call the page makes (for the Builder of `features/band-door`)
+## The call the page makes (`features/band`)
 ```ts
 const hand = window.Capacitor?.Plugins?.Band;        // absent in a browser
 if (!hand) return;
@@ -62,8 +62,14 @@ be asked two things). The other way, the pages inside the app, needs a static ap
 the three calls can fall apart: the page finds the hand absent, or a reason it does not know, and goes on as
 in a browser. So a call is never changed, only added to; a page that needs a newer app says so.
 **When the site's address changes**, the app shows Vercel's error: a new file is needed.
-**How the app is updated:** `shells/phone/build`, then the same `adb install -r`. Same key, so the sign-in
-and the chosen file stay. Rare: only for `Band.java`, Capacitor or the icon.
+**How it gets on the phone, and is updated** (23 Dec: the user is away from the desktop until 5 January):
+`shells/phone/build` on the desktop, the file into `~/Syncthing/Notes/phone/`, a tap on it on the phone. No cable.
+Android takes it over the old one when the certificate is the same («The system allows the update if the
+certificates match», developer.android.com/studio/publish/app-signing) and `versionCode` is not lower
+(…/publish/versioning); ours is the hour of the build, so it grows. The sign-in and the chosen file stay (seen,
+«Seen»). Samsung's Auto Blocker, when on, refuses both the first time and an update (samsung.com, ANS10003636).
+**2027:** Android will refuse apps by hand from a developer who is not registered, everywhere, no day said yet
+(developer.android.com/developer-verification); free for up to 50 devices, no document asked, and `adb` stays free. Rare: only for `Band.java`, Capacitor or the icon.
 
 ## Lost in the app, against Chrome (read in the site's code)
 | What | In the app | Where |

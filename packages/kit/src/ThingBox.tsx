@@ -17,6 +17,7 @@ export type ThingBoxPlace = Pick<
   | "acts"
   | "verbs"
   | "lead"
+  | "drawing"
   | "band"
   | "onRename"
   | "renameLabel"
@@ -65,6 +66,7 @@ export function ThingBox({
   scoreElsewhere: scoreElsewhere = false,
   bands = false,
   lead = true,
+  drawing = true,
   band,
   onRename,
   renameLabel,
@@ -104,6 +106,7 @@ export function ThingBox({
       scoreElsewhere={scoreElsewhere}
       bands={bands}
       lead={lead}
+      drawing={drawing}
       {...(band ? { band } : {})}
       {...(onRename ? { onRename } : {})}
       {...(renameLabel ? { renameLabel } : {})}

@@ -5,7 +5,7 @@
  * the action the page passes; errors in words; what was typed kept.
  */
 import { useActionState } from "react";
-import { Field, PageHeader, FormError } from "@lifeos/kit";
+import { Field, PageHeader, FormError, Group, Key, Page, Section } from "@lifeos/kit";
 import { EQUIPMENT_WORDS, PATTERN_WORDS, SIDES_WORDS } from "@/i18n/training";
 
 const options = (w: Record<string, string>) =>
@@ -30,13 +30,13 @@ export function ExerciseForm({
   const v = state.values;
   const e = state.errors;
   return (
-    <form key={state.n} action={submit} className="k-page">
+    <Page key={state.n} send={submit}>
       <PageHeader
         title="Nuovo esercizio"
         back={{ label: "Esercizi", href: "/corpo/elenco" }}
         of={{ fam: "train" }}
       />
-      <section className="k-section g4" aria-label="Esercizio">
+      <Section holds="fields" label="Esercizio">
         <Field
           name="name"
           label="Nome"
@@ -71,15 +71,13 @@ export function ExerciseForm({
           options={options(SIDES_WORDS)}
         />
         <FormError text={e["form"]} />
-      </section>
-      <div className="k-pagefoot">
-        <a className="k-btn secondary" href="/corpo/elenco">
-          Annulla
-        </a>
-        <button type="submit" className="k-btn primary" aria-busy={pending}>
+      </Section>
+      <Group flow="foot">
+        <Key href="/corpo/elenco">Annulla</Key>
+        <Key rank="main" sends busy={pending}>
           Salva
-        </button>
-      </div>
-    </form>
+        </Key>
+      </Group>
+    </Page>
   );
 }

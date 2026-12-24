@@ -9,8 +9,8 @@
    Places: `verbs/all.ts`, `verbs/table.ts`; the number typed on a row, its sheet, its hour.
 4. [x] The names and «cos'è» (Q-658 (a)); the spec's lines.
    Places: `features/day/words.ts`, `i18n/about.ts`; the fields on no screen.
-5. [ ] The user looks at the copy, `LIFEOS/review/2026-12-23/band/copy.html`, before a first real
-   write.
+5. [x] The user looked at the copy, `LIFEOS/review/2026-12-23/band/copy.html`, and said yes (23 Dec,
+   «App ok band yes», through fleet's master).
 6. [ ] What marks on screen a night whose two readings differ: `sleepRowsOf(…).differ` gives it; the
    look is a round of its own.
-7. [ ] Who calls `putBand`: the phone's road (W-237), a change of its own.
+7. [x] Who calls `putBand`: `app/(app)/band-actions.ts` (change 2026-12-23-phone-app, task 4), on since 5.

@@ -22,6 +22,10 @@ import {
   PartsBand,
   AreaFilter,
   type Area,
+  Key,
+  Page,
+  Say,
+  Section,
 } from "@lifeos/kit";
 import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
@@ -74,11 +78,12 @@ export async function DayPage({
   area?: Area;
   params: Promise<{ day?: string[] }>;
   /** `fatto=<id>`: a thing logged from ⊕, its toast with «Annulla», the token `undo`
-   *  (capture.md §6, Q-544 (a)). */
+   *  (capture.md §6, Q-544 (a)); `apri=<type>`: its row open and in sight (`band/door`). */
   searchParams: Promise<{
     fatto?: string | string[];
     undo?: string | string[];
     previsto?: string | string[];
+    apri?: string | string[];
   }>;
 }) {
   const owner = await requireOwner();
@@ -94,7 +99,12 @@ export async function DayPage({
   // The hour the weather card speaks of: now today, midday on another day.
   const wxHour =
     date === today ? Math.floor(localParts(now, clock.timeZone).minute / 60) : 12;
-  const { fatto: done, undo, previsto: plannedParam } = await searchParams;
+  const {
+    fatto: done,
+    undo,
+    previsto: plannedParam,
+    apri: openType,
+  } = await searchParams;
   const [d, weather] = await Promise.all([
     // everything the day is drawn from, the device's too (`day-load.ts`)
     loadDay(db, owner, {
@@ -104,6 +114,7 @@ export async function DayPage({
       known,
       write: true,
       arrivedId: typeof done === "string" ? done : undefined,
+      openType,
     }),
     // The weather and the air of the day where the person lives (E11), when a city is set.
     Promise.resolve(known.place).then((p) =>
@@ -155,10 +166,10 @@ export async function DayPage({
     rows.length === 0 && untimed.length === 0 && water === null && planned.length === 0;
 
   return (
-    <main className="k-page has-bd">
+    <Page>
       <PendingEntries>
         {/* The day is the title; the add is the dock open (Q-273 (a)); an area: its chips (PAT-95) */}
-        <section className="k-block g3 k-top">
+        <Section ground="none" first>
           <DateNav
             day={date}
             today={today}
@@ -194,24 +205,21 @@ export async function DayPage({
               )
             }
           />
-        </section>
+        </Section>
         {d.routines.length > 0 && (
-          <section className="k-section g2" aria-label="Allenati">
-            <h2>Allenati</h2>
+          <Section title="Allenati" holds="rows">
             {d.routines.map((r) => (
-              <form key={r.id} action={startGym.bind(null, r.id)}>
-                <button type="submit" className="k-pick">
-                  <Box density="row" rail={false} entry={startEntry(r)} />
-                </button>
-              </form>
+              <Key key={r.id} rank="whole" does={startGym.bind(null, r.id)}>
+                <Box density="row" rail={false} entry={startEntry(r)} />
+              </Key>
             ))}
-            <a className="k-link" href="/palestra">
+            <Key rank="go" href="/palestra">
               Altre schede ›
-            </a>
-          </section>
+            </Key>
+          </Section>
         )}
         {d.nutrients && (
-          <section className="k-block g3" aria-label="Il giorno" id="oggi-giorno">
+          <Section ground="none" label="Il giorno" id="oggi-giorno">
             {/* the day's card without levels (W-47 task 4; his round 3): what is tapped grows in
               place; the old levels' goal and cost are small facts, «Ricalcola» at the hours' head
               (Q-233 (a)) */}
@@ -240,7 +248,7 @@ export async function DayPage({
                   : undefined
               }
             />
-          </section>
+          </Section>
         )}
         {d.nutrients && energy && (
           // Scrolled past, the card's score and eaten bar stay at the top, the meal in view lit
@@ -252,11 +260,14 @@ export async function DayPage({
             voto={d.score?.value ?? null}
           />
         )}
-        <section className="k-section g3" aria-label="La giornata">
+        <Section label="La giornata">
           {empty && date <= today ? (
-            <p className="k-empty k-meta">Niente in questa giornata.</p>
+            <Say as="empty">Niente in questa giornata.</Say>
           ) : (
             <DayView
+              // another row asked for by the address: the day drawn anew, that one open
+              key={d.opens}
+              {...(d.opens ? { opens: d.opens } : {})}
               add={add}
               actions={dayActions}
               water={await held(water ? [water] : [])}
@@ -283,7 +294,7 @@ export async function DayPage({
           {area === "oggi" && date <= today && (
             <DayClose closed={d.closed} close={closeDay.bind(null, date)} />
           )}
-        </section>
+        </Section>
         {/* The dock (PAT-99), stuck above the bar; open, the add (Q-131 (a)) */}
         {d.dock && (
           <DayDock
@@ -314,6 +325,6 @@ export async function DayPage({
           nextLabel={F.dayShort(addDays(date, 1))}
         />
       </PendingEntries>
-    </main>
+    </Page>
   );
 }

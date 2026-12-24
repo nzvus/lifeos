@@ -110,6 +110,12 @@ A screen is only a composition of these pieces (PRD-18).
   kept pieces (DT-63) as every read today. WHEN the parts of an additive measure are summed THEN they
   equal the whole exactly (DT-10, MOD-61). [MOD-56, MOD-61, Q-601, Q-602; the rethink's row 5] —
   Today (22 Dec, change 2026-12-19-read-door and W-238): the door built (`core/read/door.ts` `ask`, `request.ts`, `rows.ts` `entryRows`, `whole.ts`); `ask` asked only by the backlog's reads (`read/measures.ts`, `read/micros.ts`, drawn nowhere until step 8); its rows taken by 12 files of `core` (the old reads, slices 3–5, `readIntakeDays`); of the 22 F reads current pages reach (`node scripts/reads.mjs`), 9 through the door's rows and 13 still hand-made, each with its gap in the change's floors table (Q-606 (a), Q-607 (a), Q-602 (a), Q-612). Not read yet, each in `door.ts`' head: a meal left out of the plan, yes / no fields and a choice field as a measure in `ask`, relation tags.
+- PAT-13, since 23 Dec (W-251, W-258): **a press** is followed on the page, not on the piece: within
+  8 px it is a hold, off a small piece too; a right click is a hold on every held piece; a hold with
+  nothing to change does nothing, nor its tap's job. No line rolls while a value is typed. A voce whose
+  hour changes opens the part it lands in. **Keys**, on what has the focus, never in a field: F2 = the
+  hold, Del = «Togli», Alt ↑ ↓ = «Su» and «Giù», Ctrl+Z = the page's last «Annulla», its toast gone or
+  not; an act with no «Annulla» empties the list; a delete for good has no key (kit `keys.ts`).
 - PAT-13, since 25 Nov (his §311, 25 Nov: «si deve poter cambiare qualsiasi tile che apporta un
   dato», «come per i titoli»): every tile that shows a stored value of the object is edited
   where it is, as the name (the row above: one gesture, one engine, W-251). A learnt or computed tile edits the value it comes from (a «Di solito»
@@ -283,7 +289,9 @@ A screen is only a composition of these pieces (PRD-18).
   Q-457 (a), Q-458 (b)). Every prep (FD-96) is one `StatoTiles` tile with three marks, from one
   mapping (`tileTouches`): its fill, what is kept of the thing it changes most, in that thing's
   colour; its border and number, the score of the thing after it. It sits under brands ·
-  packs (PlanBox's `stati` slot, PAT-108); a tap saves with no toast, a second tap undoes it.
+  packs (PlanBox's `stati` slot, PAT-108); a tap saves with no toast and moves nothing: the
+  tile takes its name; a tap on one that is on opens its words, the next one undoes it, and with
+  words open another prep's take their place (Q-659 (a), 23 Dec). In a lens the first tap opens them.
   **A meal has no prep of its own**: no preps row on a meal's box.
   **The homes.** *The food's box in the Library*: what it is when bought is set — the row's lock,
   held, turns the row itself into three chips (Dry · Frozen · Già cooked: the tile's look,
@@ -296,7 +304,7 @@ A screen is only a composition of these pieces (PRD-18).
   one tap changes it; a keeping or a warming saved before stays lit until taken off; past seven
   squares the row folds as on a day. *A line on a day*: it arrives as its meal says, and the row
   is the chain's next step — WHEN a cottura, a keeping or a warming is on THEN the other cookings
-  are not drawn and a second tap on it brings them back; keeping, then warming, are offered after it.
+  are not drawn and undoing it brings them back; keeping, then warming, are offered after it.
   **The marks.** WHEN a food is not bought raw THEN how it is bought is the row's first tile, on,
   filled whole, a small lock in its corner, never saved on a line, never «Crudo». WHEN no source
   has a number for a prep on the food's group THEN its tile has no fill and a dashed border and
@@ -531,7 +539,8 @@ A screen is only a composition of these pieces (PRD-18).
   the gym's redo).
 
 ## 9. The checks (each fails a PR; their baselines of 6 Nov may only shrink)
-- **PAT-90** Lint (`eslint/fitness.mjs`) fails a screen (`app/`, `features/`) with
+- **PAT-90** A page or feature writes no class, style, colour or size: it names kit pieces (`Page`, `Section`,
+  `Group`, `Say`, `Key`, `Choices`, …; `scripts/wall.mjs`, in lint, its baseline only shrinks). Lint (`eslint/fitness.mjs`) fails a screen (`app/`, `features/`) with
   `<input type="search">`, a raw `<form>`, `window.confirm`, a hand-made toast, an `<svg>`,
   inline `style`, or a comparison with a type key (`kind === "meal"`, `catalog === "food"`);
   the last also anywhere in `core/` outside `core/{food,training,money,engines,kinds}`. The

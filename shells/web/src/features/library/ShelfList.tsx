@@ -7,7 +7,7 @@
  * uniformate nel design tra tutte le sottopagine dell'elenco».
  */
 import type { ReactNode } from "react";
-import { Collection } from "@lifeos/kit";
+import { Collection, Section } from "@lifeos/kit";
 import { disusedFilter } from "@lifeos/core/catalog/disused";
 import { common } from "@/i18n/common";
 import { collectionRows, SORTS, type SortKey, type SortRow } from "./library";
@@ -27,7 +27,7 @@ export function ShelfList({
 }) {
   const W = common.list;
   return (
-    <section className="k-section g3" aria-label={label}>
+    <Section label={label}>
       <Collection
         rows={collectionRows(rows, sorts, (r) => r.node)}
         // what he hardly uses, out until this is on or the search names it (MOD-20)
@@ -44,6 +44,6 @@ export function ShelfList({
           empty: W.empty,
         }}
       />
-    </section>
+    </Section>
   );
 }

@@ -13,9 +13,10 @@
  *
  * With `sum` too («Oggi a livelli» step 4): a part that holds something closes on a tap of
  * its band, which then says how many entries and kcal and shows their icons. At first only
- * the part where now is (a day gone: the last one with something) is open.
+ * the part where now is (a day gone: the last one with something) is open. An entry whose hour he
+ * changes (`moved`) opens the part it lands in: folded, it took the entry out of sight (W-251).
  */
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useState, type ReactNode } from "react";
 import {
   DayPart,
   EmptyTime,
@@ -24,12 +25,14 @@ import {
   type BoxEntry,
   type DayPartName,
   type GlyphOf,
+  Key,
+  OnRail,
 } from "@lifeos/kit";
 
 export type Part = { name: DayPartName; from: number; to: number };
 export const GAP_MIN = 120;
 
-export function Timeline<R extends BoxEntry & { minute: number }>({
+export function Timeline<R extends BoxEntry & { minute: number; id?: string }>({
   rows,
   now,
   row,
@@ -39,6 +42,7 @@ export function Timeline<R extends BoxEntry & { minute: number }>({
   gap,
   sum,
   lead,
+  moved = null,
 }: {
   rows: R[];
   /** The current minute of the logical day, when the day is today. */
@@ -59,30 +63,34 @@ export function Timeline<R extends BoxEntry & { minute: number }>({
   sum?: (rows: R[]) => { text: string; icons: GlyphOf[] };
   /** What shares the first line with «Orari» (the day's filters): one line, not two. */
   lead?: ReactNode;
+  /** The entry (its id) whose hour he changed last: the part it is in opens. */
+  moved?: string | null;
 }) {
   const [times, setTimes] = useState(false);
   // Parts he opened or closed; the others follow `firstOpen`.
   const [flip, setFlip] = useState<Record<string, boolean>>({});
   // The empty time whose add is open in place (one at a time).
   const [adding, setAdding] = useState<string | null>(null);
+  const at = moved === null ? undefined : rows.find((r) => r.id === moved)?.minute;
+  const landed =
+    at === undefined ? undefined : parts?.find((p) => at >= p.from && at < p.to)?.name;
+  // before it is painted, once a move: he can fold the part again
+  useLayoutEffect(() => {
+    if (landed) setFlip((f) => ({ ...f, [landed]: true }));
+  }, [landed, at]);
   const toggle = () => setTimes(!times);
   const mode = times ? "times" : "compact";
-  const line = now && (
-    <div key="now" className="k-now" aria-label={"Adesso, " + now.label}>
-      <span className="t">{now.label}</span>
-      <span className="line" />
-    </div>
-  );
+  const line = now && <OnRail as="now" key="now" label={now.label} />;
   // The filters and «Orari» on one line (his 19 Nov «i filtri sono spaziati male rispetto a
   // sopra»: «Orari» stood alone on a second line); «Orari» keeps the line's end.
   const chip = (
-    <div className="k-line g2 k-tlhead">
+    <OnRail as="head">
       {lead}
-      <button type="button" className="k-chip" onClick={toggle} aria-pressed={times}>
+      <Key rank="chip" onPress={toggle} on={times}>
         <Glyph of={{ ui: "time" }} size="s" />
         {times ? "Compatta" : "Orari"}
-      </button>
-    </div>
+      </Key>
+    </OnRail>
   );
   if (!parts) {
     const nowAt = now ? rows.findIndex((r) => r.minute > now.minute) : -1;
@@ -90,10 +98,10 @@ export function Timeline<R extends BoxEntry & { minute: number }>({
       <>
         {chip}
         {rows.map((r, i) => (
-          <div key={i} className="k-stack k-tlrow">
+          <OnRail as="entry" key={i}>
             {i === nowAt && line}
             {row(r, mode, toggle)}
-          </div>
+          </OnRail>
         ))}
         {now && nowAt === -1 && line}
       </>
@@ -187,9 +195,9 @@ export function Timeline<R extends BoxEntry & { minute: number }>({
         nowDrawn = true;
       }
       out.push(
-        <div key={"r" + p.name + i} className="k-stack k-tlrow">
+        <OnRail as="entry" key={"r" + p.name + i}>
           {row(r, mode, toggle)}
-        </div>,
+        </OnRail>,
       );
       last = r.minute;
     });

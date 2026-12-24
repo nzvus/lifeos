@@ -43,6 +43,9 @@ test("a page with no held list, reloaded, then Oggi by a move: drawn (DT-62)", a
   expect(errors).toEqual([]);
 });
 
+/** The page itself: while it streams in, the one that says «Carico la pagina» is there with it. */
+const drawn = (page: Page) => page.locator("main.k-page:not([aria-busy])");
+
 // Every page that reads held lists; the gym's needs a sessione, which this account has not.
 for (const to of ["/oggi", "/cibo/elenco", "/corpo/elenco"])
   test(
@@ -56,8 +59,7 @@ for (const to of ["/oggi", "/cibo/elenco", "/corpo/elenco"])
       await expect.poll(cookie).toMatch(/held=\w/);
       const held = (await cookie()).match(/held=[\w.]+/)![0];
       // what is on screen, its clock aside
-      const text = async () =>
-        (await page.locator("main.k-page").innerText()).replace(/\d+:\d+/g, "#");
+      const text = async () => (await drawn(page).innerText()).replace(/\d+:\d+/g, "#");
       const whole = await text();
       // a page load that brings no list: this page's memory is empty, the cookie says it is not
       await page.goto(HOW);
@@ -70,7 +72,7 @@ for (const to of ["/oggi", "/cibo/elenco", "/corpo/elenco"])
       await move(page, to);
       await expect.poll(() => loads).toBe(1);
       await page.waitForLoadState("networkidle");
-      await expect(page.locator("main.k-page")).toHaveText(/\S/);
+      await expect(drawn(page)).toHaveText(/\S/);
       expect(await text()).toBe(whole);
       expect(errors).toEqual([]);
       expect(loads).toBe(1);

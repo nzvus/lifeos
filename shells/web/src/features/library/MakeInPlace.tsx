@@ -9,7 +9,7 @@
  * meal, which no list shows. Undo: its box's «Elimina».
  */
 import { useState } from "react";
-import { Glyph, ListHead } from "@lifeos/kit";
+import { Glyph, ListHead, Group, Key, Say } from "@lifeos/kit";
 import { LineAddRead, type ReadLines } from "@/features/add/LineAdd";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food } from "@/i18n/food";
@@ -60,7 +60,7 @@ export function MakeInPlace({
         }}
         band={
           mealName && (
-            <div className="k-findwin">
+            <Group flow="window">
               {readFoods && (
                 <LineAddRead
                   read={readFoods}
@@ -77,11 +77,11 @@ export function MakeInPlace({
                 />
               )}
               {pickError && (
-                <p className="k-kinerr" role="alert">
+                <Say as="refused" now="alert">
                   {pickError}
-                </p>
+                </Say>
               )}
-            </div>
+            </Group>
           )
         }
       />
@@ -114,15 +114,14 @@ export function MakeInPlace({
       {...(lookup
         ? {
             tiles: (
-              <button
-                type="button"
-                className="k-chip k-hchip k-bartile"
-                aria-label={W.scan}
-                aria-pressed={scan !== null}
-                onClick={() => setScan((s) => (s ? null : { camera: true }))}
+              <Key
+                rank="scan"
+                label={W.scan}
+                on={scan !== null}
+                onPress={() => setScan((s) => (s ? null : { camera: true }))}
               >
                 <Glyph of={{ ui: "scan" }} decorative />
-              </button>
+              </Key>
             ),
             band: scan && (
               <CodeBand

@@ -6,10 +6,12 @@
  * start as bought, which stays data; every tile alike, no bars. Each tile: its drawing faint behind
  * the word (`Glyph` `stato`), the ground filled to what is kept of the thing it changes most, the
  * border and the score in the score's band (W-83 (1)). What a prep changes is said in words, in its
- * «cos'è» under the row, when a tap sets it (Q-319 (a): one look for every explained thing).
+ * «cos'è» under the row (Q-319 (a): one look for every explained thing).
+ * The tap that sets a prep moves nothing (Q-659 (a), PAT-13): one that is off is set and takes its
+ * name, one that is on opens its words, the next tap clears it. With words already open a tap on
+ * another prep changes them in their place. In a lens a tap only looks: it opens the words at once.
  * More than three (a line's cookings, a food's): squares that share the row, only the drawing — never
- * a row that scrolls; the one last tapped is open, its name on it (his W-147; Q-413 (A)): a tap on a
- * square that is off sets it and opens it, on one that is on only opens it, a second tap clears it.
+ * a row that scrolls; the one last tapped is open, its name on it (his W-147).
  * Off is faint, on whole (Q-415 N1, his W-148) — but in a lens, where nothing is picked.
  */
 import { useState, type CSSProperties } from "react";
@@ -91,11 +93,12 @@ export function PrepTiles({
   // its line, lit, gives the box its factors (`IngredientTable`, Q-334 A): the sentence goes
   const light = usePartLight();
   const published = columns ?? !!(part && light?.setFactors);
-  // the prep last set by a tap: its «cos'è» shows under the row while it is on
-  const [said, setSaid] = useState<string | null>(null);
-  const shown = options.find(
-    (o) => o.key === said && (o.off || o.locked || value.includes(o.key)),
+  // the prep last tapped, named while it is on; `words`: its «cos'è» is open under the row
+  const [last, setLast] = useState<{ key: string; words: boolean } | null>(null);
+  const named = options.find(
+    (o) => o.key === last?.key && (o.off || o.locked || value.includes(o.key)),
   );
+  const shown = last?.words ? named : undefined;
   // the tile held: the row is its chips until one is tapped, or it is held again
   const [choosing, setChoosing] = useState<string | null>(null);
   const chosen = options.find((o) => o.key === choosing)?.chips;
@@ -145,15 +148,17 @@ export function PrepTiles({
               key={o.key}
               o={o}
               on={on}
-              open={squares && shown?.key === o.key}
+              open={squares && named?.key === o.key}
               worst={worst}
               onHold={o.chips ? () => setChoosing(o.key) : o.onHold}
               onClick={() => {
+                const open = shown?.key === o.key;
                 // dimmed: its «cos'è» only, a second tap hides it
-                if (o.off || o.locked) return setSaid(said === o.key ? null : o.key);
-                // a square that is on, not open: the tap opens it, nothing changes (Q-413 (A))
-                if (squares && on && said !== o.key) return setSaid(o.key);
-                setSaid(on ? null : o.key);
+                if (o.off || o.locked)
+                  return setLast(open ? null : { key: o.key, words: true });
+                // on, its words shut: the tap opens them, nothing changes (Q-659 (a))
+                if (on && !open) return setLast({ key: o.key, words: true });
+                setLast(on ? null : { key: o.key, words: !!lens || !!shown });
                 onToggle(o.key);
                 // its ingredient lit: the box's columns show it with its factors (Q-334 A)
                 if (part) light?.set(part);
@@ -165,7 +170,7 @@ export function PrepTiles({
       {shown?.about && (
         <InfoTile
           // a tap outside shuts its words, the prep stays picked (Q-472 (b))
-          shut={{ run: () => setSaid(null), keep: rowBefore() }}
+          shut={{ run: () => setLast(null), keep: rowBefore() }}
           title={shown.label}
           // the box's micro columns say what it changes beside each micro: the sentence only
           // where no box shows them (rule 03; Q-334 A)
@@ -211,7 +216,8 @@ function PrepTile({
   onHold: (() => void) | undefined;
   onClick: () => void;
 }) {
-  const { holding, handlers } = useHold(onHold);
+  // with nothing to change on it a hold does nothing: only a tap sets it or clears it (W-258)
+  const { holding, handlers } = useHold(onHold ?? null);
   return (
     <button
       type="button"
