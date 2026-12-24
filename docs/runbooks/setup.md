@@ -70,10 +70,22 @@ answers 200, i.e. the database ran a query).
 | environment `prod`, secret (was `v2` until 14 Dec) | `DATABASE_URL_DIRECT` | Neon **direct** URL of `lifeos_v2` |
 | repository secret | `HEALTHCHECKS_BACKUP_URL` | ping URL of `lifeos backup` |
 | repository secret | `HEALTHCHECKS_APP_URL` | ping URL of `lifeos app` |
-| repository variable | `AGE_RECIPIENT` | your `age1...` public key |
+| environment `prod`, secret | `DUMPS_DEPLOY_KEY` | private half of the deploy key of the dumps' private repository (below) |
+| repository variable (was `AGE_RECIPIENT` until 24 Dec) | `DUMPS_AGE_RECIPIENT` | your `age1...` public key |
 | repository variable | `APP_URL` | `https://lifeos-8ezd.vercel.app` |
 
-Environment `v2` has no protection rule: the daily backup must run unattended.
+Environment `prod` has no protection rule: the daily backup must run unattended.
+
+**The dumps' private repository** (`lifeos-dumps`, ADR-0004 update 24 Dec): private, Actions off,
+no collaborator, one deploy key with write access. No copy of the key is kept; a lost or leaked
+one is replaced (then delete the old key from the repository's settings):
+
+```bash
+d=$(mktemp -d) && ssh-keygen -q -t ed25519 -N '' -C lifeos-backup -f $d/key
+gh repo deploy-key add $d/key.pub --repo nzvus/lifeos-dumps --allow-write --title "lifeos backup"
+gh secret set DUMPS_DEPLOY_KEY --env prod --repo nzvus/lifeos < $d/key; rm -rf $d
+```
+
 Branches: `main` protected, status check `check` (from `ci.yml`) required.
 
 ## 7. Vercel **[verify]**
@@ -95,12 +107,12 @@ Check: `https://lifeos-8ezd.vercel.app/api/health` returns
 ## 8. Migrations
 
 Schema change → `npm run db:generate` → read the SQL in `drizzle/` → commit → push → Actions
-→ `migrate` → Run workflow on the PR branch → type `migrate` (backup first, kept 90
-days; then migrate; then the PR's migration gate re-runs). Check the data, then merge.
+→ `migrate` → Run workflow on the PR branch → type `migrate` (backup first, in
+private storage; then migrate; then the PR's migration gate re-runs). Check the data, then merge.
 
 ## 9. Restore drill
 
-Follow [restore-drill.md](restore-drill.md) with an artifact `db-backup-prod-…` of `backup` (`db-backup-v2-…` before 14 Dec).
+Follow [restore-drill.md](restore-drill.md) with the newest `daily/…` dump of the private storage.
 
 ## 10. Loading data
 

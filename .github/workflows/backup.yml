@@ -12,7 +12,8 @@
 #   env prod DATABASE_URL_DIRECT      Neon DIRECT url (no -pooler) of branch `prod`
 #                                     (the GitHub environment `prod`, as migrate.yml)
 #   secret   HEALTHCHECKS_BACKUP_URL  ping URL of the "backup" check
-#   variable AGE_RECIPIENT            your age PUBLIC key (not secret by nature)
+#   env prod DUMPS_DEPLOY_KEY         opens the private storage of the dumps, only that
+#   variable DUMPS_AGE_RECIPIENT      your age PUBLIC key (not secret by nature)
 name: backup
 
 on:
@@ -61,18 +62,16 @@ jobs:
       - name: Dump, verify, encrypt
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL_DIRECT }}
-          AGE_RECIPIENT: ${{ vars.AGE_RECIPIENT }}
+          AGE_RECIPIENT: ${{ vars.DUMPS_AGE_RECIPIENT }}
           # libpq (pg_dump) + sslmode=verify-full: trust the system CA store.
           PGSSLROOTCERT: system
         run: scripts/backup.sh out
 
-      # Stored as a workflow artifact, outside Neon (ADR-0003): 30 daily generations.
-      - uses: actions/upload-artifact@v7
-        with:
-          name: db-backup-prod-${{ github.run_id }}
-          path: out/*.dump.age
-          retention-days: 30
-          if-no-files-found: error
+      # Private storage, outside Neon (ADR-0003): 60 days, never fewer than 30 dumps.
+      - name: Store it in private storage (fails if it is not there)
+        env:
+          DUMPS_DEPLOY_KEY: ${{ secrets.DUMPS_DEPLOY_KEY }}
+        run: scripts/store-dump.sh daily out
 
       - name: Heartbeat — success
         run: curl -fsS -m 10 --retry 3 "${{ secrets.HEALTHCHECKS_BACKUP_URL }}"
