@@ -132,20 +132,24 @@ export function useCodeBand({
             onClick: () => {
               const mine = life.current;
               const turn = asked.current;
-              void make.run(answer.code).then((r) => {
-                if (mine !== life.current) return;
-                setNote(r.say);
-                if (!r.ok) return;
-                setAnswer(null);
-                // «Marca aggiunta» is said like a toast and goes by itself, the field back to
-                // rest (his W-149 (3): «rimane marca aggiunta e non riesco a chiuderla»)
-                setTimeout(() => {
-                  // another code asked meanwhile has its own answer on the band
-                  if (mine !== life.current || turn !== asked.current) return;
-                  setNote(null);
-                  setState("idle");
-                }, TOAST_MS);
-              });
+              const lost = () => ({ ok: false, say: food.make.lost });
+              void make
+                .run(answer.code)
+                .catch(lost)
+                .then((r) => {
+                  if (mine !== life.current) return;
+                  setNote(r.say);
+                  if (!r.ok) return;
+                  setAnswer(null);
+                  // «Marca aggiunta» is said like a toast and goes by itself, the field back to
+                  // rest (his W-149 (3): «rimane marca aggiunta e non riesco a chiuderla»)
+                  setTimeout(() => {
+                    // another code asked meanwhile has its own answer on the band
+                    if (mine !== life.current || turn !== asked.current) return;
+                    setNote(null);
+                    setState("idle");
+                  }, TOAST_MS);
+                });
             },
           }
         : null;
