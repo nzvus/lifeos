@@ -45,13 +45,13 @@ export type Ran<R> =
 export const defineVerb = <I, R>(v: Verb<I, R>): Verb<I, R> => v;
 
 /**
- * Told each committed run's changes: `undo.ts`'s `recorded` sets it on the server (Node's
- * async storage). A hook, not an import, so a screen that reads a schema here pulls no Node
- * module into the browser's bundle.
+ * Told each committed run's changes: `undo.ts`'s `recorded` on the server (Node's async storage),
+ * the worker's `kept` on a device (`app/device/acts.ts`). Hooks, not imports, so a screen that
+ * reads a schema here pulls no Node module into the browser's bundle.
  */
-let afterRun: ((changes: Change[]) => void) | null = null;
+const afterRun: ((changes: Change[]) => void)[] = [];
 export function onRun(hook: (changes: Change[]) => void) {
-  afterRun = hook;
+  afterRun.push(hook);
 }
 
 /** One verb, one transaction (none for a verb that writes `once`), every row through the Writer. */
@@ -88,7 +88,7 @@ export async function run<I, R>(
   const ran = verb.once
     ? await body(db)
     : await db.transaction((tx) => body(tx as unknown as Db));
-  afterRun?.(ran.changes);
+  for (const told of afterRun) told(ran.changes);
   return ran;
 }
 

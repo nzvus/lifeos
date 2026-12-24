@@ -135,7 +135,26 @@ const aWeek = (r: R) =>
     },
     { source: "auto", deficitKcal: null, ratePctWeek: r.next() },
   ]);
+/** The ciclo a day's step is changed on (made with the first day's verb). */
+let cycle = "";
+const ofCycle = (r: R) => (r.next() < 0.1 ? uuid(r) : cycle);
 const DAY_INPUTS: Record<string, (r: R) => unknown> = {
+  setCycleSkip: (r) => ({
+    day: r.pick(DAYS),
+    cycleId: ofCycle(r),
+    skipped: r.next() < 0.5,
+  }),
+  setCycleOverride: (r) => ({
+    day: r.pick(DAYS),
+    cycleId: ofCycle(r),
+    ...r.pick([{}, { position: null }, { position: r.int(0, 3) }]),
+  }),
+  setCycleTime: (r) => ({
+    day: r.pick(DAYS),
+    cycleId: ofCycle(r),
+    line: "step",
+    atMin: r.pick([null, r.int(0, 2879)]),
+  }),
   setClosure: (r) => ({
     day: r.next() < 0.05 ? "2026-12-1" : r.pick(DAYS),
     state: r.pick(["complete", "partial", null] as const),
@@ -163,6 +182,24 @@ const keptDecision = (r: R, userId: string) =>
       payload: { kcal: String(r.int(1800, 3000)) },
     },
   ]);
+/** What a ciclo's step holds before the runs: a day skipped, a step chosen, a time moved. */
+const keptSteps = (userId: string) => [
+  { userId, kind: "cycle_skip" as const, day: DAYS[0]!, key: cycle },
+  {
+    userId,
+    kind: "cycle_override" as const,
+    day: DAYS[0]!,
+    key: cycle,
+    payload: { position: 1 },
+  },
+  {
+    userId,
+    kind: "cycle_override" as const,
+    day: DAYS[1]!,
+    key: cycle,
+    payload: { at: { step: 600 } },
+  },
+];
 
 describe("the write door (PAT-24, ADR-0070)", () => {
   let db: Db;
@@ -330,6 +367,12 @@ describe("the write door (PAT-24, ADR-0070)", () => {
   it.each(DAY_VERBS.map((v) => [v.name, v] as const))(
     "%s: do then undo leaves every table as it was",
     async (_name, verb) => {
+      cycle ||= (
+        await db
+          .insert(s.catalogItems)
+          .values({ userId: a.id, catalog: "cycle", name: "AB" })
+          .returning({ id: s.catalogItems.id })
+      )[0]!.id;
       const r = seeded(verb.name.length * 7907);
       const v1Weeks = async () =>
         (await tables(a))["decisions"]!.filter(
@@ -350,6 +393,8 @@ describe("the write door (PAT-24, ADR-0070)", () => {
         day: MONDAYS[0]!,
         payload: { kcal: "2400" },
       });
+      if (verb.name.startsWith("setCycle"))
+        await db.insert(s.decisions).values(keptSteps(a.id));
       let moved = 0;
       const taken = new Set<string>();
       // eslint-disable-next-line lifeos/no-own-undo-loop -- its own: a throw fails it, and no run may drop a v1 check-in

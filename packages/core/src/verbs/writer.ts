@@ -465,7 +465,7 @@ function netOf(owner: Owner, changes: Change[]): Map<OwnedTable, Map<string, Net
 }
 
 /** The owned tables, each after those its rows point to. */
-const PARENTS_FIRST: OwnedTable[] = [];
+export const PARENTS_FIRST: OwnedTable[] = [];
 {
   const put = (t: OwnedTable, path: OwnedTable[]) => {
     if (path.includes(t) || PARENTS_FIRST.includes(t)) return;

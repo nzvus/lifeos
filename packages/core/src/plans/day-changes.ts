@@ -1,6 +1,3 @@
-/** A ciclo of his in the catalog (MOD-36), archived ones too (a past day may be changed). */
-const ownsCycle = (db: Db, owner: Owner, id: string) => ownsItem(db, owner, id, "cycle");
-
 /**
  * core/plans/day-changes.ts — changing one day only (PL-32, PL-43; the day models' «Cambia la
  * giornata» went with them, PL-61):
@@ -8,40 +5,48 @@ const ownsCycle = (db: Db, owner: Owner, id: string) => ownsItem(db, owner, id, 
  *          cycle): E3 loses it or shifts it, by the cycle's rule.
  *   step   another step that day, or a rest (`cycle_override` `position`).
  *   time   one line of the step that day at another time (`cycle_override` `at`).
+ * Each a verb through the door (PAT-24), so it is on the list of changes a device reads (DT-66)
+ * and a device may run it.
  */
 import { and, eq } from "drizzle-orm";
+import { z } from "zod";
 import type { Db } from "../db/db";
 import { decisions } from "../db/schema";
 import type { IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
+import { isoDay } from "../kinds/recurrence";
+import { call, defineVerb } from "../verbs/door";
+import type { Writer } from "../verbs/writer";
 import { ownsItem } from "./items";
 
-export async function setCycleSkip(
+/** A ciclo of his in the catalog (MOD-36), archived ones too (a past day may be changed). */
+const ownsCycle = (w: Writer, id: string) => ownsItem(w.db, w.owner, id, "cycle");
+
+const decided = (kind: "cycle_skip" | "cycle_override", day: string, cycleId: string) =>
+  and(eq(decisions.kind, kind), eq(decisions.day, day), eq(decisions.key, cycleId))!;
+
+export const setCycleSkipVerb = defineVerb({
+  name: "setCycleSkip",
+  input: z.object({ day: isoDay, cycleId: z.string(), skipped: z.boolean() }),
+  write: async (w, { day, cycleId, skipped }) => {
+    if (!(await ownsCycle(w, cycleId))) return false;
+    if (skipped)
+      await w.add(decisions, [{ kind: "cycle_skip", day, key: cycleId }], {
+        orNothing: true,
+      });
+    else await w.drop(decisions, decided("cycle_skip", day, cycleId));
+    return true;
+  },
+});
+
+export function setCycleSkip(
   db: Db,
   owner: Owner,
   day: IsoDate,
   cycleId: string,
   skipped: boolean,
 ): Promise<boolean> {
-  if (!(await ownsCycle(db, owner, cycleId))) return false;
-  if (!skipped) {
-    await db
-      .delete(decisions)
-      .where(
-        and(
-          ownedBy(decisions, owner),
-          eq(decisions.kind, "cycle_skip"),
-          eq(decisions.day, day),
-          eq(decisions.key, cycleId),
-        ),
-      );
-    return true;
-  }
-  await db
-    .insert(decisions)
-    .values({ userId: owner.id, kind: "cycle_skip", day, key: cycleId })
-    .onConflictDoNothing();
-  return true;
+  return call(db, owner, setCycleSkipVerb, { day, cycleId, skipped });
 }
 
 /**
@@ -50,19 +55,35 @@ export async function setCycleSkip(
  * rest, undefined to give the day back to the cycle. The same row may hold the
  * day's time (`setCycleTime`): each is kept when the other changes.
  */
-export async function setCycleOverride(
+export const setCycleOverrideVerb = defineVerb({
+  name: "setCycleOverride",
+  input: z.object({
+    day: isoDay,
+    cycleId: z.string(),
+    position: z.number().nullable().optional(),
+  }),
+  write: async (w, { day, cycleId, position }) => {
+    if (!(await ownsCycle(w, cycleId))) return false;
+    await mergeOverride(w, day, cycleId, (p) => {
+      const { position: _old, ...rest } = p;
+      return position === undefined ? rest : { ...rest, position };
+    });
+    return true;
+  },
+});
+
+export function setCycleOverride(
   db: Db,
   owner: Owner,
   day: IsoDate,
   cycleId: string,
   position: number | null | undefined,
 ): Promise<boolean> {
-  if (!(await ownsCycle(db, owner, cycleId))) return false;
-  await mergeOverride(db, owner, day, cycleId, (p) => {
-    const { position: _old, ...rest } = p;
-    return position === undefined ? rest : { ...rest, position };
+  return call(db, owner, setCycleOverrideVerb, {
+    day,
+    cycleId,
+    ...(position === undefined ? {} : { position }),
   });
-  return true;
 }
 
 /**
@@ -72,7 +93,30 @@ export async function setCycleOverride(
  * directly. null gives the line back its own time. Stored in the day's `cycle_override` row as
  * `at: { [line]: minute }`.
  */
-export async function setCycleTime(
+export const setCycleTimeVerb = defineVerb({
+  name: "setCycleTime",
+  input: z.object({
+    day: isoDay,
+    cycleId: z.string(),
+    line: z.string(),
+    atMin: z.number().nullable(),
+  }),
+  write: async (w, { day, cycleId, line, atMin }) => {
+    if (!(await ownsCycle(w, cycleId))) return false;
+    if (atMin !== null && !(Number.isInteger(atMin) && atMin >= 0 && atMin < 48 * 60))
+      return false;
+    await mergeOverride(w, day, cycleId, (p) => {
+      const { at: old, ...rest } = p;
+      const at = { ...((old as Record<string, number> | undefined) ?? {}) };
+      if (atMin === null) delete at[line];
+      else at[line] = atMin;
+      return Object.keys(at).length === 0 ? rest : { ...rest, at };
+    });
+    return true;
+  },
+});
+
+export function setCycleTime(
   db: Db,
   owner: Owner,
   day: IsoDate,
@@ -80,47 +124,29 @@ export async function setCycleTime(
   line: string,
   atMin: number | null,
 ): Promise<boolean> {
-  if (!(await ownsCycle(db, owner, cycleId))) return false;
-  if (atMin !== null && !(Number.isInteger(atMin) && atMin >= 0 && atMin < 48 * 60))
-    return false;
-  await mergeOverride(db, owner, day, cycleId, (p) => {
-    const { at: old, ...rest } = p;
-    const at = { ...((old as Record<string, number> | undefined) ?? {}) };
-    if (atMin === null) delete at[line];
-    else at[line] = atMin;
-    return Object.keys(at).length === 0 ? rest : { ...rest, at };
-  });
-  return true;
+  return call(db, owner, setCycleTimeVerb, { day, cycleId, line, atMin });
 }
 
 /** Read the day's override row, change its payload, write it back; an empty one is removed. */
 async function mergeOverride(
-  db: Db,
-  owner: Owner,
-  day: IsoDate,
+  w: Writer,
+  day: string,
   cycleId: string,
   change: (p: Record<string, unknown>) => Record<string, unknown>,
 ): Promise<void> {
-  const where = and(
-    ownedBy(decisions, owner),
-    eq(decisions.kind, "cycle_override"),
-    eq(decisions.day, day),
-    eq(decisions.key, cycleId),
-  );
-  const [row] = await db
+  const where = decided("cycle_override", day, cycleId);
+  const [row] = await w.db
     .select({ payload: decisions.payload })
     .from(decisions)
-    .where(where);
+    .where(and(ownedBy(decisions, w.owner), where));
   const payload = change({ ...((row?.payload as Record<string, unknown> | null) ?? {}) });
   if (Object.keys(payload).length === 0) {
-    await db.delete(decisions).where(where);
+    await w.drop(decisions, where);
     return;
   }
-  await db
-    .insert(decisions)
-    .values({ userId: owner.id, kind: "cycle_override", day, key: cycleId, payload })
-    .onConflictDoUpdate({
-      target: [decisions.userId, decisions.kind, decisions.day, decisions.key],
-      set: { payload },
-    });
+  await w.put(
+    decisions,
+    { kind: "cycle_override", day, key: cycleId, payload },
+    { payload },
+  );
 }
