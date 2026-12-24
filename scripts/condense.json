@@ -27,17 +27,17 @@
     "writes in core outside the door": 39,
     "set… functions in core": 29,
     "server actions": 113,
-    "comment lines of history": 1115,
+    "comment lines of history": 1114,
     "css rules styling a piece by its place": 842
   },
   "size": {
-    "lines app": 18559,
-    "lines features": 28196,
-    "lines core": 43154,
-    "lines i18n": 2188,
-    "lines kit": 23950,
-    "comment bytes": 1043900,
+    "lines app": 18994,
+    "lines features": 28481,
+    "lines core": 43190,
+    "lines i18n": 2190,
+    "lines kit": 23959,
+    "comment bytes": 1053616,
     "lines css": 15178,
-    "lines in all": 131225
+    "lines in all": 131992
   }
 }

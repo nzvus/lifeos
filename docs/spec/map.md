@@ -5,7 +5,7 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **37** · screen components outside the kit: **121** · kit pieces: **133**
+- routes: **37** · screen components outside the kit: **122** · kit pieces: **133**
 - components that take input (a form, a field): **24**
 - components where a quantity, a time or a date is typed: **13**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **10**
@@ -287,7 +287,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/aggiungi/spesa` | vecchia | — | 1 | 1 |
 | `/kit` | — | the gallery (PAT-94) | 28 | 2 |
 | `/kit/oggetto` | — | the gallery | 1 | 0 |
-| `/locale` | — | Oggi's page kept on the device, at the switch's level «oggi» (W-237 A2); drawn as /oggi/[[...day]] | 15 | 0 |
+| `/locale` | — | Oggi's page kept on the device, at the switch's level «oggi» (W-237 A2); drawn as /oggi/[[...day]] | 17 | 0 |
 | `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 15 | 0 |
 | `/oggi/[type]/[id]` | in parte | as /[area]/[type]/[id] | 34 | 14 |
 | `/oggi/[type]/[id]/componi` | vecchia | the composer | 20 | 11 |

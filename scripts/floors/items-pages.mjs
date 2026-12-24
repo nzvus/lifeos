@@ -72,6 +72,8 @@ const pages = [
     },
   ),
   page("/prova-banda", "/prova-banda, the trial of W-233", "/prova-banda"),
+  // the shell the device keeps (W-237): nothing of the user in it, so asked signed out
+  page("/locale", "/locale, the page the device keeps", "/locale", { anon: true }),
   page("/sign-in", "/sign-in, signed out", "/sign-in", { anon: true }),
   page("/sign-up", "/sign-up, signed out", "/sign-up", { anon: true }),
 ];

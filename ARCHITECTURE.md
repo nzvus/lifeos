@@ -139,7 +139,8 @@ and from the `app-health` job (`/api/health`, a real query): silence is the alar
 - **Time:** «today» from the user's timezone, never the server's clock.
 - **PWA:** `app/manifest.ts`, installable; no user data on the device (DT-60) unless `?locale=si`
   turned this browser on (`packages/app`, Q-585 (a)); `?locale=oggi`: Oggi whole from the device,
-  with no network too — `public/sw.js`, registered as `/sw.js?oggi`, keeps `/locale` and its files.
+  with no network too — `public/sw.js`, registered as `/sw.js?oggi`, keeps `/locale` and its
+  files; its sync refused, the server draws it while there is network, the outbox kept.
 - **Testing:** Vitest next to the code (`*.test.ts`, DB tests on PGlite with the real
   migrations); Playwright only for the kit photos; Claude Code hooks run related tests,
   typecheck and lint on edits (PAT-91).
