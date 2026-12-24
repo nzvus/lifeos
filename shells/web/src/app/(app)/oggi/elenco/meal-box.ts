@@ -12,6 +12,7 @@ import type { readTargetsFor } from "@lifeos/core/energy";
 import { weighed, type FoodChoice, type RecipeChoice } from "@lifeos/core/food/choices";
 import { costWords, entryCost } from "@lifeos/core/food/cost";
 import {
+  boxNutrients,
   mealFoods,
   mealKinds,
   mealNutrients,
@@ -116,7 +117,7 @@ export function mealBox(
     return f ? [{ line: l, food: f }] : [];
   });
   const data = recipe.estimate
-    ? mealNutrients(
+    ? boxNutrients(
         Object.fromEntries(
           Object.entries(recipe.estimate).map(([f, v]) => [f, Number(v)]),
         ),
@@ -246,7 +247,11 @@ export function linesData(
   });
   const totals = mealTotals(lines, by);
   const kinds = mealKinds(lines, by);
-  const base = mealNutrients(totals, kinds, mealFoods(lines, by));
+  const base = (eaten ? mealNutrients : boxNutrients)(
+    totals,
+    kinds,
+    mealFoods(lines, by),
+  );
   // a pasto with no food left: nothing is known of it, so each number is «—», never 0 (FD-06, W-244)
   const none = used.length === 0;
   if (none) base.macros = base.macros.map((m) => ({ ...m, unknown: true }));
