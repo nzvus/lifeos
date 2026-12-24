@@ -13,7 +13,6 @@ const EXERCISE = live(
   "and exists (select 1 from entries e where e.item_id = i.id and e.status = 'done')",
 );
 const yes = (g) => g.value === true;
-const quiet = (g) => g.value === null;
 const set = (i) => ({
   reps: String(8 + i),
   loadKg: "20",
@@ -36,7 +35,12 @@ async function started(c) {
   return { id, page: "/corpo/sessione/" + id, kids };
 }
 const tick = (c, s, i, timing = {}) =>
-  c.app.act(GYM + "tickSet", s.page, [s.kids[0].id, 0, set(i), timing]);
+  c.app.act(GYM + "tickSet", s.page, [
+    s.kids[0].id,
+    0,
+    set(i),
+    { id: crypto.randomUUID(), ...timing },
+  ]);
 /** A set done one side at a time: two rows, sx then dx. */
 async function sided(c, i) {
   const s = await started(c);
@@ -78,9 +82,14 @@ const gym = [
     async (c) => ["item:" + (await c.one(ROUTINE)).id],
     { setup: undefined, from: "/oggi", ok: any },
   ),
-  act("tickSet", `a set done ${HERE}`, (c, i, s) => [s.kids[0].id, 0, set(i), {}], {
-    ok: quiet,
-  }),
+  act(
+    "tickSet",
+    `a set done ${HERE}`,
+    (c, i, s) => [s.kids[0].id, 0, set(i), { id: crypto.randomUUID() }],
+    {
+      ok: (g) => g.value?.position === 0,
+    },
+  ),
   act("untickSet", `a set taken back ${HERE}`, (c, i, s) => [s.kids[0].id, 0], {
     setup: ticked,
   }),

@@ -73,6 +73,7 @@ import {
   tickSet,
   untickSet,
 } from "../../../palestra/actions";
+import { revertChange } from "@/app/(app)/oggi/[[...day]]/actions";
 import { readCreatine } from "@lifeos/core/food/creatine-read";
 import { readExerciseJudged } from "@/features/training/session-score";
 import { hasParts } from "@lifeos/core/kinds/traits";
@@ -395,6 +396,7 @@ export default async function GymPage({
         change: changeGymSet,
         side: changeGymSide,
         untick: untickSet,
+        revert: revertChange,
         add: addGymExercise,
         finish: finishGym,
         reopen: reopenGym,

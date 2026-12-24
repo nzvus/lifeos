@@ -12,10 +12,13 @@ import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { logicalDay } from "@lifeos/core/engines/time";
+import { withUndo } from "@/app/_server/undo";
 import {
   addExercise,
+  addSet,
   changeSet,
   changeSide,
+  checkChange,
   checkSet,
   finishSession,
   reopenSession,
@@ -26,11 +29,9 @@ import {
   readRoutines,
   removeSet,
   saveExerciseSettings,
-  saveSet,
   setExerciseSets,
   setReadiness,
   startSession,
-  type CheckedSet,
   type SetError,
   type SetInput,
 } from "@lifeos/core/training";
@@ -109,35 +110,30 @@ const GONE = "Questa serie non c’è più.";
  * A set as it arrives from the phone (a public endpoint: every field a string), checked and
  * written by `write`: the refusal in words, or null.
  */
-async function writeSet(
+async function writeSet<S, T>(
   entryId: string,
   position: number,
-  input: SetInput,
-  write: (db: Db, owner: Owner, set: CheckedSet) => Promise<boolean>,
-): Promise<string | null> {
-  if (!UUID.test(entryId) || !Number.isInteger(position)) return GONE;
-  const checked = checkSet({
-    reps: String(input.reps ?? ""),
-    loadKg: String(input.loadKg ?? ""),
-    rir: String(input.rir ?? ""),
-    durationS: String(input.durationS ?? ""),
-    warmup: input.warmup === true,
-    perDumbbell: input.perDumbbell === true,
-  });
-  if (!checked.ok) return WORDS[checked.error];
+  checked: { ok: true; set: S } | { ok: false; error: SetError },
+  write: (db: Db, owner: Owner, set: S) => Promise<T | null>,
+): Promise<{ saved: T } | { refused: string }> {
+  if (!UUID.test(entryId) || !Number.isInteger(position)) return { refused: GONE };
+  if (!checked.ok) return { refused: WORDS[checked.error] };
   const saved = await write(await getDb(), await requireOwner(), checked.set);
   revalidatePath("/corpo/sessione", "layout");
-  return saved ? null : GONE;
+  return saved === null ? { refused: GONE } : { saved };
 }
 
 /** Saves a set. `timing.startedAt` is when it began (epoch ms: the end of his setup, TR-07,
  * TR-62); `timing.endedAt` when it ended (his tap less the setup's seconds, TR-62): never before
- * its start nor after now. */
+ * its start nor after now. Where it went: after the last set, when another screen saved one in its
+ * place; tried again with its `id`, its own place. */
 export async function tickSet(
   entryId: string,
   position: number,
   input: SetInput,
   timing: {
+    /** The set's id, made on the screen (ADR-0070). */
+    id: string;
     startedAt?: number | null;
     endedAt?: number | null;
     /** One side at a time (TR-13): when sx ended and dx began — the set is two rows. */
@@ -148,8 +144,9 @@ export async function tickSet(
       left?: number | null;
       right?: number | null;
     } | null;
-  } = {},
-): Promise<string | null> {
+  },
+): Promise<{ position: number } | { refused: string }> {
+  if (!UUID.test(timing?.id)) return { refused: GONE };
   const ms = (v: number | null | undefined) =>
     typeof v === "number" && Number.isFinite(v) ? v : null;
   const from = ms(timing.startedAt);
@@ -160,8 +157,16 @@ export async function tickSet(
   // a second after its start at least, so the start is kept (`saveSet` keeps a start before the end)
   const end =
     to === null ? now : Math.min(now, Math.max(from === null ? to : from + 1000, to));
-  return writeSet(entryId, position, input, (db, owner, set) =>
-    saveSet(db, owner, entryId, position, set, new Date(end), {
+  const checked = checkSet({
+    reps: String(input.reps ?? ""),
+    loadKg: String(input.loadKg ?? ""),
+    rir: String(input.rir ?? ""),
+    durationS: String(input.durationS ?? ""),
+    warmup: input.warmup === true,
+    perDumbbell: input.perDumbbell === true,
+  });
+  const r = await writeSet(entryId, position, checked, (db, owner, set) =>
+    addSet(db, owner, timing.id, entryId, position, set, new Date(end), {
       startedAt: from === null ? null : new Date(from),
       ...(left !== null && right !== null
         ? {
@@ -175,17 +180,29 @@ export async function tickSet(
         : {}),
     }),
   );
+  return "saved" in r ? { position: r.saved } : r;
 }
 
-/** Changes a saved set's numbers, its times kept (ACT-13); the refusal in words, or null. */
+/**
+ * Changes a saved set's numbers, its times kept (ACT-13): the ones given, the others stay as
+ * stored; the refusal in words, or null.
+ */
 export async function changeGymSet(
   entryId: string,
   position: number,
-  input: SetInput,
+  input: Partial<SetInput>,
 ): Promise<string | null> {
-  return writeSet(entryId, position, input, (db, owner, set) =>
-    changeSet(db, owner, entryId, position, set),
+  const typed = (["reps", "loadKg", "rir", "durationS"] as const).flatMap((k) =>
+    input[k] === undefined ? [] : [[k, String(input[k])]],
   );
+  const checked = checkChange({
+    ...Object.fromEntries(typed),
+    perDumbbell: input.perDumbbell === true,
+  });
+  const r = await writeSet(entryId, position, checked, async (db, owner, set) =>
+    (await changeSet(db, owner, entryId, position, set)) ? true : null,
+  );
+  return "saved" in r ? null : r.refused;
 }
 
 /** One side of a pair's count, changed where it is (TR-13); false when it could not be. */
@@ -203,11 +220,19 @@ export async function changeGymSide(
   return done;
 }
 
-export async function untickSet(entryId: string, position: number): Promise<boolean> {
+/** «Togli» a set: its undo, the row as it was stored (W-260); false when there was none. */
+export async function untickSet(
+  entryId: string,
+  position: number,
+): Promise<{ undo: string | null } | false> {
   if (!UUID.test(entryId) || !Number.isInteger(position)) return false;
-  const done = await removeSet(await getDb(), await requireOwner(), entryId, position);
+  const db = await getDb();
+  const owner = await requireOwner();
+  const { value, undo } = await withUndo(owner, () =>
+    removeSet(db, owner, entryId, position),
+  );
   revalidatePath("/corpo/sessione", "layout");
-  return done;
+  return value && { undo };
 }
 
 export async function addGymExercise(

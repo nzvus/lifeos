@@ -30,6 +30,20 @@ export function recallSet(sessionId: string): Begun | null {
   }
 }
 
+/** A set begun longer ago than this was left there, not still running. */
+const RESUME_SET_MS = 20 * 60_000;
+
+/** The set begun before a reload, on its own exercise (TR-07): in its setup, or running. */
+export function resumed(
+  begun: Begun | null,
+  exercises: readonly { entryId: string }[],
+  now = Date.now(),
+): { at: number; from: number; setup: boolean } | null {
+  const at = begun ? exercises.findIndex((e) => e.entryId === begun.entryId) : -1;
+  if (!begun || at === -1 || now - begun.from >= RESUME_SET_MS) return null;
+  return { at, from: begun.from, setup: begun.from > now };
+}
+
 /** Overtime a resumed rest may still show: past this, the page opens idle. */
 const RESUME_OVER_S = 120;
 

@@ -55,7 +55,7 @@ export async function liveEntry(db: Db | Tx, owner: Owner, id: string, kind: str
   return row ?? null;
 }
 
-export { changeSet, removeSet, saveSet } from "./sets";
+export { addSet, changeSet, removeSet, saveSet } from "./sets";
 export {
   addExercise,
   dropExercise,
