@@ -20,13 +20,13 @@ const places = (r: ReturnType<typeof inTheirPart>) =>
 
 describe("repeatRow", () => {
   it("foods and a routine's session can be repeated; a weighing, an empty meal, a free session cannot", () => {
-    expect(repeatRow(item({ id: "a" }))).toEqual({ repeat: "new" });
+    expect(repeatRow(item({ id: "a" }))).toEqual({ repeat: true });
     expect(repeatRow(item({ id: "a", blockId: "b" }, "intake"))).toEqual({
-      repeat: "kept",
+      repeat: true,
     });
     const push = { id: "r", name: "Push", drawing: {} };
     expect(repeatRow(item({ id: "a", item: push, lines: [] }, "session"))).toEqual({
-      repeat: "new",
+      repeat: true,
     });
     expect(repeatRow(item({ id: "a", lines: [] }, "session"))).toEqual({});
     expect(repeatRow(item({ id: "a", lines: [] }))).toEqual({});
@@ -35,7 +35,7 @@ describe("repeatRow", () => {
   it("one its repeat wrote comes back tomorrow while planned, not once done", () => {
     const row = { id: "a", blockId: "b", source: "template" as const };
     expect(repeatRow(item(row))).toMatchObject({ comesBack: true });
-    expect(repeatRow(item({ ...row, status: "done" }))).toEqual({ repeat: "kept" });
+    expect(repeatRow(item({ ...row, status: "done" }))).toEqual({ repeat: true });
   });
 });
 

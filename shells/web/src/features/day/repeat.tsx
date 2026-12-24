@@ -3,11 +3,19 @@
  * «Ripeti» on an entry (PL-44; PAT-15, PAT-100, PAT-101): an icon key of its actions row that opens,
  * in place under the row, the kit's `Repeat` — every day at its own hour, so a second tap is
  * enough. On one that repeats already the same key shows how, changes it and stops it. It shuts
- * once the server has it: a save that failed leaves what was chosen on the screen.
+ * once the server has it; what was chosen and not saved is kept by the day (`Kept`): there again
+ * when the key or its box is opened again, and after a save that failed.
  */
 import { useState } from "react";
-import { recurrenceText, Repeat, stored, type PlanAction } from "@lifeos/kit";
-import type { RepeatNow, RepeatWhen } from "@lifeos/core/plans/repeat";
+import {
+  recurrenceText,
+  Repeat,
+  RepeatWait,
+  stored,
+  type PlanAction,
+  type RepeatDraft,
+} from "@lifeos/kit";
+import type { Asked, RepeatNow, RepeatWhen } from "@lifeos/core/plans/repeat";
 import { repeat as W } from "@/i18n/repeat";
 import type { RepeatRow } from "./repeat-row";
 
@@ -26,13 +34,33 @@ export type RepeatActions = {
     id: string,
     when: RepeatWhen,
     amounts: boolean,
+    by: Asked,
   ) => Promise<(Undoable & { did: "made" | "changed" }) | null>;
-  stop: (id: string) => Promise<Undoable | null>;
+  stop: (id: string, by: Asked) => Promise<Undoable | null>;
 };
+
+/** What an entry's panel leaves unsaved, and its commands whose answer never came, in order. */
+type Kept = { draft?: RepeatDraft; lost: { what: string; id: string }[] };
+/** Held by the day, by entry: a row or a box drawn anew finds it. */
+export type RepeatsKept = Map<string, Kept>;
+
+/**
+ * A command's ids (ADR-0070): the same choice as the last one with no answer is that one asked
+ * again, stored once; another is a new one, whose «Annulla» goes back before those lost.
+ */
+export function askedAgain({ lost }: Kept, what: string): Asked {
+  const last = lost.at(-1);
+  const again = last?.what === what ? last.id : undefined;
+  return {
+    id: again ?? crypto.randomUUID(),
+    lost: lost.flatMap((l) => (l.id === again ? [] : [l.id])).slice(-20),
+  };
+}
 
 /** What a row needs to repeat its entry: its actions, the day's toast and its «Annulla». */
 export type Repeating = {
   actions: RepeatActions;
+  kept: RepeatsKept;
   say: (text: string, undo: string | null) => void;
 };
 
@@ -47,31 +75,41 @@ export function useRepeat(
   const [saving, setSaving] = useState(false);
   const { id, title } = entry;
   if (!p || !id || !entry.repeat) return [];
-  const failed = () => p.say(W.failed, null);
+  const mine = (): Kept => p.kept.get(id) ?? { lost: [] };
+  const keep = (part: Partial<Kept>) => p.kept.set(id, { ...mine(), ...part });
   const toggle = () => {
     if (open) return setOpen(false);
-    setNow(entry.repeat === "kept" ? undefined : null);
+    setNow(undefined);
     setOpen(true);
-    if (entry.repeat === "kept")
-      p.actions.read(id).then(setNow, () => {
-        setOpen(false);
-        failed();
-      });
+    p.actions.read(id).then(setNow, () => {
+      setOpen(false);
+      p.say(W.unread, null);
+    });
   };
   const write = async <T extends Undoable>(
-    save: () => Promise<T | null>,
+    what: string,
+    save: (by: Asked) => Promise<T | null>,
     said: (done: T) => string,
   ) => {
     setSaving(true);
+    const by = askedAgain(mine(), what);
+    // till it is answered it is one that may be lost
+    const lost = mine().lost.filter((l) => l.id !== by.id);
+    keep({ lost: [...lost, { what, id: by.id }] });
     await stored(
       async () => {
-        const done = await save();
-        if (!done) return false;
+        const done = await save(by);
+        if (!done) {
+          keep({ lost });
+          return false;
+        }
+        p.kept.delete(id);
         setOpen(false);
         p.say(said(done), done.undo);
         return true;
       },
       (why) => p.say(why, null),
+      W.unanswered,
     );
     setSaving(false);
   };
@@ -84,30 +122,37 @@ export function useRepeat(
       icon: "refresh",
       pressed: open,
       onClick: toggle,
-      ...(open && now !== undefined
+      ...(open
         ? {
-            opened: (
-              <Repeat
-                days={now?.days ?? EVERY_DAY}
-                at={now?.at ?? { minute: hour }}
-                hour={hour}
-                repeats={!!now}
-                differs={!!now?.differs}
-                saving={saving}
-                onSave={(days, at, amounts) =>
-                  void write(
-                    () => p.actions.save(id, { days, at }, amounts),
-                    (d) => W[d.did](title, daysText(days), atText(at)),
-                  )
-                }
-                onStop={() =>
-                  void write(
-                    () => p.actions.stop(id),
-                    () => W.stopped(title),
-                  )
-                }
-              />
-            ),
+            opened:
+              now === undefined ? (
+                <RepeatWait />
+              ) : (
+                <Repeat
+                  days={now?.days ?? EVERY_DAY}
+                  at={now?.at ?? { minute: hour }}
+                  hour={hour}
+                  repeats={!!now}
+                  differs={!!now?.differs}
+                  saving={saving}
+                  draft={() => mine().draft}
+                  onDraft={(draft) => void keep({ draft })}
+                  onSave={(days, at, amounts) =>
+                    void write(
+                      JSON.stringify([days, at, amounts]),
+                      (by) => p.actions.save(id, { days, at }, amounts, by),
+                      (d) => W[d.did](title, daysText(days), atText(at)),
+                    )
+                  }
+                  onStop={() =>
+                    void write(
+                      "stop",
+                      (by) => p.actions.stop(id, by),
+                      () => W.stopped(title),
+                    )
+                  }
+                />
+              ),
           }
         : {}),
     },

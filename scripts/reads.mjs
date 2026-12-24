@@ -370,7 +370,12 @@ const GROUP = {
   readPantry: ["F", "tracked foods · stock (bought − used) · at now"],
   readBlocks: ["O", "catalog · every blocco (old Piano) · own"],
   readBlockWhat: ["O", "catalog · one blocco's parts (old Piano) · own"],
-  readRepeat: ["O", "catalog · the blocco an entry repeats by, its days and hour · own"],
+  readRepeat: [
+    "O",
+    "catalog · the blocco an entry repeats by or stands for, its days and hour · own",
+  ],
+  writtenOn: ["F", "voci · the blocco each was written from · one day"],
+  wroteBy: ["F", "changes · the rows some commands wrote · by their ids"],
   readEntryRepeat: ["C", "readRepeat, asked by the entry's key in Oggi (PL-44)"],
   readCycles: ["O", "catalog · every ciclo (old Piano) · own"],
   readCycleBook: ["O", "catalog · cicli with steps and items (old Piano) · own"],

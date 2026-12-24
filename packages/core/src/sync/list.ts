@@ -9,10 +9,10 @@
  * What a device reads back from it, and how a device takes it: `sync/batch.ts`.
  * Node-free: a device runs it (`verbs/door-graph.test.ts`).
  */
-import { sql, type SQL, type SQLWrapper } from "drizzle-orm";
+import { and, inArray, sql, type SQL, type SQLWrapper } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { changes } from "../db/schema/changes";
-import type { Owner } from "../identity/owner";
+import { ownedBy, type Owner } from "../identity/owner";
 import type { Change } from "../verbs/writer";
 
 /** The server's name in the list: a write made there. */
@@ -77,6 +77,23 @@ export async function addWithChange(
   const list =
     typeof got.rows === "string" ? (JSON.parse(got.rows) as Change[]) : got.rows;
   return list[0]!;
+}
+
+/**
+ * What the commands of these ids wrote, the first first: how one asked again after its answer was
+ * lost is known, and its rows found for its «Annulla» (ADR-0070). An id that wrote nothing is out.
+ */
+export async function wroteBy(
+  db: Db,
+  owner: Owner,
+  ids: readonly string[],
+): Promise<{ id: string; rows: Change[] }[]> {
+  if (!ids.length) return [];
+  return db
+    .select({ id: changes.changeId, rows: changes.rows })
+    .from(changes)
+    .where(and(ownedBy(changes, owner), inArray(changes.changeId, [...ids])))
+    .orderBy(changes.seq);
 }
 
 /**

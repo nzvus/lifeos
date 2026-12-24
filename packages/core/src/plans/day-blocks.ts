@@ -105,6 +105,26 @@ const covers = (b: Block, v: PlanEntry) =>
       ? v.kind === b.kind && (category(b) === null || v.category === category(b))
       : v.itemId !== null && b.items.some((i) => i.itemId === v.itemId);
 
+/**
+ * Which entry stands for which blocco (one entry, one blocco), by entry id. One written from a
+ * blocco is that blocco's, whatever it holds now; one repeated by hand (PL-44) still stands for
+ * another's: its own starts the day after, or was stopped. `due`: those not written that day.
+ */
+export function coveredBy(
+  voci: readonly PlanEntry[],
+  due: readonly Block[],
+  running: ReadonlySet<string>,
+): Map<string, string> {
+  const used = new Map<string, string>();
+  for (const v of voci)
+    if (v.blockId && running.has(v.blockId)) used.set(v.id, v.blockId);
+  for (const b of due) {
+    const v = voci.find((x) => !used.has(x.id) && covers(b, x));
+    if (v) used.set(v.id, b.id);
+  }
+  return used;
+}
+
 /** Each rotation's last done object before the day (PL-02), by blocco id. */
 export function lastDone(
   blocks: readonly Block[],
@@ -201,16 +221,19 @@ export function dayBlocks(p: {
   const running = runningOn(p.blocks, p.day);
   // Which entry covers which blocco (one entry, one blocco): the engine reads it as `fromBlock`.
   const coverOf = (planEntries: readonly PlanEntry[], withSteps: boolean) => {
-    const used = new Map<string, string>();
+    const used = new Map(
+      [
+        ...coveredBy(
+          planEntries,
+          due.map((d) => d.block),
+          running,
+        ),
+      ].map(([id, b]) => [id, "block:" + b]),
+    );
     const take = (key: string, fits: (v: PlanEntry) => boolean) => {
       const v = planEntries.find((x) => !used.has(x.id) && fits(x));
       if (v) used.set(v.id, key);
     };
-    // An entry written from a blocco is that blocco's, whatever it holds now; one repeated by hand
-    // (PL-44) still stands for another's: its own starts the day after, or was stopped.
-    for (const v of planEntries)
-      if (v.blockId && running.has(v.blockId)) used.set(v.id, "block:" + v.blockId);
-    for (const { block: b } of due) take("block:" + b.id, (v) => covers(b, v));
     if (withSteps)
       for (const s of stepRows) {
         const kind = s.itemId ? p.kindOf(s.itemId) : null;
@@ -274,6 +297,21 @@ export function dayBlocks(p: {
     .sort((a, b) => (a.minute ?? 1e9) - (b.minute ?? 1e9));
 }
 
+/** The blocchi written on the day already, a trashed entry included (PL-40: never twice). */
+export async function writtenOn(
+  db: Db,
+  owner: Owner,
+  day: IsoDate,
+): Promise<Set<string>> {
+  const rows = await db
+    .select({ blockId: entries.blockId })
+    .from(entries)
+    .where(
+      and(ownedBy(entries, owner), eq(entries.day, day), isNotNull(entries.blockId)),
+    );
+  return new Set(rows.flatMap((r) => (r.blockId ? [r.blockId] : [])));
+}
+
 /** How far back the Piano reads his entries: four of each weekday (PL-12) and a rotation's turn. */
 export const PLAN_HISTORY_DAYS = 28;
 
@@ -298,7 +336,7 @@ export async function readPlanInput(
   stepItems: readonly string[] = [],
 ) {
   const from = addDays(day, -PLAN_HISTORY_DAYS);
-  const [blocks, past, writtenRows] = await Promise.all([
+  const [blocks, past, written] = await Promise.all([
     readBlocks(db, owner),
     db
       .select({
@@ -320,13 +358,7 @@ export async function readPlanInput(
           isNull(entries.deletedAt),
         ),
       ),
-    // The blocchi written on the day already, a trashed entry included (PL-40: never twice).
-    db
-      .select({ blockId: entries.blockId })
-      .from(entries)
-      .where(
-        and(ownedBy(entries, owner), eq(entries.day, day), isNotNull(entries.blockId)),
-      ),
+    writtenOn(db, owner, day),
   ]);
   const items = await readPlanItems(db, owner, [
     ...new Set([...blocks.flatMap((b) => b.items.map((i) => i.itemId)), ...stepItems]),
@@ -341,7 +373,6 @@ export async function readPlanInput(
     status: v.status,
     blockId: v.blockId,
   }));
-  const written = new Set(writtenRows.flatMap((r) => (r.blockId ? [r.blockId] : [])));
   return { blocks, items, history, written };
 }
 

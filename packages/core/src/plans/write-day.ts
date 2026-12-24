@@ -12,7 +12,7 @@
  * written (PL-41, DT-03).
  */
 import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { pgError, UNIQUE_VIOLATION } from "../db/pg-error";
 import {
@@ -37,13 +37,16 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry, type Kind } from "../kinds";
 import { typeOfItem } from "../kinds/catalog";
 import { call, defineVerb } from "../verbs/door";
+import { blocksOn, readBlocks, type Block } from "./blocks";
 import {
+  coveredBy,
   dayBlocks,
   readPlanInput,
   runningOn,
   type PlanEntry,
   type DayBlocksInput,
   type PlannedBlock,
+  writtenOn,
 } from "./day-blocks";
 import { linesOn } from "./repeat-lines";
 
@@ -82,6 +85,33 @@ async function readDayEntries(
     status: r.status,
     blockId: r.blockId,
   }));
+}
+
+/**
+ * The blocco an entry of the day stands for, when that one comes back by days and holds this one
+ * thing (PL-44): repeating the entry is changing it, or the thing would be planned twice. Null
+ * for any other: a type's, a rotation, a ciclo's, one already written that day.
+ */
+export async function repeatOf(
+  db: Db,
+  owner: Owner,
+  id: string,
+  day: IsoDate,
+  clock: DayClock,
+): Promise<string | null> {
+  const blocks = await readBlocks(db, owner);
+  const oneThing = (b: Block) =>
+    (b.recurrence.type === "daily" || b.recurrence.type === "weekdays") &&
+    (!!b.lines || (b.kind === null && b.items.length === 1));
+  if (!blocks.some(oneThing)) return null;
+  const voci = await readDayEntries(db, owner, day, clock);
+  const known = await foodsOf(db, owner, await categories(db, owner, voci), { blocks });
+  const written = await writtenOn(db, owner, day);
+  const due = blocksOn(blocks, day).flatMap(({ block }) =>
+    written.has(block.id) ? [] : [block],
+  );
+  const its = coveredBy(known, due, runningOn(blocks, day)).get(id);
+  return blocks.some((b) => b.id === its && oneThing(b)) ? its! : null;
 }
 
 /** The planned written today (how many); 0 when nothing was due or all is covered. */
@@ -311,7 +341,7 @@ async function foodsOf(
   db: Db,
   owner: Owner,
   dayEntries: PlanEntry[],
-  { blocks }: DayBlocksInput,
+  { blocks }: Pick<DayBlocksInput, "blocks">,
 ): Promise<PlanEntry[]> {
   const kinds = new Set(blocks.flatMap((b) => (b.lines ? [b.kind] : [])));
   if (kinds.size === 0) return dayEntries;

@@ -60,7 +60,8 @@ export async function run<I, R>(
   owner: Owner,
   verb: Verb<I, R>,
   input: unknown,
-  opts: { id?: string } = {},
+  /** `changeId`: the screen's own id for this command, so one asked again is known (ADR-0070). */
+  opts: { id?: string | undefined; changeId?: string | undefined } = {},
 ): Promise<Ran<R>> {
   const parsed = verb.input.safeParse(input);
   if (!parsed.success)
@@ -77,7 +78,11 @@ export async function run<I, R>(
     const listAs = verb.once && !verb.unlisted ? device : undefined;
     const w = new Writer(on, owner, { once: verb.once === true, listAs });
     const value = await verb.write(w, parsed.data, id);
-    if (!verb.unlisted && !verb.once) await addChange(on, owner, w.changes, { device });
+    if (!verb.unlisted && !verb.once)
+      await addChange(on, owner, w.changes, {
+        device,
+        ...(opts.changeId ? { changeId: opts.changeId } : {}),
+      });
     return {
       ok: true as const,
       value,

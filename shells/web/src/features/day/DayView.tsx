@@ -52,7 +52,7 @@ import { WaterRow, type Water } from "./WaterRow";
 import { AddThings, type HeldAdd } from "@/features/add/AddThings";
 import { pendingRows, usePending } from "@/features/add/pending";
 import { tapPlanned, type PlanLog } from "./plan-tap";
-import type { RepeatActions } from "./repeat";
+import type { RepeatActions, RepeatsKept } from "./repeat";
 import type { RepeatRow } from "./repeat-row";
 import { repeat as REPEAT } from "@/i18n/repeat";
 import type { Shelved } from "@lifeos/core/food/to-library";
@@ -382,9 +382,12 @@ export function DayView({
     say({ text: done.refused === "empty" ? w.empty : w[done.refused](done.name ?? "") });
   };
   const told = (text: string, undo: string | null) => say({ text, ...back(undo) });
+  const repeats = useRef<RepeatsKept>(new Map());
   const lineEdits = (r: Row & { minute?: number }) => ({
     ...(actions.toLibrary ? { onToLibrary: () => shelve(r) } : {}),
-    ...(actions.repeat ? { repeating: { actions: actions.repeat, say: told } } : {}),
+    ...(actions.repeat
+      ? { repeating: { actions: actions.repeat, say: told, kept: repeats.current } }
+      : {}),
     cibi: foods,
     onRefused: (why: string) => say({ text: why }),
     // its foods ranked for its own time, an untimed entry for now
@@ -670,7 +673,12 @@ export function DayView({
               row={(r, mode, onRail) =>
                 r === waterRow && water ? (
                   <OnRail as="spot" id="acqua">
-                    <WaterRow water={water} mode={mode} onRail={onRail} />
+                    <WaterRow
+                      water={water}
+                      mode={mode}
+                      onRail={onRail}
+                      say={(text, undo) => say({ text, ...(undo ? { undo } : {}) })}
+                    />
                   </OnRail>
                 ) : ghostIds.has(r.id) ? (
                   // an entry the Piano proposes: the piece every saved planned uses, its ring
