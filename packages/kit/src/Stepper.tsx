@@ -2,6 +2,7 @@
 import { useAway } from "./away";
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { timeEditor, useValueEdit, type ValueEditor } from "./value-edit";
+import { useWaits } from "./waits";
 import { WORDS } from "./words";
 /**
  * Stepper (PAT-61): a number with − / + either side, his decimal comma kept (`stepBy`). The
@@ -114,6 +115,8 @@ export type StepEndsProps = {
   more?: StepEnd | undefined;
   /** A tap outside the group shuts it (a box's opened step). */
   onShut?: (() => void) | undefined;
+  /** Says a refusal where it outlives this piece (the tile it shuts into); none: said here. */
+  say?: ((why: string) => void) | undefined;
   className?: string | undefined;
   /** An icon behind the number, centred and faint (the live foot's tiles, PAT-63, W-115). */
   lead?: ReactNode;
@@ -138,16 +141,21 @@ export function StepEnds(p: StepEndsProps) {
     quiet: true,
   });
   const { onShut } = p;
-  // a piece that acts on the open step (its 🗑, its clock: `data-keeps-step`) keeps it open
-  useAway(ref, onShut, (t) => !!t.closest?.("[data-keeps-step]"));
-  const commit = () => {
-    if (draft === null || !p.typed) return;
-    const n = readTyped(draft);
+  // the number being typed: saved once, by whichever leaves it first — the field, a touch outside
+  // (which shuts the piece before its field is left), the piece or the page (PAT-13)
+  const typing = useWaits<string>((text) => {
+    const n = readTyped(text);
     setDraft(null);
-    if (n !== null) p.typed.onSet(n);
+    if (n !== null) p.typed?.onSet(n);
     // the old one is back: said why, as every value's refusal (PAT-13)
-    else edit.say(WORDS.form.number);
+    else (p.say ?? edit.say)(WORDS.form.number);
+  });
+  const away = () => {
+    typing.flush();
+    onShut?.();
   };
+  // a piece that acts on the open step (its 🗑, its clock: `data-keeps-step`) keeps it open
+  useAway(ref, onShut && away, (t) => !!t.closest?.("[data-keeps-step]"));
   const end = (e: StepEnd | undefined, sign: string) => (
     <button
       type="button"
@@ -216,11 +224,15 @@ export function StepEnds(p: StepEndsProps) {
               size={Math.max(2, p.typed.value.length)}
               value={draft ?? p.typed.value}
               onFocus={(e) => e.currentTarget.select()}
-              onChange={(e) => setDraft(e.target.value)}
-              onBlur={commit}
+              onChange={(e) => {
+                setDraft(e.target.value);
+                typing.keep(e.target.value);
+              }}
+              onBlur={() => typing.flush()}
               onKeyDown={(e) => {
                 if (e.key === "Enter") e.currentTarget.blur();
                 if (e.key === "Escape") {
+                  typing.drop();
                   setDraft(null);
                   onShut?.();
                 }
@@ -299,16 +311,21 @@ export function StepTile({ a }: { a: { key: string; label: string } & StepAction
   );
   // opened, the kit's one stepper: − and + the tile's own ends, the number typed (W-48)
   return open ? (
-    <StepEnds
-      label={a.label}
-      shown={a.step.value}
-      prefix={a.step.prefix}
-      prefixTap={a.prefixTap}
-      typed={a.typed}
-      less={{ aria: a.step.minus, onClick: a.onMinus }}
-      more={{ aria: a.step.plus, onClick: a.onPlus }}
-      onShut={() => setOpen(false)}
-    />
+    <>
+      <StepEnds
+        label={a.label}
+        shown={a.step.value}
+        prefix={a.step.prefix}
+        prefixTap={a.prefixTap}
+        typed={a.typed}
+        less={{ aria: a.step.minus, onClick: a.onMinus }}
+        more={{ aria: a.step.plus, onClick: a.onPlus }}
+        onShut={() => setOpen(false)}
+        say={edit.say}
+      />
+      {/* only its toast: a refused number is said here, where it stays once the step is shut */}
+      {edit.field}
+    </>
   ) : (
     <>
       <button
