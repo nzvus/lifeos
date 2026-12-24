@@ -3,7 +3,7 @@
  * a ticked set saved, its numbers changed, one side's count, a set taken out. Each keeps the
  * rules it had in `write.ts` and `side.ts` (TR-06, TR-13, ACT-13), and writes through the Writer.
  */
-import { and, eq } from "drizzle-orm";
+import { and, eq, gt, isNull } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import { readClock } from "../day/read";
@@ -27,6 +27,25 @@ const checkedSet = z.object({
   warmup: z.boolean(),
 });
 
+/** Whether the session ever had a set; with `after`, one still there that ended later. */
+export async function anySet(w: Writer, sessionId: string, after?: Date) {
+  const [set] = await w.db
+    .select({ id: trainingSets.id })
+    .from(trainingSets)
+    .innerJoin(entries, eq(entries.id, trainingSets.entryId))
+    .where(
+      and(
+        ownedBy(trainingSets, w.owner),
+        eq(entries.parentId, sessionId),
+        after
+          ? and(gt(trainingSets.endedAt, after), isNull(entries.deletedAt))
+          : undefined,
+      ),
+    )
+    .limit(1);
+  return !!set;
+}
+
 /**
  * A session planned ahead starts with its first set, not at the hour it was planned for: that hour
  * goes to `plannedStart`, as a tick keeps it (`entries/status.ts`). One begun in the gym has its
@@ -46,13 +65,7 @@ async function trulyStarts(w: Writer, sessionId: string | null, at: Date) {
     .where(and(ownedBy(entries, w.owner), eq(entries.id, sessionId)));
   const begun = s?.startAt && s.startAt.getTime() <= s.createdAt.getTime() + 60_000;
   if (!s || s.status !== "planned" || begun) return;
-  const [set] = await w.db
-    .select({ id: trainingSets.id })
-    .from(trainingSets)
-    .innerJoin(entries, eq(entries.id, trainingSets.entryId))
-    .where(and(ownedBy(trainingSets, w.owner), eq(entries.parentId, sessionId)))
-    .limit(1);
-  if (set) return;
+  if (await anySet(w, sessionId)) return;
   const { clock } = await readClock(w.db, w.owner);
   if (logicalDay(at, clock) !== s.day) return;
   if (s.startAt)
