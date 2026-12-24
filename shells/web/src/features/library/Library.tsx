@@ -444,13 +444,8 @@ function List({
         {...(server.brand?.packPrice
           ? {
               onPackPrice: async (formatId: string, euros: number) => {
-                const r = await server.brand!.packPrice!(formatId, euros);
-                if ("refused" in r) return r.refused;
-                // «Annulla»: what that day had, or none
-                verbs.say(common.states.saved, () =>
-                  server.brand!.packPrice!(formatId, (r.before ?? 0) / 100),
-                );
-                return null;
+                const a = await server.brand!.packPrice!(formatId, euros);
+                return a.ok ? verbs.saved(Promise.resolve(a)) : a.refused;
               },
             }
           : {})}
