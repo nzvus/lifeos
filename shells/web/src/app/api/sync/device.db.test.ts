@@ -500,6 +500,42 @@ describe("the send loop (DT-66)", () => {
     expect(await drawn(p.db, o)).toEqual(here);
   });
 
+  it("an answer the device cannot take (another's row, a table it does not know): it stops, its outbox whole, nothing written (W-237)", async () => {
+    const o = await person();
+    for (const table of ["entries", "a_table_of_tomorrow"]) {
+      const p = await phone(o);
+      await p.device.kick();
+      await water(p.db, o);
+      const here = await drawn(p.db, o);
+      const row = { id: crypto.randomUUID(), userId: "another" };
+      const changes = [
+        {
+          seq: 9_999,
+          device: "server",
+          changeId: crypto.randomUUID(),
+          rows: [{ table, before: [], after: [row] }],
+        },
+      ];
+      const answer = {
+        ...{ ok: true, reset: false, mark: 9_999, changes, stored: [], behind: true },
+        sent: { stored: 0, known: 0 },
+      };
+      const net = {
+        sync: async () => ({ status: 200, body: answer }),
+        load: async () => ({ status: 500, body: null }),
+      };
+      const device = new Device(p.db, net, { later: () => () => {} });
+      await device.open();
+      await device.kick();
+      expect(device.state, table).toMatchObject({
+        at: "stopped",
+        why: "conflict",
+        outbox: 1,
+      });
+      expect(await drawn(p.db, o), table).toEqual(here);
+    }
+  });
+
   it("a restore on the server answers «reset»: the phone loads everything again, its unsent change dropped (Q-590 (a))", async () => {
     const o = await person();
     await water(server, o);
