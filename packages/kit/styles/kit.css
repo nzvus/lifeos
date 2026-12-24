@@ -6066,8 +6066,9 @@ html {
   justify-content: center;
 }
 
-/* the actions row's coloured icons (his §169): «Registra» the colour of adding, «?» its own */
-.k-btn.act.icon.log {
+/* the actions row's coloured icons (his §169): «Registra» and «Nell'Elenco» the colour of adding,
+   «?» its own */
+.k-btn.act.icon:is(.log, .library) {
   color: var(--herb);
   border-color: color-mix(in oklab, var(--herb) 55%, transparent);
 }

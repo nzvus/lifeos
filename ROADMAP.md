@@ -8,7 +8,14 @@
 > 2026-10-09…11 were folded in and deleted; their sources are in
 > `docs/archive/spec-v1/sources.md`.
 
-## Now: the rethink's path (decided 13 Dec, his «yc» on Q-528…Q-533; ADR-0070)
+## Now: version one, then the one app (24 Dec, the user's «yc» on Q-680 to Q-682)
+Change `2026-12-24-one-app`. **First the seven things that close version one** (`BACKLOG.md`, head of «Ready»), then a week of the
+user's use. Then the one app in this app, page by page, each written new from eleven pieces: a trial card, then slices 1 to 7; old pages
+left 24 → 0. It replaces the order of the path below: its steps 5 to 7 end in version one (Oggi from the device), 8 is slices 1 to 4
+and its migration slice 7, 9 is slices 5 and 6; writing with no network, the gym and the Elenco on the device come after slice 4, then
+10 and 11. Undo: one word of the user; delete this paragraph.
+
+## Before: the rethink's path (decided 13 Dec, his «yc» on Q-528…Q-533; ADR-0070)
 The plan of record: `docs/spec/changes/archive/2026-12-13-rethink/proposal.md` «Phase 3's hands» and
 «Phase 3, the backlog through the path». Each step is one change folder and one PR when it starts:
 0 the trials owed (desktop OPFS, first load; **done 13 Dec**, W-187) · 1 the food follows the day (BD-31; **done 13 Dec**) · 1b the open

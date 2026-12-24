@@ -104,7 +104,11 @@ export const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
   }),
   createFormat: (r, p) => ({
     productId: anItem(r, p, "product"),
-    name: aName(r, "1.000 g", "500 g"),
+    // a weight; now and then a word, refused (W-201)
+    name:
+      r.next() < 0.1
+        ? "confezione"
+        : r.pick(["1.000 g", "500 g", `${r.int(1, 999)} g`, `${r.int(1, 999)} ml`]),
     unit: r.pick(["g", "ml"]),
     size: r.pick([null, "250"]),
     barcode: r.pick([null, "8009"]),

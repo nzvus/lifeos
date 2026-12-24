@@ -129,7 +129,7 @@ it("the dish's numbers are its ways' mean by use, one never used counting once",
   expect(
     waysMean(ways.map((w, i) => ({ weigh: w.weigh, values: { kcal: each[i]! } }))),
   ).toEqual({ kcal: mean });
-  const whole = meanPortion(ways, () => by);
+  const whole = meanPortion(ways, (l) => by.get(l.key));
   expect(
     whole.parts.reduce(
       (n, p) =>

@@ -100,14 +100,14 @@ export type VerbServer = {
       mealId: string,
       key: string,
       quantity: number | null | "usual",
-    ) => Promise<boolean>;
+    ) => Promise<Answer>;
     /** A food's brand changed in the meal's box, null = none (his §311, Q-51 (a)). */
     brand?: (
       mealId: string,
       key: string,
       product: string | null,
       format?: string | null,
-    ) => Promise<boolean>;
+    ) => Promise<Answer>;
     /** A line's preset preps set in the meal's box, the pick's keys (Q-410 (a)); false: refused. */
     stati?: (mealId: string, key: string, preps: readonly string[]) => Promise<boolean>;
     /** Each of the meal's foods with its preps, by food, read when its lines open (W-10). */
@@ -142,7 +142,7 @@ export type VerbServer = {
       size: number,
       unit: "g" | "ml",
     ) => Promise<string | null>;
-    setPack: (formatId: string, size: number, unit: "g" | "ml") => Promise<string | null>;
+    setPack: (formatId: string, size: number, unit: "g" | "ml") => Promise<Answer>;
     /** A pack's price in € typed in its box (his Q-52 (a)): a purchase today; `before` for undo. */
     packPrice?: (
       formatId: string,
