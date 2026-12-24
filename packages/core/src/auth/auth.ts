@@ -12,7 +12,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import type { Db } from "../db/db";
 import { account, rateLimit, session, user, verification } from "../db/schema";
 
-export type AuthConfig = {
+type AuthConfig = {
   db: Db;
   secret: string;
   baseURL: string;

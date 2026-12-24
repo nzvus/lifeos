@@ -142,7 +142,7 @@ export function defaultTime(b: Block, ctx: DayContext): DayMin | undefined {
   );
 }
 
-export type Swap = {
+type Swap = {
   remove: DayEntry[];
   add: DayEntry[];
   /** Applying it puts the day back: delete what was added, restore what was removed. */

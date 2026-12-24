@@ -9,7 +9,7 @@
  */
 import type { DayTargets } from "./day";
 
-export type SlotTargets = { kcal: number; protein: number; carbs: number; fat: number };
+type SlotTargets = { kcal: number; protein: number; carbs: number; fat: number };
 
 /**
  * A slot's targets: kcal and protein by its shares; carbs and fat follow the kcal share.
@@ -29,7 +29,7 @@ export function slotTargets(
   };
 }
 
-export type Hint = {
+type Hint = {
   tag: string;
   nutrient: "carbs" | "protein";
   low: number;

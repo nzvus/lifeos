@@ -10,7 +10,7 @@ export const AREAS = ["Corpo", "Cibo", "Oggi", "Mente", "Soldi"] as const;
 export type Area = (typeof AREAS)[number];
 
 /** The verbs of patterns.md §2 as `core/verbs` names them. */
-export const VERBS = [
+const VERBS = [
   "create",
   "startFrom",
   "edit",

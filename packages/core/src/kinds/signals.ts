@@ -5,7 +5,7 @@
 import type { KindClass } from "./kind";
 import { TYPES } from "./types";
 
-export type Signal = {
+type Signal = {
   key: string;
   /** His word for it. */
   name: string;

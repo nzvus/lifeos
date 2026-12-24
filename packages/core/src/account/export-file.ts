@@ -39,14 +39,14 @@ export type V2TableKey = keyof typeof V2_TABLES;
 type Json<T> = {
   [K in keyof T]: Exclude<T[K], Date> | (Date extends T[K] ? string : never);
 };
-export type RowOf<K extends V2TableKey> = Json<
+type RowOf<K extends V2TableKey> = Json<
   Omit<(typeof V2_TABLES)[K]["$inferInsert"], "userId">
 >;
 export type V2Tables = { [K in V2TableKey]: RowOf<K>[] };
 
-export type Dropped = { table: string; rows: number; why: string };
+type Dropped = { table: string; rows: number; why: string };
 
-export type Report = {
+type Report = {
   from: { format: string; version: number; exportedAt: string; refined: boolean };
   /** Rows per v2 table. */
   counts: Record<V2TableKey, number>;

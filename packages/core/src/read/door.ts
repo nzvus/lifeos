@@ -51,7 +51,7 @@ import {
 } from "./rows";
 
 /** A part's share of a point, as amounts (the ratio is rounded where it is drawn, DT-10). */
-export type ReadPart = {
+type ReadPart = {
   key: string;
   name: string | null;
   done: string;
@@ -105,7 +105,7 @@ type Atom = {
 const SOURCE = "entry";
 
 /** Pure: the answer from a request's rows; `now` says which planned days are over. */
-export function answerOf(
+function answerOf(
   req: ReadRequest,
   rows: Rows,
   now = new Date(),

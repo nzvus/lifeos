@@ -22,7 +22,7 @@ import {
 import { ownedBy, type Owner } from "../identity/owner";
 
 type Own<T> = Omit<T, "userId">;
-export type WholeLine = Own<typeof entryLines.$inferSelect> & {
+type WholeLine = Own<typeof entryLines.$inferSelect> & {
   values: Own<typeof entryLineValues.$inferSelect>[];
 };
 export type Whole = {

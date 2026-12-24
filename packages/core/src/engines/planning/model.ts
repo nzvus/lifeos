@@ -44,10 +44,10 @@ export type Model = {
 };
 
 /** Where a block comes from, seen from the model being resolved. */
-export type Origin = "base" | "local" | "changed";
-export type ResolvedBlock = Block & { origin: Origin };
+type Origin = "base" | "local" | "changed";
+type ResolvedBlock = Block & { origin: Origin };
 
-export type Resolved = {
+type Resolved = {
   /** The blocks the model plans: inherited ones in the base's order, then its own. */
   blocks: ResolvedBlock[];
   /** Inherited blocks removed here, with the base's values: the editor's way back. */

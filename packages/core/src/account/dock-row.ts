@@ -9,7 +9,7 @@
 /** More than this is a list, not a dock. */
 export const DOCK_MAX = 8;
 /** The «assunzioni» in the row while he pinned fewer: the guesses fill it up to here. */
-export const DOCK_ROW = 4;
+const DOCK_ROW = 4;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** The two things of the dock that are no «assunzione»: the day's steps, the water. */

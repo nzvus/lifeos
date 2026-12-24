@@ -56,12 +56,12 @@ export type Payloads = {
 export type ActVerb = keyof Payloads;
 
 /** A value's provenance (MOD-12): its source and confidence. */
-export type Sources = Record<string, { source: string; confidence: string }>;
+type Sources = Record<string, { source: string; confidence: string }>;
 
 /** What «Annulla» puts back (PAT-21): the rows the door recorded, before and after. */
 export type Undo = Change[];
 
-export type Refusal =
+type Refusal =
   | "unknown_type"
   | "verb_not_allowed"
   | "invalid"
@@ -186,7 +186,7 @@ async function actIn(
 }
 
 /** One catalog object as its ObjectPage shows it (PAT-30): name, state, declared values. */
-export type ObjectRead = {
+type ObjectRead = {
   type: string;
   id: string;
   name: string;

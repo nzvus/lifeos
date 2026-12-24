@@ -58,7 +58,7 @@ export type LogAsk = {
   given?: Readonly<Record<string, string>>;
 };
 
-export type LogRefusal = "unknown" | "future" | "needs_value" | "invalid" | "not_yet";
+type LogRefusal = "unknown" | "future" | "needs_value" | "invalid" | "not_yet";
 
 /**
  * Logged: its `undo` the rows it wrote (Q-544 (a): «Annulla» reverts them). `was`: a reading
@@ -161,7 +161,7 @@ async function logOne(
 }
 
 /** What one tap on a food or a meal saved writes; null: neither (a route, or unknown). */
-export type FoodTap = {
+type FoodTap = {
   kind: "meal" | "intake";
   values: Record<string, string>;
   lines: CheckedLine[];
@@ -375,7 +375,7 @@ async function logKind(
  * Q-508 (a): a span again as his last one — its clock times, ending on the day shown, never
  * after now (else ending now, the same length); none before: from the spot, no end yet.
  */
-export function spanAgain(
+function spanAgain(
   last: { day: IsoDate; startAt: Date; endAt: Date } | null,
   day: IsoDate,
   spot: number | null,

@@ -11,7 +11,7 @@ import { settings } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { call, defineVerb } from "../verbs/door";
 
-export type Profile = {
+type Profile = {
   sex: "male" | "female" | null;
   birthYear: number | null;
   heightCm: string | null;
@@ -24,7 +24,7 @@ export type SettingsInput = Record<
   "sex" | "birthYear" | "heightCm" | "timeZone" | "boundary",
   string
 >;
-export type SettingsError = Partial<Record<keyof SettingsInput, "invalid" | "range">>;
+type SettingsError = Partial<Record<keyof SettingsInput, "invalid" | "range">>;
 
 const DEFAULTS: Profile = {
   sex: null,
@@ -35,7 +35,7 @@ const DEFAULTS: Profile = {
 };
 
 /** Whether the runtime knows this IANA zone ("Europe/Rome"). */
-export function knownZone(z: string): boolean {
+function knownZone(z: string): boolean {
   try {
     new Intl.DateTimeFormat("en", { timeZone: z });
     return z.includes("/") || z === "UTC";

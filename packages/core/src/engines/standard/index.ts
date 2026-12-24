@@ -7,7 +7,7 @@
 export const STANDARD_LAST = 8;
 export const STANDARD_MIN = 3;
 
-export type StandardSource = "set" | "context" | "all" | "last" | "default";
+type StandardSource = "set" | "context" | "all" | "last" | "default";
 export type Standard = { value: number; source: StandardSource; n: number };
 /** One use, newest first; `ctx` is the cut the type has (a meal's role, a routine), null if none. */
 export type Use<C extends string = string> = { value: number; ctx: C | null };

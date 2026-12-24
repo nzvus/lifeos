@@ -16,7 +16,7 @@ import { deviceField, putBeside } from "./beside";
 import { time } from "./inputs";
 
 /** A live entry's type, day and hand, its row locked for the change; undefined when not his. */
-export async function lockedRow(db: Db, owner: Owner, id: string) {
+async function lockedRow(db: Db, owner: Owner, id: string) {
   const [row] = await db
     .select({ kind: entries.kind, day: entries.day, source: entries.source })
     .from(entries)
@@ -34,7 +34,7 @@ export async function lockedKind(db: Db, owner: Owner, id: string) {
  * through the verb's Writer. Answers the value it had (null: none), for «Annulla»; undefined
  * when nothing changed.
  */
-export async function replaceNum(
+async function replaceNum(
   w: Writer,
   id: string,
   field: string,

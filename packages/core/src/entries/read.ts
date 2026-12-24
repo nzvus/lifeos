@@ -47,7 +47,7 @@ export async function readEntryWithDays(
   return item ? { item: { ...item, day: row.day }, days } : null;
 }
 
-export type TrashedEntry = { id: string; kind: string; day: IsoDate; deletedAt: Date };
+type TrashedEntry = { id: string; kind: string; day: IsoDate; deletedAt: Date };
 /** How long the trash keeps what was removed (V-01: «the 30-day trash»). */
 export const TRASH_DAYS = 30;
 

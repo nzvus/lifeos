@@ -17,15 +17,15 @@ import { createHash } from "node:crypto";
 export type Held<T> = { m: string; ms?: string[]; add?: Record<string, T> };
 
 /** What the request says of the phone: asked by the app's own script (not a page load), and the marks it holds. */
-export type Phone = { flight: boolean; has: ReadonlySet<string> };
+type Phone = { flight: boolean; has: ReadonlySet<string> };
 
 /** The pieces of the lists this server sent, by list mark; the oldest leave first. */
-export type HeldMemory = {
+type HeldMemory = {
   get: (mark: string) => readonly string[] | undefined;
   set: (mark: string, pieces: readonly string[]) => void;
 };
 
-export const HELD_MARK = /^[0-9a-f]{12}$/;
+const HELD_MARK = /^[0-9a-f]{12}$/;
 
 export function heldMemory(max = 400): HeldMemory {
   const map = new Map<string, readonly string[]>();

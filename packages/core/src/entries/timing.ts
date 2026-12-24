@@ -7,7 +7,7 @@
  * confermare», the default), or done at its time («confermato»). It no longer turns skipped by
  * itself (his 5 Dec W-139, Q-406 (a)): a stored «skipped» choice reads as the default. Pure.
  */
-export const PAST_PLANNED = ["unconfirmed", "confirmed"] as const;
+const PAST_PLANNED = ["unconfirmed", "confirmed"] as const;
 export type PastPlanned = (typeof PAST_PLANNED)[number];
 export type Timing = { slackMin: number; pastPlanned: PastPlanned };
 

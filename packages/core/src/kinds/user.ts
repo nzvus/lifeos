@@ -16,8 +16,8 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { kindSchema, type Family, type Kind } from "./kind";
 import { call, defineVerb } from "../verbs/door";
 
-export const USER_FAMILIES = ["habit", "mind", "body", "sleep", "drink", "food"] as const;
-export const USER_FIELD_TYPES = [
+const USER_FAMILIES = ["habit", "mind", "body", "sleep", "drink", "food"] as const;
+const USER_FIELD_TYPES = [
   "number",
   "integer",
   "scale",
@@ -26,8 +26,8 @@ export const USER_FIELD_TYPES = [
   "text",
   "duration",
 ] as const;
-export type UserFieldType = (typeof USER_FIELD_TYPES)[number];
-export const MAX_FIELDS = 6;
+type UserFieldType = (typeof USER_FIELD_TYPES)[number];
+const MAX_FIELDS = 6;
 
 const DOMAIN: Record<(typeof USER_FAMILIES)[number], Kind["domain"]> = {
   habit: "home",
@@ -168,7 +168,7 @@ export function buildUserKind(
   };
 }
 
-export type UserKindListed = {
+type UserKindListed = {
   id: string;
   key: string;
   name: string;

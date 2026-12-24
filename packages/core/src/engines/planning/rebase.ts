@@ -15,7 +15,7 @@
 import type { Block, BlockChange, Model } from "./model";
 import { resolve } from "./model";
 
-export type Rebase = {
+type Rebase = {
   model: Model;
   /** Changes kept on a block whose new base value differs from the old base's: block id → fields. */
   conflicts: { block: string; fields: string[] }[];

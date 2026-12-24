@@ -13,23 +13,23 @@
  * Micronutrients come from the catalogue's EFSA DRV and UL: a task of its own.
  */
 
-export type ProteinPreference = "low" | "moderate" | "high" | "extra";
-export type DietSplit = "balanced" | "low_fat" | "low_carb";
+type ProteinPreference = "low" | "moderate" | "high" | "extra";
+type DietSplit = "balanced" | "low_fat" | "low_carb";
 
-export const PROTEIN_G_PER_KG: Record<ProteinPreference, number> = {
+const PROTEIN_G_PER_KG: Record<ProteinPreference, number> = {
   low: 1.6,
   moderate: 1.8,
   high: 2.0,
   extra: 2.2,
 };
 /** Helms 2014's 2.3–3.1 g/kg of lean mass, spread over the same four steps. */
-export const PROTEIN_G_PER_KG_FFM: Record<ProteinPreference, number> = {
+const PROTEIN_G_PER_KG_FFM: Record<ProteinPreference, number> = {
   low: 2.3,
   moderate: 2.57,
   high: 2.83,
   extra: 3.1,
 };
-export const FAT_SHARE: Record<DietSplit, number> = {
+const FAT_SHARE: Record<DietSplit, number> = {
   balanced: 0.25,
   low_fat: 0.2,
   low_carb: 0.35,

@@ -12,7 +12,7 @@
 import { addDays, daysBetween, type IsoDate } from "../engines/time";
 import { slope } from "../engines/training/stats";
 
-export type Weighing = { day: IsoDate; kg: number };
+type Weighing = { day: IsoDate; kg: number };
 
 export type WeightProgress = {
   start: number | null;
@@ -64,7 +64,7 @@ export function weightProgress(
   return { start, now, target, done, pace, needed, eta, onTrack };
 }
 
-export type DailyCount = { day: IsoDate; n: number };
+type DailyCount = { day: IsoDate; n: number };
 
 /** This week's days at or over `value`, of the days counted so far (Monday to today). */
 export function weekDaysOnTarget(
