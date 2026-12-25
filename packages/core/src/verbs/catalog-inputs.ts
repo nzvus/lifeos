@@ -130,6 +130,13 @@ export const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
     dose: r.pick([null, "1", "2.5"]),
     doseName: r.pick([null, "capsula"]),
   }),
+  turnFood: (r, p) => {
+    const pick = r.next();
+    const id =
+      pick < 0.4 ? named(p, "Pizza") : anItem(r, p, "food", "recipe", "recipe_way");
+    const at = p.items.find((i) => i.id === id)?.catalog;
+    return { id, to: r.next() < 0.1 ? "food" : at === "food" ? "recipe" : "food" };
+  },
   setParentK: (r, p) =>
     r.next() < 0.6
       ? {

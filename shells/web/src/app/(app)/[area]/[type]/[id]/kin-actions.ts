@@ -18,6 +18,7 @@ import {
 import { readFoodChoices } from "@lifeos/core/food/catalog";
 import { newLineQty } from "@lifeos/core/food/choices";
 import { setRecipeFoodPreps } from "@lifeos/core/food/preset";
+import { turnFood, type TurnTo } from "@lifeos/core/food/turn";
 import { createWay, joinMeal } from "@lifeos/core/food/way-verbs";
 import { readUsualBrand } from "@lifeos/core/food/usual-brand";
 import type { Db } from "@lifeos/core/db/db";
@@ -26,6 +27,7 @@ import { ownerClock } from "@/app/_server/clock";
 import { logicalDay } from "@lifeos/core/engines/time";
 import { RECIPE_WORDS } from "@/features/food/composer";
 import { food } from "@/i18n/food";
+import { objects } from "@/i18n/objects";
 import type { VerbAnswer } from "./actions";
 
 /** A held meal's × k typed, or its line taken out (null) with its foods; with its undo. */
@@ -91,6 +93,33 @@ export async function mealJoin(
     return { ok: false, refused: value === "taken" ? "name_taken" : "not_found" };
   revalidatePath("/", "layout");
   return { ok: true, undo, did: value };
+}
+
+/** «Tipo» (W-56): a typed pasto made an ingrediente, or back; `doubt` says where it is now. */
+export async function mealTurn(
+  id: string,
+  to: TurnTo,
+): Promise<VerbAnswer & { doubt?: string }> {
+  const W = food.brands.facts;
+  if (!UUID.test(id) || !Object.hasOwn(W.turns, to))
+    return { ok: false, refused: W.notTurned.gone };
+  const owner = await requireOwner();
+  const db = await getDb();
+  const { value: r, undo } = await withUndo(owner, () => turnFood(db, owner, id, to));
+  if (r.ok) {
+    revalidatePath("/", "layout");
+    return { ok: true, undo, doubt: W.turned[to] };
+  }
+  const { refused: why, name = "" } = r;
+  return {
+    ok: false,
+    refused:
+      why === "held"
+        ? objects.heldIn(name)
+        : why === "amount"
+          ? W.notTurned.amount(name)
+          : W.notTurned[why],
+  };
 }
 
 /**

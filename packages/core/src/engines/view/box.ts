@@ -157,6 +157,7 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
     ["ATT-171", "doseName", 1, "name", "food.doseName"],
     ["ATT-172", "caffeine", 1, "name"],
     ["ATT-173", "creatine", 1, "name"],
+    ["ATT-175", "turn", 1, "name"],
   ]),
   product: s([
     ["ATT-84", "kcal100", 0, "reach"],

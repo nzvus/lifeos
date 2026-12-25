@@ -106,6 +106,21 @@ export const food = {
       packSize: "Grammi della confezione",
       packNeedsSize: "Scrivi i grammi, per esempio 500.",
       group: "Gruppo",
+      /** A typed pasto or an ingrediente (W-56): its tile, and why it cannot change. */
+      turn: "Tipo",
+      turns: { recipe: "Pasto", food: "Ingrediente" },
+      turned: { recipe: " tra i pasti", food: " tra gli ingredienti" },
+      notTurned: {
+        gone: "Non c'è più",
+        taken: "Esiste già con questo nome",
+        weight: "Controlla il peso",
+        ways: "Ha più ricette",
+        brands: "Ha una marca",
+        preps: "Ha una preparazione",
+        intake: "È un'assunzione",
+        values: "Ha valori che un pasto non tiene",
+        amount: (name: string) => `In «${name}» non è una porzione`,
+      },
       /** «Di solito» (PAT-107): his usual quantity; the tile's small label says its source. */
       usual: "Di solito",
       mine: "Di solito · tuo",

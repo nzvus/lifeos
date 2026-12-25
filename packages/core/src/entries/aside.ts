@@ -4,7 +4,7 @@
  * nowhere. It comes back as the line it was: beside the foods, when asked; alone, when the last food
  * is taken out. The saved meal it named and its confidence go and come with it.
  */
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import {
@@ -15,6 +15,7 @@ import {
   entryValues,
 } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
+import { madeOf } from "../kinds/traits";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
 import { lockedKind } from "./values";
@@ -144,7 +145,14 @@ export async function takeBack(w: Writer, id: string): Promise<boolean> {
       ? await w.db
           .select({ id: catalogItems.id })
           .from(catalogItems)
-          .where(and(ownedBy(catalogItems, w.owner), eq(catalogItems.id, a.itemId)))
+          .where(
+            and(
+              ownedBy(catalogItems, w.owner),
+              eq(catalogItems.id, a.itemId),
+              // an ingrediente since (`food/turn.ts`): no pasto names it
+              inArray(catalogItems.catalog, madeOf("food")),
+            ),
+          )
       : [];
   await w.change(entries, eq(entries.id, id), {
     confidence: a.confidence,

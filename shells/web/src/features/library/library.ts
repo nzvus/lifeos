@@ -165,6 +165,8 @@ export type LibraryRow = {
     /** How to do it, his words (the catalog's guide). */
     guide?: string;
   };
+  /** An ingrediente that was a typed pasto: it may be one again (W-56). */
+  turns?: true;
   /** An «assunzione» (FD-64): no kcal shown on its row (his §240). */
   intake?: true;
   /** A food's usual quantity (MOD-51, PAT-107): his own, else learnt; each meal with 3 of its own. */
@@ -329,6 +331,7 @@ export function foodRows(foods: readonly FoodChoice[]): LibraryRow[] {
         uses: f.uses + own.reduce((n, p) => n + p.uses, 0),
         values: nums(withEdible(f)),
         ...(f.intake ? { intake: true as const } : {}),
+        ...(f.portion ? { turns: true as const } : {}),
         ...usualOf(f),
         ...(own.length
           ? {

@@ -34,6 +34,7 @@ import {
   mealFoodBrand,
   mealFoodPreps,
   mealJoin,
+  mealTurn,
   wayAdd,
 } from "./kin-actions";
 import { mealPreps } from "./meal-preps";
@@ -64,6 +65,7 @@ export const VERB_SERVER = {
     prepsOf: mealPreps,
     way: wayAdd,
     join: mealJoin,
+    turn: mealTurn,
   },
   log: { now: logNow, revert: revertChange },
   make: {

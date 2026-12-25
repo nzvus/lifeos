@@ -7,7 +7,7 @@
  */
 import type { FoodChoice } from "./choices";
 import { PRICE_FIELD } from "./cost";
-import { KIND_FIELDS, ownEstimates } from "./kinds";
+import { GRAMS_FIELD, KIND_FIELDS, ownEstimates } from "./kinds";
 import { MICRO_FIELDS } from "./micros";
 
 /** The totals a person may type for a meal they cannot compose (migration.md "estimated"). */
@@ -27,7 +27,7 @@ export type EstimateField = (typeof ESTIMATE_FIELDS)[number];
  * What a rough food weighs, in grams, its portion's as its other numbers are (W-56): a value of its
  * own, never its line's quantity, so typing it moves no total.
  */
-export const GRAMS_FIELD = "grams";
+export { GRAMS_FIELD };
 /**
  * The weight a rough food's one line says: typed, or, on an entry of the import, its quantity, which
  * was its real grams there and only there. Null: not known. Pure.
