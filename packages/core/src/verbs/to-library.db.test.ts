@@ -581,10 +581,11 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
     for (const per100 of [{ kcal: "700", protein: "30" }, { kcal: "650" }, {}]) {
       const id = await typed(per100);
       const before = await ownerTables(db, o);
-      expect(await toLibrary(db, o, id, undefined, "auto")).toEqual({
+      expect(await toLibrary(db, o, id, undefined, "auto")).toMatchObject({
         ok: false,
         refused: "taken",
         name: "Panino fuori",
+        offer: { id: est, label: "15 dic" },
       });
       expect(await ownerTables(db, o)).toEqual(before);
     }
@@ -668,10 +669,11 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
   it("refused, nothing written: a name taken, no line, the trash, another person's", async () => {
     const { o, ids } = await person();
     const before = await ownerTables(db, o);
-    expect(await toLibrary(db, o, ids.taken)).toEqual({
+    expect(await toLibrary(db, o, ids.taken)).toMatchObject({
       ok: false,
       refused: "taken",
       name: "Riso e uova",
+      offer: { name: "Riso e uova" },
     });
     expect(await toLibrary(db, o, ids.noLines)).toMatchObject({ refused: "empty" });
     expect(await toLibrary(db, o, ids.trashed)).toMatchObject({ refused: "gone" });

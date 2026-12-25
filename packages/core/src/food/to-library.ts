@@ -8,7 +8,7 @@
  * lines with no saved meal → a new saved meal of those lines, named as the voce, the voce
  * linked to it; a stima (one line, no food) → a saved stima of its totals, its price and micros
  * too, linked; one of a saved stima's name and numbers is that one's voce, with other numbers it is
- * refused: a name does not bind (W-56); a stima its saved meal holds is that line × k; one beside
+ * refused and offered as one more ricetta (`offered`): a name does not bind (W-56); a stima its saved meal holds is that line × k; one beside
  * foods with no saved meal is saved too, and held by the new meal (MOD-23). The same
  * lines (or totals) as its saved meal → nothing written (`same`). Every write is an existing
  * verb run on this verb's Writer (`within`): `createRecipe`, `setRecipeParts`,
@@ -52,7 +52,7 @@ import {
   MEAL_ESTIMATE_GRAMS,
 } from "./meal-estimate";
 import { createWayVerb } from "./way-verbs";
-import { wayLabels } from "./ways";
+import { wayLabels, type NamedWay } from "./ways";
 
 export type Shelved =
   | {
@@ -67,9 +67,22 @@ export type Shelved =
     }
   /**
    * `gone`: not his live voce; `empty`: no line a meal can hold; `taken`: a new meal's name is
-   * another meal's.
+   * another meal's; `offer`: that meal, as it would be with this as one more ricetta (`as` «way»).
    */
-  | { ok: false; refused: "gone" | "empty" | "taken"; name?: string };
+  | {
+      ok: false;
+      refused: "gone" | "empty" | "taken";
+      name?: string;
+      offer?: WayOffer;
+    };
+/** A dish and its ricette's chips, the one offered last: nothing is written yet. */
+export type WayOffer = {
+  id: string;
+  name: string;
+  ways: { id: string; label: string }[];
+  /** The one offered, as its chip will say it. */
+  label: string;
+};
 
 type Line = {
   itemId: string | null;
@@ -249,7 +262,25 @@ function* wayNames(
     for (const s of said) if ((name + ", " + s).length <= NAME_MAX) name += ", " + s;
     if (name !== dish) yield name;
   }
-  for (let n = 2; n < 100; n++) yield dish.slice(0, NAME_MAX - 3).trim() + " " + n;
+  yield* numbered(dish);
+}
+function* numbered(name: string) {
+  for (let n = 2; n < 100; n++) yield name.slice(0, NAME_MAX - 3).trim() + " " + n;
+}
+
+/** The names a ricetta of typed numbers may take: its day's, never a number of its own (W-56). */
+function* dayNames(day: string) {
+  const said = (month: "short" | "long", year: object = {}) =>
+    new Intl.DateTimeFormat("it-IT", {
+      day: "numeric",
+      month,
+      ...year,
+      timeZone: "UTC",
+    }).format(new Date(day + "T00:00:00Z"));
+  yield said("short");
+  yield said("long");
+  yield said("long", { year: "numeric" });
+  yield* numbered(said("short"));
 }
 
 /**
@@ -257,15 +288,24 @@ function* wayNames(
  * null for a dish made one way. Read after the write: its foods as they are now.
  */
 async function wayOf(w: Writer, id: string) {
-  const { family, partsOf } = await readRecipeFamily(w.db, w.owner);
+  const { family } = await readRecipeFamily(w.db, w.owner);
   const own = family.get(id);
   const dishId = own && levelOf(own.catalog) === 1 && own.parentId ? own.parentId : id;
+  const said = await dishWays(w, dishId);
+  return said && said.ids.length > 1
+    ? { dish: said.dish, way: said.labels.get(id)! }
+    : null;
+}
+
+/** A dish's ricette and what each chip says, with one `coming` too when it is offered. */
+async function dishWays(w: Writer, dishId: string, coming?: NamedWay) {
+  const { family, partsOf } = await readRecipeFamily(w.db, w.owner);
   const dish = family.get(dishId)?.name;
   const ids = [
     dishId,
     ...[...family.keys()].filter((x) => family.get(x)!.parentId === dishId),
   ];
-  if (!dish || ids.length < 2) return null;
+  if (!dish) return null;
   const ways = ids.map((x) => ({ id: x, parts: expandParts(x, partsOf) }));
   const foods = [...new Set(ways.flatMap((x) => x.parts.map((p) => p.partItemId)))];
   const named = foods.length
@@ -285,9 +325,8 @@ async function wayOf(w: Writer, id: string) {
         eq(catalogValues.field, WAY_FIELD),
       ),
     );
-  const labels = wayLabels(
-    dish,
-    ways.map((x) => ({
+  const labels = wayLabels(dish, [
+    ...ways.map((x) => ({
       id: x.id,
       name: (x.id === dishId ? first?.text : null) ?? family.get(x.id)!.name ?? "",
       foods: x.parts.map((p) => ({
@@ -297,14 +336,15 @@ async function wayOf(w: Writer, id: string) {
         unit: p.unit ?? "",
       })),
     })),
-  );
-  return { dish, way: labels.get(id)! };
+    ...(coming ? [coming] : []),
+  ]);
+  return { dish, ids, labels };
 }
 
 /** The voce, its label and lines, its stima's totals; null when not his live one. */
 async function readEntryRows(w: Writer, id: string) {
   const [e] = await w.db
-    .select({ itemId: entries.itemId })
+    .select({ itemId: entries.itemId, day: entries.day })
     .from(entries)
     .where(and(ownedBy(entries, w.owner), eq(entries.id, id), isNull(entries.deletedAt)))
     .for("update");
@@ -346,7 +386,9 @@ async function readEntryRows(w: Writer, id: string) {
     if (isMealEstimateField(v.field))
       totals[v.field] = round((Number(v.num) * Number(one!.quantity)) / 100);
   return {
+    id,
     itemId: e.itemId,
+    day: e.day,
     label: label?.text ?? "",
     lines,
     estimate: one && lines.length === 1 ? totals : null,
@@ -387,12 +429,116 @@ const sameTotals = (a: Record<string, string>, b: Record<string, string>) =>
   Object.keys(a).length === Object.keys(b).length &&
   Object.entries(a).every(([k, v]) => b[k] !== undefined && Number(b[k]) === Number(v));
 
-type Asked = { id: string; as?: "auto" | undefined };
+type Entry = NonNullable<Awaited<ReturnType<typeof readEntryRows>>>;
+
+/**
+ * A voce with a kept meal's name, which does not bind (W-56): offered as one more ricetta of it, and
+ * made only when asked so. One made the same already is that one's. A dish in the archive takes none:
+ * it would never be offered.
+ */
+async function offered(
+  w: Writer,
+  entry: Entry & { id: string },
+  foods: readonly Line[],
+  dishId: string,
+  name: string,
+  as: Asked["as"],
+  given: string | null,
+): Promise<Shelved> {
+  const refused = { ok: false as const, refused: "taken" as const, name };
+  const [live] = await w.db
+    .select({ id: catalogItems.id })
+    .from(catalogItems)
+    .where(
+      and(
+        ownedBy(catalogItems, w.owner),
+        eq(catalogItems.id, dishId),
+        isNull(catalogItems.archivedAt),
+      ),
+    );
+  if (!live) return refused;
+  const { family, partsOf, mealEstimates } = await readRecipeFamily(w.db, w.owner);
+  const dish = family.get(dishId)!.name ?? name;
+  const ids = [...family.keys()].filter(
+    (x) => x === dishId || family.get(x)!.parentId === dishId,
+  );
+  const typed = foods.length === 0 ? entry.estimate : null;
+  const link = (itemId: string) =>
+    w.change(entries, eq(entries.id, entry.id), { itemId });
+  for (const x of ids) {
+    const its = mealEstimates.has(x) ? await savedTotals(w, x) : null;
+    const same = typed
+      ? its && sameTotals(typed, its)
+      : !its && sameLines(foods, expandParts(x, partsOf), new Set());
+    if (!same) continue;
+    await link(x);
+    return { ok: true, did: "same", itemId: x, name: family.get(x)!.name ?? "", dish };
+  }
+  const names = () =>
+    typed
+      ? dayNames(entry.day)
+      : wayNames(
+          dish,
+          foods,
+          mealEstimates.has(dishId) ? [] : expandParts(dishId, partsOf),
+          mealEstimates,
+        );
+  if (as !== "way") {
+    const used = new Set(ids.map((x) => (family.get(x)!.name ?? "").toLowerCase()));
+    const free = [...names()].find((n) => !used.has(n.toLowerCase())) ?? name;
+    const said = await dishWays(w, dishId, {
+      id: "",
+      name: free,
+      foods: foods.map((l) => ({
+        id: l.itemId!,
+        name: l.name,
+        quantity: Number(l.quantity),
+        unit: l.unit,
+      })),
+    });
+    const ways = said!.ids.map((x) => ({ id: x, label: said!.labels.get(x)! }));
+    return {
+      ...refused,
+      offer: { id: dishId, name: dish, ways, label: said!.labels.get("")! },
+    };
+  }
+  for (const called of names()) {
+    const way = { dishId, name: called, fromId: dishId };
+    const made = await within(w, createWayVerb, way, given);
+    if (made === "gone") return { ok: false, refused: "gone" };
+    if (made === "taken") continue;
+    if (typed) {
+      const lines = [mealEstimateLine(called, typed)];
+      const checked = { lines, estimate: true, whole: true };
+      await within(w, replaceRecipeVerb, { id: made.id, name: called, checked });
+    } else {
+      // copied from a ricetta of typed numbers, those are not its foods'
+      if (mealEstimates.has(dishId))
+        await w.drop(
+          catalogValues,
+          and(
+            eq(catalogValues.itemId, made.id),
+            inArray(catalogValues.field, [ESTIMATE_MARK, ...MEAL_ESTIMATE_FIELDS]),
+          )!,
+        );
+      await within(w, setRecipePartsVerb, { id: made.id, parts: partsFrom(foods, []) });
+    }
+    await link(made.id);
+    return { ok: true, did: "made", itemId: made.id, name: called, dish };
+  }
+  return refused;
+}
+
+type Asked = { id: string; as?: "auto" | "way" | undefined };
 
 export const toLibraryVerb = defineVerb({
   name: "toLibrary",
-  /** «auto»: the foods pick — the same ones, its ricetta; others, a new one. None, always its ricetta (a change stored before). */
-  input: z.object({ id: z.string(), as: z.literal("auto").optional() }),
+  /**
+   * «auto»: the foods pick — the same ones, its ricetta; others, a new one. «way»: the same, and with
+   * a kept meal's name it is one more ricetta of it (`offer`, W-56). None, always its ricetta (a
+   * change stored before).
+   */
+  input: z.object({ id: z.string(), as: z.enum(["auto", "way"]).optional() }),
   write: async (w, asked, given): Promise<Shelved> => {
     const done = await shelve(w, asked, given);
     const way = done.ok ? await wayOf(w, done.itemId) : null;
@@ -438,7 +584,7 @@ async function shelve(
     if (estimate) {
       const same = sameTotals(estimate, savedEst!);
       // of its name alone: other numbers stay on the day, never over the saved ones
-      if (alike && !same) return { ok: false, refused: "taken", name };
+      if (alike && !same) return offered(w, entry, foods, saved, name, as, given);
       if (alike && !entry.itemId)
         await within(w, linkEntryItemVerb, { id, itemId: saved });
       if (same) return { ...done, did: "same" };
@@ -516,8 +662,11 @@ async function shelve(
   const checked = recipeName(nameOf(label, estimate || beside ? entry.lines : foods));
   if (!checked.ok) return { ok: false, refused: "empty" };
   const { name } = checked;
-  if (await liveTwin(w.db, w.owner, "recipe", name))
-    return { ok: false, refused: "taken", name };
+  const another = await liveTwin(w.db, w.owner, "recipe", name);
+  if (another)
+    return beside
+      ? { ok: false, refused: "taken", name }
+      : offered(w, entry, foods, another, name, as, given);
   const besideHeld = beside && (await heldEstimate(w, beside));
   if (beside && !besideHeld)
     return { ok: false, refused: "taken", name: beside.line.name };
@@ -539,14 +688,14 @@ async function shelve(
 
 /**
  * «Nell'Elenco» on the voce `id`; `made`: the id a new saved meal takes (ADR-0070); `as` «auto»:
- * the foods pick the ricetta (`toLibraryVerb`).
+ * the foods pick the ricetta, «way» too under a kept meal of its name (`toLibraryVerb`).
  */
 export async function toLibrary(
   db: Db,
   owner: Owner,
   id: string,
   made?: string,
-  as?: "auto",
+  as?: "auto" | "way",
 ): Promise<Shelved> {
   const input = { id, ...(as ? { as } : {}) };
   const r = await run(db, owner, toLibraryVerb, input, made ? { id: made } : {});

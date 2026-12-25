@@ -12,6 +12,7 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { isEaten } from "../kinds";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
+import { setAside, takeBack } from "./aside";
 import type { CheckedLine } from "./check";
 import { checkedLine, type Line } from "./inputs";
 import { lockedKind } from "./values";
@@ -56,7 +57,8 @@ export async function writeLines(
 /**
  * One more line on a live eaten entry, where it shows (his §261: «come nell'elenco»), with the
  * values its food has now (a new line's snapshot, ADR-0007); only this entry changes. Answers the
- * new line's id; undefined when not his or not eaten.
+ * new line's id; undefined when not his or not eaten. A food added to a rough food takes its place:
+ * the typed line is set aside (`aside.ts`, W-56).
  */
 export const addEntryLineVerb = defineVerb({
   name: "addEntryLine",
@@ -66,6 +68,7 @@ export const addEntryLineVerb = defineVerb({
       return undefined;
     const kind = await lockedKind(w.db, w.owner, id);
     if (!kind || !isEaten(kind)) return undefined;
+    if (line.itemId !== null) await setAside(w, id);
     const [last] = await w.db
       .select({ p: entryLines.position })
       .from(entryLines)
@@ -122,7 +125,8 @@ async function lineAndSnapshot(db: Db, owner: Owner, id: string, lineId: string)
 
 /**
  * A line taken out of a live eaten entry (his §261). Answers the line as it was, its own snapshot
- * included, so «Annulla» puts back exactly that (`addEntryLine`); undefined when nothing changed.
+ * included; undefined when nothing changed. The last food gone, the typed line it took the place of
+ * is back (`aside.ts`).
  */
 export const removeEntryLineVerb = defineVerb({
   name: "removeEntryLine",
@@ -133,6 +137,12 @@ export const removeEntryLineVerb = defineVerb({
     const { l, per100 } = got;
     await w.drop(entryLineValues, got.values);
     await w.drop(entryLines, got.where);
+    const [left] = await w.db
+      .select({ id: entryLines.id })
+      .from(entryLines)
+      .where(and(ownedBy(entryLines, w.owner), eq(entryLines.entryId, id)))
+      .limit(1);
+    if (!left) await takeBack(w, id);
     return {
       itemId: l.itemId,
       productId: l.productId,
