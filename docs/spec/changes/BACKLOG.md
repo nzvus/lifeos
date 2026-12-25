@@ -125,7 +125,7 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 - **W-251** **What shows while something opens** *(words whole: `archive/2026-12-25-backlog-words.md` § W-251)*
   - [half] **×3** The scores are split by their criteria and by the parts that make them (22 Dec): a session's score by exercise and by muscle
   - [not begun] **×2** Tiles have one style, or one style for each category of thing (22 Dec): options were to be shown first; none was, today's look stays
-  - [half] What shows while something opens or loads is right: no jump, no empty flash (22 Dec): every page waits with the same shape; the day card drops 10 px at 320; nobody on it
+  - [half] What shows while something opens or loads is right: no jump, no empty flash (22 Dec): every page waits with the same shape; the day card’s drop at 320 mended 26 Dec (W-261); nobody on the rest
   - [done] Names, brands, grams, prices and weights are changed where they stand, nothing around moves; A long press edits, everywhere, on phone and computer; Vitamins and minerals can be changed from the computer; In a tile made of parts, the part pressed is the one edited.
   **Left:** (1) the user’s touch: «per ora per l'usabilità va bene» (23 Dec); (2) done 23 Dec: all 43 fields measured, €/kg, starch share, long choice and yes/no at 0 px; a line’s marca (64 px) opens under it, its preps wait on the question; scripts and data in `~/.cache/w251-finish/`, deleted when this closes; (3) mended 23 Dec: the 6 px at 320 were a long line rolling by itself, it now waits; (4) done 23 Dec: the lock’s row, held, has no text under it (it pushed 52 px; its words are in the lock’s own «cos’è»; undo `git revert`); a line’s cooking waits on its question; (5) against the gestures’ table: mended 23 Dec, one press in `hold.ts`: right click on the gym’s chips and sets, the mouse off a small piece, a held prep. Then Q-651’s bars. Seen beside it: `loading.tsx` has one shape for every page; in Oggi's compact view an hour opens the clock; a marca's pick reads the whole catalogue.
 - **W-216** **The long press** *(words whole: `archive/2026-12-25-backlog-words.md` § W-216)*
@@ -151,15 +151,12 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
   - [half] Claude's own sessions cost as little as possible for what they give, with a proof (12 Dec): followed in fleet, not here; waits on fleet
   - [half] Files and folders are shown to be well ordered, general and not repeated, also as the app grows (12 Dec): files touched per change not counted since; nobody on it
   **Left:** Neon’s share of the month read once by the user; then each step of the local app measures its rows again with `scripts/floors/run.mjs`. **Measured 22 Dec (W-185):** 159 of 159 rows, 1 at the bound, 1 his choice, 157 open, the next cut in each row; on this PC with no network, so not yet Neon’s ms. From W-184: a session’s cost is fleet’s P-080. **Done 24 Dec:** 7b, the page rows’ `seen` (export of 20 Dec; `floors/seen.mjs` on the next).
-- **W-261** **The day card drops at 320** *(words whole: `archive/2026-12-25-backlog-words.md` § W-261)*
-  - [not begun] At 320 the day card drops 10 px just after it shows (23 Dec): the cause, then a check; nobody on it
-  **Left:** the cause, then 0 px, held by a check.
 - **W-257** **The water row in the add** *(words whole: `archive/2026-12-25-backlog-words.md` § W-257)*
   - [half] The water row in the add shows the last glass made, whatever the order of the rows (23 Dec): 430 of 430 seen on the laptop; waits on the laptop
   **Left:** 430 of 430, with `a1/mend/mixed-two.mts` on x1yoga; a kind a device writes: the row skips the device’s entry, the tap does not.
 - **W-250** **What the speed run found** *(words whole: `archive/2026-12-25-backlog-words.md` § W-250)*
-  - [half] What the speed run found: ending or removing a gym session sends too much (22 Dec): the session's row, the day card's hours; a test that fails by luck; nobody on it
-  **Left:** what the lines above say, in that order.
+  - [half] What the speed run found: ending or removing a gym session sends too much (22 Dec): the session's row, the day card's hours; nobody on it
+  **Left:** what the lines above say, in that order. The test that failed by luck, 26 Dec: it leaned on the order of a read with no ORDER BY, now written by hand (`equal-q609.db.test.ts`); the red itself not reproduced, 5 of 5 tries gave the same order.
 - **W-243** **The house in order** *(words whole: `archive/2026-12-25-backlog-words.md` § W-243)*
   - [half] The house in order: folders archived, guards that do not hang, old branches looked at (22 Dec): merged branches deleted on the user's word; waits on the user's word for the branches
   **Left:** `send-changed` archived after W-183's medians; the merged branches deleted, on the user's word.
@@ -376,6 +373,7 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 
 - **26 Dec, the lead heir of cb6386de:** W-240: this repo is public, so of Bognár 2002, which prints no licence, only the median, the lowest and the highest per stato
   and gruppo are kept, never its tables; USDA's rows are public domain; of Lee and Bureau the few numbers used. Undo: `git revert`, the first script is in `LIFEOS/review/2026-12-11/`.
+  W-261: until Barlow arrives the phone's own font is drawn at Barlow's width and height, in place of asking for more fonts first: that would weigh on every page.
 - **25 Dec, night, the lead of one food (cb6386de), each undone by `git revert` of its merge:** (1) #746 (W-237, DT-66): a typed line and a ricetta kept on two
   devices at once are joined as a dish is. When the two typed lines say other numbers the Elenco keeps the ones already there; each day keeps its own. A pasto composed by
   hand that no entry names still goes aside. It was also a test red about once in 100 runs. (2) W-260: two lines of one food with other preps are never summed.
@@ -440,6 +438,8 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 
 ## Done
 
+- **W-261** (to Done 26 Dec) At 320 the day card dropped 16 px when Barlow arrived (a line of the head went from three rows to two), and the month's name 3 px at 360 and 390.
+  A stand-in font as wide and as high (`tokens.css`): 0 px, held by `e2e/font.spec.ts`. Not seen on a phone. Words whole: `archive/2026-12-25-backlog-words.md` § W-261.
 - **W-240** (to Done 26 Dec) The 48 wrong cooking factors are gone (22 Dec, `migrate`), and the factors' generator is in the repo: `scripts/states-factors.py`, its data
   beside it, a test that the generated file is its output byte by byte. No number moved. Words whole: `archive/2026-12-25-backlog-words.md` § W-240.
 - **W-260** (to Done 25 Dec) A line taken back is stored as it was; two lines of one food are apart, also when a held pasto brings the food (`expandParts`, `letGo`: the
