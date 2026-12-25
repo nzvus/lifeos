@@ -379,7 +379,8 @@ export function DayView({
     if (done.refused === "gone") return failed();
     say({ text: done.refused === "empty" ? w.empty : w[done.refused](done.name ?? "") });
   };
-  const told = (text: string, undo: string | null) => say({ text, ...back(undo) });
+  const told = (text: string, undo: string | null, then?: () => void) =>
+    say({ text, ...back(undo, then) });
   const repeats = useRef<RepeatsKept>(new Map());
   const lineEdits = (r: Row & { minute?: number }) => ({
     ...(actions.toLibrary ? { onToLibrary: () => shelve(r) } : {}),

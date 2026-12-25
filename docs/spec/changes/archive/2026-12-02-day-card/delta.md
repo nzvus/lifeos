@@ -155,7 +155,9 @@
   rows changes it (the amounts only when asked) or stops it: what was done stays, the row still
   planned goes; so does the one still planned on a weekday taken off. An entry that fulfils the row
   of a blocco by weekdays, or daily, that holds this one thing opens on that blocco and changes or
-  stops it, so nothing is planned twice; any other blocco (a type's, a rotation, a ciclo's) is left
+  stops it, so nothing is planned twice; so does one, of any day, at that blocco's hour or in its
+  part of the day: the same thing at the same hour or part is one repeat, at another a second one,
+  and one moved to where another stands becomes it, with these days (25 Dec). Any other blocco (a type's, a rotation, a ciclo's) is left
   as it is and the entry makes its own. One left untapped on a day gone stays planned, whatever the setting of MOD-15, and
   counts in no total, score or count (PL-41, PL-42); a day never opened holds nothing of it. For a
   part of the day no hour is made up (PRD-22): its tick gives it one. Storage: the blocco (MOD-36),
@@ -165,12 +167,15 @@
   scritte […] i testi non mi piacciono»; of three drawings, this one: «ripeti»): the days slide on
   one line after the plan's icon, which holds the whole week as seven dots; under it, after the
   clock's icon, the hour (a tap on the lit one opens the one clock below, VIS-86), the three parts by
-  their sun, and one tick. What is chosen wears the previsto's hatch (VIS-22). The tick saves what is
+  their sun, and one tick. An hour
+  before the day's boundary is that day's night, on a coming day's page too (25 Dec). What is chosen
+  wears the previsto's hatch (VIS-22). The tick saves what is
   new or changed; lit, it repeats as shown and a tap stops it; «con le quantità di qui» is a key of
   the days' line only where they differ. It shuts once saved, «Annulla» in the toast. What is chosen
   and not saved is there again when the key or the box is opened again, till the day is left. A save
   whose answer never came says it is not known, and is asked again by its id (ADR-0070): the same
-  choice is stored once, and «Annulla» goes back before the first. While how it repeats is read the
+  choice is stored once, and «Annulla» goes back before the first. What is chosen while a save is on
+  its way stays, the block open with it; an «Annulla» with the block open reads it again (25 Dec). While how it repeats is read the
   block waits at its own height; a read that failed says so, never that something was not saved. A
   blocco made of foods is named by as many whole ones as fit. A finger begun on it never moves the row or the
   page (VIS-86 below). Today: built (`core/plans/repeat.ts`, `repeat-lines.ts`, kit `Repeat`,
@@ -184,12 +189,15 @@
   types it. ← → on the ruler move the time, not the day. Its right end is the day's last five
   minutes, never its start again. What is typed and is no time leaves the field open, edged as any
   refused field; left so, the old time is back and the toast says why (PAT-13), and the key pressed to
-  leave it does nothing else (the lit tick stopped the repeat). A finger that lands beside the block
-  or the clock, level with it, is theirs too: a row slid away from the box's edge. Today: built (kit
-  `ClockPicker`, `swipe-axis.ts` `OWN_FINGER`; test `finger.test.tsx`).
+  leave it does nothing else (the lit tick stopped the repeat). A finger that lands within
+  12 px of the block or the clock, on any side, is nobody's: no row slides, no day turns, even where
+  the clock stands under the box (25 Dec; it deleted the meal from the gap above the clock). Today: built (kit
+  `ClockPicker`, `swipe-axis.ts` `OWN_FINGER`, `nearOwn`; test `finger.test.tsx`).
 - **PAT-13** (patterns.md) adds *(24 Dec)*: **what a tap outside shuts, shuts after that tap has had
   its click**: a step open that shut as the finger landed moved its row, and the click fell on
-  «Elimina». Today: built (kit `away.ts`; test `away.test.ts`).
+  «Elimina». **A word that must outlive the piece that says it is the page's** (25 Dec): one toast by
+  the shell (`sayPage`), so a clock shut by the tap that left a bad hour still says why. Today:
+  built (kit `away.ts`, `Toast.tsx` `PageSaid`; tests `away.test.ts`, `finger.test.tsx`).
 - **PL-40** adds *(24 Dec)*: a routine's session is written with its exercises, as one started from it
   (the gym opened empty). Today: built (`write-day.ts` `writePlannedSession`).
 

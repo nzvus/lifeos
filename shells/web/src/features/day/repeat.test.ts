@@ -13,6 +13,7 @@ const fake = vi.hoisted(() => {
       const s = (slots[at++] ??= { v: init });
       return [s.v, (v: unknown) => void (s.v = v)];
     },
+    useRef: (v: unknown) => (slots[at++] ??= { v: { current: v } }).v,
     draw: <T>(f: () => T): T => ((at = 0), f()),
     leave: () => (slots = []),
   };
@@ -20,6 +21,7 @@ const fake = vi.hoisted(() => {
 vi.mock("react", async (orig) => ({
   ...(await orig<object>()),
   useState: fake.useState,
+  useRef: fake.useRef,
 }));
 
 import { Repeat, RepeatWait } from "@lifeos/kit";
@@ -33,17 +35,22 @@ afterEach(() => fake.leave());
 
 function panel(over: Partial<RepeatActions> = {}) {
   const said: [string, string | null][] = [];
+  const undone: ((() => void) | undefined)[] = [];
   const kept: RepeatsKept = new Map();
   const save = vi.fn<RepeatActions["save"]>(async () => ({ did: "made", undo: "u" }));
   const actions = { read: async () => null, save, stop: async () => null, ...over };
   const entry = { id: "a", title: "Mela", time: "16:30", repeat: true as const };
   const act = () =>
     fake.draw(() =>
-      useRepeat(entry, { actions, kept, say: (t, u) => void said.push([t, u]) }),
+      useRepeat(entry, {
+        actions,
+        kept,
+        say: (t, u, then) => (said.push([t, u]), void undone.push(then)),
+      }),
     )[0]! as { onClick: () => void; opened?: ReactElement };
   const block = () => act().opened!.props as Parameters<typeof Repeat>[0];
   const tap = async () => (act().onClick(), await landed());
-  return { said, save: actions.save as typeof save, act, block, tap };
+  return { said, undone, save: actions.save as typeof save, act, block, tap };
 }
 
 describe("the key", () => {
@@ -81,6 +88,45 @@ describe("the key", () => {
     await landed();
     await p.tap();
     expect(p.block().draft!()).toBeUndefined();
+  });
+});
+
+describe("a save on its way, and one put back", () => {
+  const draft = { days: [2], at: { minute: 600 }, hour: 600, amounts: false };
+
+  it("what is chosen meanwhile stays, in the block still open over how it repeats now", async () => {
+    let answer: (d: { did: "made"; undo: string }) => void = () => {};
+    const now: RepeatNow = { days: [1], at: { minute: 990 }, differs: false };
+    const read = vi.fn(async (): Promise<RepeatNow | null> => null);
+    const p = panel({ read, save: () => new Promise((r) => (answer = r)) });
+    await p.tap();
+    p.block().onSave([1], { minute: 990 }, false);
+    p.block().onDraft!(draft);
+    read.mockResolvedValue(now);
+    answer({ did: "made", undo: "u" });
+    await landed();
+    expect(p.act().opened!.type).toBe(Repeat);
+    expect(p.block().draft!()).toEqual(draft);
+    expect(p.block()).toMatchObject({ days: [1], repeats: true });
+    expect(p.said).toHaveLength(1);
+  });
+
+  it("«Annulla» with the block open reads again; with it shut, nothing", async () => {
+    const read = vi.fn(async (): Promise<RepeatNow | null> => null);
+    const p = panel({ read });
+    await p.tap();
+    p.block().onSave([1], { minute: 990 }, false);
+    await landed();
+    p.act();
+    p.undone[0]?.();
+    expect(read).toHaveBeenCalledTimes(1);
+    read.mockResolvedValue({ days: [1], at: { minute: 990 }, differs: false });
+    await p.tap();
+    expect(p.block().repeats).toBe(true);
+    read.mockResolvedValue(null);
+    p.undone[0]?.();
+    await landed();
+    expect(p.block().repeats).toBe(false);
   });
 });
 
