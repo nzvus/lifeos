@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { intakeOf } from "./intake";
+import { intakeOf, per100Of, perDose, typedIntake } from "./intake";
 
 // FD-64 (Q-132 (a), Q-145 (a)): one mark «presa a dosi», proposed by a compound (FD-65).
 describe("what is an «assunzione» (FD-64)", () => {
@@ -48,5 +48,38 @@ describe("what is an «assunzione» (FD-64)", () => {
     expect(
       intakeOf({ compounds: { caffeine: "40" }, stored: {}, lastQty: null }),
     ).toBeNull();
+  });
+});
+
+describe("an assunzione typed with its dose (W-42)", () => {
+  it("its name, then what one dose weighs", () => {
+    expect(typedIntake("Magnesio 3 g")).toEqual({
+      name: "Magnesio",
+      dose: "3",
+      unit: "g",
+    });
+    expect(typedIntake(" Vitamina B12  0,5g ")).toEqual({
+      name: "Vitamina B12",
+      dose: "0.5",
+      unit: "g",
+    });
+    expect(typedIntake("Sciroppo 15 ML")).toMatchObject({ dose: "15", unit: "ml" });
+  });
+  it("no weight, no dose: never a guessed one", () => {
+    for (const t of [
+      "Magnesio",
+      "Vitamina B12",
+      "Magnesio 0 g",
+      "3 g",
+      "Magnesio 3 kg",
+      "",
+    ])
+      expect(typedIntake(t), t).toBeNull();
+  });
+  it("what a dose carries is kept per 100 eaten and read back", () => {
+    expect(per100Of(80, 7.2)).toBeCloseTo(1111.111, 3);
+    expect(perDose(per100Of(80, 7.2), 7.2)).toBe(80);
+    // the share eaten of what is weighed (FD-09)
+    expect(perDose(per100Of(3, 5, 50), 5, 50)).toBe(3);
   });
 });

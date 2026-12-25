@@ -22,7 +22,6 @@ describe("a link to a current page is the app's move (DT-62, PRD-55)", () => {
     for (const to of [
       "/aggiungi/spesa?giorno=2026-12-20",
       "/aggiungi/pasto",
-      "/aggiungi/assunzione",
       "/voce/6c25996b-c9b6-4a07-82ed-19c1622752e4",
       "/cibo/pasto/6c25996b-c9b6-4a07-82ed-19c1622752e4",
     ])
@@ -40,10 +39,9 @@ describe("a link to a current page is the app's move (DT-62, PRD-55)", () => {
       "/oggi/blocco/1",
       "/cibo/cibo/1",
       "/cibo/elenco/doppioni",
-      "/corpo/esercizio/nuovo",
+      "/corpo/scheda/nuovo",
       "/cibo/pasto/nuovo",
       "/cibo/pasto/1/componi",
-      "/aggiungi/assunzione/nuova",
     ])
       expect(linkMoves(to, here), to).toBe(false);
   });

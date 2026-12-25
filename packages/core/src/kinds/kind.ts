@@ -117,6 +117,8 @@ export const fieldSchema = z
     required: z.boolean().default(false),
     /** Stored, never shown as a value row: its type's own section edits it (a blocco's `kind`). */
     internal: z.boolean().optional(),
+    /** A text drawn as a link: only this kind of address is stored (`core/movement/maps`). */
+    link: z.literal("maps").optional(),
     /** The question it answers, when not its reading's default (MOD-58). */
     question: z.enum(QUESTIONS).optional(),
     /**

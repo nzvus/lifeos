@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { nameEditor, numberEditor, typedTime, timeEditor } from "./value-edit";
 import { roomOf, sayIn } from "./value-place";
+import { FactRow } from "./FactRow";
 import { MeasureNumber } from "./MeasureNumber";
 
 const save = async () => null;
@@ -110,5 +111,21 @@ describe("the piece while its value is typed", () => {
     expect(typing.slice(rest.length)).toMatch(
       /^<input class="k-misin"[^>]*value="30"\/>$/,
     );
+  });
+});
+
+describe("words typed in a fact's tile (W-42)", () => {
+  it("the same corner and the same press as its number; with no save, only shown", () => {
+    const tile = (text?: { value: string; save: typeof save }) =>
+      renderToStaticMarkup(
+        <FactRow
+          label="x"
+          facts={[{ key: "n", label: "Nome", shown: "—", ...(text ? { text } : {}) }]}
+        />,
+      );
+    const on = tile({ value: "", save });
+    expect(on).toContain("k-fact k-editable");
+    expect(on).toContain('class="k-misnum k-tap"');
+    expect(tile()).not.toMatch(/k-editable|button/);
   });
 });
