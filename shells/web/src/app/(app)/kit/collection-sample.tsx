@@ -5,7 +5,7 @@
  * preferito (its star), the tenth a disusato (dimmed): a row's two marks (Q-314 (a)). Another shows the
  * preset «Adesso» with a tap per row (the add), two chips on (one type, «In casa»).
  */
-import { Box, Collection, type BoxEntry, type CollectionItem } from "@lifeos/kit";
+import { Collection, ShutBox, type BoxEntry, type CollectionItem } from "@lifeos/kit";
 
 const WORDS = {
   search: "Cerca tra 12 cose",
@@ -60,7 +60,7 @@ const ROWS: CollectionItem[] = THINGS.map(([name, type, uses, kcal, chips], i) =
     near: (i * 7) % 5,
     days: uses,
     values: { kcal },
-    node: <Box entry={entry} density="row" rail={false} />,
+    node: <ShutBox entry={entry} />,
   };
 });
 const noop = () => {};

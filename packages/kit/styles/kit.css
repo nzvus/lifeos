@@ -7425,6 +7425,11 @@ button.k-kname::after {
   height: auto;
   min-height: var(--cell-h);
 }
+/* open over the voto, its value is a tile clearly wider than the number's, never nearly as wide */
+.k-box.bands.is-open:has(.k-voto-num.big):not(:has(.k-zones)) .k-head > .k-hright {
+  box-sizing: border-box;
+  min-width: 64px;
+}
 /* the foods to light in the nutrients, one gap apart as the box's other tiles (VIS-63) */
 .k-box.says .k-chips:has(> .k-nfood) {
   gap: var(--gap);
