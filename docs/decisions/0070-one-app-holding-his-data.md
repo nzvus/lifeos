@@ -198,6 +198,9 @@ was neither sent nor said, unless the level was turned on again.
 - **The count kept beside the store** (`lifeos.locale.waits`): when the store does not open, or the
   server takes nothing, a page says how many wait here, so they are not written twice; when the
   store is gone (Chrome's data cleared), that they are lost, never «all sent».
+- **A worker that never begins:** asked for as Chrome changes the service worker (the off link does,
+  so may a deploy), its script does not come and no error is told. It says «begun» first of all;
+  with no word in 8 seconds another is started to send, or Oggi goes to the server's page.
 - **Said once** by the kit's toast: all sent, how many wait, how many were not accepted. What went
   after the server's page was drawn is on it at once: that page is asked again.
 - **On again:** the same store; its day waits for the server's word on who is signed in, since with

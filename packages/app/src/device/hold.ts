@@ -14,6 +14,11 @@
 export const STORE = "lifeos";
 /** The name of a worker begun only to send what waits (`leave.ts`). */
 export const LEAVE = "leave";
+/**
+ * A worker that has not said it runs by then never will: its script asked for while the browser
+ * changes the service worker does not come, and no error is told (seen in Chrome, 25 Dec).
+ */
+export const BEGUN_MS = 8_000;
 /** The lock's name, one per origin: every tab's worker asks for it. */
 export const STORE_LOCK = "lifeos.store";
 

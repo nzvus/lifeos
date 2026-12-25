@@ -613,6 +613,40 @@ describe("the switch turned off with changes to send (`leave.ts`, ADR-0070)", ()
     expect(empty.takeLeft()).toEqual({ at: "done", n: 0, sent: false });
   });
 
+  it("a worker whose script never comes: another to send; for the day, the server's page", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const later = (ms: number) => vi.advanceTimersByTimeAsync(ms);
+      const loaded = async (search: string) => {
+        const got = load(search);
+        await later(1);
+        return got;
+      };
+      const off = await loaded("?locale=no");
+      await later(8000);
+      expect([FakeWorker.made.length, FakeWorker.made[0]!.ended]).toEqual([2, true]);
+      const next = FakeWorker.made[1]!;
+      for (const m of [{ begun: true } as const, synced(2), syncing(2), synced(0)])
+        next.say(m);
+      expect(off.takeLeft()).toEqual({ at: "done", n: 0, sent: true });
+      await later(60_000);
+      expect(FakeWorker.made).toHaveLength(2);
+
+      const on = await loaded("?locale=oggi");
+      const words: FromWorker[] = [];
+      on.heard((m) => words.push(m));
+      await later(8000);
+      expect([words, on.deviceOn()]).toEqual([[{ failed: "not loaded" }], false]);
+      // one that runs has all the time it needs: the first load is megabytes
+      const slow = await loaded("");
+      slow.w!.say({ begun: true });
+      await later(60_000);
+      expect(slow.deviceOn()).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("some waited and the store is gone: said lost, never «all sent»", async () => {
     for (const [made, words] of [
       [false, []],

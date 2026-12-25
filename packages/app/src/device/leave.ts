@@ -7,7 +7,7 @@
  * stays with the rows, the worker tries again by itself while the page is open, and the next page
  * load does. Nothing here removes the store or a row of it.
  */
-import { LEAVE, STORE } from "./hold";
+import { BEGUN_MS, LEAVE, STORE } from "./hold";
 import { installed, isLeaving, LEAVING, localLevel, WORKER } from "./start";
 import { keepWaits, WAITS, waitsKept } from "./unsent";
 import type { FromWorker, ToWorker } from "./worker";
@@ -54,6 +54,7 @@ export function startLeaving(): () => void {
   if (localLevel() || installed() || !from || !isLeaving()) return () => {};
   let worker: Worker | null = null;
   let ended = false;
+  let begins: ReturnType<typeof setTimeout> | undefined;
   let [sending, sent, told] = [false, false, false];
   const shown = () => {
     if (document.visibilityState === "visible")
@@ -61,6 +62,7 @@ export function startLeaving(): () => void {
   };
   const end = () => {
     ended = true;
+    clearTimeout(begins);
     worker?.terminate();
     worker = null;
     document.removeEventListener("visibilitychange", shown);
@@ -85,6 +87,7 @@ export function startLeaving(): () => void {
   };
   const hear = (m: FromWorker) => {
     if (ended) return;
+    if ("begun" in m) return clearTimeout(begins);
     // held by another tab, or not opening: they stay, and the next page load tries again
     if ("failed" in m && waitsKept()) once("waits", waitsKept());
     if ("failed" in m || "off" in m) return end();
@@ -105,11 +108,16 @@ export function startLeaving(): () => void {
   void anyStore().then((any) => {
     if (ended) return;
     if (!any) return none();
-    worker = new Worker(/* turbopackIgnore: true */ from, {
-      type: "module",
-      name: LEAVE,
-    });
-    worker.onmessage = (e: MessageEvent<FromWorker>) => hear(e.data);
+    const begin = () => {
+      worker?.terminate();
+      worker = new Worker(/* turbopackIgnore: true */ from, {
+        type: "module",
+        name: LEAVE,
+      });
+      worker.onmessage = (e: MessageEvent<FromWorker>) => hear(e.data);
+      begins = setTimeout(begin, BEGUN_MS);
+    };
+    begin();
     document.addEventListener("visibilitychange", shown);
   });
   return end;

@@ -46,6 +46,8 @@ const engineFile = (f: string) =>
 
 /** What the worker tells the page. */
 export type FromWorker =
+  /** Its script runs: said first of all (`BEGUN_MS`). */
+  | { begun: true }
   | { state: DeviceState }
   | {
       opened: {
@@ -77,6 +79,7 @@ export type ToWorker =
   | { ask: number; act: ActAsk };
 
 const tell = (m: FromWorker) => postMessage(m);
+tell({ begun: true });
 
 /** Begun only to send what waits, the switch turned off. */
 const leaving = (globalThis as { name?: string }).name === LEAVE;

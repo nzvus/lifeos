@@ -61,6 +61,13 @@ const watching = (at: Page, tap = false) =>
         own.__fonts = [...document.fonts]
           .filter((f) => f.status === "loading")
           .map((f) => f.family + " " + f.weight);
+        // letters of another width till a font is in, as on the server's page: read again then
+        if (own.__fonts.length)
+          void document.fonts.ready.then(() => {
+            if (!drawn.isConnected) return;
+            own.__early = pieces(drawn);
+            own.__fonts = [];
+          });
         if (tap && !own.__hidden)
           drawn
             .querySelector<HTMLElement>('[aria-label="Aggiungi 250 ml di acqua"]')!
@@ -152,7 +159,10 @@ test("at every hour it covers: the live day in the same places, and no other wor
   );
   for (const ms of minutes) {
     const when = new Date(ms).toISOString();
-    const { early, live, hidden, fonts } = await openAt(ms);
+    let day = await openAt(ms);
+    // the live day came before the font did: opened again, it is kept by then
+    for (let n = 0; n < 3 && day.fonts?.length; n += 1) day = await openAt(ms);
+    const { early, live, hidden, fonts } = day;
     expect(hidden, when).toBe(false);
     expect(
       early!.map((p) => p.place),

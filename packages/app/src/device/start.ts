@@ -19,6 +19,7 @@ import type { ActAsk, Acted } from "./acts";
 import type { Answered, Ask } from "./asks";
 import type { DayAnswered, DayAsk } from "./day";
 import type { DeviceState } from "./device";
+import { BEGUN_MS } from "./hold";
 import type { FromWorker, ToWorker } from "./worker";
 
 const KEY = "lifeos.locale";
@@ -242,6 +243,7 @@ export function startDevice(): void {
   if (day) begunDay = { day, got: new Promise((done) => waiting.set(0, done)) };
   worker.onmessage = (e: MessageEvent<FromWorker>) => {
     const m = e.data;
+    if ("begun" in m) return clearTimeout(begins);
     if ("value" in m) {
       const n = "answer" in m ? m.answer : "actAnswer" in m ? m.actAnswer : m.dayAnswer;
       waiting.get(n)?.(m.value as never);
@@ -259,10 +261,12 @@ export function startDevice(): void {
     ears.forEach((ear) => ear(m));
   };
   // its script did not load, so no word ever comes; once it spoke, an error of it ends nothing
-  worker.onerror = () => {
+  const none = () => {
     if (!last.length)
       worker?.onmessage?.({ data: { failed: "not loaded" } } as MessageEvent<FromWorker>);
   };
+  worker.onerror = none;
+  const begins = setTimeout(none, BEGUN_MS);
   // a word may end it: the rest are then nobody's
   for (const e of said) worker?.onmessage?.(e);
   document.addEventListener("visibilitychange", () => {
