@@ -49,8 +49,10 @@ export function useShelf(
       say(text ? { text, undo: done.undo } : null);
     },
   );
-  return (id: string, stamp: string) =>
-    toLibrary
+  return (id: string, stamp: string) => {
+    // dropped, not hidden: the food back as it was does not bring the offer back unasked
+    if (offer?.of === id && offer.stamp !== stamp) setOffer(null);
+    return toLibrary
       ? {
           onToLibrary: () => void shelve({ id, stamp }),
           ...(offer?.of === id && offer.stamp === stamp
@@ -64,4 +66,5 @@ export function useShelf(
             : {}),
         }
       : {};
+  };
 }
