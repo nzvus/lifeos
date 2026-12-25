@@ -2,9 +2,7 @@ import { describe, expect, it } from "vitest";
 import { apply } from "./apply";
 import type { Cycle, CycleInput } from "./cycle";
 import { cyclePlan } from "./cycle";
-import type { Block, Model } from "./model";
-import { rebase } from "./rebase";
-import { resolve } from "./model";
+import type { Block } from "./model";
 
 const steps = [
   { position: 0, keys: ["push"] },
@@ -116,105 +114,5 @@ describe("a block bound to a cycle", () => {
     ).toEqual(["pull"]);
     expect(apply([training], ctx({ position: 2, keys: [] }), id)).toEqual([]);
     expect(apply([training], ctx(undefined), id)).toEqual([]);
-  });
-});
-
-describe("rebase: changing a model's base", () => {
-  const b = (id: string, min: number): Block => ({
-    id,
-    kind: "meal",
-    when: { type: "at", min },
-  });
-  const models = new Map<string, Model>([
-    [
-      "lavoro",
-      {
-        id: "lavoro",
-        name: "Lavoro",
-        blocks: [b("colazione", 450), b("pranzo", 780), b("cena", 1200)],
-      },
-    ],
-    [
-      "palestra",
-      {
-        id: "palestra",
-        name: "Lavoro + palestra",
-        extends: "lavoro",
-        blocks: [b("spuntino", 1020)],
-        removes: ["cena"],
-        changes: {
-          pranzo: { when: { type: "at", min: 750 } },
-          colazione: { item: "oats" },
-        },
-      },
-    ],
-    [
-      "mio",
-      {
-        id: "mio",
-        name: "Mio",
-        extends: "palestra",
-        blocks: [b("merenda", 960)],
-        changes: { pranzo: { item: "riso" } },
-      },
-    ],
-  ]);
-  it("replace: inherited blocks follow the new base; a kept change is a conflict where the base differs", () => {
-    // "mio" moves from Work + gym to Work: lunch was 12:30 there, 13:00 here.
-    const r = rebase("mio", "lavoro", "replace", models);
-    expect(r.model.extends).toBe("lavoro");
-    expect(r.model.blocks.map((x) => x.id)).toEqual(["merenda"]);
-    expect(r.conflicts).toEqual([]); // the change is on `item`, which both bases leave unset
-    const next = new Map(models).set("mio", r.model);
-    expect(resolve("mio", next).blocks.map((x) => x.id)).toEqual([
-      "colazione",
-      "pranzo",
-      "cena",
-      "merenda",
-    ]);
-    const moved = rebase("palestra", null, "replace", models);
-    expect(moved.model.extends).toBeUndefined();
-  });
-  it("replace names what it drops and where a change meets a different base value", () => {
-    const m = new Map(models).set("x", {
-      id: "x",
-      name: "X",
-      extends: "palestra",
-      blocks: [],
-      removes: ["spuntino"],
-      changes: { pranzo: { when: { type: "at", min: 720 } } },
-    });
-    const r = rebase("x", "lavoro", "replace", m);
-    expect(r.dropped).toEqual(["spuntino"]);
-    expect(r.conflicts).toEqual([{ block: "pranzo", fields: ["when"] }]);
-  });
-  it("merge keeps what the model shows and adds only the new base's missing blocks", () => {
-    const r = rebase(
-      "palestra",
-      "mio",
-      "merge",
-      new Map(models).set("mio", { ...models.get("mio")!, extends: "lavoro" }),
-    );
-    expect(r.model.blocks.map((x) => x.id)).toEqual(["spuntino"]);
-    expect(r.model.removes).toEqual(["cena"]);
-    // Lunch keeps 12:30 over the new base's rice at 13:00.
-    expect(r.model.changes?.["pranzo"]).toEqual({
-      when: { type: "at", min: 750 },
-      item: undefined,
-    });
-  });
-  it("unlink: the visible blocks become local, with today's values", () => {
-    const r = rebase("palestra", null, "replace", models);
-    expect(r.model.blocks.map((x) => [x.id, x.when])).toEqual([
-      ["colazione", { type: "at", min: 450 }],
-      ["pranzo", { type: "at", min: 750 }],
-      ["spuntino", { type: "at", min: 1020 }],
-    ]);
-    expect(r.model.blocks[0]!.item).toBe("oats");
-  });
-  it("refuses a base built on the model itself", () => {
-    expect(() => rebase("lavoro", "mio", "replace", models)).toThrow(
-      /cannot extend itself/,
-    );
   });
 });

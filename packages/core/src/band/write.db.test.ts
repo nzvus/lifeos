@@ -5,7 +5,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import { entries, entryValues } from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
-import { setEntryNum } from "../entries";
+import { restoreEntry, setEntryNum, trashEntry } from "../entries";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { DEVICE_VERBS } from "../verbs/all";
 import { call, run, type Verb } from "../verbs/door";
@@ -183,6 +183,29 @@ describe("putBand (W-233)", () => {
         [two, 4],
       ]),
     );
+  });
+
+  it("a night joined from two pieces grows; a piece the user restores and bins again is theirs (band-5)", async () => {
+    const cut = (bed: string, wake: string) =>
+      night(`2026-06-${bed}Z`, `2026-06-11T${wake}Z`, { ended: 0 });
+    const live = async () => (await rowsOf(a)).filter((e) => !e.deletedAt);
+    const facts = (...nights: BandRows["nights"]) => factsOf(a, { nights });
+    const pieces = facts(cut("10T21:00", "00:00"), cut("11T00:30", "03:00"));
+    const joined = facts(cut("10T21:05", "03:30"));
+    await put(a, pieces);
+    expect(await put(a, joined)).toMatchObject({ changed: 1, binned: 1 });
+    const longer = facts(cut("10T21:05", "05:00"));
+    expect(await put(a, longer)).toMatchObject({ changed: 1, left: 0 });
+    expect((await live()).map((e) => e.endAt)).toEqual([new Date("2026-06-11T05:00Z")]);
+
+    // the joined night again; its piece out of the bin and in again, by the user
+    await db.delete(entries);
+    await put(a, pieces);
+    await put(a, joined);
+    const piece = (await rowsOf(a)).find((e) => e.deletedAt)!;
+    await restoreEntry(db, a, piece.id);
+    await trashEntry(db, a, piece.id);
+    expect(await put(a, longer)).toMatchObject({ changed: 0, left: 1 });
   });
 
   it("a row of the band's in the bin stays there", async () => {

@@ -46,7 +46,7 @@ export async function exerciseView(
   ]);
   const v = views.get(read.item.id);
   if (!v) return null;
-  const cube = cubeOfExercise(v.cube, exerciseId);
+  const cube = cubeOfExercise(v.cube, exerciseId, log, read.item.day);
   const mine = scores.get(exerciseId) ?? [];
   const score = mine.find((x) => x.sessionId === id)?.score ?? null;
   const key = cube?.parts[0]?.key;

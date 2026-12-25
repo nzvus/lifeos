@@ -28,6 +28,8 @@ describe("one NavBar in (app)/layout.tsx, no ⊕ (PAT-01, Q-58 (a))", () => {
   it("a past day is Oggi's", () => {
     expect(at("/oggi/2026-11-05")).toMatchObject({ active: "oggi" });
     expect(at("/cibo/2026-11-05")?.active).toBe("oggi");
+    // and the page the device keeps for it (W-237 A2)
+    expect(at("/locale")).toEqual({ active: "oggi", area: "oggi" });
   });
 
   it("the pages under an area that had it on 6 Nov", () => {

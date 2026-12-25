@@ -4,7 +4,8 @@
  * verbs of `core/verbs` (PAT-24) read it instead of comparing type keys; kept for their callers
  * until they read `Type` (the path's step 3).
  */
-import { z } from "zod";
+import * as z from "zod";
+import { isMapsUrl } from "../movement/maps";
 import { catalogTypeSchema, type CatalogType } from "./catalog-type";
 import { parseRecurrence } from "./recurrence";
 import { TYPES } from "./types";
@@ -80,6 +81,7 @@ export function valuesSchema(t: CatalogType) {
     else if (f.type === "date") s = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
     else if (f.type === "recurrence")
       s = z.string().refine((v) => parseRecurrence(v) !== null, "recurrence");
+    else if (f.link === "maps") s = z.string().max(2000).refine(isMapsUrl, "link");
     else s = z.string().max(2000);
     shape[f.key] = s.nullable().optional();
   }

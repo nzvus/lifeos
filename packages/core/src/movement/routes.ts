@@ -14,16 +14,17 @@ import { instantAt, localParts, type DayClock, type IsoDate } from "../engines/t
 import type { Life } from "../catalog/disused";
 import { lifeFrom, readItemUses } from "../catalog/uses";
 import { ownedBy, type Owner } from "../identity/owner";
-import { z } from "zod";
+import * as z from "zod";
 import { time } from "../entries/inputs";
 import { isoDay } from "../kinds/recurrence";
 import { call, defineVerb } from "../verbs/door";
 import type { Change } from "../verbs/writer";
+import { isMapsUrl } from "./maps";
 
 export const MODES = ["walk", "run", "bike", "bus", "train", "car", "mixed"] as const;
-export type Mode = (typeof MODES)[number];
+type Mode = (typeof MODES)[number];
 
-export type Route = {
+type Route = {
   id: string;
   name: string;
   mode: Mode;
@@ -37,7 +38,7 @@ export type Route = {
   life: Life;
 };
 
-export type RouteInput = {
+type RouteInput = {
   name: string;
   mode: string;
   distanceKm: string;
@@ -72,13 +73,7 @@ export function checkRoute(
   const walk = num(i.walkingM);
   if (Number.isNaN(walk) || (walk !== null && walk > 100000)) errors.push("walkingM");
   const url = i.mapsUrl.trim();
-  if (
-    url &&
-    !/^https:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps)/.test(
-      url,
-    )
-  )
-    errors.push("mapsUrl");
+  if (url && !isMapsUrl(url)) errors.push("mapsUrl");
   if (errors.length) return { ok: false, errors };
   return {
     ok: true,
@@ -249,9 +244,10 @@ export const logTripVerb = defineVerb({
     minutes: z.number(),
     status: z.enum(["done", "planned"]),
   }),
-  write: async (w, { route, day, end, minutes, status }) => {
+  write: async (w, { route, day, end, minutes, status }, given) => {
     const [row] = await w.add(entries, [
       {
+        ...(given ? { id: given } : {}),
         kind: "trip",
         day,
         status,
@@ -292,6 +288,8 @@ export function logTrip(
   status: "done" | "planned" = "done",
   /** The rows it wrote are added here (`call`'s `into`). */
   into?: Change[],
+  /** Its id, when the caller has one (ADR-0070). */
+  given?: string,
 ): Promise<string> {
   const { id, mode, distanceKm, walkingM } = route;
   return call(
@@ -306,5 +304,6 @@ export function logTrip(
       status,
     },
     into,
+    given,
   );
 }

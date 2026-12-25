@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Go, useGoLinks } from "@lifeos/kit";
 import { linkMoves } from "./current";
+import { routeFor, takesAll } from "./day-moves";
 import { moveStarts } from "./timer";
 
 export function AppGo({ children }: { children: ReactNode }) {
@@ -15,8 +16,11 @@ export function AppGo({ children }: { children: ReactNode }) {
   return (
     <Go
       to={(to) => {
-        moveStarts(); // its wait timed until the page is drawn (DT-64)
-        router.push(to);
+        // a day the device draws: in place, or on its own page, which times itself (W-237 A2)
+        const at = routeFor(to);
+        if (at === null) return;
+        if (at === to) moveStarts(); // its wait timed until the page is drawn (DT-64)
+        router.push(at);
       }}
     >
       {children}
@@ -35,7 +39,7 @@ export function AppLinks({
   className: string;
   children: ReactNode;
 }) {
-  const follow = useGoLinks((to) => linkMoves(to, window.location.href));
+  const follow = useGoLinks((to) => takesAll(to) || linkMoves(to, window.location.href));
   return (
     <div className={className} onClick={follow}>
       {children}

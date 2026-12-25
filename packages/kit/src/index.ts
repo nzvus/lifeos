@@ -9,6 +9,7 @@ export { dragShift, lockAxis, type Drag } from "./swipe-axis";
 export { resolveGlyph, type GlyphOf, type IconRegistry } from "./glyph";
 export { ICONS } from "./icons.generated";
 export { Glyph, type GlyphSize } from "./Glyph";
+export { useWaits } from "./waits";
 export {
   Box,
   MiniScore,
@@ -98,13 +99,14 @@ export { ScreenAsk } from "./ScreenAsk";
 export { Drop } from "./Drop";
 export { Stats } from "./Stats";
 export { SwipeRow } from "./SwipeRow";
+export { SHELL_LOOK } from "./shell-look";
 export { OnRail } from "./OnRail";
 export { dockTop, onDock } from "./found";
 export { tint, type Tint } from "./tint";
-export { NavBar, AreaFilter, AREAS, PLACES, type Area, type Place } from "./NavBar";
+export { NavBar, AreaFilter, PLACES, type Area, type Place } from "./NavBar";
 export { DateNav, type DayBars, type Rhythm } from "./DateNav";
 export { useLevel, nextLevel, readLevel } from "./levels";
-export { useHeld, HeldKeep, heldStore, NO_HELD, type Held } from "./held";
+export { useHeld, HeldKeep, heldHere, heldStore, NO_HELD, type Held } from "./held";
 export { HELD_COOKIE } from "./held-name";
 export { DayPart, EmptyTime, type DayPartName } from "./DayPart";
 export { DayHero, type DayHeroData } from "./DayHero";
@@ -186,6 +188,7 @@ export { Find, type FindItem } from "./Find";
 export { TOAST_MS, toastReducer, type ToastData } from "./toast";
 export { Toast, useToast } from "./Toast";
 export { Keys, useUndos } from "./keys";
+export { stored } from "./saving";
 export { ToastSlot } from "./ToastSlot";
 export { Sheet, SheetInline } from "./Sheet";
 export { useLeave, useOpenMove } from "./leave";
@@ -216,6 +219,7 @@ export {
   type StepEnd,
   type StepEndsProps,
 } from "./Stepper";
+export { typedNumber } from "./value-edit";
 export { InPlace } from "./InPlace";
 export { MergeSheet } from "./MergeSheet";
 export { Library, type LibraryRow, type LibrarySection } from "./Library";

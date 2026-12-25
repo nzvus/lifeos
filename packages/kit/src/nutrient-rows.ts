@@ -14,6 +14,7 @@
 import type { MicroItem } from "./micro-item";
 import { balanceAria, kcalBalance, type Spend } from "./balance";
 import { F, type State } from "./format";
+import { pct } from "./numbers";
 
 export type MacroKey = "protein" | "carbs" | "fat" | "fiber";
 export type LimitKey = "sugars" | "sat" | "salt";
@@ -304,11 +305,10 @@ export const shade = (m: MacroKey, tone: number) =>
   " " +
   Math.round(22 + tone * 78) +
   "%, var(--sheet))";
-export const pct = (v: number, of: number) => ((v / of) * 100).toFixed(1) + "%";
 const g = (v: number) => F.n(v, 1);
 
 /** `dim`: another food is highlighted (L2). */
-export type Seg = { w: string; bg: string; planned: boolean; dim: boolean };
+type Seg = { w: string; bg: string; planned: boolean; dim: boolean };
 
 const total = (o: Record<string, number> | undefined) =>
   Object.values(o ?? {}).reduce((a, v) => a + v, 0);

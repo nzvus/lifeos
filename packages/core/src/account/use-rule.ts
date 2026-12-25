@@ -6,11 +6,11 @@
 import { USE_RANGE, USE_RULE, useRuleOf, type UseRule } from "../catalog/disused";
 import type { Db } from "../db/db";
 import type { Owner } from "../identity/owner";
-import { z } from "zod";
+import * as z from "zod";
 import { call, defineVerb } from "../verbs/door";
 import { putPref } from "./prefs";
 
-export type UseRuleError = Partial<Record<keyof UseRule, "invalid" | "range">>;
+type UseRuleError = Partial<Record<keyof UseRule, "invalid" | "range">>;
 
 /** Pure: the form as a rule, or which number is wrong; an empty field takes its default. */
 export function checkUseRule(

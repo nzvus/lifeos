@@ -24,6 +24,8 @@ import { useHold } from "./hold";
 import { MeasureNumber } from "./MeasureNumber";
 import { AboutTile, useAboutFamily } from "./About";
 import { rowBefore } from "./shut-outside";
+import { nameEditor, useValueEdit } from "./value-edit";
+import { WORDS } from "./words";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
 
@@ -44,6 +46,8 @@ export type Fact = {
     /** Already a field: the number to type first (an estimate just made, Q-277 (a)). */
     open?: boolean;
   };
+  /** Words typed in place (a dose's name, a map's link), as a name is: its field and its save. */
+  text?: { value: string; save: (value: string) => Promise<string | null> };
   /**
    * A choice changed in place (his Q-51 (a), §311): up to four states a tap goes to the next
    * (W-124); more, a tap turns the row into its choices (R5); a pick saves.
@@ -192,14 +196,14 @@ export function FactRow({
             data-f={f.key}
             className={
               "k-fact" +
-              (f.edit || f.choose ? " k-editable" : "") +
+              (f.edit || f.text || f.choose ? " k-editable" : "") +
               (f.doubt ? " doubt" : "") +
               drawnClass(f) +
               (f.about && about === f.key ? " on" : "")
             }
             // a tap on a tile with a «cos'è»; a tile whose tap changes it says it in its row of
             // choices (Q-506 (a), Q-507 (C)): no hold explains (R6)
-            {...(f.about && !f.choose && !f.edit
+            {...(f.about && !f.choose && !f.edit && !f.text
               ? { onClick: () => setAbout((k) => (k === f.key ? null : f.key)) }
               : {})}
           >
@@ -230,6 +234,8 @@ export function FactRow({
                 {...(f.edit.open ? { open: true } : {})}
                 {...(f.edit.digits !== undefined ? { digits: f.edit.digits } : {})}
               />
+            ) : f.text ? (
+              <TypedText label={f.label} shown={f.shown} text={f.text} />
             ) : (
               <span className="k-factv">{f.shown}</span>
             )}
@@ -250,6 +256,37 @@ export function FactRow({
         />
       )}
       {chosen.toast}
+    </>
+  );
+}
+
+/** A tile's words typed where they are, on the engine and the look of its number (PAT-13). */
+function TypedText({
+  label,
+  shown,
+  text,
+}: {
+  label: string;
+  shown: string;
+  text: NonNullable<Fact["text"]>;
+}) {
+  const aria = label + ": " + WORDS.verbs.edit;
+  const edit = useValueEdit(nameEditor({ ...text, aria }), {
+    tap: true,
+    of: ":scope > *",
+  });
+  return (
+    <>
+      <button
+        ref={edit.host}
+        type="button"
+        className={"k-misnum k-tap" + (edit.holding ? " holding" : "")}
+        aria-label={aria}
+        {...edit.press()}
+      >
+        <span className="k-factv">{shown}</span>
+      </button>
+      {edit.field}
     </>
   );
 }
@@ -340,7 +377,7 @@ function Choices({ fact: f, onShut }: { fact: Fact; onShut: () => void }) {
  * fact's tile on its tap (`tap`, R6: its row of choices, R5), an ingredient's brand on its hold
  * (`face` its words' class; the list under its line, PAT-111).
  */
-export function ChoiceHold({
+function ChoiceHold({
   label,
   shown,
   choose,

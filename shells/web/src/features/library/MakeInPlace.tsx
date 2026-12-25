@@ -1,21 +1,28 @@
 "use client";
 /**
- * The head of the foods or the meals in the Library (VIS-110, his §226–§233, K2; kit `ListHead`):
+ * The head of a list whose things are made in place (VIS-110, his §226–§233, K2; kit `ListHead`):
  * the search, then «+», which makes what the search holds — never at the list's end. Made, the
  * list opens its own box, where every value is changed in place (PAT-13). A food: a likely
  * duplicate is said once; digits, or the camera tile, ask the barcode under the row, whose Open
  * Food Facts hit «Crea da qui» makes the food from its label. A meal: its name, then its first
  * food in the search window under the row (as «+ genitore»), made with 100 g — never an empty
- * meal, which no list shows. Undo: its box's «Elimina».
+ * meal, which no list shows. An exercise: its name alone; an intake: its
+ * name and dose (W-42). Undo: its box's «Elimina».
  */
 import { useState } from "react";
 import { Glyph, ListHead, Group, Key, Say } from "@lifeos/kit";
 import { LineAddRead, type ReadLines } from "@/features/add/LineAdd";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food } from "@/i18n/food";
+import { training } from "@/i18n/training";
 import { CodeBand } from "./code-band";
 
 const W = food.make;
+/** What is made from one typed line: the word of its «+», and what to type. */
+const BY_NAME = {
+  exercise: { add: training.exercise.make.add, name: training.exercise.make.add },
+  intake: { add: W.assunzione, name: W.intakeName },
+};
 const DIGITS = /^\d{8,14}$/;
 
 export function MakeInPlace({
@@ -28,7 +35,7 @@ export function MakeInPlace({
   readFoods: readFoods,
   onMade,
 }: {
-  kind: "cibo" | "pasto";
+  kind: "cibo" | "pasto" | keyof typeof BY_NAME;
   make: NonNullable<VerbServer["make"]>;
   lookup?: NonNullable<VerbServer["brand"]>["lookup"];
   /** The list's search, held by the list (it filters the rows). */
@@ -66,12 +73,15 @@ export function MakeInPlace({
                   read={readFoods}
                   search={W.first}
                   onPick={(c) =>
-                    void make.pasto(mealName, c.id).then((r) => {
-                      if ("made" in r) {
-                        setMealName(null);
-                        onMade(r.made);
-                      } else setPickError(r.refused);
-                    })
+                    void make
+                      .pasto(mealName, c.id)
+                      .catch(() => ({ refused: W.lost }))
+                      .then((r) => {
+                        if ("made" in r) {
+                          setMealName(null);
+                          onMade(r.made);
+                        } else setPickError(r.refused);
+                      })
                   }
                   onClose={() => setMealName(null)}
                 />
@@ -86,6 +96,21 @@ export function MakeInPlace({
         }
       />
     );
+  if (kind !== "cibo") {
+    return (
+      <ListHead
+        query={query}
+        onQuery={onQuery}
+        words={{ search, ...BY_NAME[kind] }}
+        onMake={async (name) => {
+          const r = await make[kind](name);
+          if (!("made" in r)) return r.refused;
+          onMade(r.made);
+          return null;
+        }}
+      />
+    );
+  }
   return (
     <ListHead
       query={query}

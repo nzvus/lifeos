@@ -4,6 +4,7 @@
  * against today's targets only when their list is shown. Server only.
  */
 import type { Rack } from "@lifeos/core/engines/training";
+import { COMPOUND_FIELDS } from "@lifeos/core/food/compounds";
 import { doubts } from "@lifeos/core/food/plausible";
 import { readPreSessionUses } from "@lifeos/core/food/moment-read";
 import { energyStrip, F } from "@lifeos/kit";
@@ -35,11 +36,12 @@ import {
 } from "./meal-box";
 import { brandScores, lineJudge, picksByFood } from "../brand-scores";
 import { foodPreps, hasPreps } from "../day-brands";
-import { presetChoices } from "@lifeos/core/food/choices";
+import { eatenLine } from "@lifeos/core/food/choices";
 import { titledWays, waysMean } from "@lifeos/core/food/ways";
 import { originWord } from "@/i18n/food";
 import { foodsCents, heldAndOwn, holdersOf } from "@/features/library/held";
 import {
+  hasFood,
   SNAPSHOT_FIELDS,
   weighed,
   type FoodChoice,
@@ -67,7 +69,7 @@ import { NEW_FORMS } from "../../[area]/[type]/[id]/new-forms";
 import { EQUIPMENT_WORDS, PATTERN_WORDS } from "@/i18n/training";
 import { MUSCLE_WORDS } from "@/features/training/present";
 import { readExerciseScores } from "@/features/training/session-score";
-import { mealKinds, mealNutrients } from "@/features/food/composer";
+import { boxNutrients, mealKinds } from "@/features/food/composer";
 import {
   readExerciseLog,
   disusedTraining,
@@ -135,7 +137,8 @@ export async function readLibrary(
     : [];
   const [recipes, exercises, log, packs, preSession] = await Promise.all([
     needFoods
-      ? readRecipeChoices(db, owner, today, foods, LIBRARY_USE_DAYS)
+      ? // one with no food left too: in the list to be filled again or binned (W-244)
+        readRecipeChoices(db, owner, today, foods, LIBRARY_USE_DAYS, true)
       : Promise.resolve([] as RecipeChoice[]),
     needExercises
       ? (given.exercises ?? readExercises(db, owner, today))
@@ -207,9 +210,9 @@ export async function readLibrary(
   };
   // a meal's line: its food's (or brand's) own score, as the day's rows show it (Q-184 (a); his
   // 1 Dec «quella cosa dei voti in ingredienti anche nell'elenco, al posto delle icone»)
-  const lineScore = (key: string, from: ReadonlyMap<string, FoodChoice> = by) => {
+  const lineScore = (food: FoodChoice | undefined) => {
     // the same judge as the food's own row (one truth), read here even where the foods list is not
-    const sc = refs ? lineJudge(from.get(key), refs) : undefined;
+    const sc = refs ? lineJudge(food, refs) : undefined;
     return sc ? withWhy(sc) : undefined;
   };
   // its score alone: what a shut row and the brand picked first need (§130, W-10)
@@ -272,7 +275,7 @@ export async function readLibrary(
             originsOf(id, choice?.productId ?? undefined),
             true,
           )
-        : mealNutrients(values, mealKinds([{ key, quantity: "100" }], drawn)),
+        : boxNutrients(values, mealKinds([{ key, quantity: "100" }], drawn)),
       ...(values["nova"] ? { nova: values["nova"] } : {}),
     };
   };
@@ -333,6 +336,19 @@ export async function readLibrary(
         ...(used.length ? { usedIn: used } : {}),
         ...(odd.length ? { doubts: odd } : {}),
         ...(preps ? { stati: preps } : {}),
+        ...(choice?.intake
+          ? {
+              intake: {
+                doseName: choice.intake.doseName,
+                per100: Object.fromEntries(
+                  COMPOUND_FIELDS.flatMap((f) => {
+                    const v = refs?.estimates.get(id ?? "")?.[f];
+                    return v === undefined ? [] : [[f, Number(v)]];
+                  }),
+                ),
+              },
+            }
+          : {}),
       },
       // its score's «valore» from its cheapest priced pack (his Q-55 (a)); each brand read
       // against the best of the others (VIS-113, the W-41 study: «another marca»)
@@ -446,10 +462,7 @@ export async function readLibrary(
             by,
             packById,
             // each line's score after its preset preps, as its day's line (Q-410 (a))
-            (
-              (eaten) => (key: string) =>
-                lineScore(key, eaten)
-            )(presetChoices(recipe.parts, by)),
+            (line) => lineScore(eatenLine(line, by)),
           )
         : null;
     return {
@@ -555,7 +568,8 @@ export async function readLibrary(
   const marked = markedBy(
     away,
     new Set([
-      ...preferredFood(foods, recipes, today, use),
+      // the add's own stars: a pasto with no food is not offered there (W-244)
+      ...preferredFood(foods, recipes.filter(hasFood), today, use),
       ...preferredIds(exercises, today, use),
     ]),
   );
@@ -631,7 +645,7 @@ function ingredientsOf(
   recipes: readonly RecipeChoice[],
   by: ReadonlyMap<string, FoodChoice>,
   packById: ReadonlyMap<string, Pack> = new Map(),
-  scoreFor?: (key: string) => MealFood["score"],
+  scoreFor?: (line: { key: string; stati?: string[] }) => MealFood["score"],
 ) {
   const g = heldAndOwn(recipe, recipes);
   const food = (x: {
@@ -639,9 +653,11 @@ function ingredientsOf(
     quantity: number;
     format?: string;
     stati?: string[];
+    gone?: string;
   }): MealFood[] => {
     const f = by.get(x.key);
     const pack = x.format ? packById.get(x.format) : undefined;
+    const score = f && scoreFor?.(x);
     // its pack's own price when it names one, else FD-81's (W-40 zone 5)
     const cents =
       pack?.cents && pack.size
@@ -660,8 +676,9 @@ function ingredientsOf(
             unit: f.unit,
             ...(f.foodId ? { href: inLibrary("cibi", f.foodId) } : {}),
             ...(cents ? { centsPer100: cents } : {}),
-            ...(scoreFor?.(x.key) ? { score: scoreFor(x.key)! } : {}),
+            ...(score ? { score } : {}),
             ...(x.stati ? { stati: x.stati } : {}),
+            ...(x.gone ? { gone: x.gone } : {}),
           },
         ]
       : [];

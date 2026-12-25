@@ -8,7 +8,7 @@
  * when it has them, its **subcategories**: either fixed (a weigh-in is
  * "weight") or read from a field (a meal's role).
  */
-import { z } from "zod";
+import * as z from "zod";
 
 export const FAMILIES = [
   "food",
@@ -58,7 +58,7 @@ export const QUESTIONS = [
 export type Question = (typeof QUESTIONS)[number];
 
 /** A tracker's class when it does not say one: from its family (MOD-57). */
-export const FAMILY_CLASS: Record<Family, KindClass> = {
+const FAMILY_CLASS: Record<Family, KindClass> = {
   food: "intake",
   drink: "intake",
   train: "activity",
@@ -80,7 +80,7 @@ export const DOMAINS = [
   "home",
 ] as const;
 
-export const FIELD_TYPES = [
+const FIELD_TYPES = [
   "number",
   "integer",
   "duration",
@@ -117,6 +117,8 @@ export const fieldSchema = z
     required: z.boolean().default(false),
     /** Stored, never shown as a value row: its type's own section edits it (a blocco's `kind`). */
     internal: z.boolean().optional(),
+    /** A text drawn as a link: only this kind of address is stored (`core/movement/maps`). */
+    link: z.literal("maps").optional(),
     /** The question it answers, when not its reading's default (MOD-58). */
     question: z.enum(QUESTIONS).optional(),
     /**

@@ -33,12 +33,12 @@ function write(store: StoredEntry[], facts: readonly Fact[]): StoredEntry[] {
     values: { ...f.values },
     seal: sealOf(f),
   });
-  const to = new Map(p.change.map((c) => [c.id, c.fact]));
+  const to = new Map(p.change.map((c) => [c.id, c]));
   return [
     ...store.map((s) => {
-      if (p.bin.includes(s.id)) return { ...s, deleted: true };
-      const f = to.get(s.id);
-      return f ? asRow(f, s.id) : s;
+      if (p.bin.includes(s.id)) return { ...s, deleted: true, joined: true };
+      const c = to.get(s.id);
+      return c ? { ...asRow(c.fact, s.id), ...(c.bed ? { startAt: c.bed } : {}) } : s;
     }),
     ...p.add.map((f) => asRow(f, f.id)),
   ];
@@ -93,11 +93,88 @@ describe("read again (W-233): nothing doubled, a cut night made whole, his hand 
     expect(write(then, read({ nights: [all] }))).toEqual(then);
   });
 
+  it("two pieces joined with another start: the night still grows, the piece this plan binned is no bin of theirs (band-5)", () => {
+    const piece = (bed: string, wake: string) =>
+      night(`2026-06-${bed}Z`, `2026-06-11T${wake}Z`, { ended: 0 });
+    const [one, two] = [piece("10T21:00", "00:00"), piece("11T00:30", "03:00")];
+    const joined = read({ nights: [piece("10T21:05", "03:30")] });
+    // the band may start it again where the binned piece did
+    for (const bed of ["10T21:05", "10T21:00", "11T00:30"])
+      for (const pieces of [
+        read({ nights: [one, two] }),
+        read({ nights: [one, two] }).reverse(),
+      ]) {
+        const store = write(write([], pieces), joined);
+        expect(live(store)).toHaveLength(1);
+        const then = write(store, read({ nights: [piece(bed, "05:00")] }));
+        expect(live(then).map((s) => s.endAt!.toISOString())).toEqual([
+          "2026-06-11T05:00:00.000Z",
+        ]);
+        // the joined night binned by the user: it stays there, whatever the band says next
+        const gone = store.map((s) => ({ ...s, deleted: true }));
+        const plan = planBand(read({ nights: [piece("10T21:05", "05:00")] }), gone);
+        expect(plan).toMatchObject({ add: [], change: [], left: [{ why: "bin" }] });
+      }
+  });
+
+  it("a binned row the reading knows more than is said to be behind, a whole one is not (band-2)", () => {
+    const facts = read({ nights: [cut] });
+    const [row] = write([], facts);
+    const binned = { ...row!, deleted: true };
+    const later = read({ nights: [all] });
+    expect(planBand(later, [binned]).left).toEqual([
+      { id: row!.id, why: "bin", behind: later[0]!.id },
+    ]);
+    expect(planBand(facts, [binned]).left).toEqual([{ id: row!.id, why: "bin" }]);
+    // corrected before it was binned: restored, it is theirs still
+    const his = { ...binned, endAt: new Date("2026-06-11T02:30Z") };
+    expect(planBand(later, [his]).left).toEqual([{ id: row!.id, why: "bin" }]);
+  });
+
+  it("steps after midnight whose minutes come a day late are counted once (band-4)", () => {
+    const at = (iso: string) => sec(`2026-06-${iso}Z`);
+    // 3000 on the 11th, 1000 at 00:30 and 5000 on the 12th; `late`: also 400 at 08:30 on the 12th
+    const every = minutes("2026-06-11T02:00Z", "2026-06-13T03:00Z", {
+      "2026-06-11T10:00Z": 3000,
+      "2026-06-11T22:30Z": 1000,
+      "2026-06-12T06:30Z": 400,
+      "2026-06-12T12:00Z": 5000,
+    });
+    const days = [day("2026-06-11T22:00Z", 6400, {}, 8)];
+    const file = (hole: string | null, more: Partial<BandRows> = { days }) =>
+      read({
+        ...more,
+        minutes: every.filter((m) => !hole || m.at < at("11T22:00") || m.at >= at(hole)),
+      });
+    const counts = (store: StoredEntry[]) =>
+      store
+        .filter((s) => s.kind === "steps")
+        .map((s) => s.values["steps"])
+        .slice(0, 2);
+    // the hole up to the day's start, then past it
+    for (const hole of ["12T02:00", "12T08:00"]) {
+      const first = write([], file(hole));
+      expect(counts(first)).toEqual([3000, 6400]);
+      const then = write(first, file(null));
+      expect(counts(then)).toEqual([4000, 5400]);
+      // read again, or the older file come back: nothing moves
+      expect(planBand(file(null), then).change).toEqual([]);
+      expect(write(then, file(hole))).toEqual(then);
+      // a file with no summary yet finds no minute: the count stays
+      expect(counts(write(first, file(hole, {})))).toEqual([3000, 6400]);
+      // the user's own count on the day stays theirs
+      const his = first.map((s) =>
+        s.values["steps"] === 6400 ? { ...s, values: { steps: 7000 } } : s,
+      );
+      expect(counts(write(his, file(null)))).toEqual([4000, 7000]);
+    }
+  });
+
   it("a row of the band he changed or binned stays as he left it", () => {
     const facts = read({ nights: [cut] });
     const [row] = write([], facts);
     const later = read({ nights: [all] });
-    const his = { ...row!, startAt: new Date("2026-06-10T21:30Z") };
+    const his = { ...row!, endAt: new Date("2026-06-11T02:30Z") };
     expect(planBand(later, [his])).toMatchObject({
       add: [],
       change: [],
@@ -112,6 +189,28 @@ describe("read again (W-233): nothing doubled, a cut night made whole, his hand 
     // his quality on the band's night is no change of what the band said
     const rated = { ...row!, values: { ...row!.values, quality: 4 } };
     expect(planBand(later, [rated]).change).toHaveLength(1);
+  });
+
+  it("a night whose bed alone was corrected keeps it, and still gets its waking (BD-44)", () => {
+    const [row] = write([], read({ nights: [cut] }));
+    const bed = new Date("2026-06-10T21:30Z");
+    const store = [{ ...row!, startAt: bed }];
+    // the same cut night again: nothing new to say
+    expect(planBand(read({ nights: [cut] }), store).change).toEqual([]);
+    const whole = read({ nights: [all] });
+    const then = write(store, whole);
+    expect(live(then)).toHaveLength(1);
+    expect(then[0]!.startAt).toEqual(bed);
+    expect(then[0]!.endAt!.toISOString()).toBe("2026-06-11T05:00:00.000Z");
+    // read again, and an older file come back: nothing moves
+    expect(planBand(whole, then).change).toEqual([]);
+    expect(write(then, read({ nights: [cut] }))).toEqual(then);
+    // bed and waking both corrected: theirs, whole
+    const both = { ...row!, startAt: bed, endAt: new Date("2026-06-11T02:30Z") };
+    expect(planBand(whole, [both])).toMatchObject({
+      change: [],
+      left: [{ id: row!.id, why: "his" }],
+    });
   });
 
   it("an older file's shorter night, though ended, does not shorten a longer one", () => {

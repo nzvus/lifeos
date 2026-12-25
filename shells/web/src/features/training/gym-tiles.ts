@@ -2,19 +2,23 @@
  * Gym's tiles asked in the foot (PAT-63, W-116): step tiles like the set's own — icon, − and
  * +, «—» until said; a tap says what it is, a hold types it. The saves are the caller's (`Gym.tsx`).
  */
-import { useState } from "react";
-import type { DockStepTile } from "@lifeos/kit";
+import { stored, type DockStepTile } from "@lifeos/kit";
 import { training } from "@/i18n/training";
 import type { SetInput } from "@lifeos/core/training/write";
 import type { DoneSet, GymActions, GymExercise } from "./Gym";
-import { asInput } from "./gym-live";
+import { changed } from "./gym-live";
 import { rampStep, stepTiles, type Ramp } from "./gym-control";
 import { sizeSets } from "@lifeos/core/training/plan";
 import { workDone } from "./gym-parts";
+import { useShown } from "./use-shown";
 
 const W = training.gym;
 
-type Change = (e: GymExercise, d: DoneSet, input: SetInput) => Promise<string | null>;
+type Change = (
+  e: GymExercise,
+  d: DoneSet,
+  input: Partial<SetInput>,
+) => Promise<string | null>;
 /** The foot's step tile (PAT-63): its icon and its «cos'è» (PAT-112). */
 export type AskStep = DockStepTile & { icon: string; about: string };
 
@@ -148,18 +152,24 @@ export function footCounts(c: {
 }
 
 /** The exercises with the set he set today (Q-376 (a), Q-379 (a)): shown at once, saved behind
- *  on the session's exercise, where the score reads them; `failed` when the save is refused. */
+ *  on the session's exercise, where the score reads them; `failed` when it is not stored. */
 export function useSets(
   read: readonly GymExercise[],
   save: (exerciseEntryId: string, n: number) => Promise<boolean>,
-): [GymExercise[], (exerciseEntryId: string, n: number, failed: () => void) => void] {
-  const [by, setBy] = useState<Record<string, number>>({});
+): [
+  GymExercise[],
+  (exerciseEntryId: string, n: number, failed: (why: string) => void) => void,
+] {
+  const [by, put] = useShown<number>();
   return [
     read.map((e) => withSets(e, by[e.entryId], workDone(e))),
-    (id, n, failed) => {
-      setBy((b) => ({ ...b, [id]: n }));
-      void save(id, n).then((ok) => ok || failed());
-    },
+    (id, n, failed) =>
+      void put(
+        id,
+        n,
+        () => save(id, n),
+        (why) => failed(why),
+      ),
   ];
 }
 
@@ -167,7 +177,7 @@ export function useSets(
 export const rirStep = <E>(
   e: E,
   d: DoneSet,
-  change: (e: E, d: DoneSet, input: SetInput) => Promise<string | null>,
+  change: (e: E, d: DoneSet, input: Partial<SetInput>) => Promise<string | null>,
   failed: (error: string) => void,
   /** Which set it is of («serie 3 di 3», W-129 (3)): said with its name. */
   whose?: string,
@@ -180,10 +190,7 @@ export const rirStep = <E>(
     value: d.rir,
     least: 0,
     most: 4,
-    save: (v) =>
-      void change(e, d, asInput(d, { rir: v === null ? "" : String(v) })).then(
-        (err) => err && failed(err),
-      ),
+    save: (v) => void stored(() => change(e, d, changed(d, { rir: v })), failed),
   });
 
 /** What is asked beside the key (W-116): RIR on a lit past set and after a work set, in its
@@ -240,9 +247,9 @@ export function usePairSteps(c: {
   steps: readonly DockStepTile[];
   fixed: { e: Pick<GymExercise, "entryId">; d: DoneSet } | null;
   save: GymActions["side"];
-  failed: () => void;
+  failed: (why: string) => void;
 }): DockStepTile[] {
-  const [by, setBy] = useState<Record<string, number>>({});
+  const [by, show] = useShown<number>();
   const s = c.fixed?.d.sides;
   const [count, ...rest] = c.steps;
   if (!c.fixed || !count || s?.left == null || s.right == null) return [...c.steps];
@@ -250,10 +257,13 @@ export function usePairSteps(c: {
   const tile = (side: "left" | "right", read: number): DockStepTile => {
     const k = e.entryId + ":" + d.position + ":" + side;
     const v = by[k] ?? read;
-    const put = (_: string, n: number) => {
-      setBy((b) => ({ ...b, [k]: n }));
-      void c.save(e.entryId, d.position, side, n).then((ok) => ok || c.failed());
-    };
+    const put = (_: string, n: number) =>
+      void show(
+        k,
+        n,
+        () => c.save(e.entryId, d.position, side, n),
+        (why) => c.failed(why),
+      );
     const t = stepTiles({
       timed: count.key === "dur",
       reps: v,

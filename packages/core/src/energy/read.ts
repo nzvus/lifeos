@@ -12,10 +12,13 @@ import { sleepRead, stepsRead } from "../band/which";
 import type { Db } from "../db/db";
 import { decisions, settings } from "../db/schema";
 import { CARDIO_MET } from "../engines/expenditure";
-import { EATEN_KINDS } from "../kinds";
-import { addDays, type IsoDate } from "../engines/time";
+import { EATEN_KINDS, isEaten } from "../kinds";
+import { addDays, daysBetween, type IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
+import { remembers } from "../db/kept";
 import { entryRows, type Narrow } from "../read/rows";
+import { daysByWeek } from "../read/weeks";
+import type { Whole } from "../read/whole";
 import { placed } from "../training/history";
 import type { Body } from "../day/read";
 
@@ -204,6 +207,7 @@ export async function readSessions(
     only: { status: ["done"] },
     sets: SESSION_SET_KEYS,
     things: SESSION_THINGS,
+    blocks: true,
     columns: [
       "id",
       "day",
@@ -288,19 +292,25 @@ function sessionsOf(rows: readonly SessionRow[]): EnergyRows["sessions"] {
     });
 }
 
-export async function readEnergyRows(
-  db: Db,
-  owner: Owner,
-  from: IsoDate,
-  to: IsoDate,
-  // his body as the page's clock row read it (`readClock`): no second read (PRD-31; 5e)
-  body?: Body,
-): Promise<EnergyRows> {
-  // two requests to the door (PAT-114, Q-602 (a); slice 5a): the meals, and every other part
-  // in one, each part filtered back to its types and its end day; the rows' order (day · start
-  // · id, Q-608 (a)) is each part's own
-  const end = addDays(to, 1);
-  const [{ entries: eaten }, { entries: rows }, closed, profile] = await Promise.all([
+type Eaten = Parameters<typeof mealsOf>[0][number];
+type Other = Narrow<
+  "id" | "kind" | "day" | "startAt" | "endAt" | "values" | "plain",
+  never
+>;
+/** The rows a range's energy is made of; the order (day · start · id, Q-608 (a)) is each part's. */
+type Parts = {
+  eaten: readonly Eaten[];
+  /** Weigh-ins, steps, tragitti and sleep. */
+  others: readonly Other[];
+  sessions: EnergyRows["sessions"];
+};
+/** `end`: the day after `to`, where its night is filed. */
+type Span = { from: IsoDate; to: IsoDate; end: IsoDate };
+
+/** Two requests to the door (PAT-114, Q-602 (a); slice 5a): the meals, and every other part in
+ * one, each part filtered back to its types and its end day by `readEnergyRows`. */
+async function partsAsked(db: Db, owner: Owner, { from, to, end }: Span): Promise<Parts> {
+  const [{ entries: eaten }, { entries: rows }] = await Promise.all([
     entryRows(db, owner, {
       types: EATEN_KINDS,
       frame: { from, to },
@@ -338,6 +348,90 @@ export async function readEnergyRows(
         "things",
       ],
     }),
+  ]);
+  // the sessions of the frame and their exercises, any day (`children`: read by their parent)
+  const sessions = sessionsOf(
+    rows.filter((r) => (SESSION_TYPES as readonly string[]).includes(r.kind)),
+  );
+  return { eaten, others: rows, sessions };
+}
+
+/** Under so many days a device takes the parts from its weeks read whole. */
+const SHORT = 28;
+const MOVED_TYPES: readonly string[] = [WEIGH_IN, ...MOVED];
+const OTHER_FIELDS: readonly string[] = [...WEIGH_FIELDS, ...MOVED_FIELDS];
+/**
+ * The same parts on a device that remembers (W-237 A1): Oggi has read those weeks whole for its
+ * rows, so they are taken from them, by the conditions of `partsAsked`: the types, done, the
+ * days; a number as the database's text, a word or a yes / no as itself. The sessions, whose
+ * things' words an entry whole has not, are the statement their week's costs ask.
+ */
+async function partsOfWeeks(
+  db: Db,
+  owner: Owner,
+  { from, to, end }: Span,
+): Promise<Parts> {
+  const { entries: rows } = await entryRows(db, owner, {
+    types: "all",
+    frame: { from, to: end },
+    fields: [],
+    columns: ["whole"],
+  });
+  const done = rows.map((r) => r.whole).filter((w) => w.entry.status === "done");
+  const numbers = (w: Whole, fields: readonly string[]) =>
+    Object.fromEntries(
+      w.values.flatMap((v) =>
+        v.num !== null && fields.includes(v.field) ? [[v.field, v.num]] : [],
+      ),
+    );
+  const said = (w: Whole) =>
+    Object.fromEntries(
+      w.values.flatMap((v) => {
+        const x = v.text ?? v.bool;
+        return x !== null && OTHER_FIELDS.includes(v.field) ? [[v.field, x]] : [];
+      }),
+    );
+  const per100 = (l: Whole["lines"][number]) =>
+    Object.fromEntries(
+      l.values.flatMap((v) =>
+        (MEAL_FIELDS as readonly string[]).includes(v.field) ? [[v.field, v.num]] : [],
+      ),
+    );
+  return {
+    eaten: done
+      .filter((w) => isEaten(w.entry.kind) && w.entry.day <= to)
+      .map((w) => ({
+        day: w.entry.day,
+        startAt: w.entry.startAt,
+        confidence: w.entry.confidence,
+        values: numbers(w, ["servings"]),
+        lines: w.lines.map((l) => ({ quantity: l.quantity, values: per100(l) })),
+      })),
+    others: done
+      .filter((w) => MOVED_TYPES.includes(w.entry.kind))
+      .map((w) => ({
+        id: w.entry.id,
+        kind: w.entry.kind,
+        day: w.entry.day,
+        startAt: w.entry.startAt,
+        endAt: w.entry.endAt,
+        values: numbers(w, OTHER_FIELDS),
+        plain: said(w),
+      })),
+    sessions: await readSessions(db, owner, from, to),
+  };
+}
+
+export async function readEnergyRows(
+  db: Db,
+  owner: Owner,
+  from: IsoDate,
+  to: IsoDate,
+  // his body as the page's clock row read it (`readClock`): no second read (PRD-31; 5e)
+  body?: Body,
+): Promise<EnergyRows> {
+  const end = addDays(to, 1);
+  const closures = (days: { from: IsoDate; to: IsoDate }) =>
     db
       .select({ day: decisions.day, payload: decisions.payload })
       .from(decisions)
@@ -345,10 +439,17 @@ export async function readEnergyRows(
         and(
           ownedBy(decisions, owner),
           eq(decisions.kind, "day_closed"),
-          gte(decisions.day, from),
-          lte(decisions.day, to),
+          gte(decisions.day, days.from),
+          lte(decisions.day, days.to),
         ),
-      ),
+      );
+  const parts = async () =>
+    remembers(db) && daysBetween(from, to) < SHORT
+      ? partsOfWeeks(db, owner, { from, to, end })
+      : partsAsked(db, owner, { from, to, end });
+  const [{ eaten, others, sessions }, closed, profile] = await Promise.all([
+    parts(),
+    daysByWeek(db, owner, "closures", { from, to }, closures, "blocks"),
     body
       ? [body]
       : db
@@ -362,15 +463,11 @@ export async function readEnergyRows(
           .limit(1),
   ]);
   const of = (types: readonly string[], last: IsoDate) =>
-    rows.filter((r) => types.includes(r.kind) && r.day <= last);
+    others.filter((r) => types.includes(r.kind) && r.day <= last);
   const meals = mealsOf(eaten);
   const weighIns = withValues(of([WEIGH_IN], to));
   // steps, tragitti and sleep (PRD-31: the page's reads have a ceiling)
   const moved = withValues(of(MOVED, end));
-  // the sessions of the frame and their exercises, any day (`children`: read by their parent)
-  const sessions = sessionsOf(
-    rows.filter((r) => (SESSION_TYPES as readonly string[]).includes(r.kind)),
-  );
   const p = profile[0];
   const steps = moved.filter((m) => m.kind === STEPS && m.day <= to);
   const trips = moved.filter((m) => m.kind === TRIP && m.day <= to);

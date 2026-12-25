@@ -237,7 +237,7 @@ export async function readMinutes(
 export const SLEEP_KINDS = ["sleep", "nap"] as const;
 
 /** A span of sleep; `band`: the band's text of its row, on a row of the band's only. */
-export type Span = { day: IsoDate; start: Date; end: Date; band?: string };
+type Span = { day: IsoDate; start: Date; end: Date; band?: string };
 
 /** Done intervals of one kind or several, from `from` to `to`, start and end only (sleep pieces);
  * a night both typed and the band's is one of the two (`sleepRead`). */

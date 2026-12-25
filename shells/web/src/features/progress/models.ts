@@ -12,7 +12,7 @@ import { MODEL_WORDS, OWN_NOTE, REFERENCE_WORDS, whyOf } from "@/i18n/judgements
 
 export { MODEL_WORDS, REFERENCE_WORDS } from "@/i18n/judgements";
 
-export type ModelPage = {
+type ModelPage = {
   id: string;
   name: string;
   fam: string;

@@ -4,13 +4,13 @@
  * list never asks again. A pair is its two ids sorted, joined by «|».
  */
 import { eq, sql } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { settings } from "../db/schema";
 import type { Owner } from "../identity/owner";
 import { call, defineVerb } from "../verbs/door";
 
-export const pairKey = (a: string, b: string) => [a, b].sort().join("|");
+const pairKey = (a: string, b: string) => [a, b].sort().join("|");
 
 /** The pairs from the prefs already read (`readClock`'s, no second read; PRD-31). */
 export function notTwinsOf(prefs: unknown): Set<string> {

@@ -12,7 +12,7 @@
 
 import { piecesOf, type Cut, type CutBy, type CutKind, type Piece } from "./cuts";
 
-export type WeightRange = { default: number; min: number; max: number };
+type WeightRange = { default: number; min: number; max: number };
 
 /**
  * What a criterion is judged against (MOD-43, his Q-49 (a), `voti-study.md` §2): a range from
@@ -61,7 +61,7 @@ export type Weights = {
   values: Readonly<Record<string, number>>;
 };
 
-export type WeightEdit = {
+type WeightEdit = {
   weights: Weights;
   rejected: { key: string; asked: number; kept: number }[];
 };

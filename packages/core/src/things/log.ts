@@ -6,8 +6,8 @@
  * the rows it wrote (PAT-21, Q-544 (a): «Annulla» reverts them). Before it, each type had its own server action
  * (`addWater`, `logIntake`, …: proposal §12).
  *
- * Built so far: a kind logged by itself (water, weight, steps: its last values, the amount on its
- * main number), an intake (its dose), a food alone (a meal of one line at his «Di solito»),
+ * Built so far: a kind logged by itself (water, weight, steps: what `repeated` says of the last
+ * one, never a measure or an answer of another moment, MOD-12; the amount on its main number), an intake (its dose), a food alone (a meal of one line at his «Di solito»),
  * a meal saved (its lines at their saved amounts, the amount its porzioni; a saved estimate
  * its totals), a route (its trip, or its run: `tripNow`'s rule, ACT-18, TRAIN-37).
  * A count that runs through the day (steps, ACT-19) is a reading: the amount is the count now,
@@ -22,7 +22,9 @@
  * no time, MOD-15) — a routine or an exercise too, its session planned, the gym not started;
  * only a count read now (steps) is refused there (`future`).
  */
-import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
+import { DEVICE } from "../band/said";
+import { NAP_UNDER_MS } from "../band/which";
 import type { Db } from "../db/db";
 import { entries, entryValues } from "../db/schema";
 import { checkEntry, type CheckedLine } from "../entries/check";
@@ -37,11 +39,12 @@ import {
 import { ESTIMATE_CONFIDENCE, recipeLines } from "../food/meal";
 import { onUsualBrand } from "../food/usual-brand";
 import { everyWay } from "../food/ways";
+import { readingTotal } from "../engines/signals";
 import { addDays, instantAt, type DayClock, type IsoDate } from "../engines/time";
 import { logTrip, readRoutes, tripEnd } from "../movement/routes";
 import { logActivity, readExercises, readRoutines, startSession } from "../training";
 import { ownedBy, type Owner } from "../identity/owner";
-import { kindRegistry, type Kind, type KindRegistry } from "../kinds";
+import { classOf, kindRegistry, type Kind, type KindRegistry } from "../kinds";
 import { dayMinute } from "../day/timeline";
 import type { Undo } from "../verbs";
 import type { Change } from "../verbs/writer";
@@ -52,24 +55,35 @@ export type LogAsk = {
   day: IsoDate;
   /** The local clock minute of the spot; null: now on today, no hour on a day gone. */
   minute: number | null;
+  /**
+   * The page was drawn when `day` was today: a tap with no minute is done now, on the day it is
+   * now, not on the day the page still shows (a page left open over the night).
+   */
+  drawnToday?: boolean;
   /** What he typed on its chip or tile (PAT-107); none: what he usually takes. */
   amount?: number;
+  /** A running count (steps): so many more than the count shown, or stored since if larger. */
+  more?: { by: number; shown: number };
   /** Values the spot fixes, over his last ones: a blocco's defaults (PL-01, its category). */
   given?: Readonly<Record<string, string>>;
 };
 
-export type LogRefusal = "unknown" | "future" | "needs_value" | "invalid" | "not_yet";
+type LogRefusal = "unknown" | "future" | "needs_value" | "invalid" | "not_yet";
 
 /**
  * Logged: its `undo` the rows it wrote (Q-544 (a): «Annulla» reverts them). `was`: a reading
  * that replaced the one at its minute, what that one held.
  */
-export type Logged =
-  | { ok: true; id: string; kind: string; undo: Undo; was?: number | null }
-  | { ok: false; refused: LogRefusal };
-type Wrote =
-  | { ok: true; id: string; kind: string; was?: number | null }
-  | { ok: false; refused: LogRefusal };
+export type Logged = (Written & { undo: Undo }) | { ok: false; refused: LogRefusal };
+/** `count`: what a running count is now. */
+type Written = {
+  ok: true;
+  id: string;
+  kind: string;
+  was?: number | null;
+  count?: number;
+};
+type Wrote = Written | { ok: false; refused: LogRefusal };
 
 export type LogContext = {
   clock: DayClock;
@@ -80,6 +94,11 @@ export type LogContext = {
   /** His meals saved (`readRecipeChoices`), for an «item:» that is one. */
   recipes?: readonly RecipeChoice[];
   kinds?: KindRegistry;
+  /**
+   * The new entry's id, made by the screen for its tap: an add whose answer was lost is asked
+   * again with the same one, and is stored once (`onceById`).
+   */
+  id?: string;
 };
 
 const no = (refused: LogRefusal): Wrote => ({ ok: false, refused });
@@ -95,10 +114,58 @@ async function withUndo(fn: (into: Change[]) => Promise<Wrote>): Promise<Logged>
   return value.ok ? { ...value, undo: into } : value;
 }
 
+/**
+ * An add tried again after its answer was lost: its id is taken, so what is stored is the answer
+ * (no undo: the rows are not this ask's). Read only when the write failed. The first one deleted
+ * since: a new entry.
+ */
+async function onceById(
+  db: Db,
+  owner: Owner,
+  ctx: LogContext,
+  log: (ctx: LogContext) => Promise<Logged>,
+): Promise<Logged> {
+  const { id, ...rest } = ctx;
+  if (!id) return log(rest);
+  try {
+    return await log(ctx);
+  } catch (lost) {
+    const [there] = await db
+      .select({ kind: entries.kind, deletedAt: entries.deletedAt })
+      .from(entries)
+      .where(and(ownedBy(entries, owner), eq(entries.id, id)));
+    if (!there) throw lost;
+    if (there.deletedAt) return log(rest);
+    return { ok: true, id, kind: there.kind, undo: [] };
+  }
+}
+
+/** The day a tap is for (`drawnToday`). */
+export const tapDay = (
+  ask: Pick<LogAsk, "day" | "minute" | "drawnToday">,
+  today: IsoDate,
+): IsoDate =>
+  ask.drawnToday && ask.minute === null && ask.day < today ? today : ask.day;
+
 /** The number a kind's amount sets: its required number, else its first number. */
 export function mainField(kind: Kind): string | null {
   const nums = kind.fields.filter((f) => f.type === "number" || f.type === "integer");
   return (nums.find((f) => f.required) ?? nums[0])?.key ?? null;
+}
+
+/**
+ * The fields one tap repeats from the last one: what the thing is (a required value, an item of a
+ * catalog) and the number it logs. All else was said of that moment (a waist, a yes or no, a
+ * score, a night's quality; what a device wrote): left empty, never stored as said now (MOD-12).
+ * A span repeats its clock times (Q-508 (a)), so no number; a body's measure that is not required
+ * is taken again.
+ */
+export function repeated(kind: Kind): string[] {
+  const taps = kind.shape !== "interval" && classOf(kind) !== "measurement";
+  const main = taps ? mainField(kind) : null;
+  return kind.fields
+    .filter((f) => !f.internal && (f.required || f.type === "ref" || f.key === main))
+    .map((f) => f.key);
 }
 
 /** The spot's minute: its own, else now on today, else none (a day gone). */
@@ -117,7 +184,13 @@ export function logThing(
   ask: LogAsk,
   ctx: LogContext,
 ): Promise<Logged> {
-  return withUndo((into) => logOne(db, owner, ask, ctx, into));
+  const day = tapDay(ask, ctx.today);
+  // the count shown was another day's
+  const more = ask.more && day !== ask.day ? { ...ask.more, shown: 0 } : ask.more;
+  const now = { ...ask, day, ...(more ? { more } : {}) };
+  return onceById(db, owner, ctx, (c) =>
+    withUndo((into) => logOne(db, owner, now, c, into)),
+  );
 }
 
 async function logOne(
@@ -161,7 +234,7 @@ async function logOne(
 }
 
 /** What one tap on a food or a meal saved writes; null: neither (a route, or unknown). */
-export type FoodTap = {
+type FoodTap = {
   kind: "meal" | "intake";
   values: Record<string, string>;
   lines: CheckedLine[];
@@ -266,6 +339,7 @@ async function planTraining(
       exerciseIds: routine ? routine.exercises.map((e) => e.exerciseId) : [id],
     },
     into,
+    ctx.id,
   );
   return { ok: true, id: entry, kind: "session" };
 }
@@ -318,8 +392,9 @@ async function logRoute(
           status,
         },
         into,
+        ctx.id,
       )
-    : await logTrip(db, owner, route, ask.day, end, minutes, status, into);
+    : await logTrip(db, owner, route, ask.day, end, minutes, status, into, ctx.id);
   const kind = run ? "session" : "trip";
   return { ok: true, id: entry, kind };
 }
@@ -340,8 +415,19 @@ async function logKind(
   // a running count is what he reads now: never on a day to come (Q-440 (a)), never repeated
   if (running && ask.day > ctx.today) return no("future");
   const last = running ? null : await lastOf(db, owner, kind.key);
-  const values = { ...(last?.values ?? {}), ...(ask.given ?? {}) };
-  if (ask.amount !== undefined) {
+  const keep = repeated(kind);
+  const values = {
+    ...Object.fromEntries(
+      Object.entries(last?.values ?? {}).filter(([k]) => keep.includes(k)),
+    ),
+    ...(ask.given ?? {}),
+  };
+  if (ask.more) {
+    const { by, shown } = ask.more;
+    if (!running || !main || !(by > 0) || !(shown >= 0)) return no("invalid");
+    const stored = await countOn(db, owner, kind.key, main, ask.day);
+    values[main] = numText(Math.max(shown, stored) + by);
+  } else if (ask.amount !== undefined) {
     if (!main) return no("invalid");
     values[main] = numText(ask.amount);
   }
@@ -375,15 +461,21 @@ async function logKind(
  * Q-508 (a): a span again as his last one — its clock times, ending on the day shown, never
  * after now (else ending now, the same length); none before: from the spot, no end yet.
  */
-export function spanAgain(
+function spanAgain(
   last: { day: IsoDate; startAt: Date; endAt: Date } | null,
   day: IsoDate,
   spot: number | null,
   ctx: Pick<LogContext, "clock" | "now" | "today">,
 ): { start: number; end: number | null } | null {
   if (!last) return spot === null ? null : { start: spot, end: null };
-  const length = Math.round((last.endAt.getTime() - last.startAt.getTime()) / 60_000);
   const own = dayMinute(last.endAt, last.day, ctx.clock);
+  // by the clock, not by the hours slept: the two differ on the night the clock changes; in its
+  // repeated hour the clock may read backwards, then the hours
+  const byClock = own - dayMinute(last.startAt, last.day, ctx.clock);
+  const length =
+    byClock > 0
+      ? byClock
+      : Math.round((last.endAt.getTime() - last.startAt.getTime()) / 60_000);
   const end = day === ctx.today ? Math.min(own, dayMinute(ctx.now, day, ctx.clock)) : own;
   return { start: end - length, end };
 }
@@ -424,13 +516,20 @@ async function write(
   ) {
     // a reading is the count at its minute: a second one at the same minute (or on a day gone,
     // with no minute: the closing one) replaces what that reading held
+    // shortcut: such a second reading keeps no id of its own, so its answer lost and «+500»
+    // tapped again in that minute counts twice; a mark on the reading when it is seen to happen
+    const count = Number(values[main]);
     const same = await readingOf(db, owner, kind.key, day, checked.entry.startAt);
+    // the tap tried again within its minute: this reading is its own
+    if (same && same === ctx.id) return { ok: true, id: same, kind: kind.key };
     if (same) {
-      const was = await setEntryNum(db, owner, same, main, Number(values[main]), into);
+      const was = await setEntryNum(db, owner, same, main, count, into);
       return was === undefined
         ? no("invalid")
-        : { ok: true, id: same, kind: kind.key, was };
+        : { ok: true, id: same, kind: kind.key, was, count };
     }
+    const id = await createEntry(db, owner, checked.entry, ctx.now, into, ctx.id);
+    return { ok: true, id, kind: kind.key, count };
   }
   const id = await createEntry(
     db,
@@ -438,8 +537,40 @@ async function write(
     { ...checked.entry, ...(lines ? { lines } : {}), ...(of ?? {}) },
     ctx.now,
     into,
+    ctx.id,
   );
   return { ok: true, id, kind: kind.key };
+}
+
+/** The day's running count as its readings say it (BD-40), a device's too; 0: none. */
+async function countOn(
+  db: Db,
+  owner: Owner,
+  kind: string,
+  field: string,
+  day: IsoDate,
+): Promise<number> {
+  const rows = await db
+    .select({ at: entries.startAt, num: entryValues.num })
+    .from(entries)
+    .innerJoin(
+      entryValues,
+      and(eq(entryValues.entryId, entries.id), eq(entryValues.field, field)),
+    )
+    .where(
+      and(
+        ownedBy(entries, owner),
+        ownedBy(entryValues, owner),
+        eq(entries.kind, kind),
+        eq(entries.day, day),
+        eq(entries.status, "done"),
+        isNull(entries.deletedAt),
+      ),
+    );
+  const read = rows.flatMap((r) =>
+    r.num === null ? [] : [{ at: r.at?.getTime() ?? null, amount: Number(r.num) }],
+  );
+  return readingTotal(read, []) ?? 0;
 }
 
 /**
@@ -451,10 +582,13 @@ async function write(
 export function logEstimate(
   db: Db,
   owner: Owner,
-  ask: { name: string; day: IsoDate; minute: number | null },
+  ask: { name: string } & Pick<LogAsk, "day" | "minute" | "drawnToday">,
   ctx: LogContext,
 ): Promise<Logged> {
-  return withUndo((into) => estimateOne(db, owner, ask, ctx, into));
+  const now = { ...ask, day: tapDay(ask, ctx.today) };
+  return onceById(db, owner, ctx, (c) =>
+    withUndo((into) => estimateOne(db, owner, now, c, into)),
+  );
 }
 
 async function estimateOne(
@@ -482,8 +616,18 @@ async function estimateOne(
   );
 }
 
-/** The values of his last done entry of the kind, as typed text: what one tap repeats. */
-/** His last done of a kind: its values and, for a span, its times. */
+/**
+ * The newest entry first, one order for what a row shows (`readUses`, `lastNumbers`) and what its
+ * tap logs again (`lastOf`): the latest by its time, of two in one minute the last made; the id
+ * only settles rows made in one go; one with no time is never the newest (W-257).
+ */
+export const newestFirst = () => [
+  sql`${entries.startAt} desc nulls last`,
+  desc(entries.createdAt),
+  desc(entries.id),
+];
+
+/** The last done of a kind: its values as typed text (`repeated`: which a tap takes), a span's times. */
 async function lastOf(
   db: Db,
   owner: Owner,
@@ -506,9 +650,14 @@ async function lastOf(
         eq(entries.kind, kind),
         eq(entries.status, "done"),
         isNull(entries.deletedAt),
+        // a nap a device wrote is no night to repeat (BD-44)
+        or(
+          ne(entries.source, DEVICE),
+          sql`${entries.endAt} - ${entries.startAt} >= make_interval(secs => ${NAP_UNDER_MS / 1000})`,
+        ),
       ),
     )
-    .orderBy(desc(entries.startAt), desc(entries.createdAt))
+    .orderBy(...newestFirst())
     .limit(1);
   if (!last) return null;
   const rows = await db

@@ -4,7 +4,7 @@
  * the aggregate, the parts. Parsed as the write door parses a verb's input (PAT-24): a request
  * that does not hold is refused `invalid` and nothing is read.
  */
-import { z } from "zod";
+import * as z from "zod";
 import type { IsoDate } from "../engines/time";
 
 /** The whole a measure is read over (MOD-56): days, one day, the ISO week of a day, or a session. */
@@ -27,13 +27,13 @@ export const CUTS = ["day", "week", "month", "frame", "thing", "hour"] as const;
 export const PARTS = ["entry", "line", "exercise", "meal"] as const;
 
 /** `share`'s part: the entries of one thing, or of some hours (wrapping past midnight). */
-export type SharePart = { item?: string; minutes?: { from: number; to: number } };
+type SharePart = { item?: string; minutes?: { from: number; to: number } };
 
 /** The E2 engine's aggregates (DT-12, `engines/metrics/metric.ts`): of a field's values… */
 const VALUED = ["sum", "mean", "min", "max", "first", "last", "regularity"] as const;
 /** …or of the entries themselves, no field read: how many, how spread over the clock. */
 const FIELDLESS = ["count", "timeSpread"] as const;
-export type ReadAggregate =
+type ReadAggregate =
   | { type: (typeof VALUED)[number] | (typeof FIELDLESS)[number] }
   | { type: "share"; part: SharePart };
 

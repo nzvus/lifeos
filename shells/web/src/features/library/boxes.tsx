@@ -5,7 +5,7 @@
  * per-type `FoodBox` and `ExerciseBox` (undo: them, in git before §132).
  */
 import type { Doubt } from "@lifeos/core/food/plausible";
-import { mealNutrients } from "@/features/food/composer";
+import { boxNutrients } from "@/features/food/composer";
 import { packOwnValue } from "@lifeos/core/food/pack-label";
 import { OFF_EXTRAS, type OffExtra } from "@lifeos/core/food/off";
 import {
@@ -34,9 +34,11 @@ import { brandFace } from "@/features/box/brand-choice";
 import { planBox, type At } from "@/features/box/plan";
 import { useCodeBand, type BarcodeAnswer } from "./code-band";
 import { useCodePreview } from "./code-preview";
+import { doseFacts, usualFacts } from "./dose-facts";
 import { useFoodPreps } from "./food-preps";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food as foodWords } from "@/i18n/food";
+import { packSize } from "./pack-size";
 import { pickProduct, type FoodView, type LibraryRow, type Product } from "./library";
 import { useCallback, useEffect, useState } from "react";
 
@@ -184,34 +186,6 @@ const GROUPS = Object.entries(ICONS.foodGroups).map(([value, [label]]) => ({
   label,
 }));
 
-/**
- * «Di solito» (PAT-107, his §311): his usual quantity first, then each meal's when they differ;
- * any of them typed sets his own, which then wins in every meal (MOD-51).
- */
-function usualFacts(
-  usual: LibraryRow["usual"],
-  unit: string,
-  save: Save | undefined,
-): Fact[] {
-  if (!usual) return [];
-  const edit = (value: number) =>
-    save ? { edit: { value, save: (n: number) => save("dose", n) } } : {};
-  return [
-    {
-      key: "usual",
-      label: usual.set ? W.facts.mine : W.facts.usual,
-      shown: F.num(usual.value, unit),
-      ...edit(usual.value),
-    },
-    ...usual.roles.map((r) => ({
-      key: "usual:" + r.role,
-      label: W.facts.roles[r.role],
-      shown: F.num(r.value, unit),
-      ...edit(r.value),
-    })),
-  ];
-}
-
 /** «Nutrienti» (the measure picked, in depth) | «Usato in» (the meals with it), his §217. */
 /** The focus views' keys → the catalog's fields: «micro:vitD», «kind:fiber:pectin» (his §224). */
 const estimateField = (key: string): string | null => {
@@ -287,7 +261,7 @@ function halves(
 /** While the box reads (PAT-71, W-251): the numbers the list already holds, drawn at once; its
  *  micros, still read, wait in their own tile. */
 const early = (values: Readonly<Record<string, number>>): Shown => ({
-  data: { ...mealNutrients(values), kcal: { v: values["kcal"] ?? 0 } },
+  data: boxNutrients(values),
   partial: true,
 });
 
@@ -364,6 +338,8 @@ export function FoodPlanBox({
   onBin,
   onGroup,
   onStart,
+  onDoseName,
+  onRefused,
   onOpen,
   stamp,
 }: {
@@ -389,15 +365,13 @@ export function FoodPlanBox({
   ) => Promise<string | null>;
   /** How the food is bought, set on it (W-141 M2). */
   onStart?: (foodId: string, start: string) => Promise<string | null>;
+  /** What an assunzione's dose is called, typed on its tile (W-42): a refusal, or null. */
+  onDoseName?: (foodId: string, name: string) => Promise<string | null>;
+  /** Says a refusal no field shows (how it is bought, a prep off). */
+  onRefused?: (why: string) => void;
   /** A brand's packs in place (his §221). */
   onPack?: Pick<NonNullable<VerbServer["brand"]>, "addPack"> & {
-    /** `before`: the grams it had, for the toast's «Annulla». */
-    setPack: (
-      formatId: string,
-      size: number,
-      unit: "g" | "ml",
-      before: number,
-    ) => Promise<string | null>;
+    setPack: (formatId: string, size: number, unit: "g" | "ml") => Promise<string | null>;
   };
   /** A pack's price in € typed in place, «Salvato · Annulla» said (his Q-52 (a)). */
   onPackPrice?: (formatId: string, euros: number) => Promise<string | null>;
@@ -467,10 +441,12 @@ export function FoodPlanBox({
   const own = view?.food;
   const isHeld = (field: string) => own?.held?.includes(field) ?? false;
   const unit = r.unit === "ml" ? "ml" : "g";
+  const tell = (answer: Promise<string | null>) =>
+    void answer.then((why) => why && onRefused?.(why));
   // what it is when bought, set whole from its lock's chips (W-166; Q-456 (a))
   const buy =
     onStart && r.foodId
-      ? (marks: readonly string[]) => void onStart(r.foodId!, boughtText(marks))
+      ? (marks: readonly string[]) => tell(onStart(r.foodId!, boughtText(marks)))
       : undefined;
   const preps = useFoodPreps(
     r.name,
@@ -485,10 +461,8 @@ export function FoodPlanBox({
       ...(onEstimate && r.foodId
         ? {
             off: (key: string, off: boolean) =>
-              void onEstimate(
-                r.foodId!,
-                PREP_PREFIX + key + "." + OFF_OWN,
-                off ? 1 : null,
+              tell(
+                onEstimate(r.foodId!, PREP_PREFIX + key + "." + OFF_OWN, off ? 1 : null),
               ),
           }
         : {}),
@@ -592,7 +566,7 @@ export function FoodPlanBox({
                 size: {
                   value: k.size,
                   label: W.facts.packSize,
-                  save: (n: number) => onPack.setPack(k.id, n, unit, k.size!),
+                  save: (n: number) => onPack.setPack(k.id, n, unit),
                 },
               }
             : {}),
@@ -603,8 +577,8 @@ export function FoodPlanBox({
         ...(onPack && pid
           ? {
               onAdd: (name: string) => {
-                const n = Number(name.replace(",", ".").replace(/[^0-9.]/g, ""));
-                return n > 0
+                const n = packSize(name, unit);
+                return n !== null
                   ? onPack.addPack(pid!, n, unit)
                   : Promise.resolve(W.facts.packNeedsSize);
               },
@@ -727,6 +701,21 @@ export function FoodPlanBox({
             : { slot: "nutrients", ...measures(early(r.values)) },
           facts: bySlot([
             ...usualFacts(r.usual, unit, saver("food", r.foodId)),
+            ...(own?.intake && r.usual
+              ? doseFacts(own.intake, r.usual.value, r.values["edible"], {
+                  ...(onDoseName && r.foodId
+                    ? { name: (n: string) => onDoseName(r.foodId!, n) }
+                    : {}),
+                  ...(onEstimate && r.foodId
+                    ? {
+                        carried: (f: string, n: number) =>
+                          isHeld(f)
+                            ? Promise.resolve(foodWords.brands.held)
+                            : onEstimate(r.foodId!, f, n),
+                      }
+                    : {}),
+                })
+              : []),
             ...marked(
               facts(
                 r.values,

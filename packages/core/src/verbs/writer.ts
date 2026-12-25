@@ -27,7 +27,7 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { addChange, addWithChange, sideOf } from "../sync/list";
 
 /** A table that holds the owner's rows. */
-export type OwnedTable = PgTable & { userId: PgColumn };
+type OwnedTable = PgTable & { userId: PgColumn };
 type Row = Record<string, unknown>;
 /** The rows one write touched, before and after (an added row has no before, a dropped no after). */
 export type Change = { table: string; before: Row[]; after: Row[] };
@@ -418,7 +418,9 @@ export async function revert(
     into?.push(...wrote);
     return { ok: true };
   } catch (e) {
-    if (e instanceof Changed) return { ok: false, refused: "changed" };
+    // a row put back finds its place taken since: changed too
+    if (e instanceof Changed || pgError(e)?.code === "23505")
+      return { ok: false, refused: "changed" };
     throw e;
   }
 }
@@ -465,7 +467,7 @@ function netOf(owner: Owner, changes: Change[]): Map<OwnedTable, Map<string, Net
 }
 
 /** The owned tables, each after those its rows point to. */
-const PARENTS_FIRST: OwnedTable[] = [];
+export const PARENTS_FIRST: OwnedTable[] = [];
 {
   const put = (t: OwnedTable, path: OwnedTable[]) => {
     if (path.includes(t) || PARENTS_FIRST.includes(t)) return;

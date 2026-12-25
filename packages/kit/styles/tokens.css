@@ -71,15 +71,11 @@
   --space-unit: 4px;
   --space-row: 8px;
   --space-panel: 16px;
-  --gutter-phone: 16px;
   --touch: 44px;
   --touch-dense: 36px;
   --container-page: 672px;
-  --container-wide: 1152px;
-  --radius-badge: 4px;
   --radius-control: 6px;
   --radius-surface: 12px;
-  --rule-heavy: 3px;
   --rule-strong: 2px;
   --rule-medium: 1px;
   --font-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
@@ -97,7 +93,6 @@
 .item { font-family: var(--font-display); font-size: 18px; line-height: 28px; font-weight: 600; }
 .number-hero { font-family: var(--font-display); font-size: 30px; line-height: 36px; font-weight: 800; }
 .body { font-family: var(--font-body); font-size: 16px; line-height: 24px; font-weight: 400; }
-.body-strong { font-family: var(--font-body); font-size: 16px; line-height: 24px; font-weight: 600; }
 .meta { font-family: var(--font-body); font-size: 14px; line-height: 20px; font-weight: 400; }
 @font-face { font-family: "Barlow"; src: url("fonts/barlow-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Barlow"; src: url("fonts/barlow-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }

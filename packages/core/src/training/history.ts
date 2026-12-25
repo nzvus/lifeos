@@ -10,6 +10,7 @@
 import { and, eq, gte, inArray, isNull, lt, sql, type Column } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { Db } from "../db/db";
+import { kept, remembers } from "../db/kept";
 import { catalogValues, entries, entryValues, trainingSets } from "../db/schema";
 import { pairSides, type MuscleDays, type TimedSet } from "../engines/training";
 import { addDays, type IsoDate } from "../engines/time";
@@ -170,6 +171,45 @@ export async function readHistoryRows(
   const wanted = [...new Set(exerciseIds)];
   if (wanted.length === 0)
     return { uses: [], children: [], positions: [], sets: [], groups: [], parents: [] };
+  if (remembers(db))
+    return historyRowsIn(await everyRow(db, owner), new Set(wanted), from, before);
+  return historyRowsOf(await askHistory(db, owner, { wanted, from, before }));
+}
+
+type HistoryRow = Awaited<ReturnType<typeof askHistory>>[number];
+/** On a device that remembers (W-237 A1): the rows of every exercise and day, once for all. */
+const everyRow = (db: Db, owner: Owner): Promise<HistoryRow[]> =>
+  kept(db, owner, "historyRows", {}, () => askHistory(db, owner, null));
+
+/**
+ * The statement's rows for these exercises in the frame, out of those with no exercise and no day
+ * named: a use is one of them that is of these exercises and in the frame, and a row is kept when
+ * its session has such a use — the statement's own two conditions; the order is by day either way.
+ */
+function historyRowsIn(
+  rows: readonly HistoryRow[],
+  wanted: ReadonlySet<string>,
+  from: IsoDate,
+  before: IsoDate,
+): HistoryRows {
+  const used = (r: HistoryRow) =>
+    r.used &&
+    r.itemId !== null &&
+    wanted.has(r.itemId) &&
+    r.day >= from &&
+    r.day < before;
+  const sessions = new Set(rows.flatMap((r) => (used(r) ? [r.parentId] : [])));
+  return historyRowsOf(
+    rows.filter((r) => sessions.has(r.parentId)).map((r) => ({ ...r, used: used(r) })),
+  );
+}
+
+/** The statement; `of` null: every exercise, every day. */
+function askHistory(
+  db: Db,
+  owner: Owner,
+  of: { wanted: string[]; from: IsoDate; before: IsoDate } | null,
+) {
   const use = alias(entries, "use_e");
   /** A live, done use of these exercises in the frame. */
   const used = (e: typeof entries | typeof use) =>
@@ -178,15 +218,15 @@ export async function readHistoryRows(
       eq(e.kind, "session_exercise"),
       eq(e.status, "done"),
       isNull(e.deletedAt),
-      inArray(e.itemId, wanted),
-      gte(e.day, from),
-      lt(e.day, before),
+      of ? inArray(e.itemId, of.wanted) : undefined,
+      of ? gte(e.day, of.from) : undefined,
+      of ? lt(e.day, of.before) : undefined,
     );
   /** The row the select is on: inside a subquery a bare column is the inner table's. */
   const own = (column: string) => sql.raw(`"entries"."${column}"`);
   const ms = (c: Column) => sql`floor(extract(epoch from ${c}) * 1000)::bigint`;
   const t = trainingSets;
-  const rows = await db
+  return db
     .select({
       id: entries.id,
       parentId: entries.parentId,
@@ -226,6 +266,9 @@ export async function readHistoryRows(
       ),
     )
     .orderBy(entries.day, entries.createdAt, entries.id);
+}
+
+function historyRowsOf(rows: HistoryRow[]): HistoryRows {
   const at = (v: number | null) => (v === null ? null : new Date(v));
   const muscles = new Map(rows.map((r) => [r.itemId, r]));
   const routines = new Map(rows.map((r) => [r.parentId, r.routine]));
@@ -400,6 +443,8 @@ export async function readMuscleDays(
   catalog: readonly { id: string; kind: string | null; muscles: readonly string[] }[],
 ): Promise<(exerciseId: string | undefined) => MuscleDays | null> {
   const kinds = alias(catalogValues, "kind_v");
+  const since = addDays(day, -(HISTORY_DAYS + 4 * 7));
+  const every = remembers(db);
   // null for a cardio or an exercise with no muscle: its days still say when the log began
   const main = sql<
     string | null
@@ -407,9 +452,12 @@ export async function readMuscleDays(
   const rows = await db
     .select({
       muscle: main,
-      days: sql<
-        string[] | null
-      >`json_agg(distinct ${entries.day}) filter (where ${entries.day} between ${addDays(day, -(HISTORY_DAYS + 4 * 7))} and ${day})`,
+      // a device that remembers asks every day, the same for each day drawn (W-237 A1)
+      days: every
+        ? sql<string[] | null>`json_agg(distinct ${entries.day})`
+        : sql<
+            string[] | null
+          >`json_agg(distinct ${entries.day}) filter (where ${entries.day} between ${since} and ${day})`,
       first: sql<string>`min(${entries.day})::text`,
     })
     .from(entries)
@@ -448,7 +496,9 @@ export async function readMuscleDays(
     )
     .groupBy(sql`1`);
   const first = rows.map((r) => r.first).sort()[0] ?? null;
-  const by = new Map(rows.map((r) => [r.muscle, r.days ?? []]));
+  const by = new Map(
+    rows.map((r) => [r.muscle, (r.days ?? []).filter((d) => d >= since && d <= day)]),
+  );
   const mainOf = new Map(
     catalog.flatMap((e) =>
       e.kind !== "cardio" && e.muscles[0] ? [[e.id, e.muscles[0]] as const] : [],

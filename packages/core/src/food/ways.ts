@@ -6,13 +6,13 @@
  */
 import { lifeOf } from "../catalog/disused";
 import { brandMean, useWeight } from "./brands";
-import type { FoodChoice, RecipeChoice, RecipeWay } from "./choices";
+import { hasFood, type FoodChoice, type RecipeChoice, type RecipeWay } from "./choices";
 
 /**
  * The dishes, each with its ricette when it has a second one, the most used first, then by name: the
- * one on when its box opens and the one a tap on the dish logs, the same everywhere. A dish made one
- * way is as it was. `choices`: every live meal with something in it, dishes and ricette alike; `rows`:
- * the dish a ricetta is under.
+ * one on when its box opens and the one a tap on the dish logs, the same everywhere; one with no food
+ * left is last, whatever its uses (W-244). A dish made one way is as it was. `choices`: every live
+ * meal offered, dishes and ricette alike; `rows`: the dish a ricetta is under.
  */
 export function withWays(
   choices: readonly RecipeChoice[],
@@ -40,7 +40,12 @@ export function withWays(
         ...more,
       ]
         .map((w) => ({ ...w, weigh: weigh.get(w.recipeId) ?? 0 }))
-        .sort((a, b) => b.weigh - a.weigh || a.name.localeCompare(b.name, "it"));
+        .sort(
+          (a, b) =>
+            Number(hasFood(b)) - Number(hasFood(a)) ||
+            b.weigh - a.weigh ||
+            a.name.localeCompare(b.name, "it"),
+        );
       const { weigh: _weigh, ...usual } = ways[0]!;
       const life = lifeOf(ways.flatMap((w) => (w.life ? [w.life] : [])));
       return [
@@ -105,14 +110,16 @@ export function waysMean(
 /**
  * The dish as one portion of the mean way: every ricetta's lines, each at its share of the uses, so
  * whatever is a sum over lines (a macro's kinds, a micro, a limit) comes out as the ways' mean by the
- * one reader of a meal's lines. `eaten` gives a way's choices as its own lines are eaten (its
- * presets): the same food prepared two ways stays two lines. A stima is a line of its totals.
+ * one reader of a meal's lines. `eaten` gives a line's choice as it is eaten (its presets):
+ * the same food prepared two ways stays two lines, in one ricetta too (W-260). A stima is a line of its totals. A way
+ * with no food is unknown, never 0: it has no share (FD-06, W-244).
  */
 export function meanPortion(
-  ways: readonly RecipeWay[],
-  eaten: (way: RecipeWay) => ReadonlyMap<string, FoodChoice>,
+  all: readonly RecipeWay[],
+  eaten: (line: RecipeWay["parts"][number]) => FoodChoice | undefined,
 ): { parts: RecipeChoice["parts"]; by: ReadonlyMap<string, FoodChoice> } {
-  const all = ways.reduce((n, w) => n + useWeight(w.weigh), 0);
+  const ways = all.filter(hasFood);
+  const uses = ways.reduce((n, w) => n + useWeight(w.weigh), 0);
   const by = new Map<string, FoodChoice>();
   const grams = new Map<string, number>();
   const add = (key: string, food: FoodChoice, q: number) => {
@@ -120,14 +127,13 @@ export function meanPortion(
     grams.set(key, (grams.get(key) ?? 0) + q);
   };
   for (const w of ways) {
-    const share = useWeight(w.weigh) / all;
+    const share = useWeight(w.weigh) / uses;
     if (w.estimate) {
       add(w.key, estimateFood(w, w.estimate), 100 * share);
       continue;
     }
-    const foods = eaten(w);
     for (const p of w.parts) {
-      const food = foods.get(p.key);
+      const food = eaten(p);
       if (food)
         add(p.key + "|" + (p.stati ?? []).join("+"), food, Number(p.quantity) * share);
     }

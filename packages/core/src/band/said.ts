@@ -11,7 +11,7 @@
  * never wrote costs them an empty «{}» (or a null) and no more. Pure, Node-free: read on the
  * phone too.
  */
-import { z } from "zod";
+import * as z from "zod";
 
 /** The value that holds it (declared `internal` in the registry, on no sheet and no box). */
 export const SEAL = "bandRead";
@@ -53,8 +53,16 @@ export const nightSchema = z.strictObject({
 export const vitalsSchema = z.strictObject({ to: instant });
 export type More = Hours | z.infer<typeof nightSchema> | z.infer<typeof vitalsSchema>;
 
-/** `by`: which band said it, as a print: of two bands, each row is its own band's. */
-const sealed = { print: z.string(), whole: z.boolean(), by: z.string().optional() };
+/**
+ * `by`: which band said it, as a print: of two bands, each row is its own band's. `joined`: when
+ * the plan binned this piece of a night (ms), so its bin is told from the user's (`binnedByPlan`).
+ */
+const sealed = {
+  print: z.string(),
+  whole: z.boolean(),
+  by: z.string().optional(),
+  joined: z.number().optional(),
+};
 const text = z.union([
   hoursSchema.extend(sealed),
   nightSchema.extend(sealed),
@@ -72,6 +80,12 @@ export function saidIn(value: unknown): Said | null {
     return null;
   }
 }
+/** The value of a piece the plan bins at `at`: what the band said, and that instant. */
+export const sealJoined = (value: string, at: Date): string =>
+  JSON.stringify({ ...saidIn(value), joined: at.getTime() });
+/** Whether the bin a row is in is the plan's: taken out and binned by the user, it is theirs. */
+export const binnedByPlan = (value: unknown, deletedAt: Date | null): boolean =>
+  deletedAt !== null && saidIn(value)?.joined === deletedAt.getTime();
 export const hoursIn = (value: unknown): Hours | null => {
   const s = saidIn(value);
   return s && "hours" in s ? s : null;

@@ -59,10 +59,12 @@ const bareBest = (sets: readonly AnySet[]) =>
   Math.max(0, ...sets.filter((s) => !s.warmup).map((s) => bareOf(s) ?? 0));
 /** The volume in the sessions' columns: loaded work only (kg × reps); seconds and bodyweight
  * reps are not tonnes (decided by Claude, 25 Nov; undo: use `work`). */
-const volume = (s: AnySet) =>
+const volume = (s: Pick<AnySet, "reps" | "loadKg">) =>
   s.reps !== null && s.loadKg !== null && Number(s.loadKg) > 0
     ? s.reps * Number(s.loadKg)
     : 0;
+const volumeOf = (sets: readonly AnySet[]) =>
+  sets.filter((x) => !x.warmup).reduce((n, x) => n + volume(x), 0);
 /** The wait from a set's end to the next one's start, seconds; null when either is not known. */
 const restBetween = (ended: number | null | undefined, started: number | null) =>
   ended != null && started != null && started > ended ? (started - ended) / 1000 : null;
@@ -76,6 +78,10 @@ const best = (sets: readonly AnySet[]) =>
       .filter((s) => !s.warmup && s.reps !== null && s.loadKg !== null)
       .map((s) => e1rm(s.reps!, Number(s.loadKg)) ?? 0),
   );
+
+/** In the 12 weeks before the session's day (a point outside them is not drawn). */
+const inWeeks = (d: string, day: string) =>
+  Date.parse(d) >= Date.parse(day) - WEEKS_DAYS * 864e5;
 
 /**
  * `proposed`: what the gym proposed for each exercise today (its working sets, `adviseExercise`),
@@ -91,8 +97,7 @@ export function sessionCube(
   proposed: readonly (readonly ProposedSet[])[] = [],
   last: readonly (readonly HistorySet[])[] = [],
 ): CubeData {
-  // the 12 weeks before the session's day (a point outside them is not drawn)
-  const since = (d: string) => Date.parse(d) >= Date.parse(day) - WEEKS_DAYS * 864e5;
+  const since = (d: string) => inWeeks(d, day);
   const parts = s.children.map((c, k) => {
     const id = c.item?.id ?? "";
     const past = history.byExercise.get(id) ?? [];
@@ -226,32 +231,30 @@ export function sessionCube(
       };
     })
     .sort((a, b) => a.sets - b.sets);
-  // the same exercises' work per earlier day in the 12 weeks, then today's (decided by Claude,
-  // 25 Nov: a routine's sessions are the days its exercises were done; undo: read by routine)
-  // each day's work by part, so the columns stack by muscle and a pick keeps its share (§289)
-  const perDay = new Map<string, Record<string, number>>();
+  // its routine's earlier sessions in the 12 weeks, then today's (VIS-115, Q-182 (a), as
+  // `sessionTrend`): never another routine's that shares an exercise. A session of no routine has
+  // no earlier one to stand against, so today's stands alone (TR-22 «with no comparable: nothing»).
+  // Each its work by part, so the columns stack by muscle and a pick keeps its share (§289).
+  const routine = s.item?.id;
+  const before = new Map<string, { day: string; row: Record<string, number> }>();
   s.children.forEach((c, k) => {
     const key = parts[k]!.key;
-    for (const h of history.byExercise.get(c.item?.id ?? "") ?? [])
-      if (since(h.day) && h.day < day) {
-        const row = perDay.get(h.day) ?? {};
-        row[key] =
-          (row[key] ?? 0) +
-          h.sets.filter((x) => !x.warmup).reduce((a, x) => a + volume(x), 0);
-        perDay.set(h.day, row);
-      }
+    for (const h of history.byExercise.get(c.item?.id ?? "") ?? []) {
+      if (!routine || history.past.get(h.sessionId)?.routine !== routine) continue;
+      if (!since(h.day) || h.day >= day) continue;
+      const row = before.get(h.sessionId)?.row ?? {};
+      row[key] = (row[key] ?? 0) + volumeOf(h.sets);
+      before.set(h.sessionId, { day: h.day, row });
+    }
   });
   const sum = (r: Record<string, number>) => Object.values(r).reduce((a, w) => a + w, 0);
   const now = Object.fromEntries(
-    s.children.map((c, k) => [
-      parts[k]!.key,
-      c.sets.filter((x) => !x.warmup && x.done).reduce((b, x) => b + volume(x), 0),
-    ]),
+    s.children.map((c, k) => [parts[k]!.key, volumeOf(c.sets.filter((x) => x.done))]),
   );
   const sessions = [
-    ...[...perDay.entries()]
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([, r]) => ({ work: sum(r), parts: r })),
+    ...[...before.values()]
+      .sort((a, b) => a.day.localeCompare(b.day))
+      .map(({ row }) => ({ work: sum(row), parts: row })),
     { work: sum(now), today: true, parts: now },
   ];
   return {
@@ -277,20 +280,35 @@ export function sessionCube(
 
 /**
  * A session's cube cut to one exercise (his 27 Nov: the gym's charts in the exercise's box):
- * its part only, each session's column its share, its main muscle's week. Null when the
- * session does not hold it. Pure.
+ * its part only, its main muscle's week, and its own earlier sessions from its log — in any
+ * routine, since what is followed here is the exercise. Null when the session does not hold it. Pure.
  */
-export function cubeOfExercise(d: CubeData, exerciseId: string): CubeData | null {
+export function cubeOfExercise(
+  d: CubeData,
+  exerciseId: string,
+  /** Its sessions as the log reads them, newest first, warm-ups left out. */
+  log: readonly {
+    day: string;
+    sets: readonly { reps: number | null; loadKg: string | null }[];
+  }[],
+  /** The session's day. */
+  day: string,
+): CubeData | null {
   const part = d.parts.find((p) => p.key.startsWith(exerciseId + ":"));
   if (!part) return null;
-  const sessions = d.sessions.flatMap((s) => {
-    const w = s.parts?.[part.key] ?? 0;
-    return w > 0 || s.today ? [{ ...s, work: w, parts: { [part.key]: w } }] : [];
-  });
+  const column = (work: number) => ({ work, parts: { [part.key]: work } });
+  const earlier = log
+    .filter((s) => s.day < day && inWeeks(s.day, day))
+    .map((s) => column(s.sets.reduce((n, x) => n + volume(x), 0)))
+    .filter((s) => s.work > 0)
+    .reverse();
+  const today = d.sessions
+    .filter((s) => s.today)
+    .map((s) => ({ ...column(s.parts?.[part.key] ?? 0), today: true }));
   return {
     ...d,
     parts: [part],
     groups: d.groups.filter((g) => g.name === part.groups[0]),
-    sessions,
+    sessions: [...earlier, ...today],
   };
 }

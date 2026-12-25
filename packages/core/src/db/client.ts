@@ -10,15 +10,18 @@
  *     the app with no database server (`PGLITE_DIR`). It is nobody's but
  *     this machine's, so it applies the committed migrations itself.
  */
+import { createHash } from "node:crypto";
 import { join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle as drizzlePg } from "drizzle-orm/node-postgres";
 import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
-import { Pool, types as pgTypes } from "pg";
+import { types as pgTypes } from "pg";
 import {
   conditionalReads,
   opaque,
+  seen,
   type ConditionalOptions,
   type Raw,
   type Send,
@@ -26,8 +29,10 @@ import {
   type Wire,
 } from "./conditional";
 import type { Db } from "./db";
+import { keepWith } from "./kept";
 import { onePerProcess } from "./one";
 import * as schema from "./schema";
+import { poolFor } from "./wake";
 
 type PgConfig = {
   text: string;
@@ -76,6 +81,14 @@ const handles = onePerProcess("handles", () => new WeakMap<object, HandleReads>(
 const clients = new WeakMap<object, HandleReads>();
 /** Null for a handle that reads plain (a script, `DB_READS=plain`). */
 export const readsOf = (db: Db): HandleReads | null => handles.get(db) ?? null;
+// every database of the server is made here: what `kept` needs of Node is given with it (the
+// device's worker makes its own and keeps nothing, kept.ts)
+keepWith({
+  md5: (text) => createHash("md5").update(text, "utf8").digest("hex"),
+  same: isDeepStrictEqual,
+  readsOf,
+  seen,
+});
 
 /**
  * The same database for one request: its reads see the database as of the first one, until it
@@ -97,7 +110,7 @@ function over<T extends object>(target: T, members: Record<string, unknown>): T 
 }
 
 /**
- * max 10: Neon's pooled endpoint multiplexes the small pools of each function (v1).
+ * The pool is the one opened as the server started, when there is one (wake.ts).
  * `conditional` (the running app; a script reads plain): the database sends only what this
  * server does not hold (conditional.ts, W-183); `store`: its kept answers outlive it (Q-496).
  */
@@ -105,7 +118,7 @@ export function createDb(
   connectionString: string,
   opts: { conditional?: boolean; store?: Store | undefined } = {},
 ): Db {
-  const pool = new Pool({ connectionString, max: 10 });
+  const pool = poolFor(connectionString);
   if (!opts.conditional) return drizzlePg(pool, { schema }) as unknown as Db;
   const raw = pool.query.bind(pool) as unknown as (
     c: PgConfig,

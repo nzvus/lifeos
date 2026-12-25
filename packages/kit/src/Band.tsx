@@ -11,6 +11,7 @@
 import type { CSSProperties } from "react";
 import { F, MET, PART } from "./format";
 import type { HeatStrip } from "./nutrient-rows";
+import { scoreColor } from "./heat";
 
 export type BandRuler = Pick<HeatStrip, "rule" | "ticks" | "tip" | "at" | "to">;
 
@@ -38,15 +39,12 @@ export function Band({ strip }: { strip: BandRuler }) {
   );
 }
 
-const heat = (v: number) =>
-  v >= MET ? "var(--heat-good)" : v >= PART ? "var(--heat-fair)" : "var(--heat-bad)";
-
 /** The ruler of a score out of 100: «in parte» from 40, «raggiunto» from 70. */
 export function scoreBand(v: number): BandRuler {
   return {
     at: v + "%",
     to: null,
-    tip: heat(v),
+    tip: scoreColor(v),
     rule: [
       { left: PART + "%", w: MET - PART + "%", level: "fair" },
       { left: MET + "%", w: 100 - MET + "%", level: "good" },

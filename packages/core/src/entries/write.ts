@@ -11,7 +11,7 @@
  * value (`values.ts`) — re-exported here; the entry itself, whole, is here.
  */
 import { and, eq, inArray, isNull, ne, type SQL } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import { DEVICE } from "../band/said";
 import type { Db } from "../db/db";
 import { entries, entryLines, entryLineValues, entryValues } from "../db/schema";
@@ -26,7 +26,7 @@ import { checkedEntry, time } from "./inputs";
 import { writeLines } from "./lines";
 import { stateAt, TIMING_DEFAULTS } from "./timing";
 
-export { lockedKind, setEntryChoice, setEntryNum, setEntryServings } from "./values";
+export { setEntryChoice, setEntryNum, setEntryServings } from "./values";
 export { setEntryStatus, swapPlannedStart, type Status } from "./status";
 export { moveEntry, setEntryEnd, setEntryTime } from "./times";
 export { restoreEntry, trashEntry, trashPlanned } from "./trash";
@@ -35,7 +35,6 @@ export {
   removeEntryLine,
   setEntryLineBrand,
   setEntryLineQuantity,
-  type LineBrand,
 } from "./lines";
 
 /**
@@ -99,13 +98,15 @@ export async function createEntry(
   now: Date = new Date(),
   /** The rows it wrote are added here (`call`'s `into`). */
   into?: Change[],
+  /** Its id, when the caller has one (ADR-0070). */
+  id?: string,
 ): Promise<string> {
   // An entry a ritmo writes (blockId) keeps its planned: only what he typed takes its state from
   // the time.
   const status = e.blockId
     ? e.status
     : statusAt(e.status, e.startAt, now, (await readTiming(db, owner)).slackMin);
-  return call(db, owner, createEntryVerb, { ...e, status }, into);
+  return call(db, owner, createEntryVerb, { ...e, status }, into, id);
 }
 
 /**

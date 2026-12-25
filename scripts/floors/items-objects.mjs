@@ -137,13 +137,24 @@ const objects = [
   ),
   act(
     "exercise-actions.ts",
-    "saveExercise",
-    "a new esercizio (/corpo/esercizio/nuovo)",
-    (c, i) =>
-      from("/corpo/esercizio/nuovo", [
-        NEW,
-        formData({ name: "Misura " + i, equipment: "barbell", sides: "both" }),
-      ]),
+    "newExercise",
+    "an esercizio of only its name (/corpo/elenco)",
+    (c, i) => from("/corpo/elenco", ["Misura " + i]),
+    { ok: made },
+  ),
+  act(
+    "route-actions.ts",
+    "newRoute",
+    "a percorso of only its name (/corpo/elenco?vista=percorsi)",
+    (c, i) => from("/corpo/elenco?vista=percorsi", ["Misura " + i]),
+    { ok: made },
+  ),
+  act(
+    "food-actions.ts",
+    "newIntake",
+    "an assunzione of its name and dose (/cibo/elenco?vista=assunzioni)",
+    (c, i) => from("/cibo/elenco?vista=assunzioni", [`Misura ${i} 5 g`]),
+    { ok: made },
   ),
   act(
     "routine-actions.ts",
@@ -464,7 +475,7 @@ const meals = [
       const l = await c.one(LINE);
       return from(MEALS, [l.id, l.food, 111 + i]);
     },
-    { ok: yes },
+    { ok: said },
   ),
   act(
     "kin-actions.ts",
@@ -477,7 +488,7 @@ const meals = [
       );
       return from(MEALS, [l.id, l.food, l.product]);
     },
-    { ok: yes },
+    { ok: said },
   ),
   act(
     "kin-actions.ts",

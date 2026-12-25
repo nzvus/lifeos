@@ -24,6 +24,7 @@ import { useHoldAway } from "./hold-away";
 import type { HeatLevel } from "./nutrient-rows";
 import { Trend, type TrendData } from "./Trend";
 import { Verdict } from "./Verdict";
+import { cssShare } from "./numbers";
 
 export type CubeSet = {
   /** Load × reps (or seconds, or metres). */
@@ -76,7 +77,7 @@ export type CubeGroup = {
 };
 
 /** The activity's sessions of the same kind over time (a routine's), today last. */
-export type CubeSession = {
+type CubeSession = {
   work: number;
   today?: boolean;
   /** Each part's work in it, by the part's key: the column is stacked by their muscle. */
@@ -115,10 +116,9 @@ const TOP = 1.25;
 const work = (s: readonly CubeSet[]) =>
   s.filter((x) => !x.warmup && !x.planned).reduce((a, x) => a + x.work, 0);
 const count = (s: readonly CubeSet[][]) => s.reduce((a, x) => a + x.length, 0);
-const pctOf = (v: number) => Math.round(v * 1000) / 10 + "%";
 const hue = (h?: string) => (h ? " mu-" + h : "");
 const yOf = (v: number | null | undefined) =>
-  pctOf(Math.min(Math.max(v ?? 0, 0), TOP) / TOP);
+  cssShare(Math.min(Math.max(v ?? 0, 0), TOP) / TOP);
 /** Work in thousands, one decimal («4,8»): the unit is the caption's (VIS-11). */
 const k = (w: number) => F.n(w / 1000, 1);
 
@@ -499,7 +499,10 @@ function Over({ p }: { p: CubePart }) {
       {o.length > 0 && (
         <span
           className={"dot" + (p.best?.record ? " record" : "")}
-          style={{ left: pctOf(x(o.length - 1) / 100), top: pctOf(yv(o.at(-1)!) / 100) }}
+          style={{
+            left: cssShare(x(o.length - 1) / 100),
+            top: cssShare(yv(o.at(-1)!) / 100),
+          }}
         />
       )}
     </span>
@@ -706,12 +709,12 @@ function Time({
           <span
             key={i}
             className={"col" + (x.today ? " today" : "")}
-            style={{ "--i": i, "--h": pctOf(val(x) / max) } as CSSProperties}
+            style={{ "--i": i, "--h": cssShare(val(x) / max) } as CSSProperties}
           >
             {focus || !x.parts ? (
               <i
                 className={"seg" + hue(focus ? fHue : undefined)}
-                style={{ height: pctOf(val(x) / max) }}
+                style={{ height: cssShare(val(x) / max) }}
               />
             ) : (
               fams.map((f) => {
@@ -720,7 +723,7 @@ function Time({
                   <i
                     key={f}
                     className={"seg" + hue(f)}
-                    style={{ height: pctOf(w / max) }}
+                    style={{ height: cssShare(w / max) }}
                   />
                 ) : null;
               })
@@ -754,9 +757,9 @@ function Time({
                 aria-hidden="true"
                 style={
                   {
-                    "--lo": pctOf(g.band[0] / top),
-                    "--hi": pctOf(g.band[1] / top),
-                    "--v": pctOf(Math.min(g.sets, top) / top),
+                    "--lo": cssShare(g.band[0] / top),
+                    "--hi": cssShare(g.band[1] / top),
+                    "--v": cssShare(Math.min(g.sets, top) / top),
                   } as CSSProperties
                 }
               />

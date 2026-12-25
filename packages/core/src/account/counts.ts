@@ -3,10 +3,10 @@
  * Settings): the live foods in the catalog, the person's own kinds
  * (trackers), the entries in the trash (30 days). Three `count(*)`, no rows.
  */
-import { and, eq, gte, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { catalogItems, entries, kinds } from "../db/schema";
-import { TRASH_DAYS } from "../entries/read";
+import { inTrash } from "../entries/read";
 import { ownedBy, type Owner } from "../identity/owner";
 
 export async function readSettingsCounts(
@@ -15,7 +15,6 @@ export async function readSettingsCounts(
   now: Date,
 ): Promise<{ foods: number; kinds: number; trash: number }> {
   const n = sql<number>`count(*)::int`;
-  const since = new Date(now.getTime() - TRASH_DAYS * 86_400_000);
   const [[foods], [own], [trash]] = await Promise.all([
     db
       .select({ n })
@@ -32,17 +31,7 @@ export async function readSettingsCounts(
       .select({ n })
       .from(kinds)
       .where(and(ownedBy(kinds, owner), isNull(kinds.archivedAt))),
-    db
-      .select({ n })
-      .from(entries)
-      .where(
-        and(
-          ownedBy(entries, owner),
-          isNull(entries.parentId),
-          isNotNull(entries.deletedAt),
-          gte(entries.deletedAt, since),
-        ),
-      ),
+    db.select({ n }).from(entries).where(inTrash(owner, now)),
   ]);
   return { foods: foods?.n ?? 0, kinds: own?.n ?? 0, trash: trash?.n ?? 0 };
 }

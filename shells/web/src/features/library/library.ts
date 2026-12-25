@@ -6,9 +6,11 @@
  */
 import type { PrepsOf } from "@/features/box/preps-row";
 import { disusedChips } from "@lifeos/core/catalog/disused";
+import type { Compound } from "@lifeos/core/food/compounds";
 import type { Doubt } from "@lifeos/core/food/plausible";
 import { F, type BoxDetails, type BoxEntry, type NutrientsData } from "@lifeos/kit";
 import {
+  eatenLine,
   fold,
   usualQty,
   weighed,
@@ -82,6 +84,8 @@ export type FoodView = {
     stati?: PrepsOf;
     /** The fields its brands hold: read from them, not edited on the food (ADR-0068, W-188). */
     held?: string[];
+    /** An assunzione's own (FD-64): what a dose is called, its compounds per 100 (FD-65). */
+    intake?: { doseName: string | null; per100: Partial<Record<Compound, number>> };
   };
   /** Each brand's own box, by its key (§130). */
   products: Record<
@@ -215,6 +219,12 @@ export type MealInBox = {
   heldIn?: string[];
 };
 
+/** Whether «Registra» has something to log: a food or a stima's totals, in its usual ricetta (W-244). */
+export const canLog = (m: NonNullable<LibraryRow["meal"]>): boolean => {
+  const usual = m.ways?.[0]?.meal ?? m;
+  return usual.estimate || usual.parts.length > 0;
+};
+
 /** A food of a meal in its «Ingredienti» band: the choice's key, its words and its amount. */
 export type MealFood = {
   key: string;
@@ -232,6 +242,8 @@ export type MealFood = {
   score?: BoxEntry["score"];
   /** Its preset preps, the pick's keys (Q-410 (a)); none: the line as weighed. */
   stati?: string[];
+  /** The marca it stores, no longer offered: which line it is (`lineAt`, W-260). */
+  gone?: string;
 };
 
 /** One food of a meal, as its row says it. */
@@ -353,8 +365,9 @@ export function recipeRows(
         uses: r.uses,
         values: nums(r.estimate),
       };
+    // a line with a preset counts as eaten after it, as the box reads it (Q-410 (a))
     const parts = r.parts.flatMap((p) => {
-      const f = by.get(p.key);
+      const f = eatenLine(p, by);
       return f ? [{ quantity: p.quantity, values: weighed(f), name: f.name }] : [];
     });
     return {

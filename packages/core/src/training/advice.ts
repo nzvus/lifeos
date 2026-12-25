@@ -99,7 +99,8 @@ export function adviseExercise(p: {
   /** The session it is for: its day and the exercise's place in it (TR-20); without it, the
    * last session whatever its place. */
   now?: Pick<HistorySession, "place" | "day"> | undefined;
-  timing: Timing;
+  /** His seconds per rep: read only when the exercise has too few of its own. */
+  timing: Pick<Timing, "secPerRep">;
   settings?: ExerciseSettings | undefined;
 }): ExerciseAdvice {
   const h = p.history;

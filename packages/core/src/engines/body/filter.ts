@@ -26,6 +26,7 @@
 import type { IsoDate } from "../time/date";
 import { daysBetween } from "../time/date";
 import { bodyDensity } from "./density";
+import { meanOrNull } from "../stats";
 
 export type BodyDay = {
   day: IsoDate;
@@ -42,17 +43,17 @@ export type BodyDay = {
 
 export type WeighIn = { day: IsoDate; kg: number; reliability: number };
 
-export type BodyPrior = {
+type BodyPrior = {
   /** Measured, or estimated (density.ts `estimatedBodyFatPct`). */
   bodyFatPct: number;
   /** A leaner fat share for a gain, when E6 knows the gain is trained. */
   gainFatShare?: number | undefined;
 };
 
-export type Estimate = { value: number; sigma: number };
-export type IntakeKind = "complete" | "likely" | "partial" | "half" | "none";
+type Estimate = { value: number; sigma: number };
+type IntakeKind = "complete" | "likely" | "partial" | "half" | "none";
 
-export type BodyStateDay = {
+type BodyStateDay = {
   day: IsoDate;
   /** The trend weight that morning, after its weigh-ins. */
   weight: Estimate;
@@ -61,7 +62,7 @@ export type BodyStateDay = {
   intake: Estimate & { kind: IntakeKind };
 };
 
-export type BodyState = {
+type BodyState = {
   /** One per day from the first weigh-in on; empty without weigh-ins. */
   days: BodyStateDay[];
   c: Estimate;
@@ -101,11 +102,10 @@ export function intakeOf(
 ): Map<IsoDate, { weighed: number; estimated: number; sd: number; kind: IntakeKind }> {
   const kinds = new Map(days.map((d) => [d.day, kindOf(d)]));
   const trusted = days.filter((d) => ["complete", "likely"].includes(kinds.get(d.day)!));
-  const mean = (xs: number[]) => xs.reduce((a, x) => a + x, 0) / xs.length;
   const nearby = (d: BodyDay): number | null => {
     const near = trusted.filter((x) => Math.abs(daysBetween(x.day, d.day)) <= FILL_DAYS);
     const pool = near.length ? near : trusted;
-    return pool.length ? mean(pool.map((x) => x.eatenKcal!)) : null;
+    return meanOrNull(pool.map((x) => x.eatenKcal!));
   };
   const out = new Map<
     IsoDate,

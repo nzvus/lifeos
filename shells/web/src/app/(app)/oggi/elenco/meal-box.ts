@@ -4,21 +4,26 @@
  * and what it costs. Pure: the page reads, this composes. Used by the meal's page and by its
  * row in the Library, so both say the same.
  */
-import { type BoxDetails, type BoxEntry, type NutrientsData } from "@lifeos/kit";
+import {
+  energyStrip,
+  type BoxDetails,
+  type BoxEntry,
+  type NutrientsData,
+} from "@lifeos/kit";
 import { common } from "@/i18n/common";
 import type { WeightBook } from "@lifeos/core/account/weights";
 import type { readMicroTargets } from "@lifeos/core/day";
 import type { readTargetsFor } from "@lifeos/core/energy";
-import { weighed, type FoodChoice, type RecipeChoice } from "@lifeos/core/food/choices";
-import { costWords, entryCost } from "@lifeos/core/food/cost";
 import {
-  mealFoods,
-  mealKinds,
-  mealNutrients,
-  mealTotals,
-} from "@/features/food/composer";
+  eatenLine,
+  presetChoices,
+  weighed,
+  type FoodChoice,
+  type RecipeChoice,
+} from "@lifeos/core/food/choices";
+import { costWords, entryCost } from "@lifeos/core/food/cost";
+import { boxNutrients, mealFoods, mealKinds, mealTotals } from "@/features/food/composer";
 import { lineEstimates } from "@lifeos/core/food/kinds";
-import { presetChoices } from "@lifeos/core/food/choices";
 import { meanPortion, waysMean } from "@lifeos/core/food/ways";
 import { linesScore, linesUnscored } from "@/features/food/lines-score";
 import { MOMENT_USES, type Moment } from "@lifeos/core/food/moment";
@@ -62,7 +67,7 @@ export function dishBox(
 ): MealDrawn & { ways?: MealDrawn[] } {
   if (!dish.ways) return mealBox(dish, choices, refs);
   const drawn = dish.ways.map((w) => ({ weigh: w.weigh, ...mealBox(w, choices, refs) }));
-  const { parts, by } = meanPortion(dish.ways, (w) => presetChoices(w.parts, choices));
+  const { parts, by } = meanPortion(dish.ways, (l) => eatenLine(l, choices));
   const { foods: _foods, ...data } = linesData(parts, by, refs);
   const score = scoresMean(
     drawn.flatMap((d) => (d.score ? [{ weigh: d.weigh, score: d.score }] : [])),
@@ -81,9 +86,7 @@ export function dishBox(
 type Score = NonNullable<BoxEntry["score"]>;
 
 /** Several voti as one: the value and each criterion, the marche's own mean; none known, none. */
-export function scoresMean(
-  of: readonly { weigh: number; score: Score }[],
-): Score | undefined {
+function scoresMean(of: readonly { weigh: number; score: Score }[]): Score | undefined {
   const known = of.filter((x) => x.score.value !== null);
   const [first] = known;
   if (!first) return undefined;
@@ -104,24 +107,58 @@ export function scoresMean(
   };
 }
 
-export function mealBox(
-  recipe: RecipeChoice,
-  /** His choices; a line with a preset is read as eaten after its preps (Q-410 (a)). */
-  choices: ReadonlyMap<string, FoodChoice>,
-  refs: MealRefs,
-): MealDrawn {
-  const by = presetChoices(recipe.parts, choices);
-  const used = recipe.parts.flatMap((l) => {
+type Parts = RecipeChoice["parts"];
+type Eaten = ReturnType<typeof presetChoices>;
+/** Its lines whose food is there, each with it. */
+const usedOf = ({ parts: lines, by }: Eaten) =>
+  lines.flatMap((l) => {
     const f = by.get(l.key);
     return f ? [{ line: l, food: f }] : [];
   });
-  const data = recipe.estimate
-    ? mealNutrients(
-        Object.fromEntries(
-          Object.entries(recipe.estimate).map(([f, v]) => [f, Number(v)]),
-        ),
-      )
-    : linesData(recipe.parts, by, refs);
+/** A pasto typed as an estimate: its numbers alone. */
+const estimateData = (estimate: NonNullable<RecipeChoice["estimate"]>) =>
+  boxNutrients(
+    Object.fromEntries(Object.entries(estimate).map(([f, v]) => [f, Number(v)])),
+  );
+
+/** The strip a shut row draws of some lines: their macros by kind, no target in it. */
+export const linesStrip = (lines: Parts, by: ReadonlyMap<string, FoodChoice>) =>
+  energyStrip(boxNutrients(mealTotals(lines, by), mealKinds(lines, by)));
+
+/** `dishBox`'s strip alone: the same whatever the day (W-237 A1). */
+export function dishStrip(dish: RecipeChoice, choices: ReadonlyMap<string, FoodChoice>) {
+  if (dish.ways) {
+    const { parts, by } = meanPortion(dish.ways, (l) => eatenLine(l, choices));
+    return linesStrip(parts, by);
+  }
+  if (dish.estimate) return energyStrip(estimateData(dish.estimate));
+  const { parts, by } = presetChoices(dish.parts, choices);
+  return linesStrip(parts, by);
+}
+
+/** `dishBox`'s voto alone: all that a shut row reads of the day's targets (W-237 A1). */
+export function dishScore(
+  dish: RecipeChoice,
+  choices: ReadonlyMap<string, FoodChoice>,
+  refs: MealRefs,
+): BoxEntry["score"] | undefined {
+  const of = (w: RecipeChoice) =>
+    mealJudged(w, usedOf(presetChoices(w.parts, choices)), refs).score;
+  if (!dish.ways) return of(dish);
+  return scoresMean(
+    dish.ways.flatMap((w) => {
+      const score = of(w);
+      return score ? [{ weigh: w.weigh, score }] : [];
+    }),
+  );
+}
+
+/** A meal's voto, its moment beside it; or, not known, what its shut row draws (Q-636 (a)). */
+function mealJudged(
+  recipe: RecipeChoice,
+  used: ReturnType<typeof usedOf>,
+  refs: MealRefs,
+): Pick<MealDrawn, "score" | "unscored"> {
   const judged = used.map((u) => {
     // a line naming its pack is priced by it, for «valore» as for the cost (Q-53, Q-55)
     const pack = u.line.format ? refs.packCents?.get(u.line.format) : undefined;
@@ -174,6 +211,21 @@ export function mealBox(
         }
       : scored;
   const score = compared && withWhy(compared);
+  return { score, unscored };
+}
+
+export function mealBox(
+  recipe: RecipeChoice,
+  /** His choices; a line with a preset is read as eaten after its preps (Q-410 (a)). */
+  choices: ReadonlyMap<string, FoodChoice>,
+  refs: MealRefs,
+): MealDrawn {
+  const eaten = presetChoices(recipe.parts, choices);
+  const used = usedOf(eaten);
+  const data = recipe.estimate
+    ? estimateData(recipe.estimate)
+    : linesData(eaten.parts, eaten.by, refs);
+  const { score, unscored } = mealJudged(recipe, used, refs);
   const cost = costWords(
     entryCost(
       used.map((u) => {
@@ -240,13 +292,13 @@ export function linesData(
   /** A food's own box: per 100 g eaten, its label's values (FD-09); its `by` carries no share. */
   eaten = false,
 ): NutrientsData {
-  const used = lines.flatMap((l) => {
-    const f = by.get(l.key);
-    return f ? [{ line: l, food: f }] : [];
-  });
+  const used = usedOf({ parts: lines, by });
   const totals = mealTotals(lines, by);
   const kinds = mealKinds(lines, by);
-  const base = mealNutrients(totals, kinds, mealFoods(lines, by));
+  const base = boxNutrients(totals, kinds, mealFoods(lines, by));
+  // a pasto with no food left: nothing is known of it, so each number is «—», never 0 (FD-06, W-244)
+  const none = used.length === 0;
+  if (none) base.macros = base.macros.map((m) => ({ ...m, unknown: true }));
   return {
     ...base,
     ...(origins
@@ -271,7 +323,7 @@ export function linesData(
         refs.targets,
       ).map((l) =>
         // a food's own box: a limit it does not store is «—», typed in place, never a 0 (W-171)
-        eaten && !l.name && totals[LIMIT_FIELD[l.key]] === undefined
+        (eaten || none) && !l.name && totals[LIMIT_FIELD[l.key]] === undefined
           ? { ...l, unknown: true }
           : l,
       );
@@ -293,7 +345,7 @@ export function linesData(
       ]),
       refs.micros,
       origins,
-      eaten,
+      eaten || none,
     ),
   };
 }

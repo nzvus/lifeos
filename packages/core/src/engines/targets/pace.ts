@@ -18,7 +18,7 @@ import { addDays, daysBetween } from "../time/date";
 export type GoalKind = "lose" | "gain" | "recomp" | "maintain";
 type Band = { min: number; low: number; high: number; max: number; usual: number };
 
-export const RATE_RANGES: Record<"lose" | "gain" | "recompLose" | "recompGain", Band> = {
+const RATE_RANGES: Record<"lose" | "gain" | "recompLose" | "recompGain", Band> = {
   lose: { min: 0.25, low: 0.5, high: 1.0, max: 1.0, usual: 0.7 },
   gain: { min: 0.05, low: 0.1, high: 0.25, max: 0.5, usual: 0.15 },
   recompLose: { min: 0.1, low: 0.25, high: 0.5, max: 0.5, usual: 0.35 },
@@ -27,7 +27,7 @@ export const RATE_RANGES: Record<"lose" | "gain" | "recompLose" | "recompGain", 
 /** Close enough to the target to call it reached, kg. */
 const REACHED_KG = 0.3;
 
-export type Pace = {
+type Pace = {
   /** % of body weight a week, signed (negative = lose). */
   ratePctWeek: number;
   /**

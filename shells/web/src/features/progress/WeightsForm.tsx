@@ -9,7 +9,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { F, InfoTile, type GlyphOf, Group, Key, Say, Slider, tint } from "@lifeos/kit";
 
-export type WeightPart = {
+type WeightPart = {
   key: string;
   name: string;
   why: string;

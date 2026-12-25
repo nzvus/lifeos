@@ -6,10 +6,8 @@
 import { PageHeader, Page, Section } from "@lifeos/kit";
 import { TrackerForm } from "@/features/account/TrackerForm";
 import { tracker } from "@/i18n/tracker";
-import { ExerciseForm } from "@/features/library/ExerciseForm";
 import { composeBlock, newBlock } from "./block-forms";
 import { composeCycle, newCycle } from "./cycle-forms";
-import { saveExercise } from "./exercise-actions";
 import { newFood, newProduct } from "./food-forms";
 import { composeRecipe, newRecipe } from "./recipe-forms";
 import { composeRoutine, newRoutine } from "./routine-forms";
@@ -25,7 +23,7 @@ export type NewFormRender = (
  * A type's create form. `from`: the verbs it can start from an object (PAT-16 «Parti da»:
  * `?da=<id>`; «Variante» gone, R-333); the generic page offers only those.
  */
-export type NewForm = {
+type NewForm = {
   render: NewFormRender;
   from?: readonly "startFrom"[];
 };
@@ -45,7 +43,6 @@ export const NEW_FORMS: Record<string, NewForm> = {
   product: { render: newProduct },
   // no «Variante»: parents e children (his §333, R-333)
   recipe: { render: newRecipe, from: ["startFrom"] },
-  exercise: { render: () => <ExerciseForm action={saveExercise} /> },
   routine: { render: newRoutine, from: ["startFrom"] },
   cycle: { render: newCycle },
   block: { render: newBlock },

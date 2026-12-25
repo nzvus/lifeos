@@ -26,15 +26,15 @@ import { VITALS_SHOWN } from "@lifeos/core/band/shown";
 import { common } from "@/i18n/common";
 
 /** A door's data (the kit's `PlanSlot` without its key and label). */
-export type SlotData =
+type SlotData =
   | { word: string }
   | { words: string[] }
   | { nutrients: NutrientsData; value?: string }
   | { rows: BoxEntry[]; value?: string };
-export type Supplied = Partial<Record<string, SlotData>>;
+type Supplied = Partial<Record<string, SlotData>>;
 
 /** The shapes a box can be handed: the four doors, then PAT-108's pieces. */
-export type Shape =
+type Shape =
   | "word"
   | "words"
   | "door"
@@ -53,7 +53,7 @@ export type Shape =
  * a row of member tiles — a pick among the uses' cells, the drinks stepped, the packs,
  * a cube — draws a composition row. A `barcode` draws no attribute: it is an action (`ACTS`).
  */
-export const DRAWS: Record<Shape, readonly Instrument[]> = {
+const DRAWS: Record<Shape, readonly Instrument[]> = {
   word: ["word"],
   words: ["word", "parts"],
   // every nutrient behind a door, the limits among them
@@ -104,6 +104,10 @@ const HANDS: Record<string, Record<string, Shape>> = {
   food: {
     nutrients: "nutrients",
     usual: "tile",
+    // an assunzione's dose: its name, what it carries (FD-64, FD-65)
+    doseName: "tile",
+    caffeine: "tile",
+    creatine: "tile",
     nova: "tile",
     price: "tile",
     edible: "tile",
@@ -136,7 +140,13 @@ const HANDS: Record<string, Record<string, Shape>> = {
   // its sessions, one picked, drawn as the gym draws it (W-129 (24))
   routine: { exercises: "cube", uses: "pick" },
   // a route: its way and its numbers, each a tile changed where it is (Q-100 (a))
-  route: { mode: "tile", distanceKm: "tile", durationMin: "tile", walkingM: "tile" },
+  route: {
+    mode: "tile",
+    distanceKm: "tile",
+    durationMin: "tile",
+    walkingM: "tile",
+    mapsUrl: "tile",
+  },
   // the day's meal: its `Nutrients` are `MealBox`'s own measures
   // a meal is an entry: its note, estimate, origine and context as every entry's (ATT-144, rule 07)
   // `label`: an estimate's typed numbers, each a tile (FD-92, Q-277 (a))
@@ -160,7 +170,7 @@ const HANDS: Record<string, Record<string, Shape>> = {
  * intake's stores or the day's caffeine, a weigh-in's weight, a night's hours, a
  * session's exercises (its cube).
  */
-export const GROWN_SLOT: Record<string, string> = {
+const GROWN_SLOT: Record<string, string> = {
   intake: "compound",
   weigh_in: "weightKg",
   sleep: "hours",
@@ -203,7 +213,7 @@ export const rowGrown = (type: string) => (type in GROWN_SLOT ? null : grownFiel
  * stored value is edited where it is»): shut the head says it, open its tile is where he
  * changes it. Its slot may be a panel's too (a weighIn's weight, steps's steps).
  */
-export function headTile(type: string): Record<string, Shape> {
+function headTile(type: string): Record<string, Shape> {
   const field = HEADLINE[type] ?? rowGrown(type)?.key;
   return field ? { [slotOfField(type, field)]: "tile" } : {};
 }
@@ -229,6 +239,8 @@ export const SHOWN_ELSEWHERE = new Set([
   "role",
   "roleSource",
   "plannedStart",
+  "tickedStart",
+  "finishedAt",
   "timeMode",
   "estimated",
 ]);
@@ -323,7 +335,7 @@ export type At<T> = T & { slot: string };
 export const at = <T extends object>(slot: string, items: readonly T[]): At<T>[] =>
   items.map((x) => ({ ...x, slot }));
 
-export type Given = {
+type Given = {
   doors?: Supplied;
   misure?:
     | { waiting: true }

@@ -22,6 +22,7 @@
 import type { ReactNode } from "react";
 import { nextLevel, useLevel } from "./levels";
 import { skyAt, skyStyle } from "./sky";
+import { r2, cssShare } from "./numbers";
 
 /** The day drawn from 6:00 to 24:00 (minutes of the logical day). */
 const FROM = 6 * 60;
@@ -58,8 +59,6 @@ export type DayHeroData = {
 
 /** The hero shrunk to the head of the band at the top: the score glowing and the kcal. */
 
-const pct = (n: number) => Math.round(n * 1000) / 10 + "%";
-
 /** What each sky draws behind the card: clouds, rain, snow, fog, a flash (VIS-75's drawings). */
 const WX_LAYERS: Record<
   "partly" | "cloud" | "fog" | "rain" | "snow" | "storm",
@@ -76,7 +75,7 @@ const WX_LAYERS: Record<
 const LEVEL_WORDS = ["il giorno", "macro e criteri", "tutti i nutrienti e l'energia"];
 
 /** The forecast's drawing behind a whole card: clouds, rain, snow, fog, a flash (VIS-75). */
-export function WeatherSky({
+function WeatherSky({
   sky,
 }: {
   sky: NonNullable<DayHeroData["weather"]>["sky"] | undefined;
@@ -121,12 +120,7 @@ export function DayHero({ d }: { d: DayHeroData }) {
   };
   /** Straight runs between the points, the turns rounded by the stroke: no overshoot. */
   const path = (ps: [number, number][]) =>
-    ps
-      .map(
-        ([x, y], i) =>
-          (i ? "L" : "M") + Math.round(x * 100) / 100 + "," + Math.round(y * 100) / 100,
-      )
-      .join(" ");
+    ps.map(([x, y], i) => (i ? "L" : "M") + r2(x) + "," + r2(y)).join(" ");
   const done = stepped(d.done, 0);
   const lastDone = done.at(-1)!;
   const nowX = d.now === null ? null : X(d.now);
@@ -144,7 +138,7 @@ export function DayHero({ d }: { d: DayHeroData }) {
       <span className="k-dh-sky" aria-hidden="true">
         <span
           className={(sky.sun ? "sun" : "moon") + (wx && wx.sky !== "sun" ? " dim" : "")}
-          style={{ left: pct(bx / 100), top: by + "px" }}
+          style={{ left: cssShare(bx / 100), top: by + "px" }}
         />
       </span>
       <span className="k-dh-words">
@@ -186,7 +180,7 @@ export function DayHero({ d }: { d: DayHeroData }) {
         {nowX !== null && (
           <span
             className="k-dh-now"
-            style={{ left: pct(nowX / 100), top: pct(lastDone[1] / 100) }}
+            style={{ left: cssShare(nowX / 100), top: cssShare(lastDone[1] / 100) }}
           />
         )}
       </span>

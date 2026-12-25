@@ -5,15 +5,15 @@
  * with its uses in the 28 days before today, for «Adesso» ranked on the phone (`rankNow`), and
  * its closed box's line with what one tap logs (MOD-51, PAT-107). His routines and exercises too
  * (Q-296 (a), his W-61): each the Library's row, ranked with the rest; a tap starts the session.
- * Server only.
+ * Read by the server's page and by the device (`day-load.ts`, ADR-0070): no `server-only`, no clock of
+ * its own but for a caller that hands none.
  */
 import type { Rack } from "@lifeos/core/engines/training";
-import "server-only";
-import { energyStrip, F } from "@lifeos/kit";
+import { F } from "@lifeos/kit";
 import type { Db } from "@lifeos/core/db/db";
-import { kept } from "@lifeos/core/db/kept";
+import { kept, remembers } from "@lifeos/core/db/kept";
 import { DOCK_STEPS, DOCK_WATER } from "@lifeos/core/account/dock-row";
-import { addDays, localParts, type IsoDate } from "@lifeos/core/engines/time";
+import { addDays, localParts, logicalDay, type IsoDate } from "@lifeos/core/engines/time";
 import { readRecipeChoices } from "@lifeos/core/food/catalog";
 import {
   disusedIds,
@@ -48,7 +48,9 @@ import {
   readUses,
 } from "@lifeos/core/things";
 import { lineTotals } from "@lifeos/core/food/totals";
-import { kindRegistry, type UserKindRow } from "@lifeos/core/kinds";
+import { kindRegistry, type Kind, type UserKindRow } from "@lifeos/core/kinds";
+import { readClock, readUserKinds } from "@lifeos/core/day";
+import { offered } from "@lifeos/core/entries";
 import { tapField } from "@lifeos/core/things/uses";
 import { kindRows } from "@/features/day/entry-form";
 import { doseWords } from "@/features/day/intake-words";
@@ -56,8 +58,23 @@ import { MODE_WORDS } from "@/features/movement-words";
 import type { AddThing } from "@/features/add/things-view";
 import { foodScore } from "@/features/day/score";
 import { readExerciseJudged } from "@/features/training/session-score";
-import { addContext } from "../aggiungi/kinds";
-import { dishBox, estimatesOf, linesData, type MealRefs } from "./elenco/meal-box";
+import {
+  dishScore,
+  dishStrip,
+  estimatesOf,
+  linesStrip,
+  type MealRefs,
+} from "./elenco/meal-box";
+
+/** The clock row as `readClock` answers it. */
+export type Known = Awaited<ReturnType<typeof readClock>>;
+type AddCtx = Pick<Known, "clock" | "use" | "rack"> & { kinds: Kind[]; today: IsoDate };
+
+/** The kinds the add offers him, as `aggiungi/kinds.ts` `addContext` (its server-only twin). */
+function offeredKinds(rows: readonly UserKindRow[]): Kind[] {
+  const archived = new Set(rows.filter((r) => r.archivedAt).map((r) => r.key));
+  return kindRegistry(rows).all.filter((k) => offered(k) && !archived.has(k.key));
+}
 
 /** The window «Adesso» reads (the replay of 3 Dec, proposal §12). */
 const USE_DAYS = 28;
@@ -75,10 +92,22 @@ export async function readAddThings(
   /** What the day page read to judge its lines: each food and meal judged as in the Library
    *  (Q-291 (a), round: no read of its own). */
   judge?: MealRefs,
-  /** His kinds as the page already read them (read-door 5e): not read again. */
-  userKinds?: readonly UserKindRow[],
+  /** What the page read already (read-door 5e), not read again: his kinds, the clock row; and
+   *  its moment. Missing (the Library's «+ ingrediente»): read here. */
+  had: { kinds?: readonly UserKindRow[] | undefined; known?: Known; now?: Date } = {},
 ): Promise<{ things: AddThing[]; pins: string[]; rankAt: number }> {
-  const ctx = await addContext(db, owner, day, userKinds);
+  const now = had.now ?? new Date();
+  const [known, rows] = await Promise.all([
+    had.known ?? readClock(db, owner),
+    had.kinds ?? readUserKinds(db, owner),
+  ]);
+  const ctx = {
+    kinds: offeredKinds(rows),
+    clock: known.clock,
+    today: logicalDay(now, known.clock),
+    use: known.use,
+    rack: known.rack,
+  };
   // not computed again while nothing it reads was written (DT-63): every input that is not
   // a read is named here — the day and today, his foods, the judge's refs, his pins and
   // settings; «Adesso»'s minute is the phone's (`rankAt`), outside
@@ -94,7 +123,7 @@ export async function readAddThings(
     things,
     // a dish pinned is its row, whatever way a tap on it logs
     pins: pins.map((p) => pinKey(usual[p] ?? p)),
-    rankAt: localParts(new Date(), ctx.clock.timeZone).minute,
+    rankAt: localParts(now, ctx.clock.timeZone).minute,
   };
 }
 
@@ -108,7 +137,7 @@ async function readThingsOf(
     /** His preferiti, as item ids: never disusati (MOD-20). */
     pins?: readonly string[];
   },
-  { kinds, clock, today, use, rack }: Awaited<ReturnType<typeof addContext>>,
+  { kinds, clock, today, use, rack }: AddCtx,
 ): Promise<{ things: AddThing[]; usual: Record<string, string> }> {
   // read to today: today's entries give a kind's newest number, never «Adesso»'s days (the replay)
   // the two costly halves are kept apart from the uses (DT-63, task 5b): an entry added today
@@ -298,7 +327,11 @@ async function readFoodEntries(
   choices: readonly FoodChoice[],
   j: MealRefs | undefined,
 ) {
-  const recipes = await readRecipeChoices(db, owner, today, choices);
+  // a device gives another day the very same ones: their faces are held by them
+  const read = () => readRecipeChoices(db, owner, today, choices);
+  const recipes = remembers(db)
+    ? await kept(db, owner, "addRecipes", { today, choices }, read)
+    : await read();
   const foods = choices.filter((c) => c.foodId && c.key === c.foodId);
   const by = new Map(choices.map((c) => [c.key, c]));
   // a dish's row, then each other way of it
@@ -312,7 +345,7 @@ async function readFoodEntries(
       kept(db, owner, "addCibo", { c, j }, async () => foodRow(c, j), size),
     ),
     ...rowsOf.map((r) => {
-      // what its row looks up: each part's choice and, for a brand, its food's (presetChoices)
+      // what its row looks up: each part's choice and, for a brand, its food's (eatenLine)
       const own = [
         ...new Set(
           everyWay([r])
@@ -375,37 +408,71 @@ function eaten(
   };
 }
 
+/**
+ * A row less its voto, by the choice it is of: the same whatever the day's targets, so another day
+ * only judges it (W-237 A1). Held on `kept`'s own ground (P3): a choice is an input of the pieces
+ * it is in, not changed after one took it.
+ */
+const faces = new WeakMap<
+  FoodChoice | RecipeChoice,
+  { own: readonly FoodChoice[]; judged: boolean; row: FoodRow }
+>();
+function faceOf(
+  c: FoodChoice | RecipeChoice,
+  /** The choices it looks up beside itself. */
+  own: readonly FoodChoice[],
+  judged: boolean,
+  make: () => FoodRow,
+): FoodRow {
+  const had = faces.get(c);
+  if (
+    had &&
+    had.judged === judged &&
+    had.own.length === own.length &&
+    had.own.every((x, i) => x === own[i])
+  )
+    return had.row;
+  const row = make();
+  faces.set(c, { own, judged, row });
+  return row;
+}
+/** The face with its voto. */
+function judgedRow(
+  [key, { entry, ...rest }]: FoodRow,
+  score: AddThing["entry"]["score"] | undefined,
+): FoodRow {
+  if (!score) return [key, { entry, ...rest }];
+  const { strip, ...said } = entry;
+  return [key, { entry: { ...said, score, ...(strip ? { strip } : {}) }, ...rest }];
+}
+
 /** A food's row: the Library's score per 100 kcal and its strip per 100 g eaten (Q-291 (a)). */
 function foodRow(c: FoodChoice, j: MealRefs | undefined): FoodRow {
+  const face = faceOf(c, [], !!j, () => foodFace(c, !!j));
+  if (!j) return face;
+  const est = estimatesOf(c, j);
+  return judgedRow(
+    face,
+    foodScore(
+      weighed(c),
+      est,
+      j.targets,
+      j.micros,
+      est?.["group"],
+      j.weights,
+      j.valueRef,
+    ),
+  );
+}
+
+function foodFace(c: FoodChoice, judged: boolean): FoodRow {
   const usual = usualQty(c);
-  const est = j && estimatesOf(c, j);
-  const score = j
-    ? foodScore(
-        weighed(c),
-        est,
-        j.targets,
-        j.micros,
-        est?.["group"],
-        j.weights,
-        j.valueRef,
-      )
-    : undefined;
   // shut, the Library's strip per 100 g eaten (library-data `judge`: its label's values, no share)
-  const strip = (() => {
-    if (!j || c.intake) return undefined;
-    const own = { ...c };
-    delete own.edible;
-    const s = energyStrip(
-      linesData(
-        [{ key: c.key, quantity: "100" }],
-        new Map([[c.key, own]]),
-        j,
-        undefined,
-        true,
-      ),
-    );
-    return s.length > 0 ? s : undefined;
-  })();
+  const { edible: _edible, ...own } = c;
+  const strip =
+    judged && !c.intake
+      ? linesStrip([{ key: c.key, quantity: "100" }], new Map([[c.key, own]]))
+      : [];
   const tap = c.intake ? null : eaten(c.foodId!, c.name, [c], []);
   return [
     "item:" + c.foodId,
@@ -421,8 +488,7 @@ function foodRow(c: FoodChoice, j: MealRefs | undefined): FoodRow {
             : usual
               ? { value: F.num(usual.value, c.unit) }
               : {}),
-        ...(score ? { score } : {}),
-        ...(strip ? { strip } : {}),
+        ...(strip.length > 0 ? { strip } : {}),
       },
       ...(tap ? { voce: tap.voce } : {}),
     },
@@ -436,10 +502,16 @@ function mealRow(
   own: readonly FoodChoice[],
   j: MealRefs | undefined,
 ): FoodRow {
-  const box = j ? dishBox(r, new Map(own.map((c) => [c.key, c])), j) : undefined;
-  const score = box?.score;
-  // shut, the meal's strip as its MealBox draws it
-  const strip = box ? energyStrip(box.data) : [];
+  const by = new Map(own.map((c) => [c.key, c]));
+  const face = faceOf(r, own, !!j, () => mealFace(r, own, j ? dishStrip(r, by) : []));
+  return j ? judgedRow(face, dishScore(r, by, j)) : face;
+}
+
+function mealFace(
+  r: RecipeChoice,
+  own: readonly FoodChoice[],
+  strip: ReturnType<typeof dishStrip>,
+): FoodRow {
   const usual = usualWay(r);
   // the voce is named as the day will: the row it is of
   const title = usual.recipeId === r.recipeId ? r.name : usual.name;
@@ -452,7 +524,6 @@ function mealRow(
         of: { kind: "meal" },
         title: r.name,
         value: tap?.value ?? "× 1",
-        ...(score ? { score } : {}),
         ...(strip.length > 0 ? { strip } : {}),
       },
       ...(tap ? { voce: tap.voce } : {}),

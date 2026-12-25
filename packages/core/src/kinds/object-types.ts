@@ -61,6 +61,8 @@ export const LABEL_FIELDS = [
 /** Its own price, in cents per 100 g or ml, typed in place (his §221: no purchase history). */
 /** His own quantity of a food (g or ml, its unit): the «dose» an intake already stores. */
 const DOSE = { key: "dose", type: "number", min: 0, max: 5000 } as const;
+/** What one dose is called («capsula»; FOOD-44), typed on its tile. */
+const DOSE_NAME = { key: "doseName", type: "text", internal: true } as const;
 /** Its food group («veg», «nuts»; the icons' list), held to change in its tile (Q-51 (a)). */
 const GROUP = { key: "group", type: "text", internal: true } as const;
 /** How it is bought (raw · dry · frozen · giàCotto), his own over its name's (W-141 M2). */
@@ -101,7 +103,7 @@ export const OBJECT_TYPES: ObjectTypeInput[] = [
     storage: { table: "catalog_items", catalog: "food" },
     family: { rule: "levels", parent: null },
     // DOSE: his own quantity, over the learnt one in every meal (MOD-51, Q-50 (a), PAT-107)
-    fields: [...LABEL_FIELDS, PRICE, EDIBLE, DOSE, GROUP, START],
+    fields: [...LABEL_FIELDS, PRICE, EDIBLE, DOSE, DOSE_NAME, GROUP, START],
     capture: "form",
     // «Parti da» is absorbed by «+» on its brands (his §217): a new brand from the most used
     verbs: ALL.filter((v) => v !== "startFrom"),
@@ -130,6 +132,7 @@ export const OBJECT_TYPES: ObjectTypeInput[] = [
     hue: "food",
     storage: { table: "catalog_items", catalog: "format" },
     family: { rule: "levels", parent: "product" },
+    named: "weight",
     // its own label, only where it differs from its brand's (Q-153 (a), Q-194 (a))
     fields: [...LABEL_FIELDS],
     capture: "form",
@@ -240,7 +243,7 @@ export const OBJECT_TYPES: ObjectTypeInput[] = [
       { key: "distanceKm", type: "number", unit: "km", min: 0, question: "name" },
       { key: "durationMin", type: "number", unit: "min", min: 0, question: "name" },
       { key: "walkingM", type: "integer", unit: "m", min: 0, question: "name" },
-      { key: "mapsUrl", type: "text" },
+      { key: "mapsUrl", type: "text", link: "maps" },
     ],
     capture: "form",
     verbs: ALL,

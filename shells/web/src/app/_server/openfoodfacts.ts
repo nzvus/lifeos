@@ -9,7 +9,7 @@ import "server-only";
 import { isValidGtin } from "@lifeos/core/food/barcode";
 import { OFF_FIELDS, offPrefill, type OffPrefill } from "@lifeos/core/food/off";
 
-export type OffLookup =
+type OffLookup =
   { status: "found"; prefill: OffPrefill } | { status: "missing" } | { status: "error" };
 
 export async function fetchOff(code: string): Promise<OffLookup> {

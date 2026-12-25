@@ -13,7 +13,7 @@ import { INSTRUMENT_OF, type Instrument } from "./readings";
 import { kindRegistry, type Question } from "../../kinds";
 import type { Level } from "./view";
 
-export type BoxSlot = {
+type BoxSlot = {
   /** Its row in `orca/attributes.md`. */
   att: string;
   /** The code's name for it: the field's key, or the computed value's. */
@@ -154,6 +154,9 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
     ["ATT-149", "packs", 1, "composition"],
     ["ATT-156", "limits", 1, "reach"],
     ["ATT-161", "edible", 1, "name", "food.edible"],
+    ["ATT-171", "doseName", 1, "name", "food.doseName"],
+    ["ATT-172", "caffeine", 1, "name"],
+    ["ATT-173", "creatine", 1, "name"],
   ]),
   product: s([
     ["ATT-84", "kcal100", 0, "reach"],
@@ -200,6 +203,7 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
     ["ATT-89", "distanceKm", 0, "name", "route.distanceKm"],
     ["ATT-90", "durationMin", 0, "name", "route.durationMin"],
     ["ATT-91", "walkingM", 1, "name", "route.walkingM"],
+    ["ATT-174", "mapsUrl", 1, "name", "route.mapsUrl"],
     ["ATT-113", "uses", 0, "rhythm", "cells"],
   ]),
   block: s([

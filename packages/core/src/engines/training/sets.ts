@@ -2,7 +2,7 @@
  * E6 Training — sets (engines.md E6): e1RM with effort, loads as typed,
  * and the flags asked before saving (listed in Review).
  */
-import { median } from "./stats";
+import { median } from "../stats";
 
 /**
  * e1RM (TR-21): load × (1 + reps / 30) (Epley), 1–12 reps: beyond that the estimate is not

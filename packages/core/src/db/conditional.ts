@@ -68,14 +68,10 @@ export type Send<C> = (
 ) => Promise<Wire>;
 
 /** The md5 an answer has now, null when the statement cannot be asked so. */
-export type Stamp<C> = (
-  text: string,
-  params: unknown[],
-  ctx: C,
-) => Promise<string | null>;
+type Stamp<C> = (text: string, params: unknown[], ctx: C) => Promise<string | null>;
 /** The reads of one request; `reset` after a write the layer did not see (a transaction). */
-export type ScopedSend<C> = Send<C> & { reset: () => void; stamp: Stamp<C> };
-export type Reads<C> = Send<C> & {
+type ScopedSend<C> = Send<C> & { reset: () => void; stamp: Stamp<C> };
+type Reads<C> = Send<C> & {
   scope: () => ScopedSend<C>;
   stamp: Stamp<C>;
   verify: boolean;

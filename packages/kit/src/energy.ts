@@ -5,6 +5,7 @@
  * parts end where its total does. Drawn by `EnergyBars`; the hours by `DayHours`.
  */
 import type { GlyphOf } from "./glyph";
+import { ten } from "./numbers";
 
 export type EnergyMeal = {
   key: string;
@@ -64,11 +65,10 @@ export type BarPart = {
 
 export type Stretch = { from: number; to: number; bg: string; on?: boolean };
 
-const ten = (n: number) => Math.round(n / 10) * 10;
 const clamp = (v: number) => Math.max(0, Math.min(100, v));
 
 /** The use's pieces in their families' colours (kit.css `.fam-*`); base grey. */
-export const PIECE_BG: Record<string, string> = {
+const PIECE_BG: Record<string, string> = {
   body: "color-mix(in srgb, var(--muted) 70%, var(--sheet))",
   day: "color-mix(in srgb, var(--ink) 70%, var(--sheet))",
   habit: "var(--muscle-legs)",
@@ -81,7 +81,7 @@ export const pieceBg = (fam: string) =>
 export const dimmed = (c: string, pct = 40) =>
   `color-mix(in srgb, ${c} ${pct}%, var(--sheet))`;
 
-export type EnergyGeo = {
+type EnergyGeo = {
   eaten: number;
   /** The scale's top, kcal: the longest bar stops 28 % short of it, its number on the grey. */
   top: number;

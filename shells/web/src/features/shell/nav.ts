@@ -11,7 +11,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const isArea = (s: string | null): s is Area =>
   !!s && (AREAS as readonly string[]).includes(s);
 
-export type Nav = { active: Place | null; area: Area };
+type Nav = { active: Place | null; area: Area };
 
 /** The place of an address (ADR-0063, PAT-03): what the page is for, whatever its area. */
 function placeOf(
@@ -21,6 +21,8 @@ function placeOf(
   area: Area | null,
 ): Place | null {
   if (first === "andamento") return "andamento";
+  // Oggi's page kept on the device, by its own address: the router may still say it (W-237 A2)
+  if (first === "locale") return "oggi";
   if (first === "palestra" || first === "aggiungi" || first === "voce") return "oggi";
   if (!area || !isArea(first)) return null;
   if (second === "elenco") return "elenco";

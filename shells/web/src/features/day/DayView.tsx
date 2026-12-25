@@ -49,7 +49,8 @@ import { Timeline, type Part } from "./Timeline";
 import { mealRoleAt, type RoleBounds } from "@lifeos/core/kinds/registry";
 import { MEAL_ROLE_WORDS } from "./words";
 import { WaterRow, type Water } from "./WaterRow";
-import { AddThings, type HeldAdd } from "@/features/add/AddThings";
+import { AddThings, useAddThings, type HeldAdd } from "@/features/add/AddThings";
+import { isLine } from "@lifeos/core/things/things";
 import { pendingRows, usePending } from "@/features/add/pending";
 import { tapPlanned, type PlanLog } from "./plan-tap";
 import type { Shelved } from "@lifeos/core/food/to-library";
@@ -123,7 +124,7 @@ export type DayActions = PlanLog & {
 };
 type Toast = {
   text: string;
-  undo?: () => Promise<unknown>;
+  undo?: () => unknown;
   /** A second choice beside «Annulla» (PAT-74 changed, proposal §23 Q2). */
   alt?: { label: string; run: () => Promise<unknown> };
 };
@@ -147,14 +148,11 @@ export function DayView({
   arrived = null,
   opens,
   clock,
-  cibi: heldFoods,
   brands: heldBrands,
   add,
 }: {
   /** The add in place on an empty time (Q-58 (a)): the things the page brought (Q-265 (a)). */
   add?: HeldAdd<"onClose" | "rankAt" | "at">;
-  /** The foods to add to an entry from its open box (his §261), with their closed boxes (S5). */
-  cibi?: Held<NonNullable<Parameters<typeof EntryRow>[0]["cibi"]>[number]>;
   /** Each food's brands and their packs, by food id: a line's drop-down (Q-238 (a)). */
   brands?: Held<readonly [string, Brands[string]]>;
   /** The day's entries, timed and not, and its water: held lists too (DT-62, task 2). */
@@ -182,9 +180,9 @@ export function DayView({
   };
 }) {
   const go = useGo();
-  const foods = useHeld(heldFoods ?? NO_HELD);
-  const things = useHeld(add?.things ?? NO_HELD);
-  const scores = useHeld(add?.voti ?? NO_HELD);
+  const { things, scores } = useAddThings(add);
+  // the foods an entry's open box adds from (his §261): the add's own rows (PAT-109, S5)
+  const foods = useMemo(() => things.filter(isLine), [things]);
   const allRows = useHeld(heldRows);
   const allUntimed = useHeld(heldUntimed);
   const water = useHeld(heldWater ?? NO_HELD)[0] ?? null;
@@ -215,18 +213,22 @@ export function DayView({
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // each «Annulla» is the toast's and Ctrl+Z's, run once (`useUndos`, W-258)
   const keep = useUndos();
-  const say = (t: Toast) => {
+  const show = (t: Toast) => {
     clearTimeout(timer.current);
-    const undo = keep(
-      t.undo &&
-        (async () => {
-          setToast((now) => (now === shown ? null : now));
-          await t.undo!().catch(failed);
-        }),
-    ) as Toast["undo"];
-    const shown: Toast = undo ? { ...t, undo } : t;
-    setToast(shown);
+    setToast(t);
     timer.current = setTimeout(() => setToast(null), TOAST_MS);
+  };
+  const say = ({ undo: run, ...t }: Toast) => {
+    const undo = keep(
+      run &&
+        (() => {
+          setToast((now) => (now?.undo === undo ? null : now));
+          return run();
+        }),
+      // not done: why, and the same «Annulla» again when it was lost on the way
+      (text, again) => show({ text, ...(again ? { undo: again } : {}) }),
+    );
+    show({ ...t, ...(undo ? { undo } : {}) });
   };
   // Once: the toast of what ⊕ ticked, and the address without `?fatto=` (a reload says nothing).
   useEffect(() => {
@@ -241,7 +243,9 @@ export function DayView({
     token
       ? {
           undo: async () => {
-            if ((await actions.revert(token)) && then) then();
+            const done = await actions.revert(token);
+            if (done) then?.();
+            return done;
           },
         }
       : {};

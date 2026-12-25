@@ -7,7 +7,9 @@
  * confermare», the default), or done at its time («confermato»). It no longer turns skipped by
  * itself (his 5 Dec W-139, Q-406 (a)): a stored «skipped» choice reads as the default. Pure.
  */
-export const PAST_PLANNED = ["unconfirmed", "confirmed"] as const;
+import type { Kind } from "../kinds/kind";
+
+const PAST_PLANNED = ["unconfirmed", "confirmed"] as const;
 export type PastPlanned = (typeof PAST_PLANNED)[number];
 export type Timing = { slackMin: number; pastPlanned: PastPlanned };
 
@@ -44,6 +46,18 @@ export function stateAt(
 ): Status {
   if (status === "skipped" || !startAt) return status;
   return startAt.getTime() > now.getTime() + slackMin * 60_000 ? "planned" : "done";
+}
+
+/**
+ * `stateAt` for an entry of a kind: one made of parts (a session) is done when it is finished, not
+ * when its hour is past, so in progress or planned it stays so whatever hour it is given.
+ */
+export function stateOf(
+  kind: Pick<Kind, "composite">,
+  ...at: Parameters<typeof stateAt>
+): Status {
+  const parts = !!kind.composite && "children" in kind.composite;
+  return parts && at[0] === "planned" ? "planned" : stateAt(...at);
 }
 
 /**

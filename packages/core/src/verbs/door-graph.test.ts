@@ -1,7 +1,7 @@
 /**
  * The door runs in a browser (PAT-24; ADR-0070: every verb writes on the device; memory
  * door-in-client-bundle): the module graph of `verbs/door.ts`, `verbs/writer.ts`,
- * `things/log.ts` and the sync a device runs (`sync/list.ts`, `sync/batch.ts`; DT-66) — their
+ * `things/log.ts` and the sync a device runs (`sync/list.ts`, `sync/batch.ts`, `sync/rebase.ts`; DT-66) — their
  * imports that stay in the bundle, followed through `core` — imports no Node module; nor does the
  * read the device shares with Oggi, `day/water-read.ts` (acqua slice 3). `verbs/undo.ts` (the server's sealing) is the one that does, as the walk's own check.
  */
@@ -55,6 +55,7 @@ describe("the door imports no Node module (PAT-24, ADR-0070)", () => {
     "things/log.ts",
     "sync/list.ts",
     "sync/batch.ts",
+    "sync/rebase.ts",
     "sync/load.ts",
     "sync/outbox.ts",
     "day/water-read.ts",

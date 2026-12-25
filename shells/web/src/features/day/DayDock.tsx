@@ -13,8 +13,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   Dock,
   F,
-  NO_HELD,
-  useHeld,
   useToast,
   type DockChip,
   type DockStepTile,
@@ -31,15 +29,16 @@ import {
   type Dock as DockPrefs,
   type DockStep,
 } from "@lifeos/core/account/dock-row";
-import { AddThings, type HeldAdd } from "@/features/add/AddThings";
-import { undoOf, type Made } from "@/features/add/things-view";
+import { AddThings, useAddThings, type HeldAdd } from "@/features/add/AddThings";
+import { oneAdd } from "@/features/add/one-add";
+import { undoOf, type Made, type StepsAsk, type Tap } from "@/features/add/things-view";
 import { common } from "@/i18n/common";
 import { add as AW } from "@/i18n/add";
 import { useWaterHere } from "./water-here";
 
 const W = common.dock;
 
-export type Quick = {
+type Quick = {
   foodId: string;
   name: string;
   /** «1 capsula», «3 g». */
@@ -52,8 +51,17 @@ const SAVE_MS = 600;
 const STEPS_OF: GlyphOf = { fam: "train", kind: "steps" };
 const WATER_OF: GlyphOf = { fam: "drink", kind: "water" };
 
+export type { DockPrefs };
+/** The day's steps read anew: the reading's id, its «Annulla» token and the count now. */
+export type DockSteps = (
+  day: string,
+  count: StepsAsk,
+  tap?: Tap,
+) => Promise<{ id: string; undo: string | null; count: number } | null>;
+
 export function DayDock({
   day,
+  drawnToday = false,
   row,
   whole,
   all,
@@ -65,6 +73,8 @@ export function DayDock({
   add,
 }: {
   day: string;
+  /** The day was today when the page was drawn (`Tap`). */
+  drawnToday?: boolean;
   /** The add the dock is, open (PAT-99, Q-131 (a)): the things the page brought (Q-265 (a)). */
   add?: HeldAdd<"onClose">;
   /** What is still worth a tap today, in order: ids of «assunzioni», the steps, the water. */
@@ -82,21 +92,16 @@ export function DayDock({
   water: boolean;
   actions: {
     /** A thing logged: its id and its «Annulla» token (Q-544 (a)). */
-    logIntake: (day: string, foodId: string) => Promise<Made | null>;
-    /** The reading's id and its «Annulla» token. */
-    logSteps: (
-      day: string,
-      total: number,
-    ) => Promise<{ id: string; undo: string | null } | null>;
-    addWater: (ml: 250 | 500) => Promise<Made | null>;
+    logIntake: (day: string, foodId: string, tap?: Tap) => Promise<Made | null>;
+    logSteps: DockSteps;
+    addWater: (ml: 250 | 500, tap?: Tap) => Promise<Made | null>;
     /** «Annulla» of a write that answered its token (PAT-21, Q-544 (a)). */
     revert: (token: string) => Promise<boolean>;
     save: (dock: DockPrefs) => Promise<DockPrefs>;
   };
 }) {
   // taken here, not when the add opens: the phone holds the list from the page's first paint
-  const things = useHeld(add?.things ?? NO_HELD);
-  const scores = useHeld(add?.voti ?? NO_HELD);
+  const { things, scores } = useAddThings(add);
   const { say, toast } = useToast();
   // the two glasses write on the device when it holds his data (acqua-local slice 8)
   const glasses = useWaterHere(day)?.acts ?? {
@@ -179,16 +184,30 @@ export function DayDock({
   };
 
   /** The steps as they are now: a new reading (today), the day's count replaced (a day gone). */
-  const read = async (total: number): Promise<string | null> => {
+  const read = async (ask: StepsAsk): Promise<string | null> => {
     const was = count;
-    const r = await actions.logSteps(day, total).catch(() => null);
+    const what = typeof ask === "number" ? [ask] : ["+", ask.by, ask.shown];
+    const r = await oneAdd([DOCK_STEPS, day, ...what], (id) =>
+      actions.logSteps(day, ask, { id, drawnToday }),
+    );
     if (!r) return W.failed;
+    const total = r.count;
     setCount(total);
     setGuessed(false);
     say(W.steps + " · " + F.num(total, ""), async () => {
       setCount(was);
       setGuessed(guess);
-      if (r.undo) await actions.revert(r.undo);
+      let done = false;
+      try {
+        done = !r.undo || (await actions.revert(r.undo));
+      } finally {
+        // not put back: the day still has this reading
+        if (!done) {
+          setCount(total);
+          setGuessed(false);
+        }
+      }
+      return done;
     });
     return null;
   };
@@ -208,7 +227,7 @@ export function DayDock({
         busy: busy === id,
         onTap: () =>
           run(id, async () => {
-            const refused = await read((count ?? 0) + mine.step.steps);
+            const refused = await read({ by: mine.step.steps, shown: count ?? 0 });
             if (refused) say(refused);
           }),
         whole: {
@@ -228,7 +247,9 @@ export function DayDock({
           busy: busy === id,
           onTap: () =>
             run(id, async () => {
-              const made = await actions.logIntake(day, id);
+              const made = await oneAdd([id, day], (made) =>
+                actions.logIntake(day, id, { id: made, drawnToday }),
+              );
               if (made) say(q.name + " · " + q.dose, undoOf(actions.revert, made));
               else say(W.failed);
             }),
@@ -302,7 +323,9 @@ export function DayDock({
     busy: busy === DOCK_WATER + ml,
     onTap: () =>
       run(DOCK_WATER + ml, async () => {
-        const made = await glasses.add(ml);
+        const made = await oneAdd([DOCK_WATER, day, ml], (id) =>
+          glasses.add(ml, { id, drawnToday }),
+        );
         if (made) say(W.water + " · " + F.num(ml, "ml"), undoOf(glasses.revert, made));
         else say(W.failed);
       }),

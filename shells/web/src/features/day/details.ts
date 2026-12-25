@@ -17,6 +17,7 @@ import { CHOICES, FIELDS, keyWords, TAGS } from "./words";
 import { inLibrary, isEaten } from "@lifeos/core/kinds";
 import { HEADLINE, SHOWN_ELSEWHERE } from "@/features/box/plan";
 import { notAsked } from "./entry-form";
+import { numOf, storedServings } from "@lifeos/core/entries/stored";
 
 export type Details = {
   /** `key`: the field it is, or «cost», «servings» — the slot its tile goes under (PAT-108). */
@@ -26,6 +27,8 @@ export type Details = {
     value: string;
     /** Its stored number, when the tile is one he can change where it is (his §311). */
     num?: number;
+    /** A whole number (steps, ml): «12.000» typed is twelve thousand (door-7). */
+    whole?: true;
 
     /**
      * A yes/no or a choice he can change where it is (Q-51 (a); Q-386 (a)): its value and its
@@ -94,10 +97,9 @@ const SOURCE_WORDS: Record<string, string> = {
 };
 /** The field types a tile changes in place: `setEntryNum` takes these. */
 const EDITED = new Set(["number", "integer", "scale"]);
-const num = (v: unknown) => (typeof v === "string" && v !== "" ? Number(v) : null);
 
 /** «9, 9, 5 × 60 kg · 7 × 55 kg»: the working sets in order, the reps of a run at one load together. */
-export function setsText(sets: DayItem["sets"]): string {
+function setsText(sets: DayItem["sets"]): string {
   const runs: { load: string | null; reps: string[] }[] = [];
   for (const s of sets.filter((x) => !x.warmup)) {
     const reps =
@@ -124,7 +126,7 @@ function fieldValue(i: DayItem, key: string, v: unknown): string | null {
   if (f.type === "choice") return CHOICES[key]?.[String(v)] ?? String(v);
   if (f.type === "scale") return F.n(Number(v), 0) + "/" + f.scale;
   if (f.type === "ref") return null;
-  const n = num(v);
+  const n = numOf(v);
   if (n !== null && ["number", "integer", "duration"].includes(f.type))
     return F.num(n, f.unit ?? "");
   return typeof v === "string" ? v : null;
@@ -148,6 +150,9 @@ const FIELD_FAM: Record<string, string> = {
   afterToilet: "water",
   afterTraining: "train",
 };
+
+const isWhole = (i: DayItem, key: string) =>
+  i.kind.fields.some((f) => f.key === key && f.type === "integer");
 
 /** The field types its box shows as tiles and changes where they are (Q-387 (a)). */
 const IN_BOX = ["number", "integer", "scale", "boolean", "choice"];
@@ -203,7 +208,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
     const value = fieldValue(i, key, v);
     const f = i.kind.fields.find((x) => x.key === key);
     const label = FIELDS[key] ?? f?.label;
-    const n = f && EDITED.has(f.type) ? num(v) : null;
+    const n = f && EDITED.has(f.type) ? numOf(v) : null;
     // the head's own number first: open, its tile is where it is changed (R7, his §311)
     if (value !== null)
       stats[HEADLINE[i.kind.key] === key ? "unshift" : "push"]({
@@ -234,13 +239,13 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
     stats.sort((a, b) => at(a.key) - at(b.key));
   }
   for (const x of stats) {
+    if (x.num !== undefined && isWhole(i, x.key)) x.whole = true;
     const fam = FIELD_FAM[x.key];
     if (fam) x.drawn = { field: x.key, fam, quiet: x.value === "no" || x.value === "—" };
   }
 
   if (hasLines(i.kind)) {
-    const servings =
-      typeof i.values["servings"] === "string" ? i.values["servings"] : null;
+    const servings = storedServings(i);
     // «senza prezzo» only in a meal where something has a price: else it would be every line.
     const anyPrice = entryCost(i.lines, servings).pricedKcal.gt(0);
     const guessed = i.values["estimated"] === true;
@@ -283,7 +288,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
         },
       });
     }
-    const paid = num(i.values["priceCents"]);
+    const paid = numOf(i.values["priceCents"]);
     const cost = costWords(entryCost(i.lines, servings, paid));
     if (cost) stats.push({ key: "cost", label: "Costo", value: cost });
     if (servings !== null && Number(servings) !== 1)
@@ -295,22 +300,24 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
   }
 
   // a meal «stima» of one line with no food (FD-92, Q-277 (a)): its label numbers, each a tile
-  // typed where it is (PAT-13), «—» while unknown, kcal first
+  // typed where it is (PAT-13), «—» while unknown, kcal first; the total of its porzioni, as its
+  // head and its box say it and as it is saved (estimates-3)
   const typed = typedEstimate(i.values, i.lines);
   if (typed) {
     const sums = typed.totals;
+    const times = Number(storedServings(i)) || 1;
     for (const [f, label, unit] of [
       ["kcal", "Kcal", "kcal"],
       ["protein", "Proteine", "g"],
       ["carbs", "Carboidrati", "g"],
       ["fat", "Grassi", "g"],
     ] as const) {
-      const v = sums[f];
+      const v = sums[f] === undefined ? NaN : Number(sums[f]) * times;
       stats.push({
         key: "stima:" + f,
         label,
-        value: v !== undefined ? F.num(Number(v), unit) : "—",
-        num: v !== undefined ? Number(v) : NaN,
+        value: Number.isNaN(v) ? "—" : F.num(v, unit),
+        num: v,
       });
     }
   }

@@ -8,7 +8,7 @@
  * where no database does.
  */
 import { and, eq, gte, inArray, lte, or } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import { readClock } from "../day/read";
 import { entries, entryValues } from "../db/schema";
 import { addDays, logicalDay, type DayClock } from "../engines/time";
@@ -28,7 +28,15 @@ import {
   nightDay,
   type Fact,
 } from "./read";
-import { DEVICE, hoursSchema, nightSchema, SEAL, vitalsSchema } from "./said";
+import {
+  binnedByPlan,
+  DEVICE,
+  hoursSchema,
+  nightSchema,
+  SEAL,
+  sealJoined,
+  vitalsSchema,
+} from "./said";
 
 /** How far the band's clock may run ahead of this one. */
 const AHEAD_MS = 5 * 60_000;
@@ -58,6 +66,8 @@ export type Put =
       same: number;
       left: number;
       binned: number;
+      /** Facts a binned row would take once restored: not taken, to be sent again. */
+      behind: string[];
     }
   | { ok: false; refused: Refused; id: string };
 
@@ -107,7 +117,7 @@ export const putBandVerb = defineVerb({
       ids.add(f.id);
     }
     if (facts.length === 0)
-      return { ok: true, added: 0, changed: 0, same: 0, left: 0, binned: 0 };
+      return { ok: true, added: 0, changed: 0, same: 0, left: 0, binned: 0, behind: [] };
     const stored = await storedOf(w, facts);
     const plan = planBand(facts, stored);
 
@@ -117,7 +127,7 @@ export const putBandVerb = defineVerb({
       added.map((r) => r.entry),
     );
     // a changed row keeps what the user said on it: only what the band says is written again
-    const changed = plan.change.map(({ id, fact }) => rowsOfFact(fact, id));
+    const changed = plan.change.map(({ id, fact, bed }) => rowsOfFact(fact, id, bed));
     const was = new Map(stored.map((s) => [s.id, s]));
     for (const { entry: e } of changed) {
       const s = was.get(e.id)!;
@@ -177,6 +187,12 @@ export const putBandVerb = defineVerb({
     }
     if (plan.bin.length)
       await w.change(entries, inArray(entries.id, plan.bin), { deletedAt: now });
+    for (const id of plan.bin)
+      await w.change(
+        entryValues,
+        and(eq(entryValues.entryId, id), eq(entryValues.field, SEAL))!,
+        { text: sealJoined(was.get(id)!.seal!, now) },
+      );
     return {
       ok: true,
       added: added.length,
@@ -184,6 +200,7 @@ export const putBandVerb = defineVerb({
       same: plan.same.length,
       left: plan.left.length,
       binned: plan.bin.length,
+      behind: plan.left.flatMap((l) => (l.behind ? [l.behind] : [])),
     };
   },
 });
@@ -241,15 +258,17 @@ async function storedOf(w: Writer, facts: readonly Fact[]): Promise<StoredEntry[
   return rows.map(({ deletedAt, note, ...r }) => {
     const all = values.filter((v) => v.entryId === r.id);
     const own = all.filter((v) => SAID_FIELDS.includes(v.field));
+    const seal = own.find((v) => v.field === SEAL)?.text ?? null;
     return {
       ...r,
       deleted: deletedAt !== null,
+      joined: binnedByPlan(seal, deletedAt),
       noted: note !== "",
       theirs: all.flatMap((v) => (SAID_FIELDS.includes(v.field) ? [] : [v.field])),
       values: Object.fromEntries(
         own.flatMap((v) => (v.num === null ? [] : [[v.field, Number(v.num)]])),
       ),
-      seal: own.find((v) => v.field === SEAL)?.text ?? null,
+      seal,
     };
   });
 }

@@ -186,7 +186,8 @@ local one (W-187), and 5 is in `core`, for both.
    load's page read a second late; a redirect's second answer not counted). Test citing DT-64:
    `core/measures/timings.db.test.ts` (a cross-user read). Places: (a) every signed-in page
    (the layout); (b) nothing drawn; (c) nothing leaves his screen; (d) `route:/api/tempi`.
-   **7b** [ ] after «migrate» and some days of his use: a median per page and action from
+   **7b** [x] (24 Dec: `scripts/floors/seen.mjs`, the page rows' `seen`, from the export of 20 Dec; a tap is
+   timed by its page, not its action, so no action's row has one) after «migrate» and some days of his use: a median per page and action from
    his export, by device, into the floors' rows. **Rows land, seen 13 Dec** on export
    `lifeos-2026-12-13.json`: 21 rows from his phone, 13:04–13:24 UTC (5 load, 9 tap, 7 move).
    Leads for the medians, one sample each, not a finding yet: a move to `/oggi/2026-12-13` from 8 Dec

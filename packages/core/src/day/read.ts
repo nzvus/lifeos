@@ -15,6 +15,7 @@ import { and, inArray } from "drizzle-orm";
 import { addDays, logicalDay, type DayClock, type IsoDate } from "../engines/time";
 import { pastState, timingOf, type Timing } from "../entries/timing";
 import type { Db } from "../db/db";
+import { kept, remembers } from "../db/kept";
 import {
   catalogItems,
   catalogValues,
@@ -46,11 +47,11 @@ import type { Rack } from "../engines/training/equipment";
 /** A day's rows leave out their owner: it is the reader, and its id on every row was transfer. */
 type Own<T> = Omit<T, "userId">;
 export type EntryRow = Own<typeof entries.$inferSelect>;
-export type ValueRow = Own<typeof entryValues.$inferSelect>;
-export type LineRow = Own<typeof entryLines.$inferSelect>;
-export type LineValueRow = Own<typeof entryLineValues.$inferSelect>;
+type ValueRow = Own<typeof entryValues.$inferSelect>;
+type LineRow = Own<typeof entryLines.$inferSelect>;
+type LineValueRow = Own<typeof entryLineValues.$inferSelect>;
 export type SetRow = Own<typeof trainingSets.$inferSelect>;
-export type LinkRow = Own<typeof entryLinks.$inferSelect>;
+type LinkRow = Own<typeof entryLinks.$inferSelect>;
 export type MoneyRow = Own<typeof moneyMovements.$inferSelect>;
 
 export type DayRows = {
@@ -77,7 +78,7 @@ export const DRAWING_FIELDS = ["pattern", "equipment", "group", "dish"] as const
 const DEFAULT_CLOCK: DayClock = { timeZone: "Europe/Rome", boundaryMin: 240 };
 
 /** The meal-role bounds kept in prefs (v1's lunchFrom…), each only if it is a clock minute. */
-export function roleBoundsOf(prefs: Record<string, unknown>): RoleBounds {
+function roleBoundsOf(prefs: Record<string, unknown>): RoleBounds {
   const pick = (k: keyof RoleBounds) => {
     const v = prefs[k];
     return typeof v === "number" && Number.isInteger(v) && v >= 0 && v < 1440
@@ -205,7 +206,7 @@ export type Also = {
 };
 
 /** A row of `also`; `plain` the band's text of it, on a row of the band's (`goals` `spansOf`). */
-export type AlsoRow = EntryRow & { plain?: Record<string, string> };
+type AlsoRow = EntryRow & { plain?: Record<string, string> };
 
 /**
  * The types a place draws of its days, chosen from his registry (Q-613 (a): the water box's
@@ -350,34 +351,8 @@ async function daysOf(
       ].filter((x): x is string => x !== null),
     ),
   ];
-  const [items, itemValues] = await Promise.all([
-    itemIds.length === 0
-      ? Promise.resolve([])
-      : db
-          .select({
-            id: catalogItems.id,
-            catalog: catalogItems.catalog,
-            name: catalogItems.name,
-          })
-          .from(catalogItems)
-          .where(and(ownedBy(catalogItems, owner), inArray(catalogItems.id, itemIds))),
-    itemIds.length === 0
-      ? Promise.resolve([])
-      : db
-          .select({
-            itemId: catalogValues.itemId,
-            field: catalogValues.field,
-            text: catalogValues.text,
-          })
-          .from(catalogValues)
-          .where(
-            and(
-              ownedBy(catalogValues, owner),
-              inArray(catalogValues.itemId, itemIds),
-              inArray(catalogValues.field, [...DRAWING_FIELDS]),
-            ),
-          ),
-  ]);
+  const [items, itemValues] =
+    itemIds.length === 0 ? [[], []] : await namesOf(db, owner, itemIds);
 
   const all = {
     ...empty,
@@ -395,6 +370,53 @@ async function daysOf(
     ? [{ ...all, day: from }]
     : days.map((day) => splitDay(all, day));
 }
+
+/**
+ * The names and the drawing's words of these things. A device that remembers reads all of his
+ * once (W-237 A1): the things of another day are among them.
+ */
+async function namesOf(db: Db, owner: Owner, ids: string[]) {
+  if (!remembers(db)) return askNames(db, owner, ids);
+  const [items, values] = await kept(db, owner, "names", {}, () =>
+    askNames(db, owner, null),
+  );
+  const wanted = new Set(ids);
+  return [
+    items.filter((x) => wanted.has(x.id)),
+    values.filter((x) => wanted.has(x.itemId)),
+  ] as const;
+}
+/** The two statements; `ids` null: all of his. */
+const askNames = (db: Db, owner: Owner, ids: string[] | null) =>
+  Promise.all([
+    db
+      .select({
+        id: catalogItems.id,
+        catalog: catalogItems.catalog,
+        name: catalogItems.name,
+      })
+      .from(catalogItems)
+      .where(
+        and(
+          ownedBy(catalogItems, owner),
+          ids ? inArray(catalogItems.id, ids) : undefined,
+        ),
+      ),
+    db
+      .select({
+        itemId: catalogValues.itemId,
+        field: catalogValues.field,
+        text: catalogValues.text,
+      })
+      .from(catalogValues)
+      .where(
+        and(
+          ownedBy(catalogValues, owner),
+          ids ? inArray(catalogValues.itemId, ids) : undefined,
+          inArray(catalogValues.field, [...DRAWING_FIELDS]),
+        ),
+      ),
+  ]);
 
 /** One day's rows out of a range's: its entries and what hangs from them. */
 function splitDay(all: DayRows, day: IsoDate): DayRows {

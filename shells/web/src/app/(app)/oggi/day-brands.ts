@@ -1,9 +1,8 @@
 /**
  * The brands and packs of the foods on a day's lines (Q-238 (a)): each line's drop-down, each
  * brand judged as its box in the Library — the same judge, per 100 kcal (Q-292 (a), PAT-111).
- * Out of `day-page.tsx` (check.py: ≤ 800 lines). Server only.
+ * Out of `day-page.tsx` (check.py: ≤ 800 lines). Read by the server's page and the device.
  */
-import "server-only";
 import type { Db } from "@lifeos/core/db/db";
 import { kept } from "@lifeos/core/db/kept";
 import { readPacks, type Pack } from "@lifeos/core/food/catalog";
@@ -101,7 +100,7 @@ async function dayBrandsOf(
   own.forEach((c, i) => {
     if (preps[i]) brands[c.key] = { marche: [], stati: preps[i] };
   });
-  // each brand's chip under a line: its macros, the score the line would have (W-214)
+  // each brand's chip under a line: its kcal and macros, the score the line would have (W-214)
   const by = new Map(choices.map((c) => [c.key, c]));
   const picks = picksByFood(
     items.flatMap((i) =>
@@ -159,25 +158,33 @@ async function dayBrandsOf(
 }
 
 /** The label values a brand's chip draws (`brandFace`). */
-const CHIP_VALUES = ["protein", "carbs", "fat", "fibre"] as const;
+const CHIP_VALUES = ["kcal", "protein", "carbs", "fat", "fibre"] as const;
+
+type Texts = Record<string, string>;
+const ownEstimates = (c: FoodChoice, j: MealRefs) =>
+  lineEstimates({ itemId: c.foodId, productId: c.productId }, j.estimates);
+
+/** What the score reads of a food after some preps: the label's values and the estimated micros. */
+function prepped(
+  c: FoodChoice,
+  est0: Texts | undefined,
+  per100: Texts,
+  preps: readonly Prep[] = [],
+) {
+  const group = c.drawing?.["group"];
+  return {
+    // a prep changes the values the score reads: the label's and the estimated micros (W-83 (1))
+    est: est0 && preps.length ? applyPreps(est0, group, preps, per100) : est0,
+    per100: asBought({ ...c, per100: applyPreps(per100, group, preps) }),
+  };
+}
+const judged = ({ est, per100 }: ReturnType<typeof prepped>, j: MealRefs) =>
+  foodScore(per100, est, j.targets, j.micros, est?.["group"], j.weights, j.valueRef);
 
 /** A food judged after some preps: the label's values and its estimated micros (W-83 (1)). */
-export function stateJudge(j: MealRefs) {
-  return (c: FoodChoice, per100: Record<string, string>, preps: readonly Prep[] = []) => {
-    const est0 = lineEstimates({ itemId: c.foodId, productId: c.productId }, j.estimates);
-    const group = c.drawing?.["group"];
-    // a prep changes the values the score reads: the label's and the estimated micros (W-83 (1))
-    const est = est0 && preps.length ? applyPreps(est0, group, preps, per100) : est0;
-    return foodScore(
-      asBought({ ...c, per100: applyPreps(per100, group, preps) }),
-      est,
-      j.targets,
-      j.micros,
-      est?.["group"],
-      j.weights,
-      j.valueRef,
-    );
-  };
+function stateJudge(j: MealRefs) {
+  return (c: FoodChoice, per100: Texts, preps: readonly Prep[] = []) =>
+    judged(prepped(c, ownEstimates(c, j), per100, preps), j);
 }
 
 /** What a food's name and group say it can go through, nothing judged. */
@@ -214,7 +221,48 @@ export function hasPreps(c: FoodChoice): boolean {
  * a line's on the day, the food's own box in the Library (Q-336 (a)). Null: none apply.
  */
 export function foodPreps(c: FoodChoice, j: MealRefs): Preps | null {
-  const judge = stateJudge(j);
+  const est0 = ownEstimates(c, j);
+  let had = prepsMade.get(c);
+  if (had?.est0 !== est0 || !had)
+    prepsMade.set(c, (had = { est0, of: prepsOf(c, est0) }));
+  if (had.of === null) return null;
+  const { said, picks, alone, base } = had.of;
+  // the score of every pick the chain allows (stato §22): a tile shows the score the food has after
+  // its tap, the whole pick judged; the share is judged as today (FD-09 applies it already)
+  const scoreOf: Record<string, number> = {};
+  for (const [k, after] of picks) {
+    const v = judged(after, j)?.value;
+    if (v != null) scoreOf[k] = v;
+  }
+  // the food's own box reads each prep alone (a lens, Q-336 (a)): its score too, also where the
+  // chain needs a cottura first (In fridge on raw Potatoes: the label as if cooked, §27) — one look
+  // for every tile (W-94)
+  for (const [k, after] of alone) {
+    if (scoreOf[k] !== undefined) continue;
+    const v = judged(after, j)?.value;
+    if (v != null) scoreOf[k] = v;
+  }
+  const own = judged(base, j)?.value;
+  return { ...said, scoreOf, ...(own != null ? { voto: own } : {}) };
+}
+
+/**
+ * A food's preps less their scores, by the food and its estimates: they are the same whatever the
+ * day's targets, so another day only judges them (W-237 A1). Held on `kept`'s own ground (P3): a
+ * choice is an input of the pieces it is in, not changed after one took it.
+ */
+const prepsMade = new WeakMap<
+  FoodChoice,
+  { est0: Texts | undefined; of: ReturnType<typeof prepsOf> }
+>();
+
+function prepsOf(c: FoodChoice, est0: Texts | undefined) {
+  const after = (preps: readonly Prep[]) => {
+    const a = prepped(c, est0, c.per100, preps);
+    // made here: its text is then made once too (`frozen-text.ts`)
+    if (a.est && a.est !== est0) Object.freeze(a.est);
+    return a;
+  };
   const { group, set, start, prep, all } = prepsBy(c);
   const named = startFromName(c.name);
   // no group (a barcode's food, W-165): no prep is known for it — the row says what is missing
@@ -240,36 +288,26 @@ export function foodPreps(c: FoodChoice, j: MealRefs): Preps | null {
     // turned off for this food, in the Library (W-141 M3)
     ...(c.own?.[s.key]?.off ? { hidden: true as const } : {}),
   }));
-  // the score of every pick the chain allows (stato §22): a tile shows the score the food has after
-  // its tap, the whole pick judged; the share is judged as today (FD-09 applies it already)
-  const scoreOf: Record<string, number> = {};
-  for (const pick of picksOf(all, start)) {
-    const v = judge(
-      c,
-      c.per100,
-      pick.filter((s) => s.share === undefined),
-    )?.value;
-    if (v != null) scoreOf[pickKey(pick.map((s) => s.key))] = v;
-  }
-  // the food's own box reads each prep alone (a lens, Q-336 (a)): its score too, also where the
-  // chain needs a cottura first (In fridge on raw Potatoes: the label as if cooked, §27) — one look
-  // for every tile (W-94)
-  for (const s of all) {
-    const k = pickKey([s.key]);
-    if (scoreOf[k] !== undefined || s.share !== undefined) continue;
-    const v = judge(c, c.per100, [s])?.value;
-    if (v != null) scoreOf[k] = v;
-  }
-  const base = judge(c, c.per100);
   return {
-    start,
-    bought: boughtOf(c.name, set),
-    guessed: named === null && !set,
-    ...(group ? {} : { noGroup: true as const }),
-    options,
-    on: prep.map((s) => s.key),
-    scoreOf: scoreOf,
-    ...(base?.value != null ? { voto: base.value } : {}),
+    said: {
+      start,
+      bought: boughtOf(c.name, set),
+      guessed: named === null && !set,
+      ...(group ? {} : { noGroup: true as const }),
+      options,
+      on: prep.map((s) => s.key),
+    },
+    picks: picksOf(all, start).map(
+      (pick) =>
+        [
+          pickKey(pick.map((s) => s.key)),
+          after(pick.filter((s) => s.share === undefined)),
+        ] as const,
+    ),
+    alone: all
+      .filter((s) => s.share === undefined)
+      .map((s) => [pickKey([s.key]), after([s])] as const),
+    base: after([]),
   };
 }
 

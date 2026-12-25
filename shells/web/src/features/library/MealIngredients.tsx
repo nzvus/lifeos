@@ -13,7 +13,7 @@ import {
   type ComponentProps,
   type ReactNode,
 } from "react";
-import { F, IngredientTable, MealBox, type IngredientRow } from "@lifeos/kit";
+import { F, IngredientTable, MealBox, stored, type IngredientRow } from "@lifeos/kit";
 import {
   brandOf,
   brandOptions,
@@ -26,7 +26,7 @@ import { LineAddRead, type ReadLines } from "@/features/add/LineAdd";
 import type { Answer, VerbServer } from "@/features/objects/use-object-verbs";
 import { food } from "@/i18n/food";
 import { canBeHeld } from "@lifeos/core/things/things";
-import { foodsCents, lineIds } from "./held";
+import { foodsCents, lineAt, lineIds } from "./held";
 import type { LibraryRow, MealFood } from "./library";
 
 const w = food.meal.ingredients;
@@ -148,7 +148,6 @@ export function MealIngredients({
   readFoods: readFoods,
   server,
   brandsOf,
-  said,
   saved,
   refused,
   heldRow,
@@ -158,9 +157,8 @@ export function MealIngredients({
 }: {
   /** Its foods's preps and each line's pick, held by its box (`PastoBox`); none: no preps. */
   stati?: MealPreps;
-  /** «Salvato · Annulla» after a change, its undo given (PAT-13, PAT-21). */
-  said?: (undo: () => void) => void;
-  /** The same for a change that answers its own undo; a refusal in his words, or null. */
+  /** «Salvato · Annulla» after a change, by the door's own undo (PAT-13, PAT-21); a refusal in
+   *  his words, or null. */
   saved: (answer: Promise<Answer>) => Promise<string | null>;
   /** Says a refusal no field shows (a meal put in, a line swiped out). */
   refused: (why: string) => void;
@@ -213,17 +211,21 @@ export function MealIngredients({
   });
   const isHeld = (key: string) => ingredients.held.some((h) => h.id === key);
   /** A line's amount set, or taken out (null), then «Salvato · Annulla» (PAT-21); a refusal's words. */
-  async function set(key: string, to: number | null): Promise<string | null> {
+  async function set(line: string, to: number | null): Promise<string | null> {
     // a held meal's × k; out, its foods go with it
-    if (isHeld(key)) return saved(server.held(id, key, to));
-    const was = ingredients.own.find((f) => f.key === key)?.quantity ?? 0;
-    if (!(await server.food(id, key, to === null ? null : +to.toFixed(1))))
-      return food.brands.gone;
-    said?.(() => void server.food(id, key, was > 0.05 ? +was.toFixed(1) : null));
-    return null;
+    if (isHeld(line)) return saved(server.held(id, line, to));
+    const f = ingredients.own[lines.indexOf(line)];
+    if (!f) return food.brands.gone;
+    return kept(server.food(id, lineAt(f), to === null ? null : +to.toFixed(1)));
   }
+  /** A line's change saved; refused, the line or its brand is no longer there. */
+  const kept = async (answer: Promise<Answer>) =>
+    (await saved(answer)) === null ? null : food.brands.gone;
   const tell = (answer: Promise<string | null>) =>
     void answer.then((why) => why && refused(why));
+  /** A food picked goes in at its usual amount: no toast, its line is seen. */
+  const pickFood = async (foodId: string) =>
+    (await server.food(id, foodId, "usual")).ok || food.brands.gone;
   // its line on another of its food's brands, or none; a held meal's line changes in that meal
   function brandChoice(f: MealFood): Partial<IngredientRow> {
     const [foodKey, product] = f.key.split(":") as [string, string | undefined];
@@ -248,24 +250,24 @@ export function MealIngredients({
           ? {
               // the ricetta's own kind only: how each line is made (Q-456 (a))
               stati: prepsRow(
-                f.key,
+                lineAt(f),
                 f.name,
                 st,
                 f.stati,
-                async (on) => ((await setPreps(id, f.key, on)) ? null : food.brands.gone),
+                async (on) =>
+                  (await stored(async () => {
+                    return (await setPreps(id, lineAt(f), on)) || food.brands.gone;
+                  }, refused))
+                    ? null
+                    : food.brands.gone,
                 RICETTA,
               ),
             }
           : {}),
         sorts: brandSorts(),
-        save: async (v) => {
+        save: (v) => {
           const { product: p, pack } = brandOf(v);
-          if (!(await brand(id, f.key, p, pack))) return food.brands.gone;
-          // «Annulla»: the line, now under the new brand and pack, goes back to the old ones
-          said?.(
-            () => void brand(id, p ? foodKey + ":" + p : foodKey, product ?? null, was),
-          );
-          return null;
+          return kept(brand(id, lineAt(f), p, pack));
         },
       },
     };
@@ -285,14 +287,14 @@ export function MealIngredients({
             onPick={(c) => {
               setAdding(false);
               if (canBeHeld(c)) tell(saved(server.hold(id, c.id)));
-              else void server.food(id, c.id, "usual");
+              else void stored(() => pickFood(c.id), refused);
             }}
             onClose={() => setAdding(false)}
           />
         )
       }
       onSet={set}
-      onRemove={(key) => tell(set(key, null))}
+      onRemove={(line) => tell(set(line, null))}
     />
   );
 }

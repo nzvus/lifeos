@@ -22,9 +22,10 @@ import { curve } from "./curve";
 import { F } from "./format";
 import type { GlyphOf } from "./glyph";
 import { useLevel } from "./levels";
+import { cssShare } from "./numbers";
 
 type Tone = "good" | "warn" | "bad";
-export type ProgressPanel =
+type ProgressPanel =
   | {
       p: "ground";
       smooth: number[];
@@ -95,7 +96,6 @@ export type ProgressData = {
   levels: { name: string; panels: ProgressPanel[] }[];
 };
 
-const pct = (n: number) => Math.round(n * 1000) / 10 + "%";
 const GROUNDS = new Set(["ground", "tank", "glasses", "threads"]);
 
 export function Progress({
@@ -234,8 +234,8 @@ function Panel({ x }: { x: ProgressPanel }) {
             <span
               className="band"
               style={{
-                bottom: pct(y(x.band[0])),
-                height: pct(y(x.band[1]) - y(x.band[0])),
+                bottom: cssShare(y(x.band[0])),
+                height: cssShare(y(x.band[1]) - y(x.band[0])),
               }}
             />
           )}
@@ -253,8 +253,8 @@ function Panel({ x }: { x: ProgressPanel }) {
                   }
                   style={
                     {
-                      bottom: pct(a),
-                      height: pct(Math.max(h, 0.02)),
+                      bottom: cssShare(a),
+                      height: cssShare(Math.max(h, 0.02)),
                       "--i": i,
                     } as CSSProperties
                   }
@@ -264,11 +264,11 @@ function Panel({ x }: { x: ProgressPanel }) {
             );
           })}
           {x.line && (
-            <span className="line" style={{ bottom: pct(y(x.line.v)) }}>
+            <span className="line" style={{ bottom: cssShare(y(x.line.v)) }}>
               <span>{x.line.label}</span>
             </span>
           )}
-          {x.diverge && <span className="zero" style={{ bottom: pct(zero) }} />}
+          {x.diverge && <span className="zero" style={{ bottom: cssShare(zero) }} />}
         </span>
       </span>
     );
@@ -328,10 +328,13 @@ function Ground({ g }: { g: ProgressPanel }) {
             </>
           )}
         </svg>
-        <span className="now" style={{ left: pct(lx / 100), top: pct(ly / 100) }} />
+        <span
+          className="now"
+          style={{ left: cssShare(lx / 100), top: cssShare(ly / 100) }}
+        />
         {g.second && <span className="secondlb">{g.second.label}</span>}
         {g.goal !== undefined && g.goalLabel && (
-          <span className="goallb" style={{ top: pct(y(g.goal) / 100) }}>
+          <span className="goallb" style={{ top: cssShare(y(g.goal) / 100) }}>
             {g.goalLabel}
           </span>
         )}
@@ -343,7 +346,7 @@ function Ground({ g }: { g: ProgressPanel }) {
     const line = curve(h.map((v, i) => [(i / (h.length - 1)) * 100, 100 - v * 100]));
     return (
       <span className="k-at-ground" aria-hidden="true">
-        <span className="liquid" style={{ height: pct(g.level) }}>
+        <span className="liquid" style={{ height: cssShare(g.level) }}>
           {["wave back", "wave"].map((c) => (
             <svg key={c} className={c} viewBox="0 0 200 10" preserveAspectRatio="none">
               <path d="M0 5 Q 12.5 0 25 5 T 50 5 T 75 5 T 100 5 T 125 5 T 150 5 T 175 5 T 200 5 V10 H0 Z" />
@@ -377,16 +380,19 @@ function Ground({ g }: { g: ProgressPanel }) {
                   : "")
               }
             >
-              <span className="in" style={{ height: pct(Math.min(x.share, 1)) }} />
+              <span className="in" style={{ height: cssShare(Math.min(x.share, 1)) }} />
               {x.plan !== undefined && (
-                <span className="plan" style={{ bottom: pct(Math.min(x.plan, 1)) }} />
+                <span
+                  className="plan"
+                  style={{ bottom: cssShare(Math.min(x.plan, 1)) }}
+                />
               )}
               {x.share > 1 && <span className="over" />}
               <span className="lb">{x.d}</span>
             </span>
           ))}
           {g.usual !== undefined && (
-            <span className="mean" style={{ bottom: pct(Math.min(g.usual, 1)) }}>
+            <span className="mean" style={{ bottom: cssShare(Math.min(g.usual, 1)) }}>
               {g.usualWord && <span>{g.usualWord}</span>}
             </span>
           )}
@@ -394,7 +400,7 @@ function Ground({ g }: { g: ProgressPanel }) {
       </span>
     );
   if (g.p === "threads") {
-    const X = (h: number) => pct(h / (g.span ?? 18));
+    const X = (h: number) => cssShare(h / (g.span ?? 18));
     return (
       <span className="k-at-ground" aria-hidden="true">
         <span

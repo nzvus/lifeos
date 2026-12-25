@@ -9,17 +9,29 @@
  * the owner only (every table his, every row his, no key held by another person's row); the later
  * arrival wins (proposal «Decided here» 2), on both sides: a device takes no row that one of its
  * own changes stored later, or still to send, touches. Node-free: a device runs it.
- * The sync route's one call is `sync`: what changed since the device's mark, then its batch.
+ * The sync route's one call is `sync`: what changed since the device's mark, then its batch — for
+ * a device that joins its writes to the others' itself (`rebase.ts`), only once it has seen them.
  */
-import { and, asc, eq, getTableColumns, gte, inArray, or, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  getTableColumns,
+  gt,
+  gte,
+  inArray,
+  ne,
+  or,
+  sql,
+} from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import { pgError } from "../db/pg-error";
 import { changes } from "../db/schema/changes";
 import { ownedBy, type Owner } from "../identity/owner";
 import { byKey, keyOf, keyText, revive, TABLES, type Change } from "../verbs/writer";
-import { addChange, sideOf } from "./list";
+import { addChange, lockOwner, sideOf } from "./list";
 
 type Row = Record<string, unknown>;
 
@@ -52,13 +64,13 @@ class NotOwner extends Error {}
  * the same rows sent again break it again, so it is answered, never thrown. Drizzle puts the
  * driver's error, which holds the code, in `cause`.
  */
-function brokenRule(e: unknown): string | null {
+export function brokenRule(e: unknown): string | null {
   const c = pgError(e);
   return c && /^2[23]/.test(c.code) ? `${c.code} ${c.message}` : null;
 }
 
 /** Each table an owned one and each row the owner's; the rows read back from JSON. */
-function owned(owner: Owner, list: Change[]): Change[] {
+export function owned(owner: Owner, list: Change[]): Change[] {
   return list.map((c) => {
     if (!TABLES.has(c.table)) throw new NotOwner(`${c.table} is not an owned table`);
     for (const r of [...c.before, ...c.after])
@@ -86,12 +98,26 @@ function without(list: Change[], skip: Set<string>): Change[] {
     .filter((c) => c.before.length || c.after.length);
 }
 
+/** Rows in their order, together while they carry the same columns: all of them, but for a write
+ *  recorded by a build from before a migration. */
+function alike(cols: string[], list: Row[]): { carried: string[]; rows: Row[] }[] {
+  const out: { carried: string[]; rows: Row[] }[] = [];
+  for (const r of list) {
+    const carried = cols.filter((k) => r[k] !== undefined);
+    const last = out.at(-1);
+    if (last && last.carried.join() === carried.join()) last.rows.push(r);
+    else out.push({ carried, rows: [r] });
+  }
+  return out;
+}
+
 /**
  * One change's rows written as they are, in the caller's transaction: per table, one delete
- * for the «before» rows with no «after», one upsert for the «after» rows. A key held by
+ * for the «before» rows with no «after», one upsert for the «after» rows. A column a row does not
+ * carry keeps what is there (a new row: its default). A key held by
  * another person's row sets nothing (`setWhere`) and throws, so the transaction leaves nothing.
  */
-async function applyRows(t: Db, owner: Owner, list: Change[]) {
+export async function applyRows(t: Db, owner: Owner, list: Change[]) {
   for (const c of list) {
     const table = TABLES.get(c.table)!;
     const keys = keyOf(table);
@@ -103,23 +129,25 @@ async function applyRows(t: Db, owner: Owner, list: Change[]) {
         .where(and(ownedBy(table, owner), or(...gone.map((r) => byKey(table, r)))));
     if (!c.after.length) continue;
     const cols = getTableColumns(table) as Record<string, PgColumn>;
-    // every column but the key from the row sent: a column named in `set` is never `$onUpdate`'s
-    const set = Object.fromEntries(
-      Object.entries(cols)
-        .filter(([k]) => !keys.includes(k))
-        .map(([k, col]) => [k, sql.raw(`excluded."${col.name}"`)]),
-    );
-    const done = await t
-      .insert(table)
-      .values(c.after as never)
-      .onConflictDoUpdate({
-        target: keys.map((k) => cols[k]!),
-        set: set as never,
-        setWhere: ownedBy(table, owner),
-      })
-      .returning({ userId: (table as PgTable & { userId: PgColumn }).userId });
-    if (done.length !== c.after.length)
-      throw new NotOwner(`${c.table}: a key not the owner's`);
+    for (const { carried, rows } of alike(Object.keys(cols), c.after)) {
+      // every column but the key from the row sent: a column named in `set` is never `$onUpdate`'s
+      const set = Object.fromEntries(
+        carried
+          .filter((k) => !keys.includes(k))
+          .map((k) => [k, sql.raw(`excluded."${cols[k]!.name}"`)]),
+      );
+      const done = await t
+        .insert(table)
+        .values(rows as never)
+        .onConflictDoUpdate({
+          target: keys.map((k) => cols[k]!),
+          set: set as never,
+          setWhere: ownedBy(table, owner),
+        })
+        .returning({ userId: (table as PgTable & { userId: PgColumn }).userId });
+      if (done.length !== rows.length)
+        throw new NotOwner(`${c.table}: a key not the owner's`);
+    }
   }
 }
 
@@ -134,6 +162,8 @@ export async function storeBatch(
   db: Db,
   owner: Owner,
   input: unknown,
+  /** Store only if no other place wrote after this mark (`Behind` else): asked under his lock. */
+  seen?: number,
 ): Promise<StoredBatch> {
   const parsed = batchInput.safeParse(input);
   if (!parsed.success)
@@ -148,6 +178,7 @@ export async function storeBatch(
     const list = sent.map((c) => ({ ...c, rows: owned(owner, c.rows) }));
     return await db.transaction(async (tx) => {
       const t = tx as unknown as Db;
+      if (seen !== undefined) await nothingAfter(t, owner, device, seen);
       let stored = 0;
       for (const c of list) {
         at = c.changeId;
@@ -171,6 +202,26 @@ export async function storeBatch(
       };
     throw e;
   }
+}
+
+/** Another place wrote since the mark the batch was made on: nothing stored. */
+class Behind extends Error {}
+
+/**
+ * Throws `Behind` when another place's change is numbered after `mark`. The owner's lock first,
+ * in a statement of its own (the next one then reads what was committed while it waited): his
+ * changes are numbered under it (`list.ts`), so none can slip in before the batch.
+ */
+async function nothingAfter(t: Db, owner: Owner, device: string, mark: number) {
+  await lockOwner(t, owner);
+  const [other] = await t
+    .select({ seq: changes.seq })
+    .from(changes)
+    .where(
+      and(ownedBy(changes, owner), gt(changes.seq, mark), ne(changes.device, device)),
+    )
+    .limit(1);
+  if (other) throw new Behind();
 }
 
 /** A change of another place, as the list holds it: its rows as JSON (dates as text). */
@@ -251,7 +302,13 @@ export async function takeChanges(
 }
 
 /** What a device sends the sync route: its id, its mark (0: none yet) and its outbox (DT-66). */
-export const syncInput = batchInput.extend({ mark: z.number().int().min(0) });
+export const syncInput = batchInput.extend({
+  mark: z.number().int().min(0),
+  /** It joins its writes to the others' itself: told `behind`, never stored over them. */
+  joins: z.boolean().optional(),
+  /** Whose rows the device holds: another signed in there is refused, nothing read or stored. */
+  owner: z.string().optional(),
+});
 
 /** The route's answer, as the device reads it (slice 7). */
 export const syncAnswer = z.union([
@@ -264,6 +321,8 @@ export const syncAnswer = z.union([
       z.object({ seq: z.number().int(), device: z.string(), changeId: z.uuid(), rows }),
     ),
     stored: z.array(z.uuid()),
+    /** The batch was not stored: these changes first, then it is sent again (`rebase.ts`). */
+    behind: z.literal(true).optional(),
     sent: z.object({ stored: z.number().int(), known: z.number().int() }),
   }),
 ]);
@@ -274,7 +333,9 @@ export type Synced = z.infer<typeof syncAnswer> | Refused;
  * mark gone (a load of an export emptied the list) answers `reset` and stores nothing, so a
  * restore is never changed by an old device — then its batch stored (`storeBatch`; none: no
  * transaction). Two steps, not one transaction: a read of the list in the store's transaction
- * would see no more (read committed). `sent`: the batch's changes stored now and known before,
+ * would see no more (read committed). A device that `joins` its writes to the others' itself
+ * (`rebase.ts`, Q-647 (a)) is told `behind` when another place wrote since its mark, its batch not
+ * stored: it takes them, joins, sends again. `sent`: the batch's changes stored now and known before,
  * all on the server.
  * The device takes the answer (`takeChanges`) while the batch's changes are still in its outbox,
  * then drops them: the others' changes it gets are older than its batch, whose rows win.
@@ -289,12 +350,29 @@ export async function sync(db: Db, owner: Owner, input: unknown): Promise<Synced
       refused: "invalid",
       detail: parsed.error.issues[0]?.message ?? "",
     };
-  const { device, mark, changes: sent } = parsed.data;
+  const { device, mark, changes: sent, joins, owner: whose } = parsed.data;
+  if (whose !== undefined && whose !== owner.id)
+    return { ok: false, refused: "not_owner", detail: "a device with another's rows" };
   const since = await changesSince(db, owner, device, mark);
   if (since.reset) return { ok: true, reset: true };
-  const got = sent.length
-    ? await storeBatch(db, owner, { device, changes: sent })
-    : { ok: true as const, stored: 0, known: 0 };
+  const behind = { behind: true as const, sent: { stored: 0, known: 0 } };
+  if (joins && sent.length && since.changes.length)
+    return { ok: true, ...since, ...behind };
+  let got: StoredBatch = { ok: true, stored: 0, known: 0 };
+  try {
+    if (sent.length)
+      got = await storeBatch(
+        db,
+        owner,
+        { device, changes: sent },
+        joins ? since.mark : undefined,
+      );
+  } catch (e) {
+    if (!(e instanceof Behind)) throw e;
+    // written between the two steps: what changed, read again
+    const now = await changesSince(db, owner, device, mark);
+    return now.reset ? { ok: true, reset: true } : { ok: true, ...now, ...behind };
+  }
   if (!got.ok) return got;
   return { ok: true, ...since, sent: { stored: got.stored, known: got.known } };
 }

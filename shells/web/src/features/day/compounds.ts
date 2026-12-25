@@ -30,6 +30,7 @@ import { lineTotals } from "@lifeos/core/food/totals";
 import { addDays, localParts, type IsoDate } from "@lifeos/core/engines/time";
 import { isEaten } from "@lifeos/core/kinds";
 import type { ProgressData, TrendData } from "@lifeos/kit";
+import { storedServings } from "@lifeos/core/entries/stored";
 
 export type CompoundContext = {
   compounds: ReadonlyMap<string, Record<string, string>>;
@@ -49,21 +50,11 @@ export type CompoundContext = {
 /** How an instant is said: the page's `timeOf`, else his zone's, else Rome's. */
 const clockOf = (ctx: CompoundContext) =>
   ctx.timeOf ??
-  (ctx.timeZone
-    ? (d: Date) => F.time(localParts(d, ctx.timeZone!).minute)
-    : (d: Date) =>
-        d.toLocaleTimeString("it-IT", {
-          hour: "2-digit",
-          minute: "2-digit",
-          timeZone: "Europe/Rome",
-        }));
-
-const servingsOf = (i: DayItem) =>
-  typeof i.values["servings"] === "string" ? i.values["servings"] : null;
+  ((d: Date) => F.time(localParts(d, ctx.timeZone ?? "Europe/Rome").minute));
 
 export function compoundsOf(i: DayItem, compounds: CompoundContext["compounds"]) {
   return isEaten(i.kind.key)
-    ? mealCompounds(i.lines, servingsOf(i), compounds)
+    ? mealCompounds(i.lines, storedServings(i), compounds)
     : { caffeine: 0, creatine: 0, taurine: 0 };
 }
 
@@ -85,7 +76,7 @@ export function withCompounds(
 ): BoxEntry {
   const c = compoundsOf(i, ctx.compounds);
   if (c.caffeine === 0 && c.creatine === 0 && c.taurine === 0) return entry;
-  const kcal = Number(lineTotals(i.lines, servingsOf(i))["kcal"] ?? 0);
+  const kcal = Number(lineTotals(i.lines, storedServings(i))["kcal"] ?? 0);
   const alone = kcal === 0;
   if (alone && c.caffeine > 0) {
     const notes = caffeineNotes(c.caffeine, i, ctx);
@@ -173,11 +164,11 @@ function caffeineNotes(
  * nothing else: no meta line, no pills, no «Composti» (each fact once, §272 (1)).
  * Only for an entry with no energy (a meal's compounds stay its pills).
  */
-export type IntakeDose = { gauge: NonNullable<BoxEntry["gauge"]>; at: ProgressData };
+type IntakeDose = { gauge: NonNullable<BoxEntry["gauge"]>; at: ProgressData };
 
 export function intakeDose(i: DayItem, ctx: CompoundContext): IntakeDose | null {
   const c = compoundsOf(i, ctx.compounds);
-  const kcal = Number(lineTotals(i.lines, servingsOf(i))["kcal"] ?? 0);
+  const kcal = Number(lineTotals(i.lines, storedServings(i))["kcal"] ?? 0);
   if (kcal > 0) return null;
   if (c.caffeine > 0) return caffeineDose(c.caffeine, ctx, i.start);
   if (c.creatine > 0 && ctx.creatine) return creatineDose(ctx.creatine);

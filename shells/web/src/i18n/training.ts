@@ -111,9 +111,7 @@ export const training = {
     recordAt: (kg: string) => "record a " + kg,
     rir: "RIR",
     rirNone: "—",
-    rirOptions: ["0 · al limite", "1 · quasi", "2 · buona", "3 · comoda", "4+ · facile"],
     ready: "come ti senti",
-    readyOptions: ["1 · a pezzi", "2 · stanco", "3 · normale", "4 · bene", "5 · al top"],
     then: "poi",
     after: "dopo",
     done: "Serie fatta",
@@ -121,7 +119,6 @@ export const training = {
     startWarm: (n: number) => "Riscaldamento " + n,
     startAria: "Inizia: ",
     cancel: "Annulla",
-    warmChip: "Riscaldamento",
     // the foot's counts (Q-376 (a)): how many set and warm-ups the lit exercise has today
     sets: "serie",
     warmups: "riscaldamento",
@@ -177,6 +174,13 @@ export const training = {
     },
   },
   exercise: {
+    /** One made in place in the Library (W-42): the old form's own words. */
+    make: {
+      add: "Nuovo esercizio",
+      noName: "Dai un nome all’esercizio.",
+      long: "Al massimo 80 caratteri.",
+      taken: "Hai già un esercizio con questo nome.",
+    },
     sessions: (n: number) => F.plural(n, "sessione", "sessioni"),
     best: "Forza stimata",
     maxLoad: "Carico massimo",
@@ -186,16 +190,11 @@ export const training = {
     recordsSoon: "I record arrivano dalla terza sessione.",
     log: "Sessioni",
     never: "Ancora mai fatto.",
-    /** Its box in the Library (Deliver ③): the trend's caption. */
-    e1rmTrend: (n: number) => "e1RM, le ultime " + n + " sessioni",
     noSet: "nessuna serie",
     notInRoutine: "In nessuna scheda.",
     usedIn: "Le schede con questo esercizio",
     /** Its open box in the Library (his §329; PAT-105, PAT-107, VIS-111): tiles only. */
     box: {
-      misure: "Le sue misure",
-      trend: "Andamento",
-      trendFew: (n: number) => n + " su 3",
       /** Its time chart (VIS-115): its lines, its windows. */
       chart: {
         name: "Forza, volume e voto nel tempo",
@@ -204,13 +203,6 @@ export const training = {
         voto: "Voto",
         window: "ultimi {n} giorni",
       },
-      stable: "stabile",
-      perMonth: (pct: string) => pct + " al mese",
-      record: "Record",
-      usual: "Di solito",
-      sets: "Serie",
-      repsShort: "Ripetizioni",
-      load: "Carico",
       muscle: "Muscolo",
       also: "Anche",
       yes: "Sì",
@@ -228,8 +220,6 @@ export const training = {
     next: "La prossima",
     newTitle: "Nuova scheda",
     list: "Le tue schede",
-    none: "Ancora nessuna scheda: componila qui, o salvala da una sessione.",
-    add: "+ Nuova scheda",
     name: "Nome della scheda",
     namePlaceholder: "per esempio: Push",
     exercises: "Esercizi",

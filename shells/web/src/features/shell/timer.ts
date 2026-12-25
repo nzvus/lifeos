@@ -5,7 +5,7 @@
  * script (from the tap to the new page drawn), a tap's action (from the press to its answer read
  * and drawn). Browser only; no React.
  */
-export type Timed = {
+type Timed = {
   at: number;
   kind: "load" | "move" | "tap";
   path: string;
@@ -67,6 +67,10 @@ export function moveDrawn() {
   };
   end();
 }
+
+/** A day drawn on the device (W-237 A2): from the touch to its frame, nothing over the network. */
+export const movedHere = (from: number) =>
+  window.requestAnimationFrame(() => put("move", from, null));
 
 /** The page load: from the page asked to the app ready, its bytes once the browser counted them. */
 export function loadReady() {

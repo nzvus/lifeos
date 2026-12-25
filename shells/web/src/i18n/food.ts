@@ -4,6 +4,9 @@
  */
 import { F } from "@lifeos/kit";
 
+/** «×1,25»: made once, a new one at each call took 28 ms of a day's change on a slow phone. */
+const TIMES = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 2 });
+
 export const food = {
   per100: (unit: string) => `valori per 100 ${unit}`,
   uses: (n: number) =>
@@ -34,7 +37,12 @@ export const food = {
       name +
       "»: se è una sua marca, aggiungila nel suo box. Se è un’altra cosa, premi di nuovo Invio.",
     taken: "Hai già un ingrediente con questo nome.",
+    /** No answer from the server. */
+    lost: "Non è stato salvato. Riprova.",
     noName: "Open Food Facts non dà un nome: scrivilo tu.",
+    /** An assunzione is made with its dose: «+» asks both in one line (W-42). */
+    intakeName: "Nome e dose (3 g)",
+    noDose: "Scrivi anche quanto pesa una dose, in g o ml: per esempio «Magnesio 3 g».",
     foodGone: "Questo ingrediente non c’è più: scegline un altro.",
   },
   /** «Nell'Elenco» on a food voce (W-56, Q-263 (a)): its key, and its toast by what it did. */
@@ -90,6 +98,9 @@ export const food = {
       /** «Di solito» (PAT-107): his usual quantity; the tile's small label says its source. */
       usual: "Di solito",
       mine: "Di solito · tuo",
+      /** An assunzione's dose (FD-64): what it is called, what one carries. */
+      doseName: "Nome della dose",
+      inDose: { caffeine: "Caffeina in una dose", creatine: "Creatina in una dose" },
       roles: {
         breakfast: "Colazione",
         lunch: "Pranzo",
@@ -279,8 +290,7 @@ export const food = {
         /** A factor in the micro columns (Q-334 A, stato §24): «×0,75», the studies' band. */
         factor: {
           /** «×0,75». */
-          times: (kept: number) =>
-            "×" + (kept / 100).toLocaleString("it-IT", { minimumFractionDigits: 2 }),
+          times: (kept: number) => "×" + TIMES.format(kept / 100),
           /** The studies' band, lowest–highest («0,25–0,75», «4,3–7 %»); one value: how many foods gave it. */
           band: (lo: string, hi: string, unit: string, n?: number) =>
             lo !== hi
@@ -311,7 +321,6 @@ export const food = {
     whole: "Il pasto",
     estimate: "Una stima a mano: registrandolo conta come stima, con questi totali.",
     foods: "Ingredienti",
-    openFood: (name: string) => "Apri " + name,
     open: "Apri",
   },
 } as const;
@@ -332,5 +341,7 @@ export const originWord = (source: string): string => {
   if (s.startsWith("estimate")) return "stima";
   // a food's field read from n of its brands (ADR-0068, Q-512 (a))
   if (s.startsWith("brands:")) return "media di " + s.slice(7) + " marche";
+  // a label read by its barcode (`offSource`)
+  if (s.startsWith("open food facts")) return ORIGIN["off"]!;
   return ORIGIN[s] ?? (s.includes("usda") ? "USDA" : "stima");
 };

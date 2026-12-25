@@ -13,11 +13,13 @@ import {
   heatLevel,
   shade,
   type HeatLevel,
+  type HeatZone,
   type MacroKey,
   type NutrientsData,
 } from "./nutrient-rows";
+import { r2 } from "./numbers";
 
-export type RingPart = {
+type RingPart = {
   key: string;
   /** Grams where the part starts and ends, from zero along the macro. */
   g0: number;
@@ -69,7 +71,11 @@ const LIMIT_ON: Partial<Record<MacroKey, "sugars" | "sat">> = {
   fat: "sat",
 };
 
-const r2 = (n: number) => Math.round(n * 100) / 100;
+/** Where the good zone starts and ends; null where it has no such edge. */
+const goodZone = (z: readonly HeatZone[] = []) => {
+  const i = z.findIndex((q) => q.level === "good");
+  return i < 0 ? { lo: null, hi: null } : { lo: z[i]!.from, hi: z[i + 1]?.from ?? null };
+};
 
 /** Tones of the foods' parts in turn, so two meals side by side always differ. */
 const FOOD_TONES = [1, 0.62, 0.82, 0.45];
@@ -81,10 +87,7 @@ export function macroRings(
 ): Ring[] {
   return d.macros.map((m) => {
     if (m.unknown) {
-      const z = m.zones ?? [];
-      const gi = z.findIndex((q) => q.level === "good");
-      const lo = gi >= 0 ? z[gi]!.from : null;
-      const hi = gi >= 0 ? (z[gi + 1]?.from ?? null) : null;
+      const { lo, hi } = goodZone(m.zones);
       return {
         key: m.key,
         v: 0,
@@ -105,9 +108,7 @@ export function macroRings(
     const planned = m.planned ?? 0;
     const v = m.v + planned;
     const z = m.zones ?? [];
-    const gi = z.findIndex((q) => q.level === "good");
-    const lo = gi >= 0 ? z[gi]!.from : null;
-    const hi = gi >= 0 ? (z[gi + 1]?.from ?? null) : null;
+    const { lo, hi } = goodZone(z);
     const scale = Math.max(v * 1.05, (hi ?? m.t ?? v) * 1.15) || 1;
     // a floor is judged only once it already reaches the good zone: below, the rest may (Q-282 (a))
     const level =
@@ -197,7 +198,7 @@ function sum(m: Record<string, number> | undefined) {
   return Object.values(m ?? {}).reduce((a, v) => a + v, 0);
 }
 
-export type Stretch = {
+type Stretch = {
   /** Share of the piece, 0–1. */
   w: number;
   level: HeatLevel;
@@ -240,10 +241,6 @@ export function arcPath(cx: number, cy: number, R: number, a: number, b: number)
   const large = (bb - a) * 360 > 180 ? 1 : 0;
   return `M${x0} ${y0} A${R} ${R} 0 ${large} 1 ${x1} ${y1}`;
 }
-
-/** Smooth both ways (the kit's `--ease` is an ease-out; this one reads well in reverse too). */
-export const ease = (t: number) =>
-  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
 /** The ring's stroke and the gap between parts (px). */
 export const SW = 7;

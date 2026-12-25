@@ -9,7 +9,7 @@
  */
 import { MODEL_WORDS } from "./judgements";
 
-export type About = {
+type About = {
   /** «Cos'è»: one sentence. */
   what: string;
   /** «Cosa tocca»: where the app uses it. */
@@ -599,9 +599,6 @@ export const ABOUT: Readonly<Record<string, About>> = Object.fromEntries([
   ...keyed("type", TYPES),
   ...keyed("kind", ENTRIES),
 ]);
-
-export const aboutOf = (family: string, key: string): About | undefined =>
-  ABOUT[family + ":" + key];
 
 /**
  * The texts as the kit's pieces ask for them (`AboutWords`): the kit names two nutrients its own

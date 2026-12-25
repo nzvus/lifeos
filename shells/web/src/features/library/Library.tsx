@@ -24,6 +24,7 @@ import { useObjectVerbs, type VerbServer } from "@/features/objects/use-object-v
 import { common } from "@/i18n/common";
 import { add } from "@/i18n/add";
 import { food } from "@/i18n/food";
+import { training } from "@/i18n/training";
 import { FoodPlanBox } from "./boxes";
 import { ExercisePlanBox } from "./exercise-box";
 import { LibraryMealBox, mealPrice } from "./MealIngredients";
@@ -35,6 +36,7 @@ import { catalogType } from "@lifeos/core/kinds/catalog";
 import { WAY_FIELD } from "@lifeos/core/kinds/object-types";
 import { disusedFilter, thingMark } from "@lifeos/core/catalog/disused";
 import {
+  canLog,
   firstPick,
   headValue,
   nameOfId,
@@ -46,18 +48,18 @@ import {
 
 const w = food.meal;
 const W = common.list;
-/** «+» of a list not made in place yet: its word and its page. */
-const NEW_HREF: Record<Tab, string> = {
-  foods: "/cibo/cibo/nuovo",
-  intakes: "/aggiungi/assunzione",
-  meals: "/cibo/pasto/nuovo",
-  exercises: "/corpo/esercizio/nuovo",
-};
+/** What «+» makes in place, by list. */
+const MAKES = {
+  foods: "cibo",
+  meals: "pasto",
+  exercises: "exercise",
+  intakes: "intake",
+} as const satisfies Record<Tab, string>;
 const NEW_WORD: Record<Tab, string> = {
   foods: food.make.cibo,
   intakes: food.make.assunzione,
   meals: food.make.pasto,
-  exercises: "Nuovo esercizio",
+  exercises: training.exercise.make.add,
 };
 /** Each list's word, its catalog type (whose sort keys it reads) and where one is made. */
 const TABS = {
@@ -168,13 +170,14 @@ function List({
       ? { onRename: (name: string) => verbs.rename!(r.obj!.type, r.obj!.id, name) }
       : {}),
   });
-  // «+» at the head of the foods or the meals (VIS-110, his §233): made, its own box opens
+  // «+» at the head of a list (VIS-110, his §233): made, its own box opens
   const made = (name: string) => {
     setOpenName(name);
     setQuery(name);
   };
   // the type's declared keys (MOD-66); the pick held here: each row's number says the key on
   const keys = catalogType(TABS[tab].type)!.list.sort;
+  const makes = MAKES[tab];
   const [pick, setPick] = useState<CollectionPick>(() => firstPick(keys));
   const sort = pick.sort as SortKey;
   // each food's brands, for a meal line's brand held (his §311, Q-51 (a))
@@ -231,8 +234,9 @@ function List({
     onClick: () =>
       void server
         .log!.now("item:" + id)
+        .catch(() => null)
         .then((p) =>
-          "id" in p
+          p && "id" in p
             ? verbs.say(name + " · " + add.inPlace.logged, undoOf(server.log!.revert, p))
             : verbs.say(add.inPlace.failed),
         ),
@@ -265,9 +269,10 @@ function List({
     verbs.rename &&
     verbs.editValue && {
       add: async (dish, name, from) => {
-        const a = await addWay(dish, name, from);
-        const no = await verbs.saved(Promise.resolve(a));
-        return a.ok && a.made ? { made: a.made } : { refused: no ?? "" };
+        const made = addWay(dish, name, from);
+        const no = await verbs.saved(made);
+        const a = no === null ? await made : null;
+        return a?.ok && a.made ? { made: a.made } : { refused: no ?? "" };
       },
       rename: (id, name, first) =>
         first
@@ -317,7 +322,10 @@ function List({
         // its foods change in place (his §167).
         actions={[
           // logged now in one tap, «Annulla» in the toast (PAT-60, Q-178 (a)): no form
-          ...(server.log ? [logAction(log?.id ?? meal.id, log?.name ?? r.name)] : []),
+          // — nothing to log in one with no food left (W-244)
+          ...(server.log && canLog(meal)
+            ? [logAction(log?.id ?? meal.id, log?.name ?? r.name)]
+            : []),
           ...acts(r).filter((a) => a.key !== "startFrom"),
         ]}
         words={w.views}
@@ -327,7 +335,6 @@ function List({
                 readFoods: server.food?.lines,
                 server: server.meal,
                 brandsOf,
-                said: (undo) => verbs.say(common.states.saved, undo),
                 saved: verbs.saved,
                 refused: (why) => verbs.say(why),
                 heldRow: (id) => {
@@ -380,11 +387,7 @@ function List({
       // An exercise opens in place (PAT-30 level 1, Deliver ③): facts, e1RM trend.
       <ExercisePlanBox
         key={r.key}
-        {...(r.obj && verbs.rename
-          ? {
-              onRename: (name: string) => verbs.rename!(r.obj!.type, r.obj!.id, name),
-            }
-          : {})}
+        {...opened(r)}
         {...(r.obj && verbs.editValue
           ? {
               onEdit: (key: string, v: string | number | boolean | null) =>
@@ -413,7 +416,13 @@ function List({
         {...(stamp ? { stamp } : {})}
         entry={row(tab, r, value(r), !r.products)}
         value={(values) => value({ ...r, values })}
-        actions={acts(r)}
+        // an assunzione's dose, now, as a pasto's (W-42): «Annulla» in the toast
+        actions={[
+          ...(tab === "intakes" && server.log && r.foodId && !r.archived
+            ? [logAction(r.foodId, r.name)]
+            : []),
+          ...acts(r),
+        ]}
         sources={CRITERION_SOURCES}
         {...(server.brand
           ? {
@@ -421,19 +430,9 @@ function List({
               onPack: {
                 addPack: server.brand.addPack,
                 // a confezione's grams typed on its held tile (Q-463 (M1)): «Salvato · Annulla»
-                setPack: async (
-                  id: string,
-                  size: number,
-                  unit: "g" | "ml",
-                  before: number,
-                ) => {
-                  const refused = await server.brand!.setPack(id, size, unit);
-                  if (!refused)
-                    verbs.say(
-                      common.states.saved,
-                      () => void server.brand!.setPack(id, before, unit),
-                    );
-                  return refused;
+                setPack: async (id: string, size: number, unit: "g" | "ml") => {
+                  const a = await server.brand!.setPack(id, size, unit);
+                  return a.ok ? verbs.saved(Promise.resolve(a)) : a.refused;
                 },
               },
               onCode: server.brand,
@@ -449,14 +448,8 @@ function List({
         {...(server.brand?.packPrice
           ? {
               onPackPrice: async (formatId: string, euros: number) => {
-                const r = await server.brand!.packPrice!(formatId, euros);
-                if ("refused" in r) return r.refused;
-                // «Annulla»: what that day had, or none
-                verbs.say(
-                  common.states.saved,
-                  () => void server.brand!.packPrice!(formatId, (r.before ?? 0) / 100),
-                );
-                return null;
+                const a = await server.brand!.packPrice!(formatId, euros);
+                return a.ok ? verbs.saved(Promise.resolve(a)) : a.refused;
               },
             }
           : {})}
@@ -468,7 +461,14 @@ function List({
                 verbs.editValue!("food", id, "start", s),
             }
           : {})}
+        {...(verbs.editValue
+          ? {
+              onDoseName: (id: string, n: string) =>
+                verbs.editValue!("food", id, "doseName", n.slice(0, 30)),
+            }
+          : {})}
         {...(verbs.editEstimate ? { onEstimate: verbs.editEstimate } : {})}
+        onRefused={(why) => verbs.say(why)}
         {...(verbs.bin ? { onBin: (w, id, name) => void verbs.bin!(w, id, name) } : {})}
       />
     ) : (
@@ -487,11 +487,11 @@ function List({
         query={query}
         onQuery={setQuery}
         head={({ query, onQuery: setQuery }) =>
-          server.make && (tab === "foods" || tab === "meals") ? (
+          server.make ? (
             // the list's actions at its head, with its search (VIS-110, his §233)
             <MakeInPlace
               key={"make-" + tab}
-              kind={tab === "foods" ? "cibo" : "pasto"}
+              kind={makes}
               make={server.make}
               {...(server.brand ? { lookup: server.brand.lookup } : {})}
               query={query}
@@ -501,11 +501,9 @@ function List({
               onMade={made}
             />
           ) : (
-            // not made in place yet (an exercise): the same head, «+» opens where one is made
             <ListHead
               query={query}
               onQuery={setQuery}
-              addHref={NEW_HREF[tab]}
               words={{ search: W.search, add: NEW_WORD[tab], name: NEW_WORD[tab] }}
             />
           )

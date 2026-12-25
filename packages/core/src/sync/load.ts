@@ -9,7 +9,7 @@
  * Node-free: a device reads the answer's schema.
  */
 import { eq, sql } from "drizzle-orm";
-import { z } from "zod";
+import * as z from "zod";
 import { V2_TABLES, type V2TableKey, type V2Tables } from "../account/export-file";
 import type { Db } from "../db/db";
 import { user } from "../db/schema/auth";

@@ -24,20 +24,22 @@ import {
   readFoodByBarcode,
   readFoodName,
   setEstimate,
+  setIntake,
   setPackPrice,
   setPackSize,
-  type EstimateBefore,
+  type ValueSources,
   type FoodValueError,
 } from "@lifeos/core/food/edit";
 import { removeBrand, removePack, type Removed } from "@lifeos/core/food/remove";
 import { revertToken, withUndo } from "@/app/_server/undo";
 import { isValidGtin } from "@lifeos/core/food/barcode";
+import { typedIntake } from "@lifeos/core/food/intake";
+import { isPackName } from "@lifeos/core/food/pack-name";
 import { fetchOff } from "@/app/_server/openfoodfacts";
 import { dryRun } from "@lifeos/core/db/dry-run";
-import type { OffPrefill } from "@lifeos/core/food/off";
 import { readLibrary } from "../../../oggi/elenco/library-data";
 import type { BarcodeAnswer, CodeOffer } from "@/features/library/code-band";
-import { OFF_EXTRAS } from "@lifeos/core/food/off";
+import { OFF_EXTRAS, offSource, type OffPrefill } from "@lifeos/core/food/off";
 import { ownerClock } from "@/app/_server/clock";
 import { logicalDay } from "@lifeos/core/engines/time";
 import { readFoodChoices } from "@lifeos/core/food/catalog";
@@ -51,6 +53,12 @@ const WORDS: Record<FoodValueError, string> = {
   too_much: "È troppo per 100 g: controlla il numero.",
   nova: "NOVA va da 1 a 4.",
 };
+
+/** A pack's name, its size written with its unit («500 g»); null for a size that makes none. */
+function packName(size: string | null | undefined, unit: "g" | "ml"): string | null {
+  const name = size ? F.num(Number(size), unit) : "";
+  return isPackName(name) ? name : null;
+}
 
 /** The name of a live food this one likely repeats (ADR-0060 slice f), or null. */
 async function nearFood(
@@ -120,6 +128,9 @@ export async function saveFood(
   const unit = form["unit"] === "ml" ? "ml" : "g";
   const barcode = isValidGtin(form["barcode"] ?? "") ? form["barcode"]! : null;
   const { packageSize, ...values } = extra;
+  // a code is a pack's, and a pack is named by its size (FD-03, W-201): asked, never «confezione»
+  if ((barcode || packageSize) && !packName(packageSize, unit))
+    return again({ packageSize: foodWords.brands.packBad });
   const made = await createFood(
     db,
     owner,
@@ -163,7 +174,11 @@ export async function saveProduct(
   }
   const db = await getDb();
   const barcode = isValidGtin(form["barcode"] ?? "") ? form["barcode"]! : null;
-  const size = (form["packageSize"] ?? "").trim().replace(",", ".");
+  const typed = (form["packageSize"] ?? "").trim().replace(",", ".");
+  const size = /^\d+(\.\d+)?$/.test(typed) ? typed : null;
+  const unit = form["unit"] === "ml" ? "ml" : "g";
+  if ((barcode || typed) && !packName(size, unit))
+    return again({ packageSize: foodWords.brands.packBad });
   // From a scan («È una marca di un tuo cibo?»): a brand it already has gets a new format.
   const known = barcode ? await productByBrand(db, owner, foodId, checked.name) : null;
   if (!known) {
@@ -172,16 +187,10 @@ export async function saveProduct(
     if (made === "taken")
       return again({ name: "Questo ingrediente ha già questa marca." });
   }
-  if (barcode || /^\d+(\.\d+)?$/.test(size))
-    await addBrandFormat(
-      db,
-      owner,
-      foodId,
-      form["unit"] === "ml" ? "ml" : "g",
-      checked.name,
-      /^\d+(\.\d+)?$/.test(size) ? size : null,
-      barcode,
-    );
+  const pack = size
+    ? await addBrandFormat(db, owner, foodId, unit, checked.name, size, barcode)
+    : null;
+  if (pack === "taken") return again({ packageSize: foodWords.brands.packTaken });
   revalidatePath("/", "layout");
   redirect("/cibo/cibo/" + foodId);
 }
@@ -189,7 +198,9 @@ export async function saveProduct(
 /**
  * The format a scan or a package brings (ADR-0060): under the food's product of
  * that brand (made when missing; «marca non indicata» with no brand), named by
- * its size («500 g»), with the barcode. Nothing when there is neither.
+ * its size («500 g»), with the barcode. A code with no size (Open Food Facts gives none) makes no
+ * pack: it stays on the brand made here (W-201). Nothing when there is neither. "taken": that
+ * pack is there with another barcode, and keeps it.
  */
 async function addBrandFormat(
   db: Awaited<ReturnType<typeof getDb>>,
@@ -199,22 +210,20 @@ async function addBrandFormat(
   brand: string,
   size: string | null,
   barcode: string | null,
-): Promise<void> {
-  if (!brand && !size && !barcode) return;
+): Promise<"taken" | null> {
+  if (!brand && !size && !barcode) return null;
   const name = brand || "marca non indicata";
+  const pack = packName(size, unit);
   let product = await productByBrand(db, owner, foodId, name);
   if (!product) {
-    const made = await createProduct(db, owner, foodId, name, {});
-    if (typeof made !== "object") return;
+    const code = pack ? null : barcode;
+    const made = await createProduct(db, owner, foodId, name, {}, undefined, code);
+    if (typeof made !== "object") return null;
     product = made.id;
   }
-  if (!size && !barcode) return;
-  await createFormat(db, owner, product, {
-    name: size ? F.num(Number(size), unit) : "confezione",
-    unit,
-    size,
-    barcode,
-  });
+  if (!pack) return null;
+  const f = { name: pack, unit, size, barcode };
+  return (await createFormat(db, owner, product, f)) === "taken" ? "taken" : null;
 }
 
 /**
@@ -256,50 +265,51 @@ export async function addPack(
     barcode: null,
   });
   if (made === "taken") return foodWords.brands.packTaken;
+  if (made === "name") return foodWords.brands.packBad;
   if (!made) return foodWords.brands.gone;
   revalidatePath("/", "layout");
   return null;
 }
 
+/** A change made in place: its «Annulla» token, or why not, in words. */
+type Undoable = { ok: true; undo: string | null } | { ok: false; refused: string };
+
 /**
  * A pack's price typed in its box, in € (his Q-52 (a)): a purchase of it today; null when done,
  * else why not; `undo` puts back what that day had (none: taken out).
  */
-export async function packPrice(
-  formatId: string,
-  euros: number,
-): Promise<{ refused: string } | { before: number | null }> {
-  if (!(euros >= 0) || euros > 1000) return { refused: foodWords.brands.priceBad };
+export async function packPrice(formatId: string, euros: number): Promise<Undoable> {
+  if (!(euros >= 0) || euros > 1000)
+    return { ok: false, refused: foodWords.brands.priceBad };
   const owner = await requireOwner();
+  const db = await getDb();
   const { clock } = await ownerClock();
-  const r = await setPackPrice(
-    await getDb(),
-    owner,
-    formatId,
-    Math.round(euros * 100),
-    logicalDay(new Date(), clock),
+  const day = logicalDay(new Date(), clock);
+  const { value, undo } = await withUndo(owner, () =>
+    setPackPrice(db, owner, formatId, Math.round(euros * 100), day),
   );
-  if (r === "gone") return { refused: foodWords.brands.gone };
+  if (value === "gone") return { ok: false, refused: foodWords.brands.gone };
   revalidatePath("/", "layout");
-  return r;
+  return { ok: true, undo };
 }
 
+/** A pack's size changed: its undo gives back its name too, a word stored before (W-201). */
 export async function setPack(
   formatId: string,
   size: number,
   unit: "g" | "ml",
-): Promise<string | null> {
-  if (!(size > 0)) return foodWords.brands.packBad;
-  const ok = await setPackSize(
-    await getDb(),
-    await requireOwner(),
-    formatId,
-    String(size),
-    F.num(size, unit),
+): Promise<Undoable> {
+  const no = (refused: string) => ({ ok: false as const, refused });
+  if (!(size > 0)) return no(foodWords.brands.packBad);
+  const owner = await requireOwner();
+  const db = await getDb();
+  const { value, undo } = await withUndo(owner, () =>
+    setPackSize(db, owner, formatId, String(size), F.num(size, unit)),
   );
-  if (!ok) return foodWords.brands.gone;
+  if (value === "name") return no(foodWords.brands.packBad);
+  if (!value) return no(foodWords.brands.gone);
   revalidatePath("/", "layout");
-  return null;
+  return { ok: true, undo };
 }
 
 /**
@@ -334,29 +344,25 @@ export async function binBack(token: string): Promise<boolean> {
 }
 
 /**
- * A kind or micro per 100 of a food or brand typed in place (his §224): what was there before
- * (for «Annulla»), or why not in his words. `before` given: it is put back as it was.
+ * A kind or micro per 100 of a food or brand typed in place (his §224); null takes it away. Its
+ * undo puts back the stored row, its source and confidence too (undo-2).
  */
 export async function estimateSet(
   itemId: string,
   field: string,
   value: number | null,
-  before?: EstimateBefore,
-): Promise<{ before: EstimateBefore } | { refused: string }> {
-  if (value !== null && !(value >= 0)) return { refused: foodWords.brands.estimateBad };
-  const back = before?.num !== undefined && before.source !== null;
-  const r = await setEstimate(
-    await getDb(),
-    await requireOwner(),
-    itemId,
-    field,
-    before ? before.num : value === null ? null : String(value),
-    back ? { source: before!.source!, confidence: before!.confidence ?? "1" } : undefined,
+): Promise<Undoable> {
+  const no = (refused: string) => ({ ok: false as const, refused });
+  if (value !== null && !(value >= 0)) return no(foodWords.brands.estimateBad);
+  const owner = await requireOwner();
+  const db = await getDb();
+  const { value: was, undo } = await withUndo(owner, () =>
+    setEstimate(db, owner, itemId, field, value === null ? null : String(value)),
   );
-  if (r === "gone") return { refused: foodWords.brands.gone };
-  if (r === "field") return { refused: foodWords.brands.estimateBad };
+  if (was === "gone") return no(foodWords.brands.gone);
+  if (was === "field") return no(foodWords.brands.estimateBad);
   revalidatePath("/", "layout");
-  return { before: r };
+  return { ok: true, undo };
 }
 
 /**
@@ -377,10 +383,16 @@ export async function barcodeLookup(code: string): Promise<BarcodeAnswer> {
   return { status: "found", name: off.prefill.name, brand: off.prefill.description };
 }
 
+/** Each value read from Open Food Facts by `code`, with where it comes from (MOD-12, W-201). */
+const readBy = (code: string, values: Readonly<Record<string, string>>): ValueSources =>
+  Object.fromEntries(Object.keys(values).map((f) => [f, offSource(code)]));
+
 /**
  * «Aggiungi come marca» (his §226): the product Open Food Facts gives for `code` becomes a brand
  * of this food — its label's values, its pack and the code on it (ADR-0060); a field in `keep`
- * stays the food's (Q-464 (P1): a tile tapped in the preview keeps his value).
+ * stays the food's (Q-464 (P1): a tile tapped in the preview keeps his value). "size": the brand
+ * is there already and the code came with no size, so with no pack to go on (W-201); "taken": its
+ * pack has another code.
  */
 async function brandFromCode(
   db: Awaited<ReturnType<typeof getDb>>,
@@ -396,10 +408,14 @@ async function brandFromCode(
       prefill[f] && !keep.includes(f) ? [[f, prefill[f]]] : [],
     ),
   );
-  const made = await createProduct(db, owner, foodId, brand, values);
+  const sized = packName(prefill.packageSize, prefill.unit) !== null;
+  const code = sized ? null : barcode;
+  const from = readBy(barcode, values);
+  const made = await createProduct(db, owner, foodId, brand, values, from, code);
   if (made === "gone") return made;
+  if (made === "taken" && !sized) return "size" as const;
   // a brand of that name already there: the code goes on it, its values stay as they are
-  await addBrandFormat(
+  const pack = await addBrandFormat(
     db,
     owner,
     foodId,
@@ -408,7 +424,7 @@ async function brandFromCode(
     prefill.packageSize || null,
     barcode,
   );
-  return { brand, made };
+  return pack ?? { brand, made };
 }
 
 /**
@@ -431,6 +447,8 @@ export async function offerFromCode(
   return dryRun(await getDb(), async (tx): Promise<CodeOffer> => {
     const r = await brandFromCode(tx, owner, foodId, off.prefill, code, keep);
     if (r === "gone") return { say: W.gone };
+    if (r === "size") return { say: W.packBad };
+    if (r === "taken") return { say: W.packTaken };
     const lib = await readLibrary(
       tx,
       owner,
@@ -466,6 +484,8 @@ export async function addBrandFromCode(
   const owner = await requireOwner();
   const r = await brandFromCode(db, owner, foodId, off.prefill, code, keep);
   if (r === "gone") return { ok: false, say: W.gone };
+  if (r === "size") return { ok: false, say: W.packBad };
+  if (r === "taken") return { ok: false, say: W.packTaken };
   revalidatePath("/", "layout");
   return { ok: true, say: r.made === "taken" ? W.code.onBrand(r.brand) : W.code.added };
 }
@@ -547,6 +567,28 @@ export async function newFood(name: string, twinOk: boolean): Promise<MadeInPlac
 }
 
 /**
+ * «+ Nuova assunzione» (W-42, PAT-60, FD-64): its name and what one dose weighs, in one line; the
+ * dose's name, its caffeina, creatina and kcal are then typed in its box (PAT-13).
+ */
+export async function newIntake(typed: string): Promise<MadeInPlace> {
+  const t = typedIntake(typed);
+  if (!t) return { refused: foodWords.make.noDose };
+  const checked = checkFood(t.name, {});
+  if (!checked.ok)
+    return {
+      refused: RECIPE_WORDS[checked.name ?? "empty"].replace("pasto", "cibo"),
+    };
+  const db = await getDb();
+  const owner = await requireOwner();
+  // no kcal, as the old form's empty field: energy-free until typed (FD-64)
+  const made = await createFood(db, owner, checked.name, t.unit, { kcal: "0" });
+  if (made === "taken") return { refused: foodWords.make.taken };
+  await setIntake(db, owner, made.id, { intake: true, dose: t.dose, doseName: null });
+  revalidatePath("/", "layout");
+  return { made: checked.name };
+}
+
+/**
  * The barcode band of a new food (his §228, K2): what Open Food Facts gives for `code` becomes the
  * food — its name, its label's values and micros — and its brand carries the pack and the code
  * (ADR-0060), as the old «Nuovo cibo» page did.
@@ -574,7 +616,8 @@ export async function newFoodFromCode(code: string): Promise<MadeInPlace> {
   const extras = Object.fromEntries(
     Object.entries(p.extras).filter(([, v]) => v && /^\d{1,6}(\.\d{1,3})?$/.test(v)),
   ) as Record<string, string>;
-  const made = await createFood(db, owner, name, p.unit, values, null, extras);
+  const from = readBy(code, { ...extras, ...values });
+  const made = await createFood(db, owner, name, p.unit, values, null, extras, from);
   if (made === "taken") return { refused: foodWords.make.taken };
   await addBrandFormat(
     db,

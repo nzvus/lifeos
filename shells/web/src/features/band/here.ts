@@ -6,7 +6,15 @@ import type { BandHand } from "@lifeos/app/device/band";
 import type { DayClock } from "@lifeos/core/engines/time";
 import { keptFor } from "./kept";
 import { lastDay, type LastDay } from "./last-day";
-import { bandRun, look, type Deps, type Said, type Send, type Trouble } from "./run";
+import {
+  bandRun,
+  look,
+  type Deps,
+  type Kept,
+  type Said,
+  type Send,
+  type Trouble,
+} from "./run";
 import { BAND_WRITES } from "./writes";
 
 /** What the server says of the user, for the phone's run (`app/_server/band.ts`). */
@@ -17,7 +25,7 @@ export type Shown = {
   read: number | null;
   trouble: Trouble | null;
   last: LastDay | null;
-};
+} & Pick<Kept, "days" | "to" | "mute">;
 let shown: Shown | null = null;
 const ears = new Set<() => void>();
 export const shownNow = () => shown;
@@ -27,11 +35,22 @@ export function hear(ear: () => void): () => void {
 }
 
 function depsOf(hand: BandHand, { owner, clock, send }: BandUser): Deps {
-  const kept = keptFor(owner, window.localStorage);
+  const store = keptFor(owner, window.localStorage);
+  const tell = (now: Pick<Shown, "trouble" | "last">) => {
+    const { read, days, to, mute } = store.get();
+    shown = { owner, read, days, to, mute, ...now };
+    ears.forEach((ear) => ear());
+  };
+  const kept: Deps["kept"] = {
+    get: store.get,
+    set(k) {
+      store.set(k);
+      if (shown?.owner === owner) tell({ trouble: shown.trouble, last: shown.last });
+    },
+  };
   const say = ({ trouble, facts }: Said) => {
     const last = facts ? lastDay(facts) : shown?.owner === owner ? shown.last : null;
-    shown = { owner, read: kept.get().read, trouble, last };
-    ears.forEach((ear) => ear());
+    tell({ trouble, last });
   };
   return { hand, owner, clock, send, writes: BAND_WRITES, now: Date.now, kept, say };
 }
@@ -53,6 +72,6 @@ export async function choose(hand: BandHand, user: BandUser): Promise<void> {
   const got = await hand.choose().catch(() => null);
   if (!got || (!got.ok && got.reason === "cancelled")) return;
   if (!got.ok) return d.say({ trouble: "refused" });
-  await look(d);
+  await look(d, true);
   void inLine(() => bandRun(d, true));
 }

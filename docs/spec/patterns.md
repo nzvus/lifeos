@@ -442,8 +442,8 @@ A screen is only a composition of these pieces (PRD-18).
   va rimossa», «l'aggiunta e la barra di selezione devono essere uniformate nel design tra
   tutte le sottopagine»): the Library is always an area's; **«Tutto» is gone** — `/oggi/elenco`
   opens the area he last had open, else Food. Every list has one head: `ListHead` (search, «+»
-  beside it) and the sort band under it; WHEN a type is not made in place yet (exercise,
-  routine, route) THEN «+» is the same tile and opens where it is made. A list whose type or
+  beside it) and the sort band under it; WHEN a type is not made in place yet (routine)
+  THEN «+» is the same tile and opens where it is made. A list whose type or
   kind is put away is not offered (Pantry).
 - **PAT-50** Every number shown is a `Metric` value through `F` (format, unit, 24 h). Kit: `F` ✓.
 - **PAT-51** **Perché?**: tapping a number opens one sheet generated from its metric

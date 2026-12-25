@@ -4,7 +4,7 @@
  * not a timing is dropped, never written; at most `MAX` a batch.
  * Written through the door like every write (PAT-24, Q-552 (a)): `recordTimingsVerb`.
  */
-import { z } from "zod";
+import * as z from "zod";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { TIMING_DEVICES, TIMING_KINDS } from "../db/schema/measures";
@@ -21,7 +21,7 @@ const timing = z.object({
   bytes: z.number().int().min(0).max(2_000_000_000).nullable(),
   device: z.enum(TIMING_DEVICES),
 });
-export type Timing = z.infer<typeof timing>;
+type Timing = z.infer<typeof timing>;
 
 /** The timings of a batch, each checked alone: a bad one is dropped, the rest kept. */
 export function parseTimings(body: unknown): Timing[] {

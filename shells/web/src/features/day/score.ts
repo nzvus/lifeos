@@ -49,6 +49,8 @@ import {
   type WaterSay,
 } from "@lifeos/app/day/water";
 import { scoreBox, type ScoreWords } from "@lifeos/app/day/score-box";
+import { mean } from "@lifeos/core/engines/stats";
+import { storedServings } from "@lifeos/core/entries/stored";
 
 // the water's compute and the day's sleep moved to packages/app (Q-589 (a)); read here as before
 export { sleepOfDay };
@@ -78,7 +80,7 @@ function mealArgs(
       values: l.values,
       estimates: lineEstimates(l, estimates),
     })),
-    typeof meal.values["servings"] === "string" ? meal.values["servings"] : null,
+    storedServings(meal),
     targets,
     microTargets,
     portion,
@@ -229,8 +231,6 @@ function boxScore(
 
 const yes = (v: unknown) =>
   v === true || v === "true" ? true : v === false || v === "false" ? false : null;
-const servingsOf = (i: DayItem) =>
-  typeof i.values["servings"] === "string" ? i.values["servings"] : null;
 
 /**
  * What the night's box says when the night came in pieces (sleep.md §6): the hours slept, bed and
@@ -292,7 +292,10 @@ export function weighScore(
     hour: at !== null && at >= 0 && at < 1440 ? Math.floor(at / 60) : null,
     ateBeforeKcal: items
       .filter((i) => mealPart(i) && done(i) && before(i))
-      .reduce((a, i) => a + Number(lineTotals(i.lines, servingsOf(i))["kcal"] ?? 0), 0),
+      .reduce(
+        (a, i) => a + Number(lineTotals(i.lines, storedServings(i))["kcal"] ?? 0),
+        0,
+      ),
     trainedBefore: items.some((i) => sessionPart(i) && done(i) && before(i)),
     yesterday: null,
     usual: null,
@@ -474,7 +477,6 @@ export function sleepGrown(
     },
   );
   const nights = [...before, { bed: h(n.bed, ctx.date), wake: h(n.wake, ctx.date) }];
-  const mean = (xs: number[]) => xs.reduce((a, x) => a + x, 0) / xs.length;
   const usual =
     before.length >= 3
       ? { bed: mean(before.map((x) => x.bed)), wake: mean(before.map((x) => x.wake)) }

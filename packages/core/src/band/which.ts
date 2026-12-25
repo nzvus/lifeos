@@ -169,7 +169,7 @@ export type NightRead<R> = {
 };
 
 /** Under this a typed piece outside the band's night is a nap, not half of a night it missed. */
-const NAP_UNDER_MS = 3 * 3_600_000;
+export const NAP_UNDER_MS = 3 * 3_600_000;
 
 /**
  * The typed pieces that are naps beside the band's night, when the others are that same night

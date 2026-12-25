@@ -7,18 +7,12 @@
  * hands back what was typed, and the form is drawn again from it. A sleep
  * says under its times which night it is, as it will be saved.
  */
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { Field, FormError } from "@lifeos/kit";
 import { nightWords, type EntryForm } from "./entry-form";
+import { usePosted, type PostAction, type Posted } from "../posted";
 
-export type SaveState = {
-  /** Form name → the error in words. */
-  errors: Record<string, string>;
-  /** Form name → what was typed, to draw the form again. */
-  values: Record<string, string>;
-  /** Bumped on each answer, so the form is drawn again from `values`. */
-  n: number;
-};
+export type SaveState = Posted;
 
 export function EntrySheet({
   form,
@@ -38,15 +32,9 @@ export function EntrySheet({
   nowMin?: number | null;
   initial: Record<string, string>;
   closeHref: string;
-  action: (state: SaveState, data: FormData) => Promise<SaveState>;
+  action: PostAction;
 }) {
-  const [state, submit, pending] = useActionState(action, {
-    errors: {},
-    values: initial,
-    n: 0,
-  });
-  const v = state.values;
-  const e = state.errors;
+  const { v, e, n, submit, pending } = usePosted(action, initial);
   const [typed, setTyped] = useState<Record<string, string>>({});
   const span = {
     start: v["start"] ?? "",
@@ -57,7 +45,7 @@ export function EntrySheet({
   const night = form.byEnd ? nightWords(day, span, boundaryMin, nowMin) : null;
   return (
     <form
-      key={state.n}
+      key={n}
       action={submit}
       className="k-sheet-wrap k-screen"
       onChange={(ev) => {

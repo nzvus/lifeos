@@ -7,6 +7,7 @@
  * outdoor training and the correlations (E8).
  */
 import type { IsoDate } from "../time/date";
+import { meanOrNull } from "../stats";
 
 export const HOURLY = [
   "temperature_2m",
@@ -18,36 +19,28 @@ export const HOURLY = [
 ] as const;
 export const AIR = ["pm2_5", "pm10", "european_aqi"] as const;
 
-export type Place = { latitude: number; longitude: number; timeZone: string };
+type Place = { latitude: number; longitude: number; timeZone: string };
 
-/** The forecast request for a range of days (times come back local to `timeZone`). */
-export function weatherUrl(p: Place, from: IsoDate, to: IsoDate): string {
-  const q = new URLSearchParams({
+/** What every request asks: the place, `what`, the days (times come back local to `timeZone`). */
+const asked = (p: Place, what: Record<string, string>, from: IsoDate, to: IsoDate) =>
+  new URLSearchParams({
     latitude: p.latitude.toFixed(3),
     longitude: p.longitude.toFixed(3),
-    hourly: HOURLY.join(","),
-    daily: "sunrise,sunset",
+    ...what,
     timezone: p.timeZone,
     start_date: from,
     end_date: to,
   });
-  return `https://api.open-meteo.com/v1/forecast?${q}`;
-}
 
-export function airUrl(p: Place, from: IsoDate, to: IsoDate): string {
-  const q = new URLSearchParams({
-    latitude: p.latitude.toFixed(3),
-    longitude: p.longitude.toFixed(3),
-    hourly: AIR.join(","),
-    timezone: p.timeZone,
-    start_date: from,
-    end_date: to,
-  });
-  return `https://air-quality-api.open-meteo.com/v1/air-quality?${q}`;
-}
+/** The forecast request for a range of days. */
+export const weatherUrl = (p: Place, from: IsoDate, to: IsoDate): string =>
+  `https://api.open-meteo.com/v1/forecast?${asked(p, { hourly: HOURLY.join(","), daily: "sunrise,sunset" }, from, to)}`;
+
+export const airUrl = (p: Place, from: IsoDate, to: IsoDate): string =>
+  `https://air-quality-api.open-meteo.com/v1/air-quality?${asked(p, { hourly: AIR.join(",") }, from, to)}`;
 
 /** One imported hour: local date and hour, the values that came, and where from. */
-export type WeatherHour = {
+type WeatherHour = {
   day: IsoDate;
   hour: number;
   values: Record<string, number>;
@@ -101,7 +94,7 @@ export function mergeHours(
   );
 }
 
-export type DayWeather = {
+type DayWeather = {
   day: IsoDate;
   /** The day's highest apparent temperature, °C (E10's heat margin). */
   maxApparent: number | null;
@@ -110,9 +103,6 @@ export type DayWeather = {
   /** Hours from sunrise to sunset (mood). */
   daylightH: number | null;
 };
-
-const mean = (xs: number[]) =>
-  xs.length ? xs.reduce((a, x) => a + x, 0) / xs.length : null;
 
 /** A day's summary from its hours (and the evening before, for the night) and its sunrise/sunset. */
 export function dayWeather(
@@ -142,7 +132,7 @@ export function dayWeather(
   return {
     day,
     maxApparent: apparent.length ? Math.max(...apparent) : null,
-    night: mean(night),
+    night: meanOrNull(night),
     daylightH: rise !== null && set !== null && set > rise ? (set - rise) / 60 : null,
   };
 }
@@ -237,7 +227,7 @@ export function dayChips(
     set: minuteOf(sun?.sunset),
     maxC: t.length ? Math.max(...t) : null,
     minC: t.length ? Math.min(...t) : null,
-    humidity: mean(rh),
+    humidity: meanOrNull(rh),
     aqi: aqi.length ? Math.max(...aqi) : null,
     daylightH: dayWeather(day, hours, sun).daylightH,
   };

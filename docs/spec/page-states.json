@@ -16,19 +16,17 @@
   "/[area]/ciclo/[id]": ["—", "redirect"],
   "/[area]/elenco": ["rifinita", "his «vanno bene» 20 Nov; tiles §237, sort #376"],
   "/[area]/elenco/doppioni": ["vecchia", ""],
-  "/[area]/percorso/nuovo": [
-    "vecchia",
-    "a percorso created on a page of its own (RouteForm); 6 deleted routes taken off 13 Dec (rethink phase 1)"
-  ],
   "/[area]/piano": ["vecchia", "Piano = a day of Oggi in the future (§32)"],
   "/[area]/sessione/[id]": ["vecchia", "the gym running; tasks E (§59)"],
   "/aggiungi": ["vecchia", "⊕'s sheet; PAT-60 one grammar not yet"],
-  "/aggiungi/assunzione": ["vecchia", "the assunzioni: talk first (§236)"],
-  "/aggiungi/assunzione/nuova": ["vecchia", "§236"],
   "/aggiungi/pasto": ["vecchia", "the composer"],
   "/aggiungi/spesa": ["vecchia", ""],
   "/kit": ["—", "the gallery (PAT-94)"],
   "/kit/oggetto": ["—", "the gallery"],
+  "/locale": [
+    "—",
+    "Oggi's page kept on the device, at the switch's level «oggi» (W-237 A2); drawn as /oggi/[[...day]]"
+  ],
   "/oggi/[[...day]]": ["rifinita", "his «vanno bene» 20 Nov; H3, H4, H5 still to do"],
   "/oggi/[type]/[id]": ["in parte", "as /[area]/[type]/[id]"],
   "/oggi/[type]/[id]/componi": ["vecchia", "the composer"],
@@ -41,7 +39,6 @@
   "/palestra": ["vecchia", "the gym's start"],
   "/profilo": ["vecchia", ""],
   "/profilo/cestino": ["vecchia", ""],
-  "/prova-banda": ["—", "a trial, deleted after (W-233)"],
   "/sign-in": ["—", "auth"],
   "/sign-up": ["—", "auth"],
   "/voce/[id]": ["vecchia", "the voce page = the composer loaded"]

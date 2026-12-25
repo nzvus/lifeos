@@ -10,7 +10,7 @@
  * The declarations are `entry-types.ts`, `object-types.ts` and `signal-types.ts`, gathered in
  * `types.ts`; `Kind`, `CatalogType` and `Signal` are views read from them until their callers move.
  */
-import { z } from "zod";
+import * as z from "zod";
 import { catalogObject } from "./catalog-type";
 import { CLASSES, FAMILIES, kindObject } from "./kind";
 
@@ -54,5 +54,3 @@ export type Type = z.output<typeof typeSchema>;
 export type EntryTypeInput = z.input<typeof entryType>;
 export type EntryType = z.output<typeof entryType>;
 export type ObjectTypeInput = z.input<typeof objectType>;
-export type ObjectType = z.output<typeof objectType>;
-export type SignalType = z.output<typeof signalType>;

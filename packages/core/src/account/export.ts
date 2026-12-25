@@ -37,20 +37,29 @@ export const OWNED_TABLES = {
   timings: s.timings,
 } as const;
 
-export type Export = {
+type Export = {
   format: "lifeos-v2-export";
   version: 1;
   exportedAt: string;
   tables: Record<keyof typeof OWNED_TABLES, unknown[]>;
 };
 
+/**
+ * Every table in one read-only snapshot, as a device's first load (`sync/load.ts`): a thing saved
+ * while the file is made is in it whole or not at all.
+ */
 export async function exportAll(db: Db, owner: Owner, now: Date): Promise<Export> {
   const names = Object.keys(OWNED_TABLES) as (keyof typeof OWNED_TABLES)[];
-  const rows = await Promise.all(
-    names.map((n) => {
-      const t = OWNED_TABLES[n];
-      return db.select().from(t).where(ownedBy(t, owner));
-    }),
+  const rows = await db.transaction(
+    async (tx) => {
+      const out: unknown[][] = [];
+      for (const n of names) {
+        const t = OWNED_TABLES[n];
+        out.push(await tx.select().from(t).where(ownedBy(t, owner)));
+      }
+      return out;
+    },
+    { isolationLevel: "repeatable read", accessMode: "read only" },
   );
   return {
     format: "lifeos-v2-export",

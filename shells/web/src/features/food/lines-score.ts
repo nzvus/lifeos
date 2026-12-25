@@ -149,8 +149,8 @@ export function linesScore(
   // not «good food» (a cake scored 100 on them alone). No score then.
   if (!parts || parts.density === null) return undefined;
   // Each line's share of each criterion's input (MOD-61): the link the score bar draws;
-  // varietà, valore and porzione are drawn whole (W-180, Q-635 (a)).
-  const cuts = lineCuts(lines, servings, refs);
+  // varietà, valore and porzione are drawn whole (W-180, Q-635 (a)); one line alone is no cut.
+  const cuts = lines.length > 1 ? lineCuts(lines, servings, refs, parts) : undefined;
   const alone = score(FOOD, { ...partsOf(parts), portion }, weights, undefined, cuts);
   const fuel = moment
     ? score(

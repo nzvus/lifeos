@@ -8,19 +8,18 @@
  * `gymCard`, `restPlan`, `stepTiles`, `usePairSteps`, `rirStep`): one look for a session, live or done.
  */
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import type { CubeData, LiveGround } from "@lifeos/kit";
-import type { SetInput } from "@lifeos/core/training/set-input";
+import { stored, type CubeData, type LiveGround } from "@lifeos/kit";
 import type { SetPart } from "@/features/training/done-set";
 import type { GymActions } from "@/features/training/gym-types";
 import { stepTiles } from "@/features/training/gym-control";
-import { asInput } from "@/features/training/gym-live";
+import { changed, untyped, type Typed as Stepped } from "@/features/training/gym-live";
 import { footSteps, gymCard } from "@/features/training/GymK";
 import { restPlan } from "@/features/training/gym-k";
 import { groundChips, readGround } from "@/features/training/ground";
 import { rirStep, usePairSteps } from "@/features/training/gym-tiles";
 import { loadKeys } from "@/features/training/present";
 import { training } from "@/i18n/training";
+import { useAgain } from "./again";
 
 const W = training.gym;
 
@@ -28,13 +27,7 @@ const W = training.gym;
 export type SetActions = Pick<GymActions, "change" | "side">;
 
 /** The lit set's numbers as he stepped them, before the page reads them back. */
-type Typed = {
-  key: string;
-  reps?: number;
-  dur?: number;
-  kg?: number;
-  rir?: number | null;
-};
+type Typed = Stepped & { rir?: number | null };
 
 const round = (v: number) => Math.round(v * 100) / 100;
 
@@ -48,8 +41,7 @@ export function useSessionGround(c: {
   actions: SetActions | undefined;
   failed: (error: string) => void;
 }): LiveGround | null {
-  const router = useRouter();
-  const saved = () => router.refresh();
+  const saved = useAgain();
   // the exercise shown (its chip lit) and its set lit, by its place among its set
   const [at, setAt] = useState(0);
   const [lit, setLit] = useState<number | null>(null);
@@ -61,32 +53,28 @@ export function useSessionGround(c: {
   const mine: Typed = typed.key === key ? typed : { key };
   const fixed = part && d ? { e: { entryId: part.entryId }, d } : null;
   const a = c.actions;
-  const send = (input: SetInput) => {
-    if (!a || !part || !d) return Promise.resolve(W.notSaved);
-    return a.change(part.entryId, d.position, input).then((err) => {
-      if (err) c.failed(err);
-      else saved();
-      return err;
-    });
+  /** The set sent with one number changed; not stored, that number goes back and its why is said. */
+  const send = async (t: Typed, k: "reps" | "dur" | "kg" | "rir") => {
+    setTyped(t);
+    if (!a || !part || !d) return;
+    const ok = await stored(
+      () => a.change(part.entryId, d.position, changed(d, { [k]: t[k] })),
+      (why) => {
+        setTyped(untyped<Typed>(key, k, t[k]));
+        c.failed(why);
+      },
+    );
+    if (ok) saved();
   };
   const perDb = d?.loadEntry === "per_dumbbell";
   const timed = !!d && d.durationS !== null && d.reps === null;
   const reps = mine.reps ?? d?.reps ?? null;
   const dur = mine.dur ?? d?.durationS ?? null;
   const kg = mine.kg ?? (d?.loadKg != null ? Number(d.loadKg) / (perDb ? 2 : 1) : null);
-  // − / +: both numbers sent at each tap, so a tap never overwrites the one before it (ACT-13)
+  // − / +: that number alone sent, so a tap never overwrites the one before it (ACT-13)
   const put = (k: "reps" | "dur" | "kg", v: number) => {
     const t: Typed = { ...mine, [k]: round(v) };
-    setTyped(t);
-    if (!d) return;
-    const s = (n: number | undefined) => (n === undefined ? undefined : String(n));
-    const sent = { reps: s(t.reps), loadKg: s(t.kg), durationS: s(t.dur) };
-    void send(
-      asInput(
-        d,
-        Object.fromEntries(Object.entries(sent).filter(([, n]) => n !== undefined)),
-      ),
-    );
+    if (d) void send(t, k);
   };
   const base = d
     ? stepTiles({ timed, reps, dur, kg, perDb, ...loadKeys(part ?? { stepKg: 1 }), put })
@@ -99,7 +87,7 @@ export function useSessionGround(c: {
       a
         ? a.side(id, pos, side, n).then((ok) => (ok && saved(), ok))
         : Promise.resolve(false),
-    failed: () => c.failed(W.notSaved),
+    failed: c.failed,
   });
   const cube = c.cube;
   if (!cube || !c.pauses || !c.serie) return null;
@@ -116,9 +104,10 @@ export function useSessionGround(c: {
           rirStep(
             fixed.e,
             { ...d, rir: shownRir ?? null },
-            (_e, dd, input) => {
-              setTyped({ ...mine, rir: input.rir === "" ? null : Number(input.rir) });
-              return send(asInput(dd, { ...input }));
+            async (_e, _d, input) => {
+              const rir = input.rir ? Number(input.rir) : null;
+              await send({ ...mine, rir }, "rir");
+              return null; // told by `send`
             },
             c.failed,
           ),

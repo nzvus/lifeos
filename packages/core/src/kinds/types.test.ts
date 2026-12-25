@@ -3,7 +3,6 @@
 import { describe, expect, it } from "vitest";
 import { BUILTIN_KINDS } from "./builtins";
 import { CATALOG_TYPES } from "./catalog";
-import { SIGNALS } from "./signals";
 import { typeSchema } from "./type";
 import { TYPES, typeOf } from "./types";
 
@@ -14,7 +13,6 @@ describe("the registry, one shape (MOD-01)", () => {
       TYPES.filter((t) => forms.includes(t.form)).map((t) => t.key);
     expect(BUILTIN_KINDS.map((k) => k.key)).toEqual(keysOf(["entry", "part"]));
     expect(CATALOG_TYPES.map((t) => t.key)).toEqual(keysOf(["object"]));
-    expect(SIGNALS.map((s) => s.key)).toEqual(keysOf(["signal"]));
   });
 
   it("a part is a child kind, and some entry type holds it as its children", () => {

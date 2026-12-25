@@ -8,7 +8,9 @@ import { revalidatePath } from "next/cache";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { ownerClock } from "@/app/_server/clock";
-import { setCycleOverride, setCycleSkip, setCycleTime } from "@lifeos/core/plans";
+import { here } from "@/app/_server/place";
+import { setCycleOverride, setCycleTime } from "@lifeos/core/plans";
+import * as acts from "../day-acts";
 import { clockToDayMin } from "@/features/day/entry-form";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -19,9 +21,7 @@ export async function skipStep(
   cycleId: string,
   skipped: boolean,
 ): Promise<void> {
-  if (!ISO.test(day) || !UUID.test(cycleId)) return;
-  await setCycleSkip(await getDb(), await requireOwner(), day, cycleId, skipped);
-  revalidatePath("/", "layout");
+  await acts.skipStep(await here(), day, cycleId, skipped);
 }
 
 /**
