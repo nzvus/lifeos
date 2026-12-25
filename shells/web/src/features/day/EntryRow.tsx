@@ -60,6 +60,7 @@ import { useRepeat, type Repeating } from "./repeat";
 import type { RepeatRow } from "./repeat-row";
 import type { EntryAdvised } from "./advised";
 import type { Details } from "./details";
+import { offerActs, offerWays, type Offered } from "./offer";
 import { STATUS_LABEL, type Status } from "./filter";
 import { mealEstimateBox } from "./meal-estimate-box";
 import { called } from "./called";
@@ -92,6 +93,7 @@ export function EntryRow({
   onAddLine,
   onRemoveLine,
   onToLibrary,
+  offer,
   repeating,
   cibi: foods = [],
   rankAt,
@@ -188,6 +190,8 @@ export function EntryRow({
   onRemoveLine?: (lineId: string, name: string) => void;
   /** «Nell'Elenco» (W-56, Q-263 (a)): a key of its actions row where its type has it. */
   onToLibrary?: () => void;
+  /** Its name is a kept meal's: that dish with this as one more ricetta, to say yes or no (W-56). */
+  offer?: (Offered & { yes: () => void; no: () => void }) | undefined;
   /** «Ripeti» (PL-44): its actions and the day's toast. */
   repeating?: Repeating;
   /**
@@ -416,7 +420,7 @@ export function EntryRow({
   // and the trash at its end; deleting is also a swipe to the left (FOOD-47).
   const stepping = served !== null && !!onServings;
   const again = useRepeat({ ...entry, title: called(entry) }, repeating);
-  const actions: PlanAction[] = [
+  const own: PlanAction[] = [
     ...(stepping
       ? [
           {
@@ -449,6 +453,8 @@ export function EntryRow({
           },
         ]),
   ];
+  // offered as a ricetta, the tick and the cross alone, as two meals joined (R1, W-159)
+  const actions = offer ? offerActs(offer) : own;
   const told = (saved: Promise<string | null>) =>
     void saved.then((why) => why && onRefused?.(why));
   const [open, setOpen] = useState(false);
@@ -513,7 +519,8 @@ export function EntryRow({
             band={{
               // no moment yet (nothing typed): its name is the title under it, never twice
               label:
-                mealEstimate && shown.title === entry.details?.lines[0]?.label
+                mealEstimate &&
+                shown.title === (entry.details?.named ?? entry.details?.lines[0]?.label)
                   ? NAMES.meal!
                   : shown.title,
               done: status === "done",
@@ -532,6 +539,13 @@ export function EntryRow({
                 : {}),
             })}
             factsLabel={shown.title}
+            {...(offer
+              ? offerWays(
+                  offer,
+                  entry.l0.kcal?.v,
+                  mealPlan("meal", { details: entry.details ?? null }).slots,
+                )
+              : {})}
             // shut, the Library's row: its mini score with the number over it, the kcal with its unit
             density="row"
             {...railing}
@@ -601,6 +615,9 @@ export function EntryRow({
                       }}
                       {...(onAddLine && foods.length > 0
                         ? { onAdd: () => setAdding((a) => !a) }
+                        : {})}
+                      {...(entry.details.aside && onChoice
+                        ? { aside: asideTile(entry.details.aside, onChoice, told) }
                         : {})}
                       finding={
                         adding &&
@@ -765,6 +782,17 @@ export function EntryRow({
     </>
   );
 }
+
+/** The typed numbers a food took the place of: a tap puts them back beside the foods (W-56). */
+const asideTile = (
+  aside: NonNullable<Details["aside"]>,
+  save: (field: string, label: string, value: boolean) => Promise<string | null>,
+  told: (saved: Promise<string | null>) => void,
+) => ({
+  ...aside,
+  label: food.meal.ingredients.aside(aside.name),
+  onBack: () => told(save("stima:back", food.meal.ingredients.back, true)),
+});
 
 /** A day's meal as the Library's box (his §205): its dish the title, the moment goes to the band. */
 function asMeal<

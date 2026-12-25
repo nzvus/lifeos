@@ -93,8 +93,11 @@ export async function removeEntry(id: string): Promise<Saved | null> {
   return acts.removeEntry(await here(), id);
 }
 
-export async function saveToLibrary(id: string): Promise<(Shelved & Saved) | null> {
-  return acts.saveToLibrary(await here(), id);
+export async function saveToLibrary(
+  id: string,
+  way?: boolean,
+): Promise<acts.ShelfAnswer | null> {
+  return acts.saveToLibrary(await here(), id, way);
 }
 
 export async function removePlanned(

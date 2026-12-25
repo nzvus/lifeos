@@ -6245,6 +6245,10 @@ html {
   color: var(--herb);
   cursor: pointer;
 }
+/* the numbers a food took the place of: there, not counted (W-56) */
+.k-iaside {
+  color: var(--muted);
+}
 .k-iname {
   display: flex;
   align-items: center;

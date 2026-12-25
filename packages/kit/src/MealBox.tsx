@@ -49,6 +49,8 @@ export function MealBox({
   ...place
 }: ThingBoxPlace & {
   openParts?: boolean;
+  /** Its ways are only shown (`PlanBox` `still`). */
+  still?: boolean;
   /** Its numbers not known are asked for (`PlanMeasures`). */
   asks?: boolean;
   /**

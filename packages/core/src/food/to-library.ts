@@ -262,13 +262,12 @@ function* wayNames(
     for (const s of said) if ((name + ", " + s).length <= NAME_MAX) name += ", " + s;
     if (name !== dish) yield name;
   }
-  yield* numbered(dish);
 }
 function* numbered(name: string) {
   for (let n = 2; n < 100; n++) yield name.slice(0, NAME_MAX - 3).trim() + " " + n;
 }
 
-/** The names a ricetta of typed numbers may take: its day's, never a number of its own (W-56). */
+/** The names a ricetta offered may take, no food telling it apart: its day's, never a number of its own (W-56). */
 function* dayNames(day: string) {
   const said = (month: "short" | "long", year: object = {}) =>
     new Intl.DateTimeFormat("it-IT", {
@@ -476,16 +475,19 @@ async function offered(
   }
   const names = () =>
     typed
-      ? dayNames(entry.day)
-      : wayNames(
-          dish,
-          foods,
-          mealEstimates.has(dishId) ? [] : expandParts(dishId, partsOf),
-          mealEstimates,
-        );
+      ? [...dayNames(entry.day)]
+      : [
+          ...wayNames(
+            dish,
+            foods,
+            mealEstimates.has(dishId) ? [] : expandParts(dishId, partsOf),
+            mealEstimates,
+          ),
+          ...dayNames(entry.day),
+        ];
   if (as !== "way") {
     const used = new Set(ids.map((x) => (family.get(x)!.name ?? "").toLowerCase()));
-    const free = [...names()].find((n) => !used.has(n.toLowerCase())) ?? name;
+    const free = names().find((n) => !used.has(n.toLowerCase())) ?? name;
     const said = await dishWays(w, dishId, {
       id: "",
       name: free,
@@ -645,7 +647,8 @@ async function shelve(
       await within(w, setRecipePartsVerb, { id: saved, parts });
       return { ...done, did: "updated", ...(dish ? { dish: dish.name } : {}) };
     }
-    for (const called of wayNames(dish.name, foods, held, mealEstimates)) {
+    const names = wayNames(dish.name, foods, held, mealEstimates);
+    for (const called of [...names, ...numbered(dish.name)]) {
       const way = { dishId: dish.id, name: called, fromId: saved };
       const made = await within(w, createWayVerb, way, given);
       if (made === "gone") return { ok: false, refused: "gone" };

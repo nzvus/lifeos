@@ -233,6 +233,7 @@ export function PlanBox({
   variantWords,
   variantKind = "brands",
   openParts,
+  still,
   actions = [],
   instruments = [],
   onOpened,
@@ -275,6 +276,8 @@ export function PlanBox({
   variantWords?: { add: string; name: string; rename?: string };
   /** The half of its parts opens by itself when this comes on (a change drawn before it is done). */
   openParts?: boolean;
+  /** The variants are only shown: a tap picks none (one offered beside them, not made yet, W-56). */
+  still?: boolean;
   /** What they are: a food's brands under its title, a meal's ways under its price (Q-646 (a)). */
   variantKind?: "brands" | "meals";
   /** Open, first: what can be done to it here (PAT-101), from its rows in `orca/actions.md`. */
@@ -440,6 +443,7 @@ export function PlanBox({
       // a tap on the lit brand shows the food's own, its brands's mean (ADR-0068, W-188),
       // as a tap on the lit confezione shows its brand's (Q-194 (a))
       onPick={(k) => {
+        if (still) return;
         const on = nextPick(key, k);
         setKey(on);
         onPicked?.(on);
