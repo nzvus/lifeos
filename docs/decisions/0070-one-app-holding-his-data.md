@@ -122,5 +122,9 @@ rest». It goes over Q-594 (a) on this point.
   answer the device cannot take.
 - No migration. Undo: `git revert` of the commits; what is aside stays in the device's table.
 
+- **A send that lands late** (25 Dec), after its writes were joined under new ids, is answered
+  `behind` and not stored: the server looks for another place's change after the mark the batch was
+  made on, not after the last one it read (`core/sync/batch.ts` `sync`).
+
 ## What I learned
 <!-- developer: write 1–3 sentences in your own words -->
