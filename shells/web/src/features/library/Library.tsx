@@ -416,7 +416,13 @@ function List({
         {...(stamp ? { stamp } : {})}
         entry={row(tab, r, value(r), !r.products)}
         value={(values) => value({ ...r, values })}
-        actions={acts(r)}
+        // an assunzione's dose, now, as a pasto's (W-42): «Annulla» in the toast
+        actions={[
+          ...(tab === "intakes" && server.log && r.foodId && !r.archived
+            ? [logAction(r.foodId, r.name)]
+            : []),
+          ...acts(r),
+        ]}
         sources={CRITERION_SOURCES}
         {...(server.brand
           ? {
