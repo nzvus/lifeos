@@ -182,6 +182,8 @@ export function DayTotal({
         "k-daytotal" +
         (on ? " said" : "") +
         (point ? " point" : "") +
+        // no way left to pull
+        (r.high >= top ? " full" : "") +
         (whole ? "" : " rough") +
         (party ? " k-festa-go" : "")
       }
@@ -235,7 +237,7 @@ export function DayTotal({
       </div>
       <button
         type="button"
-        className="k-repeat-key tick"
+        className={"k-repeat-key tick" + (on ? " on" : "")}
         aria-pressed={on}
         aria-label={on ? W.open : whole ? W.whole : W.rough(size)}
         onClick={(e) => {

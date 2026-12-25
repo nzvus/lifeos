@@ -8278,6 +8278,7 @@ body > .k-page {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--herb) 55%, transparent);
 }
 .k-daytotal > .k-repeat-key {
+  flex: 0 0 var(--touch-dense);
   height: auto;
 }
 .k-daytotal:not(.said) > .k-repeat-key {
@@ -8363,7 +8364,7 @@ body > .k-page {
   margin-left: 1px;
 }
 /* nothing pulled yet: the way it goes */
-.k-daytotal.point:not(.said) .k-daytotal-end.high::after {
+.k-daytotal.point:not(.said, .full) .k-daytotal-end.high::after {
   content: "›";
   position: absolute;
   top: 50%;
