@@ -44,6 +44,7 @@ import {
   openDeviceRow,
   outboxBatch,
   outboxCount,
+  readDeviceRow,
   takeLoad,
   type DeviceRow,
 } from "@lifeos/core/sync/outbox";
@@ -121,9 +122,12 @@ export class Device {
     private readonly opts: Options = {},
   ) {}
 
-  /** The device's row read or made (its id at the first open), its database named by it. */
-  async open(): Promise<void> {
-    this.kept = await openDeviceRow(this.db);
+  /**
+   * The device's row read or made (its id at the first open), its database named by it. `made`:
+   * its tables are known to be there, as they are (`answers.ts`).
+   */
+  async open(made = false): Promise<void> {
+    this.kept = await (made ? readDeviceRow : openDeviceRow)(this.db);
     this.id = this.kept.device;
     recordAs(this.db, this.id);
     await this.countAside();

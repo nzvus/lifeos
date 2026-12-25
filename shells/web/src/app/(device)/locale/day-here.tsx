@@ -180,6 +180,7 @@ export function DayHere({ say }: { say: WaterSay }) {
     let aside = 0;
     ends.push(
       heard((m) => {
+        if ("again" in m) return again.current();
         // a day asked for just now gets «off» too: that move goes to the server by itself (`show`)
         if (!("state" in m)) return void (drawn.current && !moving.current && leave());
         const { state } = m;

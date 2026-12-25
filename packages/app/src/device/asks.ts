@@ -94,6 +94,13 @@ export class Asks {
     this.week = null;
   }
 
+  /** Work of the worker's own, in its turn among the asks. */
+  alone(run: () => Promise<void>): Promise<void> {
+    const next = this.queue.then(run);
+    this.queue = next.catch(() => {});
+    return next;
+  }
+
   /** When the asks taken so far have all answered (the store then closes, `worker.ts`). */
   settled(): Promise<unknown> {
     return this.queue;

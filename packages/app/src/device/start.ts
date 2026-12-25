@@ -159,9 +159,22 @@ export function askAct(act: ActAsk): Promise<Acted> {
   });
 }
 
+/** The day a kept page asked by itself (`EARLY`), for the first ask of the same one. */
+let begunDay: { day: DayAsk; got: Promise<DayAnswered> } | null = null;
+
 /** An ask for a whole day (`day.ts`); `off` when no worker runs, or the device stands aside. */
 export function askDay(req: DayAsk): Promise<DayAnswered> {
+  const begun = begunDay;
+  begunDay = null;
   if (!worker || standsAside()) return Promise.resolve({ off: true });
+  // read a moment ago, at the page's start: a day asked later is another minute's
+  if (
+    begun?.day.day === req.day &&
+    begun.day.area === req.area &&
+    !req.openType &&
+    Math.abs(Date.parse(req.now) - Date.parse(begun.day.now)) < 30_000
+  )
+    return begun.got;
   const n = ++asked;
   return new Promise((done) => {
     days.set(n, done);
@@ -188,24 +201,31 @@ function end() {
   days.clear();
 }
 
-/** The worker a kept page began by itself, and what it said until its scripts were in. */
-type Early = { lifeosEarly?: [Worker, MessageEvent<FromWorker>[]] | undefined };
+/**
+ * The worker a kept page began by itself, what it said until its scripts were in, and the day of
+ * the address, asked of it as number 0.
+ */
+type Early = {
+  lifeosEarly?: [Worker, MessageEvent<FromWorker>[], DayAsk | undefined] | undefined;
+};
 
 /**
  * What the page kept on the device runs before its scripts are read (level «oggi»): the store
- * opens meanwhile, and `startDevice` takes the worker over with the words it said.
+ * opens and the day is read meanwhile, and `startDevice` takes the worker over with the words it
+ * said.
  */
 export const EARLY = WORKER
-  ? `try{if(localStorage.getItem("${KEY}")==="oggi"&&!/[?&]locale=/.test(location.search)){var w=new Worker(${JSON.stringify(WORKER)},{type:"module"}),q=[];w.onmessage=function(e){q.push(e)};w.onerror=function(){q.length||q.push({data:{failed:"not loaded"}})};window.lifeosEarly=[w,q]}}catch(e){}`
+  ? `try{if(!window.lifeosEarly&&localStorage.getItem("${KEY}")==="oggi"&&!/[?&]locale=/.test(location.search)){var w=new Worker(${JSON.stringify(WORKER)},{type:"module"}),q=[];w.onmessage=function(e){q.push(e)};w.onerror=function(){q.length||q.push({data:{failed:"not loaded"}})};var m=/^\\/oggi(?:\\/(\\d{4}-\\d\\d-\\d\\d))?$/.exec(location.pathname),d;if(m&&!location.search)w.postMessage({ask:0,day:d={day:m[1]||null,now:new Date().toISOString(),area:"oggi"}});window.lifeosEarly=[w,q,d]}}catch(e){}`
   : "";
 
 export function startDevice(): void {
   if (worker || ended || !WORKER || !localOn()) return;
   const own = globalThis as Early;
-  const [begun, said] = own.lifeosEarly ?? [null, []];
+  const [begun, said, day] = own.lifeosEarly ?? [null, []];
   own.lifeosEarly = undefined;
   worker = begun ?? new Worker(/* turbopackIgnore: true */ WORKER, { type: "module" });
   last = [];
+  if (day) begunDay = { day, got: new Promise((done) => days.set(0, done)) };
   worker.onmessage = (e: MessageEvent<FromWorker>) => {
     const m = e.data;
     if ("answer" in m) {
