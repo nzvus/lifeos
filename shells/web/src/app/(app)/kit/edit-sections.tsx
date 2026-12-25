@@ -1,9 +1,10 @@
 /**
- * The gallery's pieces for changing things in place (his §241, §244): the clock, «Ripeti»'s block, a title renamed
+ * The gallery's pieces for changing things in place (his §241, §244): the clock, «Ripeti»'s block, the day's whole food, a title renamed
  * by a long press, the values with one «da controllare» (FD-08), the note (not photographed: refused, W-134), the ingredients table. Each section is photographed in CI
  * (e2e/kit.spec.ts, PAT-94).
  */
 import { FactRow, InfoTile } from "@lifeos/kit";
+import { DayTotalSample } from "./day-total-sample";
 import { ClockSample } from "./clock-sample";
 import { ChoiceSample } from "./choice-sample";
 import { IngredientSample } from "./ingredient-sample";
@@ -21,6 +22,8 @@ export function EditSections() {
       </section>
 
       <RepeatSample />
+
+      <DayTotalSample />
 
       <section
         className="k-section g2"

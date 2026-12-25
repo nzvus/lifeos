@@ -31,6 +31,8 @@ const SECTIONS = [
   "orologio",
   // «Ripeti»'s open block (PL-44): new, its hour open, a part of the day, one that repeats
   "ripeti",
+  // the day's whole food (BD-46): open, all logged, a range, one value, empty, past 8.000, passed
+  "tutta-la-giornata",
   // the values, one «da controllare» (FD-08)
   "da-controllare",
   "scelta",

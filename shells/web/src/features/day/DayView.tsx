@@ -55,7 +55,8 @@ import { AddThings, useAddThings, type HeldAdd } from "@/features/add/AddThings"
 import { isLine } from "@lifeos/core/things/things";
 import { pendingRows, usePending } from "@/features/add/pending";
 import { tapPlanned, type PlanLog } from "./plan-tap";
-import type { RepeatActions, RepeatsKept } from "./repeat";
+import { kept } from "./kept";
+import type { RepeatActions } from "./repeat";
 import type { RepeatRow } from "./repeat-row";
 import { repeat as REPEAT } from "@/i18n/repeat";
 import type { Shelved } from "@lifeos/core/food/to-library";
@@ -386,11 +387,10 @@ export function DayView({
   });
   const told = (text: string, undo: string | null, then?: () => void) =>
     say({ text, ...back(undo, then) });
-  const repeats = useRef<RepeatsKept>(new Map());
   const lineEdits = (r: Row & { minute?: number }) => ({
     ...(actions.toLibrary ? { onToLibrary: () => shelve(r) } : {}),
     ...(actions.repeat
-      ? { repeating: { actions: actions.repeat, say: told, kept: repeats.current } }
+      ? { repeating: { actions: actions.repeat, say: told, kept: kept.repeats } }
       : {}),
     cibi: foods,
     onRefused: (why: string) => say({ text: why }),

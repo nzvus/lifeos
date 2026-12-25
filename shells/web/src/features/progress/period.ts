@@ -2,17 +2,27 @@
  * features/progress/period.ts — Progress's «Il periodo» (V-06, first part):
  * the same Nutrients as Today's day, averaged over the days of a range that
  * have something eaten (an empty day is not a day of eating nothing), and
- * one row per day: its kcal against its target. Pure: the page gives each
+ * one row per day: its kcal against its target. A day said roughly (BD-46)
+ * counts its range's middle in the kcal, and says so with «≈». Pure: the page gives each
  * day's Nutrients as Today computes them.
  */
 import { F, type NutrientsData } from "@lifeos/kit";
 import { mean, meanOrNull } from "@lifeos/core/engines/stats";
 import { addDays } from "@lifeos/core/engines/time";
+import { roughEaten, type RoughDay } from "@lifeos/core/engines/body";
 
-type PeriodDay = { day: string; nutrients: NutrientsData | null };
+type PeriodDay = {
+  day: string;
+  nutrients: NutrientsData | null;
+  /** The day said roughly (BD-46). */
+  rough?: RoughDay | undefined;
+};
 type PeriodRow = {
   day: string;
+  /** What was eaten; of a day said roughly, its range's middle. */
   kcal: number | null;
+  /** The range said, never under the log. */
+  said?: { low: number; high: number };
   t: number | null;
   protein: number | null;
 };
@@ -24,7 +34,7 @@ const avgOrNull = (xs: readonly (number | null | undefined)[]) => {
 };
 
 /** Logged = some kcal eaten. */
-const logged = (d: PeriodDay): d is { day: string; nutrients: NutrientsData } =>
+const logged = (d: PeriodDay): d is PeriodDay & { nutrients: NutrientsData } =>
   (d.nutrients?.kcal?.v ?? 0) > 0;
 
 export function period(days: readonly PeriodDay[]): {
@@ -32,31 +42,65 @@ export function period(days: readonly PeriodDay[]): {
   logged: number;
   rows: PeriodRow[];
 } {
-  const on = days.filter(logged);
-  const rows = days.map((d) => ({
+  const rows: PeriodRow[] = days.map((d) => ({
     day: d.day,
-    kcal: logged(d) ? d.nutrients.kcal!.v : null,
+    ...(d.rough
+      ? eatenOf(d.rough, d.nutrients?.kcal?.v ?? 0)
+      : { kcal: logged(d) ? d.nutrients.kcal!.v : null }),
     t: d.nutrients?.kcal?.t ?? null,
     protein: logged(d)
       ? (d.nutrients.macros.find((m) => m.key === "protein")?.v ?? 0)
       : null,
   }));
-  if (on.length === 0) return { nutrients: null, logged: 0, rows };
+  // the kcal count each day said roughly by its middle; its grams were never said: the logged ones
+  const ate = rows.filter((r) => r.kcal !== null);
+  const drawn = days.flatMap((d) =>
+    d.nutrients ? [{ ...d, nutrients: d.nutrients }] : [],
+  );
+  // none logged on any day: those said roughly alone
+  const on = drawn.some(logged) ? drawn.filter(logged) : drawn.filter((d) => d.rough);
+  if (on.length === 0) return { nutrients: null, logged: ate.length, rows };
+  const nutrients = meanNutrients(on.map((d) => d.nutrients));
   return {
-    logged: on.length,
+    logged: ate.length,
     rows,
-    nutrients: meanNutrients(on.map((d) => d.nutrients)),
+    nutrients: {
+      ...nutrients,
+      kcal: {
+        v: avg(ate.map((r) => r.kcal!)),
+        t: avgOrNull(ate.map((r) => r.t)),
+        ...(rows.some((r) => r.said) ? { about: true } : {}),
+      },
+    },
   };
+}
+
+const eatenOf = (rough: RoughDay, eaten: number) => {
+  const { low, high, kcal } = roughEaten(rough, eaten);
+  return { kcal, said: { low, high } };
+};
+
+/**
+ * A day's row in words: what was eaten over its target; a day said roughly, its range alone, with «≈»:
+ * the target beside it leaves a narrow phone no room for the day's name.
+ */
+export function rowKcal({ kcal, said, t }: PeriodRow): string {
+  if (kcal === null) return "—";
+  if (said)
+    return said.low === said.high
+      ? F.approx(said.low, "kcal")
+      : "≈\u00a0" + F.range(said.low, said.high, "kcal");
+  return t ? F.n(kcal, 0) + " / " + F.num(t, "kcal") : F.num(kcal, "kcal");
 }
 
 /**
  * The days' Nutrients as one (the developer, 2026-10-25: «uguale in tutte le
- * pagine»): every number averaged — kcal, each macro and each of its kinds,
+ * pagine»): every number but the kcal averaged — each macro and each of its kinds,
  * each limit, each micro —, the zones and the words of the last day (the
  * targets the period ends with), the sources summed. So the period's panel
  * is Today's, read over days.
  */
-function meanNutrients(all: readonly NutrientsData[]): NutrientsData {
+function meanNutrients(all: readonly NutrientsData[]): Omit<NutrientsData, "kcal"> {
   const last = all.at(-1)!;
   const meanParts = (key: string) => {
     const sum = new Map<string, number>();
@@ -106,10 +150,6 @@ function meanNutrients(all: readonly NutrientsData[]): NutrientsData {
       })()
     : null;
   return {
-    kcal: {
-      v: avg(all.map((d) => d.kcal?.v ?? 0)),
-      t: avgOrNull(all.map((d) => d.kcal?.t)),
-    },
     macros: last.macros.map((m) => {
       const parts = meanParts(m.key);
       const sources = meanSources(m.key);

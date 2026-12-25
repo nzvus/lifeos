@@ -10,6 +10,7 @@ export * from "./read";
 export * from "./timeline";
 export * from "./targets";
 export * from "./closure";
+export * from "./rough";
 
 export async function loadDay(
   db: Db,

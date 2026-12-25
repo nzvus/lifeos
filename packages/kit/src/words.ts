@@ -71,6 +71,15 @@ export const WORDS = {
     save: "Ripeti",
     stop: "Si ripete: tocca per smettere",
   },
+  /** The day's whole food (BD-46): said by its bar, read by a screen reader. */
+  dayTotal: {
+    name: "Il cibo di tutta la giornata",
+    low: "Almeno",
+    high: "Al massimo",
+    whole: "Chiudi la giornata: ho segnato tutto",
+    rough: (kcal: string) => `Segna circa ${kcal} kcal`,
+    open: "Riapri la giornata",
+  },
   verbs: {
     startFrom: "Parti da…",
     merge: "Unisci",

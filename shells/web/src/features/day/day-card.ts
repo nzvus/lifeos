@@ -24,6 +24,7 @@ import {
   type DayClock,
   type IsoDate,
 } from "@lifeos/core/engines/time";
+import { roughEaten, type RoughDay } from "@lifeos/core/engines/body";
 import { dayNow } from "./burn";
 import { dayEnergy, type EnergyMealIn } from "./day-energy";
 import type { NutrientsData } from "@lifeos/kit";
@@ -221,6 +222,8 @@ export function dayCardOf(a: {
   items: readonly DayItem[];
   date: IsoDate;
   clock: DayClock;
+  /** The day said roughly (BD-46): what was eaten is this, its log a part of it. */
+  rough?: RoughDay | undefined;
   energy: Pick<
     Parameters<typeof dayEnergy>[0],
     "priced" | "now" | "planned" | "tune" | "targets"
@@ -245,14 +248,16 @@ export function dayCardOf(a: {
   const g = a.goal;
   const frameNow = dayNow(0, a.date, a.clock)!;
   const kc = a.byMeal?.kcal;
+  const said = a.rough && roughEaten(a.rough, kc?.v ?? 0);
   const lv = kc?.zones?.length
-    ? heatLevel(kc.v + (kc.planned ?? 0) + (kc.others ?? 0), kc.zones)
+    ? heatLevel(said?.kcal ?? kc.v + (kc.planned ?? 0) + (kc.others ?? 0), kc.zones)
     : null;
   const card = a.byMeal
     ? dayEnergy({
         ...a.energy,
         pasti: mealsOf(a.byMeal.foods ?? [], a.items),
         kcal: kc,
+        ...(said ? { said } : {}),
         tone: tint(lv ? `heat-${lv}` : "ink"),
         frameNow,
         lanes: lanesOf({

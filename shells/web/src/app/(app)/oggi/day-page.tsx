@@ -29,7 +29,7 @@ import { skipStep } from "./[[...day]]/plan-actions";
 import {
   addWater,
   setDrinkMl,
-  closeDay,
+  sayDay,
   logIntake,
   logSteps,
   saveDockPins,
@@ -44,7 +44,7 @@ const ACTS: DayActs = {
   ...dayActions,
   addWater,
   setDrinkMl,
-  closeDay,
+  sayDay,
   logIntake,
   logSteps,
   saveDockPins,

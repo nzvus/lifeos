@@ -16,9 +16,8 @@ import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
 import { useMorph } from "./morph";
 import { useWidth } from "./width";
-import { balanceTone, pieceBg, dimmed, type EnergyData } from "./energy";
+import { balanceTone, pieceBg, dimmed, signed, type EnergyData } from "./energy";
 import { eatenLayers, rates, samples, stacked, valueAt, type Meal } from "./day-hours";
-import { signed } from "./EnergyBars";
 import { ten } from "./numbers";
 
 export type DayLane = {
@@ -284,7 +283,7 @@ export function DayHours({
                   className="sd"
                 />
                 <path d={"M" + pts(outC.map(Ys), done).join(" L")} className="spent" />
-                {d.now === null && (
+                {d.now === null && !e.said && (
                   <line
                     x1={W - 1.5}
                     x2={W - 1.5}
@@ -302,7 +301,8 @@ export function DayHours({
                 <g key={l.key}>{lane(l, laneY(j), X, W)}</g>
               ))}
             </svg>
-            {d.now !== null && (
+            {/* said roughly (BD-46): the hours of the rest were never said, so no balance by them */}
+            {d.now !== null && !e.said && (
               <b
                 className="k-hours-bal"
                 style={{ left: X(end), color: balanceTone(e, balNow) } as CSSProperties}
