@@ -384,9 +384,8 @@ export default async function ProgressPage({
           entry={{
             fam: "day",
             title: "Il periodo",
-            ...(periodScore
-              ? { value: String(periodScore.value), score: periodScore }
-              : {}),
+            // the score's tile says the number: no value beside it
+            ...(periodScore ? { score: periodScore } : {}),
             meta:
               p.logged === 0
                 ? "nessun giorno con pasti"
@@ -403,7 +402,7 @@ export default async function ProgressPage({
       </Section>
       {energy && (
         <Section title="Energia" aside="quanto consumi, e da dove">
-          <Box rail={false} entry={energy.learnt} />
+          <Box density="row" rail={false} entry={energy.learnt} />
           {energy.priors.map((e) => (
             <Box key={e.title} density="row" rail={false} entry={e} />
           ))}
@@ -496,6 +495,8 @@ export default async function ProgressPage({
               key={r.day}
               density="row"
               rail={false}
+              // a list of days: the same icon seven times says nothing (VIS-30)
+              lead={false}
               entry={{
                 fam: "day",
                 title: F.DayShort(r.day),

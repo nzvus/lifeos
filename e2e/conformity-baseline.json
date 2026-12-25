@@ -1,8 +1,8 @@
 {
-  "320 /cibo/elenco open 1": [],
   "320 /cibo/elenco": [],
-  "320 /corpo/elenco open 1": [],
+  "320 /cibo/elenco open 1": [],
   "320 /corpo/elenco": [],
+  "320 /corpo/elenco open 1": [],
   "320 /kit": [
     "art: b.k-num «#» over the box's drawing in «Sonno»",
     "art: button.k-stepv.k-steptap «#:#» over its icon in «La palestra dal vivo (PAT-#, rou»",
@@ -94,13 +94,10 @@
     "siblings: tiles touching (# px) in k-box «Marche e confezioni»",
     "text: b «#.#» in «Il giorno»",
     "text: b «#» in «Il giorno»",
-    "text: b «#» in «Sonno» ×2",
     "text: b.k-num.b2 «#,# g/kg» in «Giudizio, fascia e contesto (PAT»",
     "text: b.k-num.b2 «#» in «Giudizio, fascia e contesto (PAT»",
     "text: b.k-num.b2 «#» in «Il motore · tre classi»",
-    "text: b.k-vn «#» in «Fiocchi d’avena integrali»",
     "text: b.k-vn «#» in «La palestra dal vivo (PAT-#, rou»",
-    "text: b.k-vn «#» in «Porridge proteico: lamponi, cioc»",
     "text: b.n «# %» in «Forme · proposte» ×13",
     "text: b.n «# / #» in «Il motore · tre classi» ×2",
     "text: b.n «# di fila» in «Il motore · tre classi» ×2",
@@ -186,33 +183,12 @@
     "text: span.k-label «Ogni quanti giorni» in «Ogni quanto»",
     "text: span.k-label «Pasti» in «Colori per significato»",
     "text: span.k-label «Quante volte a settimana» in «Ogni quanto»",
-    "text: span.k-label «Su un pulsante: la piastrella pi» in «Icone»",
     "text: span.k-label «Un criterio scelto · sonno» in «Il voto aperto»",
     "text: span.k-label «Un pasto (Porridge, # ‹mese›)» in «Il voto aperto»",
     "text: span.k-label «Un pasto previsto (tratteggiato)» in «Il voto aperto»",
     "text: span.k-label «V# · anelli» in «Forme · proposte»",
     "text: span.k-label «V# · sottile (le fasce come sfon» in «Forme · proposte»",
     "text: span.k-label «V# · tessere» in «Forme · proposte»",
-    "text: span.k-label.k-title «Acqua» in «Acqua»",
-    "text: span.k-label.k-title «Banana» in «Banana»",
-    "text: span.k-label.k-title «Broccoli» in «Broccoli»",
-    "text: span.k-label.k-title «Cena prevista» in «Cena prevista» ×2",
-    "text: span.k-label.k-title «Olio extravergine» in «Olio extravergine»",
-    "text: span.k-label.k-title «Panca piana» in «Panca piana» ×2",
-    "text: span.k-label.k-title «Pane di segale integrale a lievi» in «Pane di segale integrale a lievi»",
-    "text: span.k-label.k-title «Pasta al pomodoro» in «Pasta al pomodoro»",
-    "text: span.k-label.k-title «Peso» in «Peso»",
-    "text: span.k-label.k-title «Petto di pollo» in «Petto di pollo»",
-    "text: span.k-label.k-title «Porridge proteico» in «Porridge proteico» ×4",
-    "text: span.k-label.k-title «Pranzo» in «Pranzo»",
-    "text: span.k-label.k-title «Push» in «Push»",
-    "text: span.k-label.k-title «Rematore con bilanciere» in «Rematore con bilanciere»",
-    "text: span.k-label.k-title «Riso basmati» in «Riso basmati»",
-    "text: span.k-label.k-title «Sonno» in «Sonno» ×5",
-    "text: span.k-label.k-title «Squat» in «Squat» ×2",
-    "text: span.k-label.k-title «Stretching» in «Stretching»",
-    "text: span.k-label.k-title «Uova» in «Uova»",
-    "text: span.k-label.k-title «Yogurt greco # %» in «Yogurt greco # %»",
     "text: span.k-meta «# volte a settimana» in «Ogni quanto»",
     "text: span.k-meta «#:# · fatto» in «Testa di una voce (PAT-#)»",
     "text: span.k-meta «#:# · previsto» in «Testa di una voce (PAT-#)»",
@@ -249,36 +225,10 @@
     "text: span.k-meta.k-axis «S» in «Grafici»",
     "text: span.k-meta.k-axis «V» in «Grafici»",
     "text: span.k-meta.k-nowrap «/ #.# kcal» in «Il bilancio sulla barra delle kc» ×2",
-    "text: span.k-meta.k-sub «# esercizi · # serie · ≈ # kcal» in «Push»",
-    "text: span.k-meta.k-sub «#:# · proteine # g» in «Pranzo»",
-    "text: span.k-meta.k-sub «#:#» in «Peso»",
-    "text: span.k-meta.k-sub «Dorso» in «Rematore con bilanciere»",
-    "text: span.k-meta.k-sub «Gambe · # volte» in «Squat»",
-    "text: span.k-meta.k-sub «Gambe» in «Squat»",
-    "text: span.k-meta.k-sub «Petto · # volte» in «Panca piana»",
-    "text: span.k-meta.k-sub «Petto» in «Panca piana»",
-    "text: span.k-meta.k-sub «saltato» in «Stretching»",
     "text: span.k-num.d2 «#.#» in «Il bilancio sulla barra delle kc»",
     "text: span.k-num.d2 «#» in «Il bilancio sulla barra delle kc»",
     "text: span.k-num.d2 «→ #.#» in «Il bilancio sulla barra delle kc»",
     "text: span.k-num.d3 «# g» in «Perché? e non so (PAT-#, PAT-#)»",
-    "text: span.k-num.k-nowrap «# / #,# l» in «Acqua»",
-    "text: span.k-num.k-nowrap «# h #» in «Sonno» ×5",
-    "text: span.k-num.k-nowrap «# kcal» in «Banana»",
-    "text: span.k-num.k-nowrap «# kcal» in «Broccoli»",
-    "text: span.k-num.k-nowrap «# kcal» in «Cena prevista»",
-    "text: span.k-num.k-nowrap «# kcal» in «Olio extravergine»",
-    "text: span.k-num.k-nowrap «# kcal» in «Pane di segale integrale a lievi»",
-    "text: span.k-num.k-nowrap «# kcal» in «Pasta al pomodoro»",
-    "text: span.k-num.k-nowrap «# kcal» in «Petto di pollo»",
-    "text: span.k-num.k-nowrap «# kcal» in «Porridge proteico» ×4",
-    "text: span.k-num.k-nowrap «# kcal» in «Pranzo»",
-    "text: span.k-num.k-nowrap «# kcal» in «Riso basmati»",
-    "text: span.k-num.k-nowrap «# kcal» in «Uova»",
-    "text: span.k-num.k-nowrap «# kcal» in «Yogurt greco # %»",
-    "text: span.k-num.k-nowrap «# min» in «Push»",
-    "text: span.k-num.k-nowrap «#,# kg» in «Peso»",
-    "text: span.k-num.k-nowrap «≈ # kcal» in «Cena prevista»",
     "text: span.lb «#:#» in «Il motore · tre classi» ×6",
     "text: span.lb «?» in «Misure e aggregati · prova»",
     "text: span.lb «Aff.» in «Il motore · tre classi»",
@@ -364,6 +314,11 @@
     "text: span.w «non so» in «Il motore · tre classi»",
     "text: span.w «non so» in «Perché? e non so (PAT-#, PAT-#)»"
   ],
+  "320 /oggi": [
+    "text: span.k-cap.k-monthname «‹mese› #»",
+    "text: span.k-meta «‹mese› · sett. #»",
+    "text: span.t «#:#»"
+  ],
   "320 /oggi open 1": [
     "art: button.k-btn.act «+#» over the box's drawing in «Acqua»",
     "art: span.k-num.k-nowrap «# L» over the box's drawing in «Acqua»",
@@ -377,35 +332,6 @@
     "text: span.k-cap.k-monthname «‹mese› #»",
     "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
-  ],
-  "320 /oggi": [
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
-    "text: span.t «#:#»"
-  ],
-  "320 /oggi/andamento open 1": [
-    "siblings: gaps # px in k-section",
-    "text: a.k-link «Come valutiamo ›»",
-    "text: a.k-link «Obiettivi ›»",
-    "text: p.k-help «Nessun allenamento nel periodo.» in «Allenamento»",
-    "text: p.k-help «Servono almeno due pesate nel pe» in «Peso»",
-    "text: span.k-label.k-title «Dom #» in «Dom #»",
-    "text: span.k-label.k-title «Gio #» in «Gio #»",
-    "text: span.k-label.k-title «Il periodo» in «Il periodo»",
-    "text: span.k-label.k-title «Lun #» in «Lun #»",
-    "text: span.k-label.k-title «Mar #» in «Mar #»",
-    "text: span.k-label.k-title «Mer #» in «Mer #»",
-    "text: span.k-label.k-title «Sab #» in «Sab #»",
-    "text: span.k-label.k-title «Ven #» in «Ven #»",
-    "text: span.k-meta.k-sub «nessun giorno con pasti» in «Il periodo»",
-    "text: span.k-num.k-nowrap «—» in «Dom #»",
-    "text: span.k-num.k-nowrap «—» in «Gio #»",
-    "text: span.k-num.k-nowrap «—» in «Lun #»",
-    "text: span.k-num.k-nowrap «—» in «Mar #»",
-    "text: span.k-num.k-nowrap «—» in «Mer #»",
-    "text: span.k-num.k-nowrap «—» in «Sab #»",
-    "text: span.k-num.k-nowrap «—» in «Ven #»",
-    "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
   "320 /oggi/andamento": [
     "siblings: gaps # px in k-section",
@@ -431,18 +357,42 @@
     "text: span.k-num.k-nowrap «—» in «Ven #»",
     "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
-  "320 /oggi/andamento/obiettivi open 1": [
-    "text: p.k-help «Nessun obiettivo in corso.»",
-    "text: p.k-help «Oggi: obiettivi da calcolare: se»"
+  "320 /oggi/andamento open 1": [
+    "siblings: gaps # px in k-section",
+    "text: a.k-link «Come valutiamo ›»",
+    "text: a.k-link «Obiettivi ›»",
+    "text: p.k-help «Nessun allenamento nel periodo.» in «Allenamento»",
+    "text: p.k-help «Servono almeno due pesate nel pe» in «Peso»",
+    "text: span.k-label.k-title «Dom #» in «Dom #»",
+    "text: span.k-label.k-title «Gio #» in «Gio #»",
+    "text: span.k-label.k-title «Il periodo» in «Il periodo»",
+    "text: span.k-label.k-title «Lun #» in «Lun #»",
+    "text: span.k-label.k-title «Mar #» in «Mar #»",
+    "text: span.k-label.k-title «Mer #» in «Mer #»",
+    "text: span.k-label.k-title «Sab #» in «Sab #»",
+    "text: span.k-label.k-title «Ven #» in «Ven #»",
+    "text: span.k-meta.k-sub «nessun giorno con pasti» in «Il periodo»",
+    "text: span.k-num.k-nowrap «—» in «Dom #»",
+    "text: span.k-num.k-nowrap «—» in «Gio #»",
+    "text: span.k-num.k-nowrap «—» in «Lun #»",
+    "text: span.k-num.k-nowrap «—» in «Mar #»",
+    "text: span.k-num.k-nowrap «—» in «Mer #»",
+    "text: span.k-num.k-nowrap «—» in «Sab #»",
+    "text: span.k-num.k-nowrap «—» in «Ven #»",
+    "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
   "320 /oggi/andamento/obiettivi": [
     "text: p.k-help «Nessun obiettivo in corso.»",
     "text: p.k-help «Oggi: obiettivi da calcolare: se»"
   ],
-  "320 /oggi/piano open 1": [
-    "text: p.k-meta «Nessun ciclo: passi che si danno» in «Cicli #»"
+  "320 /oggi/andamento/obiettivi open 1": [
+    "text: p.k-help «Nessun obiettivo in corso.»",
+    "text: p.k-help «Oggi: obiettivi da calcolare: se»"
   ],
   "320 /oggi/piano": [
+    "text: p.k-meta «Nessun ciclo: passi che si danno» in «Cicli #»"
+  ],
+  "320 /oggi/piano open 1": [
     "text: p.k-meta «Nessun ciclo: passi che si danno» in «Cicli #»"
   ],
   "320 full /aggiungi/pasto": [
@@ -454,16 +404,20 @@
     "lines: div.k-nrow «Proteine #,# → #,# / # g # # sen» in «Oggi»",
     "text: p.k-help «Cerca qui sotto e tocca un ingre» in «Ingredienti»",
     "text: span.k-help «Senza scelta: cena, dall’ora.» in «Quando»",
-    "text: span.k-label.k-title «Cena» in «Cena»",
-    "text: span.k-label.k-title «Oggi» in «Oggi»",
     "text: span.k-meta.k-nowrap «/ #.# kcal» in «Oggi»",
-    "text: span.k-meta.k-sub «il pasto è la parte tratteggiata» in «Oggi»",
     "text: span.k-num.d2 «#.#» in «Oggi»",
-    "text: span.k-num.d2 «→ #.#» in «Oggi»",
-    "text: span.k-num.k-nowrap «# kcal» in «Cena»"
+    "text: span.k-num.d2 «→ #.#» in «Oggi»"
   ],
   "320 full /aggiungi/spesa": [
     "text: span.k-meta «€»"
+  ],
+  "320 full /cibo": [
+    "art: span.k-label.k-title «Riso, pollo e zucchine» over the box's drawing in «Riso, pollo e zucchine»",
+    "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
+    "siblings: gaps # px in k-dh",
+    "text: span.k-cap.k-monthname «‹mese› #»",
+    "text: span.k-meta «‹mese› · sett. #»",
+    "text: span.t «#:#»"
   ],
   "320 full /cibo open": [
     "art: button.k-xorhalf.now «Ingredienti» over the box's drawing in «Riso, pollo e zucchine»",
@@ -474,19 +428,19 @@
     "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
-  "320 full /cibo": [
-    "art: span.k-label.k-title «Riso, pollo e zucchine» over the box's drawing in «Riso, pollo e zucchine»",
-    "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
-    "siblings: gaps # px in k-dh",
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
-    "text: span.t «#:#»"
-  ],
-  "320 full /cibo/andamento": [
-    "text: span.k-label.k-title «Acqua» in «Acqua»",
-    "text: span.k-label.k-title «Come valutiamo» in «Come valutiamo»",
-    "text: span.k-meta.k-sub «bevuta contro attesa» in «Acqua»",
-    "text: span.k-meta.k-sub «il voto dei pasti, criterio per » in «Come valutiamo»"
+  "320 full /cibo/andamento": [],
+  "320 full /cibo/andamento/acqua": [
+    "art: span.k-num.k-nowrap «#,# L» over the box's drawing in «Il periodo»",
+    "lines: div.k-stat «Al bisogno # su # giorni»",
+    "lines: div.k-stat «Bisogno #,# litri, in media»",
+    "lines: div.k-stat «Media #,# litri al giorno»",
+    "siblings: gaps # px in k-section",
+    "text: figcaption.k-meta «Ogni barra un giorno; la fascia »",
+    "text: span.k-body «Il bisogno viene dal sesso e dag» in «Cosa dice di te»",
+    "text: span.k-meta «Il voto: bevuta contro quella at» in «I giorni come valutiamo ›»",
+    "text: span.k-meta.k-axis «#,#»",
+    "text: span.k-meta.k-axis «#» ×8",
+    "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
   "320 full /cibo/andamento/acqua open": [
     "art: b.k-num «#» over the box's drawing in «Il periodo»",
@@ -494,35 +448,11 @@
     "lines: div.k-stat «Bisogno #,# litri, in media»",
     "lines: div.k-stat «Media #,# litri al giorno»",
     "siblings: gaps # px in k-section",
-    "text: b.k-vn «#» in «‹giorno› #» ×10",
     "text: figcaption.k-meta «Ogni barra un giorno; la fascia »",
     "text: span.k-body «Il bisogno viene dal sesso e dag» in «Cosa dice di te»",
-    "text: span.k-label.k-title «Il periodo» in «Il periodo»",
-    "text: span.k-label.k-title «‹giorno› #» in «‹giorno› #» ×10",
     "text: span.k-meta «Il voto: bevuta contro quella at» in «I giorni come valutiamo ›»",
     "text: span.k-meta.k-axis «#,#»",
     "text: span.k-meta.k-axis «#» ×8",
-    "text: span.k-num.k-nowrap «#,# / #,# L» in «‹giorno› #» ×10",
-    "text: span.k-num.k-nowrap «#,# L» in «Il periodo»",
-    "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
-  ],
-  "320 full /cibo/andamento/acqua": [
-    "art: span.k-num.k-nowrap «#,# L» over the box's drawing in «Il periodo»",
-    "lines: div.k-stat «Al bisogno # su # giorni»",
-    "lines: div.k-stat «Bisogno #,# litri, in media»",
-    "lines: div.k-stat «Media #,# litri al giorno»",
-    "siblings: gaps # px in k-section",
-    "text: b «#» in «Il periodo»",
-    "text: b.k-vn «#» in «‹giorno› #» ×10",
-    "text: figcaption.k-meta «Ogni barra un giorno; la fascia »",
-    "text: span.k-body «Il bisogno viene dal sesso e dag» in «Cosa dice di te»",
-    "text: span.k-label.k-title «Il periodo» in «Il periodo»",
-    "text: span.k-label.k-title «‹giorno› #» in «‹giorno› #» ×10",
-    "text: span.k-meta «Il voto: bevuta contro quella at» in «I giorni come valutiamo ›»",
-    "text: span.k-meta.k-axis «#,#»",
-    "text: span.k-meta.k-axis «#» ×8",
-    "text: span.k-num.k-nowrap «#,# / #,# L» in «‹giorno› #» ×10",
-    "text: span.k-num.k-nowrap «#,# L» in «Il periodo»",
     "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
   "320 full /cibo/assunzione/:id": [
@@ -532,20 +462,17 @@
   "320 full /cibo/cibo/:id": [
     "end: «+ Marca» after a list in «Marche»",
     "text: a.k-link «+ Marca» in «Marche»",
-    "text: p.k-help «Segna quando lo compri: quello c» in «In casa»",
-    "text: span.k-label.k-title «Con le mandorle» in «Con le mandorle»",
-    "text: span.k-label.k-title «Orto» in «Orto»",
-    "text: span.k-label.k-title «Porridge alla mela» in «Porridge alla mela»",
-    "text: span.k-meta.k-sub «# volte in # giorni · # g # g #,» in «Orto»",
-    "text: span.k-num.k-nowrap «# g» in «Con le mandorle»",
-    "text: span.k-num.k-nowrap «# g» in «Porridge alla mela»",
-    "text: span.k-num.k-nowrap «#,# €/kg» in «Orto»"
+    "text: p.k-help «Segna quando lo compri: quello c» in «In casa»"
   ],
   "320 full /cibo/cibo/nuovo": [
     "siblings: heights # px in one row of k-section «Dal codice a barre»",
     "text: p.k-help «Dall’etichetta; quello che non s» in «Per # g o ml»",
     "text: span.k-help «# non trasformato · # ultra-tras» in «Per # g o ml»",
     "text: span.k-help «Diventa una marca di questo ingr» in «Nome e codici»"
+  ],
+  "320 full /cibo/elenco": [
+    "siblings: gaps # px in k-section",
+    "text: a.k-link «Possibili doppioni (#) ›»"
   ],
   "320 full /cibo/elenco open": [
     "art: button.k-xorhalf.now «Usato in» over the box's drawing in «Fiocchi d’avena»",
@@ -576,10 +503,6 @@
     "siblings: gaps # px in k-section",
     "text: a.k-link «Possibili doppioni (#) ›»"
   ],
-  "320 full /cibo/elenco": [
-    "siblings: gaps # px in k-section",
-    "text: a.k-link «Possibili doppioni (#) ›»"
-  ],
   "320 full /cibo/elenco/doppioni": [
     "out: button.k-btn.primary «Passata di pomodoro» past div.k-box.k-stack",
     "out: button.k-btn.primary «»» past div.k-box.k-stack",
@@ -589,16 +512,16 @@
   "320 full /cibo/elenco?vista=assunzioni": [
     "row: div.k-hrow.k-sortband has uneven gaps"
   ],
+  "320 full /cibo/elenco?vista=pasti": [
+    "siblings: gaps # px in k-section",
+    "text: a.k-link «Possibili doppioni (#) ›»"
+  ],
   "320 full /cibo/elenco?vista=pasti open": [
     "art: button.k-xorhalf.now «Ingredienti» over the box's drawing in «Porridge alla mela»",
     "art: button.k-xorhalf.now «Ingredienti» over the box's drawing in «Riso, pollo e zucchine»",
     "end: «Nuova ricetta» after a list in «Riso, pollo e zucchine»",
     "siblings: # looks in one row of k-box «Porridge alla mela»",
     "siblings: # looks in one row of k-box «Riso, pollo e zucchine»",
-    "siblings: gaps # px in k-section",
-    "text: a.k-link «Possibili doppioni (#) ›»"
-  ],
-  "320 full /cibo/elenco?vista=pasti": [
     "siblings: gaps # px in k-section",
     "text: a.k-link «Possibili doppioni (#) ›»"
   ],
@@ -619,24 +542,11 @@
     "lines: div.k-nrow «Grassi #,# g senza stima #,# DA » in «Pasto»",
     "lines: div.k-nrow «Proteine #,# g senza stima #,# D» in «Pasto»",
     "siblings: gaps # px in k-section «Ingredienti # · # kcal»",
-    "siblings: tiles touching (# px) in k-box «Yogurt greco intero»",
-    "text: span.k-label.k-title «Fiocchi d’avena» in «Fiocchi d’avena»",
-    "text: span.k-label.k-title «Mela» in «Mela»",
-    "text: span.k-label.k-title «Pasto» in «Pasto»",
-    "text: span.k-label.k-title «Yogurt greco intero» in «Yogurt greco intero»",
-    "text: span.k-meta.k-sub «# g prot. · NOVA #» in «Mela»",
-    "text: span.k-meta.k-sub «#,# g prot. · NOVA #» in «Fiocchi d’avena»",
-    "text: span.k-meta.k-sub «#,# g prot. · NOVA #» in «Yogurt greco intero»",
-    "text: span.k-num.k-nowrap «# kcal» in «Fiocchi d’avena»",
-    "text: span.k-num.k-nowrap «# kcal» in «Mela»",
-    "text: span.k-num.k-nowrap «# kcal» in «Pasto»",
-    "text: span.k-num.k-nowrap «# kcal» in «Yogurt greco intero»"
+    "siblings: tiles touching (# px) in k-box «Yogurt greco intero»"
   ],
   "320 full /cibo/pasto/nuovo": [
     "art: span.k-num.b2 «# g» over the box's drawing in «Pasto»",
-    "text: p.k-help «Cerca qui sotto e tocca un ingre» in «Ingredienti»",
-    "text: span.k-label.k-title «Pasto» in «Pasto»",
-    "text: span.k-num.k-nowrap «# kcal» in «Pasto»"
+    "text: p.k-help «Cerca qui sotto e tocca un ingre» in «Ingredienti»"
   ],
   "320 full /cibo/piano": [],
   "320 full /cibo/prodotto/:id": [
@@ -646,6 +556,12 @@
   "320 full /cibo/ricetta/:id": [
     "text: span.k-body.v «Con le mandorle»",
     "text: span.k-label «Nome»"
+  ],
+  "320 full /corpo": [
+    "siblings: gaps # px in k-section",
+    "text: span.k-cap.k-monthname «‹mese› #»",
+    "text: span.k-meta «‹mese› · sett. #»",
+    "text: span.t «#:#»"
   ],
   "320 full /corpo open": [
     "art: b.k-num «#» over the box's drawing in «Total body»",
@@ -658,23 +574,7 @@
     "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
-  "320 full /corpo": [
-    "siblings: gaps # px in k-section",
-    "text: b.k-vn «#» in «Total body»",
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
-    "text: span.t «#:#»"
-  ],
-  "320 full /corpo/andamento": [
-    "text: span.k-label.k-title «Mal di testa» in «Mal di testa»",
-    "text: span.k-label.k-title «Passi» in «Passi»",
-    "text: span.k-label.k-title «Peso» in «Peso»",
-    "text: span.k-label.k-title «Sonno» in «Sonno»",
-    "text: span.k-meta.k-sub «il tuo tracker» in «Mal di testa»",
-    "text: span.k-meta.k-sub «la media e i giorni» in «Passi»",
-    "text: span.k-meta.k-sub «la tendenza e l’obiettivo» in «Peso»",
-    "text: span.k-meta.k-sub «le notti e il voto» in «Sonno»"
-  ],
+  "320 full /corpo/andamento": [],
   "320 full /corpo/andamento/mal_di_testa": [
     "lines: div.k-stat «Al giorno # min, nei giorni segn»",
     "lines: div.k-stat «Giorni # su #»",
@@ -682,14 +582,9 @@
     "siblings: gaps # px in k-section",
     "text: figcaption.k-meta «Ogni barra un giorno: durata (mi»",
     "text: span.k-body «Un tracker tuo: lo cambi o lo ar» in «Cosa dice di te»",
-    "text: span.k-label.k-title «Il periodo» in «Il periodo»",
-    "text: span.k-label.k-title «‹giorno› #» in «‹giorno› #» ×6",
     "text: span.k-meta «Ognuna con quello che hai segnat» in «Le volte»",
     "text: span.k-meta.k-axis «#,#» ×2",
     "text: span.k-meta.k-axis «#» ×8",
-    "text: span.k-meta.k-sub «Intensità #/# · Durata # min» in «‹giorno› #» ×6",
-    "text: span.k-meta.k-sub «senza voto: è un tracker tuo» in «Il periodo»",
-    "text: span.k-num.k-nowrap «# min» in «Il periodo»",
     "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
   "320 full /corpo/andamento/passi": [
@@ -700,34 +595,9 @@
     "siblings: gaps # px in k-section",
     "text: figcaption.k-meta «Ogni barra un giorno; la fascia »",
     "text: span.k-body «Come giudicare i passi lo decide» in «Cosa dice di te»",
-    "text: span.k-label.k-title «Il periodo» in «Il periodo»",
-    "text: span.k-label.k-title «‹giorno› #» in «‹giorno› #» ×10",
     "text: span.k-meta «I passi entrano nel consumo del » in «I giorni»",
     "text: span.k-meta.k-axis «#.#»",
     "text: span.k-meta.k-axis «#» ×8",
-    "text: span.k-meta.k-sub «senza voto per ora» in «Il periodo»",
-    "text: span.k-num.k-nowrap «#.#» in «Il periodo»",
-    "text: span.k-num.k-nowrap «#.#» in «‹giorno› #» ×10",
-    "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
-  ],
-  "320 full /corpo/andamento/peso open": [
-    "lines: div.k-stat «Ne servono −#,# per il # ‹mese›»",
-    "lines: div.k-stat «Ritmo −#,# kg a settimana»",
-    "lines: div.k-stat «Trend #,# ± #,# kg»",
-    "siblings: gaps # px in k-section",
-    "text: b.k-vn «#» in «‹giorno› #» ×10",
-    "text: figcaption.k-meta «Punti: la bilancia. Linea: il pe»",
-    "text: span.k-body «Consumi ≈ #.# ± # kcal al giorno» in «Cosa dice di te»",
-    "text: span.k-label.k-title «Il periodo» in «Il periodo»",
-    "text: span.k-label.k-title «‹giorno› #» in «‹giorno› #» ×10",
-    "text: span.k-meta «Il voto non giudica il numero: m» in «Pesate come valutiamo ›»",
-    "text: span.k-meta.k-axis «#,#»",
-    "text: span.k-meta.k-axis «#» ×9",
-    "text: span.k-meta.k-axis «obiettivo # · # ‹mese› ↓ fuori s»",
-    "text: span.k-meta.k-sub «a digiuno» in «‹giorno› #» ×10",
-    "text: span.k-num.k-nowrap «# kg» in «‹giorno› #»",
-    "text: span.k-num.k-nowrap «#,# kg» in «Il periodo»",
-    "text: span.k-num.k-nowrap «#,# kg» in «‹giorno› #» ×9",
     "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
   "320 full /corpo/andamento/peso": [
@@ -735,38 +605,25 @@
     "lines: div.k-stat «Ritmo −#,# kg a settimana»",
     "lines: div.k-stat «Trend #,# ± #,# kg»",
     "siblings: gaps # px in k-section",
-    "text: b «#» in «Il periodo»",
-    "text: b.k-vn «#» in «‹giorno› #» ×10",
     "text: figcaption.k-meta «Punti: la bilancia. Linea: il pe»",
     "text: span.k-body «Consumi ≈ #.# ± # kcal al giorno» in «Cosa dice di te»",
-    "text: span.k-label.k-title «Il periodo» in «Il periodo»",
-    "text: span.k-label.k-title «‹giorno› #» in «‹giorno› #» ×10",
     "text: span.k-meta «Il voto non giudica il numero: m» in «Pesate come valutiamo ›»",
     "text: span.k-meta.k-axis «#,#»",
     "text: span.k-meta.k-axis «#» ×9",
     "text: span.k-meta.k-axis «obiettivo # · # ‹mese› ↓ fuori s»",
-    "text: span.k-meta.k-sub «a digiuno» in «‹giorno› #» ×10",
-    "text: span.k-num.k-nowrap «# kg» in «‹giorno› #»",
-    "text: span.k-num.k-nowrap «#,# kg» in «Il periodo»",
-    "text: span.k-num.k-nowrap «#,# kg» in «‹giorno› #» ×9",
     "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
-  "320 full /corpo/andamento/sonno open": [
-    "lines: div.k-stat «La più lunga #,# ore»",
-    "lines: div.k-stat «Media #,# ore a notte»",
-    "lines: div.k-stat «Sotto # h # notti»",
+  "320 full /corpo/andamento/peso open": [
+    "lines: div.k-stat «Ne servono −#,# per il # ‹mese›»",
+    "lines: div.k-stat «Ritmo −#,# kg a settimana»",
+    "lines: div.k-stat «Trend #,# ± #,# kg»",
     "siblings: gaps # px in k-section",
-    "text: b.k-vn «#» in «‹giorno› #» ×10",
-    "text: figcaption.k-meta «Ogni barra una notte; la fascia:»",
-    "text: span.k-body «La notte conta per il giorno in » in «Cosa dice di te»",
-    "text: span.k-label.k-title «Il periodo» in «Il periodo»",
-    "text: span.k-label.k-title «‹giorno› #» in «‹giorno› #» ×10",
-    "text: span.k-meta «Il voto: le ore dormite nel gior» in «Notti come valutiamo ›»",
-    "text: span.k-meta.k-axis «#» ×10",
-    "text: span.k-meta.k-sub «a letto #:# · sveglia #:# · piso» in «‹giorno› #»",
-    "text: span.k-meta.k-sub «a letto #:# · sveglia #:#» in «‹giorno› #» ×9",
-    "text: span.k-num.k-nowrap «# h #» in «Il periodo»",
-    "text: span.k-num.k-nowrap «# h #» in «‹giorno› #» ×10",
+    "text: figcaption.k-meta «Punti: la bilancia. Linea: il pe»",
+    "text: span.k-body «Consumi ≈ #.# ± # kcal al giorno» in «Cosa dice di te»",
+    "text: span.k-meta «Il voto non giudica il numero: m» in «Pesate come valutiamo ›»",
+    "text: span.k-meta.k-axis «#,#»",
+    "text: span.k-meta.k-axis «#» ×9",
+    "text: span.k-meta.k-axis «obiettivo # · # ‹mese› ↓ fuori s»",
     "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
   "320 full /corpo/andamento/sonno": [
@@ -774,19 +631,28 @@
     "lines: div.k-stat «Media #,# ore a notte»",
     "lines: div.k-stat «Sotto # h # notti»",
     "siblings: gaps # px in k-section",
-    "text: b «#» in «Il periodo»",
-    "text: b.k-vn «#» in «‹giorno› #» ×10",
     "text: figcaption.k-meta «Ogni barra una notte; la fascia:»",
     "text: span.k-body «La notte conta per il giorno in » in «Cosa dice di te»",
-    "text: span.k-label.k-title «Il periodo» in «Il periodo»",
-    "text: span.k-label.k-title «‹giorno› #» in «‹giorno› #» ×10",
     "text: span.k-meta «Il voto: le ore dormite nel gior» in «Notti come valutiamo ›»",
     "text: span.k-meta.k-axis «#» ×10",
-    "text: span.k-meta.k-sub «a letto #:# · sveglia #:# · piso» in «‹giorno› #»",
-    "text: span.k-meta.k-sub «a letto #:# · sveglia #:#» in «‹giorno› #» ×9",
-    "text: span.k-num.k-nowrap «# h #» in «Il periodo»",
-    "text: span.k-num.k-nowrap «# h #» in «‹giorno› #» ×10",
     "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
+  ],
+  "320 full /corpo/andamento/sonno open": [
+    "lines: div.k-stat «La più lunga #,# ore»",
+    "lines: div.k-stat «Media #,# ore a notte»",
+    "lines: div.k-stat «Sotto # h # notti»",
+    "siblings: gaps # px in k-section",
+    "text: figcaption.k-meta «Ogni barra una notte; la fascia:»",
+    "text: span.k-body «La notte conta per il giorno in » in «Cosa dice di te»",
+    "text: span.k-meta «Il voto: le ore dormite nel gior» in «Notti come valutiamo ›»",
+    "text: span.k-meta.k-axis «#» ×10",
+    "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
+  ],
+  "320 full /corpo/elenco": [
+    "art: span.k-label.k-title «Panca piana con bilanciere» over the box's drawing in «Panca piana con bilanciere»",
+    "art: span.k-label.k-title «Rematore con manubrio» over the box's drawing in «Rematore con manubrio»",
+    "row: div.k-hrow.k-sortband has uneven gaps",
+    "siblings: gaps # px in k-section"
   ],
   "320 full /corpo/elenco open": [
     "art: button.k-xorhalf.now «Usato in» over the box's drawing in «Panca piana con bilanciere»",
@@ -802,29 +668,20 @@
     "siblings: heights # px in one row of k-box «Rematore con manubrio»",
     "siblings: heights # px in one row of k-box «Squat»"
   ],
-  "320 full /corpo/elenco": [
-    "art: span.k-label.k-title «Panca piana con bilanciere» over the box's drawing in «Panca piana con bilanciere»",
-    "art: span.k-label.k-title «Rematore con manubrio» over the box's drawing in «Rematore con manubrio»",
-    "row: div.k-hrow.k-sortband has uneven gaps",
-    "siblings: gaps # px in k-section",
-    "text: b.k-vn «#» in «Panca piana con bilanciere»",
-    "text: b.k-vn «#» in «Rematore con manubrio»",
-    "text: b.k-vn «#» in «Squat»"
-  ],
+  "320 full /corpo/elenco?vista=percorsi": [],
   "320 full /corpo/elenco?vista=percorsi open": [
     "art: span.k-factlabel «A piedi» over the box's drawing in «Casa – ufficio»",
     "art: span.k-factlabel «Link alla mappa» over the box's drawing in «Casa – ufficio»",
     "siblings: column off # px in k-box «Casa – ufficio»"
   ],
-  "320 full /corpo/elenco?vista=percorsi": [],
+  "320 full /corpo/elenco?vista=schede": [
+    "row: div.k-hrow.k-sortband has uneven gaps"
+  ],
   "320 full /corpo/elenco?vista=schede open": [
     "art: span «–» over the box's drawing in «Total body»",
     "art: span «✓» over the box's drawing in «Total body»",
     "row: div.k-hrow.k-sortband has uneven gaps",
     "siblings: heights # px in one row of k-box «Total body»"
-  ],
-  "320 full /corpo/elenco?vista=schede": [
-    "row: div.k-hrow.k-sortband has uneven gaps"
   ],
   "320 full /corpo/esercizio/:id": [
     "text: p.k-body «Andamento: in crescita, +#,# % a» in «Andamento»",
@@ -835,8 +692,6 @@
     "text: span.k-body «‹giorno› # · #×#,#, #×#,#, #×#,#» in «Sessioni» ×4",
     "text: span.k-body.v «—»",
     "text: span.k-label «Guida»",
-    "text: span.k-label.k-title «Parte alta» in «Parte alta»",
-    "text: span.k-label.k-title «Total body» in «Total body»",
     "text: span.k-num «# kg × #» in «Andamento»",
     "text: span.k-num «# kg» in «Sessioni» ×4",
     "text: span.k-num «# ripetizioni» in «Andamento»",
@@ -848,16 +703,9 @@
     "text: span.k-label «Link alla mappa»"
   ],
   "320 full /corpo/piano": [],
-  "320 full /corpo/scheda/:id": [
-    "text: span.k-label.k-title «#. Panca piana con bilanciere» in «#. Panca piana con bilanciere»",
-    "text: span.k-label.k-title «#. Rematore con manubrio» in «#. Rematore con manubrio»",
-    "text: span.k-label.k-title «#. Squat» in «#. Squat»"
-  ],
+  "320 full /corpo/scheda/:id": [],
   "320 full /corpo/scheda/:id/componi": [
-    "siblings: gaps # px in k-section «Esercizi»",
-    "text: span.k-label.k-title «Panca piana con bilanciere» in «Panca piana con bilanciere»",
-    "text: span.k-label.k-title «Rematore con manubrio» in «Rematore con manubrio»",
-    "text: span.k-label.k-title «Squat» in «Squat»"
+    "siblings: gaps # px in k-section «Esercizi»"
   ],
   "320 full /corpo/scheda/nuovo": [
     "text: p.k-help «Cerca un esercizio e toccalo: l'» in «Esercizi»"
@@ -886,6 +734,11 @@
     "text: span.t «Nessun figlio» in «Figli»",
     "text: span.w «non so» in «Andamento»"
   ],
+  "320 full /mente": [
+    "text: span.k-cap.k-monthname «‹mese› #»",
+    "text: span.k-meta «‹mese› · sett. #»",
+    "text: span.t «#:#»"
+  ],
   "320 full /mente open": [
     "art: span.k-factlabel «Momento» over the box's drawing in «Come stai»",
     "art: span.k-factlabel «Stress» over the box's drawing in «Come stai»",
@@ -893,40 +746,24 @@
     "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
-  "320 full /mente": [
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
-    "text: span.t «#:#»"
-  ],
-  "320 full /mente/andamento": [
-    "text: span.k-label.k-title «Legami» in «Legami»",
-    "text: span.k-meta.k-sub «cosa va insieme a cosa, nei tuoi» in «Legami»"
-  ],
+  "320 full /mente/andamento": [],
   "320 full /mente/andamento/legami": [
-    "text: p.k-help «Un legame si calcola quando ci s»",
-    "text: span.k-label.k-title «I passi del giorno e il sonno de» in «I passi del giorno e il sonno de»",
-    "text: span.k-label.k-title «Le ore di sonno e l’energia del » in «Le ore di sonno e l’energia del »",
-    "text: span.k-label.k-title «Le ore di sonno e l’umore» in «Le ore di sonno e l’umore»",
-    "text: span.k-label.k-title «Lo stress e il sonno della notte» in «Lo stress e il sonno della notte»",
-    "text: span.k-label.k-title «L’allenamento e il sonno della n» in «L’allenamento e il sonno della n»",
-    "text: span.k-label.k-title «L’allenamento e l’energia del gi» in «L’allenamento e l’energia del gi»",
-    "text: span.k-meta.k-sub «Le ore di sonno e l’energia vann» in «Le ore di sonno e l’energia del »",
-    "text: span.k-meta.k-sub «Nessun legame chiaro: potrebbe e» in «I passi del giorno e il sonno de»",
-    "text: span.k-meta.k-sub «giorni con entrambe segnate: ne » in «Le ore di sonno e l’umore»",
-    "text: span.k-meta.k-sub «giorni con entrambe segnate: ne » in «Lo stress e il sonno della notte»",
-    "text: span.k-meta.k-sub «giorni con entrambe segnate: ne » in «L’allenamento e il sonno della n»",
-    "text: span.k-meta.k-sub «giorni con entrambe segnate: ne » in «L’allenamento e l’energia del gi»",
-    "text: span.k-num.k-nowrap «#/#» in «Le ore di sonno e l’umore»",
-    "text: span.k-num.k-nowrap «#/#» in «Lo stress e il sonno della notte»",
-    "text: span.k-num.k-nowrap «#/#» in «L’allenamento e il sonno della n»",
-    "text: span.k-num.k-nowrap «#/#» in «L’allenamento e l’energia del gi»",
-    "text: span.k-num.k-nowrap «ρ #,#» in «I passi del giorno e il sonno de»",
-    "text: span.k-num.k-nowrap «ρ #,#» in «Le ore di sonno e l’energia del »"
+    "text: p.k-help «Un legame si calcola quando ci s»"
   ],
   "320 full /mente/elenco": [
     "text: p.k-empty.k-meta «Qui andranno le cose che riusi i»"
   ],
   "320 full /mente/piano": [],
+  "320 full /oggi": [
+    "art: span.k-label.k-title «Riso, pollo e zucchine» over the box's drawing in «Riso, pollo e zucchine»",
+    "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
+    "siblings: gaps # px in k-dh",
+    "text: button.k-back.k-act-link «Giornata ▾»",
+    "text: span.k-cap.k-monthname «‹mese› #»",
+    "text: span.k-meta «ciclo Settimana di palestra: ogg»",
+    "text: span.k-meta «‹mese› · sett. #»",
+    "text: span.t «#:#»"
+  ],
   "320 full /oggi level 0": [
     "art: span.k-label.k-title «Riso, pollo e zucchine» over the box's drawing in «Riso, pollo e zucchine»",
     "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
@@ -970,15 +807,15 @@
     "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
-  "320 full /oggi": [
+  "320 full /oggi/:day": [
     "art: span.k-label.k-title «Riso, pollo e zucchine» over the box's drawing in «Riso, pollo e zucchine»",
     "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
+    "siblings: column off # px in k-section",
     "siblings: gaps # px in k-dh",
-    "text: button.k-back.k-act-link «Giornata ▾»",
+    "siblings: gaps # px in k-section",
+    "text: a.back «↩ oggi»",
     "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «ciclo Settimana di palestra: ogg»",
-    "text: span.k-meta «‹mese› · sett. #»",
-    "text: span.t «#:#»"
+    "text: span.k-meta «‹mese› · sett. #»"
   ],
   "320 full /oggi/:day open": [
     "art: button.k-xorhalf.now «Ingredienti» over the box's drawing in «Riso, pollo e zucchine»",
@@ -995,15 +832,34 @@
     "text: span.k-cap.k-monthname «‹mese› #»",
     "text: span.k-meta «‹mese› · sett. #»"
   ],
-  "320 full /oggi/:day": [
-    "art: span.k-label.k-title «Riso, pollo e zucchine» over the box's drawing in «Riso, pollo e zucchine»",
-    "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
-    "siblings: column off # px in k-section",
-    "siblings: gaps # px in k-dh",
+  "320 full /oggi/andamento": [
+    "art: b «#» over the box's drawing in «Acqua»",
+    "art: b «#» over the box's drawing in «Peso»",
+    "art: b «#» over the box's drawing in «Sonno»",
+    "art: span.k-num.b3 «#,#» over the box's drawing in «Il periodo»",
+    "heads: «Consumo appreso»: its name starts off the others' edge in «Energia quanto consumi, e da dov»",
+    "lines: div.k-nrow «Carboidrati #,# / # g # # senza » in «Il periodo»",
+    "lines: div.k-nrow «Fibre #,# / #,# g # # senza stim» in «Il periodo»",
+    "lines: div.k-nrow «Grassi #,# / # g # # # senza sti» in «Il periodo»",
+    "lines: div.k-nrow «Proteine # / # g # # # senza sti» in «Il periodo»",
+    "siblings: gaps # px in k-box «Il periodo»",
     "siblings: gaps # px in k-section",
-    "text: a.back «↩ oggi»",
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»"
+    "text: a.k-link «Come valutiamo ›»",
+    "text: a.k-link «Legami ›»",
+    "text: a.k-link «Obiettivi ›»",
+    "text: p.k-help «Media della prima e dell’ultima » in «Peso»",
+    "text: span.k-body «# sessioni» in «Allenamento»",
+    "text: span.k-body «#,# kg → #,# kg» in «Peso»",
+    "text: span.k-body «Serie allenanti» in «Allenamento»",
+    "text: span.k-body «Tempo» in «Allenamento»",
+    "text: span.k-meta «Le stime sono il punto di parten» in «Energia quanto consumi, e da dov»",
+    "text: span.k-meta.k-nowrap «/ #.# kcal» in «Il periodo»",
+    "text: span.k-num «# a settimana» in «Allenamento»",
+    "text: span.k-num «# h #» in «Allenamento»",
+    "text: span.k-num «# kg» in «Peso»",
+    "text: span.k-num «#» in «Allenamento»",
+    "text: span.k-num.d2 «#.#» in «Il periodo»",
+    "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
   "320 full /oggi/andamento open": [
     "art: span.k-num.b3 «#,#» over the box's drawing in «Il periodo»",
@@ -1021,151 +877,18 @@
     "text: a.k-link «Come valutiamo ›»",
     "text: a.k-link «Legami ›»",
     "text: a.k-link «Obiettivi ›»",
-    "text: b.k-vn «#» in «Dom #»",
-    "text: b.k-vn «#» in «Gio #»",
-    "text: b.k-vn «#» in «Lun #»",
-    "text: b.k-vn «#» in «Mar #»",
-    "text: b.k-vn «#» in «Mer #»",
-    "text: b.k-vn «#» in «Sab #»",
-    "text: b.k-vn «#» in «Ven #»",
     "text: p.k-help «Media della prima e dell’ultima » in «Peso»",
     "text: span.k-body «# sessioni» in «Allenamento»",
     "text: span.k-body «#,# kg → #,# kg» in «Peso»",
     "text: span.k-body «Serie allenanti» in «Allenamento»",
     "text: span.k-body «Tempo» in «Allenamento»",
-    "text: span.k-label.k-title «Acqua» in «Acqua»",
-    "text: span.k-label.k-title «Base (a riposo)» in «Base (a riposo)»",
-    "text: span.k-label.k-title «Consumo appreso» in «Consumo appreso»",
-    "text: span.k-label.k-title «Digerire (effetto termico)» in «Digerire (effetto termico)»",
-    "text: span.k-label.k-title «Dom #» in «Dom #»",
-    "text: span.k-label.k-title «Gio #» in «Gio #»",
-    "text: span.k-label.k-title «Il periodo» in «Il periodo»",
-    "text: span.k-label.k-title «La giornata (seduto, in piedi)» in «La giornata (seduto, in piedi)»",
-    "text: span.k-label.k-title «Lun #» in «Lun #»",
-    "text: span.k-label.k-title «Mal di testa» in «Mal di testa»",
-    "text: span.k-label.k-title «Mar #» in «Mar #»",
-    "text: span.k-label.k-title «Mer #» in «Mer #»",
-    "text: span.k-label.k-title «Palestra, serie per serie» in «Palestra, serie per serie»",
-    "text: span.k-label.k-title «Passi» in «Passi» ×2",
-    "text: span.k-label.k-title «Peso» in «Peso»",
-    "text: span.k-label.k-title «Sab #» in «Sab #»",
-    "text: span.k-label.k-title «Sonno» in «Sonno»",
-    "text: span.k-label.k-title «Ven #» in «Ven #»",
     "text: span.k-meta «Le stime sono il punto di parten» in «Energia quanto consumi, e da dov»",
     "text: span.k-meta.k-nowrap «/ #.# kcal» in «Il periodo»",
-    "text: span.k-meta.k-sub «Mifflin-St Jeor: peso, altezza, » in «Base (a riposo)»",
-    "text: span.k-meta.k-sub «dal trend del peso e da ciò che » in «Consumo appreso»",
-    "text: span.k-meta.k-sub «dalle ore in piedi del giorno (n» in «La giornata (seduto, in piedi)»",
-    "text: span.k-meta.k-sub «media al giorno: lavoro, riposi,» in «Palestra, serie per serie»",
-    "text: span.k-meta.k-sub «media di # giorni con pasti» in «Il periodo»",
-    "text: span.k-meta.k-sub «media di # giorni · # su # a #.#» in «Passi»",
-    "text: span.k-meta.k-sub «per cadenza: a passo spezzato ≈ » in «Passi»",
-    "text: span.k-meta.k-sub «volte nel periodo» in «Mal di testa»",
-    "text: span.k-meta.k-sub «≈ # % di ciò che mangi» in «Digerire (effetto termico)»",
     "text: span.k-num «# a settimana» in «Allenamento»",
     "text: span.k-num «# h #» in «Allenamento»",
     "text: span.k-num «# kg» in «Peso»",
     "text: span.k-num «#» in «Allenamento»",
     "text: span.k-num.d2 «#.#» in «Il periodo»",
-    "text: span.k-num.k-nowrap «#.# / #.# kcal» in «Dom #»",
-    "text: span.k-num.k-nowrap «#.# / #.# kcal» in «Gio #»",
-    "text: span.k-num.k-nowrap «#.# / #.# kcal» in «Lun #»",
-    "text: span.k-num.k-nowrap «#.# / #.# kcal» in «Mar #»",
-    "text: span.k-num.k-nowrap «#.# / #.# kcal» in «Mer #»",
-    "text: span.k-num.k-nowrap «#.# / #.# kcal» in «Sab #»",
-    "text: span.k-num.k-nowrap «#.# / #.# kcal» in «Ven #»",
-    "text: span.k-num.k-nowrap «#.# kcal» in «Base (a riposo)»",
-    "text: span.k-num.k-nowrap «#.# ± # kcal» in «Consumo appreso»",
-    "text: span.k-num.k-nowrap «#.#» in «Passi»",
-    "text: span.k-num.k-nowrap «#» in «Il periodo»",
-    "text: span.k-num.k-nowrap «#» in «Mal di testa»",
-    "text: span.k-num.k-nowrap «+# kcal» in «Digerire (effetto termico)»",
-    "text: span.k-num.k-nowrap «+# kcal» in «La giornata (seduto, in piedi)»",
-    "text: span.k-num.k-nowrap «+# kcal» in «Palestra, serie per serie»",
-    "text: span.k-num.k-nowrap «+# kcal» in «Passi»",
-    "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
-  ],
-  "320 full /oggi/andamento": [
-    "art: b «#» over the box's drawing in «Acqua»",
-    "art: b «#» over the box's drawing in «Peso»",
-    "art: b «#» over the box's drawing in «Sonno»",
-    "art: span.k-num.b3 «#,#» over the box's drawing in «Il periodo»",
-    "heads: «Consumo appreso»: its name starts off the others' edge in «Energia quanto consumi, e da dov»",
-    "lines: div.k-nrow «Carboidrati #,# / # g # # senza » in «Il periodo»",
-    "lines: div.k-nrow «Fibre #,# / #,# g # # senza stim» in «Il periodo»",
-    "lines: div.k-nrow «Grassi #,# / # g # # # senza sti» in «Il periodo»",
-    "lines: div.k-nrow «Proteine # / # g # # # senza sti» in «Il periodo»",
-    "siblings: gaps # px in k-box «Il periodo»",
-    "siblings: gaps # px in k-section",
-    "text: a.k-link «Come valutiamo ›»",
-    "text: a.k-link «Legami ›»",
-    "text: a.k-link «Obiettivi ›»",
-    "text: b «#» in «Acqua»",
-    "text: b «#» in «Il periodo»",
-    "text: b «#» in «Peso»",
-    "text: b «#» in «Sonno»",
-    "text: b.k-vn «#» in «Dom #»",
-    "text: b.k-vn «#» in «Gio #»",
-    "text: b.k-vn «#» in «Lun #»",
-    "text: b.k-vn «#» in «Mar #»",
-    "text: b.k-vn «#» in «Mer #»",
-    "text: b.k-vn «#» in «Sab #»",
-    "text: b.k-vn «#» in «Ven #»",
-    "text: p.k-help «Media della prima e dell’ultima » in «Peso»",
-    "text: span.k-body «# sessioni» in «Allenamento»",
-    "text: span.k-body «#,# kg → #,# kg» in «Peso»",
-    "text: span.k-body «Serie allenanti» in «Allenamento»",
-    "text: span.k-body «Tempo» in «Allenamento»",
-    "text: span.k-label.k-title «Acqua» in «Acqua»",
-    "text: span.k-label.k-title «Base (a riposo)» in «Base (a riposo)»",
-    "text: span.k-label.k-title «Consumo appreso» in «Consumo appreso»",
-    "text: span.k-label.k-title «Digerire (effetto termico)» in «Digerire (effetto termico)»",
-    "text: span.k-label.k-title «Dom #» in «Dom #»",
-    "text: span.k-label.k-title «Gio #» in «Gio #»",
-    "text: span.k-label.k-title «Il periodo» in «Il periodo»",
-    "text: span.k-label.k-title «La giornata (seduto, in piedi)» in «La giornata (seduto, in piedi)»",
-    "text: span.k-label.k-title «Lun #» in «Lun #»",
-    "text: span.k-label.k-title «Mal di testa» in «Mal di testa»",
-    "text: span.k-label.k-title «Mar #» in «Mar #»",
-    "text: span.k-label.k-title «Mer #» in «Mer #»",
-    "text: span.k-label.k-title «Palestra, serie per serie» in «Palestra, serie per serie»",
-    "text: span.k-label.k-title «Passi» in «Passi» ×2",
-    "text: span.k-label.k-title «Peso» in «Peso»",
-    "text: span.k-label.k-title «Sab #» in «Sab #»",
-    "text: span.k-label.k-title «Sonno» in «Sonno»",
-    "text: span.k-label.k-title «Ven #» in «Ven #»",
-    "text: span.k-meta «Le stime sono il punto di parten» in «Energia quanto consumi, e da dov»",
-    "text: span.k-meta.k-nowrap «/ #.# kcal» in «Il periodo»",
-    "text: span.k-meta.k-sub «Mifflin-St Jeor: peso, altezza, » in «Base (a riposo)»",
-    "text: span.k-meta.k-sub «dal trend del peso e da ciò che » in «Consumo appreso»",
-    "text: span.k-meta.k-sub «dalle ore in piedi del giorno (n» in «La giornata (seduto, in piedi)»",
-    "text: span.k-meta.k-sub «media al giorno: lavoro, riposi,» in «Palestra, serie per serie»",
-    "text: span.k-meta.k-sub «media di # giorni con pasti» in «Il periodo»",
-    "text: span.k-meta.k-sub «media di # giorni · # su # a #.#» in «Passi»",
-    "text: span.k-meta.k-sub «per cadenza: a passo spezzato ≈ » in «Passi»",
-    "text: span.k-meta.k-sub «volte nel periodo» in «Mal di testa»",
-    "text: span.k-meta.k-sub «≈ # % di ciò che mangi» in «Digerire (effetto termico)»",
-    "text: span.k-num «# a settimana» in «Allenamento»",
-    "text: span.k-num «# h #» in «Allenamento»",
-    "text: span.k-num «# kg» in «Peso»",
-    "text: span.k-num «#» in «Allenamento»",
-    "text: span.k-num.d2 «#.#» in «Il periodo»",
-    "text: span.k-num.k-nowrap «#.# / #.# kcal» in «Dom #»",
-    "text: span.k-num.k-nowrap «#.# / #.# kcal» in «Gio #»",
-    "text: span.k-num.k-nowrap «#.# / #.# kcal» in «Lun #»",
-    "text: span.k-num.k-nowrap «#.# / #.# kcal» in «Mar #»",
-    "text: span.k-num.k-nowrap «#.# / #.# kcal» in «Mer #»",
-    "text: span.k-num.k-nowrap «#.# / #.# kcal» in «Sab #»",
-    "text: span.k-num.k-nowrap «#.# / #.# kcal» in «Ven #»",
-    "text: span.k-num.k-nowrap «#.# kcal» in «Base (a riposo)»",
-    "text: span.k-num.k-nowrap «#.# ± # kcal» in «Consumo appreso»",
-    "text: span.k-num.k-nowrap «#.#» in «Passi»",
-    "text: span.k-num.k-nowrap «#» in «Il periodo»",
-    "text: span.k-num.k-nowrap «#» in «Mal di testa»",
-    "text: span.k-num.k-nowrap «+# kcal» in «Digerire (effetto termico)»",
-    "text: span.k-num.k-nowrap «+# kcal» in «La giornata (seduto, in piedi)»",
-    "text: span.k-num.k-nowrap «+# kcal» in «Palestra, serie per serie»",
-    "text: span.k-num.k-nowrap «+# kcal» in «Passi»",
     "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
   "320 full /oggi/andamento/come-valutiamo": [
@@ -1181,38 +904,17 @@
     "text: span.k-body «Ogni # kcal: quanto nutre, quant»",
     "text: span.k-help «I pesi si muovono solo dentro il» in «I criteri e il loro peso»",
     "text: span.k-help «Mancano # giorni: # ‹mese›, # ‹m» in «Con quali dati dal # ‹mese› al #»",
-    "text: span.k-label.k-title «Notti» in «Notti»",
-    "text: span.k-label.k-title «Passi» in «Passi»",
-    "text: span.k-label.k-title «Pasti» in «Pasti»",
-    "text: span.k-label.k-title «Pesate» in «Pesate»",
     "text: span.k-meta «Il voto di un pasto si apre tocc»",
-    "text: span.k-meta.k-sub «# cosa da guardare» in «Pesate»",
-    "text: span.k-meta.k-sub «tutto a posto» in «Notti»",
-    "text: span.k-meta.k-sub «tutto a posto» in «Passi»",
-    "text: span.k-meta.k-sub «tutto a posto» in «Pasti»",
-    "text: span.k-num.d4 «# %» in «I criteri e il loro peso» ×8",
-    "text: span.k-num.k-nowrap «#/#» in «Notti»",
-    "text: span.k-num.k-nowrap «#/#» in «Passi»",
-    "text: span.k-num.k-nowrap «#/#» in «Pasti»",
-    "text: span.k-num.k-nowrap «#/#» in «Pesate»"
+    "text: span.k-num.d4 «# %» in «I criteri e il loro peso» ×8"
   ],
   "320 full /oggi/andamento/obiettivi": [
-    "text: p.k-help «Oggi: dispendio ≈ #.# kcal ± # −»",
-    "text: span.k-label.k-title «Passi: almeno #.# passi al giorn» in «Passi: almeno #.# passi al giorn»",
-    "text: span.k-label.k-title «Peso» in «Peso»",
-    "text: span.k-meta.k-sub «entro il # ‹mese› · servono −#,#» in «Peso»",
-    "text: span.k-meta.k-sub «questa settimana · sotto ‹giorno» in «Passi: almeno #.# passi al giorn»",
-    "text: span.k-num.k-nowrap «# su #» in «Passi: almeno #.# passi al giorn»",
-    "text: span.k-num.k-nowrap «#,# → # kg» in «Peso»"
+    "text: p.k-help «Oggi: dispendio ≈ #.# kcal ± # −»"
   ],
   "320 full /oggi/andamento/obiettivi/nuovo": [
     "text: p.k-help «Ora #,# kg. Con una data, qui il»",
     "text: span.k-meta «kg»"
   ],
-  "320 full /oggi/blocco/:id": [
-    "text: span.k-label.k-title «Porridge alla mela» in «Porridge alla mela»",
-    "text: span.k-meta.k-sub «pasto · # porzione» in «Porridge alla mela»"
-  ],
+  "320 full /oggi/blocco/:id": [],
   "320 full /oggi/blocco/nuovo": [
     "text: span.k-help «Quanti minuti dopo (o prima): «#»",
     "text: span.k-help «Senza un quando, il blocco prend»",
@@ -1220,26 +922,11 @@
   ],
   "320 full /oggi/ciclo/:id": [
     "text: span.k-body.v «# ‹mese›»",
-    "text: span.k-label «Dal giorno»",
-    "text: span.k-label.k-title «# · Parte alta» in «# · Parte alta»",
-    "text: span.k-label.k-title «# · Riposo» in «# · Riposo»",
-    "text: span.k-label.k-title «# · Total body» in «# · Total body»",
-    "text: span.k-label.k-title «Total body» in «Total body» ×5",
-    "text: span.k-meta.k-sub «Parte alta» in «# · Parte alta»",
-    "text: span.k-meta.k-sub «Total body» in «# · Total body»",
-    "text: span.k-meta.k-sub «riposo: niente da fare» in «# · Riposo»",
-    "text: span.k-num.k-nowrap «fatto» in «Total body» ×5",
-    "text: span.k-num.k-nowrap «oggi» in «# · Parte alta»"
+    "text: span.k-label «Dal giorno»"
   ],
   "320 full /oggi/ciclo/:id/componi": [
     "end: «+ Riposo» after a list in «Passi»",
-    "siblings: gaps # px in k-section «Passi»",
-    "text: span.k-label.k-title «Parte alta» in «Parte alta»",
-    "text: span.k-label.k-title «Riposo» in «Riposo»",
-    "text: span.k-label.k-title «Total body» in «Total body»",
-    "text: span.k-meta.k-sub «riposo: niente da fare» in «Riposo»",
-    "text: span.k-meta.k-sub «scheda» in «Parte alta»",
-    "text: span.k-meta.k-sub «scheda» in «Total body»"
+    "siblings: gaps # px in k-section «Passi»"
   ],
   "320 full /oggi/ciclo/nuovo": [
     "text: span.k-help «A ogni sessione: il passo resta »",
@@ -1257,12 +944,8 @@
     "text: p.k-help «Senza campi è un segno solo: «fa»",
     "text: span.k-label «Cosa segni»"
   ],
-  "320 full /palestra": [
-    "text: span.k-label.k-title «Parte alta» in «Parte alta»",
-    "text: span.k-label.k-title «Total body» in «Total body»",
-    "text: span.k-num.k-nowrap «# volte» in «Total body»"
-  ],
-  "320 full /profilo smartband read": [
+  "320 full /palestra": [],
+  "320 full /profilo": [
     "siblings: gaps # px in k-section «I tuoi dati»",
     "siblings: heights # px in one row of k-section «I tuoi dati»",
     "siblings: heights # px in one row of k-section «Il tempo»",
@@ -1285,7 +968,7 @@
     "text: span.k-meta «Servono al motore degli obiettiv» in «Corpo e giornata»",
     "text: span.k-meta «kg» in «Manubri»"
   ],
-  "320 full /profilo": [
+  "320 full /profilo smartband read": [
     "siblings: gaps # px in k-section «I tuoi dati»",
     "siblings: heights # px in one row of k-section «I tuoi dati»",
     "siblings: heights # px in one row of k-section «Il tempo»",
@@ -1322,13 +1005,7 @@
     "lines: div.k-stat «Spesi #,# € al # ‹mese›»",
     "text: a.k-link «‹ ‹mese›»",
     "text: span.k-cap «‹giorno› #» in «Uscite ed entrate» ×2",
-    "text: span.k-label.k-title «Alimentari» in «Alimentari»",
-    "text: span.k-label.k-title «Mercato» in «Mercato» ×2",
-    "text: span.k-meta «−#,# €» in «Uscite ed entrate» ×2",
-    "text: span.k-meta.k-sub «# % della spesa» in «Alimentari»",
-    "text: span.k-meta.k-sub «Alimentari» in «Mercato» ×2",
-    "text: span.k-num.k-nowrap «#,# €» in «Alimentari»",
-    "text: span.k-num.k-nowrap «−#,# €» in «Mercato» ×2"
+    "text: span.k-meta «−#,# €» in «Uscite ed entrate» ×2"
   ],
   "320 full /soldi/categoria-di-spesa/:id": [
     "text: span.k-body.v «Alimentari»",
@@ -1350,13 +1027,9 @@
     "lines: div.k-nrow «Proteine #,# → #,# / # g # # sen» in «Oggi»",
     "text: a.k-link «Registra di nuovo oggi»",
     "text: p.k-help «Cerca qui sotto e tocca un ingre» in «Ingredienti»",
-    "text: span.k-label.k-title «Assunzione» in «Assunzione»",
-    "text: span.k-label.k-title «Oggi» in «Oggi»",
     "text: span.k-meta.k-nowrap «/ #.# kcal» in «Oggi»",
-    "text: span.k-meta.k-sub «il pasto è la parte tratteggiata» in «Oggi»",
     "text: span.k-num.d2 «#.#» in «Oggi»",
-    "text: span.k-num.d2 «→ #.#» in «Oggi»",
-    "text: span.k-num.k-nowrap «# kcal» in «Assunzione»"
+    "text: span.k-num.d2 «→ #.#» in «Oggi»"
   ],
   "320 full /voce/:id (diario)": [
     "text: span.k-meta «‹giorno› #»"
@@ -1381,23 +1054,9 @@
     "siblings: tiles touching (# px) in k-box «Yogurt greco intero»",
     "text: a.k-link «Registra di nuovo oggi»",
     "text: span.k-help «Senza scelta: colazione, dall’or» in «Quando»",
-    "text: span.k-label.k-title «Colazione» in «Colazione»",
-    "text: span.k-label.k-title «Fiocchi d’avena» in «Fiocchi d’avena»",
-    "text: span.k-label.k-title «Mela» in «Mela»",
-    "text: span.k-label.k-title «Oggi» in «Oggi»",
-    "text: span.k-label.k-title «Yogurt greco intero» in «Yogurt greco intero»",
     "text: span.k-meta.k-nowrap «/ #.# kcal» in «Oggi»",
-    "text: span.k-meta.k-sub «# g prot. · NOVA #» in «Mela»",
-    "text: span.k-meta.k-sub «#,# g prot. · NOVA #» in «Fiocchi d’avena»",
-    "text: span.k-meta.k-sub «#,# g prot. · NOVA #» in «Yogurt greco intero»",
-    "text: span.k-meta.k-sub «Porridge alla mela» in «Colazione»",
-    "text: span.k-meta.k-sub «il pasto è la parte tratteggiata» in «Oggi»",
     "text: span.k-num.d2 «#» in «Oggi»",
-    "text: span.k-num.d2 «→ #.#» in «Oggi»",
-    "text: span.k-num.k-nowrap «# kcal» in «Colazione»",
-    "text: span.k-num.k-nowrap «# kcal» in «Fiocchi d’avena»",
-    "text: span.k-num.k-nowrap «# kcal» in «Mela»",
-    "text: span.k-num.k-nowrap «# kcal» in «Yogurt greco intero»"
+    "text: span.k-num.d2 «→ #.#» in «Oggi»"
   ],
   "320 full /voce/:id (peso)": [
     "text: span.k-meta «Oggi»"
@@ -1415,10 +1074,10 @@
   "320 full /voce/:id (umore)": [
     "text: span.k-meta «Oggi»"
   ],
-  "360 /cibo/elenco open 1": [],
   "360 /cibo/elenco": [],
-  "360 /corpo/elenco open 1": [],
+  "360 /cibo/elenco open 1": [],
   "360 /corpo/elenco": [],
+  "360 /corpo/elenco open 1": [],
   "360 /kit": [
     "art: b.k-num «#» over the box's drawing in «Sonno»",
     "art: button.k-stepv.k-steptap «#:#» over its icon in «La palestra dal vivo (PAT-#, rou»",
@@ -1504,13 +1163,10 @@
     "siblings: tiles touching (# px) in k-box «Marche e confezioni»",
     "text: b «#.#» in «Il giorno»",
     "text: b «#» in «Il giorno»",
-    "text: b «#» in «Sonno» ×2",
     "text: b.k-num.b2 «#,# g/kg» in «Giudizio, fascia e contesto (PAT»",
     "text: b.k-num.b2 «#» in «Giudizio, fascia e contesto (PAT»",
     "text: b.k-num.b2 «#» in «Il motore · tre classi»",
-    "text: b.k-vn «#» in «Fiocchi d’avena integrali»",
     "text: b.k-vn «#» in «La palestra dal vivo (PAT-#, rou»",
-    "text: b.k-vn «#» in «Porridge proteico: lamponi, cioc»",
     "text: b.n «# %» in «Forme · proposte» ×13",
     "text: b.n «# / #» in «Il motore · tre classi» ×2",
     "text: b.n «# di fila» in «Il motore · tre classi» ×2",
@@ -1596,33 +1252,12 @@
     "text: span.k-label «Ogni quanti giorni» in «Ogni quanto»",
     "text: span.k-label «Pasti» in «Colori per significato»",
     "text: span.k-label «Quante volte a settimana» in «Ogni quanto»",
-    "text: span.k-label «Su un pulsante: la piastrella pi» in «Icone»",
     "text: span.k-label «Un criterio scelto · sonno» in «Il voto aperto»",
     "text: span.k-label «Un pasto (Porridge, # ‹mese›)» in «Il voto aperto»",
     "text: span.k-label «Un pasto previsto (tratteggiato)» in «Il voto aperto»",
     "text: span.k-label «V# · anelli» in «Forme · proposte»",
     "text: span.k-label «V# · sottile (le fasce come sfon» in «Forme · proposte»",
     "text: span.k-label «V# · tessere» in «Forme · proposte»",
-    "text: span.k-label.k-title «Acqua» in «Acqua»",
-    "text: span.k-label.k-title «Banana» in «Banana»",
-    "text: span.k-label.k-title «Broccoli» in «Broccoli»",
-    "text: span.k-label.k-title «Cena prevista» in «Cena prevista» ×2",
-    "text: span.k-label.k-title «Olio extravergine» in «Olio extravergine»",
-    "text: span.k-label.k-title «Panca piana» in «Panca piana» ×2",
-    "text: span.k-label.k-title «Pane di segale integrale a lievi» in «Pane di segale integrale a lievi»",
-    "text: span.k-label.k-title «Pasta al pomodoro» in «Pasta al pomodoro»",
-    "text: span.k-label.k-title «Peso» in «Peso»",
-    "text: span.k-label.k-title «Petto di pollo» in «Petto di pollo»",
-    "text: span.k-label.k-title «Porridge proteico» in «Porridge proteico» ×4",
-    "text: span.k-label.k-title «Pranzo» in «Pranzo»",
-    "text: span.k-label.k-title «Push» in «Push»",
-    "text: span.k-label.k-title «Rematore con bilanciere» in «Rematore con bilanciere»",
-    "text: span.k-label.k-title «Riso basmati» in «Riso basmati»",
-    "text: span.k-label.k-title «Sonno» in «Sonno» ×5",
-    "text: span.k-label.k-title «Squat» in «Squat» ×2",
-    "text: span.k-label.k-title «Stretching» in «Stretching»",
-    "text: span.k-label.k-title «Uova» in «Uova»",
-    "text: span.k-label.k-title «Yogurt greco # %» in «Yogurt greco # %»",
     "text: span.k-meta «# volte a settimana» in «Ogni quanto»",
     "text: span.k-meta «#:# · fatto» in «Testa di una voce (PAT-#)»",
     "text: span.k-meta «#:# · previsto» in «Testa di una voce (PAT-#)»",
@@ -1659,36 +1294,10 @@
     "text: span.k-meta.k-axis «S» in «Grafici»",
     "text: span.k-meta.k-axis «V» in «Grafici»",
     "text: span.k-meta.k-nowrap «/ #.# kcal» in «Il bilancio sulla barra delle kc» ×2",
-    "text: span.k-meta.k-sub «# esercizi · # serie · ≈ # kcal» in «Push»",
-    "text: span.k-meta.k-sub «#:# · proteine # g» in «Pranzo»",
-    "text: span.k-meta.k-sub «#:#» in «Peso»",
-    "text: span.k-meta.k-sub «Dorso» in «Rematore con bilanciere»",
-    "text: span.k-meta.k-sub «Gambe · # volte» in «Squat»",
-    "text: span.k-meta.k-sub «Gambe» in «Squat»",
-    "text: span.k-meta.k-sub «Petto · # volte» in «Panca piana»",
-    "text: span.k-meta.k-sub «Petto» in «Panca piana»",
-    "text: span.k-meta.k-sub «saltato» in «Stretching»",
     "text: span.k-num.d2 «#.#» in «Il bilancio sulla barra delle kc»",
     "text: span.k-num.d2 «#» in «Il bilancio sulla barra delle kc»",
     "text: span.k-num.d2 «→ #.#» in «Il bilancio sulla barra delle kc»",
     "text: span.k-num.d3 «# g» in «Perché? e non so (PAT-#, PAT-#)»",
-    "text: span.k-num.k-nowrap «# / #,# l» in «Acqua»",
-    "text: span.k-num.k-nowrap «# h #» in «Sonno» ×5",
-    "text: span.k-num.k-nowrap «# kcal» in «Banana»",
-    "text: span.k-num.k-nowrap «# kcal» in «Broccoli»",
-    "text: span.k-num.k-nowrap «# kcal» in «Cena prevista»",
-    "text: span.k-num.k-nowrap «# kcal» in «Olio extravergine»",
-    "text: span.k-num.k-nowrap «# kcal» in «Pane di segale integrale a lievi»",
-    "text: span.k-num.k-nowrap «# kcal» in «Pasta al pomodoro»",
-    "text: span.k-num.k-nowrap «# kcal» in «Petto di pollo»",
-    "text: span.k-num.k-nowrap «# kcal» in «Porridge proteico» ×4",
-    "text: span.k-num.k-nowrap «# kcal» in «Pranzo»",
-    "text: span.k-num.k-nowrap «# kcal» in «Riso basmati»",
-    "text: span.k-num.k-nowrap «# kcal» in «Uova»",
-    "text: span.k-num.k-nowrap «# kcal» in «Yogurt greco # %»",
-    "text: span.k-num.k-nowrap «# min» in «Push»",
-    "text: span.k-num.k-nowrap «#,# kg» in «Peso»",
-    "text: span.k-num.k-nowrap «≈ # kcal» in «Cena prevista»",
     "text: span.lb «#:#» in «Il motore · tre classi» ×6",
     "text: span.lb «?» in «Misure e aggregati · prova»",
     "text: span.lb «Aff.» in «Il motore · tre classi»",
@@ -1774,6 +1383,11 @@
     "text: span.w «non so» in «Il motore · tre classi»",
     "text: span.w «non so» in «Perché? e non so (PAT-#, PAT-#)»"
   ],
+  "360 /oggi": [
+    "text: span.k-cap.k-monthname «‹mese› #»",
+    "text: span.k-meta «‹mese› · sett. #»",
+    "text: span.t «#:#»"
+  ],
   "360 /oggi open 1": [
     "art: span.k-num.k-nowrap «# L» over the box's drawing in «Acqua»",
     "text: span.k-cap.k-monthname «‹mese› #»",
@@ -1785,35 +1399,6 @@
     "text: span.k-cap.k-monthname «‹mese› #»",
     "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
-  ],
-  "360 /oggi": [
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
-    "text: span.t «#:#»"
-  ],
-  "360 /oggi/andamento open 1": [
-    "siblings: gaps # px in k-section",
-    "text: a.k-link «Come valutiamo ›»",
-    "text: a.k-link «Obiettivi ›»",
-    "text: p.k-help «Nessun allenamento nel periodo.» in «Allenamento»",
-    "text: p.k-help «Servono almeno due pesate nel pe» in «Peso»",
-    "text: span.k-label.k-title «Dom #» in «Dom #»",
-    "text: span.k-label.k-title «Gio #» in «Gio #»",
-    "text: span.k-label.k-title «Il periodo» in «Il periodo»",
-    "text: span.k-label.k-title «Lun #» in «Lun #»",
-    "text: span.k-label.k-title «Mar #» in «Mar #»",
-    "text: span.k-label.k-title «Mer #» in «Mer #»",
-    "text: span.k-label.k-title «Sab #» in «Sab #»",
-    "text: span.k-label.k-title «Ven #» in «Ven #»",
-    "text: span.k-meta.k-sub «nessun giorno con pasti» in «Il periodo»",
-    "text: span.k-num.k-nowrap «—» in «Dom #»",
-    "text: span.k-num.k-nowrap «—» in «Gio #»",
-    "text: span.k-num.k-nowrap «—» in «Lun #»",
-    "text: span.k-num.k-nowrap «—» in «Mar #»",
-    "text: span.k-num.k-nowrap «—» in «Mer #»",
-    "text: span.k-num.k-nowrap «—» in «Sab #»",
-    "text: span.k-num.k-nowrap «—» in «Ven #»",
-    "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
   "360 /oggi/andamento": [
     "siblings: gaps # px in k-section",
@@ -1839,18 +1424,42 @@
     "text: span.k-num.k-nowrap «—» in «Ven #»",
     "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
-  "360 /oggi/andamento/obiettivi open 1": [
-    "text: p.k-help «Nessun obiettivo in corso.»",
-    "text: p.k-help «Oggi: obiettivi da calcolare: se»"
+  "360 /oggi/andamento open 1": [
+    "siblings: gaps # px in k-section",
+    "text: a.k-link «Come valutiamo ›»",
+    "text: a.k-link «Obiettivi ›»",
+    "text: p.k-help «Nessun allenamento nel periodo.» in «Allenamento»",
+    "text: p.k-help «Servono almeno due pesate nel pe» in «Peso»",
+    "text: span.k-label.k-title «Dom #» in «Dom #»",
+    "text: span.k-label.k-title «Gio #» in «Gio #»",
+    "text: span.k-label.k-title «Il periodo» in «Il periodo»",
+    "text: span.k-label.k-title «Lun #» in «Lun #»",
+    "text: span.k-label.k-title «Mar #» in «Mar #»",
+    "text: span.k-label.k-title «Mer #» in «Mer #»",
+    "text: span.k-label.k-title «Sab #» in «Sab #»",
+    "text: span.k-label.k-title «Ven #» in «Ven #»",
+    "text: span.k-meta.k-sub «nessun giorno con pasti» in «Il periodo»",
+    "text: span.k-num.k-nowrap «—» in «Dom #»",
+    "text: span.k-num.k-nowrap «—» in «Gio #»",
+    "text: span.k-num.k-nowrap «—» in «Lun #»",
+    "text: span.k-num.k-nowrap «—» in «Mar #»",
+    "text: span.k-num.k-nowrap «—» in «Mer #»",
+    "text: span.k-num.k-nowrap «—» in «Sab #»",
+    "text: span.k-num.k-nowrap «—» in «Ven #»",
+    "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
   "360 /oggi/andamento/obiettivi": [
     "text: p.k-help «Nessun obiettivo in corso.»",
     "text: p.k-help «Oggi: obiettivi da calcolare: se»"
   ],
-  "360 /oggi/piano open 1": [
-    "text: p.k-meta «Nessun ciclo: passi che si danno» in «Cicli #»"
+  "360 /oggi/andamento/obiettivi open 1": [
+    "text: p.k-help «Nessun obiettivo in corso.»",
+    "text: p.k-help «Oggi: obiettivi da calcolare: se»"
   ],
   "360 /oggi/piano": [
+    "text: p.k-meta «Nessun ciclo: passi che si danno» in «Cicli #»"
+  ],
+  "360 /oggi/piano open 1": [
     "text: p.k-meta «Nessun ciclo: passi che si danno» in «Cicli #»"
   ],
   "360 full /aggiungi/pasto": [
@@ -1862,16 +1471,20 @@
     "lines: div.k-nrow «Proteine #,# → #,# / # g # # sen» in «Oggi»",
     "text: p.k-help «Cerca qui sotto e tocca un ingre» in «Ingredienti»",
     "text: span.k-help «Senza scelta: cena, dall’ora.» in «Quando»",
-    "text: span.k-label.k-title «Cena» in «Cena»",
-    "text: span.k-label.k-title «Oggi» in «Oggi»",
     "text: span.k-meta.k-nowrap «/ #.# kcal» in «Oggi»",
-    "text: span.k-meta.k-sub «il pasto è la parte tratteggiata» in «Oggi»",
     "text: span.k-num.d2 «#.#» in «Oggi»",
-    "text: span.k-num.d2 «→ #.#» in «Oggi»",
-    "text: span.k-num.k-nowrap «# kcal» in «Cena»"
+    "text: span.k-num.d2 «→ #.#» in «Oggi»"
   ],
   "360 full /aggiungi/spesa": [
     "text: span.k-meta «€»"
+  ],
+  "360 full /cibo": [
+    "art: span.k-label.k-title «Riso, pollo e zucchine» over the box's drawing in «Riso, pollo e zucchine»",
+    "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
+    "siblings: gaps # px in k-dh",
+    "text: span.k-cap.k-monthname «‹mese› #»",
+    "text: span.k-meta «‹mese› · sett. #»",
+    "text: span.t «#:#»"
   ],
   "360 full /cibo open": [
     "art: button.k-xorhalf.now «Ingredienti» over the box's drawing in «Riso, pollo e zucchine»",
@@ -1882,19 +1495,19 @@
     "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
-  "360 full /cibo": [
-    "art: span.k-label.k-title «Riso, pollo e zucchine» over the box's drawing in «Riso, pollo e zucchine»",
-    "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
-    "siblings: gaps # px in k-dh",
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
-    "text: span.t «#:#»"
-  ],
-  "360 full /cibo/andamento": [
-    "text: span.k-label.k-title «Acqua» in «Acqua»",
-    "text: span.k-label.k-title «Come valutiamo» in «Come valutiamo»",
-    "text: span.k-meta.k-sub «bevuta contro attesa» in «Acqua»",
-    "text: span.k-meta.k-sub «il voto dei pasti, criterio per » in «Come valutiamo»"
+  "360 full /cibo/andamento": [],
+  "360 full /cibo/andamento/acqua": [
+    "art: span.k-num.k-nowrap «#,# L» over the box's drawing in «Il periodo»",
+    "lines: div.k-stat «Al bisogno # su # giorni»",
+    "lines: div.k-stat «Bisogno #,# litri, in media»",
+    "lines: div.k-stat «Media #,# litri al giorno»",
+    "siblings: gaps # px in k-section",
+    "text: figcaption.k-meta «Ogni barra un giorno; la fascia »",
+    "text: span.k-body «Il bisogno viene dal sesso e dag» in «Cosa dice di te»",
+    "text: span.k-meta «Il voto: bevuta contro quella at» in «I giorni come valutiamo ›»",
+    "text: span.k-meta.k-axis «#,#»",
+    "text: span.k-meta.k-axis «#» ×8",
+    "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
   "360 full /cibo/andamento/acqua open": [
     "art: b.k-num «#» over the box's drawing in «Il periodo»",
@@ -1902,35 +1515,11 @@
     "lines: div.k-stat «Bisogno #,# litri, in media»",
     "lines: div.k-stat «Media #,# litri al giorno»",
     "siblings: gaps # px in k-section",
-    "text: b.k-vn «#» in «‹giorno› #» ×10",
     "text: figcaption.k-meta «Ogni barra un giorno; la fascia »",
     "text: span.k-body «Il bisogno viene dal sesso e dag» in «Cosa dice di te»",
-    "text: span.k-label.k-title «Il periodo» in «Il periodo»",
-    "text: span.k-label.k-title «‹giorno› #» in «‹giorno› #» ×10",
     "text: span.k-meta «Il voto: bevuta contro quella at» in «I giorni come valutiamo ›»",
     "text: span.k-meta.k-axis «#,#»",
     "text: span.k-meta.k-axis «#» ×8",
-    "text: span.k-num.k-nowrap «#,# / #,# L» in «‹giorno› #» ×10",
-    "text: span.k-num.k-nowrap «#,# L» in «Il periodo»",
-    "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
-  ],
-  "360 full /cibo/andamento/acqua": [
-    "art: span.k-num.k-nowrap «#,# L» over the box's drawing in «Il periodo»",
-    "lines: div.k-stat «Al bisogno # su # giorni»",
-    "lines: div.k-stat «Bisogno #,# litri, in media»",
-    "lines: div.k-stat «Media #,# litri al giorno»",
-    "siblings: gaps # px in k-section",
-    "text: b «#» in «Il periodo»",
-    "text: b.k-vn «#» in «‹giorno› #» ×10",
-    "text: figcaption.k-meta «Ogni barra un giorno; la fascia »",
-    "text: span.k-body «Il bisogno viene dal sesso e dag» in «Cosa dice di te»",
-    "text: span.k-label.k-title «Il periodo» in «Il periodo»",
-    "text: span.k-label.k-title «‹giorno› #» in «‹giorno› #» ×10",
-    "text: span.k-meta «Il voto: bevuta contro quella at» in «I giorni come valutiamo ›»",
-    "text: span.k-meta.k-axis «#,#»",
-    "text: span.k-meta.k-axis «#» ×8",
-    "text: span.k-num.k-nowrap «#,# / #,# L» in «‹giorno› #» ×10",
-    "text: span.k-num.k-nowrap «#,# L» in «Il periodo»",
     "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
   "360 full /cibo/assunzione/:id": [
@@ -1940,20 +1529,17 @@
   "360 full /cibo/cibo/:id": [
     "end: «+ Marca» after a list in «Marche»",
     "text: a.k-link «+ Marca» in «Marche»",
-    "text: p.k-help «Segna quando lo compri: quello c» in «In casa»",
-    "text: span.k-label.k-title «Con le mandorle» in «Con le mandorle»",
-    "text: span.k-label.k-title «Orto» in «Orto»",
-    "text: span.k-label.k-title «Porridge alla mela» in «Porridge alla mela»",
-    "text: span.k-meta.k-sub «# volte in # giorni · # g # g #,» in «Orto»",
-    "text: span.k-num.k-nowrap «# g» in «Con le mandorle»",
-    "text: span.k-num.k-nowrap «# g» in «Porridge alla mela»",
-    "text: span.k-num.k-nowrap «#,# €/kg» in «Orto»"
+    "text: p.k-help «Segna quando lo compri: quello c» in «In casa»"
   ],
   "360 full /cibo/cibo/nuovo": [
     "siblings: heights # px in one row of k-section «Dal codice a barre»",
     "text: p.k-help «Dall’etichetta; quello che non s» in «Per # g o ml»",
     "text: span.k-help «# non trasformato · # ultra-tras» in «Per # g o ml»",
     "text: span.k-help «Diventa una marca di questo ingr» in «Nome e codici»"
+  ],
+  "360 full /cibo/elenco": [
+    "siblings: gaps # px in k-section",
+    "text: a.k-link «Possibili doppioni (#) ›»"
   ],
   "360 full /cibo/elenco open": [
     "art: button.k-xorhalf.now «Usato in» over the box's drawing in «Fiocchi d’avena»",
@@ -1984,10 +1570,6 @@
     "siblings: gaps # px in k-section",
     "text: a.k-link «Possibili doppioni (#) ›»"
   ],
-  "360 full /cibo/elenco": [
-    "siblings: gaps # px in k-section",
-    "text: a.k-link «Possibili doppioni (#) ›»"
-  ],
   "360 full /cibo/elenco/doppioni": [
     "siblings: gaps # px in k-box",
     "text: p.k-help «Per ognuno la proposta è il prim»",
@@ -1996,16 +1578,16 @@
   "360 full /cibo/elenco?vista=assunzioni": [
     "row: div.k-hrow.k-sortband has uneven gaps"
   ],
+  "360 full /cibo/elenco?vista=pasti": [
+    "siblings: gaps # px in k-section",
+    "text: a.k-link «Possibili doppioni (#) ›»"
+  ],
   "360 full /cibo/elenco?vista=pasti open": [
     "art: button.k-xorhalf.now «Ingredienti» over the box's drawing in «Porridge alla mela»",
     "art: button.k-xorhalf.now «Ingredienti» over the box's drawing in «Riso, pollo e zucchine»",
     "end: «Nuova ricetta» after a list in «Riso, pollo e zucchine»",
     "siblings: # looks in one row of k-box «Porridge alla mela»",
     "siblings: # looks in one row of k-box «Riso, pollo e zucchine»",
-    "siblings: gaps # px in k-section",
-    "text: a.k-link «Possibili doppioni (#) ›»"
-  ],
-  "360 full /cibo/elenco?vista=pasti": [
     "siblings: gaps # px in k-section",
     "text: a.k-link «Possibili doppioni (#) ›»"
   ],
@@ -2026,24 +1608,11 @@
     "lines: div.k-nrow «Grassi #,# g senza stima #,# DA » in «Pasto»",
     "lines: div.k-nrow «Proteine #,# g senza stima #,# D» in «Pasto»",
     "siblings: gaps # px in k-section «Ingredienti # · # kcal»",
-    "siblings: tiles touching (# px) in k-box «Yogurt greco intero»",
-    "text: span.k-label.k-title «Fiocchi d’avena» in «Fiocchi d’avena»",
-    "text: span.k-label.k-title «Mela» in «Mela»",
-    "text: span.k-label.k-title «Pasto» in «Pasto»",
-    "text: span.k-label.k-title «Yogurt greco intero» in «Yogurt greco intero»",
-    "text: span.k-meta.k-sub «# g prot. · NOVA #» in «Mela»",
-    "text: span.k-meta.k-sub «#,# g prot. · NOVA #» in «Fiocchi d’avena»",
-    "text: span.k-meta.k-sub «#,# g prot. · NOVA #» in «Yogurt greco intero»",
-    "text: span.k-num.k-nowrap «# kcal» in «Fiocchi d’avena»",
-    "text: span.k-num.k-nowrap «# kcal» in «Mela»",
-    "text: span.k-num.k-nowrap «# kcal» in «Pasto»",
-    "text: span.k-num.k-nowrap «# kcal» in «Yogurt greco intero»"
+    "siblings: tiles touching (# px) in k-box «Yogurt greco intero»"
   ],
   "360 full /cibo/pasto/nuovo": [
     "art: span.k-num.b2 «# g» over the box's drawing in «Pasto»",
-    "text: p.k-help «Cerca qui sotto e tocca un ingre» in «Ingredienti»",
-    "text: span.k-label.k-title «Pasto» in «Pasto»",
-    "text: span.k-num.k-nowrap «# kcal» in «Pasto»"
+    "text: p.k-help «Cerca qui sotto e tocca un ingre» in «Ingredienti»"
   ],
   "360 full /cibo/piano": [],
   "360 full /cibo/prodotto/:id": [
@@ -2053,6 +1622,12 @@
   "360 full /cibo/ricetta/:id": [
     "text: span.k-body.v «Con le mandorle»",
     "text: span.k-label «Nome»"
+  ],
+  "360 full /corpo": [
+    "siblings: gaps # px in k-section",
+    "text: span.k-cap.k-monthname «‹mese› #»",
+    "text: span.k-meta «‹mese› · sett. #»",
+    "text: span.t «#:#»"
   ],
   "360 full /corpo open": [
     "art: b.k-num «#» over the box's drawing in «Total body»",
@@ -2067,23 +1642,7 @@
     "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
-  "360 full /corpo": [
-    "siblings: gaps # px in k-section",
-    "text: b.k-vn «#» in «Total body»",
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
-    "text: span.t «#:#»"
-  ],
-  "360 full /corpo/andamento": [
-    "text: span.k-label.k-title «Mal di testa» in «Mal di testa»",
-    "text: span.k-label.k-title «Passi» in «Passi»",
-    "text: span.k-label.k-title «Peso» in «Peso»",
-    "text: span.k-label.k-title «Sonno» in «Sonno»",
-    "text: span.k-meta.k-sub «il tuo tracker» in «Mal di testa»",
-    "text: span.k-meta.k-sub «la media e i giorni» in «Passi»",
-    "text: span.k-meta.k-sub «la tendenza e l’obiettivo» in «Peso»",
-    "text: span.k-meta.k-sub «le notti e il voto» in «Sonno»"
-  ],
+  "360 full /corpo/andamento": [],
   "360 full /corpo/andamento/mal_di_testa": [
     "lines: div.k-stat «Al giorno # min, nei giorni segn»",
     "lines: div.k-stat «Giorni # su #»",
@@ -2091,14 +1650,9 @@
     "siblings: gaps # px in k-section",
     "text: figcaption.k-meta «Ogni barra un giorno: durata (mi»",
     "text: span.k-body «Un tracker tuo: lo cambi o lo ar» in «Cosa dice di te»",
-    "text: span.k-label.k-title «Il periodo» in «Il periodo»",
-    "text: span.k-label.k-title «‹giorno› #» in «‹giorno› #» ×6",
     "text: span.k-meta «Ognuna con quello che hai segnat» in «Le volte»",
     "text: span.k-meta.k-axis «#,#» ×2",
     "text: span.k-meta.k-axis «#» ×8",
-    "text: span.k-meta.k-sub «Intensità #/# · Durata # min» in «‹giorno› #» ×6",
-    "text: span.k-meta.k-sub «senza voto: è un tracker tuo» in «Il periodo»",
-    "text: span.k-num.k-nowrap «# min» in «Il periodo»",
     "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
   "360 full /corpo/andamento/passi": [
@@ -2108,34 +1662,9 @@
     "siblings: gaps # px in k-section",
     "text: figcaption.k-meta «Ogni barra un giorno; la fascia »",
     "text: span.k-body «Come giudicare i passi lo decide» in «Cosa dice di te»",
-    "text: span.k-label.k-title «Il periodo» in «Il periodo»",
-    "text: span.k-label.k-title «‹giorno› #» in «‹giorno› #» ×10",
     "text: span.k-meta «I passi entrano nel consumo del » in «I giorni»",
     "text: span.k-meta.k-axis «#.#»",
     "text: span.k-meta.k-axis «#» ×8",
-    "text: span.k-meta.k-sub «senza voto per ora» in «Il periodo»",
-    "text: span.k-num.k-nowrap «#.#» in «Il periodo»",
-    "text: span.k-num.k-nowrap «#.#» in «‹giorno› #» ×10",
-    "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
-  ],
-  "360 full /corpo/andamento/peso open": [
-    "lines: div.k-stat «Ne servono −#,# per il # ‹mese›»",
-    "lines: div.k-stat «Ritmo −#,# kg a settimana»",
-    "lines: div.k-stat «Trend #,# ± #,# kg»",
-    "siblings: gaps # px in k-section",
-    "text: b.k-vn «#» in «‹giorno› #» ×10",
-    "text: figcaption.k-meta «Punti: la bilancia. Linea: il pe»",
-    "text: span.k-body «Consumi ≈ #.# ± # kcal al giorno» in «Cosa dice di te»",
-    "text: span.k-label.k-title «Il periodo» in «Il periodo»",
-    "text: span.k-label.k-title «‹giorno› #» in «‹giorno› #» ×10",
-    "text: span.k-meta «Il voto non giudica il numero: m» in «Pesate come valutiamo ›»",
-    "text: span.k-meta.k-axis «#,#»",
-    "text: span.k-meta.k-axis «#» ×9",
-    "text: span.k-meta.k-axis «obiettivo # · # ‹mese› ↓ fuori s»",
-    "text: span.k-meta.k-sub «a digiuno» in «‹giorno› #» ×10",
-    "text: span.k-num.k-nowrap «# kg» in «‹giorno› #»",
-    "text: span.k-num.k-nowrap «#,# kg» in «Il periodo»",
-    "text: span.k-num.k-nowrap «#,# kg» in «‹giorno› #» ×9",
     "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
   "360 full /corpo/andamento/peso": [
@@ -2143,38 +1672,25 @@
     "lines: div.k-stat «Ritmo −#,# kg a settimana»",
     "lines: div.k-stat «Trend #,# ± #,# kg»",
     "siblings: gaps # px in k-section",
-    "text: b «#» in «Il periodo»",
-    "text: b.k-vn «#» in «‹giorno› #» ×10",
     "text: figcaption.k-meta «Punti: la bilancia. Linea: il pe»",
     "text: span.k-body «Consumi ≈ #.# ± # kcal al giorno» in «Cosa dice di te»",
-    "text: span.k-label.k-title «Il periodo» in «Il periodo»",
-    "text: span.k-label.k-title «‹giorno› #» in «‹giorno› #» ×10",
     "text: span.k-meta «Il voto non giudica il numero: m» in «Pesate come valutiamo ›»",
     "text: span.k-meta.k-axis «#,#»",
     "text: span.k-meta.k-axis «#» ×9",
     "text: span.k-meta.k-axis «obiettivo # · # ‹mese› ↓ fuori s»",
-    "text: span.k-meta.k-sub «a digiuno» in «‹giorno› #» ×10",
-    "text: span.k-num.k-nowrap «# kg» in «‹giorno› #»",
-    "text: span.k-num.k-nowrap «#,# kg» in «Il periodo»",
-    "text: span.k-num.k-nowrap «#,# kg» in «‹giorno› #» ×9",
     "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
-  "360 full /corpo/andamento/sonno open": [
-    "lines: div.k-stat «La più lunga #,# ore»",
-    "lines: div.k-stat «Media #,# ore a notte»",
-    "lines: div.k-stat «Sotto # h # notti»",
+  "360 full /corpo/andamento/peso open": [
+    "lines: div.k-stat «Ne servono −#,# per il # ‹mese›»",
+    "lines: div.k-stat «Ritmo −#,# kg a settimana»",
+    "lines: div.k-stat «Trend #,# ± #,# kg»",
     "siblings: gaps # px in k-section",
-    "text: b.k-vn «#» in «‹giorno› #» ×10",
-    "text: figcaption.k-meta «Ogni barra una notte; la fascia:»",
-    "text: span.k-body «La notte conta per il giorno in » in «Cosa dice di te»",
-    "text: span.k-label.k-title «Il periodo» in «Il periodo»",
-    "text: span.k-label.k-title «‹giorno› #» in «‹giorno› #» ×10",
-    "text: span.k-meta «Il voto: le ore dormite nel gior» in «Notti come valutiamo ›»",
-    "text: span.k-meta.k-axis «#» ×10",
-    "text: span.k-meta.k-sub «a letto #:# · sveglia #:# · piso» in «‹giorno› #»",
-    "text: span.k-meta.k-sub «a letto #:# · sveglia #:#» in «‹giorno› #» ×9",
-    "text: span.k-num.k-nowrap «# h #» in «Il periodo»",
-    "text: span.k-num.k-nowrap «# h #» in «‹giorno› #» ×10",
+    "text: figcaption.k-meta «Punti: la bilancia. Linea: il pe»",
+    "text: span.k-body «Consumi ≈ #.# ± # kcal al giorno» in «Cosa dice di te»",
+    "text: span.k-meta «Il voto non giudica il numero: m» in «Pesate come valutiamo ›»",
+    "text: span.k-meta.k-axis «#,#»",
+    "text: span.k-meta.k-axis «#» ×9",
+    "text: span.k-meta.k-axis «obiettivo # · # ‹mese› ↓ fuori s»",
     "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
   "360 full /corpo/andamento/sonno": [
@@ -2182,19 +1698,28 @@
     "lines: div.k-stat «Media #,# ore a notte»",
     "lines: div.k-stat «Sotto # h # notti»",
     "siblings: gaps # px in k-section",
-    "text: b «#» in «Il periodo»",
-    "text: b.k-vn «#» in «‹giorno› #» ×10",
     "text: figcaption.k-meta «Ogni barra una notte; la fascia:»",
     "text: span.k-body «La notte conta per il giorno in » in «Cosa dice di te»",
-    "text: span.k-label.k-title «Il periodo» in «Il periodo»",
-    "text: span.k-label.k-title «‹giorno› #» in «‹giorno› #» ×10",
     "text: span.k-meta «Il voto: le ore dormite nel gior» in «Notti come valutiamo ›»",
     "text: span.k-meta.k-axis «#» ×10",
-    "text: span.k-meta.k-sub «a letto #:# · sveglia #:# · piso» in «‹giorno› #»",
-    "text: span.k-meta.k-sub «a letto #:# · sveglia #:#» in «‹giorno› #» ×9",
-    "text: span.k-num.k-nowrap «# h #» in «Il periodo»",
-    "text: span.k-num.k-nowrap «# h #» in «‹giorno› #» ×10",
     "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
+  ],
+  "360 full /corpo/andamento/sonno open": [
+    "lines: div.k-stat «La più lunga #,# ore»",
+    "lines: div.k-stat «Media #,# ore a notte»",
+    "lines: div.k-stat «Sotto # h # notti»",
+    "siblings: gaps # px in k-section",
+    "text: figcaption.k-meta «Ogni barra una notte; la fascia:»",
+    "text: span.k-body «La notte conta per il giorno in » in «Cosa dice di te»",
+    "text: span.k-meta «Il voto: le ore dormite nel gior» in «Notti come valutiamo ›»",
+    "text: span.k-meta.k-axis «#» ×10",
+    "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
+  ],
+  "360 full /corpo/elenco": [
+    "art: span.k-label.k-title «Panca piana con bilanciere» over the box's drawing in «Panca piana con bilanciere»",
+    "art: span.k-label.k-title «Rematore con manubrio» over the box's drawing in «Rematore con manubrio»",
+    "row: div.k-hrow.k-sortband has uneven gaps",
+    "siblings: gaps # px in k-section"
   ],
   "360 full /corpo/elenco open": [
     "art: button.k-xorhalf.now «Usato in» over the box's drawing in «Panca piana con bilanciere»",
@@ -2215,29 +1740,20 @@
     "siblings: heights # px in one row of k-box «Rematore con manubrio»",
     "siblings: heights # px in one row of k-box «Squat»"
   ],
-  "360 full /corpo/elenco": [
-    "art: span.k-label.k-title «Panca piana con bilanciere» over the box's drawing in «Panca piana con bilanciere»",
-    "art: span.k-label.k-title «Rematore con manubrio» over the box's drawing in «Rematore con manubrio»",
-    "row: div.k-hrow.k-sortband has uneven gaps",
-    "siblings: gaps # px in k-section",
-    "text: b.k-vn «#» in «Panca piana con bilanciere»",
-    "text: b.k-vn «#» in «Rematore con manubrio»",
-    "text: b.k-vn «#» in «Squat»"
-  ],
+  "360 full /corpo/elenco?vista=percorsi": [],
   "360 full /corpo/elenco?vista=percorsi open": [
     "art: span.k-factlabel «A piedi» over the box's drawing in «Casa – ufficio»",
     "art: span.k-factlabel «Link alla mappa» over the box's drawing in «Casa – ufficio»"
   ],
-  "360 full /corpo/elenco?vista=percorsi": [],
+  "360 full /corpo/elenco?vista=schede": [
+    "row: div.k-hrow.k-sortband has uneven gaps"
+  ],
   "360 full /corpo/elenco?vista=schede open": [
     "art: span «–» over the box's drawing in «Total body»",
     "art: span «✓» over the box's drawing in «Total body»",
     "row: div.k-hrow.k-sortband has uneven gaps",
     "siblings: column off # px in k-liveviews «Total body»",
     "siblings: heights # px in one row of k-box «Total body»"
-  ],
-  "360 full /corpo/elenco?vista=schede": [
-    "row: div.k-hrow.k-sortband has uneven gaps"
   ],
   "360 full /corpo/esercizio/:id": [
     "text: p.k-body «Andamento: in crescita, +#,# % a» in «Andamento»",
@@ -2248,8 +1764,6 @@
     "text: span.k-body «‹giorno› # · #×#,#, #×#,#, #×#,#» in «Sessioni» ×4",
     "text: span.k-body.v «—»",
     "text: span.k-label «Guida»",
-    "text: span.k-label.k-title «Parte alta» in «Parte alta»",
-    "text: span.k-label.k-title «Total body» in «Total body»",
     "text: span.k-num «# kg × #» in «Andamento»",
     "text: span.k-num «# kg» in «Sessioni» ×4",
     "text: span.k-num «# ripetizioni» in «Andamento»",
@@ -2261,16 +1775,9 @@
     "text: span.k-label «Link alla mappa»"
   ],
   "360 full /corpo/piano": [],
-  "360 full /corpo/scheda/:id": [
-    "text: span.k-label.k-title «#. Panca piana con bilanciere» in «#. Panca piana con bilanciere»",
-    "text: span.k-label.k-title «#. Rematore con manubrio» in «#. Rematore con manubrio»",
-    "text: span.k-label.k-title «#. Squat» in «#. Squat»"
-  ],
+  "360 full /corpo/scheda/:id": [],
   "360 full /corpo/scheda/:id/componi": [
-    "siblings: gaps # px in k-section «Esercizi»",
-    "text: span.k-label.k-title «Panca piana con bilanciere» in «Panca piana con bilanciere»",
-    "text: span.k-label.k-title «Rematore con manubrio» in «Rematore con manubrio»",
-    "text: span.k-label.k-title «Squat» in «Squat»"
+    "siblings: gaps # px in k-section «Esercizi»"
   ],
   "360 full /corpo/scheda/nuovo": [
     "text: p.k-help «Cerca un esercizio e toccalo: l'» in «Esercizi»"
@@ -2299,46 +1806,35 @@
     "text: span.t «Nessun figlio» in «Figli»",
     "text: span.w «non so» in «Andamento»"
   ],
+  "360 full /mente": [
+    "text: span.k-cap.k-monthname «‹mese› #»",
+    "text: span.k-meta «‹mese› · sett. #»",
+    "text: span.t «#:#»"
+  ],
   "360 full /mente open": [
     "art: span.k-factlabel «Momento» over the box's drawing in «Come stai»",
     "text: span.k-cap.k-monthname «‹mese› #»",
     "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
-  "360 full /mente": [
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
-    "text: span.t «#:#»"
-  ],
-  "360 full /mente/andamento": [
-    "text: span.k-label.k-title «Legami» in «Legami»",
-    "text: span.k-meta.k-sub «cosa va insieme a cosa, nei tuoi» in «Legami»"
-  ],
+  "360 full /mente/andamento": [],
   "360 full /mente/andamento/legami": [
-    "text: p.k-help «Un legame si calcola quando ci s»",
-    "text: span.k-label.k-title «I passi del giorno e il sonno de» in «I passi del giorno e il sonno de»",
-    "text: span.k-label.k-title «Le ore di sonno e l’energia del » in «Le ore di sonno e l’energia del »",
-    "text: span.k-label.k-title «Le ore di sonno e l’umore» in «Le ore di sonno e l’umore»",
-    "text: span.k-label.k-title «Lo stress e il sonno della notte» in «Lo stress e il sonno della notte»",
-    "text: span.k-label.k-title «L’allenamento e il sonno della n» in «L’allenamento e il sonno della n»",
-    "text: span.k-label.k-title «L’allenamento e l’energia del gi» in «L’allenamento e l’energia del gi»",
-    "text: span.k-meta.k-sub «Le ore di sonno e l’energia vann» in «Le ore di sonno e l’energia del »",
-    "text: span.k-meta.k-sub «Nessun legame chiaro: potrebbe e» in «I passi del giorno e il sonno de»",
-    "text: span.k-meta.k-sub «giorni con entrambe segnate: ne » in «Le ore di sonno e l’umore»",
-    "text: span.k-meta.k-sub «giorni con entrambe segnate: ne » in «Lo stress e il sonno della notte»",
-    "text: span.k-meta.k-sub «giorni con entrambe segnate: ne » in «L’allenamento e il sonno della n»",
-    "text: span.k-meta.k-sub «giorni con entrambe segnate: ne » in «L’allenamento e l’energia del gi»",
-    "text: span.k-num.k-nowrap «#/#» in «Le ore di sonno e l’umore»",
-    "text: span.k-num.k-nowrap «#/#» in «Lo stress e il sonno della notte»",
-    "text: span.k-num.k-nowrap «#/#» in «L’allenamento e il sonno della n»",
-    "text: span.k-num.k-nowrap «#/#» in «L’allenamento e l’energia del gi»",
-    "text: span.k-num.k-nowrap «ρ #,#» in «I passi del giorno e il sonno de»",
-    "text: span.k-num.k-nowrap «ρ #,#» in «Le ore di sonno e l’energia del »"
+    "text: p.k-help «Un legame si calcola quando ci s»"
   ],
   "360 full /mente/elenco": [
     "text: p.k-empty.k-meta «Qui andranno le cose che riusi i»"
   ],
   "360 full /mente/piano": [],
+  "360 full /oggi": [
+    "art: span.k-label.k-title «Riso, pollo e zucchine» over the box's drawing in «Riso, pollo e zucchine»",
+    "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
+    "siblings: gaps # px in k-dh",
+    "text: button.k-back.k-act-link «Giornata ▾»",
+    "text: span.k-cap.k-monthname «‹mese› #»",
+    "text: span.k-meta «ciclo Settimana di palestra: ogg»",
+    "text: span.k-meta «‹mese› · sett. #»",
+    "text: span.t «#:#»"
+  ],
   "360 full /oggi level 0": [
     "art: span.k-label.k-title «Riso, pollo e zucchine» over the box's drawing in «Riso, pollo e zucchine»",
     "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
@@ -2382,15 +1878,15 @@
     "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
-  "360 full /oggi": [
+  "360 full /oggi/:day": [
     "art: span.k-label.k-title «Riso, pollo e zucchine» over the box's drawing in «Riso, pollo e zucchine»",
     "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
+    "siblings: column off # px in k-section",
     "siblings: gaps # px in k-dh",
-    "text: button.k-back.k-act-link «Giornata ▾»",
+    "siblings: gaps # px in k-section",
+    "text: a.back «↩ oggi»",
     "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «ciclo Settimana di palestra: ogg»",
-    "text: span.k-meta «‹mese› · sett. #»",
-    "text: span.t «#:#»"
+    "text: span.k-meta «‹mese› · sett. #»"
   ],
   "360 full /oggi/:day open": [
     "art: button.k-xorhalf.now «Ingredienti» over the box's drawing in «Riso, pollo e zucchine»",
@@ -2405,93 +1901,6 @@
     "text: a.back «↩ oggi»",
     "text: span.k-cap.k-monthname «‹mese› #»",
     "text: span.k-meta «‹mese› · sett. #»"
-  ],
-  "360 full /oggi/:day": [
-    "art: span.k-label.k-title «Riso, pollo e zucchine» over the box's drawing in «Riso, pollo e zucchine»",
-    "out: b.good «≈ #,# € · # senza prezzo» past button.k-sfact in «Il giorno»",
-    "siblings: column off # px in k-section",
-    "siblings: gaps # px in k-dh",
-    "siblings: gaps # px in k-section",
-    "text: a.back «↩ oggi»",
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»"
-  ],
-  "360 full /oggi/andamento open": [
-    "art: span.k-num.b3 «#,#» over the box's drawing in «Il periodo»",
-    "heads: «Consumo appreso»: its name starts off the others' edge in «Energia quanto consumi, e da dov»",
-    "heads: «La giornata (seduto, in piedi)»: its name starts off the others' edge in «Energia quanto consumi, e da dov»",
-    "lines: div.k-nrow «Carboidrati #,# / # g # # senza » in «Il periodo»",
-    "lines: div.k-nrow «Fibre #,# / #,# g # # senza stim» in «Il periodo»",
-    "lines: div.k-nrow «Grassi #,# / # g # # # senza sti» in «Il periodo»",
-    "lines: div.k-nrow «Proteine # / # g # # # senza sti» in «Il periodo»",
-    "siblings: gaps # px in k-box «Il periodo»",
-    "siblings: gaps # px in k-section",
-    "text: a.k-link «Come valutiamo ›»",
-    "text: a.k-link «Legami ›»",
-    "text: a.k-link «Obiettivi ›»",
-    "text: b.k-vn «#» in «Dom #»",
-    "text: b.k-vn «#» in «Gio #»",
-    "text: b.k-vn «#» in «Lun #»",
-    "text: b.k-vn «#» in «Mar #»",
-    "text: b.k-vn «#» in «Mer #»",
-    "text: b.k-vn «#» in «Sab #»",
-    "text: b.k-vn «#» in «Ven #»",
-    "text: p.k-help «Media della prima e dell’ultima » in «Peso»",
-    "text: span.k-body «# sessioni» in «Allenamento»",
-    "text: span.k-body «#,# kg → #,# kg» in «Peso»",
-    "text: span.k-body «Serie allenanti» in «Allenamento»",
-    "text: span.k-body «Tempo» in «Allenamento»",
-    "text: span.k-label.k-title «Acqua» in «Acqua»",
-    "text: span.k-label.k-title «Base (a riposo)» in «Base (a riposo)»",
-    "text: span.k-label.k-title «Consumo appreso» in «Consumo appreso»",
-    "text: span.k-label.k-title «Digerire (effetto termico)» in «Digerire (effetto termico)»",
-    "text: span.k-label.k-title «Dom #» in «Dom #»",
-    "text: span.k-label.k-title «Gio #» in «Gio #»",
-    "text: span.k-label.k-title «Il periodo» in «Il periodo»",
-    "text: span.k-label.k-title «La giornata (seduto, in piedi)» in «La giornata (seduto, in piedi)»",
-    "text: span.k-label.k-title «Lun #» in «Lun #»",
-    "text: span.k-label.k-title «Mal di testa» in «Mal di testa»",
-    "text: span.k-label.k-title «Mar #» in «Mar #»",
-    "text: span.k-label.k-title «Mer #» in «Mer #»",
-    "text: span.k-label.k-title «Palestra, serie per serie» in «Palestra, serie per serie»",
-    "text: span.k-label.k-title «Passi» in «Passi» ×2",
-    "text: span.k-label.k-title «Peso» in «Peso»",
-    "text: span.k-label.k-title «Sab #» in «Sab #»",
-    "text: span.k-label.k-title «Sonno» in «Sonno»",
-    "text: span.k-label.k-title «Ven #» in «Ven #»",
-    "text: span.k-meta «Le stime sono il punto di parten» in «Energia quanto consumi, e da dov»",
-    "text: span.k-meta.k-nowrap «/ #.# kcal» in «Il periodo»",
-    "text: span.k-meta.k-sub «Mifflin-St Jeor: peso, altezza, » in «Base (a riposo)»",
-    "text: span.k-meta.k-sub «dal trend del peso e da ciò che » in «Consumo appreso»",
-    "text: span.k-meta.k-sub «dalle ore in piedi del giorno (n» in «La giornata (seduto, in piedi)»",
-    "text: span.k-meta.k-sub «media al giorno: lavoro, riposi,» in «Palestra, serie per serie»",
-    "text: span.k-meta.k-sub «media di # giorni con pasti» in «Il periodo»",
-    "text: span.k-meta.k-sub «media di # giorni · # su # a #.#» in «Passi»",
-    "text: span.k-meta.k-sub «per cadenza: a passo spezzato ≈ » in «Passi»",
-    "text: span.k-meta.k-sub «volte nel periodo» in «Mal di testa»",
-    "text: span.k-meta.k-sub «≈ # % di ciò che mangi» in «Digerire (effetto termico)»",
-    "text: span.k-num «# a settimana» in «Allenamento»",
-    "text: span.k-num «# h #» in «Allenamento»",
-    "text: span.k-num «# kg» in «Peso»",
-    "text: span.k-num «#» in «Allenamento»",
-    "text: span.k-num.d2 «#.#» in «Il periodo»",
-    "text: span.k-num.k-nowrap «#.# / #.# kcal» in «Dom #»",
-    "text: span.k-num.k-nowrap «#.# / #.# kcal» in «Gio #»",
-    "text: span.k-num.k-nowrap «#.# / #.# kcal» in «Lun #»",
-    "text: span.k-num.k-nowrap «#.# / #.# kcal» in «Mar #»",
-    "text: span.k-num.k-nowrap «#.# / #.# kcal» in «Mer #»",
-    "text: span.k-num.k-nowrap «#.# / #.# kcal» in «Sab #»",
-    "text: span.k-num.k-nowrap «#.# / #.# kcal» in «Ven #»",
-    "text: span.k-num.k-nowrap «#.# kcal» in «Base (a riposo)»",
-    "text: span.k-num.k-nowrap «#.# ± # kcal» in «Consumo appreso»",
-    "text: span.k-num.k-nowrap «#.#» in «Passi»",
-    "text: span.k-num.k-nowrap «#» in «Il periodo»",
-    "text: span.k-num.k-nowrap «#» in «Mal di testa»",
-    "text: span.k-num.k-nowrap «+# kcal» in «Digerire (effetto termico)»",
-    "text: span.k-num.k-nowrap «+# kcal» in «La giornata (seduto, in piedi)»",
-    "text: span.k-num.k-nowrap «+# kcal» in «Palestra, serie per serie»",
-    "text: span.k-num.k-nowrap «+# kcal» in «Passi»",
-    "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
   "360 full /oggi/andamento": [
     "art: b «#» over the box's drawing in «Acqua»",
@@ -2508,72 +1917,45 @@
     "text: a.k-link «Come valutiamo ›»",
     "text: a.k-link «Legami ›»",
     "text: a.k-link «Obiettivi ›»",
-    "text: b «#» in «Acqua»",
-    "text: b «#» in «Il periodo»",
-    "text: b «#» in «Peso»",
-    "text: b «#» in «Sonno»",
-    "text: b.k-vn «#» in «Dom #»",
-    "text: b.k-vn «#» in «Gio #»",
-    "text: b.k-vn «#» in «Lun #»",
-    "text: b.k-vn «#» in «Mar #»",
-    "text: b.k-vn «#» in «Mer #»",
-    "text: b.k-vn «#» in «Sab #»",
-    "text: b.k-vn «#» in «Ven #»",
     "text: p.k-help «Media della prima e dell’ultima » in «Peso»",
     "text: span.k-body «# sessioni» in «Allenamento»",
     "text: span.k-body «#,# kg → #,# kg» in «Peso»",
     "text: span.k-body «Serie allenanti» in «Allenamento»",
     "text: span.k-body «Tempo» in «Allenamento»",
-    "text: span.k-label.k-title «Acqua» in «Acqua»",
-    "text: span.k-label.k-title «Base (a riposo)» in «Base (a riposo)»",
-    "text: span.k-label.k-title «Consumo appreso» in «Consumo appreso»",
-    "text: span.k-label.k-title «Digerire (effetto termico)» in «Digerire (effetto termico)»",
-    "text: span.k-label.k-title «Dom #» in «Dom #»",
-    "text: span.k-label.k-title «Gio #» in «Gio #»",
-    "text: span.k-label.k-title «Il periodo» in «Il periodo»",
-    "text: span.k-label.k-title «La giornata (seduto, in piedi)» in «La giornata (seduto, in piedi)»",
-    "text: span.k-label.k-title «Lun #» in «Lun #»",
-    "text: span.k-label.k-title «Mal di testa» in «Mal di testa»",
-    "text: span.k-label.k-title «Mar #» in «Mar #»",
-    "text: span.k-label.k-title «Mer #» in «Mer #»",
-    "text: span.k-label.k-title «Palestra, serie per serie» in «Palestra, serie per serie»",
-    "text: span.k-label.k-title «Passi» in «Passi» ×2",
-    "text: span.k-label.k-title «Peso» in «Peso»",
-    "text: span.k-label.k-title «Sab #» in «Sab #»",
-    "text: span.k-label.k-title «Sonno» in «Sonno»",
-    "text: span.k-label.k-title «Ven #» in «Ven #»",
     "text: span.k-meta «Le stime sono il punto di parten» in «Energia quanto consumi, e da dov»",
     "text: span.k-meta.k-nowrap «/ #.# kcal» in «Il periodo»",
-    "text: span.k-meta.k-sub «Mifflin-St Jeor: peso, altezza, » in «Base (a riposo)»",
-    "text: span.k-meta.k-sub «dal trend del peso e da ciò che » in «Consumo appreso»",
-    "text: span.k-meta.k-sub «dalle ore in piedi del giorno (n» in «La giornata (seduto, in piedi)»",
-    "text: span.k-meta.k-sub «media al giorno: lavoro, riposi,» in «Palestra, serie per serie»",
-    "text: span.k-meta.k-sub «media di # giorni con pasti» in «Il periodo»",
-    "text: span.k-meta.k-sub «media di # giorni · # su # a #.#» in «Passi»",
-    "text: span.k-meta.k-sub «per cadenza: a passo spezzato ≈ » in «Passi»",
-    "text: span.k-meta.k-sub «volte nel periodo» in «Mal di testa»",
-    "text: span.k-meta.k-sub «≈ # % di ciò che mangi» in «Digerire (effetto termico)»",
     "text: span.k-num «# a settimana» in «Allenamento»",
     "text: span.k-num «# h #» in «Allenamento»",
     "text: span.k-num «# kg» in «Peso»",
     "text: span.k-num «#» in «Allenamento»",
     "text: span.k-num.d2 «#.#» in «Il periodo»",
-    "text: span.k-num.k-nowrap «#.# / #.# kcal» in «Dom #»",
-    "text: span.k-num.k-nowrap «#.# / #.# kcal» in «Gio #»",
-    "text: span.k-num.k-nowrap «#.# / #.# kcal» in «Lun #»",
-    "text: span.k-num.k-nowrap «#.# / #.# kcal» in «Mar #»",
-    "text: span.k-num.k-nowrap «#.# / #.# kcal» in «Mer #»",
-    "text: span.k-num.k-nowrap «#.# / #.# kcal» in «Sab #»",
-    "text: span.k-num.k-nowrap «#.# / #.# kcal» in «Ven #»",
-    "text: span.k-num.k-nowrap «#.# kcal» in «Base (a riposo)»",
-    "text: span.k-num.k-nowrap «#.# ± # kcal» in «Consumo appreso»",
-    "text: span.k-num.k-nowrap «#.#» in «Passi»",
-    "text: span.k-num.k-nowrap «#» in «Il periodo»",
-    "text: span.k-num.k-nowrap «#» in «Mal di testa»",
-    "text: span.k-num.k-nowrap «+# kcal» in «Digerire (effetto termico)»",
-    "text: span.k-num.k-nowrap «+# kcal» in «La giornata (seduto, in piedi)»",
-    "text: span.k-num.k-nowrap «+# kcal» in «Palestra, serie per serie»",
-    "text: span.k-num.k-nowrap «+# kcal» in «Passi»",
+    "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
+  ],
+  "360 full /oggi/andamento open": [
+    "art: span.k-num.b3 «#,#» over the box's drawing in «Il periodo»",
+    "heads: «Consumo appreso»: its name starts off the others' edge in «Energia quanto consumi, e da dov»",
+    "heads: «La giornata (seduto, in piedi)»: its name starts off the others' edge in «Energia quanto consumi, e da dov»",
+    "lines: div.k-nrow «Carboidrati #,# / # g # # senza » in «Il periodo»",
+    "lines: div.k-nrow «Fibre #,# / #,# g # # senza stim» in «Il periodo»",
+    "lines: div.k-nrow «Grassi #,# / # g # # # senza sti» in «Il periodo»",
+    "lines: div.k-nrow «Proteine # / # g # # # senza sti» in «Il periodo»",
+    "siblings: gaps # px in k-box «Il periodo»",
+    "siblings: gaps # px in k-section",
+    "text: a.k-link «Come valutiamo ›»",
+    "text: a.k-link «Legami ›»",
+    "text: a.k-link «Obiettivi ›»",
+    "text: p.k-help «Media della prima e dell’ultima » in «Peso»",
+    "text: span.k-body «# sessioni» in «Allenamento»",
+    "text: span.k-body «#,# kg → #,# kg» in «Peso»",
+    "text: span.k-body «Serie allenanti» in «Allenamento»",
+    "text: span.k-body «Tempo» in «Allenamento»",
+    "text: span.k-meta «Le stime sono il punto di parten» in «Energia quanto consumi, e da dov»",
+    "text: span.k-meta.k-nowrap «/ #.# kcal» in «Il periodo»",
+    "text: span.k-num «# a settimana» in «Allenamento»",
+    "text: span.k-num «# h #» in «Allenamento»",
+    "text: span.k-num «# kg» in «Peso»",
+    "text: span.k-num «#» in «Allenamento»",
+    "text: span.k-num.d2 «#.#» in «Il periodo»",
     "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
   "360 full /oggi/andamento/come-valutiamo": [
@@ -2589,38 +1971,17 @@
     "text: span.k-body «Ogni # kcal: quanto nutre, quant»",
     "text: span.k-help «I pesi si muovono solo dentro il» in «I criteri e il loro peso»",
     "text: span.k-help «Mancano # giorni: # ‹mese›, # ‹m» in «Con quali dati dal # ‹mese› al #»",
-    "text: span.k-label.k-title «Notti» in «Notti»",
-    "text: span.k-label.k-title «Passi» in «Passi»",
-    "text: span.k-label.k-title «Pasti» in «Pasti»",
-    "text: span.k-label.k-title «Pesate» in «Pesate»",
     "text: span.k-meta «Il voto di un pasto si apre tocc»",
-    "text: span.k-meta.k-sub «# cosa da guardare» in «Pesate»",
-    "text: span.k-meta.k-sub «tutto a posto» in «Notti»",
-    "text: span.k-meta.k-sub «tutto a posto» in «Passi»",
-    "text: span.k-meta.k-sub «tutto a posto» in «Pasti»",
-    "text: span.k-num.d4 «# %» in «I criteri e il loro peso» ×8",
-    "text: span.k-num.k-nowrap «#/#» in «Notti»",
-    "text: span.k-num.k-nowrap «#/#» in «Passi»",
-    "text: span.k-num.k-nowrap «#/#» in «Pasti»",
-    "text: span.k-num.k-nowrap «#/#» in «Pesate»"
+    "text: span.k-num.d4 «# %» in «I criteri e il loro peso» ×8"
   ],
   "360 full /oggi/andamento/obiettivi": [
-    "text: p.k-help «Oggi: dispendio ≈ #.# kcal ± # −»",
-    "text: span.k-label.k-title «Passi: almeno #.# passi al giorn» in «Passi: almeno #.# passi al giorn»",
-    "text: span.k-label.k-title «Peso» in «Peso»",
-    "text: span.k-meta.k-sub «entro il # ‹mese› · servono −#,#» in «Peso»",
-    "text: span.k-meta.k-sub «questa settimana · sotto ‹giorno» in «Passi: almeno #.# passi al giorn»",
-    "text: span.k-num.k-nowrap «# su #» in «Passi: almeno #.# passi al giorn»",
-    "text: span.k-num.k-nowrap «#,# → # kg» in «Peso»"
+    "text: p.k-help «Oggi: dispendio ≈ #.# kcal ± # −»"
   ],
   "360 full /oggi/andamento/obiettivi/nuovo": [
     "text: p.k-help «Ora #,# kg. Con una data, qui il»",
     "text: span.k-meta «kg»"
   ],
-  "360 full /oggi/blocco/:id": [
-    "text: span.k-label.k-title «Porridge alla mela» in «Porridge alla mela»",
-    "text: span.k-meta.k-sub «pasto · # porzione» in «Porridge alla mela»"
-  ],
+  "360 full /oggi/blocco/:id": [],
   "360 full /oggi/blocco/nuovo": [
     "text: span.k-help «Quanti minuti dopo (o prima): «#»",
     "text: span.k-help «Senza un quando, il blocco prend»",
@@ -2628,26 +1989,11 @@
   ],
   "360 full /oggi/ciclo/:id": [
     "text: span.k-body.v «# ‹mese›»",
-    "text: span.k-label «Dal giorno»",
-    "text: span.k-label.k-title «# · Parte alta» in «# · Parte alta»",
-    "text: span.k-label.k-title «# · Riposo» in «# · Riposo»",
-    "text: span.k-label.k-title «# · Total body» in «# · Total body»",
-    "text: span.k-label.k-title «Total body» in «Total body» ×5",
-    "text: span.k-meta.k-sub «Parte alta» in «# · Parte alta»",
-    "text: span.k-meta.k-sub «Total body» in «# · Total body»",
-    "text: span.k-meta.k-sub «riposo: niente da fare» in «# · Riposo»",
-    "text: span.k-num.k-nowrap «fatto» in «Total body» ×5",
-    "text: span.k-num.k-nowrap «oggi» in «# · Parte alta»"
+    "text: span.k-label «Dal giorno»"
   ],
   "360 full /oggi/ciclo/:id/componi": [
     "end: «+ Riposo» after a list in «Passi»",
-    "siblings: gaps # px in k-section «Passi»",
-    "text: span.k-label.k-title «Parte alta» in «Parte alta»",
-    "text: span.k-label.k-title «Riposo» in «Riposo»",
-    "text: span.k-label.k-title «Total body» in «Total body»",
-    "text: span.k-meta.k-sub «riposo: niente da fare» in «Riposo»",
-    "text: span.k-meta.k-sub «scheda» in «Parte alta»",
-    "text: span.k-meta.k-sub «scheda» in «Total body»"
+    "siblings: gaps # px in k-section «Passi»"
   ],
   "360 full /oggi/ciclo/nuovo": [
     "text: span.k-help «A ogni sessione: il passo resta »",
@@ -2665,12 +2011,8 @@
     "text: p.k-help «Senza campi è un segno solo: «fa»",
     "text: span.k-label «Cosa segni»"
   ],
-  "360 full /palestra": [
-    "text: span.k-label.k-title «Parte alta» in «Parte alta»",
-    "text: span.k-label.k-title «Total body» in «Total body»",
-    "text: span.k-num.k-nowrap «# volte» in «Total body»"
-  ],
-  "360 full /profilo smartband read": [
+  "360 full /palestra": [],
+  "360 full /profilo": [
     "siblings: gaps # px in k-section «I tuoi dati»",
     "siblings: heights # px in one row of k-section «I tuoi dati»",
     "siblings: heights # px in one row of k-section «Il tempo»",
@@ -2693,7 +2035,7 @@
     "text: span.k-meta «Servono al motore degli obiettiv» in «Corpo e giornata»",
     "text: span.k-meta «kg» in «Manubri»"
   ],
-  "360 full /profilo": [
+  "360 full /profilo smartband read": [
     "siblings: gaps # px in k-section «I tuoi dati»",
     "siblings: heights # px in one row of k-section «I tuoi dati»",
     "siblings: heights # px in one row of k-section «Il tempo»",
@@ -2730,13 +2072,7 @@
     "lines: div.k-stat «Spesi #,# € al # ‹mese›»",
     "text: a.k-link «‹ ‹mese›»",
     "text: span.k-cap «‹giorno› #» in «Uscite ed entrate» ×2",
-    "text: span.k-label.k-title «Alimentari» in «Alimentari»",
-    "text: span.k-label.k-title «Mercato» in «Mercato» ×2",
-    "text: span.k-meta «−#,# €» in «Uscite ed entrate» ×2",
-    "text: span.k-meta.k-sub «# % della spesa» in «Alimentari»",
-    "text: span.k-meta.k-sub «Alimentari» in «Mercato» ×2",
-    "text: span.k-num.k-nowrap «#,# €» in «Alimentari»",
-    "text: span.k-num.k-nowrap «−#,# €» in «Mercato» ×2"
+    "text: span.k-meta «−#,# €» in «Uscite ed entrate» ×2"
   ],
   "360 full /soldi/categoria-di-spesa/:id": [
     "text: span.k-body.v «Alimentari»",
@@ -2758,13 +2094,9 @@
     "lines: div.k-nrow «Proteine #,# → #,# / # g # # sen» in «Oggi»",
     "text: a.k-link «Registra di nuovo oggi»",
     "text: p.k-help «Cerca qui sotto e tocca un ingre» in «Ingredienti»",
-    "text: span.k-label.k-title «Assunzione» in «Assunzione»",
-    "text: span.k-label.k-title «Oggi» in «Oggi»",
     "text: span.k-meta.k-nowrap «/ #.# kcal» in «Oggi»",
-    "text: span.k-meta.k-sub «il pasto è la parte tratteggiata» in «Oggi»",
     "text: span.k-num.d2 «#.#» in «Oggi»",
-    "text: span.k-num.d2 «→ #.#» in «Oggi»",
-    "text: span.k-num.k-nowrap «# kcal» in «Assunzione»"
+    "text: span.k-num.d2 «→ #.#» in «Oggi»"
   ],
   "360 full /voce/:id (diario)": [
     "text: span.k-meta «‹giorno› #»"
@@ -2789,23 +2121,9 @@
     "siblings: tiles touching (# px) in k-box «Yogurt greco intero»",
     "text: a.k-link «Registra di nuovo oggi»",
     "text: span.k-help «Senza scelta: colazione, dall’or» in «Quando»",
-    "text: span.k-label.k-title «Colazione» in «Colazione»",
-    "text: span.k-label.k-title «Fiocchi d’avena» in «Fiocchi d’avena»",
-    "text: span.k-label.k-title «Mela» in «Mela»",
-    "text: span.k-label.k-title «Oggi» in «Oggi»",
-    "text: span.k-label.k-title «Yogurt greco intero» in «Yogurt greco intero»",
     "text: span.k-meta.k-nowrap «/ #.# kcal» in «Oggi»",
-    "text: span.k-meta.k-sub «# g prot. · NOVA #» in «Mela»",
-    "text: span.k-meta.k-sub «#,# g prot. · NOVA #» in «Fiocchi d’avena»",
-    "text: span.k-meta.k-sub «#,# g prot. · NOVA #» in «Yogurt greco intero»",
-    "text: span.k-meta.k-sub «Porridge alla mela» in «Colazione»",
-    "text: span.k-meta.k-sub «il pasto è la parte tratteggiata» in «Oggi»",
     "text: span.k-num.d2 «#» in «Oggi»",
-    "text: span.k-num.d2 «→ #.#» in «Oggi»",
-    "text: span.k-num.k-nowrap «# kcal» in «Colazione»",
-    "text: span.k-num.k-nowrap «# kcal» in «Fiocchi d’avena»",
-    "text: span.k-num.k-nowrap «# kcal» in «Mela»",
-    "text: span.k-num.k-nowrap «# kcal» in «Yogurt greco intero»"
+    "text: span.k-num.d2 «→ #.#» in «Oggi»"
   ],
   "360 full /voce/:id (peso)": [
     "text: span.k-meta «Oggi»"
@@ -2823,10 +2141,10 @@
   "360 full /voce/:id (umore)": [
     "text: span.k-meta «Oggi»"
   ],
-  "390 /cibo/elenco open 1": [],
   "390 /cibo/elenco": [],
-  "390 /corpo/elenco open 1": [],
+  "390 /cibo/elenco open 1": [],
   "390 /corpo/elenco": [],
+  "390 /corpo/elenco open 1": [],
   "390 /kit": [
     "art: b.k-num «#» over the box's drawing in «Sonno»",
     "art: button.k-stepv.k-steptap «#:#» over its icon in «La palestra dal vivo (PAT-#, rou»",
@@ -2910,13 +2228,10 @@
     "siblings: tiles touching (# px) in k-box «Marche e confezioni»",
     "text: b «#.#» in «Il giorno»",
     "text: b «#» in «Il giorno»",
-    "text: b «#» in «Sonno» ×2",
     "text: b.k-num.b2 «#,# g/kg» in «Giudizio, fascia e contesto (PAT»",
     "text: b.k-num.b2 «#» in «Giudizio, fascia e contesto (PAT»",
     "text: b.k-num.b2 «#» in «Il motore · tre classi»",
-    "text: b.k-vn «#» in «Fiocchi d’avena integrali»",
     "text: b.k-vn «#» in «La palestra dal vivo (PAT-#, rou»",
-    "text: b.k-vn «#» in «Porridge proteico: lamponi, cioc»",
     "text: b.n «# %» in «Forme · proposte» ×13",
     "text: b.n «# / #» in «Il motore · tre classi» ×2",
     "text: b.n «# di fila» in «Il motore · tre classi» ×2",
@@ -3002,33 +2317,12 @@
     "text: span.k-label «Ogni quanti giorni» in «Ogni quanto»",
     "text: span.k-label «Pasti» in «Colori per significato»",
     "text: span.k-label «Quante volte a settimana» in «Ogni quanto»",
-    "text: span.k-label «Su un pulsante: la piastrella pi» in «Icone»",
     "text: span.k-label «Un criterio scelto · sonno» in «Il voto aperto»",
     "text: span.k-label «Un pasto (Porridge, # ‹mese›)» in «Il voto aperto»",
     "text: span.k-label «Un pasto previsto (tratteggiato)» in «Il voto aperto»",
     "text: span.k-label «V# · anelli» in «Forme · proposte»",
     "text: span.k-label «V# · sottile (le fasce come sfon» in «Forme · proposte»",
     "text: span.k-label «V# · tessere» in «Forme · proposte»",
-    "text: span.k-label.k-title «Acqua» in «Acqua»",
-    "text: span.k-label.k-title «Banana» in «Banana»",
-    "text: span.k-label.k-title «Broccoli» in «Broccoli»",
-    "text: span.k-label.k-title «Cena prevista» in «Cena prevista» ×2",
-    "text: span.k-label.k-title «Olio extravergine» in «Olio extravergine»",
-    "text: span.k-label.k-title «Panca piana» in «Panca piana» ×2",
-    "text: span.k-label.k-title «Pane di segale integrale a lievi» in «Pane di segale integrale a lievi»",
-    "text: span.k-label.k-title «Pasta al pomodoro» in «Pasta al pomodoro»",
-    "text: span.k-label.k-title «Peso» in «Peso»",
-    "text: span.k-label.k-title «Petto di pollo» in «Petto di pollo»",
-    "text: span.k-label.k-title «Porridge proteico» in «Porridge proteico» ×4",
-    "text: span.k-label.k-title «Pranzo» in «Pranzo»",
-    "text: span.k-label.k-title «Push» in «Push»",
-    "text: span.k-label.k-title «Rematore con bilanciere» in «Rematore con bilanciere»",
-    "text: span.k-label.k-title «Riso basmati» in «Riso basmati»",
-    "text: span.k-label.k-title «Sonno» in «Sonno» ×5",
-    "text: span.k-label.k-title «Squat» in «Squat» ×2",
-    "text: span.k-label.k-title «Stretching» in «Stretching»",
-    "text: span.k-label.k-title «Uova» in «Uova»",
-    "text: span.k-label.k-title «Yogurt greco # %» in «Yogurt greco # %»",
     "text: span.k-meta «# volte a settimana» in «Ogni quanto»",
     "text: span.k-meta «#:# · fatto» in «Testa di una voce (PAT-#)»",
     "text: span.k-meta «#:# · previsto» in «Testa di una voce (PAT-#)»",
@@ -3065,36 +2359,10 @@
     "text: span.k-meta.k-axis «S» in «Grafici»",
     "text: span.k-meta.k-axis «V» in «Grafici»",
     "text: span.k-meta.k-nowrap «/ #.# kcal» in «Il bilancio sulla barra delle kc» ×2",
-    "text: span.k-meta.k-sub «# esercizi · # serie · ≈ # kcal» in «Push»",
-    "text: span.k-meta.k-sub «#:# · proteine # g» in «Pranzo»",
-    "text: span.k-meta.k-sub «#:#» in «Peso»",
-    "text: span.k-meta.k-sub «Dorso» in «Rematore con bilanciere»",
-    "text: span.k-meta.k-sub «Gambe · # volte» in «Squat»",
-    "text: span.k-meta.k-sub «Gambe» in «Squat»",
-    "text: span.k-meta.k-sub «Petto · # volte» in «Panca piana»",
-    "text: span.k-meta.k-sub «Petto» in «Panca piana»",
-    "text: span.k-meta.k-sub «saltato» in «Stretching»",
     "text: span.k-num.d2 «#.#» in «Il bilancio sulla barra delle kc»",
     "text: span.k-num.d2 «#» in «Il bilancio sulla barra delle kc»",
     "text: span.k-num.d2 «→ #.#» in «Il bilancio sulla barra delle kc»",
     "text: span.k-num.d3 «# g» in «Perché? e non so (PAT-#, PAT-#)»",
-    "text: span.k-num.k-nowrap «# / #,# l» in «Acqua»",
-    "text: span.k-num.k-nowrap «# h #» in «Sonno» ×5",
-    "text: span.k-num.k-nowrap «# kcal» in «Banana»",
-    "text: span.k-num.k-nowrap «# kcal» in «Broccoli»",
-    "text: span.k-num.k-nowrap «# kcal» in «Cena prevista»",
-    "text: span.k-num.k-nowrap «# kcal» in «Olio extravergine»",
-    "text: span.k-num.k-nowrap «# kcal» in «Pane di segale integrale a lievi»",
-    "text: span.k-num.k-nowrap «# kcal» in «Pasta al pomodoro»",
-    "text: span.k-num.k-nowrap «# kcal» in «Petto di pollo»",
-    "text: span.k-num.k-nowrap «# kcal» in «Porridge proteico» ×4",
-    "text: span.k-num.k-nowrap «# kcal» in «Pranzo»",
-    "text: span.k-num.k-nowrap «# kcal» in «Riso basmati»",
-    "text: span.k-num.k-nowrap «# kcal» in «Uova»",
-    "text: span.k-num.k-nowrap «# kcal» in «Yogurt greco # %»",
-    "text: span.k-num.k-nowrap «# min» in «Push»",
-    "text: span.k-num.k-nowrap «#,# kg» in «Peso»",
-    "text: span.k-num.k-nowrap «≈ # kcal» in «Cena prevista»",
     "text: span.lb «#:#» in «Il motore · tre classi» ×6",
     "text: span.lb «?» in «Misure e aggregati · prova»",
     "text: span.lb «Aff.» in «Il motore · tre classi»",
@@ -3180,6 +2448,11 @@
     "text: span.w «non so» in «Il motore · tre classi»",
     "text: span.w «non so» in «Perché? e non so (PAT-#, PAT-#)»"
   ],
+  "390 /oggi": [
+    "text: span.k-cap.k-monthname «‹mese› #»",
+    "text: span.k-meta «‹mese› · sett. #»",
+    "text: span.t «#:#»"
+  ],
   "390 /oggi open 1": [
     "art: span.k-num.k-nowrap «# L» over the box's drawing in «Acqua»",
     "text: span.k-cap.k-monthname «‹mese› #»",
@@ -3191,35 +2464,6 @@
     "text: span.k-cap.k-monthname «‹mese› #»",
     "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
-  ],
-  "390 /oggi": [
-    "text: span.k-cap.k-monthname «‹mese› #»",
-    "text: span.k-meta «‹mese› · sett. #»",
-    "text: span.t «#:#»"
-  ],
-  "390 /oggi/andamento open 1": [
-    "siblings: gaps # px in k-section",
-    "text: a.k-link «Come valutiamo ›»",
-    "text: a.k-link «Obiettivi ›»",
-    "text: p.k-help «Nessun allenamento nel periodo.» in «Allenamento»",
-    "text: p.k-help «Servono almeno due pesate nel pe» in «Peso»",
-    "text: span.k-label.k-title «Dom #» in «Dom #»",
-    "text: span.k-label.k-title «Gio #» in «Gio #»",
-    "text: span.k-label.k-title «Il periodo» in «Il periodo»",
-    "text: span.k-label.k-title «Lun #» in «Lun #»",
-    "text: span.k-label.k-title «Mar #» in «Mar #»",
-    "text: span.k-label.k-title «Mer #» in «Mer #»",
-    "text: span.k-label.k-title «Sab #» in «Sab #»",
-    "text: span.k-label.k-title «Ven #» in «Ven #»",
-    "text: span.k-meta.k-sub «nessun giorno con pasti» in «Il periodo»",
-    "text: span.k-num.k-nowrap «—» in «Dom #»",
-    "text: span.k-num.k-nowrap «—» in «Gio #»",
-    "text: span.k-num.k-nowrap «—» in «Lun #»",
-    "text: span.k-num.k-nowrap «—» in «Mar #»",
-    "text: span.k-num.k-nowrap «—» in «Mer #»",
-    "text: span.k-num.k-nowrap «—» in «Sab #»",
-    "text: span.k-num.k-nowrap «—» in «Ven #»",
-    "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
   "390 /oggi/andamento": [
     "siblings: gaps # px in k-section",
@@ -3245,18 +2489,42 @@
     "text: span.k-num.k-nowrap «—» in «Ven #»",
     "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
-  "390 /oggi/andamento/obiettivi open 1": [
-    "text: p.k-help «Nessun obiettivo in corso.»",
-    "text: p.k-help «Oggi: obiettivi da calcolare: se»"
+  "390 /oggi/andamento open 1": [
+    "siblings: gaps # px in k-section",
+    "text: a.k-link «Come valutiamo ›»",
+    "text: a.k-link «Obiettivi ›»",
+    "text: p.k-help «Nessun allenamento nel periodo.» in «Allenamento»",
+    "text: p.k-help «Servono almeno due pesate nel pe» in «Peso»",
+    "text: span.k-label.k-title «Dom #» in «Dom #»",
+    "text: span.k-label.k-title «Gio #» in «Gio #»",
+    "text: span.k-label.k-title «Il periodo» in «Il periodo»",
+    "text: span.k-label.k-title «Lun #» in «Lun #»",
+    "text: span.k-label.k-title «Mar #» in «Mar #»",
+    "text: span.k-label.k-title «Mer #» in «Mer #»",
+    "text: span.k-label.k-title «Sab #» in «Sab #»",
+    "text: span.k-label.k-title «Ven #» in «Ven #»",
+    "text: span.k-meta.k-sub «nessun giorno con pasti» in «Il periodo»",
+    "text: span.k-num.k-nowrap «—» in «Dom #»",
+    "text: span.k-num.k-nowrap «—» in «Gio #»",
+    "text: span.k-num.k-nowrap «—» in «Lun #»",
+    "text: span.k-num.k-nowrap «—» in «Mar #»",
+    "text: span.k-num.k-nowrap «—» in «Mer #»",
+    "text: span.k-num.k-nowrap «—» in «Sab #»",
+    "text: span.k-num.k-nowrap «—» in «Ven #»",
+    "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
   ],
   "390 /oggi/andamento/obiettivi": [
     "text: p.k-help «Nessun obiettivo in corso.»",
     "text: p.k-help «Oggi: obiettivi da calcolare: se»"
   ],
-  "390 /oggi/piano open 1": [
-    "text: p.k-meta «Nessun ciclo: passi che si danno» in «Cicli #»"
+  "390 /oggi/andamento/obiettivi open 1": [
+    "text: p.k-help «Nessun obiettivo in corso.»",
+    "text: p.k-help «Oggi: obiettivi da calcolare: se»"
   ],
   "390 /oggi/piano": [
+    "text: p.k-meta «Nessun ciclo: passi che si danno» in «Cicli #»"
+  ],
+  "390 /oggi/piano open 1": [
     "text: p.k-meta «Nessun ciclo: passi che si danno» in «Cicli #»"
   ]
 }
