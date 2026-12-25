@@ -44,6 +44,9 @@ function kindsPlain(lines: readonly KindLine[], servings: string | null) {
         est = listed.map((k) => [k, 1] as const);
       const sum = est.reduce((a, [, v]) => a + Math.max(0, v), 0);
       const add = (k: string, g: number) => (out[m]![k] = (out[m]![k] ?? 0) + g);
+      // a kind said to be 0 is known (FD-06)
+      for (const [k, v] of est)
+        if (v === 0 && l.estimates?.[`${m}_${k}`] !== undefined) add(k, 0);
       if (sum <= 0) add("none", grams.toNumber());
       else
         for (const [k, v] of est) if (v > 0) add(k, grams.times(v).div(sum).toNumber());

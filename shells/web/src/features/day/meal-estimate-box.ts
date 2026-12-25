@@ -2,7 +2,7 @@
  * features/day/meal-estimate-box.ts — a stima's box on the day (FD-92, W-56): what a hold types there — its
  * name on the title, every measure, limit, kind and micro, its price — each its one line's. Pure.
  */
-import { F, WORDS, type NutrientsData } from "@lifeos/kit";
+import { F, MACRO_KINDS, WORDS, type NutrientsData } from "@lifeos/kit";
 import { mealEstimateMax } from "@lifeos/core/food/meal-estimate";
 import { typedField } from "@/features/box/typed-field";
 import { common } from "@/i18n/common";
@@ -19,7 +19,14 @@ const ESTIMATE_WORDS: Record<string, string> = {
   salt: "Sale",
   sugars: "Zuccheri",
   saturatedFat: "Saturi",
-  carbs_free: "Zuccheri liberi",
+};
+/** A kind's, from its cell's key («kind:fiber:pectin» → «Pectine»). */
+const kindWord = (key: string): string | undefined => {
+  const [, macro, kind] = key.split(":");
+  const word = MACRO_KINDS[macro as keyof typeof MACRO_KINDS]?.find(
+    ([k]) => k === kind,
+  )?.[1];
+  return word && word[0]!.toUpperCase() + word.slice(1);
 };
 
 type Save<T> = (field: string, label: string, value: T) => Promise<string | null>;
@@ -59,7 +66,7 @@ export function mealEstimateBox(
             const micro = entry.l0?.micros?.groups
               .flatMap((g) => g.items)
               .find((x) => x.key === field);
-            const word = ESTIMATE_WORDS[field] ?? micro?.name ?? field;
+            const word = ESTIMATE_WORDS[field] ?? micro?.name ?? kindWord(key) ?? field;
             return type(field, word, n, field === "kcal" ? field : (micro?.unit ?? "g"));
           },
           price: {

@@ -114,6 +114,7 @@ export function MealBox({
         byPart: true,
         ...(save ? { save } : {}),
         ...(asks ? { asks } : {}),
+        whole: true,
       }}
       {...(sources ? { sources } : {})}
       {...(price ? { price } : {})}
@@ -140,6 +141,7 @@ export function MealBox({
                     key={picked}
                     data={data}
                     chips={false}
+                    whole
                     focus={picked}
                     {...edit}
                   />
@@ -149,6 +151,7 @@ export function MealBox({
                     data={data}
                     part="main"
                     chips={false}
+                    whole
                     focus={picked}
                     {...edit}
                   />

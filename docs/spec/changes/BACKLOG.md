@@ -39,6 +39,14 @@ new line, never folded in another. A thing that needs a study first says `study 
   **Answered 25 Dec:** Q-684 (a), all the days, through fleet’s master.
   **Yours:** run the command the master gives you, on production. **Closes when:** the master says it is written. It writes through the app’s own door, so a device that holds a copy hears of it.
 
+- **Q-688** *(25 Dec, W-56. **Rests on:** the user's yes on the drawings with the master's change, «the empty micros open from the atom's icon», never drawn; pictures in `~/Syncthing/.fleet-carry/from-lifeos/one-food-2/index.html`)* **A rough food with no micro known: how does its box show them, closed?**
+  - (a) **recommended:** one dashed line, the atom and «+ micro», like its «+ €»; a tap opens the chart and the label. It breaks PAT-103's «only the line and the fill change» here: 95 px shorter until one is known.
+  - (b) as on the first drawings: the whole empty chart, always.
+  **Answer:** «Q-688 a» (or another letter).
+- **Q-689** *(25 Dec, W-56, W-179. **Rests on:** `macroKinds` in `packages/core/src/food/kinds.ts`; typed on the app with invented data: «2» of pectine on 3 g of fibre shows 3)* **On an ingrediente, one kind typed and the others not known: what is the rest?**
+  - (a) **recommended:** «senza stima», as on a rough food: 2 stays 2, 1 g is not known. Only for kinds typed by hand; imported ones stay shares. It can move the voto of foods typed so far: counted before it is built.
+  - (b) as today: the kinds are shares, so one alone takes the whole macro.
+  **Answer:** «Q-689 a» (or another letter).
 ## Ready, in order
 
 ### Version one: closed, 24 Dec (Q-681 (a))

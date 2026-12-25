@@ -53,7 +53,10 @@ export function AboutTile({
   title,
   tone,
   shut,
+  whole = false,
 }: {
+  /** Its numbers are not per 100 g here (a meal, a day, a food typed whole): not said (W-56). */
+  whole?: boolean;
   /** A tap outside it shuts it (Q-472 (b)): the caller's state, and the row its key stands in. */
   shut?: Shut;
   of: string;
@@ -67,7 +70,13 @@ export function AboutTile({
     <InfoTile
       key={of}
       {...(title ? { title } : {})}
-      text={a.what + " " + WORDS.touches + ": " + a.touches}
+      text={
+        (whole ? a.what.replace(WORDS.per100, "") : a.what) +
+        " " +
+        WORDS.touches +
+        ": " +
+        a.touches
+      }
       explain={{ ...(tone ? { tone } : {}), ...(a.source ? { source: a.source } : {}) }}
       {...(shut ? { shut } : {})}
       // every info tile ends with its «?» (W-116; W-41's look): to where it is judged

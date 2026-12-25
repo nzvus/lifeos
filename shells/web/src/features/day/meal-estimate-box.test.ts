@@ -46,6 +46,11 @@ describe("a stima typed in its box on the day (W-56)", () => {
       ["stima:carbs_free", "Zuccheri liberi", 3],
     ]);
   });
+  it("a kind is named as its row, never by its field", async () => {
+    const { said, b } = box(entry());
+    await b.save!("kind:fiber:pectin", 2);
+    expect(said).toEqual([["stima:fibre_pectin", "Pectine", 2]]);
+  });
   it("sodium is the salt's: refused, nothing saved (Q-550 (a))", async () => {
     const { said, b } = box(entry());
     expect(await b.save!("micro:na", 3)).toMatch(/sale/);

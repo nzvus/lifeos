@@ -17,6 +17,22 @@ describe("a kind's number (PAT-13)", () => {
   it("is edited on a tap and on a hold, in its own button", () => {
     expect(html(async () => null)).toContain('class="k-misnum k-tap"');
   });
+  it("asks for every kind with no number too, after the known, never for «senza stima» (FD-06)", () => {
+    const names = (h: string) =>
+      ["Zuccheri", "integrali", "raffinati", "senza stima"].map((n) => h.includes(n));
+    expect(names(html(async () => null))).toEqual([true, true, true, false]);
+    expect(names(html())).toEqual([true, false, false, false]);
+  });
+  it("shows a kind said to be 0 as 0, one never said as «—» (FD-06)", () => {
+    const zero = (zeros: string[]) =>
+      renderToStaticMarkup(
+        <MacroColumns
+          m={{ ...m, zeros } as unknown as Parameters<typeof MacroColumns>[0]["m"]}
+          save={async () => null}
+        />,
+      ).match(/—/g)!.length;
+    expect(zero(["free"])).toBe(zero([]) - 1);
+  });
   it("is only read where nothing saves it", () => {
     expect(html()).not.toContain("k-misnum");
   });
