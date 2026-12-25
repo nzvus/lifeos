@@ -113,7 +113,10 @@ export async function repeatsOf(
     (b.recurrence.type === "daily" || b.recurrence.type === "weekdays") &&
     (!!b.lines || (b.kind === null && b.items.length === 1));
   if (!blocks.some(oneThing)) return none;
-  const dayEntries = await readDayEntries(db, owner, day, clock);
+  // it is judged by what it holds: with its own blocco its foods would not be read
+  const dayEntries = (await readDayEntries(db, owner, day, clock)).map((v) =>
+    v.id === id ? { ...v, blockId: null } : v,
+  );
   const known = await foodsOf(db, owner, await categories(db, owner, dayEntries), {
     blocks,
   });

@@ -111,6 +111,86 @@ describe("the same thing at the same hour or part is one repeat, from any day", 
     await once(2);
   });
 
+  describe("a repeat with its own days moved onto another's hour", () => {
+    /** Breakfast on Monday, Tuesday and Wednesday; a snack of the same on Thursday and Sunday. */
+    const two = async (snackDays = [4, 7]) => {
+      const [r] = await db
+        .insert(s.catalogItems)
+        .values({ userId: a.id, catalog: "food", name: "Avena" })
+        .returning({ id: s.catalogItems.id });
+      const morning = await oats(r!.id, YESTERDAY, 470);
+      const snack = await oats(r!.id, YESTERDAY, 990);
+      const early = await oats(r!.id, addDays(YESTERDAY, -7), 470);
+      await repeat(morning, { days: [1, 2, 3], at: { minute: 470 } }, YESTERDAY);
+      await repeat(snack, { days: snackDays, at: { minute: 990 } }, YESTERDAY);
+      await writeDayPlan(db, a, TODAY, clock);
+      return { morning, snack, early };
+    };
+    const [at1630, days] = [{ minute: 990 }, [1, 2, 3, 4, 7]];
+
+    it("one repeat on the days of both, today's row with it; «Annulla» gives both back", async () => {
+      const { morning } = await two();
+      const all = async () => [await readBlocks(db, a), await rows(TODAY)];
+      const before = await all();
+      expect(before.map((x) => x.length)).toEqual([2, 1]);
+      const did = await recorded(() => repeat(morning, { days: [1, 2, 3], at: at1630 }));
+      expect(did.value).toMatchObject({ ok: true, did: "changed", days });
+      const [stays, ...more] = await readBlocks(db, a);
+      expect([stays!.recurrence, more]).toEqual([{ type: "weekdays", days }, []]);
+      expect(await rows(TODAY)).toMatchObject([
+        { startAt: instantAt(TODAY, 990, clock), blockId: stays!.id },
+      ]);
+      expect((await undo(db, a, did.changes)).ok).toBe(true);
+      expect(await all()).toEqual(before);
+    });
+
+    for (const [name, snackDays] of [
+      ["", [4, 7]],
+      [", the other's row there that day already", EVERY_DAY],
+    ] as const)
+      it(
+        "every entry it had opens lit on the one that stays; the tick stops that one" +
+          name,
+        async () => {
+          const { morning, snack } = await two([...snackDays]);
+          const [row] = (await rows(TODAY)).filter(
+            (x) => x.startAt! < instantAt(TODAY, 800, clock),
+          );
+          // today's breakfast is eaten: its entry stays, whoever's it is
+          await db
+            .update(s.entries)
+            .set({ status: "done" })
+            .where(eq(s.entries.id, row!.id));
+          await repeat(row!.id, { days: [1, 2, 3], at: at1630 });
+          const [stays] = await readBlocks(db, a);
+          for (const id of [morning, row!.id, snack])
+            expect(await readRepeat(db, a, id, clock)).toMatchObject({ at: at1630 });
+          expect(await stop(morning)).toEqual([]);
+          expect(await readBlocks(db, a)).toEqual([]);
+          // started again from either, it is the one that stayed
+          await repeat(row!.id, { days: [5], at: at1630 });
+          expect((await readBlocks(db, a)).map((b) => b.id)).toEqual([stays!.id]);
+        },
+      );
+  });
+
+  it("a second repeat of a thing keeps the thing's name for the day beside its own", async () => {
+    const { food } = await twoDays(at750);
+    const snack = await oats(food, YESTERDAY, 990);
+    await repeat(snack, { days: EVERY_DAY, at: { minute: 990 } });
+    const named = async () => (await readBlocks(db, a)).map((b) => [b.name, b.title]);
+    expect(await named()).toEqual([
+      ["Avena", undefined],
+      ["Avena 2", "Avena"],
+    ]);
+    // named by hand, that is its name
+    await db
+      .update(s.catalogItems)
+      .set({ name: "Merenda" })
+      .where(eq(s.catalogItems.name, "Avena 2"));
+    expect((await named())[1]).toEqual(["Merenda", undefined]);
+  });
+
   it("moved onto the other's hour the two are one, «Annulla» whole", async () => {
     const { food } = await twoDays(at750);
     const snack = await oats(food, YESTERDAY, 990);

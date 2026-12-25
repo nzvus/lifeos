@@ -70,6 +70,31 @@ describe("blockItems (PL-40)", () => {
     expect(r!.href).toBeUndefined();
   });
 
+  it("a blocco with a number in its name is drawn by its thing's, not by the number", () => {
+    const of = (name: string, title: string | undefined, itemId: string | null) =>
+      blockItems({
+        day: "2026-12-05",
+        planned: [
+          {
+            ...{ key: "block:b1", step: null, itemId, part: null, minute: 600 },
+            ...{ kind: itemId ? "session" : "meal", durationMin: null },
+            block: {
+              ...{ id: "b1", name, title, items: [], kind: itemId ? null : "meal" },
+              ...{ defaults: {}, when: { kind: "time", atMin: 600 } },
+            } as unknown as NonNullable<PlannedBlock["block"]>,
+          },
+        ],
+        items: new Map([
+          ["r", { name: "Gambe", catalog: "routine", kind: "session", live: true }],
+        ]),
+        ...{ boundaryMin, nowMinute: null },
+        ...{ familyOf: () => "food", kindName: () => "Pasto", objectOf: () => null },
+      })[0]!;
+    expect(of("Mela 2", "Mela", null).title).toBe("Mela");
+    expect(of("Merenda", undefined, null).title).toBe("Merenda");
+    expect(of("Gambe 2", "Gambe", "r")).toMatchObject({ title: "Gambe", meta: "" });
+  });
+
   it("a clock time before the day's boundary stands in the day's night, still ahead of now", () => {
     const at = (atMin: number, nowMinute: number | null) =>
       blockItems({

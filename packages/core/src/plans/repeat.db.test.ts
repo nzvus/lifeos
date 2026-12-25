@@ -330,7 +330,7 @@ describe("«Ripeti» on an entry (PL-44)", () => {
       false,
       TOMORROW,
     );
-    expect(got).toEqual({ ...made, did: "changed" });
+    expect(got).toEqual({ ...made, did: "changed", days: [4, 5] });
     expect(await readBlocks(db, a)).toHaveLength(1);
     expect((await rows(TOMORROW))[0]!.startAt).toEqual(instantAt(TOMORROW, 555, clock));
     expect((await rows(TODAY))[0]).toMatchObject({

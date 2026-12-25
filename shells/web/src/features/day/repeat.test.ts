@@ -37,7 +37,11 @@ function panel(over: Partial<RepeatActions> = {}) {
   const said: [string, string | null][] = [];
   const undone: ((() => void) | undefined)[] = [];
   const kept: RepeatsKept = new Map();
-  const save = vi.fn<RepeatActions["save"]>(async () => ({ did: "made", undo: "u" }));
+  const save = vi.fn<RepeatActions["save"]>(async () => ({
+    did: "made",
+    days: WEEK,
+    undo: "u",
+  }));
   const actions = { read: async () => null, save, stop: async () => null, ...over };
   const entry = { id: "a", title: "Mela", time: "16:30", repeat: true as const };
   const act = () =>
@@ -95,7 +99,7 @@ describe("a save on its way, and one put back", () => {
   const draft = { days: [2], at: { minute: 600 }, hour: 600, amounts: false };
 
   it("what is chosen meanwhile stays, in the block still open over how it repeats now", async () => {
-    let answer: (d: { did: "made"; undo: string }) => void = () => {};
+    let answer: (d: { did: "made"; days: number[]; undo: string }) => void = () => {};
     const now: RepeatNow = { days: [1], at: { minute: 990 }, differs: false };
     const read = vi.fn(async (): Promise<RepeatNow | null> => null);
     const p = panel({ read, save: () => new Promise((r) => (answer = r)) });
@@ -103,7 +107,7 @@ describe("a save on its way, and one put back", () => {
     p.block().onSave([1], { minute: 990 }, false);
     p.block().onDraft!(draft);
     read.mockResolvedValue(now);
-    answer({ did: "made", undo: "u" });
+    answer({ did: "made", days: WEEK, undo: "u" });
     await landed();
     expect(p.act().opened!.type).toBe(Repeat);
     expect(p.block().draft!()).toEqual(draft);
@@ -128,6 +132,16 @@ describe("a save on its way, and one put back", () => {
     await landed();
     expect(p.block().repeats).toBe(false);
   });
+});
+
+it("moved onto another repeat, the toast says the days it has now, not the ones tapped", async () => {
+  const p = panel({
+    save: async () => ({ did: "changed", days: [1, 2, 4, 7], undo: "u" }),
+  });
+  await p.tap();
+  p.block().onSave([1, 2], { minute: 990 }, false);
+  await landed();
+  expect(p.said[0]![0]).toBe("«Mela» ora lun, mar, gio, dom alle 16:30");
 });
 
 describe("a save with no answer (ADR-0070)", () => {

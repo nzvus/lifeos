@@ -57,7 +57,7 @@ export async function saveEntryRepeat(
   when: RepeatWhen,
   amounts: boolean,
   by: Asked,
-): Promise<{ did: "made" | "changed"; undo: string | null } | null> {
+): Promise<{ did: "made" | "changed"; days: number[]; undo: string | null } | null> {
   const days = repeatWhen.safeParse(when);
   const a = await asking(id, by);
   if (!a || !days.success) return null;
@@ -66,7 +66,8 @@ export async function saveEntryRepeat(
   );
   if (!value.ok) return null;
   revalidatePath("/", "layout");
-  return { did: value.did, undo: sealed(a.owner, [...value.before, ...changes]) };
+  const { did, days: on } = value;
+  return { did, days: on, undo: sealed(a.owner, [...value.before, ...changes]) };
 }
 
 /** Stopped: what was done stays; the row still planned goes. */

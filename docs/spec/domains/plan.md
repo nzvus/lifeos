@@ -132,7 +132,8 @@ code. PL-10…13, PL-40…44, PL-50…52, PL-60…62 stay, for planned and sugge
   of a blocco by weekdays, or daily, that holds this one thing opens on that blocco and changes or
   stops it, so nothing is planned twice; so does one, of any day, at that blocco's hour or in its
   part of the day: the same thing at the same hour or part is one repeat, at another a second one,
-  and one moved to where another stands becomes it, with these days (25 Dec). Any other blocco (a type's, a rotation, a ciclo's) is left
+  and one moved to where another stands becomes it, on the days of both, which the toast says; the
+  row still planned and every entry of the one moved are its own from then on (25 Dec). Any other blocco (a type's, a rotation, a ciclo's) is left
   as it is and the entry makes its own. One left untapped on a day gone stays planned, whatever the setting of MOD-15, and
   counts in no total, score or count (PL-41, PL-42); a day never opened holds nothing of it. For a
   part of the day no hour is made up (PRD-22): its tick gives it one. Storage: the blocco (MOD-36),
@@ -152,7 +153,9 @@ code. PL-10…13, PL-40…44, PL-50…52, PL-60…62 stay, for planned and sugge
   choice is stored once, and «Annulla» goes back before the first. What is chosen while a save is on
   its way stays, the block open with it; an «Annulla» with the block open reads it again (25 Dec). While how it repeats is read the
   block waits at its own height; a read that failed says so, never that something was not saved. A
-  blocco made of foods is named by as many whole ones as fit. A finger begun on it never moves the row or the
+  blocco made of foods is named by as many whole ones as fit; where a blocco of that name is there
+  already it takes a number, seen only in the list of blocchi and on its page: the day's row and
+  the toast say the thing's own name (25 Dec). A finger begun on it never moves the row or the
   page (VIS-86). — Today: built (`core/plans/repeat.ts`, `repeat-lines.ts`, kit `Repeat`,
   `features/day/repeat.tsx`, `repeat-row.ts`; tests `repeat.db.test.ts`, `repeat-row.test.ts`, kit
   `finger.test.tsx`).

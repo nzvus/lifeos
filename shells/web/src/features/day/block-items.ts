@@ -61,8 +61,8 @@ export function blockItems(p: {
       const at = b.minute === null ? null : F.time(b.minute);
       const item = b.itemId ? p.items.get(b.itemId) : undefined;
       const object = item && b.itemId ? p.objectOf(item.catalog, b.itemId) : null;
-      const name = b.step?.label ?? b.block?.name ?? "";
-      const title = item?.name ?? (b.block?.kind ? b.block.name : name);
+      const own = b.block?.title ?? b.block?.name ?? "";
+      const title = item?.name ?? (b.block?.kind ? own : (b.step?.label ?? own));
       const href =
         (b.itemId && LOG_FLOW[b.kind]?.({ day: p.day, id: b.itemId, at })) ??
         (b.block?.kind ? undefined : (object?.href ?? "/oggi/" + p.day));
@@ -101,7 +101,7 @@ export function blockItems(p: {
         ],
         meta: [
           // The blocco's name when the row says its object («Cena» · COD al sauce).
-          item && b.block && b.block.name !== item.name ? b.block.name : "",
+          item && own !== item.name ? own : "",
           b.block?.kind && !item ? p.kindName(b.block.kind) : "",
           b.durationMin ? F.num(b.durationMin, "min") : "",
         ]

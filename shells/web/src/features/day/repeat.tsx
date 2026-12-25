@@ -36,7 +36,7 @@ export type RepeatActions = {
     when: RepeatWhen,
     amounts: boolean,
     by: Asked,
-  ) => Promise<(Undoable & { did: "made" | "changed" }) | null>;
+  ) => Promise<(Undoable & { did: "made" | "changed"; days: number[] }) | null>;
   stop: (id: string, by: Asked) => Promise<Undoable | null>;
 };
 
@@ -157,7 +157,7 @@ export function useRepeat(
                     void write(
                       JSON.stringify([days, at, amounts]),
                       (by) => p.actions.save(id, { days, at }, amounts, by),
-                      (d) => W[d.did](title, daysText(days), atText(at)),
+                      (d) => W[d.did](title, daysText(d.days), atText(at)),
                     )
                   }
                   onStop={() =>
