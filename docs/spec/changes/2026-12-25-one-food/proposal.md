@@ -48,8 +48,8 @@
 21. (S3) «Unisci» of a typed pasto into one of foods leaves all its numbers on the one that goes, micros, kinds and price too.
 22. (S3) An entry typed by eye that does not say its kcal makes its day «at least» for the energy balance, as a day closed in part.
     Counted first: no week moves. A food of the Elenco with no kcal is not one (creatine).
-23. (S3) The day's limits and macros are «≥» with a rough food that lacks them; no voto reads it yet: it would move past
-    days' (Q-690).
+23. (S3) The day's rings and limits with a rough food that lacks a number, and the voto that reads them, wait together (Q-690): «≥» on
+    the day's rings was never drawn, and past days' voti move.
 
 **Found, not mended (S2):**
 A kind typed over its macro (pectine 9 of 6 g of fibre) is saved and shown as 6, with no «da controllare» (FD-08). A first value has no

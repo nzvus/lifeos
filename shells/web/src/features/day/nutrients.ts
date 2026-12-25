@@ -46,7 +46,7 @@ import { lineEstimates, macroKinds } from "@lifeos/core/food/kinds";
 import { dayMicros } from "@lifeos/core/food/micros";
 import { lineTotals } from "@lifeos/core/food/totals";
 import { compoundItems } from "./compound-items";
-import { floorOf, floors, isMealEstimate, unsaid } from "./floors";
+import { floors, isMealEstimate } from "./floors";
 import { mealCompounds } from "@lifeos/core/food/compounds";
 import { isEaten } from "@lifeos/core/kinds";
 import { foodScore } from "./score";
@@ -95,7 +95,6 @@ export function presentDay(
   );
   const v = (r: Record<string, string>, f: string) => Number(r[f] ?? 0);
   const kcal = targets?.kcal ?? v(eaten, "kcal") + v(planned, "kcal");
-  const lacks = unsaid(meals);
   // FD-31's carbs floor on a day with a session (Q-71 (a))
   const basis: DayBasis | null =
     kcal > 0
@@ -116,7 +115,6 @@ export function presentDay(
               key: "sugars",
               name: "Zuccheri liberi",
               v: free,
-              ...floorOf(lacks("carbs_free")),
               t: (basis.kcal * 0.1) / 4,
               ...zones(sugarsRange),
             }
@@ -124,14 +122,12 @@ export function presentDay(
               key: "sugars",
               v: v(eaten, "sugars"),
               planned: v(planned, "sugars"),
-              ...floorOf(lacks("sugars")),
               t: targets?.sugars ?? (kcal * 45) / 1000,
             },
         {
           key: "sat",
           v: v(eaten, "saturatedFat"),
           planned: v(planned, "saturatedFat"),
-          ...floorOf(lacks("saturatedFat")),
           t: targets?.saturatedFat ?? (basis.kcal * 0.1) / 9,
           ...zones(saturatedRange),
         },
@@ -139,7 +135,6 @@ export function presentDay(
           key: "salt",
           v: v(eaten, "salt"),
           planned: v(planned, "salt"),
-          ...floorOf(lacks("salt")),
           t: targets?.salt ?? 5,
           zones: saltRange().zones,
         },
@@ -163,7 +158,6 @@ export function presentDay(
         key,
         v: v(eaten, f),
         planned: v(planned, f),
-        ...floorOf(lacks(f)),
         t: targets?.[f] ?? null,
         sources: (sources[f] ?? []).map((s): [string, number] => [
           s.name,
@@ -178,7 +172,7 @@ export function presentDay(
             micros: withOthers(
               floors(
                 microsOf(eatenMicros, microTargets, undefined, false, plannedMicros),
-                lacks,
+                meals,
               ),
               meals,
               estimates,
