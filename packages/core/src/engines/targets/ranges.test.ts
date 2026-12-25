@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { microTargets } from "./micros";
 import {
+  floorKnown,
   omega3Range,
   omega6Range,
   transRange,
@@ -101,5 +102,22 @@ describe("ranges (dossiers/ranges.md §8)", () => {
     expect(levelAt(2, omega3Range(day))).toBe("good");
     expect(levelAt(10, omega6Range(day))).toBe("fair"); // under 12.3 g
     expect(levelAt(20, omega6Range(day))).toBe("good");
+  });
+});
+
+describe("floorKnown (FD-06, Q-282 (a)): a sum that lacks a part is judged only past its mark", () => {
+  const goal = [
+    { from: 0, level: "bad" },
+    { from: 100, level: "good" },
+    { from: 200, level: "bad" },
+  ] as const;
+  const limit = [
+    { from: 0, level: "good" },
+    { from: 20, level: "bad" },
+  ] as const;
+  it("a goal: once reached; a limit: once over it; no good zone: never", () => {
+    expect([99, 100, 250].map((v) => floorKnown(v, goal))).toEqual([false, true, true]);
+    expect([0, 19, 20].map((v) => floorKnown(v, limit))).toEqual([false, false, true]);
+    expect(floorKnown(5, [{ from: 0, level: "bad" }])).toBe(false);
   });
 });

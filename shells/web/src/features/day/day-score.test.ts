@@ -37,7 +37,16 @@ const n = (d: Day, t: FoodTargets | null = null) =>
 
 describe("the day's score (dossiers/ranges.md §5)", () => {
   it("a day said roughly is not judged on its food, and is in no other day's mean (BD-46)", () => {
-    const d = day([food]);
+    // it says every limit: one it did not say would keep the day out of the mean too (FD-06)
+    const d = day([
+      {
+        ...food,
+        lines: food.lines.map((l) => ({
+          ...l,
+          values: { sugars: "1", saturatedFat: "1", salt: "1", ...l.values },
+        })),
+      },
+    ]);
     const p = { day: d, nutrients: n(d), night: 80, now: null };
     expect(dayScore(p)!.parts.map((x) => x.name)).toContain("obiettivi del giorno");
     const said = dayScore({ ...p, rough: true })!;
@@ -100,6 +109,19 @@ describe("the day's score (dossiers/ranges.md §5)", () => {
     // (1 + 1 + 0.557 + 0.973 + 1 + 0.56) / 6
     expect(part).toBeCloseTo(0.848, 2);
     expect(targetsPart(n(day([])), false)).toBeNull();
+  });
+
+  it("a limit a stima does not say is in no mean, nor judged (FD-06, Q-690)", () => {
+    const said = { kcal: "600", protein: "40", carbs: "70", fat: "18", fibre: "9" };
+    const cut = (values: Record<string, string>) =>
+      targetsCut(
+        n(day([item("meal", { lines: [line("Panino", "100", values)] })])),
+        false,
+      );
+    const salt = (values: Record<string, string>) =>
+      cut(values).parts.find((p) => p.key === "salt")?.grades.length;
+    expect(salt({ ...said, salt: "1" })).toBe(1);
+    expect(salt(said)).toBe(0);
   });
 
   it("a day still going is not judged for what it has yet to reach", () => {
