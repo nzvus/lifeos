@@ -8,7 +8,7 @@ const entry = (servings = 1, cents?: number, lines = 1) => ({
   details: {
     lines: Array.from({ length: lines }, () => ({
       label: "Panino",
-      value: "stima",
+      value: "—",
       ...(cents === undefined ? {} : { cents }),
       edit: { id: "l", servings, mealEstimate: true },
     })),
@@ -63,6 +63,29 @@ describe("a stima typed in its box on the day (W-56)", () => {
     await b.save!("kcal", 1000);
     await b.price!.edit.save(10);
     expect(said.map((x) => x[2])).toEqual([1000, 1000]);
+  });
+  it("over its bound: refused with it, every field, the price too, nothing saved", async () => {
+    const plain = (s: string | null) => s?.replaceAll("\u00a0", " ");
+    const { said, b } = box(entry());
+    for (const [k, most] of [
+      ["kcal", "10.000 kcal"],
+      ["protein", "1.000 g"],
+      ["fiber", "500 g"],
+      ["salt", "100 g"],
+      ["micro:vitC", "100.000 mg"],
+      ["kind:carbs:free", "1.000 g"],
+    ] as const)
+      expect(plain(await b.save!(k, 999_999)), k).toBe(
+        "Scrivi un valore tra 0 e " + most,
+      );
+    expect(plain(await b.price!.edit.save(99_999))).toBe(
+      "Scrivi un valore tra 0 e 1.000,00 €",
+    );
+    // two porzioni hold twice as much
+    const two = box(entry(2));
+    expect(await two.b.save!("kcal", 20_000)).toBeNull();
+    expect(plain(await two.b.save!("kcal", 20_001))).toMatch(/20\.000 kcal$/);
+    expect(said).toEqual([]);
   });
   it("a pasto of cibi and a stima is not one", () => {
     expect(mealEstimateBox(entry(1, 0, 2))).toBeUndefined();

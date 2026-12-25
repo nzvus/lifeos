@@ -62,6 +62,7 @@ import type { EntryAdvised } from "./advised";
 import type { Details } from "./details";
 import { STATUS_LABEL, type Status } from "./filter";
 import { mealEstimateBox } from "./meal-estimate-box";
+import { called } from "./called";
 import { NAMES } from "./words";
 import { stepServings, typedServings } from "./servings";
 
@@ -414,7 +415,7 @@ export function EntryRow({
   // Opened, the meal's actions row (PAT-101, ACT-03, ACT-49): the porzioni once, as a stepper,
   // and the trash at its end; deleting is also a swipe to the left (FOOD-47).
   const stepping = served !== null && !!onServings;
-  const again = useRepeat(entry, repeating);
+  const again = useRepeat({ ...entry, title: called(entry) }, repeating);
   const actions: PlanAction[] = [
     ...(stepping
       ? [
@@ -425,8 +426,8 @@ export function EntryRow({
               // «× 1,5»: the sign back, the tile drawn better (his §215; was bare, §163)
               value: F.input(Number(served), 2),
               prefix: "×",
-              minus: "Meno porzioni di " + entry.title,
-              plus: "Più porzioni di " + entry.title,
+              minus: "Meno porzioni di " + called(entry),
+              plus: "Più porzioni di " + called(entry),
             },
             onMinus: () => serve(-1),
             onPlus: () => serve(1),
@@ -442,7 +443,7 @@ export function EntryRow({
           {
             key: "delete",
             label: "Elimina",
-            aria: "Elimina " + entry.title,
+            aria: "Elimina " + called(entry),
             danger: "delete" as const,
             onClick: () => onIntent("remove"),
           },
@@ -496,7 +497,7 @@ export function EntryRow({
         {...(proposed
           ? {}
           : {
-              label: entry.title + ": Canc per eliminare",
+              label: called(entry) + ": Canc per eliminare",
               onRemove: () => onIntent("remove"),
             })}
         finger={{ down, move, up }}

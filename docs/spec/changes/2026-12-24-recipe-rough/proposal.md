@@ -78,7 +78,7 @@ then «Sì, più che altro il fatto che sia diverso è indice del fatto che non 
 - Drawn on paper only: zuccheri and saturi as dashed arcs on the rings, Sale as a dashed column, one tap each.
 - A rough meal with a food added cannot be given the numbers it lacks: (a) its rough line opens as its own box, or
   (b) the total is typed and that line takes the rest.
-- A rough meal with the name of a saved meal of foods is refused; the toast does not say to rename it.
+- A rough meal with the name of a saved one, its numbers not the same, is refused; the toast does not say to rename it.
 
 ## Left in the kit (measured 25 Dec, #729)
 - Targets in an open box, px high: price 28, ricette «+» 32, kcal 36, the day's top tiles 37, actions 40, the halves 45.

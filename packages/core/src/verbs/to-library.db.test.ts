@@ -543,6 +543,128 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
     ]);
   });
 
+  /** The voce saved, then «Annulla»: every table as it was; what it answered and left. */
+  async function savedThenBack<T>(o: Owner, id: string, look: () => Promise<T>) {
+    const before = await ownerTables(db, o);
+    const r = await run(db, o, asVerb, { id, as: "auto" }, {});
+    if (!r.ok) throw new Error("refused");
+    const seen = await look();
+    expect(await revert(db, o, r.changes)).toEqual({ ok: true });
+    expect(await ownerTables(db, o)).toEqual(before);
+    return { value: r.value, seen };
+  }
+  const roughDay = (o: Owner, lines: ReturnType<typeof line>[]) =>
+    createEntry(
+      db,
+      o,
+      {
+        kind: "meal",
+        day: DAY,
+        status: "done",
+        startAt: T,
+        endAt: null,
+        note: "",
+        values: [{ field: "estimated", bool: true }],
+        lines,
+      },
+      NOW,
+    );
+
+  it("a second stima of a saved one's name: the same numbers, that one; others stay on the day (W-56)", async () => {
+    const { o, est } = await person();
+    const typed = async (per100: Record<string, string>) =>
+      roughDay(o, [line(null, "Panino fuori", "100", null, per100)]);
+    const same = await typed({ kcal: "650", protein: "30" });
+    const a = await savedThenBack(o, same, () => linkOf(same));
+    expect(a).toMatchObject({ value: { did: "same", itemId: est }, seen: est });
+    // another number, one fewer, none: nothing written over the saved one
+    for (const per100 of [{ kcal: "700", protein: "30" }, { kcal: "650" }, {}]) {
+      const id = await typed(per100);
+      const before = await ownerTables(db, o);
+      expect(await toLibrary(db, o, id, undefined, "auto")).toEqual({
+        ok: false,
+        refused: "taken",
+        name: "Panino fuori",
+      });
+      expect(await ownerTables(db, o)).toEqual(before);
+    }
+  });
+
+  it("a stima of a saved meal of foods' name never writes over it: refused", async () => {
+    const { o } = await person();
+    const id = await roughDay(o, [line(null, "Riso e uova", "100", null, {})]);
+    const before = await ownerTables(db, o);
+    expect(await toLibrary(db, o, id, undefined, "auto")).toMatchObject({
+      refused: "taken",
+    });
+    expect(await ownerTables(db, o)).toEqual(before);
+  });
+
+  it("a stima with a food beside it: the new meal holds both, no typed number lost (W-56, MOD-23)", async () => {
+    const { o, rice } = await person();
+    const id = await roughDay(o, [
+      line(null, "Toast", "100", null, { kcal: "300", protein: "12" }),
+      line(rice, "Riso", "80"),
+    ]);
+    const { value, seen } = await savedThenBack(o, id, async () => {
+      const made = (await linkOf(id))!;
+      const [held] = await db
+        .select({ id: s.catalogParts.partItemId })
+        .from(s.catalogParts)
+        .where(and(eq(s.catalogParts.itemId, made), eq(s.catalogParts.position, 0)));
+      return {
+        lines: await linesOf(made),
+        totals: await totalsOf(o, held!.id),
+        again: await toLibrary(db, o, id, undefined, "auto"),
+      };
+    });
+    expect(value).toMatchObject({ did: "made", name: "Toast, Riso" });
+    expect(seen.lines).toEqual([
+      ["Toast", 1],
+      ["Riso", 80],
+    ]);
+    expect(seen.totals).toEqual({ kcal: 300, protein: 12 });
+    expect(seen.again).toMatchObject({ did: "same" });
+  });
+
+  it("the dish's first ricetta updated is named as its chip is, by its food (W-159)", async () => {
+    const { o, ids, meal, rice, egg } = await person();
+    // made one way: the dish is enough
+    const one = await toLibrary(db, o, ids.same, undefined, "auto");
+    expect(one).toMatchObject({ did: "same" });
+    expect(one).not.toHaveProperty("way");
+    // the first keeps its eggs, the new one has none
+    const plain = await createEntry(
+      db,
+      o,
+      {
+        kind: "meal",
+        day: DAY,
+        status: "done",
+        startAt: T,
+        endAt: null,
+        note: "",
+        values: [],
+        lines: [line(rice, "Riso", "80")],
+        itemId: meal,
+      },
+      NOW,
+    );
+    expect(await toLibrary(db, o, plain, undefined, "auto")).toMatchObject({
+      did: "made",
+    });
+    await db
+      .update(s.entryLines)
+      .set({ quantity: "60" })
+      .where(and(eq(s.entryLines.entryId, ids.same), eq(s.entryLines.itemId, egg)));
+    expect(await toLibrary(db, o, ids.same, undefined, "auto")).toMatchObject({
+      did: "updated",
+      itemId: meal,
+      dish: "Riso e uova",
+      way: "Uova",
+    });
+  });
+
   it("refused, nothing written: a name taken, no line, the trash, another person's", async () => {
     const { o, ids } = await person();
     const before = await ownerTables(db, o);
