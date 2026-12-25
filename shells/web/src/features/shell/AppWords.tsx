@@ -6,7 +6,7 @@
  * by a tap»). They are read only after a tap, so their script is asked for once the page is drawn
  * (W-237): 7.5 KB less before the first tap; a tile open before they come fills when they do.
  */
-import { startTransition, useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { AboutWords } from "@lifeos/kit";
 
 type Words = typeof import("@/i18n/about");
@@ -15,12 +15,7 @@ export function AppWords({ children }: { children: ReactNode }) {
   const [m, setWords] = useState<Words | null>(null);
   useEffect(() => {
     if (m) return;
-    // a transition: an urgent change here, over a part not hydrated yet, throws the server's away
-    const load = () =>
-      void import("@/i18n/about").then(
-        (x) => startTransition(() => setWords(x)),
-        () => {},
-      );
+    const load = () => void import("@/i18n/about").then(setWords, () => {});
     // where there is no idle callback (Safari), the next turn
     if (window.requestIdleCallback) window.requestIdleCallback(load, { timeout: 2000 });
     else setTimeout(load, 1);
