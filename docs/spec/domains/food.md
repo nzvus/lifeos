@@ -9,38 +9,36 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
 
 ## 1. Composition and value resolution
 - **FD-01** Levels ingredient › brand › format (MOD-21 «levels»). Values resolve format › brand › ingredient,
-  field by field, each with its provenance; meals, goals and scores use only the ingredient. [FOOD-17, HOME-02,
-  ADR-0055, ADR-0060] — Today: built.
-- **FD-02** A food with brands reads, field by field, its brands' mean weighted by his use (`brandMean`), its
-  own value only where no brand holds the field; a line with no product reads that. [ADR-0068, Q-512 (a); supersedes
-  «no mean» (x06, c08)] — Today: built in the add (`choices.ts`) and on view (`overBrands`, the micros, kinds and
-  compounds of every page with choices; #567); not yet in the box (food-data §9 step 3).
+  field by field, each with its provenance; meals, goals and scores use only the ingredient. One box holds the
+  three (Q-134 (a), PAT-103): WHEN a pack is picked THEN its barcode, and the numbers and score its label
+  changes, are shown, and a measure typed is saved on it where it differs from the brand's (Q-153 (a), Q-194 (a);
+  `pack-label.ts`). [FOOD-17, HOME-02, ADR-0055, ADR-0060] — Today: built.
+- **FD-02** A food with brands reads, field by field, its brands' mean weighted by his use (`brandMean`), its own value
+  only where no brand holds the field; a line with no product reads that. [ADR-0068, Q-512 (a); over «no mean» (x06,
+  c08)] — Today: built in the add and on view (`choices.ts`, `overBrands`; #567); not yet in the box (food-data §9 step 3).
   A saved meal with several ricette (MOD-21) reads the same mean (Q-567 (a)): voto, criteria, kcal, macros, micros and
   price, each ricetta weighted by its uses in 90 days, one never used counting once, one without the number left out;
-  on read, never stored, the same in the Elenco and the add. — Today: built (`core/food/ways.ts` `waysMean`,
-  `meanPortion`; web `meal-box.ts` `dishBox`; `ways.db.test.ts`).
+  on read, never stored, the same in the Elenco and the add. — Today: built (`core/food/ways.ts` `waysMean`, `meanPortion`; web `meal-box.ts` `dishBox`; `ways.db.test.ts`).
 - **FD-03** A barcode belongs to the format (GS1: new GTIN per net content); one that comes with no size stays on its marca. A format has its
   weight, and its name is that weight, a number and a unit, never a word (two things of one maker are two marche; a word stored before stays until its size is typed; W-201), and own values only where its label
-  differs; no formats in meals (x06); a cooked version stays a brand «Cotte» (Q-153 (a)). [FOOD-48, objects §3–§4, ADR-0060, MOD-22] — Today: built.
+  differs; no formats in meals (x06); a cooked version is a prep of the food's line (FD-96), never a brand (Q-294 (a)). [FOOD-48, objects §3–§4, ADR-0060, MOD-22] — Today: built.
 - **FD-04** A food carries ~40 nutrients per 100 g/ml (MOD §8) plus: food group (~16 from EFSA FoodEx2 L1),
   DIAAS band (high ≥ 100, medium 75–99, low < 75; group default), leucine, fatty acids (SFA, MUFA, PUFA n-6,
   ALA, EPA+DHA, trans), free vs intrinsic sugars, whole/refined grain, GI when published, water, caffeine mg
   and creatine g per 100, NOVA (shown, never scored); each value with source and confidence (MOD-12).
   [FOOD-06, FOOD-08, FOOD-15, FOOD-24, kinds.md; FAO 2013, Atkinson 2021] — Today: partial (DIAAS as a
   high/medium/low stand-in; no GI, fibre types, origin).
-- **FD-05** Two views of each macro: **kind** = the segments of its bar (protein by DIAAS band; carbs whole
-  / refined / intrinsic sugars / free sugars; fat MUFA / PUFA n-6 / omega-3 / SFA / trans; fibre by type);
-  **source** (food group, then the food) opens under the bar. The share no estimate covers is «senza stima».
-  [FOOD-07, FOOD-28, FOOD-11] — Today: built.
+- **FD-05** Two views of each macro: **kind** = the segments of its bar (protein by DIAAS band; carbs whole / refined /
+  intrinsic sugars / free sugars; fat MUFA / PUFA n-6 / omega-3 / SFA / trans; fibre by type); **source** (food group,
+  then the food) opens under the bar. No estimate: «senza stima». [FOOD-07, FOOD-28, FOOD-11] — Today: built.
 - **FD-06** An empty field is unknown, never 0 (OFF's empty values too); unknowns are left out and named,
   never summed as 0. [FOOD-25, FOOD-41, PRD-22] — Today: built (a meal's box: «—»; some lines: «≥», Q-280, Q-282).
-- **FD-07** Snapshot specifics (MOD-11, ADR-0007): a food line copies the resolved values, compounds and
-  `cents` (price per 100 g/ml on the day eaten). Sodium = salt ÷ 2.5 (EU label rule). [FOOD-26, ranges §4,
-  costs §4] — Today: built (#318 for `cents`).
+- **FD-07** Snapshot specifics (MOD-11, ADR-0007): a food line copies the resolved values, compounds and `cents` (price per
+  100 g/ml on the day eaten). Sodium = salt ÷ 2.5 (EU label rule). [FOOD-26, ranges §4, costs §4] — Today: built (#318).
 - **FD-08** A value of an ingredient or a brand is never refused for how it sits with the others; a combination that
   cannot be is saved and marked **«da controllare»** with its reason, on the values it involves: sugars > carbs;
   saturi > fat; protein + carbs + fat + fibre + sale > 100 g per 100 g; kcal more than 15 % and 15 kcal off
-  4·P + 4·C + 9·G + 2·F (when that is ≥ 20 kcal; his data, 24 Nov: basil, lemon juice, capers were 6–10 kcal off); a
+  4·P + 4·C + 9·G + 2·F (when that is ≥ 20 kcal; his data, 24 Nov: basil, lemon juice, capers were 6–10 kcal off);
   a vitamin or mineral above 10× its upper level (FD-40's UL) per 100 g. 0,5 g of
   label rounding is allowed on each sum. A macro's kinds are no doubt: read as its shares (`macroKinds`; W-179). NOVA and each value's own maximum stay hard limits (`checkFood`). | his §227
   (2), his pick §228 «Save, mark it», 21 Nov; Atwater factors (FAO 2003, fibre 2 kcal/g, Reg. 1169/2011 Annex XIV)
@@ -48,7 +46,7 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
 - **FD-96** **A line's preps, «come comprato → come mangiato»** (Q-303 (a), Q-332 (a); Z2; MOD-12, FD-09; round 2: Q-416 (a), Q-448 (a), Q-449 (a), Q-450 (a), Q-454 (a), Q-456 (a)). One per group, in his order: preparazione (FD-09's share) → cottura (boiled, in stewed, steamed, oven, pan, fried, grill) → conservazione (fridge, freezer) → reheated. «Lessato» is boiled and drained; «In umido» is cooked in its liquid, the liquid eaten (ragù, porridge, soup, risotto): minerals stay; no prep for the microwave — what decides is the water (with its liquid «In umido», with none «Al vapore»).
   **As bought.** What a food is when bought is a list of dry · frozen · già cooked (none = raw), his own over its name's guess; the chain starts from the cooked one first, then frozen, then dry. A prep can be off for one food (`stato.<key>.off`). No yield is typed per food (Q-454 (a)).
   WHEN a pick has a cottura on a food bought cooked, a conservazione with nothing cooked, or reheated with no conservazione THEN it is refused. A cottura is offered only where a source has a row for the group; it keeps each micro by the median of every source read for the group and the method (USDA R6, Bognár 2002, Lee 2018, Bureau 2015; one vote a source), its band their lowest and highest row or food, the sources named on the tile; WHEN a study measured the food itself (by the start of its name, fresh apart from frozen) THEN that food takes its factor; over both, the food's own `stato.<key>.<micro>`. Its water by CREA Tabella C. Keeping and warming are offered to every food with a group once it is cooked; WHEN no source has a row for its group THEN the prep changes no value («nessun dato») until he types his own factor. A conservazione moves a share of the starch to fibre («amido resistente», 2 kcal/g, EU 1169/2011), the group's or his own `stato.<key>.rs`; WHEN potatoes are kept, then warmed THEN «Scaldato» keeps 33 % of vitamin C and 87 % of folate (USDA R6 «boiled, stored, browned»). Numbers and sources: `core/food/states-factors.generated.ts`, generated by `LIFEOS/review/2026-12-11/stati-2/study/retention2.py`, never edited.
-  A line's snapshot is as eaten after its preps, each a number of the line; one with none keeps the share only. FD-95 folded here (migration 0014). Shown by PAT-113. Not built, by his word: a prep of his own (Q-460 (a)); a meal's cooked weight (Q-459 (a): with the ricette, W-159). [`archive/2026-12-04-stato`, `archive/2026-12-11-stati-2`] — Today: built (`core/food/states.ts` `STATI`, `statiFor`, `known`, `withOwn`, `measuredFor`, `BOUGHT`, `startOf`; tests `states.test.ts`, `states-combinations.test.ts`, `kinds.test.ts`).
+  A line's snapshot is as eaten after its preps, each a number of the line; one with none keeps the share only. FD-95 folded here (migration 0014). Shown by PAT-113. **A preset on a saved meal's own line** (Q-410 (a), W-146; `defaults.stati`, no column): WHEN the meal is put on a day, by a tap or the Piano, THEN each line starts as eaten after its preps, on the pack it names, else his usual one; that day's line is its own after (ADR-0007); the usual pick alone keeps nothing; one the chain no longer allows is written as weighed; a held meal's foods are set in that meal (MOD-23); the meal's values and voto read after them (`core/food/preset.ts`). Not built, by his word: a prep of his own (Q-460 (a)); a meal's cooked weight (Q-459 (a): with the ricette, W-159). [`archive/2026-12-04-stato`, `archive/2026-12-11-stati-2`] — Today: built (`core/food/states.ts` `PREPS`, `prepsFor`, `known`, `withOwn`, `measuredFor`, `BOUGHT`, `startOf`; tests `states.test.ts`, `states-combinations.test.ts`, `kinds.test.ts`).
 
 ## 2. Meals in time
 - **FD-10** Role from the time when not chosen: lunch from 11:00, spuntino from 15:00, dinner from 18:30,
@@ -121,8 +119,9 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
 ## 5. Micros
 - **FD-40** EFSA references by sex and age: pessimo < AR, ok AR–PRI (or < AI: an AI-only nutrient is never
   pessimo), ottimo PRI–UL, da evitare > UL only when the UL's scope is total intake (magnesium's is
-  supplements); sodium 2 g upper aim; vitamin D «dal cibo; il sole non è contato». [FOOD-02, FOOD-29, E5;
-  IOM 2000 doi:10.17226/9956; EFSA DRV 2017, UL v11 2025] — Today: built (AR only for A, C, folate, Ca, Fe).
+  supplements); sodium 2 g upper aim; vitamin D «dal cibo; il sole non è contato», so shown and never counted
+  among the day's «coperti» (Q-408 (a)). Sixteen micros (Q-486 (a)), E, K1, choline and zinc
+  (at 900 mg of phytate a day) among them. [FOOD-02, FOOD-29, E5; IOM 2000 doi:10.17226/9956; EFSA DRV 2017, UL v11 2025] — Today: built (`micros.ts`; AR only for A, C, folate, Ca, Fe, Zn).
 - **FD-41** Coverage (MOD-41, PRD-23): a micro is judged on a day only when the foods carrying a value for it make
   ≥ 80 % of the day's kcal, over a period when its judged days are ≥ 80 % of the logged (judged · logged · of shown);
   below, «non so»; the summary counts judged ones. [n11, FOOD-30, Q-620 (a)] — Today: the period's in `read/micros.ts`, drawn nowhere; Oggi judges any known value (not built).
@@ -133,6 +132,9 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   make a good score). [FOOD-01, FOOD-03, meal-score §8] — Today: built (`core/food/score.ts`).
 - **FD-51** Parts with fixed weights (adjustable: not now, x10). \* = the app's own numbers (FD-30), no source sets
   them: the voto says «dell'app*» (W-162; `registry.ts` `own`). [FOOD-01, meal-score §8 §9] — Today: built.
+  **«Prima di una sessione»** (MOD-43's moment; Q-181 (a), Q-484 (a)): a session, done or planned, starts 0–90 minutes after
+  the meal: carbs quality = 1 − its own score, satiety = 1 − its fibre half (protein not counted against), density weighs
+  half. [ISSN 2017; Burdon 2017: no clear benefit of low GI, so never lowers] — Today: built (`moment.ts`).
 
 | Part | Weight | 0 → 1 | Source |
 |---|---|---|---|
@@ -152,8 +154,7 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
 - **FD-54** The day score's food parts: «obiettivi del giorno» (40) = the mean of each macro's and limit's
   band score with the micros as one item (FD-41 applies); «distribuzione proteine» (15) = eaten meals with
   ≥ 0.3 g/kg protein (25 g without a weight), three or more full, none with fewer than two meals (Areta
-  2013). [ranges §5, meal-score §9 «DAY v2», FOOD-10] — Today: built (micros' coverage as FD-41 not).
-
+  2013); while the day goes its planned meals count too (FD-34, Q-482 (a)), a skipped one never. [ranges §5, meal-score §9 «DAY v2», FOOD-10] — Today: built (micros' coverage as FD-41 not).
 - **FD-55** **«Porzione»: a meal's ranges in its day** (MOD-64; his §369, §371; Q-69…Q-71, Q-73, Q-74 (a), 28 Nov).
   A ruolo's meals of a day are one part, on the screen too: a meal's macro chevrons are its ruolo's. Share u =
   the median of the ruolo's share of the day's kcal over his last 8 days with it (≥ 1 200 kcal eaten; from 3,
@@ -182,15 +183,16 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   in calo da 3 giorni»), and on a session. Supersedes «days ≥ 3 g of 28» (FOOD-02, FOOD-18, ranges §5).
   [FOOD-40, compounds §5; Hultman 1996 doi:10.1152/jappl.1996.81.1.232; Kreider 2017
   doi:10.1186/s12970-017-0173-z] — Today: built; water note on early weigh-ins not built.
-- **FD-64** An intake refers to a **saved meal** (one ingredient or a few, with its dose and the
-  dose's name: 1 capsula, 3 g), proposed, never forced, at ≤ 4 kcal/100 (EU «energy-free», Reg. (EC)
-  1924/2006 Annex) or carrying a compound of FD-65, always editable; one tap logs dose × 1 (capture «quick»,
-  MOD-01); counted in nutrients, compounds and fluids; inside a meal it stays a line; logged alone with
-  > 20 kcal/100 it asks once «ha calorie: lo segno come pasto?». It lacks a role, a score, the energy strip,
-  kcal on its row (the Library's too, his §240) and a composer; it has its compound's line on the day, «presa
-  · non presa» per day and an optional daily goal (ATT-13, ATT-14, ATT-63, ATT-64). The `intake` flag
-  (`intake_item`) goes: a flagged ingredient becomes a saved meal of it. [FOOD-03, FOOD-05, FOOD-44; his
-  «yc» q2, 20 Nov; Q-30 (1)(4), 24 Nov] — Today: built on the flag (`core/food/intake.ts`); the move in Deliver ④.
+- **FD-64** *(Z5; OBJ-02, OBJ-22, ATT-13, ATT-63)* **An intake is a food taken at its dose** (Q-132 (a), Q-145 (a);
+  his W-27 «spero non siano pasti registrati… ripensato da capo»): one food at an hour, no role, no score, no energy
+  strip, no kcal on its row, judged by what it carries (FD-62, FD-63, FD-65); water keeps its type (FD-73). A food is
+  taken by doses when it bears the mark «presa a dosi»: his yes or no, else proposed on when it carries a compound of
+  FD-65 — never by its kcal, nor by a «Di solito» alone. Its dose is its «Di solito» (PAT-107), else the last amount
+  used, with the dose's name when it has one. One tap logs dose × 1; counted in nutrients, compounds and fluids;
+  inside a meal it stays a line. It has its compound's line on the day, «presa · non presa» and an optional daily goal
+  (ATT-13, ATT-14, ATT-63, ATT-64); the Library lists it, «Assunzioni», in the food's box; no saved meal stands for it
+  (over «yc» q2, 20 Nov). [FOOD-03, FOOD-05, FOOD-44] — Today: built (`core/food/intake.ts`, its test); the mark is set
+  only on the old form (`/aggiungi/assunzione`): no tile on the food's box.
 - **FD-65** **Composti**, a group beside Vitamine e Minerali, per 100 with its source, shown only where
   present: caffeine (mg), creatine (g), taurine (mg); another (beta-alanine, L-carnitine,
   glucuronolactone) joins only when a food of his carries it (PRD-02). Each is judged like a limit
@@ -204,9 +206,8 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   1.0 / 1.5 l/h by intensity, + 0.05 l/h per °C apparent over 20 (within 0.5–2 l/h) + 0.05 l per °C of the
   day's highest apparent over 25. Shown as advice with its reason (MOD-52), never judged itself. [E10; EFSA
   2010; ACSM 2007] — Today: built (`engines/hydration`).
-- **FD-71** Intake = drinks + food water from the catalog; habitual caffeine counts as fluid (Maughan &
-  Griffin 2003; Killer 2014). Weighed before and after training: replace 1.25–1.5 × the mass lost. [E10] —
-  Today: built.
+- **FD-71** Intake = drinks + food water from the catalog; habitual caffeine counts as fluid (Maughan & Griffin 2003;
+  Killer 2014). Weighed before and after training: replace 1.25–1.5 × the mass lost. [E10] — Today: built.
 - **FD-72** Water score: vs expected now 50 (the need spread over waking hours), after training 30 (1.25–1.5
   × estimated sweat within 2 h), spread 20 (small doses, little in the 2 h before bed). [E7 «Water»;
   Shirreffs 1996; the doses, ≤ 0,5 l and ≤ 0,3 l before bed, are the app's, said «dell'app*» (W-162)] — Today: built.
@@ -231,6 +232,8 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   prezzo»; water with no price costs 0 and is not missing; rounded to 0,10 € on totals, 0,01 € on a line.
   Shown in the open meal and in «Il giorno», never on the closed row nor in Body. [costs §5 §6 §9.1 §9.3,
   UI-52] — Today: built.
+  In a meal's box it is one € tile: tapped, each ingredient's cost opens under it, or fills its row's tile where
+  «Ingredienti» is open (Q-237 (a), Q-469 (S)); a saved meal by today's prices, one on the day by its snapshot.
 - **FD-84** Value = cost per 1 000 kcal and per 100 g protein; Library sorts «Costo» (per 100 g) and
   «Valore»; Food · Progress «Costo» with «Speso in alimentari» on its own line. [costs §6, UI-09, KEEP-12;
   Carlson & Frazão 2012, USDA ERS EIB-96] — Today: not built.
@@ -240,21 +243,18 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   «È una marca di un tuo ingrediente?» → brand or format under it, else a new ingredient › brand › format. OFF
   fills every value it has (label, micros, caffeine, package size) and the brand, editable; «non trovato su
   OFF» ≠ «OFF non risponde». [FOOD-43, FOOD-48, HOME-03, objects §6] — Today: built.
-- **FD-91** A label without a barcode is typed field by field (confidence 0.9, MOD-12); no photo or receipt
-  reading (PRD-27, c10, x01). [HOME-06, FOOD-39] — Today: built.
+- **FD-91** A label without a barcode is typed field by field (confidence 0.9, MOD-12); no photo or receipt reading
+  (PRD-27, c10, x01). [HOME-06, FOOD-39] — Today: built.
 - **FD-92** Estimate: a meal's totals with every label field (kcal, protein, carbs, sugars, fat, saturated,
   fibre, salt) and servings, confidence 0.6, one 100 g line, optional «Quanto hai pagato?»; an unknown thing
   becomes an estimate at once (PAT-60, MOD-14). [FOOD-22, FOOD-32, FOOD-41, n01] — Today: partial (a name in the
   add is a meal «stima», kcal and macros typed in its box, Q-277 (a); the rest only in the old form).
-- **FD-93** «× porzioni» multiplies every line (PAT-31); editing a logged meal's lines is a local copy
-  marked as changed (MOD-11); composer search most eaten first with the last quantity (MOD-51); saved meals
-  point at ingredients with an optional preferred product; an entry keeps the product and format used. [FOOD-20,
-  FOOD-27, FOOD-31, FOOD-47, ADR-0055] — Today: built.
-
+- **FD-93** «× porzioni» multiplies every line (PAT-31); editing a logged meal's lines is a local copy marked as changed
+  (MOD-11); composer search most eaten first with the last quantity (MOD-51); saved meals point at ingredients with an
+  optional preferred product; an entry keeps the product and format used. [FOOD-20, FOOD-27, FOOD-31, FOOD-47,
+  ADR-0055] — Today: built.
 - **FD-94** v1's meal ratings, tags and food origin are kept as data (`rating:<factor>`, `tags`, `origin`), never deleted; back in phase 4 as generic fields, no screen of their own. Fibre tolerance by habit: not now. [FOOD-11, FOOD-14, FOOD-24; 6 Nov] — Today: data imported, no UI.
 
 ## 11. Not now (his answers, 6 Nov; product.md §4)
-Mean across brands, formats inside meals (x06) · macros judged by origin or absorption beyond
-DIAAS (x07) · receipt and label-photo reading (x01, c10) · a pantry that plans: stock, days left,
-to buy, best-before, places, minimums, batches, value at home (x03) · accounts, bank/PayPal
-import (x02) · hunger 1–5 (x09) · adjustable score weights «Come valutiamo» (x10).
+The list is product.md §4's (x01, x02, x03, x07, x09, c10); food's own: formats inside meals (x06; the mean
+across brands is FD-02's since ADR-0068) · adjustable score weights «Come valutiamo» (x10).

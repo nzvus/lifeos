@@ -2,21 +2,21 @@
 
 | ID | Object | Action | Where | Source |
 |---|---|---|---|---|
-| ACT-01 | OBJ-01 | log | on the rail at its hour (a gap, or «adesso»): a search row opens there | reframe §15, proposal §113 |
+| ACT-01 | OBJ-01 | log | the add tile at its hour on the rail, or the dock open; a pick is on the rail with its box open | PAT-60, PAT-109, Q-129 (a) |
 | ACT-02 | OBJ-01 | plan | the same, at a later hour: the time makes it planned | reframe §11, MOD-15 |
 | ACT-03 | OBJ-01 | change | its card, level 1: portions as the stepper in its actions row (PAT-101), grams on the number, + ingredient at the end of its lines, the time on itself | reframe §15, PAT-13 |
 | ACT-04 | OBJ-01 | skip | its card: one short action on a planned | MOD-13, reframe §11 |
 | ACT-05 | OBJ-01 | start from | its card: «Salva come pasto salvato» | MOD-14 |
 | ACT-06 | OBJ-01 | drill | its card: tap → level 1 → a macro → its ingredients | VIS-70, bars-study §22.1 |
 | ACT-07 | OBJ-01 | why | its score chip, opened all the way | PAT-51 |
-| ACT-08 | OBJ-02 | log | «Al volo» chip, one tap | proposal §113 («Al volo» stays) |
-| ACT-09 | OBJ-02 | log | on the rail at its hour, as a meal | reframe §15 |
+| ACT-08 | OBJ-02 | log | a dock chip, one tap, its dose × 1 | proposal §113, PAT-99, Q-131 (a) |
+| ACT-09 | OBJ-02 | log | the add tile at its hour, as every entry | PAT-60, Q-129 (a) |
 | ACT-10 | OBJ-03 | log | the water card: +250 · +500 on the bar | FD-72, PAT-99 |
 | ACT-11 | OBJ-05 | log | on the rail at its hour: a routine from the search row starts Gym | reframe §15, PAT-63 |
 | ACT-12 | OBJ-05 | plan | the rail at a later hour, or what a cycle writes | PL-40 |
-| ACT-13 | OBJ-05 | change | Gym: the lit set on its two step tiles (− n +), the next one by default; a past set by a tap on its bar of the cube — changed with its times kept, taken («Togli»), or done again in its place («Rifai») | PAT-63, PAT-106, TR-07; Q-101 (a), Q-116 (a), Q-120 (a), his «yc» 29 and 30 Nov |
-| ACT-14 | OBJ-05 | compare | Gym: on the cube — the last time behind each bar, the record's line; never repeated as tiles in the control (PRD-29) | TR-20, TR-23, PAT-106; Q-101 (a), his «yc» 29 Nov; gym proposal §17 |
-| ACT-15 | OBJ-06 | skip | Gym: «Salta», «Dopo», «Cambia» in the screen's row of verbs, on an exercise not begun | TR-05, TR-35; Q-101 (a) |
+| ACT-13 | OBJ-05 | change | Gym: the lit set on its two step tiles (− n +), the next one by default; a past set by a tap on its bar of the cube — changed with its times kept, or taken («Togli», with «Annulla») | PAT-63, PAT-106, TR-07; Q-101 (a), Q-116 (a), W-129 (5) |
+| ACT-14 | OBJ-05 | compare | Gym: on the bars — the last time a section at each foot, a star where his most reps are reached; never repeated as tiles in the control (PRD-29) | TR-20, TR-23, PAT-106; Q-101 (a), his «yc» 29 Nov; gym proposal §17 |
+| ACT-15 | OBJ-06 | skip | Gym: an exercise with no set at the end is skipped; its chip held gives «Cambia» (not begun) and «Togli» | TR-05, TR-35, PAT-63; Q-417 (a), W-129 (32) |
 | ACT-16 | OBJ-07 | log | Gym: the primary at the foot (or the next set's dashed bar of the cube) starts it, «Serie fatta» ends it | PAT-63, TR-07; Q-101 (a) |
 | ACT-17 | OBJ-07 | change | Gym: reps and load on their step tiles, − n + (as ACT-13) | PAT-63; Q-101 (a), Q-119 (a) |
 | ACT-18 | OBJ-08 | log | on the rail at its hour, from a route in the search row | BD-43, reframe §15 |
@@ -25,21 +25,21 @@
 | ACT-21 | OBJ-10 | compare | the weight card in time widened: trend, the goal's fan | BD-01, bars-study §22.8 |
 | ACT-22 | OBJ-12 | log | on the rail: bed and wake as the night's stretch | BD-50 |
 | ACT-23 | OBJ-14 | log | its card: one tap per mood, energy, stress; again clears | DT-51 |
-| ACT-24 | OBJ-22 | log | Library: at the end of the list, a new row in place | reframe §15 |
+| ACT-24 | OBJ-22 | log | Library: «+» at the head of the list, made in place | PAT-109, his W-26, Q-130 (a) |
 | ACT-25 | OBJ-22 | change | its card in Library: a value held is typed where it stands, tapped too where its tap says nothing | PAT-13, PAT-30 |
 | ACT-26 | OBJ-22 | merge | Library: «Possibili doppioni», one pair per card | PAT-43 |
 | ACT-27 | OBJ-22 | archive | its card in Library: «Altro» | MOD-20 |
 | ACT-28 | OBJ-22 | start from | its card in Library: «+» on its brands, a new brand from the most used (no «Parti da» on an ingredient) | MOD-20, his «No Duplica», his §217 |
 | ACT-29 | OBJ-22 | drill | its card: «Usato in» → time filtered to it | reframe §3 |
-| ACT-30 | OBJ-23 | log | inside its ingredient's card, at the end of «Marche» | target.md §2 (nested) |
-| ACT-31 | OBJ-24 | log | inside its brand's row, at the end of its formats | target.md §2 (nested) |
+| ACT-30 | OBJ-23 | log | inside its ingredient's box, «+» at the head of the brands' row | FD-01, PAT-103, Q-134 (a) |
+| ACT-31 | OBJ-24 | log | inside its ingredient's box, «+» at the head of the packs' row | FD-01, PAT-103, Q-134 (a) |
 | ACT-32 | OBJ-25 | change | its card in Library: lines as in a meal | PAT-62, reframe §15 |
-| ACT-33 | OBJ-25 | start from | its card: «Parti da…» («variante» gone, R-333; «+ figlio», W-159) | MOD-20, MOD-23 |
+| ACT-33 | OBJ-25 | start from | its card: «Parti da…» («variante» gone, R-333; a meal made as another's kin gone, W-159) | MOD-20, MOD-23 |
 | ACT-34 | OBJ-27 | change | its card in Library: its facts as fields | proposal §62 |
 | ACT-35 | OBJ-27 | merge | Library: «Possibili doppioni» | PAT-43 |
 | ACT-36 | OBJ-27 | drill | its card: e1RM trend, records | TR-24 |
 | ACT-37 | OBJ-28 | change | its card in Library: exercises in order, reorder by dragging | PAT-62 |
-| ACT-38 | OBJ-30 | plan | on any entry's card: «Ripeti…» | PL-44 |
+| ACT-38 | OBJ-30 | plan | — gone (his W-164, 11 Dec): on no card | PL-44 |
 | ACT-39 | OBJ-30 | skip | a planned it wrote: «Questa volta»: salta, sposta, cambia passo | PL-43 |
 | ACT-40 | OBJ-31 | change | its card in Piano: steps first, reorder by dragging | proposal §31 |
 | ACT-41 | OBJ-58 | log | Goals: at the end of the list, in place | reframe §15 |

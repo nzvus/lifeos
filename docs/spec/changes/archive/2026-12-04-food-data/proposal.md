@@ -16,7 +16,7 @@ never stored); no new object, relationship or action.
 
 ## Reading list (searched 4 Dec, all read)
 BACKLOG W-63, Q-300 with his answer, W-65, W-66, W-68, Q-302, the session table; `model.md` MOD-20;
-`changes/2026-12-03-one-collection/delta.md` PAT-110, PAT-111, PAT-42; `.claude/rules/design.md`
+`changes/archive/2026-12-03-one-collection/delta.md` PAT-110, PAT-111, PAT-42; `.claude/rules/design.md`
 (rules 0, 3, 6), `features.md`, `kit.md`; code `core/catalog/archive.ts`, `core/food/catalog.ts`
 (`readFoodChoices`, `readRecipeChoices`), `core/food/choices.ts`, `core/things/things.ts`,
 `oggi/add-things.ts`, `oggi/elenco/library-data.ts`, `features/library/Library.tsx`, `library.ts`,

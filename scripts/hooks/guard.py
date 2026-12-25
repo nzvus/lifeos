@@ -81,7 +81,8 @@ def root_for(data: dict) -> Path:
         for to in (re.findall(rf"{START}cd\s+({WORD})", body[:push.start()])
                    + re.findall(rf"\s-C\s+({WORD})", push.group())):
             at = at / Path(to.strip("'\"")).expanduser()
-    while not at.is_dir() and at != at.parent:
+    # os.path: a path too long is no folder; Path.is_dir raises on it before Python 3.14 (CI)
+    while not os.path.isdir(at) and at != at.parent:
         at = at.parent
     here, main = git_dirs(at), git_dirs(ROOT)
     return here[0] if here and main and here[1] == main[1] else ROOT
@@ -143,8 +144,16 @@ def pre_edit(data: dict) -> int:
 # What may stand before the program (`timeout 100`, `X=1`, `then`), and git's own options before
 # `push`: `timeout 60 git push` and `git -c … push` went unseen (RULES_LOG 22 Dec, 10 pushes).
 WORD = r"""(?:[^\s'";&|]|'[^']*'|"[^"]*")+"""
-START = rf"(?:^|[;&|(]|\n)\s*(?:(?:then|do|time|nohup|env|timeout(?:\s+-[ks]\s+\S+|\s+-\S+)*\s+[\d.]+[smh]?|\w+={WORD})\s+)*"
-PUSH = re.compile(rf"{START}git\s+(?:(?:-[Cc]\s+{WORD}|--?[\w-]+(?:={WORD})?)\s+)*push\b")
+# Each option is read one way only: `--x` was both `--` + `x` and `-` + `-x`, and `-c` both an option
+# alone and one with a value, so 25 options took minutes and a killed hook lets the push through
+# (W-243). An option with a value (`-c`, `-C`, `-k`, `-s`) takes the next word unless that is an
+# option; a run of them goes in pairs, as it did.
+LIMIT = r"""(?:\s+-[ks]\s+-[ks](?=\s)(?:\s+(?!-\S)\S+)??|\s+-[ks](?=\s)(?!\s+-[ks]\s)(?:\s+(?!-\S)\S+)?|\s+(?!-[ks]\s)-\S+)*"""
+START = rf"(?:^|[;&|(]|\n)\s*(?:(?:then|do|time|nohup|env|timeout{LIMIT}\s+[\d.]+[smh]?|\w+={WORD})\s+)*"
+FLAG = rf"-[\w-]+(?:={WORD})?"
+VALUE = rf"(?!{FLAG}\s){WORD}\s+"
+OPTIONS = rf"(?:-[Cc]\s+-[Cc]\s+(?:{VALUE})??|-[Cc]\s+(?!-[Cc]\s)(?:{VALUE})?|(?!-[Cc]\s){FLAG}\s+)*"
+PUSH = re.compile(rf"{START}git\s+{OPTIONS}push\b")
 
 
 # `sed -i` starting a command; its first argument is the script

@@ -499,7 +499,7 @@ describe("The previsto hatched everywhere a part is drawn (VIS-22; Q-242 (a), it
   });
 });
 
-describe("DayCard: the day's card without levels (VIS-70, VIS-75, PRD-23; W-47 task 4)", () => {
+describe("DayCard: the day's card without levels (VIS-116, VIS-70, VIS-75, PRD-23; W-47 task 4)", () => {
   const D: NutrientsData = {
     macros: [
       { key: "protein", v: 110 },
