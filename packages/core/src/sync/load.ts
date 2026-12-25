@@ -4,8 +4,8 @@
  * phone draws none, Q-592 (a); the list of changes in no export) and the mark — the last `seq`
  * of his list — read in **one snapshot**, so no change falls between the rows and the mark: the
  * device's next «what changed since» starts exactly where its rows end.
- * The device takes it with `account/load-file.ts` `replaceTables` (his rows and its outbox
- * replaced: a `reset` after a restore drops what was not sent, Q-590 (a)).
+ * The device takes it with `sync/outbox.ts` `takeLoad` (his rows and its outbox
+ * replaced: what a `reset` finds not sent is set aside, Q-590 (a)).
  * Node-free: a device reads the answer's schema.
  */
 import { eq, sql } from "drizzle-orm";

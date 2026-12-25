@@ -128,6 +128,11 @@ type Keeping = {
   alone: (run: () => Promise<void>) => Promise<void>;
   /** The page's clock. */
   now: () => number;
+  /**
+   * Told once every answer is on the disk: from here on a write to any table Oggi reads empties
+   * the file, and what is drawn ahead (`painted.ts`). One answer left out (`pack`): not told.
+   */
+  kept?: () => void;
 };
 
 /**
@@ -159,8 +164,10 @@ export class Keeper {
       });
     if (this.ended || !keys.size || owner() !== whose) return false;
     const answers = memory.pack(keys);
-    if (answers) file.write({ owner: whose, answers });
-    else this.soon();
+    if (answers) {
+      file.write({ owner: whose, answers });
+      if (answers.answers.length === keys.size) this.it.kept?.();
+    } else this.soon();
     return !!answers;
   }
 

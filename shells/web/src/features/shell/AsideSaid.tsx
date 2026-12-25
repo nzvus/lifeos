@@ -1,28 +1,29 @@
 "use client";
 /**
- * Says, once, that a change made on this device was refused and set aside (Q-683 (a), DT-66): the
- * kit's toast (PAT-74), when it happens or, with no page on screen then, at the next one. At both
- * levels of the switch; with it off no worker speaks, so nothing is said.
+ * Says, by the kit's toast (PAT-74), what became of a change made on this device: refused and set
+ * aside (Q-683 (a)), or waiting as the switch was turned off (ADR-0070). Its words and its hand
+ * (`aside-said.ts`) are loaded only there: a browser never turned on loads and says nothing.
  */
 import { useEffect } from "react";
-import { asideToSay, heard } from "@lifeos/app/device/start";
+import { useRouter } from "next/navigation";
+import { isLeaving, localLevel } from "@lifeos/app/device/start";
 import { useToast } from "@lifeos/kit";
-import { common } from "@/i18n/common";
 
 export function AsideSaid() {
   const { say, toast } = useToast();
+  const router = useRouter();
   useEffect(() => {
-    const look = () => {
-      const n = asideToSay();
-      if (n) say(common.net.aside(n));
-    };
-    look();
-    const stop = heard(look);
-    document.addEventListener("visibilitychange", look);
+    if (!localLevel() && !isLeaving()) return;
+    let end: (() => void) | null = () => {};
+    import("./aside-said").then(
+      (m) => end && (end = m.saying(say, () => router.refresh())),
+      // no network and not kept: the next page load asks again
+      () => {},
+    );
     return () => {
-      stop();
-      document.removeEventListener("visibilitychange", look);
+      end?.();
+      end = null;
     };
-  }, [say]);
+  }, [say, router]);
   return toast;
 }

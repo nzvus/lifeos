@@ -9,8 +9,8 @@
  *   its rows to the outbox — the device's rows of `changes` — in its own transaction.
  * - **The first load:** with no mark, all his rows and the mark from one snapshot
  *   (`/api/sync/load`, `core/sync/load.ts`), put in place of his rows and the outbox
- *   (`replaceTables`); a `reset` (a restore on the server) does the same: what was not sent is
- *   dropped, the restore wins (Q-590 (a)).
+ *   (`replaceTables`); a `reset` (a restore on the server) does the same: the restore wins,
+ *   what was not sent is set aside (Q-590 (a); `takeLoad`).
  * - **The send loop** (`sync`): the outbox, oldest first, with the mark, to `/api/sync`; the
  *   answer taken, the batch out of the outbox and the mark kept in one transaction. The server
  *   stores a batch only when nothing else changed since the mark; else it answers `behind`: the
@@ -29,7 +29,7 @@
  * - **A change refused by its id** (`conflict` 409, or by the join: a drink undone elsewhere): it
  *   is set aside alone, with the later ones that stand on it, kept in `device.aside`, and all the
  *   others are sent in the same sync (Q-683 (a), over Q-594 (a) on this point; `core/sync/rebase.ts`
- *   `takeUnder`). The state says how many are aside; the page says it once (`start.ts` `asideToSay`).
+ *   `takeUnder`). The state says how many are aside; the page says it once (`unsent.ts` `asideToSay`).
  */
 import type { Db } from "@lifeos/core/db/db";
 import { ownerFromVerifiedSession, type Owner } from "@lifeos/core/identity/owner";
@@ -73,7 +73,8 @@ export type Transport = {
 export type DeviceState = At & { aside?: number };
 type At =
   | { at: "closed" }
-  | { at: "loading" }
+  /** `outbox`: some to send as the server was restored; they are set aside with the load. */
+  | { at: "loading"; outbox?: number }
   | { at: "syncing"; outbox: number }
   | { at: "synced"; mark: number; outbox: number }
   | { at: "waiting"; why: "offline" | "server"; retryMs: number; outbox: number }
@@ -274,7 +275,8 @@ export class Device {
 
   /** The first load (or after a `reset`): his rows and the mark, in place of what is here. */
   private async load(): Promise<boolean> {
-    this.set({ at: "loading" });
+    const waits = await this.pending();
+    this.set(waits ? { at: "loading", outbox: waits } : { at: "loading" });
     let got: Answer;
     try {
       got = await this.net.load();
@@ -296,7 +298,8 @@ export class Device {
       await this.stop("not_owner", "another's rows");
       return false;
     }
-    await takeLoad(this.db, { owner, tables: tables as never });
+    await takeLoad(this.db, { owner, tables: tables as never }, this.id);
+    await this.countAside();
     this.opts.took?.();
     await this.keep({ owner: owner.id, mark });
     // a good answer: the next wait starts again from the first
