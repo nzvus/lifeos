@@ -640,18 +640,6 @@ export async function readIntakeDays(
   return [...by.values()];
 }
 
-/** How often each item was logged as an «assunzione» since `since` (the «Al volo» row, FOOD-44). */
-export async function readIntakeUses(
-  db: Db,
-  owner: Owner,
-  since: IsoDate,
-): Promise<Map<string, number>> {
-  const uses = new Map<string, number>();
-  for (const d of await readIntakeDays(db, owner, since))
-    uses.set(d.itemId, (uses.get(d.itemId) ?? 0) + d.n);
-  return uses;
-}
-
 /**
  * A choice's values per 100 on one of its packs: the pack's own label over the brand's (FD-01)
  * and the pack's own price when it has purchases (FD-82); with no pack, the choice's own.

@@ -32,9 +32,9 @@ export function mealEstimateBox(
   const lines = entry.details?.lines ?? [];
   const [line] = lines;
   if (lines.length !== 1 || !line?.edit?.mealEstimate) return undefined;
-  // what the box shows is for its porzioni, what the line holds for one
+  // what the box shows is for all its porzioni: core divides it (estimates-3)
   const type = (field: string, label: string, n: number) =>
-    onField!("stima:" + field, label, n / (line.edit?.servings || 1));
+    onField!("stima:" + field, label, n);
   const euros = line.cents === undefined ? NaN : line.cents / 100;
   return {
     ...(onChoice

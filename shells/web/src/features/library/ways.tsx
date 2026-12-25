@@ -25,8 +25,6 @@ export type WayRow = Pick<
   | "variantsLabel"
   | "variantWords"
   | "onAddVariant"
-  | "variantFind"
-  | "wordless"
   | "openParts"
   | "price"
 > & { onOpenChange?: (open: boolean) => void };
@@ -85,17 +83,10 @@ export function MealWays({
   first,
   verbs,
   joining,
-  find,
   children,
 }: {
   /** The ricetta coming in, drawn and not joined yet (R1): on, its foods shown; nothing is edited. */
   joining?: string;
-  /** «+» looks among his meals first (R2): given what a name typed makes. */
-  find?: (
-    make: (name: string) => Promise<string | null>,
-    /** The one moved in is on, as soon as the page brings it. */
-    came: (id: string) => void,
-  ) => WayRow["variantFind"];
   r: LibraryRow;
   verbs?: WayVerbs;
   /** The one he came for, on at first. */
@@ -188,9 +179,8 @@ export function MealWays({
         : {}),
       ...(verbs && !joining
         ? {
-            ...(find ? { variantFind: find(make, setMade) } : { onAddVariant: make }),
+            onAddVariant: make,
             variantWords: words,
-            wordless: true,
           }
         : {}),
       ...(joining ? { openParts: true } : {}),

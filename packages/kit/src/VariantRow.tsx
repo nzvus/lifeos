@@ -355,16 +355,7 @@ export function VariantRow({
   onAdd,
   words,
   kind = "brands",
-  find,
-  wordless = false,
 }: {
-  /**
-   * Its «+» looks among things that are there before it makes one (2026-12-24-recipe-rough, R2):
-   * tapped, `node` opens in place under the row, no name asked in it.
-   */
-  find?: { open: boolean; onToggle: () => void; node?: ReactNode };
-  /** The row empty, its wide «+» is its two icons alone. */
-  wordless?: boolean;
   items: readonly VariantTile[];
   on: string | undefined;
   onPick: (key: string) => void;
@@ -407,7 +398,7 @@ export function VariantRow({
         aria-label={words.row}
         onClickCapture={slide}
       >
-        {(onAdd || find) &&
+        {onAdd &&
           (naming ? (
             <input
               className="k-kinnew"
@@ -449,15 +440,15 @@ export function VariantRow({
               type="button"
               className={"k-chip k-hchip k-kinadd" + (items.length === 0 ? " wide" : "")}
               aria-label={words.add}
-              {...(find ? { "aria-expanded": find.open } : {})}
-              onClick={() => (find ? find.onToggle() : setNaming(true))}
+              onClick={() => setNaming(true)}
             >
               <Glyph of={{ ui: "add" }} decorative />
               <Glyph
                 of={kind === "meals" ? { kind: "meal", fam: "food" } : { ui: kind }}
                 decorative
               />
-              {items.length === 0 && !wordless && <span>{words.add}</span>}
+              {/* a dish's: its two icons alone say it */}
+              {items.length === 0 && kind !== "meals" && <span>{words.add}</span>}
             </button>
           ))}
         {items.map((v) => (
@@ -475,7 +466,6 @@ export function VariantRow({
           />
         ))}
       </div>
-      {find?.open && find.node}
       {error && (
         <p className="k-kinerr" role="alert">
           {error}

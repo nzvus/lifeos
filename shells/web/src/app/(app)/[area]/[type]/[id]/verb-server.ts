@@ -70,9 +70,9 @@ export const VERB_SERVER = {
     cibo: newFood,
     foodFromCode: newFoodFromCode,
     pasto: newMeal,
-    esercizio: newExercise,
-    assunzione: newIntake,
-    percorso: newRoute,
+    exercise: newExercise,
+    intake: newIntake,
+    route: newRoute,
   },
   brand: {
     add: addBrand,

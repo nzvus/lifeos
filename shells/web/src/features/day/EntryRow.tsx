@@ -54,8 +54,7 @@ import { CRITERION_SOURCES } from "@/features/food/lines-score";
 import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
 
-import { noteAct, railKey, type ToLibrary } from "./entry-acts";
-import { useLibraryAct } from "./library-act";
+import { libraryAct, noteAct, railKey } from "./entry-acts";
 import { useEntryClock, type ClockFor } from "./entry-clock";
 import { useRepeat, type Repeating } from "./repeat";
 import type { RepeatRow } from "./repeat-row";
@@ -187,7 +186,7 @@ export function EntryRow({
   onAddLine?: (key: string, name: string) => void;
   onRemoveLine?: (lineId: string, name: string) => void;
   /** «Nell'Elenco» (W-56, Q-263 (a)): a key of its actions row where its type has it. */
-  onToLibrary?: ToLibrary;
+  onToLibrary?: () => void;
   /** «Ripeti» (PL-44): its actions and the day's toast. */
   repeating?: Repeating;
   /**
@@ -394,7 +393,8 @@ export function EntryRow({
             }
           : {}),
       })),
-    ...(["estimate", "origin", "context"] as const).flatMap((k) =>
+    // never how sure it is («Stima 60 %»): the user's 24 Dec
+    ...(["origin", "context"] as const).flatMap((k) =>
       about?.[k]
         ? [{ slot: k, key: k, label: common.slots[k] ?? k, shown: about[k]! }]
         : [],
@@ -414,7 +414,6 @@ export function EntryRow({
   // Opened, the meal's actions row (PAT-101, ACT-03, ACT-49): the porzioni once, as a stepper,
   // and the trash at its end; deleting is also a swipe to the left (FOOD-47).
   const stepping = served !== null && !!onServings;
-  const shelving = useLibraryAct(entry.type, onToLibrary);
   const again = useRepeat(entry, repeating);
   const actions: PlanAction[] = [
     ...(stepping
@@ -436,7 +435,7 @@ export function EntryRow({
           },
         ]
       : []),
-    ...(proposed ? [] : [...shelving, ...again]),
+    ...(proposed ? [] : [...libraryAct(entry.type, onToLibrary), ...again]),
     ...(proposed
       ? []
       : [
@@ -526,12 +525,7 @@ export function EntryRow({
             {...mealPlan("meal", {
               details: entry.details ?? null,
               stepper: true,
-              // a meal typed by hand says by its dashed tiles what is not known: no «Stima 60 %»
-              // beside them (recipe-rough, S2; rule 03)
-              facts: facts.filter(
-                (f) =>
-                  f.slot in (about ?? {}) && !(mealEstimate && f.slot === "estimate"),
-              ),
+              facts: facts.filter((f) => f.slot in (about ?? {})),
               ...(about?.note
                 ? { bands: [{ slot: "note", key: "note", note: { text: about.note } }] }
                 : {}),

@@ -238,17 +238,8 @@ export const setRecipePartsVerb = defineVerb({
             Object.entries(p.defaults),
           ]),
         );
-      if (text(partsOf(id) ?? []) !== text(was as Part[])) return false;
+      if (text(partsOf(id)) !== text(was as Part[])) return false;
     }
-    // its foods say its numbers from now on: the ones typed go, «Annulla» brings them back
-    if (parts.length > 0)
-      await w.drop(
-        catalogValues,
-        and(
-          eq(catalogValues.itemId, id),
-          inArray(catalogValues.field, [ESTIMATE_MARK, ...MEAL_ESTIMATE_FIELDS]),
-        )!,
-      );
     await rewriteParts(w, id, parts as Part[]);
     return true;
   },
@@ -524,9 +515,8 @@ export async function ownLines(
   food: string;
   product: string | undefined;
 } | null> {
-  const { family, partsOf, mealEstimates } = await readRecipeFamily(db, owner);
-  // one with no ingredients known takes its first as any other (W-56)
-  const stored = partsOf(id) ?? (mealEstimates.has(id) ? [] : null);
+  const { family, partsOf } = await readRecipeFamily(db, owner);
+  const stored = partsOf(id);
   // a stima held is a held pasto's line, its × k typed there (`setParentK`)
   if (key === mealEstimateKey(key.split(":")[1] ?? "")) return null;
   const [food, product] = key.split(":") as [string, string | undefined];

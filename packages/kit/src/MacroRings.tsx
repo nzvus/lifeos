@@ -169,7 +169,7 @@ export function MacroRings({
   only = null,
   asks = false,
 }: {
-  /** The ones not known are asked for: dashed and empty, a tap types them. */
+  /** The ones not known are asked for: the same ring, dashed and empty; a tap types them. */
   asks?: boolean;
   data: NutrientsData;
   /** The parts: the macro's kinds, or the foods (a box's ingredients, the day's meals). */

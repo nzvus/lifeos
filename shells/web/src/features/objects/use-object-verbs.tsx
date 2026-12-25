@@ -132,15 +132,14 @@ export type VerbServer = {
     foodFromCode: (
       code: string,
     ) => Promise<{ made: string } | { refused: string; twin?: true }>;
-    /** `firstKey` null: a stima, its totals typed in its box (W-56). */
     pasto: (
       name: string,
-      firstKey: string | null,
+      firstKey: string,
     ) => Promise<{ made: string } | { refused: string }>;
-    esercizio: (name: string) => Promise<{ made: string } | { refused: string }>;
+    exercise: (name: string) => Promise<{ made: string } | { refused: string }>;
     /** Its name and its dose, as typed («Magnesio 3 g»). */
-    assunzione: (typed: string) => Promise<{ made: string } | { refused: string }>;
-    percorso: (name: string) => Promise<{ made: string } | { refused: string }>;
+    intake: (typed: string) => Promise<{ made: string } | { refused: string }>;
+    route: (name: string) => Promise<{ made: string } | { refused: string }>;
   };
   brand?: {
     add: (foodId: string, name: string, fromId: string | null) => Promise<string | null>;

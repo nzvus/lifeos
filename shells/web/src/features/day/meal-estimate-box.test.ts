@@ -58,11 +58,11 @@ describe("a stima typed in its box on the day (W-56)", () => {
     await b.price!.edit.save(9);
     expect(said).toEqual([["stima:cents", "Costo", 900]]);
   });
-  it("with 2 porzioni, what is typed is the two's: the line holds one", async () => {
+  it("with 2 porzioni, what is typed is the two's total: core divides it (estimates-3)", async () => {
     const { said, b } = box(entry(2, 1700));
     await b.save!("kcal", 1000);
     await b.price!.edit.save(10);
-    expect(said.map((x) => x[2])).toEqual([500, 500]);
+    expect(said.map((x) => x[2])).toEqual([1000, 1000]);
   });
   it("a pasto of cibi and a stima is not one", () => {
     expect(mealEstimateBox(entry(1, 0, 2))).toBeUndefined();

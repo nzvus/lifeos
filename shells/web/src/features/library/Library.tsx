@@ -33,8 +33,6 @@ import { LibraryMealBox, mealPrice } from "./MealIngredients";
 import { undoOf } from "@/features/add/things-view";
 import { MakeInPlace } from "./MakeInPlace";
 import { joined, likeness, useJoin, waysOf } from "./way-of";
-import { useRoughLook } from "@/features/box/rough-look";
-import { LineAddRead } from "@/features/add/LineAdd";
 import { heldAs, MealWays, type WayRow, type WayVerbs } from "./ways";
 import { mealPlan } from "@/features/box/meal";
 import { catalogType } from "@lifeos/core/kinds/catalog";
@@ -58,8 +56,8 @@ const W = common.list;
 const MAKES = {
   foods: "cibo",
   meals: "pasto",
-  exercises: "esercizio",
-  intakes: "assunzione",
+  exercises: "exercise",
+  intakes: "intake",
 } as const satisfies Record<Tab, string>;
 const NEW_WORD: Record<Tab, string> = {
   foods: food.make.cibo,
@@ -162,10 +160,7 @@ function List({
   stamp?: string;
 }) {
   const verbs = useObjectVerbs(server);
-  const look = useRoughLook();
-  const join = useJoin(server, verbs.say, look.r);
-  // the meal with no ingredients whose first one is being looked for (S1)
-  const [asking, setAsking] = useState<string | null>(null);
+  const join = useJoin(server, verbs.say);
   const [query, setQuery] = useState(find ?? "");
   // the row he came for, open at once (his §210); the one just made in place too (K2)
   const [openName, setOpenName] = useState(find);
@@ -328,7 +323,6 @@ function List({
     const set = verbs.editEstimate;
     const cents = r.values["cents"];
     const v = cents === undefined ? "+ €" : F.num(cents / 100, "€");
-    const lines = server.food?.lines;
     return {
       asks: true,
       ...(meal.usedIn?.length
@@ -336,34 +330,6 @@ function List({
             usedIn: (
               <UsedIn used={meal.usedIn} amount={(k) => "×\u00a0" + F.input(k, 2)} />
             ),
-          }
-        : {}),
-      // its ingredients, if he comes to know them: a tile of the box, never a step before it
-      ...(look.s === "s1" && lines && server.meal
-        ? {
-            bands: [
-              {
-                key: "parts",
-                add: {
-                  label: food.meal.ingredients.add,
-                  glyph: { kind: "ingredient", fam: "food" } as const,
-                  open: asking === meal.id,
-                  onToggle: () => setAsking((a) => (a === meal.id ? null : meal.id)),
-                  node: (
-                    <LineAddRead
-                      read={lines}
-                      onPick={(c) => {
-                        setAsking(null);
-                        void verbs
-                          .saved(server.meal!.food(meal.id, c.id, "usual"))
-                          .then((no) => no && verbs.say(no));
-                      }}
-                      onClose={() => setAsking(null)}
-                    />
-                  ),
-                },
-              },
-            ],
           }
         : {}),
       price: {
@@ -484,21 +450,10 @@ function List({
       <MealWays
         // the one he came for from another's line opens, though it was already in the list
         key={r.key + (opened(r).startOpen ? ":open:" + cameFor : "")}
-        r={coming ? coming.row : look.r === "r2" && !r.meal.estimate ? asDish(r) : r}
+        r={coming ? coming.row : r}
         {...(coming ? { joining: coming.on } : {})}
         {...(cameFor ? { first: cameFor } : {})}
         {...(wayVerbs && !r.meal.estimate ? { verbs: wayVerbs } : {})}
-        {...(look.r === "r2"
-          ? {
-              find: (make, came) =>
-                join.find(
-                  { id: r.meal!.id, title: r.name, ways: waysCount(r.meal!.id) },
-                  othersOf(r),
-                  make,
-                  came,
-                ),
-            }
-          : {})}
       >
         {(x, ways, log) => mealNode(x, ways, log, !!coming)}
       </MealWays>
@@ -594,11 +549,6 @@ function List({
       <Box key={r.key} density="row" rail={false} entry={row(tab, r, value(r))} />
     );
   };
-  // a dish made one way, its ricetta said too: the row its «+» is at the head of (R2)
-  const asDish = (r: LibraryRow): LibraryRow => ({
-    ...r,
-    meal: { ...r.meal!, ways: waysOf(r) },
-  });
   // the list as it will be: the meal drawn in another's box is no row of its own
   const rows = lists[tab].filter(
     (r) =>

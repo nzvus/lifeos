@@ -173,40 +173,28 @@ export function Nutrients({
   const place = (k: string): CSSProperties =>
     wide.includes(k) ? { order: wide.indexOf(k) - 10 } : {};
   // the kcal first, a cell like the macros' (his §178): picked, where they come from
-  const kcalCell = onPick && energy && (
+  const kcalAsked = asks && data.kcal === undefined;
+  const kcalCell = onPick && (energy || kcalAsked) && (
     <MeasureCell
-      className={"k-mcell kcal" + state(KCAL)}
+      className={"k-mcell kcal" + state(KCAL) + (kcalAsked ? " k-missing" : "")}
       field={KCAL}
       style={place(KCAL)}
       pressed={picked === KCAL}
-      aria={energy.aria}
+      aria={energy && !kcalAsked ? energy.aria : WORDS.energy + ": non noto"}
       onClick={() => onPick(KCAL)}
-      editor={editor(KCAL, data.kcal?.v, WORDS.energy)}
+      tap={kcalAsked}
+      editor={editor(KCAL, kcalAsked ? NaN : data.kcal?.v, WORDS.energy)}
       no={no}
       glyph={<Glyph of={{ nutrient: "kcal" }} size="s" />}
-      num={<NumUnit v={energy.short} className="b3" />}
-      verdict={mark(energy.level)}
+      num={<NumUnit v={kcalAsked ? "+ kcal" : energy!.short} className="b3" />}
+      verdict={kcalAsked ? null : mark(energy!.level)}
     >
-      <More word={energy.level ? HEAT_WORDS[energy.level] : null} />
+      <More word={energy?.level ? HEAT_WORDS[energy.level] : null} />
       <span className="k-track" aria-hidden="true">
         {kcalSegs.map((x, i) => (
           <span key={i} className="k-seg" style={{ width: x.w, background: x.bg }} />
         ))}
       </span>
-    </MeasureCell>
-  );
-  const kcalAsked = asks && edit && (
-    <MeasureCell
-      className="k-mcell kcal k-missing"
-      field={KCAL}
-      aria={WORDS.energy + ": non noto"}
-      tap
-      editor={editor(KCAL, NaN, WORDS.energy)}
-      glyph={<Glyph of={{ nutrient: "kcal" }} size="s" />}
-      num={<NumUnit v="+ kcal" className="b3" />}
-      verdict={null}
-    >
-      {null}
     </MeasureCell>
   );
   const anyMicro = !!data.micros?.groups.some((g) => g.items.some((x) => !x.unknown));
@@ -282,11 +270,7 @@ export function Nutrients({
             </>
           ) : null;
         })()}
-      {main && rings && (kcalCell || kcalAsked) && (
-        <div className="k-nkcal">
-          {asks && data.kcal === undefined ? kcalAsked : kcalCell}
-        </div>
-      )}
+      {main && rings && kcalCell && <div className="k-nkcal">{kcalCell}</div>}
       {main && rings && (
         <MacroRings
           data={data}
@@ -295,13 +279,12 @@ export function Nutrients({
           id={"box" + (by === "kinds" ? "k" : "f")}
           picked={picked ?? null}
           onPick={onPick}
-          editor={(k) =>
-            editor(
-              k,
-              data.macros.find((x) => x.key === k)?.v,
-              NAME[k as keyof typeof NAME] ?? k,
-            )
-          }
+          editor={(k) => {
+            const m = data.macros.find((x) => x.key === k);
+            // asked for, its field starts empty, never at a 0
+            const v = asks && m?.unknown ? NaN : m?.v;
+            return editor(k, v, NAME[k as keyof typeof NAME] ?? k);
+          }}
           limitEditor={(k) => {
             const l = limits.find((x) => x.key === k);
             return l ? editor(limitField(k), rawLimit(k), l.name) : null;

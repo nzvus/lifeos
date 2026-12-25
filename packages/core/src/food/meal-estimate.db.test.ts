@@ -276,16 +276,10 @@ describe("a stima (W-56, W-55, FD-92)", () => {
     expect(await act(db, a, "delete", "recipe", mealEstimate, {})).toMatchObject({
       ok: false,
     });
-    // no meal is put inside a stima
+    // nothing is put inside a stima: it has no ingredienti
     const other = await saved({ kcal: "100" }, "Dolce");
     expect(await addParent(db, a, other, meal)).toBe(false);
-  });
-
-  it("10b its first ingredient, found out later: the food's numbers take the place of the typed (recipe-rough, S1)", async () => {
-    const id = await saved({ kcal: "100" }, "Dolce");
-    expect(await setRecipeFood(db, a, id, rice, 50)).toBe(true);
-    expect(await row(id, "kcal")).toBeUndefined();
-    expect(await row(id, "estimate")).toBeUndefined();
+    expect(await setRecipeFood(db, a, other, rice, 50)).toBe(false);
   });
 
   it("11 a ricetta copied from a stima takes every value of it (MOD-21)", async () => {

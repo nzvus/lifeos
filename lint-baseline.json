@@ -17,11 +17,6 @@
       "count": 5
     }
   },
-  "shells/web/src/app/(app)/aggiungi/assunzione/page.tsx": {
-    "lifeos/no-raw-form": {
-      "count": 2
-    }
-  },
   "shells/web/src/app/(app)/aggiungi/pasto/page.tsx": {
     "lifeos/no-type-key-compare": {
       "count": 2
@@ -53,16 +48,6 @@
     }
   },
   "shells/web/src/features/day/EntrySheet.tsx": {
-    "lifeos/no-raw-form": {
-      "count": 1
-    }
-  },
-  "shells/web/src/features/food/IntakeForm.tsx": {
-    "lifeos/no-raw-form": {
-      "count": 1
-    }
-  },
-  "shells/web/src/features/library/RouteForm.tsx": {
     "lifeos/no-raw-form": {
       "count": 1
     }

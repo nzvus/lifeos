@@ -56,14 +56,8 @@ const WRITES: readonly Case[] = [
   "kinMore",
   "heldMealEstimate",
 ];
-/** A changed saved meal, asked and answered (Q-568 (a)): its voce's case, and what was tapped. */
-const ASKED: readonly (readonly [Case, "ask" | "new"])[] = [
-  ["changed", "ask"],
-  ["kin", "ask"],
-  ["changed", "new"],
-  ["kin", "new"],
-  ["kinMore", "new"],
-];
+/** A changed saved meal whose foods pick its ricetta («auto»): other foods, or the same ones. */
+const PICKED: readonly Case[] = ["changed", "kin", "kinMore"];
 
 const line = (
   itemId: string | null,
@@ -214,7 +208,7 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
   const CASES: readonly Case[] = [...WRITES, "same", "savedEstimate", ...STILL];
   it.each([
     ...CASES.map((c) => [c, "this", c] as const),
-    ...ASKED.map(([c, as]) => [c, as, c + " " + as] as const),
+    ...PICKED.map((c) => [c, "auto", c + " auto"] as const),
   ])("%s, %s: do then undo leaves every table as it was", async (c, as, said) => {
     const { o, ids, est } = await person();
     // the saved stima holds one value more than the voce: saved over, it goes (W-235)
@@ -238,7 +232,7 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
         roll < 0.08 ? r.pick(Object.values(theirs)) : roll < 0.12 ? strayId(r) : ids[c];
       const made = strayId(r);
       const before = await ownerTables(db, o);
-      const asked = as === "this" ? { id } : { id, as };
+      const asked = as === "this" ? { id } : { id, as: "auto" as const };
       const done = await run(db, o, asVerb, asked, { id: made });
       expect(done.ok, c).toBe(true);
       if (!done.ok) continue;
@@ -251,7 +245,8 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
       const changed = JSON.stringify(after) !== JSON.stringify(before);
       const value = done.value as { ok: boolean; did?: string };
       // refused, or the same: nothing written
-      if (!value.ok || value.did === "same" || value.did === "asks")
+      // (with «auto», the same as another ricetta of the dish: the voce alone is renamed to it)
+      if (!value.ok || (value.did === "same" && as === "this"))
         expect(changed, `${c} ${id}`).toBe(false);
       if (id !== ids[c] || STILL.includes(c)) expect(changed, `${c} ${id}`).toBe(false);
       if (changed && id === ids[c]) moved++;
@@ -261,8 +256,7 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
     }
     wrote[said] = moved;
     expectTaken(`toLibrary ${said}`, taken);
-    if (as === "ask") expect(moved, "asked: nothing written").toBe(0);
-    else if (WRITES.includes(c)) expect(moved, "runs that wrote").toBeGreaterThan(5);
+    if (WRITES.includes(c)) expect(moved, "runs that wrote").toBeGreaterThan(5);
     expect(await ownerTables(db, b)).toEqual(others);
   });
 
@@ -408,42 +402,28 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
     expect(await totalsOf(o, est)).toEqual({ kcal: 700, protein: 30 });
   });
 
-  it("asks once: a saved meal's voce with changed lines, nothing written; every other does its job at once (Q-568 (a))", async () => {
-    const { o, ids, meal } = await person();
-    const before = await ownerTables(db, o);
-    const asks = { ok: true, did: "asks", itemId: meal, name: "Riso e uova" };
-    expect(await toLibrary(db, o, ids.changed, undefined, "ask")).toMatchObject(asks);
+  it("the foods pick (W-159): other foods make a ricetta beside; the same in other amounts, that ricetta updated; every other voce as before", async () => {
+    const { o, ids, meal, parent } = await person();
+    const kept = await partsOf(o, meal);
+    const auto = (c: Case) => toLibrary(db, o, ids[c], undefined, "auto");
     for (const c of ["same", "savedEstimate"] as const)
-      expect(await toLibrary(db, o, ids[c], undefined, "ask")).toMatchObject({
-        did: "same",
-      });
-    expect(await ownerTables(db, o)).toEqual(before);
+      expect(await auto(c)).toMatchObject({ did: "same" });
     for (const c of ["byHand", "estimate", "intake"] as const)
-      expect(await toLibrary(db, o, ids[c], undefined, "ask")).toMatchObject({
-        did: "made",
-      });
-    // its dish in the archive: a new ricetta would never be offered, so it is as before
+      expect(await auto(c)).toMatchObject({ did: "made" });
+    expect(await auto("changed")).toMatchObject({ did: "made", dish: "Riso e uova" });
+    expect(await partsOf(o, meal)).toEqual(kept);
+    expect(await auto("kinMore")).toMatchObject({ did: "updated", itemId: parent });
+  });
+
+  it("its dish in the archive takes no new ricetta, which would never be offered: updated", async () => {
+    const { o, ids, meal } = await person();
     await db
       .update(s.catalogItems)
       .set({ archivedAt: NOW })
       .where(eq(s.catalogItems.id, meal));
-    expect(await toLibrary(db, o, ids.changed, undefined, "new")).toMatchObject({
-      refused: "gone",
-    });
-    expect(await toLibrary(db, o, ids.changed, undefined, "ask")).toMatchObject({
-      did: "updated",
-    });
-  });
-
-  it("auto (recipe-rough, R1): other foods make a ricetta beside, the dish keeps its own; the same ones change nothing", async () => {
-    const { o, ids, meal } = await person();
-    const kept = await partsOf(o, meal);
     expect(await toLibrary(db, o, ids.changed, undefined, "auto")).toMatchObject({
-      did: "made",
-    });
-    expect(await partsOf(o, meal)).toEqual(kept);
-    expect(await toLibrary(db, o, ids.same, undefined, "auto")).toMatchObject({
-      did: "same",
+      did: "updated",
+      itemId: meal,
     });
   });
 
@@ -451,7 +431,7 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
     const { o, ids, meal, brand } = await person();
     const before = await ownerTables(db, o);
     const made = "10000000-0000-4000-8000-000000000002";
-    expect(await toLibrary(db, o, ids.changed, made, "new")).toMatchObject({
+    expect(await toLibrary(db, o, ids.changed, made, "auto")).toMatchObject({
       ok: true,
       did: "made",
       itemId: made,
@@ -486,17 +466,25 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
     for (const t of ["entry_lines", "entry_line_values", "entry_values"])
       expect(after[t], t).toEqual(before[t]);
     // again: it is its own ricetta now
-    expect(await toLibrary(db, o, ids.changed, undefined, "ask")).toMatchObject({
+    expect(await toLibrary(db, o, ids.changed, undefined, "auto")).toMatchObject({
       did: "same",
       itemId: made,
     });
-    // changed once more, a second one is of the same dish, never of the ricetta; its name is free
+    // the same foods in another amount: it is updated; a food more, a second one of the same
+    // dish, never of the ricetta
     await db
       .update(s.entryLines)
       .set({ quantity: "7.5" })
       .where(and(eq(s.entryLines.entryId, ids.changed), eq(s.entryLines.name, "Olio")));
-    const next = await toLibrary(db, o, ids.changed, undefined, "new");
-    expect(next).toMatchObject({ did: "made", name: "Riso e uova, Olio 7,5 g" });
+    expect(await toLibrary(db, o, ids.changed, undefined, "auto")).toMatchObject({
+      did: "updated",
+      itemId: made,
+    });
+    await db
+      .delete(s.entryLines)
+      .where(and(eq(s.entryLines.entryId, ids.changed), eq(s.entryLines.name, "Uova")));
+    const next = await toLibrary(db, o, ids.changed, undefined, "auto");
+    expect(next).toMatchObject({ did: "made" });
     const [second] = await db
       .select()
       .from(s.catalogItems)
@@ -504,7 +492,7 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
     expect(second).toMatchObject({ parentId: meal, basedOnId: made });
   });
 
-  it("a food only taken out: the dish's name with a number, each time the next free one", async () => {
+  it("a food only taken out: the dish's name with a number, once for the same foods", async () => {
     const { o, meal, egg } = await person();
     const day = (quantity: string) =>
       createEntry(
@@ -524,15 +512,16 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
         NOW,
       );
     const named = async (id: string) =>
-      (await toLibrary(db, o, id, undefined, "new")) as { name: string };
+      (await toLibrary(db, o, id, undefined, "auto")) as { name: string };
     expect((await named(await day("120"))).name).toBe("Riso e uova 2");
-    expect((await named(await day("120"))).name).toBe("Riso e uova 3");
+    // the same foods again are that ricetta, never a third
+    expect((await named(await day("120"))).name).toBe("Riso e uova 2");
     expect((await named(await day("90"))).name).toBe("Riso e uova, Uova 90 g");
   });
 
   it("a meal held inside with a food lowered is let go in the one saved alone (Q-568 (a), MOD-23)", async () => {
     const one = await person();
-    expect(await toLibrary(db, one.o, one.ids.kin, undefined, "new")).toMatchObject({
+    expect(await toLibrary(db, one.o, one.ids.kin, undefined, "auto")).toMatchObject({
       did: "made",
       name: "Riso doppio, Riso 100 g",
     });
@@ -543,7 +532,7 @@ describe("«Nell'Elenco» through the door (W-56, Q-263 (a), PAT-24)", () => {
     ]);
     expect(await linesOf((await linkOf(one.ids.kin))!)).toEqual([["Riso", 100]]);
     const two = await person();
-    expect(await toLibrary(db, two.o, two.ids.kin, undefined, "this")).toMatchObject({
+    expect(await toLibrary(db, two.o, two.ids.kin)).toMatchObject({
       did: "updated",
       itemId: two.parent,
     });

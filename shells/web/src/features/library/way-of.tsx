@@ -1,17 +1,14 @@
 "use client";
 /**
- * Two saved meals that are one dish (MOD-21, W-159; change 2026-12-24-recipe-rough), from the open
- * one's box, in place (rule 05), with no question of what they are to each other: made alike they
- * become one ricetta, made otherwise two ricette of the dish (`joinMeal`).
- * R1: the join icon; one picked, the box is drawn as it will be (`joined`), the tick does it.
- * R2: «+» at the head of the dish's ricette, as a food's brands: his own meals, or a new name.
- * Either way the toast's «Annulla» puts all back (PAT-73).
+ * Two saved meals that are one dish (MOD-21, W-159), from the open one's box, in place (rule 05),
+ * with no question of what they are to each other: made alike they become one ricetta, made
+ * otherwise two ricette of the dish (`joinMeal`). The join icon; one picked, the box is drawn as
+ * it will be (`joined`) and the tick does it; the toast's «Annulla» puts all back (PAT-73).
  */
 import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { AddTile, PickInPlace, WORDS, type PlanAction } from "@lifeos/kit";
+import { PickInPlace, type PlanAction } from "@lifeos/kit";
 import { refusal, type VerbServer } from "@/features/objects/use-object-verbs";
-import type { RoughLook } from "@/features/box/rough-look";
 import { food } from "@/i18n/food";
 import type { LibraryRow, MealWay } from "./library";
 
@@ -85,7 +82,6 @@ export function joined(
 export function useJoin(
   server: VerbServer,
   say: (text: string, undo?: () => void) => void,
-  look: RoughLook["r"],
 ) {
   const router = useRouter();
   // the box whose join is open; the meal picked, drawn in it and not joined yet
@@ -104,7 +100,6 @@ export function useJoin(
     if (!r.ok) return say(refusal(r.refused));
     const { undo } = r;
     // drawn till the page brings it as it is: nothing jumps back in between
-    if (look === "r2") shut();
     say(
       r.did === "same"
         ? w.join.one(dish.title)
@@ -120,16 +115,12 @@ export function useJoin(
   };
   const offered = (others: readonly Dish[]) =>
     others.filter((d) => !d.archived).map((d) => ({ ...d, type: "recipe" }));
-  const toggle = (id: string) => {
-    setPicked(null);
-    setOpen((at) => (at === id ? null : id));
-  };
   return {
-    /** The meal drawn in the open box, not joined yet (R1). */
+    /** The meal drawn in the open box, not joined yet. */
     pickedIn: (id: string) => (open === id ? picked : null),
-    /** R1: the join icon; one picked, the tick and the cross alone. */
+    /** The join icon; one picked, the tick and the cross alone. */
     actions(dish: Open, others: readonly Dish[]): PlanAction[] {
-      if (!join || look !== "r1" || offered(others).length === 0) return [];
+      if (!join || offered(others).length === 0) return [];
       // joined, it is no meal of its own any more: the box is itself again
       const there = !!picked && others.some((o) => o.id === picked.id);
       const on = open === dish.id && (!picked || there);
@@ -170,42 +161,6 @@ export function useJoin(
             : {}),
         },
       ];
-    },
-    /** R2: «+» on the dish's ricette: one of his meals moves in, or a new one is made. */
-    find(
-      dish: Open,
-      others: readonly Dish[],
-      onMake: (name: string) => Promise<string | null>,
-      came: (id: string) => void,
-    ) {
-      if (!join || look !== "r2") return undefined;
-      return {
-        open: open === dish.id,
-        onToggle: () => toggle(dish.id),
-        node: (
-          <AddTile
-            results={offered(others)}
-            busy={busy}
-            onPick={(d) => {
-              came(d.id);
-              void doIt(dish, d);
-            }}
-            onMake={async (name) => {
-              const no = await onMake(name);
-              if (no === null) shut();
-              return no;
-            }}
-            onClose={shut}
-            words={{
-              add: w.add,
-              search: w.join.find,
-              name: w.name,
-              close: WORDS.close,
-              none: WORDS.noMatch,
-            }}
-          />
-        ),
-      };
     },
   };
 }
