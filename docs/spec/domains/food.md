@@ -247,8 +247,8 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   (PRD-27, c10, x01). [HOME-06, FOOD-39] — Today: built.
 - **FD-92** Estimate: a meal's totals with every label field (kcal, protein, carbs, sugars, fat, saturated,
   fibre, salt) and servings, confidence 0.6, one 100 g line, optional «Quanto hai pagato?»; an unknown thing
-  becomes an estimate at once (PAT-60, MOD-14). [FOOD-22, FOOD-32, FOOD-41, n01] — Today: partial (a name in the
-  add is a meal «stima», kcal and macros typed in its box, Q-277 (a); the rest only in the old form).
+  becomes an estimate at once (PAT-60, MOD-14). [FOOD-22, FOOD-32, FOOD-41, n01] — Today: partial (a name in the add; its
+  numbers and price typed in its box, dashed until then, W-56, PAT-103; no source or range yet).
 - **FD-93** «× porzioni» multiplies every line (PAT-31); editing a logged meal's lines is a local copy marked as changed
   (MOD-11); composer search most eaten first with the last quantity (MOD-51); saved meals point at ingredients with an
   optional preferred product; an entry keeps the product and format used. [FOOD-20, FOOD-27, FOOD-31, FOOD-47,

@@ -52,7 +52,7 @@ export function mealEstimateBox(
             const micro = entry.l0?.micros?.groups
               .flatMap((g) => g.items)
               .find((x) => x.key === field)?.name;
-            const word = ESTIMATE_WORDS[field] ?? micro ?? common.slots["estimate"]!;
+            const word = ESTIMATE_WORDS[field] ?? micro ?? field;
             return type(field, word, n);
           },
           price: {

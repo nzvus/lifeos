@@ -164,13 +164,15 @@ intake is a saved meal logged with its dose (FD-64; the `intake_item` flag goes)
   none of its ricette is offered; WHEN it is then deleted (from the archive only: a dish with ricette is in
   use) THEN they go with it, and a meal that held one keeps its foods (MOD-23). [needs n03] — Today: built (`core/food/ways.ts`, `way-verbs.ts`,
   `recipe-choices.ts`; `traits.ts` `madeOf`, `levelOf`; `ways.db.test.ts`), a new one made from the
-  box, or from a voce whose lines changed («Nell'Elenco», Q-568 (a); `to-library.ts`).
-  WHEN a saved meal is said to be a ricetta of another («È una ricetta di…», Q-569 (a)) THEN its own row
+  box, or from a voce whose foods changed («Nell'Elenco», which asks nothing; `to-library.ts`): the same
+  foods in other amounts update its ricetta, other foods make a new one beside it.
+  WHEN a saved meal is joined to another (R1, the user's 25 Dec; PAT-103) THEN two with the same foods and
+  amounts become one, else its own row
   goes one level down, with its lines and its name: its voci, the meals holding it and a blocco keep
   naming it, no total moves, and its uses count for the dish; the ricette it had go beside it, an
   archived one still archived. IF two of them would have one name, THEN it is refused, nothing
   written. One «Annulla» puts all back. Never by a rule or a job: the user picks. — Today: built
-  (`way-verbs.ts` `makeWayOf`, `way-of.db.test.ts`), its look not yet approved.
+  (`way-verbs.ts` `joinMeal`, `way-of.db.test.ts`).
 - **MOD-22** Prices are observations (format, shop, day, cents); price per kg is derived.
   Formats inside meals and the mean across brands wait for a real case. [x06, c08]
 

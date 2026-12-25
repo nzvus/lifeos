@@ -27,7 +27,6 @@ import type { NutrientsData } from "./nutrient-rows";
 import { ThingBox, type ThingBoxPlace } from "./ThingBox";
 import { Box, type BoxDoor, type BoxEntry } from "./Box";
 import { List } from "./List";
-import { Glyph } from "./Glyph";
 import { PartLightContext, PRICE_LIT, type LitFactors } from "./part-light";
 import { SmallFacts, type FactEdit } from "./SmallFact";
 import {

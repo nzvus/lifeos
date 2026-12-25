@@ -32,7 +32,7 @@ import { ExercisePlanBox } from "./exercise-box";
 import { LibraryMealBox, mealPrice } from "./MealIngredients";
 import { undoOf } from "@/features/add/things-view";
 import { MakeInPlace } from "./MakeInPlace";
-import { joined, likeness, useJoin, waysOf } from "./way-of";
+import { joined, likeness, useJoin } from "./way-of";
 import { heldAs, MealWays, type WayRow, type WayVerbs } from "./ways";
 import { mealPlan } from "@/features/box/meal";
 import { catalogType } from "@lifeos/core/kinds/catalog";

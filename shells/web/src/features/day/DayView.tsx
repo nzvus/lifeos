@@ -371,8 +371,7 @@ export function DayView({
     return null;
   };
   // what an open entry changes in place, the same on the timed and the untimed rows
-  // «Nell'Elenco» (W-56, Q-263 (a)): the toast says what it did, «Annulla» when it wrote
-  // a changed saved meal asks nothing, its foods pick the ricetta (W-159)
+  // «Nell'Elenco» (W-56, W-159): asks nothing, the toast says what it did, «Annulla» when it wrote
   const shelve = async (r: Row) => {
     const done = await actions.toLibrary!(r.id).catch(() => null);
     if (!done) return failed();

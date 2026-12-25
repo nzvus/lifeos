@@ -40,6 +40,7 @@ import {
   readRecipeFamily,
   recipeName,
   replaceRecipeVerb,
+  savedNumbers,
   setRecipePartsVerb,
 } from "./recipes";
 import {
@@ -298,20 +299,11 @@ async function readEntryRows(w: Writer, id: string) {
 
 /** A saved meal's estimate values, null when it is a meal of foods. */
 async function savedTotals(w: Writer, id: string) {
-  const rows = await w.db
-    .select({ field: catalogValues.field, num: catalogValues.num })
-    .from(catalogValues)
-    .where(
-      and(
-        ownedBy(catalogValues, w.owner),
-        eq(catalogValues.itemId, id),
-        inArray(catalogValues.field, [ESTIMATE_MARK, ...MEAL_ESTIMATE_FIELDS]),
-      ),
-    );
-  if (!rows.some((r) => r.field === ESTIMATE_MARK)) return null;
+  const kept = await savedNumbers(w, id, MEAL_ESTIMATE_FIELDS);
+  if (!kept.has(ESTIMATE_MARK)) return null;
   return Object.fromEntries(
-    rows.flatMap((r) =>
-      isMealEstimateField(r.field) ? [[r.field, round(Number(r.num))]] : [],
+    [...kept].flatMap(([field, num]) =>
+      isMealEstimateField(field) ? [[field, round(Number(num))]] : [],
     ),
   );
 }

@@ -1,6 +1,7 @@
 # Change 2026-12-24-recipe-rough — the same dish in more ways, and a meal with no known ingredients, drawn again
 
-**Status:** opened 24 Dec by a lead. Pictures only: branch `recipe-rough`, never merged; the choice waits for the user.
+**Status:** R1 and S2 chosen by the user on 25 Dec («Your call, come vuoi», as pictured) and built on main; the options
+left out are on the local branch `recipe-rough-refused`.
 **Zoom:** Z4 (the meal's box in the Elenco and on the day: PAT-30, VIS-110, FD-92, W-159, W-56).
 **ORCA cells:** none changed.
 **Premises checked:** § «Counted».
@@ -42,11 +43,36 @@ way; W-56, a rough meal can be kept and has a price; «i testi non mi piacciono�
   Elenco's «+».
 - An ingredient put in a rough meal drops the typed numbers and price: the foods' own take their place («Annulla» is there).
 
+## The user's remark on S2's picture, 25 Dec (verbatim)
+«Ma perché sono quadrate le cose dei macro? […] Perché il contorno deve essere fucsia? E perché sborda così tanto da
+tutto il resto? […] se fosse una cosa graduale, tipo di luminosità, ok, ma un contorno vero e proprio sborda, o sbaglio?»
+then «Sì, più che altro il fatto che sia diverso è indice del fatto che non riutilizzi gli stessi elementi, o sbaglio?»
+- **Shape:** a state changes the line and the fill of one drawing, never its shape, size or place (PAT-103).
+- **Fuchsia:** it was the photo's mark of the finger, not the app: marks are a hand outside the tile now.
+- **The open entry's edge** (not merged, the user looks first): past the box today a line of 1 to 2 px, then a glow
+  to 6 px at the sides and 13 px below; the try keeps both inside and lets them fade.
+
+## The twins: does the kit's empty state keep the drawing? (read in `packages/kit`, 25 Dec)
+| Piece | Same shape, size, place | |
+|---|---|---|
+| kcal bar, macros' rings, price tile (`.k-missing`) | yes | mended here, compared by `e2e/kit.spec.ts` |
+| `MicroSky`, one micro not known | yes | its column stays, no fill |
+| `MicroSky`, none known | no | the whole chart is not drawn |
+| `MicroSky` waiting | no | one empty column for all of them |
+| `Score` bars, a criterion not known (`.k-voto-unknown`) | yes | dashed column of the same width |
+| `Unknown` («non so») | no | words where the drawing would be |
+| `MacroRings` read only, not known | yes | «—» in the ring |
+| `Nutrients` read only, kcal not known | no | the kcal cell is not drawn |
+| `TimeInput` empty | yes | muted «--:--» |
+| `PrepTiles` with no source (`.nodata`) | yes | dashed edge |
+| `BarcodeBand` nothing found | yes | colour only; its line of words is under it |
+| `DayPart` empty | yes | fainter |
+| `VariantRow` with one or none | no | the «+» is wide, then small |
+| `Box` planned | yes | fainter outline (VIS-22) |
+
 ## Not settled here
-- «Stima 60 %» was a tile of the day's box, main's own on every entry less than sure: how sure the entry is, and the
-  word he refused. Out of S2's drawing here, for a rough meal only (`EntryRow.tsx`); the real build must take it out of
-  the day's box or say it another way.
+- «Stima 60 %» is out of the day's box, for every entry; its score still counts it (Claude's guess, in BACKLOG).
 - The price tile of the day's card is cut at 360 («7 senza pre…») and stands alone in a row: main's too.
 - Values typed on the day say «salvato» with no «Annulla»; the same in main.
 
-Switch: `localStorage.rough` = «r1 s1», «r2 s2». Made-up data: `e2e/made-up-rough.ts`.
+Made-up data: `e2e/made-up-rough.ts`.

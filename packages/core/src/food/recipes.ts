@@ -272,6 +272,21 @@ const totalRows = (
   );
 const markRow = (id: string) => ({ itemId: id, field: ESTIMATE_MARK, bool: true });
 
+/** What a saved meal keeps of a stima, by field: its mark, and the `fields` it has. */
+export async function savedNumbers(w: Writer, id: string, fields: readonly string[]) {
+  const rows = await w.db
+    .select({ field: catalogValues.field, num: catalogValues.num })
+    .from(catalogValues)
+    .where(
+      and(
+        ownedBy(catalogValues, w.owner),
+        eq(catalogValues.itemId, id),
+        inArray(catalogValues.field, [ESTIMATE_MARK, ...fields]),
+      ),
+    );
+  return new Map(rows.map((v) => [v.field, v.num]));
+}
+
 /** A saved stima written over: only the `fields` that changed, the others keep their source (W-201). */
 async function rewriteEstimate(
   w: Writer,
@@ -279,20 +294,7 @@ async function rewriteEstimate(
   totals: MealEstimateTotals,
   fields: readonly string[],
 ): Promise<void> {
-  const was = new Map(
-    (
-      await w.db
-        .select({ field: catalogValues.field, num: catalogValues.num })
-        .from(catalogValues)
-        .where(
-          and(
-            ownedBy(catalogValues, w.owner),
-            eq(catalogValues.itemId, id),
-            inArray(catalogValues.field, [ESTIMATE_MARK, ...fields]),
-          ),
-        )
-    ).map((v) => [v.field, v.num]),
-  );
+  const was = await savedNumbers(w, id, fields);
   const moved = fields.filter((f) =>
     totals[f] === undefined
       ? was.has(f)
