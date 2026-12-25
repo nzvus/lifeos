@@ -5,7 +5,7 @@
  * today. On: the device's worker starts once per page load, hears «show» when the page is shown
  * again, and its last word is `deviceState()`. Slice 8: the page asks it (`ask`, `asks.ts`) and
  * hears each word (`heard`): Oggi's water box is drawn from it (`features/day/water-here.ts`).
- * Its `failed` (the store did not open) or `off` (a newer tab's worker took the store, `hold.ts`)
+ * Its `failed` (the store did not open, or its script did not load) or `off` (a newer tab's worker took the store, `hold.ts`)
  * ends it: every ask then answers `off` at once, those waiting too, and the page takes the server's
  * way until it is loaded again.
  * A second level (W-237 A2), `?locale=oggi`: all of the first, and Oggi drawn whole from the
@@ -65,11 +65,14 @@ const OUT = "lifeos.locale.out";
 const REFUSED = "lifeos.locale.refused";
 function hearSync(m: FromWorker) {
   if (!("state" in m)) return;
+  // at «on» the server draws the page, so with no session there is none: only another's rows count
+  const whole = localLevel() === "oggi";
   const { state } = m;
   const before = last.at(-1);
   if (state.at === "stopped") {
-    const out = state.why === "signed_out" || state.why === "not_owner";
-    localStorage.setItem(out ? OUT : REFUSED, "1");
+    if (state.why === "not_owner" || (whole && state.why === "signed_out"))
+      localStorage.setItem(OUT, "1");
+    else if (whole) localStorage.setItem(REFUSED, "1");
   }
   // «synced» is also the store's first word, before it asked the server: only after a send
   else if (state.at === "synced" && before && "state" in before)
@@ -79,9 +82,22 @@ function hearSync(m: FromWorker) {
     }
 }
 
+/** Whether his diary is shut on this device (`OUT`): nothing is drawn from it nor written in it. */
+export const isShut = () => !!localStorage.getItem(OUT);
+
+/**
+ * «Esci», or a sign-in (who comes in may be another): shut at once, with no network too, until the
+ * server takes a sync of the one signed in. What was not sent stays in the store.
+ */
+export function shut(): void {
+  if (!localStorage.getItem(KEY)) return;
+  localStorage.setItem(OUT, "1");
+  if (worker) end();
+}
+
 /** Whether the device, its rows loaded or not, leaves the day to the server (level «oggi»). */
 export const standsAside = () =>
-  !!localStorage.getItem(OUT) || (!!localStorage.getItem(REFUSED) && navigator.onLine);
+  isShut() || (!!localStorage.getItem(REFUSED) && navigator.onLine);
 
 /** The worker's address, built apart from the pages (`scripts/device-worker.mjs`, Q-595 (a)). */
 const WORKER = process.env.LIFEOS_DEVICE_WORKER;
@@ -118,9 +134,9 @@ export function ask(req: Ask): Promise<Answered> {
   });
 }
 
-/** One of Oggi's writes asked of the worker (`acts.ts`); `off` when none runs. */
+/** One of Oggi's writes asked of the worker (`acts.ts`); `off` when none runs, or it is shut. */
 export function askAct(act: ActAsk): Promise<Acted> {
-  if (!worker) return Promise.resolve({ off: true });
+  if (!worker || isShut()) return Promise.resolve({ off: true });
   const n = ++asked;
   return new Promise((done) => {
     acting.set(n, done);
@@ -165,7 +181,7 @@ type Early = { lifeosEarly?: [Worker, MessageEvent<FromWorker>[]] | undefined };
  * opens meanwhile, and `startDevice` takes the worker over with the words it said.
  */
 export const EARLY = WORKER
-  ? `try{if(localStorage.getItem("${KEY}")==="oggi"&&!/[?&]locale=/.test(location.search)){var w=new Worker(${JSON.stringify(WORKER)},{type:"module"}),q=[];w.onmessage=function(e){q.push(e)};window.lifeosEarly=[w,q]}}catch(e){}`
+  ? `try{if(localStorage.getItem("${KEY}")==="oggi"&&!/[?&]locale=/.test(location.search)){var w=new Worker(${JSON.stringify(WORKER)},{type:"module"}),q=[];w.onmessage=function(e){q.push(e)};w.onerror=function(){q.length||q.push({data:{failed:"not loaded"}})};window.lifeosEarly=[w,q]}}catch(e){}`
   : "";
 
 export function startDevice(): void {
@@ -192,7 +208,7 @@ export function startDevice(): void {
       days.delete(m.dayAnswer);
       return;
     }
-    if (localLevel() === "oggi") hearSync(m);
+    hearSync(m);
     if ("state" in m && m.state.at === "synced") {
       loaded = true;
       syncedAt = performance.now();
@@ -201,6 +217,11 @@ export function startDevice(): void {
     last = [...last.slice(-19), m];
     if ("failed" in m || "off" in m) end();
     ears.forEach((ear) => ear(m));
+  };
+  // its script did not load, so no word ever comes; once it spoke, an error of it ends nothing
+  worker.onerror = () => {
+    if (!last.length)
+      worker?.onmessage?.({ data: { failed: "not loaded" } } as MessageEvent<FromWorker>);
   };
   // a word may end it: the rest are then nobody's
   for (const e of said) worker?.onmessage?.(e);

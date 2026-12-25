@@ -334,7 +334,6 @@ const GROUP = {
   readFoodEstimates: ["O", "catalog · estimated kinds and micros of some foods · own"],
   readEstimateSources: ["O", "catalog · the source of each estimate · own"],
   readIntakeDays: ["F", "intake · count by thing by day · since a day"],
-  readIntakeUses: ["C", "readIntakeDays summed by thing"],
   readCreatineDoses: ["F", "intake lines named creatine · grams · the window to a day"],
   readCreatine: [
     "C",

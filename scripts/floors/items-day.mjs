@@ -49,11 +49,12 @@ const repeated = async (c, i) => {
 const tomorrow = (c) => new Date(Date.parse(c.today) + 864e5).toISOString().slice(0, 10);
 /** A food with a dose of its own, made through the app: his copy has none marked. */
 const dosed = async (c, i) => {
-  await run(c, "aggiungi/assunzione/actions.ts#newIntake", "/aggiungi/assunzione/nuova", [
-    "/aggiungi/assunzione",
-    NEW,
-    formData({ name: "Dose " + i, dose: 5, doseName: "", unit: "g", kcal: 2 }),
-  ]);
+  await run(
+    c,
+    "[area]/[type]/[id]/food-actions.ts#newIntake",
+    "/cibo/elenco?vista=assunzioni",
+    [`Dose ${i} 5 g`],
+  );
   return (await c.one("select id from catalog_items where name = $1", 0, ["Dose " + i]))
     .id;
 };
@@ -353,7 +354,6 @@ const weights = async (i) => ({
   time: 20,
 });
 
-const DOSES = "aggiungi/assunzione/actions.ts#";
 const SPEND = "aggiungi/spesa/actions.ts#";
 const spent = (c, i) =>
   formData({
@@ -369,24 +369,6 @@ const spent = (c, i) =>
 const MOVED =
   "select e.id, e.day::text as day from entries e where e.kind = 'movement' and e.deleted_at is null order by e.day desc, e.id";
 const add = [
-  act(
-    DOSES + "logIntakeAndBack",
-    "an assunzione logged from its page, then the day (/aggiungi/assunzione)",
-    (c, i, id) => from("/aggiungi/assunzione", [c.today, true, id]),
-    { setup: dosed },
-  ),
-  act(
-    DOSES + "waterAndBack",
-    "250 ml from the assunzioni's page, then the day (/aggiungi/assunzione)",
-    (c) => from("/aggiungi/assunzione", [c.today, true]),
-  ),
-  act(DOSES + "newIntake", "a new assunzione (/aggiungi/assunzione/nuova)", (c, i) =>
-    from("/aggiungi/assunzione/nuova", [
-      "/aggiungi/assunzione",
-      NEW,
-      formData({ name: "Misura " + i, dose: 5, doseName: "", unit: "g", kcal: 2 }),
-    ]),
-  ),
   act(
     "aggiungi/pasto/actions.ts#saveMeal",
     "a pasto of three foods today (/aggiungi/pasto)",
@@ -465,23 +447,6 @@ const add = [
         formData({ status: "done", start: "08:00", "v.weightKg": 70 + i / 10, note: "" }),
       ]);
     },
-  ),
-  act(
-    "[area]/percorso/nuovo/actions.ts#saveRoute",
-    "a new percorso (/corpo/percorso/nuovo)",
-    (c, i) =>
-      from("/corpo/percorso/nuovo", [
-        "/corpo/elenco?vista=percorsi",
-        NEW,
-        formData({
-          name: "Misura " + i,
-          mode: "walk",
-          distanceKm: "1,4",
-          durationMin: 18,
-          walkingM: "",
-          mapsUrl: "",
-        }),
-      ]),
   ),
 ];
 

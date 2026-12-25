@@ -130,7 +130,10 @@ export function ExercisePlanBox({
   onRename,
   onEdit,
   onOpen,
+  startOpen,
 }: {
+  /** Open from the start: just made, or named by the address (his §210; W-42). */
+  startOpen?: boolean;
   /** A session's cube cut to it, read when it opens or a session is picked (never per list). */
   onOpen?: (sessionId?: string) => Promise<ExerciseView | null>;
   /** One of its values saved in place (PAT-13): by key; a refusal, or null. */
@@ -168,6 +171,7 @@ export function ExercisePlanBox({
       // its score under the time chart: the list alone (VIS-115, round 17)
       scoreList
       {...(onRename ? { onRename } : {})}
+      {...(startOpen ? { startOpen } : {})}
       entry={shown}
       actions={actions}
       onOpened={setOpen}

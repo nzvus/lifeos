@@ -4,6 +4,7 @@
  * allows it). The cookie comes back with the response; then the app opens.
  * A failed sign-in says nothing about which part was wrong.
  */
+import { shut } from "@lifeos/app/device/start";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { authClient } from "./auth-client";
@@ -32,6 +33,8 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
       );
       return;
     }
+    // the device may hold another's diary: shut till the server says whose it is (W-237)
+    shut();
     router.push("/oggi");
     router.refresh();
   }

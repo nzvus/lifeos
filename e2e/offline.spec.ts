@@ -196,6 +196,60 @@ test("no network and a device that cannot draw: it says so, and does not load ag
   await context.setOffline(false);
 });
 
+/** The page kept on the device, once its worker's sync has gone through. */
+const drawnHere = (at: Page) =>
+  expect
+    .poll(
+      async () => {
+        await at.goto(URL0 + TODAY);
+        await at.waitForTimeout(1500);
+        return (await kept(at)) && new URL(at.url()).search === "";
+      },
+      { timeout: 60_000 },
+    )
+    .toBe(true);
+
+test("a newer tab takes the device: the older one goes to the server's day, by itself", async () => {
+  await drawnHere(page);
+  const newer = await context.newPage();
+  await newer.goto(URL0 + TODAY);
+  await expect(newer.locator(".k-week")).toBeVisible();
+  await page.waitForURL((u) => u.search === "?via=server", { timeout: 20_000 });
+  await expect(page.locator(".k-wxt")).toBeVisible();
+  expect(await kept(newer)).toBe(true);
+  await newer.close();
+});
+
+test("the device's worker does not load: the server's day, not a page that waits", async () => {
+  const other = await context.newPage();
+  await other.addInitScript(() => {
+    const Real = window.Worker;
+    window.Worker = class extends Real {
+      constructor(url: string | URL, o?: WorkerOptions) {
+        super(String(url) + ".missing", o);
+      }
+    };
+  });
+  await other.goto(URL0 + TODAY).catch(() => {});
+  await other.waitForURL((u) => u.search === "?via=server", { timeout: 20_000 });
+  await expect(other.locator(".k-wxt")).toBeVisible();
+  await other.close();
+});
+
+test("«Esci» shuts the diary at once, with no network too; signed in again, it comes back", async () => {
+  await drawnHere(page);
+  await page.goto(URL0 + "/profilo");
+  await page.getByRole("button", { name: "Esci", exact: true }).click();
+  await page.waitForURL((u) => u.pathname === "/sign-in");
+  await context.setOffline(true);
+  await page.goto(URL0 + TODAY);
+  await expect(page.getByText("La rete non risponde.")).toBeVisible();
+  await expect(page.locator("h1")).toHaveCount(0);
+  await context.setOffline(false);
+  await signIn(page);
+  await drawnHere(page);
+});
+
 test("«?locale=no»: the server's page again, the push's worker stays, nothing kept", async () => {
   await page.goto(URL0 + TODAY + "?locale=no");
   await expect

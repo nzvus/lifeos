@@ -1,7 +1,7 @@
 /**
  * A route's box in the Library (PAT-30 level 1, PAT-108; his W-22: «i percorsi vanno ripensati
  * alla tile»; Q-100 (a), his «yc» 29 Nov). Shut: its drawing, its name, how often he took it
- * (ATT-113). Open: its way and its three numbers — km, duration, a feet (ATT-88…91) — each a
+ * (ATT-113). Open: its way and its three numbers — km, duration, a feet (ATT-88…91) — and its map, each a
  * tile changed where it is (PAT-13, his §311: held, a drop-down or a number), then one actions
  * row with its map. No sentence (VIS-111).
  */
@@ -13,6 +13,7 @@ import {
   type Fact,
   type PlanAction,
 } from "@lifeos/kit";
+import { isMapsUrl } from "@lifeos/core/movement/maps";
 import { at, planBox } from "@/features/box/plan";
 import { MODE_WORDS } from "@/features/movement-words";
 import { objects } from "@/i18n/objects";
@@ -57,6 +58,21 @@ export function routeFacts(r: RouteRow, save?: Save): Fact[] {
     num("distanceKm", "km"),
     num("durationMin", "min"),
     num("walkingM", "m"),
+    // its map typed or pasted here; the one it has opens from the actions row
+    {
+      key: "mapsUrl",
+      label: W["mapsUrl"]!,
+      shown: r.mapsUrl ? objects.route.hasMap : "—",
+      ...(save
+        ? {
+            text: {
+              value: r.mapsUrl ?? "",
+              save: (v: string) =>
+                isMapsUrl(v) ? save("mapsUrl", v) : Promise.resolve(objects.route.noMap),
+            },
+          }
+        : {}),
+    },
   ];
 }
 
@@ -75,6 +91,7 @@ export function RoutePlanBox({
   onEdit,
   onRename,
   mark,
+  startOpen,
 }: {
   r: RouteRow;
   /** Its verbs (PAT-101); its map is added here, first. */
@@ -83,6 +100,8 @@ export function RoutePlanBox({
   onEdit?: Save;
   /** A long press on the title renames it: a refusal, or null. */
   onRename?: (name: string) => Promise<string | null>;
+  /** Open from the start: the one just made (W-42). */
+  startOpen?: boolean;
   /** Its mark in the list (Q-314 (a)). */
   mark?: Pick<BoxEntry, "mark" | "markLabel">;
 }) {
@@ -90,6 +109,7 @@ export function RoutePlanBox({
   return (
     <PlanBox
       {...SHUT_ROW}
+      {...(startOpen ? { startOpen } : {})}
       {...(onRename ? { onRename } : {})}
       entry={{ ...routeEntry(r), ...mark }}
       actions={[
