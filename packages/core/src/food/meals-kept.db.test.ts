@@ -152,6 +152,33 @@ it("an amount typed for a line on another brand since adds no second one (device
   expect(await lines(id)).toEqual([[oats, 120, {}]]);
 });
 
+it("a food picked again after its answer was lost is one line, answered the same (W-56)", async () => {
+  const { oats, milk, brandA, brandB } = foods;
+  for (const [key, usual] of [
+    [milk, null],
+    // its usual marca put on the line, another one usual by the second ask
+    [oats, [brandA, brandB]],
+    // a marca named: its usual is itself (`usualBrand`)
+    [oats + ":" + brandA, [brandA, brandA]],
+  ] as const) {
+    const id = await meal();
+    const pick = (nth: 0 | 1) =>
+      setRecipeFood(db, a, id, key, 80, async () =>
+        usual ? { product: usual[nth], format: null } : null,
+      );
+    expect(await pick(0)).toBe(true);
+    const once = await lines(id);
+    expect(once).toHaveLength(1);
+    expect(await pick(1)).toBe(true);
+    expect(await lines(id)).toEqual(once);
+    // both at once: the second waits, then finds the first's line
+    const at = await meal();
+    const both = [0, 1].map(() => setRecipeFood(db, a, at, key, 80));
+    expect(await Promise.all(both)).toEqual([true, true]);
+    expect(await lines(at)).toHaveLength(1);
+  }
+});
+
 it("two changes at the same moment are both kept (devices-6)", async () => {
   const { oats, milk, bread } = foods;
   const id = await meal(part(oats, "50"));

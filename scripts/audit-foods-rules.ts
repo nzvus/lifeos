@@ -294,6 +294,8 @@ export function audit(t: Tables, ref: Reference = new Map()): Finding[] {
         over100: "over 100 g in 100 g",
         kcal: `kcal off its macros (${"expected" in d ? d.expected : ""})`,
         micro: `${"times" in d ? d.times : ""} times its upper level`,
+        // asked only with the kinds typed by hand, not here
+        kinds: "kinds over their macro",
       }[d.why];
       add(
         "doubt",
