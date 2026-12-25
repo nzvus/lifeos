@@ -27,3 +27,4 @@
    said «è già la ricetta»), or offered as one. Their part takes the day after its name when that name is taken («Panino, 25 dic»).
 10. The dim tile keeps the name the numbers were typed under when the whole is renamed: it says which numbers they are.
 11. A swipe on a line that cannot be taken out does nothing; before, it took the whole entry off the day.
+12. Oggi's weight limit goes from 388 to 389 KB: the offer and the dim tile add 0.9 KB, and main was at 387.3 of 388.
