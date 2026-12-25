@@ -49,6 +49,8 @@ describe("planBox: the doors (PAT-30, VIS-102)", () => {
       "doseName",
       "caffeine",
       "creatine",
+      // one that was a typed pasto goes back (W-56)
+      "turn",
     ]);
   });
 
