@@ -131,6 +131,12 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   `core/band/which.ts` `stepsRead`, a correction by `core/entries/beside.ts`. Its hours reach its own
   row in Oggi (`core/band/opened.ts` `openedSteps`: only with the count they make, never beside a
   typed one), off (`BAND_SHOWN`), drawn by nothing yet.
+  **His usual steps beyond the spans** (W-172, Q-478 (a), 12 Dec; the one exception to «never an assumed baseline»: the
+  rate is his, learnt): WHEN a day has spans on foot and no reading at or after the last one's end THEN the total adds
+  his own rate by the hour awake × the hours from waking to that end, marked «≈»; a reading after the spans wins. The
+  rate: on each earlier day read (15) with a reading within 2 h after its last span, (reading − the spans before it) ÷ the
+  hours from waking; the median of 3 days or more, held inside 156–625 an hour (2 500–10 000 over 16 h, Tudor-Locke &
+  Bassett 2004); fewer days, no estimate. Priced as the incidental steps (BD-41). Built: `day.ts` `offSpanRate`.
 - **BD-41** Steps priced by cadence, net of 1 MET by body mass: without minute counts 30 % in walks
   (≥ 100 steps/min, 3.0–3.8 MET), the rest incidental (2.0–2.5 MET). First subtract the steps of
   runs and walks priced by distance (run 165/min; walk metres ÷ (0.415 × height)). [E4a,
@@ -176,7 +182,7 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   apart), drawn by nothing yet. The body's day is written and on no screen (`core/band/shown.ts`)
   until its picture is seen (Q-662): built, right after the night, among the untimed with no night
   (Q-660 (a), `features/day/band-row.ts`). `scripts/band/rows.ts` counts the band's rows and takes
-  them all to the bin.
+  them all to the bin; `past.ts` beside it counts the days Mi Fitness holds from before, writes them by hand once (none yet, Q-684), a day the user typed left whole, and takes them out by their mark.
 - **BD-45** **Movimento by the hour** (OBJ-48) is a state read by the signals' engine (MOD-65):
   **in moto** inside a span (a session, a trip); between two placed readings **fermo**
   when the steps made outside the spans are under 5 000 ÷ 16 an hour (the sedentary line of

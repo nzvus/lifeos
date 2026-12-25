@@ -116,11 +116,9 @@ code. PL-10…13, PL-40…44, PL-50…52, PL-60…62 stay, for planned and sugge
   KEEP-07, plan.md §7] — Today: partial («Salta», a step by hand, «Sposta questa volta» one line
   of a cycle's step (`setCycleTime`, `features/plan/ThisTime.tsx`) built; «Copia ieri» left with
   the Piano card (proposal §31); «Cambia la giornata» and «Salva come modello» gone with the day models).
-- **PL-44** **Ripeti** on any logged entry opens a new blocco with its object, time and weekday
-  prefilled (PAT-22). «Salva come modello» for a whole day goes with day models. [plan.md §6,
-  PLAN-07, MOD-14] — Today: built («Ripeti nel Piano» on a logged entry's page opens «Nuovo blocco»
-  prefilled, `?voce=`, `blockSeedOf`; the words *decided by Claude*); since 5 Dec also an action tile
-  in the open box of an entry whose box does all its page did (`entry-acts.ts`, Q-387 (a)).
+- **PL-44** **Ripeti** — gone (his W-164, 11 Dec, over Q-401): no entry offers «Ripeti nel Piano» or «Ripeti…». What
+  it made is still in the code with no door on a current page: `blockSeedOf`, a new blocco with the entry's object,
+  time and weekday. «Salva come modello» went with the day models (PL-61). [plan.md §6, PLAN-07, MOD-14]
 
 ## 6. Proposals from history (the «intelligente» part)
 - **PL-50** The proposal engine (MOD-34, MOD-51) proposes a blocco when the same object (or

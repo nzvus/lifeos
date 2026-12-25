@@ -3,7 +3,7 @@
 | ID | Name | What it is | Form | Class | Key | Status | Source |
 |---|---|---|---|---|---|---|---|
 | OBJ-01 | pasto | a meal eaten or planned, with a role and its lines | entry | intake | meal | ✓ | FD-10, MOD-10; 362 in his data |
-| OBJ-02 | assunzione | coffee, creatine, a pill: taken, no role, no score | entry | intake | intake | ✓ | FD-60, FD-50; 95 |
+| OBJ-02 | assunzione | a food taken at its dose: one line, no role, no score | entry | intake | intake | ✓ | FD-60, FD-50, FD-64, Q-132 (a); 95 |
 | OBJ-03 | acqua | a drink of water, in ml | entry | intake | water | ✓ | FD-70…73; 100 |
 | OBJ-04 | cucinato | a batch cooked, in portions | entry | exchange | batch | ◐ | builtins.ts; no spec ID; 4; put away (Q-85 (a), 29 Nov) |
 | OBJ-05 | sessione | a gym visit, made of its exercises | entry | activity | session | ✓ | TR-01; 49 |
@@ -25,9 +25,9 @@
 | OBJ-21 | scorta | a count of what is at home | entry | exchange | stock_count | ◐ | product.md §4; 0; put away (Q-85 (a), 29 Nov) |
 | OBJ-22 | ingrediente | a food, its nutrients per 100 | object | intake | food | ✓ | FD-01…07; 148 |
 | OBJ-23 | marca | a brand of an ingredient | object | intake | product | ✓ | FD-01, FD-02, his «yc» q3 20 Nov; 92 |
-| OBJ-24 | formato | a package of a brand: size, barcode, price | object | intake | format | ✓ | FD-03; 91 |
+| OBJ-24 | confezione | a package of a brand: size, price, €/kg, barcode | object | intake | format | ✓ | FD-01, FD-03, Q-144 (a); 91 |
 | OBJ-25 | pasto salvato | a meal kept to log again: made in one or more ricette (OBJ-88), able to hold others as lines (MOD-23) | object | intake | recipe | ✓ | MOD-20, FD-53; 27 |
-| OBJ-26 | assunzione salvata | an ingredient flagged as taken: goes, an intake refers to a saved meal | object | intake | intake_item | ✗ | FD-64, his «yc» q2 20 Nov; 0 flagged |
+| OBJ-26 | assunzione salvata | a food marked «presa a dosi»: a mark on OBJ-22, no saved meal and no row of its own | object | intake | intake_item | ◐ | FD-64, Q-132 (a), Q-145 (a) |
 | OBJ-27 | esercizio | a gym movement, with its facts and variants | object | activity | exercise | ✓ | TR-01…37, proposal §62; 70 |
 | OBJ-28 | scheda | the exercises of a session, a model | object | activity | routine | ✓ | product.md §3; 9 |
 | OBJ-29 | percorso | a named route to repeat a trip — its box in the Library: shut, its name and its uses (ATT-113); open, way · km · duration · a feet as tiles changed in place (PAT-13), one actions row with its map; made on the old page until step 5 (his W-26) | object | activity | route | ✓ | BD-43, his «yc» q4 20 Nov; 5 |

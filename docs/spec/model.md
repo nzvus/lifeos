@@ -8,7 +8,7 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
 - **MOD-01** Every type of thing is declared once in a **registry** in code, with one shape:
   ```
   Type
-    key, name (his word), area (Corpo|Cibo|Oggi|Mente|Soldi), icon, colour
+    key, name (his word), aliases (his other words for it, at most eight), area (Corpo|Cibo|Oggi|Mente|Soldi), icon, colour
     form          voce (logged in time) | object (reused) | part (inside one) | signal (a level over time)
                   (code: one `Type` in `core/kinds/types.ts`, `form` its discriminant; `Kind`,
                   `CatalogType` and `Signal` are read from it until their callers move)
@@ -39,6 +39,8 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
   the rail (VIS-64). The list of every type, with its relationships, actions and attributes, is
   `orca/` (ADR-0064); the registry in code must match `orca/objects` (`check.py`).
   WHEN a type is declared THEN it is declared once, in that shape (`types.ts` throws on a key twice).
+  WHEN he types one of a type's **aliases** («peso», the weigh-in) in the add THEN the type is among
+  the results, by the one search (PAT-41; Q-271 (a), 3 Dec).
   WHEN a type is **away** THEN the add, the area chips, the Library's lists and the goals do not
   offer it; WHEN an entry of it was logged THEN it still shows on its day and opens. A tracker of
   his own is away while the type «tracker» is. Away since 29 Nov (Q-85 (a), counted on his 27
@@ -86,6 +88,18 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
   one with varianti (routine, route; «Parti da»), and its place in time as a **movement window**
   it details (reframe §12, BODY-31). The box, the instruments and the cuts are the same for every
   activity (MOD-02, PAT-30). WHEN an activity type lacks its lines' rule THEN a test fails.
+- **MOD-66** *(Z2; MOD-01 `list`, ACT-48)* **A type's collection is declared once** (W-59, Q-268 (a), Q-287 (a)).
+  WHEN a type is listed, searched or added THEN one engine does it (kit `collection.ts`): match (PAT-41), the chips
+  on, the declared key and its way (PAT-42), the cap (PAT-40); the type's registry entry's `list` gives its sort
+  keys and `core/things` each thing's facts (uses, days near now, preferito, its numbers). No screen sorts,
+  filters or matches his things itself. — Today: built for the Library's lists, the add and a line's marca (tests
+  kit `collection.test.ts`, web `collection-parity.test.ts`). Not yet: `list.search` is declared and not read (the
+  words come from the caller), the chips and the nested children are not declared, the old composers match by
+  `Find`, no lint rule holds it.
+- **MOD-67** *(Z2)* **Preferiti.** A thing is one of his preferiti by use (MOD-20, Q-313 (a), over the mark set by a
+  hold of Q-135 (a) and Q-289 (a)). In «Adesso» the things he put in the dock come first, in his order (PAT-99,
+  PAT-42), then the rest by the days near now; a preferito is not put in the dock. His own choice by hand: W-80.
+  — Today: built (`core/catalog/disused.ts`; test kit `collection.test.ts`).
 
 ## 2. Entry (an entry)
 - **MOD-10** An entry: `type, start, end?, day (logical, boundary 04:00), status, values, lines[],
@@ -107,7 +121,8 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
   now or before it is done, whatever was tapped; no control asks it (PAT-60's «Adesso · Previsto ·
   Prima» and the composer's «Mangiato · Previsto» go); an entry with no time is planned until done.
   The slack is a setting, 20 minutes by default; a past planned never done follows a setting:
-  skipped (default) · da confermare · confermato. In a folded part of the day a planned's icon is
+  «da confermare» (default: it stays planned until he ticks or deletes it) · «confermato» (done at its time); it
+  never turns skipped by itself (W-139, Q-406 (a)): «skipped» is a stored state (MOD-10) nothing sets today. In a folded part of the day a planned's icon is
   drawn dashed. [his 15 Nov «essere sicuri che quando si pianifica qualcosa in un orario futuro…
   sia sempre pianificato», his 20 Nov; reframe §11, proposal §38–§39, §108–§111] — Today: built
   (`core/entries/timing.ts`, `core/account/timing.ts`, `readDays`); the forms' state controls still
@@ -122,9 +137,22 @@ exercise and routine, route, tracker, categoria di spesa, block (`block`, MOD-36
 intake is a saved meal logged with its dose (FD-64; the `intake_item` flag goes).
 - **MOD-20** Every catalog object has the same life: crea · parte da (based_on) · «variante di» is gone (his
   27 Nov §333, R-333; an older export loads an old variant meal as one holding its base, MOD-23) · modifica in place · unisci · archivia ·
-  ripristina · elimina (only if unused, else archive). Archived = out of pickers, kept in history. [n03, PLAN-33, P1] — Today: 11 archive
-  paths, 6 «parti da» mechanisms, restore for 3 types.
+  ripristina · elimina. Archived = out of pickers, kept in history. **Elimina** (Q-466 (a), his W-163 «irraggiungibili e non
+  posso nemmeno eliminarli»): the first bin deletes a thing never used and archives a used one; the second, from the
+  archive, hides it from every list with its row kept (`deleted_at`): its days keep its name and numbers (ADR-0007), the
+  export keeps it. A food's brands and packs go and come back with it; a meal or a cycle that holds it refuses, named; a
+  thing merged into another is not listed (`core/catalog/archived.ts`, `removeArchived`). [n03, PLAN-33, P1] — Today: 6 «parti da»
+  mechanisms; the archive reached for foods, saved meals and exercises, not for cycles.
   Meals: a meal held by another is a line × a multiplier (ADR-0065, MOD-23).
+  **Disusato and preferito** are never stored (W-63, W-78, Q-300 (a), Q-313 (a)): computed on each read from his log, for
+  every type of the Library (an exercise's use is a done session with a work set of it, a routine's a done session, a
+  route's a trip), so a thing logged again comes back by itself. WHEN a thing was never used and was made 30 days ago
+  or more, or was used at most twice and not in the last 60 days, THEN it is disusato — unless a live saved meal, or a
+  routine that is not itself disusata, holds it (W-65). WHEN it is among the five of its type logged on the most days
+  of the last 28, two at least (level: the one used more ever), THEN it is a preferito. Never both. The five numbers are
+  his, in Impostazioni (`settings.prefs.use`, Q-315 (a)); unset or out of range, each is its default. Shown by PAT-110.
+  — Today: built (`core/catalog/disused.ts`, `core/training/disused.ts`; tests `disused.test.ts`); his own choice per
+  thing, by hand, is not (W-80).
 - **MOD-21** `parentId` means one thing per type, declared in its family rules (levels; no type
   has variants since R-333), never inferred from the parent's catalog. Two families of levels:
   ingredient › brand › format, and saved meal › **ricetta** (OBJ-88; Q-565 (b), W-159), one way of
@@ -235,6 +263,18 @@ step 8 removes it; the model from then on is MOD-68.
   *Since the one-model change —* adds: a part judged in its whole's frame names its share and
   what moved it (MOD-64) in «Perché?» and in the open score. Today: the criterion's text in
   «Come valutiamo»; the moves by name on the tile: not built.
+  *Since the day card's change (archive/2026-12-02-day-card) —* adds a named context, **the «momento»** (his
+  W-25, 29 Nov; Q-181 (a)): a score mixes what a thing is, known in the Library, and what it is for, known only on a
+  day. In a moment some criteria are read their own way and some weigh their own way; they say «rispetto al
+  momento». **A moment never lowers** (Q-484 (a)): the thing takes the higher of its score alone and in the moment.
+  In the Library it shows its score alone and, for a moment he used it in 3 times or more that reads it better, that
+  score beside it, VIS-113's compare (Q-485 (a)). Today: built for a meal before a session (FD-51;
+  `core/food/moment.ts`, its test); a food's moment and the composer's «come sarà»: not built.
+  *Since the gym's change (archive/2026-12-04-gym) —* adds (his W-162; Q-446 (a), 11 Dec): **his usual never judges alone
+  where a standard exists**: a part read on «history» also takes a fixed band WHEN the evidence has one, the worse of the
+  two counts; one left on «history» alone says why. **A label says what a number stands on** (22 Dec): WHEN a criterion's
+  numbers are set by no source THEN it is declared `own` and its words end «I numeri sono dell'app*». Built
+  (`judgements/registry.ts`; `judgements.test.ts`, core and `i18n`).
 - **MOD-44** **Decision**: what formulas must not rewrite (a closed day, a day said
   roughly (BD-46), a frozen target, a skipped entry), stored as rows. [concepts §9]
 
@@ -285,7 +325,8 @@ step 8 removes it; the model from then on is MOD-68.
   context (a food by the meal's role, an exercise by routine and position), from 3 up; else the
   median of his last 8 in any context, from 3 up; else his last one; else the type's default,
   shown as «stima» (PRD-22). Never the last single value when 3 or more exist. One engine
-  (`core/engines/standard`); every prefill reads it.
+  (`core/engines/standard`); every prefill reads it. A food's standard reads all its lines, whatever their marca: the
+  marca is where a line starts (PAT-111), not another thing with its own habit (Q-302 (a)).
 - **MOD-52** **Consiglio** (advice): a sentence when a metric is outside its band or a goal
   is off pace, with the fix as one tap (add, move, swap). Never more than one per box.
   [n06, PROD-41]
@@ -345,7 +386,9 @@ step 8 removes it; the model from then on is MOD-68.
   (PRD-23; on his 27 Nov export his usual day misses a real one by 12–15 points of the day's
   kcal at every hour, no better than a straight line). It has no word of its own on a screen:
   a lane is named by its quantity (Q-89 (a)). WHEN a signal's total on its frame is shown THEN
-  it equals its parts read by its way of growing, at every hour. WHEN a signal has under three
+  it equals its parts read by its way of growing, at every hour. A signal that grows by rate keeps each
+  part's piece (the kcal spese: base, day, steps, training, digest): WHEN its level is read by piece THEN the
+  pieces add up to the level at every minute, and each to its piece of the bar at the frame's end. WHEN a signal has under three
   placed parts in the day THEN what is read from their distribution says «non so». — Today:
   partial — the engine is built (`core/engines/signals`: by sum, by reading, by decay, by
   rate, the state); its first readers are the day's steps, the spend by the hour and
@@ -362,6 +405,15 @@ step 8 removes it; the model from then on is MOD-68.
   They show as labels, feed metric filters and the context line. Meal roles come from the time;
   pre/post are labels, not roles. [n04, c03, FOOD-34, PROD-14] — Today: built
   (`core/engines/time/relations.ts`); FOOD-19 and ADR-0044's extra moments are superseded.
+  *Since the edit engine's change (archive/2026-12-05-edit-engine) —* adds (Q-503 (a), Q-504 (a), his W-133): a type's **advised
+  hours**, a relation on an anchor (the day's wake, its bed, a session's start or end) with a gap, its source and its
+  strength; a weak one is an estimate (PRD-22). The anchors come from the day itself, else his usual (the middle of his last
+  30 nights), never a default hour. Bed at his usual, ± 30 min (est.) · wake bed + 7–9 h (AASM/SRS 2015, NSF 2015) · weigh-in
+  wake → + 60 min · a meal session − 3 h → start (est.), session end → + 2 h, up to bed − 2 h (est.) · coffee up to bed −
+  9 h, 13 h above 150 mg (Gardiner 2023) · water up to bed − 2 h · a session ending 2 h or more before bed (est.) · a protein
+  snack, a meal with 30 g protein or more giving at least half its kcal, in the last hour before bed (ISSN 2017). Creatine
+  and the rest: none (Candow 2022). Drawn on the clock (VIS-86). Built: `core/kinds/advised.ts`,
+  `core/engines/time/advised.ts`, `features/day/advised.ts`.
 
 ## 8. Specialisations (the only places a type gets its own code)
 | Specialisation | Why | Folder |
