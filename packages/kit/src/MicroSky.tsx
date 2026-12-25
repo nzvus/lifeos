@@ -18,7 +18,13 @@ import { ChartHead } from "./ChartHead";
 import { AboutTile } from "./About";
 import { useHold } from "./hold";
 import { measureEditor } from "./MeasureNumber";
-import { microSky, DAY_SCALE, type SkyBar, type SkyReading } from "./micro-sky";
+import {
+  microSky,
+  restingSky,
+  DAY_SCALE,
+  type SkyBar,
+  type SkyReading,
+} from "./micro-sky";
 import { numberEditor, useValueEdit } from "./value-edit";
 import { WORDS } from "./words";
 import type { NutrientsData } from "./nutrient-rows";
@@ -45,7 +51,8 @@ export function MicroSky({
    * dashed top what its preps took off, its factor beside its amount (Q-334 A).
    */
   foods?: NutrientsData["foods"];
-  /** Still read: the tile at its own height, a shimmer where the bars go (PAT-71, W-251). */
+  /** Still read: every column that comes, at rest under the shimmer, so nothing moves when the
+   *  values land (PAT-71, W-251, PAT-103). */
   waiting?: boolean;
 }) {
   const [open, setOpen] = useState(openFirst);
@@ -140,12 +147,18 @@ export function MicroSky({
             <span>% del fabbisogno</span>
           </span>
         </ChartHead>
-        <div className="k-msky-scroll k-skel" aria-hidden="true">
+        <div
+          className={"k-msky-scroll k-skel" + (more ? " more" : "")}
+          ref={box}
+          aria-hidden="true"
+        >
           <div className="k-msky-bars">
-            <span className="k-msky-col">
-              <span className="k-msky-bar" />
-              <span className="k-msky-sym">{"\u00a0"}</span>
-            </span>
+            {restingSky(micros, limits, reading).map((b) => (
+              <span key={b.key} className={"k-msky-col" + (b.gap ? " gap" : "")}>
+                <span className="k-msky-bar" />
+                <span className="k-msky-sym">{b.sym}</span>
+              </span>
+            ))}
           </div>
         </div>
       </div>
@@ -189,7 +202,12 @@ export function MicroSky({
             <span
               key={b.key}
               data-k={b.key}
-              className={"k-msky-col" + (b.limit ? " limit" : "") + (b.gap ? " gap" : "")}
+              className={
+                "k-msky-col" +
+                (b.limit ? " limit" : "") +
+                (b.gap ? " gap" : "") +
+                (b.unknown ? " k-missing" : "")
+              }
               role="img"
               aria-label={b.aria}
             >
@@ -222,7 +240,7 @@ export function MicroSky({
                     style={{ "--h": b.plan, "--c": b.color } as CSSProperties}
                   />
                 )}
-                {/* not stored: no fill at all, so it never reads as a 0 (W-171) */}
+                {/* not stored: dashed, no fill at all, so it never reads as a 0 (W-171, PAT-103) */}
                 {!b.unknown && (
                   <i
                     className={"fill" + (b.limit ? " limit" : "")}

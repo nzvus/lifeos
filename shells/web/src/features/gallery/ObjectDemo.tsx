@@ -35,7 +35,9 @@ export function ObjectDemo() {
           ),
         },
       ]}
-      progress={<Unknown missing={["2 sessioni con lo stesso carico"]} />}
+      progress={
+        <Unknown tile name="Forza" missing={["2 sessioni con lo stesso carico"]} />
+      }
       usedIn={<span className="k-body">Push A · Push B</span>}
       actions={
         <ObjectActions

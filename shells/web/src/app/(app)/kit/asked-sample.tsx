@@ -5,13 +5,8 @@
  * `e2e/kit.spec.ts` compares the boxes of the two, piece by piece. Names and numbers are made up.
  */
 import { F, MealBox, type NutrientsData } from "@lifeos/kit";
-import { MEAL_SAMPLE } from "./samples";
+import { KNOWN, NONE } from "./state-data";
 
-const { macros } = MEAL_SAMPLE;
-const KNOWN: NutrientsData = { macros, kcal: { v: 533 } };
-const ASKED: NutrientsData = {
-  macros: macros.map((m) => ({ ...m, v: 0, unknown: true, foods: [], kinds: [] })),
-};
 const save = async () => null;
 
 const box = (title: string, data: NutrientsData, euros: number) => (
@@ -39,7 +34,7 @@ export function AskedSample() {
   return (
     <section className="k-section g2" id="da-dire" aria-label="Non noto, poi scritto">
       <h2>Non noto, poi scritto</h2>
-      <div data-state="asked">{box("Panino al bar", ASKED, NaN)}</div>
+      <div data-state="asked">{box("Panino al bar", NONE, NaN)}</div>
       <div data-state="known">{box("Panino al bar", KNOWN, 6.5)}</div>
     </section>
   );

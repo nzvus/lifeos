@@ -46,9 +46,12 @@ describe("MeasureView draws an engine view (PAT-52, MOD-56)", () => {
     expect(html({ piece: "chip", level: 0, name: "Voto", score: 71 })).toContain(
       "k-judge",
     );
+    // not known: the bar's own markup, dashed and empty; what is missing is only said (PAT-103)
     expect(
       html({ piece: "unknown", level: 0, name: "Sonno", missing: ["la notte"] }),
-    ).toContain("non so");
+    ).toBe(
+      '<div class="k-tree k-missing" role="img" aria-label="Sonno: non so. Manca: la notte"><span class="k-thead"><span class="nm">Sonno</span><b class="n">—</b></span><span class="k-tb"></span></div>',
+    );
     expect(html({ piece: "none", reason: "no-data" })).toBe("");
   });
 
