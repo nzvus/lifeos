@@ -1,6 +1,6 @@
 // PAT-94: the kit gallery's phase 3 pieces, dark, at 390 and 320 px (one project each),
 // compared with the committed images. A changed piece shows here before it reaches a screen.
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 // A line too long for its tile rolls by script (`RollText`, W-114), which Playwright's own
 // animation stop does not reach: the photos are taken with reduced motion, where it stays still
@@ -53,6 +53,8 @@ const SECTIONS = [
   "confezioni",
   // a row of things: each chip small, the one touched open (PAT-103, Q-646 (a), W-214)
   "toccata",
+  // a meal's numbers not known, then known: the same drawing (W-56)
+  "da-dire",
   // the dock (PAT-99, his 29 Nov; Q-385 (a)): everything to do, the count typed, only the count left
   "dock",
   // a live activity's control (PAT-63, his §16): the strip, the foot in each state, the clock key
@@ -87,6 +89,40 @@ test("each piece of the gallery (PAT-94)", async ({ page }) => {
   // taken from its artifact in one round, 25 Nov)
   for (const id of SECTIONS)
     await expect.soft(page.locator("#" + id), id).toHaveScreenshot(`${id}.png`);
+});
+
+/** Each piece's place and size in its own box; a track starts where its number ends. */
+const drawing = (page: Page, state: string) =>
+  page.locator(`#da-dire [data-state=${state}] .k-box`).evaluate((box) => {
+    const at = box.getBoundingClientRect();
+    const of = (sel: string, bar = false) =>
+      [...box.querySelectorAll(sel)].map((e) => {
+        const r = e.getBoundingClientRect();
+        const n = bar
+          ? [r.y - at.y, r.right - at.x, r.height]
+          : [r.x - at.x, r.y - at.y, r.width, r.height];
+        return n.map((x) => Math.round(x * 2) / 2).join(" ");
+      });
+    return {
+      box: [at.width, at.height].map(Math.round).join(" "),
+      cells: of(".k-mcell.kcal, .k-ring-sq"),
+      icons: of(".k-mcell.kcal > .k-glyph, .k-ring-sq svg, .k-sfact .k-glyph"),
+      rings: of(".k-ring-track"),
+      numbers: of(".k-ring-sq > .k-num"),
+      bar: of(".k-mcell.kcal > .k-track", true),
+      price: of(".k-sfact"),
+    };
+  });
+
+test("a value not known keeps its drawing: only the line and the fill change (W-56)", async ({
+  page,
+}) => {
+  await page.goto("/kit");
+  const [asked, known] = [await drawing(page, "asked"), await drawing(page, "known")];
+  for (const [what, boxes] of Object.entries(known))
+    expect(boxes.length, what).toBeGreaterThan(0);
+  expect(known.rings.length).toBe(4);
+  expect(asked).toEqual(known);
 });
 
 test("each sheet and the toast open (PAT-23, PAT-73, PAT-51, PAT-74, PAT-18, PAT-60)", async ({
