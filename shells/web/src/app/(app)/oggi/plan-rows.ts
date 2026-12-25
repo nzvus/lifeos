@@ -69,6 +69,7 @@ export async function planRows(
       })),
     }),
     items: input.items,
+    boundaryMin: p.clock.boundaryMin,
     nowMinute: p.nowMinute,
     cycleName: (id) => p.cycles.find((c) => c.cycleId === id)?.cycle,
     familyOf: (k) => registry.get(k).family,

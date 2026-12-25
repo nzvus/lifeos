@@ -479,7 +479,10 @@ const HELPERS = {
     "W",
     "the entry a blocco is made from; blockSeedOf, repeatEntry (plans/repeat.ts)",
   ],
-  writtenOn: ["W", "the blocchi written on a day; readPlanInput, repeatOf (plans/)"],
+  writtenOn: [
+    "W",
+    "the blocchi written on a day; readPlanInput, repeatsOf, link (plans/)",
+  ],
   wroteBy: ["W", "what a command asked again had written; repeatEntry, stopRepeat"],
   checkDatabase: ["N", "`select 1`; /api/health"],
   createProductFrom: ["W", "a product made from another; food-actions.ts:229"],

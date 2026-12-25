@@ -13,6 +13,7 @@ import {
   instantAt,
   localParts,
   logicalDay,
+  wallToDay,
   type DayClock,
   type IsoDate,
 } from "../engines/time";
@@ -130,8 +131,7 @@ export const setEntryTimeVerb = defineVerb({
     if (unmoved(row, row.startAt, minute, clock)) return minute;
     const day = row.day as IsoDate;
     // a wall time before the day's boundary is the night after (a DayMin past 1440)
-    const dayMin =
-      minute === null ? null : minute < clock.boundaryMin ? minute + 1440 : minute;
+    const dayMin = minute === null ? null : wallToDay(minute, clock.boundaryMin);
     // filed under another day's start or time zone than today's: its hour moves from where it
     // is, never a day away (its day stays)
     const filed = !row.startAt || logicalDay(row.startAt, clock) === day;

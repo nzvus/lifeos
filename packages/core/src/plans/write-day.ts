@@ -22,11 +22,11 @@ import {
   entryLines,
   entryValues,
 } from "../db/schema";
-import { readUserKinds } from "../day";
+import { readClock, readUserKinds } from "../day";
 import { dayMinute } from "../day/timeline";
 import type { DayClock, IsoDate } from "../engines/time";
 import { checkEntry, createEntry, type CheckedEntry } from "../entries";
-import { DAY_PART } from "../entries/day-part";
+import { DAY_PART, DAY_PARTS, partBounds, type DayPart } from "../entries/day-part";
 import { checkedEntry } from "../entries/inputs";
 import { createEntryVerb } from "../entries/write";
 import { readFoodChoices, readRecipeChoices } from "../food/catalog";
@@ -40,9 +40,11 @@ import { call, defineVerb } from "../verbs/door";
 import { blocksOn, readBlocks, type Block } from "./blocks";
 import {
   coveredBy,
+  covers,
   dayBlocks,
   readPlanInput,
   runningOn,
+  startOf,
   type PlanEntry,
   type DayBlocksInput,
   type PlannedBlock,
@@ -87,33 +89,60 @@ async function readDayEntries(
   }));
 }
 
+/** The hour (a wall minute) or the part of the day a thing is repeated at. */
+type Place = { minute: number } | { part: DayPart };
+/** `id`: the blocco the entry stands for; `at`: the one that repeats its thing at a place. */
+export type RepeatsOf = { id: string | null; at: (place: Place) => string | null };
+
 /**
- * The blocco an entry of the day stands for, when that one comes back by days and holds this one
- * thing (PL-44): repeating the entry is changing it, or the thing would be planned twice. Null
- * for any other: a type's, a rotation, a ciclo's, one already written that day.
+ * The repeats there are of an entry's thing, among the blocchi that come back by days and hold
+ * this one thing (PL-44), whatever the day it is asked from: the same thing at the same hour or
+ * part is the same repeat, or it would be planned twice. Its own is that one, else the one it
+ * fulfils that day; never a type's, a rotation, a ciclo's.
  */
-export async function repeatOf(
+export async function repeatsOf(
   db: Db,
   owner: Owner,
   id: string,
   day: IsoDate,
   clock: DayClock,
-): Promise<string | null> {
+): Promise<RepeatsOf> {
+  const none: RepeatsOf = { id: null, at: () => null };
   const blocks = await readBlocks(db, owner);
   const oneThing = (b: Block) =>
     (b.recurrence.type === "daily" || b.recurrence.type === "weekdays") &&
     (!!b.lines || (b.kind === null && b.items.length === 1));
-  if (!blocks.some(oneThing)) return null;
+  if (!blocks.some(oneThing)) return none;
   const dayEntries = await readDayEntries(db, owner, day, clock);
   const known = await foodsOf(db, owner, await categories(db, owner, dayEntries), {
     blocks,
   });
+  const entry = known.find((v) => v.id === id);
+  const its = entry ? blocks.filter((b) => oneThing(b) && covers(b, entry)) : [];
+  if (!entry || !its.length) return none;
+  const at = (place: Place) =>
+    its.find(({ when: w }) =>
+      "part" in place
+        ? w.kind === "part" && w.part === place.part
+        : w.kind === "time" && w.atMin % 1440 === place.minute,
+    )?.id ?? null;
+  if (entry.minute !== null) {
+    const minute = entry.minute;
+    let same = at({ minute: ((minute % 1440) + 1440) % 1440 });
+    if (!same && its.some((b) => b.when.kind === "part")) {
+      const { roleBounds } = await readClock(db, owner);
+      const bounds = partBounds(clock.boundaryMin, roleBounds);
+      const part = DAY_PARTS.find((p) => minute >= bounds[p][0] && minute < bounds[p][1]);
+      same = part ? at({ part }) : null;
+    }
+    if (same) return { id: same, at };
+  }
   const written = await writtenOn(db, owner, day);
   const due = blocksOn(blocks, day).flatMap(({ block }) =>
     written.has(block.id) ? [] : [block],
   );
-  const its = coveredBy(known, due, runningOn(blocks, day)).get(id);
-  return blocks.some((b) => b.id === its && oneThing(b)) ? its! : null;
+  const stands = coveredBy(known, due, runningOn(blocks, day)).get(id);
+  return { id: its.find((b) => b.id === stands)?.id ?? null, at };
 }
 
 /** The planned written today (how many); 0 when nothing was due or all is covered. */
@@ -296,11 +325,7 @@ function entryOf(
   if (p.itemId && made === null) return null;
   const lines = own ?? (p.itemId && made === "lines" ? linesOf(p.itemId) : undefined);
   if (lines === null) return null;
-  // a clock time before the day's boundary is the night at its end (`setEntryTime`'s rule)
-  const minute =
-    p.minute !== null && p.minute < clock.boundaryMin && b.when.kind === "time"
-      ? p.minute + 1440
-      : p.minute;
+  const minute = startOf(p, clock.boundaryMin);
   const quantity = b.items.find((i) => i.itemId === p.itemId)?.quantity ?? null;
   const values: Record<string, string> = {
     ...Object.fromEntries(

@@ -6,8 +6,9 @@
  * the blocco wrote, changes the one repeat, never makes a second. Changed: the days to come and
  * the row still planned take the new hour, and a row still planned on a weekday taken off goes;
  * the amounts only when asked. Stopped: the blocco is archived and the row still planned goes;
- * what was done, or left planned on a day gone, stays. An entry that stands for a blocco of the
- * same one thing (`repeatOf`) changes and stops that one, never plans it twice.
+ * what was done, or left planned on a day gone, stays. The same thing at the same hour or part is
+ * one repeat, from whatever day it is asked (`repeatsOf`): an entry of it changes and stops that
+ * one, and one moved to where another already stands becomes that other.
  * A command whose answer was lost is asked again by its id (`asked`, ADR-0070): stored once, and
  * its «Annulla» goes back before the first.
  */
@@ -29,6 +30,7 @@ import {
   addDays,
   instantAt,
   isoWeekday,
+  wallToDay,
   type DayClock,
   type IsoDate,
 } from "../engines/time";
@@ -52,7 +54,8 @@ import {
   storedLines,
   type RepeatLine,
 } from "./repeat-lines";
-import { repeatOf } from "./write-day";
+import { writtenOn } from "./day-blocks";
+import { repeatsOf } from "./write-day";
 
 /** Every ISO weekday, Monday first. */
 const DAYS = [1, 2, 3, 4, 5, 6, 7];
@@ -345,8 +348,7 @@ async function moveRows(
     );
     if ("part" in at)
       await w.add(entryValues, [{ entryId: id, field: DAY_PART, text: at.part }]);
-    const minute =
-      "part" in at ? null : at.minute < clock.boundaryMin ? at.minute + 1440 : at.minute;
+    const minute = "part" in at ? null : wallToDay(at.minute, clock.boundaryMin);
     await w.change(entries, eq(entries.id, id), {
       startAt: minute === null ? null : instantAt(day as IsoDate, minute, clock),
       endAt: null,
@@ -372,23 +374,40 @@ async function found(
   if (!e) return null;
   const { asked: ask } = p;
   const lost = ask ? await wroteBy(w.db, w.owner, [...ask.lost, ask.id]) : [];
-  const { blockId, old } = await itsBlock(w.db, w.owner, p.id, e, p.clock);
   return {
-    ...{ e, blockId, old },
+    ...{ e, ...(await itsBlock(w.db, w.owner, p.id, e, p.clock)) },
     before: lost.flatMap((l) => l.rows),
     done: lost.some((l) => l.id === ask?.id),
   };
 }
 
-/** The blocco an entry repeats by: its own, else the one it stands for. */
+/** The blocco an entry repeats by: its own, else the one that repeats its thing already. */
 async function itsBlock(db: Db, owner: Owner, id: string, e: EntryRow, clock: DayClock) {
-  const blockId = e.blockId ?? (await repeatOf(db, owner, id, e.day as IsoDate, clock));
-  return { blockId, old: blockId ? await blockRow(db, owner, blockId) : null };
+  const own = e.blockId ? await blockRow(db, owner, e.blockId) : null;
+  if (own?.live) return { blockId: e.blockId, old: own, same: null };
+  const same = await repeatsOf(db, owner, id, e.day as IsoDate, clock);
+  return same.id
+    ? { blockId: same.id, old: await blockRow(db, owner, same.id), same }
+    : { blockId: e.blockId, old: own, same };
 }
 
-/** An entry that stood for a blocco is that one's from now on, so its key finds it again. */
+/**
+ * An entry with no blocco is this one's from now on, so its key finds it again; not where that one
+ * wrote its row the same day (one a day each).
+ */
 async function link(w: Writer, id: string, e: EntryRow, blockId: string) {
-  if (!e.blockId) await w.change(entries, eq(entries.id, id), { blockId });
+  if (!e.blockId && !(await writtenOn(w.db, w.owner, e.day as IsoDate)).has(blockId))
+    await w.change(entries, eq(entries.id, id), { blockId });
+}
+
+/** A repeat ended: its blocco archived, its rows still planned gone. */
+async function end(w: Writer, blockId: string, today: string, at: Date) {
+  await w.change(catalogItems, eq(catalogItems.id, blockId), { archivedAt: at });
+  const rows = await w.db
+    .select({ id: entries.id })
+    .from(entries)
+    .where(and(ownedBy(entries, w.owner), stillPlanned(blockId, today)));
+  await within(w, trashPlannedVerb, { ids: rows.map((r) => r.id), at });
 }
 
 const madeOne = (rows: readonly Change[]) =>
@@ -422,8 +441,20 @@ export const repeatEntryVerb = defineVerb({
   write: async (w, p, given): Promise<Repeated> => {
     const it = await found(w, p);
     if (!it) return { ok: false, refused: "gone" };
-    const { e, blockId: its, old, before } = it;
+    const { e, before } = it;
+    let { blockId: its, old } = it;
     const today = p.today as IsoDate;
+    if (!it.done) {
+      const same =
+        it.same ?? (await repeatsOf(w.db, w.owner, p.id, e.day as IsoDate, p.clock));
+      const there = same.at(p.when.at);
+      if (there && there !== its) {
+        // moved to where the same thing is repeated already: one repeat, with these days
+        if (its && old?.live) await end(w, its, today, p.at);
+        its = there;
+        old = await blockRow(w.db, w.owner, there);
+      }
+    }
     if (its && old) {
       const did = madeOne(before) ? "made" : "changed";
       const said = { ok: true, did, blockId: its, name: old.name, before } as const;
@@ -488,13 +519,8 @@ export const stopRepeatVerb = defineVerb({
     const it = await found(w, p);
     if (it?.done) return it.before;
     if (!it?.blockId || !it.old?.live) return false;
-    await w.change(catalogItems, eq(catalogItems.id, it.blockId), { archivedAt: at });
     await link(w, p.id, it.e, it.blockId);
-    const rows = await w.db
-      .select({ id: entries.id })
-      .from(entries)
-      .where(and(ownedBy(entries, w.owner), stillPlanned(it.blockId, today)));
-    await within(w, trashPlannedVerb, { ids: rows.map((r) => r.id), at });
+    await end(w, it.blockId, today, at);
     return it.before;
   },
 });

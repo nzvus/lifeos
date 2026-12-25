@@ -8,7 +8,7 @@
  */
 import { F, readRecurrence, recurrenceText, type BoxEntry } from "@lifeos/kit";
 import type { DayPart } from "@lifeos/core/entries/day-part";
-import type { PlanItem, PlannedBlock } from "@lifeos/core/plans";
+import { startOf, type PlanItem, type PlannedBlock } from "@lifeos/core/plans";
 import { plan } from "@/i18n/plan";
 
 export type PlanRow = BoxEntry & {
@@ -38,6 +38,8 @@ export function blockItems(p: {
   planned: readonly PlannedBlock[];
   /** The objects the blocchi and steps hold (name, catalog). */
   items: ReadonlyMap<string, PlanItem>;
+  /** The day's boundary: a clock time before it is the day's night. */
+  boundaryMin: number;
   /** The minute now when the day is today; null for a day to come. */
   nowMinute: number | null;
   /** An entry kind's family (its drawing) and name: the kind registry's. */
@@ -50,11 +52,12 @@ export function blockItems(p: {
 }): PlanRow[] {
   const w = plan.day;
   return p.planned
+    .map((b) => ({ b, start: startOf(b, p.boundaryMin) }))
     .filter(
-      (b) => p.nowMinute === null || b.minute === null || b.minute >= p.nowMinute - 60,
+      ({ start }) => p.nowMinute === null || start === null || start >= p.nowMinute - 60,
     )
-    .map((b) => {
-      const minute = b.minute ?? UNTIMED_AT;
+    .map(({ b, start }) => {
+      const minute = start ?? UNTIMED_AT;
       const at = b.minute === null ? null : F.time(b.minute);
       const item = b.itemId ? p.items.get(b.itemId) : undefined;
       const object = item && b.itemId ? p.objectOf(item.catalog, b.itemId) : null;
