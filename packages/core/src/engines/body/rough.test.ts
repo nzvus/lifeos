@@ -1,14 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { addDays } from "../time";
 import { bodyState, intakeOf, type BodyDay } from "./filter";
-import { notUnder, roughIntake } from "./rough";
+import { roughEaten, roughIntake } from "./rough";
 
 describe("a day not closed, said roughly (BD-46)", () => {
   it("food logged after it moves the low end up, never lowers the high; passed, both are the log", () => {
     const r = { low: 2300, high: 3000 };
-    expect(notUnder(r, 1800)).toEqual(r);
-    expect(notUnder(r, 2700.4)).toEqual({ low: 2700, high: 3000 });
-    expect(notUnder(r, 3400)).toEqual({ low: 3400, high: 3400 });
+    expect(roughEaten(r, 1800)).toEqual({ ...r, kcal: 2650 });
+    expect(roughEaten(r, 2700.4)).toEqual({ low: 2700, high: 3000, kcal: 2850 });
+    expect(roughEaten(r, 3400)).toEqual({ low: 3400, high: 3400, kcal: 3400 });
+  });
+
+  it("a low end never pulled is what is logged, read each time: a wrong log mended is gone", () => {
+    const r = { low: null, high: 11_000 };
+    expect(roughEaten(r, 9016)).toMatchObject({ low: 9016, high: 11_000 });
+    expect(roughEaten(r, 1640)).toEqual({ low: 1640, high: 11_000, kcal: 6320 });
+    expect(roughEaten(r, 0).low).toBe(0);
   });
 
   it("its error is half the range, 30 % at least: never surer than a day logged as estimates", () => {

@@ -256,6 +256,7 @@ export function DayDrawn({
           {area === "oggi" && date <= today && (
             <SayDay
               key={date}
+              day={date}
               meals={loggedMeals(energy?.pasti)}
               said={d.said}
               say={acts.sayDay.bind(null, date)}

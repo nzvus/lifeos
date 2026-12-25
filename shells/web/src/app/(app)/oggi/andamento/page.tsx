@@ -59,6 +59,7 @@ import { placeHead, trackerHref } from "@/features/places";
 import { areaHrefs, areasIn } from "@/features/area-chips";
 import {
   period,
+  rowKcal,
   periodPills,
   trainingOf,
   weightChange,
@@ -291,6 +292,7 @@ export default async function ProgressPage({
   const data = loaded.map((d) => ({
     day: d.day,
     nutrients: boxes.get(d.day)?.nutrients ?? null,
+    rough: rough.get(d.day),
   }));
   const p = period(data);
   const training = trainingOf(
@@ -497,12 +499,7 @@ export default async function ProgressPage({
               entry={{
                 fam: "day",
                 title: F.DayShort(r.day),
-                value:
-                  r.kcal === null
-                    ? "—"
-                    : r.t
-                      ? F.n(r.kcal, 0) + " / " + F.num(r.t, "kcal")
-                      : F.num(r.kcal, "kcal"),
+                value: rowKcal(r),
                 href: r.day === today ? "/oggi" : "/oggi/" + r.day,
                 ...(scores.get(r.day) ? { score: scores.get(r.day)! } : {}),
               }}

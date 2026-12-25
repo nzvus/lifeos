@@ -3,9 +3,11 @@
  * The day's whole food on its own bar (BD-46; the user, 24 Dec: «due range configurabili su
  * un'unica tile, di quelle con le barre», «i testi non mi piacciono»): the number over it, what is
  * logged by meal, then two handles; what lies between them is hatched. Untouched, the tick beside
- * it says «all logged»; pulled, it says the range; lit, a tap opens the day again. A finger drags
- * the nearest end sideways, a tap brings it there, up and down is the page's. It keeps its fingers
- * (`OWN_FINGER`). Its place saves, and says `said` back.
+ * it says «all logged»; pulled, it says the range. Lit on a range, a tap only opens the bar to be
+ * changed, its handles where they were: the range holds till another is said, and ticked unchanged
+ * it is lit again. Lit on «all logged», it opens the day. A finger drags the nearest end sideways,
+ * a tap brings it there, up and down is the page's. It keeps its fingers (`OWN_FINGER`). Its place
+ * saves, says `said` back, and keeps what was pulled and not said (`draft`, as «Ripeti»'s).
  */
 import {
   useRef,
@@ -22,9 +24,11 @@ import { WORDS } from "./words";
 
 const W = WORDS.dayTotal;
 type Range = { low: number; high: number };
+/** As pulled: `low` null where that end never was, so it is what is logged, whatever that becomes. */
+export type DayPulled = { low: number | null; high: number };
 type End = keyof Range;
 /** What is said of the day: all logged, from–to, or nothing yet. */
-export type DaySaid = "whole" | Range | null;
+export type DaySaid = "whole" | DayPulled | null;
 
 const STEP = 100;
 const TWICE_MS = 400;
@@ -52,7 +56,7 @@ export function dayTotalTop(eaten: number, high = 0): number {
 type Press = {
   x: number;
   y: number;
-  was: Range | null;
+  was: DayPulled | null;
   from: Range;
   end: End | null;
   axis: "h" | "v" | null;
@@ -62,6 +66,9 @@ export function DayTotal({
   meals,
   said,
   party = false,
+  saving = false,
+  draft,
+  onDraft,
   onSay,
 }: {
   /** What is logged, by meal, in the day's order; `moment` its colour's name. */
@@ -69,18 +76,30 @@ export function DayTotal({
   said: DaySaid;
   /** The day was just closed whole: celebrated once (W-152). */
   party?: boolean;
-  onSay: (said: DaySaid) => void;
+  /** What was said is on its way: the tick waits. */
+  saving?: boolean;
+  /** What was pulled and left unsaid, asked as it opens; `onDraft` is told each pull. */
+  draft?: () => DayPulled | undefined;
+  onDraft?: (pulled: DayPulled | null) => void;
+  /** `size`: the range in words, as the bar shows it. */
+  onSay: (said: DaySaid, size: string) => void;
 }) {
   const eaten = Math.round(meals.reduce((a, m) => a + m.kcal, 0));
   // null: untouched, both ends at what is logged, whatever is logged next
-  const [pulled, setPulled] = useState<Range | null>(null);
+  const [pulled, setPulled] = useState<DayPulled | null>(() => draft?.() ?? null);
+  // the range said that was opened to be changed: it holds till another is said
+  const [opened, setOpened] = useState<string | null>(null);
+  const held = JSON.stringify(said);
+  // another is in: this one, back by «Annulla», is lit. Not while it saves: it may fail
+  if (opened !== null && opened !== held && !saving) setOpened(null);
   const [live, setLive] = useState<End | null>(null);
   const bar = useRef<HTMLDivElement>(null);
   const press = useRef<Press | null>(null);
   const last = useRef(-TWICE_MS);
   const holiday = useHoliday(party);
 
-  const on = said !== null;
+  const on = said !== null && opened !== held;
+  const same = !on && said !== null && JSON.stringify(pulled) === held;
   const shown = on ? (said === "whole" ? null : said) : pulled;
   // food logged since moves the low end up, and the high one only once past it
   const r = {
@@ -88,18 +107,24 @@ export function DayTotal({
     high: Math.max(eaten, shown?.high ?? 0),
   };
   const top = dayTotalTop(eaten, shown?.high);
-  const whole = on ? said === "whole" : r.high === eaten;
+  const whole = on ? said === "whole" : !same && r.high === eaten;
   const point = r.low === r.high;
 
   const pc = (v: number) => ((Math.min(top, v) / top) * 100).toFixed(2) + "%";
   const snap = (v: number) =>
     v <= eaten + STEP / 2 ? eaten : Math.min(top, Math.round(v / STEP) * STEP);
-  const put = (end: End, from: Range, v: number) =>
-    setPulled(
-      end === "high"
-        ? { low: from.low, high: Math.max(from.low, snap(v)) }
-        : { low: Math.min(from.high, snap(v)), high: from.high },
-    );
+  const pull = (to: DayPulled | null) => {
+    setPulled(to);
+    onDraft?.(to);
+  };
+  const put = (end: End, from: Range, v: number) => {
+    const to = { ...from, [end]: snap(v) };
+    if (end === "high") to.high = Math.max(from.low, to.high);
+    else to.low = Math.min(from.high, to.low);
+    // an end at the log is one not pulled
+    const low = to.low > eaten ? to.low : null;
+    pull(low === null && to.high === eaten ? null : { low, high: to.high });
+  };
   /** The kcal under a finger's x. */
   const under = (x: number) => {
     const b = bar.current!.getBoundingClientRect();
@@ -148,7 +173,7 @@ export function DayTotal({
     press.current = null;
     setLive(null);
     // the page took the finger to scroll: what it moved goes back
-    setPulled(p.was);
+    pull(p.was);
   };
   const keys = (end: End) => (e: KeyboardEvent) => {
     const to = { Home: eaten, End: top }[e.key] ?? r[end] + (JUMP[e.key] ?? NaN);
@@ -239,6 +264,7 @@ export function DayTotal({
         type="button"
         className={"k-repeat-key tick" + (on ? " on" : "")}
         aria-pressed={on}
+        disabled={saving}
         aria-label={on ? W.open : whole ? W.whole : W.rough(size)}
         onClick={(e) => {
           // the second tap of a double one: said once, not said and opened again. The key's own
@@ -246,9 +272,20 @@ export function DayTotal({
           const twice = e.timeStamp - last.current < TWICE_MS;
           last.current = e.timeStamp;
           if (twice) return;
-          // opened again, its ends stay where they were said
-          if (on) setPulled(shown);
-          onSay(on ? null : whole ? "whole" : r);
+          if (on && said !== "whole") {
+            // opened to be changed: what was pulled and left, else its ends where they were said
+            setPulled(draft?.() ?? said);
+            return setOpened(held);
+          }
+          if (same) {
+            onDraft?.(null);
+            return setOpened(null);
+          }
+          if (on) pull(null);
+          onSay(
+            on ? null : whole ? "whole" : { low: pulled?.low ?? null, high: r.high },
+            size,
+          );
         }}
       >
         <Glyph of={{ ui: "done" }} size="s" decorative />

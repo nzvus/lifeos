@@ -1,6 +1,7 @@
 "use client";
 /** The day's whole food in the gallery (BD-46): nothing said, all logged, a range, one value, an
- * empty day, one past the bar's usual end, a range the log has since passed. */
+ * empty day, one past the bar's usual end, both ends pulled, a range the log has since passed, one
+ * on its way to be saved. */
 import { useState } from "react";
 import { DayTotal, type DaySaid } from "@lifeos/kit";
 
@@ -12,10 +13,11 @@ const DAY = [
 const SAMPLES: { key: string; meals: typeof DAY; said: DaySaid }[] = [
   { key: "new", meals: DAY, said: null },
   { key: "whole", meals: DAY, said: "whole" },
-  { key: "range", meals: DAY, said: { low: 3200, high: 4400 } },
+  { key: "range", meals: DAY, said: { low: null, high: 4400 } },
   { key: "one", meals: DAY, said: { low: 3000, high: 3000 } },
   { key: "empty", meals: [], said: null },
   { key: "most", meals: DAY.map((m) => ({ ...m, kcal: 14 * m.kcal })), said: null },
+  { key: "both", meals: DAY, said: { low: 3200, high: 4400 } },
   { key: "passed", meals: DAY, said: { low: 1200, high: 2600 } },
 ];
 
@@ -35,6 +37,12 @@ export function DayTotalSample() {
       {SAMPLES.map((s) => (
         <One {...s} key={s.key} />
       ))}
+      <DayTotal
+        meals={DAY}
+        said={{ low: null, high: 4400 }}
+        saving
+        onSay={() => undefined}
+      />
     </section>
   );
 }

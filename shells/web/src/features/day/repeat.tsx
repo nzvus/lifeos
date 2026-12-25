@@ -41,7 +41,7 @@ export type RepeatActions = {
 
 /** What an entry's panel leaves unsaved, and its commands whose answer never came, in order. */
 type Kept = { draft?: RepeatDraft; lost: { what: string; id: string }[] };
-/** Held by the day, by entry: a row or a box drawn anew finds it. */
+/** Held in `kept.ts`, by entry: a row or a box drawn anew finds it. */
 export type RepeatsKept = Map<string, Kept>;
 
 /**

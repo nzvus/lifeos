@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { NutrientsData } from "@lifeos/kit";
-import { period, periodPills, trainingOf, weightChange } from "./period";
+import { period, periodPills, rowKcal, trainingOf, weightChange } from "./period";
 
 const day = (kcal: number, protein: number, t = 2000): NutrientsData => ({
   kcal: { v: kcal, t },
@@ -24,6 +24,40 @@ describe("«Il periodo»", () => {
     });
     expect(p.rows.map((r) => r.kcal)).toEqual([2000, null, 2400, null]);
     expect(period([{ day: "2026-10-18", nutrients: null }]).nutrients).toBeNull();
+  });
+
+  it("a day said roughly: its row the range, the mean its middle and «≈», its grams the log's (BD-46)", () => {
+    const p = period([
+      { day: "2026-10-15", nutrients: day(2000, 140) },
+      {
+        day: "2026-10-16",
+        nutrients: day(1640, 60),
+        rough: { low: null, high: 7000 },
+      },
+      { day: "2026-10-17", nutrients: day(0, 0), rough: { low: 3000, high: 3000 } },
+      { day: "2026-10-18", nutrients: null },
+    ]);
+    expect(p.rows.map(rowKcal)).toEqual([
+      "2.000 / 2.000\u00a0kcal",
+      "≈\u00a01.640–7.000 / 2.000\u00a0kcal",
+      "≈\u00a03.000 / 2.000\u00a0kcal",
+      "—",
+    ]);
+    expect(p.logged).toBe(3);
+    expect(p.nutrients!.kcal).toEqual({
+      v: (2000 + 4320 + 3000) / 3,
+      t: 2000,
+      about: true,
+    });
+    expect(p.nutrients!.macros[0]!.v).toBe(100);
+    const alone = period([
+      { day: "2026-10-18", nutrients: null, rough: { low: null, high: 3000 } },
+    ]);
+    expect([alone.logged, alone.nutrients, alone.rows.map(rowKcal)]).toEqual([
+      1,
+      null,
+      ["≈\u00a00–3.000\u00a0kcal"],
+    ]);
   });
 });
 

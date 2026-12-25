@@ -50,6 +50,8 @@ export type NutrientsData = {
   }[];
   kcal?: {
     v: number;
+    /** A day in it was said roughly (BD-46): «≈». */
+    about?: boolean;
     planned?: number;
     /** What the rest of its whole holds (a ruolo's other meals, FD-55, Q-73): judged with it. */
     others?: number;
@@ -401,7 +403,7 @@ export function nutrientsL1(
         const h = scale !== null ? heat(held, k.zones, scale, planned) : null;
         const intake = held + planned;
         return {
-          v: F.n(k.v, 0),
+          v: (k.about ? "≈\u00a0" : "") + F.n(k.v, 0),
           /** With what is planned, written out (FD-34 «→»; his 14 Nov: «devi fare la somma a mente»). */
           withPlan: planned ? F.n(k.v + planned, 0) : null,
           t: t === null ? null : F.num(t, "kcal"),
@@ -434,6 +436,7 @@ export function nutrientsL1(
               : null,
           aria:
             "Energia: " +
+            (k.about ? "circa " : "") +
             F.num(k.v, "kcal") +
             (planned ? ", " + F.num(planned, "kcal") + " previste" : "") +
             (t === null ? "" : ", obiettivo " + F.num(t, "kcal")) +

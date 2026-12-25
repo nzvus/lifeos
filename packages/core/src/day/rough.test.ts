@@ -39,7 +39,7 @@ describe("a day said roughly (BD-46)", () => {
     expect(await said(a)).toEqual({ "2026-12-25": FEAST });
     expect(await said(b)).toEqual({});
     await setRough(db, b, "2026-12-25", null);
-    const typed = { low: 5000, high: 5000 };
+    const typed = { low: null, high: 5000 };
     await setRough(db, a, "2026-12-25", typed);
     expect(await said(a)).toEqual({ "2026-12-25": typed });
     await setRough(db, a, "2026-12-25", null);
@@ -71,6 +71,7 @@ describe("a day said roughly (BD-46)", () => {
       { low: 5000, high: 4000 },
       { low: 0, high: 50_000 },
       { low: 0, high: 0 },
+      { low: null, high: 0 },
     ])
       await expect(setRough(db, a, "2026-12-27", bad)).rejects.toThrow();
   });

@@ -11,7 +11,8 @@
  *               done), meals and drinks apart, the share done; a day still going counts only what
  *               is due by now
  * A day said roughly (BD-46) is judged on neither `dayTargets` nor the protein spread: its log
- * is not its food; its night and its habits still count, and it is in no other day's mean.
+ * is not its food; its night and its habits still count, and it is in no other day's mean. It never
+ * scores better than the same day closed whole on its log: the lower of the two, with its parts.
  * Built from the day box's data (`presentDay`), so the bars and the score
  * read the same numbers.
  */
@@ -160,13 +161,23 @@ export function dayScore(p: {
   weightKg?: number | null;
   /** The person's weights for the scores (V-16). */
   weights?: WeightBook;
-  /** Said roughly (BD-46): its food is not judged. */
+  /** Said roughly (BD-46): its food is not judged, unless that would raise the score. */
   rough?: boolean;
 }): BoxEntry["score"] | undefined {
+  if (!p.rough) return scoreOf(p, true);
+  const [said, whole] = [scoreOf(p, false), scoreOf(p, true)];
+  return said && whole && whole.value! < said.value! ? whole : said;
+}
+
+/** The score with its food judged, or left out. */
+function scoreOf(
+  p: Parameters<typeof dayScore>[0],
+  food: boolean,
+): BoxEntry["score"] | undefined {
   const items = [...p.day.timed, ...p.day.untimed];
-  const targets = targetsCut(p.rough ? null : p.nutrients, p.now !== null);
+  const targets = targetsCut(food ? p.nutrients : null, p.now !== null);
   const habits = habitsCut(items, p.now);
-  const spread = proteinSpread(p.rough ? [] : items, p.weightKg ?? null, p.now !== null);
+  const spread = proteinSpread(food ? items : [], p.weightKg ?? null, p.now !== null);
   const s = score(
     DAY,
     {
@@ -243,20 +254,18 @@ export function presentWeek(p: WeekIn): Map<IsoDate, Present> {
 
 /**
  * Each day's limits with their mean over the 7 days up to it with food logged, of the days
- * given (dossiers/ranges.md §5). A day's box is copied, never changed: a kept one (DT-63,
+ * given (dossiers/ranges.md §5); one said roughly is in its own alone (BD-46). A day's box is copied, never changed: a kept one (DT-63,
  * `week-kept.ts`) is given again on the next load.
  */
 export function withMeans(
   out: Map<IsoDate, Present>,
   rough?: RoughDays,
 ): Map<IsoDate, Present> {
-  const fed = [...out.entries()].filter(
-    ([d, x]) => (x.nutrients.kcal?.v ?? 0) > 0 && !rough?.has(d),
-  );
+  const fed = [...out.entries()].filter(([, x]) => (x.nutrients.kcal?.v ?? 0) > 0);
   for (const [day, x] of out) {
     // The 7 days up to this one (dossiers/ranges.md §5), of the days loaded.
     const before = fed
-      .filter(([d]) => d <= day && d > addDays(day, -7))
+      .filter(([d]) => d <= day && d > addDays(day, -7) && (d === day || !rough?.has(d)))
       .map(([, y]) => y.nutrients.limits ?? []);
     if (before.length < 2) continue;
     const limits = (x.nutrients.limits ?? []).map((l) => {

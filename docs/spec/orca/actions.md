@@ -51,4 +51,4 @@
 | ACT-47 | OBJ-66 | compare | the window widened: day → week → month | reframe §3, §4 |
 | ACT-48 | OBJ-73 | filter | the area chips Food · Body; each list by its type's sort keys (use, score where judged, name, its numbers), each both ways | PAT-95, PAT-42; his W-21, 29 Nov |
 | ACT-49 | OBJ-01 | delete | its card's actions row: the trash icon at the end; or a swipe left (any entry) | PAT-101, FOOD-47 |
-| ACT-50 | OBJ-66 | change | the same bar: its two ends pulled, its tick says the range; lit, it takes it back | BD-46 |
+| ACT-50 | OBJ-66 | change | the same bar: its two ends pulled, its tick says the range; lit, it opens the bar to change it, the range said holding meanwhile | BD-46 |

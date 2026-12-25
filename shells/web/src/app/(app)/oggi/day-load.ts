@@ -450,6 +450,7 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
     whole && dayByMeal(whole.nutrients, items, kinds, (i) => present(i).title);
   const { card, facts } = dayCardOf({
     byMeal: food ? byMeal : null,
+    rough: closed === "complete" ? undefined : rough.get(date),
     items,
     date,
     clock,

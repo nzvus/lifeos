@@ -27,7 +27,7 @@ vi.mock("./Toast", () => ({
 }));
 
 import { ClockPicker } from "./ClockPicker";
-import { DayTotal, dayTotalTop, type DaySaid } from "./DayTotal";
+import { DayTotal, dayTotalTop, type DayPulled, type DaySaid } from "./DayTotal";
 import { SwipeRow } from "./SwipeRow";
 import { Repeat, type RepeatAt, type RepeatDraft } from "./Repeat";
 
@@ -336,16 +336,23 @@ describe("PL-44: «Ripeti»'s block", () => {
 
 describe("BD-46: the day's whole food on its bar", () => {
   /** A bar 800 px wide from x 0 (10 kcal a px), 1.640 logged. */
-  function bar(from: DaySaid = null, kcal = 1640) {
-    const day = { said: from, kcal };
+  function bar(from: DaySaid = null, kcal = 1640, draft?: DayPulled) {
+    const day = { said: from, kcal, saving: false, fails: false };
     const told: DaySaid[] = [];
+    const kept = { draft };
     const see = () =>
       all(
         fake.draw(() =>
           DayTotal({
             meals: [{ key: "a", kcal: day.kcal, moment: "lunch" }],
             said: day.said,
-            onSay: (x) => void (told.push(x), (day.said = x)),
+            saving: day.saving,
+            draft: () => kept.draft,
+            onDraft: (x) => void (kept.draft = x ?? undefined),
+            onSay: (x) => {
+              told.push(x);
+              if (!day.fails) day.said = x;
+            },
           }),
         ),
       );
@@ -373,7 +380,7 @@ describe("BD-46: the day's whole food on its bar", () => {
     const tick = (after = 1000) =>
       call(of("k-repeat-key"), "onClick", { timeStamp: (now += after) });
     const name = () => of("k-repeat-key")["aria-label"];
-    return { day, told, see, of, send, drag, ends, tick, name };
+    return { day, kept, told, see, of, send, drag, ends, tick, name };
   }
 
   it("untouched its tick says all logged; lit, it opens the day again", () => {
@@ -388,7 +395,7 @@ describe("BD-46: the day's whole food on its bar", () => {
     expect(b.told).toEqual(["whole", null]);
   });
 
-  it("pulled, the high end first, it says the range; opened again its ends stay", () => {
+  it("pulled, the high end first, it says the range; opened to be changed its ends stay", () => {
     const b = bar();
     b.drag(164, 300);
     expect(b.ends()).toEqual([1640, 3000]);
@@ -397,8 +404,75 @@ describe("BD-46: the day's whole food on its bar", () => {
     expect(b.name()).toBe("Segna circa 2.400–3.000 kcal");
     b.tick();
     b.tick();
-    expect(b.told).toEqual([{ low: 2400, high: 3000 }, null]);
-    expect(b.ends()).toEqual([2400, 3000]);
+    const said = { low: 2400, high: 3000 };
+    expect([b.told, b.day.said, b.ends()]).toEqual([[said], said, [2400, 3000]]);
+    expect(b.name()).toBe("Segna circa 2.400–3.000 kcal");
+    // ticked unchanged it is lit again, nothing said
+    b.tick();
+    expect([b.told.length, b.name()]).toEqual([1, "Riapri la giornata"]);
+    // changed, the new one is said over it; put back by «Annulla», the old one is lit
+    b.tick();
+    b.drag(300, 400);
+    expect(b.day.said).toEqual(said);
+    b.tick();
+    b.see();
+    expect(b.told[1]).toEqual({ low: 2400, high: 4000 });
+    b.day.said = said;
+    expect([b.name(), b.ends()]).toEqual(["Riapri la giornata", [2400, 3000]]);
+  });
+
+  it("opened and pulled back to the log it is «all logged»; one not saved stays open, as pulled", () => {
+    const b = bar({ low: null, high: 3000 });
+    b.tick();
+    b.drag(300, 164);
+    expect(b.name()).toBe("Chiudi la giornata: ho segnato tutto");
+    b.tick();
+    expect(b.told).toEqual(["whole"]);
+    fake.leave();
+    const c = bar({ low: null, high: 3000 });
+    c.tick();
+    c.drag(300, 500);
+    c.day.fails = true;
+    c.tick();
+    expect([c.ends(), c.name()]).toEqual([[1640, 5000], "Segna circa 1.640–5.000 kcal"]);
+  });
+
+  it("a low end never pulled, or put back, is said as the log's, not as a number", () => {
+    const b = bar(null, 9016);
+    b.drag(601, 733);
+    b.tick();
+    expect(b.told).toEqual([{ low: null, high: 11_000 }]);
+    b.day.kcal = 1640;
+    expect(b.ends()[0]).toBe(1640);
+    fake.leave();
+    const c = bar();
+    c.drag(164, 400);
+    c.drag(170, 250);
+    c.drag(250, 100);
+    c.tick();
+    expect(c.told).toEqual([{ low: null, high: 4000 }]);
+  });
+
+  it("what was pulled and not said is there again; on a range said, once it is opened", () => {
+    const b = bar();
+    b.drag(164, 400);
+    fake.leave();
+    const c = bar(null, 1640, b.kept.draft);
+    expect([c.ends(), c.name()]).toEqual([[1640, 4000], "Segna circa 1.640–4.000 kcal"]);
+    c.drag(400, 164);
+    expect([c.kept.draft, c.ends()]).toEqual([undefined, [1640, 1640]]);
+    fake.leave();
+    const d = bar({ low: 2000, high: 3000 }, 1640, { low: null, high: 5000 });
+    expect(d.ends()).toEqual([2000, 3000]);
+    d.tick();
+    expect(d.ends()).toEqual([1640, 5000]);
+  });
+
+  it("while it saves the tick waits", () => {
+    const b = bar();
+    expect(b.of("k-repeat-key")["disabled"]).toBe(false);
+    b.day.saving = true;
+    expect(b.of("k-repeat-key")["disabled"]).toBe(true);
   });
 
   it("the ends never cross, nor go under the log or past the bar's end", () => {
@@ -453,7 +527,8 @@ describe("BD-46: the day's whole food on its bar", () => {
     expect(b.ends()).toEqual([3000, 4000]);
     b.tick();
     b.tick(150);
-    expect(b.told).toEqual([null]);
+    // opened, and not shut again
+    expect([b.told, b.name()]).toEqual([[], "Segna circa 3.000–4.000 kcal"]);
   });
 
   it("food logged since moves the low end up, never lowers the high; untouched it follows", () => {

@@ -2,33 +2,29 @@
 /**
  * The day's food said whole or roughly, at the foot of its timeline (BD-46, ACT-44, ACT-50): the
  * kit's `DayTotal`. What a tap says is shown at once; the server's answer then holds, a save not
- * done puts it back and says so (`stored`); each has its «Annulla». A day closed whole is
- * celebrated once, on its tap, never on a reload (W-152).
+ * done puts it back and says so (`stored`); each has its «Annulla». What was pulled and not said
+ * is kept for its day (`kept.ts`). A day closed whole is celebrated once, on its tap, never on a
+ * reload (W-152).
  */
-import { useRef, useState } from "react";
-import { DayTotal, F, stored, type DaySaid } from "@lifeos/kit";
+import { useState } from "react";
+import { DayTotal, stored, type DaySaid } from "@lifeos/kit";
 import { usePending } from "@/features/add/pending";
 import { undoOf } from "@/features/add/things-view";
 import { rough as W } from "@/i18n/rough";
+import { kept as unsaid } from "./kept";
 import type { LoggedMeal } from "./said-day";
 
-const words = (said: DaySaid) =>
-  said === null
-    ? W.open
-    : said === "whole"
-      ? W.whole
-      : W.range(
-          said.low === said.high
-            ? F.num(said.low, "kcal")
-            : F.range(said.low, said.high, "kcal"),
-        );
+const words = (said: DaySaid, size: string) =>
+  said === null ? W.open : said === "whole" ? W.whole : W.range(size + "\u00a0kcal");
 
 export function SayDay({
+  day,
   meals,
   said: kept,
   say,
   revert,
 }: {
+  day: string;
   meals: readonly LoggedMeal[];
   /** As the server holds it. */
   said: DaySaid;
@@ -41,18 +37,18 @@ export function SayDay({
   const [tapped, setTapped] = useState<{ over: string; said: DaySaid } | null>(null);
   if (tapped && tapped.over !== held) setTapped(null);
   const [party, setParty] = useState(false);
-  const saving = useRef(false);
-  const send = async (said: DaySaid) => {
-    if (saving.current) return;
-    saving.current = true;
+  const [saving, setSaving] = useState(false);
+  const send = async (said: DaySaid, size: string) => {
+    setSaving(true);
     setParty(false);
     setTapped({ over: held, said });
     await stored(
       async () => {
         const done = await say(said);
         if (!done) return false;
+        unsaid.totals.delete(day);
         setParty(said === "whole");
-        toast?.(words(said), undoOf(revert, done));
+        toast?.(words(said, size), undoOf(revert, done));
         return true;
       },
       (why) => {
@@ -60,14 +56,19 @@ export function SayDay({
         toast?.(why);
       },
     );
-    saving.current = false;
+    setSaving(false);
   };
   return (
     <DayTotal
       meals={meals}
       said={tapped ? tapped.said : kept}
       party={party}
-      onSay={(said) => void send(said)}
+      saving={saving}
+      draft={() => unsaid.totals.get(day)}
+      onDraft={(pulled) =>
+        void (pulled ? unsaid.totals.set(day, pulled) : unsaid.totals.delete(day))
+      }
+      onSay={(said, size) => void send(said, size)}
     />
   );
 }

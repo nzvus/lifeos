@@ -1,6 +1,6 @@
 /**
  * core/day/rough.ts — a day not all logged, said roughly (BD-46): its own `day_rough` decision
- * (MOD-44), one a day, the range as the person pulled it (`engines/body/rough.ts`). Never an entry,
+ * (MOD-44), one a day, the range as the person pulled it, its low end only when it was (`engines/body/rough.ts`). Never an entry,
  * no macros. A day closed whole is read as closed and nothing else; one an older version closed
  * «in part» is an open day, so its range counts.
  */
@@ -17,8 +17,8 @@ import { isPartial } from "./closure";
 
 const kcal = z.number().int().min(0).max(ROUGH_MAX_KCAL);
 export const roughInput = z
-  .object({ low: kcal, high: kcal })
-  .refine((r) => r.low <= r.high && r.high > 0);
+  .object({ low: kcal.nullable(), high: kcal })
+  .refine((r) => (r.low ?? 0) <= r.high && r.high > 0);
 
 type Row = { kind: string; day: IsoDate; payload: unknown };
 

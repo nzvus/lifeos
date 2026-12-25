@@ -11,4 +11,6 @@
    `DayClose`, `DayRough` and the four levels out. Places: `oggi/day-drawn.tsx`, for the server's page and the device's; the act is
    `sayDay` in `oggi/day-acts.ts`, run by both; the gallery.
 6. [x] The migration's undo, tried on a local copy (`undo-0020.sql`).
-7. [ ] «migrate», then the merge.
+7. [x] The critic's findings (25 Dec): score, card, band, Andamento, the range that holds while changed,
+   the kept pull, the low end, the waiting tick. Places: proposal § «Who reads a day's eaten total».
+8. [ ] «migrate», then the merge.

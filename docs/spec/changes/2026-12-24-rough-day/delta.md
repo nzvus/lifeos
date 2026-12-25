@@ -4,7 +4,8 @@ Merged into the spec with the code, on the same branch.
 
 ## ADDED
 
-- **BD-46** (domains/body.md, Z2; OBJ-66) A day's food said whole or roughly, on its own bar.
+- **BD-46** (domains/body.md, Z2; OBJ-66) A day's food said whole or roughly, on its own bar; what every
+  reader of the day's kcal makes of it; the range that holds while it is changed.
 - **ACT-50** (orca/actions.md), **ATT-170** (orca/attributes.md).
 
 ## MODIFIED
@@ -13,4 +14,4 @@ Merged into the spec with the code, on the same branch.
 - **MOD-44** (model.md, Z2) A day said roughly is a decision.
 - **ACT-44** (orca/actions.md) The day closed whole by the same bar's tick; «Manca qualcosa» is said no
   more, the days that hold it keep it.
-- **VIS-90** (2026-12-02-day-card/delta.md, Z4; ACT-44) Its named exception: the celebration is worn by the bar.
+- **VIS-90** (archive/2026-12-02-day-card/delta.md, Z4; ACT-44) Its named exception: the celebration is worn by the bar.

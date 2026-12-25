@@ -8335,7 +8335,8 @@ body > .k-page {
 .k-daytotal-bar > .k-mbar-part:first-child {
   border-radius: var(--r-mark) 0 0 var(--r-mark);
 }
-.k-daytotal-span {
+.k-daytotal-span,
+.k-ebar-span {
   position: absolute;
   top: 0;
   bottom: 0;
