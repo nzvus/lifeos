@@ -153,15 +153,11 @@ export const MODEL_WORDS: Record<string, ModelWords> = {
     fam: "drink",
     sub: "water",
     intro:
-      "Quanto hai bevuto contro quanto serve a quest’ora, contando l’allenamento e l’acqua dei cibi.",
+      "Quanto hai bevuto contro quanto serve a quest’ora, contando l’allenamento e l’acqua nel cibo. Dal cibo ne conta fino a 1 litro (mezzo per una donna): almeno 1,5 litri vanno bevuti, come consiglia la DGE tedesca.",
     parts: {
       expected: {
-        name: "Bevuta vs attesa a quest’ora",
-        why: "Il bisogno del giorno distribuito sulle ore da sveglio, contro quanto hai bevuto finora.",
-      },
-      afterTraining: {
-        name: "Dopo l’allenamento",
-        why: "1,25–1,5 volte il sudore stimato, entro 2 ore dalla fine.",
+        name: "Bevuta e nel cibo vs attesa a quest’ora",
+        why: "Il bisogno del giorno distribuito sulle ore da sveglio, contro quanto hai bevuto e mangiato finora.",
       },
       spread: {
         name: "Distribuita nel giorno",

@@ -41,7 +41,7 @@ import { addDays, daysBetween, logicalDay } from "@lifeos/core/engines/time";
 import { readFoodChoices, readFoodEstimates } from "@lifeos/core/food/catalog";
 import { readGoals, readNumbers, readSpans, SLEEP_KINDS } from "@lifeos/core/goals";
 import { readSettings } from "@lifeos/core/account/settings";
-import { foodIds } from "@/features/day/nutrients";
+import { foodIds } from "@lifeos/core/day/food-ids";
 import { dayScores, presentWeek } from "@/features/day/day-score";
 import {
   mealScore,
@@ -49,7 +49,6 @@ import {
   sleepScore,
   waterBox,
   weighScore,
-  type ScoreContext,
 } from "@/features/day/score";
 import { choiceIds, valueRefOf } from "@/features/day/value";
 import { OpenBox } from "@/features/day/OpenBox";
@@ -64,6 +63,7 @@ import {
   trainingOf,
   weightChange,
 } from "@/features/progress/period";
+import { ctxReader, weighedFor } from "@/features/progress/ctx";
 import { partOf } from "@lifeos/core/kinds/signals";
 
 // The entries each engine reads, declared once on their signal (MOD-65, Q-541 (a)).
@@ -163,9 +163,7 @@ export default async function ProgressPage({
       readSettings(db, owner),
     ]);
   const energy = energyBoxes(week as Record<string, unknown> | null, mondayOf(end));
-  const series = weighings
-    .map((w) => ({ day: w.day, kg: w.n }))
-    .sort((a, b) => a.day.localeCompare(b.day));
+  const { series, goal } = weighedFor(weighings, goals);
   // Each day as Today presents and scores it (features/day), from the rows already read.
   const boxes = presentWeek({
     days: loaded,
@@ -175,19 +173,11 @@ export default async function ProgressPage({
     weighings: series,
     rough,
   });
-  const goal = goals.find(
-    (g) => g.source === "weight" && g.target === "reach" && g.value !== null,
-  );
   const nowMinute = dayMinute(new Date(), today, known.clock);
-  const ctxOf = (d: string): ScoreContext => ({
-    date: d,
-    clock: known.clock,
-    weighings: series.filter((w) => w.day <= d),
-    weightGoal: goal ? { value: goal.value!, since: goal.since, by: goal.by } : null,
-    nights,
+  const ctxOf = ctxReader({
+    ...{ known, today, nowMinute, series, goal, nights },
     sex: profile.sex,
-    now: d === today ? nowMinute : null,
-    weights: known.weights,
+    foods: estimates,
   });
   const scores = dayScores({
     days: loaded,

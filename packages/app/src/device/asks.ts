@@ -18,6 +18,8 @@
  */
 import type { Db } from "@lifeos/core/db/db";
 import { readWaterWeek } from "@lifeos/core/day/water-read";
+import { foodIds } from "@lifeos/core/day/food-ids";
+import { readFoodWater } from "@lifeos/core/food/catalog";
 import { readClock, readDaysAnd } from "@lifeos/core/day/read";
 import { composeDay } from "@lifeos/core/day/timeline";
 import { kindRegistry } from "@lifeos/core/kinds";
@@ -38,6 +40,8 @@ import { dayAsked, type DayAnswered, type DayAsk } from "./day";
 /** A week of water as `readWaterWeek` reads it, and the clock row it was read by. */
 type WaterWeek = Awaited<ReturnType<typeof readWaterWeek>> & {
   known: Awaited<ReturnType<typeof readClock>>;
+  /** The water of the foods on its days. */
+  foods: Awaited<ReturnType<typeof readFoodWater>>;
 };
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -168,6 +172,7 @@ export class Asks {
         sex: ask.day <= today ? read.sex : null,
         now: ask.day === today ? dayMinute(now, ask.day, read.clock) : null,
         weights: read.weights,
+        foods: read.foods,
       },
       ask.say,
     );
@@ -176,10 +181,9 @@ export class Asks {
   /** The week read whole, with the clock row it was read by (one day is read by it again). */
   private async wholeWeek(owner: Owner, day: IsoDate): Promise<WaterWeek> {
     const known = await readClock(this.db, owner);
-    return {
-      ...(await readWaterWeek(this.db, owner, day, { known, only: waterTypes })),
-      known,
-    };
+    const week = await readWaterWeek(this.db, owner, day, { known, only: waterTypes });
+    const foods = await readFoodWater(this.db, owner, week.days.flatMap(foodIds));
+    return { ...week, known, foods };
   }
 
   /** The kept week with the asked day read again (its box's types only, as the week). */

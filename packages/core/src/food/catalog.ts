@@ -42,6 +42,7 @@ import { choicePrices, formatPrices, PRICE_FIELD } from "./cost";
 import { FIBRE_TYPES, KIND_FIELDS } from "./kinds";
 import { typedMark } from "./typed-kinds";
 import { MICRO_FIELDS } from "./micros";
+import { WATER_FIELD } from "./water";
 
 export { readRecipeChoices, savedEstimates } from "./recipe-choices";
 
@@ -591,6 +592,8 @@ export async function readFoodEstimates(
       ...COMPOUND_FIELDS,
       // the share eaten of what he weighs, so a line's estimates are per 100 g weighed (FD-09)
       EDIBLE_FIELD,
+      // the water in the food, for the day's (FD-71)
+      WATER_FIELD,
       // The food's group, for a meal's variety (E7 FOOD v2).
       "group",
       // how the food is bought, his own (W-141 M2)
@@ -607,6 +610,19 @@ export async function readFoodEstimates(
     Object.freeze(v);
   }
   return out;
+}
+
+/**
+ * What `foodWater` reads of these foods and marche, alone: for the device's water box and the
+ * pages that hold no estimates. The same litres as with `readFoodEstimates`' (`water.db.test.ts`).
+ */
+export async function readFoodWater(
+  db: Db,
+  owner: Owner,
+  itemIds: readonly string[],
+): Promise<Map<string, Record<string, string>>> {
+  const fields = [WATER_FIELD, EDIBLE_FIELD, "group"];
+  return (await estimateRows(db, owner, itemIds, fields, [])).values;
 }
 
 /**

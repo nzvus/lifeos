@@ -158,6 +158,7 @@ describe("slice 5d: «Come valutiamo» reads its frames once and answers as befo
         heightCm: null,
         timeZone: zone,
         sex: null,
+        foods: new Map(),
         boundaryMin: 240,
       } as never);
       await seedEntries(db, owner, seeded(n), 300);
@@ -383,6 +384,7 @@ describe("slice 5d: «Come valutiamo» reads its frames once and answers as befo
             clock: known.clock,
             nights: n,
             sex: null,
+            foods: new Map(),
             now: null,
           });
           const a = sleepOfDay([...d.timed, ...d.untimed], ctx(nowNights));

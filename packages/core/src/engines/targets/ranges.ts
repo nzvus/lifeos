@@ -88,6 +88,18 @@ export function rangeScore(v: number, r: Range, soFar = false): number {
   return z.level === "fair" ? 1 - 0.5 * t : 0.5 - 0.5 * t;
 }
 
+/**
+ * Whether a sum that some of its parts do not say (a floor, FD-06) can be judged: only past the
+ * mark that what is missing cannot undo (Q-282 (a)) — in its good zone, or, for a limit (good from
+ * 0), over it.
+ */
+export function floorKnown(v: number, zones: readonly Zone[]): boolean {
+  const good = zones.findIndex((z) => z.level === "good");
+  if (good < 0) return false;
+  const from = zones[good]!.from;
+  return v >= (from > 0 ? from : (zones[good + 1]?.from ?? Infinity));
+}
+
 export type DayBasis = {
   /** Reference weight, kg; null when unknown. */
   weightKg: number | null;

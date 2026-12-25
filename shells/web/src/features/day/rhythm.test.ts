@@ -17,6 +17,7 @@ const ctxOf = (date: string): ScoreContext => ({
     },
   ],
   sex: null,
+  foods: new Map(),
   now: null,
 });
 
