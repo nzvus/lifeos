@@ -361,14 +361,12 @@ export function MacroRings({
               num={
                 // with something planned, a small «→» over the number (FD-34, Q-242 (a))
                 <NumUnit
-                  v={
-                    r.unknown
-                      ? asks
-                        ? "+ g"
-                        : "—"
-                      : (r.atLeast ? "≥\u00a0" : "") + F.num(Math.round(r.v), "g")
+                  v={r.unknown ? (asks ? "+ g" : "—") : F.num(Math.round(r.v), "g")}
+                  className={
+                    "k-ring-v" +
+                    (r.ahead > 0 ? " ahead" : "") +
+                    (r.atLeast && !r.unknown ? " least" : "")
                   }
-                  className={"k-ring-v" + (r.ahead > 0 ? " ahead" : "")}
                 />
               }
             />

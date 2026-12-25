@@ -3443,6 +3443,12 @@ button.k-link {
 .k-row.times .k-glyph-lead {
   display: none;
 }
+/* its tile too where the hours leave the name no room: at 320 it had 27 px, and spilled */
+@media (max-width: 340px) {
+  .k-row.times .k-box.bands > .k-top > .k-lead {
+    display: none;
+  }
+}
 /* the icon sits on the first line, closed and open: it never moves when the box opens (his
    19 Nov «le icone in alto a sinistra è meglio che stiano ferme»; VIS-40) */
 .k-top > .k-lead {
@@ -6559,6 +6565,16 @@ button.k-kname::after {
 }
 .k-box.bands .k-head > .k-hlead .k-title {
   text-align: center;
+}
+/* a day's row with its hours, on a narrow phone: the name has its tile's whole width and ends in
+   «…» there, never over the value beside it */
+@media (max-width: 360px) {
+  .k-row.times .k-box.bands:not(.is-open) .k-head > .k-hlead {
+    padding: 0 2px;
+  }
+  .k-row.times .k-box.bands:not(.is-open) .k-head > .k-hlead .k-title {
+    min-width: 0;
+  }
 }
 /* every row of cells: lower tiles, one gap */
 .k-box.bands :is(.k-actrow, .k-xor, .k-kinrow) > *,
@@ -12670,6 +12686,33 @@ button.k-ring-sq > .k-num {
   font-size: var(--fs-b3);
   font-weight: 600;
   color: var(--ink);
+}
+/* a sum some food does not say (FD-06): «≥» before its number; where the hole is too narrow for
+   both, above it, beside the arrow (Q-690 (a): the number never on its ring) */
+.k-ring-v.least::after {
+  content: "≥\00a0";
+  order: -1;
+}
+@container (max-width: 290px) {
+  .k-ring-v.least::before,
+  .k-ring-v.least::after {
+    top: calc(50% - 20px);
+    font-size: var(--fs-b4);
+    line-height: 1;
+  }
+  .k-ring-v.least::after {
+    content: "≥";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-weight: 600;
+  }
+  .k-ring-v.least.ahead::before {
+    margin-left: -5px;
+  }
+  .k-ring-v.least.ahead::after {
+    margin-left: 5px;
+  }
 }
 /* a fact shut as A (his §8, Q-250 (a)): the number and its arrow in its quality's colour, its
    chart in a chip at the right, the Elenco mini voto's size (VIS-43) */

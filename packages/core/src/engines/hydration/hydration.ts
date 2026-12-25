@@ -4,8 +4,9 @@
  *             2.0 for women; ≈ 20 % from food), plus sweat by session
  *             (≈ 0.5–2 l/h by intensity and apparent temperature, ACSM 2007),
  *             plus a margin for heat above ≈ 25 °C
- *   intake    drinks plus food water from the catalogue; habitual caffeine
- *             counts as fluid (Maughan & Griffin 2003; Killer 2014)
+ *   intake    drinks plus food water from the catalogue, one sum against that whole
+ *             need; at least DRINK_FLOOR_L of it is drunk (`foodCount`); habitual
+ *             caffeine counts as fluid (Maughan & Griffin 2003; Killer 2014)
  *   after training, weighed before and after: 1.25–1.5 × the mass lost (ACSM 2007)
  * The sweat rates by intensity and the heat margin are this engine's
  * assumptions within ACSM's range; they are constants below, to be tuned.
@@ -18,12 +19,24 @@ export type Sex = "male" | "female";
 
 /** EFSA 2010 adequate intake of total water, litres a day. */
 const EFSA_TOTAL_L: Record<Sex, number> = { male: 2.5, female: 2.0 };
-/** The usual share of total water that comes from food, when the catalogue does not say. */
+/** The least food gives of the total water (EFSA 2010: 20–30 %): what an unlogged meal is taken for. */
 const FOOD_SHARE = 0.2;
+/**
+ * Litres a day to drink however much water the food holds: the DGE's «rund 1,5 Liter jeden Tag»
+ * for healthy adults (its reference table: 1.41 l of drinks at 25–50 years). A guide value, no
+ * body names a minimum. Without it a day rich in fruit and vegetables would advise well under 1 l.
+ */
+const DRINK_FLOOR_L = 1.5;
 /** The 2 h before bed when little is drunk (nocturia: AAFP 2025, ICS; consensus). */
 export const BED_TAPER_MIN = 120;
 /** Sweat, litres per hour, at 20 °C apparent, by intensity. */
-const SWEAT_L_H = { low: 0.5, moderate: 1.0, high: 1.5 } as const;
+const SWEAT_L_H = {
+  low: 0.5,
+  moderate: 1.0,
+  high: 1.5,
+  /** A gym session that names none: 0.69 ± 0.18 l/h, 8 men, the one measure found (1985, PMID 4030189). */
+  lifting: 0.7,
+} as const;
 /** + litres per hour for each °C of apparent temperature above 20, within 0.5–2 l/h. */
 const SWEAT_PER_DEGREE = 0.05;
 const SWEAT_RANGE = { min: 0.5, max: 2 };
@@ -50,20 +63,13 @@ type Reason =
   | { type: "training"; litres: number; minutes: number; apparentC: number | null }
   | { type: "heat"; litres: number; maxApparentC: number };
 
-type Need = {
-  /** What to drink today, litres: total need minus food water. */
-  drinks: number;
-  total: number;
-  foodWater: number;
-  reasons: Reason[];
-};
+/** The day's whole need, litres (drinks and food together), and why. */
+type Need = { total: number; reasons: Reason[] };
 
 export function dailyNeed(p: {
   sex: Sex;
   sessions: readonly Session[];
   maxApparentC: number | null;
-  /** Water from the day's food (catalogue), litres; null when unknown. */
-  foodWaterL?: number | null | undefined;
 }): Need {
   const base = EFSA_TOTAL_L[p.sex];
   const reasons: Reason[] = [{ type: "base", litres: base }];
@@ -83,12 +89,26 @@ export function dailyNeed(p: {
     total += l;
     reasons.push({ type: "heat", litres: round2(l), maxApparentC: p.maxApparentC });
   }
-  const foodWater = p.foodWaterL ?? base * FOOD_SHARE;
+  return { total: round2(total), reasons };
+}
+
+/**
+ * The food's water so far, litres: what the logged food holds, or the least food gives by this part
+ * of the waking day when that is more (`guessed`: a meal not logged is no meal skipped). `counted`
+ * is what of it goes against the need, so that DRINK_FLOOR_L is always left to drink.
+ */
+export function foodCount(p: { sex: Sex; eatenL: number; awake: number }): {
+  litres: number;
+  counted: number;
+  guessed: boolean;
+} {
+  const base = EFSA_TOTAL_L[p.sex];
+  const least = base * FOOD_SHARE * p.awake;
+  const litres = Math.max(p.eatenL, least);
   return {
-    drinks: round2(Math.max(0, total - foodWater)),
-    total: round2(total),
-    foodWater: round2(foodWater),
-    reasons,
+    litres,
+    counted: Math.min(litres, base - DRINK_FLOOR_L),
+    guessed: least > p.eatenL,
   };
 }
 
@@ -104,7 +124,13 @@ export function afterTraining(
 
 type Drink = { minute: number; litres: number };
 
-/** Litres due by `now`: the drinks need spread evenly over the waking hours (the «previsto»
+/** The part of the waking day gone by `now`, 0–1. */
+export function awakeBy(p: { wake: number; bed: number; now: number }): number {
+  const awake = p.bed - p.wake;
+  return awake > 0 ? Math.min(1, Math.max(0, (p.now - p.wake) / awake)) : 0;
+}
+
+/** Litres due by `now`: the need spread evenly over the waking hours (the «previsto»
  * of the day's water, his §287–§290). */
 export function dueByNow(p: {
   needL: number;
@@ -112,60 +138,46 @@ export function dueByNow(p: {
   bed: number;
   now: number;
 }): number {
-  const awake = p.bed - p.wake;
-  return awake > 0 ? p.needL * Math.min(1, Math.max(0, (p.now - p.wake) / awake)) : 0;
+  return p.needL * awakeBy(p);
 }
 
 type WaterIn = {
   drinks: readonly Drink[];
+  /** The food's water by now that counts (`foodCount`). */
+  foodL: number;
+  /** The whole need, drinks and food. */
   needL: number;
   wake: number;
   bed: number;
   now: number;
-  session?: { endMinute: number; sweatL: number } | undefined;
-};
-/** The drinks each criterion counts: up to now; within 2 h after the session. */
-const counted = {
-  expected: (p: WaterIn) => (d: Drink) => d.minute <= p.now,
-  afterTraining: (p: WaterIn) => (d: Drink) =>
-    !!p.session &&
-    d.minute >= p.session.endMinute &&
-    d.minute <= p.session.endMinute + 120,
 };
 const litres = (ds: readonly Drink[]) => ds.reduce((a, d) => a + d.litres, 0);
 
-/** The water's criteria by drink (MOD-61), keyed by its place in the list. */
+/** The water's criterion by drink (MOD-61), keyed by its place in the list, and the food's part. */
 export function waterCuts(p: WaterIn) {
-  const by = (counts: (d: Drink) => boolean) =>
-    shareCut(
-      "drink",
-      p.drinks.map((d, i) => ({ key: String(i), amount: counts(d) ? d.litres : 0 })),
-    );
   return {
-    expected: by(counted.expected(p)),
-    afterTraining: by(counted.afterTraining(p)),
+    expected: shareCut("drink", [
+      ...p.drinks.map((d, i) => ({
+        key: String(i),
+        amount: d.minute <= p.now ? d.litres : 0,
+      })),
+      { key: "food", amount: p.foodL },
+    ]),
   };
 }
 
 /**
  * The water score's parts, 0–1:
- *   expected       drunk by now against the drinks need spread evenly over the waking hours
- *   afterTraining  drunk within 2 h after the session against 1.25 × its sweat (null without one)
+ *   expected       drunk by now and the food's water against the need spread over the waking hours
  *   spread         doses of ≤ 0.5 l, and ≤ 0.3 l in the 2 h before bed
  */
 export function waterParts(p: WaterIn): {
   expected: number | null;
-  afterTraining: number | null;
   spread: number | null;
 } {
   const due = dueByNow(p);
-  const sofar = litres(p.drinks.filter(counted.expected(p)));
+  const sofar = litres(p.drinks.filter((d) => d.minute <= p.now)) + p.foodL;
   const expected = due > 0 ? Math.min(1, sofar / due) : null;
-  const within = litres(p.drinks.filter(counted.afterTraining(p)));
-  const after =
-    p.session && p.session.sweatL > 0
-      ? Math.min(1, within / (REPLACE.low * p.session.sweatL))
-      : null;
   let spread: number | null = null;
   if (p.drinks.length) {
     const small = p.drinks.filter((d) => d.litres <= 0.5).length / p.drinks.length;
@@ -174,5 +186,5 @@ export function waterParts(p: WaterIn): {
       .reduce((a, d) => a + d.litres, 0);
     spread = small * (late <= 0.3 ? 1 : Math.max(0, 1 - (late - 0.3) / 0.5));
   }
-  return { expected, afterTraining: after, spread };
+  return { expected, spread };
 }

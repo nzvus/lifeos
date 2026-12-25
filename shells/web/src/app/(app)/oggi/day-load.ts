@@ -53,7 +53,8 @@ import {
   readFoodEstimates,
   readFoodIds,
 } from "@lifeos/core/food/catalog";
-import { dayByMeal, foodIds } from "@/features/day/nutrients";
+import { foodIds } from "@lifeos/core/day/food-ids";
+import { dayByMeal } from "@/features/day/nutrients";
 import { keptScores, keptWeek } from "@/features/day/week-kept";
 import { dayScore, weekBars, weekScores, weightOn } from "@/features/day/day-score";
 import {
@@ -328,6 +329,7 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
     nights,
     // a day to come draws no water box: no sex, as when it was read only up to today
     sex: date <= today ? wide.sex : null,
+    foods: kinds,
     now: nowMinute,
     weights: known.weights,
   };
@@ -591,7 +593,7 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
     dockRow: dockLeft(dockWhole, {
       taken: takenToday,
       usual: usualADay(intakeDays ?? []),
-      water: waterNow ? { drunk: waterNow.drunk, need: waterNow.need } : null,
+      water: waterNow ? { had: waterNow.had, need: waterNow.need } : null,
     }),
     dockWhole,
     intakes,

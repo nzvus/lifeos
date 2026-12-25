@@ -82,7 +82,7 @@
 | OBJ-78 | Aggiungi | ⊕ and its page | place | — | — | ✗ | his 20 Nov, proposal §112–§113 |
 | OBJ-79 | voce (ogni voce) | what every entry has, whatever its type: prep, note, estimate, origine, context; drawn by the shared Box head | entry | — | — | ◐ | his «yc» 27 Nov, proposal §357 |
 | OBJ-80 | kcal mangiate | what he ate so far, hour by hour, with the macros, limits, micros and cost of the same lines | signal | — | kcal_eaten | ◐ | MOD-65; count-of-day `tables.md` §3; 349 of 360 meals placed; parts declared (meal, intake; «pasti» the meals), no lane yet, Q-541 (a) |
-| OBJ-81 | acqua del giorno | what he drank so far against the need by this hour | signal | — | water_day | ◐ | MOD-65, FD-72 (its own formula today); 97 of 100 placed; parts declared Q-541 (a) |
+| OBJ-81 | acqua del giorno | what he drank so far, and the water in the food, against the need by this hour | signal | — | water_day | ◐ | MOD-65, FD-72 (its own formula today); 97 of 100 placed; parts declared Q-541 (a) |
 | OBJ-82 | bilancio | kcal mangiate less kcal spese, hour by hour | signal | — | — | ○ | MOD-65, W-14, ATT-131 |
 | OBJ-83 | passi | the day's steps, by reading | signal | — | steps_day | ◐ | MOD-65, BD-40; parts declared, no lane yet, Q-541 (a) |
 | OBJ-84 | allenamento | the sessions he trained | signal | — | sessions_done | ◐ | MOD-65, TR-01; parts declared, no lane yet, Q-541 (a) |

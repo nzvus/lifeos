@@ -65,6 +65,23 @@ describe("a day's targets from the food goals (FD-20, FD-21, FD-22, PL-61)", () 
     });
   });
 
+  it("FD-22: the least fat of a day is 20 % of its kcal and 0.6 g per kg, whatever the goal", () => {
+    const fat = (perKg: number, expenditureKcal: number) =>
+      dynamicTargets(foodParams([goal("fatPerKg", perKg)]), {
+        ...auto,
+        payload: { ...auto.payload, deficitKcal: 0, expenditureKcal },
+      })!;
+    // the goal, when it is over both: 0.8 × 75.83 (25 % of the kcal would have been 70)
+    expect(fat(0.8, 2533).fat).toBe(61);
+    // 20 % of 3600 kcal, over the goal's 61
+    expect(fat(0.8, 3600).fat).toBe(80);
+    // 0.6 × 75.83, over 20 % of 1900 kcal (42) and a goal of 0.3 (23)
+    expect(fat(0.3, 1900).fat).toBe(45);
+    // the carbs take what the fat leaves
+    const t = fat(0.8, 2533);
+    expect(t.carbs).toBe(Math.round((t.kcal - t.protein! * 4 - 61 * 9) / 4));
+  });
+
   it("precedence: the day's own numbers, then the week with the goals", () => {
     const own: TargetDecision = {
       kind: "day_targets",

@@ -76,7 +76,7 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
 - **FD-22** Protein = g/kg × W (Rec 2.2; band FD-31); fat = g/kg × W (Rec 0.8) and ≥ 20 % kcal and ≥ 0.6
   g/kg; carbs the rest; fibre 14 g/1 000 kcal, at least 25 g; limits as FD-31. Reference weight = W, the
   trend weight, confirmed by him 6 Nov (supersedes E5 «target weight» and ranges §8b «last 7 days' weigh-ins»). [E5, targets §5,
-  FOOD-02] — Today: built (bands still read the 7-day weigh-ins).
+  FOOD-02] — Today: built (bands still read the 7-day weigh-ins; the least fat was 25 % of the kcal until 25 Dec).
 - **FD-23** Estimated continuously, changed weekly: the week's targets are made on the first open of a day
   in it, from MOD-54 over the 56 days before its Monday, and kept 7 days; no «accetta»; «Ricalcola la
   settimana» remakes them. A day's own numbers are a Decision (MOD-44). The week's carry-over (±30 %, never
@@ -202,17 +202,17 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   — Today: built (`core/food/compounds.ts`, `features/day/nutrients.ts`); the barcode fills taurine.
 
 ## 8. Water
-- **FD-70** Need = EFSA AI of total water (2.5 l men, 2.0 women; ≈ 20 % from food) + sweat per session 0.5 /
-  1.0 / 1.5 l/h by intensity, + 0.05 l/h per °C apparent over 20 (within 0.5–2 l/h) + 0.05 l per °C of the
-  day's highest apparent over 25. Shown as advice with its reason (MOD-52), never judged itself. [E10; EFSA
-  2010; ACSM 2007] — Today: built (`engines/hydration`).
-- **FD-71** Intake = drinks + food water from the catalog; habitual caffeine counts as fluid (Maughan & Griffin 2003;
-  Killer 2014). Weighed before and after training: replace 1.25–1.5 × the mass lost. [E10] — Today: built.
-- **FD-72** Water score: vs expected now 50 (the need spread over waking hours), after training 30 (1.25–1.5
-  × estimated sweat within 2 h), spread 20 (small doses, little in the 2 h before bed). [E7 «Water»;
-  Shirreffs 1996; the doses, ≤ 0,5 l and ≤ 0,3 l before bed, are the app's, said «dell'app*» (W-162)] — Today: built.
-- **FD-73** Water keeps its own type (ml) for FD-70 but shows as an intake (same row and door, +250 /
-  +500). [objects §9.5] — Today: built.
+- **FD-70** Need = EFSA AI of total water, drinks and food (2.5 l men, 2.0 women) + sweat per session: 0.7 l/h with no intensity said (weights;
+  PMID 4030189), else 0.5 / 1.0 / 1.5, + 0.05 l/h per °C apparent over 20 (0.5–2 l/h) + 0.05 l per °C of the day's highest apparent over 25.
+  Advice with its reason (MOD-52). [E10; EFSA 2010; ACSM 2007] — Today: partial (`engines/hydration`): both heat terms wait for the weather (W-72).
+- **FD-71** Intake = drinks + the food's water (grams × its water after its preps), one sum against the whole need; a food with no value is said,
+  never 0. Food counts at least 20 % of the base by the hours awake (EFSA: 20–30 %; «circa») and at most what leaves **1.5 l to drink** (DGE «rund
+  1,5 Liter jeden Tag», a guide value). Habitual caffeine is fluid (Killer 2014). Weighed round a session: 1.25–1.5 × the loss, only with
+  another soon (NATA 2017). [E10] — Today: partial (`core/food/water.ts`): no place for the weighing (W-72).
+- **FD-72** Water score (`water` v2): vs expected now 71 (drunk and in the food, against the need over the waking hours), spread 29 (doses ≤ 0,5 l,
+  ≤ 0,3 l in the 2 h before bed: «dell'app*», W-162); none for the sweat drunk back in 2 h (NATA 2017: that fits two sessions a day). [E7] —
+  Today: built, one function for the server and the device (`packages/app`); open, two numbers, drunk and food («≥» with a value missing), the rest at its «?».
+- **FD-73** Water keeps its own type (ml), shown as an intake (same row and door, +250 / +500). [objects §9.5] — Today: built.
 
 ## 9. Costs
 - **FD-80** Three numbers never mixed: **cost** of what is eaten (Food, always «≈»), **speso** (Money

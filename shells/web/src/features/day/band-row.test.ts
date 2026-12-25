@@ -35,6 +35,7 @@ const ctx: ScoreContext = {
   weightGoal: null,
   nights: [],
   sex: null,
+  foods: new Map(),
   now: null,
 };
 const seal = (more: object, whole = true) =>

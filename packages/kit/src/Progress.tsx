@@ -20,6 +20,7 @@ import type { CSSProperties } from "react";
 import { ChartHead, type ChartHeadValue } from "./ChartHead";
 import { curve } from "./curve";
 import { F } from "./format";
+import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
 import { useLevel } from "./levels";
 import { cssShare } from "./numbers";
@@ -86,6 +87,9 @@ export type ProgressData = {
   unit?: string;
   /** The one notable line (its rule's pick). */
   say: string;
+  /** Drawn in place of the line: what its value is made of, a number each with its icon, in its
+   * unit (said once, by the value); the line is then what the chart's label says to a screen reader. */
+  marks?: { glyph: GlyphOf; value: string }[];
   tone?: Tone;
   /** The level its value is of (0–1): the value's tile is its bar (W-120). */
   fill?: number;
@@ -145,11 +149,18 @@ export function Progress({
         glyph={d.glyph ?? { fam: d.fam.replace(/^fam-/, "") }}
         head={head}
       >
-        {d.say && (
-          <span className={"k-chead-say" + (d.tone ? " " + d.tone : "")}>
-            <span>{d.say}</span>
-          </span>
-        )}
+        {d.marks
+          ? d.marks.map((m, i) => (
+              <span key={"m" + i} className="k-chead-val">
+                <Glyph of={m.glyph} size="xs" />
+                <b>{m.value}</b>
+              </span>
+            ))
+          : d.say && (
+              <span className={"k-chead-say" + (d.tone ? " " + d.tone : "")}>
+                <span>{d.say}</span>
+              </span>
+            )}
         {max > 0 && (
           <span className="k-chead-lv k-lv">
             {level > 0 && <span className="lvname">{lv.name}</span>}

@@ -86,5 +86,10 @@ export function mealPortion(
       at !== null && sessions.some((s) => s.minute! - at >= 60 && s.minute! - at <= 180),
     nearBed: at !== null && at >= bedAt - 120 && at <= bedAt,
   });
-  return portion ? { portion, got, score: portionScore(got, portion) } : null;
+  if (!portion) return null;
+  // what one of its pasti does not say (a stima's line, no cibo) is a floor, never 0 (FD-06)
+  const lacks = (k: keyof Amounts) =>
+    mine.some((m) => m.lines.some((l) => !l.itemId && l.values[k] === undefined));
+  const score = portionScore(got, portion, lacks);
+  return score === null ? null : { portion, got, score };
 }
