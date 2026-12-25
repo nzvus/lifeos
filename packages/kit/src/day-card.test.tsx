@@ -15,6 +15,7 @@ import { EnergyBars } from "./EnergyBars";
 import { DayHours, type DayHoursData } from "./DayHours";
 import { SmallFacts, type SmallFactData } from "./SmallFact";
 import { Progress, type ProgressData } from "./Progress";
+import { Weather, type WeatherData } from "./Weather";
 import { WeatherTile } from "./WeatherTile";
 import { RingBar } from "./RingBar";
 import { DayCard, type DayCardData } from "./DayCard";
@@ -556,6 +557,25 @@ describe("DayCard: the day's card without levels (VIS-70, VIS-75, PRD-23; W-47 t
     expect(h).toContain('aria-label="Le ore: apri"');
     expect(h).not.toContain("k-hours-grid");
   });
+  it("a weather on its way (W-237): its room alone, no tile, nothing said", () => {
+    const h = card({ weather: "awaited" });
+    expect(h).toContain('<span class="k-wxt-wrap" aria-hidden="true"></span>');
+    expect(h).not.toContain('"k-wxt"');
+    expect(card({})).not.toContain("k-wxt");
+    const day: WeatherData = {
+      ...{ icon: "cloud", word: "Coperto", place: "", now: 10, low: 8, high: 12 },
+      ...{ hours: [], hour: 12, facts: [], air: null, sun: null },
+    };
+    const wx = (room: boolean) =>
+      renderToStaticMarkup(
+        <Weather data={day} open={false} room={room} said="Il tempo" onTap={() => {}} />,
+      );
+    expect(wx(true)).toMatch(
+      /^<div class="k-wx" aria-hidden="true" style="visibility:hidden">/,
+    );
+    expect(wx(false)).toMatch(/^<div class="k-wx"><button/);
+  });
+
   it("the balance's scale (Q-479 (b)): the ruler's zones on a window around the consumo, widths adding to 100, the day's mark and the plan's", () => {
     const g = energyGeo(E);
     const s = balanceScale(E, g)!;

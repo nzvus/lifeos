@@ -21,9 +21,10 @@ import {
   type Held,
 } from "@lifeos/kit";
 import { addDays } from "@lifeos/core/engines/time";
-import { skyOf, type DayChips } from "@lifeos/core/engines/environment";
+import { skyOf } from "@lifeos/core/engines/environment";
 import type { WaterSay } from "@lifeos/app/day/water";
 import { WeatherCard } from "@/features/day/WeatherCard";
+import type { DayWeather } from "@/features/day/weather-kept";
 import { DayDock } from "@/features/day/DayDock";
 import { PendingEntries } from "@/features/add/pending";
 import { apart } from "@/features/add/votes";
@@ -108,8 +109,8 @@ export function DayDrawn({
   actions: DayActions;
   /** The rest: the water, the dock, the add, the day's closing and its ciclo. */
   acts: DayActs;
-  /** The day's weather where the person lives and the hour its card speaks of; null: none. */
-  weather: { p: { name: string }; w: DayChips; hour: number } | null;
+  /** The day's weather where the person lives; «awaited»: only its room; null: none. */
+  weather: DayWeather | "awaited" | null;
   /** A thing logged from ⊕: its toast on arrival, with «Annulla» of its token. */
   arrived: { text: string; undo?: string | null } | null;
   /** In the phone app alone: why the band brings nothing, and its file's choice (BD-44). */
@@ -159,9 +160,12 @@ export function DayDrawn({
               area === "oggi" ? (
                 // a day without the card (no food yet) keeps the weather here: nothing is lost
                 !d.nutrients &&
-                weather && (
+                weather &&
+                (weather === "awaited" ? (
+                  <WeatherCard w={null} place="" hour={12} />
+                ) : (
                   <WeatherCard w={weather.w} place={weather.p.name} hour={weather.hour} />
-                )
+                ))
               ) : (
                 <AreaFilter
                   area={area}
@@ -192,21 +196,25 @@ export function DayDrawn({
               // its fields as a held list: a tap brings again only those changed (task 3)
               fields={lists.fields}
               weather={
-                weather
-                  ? {
-                      sky: skyOf(weather.w.code).icon,
-                      temp:
-                        weather.w.nowC === null ? "–" : Math.round(weather.w.nowC) + "°",
-                      word: skyOf(weather.w.code).word || weather.p.name,
-                      panel: (
-                        <WeatherCard
-                          w={weather.w}
-                          place={weather.p.name}
-                          hour={weather.hour}
-                        />
-                      ),
-                    }
-                  : undefined
+                weather === "awaited"
+                  ? weather
+                  : weather
+                    ? {
+                        sky: skyOf(weather.w.code).icon,
+                        temp:
+                          weather.w.nowC === null
+                            ? "–"
+                            : Math.round(weather.w.nowC) + "°",
+                        word: skyOf(weather.w.code).word || weather.p.name,
+                        panel: (
+                          <WeatherCard
+                            w={weather.w}
+                            place={weather.p.name}
+                            hour={weather.hour}
+                          />
+                        ),
+                      }
+                    : undefined
               }
             />
           </Section>

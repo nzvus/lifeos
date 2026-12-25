@@ -4,7 +4,7 @@
  * (`askDay`) and drawn by the server page's own piece (`day-drawn.tsx`). Another day — the strip,
  * a swipe, a link, back and forward — is one more ask and the address changed by history: no page
  * is asked of the server. Drawn again after each write made here, when a sync brings something
- * and when the app is shown again. The weather is the server's to fetch: none here.
+ * and when the app is shown again. The weather comes after it (`weather-here.ts`).
  *
  * When the device cannot draw (not loaded yet, its store taken by a newer tab, failed, nobody
  * signed in, its sync refused) the router asks the server for the same day (`serverWay`), once. When the server does
@@ -51,6 +51,7 @@ import { DayDrawn, dayLists, type HeldLists } from "../../(app)/oggi/day-drawn";
 import type { DayRead } from "../../(app)/oggi/day-load";
 import Loading from "../../(app)/loading";
 import { useBandHere } from "./band-here";
+import { useWeatherHere } from "./weather-here";
 
 /**
  * How a day came to be asked: the page load, a move from another page, a move from a day, the
@@ -229,6 +230,7 @@ export function DayHere({ say }: { say: WaterSay }) {
   const day = shown?.d.water ? shown.d.date : null;
   useEffect(() => (day ? watch(day, say, redraw) : undefined), [day, say, redraw]);
   const acts = useMemo(() => telling(deviceActs, redraw), [redraw]);
+  const weather = useWeatherHere(shown?.d ?? null);
   const lists = useMemo(() => {
     if (!shown) return null;
     const all = Object.entries(dayLists(shown.d, acts, say));
@@ -260,7 +262,7 @@ export function DayHere({ say }: { say: WaterSay }) {
         lists={lists}
         actions={acts}
         acts={acts}
-        weather={null}
+        weather={weather}
         arrived={null}
         // as the server's page: not on a day to come
         band={shown.d.date <= shown.d.today && band.day}
