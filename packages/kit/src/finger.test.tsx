@@ -23,7 +23,9 @@ vi.mock("react", async (orig) => ({ ...(await orig<object>()), ...fake.react }))
 
 const said = vi.hoisted(() => [] as string[]);
 vi.mock("./Toast", () => ({
-  useToast: () => ({ say: (t: string) => void said.push(t), toast: null }),
+  // the page's word, never the clock's own toast: that one goes with the clock
+  sayPage: (t: string) => void said.push(t),
+  useToast: () => ({ say: () => {}, toast: null }),
 }));
 
 import { ClockPicker } from "./ClockPicker";
@@ -201,13 +203,21 @@ describe("a row that slides, with such a piece in it", () => {
     const row = SwipeRow({
       ...{ by: 0, under: { right: undefined, left: "Elimina" }, finger, children: null },
     }).props as Props;
-    const piece = { getBoundingClientRect: () => ({ top: 200, bottom: 276 }) };
-    const currentTarget = { querySelectorAll: () => [piece] };
-    for (const y of [200, 240, 276])
-      call(row, "onPointerDown", { currentTarget, clientY: y });
+    const box = { left: 40, right: 340, top: 200, bottom: 276 };
+    vi.stubGlobal("document", {
+      querySelectorAll: () => [{ getBoundingClientRect: () => box }],
+    });
+    // the clock need not be in the row
+    const currentTarget = { querySelectorAll: () => [] };
+    const at = (clientX: number, clientY: number) =>
+      call(row, "onPointerDown", { currentTarget, clientX, clientY });
+    for (const y of [188, 199, 240, 277, 288]) at(180, y);
+    for (const x of [28, 39, 341, 352]) at(x, 240);
     expect(down).not.toHaveBeenCalled();
-    for (const y of [150, 300]) call(row, "onPointerDown", { currentTarget, clientY: y });
-    expect(down).toHaveBeenCalledTimes(2);
+    for (const y of [150, 187, 289]) at(180, y);
+    for (const x of [27, 353]) at(x, 240);
+    expect(down).toHaveBeenCalledTimes(5);
+    vi.unstubAllGlobals();
   });
 });
 

@@ -3,7 +3,8 @@
  * PageSwipe (PAT-54; his §267 (e): «non sono mai riuscito a scorrere facilmente da un giorno
  * all'altro»): a sideways swipe anywhere on the page goes to the period before or after, not only
  * on the week strip. What has its own sideways move keeps it — an entry's or a line's swipe
- * (`.k-swipe`, `.k-iswipe`), the week and the month, a row that scrolls sideways, a field: the
+ * (`.k-swipe`, `.k-iswipe`), the week and the month, a row that scrolls sideways, a field, a
+ * clock and what is within a finger's reach of it (`nearOwn`): the
  * swipe starts only where nothing else would take it. While the finger moves, the day it leads to
  * slides in from the side, lit once letting go would go there. Touch only: a mouse has the arrows
  * and ← → (`Swipe`). Links, not state: it only changes the page. On a page its pill is drawn in
@@ -11,7 +12,7 @@
  */
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { DRAG, lockAxis, slideTo } from "./swipe-axis";
+import { DRAG, lockAxis, nearOwn, slideTo } from "./swipe-axis";
 import { useGo } from "./go";
 
 /** Pieces with their own sideways gesture: a swipe starting on them is theirs. */
@@ -54,7 +55,7 @@ export function PageSwipe({
     const down = (e: TouchEvent) => {
       const t = e.touches[0];
       start.current =
-        e.touches.length === 1 && t && !owned(e.target)
+        e.touches.length === 1 && t && !owned(e.target) && !nearOwn(t.clientX, t.clientY)
           ? { x: t.clientX, y: t.clientY, axis: null }
           : null;
     };

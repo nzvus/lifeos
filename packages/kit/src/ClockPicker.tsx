@@ -24,7 +24,7 @@ import {
 } from "react";
 import { Glyph } from "./Glyph";
 import { lockAxis, OWN_FINGER } from "./swipe-axis";
-import { useToast } from "./Toast";
+import { sayPage } from "./Toast";
 import { WORDS } from "./words";
 
 export type ClockWords = {
@@ -187,7 +187,6 @@ export function ClockPicker({
   );
   const [typing, setTyping] = useState(false);
   const [refused, setRefused] = useState(false);
-  const { say, toast } = useToast();
   const ruler = useRef<HTMLDivElement>(null);
   const press = useRef<Press | null>(null);
   const self = useRef<HTMLDivElement>(null);
@@ -239,7 +238,7 @@ export function ClockPicker({
       field.select();
       return setRefused(true);
     }
-    if (x === null) say(WORDS.form.time);
+    if (x === null) sayPage(WORDS.form.time);
     else setV(x);
     shut();
   };
@@ -415,7 +414,6 @@ export function ClockPicker({
           </button>
         </div>
       )}
-      {toast}
     </div>
   );
 }
