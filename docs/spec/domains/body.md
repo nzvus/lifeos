@@ -251,11 +251,7 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   — Today: built.
 
 ## 7. Water and weather
-- **BD-60** Water need: EFSA total water 2.5 l (men) / 2.0 l (women), ≈ 20 % from food; + sweat
-  per session 0.5 / 1 / 1.5 l/h by intensity, + 0.05 l/h per °C apparent over 20 (0.5–2 l/h);
-  + 0.05 l per °C of the day's highest apparent over 25; habitual caffeine counts as fluid; after
-  weighed training replace 1.25–1.5 × the loss (ACSM 2007). Advice with its reason. [BODY-05,
-  E10] — Today: built (`core/engines/hydration`).
+- **BD-60** Water need: FD-70 to FD-72 (`food.md` §8), one truth there. [BODY-05, E10] — Today: partial, as FD-70 says.
 - **BD-61** Weather: Open-Meteo hourly for his city, read live (one-hour cache), as context only
   (water's heat margin, the night's temperature beside sleep: MOD-53); never stored as entries.
   [BODY-06, E11, x11] — Today: built (Today's card).

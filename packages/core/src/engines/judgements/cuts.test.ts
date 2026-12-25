@@ -75,7 +75,7 @@ describe("a criterion declares how its parts make it (MOD-61, W-180)", () => {
     const all = REGISTRY.flatMap((m) =>
       m.parts.map((p) => [m.id + "." + p.key, p] as const),
     );
-    expect(all).toHaveLength(28);
+    expect(all).toHaveLength(27);
     for (const [name, p] of all) {
       expect(Object.keys(p.cuts ?? {}).length, name).toBe(p.whole ? 0 : 1);
     }
@@ -211,7 +211,7 @@ describe("the scorers' own parts make their grades", () => {
         wake: 420,
         bed: 1380,
         now: int(421, 1380),
-        session: next() < 0.5 ? { endMinute: int(500, 1200), sweatL: 0.8 } : undefined,
+        foodL: next() < 0.5 ? next() : 0,
       };
       addsUp(score(WATER, waterParts(water), undefined, undefined, waterCuts(water)));
     }

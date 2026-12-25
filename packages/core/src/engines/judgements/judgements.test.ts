@@ -84,7 +84,7 @@ describe("the registry", () => {
       "sleep v2": "35 35 10 20",
       "session v2": "30 25 15 10 10 10",
       "weighing v1": "30 40 30",
-      "water v1": "50 30 20",
+      "water v2": "71 29",
       "day v2": "40 30 15 15",
     });
   });

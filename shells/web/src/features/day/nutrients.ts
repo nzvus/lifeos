@@ -573,18 +573,6 @@ export function mealL0(
   };
 }
 
-/** The foods a day's meals were made of, for their kind estimates. */
-export function foodIds(day: Day): string[] {
-  return (
-    [...day.timed, ...day.untimed]
-      .filter((i) => isEaten(i.kind.key))
-      // a brand's own estimates too (PAT-17, R-312)
-      .flatMap((i) =>
-        i.lines.flatMap((l) => [l.itemId, l.productId].filter((x): x is string => !!x)),
-      )
-  );
-}
-
 type MicroItem = NonNullable<NutrientsData["micros"]>["groups"][number]["items"][number];
 
 const MICRO_GROUPS: [string, [Micro, string][]][] = [
