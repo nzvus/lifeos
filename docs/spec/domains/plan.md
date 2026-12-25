@@ -101,6 +101,8 @@ code. PL-10…13, PL-40…44, PL-50…52, PL-60…62 stay, for planned and sugge
   cannot be an entry by itself (a trip, a type needing a value, a cycle's step holding a routine)
   stays a computed row; a blocco that holds nothing plans nothing. *Decided by Claude*: reconciles
   MOD-33 («applying writes») with §9.1 («stored when touched»).
+  *24 Dec:* a routine's session is written with its exercises, as one started from it
+  (the gym opened empty). Today: built (`write-day.ts` `writePlannedSession`).
 - **PL-41** Past days never change when a blocco or cycle changes: what was written stays; the
   change applies from today on. [plan.md §7, day-templates §7] — Today: built (nothing stored).
 - **PL-42** A planned entry on a past day is never turned into done or skipped by the app
@@ -116,9 +118,44 @@ code. PL-10…13, PL-40…44, PL-50…52, PL-60…62 stay, for planned and sugge
   KEEP-07, plan.md §7] — Today: partial («Salta», a step by hand, «Sposta questa volta» one line
   of a cycle's step (`setCycleTime`, `features/plan/ThisTime.tsx`) built; «Copia ieri» left with
   the Piano card (proposal §31); «Cambia la giornata» and «Salva come modello» gone with the day models).
-- **PL-44** **Ripeti** — gone (his W-164, 11 Dec, over Q-401): no entry offers «Ripeti nel Piano» or «Ripeti…». What
-  it made is still in the code with no door on a current page: `blockSeedOf`, a new blocco with the entry's object,
-  time and weekday. «Salva come modello» went with the day models (PL-61). [plan.md §6, PLAN-07, MOD-14]
+- **PL-44** **«Ripeti» on an entry of the day**, back in another form (his 24 Dec: «ogni
+  mattina mi mangio … nella timeline c'ho già pianificato una cosa così, a quell'orario o quella
+  fascia oraria e quindi posso semplicemente cliccare ok invece di aggiungerlo ogni volta col più»;
+  over his W-164 of 11 Dec for this key only; the word row «Ripeti nel Piano» and its page stay gone). WHEN an entry of
+  foods, an intake or a session of a routine is open THEN its actions row has an icon key that opens,
+  in place (PAT-100), the weekdays (all of them on), an hour (its own) or a part of the day
+  (Mattina · Pomeriggio · Sera), so two taps repeat it. From the day after, that day's first opening
+  writes it planned (PL-40); its ring says done with the usual amounts. Deleted while planned: that
+  day only. Its hour moved: that day only, still planned until ticked. The same key on any of its
+  rows changes it (the amounts only when asked) or stops it: what was done stays, the row still
+  planned goes; so does the one still planned on a weekday taken off. An entry that fulfils the row
+  of a blocco by weekdays, or daily, that holds this one thing opens on that blocco and changes or
+  stops it, so nothing is planned twice; so does one, of any day, at that blocco's hour or in its
+  part of the day: the same thing at the same hour or part is one repeat, at another a second one,
+  and one moved to where another stands becomes it, with these days (25 Dec). Any other blocco (a type's, a rotation, a ciclo's) is left
+  as it is and the entry makes its own. One left untapped on a day gone stays planned, whatever the setting of MOD-15, and
+  counts in no total, score or count (PL-41, PL-42); a day never opened holds nothing of it. For a
+  part of the day no hour is made up (PRD-22): its tick gives it one. Storage: the blocco (MOD-36),
+  its kind with the foods as its parts. **Drawn on two lines, no word** (the user, 24 Dec, over the
+  first five rows: «le chips dei giorni potrebbero scorrere tranquillamente su un'unica riga e
+  iniziare la riga con una piccola icona […] sotto a l'icona della scelta dell'orario […] sono tutte
+  scritte […] i testi non mi piacciono»; of three drawings, this one: «ripeti»): the days slide on
+  one line after the plan's icon, which holds the whole week as seven dots; under it, after the
+  clock's icon, the hour (a tap on the lit one opens the one clock below, VIS-86), the three parts by
+  their sun, and one tick. An hour
+  before the day's boundary is that day's night, on a coming day's page too (25 Dec). What is chosen
+  wears the previsto's hatch (VIS-22). The tick saves what is
+  new or changed; lit, it repeats as shown and a tap stops it; «con le quantità di qui» is a key of
+  the days' line only where they differ. It shuts once saved, «Annulla» in the toast. What is chosen
+  and not saved is there again when the key or the box is opened again, till the day is left. A save
+  whose answer never came says it is not known, and is asked again by its id (ADR-0070): the same
+  choice is stored once, and «Annulla» goes back before the first. What is chosen while a save is on
+  its way stays, the block open with it; an «Annulla» with the block open reads it again (25 Dec). While how it repeats is read the
+  block waits at its own height; a read that failed says so, never that something was not saved. A
+  blocco made of foods is named by as many whole ones as fit. A finger begun on it never moves the row or the
+  page (VIS-86). — Today: built (`core/plans/repeat.ts`, `repeat-lines.ts`, kit `Repeat`,
+  `features/day/repeat.tsx`, `repeat-row.ts`; tests `repeat.db.test.ts`, `repeat-row.test.ts`, kit
+  `finger.test.tsx`).
 
 ## 6. Proposals from history (the «intelligente» part)
 - **PL-50** The proposal engine (MOD-34, MOD-51) proposes a blocco when the same object (or

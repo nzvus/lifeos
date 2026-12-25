@@ -168,6 +168,17 @@ describe("the service worker (W-237 A2)", () => {
     expect(await w.ask("/oggi", { method: "POST" })).toBeNull();
   });
 
+  it("the script that starts the device's worker is kept above the stylesheets too", async () => {
+    const early = '<script data-early="">try{a&&b}catch(e){}</script>';
+    const page = (up: string) =>
+      `<html><head><meta charSet="utf-8"/>${up}` +
+      '<link rel="stylesheet" href="/_next/static/chunks/style-a.css"/></head>' +
+      `<body>${early}</body></html>`;
+    const w = worker("/sw.js?oggi", { files: { ...build("a"), "/locale": page("") } });
+    await w.renew();
+    expect(await w.move("/oggi")).toBe(page(early));
+  });
+
   it("«via» and the switch's own link ask the server first, when it answers", async () => {
     const server = { files: build("a") };
     const w = worker("/sw.js?oggi", server);

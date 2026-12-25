@@ -546,6 +546,8 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
     today,
     area,
     nowMinute,
+    // where the person lives: a device asks the day's weather by it (`locale/weather-here.ts`)
+    place: known.place,
     // the day's title: the week's strip and the ciclo's step
     scores,
     tags,

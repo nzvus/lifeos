@@ -109,6 +109,52 @@ describe("a sync answer taken by the device (DT-66)", () => {
   });
 });
 
+describe("a batch made before another place's change (`sync`'s mark)", () => {
+  /** A water, noted by «phone-1», by the server, then by «phone-1» again, all stored. */
+  const crossed = async (email: string) => {
+    const t = await createTestDb();
+    closes.push(t.close);
+    const db = t.db as unknown as Db;
+    const o = ownerFromVerifiedSession(await createTestUser(t.db, email));
+    const made = await run(db, o, createWater, null);
+    if (!made.ok) throw new Error("refused");
+    const all = () => db.select().from(s.entries).where(ownedBy(s.entries, o));
+    const [e] = JSON.parse(JSON.stringify(await all())) as Record<string, unknown>[];
+    const send = (n: number, text: string) => ({
+      changeId: `00000000-0000-4000-8000-00000000000${n}`,
+      rows: [{ table: "entries", before: [e!], after: [{ ...e!, note: text }] }],
+    });
+    const { mark } = (await sync(db, o, { device: "phone-1", mark: 0, changes: [] })) as {
+      mark: number;
+    };
+    await run(db, o, note, { id: made.value, note: "server" });
+    await storeBatch(db, o, { device: "phone-1", changes: [send(2, "second")] });
+    const noted = async () => (await all())[0]!.note;
+    const late = { device: "phone-1", mark, changes: [send(1, "first")] };
+    return { db, o, late, noted };
+  };
+
+  it("from a device that joins: «behind», though its own later write hides that change; nothing stored", async () => {
+    const { db, o, late, noted } = await crossed("j@example.test");
+    const got = await sync(db, o, { ...late, joins: true });
+    expect(got).toMatchObject({ ok: true, behind: true, changes: [] });
+    expect(got).toMatchObject({ stored: [expect.stringMatching(/2$/)] });
+    expect(await noted()).toBe("second");
+    // the mark it is given is past that change: the same batch, joined, is stored
+    const { mark } = got as { mark: number };
+    const again = await sync(db, o, { ...late, mark, joins: true });
+    expect(again).toMatchObject({ ok: true, sent: { stored: 1, known: 0 } });
+  });
+
+  it("from a build that does not join: stored as it came, as ever", async () => {
+    const { db, o, late, noted } = await crossed("o@example.test");
+    const got = await sync(db, o, late);
+    expect(got).toMatchObject({ ok: true, sent: { stored: 1, known: 0 } });
+    expect(got).not.toHaveProperty("behind");
+    expect(await noted()).toBe("first");
+  });
+});
+
 describe("a change the database refuses is answered, not thrown (DT-66; ADR-0070's tripwire)", () => {
   it("a key to a row the server does not hold: «conflict» with its id, nothing of the batch stored", async () => {
     const t = await createTestDb();

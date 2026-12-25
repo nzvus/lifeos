@@ -9,7 +9,9 @@
  * a skip, whose actions have no such answer, throw. An «Annulla» not taken throws too, as one lost on its way to the
  * server: it is offered again (`kit/keys.ts`). A server's «Annulla» token is not the device's: false.
  * «Ripeti» is not here yet, so its key is not drawn (PL-44).
- * The gym's own (a serie changed, a session started) answer «not saved»: its files are not Oggi's.
+ * A session is not started here: it is trained on the gym's page, the server's, so with the network
+ * up the page asks the server (`locale/start-here.ts`) and with none the add does not offer it.
+ * `startGym` is Corpo's, a day the device does not draw.
  */
 import { askAct } from "@lifeos/app/device/start";
 import { DEVICE_TOKEN } from "@lifeos/app/device/token";
@@ -36,6 +38,7 @@ const as =
     run(name, args, not) as ReturnType<F>;
 type Day = Required<DayActs>;
 type Add = Required<DayActs["add"]>;
+type SetActs = Day["serie"];
 
 const pick = as<Day["pick"]>("logPick", lost);
 const revert = async (token: string) =>
@@ -64,7 +67,10 @@ export const deviceActs: DayActs = {
   repeat: undefined,
   revert,
   pick,
-  serie: { change: async () => common.dock.failed, side: async () => false },
+  serie: {
+    change: as<SetActs["change"]>("changeGymSet", () => common.dock.failed),
+    side: as<SetActs["side"]>("changeGymSide", () => false),
+  },
   addWater: as<Day["addWater"]>("addWater", lost),
   setDrinkMl: as<Day["setDrinkMl"]>("setDrinkMl", () => undefined),
   logIntake: as<Day["logIntake"]>("logIntake", lost),
@@ -77,6 +83,5 @@ export const deviceActs: DayActs = {
     pick,
     revert,
     make: as<Add["make"]>("makeEstimate", lost),
-    start: async () => common.dock.failed,
   },
 };

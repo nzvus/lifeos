@@ -244,6 +244,10 @@ test("a sync refused: with the network the server draws the day, by itself and o
   await context.unroute("**/api/sync");
   await page.goto(URL0 + "/oggi?via=server");
   await expect.poll(drinks, { timeout: 30_000 }).toBe(had + 1);
+  // and the page has heard so: opened before, the server would still draw the day
+  const refused = () =>
+    page.evaluate(() => localStorage.getItem("lifeos.locale.refused"));
+  await expect.poll(refused).toBeNull();
   await page.goto(URL0 + "/oggi");
   await expect(page.locator("h1")).toBeVisible({ timeout: 20_000 });
   expect(await kept(page)).toBe(true);

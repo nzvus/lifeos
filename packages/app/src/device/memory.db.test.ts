@@ -11,7 +11,7 @@ import type { Db } from "@lifeos/core/db/db";
 import { kept, keepFor } from "@lifeos/core/db/kept";
 import type { Owner } from "@lifeos/core/identity/owner";
 import { seeded } from "@lifeos/core/verbs/property";
-import { Memory } from "./memory";
+import { Memory, type Packed } from "./memory";
 import { migrateDevice } from "./migrate";
 
 const closes: (() => Promise<void>)[] = [];
@@ -195,6 +195,88 @@ describe("Memory: the pieces of `kept`", () => {
         return (n += 1);
       });
     expect([await writes(), await writes()]).toEqual([1, 2]);
+  });
+});
+
+describe("Memory: answers that outlive the worker", () => {
+  const keysOf = async (memory: Memory, db: Db, reads: string[]) => {
+    const keys = new Set<string>();
+    await memory.usedBy(keys, async () => {
+      for (const q of reads) await rowsOf(db, q);
+    });
+    return keys;
+  };
+  /** A worker started on what was packed, its database never to be asked. */
+  const next = (packed: Packed | null) => {
+    const never = () => Promise.reject(new Error("asked the database"));
+    const client = { query: never, exec: never, transaction: never };
+    const memory = new Memory(client);
+    memory.unpack(JSON.parse(JSON.stringify(packed)) as Packed);
+    class Client {}
+    return { db: drizzle(Object.assign(new Client(), client) as never) as unknown as Db };
+  };
+
+  it("are given with no database; one JSON would change is left to it", async () => {
+    const { db, memory } = await small();
+    await rowsOf(db, "insert into lone values (1, 5)");
+    const dated = "select id, make_date(2026, 1, 2) as d from lone";
+    const keys = await keysOf(memory, db, [READS[4]!, READS[0]!, dated]);
+    const packed = memory.pack(keys)!;
+    const later = next(packed);
+    expect(await rowsOf(later.db, READS[4]!)).toEqual([{ id: 1, n: 5 }]);
+    expect(await rowsOf(later.db, READS[0]!)).toEqual([]);
+    await expect(rowsOf(later.db, READS[1]!)).rejects.toThrow();
+    await expect(rowsOf(later.db, dated)).rejects.toThrow();
+  });
+
+  it("before a write that may change one is sent, `before` is told; for another table, not", async () => {
+    const { db, memory, client } = await small();
+    const said: string[] = [];
+    memory.before = () => void said.push("before");
+    memory.pack(await keysOf(memory, db, [READS[1]!]));
+    await rowsOf(db, "insert into lone values (1, 1)");
+    await rowsOf(db, "select * from lone");
+    expect(said).toEqual([]);
+    await rowsOf(db, "insert into folder values (1, 'a')");
+    expect(said).toEqual([]);
+    // a sheet goes with its folder
+    await rowsOf(db, "delete from folder");
+    expect(said).toHaveLength(1);
+    await db.transaction(async (tx) => {
+      await tx.execute(sql`select * from sheet`);
+      expect(said).toHaveLength(1);
+      await tx.execute(sql`insert into sheet values (1, null, 'x')`);
+      expect(said).toHaveLength(2);
+    });
+    await client.exec("create table more (id int)");
+    expect(said).toHaveLength(3);
+  });
+
+  it("a write since, or under way: nothing to pack", async () => {
+    const { db, memory } = await small();
+    const keys = await keysOf(memory, db, [READS[4]!]);
+    expect(memory.pack(keys)).not.toBeNull();
+    await db.transaction(async (tx) => {
+      expect(memory.pack(keys)).toBeNull();
+      await tx.execute(sql`insert into lone values (1, 1)`);
+      expect(memory.pack(keys)).toBeNull();
+    });
+    expect(memory.pack(keys)).toBeNull();
+    await rowsOf(db, READS[4]!);
+    expect(memory.pack(keys)).not.toBeNull();
+  });
+
+  it("doubted, each is asked again; a write of nobody here is found", async () => {
+    const { db, memory, client } = await small();
+    await rowsOf(db, READS[4]!);
+    memory.doubt();
+    await rowsOf(db, READS[4]!);
+    expect([memory.counts.asked, memory.wasWrong()]).toEqual([2, false]);
+    // as an older build's worker: past the memory
+    await PGlite.prototype.query.call(client, "insert into lone values (1, 1)");
+    memory.doubt();
+    expect(await rowsOf(db, READS[4]!)).toHaveLength(1);
+    expect(memory.wasWrong()).toBe(true);
   });
 });
 

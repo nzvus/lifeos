@@ -31,14 +31,14 @@
     "css rules styling a piece by its place": 822
   },
   "size": {
-    "lines app": 18864,
-    "lines features": 28290,
-    "lines core": 43893,
-    "lines i18n": 2120,
-    "lines kit": 24340,
-    "comment bytes": 1079687,
+    "lines app": 19308,
+    "lines features": 28404,
+    "lines core": 44147,
+    "lines i18n": 2130,
+    "lines kit": 24356,
+    "comment bytes": 1089988,
     "lines src": 12,
     "lines css": 14491,
-    "lines in all": 132010
+    "lines in all": 132848
   }
 }

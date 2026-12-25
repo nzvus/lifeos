@@ -27,11 +27,14 @@ export type WeatherData = {
 export function Weather({
   data: w,
   open,
+  room = false,
   said,
   onTap,
 }: {
   data: WeatherData;
   open: boolean;
+  /** Its room alone, nothing seen or said: the weather is on its way, `data` gives the size. */
+  room?: boolean;
   /** The whole of it in words, and what a tap does. */
   said: string;
   onTap: () => void;
@@ -39,7 +42,12 @@ export function Weather({
   const pos =
     w.now !== null && w.high > w.low ? ((w.now - w.low) / (w.high - w.low)) * 100 : null;
   return (
-    <div className={"k-wx" + (open ? " open" : "")}>
+    <div
+      className={"k-wx" + (open ? " open" : "")}
+      {...(room
+        ? { "aria-hidden": true as const, style: { visibility: "hidden" as const } }
+        : {})}
+    >
       <button type="button" className="k-wxhead" aria-label={said} onClick={onTap}>
         <Sky icon={w.icon} />
         <span className="now">
