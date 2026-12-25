@@ -16,6 +16,8 @@ import { migrateDevice } from "@lifeos/app/device/migrate";
 import type { Db } from "@lifeos/core/db/db";
 import * as s from "@lifeos/core/db/schema";
 import { createTestDb, createTestUser } from "@lifeos/core/db/test-db";
+import { foodIds } from "@lifeos/core/day/food-ids";
+import { readFoodEstimates } from "@lifeos/core/food/catalog";
 import { readWaterWeek } from "@lifeos/core/day/water-read";
 import { readClock } from "@lifeos/core/day/read";
 import { logThing } from "@lifeos/core/things/log";
@@ -117,8 +119,11 @@ async function phone(load = true, sex: "male" | null = null) {
 }
 
 /** The server's page's box, drawn from its own rows (`day-page.tsx`: its `waterView`). */
-const boxOf = (read: Awaited<ReturnType<typeof readWaterWeek>>): WaterView =>
-  waterView(read.days, {
+async function boxOf(o: Owner): Promise<WaterView> {
+  const read = await readWaterWeek(server, o, TODAY);
+  const ids = read.days.flatMap(foodIds);
+  return waterView(read.days, {
+    foods: await readFoodEstimates(server, o, ids, []),
     date: TODAY,
     clock: read.clock,
     nights: read.nights,
@@ -126,6 +131,33 @@ const boxOf = (read: Awaited<ReturnType<typeof readWaterWeek>>): WaterView =>
     now: 600,
     weights: read.weights,
   });
+}
+
+/** A meal of the day on the server: a food with its water, one with no value. */
+async function eats(o: Owner) {
+  const foods = await server
+    .insert(s.catalogItems)
+    .values(["Mela", "Pane"].map((name) => ({ userId: o.id, catalog: "food", name })))
+    .returning({ id: s.catalogItems.id, name: s.catalogItems.name });
+  await server
+    .insert(s.catalogValues)
+    .values({ userId: o.id, itemId: foods[0]!.id, field: "water", num: "85" });
+  const [meal] = await server
+    .insert(s.entries)
+    .values({ userId: o.id, kind: "meal", day: TODAY, status: "done" })
+    .returning({ id: s.entries.id });
+  await server.insert(s.entryLines).values(
+    foods.map((f, position) => ({
+      userId: o.id,
+      entryId: meal!.id,
+      position,
+      itemId: f.id,
+      name: f.name,
+      quantity: "400",
+      unit: "g",
+    })),
+  );
+}
 
 const drinksOn = (db: Db, o: Owner) =>
   db
@@ -171,7 +203,24 @@ describe("the water box on the device (FD-73, PAT-99; Q-588 (a))", () => {
       250, 500,
     ]);
     // the server's page draws the same box from its own rows
-    expect(boxOf(await readWaterWeek(server, p.o, TODAY))).toEqual(box);
+    expect(await boxOf(p.o)).toEqual(box);
+  });
+
+  it("the water in the food is in the device's box as in the server's, kept over a tap (FD-71)", async () => {
+    const p = await phone(false, "male");
+    await eats(p.o);
+    await p.device.kick();
+    const read = (await p.answer({ do: "read" })).view;
+    expect(read).toEqual(await boxOf(p.o));
+    // 400 g at 85 %; the bread's is said as missing, never 0
+    expect(read.had).toBeCloseTo(0.34);
+    expect(read.need).toBe(2.5);
+    expect(read.grown!.say).toContain("1 cibo senza dato");
+    const tapped = (await p.answer({ do: "add", ml: 250 })).view;
+    expect(tapped.had).toBeCloseTo(0.59);
+    expect(await p.fresh()).toEqual(tapped);
+    await p.device.kick();
+    expect(await boxOf(p.o)).toEqual(tapped);
   });
 
   it("a drink's ml, time and removal are written on the device and reach the server", async () => {
@@ -184,7 +233,7 @@ describe("the water box on the device (FD-73, PAT-99; Q-588 (a))", () => {
     const box = t.view;
     expect(box.drinks).toEqual([{ id, time: "08:00", ml: 400 }]);
     await p.device.kick();
-    expect(boxOf(await readWaterWeek(server, p.o, TODAY))).toEqual(box);
+    expect(await boxOf(p.o)).toEqual(box);
     const r = await p.answer({ do: "remove", id });
     expect(r.view.drinks).toEqual([]);
     await p.device.kick();

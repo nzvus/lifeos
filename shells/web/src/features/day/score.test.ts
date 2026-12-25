@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { F } from "@lifeos/kit";
 import type { DayItem, FoodTargets } from "@lifeos/core/day";
-import { item } from "@lifeos/core/day/test-day";
+import { item, line } from "@lifeos/core/day/test-day";
 import { microTargets } from "@lifeos/core/engines/targets";
 import {
   foodScore,
@@ -249,6 +249,7 @@ const ctx: ScoreContext = {
     ["2026-10-22", "2026-10-21T21:00:00Z", "2026-10-22T04:15:00Z"],
   ].map(([day, s, e]) => ({ day: day!, start: at(s!), end: at(e!) })),
   sex: "male",
+  foods: new Map(),
   now: 14 * 60,
 };
 
@@ -387,16 +388,43 @@ describe("the day's water", () => {
       [night, gym, drink(9 * 60, "500"), drink(12 * 60 + 30, "500")],
       ctx,
     );
-    // 2.5 l total + 1 l of sweat − 0.5 l from food = 3 l to drink.
-    expect(b.value).toBe(F.of(1, 3, "l"));
+    // 2,5 l + 0,7 l of sweat; 1 l drunk and, no meal logged, food's least by 14:00
+    expect(b.value).toBe(F.of(1.21, 3.2, "l"));
     expect(b.pills![0]!.t).toBe(
-      F.signed(1, "l") + " per " + F.hm(60) + " di allenamento",
+      F.signed(0.7, "l") + " per " + F.hm(60) + " di allenamento",
     );
     expect(b.score!.parts.map((p) => p.name)).toEqual([
-      "bevuta vs attesa a quest’ora",
-      "dopo l’allenamento",
+      "bevuta e nel cibo vs attesa a quest’ora",
       "distribuita nel giorno",
     ]);
+  });
+
+  it("a day with its food logged: one sum, the foods with no value said, 1,5 l left to drink (FD-71)", () => {
+    const food = (name: string, quantity: string) =>
+      line(name, quantity, {}, { itemId: name });
+    const lunch = item("meal", {
+      minute: 13 * 60,
+      lines: [food("Zuppa", "1000"), food("Pane", "80")],
+    });
+    const foods = new Map([["Zuppa", { water: "90", group: "legumes" }]]);
+    const at = (soup: DayItem) =>
+      waterGrown([{ day: ctx.date, items: [soup, drink(9 * 60, "1000")] }], {
+        ...ctx,
+        foods,
+      })!;
+    const g = at(lunch);
+    expect(g.gauge.share).toBeCloseTo(1.9 / 2.5);
+    expect(g.at.say).toBe(
+      `bevuti ${F.num(1, "l")} · nel cibo ${F.num(0.9, "l")} · 1 cibo senza dato`,
+    );
+    // on the box two numbers with their icons, the food's a floor while a value is missing
+    expect(g.at.marks!.map((m) => m.value)).toEqual([F.num(1), "≥\u00a0" + F.num(0.9)]);
+    const whole = at({ ...lunch, lines: [lunch.lines[0]!] });
+    expect(whole.at.marks![1]!.value).toBe(F.num(0.9));
+    // twice the soup holds 1,8 l: 1 l counts, so half a litre is still to drink
+    const more = at({ ...lunch, values: { servings: "2" } });
+    expect(more.at.value).toBe(F.num(0.5));
+    expect(more.at.say).toContain(`nel cibo ${F.num(1)} di ${F.num(1.8, "l")}`);
   });
 
   it("without the person's sex, only what was drunk", () => {
@@ -417,22 +445,25 @@ describe("the day's water", () => {
       { day: "2026-10-23", items: [drink(9 * 60, "1000")] },
     ];
     const g = waterGrown(week, ctx)!;
-    // 2,5 l in all − 0,5 l from food = 2 l to drink: 1 l drunk is half, 1 l left
-    expect(g.gauge.share).toBeCloseTo(0.5);
+    // of 2,5 l: 1 l drunk and food's least by 14:00, 7 of the 16,5 h awake (FD-71)
+    const food = 0.5 * (7 / 16.5);
+    expect(g.gauge.share).toBeCloseTo((1 + food) / 2.5);
     expect([g.at.name, g.at.value, g.at.unit, g.at.say]).toEqual([
       "Ne mancano",
-      F.num(1),
+      F.num(1.5 - food),
       "l",
-      "",
+      "bevuti " + F.num(1, "l") + " · nel cibo circa " + F.num(food, "l"),
     ]);
+    // no food logged: the least it gives, a guess
+    expect(g.at.marks![1]!.value).toBe("≈\u00a0" + F.num(food));
     const glasses = g.at.levels[0]!.panels[0]!;
     if (glasses.p !== "glasses") throw new Error("no glasses");
     expect(glasses.days.map((x) => Math.round(x.share * 100))).toEqual([
-      125, 63, 0, 0, 50, 0, 0,
+      120, 70, 0, 0, 48, 0, 0,
     ]);
     expect(waterGrown(week, { ...ctx, sex: null })).toBeNull();
     // §290: today is the Friday (not the week's last glass); the usual is the mean of the days
-    // before it that hold a drink: (125 % + 63 %) / 2
+    // before it that hold a drink: (120 % + 70 %) / 2
     expect(glasses.days.map((x) => !!x.today)).toEqual([
       false,
       false,
@@ -442,7 +473,7 @@ describe("the day's water", () => {
       false,
       false,
     ]);
-    expect(glasses.usual).toBeCloseTo((1.25 + 0.625) / 2);
+    expect(glasses.usual).toBeCloseTo((1.2 + 0.7) / 2);
     expect(glasses.usualWord).toBe("media");
     // at 14:00 part of the need is due: dashed in today's glass, between empty and full
     const plan = glasses.days[4]!.plan!;

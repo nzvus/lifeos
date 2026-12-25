@@ -14,9 +14,10 @@ import type { BoxEntry, ProgressData } from "@lifeos/kit";
 import { F } from "@lifeos/kit";
 import { dayMinute, type DayItem } from "@lifeos/core/day";
 import {
+  awakeBy,
   dailyNeed,
   dueByNow,
-  sweatL,
+  foodCount,
   waterParts,
   type Session,
   type Sex,
@@ -24,6 +25,7 @@ import {
 import { sleepOn, type SleepDay } from "@lifeos/core/engines/sleep";
 import { addDays, type DayClock, type IsoDate } from "@lifeos/core/engines/time";
 import type { WeightBook } from "@lifeos/core/account/weights";
+import { foodWater } from "@lifeos/core/food/water";
 import { entriesOf, partOf } from "@lifeos/core/kinds/signals";
 import type { KindRegistry } from "@lifeos/core/kinds";
 import { scoreBox, type ScoreWords } from "./score-box";
@@ -32,14 +34,17 @@ import { scoreBox, type ScoreWords } from "./score-box";
 export const sessionPart = partOf("sessions_done");
 const nightPart = partOf("night_sleep");
 const waterPart = partOf("water_day");
+const eatenPart = partOf("kcal_eaten");
 
 /**
- * The types the box draws (Q-613 (a)): its three signals' entries and every state of his
+ * The types the box draws (Q-613 (a)): its four signals' entries and every state of his
  * registry (`isSleep`'s pieces). The device's worker reads only these (`device/asks.ts`).
  */
 export const waterTypes = (registry: KindRegistry): readonly string[] => [
   ...new Set([
-    ...["water_day", "sessions_done", "night_sleep"].flatMap((s) => entriesOf(s)),
+    ...["water_day", "kcal_eaten", "sessions_done", "night_sleep"].flatMap((s) =>
+      entriesOf(s),
+    ),
     ...registry.all.filter((k) => isState(k)).map((k) => k.key),
   ]),
 ];
@@ -51,6 +56,9 @@ export type WaterContext = {
   /** The sleep and nap pieces from the 8 days before to the day after (a night is rebuilt from them). */
   nights: readonly { day: IsoDate; start: Date; end: Date; band?: string }[] | null;
   sex: Sex | null;
+  /** The values of the foods on the days read, by food and marca (`readFoodWater`, or the page's
+   * `readFoodEstimates`): the water in what was eaten. */
+  foods: ReadonlyMap<string, Record<string, string>>;
   /** The minute of the day now, when the day is today. */
   now: number | null;
   /** The person's weights for the scores (V-16), by model; missing: the defaults. */
@@ -62,8 +70,18 @@ export type WaterSay = {
   title: string;
   /** The litres added for training and its minutes, as one line: «+1 L» `per` «58 min» `of`. */
   trained: { per: string; of: string };
-  /** Before the gauge's «drunk of need». */
+  /** Before the gauge's «drunk and eaten of need». */
+  had: string;
+  /** Before the litres drunk; before the food's, and before them when guessed. */
   drunk: string;
+  food: string;
+  guessed: string;
+  /** Between the food's litres that count and those it holds, when it holds more (`foodCount`). */
+  counted: string;
+  /** Before the litres added for training, among what the need is made of. */
+  sweat: string;
+  /** After how many foods have no value: one, more. */
+  missing: { one: string; many: string };
   left: string;
   past: string;
   week: string;
@@ -100,18 +118,22 @@ export function sleepOfDay(items: readonly DayItem[], ctx: WaterContext): SleepD
 
 const WAKE = 7 * 60;
 const BED = 23 * 60 + 30;
-/** A session's intensity when it says none: the developer's gym hours. */
-const USUAL_INTENSITY: Session["intensity"] = "moderate";
+/** A session's intensity when it says none: weights in a gym. */
+const USUAL_INTENSITY: Session["intensity"] = "lifting";
 
-/** The day's water: litres drunk, the day's need (null without the sex), and its box. */
+/** The day's water: litres drunk and eaten, the day's need (null without the sex), its box. */
 export function waterOf(
   items: readonly DayItem[],
   ctx: WaterContext,
   say: WaterSay,
 ): {
   drunk: number;
+  /** Litres that count against the need: drunk, and the food's (`foodCount`). */
+  had: number;
   need: number | null;
   box: BoxEntry;
+  /** The water in the food: its litres, those counted, whether guessed, the foods with no value. */
+  food?: ReturnType<typeof foodCount> & { missing: readonly string[] };
   /** Litres added for training today, and its minutes (0 without). */
   extra?: { litres: number; minutes: number };
   /** Litres due by now: the need over the waking hours gone (the «previsto», §290). */
@@ -135,7 +157,9 @@ export function waterOf(
         s: {
           minutes,
           intensity:
-            intensity === "low" || intensity === "high" ? intensity : USUAL_INTENSITY,
+            intensity === "low" || intensity === "moderate" || intensity === "high"
+              ? intensity
+              : USUAL_INTENSITY,
           apparentC: null,
         } as Session,
       };
@@ -148,9 +172,10 @@ export function waterOf(
     title: say.title,
     value: F.num(drunk, "l"),
   };
-  if (ctx.sex === null) return { drunk, need: null, box: base };
+  if (ctx.sex === null) return { drunk, had: drunk, need: null, box: base };
+  const sex = ctx.sex;
   const need = dailyNeed({
-    sex: ctx.sex,
+    sex,
     sessions: sessions.map((x) => x.s),
     maxApparentC: null,
   });
@@ -158,33 +183,37 @@ export function waterOf(
   const bedAt = withoutKept(items).find((i) => nightPart(i));
   const wake = night ? dayMinute(night.wake, ctx.date, ctx.clock) : WAKE;
   const bed = bedAt?.start ? dayMinute(bedAt.start, ctx.date, ctx.clock) : BED;
-  const last = sessions.filter((x) => x.item.end).at(-1);
+  const hours = { wake, bed, now: ctx.now ?? bed };
+  // the food's water of the whole day for the box, up to now for the voto: as the drinks
+  const eaten = items.filter((i) => eatenPart(i) && done(i));
+  const waterIn = (rows: readonly DayItem[]) => {
+    const f = foodWater(rows, ctx.foods);
+    const count = foodCount({ sex, eatenL: f.litres, awake: awakeBy(hours) });
+    return { ...count, missing: f.missing };
+  };
+  const food = waterIn(eaten);
   const parts = waterParts({
     drinks,
-    needL: need.drinks,
-    wake,
-    bed,
-    now: ctx.now ?? bed,
-    session: last
-      ? {
-          endMinute: dayMinute(last.item.end!, ctx.date, ctx.clock),
-          sweatL: sweatL(last.s),
-        }
-      : undefined,
+    foodL: waterIn(eaten.filter((i) => (i.minute ?? 0) <= hours.now)).counted,
+    needL: need.total,
+    ...hours,
   });
+  const had = drunk + food.counted;
   const trained = need.reasons.filter((r) => r.type === "training");
   const extra = trained.reduce((l, r) => l + r.litres, 0);
   const minutes = trained.reduce(
     (m, r) => m + (r.type === "training" ? r.minutes : 0),
     0,
   );
-  const s = scoreBox(WATER, parts, say.score, ctx.weights);
+  // its «?» explains this day, not the latest one
+  const words = { ...say.score, how: say.score.how + "&giorno=" + ctx.date };
+  const s = scoreBox(WATER, parts, words, ctx.weights);
   const box: BoxEntry = {
     ...base,
-    value: F.of(drunk, need.drinks, "l"),
+    value: F.of(had, need.total, "l"),
     strip: [
       {
-        w: Math.min(100, Math.round((drunk / Math.max(need.drinks, 0.1)) * 100)),
+        w: Math.min(100, Math.round((had / need.total) * 100)),
         c: "var(--macro-fat)",
       },
     ],
@@ -200,9 +229,47 @@ export function waterOf(
       : {}),
     ...(s ? { score: s } : {}),
   };
-  const due = dueByNow({ needL: need.drinks, wake, bed, now: ctx.now ?? bed });
-  return { drunk, need: need.drinks, box, extra: { litres: extra, minutes }, due };
+  return {
+    drunk,
+    had,
+    need: need.total,
+    box,
+    food,
+    extra: { litres: extra, minutes },
+    due: dueByNow({ needL: need.total, ...hours }),
+  };
 }
+
+/**
+ * What the litres are made of as two numbers, drunk and from the food (the user, 25 Dec: no
+ * written line); together they are the head's. «≥» while a food has no value, «≈» when guessed.
+ */
+function marksOf(w: ReturnType<typeof waterOf>): NonNullable<ProgressData["marks"]> {
+  const { counted, guessed, missing } = w.food!;
+  const sign = missing.length > 0 ? "≥\u00a0" : guessed ? "≈\u00a0" : "";
+  return [
+    { glyph: { fam: "drink", sub: "water" }, value: F.num(w.drunk) },
+    { glyph: { fam: "food" }, value: sign + F.num(counted) },
+  ];
+}
+
+/** The same in words, for «?» and a screen reader: more than counts and the unknown said too. */
+export function madeOf(w: ReturnType<typeof waterOf>, say: WaterSay): string[] {
+  if (!w.food) return [];
+  const { litres, counted, guessed, missing } = w.food;
+  const n = missing.length;
+  return [
+    say.drunk + F.num(w.drunk, "l"),
+    (guessed ? say.guessed : say.food) +
+      (F.num(litres) === F.num(counted) ? "" : F.num(counted) + say.counted) +
+      F.num(litres, "l"),
+    ...(n > 0 ? [n + (n === 1 ? say.missing.one : say.missing.many)] : []),
+  ];
+}
+
+/** Whether a day holds a drink or a food: a past one with neither is an empty glass, no guess. */
+const logged = (w: ReturnType<typeof waterOf>) =>
+  w.drunk > 0 || (!!w.food && (!w.food.guessed || w.food.missing.length > 0));
 
 /**
  * The day's water as its instrument (his §272–§275; target §8.4 (2), ATT-15, VIS-111): shut, the
@@ -218,8 +285,8 @@ export function waterGrown(
   const today = week.find((d) => d.day === ctx.date);
   const w = waterOf(today?.items ?? [], ctx, say);
   if (w.need === null) return null;
-  const share = w.drunk / Math.max(w.need, 0.1);
-  const left = Math.max(0, w.need - w.drunk);
+  const share = w.had / w.need;
+  const left = Math.max(0, w.need - w.had);
   const monday = addDays(
     ctx.date,
     -((new Date(ctx.date + "T12:00:00Z").getUTCDay() + 6) % 7),
@@ -237,7 +304,7 @@ export function waterGrown(
           );
     return {
       d,
-      share: x.need ? x.drunk / x.need : 0,
+      share: x.need && (day === ctx.date || logged(x)) ? x.had / x.need : 0,
       ...(day === ctx.date ? { today: true } : {}),
       // today, what is due by now (dashed): the «previsto» beside the «fatto» (his §290)
       ...(day === ctx.date && x.need && x.due !== undefined && x.due < x.need
@@ -252,14 +319,18 @@ export function waterGrown(
     : null;
   const extra = w.extra && w.extra.litres > 0 ? w.extra : null;
   return {
-    gauge: { share, label: say.drunk + F.of(w.drunk, w.need, "l") },
+    gauge: { share, label: say.had + F.of(w.had, w.need, "l") },
     at: {
       fam: "fam-drink",
       // what is left, or how far past the need: never the litres the head already says
       name: left > 0 ? say.left : say.past,
-      value: left > 0 ? F.num(left) : F.signed(w.drunk - w.need),
+      value: left > 0 ? F.num(left) : F.signed(w.had - w.need),
       unit: "l",
-      say: extra ? trainedLine(say, extra.litres, extra.minutes) : "",
+      ...(w.food ? { marks: marksOf(w) } : {}),
+      say: [
+        ...madeOf(w, say),
+        ...(extra ? [say.sweat + F.signed(extra.litres, "l")] : []),
+      ].join(" · "),
       levels: [
         {
           name: say.week,
@@ -305,6 +376,7 @@ export function waterView(
   const last = Math.max(-1, ...drinks.map((i) => i.minute ?? -1));
   return {
     drunk: now.drunk,
+    had: now.had,
     need: now.need,
     entry: at
       ? (({ strip: _s, pills: _p, ...e }) => ({ ...e, gauge: at.gauge }))(now.box)

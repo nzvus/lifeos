@@ -81,14 +81,10 @@ describe("the dock he edits (PAT-99)", () => {
       [id(1), 1],
       [id(2), 2],
     ]);
-    const day = (
-      taken: [string, number][],
-      drunk: number,
-      need: number | null = 2.5,
-    ) => ({
+    const day = (taken: [string, number][], had: number, need: number | null = 2.5) => ({
       taken: new Map(taken),
       usual,
-      water: { drunk, need },
+      water: { had, need },
     });
     expect(dockLeft(row, day([], 0))).toEqual(row);
     expect(

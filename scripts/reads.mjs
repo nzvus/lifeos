@@ -336,6 +336,7 @@ const GROUP = {
   readRecipeChoices: ["O", "catalog · meals with their foods and uses in 90 days · own"],
   readFoodIds: ["O", "catalog · every food's id, a device's alone · own"],
   readFoodEstimates: ["O", "catalog · estimated kinds and micros of some foods · own"],
+  readFoodWater: ["O", "catalog · the water of some foods and their preps · own"],
   readEstimateSources: ["O", "catalog · the source of each estimate · own"],
   readIntakeDays: ["F", "intake · count by thing by day · since a day"],
   readCreatineDoses: ["F", "intake lines named creatine · grams · the window to a day"],

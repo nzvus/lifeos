@@ -59,7 +59,7 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
 - **VIS-21** One mark for the score scale (MOD-43): ≥ 70 filled dot, herb, «raggiunto» · ≥ 40 half dot,
   warn, «in parte» · < 40 ring, tomato, «non raggiunto» · none: no mark. `F.cap` (over max bad, > 85 %
   warn), `F.reach`; only `F.judge` compares with 70/40. [UI-47, S10] — Today: built.
-- **VIS-22** Planned · done · skipped is the box's shape, never an icon: planned outline 45 % +
+- **VIS-22** Planned · done · skipped is the box's shape, never an icon: planned a fainter light (VIS-41) +
   hatch; done solid; skipped struck. [UI-15, UI-20, UI-59, S5] — Today: planned built; struck not built.
 - **VIS-23** Provenance pills (12 px): «stima», «da confermare» (from a label, or an assumed value of
   MOD-12 — agent), «modificato» (the herb dot, VIS-86), the source; at most one, the strongest.
@@ -114,12 +114,15 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   (reframe §10, `round-1.md` D1). Inside by family: Nutrients L0 (food), muscle strip
   (training), need bar (water). [UI-26, UI-29, UI-30, UI-33, UI-84 «il tasto di aggiunta dell'acqua ha
   sempre sbordato e non te ne sei mai reso conto»] — Today: built.
-- **VIS-41** Silhouettes (L3/L4, from the registry) change only corners, rims, corner bites — lunch
-  double rim, breakfast cup, spuntino bite, dinner three rims, sleep moon bite — never padding or a side;
+- **VIS-41** Silhouettes (L3/L4, from the registry) change only corners and corner bites —
+  breakfast cup, spuntino bite, sleep moon bite — never padding or a side;
   none where it breaks the row. [UI-79 «certe sagome rompono un po' troppo», UI-83 agent, CONTRA-03;
   supersedes UI-20] — Today: built.
-  An open box of every type has one soft halo of its hue under it, kept by the silhouettes' own rims (Q-366 (a), W-106);
-  the live gym has none: it is no box. — Today: built (`kit.css` `--halo`).
+  **The edge is light** (the user's 25 Dec: «se fosse una cosa graduale, tipo di luminosità, ok, ma un contorno vero e
+  proprio sborda»): every entry is lit from its edge inward in its hue, round its bite too, and nothing is drawn past the
+  box; one strength by state, open 1, closed 0,62, planned 0,36 (open 0,6), away 0,3. It takes the place of the outline,
+  the rims of lunch and dinner and the open box's halo (Q-366 (a)); the live gym has none: it is no box. — Today: built
+  (`kit.css` `--lit`).
 - **VIS-42** The box drawing (`k-art`): free bottom-right corner, only in boxes with lines under the
   head, never under words or in dense rows; turns in once on load; on open grows ≈ 1.9× into a richer
   cousin. [UI-50, UI-79 «mi piacevano anche i disegni in sfondo con animazioni… ripensa a come

@@ -333,10 +333,10 @@ export function waterTracker(p: {
   const needs = logged.flatMap((w) => (w.need === null ? [] : [w.need]));
   const meanNeed = needs.length ? needs.reduce((a, b) => a + b, 0) / needs.length : null;
   const mean = logged.length
-    ? logged.reduce((a, w) => a + w.drunk, 0) / logged.length
+    ? logged.reduce((a, w) => a + w.had, 0) / logged.length
     : null;
-  const enough = logged.filter((w) => w.need !== null && w.drunk >= w.need).length;
-  const y = p.period.map((d) => by.get(d)?.drunk ?? 0);
+  const enough = logged.filter((w) => w.need !== null && w.had >= w.need).length;
+  const y = p.period.map((d) => by.get(d)?.had ?? 0);
   const score = averageScore(logged.map((w) => w.box.score));
   return {
     title: "Acqua",
@@ -380,11 +380,11 @@ export function waterTracker(p: {
                 : {}),
             },
             caption:
-              "Ogni barra un giorno; la fascia parte dal bisogno medio (più nei giorni di allenamento).",
+              "Ogni barra un giorno, l’acqua bevuta e quella nel cibo; la fascia parte dal bisogno medio (più nei giorni di allenamento).",
           },
     rowsTitle: "I giorni",
     rowsNote:
-      "Il voto: bevuta contro quella attesa a quell’ora, dopo l’allenamento, distribuita nel giorno.",
+      "Il voto: bevuta e nel cibo contro quella attesa a quell’ora, distribuita nel giorno.",
     rows: [...logged].reverse().map((w) => ({
       ...w.box,
       title: F.Day(w.day),
@@ -392,7 +392,7 @@ export function waterTracker(p: {
       hrefLabel: "Il giorno " + F.day(w.day),
     })),
     about:
-      "Il bisogno viene dal sesso e dagli allenamenti del giorno (il sudore); il cibo ne dà già una parte.",
+      "Il bisogno viene dal sesso e dagli allenamenti del giorno (il sudore). Il cibo ne dà una parte: ne conta fino a 1 litro (mezzo per una donna), il resto va bevuto.",
   };
 }
 
