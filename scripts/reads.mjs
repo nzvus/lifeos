@@ -295,6 +295,7 @@ const GROUP = {
     "F",
     "every type, or the types a place draws (only: his kinds read first, the voci the day shows; Q-613 (a)) · every field, line, link, set · days from…to; and some types' rows in another frame",
   ],
+  readDeviceRow: ["O", "the device · its own row: name, owner, mark · own"],
   readDayTargets: [
     "C",
     "decisions + goals · the day's targets · one day (the week made first)",
@@ -482,7 +483,10 @@ const HELPERS = {
     "W",
     "the entry a blocco is made from; blockSeedOf, repeatEntry (plans/repeat.ts)",
   ],
-  writtenOn: ["W", "the blocchi written on a day; readPlanInput, repeatOf (plans/)"],
+  writtenOn: [
+    "W",
+    "the blocchi written on a day; readPlanInput, repeatsOf, link (plans/)",
+  ],
   wroteBy: ["W", "what a command asked again had written; repeatEntry, stopRepeat"],
   checkDatabase: ["N", "`select 1`; /api/health"],
   createProductFrom: ["W", "a product made from another; food-actions.ts:229"],
@@ -549,6 +553,10 @@ const HELPERS = {
   textValues: [
     "O",
     "text values of items; read by listBlocks (blocks.ts:266), readCycles (cycles-repo.ts:77)",
+  ],
+  there: [
+    "N",
+    "a side's live entries and lines, for the sync's random runs; test-cross.ts",
   ],
   userKindId: ["W", "a kind's id after one is made; tracker-actions.ts:65"],
 };

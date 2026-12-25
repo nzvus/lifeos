@@ -117,6 +117,12 @@ A screen is only a composition of these pieces (PRD-18).
   the field with no rim and no glow; no word appears that was not there (Q-391 (B), W-134). **Keys**, on what has the focus, never in a field: F2 = the
   hold, Del = «Togli», Alt ↑ ↓ = «Su» and «Giù», Ctrl+Z = the page's last «Annulla», its toast gone or
   not; an act with no «Annulla» empties the list; a delete for good has no key (kit `keys.ts`).
+- PAT-13, since 24 Dec: **what a tap outside shuts, shuts after that tap has had
+  its click**: a step open that shut as the finger landed moved its row, and the click fell on
+  «Elimina». **A word that must outlive the piece that says it is the page's** (25 Dec): one toast by
+  the shell (`sayPage`), so a clock shut by the tap that left a bad hour still says why. **A tick acts only on a press begun
+  on it** (25 Dec): a short drag begun beside it that lifts over it presses nothing. Today:
+  built (kit `away.ts`, `Toast.tsx` `PageSaid`, `own-press.ts`; tests `away.test.ts`, `finger.test.tsx`).
 - PAT-13, since 25 Nov (his §311, 25 Nov: «si deve poter cambiare qualsiasi tile che apporta un
   dato», «come per i titoli»): every tile that shows a stored value of the object is edited
   where it is, as the name (the row above: one gesture, one engine, W-251). A learnt or computed tile edits the value it comes from (a «Di solito»

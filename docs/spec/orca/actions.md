@@ -39,7 +39,7 @@
 | ACT-35 | OBJ-27 | merge | Library: «Possibili doppioni» | PAT-43 |
 | ACT-36 | OBJ-27 | drill | its card: e1RM trend, records | TR-24 |
 | ACT-37 | OBJ-28 | change | its card in Library: exercises in order, reorder by dragging | PAT-62 |
-| ACT-38 | OBJ-30 | plan | — gone (his W-164, 11 Dec): on no card | PL-44 |
+| ACT-38 | OBJ-30 | plan | a logged entry's row: the round arrow, «Ripeti» (24 Dec; the word key gone, W-164) | PL-44 |
 | ACT-39 | OBJ-30 | skip | a planned it wrote: «Questa volta»: salta, sposta, cambia passo | PL-43 |
 | ACT-40 | OBJ-31 | change | its card in Piano: steps first, reorder by dragging | proposal §31 |
 | ACT-41 | OBJ-58 | log | Goals: at the end of the list, in place | reframe §15 |

@@ -4,7 +4,7 @@
  */
 import type { PointerEventHandler, ReactNode, Ref } from "react";
 import { onHead } from "./found";
-import { besideOwn } from "./swipe-axis";
+import { nearOwn } from "./swipe-axis";
 
 export function SwipeRow({
   ref,
@@ -51,7 +51,7 @@ export function SwipeRow({
           onRemove();
       }}
       onPointerDown={(e) => {
-        if (!besideOwn(e.currentTarget, e.clientY)) finger.down(e);
+        if (!nearOwn(e.clientX, e.clientY)) finger.down(e);
       }}
       onPointerMove={finger.move}
       onPointerUp={finger.up}

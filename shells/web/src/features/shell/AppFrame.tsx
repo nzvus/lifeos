@@ -4,7 +4,14 @@
  * server draws (`(app)/layout.tsx`) and for Oggi's page kept on the device (`(device)`, W-237 A2).
  */
 import { Suspense, type ReactNode } from "react";
-import { HeldKeep, Keys, RollText, SHELL_LOOK, SidewaysWheel } from "@lifeos/kit";
+import {
+  HeldKeep,
+  Keys,
+  PageSaid,
+  RollText,
+  SHELL_LOOK,
+  SidewaysWheel,
+} from "@lifeos/kit";
 import { DeviceStart } from "@lifeos/app/device/DeviceStart";
 import { AppGo, AppLinks } from "./AppGo";
 import { AppNav } from "./AppNav";
@@ -43,6 +50,8 @@ export function AppFrame({
         <RollText />
         {/* F2 changes what has the focus, Ctrl+Z undoes (W-258) */}
         <Keys />
+        {/* what a piece says as it goes (`sayPage`, PAT-13) */}
+        <PageSaid />
         <Suspense fallback={null}>
           <AppNav />
           {/* the waits on this phone, timed and sent as the page hides (DT-64) */}

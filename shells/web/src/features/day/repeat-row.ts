@@ -4,7 +4,12 @@
  * made up (PRD-22): it goes in its part, after what that part already holds. Pure.
  */
 import type { DayItem } from "@lifeos/core/day";
-import { DAY_PART, dayPartOf, type DayPart } from "@lifeos/core/entries/day-part";
+import {
+  DAY_PART,
+  dayPartOf,
+  partBounds,
+  type DayPart,
+} from "@lifeos/core/entries/day-part";
 import type { RoleBounds } from "@lifeos/core/kinds";
 import { hasLines, hasParts } from "@lifeos/core/kinds/traits";
 
@@ -33,13 +38,7 @@ export function repeatRow(i: DayItem): RepeatRow {
 }
 
 type Bounds = { boundaryMin: number; roleBounds: RoleBounds };
-/** The parts of the day as the timeline draws them (`DayView`). */
-const boundsOf = ({ boundaryMin, roleBounds: r }: Bounds) =>
-  ({
-    morning: [boundaryMin, r.lunchFrom],
-    afternoon: [r.lunchFrom, r.dinnerFrom],
-    evening: [r.dinnerFrom, 1440],
-  }) satisfies Record<DayPart, [number, number]>;
+const boundsOf = (d: Bounds) => partBounds(d.boundaryMin, d.roleBounds);
 
 /** A coming day's row for a part of the day: at that part's start, not at the day's end. */
 export const atItsPart =

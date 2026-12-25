@@ -7848,7 +7848,8 @@ body > .k-page {
 /* the bar, ⊕ or a sticky «Salva» below: room for them when it scrolls into view */
 .k-clock,
 .k-repeat {
-  scroll-margin-bottom: calc(var(--nav-h, 65px) + 96px);
+  /* its tick clear of a toast of two lines */
+  scroll-margin-bottom: calc(var(--nav-h, 65px) + 96px + var(--sp-5));
 }
 .k-clock-day {
   display: flex;

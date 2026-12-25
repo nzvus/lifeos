@@ -43,6 +43,7 @@ import { seeded, type Seeded } from "@lifeos/core/verbs/property";
 import { revert, revive, type Change } from "@lifeos/core/verbs/writer";
 import { ACTS, DRAWS, furnish, placeOf, runAct } from "./test-acts";
 import type { Place } from "../../(app)/oggi/day-acts";
+import { crossDrink, heldThenJoined, there } from "./test-cross";
 import { drawn, ids, phone, type Fault, type Phone, type Routes } from "./test-phone";
 
 const state = vi.hoisted(() => ({
@@ -262,46 +263,6 @@ const addLine = (db: Db, o: Owner, id: string, grams: number) =>
 /** Random runs; more by hand: `SYNC_RUNS=40`. */
 const RUNS = Number(process.env["SYNC_RUNS"] ?? 6);
 
-/** A side's entries out of the bin (null) and its lines (their entry), by id: what a write may take away. */
-async function there(db: Db, o: Owner): Promise<Map<string, string | null>> {
-  const live = and(ownedBy(s.entries, o), isNull(s.entries.deletedAt));
-  const entries = await db.select({ id: s.entries.id }).from(s.entries).where(live);
-  const lines = await db
-    .select({ id: s.entryLines.id, of: s.entryLines.entryId })
-    .from(s.entryLines)
-    .where(ownedBy(s.entryLines, o));
-  return new Map([
-    ...entries.map((x) => [x.id, null] as const),
-    ...lines.map((x) => [x.id, x.of] as const),
-  ]);
-}
-
-/**
- * A drink both hold, undone on the server by the «Annulla» of its add and its ml changed on a
- * phone that has not heard (devices-8): its id; null: none could be undone.
- */
-async function crossDrink(o: Owner, p: Phone, r: Seeded): Promise<string | null> {
-  const list = await server.select().from(s.changes).where(ownedBy(s.changes, o));
-  const here = await there(p.db, o);
-  const adds = list
-    .sort((a, b) => a.seq - b.seq)
-    .flatMap((c) => {
-      const rows = (c.rows as Change[]).map(revive);
-      const made = rows.find((x) => x.table === "entries" && !x.before.length)?.after[0];
-      const id = String(made?.["id"]);
-      return made?.["kind"] === "water" && here.has(id) ? [{ id, rows }] : [];
-    });
-  while (adds.length) {
-    const [{ id, rows }] = adds.splice(r.int(0, adds.length - 1), 1) as [
-      (typeof adds)[number],
-    ];
-    if (!(await revert(server, o, rows)).ok) continue;
-    await setEntryNum(p.db, o, id, "ml", r.int(100, 900));
-    return id;
-  }
-  return null;
-}
-
 /** Every side equal: each table row by row, by id none missing and none twice. */
 async function expectEqual(o: Owner, phones: Phone[], what: string) {
   const all = await ids(server, o);
@@ -348,12 +309,17 @@ describe("two devices and the server write what Oggi writes (DT-66, ADR-0070)", 
       for (let i = 0; i < 160; i++) {
         if (i % 40 === 20) {
           const p = r.pick(phones);
-          const id = await crossDrink(o, p, r);
+          const id = await crossDrink(server, o, p, r);
           if (id) {
             taken.add(id);
             saw("crossDrink");
             log.push(`S:undone ${p === phones[0] ? "T" : "U"}:ml`);
           }
+        }
+        if (i % 40 === 5) {
+          const p = r.pick(phones);
+          if (await heldThenJoined(server, o, p, r)) saw("heldThenJoined");
+          log.push(`${p === phones[0] ? "T" : "U"}:held`);
         }
         const x = r.next();
         if (x < 0.72) {
@@ -447,7 +413,7 @@ describe("two devices and the server write what Oggi writes (DT-66, ADR-0070)", 
     console.log("[oggi sync]", JSON.stringify(met));
     const all = [
       ...Object.keys(WRITES),
-      ...["lost", "late", "answer-lost", "offline", "aside"],
+      ...["lost", "late", "answer-lost", "offline", "aside", "heldThenJoined"],
     ];
     expect(all.filter((k) => !met[k])).toEqual([]);
   });

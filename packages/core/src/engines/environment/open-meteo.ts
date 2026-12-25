@@ -6,7 +6,7 @@
  * Context for hydration (E10), sleep (night temperature), mood (daylight),
  * outdoor training and the correlations (E8).
  */
-import type { IsoDate } from "../time/date";
+import { daysBetween, type IsoDate } from "../time/date";
 import { meanOrNull } from "../stats";
 
 export const HOURLY = [
@@ -31,6 +31,12 @@ const asked = (p: Place, what: Record<string, string>, from: IsoDate, to: IsoDat
     start_date: from,
     end_date: to,
   });
+
+/** Whether Open-Meteo is asked for a day at all: 90 days back, 14 ahead. */
+export function weatherAsked(day: IsoDate, today: IsoDate): boolean {
+  const back = daysBetween(day, today);
+  return back <= 90 && back >= -14;
+}
 
 /** The forecast request for a range of days. */
 export const weatherUrl = (p: Place, from: IsoDate, to: IsoDate): string =>

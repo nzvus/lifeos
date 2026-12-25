@@ -47,10 +47,7 @@ vi.mock("@/app/_server/owner", () => ({
   requireOwner: async () => state.owner,
   getSession: async () => ({ user: { id: (state.owner as Owner).id } }),
 }));
-vi.mock("../../(app)/palestra/actions", () => ({
-  changeGymSet: async () => null,
-  changeGymSide: async () => false,
-}));
+vi.mock("next/navigation", () => ({ redirect: () => {} }));
 vi.mock("@lifeos/app/device/start", () => ({
   askAct: (act: never) => state.asked!(act),
 }));
@@ -59,6 +56,7 @@ const { GET } = await import("./load/route");
 const actions = {
   ...(await import("../../(app)/oggi/[[...day]]/actions")),
   ...(await import("../../(app)/oggi/[[...day]]/plan-actions")),
+  ...(await import("../../(app)/palestra/actions")),
 } as unknown as Record<string, (...args: unknown[]) => Promise<unknown>>;
 
 const TODAY = "2026-12-22";
@@ -152,7 +150,14 @@ async function lastRows(): Promise<Change[]> {
     .rows.map((c) => revive(c as Change));
 }
 /** The acts that answer no token: the screen has no «Annulla» for them. */
-const NO_UNDO: ActName[] = ["setDrinkMl", "saveDockPins", "skipStep", "entryBand"];
+const NO_UNDO: ActName[] = [
+  "setDrinkMl",
+  "saveDockPins",
+  "skipStep",
+  "entryBand",
+  "changeGymSet",
+  "changeGymSide",
+];
 
 describe("each act on the device and on the server (W-237 A3)", () => {
   it.each(ACTS)("%s", async (name) => {
@@ -257,13 +262,15 @@ describe("each act on the device and on the server (W-237 A3)", () => {
     // every name it asks for is an act of the shell's
     const names: string[] = [];
     state.asked = async (a: { name: string }) => (names.push(a.name), { off: true });
-    const { add, ...own } = deviceActs;
-    for (const [k, f] of [...Object.entries(own), ...Object.entries(add)])
+    const { add, serie: sets, ...own } = deviceActs;
+    for (const [k, f] of [own, add, sets!].flatMap((o) => Object.entries(o)))
       if (typeof f === "function" && k !== "revert")
         await (f as () => Promise<unknown>)().catch((e: Error) =>
           expect(e.message).toBe("not saved on the device"),
         );
     expect(new Set(names)).toEqual(new Set(ACTS));
+    // the gym is the server's page: a session is never started here, so the add has no way to it
+    expect(add.start).toBeUndefined();
     // an «Annulla» lost on its way is no refusal: it throws, so the page offers it again
     for (const lost of [{ off: true }, { failed: true }] as const) {
       state.asked = async () => lost;

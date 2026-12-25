@@ -330,7 +330,7 @@ describe("«Ripeti» on an entry (PL-44)", () => {
       false,
       TOMORROW,
     );
-    expect(got).toEqual({ ...made, did: "changed" });
+    expect(got).toEqual({ ...made, did: "changed", days: [4, 5] });
     expect(await readBlocks(db, a)).toHaveLength(1);
     expect((await rows(TOMORROW))[0]!.startAt).toEqual(instantAt(TOMORROW, 555, clock));
     expect((await rows(TODAY))[0]).toMatchObject({
@@ -660,8 +660,13 @@ describe("«Ripeti» on an entry (PL-44)", () => {
     const foods = ["Pane di segale", "Burro", "Marmellata di albicocche"];
     const lines: CheckedLine[] = [];
     for (const f of foods) lines.push(line(await item("food", f), f, "50"));
-    for (const name of ["Pane di segale, Burro", "Pane di segale, Burro 2"])
-      expect(await repeat(await eaten(lines))).toMatchObject({ name });
+    for (const [name, minute] of [
+      ["Pane di segale, Burro", 480],
+      ["Pane di segale, Burro 2", 990],
+    ] as const)
+      expect(
+        await repeat(await eaten(lines), { days: EVERY_DAY, at: { minute } }),
+      ).toMatchObject({ name });
   });
 
   it("left untapped on a day gone: planned, with no kcal and nothing done (PL-41, PL-42; «da confermare», MOD-15)", async () => {
@@ -744,6 +749,7 @@ describe("«Ripeti» on an entry (PL-44)", () => {
     const { food, id } = await oats();
     await repeat(id);
     const second = await eaten([line(food, "Avena", "30")]);
-    expect(await repeat(second)).toMatchObject({ did: "made", name: "Avena 2" });
+    const at10: RepeatWhen = { days: EVERY_DAY, at: { minute: 600 } };
+    expect(await repeat(second, at10)).toMatchObject({ did: "made", name: "Avena 2" });
   });
 });

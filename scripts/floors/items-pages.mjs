@@ -94,6 +94,11 @@ const routes = [
     "/profilo/csv?tipo=sleep",
   ),
   route("/profilo/esporta", "everything of his as a file", "/profilo/esporta"),
+  route(
+    "/api/meteo",
+    "today's weather, for the day a device draws",
+    (c) => "/api/meteo?giorno=" + c.today,
+  ),
   {
     ...route("/api/auth/[...all]", "sign-in with the email and the password", ""),
     setup: sessions,

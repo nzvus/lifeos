@@ -23,7 +23,9 @@ vi.mock("react", async (orig) => ({ ...(await orig<object>()), ...fake.react }))
 
 const said = vi.hoisted(() => [] as string[]);
 vi.mock("./Toast", () => ({
-  useToast: () => ({ say: (t: string) => void said.push(t), toast: null }),
+  // the page's word, never the clock's own toast: that one goes with the clock
+  sayPage: (t: string) => void said.push(t),
+  useToast: () => ({ say: () => {}, toast: null }),
 }));
 
 import { ClockPicker } from "./ClockPicker";
@@ -202,13 +204,43 @@ describe("a row that slides, with such a piece in it", () => {
     const row = SwipeRow({
       ...{ by: 0, under: { right: undefined, left: "Elimina" }, finger, children: null },
     }).props as Props;
-    const piece = { getBoundingClientRect: () => ({ top: 200, bottom: 276 }) };
-    const currentTarget = { querySelectorAll: () => [piece] };
-    for (const y of [200, 240, 276])
-      call(row, "onPointerDown", { currentTarget, clientY: y });
+    const box = { left: 40, right: 340, top: 200, bottom: 276 };
+    vi.stubGlobal("document", {
+      querySelectorAll: () => [{ getBoundingClientRect: () => box }],
+    });
+    // the clock need not be in the row
+    const currentTarget = { querySelectorAll: () => [] };
+    const at = (clientX: number, clientY: number) =>
+      call(row, "onPointerDown", { currentTarget, clientX, clientY });
+    for (const y of [188, 199, 240, 277, 288]) at(180, y);
+    for (const x of [28, 39, 341, 352]) at(x, 240);
     expect(down).not.toHaveBeenCalled();
-    for (const y of [150, 300]) call(row, "onPointerDown", { currentTarget, clientY: y });
-    expect(down).toHaveBeenCalledTimes(2);
+    for (const y of [150, 187, 289]) at(180, y);
+    for (const x of [27, 353]) at(x, 240);
+    expect(down).toHaveBeenCalledTimes(5);
+    vi.unstubAllGlobals();
+  });
+});
+
+describe("PAT-13: a clock's ✓", () => {
+  it("is not pressed by a drag begun beside it that lifts over it", () => {
+    const save = vi.fn();
+    const see = () =>
+      all(
+        fake.draw(() =>
+          ClockPicker({ value: "12:00", onSave: save, onCancel: () => {} }),
+        ),
+      );
+    const key = () => see().find((p) => String(p["className"]).includes("k-clock-save"))!;
+    const down = () =>
+      see()[0]!["onPointerDownCapture"] as ((e: object) => void) | undefined;
+    down()?.({ pointerId: 3 });
+    call(key(), "onClick", { nativeEvent: { pointerId: 3 } });
+    expect(save).not.toHaveBeenCalled();
+    down()?.({ pointerId: 4 });
+    call(key(), "onPointerDown");
+    call(key(), "onClick", { nativeEvent: { pointerId: 4 } });
+    expect(save).toHaveBeenCalledExactlyOnceWith("12:00");
   });
 });
 
@@ -244,6 +276,25 @@ describe("PL-44: «Ripeti»'s block", () => {
       stopped,
     };
   }
+
+  it("a drag begun beside its tick that lifts over it is no press of it; its own press is", () => {
+    const b = block();
+    const at = (id: number) => ({ nativeEvent: { pointerId: id } });
+    const around = () =>
+      b.see().find((p) => p["className"] === "k-repeat")!["onPointerDownCapture"] as
+        ((e: object) => void) | undefined;
+    around()?.({ pointerId: 7 });
+    call(b.tick(), "onClick", at(7));
+    expect(b.saved).toEqual([]);
+    around()?.({ pointerId: 8 });
+    call(b.tick(), "onPointerDown");
+    call(b.tick(), "onClick", at(8));
+    expect(b.saved).toHaveLength(1);
+    // the keyboard's click is no finger's
+    around()?.({ pointerId: 9 });
+    call(b.tick(), "onClick", at(-1));
+    expect(b.saved).toHaveLength(2);
+  });
 
   it("new: its tick saves the days and the hour shown", () => {
     const b = block();

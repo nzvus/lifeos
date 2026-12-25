@@ -3,10 +3,11 @@
  * «Ripeti» on an entry (PL-44; PAT-15, PAT-100, PAT-101): an icon key of its actions row that opens,
  * in place under the row, the kit's `Repeat` — every day at its own hour, so a second tap is
  * enough. On one that repeats already the same key shows how, changes it and stops it. It shuts
- * once the server has it; what was chosen and not saved is kept by the day (`Kept`): there again
- * when the key or its box is opened again, and after a save that failed.
+ * once the server has it, unless something else was chosen meanwhile; what was chosen and not
+ * saved is kept by the day (`Kept`): there again when the key or its box is opened again, and
+ * after a save that failed.
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   recurrenceText,
   Repeat,
@@ -35,7 +36,7 @@ export type RepeatActions = {
     when: RepeatWhen,
     amounts: boolean,
     by: Asked,
-  ) => Promise<(Undoable & { did: "made" | "changed" }) | null>;
+  ) => Promise<(Undoable & { did: "made" | "changed"; days: number[] }) | null>;
   stop: (id: string, by: Asked) => Promise<Undoable | null>;
 };
 
@@ -61,7 +62,8 @@ export function askedAgain({ lost }: Kept, what: string): Asked {
 export type Repeating = {
   actions: RepeatActions;
   kept: RepeatsKept;
-  say: (text: string, undo: string | null) => void;
+  /** `undone`: called once its «Annulla» has put it back. */
+  say: (text: string, undo: string | null, undone?: () => void) => void;
 };
 
 /** The row's key and its panel; none where the entry cannot be repeated. */
@@ -73,18 +75,25 @@ export function useRepeat(
   // how it repeats now, read as the key opens; undefined until it is known
   const [now, setNow] = useState<RepeatNow | null | undefined>(undefined);
   const [saving, setSaving] = useState(false);
+  // the panel's own read as it is now: an «Annulla» comes long after the save that offered it
+  const again = useRef<() => void>(() => {});
   const { id, title } = entry;
   if (!p || !id || !entry.repeat) return [];
   const mine = (): Kept => p.kept.get(id) ?? { lost: [] };
   const keep = (part: Partial<Kept>) => p.kept.set(id, { ...mine(), ...part });
-  const toggle = () => {
-    if (open) return setOpen(false);
-    setNow(undefined);
-    setOpen(true);
+  const read = () =>
     p.actions.read(id).then(setNow, () => {
       setOpen(false);
       p.say(W.unread, null);
     });
+  const load = () => {
+    setNow(undefined);
+    void read();
+  };
+  again.current = () => void (open && load());
+  const toggle = () => {
+    setOpen(!open);
+    if (!open) load();
   };
   const write = async <T extends Undoable>(
     what: string,
@@ -92,6 +101,7 @@ export function useRepeat(
     said: (done: T) => string,
   ) => {
     setSaving(true);
+    const { draft } = mine();
     const by = askedAgain(mine(), what);
     // till it is answered it is one that may be lost
     const lost = mine().lost.filter((l) => l.id !== by.id);
@@ -103,9 +113,15 @@ export function useRepeat(
           keep({ lost });
           return false;
         }
-        p.kept.delete(id);
-        setOpen(false);
-        p.say(said(done), done.undo);
+        if (mine().draft === draft) {
+          p.kept.delete(id);
+          setOpen(false);
+        } else {
+          // chosen while it was on its way: still to save, over how it repeats now
+          keep({ lost: [] });
+          void read();
+        }
+        p.say(said(done), done.undo, () => again.current());
         return true;
       },
       (why) => p.say(why, null),
@@ -141,7 +157,7 @@ export function useRepeat(
                     void write(
                       JSON.stringify([days, at, amounts]),
                       (by) => p.actions.save(id, { days, at }, amounts, by),
-                      (d) => W[d.did](title, daysText(days), atText(at)),
+                      (d) => W[d.did](title, daysText(d.days), atText(at)),
                     )
                   }
                   onStop={() =>

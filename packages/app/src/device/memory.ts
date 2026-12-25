@@ -20,6 +20,10 @@
  * `kept`'s pieces: a worker has no AsyncLocalStorage to say which computation a read belongs to,
  * so a read counts for every piece being computed at that moment. A piece can only drop too
  * often, never too late. Node-free: the worker runs it.
+ *
+ * What some asks read can outlive the worker (`pack`, `unpack`; `answers.ts`): the answers with
+ * their tables, to be given before the database is open. `before` is told each write that may
+ * change one of them, before it is sent.
  */
 import type { KeepTools } from "@lifeos/core/db/kept";
 import { ofEntries, reaches, shapeOf, type EntryRow, type Shape } from "./reach";
@@ -61,6 +65,13 @@ type Asked = {
   answer: Rows;
   size: number;
   stamp: string;
+  sent: Sent;
+};
+/** Answers as JSON holds them, each by its key with the tables it read (`pack`). */
+export type Packed = {
+  tables: string[];
+  under: [string, string[]][];
+  answers: [key: string, reads: string[], answer: Rows][];
 };
 /**
  * A transaction that wrote entries, or what hangs from them, each row known (`reach.ts`): a
@@ -107,6 +118,15 @@ function same(a: unknown, b: unknown): boolean {
   );
 }
 
+/** A value JSON gives back equal: no Date, no bytes, no number it cannot write. */
+function plain(v: unknown): boolean {
+  if (typeof v === "number") return Number.isFinite(v) && !Object.is(v, -0);
+  if (v === null || typeof v === "string" || typeof v === "boolean") return true;
+  if (typeof v !== "object") return false;
+  if (Array.isArray(v)) return v.every(plain);
+  return Object.getPrototypeOf(v) === Object.prototype && Object.values(v).every(plain);
+}
+
 export class Memory {
   /** Counts for a measure: selects answered from memory, sent, sent and not to be remembered. */
   readonly counts = { given: 0, asked: 0, passed: 0 };
@@ -131,6 +151,16 @@ export class Memory {
   private textId = 0;
   /** The pieces being computed now. */
   private open = new Set<Piece>();
+  /** The writes and transactions under way. */
+  private writing = 0;
+  /** Where `usedBy` notes the answers asked for. */
+  private used: Set<string> | null = null;
+  /** The tables the answers last packed, or unpacked, were read from. */
+  private packed = new Set<string>();
+  /** An answer asked again came out another, since `doubt`. */
+  private differed = false;
+  /** Told before a write that may change a packed answer is sent. */
+  before: () => void = () => {};
   private readonly send: Query;
 
   /** `client`'s own `query`, `exec` and `transaction` are replaced: give it to Drizzle after. */
@@ -182,9 +212,10 @@ export class Memory {
     this.shapes.clear();
     this.names = null;
     if (odd.length || renames.length || tables.some((t) => t.b !== "r")) return;
-    this.tables = [...new Set(tables.map((t) => t.a))];
-    this.under = new Map(
-      this.tables.map((t) => {
+    const all = [...new Set(tables.map((t) => t.a))];
+    this.know(
+      all,
+      all.map((t) => {
         const all = new Set<string>();
         const add = (p: string) => {
           for (const k of keys)
@@ -197,8 +228,68 @@ export class Memory {
         return [t, [...all]];
       }),
     );
-    this.names = new RegExp(`\\b(${this.tables.join("|")})\\b`, "g");
   }
+  private know(tables: string[], under: [string, string[]][]): void {
+    this.tables = tables;
+    this.under = new Map(under);
+    this.names = new RegExp(`\\b(${tables.join("|")})\\b`, "g");
+  }
+
+  /** What `run` asks for, noted in `keys`; what others ask meanwhile too, which harms nothing. */
+  async usedBy(keys: Set<string>, run: () => Promise<unknown>): Promise<void> {
+    this.used = keys;
+    try {
+      await run();
+    } finally {
+      this.used = null;
+    }
+  }
+
+  /**
+   * These answers, to outlive the worker; null when one of them is no longer the database's, or a
+   * write is under way. From here on `before` is told of each write that may change one. One that
+   * JSON would not give back equal is left out: it is asked again.
+   */
+  pack(keys: Iterable<string>): Packed | null {
+    if (!this.names || this.writing) return null;
+    const answers: Packed["answers"] = [];
+    // in one order, so equal answers are an equal text
+    for (const key of [...keys].sort()) {
+      const had = this.asked.get(key);
+      if (!had || !this.stands(had.sent, had)) return null;
+      const { rows, fields } = had.answer;
+      if (plain(rows)) answers.push([key, had.sent.tables, { rows, fields }]);
+    }
+    this.packed = new Set(answers.flatMap(([, reads]) => reads));
+    return { tables: this.tables, under: [...this.under], answers };
+  }
+
+  /** Answers packed by a worker before this one, given from now on; in place of `look`. */
+  unpack(from: Packed): void {
+    this.forgetAll();
+    this.know(from.tables, from.under);
+    this.packed = new Set(from.answers.flatMap(([, reads]) => reads));
+    for (const [key, reads, answer] of from.answers) {
+      const size = answer.rows.length * answer.fields.length + 1;
+      this.asked.set(key, {
+        marks: reads.map((table) => ({ table, mark: this.markOf(table) })),
+        at: this.place(),
+        answer: freeze(answer),
+        size,
+        stamp: String((this.stampId += 1)),
+        sent: { shape: null, params: [], tables: reads },
+      });
+      this.held += size;
+    }
+  }
+
+  /** Every answer is asked again at its next use; one found equal stands, with what was built on it. */
+  doubt(): void {
+    this.differed = false;
+    for (const t of this.tables) this.marks.set(t, this.markOf(t) + 1);
+  }
+  /** Whether an answer asked since `doubt` came out another than the one held. */
+  wasWrong = () => this.differed;
 
   /** What `kept` needs of this database (`keepFor`): an answer's stamp stands for its md5. */
   tools(): KeepTools {
@@ -372,6 +463,10 @@ export class Memory {
     return true;
   }
 
+  /** Nothing written since may change what this select answered then. */
+  private stands = (sent: Sent, m: { marks: Marks; at: number }): boolean =>
+    m.marks.every((x) => this.markOf(x.table) === x.mark) && this.untouched(sent, m.at);
+
   /** The answer now: remembered while no table it reads was written, else asked. */
   private async current(
     text: string,
@@ -382,11 +477,12 @@ export class Memory {
     const array = (options as { rowMode?: string } | undefined)?.rowMode === "array";
     const key = `${array ? "a" : "o"}${JSON.stringify(params)}${text}`;
     const sent: Sent = { shape: this.shape(text), params, tables };
-    const now = (m: { marks: Marks; at: number }) =>
-      m.marks.every((x) => this.markOf(x.table) === x.mark) && this.untouched(sent, m.at);
+    const now = (m: { marks: Marks; at: number }) => this.stands(sent, m);
+    this.used?.add(key);
     const had = this.asked.get(key);
     if (had && now(had)) {
       had.at = this.place();
+      had.sent = sent;
       this.asked.delete(key);
       this.asked.set(key, had);
       this.counts.given += 1;
@@ -397,7 +493,7 @@ export class Memory {
     this.counts.asked += 1;
     const marks = tables.map((table) => ({ table, mark: this.markOf(table) }));
     const at = this.place();
-    const got = this.ask(key, marks, at, () => this.send(text, params, options));
+    const got = this.ask(key, sent, marks, at, () => this.send(text, params, options));
     const mine = { marks, at, got };
     this.flying.set(key, mine);
     try {
@@ -409,6 +505,7 @@ export class Memory {
 
   private async ask(
     key: string,
+    sent: Sent,
     marks: Marks,
     at: number,
     send: () => Promise<Rows>,
@@ -416,14 +513,16 @@ export class Memory {
     const answer = await send();
     const was = this.asked.get(key);
     const equal = was && same(was.answer.rows, answer.rows);
+    if (was && !equal) this.differed = true;
     const next: Asked = equal
-      ? { ...was, marks, at }
+      ? { ...was, marks, at, sent }
       : {
           marks,
           at,
           answer: freeze(answer),
           size: answer.rows.length * answer.fields.length + 1,
           stamp: String((this.stampId += 1)),
+          sent,
         };
     if (was) this.held -= was.size;
     this.asked.delete(key);
@@ -437,17 +536,25 @@ export class Memory {
     return next;
   }
 
+  /** A write about to be sent: told when it may change a packed answer. */
+  private sending(what: string[] | "all" | "shape"): void {
+    if (typeof what === "string" || what.some((t) => this.packed.has(t))) this.before();
+  }
+
   /** A write: its tables marked before it is sent and once it is done, whatever its end. */
   private async around<T>(
     what: string[] | "all" | "shape",
     run: () => Promise<T>,
   ): Promise<T> {
     this.unkept();
+    this.sending(what);
     this.mark(what);
+    this.writing += 1;
     try {
       return await run();
     } finally {
       this.mark(what);
+      this.writing -= 1;
     }
   }
 
@@ -461,6 +568,7 @@ export class Memory {
     // its rows not known until it is committed: what reads these tables is asked again meanwhile
     const mine: Wrote = { tables: new Set(), rows: null };
     let whole = false;
+    this.writing += 1;
     const note = (what: string[] | "all" | "shape") => {
       wrote.push(what);
       this.mark(what);
@@ -479,6 +587,7 @@ export class Memory {
             )
           ) {
             const does = this.meaning(text);
+            if ("writes" in does) this.sending(does.writes);
             const table = "writes" in does ? entries.tableOf(text) : null;
             // the tables it changes, with those a delete empties: all of them an entry's own
             const all =
@@ -499,6 +608,7 @@ export class Memory {
           return tx.query(text, params, options);
         };
         const exec = (...a: unknown[]) => {
+          this.sending(this.writeOf(String(a[0])));
           note(this.writeOf(String(a[0])));
           return tx.exec(...a);
         };
@@ -515,6 +625,7 @@ export class Memory {
       if (!whole) mine.rows = entries.rows;
       return done;
     } finally {
+      this.writing -= 1;
       // undone, or not known row by row: the tables whole
       if (mine.rows === null) all();
       mine.rows ??= [];

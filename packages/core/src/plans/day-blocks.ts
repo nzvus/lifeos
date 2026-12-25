@@ -18,7 +18,7 @@ import {
   type DayEntry,
   type When,
 } from "../engines/planning";
-import { addDays, type DayClock, type IsoDate } from "../engines/time";
+import { addDays, wallToDay, type DayClock, type IsoDate } from "../engines/time";
 import type { DayPart } from "../entries/day-part";
 import { ownedBy, type Owner } from "../identity/owner";
 import { typeOfItem } from "../kinds/catalog";
@@ -57,6 +57,12 @@ export type PlannedBlock = {
   part: DayPart | null;
   durationMin: number | null;
 };
+
+/** Where a planned one stands on its day: a clock time before the day's boundary is its night. */
+export const startOf = (p: PlannedBlock, boundaryMin: number): number | null =>
+  p.minute !== null && p.block?.when.kind === "time"
+    ? wallToDay(p.minute, boundaryMin)
+    : p.minute;
 
 export type StepDue = {
   cycleId: string;
@@ -98,7 +104,7 @@ export const runningOn = (blocks: readonly Block[], day: IsoDate): ReadonlySet<s
  * An entry covers a blocco when it is of one of its objects, or of its type (and category); one of
  * foods (PL-44) when it is of the same saved meal or the same foods, never by its type alone.
  */
-const covers = (b: Block, v: PlanEntry) =>
+export const covers = (b: Block, v: PlanEntry) =>
   b.lines
     ? v.kind === b.kind && ((!!b.of && v.itemId === b.of) || sameFoods(b, v))
     : b.kind

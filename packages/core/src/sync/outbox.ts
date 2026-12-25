@@ -28,24 +28,30 @@ export type DeviceRow = { device: string; owner: string | null; mark: number | n
 const rowsOf = (res: unknown): Record<string, unknown>[] =>
   Array.isArray(res) ? res : ((res as { rows?: Record<string, unknown>[] }).rows ?? []);
 
-/** The device's row read, made at the first open (its id then). */
-export async function openDeviceRow(db: Db): Promise<DeviceRow> {
-  await db.execute(sql`create schema if not exists device`);
-  await db.execute(
-    sql`create table if not exists device.state (
+/** The device's own tables, made at its first open: no migration holds them. */
+export const DEVICE_TABLES = [
+  `create schema if not exists device`,
+  `create table if not exists device.state (
       one boolean primary key default true check (one),
       device text not null, owner uuid, mark bigint)`,
-  );
-  await db.execute(
-    sql`create table if not exists device.aside (
+  `create table if not exists device.aside (
       n bigint generated always as identity, owner uuid not null, change_id uuid not null,
       rows jsonb not null, why text not null, made_at timestamptz not null,
       at timestamptz not null default now(), primary key (owner, change_id))`,
-  );
+];
+
+/** The device's row read, made at the first open (its id then). */
+export async function openDeviceRow(db: Db): Promise<DeviceRow> {
+  for (const make of DEVICE_TABLES) await db.execute(sql.raw(make));
   await db.execute(
     sql`insert into device.state (device) values (${crypto.randomUUID()})
       on conflict (one) do nothing`,
   );
+  return readDeviceRow(db);
+}
+
+/** The device's row, where `openDeviceRow` has run before. */
+export async function readDeviceRow(db: Db): Promise<DeviceRow> {
   const [row] = rowsOf(
     await db.execute(sql`select device, owner, mark from device.state`),
   );

@@ -77,7 +77,7 @@ After a critic used it (25 Dec; its findings, each mended):
 
 After a second critic (25 Dec):
 15. The tick acts only on a press that began on it: a 14 px pull at the bar's end lifted over it and
-   saved the day. Undo: `pulls` in `DayTotal`.
+   saved the day. Undo: `useOwnPress` in `DayTotal`.
 16. A pull that is the bar's own refuses its touch moves, so it leaves no throw of the page behind: the
    browser took the next tap as the hand that stops it, and the tick was deaf for up to 0,6 s. With
    `touch-action: none` it was deaf all the same (tried). Undo: `keep-pull.ts`.

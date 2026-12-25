@@ -19,12 +19,14 @@ import {
   useState,
   type CSSProperties,
   type KeyboardEvent,
+  type MouseEvent,
   type PointerEvent,
   type RefObject,
 } from "react";
 import { Glyph } from "./Glyph";
-import { OWN_FINGER, sliderAxis } from "./swipe-axis";
-import { useToast } from "./Toast";
+import { useOwnPress } from "./own-press";
+import { lockAxis, OWN_FINGER } from "./swipe-axis";
+import { sayPage } from "./Toast";
 import { WORDS } from "./words";
 
 export type ClockWords = {
@@ -123,23 +125,32 @@ export function advisedRuns(
 }
 
 /**
- * A key that saves the hour of the clock in `box`: pressed with no hour in its field, that is what
- * the press says (the field is left, the old hour back), never the old one saved or a repeat stopped.
+ * A key that saves the hour of the clock in `box`, by a press begun on it (`useOwnPress`: `around`
+ * goes on the box): pressed with no hour in its field, that is what the press says (the field is
+ * left, the old hour back), never the old one saved or a repeat stopped.
  */
 export function useHourKey(box: RefObject<Element | null>, act: () => void) {
   const none = useRef(false);
+  const press = useOwnPress();
   return {
-    // before the field is left: the click finds it gone
-    onPointerDown: () => {
-      const field = box.current?.querySelector<HTMLInputElement>("input.k-clock-at");
-      none.current = !!field && typedClock(field.value) === null;
-    },
-    onClick: () => {
-      if (!none.current) act();
-      none.current = false;
+    around: { onPointerDownCapture: press.begun },
+    key: {
+      // before the field is left: the click finds it gone
+      onPointerDown: () => {
+        press.onPointerDown();
+        const field = box.current?.querySelector<HTMLInputElement>("input.k-clock-at");
+        none.current = !!field && typedClock(field.value) === null;
+      },
+      onClick: (e: MouseEvent) => {
+        if (!none.current && press.own(e)) act();
+        none.current = false;
+      },
     },
   };
 }
+
+/** Pixels sideways before the time follows: a tap's wobble stays a tap. */
+const MOVES = 4;
 
 /** One finger on the ruler: where it landed, the time it found, the way it went. */
 type Press = {
@@ -184,7 +195,6 @@ export function ClockPicker({
   );
   const [typing, setTyping] = useState(false);
   const [refused, setRefused] = useState(false);
-  const { say, toast } = useToast();
   const ruler = useRef<HTMLDivElement>(null);
   const press = useRef<Press | null>(null);
   const self = useRef<HTMLDivElement>(null);
@@ -236,7 +246,7 @@ export function ClockPicker({
       field.select();
       return setRefused(true);
     }
-    if (x === null) say(WORDS.form.time);
+    if (x === null) sayPage(WORDS.form.time);
     else setV(x);
     shut();
   };
@@ -248,6 +258,7 @@ export function ClockPicker({
       role="group"
       aria-label={words.hours}
       {...OWN_FINGER}
+      {...saves.around}
     >
       <div className="k-clock-day">
         <button
@@ -279,7 +290,9 @@ export function ClockPicker({
           onPointerMove={(e) => {
             const p = press.current;
             if (!p || !e.isPrimary) return;
-            p.axis ??= sliderAxis(e.clientX - p.x, e.clientY - p.y);
+            const [mx, my] = [e.clientX - p.x, e.clientY - p.y];
+            const aside = Math.abs(mx) >= MOVES && Math.abs(mx) > Math.abs(my);
+            p.axis ??= aside ? "h" : lockAxis(mx, my);
             if (p.axis === "h") follow(e);
           }}
           onPointerUp={(e) => {
@@ -384,7 +397,7 @@ export function ClockPicker({
             className="k-btn act icon k-clock-save"
             aria-label={words.save}
             title={words.save}
-            {...saves}
+            {...saves.key}
           >
             <Glyph of={{ ui: "done" }} decorative />
           </button>
@@ -410,7 +423,6 @@ export function ClockPicker({
           </button>
         </div>
       )}
-      {toast}
     </div>
   );
 }

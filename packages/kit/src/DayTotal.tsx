@@ -20,6 +20,7 @@ import { F } from "./format";
 import { Glyph } from "./Glyph";
 import { useHoliday } from "./holiday";
 import { useKeepPull } from "./keep-pull";
+import { useOwnPress } from "./own-press";
 import { OWN_FINGER, sliderAxis } from "./swipe-axis";
 import { WORDS } from "./words";
 
@@ -99,8 +100,8 @@ export function DayTotal({
   const bar = useRef<HTMLDivElement>(null);
   const press = useRef<Press | null>(null);
   const last = useRef(-TWICE_MS);
-  /** The finger that last landed on the bar, till one lands on the tick. */
-  const pulls = useRef<number | null>(null);
+  // a short pull at the bar's end lifts over the tick: the browser calls it a tap there
+  const key = useOwnPress();
   useKeepPull(bar, () => press.current?.axis === "h");
   const holiday = useHoliday(party);
 
@@ -138,7 +139,7 @@ export function DayTotal({
   };
 
   const down = (e: PointerEvent) => {
-    pulls.current = e.pointerId;
+    key.begun(e);
     // said: only the tick opens it again
     if (on || !e.isPrimary) return;
     e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -276,11 +277,9 @@ export function DayTotal({
         aria-pressed={on}
         disabled={saving}
         aria-label={on ? W.open : whole ? W.whole : W.rough(size)}
-        onPointerDown={() => void (pulls.current = null)}
+        onPointerDown={key.onPointerDown}
         onClick={(e) => {
-          // a short pull at the bar's end lifts over the tick: the browser calls it a tap here
-          const { pointerId } = e.nativeEvent as { pointerId?: number };
-          if (pulls.current !== null && pointerId === pulls.current) return;
+          if (!key.own(e)) return;
           // the second tap of a double one: said once, not said and opened again. The key's own
           // clock: the browser counts a tap on the bar beside it too
           const twice = e.timeStamp - last.current < TWICE_MS;

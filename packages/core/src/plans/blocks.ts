@@ -35,11 +35,20 @@ export type BlockWhen =
   /** A part of the day, no hour in it (PL-10): never one made up. */
   | { kind: "part"; part: DayPart };
 
+/** The thing's name, till the blocco is given another by hand. */
+const titleOf = (name: string, title: string | undefined) => {
+  const [, first, n] = /^(.*) (\d+)$/.exec(name) ?? [];
+  return n && title?.startsWith(first!) ? { title } : {};
+};
+
 export type BlockItem = { itemId: string; quantity: string | null };
 
 export type Block = {
   id: string;
+  /** Its own in the list of blocchi: one of a name taken there has a number after it. */
   name: string;
+  /** What a day calls it (PL-44), when its name is that and a number. */
+  title?: string;
   area: Area;
   /** Its object, or a rotation's objects in order (PL-02); empty for a type with defaults. */
   items: BlockItem[];
@@ -66,6 +75,10 @@ const hhmm = (s: string | undefined) => {
 export const FROM = "from";
 export const PART = "part";
 export const OF = "of";
+/** The name of the thing itself, when a blocco of that name was there: this one has a number. */
+export const TITLE = "title";
+/** The blocco an archived one was moved into: its entries are that one's (`repeat.ts`). */
+export const INTO = "into";
 
 /** A blocco's when from its values (PL-10); an incomplete one is «none» (PL-12 then decides). */
 export function blockWhen(v: Readonly<Record<string, string | undefined>>): BlockWhen {
@@ -150,6 +163,7 @@ export async function readBlocks(db: Db, owner: Owner): Promise<Block[]> {
       {
         id: r.id,
         name: r.name,
+        ...titleOf(r.name, v[TITLE]),
         area,
         items: lines
           ? []
