@@ -37,7 +37,11 @@ const listening = (at: Page, tap: boolean) =>
     window.Worker = class extends Real {
       constructor(url: string | URL, o?: WorkerOptions) {
         super(url, o);
-        this.addEventListener("message", (e) => said.push(Object.keys(e.data)[0]!));
+        // «begun»: only that its script runs
+        this.addEventListener("message", (e) => {
+          const word = Object.keys(e.data)[0]!;
+          if (word !== "begun") said.push(word);
+        });
       }
     };
     if (!tap) return;
