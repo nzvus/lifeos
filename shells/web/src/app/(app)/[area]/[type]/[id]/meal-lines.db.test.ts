@@ -12,7 +12,7 @@ import { readClock } from "@lifeos/core/day";
 import { ownerFromVerifiedSession, type Owner } from "@lifeos/core/identity/owner";
 import { ownerTables } from "@lifeos/core/verbs/property";
 import { brandPick } from "@/features/box/brand-choice";
-import { MealIngredients } from "@/features/library/MealIngredients";
+import { holdOnce, MealIngredients } from "@/features/library/MealIngredients";
 import { usePrepsRows } from "@/features/box/preps-row";
 import type { Answer } from "@/features/objects/use-object-verbs";
 import { revertToken } from "@/app/_server/undo";
@@ -275,5 +275,31 @@ describe("two righe of one food, one on a marca no longer there and one on none 
     expect(await stored()).toEqual(
       was.map((r, k) => (k === i ? [food, q, { ...d, stati: ["lessato"] }] : r)),
     );
+  });
+});
+
+describe("a pasto put inside another, its answer lost (ADR-0070)", () => {
+  it("tapped again it is the same one: in once, said saved, one «Annulla» takes it out", async () => {
+    const inside = await item("recipe", "Salsa di prova");
+    await lines([rice, 80, {}]);
+    const before = await ownerTables(db, a);
+    let lose = true;
+    const hold: typeof heldAdd = async (...p) => {
+      const r = await heldAdd(...p);
+      if (!lose) return r;
+      lose = false;
+      throw new Error("no answer");
+    };
+    await expect(holdOnce(hold, meal, inside)).rejects.toThrow("no answer");
+    const again = await holdOnce(hold, meal, inside);
+    expect(again).toMatchObject({ ok: true });
+    expect(await stored()).toEqual([
+      [rice, 80, {}],
+      [inside, 1, {}],
+    ]);
+    // a new command for what is in already is still refused
+    expect(await holdOnce(hold, meal, inside)).toEqual({ ok: false, refused: "invalid" });
+    await revertToken((again as { undo: string }).undo);
+    expect(await ownerTables(db, a)).toEqual(before);
   });
 });

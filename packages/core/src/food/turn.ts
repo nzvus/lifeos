@@ -30,6 +30,7 @@ import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
 import { EDIBLE_FIELD } from "./edible";
 import { COMPOUND_FIELDS } from "./compounds";
+import { INTAKE_FIELDS } from "./intake";
 import { FIBRE_TYPES, KIND_FIELDS } from "./kinds";
 import {
   GRAMS_FIELD,
@@ -42,6 +43,11 @@ import { ESTIMATE_MARK, mealCatalogs, readRecipeFamily } from "./recipes";
 import { hasLinePreps, OWN_FACTOR_FIELDS } from "./states";
 
 export type TurnTo = "food" | "recipe";
+/** What each was before. */
+export const WAS = { food: "recipe", recipe: "food" } as const satisfies Record<
+  TurnTo,
+  TurnTo
+>;
 /** What the change would lose, or why it cannot be. */
 export type TurnRefusal =
   | "gone"
@@ -219,6 +225,22 @@ async function rescale(w: Writer, id: string, rows: readonly Row[], times: numbe
       );
 }
 
+/** Whether something stands under it: a ricetta, a marca. */
+const hasUnder = async (w: Writer, id: string) =>
+  (
+    await w.db
+      .select({ id: catalogItems.id })
+      .from(catalogItems)
+      .where(
+        and(
+          ownedBy(catalogItems, w.owner),
+          eq(catalogItems.parentId, id),
+          isNull(catalogItems.deletedAt),
+        ),
+      )
+      .limit(1)
+  ).length > 0;
+
 /** What an ingrediente's box draws as a number, known or not. */
 const SAID = ["kcal", "protein", "carbs", "fat", "fibre"];
 
@@ -229,18 +251,9 @@ async function toFood(
   grams: number,
 ): Promise<Turned> {
   const { id } = item;
-  const ways = await w.db
-    .select({ id: catalogItems.id })
-    .from(catalogItems)
-    .where(
-      and(
-        ownedBy(catalogItems, w.owner),
-        eq(catalogItems.parentId, id),
-        isNull(catalogItems.deletedAt),
-      ),
-    )
-    .limit(1);
-  if (ways.length > 0) return no("ways");
+  // a pasto of foods is its foods
+  if (!rows.some((r) => r.field === ESTIMATE_MARK)) return no("gone");
+  if (await hasUnder(w, id)) return no("ways");
   // an ingrediente says 0 for what it lacks: a number not known is typed first (PRD-22)
   if (SAID.some((f) => !rows.some((r) => r.field === f && r.num !== null)))
     return no("unsaid");
@@ -328,19 +341,8 @@ async function toMeal(
   grams: number,
 ): Promise<Turned> {
   const { id } = item;
-  const brands = await w.db
-    .select({ id: catalogItems.id })
-    .from(catalogItems)
-    .where(
-      and(
-        ownedBy(catalogItems, w.owner),
-        eq(catalogItems.parentId, id),
-        isNull(catalogItems.deletedAt),
-      ),
-    )
-    .limit(1);
-  if (brands.length > 0) return no("brands");
-  if (rows.some((r) => r.field === "intake" && r.bool)) return no("intake");
+  if (await hasUnder(w, id)) return no("brands");
+  if (rows.some((r) => r.field === INTAKE_FIELDS[0] && r.bool)) return no("intake");
   if (rows.some((r) => OWN_FACTORS.has(r.field))) return no("preps");
   // a kind from a source is a share of its macro, a pasto's is grams (Q-689 (a))
   if (
@@ -426,6 +428,8 @@ async function toMeal(
   return { ok: true };
 }
 
+const TURN = { food: toFood, recipe: toMeal } satisfies Record<TurnTo, typeof toFood>;
+
 export const turnFoodVerb = defineVerb({
   name: "turnFood",
   input: z.object({ id: z.string(), to: z.enum(["food", "recipe"]) }),
@@ -437,7 +441,7 @@ export const turnFoodVerb = defineVerb({
         and(
           ownedBy(catalogItems, w.owner),
           eq(catalogItems.id, id),
-          eq(catalogItems.catalog, to === "food" ? "recipe" : "food"),
+          eq(catalogItems.catalog, WAS[to]),
           isNull(catalogItems.deletedAt),
           isNull(catalogItems.archivedAt),
         ),
@@ -448,14 +452,13 @@ export const turnFoodVerb = defineVerb({
       .select()
       .from(catalogValues)
       .where(and(ownedBy(catalogValues, w.owner), eq(catalogValues.itemId, id)));
-    // a pasto of foods is its foods; an ingrediente that never was a pasto has no portion
-    if (to === "food" && !rows.some((r) => r.field === ESTIMATE_MARK)) return no("gone");
     const grams = Number(rows.find((r) => r.field === GRAMS_FIELD)?.num ?? 0);
+    // no weight: not typed yet, or an ingrediente that never was a pasto
     if (!(grams > 0)) return no("weight");
     if (await liveTwin(w.db, w.owner, to, item.name, null)) return no("taken");
     const planned = await plannedIn(w, id);
     if (planned) return no("held", planned);
-    return to === "food" ? toFood(w, item, rows, grams) : toMeal(w, item, rows, grams);
+    return TURN[to](w, item, rows, grams);
   },
 });
 

@@ -4,10 +4,10 @@
  * never while drawing: the server's copy stays empty.
  */
 import type { DayPulled } from "@lifeos/kit";
-import type { askedAgain, RepeatsKept } from "./repeat";
+import type { Lost } from "./ask-once";
+import type { RepeatsKept } from "./repeat";
 
 type TotalKept = { draft?: DayPulled | undefined; lost: Lost };
-type Lost = Parameters<typeof askedAgain>[0]["lost"];
 
 export const kept = {
   /** By entry. */

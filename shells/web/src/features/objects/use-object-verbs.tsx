@@ -23,6 +23,7 @@ import {
 import type { GroundView } from "@/features/training/ground";
 import type { Removed } from "@lifeos/core/food/remove";
 import type { TurnTo } from "@lifeos/core/food/turn";
+import type { Asked } from "@lifeos/core/sync/asked";
 
 /** What a bin did, and its «Annulla» token; or why not. */
 type Binned = (Removed & { undo: string | null }) | { refused: string };
@@ -88,7 +89,7 @@ export type VerbServer = {
   /** A saved meal's lines, where the Library draws them (MOD-23, §169). */
   meal?: {
     /** A meal put inside another, a line × 1 (Q-630 (a)); refused when it would loop. */
-    hold: (mealId: string, heldId: string) => Promise<Answer>;
+    hold: (mealId: string, heldId: string, by?: Asked) => Promise<Answer>;
     /** A held meal's × k typed; null takes its line out, its foods with it. */
     held: (mealId: string, heldId: string, k: number | null) => Promise<Answer>;
     /** «+» on a dish's ricette (MOD-21): one named, copied from another; `made` its id. */

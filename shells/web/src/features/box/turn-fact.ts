@@ -19,12 +19,8 @@ export const turnFact = (
     ? {
         choose: {
           value: at,
-          options: (["recipe", "food"] as const).map((value) => ({
-            value,
-            label: W.turns[value],
-          })),
-          save: (to: string) =>
-            to === at ? Promise.resolve(null) : save(to === "food" ? "food" : "recipe"),
+          options: Object.entries(W.turns).map(([value, label]) => ({ value, label })),
+          save: (to: string) => (to === at ? Promise.resolve(null) : save(to as TurnTo)),
         },
       }
     : {}),

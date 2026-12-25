@@ -7,7 +7,8 @@ import { revalidatePath } from "next/cache";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { withUndo } from "@/app/_server/undo";
-import { addParent, setParentK } from "@lifeos/core/food/kin";
+import { addParentVerb, holdMeal, setParentK } from "@lifeos/core/food/kin";
+import type { Asked } from "@lifeos/core/sync/asked";
 import {
   createRecipe,
   recipeName,
@@ -39,9 +40,31 @@ export async function heldSet(
   return write((db, owner) => setParentK(db, owner, mealId, heldId, k));
 }
 
-/** A meal picked in the lines' search: held as a last line × 1; refused when it would loop. */
-export async function heldAdd(mealId: string, heldId: string): Promise<VerbAnswer> {
-  return write((db, owner) => addParent(db, owner, mealId, heldId));
+/**
+ * A meal picked in the lines' search: held as a last line × 1; refused when it would loop. `by`: the
+ * screen's id for it, so one asked again after a lost answer is stored once (ADR-0070).
+ */
+export async function heldAdd(
+  mealId: string,
+  heldId: string,
+  by?: Asked,
+): Promise<VerbAnswer> {
+  const p = addParentVerb.input.safeParse({
+    childId: mealId,
+    parentId: heldId,
+    asked: by,
+  });
+  if (!p.success) return { ok: false, refused: "invalid" };
+  const owner = await requireOwner();
+  const db = await getDb();
+  const { value, undo } = await withUndo(
+    owner,
+    () => holdMeal(db, owner, p.data),
+    (before) => before ?? [],
+  );
+  if (!value) return { ok: false, refused: "invalid" };
+  revalidatePath("/", "layout");
+  return { ok: true, undo };
 }
 
 async function write(
