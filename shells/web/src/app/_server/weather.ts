@@ -4,9 +4,16 @@
  * (the same request on another page reads the cache), nothing stored in
  * the database. Only days Open-Meteo answers for (92 days back, 15 ahead);
  * a slow or failed answer gives no chips, never a broken page.
+ * Asked by Oggi's page and, for the day a device draws, by `/api/meteo` (W-237): one function.
  */
 import "server-only";
-import { addDays, daysBetween, type IsoDate } from "@lifeos/core/engines/time";
+import {
+  addDays,
+  localParts,
+  logicalDay,
+  type DayClock,
+  type IsoDate,
+} from "@lifeos/core/engines/time";
 import {
   AIR,
   HOURLY,
@@ -14,10 +21,12 @@ import {
   dayChips,
   mergeHours,
   readHourly,
+  weatherAsked,
   weatherUrl,
   type DayChips,
 } from "@lifeos/core/engines/environment";
 import type { Place } from "@lifeos/core/account/place";
+import type { DayWeather } from "@/features/day/weather-kept";
 
 async function get(url: string): Promise<unknown> {
   const r = await fetch(url, {
@@ -28,16 +37,14 @@ async function get(url: string): Promise<unknown> {
   return r.json();
 }
 
-export async function weatherChips(
+async function weatherChips(
   place: Place,
   day: IsoDate,
   today: IsoDate,
   timeZone: string,
-  /** The hour the card speaks of (now today; midday for another day). */
-  hour = 12,
+  hour: number,
 ): Promise<DayChips | null> {
-  const back = daysBetween(day, today);
-  if (back > 90 || back < -14) return null;
+  if (!weatherAsked(day, today)) return null;
   const p = { latitude: place.latitude, longitude: place.longitude, timeZone };
   try {
     const [w, a] = await Promise.all([
@@ -61,4 +68,21 @@ export async function weatherChips(
   } catch {
     return null;
   }
+}
+
+/**
+ * The weather and the air of a day where the person lives (E11), and the hour its card speaks
+ * of: now today, midday on another day. Null: no city set, or none came.
+ */
+export async function weatherOf(
+  { place, clock }: { place: Place | null; clock: DayClock },
+  day: IsoDate,
+  now: Date,
+): Promise<DayWeather | null> {
+  if (!place) return null;
+  const today = logicalDay(now, clock);
+  const hour =
+    day === today ? Math.floor(localParts(now, clock.timeZone).minute / 60) : 12;
+  const w = await weatherChips(place, day, today, clock.timeZone, hour);
+  return w && { p: place, w, hour };
 }

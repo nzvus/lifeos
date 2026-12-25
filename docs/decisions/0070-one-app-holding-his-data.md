@@ -122,5 +122,46 @@ rest». It goes over Q-594 (a) on this point.
   answer the device cannot take.
 - No migration. Undo: `git revert` of the commits; what is aside stays in the device's table.
 
+- **A send that lands late** (25 Dec), after its writes were joined under new ids, is answered
+  `behind` and not stored: the server looks for another place's change after the mark the batch was
+  made on, not after the last one it read (`core/sync/batch.ts` `sync`).
+
+## Amended 25 Dec: what the device's Oggi lacked beside the server's (W-237)
+- **The weather** is the network's: the device's day is drawn first, then the tile, in a room kept
+  for it. It asks `/api/meteo`, the server's own function; each day's last answer is kept on the
+  device under its day and city, so with no network a day has its own weather or none.
+- **What waits to be sent** is a sign on Oggi's head, the «Dati» icon beside the gear, with no
+  sentence: only what is left after a send had its chance (`app/device/waits.ts`).
+- **Every act of Oggi is taken by the device**, a finished session's sets too, but one: a session is
+  started by the server (`/api/palestra`), because it is trained on the gym's page, which is the
+  server's. A route and not the action: the kept page may be of an older build, and an action's
+  name changes with each build. With no network the add does not offer it.
+- No migration. Undo: `git revert` of the commits.
+
+## Amended 25 Dec: what Oggi reads is kept beside the store, for the next start (W-237)
+The user, 24 Dec: «ci mette 30 anni ad avviarsi l'app, andare su oggi è troppo lenta». A start
+opened the database, then asked it the day's selects, and only then drew.
+- **Kept:** the rows the selects of today's and tomorrow's Oggi answered, in one file of the
+  device (`packages/app/src/device/answers.ts`), written a moment after the last write. A start
+  computes the day from them at the page's own minute, draws it, and opens the database behind.
+- **Not the day already drawn:** it says the minute («adesso», the score, the energy up to now), so
+  one kept for an hour would show a wrong number first. Rows are wrong only after a write.
+- **Never older than the device's rows:** the file is emptied, on the disk, before a write that may
+  change one of its answers is sent. A kill at any moment leaves it true or empty; empty, the start
+  is the old one. The worker holds the file for as long as it holds the store.
+- **Thrown away** when the migrations, the device's own tables, the engine or the file's form
+  change. A build that changes only our code keeps it: a select it changed is not found and waits
+  for the database.
+- **A write tapped before the database is open** waits for it, and what is asked after waits behind.
+- **The worker starts above the stylesheets:** a script waits for every stylesheet before it, so
+  `sw.js` keeps the page with a copy of the first script at its top; the one in its place then does
+  nothing.
+- After each open every kept answer is asked again once, for a build from before this file; one that
+  differs draws the day again.
+- **Measured** on made-up data, the page's thread 4 times slower (the worker and the server not), no
+  network time: painted at 787 → 484 ms. An awake server's page is still faster, 258 ms: it is
+  painted before the app's scripts run, the device's only after them. That is the next cut.
+- No migration, nothing on the server. Undo: `git revert` of the commit; the file stays, unread.
+
 ## What I learned
 <!-- developer: write 1–3 sentences in your own words -->

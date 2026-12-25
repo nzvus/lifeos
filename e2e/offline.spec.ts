@@ -66,8 +66,11 @@ test("the server stopped, no network, the browser started again: both days as th
 });
 
 test("another day is drawn in place, with no request; back and forward too", async () => {
+  // the start's own send, made once the database is open: after the day is drawn
+  const started = page.waitForRequest(URL0 + "/api/sync");
   await page.goto(URL0 + TODAY);
   await expect(page.locator("h1")).toBeVisible();
+  await started;
   const asked: string[] = [];
   page.on("request", (r) => asked.push(r.url()));
   await page.locator(`.k-week a[href="${BEFORE}"]`).click();

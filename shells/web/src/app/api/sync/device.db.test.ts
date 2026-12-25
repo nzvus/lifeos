@@ -392,6 +392,44 @@ describe("the send loop (DT-66)", () => {
     expect(await drawn(p.db, o)).toEqual(await drawn(server, o));
   });
 
+  it("a send that lands after its writes were joined to the server's puts no old value back (DT-66)", async () => {
+    const o = await person();
+    const p = await phone(o);
+    const made = await water(server, o);
+    const id = String(made.find((c) => c.table === "entries")!.after[0]!["id"]);
+    await p.device.kick();
+    const note = (db: Db, text: string) => run(db, o, noteVerb, { id, note: text });
+    const notes = async () =>
+      Promise.all(
+        [server, p.db].map(
+          async (db) =>
+            (
+              await db
+                .select({ n: s.entries.note })
+                .from(s.entries)
+                .where(eq(s.entries.id, id))
+            )[0]?.n,
+        ),
+      );
+    // «first» is held on its way; the phone, not answered, writes on, and so does the server
+    await note(p.db, "first");
+    p.net.fault = () => "late";
+    await p.device.kick();
+    p.net.fault = () => null;
+    await note(p.db, "second");
+    await note(server, "server");
+    await p.device.kick();
+    expect(await notes()).toEqual(["second", "second"]);
+    const listed = await serverList(o);
+    await p.net.land();
+    expect(await notes()).toEqual(["second", "second"]);
+    expect(await serverList(o)).toEqual(listed);
+    await p.device.kick();
+    await p.device.kick();
+    expect(await notes()).toEqual(["second", "second"]);
+    expect(await drawn(p.db, o)).toEqual(await drawn(server, o));
+  });
+
   it("a cibo of one name made on both: the phone's goes aside, kept, and the rest is sent (Q-683 (a), over Q-594 (a))", async () => {
     const o = await person();
     const p = await phone(o);

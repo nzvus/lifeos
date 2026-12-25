@@ -18,14 +18,16 @@
     "file-export": "For any design. P1: the server must know who asks: one read of the session (0 while the signed cookie still vouches for it). P2: a file of his rows holds each row asked for once: they are read once, and one statement can read every table (`first-load` P3). P3: the file crosses the network once, compressed; his browser unpacks it, the file saved is the same. P4: a file is asked to be kept: no copy already held can be trusted to be the last. So: one statement for the rows, each row once, sent once compressed.",
     "session-made": "For any design. P1: a password is proven only against its kept hash: one read, and the hash's own time, which is slow on purpose (scrypt: a faster one is a weaker one). P2: a session that can be ended from the server is a row: one write. P3: tries are counted where every server sees them: that row can be written by the same statement as the session (a CTE). P4: the phone needs its cookie, a header: 0 B of body. So: two statements, the hash's time, 0 B of body; to sign out, one statement (the row deleted) and 0 B.",
     "code-asked": "For any design. P1: whether a code is one of his is a read: one statement, which can give the name too (a join). P2: a code that is not is known only outside: one request, no statement more. P3: the phone lacks the answer's kind, the name and the brand or the id: some tens of characters. So: one statement, at most one outside request, one line back.",
-    "band-send": "For any design. P1: only the phone holds the file, and it can know what the server took last: with nothing new it asks nothing. P2: the server must know who sends: one read of the session (0 while the signed cookie still vouches for it). P3: the rows of those days are read before they are written over (what the user corrected or binned stays theirs), and one statement can read them, write the facts and their line in the list of changes (a CTE, `sync-batch` P2). P4: a fact crosses the network once, when it is new or changed, compressed. P5: the page open lacks only the pieces that read a written row. So: 0 requests with nothing new; else one request, two statements, the changed facts sent once, those pieces back once."
+    "band-send": "For any design. P1: only the phone holds the file, and it can know what the server took last: with nothing new it asks nothing. P2: the server must know who sends: one read of the session (0 while the signed cookie still vouches for it). P3: the rows of those days are read before they are written over (what the user corrected or binned stays theirs), and one statement can read them, write the facts and their line in the list of changes (a CTE, `sync-batch` P2). P4: a fact crosses the network once, when it is new or changed, compressed. P5: the page open lacks only the pieces that read a written row. So: 0 requests with nothing new; else one request, two statements, the changed facts sent once, those pieces back once.",
+    "day-weather": "For any design. P1: a day's weather is made outside, and only the weather service knows it. P2: it changes by the hour, so one answer serves an hour. P3: the city is among the rows the device holds, so the server need read none of his to know which weather is asked. P4: the device lacks only the values drawn. So: 0 statements, one answer from outside an hour, and those values sent once an hour; 0 B while what is kept is fresh."
   },
   "runs": {
     "2026-12-24-locale": "`node scripts/floors/run.mjs --only page:/locale` (W-185), code 54336556, made-up data (`e2e/made-up.ts`), else as the run `2026-12-22`.",
     "2026-12-22": "`node scripts/floors/run.mjs` (W-185), code 5ba4dd59, `next build` and `next start` on an Intel i5-14600K, node v26.15.1, PGlite on the disk, no network in any number. His data of 20 Dec, 20 migrations applied, ANALYZEd, the clock at 20 Dec 21:00. The app started new for each item; one call not counted, then 7: the median of the ms, of the statements (every one that reached the database: BEGIN and COMMIT too, and the check of what the server keeps) and of the bytes, uncompressed. An action is called as the app's script calls it from the page it is pressed on, that page just loaded; its effect seen in the tables, all put back before the next. An outside service is a local stand-in. The server's database was opened by a page first; opened by a route first (`--first route`) a page and an action's answer read again everything (the report of W-185, job L5). Raw: `LIFEOS/review/2026-12-22/l5/raw/full/`.",
     "2026-12-23": "As `2026-12-22`, on the x1yoga (i7-1185G7), other jobs beside it: the statements and the bytes hold, the ms are high (2 to 4 times) and only read against the other build of the same run. Code cbdd6544 (the ricette) against main 87d83de9, a copy of the user's data up to 21 Dec, ANALYZEd, 7 calls an item; the pages by the same app and clock (`scripts/floors/app.mjs`), four addresses.",
     "2026-12-23-band": "As `2026-12-22`, on the x1yoga (i7-1185G7), one heavy job at a time, on mains: a made-up account with no other row, made-up facts (`scripts/floors/band.mjs`), the band's switch on in the measured server alone (`FLOORS_BAND`, serve.mjs). The page's bytes are an empty account's: with the user's day they are more. Code 13dc853f. Raw: `LIFEOS/review/2026-12-23/band-row/work/floors/`.",
-    "2026-12-24-adding": "As `2026-12-22`, on the archlinux desktop, other jobs beside it: the statements and the bytes hold, the ms are not a quiet machine's. The made-up account of `e2e/made-up.ts`, not the user's data. Branch `adding-alone`, code 26656bd7, 7 calls an item."
+    "2026-12-24-adding": "As `2026-12-22`, on the archlinux desktop, other jobs beside it: the statements and the bytes hold, the ms are not a quiet machine's. The made-up account of `e2e/made-up.ts`, not the user's data. Branch `adding-alone`, code 26656bd7, 7 calls an item.",
+    "2026-12-25-weather": "As `2026-12-22`, on the archlinux desktop, other jobs beside it: the statements and the bytes hold, the ms are not a quiet machine's. The made-up account of `e2e/made-up.ts`, not the user's data; the weather service answered by `scripts/floors/stand-in.mjs`, so its own time is not in the ms. Branch `device-whole`, 7 calls an item."
   },
   "rows": {
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/actions.ts#objectCreate": {
@@ -1048,7 +1050,8 @@
       "now": "0 statements · 1,2 ms · 22,5 KB (4,7 with gzip) — the page the device keeps, nothing of the user's in it; at the level «oggi» only",
       "bound": "static-page",
       "by": "run `2026-12-24-locale` (`runs`)",
-      "next": "made at the build and kept by the service worker, so asked once a build: 22,5 KB then, mostly the names of its scripts and the frame drawn before the day; 304 when nothing changed"
+      "next": "made at the build and kept by the service worker, so asked once a build: 22,5 KB then, mostly the names of its scripts and the frame drawn before the day; 304 when nothing changed",
+      "since": "its start on the device, 25 Dec (W-237; made-up data, the page's thread 4 times slower, the worker and the server not, no network time, 5 turns): the day painted at 787 → 484 ms, an awake server's at 258 (10 turns), one just started at 476. Bound, argued: the page read, 8 ms (P1), the day laid out and styled, 69 ms (P2) = 77 ms. Next: the day's HTML made by the worker, painted before the app's scripts run"
     },
     "page:/sign-in": {
       "state": "open",
@@ -1085,6 +1088,20 @@
       "bound": "health-asked",
       "by": "run `2026-12-22` (`runs`)",
       "next": "one statement, as the bound; the body repeats in words what the status says (`status`, `database`): the commit alone"
+    },
+    "route:/api/meteo": {
+      "state": "open",
+      "now": "1 statement · 3,7 ms · 246 B — the weather of today, asked after the day is drawn, at most once an hour a day looked at; 2 asks outside (the weather, the air), each kept an hour by the server",
+      "bound": "day-weather",
+      "by": "run `2026-12-25-weather` (`runs`)",
+      "next": "the city sent by the device: no statement; the city's name and place left out of the answer (246 B → the values alone)"
+    },
+    "route:/api/palestra": {
+      "state": "open",
+      "now": "18 statements (8 write, 2 BEGIN and COMMIT) · 12,6 ms · 50 B back — a scheda started from the add of a device's day; then the gym's page, `page:/[area]/sessione/[id]`",
+      "bound": "save-and-move",
+      "by": "run `2026-12-25-weather` (`runs`); the action beside it, same scheda, same run: 23 statements, 70,5 ms, 29,2 KB with the page it lands on",
+      "next": "as the action's (`startThing`): each exercise's entry and values in one insert, the reads before the writes folded into it"
     },
     "route:/api/pausa": {
       "state": "open",

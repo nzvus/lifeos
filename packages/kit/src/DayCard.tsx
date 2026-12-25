@@ -37,7 +37,8 @@ export type DayCardData = {
   title: string;
   /** The clock's minute, null on another day (the sky at noon). */
   now: number | null;
-  weather?: NonNullable<DayHeroData["weather"]> | undefined;
+  /** «awaited»: asked for and not here yet, so its room alone is kept. */
+  weather?: NonNullable<DayHeroData["weather"]> | "awaited" | undefined;
   score: CriteriaData | null;
   energy: EnergyData | null;
   hours: DayHoursData | null;
@@ -69,7 +70,11 @@ export function DayCard({ d }: { d: DayCardData }) {
           </button>
         )}
         {d.energy && <BalanceTile d={d.energy} />}
-        {wx && <WeatherTile temp={wx.temp} word={wx.word} now={d.now} panel={wx.panel} />}
+        {wx === "awaited" ? (
+          <span className="k-wxt-wrap" aria-hidden="true" />
+        ) : (
+          wx && <WeatherTile temp={wx.temp} word={wx.word} now={d.now} panel={wx.panel} />
+        )}
       </div>
       {d.score && (
         <Score

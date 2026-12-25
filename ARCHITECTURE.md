@@ -53,7 +53,8 @@ shells/web/        the Next app (@lifeos/web), run from the root: next … shell
                   reads.db.test.ts counts each current page's database reads
     (device)/     /locale: Oggi's page kept on the device, drawn from it by oggi/day-drawn.tsx,
                   the server page's own drawing (W-237 A2); made by the build, no session
-    api/          auth/[...all], health (DT-34), sync (+ sync/load: a device's first load), tempi
+    api/          auth/[...all], health (DT-34), sync (+ sync/load: a device's first load), tempi,
+                  meteo, palestra (a day's weather, a session started: for a device's Oggi)
   src/features/   presenters and client components (account, add, day, food, library =
                   the Elenco, money, objects, plan, progress, shell, training,
                   gallery = /kit); box/ = `planBox`, the one door to a thing's box
@@ -66,7 +67,8 @@ packages/core/src/ no framework (@lifeos/core): db/ (schema, client, test-db), i
                   sleep, training, planning, time, view = a box's plan from ORCA rows, …)
 packages/app/src/ the client app (@lifeos/app, ADR-0070): device/ = his data on the device —
                   PGlite on OPFS in a worker, the repo's migrations, the first load, the outbox
-                  and the sync loop (DT-66); started only where `?locale=si` turned it on;
+                  and the sync loop (DT-66), what Oggi reads kept for the next start (answers.ts);
+                  started only where `?locale=si` turned it on;
                   the worker packed apart by esbuild (`scripts/device-worker.mjs`, Q-595 (a))
                   into `shells/web/public/device/` before `next dev`/`next build`, never committed;
                   day/ = what the device computes for a box (the water's, Q-589 (a)), the
