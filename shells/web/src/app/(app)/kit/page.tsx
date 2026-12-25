@@ -58,6 +58,7 @@ import { RingsSample } from "./rings-sample";
 import { DayCardSample } from "./day-card-sample";
 import { SwipeSample } from "./swipe-sample";
 import { AskedSample } from "./asked-sample";
+import { StateSample } from "./state-sample";
 import { TouchSample } from "./touch-sample";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
@@ -670,6 +671,7 @@ export default async function KitPage({
       </section>
       <TouchSample />
       <AskedSample />
+      <StateSample />
 
       <RingsSample />
       <DayCardSample />
