@@ -482,8 +482,8 @@ A screen is only a composition of these pieces (PRD-18).
   lines, an object at the head of its list (PAT-109). A name nothing has becomes an estimate meal at once
   (FD-92, Q-277 (a)). [his 20 Nov «on place negli stessi posti in cui si visualizza… togliessimo
   quell'orribile bottone +», reframe §15; his W-16, W-26] Kit: `/aggiungi` (`CaptureSheet`) removed ✓
-  3 Dec (S6b); its kind forms stay for sleep and a first value (Q-275 (a)); `/aggiungi/pasto`,
-  `/aggiungi/assunzione`, `/voce/<id>` and `/percorso/nuovo` still there (Q-285 (a), W-42) ✗.
+  3 Dec (S6b); its kind forms stay for sleep and a first value (Q-275 (a)); `/aggiungi/pasto`
+  and `/voce/<id>` still there (Q-285 (a)) ✗; an assunzione's and a percorso's own pages gone 25 Dec (W-42).
   Today: one verb, `core/things/log.ts` `logThing`; one door, `logPick`.
 - **PAT-99** **The dock («Al volo») is what is still worth a tap today** (his 29 Nov: «il dock
   va completamente ripensato e deve essere modificabile e personalizzabile… una specie di
