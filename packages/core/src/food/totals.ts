@@ -6,6 +6,7 @@
  */
 import Big from "big.js";
 import { hundredth } from "./hundredth";
+import { GRAMS_FIELD } from "./kinds";
 
 export type SnapshotLine = { quantity: string; values: Record<string, string> };
 
@@ -15,13 +16,31 @@ type Amounts = readonly (readonly [string, Big, string])[];
 const amounts = new Map<string, Amounts>();
 const MOST_AMOUNTS = 4_000;
 
+/**
+ * An amount of a line whose numbers were carried to its weight and back (its `grams`, FD-92): the
+ * column keeps four decimals, so 533 kcal in 170 g reads 532.99998. Within what that rounding can
+ * move, the two decimals it was typed with are the amount: a day's total never moves by «Tipo».
+ */
+function carried(x: Big, qty: Big): Big {
+  const plain = x.round(2);
+  return plain.eq(0) ||
+    x
+      .minus(plain)
+      .abs()
+      .gt(hundredth(qty.abs().times("0.00005")))
+    ? x
+    : plain;
+}
+
 function lineAmounts(l: SnapshotLine, servings: string | null): Amounts {
   const key = JSON.stringify([servings, l.quantity, l.values]);
   let had = amounts.get(key);
   if (!had) {
     const qty = new Big(l.quantity).times(new Big(servings ?? "1"));
+    const own = l.values[GRAMS_FIELD] !== undefined;
     had = Object.entries(l.values).map(([field, v]) => {
-      const x = hundredth(new Big(v).times(qty));
+      const exact = hundredth(new Big(v).times(qty));
+      const x = own ? carried(exact, qty) : exact;
       return [field, x, x.toString()] as const;
     });
     if (amounts.size >= MOST_AMOUNTS) amounts.clear();

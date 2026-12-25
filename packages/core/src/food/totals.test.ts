@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lineTotals } from "./totals";
+import { scaled } from "./turn";
 
 describe("a meal's totals", () => {
   it("sums value × quantity / 100 per line, exactly, times the servings", () => {
@@ -19,5 +20,20 @@ describe("a meal's totals", () => {
         { quantity: "10", values: { x: "0.2" } },
       ]),
     ).toEqual({ x: "0.03" });
+  });
+
+  it("carried to a weight by «Tipo», the same amount, whatever the weight (FD-92)", () => {
+    for (let g = 5; g <= 1500; g += 7.5)
+      for (const kcal of ["533", "0.07", "61.25", "1204.5"]) {
+        const values = { kcal: scaled(kcal, 100 / g), grams: "100" };
+        expect(
+          lineTotals([{ quantity: String(g), values }])["kcal"],
+          `${kcal} in ${g}`,
+        ).toBe(kcal);
+      }
+    // one of a food, with no weight of its own, stays exact
+    expect(lineTotals([{ quantity: "170", values: { kcal: "313.5294" } }])).toEqual({
+      kcal: "532.99998",
+    });
   });
 });
