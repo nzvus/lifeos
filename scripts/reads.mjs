@@ -399,6 +399,10 @@ const GROUP = {
     "N",
     "the device's rows, mark and outbox for the phone-tables check (Q-600 (a)), not a view's read",
   ],
+  readAside: [
+    "N",
+    "the changes a device set aside (Q-683 (a)), for a screen later, no view's read",
+  ],
   readUses: ["F", "every main type · uses (time, thing) · days from…to"],
   readCreatineLines: ["F", "meal lines named creatine · grams · 28 days to a day"],
   readHistoryRows: ["F", "exercises · sets, loads, reps · their sessions in a frame"],
