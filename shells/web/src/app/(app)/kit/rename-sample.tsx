@@ -14,7 +14,6 @@ export function RenameSample() {
       <ThingBox
         entry={{ fam: "food", title, value: "528 kcal" }}
         doors={[]}
-        lead={false}
         onRename={async (name) => {
           setTitle(name);
           return null;
@@ -27,7 +26,6 @@ export function RenameSample() {
       <ThingBox
         entry={{ fam: "food", title: long, value: "82 volte" }}
         doors={[]}
-        bands
         onRename={async (name) => {
           setLong(name);
           return null;

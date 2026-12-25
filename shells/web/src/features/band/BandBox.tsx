@@ -46,8 +46,6 @@ export function BandBox({ hand, names, fields, ...user }: BandBoxProps) {
       key={ask ? "ask" : "read"}
       startOpen={ask}
       density="row"
-      bands
-      drawing={false}
       doors={[]}
       entry={{
         fam: "settings",

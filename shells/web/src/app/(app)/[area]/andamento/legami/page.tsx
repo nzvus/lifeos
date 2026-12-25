@@ -83,6 +83,8 @@ export default async function LinksPage({
             key={r.pair.x + r.pair.y + r.pair.lag}
             density="row"
             rail={false}
+            // six of one kind: the same icon says nothing (VIS-30), the name has its room
+            lead={false}
             entry={
               r.ready
                 ? {
