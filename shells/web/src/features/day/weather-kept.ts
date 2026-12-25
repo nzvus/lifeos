@@ -1,8 +1,9 @@
 /**
  * The weather of the days a device drew, kept beside its rows (W-237, ADR-0070): the network's, so
  * asked of `/api/meteo` and kept here for when there is none. One day's is never drawn on another,
- * nor one place's after the city changed: each is kept under its day, with the place it is of.
+ * nor one place's after the city changed: each is kept under its day, with the place it is of. Gone with «Esci» and with the switch off.
  */
+import { WEATHER as KEY } from "@lifeos/app/device/start";
 import type { Place } from "@lifeos/core/account/place";
 import type { DayChips } from "@lifeos/core/engines/environment";
 import type { IsoDate } from "@lifeos/core/engines/time";
@@ -12,7 +13,6 @@ export type DayWeather = { p: Place; w: DayChips; hour: number };
 /** `at`: when it came, in ms. */
 type Kept = DayWeather & { at: number };
 
-const KEY = "lifeos.locale.meteo";
 /** The days kept, the newest answers: two weeks of looking around. */
 const DAYS = 14;
 /** The server keeps an answer an hour (`_server/weather.ts`): sooner it would say the same. */

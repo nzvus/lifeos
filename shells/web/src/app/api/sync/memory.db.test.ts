@@ -8,6 +8,8 @@ import type { PGlite } from "@electric-sql/pglite";
 import { and, isNull } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { AnswersFile, Keeper } from "@lifeos/app/device/answers";
+import { MemoryFile } from "@lifeos/app/device/test-file";
 import { Memory } from "@lifeos/app/device/memory";
 import { readClock } from "@lifeos/core/day";
 import { setClosure } from "@lifeos/core/day/closure";
@@ -48,10 +50,10 @@ const routes = {
 const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };
 const TODAY = addDays(FIRST, SPAN);
 const now = new Date(`${TODAY}T17:30:00Z`);
-const read = async (db: Db, o: Owner, date = TODAY) =>
+const read = async (db: Db, o: Owner, date = TODAY, at = now) =>
   loadDay(db, o, {
     date,
-    now,
+    now: at,
     area: "oggi",
     known: await readClock(db, o),
     write: false,
@@ -100,6 +102,18 @@ let owner: Owner;
 let p: Phone;
 let plain: Db;
 let memory: Memory;
+/** Told each statement that reaches the device's database, before it runs. */
+let reached = (_: string) => {};
+type Query = (...a: unknown[]) => Promise<unknown>;
+const spied = <T extends object>(of: T): T =>
+  new Proxy(of, {
+    get(t, k) {
+      const v = Reflect.get(t, k) as unknown;
+      return k === "query"
+        ? (...a: unknown[]) => (reached(a[0] as string), (v as Query)(...a))
+        : v;
+    },
+  });
 const closes: (() => Promise<unknown>)[] = [];
 
 beforeAll(async () => {
@@ -119,6 +133,13 @@ beforeAll(async () => {
   // the same database with nothing remembered: the client's own query, taken before
   const query = client.query.bind(client);
   plain = drizzle({ query } as unknown as PGlite, { schema: s }) as unknown as Db;
+  const transaction = client.transaction.bind(client);
+  client.query = ((...a: Parameters<typeof query>) => (
+    reached(a[0]),
+    query(...a)
+  )) as typeof client.query;
+  client.transaction = ((f: Parameters<typeof transaction>[0]) =>
+    transaction((tx) => f(spied(tx)))) as typeof client.transaction;
   // as the worker: the memory on the client, `kept`'s tools, the tables read
   memory = new Memory(client);
   keepFor(p.db, memory.tools());
@@ -180,5 +201,85 @@ describe("the day asked of a device that remembers", () => {
     expect(met.size).toBeGreaterThan(8);
     expect(p.device.state).toMatchObject({ at: "synced" });
     expect(logicalDay(now, clock)).toBe(TODAY);
+  }, 300_000);
+});
+
+describe("the day read from what the worker before kept (`app/device/answers.ts`)", () => {
+  /** A worker started on the file as a kill left it: its day, its database never to be asked. */
+  const started = (bytes: Uint8Array) => {
+    const left = new AnswersFile(new MemoryFile(bytes), "s").read();
+    if (!left) return null;
+    class Closed {
+      query = (text: string) => Promise.reject(new Error("asked: " + text));
+      exec = this.query;
+      transaction = this.query;
+    }
+    const client = new Closed();
+    const its = new Memory(client);
+    const db = drizzle(client as never, { schema: s }) as unknown as Db;
+    keepFor(db, its.tools());
+    its.unpack(left.answers);
+    return (at: Date) => read(db, owner, logicalDay(at, clock), at);
+  };
+  const later = (hours: number) => new Date(now.getTime() + hours * 3_600_000);
+
+  it("killed at any statement of 28 random writes: the database's day at that minute, or none", async () => {
+    const disk = new MemoryFile();
+    const file = new AnswersFile(disk, "s");
+    const keeper = new Keeper({
+      file,
+      memory,
+      owner: () => owner.id,
+      read: (at) => read(p.db, owner, logicalDay(at, clock), at),
+      alone: (run) => run(),
+      now: () => now.getTime(),
+    });
+    memory.before = () => file.drop();
+    const r = seeded(77);
+    const met = { emptied: 0, stood: 0, unread: 0 };
+    let reads = new Set<string>();
+    /** A write that reached the database with the file still whole, of a table its answers read. */
+    const late: string[] = [];
+    const whole = () => new Uint32Array(disk.bytes.slice(0, 4).buffer)[0] !== 0;
+    reached = (text) => {
+      const table = /^\s*(?:insert into|update|delete from) (?:"?\w+"?\.)?"?(\w+)/i.exec(
+        text,
+      );
+      if (!table || !whole()) return;
+      if (reads.has(table[1]!)) late.push(text);
+      else met.unread += 1;
+    };
+    for (let i = 0; i < 28; i += 1) {
+      expect(await keeper.keep()).toBe(true);
+      const { answers } = new AnswersFile(
+        new MemoryFile(disk.bytes.slice()),
+        "s",
+      ).read()!;
+      reads = new Set(answers.answers.flatMap(([, tables]) => tables));
+      const day = started(disk.bytes.slice())!;
+      // at another minute, tomorrow at its start and its end: with no database at all
+      for (const at of [now, later(0.8), later(10.7), later(26)])
+        expect(await day(at), `${i} ${at.toISOString()}`).toEqual(
+          await read(plain, owner, logicalDay(at, clock), at),
+        );
+      const name = Object.keys(WRITES)[i % 7]!;
+      const here = r.next() < 0.5;
+      await WRITES[name]!(here ? p.db : server, owner, r);
+      if (!here || r.next() < 0.5) await p.device.kick();
+      expect(late, `${i} ${here} ${name}`).toEqual([]);
+      // killed now: the file is empty, or its day is the one after the write
+      const after = started(disk.bytes.slice());
+      if (!after) met.emptied += 1;
+      else {
+        met.stood += 1;
+        expect(await after(now), `${i} ${here} ${name}`).toEqual(
+          await read(plain, owner),
+        );
+      }
+    }
+    reached = () => {};
+    expect(met.emptied, JSON.stringify(met)).toBeGreaterThan(15);
+    // the outbox's and the device's own rows leave it whole
+    expect(met.unread, JSON.stringify(met)).toBeGreaterThan(0);
   }, 300_000);
 });

@@ -11,7 +11,7 @@ import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
   testDir: "e2e",
-  testMatch: /offline(-writes|-whole)?\.spec\.ts/,
+  testMatch: /offline(-writes|-whole|-start)?\.spec\.ts/,
   timeout: 180_000,
   workers: 1,
   reporter: "list",

@@ -227,6 +227,18 @@ describe("another person signs in, or out, on this device (W-237)", () => {
     }
   });
 
+  it("the weather kept for its days names the city: gone with «Esci», and with the switch off", async () => {
+    const { shut, WEATHER } = await start("oggi");
+    store.set(WEATHER, "{}");
+    shut();
+    expect(store.has(WEATHER)).toBe(false);
+    store.set(WEATHER, "{}");
+    vi.resetModules();
+    vi.stubGlobal("location", { search: "?locale=no" });
+    (await import("./start")).startDevice();
+    expect(store.has(WEATHER)).toBe(false);
+  });
+
   it("off, nothing is kept in the browser", async () => {
     store.clear();
     const { shut } = await import("./start");
@@ -282,6 +294,11 @@ describe("the worker begun by the page itself, before its scripts (W-237)", () =
     void askDay({ day: null, now: "2026-12-16T12:00:00Z", area: "oggi" });
     expect(w.sent).toHaveLength(1);
   });
+  it("is one, its script standing twice in the kept page (`sw.js`)", async () => {
+    const { EARLY } = await run("oggi");
+    new Function(EARLY)();
+    expect(FakeWorker.made).toHaveLength(1);
+  });
   it("its script not loaded, before the page's own were in: its end too", async () => {
     const { deviceOn, startDevice } = await run("oggi");
     FakeWorker.made[0]!.onerror?.({});
@@ -295,6 +312,76 @@ describe("the worker begun by the page itself, before its scripts (W-237)", () =
     startDevice();
     startDevice();
     expect([deviceOn(), w.ended, FakeWorker.made.length]).toEqual([false, true, 1]);
+  });
+});
+
+describe("the day a kept page asks by itself (W-237)", () => {
+  const value = { day: { date: "2026-12-18" }, ms: 1 };
+  const NOON = "2026-12-18T12:00:00.000Z";
+  /** The page's own script run as a browser would, before the app's. */
+  const began = async (pathname: string, search = "") => {
+    store.set("lifeos.locale", "oggi");
+    vi.stubGlobal("window", globalThis);
+    vi.stubGlobal("location", { pathname, search });
+    vi.stubGlobal("navigator", { onLine: true });
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(NOON) });
+    const start = await import("./start");
+    // another page load: nothing begun yet
+    delete (globalThis as { lifeosEarly?: unknown }).lifeosEarly;
+    (0, eval)(start.EARLY);
+    return { ...start, w: FakeWorker.made[0]! };
+  };
+  afterEach(() => {
+    vi.useRealTimers();
+    delete (globalThis as { lifeosEarly?: unknown }).lifeosEarly;
+  });
+  const of = (day: string | null, now = NOON) => ({ day, now, area: "oggi" as const });
+
+  it("is the first ask's answer, said before the app's scripts or after; the next ask is its own", async () => {
+    for (const early of [true, false]) {
+      vi.resetModules();
+      FakeWorker.made = [];
+      const { askDay, startDevice, w } = await began("/oggi");
+      expect(w.sent).toEqual([{ ask: 0, day: of(null) }]);
+      if (early) w.say({ dayAnswer: 0, value });
+      startDevice();
+      const got = askDay(of(null, "2026-12-18T12:00:00.300Z"));
+      if (!early) w.say({ dayAnswer: 0, value });
+      await expect(got).resolves.toEqual(value);
+      expect(w.sent).toHaveLength(1);
+      void askDay(of(null));
+      expect(w.sent).toHaveLength(2);
+    }
+  });
+
+  it("another day, a row to open, or a minute later: asked anew", async () => {
+    for (const ask of [
+      of("2026-12-17"),
+      { ...of(null), openType: "sleep" },
+      of(null, "2026-12-18T12:01:00.000Z"),
+    ]) {
+      vi.resetModules();
+      FakeWorker.made = [];
+      const { askDay, startDevice, w } = await began("/oggi");
+      startDevice();
+      void askDay(ask);
+      expect(w.sent.at(-1)).toEqual({ ask: 1, day: ask });
+    }
+  });
+
+  it("the day in the address; none of another address, and none drawn once shut", async () => {
+    expect((await began("/oggi/2026-12-15")).w.sent).toEqual([
+      { ask: 0, day: of("2026-12-15") },
+    ]);
+    FakeWorker.made = [];
+    expect((await began("/oggi", "?apri=sleep")).w.sent).toEqual([]);
+    FakeWorker.made = [];
+    vi.resetModules();
+    const { askDay, startDevice, w } = await began("/oggi");
+    w.say({ dayAnswer: 0, value });
+    startDevice();
+    store.set("lifeos.locale.out", "1");
+    await expect(askDay(of(null))).resolves.toEqual({ off: true });
   });
 });
 

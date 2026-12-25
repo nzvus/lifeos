@@ -67,7 +67,8 @@ packages/core/src/ no framework (@lifeos/core): db/ (schema, client, test-db), i
                   sleep, training, planning, time, view = a box's plan from ORCA rows, …)
 packages/app/src/ the client app (@lifeos/app, ADR-0070): device/ = his data on the device —
                   PGlite on OPFS in a worker, the repo's migrations, the first load, the outbox
-                  and the sync loop (DT-66); started only where `?locale=si` turned it on;
+                  and the sync loop (DT-66), what Oggi reads kept for the next start (answers.ts);
+                  started only where `?locale=si` turned it on;
                   the worker packed apart by esbuild (`scripts/device-worker.mjs`, Q-595 (a))
                   into `shells/web/public/device/` before `next dev`/`next build`, never committed;
                   day/ = what the device computes for a box (the water's, Q-589 (a)), the
