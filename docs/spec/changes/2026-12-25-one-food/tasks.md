@@ -4,6 +4,6 @@
 - [x] S2 every micro and every kind can be typed, an ingrediente's first kind too (Q-688 (a): «+ micro» closed until opened)
 - [x] S3 «≥» where a number is missing: F4, F5, F6
 - [ ] S3b «≥» on the day's rings and limits, and its voto judges them only once past their mark: built, a draft; it moves voti and is a look never drawn (Q-690)
-- [ ] S4 the weight (`grams`), carried when kept
+- [x] S4 the weight (`grams`), carried when kept
 - [ ] S5 «Tipo»: pasto or ingrediente
 - [ ] S6 the two provenienze: of the food (a tile), of each number (a migration, the master's word first)

@@ -54,7 +54,7 @@ export const setEstimateNumVerb = defineVerb({
       );
     // none stored is one (FOOD-38)
     const servings = Number(s?.num) || 1;
-    if (!mealEstimateFits(field, (value ?? 0) / servings)) return undefined;
+    if (!mealEstimateFits(field, value === null ? 1 : value / servings)) return undefined;
     // what a number per 100 is multiplied by to be the total shown
     const times = (Number(l.q) / 100) * servings;
     const where = and(

@@ -13,6 +13,7 @@ import { costWords, entryCost } from "@lifeos/core/food/cost";
 import { lineTotals } from "@lifeos/core/food/totals";
 import { hasLinePreps, linePreps } from "@lifeos/core/food/states";
 import { typedEstimate } from "@lifeos/core/food/meal";
+import { lineGrams } from "@lifeos/core/food/meal-estimate";
 import { CHOICES, FIELDS, keyWords, TAGS } from "./words";
 import { inLibrary, isEaten } from "@lifeos/core/kinds";
 import { HEADLINE, SHOWN_ELSEWHERE } from "@/features/box/plan";
@@ -70,6 +71,8 @@ export type Details = {
   }[];
   /** A rough food's typed line, set aside for the foods in its place (W-56): its name and kcal. */
   aside?: { name: string; shown: string };
+  /** A rough food's weight, all its porzioni (W-56); null: not known. */
+  grams?: number | null;
   /** The name it has of its own, of no saved meal: typed in its box. */
   named?: string;
   /** Provenance and the note, in words: a meal's «Contesto» door reads it. */
@@ -364,6 +367,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
   // a rough food's line, set aside for the foods in its place (W-56): nothing typed, no tile
   const off = asideOf(i.values["aside"]);
   const kcal = off && asideNum(off, "kcal");
+  const weighs = typed && lineGrams(i.lines[0]!, i.source);
   const own = typeof i.values["label"] === "string" ? i.values["label"] : "";
   return {
     stats,
@@ -379,6 +383,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
           },
         }
       : {}),
+    ...(weighs ? { grams: weighs * (Number(storedServings(i)) || 1) } : {}),
     ...(isEaten(i.kind.key) && !i.item && own ? { named: own } : {}),
     foot,
     voce: entry,
