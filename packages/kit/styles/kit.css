@@ -5798,6 +5798,9 @@ html {
   color: var(--muted);
   font-size: var(--fs-b3);
 }
+.k-infotile > .k-tree {
+  flex: 1;
+}
 .k-kinerr {
   color: var(--tomato);
 }

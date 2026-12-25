@@ -596,7 +596,13 @@ export default async function KitPage({
             <span className="k-meta">
               {s.cls} · {s.asked}
             </span>
-            <MeasureView view={s.view} />
+            {s.view.piece === "unknown" ? (
+              <div className="k-infotile">
+                <MeasureView view={s.view} />
+              </div>
+            ) : (
+              <MeasureView view={s.view} />
+            )}
           </div>
         ))}
       </section>

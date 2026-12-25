@@ -41,7 +41,7 @@ way; W-56, a rough meal can be kept and has a price; «i testi non mi piacciono�
 
 - S2 is the pick because all 30 rough meals were made on the day. The box is one piece: S1 later costs only the
   Elenco's «+».
-- An ingredient put in a rough meal drops the typed numbers and price: the foods' own take their place («Annulla» is there).
+- An ingredient put in a rough meal keeps the typed numbers and price as a line of the meal, summed with the foods' own; «Nell'Elenco» keeps both.
 
 ## The user's remark on S2's picture, 25 Dec (verbatim)
 «Ma perché sono quadrate le cose dei macro? […] Perché il contorno deve essere fucsia? E perché sborda così tanto da
@@ -57,18 +57,35 @@ then «Sì, più che altro il fatto che sia diverso è indice del fatto che non 
 |---|---|---|
 | kcal bar, macros' rings, price tile (`.k-missing`) | yes | mended here, compared by `e2e/kit.spec.ts` |
 | `MicroSky`, one micro not known | yes | its column stays, no fill |
-| `MicroSky`, none known | no | the whole chart is not drawn |
-| `MicroSky` waiting | no | one empty column for all of them |
+| `MicroSky`, none known | yes, mended | every column, dashed |
+| `MicroSky` waiting | yes, mended | every column, empty |
 | `Score` bars, a criterion not known (`.k-voto-unknown`) | yes | dashed column of the same width |
-| `Unknown` («non so») | no | words where the drawing would be |
-| `MacroRings` read only, not known | yes | «—» in the ring |
-| `Nutrients` read only, kcal not known | no | the kcal cell is not drawn |
+| `Unknown` («non so») | yes, mended | the mark or the bar dashed, «—»; what is missing is for a reader |
+| `MacroRings` read only, not known | yes | «—» in the ring, dashed now |
+| `Nutrients` read only, kcal not known | yes, mended | «—» and the bar dashed |
 | `TimeInput` empty | yes | muted «--:--» |
 | `PrepTiles` with no source (`.nodata`) | yes | dashed edge |
 | `BarcodeBand` nothing found | yes | colour only; its line of words is under it |
 | `DayPart` empty | yes | fainter |
-| `VariantRow` with one or none | no | the «+» is wide, then small |
+| `VariantRow` with one or none | kept | the «+» fills its row (VIS-111): no value is unknown there |
 | `Box` planned | yes | fainter outline (VIS-22) |
+
+## For the one food (found 25 Dec; the user, through the master: estimates and ingredients are to be ONE thing)
+- A number a rough meal does not say counts as 0 in the day's macros and limits, its voto, the protein spread, the
+  meal's «porzione» and Andamento's means (`features/progress/period.ts`); sugars typed do not reach the day's free sugars.
+  The local branch `label-asks` makes them floors in the day («≥», judged only past the mark, Q-282 (a)). Unfinished:
+  Andamento; one test red, «a day said roughly is not judged on its food»; its rings do not compile.
+- Drawn on paper only: zuccheri and saturi as dashed arcs on the rings, Sale as a dashed column, one tap each.
+- A rough meal with a food added cannot be given the numbers it lacks: (a) its rough line opens as its own box, or
+  (b) the total is typed and that line takes the rest.
+- A rough meal with the name of a saved meal of foods is refused; the toast does not say to rename it.
+
+## Left in the kit (measured 25 Dec, #729)
+- Targets in an open box, px high: price 28, ricette «+» 32, kcal 36, the day's top tiles 37, actions 40, the halves 45.
+  44 everywhere needs about 40 px more box: the user's choice.
+- With the count open, four keys at 320 are cut by about 24 px (50 before). Claude's pick: the row is only the count's
+  while it is open, as the note's field (PAT-13 R9); a new behaviour, not built.
+- `core/engines/view/view.ts` does not say which drawing an unknown value left out: `MeasureView` always draws a bar.
 
 ## Not settled here
 - «Stima 60 %» is out of the day's box, for every entry; its score still counts it (Claude's guess, in BACKLOG).

@@ -15,16 +15,6 @@ import {
 } from "@lifeos/kit";
 import { FULL_MICROS, KNOWN, NONE, SALT } from "./state-data";
 
-const box = (data: NutrientsData, actions: PlanAction[] = []) => (
-  <MealBox
-    density="row"
-    startOpen
-    entry={{ fam: "food", of: { kind: "meal" }, title: "Panino al bar" }}
-    data={data}
-    slots={[]}
-    actions={actions}
-  />
-);
 const none = () => {};
 /** One key more than a day's meal has at rest: its row is narrower than this one. */
 const KEYS: PlanAction[] = [
@@ -41,9 +31,22 @@ const KEYS: PlanAction[] = [
   { key: "why", label: "Come valutiamo", icon: "why", href: "#un-disegno" },
   { key: "bin", label: "Elimina", danger: "delete", onClick: none },
 ];
+
+const box = (data: NutrientsData, actions = KEYS.slice(1, 3)) => (
+  <MealBox
+    density="row"
+    startOpen
+    entry={{ fam: "food", of: { kind: "meal" }, title: "Panino al bar" }}
+    data={data}
+    slots={[]}
+    actions={actions}
+    price={{ v: "6,50 €", w: "" }}
+  />
+);
+
 export function StateSample() {
   return (
-    <section className="k-section g2" id="un-disegno" aria-label="Uno stato, un disegno">
+    <section className="k-section g1" id="un-disegno" aria-label="Uno stato, un disegno">
       <h2>Uno stato, un disegno</h2>
       <div data-state="read-none">{box(NONE)}</div>
       <div data-state="read-known">{box(KNOWN)}</div>
@@ -54,18 +57,18 @@ export function StateSample() {
       <div data-state="sky-landed">
         <MicroSky micros={FULL_MICROS} limits={[SALT]} reading="food" />
       </div>
-      <div data-state="judge-none">
+      <div className="k-infotile" data-state="judge-none">
         <Unknown missing={["la cena"]} />
       </div>
-      <div data-state="judge-known">
+      <div className="k-infotile" data-state="judge-known">
         <Judge score={71} />
       </div>
-      <div data-state="view-none">
+      <div className="k-infotile" data-state="view-none">
         <MeasureView
           view={{ piece: "unknown", level: 0, name: "Sonno", missing: ["la notte"] }}
         />
       </div>
-      <div data-state="view-known">
+      <div className="k-infotile" data-state="view-known">
         <MeasureView
           view={{
             piece: "tree",

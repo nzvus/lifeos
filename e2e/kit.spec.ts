@@ -126,7 +126,8 @@ const MEAL = {
 /** One state beside another of the same piece (PAT-103): what stands in the same place. */
 const PAIRS: [string, string, Record<string, string>][] = [
   ["asked", "known", { ...MEAL, numbers: ".k-ring-sq > .k-num", price: ".k-sfact" }],
-  ["read-none", "read-known", MEAL],
+  // its bar starts after the number: a px or two apart with another's figures, or another font
+  ["read-none", "read-known", { ...MEAL, bar: ".k-mcell.kcal" }],
   ["sky-waiting", "sky-landed", SKY],
   ["judge-none", "judge-known", { mark: ".k-st" }],
   ["view-none", "view-known", { name: ".k-thead, .nm", bar: ".k-tb" }],
