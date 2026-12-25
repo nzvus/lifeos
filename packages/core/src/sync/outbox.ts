@@ -6,6 +6,9 @@
  *   made at the first open): its id (a random uuid made once), whose rows it holds, its mark.
  * - **Its outbox:** its rows of `changes` (`sync/list.ts`, under its id), oldest first, read by
  *   their owner (`ownedBy`), dropped once the server has stored them.
+ * - **What was set aside** (`device.aside`, of the device only too): the changes the server or the
+ *   join refused (`sync/rebase.ts` `takeUnder`, Q-683 (a)), whole, each with its owner, why and
+ *   when; not in the outbox nor its count, and nothing drops them: not a load, not a `reset`.
  * - **A first load taken:** the owner's account row, then his rows in place of what is there and
  *   of the outbox (`account/load-file.ts` `replaceTables`; Q-590 (a)).
  * Node-free: a device runs it.
@@ -16,6 +19,7 @@ import type { Db } from "../db/db";
 import { user } from "../db/schema/auth";
 import { changes } from "../db/schema/changes";
 import { ownedBy, type Owner } from "../identity/owner";
+import type { Change } from "../verbs/writer";
 import { ownerRows, type Load } from "./load";
 
 /** The device's row: its id, whose rows it holds (null before the first load), its mark. */
@@ -31,6 +35,12 @@ export async function openDeviceRow(db: Db): Promise<DeviceRow> {
     sql`create table if not exists device.state (
       one boolean primary key default true check (one),
       device text not null, owner uuid, mark bigint)`,
+  );
+  await db.execute(
+    sql`create table if not exists device.aside (
+      n bigint generated always as identity, owner uuid not null, change_id uuid not null,
+      rows jsonb not null, why text not null, made_at timestamptz not null,
+      at timestamptz not null default now(), primary key (owner, change_id))`,
   );
   await db.execute(
     sql`insert into device.state (device) values (${crypto.randomUUID()})
@@ -91,6 +101,53 @@ export async function dropSent(
   await db
     .delete(changes)
     .where(and(mine(owner, device), inArray(changes.changeId, changeIds)));
+}
+
+/** Changes of the outbox out of it and set aside, each with why, in the caller's transaction. */
+export async function putAside(
+  t: Db,
+  owner: Owner,
+  device: string,
+  off: ReadonlyMap<string, string>,
+): Promise<void> {
+  for (const [changeId, why] of off) {
+    const it = and(mine(owner, device), eq(changes.changeId, changeId));
+    await t.execute(
+      sql`insert into device.aside (owner, change_id, rows, why, made_at)
+        select user_id, change_id, rows, ${why}, created_at from ${changes} where ${it}
+        order by seq on conflict do nothing`,
+    );
+    await t.delete(changes).where(it);
+  }
+}
+
+/** A change set aside: its rows as it wrote them, why, when it was made and when it was set aside. */
+export type Aside = {
+  changeId: string;
+  rows: Change[];
+  why: string;
+  madeAt: string;
+  at: string;
+};
+
+/** What was set aside of the owner's, the oldest first. */
+export async function readAside(db: Db, owner: Owner): Promise<Aside[]> {
+  return rowsOf(
+    await db.execute(
+      sql`select change_id as "changeId", rows, why, made_at::text as "madeAt", at::text as "at"
+        from device.aside where owner = ${owner.id} order by n`,
+    ),
+  ) as Aside[];
+}
+
+/** How many of the owner's changes are set aside. */
+export async function asideCount(db: Db, owner: Owner): Promise<number> {
+  const [row] = rowsOf(
+    await db.execute(
+      sql`select count(*)::int as n from device.aside where owner = ${owner.id}`,
+    ),
+  );
+  return Number(row!["n"]);
 }
 
 /** A first load taken: his account row, then his rows in place of what is here (Q-590 (a)). */

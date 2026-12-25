@@ -2,8 +2,8 @@
  * No row lost or doubled between devices and the server over what Oggi writes (DT-66; ADR-0070,
  * W-237 A1, A3). What two sides wrote on one pasto is joined on the device (`core/sync/rebase.ts`,
  * Q-647 (a)): the changed pasto stays, two lines added both stay, of one field the later arrival at
- * the server wins, on every side. What no rule joins stops the device's sends, its outbox kept
- * whole (Q-594 (a)).
+ * the server wins, on every side. What no rule joins, and a change of a drink undone on another
+ * side, is set aside alone, kept on its device, and the rest goes (Q-683 (a); `aside.db.test.ts`).
  *
  * The random runs draw every write and every act of Oggi (`oggi/day-acts.ts`), and the undo of any
  * of them, on two devices and the server, each on whatever its database holds; sends are lost,
@@ -36,6 +36,7 @@ import {
   ownerFromVerifiedSession,
   type Owner,
 } from "@lifeos/core/identity/owner";
+import { readAside } from "@lifeos/core/sync/outbox";
 import { logEstimate, logThing } from "@lifeos/core/things/log";
 import { act } from "@lifeos/core/verbs/index";
 import { seeded, type Seeded } from "@lifeos/core/verbs/property";
@@ -275,6 +276,32 @@ async function there(db: Db, o: Owner): Promise<Map<string, string | null>> {
   ]);
 }
 
+/**
+ * A drink both hold, undone on the server by the «Annulla» of its add and its ml changed on a
+ * phone that has not heard (devices-8): its id; null: none could be undone.
+ */
+async function crossDrink(o: Owner, p: Phone, r: Seeded): Promise<string | null> {
+  const list = await server.select().from(s.changes).where(ownedBy(s.changes, o));
+  const here = await there(p.db, o);
+  const adds = list
+    .sort((a, b) => a.seq - b.seq)
+    .flatMap((c) => {
+      const rows = (c.rows as Change[]).map(revive);
+      const made = rows.find((x) => x.table === "entries" && !x.before.length)?.after[0];
+      const id = String(made?.["id"]);
+      return made?.["kind"] === "water" && here.has(id) ? [{ id, rows }] : [];
+    });
+  while (adds.length) {
+    const [{ id, rows }] = adds.splice(r.int(0, adds.length - 1), 1) as [
+      (typeof adds)[number],
+    ];
+    if (!(await revert(server, o, rows)).ok) continue;
+    await setEntryNum(p.db, o, id, "ml", r.int(100, 900));
+    return id;
+  }
+  return null;
+}
+
 /** Every side equal: each table row by row, by id none missing and none twice. */
 async function expectEqual(o: Owner, phones: Phone[], what: string) {
   const all = await ids(server, o);
@@ -319,6 +346,15 @@ describe("two devices and the server write what Oggi writes (DT-66, ADR-0070)", 
       const [ever, taken] = [new Set((await there(server, o)).keys()), new Set<string>()];
       const under = new Map<string, string>();
       for (let i = 0; i < 160; i++) {
+        if (i % 40 === 20) {
+          const p = r.pick(phones);
+          const id = await crossDrink(o, p, r);
+          if (id) {
+            taken.add(id);
+            saw("crossDrink");
+            log.push(`S:undone ${p === phones[0] ? "T" : "U"}:ml`);
+          }
+        }
         const x = r.next();
         if (x < 0.72) {
           const side = r.pick(sides);
@@ -376,6 +412,32 @@ describe("two devices and the server write what Oggi writes (DT-66, ADR-0070)", 
         under.has(id) && (!end.has(under.get(id)!) || !held.has(id));
       const lost = [...ever].filter((id) => !end.has(id) && !taken.has(id) && !went(id));
       expect(lost, log.join(" ")).toEqual([]);
+      // set aside: only what changed a drink undone on another side, its rows kept whole
+      for (const p of phones)
+        for (const a of await readAside(p.db, o)) {
+          saw("aside");
+          const drinks = a.rows.flatMap((c) =>
+            [...c.before, ...c.after].map((x) =>
+              String(c.table === "entries" ? x["id"] : x["entryId"]),
+            ),
+          );
+          expect(drinks.length).toBeGreaterThan(0);
+          // each undone for good somewhere (put back since by an «Annulla» of that, it may be there)
+          const went = list.flatMap((c) =>
+            (c.rows as Change[]).flatMap((x) => {
+              const left = new Set(x.after.map((y) => y["id"]));
+              return x.before.map((y) => y["id"]).filter((id) => !left.has(id));
+            }),
+          );
+          const still = drinks.filter((id) => !went.includes(id));
+          expect(still, `${a.why}\n${log.join(" ")}`).toEqual([]);
+          const were = list
+            .flatMap((c) => c.rows as Change[])
+            .filter((c) => c.table === "entries")
+            .flatMap((c) => c.after)
+            .filter((x) => drinks.includes(String(x["id"])));
+          expect(new Set(were.map((x) => x["kind"]))).toEqual(new Set(["water"]));
+        }
       for (const p of phones) await p.close();
       for (const [k, n] of Object.entries(seen)) met[k] = (met[k] ?? 0) + n;
     },
@@ -383,7 +445,10 @@ describe("two devices and the server write what Oggi writes (DT-66, ADR-0070)", 
 
   it("the runs held every write and every fault", () => {
     console.log("[oggi sync]", JSON.stringify(met));
-    const all = [...Object.keys(WRITES), "lost", "late", "answer-lost", "offline"];
+    const all = [
+      ...Object.keys(WRITES),
+      ...["lost", "late", "answer-lost", "offline", "aside"],
+    ];
     expect(all.filter((k) => !met[k])).toEqual([]);
   });
 });
@@ -451,7 +516,7 @@ describe("what two sides do to one pasto (the findings of 22 Dec, W-237 A1; Q-64
     expect(at.get(mine)!).toBeGreaterThan(at.get(theirs)!);
   });
 
-  it("the Piano of today written on both: refused, so the device only reads it (`day-load.ts`)", async () => {
+  it("the Piano of today written on both: the phone's goes aside, so the device only reads it (`day-load.ts`)", async () => {
     const o = await person();
     const [block] = await server
       .insert(s.catalogItems)
@@ -470,8 +535,10 @@ describe("what two sides do to one pasto (the findings of 22 Dec, W-237 A1; Q-64
         values: [],
         blockId: block!.id,
       } as never);
-    await p.device.kick();
-    expect(p.device.state).toMatchObject({ at: "stopped", why: "conflict" });
+    await after(o, p);
+    expect(p.device.state).toMatchObject({ aside: 1 });
+    const [kept] = await readAside(p.db, o);
+    expect(kept!.rows.flatMap((c) => c.after)).toMatchObject([{ blockId: block!.id }]);
   });
 
   it("the same, the server's line gone again: the phone's is sent once, and more comes down", async () => {

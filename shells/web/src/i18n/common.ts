@@ -9,7 +9,14 @@ export const common = {
     retry: "Riprova",
   },
   /** What asks the network, with none (W-237): the page says so and stays. */
-  net: { none: "La rete non risponde." },
+  net: {
+    none: "La rete non risponde.",
+    /** Changes the server would not take, kept on the device (Q-683 (a)). */
+    aside: (n: number) =>
+      n === 1
+        ? "Una modifica fatta qui non è stata accettata: resta da parte."
+        : n + " modifiche fatte qui non sono state accettate: restano da parte.",
+  },
   /** A list of the Library: its head and its empty states, the same in every list (W-21). */
   list: {
     search: "Cerca",

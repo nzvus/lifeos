@@ -6,7 +6,7 @@
  * The server stores a batch only from a device that has seen every change before it
  * (`batch.ts` `sync`, `behind`), so each merge is made here, once, with both sides known: the
  * device's unsent writes are taken back, the others' rows written in their order, and the writes
- * put again on top as one change, whose rows are what the server will hold. The device is then
+ * put again on top, their rows what the server will hold. The device is then
  * the server's rows and its outbox, always. What meets:
  * - **One row changed on both:** what this device changed of it wins, the rest is the others'
  *   (`joined`: an entry, a line, the settings, a decision by field; any other row whole).
@@ -14,10 +14,12 @@
  * - **Taken away there, changed here:** it comes back whole, with what was changed.
  * - **A line added on both:** both stay, this device's after the others'.
  * - **A pasto put in the Elenco on both under one name:** the one already there is kept for both.
- * What no rule joins (a cibo of one name made on both, two entries of one blocco) throws `Clash`,
- * and nothing is written: the device stops, its outbox whole (Q-594 (a)). Node-free.
- * shortcut: the writes put again are one change, sent whole; upgrade when a device's unsent
- * writes pass a body's 4,5 MB (about 3.000 glasses).
+ * - **A drink undone there («Annulla»), changed here:** it stays undone; the change goes aside.
+ * What no rule joins (a cibo of one name made on both, two entries of one blocco, that drink) is
+ * set aside alone, kept on the device, and all the others go (Q-683 (a), in place of the stop of
+ * Q-594 (a)): `takeUnder`. The device stops, its outbox whole, only when the others' changes
+ * cannot be taken at all (`Clash`). The writes put again are as many changes as share nothing
+ * (`apart.ts`), so a later refusal of one never takes the rest. Node-free.
  */
 import { and, asc, eq, getTableColumns, inArray, or } from "drizzle-orm";
 import { getTableConfig, type PgColumn, type PgTable } from "drizzle-orm/pg-core";
@@ -25,17 +27,13 @@ import { liveTwin } from "../catalog/live";
 import type { Db } from "../db/db";
 import { changes } from "../db/schema/changes";
 import { ownedBy, type Owner } from "../identity/owner";
-import { typeOfItem } from "../kinds";
-import {
-  byKey,
-  keyOf,
-  keyText,
-  PARENTS_FIRST,
-  TABLES,
-  type Change,
-} from "../verbs/writer";
+import { isDrink, typeOfItem } from "../kinds";
+import { byKey, PARENTS_FIRST, TABLES, type Change } from "../verbs/writer";
+import { above, apart, idIn, isCatalog, named, placeOf, withLater } from "./apart";
+import type { Unsent } from "./apart";
 import { applyRows, brokenRule, owned, type Listed } from "./batch";
 import { addChange, sideOf } from "./list";
+import { putAside } from "./outbox";
 
 type Row = Record<string, unknown>;
 /** A row as it was and as it is left; null: no row. */
@@ -43,21 +41,17 @@ type Net = { table: string; was: Row | null; left: Row | null };
 type Nets = Map<string, Net>;
 const BIN = "deletedAt";
 
-/** The device's writes and the others' cannot both stand by the schema's rules. */
-export class Clash extends Error {
-  constructor(
-    readonly detail: string,
-    /** The first unsent change that touches the table refused. */
-    readonly changeId?: string,
-  ) {
-    super(detail);
-  }
-}
+/** The others' changes cannot be taken, whatever of the device's own is left out. */
+export class Clash extends Error {}
+/** A drink this device changed was undone there: its change goes aside (Q-683 (a)). */
+class Undone extends Error {}
+/** A try that went through, put back: it only asked. */
+class Tried extends Error {}
+/** Why a change of the device's cannot stand; null: another failure, not its own. */
+const refusal = (e: unknown) => (e instanceof Undone ? e.message : brokenRule(e));
 
 const same = (a: Row | null, b: Row | null) => JSON.stringify(a) === JSON.stringify(b);
-const placeOf = (table: string, r: Row) => table + keyText(keyOf(TABLES.get(table)!), r);
 const names = PARENTS_FIRST.map((t) => getTableConfig(t).name);
-const isCatalog = (table: string) => /^(catalog_|price_)/.test(table);
 
 /** Many changes as one, a row each: as it was before the first, as the last left it. */
 function netOf(list: Change[]): Nets {
@@ -115,20 +109,6 @@ function inOrder(nets: Iterable<Net>): Change[] {
     ...last.filter(isCatalog).map(gone),
   ].filter((c) => c.before.length || c.after.length);
 }
-
-/** The columns that say what a row belongs to: with it, it stays or goes. */
-const BELONGS = ["entryId", "lineId", "parentId", "fromId", "toId", "movementId"];
-const idIn = (r: Row, k: string) => (typeof r[k] === "string" ? [r[k]] : []);
-const above = (table: string, r: Row) => [
-  ...BELONGS.flatMap((k) => idIn(r, k)),
-  ...(isCatalog(table) ? idIn(r, "itemId") : []),
-];
-const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
-/** Every thing a row names, itself too. */
-const named = (r: Row) =>
-  Object.entries(r).flatMap(([k, v]) =>
-    k !== "userId" && typeof v === "string" && UUID.test(v) ? [v] : [],
-  );
 
 /** What each thing belongs to, learnt from the rows seen: a line its pasto, a serie its session. */
 class Family {
@@ -415,6 +395,9 @@ class Merge {
     // there again since, or never gone
     if (this.theirs.get(placeOf(root, { id }))?.left !== null) return;
     if (this.now.has(placeOf(root, { id }))) return;
+    const drink = this.theirs.get(placeOf(root, { id }))!.was!;
+    if (root === "entries" && isDrink(String(drink["kind"])))
+      throw new Undone(`the drink ${id} was undone on another device`);
     for (const c of change)
       for (const r of away(c)) {
         if (!this.family.of(c.table, r).has(id)) continue;
@@ -550,59 +533,135 @@ class Merge {
 /**
  * The others' changes taken on a device that may hold writes of its own to send, in one
  * transaction: those the server lists as stored leave its outbox first. `also`: what goes with
- * it or not at all (the device's mark). Throws `Clash`, nothing written, when no rule joins them.
+ * it or not at all (the device's mark). `refused`: a change of the outbox the server would not
+ * store. That one, and any the join finds no rule for, goes aside (`device.aside`, Q-683 (a))
+ * with the later ones that stand on it (`withLater`: they cannot be sent without it), and the
+ * device's rows are again the server's and what is left in the outbox. Answers how many went.
+ * Throws `Clash`, nothing written, when the others' changes break a rule by themselves.
  */
 export async function takeUnder(
   db: Db,
   owner: Owner,
   since: { changes: Listed[]; stored: string[] },
   also: (t: Db) => Promise<void> = async () => {},
-): Promise<void> {
-  const device = sideOf(db);
+  refused?: { changeId: string; why: string },
+): Promise<number> {
   const list = since.changes.map((c) => owned(owner, c.rows));
-  const own = and(ownedBy(changes, owner), eq(changes.device, device));
-  let pending: { changeId: string; rows: Change[] }[] = [];
-  let at = "";
-  /** One change's rows, the table it is on kept for a refusal. */
-  const write = async (t: Db, rows: Change[]) => {
-    for (const c of rows) {
-      at = c.table;
-      await applyRows(t, owner, [c]);
+  const out = new Map(refused ? [[refused.changeId, refused.why]] : []);
+  const take = new Taking(db, owner, list, since.stored);
+  // each turn sets one more aside, so it ends
+  for (;;) {
+    const kept: string[] = [];
+    try {
+      return await take.run(out, also, kept);
+    } catch (e) {
+      const why = refusal(e);
+      if (!why || !kept.length) throw e;
+      out.set(...(await take.first(out, kept, why)));
     }
-  };
-  try {
-    await db.transaction(async (tx) => {
+  }
+}
+
+/** One answer taken, tried with some of the device's changes left out. */
+class Taking {
+  constructor(
+    private db: Db,
+    private owner: Owner,
+    private list: Change[][],
+    private stored: string[],
+  ) {}
+
+  /**
+   * The first of `kept` that breaks the join, and why: those before it go through, with it they
+   * do not (`why`: all of them together). By halves, each try put back; only a refusal, a rare
+   * thing, comes here.
+   */
+  async first(
+    out: Map<string, string>,
+    kept: string[],
+    why: string,
+  ): Promise<[changeId: string, why: string]> {
+    /** Why the first `n` do not go through; null: they do. */
+    const broke = (n: number) =>
+      this.run(out, async () => {}, [], new Set(kept.slice(0, n))).then(
+        () => null,
+        (e: unknown) => {
+          if (e instanceof Tried) return null;
+          const no = refusal(e);
+          if (no) return no;
+          throw e;
+        },
+      );
+    const alone = await broke(0);
+    if (alone) throw new Clash(alone);
+    let [good, bad, no] = [0, kept.length, why];
+    while (bad - good > 1) {
+      const n = (good + bad) >> 1;
+      const said = await broke(n);
+      if (said) [bad, no] = [n, said];
+      else good = n;
+    }
+    return [kept[bad - 1]!, no];
+  }
+
+  /**
+   * The answer taken without the changes of `out`; `kept` is told those still to send. `only`: a
+   * try, with these alone of them, put back at its end (`Tried`).
+   */
+  async run(
+    out: Map<string, string>,
+    also: (t: Db) => Promise<void>,
+    kept: string[],
+    only?: Set<string>,
+  ): Promise<number> {
+    const { db, owner, list, stored } = this;
+    const device = sideOf(db);
+    const own = and(ownedBy(changes, owner), eq(changes.device, device));
+    return db.transaction(async (tx) => {
       const t = tx as unknown as Db;
-      if (since.stored.length)
-        await t.delete(changes).where(and(own, inArray(changes.changeId, since.stored)));
-      pending = (
+      const write = (rows: Change[]) => applyRows(t, owner, rows);
+      const takeBack = (mine: Nets) =>
+        write(
+          inOrder([...mine.values()].map((n) => ({ ...n, was: n.left, left: n.was }))),
+        );
+      if (stored.length)
+        await t.delete(changes).where(and(own, inArray(changes.changeId, stored)));
+      const pending: Unsent[] = (
         await t
           .select({ changeId: changes.changeId, rows: changes.rows })
           .from(changes)
           .where(own)
           .orderBy(asc(changes.seq))
       ).map((p) => ({ ...p, rows: owned(owner, p.rows) }));
-      if (list.length && pending.length) {
-        const mine = netOf(pending.flatMap((p) => p.rows));
+      const off = withLater(pending, out);
+      const rest = pending.filter((p) => !off.has(p.changeId));
+      kept.push(...rest.map((p) => p.changeId));
+      const send = only ? rest.filter((p) => only.has(p.changeId)) : rest;
+      if (send.length < pending.length) {
+        // the device as if the others had never been written; those left keep their ids, so a
+        // send of them still on its way is stored once
+        await takeBack(netOf(pending.flatMap((p) => p.rows)));
+        for (const p of send) await write(p.rows);
+      }
+      if (list.length && send.length) {
+        const mine = netOf(send.flatMap((p) => p.rows));
         const whole = await wholesOf(t, owner, mine);
-        await write(
-          t,
-          inOrder([...mine.values()].map((n) => ({ ...n, was: n.left, left: n.was }))),
-        );
-        for (const rows of list) await write(t, rows);
+        await takeBack(mine);
+        for (const rows of list) await write(rows);
         const rows = inOrder(await new Merge(t, owner, mine, list, whole).run());
-        await write(t, rows);
+        await write(rows);
+        if (only) throw new Tried();
+        await putAside(t, owner, device, off);
         await t.delete(changes).where(own);
-        await addChange(t, owner, rows, { device });
-      } else for (const rows of list) await write(t, rows);
+        // apart, never one change: refused later, one of them goes aside without the others
+        for (const part of apart(rows)) await addChange(t, owner, part, { device });
+      } else {
+        for (const rows of list) await write(rows);
+        if (only) throw new Tried();
+        await putAside(t, owner, device, off);
+      }
       await also(t);
+      return off.size;
     });
-  } catch (e) {
-    const broke = pending.length ? brokenRule(e) : null;
-    if (!broke) throw e;
-    throw new Clash(
-      broke,
-      pending.find((p) => p.rows.some((c) => c.table === at))?.changeId,
-    );
   }
 }
