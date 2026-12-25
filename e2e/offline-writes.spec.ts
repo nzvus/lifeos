@@ -31,11 +31,15 @@ const [RICE, , , OIL] = [0, 1, 2, 3].map((n) => idOf(LUNCH + n));
 
 type Row = Record<string, unknown>;
 /** His rows as the server holds them, asked as a device's first load asks. */
-async function onServer(): Promise<Record<string, Row[]>> {
+async function loaded(): Promise<{
+  owner: { id: string };
+  tables: Record<string, Row[]>;
+}> {
   const r = await context.request.get(URL0 + "/api/sync/load");
   expect(r.status()).toBe(200);
-  return (JSON.parse(gunzipSync(await r.body()).toString()) as { tables: never }).tables;
+  return JSON.parse(gunzipSync(await r.body()).toString()) as never;
 }
+const onServer = async () => (await loaded()).tables;
 const ids = (rows: Row[]) => rows.map((r) => String(r["id"])).sort();
 
 const rowOf = (page: Page, id: string) => page.locator(`.k-swipe[data-part="${id}"]`);
@@ -243,5 +247,62 @@ test("a sync refused: with the network the server draws the day, by itself and o
   await page.goto(URL0 + "/oggi");
   await expect(page.locator("h1")).toBeVisible({ timeout: 20_000 });
   expect(await kept(page)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test("a drink undone on another device and its ml changed here: said once, kept here, the next glass stored (Q-683 (a))", async () => {
+  const drink = idOf("water" + TODAY + "09:30");
+  const drinks = async () =>
+    ids((await onServer())["entries"]!.filter((e) => e["kind"] === "water"));
+  // nothing of this device goes nor comes while its ml are changed
+  await context.route("**/api/sync", (r) => r.abort());
+  await page.goto(URL0 + "/oggi");
+  await expect(page.locator("h1")).toBeVisible({ timeout: 20_000 });
+  expect(await kept(page)).toBe(true);
+  const head = page.getByRole("button", { name: /^Acqua .*Tocca per/ });
+  if (!(await head.count())) await openAfternoon(page);
+  await head.click();
+  await page.getByRole("button", { name: "Acqua delle 09:30 500 ml" }).tap();
+  await page.getByRole("button", { name: "Più acqua delle 09:30", exact: true }).tap();
+  await head.click();
+
+  // the «Annulla» of its add on another device: its rows gone, in the list of changes
+  const { owner, tables } = await loaded();
+  const rows = (table: string, key: string) => ({
+    table,
+    before: tables[table]!.filter((r) => r[key] === drink).map((r) => ({
+      ...r,
+      userId: owner.id,
+    })),
+    after: [],
+  });
+  const undone = await context.request.post(URL0 + "/api/sync", {
+    data: {
+      device: "another",
+      mark: 0,
+      changes: [
+        {
+          changeId: crypto.randomUUID(),
+          rows: [rows("entry_values", "entryId"), rows("entries", "id")],
+        },
+      ],
+    },
+  });
+  expect(undone.status()).toBe(200);
+  const had = await drinks();
+  expect(had).not.toContain(drink);
+
+  await context.unroute("**/api/sync");
+  await page.getByRole("button", { name: "Aggiungi 250 ml di acqua" }).click();
+  await said(page, "Una modifica fatta qui non è stata accettata: resta da parte.");
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+  await expect.poll(async () => (await drinks()).length).toBe(had.length + 1);
+  expect(await drinks()).not.toContain(drink);
+  expect(await kept(page)).toBe(true);
+  // the page opened again: not said twice, the day the server's
+  await page.goto(URL0 + "/oggi");
+  await expect(page.locator("h1")).toBeVisible({ timeout: 20_000 });
+  await page.waitForTimeout(3000);
+  await expect(page.getByText("resta da parte")).toHaveCount(0);
   expect(errors).toEqual([]);
 });

@@ -97,11 +97,30 @@ wrote is lost, you delete it again if you want. When both devices add an ingredi
   entry, a line, the settings and a ciclo's day, whole for any other row; taken away on one and
   changed on the other: it stays, with the change; a line added on both: both, this device's last; a
   pasto saved in the Elenco under one name on both: the one already there.
-- **Still stopped, the outbox whole (Q-594 (a)):** a cibo of one name made on both, two entries of
-  one blocco.
+- **What no rule joins** (a cibo of one name made on both, two entries of one blocco): set aside
+  alone since 25 Dec (below); until then it stopped the device, its outbox whole (Q-594 (a)).
 - An «Annulla» kept from before a join answers «not undone» when the join changed its rows.
 - No migration. A device from before (no `joins` in its body) is served as it was.
 - Undo: `git revert` of the commit; the device's outbox and mark keep their form.
+
+## Amended 25 Dec: a change refused is set aside alone, the others are sent (Q-683 (a))
+A refusal stopped all the device sends, on the premise that the user can mend the clash (Q-594 (a)).
+A drink undone on one device and changed on the other cannot be mended by anyone (devices-8, the
+audit of 24 Dec). The user's answer: «the phone sets that one change aside, keeps it, and sends the
+rest». It goes over Q-594 (a) on this point.
+- **What goes aside:** a change the server refuses by its id, or that the join finds no rule for; and
+  a change of a drink whose add was undone elsewhere (the drink stays undone: a pasto comes back
+  whole, Q-647 (a), a drink does not). With it go the later unsent changes on the same rows, or on a
+  thing it made: they cannot be sent without it.
+- **Where:** `device.aside`, a table of the device only: the change's rows, its owner, why, when. A
+  `reset`, a first load and another's sign-in leave it. The device's rows go back to the server's in
+  the same transaction, so the device is still the server's rows and its outbox.
+- **The others** are sent in the same sync. The writes a join puts again are as many changes as share
+  nothing (`core/sync/apart.ts`), no longer one: a refusal of one never takes the rest.
+- **Said once**, by the kit's toast; the state holds how many are aside. No screen shows them yet.
+- **Still stopped, the outbox whole:** a refusal that names no change, another person signed in, an
+  answer the device cannot take.
+- No migration. Undo: `git revert` of the commits; what is aside stays in the device's table.
 
 ## What I learned
 <!-- developer: write 1–3 sentences in your own words -->

@@ -298,6 +298,39 @@ describe("the worker begun by the page itself, before its scripts (W-237)", () =
   });
 });
 
+describe("a change set aside is said once (Q-683 (a))", () => {
+  const synced = (aside?: number): FromWorker => ({
+    state: { at: "synced", mark: 1, outbox: 0, ...(aside && { aside }) },
+  });
+  it("when it happens, each one once; not again on another page", async () => {
+    const { asideToSay, startDevice } = await import("./start");
+    startDevice();
+    const w = FakeWorker.made[0]!;
+    expect(asideToSay()).toBe(0);
+    w.say(synced());
+    expect(asideToSay()).toBe(0);
+    w.say(synced(1));
+    expect([asideToSay(), asideToSay()]).toEqual([1, 0]);
+    w.say(synced(3));
+    expect([asideToSay(), asideToSay()]).toEqual([2, 0]);
+    vi.resetModules();
+    const next = await import("./start");
+    next.startDevice();
+    FakeWorker.made[1]!.say(synced(3));
+    expect(next.asideToSay()).toBe(0);
+  });
+  it("with nobody looking, at the next look", async () => {
+    const { asideToSay, startDevice } = await import("./start");
+    startDevice();
+    const page = { addEventListener: () => {}, visibilityState: "hidden" };
+    vi.stubGlobal("document", page);
+    FakeWorker.made[0]!.say(synced(1));
+    expect(asideToSay()).toBe(0);
+    page.visibilityState = "visible";
+    expect([asideToSay(), asideToSay()]).toEqual([1, 0]);
+  });
+});
+
 describe("the device's end on the page (DT-60)", () => {
   for (const word of [{ off: "taken" }, { failed: "store held" }] as FromWorker[]) {
     it(`«${Object.keys(word)[0]}»: the waiting ask answers off, the worker ends, none starts again`, async () => {

@@ -32,3 +32,10 @@ export const byDevice = (key: string): boolean => {
   const t = typeOf(key);
   return !!t && "fields" in t && t.fields.some((f) => f.key === SEAL);
 };
+
+/** Whether a type is a drink: an entry of so many `ml` and no more (a pasto's are its lines'). */
+export const isDrink = (key: string): boolean => {
+  const t = typeOf(key);
+  if (t?.form !== "entry" || !t.head || t.head === "span") return false;
+  return t.head.field === "ml";
+};
