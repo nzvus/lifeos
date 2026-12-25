@@ -34,6 +34,7 @@ import { brandFace } from "@/features/box/brand-choice";
 import { planBox, type At } from "@/features/box/plan";
 import { useCodeBand, type BarcodeAnswer } from "./code-band";
 import { useCodePreview } from "./code-preview";
+import { doseFacts, usualFacts } from "./dose-facts";
 import { useFoodPreps } from "./food-preps";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food as foodWords } from "@/i18n/food";
@@ -184,34 +185,6 @@ const GROUPS = Object.entries(ICONS.foodGroups).map(([value, [label]]) => ({
   value,
   label,
 }));
-
-/**
- * «Di solito» (PAT-107, his §311): his usual quantity first, then each meal's when they differ;
- * any of them typed sets his own, which then wins in every meal (MOD-51).
- */
-function usualFacts(
-  usual: LibraryRow["usual"],
-  unit: string,
-  save: Save | undefined,
-): Fact[] {
-  if (!usual) return [];
-  const edit = (value: number) =>
-    save ? { edit: { value, save: (n: number) => save("dose", n) } } : {};
-  return [
-    {
-      key: "usual",
-      label: usual.set ? W.facts.mine : W.facts.usual,
-      shown: F.num(usual.value, unit),
-      ...edit(usual.value),
-    },
-    ...usual.roles.map((r) => ({
-      key: "usual:" + r.role,
-      label: W.facts.roles[r.role],
-      shown: F.num(r.value, unit),
-      ...edit(r.value),
-    })),
-  ];
-}
 
 /** «Nutrienti» (the measure picked, in depth) | «Usato in» (the meals with it), his §217. */
 /** The focus views' keys → the catalog's fields: «micro:vitD», «kind:fiber:pectin» (his §224). */
@@ -365,6 +338,7 @@ export function FoodPlanBox({
   onBin,
   onGroup,
   onStart,
+  onDoseName,
   onRefused,
   onOpen,
   stamp,
@@ -391,6 +365,8 @@ export function FoodPlanBox({
   ) => Promise<string | null>;
   /** How the food is bought, set on it (W-141 M2). */
   onStart?: (foodId: string, start: string) => Promise<string | null>;
+  /** What an assunzione's dose is called, typed on its tile (W-42): a refusal, or null. */
+  onDoseName?: (foodId: string, name: string) => Promise<string | null>;
   /** Says a refusal no field shows (how it is bought, a prep off). */
   onRefused?: (why: string) => void;
   /** A brand's packs in place (his §221). */
@@ -725,6 +701,21 @@ export function FoodPlanBox({
             : { slot: "nutrients", ...measures(early(r.values)) },
           facts: bySlot([
             ...usualFacts(r.usual, unit, saver("food", r.foodId)),
+            ...(own?.intake && r.usual
+              ? doseFacts(own.intake, r.usual.value, r.values["edible"], {
+                  ...(onDoseName && r.foodId
+                    ? { name: (n: string) => onDoseName(r.foodId!, n) }
+                    : {}),
+                  ...(onEstimate && r.foodId
+                    ? {
+                        carried: (f: string, n: number) =>
+                          isHeld(f)
+                            ? Promise.resolve(foodWords.brands.held)
+                            : onEstimate(r.foodId!, f, n),
+                      }
+                    : {}),
+                })
+              : []),
             ...marked(
               facts(
                 r.values,

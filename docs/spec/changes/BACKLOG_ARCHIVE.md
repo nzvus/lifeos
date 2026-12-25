@@ -368,6 +368,8 @@ Closed entries of `BACKLOG.md` older than 7 days, word for word, newest on top (
   **Answered 13 Dec:** Q-524 (a) — his «sì … mi va bene, ok» (W-194). Undo: write another letter here before phase 3's build of the Piano.
 
 ## History of open items
+- From Ready, W-42 (his inbox, 1 Dec; verbatim, whole in …, moved 2026-12-24:
+  **Sweep 13 Dec — stays:** step 9 (`/voce/<id>`); its 8 doors leave with Andamento's old page in step 8.
 - From Ready, W-159 (his inbox, 7 Dec, from archlinux, dictated; …, moved 2026-12-23:
   **22 Dec:** «Genitori» and «Figli» with their keys are gone; a pasto inside another is a line of «Ingredienti», put in from the one search. **Lost with it:** one food of a held pasto changed for one holder only (W-28, Q-117 (a)).
 - From Ready, W-159 (his inbox, 7 Dec, from archlinux, dictated; …, moved 2026-12-22:

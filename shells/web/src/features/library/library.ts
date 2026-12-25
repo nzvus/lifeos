@@ -6,6 +6,7 @@
  */
 import type { PrepsOf } from "@/features/box/preps-row";
 import { disusedChips } from "@lifeos/core/catalog/disused";
+import type { Compound } from "@lifeos/core/food/compounds";
 import type { Doubt } from "@lifeos/core/food/plausible";
 import { F, type BoxDetails, type BoxEntry, type NutrientsData } from "@lifeos/kit";
 import {
@@ -83,6 +84,8 @@ export type FoodView = {
     stati?: PrepsOf;
     /** The fields its brands hold: read from them, not edited on the food (ADR-0068, W-188). */
     held?: string[];
+    /** An assunzione's own (FD-64): what a dose is called, its compounds per 100 (FD-65). */
+    intake?: { doseName: string | null; per100: Partial<Record<Compound, number>> };
   };
   /** Each brand's own box, by its key (§130). */
   products: Record<

@@ -40,3 +40,28 @@ export function intakeOf(f: {
     chosen: set === true,
   };
 }
+
+const TYPED = /^(.*\S)\s+(\d{1,4}(?:[.,]\d{1,2})?)\s?(g|ml)$/i;
+
+/**
+ * An assunzione as typed to make one (W-42): its name, then what one dose weighs («Magnesio 3 g»).
+ * Null with no weight: a dose is never guessed. Pure.
+ */
+export function typedIntake(
+  raw: string,
+): { name: string; dose: string; unit: "g" | "ml" } | null {
+  const m = TYPED.exec(raw.trim());
+  const dose = Number(m?.[2]?.replace(",", "."));
+  if (!m || !(dose > 0)) return null;
+  return {
+    name: m[1]!,
+    dose: String(dose),
+    unit: m[3]!.toLowerCase() === "ml" ? "ml" : "g",
+  };
+}
+
+/** What a dose carries (caffeine mg, creatine g) as the food keeps it, per 100 eaten (FD-09), and back. */
+export const perDose = (per100: number, dose: number, edible = 100): number =>
+  +((per100 * dose * edible) / 10_000).toFixed(3);
+export const per100Of = (inDose: number, dose: number, edible = 100): number =>
+  +((inDose * 10_000) / (dose * edible)).toFixed(3);

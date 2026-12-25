@@ -157,3 +157,7 @@
 | ATT-161 | OBJ-22 | parte edibile (%) | food.edible | amount | name | word | 1 | — | ○ | FD-09; his W-49 (2 Dec), Q-232 (a): weighed with what is not eaten; source USDA SR «refuse»; a number on its tile, changed where it is (as ATT-118, R8) |
 | ATT-162 | OBJ-23 | parte edibile (%) | product.edible | amount | name | word | 1 | — | ○ | FD-09; as ATT-161, a brand's own over its food's (FD-01) |
 | ATT-169 | OBJ-25 | ricette | — | composition | composition | parts | 1 | — | ○ | MOD-21, PAT-103; Q-565 (b), Q-646 (a): its ways as one row of chips, the first one included, each its name, kcal, voto and macro strip, open its price too; drawn once there is a second, none in the export of 22 Dec; replaces ATT-147 |
+| ATT-171 | OBJ-22 | nome della dose | food.doseName | category | name | word | 1 | — | ○ | FD-64, as ATT-63; only an assunzione's; the old form's field, now a tile typed where it is (W-42, PAT-13) |
+| ATT-172 | OBJ-22 | caffeina in una dose (mg) | — | amount | name | word | 1 | — | ○ | FD-65; only an assunzione's; kept per 100; its limit is read on the entry (ATT-64), here a number on its tile (as ATT-118, R8; W-42) |
+| ATT-173 | OBJ-22 | creatina in una dose (g) | — | amount | name | word | 1 | — | ○ | as ATT-172 |
+| ATT-174 | OBJ-29 | link alla mappa | route.mapsUrl | category | name | word | 1 | — | ○ | the old form's field, now a tile typed where it is; only a Google Maps link (W-42, PAT-13) |
