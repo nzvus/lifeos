@@ -28,29 +28,36 @@ export function shelvedWords(done: Shelved): string | null {
   return done.refused === "empty" ? w.empty : w.taken(done.name ?? "");
 }
 
-/** What an entry's row takes, by its id; `say` null: not done, nobody knows why. */
+/**
+ * What an entry's row takes, by its id and what it holds now (`stamp`): an offer made before it
+ * changed is of another food, and goes. `say` null: not done, nobody knows why.
+ */
 export function useShelf(
   toLibrary: ToLibrary | undefined,
   say: (done: { text: string; undo: string | null } | null) => void,
 ) {
-  const [offer, setOffer] = useState<(Offered & { of: string }) | null>(null);
-  const shelve = useOneTap(async ({ id, way }: { id: string; way?: true }) => {
-    const done = await toLibrary!(id, way).catch(() => null);
-    if (done && !done.ok && done.offer)
-      return setOffer({ ...done.offer, kcal: done.kcal ?? {}, of: id });
-    if (done) setOffer(null);
-    const text = done && shelvedWords(done);
-    say(text ? { text, undo: done.undo } : null);
-  });
-  return (id: string) =>
+  const [offer, setOffer] = useState<(Offered & { of: string; stamp: string }) | null>(
+    null,
+  );
+  const shelve = useOneTap(
+    async ({ id, stamp, way }: { id: string; stamp: string; way?: true }) => {
+      const done = await toLibrary!(id, way).catch(() => null);
+      if (done && !done.ok && done.offer)
+        return setOffer({ ...done.offer, kcal: done.kcal ?? {}, of: id, stamp });
+      if (done) setOffer(null);
+      const text = done && shelvedWords(done);
+      say(text ? { text, undo: done.undo } : null);
+    },
+  );
+  return (id: string, stamp: string) =>
     toLibrary
       ? {
-          onToLibrary: () => void shelve({ id }),
-          ...(offer?.of === id
+          onToLibrary: () => void shelve({ id, stamp }),
+          ...(offer?.of === id && offer.stamp === stamp
             ? {
                 offer: {
                   ...offer,
-                  yes: () => void shelve({ id, way: true }),
+                  yes: () => void shelve({ id, stamp, way: true }),
                   no: () => setOffer(null),
                 },
               }

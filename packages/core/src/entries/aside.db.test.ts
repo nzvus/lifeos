@@ -136,6 +136,53 @@ describe("a rough food's numbers set aside (W-56, FD-92)", () => {
     expect(await putBackAside(db, a, id)).toBeUndefined();
   });
 
+  it("kept, its numbers put back, kept again: a part of one more ricetta, never «the same» without them", async () => {
+    const id = await rough({ kcal: "900" });
+    await addEntryLine(db, a, id, food());
+    expect(await toLibrary(db, a, id, undefined, "auto")).toMatchObject({ did: "made" });
+    await putBackAside(db, a, id);
+    // «Panino» is the dish's own name: the typed part takes the day too
+    const more = await toLibrary(db, a, id, undefined, "auto");
+    expect(more).toMatchObject({ did: "made", dish: "Panino" });
+    const parts = await db
+      .select({ name: s.catalogItems.name })
+      .from(s.catalogParts)
+      .innerJoin(s.catalogItems, eq(s.catalogItems.id, s.catalogParts.partItemId))
+      .where(eq(s.catalogParts.itemId, (await read(id)).e.itemId!));
+    expect(parts.map((p) => p.name).sort()).toEqual(["Panino, 25 dic", "Riso"]);
+    expect((await read(id)).kcal).toBe(1050);
+    expect(await toLibrary(db, a, id, undefined, "auto")).toMatchObject({ did: "same" });
+  });
+
+  it("a kept meal's name, numbers beside a food: offered with nothing written, the tick holds both", async () => {
+    await createEstimateRecipe(db, a, "Panino", { kcal: "300" } as never);
+    // the typed part alone has that name: the whole is named by its parts, that part by its day
+    const same = await rough({ kcal: "900" });
+    await addEntryLine(db, a, same, food());
+    await putBackAside(db, a, same);
+    expect(await toLibrary(db, a, same, undefined, "auto")).toMatchObject({
+      did: "made",
+      name: "Riso, Panino",
+    });
+    const id = await rough({ kcal: "900" }, undefined, "Salsa");
+    await addEntryLine(db, a, id, food());
+    await setEstimateName(db, a, id, "Panino");
+    await putBackAside(db, a, id);
+    const before = await ownerTables(db, a);
+    expect(await toLibrary(db, a, id, undefined, "auto")).toMatchObject({
+      refused: "taken",
+      offer: { name: "Panino" },
+    });
+    expect(await ownerTables(db, a)).toEqual(before);
+    const { value, changes } = await recorded(() =>
+      toLibrary(db, a, id, undefined, "way"),
+    );
+    expect(value).toMatchObject({ did: "made", dish: "Panino" });
+    expect(await toLibrary(db, a, id, undefined, "auto")).toMatchObject({ did: "same" });
+    await undo(db, a, changes);
+    expect((await read(id)).e.itemId).toBeNull();
+  });
+
   it("the last food taken out: the rough food as it was, its saved meal too", async () => {
     const kept = await createEstimateRecipe(db, a, "Panino", { kcal: "900" } as never);
     const id = await rough(TYPED, kept);

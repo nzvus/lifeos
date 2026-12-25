@@ -60,7 +60,7 @@ import { useRepeat, type Repeating } from "./repeat";
 import type { RepeatRow } from "./repeat-row";
 import type { EntryAdvised } from "./advised";
 import type { Details } from "./details";
-import { asideTile, offerActs, offerWays, type Offered } from "./offer";
+import { useAsideTile, offerActs, offerWays, type Offered } from "./offer";
 import { STATUS_LABEL, type Status } from "./filter";
 import { mealEstimateBox } from "./meal-estimate-box";
 import { asMeal, called } from "./called";
@@ -457,6 +457,7 @@ export function EntryRow({
   const actions = offer ? offerActs(offer) : own;
   const told = (saved: Promise<string | null>) =>
     void saved.then((why) => why && onRefused?.(why));
+  const aside = useAsideTile(entry.id ?? "", entry.details?.aside, onChoice, told);
   const [open, setOpen] = useState(false);
   // an entry just added starts open: the page scrolls until its last row, the amount, is 8 px
   // above the dock (his W-119, Q-382 (a)); already in sight, nothing moves. Drawn first as the
@@ -542,7 +543,8 @@ export function EntryRow({
             {...(offer
               ? offerWays(
                   offer,
-                  entry.l0.kcal?.v,
+                  // one porzione's, as the ricette beside it
+                  entry.l0.kcal && entry.l0.kcal.v / (Number(entry.servings) || 1),
                   mealPlan("meal", { details: entry.details ?? null }).slots,
                 )
               : {})}
@@ -616,9 +618,7 @@ export function EntryRow({
                       {...(onAddLine && foods.length > 0
                         ? { onAdd: () => setAdding((a) => !a) }
                         : {})}
-                      {...(entry.details.aside && onChoice
-                        ? { aside: asideTile(entry.details.aside, onChoice, told) }
-                        : {})}
+                      {...aside}
                       finding={
                         adding &&
                         onAddLine && (

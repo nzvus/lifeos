@@ -1,12 +1,13 @@
 /**
  * features/day/offer.ts — a day's food whose name is a kept meal's (W-56, the user's «yc» of 25 Dec:
  * a name does not bind): its box drawn as that dish with this as one more ricetta, «previsto», till
- * the tick makes it or the cross leaves it on its day. The look of two meals joined (R1). Pure.
+ * the tick makes it or the cross leaves it on its day. The look of two meals joined (R1).
  */
 import { brandTint, F, type PlanAction, type PlanSlot } from "@lifeos/kit";
 import type { WayOffer } from "@lifeos/core/food/to-library";
 import { food } from "@/i18n/food";
 import type { Details } from "./details";
+import { useOneTap } from "./one-tap";
 
 /** The dish, its ricette's chips and their kcal by id. */
 export type Offered = WayOffer & { kcal: Record<string, string> };
@@ -53,12 +54,26 @@ export function offerWays(o: Offered, kcal: number | undefined, slots: PlanSlot[
 }
 
 /** The typed numbers a food took the place of: a tap puts them back beside the foods (W-56). */
-export const asideTile = (
-  aside: NonNullable<Details["aside"]>,
-  save: (field: string, label: string, value: boolean) => Promise<string | null>,
+export function useAsideTile(
+  id: string,
+  aside: Details["aside"],
+  save:
+    | ((field: string, label: string, value: boolean) => Promise<string | null>)
+    | undefined,
   told: (saved: Promise<string | null>) => void,
-) => ({
-  ...aside,
-  label: food.meal.ingredients.aside(aside.name),
-  onBack: () => told(save("stima:back", food.meal.ingredients.back, true)),
-});
+) {
+  const back = useOneTap(async (_: { id: string }) => {
+    const saved = save!("stima:back", food.meal.ingredients.back, true);
+    told(saved);
+    await saved;
+  });
+  return aside && save
+    ? {
+        aside: {
+          ...aside,
+          label: food.meal.ingredients.aside(aside.name),
+          onBack: () => void back({ id }),
+        },
+      }
+    : {};
+}

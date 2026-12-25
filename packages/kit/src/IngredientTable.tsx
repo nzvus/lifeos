@@ -289,11 +289,11 @@ function Row({
           className={"k-irow" + (r.held ? " held" : r.href ? " go" : "")}
           style={style}
           onPointerDown={(e) => {
-            if (r.editable && !editing) {
-              start.current = { x: e.clientX, y: e.clientY, axis: null };
-              // a row's swipe is its own: never the entry's around it (on the day, his §261)
-              e.stopPropagation();
-            }
+            // a row's swipe is its own, one it has none of too: never the entry's around it, which
+            // would take the whole entry off the day (his §261, W-56)
+            if (editing) return;
+            e.stopPropagation();
+            if (r.editable) start.current = { x: e.clientX, y: e.clientY, axis: null };
           }}
           onPointerMove={(e) => {
             if (start.current) e.stopPropagation();

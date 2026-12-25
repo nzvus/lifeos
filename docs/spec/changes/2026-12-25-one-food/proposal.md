@@ -22,3 +22,8 @@
 6. The dish offered shows its ricette with their kcal; a tap on them does nothing until the tick or the cross. The new one is named
    by the food it adds, else by its day («16 dic»), a number only when the day's three forms are taken.
 7. A dish in the archive is not offered: refused, as before.
+8. An offer goes when the entry changes under it: its tick would make another food than the one drawn.
+9. Numbers put back beside a kept meal's foods, then «Nell'Elenco»: a part of the new ricetta (they were left out, and the toast
+   said «è già la ricetta»), or offered as one. Their part takes the day after its name when that name is taken («Panino, 25 dic»).
+10. The dim tile keeps the name the numbers were typed under when the whole is renamed: it says which numbers they are.
+11. A swipe on a line that cannot be taken out does nothing; before, it took the whole entry off the day.

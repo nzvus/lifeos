@@ -34,6 +34,7 @@ import {
 } from "@lifeos/kit";
 import type { PlanRow } from "./block-items";
 import { EntryRow, type Brands, type RowIntent } from "./EntryRow";
+import type { Details } from "./details";
 import type { ClockFor } from "./entry-clock";
 import {
   NONE,
@@ -65,6 +66,7 @@ type Row = BoxEntry &
     id: string;
     status: Status;
     l0?: NutrientsData | null;
+    details?: Details | null;
     /** A session in progress (features/day/present `isRunning`). */
     running?: boolean;
     /** A planned's ritmo or blocco (`fromTag`): the first tile of its action row. */
@@ -375,7 +377,7 @@ export function DayView({
     say({ text, ...back(undo, then) });
   const shelf = useShelf(actions.toLibrary, (d) => (d ? told(d.text, d.undo) : failed()));
   const lineEdits = (r: Row & { minute?: number }) => ({
-    ...shelf(r.id),
+    ...shelf(r.id, JSON.stringify([r.title, r.details, r.servings])),
     ...(actions.repeat
       ? { repeating: { actions: actions.repeat, say: told, kept: kept.repeats } }
       : {}),

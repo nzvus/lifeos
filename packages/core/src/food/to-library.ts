@@ -409,20 +409,31 @@ async function savedTotals(w: Writer, id: string) {
 
 /**
  * The stima among a new meal's foods as a saved one the meal holds, so its typed numbers go with
- * it: the one of its name with its numbers, else made. Null: that name is another meal's.
+ * it: the one of its name with its numbers, else made; a name another meal has takes the day too
+ * («Panino, 25 dic»). Null: every such name is another meal's.
  */
 async function heldEstimate(
   w: Writer,
   { line, totals }: { line: Line; totals: Record<string, string> },
+  day: string,
 ): Promise<Part | null> {
-  const name = nameOf(line.name, [line]);
-  const twin = await liveTwin(w.db, w.owner, "recipe", name);
-  const its = twin && (await savedTotals(w, twin));
-  if (twin && !(its && sameTotals(totals, its))) return null;
-  const partItemId =
-    twin ?? (await within(w, createEstimateRecipeVerb, { name, totals }));
-  return { partItemId, quantity: "1", unit: null, defaults: {} };
+  const own = nameOf(line.name, [line]);
+  for (const name of [own, ...[...dayNames(day)].map((d) => `${own}, ${d}`)]) {
+    const twin = await liveTwin(w.db, w.owner, "recipe", name);
+    const its = twin && (await savedTotals(w, twin));
+    if (twin && !(its && sameTotals(totals, its))) continue;
+    const partItemId =
+      twin ?? (await within(w, createEstimateRecipeVerb, { name, totals }));
+    return { partItemId, quantity: "1", unit: null, defaults: {} };
+  }
+  return null;
 }
+
+/** The voce's foods with the numbers typed beside them as one more, by the saved stima's id. */
+const withHeld = (foods: readonly Line[], line: Line, itemId: string): Line[] => [
+  ...foods,
+  { ...line, itemId, quantity: "1" },
+];
 
 const sameTotals = (a: Record<string, string>, b: Record<string, string>) =>
   Object.keys(a).length === Object.keys(b).length &&
@@ -564,7 +575,7 @@ async function shelve(
   const saved = linked ?? alike;
   const savedEst = saved ? await savedTotals(w, saved) : null;
   const held = saved && !savedEst ? expandParts(saved, partsOf) : [];
-  const foods = heldLines(
+  let foods = heldLines(
     entry.lines,
     held.flatMap((p) =>
       mealEstimates.has(p.partItemId)
@@ -572,6 +583,13 @@ async function shelve(
         : [],
     ),
   );
+  // numbers typed beside them, held by no part of its meal: a part too, never left out unsaid (W-56)
+  if (saved && entry.beside && foods.length < entry.lines.length) {
+    const part = await heldEstimate(w, entry.beside, entry.day);
+    const { line } = entry.beside;
+    if (!part) return { ok: false, refused: "taken", name: line.name };
+    foods = withHeld(foods, line, part.partItemId);
+  }
   // a pasto of one stima × k is that pasto's voce, not a stima's
   const estimate = foods.length > 0 ? null : entry.estimate;
   if (!estimate && foods.length === 0) return { ok: false, refused: "empty" };
@@ -666,13 +684,19 @@ async function shelve(
   if (!checked.ok) return { ok: false, refused: "empty" };
   const { name } = checked;
   const another = await liveTwin(w.db, w.owner, "recipe", name);
-  if (another)
-    return beside
-      ? { ok: false, refused: "taken", name }
-      : offered(w, entry, foods, another, name, as, given);
-  const besideHeld = beside && (await heldEstimate(w, beside));
+  if (another && !beside) return offered(w, entry, foods, another, name, as, given);
+  // offered, nothing is written before the tick: the typed numbers are a part with no id yet
+  if (another && beside && as !== "way") {
+    const all = withHeld(foods, beside.line, "");
+    return offered(w, entry, all, another, name, as, given);
+  }
+  const besideHeld = beside && (await heldEstimate(w, beside, entry.day));
   if (beside && !besideHeld)
     return { ok: false, refused: "taken", name: beside.line.name };
+  if (another && beside) {
+    const all = withHeld(foods, beside.line, besideHeld!.partItemId);
+    return offered(w, entry, all, another, name, as, given);
+  }
   const made = estimate
     ? await within(w, createEstimateRecipeVerb, { name, totals: estimate }, given)
     : await within(w, createRecipeVerb, { name, lines: [], basedOnId: null }, given);
