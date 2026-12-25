@@ -6,10 +6,12 @@
  * one's feet, the sessions with their sets and their exercises' patterns,
  * and the body in the settings. Everything `ownedBy` the owner.
  */
-import { and, eq, gte, lte } from "drizzle-orm";
+import { and, gte, inArray, lte } from "drizzle-orm";
 import { SEAL } from "../band/said";
 import { sleepRead, stepsRead } from "../band/which";
 import type { Db } from "../db/db";
+import { isPartial } from "../day/closure";
+import { roughIn } from "../day/rough";
 import { decisions, settings } from "../db/schema";
 import { CARDIO_MET } from "../engines/expenditure";
 import { EATEN_KINDS, isEaten } from "../kinds";
@@ -21,6 +23,7 @@ import { daysByWeek } from "../read/weeks";
 import type { Whole } from "../read/whole";
 import { placed } from "../training/history";
 import type { Body } from "../day/read";
+import type { RoughDay } from "../engines/body";
 
 export type EnergyRows = {
   /** `at`: its hour, when it has one — a part of «kcal mangiate» by the hour (OBJ-80). */
@@ -37,6 +40,8 @@ export type EnergyRows = {
   /** Days closed as «ho segnato tutto»; `partial`: closed as «manca qualcosa» (E4 filter.ts). */
   closed: IsoDate[];
   partial: IsoDate[];
+  /** Days not closed whole whose food was said roughly (BD-46); absent with none. */
+  rough?: ReadonlyMap<IsoDate, RoughDay>;
   weighIns: {
     day: IsoDate;
     at: Date | null;
@@ -433,12 +438,12 @@ export async function readEnergyRows(
   const end = addDays(to, 1);
   const closures = (days: { from: IsoDate; to: IsoDate }) =>
     db
-      .select({ day: decisions.day, payload: decisions.payload })
+      .select({ kind: decisions.kind, day: decisions.day, payload: decisions.payload })
       .from(decisions)
       .where(
         and(
           ownedBy(decisions, owner),
-          eq(decisions.kind, "day_closed"),
+          inArray(decisions.kind, ["day_closed", "day_rough"]),
           gte(decisions.day, days.from),
           lte(decisions.day, days.to),
         ),
@@ -447,7 +452,7 @@ export async function readEnergyRows(
     remembers(db) && daysBetween(from, to) < SHORT
       ? partsOfWeeks(db, owner, { from, to, end })
       : partsAsked(db, owner, { from, to, end });
-  const [{ eaten, others, sessions }, closed, profile] = await Promise.all([
+  const [{ eaten, others, sessions }, said, profile] = await Promise.all([
     parts(),
     daysByWeek(db, owner, "closures", { from, to }, closures, "blocks"),
     body
@@ -469,6 +474,8 @@ export async function readEnergyRows(
   // steps, tragitti and sleep (PRD-31: the page's reads have a ceiling)
   const moved = withValues(of(MOVED, end));
   const p = profile[0];
+  const closed = said.filter((c) => c.kind === "day_closed");
+  const rough = roughIn(said);
   const steps = moved.filter((m) => m.kind === STEPS && m.day <= to);
   const trips = moved.filter((m) => m.kind === TRIP && m.day <= to);
   const sleeps = moved.filter((m) => (SLEEPS as readonly string[]).includes(m.kind));
@@ -476,6 +483,7 @@ export async function readEnergyRows(
     meals,
     closed: closed.filter((c) => !isPartial(c.payload)).map((c) => c.day),
     partial: closed.filter((c) => isPartial(c.payload)).map((c) => c.day),
+    ...(rough.size ? { rough } : {}),
     weighIns: weighIns.flatMap((w) => {
       const kg = n(w.values.get("weightKg")?.num);
       return kg === null
@@ -546,7 +554,3 @@ function sleepPieces(
     s.start && s.end && !read.has(s) ? [] : [{ day: s.day, start: s.start, end: s.end }],
   );
 }
-
-/** A closure's state (v1's «complete»/«partial»; none means complete). */
-const isPartial = (p: unknown) =>
-  typeof p === "object" && p !== null && (p as { state?: unknown }).state === "partial";

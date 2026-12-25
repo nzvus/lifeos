@@ -120,7 +120,7 @@
   in `Trend` (exercise, session, entry, the day card's grown facts), `Andamento` and `DayHours`
   (its reading a tile, «stima» a tile); `Chart` when the tracker page is redone (rule 12).
 
-- **VIS-90, a named exception (W-152, Q-488 (f), his 12 Dec):** a day closed whole («Ho segnato tutto») is celebrated once on its tap, on its own clock of 1,5 s — its tile fills herb with a tick, the sun sets and the moon rises in it, coriandoli in the day's colours fly over the page and the band's score swells; the tile stays lit after. Nothing under `prefers-reduced-motion` but the lit tile. Kit `FestaTile`. Today: built.
+- **VIS-90, a named exception (W-152, Q-488 (f), his 12 Dec):** a day closed whole («Ho segnato tutto») is celebrated once on its tap, on its own clock of 1,5 s — its tile fills herb and empties, coriandoli in the day's colours fly over the page and the band's score swells; the tile stays lit after. Nothing under `prefers-reduced-motion` but the lit tile. *24 Dec (BD-46):* worn by the day's bar; the tick, the sun and the moon drawn in the old words tile went with it. Kit `useHoliday`. Today: built.
 
 - **Units (VIS-11), his 2 Dec:** litres are written «L» everywhere `F` writes a unit (a lone «l» reads
   as a bar in Barlow); a unit shown alone goes through `F.unit`.

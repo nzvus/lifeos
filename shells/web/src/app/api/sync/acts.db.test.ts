@@ -152,7 +152,6 @@ async function lastRows(): Promise<Change[]> {
 /** The acts that answer no token: the screen has no «Annulla» for them. */
 const NO_UNDO: ActName[] = [
   "setDrinkMl",
-  "closeDay",
   "saveDockPins",
   "skipStep",
   "entryBand",

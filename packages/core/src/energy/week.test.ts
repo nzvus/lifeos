@@ -41,6 +41,28 @@ describe("the week's energy (E4 once a week)", () => {
     expect(w.priors.bmr).toBeGreaterThan(1700);
   });
 
+  it("one day said roughly in the window: the use follows its range, not the little logged (BD-46)", () => {
+    const at = days[52]!;
+    // a feast of 6.000, 0,45 kg on the scale from the day after, 500 of it logged
+    const feast = person(2500, (i) => (i > 52 ? 76.45 : 76));
+    const learnt = (rough?: { low: number | null; high: number }, closed = false) =>
+      weekEnergy(
+        {
+          ...feast,
+          meals: feast.meals.map((m) => (m.day === at ? { ...m, kcal: 500 } : m)),
+          closed: closed ? days : days.filter((d) => d !== at),
+          ...(rough ? { rough: new Map([[at, rough]]) } : {}),
+        },
+        { from, to, today: "2026-10-19", clock, goal: null },
+      )!.expenditureKcal;
+    const said = learnt({ low: 5000, high: 7000 });
+    const [none, whole] = [learnt(), learnt(undefined, true)];
+    // «all logged» would be a day of 500: the use read lowest; not said, a usual day
+    expect(said).toBeGreaterThan(none);
+    expect(none).toBeGreaterThan(whole);
+    expect(Math.abs(said - 2500)).toBeLessThan(Math.abs(none - 2500));
+  });
+
   it("losing 0.25 kg a week on 2 300 kcal: the expenditure is above what is eaten", () => {
     const w = weekEnergy(
       person(2300, (i) => 78 - (0.25 / 7) * i),

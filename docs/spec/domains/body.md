@@ -26,7 +26,8 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
 - **BD-04** Intake certainty per day, for the filter: closed complete ±10 % weighed, ±30 %
   estimates · closed partial: at least what was logged, else the neighbours, ±30 % · not closed:
   logged ≥ 60 % of the day's prior → as complete + 10 %, else as partial · unlogged: mean of the
-  trusted days within ±7, ±35 %. [ADR-0041, ADR-0042, E4] — Today: built (`filter.ts`).
+  trusted days within ±7, ±35 % · not closed whole but **said roughly**: BD-46. [ADR-0041, ADR-0042, E4]
+  — Today: built (`filter.ts`).
 - **BD-05** k (estimated food): prior 1.15 ± 0.15; learnt only while estimates ≤ 50 % of logged
   kcal, else k = 1 and estimates only widen σ. If k settles outside 0.9–1.4: one advice (MOD-52)
   «le tue stime sono corte: aggiungi ~X %». [ADR-0042, BODY-18 F] — Today: partial: k learnt;
@@ -189,6 +190,34 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   was read, **non so** — never a guess (PRD-22). WHEN the day has under three placed readings
   or spans THEN nothing is read from their distribution (MOD-65). — Today: built
   (`core/engines/signals` `motionSpans`, `core/energy/hours.ts`); drawn nowhere yet (step 7).
+
+- **BD-46** **A day's food said whole or roughly** (W-266; the user, 24 Dec: «due range configurabili
+  su un'unica tile, di quelle con le barre», «i testi non mi piacciono», of three drawings this one):
+  at the foot of Oggi's timeline, today or a day gone, the day's own bar goes on where the log stops,
+  between two handles, its number over it, a tick beside it; no word. Untouched, the tick says all is
+  logged (the day closed whole, MOD-44). Pulled, it says what was eaten in the WHOLE day as a range,
+  what is logged included. Lit on a range, a tap opens the bar to be changed and writes nothing: that
+  range holds till another, or «all logged», is said; lit on «all logged», it opens the day. The toast
+  has «Annulla», after a lost answer too (ADR-0070); while it saves the tick waits; what was pulled
+  and not said is kept for its day till the app is shut. WHEN a finger goes sideways THEN the
+  nearest end follows it, by 100; at one place the way it goes picks the end; a tap brings the
+  nearest end there, a press on an end holds it where it is; up and down is the page's; it never
+  slides a row nor turns the day. The bar ends at 8 000 kcal, further for a day near it, 20 000 at
+  most. The range is stored as pulled, a decision (MOD-44), never an entry, never macros; a low end
+  never pulled is not stored: it is what is logged, read each time. WHEN food is logged after it
+  THEN its low end moves up to the log and its high end stays, unless the log passes that too. The
+  filter takes its middle, ± half its width, 30 % at least, so two ends close together are never
+  surer than a logged day; it is not among the trusted days, its food is not judged («obiettivi»,
+  «proteine»: MOD-43) unless that would score the day better than closed whole on its log: the lower
+  of the two; it is in no other day's 7-day mean of the limits, and nothing is taken off the day
+  after (study R-35). It is learnt as any day, on the Monday after. The day's card, the band and
+  Andamento read it too, with nothing logged as well: the range with «≈», the balance (to the
+  hundred) and the period's mean from its middle; macros and micros stay the log's. The week's
+  targets read no day's food (BD-30, BD-31): no day pays for a feast. WHEN a day is closed
+  whole THEN that alone is read. A day an older version closed «in part» keeps its meaning (BD-04)
+  and is drawn open; a range said on it is read instead. — Today: built (`core/engines/body/rough.ts`,
+  `core/day/rough.ts`, kit `DayTotal`, `features/day/SayDay.tsx`); how the calendar draws such a day:
+  not built.
 
 ## 6. Sleep
 - **BD-50** A night from pieces: pieces with 0 < length ≤ 14 h; overlaps merge (union); pieces

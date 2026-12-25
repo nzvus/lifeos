@@ -7,7 +7,7 @@ import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import {
   readDayTargets,
-  readRangeTargets,
+  readRangeDecisions,
   targetsOn,
   type TargetDecision,
 } from "./targets";
@@ -125,7 +125,12 @@ describe("reading the targets (converted v1 decisions)", () => {
       carbs: 318,
     });
     expect(await readDayTargets(db, a, "2026-10-13")).toBeNull();
-    const range = await readRangeTargets(db, a, "2026-10-05", "2026-10-13");
+    const { targets: range } = await readRangeDecisions(
+      db,
+      a,
+      "2026-10-05",
+      "2026-10-13",
+    );
     for (const [d, t] of range) expect(t).toEqual(await readDayTargets(db, a, d));
   });
 

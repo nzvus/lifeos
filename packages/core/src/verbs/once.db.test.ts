@@ -10,6 +10,7 @@ import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { setClosureVerb } from "../day/closure";
+import { sayDayVerb, setRoughVerb } from "../day/rough";
 import { ensureWeekTargetsVerb } from "../energy/ensure";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { addChange, recordAs, sideOf } from "../sync/list";
@@ -57,6 +58,25 @@ beforeAll(async () => {
     const f = c[m]!.bind(c);
     c[m] = (...x: unknown[]) => (statements++, f(...x));
   }
+  // a transaction's too, its BEGIN and COMMIT with them
+  const open = t1.client.transaction.bind(t1.client);
+  t1.client.transaction = ((write: (tx: object) => Promise<unknown>) => {
+    statements += 2;
+    return open((tx) =>
+      write(
+        new Proxy(tx, {
+          get: (of, k) => {
+            const f = Reflect.get(of, k) as unknown;
+            if (typeof f !== "function") return f;
+            return (...x: unknown[]) => {
+              if (k === "query" || k === "exec") statements++;
+              return (f as (...x: unknown[]) => unknown).apply(of, x);
+            };
+          },
+        }),
+      ),
+    );
+  }) as typeof t1.client.transaction;
 });
 afterAll(async () => {
   for (const c of closes) await c();
@@ -203,6 +223,37 @@ describe("a verb that writes once: its row and its line in one statement (DT-66,
     expect(await list(one)).toEqual(lines);
   });
 
+  it("a day said by the screen's command: its statements, none written the second time", async () => {
+    const say = async (said: unknown, n: number) => {
+      statements = 0;
+      const id = "00000000-0000-4000-8000-00000000010" + n;
+      const ran = await run(
+        one,
+        b,
+        sayDayVerb,
+        { day: "2026-12-26", said, asked: { id, lost: [] } },
+        { changeId: id },
+      );
+      return [statements, ran.ok ? ran.changes.length : ran.refused];
+    };
+    const range = { low: null, high: 5000 };
+    const seen = [
+      await say(range, 1),
+      await say(range, 1),
+      await say("whole", 2),
+      await say(range, 3),
+      await say(null, 4),
+    ];
+    // BEGIN, the lock, the ids asked for, the write, the closure read, the list's line, COMMIT
+    expect(seen).toEqual([
+      [7, 1],
+      [4, 0],
+      [6, 1],
+      [8, 2],
+      [7, 1],
+    ]);
+  });
+
   it("one statement a write: a closing, a reopening, a new week (floors.json beacon-write P2)", async () => {
     const count = async <I, R>(verb: Verb<I, R>, input: unknown) => {
       statements = 0;
@@ -213,6 +264,9 @@ describe("a verb that writes once: its row and its line in one statement (DT-66,
     expect(await count(setClosureVerb, { day: "2026-12-25", state: "complete" })).toBe(1);
     expect(await count(setClosureVerb, { day: "2026-12-25", state: "partial" })).toBe(1);
     expect(await count(setClosureVerb, { day: "2026-12-25", state: null })).toBe(1);
+    const rough = { low: 4300, high: 6200 };
+    expect(await count(setRoughVerb, { day: "2026-12-25", rough })).toBe(1);
+    expect(await count(setRoughVerb, { day: "2026-12-25", rough: null })).toBe(1);
     expect(
       await count(ensureWeekTargetsVerb, { monday: "2026-12-28", week: { kcal: 2400 } }),
     ).toBe(1);

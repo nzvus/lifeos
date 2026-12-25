@@ -1,5 +1,5 @@
-// The clock under a finger (VIS-86; the user, 24 Dec) and «Ripeti»'s block (PL-44): the real
-// pieces drawn by a small React — state by its place, no effects — and their own handlers called.
+// The clock under a finger (VIS-86; the user, 24 Dec), «Ripeti»'s block (PL-44) and the day's whole
+// food (BD-46): the real pieces drawn by a small React — state by its place, no effects — and their own handlers called.
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const fake = vi.hoisted(() => {
@@ -29,6 +29,7 @@ vi.mock("./Toast", () => ({
 }));
 
 import { ClockPicker } from "./ClockPicker";
+import { DayTotal, dayTotalTop, type DayPulled, type DaySaid } from "./DayTotal";
 import { SwipeRow } from "./SwipeRow";
 import { Repeat, type RepeatAt, type RepeatDraft } from "./Repeat";
 
@@ -381,5 +382,273 @@ describe("PL-44: «Ripeti»'s block", () => {
 
   it("while a save is on its way its tick waits", () => {
     expect(block({ saving: true }).tick()["disabled"]).toBe(true);
+  });
+});
+
+describe("BD-46: the day's whole food on its bar", () => {
+  /** A bar 800 px wide from x 0 (10 kcal a px), 1.640 logged. */
+  function bar(from: DaySaid = null, kcal = 1640, draft?: DayPulled) {
+    const day = { said: from, kcal, saving: false, fails: false };
+    const told: DaySaid[] = [];
+    const kept = { draft };
+    const see = () =>
+      all(
+        fake.draw(() =>
+          DayTotal({
+            meals: [{ key: "a", kcal: day.kcal, moment: "lunch" }],
+            said: day.said,
+            saving: day.saving,
+            draft: () => kept.draft,
+            onDraft: (x) => void (kept.draft = x ?? undefined),
+            onSay: (x) => {
+              told.push(x);
+              if (!day.fails) day.said = x;
+            },
+          }),
+        ),
+      );
+    const of = (cls: string) =>
+      see().find((p) => String(p["className"]).startsWith(cls))!;
+    (of("k-daytotal-bar")["ref"] as { current: unknown }).current = {
+      getBoundingClientRect: () => ({ left: 0, width: 800 }),
+    };
+    const send = (on: string, x: number, y = 50, isPrimary = true) =>
+      call(of("k-daytotal-bar"), on, {
+        ...{ clientX: x, clientY: y, isPrimary, pointerId: 1, currentTarget: {} },
+      });
+    const drag = (from: number, to: number) => {
+      send("onPointerDown", from);
+      send("onPointerMove", (from + to) / 2);
+      send("onPointerMove", to);
+      send("onPointerUp", to);
+    };
+    const ends = () =>
+      see()
+        .filter((p) => p["role"] === "slider")
+        .map((p) => p["aria-valuenow"]);
+    let now = 0;
+    /** Its key tapped, `after` ms from the tap before. */
+    const tick = (after = 1000, pointerId = 2) =>
+      call(of("k-repeat-key"), "onClick", {
+        timeStamp: (now += after),
+        nativeEvent: { pointerId },
+      });
+    const name = () => of("k-repeat-key")["aria-label"];
+    return { day, kept, told, see, of, send, drag, ends, tick, name };
+  }
+
+  it("untouched its tick says all logged; lit, it opens the day again", () => {
+    const b = bar();
+    expect([b.ends(), b.name()]).toEqual([
+      [1640, 1640],
+      "Chiudi la giornata: ho segnato tutto",
+    ]);
+    b.tick();
+    expect(b.name()).toBe("Riapri la giornata");
+    b.tick();
+    expect(b.told).toEqual(["whole", null]);
+  });
+
+  it("pulled, the high end first, it says the range; opened to be changed its ends stay", () => {
+    const b = bar();
+    b.drag(164, 300);
+    expect(b.ends()).toEqual([1640, 3000]);
+    b.drag(170, 250);
+    expect(b.ends()).toEqual([2400, 3000]);
+    expect(b.name()).toBe("Segna circa 2.400–3.000 kcal");
+    b.tick();
+    b.tick();
+    const said = { low: 2400, high: 3000 };
+    expect([b.told, b.day.said, b.ends()]).toEqual([[said], said, [2400, 3000]]);
+    expect(b.name()).toBe("Segna circa 2.400–3.000 kcal");
+    // ticked unchanged it is lit again, nothing said
+    b.tick();
+    expect([b.told.length, b.name()]).toEqual([1, "Riapri la giornata"]);
+    // changed, the new one is said over it; put back by «Annulla», the old one is lit
+    b.tick();
+    b.drag(300, 400);
+    expect(b.day.said).toEqual(said);
+    b.tick();
+    b.see();
+    expect(b.told[1]).toEqual({ low: 2400, high: 4000 });
+    b.day.said = said;
+    expect([b.name(), b.ends()]).toEqual(["Riapri la giornata", [2400, 3000]]);
+  });
+
+  it("opened and pulled back to the log it is «all logged»; one not saved stays open, as pulled", () => {
+    const b = bar({ low: null, high: 3000 });
+    b.tick();
+    b.drag(300, 164);
+    expect(b.name()).toBe("Chiudi la giornata: ho segnato tutto");
+    b.tick();
+    expect(b.told).toEqual(["whole"]);
+    fake.leave();
+    const c = bar({ low: null, high: 3000 });
+    c.tick();
+    c.drag(300, 500);
+    c.day.fails = true;
+    c.tick();
+    expect([c.ends(), c.name()]).toEqual([[1640, 5000], "Segna circa 1.640–5.000 kcal"]);
+  });
+
+  it("a low end never pulled, or put back, is said as the log's, not as a number", () => {
+    const b = bar(null, 9016);
+    b.drag(601, 733);
+    b.tick();
+    expect(b.told).toEqual([{ low: null, high: 11_000 }]);
+    b.day.kcal = 1640;
+    expect(b.ends()[0]).toBe(1640);
+    fake.leave();
+    const c = bar();
+    c.drag(164, 400);
+    c.drag(170, 250);
+    c.drag(250, 100);
+    c.tick();
+    expect(c.told).toEqual([{ low: null, high: 4000 }]);
+  });
+
+  it("what was pulled and not said is there again; on a range said, once it is opened", () => {
+    const b = bar();
+    b.drag(164, 400);
+    fake.leave();
+    const c = bar(null, 1640, b.kept.draft);
+    expect([c.ends(), c.name()]).toEqual([[1640, 4000], "Segna circa 1.640–4.000 kcal"]);
+    c.drag(400, 164);
+    expect([c.kept.draft, c.ends()]).toEqual([undefined, [1640, 1640]]);
+    fake.leave();
+    const d = bar({ low: 2000, high: 3000 }, 1640, { low: null, high: 5000 });
+    expect(d.ends()).toEqual([2000, 3000]);
+    d.tick();
+    expect(d.ends()).toEqual([1640, 5000]);
+  });
+
+  it("a press on an end holds it where it is; the number moves with the finger, never by the tap", () => {
+    const b = bar({ low: 3000, high: 5000 });
+    b.tick();
+    for (const x of [289, 300, 311, 489, 500, 511]) {
+      b.send("onPointerDown", x);
+      b.send("onPointerMove", x + 3);
+      b.send("onPointerUp", x);
+      expect(b.ends()).toEqual([3000, 5000]);
+    }
+    b.send("onPointerDown", 530);
+    b.send("onPointerUp", 530);
+    expect(b.ends()).toEqual([3000, 5300]);
+  });
+
+  it("a pull that lifts over the tick is no press of it; the next tap there is", () => {
+    const b = bar();
+    b.drag(164, 400);
+    // the browser's click there has the pull's own finger
+    b.tick(1000, 1);
+    expect(b.told).toEqual([]);
+    call(b.of("k-repeat-key"), "onPointerDown");
+    b.tick(1000, 1);
+    expect(b.told).toEqual([{ low: null, high: 4000 }]);
+  });
+
+  it("while it saves the tick waits", () => {
+    const b = bar();
+    expect(b.of("k-repeat-key")["disabled"]).toBe(false);
+    b.day.saving = true;
+    expect(b.of("k-repeat-key")["disabled"]).toBe(true);
+  });
+
+  it("the ends never cross, nor go under the log or past the bar's end", () => {
+    const b = bar();
+    b.drag(164, 2000);
+    expect(b.ends()).toEqual([1640, 8000]);
+    b.drag(164, 400);
+    b.drag(800, 100);
+    expect(b.ends()).toEqual([4000, 4000]);
+    // both at one place: the way the finger goes picks the end
+    b.drag(400, 300);
+    b.drag(300, 0);
+    expect(b.ends()).toEqual([1640, 4000]);
+  });
+
+  it("a tap brings the nearest end there; a second finger is nobody's", () => {
+    const b = bar();
+    b.send("onPointerDown", 400);
+    b.send("onPointerMove", 700, 50, false);
+    b.send("onPointerUp", 700, 50, false);
+    b.send("onPointerUp", 400);
+    expect(b.ends()).toEqual([1640, 4000]);
+    b.send("onPointerDown", 200);
+    b.send("onPointerUp", 200);
+    expect(b.ends()).toEqual([2000, 4000]);
+  });
+
+  it("up or down moves nothing, lifted or taken by the page; a crooked start goes back", () => {
+    for (const end of ["onPointerUp", "onPointerCancel"]) {
+      const b = bar();
+      b.send("onPointerDown", 164);
+      b.send("onPointerMove", 166, 70);
+      b.send("onPointerMove", 260, 170);
+      b.send(end, 260, 170);
+      expect([b.ends(), b.name()]).toEqual([
+        [1640, 1640],
+        "Chiudi la giornata: ho segnato tutto",
+      ]);
+      fake.leave();
+    }
+    const b = bar();
+    b.send("onPointerDown", 164);
+    b.send("onPointerMove", 190, 55);
+    expect(b.ends()).toEqual([1640, 1900]);
+    b.send("onPointerCancel", 190, 90);
+    expect(b.ends()).toEqual([1640, 1640]);
+  });
+
+  it("said, no finger moves it; the second tap of a double one is not an answer", () => {
+    const b = bar({ low: 3000, high: 4000 });
+    b.drag(300, 500);
+    expect(b.ends()).toEqual([3000, 4000]);
+    b.tick();
+    b.tick(150);
+    // opened, and not shut again
+    expect([b.told, b.name()]).toEqual([[], "Segna circa 3.000–4.000 kcal"]);
+  });
+
+  it("food logged since moves the low end up, never lowers the high; untouched it follows", () => {
+    const b = bar({ low: 2000, high: 3000 });
+    b.day.kcal = 2500;
+    expect(b.ends()).toEqual([2500, 3000]);
+    b.day.kcal = 3300;
+    expect(b.ends()).toEqual([3300, 3300]);
+    // still a range said, never «all logged»
+    expect(b.of("k-daytotal said")["className"]).toMatch(/ rough/);
+    fake.leave();
+    const c = bar();
+    c.day.kcal = 1900;
+    c.tick();
+    expect([c.ends(), c.told]).toEqual([[1900, 1900], ["whole"]]);
+  });
+
+  it("there is always somewhere to pull, up to 20.000", () => {
+    expect([0, 6900, 7200, 8400, 19_500, 23_000].map((x) => dayTotalTop(x))).toEqual([
+      8000, 8000, 10_000, 10_000, 20_000, 23_000,
+    ]);
+    expect(dayTotalTop(1000, 9000)).toBe(10_000);
+  });
+
+  it("keeps its fingers and its arrows from the row and the page under it", () => {
+    const b = bar();
+    const stopPropagation = vi.fn();
+    const root = b.see()[0]!;
+    expect(root).toHaveProperty("data-own-swipe");
+    call(root, "onPointerDown", { stopPropagation });
+    const key = (name: string) =>
+      call(b.of("k-daytotal-end high"), "onKeyDown", {
+        ...{ key: name, stopPropagation, preventDefault: () => {} },
+      });
+    key("ArrowRight");
+    key("PageUp");
+    expect([b.ends(), stopPropagation.mock.calls.length]).toEqual([[1640, 2200], 3]);
+    key("End");
+    expect(b.ends()).toEqual([1640, 8000]);
+    key("Home");
+    key("a");
+    expect([b.ends(), stopPropagation.mock.calls.length]).toEqual([[1640, 1640], 5]);
   });
 });

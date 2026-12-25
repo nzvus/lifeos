@@ -24,7 +24,7 @@ import {
   closureIn,
   dayMinute,
   readClosure,
-  readRangeTargets,
+  readRangeDecisions,
   readMicroTargets,
   readUserKinds,
 } from "@lifeos/core/day";
@@ -78,6 +78,7 @@ import { isRunning, present } from "@/features/day/present";
 import { afterNight, rowToOpen } from "@/features/day/band-row";
 import { atItsPart, inTheirPart } from "@/features/day/repeat-row";
 import { dayAnchors } from "@/features/day/advised";
+import { saidOf } from "@/features/day/said-day";
 import { readSessionViews } from "@/features/training/session-score";
 import { readDayBrands } from "./day-brands";
 import { dayRows } from "./day-rows";
@@ -184,7 +185,7 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
   // week in one read, not one per day (Q-266 (b): 14 statements were 2)
   const span = [...scored, date].sort();
   // BD-31: each day's share of its week's kcal, by the sessions it holds
-  const dayTargets = await readRangeTargets(
+  const { targets: dayTargets, rough } = await readRangeDecisions(
     db,
     owner,
     span[0]!,
@@ -309,6 +310,7 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
     estimates: kinds,
     micros,
     weighings: series,
+    rough,
   };
   // each day kept by its own inputs: a write to today computes today's box alone (task 5c)
   const boxes = await keptWeek(db, owner, weekIn);
@@ -413,6 +415,7 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
     night: nightScore,
     now: nowMinute,
     weightKg: weightOn(series, date),
+    rough: rough.has(date),
   });
   const weekInput = {
     days,
@@ -421,6 +424,7 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
     today,
     nowMinute: date === today ? nowMinute : dayMinute(now, today, clock),
     weighings: series,
+    rough,
   };
   // each day's score once for the strip's numbers and bars, kept by its inputs (task 5d)
   const dayScores = await keptScores(db, owner, weekInput);
@@ -446,6 +450,7 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
     whole && dayByMeal(whole.nutrients, items, kinds, (i) => present(i).title);
   const { card, facts } = dayCardOf({
     byMeal: food ? byMeal : null,
+    rough: closed === "complete" ? undefined : rough.get(date),
     items,
     date,
     clock,
@@ -573,7 +578,7 @@ export async function loadDay(db: Db, owner: Owner, of: DayAt) {
     water: waterNow,
     opens,
     arrivedTitle: ticked ? present(ticked).title : null,
-    closed,
+    said: saidOf(closed, rough.get(date)),
     boundaryMin: clock.boundaryMin,
     roleBounds: known.roleBounds,
     roles: items

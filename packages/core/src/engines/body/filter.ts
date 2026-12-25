@@ -15,6 +15,9 @@
  *   closed partial   at least what was logged, else the days around it; ±30 %
  *   not closed       logged ≥ 60 % of the day's prior cost: as complete, plus ±10 %;
  *                    under 60 %: as partial (a dinner not entered yet is no deficit)
+ *   said roughly     not closed whole, the day said as a range (rough.ts, BD-46): its middle,
+ *                    never under what was logged; ± half the range, at least 30 %. The day after
+ *                    is not lowered: nothing makes up for one feast the next day (study R-35)
  *   not logged       the mean of the trusted days within ± 7 days; ±35 %
  * k is learnt only while estimates are at most half the logged kcal; beyond
  * that c and k cannot be told apart, so k stays 1 and estimates count as less sure.
@@ -26,6 +29,7 @@
 import type { IsoDate } from "../time/date";
 import { daysBetween } from "../time/date";
 import { bodyDensity } from "./density";
+import { roughIntake, type RoughDay } from "./rough";
 import { meanOrNull } from "../stats";
 
 export type BodyDay = {
@@ -35,6 +39,8 @@ export type BodyDay = {
   /** Of which estimates (typed totals rather than weighed food), kcal. */
   estimatedKcal: number;
   closed: "complete" | "partial" | null;
+  /** The whole day said roughly (BD-46), read unless it is closed whole. */
+  rough?: RoughDay | undefined;
   /** The priors (E4a), kcal: everyday baseline, training, steps. */
   baseline: number;
   training: number;
@@ -51,7 +57,7 @@ type BodyPrior = {
 };
 
 type Estimate = { value: number; sigma: number };
-type IntakeKind = "complete" | "likely" | "partial" | "half" | "none";
+type IntakeKind = "rough" | "complete" | "likely" | "partial" | "half" | "none";
 
 type BodyStateDay = {
   day: IsoDate;
@@ -90,6 +96,8 @@ const UNLOGGED_ERROR = 0.35;
 
 function kindOf(d: BodyDay): IntakeKind {
   if (d.closed === "complete") return d.eatenKcal === null ? "partial" : "complete";
+  // before an older «manca qualcosa»: the range says more
+  if (d.rough) return "rough";
   if (d.closed === "partial") return "partial";
   if (d.eatenKcal === null) return "none";
   const cost = d.baseline + d.training + d.steps;
@@ -130,6 +138,11 @@ export function intakeOf(
           kind,
         });
         break;
+      case "rough": {
+        const r = roughIntake(d.rough!, eaten, ESTIMATE_ERROR);
+        out.set(d.day, { weighed: r.kcal, estimated: 0, sd: r.sd, kind });
+        break;
+      }
       case "partial":
       case "half": {
         const i = Math.max(eaten, fill());

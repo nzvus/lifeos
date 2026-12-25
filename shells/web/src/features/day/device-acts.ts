@@ -76,7 +76,7 @@ export const deviceActs: DayActs = {
   logIntake: as<Day["logIntake"]>("logIntake", lost),
   logSteps: as<Day["logSteps"]>("logSteps", lost),
   saveDockPins: as<Day["saveDockPins"]>("saveDockPins", lost),
-  closeDay: as<Day["closeDay"]>("closeDay", () => false),
+  sayDay: as<Day["sayDay"]>("sayDay", none),
   skipStep: as<Day["skipStep"]>("skipStep", lost),
   startGym: async () => lost(),
   add: {

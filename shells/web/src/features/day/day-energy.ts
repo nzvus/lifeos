@@ -96,6 +96,8 @@ export function dayEnergy(a: {
   kcal:
     { t?: number | null; zones?: { from: number; level: string }[] } | null | undefined;
   tone: string;
+  /** The day said roughly (BD-46), never under its log. */
+  said?: EnergyData["said"];
   priced: PricedDay | null;
   now: DayNow | null;
   /** The day's clock even when it is not today (the frame and `minuteOf`). */
@@ -138,6 +140,7 @@ export function dayEnergy(a: {
       ...(p.planned ? { planned: true } : {}),
     })),
     target: a.kcal?.t ?? null,
+    ...(a.said ? { said: a.said } : {}),
     tone: a.tone,
     spend,
     parts: pieces.map((p) => ({

@@ -1,0 +1,2 @@
+ALTER TABLE "decisions" DROP CONSTRAINT "decisions_kind_ck";--> statement-breakpoint
+ALTER TABLE "decisions" ADD CONSTRAINT "decisions_kind_ck" CHECK ("decisions"."kind" in ('day_closed', 'day_rough', 'week_targets', 'day_targets', 'cycle_override', 'cycle_skip', 'habit_excused'));

@@ -259,10 +259,13 @@ export const DRAWS: Record<ActName, Draw> = {
     const e = await entry(db, o, r, (x) => x.status === "planned");
     return e && [[e.id]];
   },
-  closeDay: async (_db, _o, r, today) => [
-    days(r, today),
-    r.pick(["complete", "partial", null]),
-  ],
+  sayDay: async (_db, _o, r, today) => {
+    const low = r.int(0, 60) * 100;
+    return [
+      days(r, today),
+      r.pick(["whole", { low, high: low + r.int(1, 30) * 100 }, null]),
+    ];
+  },
   addWater: async (_db, _o, r, today) => [
     days(r, today),
     r.pick([250, 500]),
