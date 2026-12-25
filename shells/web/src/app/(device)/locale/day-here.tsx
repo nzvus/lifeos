@@ -54,7 +54,8 @@ import { DayDrawn, dayLists, type HeldLists } from "../../(app)/oggi/day-drawn";
 import type { DayRead } from "../../(app)/oggi/day-load";
 import Loading from "../../(app)/loading";
 import { useBandHere } from "./band-here";
-import { useWeatherHere } from "./weather-here";
+import { startHere } from "./start-here";
+import { useOnline, useWeatherHere } from "./weather-here";
 
 /**
  * How a day came to be asked: the page load, a move from another page, a move from a day, the
@@ -232,7 +233,15 @@ export function DayHere({ say }: { say: WaterSay }) {
   // the water written here even while its box is shut in the timeline: the dock's two glasses
   const day = shown?.d.water ? shown.d.date : null;
   useEffect(() => (day ? watch(day, say, redraw) : undefined), [day, say, redraw]);
-  const acts = useMemo(() => telling(deviceActs, redraw), [redraw]);
+  const online = useOnline();
+  const acts = useMemo(() => {
+    const start = (key: string) => startHere(key, (to) => router.push(to));
+    // with no network the add offers no session: only the server's page trains it
+    const all = online
+      ? { ...deviceActs, add: { ...deviceActs.add, start } }
+      : deviceActs;
+    return telling(all, redraw);
+  }, [online, redraw, router]);
   const weather = useWeatherHere(shown?.d ?? null);
   const waits = useSyncExternalStore(onWaits, waitsNow, () => 0);
   const lists = useMemo(() => {

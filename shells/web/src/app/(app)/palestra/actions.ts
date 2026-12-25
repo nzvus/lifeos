@@ -16,9 +16,6 @@ import { withUndo } from "@/app/_server/undo";
 import {
   addExercise,
   addSet,
-  changeSet,
-  changeSide,
-  checkChange,
   checkSet,
   finishSession,
   reopenSession,
@@ -35,20 +32,14 @@ import {
   type SetError,
   type SetInput,
 } from "@lifeos/core/training";
+import * as sets from "./set-acts";
+import { startByKey } from "./start-thing";
 import type { Db } from "@lifeos/core/db/db";
 import type { Owner } from "@lifeos/core/identity/owner";
 import { add } from "@/i18n/add";
 import { ISO_DAY, UUID } from "@lifeos/core/shapes";
 
 const NOT_YOURS = add.inPlace.startGone;
-
-const WORDS: Record<SetError, string> = {
-  reps: "Le ripetizioni sono un numero intero.",
-  loadKg: "Scrivi il carico in kg, per esempio 22,5.",
-  rir: "Da 0 a 10.",
-  durationS: "I secondi sono un numero intero.",
-  empty: "Scrivi le ripetizioni (o i secondi).",
-};
 
 /** Whose gym, and when: the session is his day's, started at this instant. */
 async function gymNow() {
@@ -78,33 +69,16 @@ export async function startGym(routineId: string): Promise<void> {
   redirect("/corpo/sessione/" + id);
 }
 
-/**
- * The add's tap on a routine or an exercise (Q-296 (a), his W-61): a routine starts its session
- * (as `startGym`), an exercise a session of that one exercise; then the gym opens. The key
- * is the add's («item:<id>»), checked to be his own routine or exercise; else the refusal.
- */
+/** The add's tap on a routine or an exercise (`start-thing.ts`): the gym opens, else the refusal. */
 export async function startThing(key: string): Promise<string | null> {
-  const id = key.startsWith("item:") ? key.slice(5) : "";
-  if (!UUID.test(id)) return NOT_YOURS;
   const { owner, db, now, today } = await gymNow();
-  const exercises = await readExercises(db, owner);
-  const routine = (await readRoutines(db, owner, today, exercises)).find(
-    (r) => r.id === id,
-  );
-  const exercise = routine ? undefined : exercises.find((x) => x.id === id);
-  if (!routine && !exercise) return NOT_YOURS;
-  const session = await startSession(db, owner, {
-    day: today,
-    startAt: now,
-    tappedAt: now,
-    routineId: routine?.id ?? null,
-    exerciseIds: routine ? routine.exercises.map((e) => e.exerciseId) : [id],
-  });
+  const session = await startByKey(db, owner, today, now, key);
+  if (!session) return NOT_YOURS;
   revalidatePath("/", "layout");
   redirect("/corpo/sessione/" + session);
 }
 
-const GONE = "Questa serie non c’è più.";
+const GONE = sets.SET_GONE;
 
 /**
  * A set as it arrives from the phone (a public endpoint: every field a string), checked and
@@ -117,7 +91,7 @@ async function writeSet<S, T>(
   write: (db: Db, owner: Owner, set: S) => Promise<T | null>,
 ): Promise<{ saved: T } | { refused: string }> {
   if (!UUID.test(entryId) || !Number.isInteger(position)) return { refused: GONE };
-  if (!checked.ok) return { refused: WORDS[checked.error] };
+  if (!checked.ok) return { refused: sets.SET_WORDS[checked.error] };
   const saved = await write(await getDb(), await requireOwner(), checked.set);
   revalidatePath("/corpo/sessione", "layout");
   return saved === null ? { refused: GONE } : { saved };
@@ -183,6 +157,13 @@ export async function tickSet(
   return "saved" in r ? { position: r.saved } : r;
 }
 
+/** Where a saved set is changed (`set-acts.ts`); the gym's page is drawn again by each action. */
+const setsHere = async () => ({
+  db: await getDb(),
+  owner: await requireOwner(),
+  landed: () => {},
+});
+
 /**
  * Changes a saved set's numbers, its times kept (ACT-13): the ones given, the others stay as
  * stored; the refusal in words, or null.
@@ -192,17 +173,9 @@ export async function changeGymSet(
   position: number,
   input: Partial<SetInput>,
 ): Promise<string | null> {
-  const typed = (["reps", "loadKg", "rir", "durationS"] as const).flatMap((k) =>
-    input[k] === undefined ? [] : [[k, String(input[k])]],
-  );
-  const checked = checkChange({
-    ...Object.fromEntries(typed),
-    perDumbbell: input.perDumbbell === true,
-  });
-  const r = await writeSet(entryId, position, checked, async (db, owner, set) =>
-    (await changeSet(db, owner, entryId, position, set)) ? true : null,
-  );
-  return "saved" in r ? null : r.refused;
+  const no = await sets.changeGymSet(await setsHere(), entryId, position, input);
+  revalidatePath("/corpo/sessione", "layout");
+  return no;
 }
 
 /** One side of a pair's count, changed where it is (TR-13); false when it could not be. */
@@ -212,10 +185,7 @@ export async function changeGymSide(
   side: "left" | "right",
   count: number,
 ): Promise<boolean> {
-  if (!UUID.test(entryId) || !Number.isInteger(position)) return false;
-  if (side !== "left" && side !== "right") return false;
-  const db = await getDb();
-  const done = await changeSide(db, await requireOwner(), entryId, position, side, count);
+  const done = await sets.changeGymSide(await setsHere(), entryId, position, side, count);
   revalidatePath("/corpo/sessione", "layout");
   return done;
 }

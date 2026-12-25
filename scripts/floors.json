@@ -1095,6 +1095,13 @@
       "by": "run `2026-12-25-weather` (`runs`)",
       "next": "the city sent by the device: no statement; the city's name and place left out of the answer (246 B → the values alone)"
     },
+    "route:/api/palestra": {
+      "state": "open",
+      "now": "18 statements (8 write, 2 BEGIN and COMMIT) · 12,6 ms · 50 B back — a scheda started from the add of a device's day; then the gym's page, `page:/[area]/sessione/[id]`",
+      "bound": "save-and-move",
+      "by": "run `2026-12-25-weather` (`runs`); the action beside it, same scheda, same run: 23 statements, 70,5 ms, 29,2 KB with the page it lands on",
+      "next": "as the action's (`startThing`): each exercise's entry and values in one insert, the reads before the writes folded into it"
+    },
     "route:/api/pausa": {
       "state": "open",
       "now": "1 statement counted from the code (`getSession`, the read `route:/api/tempi` measured as one) · 0 B back · one push after the wait; not measured alone",

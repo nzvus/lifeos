@@ -53,6 +53,7 @@ import {
 import type { Made, Picked, StepsAsk, Tap } from "@/features/add/things-view";
 import { readBlocks, setCycleSkip } from "@lifeos/core/plans";
 import { saveDock, type Dock } from "@lifeos/core/account/dock";
+import { changeGymSet, changeGymSide } from "../palestra/set-acts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -681,4 +682,7 @@ export const DAY_ACTS = {
   saveDockPins,
   logSteps,
   skipStep,
+  // a finished session's set, on its cube (W-129 (23), ACT-13, TR-13)
+  changeGymSet,
+  changeGymSide,
 };
