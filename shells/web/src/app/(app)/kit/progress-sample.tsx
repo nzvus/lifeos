@@ -294,12 +294,7 @@ export function ProgressSample() {
             name: "Acqua",
             value: "1,4",
             unit: "l di media",
-            say: "bevuti 1 L, nel cibo 0,4 L, un cibo senza dato",
-            // what it is made of: numbers with their icons; «≥» while a food has no value
-            marks: [
-              { glyph: { fam: "drink", sub: "water" }, value: "1" },
-              { glyph: { fam: "food" }, value: "≥\u00a00,4" },
-            ],
+            say: "1 giorno su 7 al bisogno di 2,9 l",
             tone: "warn",
             levels: [
               {
