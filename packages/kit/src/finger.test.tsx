@@ -221,6 +221,28 @@ describe("a row that slides, with such a piece in it", () => {
   });
 });
 
+describe("PAT-13: a clock's ✓", () => {
+  it("is not pressed by a drag begun beside it that lifts over it", () => {
+    const save = vi.fn();
+    const see = () =>
+      all(
+        fake.draw(() =>
+          ClockPicker({ value: "12:00", onSave: save, onCancel: () => {} }),
+        ),
+      );
+    const key = () => see().find((p) => String(p["className"]).includes("k-clock-save"))!;
+    const down = () =>
+      see()[0]!["onPointerDownCapture"] as ((e: object) => void) | undefined;
+    down()?.({ pointerId: 3 });
+    call(key(), "onClick", { nativeEvent: { pointerId: 3 } });
+    expect(save).not.toHaveBeenCalled();
+    down()?.({ pointerId: 4 });
+    call(key(), "onPointerDown");
+    call(key(), "onClick", { nativeEvent: { pointerId: 4 } });
+    expect(save).toHaveBeenCalledExactlyOnceWith("12:00");
+  });
+});
+
 describe("PL-44: «Ripeti»'s block", () => {
   function block(over: Partial<Parameters<typeof Repeat>[0]> = {}) {
     const saved: [number[], RepeatAt, boolean][] = [];
