@@ -1048,7 +1048,8 @@
       "now": "0 statements · 1,2 ms · 22,5 KB (4,7 with gzip) — the page the device keeps, nothing of the user's in it; at the level «oggi» only",
       "bound": "static-page",
       "by": "run `2026-12-24-locale` (`runs`)",
-      "next": "made at the build and kept by the service worker, so asked once a build: 22,5 KB then, mostly the names of its scripts and the frame drawn before the day; 304 when nothing changed"
+      "next": "made at the build and kept by the service worker, so asked once a build: 22,5 KB then, mostly the names of its scripts and the frame drawn before the day; 304 when nothing changed",
+      "since": "its start on the device, 25 Dec (W-237; made-up data, the page's thread 4 times slower, the worker and the server not, no network time, 5 turns): the day painted at 787 → 484 ms, an awake server's at 258 (10 turns), one just started at 476. Bound, argued: the page read, 8 ms (P1), the day laid out and styled, 69 ms (P2) = 77 ms. Next: the day's HTML made by the worker, painted before the app's scripts run"
     },
     "page:/sign-in": {
       "state": "open",

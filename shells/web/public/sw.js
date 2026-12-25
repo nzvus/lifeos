@@ -125,6 +125,16 @@ if (/[?&]oggi(?:[=&]|$)/.test(self.location?.href ?? "")) {
     return out;
   };
 
+  /**
+   * The page with a copy of its first script (`EARLY`, `(device)/layout.tsx`) above its
+   * stylesheets: a script waits for every stylesheet before it, and this one starts the worker.
+   * The one in its place then does nothing.
+   */
+  const raised = (html) => {
+    const early = /<script data-early=[^>]*>[^<]*<\/script>/.exec(html);
+    return early ? html.replace(/<meta charSet="utf-8"\/>/, (m) => m + early[0]) : html;
+  };
+
   const renew = async () => {
     const page = await fetch(SHELL, { credentials: "omit", cache: "no-cache" });
     if (!page.ok || page.redirected) return;
@@ -158,7 +168,9 @@ if (/[?&]oggi(?:[=&]|$)/.test(self.location?.href ?? "")) {
     }
     await mine.put(
       SHELL,
-      new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } }),
+      new Response(raised(html), {
+        headers: { "content-type": "text/html; charset=utf-8" },
+      }),
     );
     // turned off meanwhile (`/sw.js` took the registration): nothing stays
     const { active } = self.registration;
