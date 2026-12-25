@@ -309,7 +309,7 @@ describe("a pasto «stima» typed in its box (FD-92, Q-277 (a))", () => {
     expect(present(estimate({})).value).toBe("");
     expect(present(estimate({ kcal: "450" })).value).toBe("450");
   });
-  it("a stima's riga reads «stima», its amount not typed, even beside a cibo (Q-281 (a))", () => {
+  it("a stima's riga reads its kcal, never «stima», its amount not typed, even beside a cibo (the user's 24 Dec)", () => {
     const mixed = item("meal", {
       values: { estimated: true },
       lines: [
@@ -318,7 +318,13 @@ describe("a pasto «stima» typed in its box (FD-92, Q-277 (a))", () => {
       ],
     });
     const [s0, n0] = details(mixed).lines;
-    expect(plain(s0!.value)).toBe("stima · 450 kcal");
+    expect(plain(s0!.value)).toBe("450 kcal");
+    // not typed yet: unknown, never 0 (FD-06)
+    const bare = item("meal", {
+      values: { estimated: true },
+      lines: [{ ...line("30 Tarallini", "", "100", "0"), itemId: null, values: {} }],
+    });
+    expect(details(bare).lines[0]!.value).toBe("—");
     expect(s0!.edit?.mealEstimate).toBe(true);
     expect(n0!.edit?.mealEstimate).toBeUndefined();
     expect(estimateWaits(mixed)).toBe(false);
