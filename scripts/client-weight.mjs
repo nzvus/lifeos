@@ -12,8 +12,9 @@ import { gzipSync } from "node:zlib";
  *  names it; the last is every other page's). Raised only for something the page gained. */
 export const MOST = [
   [/\]\/elenco$|\/\[\[\.\.\.day\]\]$/, 383],
-  // Oggi drawn on the device: with its weather, the sign of what waits and its start (25 Dec)
-  [/^\/locale$/, 386],
+  // Oggi drawn on the device: with its weather, the sign of what waits and its start (25 Dec);
+  // 386 to 388 with «Ripeti» in the row it shares with Oggi (PL-44)
+  [/^\/locale$/, 388],
   [/\/\[type\]\/\[id\]$|^\/kit$/, 352],
   [/\/sessione\/\[id\]$/, 335],
   [/\/componi$|^\/voce\/|^\/aggiungi\/pasto$/, 320],
