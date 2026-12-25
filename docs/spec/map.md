@@ -136,9 +136,9 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `ActionRow` | 6 | app/(app)/kit/action-sample.tsx, app/(app)/kit/live-sample.tsx, app/(app)/kit/note-sample.tsx … (6) |
 | `AreaFilter` | 6 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (6) |
 | `FactRow` | 6 | app/(app)/kit/barcode-sample.tsx, app/(app)/kit/choice-sample.tsx, app/(app)/kit/edit-sections.tsx … (6) |
+| `Glyph` | 6 | app/(app)/kit/listhead-sample.tsx, app/(app)/oggi/day-drawn.tsx, features/day/Timeline.tsx … (6) |
 | `Banner` | 5 | features/gallery/Pieces.tsx, features/plan/BlockComposer.tsx, features/plan/CycleComposer.tsx … (5) |
 | `Choices` | 5 | app/(app)/[area]/elenco/shelves.tsx, features/day/DayView.tsx, features/food/Composer.tsx … (5) |
-| `Glyph` | 5 | app/(app)/kit/listhead-sample.tsx, features/day/Timeline.tsx, features/food/FoodSearch.tsx … (5) |
 | `MealBox` | 5 | app/(app)/[area]/[type]/[id]/recipe-extra.tsx, app/(app)/kit/touch-sample.tsx, features/day/EntryRow.tsx … (5) |
 | `Nutrients` | 5 | app/(app)/[area]/[type]/[id]/food-extra.tsx, app/(app)/kit/balance-sample.tsx, features/food/Composer.tsx … (5) |
 | `AddTile` | 4 | app/(app)/kit/addtile-sample.tsx, features/add/AddThings.tsx, features/add/LineAdd.tsx … (4) |

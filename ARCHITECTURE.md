@@ -53,7 +53,8 @@ shells/web/        the Next app (@lifeos/web), run from the root: next … shell
                   reads.db.test.ts counts each current page's database reads
     (device)/     /locale: Oggi's page kept on the device, drawn from it by oggi/day-drawn.tsx,
                   the server page's own drawing (W-237 A2); made by the build, no session
-    api/          auth/[...all], health (DT-34), sync (+ sync/load: a device's first load), tempi
+    api/          auth/[...all], health (DT-34), sync (+ sync/load: a device's first load), tempi,
+                  meteo, palestra (a day's weather, a session started: for a device's Oggi)
   src/features/   presenters and client components (account, add, day, food, library =
                   the Elenco, money, objects, plan, progress, shell, training,
                   gallery = /kit); box/ = `planBox`, the one door to a thing's box
