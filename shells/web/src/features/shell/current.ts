@@ -21,7 +21,7 @@ const CURRENT: readonly RegExp[] = [
   /^\/palestra$/,
 ];
 const SAVES_TO_CURRENT: readonly RegExp[] = [
-  /^\/aggiungi\/(spesa|pasto|assunzione)$/,
+  /^\/aggiungi\/(spesa|pasto)$/,
   /^\/voce\/[^/]+$/,
   /^\/cibo\/pasto\/(?!nuovo$)[^/]+$/,
 ];
