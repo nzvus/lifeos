@@ -8124,10 +8124,11 @@ body > .k-page {
   grid-template-columns: var(--touch-dense) minmax(0, 1fr) auto;
   gap: var(--sp-1);
 }
-/* the hour wider than a day by more than the column rule's 12 px, so no edge is nearly in line */
+/* the hour a finger wide, a day wider by more than the column rule's 12 px: at every width no edge
+   is nearly in line with the one over it, and the parts keep the most room */
 .k-repeat-line:has(> .tick) {
   grid-template-columns:
-    var(--touch-dense) calc(var(--touch) + var(--sp-5)) repeat(3, minmax(0, 1fr))
+    var(--touch-dense) var(--touch) repeat(3, minmax(0, 1fr))
     var(--touch-dense);
 }
 .k-repeat-line > .k-hrow:last-child {
@@ -8156,7 +8157,7 @@ body > .k-page {
 /* the days slide; the touch strip above and below a day stays inside what slides */
 .k-repeat-line > .k-hrow {
   display: grid;
-  grid-auto-columns: minmax(calc(var(--touch) + var(--sp-1)), 1fr);
+  grid-auto-columns: minmax(calc(var(--touch) + var(--sp-4) + 1px), 1fr);
   grid-auto-flow: column;
   gap: var(--sp-1);
   margin: calc(-1 * var(--sp-1)) 0;
