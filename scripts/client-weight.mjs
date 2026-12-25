@@ -9,16 +9,17 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
 /** The most a page may weigh, KB packed: 24 Dec's build and about 2 % over (the first line that
- *  names it; the last is every other page's). Raised only for something the page gained. */
+ *  names it; the last is every other page's). Raised only for something the page gained: 25 Dec,
+ *  «Ripeti» and the one clock that keeps the finger, 0.3 to 3.6 KB a page (PL-44, VIS-86). The
+ *  numbers are CI's: the same files pack about 0.3 % smaller on the desktop. */
 export const MOST = [
-  [/\]\/elenco$|\/\[\[\.\.\.day\]\]$/, 383],
-  // Oggi drawn on the device: with its weather, the sign of what waits and its start (25 Dec);
-  // 386 to 388 with «Ripeti» in the row it shares with Oggi (PL-44)
-  [/^\/locale$/, 388],
+  [/\]\/elenco$|\/\[\[\.\.\.day\]\]$/, 384],
+  // Oggi drawn on the device: with its weather, the sign of what waits and its start (25 Dec)
+  [/^\/locale$/, 389],
   [/\/\[type\]\/\[id\]$|^\/kit$/, 352],
-  [/\/sessione\/\[id\]$/, 335],
-  [/\/componi$|^\/voce\/|^\/aggiungi\/pasto$/, 320],
-  [/./, 246],
+  [/\/sessione\/\[id\]$/, 336],
+  [/\/componi$|^\/voce\/|^\/aggiungi\/pasto$/, 321],
+  [/./, 247],
 ];
 const most = (page) => MOST.find(([is]) => is.test(page))[1];
 
