@@ -211,7 +211,7 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   another soon (NATA 2017). [E10] — Today: partial (`core/food/water.ts`): no place for the weighing (W-72).
 - **FD-72** Water score (`water` v2): vs expected now 71 (drunk and in the food, against the need over the waking hours), spread 29 (doses ≤ 0,5 l,
   ≤ 0,3 l in the 2 h before bed: «dell'app*», W-162); none for the sweat drunk back in 2 h (NATA 2017: that fits two sessions a day). [E7] —
-  Today: built, one function for the server and the device (`packages/app`).
+  Today: built, one function for the server and the device (`packages/app`); open, two numbers, drunk and food («≥» with a value missing), the rest at its «?».
 - **FD-73** Water keeps its own type (ml), shown as an intake (same row and door, +250 / +500). [objects §9.5] — Today: built.
 
 ## 9. Costs

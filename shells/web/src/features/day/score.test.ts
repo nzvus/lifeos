@@ -417,6 +417,10 @@ describe("the day's water", () => {
     expect(g.at.say).toBe(
       `bevuti ${F.num(1, "l")} · nel cibo ${F.num(0.9, "l")} · 1 cibo senza dato`,
     );
+    // on the box two numbers with their icons, the food's a floor while a value is missing
+    expect(g.at.marks!.map((m) => m.value)).toEqual([F.num(1), "≥\u00a0" + F.num(0.9)]);
+    const whole = at({ ...lunch, lines: [lunch.lines[0]!] });
+    expect(whole.at.marks![1]!.value).toBe(F.num(0.9));
     // twice the soup holds 1,8 l: 1 l counts, so half a litre is still to drink
     const more = at({ ...lunch, values: { servings: "2" } });
     expect(more.at.value).toBe(F.num(0.5));
@@ -450,6 +454,8 @@ describe("the day's water", () => {
       "l",
       "bevuti " + F.num(1, "l") + " · nel cibo circa " + F.num(food, "l"),
     ]);
+    // no food logged: the least it gives, a guess
+    expect(g.at.marks![1]!.value).toBe("≈\u00a0" + F.num(food));
     const glasses = g.at.levels[0]!.panels[0]!;
     if (glasses.p !== "glasses") throw new Error("no glasses");
     expect(glasses.days.map((x) => Math.round(x.share * 100))).toEqual([

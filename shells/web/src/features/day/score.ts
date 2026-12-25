@@ -38,6 +38,7 @@ import { weightProgress } from "@lifeos/core/goals";
 import { partOf } from "@lifeos/core/kinds/signals";
 import {
   done,
+  madeOf,
   num,
   sleepRowsOf,
   sessionPart,
@@ -428,6 +429,9 @@ export function waterBox(items: readonly DayItem[], ctx: ScoreContext): BoxEntry
 /** The day's water: litres drunk, the day's need (null without the sex), and its box. */
 export const waterOf = (items: readonly DayItem[], ctx: ScoreContext) =>
   waterOfWith(items, ctx, WATER_SAY);
+
+/** What a day's litres are made of, in words: «Come valutiamo» says them of the day it explains. */
+export const waterMade = (w: ReturnType<typeof waterOf>) => madeOf(w, WATER_SAY);
 
 /** The day's water as its instrument, the week's glasses (`waterGrown` in packages/app). */
 export const waterGrown = (

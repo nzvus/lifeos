@@ -6,7 +6,8 @@
  * its weight, the range it may move in and why it is there, and the
  * sources. The weights move within their ranges (`WeightsForm`), kept
  * dated in prefs (core/account/weights); every score reads them.
- * The subject is the last weigh-in, night or water of the week; a meal,
+ * The subject is the last weigh-in, night or water of the week, or the day's
+ * it was opened from (`?giorno=`, the water box's «?»); a meal,
  * a session and the day open their score where they are (Today, the gym).
  */
 import { QualitySection } from "../quality-section";
@@ -26,13 +27,14 @@ import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { dayMinute, loadDaysAnd, type Day } from "@lifeos/core/day";
 import { foodIds } from "@lifeos/core/day/food-ids";
-import { addDays, logicalDay } from "@lifeos/core/engines/time";
+import { addDays, logicalDay, type IsoDate } from "@lifeos/core/engines/time";
 import { readFoodWater } from "@lifeos/core/food/catalog";
 import { readGoals, readNumbers, SLEEP_KINDS, spansOf } from "@lifeos/core/goals";
 import {
   nightOf,
   sleepOfDay,
   sleepScore,
+  waterMade,
   waterOf,
   weighScore,
   type ScoreContext,
@@ -42,6 +44,7 @@ import { WeightsForm } from "@/features/progress/WeightsForm";
 import { resetWeights, saveWeightsForm } from "./actions";
 import { ctxReader, weighedFor } from "@/features/progress/ctx";
 import { partOf } from "@lifeos/core/kinds/signals";
+import { ISO_DAY } from "@lifeos/core/shapes";
 
 // The entries each engine reads, declared once on their signal (MOD-65, Q-541 (a)).
 const waterPart = partOf("water_day");
@@ -57,15 +60,16 @@ const SUBJECT_WHERE: Record<string, string> = {
 export default async function ScoresPage({
   searchParams,
 }: {
-  searchParams: Promise<{ modello?: string | string[] }>;
+  searchParams: Promise<{ modello?: string | string[]; giorno?: string | string[] }>;
 }) {
-  const { modello: modelParam } = await searchParams;
+  const { modello: modelParam, giorno: dayParam } = await searchParams;
+  const asked = typeof dayParam === "string" && ISO_DAY.test(dayParam) ? dayParam : null;
   const model = MODELS.find((m) => m.id === modelParam) ?? MODELS[0]!;
   const page = modelPage(model);
   // The person's weights for this model and version, when set (V-16).
   const set = (await ownerClock()).weights[model.id];
   const mine = set && set.version === model.version ? set : null;
-  const subject = SUBJECT_WHERE[model.id] ? null : await latestSubject(model.id);
+  const subject = SUBJECT_WHERE[model.id] ? null : await latestSubject(model.id, asked);
   const of = { fam: page.fam, ...(page.sub ? { sub: page.sub } : {}) };
   const score = subject?.score;
   return (
@@ -152,6 +156,8 @@ type Pick = (
   its: readonly Day["timed"][number][],
   ctx: ScoreContext,
   when: string,
+  /** The day was asked for: its box is shown though nothing was logged. */
+  asked: boolean,
 ) => BoxEntry | null;
 
 /**
@@ -198,42 +204,56 @@ const SUBJECT: Record<
   },
   water: {
     foods: true,
-    pick: (its, ctx, when) => {
-      if (!its.some((i) => waterPart(i) && i.status === "done")) return null;
-      const box = waterOf(its, ctx).box;
-      return box.score ? { ...box, title: "L’acqua di " + when } : null;
+    // the waking hours, as on Oggi: the same voto
+    nights: true,
+    pick: (its, ctx, when, asked) => {
+      if (!asked && !its.some((i) => waterPart(i) && i.status === "done")) return null;
+      const w = waterOf(its, ctx);
+      const made = waterMade(w).map((t) => ({ t, of: { fam: "drink" } }));
+      return w.box.score
+        ? {
+            ...w.box,
+            title: "L’acqua di " + when,
+            pills: [...made, ...(w.box.pills ?? [])],
+          }
+        : null;
     },
   },
 };
 
-/** The latest weigh-in, night or water of the last 7 days, scored as on Today. */
-async function latestSubject(model: string): Promise<BoxEntry | null> {
+/** The latest weigh-in, night or water of the last 7 days, or the asked day's, scored as on Today. */
+async function latestSubject(
+  model: string,
+  asked: IsoDate | null,
+): Promise<BoxEntry | null> {
   const of = SUBJECT[model];
   if (!of) return null;
   const owner = await requireOwner();
   const db = await getDb();
   const known = await ownerClock();
   const today = logicalDay(new Date(), known.clock);
-  const from = addDays(today, -6);
+  const day = asked && asked < today ? asked : null;
+  const to = day ?? today;
+  const from = day ?? addDays(today, -6);
   // the sleep pieces ride on the week's one request (`also`, as `readWaterWeek`; read-door 5d)
   const [read, weighings, goals] = await Promise.all([
     loadDaysAnd(
       db,
       owner,
       from,
-      today,
+      to,
       known,
       of.nights
         ? {
             types: SLEEP_KINDS,
             from: addDays(from, -8),
-            to: addDays(today, 1),
+            to: addDays(to, 1),
             status: ["done"],
           }
         : undefined,
     ),
     of.weighings
-      ? readNumbers(db, owner, "weigh_in", "weightKg", addDays(from, -27), today)
+      ? readNumbers(db, owner, "weigh_in", "weightKg", addDays(from, -27), to)
       : Promise.resolve([]),
     of.weighings ? readGoals(db, owner, today) : Promise.resolve([]),
   ]);
@@ -252,7 +272,12 @@ async function latestSubject(model: string): Promise<BoxEntry | null> {
   const when = (d: Day) =>
     d.day === today ? "oggi" : d.day === addDays(today, -1) ? "ieri" : F.day(d.day);
   for (const d of [...days].reverse()) {
-    const box = of.pick([...d.timed, ...d.untimed], ctxOf(d.day), when(d));
+    const box = of.pick(
+      [...d.timed, ...d.untimed],
+      ctxOf(d.day),
+      when(d),
+      asked !== null,
+    );
     if (box) return box;
   }
   return null;

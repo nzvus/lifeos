@@ -205,7 +205,9 @@ export function waterOf(
     (m, r) => m + (r.type === "training" ? r.minutes : 0),
     0,
   );
-  const s = scoreBox(WATER, parts, say.score, ctx.weights);
+  // its «?» explains this day, not the latest one
+  const words = { ...say.score, how: say.score.how + "&giorno=" + ctx.date };
+  const s = scoreBox(WATER, parts, words, ctx.weights);
   const box: BoxEntry = {
     ...base,
     value: F.of(had, need.total, "l"),
@@ -238,8 +240,21 @@ export function waterOf(
   };
 }
 
-/** What the litres are made of: drunk, in the food (guessed, or more than counts), the unknown. */
-function madeOf(w: ReturnType<typeof waterOf>, say: WaterSay): string[] {
+/**
+ * What the litres are made of as two numbers, drunk and from the food (the user, 25 Dec: no
+ * written line); together they are the head's. «≥» while a food has no value, «≈» when guessed.
+ */
+function marksOf(w: ReturnType<typeof waterOf>): NonNullable<ProgressData["marks"]> {
+  const { counted, guessed, missing } = w.food!;
+  const sign = missing.length > 0 ? "≥\u00a0" : guessed ? "≈\u00a0" : "";
+  return [
+    { glyph: { fam: "drink", sub: "water" }, value: F.num(w.drunk) },
+    { glyph: { fam: "food" }, value: sign + F.num(counted) },
+  ];
+}
+
+/** The same in words, for «?» and a screen reader: more than counts and the unknown said too. */
+export function madeOf(w: ReturnType<typeof waterOf>, say: WaterSay): string[] {
   if (!w.food) return [];
   const { litres, counted, guessed, missing } = w.food;
   const n = missing.length;
@@ -311,6 +326,7 @@ export function waterGrown(
       name: left > 0 ? say.left : say.past,
       value: left > 0 ? F.num(left) : F.signed(w.had - w.need),
       unit: "l",
+      ...(w.food ? { marks: marksOf(w) } : {}),
       say: [
         ...madeOf(w, say),
         ...(extra ? [say.sweat + F.signed(extra.litres, "l")] : []),
