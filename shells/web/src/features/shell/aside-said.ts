@@ -1,0 +1,39 @@
+/**
+ * What a page says of the changes made on the device (ADR-0070), loaded by `AsideSaid.tsx` only
+ * where the switch is on, or was just turned off: a change refused and set aside (Q-683 (a),
+ * DT-66), when it happens or, with no page on screen then, at the next one; and with the switch
+ * off, what became of the changes still to send, which are sent from here (`app/device/leave.ts`).
+ */
+import { onLeft, startLeaving, takeLeft } from "@lifeos/app/device/leave";
+import { asideToSay, heard } from "@lifeos/app/device/start";
+import { device } from "@/i18n/device";
+
+/**
+ * The switch's word out of the address, once read: a tab the phone closed and opens again on it
+ * would turn the switch once more, days later.
+ */
+function wordRead() {
+  const url = new URL(location.href);
+  if (!url.searchParams.has("locale")) return;
+  url.searchParams.delete("locale");
+  history.replaceState(null, "", url.pathname + url.search + url.hash);
+}
+
+/** From a page's load to its end; `again`: the server's page asked again, some went after it. */
+export function saying(say: (text: string) => void, again: () => void): () => void {
+  const look = () => {
+    const n = asideToSay();
+    if (n) say(device.aside(n));
+    const left = takeLeft();
+    if (left) say(device.left[left.at](left.n));
+    if (left?.sent) again();
+  };
+  const ends = [heard(look), onLeft(look), startLeaving()];
+  look();
+  wordRead();
+  document.addEventListener("visibilitychange", look);
+  return () => {
+    ends.forEach((end) => end());
+    document.removeEventListener("visibilitychange", look);
+  };
+}

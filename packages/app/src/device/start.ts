@@ -10,7 +10,10 @@
  * way until it is loaded again.
  * A second level (W-237 A2), `?locale=oggi`: all of the first, and Oggi drawn whole from the
  * device (`askDay`; the web shell's `locale/`), kept by the service worker so it opens with no
- * network (`shell.ts`). `?locale=si` goes back to the first, `?locale=no` takes both off.
+ * network (`shell.ts`). `?locale=si` goes back to the first, `?locale=no` takes both off: what
+ * still waits to be sent is then sent by `leave.ts`.
+ * In a window of the app installed from Chrome («Aggiungi a schermata Home»), which shares
+ * Chrome's storage, it is off and turns nothing: the switch is Chrome's alone.
  */
 import type { ActAsk, Acted } from "./acts";
 import type { Answered, Ask } from "./asks";
@@ -43,11 +46,38 @@ export const deviceState = (): readonly FromWorker[] => last;
 export type Level = "on" | "oggi";
 const LEVELS: Record<string, Level> = { si: "on", oggi: "oggi" };
 
+/** Turned off, and what waited not known to be sent yet: `leave.ts` works on it, and ends it. */
+export const LEAVING = "lifeos.locale.leaving";
+
+/** Whether the mark stands. */
+export const isLeaving = () => !!localStorage.getItem(LEAVING);
+
+/** Whether this page is a window of the installed app, not a tab of the browser. */
+export const installed = () =>
+  !!globalThis.matchMedia?.("(display-mode: standalone)").matches;
+
+/** The address whose word was read: a word turns the switch once, not each time it is asked. */
+let taken: string | null = null;
+function turn(q: string | null) {
+  if (q === "no") {
+    // the mark first: closed between the two, nothing is forgotten
+    localStorage.setItem(LEAVING, "1");
+    for (const k of [KEY, WEATHER]) localStorage.removeItem(k);
+  } else if (q !== null && Object.hasOwn(LEVELS, q)) {
+    // while it was off nobody told it who signed in: shut till the server says whose it is
+    if (!localStorage.getItem(KEY)) localStorage.setItem(OUT, "1");
+    localStorage.setItem(KEY, LEVELS[q]!);
+    localStorage.removeItem(LEAVING);
+  }
+}
+
 /** The level this browser was turned to; null: off. */
 export function localLevel(): Level | null {
-  const q = new URLSearchParams(location.search).get("locale");
-  if (q !== null && Object.hasOwn(LEVELS, q)) localStorage.setItem(KEY, LEVELS[q]!);
-  if (q === "no") for (const k of [KEY, WEATHER]) localStorage.removeItem(k);
+  if (installed()) return null;
+  if (location.search !== taken) {
+    taken = location.search;
+    turn(new URLSearchParams(taken).get("locale"));
+  }
   const kept = localStorage.getItem(KEY);
   return kept === "on" || kept === "oggi" ? kept : null;
 }
@@ -119,13 +149,13 @@ export const standsAside = () =>
   isShut() || (!!localStorage.getItem(REFUSED) && navigator.onLine);
 
 /** The worker's address, built apart from the pages (`scripts/device-worker.mjs`, Q-595 (a)). */
-const WORKER = process.env.LIFEOS_DEVICE_WORKER;
+export const WORKER = process.env.LIFEOS_DEVICE_WORKER;
 
 /** Whether the device holds his rows and may draw a day of them now (level «oggi»). */
-export const dayReady = () => worker !== null && loaded && !standsAside();
+export const dayReady = () => deviceOn() && loaded && !standsAside();
 
-/** Whether this page's worker runs (the switch on, the worker built). */
-export const deviceOn = () => worker !== null;
+/** Whether this page's worker runs (the switch on, not turned off in another tab since). */
+export const deviceOn = () => worker !== null && localOn();
 
 /** The mark of his rows here, the last sync's; null: none said yet on this page load. */
 export function syncedMark(): number | null {
@@ -145,7 +175,7 @@ export function syncNow(older = 0): void {
 
 /** An ask to the worker; `off` when none runs. */
 export function ask(req: Ask): Promise<Answered> {
-  if (!worker) return Promise.resolve({ off: true });
+  if (!deviceOn()) return Promise.resolve({ off: true });
   const n = ++asked;
   return new Promise((done) => {
     waiting.set(n, done);
@@ -155,7 +185,7 @@ export function ask(req: Ask): Promise<Answered> {
 
 /** One of Oggi's writes asked of the worker (`acts.ts`); `off` when none runs, or it is shut. */
 export function askAct(act: ActAsk): Promise<Acted> {
-  if (!worker || isShut()) return Promise.resolve({ off: true });
+  if (!deviceOn() || isShut()) return Promise.resolve({ off: true });
   const n = ++asked;
   return new Promise((done) => {
     acting.set(n, done);
@@ -170,7 +200,7 @@ let begunDay: { day: DayAsk; got: Promise<DayAnswered> } | null = null;
 export function askDay(req: DayAsk): Promise<DayAnswered> {
   const begun = begunDay;
   begunDay = null;
-  if (!worker || standsAside()) return Promise.resolve({ off: true });
+  if (!deviceOn() || standsAside()) return Promise.resolve({ off: true });
   // read a moment ago, at the page's start: a day asked later is another minute's
   if (
     begun?.day.day === req.day &&
@@ -213,13 +243,16 @@ type Early = {
   lifeosEarly?: [Worker, MessageEvent<FromWorker>[], DayAsk | undefined] | undefined;
 };
 
+/** The kept page in the installed app's window: the server's page at once, asked once (`via`). */
+const AWAY = `if(window.matchMedia&&matchMedia("(display-mode: standalone)").matches){if(!/[?&]via=/.test(location.search)&&/^\\/oggi/.test(location.pathname))location.replace(location.pathname+(location.search?location.search+"&":"?")+"via=server")}else `;
+
 /**
  * What the page kept on the device runs before its scripts are read (level «oggi»): the store
  * opens and the day is read meanwhile, and `startDevice` takes the worker over with the words it
  * said.
  */
 export const EARLY = WORKER
-  ? `try{if(!window.lifeosEarly&&localStorage.getItem("${KEY}")==="oggi"&&!/[?&]locale=/.test(location.search)){var w=new Worker(${JSON.stringify(WORKER)},{type:"module"}),q=[];w.onmessage=function(e){q.push(e)};w.onerror=function(){q.length||q.push({data:{failed:"not loaded"}})};var m=/^\\/oggi(?:\\/(\\d{4}-\\d\\d-\\d\\d))?$/.exec(location.pathname),d;if(m&&!location.search)w.postMessage({ask:0,day:d={day:m[1]||null,now:new Date().toISOString(),area:"oggi"}});window.lifeosEarly=[w,q,d]}}catch(e){}`
+  ? `try{${AWAY}if(!window.lifeosEarly&&localStorage.getItem("${KEY}")==="oggi"&&!/[?&]locale=/.test(location.search)){var w=new Worker(${JSON.stringify(WORKER)},{type:"module"}),q=[];w.onmessage=function(e){q.push(e)};w.onerror=function(){q.length||q.push({data:{failed:"not loaded"}})};var m=/^\\/oggi(?:\\/(\\d{4}-\\d\\d-\\d\\d))?$/.exec(location.pathname),d;if(m&&!location.search)w.postMessage({ask:0,day:d={day:m[1]||null,now:new Date().toISOString(),area:"oggi"}});window.lifeosEarly=[w,q,d]}}catch(e){}`
   : "";
 
 /** The page's levels and filters, told to the worker for the hours it draws ahead (`painted.ts`). */

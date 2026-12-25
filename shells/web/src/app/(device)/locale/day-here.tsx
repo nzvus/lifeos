@@ -178,9 +178,10 @@ export function DayHere({ say }: { say: WaterSay }) {
     const leave = () => {
       const aside = (standsAside() || !deviceOn()) && navigator.onLine;
       if (aside) router.replace(serverWay(here(), window.location.href));
-      // shut in another tab («Esci»), no network: the diary goes from the screen here too
-      else if (isShut()) setNone(true);
-      return aside || isShut();
+      // shut in another tab («Esci»), or turned off there, no network: the diary goes from here too
+      const shut = isShut() || !localLevel();
+      if (!aside && shut) setNone(true);
+      return aside || shut;
     };
     // come by a move, the worker has synced already: its next «synced» may bring something
     let mark = syncedMark();
@@ -211,7 +212,7 @@ export function DayHere({ say }: { say: WaterSay }) {
     };
     window.addEventListener("popstate", back);
     window.addEventListener("online", leave);
-    // another tab shut it, or opened it
+    // another tab shut it, turned it off, or opened it
     window.addEventListener("storage", leave);
     document.addEventListener("visibilitychange", seen);
     return () => {

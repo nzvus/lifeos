@@ -10,6 +10,10 @@
  * passes Node's (`hold.test.ts`).
  */
 
+/** The store's folder on the origin's private files. */
+export const STORE = "lifeos";
+/** The name of a worker begun only to send what waits (`leave.ts`). */
+export const LEAVE = "leave";
 /** The lock's name, one per origin: every tab's worker asks for it. */
 export const STORE_LOCK = "lifeos.store";
 

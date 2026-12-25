@@ -179,11 +179,29 @@ by hand, the day's text painted at about 204 ms against 252 to 272 of an awake s
 - **The page checks before it is seen:** its own clock, its levels left open, the diary not shut,
   Chrome's own window. Any doubt: the page waits as before.
 - **The hand-over:** the live day takes its place in one step of React, so nothing moves.
-- **A tap meanwhile** is noted and done on the live day, on what has the same place and the same
-  name, else dropped.
+- **A tap meanwhile** is noted and done on the live day, on the piece of the same name, the
+  same in order among those, else dropped.
 - **It costs** a file of 0,75 MB (packed about a quarter) kept with each build, and the worker's time
   after a write: about 50 drawings, one at a time, a tap goes between two.
 - No migration, nothing on the server. Undo: `git revert` of the commit; the file stays, unread.
+
+## Amended 25 Dec: turned off, what waits is still sent (W-237, the trial)
+`?locale=no` ended the device's worker with its outbox in the store: a change made with no network
+was neither sent nor said, unless the level was turned on again.
+- **A mark of its own** (`lifeos.locale.leaving`), set by the off link: while it stands, each load of
+  a signed-in page starts the worker for the send alone (`app/device/leave.ts`), the level off for
+  every page. It goes only when the server has answered and nothing waits; at no network, nobody
+  signed in or another, a refusal, the store held, the page closed, it stays, and so do the rows.
+  The store is never removed. A device with no store starts nothing.
+- **Said once** by the kit's toast: all sent, how many wait, how many were not accepted. What went
+  after the server's page was drawn is on it at once: that page is asked again.
+- **On again:** the same store; its day waits for the server's word on who is signed in, since with
+  the level off no sign-in was told to the device.
+- **The link's word acts once** and leaves the address, so a tab opened again on it turns nothing.
+- **Chrome alone:** the app installed from Chrome shares its storage and its service worker. In its
+  window the level is off, the switch, the mark and the kept files untouched; the kept page goes to
+  the server's.
+- No migration. Undo: `git revert` of the commits; the mark stays, unread.
 
 ## What I learned
 <!-- developer: write 1–3 sentences in your own words -->

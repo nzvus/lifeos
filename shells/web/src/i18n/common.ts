@@ -11,11 +11,6 @@ export const common = {
   /** What asks the network, with none (W-237): the page says so and stays. */
   net: {
     none: "La rete non risponde.",
-    /** Changes the server would not take, kept on the device (Q-683 (a)). */
-    aside: (n: number) =>
-      n === 1
-        ? "Una modifica fatta qui non è stata accettata: resta da parte."
-        : n + " modifiche fatte qui non sono state accettate: restano da parte.",
     /** What the sign on Oggi's head says: made on the device, not sent yet (PAT-63's words). */
     waits: (n: number) =>
       n === 1 ? "1 modifica da inviare" : n + " modifiche da inviare",
