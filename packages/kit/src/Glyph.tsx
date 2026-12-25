@@ -21,12 +21,15 @@ export function Glyph({
   size = "m",
   tile = false,
   decorative = true,
+  said,
 }: {
   of: GlyphOf;
   size?: GlyphSize;
   tile?: boolean;
   /** false when the drawing is the only label of a control. */
   decorative?: boolean;
+  /** What it says here, when the thing's own name is not it («2 modifiche da inviare»). */
+  said?: string;
 }) {
   const r = resolveGlyph(ICONS, of);
   const [px, sw] = SIZES[size];
@@ -40,7 +43,7 @@ export function Glyph({
     (of.ui ? " ui" : "");
   const mark = r.mark && size !== "xs" && size !== "bg" ? r.mark : null;
   const mpx = size === "s" ? 8 : 9;
-  const label = r.label + (r.mark ? ", " + r.mark.label.toLowerCase() : "");
+  const label = said ?? r.label + (r.mark ? ", " + r.mark.label.toLowerCase() : "");
   return (
     <span
       className={cls}

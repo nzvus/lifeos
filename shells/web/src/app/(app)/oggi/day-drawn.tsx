@@ -12,6 +12,7 @@ import {
   Box,
   DateNav,
   F,
+  Glyph,
   Key,
   Page,
   PageSwipe,
@@ -36,6 +37,7 @@ import type { Water } from "@/features/day/WaterRow";
 import type { DayActs } from "@/features/day/day-acts";
 import { AREA_HREF } from "@/features/places";
 import { areaHrefs } from "@/features/area-chips";
+import { common } from "@/i18n/common";
 import type { DayRead } from "./day-load";
 
 /**
@@ -102,6 +104,7 @@ export function DayDrawn({
   weather,
   arrived,
   band,
+  waits = 0,
 }: {
   d: DayRead;
   lists: HeldLists;
@@ -115,6 +118,8 @@ export function DayDrawn({
   arrived: { text: string; undo?: string | null } | null;
   /** In the phone app alone: why the band brings nothing, and its file's choice (BD-44). */
   band: ReactNode;
+  /** The device's: how many changes made on it still wait to be sent; none, no sign (W-237). */
+  waits?: number;
 }) {
   const { date, today, area, nowMinute, rows, untimed, planned, energy } = d;
   const water = d.water !== null;
@@ -151,6 +156,15 @@ export function DayDrawn({
             page={{
               of: { place: "oggi" },
               context: area === "oggi" ? d.cycleLine : "",
+              ...(waits > 0 && {
+                add: (
+                  <Glyph
+                    of={{ fam: "settings", kind: "data" }}
+                    decorative={false}
+                    said={common.net.waits(waits)}
+                  />
+                ),
+              }),
               extra: area === "oggi" && (
                 <DayPlanBar steps={d.steps} skip={acts.skipStep.bind(null, date)} />
               ),

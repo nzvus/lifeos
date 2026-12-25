@@ -4,7 +4,8 @@
  * (`askDay`) and drawn by the server page's own piece (`day-drawn.tsx`). Another day — the strip,
  * a swipe, a link, back and forward — is one more ask and the address changed by history: no page
  * is asked of the server. Drawn again after each write made here, when a sync brings something
- * and when the app is shown again. The weather comes after it (`weather-here.ts`).
+ * and when the app is shown again. The weather comes after it (`weather-here.ts`), and so does the
+ * sign of what still waits to be sent (`app/device/waits.ts`).
  *
  * When the device cannot draw (not loaded yet, its store taken by a newer tab, failed, nobody
  * signed in, its sync refused) the router asks the server for the same day (`serverWay`), once. When the server does
@@ -19,6 +20,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { useRouter } from "next/navigation";
 import { Group, heldHere, isHere, Key, Page, Say, Section, useToast } from "@lifeos/kit";
@@ -33,6 +35,7 @@ import {
   syncedMark,
   syncNow,
 } from "@lifeos/app/device/start";
+import { onWaits, waitsNow } from "@lifeos/app/device/waits";
 import type { WaterSay } from "@lifeos/app/day/water";
 import { Again } from "@/features/day/again";
 import type { DayActs } from "@/features/day/day-acts";
@@ -231,6 +234,7 @@ export function DayHere({ say }: { say: WaterSay }) {
   useEffect(() => (day ? watch(day, say, redraw) : undefined), [day, say, redraw]);
   const acts = useMemo(() => telling(deviceActs, redraw), [redraw]);
   const weather = useWeatherHere(shown?.d ?? null);
+  const waits = useSyncExternalStore(onWaits, waitsNow, () => 0);
   const lists = useMemo(() => {
     if (!shown) return null;
     const all = Object.entries(dayLists(shown.d, acts, say));
@@ -263,6 +267,7 @@ export function DayHere({ say }: { say: WaterSay }) {
         actions={acts}
         acts={acts}
         weather={weather}
+        waits={waits}
         arrived={null}
         // as the server's page: not on a day to come
         band={shown.d.date <= shown.d.today && band.day}

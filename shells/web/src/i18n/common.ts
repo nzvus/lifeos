@@ -16,6 +16,9 @@ export const common = {
       n === 1
         ? "Una modifica fatta qui non è stata accettata: resta da parte."
         : n + " modifiche fatte qui non sono state accettate: restano da parte.",
+    /** What the sign on Oggi's head says: made on the device, not sent yet (PAT-63's words). */
+    waits: (n: number) =>
+      n === 1 ? "1 modifica da inviare" : n + " modifiche da inviare",
   },
   /** A list of the Library: its head and its empty states, the same in every list (W-21). */
   list: {
