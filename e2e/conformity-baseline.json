@@ -812,6 +812,7 @@
   ],
   "320 full /corpo/elenco?vista=percorsi open": [
     "art: span.k-factlabel «A piedi» over the box's drawing in «Casa – ufficio»",
+    "art: span.k-factlabel «Link alla mappa» over the box's drawing in «Casa – ufficio»",
     "siblings: column off # px in k-box «Casa – ufficio»"
   ],
   "320 full /corpo/elenco?vista=percorsi": [],
@@ -2222,7 +2223,8 @@
     "text: b.k-vn «#» in «Squat»"
   ],
   "360 full /corpo/elenco?vista=percorsi open": [
-    "art: span.k-factlabel «A piedi» over the box's drawing in «Casa – ufficio»"
+    "art: span.k-factlabel «A piedi» over the box's drawing in «Casa – ufficio»",
+    "art: span.k-factlabel «Link alla mappa» over the box's drawing in «Casa – ufficio»"
   ],
   "360 full /corpo/elenco?vista=percorsi": [],
   "360 full /corpo/elenco?vista=schede open": [
