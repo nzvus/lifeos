@@ -51,6 +51,17 @@ export const asideNum = (a: Aside, field: string): number | null =>
 const valueAt = (id: string, field: string) =>
   and(eq(entryValues.entryId, id), eq(entryValues.field, field))!;
 
+/** Where one more line of an entry goes: after its last, 0 with none. */
+export async function nextPosition(w: Writer, id: string): Promise<number> {
+  const [last] = await w.db
+    .select({ p: entryLines.position })
+    .from(entryLines)
+    .where(and(ownedBy(entryLines, w.owner), eq(entryLines.entryId, id)))
+    .orderBy(desc(entryLines.position))
+    .limit(1);
+  return (last?.p ?? -1) + 1;
+}
+
 async function valuesOf(w: Writer, id: string) {
   const rows = await w.db
     .select({ field: entryValues.field, text: entryValues.text, bool: entryValues.bool })
@@ -109,18 +120,13 @@ export async function takeBack(w: Writer, id: string): Promise<boolean> {
   const values = await valuesOf(w, id);
   const a = asideOf(values.get(ASIDE_FIELD)?.text);
   if (!a) return false;
-  const [last] = await w.db
-    .select({ p: entryLines.position })
-    .from(entryLines)
-    .where(and(ownedBy(entryLines, w.owner), eq(entryLines.entryId, id)))
-    .orderBy(desc(entryLines.position))
-    .limit(1);
+  const at = await nextPosition(w, id);
   const [made] = await w.add(entryLines, [
     {
       entryId: id,
-      position: (last?.p ?? -1) + 1,
+      position: at,
       // renamed since: it is that name's
-      name: (!last && values.get("label")?.text) || a.name,
+      name: (at === 0 && values.get("label")?.text) || a.name,
       quantity: a.quantity,
       unit: a.unit,
     },
@@ -134,7 +140,7 @@ export async function takeBack(w: Writer, id: string): Promise<boolean> {
   await w.add(entryValues, [{ entryId: id, field: "estimated", bool: true }]);
   // alone again, it is the saved meal's it came from, if that is still there
   const [item] =
-    a.itemId && !last
+    a.itemId && at === 0
       ? await w.db
           .select({ id: catalogItems.id })
           .from(catalogItems)

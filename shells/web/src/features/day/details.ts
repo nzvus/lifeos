@@ -379,7 +379,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
           },
         }
       : {}),
-    ...(i.kind.key === "meal" && !i.item && own ? { named: own } : {}),
+    ...(isEaten(i.kind.key) && !i.item && own ? { named: own } : {}),
     foot,
     voce: entry,
     inPlace: !WITH_OWN_FORM.has(i.kind.key) && !isEaten(i.kind.key),

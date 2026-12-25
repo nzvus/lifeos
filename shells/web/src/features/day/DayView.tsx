@@ -11,7 +11,6 @@
  * the server says no.
  */
 import type { SetActions } from "./set-fix";
-import { useOneTap } from "./one-tap";
 import { food } from "@/i18n/food";
 import { called } from "./called";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -58,9 +57,8 @@ import { tapPlanned, type PlanLog } from "./plan-tap";
 import { kept } from "./kept";
 import type { RepeatActions } from "./repeat";
 import type { RepeatRow } from "./repeat-row";
-import type { Offered } from "./offer";
+import { useShelf, type ToLibrary } from "./use-shelf";
 import { repeat as REPEAT } from "@/i18n/repeat";
-import type { Shelved } from "@lifeos/core/food/to-library";
 
 type Row = BoxEntry &
   RepeatRow & {
@@ -97,11 +95,7 @@ export type DayActions = PlanLog & {
   removePlanned: (ids: string[]) => Promise<{ gone: string[]; undo: string | null }>;
   /** «Nell'Elenco» on a food voce (W-56, Q-263 (a)): what it did or why not, and its undo. */
   repeat?: RepeatActions | undefined;
-  toLibrary?: (
-    id: string,
-    /** Yes to one more ricetta of the kept meal of its name (W-56). */
-    way?: boolean,
-  ) => Promise<(Shelved & { undo: string | null; kcal?: Record<string, string> }) | null>;
+  toLibrary?: ToLibrary;
   /** «tieni le 20:00»: the planned time back on an entry ticked done; its time and undo. */
   swapTime?: (id: string) => Promise<{ at: string; undo: string | null } | null>;
   /** An entry's time from the timeline (his §241 (j)). */
@@ -377,36 +371,11 @@ export function DayView({
     say({ text: "«" + name + "»: " + label, ...back(done.undo) });
     return null;
   };
-  // «Nell'Elenco» (W-56, W-159): asks nothing, the toast says what it did, «Annulla» when it wrote
-  // a kept meal's name: that dish, with this as one more ricetta, till the tick or the cross (W-56)
-  const [offer, setOffer] = useState<(Offered & { of: string }) | null>(null);
-  const shelve = useOneTap(async (r: Row & { way?: true }) => {
-    const done = await actions.toLibrary!(r.id, r.way).catch(() => null);
-    if (!done) return failed();
-    if (!done.ok && done.offer)
-      return setOffer({ ...done.offer, kcal: done.kcal ?? {}, of: r.id });
-    setOffer(null);
-    const w = food.library;
-    // which ricetta of its dish, the first too; the dish's own name says none
-    if (done.ok && done.dish && done.way && done.way !== done.dish)
-      return say({ text: w.way[done.did](done.dish, done.way), ...back(done.undo) });
-    if (done.ok) return say({ text: w[done.did](done.name), ...back(done.undo) });
-    if (done.refused === "gone") return failed();
-    say({ text: done.refused === "empty" ? w.empty : w[done.refused](done.name ?? "") });
-  });
   const told = (text: string, undo: string | null, then?: () => void) =>
     say({ text, ...back(undo, then) });
+  const shelf = useShelf(actions.toLibrary, (d) => (d ? told(d.text, d.undo) : failed()));
   const lineEdits = (r: Row & { minute?: number }) => ({
-    ...(actions.toLibrary ? { onToLibrary: () => shelve(r) } : {}),
-    ...(offer?.of === r.id
-      ? {
-          offer: {
-            ...offer,
-            yes: () => shelve({ ...r, way: true }),
-            no: () => setOffer(null),
-          },
-        }
-      : {}),
+    ...shelf(r.id),
     ...(actions.repeat
       ? { repeating: { actions: actions.repeat, say: told, kept: kept.repeats } }
       : {}),

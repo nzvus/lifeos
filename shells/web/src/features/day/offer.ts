@@ -6,6 +6,7 @@
 import { brandTint, F, type PlanAction, type PlanSlot } from "@lifeos/kit";
 import type { WayOffer } from "@lifeos/core/food/to-library";
 import { food } from "@/i18n/food";
+import type { Details } from "./details";
 
 /** The dish, its ricette's chips and their kcal by id. */
 export type Offered = WayOffer & { kcal: Record<string, string> };
@@ -50,3 +51,14 @@ export function offerWays(o: Offered, kcal: number | undefined, slots: PlanSlot[
     ],
   };
 }
+
+/** The typed numbers a food took the place of: a tap puts them back beside the foods (W-56). */
+export const asideTile = (
+  aside: NonNullable<Details["aside"]>,
+  save: (field: string, label: string, value: boolean) => Promise<string | null>,
+  told: (saved: Promise<string | null>) => void,
+) => ({
+  ...aside,
+  label: food.meal.ingredients.aside(aside.name),
+  onBack: () => told(save("stima:back", food.meal.ingredients.back, true)),
+});

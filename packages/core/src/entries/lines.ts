@@ -4,7 +4,7 @@
  * with its snapshot per 100 (ADR-0007), only this entry changing. Each a verb through the door
  * (PAT-24), its writes through the Writer.
  */
-import { and, desc, eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import * as z from "zod";
 import type { Db } from "../db/db";
 import { entryLines, entryLineValues } from "../db/schema";
@@ -12,7 +12,7 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { isEaten } from "../kinds";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
-import { setAside, takeBack } from "./aside";
+import { nextPosition, setAside, takeBack } from "./aside";
 import type { CheckedLine } from "./check";
 import { checkedLine, type Line } from "./inputs";
 import { lockedKind } from "./values";
@@ -69,13 +69,8 @@ export const addEntryLineVerb = defineVerb({
     const kind = await lockedKind(w.db, w.owner, id);
     if (!kind || !isEaten(kind)) return undefined;
     if (line.itemId !== null) await setAside(w, id);
-    const [last] = await w.db
-      .select({ p: entryLines.position })
-      .from(entryLines)
-      .where(and(ownedBy(entryLines, w.owner), eq(entryLines.entryId, id)))
-      .orderBy(desc(entryLines.position))
-      .limit(1);
-    const [made] = await writeLines(w, id, [line], (last?.p ?? -1) + 1);
+    const at = await nextPosition(w, id);
+    const [made] = await writeLines(w, id, [line], at);
     return made;
   },
 });

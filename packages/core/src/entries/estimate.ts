@@ -8,6 +8,7 @@ import type { Db } from "../db/db";
 import { entries, entryLines, entryLineValues, entryValues } from "../db/schema";
 import { mealEstimateFits } from "../food/meal-estimate";
 import { ownedBy, type Owner } from "../identity/owner";
+import { isEaten } from "../kinds";
 import { call, defineVerb } from "../verbs/door";
 import type { Change, Writer } from "../verbs/writer";
 import { lockedKind } from "./values";
@@ -90,9 +91,10 @@ export async function setEstimateNum(
   return call(db, owner, setEstimateNumVerb, { id, field, value });
 }
 
-/** The name a live meal of the day has of its own, none of a saved one; undefined: it has none. */
+/** The name a live eaten entry has of its own, none of a saved one; undefined: it has none. */
 async function ownLabel(w: Writer, id: string): Promise<string | undefined> {
-  if ((await lockedKind(w.db, w.owner, id)) !== "meal") return undefined;
+  const kind = await lockedKind(w.db, w.owner, id);
+  if (!kind || !isEaten(kind)) return undefined;
   const [row] = await w.db
     .select({ text: entryValues.text })
     .from(entryValues)

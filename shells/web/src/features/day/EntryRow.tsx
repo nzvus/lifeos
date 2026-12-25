@@ -60,10 +60,10 @@ import { useRepeat, type Repeating } from "./repeat";
 import type { RepeatRow } from "./repeat-row";
 import type { EntryAdvised } from "./advised";
 import type { Details } from "./details";
-import { offerActs, offerWays, type Offered } from "./offer";
+import { asideTile, offerActs, offerWays, type Offered } from "./offer";
 import { STATUS_LABEL, type Status } from "./filter";
 import { mealEstimateBox } from "./meal-estimate-box";
-import { called } from "./called";
+import { asMeal, called } from "./called";
 import { NAMES } from "./words";
 import { stepServings, typedServings } from "./servings";
 
@@ -781,31 +781,4 @@ export function EntryRow({
       )}
     </>
   );
-}
-
-/** The typed numbers a food took the place of: a tap puts them back beside the foods (W-56). */
-const asideTile = (
-  aside: NonNullable<Details["aside"]>,
-  save: (field: string, label: string, value: boolean) => Promise<string | null>,
-  told: (saved: Promise<string | null>) => void,
-) => ({
-  ...aside,
-  label: food.meal.ingredients.aside(aside.name),
-  onBack: () => told(save("stima:back", food.meal.ingredients.back, true)),
-});
-
-/** A day's meal as the Library's box (his §205): its dish the title, the moment goes to the band. */
-function asMeal<
-  T extends { title: string; meta?: string; value?: string; nameHref?: string },
->(e: T, kcal?: number, named = false): T {
-  const dish = e.meta?.split(" · ")[0];
-  const value = kcal !== undefined ? { value: F.num(Math.round(kcal), "kcal") } : {};
-  if (!dish) return { ...e, ...value };
-  const { meta: _meta, nameHref: _href, ...rest } = e;
-  if (named) return { ...rest, title: dish, ...value } as unknown as T;
-  // open, its name goes to its meal or its one food, by id (`mealHref`, W-50 (1)); else the
-  // name searched in the meals (his §160, §210)
-  const nameHref =
-    e.nameHref ?? "/cibo/elenco?vista=pasti&cerca=" + encodeURIComponent(dish);
-  return { ...rest, title: dish, nameHref, ...value } as T;
 }
