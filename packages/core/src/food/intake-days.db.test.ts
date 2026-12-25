@@ -3,7 +3,7 @@ import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
-import { readIntakeDays, readIntakeUses } from "./catalog";
+import { readIntakeDays } from "./catalog";
 
 describe("the «assunzioni» by the day (PAT-99: the dock's guesses and Q-96's usual)", () => {
   let db: Db;
@@ -80,10 +80,5 @@ describe("the «assunzioni» by the day (PAT-99: the dock's guesses and Q-96's u
       ].sort((x, y) => (String(x[0]) + x[1]).localeCompare(String(y[0]) + y[1])),
     );
     expect(await readIntakeDays(db, b, "2026-11-01")).toHaveLength(1);
-  });
-
-  it("the uses are the same rows added up", async () => {
-    const uses = await readIntakeUses(db, a, "2026-11-01");
-    expect([uses.get(coffee), uses.get(creatine)]).toEqual([3, 1]);
   });
 });

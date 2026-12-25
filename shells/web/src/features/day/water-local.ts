@@ -13,9 +13,9 @@
  * - A drink not yet on the server is drawn like any other («Decided here» 4).
  * Framework-free and small: the page's own script carries it (the worker holds the rest).
  */
-import type { Made } from "@/features/add/things-view";
+import type { Made, Tap } from "@/features/add/things-view";
 import type { AskBody as Body } from "@lifeos/app/device/asks";
-import { ask, heard } from "@lifeos/app/device/start";
+import { ask, heard, isShut, localLevel, standsAside } from "@lifeos/app/device/start";
 import { DEVICE_TOKEN } from "@lifeos/app/device/token";
 import type { WaterSay, WaterView } from "@lifeos/app/day/water";
 
@@ -23,24 +23,39 @@ const views = new Map<string, WaterView>();
 const ears = new Set<() => void>();
 const watched = new Map<string, { n: number; say: WaterSay }>();
 const refreshers = new Set<() => void>();
+const writers = new Set<() => void>();
 /** A write made since the server's page was last refreshed. */
 let dirty = false;
 
-/** An ask for the day; the box it carries drawn; its value, or null when the device did not take it. */
-async function write(day: string, body: Body): Promise<unknown> {
+/** Shut, or at the level «oggi» its sync refused: the box is the server's, as the whole day. */
+const aside = () => isShut() || (localLevel() === "oggi" && standsAside());
+
+/** An ask for the day; the box it carries drawn; its value, or `not` when the device did not take it. */
+async function write(
+  day: string,
+  body: Body,
+  not: () => null = () => null,
+): Promise<unknown> {
   const say = watched.get(day)?.say;
-  if (!say) return null;
+  if (!say || aside()) return not();
   const a = await ask({ ...body, day, now: new Date().toISOString(), say });
-  if (!("view" in a)) return null;
+  if (!("view" in a)) return not();
   views.set(day, a.view);
   ears.forEach((ear) => ear());
-  if (body.do !== "read") dirty = true;
+  if (body.do !== "read") {
+    dirty = true;
+    writers.forEach((ear) => ear());
+  }
   return a.value;
 }
 
 heard((m) => {
-  // the worker ended (`start.ts`): the server's box and actions from now on
-  if ("failed" in m || "off" in m) {
+  // the worker ended (`start.ts`), or stands aside: the server's box and actions from now on
+  if (
+    "failed" in m ||
+    "off" in m ||
+    ("state" in m && m.state.at === "stopped" && aside())
+  ) {
     views.clear();
     ears.forEach((ear) => ear());
     return;
@@ -53,6 +68,12 @@ heard((m) => {
     [...refreshers][0]?.();
   }
 });
+
+/** Told after each write the device made: a page the device draws is drawn again (W-237 A2). */
+export const waterWrote = (ear: () => void) => {
+  writers.add(ear);
+  return () => void writers.delete(ear);
+};
 
 export const subscribe = (ear: () => void) => {
   ears.add(ear);
@@ -80,7 +101,20 @@ export function watch(day: string, say: WaterSay, refresh: () => void): () => vo
 
 function actsOf(day: string) {
   return {
-    add: (ml: 250 | 500) => write(day, { do: "add", ml }) as Promise<Made | null>,
+    add: (ml: 250 | 500, tap?: Tap) =>
+      write(
+        day,
+        {
+          do: "add",
+          ml,
+          ...(tap?.id ? { id: tap.id } : {}),
+          ...(tap?.drawnToday ? { drawnToday: true } : {}),
+        },
+        // no answer: tapped again it goes with the same id, stored once (`one-add.ts`)
+        () => {
+          throw new Error("not saved on the device");
+        },
+      ) as Promise<Made | null>,
     setMl: async (id: string, ml: number) =>
       // not taken: «refused», as the server's action answers it
       ((await write(day, { do: "setMl", id, ml })) ?? undefined) as

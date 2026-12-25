@@ -87,6 +87,8 @@ async function person(): Promise<Owner> {
  */
 function network(o: Owner) {
   const net = {
+    /** Whose session the browser has: another's, once he signed in here. */
+    as: o,
     offline: false,
     signedIn: true,
     fault: (): "lost" | "answer-lost" | "late" | null => null,
@@ -108,7 +110,7 @@ function network(o: Owner) {
   };
   const get = (async (url: string, init?: RequestInit) => {
     if (net.offline) throw new TypeError("Failed to fetch");
-    state.session = net.signedIn ? { user: { id: o.id } } : null;
+    state.session = net.signedIn ? { user: { id: net.as.id } } : null;
     const req = new Request("http://localhost" + url, init);
     if (url === "/api/sync/load") {
       net.loads++;
@@ -414,6 +416,124 @@ describe("the send loop (DT-66)", () => {
     expect(p.net.sends).toBe(sends);
     expect(await outbox(p.db, p.device, o)).toHaveLength(3);
     expect(p.retries).toEqual([]);
+  });
+
+  it("refused, then the app opened again: every write still there; the clash mended, each is stored once (Q-594 (a), W-237)", async () => {
+    const o = await person();
+    const p = await phone(o);
+    await p.device.kick();
+    const theirs = await food(server, o, "Pane");
+    const mine = [await food(p.db, o, "Pane"), await water(p.db, o)];
+    await p.device.kick();
+    expect(p.device.state).toMatchObject({ at: "stopped", outbox: 2 });
+    const held = await drawn(p.db, o);
+    // opened anew over the same store: nothing was put back, and it is refused and kept again
+    const { net, transport } = network(o);
+    const later = () => () => {};
+    const again = new Device(p.db, transport, { later });
+    await again.open();
+    await again.kick();
+    expect([net.sends, again.state]).toMatchObject([1, { at: "stopped", outbox: 2 }]);
+    expect(await drawn(p.db, o)).toEqual(held);
+    // the other «Pane» goes to the bin on the server: the next opening sends all of it
+    const bread = theirs.find((c) => c.table === "catalog_items")!.after[0]!;
+    const gone = await act(server, o, "delete", "food", String(bread["id"]), {} as never);
+    expect(gone).toMatchObject({ ok: true });
+    const last = new Device(p.db, transport, { later });
+    await last.open();
+    await last.kick();
+    expect(last.state).toMatchObject({ at: "synced", outbox: 0 });
+    const ids = (
+      await server
+        .select({ id: s.entries.id })
+        .from(s.entries)
+        .where(ownedBy(s.entries, o))
+    ).map((e) => e.id);
+    expect(ids).toEqual([mine[1]!.find((c) => c.table === "entries")!.after[0]!["id"]]);
+    expect(await drawn(p.db, o)).toEqual(await drawn(server, o));
+  });
+
+  it("another person signs in on this device: nothing of either goes to the other, the first one's unsent writes stay and go once he is back (W-237)", async () => {
+    const [o, other] = [await person(), await person()];
+    await water(server, o);
+    await water(server, other);
+    const p = await phone(o);
+    await p.device.kick();
+    await water(p.db, o, 500);
+    const [here, his] = [await drawn(p.db, o), await drawn(server, other)];
+    p.net.as = other;
+    await p.device.kick();
+    expect(p.device.state).toMatchObject({ at: "stopped", why: "not_owner", outbox: 1 });
+    expect(p.net.loads).toBe(1);
+    expect(p.device.owner()?.id).toBe(o.id);
+    expect(await drawn(p.db, o)).toEqual(here);
+    expect(await drawn(server, other)).toEqual(his);
+    // the first one again, the app opened anew
+    const { transport } = network(o);
+    const again = new Device(p.db, transport, { later: () => () => {} });
+    await again.open();
+    await again.kick();
+    expect(again.state).toMatchObject({ at: "synced", outbox: 0 });
+    expect(await drawn(server, o)).toEqual(await drawn(p.db, o));
+  });
+
+  it("a load asked for again that brings another's rows is not taken (W-237)", async () => {
+    const [o, other] = [await person(), await person()];
+    await water(server, o);
+    const p = await phone(o);
+    await p.device.kick();
+    const file = {
+      format: V2_FORMAT,
+      version: V2_VERSION,
+      exportedAt: now.toISOString(),
+      account: null,
+      tables: Object.fromEntries(Object.keys(V2_TABLES).map((k) => [k, []])) as never,
+      report: null as never,
+    } as V2File;
+    await replaceFile(server as never, file, o.id);
+    await water(p.db, o, 500);
+    const here = await drawn(p.db, o);
+    // «reset» is answered to the first, then the other signs in, before the load
+    p.net.during = async () => void (p.net.as = other);
+    await p.device.kick();
+    expect(p.device.state).toMatchObject({ at: "stopped", why: "not_owner", outbox: 1 });
+    expect(await drawn(p.db, o)).toEqual(here);
+  });
+
+  it("an answer the device cannot take (another's row, a table it does not know): it stops, its outbox whole, nothing written (W-237)", async () => {
+    const o = await person();
+    for (const table of ["entries", "a_table_of_tomorrow"]) {
+      const p = await phone(o);
+      await p.device.kick();
+      await water(p.db, o);
+      const here = await drawn(p.db, o);
+      const row = { id: crypto.randomUUID(), userId: "another" };
+      const changes = [
+        {
+          seq: 9_999,
+          device: "server",
+          changeId: crypto.randomUUID(),
+          rows: [{ table, before: [], after: [row] }],
+        },
+      ];
+      const answer = {
+        ...{ ok: true, reset: false, mark: 9_999, changes, stored: [], behind: true },
+        sent: { stored: 0, known: 0 },
+      };
+      const net = {
+        sync: async () => ({ status: 200, body: answer }),
+        load: async () => ({ status: 500, body: null }),
+      };
+      const device = new Device(p.db, net, { later: () => () => {} });
+      await device.open();
+      await device.kick();
+      expect(device.state, table).toMatchObject({
+        at: "stopped",
+        why: "conflict",
+        outbox: 1,
+      });
+      expect(await drawn(p.db, o), table).toEqual(here);
+    }
   });
 
   it("a restore on the server answers «reset»: the phone loads everything again, its unsent change dropped (Q-590 (a))", async () => {

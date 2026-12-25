@@ -24,15 +24,16 @@ import {
   readFoodByBarcode,
   readFoodName,
   setEstimate,
+  setIntake,
   setPackPrice,
   setPackSize,
-  type EstimateBefore,
   type ValueSources,
   type FoodValueError,
 } from "@lifeos/core/food/edit";
 import { removeBrand, removePack, type Removed } from "@lifeos/core/food/remove";
 import { revertToken, withUndo } from "@/app/_server/undo";
 import { isValidGtin } from "@lifeos/core/food/barcode";
+import { typedIntake } from "@lifeos/core/food/intake";
 import { isPackName } from "@lifeos/core/food/pack-name";
 import { fetchOff } from "@/app/_server/openfoodfacts";
 import { dryRun } from "@lifeos/core/db/dry-run";
@@ -270,27 +271,26 @@ export async function addPack(
   return null;
 }
 
+/** A change made in place: its «Annulla» token, or why not, in words. */
+type Undoable = { ok: true; undo: string | null } | { ok: false; refused: string };
+
 /**
  * A pack's price typed in its box, in € (his Q-52 (a)): a purchase of it today; null when done,
  * else why not; `undo` puts back what that day had (none: taken out).
  */
-export async function packPrice(
-  formatId: string,
-  euros: number,
-): Promise<{ refused: string } | { before: number | null }> {
-  if (!(euros >= 0) || euros > 1000) return { refused: foodWords.brands.priceBad };
+export async function packPrice(formatId: string, euros: number): Promise<Undoable> {
+  if (!(euros >= 0) || euros > 1000)
+    return { ok: false, refused: foodWords.brands.priceBad };
   const owner = await requireOwner();
+  const db = await getDb();
   const { clock } = await ownerClock();
-  const r = await setPackPrice(
-    await getDb(),
-    owner,
-    formatId,
-    Math.round(euros * 100),
-    logicalDay(new Date(), clock),
+  const day = logicalDay(new Date(), clock);
+  const { value, undo } = await withUndo(owner, () =>
+    setPackPrice(db, owner, formatId, Math.round(euros * 100), day),
   );
-  if (r === "gone") return { refused: foodWords.brands.gone };
+  if (value === "gone") return { ok: false, refused: foodWords.brands.gone };
   revalidatePath("/", "layout");
-  return r;
+  return { ok: true, undo };
 }
 
 /** A pack's size changed: its undo gives back its name too, a word stored before (W-201). */
@@ -298,7 +298,7 @@ export async function setPack(
   formatId: string,
   size: number,
   unit: "g" | "ml",
-): Promise<{ ok: true; undo: string | null } | { ok: false; refused: string }> {
+): Promise<Undoable> {
   const no = (refused: string) => ({ ok: false as const, refused });
   if (!(size > 0)) return no(foodWords.brands.packBad);
   const owner = await requireOwner();
@@ -344,29 +344,25 @@ export async function binBack(token: string): Promise<boolean> {
 }
 
 /**
- * A kind or micro per 100 of a food or brand typed in place (his §224): what was there before
- * (for «Annulla»), or why not in his words. `before` given: it is put back as it was.
+ * A kind or micro per 100 of a food or brand typed in place (his §224); null takes it away. Its
+ * undo puts back the stored row, its source and confidence too (undo-2).
  */
 export async function estimateSet(
   itemId: string,
   field: string,
   value: number | null,
-  before?: EstimateBefore,
-): Promise<{ before: EstimateBefore } | { refused: string }> {
-  if (value !== null && !(value >= 0)) return { refused: foodWords.brands.estimateBad };
-  const back = before?.num !== undefined && before.source !== null;
-  const r = await setEstimate(
-    await getDb(),
-    await requireOwner(),
-    itemId,
-    field,
-    before ? before.num : value === null ? null : String(value),
-    back ? { source: before!.source!, confidence: before!.confidence ?? "1" } : undefined,
+): Promise<Undoable> {
+  const no = (refused: string) => ({ ok: false as const, refused });
+  if (value !== null && !(value >= 0)) return no(foodWords.brands.estimateBad);
+  const owner = await requireOwner();
+  const db = await getDb();
+  const { value: was, undo } = await withUndo(owner, () =>
+    setEstimate(db, owner, itemId, field, value === null ? null : String(value)),
   );
-  if (r === "gone") return { refused: foodWords.brands.gone };
-  if (r === "field") return { refused: foodWords.brands.estimateBad };
+  if (was === "gone") return no(foodWords.brands.gone);
+  if (was === "field") return no(foodWords.brands.estimateBad);
   revalidatePath("/", "layout");
-  return { before: r };
+  return { ok: true, undo };
 }
 
 /**
@@ -566,6 +562,28 @@ export async function newFood(name: string, twinOk: boolean): Promise<MadeInPlac
   if (near) return { refused: foodWords.make.twin(near), twin: true };
   const made = await createFood(db, owner, checked.name, "g", {});
   if (made === "taken") return { refused: foodWords.make.taken };
+  revalidatePath("/", "layout");
+  return { made: checked.name };
+}
+
+/**
+ * «+ Nuova assunzione» (W-42, PAT-60, FD-64): its name and what one dose weighs, in one line; the
+ * dose's name, its caffeina, creatina and kcal are then typed in its box (PAT-13).
+ */
+export async function newIntake(typed: string): Promise<MadeInPlace> {
+  const t = typedIntake(typed);
+  if (!t) return { refused: foodWords.make.noDose };
+  const checked = checkFood(t.name, {});
+  if (!checked.ok)
+    return {
+      refused: RECIPE_WORDS[checked.name ?? "empty"].replace("pasto", "cibo"),
+    };
+  const db = await getDb();
+  const owner = await requireOwner();
+  // no kcal, as the old form's empty field: energy-free until typed (FD-64)
+  const made = await createFood(db, owner, checked.name, t.unit, { kcal: "0" });
+  if (made === "taken") return { refused: foodWords.make.taken };
+  await setIntake(db, owner, made.id, { intake: true, dose: t.dose, doseName: null });
   revalidatePath("/", "layout");
   return { made: checked.name };
 }

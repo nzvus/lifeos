@@ -23,7 +23,7 @@ export const WORDS = {
   legend: { done: "fatto", planned: "previsto", need: "fabbisogno", limit: "limite" },
   undo: "Annulla",
   /** An «Annulla» refused: what it puts back changed since. */
-  undone: "Non riuscito",
+  undone: "Non si può più annullare: è cambiato dopo.",
   cancel: "Annulla",
   close: "Chiudi",
   more: "Altro",

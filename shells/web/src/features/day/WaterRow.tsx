@@ -11,7 +11,8 @@
 import { planBox } from "@/features/box/plan";
 import { useWaterHere } from "./water-here";
 import type { WaterSay } from "@lifeos/app/day/water";
-import { undoOf, type Made } from "@/features/add/things-view";
+import { oneAdd } from "@/features/add/one-add";
+import { undoOf, type Made, type Tap } from "@/features/add/things-view";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import {
   ClockPicker,
@@ -27,6 +28,8 @@ import {
 export type Water = {
   /** Its day: the device draws it for this day when the switch is on (`water-here.ts`). */
   day: string;
+  /** The day was today when the page was drawn (`Tap`). */
+  drawnToday?: boolean;
   /** The box's words, handed to the device's worker so it draws the same box (slice 8). */
   say: WaterSay;
   entry: BoxEntry;
@@ -35,7 +38,7 @@ export type Water = {
   minute: number;
   drinks: { id: string; time: string; ml: number }[];
   /** The server action, bound to the day: the new drink's id and «Annulla» token. */
-  add: (ml: 250 | 500) => Promise<Made | null>;
+  add: (ml: 250 | 500, tap?: Tap) => Promise<Made | null>;
   /** A drink's ml changed; undefined when refused. */
   setMl: (id: string, ml: number) => Promise<number | null | undefined>;
   /** A drink to the trash: its «Annulla» token; null when refused. */
@@ -60,8 +63,7 @@ const PAUSE_MS = 700;
  * «Annulla» (its own short time, the kit's toast).
  */
 function useWaterSteps(
-  addMl: Water["add"],
-  revert: Water["revert"],
+  { add: addMl, revert, day, drawnToday = false }: Water,
   say: (text: string, undo?: () => unknown) => void,
 ) {
   const [busy, start] = useTransition();
@@ -70,7 +72,9 @@ function useWaterSteps(
     aria: "Aggiungi " + ml + " ml",
     onClick: () =>
       start(async () => {
-        const made = await addMl(ml).catch(() => null);
+        const made = await oneAdd(["water", day, ml], (id) =>
+          addMl(ml, { id, drawnToday }),
+        );
         if (made) say("Acqua · " + ml + " ml", undoOf(revert, made));
         else say(FAILED);
       }),
@@ -261,7 +265,7 @@ export function WaterRow({
   const here = useWaterHere(fromServer.day, fromServer.say);
   const water: Water = here ? { ...fromServer, ...here.view, ...here.acts } : fromServer;
   const { say, toast } = useToast();
-  const { busy, steps } = useWaterSteps(water.add, water.revert, say);
+  const { busy, steps } = useWaterSteps(water, say);
   const stepped = useDrinkSteps(water.drinks, water.setMl, water, say);
   // The meal's box (his §272–§276; target §8.4 (2)): one line shut, its value's tile filled to
   // the day's need; open, the same line, the week's glasses grown under it (with a need), the

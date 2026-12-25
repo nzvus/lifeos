@@ -10,6 +10,7 @@ import type { FromWorker } from "./worker";
 class FakeWorker {
   static made: FakeWorker[] = [];
   onmessage: ((e: { data: FromWorker }) => void) | null = null;
+  onerror: ((e: unknown) => void) | null = null;
   sent: unknown[] = [];
   ended = false;
   constructor() {
@@ -30,6 +31,8 @@ const store = new Map<string, string>([["lifeos.locale", "on"]]);
 
 beforeEach(() => {
   FakeWorker.made = [];
+  store.clear();
+  store.set("lifeos.locale", "on");
   vi.resetModules();
   vi.stubEnv("LIFEOS_DEVICE_WORKER", "/device/w/worker-x.js");
   vi.stubGlobal("Worker", FakeWorker);
@@ -53,6 +56,248 @@ const read = {
   say: {},
 } as never;
 
+describe("the switch's levels (Q-585 (a), W-237 A2)", () => {
+  const turned = async (search: string) => {
+    vi.stubGlobal("location", { search });
+    const { localLevel, localOn } = await import("./start");
+    return {
+      level: localLevel(),
+      on: localOn(),
+      kept: store.get("lifeos.locale") ?? null,
+    };
+  };
+  it("«si» keeps «on», «oggi» its own level, «no» takes either off; another word changes nothing", async () => {
+    store.clear();
+    expect(await turned("")).toEqual({ level: null, on: false, kept: null });
+    expect(await turned("?locale=si")).toEqual({ level: "on", on: true, kept: "on" });
+    expect(await turned("?locale=boh")).toEqual({ level: "on", on: true, kept: "on" });
+    expect(await turned("?locale=oggi")).toEqual({
+      level: "oggi",
+      on: true,
+      kept: "oggi",
+    });
+    expect(await turned("")).toEqual({ level: "oggi", on: true, kept: "oggi" });
+    expect(await turned("?locale=si")).toEqual({ level: "on", on: true, kept: "on" });
+    expect(await turned("?locale=no")).toEqual({ level: null, on: false, kept: null });
+  });
+
+  /** The browser's service worker side: what the page registers, and the caches it empties. */
+  const tended = async (level: string | null, search: string, now: string | null) => {
+    if (level) store.set("lifeos.locale", level);
+    else store.delete("lifeos.locale");
+    vi.stubGlobal("location", { search });
+    const caches = new Set(["pausa", "oggi-now", "oggi-1"]);
+    const active = now === null ? null : { scriptURL: "https://app.test" + now };
+    const registered: string[] = [];
+    vi.stubGlobal("caches", {
+      keys: async () => [...caches],
+      delete: async (n: string) => caches.delete(n),
+    });
+    vi.stubGlobal("navigator", {
+      serviceWorker: {
+        controller: active,
+        ready: Promise.resolve({ active: { scriptURL: "", postMessage: () => {} } }),
+        getRegistration: async () => (active ? { active, waiting: null } : undefined),
+        register: async (to: string) => void registered.push(to),
+        addEventListener: () => {},
+      },
+    });
+    const { tendShell } = await import("./shell");
+    await tendShell();
+    return { registered, caches: [...caches] };
+  };
+  const all = ["pausa", "oggi-now", "oggi-1"];
+  it("off and «on»: no service worker is registered, the push's stays as it is", async () => {
+    for (const level of [null, "on"])
+      for (const now of [null, "/sw.js"]) {
+        vi.resetModules();
+        expect(await tended(level, "", now)).toEqual({ registered: [], caches: all });
+      }
+  });
+  it("«oggi»: the push's file registered as the one that keeps the app", async () => {
+    const got = await tended("oggi", "", "/sw.js");
+    expect(got).toEqual({ registered: ["/sw.js?oggi"], caches: all });
+  });
+  it("turned off: the push's own again, its cache kept, the app's gone", async () => {
+    const got = await tended("oggi", "?locale=no", "/sw.js?oggi");
+    expect(got).toEqual({ registered: ["/sw.js"], caches: ["pausa"] });
+  });
+});
+
+describe("a whole day asked of the device (W-237 A2)", () => {
+  const day = { day: "2026-12-15", now: "2026-12-16T12:00:00Z", area: "oggi" } as const;
+  const start = async () => {
+    store.set("lifeos.locale", "oggi");
+    const m = await import("./start");
+    m.startDevice();
+    return { ...m, w: FakeWorker.made[0]! };
+  };
+  it("each answer goes to its own ask, whatever their order; an ask's and a day's never mix", async () => {
+    const { askDay, ask, w } = await start();
+    const [one, two, water] = [askDay(day), askDay({ ...day, day: null }), ask(read)];
+    expect(w.sent.map((m) => (m as { ask: number }).ask)).toEqual([1, 2, 3]);
+    w.say({ dayAnswer: 2, value: { day: "two", ms: 1 } });
+    w.say({ answer: 3, value: { off: true } });
+    w.say({ dayAnswer: 1, value: { day: "one", ms: 1 } });
+    await expect(one).resolves.toEqual({ day: "one", ms: 1 });
+    await expect(two).resolves.toEqual({ day: "two", ms: 1 });
+    await expect(water).resolves.toEqual({ off: true });
+  });
+  it("off with no worker, and at once when it ends", async () => {
+    const { askDay, w } = await start();
+    const waiting = askDay(day);
+    w.say({ off: "taken" });
+    await expect(waiting).resolves.toEqual({ off: true });
+    await expect(askDay(day)).resolves.toEqual({ off: true });
+  });
+  it("nobody signed in: no day is given until a sync goes through, on a later page too", async () => {
+    const { askDay, dayReady, w } = await start();
+    w.say({ state: { at: "synced", mark: 1, outbox: 0 } });
+    expect(dayReady()).toBe(true);
+    w.say({ state: { at: "stopped", why: "signed_out", detail: "", outbox: 0 } });
+    expect(dayReady()).toBe(false);
+    await expect(askDay(day)).resolves.toEqual({ off: true });
+    vi.resetModules();
+    FakeWorker.made = [];
+    const later = await start();
+    // the store's own first word is no answer of the server's
+    later.w.say({ state: { at: "synced", mark: 1, outbox: 0 } });
+    await expect(later.askDay(day)).resolves.toEqual({ off: true });
+    later.w.say({ state: { at: "syncing", outbox: 0 } });
+    later.w.say({ state: { at: "synced", mark: 1, outbox: 0 } });
+    void later.askDay(day);
+    expect(later.w.sent).toHaveLength(1);
+  });
+  it("a sync refused: with the network the day is the server's, on a later page too; with none the device's; a sync that goes through ends it", async () => {
+    const net = { onLine: true };
+    vi.stubGlobal("navigator", net);
+    const { askDay, dayReady, w } = await start();
+    w.say({ state: { at: "synced", mark: 1, outbox: 1 } });
+    w.say({ state: { at: "syncing", outbox: 1 } });
+    w.say({ state: { at: "stopped", why: "conflict", detail: "23505", outbox: 1 } });
+    expect(dayReady()).toBe(false);
+    await expect(askDay(day)).resolves.toEqual({ off: true });
+    vi.resetModules();
+    FakeWorker.made = [];
+    const later = await start();
+    later.w.say({ state: { at: "synced", mark: 1, outbox: 1 } });
+    await expect(later.askDay(day)).resolves.toEqual({ off: true });
+    net.onLine = false;
+    expect(later.dayReady()).toBe(true);
+    void later.askDay(day);
+    expect(later.w.sent).toHaveLength(1);
+    net.onLine = true;
+    later.w.say({ state: { at: "syncing", outbox: 1 } });
+    later.w.say({ state: { at: "synced", mark: 2, outbox: 0 } });
+    expect(later.dayReady()).toBe(true);
+  });
+});
+
+describe("another person signs in, or out, on this device (W-237)", () => {
+  const start = async (level: string) => {
+    store.set("lifeos.locale", level);
+    const m = await import("./start");
+    m.startDevice();
+    return { ...m, w: FakeWorker.made.at(-1)! };
+  };
+  const synced = { state: { at: "synced", mark: 1, outbox: 0 } } as const;
+  const through = [{ state: { at: "syncing", outbox: 0 } } as const, synced];
+  const act = { name: "addWater", args: [], now: "2026-12-18T12:00:00Z" };
+
+  it("«Esci» or a sign-in shuts it at once: no day, no write, its worker gone; a sync that goes through opens it", async () => {
+    vi.stubGlobal("navigator", { onLine: false });
+    for (const level of ["on", "oggi"]) {
+      vi.resetModules();
+      const { shut, isShut, askDay, askAct, w } = await start(level);
+      w.say(synced);
+      expect(isShut()).toBe(false);
+      shut();
+      expect([isShut(), w.ended]).toEqual([true, true]);
+      await expect(askDay({ day: null, now: act.now, area: "oggi" })).resolves.toEqual({
+        off: true,
+      });
+      // the next page: its worker opens, and nothing is asked of it till the server answered
+      vi.resetModules();
+      const next = await start(level);
+      next.w.say(synced);
+      await expect(next.askAct(act)).resolves.toEqual({ off: true });
+      expect([next.isShut(), next.dayReady()]).toEqual([true, false]);
+      for (const m of through) next.w.say(m);
+      expect(next.isShut()).toBe(false);
+    }
+  });
+
+  it("off, nothing is kept in the browser", async () => {
+    store.clear();
+    const { shut } = await import("./start");
+    shut();
+    expect([...store]).toEqual([]);
+  });
+
+  it("another's rows (403) shut it at either level; no session (401) only where the device draws the day", async () => {
+    const stopped = (why: "not_owner" | "signed_out") =>
+      ({ state: { at: "stopped", why, detail: "", outbox: 1 } }) as const;
+    for (const [level, why, is] of [
+      ["on", "not_owner", true],
+      ["oggi", "not_owner", true],
+      ["on", "signed_out", false],
+      ["oggi", "signed_out", true],
+    ] as const) {
+      store.clear();
+      vi.resetModules();
+      const { isShut, w } = await start(level);
+      w.say(stopped(why));
+      expect(isShut(), `${level} ${why}`).toBe(is);
+    }
+  });
+});
+
+describe("the worker begun by the page itself, before its scripts (W-237)", () => {
+  const run = async (level: string | null, search = "") => {
+    if (level) store.set("lifeos.locale", level);
+    else store.delete("lifeos.locale");
+    vi.stubGlobal("location", { search });
+    vi.stubGlobal("window", globalThis);
+    const m = await import("./start");
+    new Function(m.EARLY)();
+    return m;
+  };
+  afterEach(() => {
+    delete (globalThis as { lifeosEarly?: unknown }).lifeosEarly;
+  });
+  it("only at the level «oggi», and not while the switch is turned", async () => {
+    await run(null);
+    await run("on");
+    await run("oggi", "?locale=no");
+    expect(FakeWorker.made).toHaveLength(0);
+  });
+  it("is the page's one worker, and what it said before is heard", async () => {
+    const { deviceState, dayReady, startDevice, askDay } = await run("oggi");
+    const w = FakeWorker.made[0]!;
+    w.say({ state: { at: "synced", mark: 7, outbox: 0 } });
+    startDevice();
+    expect(FakeWorker.made).toHaveLength(1);
+    expect(deviceState()).toEqual([{ state: { at: "synced", mark: 7, outbox: 0 } }]);
+    expect(dayReady()).toBe(true);
+    void askDay({ day: null, now: "2026-12-16T12:00:00Z", area: "oggi" });
+    expect(w.sent).toHaveLength(1);
+  });
+  it("its script not loaded, before the page's own were in: its end too", async () => {
+    const { deviceOn, startDevice } = await run("oggi");
+    FakeWorker.made[0]!.onerror?.({});
+    startDevice();
+    expect([deviceOn(), FakeWorker.made.length]).toEqual([false, 1]);
+  });
+  it("its end, said before: no other starts on this page", async () => {
+    const { deviceOn, startDevice } = await run("oggi");
+    const w = FakeWorker.made[0]!;
+    w.say({ failed: "store held" });
+    startDevice();
+    startDevice();
+    expect([deviceOn(), w.ended, FakeWorker.made.length]).toEqual([false, true, 1]);
+  });
+});
+
 describe("the device's end on the page (DT-60)", () => {
   for (const word of [{ off: "taken" }, { failed: "store held" }] as FromWorker[]) {
     it(`«${Object.keys(word)[0]}»: the waiting ask answers off, the worker ends, none starts again`, async () => {
@@ -75,6 +320,27 @@ describe("the device's end on the page (DT-60)", () => {
     });
   }
 
+  it("its script does not load: as «failed», the waiting ask answers off; an error once it spoke ends nothing", async () => {
+    const { ask, deviceOn, heard, startDevice } = await import("./start");
+    startDevice();
+    const w = FakeWorker.made[0]!;
+    const words: FromWorker[] = [];
+    heard((m) => words.push(m));
+    const waiting = ask(read);
+    w.onerror?.({});
+    await expect(waiting).resolves.toEqual({ off: true });
+    expect([deviceOn(), w.ended]).toEqual([false, true]);
+    expect(words).toEqual([{ failed: expect.any(String) }]);
+
+    vi.resetModules();
+    const spoke = await import("./start");
+    spoke.startDevice();
+    const it = FakeWorker.made.at(-1)!;
+    it.say({ state: { at: "loading" } });
+    it.onerror?.({});
+    expect(spoke.deviceOn()).toBe(true);
+  });
+
   it("a state word keeps it on", async () => {
     const { ask, deviceOn, startDevice } = await import("./start");
     startDevice();
@@ -85,5 +351,31 @@ describe("the device's end on the page (DT-60)", () => {
     w.say({ answer: 1, value: { off: true } });
     await expect(waiting).resolves.toEqual({ off: true });
     expect(w.ended).toBe(false);
+  });
+
+  it("an act: asked by its number, answered apart from an ask; off when the worker goes", async () => {
+    const { ask, askAct, heard, startDevice } = await import("./start");
+    const act = {
+      name: "addWater",
+      args: ["2026-12-18", 250],
+      now: "2026-12-18T12:00:00Z",
+    };
+    await expect(askAct(act)).resolves.toEqual({ off: true });
+    startDevice();
+    const w = FakeWorker.made[0]!;
+    const words: FromWorker[] = [];
+    heard((m) => words.push(m));
+    const box = ask(read);
+    const one = askAct(act);
+    expect(w.sent.at(-1)).toEqual({ ask: 2, act });
+    const value = { value: { id: "x", undo: "device:t" }, wrote: true, ms: 3 };
+    w.say({ actAnswer: 2, value });
+    await expect(one).resolves.toEqual(value);
+    // its answer is no word of the device's state
+    expect(words).toEqual([]);
+    const two = askAct(act);
+    w.say({ off: "taken" });
+    await expect(two).resolves.toEqual({ off: true });
+    await expect(box).resolves.toEqual({ off: true });
   });
 });

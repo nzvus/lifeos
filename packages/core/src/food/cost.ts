@@ -13,6 +13,7 @@
  *   what has no price instead of showing a smaller number as the whole.
  */
 import Big from "big.js";
+import { hundredth } from "./hundredth";
 
 /** The snapshot field: cents per 100 g (or ml) of the line, 2 decimals. */
 export const PRICE_FIELD = "cents";
@@ -125,11 +126,11 @@ export function entryCost(
   const missing: string[] = [];
   for (const l of lines) {
     const qty = new Big(l.quantity).times(times);
-    const k = new Big(l.values["kcal"] ?? "0").times(qty).div(100);
+    const k = hundredth(new Big(l.values["kcal"] ?? "0").times(qty));
     kcal = kcal.plus(k);
     const c = centsPer100(l.values);
     if (c !== null) {
-      cents = cents.plus(c.times(qty).div(100));
+      cents = cents.plus(hundredth(c.times(qty)));
       pricedKcal = pricedKcal.plus(k);
     } else if (k.gt(0)) missing.push(l.name);
   }

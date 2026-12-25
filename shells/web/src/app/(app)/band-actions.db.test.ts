@@ -6,6 +6,7 @@ import type { Db } from "@lifeos/core/db/db";
 import { entries, entryValues } from "@lifeos/core/db/schema";
 import { createTestDb, createTestUser } from "@lifeos/core/db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "@lifeos/core/identity/owner";
+import { restoreEntry, trashEntry } from "@lifeos/core/entries";
 import { day, minutes, night, none, ROME } from "@lifeos/core/band/test-band";
 import type { BandRows, Fact } from "@lifeos/core/band";
 import { bandRun, RUN_EVERY_MS } from "@/features/band/run";
@@ -98,8 +99,11 @@ const rowsOf = async (o: Owner) => ({
   ),
 });
 /** A phone signed in as `owner`, its runs an hour apart; `seen`: the facts it sent. */
-function phone(owner: Owner) {
-  const { hand } = handOf([fileOf(ROWS)], answered("yes"));
+function phone(owner: Owner, files: BandRows[] = [ROWS]) {
+  const { hand } = handOf(
+    files.map((f) => fileOf(f)),
+    answered(files.length > 1 ? "silent" : "yes"),
+  );
   const seen: Fact[][] = [];
   let at = NOW.getTime() - RUN_EVERY_MS;
   const kept = keptOf();
@@ -147,6 +151,37 @@ describe("the band's road to the rows (BD-44, DT-67, W-233)", () => {
     expect(p.seen).toHaveLength(2);
     expect(await rowsOf(a)).toEqual(stored);
     expect(state.drawn).toBe(1);
+  });
+
+  it("a day binned while half made and restored once it is whole gets the whole count (band-2)", async () => {
+    const noon = {
+      ...ROWS,
+      days: [],
+      nights: [],
+      minutes: ROWS.minutes.filter((m) => m.at < Date.parse("2026-06-11T10:00Z") / 1000),
+    };
+    const p = phone(a, [noon, ROWS]);
+    const count = async () =>
+      (await rowsOf(a)).values
+        .filter((v) => v.field === "steps")
+        .map((v) => Number(v.num));
+    await p.next();
+    const [row] = (await rowsOf(a)).entries;
+    expect(await count()).toEqual([300]);
+    await trashEntry(db, a, row!.id);
+    await p.next();
+    await p.next();
+    expect(await count()).toEqual([300]); // still in the bin
+    expect(
+      (await rowsOf(a)).entries.find((e) => e.id === row!.id)!.deletedAt,
+    ).not.toBeNull();
+    await restoreEntry(db, a, row!.id);
+    await p.next();
+    expect(await count()).toEqual([1200]);
+    // taken now: no request more
+    const sent = p.seen.length;
+    await p.next();
+    expect(p.seen).toHaveLength(sent);
   });
 
   it("another person's facts are refused, and no row of either is written (PAT-21)", async () => {

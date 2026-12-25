@@ -202,29 +202,75 @@ export async function readSessionScores(
 
 type BoxScore = NonNullable<ReturnType<typeof sessionBox>["score"]>;
 
+/** Each past session's text once an object, as a small number: two that differ never share one. */
+const sessionNumbers = new Map<string, number>();
+const numberOf = new WeakMap<HistorySession, number>();
+let lastNumber = 0;
+function numbered(h: HistorySession): number {
+  let n = numberOf.get(h);
+  if (n === undefined) {
+    const text = JSON.stringify(h);
+    n = sessionNumbers.get(text);
+    if (n === undefined) {
+      if (sessionNumbers.size >= 4_000) sessionNumbers.clear();
+      sessionNumbers.set(text, (n = lastNumber += 1));
+    }
+    numberOf.set(h, n);
+  }
+  return n;
+}
+/**
+ * The advices given last, by the text of all they come from: a past session is judged again for its
+ * chart, its exercises' and the usual progressione, on every day drawn after it (W-237 A1). An
+ * advice is a function of these alone, so an old one is never wrong. `pace`: his seconds per
+ * rep, when the exercise had too few of its own and they were read; null: any day's gives the same.
+ */
+const advised = new Map<string, { advice: Advice; pace: number | null }>();
+
 /** What the gym proposes for an exercise from its sessions before (E6), as every reader asks. */
-const adviser =
-  (
-    byId: ReadonlyMap<string, Awaited<ReturnType<typeof readExercises>>[number]>,
-    timing: ReturnType<typeof learnTiming>,
-    rack: Rack | null,
-  ) =>
-  (
+export const adviser = (
+  byId: ReadonlyMap<string, Awaited<ReturnType<typeof readExercises>>[number]>,
+  timing: Pick<ReturnType<typeof learnTiming>, "secPerRep">,
+  rack: Rack | null,
+) => {
+  const exercises = new Map<string | undefined, string>();
+  return (
     id: string | undefined,
     h: readonly HistorySession[],
     now: Pick<HistorySession, "place" | "day">,
-  ) => {
+  ): Advice => {
     const e = id ? byId.get(id) : undefined;
-    return adviseExercise({
+    let of = exercises.get(id);
+    if (of === undefined) {
+      const { name, pattern, unilateral, equipment, loadStepKg, restS, setupS } = e ?? {};
+      of = JSON.stringify([
+        [name, pattern, unilateral, equipment, loadStepKg, restS, setupS],
+        rack,
+      ]);
+      exercises.set(id, of);
+    }
+    const key = `${of} ${now.place} ${now.day} ${h.map(numbered).join(" ")}`;
+    const had = advised.get(key);
+    if (had && (had.pace === null || had.pace === timing.secPerRep)) return had.advice;
+    let pace: number | null = null;
+    const advice = adviseExercise({
       pattern: e?.pattern ?? null,
       unilateral: e?.unilateral ?? false,
       step: stepOf(e?.name ?? "", e, h, rack),
       history: h,
       now,
-      timing,
+      timing: {
+        get secPerRep() {
+          return (pace = timing.secPerRep);
+        },
+      },
       settings: { restS: e?.restS ?? undefined, setupS: e?.setupS ?? undefined },
     });
+    if (advised.size >= 4_000) advised.clear();
+    advised.set(key, { advice, pace });
+    return advice;
   };
+};
 
 /** A session as its box draws it: its score and its cube. */
 export type SessionView = {

@@ -18,6 +18,7 @@ import {
   estimateSet,
   newFoodFromCode,
   offerFromCode,
+  packPrice,
   saveFood,
   saveProduct,
   setPack,
@@ -262,6 +263,34 @@ describe("a confezione made on a screen (W-201, FD-03)", () => {
     expect(await named("format", "300\u00a0g")).toBe(pack!.id);
     expect(await revertToken(r.ok && r.undo)).toBe(true);
     expect(await named("format", "grosso")).toBe(pack!.id);
+    expect(await ownerTables(db, a)).toEqual(before);
+  });
+
+  it("«Annulla» of a price typed on a pack gives that day's rows back, both of a merge (undo-2)", async () => {
+    const brand = (await named("product", "Altra"))!;
+    expect(await addPack(brand, 640, "g")).toBeNull();
+    const pack = (await named("format", "640\u00a0g"))!;
+    expect(await packPrice(pack, 2)).not.toHaveProperty("refused");
+    // two prices of one day, as a merge of two packs leaves them; one of another size
+    const [day] = await db.select().from(s.priceObservations);
+    await db
+      .insert(s.priceObservations)
+      .values({ ...day!, id: undefined, cents: 150, packageQty: "500" });
+    const before = await ownerTables(db, a);
+    const r = await packPrice(pack, 3.5);
+    expect(await ownerTables(db, a)).not.toEqual(before);
+    expect(await revertToken("undo" in r && r.undo)).toBe(true);
+    expect(await ownerTables(db, a)).toEqual(before);
+  });
+
+  it("«Annulla» of a micro typed on a food gives its row back as it was (undo-2)", async () => {
+    // a value with no source: a second write called it «typed»
+    await db
+      .insert(s.catalogValues)
+      .values({ userId: a.id, itemId: soup, field: "fe", num: "1.2", confidence: "0.5" });
+    const before = await ownerTables(db, a);
+    const r = await estimateSet(soup, "fe", 3);
+    expect(await revertToken("undo" in r && r.undo)).toBe(true);
     expect(await ownerTables(db, a)).toEqual(before);
   });
 });

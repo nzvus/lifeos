@@ -394,14 +394,6 @@
   "320 /oggi/piano open 1": [
     "text: p.k-meta «Nessun ciclo: passi che si danno» in «Cicli #»"
   ],
-  "320 full /aggiungi/assunzione": [
-    "text: a.k-link «Più cose insieme (un caffè col l»"
-  ],
-  "320 full /aggiungi/assunzione/nuova": [
-    "text: span.k-help «Quanto pesa ciò che prendi ogni »",
-    "text: span.k-help «Sopra le # kcal ogni # è più un » in «In una dose»",
-    "text: span.k-help «Un espresso ≈ #–# mg.» in «In una dose»"
-  ],
   "320 full /aggiungi/pasto": [
     "art: span.k-num.b2 «# g» over the box's drawing in «Cena»",
     "art: span.k-num.b3 «#,#» over the box's drawing in «Oggi»",
@@ -678,6 +670,7 @@
   "320 full /corpo/elenco?vista=percorsi": [],
   "320 full /corpo/elenco?vista=percorsi open": [
     "art: span.k-factlabel «A piedi» over the box's drawing in «Casa – ufficio»",
+    "art: span.k-factlabel «Link alla mappa» over the box's drawing in «Casa – ufficio»",
     "siblings: column off # px in k-box «Casa – ufficio»"
   ],
   "320 full /corpo/elenco?vista=schede": [
@@ -704,17 +697,9 @@
     "text: span.k-num «#,# kg» in «Andamento»",
     "text: span.k-num «#,# kg» in «Sessioni» ×6"
   ],
-  "320 full /corpo/esercizio/nuovo": [
-    "text: span.k-help «Con i manubri il carico si scriv»",
-    "text: span.k-help «Decide serie, ripetizioni e recu»"
-  ],
   "320 full /corpo/percorso/:id": [
     "text: span.k-body.v «—»",
     "text: span.k-label «Link alla mappa»"
-  ],
-  "320 full /corpo/percorso/nuovo": [
-    "text: span.k-help «Da «Condividi» nelle indicazioni»",
-    "text: span.k-help «Vuoto a piedi o di corsa: tutto »"
   ],
   "320 full /corpo/piano": [],
   "320 full /corpo/scheda/:id": [],
@@ -1475,14 +1460,6 @@
   "360 /oggi/piano open 1": [
     "text: p.k-meta «Nessun ciclo: passi che si danno» in «Cicli #»"
   ],
-  "360 full /aggiungi/assunzione": [
-    "text: a.k-link «Più cose insieme (un caffè col l»"
-  ],
-  "360 full /aggiungi/assunzione/nuova": [
-    "text: span.k-help «Quanto pesa ciò che prendi ogni »",
-    "text: span.k-help «Sopra le # kcal ogni # è più un » in «In una dose»",
-    "text: span.k-help «Un espresso ≈ #–# mg.» in «In una dose»"
-  ],
   "360 full /aggiungi/pasto": [
     "art: span.k-num.b2 «# g» over the box's drawing in «Cena»",
     "art: span.k-num.b3 «#,#» over the box's drawing in «Oggi» ×2",
@@ -1763,7 +1740,8 @@
   ],
   "360 full /corpo/elenco?vista=percorsi": [],
   "360 full /corpo/elenco?vista=percorsi open": [
-    "art: span.k-factlabel «A piedi» over the box's drawing in «Casa – ufficio»"
+    "art: span.k-factlabel «A piedi» over the box's drawing in «Casa – ufficio»",
+    "art: span.k-factlabel «Link alla mappa» over the box's drawing in «Casa – ufficio»"
   ],
   "360 full /corpo/elenco?vista=schede": [
     "row: div.k-hrow.k-sortband has uneven gaps"
@@ -1790,17 +1768,9 @@
     "text: span.k-num «#,# kg» in «Andamento»",
     "text: span.k-num «#,# kg» in «Sessioni» ×6"
   ],
-  "360 full /corpo/esercizio/nuovo": [
-    "text: span.k-help «Con i manubri il carico si scriv»",
-    "text: span.k-help «Decide serie, ripetizioni e recu»"
-  ],
   "360 full /corpo/percorso/:id": [
     "text: span.k-body.v «—»",
     "text: span.k-label «Link alla mappa»"
-  ],
-  "360 full /corpo/percorso/nuovo": [
-    "text: span.k-help «Da «Condividi» nelle indicazioni»",
-    "text: span.k-help «Vuoto a piedi o di corsa: tutto »"
   ],
   "360 full /corpo/piano": [],
   "360 full /corpo/scheda/:id": [],

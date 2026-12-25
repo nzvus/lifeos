@@ -28,6 +28,8 @@ const fake = vi.hoisted(() => {
       useRef: (v: unknown) => slot(() => ({ current: v })).v,
       useCallback: (f: unknown) => f,
       useMemo: (f: () => unknown) => f(),
+      // no provider is drawn: a context's own first value
+      useContext: (c: { _currentValue: unknown }) => c._currentValue,
       useEffect: () => {},
       useLayoutEffect: () => {},
     },
@@ -39,6 +41,7 @@ vi.mock("react", async (orig) => ({ ...(await orig<object>()), ...fake.react }))
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
 
 import { undoLast } from "../../../../../packages/kit/src/keys";
+import { WORDS } from "../../../../../packages/kit/src/words";
 import { useToast } from "@lifeos/kit";
 import { MealIngredients } from "@/features/library/MealIngredients";
 import { useObjectVerbs, type VerbServer } from "@/features/objects/use-object-verbs";
@@ -130,8 +133,14 @@ const cube = {
 } as unknown as CubeData;
 
 /** The gym with one set done; `lit`: that set's bar tapped. Every action fails as `fail` does. */
-function gym(fail: () => Promise<unknown>, d = done(), lit = true) {
-  const names = ["change", "side", "rest", "setup", "sets"];
+function gym(
+  fail: (...a: unknown[]) => Promise<unknown>,
+  d = done(),
+  lit = true,
+  /** The sets the page reads, when they change meanwhile. */
+  read: { done: DoneSet[] } = { done: [d] },
+) {
+  const names = ["change", "side", "rest", "setup", "sets", "tick"];
   const actions = Object.fromEntries(
     names.map((k) => [k, fail]),
   ) as unknown as GymActions;
@@ -152,7 +161,7 @@ function gym(fail: () => Promise<unknown>, d = done(), lit = true) {
           toAdd: [],
           routine: null,
         },
-        exercises: [exercise(d)],
+        exercises: [{ ...exercise(d), done: read.done }],
         catalog: [],
         actions,
       }),
@@ -162,6 +171,7 @@ function gym(fail: () => Promise<unknown>, d = done(), lit = true) {
         onPick: (i: number) => void;
       },
       tiles: props(tree, (p) => Array.isArray(p["steps"]))!["steps"] as Tile[],
+      key: props(tree, (p) => "share" in p) as { onClick: () => void },
       word: props(tree, (p) => typeof p["text"] === "string")?.["text"],
     };
   };
@@ -244,13 +254,16 @@ describe("gym-4: a change to a saved set that is not stored goes back and is sai
 });
 
 describe("undo-3: an «Annulla» that is not done says so", () => {
-  /** A done set taken off in the gym, and the page's toast; `tick` puts the set back. */
-  const taken = async (tick: () => Promise<string | null>) => {
+  /** A done set taken off in the gym, and the page's toast; `revert` puts the set back. */
+  const taken = async (revert: () => Promise<boolean>) => {
     const see = () =>
       fake.draw(() => {
         const { say, toast } = useToast();
         const poi = usePoi({
-          actions: { untick: async () => true, tick } as unknown as GymActions,
+          actions: {
+            untick: async () => ({ undo: "t" }),
+            revert,
+          } as unknown as GymActions,
           catalog: [],
           say,
           no: say,
@@ -266,29 +279,92 @@ describe("undo-3: an «Annulla» that is not done says so", () => {
   };
 
   it("no network: said and offered again; done, it is spent", async () => {
-    const tick = vi.fn<() => Promise<string | null>>().mockImplementation(lost);
-    const see = await taken(tick);
+    const revert = vi.fn<() => Promise<boolean>>().mockImplementation(lost);
+    const see = await taken(revert);
     see().putBack();
     await landed();
     expect(see().now).toMatchObject({ text: NOT_SAVED, undoable: true });
     // Ctrl+Z has it too
     expect(undoLast()).toBe(true);
     await landed();
-    tick.mockResolvedValue(null);
+    revert.mockResolvedValue(true);
     see().putBack();
     await landed();
-    expect([see().now, undoLast(), tick.mock.calls.length]).toEqual([null, false, 3]);
+    expect([see().now, undoLast(), revert.mock.calls.length]).toEqual([null, false, 3]);
   });
 
   it("refused: said in its words, not offered again", async () => {
-    const see = await taken(async () => "Questa serie non c’è più.");
+    const see = await taken(async () => false);
     see().putBack();
     await landed();
     expect(see().now).toMatchObject({
-      text: "Questa serie non c’è più.",
+      text: WORDS.undone,
       undoable: false,
     });
     expect(undoLast()).toBe(false);
+  });
+});
+
+describe("a set is changed and saved by what was tapped alone", () => {
+  it("gym-2: reps, then RIR before the page reads them back: each sends its own number", async () => {
+    const change = vi.fn(async () => null);
+    const see = gym(change);
+    const tile = (k: string) => see().tiles.find((t) => t.key === k)!;
+    tile("reps").more!.onClick();
+    tile("rir").less!.onClick();
+    await landed();
+    expect(change.mock.calls).toEqual([
+      ["e", 0, { reps: "9" }],
+      ["e", 0, { rir: "2" }],
+    ]);
+  });
+
+  /** «Parti», «Vai», «Fatto»: the second set ticked. */
+  const tick = (see: ReturnType<typeof gym>) => {
+    for (const _ of ["start", "go", "done"]) see().key.onClick();
+  };
+
+  it("gym-6: a load stepped before the save lands is the next set's, and stays", async () => {
+    const read = { done: [done()] };
+    const see = gym(async () => ({ position: 1 }), done(), false, read);
+    tick(see);
+    see()
+      .tiles.find((t) => t.key === "kg")!
+      .more!.onClick();
+    const stepped = shown(see().tiles, "kg");
+    await landed();
+    read.done = [done(), done({ position: 1, endedAt: 1_800_000_100_000 })];
+    expect([stepped, shown(see().tiles, "kg")]).toEqual(["42,5", "42,5"]);
+  });
+
+  it("devices-3: a set that went to another place has its RIR changed there", async () => {
+    const change = vi.fn<(...a: unknown[]) => Promise<unknown>>(async (_e, _p, input) =>
+      "reps" in (input as object) && "warmup" in (input as object)
+        ? { position: 4 }
+        : null,
+    );
+    const see = gym(change, done(), false);
+    tick(see);
+    see()
+      .tiles.find((t) => t.key === "rir")!
+      .less!.onClick();
+    await landed();
+    expect(change.mock.calls.at(-1)).toEqual(["e", 4, { rir: "2" }]);
+  });
+
+  it("devices-7: a set whose answer is lost is ticked again with its own id", async () => {
+    const ids: unknown[] = [];
+    const see = gym(
+      (_e, _p, _i, timing) => (ids.push((timing as { id: string }).id), lost()),
+      done(),
+      false,
+    );
+    for (const _ of [1, 2]) {
+      tick(see);
+      await landed();
+      expect(see().word).toBe(NOT_SAVED);
+    }
+    expect([ids.length, new Set(ids).size]).toEqual([2, 1]);
   });
 });
 

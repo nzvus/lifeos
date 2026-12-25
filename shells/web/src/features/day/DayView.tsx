@@ -49,7 +49,8 @@ import { Timeline, type Part } from "./Timeline";
 import { mealRoleAt, type RoleBounds } from "@lifeos/core/kinds/registry";
 import { MEAL_ROLE_WORDS } from "./words";
 import { WaterRow, type Water } from "./WaterRow";
-import { AddThings, type HeldAdd } from "@/features/add/AddThings";
+import { AddThings, useAddThings, type HeldAdd } from "@/features/add/AddThings";
+import { isLine } from "@lifeos/core/things/things";
 import { pendingRows, usePending } from "@/features/add/pending";
 import { tapPlanned, type PlanLog } from "./plan-tap";
 import type { Shelved } from "@lifeos/core/food/to-library";
@@ -147,14 +148,11 @@ export function DayView({
   arrived = null,
   opens,
   clock,
-  cibi: heldFoods,
   brands: heldBrands,
   add,
 }: {
   /** The add in place on an empty time (Q-58 (a)): the things the page brought (Q-265 (a)). */
   add?: HeldAdd<"onClose" | "rankAt" | "at">;
-  /** The foods to add to an entry from its open box (his §261), with their closed boxes (S5). */
-  cibi?: Held<NonNullable<Parameters<typeof EntryRow>[0]["cibi"]>[number]>;
   /** Each food's brands and their packs, by food id: a line's drop-down (Q-238 (a)). */
   brands?: Held<readonly [string, Brands[string]]>;
   /** The day's entries, timed and not, and its water: held lists too (DT-62, task 2). */
@@ -182,9 +180,9 @@ export function DayView({
   };
 }) {
   const go = useGo();
-  const foods = useHeld(heldFoods ?? NO_HELD);
-  const things = useHeld(add?.things ?? NO_HELD);
-  const scores = useHeld(add?.voti ?? NO_HELD);
+  const { things, scores } = useAddThings(add);
+  // the foods an entry's open box adds from (his §261): the add's own rows (PAT-109, S5)
+  const foods = useMemo(() => things.filter(isLine), [things]);
   const allRows = useHeld(heldRows);
   const allUntimed = useHeld(heldUntimed);
   const water = useHeld(heldWater ?? NO_HELD)[0] ?? null;

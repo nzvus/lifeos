@@ -44,14 +44,6 @@
     "k-word": 20,
     "style": 1
   },
-  "shells/web/src/app/(app)/aggiungi/assunzione/page.tsx": {
-    "className": 7,
-    "k-word": 8
-  },
-  "shells/web/src/app/(app)/layout.tsx": {
-    "className": 1,
-    "k-word": 1
-  },
   "shells/web/src/app/(app)/loading.tsx": {
     "className": 7,
     "k-word": 7
@@ -90,10 +82,6 @@
     "className": 14,
     "k-word": 14
   },
-  "shells/web/src/features/food/IntakeForm.tsx": {
-    "className": 6,
-    "k-word": 6
-  },
   "shells/web/src/features/gallery/ObjectDemo.tsx": {
     "className": 6,
     "k-word": 6
@@ -105,10 +93,6 @@
   "shells/web/src/features/library/PantryActions.tsx": {
     "className": 2,
     "k-word": 2
-  },
-  "shells/web/src/features/library/RouteForm.tsx": {
-    "className": 6,
-    "k-word": 6
   },
   "shells/web/src/features/money/MovementForm.tsx": {
     "className": 9,

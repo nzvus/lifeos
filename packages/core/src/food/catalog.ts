@@ -535,6 +535,22 @@ async function estimateRows(
   return { ...overBrands(est, [...asked], OVER_BRANDS, uses), names };
 }
 
+/** Every food and marca out of the trash, the archived too, by id. */
+export async function readFoodIds(db: Db, owner: Owner): Promise<string[]> {
+  const rows = await db
+    .select({ id: catalogItems.id })
+    .from(catalogItems)
+    .where(
+      and(
+        ownedBy(catalogItems, owner),
+        inArray(catalogItems.catalog, ["food", "product"]),
+        isNull(catalogItems.deletedAt),
+      ),
+    )
+    .orderBy(catalogItems.id);
+  return rows.map((r) => r.id);
+}
+
 /**
  * The estimates of these foods (core/food/kinds and micros) and their compounds, by food: for the
  * lines of a day. A food with brands reads their values (ADR-0068), from the page's `choices`.
@@ -567,7 +583,11 @@ export async function readFoodEstimates(
     choices,
   );
   // the food's name, for the factors a study measured on that very food (Q-449 (a)): no new read
-  for (const [id, v] of out) v[NAME_FIELD] = names.get(id)!;
+  for (const [id, v] of out) {
+    v[NAME_FIELD] = names.get(id)!;
+    // given to many readers and changed by none: `frozenText` remembers it
+    Object.freeze(v);
+  }
   return out;
 }
 
@@ -618,18 +638,6 @@ export async function readIntakeDays(
       else by.set(`${itemId} ${day}`, { itemId, day, n: 1 });
     }
   return [...by.values()];
-}
-
-/** How often each item was logged as an «assunzione» since `since` (the «Al volo» row, FOOD-44). */
-export async function readIntakeUses(
-  db: Db,
-  owner: Owner,
-  since: IsoDate,
-): Promise<Map<string, number>> {
-  const uses = new Map<string, number>();
-  for (const d of await readIntakeDays(db, owner, since))
-    uses.set(d.itemId, (uses.get(d.itemId) ?? 0) + d.n);
-  return uses;
 }
 
 /**
