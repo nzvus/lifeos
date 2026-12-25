@@ -290,14 +290,6 @@ export default async function KitPage({
             </span>
           ))}
         </div>
-        <span className="k-label">Su un pulsante: la piastrella piena</span>
-        <div className="k-line g3" style={{ flexWrap: "wrap" }}>
-          {ICONS.slice(0, 8).map(([fam, kind]) => (
-            <span key={fam + kind} className={"fam-" + fam + " sub-" + kind}>
-              <Glyph of={{ fam, kind, sub: kind }} size="m" tile />
-            </span>
-          ))}
-        </div>
         <span className="k-label">Misure: xs · s · m · l · xl</span>
         <div className="k-line g3 base">
           {(["xs", "s", "m", "l", "xl"] as const).map((s) => (

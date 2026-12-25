@@ -39,15 +39,14 @@ file when «Needs you» passes 30 (Q-307 (a)).
 
 ### Version one: closed, 24 Dec (Q-681 (a))
 
-These seven, in this order, and nothing else. **Work outside them stops**, but for a fault that loses data, #679 (approved by the
-user) and the import of the band's past, part of the second. A new idea goes to the next list, or takes the place of one of the
+These seven, in this order, and nothing else. **Work outside them stops**, but for a fault that loses data and the import of the band's past, part of the second. A new idea goes to the next list, or takes the place of one of the
 seven: the user says which. It ends after a week of the user's own use, not at our ticks (`2026-12-24-one-app/proposal.md` §5). Then
 the trial card of the week. A look not yet seen by the user still waits for their eyes.
 
 | # | What | Owner | What is left |
 |---|---|---|---|
 | 1 | What repeats is on the day, one tap (PL-40, PL-44) | the lead of `plan-repeat` (lifeos 1) | built in part (aa86a9d4), its tests green, no pull request: the floors' rows, the whole path in a browser, the pictures, the user's eyes, merge |
-| 2 | The band in Oggi, today too (W-233) | the lead of `band-seen` (lifeos 1) | 9bcfa6f3 says in Oggi when no file is chosen and sends before Gadgetbridge is asked: typecheck, build, the simulated phone (being mended) to prove the step that broke; #675 after the first real read. To build: read the file at each opening when it is newer; «Smartband» says up to which hour. The past, from the user's files: a dry run, the counts by month to the user, the write after their yes |
+| 2 | The band in Oggi, today too (W-233) | the lead of `band-seen` (lifeos 1) | 9bcfa6f3 says in Oggi when no file is chosen and sends before Gadgetbridge is asked: typecheck, build, the simulated phone (being mended) to prove the step that broke; #675 after the first real read. To build: read the file at each opening when it is newer; «Smartband» says up to which hour. The past: the road is built (#723), the write waits for the user's yes (Q-684) |
 | 3 | A rough kcal total for a day not closed | free: nobody holds it | all: how it is typed on the day; that it holds what is already logged; what it does to the voto and the week's mean. The calendar's mark is on the next list |
 | 4 | Adding never opens an old page (W-42) | free: the food's lead ended; branch `data-w42` | esercizi built, wait for the user's eyes; assunzioni and percorsi, each stopped by a field no box edits (dose and unit; the Maps link); the schede's «+» |
 | 5 | From the day to the Elenco with one icon (W-159, W-56) | free: the food's lead ended; `data-w159`, `data-w56` | both built, neither seen on a screen: photos, the user's eyes, merge. «Nell'Elenco» as a word was refused: an icon |
@@ -369,6 +368,8 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
   **Waits on:** the desktop (awake from 09:00 and 21:00).
 
 ## Decided by Claude
+
+- **25 Dec, night, the lead of the app, each undone as said:** (1) #679 goes live with the wider value tile, by fleet's master; undo: `min-width: 64px` out of `packages/kit/styles/kit.css` (81e8a320), and the layout check is red again on 19 lines. (2) «Esci» calls Better Auth's address itself: 12 KB less on Impostazioni, which was over its cap; undo: `authClient.signOut()` in `SignOut.tsx`. (3) The six gallery photos are CI's own, each looked at; undo: `git revert`. (4) #689 merged after a second reader, two lines mended; undo: `git revert -m 1 c1f1b760`. (5) The band's past (#723): a day the user typed is never touched, a row carries its mark, the write asks for the count just made; nothing written; undo: `git revert -m 1 3ba0082b`.
 
 - **24 Dec, the sixth lead, point 4 (`adding-24`), each undone by `git revert` of its commit:** (1) An assunzione's «+» takes name and dose in one line and refuses a name with no weight: a dose is never guessed. (2) Its caffeina and creatina are typed for one dose and kept per 100. (3) A percorso is made on foot, all else empty. (4) A percorso's map is refused by every door when it is not a Google Maps link; before, only the old form asked. (5) The schede's «+» stays: the user named three. **25 Dec, on the user's yes (pictures 1 to 3):** (6) an assunzione's box has the key that puts its dose on the day, as in picture 1; undo: its lines in `Library.tsx`. (7) «Link alla mappa» lies over a percorso's faint drawing as «A piedi» did: one case more in `conformity-baseline.json` at 320 and 360, not mended, because its cause (see-through tiles, VIS-111) is parked and the picture was approved; undo: the two lines out.
 

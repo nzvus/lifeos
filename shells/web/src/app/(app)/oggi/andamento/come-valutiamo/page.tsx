@@ -90,7 +90,7 @@ export default async function ScoresPage({
         </Say>
         {subject ? (
           <>
-            <Box rail={false} entry={subject} />
+            <Box density="row" rail={false} entry={subject} />
             {score && score.parts.length > 0 && (
               <Skyline
                 fam={page.fam}

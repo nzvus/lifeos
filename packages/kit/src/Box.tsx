@@ -18,6 +18,7 @@ import { HoldHead } from "./HoldHead";
 import { Rail } from "./Rail";
 import type { GlyphOf } from "./glyph";
 import { Score, ScoreBars, type CriteriaData } from "./Score";
+import { SecondLine } from "./SecondLine";
 import { F, type State } from "./format";
 
 export type BoxEntry = {
@@ -123,9 +124,8 @@ export function Box({
   door = null,
   onDoor,
   scoreElsewhere: scoreElsewhere = false,
-  bands = false,
   lead = true,
-  drawing = true,
+  drawing = false,
   band: boxBand,
   onRename,
   renameLabel = "Nome",
@@ -162,8 +162,6 @@ export function Box({
   onDoor?: (key: string) => void;
   /** Open, the caller draws the score in its own zone (PlanBox, PAT-102 zone 3), not here. */
   scoreElsewhere?: boolean;
-  /** Drawn in bands (his §169): each zone a full-width band, a hairline between, no inner frames. */
-  bands?: boolean;
   /**
    * Its icon in the head: only where it tells things apart (a day's timeline, a mixed list); in a
    * list of one type it says nothing and goes (his §178, VIS-30). «shut»: only while shut — an
@@ -171,8 +169,9 @@ export function Box({
    */
   lead?: boolean | "shut";
   /**
-   * The drawing in the corner (VIS-42). Off where tiles always stand under the head: it would run
-   * under their words, and it is the icon tile's own drawing again (VIS-111).
+   * The drawing in the corner (VIS-42): a thing's box asks for it, on the day and in the Library
+   * (`PlanBox`, `ShutBox`). Elsewhere it would run under the tiles' words, the icon tile's own
+   * drawing again (VIS-111).
    */
   drawing?: boolean;
   /**
@@ -226,7 +225,7 @@ export function Box({
   };
   const members = e.members ?? [];
   const shown = members.slice(0, members.length > 8 ? 7 : 8);
-  // Icons in dark (UI-81): bare in a row; a filled tile only where the row is a button.
+  // A row's icon is a size larger than a card's (UI-81); its tile is the head's (PAT-105).
   const badge = dense && members.length === 0;
   // the head's title and its value: the same inside a button, a link or a plain line
   const headInner = (
@@ -291,6 +290,15 @@ export function Box({
   // The shut row's score: the mini skyline and its number over it, see-through (his §185).
   const mini = e.score ?? (e.unscored && { value: null, parts: e.unscored, missing: [] });
   const miniScore = dense && !expanded && mini ? <RowScore score={mini} /> : null;
+  // Its strip closes the box (for a meal, where its energy comes from): under the head of a shut
+  // one, under what a box with nothing to open says.
+  const strip = e.strip && e.strip.length > 0 && (
+    <div className="k-ribbon k-lvstrip">
+      {e.strip.map((g, i) => (
+        <span key={i} style={{ width: g.w + "%", background: g.c }} />
+      ))}
+    </div>
+  );
   return (
     <div
       className={
@@ -330,7 +338,10 @@ export function Box({
               : moving === "out"
                 ? " is-moved is-leaving"
                 : "") +
-            (bands ? " bands" : "")
+            " bands" +
+            // nothing more to open: its name and its second line are read here, whole; a thing's
+            // shut row (it asks for the drawing) keeps the Library's one line
+            (levels || drawing ? "" : " says")
           }
           // Closed, the whole box opens it, not only its head (his 19 Nov: «interagibili per
           // intero»); a tap on its own buttons and links stays theirs. Open, only the head
@@ -408,9 +419,7 @@ export function Box({
             {(lead === "shut" ? !expanded : lead) && (
               <span className="k-lead" aria-hidden="true">
                 {badge ? (
-                  // The tile says «this row is a link» (UI-81): a row that opens in place has none,
-                  // nor one in bands, whose icon sits in a tile already (VIS-111).
-                  <Glyph of={of} size="m" tile={cover && !bands} />
+                  <Glyph of={of} size="m" />
                 ) : (
                   <span className="k-glyph-lead">
                     <Glyph of={of} size="s" />
@@ -491,17 +500,10 @@ export function Box({
                 </span>
               )}
             </div>
-            {!shut && e.meta && <span className="k-meta k-sub">{e.meta}</span>}
+            {!shut && e.meta && <SecondLine key={e.meta} text={e.meta} />}
           </div>
           {expanded && !scoreElsewhere && parts}
-          {shut && e.strip && e.strip.length > 0 && (
-            // Closed: one line and its strip (for a meal, where its energy comes from).
-            <div className="k-ribbon k-lvstrip">
-              {e.strip.map((g, i) => (
-                <span key={i} style={{ width: g.w + "%", background: g.c }} />
-              ))}
-            </div>
-          )}
+          {shut && strip}
           {shut && e.pills?.some((p) => p.href) && (
             // A ritmo's tag stays on the closed line (his 15 Nov: «solo un tag che appare in
             // quell'aggiunta alla timeline»); the other pills wait for the open box.
@@ -527,13 +529,6 @@ export function Box({
           {!shut && (
             <div className="k-reveal on k-more">
               <div>
-                {!levels && e.strip && e.strip.length > 0 && (
-                  <div className="k-ribbon k-bstrip" style={{ width: "54%" }}>
-                    {e.strip.map((g, i) => (
-                      <span key={i} style={{ width: g.w + "%", background: g.c }} />
-                    ))}
-                  </div>
-                )}
                 {e.pills && e.pills.length > 0 && (
                   <div className="k-chips k-bpills">
                     {e.pills.map((p, i) => {
@@ -583,6 +578,7 @@ export function Box({
               </div>
             </div>
           )}
+          {!levels && strip}
           {bar &&
             !lone &&
             (allDoors.length > 0 || go || actButtons.length > 0 || verbs) && (

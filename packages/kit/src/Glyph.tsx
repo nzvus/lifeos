@@ -19,12 +19,10 @@ export type GlyphSize = keyof typeof SIZES;
 export function Glyph({
   of,
   size = "m",
-  tile = false,
   decorative = true,
 }: {
   of: GlyphOf;
   size?: GlyphSize;
-  tile?: boolean;
   /** false when the drawing is the only label of a control. */
   decorative?: boolean;
 }) {
@@ -33,7 +31,6 @@ export function Glyph({
   const cls =
     "k-glyph g-" +
     size +
-    (tile ? " tile" : "") +
     (of.fam ? " fam-" + of.fam : "") +
     (of.sub ? " sub-" + of.sub : "") +
     (of.nutrient ? " nut-" + of.nutrient : "") +
