@@ -19,6 +19,7 @@ import { COMPOUND_FIELDS } from "./compounds";
 import { PRICE_FIELD } from "./cost";
 import { asWeighed, EDIBLE_FIELD } from "./edible";
 import { FIBRE_TYPES, KIND_FIELDS, lineEstimates } from "./kinds";
+import { overFood, typedKindsOf, typedMark } from "./typed-kinds";
 import {
   eatenWith,
   ownFactorOf,
@@ -142,7 +143,7 @@ export type ValueRow = {
   num: string | null;
   text: string | null;
   bool?: boolean | null;
-  /** Only for a food's own factors (`stato.*`). */
+  /** Only for a food's own factors (`stato.*`) and a kind typed by hand («typed»). */
   source?: string | null;
 };
 export type UseRow = {
@@ -224,8 +225,11 @@ export function foodChoices(
     if (v.field === "unit" && v.text) unit.set(v.itemId, v.text);
     if (DRAWING.has(v.field) && v.text)
       drawing.set(v.itemId, { ...drawing.get(v.itemId), [v.field]: v.text });
-    if (KIND.has(v.field) && v.num !== null)
-      kinds.set(v.itemId, { ...kinds.get(v.itemId), [v.field]: v.num });
+    if (KIND.has(v.field) && v.num !== null) {
+      const had = kinds.get(v.itemId);
+      const hand = v.source === "typed" ? [...typedKindsOf(had), v.field] : [];
+      kinds.set(v.itemId, { ...had, [v.field]: v.num, ...typedMark(hand) });
+    }
     if (v.field === FIBRE_TYPES && v.text)
       kinds.set(v.itemId, { ...kinds.get(v.itemId), [v.field]: v.text });
     if (FIELDS.has(v.field) && v.num !== null)
@@ -312,7 +316,7 @@ export function foodChoices(
           : {}),
         // its own kinds over its food's (his §224: a value typed on a brand stays on it)
         ...(kinds.has(f.id) || kinds.has(p.id)
-          ? { estimates: { ...kinds.get(f.id), ...kinds.get(p.id) } }
+          ? { estimates: overFood(kinds.get(f.id), kinds.get(p.id) ?? {}) }
           : {}),
         ...(drawing.has(f.id) ? { drawing: drawing.get(f.id)! } : {}),
         uses: pu?.uses ?? 0,

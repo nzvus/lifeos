@@ -39,10 +39,6 @@ new line, never folded in another. A thing that needs a study first says `study 
   **Answered 25 Dec:** Q-684 (a), all the days, through fleet’s master.
   **Yours:** run the command the master gives you, on production. **Closes when:** the master says it is written. It writes through the app’s own door, so a device that holds a copy hears of it.
 
-- **Q-689** *(25 Dec, W-56, W-179. **Rests on:** `macroKinds` in `packages/core/src/food/kinds.ts`; typed on the app with invented data: «2» of pectine on 3 g of fibre shows 3)* **On an ingrediente, one kind typed and the others not known: what is the rest?**
-  - (a) **recommended:** «senza stima», as on a rough food: 2 stays 2, 1 g is not known. Only for kinds typed by hand; imported ones stay shares. It can move the voto of foods typed so far: counted before it is built.
-  - (b) as today: the kinds are shares, so one alone takes the whole macro.
-  **Answer:** «Q-689 a» (or another letter).
 ## Ready, in order
 
 ### Version one: closed, 24 Dec (Q-681 (a))
@@ -447,6 +443,7 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 
 ## Done
 
+- **Q-689** (to Done 25 Dec) *(25 Dec, W-56, W-179. **Rests on:** `macroKinds`; counted on the latest export: no voto moves)* On an ingrediente, one kind typed and the others not known: what is the rest? **Answered 25 Dec, the master:** (a), «senza stima», only for kinds typed by hand; no voto moves. Undo: `git revert`.
 - **Q-688** (to Done 25 Dec) *(25 Dec, W-56. **Rests on:** the user's yes on the drawings with the master's change, «the empty micros open from the atom's icon»)* A rough food with no micro known: how does its box show them, closed? **Answered 25 Dec:** (a), one dashed line, the atom and «+ micro»: the user's «yc per tutto» covered «sì, con le vitamine chiuse finché non le apri»; the master has seen the pictures. Undo: take the fold out of `MicroSky.tsx`.
 - **Q-685** (to Done 25 Dec) *(25 Dec, W-56. **Rests on:** `archive/2026-12-25-one-food.md`: 32 rough entries counted, 5 of 42 numbers offered by the box)* A food written on the day, in the ingrediente’s own box: is this the look? **Answered 25 Dec:** (a), «yc per tutto», with the master's change: the closed box stays short (`2026-12-25-one-food/proposal.md`).
 - **Q-686** (to Done 25 Dec) *(25 Dec, W-56. **Rests on:** `archive/2026-12-25-one-food.md` table g)* «Le provenienze»: of the number or of the food? **Answered 25 Dec:** (a), both.

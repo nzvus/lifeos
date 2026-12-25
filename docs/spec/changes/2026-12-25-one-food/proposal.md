@@ -39,8 +39,11 @@
 17. «per 100 g» leaves a macro's text on a meal and on the day; it stays on an ingrediente.
 18. A kind typed 0 stays «0», read from its own value; before, it went back to not known.
 
-**Found, not mended (S2):** on an ingrediente the kinds are read as shares of their macro (`macroKinds`, W-179): «2» typed as the only
-kind of 3 g of fibre is shown as 3. Older than S2, but S2 makes it easy to meet: Q-689 in the backlog.
+19. (Q-689 (a), the master, 25 Dec) A kind typed by hand is grams on an ingrediente too: 2 g of pectine on 3 of fibre stay 2, the
+    rest is «senza stima», or shared among the kinds a source gives. Kinds from a source stay shares. Counted first:
+    no voto moves. A mean of marche is grams only when every marca's was typed.
+
+**Found, not mended (S2):**
 A kind typed over its macro (pectine 9 of 6 g of fibre) is saved and shown as 6, with no «da controllare» (FD-08). A first value has no
 «Annulla» (Q-387 (a)). A typed pasto open in the Elenco has no «Nutrienti»: its kinds cannot be typed there; it goes with S5.
 

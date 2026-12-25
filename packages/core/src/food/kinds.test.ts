@@ -122,3 +122,59 @@ describe("a line's estimates with its saved stati (FD-96)", () => {
     expect(Number(mine!["vitC"])).toBeCloseTo(16, 4);
   });
 });
+
+// Q-689 (a), W-56, W-179: on an ingrediente a kind typed is grams; one from a source stays a share
+describe("a kind typed by hand on an ingrediente", () => {
+  const of = (est: Record<string, string>, fibre = "3") =>
+    macroKinds([{ quantity: "100", values: { fibre }, estimates: est }]).fibre;
+  const hand = (f: string) => ({ "@typedKinds": f });
+
+  it("2 of pectine on 3 of fibre stay 2, the rest is not known", () => {
+    expect(of({ fibre_pectin: "2", ...hand("fibre_pectin") })).toEqual({
+      pectin: 2,
+      none: 1,
+    });
+  });
+  it("the same kind from a source is a share: the whole macro, as before", () => {
+    expect(of({ fibre_pectin: "2" })).toEqual({ pectin: 3 });
+  });
+  it("beside kinds from a source: it stays, they share what is left", () => {
+    const est = { fibre_pectin: "2", fibre_insoluble: "3", fibre_gos: "1" };
+    const got = of({ ...est, ...hand("fibre_pectin") }, "4");
+    expect(got.pectin).toBe(2);
+    expect(got.insoluble).toBeCloseTo(1.5, 6);
+    expect(got.gos).toBeCloseTo(0.5, 6);
+    expect(got.none).toBeUndefined();
+  });
+  it("typed 0 is known, and the kinds always make the macro", () => {
+    expect(of({ fibre_pectin: "0", ...hand("fibre_pectin") })).toEqual({
+      pectin: 0,
+      none: 3,
+    });
+    let seed = 7;
+    const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 300; i++) {
+      const ks = ["insoluble", "pectin", "gos"].filter(() => next() > 0.4);
+      const typed = ks.filter(() => next() > 0.5).map((k) => "fibre_" + k);
+      const est = Object.fromEntries(ks.map((k) => ["fibre_" + k, String(next() * 4)]));
+      const got = of({ ...est, ...(typed.length ? hand(typed.join()) : {}) }, "5");
+      expect(Object.values(got).reduce((a, g) => a + g, 0)).toBeCloseTo(5, 6);
+      const said = typed.reduce((a, f) => a + Number(est[f]), 0);
+      if (said <= 5)
+        for (const f of typed) expect(got[f.slice(6)]).toBeCloseTo(Number(est[f]), 6);
+    }
+  });
+  it("a brand's kind wins over its food's, typed or not", () => {
+    const est = new Map<string, Record<string, string>>([
+      ["f", { fibre_pectin: "2", fibre_gos: "1", ...hand("fibre_pectin,fibre_gos") }],
+      ["usda", { fibre_pectin: "1" }],
+      ["all", { fibre_pectin: "1", fibre_gos: "1" }],
+      ["mine", { fibre_inulin: "1", ...hand("fibre_inulin") }],
+    ]);
+    const read = (productId: string) =>
+      lineEstimates({ itemId: "f", productId }, est)?.["@typedKinds"];
+    expect(read("usda")).toBe("fibre_gos");
+    expect(read("all")).toBeUndefined();
+    expect(read("mine")).toBe("fibre_pectin,fibre_gos,fibre_inulin");
+  });
+});
