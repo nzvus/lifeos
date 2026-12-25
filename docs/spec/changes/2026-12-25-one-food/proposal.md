@@ -73,6 +73,16 @@
 34. (S5) An amount carried to a weight keeps four decimals; read back, it is the two decimals it was typed with (`totals.ts`),
     so no day moves by «Tipo» (a critic saw 11.342 become 11.341). Undo: revert `carried`.
 
+35. (S6) The source of a day's number is a text on the number itself (`entry_line_values.source`, migration 0021), in the words of
+    `catalog_values.source`. Empty: its line says it, a cibo's own value that day or a number typed by eye. No row is rewritten.
+36. (S6) The food's origin needs no migration: `origin` is a value of the Elenco already (FD-94), on 117 foods of the export
+    (plant, animal, mixed). A tile beside «Gruppo» and NOVA; its look, and the number's, are drawn before they are built.
+
+**S6 counted, 25 Dec, on the export of 20 Dec in a local copy; never run on production:** one statement, `ADD COLUMN "source" text`. 28 tables,
+49,532 rows: 0 moved, 0 bytes more on disk, 13 ms. 30,167 numbers, all empty after. An export's text grows by 422 KB (4 %).
+Left after «migrate»: the writers (typed by eye, from a label, from a table), the two that write a number again (`aside.ts`, `lines.ts`),
+the carry to the Elenco and back (`to-library.ts`, `turn.ts`), the drawing. Undo: `DROP COLUMN "source"`, before any writer lands.
+
 **Found, not mended:** on an ingrediente «Tipo» is the last of six tiles, seen after a swipe (360 and 320); a voce's cost is
 said «≈» as an ingrediente and not as a pasto; the numbers a pasto does not know, dashed on its voce, are not listed on the
 ingrediente's. A first value has no «Annulla» (Q-387 (a)). A confezione's own fibre is not
