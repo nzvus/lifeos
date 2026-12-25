@@ -135,8 +135,14 @@ describe("a stretch of minutes", () => {
   });
 
   it("a number that comes back to what it was, seen in the middle, is not shown", () => {
-    const html = [1, 2, 1].map((n, k) => ({ ms: k, html: `<p><b>${n}</b> sempre</p>` }));
-    expect(steady(html)).toBe("<p><b data-late>1</b> sempre</p>");
+    // its unit goes with it: the number's width moves it
+    const all = (more: string) =>
+      steady(
+        [1, 2, 1].map((n, k) => ({ ms: k, html: `<p>${more}<b>${n}</b> kcal</p>` })),
+      );
+    expect(all("")).toBe("<p data-late><b>1</b> kcal</p>");
+    const long = "<i>x</i>".repeat(9);
+    expect(all(long)).toBe(`<p>${long}<b data-late>1</b> kcal</p>`);
   });
 });
 

@@ -10,19 +10,22 @@ export const isLook = (key: string) =>
 /** What a tap may be on, before the live day and after. */
 export const TAPS = "a[href],button,[role=button]";
 
-/** A tap on the day drawn ahead: its place among what can be pressed, and its name. */
-type Tap = [place: number, name: string];
+/** A tap on the day drawn ahead: which it was, of how many with its name. */
+type Tap = [name: string, nth: number, of: number];
 
 /**
  * The taps made while the day was only a drawing, done on the live one: each on what has the same
- * place and the same name, else dropped, never done on another. Once.
+ * name, the same in order among those that have it (the weather's tile comes later, so a place
+ * among all says nothing); with none, or more or fewer of that name than then, dropped. Once.
  */
 export function tapsMade(main: ParentNode): void {
   const page = globalThis as { lifeosTaps?: Tap[] | undefined };
   const taps = page.lifeosTaps ?? [];
   page.lifeosTaps = undefined;
-  for (const [place, name] of taps) {
-    const on = main.querySelectorAll<HTMLElement>(TAPS)[place];
-    if (on && (on.getAttribute("aria-label") ?? on.textContent) === name) on.click();
+  for (const [name, nth, of] of taps) {
+    const all = [...main.querySelectorAll<HTMLElement>(TAPS)].filter(
+      (e) => (e.getAttribute("aria-label") || e.textContent) === name,
+    );
+    if (all.length === of) all[nth]?.click();
   }
 }

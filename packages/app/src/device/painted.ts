@@ -134,6 +134,8 @@ export const treeOf = (html: string) =>
 
 /** An element that changed only by its colours or its place holds at most this much, to be hid. */
 const SMALL = 40;
+/** A group this small goes unseen with the text in it: its width moves what is beside it. */
+const GROUP = 16;
 const VOID = /^<(area|br|col|hr|img|input|link|meta|source|wbr|!--)\b|^<!--|\/>$/;
 const LATE = " data-late";
 
@@ -152,10 +154,12 @@ export function steady(seen: { ms: number; html: string }[]): string {
   const ends = new Map<number, number>();
   const differs = (n: number) => others.some((o) => o[n] !== first![n]);
   const own: number[] = [];
+  /** The two pieces around each text that differs, the wider first. */
+  const texts: number[][] = [];
   const grown: number[] = [];
   first!.forEach((t, n) => {
     if (!t.startsWith("<")) {
-      if (differs(n) && open.length) late.add(open.at(-1)!);
+      if (differs(n) && open.length) texts.push(open.slice(-2));
       return;
     }
     if (t.startsWith("</")) return void ends.set(open.pop()!, n);
@@ -166,6 +170,8 @@ export function steady(seen: { ms: number; html: string }[]): string {
     if (VOID.test(t)) ends.set(n, n);
     else open.push(n);
   });
+  for (const around of texts)
+    late.add(around.find((n) => ends.get(n)! - n <= GROUP) ?? around.at(-1)!);
   // a great piece (the card's sky) stays: its hue is a minute's, its words are not
   for (const n of own) if ((ends.get(n) ?? n) - n <= SMALL) late.add(n);
   for (const n of late) tokens[n] = tokens[n]!.replace(/^<[\w-]+/, (m) => m + LATE);
@@ -237,7 +243,7 @@ export const guard = (from: number, to: number, looks: string) =>
   `<style>#lifeos-early:not([hidden])+main{display:none}#lifeos-early [data-late]{visibility:hidden}</style>` +
   `<script>(function(d){try{var s=localStorage,n=Date.now(),l=[];for(var i=0;i<s.length;i++){var k=s.key(i);if(k.indexOf("lifeos.level.")===0||k==="lifeos.oggi.filters")l.push([k,s.getItem(k)])}l.sort(function(a,b){return a[0]<b[0]?-1:1});` +
   `if(n<${from}||n>${to}||JSON.stringify(l)!==${JSON.stringify(looks).replace(/</g, "\\u003c")}||s.getItem("lifeos.locale")!=="oggi"||s.getItem("lifeos.locale.out")||(s.getItem("lifeos.locale.refused")&&navigator.onLine)||window.Capacitor||matchMedia("(display-mode: standalone)").matches)throw 0;` +
-  `var t=window.lifeosTaps=[];d.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();var b=e.target.closest(${JSON.stringify(TAPS)});if(b)t.push([[].indexOf.call(d.querySelectorAll(${JSON.stringify(TAPS)}),b),b.getAttribute("aria-label")||b.textContent])},true);` +
+  `var t=window.lifeosTaps=[];d.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();var b=e.target.closest(${JSON.stringify(TAPS)});if(!b)return;var m=function(x){return x.getAttribute("aria-label")||x.textContent},a=[].filter.call(d.querySelectorAll(${JSON.stringify(TAPS)}),function(x){return m(x)===m(b)});t.push([m(b),a.indexOf(b),a.length])},true);` +
   `d.addEventListener("focusin",function(e){e.target.blur()})}catch(e){d.hidden=true}})(document.currentScript.parentNode)</script>`;
 
 /** After the drawing: each height that grows, at this minute. */

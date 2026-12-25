@@ -88,7 +88,9 @@ test("opened again: drawn before its database is open, with what was written; a 
   await page.goto(URL0 + TODAY);
   await expect.poll(() => drunk(page)).not.toEqual(before);
   const after = await drunk(page);
-  expect((await saidOn(page)).tapped).toEqual(["dayAnswer"]);
+  // on the day drawn ahead (`offline-early.spec.ts`), or on the live one: the database shut
+  const { tapped } = await saidOn(page);
+  expect([[], ["dayAnswer"]]).toContainEqual(tapped);
   await context.close();
   page = await open(true);
   await page.goto(URL0 + TODAY);
