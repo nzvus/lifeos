@@ -688,6 +688,10 @@ export function FoodPlanBox({
             : { slot: "nutrients", ...measures(early(r.values)) },
           facts: bySlot([
             ...usualFacts(r.usual, unit, saver("food", r.foodId)),
+            // beside its weight, as a pasto's stands beside «Peso» (W-56)
+            ...(onTurn && r.foodId
+              ? [turnFact("food", (to) => onTurn(r.foodId!, to))]
+              : []),
             ...(own?.intake && r.usual
               ? doseFacts(own.intake, r.usual.value, r.values["edible"], {
                   ...(onDoseName && r.foodId
@@ -713,9 +717,6 @@ export function FoodPlanBox({
               ),
               own?.doubts,
             ),
-            ...(onTurn && r.foodId
-              ? [turnFact("food", (to) => onTurn(r.foodId!, to))]
-              : []),
           ]),
           // what does not sit together (FD-08), then its barcode band, under its values (his §226)
           bands: [
