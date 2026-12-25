@@ -41,11 +41,12 @@ const MAX: Record<string, number> = {
   [PRICE_FIELD]: 100_000,
 };
 const MICROS = new Set(MICRO_FIELDS);
+/** The most a stima's field can hold, one porzione of it: said when a number is over it. */
+export const mealEstimateMax = (field: string): number =>
+  MAX[field] ?? (MICROS.has(field) ? 100_000 : 1000);
 /** A number a stima's field can hold. */
 export const mealEstimateFits = (field: string, n: number): boolean =>
-  isMealEstimateField(field) &&
-  n >= 0 &&
-  n <= (MAX[field] ?? (MICROS.has(field) ? 100_000 : 1000));
+  isMealEstimateField(field) && n >= 0 && n <= mealEstimateMax(field);
 
 /** A whole stima, in the grams of its line. */
 export const MEAL_ESTIMATE_GRAMS = 100;
