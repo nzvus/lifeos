@@ -194,6 +194,11 @@ export const entryLineValues = pgTable(
     lineId: uuid("line_id").notNull(),
     field: text("field").notNull(),
     num: value("num").notNull(),
+    /**
+     * Where the number comes from, as `catalog_values.source` says it (the label, a table's name;
+     * W-56). Null: its line says it — a cibo's own value that day, or typed by eye with no cibo.
+     */
+    source: text("source"),
   },
   (t) => [
     primaryKey({ name: "entry_line_values_pk", columns: [t.lineId, t.field] }),

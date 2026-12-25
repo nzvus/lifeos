@@ -6,4 +6,4 @@
 - [x] S3b «≥» on the day's rings and limits, and its voto judges them only once past their mark (#741, Q-690 (a)); at 320 the «≥» stands above the number, never on its ring
 - [x] S4 the weight (`grams`), carried when kept
 - [x] S5 «Tipo»: pasto or ingrediente, and a pasto put inside another asked once (points 28 to 33)
-- [ ] S6 the two provenienze: of the food (a tile), of each number (a migration, the master's word first)
+- [ ] S6 the two provenienze: of the food (a tile, no migration), of each number (migration 0021, written and counted, points 35 and 36; waits for «migrate»)
