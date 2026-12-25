@@ -48,7 +48,6 @@ import {
   MEAL_ESTIMATE_GRAMS,
 } from "./meal-estimate";
 import { createWayVerb } from "./way-verbs";
-import type { NamedWay } from "./ways";
 
 export type Shelved =
   | {
@@ -58,15 +57,6 @@ export type Shelved =
       name: string;
       /** Its dish, when it is one of its ricette (change 2026-12-24-recipe-rough). */
       dish?: string;
-    }
-  /** Nothing written yet: this ricetta (`name`), or a new one of its dish (Q-568 (a)). */
-  | {
-      ok: true;
-      did: "asks";
-      itemId: string;
-      name: string;
-      dish: string;
-      ways: NamedWay[];
     }
   /**
    * `gone`: not his live voce; `empty`: no line a meal can hold; `taken`: a new meal's name is
@@ -332,15 +322,9 @@ const sameTotals = (a: Record<string, string>, b: Record<string, string>) =>
 
 export const toLibraryVerb = defineVerb({
   name: "toLibrary",
-  /** `as`: «ask» answers `asks` where there is a choice; none, «this» (a change stored before). */
-  /** «auto» picks by the foods: the same ones, «this»; others, «new»; `to`: another ricetta of it. */
-  input: z.object({
-    id: z.string(),
-    as: z.enum(["ask", "this", "new", "auto"]).optional(),
-    to: z.string().optional(),
-  }),
-  write: async (w, { id, as: asked, to }, given): Promise<Shelved> => {
-    let as = asked;
+  /** «auto»: the foods pick — the same ones, its ricetta; others, a new one. None, always its ricetta (a change stored before). */
+  input: z.object({ id: z.string(), as: z.literal("auto").optional() }),
+  write: async (w, { id, as }, given): Promise<Shelved> => {
     const entry = await readEntryRows(w, id);
     if (!entry) return { ok: false, refused: "gone" };
     const { family, partsOf, mealEstimates } = await readRecipeFamily(w.db, w.owner);
@@ -398,69 +382,21 @@ export const toLibraryVerb = defineVerb({
               ),
             )
         : [];
-      const under = [...family].flatMap(([x, i]) =>
-        x === dishId || i.parentId === dishId ? [x] : [],
-      );
-      if (as === "ask" && dish) {
-        const known = new Map(
-          (
-            await w.db
-              .select({ id: catalogItems.id, name: catalogItems.name })
-              .from(catalogItems)
-              .where(ownedBy(catalogItems, w.owner))
-          ).map((x) => [x.id, x.name]),
-        );
-        const ways = under.map((x) => ({
-          id: x,
-          name: family.get(x)!.name ?? "",
-          foods: expandParts(x, partsOf).map((p) => ({
-            id: p.partItemId,
-            name: known.get(p.partItemId) ?? "",
-            quantity: Number(p.quantity ?? 0),
-            unit: p.unit ?? "g",
-          })),
-        }));
-        return { ...done, did: "asks", dish: dish.name, ways };
-      }
-      if (as === "auto") {
+      let asNew = false;
+      if (dish) {
         // made as another ricetta of the dish already: the voce is that one's
-        const made = under.find((x) => sameLines(foods, expandParts(x, partsOf), gone));
-        if (made && dish) {
+        const made = [...family.keys()].find(
+          (x) =>
+            (x === dishId || family.get(x)!.parentId === dishId) &&
+            sameLines(foods, expandParts(x, partsOf), gone),
+        );
+        if (made) {
           await w.change(entries, eq(entries.id, id), { itemId: made });
-          const { name: called } = family.get(made)!;
-          return {
-            ok: true,
-            did: "same",
-            itemId: made,
-            name: called ?? "",
-            dish: dish.name,
-          };
+          const called = family.get(made)!.name ?? "";
+          return { ok: true, did: "same", itemId: made, name: called, dish: dish.name };
         }
         const set = (xs: (string | null)[]) => [...new Set(xs)].sort().join();
-        as =
-          set(foods.map((l) => l.itemId)) === set(held.map((p) => p.partItemId))
-            ? "this"
-            : "new";
-      }
-      if (to !== undefined) {
-        if (!dish || !under.includes(to)) return { ok: false, refused: "gone" };
-        const its = keepHeld(
-          foods,
-          partsOf(to)!,
-          (x) => partsOf(x) !== null,
-          partsOf,
-          gone,
-        );
-        await within(w, setRecipePartsVerb, { id: to, parts: its });
-        await w.change(entries, eq(entries.id, id), { itemId: to });
-        const { name: called } = family.get(to)!;
-        return {
-          ok: true,
-          did: "updated",
-          itemId: to,
-          name: called ?? "",
-          dish: dish.name,
-        };
+        asNew = set(foods.map((l) => l.itemId)) !== set(held.map((p) => p.partItemId));
       }
       const parts = keepHeld(
         foods,
@@ -469,11 +405,10 @@ export const toLibraryVerb = defineVerb({
         partsOf,
         gone,
       );
-      if (as !== "new") {
+      if (!dish || !asNew) {
         await within(w, setRecipePartsVerb, { id: saved, parts });
         return { ...done, did: "updated", ...(dish ? { dish: dish.name } : {}) };
       }
-      if (!dish) return { ok: false, refused: "gone" };
       for (const called of wayNames(dish.name, foods, held, mealEstimates)) {
         const way = { dishId: dish.id, name: called, fromId: saved };
         const made = await within(w, createWayVerb, way, given);
@@ -503,18 +438,17 @@ export const toLibraryVerb = defineVerb({
 });
 
 /**
- * «Nell'Elenco» on the voce `id`; `made`: the id a new saved meal takes (ADR-0070); `as`: a changed
- * saved meal's ricetta, «this», «new», or «ask» which.
+ * «Nell'Elenco» on the voce `id`; `made`: the id a new saved meal takes (ADR-0070); `as` «auto»:
+ * the foods pick the ricetta (`toLibraryVerb`).
  */
 export async function toLibrary(
   db: Db,
   owner: Owner,
   id: string,
   made?: string,
-  as?: "ask" | "this" | "new" | "auto",
-  to?: string,
+  as?: "auto",
 ): Promise<Shelved> {
-  const input = { id, ...(as ? { as } : {}), ...(to ? { to } : {}) };
+  const input = { id, ...(as ? { as } : {}) };
   const r = await run(db, owner, toLibraryVerb, input, made ? { id: made } : {});
   return r.ok ? r.value : { ok: false, refused: "gone" };
 }
