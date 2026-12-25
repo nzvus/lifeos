@@ -175,7 +175,7 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   apart), drawn by nothing yet. The body's day is written and on no screen (`core/band/shown.ts`)
   until its picture is seen (Q-662): built, right after the night, among the untimed with no night
   (Q-660 (a), `features/day/band-row.ts`). `scripts/band/rows.ts` counts the band's rows and takes
-  them all to the bin.
+  them all to the bin; `past.ts` beside it counts the days Mi Fitness holds from before, writes them by hand once (none yet, Q-684), a day the user typed left whole, and takes them out by their mark.
 - **BD-45** **Movimento by the hour** (OBJ-48) is a state read by the signals' engine (MOD-65):
   **in moto** inside a span (a session, a trip); between two placed readings **fermo**
   when the steps made outside the spans are under 5 000 ÷ 16 an hour (the sedentary line of

@@ -71,17 +71,21 @@ export type Put =
     }
   | { ok: false; refused: Refused; id: string };
 
-/** Why a fact is not one the reader makes for this owner; null when it is. */
+/**
+ * Why a fact is not one the reader makes for this owner; null when it is. `back`: the days it may
+ * lie behind; no end for the past the user has written once by hand (`scripts/band/past.ts`).
+ */
 export function refusedFact(
   owner: string,
   f: Fact,
   clock: DayClock,
   now: Date,
+  back = BAND_DAYS_BACK,
 ): Refused | null {
   if (f.id !== idOf(owner, f)) return "id";
   const given = Object.entries(f.values);
   if (!given.every(([k, n]) => inBounds(f.kind, k, n))) return "values";
-  if (f.day < addDays(logicalDay(now, clock), -BAND_DAYS_BACK)) return "day";
+  if (f.day < addDays(logicalDay(now, clock), -back)) return "day";
   const soon = now.getTime() + AHEAD_MS;
   if (!SAYS[f.kind].safeParse(f.more).success) return "values";
   if ("minutes" in f.more) {
