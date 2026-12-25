@@ -33,7 +33,7 @@ file when «Needs you» passes 30 (Q-307 (a)).
   - (a) **recommended:** all. Each row carries a mark: one command takes them all out again.
   - (b) only from the first day you wrote in the app.
   - (c) no.
-  **Answered 25 Dec, through fleet’s master:** (a), all the days.
+  **Answered 25 Dec:** Q-684 (a), all the days, through fleet’s master.
   **Yours:** run the command the master gives you, on production. **Closes when:** the master says it is written. It writes through the app’s own door, so a device that holds a copy hears of it.
 
 ## Ready, in order
