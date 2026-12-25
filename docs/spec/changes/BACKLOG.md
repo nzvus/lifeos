@@ -29,6 +29,12 @@ file when «Needs you» passes 30 (Q-307 (a)).
   - (b) always right under the first.
   **Answer:** «Q-672 a» (or another letter).
 
+- **Q-684** *(25 Dec, W-233, BD-44. **Rests on:** `scripts/band/past.ts`; its count and what would move are in the user's private review folder, `2026-12-25/band-past/count.md`; nothing written)* **Your band's old days in Mi Fitness, from before the app read the band: put them in?** The days you typed stay yours, whole. The steps have a day's total and no hour.
+  - (a) **recommended:** all. Each row carries a mark: one command takes them all out again.
+  - (b) only from the first day you wrote in the app.
+  - (c) no.
+  **Answer:** «Q-684 a» (or another letter). It is counted again the day it is written.
+
 ## Ready, in order
 
 ### Version one: closed, 24 Dec (Q-681 (a))
@@ -80,7 +86,7 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
   **The user, 24 Dec, about 10:42 (from the inbox, first words):** «Allora, i dati di ieri e avant'ieri ci sono, ma quelli di oggi no. Perché viene caricato solo a fine giornata, questo mi stai dicendo. Non dovrebbe essere più regolare, di modo da far sapere che i passi...»
   **Mended 24 Dec** (`band-seen`): the file was looked at once an hour at most. Now at each opening and return a newer one is read and its news sent, before Gadgetbridge is asked; a run cut short is taken up at the next opening. The Smartband row says the days saved, up to when, and why when late; Oggi says it when no file is chosen or readable. Seen on a simulated phone (3.960, 6.000, 7.300 steps in one hour), not on the user's. Undo: `git revert`.
   **Left from it:** the server names every refused fact in one answer (`core/band/write.ts`; the phone takes `ids`); BD-44's «Today» line; the picker starting in Syncthing › Band (a new app file).
-  **Left:** (1) the past of Mi Fitness: counted 24 Dec, nothing written, asked; (2) 7 mornings of the app; (4) `floors.json` `band-send`: the next cut; (5) a mark for a night whose two readings differ (`sleepRowsOf(…).differ`), and a look at Oggi with the band’s row and a correction; (6) the wrist (Q-625 (a)), and with it the end of a pausa, which does not ring in the app with the screen off. `week.py` 29 Dec.
+  **Left:** (1) the past of Mi Fitness: the road built 25 Dec (`scripts/band/past.ts`), nothing written, asked under «Needs you»; (2) 7 mornings of the app; (4) `floors.json` `band-send`: the next cut; (5) a mark for a night whose two readings differ (`sleepRowsOf(…).differ`), and a look at Oggi with the band’s row and a correction; (6) the wrist (Q-625 (a)), and with it the end of a pausa, which does not ring in the app with the screen off. `week.py` 29 Dec.
 
 ### Lane B · Ricette and food
 
