@@ -465,6 +465,7 @@ const HELPERS = {
     "the list's row of a write; door.ts:80, writer.ts:426, sync/batch.ts:154",
   ],
   addWithChange: ["W", "a list name added with its change; writer.ts:175"],
+  asideCount: ["W", "how many changes are set aside; device.ts (Q-683 (a))"],
   blockSeedOf: ["W", "a blocco's seed; saveDayToStep (plans/day-type.ts:57)"],
   changesSince: [
     "W",
