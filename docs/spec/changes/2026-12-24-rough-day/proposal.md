@@ -61,7 +61,8 @@ After a critic used it (25 Dec; its findings, each mended):
    the two, its parts with it (a feast went 63 → 100). Undo: `dayScore`, `withMeans`.
 9. The card, the band and Andamento read what was said: the range with «≈»; the balance, to the hundred,
    and the period's mean from its middle, the one the filter takes. Where the range has no room, the
-   middle. Macros and micros stay the log's: nothing was said of them. Undo: `EnergyData.said`,
+   middle; in Andamento's rows the range alone, its target left out: with both, at 320 the day's name
+   was cut. Macros and micros stay the log's: nothing was said of them. Undo: `EnergyData.said`,
    `period`.
 10. The hours' chart draws no balance on such a day: the hours of the rest were never said. Undo:
    `DayHours`.

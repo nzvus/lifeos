@@ -39,8 +39,8 @@ describe("«Il periodo»", () => {
     ]);
     expect(p.rows.map(rowKcal)).toEqual([
       "2.000 / 2.000\u00a0kcal",
-      "≈\u00a01.640–7.000 / 2.000\u00a0kcal",
-      "≈\u00a03.000 / 2.000\u00a0kcal",
+      "≈\u00a01.640–7.000\u00a0kcal",
+      "≈\u00a03.000\u00a0kcal",
       "—",
     ]);
     expect(p.logged).toBe(3);

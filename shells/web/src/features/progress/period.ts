@@ -76,16 +76,17 @@ const eatenOf = (rough: RoughDay, eaten: number) => {
   return { kcal, said: { low, high } };
 };
 
-/** A day's row in words: what was eaten over its target; a day said roughly, its range with «≈». */
-export function rowKcal(r: PeriodRow): string {
-  if (r.kcal === null) return "—";
-  const v = !r.said
-    ? F.n(r.kcal, 0)
-    : "≈\u00a0" +
-      (r.said.low === r.said.high
-        ? F.n(r.said.low, 0)
-        : F.range(r.said.low, r.said.high));
-  return v + (r.t ? " / " + F.num(r.t, "kcal") : "\u00a0kcal");
+/**
+ * A day's row in words: what was eaten over its target; a day said roughly, its range alone, with «≈»:
+ * the target beside it leaves a narrow phone no room for the day's name.
+ */
+export function rowKcal({ kcal, said, t }: PeriodRow): string {
+  if (kcal === null) return "—";
+  if (said)
+    return said.low === said.high
+      ? F.approx(said.low, "kcal")
+      : "≈\u00a0" + F.range(said.low, said.high, "kcal");
+  return t ? F.n(kcal, 0) + " / " + F.num(t, "kcal") : F.num(kcal, "kcal");
 }
 
 /**
