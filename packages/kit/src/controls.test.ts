@@ -20,4 +20,13 @@ describe("controls drawn small, touched at 44 (VIS-05, VIS-105)", () => {
       /:is\(\.k-btn, \.k-chip\):not\(\[role="group"\]\)::before\s*\{[^}]*position:\s*absolute;[^}]*var\(--touch\)/,
     );
   });
+
+  it("in an open box each row of keys has the gap over it, and an icon gives way before the trash is cut", () => {
+    expect(css).toMatch(
+      /:is\(\.k-actrow, \.k-xor\),\s*\.k-box\.bands \.k-kinrows > \.k-kinrow \{\s*padding: var\(--gap\)[^}]*margin: calc\(var\(--gap\) \* -1\)/,
+    );
+    expect(css).toMatch(
+      /\.k-btn\.act\.icon:not\(\.written\) \{\s*flex: 1 1 var\(--touch\);\s*min-width: var\(--touch-dense\)/,
+    );
+  });
 });

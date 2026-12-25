@@ -14716,3 +14716,60 @@ button.k-blockhead[aria-pressed="true"] > span {
 .k-kinrow > .k-kinadd {
   flex: none;
 }
+
+/* A finger's room in an open box (PRD-12, VIS-05), with no tile and no row moved: a row that
+   scrolls sideways cuts what its keys reach over it, so each takes the gap above it as its own
+   room (never the one under it: it would scroll up and down); the halves, the last, the box's
+   edge too. Never a tile beside. */
+.k-box.bands .k-zones > :is(.k-actrow, .k-xor),
+.k-box.bands .k-kinrows > .k-kinrow {
+  padding: var(--gap) calc(var(--gap) / 2) 0;
+  margin: calc(var(--gap) * -1) calc(var(--gap) / -2) 0;
+}
+.k-box.bands .k-xorhalf,
+.k-box.bands .k-nkcal > .k-mcell,
+.k-box.bands > .k-moment > button {
+  position: relative;
+}
+.k-box.bands .k-xorhalf::before,
+.k-box.bands .k-nkcal > .k-mcell::before,
+.k-box.bands > .k-moment > button::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--gap) * -1) 0 0;
+}
+.k-box.bands .k-zones > .k-actrow > .k-btn.act::before,
+.k-box.bands .k-kinrows > .k-kinrow > .k-chip:not([role="group"])::before {
+  inset-block: calc(var(--gap) * -1) 0;
+}
+.k-box.bands .k-zones > .k-xor:last-child {
+  padding-bottom: calc(var(--gap) + 1px);
+  margin-bottom: calc(var(--gap) * -1 - 1px);
+}
+.k-box.bands .k-zones > .k-xor:last-child > .k-xorhalf::before {
+  bottom: calc(var(--gap) * -1 - 1px);
+}
+.k-box.bands.is-open.is-settled:not(.is-leaving) > .k-bin {
+  overflow: visible;
+}
+/* the name over it keeps its gap: the kcal reaches down only */
+.k-box.bands .k-nkcal > .k-mcell::before {
+  inset-block: 0 calc(var(--gap) * -1);
+}
+/* the moment's tiles over the name's own reach, up to the box's edge */
+.k-box.bands > .k-moment {
+  z-index: 1;
+}
+.k-box.bands > .k-moment > button::before {
+  top: calc(var(--gap) * -1 - 1px);
+}
+/* the actions always whole, the trash too: an icon gives way to a dense target, and the gaps
+   beside it are its own (PAT-101) */
+.k-box.bands .k-zones > .k-actrow > .k-btn.act.icon:not(.written) {
+  flex: 1 1 var(--touch);
+  min-width: var(--touch-dense);
+  padding-inline: 0;
+}
+.k-box.bands .k-zones > .k-actrow > .k-btn.act::before {
+  inset-inline: calc(var(--gap) / -2);
+}
