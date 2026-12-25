@@ -26,11 +26,14 @@ export async function writeLines(
   lines: readonly Line[],
   /** Where the first goes: 0 for a whole set, after the last for one more (his §261). */
   from = 0,
+  /** The one line's id, when the screen made it (ADR-0070). */
+  given: string | null = null,
 ): Promise<string[]> {
   if (lines.length === 0) return [];
   const made = await w.add(
     entryLines,
     lines.map((l, i) => ({
+      ...(given ? { id: given } : {}),
       entryId: id,
       position: from + i,
       itemId: l.itemId,
@@ -58,30 +61,49 @@ export async function writeLines(
  * One more line on a live eaten entry, where it shows (his §261: «come nell'elenco»), with the
  * values its food has now (a new line's snapshot, ADR-0007); only this entry changes. Answers the
  * new line's id; undefined when not his or not eaten. A food added to a rough food takes its place:
- * the typed line is set aside (`aside.ts`, W-56).
+ * the typed line is set aside (`aside.ts`, W-56). Asked again with the id it was given (its answer
+ * lost on the way, ADR-0070), the line is there already: stored once.
  */
 export const addEntryLineVerb = defineVerb({
   name: "addEntryLine",
   input: z.object({ id: z.string(), line: checkedLine }),
-  write: async (w, { id, line }) => {
+  write: async (w, { id, line }, given) => {
     if (!(Number(line.quantity) > 0) || Number(line.quantity) > LINE_MAX)
       return undefined;
     const kind = await lockedKind(w.db, w.owner, id);
     if (!kind || !isEaten(kind)) return undefined;
+    if (given && (await lineOn(w, id, given))) return given;
     if (line.itemId !== null) await setAside(w, id);
     const at = await nextPosition(w, id);
-    const [made] = await writeLines(w, id, [line], at);
+    const [made] = await writeLines(w, id, [line], at, given);
     return made;
   },
 });
+
+/** Whether an entry has this line. */
+async function lineOn(w: Writer, id: string, lineId: string): Promise<boolean> {
+  const rows = await w.db
+    .select({ id: entryLines.id })
+    .from(entryLines)
+    .where(
+      and(
+        ownedBy(entryLines, w.owner),
+        eq(entryLines.entryId, id),
+        eq(entryLines.id, lineId),
+      ),
+    );
+  return rows.length > 0;
+}
 
 export function addEntryLine(
   db: Db,
   owner: Owner,
   id: string,
   line: CheckedLine,
+  /** The new line's id, when the screen made it (ADR-0070). */
+  given?: string,
 ): Promise<string | undefined> {
-  return call(db, owner, addEntryLineVerb, { id, line });
+  return call(db, owner, addEntryLineVerb, { id, line }, undefined, given);
 }
 
 /** One line of a live eaten entry, its entry locked: the line's filter, or undefined. */

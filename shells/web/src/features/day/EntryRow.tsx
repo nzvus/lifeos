@@ -185,8 +185,8 @@ export function EntryRow({
   ) => Promise<string | null>;
   /** Its note typed in its band (Q-387 (a)): a refusal, or null. */
   onNote?: (note: string) => Promise<string | null>;
-  /** A food added from the open box's search, a line taken out by a swipe (his §261). */
-  onAddLine?: (key: string, name: string) => void;
+  /** A food added from the open box's search, whether it is saved; a line taken out by a swipe (his §261). */
+  onAddLine?: (key: string, name: string) => Promise<boolean>;
   onRemoveLine?: (lineId: string, name: string) => void;
   /** «Nell'Elenco» (W-56, Q-263 (a)): a key of its actions row where its type has it. */
   onToLibrary?: () => void;
@@ -224,6 +224,8 @@ export function EntryRow({
   });
   // the search that adds a food to this entry, opened from the table's first row (his §261)
   const [adding, setAdding] = useState(false);
+  // a food on its way: the search waits for the answer, and stays where it was not saved
+  const [sending, setSending] = useState(false);
   // a line's «marca · confezione» drop-down, the Library's own (his §311, Q-53 (a); Q-238 (a)):
   // «product|pack», none for «Nessuna marca»; only this entry's line changes
   const brandChoice = (l: Details["lines"][number]): Partial<IngredientRow> => {
@@ -625,9 +627,12 @@ export function EntryRow({
                           <LineAdd
                             cibi={foods}
                             rankAt={rankAt}
-                            onPick={(t) => {
-                              setAdding(false);
-                              onAddLine(t.id, t.name);
+                            busy={sending}
+                            onPick={async (t) => {
+                              setSending(true);
+                              const saved = await onAddLine(t.id, t.name);
+                              setSending(false);
+                              if (saved) setAdding(false);
                             }}
                             onClose={() => setAdding(false)}
                           />

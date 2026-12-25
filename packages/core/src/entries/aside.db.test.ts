@@ -136,6 +136,19 @@ describe("a rough food's numbers set aside (W-56, FD-92)", () => {
     expect(await putBackAside(db, a, id)).toBeUndefined();
   });
 
+  it("a food whose answer was lost, asked again with its line's id, is stored once (ADR-0070)", async () => {
+    const id = await rough();
+    const line = crypto.randomUUID();
+    expect(await addEntryLine(db, a, id, food(), line)).toBe(line);
+    expect(await addEntryLine(db, a, id, food(), line)).toBe(line);
+    const now = await read(id);
+    expect([now.kcal, now.lines.length]).toEqual([150, 1]);
+    expect(now.aside!.per100).toEqual(TYPED);
+    // another tap is another line, of the same food too
+    await addEntryLine(db, a, id, food(), crypto.randomUUID());
+    expect((await read(id)).lines).toHaveLength(2);
+  });
+
   it("kept, its numbers put back, kept again: a part of one more ricetta, never «the same» without them", async () => {
     const id = await rough({ kcal: "900" });
     await addEntryLine(db, a, id, food());

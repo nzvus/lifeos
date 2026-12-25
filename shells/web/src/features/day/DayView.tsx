@@ -53,6 +53,7 @@ import { MEAL_ROLE_WORDS } from "./words";
 import { WaterRow, type Water } from "./WaterRow";
 import { AddThings, useAddThings, type HeldAdd } from "@/features/add/AddThings";
 import { isLine } from "@lifeos/core/things/things";
+import { oneAdd } from "@/features/add/one-add";
 import { pendingRows, usePending } from "@/features/add/pending";
 import { tapPlanned, type PlanLog } from "./plan-tap";
 import { kept } from "./kept";
@@ -107,7 +108,13 @@ export type DayActions = PlanLog & {
   /** His hours for an entry's time, read when its clock opens (Q-493 C3): 24 shares, or none. */
   band?: (id: string, which: "time" | "start" | "end") => Promise<number[] | null>;
   /** A food added to an entry, a line taken out (his §261). */
-  addLine?: (id: string, key: string, quantity?: number) => Promise<Saved>;
+  addLine?: (
+    id: string,
+    key: string,
+    quantity?: number,
+    /** Its id, made here (`one-add.ts`). */
+    line?: string,
+  ) => Promise<Saved>;
   removeLine?: (id: string, lineId: string) => Promise<Saved>;
   setLineQuantity?: (id: string, lineId: string, quantity: number) => Promise<Saved>;
   /** A line on another brand and pack (Q-238 (a)). */
@@ -456,17 +463,20 @@ export function DayView({
     field: string,
     label: string,
     value: string | boolean | null,
-  ) => savedAs("«" + label + "» salvato", actions.saveEntryChoice!(r.id, field, value));
+  ) =>
+    savedAs(
+      "«" + label + "» " + (field === "stima:back" ? "rimessi" : "salvato"),
+      actions.saveEntryChoice!(r.id, field, value),
+    );
   // A food added to an entry, a line taken out (his §261): saved, «Annulla» undoes it.
-  const addTo = async (r: Row, key: string, name: string) => {
-    if (!actions.addLine || !actions.removeLine) return;
-    try {
-      const made = await actions.addLine(r.id, key);
-      if (made === null) return failed();
+  const addTo = async (r: Row, key: string, name: string): Promise<boolean> => {
+    const made = await oneAdd([r.id, key], (line) =>
+      actions.addLine!(r.id, key, undefined, line),
+    );
+    if (made)
       say({ text: "«" + name + "» aggiunto a «" + called(r) + "»", ...back(made.undo) });
-    } catch {
-      failed();
-    }
+    else failed();
+    return !!made;
   };
   const takeOut = async (r: Row, lineId: string, name: string) => {
     if (!actions.removeLine) return;

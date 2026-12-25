@@ -28,3 +28,9 @@
 10. The dim tile keeps the name the numbers were typed under when the whole is renamed: it says which numbers they are.
 11. A swipe on a line that cannot be taken out does nothing; before, it took the whole entry off the day.
 12. Oggi's weight limit goes from 388 to 389 KB: the offer and the dim tile add 0.9 KB, and main was at 387.3 of 388.
+13. A food added on the day carries its line's id, made by the screen (ADR-0070): on a lost answer the app says «Riprova» and the
+    second tap stored it twice (seen, 360 and 320). Two fast taps were one already. The search stays open until the answer comes.
+    The retry's toast has no «Annulla»: it wrote nothing; the swipe takes the food out.
+
+**Found, not mended:** the same lost answer on a kept pasto in the Elenco («+ ingrediente») can add the food twice: its lines are
+rewritten as a set and carry no id. It is seen in the box, one swipe takes it out; it goes with S5, which moves those lines.
