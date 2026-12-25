@@ -23,6 +23,10 @@ const box = (title: string, data: NutrientsData, euros: number) => (
     entry={{ fam: "food", of: { kind: "meal" }, title }}
     data={data}
     slots={[]}
+    actions={[
+      { key: "library", label: "Nell’Elenco", icon: "library", onClick: () => {} },
+      { key: "bin", label: "Elimina", danger: "delete", onClick: () => {} },
+    ]}
     price={{
       v: Number.isNaN(euros) ? "+ €" : F.num(euros, "€"),
       w: "",

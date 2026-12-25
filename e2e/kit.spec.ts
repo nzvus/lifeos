@@ -118,11 +118,14 @@ test("a value not known keeps its drawing: only the line and the fill change (W-
   page,
 }) => {
   await page.goto("/kit");
-  const [asked, known] = [await drawing(page, "asked"), await drawing(page, "known")];
-  for (const [what, boxes] of Object.entries(known))
-    expect(boxes.length, what).toBeGreaterThan(0);
-  expect(known.rings.length).toBe(4);
-  expect(asked).toEqual(known);
+  // again until the rings' entrance is over
+  await expect(async () => {
+    const [asked, known] = [await drawing(page, "asked"), await drawing(page, "known")];
+    for (const [what, boxes] of Object.entries(known))
+      expect(boxes.length, what).toBeGreaterThan(0);
+    expect(known.rings.length).toBe(4);
+    expect(asked).toEqual(known);
+  }).toPass({ timeout: 5_000 });
 });
 
 test("each sheet and the toast open (PAT-23, PAT-73, PAT-51, PAT-74, PAT-18, PAT-60)", async ({

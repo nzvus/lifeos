@@ -539,6 +539,8 @@ export function measureConformity() {
     const label = clean(a.textContent ?? "");
     // on the raw words: «+10» (more of a list, §239) is allowed, a «+» before a word is not
     if (!ACT.test((a.textContent ?? "").trim())) continue;
+    // a number asked for stands in its own place («+ €», W-56): it makes no new row
+    if (a.matches(".k-missing")) continue;
     const card =
       a.parentElement?.closest(".k-section, .k-block, .k-elenco, .k-box") ?? main;
     const lists = [...card.querySelectorAll("ul, ol, .k-list, [role=list]")].filter(

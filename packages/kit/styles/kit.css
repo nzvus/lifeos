@@ -14722,8 +14722,8 @@ button.k-blockhead[aria-pressed="true"] > span {
   outline: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
   outline-offset: -1px;
 }
-/* no micros under them: the zones' own gap */
-.k-nkcal + .k-rings:last-child {
+/* no micros under them while they are asked for: the zones' own gap */
+.k-nkcal:has(> .asks) + .k-rings:last-child {
   margin-bottom: 0;
 }
 /* one ricetta alone in its row has the row: its name whole */

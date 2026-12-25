@@ -18,9 +18,9 @@ export const MOST = [
   [/\]\/elenco$|\/\[\[\.\.\.day\]\]$/, 388],
   // Oggi drawn on the device: with its weather, the sign of what waits and its start (25 Dec)
   [/^\/locale$/, 393],
-  [/\/\[type\]\/\[id\]$|^\/kit$/, 353],
+  [/\/\[type\]\/\[id\]$|^\/kit$/, 355],
   [/\/sessione\/\[id\]$/, 338],
-  [/\/componi$|^\/voce\/|^\/aggiungi\/pasto$/, 321],
+  [/\/componi$|^\/voce\/|^\/aggiungi\/pasto$/, 322],
   [/./, 247],
 ];
 const most = (page) => MOST.find(([is]) => is.test(page))[1];
