@@ -295,6 +295,7 @@ const GROUP = {
     "F",
     "every type, or the types a place draws (only: his kinds read first, the voci the day shows; Q-613 (a)) · every field, line, link, set · days from…to; and some types' rows in another frame",
   ],
+  readDeviceRow: ["O", "the device · its own row: name, owner, mark · own"],
   readDayTargets: [
     "C",
     "decisions + goals · the day's targets · one day (the week made first)",
