@@ -27,6 +27,7 @@ import { liveTwin } from "../catalog/live";
 import type { Db } from "../db/db";
 import { changes } from "../db/schema/changes";
 import { ownedBy, type Owner } from "../identity/owner";
+import { ESTIMATE_MARK } from "../food/recipes";
 import { isDrink, typeOfItem } from "../kinds";
 import { byKey, PARENTS_FIRST, TABLES, type Change } from "../verbs/writer";
 import { above, apart, idIn, isCatalog, named, placeOf, withLater } from "./apart";
@@ -409,14 +410,26 @@ class Merge {
 
   /**
    * Two things of one name, one on each side: the one there, for both, when this device made its
-   * own from an entry (a pasto put in the Elenco): what it is made of is in the entry's lines. So
-   * too one that comes back (`comeBack`) after its name was taken there.
+   * own from an entry (a pasto put in the Elenco, and each typed line of it): what it is made of is
+   * in the entry's lines. So too one that comes back (`comeBack`) after its name was taken there.
    */
   private async twins() {
     const all = [...this.mine.values()];
     const saved = new Set(
       all.flatMap((n) => (n.table === "entries" && n.left ? idIn(n.left, "itemId") : [])),
     );
+    // a typed line kept with its pasto is a thing of its own, that only the pasto's parts name;
+    // one composed by hand is not joined: its ingredients are nowhere else
+    const typed = new Set(
+      all.flatMap(({ table, left }) =>
+        table === "catalog_values" && left?.["field"] === ESTIMATE_MARK
+          ? idIn(left, "itemId")
+          : [],
+      ),
+    );
+    for (const { table, left } of all)
+      if (table === "catalog_parts" && left)
+        for (const id of idIn(left, "partItemId")) if (typed.has(id)) saved.add(id);
     for (const { table, was, left } of all) {
       const id = String(left?.["id"]);
       if (table === "catalog_items" && !was && saved.has(id)) await this.twinOf(left!);
@@ -433,15 +446,24 @@ class Merge {
   /** The live thing there of this saved one's name, kept for both; none: it stays its own. */
   private async twinOf(left: Row) {
     const id = String(left["id"]);
-    const { catalog, name, parentId } = left as Record<string, string | null>;
-    // saved from an entry's lines, by its type; two cibi of one name are a clash
-    if (left[BIN] || typeOfItem(catalog!)?.savedFrom?.parts !== "lines") return;
+    // a ricetta stands under its dish, that one's twin where it has one
+    const { catalog, name, parentId } = this.renamed(left) as Record<
+      string,
+      string | null
+    >;
+    // saved from an entry's lines, by its type or its dish's; two cibi of one name are a clash
+    const type = typeOfItem(catalog!);
+    const above = type?.family.rule === "levels" && type.family.parent;
+    const from = type?.savedFrom ?? (above ? typeOfItem(above)?.savedFrom : undefined);
+    if (left[BIN] || from?.parts !== "lines") return;
     const there = await liveTwin(this.t, this.owner, catalog!, name!, parentId, id);
     // one this device takes away leaves its name to the new one
     if (there && !this.gone.has(there)) this.twin.set(id, there);
   }
 
-  private dropped = (table: string, r: Row) => meets(this.family.of(table, r), this.twin);
+  /** A twin's own row, or a row of it; a ricetta under it is not: it goes under the one there. */
+  private dropped = (table: string, r: Row) =>
+    isCatalog(table) && meets([...idIn(r, "id"), ...idIn(r, "itemId")], this.twin);
 
   /** In the bin here, deleted there: gone, and what this device put under it. */
   private away = (ids: Iterable<string>) =>
@@ -455,7 +477,7 @@ class Merge {
   private sets() {
     for (const w of this.whole) {
       const of = this.family.all([w.id]);
-      if (meets(of, this.kept) || this.away(of) || meets(of, this.twin)) continue;
+      if (meets(of, this.kept) || this.away(of) || this.twin.has(w.id)) continue;
       const own = new Set(w.rows.map((r) => placeOf(w.table, r)));
       for (const [p, r] of [...this.now])
         if (p.startsWith(w.table + "[") && r[w.by] === w.id && !own.has(p))
