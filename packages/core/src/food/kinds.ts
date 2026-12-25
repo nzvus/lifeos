@@ -56,7 +56,9 @@ export function lineEstimates(
   estimates: ReadonlyMap<string, Record<string, string>>,
   eaten = false,
 ): Record<string, string> | undefined {
-  if (!l.itemId && !l.productId) return l.values && ownEstimates(l.values);
+  // so does a line logged as a typed pasto, that food now (`turn.ts`)
+  if ((!l.itemId && !l.productId) || l.values?.[GRAMS_FIELD] !== undefined)
+    return l.values && ownEstimates(l.values);
   const food = l.itemId ? estimates.get(l.itemId) : undefined;
   const brand = l.productId ? estimates.get(l.productId) : undefined;
   const read = () => (brand ? overFood(food, brand) : food);
@@ -91,6 +93,8 @@ export function lineEstimates(
     ),
   );
 }
+/** What a rough food weighs (`meal-estimate.ts` says it whole); here for the line that says its own. */
+export const GRAMS_FIELD = "grams";
 export const KIND_FIELDS: readonly string[] = MACROS.flatMap((m) =>
   KINDS[m].map((k) => m + "_" + k),
 );

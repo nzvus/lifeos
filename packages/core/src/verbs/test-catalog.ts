@@ -221,10 +221,47 @@ export function catalogSlice(n: number) {
         [porridge, "1", {}],
         [milk, "20", {}],
       ]);
-      const pizza = await item("recipe", "Pizza", null, [{ field: "kcal", num: "800" }]);
+      const pizza = await item("recipe", "Pizza", null, [
+        { field: "kcal", num: "800" },
+        { field: "grams", num: "400" },
+        ...["protein", "carbs", "fat", "fibre"].map((field) => ({ field, num: "20" })),
+      ]);
       await db
         .insert(s.catalogValues)
         .values({ userId: o.id, itemId: pizza, field: "estimate", bool: true });
+      // logged once, and what a stopped «Ripeti» of it remembers (W-56)
+      const [out] = await db
+        .insert(s.entries)
+        .values({
+          userId: o.id,
+          kind: "meal",
+          day: DAYS[0]!,
+          status: "done",
+          source: "typed",
+          itemId: pizza,
+        })
+        .returning({ id: s.entries.id });
+      const [typed] = await db
+        .insert(s.entryLines)
+        .values({
+          userId: o.id,
+          entryId: out!.id,
+          position: 0,
+          name: "Pizza",
+          quantity: "100",
+          unit: "g",
+        })
+        .returning({ id: s.entryLines.id });
+      await db
+        .insert(s.entryLineValues)
+        .values({ userId: o.id, lineId: typed!.id, field: "kcal", num: "800" });
+      await db
+        .insert(s.entryValues)
+        .values({ userId: o.id, entryId: out!.id, field: "estimated", bool: true });
+      const again = await item("block", "Pizza, ogni venerdì");
+      await db
+        .insert(s.catalogValues)
+        .values({ userId: o.id, itemId: again, field: "of", refItemId: pizza });
       // a ciclo's step naming the rice
       const cycle = await item("cycle", "Settimana");
       const [step] = await db

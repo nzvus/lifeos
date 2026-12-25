@@ -11,8 +11,10 @@ import type { Db } from "../db/db";
 import { catalogItems, catalogParts } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { letGo, MAX_KIN_DEPTH } from "../catalog/family";
-import { call, defineVerb, within } from "../verbs/door";
-import type { Writer } from "../verbs/writer";
+import { asked, type Asked } from "../sync/asked";
+import { lockOwner, wroteBy } from "../sync/list";
+import { call, defineVerb, run, within } from "../verbs/door";
+import type { Change, Writer } from "../verbs/writer";
 import { mealCatalogs, readRecipeFamily, setRecipePartsVerb } from "./recipes";
 
 async function liveMeals(db: Db, owner: Owner): Promise<Map<string, string>> {
@@ -81,18 +83,31 @@ export function setParentK(
   return call(db, owner, setParentKVerb, { childId, parentId, k });
 }
 
-/** A pasto picked in the lines' search: a new last line × 1. False when it would loop, or is there. */
+/**
+ * A pasto picked in the lines' search: a new last line × 1. Null when it would loop, or is there.
+ * Asked again after its answer was lost it is stored once, and answers what the commands with no
+ * answer wrote, for its «Annulla» (ADR-0070).
+ */
 export const addParentVerb = defineVerb({
   name: "addParent",
-  input: z.object({ childId: z.string(), parentId: z.string() }),
-  write: async (w, { childId, parentId }): Promise<boolean> => {
+  input: z.object({
+    childId: z.string(),
+    parentId: z.string(),
+    asked: asked.optional(),
+  }),
+  write: async (w, { childId, parentId, asked: ask }): Promise<Change[] | null> => {
     const { db, owner } = w;
+    // the same one sent twice waits here for the first, then finds it
+    if (ask) await lockOwner(db, owner);
+    const lost = ask ? await wroteBy(db, owner, [...ask.lost, ask.id]) : [];
+    const before = lost.flatMap((l) => l.rows);
+    if (lost.some((l) => l.id === ask?.id)) return before;
     const meals = await liveMeals(db, owner);
-    if (childId === parentId || !meals.has(childId) || !meals.has(parentId)) return false;
+    if (childId === parentId || !meals.has(childId) || !meals.has(parentId)) return null;
     // a stima has no ingredienti: nothing goes inside it (W-56)
-    if ((await readRecipeFamily(db, owner)).partsOf(childId) === null) return false;
-    if ((await heldBy(db, owner, parentId, meals)).has(childId)) return false;
-    if ((await heldBy(db, owner, childId, meals)).has(parentId)) return false;
+    if ((await readRecipeFamily(db, owner)).partsOf(childId) === null) return null;
+    if ((await heldBy(db, owner, parentId, meals)).has(childId)) return null;
+    if ((await heldBy(db, owner, childId, meals)).has(parentId)) return null;
     const [last] = await db
       .select({ n: max(catalogParts.position) })
       .from(catalogParts)
@@ -106,18 +121,27 @@ export const addParentVerb = defineVerb({
         unit: null,
       },
     ]);
-    return true;
+    return before;
   },
 });
 
-export function addParent(
+/** The same, by the screen's one command: what it answers, or null when refused. */
+export async function holdMeal(
+  db: Db,
+  owner: Owner,
+  p: { childId: string; parentId: string; asked?: Asked | undefined },
+): Promise<Change[] | null> {
+  const r = await run(db, owner, addParentVerb, p, { changeId: p.asked?.id });
+  if (!r.ok) throw new Error(`addParent: ${r.refused} ${r.detail}`);
+  return r.value;
+}
+
+export const addParent = async (
   db: Db,
   owner: Owner,
   childId: string,
   parentId: string,
-): Promise<boolean> {
-  return call(db, owner, addParentVerb, { childId, parentId });
-}
+): Promise<boolean> => (await holdMeal(db, owner, { childId, parentId })) !== null;
 
 /** A live meal's name, or null. */
 export async function readRecipeName(

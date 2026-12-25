@@ -5,5 +5,5 @@
 - [x] S3 «≥» where a number is missing: F4, F5, F6
 - [x] S3b «≥» on the day's rings and limits, and its voto judges them only once past their mark (#741, Q-690 (a)); at 320 the «≥» stands above the number, never on its ring
 - [x] S4 the weight (`grams`), carried when kept
-- [ ] S5 «Tipo»: pasto or ingrediente
+- [x] S5 «Tipo»: pasto or ingrediente, and a pasto put inside another asked once (points 28 to 33)
 - [ ] S6 the two provenienze: of the food (a tile), of each number (a migration, the master's word first)

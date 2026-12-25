@@ -22,6 +22,8 @@ import {
 } from "@lifeos/kit";
 import type { GroundView } from "@/features/training/ground";
 import type { Removed } from "@lifeos/core/food/remove";
+import type { TurnTo } from "@lifeos/core/food/turn";
+import type { Asked } from "@lifeos/core/sync/asked";
 
 /** What a bin did, and its «Annulla» token; or why not. */
 type Binned = (Removed & { undo: string | null }) | { refused: string };
@@ -87,7 +89,7 @@ export type VerbServer = {
   /** A saved meal's lines, where the Library draws them (MOD-23, §169). */
   meal?: {
     /** A meal put inside another, a line × 1 (Q-630 (a)); refused when it would loop. */
-    hold: (mealId: string, heldId: string) => Promise<Answer>;
+    hold: (mealId: string, heldId: string, by?: Asked) => Promise<Answer>;
     /** A held meal's × k typed; null takes its line out, its foods with it. */
     held: (mealId: string, heldId: string, k: number | null) => Promise<Answer>;
     /** «+» on a dish's ricette (MOD-21): one named, copied from another; `made` its id. */
@@ -96,6 +98,8 @@ export type VerbServer = {
       name: string,
       fromId: string,
     ) => Promise<Answer & { made?: string }>;
+    /** «Tipo»: a typed pasto made an ingrediente, or back (W-56); `refused` in his words. */
+    turn?: (id: string, to: TurnTo) => Promise<Answer>;
     /** Two saved meals as one dish: one ricetta when made alike, else two. */
     join?: (mealId: string, dishId: string) => Promise<Answer & { did?: "same" | "way" }>;
     /** A food's grams set, added, or taken out (null) in the meal's box (§169). */
@@ -354,18 +358,24 @@ export function useObjectVerbs(server: VerbServer) {
     ? (type: string, id: string, name: string) => saved(server.rename!(type, id, name))
     : undefined;
 
+  /** An answer whose refusal is already in his words: «Salvato · Annulla», or that refusal. */
+  const said = async (answer: Promise<Answer>): Promise<string | null> => {
+    const r = await answer.catch(() => null);
+    if (!r) return refusal("lost");
+    return r.ok ? saved(Promise.resolve(r)) : r.refused;
+  };
   /** A kind or micro saved in place (his §224): «Salvato · Annulla»; a refusal, or null. */
   const editEstimate = server.brand
-    ? async (
+    ? (
         itemId: string,
         field: string,
         // null: the value taken away (a prep turned on again for the food, W-141 M3)
         value: number | null,
-      ): Promise<string | null> => {
-        const r = await server.brand!.estimate(itemId, field, value).catch(() => null);
-        if (!r) return refusal("lost");
-        return r.ok ? saved(Promise.resolve(r)) : r.refused;
-      }
+      ) => said(server.brand!.estimate(itemId, field, value))
+    : undefined;
+  /** «Tipo» changed on its tile (W-56). */
+  const turn = server.meal?.turn
+    ? (id: string, to: TurnTo) => said(server.meal!.turn!(id, to))
     : undefined;
 
   /**
@@ -388,5 +398,17 @@ export function useObjectVerbs(server: VerbServer) {
       }
     : undefined;
 
-  return { act, actions, sheet, toast, say, saved, editValue, editEstimate, rename, bin };
+  return {
+    act,
+    actions,
+    sheet,
+    toast,
+    say,
+    saved,
+    editValue,
+    editEstimate,
+    rename,
+    turn,
+    bin,
+  };
 }

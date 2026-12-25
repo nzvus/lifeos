@@ -403,6 +403,12 @@ const MEAL = live(
   "recipe",
   "and (select count(*) from catalog_parts p where p.item_id = i.id) > 2 and not exists (select 1 from catalog_parts p join catalog_items f on f.id = p.part_item_id where p.item_id = i.id and (f.catalog <> 'food' or f.archived_at is not null or f.deleted_at is not null))",
 );
+/** A pasto typed as its numbers. */
+const TYPED = live(
+  "recipe",
+  "and exists (select 1 from catalog_values v where v.item_id = i.id and v.field = 'estimate' and v.bool)",
+);
+const SAID = { kcal: 600, protein: 30, carbs: 70, fat: 20, fibre: 6, grams: 5000 };
 const LINE = `select p.item_id as id, p.part_item_id as food, p.defaults, b.id as product from catalog_parts p
   join catalog_items m on m.id = p.item_id and m.catalog = 'recipe' and m.deleted_at is null and m.archived_at is null
   join catalog_items f on f.id = p.part_item_id and f.catalog = 'food' and f.deleted_at is null and f.archived_at is null
@@ -466,6 +472,21 @@ const meals = [
       return from(MEALS, [id, "Misura " + i, id]);
     },
     { ok: said },
+  ),
+  act(
+    "kin-actions.ts",
+    "mealTurn",
+    "a typed pasto made an ingrediente (/cibo/elenco?vista=pasti)",
+    (c, i, k) => from(MEALS, [k, "food"]),
+    {
+      setup: async (c, i) => {
+        const { id } = await c.one(TYPED, i);
+        for (const said of Object.entries(SAID))
+          await c.app.act(`${DIR}food-actions.ts#estimateSet`, MEALS, [id, ...said]);
+        return id;
+      },
+      ok: said,
+    },
   ),
   act(
     "kin-actions.ts",

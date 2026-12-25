@@ -114,6 +114,8 @@ const HANDS: Record<string, Record<string, Shape>> = {
     ...LABEL_TILES,
     packs: "tile",
     group: "tile",
+    // a typed pasto made an ingrediente goes back (W-56)
+    turn: "tile",
     doubts: "note",
     code: "barcode",
   },

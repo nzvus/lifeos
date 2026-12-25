@@ -18,6 +18,7 @@ import {
 } from "@lifeos/kit";
 import type { Asked, RepeatNow, RepeatWhen } from "@lifeos/core/plans/repeat";
 import { repeat as W } from "@/i18n/repeat";
+import { askedAgain, type Lost } from "./ask-once";
 import type { RepeatRow } from "./repeat-row";
 
 const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
@@ -41,22 +42,9 @@ export type RepeatActions = {
 };
 
 /** What an entry's panel leaves unsaved, and its commands whose answer never came, in order. */
-type Kept = { draft?: RepeatDraft; lost: { what: string; id: string }[] };
+type Kept = { draft?: RepeatDraft; lost: Lost };
 /** Held in `kept.ts`, by entry: a row or a box drawn anew finds it. */
 export type RepeatsKept = Map<string, Kept>;
-
-/**
- * A command's ids (ADR-0070): the same choice as the last one with no answer is that one asked
- * again, stored once; another is a new one, whose «Annulla» goes back before those lost.
- */
-export function askedAgain({ lost }: Kept, what: string): Asked {
-  const last = lost.at(-1);
-  const again = last?.what === what ? last.id : undefined;
-  return {
-    id: again ?? crypto.randomUUID(),
-    lost: lost.flatMap((l) => (l.id === again ? [] : [l.id])).slice(-20),
-  };
-}
 
 /** What a row needs to repeat its entry: its actions, the day's toast and its «Annulla». */
 export type Repeating = {

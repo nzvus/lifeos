@@ -29,8 +29,10 @@ import {
   SHUT_ROW,
   Say,
 } from "@lifeos/kit";
+import type { TurnTo } from "@lifeos/core/food/turn";
 import { boughtText, OFF_OWN, PREP_PREFIX } from "@lifeos/core/food/states";
 import { brandFace } from "@/features/box/brand-choice";
+import { turnFact } from "@/features/box/turn-fact";
 import { planBox, type At } from "@/features/box/plan";
 import { estimateField, FIELD } from "@/features/box/typed-field";
 import { useCodeBand, type BarcodeAnswer } from "./code-band";
@@ -321,6 +323,7 @@ export function FoodPlanBox({
   onGroup,
   onStart,
   onDoseName,
+  onTurn,
   onRefused,
   onOpen,
   stamp,
@@ -349,6 +352,8 @@ export function FoodPlanBox({
   onStart?: (foodId: string, start: string) => Promise<string | null>;
   /** What an assunzione's dose is called, typed on its tile (W-42): a refusal, or null. */
   onDoseName?: (foodId: string, name: string) => Promise<string | null>;
+  /** «Tipo»: back to the typed pasto it was (W-56). */
+  onTurn?: (foodId: string, to: TurnTo) => Promise<string | null>;
   /** Says a refusal no field shows (how it is bought, a prep off). */
   onRefused?: (why: string) => void;
   /** A brand's packs in place (his §221). */
@@ -683,6 +688,10 @@ export function FoodPlanBox({
             : { slot: "nutrients", ...measures(early(r.values)) },
           facts: bySlot([
             ...usualFacts(r.usual, unit, saver("food", r.foodId)),
+            // beside its weight, as a pasto's stands beside «Peso» (W-56)
+            ...(onTurn && r.foodId
+              ? [turnFact("food", (to) => onTurn(r.foodId!, to))]
+              : []),
             ...(own?.intake && r.usual
               ? doseFacts(own.intake, r.usual.value, r.values["edible"], {
                   ...(onDoseName && r.foodId

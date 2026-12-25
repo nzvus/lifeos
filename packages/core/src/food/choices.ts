@@ -18,7 +18,7 @@ import { intakeOf, type IntakeOf } from "./intake";
 import { COMPOUND_FIELDS } from "./compounds";
 import { PRICE_FIELD } from "./cost";
 import { asWeighed, EDIBLE_FIELD } from "./edible";
-import { FIBRE_TYPES, KIND_FIELDS, lineEstimates } from "./kinds";
+import { FIBRE_TYPES, GRAMS_FIELD, KIND_FIELDS, lineEstimates } from "./kinds";
 import { overFood, typedKindsOf, typedMark } from "./typed-kinds";
 import {
   eatenWith,
@@ -82,6 +82,11 @@ export type FoodChoice = {
   drawing?: Record<string, string>;
   /** An «assunzione» (FOOD-44): what one tap logs; only on the food's own choice. */
   intake?: IntakeOf;
+  /**
+   * It was a typed pasto (`turn.ts`): what that portion weighs, and whether its kcal are still that
+   * guess, so a voce of it is one too (MOD-12); only on the food's own choice.
+   */
+  portion?: { grams: number; guess: boolean };
   /** Its own factors per prep (Q-331 (a), FD-95 folded): only on the food's own choice. */
   own?: OwnFactors;
   /** A food with brands, no brand chosen (ADR-0060): its values are their weighted mean. */
@@ -173,6 +178,8 @@ const lived = (i: ItemRow, u: UseRow | undefined): { life?: Life } =>
         },
       }
     : {};
+/** What the read says in place of a source: kcal guessed by eye. */
+export const GUESS = "guess";
 const FIELDS = new Set<string>(SNAPSHOT_FIELDS);
 const KIND = new Set<string>(KIND_FIELDS);
 
@@ -192,6 +199,8 @@ export function foodChoices(
   const compounds = new Map<string, Record<string, string>>();
   const typed = new Map<string, string>();
   const edible = new Map<string, string>();
+  const portions = new Map<string, number>();
+  const guessed = new Set<string>();
   const own = new Map<
     string,
     Record<
@@ -236,6 +245,8 @@ export function foodChoices(
       per.set(v.itemId, { ...per.get(v.itemId), [v.field]: v.num });
     // its own price, typed (his §221): over what purchases say
     if (v.field === PRICE_FIELD && v.num !== null) typed.set(v.itemId, v.num);
+    if (v.field === GRAMS_FIELD && v.num !== null) portions.set(v.itemId, Number(v.num));
+    if (v.source === GUESS) guessed.add(v.itemId);
     if (v.field === EDIBLE_FIELD && v.num !== null) edible.set(v.itemId, v.num);
     if (v.field === "intake" && typeof v.bool === "boolean")
       stored.set(v.itemId, { ...stored.get(v.itemId), intake: v.bool });
@@ -278,6 +289,9 @@ export function foodChoices(
       ...(u?.recent ? { recent: u.recent } : {}),
       ...(dose(f.id) ? { set: dose(f.id)! } : {}),
       ...(own.has(f.id) ? { own: own.get(f.id)! } : {}),
+      ...(portions.has(f.id)
+        ? { portion: { grams: portions.get(f.id)!, guess: guessed.has(f.id) } }
+        : {}),
     });
     // An intake's dose: his own, else his usual (MOD-51), no longer the last one alone.
     const usual = out[at] ? usualQty(out[at]) : null;

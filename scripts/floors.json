@@ -292,6 +292,13 @@
       "next": "5 write statements (changes ×2, catalog_parts ×2, catalog_items) to one CTE, the 4 BEGIN and COMMIT with them; 20 reads before or between the writes folded into it; 4 reads of the page after the write, of which only those the written rows touch (the check of what this server keeps: 2 statements more); the 27,3 KB back are whole lists' pieces, not the changed row's",
       "since": "the ricette, 23 Dec (W-159, run `2026-12-23`): 27,3 → 29,8 KB back, 35 statements as before"
     },
+    "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#mealTurn": {
+      "state": "open",
+      "now": "41 statements (18 write) · 79 ms · 32,8 KB back with the page's lists held, 113,4 with none — a typed pasto made an ingrediente (/cibo/elenco?vista=pasti), on invented data",
+      "bound": "tap-changed",
+      "by": "`run.mjs --only mealTurn`, 25 Dec, invented data (the local copy holds no typed pasto)",
+      "next": "a write a value of the thing and two a voce of it to one statement a table; the reads before them joined; what comes back only the row's own list"
+    },
     "action:shells/web/src/app/(app)/[area]/[type]/[id]/kin-actions.ts#wayAdd": {
       "state": "open",
       "now": "15 statements (3 write, 2 BEGIN and COMMIT) · 1566 ms · 75,4 KB back with the page's lists held, 695,2 with none — a new ricetta of a pasto (/cibo/elenco?vista=pasti)",

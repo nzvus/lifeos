@@ -2,6 +2,7 @@
  * core/verbs/catalog-inputs.ts — the food catalog verbs' seeded random inputs (PAT-24, floors.md 5;
  * task 6a of change 2026-12-15-write-door). Only `test-catalog.ts` imports it.
  */
+import { WAS, type TurnTo } from "../food/turn";
 import { KIND_FIELDS } from "../food/kinds";
 import { MICRO_FIELDS } from "../food/micros";
 import { OWN_FACTOR_FIELDS } from "../food/states";
@@ -130,6 +131,13 @@ export const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
     dose: r.pick([null, "1", "2.5"]),
     doseName: r.pick([null, "capsula"]),
   }),
+  turnFood: (r, p) => {
+    const pick = r.next();
+    const id =
+      pick < 0.4 ? named(p, "Pizza") : anItem(r, p, "food", "recipe", "recipe_way");
+    const at = p.items.find((i) => i.id === id)?.catalog as TurnTo;
+    return { id, to: (r.next() < 0.1 ? null : WAS[at]) ?? "food" };
+  },
   setParentK: (r, p) =>
     r.next() < 0.6
       ? {

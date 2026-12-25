@@ -26,6 +26,7 @@ import { entryRows } from "../read/rows";
 import {
   FOOD_DRAWING_FIELDS,
   foodChoices,
+  GUESS,
   SNAPSHOT_FIELDS,
   prepsFood,
   USE_DAYS,
@@ -39,7 +40,8 @@ import { EDIBLE_FIELD } from "./edible";
 import { eatenWith, NAME_FIELD, OWN_FACTOR_FIELDS, START_FIELD } from "./states";
 import { INTAKE_FIELDS } from "./intake";
 import { choicePrices, formatPrices, PRICE_FIELD } from "./cost";
-import { FIBRE_TYPES, KIND_FIELDS } from "./kinds";
+import { FIBRE_TYPES, GRAMS_FIELD, KIND_FIELDS } from "./kinds";
+import { ESTIMATE_CONFIDENCE } from "./meal";
 import { typedMark } from "./typed-kinds";
 import { MICRO_FIELDS } from "./micros";
 import { WATER_FIELD } from "./water";
@@ -139,7 +141,7 @@ export async function readFoodChoices(
         // the source only where it is read: a food's own factors (Q-331 (a)), a kind typed (Q-689 (a))
         source: sql<
           string | null
-        >`case when ${catalogValues.field} like 'stato.%' or (${catalogValues.source} = 'typed' and ${catalogValues.field} ~ '^(protein|carbs|fat|fibre)_') then ${catalogValues.source} end`,
+        >`case when ${catalogValues.field} like 'stato.%' or (${catalogValues.source} = 'typed' and ${catalogValues.field} ~ '^(protein|carbs|fat|fibre)_') then ${catalogValues.source} when ${catalogValues.field} = 'kcal' and ${catalogValues.confidence} = ${ESTIMATE_CONFIDENCE}::numeric then ${GUESS} end`,
       })
       .from(catalogValues)
       .where(
@@ -160,6 +162,8 @@ export async function readFoodChoices(
             PRICE_FIELD,
             // the share eaten of what he weighs (FD-09)
             EDIBLE_FIELD,
+            // the portion it was as a typed pasto (W-56)
+            GRAMS_FIELD,
             ...FOOD_DRAWING_FIELDS,
             // its own factors per prep (Q-331 (a): FD-95 folded)
             ...OWN_FACTOR_FIELDS,

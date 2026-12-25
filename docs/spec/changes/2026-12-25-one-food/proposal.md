@@ -59,7 +59,22 @@
 27. Kinds typed by hand that are more than their macro, alone or summed, are saved and marked «da controllare» with both amounts (FD-08). A
     typed pasto and a rough food say it in the toast of the save: their box has no mark, and one that stays would be a new look.
 
-**Found, not mended:** a first value has no «Annulla» (Q-387 (a)). A saved pasto put inside another, its answer lost and tapped again, says
-«Non riuscito» though it is in, once (`addParent`; the asks answered once, `sync/asked.ts`, would fit). A confezione's own fibre is not
+28. (S5) «Tipo» changes the thing itself (`food/turn.ts`), never makes a second one: its name, its uses and the pasti holding it stay, one
+    «Annulla» puts all back. Undo of S5: `git revert`; a thing already turned stays what it is and is turned back by hand first.
+29. (S5) No day's number moves. A voce logged as the pasto becomes a line of the ingrediente at its real grams that keeps its own numbers,
+    kinds and micros (`grams` on the line says so): the ingrediente typed again later never writes over it.
+30. (S5) The portion's weight stays on the ingrediente: it is its «Di solito», and what lets it go back. Only one that was a pasto shows
+    «Tipo»; any other ingrediente's box is as it was.
+31. (S5) Refused, in a few words, where something would be lost: more than one ricetta, a marca, a preparazione, an assunzione, a value a
+    pasto has no place for, a blocco or a ciclo that has it. Refused too with a macro not known: an ingrediente would say 0 g of it (PRD-22).
+32. (S5) Its kcal by eye stay so: a voce of the ingrediente has the same confidence (0,6), until its kcal are typed again on it.
+33. (S5) A pasto put inside another has its command's id (`sync/asked.ts`): tapped again after a lost answer it is stored once and says
+    «Salvato», with its «Annulla».
+34. (S5) An amount carried to a weight keeps four decimals; read back, it is the two decimals it was typed with (`totals.ts`),
+    so no day moves by «Tipo» (a critic saw 11.342 become 11.341). Undo: revert `carried`.
+
+**Found, not mended:** on an ingrediente «Tipo» is the last of six tiles, seen after a swipe (360 and 320); a voce's cost is
+said «≈» as an ingrediente and not as a pasto; the numbers a pasto does not know, dashed on its voce, are not listed on the
+ingrediente's. A first value has no «Annulla» (Q-387 (a)). A confezione's own fibre is not
 compared with its marca's kinds. **Not a fault:** «+ ingrediente» of a kept pasto after a lost answer stores the food once: the line is
 found by its food and marca (a test and the browser, 25 Dec; this said twice before).

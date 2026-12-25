@@ -28,6 +28,7 @@ import { food } from "@/i18n/food";
 import { training } from "@/i18n/training";
 import { FoodPlanBox, UsedIn } from "./boxes";
 import { typedField } from "@/features/box/typed-field";
+import { turnFact } from "@/features/box/turn-fact";
 import { weightFact } from "@/features/box/weight-fact";
 import { GRAMS_FIELD } from "@lifeos/core/food/meal-estimate";
 import { ExercisePlanBox } from "./exercise-box";
@@ -338,6 +339,12 @@ function List({
           r.values[GRAMS_FIELD] ?? null,
           set && ((n: number) => set(meal.id, GRAMS_FIELD, n)),
         ),
+        turnFact(
+          "recipe",
+          verbs.turn && r.values[GRAMS_FIELD]
+            ? (to) => verbs.turn!(meal.id, to)
+            : undefined,
+        ),
       ],
       factsLabel: r.name,
       ...(meal.usedIn
@@ -557,6 +564,7 @@ function List({
             }
           : {})}
         {...(verbs.editEstimate ? { onEstimate: verbs.editEstimate } : {})}
+        {...(verbs.turn && r.turns ? { onTurn: verbs.turn } : {})}
         onRefused={(why) => verbs.say(why)}
         {...(verbs.bin ? { onBin: (w, id, name) => void verbs.bin!(w, id, name) } : {})}
       />

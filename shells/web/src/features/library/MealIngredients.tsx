@@ -23,6 +23,7 @@ import {
 } from "@/features/box/brand-choice";
 import { RICETTA, usePrepsRows, type PrepsOf } from "@/features/box/preps-row";
 import { LineAddRead, type ReadLines } from "@/features/add/LineAdd";
+import { askOnce, type Lost } from "@/features/day/ask-once";
 import type { Answer, VerbServer } from "@/features/objects/use-object-verbs";
 import { food } from "@/i18n/food";
 import { canBeHeld } from "@lifeos/core/things/things";
@@ -32,6 +33,25 @@ import type { LibraryRow, MealFood } from "./library";
 const w = food.meal.ingredients;
 
 type Groups = NonNullable<NonNullable<LibraryRow["meal"]>["ingredients"]>;
+
+/** By meal: the meals put inside it whose answer never came. */
+const lostHolds = new Map<string, { lost: Lost }>();
+
+/** A meal put inside another; tapped again after a lost answer it is the same one, stored once. */
+export async function holdOnce(
+  hold: NonNullable<VerbServer["meal"]>["hold"],
+  mealId: string,
+  heldId: string,
+): Promise<Answer> {
+  let no: Answer | null = null;
+  const done = await askOnce(lostHolds, mealId, { lost: [] }, heldId, async (by) => {
+    const r = await hold(mealId, heldId, by);
+    if (r.ok) return r;
+    no = r;
+    return null;
+  });
+  return done ?? no!;
+}
 
 /** Every food of a meal once, what its held meals bring and its own summed. Pure. */
 export function mealFoods(g: Groups): MealFood[] {
@@ -294,7 +314,7 @@ export function MealIngredients({
             not={not}
             onPick={(c) => {
               setAdding(false);
-              if (canBeHeld(c)) tell(saved(server.hold(id, c.id)));
+              if (canBeHeld(c)) tell(saved(holdOnce(server.hold, id, c.id)));
               else void stored(() => pickFood(c.id), refused);
             }}
             onClose={() => setAdding(false)}

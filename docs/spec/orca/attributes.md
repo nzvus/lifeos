@@ -162,3 +162,4 @@
 | ATT-172 | OBJ-22 | caffeina in una dose (mg) | — | amount | name | word | 1 | — | ○ | FD-65; only an assunzione's; kept per 100; its limit is read on the entry (ATT-64), here a number on its tile (as ATT-118, R8; W-42) |
 | ATT-173 | OBJ-22 | creatina in una dose (g) | — | amount | name | word | 1 | — | ○ | as ATT-172 |
 | ATT-174 | OBJ-29 | link alla mappa | route.mapsUrl | category | name | word | 1 | — | ○ | the old form's field, now a tile typed where it is; only a Google Maps link (W-42, PAT-13) |
+| ATT-175 | OBJ-22 | tipo (pasto, ingrediente) | — | category | name | word | 1 | — | ○ | FD-92, W-56; only one that was a typed pasto, or is one: its type changed on its tile |

@@ -240,7 +240,7 @@ type FoodTap = {
   lines: CheckedLine[];
   /** A meal's lines's preset preps, by line (Q-410 (a)); the lines here are as weighed. */
   stati?: (readonly string[] | undefined)[];
-  of?: { itemId: string; confidence?: string };
+  of?: { itemId?: string; confidence?: string };
 };
 
 /**
@@ -270,6 +270,7 @@ export function foodTap(
     // each line on the pack its ingredient names (Q-302 (a)); the rest: `onUsualBrand`
     const recipeRows = recipeLines(r, new Map(choices.map((x) => [x.key, x])));
     if (!recipeRows) return "invalid";
+    const guessed = new Set(choices.flatMap((x) => (x.portion?.guess ? [x.foodId] : [])));
     // a stima among its lines makes the voce one too (W-56, MOD-12)
     const mealEstimate = r.parts.some((p) => p.mealEstimate);
     return {
@@ -279,7 +280,9 @@ export function foodTap(
       ...(recipeRows.stati.some((x) => x) ? { stati: recipeRows.stati } : {}),
       of: {
         itemId: r.recipeId,
-        ...(mealEstimate ? { confidence: ESTIMATE_CONFIDENCE } : {}),
+        ...(mealEstimate || recipeRows.lines.some((l) => guessed.has(l.itemId))
+          ? { confidence: ESTIMATE_CONFIDENCE }
+          : {}),
       },
     };
   }
@@ -303,6 +306,7 @@ export function foodTap(
         per100: weighed(c),
       },
     ],
+    ...(c.portion?.guess ? { of: { confidence: ESTIMATE_CONFIDENCE } } : {}),
   };
 }
 

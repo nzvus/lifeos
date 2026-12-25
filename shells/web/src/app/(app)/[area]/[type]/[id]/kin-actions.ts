@@ -7,7 +7,8 @@ import { revalidatePath } from "next/cache";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { withUndo } from "@/app/_server/undo";
-import { addParent, setParentK } from "@lifeos/core/food/kin";
+import { addParentVerb, holdMeal, setParentK } from "@lifeos/core/food/kin";
+import type { Asked } from "@lifeos/core/sync/asked";
 import {
   createRecipe,
   recipeName,
@@ -18,6 +19,7 @@ import {
 import { readFoodChoices } from "@lifeos/core/food/catalog";
 import { newLineQty } from "@lifeos/core/food/choices";
 import { setRecipeFoodPreps } from "@lifeos/core/food/preset";
+import { turnFood, type TurnTo } from "@lifeos/core/food/turn";
 import { createWay, joinMeal } from "@lifeos/core/food/way-verbs";
 import { readUsualBrand } from "@lifeos/core/food/usual-brand";
 import type { Db } from "@lifeos/core/db/db";
@@ -26,6 +28,7 @@ import { ownerClock } from "@/app/_server/clock";
 import { logicalDay } from "@lifeos/core/engines/time";
 import { RECIPE_WORDS } from "@/features/food/composer";
 import { food } from "@/i18n/food";
+import { objects } from "@/i18n/objects";
 import type { VerbAnswer } from "./actions";
 
 /** A held meal's × k typed, or its line taken out (null) with its foods; with its undo. */
@@ -37,9 +40,31 @@ export async function heldSet(
   return write((db, owner) => setParentK(db, owner, mealId, heldId, k));
 }
 
-/** A meal picked in the lines' search: held as a last line × 1; refused when it would loop. */
-export async function heldAdd(mealId: string, heldId: string): Promise<VerbAnswer> {
-  return write((db, owner) => addParent(db, owner, mealId, heldId));
+/**
+ * A meal picked in the lines' search: held as a last line × 1; refused when it would loop. `by`: the
+ * screen's id for it, so one asked again after a lost answer is stored once (ADR-0070).
+ */
+export async function heldAdd(
+  mealId: string,
+  heldId: string,
+  by?: Asked,
+): Promise<VerbAnswer> {
+  const p = addParentVerb.input.safeParse({
+    childId: mealId,
+    parentId: heldId,
+    asked: by,
+  });
+  if (!p.success) return { ok: false, refused: "invalid" };
+  const owner = await requireOwner();
+  const db = await getDb();
+  const { value, undo } = await withUndo(
+    owner,
+    () => holdMeal(db, owner, p.data),
+    (before) => before ?? [],
+  );
+  if (!value) return { ok: false, refused: "invalid" };
+  revalidatePath("/", "layout");
+  return { ok: true, undo };
 }
 
 async function write(
@@ -91,6 +116,33 @@ export async function mealJoin(
     return { ok: false, refused: value === "taken" ? "name_taken" : "not_found" };
   revalidatePath("/", "layout");
   return { ok: true, undo, did: value };
+}
+
+/** «Tipo» (W-56): a typed pasto made an ingrediente, or back; `doubt` says where it is now. */
+export async function mealTurn(
+  id: string,
+  to: TurnTo,
+): Promise<VerbAnswer & { doubt?: string }> {
+  const W = food.brands.facts;
+  if (!UUID.test(id) || !Object.hasOwn(W.turns, to))
+    return { ok: false, refused: W.notTurned.gone };
+  const owner = await requireOwner();
+  const db = await getDb();
+  const { value: r, undo } = await withUndo(owner, () => turnFood(db, owner, id, to));
+  if (r.ok) {
+    revalidatePath("/", "layout");
+    return { ok: true, undo, doubt: W.turned[to] };
+  }
+  const { refused: why, name = "" } = r;
+  return {
+    ok: false,
+    refused:
+      why === "held"
+        ? objects.heldIn(name)
+        : why === "amount"
+          ? W.notTurned.amount(name)
+          : W.notTurned[why],
+  };
 }
 
 /**
