@@ -9,6 +9,7 @@ import { getDb } from "@/app/_server/runtime";
 import { withUndo } from "@/app/_server/undo";
 import { addParent, setParentK } from "@lifeos/core/food/kin";
 import {
+  createEstimateRecipe,
   createRecipe,
   recipeName,
   recipeNameTaken,
@@ -18,7 +19,7 @@ import {
 import { readFoodChoices } from "@lifeos/core/food/catalog";
 import { newLineQty } from "@lifeos/core/food/choices";
 import { setRecipeFoodPreps } from "@lifeos/core/food/preset";
-import { createWay } from "@lifeos/core/food/way-verbs";
+import { createWay, makeWayOf } from "@lifeos/core/food/way-verbs";
 import { readUsualBrand } from "@lifeos/core/food/usual-brand";
 import type { Db } from "@lifeos/core/db/db";
 import type { Owner } from "@lifeos/core/identity/owner";
@@ -74,6 +75,23 @@ export async function wayAdd(
     return { ok: false, refused: value === "taken" ? "name_taken" : "not_found" };
   revalidatePath("/", "layout");
   return { ok: true, undo, made: value.id };
+}
+
+/**
+ * «È una ricetta di…» (Q-569 (a), MOD-21): the saved meal a ricetta of the dish picked, its days and
+ * the meals holding it as they were; with its undo.
+ */
+export async function wayOf(mealId: string, dishId: string): Promise<VerbAnswer> {
+  if (!UUID.test(mealId) || !UUID.test(dishId)) return { ok: false, refused: "invalid" };
+  const owner = await requireOwner();
+  const db = await getDb();
+  const { value, undo } = await withUndo(owner, () =>
+    makeWayOf(db, owner, mealId, dishId),
+  );
+  if (value !== "ok")
+    return { ok: false, refused: value === "taken" ? "name_taken" : "not_found" };
+  revalidatePath("/", "layout");
+  return { ok: true, undo };
 }
 
 /**
@@ -160,13 +178,18 @@ export async function mealFoodPreps(
  */
 export async function newMeal(
   name: string,
-  firstKey: string,
+  firstKey: string | null,
 ): Promise<{ made: string } | { refused: string }> {
   const n = recipeName(name);
   if (!n.ok) return { refused: RECIPE_WORDS[n.error] };
   const db = await getDb();
   const owner = await requireOwner();
   if (await recipeNameTaken(db, owner, n.name)) return { refused: RECIPE_WORDS.taken };
+  if (firstKey === null) {
+    await createEstimateRecipe(db, owner, n.name, {});
+    revalidatePath("/", "layout");
+    return { made: n.name };
+  }
   // the food picked is checked before the meal is made: never an empty one left behind
   const { clock } = await ownerClock();
   const foods = await readFoodChoices(db, owner, logicalDay(new Date(), clock));

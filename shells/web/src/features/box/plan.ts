@@ -140,13 +140,7 @@ const HANDS: Record<string, Record<string, Shape>> = {
   // its sessions, one picked, drawn as the gym draws it (W-129 (24))
   routine: { exercises: "cube", uses: "pick" },
   // a route: its way and its numbers, each a tile changed where it is (Q-100 (a))
-  route: {
-    mode: "tile",
-    distanceKm: "tile",
-    durationMin: "tile",
-    walkingM: "tile",
-    mapsUrl: "tile",
-  },
+  route: { mode: "tile", distanceKm: "tile", durationMin: "tile", walkingM: "tile", mapsUrl: "tile" },
   // the day's meal: its `Nutrients` are `MealBox`'s own measures
   // a meal is an entry: its note, estimate, origine and context as every entry's (ATT-144, rule 07)
   // `label`: an estimate's typed numbers, each a tile (FD-92, Q-277 (a))

@@ -22,10 +22,10 @@ spec:** the two marked «left» below (`tasks.md` 2b, 4b). No table, no column, 
   a pasto inside it too (Q-630 (a)).
 - **FD-02, a sentence** (Z5; Q-567 (a)): the voto of a saved meal with more ways is their mean, weighted by
   how often he logs each, as an ingredient reads its brands; its kcal, macros, micros and price the same.
-- **Left: what «Nell'Elenco» does** (Z3; `food/to-library.ts`, Q-263 (a); Q-568 (a), replaces Q-547): it asks once, two
+- **Built 24 Dec, look not yet approved: what «Nell'Elenco» does** (Z3; `food/to-library.ts`, Q-263 (a); Q-568 (a), replaces Q-547): it asks once, two
   tiles, «this ricetta» or «a new ricetta» of the same dish; a meal held inside is let go only in the one
-  saved. Drawn as photos first.
-- **Left: «È una ricetta di…»** (PAT-43's move, as «È una marca di…»; Q-569 (a)): he joins his meals one at a
+  saved.
+- **Built 24 Dec, look not yet approved: «È una ricetta di…»** (PAT-43's move, as «È una marca di…»; Q-569 (a)): he joins his meals one at a
   time from the box; one «Annulla» puts everything back. No job writes his data.
 
 ## MODIFIED

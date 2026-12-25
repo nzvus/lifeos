@@ -35,7 +35,7 @@ export function RouteShelf({
   const verbs = useObjectVerbs(server);
   const [query, setQuery] = useState("");
   const [made, setMade] = useState<string | null>(null);
-  const make = server.make?.route;
+  const make = server.make?.percorso;
   const marked = markedBy(new Set(away), new Set(favs));
   return (
     <>

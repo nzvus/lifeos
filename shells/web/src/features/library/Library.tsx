@@ -11,6 +11,7 @@ import { useState } from "react";
 import {
   Box,
   Collection,
+  F,
   ListHead,
   PlanBox,
   ShutBox,
@@ -25,11 +26,13 @@ import { common } from "@/i18n/common";
 import { add } from "@/i18n/add";
 import { food } from "@/i18n/food";
 import { training } from "@/i18n/training";
-import { FoodPlanBox } from "./boxes";
+import { FoodPlanBox, UsedIn } from "./boxes";
+import { typedField } from "@/features/box/typed-field";
 import { ExercisePlanBox } from "./exercise-box";
 import { LibraryMealBox, mealPrice } from "./MealIngredients";
 import { undoOf } from "@/features/add/things-view";
 import { MakeInPlace } from "./MakeInPlace";
+import { useWayOf } from "./way-of";
 import { heldAs, MealWays, type WayRow, type WayVerbs } from "./ways";
 import { mealPlan } from "@/features/box/meal";
 import { catalogType } from "@lifeos/core/kinds/catalog";
@@ -43,6 +46,7 @@ import {
   collectionRows,
   SORTS,
   type LibraryRow,
+  type MealInBox,
   type SortKey,
 } from "./library";
 
@@ -52,8 +56,8 @@ const W = common.list;
 const MAKES = {
   foods: "cibo",
   meals: "pasto",
-  exercises: "exercise",
-  intakes: "intake",
+  exercises: "esercizio",
+  intakes: "assunzione",
 } as const satisfies Record<Tab, string>;
 const NEW_WORD: Record<Tab, string> = {
   foods: food.make.cibo,
@@ -156,6 +160,7 @@ function List({
   stamp?: string;
 }) {
   const verbs = useObjectVerbs(server);
+  const wayOf = useWayOf(server, verbs.say);
   const [query, setQuery] = useState(find ?? "");
   // the row he came for, open at once (his §210); the one just made in place too (K2)
   const [openName, setOpenName] = useState(find);
@@ -255,14 +260,18 @@ function List({
                 id: x.obj.id,
                 name: x.name,
                 node: shut(x),
+                ...(x.archived ? { archived: true as const } : {}),
               },
             ]
           : [],
       );
-    return verbs.actions(
-      { ...o, title: r.name, others, ...(r.archived ? { archived: true } : {}) },
-      o.verbs,
-    );
+    return [
+      ...(r.meal && !r.archived ? wayOf({ id: r.meal.id, title: r.name }, others) : []),
+      ...verbs.actions(
+        { ...o, title: r.name, others, ...(r.archived ? { archived: true } : {}) },
+        o.verbs,
+      ),
+    ];
   };
   const addWay = server.meal?.way;
   const wayVerbs: WayVerbs | undefined = addWay &&
@@ -292,6 +301,42 @@ function List({
         if (a && "onClick" in a) a.onClick();
       },
     };
+  const priceOf = (meal: MealInBox) => {
+    const price = meal.ingredients && mealPrice(meal.ingredients);
+    return price ? { price } : {};
+  };
+  // a stima's box is typed as a food's (W-56): every measure, limit, kind and micro, its price
+  const mealEstimateBox = (r: LibraryRow, meal: MealInBox) => {
+    const set = verbs.editEstimate;
+    const cents = r.values["cents"];
+    const v = cents === undefined ? "—" : F.num(cents / 100, "€");
+    return {
+      usedIn: <UsedIn used={meal.usedIn} amount={(k) => "×\u00a0" + F.input(k, 2)} />,
+      price: {
+        v,
+        w: "",
+        ...(set
+          ? {
+              edit: {
+                value: cents === undefined ? NaN : cents / 100,
+                label: common.doors.cost,
+                save: (n: number) => set(meal.id, "cents", Math.round(n * 100)),
+              },
+            }
+          : {}),
+      },
+      ...(set
+        ? {
+            save: (key: string, n: number) => {
+              const field = typedField(key);
+              return field === "na"
+                ? Promise.resolve(food.brands.sodium)
+                : set(meal.id, field, n);
+            },
+          }
+        : {}),
+    };
+  };
   // a meal's box: its own, or a dish's with the ricetta on (`MealWays` hands both)
   const mealNode = (
     r: LibraryRow,
@@ -313,10 +358,7 @@ function List({
         // No foods as a sentence under its name: the bar shows them (his §157, VIS-106).
         entry={row(tab, r, value(r), false)}
         data={meal.data}
-        {...(() => {
-          const pr = meal.ingredients && mealPrice(meal.ingredients);
-          return pr ? { price: pr } : {};
-        })()}
+        {...(meal.estimate ? mealEstimateBox(r, meal) : priceOf(meal))}
         {...ways}
         // «Registra» an icon beside «?» and the trash; «Cambia i cibi» and «Parti da» gone:
         // its foods change in place (his §167).
@@ -328,7 +370,11 @@ function List({
             : []),
           ...acts(r).filter((a) => a.key !== "startFrom"),
         ]}
-        words={w.views}
+        words={
+          meal.estimate
+            ? { kinds: food.brands.halves.made, foods: food.brands.halves.parts }
+            : w.views
+        }
         {...(server.meal
           ? {
               table: {

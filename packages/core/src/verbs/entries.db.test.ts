@@ -176,8 +176,12 @@ const INPUTS: Record<string, (r: Seeded, p: Pool) => unknown> = {
   }),
   setEstimateNum: (r, p) => ({
     id: anEntry(r, p, ["meal"]),
-    field: r.pick(["kcal", "protein", "salt", "kcal", "nope"]),
+    field: r.pick(["kcal", "protein", "salt", "kcal", "cents", "vitC", "nope"]),
     value: r.pick([450, null, 12.5, 3, -1, 20000]),
+  }),
+  setEstimateName: (r, p) => ({
+    id: anEntry(r, p, ["meal"]),
+    name: r.pick(["Panino", " Panino  grande ", "", "x".repeat(121)]),
   }),
 };
 
@@ -291,7 +295,8 @@ describe("a voce through the door (PAT-24, ADR-0070)", () => {
         confidence: "0.6",
         itemId: foods[1]!.id,
       },
-      [],
+      // as `logEstimate` writes it
+      [{ field: "label", text: "Panino fuori" }],
     );
     await lineOf(estimate, 0, null);
     await entry({

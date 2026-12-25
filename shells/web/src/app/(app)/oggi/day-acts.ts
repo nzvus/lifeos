@@ -16,6 +16,7 @@ import {
   setEntryChoice,
   setEntryNote,
   setEntryNum,
+  setEstimateName,
   setEstimateNum,
   setEntryLineQuantity,
   addEntryLine,
@@ -310,12 +311,13 @@ export async function removeEntry(at: Place, id: string): Promise<Saved | null> 
 export async function saveToLibrary(
   at: Place,
   id: string,
+  as: "ask" | "this" | "new" = "ask",
 ): Promise<(Shelved & Saved) | null> {
-  if (!UUID.test(id)) return null;
+  if (!UUID.test(id) || !["ask", "this", "new"].includes(as)) return null;
   const made = crypto.randomUUID();
   const r = await saved(
     at,
-    () => toLibrary(at.db, at.owner, id, made),
+    () => toLibrary(at.db, at.owner, id, made, as),
     () => false,
   );
   return r && { ...r.value, undo: r.undo };
@@ -453,6 +455,15 @@ export async function saveEntryChoice(
     !(value === null || typeof value === "string" || typeof value === "boolean")
   )
     return null;
+  // a stima's name (`stima:name`) is its one line's and the voce's (W-56)
+  if (field === "stima:name")
+    return typeof value !== "string"
+      ? null
+      : saved(
+          at,
+          () => setEstimateName(at.db, at.owner, id, value),
+          (v) => v === undefined,
+        );
   return saved(
     at,
     () => setEntryChoice(at.db, at.owner, id, field, value),

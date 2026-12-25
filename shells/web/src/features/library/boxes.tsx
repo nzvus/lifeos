@@ -32,6 +32,7 @@ import {
 import { boughtText, OFF_OWN, PREP_PREFIX } from "@lifeos/core/food/states";
 import { brandFace } from "@/features/box/brand-choice";
 import { planBox, type At } from "@/features/box/plan";
+import { estimateField, FIELD } from "@/features/box/typed-field";
 import { useCodeBand, type BarcodeAnswer } from "./code-band";
 import { useCodePreview } from "./code-preview";
 import { doseFacts, usualFacts } from "./dose-facts";
@@ -187,14 +188,6 @@ const GROUPS = Object.entries(ICONS.foodGroups).map(([value, [label]]) => ({
 }));
 
 /** «Nutrienti» (the measure picked, in depth) | «Usato in» (the meals with it), his §217. */
-/** The focus views' keys → the catalog's fields: «micro:vitD», «kind:fiber:pectin» (his §224). */
-const estimateField = (key: string): string | null => {
-  const [kind, a, b] = key.split(":");
-  if (kind === "micro" && a) return a;
-  if (kind === "kind" && a && b) return (FIELD[a] ?? a) + "_" + b;
-  return null;
-};
-
 function halves(
   x: Shown,
   used: Used | undefined,
@@ -236,27 +229,39 @@ function halves(
           focus={picked}
           {...edit}
         />
-      ) : used?.length ? (
-        <IngredientTable
-          rows={used.map((u) => ({
-            key: u.key,
-            name: u.name,
-            amount: F.num(u.quantity, unit),
-            value: u.quantity,
-            unit,
-            editable: false,
-            href: u.href,
-          }))}
-          onSet={() => {}}
-          onRemove={() => {}}
-          words={{ add: "", edit: (n) => n, remove: "" }}
-        />
-      ) : x.partial ? (
+      ) : x.partial && !used?.length ? (
         <Say as="waiting" />
       ) : (
-        <InfoTile text={W.halves.none} />
+        <UsedIn used={used} amount={(q) => F.num(q, unit)} />
       ),
   };
+}
+
+/** «Usato in»: the pasti with it, and how much of it (his §217); a food's, a stima's (W-56). */
+export function UsedIn({
+  used,
+  amount,
+}: {
+  used: Used | undefined;
+  amount: (quantity: number) => string;
+}) {
+  if (!used?.length) return <InfoTile text={W.halves.none} />;
+  return (
+    <IngredientTable
+      rows={used.map((u) => ({
+        key: u.key,
+        name: u.name,
+        amount: amount(u.quantity),
+        value: u.quantity,
+        unit: "",
+        editable: false,
+        href: u.href,
+      }))}
+      onSet={() => {}}
+      onRemove={() => {}}
+      words={{ add: "", edit: (n) => n, remove: "" }}
+    />
+  );
 }
 /** While the box reads (PAT-71, W-251): the numbers the list already holds, drawn at once; its
  *  micros, still read, wait in their own tile. */
@@ -294,14 +299,6 @@ export function doubtWords(d: Doubt): string {
 /** A food with no barcode band asks nothing (the hook is always there, the band not). */
 const noLookup = (): Promise<BarcodeAnswer> => Promise.resolve({ status: "missing" });
 
-/** A measure's cell key → its field in the catalog (MOD-01; the kit says «fiber»). */
-const FIELD: Record<string, string> = {
-  kcal: "kcal",
-  protein: "protein",
-  carbs: "carbs",
-  fat: "fat",
-  fiber: "fibre",
-};
 type Save = (key: string, value: number) => Promise<string | null>;
 /**
  * Its measures per 100 — kcal, the four macros, Micro — picked like a meal's and linked to its score

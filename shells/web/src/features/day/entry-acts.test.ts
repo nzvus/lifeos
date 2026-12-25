@@ -38,13 +38,17 @@ describe("a voce's keys by its state (PAT-15)", () => {
   });
 });
 
-describe("«Nell'Elenco» (W-56, W-207)", () => {
-  it("an icon with its name, only on a type the verbs' table gives it", () => {
+describe("«Nell'Elenco» (W-56, Q-568 (a))", () => {
+  it("only on a type the verbs' table gives it; what it asks is drawn under it only while it asks", () => {
     const tap = () => {};
     expect(libraryAct("meal", tap)).toEqual([
       { key: "toLibrary", label: "Nell’Elenco", icon: "library", onClick: tap },
     ]);
+    expect(libraryAct("meal", tap, "the tiles")[0]).toMatchObject({
+      opened: "the tiles",
+    });
     expect(libraryAct("meal", undefined)).toEqual([]);
     expect(libraryAct("water", tap)).toEqual([]);
+    expect(libraryAct(undefined, tap)).toEqual([]);
   });
 });

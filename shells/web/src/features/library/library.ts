@@ -217,6 +217,8 @@ export type MealInBox = {
   };
   /** The meals that hold it, at any depth: never offered inside it (no loop). */
   heldIn?: string[];
+  /** A stima's «Usato in», as a food's: each pasto whose line it is, `quantity` its × k (W-56). */
+  usedIn?: NonNullable<FoodView["food"]["usedIn"]>;
 };
 
 /** Whether «Registra» has something to log: a food or a stima's totals, in its usual ricetta (W-244). */

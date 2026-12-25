@@ -95,6 +95,8 @@ export type VerbServer = {
       name: string,
       fromId: string,
     ) => Promise<Answer & { made?: string }>;
+    /** «È una ricetta di…» (Q-569 (a)): the meal a ricetta of the dish picked. */
+    wayOf?: (mealId: string, dishId: string) => Promise<Answer>;
     /** A food's grams set, added, or taken out (null) in the meal's box (§169). */
     food: (
       mealId: string,
@@ -130,14 +132,15 @@ export type VerbServer = {
     foodFromCode: (
       code: string,
     ) => Promise<{ made: string } | { refused: string; twin?: true }>;
+    /** `firstKey` null: a stima, its totals typed in its box (W-56). */
     pasto: (
       name: string,
-      firstKey: string,
+      firstKey: string | null,
     ) => Promise<{ made: string } | { refused: string }>;
-    exercise: (name: string) => Promise<{ made: string } | { refused: string }>;
+    esercizio: (name: string) => Promise<{ made: string } | { refused: string }>;
     /** Its name and its dose, as typed («Magnesio 3 g»). */
-    intake: (typed: string) => Promise<{ made: string } | { refused: string }>;
-    route: (name: string) => Promise<{ made: string } | { refused: string }>;
+    assunzione: (typed: string) => Promise<{ made: string } | { refused: string }>;
+    percorso: (name: string) => Promise<{ made: string } | { refused: string }>;
   };
   brand?: {
     add: (foodId: string, name: string, fromId: string | null) => Promise<string | null>;

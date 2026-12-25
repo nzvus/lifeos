@@ -26,7 +26,8 @@ export function ShelfList({
   rows: readonly (SortRow & { key: string; node: ReactNode })[];
   /** «+»: its word and where one is made, or what makes it here with the name typed (W-42). */
   add: { label: string } & (
-    { href: string } | { name: string; make: (name: string) => Promise<string | null> }
+    | { href: string }
+    | { name: string; make: (name: string) => Promise<string | null> }
   );
   /** The search, held by the caller (the one just made is found by its name). */
   query?: string;

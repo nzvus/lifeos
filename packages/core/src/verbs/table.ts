@@ -101,6 +101,7 @@ export const ON: Readonly<Record<string, On>> = {
   setEntryChoice: { on: { entries: "choice" }, actions: ["change"] },
   setEntryServings: { on: { entries: "servings" }, actions: ["change"] },
   setEstimateNum: { on: { entries: "estimated" }, actions: ["change"] },
+  setEstimateName: { on: { entries: "estimated" }, actions: ["change"] },
   // «Nell'Elenco» on every food entry, one verb by its kind (Q-263 (a); task 7b)
   toLibrary: { on: { entries: "lines" }, actions: ["toLibrary"] },
   // a session and its exercises, and the entries of their own storage
@@ -125,7 +126,10 @@ export const ON: Readonly<Record<string, On>> = {
   mergeItems: { on: { declares: "merge" }, actions: ["merge"] },
   makeBrandOf: { on: { types: ["food"] }, actions: ["merge"] },
   createFood: { on: { types: ["food"] }, actions: ["log"] },
-  setEstimate: { on: { types: ["food", "product"] }, actions: ["change"] },
+  setEstimate: {
+    on: { types: ["food", "product", "recipe", "recipe_way"] },
+    actions: ["change"],
+  },
   setIntake: { on: { types: ["food"] }, actions: ["change"] },
   createProduct: { on: { types: ["product"] }, actions: ["log"] },
   removeBrand: { on: { types: ["product"] }, actions: ["delete"] },
@@ -136,6 +140,7 @@ export const ON: Readonly<Record<string, On>> = {
   removePack: { on: { types: ["format"] }, actions: ["delete"] },
   createRecipe: { on: { types: ["recipe"] }, actions: ["log"] },
   createWay: { on: { types: ["recipe_way"] }, actions: ["log"] },
+  makeWayOf: { on: { types: ["recipe"] }, actions: ["merge"] },
   createEstimateRecipe: { on: { types: ["recipe"] }, actions: ["log"] },
   replaceRecipe: { on: { types: ["recipe"] }, actions: ["change"] },
   setRecipeParts: { on: { types: ["recipe"] }, actions: ["change"] },

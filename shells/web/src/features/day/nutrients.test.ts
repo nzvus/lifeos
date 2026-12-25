@@ -578,3 +578,56 @@ describe("mealLimits (FD-33, his §183): a meal's limits against the day's", () 
     expect(mealLimits(() => 1, null, null)).toEqual([]);
   });
 });
+
+describe("a stima among the day's pasti (FD-06, W-56)", () => {
+  const targets = [
+    { micro: "vitC", value: 80, unit: "mg", kind: "PRI" },
+    { micro: "fe", value: 11, unit: "mg", kind: "PRI" },
+  ] as never;
+  const estimates = new Map([["cod", { vitC: "10", fe: "2" }]]);
+  const cod = item("meal", {
+    lines: [{ ...line("Merluzzo", "100", { kcal: "80", protein: "18" }), itemId: "cod" }],
+  });
+  const mealEstimate = (values: Record<string, string>) =>
+    item("meal", {
+      values: { estimated: true },
+      lines: [{ ...line("Panino", "100", values), itemId: null }],
+    });
+  const micro = (n: ReturnType<typeof mealL0>, k: string) =>
+    n!.micros!.groups.flatMap((g) => g.items).find((i) => i.key === k);
+  const all = { kcal: "600", protein: "20", carbs: "70", fat: "25" };
+
+  it("the day's micros it does not say are floors; the ones it says are summed", () => {
+    const of = (d: ReturnType<typeof day>) =>
+      presentDay(d, week, estimates, targets)!.nutrients;
+    const d = of(day([cod, mealEstimate({ ...all, vitC: "30" })]));
+    expect(micro(d, "vitC")).toMatchObject({ v: 40 });
+    expect(micro(d, "vitC")!.atLeast).toBeUndefined();
+    expect(micro(d, "fe")).toMatchObject({ v: 2, atLeast: true });
+    // a day of cibi alone is as before
+    expect(micro(of(day([cod])), "fe")!.atLeast).toBeUndefined();
+  });
+  it("its own box asks every micro, «—» while unknown, with no cibo on the day too", () => {
+    const d = mealL0(
+      mealEstimate({ ...all, vitC: "30" }),
+      week,
+      new Map(),
+      null,
+      targets,
+    );
+    expect(micro(d, "vitC")).toMatchObject({ v: 30 });
+    expect(micro(d, "vitC")!.unknown).toBeUndefined();
+    expect(micro(d, "fe")).toMatchObject({ unknown: true });
+  });
+  it("its sugars are its label's until the free ones are typed", () => {
+    const sugars = (v: Record<string, string>) =>
+      mealL0(mealEstimate({ ...all, ...v }), week, estimates)!.limits!.find(
+        (l) => l.key === "sugars",
+      )!;
+    expect(sugars({ sugars: "12" })).toMatchObject({ v: 12 });
+    expect(sugars({ sugars: "12", carbs_free: "5" })).toMatchObject({
+      v: 5,
+      name: "Zuccheri liberi",
+    });
+  });
+});

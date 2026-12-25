@@ -4,7 +4,7 @@
  * Postgres' own, is pasted whole below as it was before; on random voci of two people, 60 random
  * days since give equal answers. The old SQL had no `ORDER BY`, so the two are compared sorted by
  * their JSON text; the order of the new one is asserted on its own (day by day), and no caller
- * reads an order (`dock-data.ts`, `usualADay` add up by thing). This copy lives
+ * reads an order (`dock-data.ts`, `usualADay`, `readIntakeUses` add up by thing). This copy lives
  * for this step only (the change's step 5).
  */
 import { and, eq, gte, isNull, sql } from "drizzle-orm";

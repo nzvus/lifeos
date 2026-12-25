@@ -92,8 +92,11 @@ export async function removeEntry(id: string): Promise<Saved | null> {
   return acts.removeEntry(await here(), id);
 }
 
-export async function saveToLibrary(id: string): Promise<(Shelved & Saved) | null> {
-  return acts.saveToLibrary(await here(), id);
+export async function saveToLibrary(
+  id: string,
+  as: "ask" | "this" | "new" = "ask",
+): Promise<(Shelved & Saved) | null> {
+  return acts.saveToLibrary(await here(), id, as);
 }
 
 export async function removePlanned(

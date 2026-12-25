@@ -30,8 +30,6 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
     relations[]   time windows that matter (§7)
     ranges[]      fasce with sources (§5)
     away          put away: he does not use it, so no place offers it; its voci, rows and code stay
-    variants?     (object) a slot no type declares and nothing reads: a pasto's ricette are a level
-                  (MOD-21, Q-565 (b)); it goes with task 6 of change 2026-12-17-recipes
     parts, from   (signal) its entry types, named subsets an engine reads, a state's start (MOD-65)
   ```
   A user's own tracker is a row with the same shape; a **signal** (caffeine rimasta, scorte, movimento,
@@ -166,7 +164,13 @@ intake is a saved meal logged with its dose (FD-64; the `intake_item` flag goes)
   none of its ricette is offered; WHEN it is then deleted (from the archive only: a dish with ricette is in
   use) THEN they go with it, and a meal that held one keeps its foods (MOD-23). [needs n03] — Today: built (`core/food/ways.ts`, `way-verbs.ts`,
   `recipe-choices.ts`; `traits.ts` `madeOf`, `levelOf`; `ways.db.test.ts`), a new one made from the
-  box only; «È una ricetta di…» and «Nell'Elenco» as a new ricetta are not yet (Q-568, Q-569).
+  box, or from a voce whose lines changed («Nell'Elenco», Q-568 (a); `to-library.ts`).
+  WHEN a saved meal is said to be a ricetta of another («È una ricetta di…», Q-569 (a)) THEN its own row
+  goes one level down, with its lines and its name: its voci, the meals holding it and a blocco keep
+  naming it, no total moves, and its uses count for the dish; the ricette it had go beside it, an
+  archived one still archived. IF two of them would have one name, THEN it is refused, nothing
+  written. One «Annulla» puts all back. Never by a rule or a job: the user picks. — Today: built
+  (`way-verbs.ts` `makeWayOf`, `way-of.db.test.ts`), its look not yet approved.
 - **MOD-22** Prices are observations (format, shop, day, cents); price per kg is derived.
   Formats inside meals and the mean across brands wait for a real case. [x06, c08]
 

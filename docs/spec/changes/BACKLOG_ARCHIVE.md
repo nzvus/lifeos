@@ -368,8 +368,12 @@ Closed entries of `BACKLOG.md` older than 7 days, word for word, newest on top (
   **Answered 13 Dec:** Q-524 (a) — his «sì … mi va bene, ok» (W-194). Undo: write another letter here before phase 3's build of the Piano.
 
 ## History of open items
+- From Ready, W-159 (his inbox, 7 Dec, from archlinux, dictated; …, moved 2026-12-24:
+  **Built, #647 (23 Dec), the look approved by touch on 22 Dec:** «Mi piace, mi piace». If it is reverted after ricette were made nothing is lost, but the old app hides them and a pasto holding one shows without its foods till the new code is back.
 - From Ready, W-42 (his inbox, 1 Dec; verbatim, whole in …, moved 2026-12-24:
   **Sweep 13 Dec — stays:** step 9 (`/voce/<id>`); its 8 doors leave with Andamento's old page in step 8.
+- From Later, W-56 His 3 Dec (verbatim, whole): Per le …, moved 2026-12-24:
+  **Built 15 Dec (change `2026-12-15-write-door` task 7b, #578, not merged; Q-263 (a)):** «Nell’Elenco» on every food voce, one verb `toLibrary` by its kind, its key in the open box's actions row — a look shown first, not approved; a meal holding another whose food he lowered is refused (his Porridge Proteico, milk 300 → 270 g). Left: the stima's price and fields (W-55, step 3), a stima as a line and in the Piano (step 8), «Registra» on a cibo.
 - From Ready, W-159 (his inbox, 7 Dec, from archlinux, dictated; …, moved 2026-12-23:
   **22 Dec:** «Genitori» and «Figli» with their keys are gone; a pasto inside another is a line of «Ingredienti», put in from the one search. **Lost with it:** one food of a held pasto changed for one holder only (W-28, Q-117 (a)).
 - From Ready, W-159 (his inbox, 7 Dec, from archlinux, dictated; …, moved 2026-12-22:
