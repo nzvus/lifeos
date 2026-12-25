@@ -55,6 +55,8 @@ export const food = {
     same: (n: string) => "«" + n + "» è già così nell’Elenco",
     taken: (n: string) => "Hai già un pasto «" + n + "» nell’Elenco",
     empty: "Nessun ingrediente da salvare nell’Elenco",
+    /** A kept meal's name on a day's food (W-56): its dish drawn with it as one more ricetta. */
+    offer: { yes: "Aggiungi come ricetta", no: "Resta solo in questo giorno" },
     /** Which ricetta of the dish took the day's foods (2026-12-24-recipe-rough). */
     way: {
       made: (dish: string, way: string) => dish + " · nuova ricetta: " + way,
@@ -218,6 +220,9 @@ export const food = {
     },
     ingredients: {
       add: "Aggiungi un ingrediente",
+      /** The numbers typed by eye that the foods took the place of (W-56), for a reader. */
+      aside: (name: string) => "Rimetti i numeri scritti di " + name,
+      back: "Numeri scritti",
       find: "Cerca un ingrediente",
       less: (name: string) => "Meno " + name,
       more: (name: string) => "Più " + name,

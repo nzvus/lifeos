@@ -39,17 +39,6 @@ new line, never folded in another. A thing that needs a study first says `study 
   **Answered 25 Dec:** Q-684 (a), all the days, through fleet’s master.
   **Yours:** run the command the master gives you, on production. **Closes when:** the master says it is written. It writes through the app’s own door, so a device that holds a copy hears of it.
 
-- **Q-685** *(25 Dec, W-56. **Rests on:** `archive/2026-12-25-one-food.md`: 32 rough entries counted, 5 of 42 numbers offered by the box, `packages/kit/src/Nutrients.tsx`; photos of the app, 360 and 320)* **A food written on the day, in the ingrediente’s own box: is this the look?** Pages: `~/Syncthing/.fleet-carry/from-lifeos/one-food/index.html`.
-  - (a) **recommended:** yes, beginning with «nothing is lost when it is kept» and «every micro and kind can be typed, on ingredienti too».
-  - (b) yes, without «Tipo» (pasto or ingrediente): what is kept is always a pasto.
-  - (c) no: say what does not fit.
-  **Answer:** «Q-685 a» (or another letter).
-- **Q-686** *(25 Dec, W-56. **Rests on:** `archive/2026-12-25-one-food.md` table g; `packages/core/src/db/schema/facts.ts`: a number of the day has no place for its source)* **«Le provenienze»: of the number or of the food?**
-  - (a) **recommended:** both: vegetale or animale as a tile, and where each number comes from (the second needs a migration, last).
-  - (b) only the number’s: label, table, by eye.
-  - (c) only the food’s: vegetale, animale.
-  **Answer:** «Q-686 a» (or another letter).
-
 ## Ready, in order
 
 ### Version one: closed, 24 Dec (Q-681 (a))
@@ -184,20 +173,20 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
   **Left:** what the lines above say, in that order.
   **Waits on:** version one's end.
 - **W-56** **Rough foods and estimates** *(words whole: `archive/2026-12-25-backlog-words.md` § W-56)*
-  - [half] **×4** An estimate takes every value of a food, vitamins and minerals too (3 Dec): studied and drawn 25 Dec; an ingrediente too cannot take its first kind; waits on Q-685
+  - [half] **×4** An estimate takes every value of a food, vitamins and minerals too (3 Dec): the change `2026-12-25-one-food`, S2
   - [half] **×3** Planning: what repeats is already on the day, to be confirmed with one tap (3 Dec): the plan of days to come and its pages
   - [not begun] **×2** The day's top, with calendar and week, is redone (3 Dec): no redo found since; the user said «ci pensiamo dopo»
   - [not begun] A single food in the library can be put on the day from there, as a meal can (3 Dec): only meals and supplements have it; nobody on it
-  - [not begun] An estimate can be made straight in the library (3 Dec): a new meal in the library asks for a first ingredient; waits on Q-685
-  - [half] An estimate can be put in a meal beside real ingredients, making a proper meal (3 Dec): on the day, a food added to an estimate locks its unknown numbers; the library's way not seen; waits on Q-685
-  - [not begun] A meal can hold ingredients that are not listed in the library (3 Dec): everything; waits on Q-685
-  - [not begun] Each value of an estimate says where it comes from (3 Dec): no source and no range on an estimate; waits on Q-685
+  - [not begun] An estimate can be made straight in the library (3 Dec): a new meal in the library asks for a first ingredient; after S2 of `2026-12-25-one-food`
+  - [half] An estimate can be put in a meal beside real ingredients, making a proper meal (3 Dec): on the day, a food takes the estimate's place, its numbers set aside, one tap back (S1, 25 Dec); the library's way not seen
+  - [not begun] A meal can hold ingredients that are not listed in the library (3 Dec): on the day, yes (S1); in a saved meal, nothing
+  - [not begun] Each value of an estimate says where it comes from (3 Dec): S6 of `2026-12-25-one-food`, a migration
   - [done] From the day, one key keeps an estimate so it can be used again; An estimate's name can be changed after it is written; An estimate can repeat by itself in the plan; One key on every food of the day copies it into the library, whatever it is; Foods added by hand on the day become one meal in the library, already filled in; An estimate has a price.
   **Found 25 Dec** (local branch `label-asks`, unfinished; `2026-12-24-recipe-rough/proposal.md`, «For the one food»):
   (1) a number a rough meal does not say counts as 0 in the day's macros, limits, voto and Andamento; only the micros' drawing is right.
   (2) drawn on paper: zuccheri and saturi dashed on the rings, Sale dashed with the micros.
   **Left:** what the lines above say, in that order.
-  **Waits on:** Q-685.
+  **Waits on:** its slices S2 to S6, in build (the change `one-food`, its tasks).
 - **W-219** **The hour, the drag, the join on the timeline** *(words whole: `archive/2026-12-25-backlog-words.md` § W-219)*
   - [not begun] **×3** An entry's hour is changed on the timeline itself, where it stands (17 Dec): today a clock opens under the entry; waits on the user's answers to Q-670, Q-671, Q-672
   - [not begun] Cards are dragged along the day to move or swap them, with quick nice motion (18 Dec): everything; waits on the user's answers to Q-670, Q-671, Q-672
@@ -389,7 +378,7 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 ## Decided by Claude
 
 - **25 Dec, after #726 (W-56), each undone by `git revert` of its commit:** (1) A rough line says its kcal, not «stima»: the user refused the word on 24 Dec (over Q-281 (a)). (2) A rough meal of a saved rough one's name and numbers is that one; with other numbers it is refused and stays on the day, as the user's «yc» on names says. (3) The row's «+» stays as wide as its row when it is alone: a tile fills its row (VIS-111, §163), and a row with one thing is not a value unknown. (4) The keys at the foot of a box narrow to 36 px at least, so that the trash is never cut at rest. (5) A name over 14 letters in the join's list is cut in the middle only when another begins the same.
-- **25 Dec, one food and this file (W-56), each undone as said:** (1) **the user's «yc»:** a food of the day named as a kept pasto stays on that day until the user says otherwise; it is offered as another ricetta of the pasto, never put there by itself. Undo: the user says so before S1 is built; nothing is built yet; #728 wrote a rough pasto's numbers over a kept one of the same name (live 25 Dec from 09:54Z), #731 took that out; the read-only check of what it overwrote is in the user's review folder, `2026-12-25/rough-overwrite/find.sql`, and the server's list of changes holds each old row. (2) An open item here is one line an ask, the words in `archive/2026-12-25-backlog-words.md`; undo: `git revert`. (3) Satiety, hydration, thirst, a goal on any measure have their own items (W-268 to W-271); W-34 and W-214 were over the size cap and are split (W-272, W-273). (4) `check.py` fails when a thing that needs a study has nobody on it for 14 days; in CI it only warns, so a date never blocks another's merge. The 25 lines with nobody are put off, version one first; the check speaks again on 9 Jan. Undo: `check_studies` out of `CHECKS`.
+- **25 Dec, one food and this file (W-56), each undone as said:** (1) **the user's «yc»:** a food of the day named as a kept pasto stays on that day until the user says otherwise; it is offered as another ricetta of the pasto, never put there by itself. Built: #731, and S1 of `2026-12-25-one-food`; #728 wrote a rough pasto's numbers over a kept one of the same name (live 25 Dec from 09:54Z), #731 took that out; the read-only check of what it overwrote is in the user's review folder, `2026-12-25/rough-overwrite/find.sql`, and the server's list of changes holds each old row. (2) An open item here is one line an ask, the words in `archive/2026-12-25-backlog-words.md`; undo: `git revert`. (3) Satiety, hydration, thirst, a goal on any measure have their own items (W-268 to W-271); W-34 and W-214 were over the size cap and are split (W-272, W-273). (4) `check.py` fails when a thing that needs a study has nobody on it for 14 days; in CI it only warns, so a date never blocks another's merge. The 25 lines with nobody are put off, version one first; the check speaks again on 9 Jan. Undo: `check_studies` out of `CHECKS`.
 - **25 Dec, morning, the lead of the device’s trial (W-237, ADR-0070), each undone by `git revert` of its commit or as said:** (1) The day is drawn ahead by the device after each write, not made at the start: the worker’s first word comes too late (about 320 ms). (2) What may differ by the minute keeps its place unseen till the live day says it; the weather’s room is filled after. (3) A tap on the drawing is done on the live day, on the piece of the same name and order, else dropped: never on another. (4) The off link sets a mark; each signed-in page in Chrome sends what waits till none does. (5) The switch is Chrome’s alone: a window of the app installed from Chrome shares its storage and is left as it was. (6) After a restore of the server its rows win (Q-590 (a)), and what the device had not sent is set aside and said, no longer dropped; undo: `takeLoad` without `putAside`. (7) A page says «conservata» when the device’s store does not open and «persa» when Chrome’s data was cleared, never «tutto è inviato». (8) The switch turned on waits for the server’s word on who is signed in. (9) One more file of 0,75 MB (245 KB packed) is kept with each build, only where the switch is on.
 
 - **25 Dec, R1 and S2 (`recipe-ways`), each undone by `git revert` of its commit:** (1) the tile «Stima 60 %» is out for every entry, not only a rough meal: the user refused the word, and the voto still counts it. (2) «Nell'Elenco» on a voce of an archived pasto updates it, never a second one. (3) A number with no value shows «+» and its unit in the ring, not «—»: the «+» says it can be typed. (4) The gallery holds both states side by side, so that the test compares them. (5) The weight limits of Oggi, the Elenco, `/locale`, the gym and the object pages rise by 1 to 3 KB, for what those pages gained (`scripts/client-weight.mjs`).
@@ -454,6 +443,8 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 
 ## Done
 
+- **Q-685** (to Done 25 Dec) *(25 Dec, W-56. **Rests on:** `archive/2026-12-25-one-food.md`: 32 rough entries counted, 5 of 42 numbers offered by the box)* A food written on the day, in the ingrediente’s own box: is this the look? **Answered 25 Dec:** (a), «yc per tutto», with the master's change: the closed box stays short (`2026-12-25-one-food/proposal.md`).
+- **Q-686** (to Done 25 Dec) *(25 Dec, W-56. **Rests on:** `archive/2026-12-25-one-food.md` table g)* «Le provenienze»: of the number or of the food? **Answered 25 Dec:** (a), both.
 - **Q-683** (to Done 25 Dec) *(24 Dec, devices-8 of `audit-2026-12/data-loss-2026-12-24.md`. **Rests on:** `packages/core/src/sync/batch.ts`, `packages/app/src/device/device.ts`, Q-594 (a) and Q-597 (a); read in the code, the whole path not run; it happens only with the trial of the water kept on the phone, `?locale=si`)* **You undo a drink on the computer, and the phone, still offline, changes its ml. From then on the phone sends nothing more, and says nothing. What should it do?** Q-594 (a) chose the stop because you could mend the clash; here there is nothing to mend.
   - (a) **recommended:** the phone sets that one change aside, keeps it, and sends the rest. It needs a place to keep it and, later, one to show it.
   - (b) the change is dropped, unsaid, and the rest is sent. The least code; those ml are lost.

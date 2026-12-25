@@ -112,9 +112,12 @@ export function IngredientTable({
   onRemove,
   onAdd,
   finding,
+  aside,
   words,
 }: {
   rows: IngredientRow[];
+  /** A line taken off by the ones here, dim under the add tile: a tap puts it back (W-56). */
+  aside?: { name: string; shown: string; label: string; onBack: () => void };
   /** An amount typed: a refusal in words, or null (nothing answered: it is saved). */
   onSet: (line: string, value: number) => Promise<string | null> | void;
   onRemove: (line: string) => void;
@@ -149,6 +152,18 @@ export function IngredientTable({
         </button>
       )}
       {finding && <div className="k-findwin">{finding}</div>}
+      {aside && (
+        <button
+          type="button"
+          className="k-irow k-iadd k-iaside"
+          aria-label={aside.label}
+          onClick={aside.onBack}
+        >
+          <Glyph of={{ ui: "refresh" }} decorative />
+          <span className="k-clip">{aside.name}</span>
+          <span>{aside.shown}</span>
+        </button>
+      )}
       {rows.map((r) => {
         const line = lineOf(r);
         const lit = rowLit(r, rows, light?.lit, at);
@@ -274,11 +289,11 @@ function Row({
           className={"k-irow" + (r.held ? " held" : r.href ? " go" : "")}
           style={style}
           onPointerDown={(e) => {
-            if (r.editable && !editing) {
-              start.current = { x: e.clientX, y: e.clientY, axis: null };
-              // a row's swipe is its own: never the entry's around it (on the day, his §261)
-              e.stopPropagation();
-            }
+            // a row's swipe is its own, one it has none of too: never the entry's around it, which
+            // would take the whole entry off the day (his §261, W-56)
+            if (editing) return;
+            e.stopPropagation();
+            if (r.editable) start.current = { x: e.clientX, y: e.clientY, axis: null };
           }}
           onPointerMove={(e) => {
             if (start.current) e.stopPropagation();

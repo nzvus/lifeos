@@ -42,6 +42,9 @@ import {
 } from "@lifeos/core/food/catalog";
 import { onUsualBrand } from "@lifeos/core/food/usual-brand";
 import { toLibrary, type Shelved } from "@lifeos/core/food/to-library";
+import { lineTotals } from "@lifeos/core/food/totals";
+import { everyWay } from "@lifeos/core/food/ways";
+import { putBackAside } from "@lifeos/core/entries/aside";
 import { newLineQty, weighed, type FoodChoice } from "@lifeos/core/food/choices";
 import {
   itemKey,
@@ -310,22 +313,52 @@ export async function removeEntry(at: Place, id: string): Promise<Saved | null> 
   return saved(at, () => trashEntry(at.db, at.owner, id));
 }
 
+/** Each ricetta's kcal, for the chips of a dish it is offered to; one with none has no number. */
+async function waysKcal(at: Place): Promise<Map<string, string>> {
+  const today = logicalDay(at.now, await at.clock());
+  const choices = await readFoodChoices(at.db, at.owner, today);
+  const by = new Map(choices.map((c) => [c.key, c]));
+  const recipes = everyWay(await readRecipeChoices(at.db, at.owner, today, choices));
+  return new Map(
+    recipes.flatMap((r) => {
+      const lines = r.parts.flatMap((p) => {
+        const c = p.mealEstimate ?? by.get(p.key);
+        return c ? [{ quantity: p.quantity, values: weighed(c) }] : [];
+      });
+      const kcal = r.estimate ? r.estimate["kcal"] : lineTotals(lines)["kcal"];
+      return kcal === undefined
+        ? []
+        : [[r.recipeId, F.num(Math.round(Number(kcal)), "kcal")] as const];
+    }),
+  );
+}
+
+export type ShelfAnswer = Shelved & Saved & { kcal?: Record<string, string> };
+
 /**
  * «Nell'Elenco» on a food voce (W-56, Q-263 (a)): what the verb did or why not, and its undo;
- * a new saved meal's id made here, the command's (ADR-0070).
+ * a new saved meal's id made here, the command's (ADR-0070). `way`: with a kept meal's name, one
+ * more ricetta of it, once offered and said yes.
  */
 export async function saveToLibrary(
   at: Place,
   id: string,
-): Promise<(Shelved & Saved) | null> {
+  way?: boolean,
+): Promise<ShelfAnswer | null> {
   if (!UUID.test(id)) return null;
   const made = crypto.randomUUID();
   const r = await saved(
     at,
-    () => toLibrary(at.db, at.owner, id, made, "auto"),
+    () => toLibrary(at.db, at.owner, id, made, way === true ? "way" : "auto"),
     () => false,
   );
-  return r && { ...r.value, undo: r.undo };
+  if (!r) return null;
+  const offered = !r.value.ok && r.value.offer;
+  return {
+    ...r.value,
+    undo: r.undo,
+    ...(offered ? { kcal: Object.fromEntries(await waysKcal(at)) } : {}),
+  };
 }
 
 /** «Togli i previsti (n)»: the day's planned rows to the trash; which went, and the undo. */
@@ -476,6 +509,13 @@ export async function saveEntryChoice(
           () => setEstimateName(at.db, at.owner, id, value),
           (v) => v === undefined,
         );
+  // the numbers a food took the place of, back as a line (W-56)
+  if (field === "stima:back")
+    return saved(
+      at,
+      () => putBackAside(at.db, at.owner, id),
+      (v) => v === undefined,
+    );
   return saved(
     at,
     () => setEntryChoice(at.db, at.owner, id, field, value),

@@ -11,7 +11,6 @@
  * the server says no.
  */
 import type { SetActions } from "./set-fix";
-import { useOneTap } from "./one-tap";
 import { food } from "@/i18n/food";
 import { called } from "./called";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -35,6 +34,7 @@ import {
 } from "@lifeos/kit";
 import type { PlanRow } from "./block-items";
 import { EntryRow, type Brands, type RowIntent } from "./EntryRow";
+import type { Details } from "./details";
 import type { ClockFor } from "./entry-clock";
 import {
   NONE,
@@ -58,14 +58,15 @@ import { tapPlanned, type PlanLog } from "./plan-tap";
 import { kept } from "./kept";
 import type { RepeatActions } from "./repeat";
 import type { RepeatRow } from "./repeat-row";
+import { useShelf, type ToLibrary } from "./use-shelf";
 import { repeat as REPEAT } from "@/i18n/repeat";
-import type { Shelved } from "@lifeos/core/food/to-library";
 
 type Row = BoxEntry &
   RepeatRow & {
     id: string;
     status: Status;
     l0?: NutrientsData | null;
+    details?: Details | null;
     /** A session in progress (features/day/present `isRunning`). */
     running?: boolean;
     /** A planned's ritmo or blocco (`fromTag`): the first tile of its action row. */
@@ -96,7 +97,7 @@ export type DayActions = PlanLog & {
   removePlanned: (ids: string[]) => Promise<{ gone: string[]; undo: string | null }>;
   /** «Nell'Elenco» on a food voce (W-56, Q-263 (a)): what it did or why not, and its undo. */
   repeat?: RepeatActions | undefined;
-  toLibrary?: (id: string) => Promise<(Shelved & { undo: string | null }) | null>;
+  toLibrary?: ToLibrary;
   /** «tieni le 20:00»: the planned time back on an entry ticked done; its time and undo. */
   swapTime?: (id: string) => Promise<{ at: string; undo: string | null } | null>;
   /** An entry's time from the timeline (his §241 (j)). */
@@ -372,22 +373,11 @@ export function DayView({
     say({ text: "«" + name + "»: " + label, ...back(done.undo) });
     return null;
   };
-  // «Nell'Elenco» (W-56, W-159): asks nothing, the toast says what it did, «Annulla» when it wrote
-  const shelve = useOneTap(async (r: Row) => {
-    const done = await actions.toLibrary!(r.id).catch(() => null);
-    if (!done) return failed();
-    const w = food.library;
-    // which ricetta of its dish, the first too; the dish's own name says none
-    if (done.ok && done.dish && done.way && done.way !== done.dish)
-      return say({ text: w.way[done.did](done.dish, done.way), ...back(done.undo) });
-    if (done.ok) return say({ text: w[done.did](done.name), ...back(done.undo) });
-    if (done.refused === "gone") return failed();
-    say({ text: done.refused === "empty" ? w.empty : w[done.refused](done.name ?? "") });
-  });
   const told = (text: string, undo: string | null, then?: () => void) =>
     say({ text, ...back(undo, then) });
+  const shelf = useShelf(actions.toLibrary, (d) => (d ? told(d.text, d.undo) : failed()));
   const lineEdits = (r: Row & { minute?: number }) => ({
-    ...(actions.toLibrary ? { onToLibrary: () => shelve(r) } : {}),
+    ...shelf(r.id, JSON.stringify([r.title, r.details, r.servings])),
     ...(actions.repeat
       ? { repeating: { actions: actions.repeat, say: told, kept: kept.repeats } }
       : {}),

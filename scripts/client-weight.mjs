@@ -12,10 +12,10 @@ import { gzipSync } from "node:zlib";
  *  names it; the last is every other page's). Raised only for something the page gained: 25 Dec,
  *  «Ripeti» and the one clock that keeps the finger, 0.3 to 3.6 KB a page (PL-44, VIS-86), and
  *  the day's own bar, 1 to 2 KB (BD-46), and two meals joined, a rough one typed in its box, 1 to
- *  2 KB (W-159, W-56). The
- *  numbers are CI's: the same files pack about 0.3 % smaller on the desktop. */
+ *  2 KB (W-159, W-56), and the numbers set aside and a ricetta offered, 0.9 KB on Oggi (Q-685).
+ *  The numbers are CI's: the same files pack about 0.3 % smaller on the desktop. */
 export const MOST = [
-  [/\]\/elenco$|\/\[\[\.\.\.day\]\]$/, 388],
+  [/\]\/elenco$|\/\[\[\.\.\.day\]\]$/, 389],
   // Oggi drawn on the device: with its weather, the sign of what waits and its start (25 Dec)
   [/^\/locale$/, 393],
   [/\/\[type\]\/\[id\]$/, 355],

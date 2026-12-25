@@ -113,7 +113,15 @@ export const DELETES: Record<string, readonly string[]> = {
   setEntryTime: ["entries.startAt", "entries.endAt"],
   swapPlannedStart: ["entry_values:tickedStart"],
   restoreEntry: ["entries.deletedAt"],
-  removeEntryLine: ["entry_lines", "entry_line_values:*"],
+  // a food in a rough food's place: its line set aside, and back with the last food gone (W-56)
+  addEntryLine: [
+    "entry_lines",
+    "entry_line_values:*",
+    "entry_values:estimated",
+    "entries.itemId",
+  ],
+  removeEntryLine: ["entry_lines", "entry_line_values:*", "entry_values:aside"],
+  putBackAside: ["entry_values:aside"],
   setEntryLineBrand: [
     "entry_lines.productId",
     "entry_lines.formatId",

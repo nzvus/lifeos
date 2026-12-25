@@ -31,6 +31,12 @@ const scale5 = (key: string, question?: "trend") => ({
  * asked, on no screen by itself. */
 const BAND_TEXT = { key: SEAL, type: "text", internal: true } as const;
 
+/**
+ * A rough food's typed line, set aside when a food took its place (W-56; `entries/aside.ts`): the
+ * line as one text, never counted, never asked; its box offers it back.
+ */
+const ASIDE = { key: "aside", type: "text", internal: true } as const;
+
 /** Every built-in entry type, in the order the old `BUILTIN_KINDS` had. */
 export const ENTRY_TYPES: readonly EntryTypeInput[] = [
   // Food and drink.
@@ -52,6 +58,7 @@ export const ENTRY_TYPES: readonly EntryTypeInput[] = [
       { key: "label", type: "text" },
       { key: "estimated", type: "boolean", question: "name" },
       { key: "leftOut", type: "boolean" },
+      ASIDE,
     ],
     relations: [{ to: "session", bands: MEAL_SESSION.bands }],
     advised: ADVISED.meal,
