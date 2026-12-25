@@ -9,12 +9,13 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
 /** The most a page may weigh, KB packed: 24 Dec's build and about 2 % over (the first line that
- *  names it; the last is every other page's). Raised only for something the page gained. */
+ *  names it; the last is every other page's). Raised only for something the page gained: 25 Dec,
+ *  «Ripeti» on the day and the clock that keeps the finger, 383 to 386 and 335 to 336 (PL-44). */
 export const MOST = [
   // `/locale` is Oggi too, drawn on the device
-  [/\]\/elenco$|\/\[\[\.\.\.day\]\]$|^\/locale$/, 383],
+  [/\]\/elenco$|\/\[\[\.\.\.day\]\]$|^\/locale$/, 386],
   [/\/\[type\]\/\[id\]$|^\/kit$/, 352],
-  [/\/sessione\/\[id\]$/, 335],
+  [/\/sessione\/\[id\]$/, 336],
   [/\/componi$|^\/voce\/|^\/aggiungi\/pasto$/, 320],
   [/./, 246],
 ];
