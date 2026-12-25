@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { expandParts, type Part } from "./family";
+import { expandParts, letGo, type Part } from "./family";
 
 // MOD-23, ADR-0065: a meal held by another is one of its lines × k.
 const p = (food: string, q: string, d: Record<string, unknown> = {}): Part => ({
@@ -26,6 +26,33 @@ describe("expandParts (MOD-23)", () => {
       p("milk", "800"),
       p("whey", "35"),
       p("pistachio", "80"),
+    ]);
+  });
+
+  it("a food brought cooked and the meal's own raw one stay two lines, held or let go (W-260)", () => {
+    const boiled = { stati: ["bollito", "scolato"] };
+    const rice = [p("rice", "80", boiled)];
+    const meals: Record<string, Part[]> = {
+      base: rice,
+      // the same preps in another order are the same preps
+      bowl: [
+        p("base", "2"),
+        p("rice", "50"),
+        p("rice", "10", { stati: ["scolato", "bollito"] }),
+      ],
+    };
+    const of = (id: string) => meals[id] ?? null;
+    expect(expandParts("bowl", of).map((x) => [x.quantity, x.defaults["stati"]])).toEqual(
+      [
+        ["170", ["scolato", "bollito"]],
+        ["50", undefined],
+      ],
+    );
+    expect(
+      letGo(meals["bowl"]!, "base", of)!.map((x) => [x.quantity, !!x.defaults["stati"]]),
+    ).toEqual([
+      ["50", false],
+      ["170", true],
     ]);
   });
 

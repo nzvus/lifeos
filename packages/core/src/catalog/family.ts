@@ -84,11 +84,16 @@ const productOf = (p: Part) => {
 /** A food line's identity: the food, its unit and its preferred product. */
 export const lineKey = (p: Part) =>
   p.partItemId + "|" + (p.unit ?? "g") + "|" + (productOf(p) ?? "");
+/** What two lines must share to be summed: the food, and its preset preps (cooked is not raw). */
+const sumKey = (p: Part) => {
+  const preps = p.defaults["stati"];
+  return lineKey(p) + "|" + (Array.isArray(preps) ? [...preps].sort().join() : "");
+};
 
 /**
  * A meal's foods with its held meals expanded (MOD-23, ADR-0065): a line whose item is another
  * meal counts as that meal's foods × the line's quantity, at any depth up to three; a line in a
- * loop or deeper is left out. Equal foods (same unit and product) are summed, in first-seen order.
+ * loop or deeper is left out. Equal foods (same unit, product and preps) are summed, in first-seen order.
  * `partsOf` gives a meal's own parts, null for an item that is not a meal of foods: a food, or a
  * stima, a line of its own × k (W-56). Pure.
  */
@@ -105,7 +110,7 @@ export function expandParts(
           walk(p.partItemId, q, new Set([...seen, p.partItemId]));
         continue;
       }
-      const key = lineKey(p);
+      const key = sumKey(p);
       const had = out.get(key);
       // The stored text stays when nothing was multiplied or summed.
       const quantity =
@@ -141,7 +146,7 @@ export function letGo(
     const q = Number(food.quantity ?? 0) * k;
     // the same food the meal already holds (a food line, not a meal): one line, summed
     const had = next.find(
-      (p) => partsOf(p.partItemId) === null && lineKey(p) === lineKey(food),
+      (p) => partsOf(p.partItemId) === null && sumKey(p) === sumKey(food),
     );
     if (had) had.quantity = String(+(Number(had.quantity ?? 0) + q).toFixed(3));
     else fresh.push({ ...food, quantity: String(+q.toFixed(3)) });
