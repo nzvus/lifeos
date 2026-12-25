@@ -23,7 +23,7 @@ import {
 } from "./offline";
 
 const SENT = "Spento: tutto è inviato.";
-const WAITS = "1 modifica partirà da sola con la rete.";
+const WAITS = "1 modifica parte quando riapri lifeos in Chrome con la rete.";
 const A_MEAL = /Riso, pollo e zucchine/;
 const GLASS = "Aggiungi 250 ml di acqua";
 const SECOND = { email: "second@example.invalid", password: "made-up-password-456" };
@@ -243,6 +243,8 @@ test("another account turns it off, on and off: nothing of the first's shown nor
   await page.goto(URL0 + "/oggi?locale=oggi");
   await nothingOfFirst();
   await off(page);
+  // the page takes the link's word out of its address: left before that, it holds the next move
+  await expect(page).toHaveURL(URL0 + "/oggi");
   await firstBack();
   await said(page, SENT);
   await once(day);
@@ -321,4 +323,64 @@ test("a browser never turned on: nothing kept, no worker, no file of the device 
   await off(fresh);
   await expect.poll(keys).toEqual([]);
   expect([begun, ofDevice()]).toEqual([0, []]);
+});
+
+/** Another tab holds the store's file and does not let go, as one the phone froze. */
+async function held(): Promise<Page> {
+  await page.goto("about:blank");
+  const tab = await context.newPage();
+  await tab.goto(URL0 + "/robots.txt");
+  const got = await tab.evaluate(async () => {
+    const src = `(async()=>{const r=await navigator.storage.getDirectory();const f=await(await r.getDirectoryHandle("lifeos")).getFileHandle("state.txt");for(let n=0;n<100;n++){try{self.f=await f.createSyncAccessHandle();return postMessage(true)}catch{await new Promise(d=>setTimeout(d,100))}}postMessage(false)})()`;
+    const w = new Worker(URL.createObjectURL(new Blob([src])));
+    (window as Window & { held?: Worker }).held = w;
+    return new Promise((done) => (w.onmessage = (e) => done(e.data)));
+  });
+  expect(got).toBe(true);
+  return tab;
+}
+
+test("the store held by a frozen tab: said that it waits, on and off; sent once it is free", async () => {
+  const day = await drinkOffline();
+  await holdSync();
+  await context.setOffline(false);
+  const tab = await held();
+  await page.goto(URL0 + "/oggi");
+  await said(
+    page,
+    "1 modifica fatta qui non è ancora inviata: non rifarla, è conservata.",
+  );
+  await off(page);
+  await said(page, WAITS);
+  expect(await mark(page)).toBe("1");
+  await tab.close();
+  await freeSync();
+  await page.goto(URL0 + "/oggi");
+  await said(page, SENT);
+  await once(day);
+});
+
+test("Chrome's files cleared with a glass waiting: said lost, never «all sent»", async () => {
+  await drinkOffline();
+  await holdSync();
+  await context.setOffline(false);
+  await page.goto(URL0 + "/robots.txt");
+  await page.evaluate(async () => {
+    const root = await navigator.storage.getDirectory();
+    for (let n = 0; ; n++)
+      try {
+        return await root.removeEntry("lifeos", { recursive: true });
+      } catch (e) {
+        if (n === 50) throw e;
+        await new Promise((done) => setTimeout(done, 200));
+      }
+  });
+  await freeSync();
+  await off(page);
+  await said(
+    page,
+    "1 modifica mai inviata è andata persa: i dati di Chrome sono stati cancellati.",
+  );
+  expect(await mark(page)).toBeNull();
+  expect(await drinks(other)).toBe(had);
 });

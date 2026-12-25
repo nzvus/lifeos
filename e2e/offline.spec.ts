@@ -72,7 +72,10 @@ test("another day is drawn in place, with no request; back and forward too", asy
   await expect(page.locator("h1")).toBeVisible();
   await started;
   const asked: string[] = [];
-  page.on("request", (r) => asked.push(r.url()));
+  // the drawings of the hours to come load their code once, from the kept files, the worker idle
+  page.on("request", (r) => {
+    if (!/\/day-html-\w+\.js$/.test(r.url())) asked.push(r.url());
+  });
   await page.locator(`.k-week a[href="${BEFORE}"]`).click();
   await expect(page).toHaveURL(URL0 + BEFORE);
   expect(await says(page)).toEqual(drawn[BEFORE]);

@@ -5,7 +5,7 @@
  * off, what became of the changes still to send, which are sent from here (`app/device/leave.ts`).
  */
 import { onLeft, startLeaving, takeLeft } from "@lifeos/app/device/leave";
-import { asideToSay, heard } from "@lifeos/app/device/start";
+import { asideToSay, heard, localLevel, takeUnsent } from "@lifeos/app/device/start";
 import { device } from "@/i18n/device";
 
 /**
@@ -19,9 +19,27 @@ function wordRead() {
   history.replaceState(null, "", url.pathname + url.search + url.hash);
 }
 
+/** Whether this is Oggi as the device keeps it, about to go to the server's page (`via`). */
+const giving = () =>
+  localLevel() === "oggi" &&
+  navigator.onLine &&
+  /^\/oggi(\/\d[\d-]*)?$/.test(location.pathname) &&
+  !new URLSearchParams(location.search).has("via");
+
 /** From a page's load to its end; `again`: the server's page asked again, some went after it. */
 export function saying(say: (text: string) => void, again: () => void): () => void {
+  /** What was not sent, on a page that stays: the kept one gives its place to the server's first. */
+  const later = (tries = 10) => {
+    clearTimeout(soon);
+    soon = setTimeout(() => {
+      if (tries && giving()) return later(tries - 1);
+      const unsent = takeUnsent();
+      if (unsent) say(device.unsent[unsent.at](unsent.n));
+    }, 1000);
+  };
+  let soon: ReturnType<typeof setTimeout> | undefined;
   const look = () => {
+    later();
     const n = asideToSay();
     if (n) say(device.aside(n));
     const left = takeLeft();
@@ -33,6 +51,7 @@ export function saying(say: (text: string) => void, again: () => void): () => vo
   wordRead();
   document.addEventListener("visibilitychange", look);
   return () => {
+    clearTimeout(soon);
     ends.forEach((end) => end());
     document.removeEventListener("visibilitychange", look);
   };

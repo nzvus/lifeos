@@ -583,7 +583,7 @@ describe("the switch turned off with changes to send (`leave.ts`, ADR-0070)", ()
       [stopped("invalid"), { at: "kept", n: 2, sent: false }],
       [stopped("signed_out"), null],
       [stopped("not_owner"), null],
-      [{ failed: "store held" }, null],
+      [{ failed: "store held" }, { at: "waits", n: 2, sent: false }],
       [{ off: "taken" }, null],
     ] as [FromWorker, unknown][]) {
       const { w, takeLeft } = await load("?locale=no");
@@ -606,6 +606,41 @@ describe("the switch turned off with changes to send (`leave.ts`, ADR-0070)", ()
     const empty = await load();
     empty.w!.say({ empty: true });
     expect([empty.w!.ended, store.has(MARK)]).toEqual([true, false]);
+    expect(empty.takeLeft()).toEqual({ at: "done", n: 0, sent: false });
+  });
+
+  it("some waited and the store is gone: said lost, never «all sent»", async () => {
+    for (const [made, words] of [
+      [false, []],
+      [true, [{ empty: true }]],
+    ] as [boolean, FromWorker[]][]) {
+      store.set("lifeos.locale.waits", "2");
+      const { w, takeLeft } = await load("?locale=no", made);
+      for (const m of words) w!.say(m);
+      expect(takeLeft()).toEqual({ at: "lost", n: 2, sent: false });
+      expect([store.has(MARK), store.has("lifeos.locale.waits")]).toEqual([false, false]);
+    }
+  });
+
+  it("the switch on: what is not sent is said when the store does not open, once a page", async () => {
+    const on = async (...words: FromWorker[]) => {
+      const { w, takeUnsent } = await load("?locale=oggi");
+      for (const m of words) w!.say(m);
+      return takeUnsent;
+    };
+    const stop = (why: string) => st({ at: "stopped", why, detail: "", outbox: 2 });
+    expect((await on({ failed: "store held" }))()).toBeNull();
+    // counted by the page before
+    expect((await on(syncing(2)))()).toBeNull();
+    const said = await on({ failed: "store held" });
+    expect([said(), said()]).toEqual([{ at: "here", n: 2 }, null]);
+    expect((await on(synced(2), syncing(2), stop("invalid")))()?.at).toBe("here");
+    expect((await on(synced(2), stop("signed_out")))()).toBeNull();
+    // a server restored: they are set aside with the load, not lost
+    expect((await on(synced(2), st({ at: "loading", outbox: 2 })))()).toBeNull();
+    // a store never made, though some waited
+    expect((await on(st({ at: "loading" })))()).toEqual({ at: "lost", n: 2 });
+    expect((await on(st({ at: "loading" })))()).toBeNull();
   });
 
   it("turned on again: the mark goes, the device's own worker; its day waits for the server's word", async () => {

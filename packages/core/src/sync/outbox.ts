@@ -10,7 +10,7 @@
  *   join refused (`sync/rebase.ts` `takeUnder`, Q-683 (a)), whole, each with its owner, why and
  *   when; not in the outbox nor its count, and nothing drops them: not a load, not a `reset`.
  * - **A first load taken:** the owner's account row, then his rows in place of what is there and
- *   of the outbox (`account/load-file.ts` `replaceTables`; Q-590 (a)).
+ *   of the outbox, which is set aside (`account/load-file.ts` `replaceTables`; Q-590 (a)).
  * Node-free: a device runs it.
  */
 import { and, asc, count, eq, inArray, sql } from "drizzle-orm";
@@ -18,7 +18,7 @@ import { replaceTables } from "../account/load-file";
 import type { Db } from "../db/db";
 import { user } from "../db/schema/auth";
 import { changes } from "../db/schema/changes";
-import { ownedBy, type Owner } from "../identity/owner";
+import { ownedBy, ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import type { Change } from "../verbs/writer";
 import { ownerRows, type Load } from "./load";
 
@@ -156,14 +156,31 @@ export async function asideCount(db: Db, owner: Owner): Promise<number> {
   return Number(row!["n"]);
 }
 
-/** A first load taken: his account row, then his rows in place of what is here (Q-590 (a)). */
-export async function takeLoad(db: Db, load: Omit<Load, "mark">): Promise<void> {
+/**
+ * A load taken: his account row, then his rows in place of what is here (Q-590 (a): a restored
+ * server's rows win). What `device` had still to send is set aside with it, all or nothing: kept
+ * and said, never dropped (ADR-0070).
+ */
+export async function takeLoad(
+  db: Db,
+  load: Omit<Load, "mark">,
+  device: string,
+): Promise<void> {
   const { owner, tables } = load;
   await db
     .insert(user)
     .values({ id: owner.id, name: owner.name, email: owner.email })
     .onConflictDoNothing();
-  await replaceTables(db as never, tables, owner.id);
+  await db.transaction(async (tx) => {
+    const t = tx as unknown as Db;
+    const his = ownerFromVerifiedSession(owner.id);
+    const wait = await t
+      .select({ id: changes.changeId })
+      .from(changes)
+      .where(mine(his, device));
+    await putAside(t, his, device, new Map(wait.map((c) => [c.id, "reset"])));
+    await replaceTables(tx as never, tables, owner.id);
+  });
 }
 
 /** What the device holds: its id, its mark, its outbox's count and his rows as a load sends them. */

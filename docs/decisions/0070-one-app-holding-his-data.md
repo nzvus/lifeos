@@ -193,6 +193,11 @@ was neither sent nor said, unless the level was turned on again.
   every page. It goes only when the server has answered and nothing waits; at no network, nobody
   signed in or another, a refusal, the store held, the page closed, it stays, and so do the rows.
   The store is never removed. A device with no store starts nothing.
+- **The server restored meanwhile:** its rows win and nothing old is sent (Q-590 (a)); what the
+  device had still to send is set aside with the load, kept and said, as a refusal is (Q-683 (a)).
+- **The count kept beside the store** (`lifeos.locale.waits`): when the store does not open, or the
+  server takes nothing, a page says how many wait here, so they are not written twice; when the
+  store is gone (Chrome's data cleared), that they are lost, never «all sent».
 - **Said once** by the kit's toast: all sent, how many wait, how many were not accepted. What went
   after the server's page was drawn is on it at once: that page is asked again.
 - **On again:** the same store; its day waits for the server's word on who is signed in, since with

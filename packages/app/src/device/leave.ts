@@ -8,14 +8,23 @@
  * load does. Nothing here removes the store or a row of it.
  */
 import { LEAVE, STORE } from "./hold";
-import { installed, isLeaving, LEAVING, localLevel, WORKER } from "./start";
+import {
+  installed,
+  isLeaving,
+  keepWaits,
+  LEAVING,
+  localLevel,
+  WAITS,
+  waitsKept,
+  WORKER,
+} from "./start";
 import type { FromWorker, ToWorker } from "./worker";
 
 /**
  * What there is to say of it: nothing waits (`done`), `n` wait, `n` were not accepted and stay on
- * this device; `sent`: some went just now, so the server's page on screen may lack them.
+ * this device, `n` went with the store (`lost`); `sent`: some went just now, so the server's page on screen may lack them.
  */
-export type Left = { at: "done" | "waits" | "kept"; n: number; sent: boolean };
+export type Left = { at: "done" | "waits" | "kept" | "lost"; n: number; sent: boolean };
 
 let word: Left | null = null;
 const ears = new Set<() => void>();
@@ -69,14 +78,26 @@ export function startLeaving(): () => void {
     localStorage.removeItem(LEAVING);
     say({ at: aside ? "kept" : "done", n: aside, sent });
   };
+  /** No store, or one never loaded: nothing waits, or what waited went with it. */
+  const none = () => {
+    const n = waitsKept();
+    localStorage.removeItem(WAITS);
+    if (!n) return done();
+    end();
+    localStorage.removeItem(LEAVING);
+    say({ at: "lost", n, sent: false });
+  };
   const once = (at: Left["at"], n: number) => {
     if (!told) say({ at, n, sent: false });
     told = true;
   };
   const hear = (m: FromWorker) => {
     if (ended) return;
+    // held by another tab, or not opening: they stay, and the next page load tries again
+    if ("failed" in m && waitsKept()) once("waits", waitsKept());
     if ("failed" in m || "off" in m) return end();
-    if ("empty" in m) return done();
+    if ("empty" in m) return none();
+    keepWaits(m);
     if (!("state" in m)) return;
     const { state } = m;
     const n = "outbox" in state ? state.outbox : 0;
@@ -91,7 +112,7 @@ export function startLeaving(): () => void {
   };
   void anyStore().then((any) => {
     if (ended) return;
-    if (!any) return done();
+    if (!any) return none();
     worker = new Worker(/* turbopackIgnore: true */ from, {
       type: "module",
       name: LEAVE,

@@ -5,16 +5,30 @@ export const device = {
     n === 1
       ? "Una modifica fatta qui non è stata accettata: resta da parte."
       : n + " modifiche fatte qui non sono state accettate: restano da parte.",
+  /** Not sent, the switch on: the server's page is without them, or the store is gone. */
+  unsent: {
+    here: (n: number) =>
+      n === 1
+        ? "1 modifica fatta qui non è ancora inviata: non rifarla, è conservata."
+        : n +
+          " modifiche fatte qui non sono ancora inviate: non rifarle, sono conservate.",
+    lost: (n: number) =>
+      n === 1
+        ? "1 modifica mai inviata è andata persa: i dati di Chrome sono stati cancellati."
+        : n +
+          " modifiche mai inviate sono andate perse: i dati di Chrome sono stati cancellati.",
+  },
   /** Oggi on the device turned off: what became of the changes made here. */
   left: {
     done: () => "Spento: tutto è inviato.",
     waits: (n: number) =>
       n === 1
-        ? "1 modifica partirà da sola con la rete."
-        : n + " modifiche partiranno da sole con la rete.",
+        ? "1 modifica parte quando riapri lifeos in Chrome con la rete."
+        : n + " modifiche partono quando riapri lifeos in Chrome con la rete.",
     kept: (n: number) =>
       n === 1
         ? "1 modifica non accettata: resta qui."
         : n + " modifiche non accettate: restano qui.",
+    lost: (n: number): string => device.unsent.lost(n),
   },
 };
