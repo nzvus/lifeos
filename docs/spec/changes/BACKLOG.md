@@ -39,6 +39,10 @@ new line, never folded in another. A thing that needs a study first says `study 
   **Answered 25 Dec:** Q-684 (a), all the days, through fleet’s master.
   **Yours:** run the command the master gives you, on production. **Closes when:** the master says it is written. It writes through the app’s own door, so a device that holds a copy hears of it.
 
+- **Q-690** *(25 Dec, W-56, FD-06, Q-282 (a). **Rests on:** every day of the latest export judged before and after; the count, which days and by how much are with the master, not here)* **A rough food does not say one of its numbers (salt, saturi, a macro). Does the day still count it as 0?** Pictures: `~/Syncthing/.fleet-carry/from-lifeos/one-food-3/index.html`.
+  - (a) **recommended:** no. The day's ring says «≥», and a sum that lacks a part is judged only when what is known already settles it (a limit already passed, a goal already reached); else it is left out of the voto. Some past days' voti move, most by a point or two.
+  - (b) as today: what is not said counts as 0, so a day of rough foods looks better on the limits.
+  **Answer:** «Q-690 a» (or another letter).
 ## Ready, in order
 
 ### Version one: closed, 24 Dec (Q-681 (a))

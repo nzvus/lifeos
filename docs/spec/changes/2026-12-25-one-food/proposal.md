@@ -43,6 +43,14 @@
     rest is «senza stima», or shared among the kinds a source gives. Kinds from a source stay shares. Counted first:
     no voto moves. A mean of marche is grams only when every marca's was typed.
 
+20. (S3) A typed ricetta that lacks a number makes the dish's sum «≥»: 20 and not known are «≥ 10». The dish's row has no place
+    for «≥»: it shows only what every ricetta says, so the number is out of its sort rather than too low.
+21. (S3) «Unisci» of a typed pasto into one of foods leaves all its numbers on the one that goes, micros, kinds and price too.
+22. (S3) An entry typed by eye that does not say its kcal makes its day «at least» for the energy balance, as a day closed in part.
+    Counted first: no week moves. A food of the Elenco with no kcal is not one (creatine).
+23. (S3) The day's rings and limits with a rough food that lacks a number, and the voto that reads them, wait together (Q-690): «≥» on
+    the day's rings was never drawn, and past days' voti move.
+
 **Found, not mended (S2):**
 A kind typed over its macro (pectine 9 of 6 g of fibre) is saved and shown as 6, with no «da controllare» (FD-08). A first value has no
 «Annulla» (Q-387 (a)). A typed pasto open in the Elenco has no «Nutrienti»: its kinds cannot be typed there; it goes with S5.

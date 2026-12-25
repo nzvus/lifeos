@@ -160,6 +160,21 @@ export function waysMean(
 }
 
 /**
+ * The numbers of a dish's row: only those every ricetta with a number says. One that a ricetta lacks is
+ * «at least» in the box (`meanPortion`), and a row has no place to say so: none, never too low or
+ * too high (FD-06, W-56). Pure.
+ */
+export function saidByAll(
+  ways: readonly Readonly<Record<string, number>>[],
+  mean: Readonly<Record<string, number>>,
+): Record<string, number> {
+  const known = ways.filter((w) => Object.keys(w).length > 0);
+  return Object.fromEntries(
+    Object.entries(mean).filter(([f]) => known.every((w) => w[f] !== undefined)),
+  );
+}
+
+/**
  * The dish as one portion of the mean way: every ricetta's lines, each at its share of the uses, so
  * whatever is a sum over lines (a macro's kinds, a micro, a limit) comes out as the ways' mean by the
  * one reader of a meal's lines. `eaten` gives a line's choice as it is eaten (its presets):
@@ -174,8 +189,11 @@ export function meanPortion(
   const uses = ways.reduce((n, w) => n + useWeight(w.weigh), 0);
   const by = new Map<string, FoodChoice>();
   const grams = new Map<string, number>();
+  // the lines of typed numbers: what one does not say is a floor in the mean, never 0 (FD-06, W-56)
+  const typed = new Map<string, FoodChoice>();
   const add = (key: string, food: FoodChoice, q: number) => {
     by.set(key, food);
+    if (!food.foodId) typed.set(key, food);
     grams.set(key, (grams.get(key) ?? 0) + q);
   };
   for (const w of ways) {
@@ -191,7 +209,14 @@ export function meanPortion(
     }
   }
   return {
-    parts: [...grams].map(([key, q]) => ({ key, quantity: String(+q.toFixed(6)) })),
+    parts: [...grams].map(([key, q]) => {
+      const mealEstimate = typed.get(key);
+      return {
+        key,
+        quantity: String(+q.toFixed(6)),
+        ...(mealEstimate ? { mealEstimate } : {}),
+      };
+    }),
     by,
   };
 }

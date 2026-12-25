@@ -32,7 +32,7 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   intrinsic sugars / free sugars; fat MUFA / PUFA n-6 / omega-3 / SFA / trans; fibre by type); **source** (food group,
   then the food) opens under the bar. No estimate: «senza stima». [FOOD-07, FOOD-28, FOOD-11] — Today: built.
 - **FD-06** An empty field is unknown, never 0 (OFF's empty values too); unknowns are left out and named,
-  never summed as 0. [FOOD-25, FOOD-41, PRD-22] — Today: built (a meal's box: «—»; some lines: «≥», Q-280, Q-282; where numbers are typed, each kind and micro with none is «—», typed there, W-56).
+  never summed as 0. [FOOD-25, FOOD-41, PRD-22] — Today: built (a meal's box: «—»; some lines: «≥», Q-280, Q-282; where numbers are typed, each kind and micro with none is «—», typed there, W-56; a dish with a typed ricetta that lacks a number: «≥»; a day with a rough food of no kcal is «at least» for the energy).
 - **FD-07** Snapshot specifics (MOD-11, ADR-0007): a food line copies the resolved values, compounds and `cents` (price per
   100 g/ml on the day eaten). Sodium = salt ÷ 2.5 (EU label rule). [FOOD-26, ranges §4, costs §4] — Today: built (#318).
 - **FD-08** A value of an ingredient or a brand is never refused for how it sits with the others; a combination that

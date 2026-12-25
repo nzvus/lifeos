@@ -24,7 +24,7 @@ import {
 } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { time } from "../entries/inputs";
-import { ESTIMATE_FIELDS } from "../food/meal";
+import { MEAL_ESTIMATE_FIELDS } from "../food/meal-estimate";
 import { ESTIMATE_MARK, readRecipeFamily, rewriteParts } from "../food/recipes";
 import { call, defineVerb } from "../verbs/door";
 import type { Writer } from "../verbs/writer";
@@ -269,12 +269,12 @@ async function fold(
         .where(and(ownedBy(catalogParts, owner), eq(catalogParts.itemId, keepId)))
         .limit(1)
     : [];
-  const estimated = new Set<string>([ESTIMATE_MARK, ...ESTIMATE_FIELDS]);
+  const estimated = new Set<string>([ESTIMATE_MARK, ...MEAL_ESTIMATE_FIELDS]);
   const take = values.filter(
     (v) =>
       v.itemId === goneId &&
       !has.has(v.field) &&
-      // a meal of foods never becomes the estimate folded into it
+      // a meal of foods never becomes the estimate folded into it, nor takes a number of it (W-56)
       !(composed && estimated.has(v.field)) &&
       v.field !== ALIASES &&
       v.field !== MERGED_INTO,

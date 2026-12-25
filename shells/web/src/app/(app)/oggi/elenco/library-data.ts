@@ -37,7 +37,7 @@ import {
 import { brandScores, lineJudge, picksByFood } from "../brand-scores";
 import { foodPreps, hasPreps } from "../day-brands";
 import { eatenLine } from "@lifeos/core/food/choices";
-import { titledWays, waysMean } from "@lifeos/core/food/ways";
+import { saidByAll, titledWays, waysMean } from "@lifeos/core/food/ways";
 import { originWord } from "@/i18n/food";
 import { foodsCents, heldAndOwn, holdersOf } from "@/features/library/held";
 import {
@@ -518,7 +518,13 @@ export async function readLibrary(
       const values = recipeRows(ways, foods).map((w) => w.values);
       const weighed = (of: (i: number) => Record<string, number>) =>
         waysMean(ways.map((w, k) => ({ weigh: w.weigh, values: of(k) })));
-      const row = { ...r, values: weighed((k) => values[k]!) };
+      const row = {
+        ...r,
+        values: saidByAll(
+          values,
+          weighed((k) => values[k]!),
+        ),
+      };
       const names = ways.map((w) => w.name);
       if (!openMeals || !refs) return { ...row, ...found(names) };
       const box = dishBox(recipe, by, { ...refs, preSession });

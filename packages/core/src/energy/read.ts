@@ -31,6 +31,8 @@ export type EnergyRows = {
     day: IsoDate;
     kcal: number;
     estimated: boolean;
+    /** A rough food that does not say its kcal: `kcal` is a floor, never 0 known (FD-06, W-56). */
+    atLeast?: true;
     at?: Date | null;
     /** Its grams of each macro (digest by macro, Q-190); absent where a line has none. */
     protein?: number | null;
@@ -171,6 +173,9 @@ function mealsOf(
       kcal: of("kcal") ?? 0,
       // A meal typed as an estimate (v1's «stima»: confidence 0.6), not weighed.
       estimated: Number(m.confidence) < 1,
+      ...(Number(m.confidence) < 1 && m.lines.some((l) => l.values["kcal"] === undefined)
+        ? { atLeast: true as const }
+        : {}),
       at: m.startAt,
       protein: of("protein"),
       carbs: of("carbs"),
