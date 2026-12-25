@@ -19,6 +19,7 @@ import {
 import { F } from "./format";
 import { Glyph } from "./Glyph";
 import { useHoliday } from "./holiday";
+import { useKeepPull } from "./keep-pull";
 import { OWN_FINGER, sliderAxis } from "./swipe-axis";
 import { WORDS } from "./words";
 
@@ -32,6 +33,8 @@ export type DaySaid = "whole" | DayPulled | null;
 
 const STEP = 100;
 const TWICE_MS = 400;
+/** So near an end a finger holds it where it is, px each side: a tap there moves nothing. */
+const HOLD_PX = 12;
 const MARK = 2000;
 const JUMP: Record<string, number> = {
   ArrowLeft: -STEP,
@@ -96,6 +99,9 @@ export function DayTotal({
   const bar = useRef<HTMLDivElement>(null);
   const press = useRef<Press | null>(null);
   const last = useRef(-TWICE_MS);
+  /** The finger that last landed on the bar, till one lands on the tick. */
+  const pulls = useRef<number | null>(null);
+  useKeepPull(bar, () => press.current?.axis === "h");
   const holiday = useHoliday(party);
 
   const on = said !== null && opened !== held;
@@ -132,6 +138,7 @@ export function DayTotal({
   };
 
   const down = (e: PointerEvent) => {
+    pulls.current = e.pointerId;
     // said: only the tick opens it again
     if (on || !e.isPrimary) return;
     e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -163,8 +170,11 @@ export function DayTotal({
     press.current = null;
     setLive(null);
     if (p.axis !== null) return;
-    // no drag needed (WCAG 2.5.7): a tap brings the nearest end there
+    // no drag needed (WCAG 2.5.7): a tap brings the nearest end there; on an end, it holds it
     const v = under(e.clientX);
+    // the wider side: the scale stops at its ends
+    const near = Math.max(under(p.x + HOLD_PX) - v, v - under(p.x - HOLD_PX));
+    if (Math.min(Math.abs(v - p.from.low), Math.abs(v - p.from.high)) <= near) return;
     put(v > (p.from.low + p.from.high) / 2 ? "high" : "low", p.from, v);
   };
   const cancel = (e: PointerEvent) => {
@@ -266,7 +276,11 @@ export function DayTotal({
         aria-pressed={on}
         disabled={saving}
         aria-label={on ? W.open : whole ? W.whole : W.rough(size)}
+        onPointerDown={() => void (pulls.current = null)}
         onClick={(e) => {
+          // a short pull at the bar's end lifts over the tick: the browser calls it a tap here
+          const { pointerId } = e.nativeEvent as { pointerId?: number };
+          if (pulls.current !== null && pointerId === pulls.current) return;
           // the second tap of a double one: said once, not said and opened again. The key's own
           // clock: the browser counts a tap on the bar beside it too
           const twice = e.timeStamp - last.current < TWICE_MS;

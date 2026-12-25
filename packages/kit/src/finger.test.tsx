@@ -377,8 +377,11 @@ describe("BD-46: the day's whole food on its bar", () => {
         .map((p) => p["aria-valuenow"]);
     let now = 0;
     /** Its key tapped, `after` ms from the tap before. */
-    const tick = (after = 1000) =>
-      call(of("k-repeat-key"), "onClick", { timeStamp: (now += after) });
+    const tick = (after = 1000, pointerId = 2) =>
+      call(of("k-repeat-key"), "onClick", {
+        timeStamp: (now += after),
+        nativeEvent: { pointerId },
+      });
     const name = () => of("k-repeat-key")["aria-label"];
     return { day, kept, told, see, of, send, drag, ends, tick, name };
   }
@@ -466,6 +469,31 @@ describe("BD-46: the day's whole food on its bar", () => {
     expect(d.ends()).toEqual([2000, 3000]);
     d.tick();
     expect(d.ends()).toEqual([1640, 5000]);
+  });
+
+  it("a press on an end holds it where it is; the number moves with the finger, never by the tap", () => {
+    const b = bar({ low: 3000, high: 5000 });
+    b.tick();
+    for (const x of [289, 300, 311, 489, 500, 511]) {
+      b.send("onPointerDown", x);
+      b.send("onPointerMove", x + 3);
+      b.send("onPointerUp", x);
+      expect(b.ends()).toEqual([3000, 5000]);
+    }
+    b.send("onPointerDown", 530);
+    b.send("onPointerUp", 530);
+    expect(b.ends()).toEqual([3000, 5300]);
+  });
+
+  it("a pull that lifts over the tick is no press of it; the next tap there is", () => {
+    const b = bar();
+    b.drag(164, 400);
+    // the browser's click there has the pull's own finger
+    b.tick(1000, 1);
+    expect(b.told).toEqual([]);
+    call(b.of("k-repeat-key"), "onPointerDown");
+    b.tick(1000, 1);
+    expect(b.told).toEqual([{ low: null, high: 4000 }]);
   });
 
   it("while it saves the tick waits", () => {

@@ -3,8 +3,10 @@ import type { Db } from "../db/db";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { readEnergyRows } from "../energy/read";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
+import { recorded } from "../verbs/undo";
+import { revert, revive, type Change } from "../verbs/writer";
 import { readClosure, setClosure } from "./closure";
-import { setRough } from "./rough";
+import { sayDay, setRough, type SaidDay } from "./rough";
 import { readRangeDecisions } from "./targets";
 
 const FEAST = { low: 4300, high: 6200 };
@@ -64,6 +66,57 @@ describe("a day said roughly (BD-46)", () => {
     await setRough(db, a, day, null);
     expect(await said(a)).not.toHaveProperty(day);
     expect(await readClosure(db, a, day)).toBe("partial");
+  });
+
+  describe("a command whose answer was lost, asked again (ADR-0070)", () => {
+    const [one, two, three] = [1, 2, 3].map(
+      (n) => "00000000-0000-4000-8000-00000000000" + n,
+    ) as [string, string, string];
+    const R = (high: number) => ({ low: null, high });
+    const ask = (day: string, what: SaidDay, id: string, lost: string[] = [], o = a) =>
+      recorded(() => sayDay(db, o, { day, said: what, asked: { id, lost } }));
+    /** Its «Annulla»: what was lost, then its own (`oggi/day-acts.ts`), as the token carries it. */
+    const back = ({ value, changes }: Awaited<ReturnType<typeof ask>>) =>
+      revert(
+        db,
+        a,
+        (JSON.parse(JSON.stringify([...value, ...changes])) as Change[]).map(revive),
+      );
+    const on = async (day: string) => (await said(a))[day];
+
+    it("the same one: stored once, its «Annulla» goes back to the range before", async () => {
+      const day = "2026-12-29";
+      await setRough(db, a, day, R(3000));
+      await ask(day, R(5000), one);
+      const again = await ask(day, R(5000), one);
+      expect(again.changes).toEqual([]);
+      expect(await on(day)).toEqual(R(5000));
+      expect(await back(again)).toEqual({ ok: true });
+      expect(await on(day)).toEqual(R(3000));
+    });
+
+    it("another one after it: «Annulla» goes back before the lost one; closed whole too", async () => {
+      const day = "2026-12-30";
+      await setClosure(db, a, day, "complete");
+      await ask(day, R(4000), two);
+      expect([await readClosure(db, a, day), await on(day)]).toEqual([null, R(4000)]);
+      const whole = await ask(day, "whole", three, [two]);
+      expect([await readClosure(db, a, day), await on(day)]).toEqual([
+        "complete",
+        undefined,
+      ]);
+      expect(await back(whole)).toEqual({ ok: true });
+      expect(await readClosure(db, a, day)).toBe("complete");
+      await setClosure(db, a, day, null);
+      expect(await on(day)).toBeUndefined();
+    });
+
+    it("another user's command of that id is not theirs", async () => {
+      const got = await ask("2026-12-29", R(6000), one, [], b);
+      expect(got.value).toEqual([]);
+      expect((await said(b))["2026-12-29"]).toEqual(R(6000));
+      expect(await on("2026-12-29")).toEqual(R(3000));
+    });
   });
 
   it("a range upside down or over the limit is refused", async () => {

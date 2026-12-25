@@ -4,11 +4,14 @@
  * never while drawing: the server's copy stays empty.
  */
 import type { DayPulled } from "@lifeos/kit";
-import type { RepeatsKept } from "./repeat";
+import type { askedAgain, RepeatsKept } from "./repeat";
+
+type TotalKept = { draft?: DayPulled | undefined; lost: Lost };
+type Lost = Parameters<typeof askedAgain>[0]["lost"];
 
 export const kept = {
   /** By entry. */
   repeats: new Map() as RepeatsKept,
-  /** By day. */
-  totals: new Map<string, DayPulled>(),
+  /** By day: what was pulled, and its commands whose answer never came. */
+  totals: new Map<string, TotalKept>(),
 };

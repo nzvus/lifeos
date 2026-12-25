@@ -11,6 +11,8 @@ import { DayTotal, stored, type DaySaid } from "@lifeos/kit";
 import { usePending } from "@/features/add/pending";
 import { undoOf } from "@/features/add/things-view";
 import { rough as W } from "@/i18n/rough";
+import type { Asked } from "@lifeos/core/sync/asked";
+import { askOnce } from "./ask-once";
 import { kept as unsaid } from "./kept";
 import type { LoggedMeal } from "./said-day";
 
@@ -28,7 +30,7 @@ export function SayDay({
   meals: readonly LoggedMeal[];
   /** As the server holds it. */
   said: DaySaid;
-  say: (said: DaySaid) => Promise<{ undo: string | null } | null>;
+  say: (said: DaySaid, by: Asked) => Promise<{ undo: string | null } | null>;
   revert: (token: string) => Promise<boolean>;
 }) {
   const toast = usePending()?.say;
@@ -38,15 +40,18 @@ export function SayDay({
   if (tapped && tapped.over !== held) setTapped(null);
   const [party, setParty] = useState(false);
   const [saving, setSaving] = useState(false);
+  const mine = () => unsaid.totals.get(day) ?? { lost: [] };
   const send = async (said: DaySaid, size: string) => {
     setSaving(true);
     setParty(false);
     setTapped({ over: held, said });
     await stored(
       async () => {
-        const done = await say(said);
+        const what = JSON.stringify(said);
+        const done = await askOnce(unsaid.totals, day, { lost: [] }, what, (by) =>
+          say(said, by),
+        );
         if (!done) return false;
-        unsaid.totals.delete(day);
         setParty(said === "whole");
         toast?.(words(said, size), undoOf(revert, done));
         return true;
@@ -55,6 +60,7 @@ export function SayDay({
         setTapped(null);
         toast?.(why);
       },
+      W.unanswered,
     );
     setSaving(false);
   };
@@ -64,9 +70,9 @@ export function SayDay({
       said={tapped ? tapped.said : kept}
       party={party}
       saving={saving}
-      draft={() => unsaid.totals.get(day)}
+      draft={() => mine().draft}
       onDraft={(pulled) =>
-        void (pulled ? unsaid.totals.set(day, pulled) : unsaid.totals.delete(day))
+        void unsaid.totals.set(day, { ...mine(), draft: pulled ?? undefined })
       }
       onSay={(said, size) => void send(said, size)}
     />

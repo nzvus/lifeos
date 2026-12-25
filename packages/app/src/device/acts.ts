@@ -29,7 +29,10 @@ type Place = {
   owner: Owner;
   now: Date;
   clock: () => Promise<DayClock>;
-  keep: <T>(write: () => Promise<T>) => Promise<{ value: T; undo: string | null }>;
+  keep: <T>(
+    write: () => Promise<T>,
+    before?: (value: T) => Change[],
+  ) => Promise<{ value: T; undo: string | null }>;
   landed: () => void;
 };
 type Act = (at: Place, ...args: never[]) => Promise<unknown>;
@@ -88,11 +91,11 @@ export async function acted(
     owner,
     now,
     clock: async () => (await readClock(db, owner)).clock,
-    keep: async (write) => {
+    keep: async (write, before) => {
       const made: Change[] = (runs = []);
       try {
         const value = await write();
-        return { value, undo: undos.keep(made) };
+        return { value, undo: undos.keep([...(before?.(value) ?? []), ...made]) };
       } finally {
         runs = null;
       }

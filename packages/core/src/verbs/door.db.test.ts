@@ -168,6 +168,11 @@ const DAY_INPUTS: Record<string, (r: R) => unknown> = {
       { low: 5000, high: 5000 },
     ]),
   }),
+  sayDay: (r) => ({
+    day: r.pick(DAYS),
+    said: r.pick(["whole", null, { low: null, high: r.int(1, 9000) }] as const),
+    ...(r.next() < 0.5 ? { asked: { id: uuid(r), lost: [] } } : {}),
+  }),
   ensureWeekTargets: (r) => ({ monday: r.pick(MONDAYS), week: aWeek(r) }),
   recomputeWeekTargets: (r) => ({
     monday: r.pick(MONDAYS),
@@ -180,7 +185,10 @@ const keptDecision = (r: R, userId: string, verb?: string) =>
     {
       userId,
       // the day's own verb meets a row of its own kind
-      kind: verb === "setRough" ? ("day_rough" as const) : ("day_closed" as const),
+      kind:
+        verb === "setRough" || verb === "sayDay"
+          ? ("day_rough" as const)
+          : ("day_closed" as const),
       day: r.pick(DAYS),
       payload: { state: r.pick(["complete", "partial"]) },
     },

@@ -5,6 +5,8 @@ import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { addDays } from "../engines/time";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
+import { setClosure } from "../day/closure";
+import { setRough } from "../day/rough";
 import { ensureWeekTargets, recomputeWeekTargets } from "./ensure";
 import { readEnergyRows } from "./read";
 
@@ -83,6 +85,26 @@ describe("this week's automatic targets", () => {
     expect(await weekRows(a)).toHaveLength(1);
     expect(await ensureWeekTargets(db, b, today, clock)).toBeNull();
     expect(await weekRows(b)).toEqual([]);
+  });
+
+  it("a range said on a day before Monday waits for the next week's, as any late log (BD-46)", async () => {
+    const eaten = async (monday: string) =>
+      Number((await ensureWeekTargets(db, a, monday, clock))!["expenditureKcal"]);
+    const before = await eaten(today);
+    const day = "2026-10-15";
+    await setClosure(db, a, day, null);
+    await setRough(db, a, day, { low: 5000, high: 9000 });
+    expect(await eaten(today)).toBe(before);
+    const next = await eaten("2026-10-26");
+    await db
+      .delete(s.decisions)
+      .where(and(eq(s.decisions.userId, a.id), eq(s.decisions.day, "2026-10-26")));
+    await setRough(db, a, day, null);
+    await setClosure(db, a, day, "complete");
+    expect(await eaten("2026-10-26")).not.toBe(next);
+    await db
+      .delete(s.decisions)
+      .where(and(eq(s.decisions.userId, a.id), eq(s.decisions.day, "2026-10-26")));
   });
 
   it("«Ricalcola» makes an automatic week again, never a v1 check-in", async () => {

@@ -42,7 +42,6 @@ export function period(days: readonly PeriodDay[]): {
   logged: number;
   rows: PeriodRow[];
 } {
-  const on = days.filter(logged);
   const rows: PeriodRow[] = days.map((d) => ({
     day: d.day,
     ...(d.rough
@@ -55,6 +54,11 @@ export function period(days: readonly PeriodDay[]): {
   }));
   // the kcal count each day said roughly by its middle; its grams were never said: the logged ones
   const ate = rows.filter((r) => r.kcal !== null);
+  const drawn = days.flatMap((d) =>
+    d.nutrients ? [{ ...d, nutrients: d.nutrients }] : [],
+  );
+  // none logged on any day: those said roughly alone
+  const on = drawn.some(logged) ? drawn.filter(logged) : drawn.filter((d) => d.rough);
   if (on.length === 0) return { nutrients: null, logged: ate.length, rows };
   const nutrients = meanNutrients(on.map((d) => d.nutrients));
   return {

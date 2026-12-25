@@ -13,7 +13,7 @@ import { saveTimingVerb } from "../account/timing";
 import { saveUseRuleVerb } from "../account/use-rule";
 import { saveWeightsVerb } from "../account/weights";
 import { setClosureVerb } from "../day/closure";
-import { setRoughVerb } from "../day/rough";
+import { sayDayVerb, setRoughVerb } from "../day/rough";
 import {
   setCycleOverrideVerb,
   setCycleSkipVerb,
@@ -121,6 +121,7 @@ export const SET_VERBS = [
 export const DAY_VERBS = [
   setClosureVerb,
   setRoughVerb,
+  sayDayVerb,
   setCycleSkipVerb,
   setCycleOverrideVerb,
   setCycleTimeVerb,

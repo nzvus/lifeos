@@ -1,8 +1,8 @@
 /**
  * core/day/rough.ts — a day not all logged, said roughly (BD-46): its own `day_rough` decision
- * (MOD-44), one a day, the range as the person pulled it, its low end only when it was (`engines/body/rough.ts`). Never an entry,
- * no macros. A day closed whole is read as closed and nothing else; one an older version closed
- * «in part» is an open day, so its range counts.
+ * (MOD-44), one a day, the range as the person pulled it, its low end only when it was
+ * (`engines/body/rough.ts`). Never an entry, no macros. A day closed whole is read as closed and
+ * nothing else; one an older version closed «in part» is an open day, so its range counts.
  */
 import { and, eq } from "drizzle-orm";
 import * as z from "zod";
@@ -12,8 +12,11 @@ import { ROUGH_MAX_KCAL, type RoughDay } from "../engines/body/rough";
 import type { IsoDate } from "../engines/time";
 import type { Owner } from "../identity/owner";
 import { isoDay } from "../kinds/recurrence";
-import { call, defineVerb } from "../verbs/door";
-import { isPartial } from "./closure";
+import { asked, type Asked } from "../sync/asked";
+import { lockOwner, wroteBy } from "../sync/list";
+import { call, defineVerb, run, within } from "../verbs/door";
+import type { Change } from "../verbs/writer";
+import { isPartial, readClosure, setClosureVerb } from "./closure";
 
 const kcal = z.number().int().min(0).max(ROUGH_MAX_KCAL);
 export const roughInput = z
@@ -65,4 +68,47 @@ export async function setRough(
   rough: RoughDay | null,
 ): Promise<void> {
   await call(db, owner, setRoughVerb, { day, rough });
+}
+
+/** What is said of a day's whole food: all of it is logged, a range, or nothing (opened again). */
+export type SaidDay = "whole" | RoughDay | null;
+
+/**
+ * The day's whole food said, by the screen's one command (BD-46): asked again after its answer was lost
+ * it is stored once. Answers what the commands with no answer wrote, for its «Annulla» (ADR-0070).
+ */
+export const sayDayVerb = defineVerb({
+  name: "sayDay",
+  input: z.object({
+    day: isoDay,
+    said: z.union([z.literal("whole"), roughInput]).nullable(),
+    asked: asked.optional(),
+  }),
+  write: async (w, { day, said, asked: ask }): Promise<Change[]> => {
+    // the same one sent twice waits here for the first, then finds it
+    if (ask) await lockOwner(w.db, w.owner);
+    const lost = ask ? await wroteBy(w.db, w.owner, [...ask.lost, ask.id]) : [];
+    const before = lost.flatMap((l) => l.rows);
+    if (lost.some((l) => l.id === ask?.id)) return before;
+    if (said === "whole") {
+      await within(w, setClosureVerb, { day, state: "complete" });
+      return before;
+    }
+    await within(w, setRoughVerb, { day, rough: said });
+    // the last word holds, a day closed whole on another screen too; one an older version closed
+    // «in part» stays
+    if ((await readClosure(w.db, w.owner, day)) === "complete")
+      await within(w, setClosureVerb, { day, state: null });
+    return before;
+  },
+});
+
+export async function sayDay(
+  db: Db,
+  owner: Owner,
+  p: { day: IsoDate; said: SaidDay; asked?: Asked | undefined },
+): Promise<Change[]> {
+  const r = await run(db, owner, sayDayVerb, p, { changeId: p.asked?.id });
+  if (!r.ok) throw new Error(`sayDay: ${r.refused} ${r.detail}`);
+  return r.value;
 }

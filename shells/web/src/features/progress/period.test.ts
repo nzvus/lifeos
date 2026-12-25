@@ -53,6 +53,15 @@ describe("«Il periodo»", () => {
     const alone = period([
       { day: "2026-10-18", nutrients: null, rough: { low: null, high: 3000 } },
     ]);
+    // with none logged it is a day with food, its middle the mean
+    const empty = period([
+      { day: "2026-10-18", nutrients: day(0, 0), rough: { low: null, high: 2500 } },
+      { day: "2026-10-19", nutrients: day(0, 0) },
+    ]);
+    expect([empty.logged, empty.nutrients!.kcal]).toEqual([
+      1,
+      { v: 1250, t: 2000, about: true },
+    ]);
     expect([alone.logged, alone.nutrients, alone.rows.map(rowKcal)]).toEqual([
       1,
       null,

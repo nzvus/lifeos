@@ -17,7 +17,11 @@ export function BalanceTile({ d }: { d: EnergyData }) {
         <b className="k-num" style={{ color: g.tone }}>
           {gap}
         </b>
-        <small>kcal sul consumo</small>
+        {/* what does not fit goes whole, never cut: «sul consumo» first (kit.css) */}
+        <small>
+          <span>kcal</span>
+          <span>{"\u00a0sul consumo"}</span>
+        </small>
       </span>
       <span className="k-bal-scale" aria-hidden="true">
         {s.parts.map((z, j) => (

@@ -12432,8 +12432,22 @@ button.k-ring-sq {
   font-size: var(--fs-d1);
 }
 .k-bal-n > small {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  min-width: 0;
+  height: 1em;
+  overflow: hidden;
   font-size: var(--fs-b4);
   color: var(--muted);
+}
+/* the first of a line never wraps: one of no width, so «kcal» may go too */
+.k-bal-n > small::before {
+  content: "\200b";
+}
+/* one that went to a line below, out of sight, is no wider than it */
+.k-bal-n > small > span {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }

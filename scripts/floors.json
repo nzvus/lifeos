@@ -432,10 +432,10 @@
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#sayDay": {
       "state": "open",
-      "now": "a range opened to be changed: nothing, no request; all logged: 1 statement (setClosure), its line in the list of changes in it; a range, or a day closed whole opened again: the closure read, then 1 (setRough), and 1 more (setClosure) where the day was closed whole; the pages read the mark in statements they made already (`readRangeDecisions`, `readEnergyRows`), none more; PGlite, core only: the session's read, the clock's and the answer (the layout revalidated) not measured",
+      "now": "a range opened to be changed: nothing, no request; one command with the screen's id (`sayDay`), BEGIN and COMMIT in the counts: a range, or the day opened again: 7 statements (the lock, the ids asked for, setRough, the closure read, the list's line), 8 where the day was closed whole (setClosure); all logged: 6; the same command asked again after a lost answer: 4, none a write; the pages read the mark in statements they made already (`readRangeDecisions`, `readEnergyRows`), none more; PGlite, core only: the session's read, the clock's and the answer (the layout revalidated) not measured",
       "bound": "tap-changed",
-      "by": "24 Dec, BD-46: held by `verbs/once.db.test.ts` (one statement a write) and `(app)/reads.db.test.ts` (the pages' reads); before, closeDay's: 18 Dec, acqua-local task 5b (Q-591 (a)), `LIFEOS/review/2026-12-18/door/door4/measure.db.test.ts` → `pre-5b.json`, `5b.json`",
-      "next": "the answer's KB and ms on a production build (W-185's `acts.py`): the whole layout is computed again, not only the pieces reading the day (tap-changed P2); and the closure's read, which the page already holds"
+      "by": "24 Dec, BD-46: held by `verbs/once.db.test.ts` (the command's statements, 25 Dec; before it one a write, with no id: a lost answer's «Annulla» went nowhere) and `(app)/reads.db.test.ts` (the pages' reads); before, closeDay's: 18 Dec, acqua-local task 5b (Q-591 (a)), `LIFEOS/review/2026-12-18/door/door4/measure.db.test.ts` → `pre-5b.json`, `5b.json`",
+      "next": "the answer's KB and ms on a production build (W-185's `acts.py`): the whole layout is computed again, not only the pieces reading the day (tap-changed P2); and the 7 statements to one CTE (the ids asked for, the mark, the closure, the list's line), the BEGIN and COMMIT with them"
     },
     "action:shells/web/src/app/(app)/oggi/[[...day]]/actions.ts#entryBand": {
       "state": "open",

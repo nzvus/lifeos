@@ -4,6 +4,7 @@
  * with its actions (`oggi/day-page.tsx`), the device's with `device-acts.ts` (W-237, ADR-0070).
  */
 import type { DaySaid } from "@lifeos/kit";
+import type { Asked } from "@lifeos/core/sync/asked";
 import type { AddPick } from "@/features/add/AddThings";
 import type { Made, Tap } from "@/features/add/things-view";
 import type { DockPrefs, DockSteps } from "./DayDock";
@@ -18,7 +19,11 @@ export type DayActs = DayActions & {
   logIntake: (day: string, foodId: string, tap?: Tap) => Promise<Made | null>;
   logSteps: DockSteps;
   saveDockPins: (dock: DockPrefs) => Promise<DockPrefs>;
-  sayDay: (day: string, said: DaySaid) => Promise<{ undo: string | null } | null>;
+  sayDay: (
+    day: string,
+    said: DaySaid,
+    by: Asked,
+  ) => Promise<{ undo: string | null } | null>;
   skipStep: (day: string, cycleId: string, skipped: boolean) => Promise<void>;
   startGym: (routineId: string) => Promise<void>;
   add: AddPick;

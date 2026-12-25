@@ -226,7 +226,7 @@ export type WeekIn = {
   estimates: ReadonlyMap<string, Record<string, string>>;
   micros: readonly MicroTarget[] | null;
   weighings: readonly { day: IsoDate; kg: number }[];
-  /** The days said roughly (BD-46): in no other day's mean. */
+  /** The days said roughly (BD-46): with food, though none is logged; in no other day's mean. */
   rough?: RoughDays;
 };
 type RoughDays = { has: (day: IsoDate) => boolean };
@@ -246,6 +246,7 @@ export function presentWeek(p: WeekIn): Map<IsoDate, Present> {
       p.estimates,
       p.micros,
       weightOn(p.weighings, d.day),
+      p.rough?.has(d.day),
     );
     if (x) out.set(d.day, x);
   }

@@ -18,7 +18,7 @@ export async function here(): Promise<Place> {
     owner,
     now: new Date(),
     clock: async () => (await ownerClock()).clock,
-    keep: (write) => withUndo(owner, write),
+    keep: (write, before) => withUndo(owner, write, before),
     landed: () => revalidatePath("/", "layout"),
   };
 }

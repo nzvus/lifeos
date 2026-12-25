@@ -8,10 +8,11 @@
 import { here } from "@/app/_server/place";
 import { revertToken } from "@/app/_server/undo";
 import type { Dock } from "@lifeos/core/account/dock";
-import type { RoughDay } from "@lifeos/core/engines/body";
+import type { SaidDay } from "@lifeos/core/day";
 import type { Status } from "@lifeos/core/entries";
 import { logicalDay } from "@lifeos/core/engines/time";
 import type { Shelved } from "@lifeos/core/food/to-library";
+import type { Asked } from "@lifeos/core/sync/asked";
 import type { Made, Picked, StepsAsk, Tap } from "@/features/add/things-view";
 import * as acts from "../day-acts";
 import type { Saved } from "../day-acts";
@@ -104,9 +105,10 @@ export async function removePlanned(
 
 export async function sayDay(
   day: string,
-  said: "whole" | RoughDay | null,
+  said: SaidDay,
+  by?: Asked,
 ): Promise<Saved | null> {
-  return acts.sayDay(await here(), day, said);
+  return acts.sayDay(await here(), day, said, by);
 }
 
 export async function addWater(

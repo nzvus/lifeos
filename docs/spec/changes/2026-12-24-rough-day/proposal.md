@@ -75,10 +75,32 @@ After a critic used it (25 Dec; its findings, each mended):
    log mended leaves nothing behind. No change to 0020: its check is on the kind. Undo: `roughInput`.
 14. While it saves the tick waits, as «Ripeti»'s. Undo: `saving`.
 
+After a second critic (25 Dec):
+15. The tick acts only on a press that began on it: a 14 px pull at the bar's end lifted over it and
+   saved the day. Undo: `pulls` in `DayTotal`.
+16. A pull that is the bar's own refuses its touch moves, so it leaves no throw of the page behind: the
+   browser took the next tap as the hand that stops it, and the tick was deaf for up to 0,6 s. With
+   `touch-action: none` it was deaf all the same (tried). Undo: `keep-pull.ts`.
+17. The day is said by one command with the screen's id, as «Ripeti» (ADR-0070): asked again after a
+   lost answer it is stored once, and its «Annulla» goes back before the lost one. No answer is said
+   as «Forse non è salvato. Riprova.»: on one line at 320, where the two lines of «Ripeti»'s words
+   cover the tick to press again. Cost: a transaction and the list of changes read, where it was one
+   statement. Undo: `sayDay` in `core/day/rough.ts`.
+18. A day said roughly with nothing logged is a day with food: card, band and Andamento's mean. Its
+   macros are drawn at 0, as logged; in a period with other days only the logged ones make the grams'
+   mean. Undo: `presentDay`'s `rough`, `period`.
+19. A press on an end, 12 px each side, holds it where it is; the number moves only with the finger.
+   Undo: `HOLD_PX`.
+20. The balance's words go whole or not at all: «kcal sul consumo», «kcal», nothing. Undo: `.k-bal-n` in
+   kit.css.
+21. «Consumo appreso» stays as it is: learnt once a week, on Monday, from the 56 days before it, and a range
+   is one of those days (`ensure.ts`, `week.ts`). So one said today counts from next Monday, as food logged
+   late does; the number shown this week was made last Monday. Tests: `week.test.ts`, `ensure.test.ts`.
+
 ### Who reads a day's eaten total
 | Reader | A day said roughly |
 |---|---|
-| The energy filter, so the use it learns | follows: the middle (`roughIntake`) |
+| The energy filter, so the use it learns | follows, from the next Monday: the middle (`roughIntake`) |
 | Oggi's card (bar, balance, tone), the band, the same on a phone | follow |
 | The day's score; the strip's numbers and Andamento's, one source | follow: the lower of the two |
 | Andamento, 7, 30, 90 days and a month: rows, kcal's mean, the count of days | follow |

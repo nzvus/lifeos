@@ -13,4 +13,6 @@
 6. [x] The migration's undo, tried on a local copy (`undo-0020.sql`).
 7. [x] The critic's findings (25 Dec): score, card, band, Andamento, the range that holds while changed,
    the kept pull, the low end, the waiting tick. Places: proposal § «Who reads a day's eaten total».
-8. [ ] «migrate», then the merge.
+8. [x] The second critic's findings (25 Dec): the tick's own press, no throw left behind, one command asked
+   again, the empty day, an end held, the balance's words. Places: proposal 15 to 21.
+9. [ ] «migrate», then the merge.
