@@ -581,7 +581,7 @@ describe("the send loop (DT-66)", () => {
     }
   });
 
-  it("a restore on the server answers «reset»: the phone loads everything again, its unsent change dropped (Q-590 (a))", async () => {
+  it("a restore on the server answers «reset»: the phone loads everything again, its unsent change set aside (Q-590 (a))", async () => {
     const o = await person();
     await water(server, o);
     const p = await phone(o);
@@ -600,7 +600,9 @@ describe("the send loop (DT-66)", () => {
     await p.device.kick();
     expect(p.net.loads).toBe(2);
     expect(await drawn(p.db, o)).toEqual(await drawn(server, o));
-    expect(p.device.state).toEqual({ at: "synced", mark: await maxSeq(o), outbox: 0 });
+    // the restore wins; the glass is kept apart, and said
+    const mark = await maxSeq(o);
+    expect(p.device.state).toEqual({ at: "synced", mark, outbox: 0, aside: 1 });
   });
 
   it("a load again that fails, a kick during it: one load, one retry, «waiting» (Q-590 (a))", async () => {

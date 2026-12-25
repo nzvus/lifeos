@@ -8,6 +8,8 @@
  * so the push still rings, as it did when leaving was a page load.
  */
 import { useEffect, useRef } from "react";
+import { shellHere } from "@lifeos/app/device/shell";
+import { installed } from "@lifeos/app/device/start";
 import { MAX_WAIT_MS, PUSH_PUBLIC_KEY } from "./push-key";
 
 type Phase = { kind: string; from?: number; seconds?: number };
@@ -45,7 +47,8 @@ function keyBytes(b64: string): Uint8Array<ArrayBuffer> {
 
 async function subscribe(): Promise<PushSubscription | null> {
   if (!("serviceWorker" in navigator) || !("PushManager" in window)) return null;
-  await navigator.serviceWorker.register("/sw.js");
+  // in the installed app's window Chrome's own may stand (`sw.js?oggi`): it rings the same
+  if (!(installed() && shellHere())) await navigator.serviceWorker.register("/sw.js");
   if (Notification.permission === "default") await Notification.requestPermission();
   if (Notification.permission !== "granted") return null;
   const ready = await navigator.serviceWorker.ready;

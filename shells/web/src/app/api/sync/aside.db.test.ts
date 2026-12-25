@@ -303,18 +303,40 @@ describe("a change the server refuses goes aside alone (Q-683 (a))", () => {
     await glass(p.db, o);
     await p.device.kick();
     await p.device.kick();
-    expect(p.device.state).toMatchObject({ at: "synced", aside: 1 });
+    // the glass not sent joins it (ADR-0070 «turned off, what waits is still sent»)
+    expect(p.device.state).toMatchObject({ at: "synced", aside: 2 });
     expect(await foods(p.db, o)).toEqual(["Pane"]);
-    expect(await readAside(p.db, o)).toEqual(kept);
+    const both = await readAside(p.db, o);
+    expect([both[0], both.length, both[1]!.why]).toEqual([kept[0], 2, "reset"]);
     const other = {
       sync: async () => ({ status: 403, body: { ok: false, refused: "not_owner" } }),
       load: async () => ({ status: 500, body: null }),
     };
     const again = new Device(p.db, other, { later: () => () => {} });
     await again.open();
-    expect(again.state).toMatchObject({ at: "synced", aside: 1 });
+    expect(again.state).toMatchObject({ at: "synced", aside: 2 });
     await again.kick();
-    expect(again.state).toMatchObject({ at: "stopped", why: "not_owner", aside: 1 });
-    expect(await readAside(p.db, o)).toEqual(kept);
+    expect(again.state).toMatchObject({ at: "stopped", why: "not_owner", aside: 2 });
+    expect(await readAside(p.db, o)).toEqual(both);
+  });
+});
+
+describe("the server restored with changes still to send (Q-590 (a), ADR-0070)", () => {
+  it("its rows win; what was not sent is set aside, never dropped", async () => {
+    const { o, p } = await begin();
+    const first = await glass(p.db, o, 250);
+    // twice: its mark past the start, so an emptied list is told from a new one
+    await p.device.kick();
+    await p.device.kick();
+    const late = await glass(p.db, o, 500);
+    // the list emptied, as a dump put back leaves it (`replaceTables`)
+    await server.delete(s.changes).where(eq(s.changes.userId, o.id));
+    await p.device.kick();
+    expect(await glasses(server, o)).toEqual({ [first.id]: 250 });
+    expect(await glasses(p.db, o)).toEqual({ [first.id]: 250 });
+    expect(p.device.state).toMatchObject({ at: "synced", outbox: 0, aside: 1 });
+    const [kept, ...more] = await readAside(p.db, o);
+    expect([kept!.why, more]).toEqual(["reset", []]);
+    expect(rowsIn(kept!, "entries").map((r) => r["id"])).toEqual([late.id]);
   });
 });

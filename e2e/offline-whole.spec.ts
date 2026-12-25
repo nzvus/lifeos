@@ -8,6 +8,7 @@ import { gunzipSync } from "node:zlib";
 import { expect, test, type Page } from "@playwright/test";
 import { TODAY } from "./places";
 import {
+  live,
   begin,
   context,
   finish,
@@ -31,17 +32,20 @@ const dayUrl = (day: string) => URL0 + "/oggi" + (day === TODAY ? "" : "/" + day
 /** The weather's piece on screen, in the card or under the title. */
 const wx = (page: Page) => page.locator(".k-dc-head .k-wxt, .k-dnpage > .k-wx");
 /** The weather's words, and what a tap on it says. */
-const weather = (page: Page) =>
-  wx(page).evaluateAll((all) =>
+const weather = async (page: Page) => {
+  await live(page);
+  return wx(page).evaluateAll((all) =>
     all
       .filter((e) => !e.hasAttribute("aria-hidden"))
       .map((e) =>
         [e.textContent, e.querySelector("button")?.ariaLabel ?? ""].join(" | "),
       ),
   );
+};
 /** Where the pieces of the page stand. */
-const places = (page: Page) =>
-  page.evaluate(() =>
+const places = async (page: Page) => {
+  await live(page);
+  return page.evaluate(() =>
     [
       ...document.querySelectorAll(
         "main h1, main header a, main .k-dnpage .sub, main .k-week, main .k-dc-head, main .k-bal, main .k-dc-voto, main .k-swipe, main section",
@@ -52,6 +56,7 @@ const places = (page: Page) =>
       return `${e.tagName}.${String(e.className).split(" ")[0]} ${at.map((n) => Math.round(n * 10) / 10).join(" ")}`;
     }),
   );
+};
 const sign = (page: Page) => page.getByRole("img", { name: /da inviare$/ });
 const drink = async (page: Page) => {
   await page.getByRole("button", { name: "Aggiungi 250 ml di acqua" }).click();

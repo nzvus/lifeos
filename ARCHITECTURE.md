@@ -67,7 +67,8 @@ packages/core/src/ no framework (@lifeos/core): db/ (schema, client, test-db), i
                   sleep, training, planning, time, view = a box's plan from ORCA rows, …)
 packages/app/src/ the client app (@lifeos/app, ADR-0070): device/ = his data on the device —
                   PGlite on OPFS in a worker, the repo's migrations, the first load, the outbox
-                  and the sync loop (DT-66), what Oggi reads kept for the next start (answers.ts);
+                  and the sync loop (DT-66), what Oggi reads kept for the next start (answers.ts), the
+                  hours to come drawn to HTML, in the page before its scripts (painted.ts);
                   started only where `?locale=si` turned it on;
                   the worker packed apart by esbuild (`scripts/device-worker.mjs`, Q-595 (a))
                   into `shells/web/public/device/` before `next dev`/`next build`, never committed;
@@ -142,7 +143,8 @@ and from the `app-health` job (`/api/health`, a real query): silence is the alar
 - **PWA:** `app/manifest.ts`, installable; no user data on the device (DT-60) unless `?locale=si`
   turned this browser on (`packages/app`, Q-585 (a)); `?locale=oggi`: Oggi whole from the device,
   with no network too — `public/sw.js`, registered as `/sw.js?oggi`, keeps `/locale` and its
-  files; its sync refused, the server draws it while there is network, the outbox kept.
+  files; its sync refused, the server draws it while there is network, the outbox kept; turned
+  off (`?locale=no`), what waits is still sent (`leave.ts`). Never in the installed app's window.
 - **Testing:** Vitest next to the code (`*.test.ts`, DB tests on PGlite with the real
   migrations); Playwright only for the kit photos; Claude Code hooks run related tests,
   typecheck and lint on edits (PAT-91).

@@ -5,12 +5,12 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **33** · screen components outside the kit: **125** · kit pieces: **137**
+- routes: **33** · screen components outside the kit: **126** · kit pieces: **137**
 - components that take input (a form, a field): **21**
 - components where a quantity, a time or a date is typed: **11**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **8**
 - components with an inline `style`: **0**
-- kit pieces no screen uses: **28** · components no route reaches: **2**
+- kit pieces no screen uses: **28** · components no route reaches: **3**
 
 ## 1. Where a quantity, a time or a date is typed
 One row per component. The target is one way to type each of them (VIS-86, PAT-13, PAT-61).
@@ -302,5 +302,6 @@ Pages: **5** rifinite · **2** in parte · **19** vecchie.
 ## 6. Components no route reaches
 Candidates to delete, each to be checked (a test, the gallery or a dynamic import may still use it).
 
+- `app/(app)/oggi/day-html.tsx` (44 lines)
 - `features/band/BandAsk.tsx` (59 lines)
 - `features/band/BandBox.tsx` (136 lines)

@@ -63,6 +63,10 @@ const barcode = `/device/${byBytes("z", ZXING, ["zxing_reader.wasm"])}/zxing_rea
 const shell = {
   name: "shell-files",
   setup(b) {
+    // the drawing presses nothing: no router
+    b.onResolve({ filter: /^next\/navigation$/ }, () => ({
+      path: at("scripts/device-router.mjs"),
+    }));
     b.onResolve({ filter: /^(\.|@\/|@lifeos\/kit$)/ }, (a) => {
       if (a.resolveDir.includes("node_modules")) return;
       const base = a.path.startsWith("@/")
@@ -83,12 +87,11 @@ const shell = {
 };
 
 const t0 = Date.now();
-const out = await build({
+/** The day drawn ahead (`oggi/day-html.tsx`), in a file of its own: a start never reads it. */
+const shared = {
   // from the root, whatever the caller's folder (Vercel builds in shells/web): the same names
   absWorkingDir: at(""),
-  entryPoints: [at("shells/web/src/app/(app)/oggi/device-worker.ts")],
   bundle: true,
-  splitting: true,
   format: "esm",
   platform: "browser",
   minify: true,
@@ -113,16 +116,33 @@ const out = await build({
     "crypto",
     "node:*",
   ],
-  define: { DEVICE_ENGINE: JSON.stringify(`/device/${engine}/`) },
   metafile: true,
   logLevel: "warning",
+};
+const drawn = await build({
+  ...shared,
+  entryPoints: [at("shells/web/src/app/(app)/oggi/day-html.tsx")],
+  jsx: "automatic",
+  define: { "process.env.NODE_ENV": '"production"', "process.env": "{}" },
+});
+const address = (f) => "/" + relative(at("shells/web/public"), at(f));
+const drawing = Object.keys(drawn.metafile.outputs)[0];
+const out = await build({
+  ...shared,
+  entryPoints: [at("shells/web/src/app/(app)/oggi/device-worker.ts")],
+  splitting: true,
+  external: [...shared.external, "/device/*"],
+  define: {
+    DEVICE_ENGINE: JSON.stringify(`/device/${engine}/`),
+    DEVICE_DRAWING: JSON.stringify(address(drawing)),
+  },
 });
 
 const [entry] = Object.entries(out.metafile.outputs).filter(([, o]) => o.entryPoint);
-const address = (f) => "/" + relative(at("shells/web/public"), at(f));
 const worker = address(entry[0]);
 const files = [
   ...Object.keys(out.metafile.outputs).map(address),
+  address(drawing),
   ...FILES.map((f) => `/device/${engine}/${f}`),
   barcode,
 ];
