@@ -13,7 +13,7 @@
 import type { SetActions } from "./set-fix";
 import { useOneTap } from "./one-tap";
 import { food } from "@/i18n/food";
-import { wayLabels } from "@lifeos/core/food/ways";
+import { called } from "./called";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   F,
@@ -276,7 +276,7 @@ export function DayView({
           return;
         }
         say({
-          text: r.comesBack ? REPEAT.skipped(r.title) : "«" + r.title + "» eliminato",
+          text: r.comesBack ? REPEAT.skipped(called(r)) : "«" + called(r) + "» eliminato",
           ...back(gone.undo, () => hide(r.id, false)),
         });
         return;
@@ -293,7 +293,7 @@ export function DayView({
       say({
         text:
           "«" +
-          r.title +
+          called(r) +
           "» " +
           DONE_WORDS[intent] +
           (offer ? " alle " + now!.label : ""),
@@ -306,7 +306,7 @@ export function DayView({
                   const swapped = await swap(r.id);
                   if (swapped === null) return failed();
                   say({
-                    text: "«" + r.title + "» alle " + swapped.at,
+                    text: "«" + called(r) + "» alle " + swapped.at,
                     ...back(swapped.undo),
                   });
                 },
@@ -325,7 +325,7 @@ export function DayView({
       const done = await actions.setServings(r.id, servings);
       if (done === null) return failed();
       say({
-        text: "«" + r.title + "» × " + F.input(Number(servings), 2),
+        text: "«" + called(r) + "» × " + F.input(Number(servings), 2),
         ...back(done.undo),
       });
     } catch {
@@ -377,10 +377,9 @@ export function DayView({
     const done = await actions.toLibrary!(r.id).catch(() => null);
     if (!done) return failed();
     const w = food.library;
-    if (done.ok && done.dish && done.dish !== done.name) {
-      const way = wayLabels(done.dish, [{ id: "", name: done.name, foods: [] }]).get("")!;
-      return say({ text: w.way[done.did](done.dish, way), ...back(done.undo) });
-    }
+    // which ricetta of its dish, the first too; the dish's own name says none
+    if (done.ok && done.dish && done.way && done.way !== done.dish)
+      return say({ text: w.way[done.did](done.dish, done.way), ...back(done.undo) });
     if (done.ok) return say({ text: w[done.did](done.name), ...back(done.undo) });
     if (done.refused === "gone") return failed();
     say({ text: done.refused === "empty" ? w.empty : w[done.refused](done.name ?? "") });
@@ -474,7 +473,7 @@ export function DayView({
     try {
       const made = await actions.addLine(r.id, key);
       if (made === null) return failed();
-      say({ text: "«" + name + "» aggiunto a «" + r.title + "»", ...back(made.undo) });
+      say({ text: "«" + name + "» aggiunto a «" + called(r) + "»", ...back(made.undo) });
     } catch {
       failed();
     }
@@ -484,7 +483,7 @@ export function DayView({
     try {
       const gone = await actions.removeLine(r.id, lineId);
       if (gone === null) return failed();
-      say({ text: "«" + name + "» tolto da «" + r.title + "»", ...back(gone.undo) });
+      say({ text: "«" + name + "» tolto da «" + called(r) + "»", ...back(gone.undo) });
     } catch {
       failed();
     }
@@ -500,7 +499,7 @@ export function DayView({
     if (!done) return FAILED;
     setMoved(r.id);
     say({
-      text: "«" + r.title + "» " + (time ? "alle " + time : "senza orario"),
+      text: "«" + called(r) + "» " + (time ? "alle " + time : "senza orario"),
       ...back(done.undo),
     });
     return null;
@@ -515,7 +514,7 @@ export function DayView({
     if (!done) return FAILED;
     setMoved(r.id);
     const word = end === "start" ? "a letto" : "sveglia";
-    say({ text: "«" + r.title + "» " + word + " alle " + time, ...back(done.undo) });
+    say({ text: "«" + called(r) + "» " + word + " alle " + time, ...back(done.undo) });
     return null;
   };
   // Every planned row of the day, filtered or not: the action says how many.

@@ -2,7 +2,8 @@
  * features/day/meal-estimate-box.ts — a stima's box on the day (FD-92, W-56): what a hold types there — its
  * name on the title, every measure, limit, kind and micro, its price — each its one line's. Pure.
  */
-import { F, type NutrientsData } from "@lifeos/kit";
+import { F, WORDS, type NutrientsData } from "@lifeos/kit";
+import { mealEstimateMax } from "@lifeos/core/food/meal-estimate";
 import { typedField } from "@/features/box/typed-field";
 import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
@@ -33,8 +34,14 @@ export function mealEstimateBox(
   const [line] = lines;
   if (lines.length !== 1 || !line?.edit?.mealEstimate) return undefined;
   // what the box shows is for all its porzioni: core divides it (estimates-3)
-  const type = (field: string, label: string, n: number) =>
-    onField!("stima:" + field, label, n);
+  const { servings } = line.edit;
+  const type = (field: string, label: string, n: number, unit: string, per = 1) => {
+    // over what one field holds: refused with the bound, for the porzioni shown
+    const most = mealEstimateMax(field) * servings;
+    return n > most
+      ? Promise.resolve(WORDS.form.between("0", F.num(most / per, unit)))
+      : onField!("stima:" + field, label, n);
+  };
   const euros = line.cents === undefined ? NaN : line.cents / 100;
   return {
     ...(onChoice
@@ -51,9 +58,9 @@ export function mealEstimateBox(
             if (field === "na") return Promise.resolve(food.brands.sodium);
             const micro = entry.l0?.micros?.groups
               .flatMap((g) => g.items)
-              .find((x) => x.key === field)?.name;
-            const word = ESTIMATE_WORDS[field] ?? micro ?? field;
-            return type(field, word, n);
+              .find((x) => x.key === field);
+            const word = ESTIMATE_WORDS[field] ?? micro?.name ?? field;
+            return type(field, word, n, field === "kcal" ? field : (micro?.unit ?? "g"));
           },
           price: {
             v: Number.isNaN(euros) ? "+ €" : F.num(euros, "€"),
@@ -62,7 +69,7 @@ export function mealEstimateBox(
               value: euros,
               asks: Number.isNaN(euros),
               label: common.doors.cost,
-              save: (n: number) => type("cents", common.doors.cost, n * 100),
+              save: (n: number) => type("cents", common.doors.cost, n * 100, "€", 100),
             },
           },
         }

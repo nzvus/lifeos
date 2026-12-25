@@ -55,7 +55,7 @@ export type Details = {
       amount: number;
       unit: string;
       servings: number;
-      /** An estimate's line (Q-281 (a)): its amount is not typed, it reads «stima». */
+      /** An estimate's line (Q-281 (a)): its amount is not typed, it reads its kcal. */
       mealEstimate?: boolean;
       /** Its food, brand and pack, for the «marca · confezione» drop-down (Q-238 (a)). */
       item: string | null;
@@ -251,18 +251,21 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
     const guessed = i.values["estimated"] === true;
     for (const l of foods ? i.lines : []) {
       const kcal = lineTotals([l], servings)["kcal"];
-      // an estimate's line: its 100 g holds the typed totals, an amount nobody weighed (Q-281 (a))
+      // an estimate's line: its 100 g holds the typed totals, an amount nobody weighed: it says
+      // their kcal, never «stima» (the user's 24 Dec, over Q-281 (a))
       const estimate = guessed && l.itemId === null;
       const lineCost = entryCost([l], servings);
       lines.push({
         label: l.name || "Senza nome",
         value:
           (estimate
-            ? "stima"
-            : F.num(Number(l.quantity) * Number(servings ?? "1"), l.unit)) +
-          (kcal !== undefined && Number(kcal) > 0
-            ? " · " + F.n(Number(kcal), 0) + " kcal"
-            : "") +
+            ? kcal === undefined
+              ? "—"
+              : F.num(Math.round(Number(kcal)), "kcal")
+            : F.num(Number(l.quantity) * Number(servings ?? "1"), l.unit) +
+              (kcal !== undefined && Number(kcal) > 0
+                ? " · " + F.n(Number(kcal), 0) + " kcal"
+                : "")) +
           // Its cost (dossiers/costs.md §6), or that it has none when it has energy.
           (lineCost.missing.length > 0
             ? anyPrice

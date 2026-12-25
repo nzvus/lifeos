@@ -17,6 +17,27 @@ const w = food.meal.ways;
 /** A saved meal it may be joined to; one in the archive is never offered. */
 type Dish = { id: string; name: string; node: ReactNode; ways: number; archived?: true };
 
+/** The letters a shut row shows of a name on the narrowest phone, beside its voto. */
+const SHOWN = 14;
+/**
+ * A name in a list of the likely same dish, where the row would cut two alike: its first word and
+ * the end that differs («Insalata… 2»), the whole name when it fits or is like no other. Pure.
+ */
+export function toldApart(name: string, others: readonly string[]): string {
+  if (name.length <= SHOWN) return name;
+  const same = (o: string) => {
+    let i = 0;
+    while (i < name.length && name[i]!.toLowerCase() === o[i]?.toLowerCase()) i++;
+    return i;
+  };
+  const shared = Math.max(0, ...others.filter((o) => o !== name).map(same));
+  // it differs within what is seen, or is itself the start of the others
+  if (shared < SHOWN - 1 || shared === name.length) return name;
+  const end = name.slice(name.lastIndexOf(" ", shared - 1) + 1 || shared);
+  const first = name.split(" ")[0]!;
+  return first.length + end.length + 2 < name.length ? first + "… " + end : name;
+}
+
 type Picked = Pick<Dish, "id" | "name" | "ways">;
 type Open = { id: string; title: string; ways: number };
 
