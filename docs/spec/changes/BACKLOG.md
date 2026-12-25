@@ -354,10 +354,6 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
   - [half] Never words like «don't know» where a number or drawing stands (22 Dec): one kit piece still writes it where a drawing would be; nobody on it
   **Left:** the 16 fields and a voto on the 4 pasti, seen in the export. (2) is built.
   **Waits on:** the next export of the user (the last one was made before the write).
-- **W-240** **Wrong cooking factors** *(words whole: `archive/2026-12-25-backlog-words.md` § W-240)*
-  - [half] 48 wrong cooking factors deleted, and their generator kept in the repo (22 Dec): the generator and its test; nobody on it
-  **Left:** what the lines above say, in that order.
-  **Waits on:** version one's end.
 - **W-247** **The page that saves a session** *(words whole: `archive/2026-12-25-backlog-words.md` § W-247)*
   - [not begun] The page that saves a finished workout is redone in today's look (15 Dec): «te l'ho detto mille volte»: only this one time is written down
   **Left:** what the lines above say, in that order.
@@ -375,6 +371,8 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 
 ## Decided by Claude
 
+- **26 Dec, the lead heir of cb6386de:** W-240: this repo is public, so of Bognár 2002, which prints no licence, only the median, the lowest and the highest per stato
+  and gruppo are kept, never its tables; USDA's rows are public domain; of Lee and Bureau the few numbers used. Undo: `git revert`, the first script is in `LIFEOS/review/2026-12-11/`.
 - **25 Dec, night, the lead of one food (cb6386de), each undone by `git revert` of its merge:** (1) #746 (W-237, DT-66): a typed line and a ricetta kept on two
   devices at once are joined as a dish is. When the two typed lines say other numbers the Elenco keeps the ones already there; each day keeps its own. A pasto composed by
   hand that no entry names still goes aside. It was also a test red about once in 100 runs. (2) W-260: two lines of one food with other preps are never summed.
@@ -447,6 +445,8 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
 
 ## Done
 
+- **W-240** (to Done 26 Dec) The 48 wrong cooking factors are gone (22 Dec, `migrate`), and the factors' generator is in the repo: `scripts/states-factors.py`, its data
+  beside it, a test that the generated file is its output byte by byte. No number moved. Words whole: `archive/2026-12-25-backlog-words.md` § W-240.
 - **W-260** (to Done 25 Dec) A line taken back is stored as it was; two lines of one food are apart, also when a held pasto brings the food (`expandParts`, `letGo`: the
   preps are part of what is summed). Built 24 and 25 Dec; not seen in a browser. Words whole: `archive/2026-12-25-backlog-words.md` § W-260.
 - **Q-689** (to Done 25 Dec) *(25 Dec, W-56, W-179. **Rests on:** `macroKinds`; counted on the latest export: no voto moves)* On an ingrediente, one kind typed and the others not known: what is the rest? **Answered 25 Dec, the master:** (a), «senza stima», only for kinds typed by hand; no voto moves. Undo: `git revert`.
