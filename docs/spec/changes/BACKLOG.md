@@ -50,6 +50,12 @@ new line, never folded in another. A thing that needs a study first says `study 
   - (c) only the food’s: vegetale, animale.
   **Answer:** «Q-686 a» (or another letter).
 
+- **Q-687** *(25 Dec, W-72, the water mend. **Rests on:** `waterOf` on every day of the export of 20 Dec, main against the branch; the pictures in `~/Syncthing/.fleet-carry/from-lifeos/water/`)* **The new water box goes live?** Past days' voti change with it.
+  - (a) **recommended:** yes: drinks and the food's water in one sum, 1,5 l always left to drink, a gym hour 0,7 l.
+  - (b) yes, but all the food's water counts, with no 1,5 l floor. A day rich in vegetables then asks well under 1 l to drink.
+  - (c) no: as today.
+  **Answer:** «Q-687 a» (or another letter).
+
 ## Ready, in order
 
 ### Version one: closed, 24 Dec (Q-681 (a))
@@ -126,6 +132,10 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
   - [half] The edge of an open entry stays inside its box and fades, with the same shapes as elsewhere (25 Dec): the lighter edge is in an open pull request; waits on the user's look
   - [done] One dish holds its different ways of being made, instead of «porridge 1, 2, 3, 4»; Meals and ingredients are added to a dish from one search, with no «add parent» or «add child» key; A meal inside another shows more of its values, and a tap takes to it; The list's name covers both foods and meals (ingredients, foods, recipe...); Settle whether the recipes of one dish must share some ingredients; Settle which score a dish with several recipes shows.
   **Left:** the user's own GP pasti joined as ricette by their hand; some code comments still say parents and children. Claude’s guesses to confirm: in the add the other ricette show only in the search; the day’s title is the ricetta’s own name.
+
+- **W-268** **Satiety through the day** *(split from W-72 on 25 Dec; words whole: `archive/2026-12-25-backlog-words.md` § W-72)*
+  - [not begun] **×3** See fullness as a line through the day, moved by food, training, caffeine and water (4 Dec): the hint «ti tiene di più» on a meal, the user's yes of 25 Dec; no line by the hour (#729: no model holds, a rating moves more than a meal does)
+  **Left:** ready after version one, on the food's water (branch `worktree-water-mend`): `archive/2026-12-25-studies/signals.md` §4. (1) FD-51's satiety part (7 of the voto) = the mean of protein (1 → 0, 6 g → 1), fibre (0.3 → 0, 2 g → 1) **and the meal's weight: grams eaten per 100 kcal, its water in it** (Holt 1995, per kcal: weight r 0.66, water 0.64, fibre 0.46, protein 0.37, fat − 0.43); weight and water are one thing said twice, so one term. Holt gives the direction, no edges: the two edges of the weight are the app's, marked \*, chosen from the spread of the kept meals. Before a session its share is not counted against, as protein (Q-484 (a)). (2) The hint: against the user's own usual pasto of the same ruolo, at the same kcal, with its reason («ti tiene di più: più acqua e fibre»); never hours, never a state of the body. (3) Meals' voti change: a count before and after and a picture, the user's word first.
 
 ### Lane C · One touch, and the gym
 
@@ -206,14 +216,10 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
   **Waits on:** Q-670, Q-671, Q-672.
 - **W-72** **Water in food, weather, sensors** *(words whole: `archive/2026-12-25-backlog-words.md` § W-72)*
   - [not begun] **×3** The app uses the phone's own sensors (movement, temperature) (4 Dec): named by no Left; waits on the phone app
-  - [half] **×2** The water in food counts with what I drink, and cooking changes it (4 Dec): counted as a fixed 20 %; the mend is the first job of #729; study since 2026-12-04, by #729, 25 Dec
+  - [half] **×2** The water in food counts with what I drink, and cooking changes it (4 Dec): the mend is built and tested, not live: Q-687; the water a stew takes up has no yield
   - [not begun] How much of the water in each kind of food the body really takes, also after cooking (4 Dec): the cooking yields were not read by #729; study since 2026-12-04, nobody, put off 2026-12-25: version one first
   - [not begun] The weather changes what the day asks for: calories burnt when it is cold, and more (4 Dec): heat in #729; cold was not read by it; study since 2026-12-04, by #729, 25 Dec
   - [done] A food's starting state (raw, dry, frozen) is guessed from its name, in Italian and English; A state's tile shows by its colour what it changes: macros, vitamins, weight, water, fullness.
-  **Left:** what the lines above say, in that order.
-  **Waits on:** version one's end.
-- **W-268** **Satiety through the day** *(split from W-72 on 25 Dec; words whole: `archive/2026-12-25-backlog-words.md` § W-72)*
-  - [not begun] **×3** See fullness as a line through the day, moved by food, training, caffeine and water (4 Dec): #729: by the hour not worth building; «holds longer» on a meal is; study since 2026-12-04, by #729, 25 Dec
   **Left:** what the lines above say, in that order.
   **Waits on:** version one's end.
 - **W-271** **A goal on any measure** *(split from W-154 on 25 Dec; words whole: `archive/2026-12-25-backlog-words.md` § W-154)*
@@ -384,6 +390,8 @@ lane A's. Tonight: C1, B1. The zones' old numbers («session 7») stay in the it
   **Waits on:** version one's end.
 
 ## Decided by Claude
+
+- **25 Dec, the water mend (W-72, FD-70 to FD-72), undone by `git revert` of its merge:** (1) the floor is the DGE's 1,5 l of drinks a day, not EFSA's 70 % of its total: a figure said of drinks, and nearer to what is eaten. (2) The food past it is shown («1 di 1,3 L»), not counted. (3) A day with no meal logged takes the least food gives, 20 % by the hour, «circa»: a meal not logged is no meal skipped. (4) A session that says «moderate» keeps 1,0 l/h; only one that says nothing is weights, 0,7. (5) Heat is not in it: before the warm months. (6) The three pages of Andamento build a day's context by one function (`features/progress/ctx.ts`): 18 repeated lines less.
 
 - **25 Dec, one food and this file (W-56), each undone as said:** (1) **the user's «yc»:** a food of the day named as a kept pasto stays on that day until the user says otherwise; it is offered as another ricetta of the pasto, never put there by itself. Undo: the user says so before S1 is built; nothing is built yet, and #728 writes a rough pasto's numbers over a kept one of the same name: to settle with its lead. (2) An open item here is one line an ask, the words in `archive/2026-12-25-backlog-words.md`; undo: `git revert`. (3) Satiety, hydration, thirst, a goal on any measure have their own items (W-268 to W-271); W-34 and W-214 were over the size cap and are split (W-272, W-273). (4) `check.py` fails when a thing that needs a study has nobody on it for 14 days; in CI it only warns, so a date never blocks another's merge. The 25 lines with nobody are put off, version one first; the check speaks again on 9 Jan. Undo: `check_studies` out of `CHECKS`.
 - **25 Dec, morning, the lead of the device’s trial (W-237, ADR-0070), each undone by `git revert` of its commit or as said:** (1) The day is drawn ahead by the device after each write, not made at the start: the worker’s first word comes too late (about 320 ms). (2) What may differ by the minute keeps its place unseen till the live day says it; the weather’s room is filled after. (3) A tap on the drawing is done on the live day, on the piece of the same name and order, else dropped: never on another. (4) The off link sets a mark; each signed-in page in Chrome sends what waits till none does. (5) The switch is Chrome’s alone: a window of the app installed from Chrome shares its storage and is left as it was. (6) After a restore of the server its rows win (Q-590 (a)), and what the device had not sent is set aside and said, no longer dropped; undo: `takeLoad` without `putAside`. (7) A page says «conservata» when the device’s store does not open and «persa» when Chrome’s data was cleared, never «tutto è inviato». (8) The switch turned on waits for the server’s word on who is signed in. (9) One more file of 0,75 MB (245 KB packed) is kept with each build, only where the switch is on.

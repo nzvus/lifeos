@@ -24,8 +24,9 @@ import {
   SLEEP_KINDS,
   weightProgress,
 } from "@lifeos/core/goals";
+import { foodIds } from "@lifeos/core/day/food-ids";
+import { readFoodWater } from "@lifeos/core/food/catalog";
 import { readSettings } from "@lifeos/core/account/settings";
-import type { ScoreContext } from "@/features/day/score";
 import { OpenBox } from "@/features/day/OpenBox";
 import { AREA_NAME, trackerArea } from "@/features/places";
 import {
@@ -37,6 +38,7 @@ import {
   weightTracker,
   type Tracker,
 } from "@/features/progress/tracker";
+import { ctxReader, weighedFor } from "@/features/progress/ctx";
 import { ISO_DAY } from "@lifeos/core/shapes";
 
 const RANGES = [7, 30, 90] as const;
@@ -98,22 +100,15 @@ export default async function TrackerPage({
       : Promise.resolve([]),
     readSettings(db, owner),
   ]);
-  const series = weighings
-    .map((w) => ({ day: w.day, kg: w.n }))
-    .sort((a, b) => a.day.localeCompare(b.day));
-  const wGoal = goals.find(
-    (g) => g.source === "weight" && g.target === "reach" && g.value !== null,
-  );
+  const foods =
+    tracker === "acqua"
+      ? await readFoodWater(db, owner, days.flatMap(foodIds))
+      : new Map<string, Record<string, string>>();
+  const { series, goal: wGoal } = weighedFor(weighings, goals);
   const nowMinute = dayMinute(new Date(), today, known.clock);
-  const ctxOf = (d: string): ScoreContext => ({
-    date: d,
-    clock: known.clock,
-    weighings: series.filter((w) => w.day <= d),
-    weightGoal: wGoal ? { value: wGoal.value!, since: wGoal.since, by: wGoal.by } : null,
-    nights,
+  const ctxOf = ctxReader({
+    ...{ known, today, nowMinute, series, goal: wGoal, nights, foods },
     sex: profile.sex,
-    now: d === today ? nowMinute : null,
-    weights: known.weights,
   });
   let view;
   if (own) view = kindTracker({ kind: own, days, period });

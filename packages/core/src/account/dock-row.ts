@@ -128,22 +128,21 @@ export function usualADay(
  * Pure: what is still worth a tap (his 29 Nov: «una volta che le prendo andrebbero eliminate dal
  * dock… lo stesso vale per l'acqua… se raggiungo il range, è come una specie di consiglio»). An
  * «assunzione» leaves once taken as many times as he usually takes it in a day; the water once
- * the day's need is drunk (never without a need); the steps stay: a count is never done.
+ * the day's need is met (never without a need); the steps stay: a count is never done.
  */
 export function dockLeft(
   row: readonly string[],
   day: {
     taken: ReadonlyMap<string, number>;
     usual: ReadonlyMap<string, number>;
-    water: { drunk: number; need: number | null } | null;
+    /** Drunk and in the food, against the whole need. */
+    water: { had: number; need: number | null } | null;
   },
 ): string[] {
   return row.filter((id) => {
     if (id === DOCK_STEPS) return true;
     if (id === DOCK_WATER)
-      return (
-        !!day.water && !(day.water.need !== null && day.water.drunk >= day.water.need)
-      );
+      return !!day.water && !(day.water.need !== null && day.water.had >= day.water.need);
     return (day.taken.get(id) ?? 0) < (day.usual.get(id) ?? 1);
   });
 }

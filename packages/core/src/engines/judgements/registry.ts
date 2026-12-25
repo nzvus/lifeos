@@ -231,33 +231,29 @@ export const WEIGHING: ScoringModel = {
 export const WATER: ScoringModel = {
   id: "water",
   domain: "hydration",
-  version: 1,
-  date: DATE,
+  version: 2,
+  // v2: drinks and the food's water against the whole need; «afterTraining» gone: 1.25–1.5 × the
+  // sweat within 2 h fits two sessions in a day (NATA 2017), and the need holds the sweat already.
+  // Its 30 points went to the other two by their weights
+  date: "2026-12-25",
   parts: [
     {
       key: "expected",
       ref: ["context"] as const,
       cuts: { drink: "share" },
-      weight: w(50, 30, 70),
-      why: "The day's need (E10) spread over the waking hours, against what was drunk by now.",
-    },
-    {
-      key: "afterTraining",
-      ref: ["context"] as const,
-      cuts: { drink: "share" },
-      weight: w(30, 10, 40),
-      why: "1.25–1.5 × the estimated sweat within 2 h.",
+      weight: w(71, 50, 100),
+      why: "The day's need (E10) spread over the waking hours, against what was drunk by now and the water in the food.",
     },
     {
       key: "spread",
       ref: ["fixed", "context"] as const,
       own: true,
       whole: "a product: the doses by the late ones",
-      weight: w(20, 0, 30),
+      weight: w(29, 0, 40),
       why: "Small doses, and little in the 2 h before bed.",
     },
   ],
-  sources: ["EFSA 2010", "ACSM 2007", "Shirreffs 1996"],
+  sources: ["EFSA 2010", "DGE", "ACSM 2007"],
 };
 
 /**

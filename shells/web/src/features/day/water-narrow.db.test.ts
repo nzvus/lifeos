@@ -17,6 +17,8 @@ import type { Db } from "@lifeos/core/db/db";
 import * as s from "@lifeos/core/db/schema";
 import { createTestDb, createTestUser } from "@lifeos/core/db/test-db";
 import { loadDays } from "@lifeos/core/day";
+import { foodIds } from "@lifeos/core/day/food-ids";
+import { readFoodEstimates } from "@lifeos/core/food/catalog";
 import { readClock, readUserKinds } from "@lifeos/core/day/read";
 import { dayMinute } from "@lifeos/core/day/timeline";
 import { readWaterWeek } from "@lifeos/core/day/water-read";
@@ -30,11 +32,15 @@ import { WATER_SAY } from "./score";
 // ── the old way, whole, as `asks.ts` read the box before Q-613 ─────────────────────────────
 type OldWeek = Awaited<ReturnType<typeof readWaterWeek>> & {
   known: Awaited<ReturnType<typeof readClock>>;
+  foods: Awaited<ReturnType<typeof readFoodEstimates>>;
 };
 
 async function oldWholeWeek(db: Db, owner: Owner, day: IsoDate): Promise<OldWeek> {
   const known = await readClock(db, owner);
-  return { ...(await readWaterWeek(db, owner, day, { known })), known };
+  const week = await readWaterWeek(db, owner, day, { known });
+  // the foods' values as the server's page reads them, all of them: the same litres
+  const ids = [...new Set(week.days.flatMap(foodIds))];
+  return { ...week, known, foods: await readFoodEstimates(db, owner, ids, []) };
 }
 
 async function oldOneDay(db: Db, owner: Owner, kept: OldWeek, day: IsoDate) {
@@ -54,6 +60,7 @@ function oldDraw(read: OldWeek, day: IsoDate, at: string): WaterView {
       sex: day <= today ? read.sex : null,
       now: day === today ? dayMinute(now, day, read.clock) : null,
       weights: read.weights,
+      foods: read.foods,
     },
     WATER_SAY,
   );
@@ -195,7 +202,15 @@ describe("Q-613 (a): the worker reads the box's types only, the same box (PAT-11
 
   it("the box's types: its signals' entries and every state of his registry", async () => {
     const types = waterTypes(kindRegistry(await readUserKinds(db, people[0]!.owner)));
-    expect([...types].sort()).toEqual(["nap", "riposo", "session", "sleep", "water"]);
+    expect([...types].sort()).toEqual([
+      "intake",
+      "meal",
+      "nap",
+      "riposo",
+      "session",
+      "sleep",
+      "water",
+    ]);
   });
 
   it("60 argument sets × two people: the week read and one day again, the same box, statements and rows never up, his rows only", async () => {

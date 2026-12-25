@@ -25,7 +25,9 @@ import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { dayMinute, loadDaysAnd, type Day } from "@lifeos/core/day";
+import { foodIds } from "@lifeos/core/day/food-ids";
 import { addDays, logicalDay } from "@lifeos/core/engines/time";
+import { readFoodWater } from "@lifeos/core/food/catalog";
 import { readGoals, readNumbers, SLEEP_KINDS, spansOf } from "@lifeos/core/goals";
 import {
   nightOf,
@@ -38,6 +40,7 @@ import {
 import { MODELS, modelPage } from "@/features/progress/models";
 import { WeightsForm } from "@/features/progress/WeightsForm";
 import { resetWeights, saveWeightsForm } from "./actions";
+import { ctxReader, weighedFor } from "@/features/progress/ctx";
 import { partOf } from "@lifeos/core/kinds/signals";
 
 // The entries each engine reads, declared once on their signal (MOD-65, Q-541 (a)).
@@ -155,7 +158,10 @@ type Pick = (
  * Each model whose subject is found here: what it reads beyond the days (the weighings and
  * the goals, or the nights) and how it picks and scores its subject on one day.
  */
-const SUBJECT: Record<string, { weighings?: true; nights?: true; pick: Pick }> = {
+const SUBJECT: Record<
+  string,
+  { weighings?: true; nights?: true; foods?: true; pick: Pick }
+> = {
   weighing: {
     weighings: true,
     pick: (its, ctx, when) => {
@@ -191,6 +197,7 @@ const SUBJECT: Record<string, { weighings?: true; nights?: true; pick: Pick }> =
     },
   },
   water: {
+    foods: true,
     pick: (its, ctx, when) => {
       if (!its.some((i) => waterPart(i) && i.status === "done")) return null;
       const box = waterOf(its, ctx).box;
@@ -232,22 +239,15 @@ async function latestSubject(model: string): Promise<BoxEntry | null> {
   ]);
   const { days } = read;
   const nights = spansOf(read.also);
-  const series = weighings
-    .map((w) => ({ day: w.day, kg: w.n }))
-    .sort((a, b) => a.day.localeCompare(b.day));
-  const goal = goals.find(
-    (g) => g.source === "weight" && g.target === "reach" && g.value !== null,
-  );
-  const ctxOf = (d: string): ScoreContext => ({
-    date: d,
-    clock: known.clock,
-    weighings: series.filter((w) => w.day <= d),
-    weightGoal: goal ? { value: goal.value!, since: goal.since, by: goal.by } : null,
-    nights,
-    // his sex comes with the clock's row (`readClock`), as on Oggi: no second read of settings
+  const foods = of.foods
+    ? await readFoodWater(db, owner, days.flatMap(foodIds))
+    : new Map<string, Record<string, string>>();
+  const { series, goal } = weighedFor(weighings, goals);
+  const nowMinute = dayMinute(new Date(), today, known.clock);
+  // his sex comes with the clock's row (`readClock`), as on Oggi: no second read of settings
+  const ctxOf = ctxReader({
+    ...{ known, today, nowMinute, series, goal, nights, foods },
     sex: known.sex,
-    now: d === today ? dayMinute(new Date(), today, known.clock) : null,
-    weights: known.weights,
   });
   const when = (d: Day) =>
     d.day === today ? "oggi" : d.day === addDays(today, -1) ? "ieri" : F.day(d.day);

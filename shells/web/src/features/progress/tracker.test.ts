@@ -27,6 +27,7 @@ const ctxOf = (d: string): ScoreContext => ({
   weightGoal: null,
   nights: [],
   sex: "male",
+  foods: new Map(),
   now: null,
 });
 const period = ["2026-10-20", "2026-10-21"];
@@ -91,8 +92,9 @@ describe("a tracker page", () => {
       period,
       ctxOf,
     });
-    expect(v.chart?.data.y).toEqual([0, 2]);
-    expect(v.stats[0]).toEqual({ l: "Media", v: "2", u: "litri al giorno" });
+    // 2 l drunk, and the 0.5 l food gives at least on a day with no meal logged (FD-71)
+    expect(v.chart?.data.y).toEqual([0, 2.5]);
+    expect(v.stats[0]).toEqual({ l: "Media", v: "2,5", u: "litri al giorno" });
     expect(v.rows[0]?.href).toBe("/oggi/2026-10-21");
   });
 

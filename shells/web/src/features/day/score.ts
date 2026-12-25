@@ -182,8 +182,7 @@ const SLEEP_WORDS: Record<string, string> = {
   feel: "come ti senti",
 };
 const WATER_WORDS: Record<string, string> = {
-  expected: "bevuta vs attesa a quest’ora",
-  afterTraining: "dopo l’allenamento",
+  expected: "bevuta e nel cibo vs attesa a quest’ora",
   spread: "distribuita nel giorno",
 };
 /** Each criterion's short name, for its tile (his §189–§192, F13): one or two words. */
@@ -196,7 +195,6 @@ const SHORT: Record<string, string> = {
   continuity: "continuità",
   feel: "come stai",
   expected: "a quest’ora",
-  afterTraining: "allenamento",
   spread: "distribuzione",
 };
 
@@ -407,7 +405,13 @@ export function sleepScore(
 export const WATER_SAY: WaterSay = {
   title: "Acqua",
   trained: { per: " per ", of: " di allenamento" },
+  had: "acqua ",
   drunk: "bevuti ",
+  food: "nel cibo ",
+  guessed: "nel cibo circa ",
+  counted: " di ",
+  sweat: "allenamento ",
+  missing: { one: " cibo senza dato", many: " cibi senza dato" },
   left: "Ne mancano",
   past: "Oltre il bisogno",
   week: "la settimana",

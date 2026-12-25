@@ -19,7 +19,8 @@ import {
   readRecipeChoices,
 } from "@lifeos/core/food/catalog";
 import { everyWay } from "@lifeos/core/food/ways";
-import { foodIds, presentDay } from "@/features/day/nutrients";
+import { foodIds } from "@lifeos/core/day/food-ids";
+import { presentDay } from "@/features/day/nutrients";
 import { Composer } from "@/features/food/Composer";
 import { readEntry } from "@lifeos/core/entries";
 import { typedEstimate } from "@lifeos/core/food/meal";
