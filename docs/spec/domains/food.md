@@ -76,7 +76,7 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
 - **FD-22** Protein = g/kg × W (Rec 2.2; band FD-31); fat = g/kg × W (Rec 0.8) and ≥ 20 % kcal and ≥ 0.6
   g/kg; carbs the rest; fibre 14 g/1 000 kcal, at least 25 g; limits as FD-31. Reference weight = W, the
   trend weight, confirmed by him 6 Nov (supersedes E5 «target weight» and ranges §8b «last 7 days' weigh-ins»). [E5, targets §5,
-  FOOD-02] — Today: built (bands still read the 7-day weigh-ins).
+  FOOD-02] — Today: built (bands still read the 7-day weigh-ins; the least fat was 25 % of the kcal until 25 Dec).
 - **FD-23** Estimated continuously, changed weekly: the week's targets are made on the first open of a day
   in it, from MOD-54 over the 56 days before its Monday, and kept 7 days; no «accetta»; «Ricalcola la
   settimana» remakes them. A day's own numbers are a Decision (MOD-44). The week's carry-over (±30 %, never

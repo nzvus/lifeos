@@ -107,14 +107,16 @@ export function shareWeek(
 
 /** The food goals' defaults when he has none: maintenance, v1's defaults. */
 const DEFAULT_DYNAMIC = { deficitKcal: 0, proteinGPerKg: 1.8, fatGPerKg: 0.8 };
-const FAT_MIN_SHARE = 0.25;
+/** The least fat of a day (FD-22, the user's written rule): both hold, whatever the goal says. */
+const FAT_MIN_SHARE = 0.2;
+const FAT_MIN_PER_KG = 0.6;
 const FIBRE_PER_1000 = 14;
 const FIBRE_MIN = 25;
 
 /**
  * An automatic week's targets with the food goals (FD-20…22): kcal = E − deficit (the weight
  * goal's pace, else the deficit goal), never under the BMR; protein and fat per kg of the trend
- * weight, fat at least 25 % of kcal (v1 ADR-0025); carbs the rest; fibre 14 g per 1 000 kcal,
+ * weight, fat at least 20 % of kcal and 0.6 g per kg; carbs the rest; fibre 14 g per 1 000 kcal,
  * at least 25 g. Null for a week that is not automatic.
  */
 export function dynamicTargets(
@@ -142,6 +144,7 @@ export function dynamicTargets(
   const fat = Math.max(
     Math.round((params.fatGPerKg ?? DEFAULT_DYNAMIC.fatGPerKg) * W),
     Math.round((kcal * FAT_MIN_SHARE) / 9),
+    Math.round(FAT_MIN_PER_KG * W),
   );
   return {
     from: "week",
