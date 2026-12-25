@@ -12,8 +12,8 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { WAY_FIELD } from "../kinds/object-types";
 import { levelOf } from "../kinds/traits";
 import { recipeChoices, USE_DAYS, type FoodChoice, type RecipeChoice } from "./choices";
-import { ESTIMATE_FIELDS } from "./meal";
 import { ESTIMATE_MARK, mealCatalogs } from "./recipes";
+import { MEAL_ESTIMATE_FIELDS } from "./meal-estimate";
 import { withWays } from "./ways";
 
 /**
@@ -30,7 +30,7 @@ export async function readRecipeChoices(
   days = USE_DAYS,
   empty = false,
 ): Promise<RecipeChoice[]> {
-  // Archived ones too: an archived parent still gives its children its foods (MOD-23).
+  // Archived ones too: an archived meal still gives its foods to the ones holding it (MOD-23).
   const all = await db
     .select({
       id: catalogItems.id,
@@ -86,7 +86,11 @@ export async function readRecipeChoices(
         and(
           ownedBy(catalogValues, owner),
           inArray(catalogValues.itemId, ids),
-          inArray(catalogValues.field, [ESTIMATE_MARK, WAY_FIELD, ...ESTIMATE_FIELDS]),
+          inArray(catalogValues.field, [
+            ESTIMATE_MARK,
+            WAY_FIELD,
+            ...MEAL_ESTIMATE_FIELDS,
+          ]),
         ),
       ),
   ]);
@@ -96,8 +100,9 @@ export async function readRecipeChoices(
       .filter((x) => x.itemId === id)
       .sort((a, b) => a.position - b.position)
       .map((x) => ({ ...x, unit: null }));
-  // A parent line counts as its parent's foods × k (MOD-23, ADR-0065).
-  const partsOf = (id: string) => (family.has(id) ? own(id) : null);
+  const estimates = savedEstimates(values);
+  // A held meal's line counts as its foods × k (MOD-23, ADR-0065); a stima has none: itself × k.
+  const partsOf = (id: string) => (family.has(id) && !estimates.has(id) ? own(id) : null);
   const resolved = recipes.flatMap((r) =>
     expandParts(r.id, partsOf).map((x, position) => ({
       itemId: r.id,
@@ -119,7 +124,7 @@ export async function readRecipeChoices(
       uses.flatMap((u) => (u.itemId && u.uses > 0 ? [[u.itemId, u.uses] as const] : [])),
     ),
     foods,
-    savedEstimates(values),
+    estimates,
     new Map(
       recipes.map((r) => {
         const u = uses.find((x) => x.itemId === r.id);
@@ -127,6 +132,7 @@ export async function readRecipeChoices(
       }),
     ),
     empty,
+    new Map(all.map((r) => [r.id, r.name])),
   ).map((c) => {
     const parents = stored(c.recipeId);
     return parents.length > 0 ? { ...c, parents } : c;

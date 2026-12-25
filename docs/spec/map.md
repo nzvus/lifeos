@@ -5,7 +5,7 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **33** · screen components outside the kit: **124** · kit pieces: **136**
+- routes: **33** · screen components outside the kit: **126** · kit pieces: **137**
 - components that take input (a form, a field): **21**
 - components where a quantity, a time or a date is typed: **11**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **8**
@@ -137,9 +137,9 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `AreaFilter` | 6 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (6) |
 | `FactRow` | 6 | app/(app)/kit/barcode-sample.tsx, app/(app)/kit/choice-sample.tsx, app/(app)/kit/edit-sections.tsx … (6) |
 | `Glyph` | 6 | app/(app)/kit/listhead-sample.tsx, app/(app)/oggi/day-drawn.tsx, features/day/Timeline.tsx … (6) |
+| `MealBox` | 6 | app/(app)/[area]/[type]/[id]/recipe-extra.tsx, app/(app)/kit/asked-sample.tsx, app/(app)/kit/touch-sample.tsx … (6) |
 | `Banner` | 5 | features/gallery/Pieces.tsx, features/plan/BlockComposer.tsx, features/plan/CycleComposer.tsx … (5) |
 | `Choices` | 5 | app/(app)/[area]/elenco/shelves.tsx, features/day/DayView.tsx, features/food/Composer.tsx … (5) |
-| `MealBox` | 5 | app/(app)/[area]/[type]/[id]/recipe-extra.tsx, app/(app)/kit/touch-sample.tsx, features/day/EntryRow.tsx … (5) |
 | `Nutrients` | 5 | app/(app)/[area]/[type]/[id]/food-extra.tsx, app/(app)/kit/balance-sample.tsx, features/food/Composer.tsx … (5) |
 | `AddTile` | 4 | app/(app)/kit/addtile-sample.tsx, features/add/AddThings.tsx, features/add/LineAdd.tsx … (4) |
 | `BareField` | 4 | features/account/TrackerForm.tsx, features/food/LinePicks.tsx, features/library/BarcodeBox.tsx … (4) |
@@ -209,6 +209,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `MicroSky` | 1 | app/(app)/kit/page.tsx |
 | `NavBar` | 1 | features/shell/AppNav.tsx |
 | `PageSaid` | 1 | features/shell/AppFrame.tsx |
+| `PickInPlace` | 1 | features/library/way-of.tsx |
 | `PrepTiles` | 1 | app/(app)/kit/preps-sample.tsx |
 | `Progress` | 1 | app/(app)/kit/progress-sample.tsx |
 | `RingBar` | 1 | app/(app)/kit/day-card-sample.tsx |
@@ -270,14 +271,14 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/[area]/andamento/[tracker]` | vecchia | Peso, Sonno, Passi | 1 | 0 |
 | `/[area]/andamento/legami` | vecchia | — | 0 | 0 |
 | `/[area]/ciclo/[id]` | — | redirect | 0 | 0 |
-| `/[area]/elenco` | rifinita | his «vanno bene» 20 Nov; tiles §237, sort #376 | 36 | 10 |
+| `/[area]/elenco` | rifinita | his «vanno bene» 20 Nov; tiles §237, sort #376 | 37 | 10 |
 | `/[area]/elenco/doppioni` | vecchia | — | 0 | 0 |
 | `/[area]/piano` | vecchia | Piano = a day of Oggi in the future (§32) | 1 | 0 |
 | `/[area]/sessione/[id]` | vecchia | the gym running; tasks E (§59) | 5 | 0 |
 | `/aggiungi` | vecchia | ⊕'s sheet; PAT-60 one grammar not yet | 0 | 0 |
 | `/aggiungi/pasto` | vecchia | the composer | 5 | 4 |
 | `/aggiungi/spesa` | vecchia | — | 1 | 1 |
-| `/kit` | — | the gallery (PAT-94) | 30 | 2 |
+| `/kit` | — | the gallery (PAT-94) | 31 | 2 |
 | `/kit/oggetto` | — | the gallery | 1 | 0 |
 | `/locale` | — | Oggi's page kept on the device, at the switch's level «oggi» (W-237 A2); drawn as /oggi/[[...day]] | 18 | 0 |
 | `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 17 | 0 |

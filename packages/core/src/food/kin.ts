@@ -2,8 +2,8 @@
  * core/food/kin.ts — a meal held as a line of another (MOD-23, ADR-0065): the line is the held
  * meal × k, its foods counted in the holder by the expansion. Its multiplier typed, a meal put
  * inside, a line taken out. Never a loop: a meal cannot hold itself, at any depth. Only live meals
- * of the owner. Each write a verb through the door (PAT-24). «Parent» and «child» are the code's
- * words for the held one and its holder; no screen says them (W-159).
+ * of the owner. Each write a verb through the door (PAT-24). In the commands `parentId` is the held
+ * meal and `childId` its holder: the names stay, the changes stored carry them.
  */
 import { and, eq, inArray, isNull, max } from "drizzle-orm";
 import * as z from "zod";
@@ -89,6 +89,8 @@ export const addParentVerb = defineVerb({
     const { db, owner } = w;
     const meals = await liveMeals(db, owner);
     if (childId === parentId || !meals.has(childId) || !meals.has(parentId)) return false;
+    // a stima has no ingredienti: nothing goes inside it (W-56)
+    if ((await readRecipeFamily(db, owner)).partsOf(childId) === null) return false;
     if ((await heldBy(db, owner, parentId, meals)).has(childId)) return false;
     if ((await heldBy(db, owner, childId, meals)).has(parentId)) return false;
     const [last] = await db

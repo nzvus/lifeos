@@ -11,6 +11,7 @@
  */
 import Big from "big.js";
 import { asWeighed, EDIBLE_FIELD } from "./edible";
+import { MICRO_FIELDS } from "./micros";
 import {
   applyPreps,
   hasLinePreps,
@@ -39,7 +40,8 @@ export const MACROS = Object.keys(KINDS) as Macro[];
 /**
  * A line's estimates per 100 g as weighed (kinds, micros, compounds): its brand's own for each field it has,
  * else its food's — a brand stores only its differences (PAT-17); his 26 Nov: a «cotte» brand
- * «così che considero meno vitamine» (R-312). Pure.
+ * «così che considero meno vitamine» (R-312). A line with no food (a stima's) says its own, held in
+ * its snapshot (FD-07, W-56). Pure.
  */
 export function lineEstimates(
   l: {
@@ -51,6 +53,7 @@ export function lineEstimates(
   estimates: ReadonlyMap<string, Record<string, string>>,
   eaten = false,
 ): Record<string, string> | undefined {
+  if (!l.itemId && !l.productId) return l.values && ownEstimates(l.values);
   const food = l.itemId ? estimates.get(l.itemId) : undefined;
   const brand = l.productId ? estimates.get(l.productId) : undefined;
   const read = () => (brand ? { ...food, ...brand } : food);
@@ -88,6 +91,14 @@ export function lineEstimates(
 export const KIND_FIELDS: readonly string[] = MACROS.flatMap((m) =>
   KINDS[m].map((k) => m + "_" + k),
 );
+const ESTIMATED = new Set([...KIND_FIELDS, ...MICRO_FIELDS]);
+/** The kinds and micros among some values; undefined when they hold none. Pure. */
+export function ownEstimates(
+  values: Readonly<Record<string, string>>,
+): Record<string, string> | undefined {
+  const own = Object.entries(values).filter(([f]) => ESTIMATED.has(f));
+  return own.length > 0 ? Object.fromEntries(own) : undefined;
+}
 /** v1's categorical fibre types of a food, a text field ("insoluble,pectin"). */
 export const FIBRE_TYPES = "fibreTypes";
 /** v1's names → kinds.md's. Psyllium has no kind: alone it stays none, in a list the others share it. */
@@ -129,6 +140,13 @@ const splitText = frozenText((est) => {
   return text;
 });
 
+/** Which macros have kinds typed in the line's own snapshot (a stima's, W-56). */
+const typedText = frozenText((values) =>
+  SPLIT.map(([, fields]) =>
+    fields.some((f) => values?.[f] !== undefined) ? "typed" : "",
+  ).join(),
+);
+
 export function macroKinds(
   lines: readonly KindLine[],
   servings: string | null = null,
@@ -138,7 +156,7 @@ export function macroKinds(
     // a text no value holds between them: two lines that differ never share a key
     let key = `${servings ?? "1"}\n${l.quantity}`;
     for (const [m] of SPLIT) key += `\n${l.values[m] ?? "none"}`;
-    key += `\n${splitText(l.estimates)}`;
+    key += `\n${splitText(l.estimates)}\n${typedText(l.values)}`;
     let grams = splits.get(key);
     if (!grams) {
       if (splits.size >= MOST_SPLITS) splits.clear();
@@ -165,9 +183,22 @@ function splitLine(l: KindLine, servings: string | null): Grams {
       est = listed.map((k) => [k, 1] as const);
     const sum = est.reduce((a, [, v]) => a + Math.max(0, v), 0);
     if (sum <= 0) out.push([m, "none", grams.toNumber()]);
-    else
+    else {
+      // a stima's kinds are grams typed, in its own snapshot: what they leave stays unsplit (W-56)
+      const typed = est.some(([k]) => l.values[m + "_" + k] !== undefined);
+      const all = typed ? Math.max(sum, Number(per)) : sum;
       for (const [k, v] of est)
-        if (v > 0) out.push([m, k, grams.times(v).div(sum).toNumber()]);
+        if (v > 0) out.push([m, k, grams.times(v).div(all).toNumber()]);
+      if (all > sum)
+        out.push([
+          m,
+          "none",
+          grams
+            .times(all - sum)
+            .div(all)
+            .toNumber(),
+        ]);
+    }
   }
   return out;
 }

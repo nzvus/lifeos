@@ -15,4 +15,4 @@
    the kept pull, the low end, the waiting tick. Places: proposal § «Who reads a day's eaten total».
 8. [x] The second critic's findings (25 Dec): the tick's own press, no throw left behind, one command asked
    again, the empty day, an end held, the balance's words. Places: proposal 15 to 21.
-9. [ ] «migrate», then the merge.
+9. [x] «migrate» (run 51746966433, 25 Dec), then the merge.

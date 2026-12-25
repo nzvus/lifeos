@@ -19,6 +19,7 @@ import { Verdict } from "./Verdict";
 import { FitLine } from "./FitLine";
 import {
   HEAT_WORDS,
+  KCAL_PER_G,
   MACRO_COLOR,
   NAME,
   nutrientsL1,
@@ -51,7 +52,13 @@ export function Nutrients({
   partial = false,
   cells,
   openFirst,
+  asks = false,
 }: {
+  /**
+   * A meal whose ingredients are not known: its kcal and macros still missing are drawn dashed and
+   * empty, typed where they stand; no micro is shown while none is known.
+   */
+  asks?: boolean;
   data: NutrientsData;
   part?: "all" | "main" | "rest";
   /** The part lit by its place, the rest dimmed (a meal in its day, §143); overrides a tap. */
@@ -135,10 +142,10 @@ export function Nutrients({
   // the «—» says «not judged» beside judged tiles; where nothing is judged it says nothing (Q-192)
   const judged = !!energy?.level || macros.some((m) => m.level);
   const mark = (level: Parameters<typeof Verdict>[0]["level"]) =>
-    judged ? <Verdict level={level} /> : null;
+    judged && !asks ? <Verdict level={level} /> : null;
   // by kinds («Nutrienti» picked, his 1 Dec): the kcal line is the macros' own pieces — each
   // macro its share of the kcal, cut as its tile cuts it, in its colours; by foods, the foods'
-  const kcalSegs =
+  const allSegs =
     by === "kinds" && energy
       ? macros.flatMap((m) => {
           const share = parseFloat(energy.byMacro.find((x) => x.key === m.key)?.w ?? "0");
@@ -151,6 +158,16 @@ export function Nutrients({
             : [];
         })
       : (energy?.segs ?? []);
+  // some macros still asked for: the known ones fill their own share, the rest of the bar waits
+  const kcalV = data.kcal?.v ?? 0;
+  const known = data.macros.reduce((a, m) => a + m.v * (KCAL_PER_G[m.key] ?? 0), 0);
+  const waits = asks && kcalV > known && data.macros.some((m) => m.unknown);
+  const kcalSegs = waits
+    ? allSegs.map((s) => ({
+        ...s,
+        w: ((parseFloat(s.w) * known) / kcalV).toFixed(2) + "%",
+      }))
+    : allSegs;
   const keys = [
     ...(onPick && energy ? [KCAL] : []),
     ...macros.map((m) => m.key as string),
@@ -167,21 +184,34 @@ export function Nutrients({
   const place = (k: string): CSSProperties =>
     wide.includes(k) ? { order: wide.indexOf(k) - 10 } : {};
   // the kcal first, a cell like the macros' (his §178): picked, where they come from
-  const kcalCell = onPick && energy && (
+  const kcalAsked = asks && data.kcal === undefined;
+  const kcalCell = onPick && (energy || asks) && (
     <MeasureCell
-      className={"k-mcell kcal" + state(KCAL)}
+      className={
+        "k-mcell kcal" +
+        state(KCAL) +
+        (asks ? " asks" : "") +
+        (kcalAsked ? " k-missing" : "")
+      }
       field={KCAL}
       style={place(KCAL)}
       pressed={picked === KCAL}
-      aria={energy.aria}
+      aria={
+        kcalAsked
+          ? WORDS.energy + ": non noto"
+          : (energy?.aria ?? WORDS.energy + ": 0 kcal")
+      }
       onClick={() => onPick(KCAL)}
-      editor={editor(KCAL, data.kcal?.v, WORDS.energy)}
+      tap={kcalAsked}
+      editor={editor(KCAL, kcalAsked ? NaN : data.kcal?.v, WORDS.energy)}
       no={no}
       glyph={<Glyph of={{ nutrient: "kcal" }} size="s" />}
-      num={<NumUnit v={energy.short} className="b3" />}
-      verdict={mark(energy.level)}
+      num={
+        <NumUnit v={kcalAsked ? "+ kcal" : (energy?.short ?? "0 kcal")} className="b3" />
+      }
+      verdict={energy && !kcalAsked ? mark(energy.level) : null}
     >
-      <More word={energy.level ? HEAT_WORDS[energy.level] : null} />
+      <More word={energy?.level ? HEAT_WORDS[energy.level] : null} />
       <span className="k-track" aria-hidden="true">
         {kcalSegs.map((x, i) => (
           <span key={i} className="k-seg" style={{ width: x.w, background: x.bg }} />
@@ -189,6 +219,7 @@ export function Nutrients({
       </span>
     </MeasureCell>
   );
+  const anyMicro = !!data.micros?.groups.some((g) => g.items.some((x) => !x.unknown));
   return (
     <div className="k-stack g3">
       {main && kcal && !inline && focus === undefined && (
@@ -270,25 +301,25 @@ export function Nutrients({
           id={"box" + (by === "kinds" ? "k" : "f")}
           picked={picked ?? null}
           onPick={onPick}
-          editor={(k) =>
-            editor(
-              k,
-              data.macros.find((x) => x.key === k)?.v,
-              NAME[k as keyof typeof NAME] ?? k,
-            )
-          }
+          editor={(k) => {
+            const m = data.macros.find((x) => x.key === k);
+            // asked for, its field starts empty, never at a 0
+            const v = asks && m?.unknown ? NaN : m?.v;
+            return editor(k, v, NAME[k as keyof typeof NAME] ?? k);
+          }}
           limitEditor={(k) => {
             const l = limits.find((x) => x.key === k);
             return l ? editor(limitField(k), rawLimit(k), l.name) : null;
           }}
           only={cells?.lit ?? null}
           no={no}
+          asks={asks}
         />
       )}
       {/* his 2 Dec «uniformare… micro e limiti»: with the rings, a box draws the day's skyline
           (vitamins, minerals, sale) in place of the micro tile and the three limit tiles —
           sugars and saturi are already the rings' arcs (rule 03) */}
-      {main && inline && onPick && rings && (
+      {main && inline && onPick && rings && !(asks && !anyMicro) && (
         <MicroSky
           micros={data.micros}
           limits={data.limits}

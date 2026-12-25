@@ -87,3 +87,17 @@ export function valuesSchema(t: CatalogType) {
   }
   return z.object(shape).strict();
 }
+
+/**
+ * The entry a stored thing is logged as, and how its parts are read (MOD-14 `savedFrom`): its own
+ * type's, else the one of the level over it — a ricetta is logged as its dish is (MOD-21).
+ */
+export function loggedAs(catalog: string): CatalogType["savedFrom"] {
+  let t = typeOfItem(catalog);
+  while (t && !t.savedFrom && t.family.rule === "levels") {
+    const { parent } = t.family;
+    if (parent === null || parent === t.key) break;
+    t = catalogType(parent);
+  }
+  return t?.savedFrom;
+}

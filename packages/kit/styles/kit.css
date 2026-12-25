@@ -14695,3 +14695,49 @@ button.k-blockhead[aria-pressed="true"] > span {
     animation-iteration-count: infinite !important;
   }
 }
+
+/* a value not known yet and asked for (W-56): the same piece in the same place, only its line
+   dashed and its fill gone; typed, nothing moves */
+.k-missing .k-ring-track {
+  stroke: var(--mc);
+  stroke-opacity: 0.6;
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+}
+.k-ring-sq.k-missing > .k-num,
+.k-ring-sq.k-missing > .k-num .k-unit {
+  color: var(--ink);
+}
+/* the bar starts at one place whatever the number, up to four digits */
+.k-nkcal > .k-mcell.asks .k-num {
+  min-width: 60px;
+}
+.k-nkcal > .k-mcell > .k-track:empty {
+  background: none;
+  box-shadow: none;
+  outline: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
+  outline-offset: -1px;
+}
+.k-sfact.k-missing {
+  outline: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
+  outline-offset: -1px;
+}
+/* no micros under them while they are asked for: the zones' own gap */
+.k-nkcal:has(> .asks) + .k-rings:last-child {
+  margin-bottom: 0;
+}
+/* one ricetta alone in its row has the row: its name whole */
+.k-kinrow.variants
+  > .k-kinadd
+  + .k-variant.opens:nth-last-child(1 of .k-chip)
+  > .k-kinname {
+  max-width: none;
+}
+/* a change drawn before it is done: the tick that does it, the cross that leaves it */
+.k-btn.act.icon.close {
+  color: var(--muted);
+}
+/* one of his own is picked here, none is made: no «+» that would do nothing */
+.k-mergein .k-listhead .k-kinadd {
+  display: none;
+}

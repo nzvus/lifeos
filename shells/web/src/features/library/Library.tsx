@@ -11,6 +11,7 @@ import { useState } from "react";
 import {
   Box,
   Collection,
+  F,
   ListHead,
   PlanBox,
   ShutBox,
@@ -25,11 +26,13 @@ import { common } from "@/i18n/common";
 import { add } from "@/i18n/add";
 import { food } from "@/i18n/food";
 import { training } from "@/i18n/training";
-import { FoodPlanBox } from "./boxes";
+import { FoodPlanBox, UsedIn } from "./boxes";
+import { typedField } from "@/features/box/typed-field";
 import { ExercisePlanBox } from "./exercise-box";
 import { LibraryMealBox, mealPrice } from "./MealIngredients";
 import { undoOf } from "@/features/add/things-view";
 import { MakeInPlace } from "./MakeInPlace";
+import { joined, likeness, useJoin } from "./way-of";
 import { heldAs, MealWays, type WayRow, type WayVerbs } from "./ways";
 import { mealPlan } from "@/features/box/meal";
 import { catalogType } from "@lifeos/core/kinds/catalog";
@@ -43,6 +46,7 @@ import {
   collectionRows,
   SORTS,
   type LibraryRow,
+  type MealInBox,
   type SortKey,
 } from "./library";
 
@@ -156,6 +160,7 @@ function List({
   stamp?: string;
 }) {
   const verbs = useObjectVerbs(server);
+  const join = useJoin(server, verbs.say);
   const [query, setQuery] = useState(find ?? "");
   // the row he came for, open at once (his §210); the one just made in place too (K2)
   const [openName, setOpenName] = useState(find);
@@ -242,27 +247,44 @@ function List({
         ),
   });
   // Each box's actions row (PAT-101): its object's verbs (MOD-20), «Altro» gone.
-  const acts = (r: LibraryRow): PlanAction[] => {
-    const o = r.obj;
-    if (!o) return [];
-    // each its closed box, as the list draws it shut (Q-381 (a), PAT-109), the most used first
-    const others = [...lists[tab]]
-      .sort((a, b) => b.uses - a.uses)
+  const waysCount = (dish: string) =>
+    lists.meals.find((x) => x.meal?.id === dish)?.meal?.ways?.length ?? 1;
+  // each its closed box, as the list draws it shut (Q-381 (a), PAT-109), the most used first
+  const othersOf = (r: LibraryRow) =>
+    [...lists[tab]]
+      // a meal's: the ones most like it first (its foods they share), then the most used
+      .sort((a, b) => likeness(r, b) - likeness(r, a) || b.uses - a.uses)
       .flatMap((x) =>
         x.obj && x.key !== r.key
           ? [
               {
                 id: x.obj.id,
                 name: x.name,
-                node: shut(x),
+                ways: x.meal?.ways?.length ?? 1,
+                // a meal's name whole: the ones to tell apart begin alike
+                node: shut(x, r.meal ? null : value(x)),
+                ...(x.archived ? { archived: true as const } : {}),
               },
             ]
           : [],
       );
-    return verbs.actions(
-      { ...o, title: r.name, others, ...(r.archived ? { archived: true } : {}) },
-      o.verbs,
-    );
+  const acts = (r: LibraryRow): PlanAction[] => {
+    const o = r.obj;
+    if (!o) return [];
+    const others = othersOf(r);
+    const mine =
+      r.meal && !r.archived
+        ? join.actions({ id: o.id, title: r.name, ways: waysCount(o.id) }, others)
+        : [];
+    // one drawn in it: only «do it» and «leave it»
+    if (mine.length === 2) return mine;
+    return [
+      ...mine,
+      ...verbs.actions(
+        { ...o, title: r.name, others, ...(r.archived ? { archived: true } : {}) },
+        r.meal ? o.verbs.filter((v) => v !== "merge") : o.verbs,
+      ),
+    ];
   };
   const addWay = server.meal?.way;
   const wayVerbs: WayVerbs | undefined = addWay &&
@@ -292,11 +314,56 @@ function List({
         if (a && "onClick" in a) a.onClick();
       },
     };
+  const priceOf = (meal: MealInBox) => {
+    const price = meal.ingredients && mealPrice(meal.ingredients);
+    return price ? { price } : {};
+  };
+  // a stima's box is typed as a food's (W-56): every measure, limit, kind and micro, its price
+  const mealEstimateBox = (r: LibraryRow, meal: MealInBox) => {
+    const set = verbs.editEstimate;
+    const cents = r.values["cents"];
+    const v = cents === undefined ? "+ €" : F.num(cents / 100, "€");
+    return {
+      asks: true,
+      ...(meal.usedIn?.length
+        ? {
+            usedIn: (
+              <UsedIn used={meal.usedIn} amount={(k) => "×\u00a0" + F.input(k, 2)} />
+            ),
+          }
+        : {}),
+      price: {
+        v,
+        w: "",
+        ...(set
+          ? {
+              edit: {
+                value: cents === undefined ? NaN : cents / 100,
+                asks: cents === undefined,
+                label: common.doors.cost,
+                save: (n: number) => set(meal.id, "cents", Math.round(n * 100)),
+              },
+            }
+          : {}),
+      },
+      ...(set
+        ? {
+            save: (key: string, n: number) => {
+              const field = typedField(key);
+              return field === "na"
+                ? Promise.resolve(food.brands.sodium)
+                : set(meal.id, field, n);
+            },
+          }
+        : {}),
+    };
+  };
   // a meal's box: its own, or a dish's with the ricetta on (`MealWays` hands both)
   const mealNode = (
     r: LibraryRow,
     ways: WayRow = {},
     log?: { id: string; name: string },
+    joining = false,
   ) => {
     const meal = r.meal!;
     return (
@@ -313,25 +380,28 @@ function List({
         // No foods as a sentence under its name: the bar shows them (his §157, VIS-106).
         entry={row(tab, r, value(r), false)}
         data={meal.data}
-        {...(() => {
-          const pr = meal.ingredients && mealPrice(meal.ingredients);
-          return pr ? { price: pr } : {};
-        })()}
+        {...(meal.estimate ? mealEstimateBox(r, meal) : priceOf(meal))}
         {...ways}
+        {...(joining ? { startOpen: true } : {})}
         // «Registra» an icon beside «?» and the trash; «Cambia i cibi» and «Parti da» gone:
         // its foods change in place (his §167).
         actions={[
           // logged now in one tap, «Annulla» in the toast (PAT-60, Q-178 (a)): no form
           // — nothing to log in one with no food left (W-244)
-          ...(server.log && canLog(meal)
+          ...(server.log && canLog(meal) && !joining
             ? [logAction(log?.id ?? meal.id, log?.name ?? r.name)]
             : []),
           ...acts(r).filter((a) => a.key !== "startFrom"),
         ]}
-        words={w.views}
+        words={
+          meal.estimate
+            ? { kinds: food.brands.halves.made, foods: food.brands.halves.parts }
+            : w.views
+        }
         {...(server.meal
           ? {
               table: {
+                still: joining,
                 readFoods: server.food?.lines,
                 server: server.meal,
                 brandsOf,
@@ -363,8 +433,11 @@ function List({
     );
   };
   // each row its type's own closed box (PAT-30)
-  const nodeOf = (r: LibraryRow) =>
-    r.archived ? (
+  const nodeOf = (r: LibraryRow) => {
+    const other = r.meal && join.pickedIn(r.meal.id);
+    const its = other && lists.meals.find((x) => x.meal?.id === other.id);
+    const coming = its ? joined(r, its) : null;
+    return r.archived ? (
       // archived (Q-465 (D1)): open, only the archive's two — «Ripristina» and «Elimina»
       <PlanBox
         key={r.key}
@@ -377,11 +450,12 @@ function List({
       <MealWays
         // the one he came for from another's line opens, though it was already in the list
         key={r.key + (opened(r).startOpen ? ":open:" + cameFor : "")}
-        r={r}
+        r={coming ? coming.row : r}
+        {...(coming ? { joining: coming.on } : {})}
         {...(cameFor ? { first: cameFor } : {})}
-        {...(wayVerbs ? { verbs: wayVerbs } : {})}
+        {...(wayVerbs && !r.meal.estimate ? { verbs: wayVerbs } : {})}
       >
-        {mealNode}
+        {(x, ways, log) => mealNode(x, ways, log, !!coming)}
       </MealWays>
     ) : r.exercise ? (
       // An exercise opens in place (PAT-30 level 1, Deliver ③): facts, e1RM trend.
@@ -474,10 +548,17 @@ function List({
     ) : (
       <Box key={r.key} density="row" rail={false} entry={row(tab, r, value(r))} />
     );
+  };
+  // the list as it will be: the meal drawn in another's box is no row of its own
+  const rows = lists[tab].filter(
+    (r) =>
+      !r.meal ||
+      !lists.meals.some((x) => x.meal && join.pickedIn(x.meal.id)?.id === r.meal!.id),
+  );
   return (
     <Section label="Catalogo">
       <Collection
-        rows={collectionRows(lists[tab], keys, nodeOf)}
+        rows={collectionRows(rows, keys, nodeOf)}
         // what he hardly uses, out until this is on or the search names it (MOD-20, Q-300 (a))
         chips={disusedFilter(lists[tab], W.disused)}
         sorts={keys.map((k) => ({ key: k, label: SORTS[k] }))}

@@ -89,8 +89,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LIST = "/cibo/elenco?vista=pasti";
 
 /**
- * `/cibo/pasto/nuovo`: «+ Nuovo pasto», «Parti da…» (`?da=`). No «Variante» any more: a meal's
- * kin are parents e children (his §333, R-333; ADR-0065).
+ * `/cibo/pasto/nuovo`: «+ Nuovo pasto», «Parti da…» (`?da=`). No «Variante» any more (his §333,
+ * R-333): another way to make it is a ricetta, made in its box (MOD-21).
  */
 export const newRecipe: NewFormRender = (_back, q) => {
   const from = q["da"] && UUID.test(q["da"]) ? q["da"] : null;

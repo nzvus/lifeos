@@ -153,7 +153,7 @@ describe("a preset stato on a saved pasto's riga (Q-410 (a), FD-96, MOD-23)", ()
       false,
     );
     expect(await defaultsOf(pure, potatoes)).toEqual({});
-    // the child reads the parent's preset, as it reads its brand
+    // the holder reads the held one's preset, as it reads its brand
     const choices = await readFoodChoices(db, a, today);
     const f = (await readRecipeChoices(db, a, today, choices)).find(
       (r) => r.recipeId === child,
@@ -183,7 +183,7 @@ describe("a preset stato on a saved pasto's riga (Q-410 (a), FD-96, MOD-23)", ()
     // a change that is none (0 g): refused, the link untouched
     expect(await setRecipeFood(db, a, child, oats, 0)).toBe(false);
     expect(await lines()).toEqual([[base, 1]]);
-    // his tap on a prep of the parent's line: saved, and the parent's foods are its own
+    // his tap on a prep of the held one's line: saved, and its foods are the holder's own
     expect(await setRecipeFoodPreps(db, a, today, child, oats, ["lessato"])).toBe(true);
     expect(await lines()).toEqual(
       [
@@ -192,7 +192,7 @@ describe("a preset stato on a saved pasto's riga (Q-410 (a), FD-96, MOD-23)", ()
       ].sort(),
     );
     expect(await defaultsOf(child, oats)).toEqual({ stati: ["lessato"] });
-    // in the parent's place and order: nothing moves on his screen
+    // in the held one's place and order: nothing moves on his screen
     expect(
       (
         await db
@@ -205,7 +205,7 @@ describe("a preset stato on a saved pasto's riga (Q-410 (a), FD-96, MOD-23)", ()
     // and the line is taken out, as any of its own
     expect(await setRecipeFood(db, a, child, milk, null)).toBe(true);
     expect(await lines()).toEqual([[oats, 50]]);
-    // the archived parent keeps its own foods
+    // the archived one keeps its own foods
     expect(
       (await db.select().from(s.catalogParts).where(eq(s.catalogParts.itemId, base)))
         .length,
